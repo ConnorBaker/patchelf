@@ -14,6 +14,8 @@ For one dynamic string pool with deterministic NUL-terminated lookup, replacing 
 
 In the checked ELF64 little-endian fixture, both source indices are 100. The emitted NEEDED index is 116 and the SONAME index is 100. The source SHA-256 is `a57548a13f99c93612d91cd358c90391a4b099f3c100b13d5f6637039ab2526c` and the emitted SHA-256 is `edf4d6c50711076374e3951893fb5fb680230e6cc6922543895578d0e87b0cf8`. This finite witness exercises one choice permitted by the equations. The no-spare DYNAMIC move still needs its own derivation and source-success proof.
 
+The [leading-path experiment](dynamic-path-window/README.md) applies the same procedure to placement, including a necessary alias break derived from the emitted reader and a representation that satisfies the additional page observations.
+
 ### Recording a decision
 
 The integrator keeps the operation and equation in the architecture map, the decision and evidence in the decision log, and the open obligation, responsible reviewer and next action in the controlling plan. Record recurrences against the existing failure pattern. Before reporting a checkpoint, compare these records with the code, actual reviewer status and scope of verification. A link or a passing build cannot check that the statement captures the users’ intent.

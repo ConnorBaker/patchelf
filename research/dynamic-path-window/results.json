@@ -1,0 +1,314 @@
+{
+  "scope": "Selected research trial. Static file-backed RX projections; no native loader execution.",
+  "modules": {
+    "PathWindowEdit": {
+      "physical": 127,
+      "owned": 25,
+      "sha256": "a152e24a4b4166b8fde71779b59f0176056ec4e89b2f22f8bb55cdf75fb514f8"
+    },
+    "RunPathWindow": {
+      "physical": 19,
+      "owned": 7,
+      "sha256": "1227498b16483007276d71f823f7d4e6eeb27ef336a46c1a1fae59834170e00b"
+    },
+    "PathWindowLaws": {
+      "physical": 88,
+      "owned": 10,
+      "sha256": "f4fbd8f4b4b73c3f81d731ef6e0d8d4d4b4c667db08144284d34c3280caafa9e"
+    },
+    "PathWindowComparison": {
+      "physical": 74,
+      "owned": 17,
+      "sha256": "e66a8cf2a881ee913434a0e8b88d4e7f32619eaed0a4830613589784e025caf3"
+    }
+  },
+  "imports": {
+    "modules": 109,
+    "original_transitive_bindings": 3836
+  },
+  "source": "2c292df6895e183723625e3d5622e5aab34df0a57d94269330a7c4ff087e655b",
+  "realizations": {
+    "source": {
+      "sha256": "2c292df6895e183723625e3d5622e5aab34df0a57d94269330a7c4ff087e655b",
+      "bytes": 131636,
+      "existing_failures": null,
+      "static_rx_diff": {
+        "4096": 0,
+        "16384": 0,
+        "65536": 0
+      },
+      "root": 126976,
+      "extent": 432
+    },
+    "fixed": {
+      "sha256": "58d7e548ba08a18f98bdfebef77f52d5a8df2f77de34372c24c49884c1e5a996",
+      "bytes": 131636,
+      "existing_failures": [],
+      "static_rx_diff": {
+        "4096": 0,
+        "16384": 0,
+        "65536": 89
+      },
+      "root": 126976,
+      "extent": 432
+    },
+    "advance": {
+      "sha256": "3a5e535e1ea87e2b9f7bbe40bb6f50da820df0705baf08cd1f79af16ab1a8c5c",
+      "bytes": 131636,
+      "existing_failures": [
+        "process",
+        "semanticRoles"
+      ],
+      "static_rx_diff": {
+        "4096": 0,
+        "16384": 0,
+        "65536": 1
+      },
+      "root": 126992,
+      "extent": 416
+    },
+    "separate": {
+      "sha256": "eecbe0424fc245c78359a7a36f5ce6297969771a70e2d7ccfeecbe65b8e27886",
+      "bytes": 262176,
+      "existing_failures": [
+        "semanticRoles",
+        "semanticSections"
+      ],
+      "static_rx_diff": {
+        "4096": 0,
+        "16384": 0,
+        "65536": 0
+      },
+      "root": 126976,
+      "extent": 432
+    }
+  },
+  "certified_calls": [
+    {
+      "name": "drop-keep",
+      "input_sha": "2c292df6895e183723625e3d5622e5aab34df0a57d94269330a7c4ff087e655b",
+      "result": "accepted",
+      "output_sha": "58d7e548ba08a18f98bdfebef77f52d5a8df2f77de34372c24c49884c1e5a996",
+      "readelf_paths": []
+    },
+    {
+      "name": "drop-move",
+      "input_sha": "2c292df6895e183723625e3d5622e5aab34df0a57d94269330a7c4ff087e655b",
+      "result": "accepted",
+      "output_sha": "3a5e535e1ea87e2b9f7bbe40bb6f50da820df0705baf08cd1f79af16ab1a8c5c",
+      "readelf_paths": []
+    },
+    {
+      "name": "add-keep",
+      "input_sha": "58d7e548ba08a18f98bdfebef77f52d5a8df2f77de34372c24c49884c1e5a996",
+      "result": "accepted",
+      "output_sha": "2c292df6895e183723625e3d5622e5aab34df0a57d94269330a7c4ff087e655b",
+      "readelf_paths": [
+        "0x000000000000001d (RUNPATH)            Library runpath: [/example]"
+      ]
+    },
+    {
+      "name": "add-move",
+      "input_sha": "3a5e535e1ea87e2b9f7bbe40bb6f50da820df0705baf08cd1f79af16ab1a8c5c",
+      "result": "accepted",
+      "output_sha": "2c292df6895e183723625e3d5622e5aab34df0a57d94269330a7c4ff087e655b",
+      "readelf_paths": [
+        "0x000000000000001d (RUNPATH)            Library runpath: [/example]"
+      ]
+    },
+    {
+      "name": "rpath",
+      "input_sha": "58d7e548ba08a18f98bdfebef77f52d5a8df2f77de34372c24c49884c1e5a996",
+      "result": "accepted",
+      "output_sha": "b0833172d5479023679631aa376275dc05e537ce0af4747475fdc4d6258337ca",
+      "readelf_paths": [
+        "0x000000000000000f (RPATH)              Library rpath: [/example]"
+      ]
+    },
+    {
+      "name": "empty",
+      "input_sha": "58d7e548ba08a18f98bdfebef77f52d5a8df2f77de34372c24c49884c1e5a996",
+      "result": "accepted",
+      "output_sha": "6db5278b1f8c23a765c065f8617e66b0aed879ed71e075176c68b27c535e6fee",
+      "readelf_paths": [
+        "0x000000000000001d (RUNPATH)            Library runpath: []"
+      ]
+    },
+    {
+      "name": "wrong-mode",
+      "input_sha": "3a5e535e1ea87e2b9f7bbe40bb6f50da820df0705baf08cd1f79af16ab1a8c5c",
+      "result": "preceding row does not denote request",
+      "output_sha": null,
+      "readelf_paths": []
+    },
+    {
+      "name": "wrong-text",
+      "input_sha": "3a5e535e1ea87e2b9f7bbe40bb6f50da820df0705baf08cd1f79af16ab1a8c5c",
+      "result": "preceding row does not denote request",
+      "output_sha": null,
+      "readelf_paths": []
+    },
+    {
+      "name": "no-room",
+      "input_sha": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "result": "no joint trailing capacity",
+      "output_sha": null,
+      "readelf_paths": []
+    },
+    {
+      "name": "no-prefix",
+      "input_sha": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "result": "preceding row does not denote request",
+      "output_sha": null,
+      "readelf_paths": []
+    },
+    {
+      "name": "separate",
+      "input_sha": "eecbe0424fc245c78359a7a36f5ce6297969771a70e2d7ccfeecbe65b8e27886",
+      "result": "accepted",
+      "output_sha": "0587001f08c5f655626e09f7d02085d82d0eeba38fa5a64ae467b0a58375a3e1",
+      "readelf_paths": [
+        "0x000000000000001d (RUNPATH)            Library runpath: [/example]"
+      ]
+    }
+  ],
+  "projected_rx_proof_replay": [
+    {
+      "page": 4096,
+      "result": "outside source RX projection"
+    },
+    {
+      "page": 16384,
+      "result": "outside source RX projection"
+    },
+    {
+      "page": 65536,
+      "result": "retained RX tag differs"
+    },
+    {
+      "page": 4096,
+      "result": "outside source RX projection"
+    },
+    {
+      "page": 16384,
+      "result": "outside source RX projection"
+    },
+    {
+      "page": 65536,
+      "result": "retained RX GOT differs"
+    },
+    {
+      "page": 4096,
+      "result": "outside source RX projection"
+    },
+    {
+      "page": 16384,
+      "result": "outside source RX projection"
+    },
+    {
+      "page": 65536,
+      "result": [
+        262080,
+        65472,
+        61440
+      ]
+    }
+  ],
+  "registry_comparison": {
+    "scope": "These seven selected section identities, file initializers or NOBITS zero-fill, ordered here by section index with unique LOAD permissions; RELRO virtual descriptor and its file span. No runtime execution or external relocation assumptions.",
+    "fields": [
+      {
+        "newOffset": 261584,
+        "oldOffset": 64976,
+        "section": 15
+      },
+      {
+        "newOffset": 261592,
+        "oldOffset": 64984,
+        "section": 16
+      },
+      {
+        "newOffset": 262080,
+        "oldOffset": 65472,
+        "section": 18
+      },
+      {
+        "newOffset": 262120,
+        "oldOffset": 65512,
+        "section": 19
+      },
+      {
+        "newOffset": 262168,
+        "oldOffset": 65560,
+        "section": 20
+      },
+      {
+        "newOffset": 262176,
+        "oldOffset": 65568,
+        "section": 21
+      },
+      {
+        "newOffset": 262016,
+        "oldOffset": 65408,
+        "section": 26
+      },
+      {
+        "newOffset": 258048,
+        "oldOffset": 61440,
+        "roleType": 2
+      },
+      {
+        "newOffset": 261584,
+        "oldOffset": 64976,
+        "roleType": 1685382482
+      }
+    ],
+    "equal_section_referents": [
+      {
+        "index": 15,
+        "name": ".init_array",
+        "kind": 14,
+        "size": 8
+      },
+      {
+        "index": 16,
+        "name": ".fini_array",
+        "kind": 15,
+        "size": 8
+      },
+      {
+        "index": 18,
+        "name": ".got",
+        "kind": 1,
+        "size": 40
+      },
+      {
+        "index": 19,
+        "name": ".got.plt",
+        "kind": 1,
+        "size": 48
+      },
+      {
+        "index": 20,
+        "name": ".data",
+        "kind": 1,
+        "size": 8
+      },
+      {
+        "index": 21,
+        "name": ".bss",
+        "kind": 8,
+        "size": 8
+      },
+      {
+        "index": 26,
+        "name": "",
+        "kind": 1,
+        "size": 64
+      }
+    ],
+    "relro_file_span_equal": true,
+    "control_changed_file_byte": 261584,
+    "control_failed_section": 15
+  }
+}
