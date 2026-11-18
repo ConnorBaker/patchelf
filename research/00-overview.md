@@ -3,6 +3,8 @@
 This directory contains research supporting the long-term goal of rewriting
 patchelf in Lean 4 with formal proofs of correctness.
 
+The [denotational design review](denotational-design-review.md) describes how to derive an ELF construction decision, challenge it, and record the verification scope.
+
 ## Motivation
 
 PatchELF is a critical tool in the Nix ecosystem: it is used throughout

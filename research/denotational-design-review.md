@@ -1,0 +1,21 @@
+# Reviewing an ELF transformation
+
+Use this procedure when designing or revising the meaning, applicability or realization of an ELF operation. Record the answers where the architecture decision is made. Routine edits can reuse the existing decision.
+
+1. **State the user’s question.** Name the operation, supported objects, consumers and what equality means to them. Explain observable order, identity, aliases and external context wherever they matter. Cite the consumer or upstream behavior that motivates each disputed observation. Mark interpretation choices and profile restrictions explicitly.
+2. **Calculate a consequence.** Write the meaning of the primitive in familiar terms and state what the existing executable interpreter reads. Use those definitions to derive a construction obligation or show that some inputs cannot be realized under the stated constraints. A short signature whose content lives in unexplained predicates still needs this work.
+3. **Try to break the meaning.** When placement independence is claimed, vary the layout with the meaning held fixed. When retention is claimed, try a distinguishable case such as a shared reference, different owner or conflicting external consumer. Check whether equivalence survives the supported operations. Identify which conclusion would change after a failure.
+4. **Check the construction at its caller.** At acceptance, independently useful source/request/resource conditions must imply actual success. Interpret the emitted bytes using the same reader that defines the promised observations. State exactly which observations the theorem covers, any runtime checks and the limits of the profile. Preserve the command, input identity, request, and counterexample. Distinguish worked algebra, finite execution and general proof.
+5. **Decide whether to continue that approach.** Compare the complete affected caller and proof scope and, when relevant, actual runtime. If another helper merely certifies a placement already chosen, identify which open semantic obligation it advances before extending it. A counterexample to the model calls for revising the model. A realization failure may instead call for another layout or an explicit restriction. Record the decision, including rejected approaches.
+
+### A worked distinction
+
+For one dynamic string pool with deterministic NUL-terminated lookup, replacing NEEDED `shared` with `relocated` while retaining SONAME `shared` imposes two equations on that pool. Equal output indices would give equal lookup results. Since the two required texts differ, their output indices must differ. Either index can move, and a valid existing string may be reused. The argument establishes neither distinct allocations nor sufficient resources for a complete edit. The same numeric index in two independently selected pools would carry no such implication. Distinct indices can even share bytes: in the NUL-terminated text `libshared`, indices 0 and 3 read `libshared` and `shared`.
+
+In the checked ELF64 little-endian fixture, both source indices are 100. The emitted NEEDED index is 116 and the SONAME index is 100. The source SHA-256 is `a57548a13f99c93612d91cd358c90391a4b099f3c100b13d5f6637039ab2526c` and the emitted SHA-256 is `edf4d6c50711076374e3951893fb5fb680230e6cc6922543895578d0e87b0cf8`. This finite witness exercises one choice permitted by the equations. The no-spare DYNAMIC move still needs its own derivation and source-success proof.
+
+### Recording a decision
+
+The integrator keeps the operation and equation in the architecture map, the decision and evidence in the decision log, and the open obligation, responsible reviewer and next action in the controlling plan. Record recurrences against the existing failure pattern. Before reporting a checkpoint, compare these records with the code, actual reviewer status and scope of verification. A link or a passing build cannot check that the statement captures the users’ intent.
+
+Method sources include Conal Elliott’s [Denotational design with type class morphisms](https://conal.net/papers/type-class-morphisms/) and the local *Type Theory Forall* interviews, especially episode 21 at 01:40:16 (equality), 02:02:41 (derivation) and 02:22:47 (proof-relevant recognition). The procedure and ELF example are this project’s application of those ideas.
