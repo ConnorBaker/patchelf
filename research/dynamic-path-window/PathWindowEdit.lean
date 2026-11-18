@@ -1,4 +1,5 @@
 import ExtentPath
+import FixedRootRemoval
 open ElfDenotation Growth Growth.FormatSpec ScalarDescriptionProbe LocalRoles RoleCore SharedFormat SharedDocument
 open NameOnly.RuntimeCore ScheduleAudit ScheduleMaterialization DirectMetadata SharedDefinitionProbe
 namespace PathWindowEdit
@@ -64,18 +65,14 @@ private def changeRoot (b : Buffer) (doc : DirectBoundary.Boundary b)
 
 -- For this ELF64 experiment there is exactly one path and it is the first row.
 private def removeFirst (b : Buffer) (doc : DirectBoundary.Boundary b) (advance : Bool) : Except String Buffer := do
-  let image := doc.image
-  let tags := image.dynamic.rows.map fun r => r.1.val
-  require ((tags.head? == some 29 || tags.head? == some 15) &&
-    (tags.drop 1).all (fun t => t != 29 && t != 15)) "expected one leading path"
-  let dyn := image.layout.program
+  if !advance then return ← FixedRootRemoval.remove b doc
+  let tags := doc.image.dynamic.rows.map fun r => r.1.val
+  let dyn := doc.image.layout.program
   let va := dyn.address.val
   let base := dyn.offset.val
   let size := dyn.fileSize.val
-  require (size == (tags.length+1)*16 && dyn.memorySize.val == size) "trial expects a tight dynamic extent"
-  if !advance then
-    let write ← wireDemand b.size base (size-16) (fun i => b.byte (base+16+i.val))
-    return eagerBuffer [write] (fun i => b.byte i.val)
+  require (FixedRootRemoval.leadingPath tags) "expected one leading path"
+  require (FixedRootRemoval.tightExtent tags.length size dyn.memorySize.val) "trial expects a tight dynamic extent"
   changeRoot b doc (base+16) (va+16) (size-16)
 
 private def prependPath (b : Buffer) (doc : DirectBoundary.Boundary b) (mode : RequestedEffects.PathMode) (path : Text) (reuseBefore : Bool) : Except String Buffer := do

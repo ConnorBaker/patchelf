@@ -1,0 +1,912 @@
+{
+  "source": {
+    "path": "three-labels.elf",
+    "bytes": 131636,
+    "sha256": "2c292df6895e183723625e3d5622e5aab34df0a57d94269330a7c4ff087e655b"
+  },
+  "outputs": [
+    {
+      "input": {
+        "path": "lean-4096.elf",
+        "bytes": 196640,
+        "sha256": "5f5fdfc070454464e9d2a7bc1e0f25f9d807455790032675bd558c202bfe3525"
+      },
+      "checks": {
+        "header_except_policy_offsets": true,
+        "same_program_and_section_counts": true,
+        "programs_equal_except_file_offsets": true,
+        "dynamic_ordered_remove_all_paths": true,
+        "selected_dynamic_physical_virtual_agree": true,
+        "source_append_bounds": true,
+        "full_RW_offset_congruence": true,
+        "program_1_offset_referent": true,
+        "program_2_offset_referent": true,
+        "program_6_offset_referent": true,
+        "section_0_nonoffset_fields": true,
+        "section_0_initializer": true,
+        "section_1_nonoffset_fields": true,
+        "section_1_initializer": true,
+        "section_2_nonoffset_fields": true,
+        "section_2_initializer": true,
+        "section_3_nonoffset_fields": true,
+        "section_3_initializer": true,
+        "section_4_nonoffset_fields": true,
+        "section_4_initializer": true,
+        "section_5_nonoffset_fields": true,
+        "section_5_initializer": true,
+        "section_6_nonoffset_fields": true,
+        "section_6_initializer": true,
+        "section_7_nonoffset_fields": true,
+        "section_7_initializer": true,
+        "section_8_nonoffset_fields": true,
+        "section_8_initializer": true,
+        "section_9_nonoffset_fields": true,
+        "section_9_initializer": true,
+        "section_10_nonoffset_fields": true,
+        "section_10_initializer": true,
+        "section_11_nonoffset_fields": true,
+        "section_11_initializer": true,
+        "section_12_nonoffset_fields": true,
+        "section_12_initializer": true,
+        "section_13_nonoffset_fields": true,
+        "section_13_initializer": true,
+        "section_14_nonoffset_fields": true,
+        "section_14_initializer": true,
+        "section_15_nonoffset_fields": true,
+        "section_15_initializer": true,
+        "section_15_offset_referent": true,
+        "section_16_nonoffset_fields": true,
+        "section_16_initializer": true,
+        "section_16_offset_referent": true,
+        "section_17_nonoffset_fields": true,
+        "section_17_offset_referent": true,
+        "section_18_nonoffset_fields": true,
+        "section_18_initializer": true,
+        "section_18_offset_referent": true,
+        "section_19_nonoffset_fields": true,
+        "section_19_initializer": true,
+        "section_19_offset_referent": true,
+        "section_20_nonoffset_fields": true,
+        "section_20_initializer": true,
+        "section_20_offset_referent": true,
+        "section_21_nonoffset_fields": true,
+        "nobits_21_retained_offset_and_size": true,
+        "section_22_nonoffset_fields": true,
+        "section_22_initializer": true,
+        "section_23_nonoffset_fields": true,
+        "section_23_initializer": true,
+        "section_24_nonoffset_fields": true,
+        "section_24_initializer": true,
+        "section_25_nonoffset_fields": true,
+        "section_25_initializer": true,
+        "section_26_nonoffset_fields": true,
+        "section_26_initializer": true,
+        "section_26_offset_referent": true,
+        "source_prefix_frame": true,
+        "append_gap_zero": true,
+        "RX_64KiB_file_page_equal": true,
+        "actual_PHT_contents_4096": true,
+        "BSS_after_zero_4096": true,
+        "actual_PHT_contents_16384": true,
+        "BSS_after_zero_16384": true,
+        "actual_PHT_contents_65536": true,
+        "BSS_after_zero_65536": true
+      },
+      "failed": [],
+      "changed_section_offsets": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        26
+      ],
+      "nobits": [
+        {
+          "index": 21,
+          "source_offset": 65568,
+          "target_offset": 65568,
+          "size": 8
+        }
+      ],
+      "pages": {
+        "4096": {
+          "load_commands": [
+            [
+              0,
+              4096,
+              0,
+              5,
+              1728,
+              1728
+            ],
+            [
+              126976,
+              135168,
+              192512,
+              6,
+              131104,
+              131112
+            ],
+            [
+              196608,
+              200704,
+              131072,
+              4,
+              197172,
+              197172
+            ]
+          ],
+          "source_phdr": 196608,
+          "target_phdr": 196608,
+          "phdr_flags_before": 4,
+          "phdr_flags_after_RELRO": 4,
+          "R_padding_changed_bytes": 0,
+          "R_alias_at_258048": null,
+          "source_BSS_before": [
+            71,
+            67,
+            67,
+            58,
+            32,
+            40,
+            85,
+            98
+          ],
+          "target_BSS_before": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "BSS_after": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "16384": {
+          "load_commands": [
+            [
+              0,
+              16384,
+              0,
+              5,
+              1728,
+              1728
+            ],
+            [
+              114688,
+              147456,
+              180224,
+              6,
+              131104,
+              131112
+            ],
+            [
+              196608,
+              212992,
+              131072,
+              4,
+              197172,
+              197172
+            ]
+          ],
+          "source_phdr": 196608,
+          "target_phdr": 196608,
+          "phdr_flags_before": 4,
+          "phdr_flags_after_RELRO": 4,
+          "R_padding_changed_bytes": 0,
+          "R_alias_at_258048": null,
+          "source_BSS_before": [
+            71,
+            67,
+            67,
+            58,
+            32,
+            40,
+            85,
+            98
+          ],
+          "target_BSS_before": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "BSS_after": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "65536": {
+          "load_commands": [
+            [
+              0,
+              65536,
+              0,
+              5,
+              1728,
+              1728
+            ],
+            [
+              65536,
+              196608,
+              131072,
+              6,
+              131104,
+              131112
+            ],
+            [
+              196608,
+              262144,
+              131072,
+              4,
+              197172,
+              197172
+            ]
+          ],
+          "source_phdr": 196608,
+          "target_phdr": 65536,
+          "phdr_flags_before": 6,
+          "phdr_flags_after_RELRO": 4,
+          "R_padding_changed_bytes": 166,
+          "R_alias_at_258048": 1,
+          "source_BSS_before": [
+            71,
+            67,
+            67,
+            58,
+            32,
+            40,
+            85,
+            98
+          ],
+          "target_BSS_before": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "BSS_after": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "path": "lean-65536.elf",
+        "bytes": 262176,
+        "sha256": "293eaaabd4ce0ba6f2e998fb6afc439497acdca019173b9bcc908187ac949cda"
+      },
+      "checks": {
+        "header_except_policy_offsets": true,
+        "same_program_and_section_counts": true,
+        "programs_equal_except_file_offsets": true,
+        "dynamic_ordered_remove_all_paths": true,
+        "selected_dynamic_physical_virtual_agree": true,
+        "source_append_bounds": true,
+        "full_RW_offset_congruence": true,
+        "program_1_offset_referent": true,
+        "program_2_offset_referent": true,
+        "program_6_offset_referent": true,
+        "section_0_nonoffset_fields": true,
+        "section_0_initializer": true,
+        "section_1_nonoffset_fields": true,
+        "section_1_initializer": true,
+        "section_2_nonoffset_fields": true,
+        "section_2_initializer": true,
+        "section_3_nonoffset_fields": true,
+        "section_3_initializer": true,
+        "section_4_nonoffset_fields": true,
+        "section_4_initializer": true,
+        "section_5_nonoffset_fields": true,
+        "section_5_initializer": true,
+        "section_6_nonoffset_fields": true,
+        "section_6_initializer": true,
+        "section_7_nonoffset_fields": true,
+        "section_7_initializer": true,
+        "section_8_nonoffset_fields": true,
+        "section_8_initializer": true,
+        "section_9_nonoffset_fields": true,
+        "section_9_initializer": true,
+        "section_10_nonoffset_fields": true,
+        "section_10_initializer": true,
+        "section_11_nonoffset_fields": true,
+        "section_11_initializer": true,
+        "section_12_nonoffset_fields": true,
+        "section_12_initializer": true,
+        "section_13_nonoffset_fields": true,
+        "section_13_initializer": true,
+        "section_14_nonoffset_fields": true,
+        "section_14_initializer": true,
+        "section_15_nonoffset_fields": true,
+        "section_15_initializer": true,
+        "section_15_offset_referent": true,
+        "section_16_nonoffset_fields": true,
+        "section_16_initializer": true,
+        "section_16_offset_referent": true,
+        "section_17_nonoffset_fields": true,
+        "section_17_offset_referent": true,
+        "section_18_nonoffset_fields": true,
+        "section_18_initializer": true,
+        "section_18_offset_referent": true,
+        "section_19_nonoffset_fields": true,
+        "section_19_initializer": true,
+        "section_19_offset_referent": true,
+        "section_20_nonoffset_fields": true,
+        "section_20_initializer": true,
+        "section_20_offset_referent": true,
+        "section_21_nonoffset_fields": true,
+        "nobits_21_retained_offset_and_size": true,
+        "section_22_nonoffset_fields": true,
+        "section_22_initializer": true,
+        "section_23_nonoffset_fields": true,
+        "section_23_initializer": true,
+        "section_24_nonoffset_fields": true,
+        "section_24_initializer": true,
+        "section_25_nonoffset_fields": true,
+        "section_25_initializer": true,
+        "section_26_nonoffset_fields": true,
+        "section_26_initializer": true,
+        "section_26_offset_referent": true,
+        "source_prefix_frame": true,
+        "append_gap_zero": true,
+        "RX_64KiB_file_page_equal": true,
+        "actual_PHT_contents_4096": true,
+        "BSS_after_zero_4096": true,
+        "actual_PHT_contents_16384": true,
+        "BSS_after_zero_16384": true,
+        "actual_PHT_contents_65536": true,
+        "BSS_after_zero_65536": true
+      },
+      "failed": [],
+      "changed_section_offsets": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        26
+      ],
+      "nobits": [
+        {
+          "index": 21,
+          "source_offset": 65568,
+          "target_offset": 65568,
+          "size": 8
+        }
+      ],
+      "pages": {
+        "4096": {
+          "load_commands": [
+            [
+              0,
+              4096,
+              0,
+              5,
+              1728,
+              1728
+            ],
+            [
+              126976,
+              135168,
+              258048,
+              6,
+              131104,
+              131112
+            ],
+            [
+              196608,
+              200704,
+              131072,
+              4,
+              197172,
+              197172
+            ]
+          ],
+          "source_phdr": 196608,
+          "target_phdr": 196608,
+          "phdr_flags_before": 4,
+          "phdr_flags_after_RELRO": 4,
+          "R_padding_changed_bytes": 0,
+          "R_alias_at_258048": null,
+          "source_BSS_before": [
+            71,
+            67,
+            67,
+            58,
+            32,
+            40,
+            85,
+            98
+          ],
+          "target_BSS_before": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "BSS_after": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "16384": {
+          "load_commands": [
+            [
+              0,
+              16384,
+              0,
+              5,
+              1728,
+              1728
+            ],
+            [
+              114688,
+              147456,
+              245760,
+              6,
+              131104,
+              131112
+            ],
+            [
+              196608,
+              212992,
+              131072,
+              4,
+              197172,
+              197172
+            ]
+          ],
+          "source_phdr": 196608,
+          "target_phdr": 196608,
+          "phdr_flags_before": 4,
+          "phdr_flags_after_RELRO": 4,
+          "R_padding_changed_bytes": 0,
+          "R_alias_at_258048": null,
+          "source_BSS_before": [
+            71,
+            67,
+            67,
+            58,
+            32,
+            40,
+            85,
+            98
+          ],
+          "target_BSS_before": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "BSS_after": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "65536": {
+          "load_commands": [
+            [
+              0,
+              65536,
+              0,
+              5,
+              1728,
+              1728
+            ],
+            [
+              65536,
+              196608,
+              196608,
+              6,
+              131104,
+              131112
+            ],
+            [
+              196608,
+              262144,
+              131072,
+              4,
+              197172,
+              197172
+            ]
+          ],
+          "source_phdr": 196608,
+          "target_phdr": 196608,
+          "phdr_flags_before": 4,
+          "phdr_flags_after_RELRO": 4,
+          "R_padding_changed_bytes": 0,
+          "R_alias_at_258048": 0,
+          "source_BSS_before": [
+            71,
+            67,
+            67,
+            58,
+            32,
+            40,
+            85,
+            98
+          ],
+          "target_BSS_before": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "BSS_after": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "path": "lean-body.elf",
+        "bytes": 196640,
+        "sha256": "5f5fdfc070454464e9d2a7bc1e0f25f9d807455790032675bd558c202bfe3525"
+      },
+      "checks": {
+        "header_except_policy_offsets": true,
+        "same_program_and_section_counts": true,
+        "programs_equal_except_file_offsets": true,
+        "dynamic_ordered_remove_all_paths": true,
+        "selected_dynamic_physical_virtual_agree": true,
+        "source_append_bounds": true,
+        "full_RW_offset_congruence": true,
+        "program_1_offset_referent": true,
+        "program_2_offset_referent": true,
+        "program_6_offset_referent": true,
+        "section_0_nonoffset_fields": true,
+        "section_0_initializer": true,
+        "section_1_nonoffset_fields": true,
+        "section_1_initializer": true,
+        "section_2_nonoffset_fields": true,
+        "section_2_initializer": true,
+        "section_3_nonoffset_fields": true,
+        "section_3_initializer": true,
+        "section_4_nonoffset_fields": true,
+        "section_4_initializer": true,
+        "section_5_nonoffset_fields": true,
+        "section_5_initializer": true,
+        "section_6_nonoffset_fields": true,
+        "section_6_initializer": true,
+        "section_7_nonoffset_fields": true,
+        "section_7_initializer": true,
+        "section_8_nonoffset_fields": true,
+        "section_8_initializer": true,
+        "section_9_nonoffset_fields": true,
+        "section_9_initializer": true,
+        "section_10_nonoffset_fields": true,
+        "section_10_initializer": true,
+        "section_11_nonoffset_fields": true,
+        "section_11_initializer": true,
+        "section_12_nonoffset_fields": true,
+        "section_12_initializer": true,
+        "section_13_nonoffset_fields": true,
+        "section_13_initializer": true,
+        "section_14_nonoffset_fields": true,
+        "section_14_initializer": true,
+        "section_15_nonoffset_fields": true,
+        "section_15_initializer": true,
+        "section_15_offset_referent": true,
+        "section_16_nonoffset_fields": true,
+        "section_16_initializer": true,
+        "section_16_offset_referent": true,
+        "section_17_nonoffset_fields": true,
+        "section_17_offset_referent": true,
+        "section_18_nonoffset_fields": true,
+        "section_18_initializer": true,
+        "section_18_offset_referent": true,
+        "section_19_nonoffset_fields": true,
+        "section_19_initializer": true,
+        "section_19_offset_referent": true,
+        "section_20_nonoffset_fields": true,
+        "section_20_initializer": true,
+        "section_20_offset_referent": true,
+        "section_21_nonoffset_fields": true,
+        "nobits_21_retained_offset_and_size": true,
+        "section_22_nonoffset_fields": true,
+        "section_22_initializer": true,
+        "section_23_nonoffset_fields": true,
+        "section_23_initializer": true,
+        "section_24_nonoffset_fields": true,
+        "section_24_initializer": true,
+        "section_25_nonoffset_fields": true,
+        "section_25_initializer": true,
+        "section_26_nonoffset_fields": true,
+        "section_26_initializer": true,
+        "section_26_offset_referent": true,
+        "source_prefix_frame": true,
+        "append_gap_zero": true,
+        "RX_64KiB_file_page_equal": true,
+        "actual_PHT_contents_4096": true,
+        "BSS_after_zero_4096": true,
+        "actual_PHT_contents_16384": true,
+        "BSS_after_zero_16384": true,
+        "actual_PHT_contents_65536": true,
+        "BSS_after_zero_65536": true
+      },
+      "failed": [],
+      "changed_section_offsets": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        26
+      ],
+      "nobits": [
+        {
+          "index": 21,
+          "source_offset": 65568,
+          "target_offset": 65568,
+          "size": 8
+        }
+      ],
+      "pages": {
+        "4096": {
+          "load_commands": [
+            [
+              0,
+              4096,
+              0,
+              5,
+              1728,
+              1728
+            ],
+            [
+              126976,
+              135168,
+              192512,
+              6,
+              131104,
+              131112
+            ],
+            [
+              196608,
+              200704,
+              131072,
+              4,
+              197172,
+              197172
+            ]
+          ],
+          "source_phdr": 196608,
+          "target_phdr": 196608,
+          "phdr_flags_before": 4,
+          "phdr_flags_after_RELRO": 4,
+          "R_padding_changed_bytes": 0,
+          "R_alias_at_258048": null,
+          "source_BSS_before": [
+            71,
+            67,
+            67,
+            58,
+            32,
+            40,
+            85,
+            98
+          ],
+          "target_BSS_before": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "BSS_after": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "16384": {
+          "load_commands": [
+            [
+              0,
+              16384,
+              0,
+              5,
+              1728,
+              1728
+            ],
+            [
+              114688,
+              147456,
+              180224,
+              6,
+              131104,
+              131112
+            ],
+            [
+              196608,
+              212992,
+              131072,
+              4,
+              197172,
+              197172
+            ]
+          ],
+          "source_phdr": 196608,
+          "target_phdr": 196608,
+          "phdr_flags_before": 4,
+          "phdr_flags_after_RELRO": 4,
+          "R_padding_changed_bytes": 0,
+          "R_alias_at_258048": null,
+          "source_BSS_before": [
+            71,
+            67,
+            67,
+            58,
+            32,
+            40,
+            85,
+            98
+          ],
+          "target_BSS_before": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "BSS_after": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "65536": {
+          "load_commands": [
+            [
+              0,
+              65536,
+              0,
+              5,
+              1728,
+              1728
+            ],
+            [
+              65536,
+              196608,
+              131072,
+              6,
+              131104,
+              131112
+            ],
+            [
+              196608,
+              262144,
+              131072,
+              4,
+              197172,
+              197172
+            ]
+          ],
+          "source_phdr": 196608,
+          "target_phdr": 65536,
+          "phdr_flags_before": 6,
+          "phdr_flags_after_RELRO": 4,
+          "R_padding_changed_bytes": 166,
+          "R_alias_at_258048": 1,
+          "source_BSS_before": [
+            71,
+            67,
+            67,
+            58,
+            32,
+            40,
+            85,
+            98
+          ],
+          "target_BSS_before": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "BSS_after": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ],
+  "profile": "ELF64 little endian, no PT_PHDR; source/target payloads bounded",
+  "retained_NOBITS_offset_policy": true,
+  "scope": "Static private LOAD mapping, post-BSS and RELRO phases. No loader execution/equivalence claim; padding differences reported, not silently rejected."
+}
