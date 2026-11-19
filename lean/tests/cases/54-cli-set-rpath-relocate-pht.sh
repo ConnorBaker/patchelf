@@ -50,6 +50,13 @@ if ! run_ls --version >"$SCRATCH/before.out" 2>&1; then
   exit 77
 fi
 
+# Keep the original dependencies available after replacing the search path.
+original_rpath=$("$PATCHELF_BIN" print-rpath "$SCRATCH/ls")
+if [ -n "$original_rpath" ]; then
+  LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+${LD_LIBRARY_PATH}:}$original_rpath"
+  export LD_LIBRARY_PATH
+fi
+
 # Set a new rpath.  Must exit 0 (validator-accepted output).
 if ! "$PATCHELF_BIN" set-rpath /new/rpath "$SCRATCH/ls" >"$SCRATCH/setrpath.out" 2>&1; then
   echo "FAIL: set-rpath on relocatePht-class binary did not exit 0" >&2
@@ -86,17 +93,15 @@ if [ "$after" != "/new/rpath" ]; then
   exit 1
 fi
 
-# Sanity: the modified binary should be loadable by the kernel + dynamic
-# linker.  ld-linux may not find libgmp/libacl/libattr at /new/rpath
-# (the rpath we set is bogus), but we can detect that vs. a SIGSEGV from
-# corrupted ELF: a missing-library failure is cleanly handled, a
-# SIGSEGV is signal 139.
-chmod u+x "$SCRATCH/ls"
-run_ls / >/dev/null 2>"$SCRATCH/run.err" || rc=$?
-rc=${rc:-0}
-if [ "$rc" -eq 126 ] || [ "$rc" -ge 128 ]; then
-  echo "FAIL: modified binary crashed with signal (rc=$rc)" >&2
+# Even a loader assertion can exit 127. Require the actual coreutils
+# program to start, finish, and identify itself as it did before the edit.
+if ! run_ls --version >"$SCRATCH/after.out" 2>"$SCRATCH/run.err"; then
+  echo "FAIL: modified ls could not run with its original dependencies" >&2
   cat "$SCRATCH/run.err" >&2
+  exit 1
+fi
+if ! cmp -s "$SCRATCH/before.out" "$SCRATCH/after.out"; then
+  echo "FAIL: modified ls --version output changed" >&2
   exit 1
 fi
 
