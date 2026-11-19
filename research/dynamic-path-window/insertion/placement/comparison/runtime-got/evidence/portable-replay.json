@@ -1,0 +1,131 @@
+{
+  "input": "/tmp/patchelf-stripped-true-runtime/original-true",
+  "input_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+  "relevant_environment": {
+    "LEAN_PATH": "/tmp/patchelf-runtime-got-portable-20261119-second/imports:/tmp/patchelf-checked-useful-independent-_fzche7v/successor-v8i39zjo/olean"
+  },
+  "sources": {
+    "RuntimeGOT": "d4c3c437f0ef6a353f8ad6dec3eacb458a993fe83040d7c0b60563ab5cca80b0",
+    "RuntimeGOTMain": "fb5db25aaac1031eed028d46e2ea6f5565b841c2b76492efd56acf7958e00c1e"
+  },
+  "cwd": "/home/connorbaker/Packages/mathlib4",
+  "fixtures": [
+    {
+      "label": "absent",
+      "sha256": "1bb7e7049dc16db38a4a3e11800cec66b3a6caf12599d354f874359bbb3ff9a4"
+    },
+    {
+      "label": "duplicate",
+      "sha256": "a67094d02b2b12a2373fbb5feb08c58d27391879bad8996714a9a28bfe08430e"
+    },
+    {
+      "label": "unmapped",
+      "sha256": "0c765b2c5c6fb4ebaa9e5fa999bdd2ce2dbb7f2c3f420dcc8aa28563377f676c"
+    }
+  ],
+  "runs": [
+    {
+      "label": "compile-RuntimeGOT",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "-R",
+        "/tmp/patchelf-runtime-got-worktree/research/dynamic-path-window/insertion/placement/comparison/runtime-got/sources",
+        "-o",
+        "/tmp/patchelf-runtime-got-portable-20261119-second/imports/RuntimeGOT.olean",
+        "/tmp/patchelf-runtime-got-worktree/research/dynamic-path-window/insertion/placement/comparison/runtime-got/sources/RuntimeGOT.lean"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "compile-RuntimeGOTMain",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "-R",
+        "/tmp/patchelf-runtime-got-worktree/research/dynamic-path-window/insertion/placement/comparison/runtime-got/sources",
+        "-o",
+        "/tmp/patchelf-runtime-got-portable-20261119-second/imports/RuntimeGOTMain.olean",
+        "/tmp/patchelf-runtime-got-worktree/research/dynamic-path-window/insertion/placement/comparison/runtime-got/sources/RuntimeGOTMain.lean"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "original",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "-R",
+        "/tmp/patchelf-runtime-got-worktree/research/dynamic-path-window/insertion/placement/comparison/runtime-got/sources",
+        "--run",
+        "/tmp/patchelf-runtime-got-worktree/research/dynamic-path-window/insertion/placement/comparison/runtime-got/sources/RuntimeGOTMain.lean",
+        "/tmp/patchelf-stripped-true-runtime/original-true"
+      ],
+      "exit": 0,
+      "stdout": "input=/tmp/patchelf-stripped-true-runtime/original-true;size=67792;dynamic=[(130144, (64608, 512))];rows=27;pltgot=some { address := 130656, offset := 65120, word := 0 }\n",
+      "stderr": ""
+    },
+    {
+      "label": "absent",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "-R",
+        "/tmp/patchelf-runtime-got-worktree/research/dynamic-path-window/insertion/placement/comparison/runtime-got/sources",
+        "--run",
+        "/tmp/patchelf-runtime-got-worktree/research/dynamic-path-window/insertion/placement/comparison/runtime-got/sources/RuntimeGOTMain.lean",
+        "/tmp/patchelf-runtime-got-portable-20261119-second/absent.elf"
+      ],
+      "exit": 0,
+      "stdout": "input=/tmp/patchelf-runtime-got-portable-20261119-second/absent.elf;size=67792;dynamic=[(130144, (64608, 512))];rows=27;pltgot=none\n",
+      "stderr": ""
+    },
+    {
+      "label": "duplicate",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "-R",
+        "/tmp/patchelf-runtime-got-worktree/research/dynamic-path-window/insertion/placement/comparison/runtime-got/sources",
+        "--run",
+        "/tmp/patchelf-runtime-got-worktree/research/dynamic-path-window/insertion/placement/comparison/runtime-got/sources/RuntimeGOTMain.lean",
+        "/tmp/patchelf-runtime-got-portable-20261119-second/duplicate.elf"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: ambiguous runtime dynamic selector\n"
+    },
+    {
+      "label": "unmapped",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "-R",
+        "/tmp/patchelf-runtime-got-worktree/research/dynamic-path-window/insertion/placement/comparison/runtime-got/sources",
+        "--run",
+        "/tmp/patchelf-runtime-got-worktree/research/dynamic-path-window/insertion/placement/comparison/runtime-got/sources/RuntimeGOTMain.lean",
+        "/tmp/patchelf-runtime-got-portable-20261119-second/unmapped.elf"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: virtual range has no unique file-backed LOAD mapping\n"
+    }
+  ],
+  "scope": "actual file-reader replay only; fresh2leaves over caller supplied consistent imports; no ELF execution"
+}

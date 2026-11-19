@@ -53,3 +53,41 @@ claim. Failed dependent-certificate/default-recursion attempts are preserved in
 `/tmp/patchelf-runtime-got-vicjbv1c/RuntimeGOT-*`; they were abandoned for plain data
 plus separate laws rather than raising limits. The selected actual sources use no
 sorry, unsafe proof or linter suppression.
+
+## Joint public caller
+
+`StrippedRuntimeRemoval.remove_runtime_useful` is the public joint result. Given
+actual source `readBoundary` success, the trailing-path resources, actual source
+tag-3 selection and optional source mapping/bounds/eight-byte clearance, it derives
+ONE actual `StrippedRemoval.remove` result, unchanged file size, BOTH actual
+`RuntimeGOT.observe` results with equal optional referents, and both actual meaning
+reads related by the existing `pathMeaning none`. It reuses `meaning_useful` and
+unifies the targets through deterministic public computation. The absent branch
+requires no referent mapping or clearance. This remains the trailing sole-path
+profile and narrower runtime/file observation, not the old complete PathEffect.
+
+The appended joint source passed its complete two-owned standard-axiom audit,
+warning-free at default limits. `joint-verified-source-map.json` records127 selected
+modules and3175 original available bindings checked for ten new prerequisite/
+observer compilations over the established parent. No full127-fresh claim.
+
+The portable entry point does not modify this package. Supply an existing,
+**consistent** parent import directory; it creates a new output directory,
+fresh-compiles the two observer CLI leaves, reads the input and makes the three
+controls there. It asserts the exact mapping diagnostic for the unmapped case.
+For the recorded positive source:
+
+```
+python3 reproduce.py \
+  --input /tmp/patchelf-stripped-true-runtime/original-true \
+  --imports /tmp/patchelf-checked-useful-independent-_fzche7v/successor-v8i39zjo/olean \
+  --lake /tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake \
+  --mathlib /home/connorbaker/Packages/mathlib4 \
+  --out /tmp/runtime-got-fresh-replay
+```
+
+The command passed with a new output path; see `evidence/portable-replay.json`.
+The first portable attempt omitted Lean's source-root option and failed before
+compilation; its stderr remains at `/tmp/patchelf-runtime-got-portable-20261119`.
+The corrected harness explicitly supplies `-R`. The earlier absolute-path harnesses
+are retained original evidence, not the portable entry point.

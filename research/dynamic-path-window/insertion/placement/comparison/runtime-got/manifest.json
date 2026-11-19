@@ -1,6 +1,6 @@
 {
   "files": {
-    "README.md": "a7d0d9f5db07e542676fc01685d7f394f5cf726108795c3c48cdfe4b52b25788",
+    "README.md": "ab865ff2e8795525976bbee75445a6d859992ddf5e6dd6a61b9dccffb2ecfe55",
     "controls.py": "a85f6b06b483f372c17f7fa5ed2eb769847df0214883395b36f7460859ae08a0",
     "evidence/RuntimeGOT/audit.log": "4080b9ff66a989a2a06813b94f66dac02f0e2e224cffb2a3ef9c8805fe0e5427",
     "evidence/RuntimeGOT/compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -14,16 +14,23 @@
     "evidence/StrippedGOTRemoval/audit.log": "d98623449dc38aa05beefa062c9832924632023d83e8e2f5ea700351b19f5bec",
     "evidence/StrippedGOTRemoval/compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "evidence/StrippedGOTRemoval/record.json": "26b451ef2d48b456db763bb0fbb597e338a9ae6262ffa195ad8ff4ede2771206",
+    "evidence/StrippedRuntimeRemoval/audit.log": "53b358625284bf2b563da0f9c1066fa83ab339474540e337e43825ecdcebcd64",
+    "evidence/StrippedRuntimeRemoval/compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence/StrippedRuntimeRemoval/record.json": "c28a6a6bc7ef08fa4015150ea65848ca018d9dca36f0df10e208834826a65534",
     "evidence/controls.json": "71e313b669170baef2c665574959f788c9fd1c55f319b96a9916315de51698be",
-    "evidence/cost.json": "9611ce983a5c1fe9dcff511e84962bf37ba41f2d32f133980026f29424299e20",
+    "evidence/cost.json": "de77d7349015e2aabd7e2955fe9a716edcbecdaf01193425114d36352a260b9d",
+    "evidence/joint-verified-source-map.json": "b6a07ee7cec20f57bbe8747121eec481d8bee3c770f5ffb997f00185cd4a100e",
+    "evidence/portable-replay.json": "2792b3a17389d17c5d7b31feefeba1f3bbe804c36189a870e94fffbc9bd1b10e",
     "evidence/replay.json": "811c8e27a9b0466aaaa782876eeabd0cbb3db5d149f39a906e6cf45b8e8183fa",
     "evidence/verified-source-map.json": "7c66ac54959032bc3cd24b7758c3163aad77d72229a1f02b7b377b24dc1f2a31",
     "replay.py": "672ed24d7fb5523f446453d367a920eb46a995e556ee02a8221aef93fa19c495",
+    "reproduce.py": "a166d87565fa925bbe6539852c8d960f1786e39c879444f39894522323c7f388",
     "sources/RuntimeGOT.lean": "d4c3c437f0ef6a353f8ad6dec3eacb458a993fe83040d7c0b60563ab5cca80b0",
     "sources/RuntimeGOTMain.lean": "fb5db25aaac1031eed028d46e2ea6f5565b841c2b76492efd56acf7958e00c1e",
     "sources/RuntimeGOTTransport.lean": "445935a933762479e9984f29a59cb5d5ebd8232c89fd2d81716809ddf392577a",
-    "sources/StrippedGOTRemoval.lean": "6ad51c095b334f00b1bfbf816294a4448fc475e6352f980a1d0c18bac1819aa0"
+    "sources/StrippedGOTRemoval.lean": "6ad51c095b334f00b1bfbf816294a4448fc475e6352f980a1d0c18bac1819aa0",
+    "sources/StrippedRuntimeRemoval.lean": "f9a04c45021b7e963e747e6b4e1b8fe0298551e5539858a0290dbec6c4480fe2"
   },
   "status": "owner compile/audit and actual file-reader replay; independent new-leaf check pending",
-  "scope": "file-view runtime roles and explicit conditional eight-byte retention"
+  "scope": "joint actual public trailing removal/pathMeaning None and conditional optional runtime file referent retention"
 }
