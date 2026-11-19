@@ -3,6 +3,7 @@ module
 public import Patchelf.CLI.FlagArgs
 public import Patchelf.CLI.Maps
 public import Patchelf.CLI.OldSections
+public import Patchelf.Elf.ClassView
 
 @[expose] public section
 
@@ -155,8 +156,74 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     throw <| IO.userError "the Lean writer does not yet support --build-resolution-cache"
   if a.has "--rename-dynamic-symbols" then flagStep (renameMany opts (← get).parsed.elf a.renames) .rename
 
+def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+    (input out : ByteArray) : IO Unit := do
+  if out != input || (a.value "--output").isSome then
+    let dest := opts.outputPath.getD path
+    let newFile := !(← dest.pathExists)
+    IO.FS.writeBinFile dest out
+    if newFile && !System.Platform.isWindows then
+      let chmod ← IO.Process.output { cmd := "chmod", args := #["+x", "--", dest.toString] }
+      if chmod.exitCode != 0 then throw <| IO.userError chmod.stderr
+
+def classFlags (a : FlagArgs) : Bool :=
+  a.replacements.isEmpty && a.renames.isEmpty &&
+    a.flags.all (fun s => ["--print-interpreter", "--print-os-abi", "--print-soname",
+      "--print-rpath", "--print-needed", "--print-execstack", "--clear-execstack",
+      "--set-execstack", "--debug", "--no-sort", "--no-clobber-old-sections",
+      "--force-rpath"].contains s) &&
+    a.values.all (fun (s,_) => ["--set-os-abi", "--set-interpreter", "--page-size",
+      "--output", "--allowed-rpath-prefixes"].contains s)
+
+/-- Run the common, fixed-extent operations against the class-selected
+    interpretation. The on-disk file is published only after all actions. -/
+def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
+  let v ← IO.ofExcept (ClassView.view input)
+  let mut out := input
+  if a.has "--print-interpreter" then flagLine (← IO.ofExcept (v.interpreter out))
+  if a.has "--print-os-abi" then IO.println (flagAbiName (OsAbi.ofByte out[7]!))
+  if let some name := a.value "--set-os-abi" then
+    let abi ← flagAbi name
+    if abi.encode != out[7]! then
+      let cell := ClassView.Span.mk 7 1
+      unless !v.pht.overlaps cell && !v.sht.overlaps cell && v.exclusive cell do
+        throw <| IO.userError "EI_OSABI overlaps another ELF record"
+      out := out.set! 7 abi.encode
+  let dynamic := a.has "--print-rpath" || a.has "--print-needed" ||
+    (a.has "--print-soname" && v.objType == 3)
+  let refs ← if dynamic then IO.ofExcept (v.dynamicStrings out) else pure #[]
+  let strings := fun (tag : Nat) => refs.toList.filterMap fun (kind,s) =>
+    if kind == tag then some s else none
+  if a.has "--print-soname" && v.objType == 3 then
+    if let some s := (strings 14).getLast? then
+      unless s.isEmpty do flagLine s
+  if let some text := a.value "--set-interpreter" then
+    unless text.isEmpty do out ← IO.ofExcept (v.setInterpreter out text.toUTF8)
+  if a.has "--print-rpath" then
+    let dyn ← IO.ofExcept (v.section out ".dynamic")
+    if dyn.kind != 8 then flagLine (((strings 29).getLast?.orElse fun _ => (strings 15).getLast?).getD {})
+  if a.has "--print-execstack" then
+    IO.println ("execstack: " ++ match v.stack with
+      | some p => if p.flags % 2 == 1 then "X" else "-"
+      | none => "?")
+  else if a.has "--clear-execstack" || a.has "--set-execstack" then
+    out ← IO.ofExcept (v.setStack out (!a.has "--clear-execstack"))
+  if a.has "--print-needed" then
+    for name in strings 1 do flagLine name
+  let _ ← IO.ofExcept (ClassView.view out)
+  return out
+
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
+  let foreign := input[4]? == some 1 || input[5]? == some 2
+  let fixedOnly := (a.value "--set-interpreter").isNone && !a.has "--set-execstack" && !a.has "--clear-execstack"
+  if classFlags a && (foreign || fixedOnly) then
+    if !foreign then
+      let _ ← IO.ofExcept <| (parse input).mapError fun e => s!"parse failed: {repr e}"
+    let out ← classActions a input
+    if !foreign && out != input then
+      if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
+    return ← publishFlagFile a opts path input out
   let pe ← IO.ofExcept <| (parse input).mapError fun e => s!"parse failed: {repr e}"
   if pe.elf.header.objType != 2 && pe.elf.header.objType != 3 then
     throw <| IO.userError "wrong ELF type"
@@ -169,13 +236,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
   let out := result.bytes
   if out != input then
     if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
-  if out != input || (a.value "--output").isSome then
-    let dest := opts.outputPath.getD path
-    let newFile := !(← dest.pathExists)
-    IO.FS.writeBinFile dest out
-    if newFile && !System.Platform.isWindows then
-      let chmod ← IO.Process.output { cmd := "chmod", args := #["+x", "--", dest.toString] }
-      if chmod.exitCode != 0 then throw <| IO.userError chmod.stderr
+  publishFlagFile a opts path input out
 
 def flagHelp := "syntax: patchelf
   [--set-interpreter FILENAME]

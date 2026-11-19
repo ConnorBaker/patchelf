@@ -1,0 +1,237 @@
+module
+
+public import Patchelf.Elf.Basic
+
+@[expose] public section
+namespace Patchelf.Elf.ClassView
+
+/-- ELF's two independent wire choices. Nominal field widths, including
+    32-bit words in ELF64, are passed to the same scalar interpretation. -/
+structure Format where
+  wide : Bool
+  msb : Bool
+  deriving BEq, Repr
+
+def Format.word (f : Format) := if f.wide then 8 else 4
+
+def Format.digit (f : Format) (width significance : Nat) :=
+  if f.msb then width - 1 - significance else significance
+
+def Format.read (f : Format) (bs : ByteArray) (at_ bytes : Nat) : Nat := Id.run do
+  let mut value := 0
+  for i in [:bytes] do
+    let j := f.digit bytes (bytes - 1 - i)
+    value := value * 256 + (bs[at_ + j]?.getD 0).toNat
+  return value
+
+structure Span where
+  pos : Nat
+  len : Nat
+  deriving BEq, Repr
+
+def Span.within (s : Span) (size : Nat) : Bool := s.pos + s.len ≤ size
+
+def Span.overlaps (a b : Span) : Bool :=
+  a.len != 0 && b.len != 0 && a.pos < b.pos + b.len && b.pos < a.pos + a.len
+
+/- Field declarations from the class-indexed gABI schemas in
+   research/denotation/formats/Format.lean. A field has one location for
+   observation and construction. The production carrier here is ByteArray. -/
+inductive Slot where
+  | ident | kind | machine | version | entry | phoff | shoff | flags
+  | ehsize | phentsize | phnum | shentsize | shnum | shstrndx
+  | offset | address | physicalAddress | fileSize | memorySize | alignment
+  | name | link | info | entrySize | tag | value
+  deriving BEq, Repr
+
+abbrev Schema := List (Slot × Nat)
+
+def Schema.size (schema : Schema) := (schema.map Prod.snd).sum
+
+def Schema.locate : Schema → Slot → Nat → Span
+  | [], _, pos => ⟨pos,0⟩
+  | (label,width)::rest, wanted, pos =>
+    if label == wanted then ⟨pos,width⟩ else Schema.locate rest wanted (pos+width)
+
+def Format.header (f : Format) : Schema :=
+  let w := f.word
+  [(.ident,16),(.kind,2),(.machine,2),(.version,4),(.entry,w),(.phoff,w),(.shoff,w),
+   (.flags,4),(.ehsize,2),(.phentsize,2),(.phnum,2),(.shentsize,2),(.shnum,2),(.shstrndx,2)]
+
+def Format.program (f : Format) : Schema :=
+  let w := f.word
+  if f.wide then
+    [(.kind,4),(.flags,4),(.offset,w),(.address,w),(.physicalAddress,w),
+     (.fileSize,w),(.memorySize,w),(.alignment,w)]
+  else
+    [(.kind,4),(.offset,w),(.address,w),(.physicalAddress,w),
+     (.fileSize,w),(.memorySize,w),(.flags,4),(.alignment,w)]
+
+def Format.sectionTable (f : Format) : Schema :=
+  let w := f.word
+  [(.name,4),(.kind,4),(.flags,w),(.address,w),(.offset,w),(.fileSize,w),
+   (.link,4),(.info,4),(.alignment,w),(.entrySize,w)]
+
+def Format.dynamic (f : Format) : Schema := [(.tag,f.word),(.value,f.word)]
+
+def Format.field (f : Format) (bs : ByteArray) (schema : Schema) (base : Nat) (slot : Slot) : Nat :=
+  let s := schema.locate slot base
+  f.read bs s.pos s.len
+
+/-- Write through the same named field and byte significance interpretation
+    used to read it. Reject missing slots and unrepresentable ELF32 values. -/
+def Format.put (f : Format) (bs : ByteArray) (schema : Schema) (base : Nat)
+    (slot : Slot) (value : Nat) : Except String ByteArray := do
+  let field := schema.locate slot base
+  unless field.len > 0 && field.within bs.size && value < 256^field.len do
+    throw s!"value or location out of range for {repr slot}"
+  let mut out := bs
+  for i in [:field.len] do
+    out := out.set! (field.pos + f.digit field.len i) ((value >>> (8*i)).toUInt8)
+  return out
+
+structure Section where
+  name : Nat
+  kind : Nat
+  file : Span
+  addr : Nat
+  link : Nat
+  deriving BEq, Repr
+
+structure Segment where
+  kind : Nat
+  file : Span
+  flags : Nat
+  flagsByte : Nat
+  deriving BEq, Repr
+
+structure View where
+  format : Format
+  objType : Nat
+  names : Nat
+  ehdr : Span
+  pht : Span
+  sht : Span
+  sections : Array Section
+  segments : Array Segment
+  deriving BEq, Repr
+
+/-- Program and section headers are different wire records in ELF32 and ELF64.
+    Sizes and field origins below follow gABI tables 2.1, 3.1 and 7.1. All
+    scalar reads are inside a complete header or table checked before use. -/
+def view (bs : ByteArray) : Except String View := do
+  unless bs.extract 0 4 == Layout.magic && bs[6]? == some 1 do throw "invalid ELF identification"
+  let some cls := bs[4]? | throw "missing EI_CLASS"
+  let some order := bs[5]? | throw "missing EI_DATA"
+  unless (cls == 1 || cls == 2) && (order == 1 || order == 2) do throw "unsupported ELF encoding"
+  let f := Format.mk (cls == 2) (order == 2)
+  let header := f.header.size
+  unless header ≤ bs.size do throw "truncated ELF header"
+  let read := f.field bs f.header 0
+  let obj := read .kind
+  unless (obj == 2 || obj == 3) && read .version == 1 do throw "wrong ELF type or version"
+  let po := read .phoff
+  let so := read .shoff
+  let ps := read .phentsize
+  let pn := read .phnum
+  let ss := read .shentsize
+  let sn := read .shnum
+  let names := read .shstrndx
+  unless read .ehsize == header && ps == f.program.size && ss == f.sectionTable.size && names < sn &&
+      po + pn*ps ≤ bs.size && so + sn*ss ≤ bs.size do throw "invalid ELF header table bounds"
+  let mut segments := #[]
+  for i in [:pn] do
+    let base := po + i*ps
+    let p := f.field bs f.program base
+    let flags := f.program.locate .flags base
+    segments := segments.push ⟨p .kind, ⟨p .offset,p .fileSize⟩,
+      p .flags, flags.pos + f.digit flags.len 0⟩
+  let mut sections := #[]
+  for i in [:sn] do
+    let s := f.field bs f.sectionTable (so+i*ss)
+    let file := Span.mk (s .offset) (s .fileSize)
+    let kind := s .kind
+    unless kind == 8 || file.within bs.size do throw "section outside file"
+    sections := sections.push ⟨s .name,kind,file,s .address,s .link⟩
+  return ⟨f,obj,names,⟨0,header⟩,⟨po,pn*ps⟩,⟨so,sn*ss⟩,sections,segments⟩
+
+def Span.bytes (s : Span) (bs : ByteArray) := bs.extract s.pos (s.pos + s.len)
+
+def View.section (v : View) (bs : ByteArray) (name : String) : Except String Section := do
+  let some ns := v.sections[v.names]? | throw "invalid section name table"
+  unless ns.kind == 3 do throw "invalid section name table"
+  let table : StringTable := ⟨ns.file.bytes bs⟩
+  let some s := v.sections.find? (fun s => table.lookup s.name == some name.toUTF8)
+    | throw s!"cannot find section '{name}'"
+  return s
+
+def View.interpreter (v : View) (bs : ByteArray) : Except String ByteArray := do
+  let s ← v.section bs ".interp"
+  let some path := (StringTable.mk (s.file.bytes bs)).lookup 0 | throw "unterminated interpreter"
+  return path
+
+/-- Interpret the source's named dynamic table and its linked string pool.
+    The table ends at the first DT_NULL, and offsets may name suffix strings. -/
+def View.dynamicStrings (v : View) (bs : ByteArray) : Except String (Array (Nat × ByteArray)) := do
+  let dyn ← v.section bs ".dynamic"
+  if dyn.kind == 8 then return #[]
+  let pool ← v.section bs ".dynstr"
+  unless dyn.kind == 6 && pool.kind == 3 && v.sections[dyn.link]? == some pool do
+    throw "inconsistent dynamic string-table link"
+  let table : StringTable := ⟨pool.file.bytes bs⟩
+  let schema := v.format.dynamic
+  let stride := schema.size
+  let mut refs := #[]
+  unless dyn.file.len % stride == 0 do throw "partial dynamic row"
+  for i in [:dyn.file.len / stride] do
+    let row := v.format.field bs schema (dyn.file.pos + i*stride)
+    let tag := row .tag
+    if tag == 0 then return refs
+    if tag == 1 || tag == 14 || tag == 15 || tag == 29 then
+      let some str := table.lookup (row .value) | throw "invalid dynamic string"
+      refs := refs.push (tag,str)
+  throw "unterminated dynamic table"
+
+def View.stack (v : View) := v.segments.find? (fun s => s.kind == 0x6474e551)
+
+/-- Preserve every other declared section and non-LOAD segment's bytes when
+    writing one explicit field. Sections of type NOBITS have no file bytes. -/
+def View.exclusive (v : View) (span : Span) (ownerSection : Option Section := none)
+    (ownerSegment : Option Segment := none) : Bool :=
+  v.sections.all (fun s => some s == ownerSection || s.kind == 8 || !s.file.overlaps span) &&
+    v.segments.all (fun p => some p == ownerSegment || p.kind == 1 || p.kind == 6 ||
+      !p.file.overlaps span)
+
+/-- The selected low-order octet carries PF_X in either byte order. The
+    remaining bytes and all non-PF_X bits retain their original values. -/
+def View.setStack (v : View) (bs : ByteArray) (enabled : Bool) : Except String ByteArray := do
+  let some p := v.stack | throw "adding PT_GNU_STACK requires program header placement"
+  let byte := Span.mk p.flagsByte 1
+  let some before := bs[byte.pos]? | throw "missing stack flags"
+  let after := if enabled then before ||| 1 else before &&& 0xfe
+  if before == after then return bs
+  unless !v.ehdr.overlaps byte && !v.sht.overlaps byte && v.exclusive byte do
+    throw "stack flags overlap another ELF record"
+  let out := bs.set! byte.pos after
+  let got ← view out
+  unless got.stack.map (fun s => s.flags % 2 == 1) == some enabled do throw "stack readback failed"
+  return out
+
+/-- Reuse the interpreter extent only when both advertised consumers select
+    exactly this file window. Shorter text ends at its new NUL; program and
+    section table coordinates are retained. -/
+def View.setInterpreter (v : View) (bs : ByteArray) (path : ByteArray) : Except String ByteArray := do
+  if (← v.interpreter bs) == path then return bs
+  let s ← v.section bs ".interp"
+  let #[p] := v.segments.filter (fun p => p.kind == 3) | throw "ambiguous interpreter segment"
+  unless s.kind == 1 && (v.sections.filter (· == s)).size == 1 &&
+      s.file == p.file && path.size < s.file.len do
+    throw "interpreter replacement requires placement"
+  unless !v.ehdr.overlaps s.file && !v.pht.overlaps s.file && !v.sht.overlaps s.file &&
+      v.exclusive s.file (some s) (some p) do throw "interpreter overlaps another ELF record"
+  let text := path.push 0
+  let out := text.copySlice 0 bs s.file.pos text.size
+  unless (← (← view out).interpreter out) == path do throw "interpreter readback failed"
+  return out
+
+end Patchelf.Elf.ClassView
