@@ -7,6 +7,7 @@ These are guest execution tests, not native execution or universal ELF proofs.
 """
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -37,9 +38,25 @@ def observe(path):
         rows.append((tag, value))
     pool = sections[b'.dynstr'][4]
     needed = [data[pool+v:].split(b'\0', 1)[0].decode() for t, v in rows if t == 1]
+    def coordinate(tag):
+        value, = [v for t, v in rows if t == tag]
+        return value
+    va, size = coordinate(5), coordinate(10)
+    origins = [p[1]+va-p[2] for p in programs if p[0] == 1 and p[2] <= va and
+               va+size <= p[2]+min(p[4], p[5])]
+    origin, = origins
+    assert origin+size <= len(data)
+    runtime_pool = data[origin:origin+size]
+    runtime_needed = []
+    for tag, value in rows:
+        if tag == 1:
+            assert value < size and b'\0' in runtime_pool[value:]
+            runtime_needed.append(runtime_pool[value:].split(b'\0', 1)[0].decode())
+    assert runtime_needed == needed
     referents = [(dynamic[2]+i*8+v) % 2**32
                  for i, (t, v) in enumerate(rows) if t == 0x70000035]
-    assert all(v == sections[b'.rld_map'][3] for v in referents)
+    if b'.rld_map' in sections:
+        assert all(v == sections[b'.rld_map'][3] for v in referents)
     return needed, referents, dynamic, programs
 
 
@@ -51,29 +68,44 @@ def main():
         ('mips', 'main', ['--add-needed', 'libbar.so'], ['libbar.so', 'libfoo.so', 'libc.so.6'], 46),
         ('mips', 'main', ['--remove-needed', 'libfoo.so'], ['libc.so.6'], None),
         ('mips', 'main', ['--remove-needed', 'absent.so'], ['libfoo.so', 'libc.so.6'], 46),
+        ('mips', 'main-missing-rld-map', ['--force-rpath', '--set-rpath', '/new/location'],
+         ['libfoo.so', 'libc.so.6'], 46),
         ('mips', 'main-no-pie-rpath', ['--remove-rpath'], ['libfoo.so', 'libc.so.6'], 46),
         ('mips', 'main', ['--add-needed', 'libfoo.so', '--add-needed', 'libbar.so',
                           '--add-needed', 'libbar.so'],
          ['libbar.so', 'libfoo.so', 'libfoo.so', 'libc.so.6'], 46),
     ]
     pinned = {'i386': 'a98dc50bc354c9d0ae156ddc93c0b4f71d06434f458226e292c7b01281034edb',
-              'mips': 'd6576db36bb94157601b75d8e6d8c5e3ffb0403a0c0811b9881bf17a1812e43d'}
+              'mips': 'd6576db36bb94157601b75d8e6d8c5e3ffb0403a0c0811b9881bf17a1812e43d',
+              'main-no-pie-rpath': 'bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e'}
     records = []
     for number, (arch, name, args, expected, guest_exit) in enumerate(cases):
-        source = root/f'cross-{arch}/automake/tests'/name
-        if name in ('main', 'large-page'):
-            assert sha(source) == pinned[arch], 'official fixture identity changed'
+        missing = name == 'main-missing-rld-map'
+        source = root/f'cross-{arch}/automake/tests'/('main' if missing else name)
+        assert sha(source) == pinned.get(name, pinned[arch]), 'official fixture identity changed'
+        original_sha = sha(source)
+        if missing:
+            fixture = work/'main-without-rld-map'
+            shutil.copy2(source, fixture)
+            env = os.environ.copy()
+            env['LD_LIBRARY_PATH'] = str(root/'cross-mips/prefix/usr/lib/aarch64-linux-gnu')
+            subprocess.run([root/'cross-mips/prefix/usr/bin/mipsel-linux-gnu-objcopy',
+                            '--remove-section', '.rld_map', fixture],
+                           env=env, check=True, capture_output=True)
+            source = fixture
         target = work/str(number)
         shutil.copy2(source, target)
         before = observe(source)
         run = subprocess.run([binary, *args, target], capture_output=True, text=True)
-        record = dict(source=str(source), source_sha256=sha(source), args=args,
+        record = dict(source=str(source), source_sha256=sha(source), original_sha256=original_sha, args=args,
                       exit=run.returncode, stderr=run.stderr)
         records.append(record)
         assert run.returncode == 0, record
         needed, refs, dynamic, programs = observe(target)
         assert needed == expected
         assert refs == before[1]
+        if arch == 'mips':
+            assert len(refs) == 1, 'official MIPS relative tag absent or duplicated'
         if arch == 'i386':
             assert any(p[0] == 1 and p[6] & 2 and p[2] <= dynamic[2] and
                        dynamic[2]+dynamic[4] <= p[2]+p[5] for p in programs)
