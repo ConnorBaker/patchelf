@@ -15,9 +15,18 @@ def clear (start stop addr size : Nat) : Bool :=
   size == 0 || stop ≤ addr || addr + size ≤ start
 
 /-- File-backed LOADs map their first and last kernel pages at page boundaries. -/
-def pageDisjoint (page lo hi : Nat) (h : ProgramHeader) : Bool :=
-  h.type != PhType.PT_LOAD || h.memsz.val == 0 ||
+def pageRangeDisjoint (page lo hi : Nat) (h : ProgramHeader) : Bool :=
+  h.memsz.val == 0 ||
     hi ≤ h.vaddr.val / page * page || roundUp (h.vaddr.val+h.memsz.val) page ≤ lo
+
+def pageDisjoint (page lo hi : Nat) (h : ProgramHeader) : Bool :=
+  h.type != PhType.PT_LOAD || pageRangeDisjoint page lo hi h
+
+/-- A writable LOAD may become read-only after relocation. Admit writable
+    table placements only outside all page-rounded RELRO declarations. -/
+def accessStable (rows : Array ProgramHeader) (access : UInt32) (page lo hi : Nat) : Bool :=
+  access &&& 2 == 0 || rows.all fun h =>
+    h.type != PhType.PT_GNU_RELRO || pageRangeDisjoint page lo hi h
 
 /-- The proposal extends a readable LOAD into unclaimed space in the last
     page it already maps. The old table elects the required permissions.
@@ -31,6 +40,7 @@ def proposeTable (rows : Array ProgramHeader) (len base page : Nat) (access : UI
   let addr := base + off
   let stop := off + len
   let mappedEnd := owner.vaddr.val + owner.memsz.val
+  guard (accessStable rows access page addr (addr+len))
   -- A 4 KiB bound also stays inside any larger supported ELF page.
   guard (addr + len ≤ roundUp mappedEnd 4096 && addr + len ≤ 2^64 && stop ≤ 2^64 &&
     stop - owner.offset.val < 2^64 && owner.paddr.val + (off - owner.offset.val) + len ≤ 2^64)
@@ -98,12 +108,15 @@ def sourceCoordinates (source target : Array ProgramHeader) (oldOff oldEnd : Nat
   -- AT_PHDR from the file's image base. A shared coordinate serves both.
   let #[oldOwner] := source.filter (fun h => h.type == PhType.PT_LOAD &&
     h.offset.val ≤ oldOff && oldEnd ≤ h.offset.val + h.filesz.val) | none
-  guard (oldOwner.flags == 4 || oldOwner.flags == 5)
+  -- Repeated growth can place the old table in a writable LOAD. The
+  -- proposed owner must retain the same R, RX, or RW permissions.
+  guard (oldOwner.flags == 4 || oldOwner.flags == 5 || oldOwner.flags == 6)
   let requested := max 4096 (max (pageSize?.getD 0) (maxPtLoadAlign source))
   let page := sourcePageBound source (2 ^ Nat.log2 requested)
   guard (4096 ≤ page && first.vaddr.val % page == 0)
   let oldAddr := oldOwner.vaddr.val + (oldOff - oldOwner.offset.val)
   let oldAddrEnd := oldAddr + (oldEnd - oldOff)
+  guard (accessStable source oldOwner.flags page oldAddr oldAddrEnd)
   guard (source.all (fun h => pageDisjoint page oldAddr oldAddrEnd h ||
     (h.flags == oldOwner.flags && h.filesz.val != 0 &&
       h.vaddr.val + oldOff == oldAddr + h.offset.val && oldEnd ≤ h.offset.val+h.filesz.val)))
