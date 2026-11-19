@@ -274,8 +274,9 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
       a.has "--remove-rpath" || a.has "--shrink-rpath" then
     pathProgramReads input pe.elf
   else .ok #[]
-  let (_, result) ← (flagRunActions a opts).run ⟨input, pe, retained, #[], pendingReads⟩
-  let out := result.bytes
+  let body := FileTrailer.body input pe.elf
+  let (_, result) ← (flagRunActions a opts).run ⟨body, pe, retained, #[], pendingReads⟩
+  let out ← IO.ofExcept (FileTrailer.restore input body result.bytes)
   if out != input then
     if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
   publishFlagFile a opts path input out

@@ -5,7 +5,7 @@ The Lean subcommand interface and its shared ELF operations.
 module
 
 public import Patchelf.Log
-public import Patchelf.Elf.Parser
+public import Patchelf.Elf.FileTrailer
 public import Patchelf.Elf.Encoder
 public import Patchelf.Elf.Validate
 public import Patchelf.Elf.Adapter
@@ -286,7 +286,8 @@ def runWithBytes (p : Parsed)
         Patchelf.Log.debug s!"parsed: phnum={pe.elf.header.phnum} \
           shnum={pe.elf.header.shnum} \
           dynstr={pe.elf.dynstr.map (·.bytes.size) |>.getD 0}B"
-        match (← dispatch opts bs pe) with
+        let body := Elf.FileTrailer.body bs pe.elf
+        match (← dispatch opts body pe) with
         | .error ce =>
             IO.eprintln ce.message; return ce.exitCode
         | .ok r =>
@@ -294,7 +295,12 @@ def runWithBytes (p : Parsed)
            | .print _ => Patchelf.Log.debug "result: print"
            | .silent  => Patchelf.Log.debug "result: silent"
            | .bytes b => Patchelf.Log.debug s!"result: bytes ({b.size} bytes)")
-          runResultToIO opts file bs r
+          match r with
+          | .bytes encoded =>
+            match Elf.FileTrailer.restore bs body encoded with
+            | .ok out => runResultToIO opts file bs (.bytes out)
+            | .error err => IO.eprintln err; return 5
+          | _ => runResultToIO opts file bs r
 
 def runWith (p : Parsed) (dispatch : Options → ParsedElf → IO (Except CliError RunResult)) :
     IO UInt32 := runWithBytes p fun opts _ pe => dispatch opts pe
