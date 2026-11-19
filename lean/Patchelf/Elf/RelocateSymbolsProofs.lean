@@ -1,0 +1,144 @@
+module
+public import Patchelf.Elf.RelocateSymbols
+public import Patchelf.Elf.SectionOps
+@[expose] public section
+namespace Patchelf.Elf.RelocateSymbols
+open Layout ElfFile
+
+-- A static table's raw bytes can change. Its section coordinates and the
+-- typed observers used by the dynamic parser and encoder remain invariant.
+local macro "repair_cases" s:term : tactic => `(tactic|
+  (obtain ⟨_,_,_,_,_,_,_,_,content⟩ := $s
+   cases content <;> simp only [repairSection] <;> first | rfl | split <;> rfl))
+
+@[simp] theorem repair_type (s : Patchelf.Elf.Section) : (repairSection b e s).type = s.type := by repair_cases s
+@[simp] theorem repair_offset (s : Patchelf.Elf.Section) : (repairSection b e s).offset = s.offset := by repair_cases s
+@[simp] theorem repair_name (s : Patchelf.Elf.Section) : (repairSection b e s).name = s.name := by repair_cases s
+@[simp] theorem repair_encodedSize (s : Patchelf.Elf.Section) : (repairSection b e s).encodedSize = s.encodedSize := by
+  obtain ⟨_,_,_,_,_,_,_,_,content⟩ := s
+  cases content <;> simp only [repairSection] <;> first | rfl | split <;> simp [Patchelf.Elf.Section.encodedSize]
+@[simp] theorem repair_shdrSize (s : Patchelf.Elf.Section) : (repairSection b e s).shdrSize = s.shdrSize := by
+  obtain ⟨_,_,_,_,_,_,_,_,content⟩ := s
+  cases content <;> simp only [repairSection] <;> first | rfl | split <;>
+    simp [Patchelf.Elf.Section.shdrSize,Patchelf.Elf.Section.encodedSize]
+@[simp] theorem repair_strtabWF (s : Patchelf.Elf.Section) :
+    ElfFile.Section.strtabWellFormedB (repairSection b e s) = ElfFile.Section.strtabWellFormedB s := by repair_cases s
+@[simp] theorem repair_contentWF (s : Patchelf.Elf.Section) :
+    ElfFile.Section.contentWellFormedB (repairSection b e s) = ElfFile.Section.contentWellFormedB s := by repair_cases s
+
+@[simp] theorem sections_size (b e : ElfFile) : (apply b e).sections.size = e.sections.size := by simp [apply]
+@[simp] theorem header (b e : ElfFile) : (apply b e).header = e.header := rfl
+@[simp] theorem phdrs (b e : ElfFile) : (apply b e).phdrs = e.phdrs := rfl
+@[simp] theorem row (i : Nat) (h : i < (apply b e).sections.size) :
+    ((apply b e).sections[i]'h) = repairSection b e (e.sections[i]'(by simpa only [sections_size] using h)) := by
+  simp [apply]
+
+theorem content_of_not_symtab (s : Patchelf.Elf.Section) (notSym : s.type ≠ ShType.SHT_SYMTAB) :
+    (repairSection b e s).content = s.content := by
+  obtain ⟨_,_,_,_,_,_,_,_,content⟩ := s
+  cases content <;> simp only [repairSection] <;> first | rfl | split
+  · rename_i yes
+    have := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp yes).1).1
+    exact False.elim (notSym (beq_iff_eq.mp this))
+  · rfl
+
+theorem observe_content (s : Patchelf.Elf.Section) (view : SectionContent → α)
+    (raw : ∀ ty hk x y, view (.raw ty hk x) = view (.raw ty hk y)) :
+    view (repairSection b e s).content = view s.content := by
+  obtain ⟨_,_,_,_,_,_,_,_,content⟩ := s
+  cases content <;> simp only [repairSection] <;> first | rfl | split <;> first | rfl | apply raw
+
+@[simp] theorem type_index (ty : ShType) : (apply b e).findUniqueTypeIdx ty = e.findUniqueTypeIdx ty := by
+  apply firstIdxWhereIn_congr <;> simp
+@[simp] theorem shstrtab : (apply b e).shstrtab = e.shstrtab := by
+  unfold ElfFile.shstrtab
+  simp only [header,sections_size]
+  split
+  · simp only [row]
+    exact observe_content (b := b) (e := e) e.sections[e.header.shstrndx.toNat]
+      (fun (c : SectionContent) => match c with | .strtab x => some x | _ => none) (by intros; rfl)
+  · rfl
+@[simp] theorem name_index (name : ByteArray) : (apply b e).findIdxByName name = e.findIdxByName name := by
+  unfold ElfFile.findIdxByName; rw [shstrtab]; split
+  · rfl
+  · apply firstIdxWhereIn_congr <;> simp
+
+/-- A field reader which ignores raw payload bytes reuses the actual selected index. -/
+theorem read_at (idx : Option Nat) (view : Option SectionContent → α)
+    (raw : ∀ ty hk x y, view (some (.raw ty hk x)) = view (some (.raw ty hk y))) :
+    view ((apply b e).contentAt idx) = view (e.contentAt idx) := by
+  cases idx with
+  | none => rfl
+  | some i =>
+    simp only [ElfFile.contentAt,Option.bind_some,sections_size]
+    split <;> first | rfl | simp only [row]; exact observe_content _ (fun c => view (some c)) raw
+
+@[simp] theorem dynamic : (apply b e).dynamic = e.dynamic := by
+  unfold ElfFile.dynamic ElfFile.dynamicIdx; rw [type_index]
+  exact read_at (b := b) (e := e) e.dynamicIdx
+    (fun c => match c with | some (.dynamic x) => some x | _ => none) (by intros; rfl)
+
+@[simp] theorem dynsym : (apply b e).dynsym = e.dynsym := by
+  unfold ElfFile.dynsym ElfFile.dynsymIdx; rw [type_index]
+  exact read_at (b := b) (e := e) e.dynsymIdx
+    (fun c => match c with | some (.dynsym x) => some x | _ => none) (by intros; rfl)
+
+@[simp] theorem dynstr : (apply b e).dynstr = e.dynstr := by
+  unfold ElfFile.dynstr ElfFile.dynstrIdx; rw [name_index]
+  exact read_at (b := b) (e := e) e.dynstrIdx
+    (fun c => match c with | some (.strtab x) => some x | _ => none) (by intros; rfl)
+
+theorem section_type (i : Nat) (hi : i < (apply b e).sections.size) (hj : i < e.sections.size) :
+    ((apply b e).sections[i]'hi).type = (e.sections[i]'hj).type := by simp
+theorem section_shdrSize (i : Nat) (hi : i < (apply b e).sections.size) (hj : i < e.sections.size) :
+    ((apply b e).sections[i]'hi).shdrSize = (e.sections[i]'hj).shdrSize := by simp
+theorem section_encodedSize (i : Nat) (hi : i < (apply b e).sections.size) (hj : i < e.sections.size) :
+    ((apply b e).sections[i]'hi).encodedSize = (e.sections[i]'hj).encodedSize := by simp
+theorem section_name (i : Nat) (hi : i < (apply b e).sections.size) (hj : i < e.sections.size) :
+    ((apply b e).sections[i]'hi).name = (e.sections[i]'hj).name := by simp
+
+theorem valid (h : e.IsValid) : (apply b e).IsValid := by
+  obtain ⟨counts,sections,strs,dy,sy,contents,types,names⟩ := h
+  constructor
+  · simpa [ElfFile.headerCountsConsistent] using counts
+  · simpa [ElfFile.sectionsWellFormed] using sections
+  · unfold ElfFile.strtabsWellFormed at strs ⊢
+    rw [Array.all_eq_true] at strs ⊢
+    simpa using strs
+  · simpa [ElfFile.dynamicWellFormed,ElfFile.dynamicTerminated,ElfFile.dynamicStringRefsValid] using dy
+  · simpa [ElfFile.dynsymNamesInBounds] using sy
+  · unfold ElfFile.sectionsContentWellFormed at contents ⊢
+    rw [Array.all_eq_true] at contents ⊢
+    simpa using contents
+  · simpa [ElfFile.sectionsAtDistinctTypes,ElfFile.typeUniqueAt] using types
+  · unfold ElfFile.namedSectionsUnique at names ⊢
+    rw [shstrtab]
+    split at names
+    · trivial
+    · simpa [ElfFile.nameUniqueAt] using names
+
+theorem loadable (h : e.IsLoadable) : (apply b e).IsLoadable := by
+  refine ⟨valid h.toIsValid,?_,?_,?_,h.segment_congruent⟩
+  · simpa [ElfFile.sectionsNonOverlapping] using h.sections_nonoverlapping
+  · have interp := h.pt_interp_agrees
+    unfold ElfFile.ptInterpAgreement ElfFile.interpIdx at interp ⊢
+    rw [name_index]
+    split at interp
+    · trivial
+    · simpa using interp
+  · have dyn := h.pt_dynamic_agrees
+    unfold ElfFile.ptDynamicAgreement ElfFile.dynamicIdx at dyn ⊢
+    rw [type_index]
+    split at dyn
+    · trivial
+    · simpa using dyn
+
+theorem disjoint (h : e.spliceRegionsDisjoint) : (apply b e).spliceRegionsDisjoint := by
+  refine ⟨?_,h.hdr_phdr_disjoint,?_,?_,?_,?_,?_⟩
+  · simpa [ElfFile.sectionsNonOverlapping] using h.sections_disjoint
+  · simpa [ElfFile.headerShdrDisjoint] using h.hdr_shdr_disjoint
+  · simpa [ElfFile.phdrShdrDisjoint] using h.phdr_shdr_disjoint
+  · simpa [ElfFile.headerSectionDisjoint] using h.hdr_sec_disjoint
+  · simpa [ElfFile.phdrSectionDisjoint] using h.phdr_sec_disjoint
+  · simpa [ElfFile.shdrSectionDisjoint] using h.shdr_sec_disjoint
+end Patchelf.Elf.RelocateSymbols
