@@ -1,0 +1,386 @@
+[
+  {
+    "label": "default",
+    "request": null,
+    "args": [
+      "/tmp/patchelf-cache-profile-U0vxYjwS/compact-cli",
+      "--build-resolution-cache",
+      "--output",
+      "/tmp/patchelf-independent-cache-pht-UvdZkkYi/cases-1f2uno2h/default.out",
+      "/tmp/patchelf-independent-cache-pht-UvdZkkYi/cases-1f2uno2h/default.in"
+    ],
+    "source": "c533caae11af46785fab6108204f54203ce85a8a40f30b8ec5fb06840f2a1d5f",
+    "output": "a45e5c806f2ba20766a3d1a6af86333993bd720c1a27052f3b0041ac33f6eb32",
+    "output_size": 133968,
+    "phoff": 2792,
+    "note": "e751c79bcfcec9c93359a8ec5a461a5cccdac4023ccc2a5d465a929321ee8534",
+    "pages": {
+      "4096": {
+        "table": [
+          [
+            5,
+            2792
+          ]
+        ],
+        "note": [
+          [
+            4,
+            131072
+          ]
+        ]
+      },
+      "16384": {
+        "table": [
+          [
+            5,
+            2792
+          ]
+        ],
+        "note": [
+          [
+            4,
+            131072
+          ]
+        ]
+      },
+      "65536": {
+        "table": [
+          [
+            5,
+            2792
+          ]
+        ],
+        "note": [
+          [
+            4,
+            131072
+          ]
+        ]
+      }
+    },
+    "live": "AT_PHDR=base+0xae8 tablebytes=616 PHT=r-xp RELRO=r--p BSS=rw-p zeros=16777216\ncache bytes=144 file=0x20000 object=0x1030000 memory=r--p phnum=11\n",
+    "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+    "native_status": 46
+  },
+  {
+    "label": "page4k",
+    "request": 4096,
+    "args": [
+      "/tmp/patchelf-cache-profile-U0vxYjwS/compact-cli",
+      "--page-size",
+      "4096",
+      "--build-resolution-cache",
+      "--output",
+      "/tmp/patchelf-independent-cache-pht-UvdZkkYi/cases-1f2uno2h/page4k.out",
+      "/tmp/patchelf-independent-cache-pht-UvdZkkYi/cases-1f2uno2h/page4k.in"
+    ],
+    "source": "c533caae11af46785fab6108204f54203ce85a8a40f30b8ec5fb06840f2a1d5f",
+    "output": "f11e02af9ab12255715b6392d8f0e31baf81fdac1277c6e185037860e8bacaf9",
+    "output_size": 133968,
+    "phoff": 2792,
+    "note": "e751c79bcfcec9c93359a8ec5a461a5cccdac4023ccc2a5d465a929321ee8534",
+    "pages": {
+      "4096": {
+        "table": [
+          [
+            5,
+            2792
+          ]
+        ],
+        "note": [
+          [
+            4,
+            131072
+          ]
+        ]
+      },
+      "16384": {
+        "table": [
+          [
+            5,
+            2792
+          ]
+        ],
+        "note": [
+          [
+            4,
+            131072
+          ]
+        ]
+      },
+      "65536": {
+        "table": [
+          [
+            5,
+            2792
+          ]
+        ],
+        "note": [
+          [
+            4,
+            131072
+          ]
+        ]
+      }
+    },
+    "live": "AT_PHDR=base+0xae8 tablebytes=616 PHT=r-xp RELRO=r--p BSS=rw-p zeros=16777216\ncache bytes=144 file=0x20000 object=0x1030000 memory=r--p phnum=11\n",
+    "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+    "native_status": 46
+  },
+  {
+    "label": "page16k",
+    "request": 16384,
+    "args": [
+      "/tmp/patchelf-cache-profile-U0vxYjwS/compact-cli",
+      "--page-size",
+      "16384",
+      "--build-resolution-cache",
+      "--output",
+      "/tmp/patchelf-independent-cache-pht-UvdZkkYi/cases-1f2uno2h/page16k.out",
+      "/tmp/patchelf-independent-cache-pht-UvdZkkYi/cases-1f2uno2h/page16k.in"
+    ],
+    "source": "c533caae11af46785fab6108204f54203ce85a8a40f30b8ec5fb06840f2a1d5f",
+    "output": "1ef403e959893c0eebb0f8d19a135350033646e207a25e4cdfb93534d57a364b",
+    "output_size": 133968,
+    "phoff": 2792,
+    "note": "e751c79bcfcec9c93359a8ec5a461a5cccdac4023ccc2a5d465a929321ee8534",
+    "pages": {
+      "4096": {
+        "table": [
+          [
+            5,
+            2792
+          ]
+        ],
+        "note": [
+          [
+            4,
+            131072
+          ]
+        ]
+      },
+      "16384": {
+        "table": [
+          [
+            5,
+            2792
+          ]
+        ],
+        "note": [
+          [
+            4,
+            131072
+          ]
+        ]
+      },
+      "65536": {
+        "table": [
+          [
+            5,
+            2792
+          ]
+        ],
+        "note": [
+          [
+            4,
+            131072
+          ]
+        ]
+      }
+    },
+    "live": "AT_PHDR=base+0xae8 tablebytes=616 PHT=r-xp RELRO=r--p BSS=rw-p zeros=16777216\ncache bytes=144 file=0x20000 object=0x1030000 memory=r--p phnum=11\n",
+    "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+    "native_status": 46
+  },
+  {
+    "label": "page64k",
+    "request": 65536,
+    "args": [
+      "/tmp/patchelf-cache-profile-U0vxYjwS/compact-cli",
+      "--page-size",
+      "65536",
+      "--build-resolution-cache",
+      "--output",
+      "/tmp/patchelf-independent-cache-pht-UvdZkkYi/cases-1f2uno2h/page64k.out",
+      "/tmp/patchelf-independent-cache-pht-UvdZkkYi/cases-1f2uno2h/page64k.in"
+    ],
+    "source": "c533caae11af46785fab6108204f54203ce85a8a40f30b8ec5fb06840f2a1d5f",
+    "output": "a45e5c806f2ba20766a3d1a6af86333993bd720c1a27052f3b0041ac33f6eb32",
+    "output_size": 133968,
+    "phoff": 2792,
+    "note": "e751c79bcfcec9c93359a8ec5a461a5cccdac4023ccc2a5d465a929321ee8534",
+    "pages": {
+      "4096": {
+        "table": [
+          [
+            5,
+            2792
+          ]
+        ],
+        "note": [
+          [
+            4,
+            131072
+          ]
+        ]
+      },
+      "16384": {
+        "table": [
+          [
+            5,
+            2792
+          ]
+        ],
+        "note": [
+          [
+            4,
+            131072
+          ]
+        ]
+      },
+      "65536": {
+        "table": [
+          [
+            5,
+            2792
+          ]
+        ],
+        "note": [
+          [
+            4,
+            131072
+          ]
+        ]
+      }
+    },
+    "live": "AT_PHDR=base+0xae8 tablebytes=616 PHT=r-xp RELRO=r--p BSS=rw-p zeros=16777216\ncache bytes=144 file=0x20000 object=0x1030000 memory=r--p phnum=11\n",
+    "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+    "native_status": 46
+  },
+  {
+    "label": "nonzero",
+    "request": null,
+    "args": [
+      "/tmp/patchelf-cache-profile-U0vxYjwS/compact-cli",
+      "--build-resolution-cache",
+      "--output",
+      "/tmp/patchelf-independent-cache-pht-UvdZkkYi/cases-1f2uno2h/nonzero.out",
+      "/tmp/patchelf-independent-cache-pht-UvdZkkYi/cases-1f2uno2h/nonzero.in"
+    ],
+    "source": "4fdbaf7fa249fe345daab02ef02d99f16afec969ba644d6af078a6d88a0a7d56",
+    "output": "ce56ede972654ec8e02d1429c5d77afdbfce3e91b5dee65545aa926e689be483",
+    "output_size": 16977336,
+    "phoff": 16973824,
+    "note": "e751c79bcfcec9c93359a8ec5a461a5cccdac4023ccc2a5d465a929321ee8534",
+    "pages": {
+      "4096": {
+        "table": [
+          [
+            4,
+            16973824
+          ]
+        ],
+        "note": [
+          [
+            4,
+            16974440
+          ]
+        ]
+      },
+      "16384": {
+        "table": [
+          [
+            4,
+            16973824
+          ]
+        ],
+        "note": [
+          [
+            4,
+            16974440
+          ]
+        ]
+      },
+      "65536": {
+        "table": [
+          [
+            4,
+            16973824
+          ]
+        ],
+        "note": [
+          [
+            4,
+            16974440
+          ]
+        ]
+      }
+    },
+    "live": "AT_PHDR=base+0x1030000 tablebytes=616 PHT=r--p RELRO=r--p BSS=rw-p zeros=16777216\ncache bytes=144 file=0x1030268 object=0x1030268 memory=r--p phnum=11\n",
+    "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+    "native_status": 46
+  },
+  {
+    "label": "section",
+    "request": null,
+    "args": [
+      "/tmp/patchelf-cache-profile-U0vxYjwS/compact-cli",
+      "--build-resolution-cache",
+      "--output",
+      "/tmp/patchelf-independent-cache-pht-UvdZkkYi/cases-1f2uno2h/section.out",
+      "/tmp/patchelf-independent-cache-pht-UvdZkkYi/cases-1f2uno2h/section.in"
+    ],
+    "source": "ab5bd716168c70e78b50731cc787389a9f5cd2d4fee8b02fff03ba529f10d6af",
+    "output": "961edc5be5ede30c8f4f6d5075f4bc90b51279fe31554dd438300a97b924f420",
+    "output_size": 16977336,
+    "phoff": 16973824,
+    "note": "e751c79bcfcec9c93359a8ec5a461a5cccdac4023ccc2a5d465a929321ee8534",
+    "pages": {
+      "4096": {
+        "table": [
+          [
+            4,
+            16973824
+          ]
+        ],
+        "note": [
+          [
+            4,
+            16974440
+          ]
+        ]
+      },
+      "16384": {
+        "table": [
+          [
+            4,
+            16973824
+          ]
+        ],
+        "note": [
+          [
+            4,
+            16974440
+          ]
+        ]
+      },
+      "65536": {
+        "table": [
+          [
+            4,
+            16973824
+          ]
+        ],
+        "note": [
+          [
+            4,
+            16974440
+          ]
+        ]
+      }
+    },
+    "live": "AT_PHDR=base+0x1030000 tablebytes=616 PHT=r--p RELRO=r--p BSS=rw-p zeros=16777216\ncache bytes=144 file=0x1030268 object=0x1030268 memory=r--p phnum=11\n",
+    "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+    "native_status": 46
+  }
+]
