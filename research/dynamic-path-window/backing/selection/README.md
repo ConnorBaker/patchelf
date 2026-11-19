@@ -1,5 +1,7 @@
 # Reading the relocated DYNAMIC through the emitted ELF header
 
+The [association and retained-string experiment](association/README.md) follows the emitted numeric section link, compares it with the runtime mapping, and derives header representations from the bytes required by the surviving readers.
+
 For a sole leading RPATH or RUNPATH, removing the path takes the tail of the ordered entries. A useful test of that equation starts at byte zero of the output. Lean proves that, given the source and placement conditions below, the actual preparation returns bytes and the following computation on those bytes returns exactly the tail of the source reader's rows. The file supplies the byte order, table location, program list, LOAD mapping, DYNAMIC address and termination. [Joined construction and interpretation](PreparedDynamicHeaders.lean), [runtime traversal](BackingDynamicReadback.lean).
 
 ```lean

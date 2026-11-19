@@ -67,7 +67,12 @@ theorem realizes_association_and_runtime (p : AssociatedProfile src before rw si
       pool.index = field before.image.layout.sectionRow .link ∧
       field pool.row .address = before.image.dynamic.pool.address ∧
       field pool.row .offset = before.image.dynamic.pool.offset ∧
-      field pool.row .fileSize = before.image.dynamic.pool.size := by
+      field pool.row .fileSize = before.image.dynamic.pool.size ∧
+      runtimeHeader (exchange target.val a b) = .ok (before.image.order,before.image.header) ∧
+      ∃ programs, readPrograms (exchange target.val a b) before.image.order before.image.header = .ok programs ∧
+        readDynamic (exchange target.val a b) before.image.order programs = .ok before.image.dynamic.rows.tail ∧
+        decodePool SharedDocument.dynamicOwners (exchange target.val a b) programs before.image.dynamic.rows.tail =
+          .ok before.image.dynamic.pool := by
   obtain ⟨original,linked,di,dr,_,unique,_,_,lk,li,pk,pa,po,ps,pp,pf,pw,_,_,dp,_,_,stride,entry⟩ :=
     source_associated_facts before
   obtain ⟨target,_,prep,header,_,_,_,⟨rows,selected,table,kinds,atDyn,offset,cap⟩,walk⟩ :=
@@ -102,7 +107,11 @@ theorem realizes_association_and_runtime (p : AssociatedProfile src before rw si
     rcases bounds with eq | hb
     · exact Or.inl eq
     · exact Or.inr ⟨p.phAfter.trans hb.1,p.phAfter.trans hb.2.2.1⟩)
-  have runtime : runtimePool out = .ok before.image.dynamic.pool := by
+  have runtime : runtimePool out = .ok before.image.dynamic.pool ∧
+      ∃ programs, readPrograms out before.image.order before.image.header = .ok programs ∧
+        readDynamic out before.image.order programs = .ok before.image.dynamic.rows.tail ∧
+        decodePool SharedDocument.dynamicOwners out programs before.image.dynamic.rows.tail =
+          .ok before.image.dynamic.pool := by
     have starts := p.starts
     have placed := p.placed
     let fixed := emit before.image.order plan
@@ -157,7 +166,8 @@ theorem realizes_association_and_runtime (p : AssociatedProfile src before rw si
         simp [eq,FixedRootRemoval.leadingPath] at tags
         exact ⟨h,t,rfl,tags.1.symm⟩
     have pool := decodePool_path_tail before leading path map' fits
-    simpa [runtimePool,header',actual,dyn',out,fixed,Bind.bind,Except.bind] using pool
+    exact ⟨by simpa [runtimePool,header',actual,dyn',out,fixed,Bind.bind,Except.bind] using pool,
+      ps',actual,dyn',pool⟩
   obtain ⟨first,last⟩ := StationaryPoolChoice.emitted_endpoints plan made p.good agree
   obtain ⟨srcTable,_,srcRows,_,_⟩ := source_owned_table before
   have count := SectionVersions.Editor.table_row_count srcTable
@@ -178,7 +188,7 @@ theorem realizes_association_and_runtime (p : AssociatedProfile src before rw si
     (k.trans pk) (sz ▸ pp) (by rw [off,sz]; exact pf.trans grows) (by rwa [off,sz])
     (by rw [off,po]; exact first) (by rw [off,sz,po,ps]; exact last)
     ds.1 ds.2.2.1 ds.2.2.2 ds.2.1 (se.trans entry)
-  refine ⟨_,⟨original.index,selected⟩,⟨linked.index,l⟩,constructed,runtime,?_,di,?_,?_,addr.trans pa,off.trans po,sz.trans ps⟩
+  refine ⟨_,⟨original.index,selected⟩,⟨linked.index,l⟩,constructed,runtime.1,?_,di,?_,?_,addr.trans pa,off.trans po,sz.trans ps,header',runtime.2⟩
   · simpa [readAssociation,out,header',rows',Bind.bind,Except.bind] using actual
   · simpa [li,dr] using sl
   · simpa [dr] using li

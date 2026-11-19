@@ -24,7 +24,12 @@ theorem construct_association (src : Buffer) (before : Boundary src) (page budge
       readAssociation out = .ok (dyn,pool) ∧ dyn.index = before.image.layout.binding.index ∧
       field dyn.row .link = pool.index ∧ pool.index = field before.image.layout.sectionRow .link ∧
       field pool.row .address = before.image.dynamic.pool.address ∧
-      field pool.row .offset = before.image.dynamic.pool.offset ∧ field pool.row .fileSize = before.image.dynamic.pool.size := by
+      field pool.row .offset = before.image.dynamic.pool.offset ∧ field pool.row .fileSize = before.image.dynamic.pool.size ∧
+      runtimeHeader out = .ok (before.image.order,before.image.header) ∧
+      ∃ programs, readPrograms out before.image.order before.image.header = .ok programs ∧
+        readDynamic out before.image.order programs = .ok before.image.dynamic.rows.tail ∧
+        SharedDynamicFormat.decodePool SharedDocument.dynamicOwners out programs before.image.dynamic.rows.tail =
+          .ok before.image.dynamic.pool := by
   subst sink
   obtain ⟨pair,chosen,allowed,agree⟩ := choose_complete src before page rw unique stationary p.good available
   have bounds := allowedOrder_bounds allowed

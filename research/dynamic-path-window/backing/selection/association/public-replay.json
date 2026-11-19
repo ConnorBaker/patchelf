@@ -1,0 +1,122 @@
+[
+  {
+    "input": "ascii-rebuilt",
+    "input_sha256": "c785af35d89501fd09046091585ac9b1a1288134e29400bbe5f09a89cbe53d20",
+    "page": 65536,
+    "budget": 262176,
+    "mode": "strings",
+    "exit": 0,
+    "diagnostic": "",
+    "expected_success": true,
+    "size": 262176,
+    "output_sha256": "de4691d8fee4ce8de59ed07bd8c69830f1285c7cb57f571b58d3dfa7b00314e1"
+  },
+  {
+    "input": "ascii-rebuilt",
+    "input_sha256": "c785af35d89501fd09046091585ac9b1a1288134e29400bbe5f09a89cbe53d20",
+    "page": 65536,
+    "budget": 262175,
+    "mode": "strings",
+    "exit": 1,
+    "diagnostic": "uncaught exception: insufficient output budget",
+    "expected_success": false,
+    "size": null,
+    "output_sha256": null
+  },
+  {
+    "input": "ascii-rebuilt",
+    "input_sha256": "c785af35d89501fd09046091585ac9b1a1288134e29400bbe5f09a89cbe53d20",
+    "page": 65536,
+    "budget": 262176,
+    "mode": "pool",
+    "exit": 1,
+    "diagnostic": "uncaught exception: removal or retained observations changed",
+    "expected_success": false,
+    "size": null,
+    "output_sha256": null
+  },
+  {
+    "input": "version-rebuilt",
+    "input_sha256": "304fae466fd532fc5bf7d22ef119c05fe56bf58ef1631ad08358cf93de3de190",
+    "page": 65536,
+    "budget": 262176,
+    "mode": "strings",
+    "exit": 0,
+    "diagnostic": "",
+    "expected_success": true,
+    "size": 262176,
+    "output_sha256": "0b0f9cbecf4fe7d2d47aeb4fe2690ff66f4044c8a99bd0e2ee0bf4496aa593b0"
+  },
+  {
+    "input": "version-rebuilt",
+    "input_sha256": "304fae466fd532fc5bf7d22ef119c05fe56bf58ef1631ad08358cf93de3de190",
+    "page": 65536,
+    "budget": 262175,
+    "mode": "strings",
+    "exit": 1,
+    "diagnostic": "uncaught exception: insufficient output budget",
+    "expected_success": false,
+    "size": null,
+    "output_sha256": null
+  },
+  {
+    "input": "opaque-rebuilt",
+    "input_sha256": "33bf400fd5542e840d0bbacde1a78fc47c002990f6eff1f8af54fdcd4f6fe694",
+    "page": 65536,
+    "budget": 262176,
+    "mode": "strings",
+    "exit": 1,
+    "diagnostic": "uncaught exception: no admitted placement preserves retained dynamic strings",
+    "expected_success": false,
+    "size": null,
+    "output_sha256": null
+  },
+  {
+    "input": "opaque-rebuilt",
+    "input_sha256": "33bf400fd5542e840d0bbacde1a78fc47c002990f6eff1f8af54fdcd4f6fe694",
+    "page": 65536,
+    "budget": 16842783,
+    "mode": "strings",
+    "exit": 1,
+    "diagnostic": "uncaught exception: no admitted placement preserves retained dynamic strings",
+    "expected_success": false,
+    "size": null,
+    "output_sha256": null
+  },
+  {
+    "input": "opaque-rebuilt",
+    "input_sha256": "33bf400fd5542e840d0bbacde1a78fc47c002990f6eff1f8af54fdcd4f6fe694",
+    "page": 65536,
+    "budget": 16842784,
+    "mode": "strings",
+    "exit": 0,
+    "diagnostic": "",
+    "expected_success": true,
+    "size": 16842784,
+    "output_sha256": "67229f6e1312052fa879a955f5edb5b67637ff271ab22a0e6ccb24455e0123e7"
+  },
+  {
+    "input": "renumbered",
+    "input_sha256": "4c532eb96b80dd6012a320ab591a85b834424665d1d628bec5003ff1bfcd2b82",
+    "page": 65536,
+    "budget": 262176,
+    "mode": "strings",
+    "exit": 0,
+    "diagnostic": "",
+    "expected_success": true,
+    "size": 262176,
+    "output_sha256": "7d08eaa4210b0f88b7a7c97970c9ce2272ef5c3ca81ae879c4fd931978313d7d"
+  },
+  {
+    "input": "alias-rebuilt",
+    "input_sha256": "e9436ef76b26ee83ab7058b32285718370ed1c7cf826e28bd82b35c9c377943e",
+    "page": 65536,
+    "budget": 262176,
+    "mode": "strings",
+    "exit": 0,
+    "diagnostic": "",
+    "expected_success": true,
+    "size": 262176,
+    "output_sha256": "73fdf65c9bd18737d16bef95b7ee83be7160305c83f202687a6182888615c2c9"
+  }
+]

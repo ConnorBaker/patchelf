@@ -1,0 +1,25 @@
+{
+  "source": {
+    "size": 131636,
+    "sha256": "304fae466fd532fc5bf7d22ef119c05fe56bf58ef1631ad08358cf93de3de190"
+  },
+  "earlier_candidate": {
+    "size": 262176,
+    "sha256": "8e77ebc48d113b003c959ee4b04cbfac78ae0e5d53c32ddd240f8650fa46e9a7"
+  },
+  "earlier_rejection": "uncaught exception: removal or retained observations changed",
+  "earlier_observed": "[(removedPathEntries, true), (retainedVersionNeeds, false)], selected PHT 196608/196608, same RX true",
+  "explicit_stack": {
+    "size": 262176,
+    "sha256": "a3ac2f67a1516bb2862b7ef74ec1070861170720064401ac1bf6db7592f17b53"
+  },
+  "explicit_stack_observed": "[(removedPathEntries, true), (retainedVersionNeeds, true)], selected PHT 196608/196608, same RX true",
+  "budget": 262176,
+  "page": 65536,
+  "first_attempt": {
+    "exit": 135,
+    "diagnostic": null,
+    "semantic_evidence": false,
+    "cause": "undetermined; an external import directory was in use concurrently; root replay uses independently built modules with atomic artifact replacement"
+  }
+}

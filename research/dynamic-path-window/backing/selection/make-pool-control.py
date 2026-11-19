@@ -1,12 +1,14 @@
 """Bounded ELF64-LE fixture: extend dynstr backwards, preserve referenced texts.
-Usage: python3 generate.py SOURCE OUTPUT [--shift 0|1]
+Usage: python3 make-pool-control.py SOURCE OUTPUT [--shift {-2,0,1}] [--needed-at-one]
 The input is the captured three-labels fixture, not an arbitrary ELF transformer.
 """
 import argparse,hashlib,json,struct
 from pathlib import Path
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('source',type=Path);p.add_argument('output',type=Path)
-p.add_argument('--shift',type=int,choices=[0,1],default=0);p.add_argument('--row',type=int,choices=[1,2],default=1);args=p.parse_args()
+p.add_argument('--shift',type=int,choices=[-2,0,1],default=0);p.add_argument('--row',type=int,choices=[1,2],default=1)
+p.add_argument('--needed-at-one', action='store_true', help='Point DT_NEEDED at byte one of the extended string table')
+args=p.parse_args()
 a=bytearray(args.source.read_bytes());assert a[:6]==b'\x7fELF\x02\x01'
 assert hashlib.sha256(a).hexdigest()=='2c292df6895e183723625e3d5622e5aab34df0a57d94269330a7c4ff087e655b'
 ph,sh=struct.unpack_from('<QQ',a,32);pw,pn,sw,sn=struct.unpack_from('<4H',a,54)
@@ -23,7 +25,8 @@ newva=load[3]+new-load[2]
 assert delta>0 and a[new]==0 and a[new+newsize-1]==0
 for at in range(dyn[2],dyn[2]+dyn[5],16):
     tag,value=struct.unpack_from('<QQ',a,at)
-    if tag in [1,14,15,29]:struct.pack_into('<Q',a,at+8,value+delta)
+    if tag == 1 and args.needed_at_one:struct.pack_into('<Q',a,at+8,1)
+    elif tag in [1,14,15,29]:struct.pack_into('<Q',a,at+8,value+delta)
     elif tag==5:struct.pack_into('<Q',a,at+8,newva)
     elif tag==10:struct.pack_into('<Q',a,at+8,newsize)
 for off,val in [(16,newva),(24,new),(32,newsize)]:struct.pack_into('<Q',a,sh+4*sw+off,val)
