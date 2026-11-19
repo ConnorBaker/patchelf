@@ -12,9 +12,6 @@ meta import Std.Tactic.BVDecide
 
 namespace Patchelf.Elf
 
-/-- DF_1_NODEFLIB: "Ignore default lib search path." -/
-def DF_1_NODEFLIB : UInt64 := 0x0000_0800
-
 /-- OR DF_1_NODEFLIB into DT_FLAGS_1 (creating the entry if absent). -/
 def noDefaultLib (e : ValidElfFile) (_h : e.dynamic.isSome) : ValidElfFile :=
   mapDynamicOp e (fun d => d.setNoDefaultLib)

@@ -5,6 +5,7 @@ public import Patchelf.CLI.Maps
 public import Patchelf.CLI.OldSections
 public import Patchelf.Elf.ResolutionCacheIO
 public import Patchelf.CLI.PathRows
+public import Patchelf.Elf.ClassDynamicFlags
 public import Patchelf.Elf.ClassInterpRepair
 public import Patchelf.Elf.ClassPathSlot
 
@@ -228,8 +229,9 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     let rows := st.parsed.elf.dynamic.getD #[]
     let i := rows.findIdx? (·.tag == .flags1)
     let flags := (i.bind (rows[·]?)).map (·.value) |>.getD 0
-    if flags &&& DF_1_NODEFLIB == 0 then
-      flagStep (putDynamicRow opts st.bytes st.parsed.elf i ⟨.flags1, flags ||| DF_1_NODEFLIB⟩)
+    let requested := DynamicSection.noDefaultLibFlags flags
+    if flags != requested then
+      flagStep (putDynamicRow opts st.bytes st.parsed.elf i ⟨.flags1, requested⟩)
   if a.has "--add-debug-tag" then
     let st ← get
     if !(st.parsed.elf.dynamic.getD #[]).any (·.tag == .debug) then
@@ -258,7 +260,7 @@ def classFlags (a : FlagArgs) : Bool :=
     a.flags.all (fun s => ["--print-interpreter", "--print-os-abi", "--print-soname",
       "--print-rpath", "--print-needed", "--print-execstack", "--clear-execstack",
       "--set-execstack", "--debug", "--no-sort", "--no-clobber-old-sections",
-      "--force-rpath"].contains s) &&
+      "--force-rpath", "--no-default-lib"].contains s) &&
     a.values.all (fun (s,_) => ["--set-os-abi", "--set-interpreter", "--page-size",
       "--output", "--allowed-rpath-prefixes"].contains s)
 
@@ -297,6 +299,7 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
     out ← IO.ofExcept (v.placeStack out (!a.has "--clear-execstack") ((a.value "--page-size").bind String.toNat?))
   if a.has "--print-needed" then
     for name in strings 1 do flagLine name
+  if a.has "--no-default-lib" then out ← IO.ofExcept (ClassView.setNoDefaultLib out)
   let _ ← IO.ofExcept (ClassView.view out)
   return out
 
@@ -354,7 +357,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
             return ← publishFlagFile a opts path input out
         | .error why => if foreign then throw <| IO.userError why
   let fixedOnly := (a.value "--set-interpreter").isNone && !a.has "--set-execstack" && !a.has "--clear-execstack"
-  if classFlags a && (foreign || fixedOnly) then
+  if classFlags a && (foreign || (fixedOnly && !a.has "--no-default-lib")) then
     if !foreign then
       let _ ← IO.ofExcept <| (parse input).mapError fun e => s!"parse failed: {repr e}"
     let out ← classActions a input

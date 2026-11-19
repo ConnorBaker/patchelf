@@ -49,6 +49,9 @@ structure DynamicSection (ds : StringSection) where
   debug        : Option UInt64
   deriving Repr
 
+/-- DF_1_NODEFLIB: "Ignore default lib search path." -/
+def DF_1_NODEFLIB : UInt64 := 0x0000_0800
+
 namespace DynamicSection
 
 /-! ## Rebase under StringSection growth
@@ -119,11 +122,14 @@ def addDebugTag {ds : StringSection} (d : DynamicSection ds) : DynamicSection ds
   | some _ => d
   | none   => { d with debug := some 0 }
 
+/-- The numeric flag operation is independent of the target word's encoding. -/
+def noDefaultLibFlags (old : UInt64) : UInt64 := old ||| DF_1_NODEFLIB
+
 /-- DT_FLAGS_1 set with DF_1_NODEFLIB (0x00000800).  See `elf.h`:
     `DF_1_NODEFLIB = 0x00000800` ("Ignore default lib search path").
     Do NOT confuse with `DF_1_PIE = 0x08000000`. -/
 def setNoDefaultLib {ds : StringSection} (d : DynamicSection ds) : DynamicSection ds :=
-  { d with flags1 := some ((d.flags1.getD 0) ||| 0x0000_0800) }
+  { d with flags1 := some (noDefaultLibFlags (d.flags1.getD 0)) }
 
 /-- Clear both rpath and runpath. -/
 def stripRpath {ds : StringSection} (d : DynamicSection ds) : DynamicSection ds :=

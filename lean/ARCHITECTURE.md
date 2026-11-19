@@ -29,7 +29,7 @@ execution order](../src/patchelf.cc#L2982), [Lean entry point](Patchelf/Main.lea
 | `--print-rpath`, `--shrink-rpath`, `--remove-rpath`, `--set-rpath`, `--add-rpath` | A named NOBITS dynamic section makes all path queries and edits silent. Setting an absent path to empty is a no-op. Prints before updating. Shrink takes priority over remove, which takes priority over set or add. Set and add together are an argument error. `--allowed-rpath-prefixes` and `--force-rpath` feed the path operation. The production writer handles exclusive storage, shared references and capacity within its supported profile. |
 | `--print-execstack`, `--clear-execstack`, `--set-execstack` | Print suppresses edits. Clear has priority over set. Changes only the PF_X bit of the first selected stack record. If GNU_STACK is missing, reuse a PT_NULL or grow the actual program table. A compact gap extends one permission-compatible LOAD within its already mapped page. Otherwise a new LOAD backs an EOF table at the image-base-relative address. The append policy budgets the greater of 4 MiB, input length and twice the requested page size. |
 | `--print-needed`, `--remove-needed`, `--replace-needed`, `--add-needed` | Prints ordered occurrences, removes, simultaneously substitutes source names in NEEDED and linked version files, then prepends the sorted set of additions. |
-| `--clear-symbol-version`, `--no-default-lib`, `--add-debug-tag` | Run after NEEDED operations. Updates select the symbol’s version word or the first FLAGS_1 row. Missing DEBUG and FLAGS_1 rows are prepended. |
+| `--clear-symbol-version`, `--no-default-lib`, `--add-debug-tag` | Run after NEEDED operations. Updates select the symbol’s version word or the first FLAGS_1 row. The ELF64LE rewrite prepends missing DEBUG and FLAGS_1 rows. |
 | `--rename-dynamic-symbols` | Applies the map simultaneously and relocates indices using the GNU permutation. Rebuilds SysV chains for the final order. Successful name-map tests exercise the native loader. [Implementation](Patchelf/CLI/Maps.lean), [regression](tests/test-flag-maps.sh). |
 | `--build-resolution-cache` | Recognized and explicitly rejected pending an executable cache operation. |
 | `--no-sort`, `--no-clobber-old-sections` | This production stack insertion preserves the order of all pre-existing PHT and SHT records, including with `--no-sort`. Native default rewrites may sort PHDR first and other program records by physical address, and section records by file offset. Raw ordinal observations can therefore differ when both outputs execute correctly. No-clobber carries retired file ranges across operation stages. Active output records take priority at overlaps, and exclusive path bytes retain the writer’s scrubbing. Ambiguous section matches and unreconstructible retired DYNAMIC arrangements yield an error. [Implementation](Patchelf/CLI/OldSections.lean), [multi-stage native controls](tests/cases/57-cli-old-sections.sh). |
@@ -115,6 +115,22 @@ two machine signatures in the same byte order when probing dependency files.
 [Slot interpretation](Patchelf/Elf/ClassPathSlot.lean), [PowerPC64 ABI
 §4.2.2](https://ftp.libre-soc.org/leabi-20200625.pdf),
 [opposite-endian and alias controls](tests/cases/61-class-path-slot.sh).
+
+For `--no-default-lib`, the requested flag word is the first active
+`DT_FLAGS_1` value (zero if absent) ORed with 0x800. The ELF32 and
+big-endian realization edits the named value in file byte order. A missing
+tag occupies the old terminator if another zero terminator follows it.
+Existing rows retain their positions, including processor-specific entries
+whose values can depend on their slot. The section and LOAD-backed runtime
+table must designate the same bytes. Unrelated overlapping records and
+insufficient space refuse the write. On a little-endian host upstream
+2b4b49d instead sets bit 19 on ELF32BE and bit 51 on ELF64BE, even when
+bit 11 was already set. Fresh GCC ILP32 and LP64 DSOs distinguish all three
+cases (absent, existing, already set).
+[Wire implementation](Patchelf/Elf/ClassDynamicFlags.lean),
+[compiler and byte controls](tests/cases/class-no-default-lib.sh),
+[upstream operation](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L2214-L2248),
+[ELF flag value](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/elf.h#L1005).
 
 The production counterpart of the research FormatSpec declarations uses
 ByteArray on the pinned production SDK. The research Buffer/Mathlib
