@@ -6,27 +6,6 @@ public import Patchelf.Elf.Ops.ReplacePath
 public section
 namespace Patchelf.Elf
 
-/-- The nominal LOAD interpretation of a program payload. Keep the contributing
-    declarations on an ambiguous source so unrelated edits can leave them alone. -/
-inductive PayloadMapping where
-  | unmapped
-  | mapped
-  | ambiguous (support : Array (Nat × Nat × Nat × Nat))
-  deriving BEq
-
-private def payloadMapping (e : ElfFile) (p : ProgramHeader) : PayloadMapping := Id.run do
-  let lo := p.vaddr.val
-  let hi := lo + p.filesz.val
-  let mut support := #[]
-  let mut coherent := true
-  for load in e.phdrs do
-    if load.type == Layout.PhType.PT_LOAD && lo < load.vaddr.val + load.memsz.val &&
-        load.vaddr.val < hi then
-      support := support.push (load.offset.val, load.vaddr.val, load.filesz.val, load.memsz.val)
-      coherent := coherent && load.vaddr.val ≤ lo && hi ≤ load.vaddr.val + load.filesz.val &&
-        p.offset.val + load.vaddr.val == load.offset.val + lo
-  return if support.isEmpty then .unmapped else if coherent then .mapped else .ambiguous support
-
 /-- The source file extent, declared reader and its LOAD interpretation are
     elected together. Only the writer's actual ordinal map may change the index. -/
 structure PathProgramRead where

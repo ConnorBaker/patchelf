@@ -25,6 +25,27 @@ def hasProgramPayload (p : ProgramHeader) : Bool :=
   p.filesz.val > 0 &&
     ![Layout.PhType.PT_NULL, .PT_LOAD, .PT_GNU_STACK, .PT_GNU_RELRO].contains p.type
 
+/-- The nominal LOAD interpretation of a program payload. Keep the contributing
+    declarations on an ambiguous source so unrelated edits can leave them alone. -/
+inductive PayloadMapping where
+  | unmapped
+  | mapped
+  | ambiguous (support : Array (Nat × Nat × Nat × Nat))
+  deriving BEq
+
+def payloadMapping (e : ElfFile) (p : ProgramHeader) : PayloadMapping := Id.run do
+  let lo := p.vaddr.val
+  let hi := lo + p.filesz.val
+  let mut support := #[]
+  let mut coherent := true
+  for load in e.phdrs do
+    if load.type == Layout.PhType.PT_LOAD && lo < load.vaddr.val + load.memsz.val &&
+        load.vaddr.val < hi then
+      support := support.push (load.offset.val, load.vaddr.val, load.filesz.val, load.memsz.val)
+      coherent := coherent && load.vaddr.val ≤ lo && hi ≤ load.vaddr.val + load.filesz.val &&
+        p.offset.val + load.vaddr.val == load.offset.val + lo
+  return if support.isEmpty then .unmapped else if coherent then .mapped else .ambiguous support
+
 /-- A uniquely bound PT_DYNAMIC reads entries through DT_NULL. Its declared
     tail can extend over other live data. Require agreement with the actual
     section, linked pool and nominal LOAD mappings before using that meaning. -/

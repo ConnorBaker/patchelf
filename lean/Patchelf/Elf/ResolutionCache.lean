@@ -2,6 +2,7 @@
    This note is part of the output file, not an implementation-side cache. -/
 module
 
+public import Patchelf.Elf.ProgramReadRole
 public import Patchelf.Elf.ProgramTablePlacement
 public import Patchelf.Elf.Parser
 public import Patchelf.Elf.Splice
@@ -162,6 +163,9 @@ def compactPlacement? (input : ByteArray) (e : ElfFile) (hasPhdr : Bool)
   let c := cachePlacement e hasPhdr phnum file addr 0 noteSize requested
   let staged := {e with header := {e.header with phoff := ⟨file⟩}, phdrs := c.table.phdrs}
   let table ← ProgramTablePlacement.findPlacement e (some align) staged
+  let placed := ProgramTablePlacement.realize staged table.val
+  guard (e.phdrs.all fun p => p.type == Layout.PhType.PT_PHDR || !hasProgramPayload p ||
+    payloadMapping e p == payloadMapping placed p)
   let lo := table.val.offset.val
   let hi := lo + phnum * 56
   let clear := ProgramTablePlacement.clear lo hi
