@@ -1,0 +1,190 @@
+{
+  "host": "Linux AArch64",
+  "production": "1de6e3c74ca6efa4b5f4be9b1636557584d1569a",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "toolchain": "Lean 4.29.1",
+  "case_execution": {
+    "upstream": {
+      "cli_sha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+      "result_file_sha256": "07c3052444fa9341855f25d4b1b42180fc74745a1181e97aedcb7c587ed20830"
+    },
+    "production": {
+      "cli_sha256": "c51ba91cb01662e92df1f730b6a593e1b3691b0504489cec1b1771ea35ad74ae",
+      "result_file_sha256": "91fc36a08a0cf06d9d95966273e522c9c9a47c106f425189cc69886e44377e32"
+    },
+    "flags2": {
+      "cli_sha256": "5717ebf6c43b5ee8a196ab7809909c8b1c8ec0e78c4b88a877c496d9a6f6968d",
+      "result_file_sha256": "8eeb62b4c37ef3b16d38f7a6468544212b94d5f163a75cc05fc05a8237c5b572"
+    },
+    "flags3": {
+      "cli_sha256": "90769c12cc611c0fb73426942467977cc160e742f994ed9f28e5a0b4219e4821",
+      "result_file_sha256": "1ce266d838489c77fa373ae4503ad6bf6b629c541ad9ed5c7f06f8d3b72245da"
+    },
+    "8eebe0e": {
+      "source_commit": "8eebe0e473c080fc7d6dcb635fbd1fe6bc557016",
+      "cli_sha256": "21b9f5867b11124af95a1db16b474db655f56e3422b9d39baaa48b805d310e18",
+      "result_file_sha256": "ac78a744455fd09b1b9e48af6b89f506859dec9f0e7746ec89d476301107def3"
+    }
+  },
+  "flags3_trace_sha256": "79309e685e137ccf77a68021681bd08589a3053c6a1bcd82f45fb9468e94e75b",
+  "coreutils": {
+    "input": "/nix/store/2gfxiwls9hbgwdwcy43mprchwsq36mg6-coreutils-9.11/bin/ls",
+    "original_sha256": "06c69c98d4e2110863b2ce7fcfa15c3ca4f9e9f28a1bf4b137f610d28ba3fefb",
+    "qemu_sha256": "de72ec1143909f0f495a53c36d9215cb86e2952517aad87044c741a1088dc60f",
+    "original_lean_output_sha256": "75644bc0347c58d17634a58a5d9bac9073d2ed5d2930b76f4759538cac1bafd7",
+    "c_output_sha256": "968143d207fcb62745665f6cced46d51815f3bc1e970645cbf386cfec232b227",
+    "original_oracle_local_sha256": "6e39385c169104ed8781844a983bc5503ecf03e8ab206b86507785e71f61c5f8",
+    "compacted_lean_sha256": "58c6cdaaad9602647a888839c58ab048c6c90903fad6c470eee413d081097c56",
+    "compacted_output_sha256": "db2a256780600aad3748069a8bedd68749c2c44c38faece727da649940145197"
+  },
+  "shrink_linked": {
+    "C": {
+      "argv": [
+        "/tmp/patchelf-upstream-oracle/build/src/patchelf",
+        "--shrink-rpath",
+        "/tmp/patchelf-production-suite-mo5suxcq/shrink-linked/C"
+      ],
+      "source": "37f4d96ac09274791b213f595b294005f13dee6f13dd5d6f603e3d869d6c43aa",
+      "exit": 0,
+      "stderr": "",
+      "before": "$ORIGIN/pkg:/tmp/patchelf-production-suite-mo5suxcq/shrink-linked/empty",
+      "after": "$ORIGIN/pkg",
+      "emitted": "6e6dd09a1e7d2904c09c0e114df67cb01f9a965b0eb262a9d47c0fdce4d401e4"
+    },
+    "base": {
+      "argv": [
+        "/tmp/patchelf-production-suite-mo5suxcq/impl/lean/.lake/build/bin/patchelf",
+        "shrink-rpath",
+        "/tmp/patchelf-production-suite-mo5suxcq/shrink-linked/base"
+      ],
+      "source": "37f4d96ac09274791b213f595b294005f13dee6f13dd5d6f603e3d869d6c43aa",
+      "exit": 0,
+      "stderr": "",
+      "before": "$ORIGIN/pkg:/tmp/patchelf-production-suite-mo5suxcq/shrink-linked/empty",
+      "after": "/tmp/patchelf-production-suite-mo5suxcq/shrink-linked/empty",
+      "emitted": "8a655bb34223d48c8f1cf822060799fd399c781ea3ba443e10c92d6cbf19efbe"
+    },
+    "flags2": {
+      "argv": [
+        "/tmp/patchelf-production-suite-mo5suxcq/flags-2",
+        "--shrink-rpath",
+        "/tmp/patchelf-production-suite-mo5suxcq/shrink-linked/flags2"
+      ],
+      "source": "37f4d96ac09274791b213f595b294005f13dee6f13dd5d6f603e3d869d6c43aa",
+      "exit": 0,
+      "stderr": "",
+      "before": "$ORIGIN/pkg:/tmp/patchelf-production-suite-mo5suxcq/shrink-linked/empty",
+      "after": "$ORIGIN/pkg",
+      "emitted": "b7848e5223a1f3337e2b15cc08fed111a1bfcbafc09c6f21cd59f39a445c6430"
+    }
+  },
+  "shrink_prepatched": {
+    "prepare": [
+      "--set-rpath",
+      "$ORIGIN/pkg:/tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/empty",
+      "/tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/source.so"
+    ],
+    "upstream": {
+      "source": "abcbbcd885a8d1b9149dddf897efe004166afd10310624055c340ba8e9c89acd",
+      "before": {
+        "argv": [
+          "/tmp/patchelf-upstream-oracle/build/src/patchelf",
+          "--print-rpath",
+          "/tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/upstream"
+        ],
+        "exit": 0,
+        "stdout": "$ORIGIN/pkg:/tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/empty\n",
+        "stderr": ""
+      },
+      "shrink": {
+        "argv": [
+          "/tmp/patchelf-upstream-oracle/build/src/patchelf",
+          "--shrink-rpath",
+          "/tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/upstream"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "after": {
+        "argv": [
+          "/tmp/patchelf-upstream-oracle/build/src/patchelf",
+          "--print-rpath",
+          "/tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/upstream"
+        ],
+        "exit": 0,
+        "stdout": "$ORIGIN/pkg\n",
+        "stderr": ""
+      },
+      "output": "33a584940d77ef618580d596c4ae2aa49c3c15ade386f7eb3d03f0a5a1c3af4c"
+    },
+    "production": {
+      "source": "abcbbcd885a8d1b9149dddf897efe004166afd10310624055c340ba8e9c89acd",
+      "before": {
+        "argv": [
+          "/tmp/patchelf-upstream-oracle/build/src/patchelf",
+          "--print-rpath",
+          "/tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/production"
+        ],
+        "exit": 0,
+        "stdout": "$ORIGIN/pkg:/tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/empty\n",
+        "stderr": ""
+      },
+      "shrink": {
+        "argv": [
+          "/tmp/patchelf-production-suite-mo5suxcq/impl/lean/.lake/build/bin/patchelf",
+          "shrink-rpath",
+          "/tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/production"
+        ],
+        "exit": 5,
+        "stdout": "",
+        "stderr": "validate: /tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/production: section 34's file range is outside every PT_LOAD's file range (this binary will SIGSEGV at exec)\n(use --no-validate to bypass; output may not load at runtime)\n"
+      },
+      "after": {
+        "argv": [
+          "/tmp/patchelf-upstream-oracle/build/src/patchelf",
+          "--print-rpath",
+          "/tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/production"
+        ],
+        "exit": 0,
+        "stdout": "$ORIGIN/pkg:/tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/empty\n",
+        "stderr": ""
+      },
+      "output": "abcbbcd885a8d1b9149dddf897efe004166afd10310624055c340ba8e9c89acd"
+    },
+    "flags-2": {
+      "source": "abcbbcd885a8d1b9149dddf897efe004166afd10310624055c340ba8e9c89acd",
+      "before": {
+        "argv": [
+          "/tmp/patchelf-upstream-oracle/build/src/patchelf",
+          "--print-rpath",
+          "/tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/flags-2"
+        ],
+        "exit": 0,
+        "stdout": "$ORIGIN/pkg:/tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/empty\n",
+        "stderr": ""
+      },
+      "shrink": {
+        "argv": [
+          "/tmp/patchelf-production-suite-mo5suxcq/flags-2",
+          "--shrink-rpath",
+          "/tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/flags-2"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": "patchelf: validate: section 34's file range is outside every PT_LOAD's file range (this binary will SIGSEGV at exec)\n"
+      },
+      "after": {
+        "argv": [
+          "/tmp/patchelf-upstream-oracle/build/src/patchelf",
+          "--print-rpath",
+          "/tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/flags-2"
+        ],
+        "exit": 0,
+        "stdout": "$ORIGIN/pkg:/tmp/patchelf-production-suite-mo5suxcq/shrink-distinguishing/empty\n",
+        "stderr": ""
+      },
+      "output": "abcbbcd885a8d1b9149dddf897efe004166afd10310624055c340ba8e9c89acd"
+    }
+  }
+}
