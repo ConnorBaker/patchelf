@@ -1,0 +1,37 @@
+[
+  [
+    "rpath",
+    "/lib",
+    0,
+    "da9810234cd4053b8f2787e39effcbf5169be83cc6b78a58da9981016d60f85b",
+    [
+      64392,
+      64400,
+      64401
+    ],
+    [
+      " 0x000000000000000f (RPATH)              Library rpath: [/lib]"
+    ]
+  ],
+  [
+    "runpath",
+    "$ORIGIN/../lib",
+    0,
+    "c37bcbb81efaa4d294218c6e4ab9db6ccf99909f14ee964f60e47e09c97db382",
+    [
+      64392,
+      64400,
+      64401
+    ],
+    [
+      " 0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN/../lib]"
+    ]
+  ],
+  [
+    "runpath",
+    "$ORIGIN/no-such-source-text",
+    1,
+    "uncaught exception: requested path is absent from the selected dynamic string pool\n",
+    true
+  ]
+]

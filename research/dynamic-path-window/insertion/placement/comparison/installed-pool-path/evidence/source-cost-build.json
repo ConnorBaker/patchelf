@@ -1,0 +1,2911 @@
+{
+  "units": "project modules / physical lines / nonblank lines. Includes erased proofs and source-only clients. No binary size inference.",
+  "baseline": "0a0c0a015ba5d1cdfd797ebbbd409b9116f1c768",
+  "production_retirement": 0,
+  "changed_existing": [
+    "DirectSlotEffect",
+    "DirectSlotPrefix",
+    "DirectSlotSection"
+  ],
+  "new_modules": [
+    "PoolSlot",
+    "PoolSlotDomain",
+    "PoolSlotEffect",
+    "PoolSlotMain"
+  ],
+  "old_changed_sources": [
+    3,
+    171,
+    165
+  ],
+  "new_changed_sources": [
+    3,
+    219,
+    209
+  ],
+  "four_additional": [
+    4,
+    203,
+    181
+  ],
+  "new_seven_source_files": [
+    7,
+    422,
+    390
+  ],
+  "old_reverse_in_selected_inventory": [
+    "DirectSlotEffect",
+    "DirectSlotMeaning",
+    "DirectSlotPrefix",
+    "DirectSlotProjection",
+    "DirectSlotSection",
+    "DirectSlotWitness"
+  ],
+  "cones": {
+    "base_tag_only_CLI": {
+      "roots": [
+        "DirectMain"
+      ],
+      "cost": [
+        97,
+        12085,
+        10845
+      ],
+      "members": [
+        "AssociatedDynamic",
+        "BufferBoundary",
+        "CanonicalRows",
+        "CanonicalTable",
+        "ColumnFrame",
+        "CommonSchedule",
+        "DeclarationModes",
+        "DeclarationSupport",
+        "DependentDescription",
+        "DirectBoundary",
+        "DirectBoundaryEffect",
+        "DirectMain",
+        "DirectSlot",
+        "DirectSpecification",
+        "DynamicPrefixTransport",
+        "DynamicSemanticPlan",
+        "DynamicSemanticRealization",
+        "DynamicSourceFacts",
+        "Eager",
+        "EditorSelection",
+        "ElfFoundation",
+        "FastFinCases",
+        "Field",
+        "FiniteLoadFrame",
+        "FiniteNeed",
+        "FiniteSelection",
+        "Format",
+        "GrowthCString",
+        "GrowthRead",
+        "GrowthReadLaws",
+        "Hash",
+        "HashCongruence",
+        "HashPayload",
+        "Header",
+        "IntervalCoverage",
+        "JointOperationSpecification",
+        "LoadMeaning",
+        "NameOnlyRuntimeCore",
+        "NeededMeaning",
+        "NeededPoolDimensions",
+        "NeededPreparation",
+        "NeededSourceFacts",
+        "OwnedSectionFormat",
+        "OwnerCatalogue",
+        "PairedNeed",
+        "PairedRegistration",
+        "PoolConstruction",
+        "PoolPrefixTransport",
+        "Program",
+        "ProgramObservations",
+        "ProgramQueries",
+        "RequestedEffects",
+        "RoleCore",
+        "RoleFacts",
+        "RootReadbackLaws",
+        "RowAgreement",
+        "Rows",
+        "RuntimeGOT",
+        "ScalarDescription",
+        "SectionCoverage",
+        "SectionVersionView",
+        "SelectedHash",
+        "SelectedSymbols",
+        "SelectedVersionDefinitions",
+        "SharedAllocation",
+        "SharedCacheProfile",
+        "SharedDefinitionEquiv",
+        "SharedDemandAgreement",
+        "SharedDocument",
+        "SharedDynamicFormat",
+        "SharedEdit",
+        "SharedLoadGeometry",
+        "SharedNoteGrammar",
+        "SharedObserverRequirements",
+        "SharedPoolReadback",
+        "SharedRealization",
+        "SharedRelativeChain",
+        "SharedRowFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat",
+        "SharedWire",
+        "SimultaneousNeeded",
+        "SourceByteFrame",
+        "SourceCertificates",
+        "SourceFootprints",
+        "SourceHashLaws",
+        "SourceWire",
+        "Strings",
+        "StrippedRemovalSource",
+        "SymbolCells",
+        "SymbolRows",
+        "TLSMapping",
+        "TrailingPathRemoval",
+        "TrailingReactivation",
+        "VersionNeedMeaning",
+        "VersionNeedReader",
+        "WPSuccess"
+      ]
+    },
+    "base_residual_source_witness": {
+      "roots": [
+        "DirectSlotWitness"
+      ],
+      "cost": [
+        151,
+        17405,
+        15776
+      ],
+      "members": [
+        "AfterHeaderPage",
+        "AlignedBacking",
+        "AssociatedDynamic",
+        "AssociatedResolveTransport",
+        "BackingPlan",
+        "BufferBoundary",
+        "CanonicalRows",
+        "CanonicalTable",
+        "CapturedDynamicView",
+        "CheckedGapInsertion",
+        "ColumnFrame",
+        "CommonSchedule",
+        "CongruentPlacement",
+        "DeclarationModes",
+        "DeclarationSupport",
+        "DependentDescription",
+        "DirectBoundary",
+        "DirectBoundaryEffect",
+        "DirectMetadata",
+        "DirectOperation",
+        "DirectSlot",
+        "DirectSlotEffect",
+        "DirectSlotMeaning",
+        "DirectSlotPrefix",
+        "DirectSlotProjection",
+        "DirectSlotSection",
+        "DirectSlotWire",
+        "DirectSlotWitness",
+        "DirectSpecification",
+        "DynamicEntryLaws",
+        "DynamicPrefixTransport",
+        "DynamicSemanticPlan",
+        "DynamicSemanticRealization",
+        "DynamicSourceFacts",
+        "DynamicView",
+        "Eager",
+        "EditorSelection",
+        "ElfFoundation",
+        "FamilySelectionLaws",
+        "FastFinCases",
+        "Field",
+        "FiniteLoadFrame",
+        "FiniteNeed",
+        "FiniteSelection",
+        "FixedRootRemoval",
+        "Format",
+        "GNURoleQuery",
+        "GapHeaderReadback",
+        "GapInsertion",
+        "GapInsertionSuccess",
+        "GlibcPHTObserver",
+        "GrowthCString",
+        "GrowthRead",
+        "GrowthReadLaws",
+        "Hash",
+        "HashCongruence",
+        "HashPayload",
+        "Header",
+        "InsertionContext",
+        "InsertionInverse",
+        "InsertionViews",
+        "InteriorSupport",
+        "IntervalCoverage",
+        "IsolatedLoad",
+        "JointOperationSpecification",
+        "LoadMeaning",
+        "NameOnlyRuntimeCore",
+        "NeededApplicability",
+        "NeededMeaning",
+        "NeededPoolDimensions",
+        "NeededPreparation",
+        "NeededSourceFacts",
+        "NeededSourceSelection",
+        "ObservedRemoval",
+        "OwnedSectionFormat",
+        "OwnedSectionLaws",
+        "OwnedSectionSource",
+        "OwnerCatalogue",
+        "PairedNeed",
+        "PairedRegistration",
+        "PathDynamicLaws",
+        "PathOrderProjection",
+        "PathPreparation",
+        "PathSemanticPool",
+        "PathStorage",
+        "PathWindowEdit",
+        "PoolConstruction",
+        "PoolPlacement",
+        "PoolPrefixTransport",
+        "PoolUseOrigins",
+        "PreparedRemoval",
+        "Program",
+        "ProgramObservations",
+        "ProgramQueries",
+        "ProgramTableMeaning",
+        "RequestedEffects",
+        "RoleCore",
+        "RoleFacts",
+        "RootReadbackLaws",
+        "RowAgreement",
+        "Rows",
+        "RuntimeEntryMeaning",
+        "RuntimeGOT",
+        "RuntimeRemovalProof",
+        "RuntimeTrailingRemoval",
+        "ScalarDescription",
+        "ScopedBackingRemoval",
+        "SectionCoverage",
+        "SectionTableFrame",
+        "SectionVersionView",
+        "SelectedHash",
+        "SelectedSymbols",
+        "SelectedVersionDefinitions",
+        "SeparatedBacking",
+        "SharedAllocation",
+        "SharedCacheProfile",
+        "SharedDefinitionEquiv",
+        "SharedDemandAgreement",
+        "SharedDocument",
+        "SharedDynamicFormat",
+        "SharedEdit",
+        "SharedLoadGeometry",
+        "SharedNoteGrammar",
+        "SharedObserverRequirements",
+        "SharedPoolReadback",
+        "SharedRealization",
+        "SharedRelativeChain",
+        "SharedRowFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat",
+        "SharedWire",
+        "SimultaneousNeeded",
+        "SourceAssociated",
+        "SourceByteFrame",
+        "SourceCertificates",
+        "SourceConditions",
+        "SourceFootprints",
+        "SourceHashLaws",
+        "SourceProgramReadback",
+        "SourceWire",
+        "Strings",
+        "StrippedRemovalSource",
+        "SymbolCells",
+        "SymbolRows",
+        "TLSMapping",
+        "TrailingPathRemoval",
+        "TrailingReactivation",
+        "UsefulExistingPath",
+        "VersionNeedMeaning",
+        "VersionNeedReader",
+        "WPSuccess"
+      ]
+    },
+    "generalized_residual_source_witness": {
+      "roots": [
+        "DirectSlotWitness"
+      ],
+      "cost": [
+        151,
+        17453,
+        15820
+      ],
+      "members": [
+        "AfterHeaderPage",
+        "AlignedBacking",
+        "AssociatedDynamic",
+        "AssociatedResolveTransport",
+        "BackingPlan",
+        "BufferBoundary",
+        "CanonicalRows",
+        "CanonicalTable",
+        "CapturedDynamicView",
+        "CheckedGapInsertion",
+        "ColumnFrame",
+        "CommonSchedule",
+        "CongruentPlacement",
+        "DeclarationModes",
+        "DeclarationSupport",
+        "DependentDescription",
+        "DirectBoundary",
+        "DirectBoundaryEffect",
+        "DirectMetadata",
+        "DirectOperation",
+        "DirectSlot",
+        "DirectSlotEffect",
+        "DirectSlotMeaning",
+        "DirectSlotPrefix",
+        "DirectSlotProjection",
+        "DirectSlotSection",
+        "DirectSlotWire",
+        "DirectSlotWitness",
+        "DirectSpecification",
+        "DynamicEntryLaws",
+        "DynamicPrefixTransport",
+        "DynamicSemanticPlan",
+        "DynamicSemanticRealization",
+        "DynamicSourceFacts",
+        "DynamicView",
+        "Eager",
+        "EditorSelection",
+        "ElfFoundation",
+        "FamilySelectionLaws",
+        "FastFinCases",
+        "Field",
+        "FiniteLoadFrame",
+        "FiniteNeed",
+        "FiniteSelection",
+        "FixedRootRemoval",
+        "Format",
+        "GNURoleQuery",
+        "GapHeaderReadback",
+        "GapInsertion",
+        "GapInsertionSuccess",
+        "GlibcPHTObserver",
+        "GrowthCString",
+        "GrowthRead",
+        "GrowthReadLaws",
+        "Hash",
+        "HashCongruence",
+        "HashPayload",
+        "Header",
+        "InsertionContext",
+        "InsertionInverse",
+        "InsertionViews",
+        "InteriorSupport",
+        "IntervalCoverage",
+        "IsolatedLoad",
+        "JointOperationSpecification",
+        "LoadMeaning",
+        "NameOnlyRuntimeCore",
+        "NeededApplicability",
+        "NeededMeaning",
+        "NeededPoolDimensions",
+        "NeededPreparation",
+        "NeededSourceFacts",
+        "NeededSourceSelection",
+        "ObservedRemoval",
+        "OwnedSectionFormat",
+        "OwnedSectionLaws",
+        "OwnedSectionSource",
+        "OwnerCatalogue",
+        "PairedNeed",
+        "PairedRegistration",
+        "PathDynamicLaws",
+        "PathOrderProjection",
+        "PathPreparation",
+        "PathSemanticPool",
+        "PathStorage",
+        "PathWindowEdit",
+        "PoolConstruction",
+        "PoolPlacement",
+        "PoolPrefixTransport",
+        "PoolUseOrigins",
+        "PreparedRemoval",
+        "Program",
+        "ProgramObservations",
+        "ProgramQueries",
+        "ProgramTableMeaning",
+        "RequestedEffects",
+        "RoleCore",
+        "RoleFacts",
+        "RootReadbackLaws",
+        "RowAgreement",
+        "Rows",
+        "RuntimeEntryMeaning",
+        "RuntimeGOT",
+        "RuntimeRemovalProof",
+        "RuntimeTrailingRemoval",
+        "ScalarDescription",
+        "ScopedBackingRemoval",
+        "SectionCoverage",
+        "SectionTableFrame",
+        "SectionVersionView",
+        "SelectedHash",
+        "SelectedSymbols",
+        "SelectedVersionDefinitions",
+        "SeparatedBacking",
+        "SharedAllocation",
+        "SharedCacheProfile",
+        "SharedDefinitionEquiv",
+        "SharedDemandAgreement",
+        "SharedDocument",
+        "SharedDynamicFormat",
+        "SharedEdit",
+        "SharedLoadGeometry",
+        "SharedNoteGrammar",
+        "SharedObserverRequirements",
+        "SharedPoolReadback",
+        "SharedRealization",
+        "SharedRelativeChain",
+        "SharedRowFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat",
+        "SharedWire",
+        "SimultaneousNeeded",
+        "SourceAssociated",
+        "SourceByteFrame",
+        "SourceCertificates",
+        "SourceConditions",
+        "SourceFootprints",
+        "SourceHashLaws",
+        "SourceProgramReadback",
+        "SourceWire",
+        "Strings",
+        "StrippedRemovalSource",
+        "SymbolCells",
+        "SymbolRows",
+        "TLSMapping",
+        "TrailingPathRemoval",
+        "TrailingReactivation",
+        "UsefulExistingPath",
+        "VersionNeedMeaning",
+        "VersionNeedReader",
+        "WPSuccess"
+      ]
+    },
+    "pool_search_and_emit": {
+      "roots": [
+        "PoolSlot"
+      ],
+      "cost": [
+        99,
+        12261,
+        11003
+      ],
+      "members": [
+        "AssociatedDynamic",
+        "BufferBoundary",
+        "CanonicalRows",
+        "CanonicalTable",
+        "ColumnFrame",
+        "CommonSchedule",
+        "DeclarationModes",
+        "DeclarationSupport",
+        "DependentDescription",
+        "DirectBoundary",
+        "DirectBoundaryEffect",
+        "DirectSlot",
+        "DirectSlotWire",
+        "DirectSpecification",
+        "DynamicPrefixTransport",
+        "DynamicSemanticPlan",
+        "DynamicSemanticRealization",
+        "DynamicSourceFacts",
+        "Eager",
+        "EditorSelection",
+        "ElfFoundation",
+        "FastFinCases",
+        "Field",
+        "FiniteLoadFrame",
+        "FiniteNeed",
+        "FiniteSelection",
+        "Format",
+        "GrowthCString",
+        "GrowthRead",
+        "GrowthReadLaws",
+        "Hash",
+        "HashCongruence",
+        "HashPayload",
+        "Header",
+        "IntervalCoverage",
+        "JointOperationSpecification",
+        "LoadMeaning",
+        "NameOnlyRuntimeCore",
+        "NeededMeaning",
+        "NeededPoolDimensions",
+        "NeededPreparation",
+        "NeededSourceFacts",
+        "OwnedSectionFormat",
+        "OwnerCatalogue",
+        "PairedNeed",
+        "PairedRegistration",
+        "PoolConstruction",
+        "PoolPrefixTransport",
+        "PoolSlot",
+        "Program",
+        "ProgramObservations",
+        "ProgramQueries",
+        "RequestedEffects",
+        "RoleCore",
+        "RoleFacts",
+        "RootReadbackLaws",
+        "RowAgreement",
+        "Rows",
+        "RuntimeGOT",
+        "ScalarDescription",
+        "SectionCoverage",
+        "SectionVersionView",
+        "SelectedHash",
+        "SelectedSymbols",
+        "SelectedVersionDefinitions",
+        "SharedAllocation",
+        "SharedCacheProfile",
+        "SharedDefinitionEquiv",
+        "SharedDemandAgreement",
+        "SharedDocument",
+        "SharedDynamicFormat",
+        "SharedEdit",
+        "SharedLoadGeometry",
+        "SharedNoteGrammar",
+        "SharedObserverRequirements",
+        "SharedPoolReadback",
+        "SharedRealization",
+        "SharedRelativeChain",
+        "SharedRowFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat",
+        "SharedWire",
+        "SimultaneousNeeded",
+        "SourceByteFrame",
+        "SourceCertificates",
+        "SourceFootprints",
+        "SourceHashLaws",
+        "SourceProgramReadback",
+        "SourceWire",
+        "Strings",
+        "StrippedRemovalSource",
+        "SymbolCells",
+        "SymbolRows",
+        "TLSMapping",
+        "TrailingPathRemoval",
+        "TrailingReactivation",
+        "VersionNeedMeaning",
+        "VersionNeedReader",
+        "WPSuccess"
+      ]
+    },
+    "installed_certified_CLI": {
+      "roots": [
+        "PoolSlotMain"
+      ],
+      "cost": [
+        153,
+        17588,
+        15936
+      ],
+      "members": [
+        "AfterHeaderPage",
+        "AlignedBacking",
+        "AssociatedDynamic",
+        "AssociatedResolveTransport",
+        "BackingPlan",
+        "BufferBoundary",
+        "CanonicalRows",
+        "CanonicalTable",
+        "CapturedDynamicView",
+        "CheckedGapInsertion",
+        "ColumnFrame",
+        "CommonSchedule",
+        "CongruentPlacement",
+        "DeclarationModes",
+        "DeclarationSupport",
+        "DependentDescription",
+        "DirectBoundary",
+        "DirectBoundaryEffect",
+        "DirectMetadata",
+        "DirectOperation",
+        "DirectSlot",
+        "DirectSlotEffect",
+        "DirectSlotMeaning",
+        "DirectSlotPrefix",
+        "DirectSlotSection",
+        "DirectSlotWire",
+        "DirectSpecification",
+        "DynamicEntryLaws",
+        "DynamicPrefixTransport",
+        "DynamicSemanticPlan",
+        "DynamicSemanticRealization",
+        "DynamicSourceFacts",
+        "DynamicView",
+        "Eager",
+        "EditorSelection",
+        "ElfFoundation",
+        "FamilySelectionLaws",
+        "FastFinCases",
+        "Field",
+        "FiniteLoadFrame",
+        "FiniteNeed",
+        "FiniteSelection",
+        "FixedRootRemoval",
+        "Format",
+        "GNURoleQuery",
+        "GapHeaderReadback",
+        "GapInsertion",
+        "GapInsertionSuccess",
+        "GlibcPHTObserver",
+        "GrowthCString",
+        "GrowthRead",
+        "GrowthReadLaws",
+        "Hash",
+        "HashCongruence",
+        "HashPayload",
+        "Header",
+        "InsertionContext",
+        "InsertionInverse",
+        "InsertionViews",
+        "InteriorSupport",
+        "IntervalCoverage",
+        "IsolatedLoad",
+        "JointOperationSpecification",
+        "LoadMeaning",
+        "NameOnlyRuntimeCore",
+        "NeededApplicability",
+        "NeededMeaning",
+        "NeededPoolDimensions",
+        "NeededPreparation",
+        "NeededSourceFacts",
+        "NeededSourceSelection",
+        "ObservedRemoval",
+        "OwnedSectionFormat",
+        "OwnedSectionLaws",
+        "OwnedSectionSource",
+        "OwnerCatalogue",
+        "PairedNeed",
+        "PairedRegistration",
+        "PathDynamicLaws",
+        "PathOrderProjection",
+        "PathPreparation",
+        "PathSemanticPool",
+        "PathStorage",
+        "PathWindowEdit",
+        "PoolConstruction",
+        "PoolPlacement",
+        "PoolPrefixTransport",
+        "PoolSlot",
+        "PoolSlotDomain",
+        "PoolSlotEffect",
+        "PoolSlotMain",
+        "PoolUseOrigins",
+        "PreparedRemoval",
+        "Program",
+        "ProgramObservations",
+        "ProgramQueries",
+        "ProgramTableMeaning",
+        "RequestedEffects",
+        "RoleCore",
+        "RoleFacts",
+        "RootReadbackLaws",
+        "RowAgreement",
+        "Rows",
+        "RuntimeEntryMeaning",
+        "RuntimeGOT",
+        "RuntimeRemovalProof",
+        "RuntimeTrailingRemoval",
+        "ScalarDescription",
+        "ScopedBackingRemoval",
+        "SectionCoverage",
+        "SectionTableFrame",
+        "SectionVersionView",
+        "SelectedHash",
+        "SelectedSymbols",
+        "SelectedVersionDefinitions",
+        "SeparatedBacking",
+        "SharedAllocation",
+        "SharedCacheProfile",
+        "SharedDefinitionEquiv",
+        "SharedDemandAgreement",
+        "SharedDocument",
+        "SharedDynamicFormat",
+        "SharedEdit",
+        "SharedLoadGeometry",
+        "SharedNoteGrammar",
+        "SharedObserverRequirements",
+        "SharedPoolReadback",
+        "SharedRealization",
+        "SharedRelativeChain",
+        "SharedRowFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat",
+        "SharedWire",
+        "SimultaneousNeeded",
+        "SourceAssociated",
+        "SourceByteFrame",
+        "SourceCertificates",
+        "SourceConditions",
+        "SourceFootprints",
+        "SourceHashLaws",
+        "SourceProgramReadback",
+        "SourceWire",
+        "Strings",
+        "StrippedRemovalSource",
+        "SymbolCells",
+        "SymbolRows",
+        "TLSMapping",
+        "TrailingPathRemoval",
+        "TrailingReactivation",
+        "UsefulExistingPath",
+        "VersionNeedMeaning",
+        "VersionNeedReader",
+        "WPSuccess"
+      ]
+    },
+    "retained_and_new_union": {
+      "roots": [
+        "PoolSlotMain",
+        "DirectSlotWitness",
+        "DirectMain"
+      ],
+      "cost": [
+        156,
+        17669,
+        16013
+      ],
+      "members": [
+        "AfterHeaderPage",
+        "AlignedBacking",
+        "AssociatedDynamic",
+        "AssociatedResolveTransport",
+        "BackingPlan",
+        "BufferBoundary",
+        "CanonicalRows",
+        "CanonicalTable",
+        "CapturedDynamicView",
+        "CheckedGapInsertion",
+        "ColumnFrame",
+        "CommonSchedule",
+        "CongruentPlacement",
+        "DeclarationModes",
+        "DeclarationSupport",
+        "DependentDescription",
+        "DirectBoundary",
+        "DirectBoundaryEffect",
+        "DirectMain",
+        "DirectMetadata",
+        "DirectOperation",
+        "DirectSlot",
+        "DirectSlotEffect",
+        "DirectSlotMeaning",
+        "DirectSlotPrefix",
+        "DirectSlotProjection",
+        "DirectSlotSection",
+        "DirectSlotWire",
+        "DirectSlotWitness",
+        "DirectSpecification",
+        "DynamicEntryLaws",
+        "DynamicPrefixTransport",
+        "DynamicSemanticPlan",
+        "DynamicSemanticRealization",
+        "DynamicSourceFacts",
+        "DynamicView",
+        "Eager",
+        "EditorSelection",
+        "ElfFoundation",
+        "FamilySelectionLaws",
+        "FastFinCases",
+        "Field",
+        "FiniteLoadFrame",
+        "FiniteNeed",
+        "FiniteSelection",
+        "FixedRootRemoval",
+        "Format",
+        "GNURoleQuery",
+        "GapHeaderReadback",
+        "GapInsertion",
+        "GapInsertionSuccess",
+        "GlibcPHTObserver",
+        "GrowthCString",
+        "GrowthRead",
+        "GrowthReadLaws",
+        "Hash",
+        "HashCongruence",
+        "HashPayload",
+        "Header",
+        "InsertionContext",
+        "InsertionInverse",
+        "InsertionViews",
+        "InteriorSupport",
+        "IntervalCoverage",
+        "IsolatedLoad",
+        "JointOperationSpecification",
+        "LoadMeaning",
+        "NameOnlyRuntimeCore",
+        "NeededApplicability",
+        "NeededMeaning",
+        "NeededPoolDimensions",
+        "NeededPreparation",
+        "NeededSourceFacts",
+        "NeededSourceSelection",
+        "ObservedRemoval",
+        "OwnedSectionFormat",
+        "OwnedSectionLaws",
+        "OwnedSectionSource",
+        "OwnerCatalogue",
+        "PairedNeed",
+        "PairedRegistration",
+        "PathDynamicLaws",
+        "PathOrderProjection",
+        "PathPreparation",
+        "PathSemanticPool",
+        "PathStorage",
+        "PathWindowEdit",
+        "PoolConstruction",
+        "PoolPlacement",
+        "PoolPrefixTransport",
+        "PoolSlot",
+        "PoolSlotDomain",
+        "PoolSlotEffect",
+        "PoolSlotMain",
+        "PoolUseOrigins",
+        "PreparedRemoval",
+        "Program",
+        "ProgramObservations",
+        "ProgramQueries",
+        "ProgramTableMeaning",
+        "RequestedEffects",
+        "RoleCore",
+        "RoleFacts",
+        "RootReadbackLaws",
+        "RowAgreement",
+        "Rows",
+        "RuntimeEntryMeaning",
+        "RuntimeGOT",
+        "RuntimeRemovalProof",
+        "RuntimeTrailingRemoval",
+        "ScalarDescription",
+        "ScopedBackingRemoval",
+        "SectionCoverage",
+        "SectionTableFrame",
+        "SectionVersionView",
+        "SelectedHash",
+        "SelectedSymbols",
+        "SelectedVersionDefinitions",
+        "SeparatedBacking",
+        "SharedAllocation",
+        "SharedCacheProfile",
+        "SharedDefinitionEquiv",
+        "SharedDemandAgreement",
+        "SharedDocument",
+        "SharedDynamicFormat",
+        "SharedEdit",
+        "SharedLoadGeometry",
+        "SharedNoteGrammar",
+        "SharedObserverRequirements",
+        "SharedPoolReadback",
+        "SharedRealization",
+        "SharedRelativeChain",
+        "SharedRowFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat",
+        "SharedWire",
+        "SimultaneousNeeded",
+        "SourceAssociated",
+        "SourceByteFrame",
+        "SourceCertificates",
+        "SourceConditions",
+        "SourceFootprints",
+        "SourceHashLaws",
+        "SourceProgramReadback",
+        "SourceWire",
+        "Strings",
+        "StrippedRemovalSource",
+        "SymbolCells",
+        "SymbolRows",
+        "TLSMapping",
+        "TrailingPathRemoval",
+        "TrailingReactivation",
+        "UsefulExistingPath",
+        "VersionNeedMeaning",
+        "VersionNeedReader",
+        "WPSuccess"
+      ]
+    },
+    "retained_old_union": {
+      "roots": [
+        "DirectSlotWitness",
+        "DirectMain"
+      ],
+      "cost": [
+        152,
+        17418,
+        15788
+      ],
+      "members": [
+        "AfterHeaderPage",
+        "AlignedBacking",
+        "AssociatedDynamic",
+        "AssociatedResolveTransport",
+        "BackingPlan",
+        "BufferBoundary",
+        "CanonicalRows",
+        "CanonicalTable",
+        "CapturedDynamicView",
+        "CheckedGapInsertion",
+        "ColumnFrame",
+        "CommonSchedule",
+        "CongruentPlacement",
+        "DeclarationModes",
+        "DeclarationSupport",
+        "DependentDescription",
+        "DirectBoundary",
+        "DirectBoundaryEffect",
+        "DirectMain",
+        "DirectMetadata",
+        "DirectOperation",
+        "DirectSlot",
+        "DirectSlotEffect",
+        "DirectSlotMeaning",
+        "DirectSlotPrefix",
+        "DirectSlotProjection",
+        "DirectSlotSection",
+        "DirectSlotWire",
+        "DirectSlotWitness",
+        "DirectSpecification",
+        "DynamicEntryLaws",
+        "DynamicPrefixTransport",
+        "DynamicSemanticPlan",
+        "DynamicSemanticRealization",
+        "DynamicSourceFacts",
+        "DynamicView",
+        "Eager",
+        "EditorSelection",
+        "ElfFoundation",
+        "FamilySelectionLaws",
+        "FastFinCases",
+        "Field",
+        "FiniteLoadFrame",
+        "FiniteNeed",
+        "FiniteSelection",
+        "FixedRootRemoval",
+        "Format",
+        "GNURoleQuery",
+        "GapHeaderReadback",
+        "GapInsertion",
+        "GapInsertionSuccess",
+        "GlibcPHTObserver",
+        "GrowthCString",
+        "GrowthRead",
+        "GrowthReadLaws",
+        "Hash",
+        "HashCongruence",
+        "HashPayload",
+        "Header",
+        "InsertionContext",
+        "InsertionInverse",
+        "InsertionViews",
+        "InteriorSupport",
+        "IntervalCoverage",
+        "IsolatedLoad",
+        "JointOperationSpecification",
+        "LoadMeaning",
+        "NameOnlyRuntimeCore",
+        "NeededApplicability",
+        "NeededMeaning",
+        "NeededPoolDimensions",
+        "NeededPreparation",
+        "NeededSourceFacts",
+        "NeededSourceSelection",
+        "ObservedRemoval",
+        "OwnedSectionFormat",
+        "OwnedSectionLaws",
+        "OwnedSectionSource",
+        "OwnerCatalogue",
+        "PairedNeed",
+        "PairedRegistration",
+        "PathDynamicLaws",
+        "PathOrderProjection",
+        "PathPreparation",
+        "PathSemanticPool",
+        "PathStorage",
+        "PathWindowEdit",
+        "PoolConstruction",
+        "PoolPlacement",
+        "PoolPrefixTransport",
+        "PoolUseOrigins",
+        "PreparedRemoval",
+        "Program",
+        "ProgramObservations",
+        "ProgramQueries",
+        "ProgramTableMeaning",
+        "RequestedEffects",
+        "RoleCore",
+        "RoleFacts",
+        "RootReadbackLaws",
+        "RowAgreement",
+        "Rows",
+        "RuntimeEntryMeaning",
+        "RuntimeGOT",
+        "RuntimeRemovalProof",
+        "RuntimeTrailingRemoval",
+        "ScalarDescription",
+        "ScopedBackingRemoval",
+        "SectionCoverage",
+        "SectionTableFrame",
+        "SectionVersionView",
+        "SelectedHash",
+        "SelectedSymbols",
+        "SelectedVersionDefinitions",
+        "SeparatedBacking",
+        "SharedAllocation",
+        "SharedCacheProfile",
+        "SharedDefinitionEquiv",
+        "SharedDemandAgreement",
+        "SharedDocument",
+        "SharedDynamicFormat",
+        "SharedEdit",
+        "SharedLoadGeometry",
+        "SharedNoteGrammar",
+        "SharedObserverRequirements",
+        "SharedPoolReadback",
+        "SharedRealization",
+        "SharedRelativeChain",
+        "SharedRowFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat",
+        "SharedWire",
+        "SimultaneousNeeded",
+        "SourceAssociated",
+        "SourceByteFrame",
+        "SourceCertificates",
+        "SourceConditions",
+        "SourceFootprints",
+        "SourceHashLaws",
+        "SourceProgramReadback",
+        "SourceWire",
+        "Strings",
+        "StrippedRemovalSource",
+        "SymbolCells",
+        "SymbolRows",
+        "TLSMapping",
+        "TrailingPathRemoval",
+        "TrailingReactivation",
+        "UsefulExistingPath",
+        "VersionNeedMeaning",
+        "VersionNeedReader",
+        "WPSuccess"
+      ]
+    }
+  },
+  "build": {
+    "PoolSlot": {
+      "source_sha256": "e150452463cea64986134932dda0e371f0928a5d27034d18bacdfd23cbf7f586",
+      "artifact_sha256": "5a357c6f62f42a3efa77a6db9cf62ca4e929dcf4dcc3a83f5e798c9068c96c9b",
+      "owned_declarations": 97,
+      "compile_warning_free": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "original_transitive_artifact_comparisons": 98
+    },
+    "PoolSlotDomain": {
+      "source_sha256": "531b6d84fd1f6c8605bde9a1565487b194a7e6608fe1e87eb126de9eddc866f2",
+      "artifact_sha256": "bb12083dd8d04ca260d3c7cea3ad44bcd7abdad7eb0582edee6806229a8af61b",
+      "owned_declarations": 16,
+      "compile_warning_free": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "original_transitive_artifact_comparisons": 99
+    },
+    "PoolSlotEffect": {
+      "source_sha256": "16aced63cdd20d81d797d3a1dfad46585c458ee2a6e0980371d8f83214e0e493",
+      "artifact_sha256": "db0461577d7a6b10cddf5f08e67c0016f821125966809a82388ee20943c1f84e",
+      "owned_declarations": 20,
+      "compile_warning_free": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "original_transitive_artifact_comparisons": 151
+    },
+    "PoolSlotMain": {
+      "source_sha256": "4d0b438d622d328a025fbac2c5fab4f115f0805f14459eda604d87ef1f88d82b",
+      "artifact_sha256": "f9c8c5e12dda285ea5132856a85b893a93fd1d3c86ad6aa72d04f67a7894aae2",
+      "owned_declarations": 6,
+      "compile_warning_free": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "original_transitive_artifact_comparisons": 152
+    },
+    "DirectSlotEffect": {
+      "source_sha256": "bf756687c0891c70dbdf5bef4be453d2058cf3d80254810bf99c69567dbd3a73",
+      "artifact_sha256": "93e7ed86fd4dbfc1eef3bd1a8635eaa0b036acd66b1460c4695c3a2baf34b604",
+      "owned_declarations": 8,
+      "compile_warning_free": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "original_transitive_artifact_comparisons": 134
+    },
+    "DirectSlotMeaning": {
+      "source_sha256": "24d6fd416f0390e9970f917c09b0e45ff5d7d26313911e5df4f2fe1900d5d715",
+      "artifact_sha256": "82312358225048a5dbc5a8b7f2ca050628a1e63ea42c95994f89d852e861ae9e",
+      "owned_declarations": 3,
+      "compile_warning_free": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "original_transitive_artifact_comparisons": 100
+    },
+    "DirectSlotPrefix": {
+      "source_sha256": "beec64f4e14bc5b05951b0cb0accdf3b674acab2ea0b3aa41663dff1f92db040",
+      "artifact_sha256": "bd2e28d33f0f5e81175e7429c7957b3c6cb381eaa686e911149f026e5e649d43",
+      "owned_declarations": 10,
+      "compile_warning_free": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "original_transitive_artifact_comparisons": 98
+    },
+    "DirectSlotProjection": {
+      "source_sha256": "f5581ce47a3a9a56c2e99090f5c01bba2c51d21a99732d993400a83ff4b9dbf1",
+      "artifact_sha256": "58a0de524fb98c3fafa43826ef6ec22734761b67a3d92cfc143e2b544e68335f",
+      "owned_declarations": 1,
+      "compile_warning_free": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "original_transitive_artifact_comparisons": 149
+    },
+    "DirectSlotSection": {
+      "source_sha256": "9e16b9bf9e19d222dd4bf60e46ed14e390133ffe668142bff6fd03bf8f3dd2ed",
+      "artifact_sha256": "acef0dbf34d78245cbc5fd61f3171d54ebd72bb25e5c5bd78d45c889eafcf158",
+      "owned_declarations": 20,
+      "compile_warning_free": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "original_transitive_artifact_comparisons": 111
+    },
+    "DirectSlotWitness": {
+      "source_sha256": "4b78d3146c0c25cf28d070f18a6cb6da8ad7f5ea8d9e0d33f7d37aae5590fc41",
+      "artifact_sha256": "747160feebd10e19df0f4f8483847d492e8eaa026e4e686c08c9178de1ea73c1",
+      "owned_declarations": 25,
+      "compile_warning_free": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "original_transitive_artifact_comparisons": 150
+    }
+  },
+  "transitive_comparisons": 1242,
+  "authority": {
+    "AfterHeaderPage": {
+      "source_sha256": "697235807c251119caf421e2d7f37dd364e2ab3bdaec1d39cd4809d7509c173f",
+      "imports": [
+        "CongruentPlacement"
+      ],
+      "physical_nonblank": [
+        42,
+        35
+      ]
+    },
+    "AlignedBacking": {
+      "source_sha256": "eea94ebec905dd5d9e79a7f7b378aa41b3a253d0e8a75a021ff97c32455c29e9",
+      "imports": [
+        "CongruentPlacement"
+      ],
+      "physical_nonblank": [
+        48,
+        45
+      ]
+    },
+    "AssociatedDynamic": {
+      "source_sha256": "e7c99297aea238c860445258902896ae9cf98a39bc81fee2af18ded95ce2b3cb",
+      "imports": [
+        "OwnerCatalogue"
+      ],
+      "physical_nonblank": [
+        21,
+        21
+      ]
+    },
+    "AssociatedResolveTransport": {
+      "source_sha256": "27c3d1d69e834c32c308783c5eb207999b80a6a33a05f41d1b8dead7518cf2d6",
+      "imports": [
+        "AssociatedDynamic",
+        "RoleFacts"
+      ],
+      "physical_nonblank": [
+        52,
+        51
+      ]
+    },
+    "BackingPlan": {
+      "source_sha256": "2f53a8bcf62cb1c0d2c4f538db9210df693ffccd9b820e9ddedc3c4150217854",
+      "imports": [
+        "IsolatedLoad",
+        "SharedLoadGeometry"
+      ],
+      "physical_nonblank": [
+        71,
+        63
+      ]
+    },
+    "BufferBoundary": {
+      "source_sha256": "b2a4c2350c3b1afb0f7592a83a80893e4cfcc77c36eb2bbd462d291741a0f854",
+      "imports": [
+        "Eager",
+        "GrowthRead"
+      ],
+      "physical_nonblank": [
+        32,
+        32
+      ]
+    },
+    "CanonicalRows": {
+      "source_sha256": "ace0831de9295cad8b68ef7e697a2b08b495ce65c93649ef46bffc8a02a6bf8d",
+      "imports": [
+        "VersionNeedReader"
+      ],
+      "physical_nonblank": [
+        57,
+        49
+      ]
+    },
+    "CanonicalTable": {
+      "source_sha256": "4c48a67c3431da392bcc2de74f4ea7ab93772327355cca1fcf0858de3c5215be",
+      "imports": [
+        "CanonicalRows"
+      ],
+      "physical_nonblank": [
+        82,
+        72
+      ]
+    },
+    "CapturedDynamicView": {
+      "source_sha256": "d8f5d1412b1b7fd5493e3694c3fe9ed78ed41a46165e0da17c07a08334aa3fe9",
+      "imports": [
+        "SourceWire",
+        "DynamicView"
+      ],
+      "physical_nonblank": [
+        113,
+        107
+      ]
+    },
+    "CheckedGapInsertion": {
+      "source_sha256": "54c71fe1078d64fe2eb91513cea496d767e01e4a7c1f2c94c252fe06ca21f849",
+      "imports": [
+        "GapInsertion",
+        "InsertionContext",
+        "GNURoleQuery",
+        "InsertionInverse"
+      ],
+      "physical_nonblank": [
+        126,
+        109
+      ]
+    },
+    "ColumnFrame": {
+      "source_sha256": "ae799efc14704e49f0a10c06e965f2595e75add7c0926820fea100493abdfeaa",
+      "imports": [
+        "Rows"
+      ],
+      "physical_nonblank": [
+        61,
+        61
+      ]
+    },
+    "CommonSchedule": {
+      "source_sha256": "1e4490d8e0afc4abe6d6264bf64b0cfaaf36bddfddaafd752ba4e00b322cc287",
+      "imports": [
+        "Field"
+      ],
+      "physical_nonblank": [
+        77,
+        67
+      ]
+    },
+    "CongruentPlacement": {
+      "source_sha256": "025a22a0fdb6817c29ec67066a1d733d7e0c4ffbd9eca1106ecebbf7b3f95018",
+      "imports": [],
+      "physical_nonblank": [
+        45,
+        39
+      ]
+    },
+    "DeclarationModes": {
+      "source_sha256": "4378b5efb4fc5853d560b7326f4c959dd593aadb2b29601f00f2f42e11f531dc",
+      "imports": [
+        "SharedRowFormat"
+      ],
+      "physical_nonblank": [
+        19,
+        19
+      ]
+    },
+    "DeclarationSupport": {
+      "source_sha256": "617223ff394880f31882d1120303693dbab0f707545b0af364ba0153c11ba509",
+      "imports": [
+        "DeclarationModes",
+        "ColumnFrame"
+      ],
+      "physical_nonblank": [
+        67,
+        67
+      ]
+    },
+    "DependentDescription": {
+      "source_sha256": "16ee17e4a65b010bec8d34c0984a67eb0719d9f073f8be232d18fdb263185192",
+      "imports": [
+        "SharedDefinitionEquiv"
+      ],
+      "physical_nonblank": [
+        195,
+        160
+      ]
+    },
+    "DirectBoundary": {
+      "source_sha256": "7a96156ca5ca7d247ceac33ed89124995ee252ebc92db5236ab67a2357aa9c91",
+      "imports": [
+        "DirectSpecification",
+        "SectionCoverage",
+        "ProgramQueries",
+        "SelectedVersionDefinitions"
+      ],
+      "physical_nonblank": [
+        355,
+        321
+      ]
+    },
+    "DirectBoundaryEffect": {
+      "source_sha256": "0bb3acab51ce27d9f80354a53d354d88812cb9b33cee820641c1354b4d9811f5",
+      "imports": [
+        "DirectBoundary"
+      ],
+      "physical_nonblank": [
+        479,
+        452
+      ]
+    },
+    "DirectMain": {
+      "source_sha256": "778ac49ff6ac6b3348b63f150dc71bf0c4d1b2efab348c57c9693050d1181c47",
+      "imports": [
+        "DirectSlot"
+      ],
+      "physical_nonblank": [
+        13,
+        12
+      ]
+    },
+    "DirectMetadata": {
+      "source_sha256": "c0d8bb8b0f894b8e6c536c39856ca22eeb06fe5dbf09059a4ad76eca46142338",
+      "imports": [
+        "PoolPlacement",
+        "PathPreparation",
+        "DynamicView",
+        "SharedWire",
+        "BufferBoundary",
+        "SharedCacheProfile",
+        "DirectBoundary"
+      ],
+      "physical_nonblank": [
+        128,
+        120
+      ]
+    },
+    "DirectOperation": {
+      "source_sha256": "ae922e6cf8b9b5842e0a392b394008a55df4328e36f7273e543f8834813a3477",
+      "imports": [
+        "DirectMetadata",
+        "NeededApplicability",
+        "PathStorage",
+        "JointOperationSpecification",
+        "CapturedDynamicView"
+      ],
+      "physical_nonblank": [
+        143,
+        135
+      ]
+    },
+    "DirectSlot": {
+      "source_sha256": "57becc535973fb0087bf32b3bf7d19732504da4a756701bda73f31f0e33d087e",
+      "imports": [
+        "TrailingReactivation",
+        "RuntimeGOT"
+      ],
+      "physical_nonblank": [
+        34,
+        30
+      ]
+    },
+    "DirectSlotEffect": {
+      "source_sha256": "bf756687c0891c70dbdf5bef4be453d2058cf3d80254810bf99c69567dbd3a73",
+      "imports": [
+        "DirectSlotMeaning",
+        "DirectSlotSection",
+        "RuntimeRemovalProof",
+        "GapHeaderReadback"
+      ],
+      "physical_nonblank": [
+        66,
+        64
+      ]
+    },
+    "DirectSlotMeaning": {
+      "source_sha256": "24d6fd416f0390e9970f917c09b0e45ff5d7d26313911e5df4f2fe1900d5d715",
+      "imports": [
+        "DirectSlotPrefix",
+        "RuntimeEntryMeaning"
+      ],
+      "physical_nonblank": [
+        34,
+        32
+      ]
+    },
+    "DirectSlotPrefix": {
+      "source_sha256": "beec64f4e14bc5b05951b0cb0accdf3b674acab2ea0b3aa41663dff1f92db040",
+      "imports": [
+        "DirectSlotWire"
+      ],
+      "physical_nonblank": [
+        78,
+        74
+      ]
+    },
+    "DirectSlotProjection": {
+      "source_sha256": "f5581ce47a3a9a56c2e99090f5c01bba2c51d21a99732d993400a83ff4b9dbf1",
+      "imports": [
+        "DirectSlotEffect",
+        "PathOrderProjection"
+      ],
+      "physical_nonblank": [
+        21,
+        21
+      ]
+    },
+    "DirectSlotSection": {
+      "source_sha256": "9e16b9bf9e19d222dd4bf60e46ed14e390133ffe668142bff6fd03bf8f3dd2ed",
+      "imports": [
+        "DirectSlotWire",
+        "SourceAssociated",
+        "AssociatedResolveTransport",
+        "SectionTableFrame"
+      ],
+      "physical_nonblank": [
+        75,
+        71
+      ]
+    },
+    "DirectSlotWire": {
+      "source_sha256": "f8e5c82c2f8378697f304c6fb5414194fe2b21c01ac3ecb256b3b02d805d9814",
+      "imports": [
+        "DirectSlot",
+        "SourceProgramReadback"
+      ],
+      "physical_nonblank": [
+        82,
+        76
+      ]
+    },
+    "DirectSlotWitness": {
+      "source_sha256": "4b78d3146c0c25cf28d070f18a6cb6da8ad7f5ea8d9e0d33f7d37aae5590fc41",
+      "imports": [
+        "DirectSlotProjection"
+      ],
+      "physical_nonblank": [
+        47,
+        44
+      ]
+    },
+    "DirectSpecification": {
+      "source_sha256": "bff9ea018603fcfe61a3e518c00e5b216169531b1849749856c27064b5e2db2b",
+      "imports": [
+        "SharedDocument",
+        "RequestedEffects"
+      ],
+      "physical_nonblank": [
+        122,
+        104
+      ]
+    },
+    "DynamicEntryLaws": {
+      "source_sha256": "b06265f48450d482420b861ee9142e89fff6e94ed40e3c24f93cce6e70a2c174",
+      "imports": [
+        "SharedDocument"
+      ],
+      "physical_nonblank": [
+        81,
+        76
+      ]
+    },
+    "DynamicPrefixTransport": {
+      "source_sha256": "0aa843afbdfda3d20e352632ab4289e1a73531bc9333ee6f27547efcf9b1326d",
+      "imports": [
+        "SharedRealization",
+        "SourceWire",
+        "DynamicSemanticRealization"
+      ],
+      "physical_nonblank": [
+        108,
+        107
+      ]
+    },
+    "DynamicSemanticPlan": {
+      "source_sha256": "28636fe8eadc0cceaf1e40fd8d84bc26736462d663a4572d37352b20369616ab",
+      "imports": [
+        "DynamicSemanticRealization"
+      ],
+      "physical_nonblank": [
+        107,
+        98
+      ]
+    },
+    "DynamicSemanticRealization": {
+      "source_sha256": "3c5d8322990980485d6bcbd00414f85bf89845a30590d0b6081c38f7949f9d5b",
+      "imports": [
+        "DirectSpecification",
+        "PoolConstruction"
+      ],
+      "physical_nonblank": [
+        86,
+        82
+      ]
+    },
+    "DynamicSourceFacts": {
+      "source_sha256": "a440fe31a212c2eaaeca28b9439c1687292d139e22c1c39c45a28443b781f2ec",
+      "imports": [
+        "SourceWire"
+      ],
+      "physical_nonblank": [
+        52,
+        49
+      ]
+    },
+    "DynamicView": {
+      "source_sha256": "b0b0ec1f76c7b4ff6479570625de52392cdb589a272c8b26e0a5c9b5a0c3a224",
+      "imports": [
+        "DirectBoundary",
+        "AssociatedDynamic"
+      ],
+      "physical_nonblank": [
+        91,
+        81
+      ]
+    },
+    "Eager": {
+      "source_sha256": "26fa70f54c2629c0e868d483313df8b4f6877015e7e004049f3bd91df8d7965d",
+      "imports": [
+        "CommonSchedule"
+      ],
+      "physical_nonblank": [
+        87,
+        76
+      ]
+    },
+    "EditorSelection": {
+      "source_sha256": "4185b81b75ef199b5613c5a147e7cd18f2a8191b5ac7ccddd758e8064eab0055",
+      "imports": [
+        "SectionVersionView"
+      ],
+      "physical_nonblank": [
+        119,
+        104
+      ]
+    },
+    "ElfFoundation": {
+      "source_sha256": "ce394b62eefa7e2e4c361e70e9313893392e1f93ea91798154dfc7e92814c9ae",
+      "imports": [
+        "Field"
+      ],
+      "physical_nonblank": [
+        33,
+        25
+      ]
+    },
+    "FamilySelectionLaws": {
+      "source_sha256": "a1748b8c67ae2c602907a410e4ba20d41380edeac1df49b09bf702448d596cb5",
+      "imports": [
+        "OwnerCatalogue",
+        "WPSuccess"
+      ],
+      "physical_nonblank": [
+        81,
+        75
+      ]
+    },
+    "FastFinCases": {
+      "source_sha256": "771f905be0ce1aab26d15077ebe907aafec0912c51bc6f5ffc01715d427724e9",
+      "imports": [],
+      "physical_nonblank": [
+        22,
+        22
+      ]
+    },
+    "Field": {
+      "source_sha256": "0d203a512b73c7505e8c692820b15c6eb3446381c8c8bd5639ff25ccc6fcfd94",
+      "imports": [
+        "ScalarDescription"
+      ],
+      "physical_nonblank": [
+        161,
+        130
+      ]
+    },
+    "FiniteLoadFrame": {
+      "source_sha256": "8a167c7a670d0fb6a4398f3d3a05a9ec395beaacfca5ccdd32dd0d564c0d08d7",
+      "imports": [
+        "RoleCore"
+      ],
+      "physical_nonblank": [
+        124,
+        110
+      ]
+    },
+    "FiniteNeed": {
+      "source_sha256": "96cd454f4a66a1cb47f543a59b3f1d1c7cf73c21124cf3a573497f30d2e83b35",
+      "imports": [],
+      "physical_nonblank": [
+        217,
+        192
+      ]
+    },
+    "FiniteSelection": {
+      "source_sha256": "0a815532dba708f4e3fddc947212a6d222c581b55ffe9bc056163770d8c203b9",
+      "imports": [
+        "ElfFoundation"
+      ],
+      "physical_nonblank": [
+        30,
+        27
+      ]
+    },
+    "FixedRootRemoval": {
+      "source_sha256": "439170a655a9a7cf5eca5fc64526c76223da3be1754d7738e28d9a86bf9b3add",
+      "imports": [
+        "DirectBoundary",
+        "BufferBoundary"
+      ],
+      "physical_nonblank": [
+        46,
+        38
+      ]
+    },
+    "Format": {
+      "source_sha256": "06ccfce9315cb12497e3ed4a0295c180be8b75252997c9754759f3cae2439740",
+      "imports": [
+        "GrowthRead"
+      ],
+      "physical_nonblank": [
+        139,
+        116
+      ]
+    },
+    "GNURoleQuery": {
+      "source_sha256": "b92831267ec72047a545e6a946ab20728c91eb612cd0df27403ad42fe371af81",
+      "imports": [
+        "SelectedHash"
+      ],
+      "physical_nonblank": [
+        105,
+        93
+      ]
+    },
+    "GapHeaderReadback": {
+      "source_sha256": "a81267f007416c9466d28b72188458e875ef8f292b979bd2ee56391852ad6df8",
+      "imports": [
+        "GapInsertionSuccess",
+        "ProgramTableMeaning",
+        "SourceProgramReadback"
+      ],
+      "physical_nonblank": [
+        151,
+        143
+      ]
+    },
+    "GapInsertion": {
+      "source_sha256": "93c7c90c7fb414eb318f1119e220440142e7e572617c67879d2f885ce648213b",
+      "imports": [
+        "PathWindowEdit",
+        "PathPreparation",
+        "SharedRealization",
+        "AlignedBacking"
+      ],
+      "physical_nonblank": [
+        164,
+        152
+      ]
+    },
+    "GapInsertionSuccess": {
+      "source_sha256": "2f08029289d8e5fffa68a69efc451716bf23439fb750e6351e54dc76e9ce5b15",
+      "imports": [
+        "GapInsertion",
+        "PathDynamicLaws",
+        "RootReadbackLaws",
+        "TLSMapping",
+        "InteriorSupport"
+      ],
+      "physical_nonblank": [
+        459,
+        437
+      ]
+    },
+    "GlibcPHTObserver": {
+      "source_sha256": "b69f6abe992282e40605dadf4c0f77fa419e5ef16f9d5f5bba7e40bd9b16c3d9",
+      "imports": [
+        "SharedDocument"
+      ],
+      "physical_nonblank": [
+        76,
+        63
+      ]
+    },
+    "GrowthCString": {
+      "source_sha256": "107e2a0a4baa935c9580ca3096814dcd127e61af1a22c4c306928e39958bd1c2",
+      "imports": [
+        "GrowthRead",
+        "Strings"
+      ],
+      "physical_nonblank": [
+        14,
+        11
+      ]
+    },
+    "GrowthRead": {
+      "source_sha256": "389d57fb983b52e0eac5aaae183fc5e43d061c7e5a4cd4ef3ffb84d1a2d92db5",
+      "imports": [
+        "Field"
+      ],
+      "physical_nonblank": [
+        220,
+        189
+      ]
+    },
+    "GrowthReadLaws": {
+      "source_sha256": "05b2d003815b09dba399b6b4f06307549c74e42c42fb4805c1d371f50f2dd35d",
+      "imports": [
+        "GrowthRead",
+        "Strings"
+      ],
+      "physical_nonblank": [
+        247,
+        220
+      ]
+    },
+    "Hash": {
+      "source_sha256": "701ca1d1a3c62a0d80ceb3f022b47fe27cbdd41b550cebe06f13604177e5486b",
+      "imports": [
+        "ElfFoundation"
+      ],
+      "physical_nonblank": [
+        496,
+        451
+      ]
+    },
+    "HashCongruence": {
+      "source_sha256": "81a2be801867a24eb8f275a8117f38cf9d6755f39219acbd3290a28ea7215306",
+      "imports": [
+        "Hash"
+      ],
+      "physical_nonblank": [
+        75,
+        69
+      ]
+    },
+    "HashPayload": {
+      "source_sha256": "30dfbbc92c90eb1c064dbf6963e49f6a7f95a790766cd22a41adfe4368334b22",
+      "imports": [
+        "SymbolRows",
+        "GrowthCString"
+      ],
+      "physical_nonblank": [
+        98,
+        86
+      ]
+    },
+    "Header": {
+      "source_sha256": "8de572d94fb28c5f841612f658304f9fc0f680ff7a883cef59f5cd93a87c04fa",
+      "imports": [
+        "Rows"
+      ],
+      "physical_nonblank": [
+        46,
+        42
+      ]
+    },
+    "InsertionContext": {
+      "source_sha256": "4ed881d444d91448001702f15223240e8820e1c6ae35f6c6650339b394bada98",
+      "imports": [
+        "InsertionViews",
+        "PathWindowEdit"
+      ],
+      "physical_nonblank": [
+        80,
+        74
+      ]
+    },
+    "InsertionInverse": {
+      "source_sha256": "d4183c0c7be2b58ba6bfaa0d9f812c7a0249fb42f58d75cd547bb6a560b18e92",
+      "imports": [
+        "DirectSpecification"
+      ],
+      "physical_nonblank": [
+        21,
+        18
+      ]
+    },
+    "InsertionViews": {
+      "source_sha256": "d5cf10b7b9c91e697ceeb6e25c10b87d7241e323436b5a813075605f198157f9",
+      "imports": [
+        "ObservedRemoval"
+      ],
+      "physical_nonblank": [
+        52,
+        45
+      ]
+    },
+    "InteriorSupport": {
+      "source_sha256": "b8fc146de422af4449ae589086612c779f6b3090fb60d6d79b8a270833b05799",
+      "imports": [
+        "GapInsertion"
+      ],
+      "physical_nonblank": [
+        75,
+        68
+      ]
+    },
+    "IntervalCoverage": {
+      "source_sha256": "720f75dfb2b460db0b4564b4baf1ca4e599d054d0f90f9dfcb281b58b629a77c",
+      "imports": [],
+      "physical_nonblank": [
+        54,
+        54
+      ]
+    },
+    "IsolatedLoad": {
+      "source_sha256": "7a6a2453e50c28fdc0a5c6c379d1f239c0ca9952c1114f40d7494879665ac9c8",
+      "imports": [
+        "SeparatedBacking",
+        "BufferBoundary",
+        "SharedWire"
+      ],
+      "physical_nonblank": [
+        64,
+        52
+      ]
+    },
+    "JointOperationSpecification": {
+      "source_sha256": "59e5516409a8210c4e693a66a291212ea6380ad82525029f2e76ce9162e064bc",
+      "imports": [
+        "DirectBoundaryEffect"
+      ],
+      "physical_nonblank": [
+        351,
+        308
+      ]
+    },
+    "LoadMeaning": {
+      "source_sha256": "877b9b60e2ae7b5e1a5051fcb9817db50e2729c2ebc6d77d0672eca5c7baf806",
+      "imports": [
+        "Field"
+      ],
+      "physical_nonblank": [
+        196,
+        170
+      ]
+    },
+    "NameOnlyRuntimeCore": {
+      "source_sha256": "6da3d1cb6a29df863939605a08a1e2c39f615bed912507adbd8629df483b4447",
+      "imports": [
+        "Header",
+        "Program",
+        "ElfFoundation",
+        "GrowthCString"
+      ],
+      "physical_nonblank": [
+        98,
+        82
+      ]
+    },
+    "NeededApplicability": {
+      "source_sha256": "f941fbd6279d013f5e5caad9f693ca343752ee949f04029e0f0cea7139d87e08",
+      "imports": [
+        "SourceConditions",
+        "DirectMetadata"
+      ],
+      "physical_nonblank": [
+        91,
+        80
+      ]
+    },
+    "NeededMeaning": {
+      "source_sha256": "35e676368a3d5a30d9b62543b2c79c3acb3a3f9b3db20126787d6032f6bdc4bf",
+      "imports": [
+        "RoleCore",
+        "FiniteNeed",
+        "PairedNeed",
+        "PairedRegistration"
+      ],
+      "physical_nonblank": [
+        163,
+        147
+      ]
+    },
+    "NeededPoolDimensions": {
+      "source_sha256": "72d95076c43e6384df2de75515ce35325af73ef093bfd672b2bbd23ac9e2f8fa",
+      "imports": [
+        "PoolConstruction",
+        "SharedEdit"
+      ],
+      "physical_nonblank": [
+        18,
+        16
+      ]
+    },
+    "NeededPreparation": {
+      "source_sha256": "8f135c220735f91dd9b983e33ffe81089abb87dc93d109c984b792aa50bc2884",
+      "imports": [
+        "SharedEdit",
+        "PoolConstruction",
+        "NeededSourceFacts",
+        "NeededPoolDimensions",
+        "DynamicSemanticPlan",
+        "DynamicSourceFacts",
+        "SharedPoolReadback"
+      ],
+      "physical_nonblank": [
+        310,
+        285
+      ]
+    },
+    "NeededSourceFacts": {
+      "source_sha256": "5df847c846b7d5859b6ebe8ff6df3c5db2c464ea000ade02652cb4ace67d6676",
+      "imports": [
+        "SharedRelativeChain",
+        "WPSuccess",
+        "JointOperationSpecification"
+      ],
+      "physical_nonblank": [
+        181,
+        163
+      ]
+    },
+    "NeededSourceSelection": {
+      "source_sha256": "bdb12ddd12282dc528290fe726948181397da4bf3fadb1187fb8d0df502fab1e",
+      "imports": [
+        "NeededPreparation",
+        "FamilySelectionLaws"
+      ],
+      "physical_nonblank": [
+        69,
+        61
+      ]
+    },
+    "ObservedRemoval": {
+      "source_sha256": "1e6df66bf2ae693cde744e203cf3a4e40418d487caaac2f3d2f51f67077cc66b",
+      "imports": [
+        "ScopedBackingRemoval",
+        "FixedRootRemoval"
+      ],
+      "physical_nonblank": [
+        76,
+        69
+      ]
+    },
+    "OwnedSectionFormat": {
+      "source_sha256": "ed4fb2275a4a81b561f6034d567e1bc44f615149d167d1dd2c3c6959df8de430",
+      "imports": [
+        "SharedSectionFormat",
+        "AssociatedDynamic"
+      ],
+      "physical_nonblank": [
+        35,
+        33
+      ]
+    },
+    "OwnedSectionLaws": {
+      "source_sha256": "8b9d935ff07ea37dcf4e3fe78676d04d082f21ce8d692f55875cda4624e61162",
+      "imports": [
+        "OwnerCatalogue"
+      ],
+      "physical_nonblank": [
+        62,
+        57
+      ]
+    },
+    "OwnedSectionSource": {
+      "source_sha256": "b74de22526426d52e178445ff45ef10e2880f263276857ffa4a27a5a4f31029f",
+      "imports": [
+        "OwnedSectionLaws",
+        "SourceWire",
+        "DirectMetadata",
+        "SourceFootprints",
+        "WPSuccess"
+      ],
+      "physical_nonblank": [
+        189,
+        178
+      ]
+    },
+    "OwnerCatalogue": {
+      "source_sha256": "f540ff7675412cd9ba7b68bae5338583a6bbc20d0ef905b3e14aeb56a71bfa11",
+      "imports": [
+        "EditorSelection",
+        "SharedVersionFormat"
+      ],
+      "physical_nonblank": [
+        105,
+        98
+      ]
+    },
+    "PairedNeed": {
+      "source_sha256": "0eb655a111576a49fdbca48f956a13e2ab44d2b6c3fb5cc03198f08f5d9c8b30",
+      "imports": [
+        "FiniteNeed"
+      ],
+      "physical_nonblank": [
+        138,
+        126
+      ]
+    },
+    "PairedRegistration": {
+      "source_sha256": "51d5a171e1b16c7d74fa6e01d233eb31cd6507a6519b4e3bbeff57a24ea13a2b",
+      "imports": [
+        "PairedNeed"
+      ],
+      "physical_nonblank": [
+        72,
+        67
+      ]
+    },
+    "PathDynamicLaws": {
+      "source_sha256": "e195879c29abd78143e3e0a98cb90c56ff1c45ff8b25386f5197531cb73c6dc6",
+      "imports": [
+        "SharedRealization",
+        "UsefulExistingPath",
+        "DynamicEntryLaws",
+        "NeededSourceSelection",
+        "PathPreparation",
+        "DynamicPrefixTransport"
+      ],
+      "physical_nonblank": [
+        276,
+        267
+      ]
+    },
+    "PathOrderProjection": {
+      "source_sha256": "8c5a250e8d066eb88a14f37de0e02df5eaf06b6bddd5daeedb32b50d7b326478",
+      "imports": [
+        "CheckedGapInsertion"
+      ],
+      "physical_nonblank": [
+        59,
+        49
+      ]
+    },
+    "PathPreparation": {
+      "source_sha256": "b8e4a2717daf9b512dd5c7bf408928201015e959faee75fc31f41ae2a4a52272",
+      "imports": [
+        "PathSemanticPool",
+        "CapturedDynamicView",
+        "DynamicSemanticPlan"
+      ],
+      "physical_nonblank": [
+        317,
+        300
+      ]
+    },
+    "PathSemanticPool": {
+      "source_sha256": "93c7a7aa37007692901ba6bc080a043de33d1170599d280ffeb904f5c6fe2d37",
+      "imports": [
+        "DynamicSourceFacts",
+        "PoolConstruction",
+        "PoolUseOrigins",
+        "PoolPrefixTransport"
+      ],
+      "physical_nonblank": [
+        91,
+        83
+      ]
+    },
+    "PathStorage": {
+      "source_sha256": "8954c4b05505f3a996a08e58bf90f7a88ce77726e475bad151c27dc72a509261",
+      "imports": [
+        "DynamicView",
+        "SharedEdit"
+      ],
+      "physical_nonblank": [
+        123,
+        123
+      ]
+    },
+    "PathWindowEdit": {
+      "source_sha256": "6e9345fd558cc83c899e143a02430f3a2f03437a88d5c03c90bc66e41fb3ad5f",
+      "imports": [
+        "SharedWire",
+        "FixedRootRemoval"
+      ],
+      "physical_nonblank": [
+        149,
+        139
+      ]
+    },
+    "PoolConstruction": {
+      "source_sha256": "72386fe53dd7742f49e96a6691e48fbc47d3774290c3ff0fc42ac33fc533d907",
+      "imports": [
+        "RoleCore",
+        "CanonicalTable",
+        "FastFinCases"
+      ],
+      "physical_nonblank": [
+        221,
+        201
+      ]
+    },
+    "PoolPlacement": {
+      "source_sha256": "9d873a6c3a7852126a635502d4f0bef797f076a65bce87154b76e99aa687465b",
+      "imports": [
+        "SharedWire"
+      ],
+      "physical_nonblank": [
+        23,
+        20
+      ]
+    },
+    "PoolPrefixTransport": {
+      "source_sha256": "300302e33899ed3837f25969e4c1d6c35b152bb671acdab1cd63c08c8c1168a4",
+      "imports": [
+        "RoleFacts"
+      ],
+      "physical_nonblank": [
+        135,
+        133
+      ]
+    },
+    "PoolSlot": {
+      "source_sha256": "e150452463cea64986134932dda0e371f0928a5d27034d18bacdfd23cbf7f586",
+      "imports": [
+        "DirectSlotWire"
+      ],
+      "physical_nonblank": [
+        85,
+        72
+      ]
+    },
+    "PoolSlotDomain": {
+      "source_sha256": "531b6d84fd1f6c8605bde9a1565487b194a7e6608fe1e87eb126de9eddc866f2",
+      "imports": [
+        "PoolSlot",
+        "PoolConstruction"
+      ],
+      "physical_nonblank": [
+        52,
+        48
+      ]
+    },
+    "PoolSlotEffect": {
+      "source_sha256": "16aced63cdd20d81d797d3a1dfad46585c458ee2a6e0980371d8f83214e0e493",
+      "imports": [
+        "PoolSlotDomain",
+        "DirectSlotEffect",
+        "PathOrderProjection"
+      ],
+      "physical_nonblank": [
+        53,
+        49
+      ]
+    },
+    "PoolSlotMain": {
+      "source_sha256": "4d0b438d622d328a025fbac2c5fab4f115f0805f14459eda604d87ef1f88d82b",
+      "imports": [
+        "PoolSlotEffect"
+      ],
+      "physical_nonblank": [
+        13,
+        12
+      ]
+    },
+    "PoolUseOrigins": {
+      "source_sha256": "2a7feb819a5311e84fd45f3841072064c70983718d41343abc986effc5d2c41d",
+      "imports": [
+        "PathStorage"
+      ],
+      "physical_nonblank": [
+        188,
+        188
+      ]
+    },
+    "PreparedRemoval": {
+      "source_sha256": "73c67ee8c59f5b3264132278fa3d0e291f126ccc2f68541b0f4f1b48d7c94bea",
+      "imports": [
+        "FixedRootRemoval",
+        "BackingPlan"
+      ],
+      "physical_nonblank": [
+        30,
+        26
+      ]
+    },
+    "Program": {
+      "source_sha256": "a834030e71ff1db9e5341420bae2dee5e2af4d48315a6ca20058add5006cfb46",
+      "imports": [
+        "Rows",
+        "LoadMeaning"
+      ],
+      "physical_nonblank": [
+        72,
+        61
+      ]
+    },
+    "ProgramObservations": {
+      "source_sha256": "8d8b168599f8089e786b4f2783692367afbceef97a68fcf124abc6cc73adc5f5",
+      "imports": [
+        "RoleCore"
+      ],
+      "physical_nonblank": [
+        105,
+        91
+      ]
+    },
+    "ProgramQueries": {
+      "source_sha256": "8e8187b77f64f3f2438db621641497b0ec0a6b973934749c8b3b4f96046f748e",
+      "imports": [
+        "ProgramObservations",
+        "TLSMapping",
+        "FiniteLoadFrame"
+      ],
+      "physical_nonblank": [
+        46,
+        40
+      ]
+    },
+    "ProgramTableMeaning": {
+      "source_sha256": "ac7495e0261d3712eb417cb33e46b7c823a71873514bbd97329213c15aa32489",
+      "imports": [
+        "RoleFacts",
+        "WPSuccess"
+      ],
+      "physical_nonblank": [
+        67,
+        60
+      ]
+    },
+    "RequestedEffects": {
+      "source_sha256": "7d1bde9e0610e074b1d84556d1dc2220fb6f80fe3f82e9c46e851073eb16952f",
+      "imports": [
+        "VersionNeedReader"
+      ],
+      "physical_nonblank": [
+        155,
+        137
+      ]
+    },
+    "RoleCore": {
+      "source_sha256": "01507d40abf94cf12d015745a0430e0bafcdc404dc16cf015fe1765185ffa704",
+      "imports": [
+        "NameOnlyRuntimeCore"
+      ],
+      "physical_nonblank": [
+        117,
+        103
+      ]
+    },
+    "RoleFacts": {
+      "source_sha256": "35c5141aca1c18028cdf05d5844087a8d3c947dd0c692d07fc0fa9a7c62c8e17",
+      "imports": [
+        "RoleCore"
+      ],
+      "physical_nonblank": [
+        86,
+        78
+      ]
+    },
+    "RootReadbackLaws": {
+      "source_sha256": "2573e94cb714eecfd3898f860e1aeb106e4dda86c82d8099c681d81afdcf680b",
+      "imports": [
+        "SharedWire",
+        "SourceWire",
+        "SourceFootprints",
+        "SharedRealization"
+      ],
+      "physical_nonblank": [
+        330,
+        304
+      ]
+    },
+    "RowAgreement": {
+      "source_sha256": "86ee33e41f9521bc5f5c8990222064d6d27c7289af04b2007b892226e6c7b084",
+      "imports": [
+        "CommonSchedule"
+      ],
+      "physical_nonblank": [
+        108,
+        100
+      ]
+    },
+    "Rows": {
+      "source_sha256": "0ffcba8746f8d66cc25707f6465dab54fce91c7af9a6903e6f864ead8d288145",
+      "imports": [
+        "Format",
+        "GrowthReadLaws"
+      ],
+      "physical_nonblank": [
+        232,
+        208
+      ]
+    },
+    "RuntimeEntryMeaning": {
+      "source_sha256": "c7b1727d2e163a0bb0f40bfc8c81daf0798044e0ad5cd43423d9a39e8cf87b7f",
+      "imports": [
+        "SourceProgramReadback",
+        "SourceWire"
+      ],
+      "physical_nonblank": [
+        24,
+        21
+      ]
+    },
+    "RuntimeGOT": {
+      "source_sha256": "d4c3c437f0ef6a353f8ad6dec3eacb458a993fe83040d7c0b60563ab5cca80b0",
+      "imports": [
+        "RoleFacts"
+      ],
+      "physical_nonblank": [
+        81,
+        73
+      ]
+    },
+    "RuntimeRemovalProof": {
+      "source_sha256": "5844ba4468ea7513f998a03e65bbdd7f378de6eaa63bc3f2aa83295c11c20fba",
+      "imports": [
+        "RuntimeTrailingRemoval",
+        "RoleFacts",
+        "SharedLoadGeometry"
+      ],
+      "physical_nonblank": [
+        327,
+        309
+      ]
+    },
+    "RuntimeTrailingRemoval": {
+      "source_sha256": "3959a9d0abf14b51df00e2aed4f21f77bad6e6f7cc0794d868bf4e019967c85f",
+      "imports": [
+        "SharedDynamicFormat",
+        "ColumnFrame",
+        "ProgramTableMeaning"
+      ],
+      "physical_nonblank": [
+        79,
+        69
+      ]
+    },
+    "ScalarDescription": {
+      "source_sha256": "fed99690575120566f18c1f670ebe38d370438651bfbd90f69670c01c34bfe23",
+      "imports": [
+        "DependentDescription"
+      ],
+      "physical_nonblank": [
+        134,
+        114
+      ]
+    },
+    "ScopedBackingRemoval": {
+      "source_sha256": "b749ef489f4a903bbde0ff5766ec3e369cd704215a4addd3fc8b5725d17ef635",
+      "imports": [
+        "PreparedRemoval",
+        "GlibcPHTObserver",
+        "AfterHeaderPage"
+      ],
+      "physical_nonblank": [
+        51,
+        47
+      ]
+    },
+    "SectionCoverage": {
+      "source_sha256": "2438c58b618b13a5fb437b92450db1b04539836b003aa60ab285b635b33c5d0b",
+      "imports": [
+        "DirectSpecification",
+        "IntervalCoverage"
+      ],
+      "physical_nonblank": [
+        67,
+        61
+      ]
+    },
+    "SectionTableFrame": {
+      "source_sha256": "ae1a21b9e0bacc8b9504023f13913c35a9dfab5f4fef10583bfa171a586fd033",
+      "imports": [
+        "ColumnFrame",
+        "SourceWire"
+      ],
+      "physical_nonblank": [
+        65,
+        62
+      ]
+    },
+    "SectionVersionView": {
+      "source_sha256": "759e780da23b55d3bd4f41dadf33dc9f7fa7b32c628e71a753787dbbaae0177d",
+      "imports": [
+        "VersionNeedReader"
+      ],
+      "physical_nonblank": [
+        142,
+        124
+      ]
+    },
+    "SelectedHash": {
+      "source_sha256": "6e6e0d5e01cfdc2424e758d9719e08b930041abe85394430a4cd3984bf6ba2eb",
+      "imports": [
+        "SelectedSymbols",
+        "HashPayload",
+        "HashCongruence",
+        "SourceHashLaws"
+      ],
+      "physical_nonblank": [
+        354,
+        318
+      ]
+    },
+    "SelectedSymbols": {
+      "source_sha256": "7c472f15124336dafc121ba676c87be6ecf4506954e82be23a66662dc5993df1",
+      "imports": [
+        "SharedDocument",
+        "SymbolCells",
+        "RoleFacts"
+      ],
+      "physical_nonblank": [
+        126,
+        116
+      ]
+    },
+    "SelectedVersionDefinitions": {
+      "source_sha256": "30e1b044eadb8793cfe626d5c385b69c03590df5c1603341757d70c6551e8378",
+      "imports": [
+        "SelectedHash",
+        "SharedRelativeChain"
+      ],
+      "physical_nonblank": [
+        217,
+        201
+      ]
+    },
+    "SeparatedBacking": {
+      "source_sha256": "6395b34776ddef779733575658c95095fd6381a23af9f028d8fd8bb853e7983f",
+      "imports": [
+        "GrowthRead"
+      ],
+      "physical_nonblank": [
+        44,
+        36
+      ]
+    },
+    "SharedAllocation": {
+      "source_sha256": "b87b1bfb37fd00d20a971da2d3fe4bcd155dc5939bf37926f1d544b86994fe6e",
+      "imports": [
+        "NeededPreparation",
+        "DirectSpecification"
+      ],
+      "physical_nonblank": [
+        98,
+        87
+      ]
+    },
+    "SharedCacheProfile": {
+      "source_sha256": "b418205aa59c458c411ce5c41cd81769e1ac714bdf8737bad41029946b37334d",
+      "imports": [
+        "SharedDynamicFormat",
+        "SharedNoteGrammar"
+      ],
+      "physical_nonblank": [
+        55,
+        47
+      ]
+    },
+    "SharedDefinitionEquiv": {
+      "source_sha256": "56109b373b12c475d157a7cbaa0c36dfd6bed85954ca7a39ef6fa0cfb7c3975d",
+      "imports": [],
+      "physical_nonblank": [
+        60,
+        46
+      ]
+    },
+    "SharedDemandAgreement": {
+      "source_sha256": "606fce1cab720c43eead458325a3fa6a7b3d1d317f4266fc3a70c8fcc694edc4",
+      "imports": [
+        "RowAgreement"
+      ],
+      "physical_nonblank": [
+        48,
+        42
+      ]
+    },
+    "SharedDocument": {
+      "source_sha256": "e67acca99c09a5e5a98e974d33cbea3e836216818cdc419742bfefa4d8801a96",
+      "imports": [
+        "SharedDynamicFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat",
+        "OwnedSectionFormat"
+      ],
+      "physical_nonblank": [
+        134,
+        122
+      ]
+    },
+    "SharedDynamicFormat": {
+      "source_sha256": "d70bac84f9a8632141c4536ee9ef0bc8a8c618d62c8a93baf91ebdb4dbf12f11",
+      "imports": [
+        "SharedRowFormat",
+        "RoleCore",
+        "OwnerCatalogue"
+      ],
+      "physical_nonblank": [
+        251,
+        220
+      ]
+    },
+    "SharedEdit": {
+      "source_sha256": "87371deb510b8831d062fe89313a09dde25014a8409e96d30544821714b577c0",
+      "imports": [
+        "DynamicSemanticPlan",
+        "RequestedEffects"
+      ],
+      "physical_nonblank": [
+        26,
+        20
+      ]
+    },
+    "SharedLoadGeometry": {
+      "source_sha256": "b25eb80242908598529bd55b1003720dd8c73a34956becd16d2083eb36dd05d5",
+      "imports": [
+        "NameOnlyRuntimeCore"
+      ],
+      "physical_nonblank": [
+        221,
+        199
+      ]
+    },
+    "SharedNoteGrammar": {
+      "source_sha256": "30320f57fb33e29dc65c77998bf9a71c68d4edbfd3cdeaef884cbbf4cc89526d",
+      "imports": [],
+      "physical_nonblank": [
+        50,
+        43
+      ]
+    },
+    "SharedObserverRequirements": {
+      "source_sha256": "72347978eb674e7396b052cd1d72b77f7fb1f3767eff0eb42360568868c1b6e5",
+      "imports": [
+        "SharedRealization",
+        "SourceByteFrame",
+        "BufferBoundary"
+      ],
+      "physical_nonblank": [
+        52,
+        45
+      ]
+    },
+    "SharedPoolReadback": {
+      "source_sha256": "a1c53d5eedf524d430f67a2b2a9494b51ca0b33d4010d1105ec9ae4ff4ce365c",
+      "imports": [
+        "PoolConstruction",
+        "PoolPrefixTransport"
+      ],
+      "physical_nonblank": [
+        21,
+        21
+      ]
+    },
+    "SharedRealization": {
+      "source_sha256": "eb0e113d2f2df677ffc5acb388c5096dc318d105ac59ab2d772d488052809227",
+      "imports": [
+        "SharedAllocation",
+        "DeclarationModes"
+      ],
+      "physical_nonblank": [
+        178,
+        157
+      ]
+    },
+    "SharedRelativeChain": {
+      "source_sha256": "cc5081e08b9211df8f9cd2ca3453eef473a4ac896debe8775f6fe243377bdd4b",
+      "imports": [
+        "SharedVersionFormat"
+      ],
+      "physical_nonblank": [
+        75,
+        71
+      ]
+    },
+    "SharedRowFormat": {
+      "source_sha256": "ed7801bbea2654a5ed38bf512469103cabb870beaa7bb24c76eb6277b5714751",
+      "imports": [
+        "Rows"
+      ],
+      "physical_nonblank": [
+        131,
+        115
+      ]
+    },
+    "SharedSectionFormat": {
+      "source_sha256": "369efbec230efe743008a3ddd916132c38fd636e134579ee3e8af03645e26a28",
+      "imports": [
+        "SharedRowFormat",
+        "EditorSelection",
+        "OwnerCatalogue"
+      ],
+      "physical_nonblank": [
+        140,
+        128
+      ]
+    },
+    "SharedVersionFormat": {
+      "source_sha256": "515c44482c243cfc464cca157738f4e4c72a0b8628fe841b5db0f08376d39f4c",
+      "imports": [
+        "SharedRowFormat",
+        "CanonicalTable"
+      ],
+      "physical_nonblank": [
+        490,
+        442
+      ]
+    },
+    "SharedWire": {
+      "source_sha256": "ef6414276380f577b3b121ae99a4137c8ff71da802b7841bd97398200752bf6f",
+      "imports": [
+        "SharedObserverRequirements",
+        "SharedDemandAgreement",
+        "BufferBoundary"
+      ],
+      "physical_nonblank": [
+        32,
+        27
+      ]
+    },
+    "SimultaneousNeeded": {
+      "source_sha256": "068ed9534433f874fe9d90062813fd3d4608e994c5298cc50c04dad585598ae1",
+      "imports": [
+        "NeededMeaning"
+      ],
+      "physical_nonblank": [
+        105,
+        92
+      ]
+    },
+    "SourceAssociated": {
+      "source_sha256": "31d7005a74c5ed7de286fa2531462e8bb5c2d3d301f71ad58a4601025ae168ec",
+      "imports": [
+        "OwnedSectionSource"
+      ],
+      "physical_nonblank": [
+        56,
+        54
+      ]
+    },
+    "SourceByteFrame": {
+      "source_sha256": "340e90bf21b9ff8cb90fd44929fd1e0527c49a536e4b801e1a8cc2642e5f1e34",
+      "imports": [
+        "RowAgreement",
+        "GrowthRead"
+      ],
+      "physical_nonblank": [
+        43,
+        37
+      ]
+    },
+    "SourceCertificates": {
+      "source_sha256": "475a213ee93608e89754bbb248b9f048fc88ec621ecfb4f1362060c4c34bf74b",
+      "imports": [
+        "Hash"
+      ],
+      "physical_nonblank": [
+        97,
+        84
+      ]
+    },
+    "SourceConditions": {
+      "source_sha256": "ff754bf6081f21d07359d08dea7bc5fef8d3c90ed4c8102edec43872c28cc40d",
+      "imports": [
+        "SourceFootprints"
+      ],
+      "physical_nonblank": [
+        69,
+        59
+      ]
+    },
+    "SourceFootprints": {
+      "source_sha256": "c14a30c3c145cbd2ee25857c9e52321ac7ae1639dcd05c3da5b0cf8cbb78a3d1",
+      "imports": [
+        "JointOperationSpecification",
+        "SharedWire",
+        "SharedCacheProfile"
+      ],
+      "physical_nonblank": [
+        122,
+        121
+      ]
+    },
+    "SourceHashLaws": {
+      "source_sha256": "460b13e9cca3d95226fc1c0044ec2b2baa4917acb6dfcdd0f4d376d4ded38fe4",
+      "imports": [
+        "SourceCertificates",
+        "FiniteSelection"
+      ],
+      "physical_nonblank": [
+        142,
+        134
+      ]
+    },
+    "SourceProgramReadback": {
+      "source_sha256": "948ccf93fac9a9f5f1663d2656e157cd5c85fb65372f96ba37a0532dd10937ba",
+      "imports": [
+        "DirectBoundary"
+      ],
+      "physical_nonblank": [
+        22,
+        22
+      ]
+    },
+    "SourceWire": {
+      "source_sha256": "37d99ff4c2de1866bc0c8ba65b00090a5df76e141e0b040752d25fb68331cd20",
+      "imports": [
+        "NeededSourceFacts",
+        "DeclarationSupport"
+      ],
+      "physical_nonblank": [
+        143,
+        134
+      ]
+    },
+    "Strings": {
+      "source_sha256": "ce47a2352735f0ee27e19e9ba1b6f07580ec5dedca768190d7797c197ba1642b",
+      "imports": [
+        "Field"
+      ],
+      "physical_nonblank": [
+        110,
+        94
+      ]
+    },
+    "StrippedRemovalSource": {
+      "source_sha256": "47c2e0049d131845cfe594699f842824d58bde7f2769decf25b36a2e26ceaed3",
+      "imports": [
+        "TrailingPathRemoval"
+      ],
+      "physical_nonblank": [
+        48,
+        40
+      ]
+    },
+    "SymbolCells": {
+      "source_sha256": "6220cd59b02c34622900fba224ec0bd23d80b9d38829f6db1d69b62efb647826",
+      "imports": [
+        "RoleCore"
+      ],
+      "physical_nonblank": [
+        62,
+        52
+      ]
+    },
+    "SymbolRows": {
+      "source_sha256": "cd0d9f7c91f3a0f121fa54e1a0e857274aaf0f4a0839a51e0f191b5114775021",
+      "imports": [
+        "Field"
+      ],
+      "physical_nonblank": [
+        14,
+        11
+      ]
+    },
+    "TLSMapping": {
+      "source_sha256": "8c90816780d178306625238246290e39acb685dcbcbcb0e410e2c7eefd2c5b02",
+      "imports": [
+        "ProgramObservations",
+        "SharedLoadGeometry",
+        "RoleFacts"
+      ],
+      "physical_nonblank": [
+        90,
+        81
+      ]
+    },
+    "TrailingPathRemoval": {
+      "source_sha256": "c05dc0a463fb4afc4e9ceeacd6558a1c3a6b11b906865b03f92b279c1f9ffc7f",
+      "imports": [
+        "DynamicPrefixTransport",
+        "DynamicSourceFacts",
+        "RootReadbackLaws",
+        "ColumnFrame"
+      ],
+      "physical_nonblank": [
+        135,
+        124
+      ]
+    },
+    "TrailingReactivation": {
+      "source_sha256": "042ebb82482a409f8c0ccb04ea769c7d480ccc87e762c11b1fd21b2fe2d5fdb1",
+      "imports": [
+        "StrippedRemovalSource",
+        "SharedPoolReadback"
+      ],
+      "physical_nonblank": [
+        72,
+        67
+      ]
+    },
+    "UsefulExistingPath": {
+      "source_sha256": "fcc43506a950c0f78e49aceeac30df48f71889041989aae3cdb87c4134025247",
+      "imports": [
+        "DirectOperation",
+        "SourceConditions"
+      ],
+      "physical_nonblank": [
+        117,
+        107
+      ]
+    },
+    "VersionNeedMeaning": {
+      "source_sha256": "f99d9a8266f485c2d9d6181474bd72b492032870a1b9f1fa9bb38333560be703",
+      "imports": [
+        "SimultaneousNeeded"
+      ],
+      "physical_nonblank": [
+        113,
+        94
+      ]
+    },
+    "VersionNeedReader": {
+      "source_sha256": "c4b50464a59c66c3b7796aafe31f19fc5a25f3a5de6edc598379d24cda3e3082",
+      "imports": [
+        "VersionNeedMeaning",
+        "RoleFacts"
+      ],
+      "physical_nonblank": [
+        175,
+        155
+      ]
+    },
+    "WPSuccess": {
+      "source_sha256": "7cef96dfddafc2817039d948a641bf79c3db53da657f7bdab7cab9139db91a0b",
+      "imports": [],
+      "physical_nonblank": [
+        8,
+        8
+      ]
+    }
+  }
+}
