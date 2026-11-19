@@ -1,0 +1,155 @@
+{
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "executable": "025b242ae50cf413cc510885188f7ea2c6bd814891b72fd4708bb7d2a2b91b57",
+  "qemu": "de72ec1143909f0f495a53c36d9215cb86e2952517aad87044c741a1088dc60f",
+  "strip": "467af8512fa18bae1d34cd5837991dd4b1f0439ebf167b2c5f61328efc322ca1",
+  "fixtures": {
+    "main-no-pie": "2c4e8cc62eefa2bdeb090fd31f3b4c1d4b60f1037b674978411ec02b12f824e2",
+    "main-no-pie-rpath": "8b37205b05232b90b0188424e4e00afddf115e29bd1329b6c7cc0bbed1400366",
+    "many-syms-no-pie": "59b32455e4bb61c2ab22f0d40893f0db09e30a78bbce5695e18d3f423c3f4b39",
+    "notes-after-interp": "afc4599356a23a05aef42c0ae33bcd236790ae2bbcb28a9db278c0a3a86f5177",
+    "libfoo.so": "1935ec5af5f38a3746d75966505c684b507bec43990da866fef5e500f7511616",
+    "libbar.so": "f0ab18133adb73aa9d1d71cc92013ada1e32a9aebf71efe53254020bfc03b278",
+    "libmany-syms.so": "982a03ba919f8075401a04a1040ae38916600a221c74de511ebbbabd12004267"
+  },
+  "cases": [
+    {
+      "name": "executable-page-growth",
+      "status": 1,
+      "upstream_script": "19c359913be3eafe8db85db82a5484e2e5fbe95929bf9a7b9e2aa93d4ac51062",
+      "guest_script": "150f8dc577d32c6d747646460b243a42286c05b7ac02c47a4f94948c06ab71af",
+      "output": "c8b6f4c0bf201df35c0ebf22cceec08bb4e7a90c4f2daf06cd817f82100aaeaa"
+    },
+    {
+      "name": "header-load-pht-growth",
+      "status": 0,
+      "upstream_script": "5db271c2735b84f4037d6241eab1ffff92cac5d988f2db010a85a995c01d4908",
+      "guest_script": "fa739717926cedf16de527ecc1a38d660cb1540019c8ac1b1ad1b8409f774928",
+      "output": "b7267fd0e59c6400758e434421bfabcebf0d923e35e1cb190907273cfd1c56e2"
+    },
+    {
+      "name": "strip-gap-rewrite",
+      "status": 1,
+      "upstream_script": "15267ed25b81ef55ab91e99741cd98bec49e59dd8265ae8c1c2d0a7004e0f9c3",
+      "guest_script": "c5c63bfa501eebd2f66a31a6bde8b87998d534a36003f8409f6c8aa7187f486e",
+      "output": "613fd32e2edb5deb650393c8d362879ead4460f152f00756a0ab117e7cb05306"
+    },
+    {
+      "name": "executable-header-rewrite",
+      "status": 0,
+      "upstream_script": "03572f6bab7e9596f248e473ed2fc479c69c490193461b06e496f553d217cbd4",
+      "guest_script": "b049fb5b82e69ba233c169025d3dace191608e49d47b081a1499f511dc4d58fb",
+      "output": "5535d3464d99153069cd63ec3291d8c42e663d5e501ccc576c89abe2574af78b"
+    }
+  ],
+  "strip_guests": [
+    {
+      "stage": "source",
+      "input": "8b37205b05232b90b0188424e4e00afddf115e29bd1329b6c7cc0bbed1400366",
+      "guest_status": 46,
+      "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      "guest_stderr": ""
+    },
+    {
+      "page_size": 8192,
+      "stage": "first",
+      "input": "8b37205b05232b90b0188424e4e00afddf115e29bd1329b6c7cc0bbed1400366",
+      "status": 0,
+      "stderr": "",
+      "output": "4bf6e616d3ab8bbe646a44437e1032f1862d3b1422f2ffa3bc37f02ffef75af9",
+      "guest_status": 46,
+      "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      "guest_stderr": ""
+    },
+    {
+      "page_size": 8192,
+      "stage": "strip",
+      "input": "4bf6e616d3ab8bbe646a44437e1032f1862d3b1422f2ffa3bc37f02ffef75af9",
+      "status": 0,
+      "stderr": "",
+      "output": "613fd32e2edb5deb650393c8d362879ead4460f152f00756a0ab117e7cb05306",
+      "guest_status": 46,
+      "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      "guest_stderr": ""
+    },
+    {
+      "page_size": 8192,
+      "stage": "second",
+      "input": "613fd32e2edb5deb650393c8d362879ead4460f152f00756a0ab117e7cb05306",
+      "status": 0,
+      "stderr": "",
+      "output": "e52bcfef9b4c167f4f90c938443c9ba24d67b32280d3982f2c04ce09916b4092",
+      "guest_status": 46,
+      "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      "guest_stderr": ""
+    },
+    {
+      "page_size": 65536,
+      "stage": "first",
+      "input": "8b37205b05232b90b0188424e4e00afddf115e29bd1329b6c7cc0bbed1400366",
+      "status": 0,
+      "stderr": "",
+      "output": "4bf6e616d3ab8bbe646a44437e1032f1862d3b1422f2ffa3bc37f02ffef75af9",
+      "guest_status": 46,
+      "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      "guest_stderr": ""
+    },
+    {
+      "page_size": 65536,
+      "stage": "strip",
+      "input": "4bf6e616d3ab8bbe646a44437e1032f1862d3b1422f2ffa3bc37f02ffef75af9",
+      "status": 0,
+      "stderr": "",
+      "output": "613fd32e2edb5deb650393c8d362879ead4460f152f00756a0ab117e7cb05306",
+      "guest_status": 46,
+      "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      "guest_stderr": ""
+    },
+    {
+      "page_size": 65536,
+      "stage": "second",
+      "input": "613fd32e2edb5deb650393c8d362879ead4460f152f00756a0ab117e7cb05306",
+      "status": 0,
+      "stderr": "",
+      "output": "81ace9f2dba4f129ef2307ee31f92d2a2a40111f71ac244e541aef8986ab4f87",
+      "guest_status": 46,
+      "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      "guest_stderr": ""
+    }
+  ],
+  "code": "ce64dc3b741ade614bc5037676c8dd1ff705bb61",
+  "runner_sha256": "cdff2b656b9794cd2ece44e74690fc7691f77b3aaca8ca5dc3aeaf839f51a2ae",
+  "raw_result_sha256": "62342d747d418b352713cbc791c96cf14d254d66e6384419ae7816e5357c395c",
+  "mirror_terminal_checks": {
+    "executable-page-growth": {
+      "trace_sha256": "ada185b734a121c34eba3fb60bbd603e37921e236fdaee94a0251911211a72e0",
+      "comparison": "original first LOAD virtual address minus modified first LOAD virtual address equals 4096",
+      "actual": [
+        4194304,
+        4194304
+      ],
+      "observed_difference": 0,
+      "required_difference": 4096,
+      "guest_invocation_reached": false
+    },
+    "header-load-pht-growth": {
+      "trace_sha256": "d9f1205849f306bd73982f72e05eaf85171117694e2c68ae92a35ba7d7a20aed",
+      "comparison": "PT_PHDR file range has complete PT_LOAD coverage after both successive edits, then launch guest",
+      "guest_invocation_reached": true
+    },
+    "strip-gap-rewrite": {
+      "trace_sha256": "179ddcb90d615603a46f3e8801aaaa4c6aa2870a43b3aa32d189e71d10833833",
+      "comparison": "first two LOAD virtual address minus file offset differ",
+      "observed_displacements": [
+        4194304,
+        4194304
+      ],
+      "guest_invocation_reached": false
+    },
+    "executable-header-rewrite": {
+      "trace_sha256": "e77c2dea10e44778a891cee6489852975182897f3282279b9552bbf6fa5d5aaa",
+      "comparison": "ordered LOAD pages and writable covered DYNAMIC survive the supplied edits, then launch guest",
+      "guest_invocation_reached": true
+    }
+  }
+}
