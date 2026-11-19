@@ -106,12 +106,30 @@ with tempfile.TemporaryDirectory() as tmp:
         (['--add-needed',name],[[1,name.decode()],[29,'/old']]),
         (['add-needed',name],[[29,'/old'],[1,name.decode()]]),
         (['--set-soname','name.so'],[[14,'name.so'],[29,'/old']]),
+        (['--set-rpath','/x'],[[29,'/x']]),
         (['--set-rpath','/new-and-long'],[[29,'/new-and-long']]),
+        (['--set-rpath','/new-and-long','--no-clobber-old-sections'],[[29,'/new-and-long']]),
         (['--remove-rpath'],[])]:
         subprocess.run([tool,*args,'--output',out,src],check=True)
         actual=live(out)
         assert actual==[47,expected], (args,actual,expected)
+        if args[0]=='--set-rpath':
+            raw=out.read_bytes(); active=Elf(raw).sh[b'.dynstr'][1]
+            assert b'/old\0' not in raw[active[4]:active[4]+active[5]]
+            assert b'/old\0' not in raw[off:off+ds[5]]
+        if args[0]=='--remove-rpath':
+            assert b'/old\0' in out.read_bytes()[off:off+ds[5]]
         assert src.read_bytes()==b
+    # A distinct unknown program reader in the inactive DYNAMIC tail still
+    # requires the exact obsolete-looking path bytes.
+    mark=b.index(b'/old\0',off,off+ds[5]); va=addr+mark-off
+    shared=bytearray(b); slot=e.po+56*e.which(0x6474e550)
+    struct.pack_into('<II6Q',shared,slot,opaque,4,mark,va,va,5,5,1)
+    src.write_bytes(shared)
+    subprocess.run([tool,'--set-rpath','/x','--output',out,src],check=True)
+    assert live(out)==[47,[[29,'/x']]] and Elf(out.read_bytes()).payload(opaque)==b'/old\0'
+    assert src.read_bytes()==shared
+
     # A second PT_DYNAMIC with the same offsets does not establish a unique
     # runtime owner. Its independent file observer cannot be silently dropped.
     dupe=bytearray(b); slot=e.po+56*e.which(0x6474e550); dyn=e.po+56*e.which(2)

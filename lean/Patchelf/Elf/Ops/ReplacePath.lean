@@ -1,7 +1,7 @@
 module
 
 public import Patchelf.Elf.Ops.Rpath
-public import Patchelf.Elf.Parser
+public import Patchelf.Elf.ProgramReadRole
 
 @[expose] public section
 namespace Patchelf.Elf
@@ -27,25 +27,6 @@ def knownPathConsumer (tag : DynTag) : Bool :=
     The same numeric tag on another machine has its own psABI meaning. -/
 def knownPathConsumerFor (machine : Nat) (tag : DynTag) : Bool :=
   knownPathConsumer tag || (machine == 21 && tag.encodeU64 == 0x70000003)
-
-/-- For a runtime table, every LOAD touching its virtual interval must map
-    the entire section to its declared file bytes. -/
-def hasSectionMapping (e : ElfFile) (s : Section) : Bool := Id.run do
-  let mut found := false
-  for p in e.phdrs do
-    if p.type == Layout.PhType.PT_LOAD &&
-        s.addr.val < p.vaddr.val + p.memsz.val && p.vaddr.val < s.addr.val + s.encodedSize then
-      if !(p.vaddr.val ≤ s.addr.val && s.addr.val + s.encodedSize ≤ p.vaddr.val + p.filesz.val &&
-          p.offset.val + s.addr.val == s.offset.val + p.vaddr.val) then return false
-      found := true
-  return found
-
-/-- LOAD maps bytes and RELRO changes their permissions; stack permissions and
-    NULL have no file payload. Other nonempty program records may read bytes
-    independently of any section, including platform-specific segment types. -/
-def hasProgramPayload (p : ProgramHeader) : Bool :=
-  p.filesz.val > 0 &&
-    ![Layout.PhType.PT_NULL, .PT_LOAD, .PT_GNU_STACK, .PT_GNU_RELRO].contains p.type
 
 /-- Eligibility for editing one occupied string in the source pool. The fallback
     leaves the whole occurrence available to every string consumer. Unrecognized
@@ -77,7 +58,12 @@ def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
   -- Nonempty file-backed program views can designate bytes that have no
   -- corresponding section. LOAD maps the bytes, RELRO limits writes to its
   -- memory range, and GNU_STACK sets stack permissions independently of them.
-  guard (e.phdrs.all fun p => !hasProgramPayload p || disjoint p.offset.val p.filesz.val)
+  guard <| e.phdrs.all fun p => !hasProgramPayload p || disjoint p.offset.val p.filesz.val ||
+    match programReadRole input e p with
+    | .dynamic => disjoint p.offset.val (rows.size * Layout.dynEntrySize)
+    | .interpreter name =>
+      disjoint p.offset.val (name.size + 1) && disjoint (p.offset.val + p.filesz.val - 1) 1
+    | .opaque => false
   let lo := occurrenceStart v.dynstr.bytes start
   let hits := fun (n : Nat) => lo ≤ n && n ≤ endOff
   let sh := Decode.decodeShdr input (e.header.shoff.val + di * Layout.shdrSize)
