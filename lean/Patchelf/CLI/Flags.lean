@@ -279,8 +279,12 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         -- gives this equality even when the two EI_DATA values differ.
         request := some (← shrinkRpath (← utf8 old) libs (Reader.readU16 input 18)
           ((a.value "--allowed-rpath-prefixes").map splitColonDelimited |>.getD []))
-      else if !(v.section input ".note.nixos.ldcache").isOk && (a.value "--set-interpreter").isNone then
-        return ← publishFlagFile a opts path input input
+      else
+        if (v.section input ".note.nixos.ldcache").isOk then
+          throw <| IO.userError "cache invalidation required"
+        let ip := (a.value "--set-interpreter").getD ""
+        let out ← if ip.isEmpty then pure input else IO.ofExcept (v.setInterpreter input ip.toUTF8)
+        return ← publishFlagFile a opts path input out
     if let some requested := request then
       if foreign || !a.has "--shrink-rpath" then
         let result := ClassView.setClassPath input requested.toUTF8 opts.forceRpath

@@ -127,12 +127,12 @@ def insertPath (input : ByteArray) (text : ByteArray) (force : Bool)
   let ds ← uniqueIndex v.sections (· == pool) "dynamic string pool"
   let refs ← v.dynamicStrings input
   need (!refs.any (fun (tag,_) => tag == 15 || tag == 29)) "search path already present"
+  need (!(v.section input ".note.nixos.ldcache").isOk) "cached input requires cache invalidation"
   if text.isEmpty then
     if let some ip := interpreter then
       if !ip.isEmpty then return ← v.setInterpreter input ip
     return input
   need ((← runtimeStrings v input) == refs) "source runtime string meanings differ"
-  need (!(v.section input ".note.nixos.ldcache").isOk) "cached input requires cache invalidation"
   need (ds == dyn.link && pool.kind == 3 && dyn.kind == 6 &&
     ds != v.names && pool.file.len > 0 && input[pool.file.pos+pool.file.len-1]? == some 0)
     "inconsistent string pool owner"

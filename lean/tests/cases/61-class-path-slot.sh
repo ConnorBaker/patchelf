@@ -41,6 +41,13 @@ with tempfile.TemporaryDirectory() as temp:
         assert str(root).encode()+b"\0" not in second.read_bytes()
 
         if arch == "ppc64":
+            # Shrink wins over set even when a grouped interpreter edit is
+            # also requested and the input has no path to shrink.
+            no_path=Path("../../tests/no-rpath-prebuild/no-rpath-s390")
+            compound=root/"compound"
+            run(tool,"--shrink-rpath","--set-rpath","/ignored","--set-interpreter","/x",
+                "--output",compound,no_path)
+            assert run(tool,"--print-interpreter","--print-rpath",compound) == b"/x\n\n"
             # Preserve a physical suffix consumer beyond the first DT_NULL.
             data=bytearray(original)
             h=struct.unpack_from(">16sHHIQQQIHHHHHH",data)
