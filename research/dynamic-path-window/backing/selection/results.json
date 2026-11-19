@@ -1,0 +1,209 @@
+{
+  "profile": "ELF64 AArch64 bounded leading-path removal, moved writable backing",
+  "toolchain": "Lean 4.36.0-rc2",
+  "root_module": "PreparedDynamicHeaders",
+  "sources": {
+    "BackingPlan": {
+      "file": "research/dynamic-path-window/backing/BackingPlan.lean",
+      "sha256": "2f53a8bcf62cb1c0d2c4f538db9210df693ffccd9b820e9ddedc3c4150217854",
+      "owned": 16,
+      "physical": 71
+    },
+    "ObservedRemoval": {
+      "file": "research/dynamic-path-window/backing/ObservedRemoval.lean",
+      "sha256": "1e6df66bf2ae693cde744e203cf3a4e40418d487caaac2f3d2f51f67077cc66b",
+      "owned": 36,
+      "physical": 76
+    },
+    "NoteSwapRemoval": {
+      "file": "research/dynamic-path-window/backing/selection/NoteSwapRemoval.lean",
+      "sha256": "a384652fd701d7b23efd497aa5d2164c27c0267914c6052590ad7dbd8e007a34",
+      "owned": 8,
+      "physical": 36
+    },
+    "BackingMapping": {
+      "file": "research/dynamic-path-window/backing/selection/BackingMapping.lean",
+      "sha256": "173c0f55fb730c14ff5676f1da6fb60e3aac8fee79a499171380238d89063569",
+      "owned": 9,
+      "physical": 62
+    },
+    "EmitPrefixByte": {
+      "file": "research/dynamic-path-window/backing/selection/EmitPrefixByte.lean",
+      "sha256": "cf46c2f46a1c7fd30364c9840a68d7b2e7cb5534034f494d67f1c35e3af28da6",
+      "owned": 1,
+      "physical": 16
+    },
+    "StationaryPoolChoice": {
+      "file": "research/dynamic-path-window/backing/selection/StationaryPoolChoice.lean",
+      "sha256": "360b71878082c13fed190b3010a133e2133c62097bde8e368ec7e5a371b8c9ca",
+      "owned": 20,
+      "physical": 90
+    },
+    "RunBacking": {
+      "file": "research/dynamic-path-window/backing/RunBacking.lean",
+      "sha256": "6940698279eea8c0ca8df3ebbfd383fc81e8ec8ca011530ea9db9f75e6122bd1",
+      "owned": 7,
+      "physical": 20
+    },
+    "HeaderGrowth": {
+      "file": "research/dynamic-path-window/backing/selection/HeaderGrowth.lean",
+      "sha256": "92a12e643284a693f7ca6c7bd1087876fb31474824b0a58e2c41496596fa5929",
+      "owned": 19,
+      "physical": 61
+    },
+    "Projection": {
+      "file": "research/denotation/formats/Projection.lean",
+      "sha256": "339b72f4d2b76dee9e0f5860d1cc22cb7cdd16c5aa4aab69a615ffeced84b470",
+      "owned": 10,
+      "physical": 93
+    },
+    "TableObservation": {
+      "file": "research/dynamic-path-window/backing/selection/TableObservation.lean",
+      "sha256": "b210db4a39fdbb6377df19da36174cce7423bcc34aa9964cb861173d4a6e2b5b",
+      "owned": 5,
+      "physical": 62
+    },
+    "SectionKindSelection": {
+      "file": "research/dynamic-path-window/backing/selection/SectionKindSelection.lean",
+      "sha256": "7b5e834d69412d898ec5254274d53efb7a16b1a6a02700ea43c7f03d1bcbaad7",
+      "owned": 13,
+      "physical": 70
+    },
+    "ProgramFieldGeometry": {
+      "file": "research/dynamic-path-window/backing/selection/ProgramFieldGeometry.lean",
+      "sha256": "54980633a18acceaa69b572c281cceba38c912e0d9dc9419155f6d4401506b2e",
+      "owned": 12,
+      "physical": 65
+    },
+    "PlacedSectionKinds": {
+      "file": "research/dynamic-path-window/backing/selection/PlacedSectionKinds.lean",
+      "sha256": "e300054e6cad8a470a4e87be9ea8931857aa7fe4523a8c7d1f0932f5c724e6cd",
+      "owned": 5,
+      "physical": 51
+    },
+    "PlacedHeaderReadback": {
+      "file": "research/dynamic-path-window/backing/selection/PlacedHeaderReadback.lean",
+      "sha256": "634be62043a456ce6135bccf1fe0bdcf0ce4867b46b38dc5e722a556be9f3a54",
+      "owned": 6,
+      "physical": 42
+    },
+    "SourceProgramReadback": {
+      "file": "research/dynamic-path-window/backing/selection/SourceProgramReadback.lean",
+      "sha256": "948ccf93fac9a9f5f1663d2656e157cd5c85fb65372f96ba37a0532dd10937ba",
+      "owned": 7,
+      "physical": 22
+    },
+    "BackedSectionCapacity": {
+      "file": "research/dynamic-path-window/backing/selection/BackedSectionCapacity.lean",
+      "sha256": "77894de8bbadc46cabaa00fd15f8370da84cfecdfbb7881abe0cbf6576faa47a",
+      "owned": 12,
+      "physical": 107
+    },
+    "HeaderUpdateReadback": {
+      "file": "research/dynamic-path-window/backing/selection/HeaderUpdateReadback.lean",
+      "sha256": "f03969e2c5cffab9177214f83af3f4e925d3599d7b88584c8699a9a88d3a6f13",
+      "owned": 7,
+      "physical": 46
+    },
+    "ProgramOffsetProjection": {
+      "file": "research/dynamic-path-window/backing/selection/ProgramOffsetProjection.lean",
+      "sha256": "14106b0ecc92b3a5a9e30163688b066f6bea409a2edba7b1bb9241d0d1adce18",
+      "owned": 18,
+      "physical": 137
+    },
+    "ProgramListReadback": {
+      "file": "research/dynamic-path-window/backing/selection/ProgramListReadback.lean",
+      "sha256": "e9d8bb1e45a988d94a3a1aabca1cd0b38681d37d8cce16f76a5ed562665200c1",
+      "owned": 5,
+      "physical": 28
+    },
+    "ProgramPlacementReadback": {
+      "file": "research/dynamic-path-window/backing/selection/ProgramPlacementReadback.lean",
+      "sha256": "4b46b93d9efac5e871744948a618085e2e2517a4b5fe735a0426fe72e1dc6249",
+      "owned": 15,
+      "physical": 105
+    },
+    "BackingDynamicReadback": {
+      "file": "research/dynamic-path-window/backing/selection/BackingDynamicReadback.lean",
+      "sha256": "7500ad2d3fab43aafb6ddb8c7399e44fca2cd5548a8c0631e895bf7cdd856a2c",
+      "owned": 20,
+      "physical": 115
+    },
+    "PairedHeaderFields": {
+      "file": "research/dynamic-path-window/backing/selection/PairedHeaderFields.lean",
+      "sha256": "2eef4545c16b87d9fe42cfe9ad7bf5e53728ae8bce794638e6821d5db20016ee",
+      "owned": 3,
+      "physical": 38
+    },
+    "PlacementUpdateReadback": {
+      "file": "research/dynamic-path-window/backing/selection/PlacementUpdateReadback.lean",
+      "sha256": "e44ba987dbc7a9938a5c9f15ccb2a456b365e7c6bc25707d42e262fe1c363238",
+      "owned": 2,
+      "physical": 36
+    },
+    "PreparedDynamicHeaders": {
+      "file": "research/dynamic-path-window/backing/selection/PreparedDynamicHeaders.lean",
+      "sha256": "fa3bae08bbd4c40eb1a7395e866c7a70eae2d0bc759e01f60cc09e033eaa963e",
+      "owned": 11,
+      "physical": 143
+    }
+  },
+  "frozen_build": "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/root-extent-contract-review-u_j5uzh3/root-placement-yffr9wp1/source-choice-c48zgimj/root-gnu-retention-tk3d_so9/guarded-choice-oem873d0/section-count-dj4l07nd/root-final-qmg7asl6/independent-label-gbjrmivq/suffix-layout-tzar_yn9/derived-backing-obu3_6sa/integrated-rsmlc17l/observed-mkl4si4u/selector-source-w9fip43w",
+  "record": "ordered-selection-bindings.json",
+  "record_sha256": "d4b5b8bb8bf46db5ec33efa36369affbd1dc41ae4bb42faba85bd3b35fa4a9f8",
+  "roots": [
+    "RunBacking",
+    "RunPathWindow",
+    "PathWindowComparison",
+    "PHTAfterHeaderBridge",
+    "PHTContribution",
+    "LegacyRemovalCheck",
+    "PreparedTail",
+    "SelectorControl",
+    "PreparedDynamicHeaders"
+  ],
+  "original_transitive_bindings": 6854,
+  "owned_audits": 6625,
+  "previous": {
+    "modules": 129,
+    "physical": 14431,
+    "nonblank": 13007
+  },
+  "current": {
+    "modules": 150,
+    "physical": 15885,
+    "nonblank": 14376
+  },
+  "old_cli": {
+    "modules": 97,
+    "physical": 11573,
+    "nonblank": 10339
+  },
+  "cli": {
+    "modules": 101,
+    "physical": 11806,
+    "nonblank": 10552
+  },
+  "theorem": {
+    "modules": 115,
+    "physical": 12935,
+    "nonblank": 11641
+  },
+  "equal_contract_row_ablation": {
+    "old_closure_modules": 94,
+    "new_closure_modules": 91,
+    "old_closure_physical": 11814,
+    "new_closure_physical": 11421,
+    "physical_delta": -393,
+    "public_header_byte_identical": true
+  },
+  "previous_policy_cases_replayed": 7,
+  "previous_choice_cases_replayed": 8,
+  "controls": "variants.json",
+  "baseline_fixture_sha256": "2c292df6895e183723625e3d5622e5aab34df0a57d94269330a7c4ff087e655b",
+  "joint_imports": {
+    "groups": 5,
+    "reason": "Each CLI declares main; the verifier imports all non-CLI roots with each CLI separately. The initial attempt to import all CLI roots together failed on duplicate main declarations."
+  },
+  "regression_replay_sha256": "795c45ceefa003776dfb00c633a5252badf00cee4f4ece2e64ee8772eed6a974"
+}

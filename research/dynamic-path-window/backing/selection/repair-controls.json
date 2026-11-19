@@ -1,0 +1,27 @@
+{
+  "cases": [
+    {
+      "case": "nonalloc",
+      "source_sha256": "f8d0d36fcfdce7374fb92bbdca3cb8bd912c2d8cba031cece59bb5d6d8b5ca0c",
+      "target_sha256": "363ce0a2bc5389577dea23a6c71788864ecbd2f4e38674b81efd9f5fa23eea31",
+      "source_section_offset": 61440,
+      "target_section_offset": 61440,
+      "target_PT_DYNAMIC_offset": 258048,
+      "complete_shifted_tail_equal": true,
+      "source_section_size": 432
+    },
+    {
+      "case": "wide",
+      "source_sha256": "ea22217577d5fb7f4382f705a128becf81c5f1f867700643aca117a7c56e8a07",
+      "target_sha256": "017df6e1cf5e36706e11747f3d2fa2431cc6e263c7765697ee4fa905e26f7c48",
+      "source_section_offset": 61440,
+      "target_section_offset": 61440,
+      "target_PT_DYNAMIC_offset": 258048,
+      "complete_shifted_tail_equal": true,
+      "source_section_size": 8192
+    }
+  ],
+  "nonalloc_offset_only_repair": "source Boundary ACCEPTED\ntarget Boundary ACCEPTED\nremoveChecks: [(removedPathEntries, true), (retainedVersionNeeds, true)]\n",
+  "wide_offset_only_repair": "source Boundary ACCEPTED\ntarget Boundary REFUSED: section DYNAMIC requires a positive bounded canonical row span\n",
+  "wide_offset_and_size_repair": "source Boundary ACCEPTED\ntarget Boundary ACCEPTED\nremoveChecks: [(removedPathEntries, true), (retainedVersionNeeds, true)]\n"
+}

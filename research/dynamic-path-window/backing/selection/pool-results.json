@@ -1,0 +1,168 @@
+{
+  "fixture_sha256": "2c292df6895e183723625e3d5622e5aab34df0a57d94269330a7c4ff087e655b",
+  "generator_sha256": "35cdeb0ee71d3bb467b90d97ff74530cfd4bdf75340fc821031464075e518e4d",
+  "generated_sources": {
+    "alias": "e9436ef76b26ee83ab7058b32285718370ed1c7cf826e28bd82b35c9c377943e",
+    "shift_one": "0dc6a1803259e1d9e2cb3bc096b09ef2c1d90a02f8364b53519a4d540d59d945"
+  },
+  "controls": [
+    {
+      "input": "alias-source.elf",
+      "source_sha256": "e9436ef76b26ee83ab7058b32285718370ed1c7cf826e28bd82b35c9c377943e",
+      "sink": 258048,
+      "inclusive_budget": 262176,
+      "actual_output": "source conditions true, bytes 262176, runtime tail true, pool endpoints 3/0, Boundary linked STRTAB lacks initial NUL"
+    },
+    {
+      "input": "alias-source.elf",
+      "source_sha256": "e9436ef76b26ee83ab7058b32285718370ed1c7cf826e28bd82b35c9c377943e",
+      "sink": 16838656,
+      "inclusive_budget": 16842784,
+      "actual_output": "source conditions true, bytes 16842784, runtime tail true, pool endpoints 0/0, Boundary [(removedPathEntries, true), (retainedVersionNeeds, true)], PHT 196608/ok: 196608, same RX true"
+    },
+    {
+      "input": "shift1-source.elf",
+      "source_sha256": "0dc6a1803259e1d9e2cb3bc096b09ef2c1d90a02f8364b53519a4d540d59d945",
+      "sink": 258048,
+      "inclusive_budget": 262176,
+      "actual_output": "source conditions true, bytes 262176, runtime tail true, pool endpoints 0/0, Boundary [(removedPathEntries, true), (retainedVersionNeeds, true)], PHT 196608/ok: 196608, same RX true"
+    }
+  ],
+  "fixed_order_arithmetic": {
+    "first_admissible_sink": 258048,
+    "stride": 65536,
+    "required_elf64_little_endian_byte": 2,
+    "required_value": 0,
+    "first_compatible_sink": 16838656,
+    "smaller_congruent_sinks_refuted": 253
+  },
+  "certified_cli_cases": [
+    {
+      "input": "alias",
+      "input_sha256": "e9436ef76b26ee83ab7058b32285718370ed1c7cf826e28bd82b35c9c377943e",
+      "mode": "observed",
+      "page": 65536,
+      "budget": 262176,
+      "exit": 1,
+      "output_sha256": null,
+      "diagnostic": "uncaught exception: linked STRTAB lacks initial NUL"
+    },
+    {
+      "input": "alias",
+      "input_sha256": "e9436ef76b26ee83ab7058b32285718370ed1c7cf826e28bd82b35c9c377943e",
+      "mode": "exchange",
+      "page": 65536,
+      "budget": 262176,
+      "exit": 0,
+      "output_sha256": "73fdf65c9bd18737d16bef95b7ee83be7160305c83f202687a6182888615c2c9",
+      "diagnostic": ""
+    },
+    {
+      "input": "alias",
+      "input_sha256": "e9436ef76b26ee83ab7058b32285718370ed1c7cf826e28bd82b35c9c377943e",
+      "mode": "pool",
+      "page": 65536,
+      "budget": 262176,
+      "exit": 0,
+      "output_sha256": "73fdf65c9bd18737d16bef95b7ee83be7160305c83f202687a6182888615c2c9",
+      "diagnostic": ""
+    },
+    {
+      "input": "alias",
+      "input_sha256": "e9436ef76b26ee83ab7058b32285718370ed1c7cf826e28bd82b35c9c377943e",
+      "mode": "pool",
+      "page": 65536,
+      "budget": 262175,
+      "exit": 1,
+      "output_sha256": null,
+      "diagnostic": "uncaught exception: insufficient output budget"
+    },
+    {
+      "input": "neighbor",
+      "input_sha256": "0dc6a1803259e1d9e2cb3bc096b09ef2c1d90a02f8364b53519a4d540d59d945",
+      "mode": "observed",
+      "page": 65536,
+      "budget": 262176,
+      "exit": 0,
+      "output_sha256": "f7f62757a622ec82f9cac3a99079d9966f0fdebdbdf1dca1f54c5f0756974b4a",
+      "diagnostic": ""
+    },
+    {
+      "input": "neighbor",
+      "input_sha256": "0dc6a1803259e1d9e2cb3bc096b09ef2c1d90a02f8364b53519a4d540d59d945",
+      "mode": "pool",
+      "page": 65536,
+      "budget": 262176,
+      "exit": 0,
+      "output_sha256": "f7f62757a622ec82f9cac3a99079d9966f0fdebdbdf1dca1f54c5f0756974b4a",
+      "diagnostic": ""
+    },
+    {
+      "input": "terminal",
+      "input_sha256": "ed234c7c40374b9fb3ce88493a0d5eeae042b63fbe8f6072b5d23b64d076fc7c",
+      "mode": "observed",
+      "page": 65536,
+      "budget": 262176,
+      "exit": 1,
+      "output_sha256": null,
+      "diagnostic": "uncaught exception: requires bounded nonempty STRTAB with terminal NUL"
+    },
+    {
+      "input": "terminal",
+      "input_sha256": "ed234c7c40374b9fb3ce88493a0d5eeae042b63fbe8f6072b5d23b64d076fc7c",
+      "mode": "pool",
+      "page": 65536,
+      "budget": 262176,
+      "exit": 0,
+      "output_sha256": "39abbbe9f3e7ae04540b1e00349159fd6dd26eab4a0663ad114c267624f27fbc",
+      "diagnostic": ""
+    },
+    {
+      "input": "dynamic-slot",
+      "input_sha256": "80d9cbe45aa660af0e4173d0fc7e83ac42cb907f11f0caea452e9a30c5fd4a96",
+      "mode": "exchange",
+      "page": 65536,
+      "budget": 262176,
+      "exit": 1,
+      "output_sha256": null,
+      "diagnostic": "uncaught exception: linked STRTAB lacks initial NUL"
+    },
+    {
+      "input": "dynamic-slot",
+      "input_sha256": "80d9cbe45aa660af0e4173d0fc7e83ac42cb907f11f0caea452e9a30c5fd4a96",
+      "mode": "pool",
+      "page": 65536,
+      "budget": 262176,
+      "exit": 0,
+      "output_sha256": "4bf7c6841978c096bd82fbf0dafa5dee9e4f56552a84709019618f32f2becd11",
+      "diagnostic": ""
+    }
+  ],
+  "continued_placement_comparison": {
+    "source_sha256": "e9436ef76b26ee83ab7058b32285718370ed1c7cf826e28bd82b35c9c377943e",
+    "exchange_sha256": "73fdf65c9bd18737d16bef95b7ee83be7160305c83f202687a6182888615c2c9",
+    "exchange": "[(removedPathEntries, true), (retainedVersionNeeds, true)], selected PHT 196608/196608, same RX true",
+    "neighbor_output_sha256": "f7f62757a622ec82f9cac3a99079d9966f0fdebdbdf1dca1f54c5f0756974b4a",
+    "neighbor": "[(removedPathEntries, true), (retainedVersionNeeds, true)], selected PHT 196608/196608, same RX false"
+  },
+  "fixed_prefix_other_controls": {
+    "terminal": "source conditions true, bytes 262176, runtime tail true, pool endpoints 0/3, Boundary requires bounded nonempty STRTAB with terminal NUL",
+    "dynamic-slot": "source conditions true, bytes 262176, runtime tail true, pool endpoints 3/0, Boundary linked STRTAB lacks initial NUL"
+  },
+  "specific_exchange_refuted": {
+    "input": "dynamic-slot",
+    "input_sha256": "80d9cbe45aa660af0e4173d0fc7e83ac42cb907f11f0caea452e9a30c5fd4a96",
+    "mode": "pool",
+    "page": 65536,
+    "budget": 262176,
+    "exit": 1,
+    "output_sha256": null,
+    "diagnostic": "uncaught exception: linked STRTAB lacks initial NUL"
+  },
+  "source_selection": {
+    "initial": "Original row 1 (RW LOAD) and row 3 (NOTE) exchanged",
+    "neighbor": "Fixed row order",
+    "terminal": "Original row 1 (RW LOAD) and row 3 (NOTE) exchanged",
+    "dynamic_slot": "Original row 2 (DYNAMIC) and row 3 (NOTE) exchanged"
+  }
+}

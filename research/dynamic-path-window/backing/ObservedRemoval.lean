@@ -32,7 +32,8 @@ def projection (source : Buffer) (image : SharedDocument.Image) (page : Nat) :
 /-- One real caller chooses a placement policy, then validates SAME emitted
 interpretation against the independently selected removal and context observations.
 This is successful-result certification; useful-source acceptance is separate. -/
-def realize (source : Buffer) (page budget : Nat) : Except String {target : Buffer //
+def realizeWith (source : Buffer) (page budget : Nat)
+    (construct : Boundary source → RXProjection → NameOnly.RuntimeCore.Program → Except String Buffer) : Except String {target : Buffer //
     target.size ≤ budget ∧ ∃ (before : Boundary source) (after : Boundary target),
       readBoundary source = .ok before ∧ readBoundary target = .ok after ∧
       RemoveMeaning before after ∧
@@ -45,13 +46,7 @@ def realize (source : Buffer) (page budget : Nat) : Except String {target : Buff
   if nonzero : pht.val ≠ 0 then
     let rx ← MonadAttach.attach (projection source before.val.image page)
     let rxRow ← selectedRX before.val.image
-    let dynamic := before.val.image.layout.program
-    let lo := dynamic.offset.val
-    let hi := lo + (dynamic.fileSize.val - 16)
-    let rxLo := mapOff page rxRow
-    let target : Buffer ← if (hi ≤ rxLo || rxLo + rx.val.width ≤ lo) && source.size ≤ budget then
-        FixedRootRemoval.remove source before.val
-      else (ScopedBackingRemoval.separate before.val page budget true).map Subtype.val
+    let target ← construct before.val rx.val rxRow
     if fits : target.size ≤ budget then
       let after ← MonadAttach.attach (readBoundary target)
       if effect : (removeChecks before.val after.val).all Prod.snd = true then
@@ -65,5 +60,17 @@ def realize (source : Buffer) (page budget : Nat) : Except String {target : Buff
       else throw "removal or retained observations changed"
     else throw "output budget exceeded"
   else throw "zero selected PHT address"
+
+/-- Original policy and messages, through the shared final certificate. -/
+def realize (source : Buffer) (page budget : Nat) :=
+  realizeWith source page budget fun before rx rxRow => do
+    let dynamic := before.image.layout.program
+    let lo := dynamic.offset.val
+    let hi := lo + (dynamic.fileSize.val - 16)
+    let rxLo := mapOff page rxRow
+    let target : Buffer ← if (hi ≤ rxLo || rxLo + rx.width ≤ lo) && source.size ≤ budget then
+        FixedRootRemoval.remove source before
+      else (ScopedBackingRemoval.separate before page budget true).map Subtype.val
+    return target
 
 end ElfDenotation.ObservedRemoval
