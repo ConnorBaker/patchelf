@@ -1,0 +1,63 @@
+{
+  "same_release": "2.42-61",
+  "stock_patches": {
+    "store_derivation": "/nix/store/8pmd7i2qmg9lj6nvl2ars44947dapnyn-glibc-2.42-61.drv",
+    "name": "glibc-2.42-61",
+    "system": "aarch64-linux",
+    "patches": [
+      "/nix/store/rdqv4vr2jrjclnk2hdcrj97zqv5ny9z6-2.42-master.patch",
+      "/nix/store/nc5hqqizlj7042vvhvx121kzf4nwh35p-nix-locale-archive.patch",
+      "/nix/store/b1w7zbvm39ff1i52iyjggyvw2rdxz104-dont-use-system-ld-so-cache.patch",
+      "/nix/store/mnglr8rr7nl444h7p50ysyq8qd0fm1lm-dont-use-system-ld-so-preload.patch",
+      "/nix/store/llr530f1l6c470xkl2w80k2kkfqddmpm-fix_path_attribute_in_getconf.patch",
+      "/nix/store/7kw224hdyxd7115lrqh9a4dv2x8msq2s-fix-x64-abi.patch",
+      "/nix/store/001gp43bjqzx60cg345n2slzg7131za8-nix-nss-open-files.patch",
+      "/nix/store/0mb1pqwqkz9sk1fwgn897zlwzhhgfpbf-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
+      "/nix/store/sj0qllprnrmk1cqnnk57vvn2cqgjynbx-reenable_DT_HASH.patch",
+      "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
+      "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch",
+      "/nix/store/vp21khxmr8hsq2iar8qqhr0bvxmwpmvp-0001-aarch64-math-vector.h-add-NVCC-include-guard.patch"
+    ],
+    "contains_ldcache_patch": false,
+    "patch_files_resident_sha256": {
+      "rdqv4vr2jrjclnk2hdcrj97zqv5ny9z6-2.42-master.patch": "77a4be0285655055d66567e23fdbd56532e18ec3075323400804f4c2c051b6d7",
+      "nc5hqqizlj7042vvhvx121kzf4nwh35p-nix-locale-archive.patch": "ccc6591c81a20b53010798313b9f5974b03aa3354a1f7afb132ad79c041733f9",
+      "b1w7zbvm39ff1i52iyjggyvw2rdxz104-dont-use-system-ld-so-cache.patch": "b6c24a345ed0077abe46f3e509687b18a6f69c40841127788303630a391eb291",
+      "mnglr8rr7nl444h7p50ysyq8qd0fm1lm-dont-use-system-ld-so-preload.patch": "de897e0f53379f87459f5d350a229768159159f5e44eb7f6bd3050fd416d4aa6",
+      "llr530f1l6c470xkl2w80k2kkfqddmpm-fix_path_attribute_in_getconf.patch": "b273e671ab5cf49b78d656e15ed0682264c14e006db4303d0d3947520f2ba3c8",
+      "7kw224hdyxd7115lrqh9a4dv2x8msq2s-fix-x64-abi.patch": "580f5475cff8d9f4e3c37d5dc9044e3c1912b211fe97adc7db1ea0c01ce785a7",
+      "001gp43bjqzx60cg345n2slzg7131za8-nix-nss-open-files.patch": "5b75cf0b56da5a28842bd8b27f87ea75cbd51263d237f59044bc547b81d453a7",
+      "0mb1pqwqkz9sk1fwgn897zlwzhhgfpbf-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch": "bb593eec508cd6c075c1342229eb4e5dfc77646213a477acffc5478183c51f86",
+      "sj0qllprnrmk1cqnnk57vvn2cqgjynbx-reenable_DT_HASH.patch": "cf9fe494f7ec69752a63d1b0a9ad689aa620888ae9b902b6383a6fbc7c1726a7",
+      "f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch": "62e288ad034f4620b754edc762412e0552f2bff838796bc69d002314992647d3",
+      "62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch": "cc5ea6a776de0d23e84f955830e59cbc7aa2e8611f5123fe93a98ba2e47d8a07",
+      "vp21khxmr8hsq2iar8qqhr0bvxmwpmvp-0001-aarch64-math-vector.h-add-NVCC-include-guard.patch": "35f06b79d3fd4439b3d3d0915160101bb2df5a334f8b173ca2d9463142652fa8"
+    }
+  },
+  "stock_patch_content_equal_to_proposal_except_ldcache": true,
+  "tested_lean_commit": "752f40f369b01643cc5097fff4a7e6660fea7f2e",
+  "inputs": {
+    "cc": "a20520ee21543f243d40636a9181a142c45ecd989de31ab86b99a8ea5ada870d",
+    "strace": "33b3ea325915f1213dc477d80e0f0b2b09ffeff5e81d98b25a35320fbcbcaf42",
+    "upstream": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+    "lean": "7b981d8ea58661b6b386ab9a67fa2e755db430004d692642937aa7aa7531872a",
+    "zlib": "1455e102720bad94e13e096bf62c2cfbe988dbeb77c9da89fb7d20c1693667d5",
+    "loaders": {
+      "proposed": {
+        "path": "/tmp/patchelf-proposed-loader-YhoZdgNm/build/elf/ld.so",
+        "sha256": "de9177a7935109a62b06b68eb678ec949a99065b59033f5a9f2515d3f34cfdd1",
+        "libc_sha256": "0b09df160294fbd511394f9fd98e97417e1543479bc1adcebbe66050718574cb"
+      },
+      "stock": {
+        "path": "/nix/store/1bdzriipn18184zpwh2lfdabk2gqcgxn-glibc-2.42-61/lib/ld-linux-aarch64.so.1",
+        "sha256": "78795fb9ea73818db208bdda8a10356cba3ec892c55f73f77b684444be45dfce",
+        "libc_sha256": "0cca9e88bf5d8ae61581969bc3a48d19eb514246543b59238f06438124d18af5"
+      }
+    }
+  },
+  "cases": 36,
+  "passed": 36,
+  "report_sha256": "a81ddafa2d88426c6b0f2802837bd043b3bce71d4dfe0b713f3c7aaae49b21f7",
+  "archive": "same-release-traces.tar.gz",
+  "archive_sha256": "dade446f81ec9903a44cca676e26df1f4ccbd9a6bb2ac4996857c5b9feafd3f4"
+}
