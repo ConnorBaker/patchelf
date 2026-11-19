@@ -1,0 +1,46 @@
+{
+  "chronology": "Proof-consuming baseline executed after earlier low-writer native observations. Equivalent compact Resources successor under separate independent review; not silently substituted here.",
+  "execution_evidence": "Owner allocation_proof_recovery reports actual invocation exit/stdout; receiver independently rehashed exact frozen sources and certified bytes and compared every byte with native-tested output. No duplicate compilation/native run.",
+  "source": "/usr/bin/apt",
+  "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+  "request": "$ORIGIN/lib",
+  "request_utf8_hex": "244f524947494e2f6c6962",
+  "mode": "RUNPATH fixed by this constructor",
+  "cwd": "/home/connorbaker/Packages/mathlib4",
+  "environment_delta": {
+    "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/imports"
+  },
+  "argv": [
+    "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+    "env",
+    "lean",
+    "--run",
+    "/tmp/patchelf-runtime-newtext-kh61hojd/CertifiedNewTextMain-qz0tt99q/CertifiedNewTextMain.lean",
+    "/usr/bin/apt",
+    "/tmp/patchelf-runtime-newtext-kh61hojd/apt-certified.elf",
+    "$ORIGIN/lib"
+  ],
+  "exit": 0,
+  "stdout": "certified=true;index=1691;oldRows=31\n",
+  "output_sha256": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886",
+  "native_tested_output_sha256": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886",
+  "all_bytes_equal": true,
+  "source_pins": [
+    {
+      "file": "/tmp/patchelf-runtime-newtext-kh61hojd/RuntimeNewTextSuccess-0nh24et4/RuntimeNewTextSuccess.lean",
+      "sha256": "3e73944f9466071979a0c6e0a391af03b56d6545a8c916e4c77b630aa97e2e5b"
+    },
+    {
+      "file": "/tmp/patchelf-runtime-newtext-kh61hojd/RuntimeNewTextCertificate-m5yflvrq/RuntimeNewTextCertificate.lean",
+      "sha256": "3ea83a1ff326ed502a4a9aa33201cfcdb6ac06318cb7aff75c32fae39e4bd0bd"
+    },
+    {
+      "file": "/tmp/patchelf-runtime-newtext-kh61hojd/CertifiedNewTextMain-qz0tt99q/CertifiedNewTextMain.lean",
+      "sha256": "3ea8973f3e791770cb84ea6bb99fc55727dc74a394cdf70bbbe48b47a54ea3cd"
+    }
+  ],
+  "theorem": "ElfDenotation.RuntimeNewText.useful (module RuntimeNewTextSuccess)",
+  "actual_constructor": "ElfDenotation.RuntimeNewText.certified (module RuntimeNewTextCertificate)",
+  "contract": "Source header/program decode, actual runtime source payload, unique PT_DYNAMIC and source/request Resources imply actual set success and actual runtime interpretation of appended RUNPATH row and decoded Some requested text, retaining prior ordered rows/entries and pool descriptor.",
+  "not_asserted": "Whole Boundary/SHT validity, symbol/version preservation or native loader behavior are not conclusions of this theorem. Native package selection/version and other finite symbol/version checks remain separately scoped evidence."
+}

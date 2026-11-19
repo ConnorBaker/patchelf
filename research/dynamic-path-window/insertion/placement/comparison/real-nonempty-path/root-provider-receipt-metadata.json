@@ -1,0 +1,84 @@
+{
+  "kind": "Root independent execution receipt; receiver inspected hashes and selected library inode flags without duplicate execution",
+  "receipt_sha256": "ed66c0101dfd7f08308da1db0c868aa39c6e3fcd160d8d976da87c0c6f62c28f",
+  "environment": {
+    "LC_ALL": "C"
+  },
+  "environment_mode": "Exact single-key environment, no inherited variables, no LD_LIBRARY_PATH/LD_PRELOAD. Confirmed by root.",
+  "commands": [
+    {
+      "binary": "apt",
+      "writer": "source",
+      "argv": [
+        "/lib/ld-linux-aarch64.so.1",
+        "--list",
+        "/tmp/patchelf-root-provider-olkm9vsi/apt/bin/source"
+      ]
+    },
+    {
+      "binary": "apt",
+      "writer": "research",
+      "argv": [
+        "/lib/ld-linux-aarch64.so.1",
+        "--list",
+        "/tmp/patchelf-root-provider-olkm9vsi/apt/bin/research"
+      ]
+    },
+    {
+      "binary": "apt",
+      "writer": "production",
+      "argv": [
+        "/lib/ld-linux-aarch64.so.1",
+        "--list",
+        "/tmp/patchelf-root-provider-olkm9vsi/apt/bin/production"
+      ]
+    },
+    {
+      "binary": "apt",
+      "writer": "upstream",
+      "argv": [
+        "/lib/ld-linux-aarch64.so.1",
+        "--list",
+        "/tmp/patchelf-root-provider-olkm9vsi/apt/bin/upstream"
+      ]
+    },
+    {
+      "binary": "bluetooth-sendto",
+      "writer": "source",
+      "argv": [
+        "/lib/ld-linux-aarch64.so.1",
+        "--list",
+        "/tmp/patchelf-root-provider-olkm9vsi/bluetooth-sendto/bin/source"
+      ]
+    },
+    {
+      "binary": "bluetooth-sendto",
+      "writer": "research",
+      "argv": [
+        "/lib/ld-linux-aarch64.so.1",
+        "--list",
+        "/tmp/patchelf-root-provider-olkm9vsi/bluetooth-sendto/bin/research"
+      ]
+    },
+    {
+      "binary": "bluetooth-sendto",
+      "writer": "production",
+      "argv": [
+        "/lib/ld-linux-aarch64.so.1",
+        "--list",
+        "/tmp/patchelf-root-provider-olkm9vsi/bluetooth-sendto/bin/production"
+      ]
+    },
+    {
+      "binary": "bluetooth-sendto",
+      "writer": "upstream",
+      "argv": [
+        "/lib/ld-linux-aarch64.so.1",
+        "--list",
+        "/tmp/patchelf-root-provider-olkm9vsi/bluetooth-sendto/bin/upstream"
+      ]
+    }
+  ],
+  "receiver_rechecks": "All8 actual ELF hashes, selected library digests and private/system inode identities match receipt. Native files are temporary copies; installed originals unchanged.",
+  "separation": "Actual native loader provider lookup. Not a single-object GNU symbol projection or whole-process equivalence. Production/upstream outputs remain distinct writers with different hashes; no certification inferred for them."
+}

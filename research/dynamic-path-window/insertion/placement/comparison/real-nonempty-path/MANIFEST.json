@@ -1,16 +1,21 @@
 {
   "base": "0a0c0a015ba5d1cdfd797ebbbd409b9116f1c768",
-  "scope": "Independent native/source receipts; proof sources are separately owned. No binaries distributed. Apt record is low-writer at execution time.",
+  "scope": "Independent source/native receipts plus subsequent owner-certified execution linkage; proof sources separately owned. No binaries distributed. Earlier low-writer pending status is preserved chronologically.",
   "files": [
     {
       "file": "README.md",
-      "sha256": "c7673f24df370cecbf06b3abf1f2b77cd01fefc1a562faaf8853450a87d32d42",
-      "bytes": 3176
+      "sha256": "74cac86032c73d0e95ffc687706f0d7fee5146217a56f0af5c7d0e88ecf6e5ea",
+      "bytes": 5374
     },
     {
       "file": "additional-readelf-evidence.json",
       "sha256": "cb6be16792f776deaaecefb781739bd7ec0c9c10c39e76b6f50cca124f5562ab",
       "bytes": 1947
+    },
+    {
+      "file": "apt-certified-link.json",
+      "sha256": "047d3776fca40e83e82a0b7e40ba87fd7aa96c3b117685849c123ed460fe0baa",
+      "bytes": 2853
     },
     {
       "file": "apt-native-low.json",
@@ -111,6 +116,16 @@
       "file": "readelf-evidence.json",
       "sha256": "77a4c1c6ecde7790bdfe99db9cb07c1631307a54bb79ffc83735c638c6855d8a",
       "bytes": 850
+    },
+    {
+      "file": "root-provider-receipt-metadata.json",
+      "sha256": "f50325c044019f74dd3a4f622d3c85efec8c94d4c84e349aa45a37f3cbf0b72e",
+      "bytes": 2618
+    },
+    {
+      "file": "root-provider-receipt.json",
+      "sha256": "ed66c0101dfd7f08308da1db0c868aa39c6e3fcd160d8d976da87c0c6f62c28f",
+      "bytes": 3169
     },
     {
       "file": "source-facts.py",
