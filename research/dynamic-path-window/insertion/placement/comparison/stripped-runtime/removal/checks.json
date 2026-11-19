@@ -1,0 +1,88 @@
+{
+  "accepted": [
+    {
+      "source": "edited-true",
+      "input_sha256": "62b5af4ca84c2854293e247ff638cee3a11544b68fa13fa617bebf2986f1c107",
+      "output_sha256": "aa2d7cd36a7d0b4f6620cec816c737b330850143cb43228dea024d0c57d233c7",
+      "path_tag": 29,
+      "path": "/tmp/patchelf-stripped-true-runtime/empty-library-directory",
+      "tag_offset": 65040,
+      "residual": 609,
+      "pool_offset": 17148,
+      "size": 67792,
+      "actual_changed_offsets": [
+        65040
+      ],
+      "retained_needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "source_sha_unchanged": true,
+      "obsolete_path_bytes_retained": true
+    },
+    {
+      "source": "edited",
+      "input_sha256": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178",
+      "output_sha256": "f75780a814a57eca05e9d9cff1e8859db0da8e0f5b2d97b19d92a9687f4af8b8",
+      "path_tag": 29,
+      "path": "$ORIGIN/lib",
+      "tag_offset": 65040,
+      "residual": 609,
+      "pool_offset": 17148,
+      "size": 67792,
+      "actual_changed_offsets": [
+        65040
+      ],
+      "retained_needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "source_sha_unchanged": true,
+      "obsolete_path_bytes_retained": true
+    },
+    {
+      "source": "with-rpath",
+      "input_sha256": "1a9f0336d7406660fd2eb5709cfaf80e893dff058ced8b074a60c5620b8f1a9b",
+      "output_sha256": "1ba398e0f24005dd6e2d4a41af9faf46efad162aa6ee42ce2eefeb02fed9a868",
+      "path_tag": 15,
+      "path": "$ORIGIN/first",
+      "tag_offset": 65336,
+      "residual": 168,
+      "pool_offset": 2268,
+      "size": 67416,
+      "actual_changed_offsets": [
+        65336
+      ],
+      "retained_needed": [
+        "libchoice.so",
+        "libc.so.6"
+      ],
+      "source_sha_unchanged": true,
+      "obsolete_path_bytes_retained": true
+    },
+    {
+      "source": "with-path",
+      "input_sha256": "9f754441681e82cd955daf50101d3bb652b92db4c5febc5d4a7c179f8605c425",
+      "output_sha256": "8d3da8e1b0e31eda00efe915425f3219f51a36b4c7a14640bcda67f472b1ee2d",
+      "path_tag": 29,
+      "path": "$ORIGIN/heldout",
+      "tag_offset": 195496,
+      "residual": 1522,
+      "pool_offset": 131172,
+      "size": 199464,
+      "actual_changed_offsets": [
+        195496
+      ],
+      "retained_needed": [
+        "libselinux.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "source_sha_unchanged": true,
+      "obsolete_path_bytes_retained": true
+    }
+  ],
+  "refusal_source_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+  "refusal_missing_stays_missing": true,
+  "refusal_existing_preserved": true
+}
