@@ -176,8 +176,22 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     throw <| IO.userError "the Lean writer does not yet support --build-resolution-cache"
   if a.has "--rename-dynamic-symbols" then flagStep (renameMany opts (← get).parsed.elf a.renames) .rename
 
+<<<<<<< HEAD
 def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     (input out : ByteArray) : IO Unit := do
+=======
+def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
+  let input ← IO.FS.readBinFile path
+  let pe ← IO.ofExcept <| (parse input).mapError fun e => s!"parse failed: {repr e}"
+  if pe.elf.header.objType != 2 && pe.elf.header.objType != 3 then
+    throw <| IO.userError "wrong ELF type"
+  let retained := if a.has "--no-clobber-old-sections" then some [] else none
+  let parts := FileTrailer.split input pe.elf
+  let (_, result) ← (flagRunActions a opts).run ⟨parts.body, pe, retained⟩
+  let out ← IO.ofExcept (FileTrailer.restore input pe.elf parts result.bytes)
+  if out != input then
+    if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
+>>>>>>> eceb340 (Retain opaque ELF gaps across mixed producer layouts)
   if out != input || (a.value "--output").isSome then
     let dest := opts.outputPath.getD path
     let newFile := !(← dest.pathExists)

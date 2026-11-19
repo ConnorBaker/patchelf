@@ -8,12 +8,12 @@ trap 'rm -rf "$work"' EXIT
 cd "$work"
 
 printf 'int main(void) {return 0;}\n' > main.c
-"${CC:-cc}" main.c -Wl,-rpath,/old -o input
+"${CC:-cc}" main.c -Wl,-rpath,/nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-old-only/lib -o input
 python3 - <<'PY'
 from pathlib import Path
 # A nontext payload with a recognizable binary footer, representative of
 # readers that locate application content relative to EOF.
-payload = bytes(range(256)) * 257 + b'\x00end of application data\xff'
+payload = bytes(range(256)) * 257 + b'PACKAGER:/nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-old-only/lib\x00end of application data\xff'
 Path('trailer').write_bytes(payload)
 with Path('input').open('ab') as f:
     f.write(payload)
@@ -36,4 +36,5 @@ payload = Path('trailer').read_bytes()
 for file in ('input', 'flags', 'subcommand', 'noop'):
     data = Path(file).read_bytes()
     assert data.endswith(payload) and data.count(payload) == 1, file
+    assert data.count(b'/nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-old-only/lib') == (2 if file == 'input' else 1), file
 PY

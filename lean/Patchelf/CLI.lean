@@ -287,8 +287,8 @@ def runWithBytes (p : Parsed)
         Patchelf.Log.debug s!"parsed: phnum={pe.elf.header.phnum} \
           shnum={pe.elf.header.shnum} \
           dynstr={pe.elf.dynstr.map (·.bytes.size) |>.getD 0}B"
-        let body := Elf.FileTrailer.body bs pe.elf
-        match (← dispatch opts body pe) with
+        let parts := Elf.FileTrailer.split bs pe.elf
+        match (← dispatch opts parts.body pe) with
         | .error ce =>
             IO.eprintln ce.message; return ce.exitCode
         | .ok r =>
@@ -298,7 +298,7 @@ def runWithBytes (p : Parsed)
            | .bytes b => Patchelf.Log.debug s!"result: bytes ({b.size} bytes)")
           match r with
           | .bytes encoded =>
-            match Elf.FileTrailer.restore bs body encoded with
+            match Elf.FileTrailer.restore bs pe.elf parts encoded with
             | .ok out => runResultToIO opts file bs (.bytes out)
             | .error err => IO.eprintln err; return 5
           | _ => runResultToIO opts file bs r
