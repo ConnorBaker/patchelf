@@ -262,5 +262,106 @@
       "xxxxxxxxx"
     ],
     "accounting_correction": "Initial hand count of 22 was wrong. The retained list and all three published counts come from the same independent traversal of the actual inputs."
+  },
+  "consecutive_path_and_needed_edits": {
+    "scope": "Independent extraction from the immutable 12934ae suite and production reviewer reconstructed-property record. Exit statuses and stdout are separate. No new execution is attributed to this extraction.",
+    "official_run_sha256": "4fe22f2b02ad7c629f6eb630cd84f5f252ab47331b952c0bb6dc60b77a6a0438",
+    "candidate_sha256": "8d7ee6621eea85e87b1d3b16549942a93872072e3cf6b61dc8f822ea6d503b25",
+    "official_exit_counts": {
+      "0": 62,
+      "1": 2,
+      "77": 9
+    },
+    "failed_scripts": [
+      "repeated-updates",
+      "property-rewrite"
+    ],
+    "reconstructed_property_record_sha256": "d289e3006a21bff5ab36783e4912e3ded22b31945bc0cf2b8089bc5642338a96",
+    "reconstructed_property": {
+      "source": "58f18a85e9d789107722f6417acc3b43a2a02a2f07ba2b631127bc2d8356c247",
+      "final_original": "a188b624034b2c25b33f53e34a516fcb04c22a7bb235fb667ee2b4a586b52d35",
+      "runs": {
+        "C1": {
+          "tool": {
+            "rc": 0,
+            "out": "",
+            "err": ""
+          },
+          "input_sha": "58f18a85e9d789107722f6417acc3b43a2a02a2f07ba2b631127bc2d8356c247",
+          "output": "f29105b66324214560f4abbb2d40c82361c305e01e3ba31b091ed8302fd82c22",
+          "execution": {
+            "rc": 0,
+            "out": "42",
+            "err": ""
+          }
+        },
+        "C2": {
+          "tool": {
+            "rc": 0,
+            "out": "",
+            "err": ""
+          },
+          "input_sha": "f29105b66324214560f4abbb2d40c82361c305e01e3ba31b091ed8302fd82c22",
+          "output": "51c36d4622a3e7acdc0ca7878ada18bc8a75348d995dc036cdc8f30007c32cba",
+          "execution": {
+            "rc": 0,
+            "out": "42",
+            "err": ""
+          }
+        },
+        "e5397ed1": {
+          "tool": {
+            "rc": 0,
+            "out": "",
+            "err": ""
+          },
+          "input_sha": "58f18a85e9d789107722f6417acc3b43a2a02a2f07ba2b631127bc2d8356c247",
+          "output": "427aa776cf9bbb77775ab0701ef3c25e74fdad4f38105a1eddb3d41f061aaf16",
+          "execution": {
+            "rc": 0,
+            "out": "42",
+            "err": ""
+          }
+        },
+        "e5397ed2": {
+          "tool": {
+            "rc": 0,
+            "out": "",
+            "err": ""
+          },
+          "input_sha": "427aa776cf9bbb77775ab0701ef3c25e74fdad4f38105a1eddb3d41f061aaf16",
+          "output": "1186543e93d34189da3521bbea5abb6268b5be4e5e4d99f52354356eedb3a385",
+          "execution": {
+            "rc": 0,
+            "out": "42",
+            "err": ""
+          }
+        },
+        "12934ae1": {
+          "tool": {
+            "rc": 0,
+            "out": "",
+            "err": ""
+          },
+          "input_sha": "58f18a85e9d789107722f6417acc3b43a2a02a2f07ba2b631127bc2d8356c247",
+          "output": "a188b624034b2c25b33f53e34a516fcb04c22a7bb235fb667ee2b4a586b52d35",
+          "execution": {
+            "rc": 0,
+            "out": "42",
+            "err": ""
+          }
+        },
+        "12934ae2": {
+          "tool": {
+            "rc": 1,
+            "out": "",
+            "err": "patchelf: validate: section 6's file range is outside every PT_LOAD's file range (this binary will SIGSEGV at exec)\n"
+          },
+          "input_sha": "a188b624034b2c25b33f53e34a516fcb04c22a7bb235fb667ee2b4a586b52d35",
+          "output": null,
+          "execution": null
+        }
+      }
+    }
   }
 }
