@@ -1,34 +1,41 @@
 module
 
+public import Std.Data.ByteSlice
 public import Patchelf.Elf.Ops.ReplacePath
 
 public section
 namespace Patchelf.Elf
 
-/-- Bytes selected by a file-backed program record that overlaps the path pool.
-    Carry the selected occurrence across a sequence of edits. -/
-structure PathProgramRead where
-  index : Nat
-  header : ProgramHeader
-  bytes : ByteArray
-  mapped : Bool
+/-- The nominal LOAD interpretation of a program payload. Keep the contributing
+    declarations on an ambiguous source so unrelated edits can leave them alone. -/
+inductive PayloadMapping where
+  | unmapped
+  | mapped
+  | ambiguous (support : Array (Nat × Nat × Nat × Nat))
+  deriving BEq
 
-/-- File-backed LOADs intersecting the payload's declared address window
-    must agree with the offset observer throughout that window. -/
-private def payloadMapping (e : ElfFile) (p : ProgramHeader) : Except String Bool := do
+private def payloadMapping (e : ElfFile) (p : ProgramHeader) : PayloadMapping := Id.run do
   let lo := p.vaddr.val
   let hi := lo + p.filesz.val
-  let mut mapped := false
+  let mut support := #[]
+  let mut coherent := true
   for load in e.phdrs do
     if load.type == Layout.PhType.PT_LOAD && lo < load.vaddr.val + load.memsz.val &&
         load.vaddr.val < hi then
-      if !(load.vaddr.val ≤ lo && hi ≤ load.vaddr.val + load.filesz.val &&
-          p.offset.val + load.vaddr.val == load.offset.val + lo) then
-        throw "ambiguous LOAD mapping of program payload overlapping .dynstr"
-      mapped := true
-  return mapped
+      support := support.push (load.offset.val, load.vaddr.val, load.filesz.val, load.memsz.val)
+      coherent := coherent && load.vaddr.val ≤ lo && hi ≤ load.vaddr.val + load.filesz.val &&
+        p.offset.val + load.vaddr.val == load.offset.val + lo
+  return if support.isEmpty then .unmapped else if coherent then .mapped else .ambiguous support
 
-def pathProgramReads (input : ByteArray) (e : ElfFile) : Except String (Array PathProgramRead) := do
+/-- The source file extent, declared reader and its LOAD interpretation are
+    elected together. Only the writer's actual ordinal map may change the index. -/
+structure PathProgramRead where
+  index : Nat
+  header : ProgramHeader
+  bytes : ByteSlice
+  mapping : Thunk PayloadMapping
+
+def pathProgramReads (input : ByteArray) (e : ElfFile) : Array PathProgramRead := Id.run do
   let some pool := e.dynstrIdx.bind (e.sections[·]?) | return #[]
   let mut reads := #[]
   for h : i in [:e.phdrs.size] do
@@ -36,15 +43,14 @@ def pathProgramReads (input : ByteArray) (e : ElfFile) : Except String (Array Pa
     let lo := p.offset.val
     let hi := lo + p.filesz.val
     if hasProgramPayload p && lo < pool.offset.val + pool.encodedSize && pool.offset.val < hi then
-      if hi > input.size then throw "program payload overlapping .dynstr is truncated"
-      reads := reads.push ⟨i, p, input.extract lo hi, ← payloadMapping e p⟩
+      reads := reads.push ⟨i, p, input.toByteSlice lo hi, Thunk.mk fun _ => payloadMapping e p⟩
   return reads
 
 /-- Reuse the original program bytes where a moved pool left them without a
     section. A current owner of the same byte must request the same value. -/
-def restorePathProgramReads (reads : Array PathProgramRead) (out : ByteArray) : Except String ByteArray := do
+def restorePathProgramReadsIn (reads : Array PathProgramRead) (dst : ElfFile) (out : ByteArray)
+    (requireUsable : Bool := true) : Except String ByteArray := do
   if reads.isEmpty then return out
-  let dst := (← (parse out).mapError reprStr).elf
   let h := dst.header
   let mut owned := #[(0, h.ehsize.toNat), (h.phoff.val, h.phnum.toNat * Layout.phdrSize),
     (h.shoff.val, dst.sections.size * Layout.shdrSize)]
@@ -60,20 +66,29 @@ def restorePathProgramReads (reads : Array PathProgramRead) (out : ByteArray) : 
     let p := read.header
     let some actual := dst.phdrs[read.index]? | throw "retained program record disappeared"
     if actual.write != p.write then throw "retained program record changed"
-    if (← payloadMapping dst actual) != read.mapped then throw "retained program LOAD mapping changed"
     let start := p.offset.val
     let stop := start + p.filesz.val
-    if stop > result.size then throw "retained program payload exceeds output"
-    if result.extract start stop == read.bytes then continue
+    let changed := out.toByteSlice start stop != read.bytes
+    let mapping := read.mapping.get
+    if requireUsable || changed then
+      if read.bytes.size != p.filesz.val then throw "program payload overlapping .dynstr is truncated"
+      if let .ambiguous _ := mapping then throw "ambiguous LOAD mapping of program payload overlapping .dynstr"
+      if stop > result.size then throw "retained program payload exceeds output"
+    if payloadMapping dst actual != mapping then throw "retained program LOAD mapping changed"
+    if !changed then continue
     for (off, size) in owned do
       let lo := max start off
       let hi := min stop (off + size)
-      if lo < hi && read.bytes.extract (lo-start) (hi-start) != result.extract lo hi then
+      if lo < hi && read.bytes.slice (lo-start) (hi-start) != result.toByteSlice lo hi then
         throw "retained program payload conflicts with an emitted ELF field"
-    result := read.bytes.copySlice 0 result start p.filesz.val
+    result := read.bytes.byteArray.copySlice read.bytes.start result start p.filesz.val
   return result
 
+def restorePathProgramReads (reads : Array PathProgramRead) (out : ByteArray) : Except String ByteArray := do
+  if reads.isEmpty then return out
+  restorePathProgramReadsIn reads (← (parse out).mapError reprStr).elf out
+
 def retainPathProgramReads (input : ByteArray) (src : ElfFile) (out : ByteArray) : Except String ByteArray := do
-  restorePathProgramReads (← pathProgramReads input src) out
+  restorePathProgramReads (pathProgramReads input src) out
 
 end Patchelf.Elf

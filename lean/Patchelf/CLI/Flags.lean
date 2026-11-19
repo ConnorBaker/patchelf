@@ -37,11 +37,16 @@ structure FlagFileState where
   bytes : ByteArray
   parsed : ParsedElf
   retained : Option OldSections.History
-  pathReads : Array PathProgramRead := #[]
-  /-- Resolve source applicability only when an actual path write takes place. -/
-  pendingReads : Thunk (Except String (Array PathProgramRead)) := Thunk.mk fun _ => .ok #[]
+  /-- Original program occurrences, transported through cache header edits. -/
+  poolReads : Array PathProgramRead := #[]
 
 abbrev FlagRun := StateT FlagFileState IO
+
+/-- A NEEDED or symbol operation can displace the same pool as a path operation. -/
+def poolView (e : ElfFile) : Option (Nat × Nat × ByteArray) := do
+  let pool ← e.dynstrIdx.bind (e.sections[·]?)
+  let .strtab ds := pool.content | none
+  return (pool.offset.val, pool.addr.val, ds.bytes)
 
 def flagStep (r : Except CliError RunResult) (edit : OldSections.Edit := .other) : FlagRun Unit := do
   match r with
@@ -51,15 +56,18 @@ def flagStep (r : Except CliError RunResult) (edit : OldSections.Edit := .other)
   | .ok (.bytes bs) =>
     let prev ← get
     if bs == prev.bytes then return
-    let pathReads ← if edit == .path then IO.ofExcept prev.pendingReads.get else pure prev.pathReads
-    let bs ← IO.ofExcept <| restorePathProgramReads pathReads bs
-    let pe ← IO.ofExcept <| (parse bs).mapError fun e => s!"parse failed: {repr e}"
+    let parseResult := fun bytes => IO.ofExcept <| (parse bytes).mapError fun e => s!"parse failed: {repr e}"
+    let candidate ← parseResult bs
+    let requireUsable := edit == .path || poolView prev.parsed.elf != poolView candidate.elf
+    let restored ← IO.ofExcept <| restorePathProgramReadsIn prev.poolReads candidate.elf bs requireUsable
+    let pe ← if restored == bs then pure candidate else parseResult restored
+    let bs := restored
     if let some history := prev.retained then
       let (restored, next) ← IO.ofExcept <|
         (OldSections.retain history edit prev.bytes bs prev.parsed.elf pe.elf).mapError CliError.message
       let parsed ← IO.ofExcept <| (parse restored).mapError fun e => s!"parse failed: {repr e}"
-      set { prev with bytes := restored, parsed, retained := some next, pathReads }
-    else set { prev with bytes := bs, parsed := pe, pathReads }
+      set { prev with bytes := restored, parsed, retained := some next }
+    else set { prev with bytes := bs, parsed := pe }
 
 /-- A pre-existing PT_INTERP may span other sections before .interp. Bind the
 updated runtime segment to the same section used by the interpreter action. -/
@@ -84,9 +92,9 @@ def flagReplacePath (opts : Options) (path : String) : FlagRun Unit := do
   let st ← get
   let e := st.parsed.elf
   if (e.dynamic.getD #[]).countP (·.isRpathish) > 1 then
-    flagStep (protectPathProgramReads st.bytes e (replaceMultiplePaths opts st.bytes e path)) .path
+    flagStep (replaceMultiplePaths opts st.bytes e path) .path
   else
-    flagStep (replacePathResult opts st.bytes e path) .path
+    flagStep (replacePathRows opts st.bytes e path) .path
 
 /-- Transport elected occurrences by the writer's actual index map, checking
     each resulting selector and header rather than rediscovering an owner. -/
@@ -102,10 +110,8 @@ def flagCacheStep (output : ByteArray) (nextIndex : Nat → Except String Nat) :
   let st ← get
   if output == st.bytes then return
   let target ← IO.ofExcept <| (parse output).mapError reprStr
-  let reads ← IO.ofExcept <| cacheProgramReads target.elf nextIndex st.pathReads
-  let pending : Thunk (Except String (Array PathProgramRead)) := Thunk.mk fun _ => do
-    cacheProgramReads target.elf nextIndex (← st.pendingReads.get)
-  set {st with pathReads := reads, pendingReads := pending}
+  let poolReads ← IO.ofExcept <| cacheProgramReads target.elf nextIndex st.poolReads
+  set {st with poolReads}
   flagStep (.ok (.bytes output))
 
 def flagDropResolutionCache : FlagRun Unit := do
@@ -368,12 +374,9 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
   if pe.elf.header.objType != 2 && pe.elf.header.objType != 3 then
     throw <| IO.userError "wrong ELF type"
   let retained := if a.has "--no-clobber-old-sections" then some [] else none
-  let pendingReads : Thunk (Except String (Array PathProgramRead)) := Thunk.mk fun _ => if (a.value "--set-rpath").isSome || (a.value "--add-rpath").isSome ||
-      a.has "--remove-rpath" || a.has "--shrink-rpath" then
-    pathProgramReads input pe.elf
-  else .ok #[]
+  let poolReads := pathProgramReads input pe.elf
   let parts := FileTrailer.split input pe.elf
-  let (_, result) ← (flagRunActions a opts).run ⟨parts.body, pe, retained, #[], pendingReads⟩
+  let (_, result) ← (flagRunActions a opts).run ⟨parts.body, pe, retained, poolReads⟩
   let out ← IO.ofExcept (FileTrailer.restore input pe.elf parts result.bytes)
   if out != input then
     if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"

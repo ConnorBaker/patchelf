@@ -391,15 +391,19 @@ def protectPathProgramReads (input : ByteArray) (e : ElfFile) (r : Except CliErr
     return .bytes (← (Patchelf.Elf.retainPathProgramReads input e out).mapError .opPreconditionFailed)
   | result => return result
 
-def replacePathResult (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
+def replacePathRows (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
     Except CliError RunResult :=
   let paths := (e.dynamic.getD #[]).filter (·.isRpathish)
   let already := paths.size == 1 && paths[0]?.any fun row =>
     row.tag == (if opts.forceRpath then .rpath else .runpath) &&
       (e.dynstr.bind (·.lookup row.value.toNat)) == some path.toUTF8
   if already then .ok (.bytes input)
-  else protectPathProgramReads input e <| runDynOp opts "setRpath" e fun tv h =>
+  else runDynOp opts "setRpath" e fun tv h =>
     Patchelf.Elf.replacePath input e tv opts.forceRpath path h
+
+def replacePathResult (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
+    Except CliError RunResult :=
+  protectPathProgramReads input e (replacePathRows opts input e path)
 
 /-- Reparse cache removal before selecting the next writer's actual rows. -/
 def sourceAfterCacheInvalidation (invalidate : Bool) (input : ByteArray) (pe : ParsedElf) :

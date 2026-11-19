@@ -30,6 +30,17 @@ def observe(b):
     path=b[ds[4]+idx:].split(b'\0',1)[0]
     return path,desc
 
+def runtime_note(path, expected):
+    subprocess.run([sys.executable,'-c',
+        'import ctypes,sys; lib=ctypes.CDLL(sys.argv[1]); b=ctypes.create_string_buffer(121);'
+        'assert lib.note_bytes(b)==1 and b.value==sys.argv[2].encode()',
+        path, expected.decode()], check=True, env={**os.environ,'LD_LIBRARY_PATH':str(path.parent)})
+
+def note_ordinal(data, name):
+    ph,_,_,_=view(data)
+    return next((i for i,(_,p) in enumerate(ph) if p[0]==4 and
+                 data[p[2]+12:p[2]+12+len(name)]==name),None)
+
 with tempfile.TemporaryDirectory() as d:
     root=Path(d)
     source=root/'built.so'
@@ -99,12 +110,64 @@ int note_bytes(char *dst) { return dl_iterate_phdr(observe,dst); }
             # Exercise the mapped lookup via the real loader, independently of
             # the file-offset observation above. A fresh process prevents reuse
             # of a previous case's dlopen handle.
-            subprocess.run([sys.executable,'-c',
-                'import ctypes,sys; lib=ctypes.CDLL(sys.argv[1]); b=ctypes.create_string_buffer(121);'
-                'assert lib.note_bytes(b)==1 and b.value==sys.argv[2].encode()',
-                out, marker.decode() if overlaps else ''], check=True)
+            runtime_note(out, marker if overlaps else b'')
             assert src.read_bytes()==b
         if overlaps:
+            tool=os.environ['PATCHELF_BIN']
+            soname='libretained-'+('q'*95)+'.so'
+            subprocess.run([os.environ.get('CC','cc'),'-x','c','-fPIC','-shared','-','-o',root/soname],
+                           input=b'int library(void){return 1;}',check=True)
+            cached=root/'cached.so'
+            subprocess.run([tool,'--build-resolution-cache','--output',cached,src],check=True)
+            seed=bytearray(cached.read_bytes())
+            ph,_,_,_=view(seed)
+            obs_ix=note_ordinal(seed,b'OBS\0')
+            cache_ix=note_ordinal(seed,b'NixOS\0')
+            assert obs_ix is not None and cache_ix is not None
+            # Place the retained NOTE after the removable cache NOTE. Dropping
+            # and rebuilding the cache must transport this precise occurrence.
+            if obs_ix<cache_ix:
+                a,c=ph[obs_ix][0],ph[cache_ix][0]
+                seed[a:a+56],seed[c:c+56]=seed[c:c+56],seed[a:a+56]
+            for has_cache in (False, True):
+                original=bytes(seed if has_cache else b)
+                src.write_bytes(original)
+                for extra in ([],['--set-rpath',marker.decode()],
+                              ['--set-rpath',marker.decode(),'--build-resolution-cache']):
+                    subprocess.run([tool,*extra,'--add-needed',soname,'--output',out,src],check=True)
+                    result=out.read_bytes()
+                    assert view(result)[1][4]!=view(original)[1][4]
+                    assert observe(result)==(marker,marker)
+                    assert (note_ordinal(result,b'NixOS\0') is not None)==('--build-resolution-cache' in extra)
+                    if has_cache:
+                        assert note_ordinal(result,b'OBS\0') < note_ordinal(original,b'OBS\0')
+                    needed=subprocess.check_output([tool,'--print-needed',out]).splitlines()
+                    assert needed[0]==soname.encode() and needed.count(soname.encode())==1
+                    runtime_note(out,marker)
+                    assert src.read_bytes()==original
+
+            # A file-only program reader crosses the string pool boundary into
+            # the NEEDED row. Removing that row changes a retained byte even
+            # though the complete pool stays at the same coordinates and bytes.
+            stride,header_count=struct.unpack_from('<HH',b,58)
+            shoff=struct.unpack_from('<Q',b,40)[0]
+            sections=[struct.unpack_from('<IIQQQQIIQQ',b,shoff+i*stride) for i in range(header_count)]
+            dyn=next(row for row in sections if row[1]==6)
+            entry,name_offset=next((i,struct.unpack_from('<Q',b,i+8)[0])
+                for i in range(dyn[4],dyn[4]+dyn[5],16) if struct.unpack_from('<Q',b,i)[0]==1)
+            dependency=b[ds[4]+name_offset:].split(b'\0',1)[0].decode()
+            pool_edge=ds[4]+ds[5]-1 if ds[4]<entry else ds[4]
+            lo,hi=min(pool_edge,entry),max(pool_edge+1,entry+16)
+            conflicting=bytearray(b)
+            struct.pack_into('<II6Q',conflicting,slot,0x6ffaaeca,4,lo,2**55,2**55,hi-lo,hi-lo,1)
+            src.write_bytes(conflicting)
+            for extra in ([], ['--set-rpath',marker.decode()]):
+                out.unlink(missing_ok=True)
+                refused=subprocess.run([tool,*extra,'--remove-needed',dependency,'--output',out,src],
+                                       capture_output=True)
+                assert refused.returncode!=0 and b'conflicts with an emitted ELF field' in refused.stderr
+                assert not out.exists() and src.read_bytes()==conflicting
+
             # The NOTE makes an in-place overwrite unsafe. Native patchelf's
             # string-reference walk sees an *unshared* RUNPATH, independently
             # of that NOTE, so a shorter request retains the distinct RPATH.
@@ -139,8 +202,21 @@ int note_bytes(char *dst) { return dl_iterate_phdr(observe,dst); }
         for verb in ('--set-rpath','set-rpath'):
             subprocess.run([os.environ['PATCHELF_BIN'],verb,marker.decode(),'--output',out,src],check=True)
             assert out.read_bytes()==bad
-        changed=subprocess.run([os.environ['PATCHELF_BIN'],'--set-rpath','/different','--output',out,src],
-                               capture_output=True)
-        assert changed.returncode != 0 and b'ambiguous LOAD mapping' in changed.stderr
-        assert out.read_bytes()==bad
+        # An unrelated header splice leaves the source declaration and every
+        # selected byte unchanged, even when the LOAD mapping is ambiguous.
+        abi,code=('Linux',3) if bad[7]!=3 else ('FreeBSD',9)
+        subprocess.run([os.environ['PATCHELF_BIN'],'--set-os-abi',abi,'--set-rpath',marker.decode(),
+                        '--output',out,src],check=True)
+        expected=bad.copy()
+        expected[7]=code
+        assert out.read_bytes()==expected
+        subprocess.run([os.environ['PATCHELF_BIN'],'--build-resolution-cache','--set-rpath',marker.decode(),
+                        '--output',out,src],check=True)
+        assert note_ordinal(out.read_bytes(),b'NixOS\0') is not None
+        for args in (['--add-needed','lib-extra-required.so'],['--set-rpath','/different']):
+            out.unlink(missing_ok=True)
+            changed=subprocess.run([os.environ['PATCHELF_BIN'],*args,'--output',out,src],capture_output=True)
+            assert changed.returncode!=0 and b'ambiguous LOAD mapping' in changed.stderr
+            assert not out.exists() and src.read_bytes()==bad
+
 PY
