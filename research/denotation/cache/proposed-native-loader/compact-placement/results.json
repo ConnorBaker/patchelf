@@ -1,0 +1,266 @@
+{
+  "producer": "/tmp/patchelf-compact-functional-20261119-211025/patchelf-69cfff8",
+  "producer_sha256": "64706bda613f7d6d8e184f9de955469b10ca7e4f9624303931648111c5c2a27b",
+  "loader": "/tmp/patchelf-proposed-loader-YhoZdgNm/build/elf/ld.so",
+  "loader_sha256": "de9177a7935109a62b06b68eb678ec949a99065b59033f5a9f2515d3f34cfdd1",
+  "libc_sha256": "0b09df160294fbd511394f9fd98e97417e1543479bc1adcebbe66050718574cb",
+  "placement": {
+    "store": {
+      "source_sha256": "6f9595e1075b5b95af0da12590f370d3d9c2eb8f3e83b54e373833ec621188e7",
+      "target_sha256": "54c763f9156c23546e94d63b3230f903b2003598bc9c6fbf548ac22ce0ef1252",
+      "source_size": 67760,
+      "target_size": 132640,
+      "source_bss_bytes": 16777216,
+      "source_phoff": 64,
+      "target_phoff": 1088,
+      "target_phdr_bytes": 560,
+      "note_file_offset": 131072,
+      "note_vaddr": 16973824,
+      "descriptor_hex": "6c69627a2e736f2e31003d2f6e69782f73746f72652f6e77397a626663313731676473616c69376663676c36726179667935796b6b782d7a6c69622d312e332e322f6c69622f6c69627a2e736f2e310000"
+    },
+    "original": {
+      "source_sha256": "c533caae11af46785fab6108204f54203ce85a8a40f30b8ec5fb06840f2a1d5f",
+      "target_sha256": "a45e5c806f2ba20766a3d1a6af86333993bd720c1a27052f3b0041ac33f6eb32",
+      "source_size": 73112,
+      "target_size": 133968,
+      "source_bss_bytes": 16777224,
+      "source_phoff": 64,
+      "target_phoff": 2792,
+      "target_phdr_bytes": 616,
+      "note_file_offset": 131072,
+      "note_vaddr": 16973824,
+      "descriptor_hex": "6c6962666f6f2e736f003d2f746d702f7061746368656c662d70726f64756374696f6e2d73756974652d6d6f3573757863712f6469726563742f6275696c642f74657374732f736372617463682f6275696c642d7265736f6c7574696f6e2d63616368652d65646974732f6c696273412f6c6962666f6f2e736f0000"
+    }
+  },
+  "cases": [
+    {
+      "label": "store-original-normal",
+      "command": [
+        "strace",
+        "-qq",
+        "-e",
+        "trace=openat,openat2",
+        "-o",
+        "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/store-original-normal.strace",
+        "env",
+        "-i",
+        "LC_ALL=C",
+        "LD_DEBUG=libs",
+        "LD_LIBRARY_PATH=/tmp/patchelf-proposed-loader-YhoZdgNm/build",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/build/elf/ld.so",
+        "--inhibit-cache",
+        "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/old/app"
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LD_DEBUG": "libs",
+        "LD_LIBRARY_PATH": "/tmp/patchelf-proposed-loader-YhoZdgNm/build"
+      },
+      "returncode": 0,
+      "stdout": "value=1.3.2\nprovider=/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib/libz.so.1\n",
+      "provider": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib/libz.so.1",
+      "provider_sha256": "1455e102720bad94e13e096bf62c2cfbe988dbeb77c9da89fb7d20c1693667d5",
+      "actual_open": [
+        "openat(AT_FDCWD, \"/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib/libz.so.1\", O_RDONLY|O_CLOEXEC) = 3"
+      ],
+      "earlier_directory_probes": [
+        "openat(AT_FDCWD, \"/nix/store/linhs507yd8g96sxp5n0lg8x211xxn18-xz-5.8.4/lib/libz.so.1\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)"
+      ],
+      "direct_cached_open": false,
+      "debug_sha256": "b6f8ab2936281bbb720e3907e5fcfeb8c38e427418d0c6aa421879b822aae656",
+      "trace_sha256": "0f89c0657146407e7e622e49bf3fb13d7e4b2f088abb1eb02bcfcbc064729288"
+    },
+    {
+      "label": "store-original-override",
+      "command": [
+        "strace",
+        "-qq",
+        "-e",
+        "trace=openat,openat2",
+        "-o",
+        "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/store-original-override.strace",
+        "env",
+        "-i",
+        "LC_ALL=C",
+        "LD_DEBUG=libs",
+        "LD_LIBRARY_PATH=/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/override:/tmp/patchelf-proposed-loader-YhoZdgNm/build",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/build/elf/ld.so",
+        "--inhibit-cache",
+        "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/old/app"
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LD_DEBUG": "libs",
+        "LD_LIBRARY_PATH": "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/override:/tmp/patchelf-proposed-loader-YhoZdgNm/build"
+      },
+      "returncode": 0,
+      "stdout": "value=fixture-override-271\nprovider=/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/override/libz.so.1\n",
+      "provider": "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/override/libz.so.1",
+      "provider_sha256": "1e2236fe839c77d63094b8e87c87c318707f7ee9baa0a7f8444b5716a668b868",
+      "actual_open": [
+        "openat(AT_FDCWD, \"/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/override/libz.so.1\", O_RDONLY|O_CLOEXEC) = 3"
+      ],
+      "earlier_directory_probes": [],
+      "direct_cached_open": false,
+      "debug_sha256": "00dfb4bdaa5de4c75acde831730463437f8b4b26ea19f30c54ef865023d34a25",
+      "trace_sha256": "6042bfcfe8ba89079096468cf7f86cd166e3175ee05b5d5b9cb40f9e7fe65072"
+    },
+    {
+      "label": "store-compact-normal",
+      "command": [
+        "strace",
+        "-qq",
+        "-e",
+        "trace=openat,openat2",
+        "-o",
+        "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/store-compact-normal.strace",
+        "env",
+        "-i",
+        "LC_ALL=C",
+        "LD_DEBUG=libs",
+        "LD_LIBRARY_PATH=/tmp/patchelf-proposed-loader-YhoZdgNm/build",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/build/elf/ld.so",
+        "--inhibit-cache",
+        "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/compact/app"
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LD_DEBUG": "libs",
+        "LD_LIBRARY_PATH": "/tmp/patchelf-proposed-loader-YhoZdgNm/build"
+      },
+      "returncode": 0,
+      "stdout": "value=1.3.2\nprovider=/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib/libz.so.1\n",
+      "provider": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib/libz.so.1",
+      "provider_sha256": "1455e102720bad94e13e096bf62c2cfbe988dbeb77c9da89fb7d20c1693667d5",
+      "actual_open": [
+        "openat(AT_FDCWD, \"/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib/libz.so.1\", O_RDONLY|O_CLOEXEC) = 3"
+      ],
+      "earlier_directory_probes": [],
+      "direct_cached_open": true,
+      "debug_sha256": "dcc486bda1c268e7e14dc760eb9be1a1a8b9db8649b27952acfa00aa3166b3ae",
+      "trace_sha256": "95318dac77fbb947bb6800d0a6e81de642c3f0e853f3bfc7294e34bc3908f015"
+    },
+    {
+      "label": "store-compact-override",
+      "command": [
+        "strace",
+        "-qq",
+        "-e",
+        "trace=openat,openat2",
+        "-o",
+        "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/store-compact-override.strace",
+        "env",
+        "-i",
+        "LC_ALL=C",
+        "LD_DEBUG=libs",
+        "LD_LIBRARY_PATH=/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/override:/tmp/patchelf-proposed-loader-YhoZdgNm/build",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/build/elf/ld.so",
+        "--inhibit-cache",
+        "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/compact/app"
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LD_DEBUG": "libs",
+        "LD_LIBRARY_PATH": "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/override:/tmp/patchelf-proposed-loader-YhoZdgNm/build"
+      },
+      "returncode": 0,
+      "stdout": "value=fixture-override-271\nprovider=/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/override/libz.so.1\n",
+      "provider": "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/override/libz.so.1",
+      "provider_sha256": "1e2236fe839c77d63094b8e87c87c318707f7ee9baa0a7f8444b5716a668b868",
+      "actual_open": [
+        "openat(AT_FDCWD, \"/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/override/libz.so.1\", O_RDONLY|O_CLOEXEC) = 3"
+      ],
+      "earlier_directory_probes": [],
+      "direct_cached_open": false,
+      "debug_sha256": "77fd1eac4d8438f86a59c4207c2a338ad1b3487cad14e4de3b9f2e0374010ad6",
+      "trace_sha256": "9acf69470a45084bc9f0b493ace70d2292bc82b4c8ccf2077990ee6e62b4d0eb"
+    },
+    {
+      "label": "package-original",
+      "command": [
+        "strace",
+        "-qq",
+        "-e",
+        "trace=openat,openat2",
+        "-o",
+        "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/package-original.strace",
+        "env",
+        "-i",
+        "LC_ALL=C",
+        "LD_DEBUG=libs",
+        "LD_LIBRARY_PATH=/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/bar-only:/tmp/patchelf-proposed-loader-YhoZdgNm/build",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/build/elf/ld.so",
+        "--inhibit-cache",
+        "/tmp/patchelf-cache-profile-U0vxYjwS/path-final"
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LD_DEBUG": "libs",
+        "LD_LIBRARY_PATH": "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/bar-only:/tmp/patchelf-proposed-loader-YhoZdgNm/build"
+      },
+      "returncode": 46,
+      "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      "provider": "/tmp/patchelf-production-suite-mo5suxcq/direct/build/tests/scratch/build-resolution-cache-edits/libsA/libfoo.so",
+      "provider_sha256": "2f6b25ed7e1c38fdc0317703ae8a95d54d18696af2a35b0d8e00b437baeca776",
+      "actual_open": [
+        "openat(AT_FDCWD, \"/tmp/patchelf-production-suite-mo5suxcq/direct/build/tests/scratch/build-resolution-cache-edits/libsA/libfoo.so\", O_RDONLY|O_CLOEXEC) = 3"
+      ],
+      "earlier_directory_probes": [],
+      "direct_cached_open": false,
+      "debug_sha256": "2f2fdc3059b8c2feb991f642fe8cf508e51dc4bf1fe310863934e9b851d2e0f5",
+      "trace_sha256": "f6774593711f9506be64ee4709f3b4575322feb4d9c3382940de000078d8cac4"
+    },
+    {
+      "label": "package-compact",
+      "command": [
+        "strace",
+        "-qq",
+        "-e",
+        "trace=openat,openat2",
+        "-o",
+        "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/package-compact.strace",
+        "env",
+        "-i",
+        "LC_ALL=C",
+        "LD_DEBUG=libs",
+        "LD_LIBRARY_PATH=/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/bar-only:/tmp/patchelf-proposed-loader-YhoZdgNm/build",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/build/elf/ld.so",
+        "--inhibit-cache",
+        "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/package-compact"
+      ],
+      "environment": {
+        "LC_ALL": "C",
+        "LD_DEBUG": "libs",
+        "LD_LIBRARY_PATH": "/tmp/patchelf-compact-proposed-4RVw0vDQ/compact-run-oe09kbyl/bar-only:/tmp/patchelf-proposed-loader-YhoZdgNm/build"
+      },
+      "returncode": 46,
+      "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      "provider": "/tmp/patchelf-production-suite-mo5suxcq/direct/build/tests/scratch/build-resolution-cache-edits/libsA/libfoo.so",
+      "provider_sha256": "2f6b25ed7e1c38fdc0317703ae8a95d54d18696af2a35b0d8e00b437baeca776",
+      "actual_open": [
+        "openat(AT_FDCWD, \"/tmp/patchelf-production-suite-mo5suxcq/direct/build/tests/scratch/build-resolution-cache-edits/libsA/libfoo.so\", O_RDONLY|O_CLOEXEC) = 3"
+      ],
+      "earlier_directory_probes": [],
+      "direct_cached_open": false,
+      "debug_sha256": "d60e748a6e6d9aa7aa7b085b48debee367fac6fdde17fc8c5fe9bea4a433d77e",
+      "trace_sha256": "33930e0e03dd89f3cfdca9509269bdd7f9275b6be620e291d6b5cc13b55ba647"
+    }
+  ],
+  "source": "/tmp/patchelf-cache-profile-U0vxYjwS/path-final",
+  "producer_commit": "69cfff8cef54f136bc243fe68e998a1f1d9b3142",
+  "trace_archive_sha256": "8a16db0dc824f3eb015d3249be547d09bc8d79bda3fc2707c4e9e7c159b1f7fa",
+  "source_manifest": {
+    "request.c": "2118b40c3eb17bb83b272387462e10ba645f898df820d9e8626f8e92ceed2033",
+    "application.c": "ac50d48e8e60b7ccd249f5c9adcd178e06f698bbfe46aba56aaf8d1bdd7c777c",
+    "override.c": "73b8db5a48abe2962c4bea51bc4b265bdc0476290de3cb81ef52c0566f546d60",
+    "replay.py": "9effa548a713145b61cdd8b9e3b21c49656568b8efb4c2de18c869d806efbe45"
+  },
+  "clean_replay": {
+    "dir": "/tmp/patchelf-compact-proposed-4RVw0vDQ/clean-iomWSs/compact-run-arb5glcb",
+    "report_sha256": "c073a90bd3e498c954a816a59170648786e124b1e523802fd0820931971ff06b",
+    "cases": 6
+  },
+  "first_rejected_execution": {
+    "phase": "Initial harness expected all programs to return zero. The historical source intentionally returns 46; the initial package call stopped before any comparison was accepted. The revised runner checks both explicit exit 46 and output and reads from unchanged inputs."
+  }
+}
