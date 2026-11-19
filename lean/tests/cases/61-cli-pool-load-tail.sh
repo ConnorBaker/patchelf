@@ -25,9 +25,17 @@ SECTIONS {
   /DISCARD/ : { *(.note*) *(.eh_frame*) *(.comment*) }
 }
 LD
-"${CC:-cc}" -shared -fPIC -nostdlib -Wl,--hash-style=gnu,--build-id=none,-s,-T,layout.ld use.c -o source.so
+echo 'void retained(void) {}' > retained.c
+"${CC:-cc}" -shared -fPIC -nostdlib -Wl,-soname,libbefore.so retained.c -o libbefore.so
+cp libbefore.so libafter-long.so
+"${CC:-cc}" -shared -fPIC -nostdlib -Wl,--hash-style=gnu,--build-id=none,-s,-T,layout.ld \
+  use.c -Wl,--no-as-needed -L. -lbefore -o source.so
+LD_LIBRARY_PATH="$PWD${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH
 echo 'use new_use' > rename.map
 "$PATCHELF_BIN" --rename-dynamic-symbols rename.map --output target.so source.so
+"$PATCHELF_BIN" --replace-needed libbefore.so libafter-long.so --output replaced.so source.so
+test "$("$PATCHELF_BIN" --print-needed replaced.so)" = libafter-long.so
 python3 - <<'PY'
 import ctypes
 import struct
@@ -45,6 +53,7 @@ assert len(rows(source)) == len(rows(target)) and len(changes) == 1
 at, old, new = changes[0]
 assert old[:2] == (1,6) and old[:5] == new[:5] and old[7] == new[7]
 assert old[5] == old[6] and new[5] == new[6] == old[5] + len(b'new_use\0')
+assert ctypes.CDLL('./replaced.so').use() == 17
 assert ctypes.CDLL('./source.so').use() == ctypes.CDLL('./target.so').new_use() == 17
 
 # Change only the source owner's BSS. The same extension would overwrite it.
