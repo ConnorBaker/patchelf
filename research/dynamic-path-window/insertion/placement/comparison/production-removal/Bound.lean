@@ -35,6 +35,13 @@ private theorem decoded_reads (bs : ByteArray) (off cap : Nat) :
         · exact ih (i+1) _ (by omega) (by simp [sz]) next
   exact loop cap 0 #[] (by omega) rfl (by simp [reads])
 
+/-- Each typed DYNAMIC occurrence came from its physical source row.
+The early-stop decoder may return fewer rows than the declared capacity. -/
+theorem decoded_entry (bs : ByteArray) (off cap : Nat) (i : Nat)
+    (hi : i < (Decode.decodeDynamic bs off cap).size) :
+    Decode.decodeDynEntry bs (off+i*16) = (Decode.decodeDynamic bs off cap)[i] :=
+  decoded_reads bs off cap i hi
+
 /-- Unfolding the actual source parser establishes the production file presented
 to flagRunActions. This is only notation for its three existing decoded fields. -/
 abbrev sourceFile (input : ByteArray) (h : ElfHeader) : ElfFile :=
