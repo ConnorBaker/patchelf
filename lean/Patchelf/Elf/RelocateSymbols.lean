@@ -43,17 +43,32 @@ def bytes (before after : ElfFile) (names : Option StringTable) (input : ByteArr
   · rfl
   · simp only [ByteArray.size, Array.size_mapIdx]
 
-/-- Static tables only; DYNSYM rewriting remains in the typed operation.
-    Non-executable object formats and nonstandard record strides stay put. -/
+/-- Static and dynamic symbol tables resolve their linked names in the source. -/
+def linkedNames (before : ElfFile) (s : Section) : Option StringTable :=
+  (before.sections[s.link.toNat]?).bind fun linked =>
+    match linked.content with | .strtab st => some st | _ => none
+
+def supported (before : ElfFile) (s : Section) : Bool :=
+  s.entsize.val == 24 && (before.header.objType == 2 || before.header.objType == 3)
+
+def symbolRows (before after : ElfFile) (s : Section) (rows : Array Symbol) : Array Symbol :=
+  if supported before s then
+    let names := linkedNames before s
+    rows.map fun sym => {sym with st_value := value before after names sym}
+  else rows
+
+@[simp] theorem symbolRows_size : (symbolRows before after s rows).size = rows.size := by
+  unfold symbolRows; split <;> simp
+
+/-- ELF64 static records preserve all non-value bytes. The typed dynamic
+    table uses the same section referent operation on its value field. -/
 def repairSection (before after : ElfFile) (s : Section) : Section :=
   match s.content with
   | .raw ty h data =>
-    if ty == Layout.ShType.SHT_SYMTAB && s.entsize.val == 24 &&
-        (before.header.objType == 2 || before.header.objType == 3) then
-      let names := (before.sections[s.link.toNat]?).bind fun linked =>
-        match linked.content with | .strtab st => some st | _ => none
-      {s with content := .raw ty h (bytes before after names data)}
+    if ty == Layout.ShType.SHT_SYMTAB && supported before s then
+      {s with content := .raw ty h (bytes before after (linkedNames before s) data)}
     else s
+  | .dynsym rows => {s with content := .dynsym (symbolRows before after s rows)}
   | _ => s
 
 def apply (before after : ElfFile) : ElfFile :=
