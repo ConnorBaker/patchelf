@@ -1,0 +1,161 @@
+{
+  "request": {
+    "mode": "runpath",
+    "text": "xxxxxxxx",
+    "utf8_hex": "7878787878787878"
+  },
+  "scope": "Reader/profile controls, not whole ABI or native validity. Negative targets are controlled emitted-byte ablations, not admitted-source counterexamples.",
+  "equal_alias": {
+    "source": "/tmp/patchelf-selected-condition-controls-6kdig9nm/source-got-dynamic-address.elf",
+    "sha256": "1e0dd8c6cc611ee522b81630c801c9dddaf02039a4a39453469ab8e1b7a13e0c",
+    "got_section_index": 18,
+    "got_offset": 192,
+    "old_value": 130528,
+    "changed_source_positions": [
+      70657,
+      70658,
+      70665,
+      70672
+    ]
+  },
+  "runs": [
+    {
+      "label": "original",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-selected-condition-controls-6kdig9nm/source/SelectedConditionMain.lean",
+        "/tmp/patchelf-mapped-publication-jzwhtwq1/candidate-bundle/original-no-spare.elf",
+        "/tmp/patchelf-typed-alias-refutation-0kfojmhc/original-typed.elf",
+        "xxxxxxxx"
+      ],
+      "exit": 0,
+      "stdout": "backing=432;poolSize=116;dynSize=432;maskMismatches=[];expected=[130080];selected=[130080];sameSelection=true\n",
+      "stderr": "",
+      "seconds": 1.2311587409349158
+    },
+    {
+      "label": "stack-paddr",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-selected-condition-controls-6kdig9nm/source/SelectedConditionMain.lean",
+        "/tmp/patchelf-typed-alias-refutation-0kfojmhc/source-got-stack-paddr.elf",
+        "/tmp/patchelf-typed-alias-refutation-0kfojmhc/stack-paddr-typed.elf",
+        "xxxxxxxx"
+      ],
+      "exit": 0,
+      "stdout": "backing=432;poolSize=116;dynSize=432;maskMismatches=[];expected=[130080];selected=[130080];sameSelection=true\n",
+      "stderr": "",
+      "seconds": 1.2567620400805026
+    },
+    {
+      "label": "equal-dynamic-address",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-selected-condition-controls-6kdig9nm/source/SelectedConditionMain.lean",
+        "/tmp/patchelf-selected-condition-controls-6kdig9nm/source-got-dynamic-address.elf",
+        "/tmp/patchelf-selected-condition-controls-6kdig9nm/equal-typed.elf",
+        "xxxxxxxx"
+      ],
+      "exit": 0,
+      "stdout": "backing=432;poolSize=116;dynSize=432;maskMismatches=[];expected=[130080];selected=[130080];sameSelection=true\n",
+      "stderr": "",
+      "seconds": 1.1805324810557067
+    },
+    {
+      "label": "negative-dynamic-address",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-selected-condition-controls-6kdig9nm/source/SelectedConditionMain.lean",
+        "/tmp/patchelf-typed-alias-refutation-0kfojmhc/source-got-stack-paddr.elf",
+        "/tmp/patchelf-selected-condition-controls-6kdig9nm/negative-dynamic-address.elf",
+        "xxxxxxxx"
+      ],
+      "exit": 0,
+      "stdout": "backing=432;poolSize=116;dynSize=432;maskMismatches=[192];expected=[130080];selected=[130081];sameSelection=false\n",
+      "stderr": "",
+      "seconds": 1.2439887219807133
+    },
+    {
+      "label": "negative-dynamic-kind",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-selected-condition-controls-6kdig9nm/source/SelectedConditionMain.lean",
+        "/tmp/patchelf-typed-alias-refutation-0kfojmhc/source-got-stack-paddr.elf",
+        "/tmp/patchelf-selected-condition-controls-6kdig9nm/negative-dynamic-kind.elf",
+        "xxxxxxxx"
+      ],
+      "exit": 0,
+      "stdout": "backing=432;poolSize=116;dynSize=432;maskMismatches=[176];expected=[130080];selected=[];sameSelection=false\n",
+      "stderr": "",
+      "seconds": 1.2748502339236438
+    }
+  ],
+  "cases": [
+    {
+      "label": "original",
+      "source": "/tmp/patchelf-mapped-publication-jzwhtwq1/candidate-bundle/original-no-spare.elf",
+      "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "target": "/tmp/patchelf-typed-alias-refutation-0kfojmhc/original-typed.elf",
+      "target_sha256": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653"
+    },
+    {
+      "label": "stack-paddr",
+      "source": "/tmp/patchelf-typed-alias-refutation-0kfojmhc/source-got-stack-paddr.elf",
+      "source_sha256": "282a9ce713f1bcbe91c149c1f7226cd4d034ff377ea1e89b8bb62abbbcc31cf0",
+      "target": "/tmp/patchelf-typed-alias-refutation-0kfojmhc/stack-paddr-typed.elf",
+      "target_sha256": "821b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e"
+    },
+    {
+      "label": "equal-dynamic-address",
+      "source": "/tmp/patchelf-selected-condition-controls-6kdig9nm/source-got-dynamic-address.elf",
+      "source_sha256": "1e0dd8c6cc611ee522b81630c801c9dddaf02039a4a39453469ab8e1b7a13e0c",
+      "target": "/tmp/patchelf-selected-condition-controls-6kdig9nm/equal-typed.elf",
+      "target_sha256": "f533058f9f895e6b09f405d3d81df5d5aefdc1b9b61a3991cfe8fb5798756ac2"
+    }
+  ],
+  "negative_ablation": [
+    {
+      "label": "negative-dynamic-address",
+      "offset": 192,
+      "old": 32,
+      "new": 33,
+      "target": "/tmp/patchelf-selected-condition-controls-6kdig9nm/negative-dynamic-address.elf",
+      "sha256": "bbbce70841f708ab3ba3c0cf3d817dedf2115623f4f2a3081a27da4458ee02e1",
+      "changed_positions": [
+        192
+      ]
+    },
+    {
+      "label": "negative-dynamic-kind",
+      "offset": 176,
+      "old": 2,
+      "new": 3,
+      "target": "/tmp/patchelf-selected-condition-controls-6kdig9nm/negative-dynamic-kind.elf",
+      "sha256": "5533c2b5470db00d7074e7e37747b1d682fc4b4bed0f03d85e340a791cee8b5c",
+      "changed_positions": [
+        176
+      ]
+    }
+  ],
+  "final": "all interpreter exits checked; inspect actual diagnostic observations, not universal qualification"
+}

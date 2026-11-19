@@ -1,0 +1,80 @@
+{
+  "parent_archive": "21c61a4dcf8be66dce89f9fc780893a6bc627c6d89ebc7dcfeb2d8a534af3d06",
+  "parent_modules": 185,
+  "compiled_artifacts_rehashed": 189,
+  "checked": [
+    {
+      "name": "RunInsertion.original-no-spare.runpath",
+      "request_text": "/example",
+      "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "expected_output_sha256": "14ed6d1ce4c33f48ed9c0afe6dfe567b3cbb21ec07835fa9b951132ac3beb24e",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "name": "TypedRunInsertion.original-no-spare.runpath",
+      "request_text": "/example",
+      "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "expected_output_sha256": "14ed6d1ce4c33f48ed9c0afe6dfe567b3cbb21ec07835fa9b951132ac3beb24e",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "name": "RunInsertion.original-no-spare.roundtrip",
+      "request_text": "/example",
+      "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "expected_output_sha256": "ce3e247aa6c83117e1b43f0bf13e759f70e96f758cbb87f19805e16ef2a230ac",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "name": "TypedRunInsertion.original-no-spare.roundtrip",
+      "request_text": "/example",
+      "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "expected_output_sha256": "ce3e247aa6c83117e1b43f0bf13e759f70e96f758cbb87f19805e16ef2a230ac",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "name": "RunInsertion.stack-alias.runpath",
+      "request_text": "xxxxxxxx",
+      "input_sha256": "282a9ce713f1bcbe91c149c1f7226cd4d034ff377ea1e89b8bb62abbbcc31cf0",
+      "expected_output_sha256": "821b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "name": "TypedRunInsertion.stack-alias.runpath",
+      "request_text": "xxxxxxxx",
+      "input_sha256": "282a9ce713f1bcbe91c149c1f7226cd4d034ff377ea1e89b8bb62abbbcc31cf0",
+      "expected_output_sha256": "821b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "name": "RunInsertion.occupied.runpath",
+      "request_text": "/example",
+      "input_sha256": "a51a232b400cd6e96171b87580fe2b4b0d6ab5588eb13c871c8e9e6666d18a49",
+      "expected_output_sha256": null,
+      "exit": 1,
+      "stderr": "uncaught exception: unclaimed zero gaps unavailable\n"
+    },
+    {
+      "name": "TypedRunInsertion.occupied.runpath",
+      "request_text": "/example",
+      "input_sha256": "a51a232b400cd6e96171b87580fe2b4b0d6ab5588eb13c871c8e9e6666d18a49",
+      "expected_output_sha256": null,
+      "exit": 1,
+      "stderr": "uncaught exception: unclaimed zero gaps unavailable\n"
+    }
+  ],
+  "upstream_observations_sha256": "299028d2ccea55ba8871b39f9c6ddb63c91bf6b3db810f2a2dbd1f7f1aa656b6",
+  "upstream_dead_tail_sha256": "b98fdcf133b21f7ebba87c41550456e960942455c4f89204da497dbd41652b25",
+  "scripts": {
+    "adversarial/make-stack-alias.py": "65a618a512d5dd428e22a7c8db03d8224a2b9bbecb8c54d5e021fb2a3528a06a",
+    "shrink/replay.py": "201a85a918b79a0d37e146e3fd2a2851494e1188c69092f96ea3b0ce167b193b",
+    "shrink/dead-tail.py": "e661f3933981aa072e93735cd6d464ad8350f6ca4f4561dd5282b54afd37715b"
+  },
+  "scalar_driver": "30b3404399437eff96e6e1fa7dd1d3b9c284516bba6f85113990a69440a3a0d2",
+  "typed_driver": "79395399a541ba21de029eeabcc8689f1faa66d7ee55fbba51388a7705d65c7e"
+}

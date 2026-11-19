@@ -1,0 +1,50 @@
+[
+  {
+    "case": "original",
+    "source": "/tmp/patchelf-mapped-publication-jzwhtwq1/candidate-bundle/original-no-spare.elf",
+    "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "exit": 0,
+    "stdout": "source-ok\nscalar:construct-ok:71216\nscalar:certify-ok\ntyped:construct-ok:71216\ntyped:certify-ok\n",
+    "stderr": "",
+    "seconds": 1.690356030012481,
+    "scalar_sha256": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653",
+    "typed_sha256": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653",
+    "same_bytes": true
+  },
+  {
+    "case": "occupied",
+    "source": "/tmp/patchelf-mapped-publication-jzwhtwq1/candidate-bundle/occupied.elf",
+    "input_sha256": "a51a232b400cd6e96171b87580fe2b4b0d6ab5588eb13c871c8e9e6666d18a49",
+    "exit": 0,
+    "stdout": "source-ok\nscalar:construct-error:unclaimed zero gaps unavailable\ntyped:construct-error:unclaimed zero gaps unavailable\n",
+    "stderr": "",
+    "seconds": 1.1733787109842524,
+    "scalar_sha256": null,
+    "typed_sha256": null,
+    "same_bytes": null
+  },
+  {
+    "case": "rw-memsz",
+    "source": "/tmp/patchelf-dynamic-reader-adversarial-v91ia9nb/source-got-alias-memsz.elf",
+    "input_sha256": "4c707aa5807bba967e4f015b8e638aad27107ac83ebc51d275d1e5f03951108e",
+    "exit": 0,
+    "stdout": "source-ok\nscalar:construct-ok:71216\nscalar:certify-ok\ntyped:construct-ok:71216\ntyped:certify-ok\n",
+    "stderr": "",
+    "seconds": 1.7887109050061554,
+    "scalar_sha256": "e1f9578da6363f637742fe52204f6b947d7cbaa32d67ebda2f9eee176f2d6231",
+    "typed_sha256": "e1f9578da6363f637742fe52204f6b947d7cbaa32d67ebda2f9eee176f2d6231",
+    "same_bytes": true
+  },
+  {
+    "case": "stack-paddr",
+    "source": "/tmp/patchelf-typed-alias-refutation-0kfojmhc/source-got-stack-paddr.elf",
+    "input_sha256": "282a9ce713f1bcbe91c149c1f7226cd4d034ff377ea1e89b8bb62abbbcc31cf0",
+    "exit": 0,
+    "stdout": "source-ok\nscalar:construct-ok:71216\nscalar:certify-ok\ntyped:construct-ok:71216\ntyped:certify-ok\n",
+    "stderr": "",
+    "seconds": 1.7332273119827732,
+    "scalar_sha256": "821b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e",
+    "typed_sha256": "821b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e",
+    "same_bytes": true
+  }
+]

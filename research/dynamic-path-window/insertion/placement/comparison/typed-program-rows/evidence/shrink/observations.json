@@ -1,0 +1,120 @@
+{
+  "oracle_sha256": "6e39385c169104ed8781844a983bc5503ecf03e8ab206b86507785e71f61c5f8",
+  "directory_absent": "/example",
+  "mutation": {
+    "DT_NEEDED_value_offset": 64568,
+    "new_string_offset": 108
+  },
+  "lean_roundtrip": {
+    "sha256": "ce3e247aa6c83117e1b43f0bf13e759f70e96f758cbb87f19805e16ef2a230ac",
+    "size": 71216,
+    "root": 130096,
+    "extent": 416,
+    "count": 25,
+    "paths": [],
+    "needed": [
+      "shared"
+    ],
+    "raw_example": 1
+  },
+  "controls": [
+    {
+      "source": {
+        "sha256": "14ed6d1ce4c33f48ed9c0afe6dfe567b3cbb21ec07835fa9b951132ac3beb24e",
+        "size": 71216,
+        "root": 130080,
+        "extent": 432,
+        "count": 26,
+        "paths": [
+          [
+            29,
+            "/example"
+          ]
+        ],
+        "needed": [
+          "shared"
+        ],
+        "raw_example": 1
+      },
+      "case": "original",
+      "--shrink-rpath": {
+        "sha256": "ae2b42d1ad79d1678fda9bed2a1eaaac148678108f1e3c853b104deb044f470f",
+        "size": 71216,
+        "root": 130080,
+        "extent": 432,
+        "count": 26,
+        "paths": [
+          [
+            29,
+            ""
+          ]
+        ],
+        "needed": [
+          "shared"
+        ],
+        "raw_example": 0
+      },
+      "--remove-rpath": {
+        "sha256": "4107aa710c1125164d27e86743a3580fc4de22866afad8dc9fb55b8ac0ab9449",
+        "size": 71216,
+        "root": 130080,
+        "extent": 432,
+        "count": 25,
+        "paths": [],
+        "needed": [
+          "shared"
+        ],
+        "raw_example": 1
+      }
+    },
+    {
+      "source": {
+        "sha256": "17290ed0e99d01e5ea8739c229c4a2bbcb875421c26f9e61b620882f3772dceb",
+        "size": 71216,
+        "root": 130080,
+        "extent": 432,
+        "count": 26,
+        "paths": [
+          [
+            29,
+            "/example"
+          ]
+        ],
+        "needed": [
+          "example"
+        ],
+        "raw_example": 1
+      },
+      "case": "suffix_alias",
+      "--shrink-rpath": {
+        "sha256": "8d3f3f6cbe80216b4629b3aceb5203fb0c440454ebcc68c47b6e431f9c219dee",
+        "size": 133217,
+        "root": 130080,
+        "extent": 432,
+        "count": 26,
+        "paths": [
+          [
+            29,
+            ""
+          ]
+        ],
+        "needed": [
+          "example"
+        ],
+        "raw_example": 1
+      },
+      "--remove-rpath": {
+        "sha256": "fbb6a85f5fab9ddf8462005cf8b66ee34803d1de971b2744b3b8566e641fb3e8",
+        "size": 71216,
+        "root": 130080,
+        "extent": 432,
+        "count": 25,
+        "paths": [],
+        "needed": [
+          "example"
+        ],
+        "raw_example": 1
+      }
+    }
+  ]
+}

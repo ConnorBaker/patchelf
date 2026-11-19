@@ -1,0 +1,217 @@
+/tmp/patchelf-typed-unified-cost-egfds55f/GapInsertionSuccess-7sno5vg8/GapInsertionSuccess.lean:176:92: error: unsolved goals
+source : Buffer
+before : DirectBoundary.Boundary source
+mode : RequestedEffects.PathMode
+path : Text
+rx rw relro dyn : Program
+ri wi li di sym got sectionSym poolSectionSym : ℕ
+reuse : Bool
+conditions :
+  PlacementConditions reuse source before mode path rx rw relro dyn ri wi li di sym got sectionSym poolSectionSym
+oldWidth : before.image.dynamic.pool.size < 256 ^ 8
+prepared : { edited // PreparedPathMeaning before (some (mode, path)) edited }
+preparedEq : preparePath before (some (mode, path)) = Except.ok prepared
+poolSizeEq : (↑prepared).pool.bytes.size = requestedPoolSize before mode path
+dynSizeEq : ((↑prepared).dynamicPlans.length + 1) * 16 = requestedDynamicSize before mode path
+poolOff : ℕ := ↑rx.offset + ↑rx.fileSize
+poolVA : ℕ := ↑rx.address + ↑rx.fileSize
+poolSize : ℕ := (↑prepared).pool.bytes.size
+dynSize : ℕ := ((↑prepared).dynamicPlans.length + 1) * 16
+backing : ℕ := sourceBacking reuse source before mode path rw relro wi li
+dynOff : ℕ := ↑rw.offset - backing
+dynVA : ℕ := ↑rw.address - backing
+locations : Object → Location :=
+  fun x =>
+    match x with
+    | Object.pool => { offset := poolOff, address := poolVA, size := poolSize, count := 0 }
+    | Object.dynamic =>
+      { offset := dynOff, address := dynVA, size := dynSize, count := (↑prepared).dynamicPlans.length }
+    | Object.programs =>
+      { offset := ↑before.image.header.phoff, address := 0, size := before.image.programs.length * 56,
+        count := before.image.programs.length }
+    | Object.sections =>
+      { offset := ↑before.image.header.shoff, address := 0, size := before.image.sections.rows.length * 64,
+        count := before.image.sections.rows.length }
+    | Object.versions => { offset := 0, address := 0, size := 0, count := 0 }
+allocation : Allocation :=
+  { locations := locations, start := 0, virtualStart := 0, end_ := source.size, oldDynamic := dyn }
+component : TerminatedDynamic before (↑prepared).pool (↑prepared).dynamicPlans (pathReferenceValue allocation before)
+rendered : terminatedPathDynamic allocation before ↑prepared = Except.ok component
+assignments : List (ℕ × ℕ) :=
+  patchesWithBacking before.image rx rw relro ri wi li di sym got sectionSym poolSectionSym poolOff poolVA poolSize
+    dynOff dynVA dynSize backing
+fields : List (Assignment source.size)
+fieldsEq :
+  List.mapM
+      (fun x =>
+        match if decide (x.2 < 2 ^ 64) = true then Except.ok () else throw "word overflow" with
+        | Except.error err => Except.error err
+        | Except.ok v => wireDemand source.size x.1 8 ((scalar64 before.image.order).symm (UInt64.ofNat x.2)))
+      (patchesWithBacking before.image rx rw relro ri wi li di sym got sectionSym poolSectionSym
+        (↑rx.offset + ↑rx.fileSize) (↑rx.address + ↑rx.fileSize) (↑prepared).pool.bytes.size (↑rw.offset - backing)
+        (↑rw.address - backing) (((↑prepared).dynamicPlans.length + 1) * 16) backing) =
+    Except.ok fields
+gapFits : ∀ (off width : ℕ), freeGap source before.image off width = true → off + width ≤ source.size
+gaps :
+  freeGap source before.image (↑rx.offset + ↑rx.fileSize) (requestedPoolSize before mode path) = true ∧
+    freeGap source before.image (↑rw.offset - sourceBacking reuse source before mode path rw relro wi li)
+        (sourceBacking reuse source before mode path rw relro wi li) =
+      true
+offsetBound : backing ≤ ↑rw.offset
+interiorBound :
+  requestedDynamicSize before mode path - backing ≤
+    prefixSlack source before.image rw relro wi li (requestedDynamicSize before mode path)
+dynFits : dynOff + dynSize ≤ source.size
+poolFits : poolOff + poolSize ≤ source.size
+count : component.wireRows.length = (↑prepared).dynamicPlans.length + 1
+rows : List (Assignment source.size)
+rowsEq :
+  rowDemands source.size before.image.order (FormatSpec.dynamic Class.elf64) (↑rw.offset - backing) component.wireRows =
+    Except.ok rows
+poolEq :
+  (wireDemand source.size (↑rx.offset + ↑rx.fileSize) (↑prepared).pool.bytes.size fun i => (↑prepared).pool.bytes[↑i]) =
+    Except.ok
+      { width := (↑prepared).pool.bytes.size, field := { offset := ↑rx.offset + ↑rx.fileSize, fits := poolFits },
+        value := fun i => (↑prepared).pool.bytes[↑i] }
+prefixBounds :
+  (decide (before.image.dynamic.pool.size ≤ (↑prepared).pool.bytes.size) &&
+      decide (before.image.dynamic.pool.offset + before.image.dynamic.pool.size ≤ source.size)) =
+    true
+prefixBytes :
+  ((List.range before.image.dynamic.pool.size).all fun i =>
+      (↑prepared).pool.bytes[i]! == source.byte (before.image.dynamic.pool.offset + i)) =
+    true
+aligned :
+  reuse = true →
+    (SectionVersions.field before.image.layout.sectionRow Slot.alignment == 0 ||
+        2 ^ (SectionVersions.field before.image.layout.sectionRow Slot.alignment).log2 ==
+          SectionVersions.field before.image.layout.sectionRow Slot.alignment) =
+      true
+budget :
+  reuse = true → sourceBacking reuse source before mode path rw relro wi li ≤ requestedDynamicSize before mode path
+controls :
+  0 < requestedDynamicSize before mode path - sourceBacking reuse source before mode path rw relro wi li →
+    ((patchesWithBacking before.image rx rw relro ri wi li di sym got sectionSym poolSectionSym
+            (↑rx.offset + ↑rx.fileSize) (↑rx.address + ↑rx.fileSize) (requestedPoolSize before mode path)
+            (↑rw.offset - sourceBacking reuse source before mode path rw relro wi li)
+            (↑rw.address - sourceBacking reuse source before mode path rw relro wi li)
+            (requestedDynamicSize before mode path) (sourceBacking reuse source before mode path rw relro wi li)).all
+        fun pair =>
+        apart (↑rw.offset)
+          (requestedDynamicSize before mode path - sourceBacking reuse source before mode path rw relro wi li) pair.1
+          8) =
+      true
+chooseBacking :
+  backingFor reuse source before.image rw relro wi li (((↑prepared).dynamicPlans.length + 1) * 16) = backing
+bounded : reuse = true → backing ≤ dynSize
+alignedOk :
+  (!reuse ||
+      (SectionVersions.field before.image.layout.sectionRow Slot.alignment == 0 ||
+        2 ^ (SectionVersions.field before.image.layout.sectionRow Slot.alignment).log2 ==
+          SectionVersions.field before.image.layout.sectionRow Slot.alignment)) =
+    true
+budgetOk : (!reuse || decide (backing ≤ ((↑prepared).dynamicPlans.length + 1) * 16)) = true
+controlsOk :
+  (((↑prepared).dynamicPlans.length + 1) * 16 - backing == 0 ||
+      (patchesWithBacking before.image rx rw relro ri wi li di sym got sectionSym poolSectionSym
+            (↑rx.offset + ↑rx.fileSize) (↑rx.address + ↑rx.fileSize) (↑prepared).pool.bytes.size (↑rw.offset - backing)
+            (↑rw.address - backing) (((↑prepared).dynamicPlans.length + 1) * 16) backing).all
+        fun pair => apart (↑rw.offset) (((↑prepared).dynamicPlans.length + 1) * 16 - backing) pair.1 8) =
+    true
+affine :
+  (↑rx.fileSize == ↑rx.memorySize && decide (↑rw.offset ≥ backing) && decide (↑rw.address ≥ backing) &&
+            decide (↑rw.physicalAddress ≥ backing) &&
+          ↑relro.offset == ↑rw.offset &&
+        ↑relro.address == ↑rw.address &&
+      ↑relro.physicalAddress == ↑rw.physicalAddress) =
+    true
+free :
+  (freeGap source before.image (↑rx.offset + ↑rx.fileSize) (↑prepared).pool.bytes.size &&
+      freeGap source before.image (↑rw.offset - backing) backing) =
+    true
+separate :
+  (apart (↑rx.offset + ↑rx.fileSize) (↑prepared).pool.bytes.size (↑rw.offset - backing)
+        (((↑prepared).dynamicPlans.length + 1) * 16) &&
+      apart (↑rx.address + ↑rx.fileSize) (↑prepared).pool.bytes.size (↑rw.address - backing)
+        (((↑prepared).dynamicPlans.length + 1) * 16)) =
+    true
+files :
+  (before.image.programs.all fun p =>
+      apart (↑rx.offset + ↑rx.fileSize) (↑prepared).pool.bytes.size ↑p.offset ↑p.fileSize &&
+        if 0 < ((↑prepared).dynamicPlans.length + 1) * 16 - backing then
+          p == rw || p == relro ||
+            apart (↑rw.offset - backing) (((↑prepared).dynamicPlans.length + 1) * 16) ↑p.offset ↑p.fileSize
+        else apart (↑rw.offset - backing) (((↑prepared).dynamicPlans.length + 1) * 16) ↑p.offset ↑p.fileSize) =
+    true
+memory :
+  (before.image.programs.all fun p =>
+      ↑p.kind != 1 ||
+        apart (↑rx.address + ↑rx.fileSize) (↑prepared).pool.bytes.size ↑p.address ↑p.memorySize &&
+          if 0 < ((↑prepared).dynamicPlans.length + 1) * 16 - backing then
+            p == rw ||
+              apart (↑rw.address - backing) (((↑prepared).dynamicPlans.length + 1) * 16) ↑p.address ↑p.memorySize
+          else apart (↑rw.address - backing) (((↑prepared).dynamicPlans.length + 1) * 16) ↑p.address ↑p.memorySize) =
+    true
+rawBacking : ℕ := backingFor reuse source before.image rw relro wi li dynSize
+actualAlloc :
+  insertionAllocation before.image dyn source.size
+      { offset := poolOff, address := poolVA, size := poolSize, count := 0 }
+      { offset := ↑rw.offset - rawBacking, address := ↑rw.address - rawBacking, size := dynSize,
+        count := (↑prepared).dynamicPlans.length } =
+    allocation
+⊢ (match
+      List.mapM
+        (fun x =>
+          match if decide (x.2 < 2 ^ 64) = true then Except.ok () else throw "word overflow" with
+          | Except.error err => Except.error err
+          | Except.ok v =>
+            if decide (x.1 + 8 ≤ source.size) = true then Except.ok ()
+            else throw "allocated row exceeds complete output extent")
+        (patchesWithBacking before.image rx rw relro ri wi li di sym got sectionSym poolSectionSym
+          (↑rx.offset + ↑rx.fileSize) (↑rx.address + ↑rx.fileSize) (↑prepared).pool.bytes.size (↑rw.offset - backing)
+          (↑rw.address - backing) (((↑prepared).dynamicPlans.length + 1) * 16) backing) with
+    | Except.error err => Except.error err
+    | Except.ok v =>
+      match
+        List.mapM (fun x => wireDemand source.size x.1 8 ((scalar64 before.image.order).symm (UInt64.ofNat x.2)))
+          (List.drop 17
+            (patchesWithBacking before.image rx rw relro ri wi li di sym got sectionSym poolSectionSym
+              (↑rx.offset + ↑rx.fileSize) (↑rx.address + ↑rx.fileSize) (↑prepared).pool.bytes.size
+              (↑rw.offset - backing) (↑rw.address - backing) (((↑prepared).dynamicPlans.length + 1) * 16) backing)) with
+      | Except.error err => Except.error err
+      | Except.ok v =>
+        match Except.ok rows with
+        | Except.error err => Except.error err
+        | Except.ok v_1 =>
+          match
+            Except.ok
+              { width := (↑prepared).pool.bytes.size,
+                field := { offset := ↑rx.offset + ↑rx.fileSize, fits := poolFits },
+                value := fun i => (↑prepared).pool.bytes[↑i] } with
+          | Except.error err => Except.error err
+          | Except.ok v_2 =>
+            match
+              GapProgramAction.rows rx rw relro ri wi li di (↑prepared).pool.bytes.size
+                (((↑prepared).dynamicPlans.length + 1) * 16) backing before.image.programs with
+            | Except.error err => Except.error err
+            | Except.ok v_3 =>
+              match
+                rowDemands source.size before.image.order (program Class.elf64) (↑before.image.header.phoff)
+                  (List.map (⇑(programValuesEquiv Class.elf64).symm) v_3) with
+              | Except.error err => Except.error err
+              | Except.ok v_4 => Except.ok (eagerBuffer (v_4 ++ v ++ v_1 ++ [v_2]) fun i => source.byte ↑i)) =
+    Except.ok
+      (eagerBuffer
+        (fields ++ rows ++
+          [{ width := poolSize, field := { offset := poolOff, fits := poolFits },
+              value := fun i => (↑prepared).pool.bytes[↑i] }])
+        fun i => source.byte ↑i)
+/tmp/patchelf-typed-unified-cost-egfds55f/GapInsertionSuccess-7sno5vg8/GapInsertionSuccess.lean:300:13: warning: This simp argument is unused:
+  fieldsEq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+
+/tmp/patchelf-typed-unified-cost-egfds55f/GapInsertionSuccess-7sno5vg8

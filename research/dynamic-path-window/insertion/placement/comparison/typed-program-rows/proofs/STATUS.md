@@ -1,0 +1,1 @@
+Frozen owner-built sources for the raw-success and conditional materialization bridge. Independent source-consistent verification is in progress. construct_success is source-qualified raw construction success; construct_eq_of_prefix still has an internal row-action equation, not a permitted extra source guard. No whole checked source-usefulness or proof retirement is claimed.

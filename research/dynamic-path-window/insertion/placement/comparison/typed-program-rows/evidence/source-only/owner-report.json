@@ -1,0 +1,71 @@
+[
+  {
+    "label": "ordinary",
+    "source": "/tmp/patchelf-mapped-publication-jzwhtwq1/candidate-bundle/original-no-spare.elf",
+    "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "request": {
+      "mode": "runpath",
+      "utf8_hex": "7878787878787878"
+    },
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-source-suffix-probe-fr4y71nw/source/SourceSuffixMain.lean",
+      "/tmp/patchelf-mapped-publication-jzwhtwq1/candidate-bundle/original-no-spare.elf",
+      "xxxxxxxx"
+    ],
+    "exit": 0,
+    "stdout": "source-only;post=10;dynamic=27;pht=7;backing=432;header=true;columns=true\n",
+    "stderr": "",
+    "seconds": 3.063058791914955
+  },
+  {
+    "label": "stack-paddr",
+    "source": "/tmp/patchelf-typed-alias-refutation-0kfojmhc/source-got-stack-paddr.elf",
+    "source_sha256": "282a9ce713f1bcbe91c149c1f7226cd4d034ff377ea1e89b8bb62abbbcc31cf0",
+    "request": {
+      "mode": "runpath",
+      "utf8_hex": "7878787878787878"
+    },
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-source-suffix-probe-fr4y71nw/source/SourceSuffixMain.lean",
+      "/tmp/patchelf-typed-alias-refutation-0kfojmhc/source-got-stack-paddr.elf",
+      "xxxxxxxx"
+    ],
+    "exit": 0,
+    "stdout": "source-only;post=10;dynamic=27;pht=7;backing=432;header=true;columns=true\n",
+    "stderr": "",
+    "seconds": 3.0815995250595734
+  },
+  {
+    "label": "equal-dynamic-address",
+    "source": "/tmp/patchelf-selected-condition-controls-6kdig9nm/source-got-dynamic-address.elf",
+    "source_sha256": "1e0dd8c6cc611ee522b81630c801c9dddaf02039a4a39453469ab8e1b7a13e0c",
+    "request": {
+      "mode": "runpath",
+      "utf8_hex": "7878787878787878"
+    },
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-source-suffix-probe-fr4y71nw/source/SourceSuffixMain.lean",
+      "/tmp/patchelf-selected-condition-controls-6kdig9nm/source-got-dynamic-address.elf",
+      "xxxxxxxx"
+    ],
+    "exit": 0,
+    "stdout": "source-only;post=10;dynamic=27;pht=7;backing=432;header=true;columns=true\n",
+    "stderr": "",
+    "seconds": 3.0513430719729513
+  }
+]

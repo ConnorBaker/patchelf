@@ -1,0 +1,27 @@
+# Independent source-cost review
+
+The same-API replacement costs and the additive comparison proof costs answer different questions. Unified replacement adds 42 physical lines; the named-suffix ablation adds 43. Neither retires an existing proof. The original `GapInsertionSuccess` script fails on the replacement schedule, preserved as a failed adaptation attempt rather than a semantic counterexample.
+
+The current frozen additive primary has eight files and 474 physical/453 nonblank lines: runtime action and checked wrapper 157/148, drivers 40/38, and four source-success/conditional-equality proofs 277/267. The `ConstructorPrefixBridge` actual import cone is 140 modules/16367 physical/14824 nonblank. Adding both drivers produces 142/16407/14862. This includes the retained original `GapInsertionSuccess` cone (114/14689/13299). These are source counts, including erased proofs, not executable sizes. Exact source pins, memberships and counts are in endpoint-cost-final.json.
+
+`construct_success` establishes raw construction success from the old PlacementConditions. It does not assume target success or byte equality. `construct_eq_of_prefix` still requires that the actual row action returns the denotation of the first seventeen scalar writes. Thus the new source-success theorem is established, while unconditional whole-buffer equivalence, full useful checked-certifier success and complete consumer/protection equivalence remain open. The existing ProtectionReadback comparison cone is 162/17883/16241; it is external retained proof context, not retirement and not yet an instantiated new endpoint.
+
+Additional structural research is separately inventoried in research-cost-final.json. Four compiled helpers total 198/178. The current two draft snapshots add 108/101, and their lane-lookup dependency adds 27/23. These are not dependencies of raw source success. Optional library and historical custom-recursion overlap laws/controls are separately classified and are not added together as if both were necessary implementation. Structural drafts can change; these are immutable audit snapshots, not final selected proofs.
+
+The abstraction saving that fails the whole-endpoint test is replacing a 42-line column module by a 31-line library-based variant: the actual current structural chain still imports the original RowsWireColumns. The smaller optional variant gives no live retirement until the real clients migrate. Likewise conditional byte bridges do not retire scalar consumer/protection proofs merely because their schemas are shared.
+
+Decision boundary: use the scalar-prefix equality as a discrimination control if its remaining actual-action adapter is short. If completing it reconstructs the scalar mask/projection implementation, derive the requested consumer and protection observations directly from the typed table semantics instead. Relocation denotation does not require matching scalar bookkeeping. Runtime source already grows in both replacement variants; total architecture concision remains unestablished until real proof/consumer retirement is demonstrated.
+
+Documentation check: the packaged five-file 272-line total is a valid historical interim, not the current whole primary. The packaged statement that no source-useful typed constructor theorem exists is now stale: raw source success exists, full useful certifier acceptance does not. Source freeze is no longer pending for the frozen primary four proof modules. Independent verification status remains a separate owner/verifier result and is not asserted by this cost audit. The package owner has these corrections; this reviewer did not edit shared documents.
+
+Verification: independently reread/rehashed 21 selected new/research snapshots and recomputed physical/nonblank counts. Parsed actual project imports determine cones. No kernel build was performed by the cost auditor. All historical failed attempts remain outside selected totals, with no retirement credit.
+
+## Explicit verified-reader and control successor
+
+endpoint-cost-with-reader.json additionally includes the actual prefix-reader theorem TypedProgramReadback: nine primary files total 513 physical/491 nonblank. Four independent diagnostic/protection files add 303/290; all thirteen selected new files total 816/781. They are reported separately because the raw-source-success endpoint does not import them. The actual prefix reader proves readPrograms immediately after the typed PHT prefix, before later body writes; it is not final emitted PHT readback.
+
+The final structural adapter attempt stopped at the default heartbeat bound. research-cost-stopped.json replaces the earlier draft inventory: RowsPriority compiles only the lane definition and address correspondence; its separate field theorem remains uncompiled. This supports stopping the scalar-equivalence campaign, not claiming an instantiated equivalence or proof retirement.
+
+## Retained-control classification correction
+
+The thirteen-file supplemental selection is not thirteen new files. SourceProtection and PresealOwner exactly match existing external baseline comparison sources (225 physical/213 nonblank), so genuinely new primary plus diagnostics is 591/568 across eleven files. The primary nine-file 513/491 total is unchanged. endpoint-cost-with-reader-corrected.json and retained-control-classification-incident.json preserve and correct this F6 classification mistake. The later dcd8 constructor source and forthcoming direct consumer remain separate successors, not silently covered by these frozen costs.

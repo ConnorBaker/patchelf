@@ -1,0 +1,159 @@
+{
+  "sdk": "b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a",
+  "mathlib": "25af27fb7047bced697eba2c9c7932584be12c21",
+  "project_modules": {
+    "FinalWriter": {
+      "sha256": "337686e46a5b9bd70f8e732b33a200e15cd191bf863b4126c841d9f09bc27928",
+      "file_physical_nonblank": [
+        90,
+        78
+      ],
+      "project_cone_modules_physical_nonblank": [
+        91,
+        11684,
+        10470
+      ],
+      "owned_standard": 24,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "FinalWriterControl": {
+      "sha256": "d33de778d8d7953cbe46007210f1765a7711179de27a7e59bc52ae841bd29754",
+      "file_physical_nonblank": [
+        51,
+        44
+      ],
+      "project_cone_modules_physical_nonblank": [
+        92,
+        11735,
+        10514
+      ],
+      "owned_standard": 14,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "RowsWireColumns": {
+      "sha256": "6bf3d7ca6e4d5ddd145e115f074c62991c56d6878c7d46113fc7247e36c93df8",
+      "file_physical_nonblank": [
+        42,
+        38
+      ],
+      "project_cone_modules_physical_nonblank": [
+        111,
+        13437,
+        12115
+      ],
+      "owned_standard": 12,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "StdFinalWriter": {
+      "sha256": "3c2d4c54cd57439387d6648886dd79f8158321bb2b6e47d84ff314fd7e81665c",
+      "file_physical_nonblank": [
+        88,
+        76
+      ],
+      "project_cone_modules_physical_nonblank": [
+        91,
+        11682,
+        10468
+      ],
+      "owned_standard": 19,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "StdFinalWriterControl": {
+      "sha256": "04693a7b1b4d093206a5ce9d47df1109d56da34cef08b2376152c5dd5bb97275",
+      "file_physical_nonblank": [
+        51,
+        44
+      ],
+      "project_cone_modules_physical_nonblank": [
+        92,
+        11733,
+        10512
+      ],
+      "owned_standard": 17,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "StdWireColumns": {
+      "sha256": "b3657a8add2d3d289913de4ddfcbf104a208a329fd9d7c451036c23b780360bd",
+      "file_physical_nonblank": [
+        31,
+        27
+      ],
+      "project_cone_modules_physical_nonblank": [
+        111,
+        13426,
+        12104
+      ],
+      "owned_standard": 6,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "SelectorControl": {
+      "sha256": "ad486bfc74ad2167168971d74802a85dc368fdf67d46c096855a07f047b75c61",
+      "file_physical_nonblank": [
+        7,
+        7
+      ],
+      "project_cone_modules_physical_nonblank": [
+        93,
+        11740,
+        10519
+      ],
+      "owned_standard": 1,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  },
+  "library": {
+    "src/Init/Data/List/Basic.lean": {
+      "sha256": "566e74dd5c3e72b2111af000b8bd1552f1aaffe29be317ba01bc91c9e5b55293",
+      "link": "https://github.com/leanprover/lean4/blob/b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a/src/Init/Data/List/Basic.lean"
+    },
+    "src/Init/Data/List/Impl.lean": {
+      "sha256": "bb7570239a6aba62a513a791dbeea72a0c3fc721b90ddfa9d959350ab6a8bbb8",
+      "link": "https://github.com/leanprover/lean4/blob/b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a/src/Init/Data/List/Impl.lean"
+    },
+    "src/Init/Data/Option/Lemmas.lean": {
+      "sha256": "07352a5ba0376bb4b37f5cae891a4df439666cbd63aecd1abc00f7cfebee2586",
+      "link": "https://github.com/leanprover/lean4/blob/b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a/src/Init/Data/Option/Lemmas.lean"
+    },
+    "src/Init/Tactics.lean": {
+      "sha256": "982d2602ee1aee72783522e02387e5301f612b71e80234892d45994c0a041e16",
+      "link": "https://github.com/leanprover/lean4/blob/b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a/src/Init/Tactics.lean"
+    },
+    "Mathlib/Logic/Equiv/Fin/Basic.lean": {
+      "sha256": "d1ed7bc04afb2ec0856290b175c9142b2a6c3a223c3421b15a4e49a13f825930",
+      "link": "https://github.com/leanprover-community/mathlib4/blob/25af27fb7047bced697eba2c9c7932584be12c21/Mathlib/Logic/Equiv/Fin/Basic.lean"
+    },
+    "Mathlib/Tactic/FinCases.lean": {
+      "sha256": "6e7169614b2cf5eccb0f2a520d2f36030ed5384b633277b61b54a5e9dc490ac0",
+      "link": "https://github.com/leanprover-community/mathlib4/blob/25af27fb7047bced697eba2c9c7932584be12c21/Mathlib/Tactic/FinCases.lean"
+    }
+  },
+  "measurement": "project import closure over selected frozen sources, excludes SDK and package imports; order modules, physical, nonblank",
+  "comparison": "The variants replace their same-name logical declarations and cannot be imported alongside the originals."
+}

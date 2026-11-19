@@ -1,0 +1,12 @@
+{
+  "status": "preserved_failed_harness_expectation",
+  "actual_tool_session": 56970,
+  "initial_script_sha256": "3328539483c399d69e1487831a49d78f58a6c4ea07f12f8932020df17a74dc14",
+  "expected": "source-only;post=10;dynamic=27;pht=10;backing=432;header=true;columns=true\n",
+  "actual_stdout": "source-only;post=10;dynamic=27;pht=7;backing=432;header=true;columns=true\n",
+  "actual_exit": 0,
+  "harness_exit": 1,
+  "case": "ordinary",
+  "cause": "Verifier guessed PHT count10 instead of reading source/header and frozen owner stdout. Exact source header independently confirms phnum7. No Lean/source/runtime failure.",
+  "correction": "Use exact pinned count7 in expectedstdout; preserve initial script and incident; rerun portable harness with no source recompile."
+}

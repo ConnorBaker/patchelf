@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+    "env",
+    "lean",
+    "-DmaxHeartbeats=200000",
+    "--run",
+    "/tmp/patchelf-protected-placement-AABXjIzN/PresealProbe.lean",
+    "/tmp/patchelf-typed-alias-refutation-0kfojmhc/source-got-stack-paddr.elf",
+    "xxxxxxxx"
+  ],
+  "exit": 0,
+  "stdout": "allSourcePremises=true;placement=true;loadCompatible=true;headerKept=true;rwFlagCompatible=true;dynFlagCompatible=true;oldDynFlags=6;newDynFlags=6;ownerFlags=6;sourceContext=ok;targetContext=ok\n",
+  "stderr": ""
+}

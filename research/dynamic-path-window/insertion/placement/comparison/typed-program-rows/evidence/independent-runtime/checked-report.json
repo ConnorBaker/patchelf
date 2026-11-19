@@ -1,0 +1,213 @@
+{
+  "status": "pass",
+  "cases": [
+    {
+      "name": "0-original-runpath",
+      "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "mode": "runpath",
+      "text": "/example",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "14ed6d1ce4c33f48ed9c0afe6dfe567b3cbb21ec07835fa9b951132ac3beb24e"
+    },
+    {
+      "name": "1-original-roundtrip",
+      "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "mode": "roundtrip",
+      "text": "/example",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "ce3e247aa6c83117e1b43f0bf13e759f70e96f758cbb87f19805e16ef2a230ac"
+    },
+    {
+      "name": "2-original-rpath",
+      "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "mode": "rpath",
+      "text": "/new",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "214932df389d9f52d530c4cd4c350568e83b54e2501ec890088dbcdef72c5d41"
+    },
+    {
+      "name": "3-original-runpath",
+      "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "mode": "runpath",
+      "text": "",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "c7b1b35fde2d4722d619512d8d41de454864d6badb3bb5ee980f4731c8528eb4"
+    },
+    {
+      "name": "4-original-runpath",
+      "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "mode": "runpath",
+      "text": "shared",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "92e89542b0aed9cd2b74f48fcc56fc869f3bff84ee2f5eddcf4fed5e025c1795"
+    },
+    {
+      "name": "5-empty-section-roundtrip",
+      "input_sha256": "de9094c0b8981bbb33ac1e8ee5a8ce86a3d9f9e5b36486252e7008b9739173a5",
+      "mode": "roundtrip",
+      "text": "/example",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "60690c270ad5bc2d5c420860e46f497c2459a98c0db6f4e0ad778ed9518df322"
+    },
+    {
+      "name": "6-occupied-runpath",
+      "input_sha256": "a51a232b400cd6e96171b87580fe2b4b0d6ab5588eb13c871c8e9e6666d18a49",
+      "mode": "runpath",
+      "text": "/example",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: unclaimed zero gaps unavailable\n"
+    },
+    {
+      "name": "7-watch-is-got-runpath",
+      "input_sha256": "25d251b318e806f769fa4e9c9a1d3dacf9ef8f9f02df2d9ff60e8b99cc06f09f",
+      "mode": "runpath",
+      "text": "/example",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: changed requested meaning or retained observation\n"
+    },
+    {
+      "name": "8-code-header-runpath",
+      "input_sha256": "29c7d2f900b6dc1829668f3b1a03603ae077c6cc4226521ea8252141d9d5d60e",
+      "mode": "runpath",
+      "text": "/example",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: changed requested meaning or retained observation\n"
+    },
+    {
+      "name": "9-source-page-boundary-runpath",
+      "input_sha256": "1e0f4fea8cdc62c1176bc5640b03b3eb152b2e9135afca1b37e6adb9dbe56ce2",
+      "mode": "runpath",
+      "text": "xxxxxxxx",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "68d51dd1a5e1e7f6ca5a71ccc5c05cf8034bc5929f8117876035bb18d3887a31"
+    },
+    {
+      "name": "10-source-page-boundary-roundtrip",
+      "input_sha256": "1e0f4fea8cdc62c1176bc5640b03b3eb152b2e9135afca1b37e6adb9dbe56ce2",
+      "mode": "roundtrip",
+      "text": "xxxxxxxx",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "d3a69b0683c623ab1cd3d5e791da789c08b045c0531cda4ca0c693e88afd9c21"
+    },
+    {
+      "name": "11-partial-source-runpath",
+      "input_sha256": "4429b8adeeefc2c0f42bfdf41a29fb4592397786b3e5650e6a219e9490f7fa4e",
+      "mode": "runpath",
+      "text": "xxxxxxxx",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "d2d1465fa34e37dd96c22c840624572507fdb1eab15bc2b1464bc6545feee5bd"
+    },
+    {
+      "name": "12-partial-source-roundtrip",
+      "input_sha256": "4429b8adeeefc2c0f42bfdf41a29fb4592397786b3e5650e6a219e9490f7fa4e",
+      "mode": "roundtrip",
+      "text": "xxxxxxxx",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "60d02935c1332b5b6f986610a256e9a95d140625e17b0114460a7da6572f70c1"
+    },
+    {
+      "name": "13-threshold-pass-runpath",
+      "input_sha256": "1973b3a84073f22bf38323b3153f0984be5388c2c1ebe3d6b983cf08482034d6",
+      "mode": "runpath",
+      "text": "xxxxxxxx",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "a541186ca71a43c5c5c6ce2142381e8a1d0644d1a5c86f664a5fdd40bfe50cf0"
+    },
+    {
+      "name": "14-threshold-fail-runpath",
+      "input_sha256": "1e5bd916c0e280720e542cb17bcc32e94c29f27080b242ee5c7b608346681655",
+      "mode": "runpath",
+      "text": "xxxxxxxx",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: changed requested meaning or retained observation\n"
+    },
+    {
+      "name": "alignment-source-runpath",
+      "input_sha256": "b1d86d9cde1701344566b6a66debae6beb0b8c5785b9b7958a357d807625aa92",
+      "mode": "runpath",
+      "text": "xxxxxxxx",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "a5d0a83eeb8c46e4b10d746d701a8b0c21386a62f955742193ce725a16f93f57"
+    },
+    {
+      "name": "q16-original-source-runpath",
+      "input_sha256": "2cddf18ad18daf3ffdde51992bb721ec12dd6720afc1c1dcb285807f91e5e8e4",
+      "mode": "runpath",
+      "text": "xxxxxxxx",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "0cb0837277eee38d40180a5eda79d8ec9ec20d14de2de714256e4a4c6950e70b"
+    },
+    {
+      "name": "q32-original-source-runpath",
+      "input_sha256": "e399639aae648aea50405788884812a7c60d54ba519f68bb955b0d4c48da39d3",
+      "mode": "runpath",
+      "text": "xxxxxxxx",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "90deeb8288c5e5fd51df6d4b25ee39de65744303b2097880a3603ee6eb2ce043"
+    },
+    {
+      "name": "q32-original-source-roundtrip",
+      "input_sha256": "e399639aae648aea50405788884812a7c60d54ba519f68bb955b0d4c48da39d3",
+      "mode": "roundtrip",
+      "text": "xxxxxxxx",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "94f248b20e1d511e31d7c597fbefe74c69d5870166441e7d4a91dd2d9ec61214"
+    },
+    {
+      "name": "bad-pool-declaration-runpath",
+      "input_sha256": "b31fd0c07ab79d31725588a2e5ec5a7e810dd8e30bb4a8fb72b4a2a2a9f11cf5",
+      "mode": "runpath",
+      "text": "xxxxxxxx",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: invalid ELF section or DYNAMIC alignment\n"
+    },
+    {
+      "name": "pool-alignment-odd-rx",
+      "input_sha256": "9bd05b4b9e7b0c59586681065f2370753b572fcbafcd05ef6d6c45c3bc5b51d1",
+      "mode": "runpath",
+      "text": "/example",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: invalid ELF section or DYNAMIC alignment\n"
+    }
+  ],
+  "typed_driver_sha256": "79395399a541ba21de029eeabcc8689f1faa66d7ee55fbba51388a7705d65c7e",
+  "parent_manifest_sha256": "048d1a3bb190efe2ed1aa97bc2a93ecd0eebb4bcfcc9a81c6458a17f042fd070",
+  "call_path": "TypedRunInsertion.main -> TypedGapInsertion.realize or roundTrip -> step -> actual typed constructor -> actual readBoundary and existing certify",
+  "scope": "21 pinned existing public CLI controls; no universal success/equivalence claim"
+}

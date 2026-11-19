@@ -1,0 +1,761 @@
+{
+  "status": "parent185_git_archive_and_artifacts_verified",
+  "head": "01239437b63ac5d4aa91f0362f76a7183b7ce388",
+  "parent_manifest_sha256": "048d1a3bb190efe2ed1aa97bc2a93ecd0eebb4bcfcc9a81c6458a17f042fd070",
+  "parent_bundle": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle",
+  "parent_build": "/tmp/patchelf-page-proof-publication-9sisxiim/successor-sg7zsdfh",
+  "selected": 185,
+  "owned": 7441,
+  "tracked_source_checks": {
+    "FixedRootRemoval": {
+      "file": "research/dynamic-path-window/FixedRootRemoval.lean",
+      "matches": true
+    },
+    "PathWindowEdit": {
+      "file": "research/dynamic-path-window/PathWindowEdit.lean",
+      "matches": true
+    },
+    "GapInsertion": {
+      "file": "research/dynamic-path-window/insertion/GapInsertion.lean",
+      "matches": true
+    },
+    "SeparatedBacking": {
+      "file": "research/dynamic-path-window/backing/SeparatedBacking.lean",
+      "matches": true
+    },
+    "IsolatedLoad": {
+      "file": "research/dynamic-path-window/backing/IsolatedLoad.lean",
+      "matches": true
+    },
+    "BackingPlan": {
+      "file": "research/dynamic-path-window/backing/BackingPlan.lean",
+      "matches": true
+    },
+    "PreparedRemoval": {
+      "file": "research/dynamic-path-window/backing/PreparedRemoval.lean",
+      "matches": true
+    },
+    "GlibcPHTObserver": {
+      "file": "research/dynamic-path-window/backing/GlibcPHTObserver.lean",
+      "matches": true
+    },
+    "CongruentPlacement": {
+      "file": "research/dynamic-path-window/backing/CongruentPlacement.lean",
+      "matches": true
+    },
+    "AfterHeaderPage": {
+      "file": "research/dynamic-path-window/backing/AfterHeaderPage.lean",
+      "matches": true
+    },
+    "ScopedBackingRemoval": {
+      "file": "research/dynamic-path-window/backing/ScopedBackingRemoval.lean",
+      "matches": true
+    },
+    "ObservedRemoval": {
+      "file": "research/dynamic-path-window/backing/ObservedRemoval.lean",
+      "matches": true
+    },
+    "InsertionViews": {
+      "file": "research/dynamic-path-window/insertion/InsertionViews.lean",
+      "matches": true
+    },
+    "InsertionContext": {
+      "file": "research/dynamic-path-window/insertion/InsertionContext.lean",
+      "matches": true
+    },
+    "GNURoleQuery": {
+      "file": "research/dynamic-path-window/insertion/GNURoleQuery.lean",
+      "matches": true
+    },
+    "InsertionInverse": {
+      "file": "research/dynamic-path-window/insertion/InsertionInverse.lean",
+      "matches": true
+    },
+    "CheckedGapInsertion": {
+      "file": "research/dynamic-path-window/insertion/CheckedGapInsertion.lean",
+      "matches": true
+    },
+    "RunInsertion": {
+      "file": "research/dynamic-path-window/insertion/RunInsertion.lean",
+      "matches": true
+    },
+    "TightInsertionObstruction": {
+      "file": "research/dynamic-path-window/insertion/TightInsertionObstruction.lean",
+      "matches": true
+    },
+    "ProgramBytePrefix": {
+      "file": "research/dynamic-path-window/insertion/ProgramBytePrefix.lean",
+      "matches": true
+    },
+    "SourceProgramReadback": {
+      "file": "research/dynamic-path-window/backing/selection/SourceProgramReadback.lean",
+      "matches": true
+    },
+    "OrderedDynamicDecode": {
+      "file": "research/dynamic-path-window/backing/selection/association/OrderedDynamicDecode.lean",
+      "matches": true
+    },
+    "InsertionCapacity": {
+      "file": "research/dynamic-path-window/insertion/InsertionCapacity.lean",
+      "matches": true
+    },
+    "GapInsertionSuccess": {
+      "file": "research/dynamic-path-window/insertion/GapInsertionSuccess.lean",
+      "matches": true
+    },
+    "ProgramTableMeaning": {
+      "file": "research/dynamic-path-window/insertion/placement/ProgramTableMeaning.lean",
+      "matches": true
+    },
+    "GapHeaderReadback": {
+      "file": "research/dynamic-path-window/insertion/placement/GapHeaderReadback.lean",
+      "matches": true
+    },
+    "PublicZeroSlack": {
+      "file": "research/dynamic-path-window/insertion/placement/PublicZeroSlack.lean",
+      "matches": true
+    },
+    "PageEffect": {
+      "file": "research/dynamic-path-window/insertion/placement/PageEffect.lean",
+      "matches": true
+    },
+    "PageRehome": {
+      "file": "research/dynamic-path-window/insertion/placement/PageRehome.lean",
+      "matches": true
+    },
+    "MappedGrowth": {
+      "file": "research/dynamic-path-window/insertion/placement/MappedGrowth.lean",
+      "matches": true
+    },
+    "ProgramTableWire": {
+      "file": "research/dynamic-path-window/insertion/placement/ProgramTableWire.lean",
+      "matches": true
+    },
+    "GapExpectedPrograms": {
+      "file": "research/dynamic-path-window/insertion/placement/GapExpectedPrograms.lean",
+      "matches": true
+    },
+    "GapDynamicSourceMapping": {
+      "file": "research/dynamic-path-window/insertion/placement/GapDynamicSourceMapping.lean",
+      "matches": true
+    },
+    "GapSourceGeometry": {
+      "file": "research/dynamic-path-window/insertion/placement/GapSourceGeometry.lean",
+      "matches": true
+    },
+    "GapDynamicSource": {
+      "file": "research/dynamic-path-window/insertion/placement/GapDynamicSource.lean",
+      "matches": true
+    },
+    "GapOldExtentMapping": {
+      "file": "research/dynamic-path-window/insertion/placement/GapOldExtentMapping.lean",
+      "matches": true
+    },
+    "GapZeroEndpoint": {
+      "file": "research/dynamic-path-window/insertion/placement/GapZeroEndpoint.lean",
+      "matches": true
+    },
+    "RegisteredPageBudget": {
+      "file": "research/dynamic-path-window/insertion/placement/RegisteredPageBudget.lean",
+      "matches": true
+    },
+    "AlignedBacking": {
+      "file": "research/dynamic-path-window/insertion/placement/AlignedBacking.lean",
+      "matches": true
+    },
+    "AlignedPageBudget": {
+      "file": "research/dynamic-path-window/insertion/placement/AlignedPageBudget.lean",
+      "matches": true
+    },
+    "CheckInsertionPair": {
+      "file": "research/dynamic-path-window/insertion/CheckInsertionPair.lean",
+      "matches": true
+    },
+    "InteriorSupport": {
+      "file": "research/dynamic-path-window/insertion/placement/InteriorSupport.lean",
+      "matches": true
+    },
+    "OwnerAlignment": {
+      "file": "research/dynamic-path-window/insertion/placement/OwnerAlignment.lean",
+      "matches": true
+    },
+    "SectionTableFrame": {
+      "file": "research/dynamic-path-window/insertion/placement/SectionTableFrame.lean",
+      "matches": true
+    },
+    "SectionRetainedFields": {
+      "file": "research/dynamic-path-window/insertion/placement/SectionRetainedFields.lean",
+      "matches": true
+    },
+    "GapScalarOverlay": {
+      "file": "research/dynamic-path-window/insertion/placement/GapScalarOverlay.lean",
+      "matches": true
+    },
+    "ScalarScheduleMeaning": {
+      "file": "research/dynamic-path-window/insertion/placement/ScalarScheduleMeaning.lean",
+      "matches": true
+    },
+    "ScalarProgramMeaning": {
+      "file": "research/dynamic-path-window/insertion/placement/ScalarProgramMeaning.lean",
+      "matches": true
+    },
+    "SectionWholeRow": {
+      "file": "research/dynamic-path-window/insertion/placement/SectionWholeRow.lean",
+      "matches": true
+    },
+    "ClaimedOverlay": {
+      "file": "research/dynamic-path-window/insertion/placement/ClaimedOverlay.lean",
+      "matches": true
+    },
+    "HeaderFromSource": {
+      "file": "research/dynamic-path-window/insertion/placement/HeaderFromSource.lean",
+      "matches": true
+    },
+    "PlacementByteFrame": {
+      "file": "research/dynamic-path-window/insertion/placement/PlacementByteFrame.lean",
+      "matches": true
+    },
+    "SectionNamesTransport": {
+      "file": "research/dynamic-path-window/insertion/placement/SectionNamesTransport.lean",
+      "matches": true
+    },
+    "SectionNamesFrames": {
+      "file": "research/dynamic-path-window/insertion/placement/SectionNamesFrames.lean",
+      "matches": true
+    },
+    "SectionNamesConstruction": {
+      "file": "research/dynamic-path-window/insertion/placement/SectionNamesConstruction.lean",
+      "matches": true
+    },
+    "ScalarPHTReadback": {
+      "file": "research/dynamic-path-window/insertion/placement/ScalarPHTReadback.lean",
+      "matches": true
+    },
+    "GapReusingSections": {
+      "file": "research/dynamic-path-window/insertion/placement/GapReusingSections.lean",
+      "matches": true
+    },
+    "StructuralReadback": {
+      "file": "research/dynamic-path-window/insertion/placement/StructuralReadback.lean",
+      "matches": true
+    },
+    "PlacementFrame": {
+      "file": "research/dynamic-path-window/insertion/placement/PlacementFrame.lean",
+      "matches": true
+    },
+    "InsertionPayload": {
+      "file": "research/dynamic-path-window/insertion/placement/InsertionPayload.lean",
+      "matches": true
+    },
+    "InsertedDynamicMeaning": {
+      "file": "research/dynamic-path-window/insertion/placement/InsertedDynamicMeaning.lean",
+      "matches": true
+    },
+    "CheckInsertionDynamic": {
+      "file": "research/dynamic-path-window/insertion/placement/CheckInsertionDynamic.lean",
+      "matches": true
+    },
+    "RuntimeEntryMeaning": {
+      "file": "research/dynamic-path-window/insertion/placement/RuntimeEntryMeaning.lean",
+      "matches": true
+    },
+    "GapLoadGeometry": {
+      "file": "research/dynamic-path-window/insertion/placement/GapLoadGeometry.lean",
+      "matches": true
+    },
+    "GapPlacementGeometry": {
+      "file": "research/dynamic-path-window/insertion/placement/GapPlacementGeometry.lean",
+      "matches": true
+    },
+    "ScalarProgramFields": {
+      "file": "research/dynamic-path-window/insertion/placement/ScalarProgramFields.lean",
+      "matches": true
+    },
+    "GapLoadDesired": {
+      "file": "research/dynamic-path-window/insertion/placement/GapLoadDesired.lean",
+      "matches": true
+    },
+    "DynamicRootSelection": {
+      "file": "research/dynamic-path-window/insertion/placement/DynamicRootSelection.lean",
+      "matches": true
+    },
+    "ScalarDynamicSelection": {
+      "file": "research/dynamic-path-window/insertion/placement/ScalarDynamicSelection.lean",
+      "matches": true
+    },
+    "SourceLoadValidity": {
+      "file": "research/dynamic-path-window/insertion/placement/SourceLoadValidity.lean",
+      "matches": true
+    },
+    "SourceLoadCompatibilityCheck": {
+      "file": "research/dynamic-path-window/insertion/placement/SourceLoadCompatibilityCheck.lean",
+      "matches": true
+    },
+    "SourceLoadFields": {
+      "file": "research/dynamic-path-window/insertion/placement/SourceLoadFields.lean",
+      "matches": true
+    },
+    "PoolLoadMapping": {
+      "file": "research/dynamic-path-window/insertion/placement/PoolLoadMapping.lean",
+      "matches": true
+    },
+    "SourceDynamicExtents": {
+      "file": "research/dynamic-path-window/insertion/placement/SourceDynamicExtents.lean",
+      "matches": true
+    },
+    "SourceInsertionMeaning": {
+      "file": "research/dynamic-path-window/insertion/placement/SourceInsertionMeaning.lean",
+      "matches": true
+    }
+  },
+  "nonunique_or_missing_tracked": [
+    {
+      "module": "SharedDefinitionEquiv",
+      "paths": []
+    },
+    {
+      "module": "DependentDescription",
+      "paths": []
+    },
+    {
+      "module": "ScalarDescription",
+      "paths": []
+    },
+    {
+      "module": "Field",
+      "paths": []
+    },
+    {
+      "module": "GrowthRead",
+      "paths": []
+    },
+    {
+      "module": "Format",
+      "paths": []
+    },
+    {
+      "module": "Strings",
+      "paths": []
+    },
+    {
+      "module": "GrowthReadLaws",
+      "paths": []
+    },
+    {
+      "module": "Rows",
+      "paths": []
+    },
+    {
+      "module": "SharedRowFormat",
+      "paths": []
+    },
+    {
+      "module": "Header",
+      "paths": []
+    },
+    {
+      "module": "LoadMeaning",
+      "paths": []
+    },
+    {
+      "module": "Program",
+      "paths": []
+    },
+    {
+      "module": "ElfFoundation",
+      "paths": []
+    },
+    {
+      "module": "GrowthCString",
+      "paths": []
+    },
+    {
+      "module": "NameOnlyRuntimeCore",
+      "paths": []
+    },
+    {
+      "module": "RoleCore",
+      "paths": []
+    },
+    {
+      "module": "FiniteNeed",
+      "paths": []
+    },
+    {
+      "module": "PairedNeed",
+      "paths": []
+    },
+    {
+      "module": "PairedRegistration",
+      "paths": []
+    },
+    {
+      "module": "NeededMeaning",
+      "paths": []
+    },
+    {
+      "module": "SimultaneousNeeded",
+      "paths": []
+    },
+    {
+      "module": "VersionNeedMeaning",
+      "paths": []
+    },
+    {
+      "module": "RoleFacts",
+      "paths": []
+    },
+    {
+      "module": "VersionNeedReader",
+      "paths": []
+    },
+    {
+      "module": "SectionVersionView",
+      "paths": []
+    },
+    {
+      "module": "EditorSelection",
+      "paths": []
+    },
+    {
+      "module": "CanonicalRows",
+      "paths": []
+    },
+    {
+      "module": "CanonicalTable",
+      "paths": []
+    },
+    {
+      "module": "SharedVersionFormat",
+      "paths": []
+    },
+    {
+      "module": "OwnerCatalogue",
+      "paths": []
+    },
+    {
+      "module": "SharedDynamicFormat",
+      "paths": []
+    },
+    {
+      "module": "SharedSectionFormat",
+      "paths": []
+    },
+    {
+      "module": "AssociatedDynamic",
+      "paths": []
+    },
+    {
+      "module": "OwnedSectionFormat",
+      "paths": []
+    },
+    {
+      "module": "SharedDocument",
+      "paths": []
+    },
+    {
+      "module": "RequestedEffects",
+      "paths": []
+    },
+    {
+      "module": "DirectSpecification",
+      "paths": []
+    },
+    {
+      "module": "FastFinCases",
+      "paths": []
+    },
+    {
+      "module": "PoolConstruction",
+      "paths": []
+    },
+    {
+      "module": "DynamicSemanticRealization",
+      "paths": []
+    },
+    {
+      "module": "DynamicSemanticPlan",
+      "paths": []
+    },
+    {
+      "module": "SharedEdit",
+      "paths": []
+    },
+    {
+      "module": "SharedRelativeChain",
+      "paths": []
+    },
+    {
+      "module": "WPSuccess",
+      "paths": []
+    },
+    {
+      "module": "IntervalCoverage",
+      "paths": []
+    },
+    {
+      "module": "SectionCoverage",
+      "paths": []
+    },
+    {
+      "module": "ProgramObservations",
+      "paths": []
+    },
+    {
+      "module": "SharedLoadGeometry",
+      "paths": []
+    },
+    {
+      "module": "TLSMapping",
+      "paths": []
+    },
+    {
+      "module": "FiniteLoadFrame",
+      "paths": []
+    },
+    {
+      "module": "ProgramQueries",
+      "paths": []
+    },
+    {
+      "module": "SymbolCells",
+      "paths": []
+    },
+    {
+      "module": "SelectedSymbols",
+      "paths": []
+    },
+    {
+      "module": "SymbolRows",
+      "paths": []
+    },
+    {
+      "module": "HashPayload",
+      "paths": []
+    },
+    {
+      "module": "Hash",
+      "paths": []
+    },
+    {
+      "module": "HashCongruence",
+      "paths": []
+    },
+    {
+      "module": "SourceCertificates",
+      "paths": []
+    },
+    {
+      "module": "FiniteSelection",
+      "paths": []
+    },
+    {
+      "module": "SourceHashLaws",
+      "paths": []
+    },
+    {
+      "module": "SelectedHash",
+      "paths": []
+    },
+    {
+      "module": "SelectedVersionDefinitions",
+      "paths": []
+    },
+    {
+      "module": "DirectBoundary",
+      "paths": []
+    },
+    {
+      "module": "DirectBoundaryEffect",
+      "paths": []
+    },
+    {
+      "module": "JointOperationSpecification",
+      "paths": []
+    },
+    {
+      "module": "NeededSourceFacts",
+      "paths": []
+    },
+    {
+      "module": "NeededPoolDimensions",
+      "paths": []
+    },
+    {
+      "module": "DeclarationModes",
+      "paths": []
+    },
+    {
+      "module": "ColumnFrame",
+      "paths": []
+    },
+    {
+      "module": "DeclarationSupport",
+      "paths": []
+    },
+    {
+      "module": "SourceWire",
+      "paths": []
+    },
+    {
+      "module": "DynamicSourceFacts",
+      "paths": []
+    },
+    {
+      "module": "PoolPrefixTransport",
+      "paths": []
+    },
+    {
+      "module": "SharedPoolReadback",
+      "paths": []
+    },
+    {
+      "module": "NeededPreparation",
+      "paths": []
+    },
+    {
+      "module": "SharedAllocation",
+      "paths": []
+    },
+    {
+      "module": "SharedRealization",
+      "paths": []
+    },
+    {
+      "module": "CommonSchedule",
+      "paths": []
+    },
+    {
+      "module": "RowAgreement",
+      "paths": []
+    },
+    {
+      "module": "SourceByteFrame",
+      "paths": []
+    },
+    {
+      "module": "Eager",
+      "paths": []
+    },
+    {
+      "module": "BufferBoundary",
+      "paths": []
+    },
+    {
+      "module": "SharedObserverRequirements",
+      "paths": []
+    },
+    {
+      "module": "SharedDemandAgreement",
+      "paths": []
+    },
+    {
+      "module": "SharedWire",
+      "paths": []
+    },
+    {
+      "module": "DynamicView",
+      "paths": []
+    },
+    {
+      "module": "PathStorage",
+      "paths": []
+    },
+    {
+      "module": "PoolUseOrigins",
+      "paths": []
+    },
+    {
+      "module": "PathSemanticPool",
+      "paths": []
+    },
+    {
+      "module": "CapturedDynamicView",
+      "paths": []
+    },
+    {
+      "module": "PathPreparation",
+      "paths": []
+    },
+    {
+      "module": "DynamicPrefixTransport",
+      "paths": []
+    },
+    {
+      "module": "PoolPlacement",
+      "paths": []
+    },
+    {
+      "module": "SharedNoteGrammar",
+      "paths": []
+    },
+    {
+      "module": "SharedCacheProfile",
+      "paths": []
+    },
+    {
+      "module": "DirectMetadata",
+      "paths": []
+    },
+    {
+      "module": "SourceFootprints",
+      "paths": []
+    },
+    {
+      "module": "SourceConditions",
+      "paths": []
+    },
+    {
+      "module": "NeededApplicability",
+      "paths": []
+    },
+    {
+      "module": "DirectOperation",
+      "paths": []
+    },
+    {
+      "module": "UsefulExistingPath",
+      "paths": []
+    },
+    {
+      "module": "DynamicEntryLaws",
+      "paths": []
+    },
+    {
+      "module": "FamilySelectionLaws",
+      "paths": []
+    },
+    {
+      "module": "NeededSourceSelection",
+      "paths": []
+    },
+    {
+      "module": "PathDynamicLaws",
+      "paths": []
+    },
+    {
+      "module": "RootReadbackLaws",
+      "paths": []
+    },
+    {
+      "module": "SharingEquivalence",
+      "paths": []
+    },
+    {
+      "module": "KeepMappedByte",
+      "paths": []
+    },
+    {
+      "module": "SourceSupportCheck",
+      "paths": []
+    }
+  ],
+  "next_action": "Receive frozen experiment source then derive actual changed/new/reverse import closure; independent compile/audit/replays and own competing input",
+  "active_compiler": null,
+  "tracked_archive": {
+    "git_path": "research/dynamic-path-window/insertion/reproduction.tar.gz",
+    "sha256": "21c61a4dcf8be66dce89f9fc780893a6bc627c6d89ebc7dcfeb2d8a534af3d06",
+    "all185_source_hashes_match": true,
+    "qualification": "75 unique loose tracked files also byte-match; all185 complete source authority established by exact tracked archive."
+  }
+}

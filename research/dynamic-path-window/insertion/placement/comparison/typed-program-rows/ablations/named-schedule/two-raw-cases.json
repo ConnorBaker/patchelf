@@ -1,0 +1,46 @@
+[
+  {
+    "case": "original",
+    "before": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "after": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "output": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653",
+    "reference": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-factored-schedule-bne5Lzgx/TypedRawMain-reax8qfc/TypedRawMain.lean",
+      "/tmp/patchelf-mapped-publication-jzwhtwq1/candidate-bundle/original-no-spare.elf",
+      "/tmp/patchelf-factored-schedule-bne5Lzgx/case-vuyqv41a/original.elf",
+      "runpath",
+      "xxxxxxxx"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "case": "stack-paddr",
+    "before": "282a9ce713f1bcbe91c149c1f7226cd4d034ff377ea1e89b8bb62abbbcc31cf0",
+    "after": "282a9ce713f1bcbe91c149c1f7226cd4d034ff377ea1e89b8bb62abbbcc31cf0",
+    "output": "821b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e",
+    "reference": "821b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-factored-schedule-bne5Lzgx/TypedRawMain-reax8qfc/TypedRawMain.lean",
+      "/tmp/patchelf-typed-alias-refutation-0kfojmhc/source-got-stack-paddr.elf",
+      "/tmp/patchelf-factored-schedule-bne5Lzgx/case-vuyqv41a/stack-paddr.elf",
+      "runpath",
+      "xxxxxxxx"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

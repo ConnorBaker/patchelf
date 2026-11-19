@@ -1,0 +1,62 @@
+{
+  "pending_source_mask_successor": {
+    "status": "unselected for independently verified202; source-only owner frozen candidate; no retirement",
+    "modules": {
+      "TypedSelectedAddress": {
+        "path": "/tmp/patchelf-selected-suffix-6mmw_9gf/TypedSelectedAddress-c2sv4p2j/TypedSelectedAddress.lean",
+        "sha256": "3bc39ca692cb4dea930f0292c66f2407cc568bcb16daba805568783b55745228",
+        "physical": 69,
+        "nonblank": 67,
+        "imports": [
+          "TypedDynamicElection",
+          "ConstructorPrefixBridge",
+          "TypedProgramReadback",
+          "SelectedSuffix",
+          "GapHeaderReadback"
+        ]
+      },
+      "SourceWriteMask": {
+        "path": "/tmp/patchelf-selected-suffix-6mmw_9gf/SourceWriteMask-w5wuy129/SourceWriteMask.lean",
+        "sha256": "7ba57e43d5b9cddda7d038a1a511d7f30bac91ae095540aa7aea740110eb6ee9",
+        "physical": 48,
+        "nonblank": 41,
+        "imports": [
+          "TypedSelectedAddress"
+        ]
+      }
+    },
+    "cost": {
+      "physical": 117,
+      "nonblank": 108
+    }
+  },
+  "unselected_factored_schedule_ablation": {
+    "status": "unselected for independently verified202; source-only owner frozen candidate; no retirement",
+    "modules": {
+      "TypedGapInsertion": {
+        "path": "/tmp/patchelf-factored-schedule-bne5Lzgx/TypedGapInsertion-y40gelbp/TypedGapInsertion.lean",
+        "sha256": "e49bd4a4a2b0cab6919999e9f920eede9784de398f123b81f015a6bbeed046c4",
+        "physical": 132,
+        "nonblank": 123,
+        "imports": [
+          "GapInsertion",
+          "GapProgramAction",
+          "CheckedGapInsertion"
+        ]
+      },
+      "ActualSchedule": {
+        "path": "/tmp/patchelf-factored-schedule-bne5Lzgx/ActualSchedule-wf2z63qd/ActualSchedule.lean",
+        "sha256": "91b04360ff86bc7e31215e957c8aff72b97391fd3be11ef2170e067ec5202375",
+        "physical": 13,
+        "nonblank": 12,
+        "imports": [
+          "TypedGapInsertion"
+        ]
+      }
+    },
+    "cost": {
+      "physical": 145,
+      "nonblank": 135
+    }
+  }
+}

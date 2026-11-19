@@ -1,0 +1,48 @@
+{
+  "status": "BOUNDED FAILURE of field equivalence; definition/address equality only compiled",
+  "compiled_source": {
+    "file": "/tmp/patchelf-pht-lanes-onygtd2a/RowsPriority.lean",
+    "sha256": "fbac5e26c83f5e30eb0f874a34fabf4040ee8008a52eb6e887798997e8e0a0e1",
+    "physical": 25,
+    "artifact": "/tmp/patchelf-pht-lanes-onygtd2a/RowsPriority.olean",
+    "artifact_sha256": "c1198f1bb62cb2da3c16dca39d07a0d4008fc5fc2654ecfb1343c7dc01f5ce9c",
+    "log": "/tmp/patchelf-pht-lanes-onygtd2a/definition-address-final.log",
+    "exit": 0
+  },
+  "uncompiled_field_draft": {
+    "file": "/tmp/patchelf-pht-lanes-onygtd2a/RowsPriority-field-draft.lean",
+    "sha256": "a8b0eae36031cab27464e202b725f1724355ded036cd2a5cfedeb0816e989b84",
+    "physical": 74,
+    "last_log": "/tmp/patchelf-pht-lanes-onygtd2a/attempt12.log",
+    "last_failure": "default200k heartbeat timeout; previousattempt11 left scalar/UInt64 pointwise equalities"
+  },
+  "direct_imports": [
+    "RowsWireColumns",
+    "OrderedLaneLookup"
+  ],
+  "import_stages": [
+    "/tmp/typed-row-HOjrRX/imports",
+    "/tmp/patchelf-ordered-stdlib-mgz95zd8/OrderedLaneLookup-_xp5ewj3"
+  ],
+  "proved_declarations": [
+    "phtLanes definition",
+    "phtLanes_addresses actual17 scalaraddress correspondence"
+  ],
+  "unproved_statement": "phtLanes_column: from old source bytes on one8byte lane, ALL existing17 scalar values fit256^8, actual typed row success, infer writeLanes applied17lanes at7*i+(c.val+1),k equals scalar(order,8).symm(wordColumn typed c),k. No role separation or new agreement guard.",
+  "runtime_or_shared_edits": false,
+  "retirements": 0,
+  "scope": "No proof or source contract acceptance, no axiom-audit/fullclosure claim. Earlier adversarial actualpublic output equality controls remain independent and passed.",
+  "failure_artifacts": [
+    "attempt10.log",
+    "attempt11.log",
+    "attempt12.log",
+    "attempt3.log",
+    "attempt4.log",
+    "attempt5.log",
+    "attempt6.log",
+    "attempt7.log",
+    "attempt8.log",
+    "attempt9.log"
+  ],
+  "conclusion": "Scalar-equivalence adapter is not established as concise; stop rather than continue proof campaign."
+}

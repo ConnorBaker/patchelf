@@ -1,0 +1,1 @@
+This is a private replacement/cost ablation, not the primary experiment or selected release. Its actual runtime API callers compiled; no full source-reverse catalogue/public proof migration or general useful-domain equality was verified. Proof retirement remains zero. See ../../evidence/cost/report.json for exact owner records and limitations.

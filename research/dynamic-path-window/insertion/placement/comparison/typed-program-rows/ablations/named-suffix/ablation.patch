@@ -1,0 +1,77 @@
+--- GapInsertion.baseline.lean
++++ GapInsertion.lean
+@@ -2,6 +2,7 @@
+ import PathPreparation
+ import SharedRealization
+ import AlignedBacking
++import GapProgramAction
+ namespace ElfDenotation.GapInsertion
+ open Growth Growth.FormatSpec ScalarDescriptionProbe LocalRoles RoleCore SharedFormat SharedDocument
+ open NameOnly.RuntimeCore ScheduleAudit ScheduleMaterialization SharedDefinitionProbe
+@@ -27,28 +28,31 @@
+   image.sections.rows.all (fun row => field row .kind == 8 ||
+     apart off size (field row .offset) (field row .fileSize))
+ 
+-/-- The actual source-selected scalar updates, shared with resource reasoning. -/
++/-- Section, symbol and GOT references remaining after typed PHT construction. -/
++def referencePatches (image : Image)
++    (sym got sectionSym poolSectionSym poolOff poolVA poolSize dynOff dynVA dynSize : Nat) : List (Nat × Nat) :=
++  let sh := fun i => image.header.shoff.val+64*i
++  let d := sh image.layout.binding.index
++  let t := sh (field image.layout.sectionRow .link)
++  [(d+16,dynVA),(d+24,dynOff),(d+32,dynSize),
++    (t+16,poolVA),(t+24,poolOff),(t+32,poolSize),
++    (sym,dynVA),(got,dynVA),(sectionSym,dynVA),(poolSectionSym,poolVA)]
++
++/-- Historical full scalar plan, retained for existing source/proof clients only. -/
+ def patchesWithBacking (image : Image) (rx rw relro : Program) (ri wi li di : Nat)
+     (sym got sectionSym poolSectionSym poolOff poolVA poolSize dynOff dynVA dynSize backing : Nat) : List (Nat × Nat) :=
+   let ph := fun i => image.header.phoff.val+56*i
+-  let sh := fun i => image.header.shoff.val+64*i
+-  let poolIndex := field image.layout.sectionRow .link
+-  let p := ph di
+-  let d := sh image.layout.binding.index
+-  let t := sh poolIndex
+   let r := ph ri
+   let w := ph wi
+   let l := ph li
+-  let rxSize := rx.fileSize.val+poolSize
+-  [(r+32,rxSize),(r+40,rxSize),
++  let p := ph di
++  [(r+32,rx.fileSize.val+poolSize),(r+40,rx.fileSize.val+poolSize),
+     (w+8,rw.offset.val-backing),(w+16,rw.address.val-backing),(w+24,rw.physicalAddress.val-backing),
+     (w+32,rw.fileSize.val+backing),(w+40,rw.memorySize.val+backing),
+     (l+8,relro.offset.val-backing),(l+16,relro.address.val-backing),(l+24,relro.physicalAddress.val-backing),
+     (l+32,relro.fileSize.val+backing),(l+40,relro.memorySize.val+backing),
+-    (p+8,dynOff),(p+16,dynVA),(p+24,dynVA),(p+32,dynSize),(p+40,dynSize),
+-    (d+16,dynVA),(d+24,dynOff),(d+32,dynSize),
+-    (t+16,poolVA),(t+24,poolOff),(t+32,poolSize),
+-    (sym,dynVA),(got,dynVA),(sectionSym,dynVA),(poolSectionSym,poolVA)]
++    (p+8,dynOff),(p+16,dynVA),(p+24,dynVA),(p+32,dynSize),(p+40,dynSize)] ++
++    referencePatches image sym got sectionSym poolSectionSym poolOff poolVA poolSize dynOff dynVA dynSize
+ 
+ def patches (image : Image) (rx rw relro : Program) (ri wi li di : Nat)
+     (sym got sectionSym poolSectionSym poolOff poolVA poolSize dynOff dynVA dynSize : Nat) :=
+@@ -139,8 +143,8 @@
+   let component ← terminatedPathDynamic allocation before edited
+   let (sym,got,sectionSym) ← PathWindowEdit.qualifiedSites source before
+   let poolSectionSym ← PathWindowEdit.poolSectionSite source before
+-  let assignments := patchesWithBacking image rx rw relro ri wi li di sym got sectionSym poolSectionSym
+-    poolOff poolVA poolSize dynOff dynVA dynSize backing
++  let assignments := referencePatches image sym got sectionSym poolSectionSym
++    poolOff poolVA poolSize dynOff dynVA dynSize
+   require (slack == 0 || assignments.all fun pair => apart rw.offset.val slack pair.1 8)
+     "control writes overlap reused interior"
+   let fields ← assignments.mapM fun (off,value) => do
+@@ -148,7 +152,10 @@
+     wireDemand source.size off 8 ((scalar64 image.order).symm (UInt64.ofNat value))
+   let rows ← rowDemands source.size image.order (dynamic .elf64) dynOff component.wireRows
+   let pool ← wireDemand source.size poolOff poolSize (fun i => edited.pool.bytes[i.val])
+-  return eagerBuffer (fields++rows++[pool]) (fun i => source.byte i.val)
++  let typed ← GapProgramAction.rows rx rw relro ri wi li di poolSize dynSize backing image.programs
++  let pht ← rowDemands source.size image.order (program .elf64) image.header.phoff.val
++    (typed.map (programValuesEquiv .elf64).symm)
++  return eagerBuffer (pht++fields++rows++[pool]) (fun i => source.byte i.val)
+ 
+ def construct (source : Buffer) (before : DirectBoundary.Boundary source)
+     (mode : RequestedEffects.PathMode) (path : Text) : Except String Buffer :=

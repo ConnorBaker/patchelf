@@ -1,0 +1,21 @@
+{
+  "method": "gzip mtime=0; byte-exact lossless originals; no portable script reads these historical records",
+  "records": [
+    {
+      "original": "evidence/independent-build/transitive-source-audit.json",
+      "original_sha256": "d661f7c44731ce444a5f83fe3e9f88e5657ce1f2ccd2be258e5e1a360542df43",
+      "original_size": 4324514,
+      "compressed": "evidence/independent-build/transitive-source-audit.json.gz",
+      "compressed_sha256": "c6f42dac7f9e192ca7bc09b852950c46d0a044675da87658c59e5ff40aa79211",
+      "extraction": "gzip -dc transitive-source-audit.json.gz > transitive-source-audit.json"
+    },
+    {
+      "original": "evidence/final202/final-transitive-source-audit.json",
+      "original_sha256": "0ebf76c7bfd73808af1f0fd1b8125f0765483d0ce3cf12bc00b8b5416730e924",
+      "original_size": 4473234,
+      "compressed": "evidence/final202/final-transitive-source-audit.json.gz",
+      "compressed_sha256": "1b1cf34fee66a560c770c8fea4aeb9a0ed3fe7aa813e3d2e3a81bd898ca710aa",
+      "extraction": "gzip -dc final-transitive-source-audit.json.gz > final-transitive-source-audit.json"
+    }
+  ]
+}

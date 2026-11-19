@@ -1,0 +1,566 @@
+{
+  "status": "SOURCE_COST_ONLY_FINAL_STOP; structural action-to-prefix equation unproved; compiled RowsPriority is address equality ONLY",
+  "selected": {
+    "RowsWireBridge": {
+      "path": "/tmp/patchelf-typed-rival-cost-j33viaoh/research-source-snapshot/RowsWireBridge.lean",
+      "sha256": "f33e8b9803013e177e027b89d5711c73736a40c898fdfc43d1fb09a114ef754a",
+      "physical": 50,
+      "nonblank": 45,
+      "role": "compiled structural helper",
+      "original_path": "/tmp/typed-row-HOjrRX/RowsWireBridge-pkfmz58l/RowsWireBridge.lean",
+      "dependencies": [
+        "GapProgramAction",
+        "ScalarProgramMeaning",
+        "ProgramTableWire"
+      ]
+    },
+    "RowsWireColumns": {
+      "path": "/tmp/patchelf-typed-rival-cost-j33viaoh/research-source-snapshot/RowsWireColumns.lean",
+      "sha256": "6bf3d7ca6e4d5ddd145e115f074c62991c56d6878c7d46113fc7247e36c93df8",
+      "physical": 42,
+      "nonblank": 38,
+      "role": "compiled structural helper",
+      "original_path": "/tmp/typed-row-HOjrRX/RowsWireColumns-2o9pcwft/RowsWireColumns.lean",
+      "dependencies": [
+        "RowsWireBridge"
+      ]
+    },
+    "RowsWireFirst": {
+      "path": "/tmp/patchelf-typed-rival-cost-j33viaoh/research-source-snapshot/RowsWireFirst.lean",
+      "sha256": "5016597f70119653acd57f3e82c84d082ab030f6248f4b76e55ccf21a35ffcfd",
+      "physical": 33,
+      "nonblank": 28,
+      "role": "compiled structural helper",
+      "original_path": "/tmp/typed-row-HOjrRX/RowsWireFirst-kdx2dcti/RowsWireFirst.lean",
+      "dependencies": [
+        "RowsWireColumns"
+      ]
+    },
+    "BoundaryLaneColumns": {
+      "path": "/tmp/patchelf-typed-rival-cost-j33viaoh/research-source-snapshot/BoundaryLaneColumns.lean",
+      "sha256": "91f5227964d8d9753fbdfbaea9e3b7e829a92b403b46d8cd66bad773502297bb",
+      "physical": 73,
+      "nonblank": 67,
+      "role": "compiled structural helper",
+      "original_path": "/tmp/typed-row-HOjrRX/BoundaryLaneColumns-pjwdb2s6/BoundaryLaneColumns.lean",
+      "dependencies": [
+        "RowsWireFirst"
+      ]
+    },
+    "SourcePrefixRow": {
+      "path": "/tmp/patchelf-typed-rival-cost-j33viaoh/research-source-snapshot/SourcePrefixRow.lean",
+      "sha256": "7176e274accce8154287493faf5be3e8d67e4a9bb43230cd055c7b98e782c332",
+      "physical": 37,
+      "nonblank": 36,
+      "role": "unfrozen draft snapshot; no acceptance",
+      "original_path": "/tmp/typed-row-HOjrRX/SourcePrefixRow.lean",
+      "dependencies": [
+        "RowsPriority",
+        "BoundaryLaneColumns"
+      ]
+    },
+    "OrderedLaneLookup": {
+      "path": "/tmp/patchelf-typed-rival-cost-j33viaoh/research-source-snapshot/OrderedLaneLookup.lean",
+      "sha256": "acdba912a870cf9db9645978af20b56ecac56936facca9dbfe2dfedc0edb8459",
+      "physical": 27,
+      "nonblank": 23,
+      "role": "compiled library helper consumed by RowsPriority draft",
+      "original_path": "/tmp/patchelf-ordered-stdlib-mgz95zd8/handoff/OrderedLaneLookup.lean",
+      "dependencies": [
+        "RowsWireBridge"
+      ]
+    },
+    "StdWireColumns": {
+      "path": "/tmp/patchelf-typed-rival-cost-j33viaoh/research-source-snapshot/StdWireColumns.lean",
+      "sha256": "b3657a8add2d3d289913de4ddfcbf104a208a329fd9d7c451036c23b780360bd",
+      "physical": 31,
+      "nonblank": 27,
+      "role": "compiled optional library ablation; not current structural dependency",
+      "original_path": "/tmp/patchelf-ordered-stdlib-mgz95zd8/handoff/StdWireColumns.lean",
+      "dependencies": [
+        "RowsWireBridge"
+      ]
+    },
+    "StdFinalWriter": {
+      "path": "/tmp/patchelf-typed-rival-cost-j33viaoh/research-source-snapshot/StdFinalWriter.lean",
+      "sha256": "3c2d4c54cd57439387d6648886dd79f8158321bb2b6e47d84ff314fd7e81665c",
+      "physical": 88,
+      "nonblank": 76,
+      "role": "compiled independent ordered-overlap law; not primary dependency",
+      "original_path": "/tmp/patchelf-ordered-stdlib-mgz95zd8/handoff/StdFinalWriter.lean",
+      "dependencies": [
+        "RootReadbackLaws"
+      ]
+    },
+    "StdFinalWriterControl": {
+      "path": "/tmp/patchelf-typed-rival-cost-j33viaoh/research-source-snapshot/StdFinalWriterControl.lean",
+      "sha256": "04693a7b1b4d093206a5ce9d47df1109d56da34cef08b2376152c5dd5bb97275",
+      "physical": 51,
+      "nonblank": 44,
+      "role": "compiled control",
+      "original_path": "/tmp/patchelf-ordered-stdlib-mgz95zd8/handoff/StdFinalWriterControl.lean",
+      "dependencies": [
+        "StdFinalWriter"
+      ]
+    },
+    "SelectorControl": {
+      "path": "/tmp/patchelf-typed-rival-cost-j33viaoh/research-source-snapshot/SelectorControl.lean",
+      "sha256": "ad486bfc74ad2167168971d74802a85dc368fdf67d46c096855a07f047b75c61",
+      "physical": 7,
+      "nonblank": 7,
+      "role": "compiled control",
+      "original_path": "/tmp/patchelf-ordered-stdlib-mgz95zd8/handoff/SelectorControl.lean",
+      "dependencies": [
+        "StdFinalWriterControl"
+      ]
+    },
+    "FinalWriter": {
+      "path": "/tmp/patchelf-typed-rival-cost-j33viaoh/research-source-snapshot/FinalWriter.lean",
+      "sha256": "337686e46a5b9bd70f8e732b33a200e15cd191bf863b4126c841d9f09bc27928",
+      "physical": 90,
+      "nonblank": 78,
+      "role": "historical custom-recursion ablation; library variant replaces",
+      "original_path": "/tmp/patchelf-final-writer-law-fqjuznbh/FinalWriter-jyx4dwjp/FinalWriter.lean",
+      "dependencies": [
+        "RootReadbackLaws"
+      ]
+    },
+    "FinalWriterControl": {
+      "path": "/tmp/patchelf-typed-rival-cost-j33viaoh/research-source-snapshot/FinalWriterControl.lean",
+      "sha256": "d33de778d8d7953cbe46007210f1765a7711179de27a7e59bc52ae841bd29754",
+      "physical": 51,
+      "nonblank": 44,
+      "role": "historical custom-recursion control",
+      "original_path": "/tmp/patchelf-final-writer-law-fqjuznbh/FinalWriterControl-9xscc8lk/FinalWriterControl.lean",
+      "dependencies": [
+        "FinalWriter"
+      ]
+    },
+    "RowsPriority": {
+      "path": "/tmp/patchelf-typed-rival-cost-j33viaoh/research-source-snapshot/RowsPriority-final.lean",
+      "original_path": "/tmp/patchelf-pht-lanes-onygtd2a/RowsPriority.lean",
+      "sha256": "fbac5e26c83f5e30eb0f874a34fabf4040ee8008a52eb6e887798997e8e0a0e1",
+      "physical": 25,
+      "nonblank": 22,
+      "role": "compiled definition/address only; field equivalence failed",
+      "dependencies": [
+        "RowsWireColumns",
+        "OrderedLaneLookup"
+      ]
+    },
+    "RowsPriorityFieldDraft": {
+      "path": "/tmp/patchelf-typed-rival-cost-j33viaoh/research-source-snapshot/RowsPriorityFieldDraft-final.lean",
+      "original_path": "/tmp/patchelf-pht-lanes-onygtd2a/RowsPriority-field-draft.lean",
+      "sha256": "a8b0eae36031cab27464e202b725f1724355ded036cd2a5cfedeb0816e989b84",
+      "physical": 74,
+      "nonblank": 68,
+      "role": "bounded failed field proof; not compiled",
+      "dependencies": [
+        "RowsWireColumns",
+        "OrderedLaneLookup"
+      ]
+    }
+  },
+  "by_role": {
+    "compiled structural helper": {
+      "modules": 4,
+      "physical": 198,
+      "nonblank": 178,
+      "members": [
+        "RowsWireBridge",
+        "RowsWireColumns",
+        "RowsWireFirst",
+        "BoundaryLaneColumns"
+      ]
+    },
+    "unfrozen draft snapshot; no acceptance": {
+      "modules": 1,
+      "physical": 37,
+      "nonblank": 36,
+      "members": [
+        "SourcePrefixRow"
+      ]
+    },
+    "compiled library helper consumed by RowsPriority draft": {
+      "modules": 1,
+      "physical": 27,
+      "nonblank": 23,
+      "members": [
+        "OrderedLaneLookup"
+      ]
+    },
+    "compiled optional library ablation; not current structural dependency": {
+      "modules": 1,
+      "physical": 31,
+      "nonblank": 27,
+      "members": [
+        "StdWireColumns"
+      ]
+    },
+    "compiled independent ordered-overlap law; not primary dependency": {
+      "modules": 1,
+      "physical": 88,
+      "nonblank": 76,
+      "members": [
+        "StdFinalWriter"
+      ]
+    },
+    "compiled control": {
+      "modules": 2,
+      "physical": 58,
+      "nonblank": 51,
+      "members": [
+        "StdFinalWriterControl",
+        "SelectorControl"
+      ]
+    },
+    "historical custom-recursion ablation; library variant replaces": {
+      "modules": 1,
+      "physical": 90,
+      "nonblank": 78,
+      "members": [
+        "FinalWriter"
+      ]
+    },
+    "historical custom-recursion control": {
+      "modules": 1,
+      "physical": 51,
+      "nonblank": 44,
+      "members": [
+        "FinalWriterControl"
+      ]
+    },
+    "compiled definition/address only; field equivalence failed": {
+      "modules": 1,
+      "physical": 25,
+      "nonblank": 22,
+      "members": [
+        "RowsPriority"
+      ]
+    },
+    "bounded failed field proof; not compiled": {
+      "modules": 1,
+      "physical": 74,
+      "nonblank": 68,
+      "members": [
+        "RowsPriorityFieldDraft"
+      ]
+    }
+  },
+  "all_optional_and_historical_files": {
+    "physical": 679,
+    "nonblank": 603,
+    "modules": 14
+  },
+  "external_retained_protection": {
+    "ProtectionReadback": {
+      "modules": 162,
+      "physical": 17883,
+      "nonblank": 16241,
+      "members": [
+        "AfterHeaderPage",
+        "AlignedBacking",
+        "AlignedPageBudget",
+        "AssociatedDynamic",
+        "BackingPlan",
+        "BufferBoundary",
+        "CanonicalRows",
+        "CanonicalTable",
+        "CapturedDynamicView",
+        "CheckedGapInsertion",
+        "ClaimedOverlay",
+        "ColumnFrame",
+        "CommonSchedule",
+        "CongruentPlacement",
+        "DeclarationModes",
+        "DeclarationSupport",
+        "DependentDescription",
+        "DirectBoundary",
+        "DirectBoundaryEffect",
+        "DirectMetadata",
+        "DirectOperation",
+        "DirectSpecification",
+        "DynamicEntryLaws",
+        "DynamicPrefixTransport",
+        "DynamicRootSelection",
+        "DynamicSemanticPlan",
+        "DynamicSemanticRealization",
+        "DynamicSourceFacts",
+        "DynamicView",
+        "Eager",
+        "EditorSelection",
+        "ElfFoundation",
+        "EmittedProtection",
+        "FamilySelectionLaws",
+        "FastFinCases",
+        "Field",
+        "FiniteLoadFrame",
+        "FiniteNeed",
+        "FiniteSelection",
+        "FixedRootRemoval",
+        "Format",
+        "GNURoleQuery",
+        "GapExpectedPrograms",
+        "GapHeaderReadback",
+        "GapInsertion",
+        "GapInsertionSuccess",
+        "GapLoadDesired",
+        "GapLoadGeometry",
+        "GapPlacementGeometry",
+        "GapScalarOverlay",
+        "GapSourceGeometry",
+        "GlibcPHTObserver",
+        "GrowthCString",
+        "GrowthRead",
+        "GrowthReadLaws",
+        "Hash",
+        "HashCongruence",
+        "HashPayload",
+        "Header",
+        "HeaderFromSource",
+        "InsertionContext",
+        "InsertionInverse",
+        "InsertionViews",
+        "InteriorSupport",
+        "IntervalCoverage",
+        "IsolatedLoad",
+        "JointOperationSpecification",
+        "LoadMeaning",
+        "NameOnlyRuntimeCore",
+        "NeededApplicability",
+        "NeededMeaning",
+        "NeededPoolDimensions",
+        "NeededPreparation",
+        "NeededSourceFacts",
+        "NeededSourceSelection",
+        "ObservedRemoval",
+        "OwnedSectionFormat",
+        "OwnerCatalogue",
+        "PageEffect",
+        "PageRehome",
+        "PairedNeed",
+        "PairedRegistration",
+        "PathDynamicLaws",
+        "PathPreparation",
+        "PathSemanticPool",
+        "PathStorage",
+        "PathWindowEdit",
+        "PlacementProtection",
+        "PoolConstruction",
+        "PoolLoadMapping",
+        "PoolPlacement",
+        "PoolPrefixTransport",
+        "PoolUseOrigins",
+        "PrefixProtected",
+        "PreparedRemoval",
+        "PresealOwner",
+        "Program",
+        "ProgramObservations",
+        "ProgramQueries",
+        "ProgramTableMeaning",
+        "ProtectedPlacement",
+        "ProtectionReadback",
+        "RegisteredPageBudget",
+        "RelroSelection",
+        "RequestedEffects",
+        "RoleCore",
+        "RoleFacts",
+        "RootReadbackLaws",
+        "RoundedCoverage",
+        "RowAgreement",
+        "Rows",
+        "ScalarDescription",
+        "ScalarDynamicSelection",
+        "ScalarPHTReadback",
+        "ScalarProgramFields",
+        "ScalarProgramMeaning",
+        "ScalarScheduleMeaning",
+        "ScopedBackingRemoval",
+        "SectionCoverage",
+        "SectionTableFrame",
+        "SectionVersionView",
+        "SelectedHash",
+        "SelectedSymbols",
+        "SelectedVersionDefinitions",
+        "SeparatedBacking",
+        "SharedAllocation",
+        "SharedCacheProfile",
+        "SharedDefinitionEquiv",
+        "SharedDemandAgreement",
+        "SharedDocument",
+        "SharedDynamicFormat",
+        "SharedEdit",
+        "SharedLoadGeometry",
+        "SharedNoteGrammar",
+        "SharedObserverRequirements",
+        "SharedPoolReadback",
+        "SharedRealization",
+        "SharedRelativeChain",
+        "SharedRowFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat",
+        "SharedWire",
+        "SimultaneousNeeded",
+        "SourceByteFrame",
+        "SourceCertificates",
+        "SourceConditions",
+        "SourceDynamicExtents",
+        "SourceFootprints",
+        "SourceHashLaws",
+        "SourceLoadFields",
+        "SourceLoadValidity",
+        "SourceProgramReadback",
+        "SourceProtection",
+        "SourceWire",
+        "Strings",
+        "SymbolCells",
+        "SymbolRows",
+        "TLSMapping",
+        "UsefulExistingPath",
+        "VersionNeedMeaning",
+        "VersionNeedReader",
+        "WPSuccess"
+      ]
+    },
+    "CheckedGapInsertion": {
+      "modules": 110,
+      "physical": 13240,
+      "nonblank": 11895,
+      "members": [
+        "AfterHeaderPage",
+        "AlignedBacking",
+        "AssociatedDynamic",
+        "BackingPlan",
+        "BufferBoundary",
+        "CanonicalRows",
+        "CanonicalTable",
+        "CapturedDynamicView",
+        "CheckedGapInsertion",
+        "ColumnFrame",
+        "CommonSchedule",
+        "CongruentPlacement",
+        "DeclarationModes",
+        "DeclarationSupport",
+        "DependentDescription",
+        "DirectBoundary",
+        "DirectBoundaryEffect",
+        "DirectSpecification",
+        "DynamicSemanticPlan",
+        "DynamicSemanticRealization",
+        "DynamicSourceFacts",
+        "DynamicView",
+        "Eager",
+        "EditorSelection",
+        "ElfFoundation",
+        "FastFinCases",
+        "Field",
+        "FiniteLoadFrame",
+        "FiniteNeed",
+        "FiniteSelection",
+        "FixedRootRemoval",
+        "Format",
+        "GNURoleQuery",
+        "GapInsertion",
+        "GlibcPHTObserver",
+        "GrowthCString",
+        "GrowthRead",
+        "GrowthReadLaws",
+        "Hash",
+        "HashCongruence",
+        "HashPayload",
+        "Header",
+        "InsertionContext",
+        "InsertionInverse",
+        "InsertionViews",
+        "IntervalCoverage",
+        "IsolatedLoad",
+        "JointOperationSpecification",
+        "LoadMeaning",
+        "NameOnlyRuntimeCore",
+        "NeededMeaning",
+        "NeededPoolDimensions",
+        "NeededPreparation",
+        "NeededSourceFacts",
+        "ObservedRemoval",
+        "OwnedSectionFormat",
+        "OwnerCatalogue",
+        "PairedNeed",
+        "PairedRegistration",
+        "PathPreparation",
+        "PathSemanticPool",
+        "PathStorage",
+        "PathWindowEdit",
+        "PoolConstruction",
+        "PoolPrefixTransport",
+        "PoolUseOrigins",
+        "PreparedRemoval",
+        "Program",
+        "ProgramObservations",
+        "ProgramQueries",
+        "RequestedEffects",
+        "RoleCore",
+        "RoleFacts",
+        "RowAgreement",
+        "Rows",
+        "ScalarDescription",
+        "ScopedBackingRemoval",
+        "SectionCoverage",
+        "SectionVersionView",
+        "SelectedHash",
+        "SelectedSymbols",
+        "SelectedVersionDefinitions",
+        "SeparatedBacking",
+        "SharedAllocation",
+        "SharedDefinitionEquiv",
+        "SharedDemandAgreement",
+        "SharedDocument",
+        "SharedDynamicFormat",
+        "SharedEdit",
+        "SharedLoadGeometry",
+        "SharedObserverRequirements",
+        "SharedPoolReadback",
+        "SharedRealization",
+        "SharedRelativeChain",
+        "SharedRowFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat",
+        "SharedWire",
+        "SimultaneousNeeded",
+        "SourceByteFrame",
+        "SourceCertificates",
+        "SourceHashLaws",
+        "SourceWire",
+        "Strings",
+        "SymbolCells",
+        "SymbolRows",
+        "TLSMapping",
+        "VersionNeedMeaning",
+        "VersionNeedReader",
+        "WPSuccess"
+      ]
+    }
+  },
+  "not_retired": [
+    "all baseline source proofs",
+    "all baseline protection proofs"
+  ],
+  "notes": [
+    "Do not sum import cones: they overlap.",
+    "Historical custom recursion and library replacement are alternatives, not both required by current endpoint.",
+    "SourcePrefixRow/RowsPriority remain drafts and do not close the actual action-to-prefix equation.",
+    "No fresh kernel check performed by cost auditor.",
+    "Earlier draft snapshot cost preserved separately; final field draft failed 200k heartbeat bound and route STOPped, not a proved consuming endpoint."
+  ],
+  "historical_draft_snapshot": {
+    "path": "/tmp/patchelf-typed-rival-cost-j33viaoh/research-source-snapshot/RowsPriority.lean",
+    "sha256": "cbaff1575634f324316ad795741c1a37ecc31967a140e65ac7b00256d42a50cb",
+    "physical": 71,
+    "nonblank": 65,
+    "role": "unfrozen draft snapshot; no acceptance",
+    "original_path": "/tmp/patchelf-pht-lanes-onygtd2a/RowsPriority.lean",
+    "dependencies": [
+      "RowsWireColumns",
+      "OrderedLaneLookup"
+    ]
+  }
+}

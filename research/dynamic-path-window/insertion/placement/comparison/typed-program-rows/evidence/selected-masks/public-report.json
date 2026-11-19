@@ -1,0 +1,48 @@
+[
+  {
+    "label": "scalar",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/RunInsertion.lean",
+      "/tmp/patchelf-selected-condition-controls-6kdig9nm/source-got-dynamic-address.elf",
+      "/tmp/patchelf-selected-condition-controls-6kdig9nm/public-scalar.elf",
+      "runpath",
+      "xxxxxxxx"
+    ],
+    "source_sha256": "1e0dd8c6cc611ee522b81630c801c9dddaf02039a4a39453469ab8e1b7a13e0c",
+    "driver_sha256": "30b3404399437eff96e6e1fa7dd1d3b9c284516bba6f85113990a69440a3a0d2",
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "seconds": 1.3671428409870714,
+    "output": "/tmp/patchelf-selected-condition-controls-6kdig9nm/public-scalar.elf",
+    "output_sha256": "f533058f9f895e6b09f405d3d81df5d5aefdc1b9b61a3991cfe8fb5798756ac2"
+  },
+  {
+    "label": "typed",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-typed-pht-3bkj4b02/TypedRunInsertion-t2y3lk7s/TypedRunInsertion.lean",
+      "/tmp/patchelf-selected-condition-controls-6kdig9nm/source-got-dynamic-address.elf",
+      "/tmp/patchelf-selected-condition-controls-6kdig9nm/public-typed.elf",
+      "runpath",
+      "xxxxxxxx"
+    ],
+    "source_sha256": "1e0dd8c6cc611ee522b81630c801c9dddaf02039a4a39453469ab8e1b7a13e0c",
+    "driver_sha256": "79395399a541ba21de029eeabcc8689f1faa66d7ee55fbba51388a7705d65c7e",
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "seconds": 1.3775718280812725,
+    "output": "/tmp/patchelf-selected-condition-controls-6kdig9nm/public-typed.elf",
+    "output_sha256": "f533058f9f895e6b09f405d3d81df5d5aefdc1b9b61a3991cfe8fb5798756ac2"
+  }
+]

@@ -1,0 +1,19 @@
+/tmp/patchelf-pht-lanes-onygtd2a/RowsPriority.lean:26:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/tmp/patchelf-pht-lanes-onygtd2a/RowsPriority.lean:59:4: warning: This simp argument is unused:
+  lane_beq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp (disch := omega) [phtLanes, List.reverse_cons, List.lookup_cons, wordColumn, scalar_nat, beq_false_of_ne]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/tmp/patchelf-pht-lanes-onygtd2a/RowsPriority.lean:59:24: warning: This simp argument is unused:
+  scalar_nat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp (disch := omega) [phtLanes, List.reverse_cons, List.lookup_cons, lane_beq, wordColumn, beq_false_of_ne]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

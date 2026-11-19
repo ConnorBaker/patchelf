@@ -1,0 +1,48 @@
+{
+  "status": "pass",
+  "records": [
+    {
+      "name": "ordinary",
+      "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "request": {
+        "mode": "runpath",
+        "text": "xxxxxxxx",
+        "utf8_hex": "7878787878787878",
+        "reuse": true
+      },
+      "exit": 0,
+      "stdout": "source-only;post=10;dynamic=27;pht=7;backing=432;header=true;columns=true\n",
+      "stderr": ""
+    },
+    {
+      "name": "stack-paddr",
+      "input_sha256": "282a9ce713f1bcbe91c149c1f7226cd4d034ff377ea1e89b8bb62abbbcc31cf0",
+      "request": {
+        "mode": "runpath",
+        "text": "xxxxxxxx",
+        "utf8_hex": "7878787878787878",
+        "reuse": true
+      },
+      "exit": 0,
+      "stdout": "source-only;post=10;dynamic=27;pht=7;backing=432;header=true;columns=true\n",
+      "stderr": ""
+    },
+    {
+      "name": "equal-dynamic-address",
+      "input_sha256": "1e0dd8c6cc611ee522b81630c801c9dddaf02039a4a39453469ab8e1b7a13e0c",
+      "request": {
+        "mode": "runpath",
+        "text": "xxxxxxxx",
+        "utf8_hex": "7878787878787878",
+        "reuse": true
+      },
+      "exit": 0,
+      "stdout": "source-only;post=10;dynamic=27;pht=7;backing=432;header=true;columns=true\n",
+      "stderr": ""
+    }
+  ],
+  "probe_source_sha256": "d7713fa36757ef41e97fdd02cec22d43e59635ec570b89271b668b051099bd66",
+  "implemented_path": "readBoundary source; source preparation/allocation/component; actual typed PHT and unchanged scalar/DYNAMIC/pool demand constructors; pure headerMask?/compatible? queries",
+  "kernel_checked": "SourceWriteMask proves checker iff HeaderMask/Compatible. Stronger selected-address theorem exposes exact source equations for actual schedules.",
+  "not_claimed": "No theorem here connects this IO probe reconstruction to all premises of construct_selected_address or proves universal public useful admission. No target argument, constructed output, target interpretation, or target-check result was used."
+}

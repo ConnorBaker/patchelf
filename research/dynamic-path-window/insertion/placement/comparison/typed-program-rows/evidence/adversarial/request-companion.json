@@ -1,0 +1,39 @@
+{
+  "scope": "Companion supplying omitted request metadata; original raw records remain unchanged. All four original Design paired runs use literal eight-ASCII-byte request xxxxxxxx, runpath, reuse=true. Distinct /example parent CLI/shrink runs must not reuse these hashes.",
+  "request": {
+    "mode": "runpath",
+    "text": "xxxxxxxx",
+    "utf8_hex": "7878787878787878",
+    "reuse": true
+  },
+  "cases": [
+    {
+      "case": "original",
+      "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "scalar_sha256": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653",
+      "typed_sha256": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653",
+      "stdout": "source-ok\nscalar:construct-ok:71216\nscalar:certify-ok\ntyped:construct-ok:71216\ntyped:certify-ok\n"
+    },
+    {
+      "case": "occupied",
+      "input_sha256": "a51a232b400cd6e96171b87580fe2b4b0d6ab5588eb13c871c8e9e6666d18a49",
+      "scalar_sha256": null,
+      "typed_sha256": null,
+      "stdout": "source-ok\nscalar:construct-error:unclaimed zero gaps unavailable\ntyped:construct-error:unclaimed zero gaps unavailable\n"
+    },
+    {
+      "case": "rw-memsz",
+      "input_sha256": "4c707aa5807bba967e4f015b8e638aad27107ac83ebc51d275d1e5f03951108e",
+      "scalar_sha256": "e1f9578da6363f637742fe52204f6b947d7cbaa32d67ebda2f9eee176f2d6231",
+      "typed_sha256": "e1f9578da6363f637742fe52204f6b947d7cbaa32d67ebda2f9eee176f2d6231",
+      "stdout": "source-ok\nscalar:construct-ok:71216\nscalar:certify-ok\ntyped:construct-ok:71216\ntyped:certify-ok\n"
+    },
+    {
+      "case": "stack-paddr",
+      "input_sha256": "282a9ce713f1bcbe91c149c1f7226cd4d034ff377ea1e89b8bb62abbbcc31cf0",
+      "scalar_sha256": "821b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e",
+      "typed_sha256": "821b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e",
+      "stdout": "source-ok\nscalar:construct-ok:71216\nscalar:certify-ok\ntyped:construct-ok:71216\ntyped:certify-ok\n"
+    }
+  ]
+}

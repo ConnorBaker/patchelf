@@ -1,0 +1,34 @@
+{
+  "status": "pass",
+  "records": [
+    {
+      "name": "late-alias",
+      "module": "PresealProbe",
+      "exit": 0,
+      "stdout": "allSourcePremises=true;placement=true;loadCompatible=true;headerKept=true;rwFlagCompatible=true;dynFlagCompatible=true;oldDynFlags=6;newDynFlags=6;ownerFlags=6;sourceContext=ok;targetContext=ok\n",
+      "stderr": ""
+    },
+    {
+      "name": "late-alias",
+      "module": "SourceLoadCompatibilityCheck",
+      "exit": 0,
+      "stdout": "all=true;placement=true;header=true;mapping=true;memory=true;dynamic=true;poolEnd=true;D=432;backing=432;reader=Except.ok (26, 64544, 1728)\n",
+      "stderr": ""
+    },
+    {
+      "name": "mem-alias",
+      "module": "PresealProbe",
+      "exit": 0,
+      "stdout": "allSourcePremises=false;placement=true;loadCompatible=false;headerKept=true;rwFlagCompatible=true;dynFlagCompatible=true;oldDynFlags=6;newDynFlags=6;ownerFlags=6;sourceContext=ok;targetContext=ok\n",
+      "stderr": ""
+    },
+    {
+      "name": "mem-alias",
+      "module": "SourceLoadCompatibilityCheck",
+      "exit": 0,
+      "stdout": "all=false;placement=true;header=true;mapping=true;memory=false;dynamic=true;poolEnd=true;D=432;backing=432;reader=Except.ok (26, 64544, 1728)\n",
+      "stderr": ""
+    }
+  ],
+  "scope": "PresealProbe is separately compiled Git0123943 added extension; SourceLoadCompatibilityCheck is archived185; probes source conditions plus context diagnostics, not proof of universal safety"
+}

@@ -1,0 +1,42 @@
+{
+  "status": "pass",
+  "records": [
+    {
+      "name": "late-alias",
+      "input_sha256": "282a9ce713f1bcbe91c149c1f7226cd4d034ff377ea1e89b8bb62abbbcc31cf0",
+      "request": "xxxxxxxx",
+      "module": "PresealProbe",
+      "exit": 0,
+      "stdout": "allSourcePremises=true;placement=true;loadCompatible=true;headerKept=true;rwFlagCompatible=true;dynFlagCompatible=true;oldDynFlags=6;newDynFlags=6;ownerFlags=6;sourceContext=ok;targetContext=ok\n",
+      "stderr": ""
+    },
+    {
+      "name": "late-alias",
+      "input_sha256": "282a9ce713f1bcbe91c149c1f7226cd4d034ff377ea1e89b8bb62abbbcc31cf0",
+      "request": "xxxxxxxx",
+      "module": "SourceLoadCompatibilityCheck",
+      "exit": 0,
+      "stdout": "all=true;placement=true;header=true;mapping=true;memory=true;dynamic=true;poolEnd=true;D=432;backing=432;reader=Except.ok (26, 64544, 1728)\n",
+      "stderr": ""
+    },
+    {
+      "name": "mem-alias",
+      "input_sha256": "4c707aa5807bba967e4f015b8e638aad27107ac83ebc51d275d1e5f03951108e",
+      "request": "xxxxxxxx",
+      "module": "PresealProbe",
+      "exit": 0,
+      "stdout": "allSourcePremises=false;placement=true;loadCompatible=false;headerKept=true;rwFlagCompatible=true;dynFlagCompatible=true;oldDynFlags=6;newDynFlags=6;ownerFlags=6;sourceContext=ok;targetContext=ok\n",
+      "stderr": ""
+    },
+    {
+      "name": "mem-alias",
+      "input_sha256": "4c707aa5807bba967e4f015b8e638aad27107ac83ebc51d275d1e5f03951108e",
+      "request": "xxxxxxxx",
+      "module": "SourceLoadCompatibilityCheck",
+      "exit": 0,
+      "stdout": "all=false;placement=true;header=true;mapping=true;memory=false;dynamic=true;poolEnd=true;D=432;backing=432;reader=Except.ok (26, 64544, 1728)\n",
+      "stderr": ""
+    }
+  ],
+  "scope": "SourceLoadCompatibilityCheck belongs to185; PresealProbe is separately compiled retained extension from same Git snapshot. Finite source qualification is distinct from public output success."
+}

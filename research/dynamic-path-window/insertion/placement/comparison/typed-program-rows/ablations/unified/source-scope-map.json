@@ -1,0 +1,2181 @@
+{
+  "status": "source costs only; proof modules outside explicit runtime closure not reverified",
+  "modules": {
+    "SharedDefinitionEquiv": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedDefinitionEquiv.lean",
+      "sha256": "56109b373b12c475d157a7cbaa0c36dfd6bed85954ca7a39ef6fa0cfb7c3975d",
+      "physical": 60,
+      "nonblank": 46,
+      "dependencies": []
+    },
+    "DependentDescription": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/DependentDescription.lean",
+      "sha256": "16ee17e4a65b010bec8d34c0984a67eb0719d9f073f8be232d18fdb263185192",
+      "physical": 195,
+      "nonblank": 160,
+      "dependencies": [
+        "SharedDefinitionEquiv"
+      ]
+    },
+    "ScalarDescription": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/ScalarDescription.lean",
+      "sha256": "fed99690575120566f18c1f670ebe38d370438651bfbd90f69670c01c34bfe23",
+      "physical": 134,
+      "nonblank": 114,
+      "dependencies": [
+        "DependentDescription"
+      ]
+    },
+    "Field": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/Field.lean",
+      "sha256": "0d203a512b73c7505e8c692820b15c6eb3446381c8c8bd5639ff25ccc6fcfd94",
+      "physical": 161,
+      "nonblank": 130,
+      "dependencies": [
+        "ScalarDescription"
+      ]
+    },
+    "GrowthRead": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GrowthRead.lean",
+      "sha256": "389d57fb983b52e0eac5aaae183fc5e43d061c7e5a4cd4ef3ffb84d1a2d92db5",
+      "physical": 220,
+      "nonblank": 189,
+      "dependencies": [
+        "Field"
+      ]
+    },
+    "Format": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/Format.lean",
+      "sha256": "06ccfce9315cb12497e3ed4a0295c180be8b75252997c9754759f3cae2439740",
+      "physical": 139,
+      "nonblank": 116,
+      "dependencies": [
+        "GrowthRead"
+      ]
+    },
+    "Strings": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/Strings.lean",
+      "sha256": "ce47a2352735f0ee27e19e9ba1b6f07580ec5dedca768190d7797c197ba1642b",
+      "physical": 110,
+      "nonblank": 94,
+      "dependencies": [
+        "Field"
+      ]
+    },
+    "GrowthReadLaws": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GrowthReadLaws.lean",
+      "sha256": "05b2d003815b09dba399b6b4f06307549c74e42c42fb4805c1d371f50f2dd35d",
+      "physical": 247,
+      "nonblank": 220,
+      "dependencies": [
+        "GrowthRead",
+        "Strings"
+      ]
+    },
+    "Rows": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/Rows.lean",
+      "sha256": "0ffcba8746f8d66cc25707f6465dab54fce91c7af9a6903e6f864ead8d288145",
+      "physical": 232,
+      "nonblank": 208,
+      "dependencies": [
+        "Format",
+        "GrowthReadLaws"
+      ]
+    },
+    "SharedRowFormat": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedRowFormat.lean",
+      "sha256": "ed7801bbea2654a5ed38bf512469103cabb870beaa7bb24c76eb6277b5714751",
+      "physical": 131,
+      "nonblank": 115,
+      "dependencies": [
+        "Rows"
+      ]
+    },
+    "Header": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/Header.lean",
+      "sha256": "8de572d94fb28c5f841612f658304f9fc0f680ff7a883cef59f5cd93a87c04fa",
+      "physical": 46,
+      "nonblank": 42,
+      "dependencies": [
+        "Rows"
+      ]
+    },
+    "LoadMeaning": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/LoadMeaning.lean",
+      "sha256": "877b9b60e2ae7b5e1a5051fcb9817db50e2729c2ebc6d77d0672eca5c7baf806",
+      "physical": 196,
+      "nonblank": 170,
+      "dependencies": [
+        "Field"
+      ]
+    },
+    "Program": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/Program.lean",
+      "sha256": "a834030e71ff1db9e5341420bae2dee5e2af4d48315a6ca20058add5006cfb46",
+      "physical": 72,
+      "nonblank": 61,
+      "dependencies": [
+        "LoadMeaning",
+        "Rows"
+      ]
+    },
+    "ElfFoundation": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/ElfFoundation.lean",
+      "sha256": "ce394b62eefa7e2e4c361e70e9313893392e1f93ea91798154dfc7e92814c9ae",
+      "physical": 33,
+      "nonblank": 25,
+      "dependencies": [
+        "Field"
+      ]
+    },
+    "GrowthCString": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GrowthCString.lean",
+      "sha256": "107e2a0a4baa935c9580ca3096814dcd127e61af1a22c4c306928e39958bd1c2",
+      "physical": 14,
+      "nonblank": 11,
+      "dependencies": [
+        "GrowthRead",
+        "Strings"
+      ]
+    },
+    "NameOnlyRuntimeCore": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/NameOnlyRuntimeCore.lean",
+      "sha256": "6da3d1cb6a29df863939605a08a1e2c39f615bed912507adbd8629df483b4447",
+      "physical": 98,
+      "nonblank": 82,
+      "dependencies": [
+        "ElfFoundation",
+        "GrowthCString",
+        "Header",
+        "Program"
+      ]
+    },
+    "RoleCore": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/RoleCore.lean",
+      "sha256": "01507d40abf94cf12d015745a0430e0bafcdc404dc16cf015fe1765185ffa704",
+      "physical": 117,
+      "nonblank": 103,
+      "dependencies": [
+        "NameOnlyRuntimeCore"
+      ]
+    },
+    "FiniteNeed": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/FiniteNeed.lean",
+      "sha256": "96cd454f4a66a1cb47f543a59b3f1d1c7cf73c21124cf3a573497f30d2e83b35",
+      "physical": 217,
+      "nonblank": 192,
+      "dependencies": []
+    },
+    "PairedNeed": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PairedNeed.lean",
+      "sha256": "0eb655a111576a49fdbca48f956a13e2ab44d2b6c3fb5cc03198f08f5d9c8b30",
+      "physical": 138,
+      "nonblank": 126,
+      "dependencies": [
+        "FiniteNeed"
+      ]
+    },
+    "PairedRegistration": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PairedRegistration.lean",
+      "sha256": "51d5a171e1b16c7d74fa6e01d233eb31cd6507a6519b4e3bbeff57a24ea13a2b",
+      "physical": 72,
+      "nonblank": 67,
+      "dependencies": [
+        "PairedNeed"
+      ]
+    },
+    "NeededMeaning": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/NeededMeaning.lean",
+      "sha256": "35e676368a3d5a30d9b62543b2c79c3acb3a3f9b3db20126787d6032f6bdc4bf",
+      "physical": 163,
+      "nonblank": 147,
+      "dependencies": [
+        "FiniteNeed",
+        "PairedNeed",
+        "PairedRegistration",
+        "RoleCore"
+      ]
+    },
+    "SimultaneousNeeded": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SimultaneousNeeded.lean",
+      "sha256": "068ed9534433f874fe9d90062813fd3d4608e994c5298cc50c04dad585598ae1",
+      "physical": 105,
+      "nonblank": 92,
+      "dependencies": [
+        "NeededMeaning"
+      ]
+    },
+    "VersionNeedMeaning": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/VersionNeedMeaning.lean",
+      "sha256": "f99d9a8266f485c2d9d6181474bd72b492032870a1b9f1fa9bb38333560be703",
+      "physical": 113,
+      "nonblank": 94,
+      "dependencies": [
+        "SimultaneousNeeded"
+      ]
+    },
+    "RoleFacts": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/RoleFacts.lean",
+      "sha256": "35c5141aca1c18028cdf05d5844087a8d3c947dd0c692d07fc0fa9a7c62c8e17",
+      "physical": 86,
+      "nonblank": 78,
+      "dependencies": [
+        "RoleCore"
+      ]
+    },
+    "VersionNeedReader": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/VersionNeedReader.lean",
+      "sha256": "c4b50464a59c66c3b7796aafe31f19fc5a25f3a5de6edc598379d24cda3e3082",
+      "physical": 175,
+      "nonblank": 155,
+      "dependencies": [
+        "RoleFacts",
+        "VersionNeedMeaning"
+      ]
+    },
+    "SectionVersionView": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SectionVersionView.lean",
+      "sha256": "759e780da23b55d3bd4f41dadf33dc9f7fa7b32c628e71a753787dbbaae0177d",
+      "physical": 142,
+      "nonblank": 124,
+      "dependencies": [
+        "VersionNeedReader"
+      ]
+    },
+    "EditorSelection": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/EditorSelection.lean",
+      "sha256": "4185b81b75ef199b5613c5a147e7cd18f2a8191b5ac7ccddd758e8064eab0055",
+      "physical": 119,
+      "nonblank": 104,
+      "dependencies": [
+        "SectionVersionView"
+      ]
+    },
+    "CanonicalRows": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/CanonicalRows.lean",
+      "sha256": "ace0831de9295cad8b68ef7e697a2b08b495ce65c93649ef46bffc8a02a6bf8d",
+      "physical": 57,
+      "nonblank": 49,
+      "dependencies": [
+        "VersionNeedReader"
+      ]
+    },
+    "CanonicalTable": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/CanonicalTable.lean",
+      "sha256": "4c48a67c3431da392bcc2de74f4ea7ab93772327355cca1fcf0858de3c5215be",
+      "physical": 82,
+      "nonblank": 72,
+      "dependencies": [
+        "CanonicalRows"
+      ]
+    },
+    "SharedVersionFormat": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedVersionFormat.lean",
+      "sha256": "515c44482c243cfc464cca157738f4e4c72a0b8628fe841b5db0f08376d39f4c",
+      "physical": 490,
+      "nonblank": 442,
+      "dependencies": [
+        "CanonicalTable",
+        "SharedRowFormat"
+      ]
+    },
+    "OwnerCatalogue": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/OwnerCatalogue.lean",
+      "sha256": "f540ff7675412cd9ba7b68bae5338583a6bbc20d0ef905b3e14aeb56a71bfa11",
+      "physical": 105,
+      "nonblank": 98,
+      "dependencies": [
+        "EditorSelection",
+        "SharedVersionFormat"
+      ]
+    },
+    "SharedDynamicFormat": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedDynamicFormat.lean",
+      "sha256": "d70bac84f9a8632141c4536ee9ef0bc8a8c618d62c8a93baf91ebdb4dbf12f11",
+      "physical": 251,
+      "nonblank": 220,
+      "dependencies": [
+        "OwnerCatalogue",
+        "RoleCore",
+        "SharedRowFormat"
+      ]
+    },
+    "SharedSectionFormat": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedSectionFormat.lean",
+      "sha256": "369efbec230efe743008a3ddd916132c38fd636e134579ee3e8af03645e26a28",
+      "physical": 140,
+      "nonblank": 128,
+      "dependencies": [
+        "EditorSelection",
+        "OwnerCatalogue",
+        "SharedRowFormat"
+      ]
+    },
+    "AssociatedDynamic": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/AssociatedDynamic.lean",
+      "sha256": "e7c99297aea238c860445258902896ae9cf98a39bc81fee2af18ded95ce2b3cb",
+      "physical": 21,
+      "nonblank": 21,
+      "dependencies": [
+        "OwnerCatalogue"
+      ]
+    },
+    "OwnedSectionFormat": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/OwnedSectionFormat.lean",
+      "sha256": "ed4fb2275a4a81b561f6034d567e1bc44f615149d167d1dd2c3c6959df8de430",
+      "physical": 35,
+      "nonblank": 33,
+      "dependencies": [
+        "AssociatedDynamic",
+        "SharedSectionFormat"
+      ]
+    },
+    "SharedDocument": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedDocument.lean",
+      "sha256": "e67acca99c09a5e5a98e974d33cbea3e836216818cdc419742bfefa4d8801a96",
+      "physical": 134,
+      "nonblank": 122,
+      "dependencies": [
+        "OwnedSectionFormat",
+        "SharedDynamicFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat"
+      ]
+    },
+    "RequestedEffects": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/RequestedEffects.lean",
+      "sha256": "7d1bde9e0610e074b1d84556d1dc2220fb6f80fe3f82e9c46e851073eb16952f",
+      "physical": 155,
+      "nonblank": 137,
+      "dependencies": [
+        "VersionNeedReader"
+      ]
+    },
+    "DirectSpecification": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/DirectSpecification.lean",
+      "sha256": "bff9ea018603fcfe61a3e518c00e5b216169531b1849749856c27064b5e2db2b",
+      "physical": 122,
+      "nonblank": 104,
+      "dependencies": [
+        "RequestedEffects",
+        "SharedDocument"
+      ]
+    },
+    "FastFinCases": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/FastFinCases.lean",
+      "sha256": "771f905be0ce1aab26d15077ebe907aafec0912c51bc6f5ffc01715d427724e9",
+      "physical": 22,
+      "nonblank": 22,
+      "dependencies": []
+    },
+    "PoolConstruction": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PoolConstruction.lean",
+      "sha256": "72386fe53dd7742f49e96a6691e48fbc47d3774290c3ff0fc42ac33fc533d907",
+      "physical": 221,
+      "nonblank": 201,
+      "dependencies": [
+        "CanonicalTable",
+        "FastFinCases",
+        "RoleCore"
+      ]
+    },
+    "DynamicSemanticRealization": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/DynamicSemanticRealization.lean",
+      "sha256": "3c5d8322990980485d6bcbd00414f85bf89845a30590d0b6081c38f7949f9d5b",
+      "physical": 86,
+      "nonblank": 82,
+      "dependencies": [
+        "DirectSpecification",
+        "PoolConstruction"
+      ]
+    },
+    "DynamicSemanticPlan": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/DynamicSemanticPlan.lean",
+      "sha256": "28636fe8eadc0cceaf1e40fd8d84bc26736462d663a4572d37352b20369616ab",
+      "physical": 107,
+      "nonblank": 98,
+      "dependencies": [
+        "DynamicSemanticRealization"
+      ]
+    },
+    "SharedEdit": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedEdit.lean",
+      "sha256": "87371deb510b8831d062fe89313a09dde25014a8409e96d30544821714b577c0",
+      "physical": 26,
+      "nonblank": 20,
+      "dependencies": [
+        "DynamicSemanticPlan",
+        "RequestedEffects"
+      ]
+    },
+    "SharedRelativeChain": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedRelativeChain.lean",
+      "sha256": "cc5081e08b9211df8f9cd2ca3453eef473a4ac896debe8775f6fe243377bdd4b",
+      "physical": 75,
+      "nonblank": 71,
+      "dependencies": [
+        "SharedVersionFormat"
+      ]
+    },
+    "WPSuccess": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/WPSuccess.lean",
+      "sha256": "7cef96dfddafc2817039d948a641bf79c3db53da657f7bdab7cab9139db91a0b",
+      "physical": 8,
+      "nonblank": 8,
+      "dependencies": []
+    },
+    "IntervalCoverage": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/IntervalCoverage.lean",
+      "sha256": "720f75dfb2b460db0b4564b4baf1ca4e599d054d0f90f9dfcb281b58b629a77c",
+      "physical": 54,
+      "nonblank": 54,
+      "dependencies": []
+    },
+    "SectionCoverage": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SectionCoverage.lean",
+      "sha256": "2438c58b618b13a5fb437b92450db1b04539836b003aa60ab285b635b33c5d0b",
+      "physical": 67,
+      "nonblank": 61,
+      "dependencies": [
+        "DirectSpecification",
+        "IntervalCoverage"
+      ]
+    },
+    "ProgramObservations": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/ProgramObservations.lean",
+      "sha256": "8d8b168599f8089e786b4f2783692367afbceef97a68fcf124abc6cc73adc5f5",
+      "physical": 105,
+      "nonblank": 91,
+      "dependencies": [
+        "RoleCore"
+      ]
+    },
+    "SharedLoadGeometry": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedLoadGeometry.lean",
+      "sha256": "b25eb80242908598529bd55b1003720dd8c73a34956becd16d2083eb36dd05d5",
+      "physical": 221,
+      "nonblank": 199,
+      "dependencies": [
+        "NameOnlyRuntimeCore"
+      ]
+    },
+    "TLSMapping": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/TLSMapping.lean",
+      "sha256": "8c90816780d178306625238246290e39acb685dcbcbcb0e410e2c7eefd2c5b02",
+      "physical": 90,
+      "nonblank": 81,
+      "dependencies": [
+        "ProgramObservations",
+        "RoleFacts",
+        "SharedLoadGeometry"
+      ]
+    },
+    "FiniteLoadFrame": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/FiniteLoadFrame.lean",
+      "sha256": "8a167c7a670d0fb6a4398f3d3a05a9ec395beaacfca5ccdd32dd0d564c0d08d7",
+      "physical": 124,
+      "nonblank": 110,
+      "dependencies": [
+        "RoleCore"
+      ]
+    },
+    "ProgramQueries": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/ProgramQueries.lean",
+      "sha256": "8e8187b77f64f3f2438db621641497b0ec0a6b973934749c8b3b4f96046f748e",
+      "physical": 46,
+      "nonblank": 40,
+      "dependencies": [
+        "FiniteLoadFrame",
+        "ProgramObservations",
+        "TLSMapping"
+      ]
+    },
+    "SymbolCells": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SymbolCells.lean",
+      "sha256": "6220cd59b02c34622900fba224ec0bd23d80b9d38829f6db1d69b62efb647826",
+      "physical": 62,
+      "nonblank": 52,
+      "dependencies": [
+        "RoleCore"
+      ]
+    },
+    "SelectedSymbols": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SelectedSymbols.lean",
+      "sha256": "7c472f15124336dafc121ba676c87be6ecf4506954e82be23a66662dc5993df1",
+      "physical": 126,
+      "nonblank": 116,
+      "dependencies": [
+        "RoleFacts",
+        "SharedDocument",
+        "SymbolCells"
+      ]
+    },
+    "SymbolRows": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SymbolRows.lean",
+      "sha256": "cd0d9f7c91f3a0f121fa54e1a0e857274aaf0f4a0839a51e0f191b5114775021",
+      "physical": 14,
+      "nonblank": 11,
+      "dependencies": [
+        "Field"
+      ]
+    },
+    "HashPayload": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/HashPayload.lean",
+      "sha256": "30dfbbc92c90eb1c064dbf6963e49f6a7f95a790766cd22a41adfe4368334b22",
+      "physical": 98,
+      "nonblank": 86,
+      "dependencies": [
+        "GrowthCString",
+        "SymbolRows"
+      ]
+    },
+    "Hash": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/Hash.lean",
+      "sha256": "701ca1d1a3c62a0d80ceb3f022b47fe27cbdd41b550cebe06f13604177e5486b",
+      "physical": 496,
+      "nonblank": 451,
+      "dependencies": [
+        "ElfFoundation"
+      ]
+    },
+    "HashCongruence": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/HashCongruence.lean",
+      "sha256": "81a2be801867a24eb8f275a8117f38cf9d6755f39219acbd3290a28ea7215306",
+      "physical": 75,
+      "nonblank": 69,
+      "dependencies": [
+        "Hash"
+      ]
+    },
+    "SourceCertificates": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SourceCertificates.lean",
+      "sha256": "475a213ee93608e89754bbb248b9f048fc88ec621ecfb4f1362060c4c34bf74b",
+      "physical": 97,
+      "nonblank": 84,
+      "dependencies": [
+        "Hash"
+      ]
+    },
+    "FiniteSelection": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/FiniteSelection.lean",
+      "sha256": "0a815532dba708f4e3fddc947212a6d222c581b55ffe9bc056163770d8c203b9",
+      "physical": 30,
+      "nonblank": 27,
+      "dependencies": [
+        "ElfFoundation"
+      ]
+    },
+    "SourceHashLaws": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SourceHashLaws.lean",
+      "sha256": "460b13e9cca3d95226fc1c0044ec2b2baa4917acb6dfcdd0f4d376d4ded38fe4",
+      "physical": 142,
+      "nonblank": 134,
+      "dependencies": [
+        "FiniteSelection",
+        "SourceCertificates"
+      ]
+    },
+    "SelectedHash": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SelectedHash.lean",
+      "sha256": "6e6e0d5e01cfdc2424e758d9719e08b930041abe85394430a4cd3984bf6ba2eb",
+      "physical": 354,
+      "nonblank": 318,
+      "dependencies": [
+        "HashCongruence",
+        "HashPayload",
+        "SelectedSymbols",
+        "SourceHashLaws"
+      ]
+    },
+    "SelectedVersionDefinitions": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SelectedVersionDefinitions.lean",
+      "sha256": "30e1b044eadb8793cfe626d5c385b69c03590df5c1603341757d70c6551e8378",
+      "physical": 217,
+      "nonblank": 201,
+      "dependencies": [
+        "SelectedHash",
+        "SharedRelativeChain"
+      ]
+    },
+    "DirectBoundary": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/DirectBoundary.lean",
+      "sha256": "7a96156ca5ca7d247ceac33ed89124995ee252ebc92db5236ab67a2357aa9c91",
+      "physical": 355,
+      "nonblank": 321,
+      "dependencies": [
+        "DirectSpecification",
+        "ProgramQueries",
+        "SectionCoverage",
+        "SelectedVersionDefinitions"
+      ]
+    },
+    "DirectBoundaryEffect": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/DirectBoundaryEffect.lean",
+      "sha256": "0bb3acab51ce27d9f80354a53d354d88812cb9b33cee820641c1354b4d9811f5",
+      "physical": 479,
+      "nonblank": 452,
+      "dependencies": [
+        "DirectBoundary"
+      ]
+    },
+    "JointOperationSpecification": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/JointOperationSpecification.lean",
+      "sha256": "59e5516409a8210c4e693a66a291212ea6380ad82525029f2e76ce9162e064bc",
+      "physical": 351,
+      "nonblank": 308,
+      "dependencies": [
+        "DirectBoundaryEffect"
+      ]
+    },
+    "NeededSourceFacts": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/NeededSourceFacts.lean",
+      "sha256": "5df847c846b7d5859b6ebe8ff6df3c5db2c464ea000ade02652cb4ace67d6676",
+      "physical": 181,
+      "nonblank": 163,
+      "dependencies": [
+        "JointOperationSpecification",
+        "SharedRelativeChain",
+        "WPSuccess"
+      ]
+    },
+    "NeededPoolDimensions": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/NeededPoolDimensions.lean",
+      "sha256": "72d95076c43e6384df2de75515ce35325af73ef093bfd672b2bbd23ac9e2f8fa",
+      "physical": 18,
+      "nonblank": 16,
+      "dependencies": [
+        "PoolConstruction",
+        "SharedEdit"
+      ]
+    },
+    "DeclarationModes": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/DeclarationModes.lean",
+      "sha256": "4378b5efb4fc5853d560b7326f4c959dd593aadb2b29601f00f2f42e11f531dc",
+      "physical": 19,
+      "nonblank": 19,
+      "dependencies": [
+        "SharedRowFormat"
+      ]
+    },
+    "ColumnFrame": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/ColumnFrame.lean",
+      "sha256": "ae799efc14704e49f0a10c06e965f2595e75add7c0926820fea100493abdfeaa",
+      "physical": 61,
+      "nonblank": 61,
+      "dependencies": [
+        "Rows"
+      ]
+    },
+    "DeclarationSupport": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/DeclarationSupport.lean",
+      "sha256": "617223ff394880f31882d1120303693dbab0f707545b0af364ba0153c11ba509",
+      "physical": 67,
+      "nonblank": 67,
+      "dependencies": [
+        "ColumnFrame",
+        "DeclarationModes"
+      ]
+    },
+    "SourceWire": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SourceWire.lean",
+      "sha256": "37d99ff4c2de1866bc0c8ba65b00090a5df76e141e0b040752d25fb68331cd20",
+      "physical": 143,
+      "nonblank": 134,
+      "dependencies": [
+        "DeclarationSupport",
+        "NeededSourceFacts"
+      ]
+    },
+    "DynamicSourceFacts": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/DynamicSourceFacts.lean",
+      "sha256": "a440fe31a212c2eaaeca28b9439c1687292d139e22c1c39c45a28443b781f2ec",
+      "physical": 52,
+      "nonblank": 49,
+      "dependencies": [
+        "SourceWire"
+      ]
+    },
+    "PoolPrefixTransport": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PoolPrefixTransport.lean",
+      "sha256": "300302e33899ed3837f25969e4c1d6c35b152bb671acdab1cd63c08c8c1168a4",
+      "physical": 135,
+      "nonblank": 133,
+      "dependencies": [
+        "RoleFacts"
+      ]
+    },
+    "SharedPoolReadback": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedPoolReadback.lean",
+      "sha256": "a1c53d5eedf524d430f67a2b2a9494b51ca0b33d4010d1105ec9ae4ff4ce365c",
+      "physical": 21,
+      "nonblank": 21,
+      "dependencies": [
+        "PoolConstruction",
+        "PoolPrefixTransport"
+      ]
+    },
+    "NeededPreparation": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/NeededPreparation.lean",
+      "sha256": "8f135c220735f91dd9b983e33ffe81089abb87dc93d109c984b792aa50bc2884",
+      "physical": 310,
+      "nonblank": 285,
+      "dependencies": [
+        "DynamicSemanticPlan",
+        "DynamicSourceFacts",
+        "NeededPoolDimensions",
+        "NeededSourceFacts",
+        "PoolConstruction",
+        "SharedEdit",
+        "SharedPoolReadback"
+      ]
+    },
+    "SharedAllocation": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedAllocation.lean",
+      "sha256": "b87b1bfb37fd00d20a971da2d3fe4bcd155dc5939bf37926f1d544b86994fe6e",
+      "physical": 98,
+      "nonblank": 87,
+      "dependencies": [
+        "DirectSpecification",
+        "NeededPreparation"
+      ]
+    },
+    "SharedRealization": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedRealization.lean",
+      "sha256": "eb0e113d2f2df677ffc5acb388c5096dc318d105ac59ab2d772d488052809227",
+      "physical": 178,
+      "nonblank": 157,
+      "dependencies": [
+        "DeclarationModes",
+        "SharedAllocation"
+      ]
+    },
+    "CommonSchedule": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/CommonSchedule.lean",
+      "sha256": "1e4490d8e0afc4abe6d6264bf64b0cfaaf36bddfddaafd752ba4e00b322cc287",
+      "physical": 77,
+      "nonblank": 67,
+      "dependencies": [
+        "Field"
+      ]
+    },
+    "RowAgreement": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/RowAgreement.lean",
+      "sha256": "86ee33e41f9521bc5f5c8990222064d6d27c7289af04b2007b892226e6c7b084",
+      "physical": 108,
+      "nonblank": 100,
+      "dependencies": [
+        "CommonSchedule"
+      ]
+    },
+    "SourceByteFrame": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SourceByteFrame.lean",
+      "sha256": "340e90bf21b9ff8cb90fd44929fd1e0527c49a536e4b801e1a8cc2642e5f1e34",
+      "physical": 43,
+      "nonblank": 37,
+      "dependencies": [
+        "GrowthRead",
+        "RowAgreement"
+      ]
+    },
+    "Eager": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/Eager.lean",
+      "sha256": "26fa70f54c2629c0e868d483313df8b4f6877015e7e004049f3bd91df8d7965d",
+      "physical": 87,
+      "nonblank": 76,
+      "dependencies": [
+        "CommonSchedule"
+      ]
+    },
+    "BufferBoundary": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/BufferBoundary.lean",
+      "sha256": "b2a4c2350c3b1afb0f7592a83a80893e4cfcc77c36eb2bbd462d291741a0f854",
+      "physical": 32,
+      "nonblank": 32,
+      "dependencies": [
+        "Eager",
+        "GrowthRead"
+      ]
+    },
+    "SharedObserverRequirements": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedObserverRequirements.lean",
+      "sha256": "72347978eb674e7396b052cd1d72b77f7fb1f3767eff0eb42360568868c1b6e5",
+      "physical": 52,
+      "nonblank": 45,
+      "dependencies": [
+        "BufferBoundary",
+        "SharedRealization",
+        "SourceByteFrame"
+      ]
+    },
+    "SharedDemandAgreement": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedDemandAgreement.lean",
+      "sha256": "606fce1cab720c43eead458325a3fa6a7b3d1d317f4266fc3a70c8fcc694edc4",
+      "physical": 48,
+      "nonblank": 42,
+      "dependencies": [
+        "RowAgreement"
+      ]
+    },
+    "SharedWire": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedWire.lean",
+      "sha256": "ef6414276380f577b3b121ae99a4137c8ff71da802b7841bd97398200752bf6f",
+      "physical": 32,
+      "nonblank": 27,
+      "dependencies": [
+        "BufferBoundary",
+        "SharedDemandAgreement",
+        "SharedObserverRequirements"
+      ]
+    },
+    "FixedRootRemoval": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/FixedRootRemoval.lean",
+      "sha256": "439170a655a9a7cf5eca5fc64526c76223da3be1754d7738e28d9a86bf9b3add",
+      "physical": 46,
+      "nonblank": 38,
+      "dependencies": [
+        "BufferBoundary",
+        "DirectBoundary"
+      ]
+    },
+    "PathWindowEdit": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PathWindowEdit.lean",
+      "sha256": "6e9345fd558cc83c899e143a02430f3a2f03437a88d5c03c90bc66e41fb3ad5f",
+      "physical": 149,
+      "nonblank": 139,
+      "dependencies": [
+        "FixedRootRemoval",
+        "SharedWire"
+      ]
+    },
+    "DynamicView": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/DynamicView.lean",
+      "sha256": "b0b0ec1f76c7b4ff6479570625de52392cdb589a272c8b26e0a5c9b5a0c3a224",
+      "physical": 91,
+      "nonblank": 81,
+      "dependencies": [
+        "AssociatedDynamic",
+        "DirectBoundary"
+      ]
+    },
+    "PathStorage": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PathStorage.lean",
+      "sha256": "8954c4b05505f3a996a08e58bf90f7a88ce77726e475bad151c27dc72a509261",
+      "physical": 123,
+      "nonblank": 123,
+      "dependencies": [
+        "DynamicView",
+        "SharedEdit"
+      ]
+    },
+    "PoolUseOrigins": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PoolUseOrigins.lean",
+      "sha256": "2a7feb819a5311e84fd45f3841072064c70983718d41343abc986effc5d2c41d",
+      "physical": 188,
+      "nonblank": 188,
+      "dependencies": [
+        "PathStorage"
+      ]
+    },
+    "PathSemanticPool": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PathSemanticPool.lean",
+      "sha256": "93c7a7aa37007692901ba6bc080a043de33d1170599d280ffeb904f5c6fe2d37",
+      "physical": 91,
+      "nonblank": 83,
+      "dependencies": [
+        "DynamicSourceFacts",
+        "PoolConstruction",
+        "PoolPrefixTransport",
+        "PoolUseOrigins"
+      ]
+    },
+    "CapturedDynamicView": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/CapturedDynamicView.lean",
+      "sha256": "d8f5d1412b1b7fd5493e3694c3fe9ed78ed41a46165e0da17c07a08334aa3fe9",
+      "physical": 113,
+      "nonblank": 107,
+      "dependencies": [
+        "DynamicView",
+        "SourceWire"
+      ]
+    },
+    "PathPreparation": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PathPreparation.lean",
+      "sha256": "b8e4a2717daf9b512dd5c7bf408928201015e959faee75fc31f41ae2a4a52272",
+      "physical": 317,
+      "nonblank": 300,
+      "dependencies": [
+        "CapturedDynamicView",
+        "DynamicSemanticPlan",
+        "PathSemanticPool"
+      ]
+    },
+    "GapInsertion": {
+      "path": "/tmp/patchelf-typed-unified-cost-egfds55f/GapInsertion.lean",
+      "sha256": "3f858197f8f6c010409837f6b057dcdb7f6ffc503dc1d4542e2296f85193cb81",
+      "physical": 170,
+      "nonblank": 158,
+      "dependencies": [
+        "AlignedBacking",
+        "GapProgramAction",
+        "PathPreparation",
+        "PathWindowEdit",
+        "SharedRealization"
+      ]
+    },
+    "SeparatedBacking": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SeparatedBacking.lean",
+      "sha256": "6395b34776ddef779733575658c95095fd6381a23af9f028d8fd8bb853e7983f",
+      "physical": 44,
+      "nonblank": 36,
+      "dependencies": [
+        "GrowthRead"
+      ]
+    },
+    "IsolatedLoad": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/IsolatedLoad.lean",
+      "sha256": "7a6a2453e50c28fdc0a5c6c379d1f239c0ca9952c1114f40d7494879665ac9c8",
+      "physical": 64,
+      "nonblank": 52,
+      "dependencies": [
+        "BufferBoundary",
+        "SeparatedBacking",
+        "SharedWire"
+      ]
+    },
+    "BackingPlan": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/BackingPlan.lean",
+      "sha256": "2f53a8bcf62cb1c0d2c4f538db9210df693ffccd9b820e9ddedc3c4150217854",
+      "physical": 71,
+      "nonblank": 63,
+      "dependencies": [
+        "IsolatedLoad",
+        "SharedLoadGeometry"
+      ]
+    },
+    "PreparedRemoval": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PreparedRemoval.lean",
+      "sha256": "73c67ee8c59f5b3264132278fa3d0e291f126ccc2f68541b0f4f1b48d7c94bea",
+      "physical": 30,
+      "nonblank": 26,
+      "dependencies": [
+        "BackingPlan",
+        "FixedRootRemoval"
+      ]
+    },
+    "GlibcPHTObserver": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GlibcPHTObserver.lean",
+      "sha256": "b69f6abe992282e40605dadf4c0f77fa419e5ef16f9d5f5bba7e40bd9b16c3d9",
+      "physical": 76,
+      "nonblank": 63,
+      "dependencies": [
+        "SharedDocument"
+      ]
+    },
+    "CongruentPlacement": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/CongruentPlacement.lean",
+      "sha256": "025a22a0fdb6817c29ec67066a1d733d7e0c4ffbd9eca1106ecebbf7b3f95018",
+      "physical": 45,
+      "nonblank": 39,
+      "dependencies": []
+    },
+    "AfterHeaderPage": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/AfterHeaderPage.lean",
+      "sha256": "697235807c251119caf421e2d7f37dd364e2ab3bdaec1d39cd4809d7509c173f",
+      "physical": 42,
+      "nonblank": 35,
+      "dependencies": [
+        "CongruentPlacement"
+      ]
+    },
+    "ScopedBackingRemoval": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/ScopedBackingRemoval.lean",
+      "sha256": "b749ef489f4a903bbde0ff5766ec3e369cd704215a4addd3fc8b5725d17ef635",
+      "physical": 51,
+      "nonblank": 47,
+      "dependencies": [
+        "AfterHeaderPage",
+        "GlibcPHTObserver",
+        "PreparedRemoval"
+      ]
+    },
+    "ObservedRemoval": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/ObservedRemoval.lean",
+      "sha256": "1e6df66bf2ae693cde744e203cf3a4e40418d487caaac2f3d2f51f67077cc66b",
+      "physical": 76,
+      "nonblank": 69,
+      "dependencies": [
+        "FixedRootRemoval",
+        "ScopedBackingRemoval"
+      ]
+    },
+    "InsertionViews": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/InsertionViews.lean",
+      "sha256": "d5cf10b7b9c91e697ceeb6e25c10b87d7241e323436b5a813075605f198157f9",
+      "physical": 52,
+      "nonblank": 45,
+      "dependencies": [
+        "ObservedRemoval"
+      ]
+    },
+    "InsertionContext": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/InsertionContext.lean",
+      "sha256": "4ed881d444d91448001702f15223240e8820e1c6ae35f6c6650339b394bada98",
+      "physical": 80,
+      "nonblank": 74,
+      "dependencies": [
+        "InsertionViews",
+        "PathWindowEdit"
+      ]
+    },
+    "GNURoleQuery": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GNURoleQuery.lean",
+      "sha256": "b92831267ec72047a545e6a946ab20728c91eb612cd0df27403ad42fe371af81",
+      "physical": 105,
+      "nonblank": 93,
+      "dependencies": [
+        "SelectedHash"
+      ]
+    },
+    "InsertionInverse": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/InsertionInverse.lean",
+      "sha256": "d4183c0c7be2b58ba6bfaa0d9f812c7a0249fb42f58d75cd547bb6a560b18e92",
+      "physical": 21,
+      "nonblank": 18,
+      "dependencies": [
+        "DirectSpecification"
+      ]
+    },
+    "CheckedGapInsertion": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/CheckedGapInsertion.lean",
+      "sha256": "edb7d2976c5c1f5ea58f3e4377a276c1f7d30554b8d23fa565eb3dfbf9a82f91",
+      "physical": 116,
+      "nonblank": 102,
+      "dependencies": [
+        "GNURoleQuery",
+        "GapInsertion",
+        "InsertionContext",
+        "InsertionInverse"
+      ]
+    },
+    "RunInsertion": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/RunInsertion.lean",
+      "sha256": "30b3404399437eff96e6e1fa7dd1d3b9c284516bba6f85113990a69440a3a0d2",
+      "physical": 20,
+      "nonblank": 19,
+      "dependencies": [
+        "CheckedGapInsertion"
+      ]
+    },
+    "DynamicPrefixTransport": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/DynamicPrefixTransport.lean",
+      "sha256": "0aa843afbdfda3d20e352632ab4289e1a73531bc9333ee6f27547efcf9b1326d",
+      "physical": 108,
+      "nonblank": 107,
+      "dependencies": [
+        "DynamicSemanticRealization",
+        "SharedRealization",
+        "SourceWire"
+      ]
+    },
+    "TightInsertionObstruction": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/TightInsertionObstruction.lean",
+      "sha256": "a1cc9a986ccb5859574368910c4d95fe8061fd8d5c77109e32d5220f4b7f509c",
+      "physical": 71,
+      "nonblank": 68,
+      "dependencies": [
+        "DynamicPrefixTransport",
+        "RoleFacts",
+        "WPSuccess"
+      ]
+    },
+    "ProgramBytePrefix": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/ProgramBytePrefix.lean",
+      "sha256": "725e63c563c524720e667213d4832f800a23ed113b13ad37f55fa355b2582776",
+      "physical": 72,
+      "nonblank": 69,
+      "dependencies": [
+        "NameOnlyRuntimeCore"
+      ]
+    },
+    "SourceProgramReadback": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SourceProgramReadback.lean",
+      "sha256": "948ccf93fac9a9f5f1663d2656e157cd5c85fb65372f96ba37a0532dd10937ba",
+      "physical": 22,
+      "nonblank": 22,
+      "dependencies": [
+        "DirectBoundary"
+      ]
+    },
+    "OrderedDynamicDecode": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/OrderedDynamicDecode.lean",
+      "sha256": "1cf0a446a2db4fb42b22d98511ca66dbc0050b80c158c6dc22d5d138d4315bbb",
+      "physical": 85,
+      "nonblank": 80,
+      "dependencies": [
+        "DynamicSemanticRealization",
+        "SourceProgramReadback"
+      ]
+    },
+    "InsertionCapacity": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/InsertionCapacity.lean",
+      "sha256": "243b5294ee33ce72ac349ff1f11d86bfe228fdfaec8e18b27aad16def391ddef",
+      "physical": 46,
+      "nonblank": 44,
+      "dependencies": [
+        "InsertionViews",
+        "OrderedDynamicDecode",
+        "ProgramBytePrefix",
+        "TightInsertionObstruction"
+      ]
+    },
+    "PoolPlacement": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PoolPlacement.lean",
+      "sha256": "9d873a6c3a7852126a635502d4f0bef797f076a65bce87154b76e99aa687465b",
+      "physical": 23,
+      "nonblank": 20,
+      "dependencies": [
+        "SharedWire"
+      ]
+    },
+    "SharedNoteGrammar": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedNoteGrammar.lean",
+      "sha256": "30320f57fb33e29dc65c77998bf9a71c68d4edbfd3cdeaef884cbbf4cc89526d",
+      "physical": 50,
+      "nonblank": 43,
+      "dependencies": []
+    },
+    "SharedCacheProfile": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharedCacheProfile.lean",
+      "sha256": "b418205aa59c458c411ce5c41cd81769e1ac714bdf8737bad41029946b37334d",
+      "physical": 55,
+      "nonblank": 47,
+      "dependencies": [
+        "SharedDynamicFormat",
+        "SharedNoteGrammar"
+      ]
+    },
+    "DirectMetadata": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/DirectMetadata.lean",
+      "sha256": "c0d8bb8b0f894b8e6c536c39856ca22eeb06fe5dbf09059a4ad76eca46142338",
+      "physical": 128,
+      "nonblank": 120,
+      "dependencies": [
+        "BufferBoundary",
+        "DirectBoundary",
+        "DynamicView",
+        "PathPreparation",
+        "PoolPlacement",
+        "SharedCacheProfile",
+        "SharedWire"
+      ]
+    },
+    "SourceFootprints": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SourceFootprints.lean",
+      "sha256": "c14a30c3c145cbd2ee25857c9e52321ac7ae1639dcd05c3da5b0cf8cbb78a3d1",
+      "physical": 122,
+      "nonblank": 121,
+      "dependencies": [
+        "JointOperationSpecification",
+        "SharedCacheProfile",
+        "SharedWire"
+      ]
+    },
+    "SourceConditions": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SourceConditions.lean",
+      "sha256": "ff754bf6081f21d07359d08dea7bc5fef8d3c90ed4c8102edec43872c28cc40d",
+      "physical": 69,
+      "nonblank": 59,
+      "dependencies": [
+        "SourceFootprints"
+      ]
+    },
+    "NeededApplicability": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/NeededApplicability.lean",
+      "sha256": "f941fbd6279d013f5e5caad9f693ca343752ee949f04029e0f0cea7139d87e08",
+      "physical": 91,
+      "nonblank": 80,
+      "dependencies": [
+        "DirectMetadata",
+        "SourceConditions"
+      ]
+    },
+    "DirectOperation": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/DirectOperation.lean",
+      "sha256": "ae922e6cf8b9b5842e0a392b394008a55df4328e36f7273e543f8834813a3477",
+      "physical": 143,
+      "nonblank": 135,
+      "dependencies": [
+        "CapturedDynamicView",
+        "DirectMetadata",
+        "JointOperationSpecification",
+        "NeededApplicability",
+        "PathStorage"
+      ]
+    },
+    "UsefulExistingPath": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/UsefulExistingPath.lean",
+      "sha256": "fcc43506a950c0f78e49aceeac30df48f71889041989aae3cdb87c4134025247",
+      "physical": 117,
+      "nonblank": 107,
+      "dependencies": [
+        "DirectOperation",
+        "SourceConditions"
+      ]
+    },
+    "DynamicEntryLaws": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/DynamicEntryLaws.lean",
+      "sha256": "b06265f48450d482420b861ee9142e89fff6e94ed40e3c24f93cce6e70a2c174",
+      "physical": 81,
+      "nonblank": 76,
+      "dependencies": [
+        "SharedDocument"
+      ]
+    },
+    "FamilySelectionLaws": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/FamilySelectionLaws.lean",
+      "sha256": "a1748b8c67ae2c602907a410e4ba20d41380edeac1df49b09bf702448d596cb5",
+      "physical": 81,
+      "nonblank": 75,
+      "dependencies": [
+        "OwnerCatalogue",
+        "WPSuccess"
+      ]
+    },
+    "NeededSourceSelection": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/NeededSourceSelection.lean",
+      "sha256": "bdb12ddd12282dc528290fe726948181397da4bf3fadb1187fb8d0df502fab1e",
+      "physical": 69,
+      "nonblank": 61,
+      "dependencies": [
+        "FamilySelectionLaws",
+        "NeededPreparation"
+      ]
+    },
+    "PathDynamicLaws": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PathDynamicLaws.lean",
+      "sha256": "e195879c29abd78143e3e0a98cb90c56ff1c45ff8b25386f5197531cb73c6dc6",
+      "physical": 276,
+      "nonblank": 267,
+      "dependencies": [
+        "DynamicEntryLaws",
+        "DynamicPrefixTransport",
+        "NeededSourceSelection",
+        "PathPreparation",
+        "SharedRealization",
+        "UsefulExistingPath"
+      ]
+    },
+    "RootReadbackLaws": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/RootReadbackLaws.lean",
+      "sha256": "2573e94cb714eecfd3898f860e1aeb106e4dda86c82d8099c681d81afdcf680b",
+      "physical": 330,
+      "nonblank": 304,
+      "dependencies": [
+        "SharedRealization",
+        "SharedWire",
+        "SourceFootprints",
+        "SourceWire"
+      ]
+    },
+    "GapInsertionSuccess": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GapInsertionSuccess.lean",
+      "sha256": "2f08029289d8e5fffa68a69efc451716bf23439fb750e6351e54dc76e9ce5b15",
+      "physical": 459,
+      "nonblank": 437,
+      "dependencies": [
+        "GapInsertion",
+        "InteriorSupport",
+        "PathDynamicLaws",
+        "RootReadbackLaws",
+        "TLSMapping"
+      ]
+    },
+    "ProgramTableMeaning": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/ProgramTableMeaning.lean",
+      "sha256": "ac7495e0261d3712eb417cb33e46b7c823a71873514bbd97329213c15aa32489",
+      "physical": 67,
+      "nonblank": 60,
+      "dependencies": [
+        "RoleFacts",
+        "WPSuccess"
+      ]
+    },
+    "GapHeaderReadback": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GapHeaderReadback.lean",
+      "sha256": "a81267f007416c9466d28b72188458e875ef8f292b979bd2ee56391852ad6df8",
+      "physical": 151,
+      "nonblank": 143,
+      "dependencies": [
+        "GapInsertionSuccess",
+        "ProgramTableMeaning",
+        "SourceProgramReadback"
+      ]
+    },
+    "PublicZeroSlack": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PublicZeroSlack.lean",
+      "sha256": "7e7021a867802ee2210c0da838465e5aac5c8329bb78e06c32485c6543cfb16f",
+      "physical": 36,
+      "nonblank": 35,
+      "dependencies": [
+        "GapHeaderReadback"
+      ]
+    },
+    "PageEffect": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PageEffect.lean",
+      "sha256": "3fcedc99a7e85bb8d1531c58c4b5550e9c1fa1abb88dc0243125821cd107d843",
+      "physical": 76,
+      "nonblank": 68,
+      "dependencies": [
+        "CheckedGapInsertion",
+        "PageRehome",
+        "RoleFacts",
+        "WPSuccess"
+      ]
+    },
+    "PageRehome": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PageRehome.lean",
+      "sha256": "e75cd5e5b00e560314619e9c7e1350658ed1fe270d9b7fc8a8e70b9a308d163d",
+      "physical": 63,
+      "nonblank": 55,
+      "dependencies": [
+        "GlibcPHTObserver"
+      ]
+    },
+    "MappedGrowth": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/MappedGrowth.lean",
+      "sha256": "65f6aa2166fef1f33b6ec7e949b4394e46d4d678a7716d54f7a23e4c7821dc75",
+      "physical": 62,
+      "nonblank": 56,
+      "dependencies": [
+        "SharedLoadGeometry"
+      ]
+    },
+    "ProgramTableWire": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/ProgramTableWire.lean",
+      "sha256": "1f7a63489f16e70ab2f25242593dbe45abaaf3877ea64c3ba9b89a90c3bdd9a8",
+      "physical": 13,
+      "nonblank": 11,
+      "dependencies": [
+        "ProgramTableMeaning"
+      ]
+    },
+    "GapExpectedPrograms": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GapExpectedPrograms.lean",
+      "sha256": "4148c8e58ba32e639ca59bf6e560c27b19672668f9537e6839da463dcdc85a5d",
+      "physical": 17,
+      "nonblank": 16,
+      "dependencies": [
+        "GapInsertion"
+      ]
+    },
+    "GapDynamicSourceMapping": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GapDynamicSourceMapping.lean",
+      "sha256": "180a36be51fbbb9d9625b3f9af20ecf8b29c2e6a06fc78a7f05fba763717e215",
+      "physical": 148,
+      "nonblank": 145,
+      "dependencies": [
+        "GapExpectedPrograms",
+        "SharedLoadGeometry"
+      ]
+    },
+    "GapSourceGeometry": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GapSourceGeometry.lean",
+      "sha256": "11c5d46f184e1d65be3e1126340bcec018bd5b5e9c765ccbc0414f1219a064b7",
+      "physical": 101,
+      "nonblank": 96,
+      "dependencies": [
+        "GapInsertionSuccess"
+      ]
+    },
+    "GapDynamicSource": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GapDynamicSource.lean",
+      "sha256": "da51036c3eeed291f110a4d90c819170b165b366cf749ea8b28d5d19e1e8075e",
+      "physical": 20,
+      "nonblank": 20,
+      "dependencies": [
+        "GapDynamicSourceMapping",
+        "GapSourceGeometry"
+      ]
+    },
+    "GapOldExtentMapping": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GapOldExtentMapping.lean",
+      "sha256": "ac71941503bd700f4a7954cfbde61bd1b948c897ea36ee7d5f5dc8898399f423",
+      "physical": 143,
+      "nonblank": 138,
+      "dependencies": [
+        "GapExpectedPrograms",
+        "GapSourceGeometry",
+        "MappedGrowth",
+        "TLSMapping"
+      ]
+    },
+    "GapZeroEndpoint": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GapZeroEndpoint.lean",
+      "sha256": "f4a45d5002bd69aad823d12f70235f4027b488b6013dceefc0a7c053f7600b05",
+      "physical": 27,
+      "nonblank": 24,
+      "dependencies": [
+        "GapOldExtentMapping"
+      ]
+    },
+    "RegisteredPageBudget": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/RegisteredPageBudget.lean",
+      "sha256": "881af4f67a321cd26406504be5291a6c9279c56314722df6c850493d9d715752",
+      "physical": 19,
+      "nonblank": 17,
+      "dependencies": [
+        "PageRehome"
+      ]
+    },
+    "AlignedBacking": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/AlignedBacking.lean",
+      "sha256": "eea94ebec905dd5d9e79a7f7b378aa41b3a253d0e8a75a021ff97c32455c29e9",
+      "physical": 48,
+      "nonblank": 45,
+      "dependencies": [
+        "CongruentPlacement"
+      ]
+    },
+    "AlignedPageBudget": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/AlignedPageBudget.lean",
+      "sha256": "e0ec546f48ce08724355b377fc8cd92d15f7489042e1d738fa63b29b30113a72",
+      "physical": 34,
+      "nonblank": 32,
+      "dependencies": [
+        "AlignedBacking",
+        "RegisteredPageBudget"
+      ]
+    },
+    "CheckInsertionPair": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/CheckInsertionPair.lean",
+      "sha256": "700b0393922ced9446c14ac1187d42b2ae1e22e969850d44e35e00879ffbb07b",
+      "physical": 22,
+      "nonblank": 21,
+      "dependencies": [
+        "CheckedGapInsertion"
+      ]
+    },
+    "InteriorSupport": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/InteriorSupport.lean",
+      "sha256": "b8fc146de422af4449ae589086612c779f6b3090fb60d6d79b8a270833b05799",
+      "physical": 75,
+      "nonblank": 68,
+      "dependencies": [
+        "GapInsertion"
+      ]
+    },
+    "OwnerAlignment": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/OwnerAlignment.lean",
+      "sha256": "aac0e9fa152ebf9141eb0ddfa9831029294e0fbb190b5bca48a1dea3f6f87d2b",
+      "physical": 85,
+      "nonblank": 81,
+      "dependencies": [
+        "AlignedBacking",
+        "PageEffect"
+      ]
+    },
+    "SharingEquivalence": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SharingEquivalence.lean",
+      "sha256": "d83ddb4f0f668400b1763dfd33dfa3b78e73dc06774d9e76e0ee5267f615487f",
+      "physical": 91,
+      "nonblank": 89,
+      "dependencies": [
+        "GapInsertion"
+      ]
+    },
+    "KeepMappedByte": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/KeepMappedByte.lean",
+      "sha256": "32779d040dd657bd4077ac48211d713825465ba43c0603c4e87330c9d49c76c5",
+      "physical": 26,
+      "nonblank": 24,
+      "dependencies": [
+        "CheckedGapInsertion"
+      ]
+    },
+    "SectionTableFrame": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SectionTableFrame.lean",
+      "sha256": "ae1a21b9e0bacc8b9504023f13913c35a9dfab5f4fef10583bfa171a586fd033",
+      "physical": 65,
+      "nonblank": 62,
+      "dependencies": [
+        "ColumnFrame",
+        "SourceWire"
+      ]
+    },
+    "SectionRetainedFields": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SectionRetainedFields.lean",
+      "sha256": "fdfa80e2ff224e035b5076f03f6549a05380800abc026a14eaa06c65fe1b4966",
+      "physical": 85,
+      "nonblank": 78,
+      "dependencies": [
+        "SectionTableFrame"
+      ]
+    },
+    "GapScalarOverlay": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GapScalarOverlay.lean",
+      "sha256": "18fc527f82c581394af20e4c2fc3d92315695dc83f3352e76a9b532eccc3fa4f",
+      "physical": 46,
+      "nonblank": 42,
+      "dependencies": [
+        "GapInsertion"
+      ]
+    },
+    "ScalarScheduleMeaning": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/ScalarScheduleMeaning.lean",
+      "sha256": "442906686e8f6d6e1a844eec94b1a20188551b0ff030b0cb21a1e097573ccca3",
+      "physical": 52,
+      "nonblank": 51,
+      "dependencies": [
+        "GapScalarOverlay",
+        "RootReadbackLaws"
+      ]
+    },
+    "ScalarProgramMeaning": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/ScalarProgramMeaning.lean",
+      "sha256": "54c97f55848eb108e28eb6544e3cde595e649c708a85c6442d5bcebcc1429f7e",
+      "physical": 65,
+      "nonblank": 58,
+      "dependencies": [
+        "InteriorSupport",
+        "ProgramTableMeaning",
+        "ScalarScheduleMeaning",
+        "SourceProgramReadback"
+      ]
+    },
+    "SectionWholeRow": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SectionWholeRow.lean",
+      "sha256": "7641bc397aa5e926bc76dbf29e7ab27e3407d89ec08e624ab90c47158f3b33df",
+      "physical": 31,
+      "nonblank": 31,
+      "dependencies": [
+        "SectionTableFrame"
+      ]
+    },
+    "ClaimedOverlay": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/ClaimedOverlay.lean",
+      "sha256": "4e38ab657d8456eb0cb7aae28d75b31eb8d9712f7e61ea78b16782a7cd5f169b",
+      "physical": 63,
+      "nonblank": 58,
+      "dependencies": [
+        "GapInsertionSuccess",
+        "InteriorSupport",
+        "ScalarScheduleMeaning"
+      ]
+    },
+    "HeaderFromSource": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/HeaderFromSource.lean",
+      "sha256": "bf5ef6b62f896cb9dcf6a637895a1963bb38c8d311341ae0a7c38b14898335b2",
+      "physical": 52,
+      "nonblank": 47,
+      "dependencies": [
+        "ClaimedOverlay",
+        "GapHeaderReadback"
+      ]
+    },
+    "PlacementByteFrame": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PlacementByteFrame.lean",
+      "sha256": "36b006de0556ff18c41d571802d7cd32937286787c5413acdaeeb41070c9e46b",
+      "physical": 61,
+      "nonblank": 58,
+      "dependencies": [
+        "RootReadbackLaws"
+      ]
+    },
+    "SectionNamesTransport": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SectionNamesTransport.lean",
+      "sha256": "c8c0e4e99be025cc82fbe7cb27f165d2a9ac72f0f243f26e5265f7fd972e57d3",
+      "physical": 95,
+      "nonblank": 91,
+      "dependencies": [
+        "EditorSelection",
+        "SectionRetainedFields",
+        "SharedPoolReadback"
+      ]
+    },
+    "SectionNamesFrames": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SectionNamesFrames.lean",
+      "sha256": "8e2b9073ce2c26780f946191c12aeffba392ba78244b7a03debe26c604bf5b6f",
+      "physical": 42,
+      "nonblank": 41,
+      "dependencies": [
+        "SectionNamesTransport",
+        "SectionWholeRow"
+      ]
+    },
+    "SectionNamesConstruction": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SectionNamesConstruction.lean",
+      "sha256": "b6cba5c342cdfd6b25ebc35c2f1d402447ec81aedf8687a11d7786fe3a816da8",
+      "physical": 61,
+      "nonblank": 60,
+      "dependencies": [
+        "GapReusingSections",
+        "SectionNamesFrames"
+      ]
+    },
+    "ScalarPHTReadback": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/ScalarPHTReadback.lean",
+      "sha256": "512069ee0902abd3640bec3154da009859ef6697c97fd74358b72a9c594993d1",
+      "physical": 22,
+      "nonblank": 20,
+      "dependencies": [
+        "HeaderFromSource",
+        "ScalarProgramMeaning"
+      ]
+    },
+    "GapReusingSections": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GapReusingSections.lean",
+      "sha256": "482b21031c09e46ebbf3eb03f4f48bfd9d1de0e3a8ef707e1757e7afcf328cbb",
+      "physical": 60,
+      "nonblank": 57,
+      "dependencies": [
+        "HeaderFromSource",
+        "SectionRetainedFields"
+      ]
+    },
+    "StructuralReadback": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/StructuralReadback.lean",
+      "sha256": "39f72a6dfb72f38bfc404b724a17b833682c359b2dab271e5b302243a5221178",
+      "physical": 53,
+      "nonblank": 49,
+      "dependencies": [
+        "ScalarPHTReadback",
+        "SectionNamesConstruction"
+      ]
+    },
+    "SourceSupportCheck": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SourceSupportCheck.lean",
+      "sha256": "db91b05f36208649455d32ae254429720a0c93c529146ecbfed8d438a76ca71d",
+      "physical": 46,
+      "nonblank": 46,
+      "dependencies": [
+        "GapReusingSections",
+        "HeaderFromSource"
+      ]
+    },
+    "PlacementFrame": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PlacementFrame.lean",
+      "sha256": "933177050b0c030b516f483a98436f2aaddc1180413e147e380cb83d15b210ef",
+      "physical": 48,
+      "nonblank": 46,
+      "dependencies": [
+        "ClaimedOverlay",
+        "PlacementByteFrame"
+      ]
+    },
+    "InsertionPayload": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/InsertionPayload.lean",
+      "sha256": "965fd1a6a96c1469c8c087d46a34acaef4cbd99c24c196f9b99b4d90cd9555f0",
+      "physical": 58,
+      "nonblank": 57,
+      "dependencies": [
+        "GapInsertionSuccess",
+        "SharedDemandAgreement"
+      ]
+    },
+    "InsertedDynamicMeaning": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/InsertedDynamicMeaning.lean",
+      "sha256": "45623f286eccaa0534459be908ac062935ef4dc7f459d5963ec9ba08c8b23713",
+      "physical": 56,
+      "nonblank": 54,
+      "dependencies": [
+        "InsertionPayload",
+        "SharedPoolReadback"
+      ]
+    },
+    "CheckInsertionDynamic": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/CheckInsertionDynamic.lean",
+      "sha256": "5b4222c89555b87aff45a144ffba1daf78ff3fb8949fad25dd2f775f49e76fd4",
+      "physical": 30,
+      "nonblank": 28,
+      "dependencies": [
+        "GapInsertion"
+      ]
+    },
+    "RuntimeEntryMeaning": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/RuntimeEntryMeaning.lean",
+      "sha256": "c7b1727d2e163a0bb0f40bfc8c81daf0798044e0ad5cd43423d9a39e8cf87b7f",
+      "physical": 24,
+      "nonblank": 21,
+      "dependencies": [
+        "SourceProgramReadback",
+        "SourceWire"
+      ]
+    },
+    "GapLoadGeometry": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GapLoadGeometry.lean",
+      "sha256": "c808398a349f5b071275575c76776df607830766670a924eefbb499276136e23",
+      "physical": 115,
+      "nonblank": 112,
+      "dependencies": [
+        "GapSourceGeometry"
+      ]
+    },
+    "GapPlacementGeometry": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GapPlacementGeometry.lean",
+      "sha256": "f83d62181bbbad4584c5739a04f4c054cf563763462ea545e47a62bc22d4e56a",
+      "physical": 89,
+      "nonblank": 85,
+      "dependencies": [
+        "GapLoadGeometry"
+      ]
+    },
+    "ScalarProgramFields": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/ScalarProgramFields.lean",
+      "sha256": "500d5626559616c581e19445841e838932b35c513f8fd5d5899283a59a7064f7",
+      "physical": 112,
+      "nonblank": 105,
+      "dependencies": [
+        "ScalarProgramMeaning",
+        "SectionTableFrame"
+      ]
+    },
+    "GapLoadDesired": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/GapLoadDesired.lean",
+      "sha256": "899b55b410017c0beebd34333861a89f7e2d3d154195c0e7d29cfba2b92e9a93",
+      "physical": 58,
+      "nonblank": 52,
+      "dependencies": [
+        "GapInsertionSuccess"
+      ]
+    },
+    "DynamicRootSelection": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/DynamicRootSelection.lean",
+      "sha256": "54912eef669fe2735a6926db7a7df19b72e2068f0d9797798a20dd59ea9f44f0",
+      "physical": 22,
+      "nonblank": 21,
+      "dependencies": [
+        "RoleFacts"
+      ]
+    },
+    "ScalarDynamicSelection": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/ScalarDynamicSelection.lean",
+      "sha256": "475a86c231e17291dd5d21b8a43931315cc4d09215bc7361e584a028d3463a70",
+      "physical": 85,
+      "nonblank": 82,
+      "dependencies": [
+        "ScalarPHTReadback",
+        "ScalarProgramFields"
+      ]
+    },
+    "SourceLoadValidity": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SourceLoadValidity.lean",
+      "sha256": "fe5afb23acfd175fefda21654f1f74de1c4bbb441890bbd405787e99a9506f9e",
+      "physical": 103,
+      "nonblank": 100,
+      "dependencies": [
+        "GapLoadDesired",
+        "GapSourceGeometry",
+        "ScalarProgramFields"
+      ]
+    },
+    "SourceLoadCompatibilityCheck": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SourceLoadCompatibilityCheck.lean",
+      "sha256": "b66a76c4e0b5dad8ebef2e7081944f4c56734c183f5dce877cd8853c6ebb9919",
+      "physical": 56,
+      "nonblank": 55,
+      "dependencies": [
+        "SourceDynamicExtents"
+      ]
+    },
+    "SourceLoadFields": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SourceLoadFields.lean",
+      "sha256": "82b9e4fe86047d5233f25bba0b2b0d40622b9a889a3b8ca43bb785a1be14b757",
+      "physical": 28,
+      "nonblank": 26,
+      "dependencies": [
+        "GapLoadDesired",
+        "GapLoadGeometry",
+        "ScalarProgramFields"
+      ]
+    },
+    "PoolLoadMapping": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/PoolLoadMapping.lean",
+      "sha256": "55c3bef24fe3c72d58a6c1b45dedc0d0f3282e568b568c7f78f9ea97523a388d",
+      "physical": 118,
+      "nonblank": 115,
+      "dependencies": [
+        "GapLoadGeometry"
+      ]
+    },
+    "SourceDynamicExtents": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SourceDynamicExtents.lean",
+      "sha256": "fb818159eb7f321aa625419de3f3f4702eeeaa9fbdd12cb10506d72cb617c22c",
+      "physical": 138,
+      "nonblank": 132,
+      "dependencies": [
+        "DynamicRootSelection",
+        "GapPlacementGeometry",
+        "PoolLoadMapping",
+        "ScalarDynamicSelection",
+        "ScalarPHTReadback",
+        "SourceLoadFields",
+        "SourceLoadValidity"
+      ]
+    },
+    "SourceInsertionMeaning": {
+      "path": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/SourceInsertionMeaning.lean",
+      "sha256": "d4b8e16fcb5aa134cceb1d9048b4cfd64472a00ce2855c168fd8756398228ada",
+      "physical": 44,
+      "nonblank": 41,
+      "dependencies": [
+        "InsertedDynamicMeaning",
+        "RuntimeEntryMeaning",
+        "SourceDynamicExtents",
+        "StructuralReadback"
+      ]
+    },
+    "GapProgramAction": {
+      "path": "/tmp/patchelf-typed-unified-cost-egfds55f/GapProgramAction.lean",
+      "sha256": "171e628b0af3ce338b9f13b1b5cdbc0e71b3f238101cbb13747a37533967877a",
+      "physical": 36,
+      "nonblank": 33,
+      "dependencies": [
+        "SharedRealization"
+      ]
+    }
+  },
+  "scopes": {
+    "GapInsertion": {
+      "modules": 98,
+      "physical": 12454,
+      "nonblank": 11211,
+      "members": [
+        "AlignedBacking",
+        "AssociatedDynamic",
+        "BufferBoundary",
+        "CanonicalRows",
+        "CanonicalTable",
+        "CapturedDynamicView",
+        "ColumnFrame",
+        "CommonSchedule",
+        "CongruentPlacement",
+        "DeclarationModes",
+        "DeclarationSupport",
+        "DependentDescription",
+        "DirectBoundary",
+        "DirectBoundaryEffect",
+        "DirectSpecification",
+        "DynamicSemanticPlan",
+        "DynamicSemanticRealization",
+        "DynamicSourceFacts",
+        "DynamicView",
+        "Eager",
+        "EditorSelection",
+        "ElfFoundation",
+        "FastFinCases",
+        "Field",
+        "FiniteLoadFrame",
+        "FiniteNeed",
+        "FiniteSelection",
+        "FixedRootRemoval",
+        "Format",
+        "GapInsertion",
+        "GapProgramAction",
+        "GrowthCString",
+        "GrowthRead",
+        "GrowthReadLaws",
+        "Hash",
+        "HashCongruence",
+        "HashPayload",
+        "Header",
+        "IntervalCoverage",
+        "JointOperationSpecification",
+        "LoadMeaning",
+        "NameOnlyRuntimeCore",
+        "NeededMeaning",
+        "NeededPoolDimensions",
+        "NeededPreparation",
+        "NeededSourceFacts",
+        "OwnedSectionFormat",
+        "OwnerCatalogue",
+        "PairedNeed",
+        "PairedRegistration",
+        "PathPreparation",
+        "PathSemanticPool",
+        "PathStorage",
+        "PathWindowEdit",
+        "PoolConstruction",
+        "PoolPrefixTransport",
+        "PoolUseOrigins",
+        "Program",
+        "ProgramObservations",
+        "ProgramQueries",
+        "RequestedEffects",
+        "RoleCore",
+        "RoleFacts",
+        "RowAgreement",
+        "Rows",
+        "ScalarDescription",
+        "SectionCoverage",
+        "SectionVersionView",
+        "SelectedHash",
+        "SelectedSymbols",
+        "SelectedVersionDefinitions",
+        "SharedAllocation",
+        "SharedDefinitionEquiv",
+        "SharedDemandAgreement",
+        "SharedDocument",
+        "SharedDynamicFormat",
+        "SharedEdit",
+        "SharedLoadGeometry",
+        "SharedObserverRequirements",
+        "SharedPoolReadback",
+        "SharedRealization",
+        "SharedRelativeChain",
+        "SharedRowFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat",
+        "SharedWire",
+        "SimultaneousNeeded",
+        "SourceByteFrame",
+        "SourceCertificates",
+        "SourceHashLaws",
+        "SourceWire",
+        "Strings",
+        "SymbolCells",
+        "SymbolRows",
+        "TLSMapping",
+        "VersionNeedMeaning",
+        "VersionNeedReader",
+        "WPSuccess"
+      ]
+    },
+    "CheckedGapInsertion": {
+      "modules": 111,
+      "physical": 13282,
+      "nonblank": 11934,
+      "members": [
+        "AfterHeaderPage",
+        "AlignedBacking",
+        "AssociatedDynamic",
+        "BackingPlan",
+        "BufferBoundary",
+        "CanonicalRows",
+        "CanonicalTable",
+        "CapturedDynamicView",
+        "CheckedGapInsertion",
+        "ColumnFrame",
+        "CommonSchedule",
+        "CongruentPlacement",
+        "DeclarationModes",
+        "DeclarationSupport",
+        "DependentDescription",
+        "DirectBoundary",
+        "DirectBoundaryEffect",
+        "DirectSpecification",
+        "DynamicSemanticPlan",
+        "DynamicSemanticRealization",
+        "DynamicSourceFacts",
+        "DynamicView",
+        "Eager",
+        "EditorSelection",
+        "ElfFoundation",
+        "FastFinCases",
+        "Field",
+        "FiniteLoadFrame",
+        "FiniteNeed",
+        "FiniteSelection",
+        "FixedRootRemoval",
+        "Format",
+        "GNURoleQuery",
+        "GapInsertion",
+        "GapProgramAction",
+        "GlibcPHTObserver",
+        "GrowthCString",
+        "GrowthRead",
+        "GrowthReadLaws",
+        "Hash",
+        "HashCongruence",
+        "HashPayload",
+        "Header",
+        "InsertionContext",
+        "InsertionInverse",
+        "InsertionViews",
+        "IntervalCoverage",
+        "IsolatedLoad",
+        "JointOperationSpecification",
+        "LoadMeaning",
+        "NameOnlyRuntimeCore",
+        "NeededMeaning",
+        "NeededPoolDimensions",
+        "NeededPreparation",
+        "NeededSourceFacts",
+        "ObservedRemoval",
+        "OwnedSectionFormat",
+        "OwnerCatalogue",
+        "PairedNeed",
+        "PairedRegistration",
+        "PathPreparation",
+        "PathSemanticPool",
+        "PathStorage",
+        "PathWindowEdit",
+        "PoolConstruction",
+        "PoolPrefixTransport",
+        "PoolUseOrigins",
+        "PreparedRemoval",
+        "Program",
+        "ProgramObservations",
+        "ProgramQueries",
+        "RequestedEffects",
+        "RoleCore",
+        "RoleFacts",
+        "RowAgreement",
+        "Rows",
+        "ScalarDescription",
+        "ScopedBackingRemoval",
+        "SectionCoverage",
+        "SectionVersionView",
+        "SelectedHash",
+        "SelectedSymbols",
+        "SelectedVersionDefinitions",
+        "SeparatedBacking",
+        "SharedAllocation",
+        "SharedDefinitionEquiv",
+        "SharedDemandAgreement",
+        "SharedDocument",
+        "SharedDynamicFormat",
+        "SharedEdit",
+        "SharedLoadGeometry",
+        "SharedObserverRequirements",
+        "SharedPoolReadback",
+        "SharedRealization",
+        "SharedRelativeChain",
+        "SharedRowFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat",
+        "SharedWire",
+        "SimultaneousNeeded",
+        "SourceByteFrame",
+        "SourceCertificates",
+        "SourceHashLaws",
+        "SourceWire",
+        "Strings",
+        "SymbolCells",
+        "SymbolRows",
+        "TLSMapping",
+        "VersionNeedMeaning",
+        "VersionNeedReader",
+        "WPSuccess"
+      ]
+    },
+    "RunInsertion": {
+      "modules": 112,
+      "physical": 13302,
+      "nonblank": 11953,
+      "members": [
+        "AfterHeaderPage",
+        "AlignedBacking",
+        "AssociatedDynamic",
+        "BackingPlan",
+        "BufferBoundary",
+        "CanonicalRows",
+        "CanonicalTable",
+        "CapturedDynamicView",
+        "CheckedGapInsertion",
+        "ColumnFrame",
+        "CommonSchedule",
+        "CongruentPlacement",
+        "DeclarationModes",
+        "DeclarationSupport",
+        "DependentDescription",
+        "DirectBoundary",
+        "DirectBoundaryEffect",
+        "DirectSpecification",
+        "DynamicSemanticPlan",
+        "DynamicSemanticRealization",
+        "DynamicSourceFacts",
+        "DynamicView",
+        "Eager",
+        "EditorSelection",
+        "ElfFoundation",
+        "FastFinCases",
+        "Field",
+        "FiniteLoadFrame",
+        "FiniteNeed",
+        "FiniteSelection",
+        "FixedRootRemoval",
+        "Format",
+        "GNURoleQuery",
+        "GapInsertion",
+        "GapProgramAction",
+        "GlibcPHTObserver",
+        "GrowthCString",
+        "GrowthRead",
+        "GrowthReadLaws",
+        "Hash",
+        "HashCongruence",
+        "HashPayload",
+        "Header",
+        "InsertionContext",
+        "InsertionInverse",
+        "InsertionViews",
+        "IntervalCoverage",
+        "IsolatedLoad",
+        "JointOperationSpecification",
+        "LoadMeaning",
+        "NameOnlyRuntimeCore",
+        "NeededMeaning",
+        "NeededPoolDimensions",
+        "NeededPreparation",
+        "NeededSourceFacts",
+        "ObservedRemoval",
+        "OwnedSectionFormat",
+        "OwnerCatalogue",
+        "PairedNeed",
+        "PairedRegistration",
+        "PathPreparation",
+        "PathSemanticPool",
+        "PathStorage",
+        "PathWindowEdit",
+        "PoolConstruction",
+        "PoolPrefixTransport",
+        "PoolUseOrigins",
+        "PreparedRemoval",
+        "Program",
+        "ProgramObservations",
+        "ProgramQueries",
+        "RequestedEffects",
+        "RoleCore",
+        "RoleFacts",
+        "RowAgreement",
+        "Rows",
+        "RunInsertion",
+        "ScalarDescription",
+        "ScopedBackingRemoval",
+        "SectionCoverage",
+        "SectionVersionView",
+        "SelectedHash",
+        "SelectedSymbols",
+        "SelectedVersionDefinitions",
+        "SeparatedBacking",
+        "SharedAllocation",
+        "SharedDefinitionEquiv",
+        "SharedDemandAgreement",
+        "SharedDocument",
+        "SharedDynamicFormat",
+        "SharedEdit",
+        "SharedLoadGeometry",
+        "SharedObserverRequirements",
+        "SharedPoolReadback",
+        "SharedRealization",
+        "SharedRelativeChain",
+        "SharedRowFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat",
+        "SharedWire",
+        "SimultaneousNeeded",
+        "SourceByteFrame",
+        "SourceCertificates",
+        "SourceHashLaws",
+        "SourceWire",
+        "Strings",
+        "SymbolCells",
+        "SymbolRows",
+        "TLSMapping",
+        "VersionNeedMeaning",
+        "VersionNeedReader",
+        "WPSuccess"
+      ]
+    }
+  }
+}

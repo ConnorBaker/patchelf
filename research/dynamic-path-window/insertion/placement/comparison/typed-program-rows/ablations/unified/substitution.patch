@@ -1,0 +1,30 @@
+--- GapInsertion.baseline.lean
++++ GapInsertion.lean
+@@ -2,6 +2,7 @@
+ import PathPreparation
+ import SharedRealization
+ import AlignedBacking
++import GapProgramAction
+ namespace ElfDenotation.GapInsertion
+ open Growth Growth.FormatSpec ScalarDescriptionProbe LocalRoles RoleCore SharedFormat SharedDocument
+ open NameOnly.RuntimeCore ScheduleAudit ScheduleMaterialization SharedDefinitionProbe
+@@ -143,12 +144,17 @@
+     poolOff poolVA poolSize dynOff dynVA dynSize backing
+   require (slack == 0 || assignments.all fun pair => apart rw.offset.val slack pair.1 8)
+     "control writes overlap reused interior"
+-  let fields ← assignments.mapM fun (off,value) => do
++  let _ ← assignments.mapM fun (off,value) => do
+     require (value < 2^64) "word overflow"
++    require (off+8 ≤ source.size) "allocated row exceeds complete output extent"
++  let fields ← (assignments.drop 17).mapM fun (off,value) =>
+     wireDemand source.size off 8 ((scalar64 image.order).symm (UInt64.ofNat value))
+   let rows ← rowDemands source.size image.order (dynamic .elf64) dynOff component.wireRows
+   let pool ← wireDemand source.size poolOff poolSize (fun i => edited.pool.bytes[i.val])
+-  return eagerBuffer (fields++rows++[pool]) (fun i => source.byte i.val)
++  let typed ← GapProgramAction.rows rx rw relro ri wi li di poolSize dynSize backing image.programs
++  let pht ← rowDemands source.size image.order (program .elf64) image.header.phoff.val
++    (typed.map (programValuesEquiv .elf64).symm)
++  return eagerBuffer (pht++fields++rows++[pool]) (fun i => source.byte i.val)
+ 
+ def construct (source : Buffer) (before : DirectBoundary.Boundary source)
+     (mode : RequestedEffects.PathMode) (path : Text) : Except String Buffer :=

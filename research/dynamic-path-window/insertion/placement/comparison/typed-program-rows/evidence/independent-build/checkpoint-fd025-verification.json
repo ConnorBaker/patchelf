@@ -1,0 +1,173 @@
+{
+  "status": "pass",
+  "parent_git": "01239437b63ac5d4aa91f0362f76a7183b7ce388",
+  "parent_manifest_sha256": "048d1a3bb190efe2ed1aa97bc2a93ecd0eebb4bcfcc9a81c6458a17f042fd070",
+  "build": "/tmp/patchelf-typed-row-independent-0p7idg5m/successor-9hk0hlw5",
+  "modules": 198,
+  "parent_unchanged": 185,
+  "fresh_additive": 13,
+  "all_owned": 7582,
+  "added_owned": 141,
+  "transitive_bindings": 11919,
+  "scope_costs": {
+    "primary9": {
+      "modules": [
+        "GapProgramAction",
+        "TypedGapInsertion",
+        "TypedRunInsertion",
+        "TypedRawMain",
+        "TypedProgramReadback",
+        "PrefixMaterialization",
+        "FirstSeventeenSupport",
+        "TypedSourceSuccess",
+        "ConstructorPrefixBridge"
+      ],
+      "physical": 513,
+      "nonblank": 491,
+      "bytes": 32967,
+      "owned": 83
+    },
+    "diagnostic4": {
+      "modules": [
+        "ScalarRawMain",
+        "SourceProtection",
+        "PresealOwner",
+        "PresealProbe"
+      ],
+      "physical": 303,
+      "nonblank": 290,
+      "bytes": 20040,
+      "owned": 58
+    },
+    "runtime2": {
+      "modules": [
+        "GapProgramAction",
+        "TypedGapInsertion"
+      ],
+      "physical": 157,
+      "nonblank": 148,
+      "bytes": 10309,
+      "owned": 21
+    },
+    "primary_cli2": {
+      "modules": [
+        "TypedRunInsertion",
+        "TypedRawMain"
+      ],
+      "physical": 40,
+      "nonblank": 38,
+      "bytes": 1941,
+      "owned": 14
+    },
+    "primary_proof5": {
+      "modules": [
+        "TypedProgramReadback",
+        "PrefixMaterialization",
+        "FirstSeventeenSupport",
+        "TypedSourceSuccess",
+        "ConstructorPrefixBridge"
+      ],
+      "physical": 316,
+      "nonblank": 305,
+      "bytes": 20717,
+      "owned": 48
+    }
+  },
+  "artifact_comparisons": [
+    {
+      "module": "GapProgramAction",
+      "source_sha256": "171e628b0af3ce338b9f13b1b5cdbc0e71b3f238101cbb13747a37533967877a",
+      "independent_artifact_sha256": "59cd27f8845528eea8eb6541f919fc0862b87b4112d230c21e67d66ec297232c",
+      "owner_artifact_sha256": "59cd27f8845528eea8eb6541f919fc0862b87b4112d230c21e67d66ec297232c",
+      "artifact_identical": true
+    },
+    {
+      "module": "TypedGapInsertion",
+      "source_sha256": "22a89e329bda4e3f431ea820bde8b460b05d320de997668c8c678cb0774484ed",
+      "independent_artifact_sha256": "15ed157eef27d5b11f7e7851d343c87758fbfe5dbefb51a0eade9aac8233f4b8",
+      "owner_artifact_sha256": "15ed157eef27d5b11f7e7851d343c87758fbfe5dbefb51a0eade9aac8233f4b8",
+      "artifact_identical": true
+    },
+    {
+      "module": "TypedRunInsertion",
+      "source_sha256": "79395399a541ba21de029eeabcc8689f1faa66d7ee55fbba51388a7705d65c7e",
+      "independent_artifact_sha256": "7334c737b430df0bd1d7bc2eb7c90b8ca1a5a1787af8f0704309b4bf9fd04de7",
+      "owner_artifact_sha256": "7334c737b430df0bd1d7bc2eb7c90b8ca1a5a1787af8f0704309b4bf9fd04de7",
+      "artifact_identical": true
+    },
+    {
+      "module": "TypedRawMain",
+      "source_sha256": "0728987eb44a668a6ebe4efa7b9a88b2df756c0c3d8bf5f4f1137d60505537df",
+      "independent_artifact_sha256": "bd1b0814b69b5c55fe1fe80cb86e8c5f11bb1e52ff847899f0eac052f1075743",
+      "owner_artifact_sha256": "bd1b0814b69b5c55fe1fe80cb86e8c5f11bb1e52ff847899f0eac052f1075743",
+      "artifact_identical": true
+    },
+    {
+      "module": "PrefixMaterialization",
+      "source_sha256": "a6746398b1a11550c069d58afbac4b34f1be8d6d5c466414ed22135de12dfcf5",
+      "independent_artifact_sha256": "dcd8751f912c1e6007f286a5152bf83b6c746b4a18605a128d4d3f897764734b",
+      "owner_artifact_sha256": "dcd8751f912c1e6007f286a5152bf83b6c746b4a18605a128d4d3f897764734b",
+      "artifact_identical": true
+    },
+    {
+      "module": "FirstSeventeenSupport",
+      "source_sha256": "f09c4ded7da04eaf6ef41b4f74e22a36696d62a08426bbdf0c30ba632ec8878b",
+      "independent_artifact_sha256": "70eb4d5df696d19354bea3c1998725a4a5e373be7af78b212293d58f8bdce352",
+      "owner_artifact_sha256": "70eb4d5df696d19354bea3c1998725a4a5e373be7af78b212293d58f8bdce352",
+      "artifact_identical": true
+    },
+    {
+      "module": "TypedProgramReadback",
+      "source_sha256": "d05f62ba573ef436a3e88d68ecd264d3e74eccd3395ea4109164bfdf297b6571",
+      "independent_artifact_sha256": "43b7b8c287eb65551007274cbaaee6d911c6b47b7ffc11aa3b14b0771465cc61",
+      "owner_artifact_sha256": "43b7b8c287eb65551007274cbaaee6d911c6b47b7ffc11aa3b14b0771465cc61",
+      "artifact_identical": true
+    },
+    {
+      "module": "ScalarRawMain",
+      "source_sha256": "9c2961fec6bc7f32f30f36883ec4e2e027d368a6d7d748d4907ce258aa1b9774",
+      "independent_artifact_sha256": "40bf74c6e712d60e4912273b1b2dbe86982b824ef938a0835cfbb28770bb8627"
+    },
+    {
+      "module": "SourceProtection",
+      "source_sha256": "389ebb8f89abd12ed6c8e9c740bf75bf2569537ff70a0300f0c04ddc6e7128bd",
+      "independent_artifact_sha256": "6f44e4df5a7162ba7720d5d8cf23ebfa24a873c951b2e5e320e7959e718c34bc"
+    },
+    {
+      "module": "PresealOwner",
+      "source_sha256": "b45a7fb9adebac61662eb06d639e46ac867b538184c1c27a3c867456f6681088",
+      "independent_artifact_sha256": "d52c02627858eb1bce87a6ae45c8694c791ddb9278d4d44b806a82c7dfe57208"
+    },
+    {
+      "module": "PresealProbe",
+      "source_sha256": "c565e0ed73fb7dd3577a254c968e724ffe192c496bcebf2405d3573d488938b6",
+      "independent_artifact_sha256": "80fbab18e91c8c39bbfaebcd0291673a61e6387a1730256c0e39efe1af4a4890"
+    },
+    {
+      "module": "TypedSourceSuccess",
+      "source_sha256": "f2c72f1beceb9957a867acd116c554c5536fcf4787911e9cdac3a3b12c86b502",
+      "independent_artifact_sha256": "68723830fe8326149d2f7212fd0b5a1207473990fe243812bcd40a93eba145ba",
+      "owner_artifact_sha256": "68723830fe8326149d2f7212fd0b5a1207473990fe243812bcd40a93eba145ba",
+      "artifact_identical": true
+    },
+    {
+      "module": "ConstructorPrefixBridge",
+      "source_sha256": "fd025639ec415d1e6f1474495267321c0fd65842bf991c1fc7d8a3e12fa2a139",
+      "independent_artifact_sha256": "dd19c53b3d672ada7a9f87c291098d6a04e4c8f384dc150d9d166679b452bcac",
+      "owner_artifact_sha256": "dd19c53b3d672ada7a9f87c291098d6a04e4c8f384dc150d9d166679b452bcac",
+      "artifact_identical": true
+    }
+  ],
+  "primary_public_replay": "/tmp/typed-checked-replay-xl0jwpym/report.json",
+  "raw_public_pairs": "/tmp/typed-paired-replay-7bbmdxdb/report.json",
+  "source_qualification": "/tmp/typed-domain-probes-8gqnupyn/report.json",
+  "portable_build_smoke": "/tmp/typed-row-build-5e8p1pgj/successor-rh24cv1h/result.json",
+  "limits": [
+    "No source retirement or concision claim. Original185 all remain.",
+    "Source-only TypedSourceSuccess establishes actual raw construction success; actual public success controlled finitely here.",
+    "ConstructorPrefixBridge whole equality requires explicit source action equation. Concrete SourcePrefixRow attempt timed out200k; not selected.",
+    "Final whole typed PHT row preservation is false on late alias. Transient PHT-prefix equality is distinct.",
+    "Protection source probe extension is additional to archived185 and was independently built from Git0123943 sources.",
+    "Inactive TypedActionPrefix/TypedProtectionReadback and optional replacement ablations not independently selected or claimed."
+  ]
+}
