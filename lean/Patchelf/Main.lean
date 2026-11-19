@@ -28,6 +28,6 @@ def resolveArg (s : String) : IO String := do
 
 def main (args : List String) : IO UInt32 := do
   if let head :: _ := args then
-    if cmdRoot.subCmds.any (·.meta.name == head) then
+    if cmdRoot.applyExtensions.subCmds.any (·.meta.name == head) then
       return ← cmdRoot.validate (← args.mapM resolveArg)
   runFlags args
