@@ -1,5 +1,26 @@
 # patchelf (Lean 4 port) — status and known gaps
 
+## Production entry points — 2026-11-19
+
+The executable accepts upstream-style flags and retains the registered legacy
+subcommands. One flag invocation can stage multiple operations on each input.
+`--build-resolution-cache` now constructs the persistent NixOS loader note;
+path/dependency edits remove stale notes, including through legacy entry points.
+The cache operation has an ELF64 little-endian supported profile and explicit
+placement and observation restrictions. See the [current command table and
+implementation boundaries](ARCHITECTURE.md#command-interpretation) and
+[source-qualified cache controls](../research/production-resolution-cache/README.md).
+Production differential tests, research proofs and full upstream parity have
+separate scopes; this support does not close full parity or whole concision.
+
+## Historical production baseline
+
+The notices, test totals, CLI inventory and implementation descriptions below
+record the earlier production baseline. In particular, descriptions of an
+exclusively subcommand-shaped interface and shell-only operation composition are
+historical. Use the production entry points and command table above for the
+current interface; the original historical record is retained below.
+
 > **Layout work landed.** The PT_LOAD / DT_* coherence gap
 > (formerly the central correctness bug) is closed by `growEOF`
 > + `syncDtAddrTagsInFile` + a pre-write validator

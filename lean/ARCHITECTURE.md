@@ -28,12 +28,24 @@ execution order](../src/patchelf.cc#L2982), [Lean entry point](Patchelf/Main.lea
 | `--print-soname`, `--set-soname` | Applies to ET_DYN. An absent or empty name prints zero lines. |
 | `--print-rpath`, `--shrink-rpath`, `--remove-rpath`, `--set-rpath`, `--add-rpath` | A named NOBITS dynamic section makes all path queries and edits silent. Setting an absent path to empty is a no-op. Prints before updating. Shrink takes priority over remove, which takes priority over set or add. Set and add together are an argument error. `--allowed-rpath-prefixes` and `--force-rpath` feed the path operation. The production writer handles exclusive storage, shared references and capacity within its supported profile. |
 | `--print-execstack`, `--clear-execstack`, `--set-execstack` | Print suppresses edits. Clear has priority over set. Changes only the PF_X bit of the first selected stack record. If GNU_STACK is missing, reuse a PT_NULL or grow the actual program table. A compact gap extends one permission-compatible LOAD within its already mapped page. Otherwise a new LOAD backs an EOF table at the image-base-relative address. The append policy budgets the greater of 4 MiB, input length and twice the requested page size. |
-| `--print-needed`, `--remove-needed`, `--replace-needed`, `--add-needed` | Prints ordered occurrences, removes, simultaneously substitutes source names in NEEDED and linked version files, then prepends the sorted set of additions. |
+| `--print-needed`, `--remove-needed`, `--replace-needed`, `--add-needed` | Prints ordered occurrences, removes, simultaneously substitutes source names in NEEDED and linked version files, then prepends the sorted set of additions. Matching dependency mutations and changed linked version filenames invalidate the persistent resolution cache; a suffix-only dependency replacement can retain it. |
 | `--clear-symbol-version`, `--no-default-lib`, `--add-debug-tag` | Run after NEEDED operations. Updates select the symbol’s version word or the first FLAGS_1 row. The ELF64LE rewrite prepends missing DEBUG and FLAGS_1 rows. |
-| `--rename-dynamic-symbols` | Applies the map simultaneously and relocates indices using the GNU permutation. Rebuilds SysV chains for the final order. Successful name-map tests exercise the native loader. [Implementation](Patchelf/CLI/Maps.lean), [regression](tests/test-flag-maps.sh). |
-| `--build-resolution-cache` | Recognized and explicitly rejected pending an executable cache operation. |
+| `--rename-dynamic-symbols` | Applies the map simultaneously and relocates indices using the GNU permutation. Rebuilds SysV chains for the final order. Successful name-map tests exercise the native loader. [Implementation](Patchelf/CLI/Maps.lean), [regression](tests/cases/58-cli-flag-maps.sh). |
+| `--build-resolution-cache` | Builds the persistent `.note.nixos.ldcache` note from selected path and ordered dependency occurrences using the filesystem. An identical existing descriptor is unchanged; a stale descriptor fails before publication. Runs after dependency edits and before dynamic-symbol renaming. ELF64 little endian and explicit placement resources are required. |
 | `--no-sort`, `--no-clobber-old-sections` | This production stack insertion preserves the order of all pre-existing PHT and SHT records, including with `--no-sort`. Native default rewrites may sort PHDR first and other program records by physical address, and section records by file offset. Raw ordinal observations can therefore differ when both outputs execute correctly. No-clobber carries retired file ranges across operation stages. Active output records take priority at overlaps, and exclusive path bytes retain the writer’s scrubbing. Ambiguous section matches and unreconstructible retired DYNAMIC arrangements yield an error. [Implementation](Patchelf/CLI/OldSections.lean), [multi-stage native controls](tests/cases/57-cli-old-sections.sh). |
 | `--page-size`, `--output`, `--debug`, `--help`, `-h`, `--version` | Page size is a production layout input. A named output requires one input and copies unchanged bytes as well. On POSIX a newly created output gets execute permissions subject to umask. Preexisting output permissions survive. Debug details are specific to this implementation. |
+
+The cache operation is implemented by the [filesystem resolver](Patchelf/Elf/ResolutionCacheIO.lean)
+and [note construction/removal](Patchelf/Elf/ResolutionCache.lean), with a small
+POSIX `access(2)` shim. Path changes and removal invalidate and scrub a stale
+cache; unchanged present path text and tag-only conversion retain it. The resolver
+retains duplicate dependency/path occurrences and distinguishes exact candidates
+from search hints. Placement restrictions and unsupported section-index consumers
+are explicit in the [production cache scope and evidence](../research/production-resolution-cache/README.md).
+The [differential flag controls](tests/cases/59-cli-resolution-cache.sh) and
+[legacy invalidation controls](tests/cases/60-cli-cache-legacy.sh) exercise the
+actual executable. These checks do not establish full loader equivalence or a
+useful-source construction theorem.
 
 Upstream's path flags distinguish the last RPATH and last RUNPATH. When
 both exist, changing an exclusive RUNPATH to a shorter string leaves the
