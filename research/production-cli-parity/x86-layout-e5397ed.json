@@ -1,0 +1,596 @@
+{
+  "source": "e5397ed765d82eed3d094221072c496107b1096e",
+  "reference": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "compiler_packages": [
+    {
+      "file": "gcc-13-x86-64-linux-gnu-base_13.3.0-6ubuntu2~24.04.1cross1_arm64.deb",
+      "sha256": "8f53a2a577777e458fa6aa133a953dc7e9470d270589aaa066ae9f7c32186f0d",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/g/gcc-13-cross/gcc-13-x86-64-linux-gnu-base_13.3.0-6ubuntu2%7e24.04.1cross1_arm64.deb"
+    },
+    {
+      "file": "cpp-13-x86-64-linux-gnu_13.3.0-6ubuntu2~24.04.1cross1_arm64.deb",
+      "sha256": "5af8516b228e25964745c11a69bed0f2ab191bc68fc7f2e880fa3479cce9a277",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/g/gcc-13-cross/cpp-13-x86-64-linux-gnu_13.3.0-6ubuntu2%7e24.04.1cross1_arm64.deb"
+    },
+    {
+      "file": "cpp-x86-64-linux-gnu_13.2.0-7ubuntu1_arm64.deb",
+      "sha256": "ae5d86eb86481edc94ea334b47f1c5eec159524bb75d47e0e101a277dc4fa598",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/g/gcc-defaults/cpp-x86-64-linux-gnu_13.2.0-7ubuntu1_arm64.deb"
+    },
+    {
+      "file": "gcc-13-cross-base_13.3.0-6ubuntu2~24.04.1cross1_all.deb",
+      "sha256": "02676468c2f71d57be2fbd6e6f74462ab419a49db15a1b1f031b2460a2954cd3",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/g/gcc-13-cross/gcc-13-cross-base_13.3.0-6ubuntu2%7e24.04.1cross1_all.deb"
+    },
+    {
+      "file": "binutils-x86-64-linux-gnu_2.42-4ubuntu2.10_arm64.deb",
+      "sha256": "4c7889ac104dc4ccce8703e830ff38f2db3bca40b18ca17d1bf710b6d67dce3a",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/b/binutils/binutils-x86-64-linux-gnu_2.42-4ubuntu2.10_arm64.deb"
+    },
+    {
+      "file": "gcc-14-cross-base_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+      "sha256": "ed29eff7b53f6c6b10c42bb9539487d1867f119e84f5f678c02411a34b5c09f3",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/g/gcc-14-cross/gcc-14-cross-base_14.2.0-4ubuntu2%7e24.04.1cross1_all.deb"
+    },
+    {
+      "file": "libgcc-s1-amd64-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+      "sha256": "c30bf5f527592529c165b4bc1a9c3ca77e462b1171c993900e6abbc4dff4830a",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/g/gcc-14-cross/libgcc-s1-amd64-cross_14.2.0-4ubuntu2%7e24.04.1cross1_all.deb"
+    },
+    {
+      "file": "libgomp1-amd64-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+      "sha256": "23a40f6f0cd33e1369deeb64081d582af3fb14f350ce32ad6554852081ed8965",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/g/gcc-14-cross/libgomp1-amd64-cross_14.2.0-4ubuntu2%7e24.04.1cross1_all.deb"
+    },
+    {
+      "file": "libitm1-amd64-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+      "sha256": "12c798ad08cda049c8fb52c8ee88b7d73e4a5f6076e36bcc4a64a44fa3f342bc",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/g/gcc-14-cross/libitm1-amd64-cross_14.2.0-4ubuntu2%7e24.04.1cross1_all.deb"
+    },
+    {
+      "file": "libatomic1-amd64-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+      "sha256": "6a6b9a09db3f8871e980bb97a1e88ead491f4d6ab3686f393f11f10c2f76cc1c",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/g/gcc-14-cross/libatomic1-amd64-cross_14.2.0-4ubuntu2%7e24.04.1cross1_all.deb"
+    },
+    {
+      "file": "libasan8-amd64-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+      "sha256": "27842d90c8c3f2dc47075ca1821c7305188bba23e2c168c3df627a73b3f03189",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/g/gcc-14-cross/libasan8-amd64-cross_14.2.0-4ubuntu2%7e24.04.1cross1_all.deb"
+    },
+    {
+      "file": "liblsan0-amd64-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+      "sha256": "d348ee5cb05bf7df4fa9f512eabdc545a6ca02765ffb3796b5f1ecd0347b636b",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/g/gcc-14-cross/liblsan0-amd64-cross_14.2.0-4ubuntu2%7e24.04.1cross1_all.deb"
+    },
+    {
+      "file": "libtsan2-amd64-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+      "sha256": "625a50c5220d2f5a04c573bb962c42afe235531b7ac06087be0d929c2e3bde05",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/g/gcc-14-cross/libtsan2-amd64-cross_14.2.0-4ubuntu2%7e24.04.1cross1_all.deb"
+    },
+    {
+      "file": "libc6-amd64-cross_2.39-0ubuntu8cross1_all.deb",
+      "sha256": "db98738caedbc18b257f59c0d5485023ff6eee7232a7682f8ece02f277bb521a",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/c/cross-toolchain-base/libc6-amd64-cross_2.39-0ubuntu8cross1_all.deb"
+    },
+    {
+      "file": "libstdc++6-amd64-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+      "sha256": "d73e0b4182537c197878416b462921ceed326c3dc32d552056ed7e240705dae5",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/g/gcc-14-cross/libstdc%2b%2b6-amd64-cross_14.2.0-4ubuntu2%7e24.04.1cross1_all.deb"
+    },
+    {
+      "file": "libubsan1-amd64-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+      "sha256": "9862c956e03aea75ecb827d756104445b15f0afb9657a4802730b0e2a0db5432",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/g/gcc-14-cross/libubsan1-amd64-cross_14.2.0-4ubuntu2%7e24.04.1cross1_all.deb"
+    },
+    {
+      "file": "libhwasan0-amd64-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+      "sha256": "45e2cc047826b755c5bff6eee8e21429e403fca96c91a25beab166b5f1188954",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/g/gcc-14-cross/libhwasan0-amd64-cross_14.2.0-4ubuntu2%7e24.04.1cross1_all.deb"
+    },
+    {
+      "file": "libquadmath0-amd64-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+      "sha256": "449ee972a57b5977a3f83231ccf12397f077e6135dd2f266c98e8bcb9b374060",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/g/gcc-14-cross/libquadmath0-amd64-cross_14.2.0-4ubuntu2%7e24.04.1cross1_all.deb"
+    },
+    {
+      "file": "libgcc-13-dev-amd64-cross_13.3.0-6ubuntu2~24.04.1cross1_all.deb",
+      "sha256": "126ff40f9a1a8696b3c324d7b256af6e91ed1dc76b5839790cefb721160b8f60",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/g/gcc-13-cross/libgcc-13-dev-amd64-cross_13.3.0-6ubuntu2%7e24.04.1cross1_all.deb"
+    },
+    {
+      "file": "gcc-13-x86-64-linux-gnu_13.3.0-6ubuntu2~24.04.1cross1_arm64.deb",
+      "sha256": "50bf1f12b08f276e65f5f47e21af3226492d823877ecd95d31e748ab055eb20a",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/g/gcc-13-cross/gcc-13-x86-64-linux-gnu_13.3.0-6ubuntu2%7e24.04.1cross1_arm64.deb"
+    },
+    {
+      "file": "gcc-x86-64-linux-gnu_13.2.0-7ubuntu1_arm64.deb",
+      "sha256": "2fa3fc4dce8e9d0f1cd9d9e55b7dec4453bc1ba7362981545be4205627a1d195",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/g/gcc-defaults/gcc-x86-64-linux-gnu_13.2.0-7ubuntu1_arm64.deb"
+    },
+    {
+      "file": "linux-libc-dev-amd64-cross_6.8.0-25.25cross1_all.deb",
+      "sha256": "bc504dcc35c15ff606df44ca081d0abaa613b2f3b7a56896d6211eced1368af3",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/c/cross-toolchain-base/linux-libc-dev-amd64-cross_6.8.0-25.25cross1_all.deb"
+    },
+    {
+      "file": "libc6-dev-amd64-cross_2.39-0ubuntu8cross1_all.deb",
+      "sha256": "ceec73b7dbee49022fa52b8ce21961a118902f3ad1ff51e8f83d9dfc0270962d",
+      "url": "https://ports.ubuntu.com/ubuntu-ports/pool/universe/c/cross-toolchain-base/libc6-dev-amd64-cross_2.39-0ubuntu8cross1_all.deb"
+    }
+  ],
+  "mirrored_cases": {
+    "C": {
+      "source_inputs": {
+        "main-no-pie": "2c4e8cc62eefa2bdeb090fd31f3b4c1d4b60f1037b674978411ec02b12f824e2",
+        "main-no-pie-rpath": "8b37205b05232b90b0188424e4e00afddf115e29bd1329b6c7cc0bbed1400366",
+        "many-syms-no-pie": "59b32455e4bb61c2ab22f0d40893f0db09e30a78bbce5695e18d3f423c3f4b39",
+        "notes-after-interp": "afc4599356a23a05aef42c0ae33bcd236790ae2bbcb28a9db278c0a3a86f5177",
+        "libfoo.so": "1935ec5af5f38a3746d75966505c684b507bec43990da866fef5e500f7511616",
+        "libbar.so": "f0ab18133adb73aa9d1d71cc92013ada1e32a9aebf71efe53254020bfc03b278",
+        "libmany-syms.so": "982a03ba919f8075401a04a1040ae38916600a221c74de511ebbbabd12004267"
+      },
+      "exe": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+      "qemu": "de72ec1143909f0f495a53c36d9215cb86e2952517aad87044c741a1088dc60f",
+      "cases": [
+        {
+          "name": "executable-page-growth",
+          "rc": 0,
+          "source": "19c359913be3eafe8db85db82a5484e2e5fbe95929bf9a7b9e2aa93d4ac51062",
+          "adapted": "150f8dc577d32c6d747646460b243a42286c05b7ac02c47a4f94948c06ab71af",
+          "emitted": "77089f73798127b85993fb27f71705feb377645fd98cc2b8aae9622e32450db8"
+        },
+        {
+          "name": "header-load-pht-growth",
+          "rc": 0,
+          "source": "5db271c2735b84f4037d6241eab1ffff92cac5d988f2db010a85a995c01d4908",
+          "adapted": "fa739717926cedf16de527ecc1a38d660cb1540019c8ac1b1ad1b8409f774928",
+          "emitted": "636b6895e367b350040a27fb677549c8d33e73b228a7fa898d9a2346d50ecda1"
+        },
+        {
+          "name": "strip-gap-rewrite",
+          "rc": 0,
+          "source": "15267ed25b81ef55ab91e99741cd98bec49e59dd8265ae8c1c2d0a7004e0f9c3",
+          "adapted": "c5c63bfa501eebd2f66a31a6bde8b87998d534a36003f8409f6c8aa7187f486e",
+          "emitted": "4cd4b5acf733aac1c7858221a6dbdc18593876dce9653a5eb8bd397b88360df3"
+        },
+        {
+          "name": "executable-header-rewrite",
+          "rc": 0,
+          "source": "03572f6bab7e9596f248e473ed2fc479c69c490193461b06e496f553d217cbd4",
+          "adapted": "b049fb5b82e69ba233c169025d3dace191608e49d47b081a1499f511dc4d58fb",
+          "emitted": "5ebb5d304a8b86f5fb8266326f7435b3731e0a9214dd9a1b308f82d6520f7fb8"
+        }
+      ]
+    },
+    "L": {
+      "source_inputs": {
+        "main-no-pie": "2c4e8cc62eefa2bdeb090fd31f3b4c1d4b60f1037b674978411ec02b12f824e2",
+        "main-no-pie-rpath": "8b37205b05232b90b0188424e4e00afddf115e29bd1329b6c7cc0bbed1400366",
+        "many-syms-no-pie": "59b32455e4bb61c2ab22f0d40893f0db09e30a78bbce5695e18d3f423c3f4b39",
+        "notes-after-interp": "afc4599356a23a05aef42c0ae33bcd236790ae2bbcb28a9db278c0a3a86f5177",
+        "libfoo.so": "1935ec5af5f38a3746d75966505c684b507bec43990da866fef5e500f7511616",
+        "libbar.so": "f0ab18133adb73aa9d1d71cc92013ada1e32a9aebf71efe53254020bfc03b278",
+        "libmany-syms.so": "982a03ba919f8075401a04a1040ae38916600a221c74de511ebbbabd12004267"
+      },
+      "exe": "72a346c9a95446de85e261a71362875c531a90305dbcfadfea2018c4f073f07a",
+      "qemu": "de72ec1143909f0f495a53c36d9215cb86e2952517aad87044c741a1088dc60f",
+      "cases": [
+        {
+          "name": "executable-page-growth",
+          "rc": 1,
+          "source": "19c359913be3eafe8db85db82a5484e2e5fbe95929bf9a7b9e2aa93d4ac51062",
+          "adapted": "150f8dc577d32c6d747646460b243a42286c05b7ac02c47a4f94948c06ab71af",
+          "emitted": "c8b6f4c0bf201df35c0ebf22cceec08bb4e7a90c4f2daf06cd817f82100aaeaa"
+        },
+        {
+          "name": "header-load-pht-growth",
+          "rc": 127,
+          "source": "5db271c2735b84f4037d6241eab1ffff92cac5d988f2db010a85a995c01d4908",
+          "adapted": "fa739717926cedf16de527ecc1a38d660cb1540019c8ac1b1ad1b8409f774928",
+          "emitted": "32d4a5d1ec691e93a82753e1e0a2302ac7cb33a4fca60182c329ba23395a15a8"
+        },
+        {
+          "name": "strip-gap-rewrite",
+          "rc": 1,
+          "source": "15267ed25b81ef55ab91e99741cd98bec49e59dd8265ae8c1c2d0a7004e0f9c3",
+          "adapted": "c5c63bfa501eebd2f66a31a6bde8b87998d534a36003f8409f6c8aa7187f486e",
+          "emitted": "06437b33e14ca2b6ec7ee6a198396994e5a937e74656ae14b4e7624563b91767"
+        },
+        {
+          "name": "executable-header-rewrite",
+          "rc": 0,
+          "source": "03572f6bab7e9596f248e473ed2fc479c69c490193461b06e496f553d217cbd4",
+          "adapted": "b049fb5b82e69ba233c169025d3dace191608e49d47b081a1499f511dc4d58fb",
+          "emitted": "2d84d83dc4439adc1b2bb89e9d7c95b711829c56936c496ec54de08bff70cdc3"
+        }
+      ]
+    }
+  },
+  "interpreter": "/lib64/////////ld-linux-x86-64.so.2",
+  "rpath": "/tmp/patchelf-production-suite-mo5suxcq/cross-x86_64/controls-L/tests:00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "third_operation": "--add-rpath",
+  "third_argument": {
+    "ascii": "0",
+    "count": 6000
+  },
+  "repeated_phdr": {
+    "source": {
+      "sha256": "afc4599356a23a05aef42c0ae33bcd236790ae2bbcb28a9db278c0a3a86f5177",
+      "guest_status": 0,
+      "guest_stdout": "",
+      "guest_stderr": "",
+      "phoff": 64,
+      "phnum": 14
+    },
+    "C1": {
+      "sha256": "ed4e8386689f4db79aaec1a3e53eb5130678dc9e717b46805b1b783bf05038a9",
+      "guest_status": 0,
+      "guest_stdout": "",
+      "guest_stderr": "",
+      "phoff": 64,
+      "phnum": 15
+    },
+    "C2": {
+      "sha256": "047c594071efaa9548a9af0ef040350cb96c00353edeef24158d46b691e23571",
+      "guest_status": 0,
+      "guest_stdout": "",
+      "guest_stderr": "",
+      "phoff": 64,
+      "phnum": 18
+    },
+    "C3": {
+      "sha256": "65ae93b4f61a4d06b201d64bd401e7ed07e9cd343b5f816fbf187204c89d9530",
+      "guest_status": 0,
+      "guest_stdout": "",
+      "guest_stderr": "",
+      "phoff": 64,
+      "phnum": 19
+    },
+    "L1": {
+      "sha256": "cfd4a210de3bc297d4a1b8d80eb5c7a72dd215a49b042a10ee637c39e0fd4fce",
+      "guest_status": 0,
+      "guest_stdout": "",
+      "guest_stderr": "",
+      "phoff": 20480,
+      "phnum": 15
+    },
+    "L2": {
+      "sha256": "5dad8837e48cedb2f38fde4069aec998e48fad58affc6a73499d357717e6a41d",
+      "guest_status": 0,
+      "guest_stdout": "",
+      "guest_stderr": "",
+      "phoff": 20480,
+      "phnum": 15
+    },
+    "L3": {
+      "sha256": "32d4a5d1ec691e93a82753e1e0a2302ac7cb33a4fca60182c329ba23395a15a8",
+      "guest_status": 127,
+      "guest_stdout": "",
+      "guest_stderr": "Inconsistency detected by ld.so: rtld.c: 1280: rtld_setup_main_map: Assertion `GL(dl_rtld_map).l_libname' failed!\n",
+      "phoff": 32768,
+      "phnum": 16
+    }
+  },
+  "strip_and_page": {
+    "Cpage": {
+      "initial": {
+        "sha256": "2c4e8cc62eefa2bdeb090fd31f3b4c1d4b60f1037b674978411ec02b12f824e2",
+        "guest_status": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "guest_stderr": "",
+        "phoff": null,
+        "phnum": null
+      },
+      "edit": {
+        "rc": 0,
+        "stderr": ""
+      },
+      "after": {
+        "sha256": "77089f73798127b85993fb27f71705feb377645fd98cc2b8aae9622e32450db8",
+        "guest_status": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "guest_stderr": "",
+        "phoff": null,
+        "phnum": null
+      }
+    },
+    "C8192": {
+      "initial": {
+        "sha256": "8b37205b05232b90b0188424e4e00afddf115e29bd1329b6c7cc0bbed1400366",
+        "guest_status": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "guest_stderr": "",
+        "phoff": null,
+        "phnum": null
+      },
+      "first": {
+        "rc": 0,
+        "stderr": ""
+      },
+      "after_first": {
+        "sha256": "a02a8eba62fe3902bb1958949c0d8b92855e8ad3da7357626e64eb346cc4369c",
+        "guest_status": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "guest_stderr": "",
+        "phoff": null,
+        "phnum": null
+      },
+      "strip": {
+        "rc": 0,
+        "stderr": ""
+      },
+      "after_strip": {
+        "sha256": "7da422a513c32aaaf0b3f441d8ed8b9faa7ab07366649fbbdf28a3abd83feb2e",
+        "guest_status": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "guest_stderr": "",
+        "phoff": null,
+        "phnum": null
+      },
+      "second": {
+        "rc": 0,
+        "stderr": ""
+      },
+      "after_second": {
+        "sha256": "c9a2311db1b105f893915eeab2ef6b60ed86e2d24bc3d3a870090776c27c489f",
+        "guest_status": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "guest_stderr": "",
+        "phoff": null,
+        "phnum": null
+      }
+    },
+    "C65536": {
+      "initial": {
+        "sha256": "8b37205b05232b90b0188424e4e00afddf115e29bd1329b6c7cc0bbed1400366",
+        "guest_status": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "guest_stderr": "",
+        "phoff": null,
+        "phnum": null
+      },
+      "first": {
+        "rc": 0,
+        "stderr": ""
+      },
+      "after_first": {
+        "sha256": "80186b53b068ce0ec6dab1c361362df35f8821b581b05434a64edd218dd9860d",
+        "guest_status": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "guest_stderr": "",
+        "phoff": null,
+        "phnum": null
+      },
+      "strip": {
+        "rc": 0,
+        "stderr": ""
+      },
+      "after_strip": {
+        "sha256": "09f7334f0172065b1dcd3c8d65a04daa81b7050d7a519b8e612d036af6543fa7",
+        "guest_status": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "guest_stderr": "",
+        "phoff": null,
+        "phnum": null
+      },
+      "second": {
+        "rc": 0,
+        "stderr": ""
+      },
+      "after_second": {
+        "sha256": "4cd4b5acf733aac1c7858221a6dbdc18593876dce9653a5eb8bd397b88360df3",
+        "guest_status": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "guest_stderr": "",
+        "phoff": null,
+        "phnum": null
+      }
+    },
+    "Lpage": {
+      "initial": {
+        "sha256": "2c4e8cc62eefa2bdeb090fd31f3b4c1d4b60f1037b674978411ec02b12f824e2",
+        "guest_status": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "guest_stderr": "",
+        "phoff": null,
+        "phnum": null
+      },
+      "edit": {
+        "rc": 0,
+        "stderr": ""
+      },
+      "after": {
+        "sha256": "c8b6f4c0bf201df35c0ebf22cceec08bb4e7a90c4f2daf06cd817f82100aaeaa",
+        "guest_status": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "guest_stderr": "",
+        "phoff": null,
+        "phnum": null
+      }
+    },
+    "L8192": {
+      "initial": {
+        "sha256": "8b37205b05232b90b0188424e4e00afddf115e29bd1329b6c7cc0bbed1400366",
+        "guest_status": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "guest_stderr": "",
+        "phoff": null,
+        "phnum": null
+      },
+      "first": {
+        "rc": 0,
+        "stderr": ""
+      },
+      "after_first": {
+        "sha256": "7d50231df9121bb06682f5560bda155450326da4497b5d8f6f42e1ff68077dee",
+        "guest_status": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "guest_stderr": "",
+        "phoff": null,
+        "phnum": null
+      },
+      "strip": {
+        "rc": 0,
+        "stderr": "/tmp/patchelf-production-suite-mo5suxcq/cross-x86_64/prefix/usr/bin/x86_64-linux-gnu-strip: /tmp/patchelf-production-suite-mo5suxcq/cross-x86_64/geometry/stmd3CKK: section .interp lma 0x400318 adjusted to 0x400350\n/tmp/patchelf-production-suite-mo5suxcq/cross-"
+      },
+      "after_strip": {
+        "sha256": "06437b33e14ca2b6ec7ee6a198396994e5a937e74656ae14b4e7624563b91767",
+        "guest_status": 127,
+        "guest_stdout": "",
+        "guest_stderr": "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!\n",
+        "phoff": null,
+        "phnum": null
+      },
+      "second": {
+        "rc": 0,
+        "stderr": ""
+      },
+      "after_second": {
+        "sha256": "d18a73c85be836560e00eedc9b0c22dc6411bbc59c897592989b1e9061596c89",
+        "guest_status": 127,
+        "guest_stdout": "",
+        "guest_stderr": "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!\n",
+        "phoff": null,
+        "phnum": null
+      }
+    },
+    "L65536": {
+      "initial": {
+        "sha256": "8b37205b05232b90b0188424e4e00afddf115e29bd1329b6c7cc0bbed1400366",
+        "guest_status": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "guest_stderr": "",
+        "phoff": null,
+        "phnum": null
+      },
+      "first": {
+        "rc": 0,
+        "stderr": ""
+      },
+      "after_first": {
+        "sha256": "c389fe0450e58438c5864186bcb69236db181b2a834a5414fcac2ccb142dfd3b",
+        "guest_status": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "guest_stderr": "",
+        "phoff": null,
+        "phnum": null
+      },
+      "strip": {
+        "rc": 0,
+        "stderr": "/tmp/patchelf-production-suite-mo5suxcq/cross-x86_64/prefix/usr/bin/x86_64-linux-gnu-strip: /tmp/patchelf-production-suite-mo5suxcq/cross-x86_64/geometry/stkYQLTr: section .interp lma 0x400318 adjusted to 0x400350\n/tmp/patchelf-production-suite-mo5suxcq/cross-"
+      },
+      "after_strip": {
+        "sha256": "8f2efeeeb579aaeb53b8521df37b08d23ac3a2b8ac666042efb72d4266d8546a",
+        "guest_status": 127,
+        "guest_stdout": "",
+        "guest_stderr": "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!\n",
+        "phoff": null,
+        "phnum": null
+      },
+      "second": {
+        "rc": 0,
+        "stderr": ""
+      },
+      "after_second": {
+        "sha256": "34992dbdb5ea721170ece57a268cd3f50e175b94be1b6c7d7829fc7ad366afbf",
+        "guest_status": 127,
+        "guest_stdout": "",
+        "guest_stderr": "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!\n",
+        "phoff": null,
+        "phnum": null
+      }
+    }
+  },
+  "portable_recheck": {
+    "C": {
+      "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+      "executable": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+      "qemu": "de72ec1143909f0f495a53c36d9215cb86e2952517aad87044c741a1088dc60f",
+      "strip": "467af8512fa18bae1d34cd5837991dd4b1f0439ebf167b2c5f61328efc322ca1",
+      "fixtures": {
+        "main-no-pie": "2c4e8cc62eefa2bdeb090fd31f3b4c1d4b60f1037b674978411ec02b12f824e2",
+        "main-no-pie-rpath": "8b37205b05232b90b0188424e4e00afddf115e29bd1329b6c7cc0bbed1400366",
+        "many-syms-no-pie": "59b32455e4bb61c2ab22f0d40893f0db09e30a78bbce5695e18d3f423c3f4b39",
+        "notes-after-interp": "afc4599356a23a05aef42c0ae33bcd236790ae2bbcb28a9db278c0a3a86f5177",
+        "libfoo.so": "1935ec5af5f38a3746d75966505c684b507bec43990da866fef5e500f7511616",
+        "libbar.so": "f0ab18133adb73aa9d1d71cc92013ada1e32a9aebf71efe53254020bfc03b278",
+        "libmany-syms.so": "982a03ba919f8075401a04a1040ae38916600a221c74de511ebbbabd12004267"
+      },
+      "cases": [
+        {
+          "name": "executable-page-growth",
+          "status": 0,
+          "upstream_script": "19c359913be3eafe8db85db82a5484e2e5fbe95929bf9a7b9e2aa93d4ac51062",
+          "guest_script": "150f8dc577d32c6d747646460b243a42286c05b7ac02c47a4f94948c06ab71af",
+          "output": "77089f73798127b85993fb27f71705feb377645fd98cc2b8aae9622e32450db8"
+        },
+        {
+          "name": "header-load-pht-growth",
+          "status": 0,
+          "upstream_script": "5db271c2735b84f4037d6241eab1ffff92cac5d988f2db010a85a995c01d4908",
+          "guest_script": "fa739717926cedf16de527ecc1a38d660cb1540019c8ac1b1ad1b8409f774928",
+          "output": "3626e41a334423d95f10425c871cda56d505d8b675072c4e6a6309515b6a61dd"
+        },
+        {
+          "name": "strip-gap-rewrite",
+          "status": 0,
+          "upstream_script": "15267ed25b81ef55ab91e99741cd98bec49e59dd8265ae8c1c2d0a7004e0f9c3",
+          "guest_script": "c5c63bfa501eebd2f66a31a6bde8b87998d534a36003f8409f6c8aa7187f486e",
+          "output": "4cd4b5acf733aac1c7858221a6dbdc18593876dce9653a5eb8bd397b88360df3"
+        },
+        {
+          "name": "executable-header-rewrite",
+          "status": 0,
+          "upstream_script": "03572f6bab7e9596f248e473ed2fc479c69c490193461b06e496f553d217cbd4",
+          "guest_script": "b049fb5b82e69ba233c169025d3dace191608e49d47b081a1499f511dc4d58fb",
+          "output": "29d4857a8aaaa81eebb6ee28ad17465b98eeaa07d4db90396d6f5e820767889d"
+        }
+      ]
+    },
+    "L": {
+      "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+      "executable": "72a346c9a95446de85e261a71362875c531a90305dbcfadfea2018c4f073f07a",
+      "qemu": "de72ec1143909f0f495a53c36d9215cb86e2952517aad87044c741a1088dc60f",
+      "strip": "467af8512fa18bae1d34cd5837991dd4b1f0439ebf167b2c5f61328efc322ca1",
+      "fixtures": {
+        "main-no-pie": "2c4e8cc62eefa2bdeb090fd31f3b4c1d4b60f1037b674978411ec02b12f824e2",
+        "main-no-pie-rpath": "8b37205b05232b90b0188424e4e00afddf115e29bd1329b6c7cc0bbed1400366",
+        "many-syms-no-pie": "59b32455e4bb61c2ab22f0d40893f0db09e30a78bbce5695e18d3f423c3f4b39",
+        "notes-after-interp": "afc4599356a23a05aef42c0ae33bcd236790ae2bbcb28a9db278c0a3a86f5177",
+        "libfoo.so": "1935ec5af5f38a3746d75966505c684b507bec43990da866fef5e500f7511616",
+        "libbar.so": "f0ab18133adb73aa9d1d71cc92013ada1e32a9aebf71efe53254020bfc03b278",
+        "libmany-syms.so": "982a03ba919f8075401a04a1040ae38916600a221c74de511ebbbabd12004267"
+      },
+      "cases": [
+        {
+          "name": "executable-page-growth",
+          "status": 1,
+          "upstream_script": "19c359913be3eafe8db85db82a5484e2e5fbe95929bf9a7b9e2aa93d4ac51062",
+          "guest_script": "150f8dc577d32c6d747646460b243a42286c05b7ac02c47a4f94948c06ab71af",
+          "output": "c8b6f4c0bf201df35c0ebf22cceec08bb4e7a90c4f2daf06cd817f82100aaeaa"
+        },
+        {
+          "name": "header-load-pht-growth",
+          "status": 127,
+          "upstream_script": "5db271c2735b84f4037d6241eab1ffff92cac5d988f2db010a85a995c01d4908",
+          "guest_script": "fa739717926cedf16de527ecc1a38d660cb1540019c8ac1b1ad1b8409f774928",
+          "output": "c58ecf89720099c8dd1bbe650cc91648720166a06f164f545c0744ce9888ecec"
+        },
+        {
+          "name": "strip-gap-rewrite",
+          "status": 1,
+          "upstream_script": "15267ed25b81ef55ab91e99741cd98bec49e59dd8265ae8c1c2d0a7004e0f9c3",
+          "guest_script": "c5c63bfa501eebd2f66a31a6bde8b87998d534a36003f8409f6c8aa7187f486e",
+          "output": "06437b33e14ca2b6ec7ee6a198396994e5a937e74656ae14b4e7624563b91767"
+        },
+        {
+          "name": "executable-header-rewrite",
+          "status": 0,
+          "upstream_script": "03572f6bab7e9596f248e473ed2fc479c69c490193461b06e496f553d217cbd4",
+          "guest_script": "b049fb5b82e69ba233c169025d3dace191608e49d47b081a1499f511dc4d58fb",
+          "output": "9ea10f461e1b7b10ed69527d59662470ee4957dc093f8140f3234a74a6992b9a"
+        }
+      ]
+    }
+  }
+}
