@@ -1,0 +1,90 @@
+{
+  "production_commit": "3b5f6f9a8e90e8e9bf6d3dba2d345f8d0210ab2f",
+  "consistent_parent": "69cfff8cef54f136bc243fe68e998a1f1d9b3142",
+  "source_archive_sha256": "68cab59e2006c6979305b7ac612a58293b280c1d7c9224e6cca45e06e5d3762b",
+  "lean_toolchain": "leanprover/lean4:v4.29.1",
+  "archive_inputs": [
+    "lean",
+    "version"
+  ],
+  "all_changed_archive_inputs": [
+    "lean/ARCHITECTURE.md",
+    "lean/Patchelf/Elf/PathProgramReads.lean",
+    "lean/Patchelf/Elf/PoolGrowth.lean",
+    "lean/Patchelf/Elf/ProgramReadRole.lean",
+    "lean/Patchelf/Elf/ResolutionCache.lean",
+    "lean/STATUS.md"
+  ],
+  "fresh_modules": [
+    "Patchelf.CLI",
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Flags",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.PathSharing",
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.Ops.ReplacePath",
+    "Patchelf.Elf.PathProgramReads",
+    "Patchelf.Elf.PoolGrowth",
+    "Patchelf.Elf.ProgramReadRole",
+    "Patchelf.Elf.ResolutionCache",
+    "Patchelf.Elf.ResolutionCacheIO",
+    "Patchelf.Main"
+  ],
+  "deleted_artifacts_including_binary": 258,
+  "build_log": [
+    "\u2714 [133/163] Built Patchelf.Elf.ProgramReadRole (853ms)",
+    "\u2714 [134/163] Built Patchelf.Elf.PoolGrowth (1.1s)",
+    "\u2714 [135/163] Built Patchelf.Elf.ProgramReadRole:c.o (341ms)",
+    "\u2714 [136/163] Built Patchelf.Elf.PoolGrowth:c.o (449ms)",
+    "\u2714 [137/163] Built Patchelf.Elf.Ops.ReplacePath (938ms)",
+    "\u2714 [138/163] Built Patchelf.Elf.ResolutionCache (965ms)",
+    "\u2714 [139/163] Built Patchelf.Elf.Ops.ReplacePath:c.o (560ms)",
+    "\u2714 [140/163] Built Patchelf.Elf.ResolutionCacheIO (714ms)",
+    "\u2714 [141/163] Built Patchelf.Elf.ClassPathSlot (733ms)",
+    "\u2714 [142/163] Built Patchelf.Elf.ResolutionCache:c.o (857ms)",
+    "\u2714 [143/163] Built Patchelf.Elf.PathProgramReads (981ms)",
+    "\u2714 [144/163] Built Patchelf.Elf.ResolutionCacheIO:c.o (253ms)",
+    "\u2714 [145/163] Built Patchelf.Elf.ClassPathSlot:c.o (389ms)",
+    "\u2714 [146/163] Built Patchelf.Elf.PathProgramReads:c.o (224ms)",
+    "\u2714 [147/163] Built Patchelf.CLI (2.0s)",
+    "\u2714 [148/163] Built Patchelf.CLI.PathSharing (832ms)",
+    "\u2714 [149/163] Built Patchelf.CLI.FlagArgs (957ms)",
+    "\u2714 [150/163] Built Patchelf.CLI.Maps (917ms)",
+    "\u2714 [151/163] Built Patchelf.CLI.OldSections (896ms)",
+    "\u2714 [152/163] Built Patchelf.CLI.PathSharing:c.o (189ms)",
+    "\u2714 [153/163] Built Patchelf.CLI.OldSections:c.o (381ms)",
+    "\u2714 [154/163] Built Patchelf.CLI:c.o (1.4s)",
+    "\u2714 [155/163] Built Patchelf.CLI.PathRows (630ms)",
+    "\u2714 [156/163] Built Patchelf.CLI.FlagArgs:c.o (460ms)",
+    "\u2714 [157/163] Built Patchelf.CLI.Maps:c.o (619ms)",
+    "\u2714 [158/163] Built Patchelf.CLI.PathRows:c.o (282ms)",
+    "\u2714 [159/163] Built Patchelf.CLI.Flags (1.8s)",
+    "\u2714 [160/163] Built Patchelf.Main (491ms)",
+    "\u2714 [161/163] Built Patchelf.Main:c.o (102ms)",
+    "\u2714 [162/163] Built Patchelf.CLI.Flags:c.o (862ms)",
+    "\u2714 [163/163] Built patchelf:exe (706ms)",
+    "Build completed successfully (163 jobs)."
+  ],
+  "executable_sha256": "af8d54db24e33f31064078b4b36f68bcbe9c8b1cef63783164294e8c9813e75b",
+  "replayed_outputs": {
+    "coherent.replay": {
+      "size": 133256,
+      "sha256": "0356673855f2550c129f6655d8f73fcc9d533bcdf738913502ae4e89a561846c"
+    },
+    "ambiguous.replay": {
+      "size": 199352,
+      "sha256": "e21d016c57ccafe998bfab544066f699cf8d229cc96dd4834ff80525fadd45a0"
+    },
+    "upstream-main-cache": {
+      "size": 133968,
+      "sha256": "a45e5c806f2ba20766a3d1a6af86333993bd720c1a27052f3b0041ac33f6eb32"
+    },
+    "large80": {
+      "size": 133320,
+      "sha256": "a01f6f9ee360ea5c43acf805f1781b80f1fb78005a852f3ab4cb7583842cf139"
+    }
+  },
+  "native_80MiB_exit": 0
+}
