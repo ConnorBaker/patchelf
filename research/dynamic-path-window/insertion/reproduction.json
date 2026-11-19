@@ -1,55 +1,64 @@
 {
-  "archive_sha256": "64eefb21b5e205558563d8b1792938d0d361b47d73dd51198cb4db217fb47950",
-  "archive_bytes": 232422,
-  "selected_modules": 131,
-  "owned_declarations": 6757,
-  "verified_original_transitive_project_bindings": 5162,
-  "root_compared_all_archived_sources_and_manifest_member_hashes": true,
-  "verification": {
-    "status": "pass",
-    "selected_modules": 131,
-    "all_owned_standard_axioms_audited": 6757,
-    "warning_free": true,
-    "heartbeats": 200000,
-    "recursion": "default",
-    "build_protocol": "127coldfresh parent followed by EVERY source-reverse dependent rebuilt across each successor; NOT131coldfresh. See build-history.json",
-    "cli_outputs": {
-      "insertion": "14ed6d1ce4c33f48ed9c0afe6dfe567b3cbb21ec07835fa9b951132ac3beb24e",
-      "roundtrip": "ce3e247aa6c83117e1b43f0bf13e759f70e96f758cbb87f19805e16ef2a230ac"
+  "archive_sha256": "ee9feaa4e620066206efbbd57a6d5f7133f24a333f680a99ecb12826d4c00ef9",
+  "archive_bytes": 295409,
+  "selected_modules": 148,
+  "owned_declarations": 7013,
+  "verified_original_transitive_project_bindings": 6447,
+  "source_reverse_history_from_latest": [
+    {
+      "fresh": 1,
+      "reused": 147
     },
-    "roots": [
-      "RunInsertion",
-      "InsertionCapacity",
-      "GapInsertionSuccess"
-    ],
-    "manifest_sha256": "35d455f68c2b9b2b7883ed80aca1b79fbdd501e0ce44fd8047a2b506ee4d115d",
-    "runner_sha256": "4494f7453e9c038caecf1fa10c5b5d4c31401eabc33bff198e98c348482aabc3",
-    "current_result_sha256": "aeb8f4b562be785c2e50aec69597eb46d87a5b2cf5e9b4f9aa7b73ff35f0df1c",
-    "experiment_source": {
-      "criterion": "exact selected current snapshots inside root experiment authority stage; excludes inherited original material",
-      "modules": 12,
-      "physical": 1103,
-      "nonblank": 1027,
-      "module_names": [
-        "CheckedGapInsertion",
-        "GNURoleQuery",
-        "GapInsertion",
-        "GapInsertionSuccess",
-        "InsertionCapacity",
-        "InsertionContext",
-        "InsertionInverse",
-        "InsertionViews",
-        "PathWindowEdit",
-        "ProgramBytePrefix",
-        "RunInsertion",
-        "TightInsertionObstruction"
-      ]
+    {
+      "fresh": 17,
+      "reused": 130
     },
-    "CLI_source_cone": {
-      "modules": 110,
-      "physical": 13146,
-      "nonblank": 11811
+    {
+      "fresh": 7,
+      "reused": 138
     },
-    "scope_limit": "source-only raw constructor success and actual source-extent byte framing are proved; general source-derived emitted reader/public certifier admission remains OPEN"
-  }
+    {
+      "fresh": 10,
+      "reused": 128
+    },
+    {
+      "fresh": 1,
+      "reused": 131
+    },
+    {
+      "fresh": 4,
+      "reused": 127
+    },
+    {
+      "fresh": 6,
+      "reused": 125
+    },
+    {
+      "fresh": 6,
+      "reused": 128
+    },
+    {
+      "fresh": 3,
+      "reused": 125
+    },
+    {
+      "fresh": 6,
+      "reused": 122
+    },
+    {
+      "fresh": 127,
+      "reused": 0
+    }
+  ],
+  "manifest_sha256": "a8ddef16acc377c5baae7c8d91e76a4d42cf8e75aee52f4d8db61ee3fe3f96f0",
+  "checked_archive_members": 174,
+  "public_cases": 20,
+  "direct_certifier_cases": 4,
+  "source_cost": {
+    "modules": 111,
+    "physical": 13258,
+    "nonblank": 11914
+  },
+  "scope": "Source-reverse evidence and archived sources independently checked. General source-derived public success for aligned prefix reuse remains open.",
+  "previous_checkpoint": "174d0e6"
 }

@@ -19,10 +19,22 @@ structure View where
   context : InsertionContext.Observation
   deriving DecidableEq
 
+/-- Declared gABI address alignment of each active section. -/
+def sectionAligned (row : SectionVersions.Section) : Bool :=
+  let alignment := SectionVersions.field row .alignment
+  SectionVersions.field row .kind == 0 || alignment == 0 ||
+    (2 ^ Nat.log2 alignment == alignment && SectionVersions.field row .address % alignment == 0)
+
+/-- ELF64 dynamic entries contain eight-byte words in the file and the memory image. -/
+def alignedImage (image : SharedDocument.Image) : Bool :=
+  image.sections.rows.all sectionAligned &&
+    image.layout.program.offset.val % 8 == 0 && image.layout.program.address.val % 8 == 0
+
 /-- The actual executable interpretation returns its query law by construction. -/
 def meaning (before : Boundary source) (watch : InsertionContext.Watch) : Except String
     {view : View // view.ordered = entries before.image ∧
       GNURoleQuery.Answers before.hash (GNURoleQuery.roles before.image) view.gnu} := do
+  require (alignedImage before.image) "invalid ELF section or DYNAMIC alignment"
   let context ← InsertionContext.observe source before watch
   let gnu ← GNURoleQuery.observe before.hash (GNURoleQuery.roles before.image)
   return ⟨⟨entries before.image,before.image.versions.map SharedFormat.Versions.NeedRecord.meaning,
@@ -62,7 +74,7 @@ def step (before : Boundary src) (request : Option (RequestedEffects.PathMode ×
     (Σ dst : Buffer, {after : Boundary dst // readBoundary dst = .ok after ∧
       Effect before after request watch}) := do
   let dst ← match request with
-    | some (mode,path) => GapInsertion.construct src before mode path
+    | some (mode,path) => GapInsertion.constructReusing src before mode path
     | none => PathWindowEdit.removeFirst src before true
   let after ← MonadAttach.attach (readBoundary dst)
   let effect ← certify before after.val request watch

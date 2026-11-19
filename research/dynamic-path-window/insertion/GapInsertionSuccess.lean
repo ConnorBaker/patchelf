@@ -85,7 +85,7 @@ private theorem mapM_member {input : List α} {output : List β} {f : α → Exc
 This is sufficient for this realization, not necessary for all role assignments. -/
 theorem construct_payload
     (conditions : SourceConditions source before mode path rx rw relro dyn ri wi li di sym got sectionSym poolSectionSym) :
-    ∃ target, construct source before mode path = .ok target ∧
+    ∃ target, construct source before mode path = .ok target ∧ target.size = source.size ∧
       ∀ (observed : Nat → Prop),
         (∀ point, observed point → ∃ p ∈ before.image.programs,
           p.offset.val ≤ point ∧ point < p.offset.val+p.fileSize.val) →
@@ -157,7 +157,7 @@ theorem construct_payload
   rw [← dynSizeEq,← poolSizeEq] at free separate files memory
   rw [← poolSizeEq] at prefixBounds
   rw [← prepared.property.poolBytes] at prefixBytes
-  simp only [construct,conditions.format,conditions.absent,conditions.rxSelected,conditions.rwSelected,
+  simp only [construct,constructWithReuse, Bool.false_eq_true, Nat.lt_irrefl, ↓reduceIte, Nat.sub_self, conditions.format,conditions.absent,conditions.rxSelected,conditions.rwSelected,
     conditions.relroSelected,conditions.dynamicSelected,preparedEq,affine,free,prefixBounds,prefixBytes,
     require,↓reduceIte,Bind.bind,Except.bind,Pure.pure,Except.pure]
   simp only [separate,files,memory,↓reduceIte]
@@ -175,7 +175,7 @@ theorem construct_payload
   simp only [rendered,conditions.rootSites,conditions.poolSite,Except.bind,Bind.bind]
   rw [show assignments.mapM _ = .ok fields from fieldsEq]
   simp only [rowsEq,poolEq,Pure.pure,Except.pure]
-  refine ⟨_, rfl, ?_⟩
+  refine ⟨_, rfl, by rw [eagerBuffer_eq], ?_⟩
   intro observed covered scalars point old elected
   obtain ⟨program, member, lo, hi⟩ := covered point elected
   have windows := List.all_eq_true.mp conditions.fileWindows program member
@@ -249,7 +249,7 @@ theorem construct_extent
         (requestedDynamicSize before mode path)) extent.offset extent.size = true) :
     ∃ target, construct source before mode path = .ok target ∧
       ∀ i : Fin extent.size, target.byte (extent.offset+i.val) = source.byte (extent.offset+i.val) := by
-  obtain ⟨target,built,frame⟩ := construct_payload conditions
+  obtain ⟨target,built,_,frame⟩ := construct_payload conditions
   obtain ⟨selected,selectedEq,offsetEq⟩ := TLSMapping.extent_selected extent
   have selectedMem : selected ∈ before.image.programs.filter
       (SharedLoadGeometry.candidate extent.address extent.size) := by rw [selectedEq]; simp

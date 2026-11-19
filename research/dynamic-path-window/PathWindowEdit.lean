@@ -63,7 +63,7 @@ def qualifiedSites (source : Buffer) (before : DirectBoundary.Boundary source)
   return (base+index*24+8,off,sectionSlot)
 
 private def changeRoot (b : Buffer) (doc : DirectBoundary.Boundary b)
-    (nextBase nextVA nextSize : Nat) : Except String Buffer := do
+    (nextBase nextVA nextSize : Nat) (payload : Buffer := b) : Except String Buffer := do
   let image := doc.image
   let dyn := image.layout.program
   let base := dyn.offset.val
@@ -81,7 +81,7 @@ private def changeRoot (b : Buffer) (doc : DirectBoundary.Boundary b)
     (h+16,nextVA),(h+24,nextBase),(h+32,nextSize),(sym,nextVA),(got,nextVA),(secSym,nextVA)]
   let writes ← assignments.mapM fun (off,value) =>
     wireDemand b.size off 8 ((scalar64 order).symm (UInt64.ofNat value))
-  return eagerBuffer writes (fun i => b.byte i.val)
+  return eagerBuffer writes (fun i => payload.byte i.val)
 
 -- For this ELF64 experiment there is exactly one path and it is the first row.
 def removeFirst (b : Buffer) (doc : DirectBoundary.Boundary b) (advance : Bool) : Except String Buffer := do
@@ -93,7 +93,12 @@ def removeFirst (b : Buffer) (doc : DirectBoundary.Boundary b) (advance : Bool) 
   let size := dyn.fileSize.val
   require (FixedRootRemoval.leadingPath tags) "expected one leading path"
   require (FixedRootRemoval.tightExtent tags.length size dyn.memorySize.val) "trial expects a tight dynamic extent"
-  changeRoot b doc (base+16) (va+16) (size-16)
+  let alignment := max 1 (SectionVersions.field doc.image.layout.sectionRow .alignment)
+  if (va+16) % alignment == 0 then
+    changeRoot b doc (base+16) (va+16) (size-16)
+  else
+    let shifted ← FixedRootRemoval.remove b doc
+    changeRoot b doc base va (size-16) shifted
 
 private def prependPath (b : Buffer) (doc : DirectBoundary.Boundary b) (mode : RequestedEffects.PathMode) (path : Text) (reuseBefore : Bool) : Except String Buffer := do
   let image := doc.image

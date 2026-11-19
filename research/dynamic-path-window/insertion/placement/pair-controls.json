@@ -1,0 +1,34 @@
+[
+  {
+    "name": "section-declaration",
+    "request": "RUNPATH=xxxxxxxx",
+    "source_sha256": "b1d86d9cde1701344566b6a66debae6beb0b8c5785b9b7958a357d807625aa92",
+    "target_sha256": "bfee10c5de8c40453d568e322917abf9fbb3fce9499f93798d7b1c769f9d26d9",
+    "accepted": false,
+    "stderr": "uncaught exception: invalid ELF section or DYNAMIC alignment"
+  },
+  {
+    "name": "natural-ELF64-DYNAMIC",
+    "request": "RUNPATH=xxxxxxxx",
+    "source_sha256": "b1d86d9cde1701344566b6a66debae6beb0b8c5785b9b7958a357d807625aa92",
+    "target_sha256": "83ad049a478359fef67f646742411439b211a571927398580b685bad47572482",
+    "accepted": false,
+    "stderr": "uncaught exception: invalid ELF section or DYNAMIC alignment"
+  },
+  {
+    "name": "later-interior",
+    "request": "RUNPATH=xxxxxxxx",
+    "source_sha256": "1e5bd916c0e280720e542cb17bcc32e94c29f27080b242ee5c7b608346681655",
+    "target_sha256": "e64f009873605b062d4024ba23af8cdb79e479b08623f12b56dbdca0bee2f24f",
+    "accepted": true,
+    "stderr": ""
+  },
+  {
+    "name": "corrected-placement",
+    "request": "RUNPATH=xxxxxxxx",
+    "source_sha256": "b1d86d9cde1701344566b6a66debae6beb0b8c5785b9b7958a357d807625aa92",
+    "target_sha256": "a5d0a83eeb8c46e4b10d746d701a8b0c21386a62f955742193ce725a16f93f57",
+    "accepted": true,
+    "stderr": ""
+  }
+]

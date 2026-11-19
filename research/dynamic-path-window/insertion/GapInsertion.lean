@@ -1,6 +1,7 @@
 import PathWindowEdit
 import PathPreparation
 import SharedRealization
+import AlignedBacking
 namespace ElfDenotation.GapInsertion
 open Growth Growth.FormatSpec ScalarDescriptionProbe LocalRoles RoleCore SharedFormat SharedDocument
 open NameOnly.RuntimeCore ScheduleAudit ScheduleMaterialization SharedDefinitionProbe
@@ -27,8 +28,8 @@ def freeGap (source : Buffer) (image : Image) (off size : Nat) : Bool :=
     apart off size (field row .offset) (field row .fileSize))
 
 /-- The actual source-selected scalar updates, shared with resource reasoning. -/
-def patches (image : Image) (rx rw relro : Program) (ri wi li di : Nat)
-    (sym got sectionSym poolSectionSym poolOff poolVA poolSize dynOff dynVA dynSize : Nat) : List (Nat × Nat) :=
+def patchesWithBacking (image : Image) (rx rw relro : Program) (ri wi li di : Nat)
+    (sym got sectionSym poolSectionSym poolOff poolVA poolSize dynOff dynVA dynSize backing : Nat) : List (Nat × Nat) :=
   let ph := fun i => image.header.phoff.val+56*i
   let sh := fun i => image.header.shoff.val+64*i
   let poolIndex := field image.layout.sectionRow .link
@@ -40,17 +41,35 @@ def patches (image : Image) (rx rw relro : Program) (ri wi li di : Nat)
   let l := ph li
   let rxSize := rx.fileSize.val+poolSize
   [(r+32,rxSize),(r+40,rxSize),
-    (w+8,dynOff),(w+16,dynVA),(w+24,rw.physicalAddress.val-dynSize),
-    (w+32,rw.fileSize.val+dynSize),(w+40,rw.memorySize.val+dynSize),
-    (l+8,dynOff),(l+16,dynVA),(l+24,relro.physicalAddress.val-dynSize),
-    (l+32,relro.fileSize.val+dynSize),(l+40,relro.memorySize.val+dynSize),
+    (w+8,rw.offset.val-backing),(w+16,rw.address.val-backing),(w+24,rw.physicalAddress.val-backing),
+    (w+32,rw.fileSize.val+backing),(w+40,rw.memorySize.val+backing),
+    (l+8,relro.offset.val-backing),(l+16,relro.address.val-backing),(l+24,relro.physicalAddress.val-backing),
+    (l+32,relro.fileSize.val+backing),(l+40,relro.memorySize.val+backing),
     (p+8,dynOff),(p+16,dynVA),(p+24,dynVA),(p+32,dynSize),(p+40,dynSize),
     (d+16,dynVA),(d+24,dynOff),(d+32,dynSize),
     (t+16,poolVA),(t+24,poolOff),(t+32,poolSize),
     (sym,dynVA),(got,dynVA),(sectionSym,dynVA),(poolSectionSym,poolVA)]
 
+def patches (image : Image) (rx rw relro : Program) (ri wi li di : Nat)
+    (sym got sectionSym poolSectionSym poolOff poolVA poolSize dynOff dynVA dynSize : Nat) :=
+  patchesWithBacking image rx rw relro ri wi li di sym got sectionSym poolSectionSym
+    poolOff poolVA poolSize dynOff dynVA dynSize dynSize
+
+/-- Reusable interior is zero, unowned, metadata-free and belongs to both RW and RELRO. -/
+def prefixSlack (source : Buffer) (image : Image) (rw relro : Program) (wi li size : Nat) : Nat :=
+  let limit := min size (min rw.fileSize.val (min rw.memorySize.val
+    (min relro.fileSize.val relro.memorySize.val)))
+  ((List.range limit).takeWhile fun i =>
+    let off := rw.offset.val+i
+    let va := rw.address.val+i
+    freeGap source image off 1 &&
+    image.sections.rows.all (fun row => !(field row .flags &&& 2 != 0) ||
+      apart va 1 (field row .address) (field row .fileSize)) &&
+    image.programs.zipIdx.all (fun (p,index) => index == wi || index == li ||
+      (apart off 1 p.offset.val p.fileSize.val && apart va 1 p.address.val p.memorySize.val))).length
+
 /-- Bounded two-gap realization; coordinates come from the actual source interpretation. -/
-def construct (source : Buffer) (before : DirectBoundary.Boundary source)
+def constructWithReuse (reuse : Bool) (source : Buffer) (before : DirectBoundary.Boundary source)
     (mode : RequestedEffects.PathMode) (path : Text) : Except String Buffer := do
   let image := before.image
   require (image.header.kind.val == 3 && image.header.machine.val == 183 &&
@@ -70,13 +89,22 @@ def construct (source : Buffer) (before : DirectBoundary.Boundary source)
   let poolVA := rx.address.val+rx.fileSize.val
   let poolSize := edited.pool.bytes.size
   let dynSize := (edited.dynamicPlans.length+1)*16
-  require (rx.fileSize.val == rx.memorySize.val && rw.offset.val ≥ dynSize && rw.address.val ≥ dynSize &&
-    rw.physicalAddress.val ≥ dynSize && relro.offset.val == rw.offset.val &&
+  let available := if reuse then prefixSlack source image rw relro wi li dynSize else 0
+  let declaredAlignment := SectionVersions.field image.layout.sectionRow .alignment
+  let backing := if reuse then
+    AlignedBacking.amount rw.address.val dynSize available declaredAlignment else dynSize
+  if reuse then
+    require (declaredAlignment == 0 || 2 ^ Nat.log2 declaredAlignment == declaredAlignment)
+      "DYNAMIC section alignment must be zero or a power of two"
+    require (backing ≤ dynSize) "aligned DYNAMIC exceeds available backing budget"
+  let slack := dynSize-backing
+  require (rx.fileSize.val == rx.memorySize.val && rw.offset.val ≥ backing && rw.address.val ≥ backing &&
+    rw.physicalAddress.val ≥ backing && relro.offset.val == rw.offset.val &&
     relro.address.val == rw.address.val && relro.physicalAddress.val == rw.physicalAddress.val)
     "common file-backed affine gap profile required"
-  let dynOff := rw.offset.val-dynSize
-  let dynVA := rw.address.val-dynSize
-  require (freeGap source image poolOff poolSize && freeGap source image dynOff dynSize)
+  let dynOff := rw.offset.val-backing
+  let dynVA := rw.address.val-backing
+  require (freeGap source image poolOff poolSize && freeGap source image dynOff backing)
     "unclaimed zero gaps unavailable"
   require (image.dynamic.pool.size ≤ edited.pool.bytes.size &&
     image.dynamic.pool.offset+image.dynamic.pool.size ≤ source.size) "source pool prefix bounds"
@@ -86,10 +114,12 @@ def construct (source : Buffer) (before : DirectBoundary.Boundary source)
     "new regions overlap"
   require (image.programs.all (fun p =>
     apart poolOff poolSize p.offset.val p.fileSize.val &&
-    apart dynOff dynSize p.offset.val p.fileSize.val)) "gap overlaps declared program bytes"
+    (if 0 < slack then p == rw || p == relro || apart dynOff dynSize p.offset.val p.fileSize.val
+      else apart dynOff dynSize p.offset.val p.fileSize.val))) "gap overlaps declared program bytes"
   require (image.programs.all (fun p => p.kind.val != 1 ||
     (apart poolVA poolSize p.address.val p.memorySize.val &&
-      apart dynVA dynSize p.address.val p.memorySize.val))) "gap overlaps declared LOAD memory"
+      (if 0 < slack then p == rw || apart dynVA dynSize p.address.val p.memorySize.val
+        else apart dynVA dynSize p.address.val p.memorySize.val)))) "gap overlaps declared LOAD memory"
   let locations : Object → Location
     | .pool => ⟨poolOff,poolVA,poolSize,0⟩
     | .dynamic => ⟨dynOff,dynVA,dynSize,edited.dynamicPlans.length⟩
@@ -100,14 +130,25 @@ def construct (source : Buffer) (before : DirectBoundary.Boundary source)
   let component ← terminatedPathDynamic allocation before edited
   let (sym,got,sectionSym) ← PathWindowEdit.qualifiedSites source before
   let poolSectionSym ← PathWindowEdit.poolSectionSite source before
-  let assignments := patches image rx rw relro ri wi li di sym got sectionSym poolSectionSym
-    poolOff poolVA poolSize dynOff dynVA dynSize
+  let assignments := patchesWithBacking image rx rw relro ri wi li di sym got sectionSym poolSectionSym
+    poolOff poolVA poolSize dynOff dynVA dynSize backing
+  if 0 < slack then
+    require (assignments.all fun pair => apart rw.offset.val slack pair.1 8)
+      "control writes overlap reused interior"
   let fields ← assignments.mapM fun (off,value) => do
     require (value < 2^64) "word overflow"
     wireDemand source.size off 8 ((scalar64 image.order).symm (UInt64.ofNat value))
   let rows ← rowDemands source.size image.order (dynamic .elf64) dynOff component.wireRows
   let pool ← wireDemand source.size poolOff poolSize (fun i => edited.pool.bytes[i.val])
   return eagerBuffer (fields++rows++[pool]) (fun i => source.byte i.val)
+
+def construct (source : Buffer) (before : DirectBoundary.Boundary source)
+    (mode : RequestedEffects.PathMode) (path : Text) : Except String Buffer :=
+  constructWithReuse false source before mode path
+
+def constructReusing (source : Buffer) (before : DirectBoundary.Boundary source)
+    (mode : RequestedEffects.PathMode) (path : Text) : Except String Buffer :=
+  constructWithReuse true source before mode path
 
 def compute (source : Buffer) (mode : RequestedEffects.PathMode) (path : Text) : Except String Buffer := do
   let before ← DirectBoundary.readBoundary source
