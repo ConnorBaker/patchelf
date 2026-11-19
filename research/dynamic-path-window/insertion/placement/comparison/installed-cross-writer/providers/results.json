@@ -1,0 +1,221 @@
+{
+  "client_sha256": "452c9d17d691df8f7273fd90f7c64912ddd6b6d306c78c335605e6e95e5fda53",
+  "readelf_sha256": "6bca2bbd23b072db9e9a19ae0e65cf7b7c15c08a3c2cf01dd56453e1ac9340b1",
+  "loader_sha256": "390027e5f45f236bd1838bc54bf464c5ff01d260ab9f8b415ea8276641bce505",
+  "providers": {
+    "bluetooth-sendto": {
+      "source_sha256": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+      "import": {
+        "ordinal": 57,
+        "value": 0,
+        "size": 0,
+        "type": "FUNC",
+        "binding": "GLOBAL",
+        "visibility": "DEFAULT",
+        "section": "UND",
+        "versioned_name": "bluetooth_client_get_devices",
+        "versym": 1
+      },
+      "soname": "libgnome-bluetooth-3.0.so.13",
+      "provider_sha256": "2555a1a335cb6d3bac6b0c71ed444958171f4c080e4cef784f326ea90c51f7f6",
+      "distinct_inodes": true,
+      "copies": {
+        "system": {
+          "gnu_query_index": 228,
+          "checked_query_index": 228,
+          "resolved_section_role": [
+            0,
+            5,
+            46,
+            116,
+            101,
+            120,
+            116,
+            1,
+            28880,
+            6,
+            46628
+          ],
+          "resolved_nonindex_bytes": "1200c0e70000000000008800000000000000",
+          "symbol": {
+            "ordinal": 228,
+            "value": 59328,
+            "size": 136,
+            "type": "FUNC",
+            "binding": "GLOBAL",
+            "visibility": "DEFAULT",
+            "section": "11",
+            "versioned_name": "bluetooth_client_get_devices",
+            "versym": 1
+          },
+          "glibc": {
+            "defining_file_is_requested_inode": true,
+            "reported_name": "bluetooth_client_get_devices",
+            "offset_from_loaded_base": 59328,
+            "missing_name_returns_null": true
+          }
+        },
+        "private": {
+          "gnu_query_index": 228,
+          "checked_query_index": 228,
+          "resolved_section_role": [
+            0,
+            5,
+            46,
+            116,
+            101,
+            120,
+            116,
+            1,
+            28880,
+            6,
+            46628
+          ],
+          "resolved_nonindex_bytes": "1200c0e70000000000008800000000000000",
+          "symbol": {
+            "ordinal": 228,
+            "value": 59328,
+            "size": 136,
+            "type": "FUNC",
+            "binding": "GLOBAL",
+            "visibility": "DEFAULT",
+            "section": "11",
+            "versioned_name": "bluetooth_client_get_devices",
+            "versym": 1
+          },
+          "glibc": {
+            "defining_file_is_requested_inode": true,
+            "reported_name": "bluetooth_client_get_devices",
+            "offset_from_loaded_base": 59328,
+            "missing_name_returns_null": true
+          }
+        }
+      },
+      "loader_bindings": {
+        "system": {
+          "bind_now": true,
+          "exit": 1,
+          "binding": "binding file /usr/bin/bluetooth-sendto [0] to /lib/aarch64-linux-gnu/libgnome-bluetooth-3.0.so.13 [0]: normal symbol `bluetooth_client_get_devices'",
+          "provider_inode_matches": true,
+          "program_sha256": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124"
+        },
+        "private": {
+          "bind_now": true,
+          "exit": 1,
+          "binding": "binding file /tmp/patchelf-real-bluetooth-package/bin/after [0] to /tmp/patchelf-real-bluetooth-package/bin/../lib/libgnome-bluetooth-3.0.so.13 [0]: normal symbol `bluetooth_client_get_devices'",
+          "provider_inode_matches": true,
+          "program_sha256": "c37bcbb81efaa4d294218c6e4ab9db6ccf99909f14ee964f60e47e09c97db382"
+        }
+      }
+    },
+    "apt": {
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "import": {
+        "ordinal": 53,
+        "value": 0,
+        "size": 0,
+        "type": "FUNC",
+        "binding": "GLOBAL",
+        "visibility": "DEFAULT",
+        "section": "UND",
+        "versioned_name": "_Z11InitSignalsv@APTPRIVATE_0.0",
+        "versym": 3
+      },
+      "soname": "libapt-private.so.0.0",
+      "provider_sha256": "2b7844823f2efd1e4bac6fe66d009bd6ecd1b0046b3278ad4ce41938dc28cea2",
+      "distinct_inodes": true,
+      "copies": {
+        "system": {
+          "gnu_query_index": 462,
+          "checked_query_index": 462,
+          "resolved_section_role": [
+            0,
+            5,
+            46,
+            116,
+            101,
+            120,
+            116,
+            1,
+            60720,
+            6,
+            243316
+          ],
+          "resolved_nonindex_bytes": "1200d09b0200000000002000000000000000",
+          "symbol": {
+            "ordinal": 462,
+            "value": 170960,
+            "size": 32,
+            "type": "FUNC",
+            "binding": "GLOBAL",
+            "visibility": "DEFAULT",
+            "section": "12",
+            "versioned_name": "_Z11InitSignalsv@@APTPRIVATE_0.0",
+            "versym": 2
+          },
+          "glibc": {
+            "defining_file_is_requested_inode": true,
+            "reported_name": "_Z11InitSignalsv",
+            "offset_from_loaded_base": 170960,
+            "missing_name_returns_null": true,
+            "matching_version_returns_same_address": true,
+            "wrong_version_returns_null": true
+          }
+        },
+        "private": {
+          "gnu_query_index": 462,
+          "checked_query_index": 462,
+          "resolved_section_role": [
+            0,
+            5,
+            46,
+            116,
+            101,
+            120,
+            116,
+            1,
+            60720,
+            6,
+            243316
+          ],
+          "resolved_nonindex_bytes": "1200d09b0200000000002000000000000000",
+          "symbol": {
+            "ordinal": 462,
+            "value": 170960,
+            "size": 32,
+            "type": "FUNC",
+            "binding": "GLOBAL",
+            "visibility": "DEFAULT",
+            "section": "12",
+            "versioned_name": "_Z11InitSignalsv@@APTPRIVATE_0.0",
+            "versym": 2
+          },
+          "glibc": {
+            "defining_file_is_requested_inode": true,
+            "reported_name": "_Z11InitSignalsv",
+            "offset_from_loaded_base": 170960,
+            "missing_name_returns_null": true,
+            "matching_version_returns_same_address": true,
+            "wrong_version_returns_null": true
+          }
+        }
+      },
+      "loader_bindings": {
+        "system": {
+          "bind_now": true,
+          "exit": 0,
+          "binding": "binding file /usr/bin/apt [0] to /lib/aarch64-linux-gnu/libapt-private.so.0.0 [0]: normal symbol `_Z11InitSignalsv' [APTPRIVATE_0.0]",
+          "provider_inode_matches": true,
+          "program_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01"
+        },
+        "private": {
+          "bind_now": true,
+          "exit": 0,
+          "binding": "binding file /tmp/patchelf-real-apt-package/bin/apt [0] to /tmp/patchelf-real-apt-package/bin/lib/libapt-private.so.0.0 [0]: normal symbol `_Z11InitSignalsv' [APTPRIVATE_0.0]",
+          "provider_inode_matches": true,
+          "program_sha256": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886"
+        }
+      }
+    }
+  }
+}
