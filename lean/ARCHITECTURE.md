@@ -9,6 +9,39 @@ every theorem/definition by file, [`INVENTORY.md`](INVENTORY.md).
 
 ---
 
+## Command interpretation
+
+The executable accepts upstream-style flags. A leading registered subcommand
+selects the port's legacy interface. Thus a file named `print-rpath` can be
+addressed as `./print-rpath`. The parser collects one request for every input
+file. The executor applies it to each file in positional order. Every mutating
+stage supplies its actual byte result to the parser for the next stage. A
+failure leaves the current input untouched until the final file write. Earlier
+files in a multi-file call can already have been updated. [Native parser and
+execution order](../src/patchelf.cc#L2982), [Lean entry point](Patchelf/Main.lean),
+[flag parser](Patchelf/CLI/FlagArgs.lean), [executor](Patchelf/CLI/Flags.lean).
+
+| Request | Current interpretation and boundary |
+| --- | --- |
+| `--print-interpreter`, `--set-interpreter`, `--interpreter` | Prints before setting. An empty requested interpreter leaves the input untouched. Uses the production ELF64 little-endian codec and its section selector. |
+| `--print-os-abi`, `--set-os-abi` | Recognizes upstream ABI names and aliases, prints the pre-edit value, and updates the header byte. |
+| `--print-soname`, `--set-soname` | Applies to ET_DYN. An absent or empty name prints zero lines. |
+| `--print-rpath`, `--shrink-rpath`, `--remove-rpath`, `--set-rpath`, `--add-rpath` | Prints before updating. Shrink takes priority over remove, which takes priority over set or add. Set and add together are an argument error. `--allowed-rpath-prefixes` and `--force-rpath` feed the path operation. The production writer handles exclusive storage, shared references and capacity within its supported profile. |
+| `--print-execstack`, `--clear-execstack`, `--set-execstack` | Print suppresses edits. Clear has priority over set. An existing GNU_STACK uses a four-byte write within its first selected program header. A missing GNU_STACK can use a spare PT_NULL. Further header-table growth is open. |
+| `--print-needed`, `--remove-needed`, `--replace-needed`, `--add-needed` | Prints ordered occurrences, removes, simultaneously substitutes source names in NEEDED and linked version files, then prepends the sorted set of additions. |
+| `--clear-symbol-version`, `--no-default-lib`, `--add-debug-tag` | Run after NEEDED operations, using the production typed operations. |
+| `--rename-dynamic-symbols` | Applies the map simultaneously and relocates indices using the GNU permutation. Rebuilds SysV chains for the final order. Successful name-map tests exercise the native loader. [Implementation](Patchelf/CLI/Maps.lean), [regression](tests/test-flag-maps.sh). |
+| `--build-resolution-cache` | Recognized and explicitly rejected pending an executable cache operation. |
+| `--no-sort`, `--no-clobber-old-sections` | The production encoder preserves PHT and SHT index order. The initial writer refuses relocated old sections when no-clobber is selected. |
+| `--page-size`, `--output`, `--debug`, `--help`, `-h`, `--version` | Page size is a production layout input. A named output requires one input and copies unchanged bytes as well. On POSIX a newly created output gets execute permissions subject to umask. Preexisting output permissions survive. Debug details are specific to this implementation. |
+
+The compatibility tests compare actual stdout, file bytes and native execution
+where appropriate. A successful validator alone does not establish runtime
+layout safety. The port currently accepts UTF-8 argument strings, including
+untrimmed contents of value files selected by upstream's `resolveArgument`.
+Input filenames, replacement pairs, allowed prefixes and rename map filenames
+are literal operands. [Parser and driver regressions](tests/cases/56-cli-flag-driver.sh).
+
 ## The three-layer model
 
 The ELF specification is not a single Lean type. It is a **three-layer

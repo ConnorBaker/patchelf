@@ -1,0 +1,126 @@
+#!/bin/sh
+# Run with PATCHELF_BIN=/path/to/patchelf sh tests/test-flag-maps.sh.
+set -eu
+tests_dir=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+: "${PATCHELF_BIN:=$tests_dir/../.lake/build/bin/patchelf}"
+bin=$(realpath "$PATCHELF_BIN")
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cd "$work"
+
+cat > exports.c <<'SRC'
+int north(void) { return 37; }
+int south(void) { return 91; }
+int from_north(void) { return north(); }
+SRC
+printf 'north south\nsouth north\n' > swap.map
+printf 'north south\nsouth other\n' > chain.map
+
+# Resolve exported names through the host loader and call through an internal
+# relocation as well. Exercise each hash convention separately and together.
+for style in sysv gnu both; do
+    "${CC:-cc}" -fPIC -shared "-Wl,--hash-style=$style" -o source.so exports.c
+    "$bin" --rename-dynamic-symbols swap.map --output "swap-$style.so" source.so
+    "$bin" --output "chain-$style.so" --rename-dynamic-symbols chain.map source.so
+    python3 - "$style" <<'PY'
+import ctypes
+import sys
+
+for case, expected in [
+    ("swap", {"north": 91, "south": 37, "from_north": 37}),
+    ("chain", {"other": 91, "south": 37, "from_north": 37}),
+]:
+    lib = ctypes.CDLL(f"./{case}-{sys.argv[1]}.so")
+    actual = {name: getattr(lib, name)() for name in expected}
+    assert actual == expected, (case, actual)
+PY
+done
+
+for name in alpha beta; do
+    printf 'int %s(void) { return 1; }\n' "$name" > "$name.c"
+    printf 'V_%s { global: %s; };\n' "$name" "$name" > "$name.ver"
+    "${CC:-cc}" -fPIC -shared "-Wl,--version-script=$name.ver,-soname,lib$name.so" \
+        -o "lib$name.so" "$name.c"
+done
+cat > both.c <<'SRC'
+extern int alpha(void), beta(void);
+int sum(void) { return alpha() + beta(); }
+SRC
+"${CC:-cc}" -fPIC -shared -o both.so both.c -L. -lalpha -lbeta
+"$bin" --replace-needed libalpha.so libbeta.so --replace-needed libbeta.so libalpha.so \
+    --output swap.so both.so
+"$bin" --replace-needed libalpha.so libbeta.so --replace-needed libbeta.so libgamma.so \
+    --output chain.so both.so
+
+python3 - "$bin" <<'PY'
+import os
+import pathlib
+import struct
+import subprocess
+import sys
+
+def sections(blob):
+    assert blob[:6] == b'\x7fELF\x02\x01', "test requires a little-endian ELF64 host"
+    base, = struct.unpack_from('<Q', blob, 40)
+    stride, count, names_idx = struct.unpack_from('<HHH', blob, 58)
+    rows = [struct.unpack_from('<IIQQQQIIQQ', blob, base + stride * i) for i in range(count)]
+    names = rows[names_idx]
+    strings = blob[names[4]:names[4] + names[5]]
+    return {strings[r[0]:].split(b'\0', 1)[0].decode(): (i, base + stride*i, r)
+            for i, r in enumerate(rows)}
+
+def observe(blob):
+    secs = sections(blob)
+    def linked_strings(header):
+        row = next(r for i, _, r in secs.values() if i == header[6])
+        return blob[row[4]:row[4]+row[5]]
+    def string_at(pool, off):
+        return pool[off:].split(b'\0', 1)[0].decode()
+    _, _, dyn = secs['.dynamic']
+    pool = linked_strings(dyn)
+    needed = []
+    for tag, val in struct.iter_unpack('<qQ', blob[dyn[4]:dyn[4]+dyn[5]]):
+        if tag == 0:
+            break
+        if tag == 1:
+            needed.append(string_at(pool, val))
+    _, _, vr = secs['.gnu.version_r']
+    pool = linked_strings(vr)
+    off = vr[4]
+    files = []
+    while True:
+        _, _, name, _, nxt = struct.unpack_from('<HHIII', blob, off)
+        files.append(string_at(pool, name))
+        if nxt == 0:
+            return needed, files
+        off += nxt
+
+read = lambda name: pathlib.Path(name).read_bytes()
+source = read('both.so')
+original = observe(source)
+assert sorted(original[0]) == sorted(original[1]) == ['libalpha.so', 'libbeta.so']
+for name, target in [('swap', 'libalpha.so'), ('chain', 'libgamma.so')]:
+    mapping = {'libalpha.so': 'libbeta.so', 'libbeta.so': target}
+    assert observe(read(name + '.so')) == tuple([mapping[x] for x in obs] for obs in original)
+
+# Switch just the version section to a second pool. Give the same offsets
+# different names so accidental lookup in .dynstr changes the result.
+_, _, ds = sections(source)['.dynstr']
+other = source[ds[4]:ds[4]+ds[5]].replace(b'libalpha.so', b'libfirst.so').replace(b'libbeta.so', b'libnext.so')
+pathlib.Path('pool').write_bytes(other)
+subprocess.run([os.environ.get('OBJCOPY', 'objcopy'), '--add-section', '.vstrings=pool',
+                'both.so', 'linked.so'], check=True)
+blob = bytearray(read('linked.so'))
+secs = sections(blob)
+index, header, _ = secs['.vstrings']
+struct.pack_into('<I', blob, header + 4, 3)  # SHT_STRTAB
+struct.pack_into('<I', blob, secs['.gnu.version_r'][1] + 40, index)
+pathlib.Path('linked.so').write_bytes(blob)
+before = observe(blob)
+assert sorted(before[1]) == ['libfirst.so', 'libnext.so']
+subprocess.run([sys.argv[1], '--replace-needed', 'libalpha.so', 'libnew.so',
+                '--replace-needed', 'libfirst.so', 'version-new.so', '--output', 'result.so',
+                'linked.so'], check=True)
+mapping = {'libalpha.so': 'libnew.so', 'libfirst.so': 'version-new.so'}
+assert observe(read('result.so')) == tuple([mapping.get(x, x) for x in obs] for obs in before)
+PY

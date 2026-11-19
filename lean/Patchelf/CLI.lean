@@ -1,30 +1,6 @@
 /-
-  CLI front end built on the `Cli` library (lean4-cli).
-
-  Each patchelf operation is a subcommand:
-
-    patchelf print-rpath <file>
-    patchelf set-rpath [--force-rpath] <path> <file>
-    patchelf add-needed <lib> <file>
-    ...
-
-  Upstream combines flags in a fixed dispatch order. This CLI exposes one
-  operation per invocation, with per-operation help. Multiple operations
-  are achieved by chaining invocations:
-
-    patchelf set-rpath /a foo &&
-    patchelf add-needed libbar.so foo
-
-  Implementation:
-    * Each `Cmd` is built with the `[Cli|...]` macro DSL.
-    * Mutating subcommands get `--output / --no-validate /
-      --page-size / --debug` via the `mutatingFlagsExt` extension.
-      Read-only subcommands (`print-*`, `validate`, `parse`)
-      reject those flags as unknown — surfacing user mistakes.
-    * Each handler decodes the file, runs the typed-algebra op,
-      and routes through `runWith` → `runResultToIO`, which
-      validates (unless `--no-validate`) and writes the result.
-    * `Run` holds read-only accessors on `ElfFile`.
+The Lean subcommand interface and its shared ELF operations.
+`Patchelf.CLI.Flags` supplies upstream's cumulative option interface.
 -/
 module
 
