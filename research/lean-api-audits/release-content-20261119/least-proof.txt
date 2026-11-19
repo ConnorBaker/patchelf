@@ -1,0 +1,4 @@
+  apply Nat.ModEq.le_of_lt_add (m := alignment)
+  · exact (residue finish old positive).trans sameResidue.symm
+  · have limit := (bounds finish old positive).2
+    omega

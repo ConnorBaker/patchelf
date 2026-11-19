@@ -1,0 +1,9 @@
+  let chosen := nextCongruent finish old alignment
+  have bound := (bounds finish old positive).2
+  have congruent := (residue finish old positive).trans sameResidue.symm
+  have h := Nat.le_of_lt_add_of_dvd (n := alignment)
+    (a := chosen - chosen % alignment) (b := candidate - candidate % alignment)
+    (by dsimp [chosen]; omega) (Nat.dvd_sub_mod _) (Nat.dvd_sub_mod _)
+  dsimp [chosen] at h
+  have := Nat.mod_le candidate alignment
+  omega
