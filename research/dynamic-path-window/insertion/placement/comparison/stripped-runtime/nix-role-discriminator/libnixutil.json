@@ -1,0 +1,84 @@
+{
+  "input_sha256": "b936d5248ab7f9fd4fe3fad96e679c05d5900fc6f98f7ac22339ece62b9578bc",
+  "bytes": 4239240,
+  "runtime_only": {
+    "PT_DYNAMIC": {
+      "kind": 2,
+      "flags": 6,
+      "offset": 1951560,
+      "address": 2082632,
+      "physical": 2082632,
+      "filesz": 672,
+      "memsz": 672,
+      "align": 8,
+      "index": 6
+    },
+    "dynamic_rows": 41,
+    "DT_PLTGOT": [
+      {
+        "address": 2086968,
+        "offset": 1955896,
+        "file_word": 0
+      }
+    ],
+    "DT_STRTAB": {
+      "address": 81496,
+      "offset": 81496,
+      "size": 155785
+    }
+  },
+  "actual_qualifier_static_selections": {
+    "SYMTAB_count": 1,
+    "_DYNAMIC": {
+      "name": "_DYNAMIC",
+      "bind": 0,
+      "type": 0,
+      "owner": 20,
+      "value": 2082632,
+      "size": 0,
+      "at": 3598496
+    },
+    "selected_dynamic_section": {
+      "index": 20,
+      "address": 2082632,
+      "offset": 1951560,
+      "size": 672
+    },
+    "got_section": {
+      "index": 21,
+      "address": 2083304,
+      "offset": 1952232,
+      "size": 3664,
+      "first_file_word": 0
+    },
+    "checks_before_GOT0": {
+      "SHT_DYNAMIC_address_equals_root": true,
+      "_DYNAMIC_local": true,
+      "_DYNAMIC_owner_ABS_or_selected": true,
+      "_DYNAMIC_value_equals_root": true
+    },
+    "GOT0_equals_root": false,
+    "got_plt_section_cross_check": [
+      {
+        "index": 22,
+        "address": 2086968,
+        "offset": 1955896,
+        "size": 3576,
+        "first_file_word": 0
+      }
+    ]
+  },
+  "runtime_relocations_at_named_got0": [
+    {
+      "table_tag": 7,
+      "target_address": 2083304,
+      "relocation_type_numeric": 1025,
+      "symbol_index": 1,
+      "symbol_name": "__gmon_start__",
+      "symbol_value": 0,
+      "symbol_owner": 0,
+      "addend": 0
+    }
+  ],
+  "scope": "Source bytes only. Runtime interpretation derived before any SHT use. Static selections reproduce qualifiedSites; not full Useful admission or loader/native proof."
+}

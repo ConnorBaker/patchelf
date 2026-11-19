@@ -1,0 +1,84 @@
+{
+  "input_sha256": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+  "bytes": 8288104,
+  "runtime_only": {
+    "PT_DYNAMIC": {
+      "kind": 2,
+      "flags": 6,
+      "offset": 4047296,
+      "address": 4178368,
+      "physical": 4178368,
+      "filesz": 640,
+      "memsz": 640,
+      "align": 8,
+      "index": 7
+    },
+    "dynamic_rows": 39,
+    "DT_PLTGOT": [
+      {
+        "address": 4180184,
+        "offset": 4049112,
+        "file_word": 0
+      }
+    ],
+    "DT_STRTAB": {
+      "address": 83692,
+      "offset": 83692,
+      "size": 196855
+    }
+  },
+  "actual_qualifier_static_selections": {
+    "SYMTAB_count": 1,
+    "_DYNAMIC": {
+      "name": "_DYNAMIC",
+      "bind": 0,
+      "type": 0,
+      "owner": 22,
+      "value": 4178368,
+      "size": 0,
+      "at": 7410992
+    },
+    "selected_dynamic_section": {
+      "index": 22,
+      "address": 4178368,
+      "offset": 4047296,
+      "size": 640
+    },
+    "got_section": {
+      "index": 23,
+      "address": 4179008,
+      "offset": 4047936,
+      "size": 1176,
+      "first_file_word": 0
+    },
+    "checks_before_GOT0": {
+      "SHT_DYNAMIC_address_equals_root": true,
+      "_DYNAMIC_local": true,
+      "_DYNAMIC_owner_ABS_or_selected": true,
+      "_DYNAMIC_value_equals_root": true
+    },
+    "GOT0_equals_root": false,
+    "got_plt_section_cross_check": [
+      {
+        "index": 24,
+        "address": 4180184,
+        "offset": 4049112,
+        "size": 6504,
+        "first_file_word": 0
+      }
+    ]
+  },
+  "runtime_relocations_at_named_got0": [
+    {
+      "table_tag": 7,
+      "target_address": 4179008,
+      "relocation_type_numeric": 1027,
+      "symbol_index": 0,
+      "symbol_name": "",
+      "symbol_value": 0,
+      "symbol_owner": 0,
+      "addend": 2040408
+    }
+  ],
+  "scope": "Source bytes only. Runtime interpretation derived before any SHT use. Static selections reproduce qualifiedSites; not full Useful admission or loader/native proof."
+}

@@ -1,0 +1,30 @@
+{
+  "scope": "Owner staged instrumented actual code report, distinct from full unchanged UsefulWitnessMain. Original60s timeouts remain preserved historical evidence.",
+  "original_report_sha256": "b1617071604cf942851bdf576a8ec02bd64c87f89ed5264cf2e36eb662a1cbc4",
+  "instrumentation_sha256": "0cbbeb396f712715ec1a52d19bffda0d9b603ae2d2ed0595f54fb5ec6bd17170",
+  "request": {
+    "mode": "runpath",
+    "bytes_hex": "7878787878787878"
+  },
+  "cases": [
+    {
+      "source_sha256": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+      "exit": 1,
+      "stderr": "uncaught exception: stale source GOT0\n",
+      "relevant_stdout_lines": [
+        "END readBoundary.full ms=1354 ok",
+        "END qualifiedSites ms=6024 error=stale source GOT0"
+      ]
+    },
+    {
+      "source_sha256": "b936d5248ab7f9fd4fe3fad96e679c05d5900fc6f98f7ac22339ece62b9578bc",
+      "exit": 1,
+      "stderr": "uncaught exception: stale source GOT0\n",
+      "relevant_stdout_lines": [
+        "END readBoundary.full ms=2674 ok",
+        "END qualifiedSites ms=5213 error=stale source GOT0"
+      ]
+    }
+  ],
+  "unchanged_whole_CLI": "Still building at receipt time; no wholeCLI completion claimed here."
+}

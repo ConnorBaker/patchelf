@@ -1,0 +1,16 @@
+{
+  "command": [
+    "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+    "env",
+    "lean",
+    "-DmaxHeartbeats=200000",
+    "--run",
+    "/tmp/patchelf-runtime-got-vicjbv1c/RuntimeGOTMain-jg1afbbh/RuntimeGOTMain.lean",
+    "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+    "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib/libnixutil.so.2.36.0"
+  ],
+  "exit": 0,
+  "stdout": "input=/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix;size=8288104;dynamic=[(4178368, (4047296, 640))];rows=39;pltgot=some { address := 4180184, offset := 4049112, word := 0 }\ninput=/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib/libnixutil.so.2.36.0;size=4239240;dynamic=[(2082632, (1951560, 672))];rows=41;pltgot=some { address := 2086968, offset := 1955896, word := 0 }\n",
+  "stderr": "",
+  "driver_sha256": "fb5db25aaac1031eed028d46e2ea6f5565b841c2b76492efd56acf7958e00c1e"
+}

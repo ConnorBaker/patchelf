@@ -1,0 +1,24 @@
+{
+  "nix": {
+    "command": [
+      "/usr/bin/readelf",
+      "-rW",
+      "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix"
+    ],
+    "got_first_address": 4179008,
+    "matching_lines": [
+      "00000000003fc440  0000000000000403 R_AARCH64_RELATIVE                        1f2258"
+    ]
+  },
+  "libnixutil": {
+    "command": [
+      "/usr/bin/readelf",
+      "-rW",
+      "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib/libnixutil.so.2.36.0"
+    ],
+    "got_first_address": 2083304,
+    "matching_lines": [
+      "00000000001fc9e8  0000000100000401 R_AARCH64_GLOB_DAT     0000000000000000 __gmon_start__ + 0"
+    ]
+  }
+}
