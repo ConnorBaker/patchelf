@@ -1,0 +1,555 @@
+{
+  "product": "69cfff8cef54f136bc243fe68e998a1f1d9b3142",
+  "parent": "52c4f013dc5ff80d77287ccfc5409cdead8be240",
+  "sdk": "v4.29.1",
+  "source_archive_sha256": "5d818ac07fe23002bc055ba8d9ba6e120324591c26aeed9294f9975f5278c507",
+  "authoritative_executable_sha256": "64706bda613f7d6d8e184f9de955469b10ca7e4f9624303931648111c5c2a27b",
+  "trial_executable_sha256": "64706bda613f7d6d8e184f9de955469b10ca7e4f9624303931648111c5c2a27b",
+  "deleted_artifacts": {
+    "source_reverse": [
+      "Patchelf.CLI",
+      "Patchelf.CLI.FlagArgs",
+      "Patchelf.CLI.Flags",
+      "Patchelf.CLI.Maps",
+      "Patchelf.CLI.OldSections",
+      "Patchelf.CLI.PathRows",
+      "Patchelf.CLI.PathSharing",
+      "Patchelf.Elf.ResolutionCache",
+      "Patchelf.Elf.ResolutionCacheIO",
+      "Patchelf.Main"
+    ],
+    "removed": [
+      "bin/patchelf",
+      "bin/patchelf.hash",
+      "bin/patchelf.trace",
+      "ir/Patchelf/CLI.c",
+      "ir/Patchelf/CLI.c.hash",
+      "ir/Patchelf/CLI.c.o.export",
+      "ir/Patchelf/CLI.c.o.export.hash",
+      "ir/Patchelf/CLI.c.o.export.trace",
+      "ir/Patchelf/CLI.setup.json",
+      "ir/Patchelf/CLI/FlagArgs.c",
+      "ir/Patchelf/CLI/FlagArgs.c.hash",
+      "ir/Patchelf/CLI/FlagArgs.c.o.export",
+      "ir/Patchelf/CLI/FlagArgs.c.o.export.hash",
+      "ir/Patchelf/CLI/FlagArgs.c.o.export.trace",
+      "ir/Patchelf/CLI/FlagArgs.setup.json",
+      "ir/Patchelf/CLI/Flags.c",
+      "ir/Patchelf/CLI/Flags.c.hash",
+      "ir/Patchelf/CLI/Flags.c.o.export",
+      "ir/Patchelf/CLI/Flags.c.o.export.hash",
+      "ir/Patchelf/CLI/Flags.c.o.export.trace",
+      "ir/Patchelf/CLI/Flags.setup.json",
+      "ir/Patchelf/CLI/Maps.c",
+      "ir/Patchelf/CLI/Maps.c.hash",
+      "ir/Patchelf/CLI/Maps.c.o.export",
+      "ir/Patchelf/CLI/Maps.c.o.export.hash",
+      "ir/Patchelf/CLI/Maps.c.o.export.trace",
+      "ir/Patchelf/CLI/Maps.setup.json",
+      "ir/Patchelf/CLI/OldSections.c",
+      "ir/Patchelf/CLI/OldSections.c.hash",
+      "ir/Patchelf/CLI/OldSections.c.o.export",
+      "ir/Patchelf/CLI/OldSections.c.o.export.hash",
+      "ir/Patchelf/CLI/OldSections.c.o.export.trace",
+      "ir/Patchelf/CLI/OldSections.setup.json",
+      "ir/Patchelf/CLI/PathRows.c",
+      "ir/Patchelf/CLI/PathRows.c.hash",
+      "ir/Patchelf/CLI/PathRows.c.o.export",
+      "ir/Patchelf/CLI/PathRows.c.o.export.hash",
+      "ir/Patchelf/CLI/PathRows.c.o.export.trace",
+      "ir/Patchelf/CLI/PathRows.setup.json",
+      "ir/Patchelf/CLI/PathSharing.c",
+      "ir/Patchelf/CLI/PathSharing.c.hash",
+      "ir/Patchelf/CLI/PathSharing.c.o.export",
+      "ir/Patchelf/CLI/PathSharing.c.o.export.hash",
+      "ir/Patchelf/CLI/PathSharing.c.o.export.trace",
+      "ir/Patchelf/CLI/PathSharing.setup.json",
+      "ir/Patchelf/Elf/ResolutionCache.c",
+      "ir/Patchelf/Elf/ResolutionCache.c.hash",
+      "ir/Patchelf/Elf/ResolutionCache.c.o.export",
+      "ir/Patchelf/Elf/ResolutionCache.c.o.export.hash",
+      "ir/Patchelf/Elf/ResolutionCache.c.o.export.trace",
+      "ir/Patchelf/Elf/ResolutionCache.setup.json",
+      "ir/Patchelf/Elf/ResolutionCacheIO.c",
+      "ir/Patchelf/Elf/ResolutionCacheIO.c.hash",
+      "ir/Patchelf/Elf/ResolutionCacheIO.c.o.export",
+      "ir/Patchelf/Elf/ResolutionCacheIO.c.o.export.hash",
+      "ir/Patchelf/Elf/ResolutionCacheIO.c.o.export.trace",
+      "ir/Patchelf/Elf/ResolutionCacheIO.setup.json",
+      "ir/Patchelf/Main.c",
+      "ir/Patchelf/Main.c.hash",
+      "ir/Patchelf/Main.c.o.export",
+      "ir/Patchelf/Main.c.o.export.hash",
+      "ir/Patchelf/Main.c.o.export.trace",
+      "ir/Patchelf/Main.setup.json",
+      "lib/lean/Patchelf/CLI.ilean",
+      "lib/lean/Patchelf/CLI.ilean.hash",
+      "lib/lean/Patchelf/CLI.ir",
+      "lib/lean/Patchelf/CLI.ir.hash",
+      "lib/lean/Patchelf/CLI.olean",
+      "lib/lean/Patchelf/CLI.olean.hash",
+      "lib/lean/Patchelf/CLI.olean.private",
+      "lib/lean/Patchelf/CLI.olean.private.hash",
+      "lib/lean/Patchelf/CLI.olean.server",
+      "lib/lean/Patchelf/CLI.olean.server.hash",
+      "lib/lean/Patchelf/CLI.trace",
+      "lib/lean/Patchelf/CLI/FlagArgs.ilean",
+      "lib/lean/Patchelf/CLI/FlagArgs.ilean.hash",
+      "lib/lean/Patchelf/CLI/FlagArgs.ir",
+      "lib/lean/Patchelf/CLI/FlagArgs.ir.hash",
+      "lib/lean/Patchelf/CLI/FlagArgs.olean",
+      "lib/lean/Patchelf/CLI/FlagArgs.olean.hash",
+      "lib/lean/Patchelf/CLI/FlagArgs.olean.private",
+      "lib/lean/Patchelf/CLI/FlagArgs.olean.private.hash",
+      "lib/lean/Patchelf/CLI/FlagArgs.olean.server",
+      "lib/lean/Patchelf/CLI/FlagArgs.olean.server.hash",
+      "lib/lean/Patchelf/CLI/FlagArgs.trace",
+      "lib/lean/Patchelf/CLI/Flags.ilean",
+      "lib/lean/Patchelf/CLI/Flags.ilean.hash",
+      "lib/lean/Patchelf/CLI/Flags.ir",
+      "lib/lean/Patchelf/CLI/Flags.ir.hash",
+      "lib/lean/Patchelf/CLI/Flags.olean",
+      "lib/lean/Patchelf/CLI/Flags.olean.hash",
+      "lib/lean/Patchelf/CLI/Flags.olean.private",
+      "lib/lean/Patchelf/CLI/Flags.olean.private.hash",
+      "lib/lean/Patchelf/CLI/Flags.olean.server",
+      "lib/lean/Patchelf/CLI/Flags.olean.server.hash",
+      "lib/lean/Patchelf/CLI/Flags.trace",
+      "lib/lean/Patchelf/CLI/Maps.ilean",
+      "lib/lean/Patchelf/CLI/Maps.ilean.hash",
+      "lib/lean/Patchelf/CLI/Maps.ir",
+      "lib/lean/Patchelf/CLI/Maps.ir.hash",
+      "lib/lean/Patchelf/CLI/Maps.olean",
+      "lib/lean/Patchelf/CLI/Maps.olean.hash",
+      "lib/lean/Patchelf/CLI/Maps.olean.private",
+      "lib/lean/Patchelf/CLI/Maps.olean.private.hash",
+      "lib/lean/Patchelf/CLI/Maps.olean.server",
+      "lib/lean/Patchelf/CLI/Maps.olean.server.hash",
+      "lib/lean/Patchelf/CLI/Maps.trace",
+      "lib/lean/Patchelf/CLI/OldSections.ilean",
+      "lib/lean/Patchelf/CLI/OldSections.ilean.hash",
+      "lib/lean/Patchelf/CLI/OldSections.ir",
+      "lib/lean/Patchelf/CLI/OldSections.ir.hash",
+      "lib/lean/Patchelf/CLI/OldSections.olean",
+      "lib/lean/Patchelf/CLI/OldSections.olean.hash",
+      "lib/lean/Patchelf/CLI/OldSections.olean.private",
+      "lib/lean/Patchelf/CLI/OldSections.olean.private.hash",
+      "lib/lean/Patchelf/CLI/OldSections.olean.server",
+      "lib/lean/Patchelf/CLI/OldSections.olean.server.hash",
+      "lib/lean/Patchelf/CLI/OldSections.trace",
+      "lib/lean/Patchelf/CLI/PathRows.ilean",
+      "lib/lean/Patchelf/CLI/PathRows.ilean.hash",
+      "lib/lean/Patchelf/CLI/PathRows.ir",
+      "lib/lean/Patchelf/CLI/PathRows.ir.hash",
+      "lib/lean/Patchelf/CLI/PathRows.olean",
+      "lib/lean/Patchelf/CLI/PathRows.olean.hash",
+      "lib/lean/Patchelf/CLI/PathRows.olean.private",
+      "lib/lean/Patchelf/CLI/PathRows.olean.private.hash",
+      "lib/lean/Patchelf/CLI/PathRows.olean.server",
+      "lib/lean/Patchelf/CLI/PathRows.olean.server.hash",
+      "lib/lean/Patchelf/CLI/PathRows.trace",
+      "lib/lean/Patchelf/CLI/PathSharing.ilean",
+      "lib/lean/Patchelf/CLI/PathSharing.ilean.hash",
+      "lib/lean/Patchelf/CLI/PathSharing.ir",
+      "lib/lean/Patchelf/CLI/PathSharing.ir.hash",
+      "lib/lean/Patchelf/CLI/PathSharing.olean",
+      "lib/lean/Patchelf/CLI/PathSharing.olean.hash",
+      "lib/lean/Patchelf/CLI/PathSharing.olean.private",
+      "lib/lean/Patchelf/CLI/PathSharing.olean.private.hash",
+      "lib/lean/Patchelf/CLI/PathSharing.olean.server",
+      "lib/lean/Patchelf/CLI/PathSharing.olean.server.hash",
+      "lib/lean/Patchelf/CLI/PathSharing.trace",
+      "lib/lean/Patchelf/Elf/ResolutionCache.ilean",
+      "lib/lean/Patchelf/Elf/ResolutionCache.ilean.hash",
+      "lib/lean/Patchelf/Elf/ResolutionCache.ir",
+      "lib/lean/Patchelf/Elf/ResolutionCache.ir.hash",
+      "lib/lean/Patchelf/Elf/ResolutionCache.olean",
+      "lib/lean/Patchelf/Elf/ResolutionCache.olean.hash",
+      "lib/lean/Patchelf/Elf/ResolutionCache.olean.private",
+      "lib/lean/Patchelf/Elf/ResolutionCache.olean.private.hash",
+      "lib/lean/Patchelf/Elf/ResolutionCache.olean.server",
+      "lib/lean/Patchelf/Elf/ResolutionCache.olean.server.hash",
+      "lib/lean/Patchelf/Elf/ResolutionCache.trace",
+      "lib/lean/Patchelf/Elf/ResolutionCacheIO.ilean",
+      "lib/lean/Patchelf/Elf/ResolutionCacheIO.ilean.hash",
+      "lib/lean/Patchelf/Elf/ResolutionCacheIO.ir",
+      "lib/lean/Patchelf/Elf/ResolutionCacheIO.ir.hash",
+      "lib/lean/Patchelf/Elf/ResolutionCacheIO.olean",
+      "lib/lean/Patchelf/Elf/ResolutionCacheIO.olean.hash",
+      "lib/lean/Patchelf/Elf/ResolutionCacheIO.olean.private",
+      "lib/lean/Patchelf/Elf/ResolutionCacheIO.olean.private.hash",
+      "lib/lean/Patchelf/Elf/ResolutionCacheIO.olean.server",
+      "lib/lean/Patchelf/Elf/ResolutionCacheIO.olean.server.hash",
+      "lib/lean/Patchelf/Elf/ResolutionCacheIO.trace",
+      "lib/lean/Patchelf/Main.ilean",
+      "lib/lean/Patchelf/Main.ilean.hash",
+      "lib/lean/Patchelf/Main.ir",
+      "lib/lean/Patchelf/Main.ir.hash",
+      "lib/lean/Patchelf/Main.olean",
+      "lib/lean/Patchelf/Main.olean.hash",
+      "lib/lean/Patchelf/Main.olean.private",
+      "lib/lean/Patchelf/Main.olean.private.hash",
+      "lib/lean/Patchelf/Main.olean.server",
+      "lib/lean/Patchelf/Main.olean.server.hash",
+      "lib/lean/Patchelf/Main.trace"
+    ]
+  },
+  "rebuild_check": "selected ['Patchelf.CLI', 'Patchelf.CLI.FlagArgs', 'Patchelf.CLI.Flags', 'Patchelf.CLI.Maps', 'Patchelf.CLI.OldSections', 'Patchelf.CLI.PathRows', 'Patchelf.CLI.PathSharing', 'Patchelf.Elf.ResolutionCache', 'Patchelf.Elf.ResolutionCacheIO', 'Patchelf.Main'] fresh ['Patchelf.CLI', 'Patchelf.CLI.FlagArgs', 'Patchelf.CLI.Flags', 'Patchelf.CLI.Maps', 'Patchelf.CLI.OldSections', 'Patchelf.CLI.PathRows', 'Patchelf.CLI.PathSharing', 'Patchelf.Elf.ResolutionCache', 'Patchelf.Elf.ResolutionCacheIO', 'Patchelf.Main']",
+  "observations": {
+    "source": {
+      "size": 73112,
+      "sha256": "c533caae11af46785fab6108204f54203ce85a8a40f30b8ec5fb06840f2a1d5f",
+      "header_phoff": 64,
+      "phnum": 9,
+      "load": [
+        [
+          1,
+          5,
+          0,
+          0,
+          0,
+          2787,
+          2787,
+          65536
+        ],
+        [
+          1,
+          6,
+          64880,
+          130416,
+          130416,
+          672,
+          16777896,
+          65536
+        ]
+      ],
+      "relro": [
+        [
+          1685382482,
+          4,
+          64880,
+          130416,
+          130416,
+          656,
+          656,
+          1
+        ]
+      ],
+      "bss": [
+        131088,
+        65552,
+        16777224
+      ],
+      "cache": null
+    },
+    "parent": {
+      "size": 16977336,
+      "sha256": "07a70b4e4208bfedc57d836a9d4417af1b78475f849f13fbea4206051c417c2f",
+      "header_phoff": 16973824,
+      "phnum": 11,
+      "load": [
+        [
+          1,
+          5,
+          0,
+          0,
+          0,
+          2787,
+          2787,
+          65536
+        ],
+        [
+          1,
+          6,
+          64880,
+          130416,
+          130416,
+          672,
+          16777896,
+          65536
+        ],
+        [
+          1,
+          4,
+          16973824,
+          16973824,
+          16973824,
+          760,
+          760,
+          65536
+        ]
+      ],
+      "relro": [
+        [
+          1685382482,
+          4,
+          64880,
+          130416,
+          130416,
+          656,
+          656,
+          1
+        ]
+      ],
+      "bss": [
+        131088,
+        65552,
+        16777224
+      ],
+      "cache": {
+        "addr": 16974440,
+        "file": 16974440,
+        "size": 144,
+        "sha256": "e751c79bcfcec9c93359a8ec5a461a5cccdac4023ccc2a5d465a929321ee8534"
+      }
+    },
+    "C": {
+      "size": 199785,
+      "sha256": "8ff848d6508f687309453c6ea3a5ee3ff99075fc9c0e54aee16239d393480627",
+      "header_phoff": 64,
+      "phnum": 13,
+      "load": [
+        [
+          1,
+          5,
+          0,
+          0,
+          0,
+          2787,
+          2787,
+          65536
+        ],
+        [
+          1,
+          6,
+          64880,
+          130416,
+          130416,
+          672,
+          16777896,
+          65536
+        ],
+        [
+          1,
+          4,
+          131072,
+          16973824,
+          16973824,
+          144,
+          144,
+          65536
+        ],
+        [
+          1,
+          6,
+          196608,
+          17039360,
+          17039360,
+          3176,
+          3176,
+          65536
+        ]
+      ],
+      "relro": [
+        [
+          1685382482,
+          4,
+          64880,
+          130416,
+          130416,
+          656,
+          656,
+          1
+        ]
+      ],
+      "bss": [
+        131088,
+        65552,
+        16777224
+      ],
+      "cache": {
+        "addr": 16973824,
+        "file": 131072,
+        "size": 144,
+        "sha256": "e751c79bcfcec9c93359a8ec5a461a5cccdac4023ccc2a5d465a929321ee8534"
+      }
+    },
+    "actual": {
+      "size": 133968,
+      "sha256": "a45e5c806f2ba20766a3d1a6af86333993bd720c1a27052f3b0041ac33f6eb32",
+      "header_phoff": 2792,
+      "phnum": 11,
+      "load": [
+        [
+          1,
+          5,
+          0,
+          0,
+          0,
+          3408,
+          3408,
+          65536
+        ],
+        [
+          1,
+          6,
+          64880,
+          130416,
+          130416,
+          672,
+          16777896,
+          65536
+        ],
+        [
+          1,
+          4,
+          131072,
+          16973824,
+          16973824,
+          144,
+          144,
+          65536
+        ]
+      ],
+      "relro": [
+        [
+          1685382482,
+          4,
+          64880,
+          130416,
+          130416,
+          656,
+          656,
+          1
+        ]
+      ],
+      "bss": [
+        131088,
+        65552,
+        16777224
+      ],
+      "cache": {
+        "addr": 16973824,
+        "file": 131072,
+        "size": 144,
+        "sha256": "e751c79bcfcec9c93359a8ec5a461a5cccdac4023ccc2a5d465a929321ee8534"
+      }
+    },
+    "80MiB-source": {
+      "size": 70344,
+      "sha256": "e1381db826c2303064c17dc7889a56125fc743e8e375610f42521598b10560e2",
+      "header_phoff": 64,
+      "phnum": 9,
+      "load": [
+        [
+          1,
+          5,
+          0,
+          0,
+          0,
+          2420,
+          2420,
+          65536
+        ],
+        [
+          1,
+          6,
+          64880,
+          130416,
+          130416,
+          672,
+          83886760,
+          65536
+        ]
+      ],
+      "relro": [
+        [
+          1685382482,
+          4,
+          64880,
+          130416,
+          130416,
+          656,
+          656,
+          1
+        ]
+      ],
+      "bss": [
+        131088,
+        65552,
+        83886088
+      ],
+      "cache": null
+    },
+    "80MiB-actual": {
+      "size": 133320,
+      "sha256": "a01f6f9ee360ea5c43acf805f1781b80f1fb78005a852f3ab4cb7583842cf139",
+      "header_phoff": 2424,
+      "phnum": 11,
+      "load": [
+        [
+          1,
+          5,
+          0,
+          0,
+          0,
+          3040,
+          3040,
+          65536
+        ],
+        [
+          1,
+          6,
+          64880,
+          130416,
+          130416,
+          672,
+          83886760,
+          65536
+        ],
+        [
+          1,
+          4,
+          131072,
+          84082688,
+          84082688,
+          116,
+          116,
+          65536
+        ]
+      ],
+      "relro": [
+        [
+          1685382482,
+          4,
+          64880,
+          130416,
+          130416,
+          656,
+          656,
+          1
+        ]
+      ],
+      "bss": [
+        131088,
+        65552,
+        83886088
+      ],
+      "cache": {
+        "addr": 84082688,
+        "file": 131072,
+        "size": 116,
+        "sha256": "4c8e4ba3120ecb90c56caa85b3e4da5807260a6c622fa7ce0acf8c233c077560"
+      }
+    }
+  },
+  "old_80MiB_exit": 1,
+  "old_80MiB_stderr": "patchelf: cache construction requires more than 64 MiB padding\n",
+  "cli_80MiB_native_exit": 0,
+  "cli_80MiB_repeat_sha256": "a01f6f9ee360ea5c43acf805f1781b80f1fb78005a852f3ab4cb7583842cf139",
+  "repo_test": "PASS: 45 cache CLI construction/idempotence/stale/edit controls against upstream",
+  "native_runtime": "AT_PHDR=base+0xae8 tablebytes=616 PHT=r-xp RELRO=r--p BSS=rw-p zeros=16777216",
+  "native_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46",
+  "native_exit": 46,
+  "native_page": 4096
+}
