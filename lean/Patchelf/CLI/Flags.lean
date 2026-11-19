@@ -218,7 +218,7 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
         let (next, _) ← IO.ofExcept (NeededReplacement.plan current.parsed.elf a.replacements)
         let some next := next | throw <| IO.userError "cache invalidation changed replacement applicability"
         pure next
-      flagStep (.ok (.bytes (encodeWith opts.pageSize target))) .replaceNeeded
+      flagStep (.ok (.bytes (encodeEditWith opts.pageSize current.parsed.elf target))) .replaceNeeded
   if !(a.strings "--add-needed").isEmpty then
     flagDropResolutionCache
     flagStep (addNeededMany opts (← get).parsed.elf (a.strings "--add-needed"))
