@@ -1,0 +1,148 @@
+[
+  {
+    "name": "ordinary",
+    "writer": {
+      "exit": 0,
+      "stdout": "certified=true;index=1691;oldRows=31\n",
+      "stderr": ""
+    },
+    "diagnostic": {
+      "exit": 0,
+      "stdout": "resources=true\nindex=1691\nrows=31\nconstruct=ok;targetRows=32\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "occupied",
+    "writer": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: source outside new-text runtime profile\n"
+    },
+    "diagnostic": {
+      "exit": 0,
+      "stdout": "resources=false\nconstruct=error:source outside new-text runtime profile\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "retained-empty",
+    "writer": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: source outside new-text runtime profile\n"
+    },
+    "diagnostic": {
+      "exit": 0,
+      "stdout": "resources=false\nconstruct=error:source outside new-text runtime profile\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "equal-nul-policy",
+    "writer": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: source outside new-text runtime profile\n"
+    },
+    "diagnostic": {
+      "exit": 0,
+      "stdout": "resources=false\nconstruct=error:source outside new-text runtime profile\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "too-long",
+    "writer": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: source outside new-text runtime profile\n"
+    },
+    "diagnostic": {
+      "exit": 0,
+      "stdout": "resources=false\nconstruct=error:source outside new-text runtime profile\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "ordinary-true",
+    "writer": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: source outside new-text runtime profile\n"
+    },
+    "diagnostic": {
+      "exit": 0,
+      "stdout": "resources=false\nconstruct=error:source outside new-text runtime profile\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "no-spare",
+    "writer": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: source outside new-text runtime profile\n"
+    },
+    "diagnostic": {
+      "exit": 0,
+      "stdout": "resources=false\nconstruct=error:source outside new-text runtime profile\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "existing-path",
+    "writer": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: source outside new-text runtime profile\n"
+    },
+    "diagnostic": {
+      "exit": 0,
+      "stdout": "resources=false\nconstruct=error:source outside new-text runtime profile\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "some-empty",
+    "writer": {
+      "exit": 0,
+      "stdout": "certified=true;index=1702;oldRows=31\n",
+      "stderr": ""
+    },
+    "diagnostic": {
+      "exit": 0,
+      "stdout": "resources=true\nindex=1702\nrows=31\nconstruct=ok;targetRows=32\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "numeric-literal",
+    "writer": {
+      "exit": 0,
+      "stdout": "certified=true;index=1691;oldRows=31\n",
+      "stderr": ""
+    },
+    "diagnostic": {
+      "exit": 0,
+      "stdout": "resources=true\nindex=1691\nrows=31\nconstruct=ok;targetRows=32\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "strong-ordinary",
+    "writer": {
+      "exit": 0,
+      "stdout": "source-elected-retained-admission=ok;actual-one-pass-set=ok\n",
+      "stderr": ""
+    }
+  },
+  {
+    "name": "strong-nonzero-empty",
+    "writer": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: retained elected name aliases new write\n"
+    }
+  }
+]

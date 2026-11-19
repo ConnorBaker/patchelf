@@ -1,0 +1,37 @@
+{
+  "status": "pass",
+  "source_pins": {
+    "CompareRetained.lean": "923557eaf6cf0c6b6b63c0d323b95e379f9d44779d09e1bee80ef186d1245205",
+    "SingleSourceRetainedMain.lean": "7ca05317c7279b8012cb2ba7aa7e9ace825b6981861f0c5c242e708d73bc13d6",
+    "SingleSourceRetainedUseful.lean": "754b170a1db2203d129a95957903e64ed9e4b0165f31fc8b7575c2009a675c99",
+    "SingleSourceMain.lean": "f6a244d71af66368860e22acbd4b04c478f733b163230abeb33b2acc0a1cfaa5",
+    "SingleSourceResourcesMain.lean": "a83627f4e25b4c009e6f679f02ae751c6bc9bb359fe2dba9a3d6fc41ec107d84",
+    "SingleSourceProjection.lean": "cd01b83b6ea7acff864312e547e37d3aa0924b8c3ef909571f915bd49353941e",
+    "SingleSourceNewText.lean": "142d392b39bb2f36d51889e8f91ca67d2c8d06b931c63b93bd7d034bf6a26da7",
+    "SingleSourceRetained.lean": "30aba22e9dddbfe266ba0cf8af9eb9eccd4b7a3779ce8830d11ef6cab2132e55",
+    "CompareAccepted.lean": "12fe0f00cddb51f8837c3f047a21477b11034e520080726d8c289be72d263ce1",
+    "SingleSourceFrame.lean": "b13f5e6e179ada71746bfc2478084bca63cc71ec210a016e57d8ab75cc7db06a"
+  },
+  "cases": [
+    {
+      "label": "ordinary",
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "exit": 0,
+      "seconds": 1.3161570220254362,
+      "stdout": "source-elected-retained-admission=ok;actual-one-pass-set=ok\n",
+      "stderr": "",
+      "output_exists": true,
+      "output_sha256": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886"
+    },
+    {
+      "label": "alias",
+      "source_sha256": "2d272ea758cb49806d417877ffb51a87b3d877158f5a22c848f44ae8849f13a7",
+      "exit": 1,
+      "seconds": 1.4166555940173566,
+      "stdout": "",
+      "stderr": "uncaught exception: retained elected name aliases new write\n",
+      "output_exists": false
+    }
+  ],
+  "qualification": "Finite independent same-source controls only; no general API/domain equivalence established by replay."
+}
