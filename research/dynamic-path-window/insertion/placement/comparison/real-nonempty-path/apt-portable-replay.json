@@ -1,0 +1,58 @@
+[
+  {
+    "file": "apt-before",
+    "operation": "lookup",
+    "command": [
+      "/lib/ld-linux-aarch64.so.1",
+      "--list",
+      "/tmp/patchelf-real-apt-portable/bin/apt-before"
+    ],
+    "exit": 0,
+    "stdout": "\tlinux-vdso.so.1 (0x0000f998cb30d000)\n\tlibapt-private.so.0.0 => /lib/aarch64-linux-gnu/libapt-private.so.0.0 (0x0000f998cb210000)\n\tlibapt-pkg.so.6.0 => /lib/aarch64-linux-gnu/libapt-pkg.so.6.0 (0x0000f998cb030000)\n\tlibstdc++.so.6 => /lib/aarch64-linux-gnu/libstdc++.so.6 (0x0000f998cada0000)\n\tlibgcc_s.so.1 => /lib/aarch64-linux-gnu/libgcc_s.so.1 (0x0000f998cad60000)\n\tlibc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000f998caba0000)\n\t/lib/ld-linux-aarch64.so.1 (0x0000f998cb2c0000)\n\tlibz.so.1 => /lib/aarch64-linux-gnu/libz.so.1 (0x0000f998cab60000)\n\tlibbz2.so.1.0 => /lib/aarch64-linux-gnu/libbz2.so.1.0 (0x0000f998cab30000)\n\tliblzma.so.5 => /lib/aarch64-linux-gnu/liblzma.so.5 (0x0000f998caae0000)\n\tliblz4.so.1 => /lib/aarch64-linux-gnu/liblz4.so.1 (0x0000f998caaa0000)\n\tlibzstd.so.1 => /lib/aarch64-linux-gnu/libzstd.so.1 (0x0000f998ca9e0000)\n\tlibudev.so.1 => /lib/aarch64-linux-gnu/libudev.so.1 (0x0000f998ca980000)\n\tlibsystemd.so.0 => /lib/aarch64-linux-gnu/libsystemd.so.0 (0x0000f998ca880000)\n\tlibgcrypt.so.20 => /lib/aarch64-linux-gnu/libgcrypt.so.20 (0x0000f998ca770000)\n\tlibxxhash.so.0 => /lib/aarch64-linux-gnu/libxxhash.so.0 (0x0000f998ca740000)\n\tlibm.so.6 => /lib/aarch64-linux-gnu/libm.so.6 (0x0000f998ca690000)\n\tlibcap.so.2 => /lib/aarch64-linux-gnu/libcap.so.2 (0x0000f998ca660000)\n\tlibgpg-error.so.0 => /lib/aarch64-linux-gnu/libgpg-error.so.0 (0x0000f998ca610000)\n",
+    "stderr": "",
+    "selected": "/lib/aarch64-linux-gnu/libapt-private.so.0.0",
+    "realpath": "/usr/lib/aarch64-linux-gnu/libapt-private.so.0.0.0",
+    "sha256": "2b7844823f2efd1e4bac6fe66d009bd6ecd1b0046b3278ad4ce41938dc28cea2",
+    "device": 66306,
+    "inode": 1326918
+  },
+  {
+    "file": "apt-before",
+    "operation": "version",
+    "command": [
+      "/tmp/patchelf-real-apt-portable/bin/apt-before",
+      "--version"
+    ],
+    "exit": 0,
+    "stdout": "apt 2.8.4 (arm64)\n",
+    "stderr": ""
+  },
+  {
+    "file": "apt",
+    "operation": "lookup",
+    "command": [
+      "/lib/ld-linux-aarch64.so.1",
+      "--list",
+      "/tmp/patchelf-real-apt-portable/bin/apt"
+    ],
+    "exit": 0,
+    "stdout": "\t (0x0000f4f9b6a50000)\n\tlinux-vdso.so.1 (0x0000f4f9b6abc000)\n\tlibapt-private.so.0.0 => /tmp/patchelf-real-apt-portable/bin/lib/libapt-private.so.0.0 (0x0000f4f9b69d0000)\n\tlibapt-pkg.so.6.0 => /lib/aarch64-linux-gnu/libapt-pkg.so.6.0 (0x0000f4f9b67e0000)\n\tlibstdc++.so.6 => /lib/aarch64-linux-gnu/libstdc++.so.6 (0x0000f4f9b6550000)\n\tlibgcc_s.so.1 => /lib/aarch64-linux-gnu/libgcc_s.so.1 (0x0000f4f9b6510000)\n\tlibc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000f4f9b6350000)\n\t/lib/ld-linux-aarch64.so.1 (0x0000f4f9b6a80000)\n\tlibz.so.1 => /lib/aarch64-linux-gnu/libz.so.1 (0x0000f4f9b6310000)\n\tlibbz2.so.1.0 => /lib/aarch64-linux-gnu/libbz2.so.1.0 (0x0000f4f9b62e0000)\n\tliblzma.so.5 => /lib/aarch64-linux-gnu/liblzma.so.5 (0x0000f4f9b6290000)\n\tliblz4.so.1 => /lib/aarch64-linux-gnu/liblz4.so.1 (0x0000f4f9b6250000)\n\tlibzstd.so.1 => /lib/aarch64-linux-gnu/libzstd.so.1 (0x0000f4f9b6190000)\n\tlibudev.so.1 => /lib/aarch64-linux-gnu/libudev.so.1 (0x0000f4f9b6130000)\n\tlibsystemd.so.0 => /lib/aarch64-linux-gnu/libsystemd.so.0 (0x0000f4f9b6030000)\n\tlibgcrypt.so.20 => /lib/aarch64-linux-gnu/libgcrypt.so.20 (0x0000f4f9b5f20000)\n\tlibxxhash.so.0 => /lib/aarch64-linux-gnu/libxxhash.so.0 (0x0000f4f9b5ef0000)\n\tlibm.so.6 => /lib/aarch64-linux-gnu/libm.so.6 (0x0000f4f9b5e40000)\n\tlibcap.so.2 => /lib/aarch64-linux-gnu/libcap.so.2 (0x0000f4f9b5e10000)\n\tlibgpg-error.so.0 => /lib/aarch64-linux-gnu/libgpg-error.so.0 (0x0000f4f9b5dc0000)\n",
+    "stderr": "",
+    "selected": "/tmp/patchelf-real-apt-portable/bin/lib/libapt-private.so.0.0",
+    "realpath": "/tmp/patchelf-real-apt-portable/bin/lib/libapt-private.so.0.0",
+    "sha256": "2b7844823f2efd1e4bac6fe66d009bd6ecd1b0046b3278ad4ce41938dc28cea2",
+    "device": 66306,
+    "inode": 66358009
+  },
+  {
+    "file": "apt",
+    "operation": "version",
+    "command": [
+      "/tmp/patchelf-real-apt-portable/bin/apt",
+      "--version"
+    ],
+    "exit": 0,
+    "stdout": "apt 2.8.4 (arm64)\n",
+    "stderr": ""
+  }
+]
