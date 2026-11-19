@@ -1,0 +1,98 @@
+[
+  {
+    "program": "apt",
+    "writer": "source",
+    "command": [
+      "/lib/ld-linux-aarch64.so.1",
+      "/tmp/patchelf-root-provider-olkm9vsi/apt/bin/source",
+      "--version"
+    ],
+    "exit": 0,
+    "trace": "1155856:\tbinding file /tmp/patchelf-root-provider-olkm9vsi/apt/bin/source [0] to /lib/aarch64-linux-gnu/libapt-private.so.0.0 [0]: normal symbol `_Z11InitSignalsv' [APTPRIVATE_0.0]",
+    "matches_selected_inode": true
+  },
+  {
+    "program": "apt",
+    "writer": "research",
+    "command": [
+      "/lib/ld-linux-aarch64.so.1",
+      "/tmp/patchelf-root-provider-olkm9vsi/apt/bin/research",
+      "--version"
+    ],
+    "exit": 0,
+    "trace": "1155860:\tbinding file /tmp/patchelf-root-provider-olkm9vsi/apt/bin/research [0] to /tmp/patchelf-root-provider-olkm9vsi/apt/bin/lib/libapt-private.so.0.0 [0]: normal symbol `_Z11InitSignalsv' [APTPRIVATE_0.0]",
+    "matches_selected_inode": true
+  },
+  {
+    "program": "apt",
+    "writer": "production",
+    "command": [
+      "/lib/ld-linux-aarch64.so.1",
+      "/tmp/patchelf-root-provider-olkm9vsi/apt/bin/production",
+      "--version"
+    ],
+    "exit": 0,
+    "trace": "1155861:\tbinding file /tmp/patchelf-root-provider-olkm9vsi/apt/bin/production [0] to /tmp/patchelf-root-provider-olkm9vsi/apt/bin/lib/libapt-private.so.0.0 [0]: normal symbol `_Z11InitSignalsv' [APTPRIVATE_0.0]",
+    "matches_selected_inode": true
+  },
+  {
+    "program": "apt",
+    "writer": "upstream",
+    "command": [
+      "/lib/ld-linux-aarch64.so.1",
+      "/tmp/patchelf-root-provider-olkm9vsi/apt/bin/upstream",
+      "--version"
+    ],
+    "exit": 0,
+    "trace": "1155862:\tbinding file /tmp/patchelf-root-provider-olkm9vsi/apt/bin/upstream [0] to /tmp/patchelf-root-provider-olkm9vsi/apt/bin/lib/libapt-private.so.0.0 [0]: normal symbol `_Z11InitSignalsv' [APTPRIVATE_0.0]",
+    "matches_selected_inode": true
+  },
+  {
+    "program": "bluetooth-sendto",
+    "writer": "source",
+    "command": [
+      "/lib/ld-linux-aarch64.so.1",
+      "/tmp/patchelf-root-provider-olkm9vsi/bluetooth-sendto/bin/source",
+      "--help"
+    ],
+    "exit": 1,
+    "trace": "1155864:\tbinding file /tmp/patchelf-root-provider-olkm9vsi/bluetooth-sendto/bin/source [0] to /lib/aarch64-linux-gnu/libgnome-bluetooth-3.0.so.13 [0]: normal symbol `bluetooth_client_get_devices'",
+    "matches_selected_inode": true
+  },
+  {
+    "program": "bluetooth-sendto",
+    "writer": "research",
+    "command": [
+      "/lib/ld-linux-aarch64.so.1",
+      "/tmp/patchelf-root-provider-olkm9vsi/bluetooth-sendto/bin/research",
+      "--help"
+    ],
+    "exit": 1,
+    "trace": "1155870:\tbinding file /tmp/patchelf-root-provider-olkm9vsi/bluetooth-sendto/bin/research [0] to /tmp/patchelf-root-provider-olkm9vsi/bluetooth-sendto/bin/../lib/libgnome-bluetooth-3.0.so.13 [0]: normal symbol `bluetooth_client_get_devices'",
+    "matches_selected_inode": true
+  },
+  {
+    "program": "bluetooth-sendto",
+    "writer": "production",
+    "command": [
+      "/lib/ld-linux-aarch64.so.1",
+      "/tmp/patchelf-root-provider-olkm9vsi/bluetooth-sendto/bin/production",
+      "--help"
+    ],
+    "exit": 1,
+    "trace": "1155877:\tbinding file /tmp/patchelf-root-provider-olkm9vsi/bluetooth-sendto/bin/production [0] to /tmp/patchelf-root-provider-olkm9vsi/bluetooth-sendto/bin/../lib/libgnome-bluetooth-3.0.so.13 [0]: normal symbol `bluetooth_client_get_devices'",
+    "matches_selected_inode": true
+  },
+  {
+    "program": "bluetooth-sendto",
+    "writer": "upstream",
+    "command": [
+      "/lib/ld-linux-aarch64.so.1",
+      "/tmp/patchelf-root-provider-olkm9vsi/bluetooth-sendto/bin/upstream",
+      "--help"
+    ],
+    "exit": 1,
+    "trace": "1155884:\tbinding file /tmp/patchelf-root-provider-olkm9vsi/bluetooth-sendto/bin/upstream [0] to /tmp/patchelf-root-provider-olkm9vsi/bluetooth-sendto/bin/../lib/libgnome-bluetooth-3.0.so.13 [0]: normal symbol `bluetooth_client_get_devices'",
+    "matches_selected_inode": true
+  }
+]

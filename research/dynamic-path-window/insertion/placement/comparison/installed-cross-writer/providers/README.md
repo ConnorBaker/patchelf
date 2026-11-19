@@ -20,3 +20,5 @@ python3 replay.py --lake "$LAKE" --mathlib "$MATHLIB" --imports "$IMPORTS" \
   --apt-private "$APT_LIBRARY" --bluetooth-edited "$BLUETOOTH_PROGRAM" \
   --apt-edited "$APT_PROGRAM" --out "$NEW_JSON"
 ```
+
+The integrating reviewer repeated the two binding observations on the source and **each of the research, production Lean and upstream C outputs**. The eight ELF hashes, provider hashes and inode decisions are in the [package lookup receipt](../../real-nonempty-path/root-provider-receipt.json). Each ELF's own interpreter ran the recorded argv with an environment containing only `LC_ALL=C`, `LD_BIND_NOW=1` and `LD_DEBUG=bindings`. For each of the eight cases, the binding line names the executable, symbol and the same provider inode that the separate lookup selected. All four apt runs exited successfully. The four Bluetooth runs reached the recorded binding before exiting with status one in the headless session. [Selected binding lines and exact commands](root-cross-writer-bindings.json)
