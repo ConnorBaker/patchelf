@@ -170,27 +170,38 @@ def View.interpreter (v : View) (bs : ByteArray) : Except String ByteArray := do
   let some path := (StringTable.mk (s.file.bytes bs)).lookup 0 | throw "unterminated interpreter"
   return path
 
-/-- Interpret the source's named dynamic table and its linked string pool.
-    The table ends at the first DT_NULL, and offsets may name suffix strings. -/
+def Format.rows (f : Format) (bs : ByteArray) (span : Span) : Except String (Array (Nat × Nat)) := do
+  let schema := f.dynamic
+  let stride := schema.size
+  let mut rows := #[]
+  unless span.within bs.size && span.len % stride == 0 do throw "invalid dynamic extent"
+  for i in [:span.len / stride] do
+    let row := f.field bs schema (span.pos + i*stride)
+    let tag := row .tag
+    if tag == 0 then return rows
+    rows := rows.push (tag,row .value)
+  throw "unterminated dynamic table"
+
+def refStrings (pool : ByteArray) (rows : Array (Nat × Nat)) :
+    Except String (Array (Nat × ByteArray)) := do
+  let table : StringTable := ⟨pool⟩
+  let mut refs := #[]
+  for (tag,value) in rows do
+    if tag == 1 || tag == 14 || tag == 15 || tag == 29 then
+      let some str := table.lookup value | throw "invalid dynamic string"
+      refs := refs.push (tag,str)
+  return refs
+
+/-- The named section consumer uses its linked pool; the runtime consumer
+    in ClassPlacement uses PT_DYNAMIC and virtual addresses with these same
+    table and string interpretations. -/
 def View.dynamicStrings (v : View) (bs : ByteArray) : Except String (Array (Nat × ByteArray)) := do
   let dyn ← v.section bs ".dynamic"
   if dyn.kind == 8 then return #[]
   let pool ← v.section bs ".dynstr"
   unless dyn.kind == 6 && pool.kind == 3 && v.sections[dyn.link]? == some pool do
     throw "inconsistent dynamic string-table link"
-  let table : StringTable := ⟨pool.file.bytes bs⟩
-  let schema := v.format.dynamic
-  let stride := schema.size
-  let mut refs := #[]
-  unless dyn.file.len % stride == 0 do throw "partial dynamic row"
-  for i in [:dyn.file.len / stride] do
-    let row := v.format.field bs schema (dyn.file.pos + i*stride)
-    let tag := row .tag
-    if tag == 0 then return refs
-    if tag == 1 || tag == 14 || tag == 15 || tag == 29 then
-      let some str := table.lookup (row .value) | throw "invalid dynamic string"
-      refs := refs.push (tag,str)
-  throw "unterminated dynamic table"
+  refStrings (pool.file.bytes bs) (← v.format.rows bs dyn.file)
 
 def View.stack (v : View) := v.segments.find? (fun s => s.kind == 0x6474e551)
 
@@ -229,7 +240,7 @@ def View.setInterpreter (v : View) (bs : ByteArray) (path : ByteArray) : Except 
     throw "interpreter replacement requires placement"
   unless !v.ehdr.overlaps s.file && !v.pht.overlaps s.file && !v.sht.overlaps s.file &&
       v.exclusive s.file (some s) (some p) do throw "interpreter overlaps another ELF record"
-  let text := path.push 0
+  let text := path ++ ByteArray.mk (Array.replicate (s.file.len - path.size) 0)
   let out := text.copySlice 0 bs s.file.pos text.size
   unless (← (← view out).interpreter out) == path do throw "interpreter readback failed"
   return out

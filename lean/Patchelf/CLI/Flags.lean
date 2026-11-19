@@ -5,6 +5,7 @@ public import Patchelf.CLI.Maps
 public import Patchelf.CLI.OldSections
 public import Patchelf.CLI.PathRows
 public import Patchelf.Elf.ClassInterpRepair
+public import Patchelf.Elf.ClassPlacement
 
 @[expose] public section
 
@@ -258,6 +259,19 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
             if let .error e := validateElfFile target.elf (preservedEmptySegments := true) then
               throw <| IO.userError s!"validate: {e.message}"
           return ← publishFlagFile a opts path input bytes
+  if a.replacements.isEmpty && a.renames.isEmpty &&
+      a.flags.all (fun key => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections"].contains key) &&
+      a.values.all (fun (key,_) => ["--set-rpath","--set-interpreter","--output","--page-size"].contains key) then
+    if let some requested := a.value "--set-rpath" then
+      let result := ClassView.insertPath input requested.toUTF8 opts.forceRpath
+        ((a.value "--set-interpreter").map String.toUTF8) (opts.pageSize.getD 4096)
+        (a.has "--no-clobber-old-sections")
+      match result with
+      | .ok out =>
+        if foreign || ((parse input).isOk && (validateBytes out).isOk) then
+          Patchelf.Log.debug "using spare DYNAMIC row and string-pool LOAD"
+          return ← publishFlagFile a opts path input out
+      | .error why => if foreign then throw <| IO.userError why
   let fixedOnly := (a.value "--set-interpreter").isNone && !a.has "--set-execstack" && !a.has "--clear-execstack"
   if classFlags a && (foreign || fixedOnly) then
     if !foreign then

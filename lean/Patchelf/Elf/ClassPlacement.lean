@@ -1,0 +1,261 @@
+module
+
+public import Patchelf.Elf.ClassView
+
+@[expose] public section
+namespace Patchelf.Elf.ClassView
+
+def uniqueIndex {α} (items : Array α) (p : α → Bool) (role : String) : Except String Nat := do
+  let indices := items.zipIdx.filterMap fun (item,i) => if p item then some i else none
+  let #[i] := indices | throw s!"expected one {role}"
+  return i
+
+def need (ok : Bool) (why : String) : Except String Unit :=
+  if ok then pure () else throw why
+
+def View.shBase (v : View) (i : Nat) := v.sht.pos + i*v.format.sectionTable.size
+def View.phBase (v : View) (i : Nat) := v.pht.pos + i*v.format.program.size
+
+def View.backing (v : View) (bs : ByteArray) (va size : Nat) : Except String Span := do
+  let mut origins := #[]
+  for i in [:v.segments.size] do
+    let p := v.format.field bs v.format.program (v.phBase i)
+    if p .kind == 1 && va ≥ p .address && va+size ≤ p .address+min (p .fileSize) (p .memorySize) then
+      let file : Span := ⟨p .offset+va-p .address,size⟩
+      need (file.within bs.size) "LOAD file backing ends outside the file"
+      origins := origins.push file
+  let #[origin] := origins | throw "ambiguous or missing LOAD backing"
+  return origin
+
+def runtimeStrings (v : View) (bs : ByteArray) : Except String (Array (Nat × ByteArray)) := do
+  let i ← uniqueIndex v.segments (·.kind == 2) "runtime DYNAMIC"
+  let p := v.format.field bs v.format.program (v.phBase i)
+  let span ← v.backing bs (p .address) (p .fileSize)
+  need (span.pos == p .offset) "DYNAMIC runtime mapping differs from its file origin"
+  let rows ← v.format.rows bs span
+  let select := fun (tag : Nat) => do
+    let ix ← uniqueIndex rows (fun (k,_) => k == tag) "runtime string-table coordinate"
+    let some (_,value) := rows[ix]? | throw "missing tag"
+    pure value
+  let pool ← v.backing bs (← select 5) (← select 10)
+  refStrings (pool.bytes bs) rows
+
+structure Move where
+  index : Nat
+  old : Section
+  file : Span
+  addr : Nat
+  payload : ByteArray
+
+/-- The same ELF32/64 symbol record order supplies the owner, value, kind
+    and size for transporting symbolic references to moved sections. -/
+def Format.symbol (f : Format) : Schema :=
+  let w := f.word
+  if f.wide then [(.name,4),(.info,1),(.flags,1),(.link,2),(.value,w),(.fileSize,w)]
+  else [(.name,4),(.value,w),(.fileSize,w),(.info,1),(.flags,1),(.link,2)]
+
+def transportOwners (v : View) (source out : ByteArray) (moves : Array Move) :
+    Except String ByteArray := do
+  let mut target := out
+  let f := v.format
+  for s in v.sections do
+    if s.kind == 2 || s.kind == 11 then
+      let schema := f.symbol
+      need (s.file.len % schema.size == 0) "partial symbol table"
+      for i in [:s.file.len/schema.size] do
+        let base := s.file.pos+i*schema.size
+        let sym := f.field source schema base
+        if let some m := moves.find? (fun m => m.index == sym .link) then
+          need (sym .value == m.old.addr && sym .fileSize == 0 &&
+            sym .info % 16 == 3) "unhandled symbolic reference to moved storage"
+          target ← f.put target schema base .value m.addr
+  return target
+
+/-- Compute the file-coordinate transport before copying any bytes. Retain
+    source LOAD and section congruences by shifting every later origin by a
+    multiple of its alignment, including the requested mapping page size. -/
+def makeRoom (v : View) (source target : ByteArray) (area : Span) (page : Nat) :
+    Except String (Nat × ByteArray) := do
+  let f := v.format
+  let sections := v.sections.filter (fun s => s.kind != 8 && s.file.len != 0)
+  let headers := #[v.ehdr,v.pht,v.sht]
+  for i in [:headers.size] do
+    let some h := headers[i]? | throw "header index"
+    need (!headers[:i].toArray.any (·.overlaps h) &&
+      !sections.any (fun s => h.overlaps s.file)) "overlapping ELF metadata"
+  for i in [:sections.size] do
+    let some s := sections[i]? | throw "section index"
+    need (!sections[:i].toArray.any (fun t => s.file.overlaps t.file)) "overlapping sections"
+  let occupied := headers ++ sections.map (·.file) ++ v.segments.map (·.file)
+  if area.within source.size && !occupied.any (·.overlaps area) &&
+      (area.bytes source).data.all (· == 0) then return (0,target)
+  let cut := area.pos
+  need (cut ≤ source.size && !occupied.any (fun s => s.pos < cut && cut < s.pos+s.len))
+    "insertion splits existing backing"
+  let mut alignment := page
+  for i in [:v.segments.size] do
+    let p := f.field source f.program (v.phBase i)
+    if p .offset ≥ cut then alignment := Nat.lcm alignment (max 1 (p .alignment))
+  for i in [:v.sections.size] do
+    let sh := f.field source f.sectionTable (v.shBase i)
+    if sh .offset ≥ cut then alignment := Nat.lcm alignment (max 1 (sh .alignment))
+  let advance := Layout.roundUp area.len alignment
+  need (advance ≤ 16*1024*1024) "insertion exceeds supported backing budget"
+  let mut out := target
+  for (slot,origin) in [(Slot.phoff,v.pht.pos),(.shoff,v.sht.pos)] do
+    if origin ≥ cut then out ← f.put out f.header 0 slot (origin+advance)
+  for i in [:v.segments.size] do
+    let base := v.phBase i
+    let origin := f.field source f.program base .offset
+    if origin ≥ cut then out ← f.put out f.program base .offset (origin+advance)
+  for i in [:v.sections.size] do
+    let base := v.shBase i
+    let origin := f.field source f.sectionTable base .offset
+    if origin ≥ cut then out ← f.put out f.sectionTable base .offset (origin+advance)
+  return (advance,out)
+
+/-- Realize a missing search path using a spare DYNAMIC row and a mapped
+    extension of its source string pool's LOAD. Original pool indices and
+    contents survive, including suffix aliases. Rehomed section symbols
+    follow their owning section. An interpreter may share this allocation. -/
+def insertPath (input : ByteArray) (text : ByteArray) (force : Bool)
+    (interpreter : Option ByteArray) (pageSize : Nat) (keepOld : Bool) : Except String ByteArray := do
+  let v ← view input
+  let f := v.format
+  let dyn ← v.section input ".dynamic"
+  let pool ← v.section input ".dynstr"
+  let ds ← uniqueIndex v.sections (· == pool) "dynamic string pool"
+  let refs ← v.dynamicStrings input
+  need (!refs.any (fun (tag,_) => tag == 15 || tag == 29)) "search path already present"
+  if text.isEmpty then
+    if let some ip := interpreter then
+      if !ip.isEmpty then return ← v.setInterpreter input ip
+    return input
+  need ((← runtimeStrings v input) == refs) "source runtime string meanings differ"
+  need (!(v.section input ".note.nixos.ldcache").isOk) "cached input requires cache invalidation"
+  need (ds == dyn.link && pool.kind == 3 && dyn.kind == 6 &&
+    ds != v.names && pool.file.len > 0 && input[pool.file.pos+pool.file.len-1]? == some 0)
+    "inconsistent string pool owner"
+  -- Match the runtime table and pool against the section view, including the
+  -- backing origin. A segment merely containing the same virtual address
+  -- range is insufficient.
+  let prog := fun i => f.field input f.program (v.phBase i)
+  let di ← uniqueIndex v.segments (·.kind == 2) "runtime DYNAMIC"
+  let dp := prog di
+  need (dp .offset == dyn.file.pos && dp .address == dyn.addr && dp .fileSize == dyn.file.len)
+    "runtime and section DYNAMIC differ"
+  let indices := v.segments.zipIdx.filterMap fun (p,i) =>
+    if p.kind == 1 && pool.addr ≥ prog i .address &&
+        pool.addr + pool.file.len ≤ prog i .address + p.file.len &&
+        p.file.pos + pool.addr == pool.file.pos + prog i .address then some i else none
+  let #[load] := indices | throw "ambiguous mapping of dynamic string pool"
+  let owner := prog load
+  need (owner .fileSize == owner .memorySize && owner .flags &&& 6 == 4)
+    "string-pool LOAD has writable or zero-fill extent"
+  let cut := owner .offset + owner .fileSize
+  let virt := owner .address + owner .fileSize
+  need (v.ehdr.pos+v.ehdr.len ≤ cut && v.pht.pos+v.pht.len ≤ cut) "source PHT must precede insertion"
+  let mut cursor := cut
+  let mut target := input
+  let mut moves : Array Move := #[]
+  let mut interpPh : Option Nat := none
+  if let some newInterp := interpreter then
+    let old ← v.interpreter input
+    if !newInterp.isEmpty && newInterp != old then
+      let s ← v.section input ".interp"
+      if newInterp.size < s.file.len then
+        target ← v.setInterpreter target newInterp
+      else
+        let pi ← uniqueIndex v.segments (·.kind == 3) "interpreter program"
+        let si ← uniqueIndex v.sections (· == s) "interpreter section"
+        let ip := prog pi
+        need (ip .offset == s.file.pos && ip .address == s.addr && ip .fileSize == s.file.len &&
+          ip .memorySize == s.file.len && (ip .physicalAddress == 0 || ip .physicalAddress == ip .address)) "interpreter owners differ"
+        let alignment := max 1 (f.field input f.sectionTable (v.shBase si) .alignment)
+        let pos := Layout.roundUp cursor alignment
+        let addr := virt+pos-cut
+        need (addr%alignment == 0 && (ip .alignment ≤ 1 || addr%ip .alignment == pos%ip .alignment))
+          "interpreter alignment"
+        need (v.exclusive s.file (some s) v.segments[pi]?) "shared old interpreter storage"
+        if !keepOld then
+          let erased := ByteArray.mk (Array.replicate s.file.len 0)
+          target := erased.copySlice 0 target s.file.pos s.file.len
+        let payload := newInterp.push 0
+        moves := moves.push ⟨si,s,⟨pos,payload.size⟩,addr,payload⟩
+        cursor := pos+payload.size
+        interpPh := some pi
+  let align := max 1 (f.field input f.sectionTable (v.shBase ds) .alignment)
+  let pos := Layout.roundUp cursor align
+  let addr := virt+pos-cut
+  let payload := pool.file.bytes input ++ text.push 0
+  need (addr%align == 0) "string-pool alignment"
+  moves := moves.push ⟨ds,pool,⟨pos,payload.size⟩,addr,payload⟩
+  let newEnd := pos+payload.size
+  let extra := newEnd-cut
+  let area : Span := ⟨cut,extra⟩
+  let virtualArea : Span := ⟨virt,extra⟩
+  need (virt+extra ≤ 256^f.word) "extended LOAD exceeds ELF address space"
+  let page := max 1 pageSize
+  let (advance,patched) ← makeRoom v input target area page
+  target := patched
+  for i in [:v.segments.size] do
+    let p := prog i
+    if i != load && p .kind == 1 then
+      let granule := max page (max (owner .alignment) (p .alignment))
+      for g in [page,granule] do
+        let lo := p .address / g * g
+        let hi := Layout.roundUp (p .address+p .memorySize) g
+        need (!virtualArea.overlaps ⟨lo,hi-lo⟩) "rounded LOAD collision"
+  need (Layout.roundUp virt page == Layout.roundUp (virt+extra) page)
+    "extension crosses a protection page"
+  let dynSize := f.dynamic.size
+  let count := dyn.file.len/dynSize
+  let base := fun i => dyn.file.pos+i*dynSize
+  let row := fun i => f.field input f.dynamic (base i)
+  let ids := (Array.range count).takeWhile (fun i => row i .tag != 0)
+  let stop := ids.size
+  need (stop+1 < count && row stop .value == 0 && row (stop+1) .tag == 0 &&
+    row (stop+1) .value == 0) "missing spare dynamic row"
+  let strtab ← uniqueIndex ids (fun i => row i .tag == 5) "DT_STRTAB"
+  let strsz ← uniqueIndex ids (fun i => row i .tag == 10) "DT_STRSZ"
+  need (row strtab .value == pool.addr && row strsz .value == pool.file.len)
+    "dynamic string extent disagrees with section"
+  -- All requests share the same class/endian field locations as their reads.
+  for m in moves do
+    for (slot,value) in [(Slot.offset,m.file.pos),(.address,m.addr),(.fileSize,m.file.len)] do
+      target ← f.put target f.sectionTable (v.shBase m.index) slot value
+    if m.index != ds then
+      let some pi := interpPh | throw "missing interpreter owner"
+      for (slot,value) in [(Slot.offset,m.file.pos),(.address,m.addr),(.physicalAddress,if prog pi .physicalAddress == 0 then 0 else m.addr),
+                          (.fileSize,m.file.len),(.memorySize,m.file.len)] do
+        target ← f.put target f.program (v.phBase pi) slot value
+  let loadSize := owner .fileSize + extra
+  for slot in [Slot.fileSize,.memorySize] do target ← f.put target f.program (v.phBase load) slot loadSize
+  target ← f.put target f.dynamic (base strtab) .value addr
+  target ← f.put target f.dynamic (base strsz) .value payload.size
+  target ← f.put target f.dynamic (base stop) .tag (if force then 15 else 29)
+  target ← f.put target f.dynamic (base stop) .value pool.file.len
+  target ← transportOwners v input target moves
+  if advance != 0 then
+    target := target.extract 0 cut ++ ByteArray.mk (Array.replicate advance 0) ++ target.extract cut target.size
+  for m in moves do target := m.payload.copySlice 0 target m.file.pos m.file.len
+  let checked ← view target
+  let fresh ← checked.dynamicStrings target
+  need (fresh == refs.push (if force then 15 else 29,text) && (← runtimeStrings checked target) == fresh)
+    "dynamic readback differs"
+  for i in [:v.segments.size] do
+    let some old := v.segments[i]? | throw "source segment"
+    if old.kind != 0 && old.kind != 1 && old.kind != 2 && old.kind != 3 &&
+        old.kind != 6 && old.kind != 0x6474e552 then
+      let some new := checked.segments[i]? | throw "target segment"
+      need (old.file.bytes input == new.file.bytes target) "retained segment bytes differ"
+  if let some path := interpreter then
+    if !path.isEmpty then
+      let i ← uniqueIndex checked.segments (·.kind == 3) "emitted interpreter"
+      let p := f.field target f.program (checked.phBase i)
+      let actual ← checked.backing target (p .address) (p .fileSize)
+      need (actual.pos == p .offset && (StringTable.mk (actual.bytes target)).lookup 0 == some path &&
+        (← checked.interpreter target) == path) "interpreter readback differs"
+  return target
+
+end Patchelf.Elf.ClassView
