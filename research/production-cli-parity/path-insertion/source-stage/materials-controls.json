@@ -1,0 +1,30 @@
+{
+  "cases": [
+    {
+      "file": "true",
+      "sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "request": "$ORIGIN/lib",
+      "exit": 0,
+      "result": "source Materials: old=27 refs=2 poolSection=6 off=17148 va=17148 poolBytes=621 PT_DYNAMIC=4 poolLOAD=2 dynamicLOAD=3"
+    },
+    {
+      "file": "apt",
+      "sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request": "$ORIGIN/lib",
+      "exit": 0,
+      "result": "source Materials: old=31 refs=6 poolSection=6 off=9761 va=9761 poolBytes=1715 PT_DYNAMIC=4 poolLOAD=2 dynamicLOAD=3"
+    },
+    {
+      "file": "true-occupied-following-slot",
+      "sha256": "363b6116d83213f8c92c75e8664ef985de04040dd32bb09ee3edd079bfe90de4",
+      "request": "$ORIGIN/lib",
+      "exit": 1,
+      "result": "uncaught exception: next terminator"
+    }
+  ],
+  "negative": {
+    "changed_file_offset": 65056,
+    "original_tag": 0,
+    "new_tag": 21
+  }
+}
