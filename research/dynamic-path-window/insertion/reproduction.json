@@ -1,0 +1,74 @@
+{
+  "archive_sha256": "608c76607280769f312f81d9aea4381f166e71623cbdddb79d6fefbb4b0b2129",
+  "archive_bytes": 234566,
+  "selected_modules": 134,
+  "owned": 6737,
+  "cli_outputs": {
+    "insertion": "14ed6d1ce4c33f48ed9c0afe6dfe567b3cbb21ec07835fa9b951132ac3beb24e",
+    "roundtrip": "ce3e247aa6c83117e1b43f0bf13e759f70e96f758cbb87f19805e16ef2a230ac"
+  },
+  "experiment_cost": {
+    "criterion": "exact selected final snapshots inside root experiment authority stage; excludes all inherited original material",
+    "modules": 12,
+    "physical": 976,
+    "nonblank": 915,
+    "module_names": [
+      "CheckedGapInsertion",
+      "GNURoleQuery",
+      "GapInsertion",
+      "GapInsertionSuccess",
+      "InsertionCapacity",
+      "InsertionContext",
+      "InsertionInverse",
+      "InsertionViews",
+      "PathWindowEdit",
+      "ProgramBytePrefix",
+      "RunInsertion",
+      "TightInsertionObstruction"
+    ]
+  },
+  "original_project_bindings_verified": 5541,
+  "independent_archive_members_verified": true,
+  "verification": {
+    "status": "pass",
+    "selected_modules": 134,
+    "all_owned_standard_axioms_audited": 6737,
+    "warning_free": true,
+    "heartbeats": 200000,
+    "recursion": "default",
+    "fresh_build_protocol": "initial127 from EMPTY project artifacts, then EVERY source-reverse affected module rebuilt through final134; see history. NOT134cold-fresh",
+    "cli_outputs": {
+      "insertion": "14ed6d1ce4c33f48ed9c0afe6dfe567b3cbb21ec07835fa9b951132ac3beb24e",
+      "roundtrip": "ce3e247aa6c83117e1b43f0bf13e759f70e96f758cbb87f19805e16ef2a230ac"
+    },
+    "roots": [
+      "RunInsertion",
+      "InsertionCapacity",
+      "GapInsertionSuccess"
+    ],
+    "manifest_sha256": "eddc86564aac3d913a390c4db639c93e652c127f196103fd25a05d55433bba0b",
+    "runner_sha256": "4494f7453e9c038caecf1fa10c5b5d4c31401eabc33bff198e98c348482aabc3",
+    "final_result_sha256": "d8c198550b9c84a91bef1a7666072570046fca97d43c2edb728477102d12a082",
+    "experiment_source": {
+      "criterion": "exact selected final snapshots inside root experiment authority stage; excludes all inherited original material",
+      "modules": 12,
+      "physical": 976,
+      "nonblank": 915,
+      "module_names": [
+        "CheckedGapInsertion",
+        "GNURoleQuery",
+        "GapInsertion",
+        "GapInsertionSuccess",
+        "InsertionCapacity",
+        "InsertionContext",
+        "InsertionInverse",
+        "InsertionViews",
+        "PathWindowEdit",
+        "ProgramBytePrefix",
+        "RunInsertion",
+        "TightInsertionObstruction"
+      ]
+    },
+    "scope_limit": "source-only raw construct success is proved; source-derived admission of emitted Boundary/certifier/public operation is not closed"
+  }
+}

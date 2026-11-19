@@ -4,11 +4,7 @@ open ElfDenotation Growth Growth.FormatSpec ScalarDescriptionProbe LocalRoles Ro
 open NameOnly.RuntimeCore ScheduleAudit ScheduleMaterialization DirectMetadata SharedDefinitionProbe
 namespace PathWindowEdit
 
-private def qualifiedSites (source : Buffer) (before : DirectBoundary.Boundary source)
-    : Except String (Nat × Nat × Nat) := do
-  let root := before.image.layout.program.address.val
-  require (SectionVersions.field before.image.layout.sectionRow .address == root)
-    "selected SHT_DYNAMIC root mismatch"
+private def staticSymbols (source : Buffer) (before : DirectBoundary.Boundary source) := do
   let [symtab] := before.image.sections.rows.filter (fun r => SectionVersions.field r .kind == 2)
     | throw "unique SYMTAB missing"
   let size := SectionVersions.field symtab .fileSize
@@ -19,6 +15,36 @@ private def qualifiedSites (source : Buffer) (before : DirectBoundary.Boundary s
   let cells ← SymbolObservation.readCells source before.image.order
     (SectionVersions.field strings .offset) (SectionVersions.field strings .fileSize)
     (SectionVersions.field symtab .offset) (size/24)
+  return (SectionVersions.field symtab .offset,cells)
+
+private def sectionSite (order : ByteOrder) (cells : List SymbolObservation.Cell) (base owner address : Nat) :
+    Except String Nat := do
+  let [(cell,i)] := cells.zipIdx.filter (fun (s,_) =>
+    s.rest ⟨0,by decide⟩ == 3 &&
+    (scalar order 2 (fun j => s.rest ⟨2+j.val,by have := j.isLt; omega⟩)).val == owner)
+    | throw "unique local STT_SECTION for selected section required"
+  let value := (scalar64 order (fun j => cell.rest ⟨4+j.val,by have := j.isLt; omega⟩)).toNat
+  require (value == address) "stale section symbol"
+  return base+i*24+8
+
+/-- Select the static section symbol through the DYNAMIC section's actual string-table link. -/
+def poolSectionSite (source : Buffer) (before : DirectBoundary.Boundary source) : Except String Nat := do
+  let image := before.image
+  let owner := SectionVersions.field image.layout.sectionRow .link
+  let some row := image.sections.rows[owner]? | throw "DYNAMIC linked string table missing"
+  require (SectionVersions.field row .kind == 3 &&
+    SectionVersions.field row .address == image.dynamic.pool.address &&
+    SectionVersions.field row .offset == image.dynamic.pool.offset &&
+    SectionVersions.field row .fileSize == image.dynamic.pool.size) "section and runtime string pools disagree"
+  let (base,cells) ← staticSymbols source before
+  sectionSite image.order cells base owner image.dynamic.pool.address
+
+def qualifiedSites (source : Buffer) (before : DirectBoundary.Boundary source)
+    : Except String (Nat × Nat × Nat) := do
+  let root := before.image.layout.program.address.val
+  require (SectionVersions.field before.image.layout.sectionRow .address == root)
+    "selected SHT_DYNAMIC root mismatch"
+  let (base,cells) ← staticSymbols source before
   let [(label,index)] := cells.zipIdx.filter (fun c => c.1.text.val == "_DYNAMIC".toUTF8.data.toList)
     | throw "ambiguous or absent _DYNAMIC"
   require ((label.rest ⟨0,by decide⟩).toNat / 16 == 0) "_DYNAMIC is not local"
@@ -33,14 +59,8 @@ private def qualifiedSites (source : Buffer) (before : DirectBoundary.Boundary s
   let off := SectionVersions.field got.1 .offset
   let raw ← ((GrowRead.readSpan (⟨off⟩ : Span 8)).run source).value
   require ((scalar64 before.image.order raw).toNat == root) "stale source GOT0"
-  let [(cell,i)] := cells.zipIdx.filter (fun (s,_) =>
-    s.rest ⟨0,by decide⟩ == 3 &&
-    (scalar before.image.order 2 (fun j => s.rest ⟨2+j.val,by have := j.isLt; omega⟩)).val == before.image.layout.binding.index)
-    | throw "unique local STT_SECTION for selected DYNAMIC required"
-  let value := (scalar64 before.image.order (fun j => cell.rest ⟨4+j.val,by have := j.isLt; omega⟩)).toNat
-  require (value == root) "stale section symbol"
-  let slot := fun index => SectionVersions.field symtab .offset+index*24+8
-  return (slot index,off,slot i)
+  let sectionSlot ← sectionSite before.image.order cells base before.image.layout.binding.index root
+  return (base+index*24+8,off,sectionSlot)
 
 private def changeRoot (b : Buffer) (doc : DirectBoundary.Boundary b)
     (nextBase nextVA nextSize : Nat) : Except String Buffer := do
@@ -64,7 +84,7 @@ private def changeRoot (b : Buffer) (doc : DirectBoundary.Boundary b)
   return eagerBuffer writes (fun i => b.byte i.val)
 
 -- For this ELF64 experiment there is exactly one path and it is the first row.
-private def removeFirst (b : Buffer) (doc : DirectBoundary.Boundary b) (advance : Bool) : Except String Buffer := do
+def removeFirst (b : Buffer) (doc : DirectBoundary.Boundary b) (advance : Bool) : Except String Buffer := do
   if !advance then return ← FixedRootRemoval.remove b doc
   let tags := doc.image.dynamic.rows.map fun r => r.1.val
   let dyn := doc.image.layout.program

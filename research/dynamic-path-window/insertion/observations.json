@@ -1,0 +1,399 @@
+{
+  "input_request": [
+    "runpath",
+    "/example"
+  ],
+  "files": {
+    "original": {
+      "sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "bytes": 71216,
+      "dynamic": {
+        "offset": 64992,
+        "address": 130528,
+        "file_size": 416,
+        "memory_size": 416
+      },
+      "example_offsets": [],
+      "static_symbol_4_value": 752,
+      "watch_first_word": 165
+    },
+    "upstream": {
+      "sha256": "c353077056e10653993d3ee4b813007b9fc38a21b9858c826d616d9ffbd695e5",
+      "bytes": 133649,
+      "dynamic": {
+        "offset": 133216,
+        "address": 198752,
+        "file_size": 432,
+        "memory_size": 432
+      },
+      "example_offsets": [
+        133203
+      ],
+      "gnu_control": {
+        "allQueryCertificate": true,
+        "negativeRoleMapRejected": true,
+        "newCount": 9,
+        "newGNUValid": true,
+        "newSectionIndices": [
+          0,
+          5,
+          16,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7
+        ],
+        "oldCount": 9,
+        "oldGNUValid": true,
+        "oldSectionIndices": [
+          0,
+          9,
+          20,
+          0,
+          0,
+          0,
+          0,
+          0,
+          11
+        ],
+        "queryReplay": true,
+        "rawOrdinalContextDistinguishes": true,
+        "rawSymbolEquality": false,
+        "roleSymbolEquality": true,
+        "sampleQueries": 10
+      }
+    },
+    "earlier-three-root": {
+      "sha256": "2c292df6895e183723625e3d5622e5aab34df0a57d94269330a7c4ff087e655b",
+      "bytes": 131636,
+      "dynamic": {
+        "offset": 61440,
+        "address": 126976,
+        "file_size": 432,
+        "memory_size": 432
+      },
+      "example_offsets": [
+        131627
+      ],
+      "gnu_control": {
+        "allQueryCertificate": true,
+        "negativeRoleMapRejected": true,
+        "newCount": 9,
+        "newGNUValid": true,
+        "newSectionIndices": [
+          0,
+          9,
+          20,
+          0,
+          0,
+          0,
+          0,
+          0,
+          11
+        ],
+        "oldCount": 9,
+        "oldGNUValid": true,
+        "oldSectionIndices": [
+          0,
+          9,
+          20,
+          0,
+          0,
+          0,
+          0,
+          0,
+          11
+        ],
+        "queryReplay": true,
+        "rawOrdinalContextDistinguishes": false,
+        "rawSymbolEquality": true,
+        "roleSymbolEquality": true,
+        "sampleQueries": 10
+      }
+    },
+    "first-two-gap": {
+      "sha256": "a62edad61d2d9bc5704e7c2bdd3c69ca0a070a50b6fa9e12567f1fe17cd2219d",
+      "bytes": 71216,
+      "dynamic": {
+        "offset": 64544,
+        "address": 130080,
+        "file_size": 432,
+        "memory_size": 432
+      },
+      "example_offsets": [
+        1835
+      ],
+      "static_symbol_4_value": 752,
+      "watch_first_word": 165,
+      "gnu_control": {
+        "allQueryCertificate": true,
+        "negativeRoleMapRejected": true,
+        "newCount": 9,
+        "newGNUValid": true,
+        "newSectionIndices": [
+          0,
+          9,
+          20,
+          0,
+          0,
+          0,
+          0,
+          0,
+          11
+        ],
+        "oldCount": 9,
+        "oldGNUValid": true,
+        "oldSectionIndices": [
+          0,
+          9,
+          20,
+          0,
+          0,
+          0,
+          0,
+          0,
+          11
+        ],
+        "queryReplay": true,
+        "rawOrdinalContextDistinguishes": false,
+        "rawSymbolEquality": true,
+        "roleSymbolEquality": true,
+        "sampleQueries": 10
+      }
+    },
+    "corrected": {
+      "sha256": "14ed6d1ce4c33f48ed9c0afe6dfe567b3cbb21ec07835fa9b951132ac3beb24e",
+      "bytes": 71216,
+      "dynamic": {
+        "offset": 64544,
+        "address": 130080,
+        "file_size": 432,
+        "memory_size": 432
+      },
+      "example_offsets": [
+        1835
+      ],
+      "static_symbol_4_value": 1728,
+      "watch_first_word": 165,
+      "gnu_control": {
+        "allQueryCertificate": true,
+        "negativeRoleMapRejected": true,
+        "newCount": 9,
+        "newGNUValid": true,
+        "newSectionIndices": [
+          0,
+          9,
+          20,
+          0,
+          0,
+          0,
+          0,
+          0,
+          11
+        ],
+        "oldCount": 9,
+        "oldGNUValid": true,
+        "oldSectionIndices": [
+          0,
+          9,
+          20,
+          0,
+          0,
+          0,
+          0,
+          0,
+          11
+        ],
+        "queryReplay": true,
+        "rawOrdinalContextDistinguishes": false,
+        "rawSymbolEquality": true,
+        "roleSymbolEquality": true,
+        "sampleQueries": 10
+      }
+    },
+    "shrunk": {
+      "sha256": "ce3e247aa6c83117e1b43f0bf13e759f70e96f758cbb87f19805e16ef2a230ac",
+      "bytes": 71216,
+      "dynamic": {
+        "offset": 64560,
+        "address": 130096,
+        "file_size": 416,
+        "memory_size": 416
+      },
+      "example_offsets": [
+        1835
+      ],
+      "static_symbol_4_value": 1728,
+      "watch_first_word": 165,
+      "gnu_control": {
+        "allQueryCertificate": true,
+        "negativeRoleMapRejected": true,
+        "newCount": 9,
+        "newGNUValid": true,
+        "newSectionIndices": [
+          0,
+          9,
+          20,
+          0,
+          0,
+          0,
+          0,
+          0,
+          11
+        ],
+        "oldCount": 9,
+        "oldGNUValid": true,
+        "oldSectionIndices": [
+          0,
+          9,
+          20,
+          0,
+          0,
+          0,
+          0,
+          0,
+          11
+        ],
+        "queryReplay": true,
+        "rawOrdinalContextDistinguishes": false,
+        "rawSymbolEquality": true,
+        "roleSymbolEquality": true,
+        "sampleQueries": 10
+      }
+    },
+    "upstream-remove-on-corrected": {
+      "sha256": "4107aa710c1125164d27e86743a3580fc4de22866afad8dc9fb55b8ac0ab9449",
+      "bytes": 71216,
+      "dynamic": {
+        "offset": 64544,
+        "address": 130080,
+        "file_size": 432,
+        "memory_size": 432
+      },
+      "example_offsets": [
+        1835
+      ]
+    },
+    "watch-is-got": {
+      "sha256": "25d251b318e806f769fa4e9c9a1d3dacf9ef8f9f02df2d9ff60e8b99cc06f09f",
+      "bytes": 71216,
+      "dynamic": {
+        "offset": 64992,
+        "address": 130528,
+        "file_size": 416,
+        "memory_size": 416
+      },
+      "example_offsets": [],
+      "static_symbol_4_value": 752,
+      "watch_first_word": 130528
+    },
+    "watch-is-got-raw-output": {
+      "sha256": "6391822675a468186260972626f498065ad8db4b9de41f4d05ff7f3f920f91e3",
+      "bytes": 71216,
+      "dynamic": {
+        "offset": 64544,
+        "address": 130080,
+        "file_size": 432,
+        "memory_size": 432
+      },
+      "example_offsets": [
+        1835
+      ],
+      "static_symbol_4_value": 1728,
+      "watch_first_word": 130080
+    }
+  },
+  "page_and_code": {
+    "original": [
+      "code [(1152, 24), (1184, 80), (1264, 244), (1508, 20)]; equal true",
+      "4096: PHT 64/64, equal RX true, first 3 rows agree with RX true/true",
+      "16384: PHT 64/64, equal RX true, first 3 rows agree with RX true/true",
+      "65536: PHT 64/64, equal RX true, first 3 rows agree with RX true/true"
+    ],
+    "upstream": [
+      "code [(1152, 24), (1184, 80), (1264, 244), (1508, 20)]; equal true",
+      "4096: PHT 64/64, equal RX false, first 3 rows agree with RX true/true",
+      "16384: PHT 64/64, equal RX false, first 3 rows agree with RX true/true",
+      "65536: PHT 64/64, equal RX false, first 3 rows agree with RX true/true"
+    ],
+    "earlier-three-root": [
+      "code [(1152, 24), (1184, 80), (1264, 244), (1508, 20)]; equal true",
+      "4096: PHT 64/196608, equal RX false, first 3 rows agree with RX true/false",
+      "16384: PHT 64/196608, equal RX false, first 3 rows agree with RX true/false",
+      "65536: PHT 64/196608, equal RX false, first 3 rows agree with RX true/false"
+    ],
+    "first-two-gap": [
+      "code [(1152, 24), (1184, 80), (1264, 244), (1508, 20)]; equal true",
+      "4096: PHT 64/64, equal RX false, first 3 rows agree with RX true/true",
+      "16384: PHT 64/64, equal RX false, first 3 rows agree with RX true/true",
+      "65536: PHT 64/64, equal RX false, first 3 rows agree with RX true/true"
+    ],
+    "corrected": [
+      "code [(1152, 24), (1184, 80), (1264, 244), (1508, 20)]; equal true",
+      "4096: PHT 64/64, equal RX false, first 3 rows agree with RX true/true",
+      "16384: PHT 64/64, equal RX false, first 3 rows agree with RX true/true",
+      "65536: PHT 64/64, equal RX false, first 3 rows agree with RX true/true"
+    ],
+    "shrunk": [
+      "code [(1152, 24), (1184, 80), (1264, 244), (1508, 20)]; equal true",
+      "4096: PHT 64/64, equal RX false, first 3 rows agree with RX true/true",
+      "16384: PHT 64/64, equal RX false, first 3 rows agree with RX true/true",
+      "65536: PHT 64/64, equal RX false, first 3 rows agree with RX true/true"
+    ]
+  },
+  "glibc_and_binutils": [
+    {
+      "name": "glibc-aarch64-dl-machine.h",
+      "url": "https://raw.githubusercontent.com/bminor/glibc/ef321e23c20eebc6d6fb4044425c00e6df27b05f/sysdeps/aarch64/dl-machine.h",
+      "sha256": "ac8c6ad1cd4245ad27c019e6a563f726c2f2270621311d08e640cfb0a6fb604a",
+      "bytes": 10894
+    },
+    {
+      "name": "glibc-elf-get-dynamic-info.h",
+      "url": "https://raw.githubusercontent.com/bminor/glibc/ef321e23c20eebc6d6fb4044425c00e6df27b05f/elf/get-dynamic-info.h",
+      "sha256": "92b200a4b5691c36fbebe052dd88f02d28ec1a961df8cc84325842e1ba6af2c6",
+      "bytes": 6248
+    },
+    {
+      "name": "glibc-elf-dl-reloc.c",
+      "url": "https://raw.githubusercontent.com/bminor/glibc/ef321e23c20eebc6d6fb4044425c00e6df27b05f/elf/dl-reloc.c",
+      "sha256": "b02734c83edb480a33452390fb3c8b4b9a1478c86d609350ba7d5f43d7881e70",
+      "bytes": 12759
+    },
+    {
+      "name": "binutils-bfd-elfnn-aarch64.c",
+      "url": "https://raw.githubusercontent.com/RTEMS/sourceware-mirror-binutils-gdb/57f3676f3e5266829a91880d61143ab9ecd617bd/bfd/elfnn-aarch64.c",
+      "tag": "binutils-2_43",
+      "commit": "57f3676f3e5266829a91880d61143ab9ecd617bd",
+      "sha256": "dc9f61a319b31742dc9a65cef1fe8e9f8ff337ec36bf51260a7b5ec0078025c6",
+      "bytes": 335721,
+      "provenance": "sourceware mirror, not proof of fixture linker version"
+    }
+  ],
+  "code_negative": {
+    "mutation": "source section 11 (.text) sh_offset 1264 -> 1265",
+    "diagnostic": "uncaught exception: code section and LOAD disagree"
+  },
+  "watch_conflict": {
+    "generator": "make-conflict.py",
+    "raw": "CompareGapEffect.lean",
+    "public": "RunInsertion INPUT OUTPUT runpath /example",
+    "difference": "watched bytes only; source and target each qualify the named GOT against its own DYNAMIC"
+  },
+  "limits": "Static interpreters and inspected bytes; no target execution or general loader equivalence.",
+  "alternative": {
+    "input": "25d251b318e806f769fa4e9c9a1d3dacf9ef8f9f02df2d9ff60e8b99cc06f09f",
+    "output": "f71ae761ac42bd7864b8b0c4b3934bf74e33a908692e7441ad7ac7a5c64bb566",
+    "actual_public_certifier": "CheckInsertionPair.lean: certified",
+    "retained_watch_address": 130944,
+    "source_named_got_address": 130944,
+    "target_named_got_address": 131008,
+    "changed_section_names": [
+      18,
+      26
+    ],
+    "scope": "Countermodel to necessary retention of the source alias in current effect. Stable section identity, GOT VA or debug mapping would distinguish."
+  }
+}

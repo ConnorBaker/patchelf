@@ -57,3 +57,5 @@ python3 build.py --lake /path/to/lean-sdk/bin/lake --mathlib /path/to/mathlib4 -
 ```
 
 The fresh build audited 6753 owned declarations. The first attempt to import the complete closure together failed because two CLI modules each define `main`. The corrected checks imported the common theorem closure and each CLI separately using those same fresh artifacts. The public command emitted 262176 bytes with the expected SHA-256. The emitted ELF was examined as data. [Independent archive and fresh-build verification](reproduction.json).
+
+The [original no-spare insertion experiment](../../../insertion/README.md) now derives a page-observation obstruction, tests a same-size realization, and records the static section-symbol counterexample.
