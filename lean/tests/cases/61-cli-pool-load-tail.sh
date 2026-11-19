@@ -82,3 +82,27 @@ CHECK
 else
   grep -q 'outside every PT_LOAD' bss.err
 fi
+
+# One add grows two tables at independent LOAD ends. Placing the string pool
+# in its original page must still leave the DYNAMIC table mapped.
+cat > two-tables.ld <<'LD'
+PHDRS { code PT_LOAD FILEHDR PHDRS FLAGS(5); pool PT_LOAD FLAGS(4); rw PT_LOAD FLAGS(6); dyn PT_DYNAMIC FLAGS(6); }
+SECTIONS {
+  . = SIZEOF_HEADERS;
+  .text : { *(.text*) } :code
+  .gnu.hash : { *(.gnu.hash) } :code
+  .dynsym : { *(.dynsym) } :code
+  .got : { *(.got*) } :code
+  . = ALIGN(0x10000);
+  .dynstr : { *(.dynstr) } :pool
+  . = ALIGN(0x10000);
+  .dynamic : { *(.dynamic) } :rw :dyn
+  .tail 0 (INFO) : ALIGN(0x1000) { BYTE(0) }
+  /DISCARD/ : { *(.note*) *(.eh_frame*) *(.comment*) }
+}
+LD
+"${CC:-cc}" -shared -fPIC -nostdlib \
+  -Wl,--spare-dynamic-tags=0,--hash-style=gnu,--build-id=none,-s,-T,two-tables.ld use.c -o both.so
+"$PATCHELF_BIN" --add-needed libbefore.so --output both-added.so both.so
+test "$("$PATCHELF_BIN" --print-needed both-added.so)" = libbefore.so
+python3 -c "import ctypes; assert ctypes.CDLL('./both-added.so').use() == 17"

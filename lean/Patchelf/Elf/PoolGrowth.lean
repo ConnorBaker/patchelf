@@ -128,7 +128,7 @@ def lostMappings (before edited : ElfFile) : Option (Array Bool) :=
 
 /-- Realize an edit while its source section-to-segment associations are available. -/
 def encodeEditWith (pageSize? : Option Nat) (before edited : ElfFile) : ByteArray :=
-  if let some placed := PoolGrowth.extend? before edited then encodeWith pageSize? placed
-  else encodeWith pageSize? edited (lostMappings before edited)
+  let placed := (PoolGrowth.extend? before edited).getD edited
+  encodeWith pageSize? placed (lostMappings before placed)
 
 end Patchelf.Elf
