@@ -42,9 +42,9 @@ for path in files:
         else:
             continue
         candidates.setdefault(name, []).append(path)
-candidates["NativeWord64"] = [PREFIX + "validation/NativeWord.lean"]
 candidates["Ordered"] = [PREFIX + "ordered/Ordered.lean"]
 external = set()
+missing = set()
 records = {}
 
 def visit(name):
@@ -73,19 +73,23 @@ def visit(name):
             elif dep.split(".")[0] in {"Init", "Lean", "Std", "Cli", "Lake"}:
                 external.add(dep)
             else:
-                raise ValueError((name, dep))
+                missing.add(dep)
+                deps.append(dep)
     records[name] = dict(path=path, blob_sha256=blob, source_sha256=hashlib.sha256(source.encode()).hexdigest(),
                          physical=len(source.splitlines()), nonblank=sum(bool(s.strip()) for s in source.splitlines()),
                          imports=deps)
     for dep in deps:
-        visit(dep)
+        if dep not in missing:
+            visit(dep)
 
 def closure(roots):
     selected = set()
     def include(name):
         if name not in selected:
-            visit(name)
             selected.add(name)
+            if name in missing:
+                return
+            visit(name)
             for dep in records[name]["imports"]:
                 include(dep)
     for root in roots:
@@ -99,7 +103,11 @@ def count(modules):
 groups = {}
 for label, roots in ROOTS.items():
     selected = closure(roots)
-    groups[label] = dict(roots=roots, selected=selected, total=count(selected),
+    unresolved = sorted(missing.intersection(selected))
+    if unresolved:
+        groups[label] = dict(roots=roots, status="incomplete", missing=unresolved)
+        continue
+    groups[label] = dict(roots=roots, status="complete", selected=selected, total=count(selected),
                          production=count([m for m in selected if m.startswith("Patchelf.")]),
                          research=count([m for m in selected if not m.startswith("Patchelf.")]))
 report = json.dumps(dict(revision=REV, external=sorted(external), groups=groups, sources=records),
