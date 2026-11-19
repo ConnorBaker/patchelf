@@ -1,0 +1,145 @@
+--- a/research/dynamic-path-window/insertion/placement/ScalarDynamicSelection.lean
++++ b/research/dynamic-path-window/insertion/placement/ScalarDynamicSelection.lean
+@@ -13,6 +13,48 @@
+     (fields.2.2.2.1 (by decide)).symm,(fields.2.2.2.2.2.1 (by decide)).symm,
+     (fields.2.2.2.2.2.2.1 (by decide)).symm⟩
+ 
++/-- Arbitrary source-selected kind and observed schema columns; no row ordinal is semantic. -/
++theorem scalar_kind_selected (before : DirectBoundary.Boundary source)
++    (assignments : List (Nat×Nat)) (dyn wanted : Program) (di tag : Nat) (allowed : Nat → Bool)
++    (selected : before.image.programs.zipIdx.filter (fun p => p.1.kind.val == tag) = [(dyn,di)])
++    (kinds : List.Forall₂ (fun item actual => actual.kind = item.1.kind)
++      before.image.programs.zipIdx (scalarProgramRows source before.image.order before.image.header assignments))
++    (compatible : ProgramColumnsCompatible source before.image.order
++      (before.image.header.phoff.val+di*56) assignments allowed wanted) :
++    ∃ chosen,
++      (scalarProgramRows source before.image.order before.image.header assignments).filter
++        (fun p => p.kind.val == tag) = [chosen] ∧
++      Agree (program .elf64) allowed ((programValuesEquiv .elf64).symm wanted)
++        ((programValuesEquiv .elf64).symm chosen) := by
++  have member : (dyn,di) ∈ before.image.programs.zipIdx :=
++    (List.mem_filter.mp (show (dyn,di) ∈ before.image.programs.zipIdx.filter
++      (fun p => p.1.kind.val == tag) by simp [selected])).1
++  have sourceAt := List.mk_mem_zipIdx_iff_getElem?.mp member
++  have diBound := (List.getElem?_eq_some_iff.mp sourceAt).1
++  have count := source_program_count before
++  have cols := scalar_program_fields source before.image.order before.image.header assignments di
++    (by omega) allowed wanted compatible
++  let fresh := scalarProgramRows source before.image.order before.image.header assignments
++  have size : fresh.length = before.image.programs.length := by
++    simp only [fresh,scalarProgramRows,List.length_map,List.length_range,count]
++  have enriched : List.Forall₂ (fun item actual => actual.kind = item.1.kind ∧
++      (item.2 = di → actual = fresh[di])) before.image.programs.zipIdx fresh := by
++    apply List.forall₂_iff_get.mpr
++    refine ⟨kinds.length_eq,?_⟩
++    intro i hi hj
++    have field := (List.forall₂_iff_get.mp kinds).2 i hi hj
++    simp only [List.get_eq_getElem,List.getElem_zipIdx,Nat.zero_add] at field ⊢
++    exact ⟨field,fun h => by cases h; rfl⟩
++  have filtered := List.rel_filter (R := fun (item : Program × Nat) (actual : Program) => actual.kind = item.1.kind ∧
++      (item.2 = di → actual = fresh[di]))
++    (p := fun (item : Program × Nat) => item.1.kind.val == tag) (q := fun actual => actual.kind.val == tag)
++    (by intro old actual relation; simp only [relation.1]) enriched
++  rw [selected] at filtered
++  obtain ⟨chosen,chosenEq⟩ := List.length_eq_one_iff.mp (by simpa using filtered.length_eq.symm)
++  rw [chosenEq] at filtered
++  have chosenFields := (List.forall₂_cons.mp filtered).1.2 rfl
++  exact ⟨chosen,chosenEq,by simpa only [chosenFields,List.get_eq_getElem,fresh] using cols⟩
++
+ /-- A single source-selected DYNAMIC remains the sole actual selector; only its
+ consumed columns require source wire compatibility, alongside global kind retention. -/
+ theorem scalar_dynamic_selected (before : DirectBoundary.Boundary source)
+@@ -27,35 +69,9 @@
+         (fun p => p.kind.val == 2) = [chosen] ∧
+       chosen.offset = wanted.offset ∧ chosen.address = wanted.address ∧
+         chosen.fileSize = wanted.fileSize ∧ chosen.memorySize = wanted.memorySize := by
+-  have member : (dyn,di) ∈ before.image.programs.zipIdx :=
+-    (List.mem_filter.mp (show (dyn,di) ∈ before.image.programs.zipIdx.filter
+-      (fun p => p.1.kind.val == 2) by simp [selected])).1
+-  have sourceAt := List.mk_mem_zipIdx_iff_getElem?.mp member
+-  have diBound := (List.getElem?_eq_some_iff.mp sourceAt).1
+-  have count := source_program_count before
+-  have cols := scalar_program_fields source before.image.order before.image.header assignments di
+-    (by omega) (loadColumns true true) wanted compatible
+-  let fresh := scalarProgramRows source before.image.order before.image.header assignments
+-  have size : fresh.length = before.image.programs.length := by
+-    simp only [fresh,scalarProgramRows,List.length_map,List.length_range,count]
+-  have atFields := fields_of_columns wanted fresh[di] cols
+-  have enriched : List.Forall₂ (fun item actual => actual.kind = item.1.kind ∧
+-      (item.2 = di → actual = fresh[di])) before.image.programs.zipIdx fresh := by
+-    apply List.forall₂_iff_get.mpr
+-    refine ⟨kinds.length_eq,?_⟩
+-    intro i hi hj
+-    have field := (List.forall₂_iff_get.mp kinds).2 i hi hj
+-    simp only [List.get_eq_getElem,List.getElem_zipIdx,Nat.zero_add] at field ⊢
+-    exact ⟨field,fun h => by cases h; rfl⟩
+-  have filtered := List.rel_filter (R := fun (item : Program × Nat) (actual : Program) => actual.kind = item.1.kind ∧
+-      (item.2 = di → actual = fresh[di]))
+-    (p := fun (item : Program × Nat) => item.1.kind.val == 2) (q := fun actual => actual.kind.val == 2)
+-    (by intro old actual relation; simp only [relation.1]) enriched
+-  rw [selected] at filtered
+-  obtain ⟨chosen,chosenEq⟩ := List.length_eq_one_iff.mp (by simpa using filtered.length_eq.symm)
+-  rw [chosenEq] at filtered
+-  have chosenFields := (List.forall₂_cons.mp filtered).1.2 rfl
+-  exact ⟨chosen,chosenEq,by simpa only [chosenFields] using atFields.2⟩
++  obtain ⟨chosen,single,columns⟩ := scalar_kind_selected before assignments dyn wanted di 2
++    (loadColumns true true) selected kinds compatible
++  exact ⟨chosen,single,(fields_of_columns wanted chosen columns).2⟩
+ 
+ /-- Actual constructor/header/PHT selection from source-only masked wire conditions. -/
+ theorem construct_dynamic_selected
+@@ -83,3 +99,54 @@
+     c.dynamicSelected preserved dynamic
+   exact ⟨target,built,size,actualHeader,_,chosen,programsRead,single,fields⟩
+ end ElfDenotation.GapInsertion
++
++namespace ElfDenotation.GapInsertion
++open Growth Growth.FormatSpec ScalarDescriptionProbe NameOnly.RuntimeCore WholeRootIntegration.ColumnFrame
++
++/-- Source-only kind compatibility, without requiring any LOAD coordinate columns. -/
++theorem scalar_programs_kinds (before : DirectBoundary.Boundary source)
++    (assignments : List (Nat×Nat))
++    (compatible : ∀ item ∈ before.image.programs.zipIdx,
++      ProgramColumnsCompatible source before.image.order (before.image.header.phoff.val+item.2*56)
++        assignments (fun column => column != 0) item.1) :
++    List.Forall₂ (fun item actual => actual.kind = item.1.kind) before.image.programs.zipIdx
++      (scalarProgramRows source before.image.order before.image.header assignments) := by
++  apply List.forall₂_iff_get.mpr
++  have count := source_program_count before
++  refine ⟨by simp only [List.length_zipIdx,scalarProgramRows,List.length_map,List.length_range]; exact count.symm,?_⟩
++  intro i hi hj
++  have sourceIndex : i < before.image.programs.length := by simpa only [List.length_zipIdx] using hi
++  have itemMember : (before.image.programs[i],i) ∈ before.image.programs.zipIdx := by
++    simpa only [List.getElem_zipIdx,Nat.zero_add] using (List.getElem_mem (l := before.image.programs.zipIdx) (n := i) hi)
++  have headerIndex : i < before.image.header.phnum.val := by rw [count]; exact sourceIndex
++  have compatible' := compatible (before.image.programs[i],i) itemMember
++  have fields := scalar_program_fields source before.image.order before.image.header assignments i headerIndex
++    (fun column => column != 0) before.image.programs[i] compatible'
++  have kind : ((scalarProgramRows source before.image.order before.image.header assignments).get ⟨i,hj⟩).kind =
++      before.image.programs[i].kind := (fields.1 (by decide)).symm
++  simpa only [List.get_eq_getElem,List.getElem_zipIdx,Nat.zero_add] using kind
++
++/-- Actual emitted unique RELRO and precisely the two columns used by page protection. -/
++theorem construct_relro_selected
++    (c : PlacementConditions reuse source before mode path rx rw relro dyn ri wi li di sym got ss ps)
++    (wanted : Program) :
++    let assignments := sourceFields reuse source before mode path rx rw relro ri wi li di sym got ss ps
++    keepsBytes source before.image.order assignments 0 64 = true →
++    (∀ item ∈ before.image.programs.zipIdx,
++      ProgramColumnsCompatible source before.image.order (before.image.header.phoff.val+item.2*56)
++        assignments (fun column => column != 0) item.1) →
++    ProgramColumnsCompatible source before.image.order (before.image.header.phoff.val+li*56)
++      assignments (fun column => !(column == 3 || column == 6)) wanted →
++    ∃ target, constructWithReuse reuse source before mode path = .ok target ∧
++      target.size = source.size ∧ runtimeHeader target = .ok (before.image.order,before.image.header) ∧
++      ∃ programs chosen, readPrograms target before.image.order before.image.header = .ok programs ∧
++        programs.filter (fun p => p.kind.val == 0x6474e552) = [chosen] ∧
++        chosen.address = wanted.address ∧ chosen.memorySize = wanted.memorySize := by
++  intro assignments kept kinds compatible
++  obtain ⟨target,built,size,header,programs⟩ := construct_programs c kept
++  obtain ⟨chosen,single,columns⟩ := scalar_kind_selected before assignments relro wanted li 0x6474e552
++    (fun column => !(column == 3 || column == 6)) c.relroSelected
++    (scalar_programs_kinds before assignments kinds) compatible
++  exact ⟨target,built,size,header,_,chosen,programs,single,
++    (columns.2.2.2.1 (by decide)).symm,(columns.2.2.2.2.2.2.1 (by decide)).symm⟩
++end ElfDenotation.GapInsertion

@@ -1,0 +1,46 @@
+--- a/research/dynamic-path-window/insertion/GapInsertion.lean
++++ b/research/dynamic-path-window/insertion/GapInsertion.lean
+@@ -2,6 +2,9 @@
+ import PathPreparation
+ import SharedRealization
+ import AlignedBacking
++import Std.Data.Iterators.Lemmas.Combinators.TakeWhile
++import Std.Data.Iterators.Lemmas.Producers.Range
++import Init.Data.Range.Polymorphic.NatLemmas
+ namespace ElfDenotation.GapInsertion
+ open Growth Growth.FormatSpec ScalarDescriptionProbe LocalRoles RoleCore SharedFormat SharedDocument
+ open NameOnly.RuntimeCore ScheduleAudit ScheduleMaterialization SharedDefinitionProbe
+@@ -55,18 +58,31 @@
+   patchesWithBacking image rx rw relro ri wi li di sym got sectionSym poolSectionSym
+     poolOff poolVA poolSize dynOff dynVA dynSize dynSize
+ 
++/-- Number of consecutive accepted indices below the bound. -/
++def scanPrefix (n : Nat) (pred : Nat → Bool) : Nat :=
++  ((List.range n).takeWhile pred).length
++
++private def scanPrefixIter (n : Nat) (pred : Nat → Bool) : Nat :=
++  ((0...n).iter.takeWhile pred).length
++
++@[csimp] theorem scanPrefix_eq_iter : @scanPrefix = @scanPrefixIter := by
++  funext n pred
++  unfold scanPrefix scanPrefixIter
++  rw [← Std.Iter.length_toList_eq_length, Std.Iter.toList_takeWhile_of_finite]
++  simp only [Std.Rco.toList_iter, List.range_eq_toList_rco]
++
+ /-- Reusable interior is zero, unowned, metadata-free and belongs to both RW and RELRO. -/
+ def prefixSlack (source : Buffer) (image : Image) (rw relro : Program) (wi li size : Nat) : Nat :=
+   let limit := min size (min rw.fileSize.val (min rw.memorySize.val
+     (min relro.fileSize.val relro.memorySize.val)))
+-  ((List.range limit).takeWhile fun i =>
++  scanPrefix limit fun i =>
+     let off := rw.offset.val+i
+     let va := rw.address.val+i
+     freeGap source image off 1 &&
+     image.sections.rows.all (fun row => !(field row .flags &&& 2 != 0) ||
+       apart va 1 (field row .address) (field row .fileSize)) &&
+     image.programs.zipIdx.all (fun (p,index) => index == wi || index == li ||
+-      (apart off 1 p.offset.val p.fileSize.val && apart va 1 p.address.val p.memorySize.val))).length
++      (apart off 1 p.offset.val p.fileSize.val && apart va 1 p.address.val p.memorySize.val))
+ 
+ def backingFor (reuse : Bool) (source : Buffer) (image : Image) (rw relro : Program)
+     (wi li size : Nat) : Nat :=

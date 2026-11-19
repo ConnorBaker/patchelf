@@ -45,19 +45,8 @@ private theorem observed_starts (observed : InsertionContext.observe file doc wa
   have spec : Triple (InsertionContext.observe file doc watch) True (fun c =>
       ∃ r, doc.image.programs.filter (fun p => p.kind.val == 0x6474e552) = [r] ∧
         starts c = [4096,16384,65536].map (fun p => (p,GlibcPHTObserver.down p r.address.val))) (fun _ => True) := by
-    vcgen [InsertionContext.observe]
-    rename_i pageReads
-    refine ⟨_, by assumption, ?_⟩
-    have rel := List.forall₂_iff_get.mp (List.mapM_eq_ok_iff_forall₂.mp pageReads)
-    apply List.ext_getElem
-    · simpa only [starts, List.length_map] using rel.1.symm
-    · intro i hi hj
-      simp only [starts, List.length_map] at hi hj
-      have step := rel.2 i hj hi
-      simp only [List.get_eq_getElem, Bind.bind, Except.bind] at step
-      simp only [starts, List.getElem_map]
-      repeat' split at step
-      all_goals first | contradiction | (exact (congrArg (fun r : ℕ × ℕ × ℕ × ℕ => (r.1,r.2.2.1)) (Except.ok.inj step)).symm)
+    vcgen [InsertionContext.observe,List.mapM,List.mapM.loop]
+    exact ⟨_, by assumption, rfl⟩
   exact spec.post_of_ok trivial observed
 
 /-- A public certificate for a backward RELRO move entails this arithmetic bound

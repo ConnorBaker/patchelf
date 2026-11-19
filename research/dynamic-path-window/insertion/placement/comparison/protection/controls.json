@@ -1,0 +1,63 @@
+{
+  "mode": "runpath",
+  "text": "xxxxxxxx",
+  "cases": [
+    {
+      "fixture": "original-no-spare.elf",
+      "sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "result": "Except.ok \"flags=true/true relroColumns=true context=Except.ok true width=432 slack=0 headroom=560 backing=432 retainedStart=true coveredEnd=true\""
+    },
+    {
+      "fixture": "partial-source.elf",
+      "sha256": "4429b8adeeefc2c0f42bfdf41a29fb4592397786b3e5650e6a219e9490f7fa4e",
+      "result": "Except.ok \"flags=true/true relroColumns=true context=Except.ok true width=432 slack=224 headroom=7936 backing=208 retainedStart=true coveredEnd=true\""
+    },
+    {
+      "fixture": "source-page-boundary.elf",
+      "sha256": "1e0f4fea8cdc62c1176bc5640b03b3eb152b2e9135afca1b37e6adb9dbe56ce2",
+      "result": "Except.ok \"flags=true/true relroColumns=true context=Except.ok true width=432 slack=432 headroom=8192 backing=0 retainedStart=true coveredEnd=true\""
+    },
+    {
+      "fixture": "threshold-pass.elf",
+      "sha256": "1973b3a84073f22bf38323b3153f0984be5388c2c1ebe3d6b983cf08482034d6",
+      "result": "Except.ok \"flags=true/true relroColumns=true context=Except.ok true width=432 slack=176 headroom=7936 backing=256 retainedStart=true coveredEnd=true\""
+    },
+    {
+      "fixture": "threshold-fail.elf",
+      "sha256": "1e5bd916c0e280720e542cb17bcc32e94c29f27080b242ee5c7b608346681655",
+      "result": "Except.ok \"flags=true/true relroColumns=true context=Except.ok true width=432 slack=175 headroom=7936 backing=264 retainedStart=false coveredEnd=true\""
+    },
+    {
+      "fixture": "end0.elf",
+      "sha256": "0adf2c7443e7fc2e6b918716a32f06970478199be2c59e67adc9f4e2756a9d77",
+      "result": "Except.ok \"flags=true/true relroColumns=true context=Except.error \\\"code section LOAD lacks execute permission\\\" width=432 slack=0 headroom=560 backing=432 retainedStart=true coveredEnd=true\""
+    }
+  ],
+  "flag_mutation": {
+    "program_index": 2,
+    "flag_offset": 180,
+    "old_flags": 6,
+    "new_flags": 4,
+    "changed_positions": [
+      180
+    ]
+  },
+  "flag_cases": [
+    {
+      "name": "original",
+      "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "request": "/example",
+      "exit": 0,
+      "stdout": "allSourcePremises=true;placement=true;loadCompatible=true;headerKept=true;rwFlagCompatible=true;dynFlagCompatible=true;oldDynFlags=6;newDynFlags=6;ownerFlags=6;sourceContext=ok;targetContext=ok\n",
+      "stderr": ""
+    },
+    {
+      "name": "nonwritable-descriptor",
+      "source_sha256": "cab31fc6311951c45add790eb65692511dd47b3091634f5e673f09e611d7d135",
+      "request": "/example",
+      "exit": 0,
+      "stdout": "allSourcePremises=false;placement=true;loadCompatible=true;headerKept=true;rwFlagCompatible=true;dynFlagCompatible=true;oldDynFlags=4;newDynFlags=4;ownerFlags=6;sourceContext=DYNAMIC lacks pre-seal write permission;targetContext=DYNAMIC lacks pre-seal write permission\n",
+      "stderr": ""
+    }
+  ]
+}

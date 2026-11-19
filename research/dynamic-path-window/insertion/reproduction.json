@@ -1,10 +1,14 @@
 {
-  "archive_sha256": "25914bb89352da9e20053672bf10930368b0478f6a4599d56d2f9baad72fa3d0",
-  "archive_bytes": 375122,
+  "archive_sha256": "21c61a4dcf8be66dce89f9fc780893a6bc627c6d89ebc7dcfeb2d8a534af3d06",
+  "archive_bytes": 377264,
   "selected_modules": 185,
-  "owned_declarations": 7444,
+  "owned_declarations": 7441,
   "verified_original_transitive_project_bindings": 10356,
   "source_reverse_history_from_latest": [
+    {
+      "fresh": 2,
+      "reused": 183
+    },
     {
       "fresh": 45,
       "reused": 140
@@ -70,8 +74,8 @@
       "reused": 0
     }
   ],
-  "manifest_sha256": "fe51eece0c29ab38ee0eeb193847424a427036eb1a4101ee56ae6dfb1ec179e3",
-  "checked_archive_members": 235,
+  "manifest_sha256": "048d1a3bb190efe2ed1aa97bc2a93ecd0eebb4bcfcc9a81c6458a17f042fd070",
+  "checked_archive_members": 236,
   "public_cases": 21,
   "direct_certifier_cases": 7,
   "source_cost": {
@@ -79,19 +83,19 @@
     "physical": 13260,
     "nonblank": 11914
   },
-  "previous_checkpoint": "cb97fe4",
+  "previous_checkpoint": "6b1cb37",
   "scope": "Source-qualified actual parsed-source raw path insertion; emitted-byte interpretation of ordered enriched DYNAMIC entries. Full checked rehome usefulness and production migration remain open.",
   "cost_against_parent": {
     "parent": {
       "selected": {
         "modules": 185,
-        "physical": 19134,
-        "nonblank": 17453
+        "physical": 19128,
+        "nonblank": 17447
       },
       "cli": {
         "modules": 111,
-        "physical": 13266,
-        "nonblank": 11920
+        "physical": 13260,
+        "nonblank": 11914
       },
       "writer": {
         "modules": 1,
@@ -102,8 +106,8 @@
     "current": {
       "selected": {
         "modules": 185,
-        "physical": 19128,
-        "nonblank": 17447
+        "physical": 19117,
+        "nonblank": 17436
       },
       "cli": {
         "modules": 111,
@@ -151,13 +155,12 @@
   },
   "new_source_outside_theorem_cone": [],
   "aggregate_replay_cases": 62,
-  "proof_change": "AlignedBacking.placement uses the core theorem Nat.sub_mod_eq_zero_of_mod_eq. Six physical lines removed from the selected source and CLI import closure; no runtime algorithm or admission change.",
+  "proof_change": "Fixed registered pages allow vcgen to unfold the actual finite traversal in PageEffect.observed_starts. Eleven selected physical lines removed. The CLI source import cone is unchanged.",
   "changed_modules": [
-    "AlignedBacking"
+    "PageEffect"
   ],
   "root_fresh_compilation": {
-    "method": "Separate actual AlignedBacking and public SourceInsertionMeaning elaborations against the accepted closure, with local AlignedBacking ahead of the published dependency path. Both olean hashes agree with the publisher.",
-    "aligned_backing_sha256": "48140e3c6ea22ebd15614da532b2a5e88f9cc1b7ff6dce4f4e69d0976df065b3",
-    "source_insertion_meaning_sha256": "b04fd31e1df17c9ac7b4de1f1c1939e8d7214ece7437dcb4092ad85af5cb42c2"
+    "PageEffect": "5c4ce24c5f621fde9224e0c437c4e92e1f55bf15383e4f19706bf9ea7b49954e",
+    "OwnerAlignment": "41118b270dd289260205c44b94306fd3f8783d1a082932d25a7d86fcb864522e"
   }
 }

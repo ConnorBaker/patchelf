@@ -60,3 +60,5 @@ A successful ordered-entry observation can coexist with a failed code-permission
 ### Testing a proposed semantic equality
 
 Use mathlib's Function.FactorsThrough to ask whether equal observations force equal answers to a particular operation. Test both a positive law and two actual source files with equal interpretations and different answers. For containment, vary multiplicity, empty queries and the timing of permission checks. [ELF placement witness and interval proofs](prior-art-and-library-reuse.md)
+
+When a mathematical allocator counterexample suggests a new resource guard, try to realize it through the current source reader. In the protection comparison the bound followed from the position of the original positive DYNAMIC table. Its first byte already terminates reusable slack. [Source admissibility and resulting construction law](dynamic-path-window/insertion/placement/comparison/protection/README.md)

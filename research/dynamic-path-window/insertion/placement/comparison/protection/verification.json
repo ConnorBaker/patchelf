@@ -1,0 +1,110 @@
+{
+  "module_owned_declarations": {
+    "RoundedCoverage": 6,
+    "ProtectedPlacement": 13,
+    "PrefixProtected": 9,
+    "SourceProtection": 25,
+    "PlacementProtection": 7,
+    "RelroSelection": 3,
+    "EmittedProtection": 2,
+    "PresealOwner": 11,
+    "ProtectionReadback": 2,
+    "PrefixSlackCsimp": 4,
+    "InspectProtection": 9,
+    "PresealProbe": 15,
+    "ActualBench": 10
+  },
+  "joint_imports": 4,
+  "source_controls": 6,
+  "flag_controls": 2,
+  "selected_parent_archive_sha256": "21c61a4dcf8be66dce89f9fc780893a6bc627c6d89ebc7dcfeb2d8a534af3d06",
+  "module_files": {
+    "ActualBench": {
+      "physical": 29,
+      "nonblank": 27,
+      "sha256": "90e6bdb58d8335100bed5fc938caa549e7ed2cc04cd69a14aaca676321ffac64"
+    },
+    "EmittedProtection": {
+      "physical": 60,
+      "nonblank": 58,
+      "sha256": "610ed81d37c058192c6d104e4eb4905bdda6138459d0134e8af055a0ae2ffa95"
+    },
+    "InspectProtection": {
+      "physical": 40,
+      "nonblank": 38,
+      "sha256": "6dd75a5b7eef725d152d1416853dc9c11a37ca4c9ba7979d3e04fc3af4c493d8"
+    },
+    "PlacementProtection": {
+      "physical": 48,
+      "nonblank": 44,
+      "sha256": "0bac72f6c8ec7f86e6dd46ac50bb95a665cb3a2b8d3533007c978d1fd1431e1d"
+    },
+    "PrefixProtected": {
+      "physical": 36,
+      "nonblank": 33,
+      "sha256": "b0234d02ff02400fe8593ae3bf133d6dbd03cc1e05f7d731b3f5fc9ac664ae6a"
+    },
+    "PrefixSlackCsimp": {
+      "physical": 39,
+      "nonblank": 36,
+      "sha256": "a604e2ba29604ec2ab3f26d8e8e639da25a49c06093352a138bda573a382792e"
+    },
+    "PresealOwner": {
+      "physical": 180,
+      "nonblank": 172,
+      "sha256": "b45a7fb9adebac61662eb06d639e46ac867b538184c1c27a3c867456f6681088"
+    },
+    "PresealProbe": {
+      "physical": 58,
+      "nonblank": 58,
+      "sha256": "c565e0ed73fb7dd3577a254c968e724ffe192c496bcebf2405d3573d488938b6"
+    },
+    "ProtectedPlacement": {
+      "physical": 61,
+      "nonblank": 54,
+      "sha256": "c232933a588af769620e9caec8242533a2de12b812693c96e16274a550b6e2c3"
+    },
+    "ProtectionReadback": {
+      "physical": 64,
+      "nonblank": 61,
+      "sha256": "abff0a8209401bd6ffb2c03fa1936dc59eca437b69a9eb8ab1241d0123b718cc"
+    },
+    "RelroSelection": {
+      "physical": 49,
+      "nonblank": 46,
+      "sha256": "1896100d4197892a1fc56ad10e6b56cae638ec710bfdba446fa5a12fce950f23"
+    },
+    "SourceProtection": {
+      "physical": 45,
+      "nonblank": 41,
+      "sha256": "389ebb8f89abd12ed6c8e9c740bf75bf2569537ff70a0300f0c04ddc6e7128bd"
+    }
+  },
+  "total_new_theorem_module_lines": 543,
+  "total_new_comparison_module_lines": 709,
+  "library_source_comparison": "GapInsertionSuccess.mapM_member, measured whole module 459 to 458; isolated alternative excluded from selection.",
+  "benchmark": {
+    "release_sdk": "4.36.0-rc2",
+    "method": "Lean --run, IO.monoNanosNow inside worker, parse outside timing; same machine, three trials",
+    "trials": [
+      "actual-list:ns=3993629;sum=0\nactual-csimp:ns=1259021;sum=0\nfull-predicate-list:ns=2769213241;sum=24574\nfull-predicate-csimp:ns=2777893126;sum=24574\n",
+      "actual-list:ns=6460626;sum=0\nactual-csimp:ns=2297684;sum=0\nfull-predicate-list:ns=2766109534;sum=24574\nfull-predicate-csimp:ns=2768190378;sum=24574\n",
+      "actual-list:ns=3925224;sum=0\nactual-csimp:ns=1247148;sum=0\nfull-predicate-list:ns=2768837721;sum=24574\nfull-predicate-csimp:ns=2771641960;sum=24574\n"
+    ]
+  },
+  "readback_import_cone_including_erased_proofs": {
+    "project_and_research_modules": 162,
+    "physical": 17883,
+    "nonblank": 16241,
+    "new_modules": [
+      "EmittedProtection",
+      "PlacementProtection",
+      "PrefixProtected",
+      "PresealOwner",
+      "ProtectedPlacement",
+      "ProtectionReadback",
+      "RelroSelection",
+      "SourceProtection"
+    ]
+  }
+}
