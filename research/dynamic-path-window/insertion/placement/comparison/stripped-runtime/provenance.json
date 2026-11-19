@@ -1,0 +1,17 @@
+{
+  "base_commit": "44bec98d78445dab3a12af5badcc985e7ce21baf",
+  "input": "/usr/bin/true",
+  "sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+  "dpkg_owner": "coreutils: /usr/bin/true",
+  "dpkg_package_version_architecture": "coreutils 9.4-3ubuntu6.3 arm64",
+  "source_election": "Fixed minimal system executable previously rejected in Useful313 role election with unique SYMTAB missing; elected before this native result.",
+  "tool_source_commit": "ce64dc3b741ade614bc5037676c8dd1ff705bb61",
+  "tool_sha256": "025b242ae50cf413cc510885188f7ea2c6bd814891b72fd4708bb7d2a2b91b57",
+  "native_permission": "Explicit root assignment permits safe package path editing in temporary copies and native before/after.",
+  "native_environment": {
+    "PATH": "/usr/bin:/bin",
+    "LANG": "C",
+    "LC_ALL": "C"
+  },
+  "boundary": "No input executed from Nix, no hostile/mutated alias inputs, no original mutation. No general stripped admission theorem or loader equivalence inferred."
+}

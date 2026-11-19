@@ -1,0 +1,625 @@
+{
+  "source_pin": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+  "tool_pin": "025b242ae50cf413cc510885188f7ea2c6bd814891b72fd4708bb7d2a2b91b57",
+  "tool_source_commit": "ce64dc3b741ade614bc5037676c8dd1ff705bb61",
+  "host_machine": "aarch64",
+  "request": {
+    "operation": "set-rpath",
+    "value": "/tmp/patchelf-stripped-true-runtime/empty-library-directory",
+    "expected_tag": "DT_RUNPATH29"
+  },
+  "source": {
+    "sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+    "bytes": 67792,
+    "elf_type": 3,
+    "machine": 183,
+    "programs": [
+      {
+        "kind": 6,
+        "flags": 4,
+        "offset": 64,
+        "address": 64,
+        "physical": 64,
+        "filesz": 504,
+        "memsz": 504,
+        "align": 8,
+        "index": 0
+      },
+      {
+        "kind": 3,
+        "flags": 4,
+        "offset": 568,
+        "address": 568,
+        "physical": 568,
+        "filesz": 27,
+        "memsz": 27,
+        "align": 1,
+        "index": 1
+      },
+      {
+        "kind": 1,
+        "flags": 5,
+        "offset": 0,
+        "address": 0,
+        "physical": 0,
+        "filesz": 17148,
+        "memsz": 17148,
+        "align": 65536,
+        "index": 2
+      },
+      {
+        "kind": 1,
+        "flags": 6,
+        "offset": 64592,
+        "address": 130128,
+        "physical": 130128,
+        "filesz": 1080,
+        "memsz": 1096,
+        "align": 65536,
+        "index": 3
+      },
+      {
+        "kind": 2,
+        "flags": 6,
+        "offset": 64608,
+        "address": 130144,
+        "physical": 130144,
+        "filesz": 512,
+        "memsz": 512,
+        "align": 8,
+        "index": 4
+      },
+      {
+        "kind": 4,
+        "flags": 4,
+        "offset": 596,
+        "address": 596,
+        "physical": 596,
+        "filesz": 68,
+        "memsz": 68,
+        "align": 4,
+        "index": 5
+      },
+      {
+        "kind": 1685382480,
+        "flags": 4,
+        "offset": 16320,
+        "address": 16320,
+        "physical": 16320,
+        "filesz": 132,
+        "memsz": 132,
+        "align": 4,
+        "index": 6
+      },
+      {
+        "kind": 1685382481,
+        "flags": 6,
+        "offset": 0,
+        "address": 0,
+        "physical": 0,
+        "filesz": 0,
+        "memsz": 0,
+        "align": 16,
+        "index": 7
+      },
+      {
+        "kind": 1685382482,
+        "flags": 4,
+        "offset": 64592,
+        "address": 130128,
+        "physical": 130128,
+        "filesz": 944,
+        "memsz": 944,
+        "align": 1,
+        "index": 8
+      }
+    ],
+    "PT_DYNAMIC": {
+      "kind": 2,
+      "flags": 6,
+      "offset": 64608,
+      "address": 130144,
+      "physical": 130144,
+      "filesz": 512,
+      "memsz": 512,
+      "align": 8,
+      "index": 4
+    },
+    "dynamic_mapping": {
+      "load_index": 3,
+      "offset": 64608
+    },
+    "dynamic_through_first_NULL": [
+      [
+        1,
+        486
+      ],
+      [
+        1,
+        496
+      ],
+      [
+        12,
+        4200
+      ],
+      [
+        13,
+        14108
+      ],
+      [
+        25,
+        130128
+      ],
+      [
+        27,
+        8
+      ],
+      [
+        26,
+        130136
+      ],
+      [
+        28,
+        8
+      ],
+      [
+        1879047925,
+        664
+      ],
+      [
+        5,
+        1896
+      ],
+      [
+        6,
+        696
+      ],
+      [
+        10,
+        609
+      ],
+      [
+        11,
+        24
+      ],
+      [
+        21,
+        0
+      ],
+      [
+        3,
+        130656
+      ],
+      [
+        2,
+        912
+      ],
+      [
+        20,
+        7
+      ],
+      [
+        23,
+        3288
+      ],
+      [
+        7,
+        2688
+      ],
+      [
+        8,
+        600
+      ],
+      [
+        9,
+        24
+      ],
+      [
+        30,
+        8
+      ],
+      [
+        1879048187,
+        134217729
+      ],
+      [
+        1879048190,
+        2608
+      ],
+      [
+        1879048191,
+        2
+      ],
+      [
+        1879048176,
+        2506
+      ],
+      [
+        1879048185,
+        16
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "DT_PLTGOT": 130656,
+    "got_mapping": {
+      "load_index": 3,
+      "offset": 65120
+    },
+    "got_first_three_file_words": [
+      0,
+      0,
+      0
+    ],
+    "got0_equals_PT_DYNAMIC_address": false,
+    "got_first24_in_RELRO": true,
+    "needed": [
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "paths": [],
+    "section_cross_check": {
+      "SHT_SYMTAB_count": 0,
+      "SHT_DYNSYM_count": 1,
+      "dynamic": [
+        [
+          ".dynamic",
+          130144,
+          64608,
+          512
+        ]
+      ],
+      "got": [
+        [
+          ".got",
+          130656,
+          65120,
+          416
+        ]
+      ]
+    }
+  },
+  "edit": {
+    "command": [
+      "/tmp/patchelf-final-functional-3uZLx1lf/successor/patchelf-ce64dc3b741ade614bc5037676c8dd1ff705bb61",
+      "--set-rpath",
+      "/tmp/patchelf-stripped-true-runtime/empty-library-directory",
+      "/tmp/patchelf-stripped-true-runtime/edited-true"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "target": {
+    "sha256": "62b5af4ca84c2854293e247ff638cee3a11544b68fa13fa617bebf2986f1c107",
+    "bytes": 67792,
+    "elf_type": 3,
+    "machine": 183,
+    "programs": [
+      {
+        "kind": 6,
+        "flags": 4,
+        "offset": 64,
+        "address": 64,
+        "physical": 64,
+        "filesz": 504,
+        "memsz": 504,
+        "align": 8,
+        "index": 0
+      },
+      {
+        "kind": 3,
+        "flags": 4,
+        "offset": 568,
+        "address": 568,
+        "physical": 568,
+        "filesz": 27,
+        "memsz": 27,
+        "align": 1,
+        "index": 1
+      },
+      {
+        "kind": 1,
+        "flags": 5,
+        "offset": 0,
+        "address": 0,
+        "physical": 0,
+        "filesz": 17817,
+        "memsz": 17817,
+        "align": 65536,
+        "index": 2
+      },
+      {
+        "kind": 1,
+        "flags": 6,
+        "offset": 64592,
+        "address": 130128,
+        "physical": 130128,
+        "filesz": 1080,
+        "memsz": 1096,
+        "align": 65536,
+        "index": 3
+      },
+      {
+        "kind": 2,
+        "flags": 6,
+        "offset": 64608,
+        "address": 130144,
+        "physical": 130144,
+        "filesz": 512,
+        "memsz": 512,
+        "align": 8,
+        "index": 4
+      },
+      {
+        "kind": 4,
+        "flags": 4,
+        "offset": 596,
+        "address": 596,
+        "physical": 596,
+        "filesz": 68,
+        "memsz": 68,
+        "align": 4,
+        "index": 5
+      },
+      {
+        "kind": 1685382480,
+        "flags": 4,
+        "offset": 16320,
+        "address": 16320,
+        "physical": 16320,
+        "filesz": 132,
+        "memsz": 132,
+        "align": 4,
+        "index": 6
+      },
+      {
+        "kind": 1685382481,
+        "flags": 6,
+        "offset": 0,
+        "address": 0,
+        "physical": 0,
+        "filesz": 0,
+        "memsz": 0,
+        "align": 16,
+        "index": 7
+      },
+      {
+        "kind": 1685382482,
+        "flags": 4,
+        "offset": 64592,
+        "address": 130128,
+        "physical": 130128,
+        "filesz": 944,
+        "memsz": 944,
+        "align": 1,
+        "index": 8
+      }
+    ],
+    "PT_DYNAMIC": {
+      "kind": 2,
+      "flags": 6,
+      "offset": 64608,
+      "address": 130144,
+      "physical": 130144,
+      "filesz": 512,
+      "memsz": 512,
+      "align": 8,
+      "index": 4
+    },
+    "dynamic_mapping": {
+      "load_index": 3,
+      "offset": 64608
+    },
+    "dynamic_through_first_NULL": [
+      [
+        1,
+        486
+      ],
+      [
+        1,
+        496
+      ],
+      [
+        12,
+        4200
+      ],
+      [
+        13,
+        14108
+      ],
+      [
+        25,
+        130128
+      ],
+      [
+        27,
+        8
+      ],
+      [
+        26,
+        130136
+      ],
+      [
+        28,
+        8
+      ],
+      [
+        1879047925,
+        664
+      ],
+      [
+        5,
+        17148
+      ],
+      [
+        6,
+        696
+      ],
+      [
+        10,
+        669
+      ],
+      [
+        11,
+        24
+      ],
+      [
+        21,
+        0
+      ],
+      [
+        3,
+        130656
+      ],
+      [
+        2,
+        912
+      ],
+      [
+        20,
+        7
+      ],
+      [
+        23,
+        3288
+      ],
+      [
+        7,
+        2688
+      ],
+      [
+        8,
+        600
+      ],
+      [
+        9,
+        24
+      ],
+      [
+        30,
+        8
+      ],
+      [
+        1879048187,
+        134217729
+      ],
+      [
+        1879048190,
+        2608
+      ],
+      [
+        1879048191,
+        2
+      ],
+      [
+        1879048176,
+        2506
+      ],
+      [
+        1879048185,
+        16
+      ],
+      [
+        29,
+        609
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "DT_PLTGOT": 130656,
+    "got_mapping": {
+      "load_index": 3,
+      "offset": 65120
+    },
+    "got_first_three_file_words": [
+      0,
+      0,
+      0
+    ],
+    "got0_equals_PT_DYNAMIC_address": false,
+    "got_first24_in_RELRO": true,
+    "needed": [
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "paths": [
+      [
+        29,
+        "/tmp/patchelf-stripped-true-runtime/empty-library-directory"
+      ]
+    ],
+    "section_cross_check": {
+      "SHT_SYMTAB_count": 0,
+      "SHT_DYNSYM_count": 1,
+      "dynamic": [
+        [
+          ".dynamic",
+          130144,
+          64608,
+          512
+        ]
+      ],
+      "got": [
+        [
+          ".got",
+          130656,
+          65120,
+          416
+        ]
+      ]
+    }
+  },
+  "native": [
+    {
+      "args": [],
+      "before": {
+        "command": [
+          "/tmp/patchelf-stripped-true-runtime/original-true"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "after": {
+        "command": [
+          "/tmp/patchelf-stripped-true-runtime/edited-true"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "equal": true
+    },
+    {
+      "args": [
+        "--version"
+      ],
+      "before": {
+        "command": [
+          "/tmp/patchelf-stripped-true-runtime/original-true",
+          "--version"
+        ],
+        "exit": 0,
+        "stdout": "true (GNU coreutils) 9.4\nCopyright (C) 2023 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by Jim Meyering.\n",
+        "stderr": ""
+      },
+      "after": {
+        "command": [
+          "/tmp/patchelf-stripped-true-runtime/edited-true",
+          "--version"
+        ],
+        "exit": 0,
+        "stdout": "true (GNU coreutils) 9.4\nCopyright (C) 2023 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by Jim Meyering.\n",
+        "stderr": ""
+      },
+      "equal": true
+    }
+  ],
+  "original_unchanged": true,
+  "limits": "One fixed known benign true input and request. Finite native tests, not universal ABI/loader proof or Lean useful admission. Runtime role observations are Python byte decoding; SHT is cross-check only. No GOT[0]=_DYNAMIC premise."
+}
