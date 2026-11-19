@@ -1,0 +1,42 @@
+{
+  "status": "pass",
+  "cases": [
+    {
+      "label": "corrected-ordinary-readers",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-apt-string-retention-rra9vasr/AptRetainedReaders.lean",
+        "/usr/bin/apt",
+        "/tmp/patchelf-apt-string-retention-rra9vasr/apt-admitted-output.elf"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "wall_seconds": 2.1572553029982373,
+      "stdout": "actualBoundary=ok;symbols=55;needRecords=6;defRecords=0\nchangedSelectedSymbolNames=0\nsufficientAllGNUQueryEqualityCertificate=true\nsourceGNUCertification=selected GNU table invalid\nsymbolCells=true;versionNeeds=true;versionDefinitions=true;sysv=true;gnu=true;GNURoleMeanings=true\nwholeSuffixTraceChangedByteOccurrences=605;firstNULFootprintChangedByteOccurrences=0;fullSuffixSupportsEqual=true\nindex=0;source=(some []);target=(some []);same=true\nindex=56;source=(some [109, 101, 109, 99, 112, 121]);target=(some [109, 101, 109, 99, 112, 121]);same=true\nindex=57;source=(some [101, 109, 99, 112, 121]);target=(some [101, 109, 99, 112, 121]);same=true\nindex=1659;source=(some []);target=(some []);same=true\nindex=1661;source=(some []);target=(some []);same=true\nindex=1691;source=(some []);target=(some [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98]);same=false\nindex=1702;source=(some []);target=(some []);same=true\nindex=1703;source=none;target=none;same=true\n",
+      "stderr": ""
+    },
+    {
+      "label": "corrected-alias-readers",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-apt-string-retention-rra9vasr/AptRetainedReaders.lean",
+        "/tmp/patchelf-apt-string-retention-rra9vasr/apt-nonzero-empty-st-name.elf",
+        "/tmp/patchelf-apt-string-retention-rra9vasr/apt-nonzero-empty-st-name-output.elf"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "wall_seconds": 3.314937922055833,
+      "stdout": "actualBoundary=ok;symbols=55;needRecords=6;defRecords=0\nchangedSelectedSymbolNames=1\nsufficientAllGNUQueryEqualityCertificate=false\nsourceGNUCertification=selected GNU table invalid\nsymbolCells=false;versionNeeds=true;versionDefinitions=true;sysv=true;gnu=true;GNURoleMeanings=false\nwholeSuffixTraceChangedByteOccurrences=605;firstNULFootprintChangedByteOccurrences=1;fullSuffixSupportsEqual=true\nindex=0;source=(some []);target=(some []);same=true\nindex=56;source=(some [109, 101, 109, 99, 112, 121]);target=(some [109, 101, 109, 99, 112, 121]);same=true\nindex=57;source=(some [101, 109, 99, 112, 121]);target=(some [101, 109, 99, 112, 121]);same=true\nindex=1659;source=(some []);target=(some []);same=true\nindex=1661;source=(some []);target=(some []);same=true\nindex=1691;source=(some []);target=(some [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98]);same=false\nindex=1702;source=(some []);target=(some []);same=true\nindex=1703;source=none;target=none;same=true\n",
+      "stderr": "uncaught exception: retained observation changed\n"
+    }
+  ],
+  "scope": "Corrected names distinguish sufficient GNU equality certificate from extensional inequality; byte-occurrence counts from changed overread support are not changed-name counts."
+}

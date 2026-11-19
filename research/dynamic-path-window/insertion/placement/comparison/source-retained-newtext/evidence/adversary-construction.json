@@ -1,0 +1,11 @@
+{
+  "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+  "adversary_sha256": "2d272ea758cb49806d417877ffb51a87b3d877158f5a22c848f44ae8849f13a7",
+  "only_changed_field": {
+    "file_offset": 768,
+    "width": 4,
+    "source_name_index": 56,
+    "adversarial_name_index": 1691
+  },
+  "meaning": "Actual selected DYNSYM cell3 name points to valid zero byte inside unchanged DT_STRSZ; numeric nonzero empty name, not NoName. No native execution."
+}

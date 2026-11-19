@@ -1,0 +1,122 @@
+{
+  "status": "owner-passed-independent-binding-review-pending",
+  "modules": {
+    "SelectedCellTextRetention": {
+      "source": "/tmp/patchelf-apt-string-retention-rra9vasr/SelectedCellTextRetention-dhuv1o3_/SelectedCellTextRetention.lean",
+      "source_sha256": "dd9c3e82dff5a50257f5a4d46d24a36b36e1d674073033dff5a99a6c88363f7c",
+      "record": "/tmp/patchelf-apt-string-retention-rra9vasr/SelectedCellTextRetention-dhuv1o3_/record.json",
+      "record_sha256": "eb61520dff45067ecabeef3da6bfbbefc8d870da8e50240251b9d9393aa28efb",
+      "artifact": "/tmp/patchelf-apt-string-retention-rra9vasr/SelectedCellTextRetention-dhuv1o3_/SelectedCellTextRetention.olean",
+      "artifact_sha256": "6ea84f873222f938c8c9ccf0b17b3256fe646b04f0be815e41ca6d4cc4e7c474",
+      "physical": 62,
+      "nonblank": 61,
+      "owned": 9,
+      "imports": [
+        "RuntimePoolText",
+        "SymbolCells",
+        "Mathlib.Data.List.Forall2"
+      ]
+    },
+    "SourceRetainedNewText": {
+      "source": "/tmp/patchelf-apt-string-retention-rra9vasr/SourceRetainedNewText-qfcrdp5j/SourceRetainedNewText.lean",
+      "source_sha256": "15eb75e8020f1e59d9ac03595d0a70da2ac7348f63468abdfe3ca1cab10237ca",
+      "record": "/tmp/patchelf-apt-string-retention-rra9vasr/SourceRetainedNewText-qfcrdp5j/record.json",
+      "record_sha256": "4d0de54f43f53aaf0c32af790a6465f245e3c5b7194e9802edb588ec5d478800",
+      "artifact": "/tmp/patchelf-apt-string-retention-rra9vasr/SourceRetainedNewText-qfcrdp5j/SourceRetainedNewText.olean",
+      "artifact_sha256": "35d8345e93debf7a0894348c75a4584bad9e1f877eb44b779a715eef20369271",
+      "physical": 66,
+      "nonblank": 59,
+      "owned": 7,
+      "imports": [
+        "RuntimeNewText",
+        "SelectedCellTextRetention",
+        "DirectBoundary"
+      ]
+    },
+    "SourceRetainedUseful": {
+      "source": "/tmp/patchelf-apt-string-retention-rra9vasr/final-core-ctqhnuki/SourceRetainedUseful-5gujf6ee/SourceRetainedUseful.lean",
+      "source_sha256": "f4505cf45277803eecda25110825fc6d5b07a95ef8bc22f0ce24f0f38b45028a",
+      "record": "/tmp/patchelf-apt-string-retention-rra9vasr/final-core-ctqhnuki/SourceRetainedUseful-5gujf6ee/record.json",
+      "record_sha256": "106693a2006714eb33e1e0ed07e6116b94de2088b23d37113a9343b0ad64a986",
+      "artifact": "/tmp/patchelf-apt-string-retention-rra9vasr/final-core-ctqhnuki/SourceRetainedUseful-5gujf6ee/SourceRetainedUseful.olean",
+      "artifact_sha256": "ab7cc481c03ebacb6ab56b603ff263f6c4c0744c868c5b588e2ed0d414134815",
+      "physical": 24,
+      "nonblank": 23,
+      "owned": 2,
+      "imports": [
+        "SourceRetainedNewText",
+        "RuntimeNewTextSuccess"
+      ]
+    },
+    "RetainedGNUQueries": {
+      "source": "/tmp/patchelf-apt-string-retention-rra9vasr/RetainedGNUQueries-khdrpk9y/RetainedGNUQueries.lean",
+      "source_sha256": "bffb78a751d4a4eb10d81d446b43b95aa5cf191cd14b86688429de9a2326be05",
+      "record": "/tmp/patchelf-apt-string-retention-rra9vasr/RetainedGNUQueries-khdrpk9y/record.json",
+      "record_sha256": "e4d6b6795426023bcede44cdb26c1220fec47e132bb113ce2e20af11d4d02419",
+      "artifact": "/tmp/patchelf-apt-string-retention-rra9vasr/RetainedGNUQueries-khdrpk9y/RetainedGNUQueries.olean",
+      "artifact_sha256": "0cf0927a9f5bf5934399df61371741c3f3e96b71d4a081e32eadb1f6074090f6",
+      "physical": 17,
+      "nonblank": 16,
+      "owned": 7,
+      "imports": [
+        "GNURoleQuery"
+      ]
+    },
+    "RetainedNewTextMain": {
+      "source": "/tmp/patchelf-apt-string-retention-rra9vasr/RetainedNewTextMain-42c9_ycj/RetainedNewTextMain.lean",
+      "source_sha256": "1b6cce8954a4d72ae9da7bbd69c90c1a3890f9696311096543e95cdcd8aff844",
+      "record": "/tmp/patchelf-apt-string-retention-rra9vasr/RetainedNewTextMain-42c9_ycj/record.json",
+      "record_sha256": "e78dada5af8ec270776474a7c7fa89d3fd39a43c2190949dacf0c8b55667645e",
+      "artifact": "/tmp/patchelf-apt-string-retention-rra9vasr/RetainedNewTextMain-42c9_ycj/RetainedNewTextMain.olean",
+      "artifact_sha256": "b57aac30597e8d0046a209d73b9a39cb64cff3e215929f9a0d65a26206ef0e5f",
+      "physical": 12,
+      "nonblank": 11,
+      "owned": 5,
+      "imports": [
+        "SourceRetainedNewText"
+      ]
+    },
+    "AptRetainedReaders": {
+      "source": "/tmp/patchelf-apt-string-retention-rra9vasr/AptRetainedReaders-0ybva0tc/AptRetainedReaders.lean",
+      "source_sha256": "3561f8b7cadf76e97466fdd2fbe9c3fd8afbbf81a7e5d84510984768fa66d799",
+      "record": "/tmp/patchelf-apt-string-retention-rra9vasr/AptRetainedReaders-0ybva0tc/record.json",
+      "record_sha256": "2c3a44e0cd12c15c8676a8ab7e147e7f7973012b4c67522a26d31188edfac237",
+      "artifact": "/tmp/patchelf-apt-string-retention-rra9vasr/AptRetainedReaders-0ybva0tc/AptRetainedReaders.olean",
+      "artifact_sha256": "1cf15df35d261f3d0958afc545dc00166730fe4a5ff747a160277b6ca62c6903",
+      "physical": 60,
+      "nonblank": 58,
+      "owned": 21,
+      "imports": [
+        "DirectBoundary",
+        "RetainedGNUQueries"
+      ]
+    }
+  },
+  "total": {
+    "physical": 241,
+    "nonblank": 228,
+    "owned": 51
+  },
+  "roles": {
+    "source_admission_runtime": [
+      "SourceRetainedNewText"
+    ],
+    "actual_stronger_cli": [
+      "RetainedNewTextMain"
+    ],
+    "generic_and_integrated_proofs": [
+      "SelectedCellTextRetention",
+      "SourceRetainedUseful",
+      "RetainedGNUQueries"
+    ],
+    "finite_actual_reader_control": [
+      "AptRetainedReaders"
+    ]
+  },
+  "low_authority": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/final-source-handoff.json",
+  "need_views": {
+    "SharedDocument": "e67acca99c09a5e5a98e974d33cbea3e836216818cdc419742bfefa4d8801a96",
+    "SharedVersionFormat": "515c44482c243cfc464cca157738f4e4c72a0b8628fe841b5db0f08376d39f4c",
+    "reason": "Actual decodeBoth uses identical pool and requires structural equality of runtime/section NeedRecord lists, including raw coordinates/indices; one stored versions list covers both in THIS pinned cut."
+  }
+}

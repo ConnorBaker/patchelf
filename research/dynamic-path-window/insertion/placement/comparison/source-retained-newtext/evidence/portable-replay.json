@@ -1,0 +1,115 @@
+{
+  "status": "pass",
+  "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+  "cases": [
+    {
+      "label": "ordinary-strong",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/source-retained-newtext/sources/RetainedNewTextMain.lean",
+        "/usr/bin/apt",
+        "/tmp/patchelf-apt-string-retention-rra9vasr/portable-replay/ordinary.elf",
+        "$ORIGIN/lib"
+      ],
+      "exit": 0,
+      "seconds": 1.4170249479357153,
+      "stdout": "source-elected-retained-admission=ok;actual-low-set=ok\n",
+      "stderr": ""
+    },
+    {
+      "label": "ordinary-low",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-runtime-newtext-kh61hojd/source/NewTextMain.lean",
+        "/usr/bin/apt",
+        "/tmp/patchelf-apt-string-retention-rra9vasr/portable-replay/ordinary-low.elf",
+        "$ORIGIN/lib"
+      ],
+      "exit": 0,
+      "seconds": 1.3167580059962347,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "alias-low",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-runtime-newtext-kh61hojd/source/NewTextMain.lean",
+        "/tmp/patchelf-apt-string-retention-rra9vasr/portable-replay/nonzero-empty-name.elf",
+        "/tmp/patchelf-apt-string-retention-rra9vasr/portable-replay/alias-low.elf",
+        "$ORIGIN/lib"
+      ],
+      "exit": 0,
+      "seconds": 1.2667701119789854,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "alias-strong",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/source-retained-newtext/sources/RetainedNewTextMain.lean",
+        "/tmp/patchelf-apt-string-retention-rra9vasr/portable-replay/nonzero-empty-name.elf",
+        "/tmp/patchelf-apt-string-retention-rra9vasr/portable-replay/alias-refused.elf",
+        "$ORIGIN/lib"
+      ],
+      "exit": 1,
+      "seconds": 1.3167164210462943,
+      "stdout": "",
+      "stderr": "uncaught exception: retained elected name aliases new write\n"
+    },
+    {
+      "label": "ordinary-readers",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/source-retained-newtext/sources/AptRetainedReaders.lean",
+        "/usr/bin/apt",
+        "/tmp/patchelf-apt-string-retention-rra9vasr/portable-replay/ordinary.elf"
+      ],
+      "exit": 0,
+      "seconds": 1.818877152982168,
+      "stdout": "actualBoundary=ok;symbols=55;needRecords=6;defRecords=0\nchangedSelectedSymbolNames=0\nsufficientAllGNUQueryEqualityCertificate=true\nsourceGNUCertification=selected GNU table invalid\nsymbolCells=true;versionNeeds=true;versionDefinitions=true;sysv=true;gnu=true;GNURoleMeanings=true\nwholeSuffixTraceChangedByteOccurrences=605;firstNULFootprintChangedByteOccurrences=0;fullSuffixSupportsEqual=true\nindex=0;source=(some []);target=(some []);same=true\nindex=56;source=(some [109, 101, 109, 99, 112, 121]);target=(some [109, 101, 109, 99, 112, 121]);same=true\nindex=57;source=(some [101, 109, 99, 112, 121]);target=(some [101, 109, 99, 112, 121]);same=true\nindex=1659;source=(some []);target=(some []);same=true\nindex=1661;source=(some []);target=(some []);same=true\nindex=1691;source=(some []);target=(some [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98]);same=false\nindex=1702;source=(some []);target=(some []);same=true\nindex=1703;source=none;target=none;same=true\n",
+      "stderr": ""
+    },
+    {
+      "label": "alias-readers",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/source-retained-newtext/sources/AptRetainedReaders.lean",
+        "/tmp/patchelf-apt-string-retention-rra9vasr/portable-replay/nonzero-empty-name.elf",
+        "/tmp/patchelf-apt-string-retention-rra9vasr/portable-replay/alias-low.elf"
+      ],
+      "exit": 1,
+      "seconds": 1.519143154961057,
+      "stdout": "actualBoundary=ok;symbols=55;needRecords=6;defRecords=0\nchangedSelectedSymbolNames=1\nsufficientAllGNUQueryEqualityCertificate=false\nsourceGNUCertification=selected GNU table invalid\nsymbolCells=false;versionNeeds=true;versionDefinitions=true;sysv=true;gnu=true;GNURoleMeanings=false\nwholeSuffixTraceChangedByteOccurrences=605;firstNULFootprintChangedByteOccurrences=1;fullSuffixSupportsEqual=true\nindex=0;source=(some []);target=(some []);same=true\nindex=56;source=(some [109, 101, 109, 99, 112, 121]);target=(some [109, 101, 109, 99, 112, 121]);same=true\nindex=57;source=(some [101, 109, 99, 112, 121]);target=(some [101, 109, 99, 112, 121]);same=true\nindex=1659;source=(some []);target=(some []);same=true\nindex=1661;source=(some []);target=(some []);same=true\nindex=1691;source=(some []);target=(some [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98]);same=false\nindex=1702;source=(some []);target=(some []);same=true\nindex=1703;source=none;target=none;same=true\n",
+      "stderr": "uncaught exception: retained observation changed\n"
+    }
+  ],
+  "target_sha256": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886",
+  "alias_sha256": "2d272ea758cb49806d417877ffb51a87b3d877158f5a22c848f44ae8849f13a7",
+  "scope": "Finite actual readers; alias certificate failure does not prove GNU lookup inequality."
+}

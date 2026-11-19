@@ -1,0 +1,122 @@
+{
+  "status": "owner-and-independent-six-leaf-strict-compilation-plus-two-portable-replays-pass",
+  "modules": {
+    "SelectedCellTextRetention": {
+      "source_sha256": "dd9c3e82dff5a50257f5a4d46d24a36b36e1d674073033dff5a99a6c88363f7c",
+      "physical": 62,
+      "nonblank": 61,
+      "owned": 9,
+      "imports": [
+        "RuntimePoolText",
+        "SymbolCells",
+        "Mathlib.Data.List.Forall2"
+      ]
+    },
+    "SourceRetainedNewText": {
+      "source_sha256": "15eb75e8020f1e59d9ac03595d0a70da2ac7348f63468abdfe3ca1cab10237ca",
+      "physical": 66,
+      "nonblank": 59,
+      "owned": 7,
+      "imports": [
+        "RuntimeNewText",
+        "SelectedCellTextRetention",
+        "DirectBoundary"
+      ]
+    },
+    "SourceRetainedUseful": {
+      "source_sha256": "f4505cf45277803eecda25110825fc6d5b07a95ef8bc22f0ce24f0f38b45028a",
+      "physical": 24,
+      "nonblank": 23,
+      "owned": 2,
+      "imports": [
+        "SourceRetainedNewText",
+        "RuntimeNewTextSuccess"
+      ]
+    },
+    "RetainedGNUQueries": {
+      "source_sha256": "bffb78a751d4a4eb10d81d446b43b95aa5cf191cd14b86688429de9a2326be05",
+      "physical": 17,
+      "nonblank": 16,
+      "owned": 7,
+      "imports": [
+        "GNURoleQuery"
+      ]
+    },
+    "RetainedNewTextMain": {
+      "source_sha256": "1b6cce8954a4d72ae9da7bbd69c90c1a3890f9696311096543e95cdcd8aff844",
+      "physical": 12,
+      "nonblank": 11,
+      "owned": 5,
+      "imports": [
+        "SourceRetainedNewText"
+      ]
+    },
+    "AptRetainedReaders": {
+      "source_sha256": "3561f8b7cadf76e97466fdd2fbe9c3fd8afbbf81a7e5d84510984768fa66d799",
+      "physical": 60,
+      "nonblank": 58,
+      "owned": 21,
+      "imports": [
+        "DirectBoundary",
+        "RetainedGNUQueries"
+      ]
+    }
+  },
+  "total": {
+    "physical": 241,
+    "nonblank": 228,
+    "owned": 51
+  },
+  "roles": {
+    "source_admission_runtime": [
+      "SourceRetainedNewText"
+    ],
+    "actual_stronger_cli": [
+      "RetainedNewTextMain"
+    ],
+    "generic_and_integrated_proofs": [
+      "SelectedCellTextRetention",
+      "SourceRetainedUseful",
+      "RetainedGNUQueries"
+    ],
+    "finite_actual_reader_control": [
+      "AptRetainedReaders"
+    ]
+  },
+  "exclusions": [
+    "Low actual writer/core dependencies, unchanged313 source/import cones, Python support and retained failed attempts are not included in six-leaf totals."
+  ],
+  "retirement_credit": 0,
+  "support": {
+    "replay.py": {
+      "sha256": "30e06edc04ad564804fe4a3e343e6630abc5944ba34f98a02262e852ddb86c5c",
+      "physical": 45,
+      "nonblank": 45,
+      "bytes": 3354,
+      "status": "portable replay six cases passed"
+    },
+    "audit-origins.py": {
+      "sha256": "76b87ed7ddb2a1ef729f0c0aabf9b13b5b02b972355ab8dceb3164e7cb448523",
+      "physical": 50,
+      "nonblank": 50,
+      "bytes": 5371,
+      "status": "independent raw origin evidence, actual decoder separate"
+    }
+  },
+  "reused_support": {
+    "build.py": {
+      "sha256": "c8cff0a1b4978bf5eb962fb14a0fb5dec7020386fad426cabc98008ba49a7c81",
+      "physical": 26,
+      "nonblank": 26,
+      "bytes": 2822,
+      "attribution": "unchanged reused published useful-public-insertion helper, not new authored code"
+    },
+    "source-reverse.py": {
+      "sha256": "2c3ba6881759b8868ed0181b30d61ea3efda5a2a204f65f7d8a2bbe1e9c4697c",
+      "physical": 106,
+      "nonblank": 106,
+      "bytes": 7828,
+      "attribution": "unchanged reused published useful-public-insertion helper, not new authored code"
+    }
+  }
+}
