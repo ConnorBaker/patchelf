@@ -46,6 +46,22 @@ def remove (input : ByteArray) (e : ElfFile) : Except String ByteArray := do
   if noteOff + noteSize > input.size || phoff + e.phdrs.size * 56 > input.size ||
       shoff + e.sections.size * 64 > input.size then
     throw "resolution cache tables out of bounds"
+  -- GROUP membership words and extended symbol indices are additional raw
+  -- section-index consumers. Until their payload transport is implemented,
+  -- reject only tables containing an ordinary reference affected by this drop.
+  -- The leading GROUP word is flags, not a section index.
+  for owner in e.sections do
+    let kind := owner.type.raw
+    if kind != 17 && kind != 18 then continue
+    let off := owner.offset.val
+    let size := owner.encodedSize
+    if size % 4 != 0 || off + size > input.size then
+      throw "cache removal requires whole bounded section-index words"
+    let start := if kind == 17 then 1 else 0
+    for i in [start:size / 4] do
+      let index := (readU32 input (off + i * 4)).toNat
+      if noteIdx ≤ index && index < e.sections.size then
+        throw "cache removal requires GROUP or extended symbol section-index transport"
   let mut phdrs : Array ByteArray := #[]
   for i in [:e.phdrs.size] do
     let row := input.extract (phoff + i * 56) (phoff + (i + 1) * 56)
