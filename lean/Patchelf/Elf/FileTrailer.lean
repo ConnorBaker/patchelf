@@ -1,10 +1,23 @@
 module
 
+import all Std.Data.ByteSlice
+
 public import Patchelf.Elf.Parser
 
 @[expose] public section
 
 namespace Patchelf.Elf.FileTrailer
+
+/-- Whole-file equality uses Lean's native read-only slice comparison in compiled clients. -/
+@[implicit_reducible] def imageBEq : BEq ByteArray :=
+  ⟨fun a b => (ByteSlice.ofByteArray a).beq (ByteSlice.ofByteArray b)⟩
+
+@[csimp] theorem byteArray_instBEq_eq : ByteArray.instBEq = imageBEq := by
+  apply congrArg BEq.mk
+  funext a b
+  change (a == b) = _
+  simp [ByteSlice.beq, ByteSlice.toByteArray, ByteSlice.ofByteArray,
+    ByteSlice.size, ByteSlice.start, ByteSlice.stop, ByteSlice.byteArray]
 
 /-- A nonempty half-open range of actual file bytes. -/
 structure Interval where
