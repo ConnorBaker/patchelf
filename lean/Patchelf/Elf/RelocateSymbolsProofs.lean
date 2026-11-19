@@ -5,6 +5,35 @@ public import Patchelf.Elf.SectionOps
 namespace Patchelf.Elf.RelocateSymbols
 open Layout ElfFile
 
+/-- A defined, allocated non-TLS symbol keeps its section occurrence and
+    displacement when that occurrence moves. The width bound excludes wire wrap. -/
+theorem normal_referent {before after : ElfFile} {names : Option StringTable} (s : Symbol) (old moved : Patchelf.Elf.Section)
+    (positive : 0 < s.st_shndx.toNat) (ordinary : s.st_shndx.toNat < 0xff00)
+    (notTLS : s.st_info.toNat % 16 ≠ 6)
+    (src : before.sections[s.st_shndx.toNat]? = some old)
+    (dst : after.sections[s.st_shndx.toNat]? = some moved)
+    (allocated : old.flags &&& 2 ≠ 0) (changed : old.addr ≠ moved.addr)
+    (owned : (s.st_info.toNat % 16 = 3 ∧ s.st_value.toNat = old.addr.val) ∨
+      (old.addr.val ≤ s.st_value.toNat ∧ s.st_value.toNat < old.addr.val + old.shdrSize))
+    (fits : moved.addr.val + (s.st_value.toNat-old.addr.val) < 2^64)
+    (extent : s.st_value.toNat-old.addr.val + s.st_size.toNat ≤ moved.shdrSize) :
+    (value before after names s).toNat = moved.addr.val + (s.st_value.toNat-old.addr.val) ∧
+    (value before after names s).toNat + s.st_size.toNat ≤ moved.addr.val + moved.shdrSize := by
+  have exactValue : (value before after names s).toNat = moved.addr.val + (s.st_value.toNat-old.addr.val) := by
+    simp [value,positive,ordinary,notTLS,src,dst,allocated,changed,owned,Nat.mod_eq_of_lt fits]
+  exact ⟨exactValue,by omega⟩
+
+/-- The absolute OBJECT symbol named _DYNAMIC follows the selected dynamic
+    section only when its linked string table and original value identify it. -/
+theorem absolute_dynamic {before after : ElfFile} {names : Option StringTable} (s : Symbol) (i : Nat) (old moved : Patchelf.Elf.Section)
+    (abs : s.st_shndx = 0xfff1) (obj : s.st_info.toNat % 16 = 1)
+    (linked : names.bind (fun st : StringTable => st.lookup s.st_name.toNat) = some "_DYNAMIC".toUTF8)
+    (idx : before.dynamicIdx = some i) (src : before.sections[i]? = some old)
+    (dst : after.sections[i]? = some moved) (addressEq : s.st_value.toNat = old.addr.val)
+    (fits : moved.addr.val < 2^64) : (value before after names s).toNat = moved.addr.val := by
+  unfold value
+  simp [abs,obj,linked,idx,src,dst,addressEq,Nat.mod_eq_of_lt fits]
+
 /-- Each record's name, info, visibility, section index and size keep their exact bytes. -/
 theorem bytes_nonvalue {input : ByteArray} (i : Nat) (hi : i < input.size)
     (outside : i % 24 < 8 ∨ 16 ≤ i % 24) :
