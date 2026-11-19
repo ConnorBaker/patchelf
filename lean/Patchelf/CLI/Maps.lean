@@ -191,15 +191,11 @@ def renameMany (opts : Options) (e : ElfFile) (pairs : List (String × String)) 
   let e := Adapter.applyOpt e e.dynsymIdx (some out) .dynsym
   let tv ← (Adapter.ofElfFile e).mapError fun err =>
     Run.badPrecondition "rename-dynamic-symbols" s!"{repr err}"
-  let (tv, perm) := gnuHashRebuildOp tv
-  let hashes := tv.sysvHash.map fun sh =>
-    match tv.dynsym with
-    | none => sh
-    | some syms => { table := rebuildSysVHash sh.table tv.dynstr syms.symbols }
+  let (tv, perm) := finishRenamedSymbols tv
   let e := Adapter.applyDynsym e tv.dynsym
   let e := Adapter.applyVersym e tv.versym
   let e := Adapter.applyGnuHash e tv.gnuHash
-  let e := (Adapter.applySysvHash e hashes).remapRelocs perm
+  let e := (Adapter.applySysvHash e tv.sysvHash).remapRelocs perm
   return .bytes (encodeWith opts.pageSize e)
 
 end Patchelf.CLI

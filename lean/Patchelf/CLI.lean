@@ -537,6 +537,17 @@ def runClearSymbolVersion (p : Parsed) : IO UInt32 :=
     else throw (Run.badPrecondition "clearSymbolVersion" "no .gnu.version section")
     else throw (Run.badPrecondition "clearSymbolVersion" "no .dynsym section")
 
+/-- Prepare both lookup tables for the final symbol order. The returned
+    permutation also determines the symbol referents of relocation rows. -/
+def finishRenamedSymbols (tv : Patchelf.Elf.ValidElfFile) :
+    Patchelf.Elf.ValidElfFile × Option (Nat × Array Nat) :=
+  let (tv, perm) := Patchelf.Elf.gnuHashRebuildOp tv
+  let hashes := tv.sysvHash.map fun sh =>
+    match tv.dynsym with
+    | none => sh
+    | some syms => { table := Patchelf.Elf.rebuildSysVHash sh.table tv.dynstr syms.symbols }
+  ({ tv with sysvHash := hashes }, perm)
+
 /-- Apply a single `(oldName, newName)` rename.  Returns the post-encode
     bytes, or an error if the typed-op's preconditions aren't met.
 
@@ -562,7 +573,7 @@ def renameOnce (opts : Options) (e : ElfFile) (oldName newName : String) :
     let hOk : Patchelf.Elf.RenameDynamicSymbolsOk tv newName :=
       { hasDynsym := hDs, offsetFits := hFit }
     let tv1 := Patchelf.Elf.renameDynamicSymbols tv oldName newName hOk
-    let (tv2, perm) := Patchelf.Elf.gnuHashRebuildOp tv1
+    let (tv2, perm) := finishRenamedSymbols tv1
     let e' := (Patchelf.Elf.Adapter.toElfFile e tv2).remapRelocs perm
     .ok (Patchelf.Elf.encodeWith opts.pageSize e')
   else throw (Run.badPrecondition "renameDynamicSymbol" "UInt32 offset overflow")
