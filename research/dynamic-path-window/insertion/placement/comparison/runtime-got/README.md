@@ -91,3 +91,27 @@ The first portable attempt omitted Lean's source-root option and failed before
 compilation; its stderr remains at `/tmp/patchelf-runtime-got-portable-20261119`.
 The corrected harness explicitly supplies `-R`. The earlier absolute-path harnesses
 are retained original evidence, not the portable entry point.
+
+## Literal source witness apparatus
+
+`StrippedGOTAdmission.admitRuntimeGOT` attaches the actual source selector and
+`mapExtent` result, checks only numeric eight-byte clearance, and returns the
+literal source premises required by the joint theorem. `none` is vacuous. It does
+not run the writer or inspect predicted output bytes. `JointRemovalMain` obtains
+actual source path admission plus this source certificate, invokes
+`remove_runtime_useful`, and uses that proof to exclude failure of actual public
+`remove` before writing its result. These two witness files are separately charged
+50physical/48nonblank in cost.json, not selected implementation or retirement.
+
+The literal witness was executed on the real stripped added-path input62b5af4c;
+the actual public output is aa2d7cd3, exactly the earlier standalone output. Exact
+stdout certifies the joint; exit0, empty stderr. The interpreter invocation took
+23.28s including source elaboration (`evidence/literal-joint-replay.json`). The
+literal source map has129 selected modules and3828 checked original available
+bindings from12 fresh records over the established parent. This is not129-fresh.
+
+Independent review's separate tag-alias control demonstrates why the optional
+resource is substantive: public path removal alone can succeed while PLTGOT[0]
+changes15→0 when it aliases the changed tag. The conditional joint excludes it;
+a referent at the retained value eight bytes later remains admitted. The
+independent source witnesses/replays are separately owned by that review.

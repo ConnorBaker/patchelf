@@ -1,0 +1,24 @@
+{
+  "command": [
+    "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+    "env",
+    "lean",
+    "-DmaxHeartbeats=200000",
+    "--run",
+    "/tmp/patchelf-runtime-got-vicjbv1c/JointRemovalMain-i2i73y3a/JointRemovalMain.lean",
+    "/tmp/patchelf-stripped-true-runtime/edited-true",
+    "/tmp/patchelf-runtime-got-vicjbv1c/joint-removed-true.elf"
+  ],
+  "cwd": "/home/connorbaker/Packages/mathlib4",
+  "relevant_environment": {
+    "LEAN_PATH": "/tmp/patchelf-runtime-got-vicjbv1c/imports"
+  },
+  "input": "/tmp/patchelf-stripped-true-runtime/edited-true",
+  "input_sha256": "62b5af4ca84c2854293e247ff638cee3a11544b68fa13fa617bebf2986f1c107",
+  "seconds": 23.275123217026703,
+  "exit": 0,
+  "stdout": "literalJoint=certified;publicRemove=ok;pathMeaning=None;optionalGOT=retained\n",
+  "stderr": "",
+  "output": "/tmp/patchelf-runtime-got-vicjbv1c/joint-removed-true.elf",
+  "output_sha256": "aa2d7cd36a7d0b4f6620cec816c737b330850143cb43228dea024d0c57d233c7"
+}
