@@ -1,0 +1,150 @@
+[
+  {
+    "input": "true",
+    "sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+    "module": "EmptyGNUMain",
+    "arguments": [],
+    "exit": 0,
+    "output": "[]"
+  },
+  {
+    "input": "true",
+    "sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+    "module": "EmptyGNUComparisonMain",
+    "arguments": [
+      "compare"
+    ],
+    "exit": 0,
+    "output": "all-query agreement; captured symbols=50"
+  },
+  {
+    "input": "true",
+    "sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+    "module": "EmptyGNUComparisonMain",
+    "arguments": [
+      "geometry"
+    ],
+    "exit": 0,
+    "output": "full-reader chain words=49"
+  },
+  {
+    "input": "apt",
+    "sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+    "module": "EmptyGNUMain",
+    "arguments": [],
+    "exit": 0,
+    "output": "[]"
+  },
+  {
+    "input": "apt",
+    "sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+    "module": "EmptyGNUComparisonMain",
+    "arguments": [
+      "compare"
+    ],
+    "exit": 0,
+    "output": "all-query agreement; captured symbols=55"
+  },
+  {
+    "input": "apt",
+    "sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+    "module": "EmptyGNUComparisonMain",
+    "arguments": [
+      "geometry"
+    ],
+    "exit": 0,
+    "output": "full-reader chain words=54"
+  },
+  {
+    "input": "bluetooth-sendto",
+    "sha256": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+    "module": "EmptyGNUMain",
+    "arguments": [],
+    "exit": 0,
+    "output": "[]"
+  },
+  {
+    "input": "bluetooth-sendto",
+    "sha256": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+    "module": "EmptyGNUComparisonMain",
+    "arguments": [
+      "compare"
+    ],
+    "exit": 0,
+    "output": "all-query agreement; captured symbols=127"
+  },
+  {
+    "input": "bluetooth-sendto",
+    "sha256": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+    "module": "EmptyGNUComparisonMain",
+    "arguments": [
+      "geometry"
+    ],
+    "exit": 0,
+    "output": "full-reader chain words=126"
+  },
+  {
+    "input": "ls",
+    "sha256": "fd9344759be2490eb7f1053ac1bb52924bc54695c420a973b9875bb60863d427",
+    "module": "EmptyGNUMain",
+    "arguments": [],
+    "exit": 1,
+    "output": "uncaught exception: outside one-bucket/one-Bloom-word profile"
+  },
+  {
+    "input": "gnu-at-eof-bucket-0",
+    "sha256": "045a7b0dd774a5ec0621827f732920c0454a632bc66947efbec9bcf248dea909",
+    "module": "EmptyGNUMain",
+    "arguments": [],
+    "exit": 0,
+    "output": "[]"
+  },
+  {
+    "input": "gnu-at-eof-bucket-0",
+    "sha256": "045a7b0dd774a5ec0621827f732920c0454a632bc66947efbec9bcf248dea909",
+    "module": "EmptyGNUComparisonMain",
+    "arguments": [
+      "geometry"
+    ],
+    "exit": 1,
+    "output": "uncaught exception: gnuGeometry: virtual range has no unique file-backed LOAD mapping"
+  },
+  {
+    "input": "gnu-at-eof-bucket-0",
+    "sha256": "045a7b0dd774a5ec0621827f732920c0454a632bc66947efbec9bcf248dea909",
+    "module": "EmptyGNUComparisonMain",
+    "arguments": [
+      "compare"
+    ],
+    "exit": 1,
+    "output": "uncaught exception: virtual range has no unique file-backed LOAD mapping"
+  },
+  {
+    "input": "gnu-at-eof-bucket-1",
+    "sha256": "5c0b7ad9b723f4eba419a129c824011c272f7662f35b05205336e8dc8e505381",
+    "module": "EmptyGNUMain",
+    "arguments": [],
+    "exit": 1,
+    "output": "uncaught exception: nonempty GNU bucket requires lookup"
+  },
+  {
+    "input": "gnu-at-eof-bucket-1",
+    "sha256": "5c0b7ad9b723f4eba419a129c824011c272f7662f35b05205336e8dc8e505381",
+    "module": "EmptyGNUComparisonMain",
+    "arguments": [
+      "geometry"
+    ],
+    "exit": 1,
+    "output": "uncaught exception: gnuGeometry: virtual range has no unique file-backed LOAD mapping"
+  },
+  {
+    "input": "gnu-at-eof-bucket-1",
+    "sha256": "5c0b7ad9b723f4eba419a129c824011c272f7662f35b05205336e8dc8e505381",
+    "module": "EmptyGNUComparisonMain",
+    "arguments": [
+      "compare"
+    ],
+    "exit": 1,
+    "output": "uncaught exception: virtual range has no unique file-backed LOAD mapping"
+  }
+]

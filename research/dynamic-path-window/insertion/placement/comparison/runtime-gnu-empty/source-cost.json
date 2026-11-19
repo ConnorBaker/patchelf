@@ -1,0 +1,493 @@
+{
+  "source_units": [
+    "project modules",
+    "physical",
+    "nonblank"
+  ],
+  "standalone_files": {
+    "EmptyGNUComparisonMain": [
+      1,
+      20,
+      18
+    ],
+    "EmptyGNUComparison": [
+      1,
+      33,
+      28
+    ],
+    "RuntimeEmptyGNU": [
+      1,
+      53,
+      47
+    ],
+    "EmptyGNUMain": [
+      1,
+      8,
+      7
+    ]
+  },
+  "cones": {
+    "RuntimeEmptyGNU": [
+      19,
+      2618,
+      2263
+    ],
+    "EmptyGNUMain": [
+      20,
+      2626,
+      2270
+    ],
+    "SelectedHash": [
+      46,
+      6344,
+      5598
+    ],
+    "EmptyGNUComparison": [
+      48,
+      6430,
+      5673
+    ],
+    "EmptyGNUComparisonMain+EmptyGNUComparison+RuntimeEmptyGNU+EmptyGNUMain": [
+      50,
+      6458,
+      5698
+    ]
+  },
+  "added_source": [
+    4,
+    114,
+    100
+  ],
+  "production_retirement": 0,
+  "build": {
+    "EmptyGNUComparisonMain": {
+      "source_sha256": "867026b174fa1770bf6901eb1ff3e6f7eb5fba111acb7dc21152004eb5bf54e3",
+      "artifact_sha256": "fe713c2dedf2b11fde7433e85c206e32bb2d0dcd7db4e6c0891e35fb0626bd09",
+      "owned_declarations": 8,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "compile_warning_free": true,
+      "verified_transitive_bindings": 48
+    },
+    "EmptyGNUComparison": {
+      "source_sha256": "937fee9d1969923f08b2773e29e2625627b5211c97d732f118c2dc130dd357e6",
+      "artifact_sha256": "2c546700fdd35902a5b1b6548c80fb604ae021307a690c901358a92d71b3adc3",
+      "owned_declarations": 7,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "compile_warning_free": true,
+      "verified_transitive_bindings": 47
+    },
+    "RuntimeEmptyGNU": {
+      "source_sha256": "32833f7aeb4b5b23396b6ca61f6c4ebf82506cb919cefee28829b0470c0fad87",
+      "artifact_sha256": "89ef0bcba495d30ca94cf3b597f6c68184afcb546863d0fa82722721bef1a518",
+      "owned_declarations": 10,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "compile_warning_free": true,
+      "verified_transitive_bindings": 18
+    },
+    "EmptyGNUMain": {
+      "source_sha256": "749f778f36d91cb6d54578f83f276f3dd4a35e4dfcf37c6b18f75ade004f2f13",
+      "artifact_sha256": "c3ed3517738bb2fdecfef5682baa876126499e5b1f1256a28fa1126ccee4e024",
+      "owned_declarations": 4,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "compile_warning_free": true,
+      "verified_transitive_bindings": 19
+    }
+  },
+  "verified_transitive_bindings": 132,
+  "parent_manifest": "aada594aa45181600b6f709ec83dae6eb2cb4bc86ce9c3e1fffdcb41a11a4aa6",
+  "source_authority": {
+    "AssociatedDynamic": {
+      "source": "e7c99297aea238c860445258902896ae9cf98a39bc81fee2af18ded95ce2b3cb",
+      "artifact": "2871e71573c22a5b39e1980993650762bfaf325eded878acb3e3a471494a0bfe",
+      "imports": [
+        "OwnerCatalogue"
+      ]
+    },
+    "CanonicalRows": {
+      "source": "ace0831de9295cad8b68ef7e697a2b08b495ce65c93649ef46bffc8a02a6bf8d",
+      "artifact": "055a4bd0a09141873f4629d941db1788a343b20c7e1c5e54b7c2b5a665bd2a3b",
+      "imports": [
+        "VersionNeedReader"
+      ]
+    },
+    "CanonicalTable": {
+      "source": "4c48a67c3431da392bcc2de74f4ea7ab93772327355cca1fcf0858de3c5215be",
+      "artifact": "04dfe18ebd885900e171a3cfaab221816d98939c979c1f5973bccc9a208e001e",
+      "imports": [
+        "CanonicalRows"
+      ]
+    },
+    "DependentDescription": {
+      "source": "16ee17e4a65b010bec8d34c0984a67eb0719d9f073f8be232d18fdb263185192",
+      "artifact": "318a1f41eafb6e0bf4e33f82f0cab253a2839bcf0e09f05cac808e30c120c36f",
+      "imports": [
+        "SharedDefinitionEquiv"
+      ]
+    },
+    "EditorSelection": {
+      "source": "4185b81b75ef199b5613c5a147e7cd18f2a8191b5ac7ccddd758e8064eab0055",
+      "artifact": "4ce3cefb342fd62df10522a36f65d1ced38cc095cf30db5a889be87b7ffabda8",
+      "imports": [
+        "SectionVersionView"
+      ]
+    },
+    "ElfFoundation": {
+      "source": "ce394b62eefa7e2e4c361e70e9313893392e1f93ea91798154dfc7e92814c9ae",
+      "artifact": "69d55d6dd4213972fb2a885a137cf12a4af2cf35a0080dc6fdd508f1c16ea719",
+      "imports": [
+        "Field"
+      ]
+    },
+    "EmptyGNUComparison": {
+      "source": "937fee9d1969923f08b2773e29e2625627b5211c97d732f118c2dc130dd357e6",
+      "artifact": "2c546700fdd35902a5b1b6548c80fb604ae021307a690c901358a92d71b3adc3",
+      "imports": [
+        "RuntimeEmptyGNU",
+        "SelectedHash"
+      ]
+    },
+    "EmptyGNUComparisonMain": {
+      "source": "867026b174fa1770bf6901eb1ff3e6f7eb5fba111acb7dc21152004eb5bf54e3",
+      "artifact": "fe713c2dedf2b11fde7433e85c206e32bb2d0dcd7db4e6c0891e35fb0626bd09",
+      "imports": [
+        "EmptyGNUComparison"
+      ]
+    },
+    "EmptyGNUMain": {
+      "source": "749f778f36d91cb6d54578f83f276f3dd4a35e4dfcf37c6b18f75ade004f2f13",
+      "artifact": "c3ed3517738bb2fdecfef5682baa876126499e5b1f1256a28fa1126ccee4e024",
+      "imports": [
+        "RuntimeEmptyGNU"
+      ]
+    },
+    "Field": {
+      "source": "0d203a512b73c7505e8c692820b15c6eb3446381c8c8bd5639ff25ccc6fcfd94",
+      "artifact": "97b11f786cdc98f95af11f463915c298b9b474a72a07ed724af8feda8a767b38",
+      "imports": [
+        "ScalarDescription"
+      ]
+    },
+    "FiniteNeed": {
+      "source": "96cd454f4a66a1cb47f543a59b3f1d1c7cf73c21124cf3a573497f30d2e83b35",
+      "artifact": "28fe1a577bc01372b7e11a607bec11c772d552275435980a31d58ebffc464020",
+      "imports": []
+    },
+    "FiniteSelection": {
+      "source": "0a815532dba708f4e3fddc947212a6d222c581b55ffe9bc056163770d8c203b9",
+      "artifact": "7ff34bf174a8cf3a084da8c59bced4806179d997318d73c7ff865880c9bc0ddf",
+      "imports": [
+        "ElfFoundation"
+      ]
+    },
+    "Format": {
+      "source": "06ccfce9315cb12497e3ed4a0295c180be8b75252997c9754759f3cae2439740",
+      "artifact": "081eb5d3858bf0947f6a44f423bc292065d324d9edd830094ba276eb36843075",
+      "imports": [
+        "GrowthRead"
+      ]
+    },
+    "GrowthCString": {
+      "source": "107e2a0a4baa935c9580ca3096814dcd127e61af1a22c4c306928e39958bd1c2",
+      "artifact": "a8edfe5e3c97d389e2205a0d3813a1dffaae02efd06b2a5461ea10355c7c2597",
+      "imports": [
+        "GrowthRead",
+        "Strings"
+      ]
+    },
+    "GrowthRead": {
+      "source": "389d57fb983b52e0eac5aaae183fc5e43d061c7e5a4cd4ef3ffb84d1a2d92db5",
+      "artifact": "8cdc628032f70a8c0221be45e263da7237d7c113f82a1fdb9e5dbb3022a53a72",
+      "imports": [
+        "Field"
+      ]
+    },
+    "GrowthReadLaws": {
+      "source": "05b2d003815b09dba399b6b4f06307549c74e42c42fb4805c1d371f50f2dd35d",
+      "artifact": "354b4e938c15bb03802ed35c6f287baf5ded1d902940be753adfb5a32f05cb8e",
+      "imports": [
+        "GrowthRead",
+        "Strings"
+      ]
+    },
+    "Hash": {
+      "source": "701ca1d1a3c62a0d80ceb3f022b47fe27cbdd41b550cebe06f13604177e5486b",
+      "artifact": "9e8bf5ac17f2bf74c3b2f8718f57829881d2e315c56c8f7097c3397bc8f1a934",
+      "imports": [
+        "ElfFoundation"
+      ]
+    },
+    "HashCongruence": {
+      "source": "81a2be801867a24eb8f275a8117f38cf9d6755f39219acbd3290a28ea7215306",
+      "artifact": "9ff1114ea1445e3903b73b40a4b57bd7ef4ad8bf25be89077d6b0985cd4d4461",
+      "imports": [
+        "Hash"
+      ]
+    },
+    "HashPayload": {
+      "source": "30dfbbc92c90eb1c064dbf6963e49f6a7f95a790766cd22a41adfe4368334b22",
+      "artifact": "8fcaf3f51508b0edb9e0e43c7bea1dd01734cbfaa0c9c11359199431b24e63cc",
+      "imports": [
+        "SymbolRows",
+        "GrowthCString"
+      ]
+    },
+    "Header": {
+      "source": "8de572d94fb28c5f841612f658304f9fc0f680ff7a883cef59f5cd93a87c04fa",
+      "artifact": "278245a11bd0fe183eb158a8320d9bdbdc5e298b4fb664c3e3fe7e799d85e2f5",
+      "imports": [
+        "Rows"
+      ]
+    },
+    "LoadMeaning": {
+      "source": "877b9b60e2ae7b5e1a5051fcb9817db50e2729c2ebc6d77d0672eca5c7baf806",
+      "artifact": "119693ccf0f9b44a2b1bf5d1d3c8b1869f380f56f1dcdd661c3a1b41dcf25afd",
+      "imports": [
+        "Field"
+      ]
+    },
+    "NameOnlyRuntimeCore": {
+      "source": "6da3d1cb6a29df863939605a08a1e2c39f615bed912507adbd8629df483b4447",
+      "artifact": "d8e0557728697a7d9a7239eb929b38bbd4dca1456a101dee06de2e0c9b7ccd88",
+      "imports": [
+        "Header",
+        "Program",
+        "ElfFoundation",
+        "GrowthCString"
+      ]
+    },
+    "NeededMeaning": {
+      "source": "35e676368a3d5a30d9b62543b2c79c3acb3a3f9b3db20126787d6032f6bdc4bf",
+      "artifact": "26f9262186f70ad424adb38655a2f96b109fc2438e0bf1ed20fbeb210ef7b987",
+      "imports": [
+        "RoleCore",
+        "FiniteNeed",
+        "PairedNeed",
+        "PairedRegistration"
+      ]
+    },
+    "OwnedSectionFormat": {
+      "source": "ed4fb2275a4a81b561f6034d567e1bc44f615149d167d1dd2c3c6959df8de430",
+      "artifact": "11decd3e38df5ebff9d23d0f36e922d9ea812803f9c8ce94648ebdc3597dce9c",
+      "imports": [
+        "SharedSectionFormat",
+        "AssociatedDynamic"
+      ]
+    },
+    "OwnerCatalogue": {
+      "source": "f540ff7675412cd9ba7b68bae5338583a6bbc20d0ef905b3e14aeb56a71bfa11",
+      "artifact": "f8ee102ad36e2916901e64ffbbd4f29b408334d09550d6b56aef5a0fb7fb3a81",
+      "imports": [
+        "EditorSelection",
+        "SharedVersionFormat"
+      ]
+    },
+    "PairedNeed": {
+      "source": "0eb655a111576a49fdbca48f956a13e2ab44d2b6c3fb5cc03198f08f5d9c8b30",
+      "artifact": "527cca596fe14a5c591dc5ecf36ad13142664c9c5c3455204516d43d8e70edf9",
+      "imports": [
+        "FiniteNeed"
+      ]
+    },
+    "PairedRegistration": {
+      "source": "51d5a171e1b16c7d74fa6e01d233eb31cd6507a6519b4e3bbeff57a24ea13a2b",
+      "artifact": "885670bd5aa5725df0c433838c3a10c281dfbc32033715c1a95ca64427da42c5",
+      "imports": [
+        "PairedNeed"
+      ]
+    },
+    "Program": {
+      "source": "a834030e71ff1db9e5341420bae2dee5e2af4d48315a6ca20058add5006cfb46",
+      "artifact": "58de7a3d9efc09e22942524668532d2be89b8ca06c907b915698ee8b0a3e83e6",
+      "imports": [
+        "Rows",
+        "LoadMeaning"
+      ]
+    },
+    "RoleCore": {
+      "source": "01507d40abf94cf12d015745a0430e0bafcdc404dc16cf015fe1765185ffa704",
+      "artifact": "725a54ba78337332da725c8c60d058f8b37c7b4a67e0702700c76e9e6b829310",
+      "imports": [
+        "NameOnlyRuntimeCore"
+      ]
+    },
+    "RoleFacts": {
+      "source": "35c5141aca1c18028cdf05d5844087a8d3c947dd0c692d07fc0fa9a7c62c8e17",
+      "artifact": "c3ef8708fb6e13831dc14f7fe90b6df581b99ddcbb46f7f0637ba1e3fa4d407d",
+      "imports": [
+        "RoleCore"
+      ]
+    },
+    "Rows": {
+      "source": "0ffcba8746f8d66cc25707f6465dab54fce91c7af9a6903e6f864ead8d288145",
+      "artifact": "ae2c77e418c63881f751b27fa7bc82eb3304b0364f0ee46dfc10aa74f735e778",
+      "imports": [
+        "Format",
+        "GrowthReadLaws"
+      ]
+    },
+    "RuntimeEmptyGNU": {
+      "source": "32833f7aeb4b5b23396b6ca61f6c4ebf82506cb919cefee28829b0470c0fad87",
+      "artifact": "89ef0bcba495d30ca94cf3b597f6c68184afcb546863d0fa82722721bef1a518",
+      "imports": [
+        "NameOnlyRuntimeCore",
+        "HashPayload",
+        "Hash"
+      ]
+    },
+    "ScalarDescription": {
+      "source": "fed99690575120566f18c1f670ebe38d370438651bfbd90f69670c01c34bfe23",
+      "artifact": "9613b43f3b217750276cb37bc7170313ffa3b8aaa917fc5231e99e6492301fca",
+      "imports": [
+        "DependentDescription"
+      ]
+    },
+    "SectionVersionView": {
+      "source": "759e780da23b55d3bd4f41dadf33dc9f7fa7b32c628e71a753787dbbaae0177d",
+      "artifact": "e71f397d11421222d644ecade15e7e0aec96ac1d6c63c59882bb42b912405de1",
+      "imports": [
+        "VersionNeedReader"
+      ]
+    },
+    "SelectedHash": {
+      "source": "6e6e0d5e01cfdc2424e758d9719e08b930041abe85394430a4cd3984bf6ba2eb",
+      "artifact": "484a9cb710eeead63bdecf193c0bb56ac2d8472e820026e5a89115057fcb4845",
+      "imports": [
+        "SelectedSymbols",
+        "HashPayload",
+        "HashCongruence",
+        "SourceHashLaws"
+      ]
+    },
+    "SelectedSymbols": {
+      "source": "7c472f15124336dafc121ba676c87be6ecf4506954e82be23a66662dc5993df1",
+      "artifact": "ef567ba8c02af2c7adcd8f893acb09f1a062827b7888d8c628273836467d8684",
+      "imports": [
+        "SharedDocument",
+        "SymbolCells",
+        "RoleFacts"
+      ]
+    },
+    "SharedDefinitionEquiv": {
+      "source": "56109b373b12c475d157a7cbaa0c36dfd6bed85954ca7a39ef6fa0cfb7c3975d",
+      "artifact": "3a8de4241f0f8f171bc59edea4684401a235ef9836a5763fa3b166e93d9b8c1b",
+      "imports": []
+    },
+    "SharedDocument": {
+      "source": "e67acca99c09a5e5a98e974d33cbea3e836216818cdc419742bfefa4d8801a96",
+      "artifact": "26711708ab3fb90fb7bd022ea72a2da4ced05484613e198ae9d29cdd673a5217",
+      "imports": [
+        "SharedDynamicFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat",
+        "OwnedSectionFormat"
+      ]
+    },
+    "SharedDynamicFormat": {
+      "source": "d70bac84f9a8632141c4536ee9ef0bc8a8c618d62c8a93baf91ebdb4dbf12f11",
+      "artifact": "9e8924d9f491b2cd7a77518755bb4ac9b7c27be8a27252f990ef1e31a90b8052",
+      "imports": [
+        "SharedRowFormat",
+        "RoleCore",
+        "OwnerCatalogue"
+      ]
+    },
+    "SharedRowFormat": {
+      "source": "ed7801bbea2654a5ed38bf512469103cabb870beaa7bb24c76eb6277b5714751",
+      "artifact": "a51aa50d60acab55fafa8dd41fd487e72709852bec8c2c42d94a10c417e03732",
+      "imports": [
+        "Rows"
+      ]
+    },
+    "SharedSectionFormat": {
+      "source": "369efbec230efe743008a3ddd916132c38fd636e134579ee3e8af03645e26a28",
+      "artifact": "4635d7d760a40b168ca62c357b4bd13dc6e1b2970e08229931debdecea50ba5b",
+      "imports": [
+        "SharedRowFormat",
+        "EditorSelection",
+        "OwnerCatalogue"
+      ]
+    },
+    "SharedVersionFormat": {
+      "source": "515c44482c243cfc464cca157738f4e4c72a0b8628fe841b5db0f08376d39f4c",
+      "artifact": "fcffad10c8dba2878252b20fc648dffc3f4dbc4532cd5d3d30776f9b47ebbda3",
+      "imports": [
+        "SharedRowFormat",
+        "CanonicalTable"
+      ]
+    },
+    "SimultaneousNeeded": {
+      "source": "068ed9534433f874fe9d90062813fd3d4608e994c5298cc50c04dad585598ae1",
+      "artifact": "0c3303533777c37081a63e4b528b6dbe7933226c1b41f3e4ab8ff3c855bb1fe1",
+      "imports": [
+        "NeededMeaning"
+      ]
+    },
+    "SourceCertificates": {
+      "source": "475a213ee93608e89754bbb248b9f048fc88ec621ecfb4f1362060c4c34bf74b",
+      "artifact": "dde53a426f54a5f1438b356043f989771783e82077be2977150e4310f6949d15",
+      "imports": [
+        "Hash"
+      ]
+    },
+    "SourceHashLaws": {
+      "source": "460b13e9cca3d95226fc1c0044ec2b2baa4917acb6dfcdd0f4d376d4ded38fe4",
+      "artifact": "758820c346582a83919211dd665525a31c2cfb9806c0cd80e207bc6831d5422f",
+      "imports": [
+        "SourceCertificates",
+        "FiniteSelection"
+      ]
+    },
+    "Strings": {
+      "source": "ce47a2352735f0ee27e19e9ba1b6f07580ec5dedca768190d7797c197ba1642b",
+      "artifact": "c967aa2fd76868a9f5dc888e37b1fab03be143d2e2968f04333ed2e98d59d712",
+      "imports": [
+        "Field"
+      ]
+    },
+    "SymbolCells": {
+      "source": "6220cd59b02c34622900fba224ec0bd23d80b9d38829f6db1d69b62efb647826",
+      "artifact": "76226640292ebe1d7cb2da8d5e0544d0697ad7b4b466367cbbd86adfa5385a9d",
+      "imports": [
+        "RoleCore"
+      ]
+    },
+    "SymbolRows": {
+      "source": "cd0d9f7c91f3a0f121fa54e1a0e857274aaf0f4a0839a51e0f191b5114775021",
+      "artifact": "4d30c92e4fab01445431c29e81f2ee7bae692dad5c92a56b139ac943d3a45d90",
+      "imports": [
+        "Field"
+      ]
+    },
+    "VersionNeedMeaning": {
+      "source": "f99d9a8266f485c2d9d6181474bd72b492032870a1b9f1fa9bb38333560be703",
+      "artifact": "8d68e8fdec9a007f4578766ba08cf78bfaf9600fbde779d2931fbb6ec0379c7b",
+      "imports": [
+        "SimultaneousNeeded"
+      ]
+    },
+    "VersionNeedReader": {
+      "source": "c4b50464a59c66c3b7796aafe31f19fc5a25f3a5de6edc598379d24cda3e3082",
+      "artifact": "af4d96e7797b57b03a6922e4c46275779fb185c7f397fd4cd0efa7dfea9c4e85",
+      "imports": [
+        "VersionNeedMeaning",
+        "RoleFacts"
+      ]
+    }
+  }
+}
