@@ -5,6 +5,26 @@ public import Patchelf.Elf.SectionOps
 namespace Patchelf.Elf.RelocateSymbols
 open Layout ElfFile
 
+/-- Each record's name, info, visibility, section index and size keep their exact bytes. -/
+theorem bytes_nonvalue {input : ByteArray} (i : Nat) (hi : i < input.size)
+    (outside : i % 24 < 8 ∨ 16 ≤ i % 24) :
+    (bytes b e names input)[i]'(by simpa using hi) = input[i] := by
+  have outside' : ¬ (8 ≤ i % 24 ∧ i % 24 < 16) := by omega
+  unfold bytes
+  split
+  · rfl
+  · simp only [ByteArray.getElem_eq_getElem_data,Array.getElem_mapIdx,Bool.and_eq_true,
+      decide_eq_true_eq, outside',↓reduceIte]
+    rfl
+
+/-- A complete row's value field is the little-endian encoding of its selected value. -/
+theorem bytes_value {input : ByteArray} (complete : input.size % 24 = 0) (i : Nat) (hi : i < input.size)
+    (lo : 8 ≤ i % 24) (up : i % 24 < 16) :
+    (bytes b e names input)[i]'(by simpa using hi) =
+      ((value b e names (Decode.decodeSym input (i/24*24))) >>> (8*(i%24-8)).toUInt64).toUInt8 := by
+  have bound : i/24 < input.size/24 := by omega
+  simp [bytes,complete,ByteArray.getElem_eq_getElem_data,lo,up,bound]
+
 -- A static table's raw bytes can change. Its section coordinates and the
 -- typed observers used by the dynamic parser and encoder remain invariant.
 local macro "repair_cases" s:term : tactic => `(tactic|
