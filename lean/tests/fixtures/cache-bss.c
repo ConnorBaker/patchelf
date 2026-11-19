@@ -20,8 +20,17 @@ static int check_headers(struct dl_phdr_info *image, size_t size, void *unused)
     Elf64_Phdr *disk = malloc(len);
     uintptr_t aux = getauxval(AT_PHDR);
     int ok = disk && pread(fd, disk, len, header.e_phoff) == len &&
-        aux == image->dlpi_addr + header.e_phoff && aux == (uintptr_t)image->dlpi_phdr &&
+        aux == (uintptr_t)image->dlpi_phdr &&
         getauxval(AT_PHNUM) == header.e_phnum && !memcmp(disk, (void *)aux, len);
+    int identifies_owner = 0;
+    for (size_t i = 0; ok && i < header.e_phnum; ++i) {
+        Elf64_Phdr *p = &disk[i];
+        if (p->p_type == PT_LOAD && p->p_offset <= header.e_phoff &&
+            header.e_phoff + len <= p->p_offset + p->p_filesz &&
+            aux == image->dlpi_addr + p->p_vaddr + (header.e_phoff - p->p_offset))
+            identifies_owner = 1;
+    }
+    ok = ok && identifies_owner;
     free(disk);
     close(fd);
     return ok ? 1 : -1;

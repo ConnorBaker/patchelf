@@ -211,7 +211,7 @@ with tempfile.TemporaryDirectory(prefix='patchelf-cache-') as work:
         assert view.named(b'.bss')[3:6]==original_view.named(b'.bss')[3:6]
         phoff=view.h[5]; length=view.h[10]*56
         assert phoff+length<=len(original_data) and not any(original_data[phoff:phoff+length])
-        assert sum(p[0]==6 for p in view.ph)==1
+        assert [p[3] for p in view.ph if p[0]==6]==[phoff]
         old_relro=[p for p in original_view.ph if p[0]==0x6474e552]
         assert old_relro and old_relro==[p for p in view.ph if p[0]==0x6474e552]
         subprocess.run([target],check=True)
@@ -219,6 +219,33 @@ with tempfile.TemporaryDirectory(prefix='patchelf-cache-') as work:
         run(lean,['--remove-rpath',target]); assert Elf(target.read_bytes()).descriptor() is None
         subprocess.run([target],env=dict(os.environ,LD_LIBRARY_PATH=str(live)),check=True)
         checked+=1
+    # First move the pool to the RX tail, then build the compact cache. The
+    # enlarged pool would overwrite the PHT while still fitting the RX LOAD.
+    grown=root/'grown'
+    path=':'.join([str(live)]*3)
+    run(lean,['--set-rpath',path,'--output',grown,original])
+    cached=root/'cached-grown'
+    run(lean,['--build-resolution-cache','--output',cached,grown])
+    cached_bytes=cached.read_bytes()
+    view=Elf(cached_bytes); pool=view.named(b'.dynstr'); active=view.h[5]
+    larger_end=pool[4]+pool[5]+len(path)+len(str(live))+2
+    owner,load=next((i,p) for i,p in enumerate(view.ph) if p[0]==1 and
+                    p[2]<=pool[4] and larger_end<=p[2]+p[5])
+    assert pool[4]+pool[5]<=active<larger_end and load[5]==load[6]
+    for extra in (0,1):
+        # A single zero-fill byte at RX end rules out extending its file size.
+        image=bytearray(cached_bytes)
+        struct.pack_into('<Q',image,active+owner*56+40,load[6]+extra)
+        source=root/f'cached-rx-{extra}'; source.write_bytes(image)
+        output=root/f'grown-path-{extra}'
+        run(lean,['--add-rpath',live,'--output',output,source])
+        final=Elf(output.read_bytes())
+        assert final.descriptor() is None
+        assert run(lean,['--print-rpath',output]).stdout.rstrip(b'\n')==(path+':'+str(live)).encode()
+        subprocess.run([output],check=True)
+        assert source.read_bytes()==image
+        checked+=1
+    assert cached.read_bytes()==cached_bytes
     # A single unowned nonzero input byte prevents writing this candidate.
     marker=root/'occupied'; edited=bytearray(original_data); edited[phoff]=0x5a; marker.write_bytes(edited)
     target=root/'fallback'
