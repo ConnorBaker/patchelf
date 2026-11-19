@@ -115,3 +115,20 @@ resource is substantive: public path removal alone can succeed while PLTGOT[0]
 changes15→0 when it aliases the changed tag. The conditional joint excludes it;
 a referent at the retained value eight bytes later remains admitted. The
 independent source witnesses/replays are separately owned by that review.
+
+## Domain and full source cost
+
+The actual reader imposes its ELF64 AArch64 EXEC/DYN profile; this package does
+not equate that profile with universal ELF validity. Source `readBoundary` and
+source selector/mapping success are source interpretation obligations. Having
+exactly one trailing path is a supported removal profile. Keeping the header,
+PHT and pool apart from the changed tag, and keeping the optional GOT window
+apart from it, are sufficient realization/retention policies, not necessary ELF
+conditions. `None` requested meaning is the existing ordered semantic deletion
+and contains none of these coordinates.
+
+The generated actual selected project-source cone is 129 files,
+15,559 physical/14,106 nonblank: established parent 117 files, 14,929/13,524;
+standalone-removal prerequisites 5 files, 382/350; observer/joint/CLI 5 files, 198/184;
+literal witness 2 files, 50/48. Pinned Std/Batteries/Mathlib library source is excluded
+from this project-source count. There is no retirement or architecture acceptance.
