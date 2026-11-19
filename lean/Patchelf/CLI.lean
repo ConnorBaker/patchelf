@@ -584,20 +584,9 @@ def finishRenamedSymbols (tv : Patchelf.Elf.ValidElfFile) :
     | some syms => { table := Patchelf.Elf.rebuildSysVHash sh.table tv.dynstr syms.symbols }
   ({ tv with sysvHash := hashes }, perm)
 
-/-- Apply a single `(oldName, newName)` rename.  Returns the post-encode
-    bytes, or an error if the typed-op's preconditions aren't met.
-
-    Pipeline:
-      1. Adapter decode → typed `ValidElfFile`.
-      2. `renameDynamicSymbols` (rebuilds SysV hash if present).
-      3. `gnuHashRebuildOp` (rebuilds `.gnu.hash` and reorders dynsym
-         + versym; returns the dynsym permutation if `.gnu.hash`
-         was present).
-      4. Adapter encode → byte-layer `ElfFile`.
-      5. (TODO) Apply the permutation to raw rel/rela section bytes
-         in the encoded output.  Currently the rebuild produces a
-         self-consistent `.gnu.hash` ↔ `.dynsym` view but reloc
-         indices may be stale; see ROADMAP §3.3 follow-up. -/
+/-- Rename the matching dynamic symbols, rebuild both name indexes for the
+    final symbol order, and carry relocation references through the same
+    permutation before encoding the file. -/
 def renameOnce (opts : Options) (e : ElfFile) (oldName newName : String) :
     Except CliError ByteArray := do
   let tv ← match Patchelf.Elf.Adapter.ofElfFile e with
