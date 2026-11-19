@@ -39,14 +39,15 @@ static int main_image(struct dl_phdr_info *o, size_t size, void *arg) {
             flags=t[i].p_flags;
     }
     FILE *maps=fopen("/proc/self/maps","r");
-    char line[4096], perm[8]; int got=0;
+    char line[4096], perm[8]; int got=0, stack_exec=-1;
     while (maps && fgets(line,sizeof line,maps)) {
         uintptr_t a,b;
-        if (sscanf(line,"%"SCNxPTR"-%"SCNxPTR" %7s",&a,&b,perm)!=3 ||
-            (uintptr_t)t<a || (uintptr_t)t+len>b) continue;
+        if (sscanf(line,"%"SCNxPTR"-%"SCNxPTR" %7s",&a,&b,perm)!=3) continue;
+        if (strstr(line,"[stack]")) stack_exec=perm[2]=='x';
+        if ((uintptr_t)t<a || (uintptr_t)t+len>b) continue;
         got=(perm[0]=='r'?4:0)|(perm[1]=='w'?2:0)|(perm[2]=='x'?1:0);
     }
-    if (!flags || flags != got) return -1;
+    if (!flags || flags != got || (stack && stack_exec!=(stack & PF_X))) return -1;
     printf("%u %u %zu\n",stack,flags,count);
     return 1;
 }
