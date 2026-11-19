@@ -1,0 +1,62 @@
+[
+  {
+    "module": "TypedRunInsertion",
+    "input": "original-no-spare.elf",
+    "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "action": "runpath",
+    "text": "/p",
+    "returncode": 0,
+    "error": "",
+    "output_sha256": "e742191787ac3788dcdd7fbce4cc7406a70aea818876fab6091a3b4796a33724"
+  },
+  {
+    "module": "TypedRunInsertion",
+    "input": "original-no-spare.elf",
+    "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "action": "roundtrip",
+    "text": "/p",
+    "returncode": 0,
+    "error": "",
+    "output_sha256": "0f575407b31d5ae626a0e0e86a1831252efb903ea19eb6701a2792ccfafc2b38"
+  },
+  {
+    "module": "TypedRunInsertion",
+    "input": "occupied.elf",
+    "input_sha256": "a51a232b400cd6e96171b87580fe2b4b0d6ab5588eb13c871c8e9e6666d18a49",
+    "action": "runpath",
+    "text": "/p",
+    "returncode": 1,
+    "error": "uncaught exception: unclaimed zero gaps unavailable\n",
+    "output_sha256": null
+  },
+  {
+    "module": "RunInsertion",
+    "input": "original-no-spare.elf",
+    "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "action": "runpath",
+    "text": "/p",
+    "returncode": 0,
+    "error": "",
+    "output_sha256": "e742191787ac3788dcdd7fbce4cc7406a70aea818876fab6091a3b4796a33724"
+  },
+  {
+    "module": "RunInsertion",
+    "input": "original-no-spare.elf",
+    "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "action": "roundtrip",
+    "text": "/p",
+    "returncode": 0,
+    "error": "",
+    "output_sha256": "0f575407b31d5ae626a0e0e86a1831252efb903ea19eb6701a2792ccfafc2b38"
+  },
+  {
+    "module": "RunInsertion",
+    "input": "occupied.elf",
+    "input_sha256": "a51a232b400cd6e96171b87580fe2b4b0d6ab5588eb13c871c8e9e6666d18a49",
+    "action": "runpath",
+    "text": "/p",
+    "returncode": 1,
+    "error": "uncaught exception: unclaimed zero gaps unavailable\n",
+    "output_sha256": null
+  }
+]

@@ -1,0 +1,169 @@
+{
+  "scope": "Additional research variant; candidate code scope measured by replacement inside exact parent. The portable repository package also holds comparison sources, a patch, replay programs and evidence.",
+  "files": {
+    "README.md": {
+      "bytes": 6465,
+      "sha256": "c850671f1b8377981ea83c11f44af0347b111d66fd370d81ef505c0395badced",
+      "physical": 40,
+      "nonblank": 27
+    },
+    "assemble.py": {
+      "bytes": 1859,
+      "sha256": "97ab62256f63e232c617eac97545d2722195788fd52e1a3c1cd478ccda9e2c53",
+      "physical": 42,
+      "nonblank": 39
+    },
+    "check.py": {
+      "bytes": 6715,
+      "sha256": "7d965cf4c5a487f48f761fc9e9681ac997d3d905ee58b2824b56a62e1b59f2f3",
+      "physical": 119,
+      "nonblank": 111
+    },
+    "controls/DirectOrdinaryComparison.lean": {
+      "bytes": 17850,
+      "sha256": "e267a79fd95d83fa3acc51a39fee652e86f8bc04ccd369b849551d6514fa7b58",
+      "physical": 281,
+      "nonblank": 264
+    },
+    "controls/PlacementChallenge.lean": {
+      "bytes": 1420,
+      "sha256": "50ec5ffdd12461e948af908e3391ecb5940bc466f002083c39150cc9108ac926",
+      "physical": 28,
+      "nonblank": 24
+    },
+    "evidence/apply-ite-control.json": {
+      "bytes": 538,
+      "sha256": "71d75ee066bc6df5eaf866e1355903a3fb414eb17c705ee41fa649dbb5beeb41",
+      "physical": 6,
+      "nonblank": 6
+    },
+    "evidence/archived-body-pins.json": {
+      "bytes": 972,
+      "sha256": "abe772f579f77102560fa6af52c4adcf3a92809a4826f7a954c04339a191e649",
+      "physical": 16,
+      "nonblank": 16
+    },
+    "evidence/compilation-bindings.json.gz": {
+      "bytes": 166569,
+      "sha256": "52b56c90579a92ac2565ddf610cef11b8c1dcd04a6c465ae86d5e2047f9487d7"
+    },
+    "evidence/equation-audit.log": {
+      "bytes": 7729,
+      "sha256": "dd916c4bdf0a16edf7fc652ff187179ab9e820eeb7e3801f630472a32fee40af",
+      "physical": 94,
+      "nonblank": 94
+    },
+    "evidence/normal-baseline-cases.json": {
+      "bytes": 1990,
+      "sha256": "8f006938d007c900170f7320d0d9d662daee6da889c403921054877af5ac1f53",
+      "physical": 62,
+      "nonblank": 62
+    },
+    "evidence/rejected-attempts.json": {
+      "bytes": 4753,
+      "sha256": "84d04a3d7c263f20bb55f0b24eabcb314ec1c4963f681fefdfac9ed53e47125e",
+      "physical": 101,
+      "nonblank": 101
+    },
+    "evidence/rejected-source-deltas.json.gz": {
+      "bytes": 2234,
+      "sha256": "3751dd09efe5193d9694db2ff6adc6e6fc3bd47d30e5170802ec8a7bffe78ecc"
+    },
+    "evidence/replay.json": {
+      "bytes": 1489,
+      "sha256": "27f6f041b0b61c35541577bce2b4cdb97c48b21cf993a2bac73507a2760fb9c3",
+      "physical": 46,
+      "nonblank": 46
+    },
+    "evidence/review.json": {
+      "bytes": 3610,
+      "sha256": "28e03a1d7e9a5118b7f968260a5ce6082ca81ee6a3486ec9c7b8e16eebcf292e",
+      "physical": 236,
+      "nonblank": 236
+    },
+    "evidence/watch.log": {
+      "bytes": 106,
+      "sha256": "156011e91d895daca72526398c86cb5fac2cbf576add138cf706145f78f5b961",
+      "physical": 1,
+      "nonblank": 1
+    },
+    "placement.patch": {
+      "bytes": 12293,
+      "sha256": "b863c929148c7251a7e20a0af7e910d7c08b09f91ec9b99aceebdf7eb09743d7",
+      "physical": 199,
+      "nonblank": 194
+    },
+    "sources/GapInsertion.lean": {
+      "bytes": 10476,
+      "sha256": "ad3c080c5f5356e4b42dda1a56415928c22b5d94d189776e46da4812d6724fdb",
+      "physical": 183,
+      "nonblank": 168
+    },
+    "sources/GapInsertionSuccess.lean": {
+      "bytes": 31708,
+      "sha256": "88c0b8798c7c628c4ba82073bdc7e43f2421a57fc1e5ed79bbd7a70a8eb1935e",
+      "physical": 459,
+      "nonblank": 437
+    },
+    "sources/NamedPayloadSchedule.lean": {
+      "bytes": 5536,
+      "sha256": "11439e903f42a923eb091e791958609662bfb7beb459928610099bd56046f2e8",
+      "physical": 80,
+      "nonblank": 77
+    },
+    "sources/PublicZeroSlack.lean": {
+      "bytes": 2082,
+      "sha256": "2fe3cba039919f8ce822c864531f44110f2cdb95ed8fe075178ca0fa224b34f4",
+      "physical": 36,
+      "nonblank": 35
+    },
+    "sources/SharingEquivalence.lean": {
+      "bytes": 6514,
+      "sha256": "6c5193a9fde079bd7b6e09e7891e374c2d863714ac85e04142b6bab915607c7f",
+      "physical": 108,
+      "nonblank": 105
+    },
+    "sources/TypedGapInsertion.lean": {
+      "bytes": 2350,
+      "sha256": "19d3f5377dadd34f41be9e8c7ca6aa78dbfdae4a1f05986f4607b7b2dd75e745",
+      "physical": 42,
+      "nonblank": 34
+    },
+    "transition.json": {
+      "bytes": 5909,
+      "sha256": "89f2ff1fea4346c31904d3c16c018a1cf751506e9edf174b58d6a2d8874da345",
+      "physical": 186,
+      "nonblank": 186
+    }
+  },
+  "research_source_cost": {
+    "candidate_module_snapshots": {
+      "files": [
+        "sources/GapInsertion.lean",
+        "sources/GapInsertionSuccess.lean",
+        "sources/NamedPayloadSchedule.lean",
+        "sources/PublicZeroSlack.lean",
+        "sources/SharingEquivalence.lean",
+        "sources/TypedGapInsertion.lean"
+      ],
+      "physical": 908,
+      "nonblank": 856
+    },
+    "additional_executable_and_proof_controls": {
+      "files": [
+        "controls/DirectOrdinaryComparison.lean",
+        "controls/PlacementChallenge.lean"
+      ],
+      "physical": 309,
+      "nonblank": 288
+    },
+    "additional_package_tools": {
+      "files": [
+        "assemble.py",
+        "check.py"
+      ],
+      "physical": 161,
+      "nonblank": 150
+    }
+  }
+}

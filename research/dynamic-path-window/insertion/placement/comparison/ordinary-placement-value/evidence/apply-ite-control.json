@@ -1,0 +1,6 @@
+{
+  "purpose": "Test the general core apply_ite specialized directly in the accepted simplification list in place of its named bind-specific rule.",
+  "rejected_source_sha256": "15dbad16c3429a973dd5cab9bd9708f3467e787906e4a02d961aeb90f2b90274",
+  "compiler_log_sha256": "451d989aab531e9c69bcd0bc55f4011614c1592f86a66696e042a4e8e651c3fc",
+  "outcome": "The simplifier reported that the specialized argument was unused and rfl could not close the following equality. This tests this invocation, not general inapplicability of apply_ite."
+}
