@@ -19,7 +19,8 @@ def value (before after : ElfFile) (names : Option StringTable) (s : Symbol) : U
             return (moved.addr.val + (s.st_value.toNat - old.addr.val)).toUInt64
   -- Qualify the linker-defined absolute symbol by linked name and old owner.
   if s.st_shndx == 0xfff1 && s.st_info.toNat % 16 == 1 then
-    if names.bind (fun st => st.lookup s.st_name.toNat) == some "_DYNAMIC".toUTF8 then
+    let name := names.bind (fun st => st.lookup s.st_name.toNat)
+    if name.map ByteArray.data == some "_DYNAMIC".toUTF8.data then
       if let some i := before.dynamicIdx then
         if let some old := before.sections[i]? then
           if let some moved := after.sections[i]? then
