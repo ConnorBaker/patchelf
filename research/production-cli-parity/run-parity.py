@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import platform
 from pathlib import Path
 import shutil
 import subprocess
@@ -88,6 +89,11 @@ def main():
     env.update(SEED="20261119", ITERS="25")
     result = dict(seed=env["SEED"], iters=env["ITERS"], upstream=UPSTREAM, candidate=str(args.exe), candidate_sha256=sha(args.exe),
                   fixture_build=str(args.build), trace_inputs=args.trace_inputs, cases=[])
+    result["machine"] = platform.machine()
+    result["tools"] = {}
+    for name in ["cc", "ld", "readelf", "objdump", "objcopy", "nm", "strip", "strings", "zsh"]:
+        found = shutil.which(name, path=args.tool_path)
+        result["tools"][name] = sha(Path(found)) if found else None
     initial = original_fixtures(tests)
     for name in args.only or SUITES[args.suite]:
         source_name = "no-rpath-prebuild" if name in PREBUILT else name

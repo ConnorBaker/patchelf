@@ -411,5 +411,68 @@
       "exit": 1,
       "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.tooShort 64 14\n"
     }
-  ]
+  ],
+  "zsh_completion_profile": {
+    "host": "AArch64 Linux",
+    "source": "https://ports.ubuntu.com/ubuntu-ports/pool/main/z/zsh/zsh_5.9.orig.tar.xz",
+    "source_sha256": "9b8d1ecedd5b5e81fbf1918e876752a7dd948e05c1a0dba10ab863842d45acd5",
+    "runs": {
+      "C": {
+        "executable_sha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+        "zsh_sha256": "3c9befd81a08f4e726d889b8404e73e3f9968b7c606d78a3a992d42bf061e4a9",
+        "case": {
+          "name": "zsh-completion",
+          "script_sha256": "71b31ecc4b48946f91caad2e44be5f67f515c03854afc5a7ec894fda72c793ef",
+          "exit": 0
+        }
+      },
+      "d4244cd": {
+        "executable_sha256": "525a84ff4be1bd36ed2944fb8ad6d8b244209c7897e63309d45a2aa7f46c1d4f",
+        "zsh_sha256": "3c9befd81a08f4e726d889b8404e73e3f9968b7c606d78a3a992d42bf061e4a9",
+        "case": {
+          "name": "zsh-completion",
+          "script_sha256": "71b31ecc4b48946f91caad2e44be5f67f515c03854afc5a7ec894fda72c793ef",
+          "exit": 0
+        }
+      }
+    }
+  },
+  "d4244cd_trailer_note_controls": {
+    "source_commit": "d4244cd",
+    "cli_sha256": "525a84ff4be1bd36ed2944fb8ad6d8b244209c7897e63309d45a2aa7f46c1d4f",
+    "rows": [
+      [
+        "contiguous-note-sections",
+        [],
+        "c9caa5c3eaa215a9ce5d2b832e70acf8bad0a9e4e3f1e7353565dfbb328f38df",
+        "02ddf01818f57099cc7947393140826e170430b3d366612a9493871dfc0f6144",
+        "ld-linux-x86-64.so.2"
+      ],
+      [
+        "contiguous-note-sections",
+        [
+          "--no-clobber-old-sections"
+        ],
+        "c9caa5c3eaa215a9ce5d2b832e70acf8bad0a9e4e3f1e7353565dfbb328f38df",
+        "02ddf01818f57099cc7947393140826e170430b3d366612a9493871dfc0f6144",
+        "ld-linux-x86-64.so.2"
+      ],
+      [
+        "empty-note",
+        [],
+        "b7085076ca08fedab758efa86503c1e6f22c8eed9ad45273325a2d7d7f98ca07",
+        "526311283222d2bed2a69cb50072e3714a79d917ce7213c58a3ca9b93de986d3",
+        "ld-linux-x86-64.so.2"
+      ],
+      [
+        "empty-note",
+        [
+          "--no-clobber-old-sections"
+        ],
+        "b7085076ca08fedab758efa86503c1e6f22c8eed9ad45273325a2d7d7f98ca07",
+        "526311283222d2bed2a69cb50072e3714a79d917ce7213c58a3ca9b93de986d3",
+        "ld-linux-x86-64.so.2"
+      ]
+    ]
+  }
 }

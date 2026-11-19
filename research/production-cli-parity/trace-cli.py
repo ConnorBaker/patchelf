@@ -32,13 +32,17 @@ def inputs(argv, directory):
 
 
 argv = sys.argv[1:]
-resolved = []
-for arg in argv:
+resolved = list(argv)
+# Only the upstream scripts' own interpreter *query* reads the executable.
+# Never replace a path operand, e.g. --set-interpreter ../src/patchelf.
+if len(argv) >= 2 and argv[-2] == "--print-interpreter" and (
+        len(argv) == 2 or (len(argv) == 4 and argv[0] == "--page-size")):
     try:
-        is_self = os.path.samefile(arg, sys.argv[0])
+        is_self = os.path.samefile(argv[-1], sys.argv[0])
     except OSError:
         is_self = False
-    resolved.append(os.environ["TRACE_EXE"] if is_self else arg)
+    if is_self:
+        resolved[-1] = os.environ["TRACE_EXE"]
 objects = Path(os.environ["TRACE_OBJECTS"])
 before = inputs(resolved, objects)
 rc = subprocess.run([os.environ["TRACE_EXE"], *resolved]).returncode
