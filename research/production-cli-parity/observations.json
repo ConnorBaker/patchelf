@@ -24,6 +24,16 @@
       "source_commit": "8eebe0e473c080fc7d6dcb635fbd1fe6bc557016",
       "cli_sha256": "21b9f5867b11124af95a1db16b474db655f56e3422b9d39baaa48b805d310e18",
       "result_file_sha256": "ac78a744455fd09b1b9e48af6b89f506859dec9f0e7746ec89d476301107def3"
+    },
+    "fe1d50d": {
+      "source_commit": "fe1d50dd76ba2572f40f23afcc5827ad1a9234a0",
+      "cli_sha256": "ca88ff626152a056e5fd504e52c548e7d710096893f9e643e72b253af3543ff2",
+      "result_file_sha256": "71aea1110e687aa3244d9889433533f1b9746d7b36df5cc2c441ffd39fdff202"
+    },
+    "2cb0839": {
+      "source_commit": "2cb0839102f933587092ed1bbf881746de4ba061",
+      "cli_sha256": "5019f0ef83fe8a7dfde9b9c3deaa7f29ec89f6356a0777b40f6f1e72f67e6be1",
+      "result_file_sha256": "743cca46526fd66cd42acdf39f6c4cae4c29d08b28faf7445caf17cdfeaaabef"
     }
   },
   "flags3_trace_sha256": "79309e685e137ccf77a68021681bd08589a3053c6a1bcd82f45fb9468e94e75b",
@@ -186,5 +196,220 @@
       },
       "output": "abcbbcd885a8d1b9149dddf897efe004166afd10310624055c340ba8e9c89acd"
     }
-  }
+  },
+  "layout_suite": {
+    "seed": 20261119,
+    "iters": 25,
+    "cuts": {
+      "upstream": {
+        "cli_sha256": "9818bc61734123938ed3fdde397a7ee0cb2d453c8037a241717e67a88e02d4cd",
+        "results": [
+          [
+            "empty-note",
+            "1cbe26d1954c4935259dcc65cb639c0b6f6ef077384144060708f66b635daec3",
+            0
+          ],
+          [
+            "executable-header-rewrite",
+            "03572f6bab7e9596f248e473ed2fc479c69c490193461b06e496f553d217cbd4",
+            77
+          ],
+          [
+            "executable-page-growth",
+            "19c359913be3eafe8db85db82a5484e2e5fbe95929bf9a7b9e2aa93d4ac51062",
+            77
+          ],
+          [
+            "header-load-pht-growth",
+            "5db271c2735b84f4037d6241eab1ffff92cac5d988f2db010a85a995c01d4908",
+            77
+          ],
+          [
+            "overlapping-segments-after-rounding",
+            "3761cf93ddf67f48184907553be71070de7d848dd553af9ffe025fd44998dc04",
+            0
+          ],
+          [
+            "phdr-corruption",
+            "97ab32d412abea28883ab3fe46335f355c0001eaedf863e57be26af0d8985429",
+            0
+          ],
+          [
+            "pht-collision",
+            "e315290b55890a08d6dcc85289cbeff97fa04abb283d066cc7835e284663906e",
+            0
+          ],
+          [
+            "property-rewrite",
+            "0c47e37b28b38864630393cb35f7efd80df1ae633455e8ba52a82b92e8479e86",
+            0
+          ],
+          [
+            "short-first-segment",
+            "4eeeed020dfb75ceee38e8dcb4a0fb8d4b736d6da0294f644b78985c0f6d5b2d",
+            77
+          ],
+          [
+            "strip-gap-rewrite",
+            "15267ed25b81ef55ab91e99741cd98bec49e59dd8265ae8c1c2d0a7004e0f9c3",
+            77
+          ]
+        ]
+      },
+      "2cb0839": {
+        "cli_sha256": "5019f0ef83fe8a7dfde9b9c3deaa7f29ec89f6356a0777b40f6f1e72f67e6be1",
+        "results": [
+          [
+            "empty-note",
+            "1cbe26d1954c4935259dcc65cb639c0b6f6ef077384144060708f66b635daec3",
+            1
+          ],
+          [
+            "executable-header-rewrite",
+            "03572f6bab7e9596f248e473ed2fc479c69c490193461b06e496f553d217cbd4",
+            77
+          ],
+          [
+            "executable-page-growth",
+            "19c359913be3eafe8db85db82a5484e2e5fbe95929bf9a7b9e2aa93d4ac51062",
+            77
+          ],
+          [
+            "header-load-pht-growth",
+            "5db271c2735b84f4037d6241eab1ffff92cac5d988f2db010a85a995c01d4908",
+            77
+          ],
+          [
+            "overlapping-segments-after-rounding",
+            "3761cf93ddf67f48184907553be71070de7d848dd553af9ffe025fd44998dc04",
+            0
+          ],
+          [
+            "phdr-corruption",
+            "97ab32d412abea28883ab3fe46335f355c0001eaedf863e57be26af0d8985429",
+            0
+          ],
+          [
+            "pht-collision",
+            "e315290b55890a08d6dcc85289cbeff97fa04abb283d066cc7835e284663906e",
+            0
+          ],
+          [
+            "property-rewrite",
+            "0c47e37b28b38864630393cb35f7efd80df1ae633455e8ba52a82b92e8479e86",
+            1
+          ],
+          [
+            "short-first-segment",
+            "4eeeed020dfb75ceee38e8dcb4a0fb8d4b736d6da0294f644b78985c0f6d5b2d",
+            77
+          ],
+          [
+            "strip-gap-rewrite",
+            "15267ed25b81ef55ab91e99741cd98bec49e59dd8265ae8c1c2d0a7004e0f9c3",
+            77
+          ]
+        ]
+      },
+      "62f17a5": {
+        "cli_sha256": "e76574f8ad21a256842f9a24ef4d0063f433fdd22a2d29c51809e5146cf92156",
+        "results": [
+          [
+            "empty-note",
+            "1cbe26d1954c4935259dcc65cb639c0b6f6ef077384144060708f66b635daec3",
+            0
+          ],
+          [
+            "executable-header-rewrite",
+            "03572f6bab7e9596f248e473ed2fc479c69c490193461b06e496f553d217cbd4",
+            77
+          ],
+          [
+            "executable-page-growth",
+            "19c359913be3eafe8db85db82a5484e2e5fbe95929bf9a7b9e2aa93d4ac51062",
+            77
+          ],
+          [
+            "header-load-pht-growth",
+            "5db271c2735b84f4037d6241eab1ffff92cac5d988f2db010a85a995c01d4908",
+            77
+          ],
+          [
+            "overlapping-segments-after-rounding",
+            "3761cf93ddf67f48184907553be71070de7d848dd553af9ffe025fd44998dc04",
+            0
+          ],
+          [
+            "phdr-corruption",
+            "97ab32d412abea28883ab3fe46335f355c0001eaedf863e57be26af0d8985429",
+            0
+          ],
+          [
+            "pht-collision",
+            "e315290b55890a08d6dcc85289cbeff97fa04abb283d066cc7835e284663906e",
+            0
+          ],
+          [
+            "property-rewrite",
+            "0c47e37b28b38864630393cb35f7efd80df1ae633455e8ba52a82b92e8479e86",
+            1
+          ],
+          [
+            "short-first-segment",
+            "4eeeed020dfb75ceee38e8dcb4a0fb8d4b736d6da0294f644b78985c0f6d5b2d",
+            77
+          ],
+          [
+            "strip-gap-rewrite",
+            "15267ed25b81ef55ab91e99741cd98bec49e59dd8265ae8c1c2d0a7004e0f9c3",
+            77
+          ]
+        ]
+      }
+    }
+  },
+  "basic_parser_rejections": [
+    {
+      "test": "empty",
+      "binary": "upstream",
+      "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 1,
+      "stderr": "patchelf: missing ELF header\n"
+    },
+    {
+      "test": "empty",
+      "binary": "joint",
+      "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit": 1,
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.tooShort 64 0\n"
+    },
+    {
+      "test": "ident-only",
+      "binary": "upstream",
+      "input": "3bdbb4fe8397cd2b842430b39ccff01a8663c751945ef5e9a09e267fb8b1d359",
+      "exit": 1,
+      "stderr": "patchelf: missing ELF header\n"
+    },
+    {
+      "test": "ident-only",
+      "binary": "joint",
+      "input": "3bdbb4fe8397cd2b842430b39ccff01a8663c751945ef5e9a09e267fb8b1d359",
+      "exit": 1,
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.tooShort 64 4\n"
+    },
+    {
+      "test": "text",
+      "binary": "upstream",
+      "input": "96be2e938a8aeaf30b9195c0abc1d1663239ca1691193b120608329f6e5c30bf",
+      "exit": 1,
+      "stderr": "patchelf: missing ELF header\n"
+    },
+    {
+      "test": "text",
+      "binary": "joint",
+      "input": "96be2e938a8aeaf30b9195c0abc1d1663239ca1691193b120608329f6e5c30bf",
+      "exit": 1,
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.tooShort 64 14\n"
+    }
+  ]
 }

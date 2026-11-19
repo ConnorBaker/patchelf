@@ -24,6 +24,13 @@ contiguous-note-sections no-gnu-hash no-dynamic-section preserve-init large-page
 """.split()
 ARCHES = "alpha amd64 armel armhf hurd-i386 i386 ia64 kfreebsd-amd64 kfreebsd-i386 mips mipsel powerpc s390 sh4 sparc".split()
 PREBUILT = {f"no-rpath-{arch}": arch for arch in ARCHES}
+DEFAULT = [*CASES, *ADDITIONAL, *PREBUILT]
+LAYOUT = """
+empty-note executable-header-rewrite executable-page-growth header-load-pht-growth
+overlapping-segments-after-rounding phdr-corruption pht-collision property-rewrite
+short-first-segment strip-gap-rewrite
+""".split()
+SUITES = {"default": DEFAULT, "layout": LAYOUT, "combined": [*DEFAULT, *LAYOUT]}
 
 
 def sha(path):
@@ -45,7 +52,8 @@ def main():
         parser.add_argument("--" + name, type=lambda p: Path(p).resolve(), required=True)
     parser.add_argument("--tool-path", default=os.environ.get("PATH", os.defpath), help="PATH for test subprocesses")
     parser.add_argument("--trace-inputs", action="store_true", help="log per-invocation input hashes using a wrapper")
-    parser.add_argument("--only", choices=[*CASES, *ADDITIONAL, *PREBUILT], nargs="+", help="run selected cases")
+    parser.add_argument("--suite", choices=SUITES, default="default")
+    parser.add_argument("--only", choices=SUITES["combined"], nargs="+", help="run selected cases")
     args = parser.parse_args()
     out = args.output
     out.mkdir(exist_ok=False)
@@ -77,10 +85,11 @@ def main():
         "READELF": "readelf", "OBJCOPY": "objcopy", "STRINGS": "strings",
         "TRACE_EXE": str(args.exe), "TRACE_LOG": str(log), "TRACE_OBJECTS": str(out / "objects"),
     }
-    result = dict(upstream=UPSTREAM, candidate=str(args.exe), candidate_sha256=sha(args.exe),
+    env.update(SEED="20261119", ITERS="25")
+    result = dict(seed=env["SEED"], iters=env["ITERS"], upstream=UPSTREAM, candidate=str(args.exe), candidate_sha256=sha(args.exe),
                   fixture_build=str(args.build), trace_inputs=args.trace_inputs, cases=[])
     initial = original_fixtures(tests)
-    for name in args.only or [*CASES, *ADDITIONAL, *PREBUILT]:
+    for name in args.only or SUITES[args.suite]:
         source_name = "no-rpath-prebuild" if name in PREBUILT else name
         script = args.src / "tests" / (source_name + ".sh")
         authority = subprocess.check_output(["git", "-C", args.repo, "show", f"{UPSTREAM}:tests/{source_name}.sh"])
