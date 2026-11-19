@@ -51,9 +51,18 @@ def exclusivePath? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) :
   let old ← v.dynstr.toTable.lookup start
   guard (start > 0 && old.size > 0 && pi != e.header.shstrndx.toNat)
   guard (dyn.link.toNat == pi && e.ptDynamicAgreement && hasSectionMapping e pool)
-  guard (pool.content.type == Layout.ShType.SHT_STRTAB &&
+  let sourcePool := Decode.decodeShdr input (e.header.shoff.val + pi * Layout.shdrSize)
+  let poolEnd := sourcePool.offset.val + sourcePool.size.val
+  guard (sourcePool.type == Layout.ShType.SHT_STRTAB && sourcePool.offset == pool.offset &&
+    sourcePool.size.val == pool.encodedSize && poolEnd ≤ input.size &&
+    input.extract sourcePool.offset.val poolEnd == v.dynstr.bytes &&
     e.dynstr.map (·.bytes) == some v.dynstr.bytes)
   let endOff := start + old.size
+  let disjoint := fun off size =>
+    decide (IntervalDisjoint (pool.offset.val + start) (pool.offset.val + endOff) off (off + size))
+  guard (disjoint 0 Layout.ehdrSize &&
+    disjoint e.header.phoff.val (e.phdrs.size * Layout.phdrSize) &&
+    disjoint e.header.shoff.val (e.sections.size * Layout.shdrSize))
   let lo := occurrenceStart v.dynstr.bytes start
   let hits := fun (n : Nat) => lo ≤ n && n ≤ endOff
   let sh := Decode.decodeShdr input (e.header.shoff.val + di * Layout.shdrSize)
@@ -85,13 +94,12 @@ def exclusivePath? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) :
     let s ← e.sections[i]?
     let physical := Decode.decodeShdr input (e.header.shoff.val + i * Layout.shdrSize)
     if i != pi && physical.type != Layout.ShType.SHT_NOBITS && physical.size.val != 0 then
-      guard (physical.offset.val + physical.size.val ≤ pool.offset.val + start ||
-        pool.offset.val + endOff ≤ physical.offset.val)
+      guard (disjoint physical.offset.val physical.size.val)
     if s.link.toNat == pi && i != di then
       match s.content with
       | .dynsym symbols => guard (!symbols.any (fun sym => hits sym.st_name.toNat))
       | .raw ty _ _ =>
-        guard (ty == Layout.ShType.SHT_GNU_VERNEED)
+        guard (ty == Layout.ShType.SHT_GNU_VERNEED && e.verneedIdx == some i)
         let vn ← v.verneed
         -- Bound the adapter's chain decoder to the canonical, fully consumed
         -- representation. A malformed next pointer can escape its source table.

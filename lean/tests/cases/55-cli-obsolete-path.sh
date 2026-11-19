@@ -21,10 +21,12 @@ class Elf:
         h = struct.unpack_from("<16sHHIQQQIHHHHHH", data)
         sections = [struct.unpack_from("<IIQQQQIIQQ", data, h[6]+i*h[11])
                     for i in range(h[12])]
+        self.headers = [h[6]+i*h[11] for i in range(h[12])]
+        self.sections = sections
         self.dynamic = next(s for s in sections if s[1] == 6)
         self.pool = sections[self.dynamic[6]]
         self.dynsym = next(s for s in sections if s[1] == 11)
-        self.need = next(s for s in sections if s[1] == 0x6ffffffe)
+        self.need = next((s for s in sections if s[1] == 0x6ffffffe), None)
         self.rows = []
         for at in range(self.dynamic[4], self.dynamic[4]+self.dynamic[5], 16):
             tag, value = struct.unpack_from("<QQ", data, at)
@@ -77,6 +79,8 @@ with tempfile.TemporaryDirectory() as temp:
             # Its address fails forAllStringReferences' sh_link identity test.
             ignored_version = bool(prefix) and alias in ("file", "aux")
             assert (old+b"\0" in data) == (retained and not ignored_version), (label, exe)
+            if label == "equal-number":
+                assert result.values(0x6ffffffb) == [path+1], (label, exe)
             if alias is not None:
                 off, fmt = result.alias(alias)
                 idx, = struct.unpack_from("<"+fmt, data, off)
@@ -90,11 +94,17 @@ with tempfile.TemporaryDirectory() as temp:
     check("shrink", original, "shrink-rpath", None, [b""], False)
     check("remove", original, "remove-rpath", None, [], True)
 
-    for kind in ("needed", "symbol", "file", "aux"):
+    for kind in ["needed", "symbol"] + (["file", "aux"] if view.need else []):
         image = bytearray(original)
         off, fmt = view.alias(kind)
         struct.pack_into("<"+fmt, image, off, path+1)
         check(kind, image, "set-rpath", "/other", [b"/other"], True, kind)
+
+    # Numeric DT_FLAGS_1 can equal a path index without naming a string.
+    image = bytearray(original)
+    flags_row, = [at for tag, _, at in view.rows if tag == 0x6ffffffb]
+    struct.pack_into("<Q", image, flags_row+8, path+1)
+    check("equal-number", image, "set-rpath", "/other", [b"/other"], False)
 
     # A reference to a longer string also aliases a path naming its suffix.
     image = bytearray(original)
@@ -110,4 +120,43 @@ with tempfile.TemporaryDirectory() as temp:
     assert hidden+16 <= view.dynamic[4]+view.dynamic[5]
     struct.pack_into("<QQ", image, hidden, 1, path+1)
     check("after-null", image, "shrink-rpath", None, [b""], True)
+
+    # Two physical GNU_VERNEED sections have ambiguous ownership. The normal
+    # source reader rejects this before any output, even with identical bodies.
+    if view.need:
+        image = bytearray(original)
+        duplicate = next(i for i, s in enumerate(view.sections)
+                         if s[1] in (1, 2) and not s[2] & 2)
+        struct.pack_into("<IIQQQQIIQQ", image, view.headers[duplicate], *view.need)
+        source, output = root/"duplicate.in", root/"duplicate.out"
+        source.write_bytes(image)
+        r = subprocess.run([tool, "set-rpath", "/other", "--output", output, source],
+                           capture_output=True)
+        assert r.returncode == 2 and b"typesNotDistinct" in r.stderr and not output.exists(), r
+
+    # A legal source for the production reader and validator can overlap the
+    # path slot with the eight bytes of GNU_STACK.p_paddr in the PHT.
+    pool_at = 64 + 2*56 + 24
+    pool = b"\0/old\0"
+    names = b"\0.shstrtab\0.dynstr\0.dynamic\0"
+    data = bytearray(2304)
+    struct.pack_into("<16sHHIQQQIHHHHHH", data, 0, b"\x7fELF\2\1\1"+bytes(9),
+                     3, 62, 1, 0, 64, 2048, 0, 64, 56, 3, 64, 4, 1)
+    dyn = b"".join(struct.pack("<QQ", *d) for d in [(5,pool_at),(10,len(pool)),(29,1),(0,0)])
+    programs = [(1,7,0,0,0,len(data),len(data),4096), (2,6,1536,1536,1536,len(dyn),len(dyn),8),
+                (0x6474e551,6,0,0,0,0,0,16)]
+    for i, row in enumerate(programs):
+        struct.pack_into("<IIQQQQQQ", data, 64+i*56, *row)
+    sections = [(1,3,0,0,512,len(names),0,0,1,0), (11,3,2,pool_at,pool_at,len(pool),0,0,1,0),
+                (19,6,3,1536,1536,len(dyn),2,0,8,16)]
+    for i, row in enumerate(sections, 1):
+        struct.pack_into("<IIQQQQIIQQ", data, 2048+i*64, *row)
+    for start, content in [(512,names),(pool_at,pool),(1536,dyn)]:
+        data[start:start+len(content)] = content
+    source, output = root/"paddr.in", root/"paddr.out"
+    source.write_bytes(data)
+    subprocess.run([tool, "set-rpath", "", "--output", output, source], check=True)
+    assert subprocess.check_output([tool, "print-rpath", output]) == b"\n"
+    assert output.read_bytes()[pool_at:pool_at+8] == data[pool_at:pool_at+8]
+
 PY
