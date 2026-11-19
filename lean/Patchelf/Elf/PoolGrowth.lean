@@ -30,9 +30,9 @@ theorem covers (e : ElfFile) (i : Fin e.sections.size) (j : Fin e.phdrs.size)
     (e.sections[i].offset.val + e.sections[i].encodedSize - e.phdrs[j].offset.val)
   omega
 
-/-- Extend the source pool's own file-backed LOAD into its existing last page.
-All section coordinates, LOAD permissions, and segment zero-fill extents stay fixed.
-Other layouts continue through the ordinary placement pass. -/
+/-- Grow the pool in its own file-backed LOAD's last page. When its old
+position collides and a larger initial PHT would overlap live sections,
+move just the pool and transport its runtime and symbol references. -/
 def extend? (before edited : ElfFile) : Option ElfFile := do
   let i ← before.dynstrIdx
   let old ← before.sections[i]?
@@ -42,31 +42,64 @@ def extend? (before edited : ElfFile) : Option ElfFile := do
     old.offset == new.offset && old.encodedSize != 0 && old.encodedSize < new.encodedSize)
   let start := old.offset.val
   let oldEnd := start + old.encodedSize
-  let newEnd := start + new.encodedSize
   let addr := old.addr.val
-  let oldAddrEnd := addr + old.encodedSize
-  let newAddrEnd := addr + new.encodedSize
   -- One source owner, and the same translation at the elected pool address.
   let #[(owner, index)] := before.phdrs.zipIdx.filter (fun (p,_) =>
     p.type == PhType.PT_LOAD && p.offset.val ≤ start && oldEnd ≤ p.offset.val + p.filesz.val) | none
-  guard (oldEnd == owner.offset.val + owner.filesz.val && owner.filesz == owner.memsz &&
-    owner.flags &&& 4 != 0 && addr == owner.vaddr.val + (start - owner.offset.val) &&
-    newAddrEnd ≤ roundUp oldAddrEnd 4096 && newAddrEnd ≤ 2^64 && newEnd < 2^64 &&
+  let endFile := owner.offset.val + owner.filesz.val
+  let endAddr := owner.vaddr.val + owner.memsz.val
+  let moving := oldEnd != endFile
+  if moving then
+    -- GNU strip writes a relocated PHT back after the ELF header. When another row
+    -- there would cover a live section, prefer retaining the original PHT.
+    let tableEnd := before.header.phoff.val + before.phdrs.size * phdrSize
+    guard (before.header.phoff.val == ehdrSize && !layoutAlreadyValid edited &&
+      before.sections.any (fun s => !clear tableEnd (tableEnd + phdrSize) s.offset.val s.encodedSize))
+    guard (clear start oldEnd 0 ehdrSize && clear start oldEnd before.header.phoff.val (before.phdrs.size * phdrSize) &&
+      clear start oldEnd before.header.shoff.val (before.sections.size * Layout.shdrSize) &&
+      before.sections.zipIdx.all (fun (s,j) => j == i ||
+        (clear start oldEnd s.offset.val s.encodedSize &&
+          (s.flags &&& ElfFile.SHF_ALLOC == 0 || clear addr (addr+old.encodedSize) s.addr.val s.shdrSize))) &&
+      before.phdrs.zipIdx.all fun (p,j) => j == index ||
+        (clear start oldEnd p.offset.val p.filesz.val &&
+         clear addr (addr+old.encodedSize) p.vaddr.val p.memsz.val))
+  let dest := if moving then roundUp endFile (max 1 new.addralign.val) else start
+  let destAddr := owner.vaddr.val + (dest - owner.offset.val)
+  let newEnd := dest + new.encodedSize
+  let newAddrEnd := destAddr + new.encodedSize
+  -- The source pool and its relocated bytes share the same mapped page and
+  -- the same effective permissions, including page-rounded GNU_RELRO.
+  guard (!moving || addr / 4096 == destAddr / 4096)
+  guard (owner.filesz == owner.memsz && owner.flags &&& 4 != 0 &&
+    addr == owner.vaddr.val + (start - owner.offset.val) &&
+    destAddr % (max 1 new.addralign.val) == 0 &&
+    newAddrEnd ≤ roundUp endAddr 4096 && newAddrEnd ≤ 2^64 && newEnd < 2^64 &&
     owner.paddr.val + (newEnd - owner.offset.val) ≤ 2^64)
   guard (before.phdrs = edited.phdrs)
   let page := sourcePageBound before.phdrs 65536
   guard (4096 ≤ page && before.phdrs.zipIdx.all fun (p,j) =>
-    j == index || (clear oldEnd newEnd p.offset.val p.filesz.val &&
-      clear oldAddrEnd newAddrEnd p.vaddr.val p.memsz.val && pageDisjoint page oldAddrEnd newAddrEnd p))
-  guard (clear oldEnd newEnd 0 ehdrSize &&
-    clear oldEnd newEnd edited.header.phoff.val (edited.phdrs.size * phdrSize) &&
-    clear oldEnd newEnd edited.header.shoff.val (edited.sections.size * Layout.shdrSize) &&
+    j == index || (clear endFile newEnd p.offset.val p.filesz.val &&
+      clear endAddr newAddrEnd p.vaddr.val p.memsz.val && pageDisjoint page endAddr newAddrEnd p))
+  guard (clear endFile newEnd 0 ehdrSize &&
+    clear endFile newEnd edited.header.phoff.val (edited.phdrs.size * phdrSize) &&
+    clear endFile newEnd edited.header.shoff.val (edited.sections.size * Layout.shdrSize) &&
     edited.sections.zipIdx.all fun (s,j) => j == i ||
-      (clear oldEnd newEnd s.offset.val s.encodedSize &&
-        (s.flags &&& ElfFile.SHF_ALLOC == 0 || clear oldAddrEnd newAddrEnd s.addr.val s.shdrSize)))
-  guard (layoutAlreadyValid edited)
-  if hi : i < edited.sections.size then
-    if hj : index < edited.phdrs.size then return coverEnd edited ⟨i,hi⟩ ⟨index,hj⟩
+      (clear endFile newEnd s.offset.val s.encodedSize &&
+        (s.flags &&& ElfFile.SHF_ALLOC == 0 || clear endAddr newAddrEnd s.addr.val s.shdrSize)))
+  let placed := if moving then
+    {edited with sections := edited.sections.set! i {new with offset := ⟨dest⟩, addr := ⟨destAddr⟩}}
+    else edited
+  guard (layoutAlreadyValid placed)
+  if hi : i < placed.sections.size then
+    if hj : index < placed.phdrs.size then
+      let covered := coverEnd placed ⟨i,hi⟩ ⟨index,hj⟩
+      if !moving then return covered
+      let k ← covered.dynamicIdx
+      let rows ← covered.dynamic
+      guard (rows.any (fun r => r.tag == .strtab) &&
+        rows.all (fun r => r.tag != .strtab || r.value.toNat == old.addr.val))
+      let runtime := rows.map fun r => if r.tag == .strtab then syncDtAddrEntry covered r else r
+      return RelocateSymbols.apply before (covered.updateSectionContent k (.dynamic runtime))
     else none
   else none
 
