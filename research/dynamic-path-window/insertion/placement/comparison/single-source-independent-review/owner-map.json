@@ -1,0 +1,133 @@
+{
+  "order": [
+    "SingleSourceNewText",
+    "SingleSourceMain",
+    "SingleSourceRawMain",
+    "SingleSourceResourcesMain",
+    "SingleSourceProjection",
+    "SingleSourceFrame",
+    "SingleSourceRetained",
+    "SingleSourceRetainedUseful",
+    "SingleSourceRetainedMain",
+    "CompareAccepted",
+    "CompareRetained",
+    "RawAcceptance",
+    "FullCompatibility"
+  ],
+  "modules": {
+    "SingleSourceNewText": {
+      "source": "/tmp/patchelf-single-source-qsc02l7s/SingleSourceNewText.lean",
+      "source_sha256": "142d392b39bb2f36d51889e8f91ca67d2c8d06b931c63b93bd7d034bf6a26da7",
+      "artifact_sha256": "3b3a39cda275d09ca90ab9305ad7a97623ba943b458f0756cc3b0517256b5f7d",
+      "imports": [
+        "RuntimeSlot"
+      ]
+    },
+    "SingleSourceMain": {
+      "source": "/tmp/patchelf-single-source-qsc02l7s/SingleSourceMain.lean",
+      "source_sha256": "f6a244d71af66368860e22acbd4b04c478f733b163230abeb33b2acc0a1cfaa5",
+      "artifact_sha256": "9f4def61e8e43a82d9a33511c611a9f793daccea49200c3bd2f48607fc89a657",
+      "imports": [
+        "SingleSourceNewText"
+      ]
+    },
+    "SingleSourceRawMain": {
+      "source": "/tmp/patchelf-single-source-qsc02l7s/SingleSourceRawMain.lean",
+      "source_sha256": "d4847574eb7eedb19933661a25180bf87f8ddccbd15e7b9278a627991e9a4b46",
+      "artifact_sha256": "581f2e63b5cacc25888a5f40f029d39acf9e2b61ccca56caf6f5c8035d0ec25d",
+      "imports": [
+        "SingleSourceNewText"
+      ]
+    },
+    "SingleSourceResourcesMain": {
+      "source": "/tmp/patchelf-single-source-qsc02l7s/SingleSourceResourcesMain.lean",
+      "source_sha256": "a83627f4e25b4c009e6f679f02ae751c6bc9bb359fe2dba9a3d6fc41ec107d84",
+      "artifact_sha256": "89ec77c647e94cccde1a97065e76484a52e213bab06c64900e7771317e4eea9a",
+      "imports": [
+        "SingleSourceNewText"
+      ]
+    },
+    "SingleSourceProjection": {
+      "source": "/tmp/patchelf-single-source-qsc02l7s/SingleSourceProjection.lean",
+      "source_sha256": "cd01b83b6ea7acff864312e547e37d3aa0924b8c3ef909571f915bd49353941e",
+      "artifact_sha256": "03421d4eb666d594400313e5306e097d72db8ef8e5834627622e6c26a92c80c3",
+      "imports": [
+        "SingleSourceNewText",
+        "RuntimePathMeaning",
+        "PathOrderMeaning"
+      ]
+    },
+    "SingleSourceFrame": {
+      "source": "/tmp/patchelf-single-source-qsc02l7s/SingleSourceFrame.lean",
+      "source_sha256": "b13f5e6e179ada71746bfc2478084bca63cc71ec210a016e57d8ab75cc7db06a",
+      "artifact_sha256": "4cf2b3c973e6e7f78fa1ce9bed5e9cc5b92c07e1802196536fb8dbfd89d2918c",
+      "imports": [
+        "SingleSourceNewText"
+      ]
+    },
+    "SingleSourceRetained": {
+      "source": "/tmp/patchelf-single-source-qsc02l7s/SingleSourceRetained.lean",
+      "source_sha256": "30aba22e9dddbfe266ba0cf8af9eb9eccd4b7a3779ce8830d11ef6cab2132e55",
+      "artifact_sha256": "5db2556d167789372e27d7cf074d8f69312f87098ec193d89621e6d380006dda",
+      "imports": [
+        "SingleSourceNewText",
+        "SelectedCellTextRetention",
+        "DirectBoundary"
+      ]
+    },
+    "SingleSourceRetainedUseful": {
+      "source": "/tmp/patchelf-single-source-qsc02l7s/SingleSourceRetainedUseful.lean",
+      "source_sha256": "754b170a1db2203d129a95957903e64ed9e4b0165f31fc8b7575c2009a675c99",
+      "artifact_sha256": "98a5c7479847fd513b185c89b1f057985b07db1f1b47db52d58c97b96d30ac5d",
+      "imports": [
+        "SingleSourceRetained"
+      ]
+    },
+    "SingleSourceRetainedMain": {
+      "source": "/tmp/patchelf-single-source-qsc02l7s/SingleSourceRetainedMain.lean",
+      "source_sha256": "7ca05317c7279b8012cb2ba7aa7e9ace825b6981861f0c5c242e708d73bc13d6",
+      "artifact_sha256": "afdf2e89e148d096144081ea6c42c2a8b583640fa069d7a4b1b9f51300194a27",
+      "imports": [
+        "SingleSourceRetained"
+      ]
+    },
+    "CompareAccepted": {
+      "source": "/tmp/patchelf-single-source-qsc02l7s/CompareAccepted.lean",
+      "source_sha256": "12fe0f00cddb51f8837c3f047a21477b11034e520080726d8c289be72d263ce1",
+      "artifact_sha256": "7f3280e65e23a5663792ba9d1046f08c62b27f9fbb0c8a687d4a811fdcdecb38",
+      "imports": [
+        "SingleSourceNewText",
+        "RuntimeNewTextSuccess"
+      ]
+    },
+    "CompareRetained": {
+      "source": "/tmp/patchelf-single-source-qsc02l7s/CompareRetained.lean",
+      "source_sha256": "923557eaf6cf0c6b6b63c0d323b95e379f9d44779d09e1bee80ef186d1245205",
+      "artifact_sha256": "e9e8d5651ffde63870d800401a6bb6c6e9c52d8de1a9bc1cbdd74c9d17d971af",
+      "imports": [
+        "SingleSourceRetained",
+        "CompareAccepted",
+        "SourceRetainedNewText"
+      ]
+    },
+    "RawAcceptance": {
+      "source": "/tmp/patchelf-single-source-qsc02l7s/RawAcceptance.lean",
+      "source_sha256": "48c3988df6d6898f20a9cc8987dde65272bd1e24fcae731d88b17fd4acd6809f",
+      "artifact_sha256": "1e19d8c628b456fcd680f5ee62686828c5982b312fd1f13a42944a77492621cb",
+      "imports": [
+        "CompareAccepted"
+      ]
+    },
+    "FullCompatibility": {
+      "source": "/tmp/patchelf-single-source-qsc02l7s/FullCompatibility.lean",
+      "source_sha256": "6d53c06ace5e033f4034b065ba24620c751c6fdfcc68d162c1d8ef28cd77ee4b",
+      "artifact_sha256": "c95170474b21149bfa2b1134f199d6216f7ad440370461cb35f302926a5266e9",
+      "imports": [
+        "RawAcceptance",
+        "CompareRetained"
+      ]
+    }
+  },
+  "baseline_independent": "/tmp/patchelf-newtext-final-review-m04lug67",
+  "baseline_digest_sha256": "97d3ad8658d4165c2461a7a3e3c61de66223c750485e8acbace0efd93ad4b75e"
+}

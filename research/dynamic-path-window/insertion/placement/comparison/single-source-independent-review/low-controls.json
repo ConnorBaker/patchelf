@@ -1,0 +1,445 @@
+{
+  "status": "pass",
+  "cases": [
+    {
+      "case": "ordinary",
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request_utf8_hex": "244f524947494e2f6c6962",
+      "expected_accept": true,
+      "runs": [
+        {
+          "module": "SingleSourceResourcesMain",
+          "source_sha256": "a83627f4e25b4c009e6f679f02ae751c6bc9bb359fe2dba9a3d6fc41ec107d84",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/apt.elf",
+            "$ORIGIN/lib"
+          ],
+          "exit": 0,
+          "stdout": "resources=true\nindex=1691\nrows=31\nconstruct=ok;targetRows=32\n",
+          "stderr": ""
+        },
+        {
+          "module": "SingleSourceMain",
+          "source_sha256": "f6a244d71af66368860e22acbd4b04c478f733b163230abeb33b2acc0a1cfaa5",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/apt.elf",
+            "/tmp/patchelf-single-source-independent-tdur0xye/replays/newtext-controls-uad7iq9t/ordinary.elf",
+            "$ORIGIN/lib"
+          ],
+          "exit": 0,
+          "stdout": "certified=true;index=1691;oldRows=31\n",
+          "stderr": ""
+        }
+      ],
+      "target_sha256": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886"
+    },
+    {
+      "case": "occupied",
+      "source_sha256": "83a4397f95dfc4e4dd849164236414bee191c23728e8572b6ed6ccc91e7cd7a5",
+      "request_utf8_hex": "244f524947494e2f6c6962",
+      "expected_accept": false,
+      "runs": [
+        {
+          "module": "SingleSourceResourcesMain",
+          "source_sha256": "a83627f4e25b4c009e6f679f02ae751c6bc9bb359fe2dba9a3d6fc41ec107d84",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/occupied-tail.elf",
+            "$ORIGIN/lib"
+          ],
+          "exit": 0,
+          "stdout": "resources=false\nconstruct=error:source outside new-text runtime profile\n",
+          "stderr": ""
+        },
+        {
+          "module": "SingleSourceMain",
+          "source_sha256": "f6a244d71af66368860e22acbd4b04c478f733b163230abeb33b2acc0a1cfaa5",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/occupied-tail.elf",
+            "/tmp/patchelf-single-source-independent-tdur0xye/replays/newtext-controls-uad7iq9t/occupied.elf",
+            "$ORIGIN/lib"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "uncaught exception: source outside new-text runtime profile\n"
+        }
+      ],
+      "target_sha256": null
+    },
+    {
+      "case": "retained-empty",
+      "source_sha256": "619113dbdfe4bc368a9daa7c855478fbb61fe667be330890d2a255f568b7f246",
+      "request_utf8_hex": "244f524947494e2f6c6962",
+      "expected_accept": false,
+      "runs": [
+        {
+          "module": "SingleSourceResourcesMain",
+          "source_sha256": "a83627f4e25b4c009e6f679f02ae751c6bc9bb359fe2dba9a3d6fc41ec107d84",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/retained-empty-at-new-text.elf",
+            "$ORIGIN/lib"
+          ],
+          "exit": 0,
+          "stdout": "resources=false\nconstruct=error:source outside new-text runtime profile\n",
+          "stderr": ""
+        },
+        {
+          "module": "SingleSourceMain",
+          "source_sha256": "f6a244d71af66368860e22acbd4b04c478f733b163230abeb33b2acc0a1cfaa5",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/retained-empty-at-new-text.elf",
+            "/tmp/patchelf-single-source-independent-tdur0xye/replays/newtext-controls-uad7iq9t/retained-empty.elf",
+            "$ORIGIN/lib"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "uncaught exception: source outside new-text runtime profile\n"
+        }
+      ],
+      "target_sha256": null
+    },
+    {
+      "case": "equal-nul-policy",
+      "source_sha256": "ba03770380789912f76f10287b6f8f5d6b84b1d154df9ecada9d8e59f5c5af7c",
+      "request_utf8_hex": "244f524947494e2f6c6962",
+      "expected_accept": false,
+      "runs": [
+        {
+          "module": "SingleSourceResourcesMain",
+          "source_sha256": "a83627f4e25b4c009e6f679f02ae751c6bc9bb359fe2dba9a3d6fc41ec107d84",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/equal-terminal-nul.elf",
+            "$ORIGIN/lib"
+          ],
+          "exit": 0,
+          "stdout": "resources=false\nconstruct=error:source outside new-text runtime profile\n",
+          "stderr": ""
+        },
+        {
+          "module": "SingleSourceMain",
+          "source_sha256": "f6a244d71af66368860e22acbd4b04c478f733b163230abeb33b2acc0a1cfaa5",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/equal-terminal-nul.elf",
+            "/tmp/patchelf-single-source-independent-tdur0xye/replays/newtext-controls-uad7iq9t/equal-nul-policy.elf",
+            "$ORIGIN/lib"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "uncaught exception: source outside new-text runtime profile\n"
+        }
+      ],
+      "target_sha256": null
+    },
+    {
+      "case": "too-long",
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request_utf8_hex": "7878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+      "expected_accept": false,
+      "runs": [
+        {
+          "module": "SingleSourceResourcesMain",
+          "source_sha256": "a83627f4e25b4c009e6f679f02ae751c6bc9bb359fe2dba9a3d6fc41ec107d84",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/apt.elf",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          ],
+          "exit": 0,
+          "stdout": "resources=false\nconstruct=error:source outside new-text runtime profile\n",
+          "stderr": ""
+        },
+        {
+          "module": "SingleSourceMain",
+          "source_sha256": "f6a244d71af66368860e22acbd4b04c478f733b163230abeb33b2acc0a1cfaa5",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/apt.elf",
+            "/tmp/patchelf-single-source-independent-tdur0xye/replays/newtext-controls-uad7iq9t/too-long.elf",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "uncaught exception: source outside new-text runtime profile\n"
+        }
+      ],
+      "target_sha256": null
+    },
+    {
+      "case": "ordinary-true",
+      "source_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "request_utf8_hex": "244f524947494e2f6c6962",
+      "expected_accept": false,
+      "runs": [
+        {
+          "module": "SingleSourceResourcesMain",
+          "source_sha256": "a83627f4e25b4c009e6f679f02ae751c6bc9bb359fe2dba9a3d6fc41ec107d84",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceResourcesMain.lean",
+            "/usr/bin/true",
+            "$ORIGIN/lib"
+          ],
+          "exit": 0,
+          "stdout": "resources=false\nconstruct=error:source outside new-text runtime profile\n",
+          "stderr": ""
+        },
+        {
+          "module": "SingleSourceMain",
+          "source_sha256": "f6a244d71af66368860e22acbd4b04c478f733b163230abeb33b2acc0a1cfaa5",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceMain.lean",
+            "/usr/bin/true",
+            "/tmp/patchelf-single-source-independent-tdur0xye/replays/newtext-controls-uad7iq9t/ordinary-true.elf",
+            "$ORIGIN/lib"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "uncaught exception: source outside new-text runtime profile\n"
+        }
+      ],
+      "target_sha256": null
+    },
+    {
+      "case": "no-spare",
+      "source_sha256": "06572caf9883d9e78d0141f07a4007062084e65f83fcf0f09b651bf30ff95e8b",
+      "request_utf8_hex": "244f524947494e2f6c6962",
+      "expected_accept": false,
+      "runs": [
+        {
+          "module": "SingleSourceResourcesMain",
+          "source_sha256": "a83627f4e25b4c009e6f679f02ae751c6bc9bb359fe2dba9a3d6fc41ec107d84",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/no-spare.elf",
+            "$ORIGIN/lib"
+          ],
+          "exit": 0,
+          "stdout": "resources=false\nconstruct=error:source outside new-text runtime profile\n",
+          "stderr": ""
+        },
+        {
+          "module": "SingleSourceMain",
+          "source_sha256": "f6a244d71af66368860e22acbd4b04c478f733b163230abeb33b2acc0a1cfaa5",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/no-spare.elf",
+            "/tmp/patchelf-single-source-independent-tdur0xye/replays/newtext-controls-uad7iq9t/no-spare.elf",
+            "$ORIGIN/lib"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "uncaught exception: source outside new-text runtime profile\n"
+        }
+      ],
+      "target_sha256": null
+    },
+    {
+      "case": "existing-path",
+      "source_sha256": "4162f5f5bc461a405901c3cc4155b1fa141711da11d7661cfda3078942ae6901",
+      "request_utf8_hex": "244f524947494e2f6c6962",
+      "expected_accept": false,
+      "runs": [
+        {
+          "module": "SingleSourceResourcesMain",
+          "source_sha256": "a83627f4e25b4c009e6f679f02ae751c6bc9bb359fe2dba9a3d6fc41ec107d84",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/existing-path.elf",
+            "$ORIGIN/lib"
+          ],
+          "exit": 0,
+          "stdout": "resources=false\nconstruct=error:source outside new-text runtime profile\n",
+          "stderr": ""
+        },
+        {
+          "module": "SingleSourceMain",
+          "source_sha256": "f6a244d71af66368860e22acbd4b04c478f733b163230abeb33b2acc0a1cfaa5",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/existing-path.elf",
+            "/tmp/patchelf-single-source-independent-tdur0xye/replays/newtext-controls-uad7iq9t/existing-path.elf",
+            "$ORIGIN/lib"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "uncaught exception: source outside new-text runtime profile\n"
+        }
+      ],
+      "target_sha256": null
+    },
+    {
+      "case": "some-empty",
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request_utf8_hex": "",
+      "expected_accept": true,
+      "runs": [
+        {
+          "module": "SingleSourceResourcesMain",
+          "source_sha256": "a83627f4e25b4c009e6f679f02ae751c6bc9bb359fe2dba9a3d6fc41ec107d84",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/apt.elf",
+            ""
+          ],
+          "exit": 0,
+          "stdout": "resources=true\nindex=1702\nrows=31\nconstruct=ok;targetRows=32\n",
+          "stderr": ""
+        },
+        {
+          "module": "SingleSourceMain",
+          "source_sha256": "f6a244d71af66368860e22acbd4b04c478f733b163230abeb33b2acc0a1cfaa5",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/apt.elf",
+            "/tmp/patchelf-single-source-independent-tdur0xye/replays/newtext-controls-uad7iq9t/some-empty.elf",
+            ""
+          ],
+          "exit": 0,
+          "stdout": "certified=true;index=1702;oldRows=31\n",
+          "stderr": ""
+        }
+      ],
+      "target_sha256": "983adcdd460f33c9d93fbb79965bc544590c239a6e024525b3de06bbf2f4ff66"
+    },
+    {
+      "case": "numeric-literal",
+      "source_sha256": "2bd08b46270d1edc7d90c3a2c18114c7c590669fdce7aafa5a6d0e1ad1bc83e3",
+      "request_utf8_hex": "244f524947494e2f6c6962",
+      "expected_accept": true,
+      "runs": [
+        {
+          "module": "SingleSourceResourcesMain",
+          "source_sha256": "a83627f4e25b4c009e6f679f02ae751c6bc9bb359fe2dba9a3d6fc41ec107d84",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/numeric-literal-1691.elf",
+            "$ORIGIN/lib"
+          ],
+          "exit": 0,
+          "stdout": "resources=true\nindex=1691\nrows=31\nconstruct=ok;targetRows=32\n",
+          "stderr": ""
+        },
+        {
+          "module": "SingleSourceMain",
+          "source_sha256": "f6a244d71af66368860e22acbd4b04c478f733b163230abeb33b2acc0a1cfaa5",
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "-DmaxHeartbeats=200000",
+            "--run",
+            "/tmp/patchelf-single-source-independent-tdur0xye/source/SingleSourceMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/refined/fixtures/numeric-literal-1691.elf",
+            "/tmp/patchelf-single-source-independent-tdur0xye/replays/newtext-controls-uad7iq9t/numeric-literal.elf",
+            "$ORIGIN/lib"
+          ],
+          "exit": 0,
+          "stdout": "certified=true;index=1691;oldRows=31\n",
+          "stderr": ""
+        }
+      ],
+      "target_sha256": "3473b082684bab9f0eff4483ff79e19d78940a9833cae669b5d66859b046ca4e"
+    }
+  ]
+}

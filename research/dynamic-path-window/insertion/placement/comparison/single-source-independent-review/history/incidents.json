@@ -1,0 +1,13 @@
+{
+  "profile": "Harness failures, not Lean contract failures. Preserved before corrections.",
+  "events": [
+    {
+      "name": "retained-index-error",
+      "error": "FileNotFoundError before invoking Lean: prior command arguments indexed one position too far; no fixture modified. Corrected successor replay passed."
+    },
+    {
+      "name": "illegal-cli-joint",
+      "error": "Imported multiple standalone CLI main declarations in one group; Lean correctly rejected duplicate main. Five legal groups each contain at most one CLI and passed."
+    }
+  ]
+}

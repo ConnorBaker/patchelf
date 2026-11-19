@@ -1,0 +1,2 @@
+import SingleSourceResourcesMain
+import FullCompatibility
