@@ -89,7 +89,8 @@ int note_bytes(char *dst) { return dl_iterate_phdr(observe,dst); }
         src=root/'source.so'
         src.write_bytes(b)
         for verb,target,extra in [('--set-rpath',reuse,[]), ('--set-rpath','/new/value',[]),
-                ('set-rpath','/new/'+'q'*550,[]), ('--set-rpath','/new/'+'q'*550,['--add-needed','libc.so.6'])]:
+                ('set-rpath','/new/'+'q'*550,[]), ('--set-rpath','/new/'+'q'*550,['--add-needed','libc.so.6']),
+                ('--set-rpath','/new/'+'q'*550,['--no-clobber-old-sections','--add-needed','libc.so.6'])]:
             out=root/'patched.so'
             subprocess.run([os.environ['PATCHELF_BIN'],verb,target,*extra,'--output',out,src],check=True)
             data=out.read_bytes()
@@ -128,4 +129,18 @@ int note_bytes(char *dst) { return dl_iterate_phdr(observe,dst); }
             tag,rp=struct.unpack_from('<QQ',data,runpos)
             assert tag==15 and data[newds[4]+rp:].split(b'\0',1)[0]==reuse.encode()
 
+
+        # Keep the same file observer and give the NOTE a virtual address that
+        # does not map its file offset. An identity request consumes no placement
+        # resource. Asking for a copy must still return the exact input.
+        bad=bytearray(b)
+        struct.pack_into('<Q',bad,slot+16,va+1)
+        src.write_bytes(bad)
+        for verb in ('--set-rpath','set-rpath'):
+            subprocess.run([os.environ['PATCHELF_BIN'],verb,marker.decode(),'--output',out,src],check=True)
+            assert out.read_bytes()==bad
+        changed=subprocess.run([os.environ['PATCHELF_BIN'],'--set-rpath','/different','--output',out,src],
+                               capture_output=True)
+        assert changed.returncode != 0 and b'ambiguous LOAD mapping' in changed.stderr
+        assert out.read_bytes()==bad
 PY

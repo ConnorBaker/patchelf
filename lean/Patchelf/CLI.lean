@@ -375,12 +375,19 @@ def runClearExecstack : Parsed → IO UInt32 :=
 def protectPathProgramReads (input : ByteArray) (e : ElfFile) (r : Except CliError RunResult) :
     Except CliError RunResult := do
   match ← r with
-  | .bytes out => return .bytes (← (Patchelf.Elf.retainPathProgramReads input e out).mapError .opPreconditionFailed)
+  | .bytes out =>
+    if out == input then return .bytes out
+    return .bytes (← (Patchelf.Elf.retainPathProgramReads input e out).mapError .opPreconditionFailed)
   | result => return result
 
 def replacePathResult (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
     Except CliError RunResult :=
-  protectPathProgramReads input e <| runDynOp opts "setRpath" e fun tv h =>
+  let paths := (e.dynamic.getD #[]).filter (·.isRpathish)
+  let already := paths.size == 1 && paths[0]?.any fun row =>
+    row.tag == (if opts.forceRpath then .rpath else .runpath) &&
+      (e.dynstr.bind (·.lookup row.value.toNat)) == some path.toUTF8
+  if already then .ok (.bytes input)
+  else protectPathProgramReads input e <| runDynOp opts "setRpath" e fun tv h =>
     Patchelf.Elf.replacePath input e tv opts.forceRpath path h
 
 def runRemoveRpath (p : Parsed) : IO UInt32 :=

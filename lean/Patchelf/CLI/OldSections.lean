@@ -34,8 +34,7 @@ private def active (e : ElfFile) (sh : Array SectionHeader) : History :=
   -- LOAD maps the byte, and GNU_RELRO protects it. Neither reads a payload
   -- of its own. INTERP, NOTE, TLS and other file-backed roles take priority.
   let segments := e.phdrs.toList.filterMap fun p =>
-    if [Layout.PhType.PT_NULL, .PT_LOAD, .PT_GNU_RELRO, .PT_GNU_STACK].contains p.type || p.filesz.val == 0
-    then none else some (p.offset.val, p.offset.val + p.filesz.val)
+    if hasProgramPayload p then some (p.offset.val, p.offset.val + p.filesz.val) else none
   headers ++ sections ++ segments
 
 private def sameRole (src dst : ElfFile) (a b : SectionHeader) : Bool :=

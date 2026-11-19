@@ -35,6 +35,8 @@ structure FlagFileState where
   parsed : ParsedElf
   retained : Option OldSections.History
   pathReads : Array PathProgramRead := #[]
+  /-- Resolve source applicability only when an actual path write takes place. -/
+  pendingReads : Thunk (Except String (Array PathProgramRead)) := Thunk.mk fun _ => .ok #[]
 
 abbrev FlagRun := StateT FlagFileState IO
 
@@ -46,14 +48,15 @@ def flagStep (r : Except CliError RunResult) (edit : OldSections.Edit := .other)
   | .ok (.bytes bs) =>
     let prev ← get
     if bs == prev.bytes then return
-    let bs ← IO.ofExcept <| restorePathProgramReads prev.pathReads bs
+    let pathReads ← if edit == .path then IO.ofExcept prev.pendingReads.get else pure prev.pathReads
+    let bs ← IO.ofExcept <| restorePathProgramReads pathReads bs
     let pe ← IO.ofExcept <| (parse bs).mapError fun e => s!"parse failed: {repr e}"
     if let some history := prev.retained then
       let (restored, next) ← IO.ofExcept <|
         (OldSections.retain history edit prev.bytes bs prev.parsed.elf pe.elf).mapError CliError.message
       let parsed ← IO.ofExcept <| (parse restored).mapError fun e => s!"parse failed: {repr e}"
-      set { prev with bytes := restored, parsed, retained := some next }
-    else set { prev with bytes := bs, parsed := pe }
+      set { prev with bytes := restored, parsed, retained := some next, pathReads }
+    else set { prev with bytes := bs, parsed := pe, pathReads }
 
 /-- A pre-existing PT_INTERP may span other sections before .interp. Bind the
 updated runtime segment to the same section used by the interpreter action. -/
@@ -150,7 +153,7 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
   else if a.has "--remove-rpath" then
     if oldPath.isSome then
       let st ← get
-      flagStep (compactDynamicRows st.bytes st.parsed.elf (pure ·.isRpathish))
+      flagStep (compactDynamicRows st.bytes st.parsed.elf (pure ·.isRpathish)) .path
   else if let some arg := (a.value "--set-rpath").orElse fun _ => a.value "--add-rpath" then
     let path ← if (a.value "--add-rpath").isSome then do
       let some old := String.fromUTF8? (oldPath.getD {}) | throw <| IO.userError "non-UTF-8 path cannot be appended"
@@ -254,11 +257,11 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
   if pe.elf.header.objType != 2 && pe.elf.header.objType != 3 then
     throw <| IO.userError "wrong ELF type"
   let retained := if a.has "--no-clobber-old-sections" then some [] else none
-  let pathReads ← if (a.value "--set-rpath").isSome || (a.value "--add-rpath").isSome ||
+  let pendingReads : Thunk (Except String (Array PathProgramRead)) := Thunk.mk fun _ => if (a.value "--set-rpath").isSome || (a.value "--add-rpath").isSome ||
       a.has "--remove-rpath" || a.has "--shrink-rpath" then
-    IO.ofExcept (pathProgramReads input pe.elf)
-  else pure #[]
-  let (_, result) ← (flagRunActions a opts).run ⟨input, pe, retained, pathReads⟩
+    pathProgramReads input pe.elf
+  else .ok #[]
+  let (_, result) ← (flagRunActions a opts).run ⟨input, pe, retained, #[], pendingReads⟩
   let out := result.bytes
   if out != input then
     if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
