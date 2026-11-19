@@ -1,0 +1,307 @@
+{
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "host": "Linux AArch64, no foreign binfmt",
+  "fixtures": {
+    "mips": {
+      "main": "d6576db36bb94157601b75d8e6d8c5e3ffb0403a0c0811b9881bf17a1812e43d",
+      "main-no-pie-rpath": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "large-page": "41daa3c915af839508838ecbe9f847f4a655ccb37ff9baa2837357b76e39f467",
+      "libfoo.so": "46390eb5071d3fa30b6968da447f5b606910629f09e8f34cd97500215803a3df",
+      "libbar.so": "879d01568e8148473b0ef1207be12cff6289ff430db51d83f800fe9bb2ab0aa3"
+    },
+    "i386": {
+      "main": "0284723c2f32c1d7f6af452e8c3fa32ff183ad726c725d70d2b067e8b8cb205f",
+      "main-no-pie-rpath": "4327c621f7286c3c79834bf032b888f4951efa8d20c6fd230d402a54a7dfca65",
+      "large-page": "a98dc50bc354c9d0ae156ddc93c0b4f71d06434f458226e292c7b01281034edb",
+      "libfoo.so": "75f073d35a9f9cc09e141980ce95d04216901ef7ecd30329524c202b466bc05c",
+      "libbar.so": "d9bd3b873498017468d416a25643a8d81d157f95f0b7eeb57c07d6678c120f4c"
+    }
+  },
+  "scripts": {
+    "mips": {
+      "C": {
+        "executable_sha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+        "cases": [
+          {
+            "name": "remove-rld-map-rel",
+            "script_sha256": "18cf54ab209d719c24218edcc049b3675cdaafec9ae1a8ea3588a5652ebed005",
+            "exit": 0
+          },
+          {
+            "name": "set-rpath-rel-map",
+            "script_sha256": "29eb3da508cf052679e57a824cba6d35e593c51473a26eec6590c4f2fc15aaa9",
+            "exit": 1
+          }
+        ],
+        "output_sha256": "000ea25468895bb92ae9922ff29f06f4e13cd5a64ef69f88b1acbe7a8f659092",
+        "explicit_guest_exit": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "rld_map": 4325392,
+        "rld_map_rel": 0
+      },
+      "Lean": {
+        "executable_sha256": "7369811b8771156917c1de8ed473b8b8108171502010dca2e644940d6d65f86a",
+        "cases": [
+          {
+            "name": "remove-rld-map-rel",
+            "script_sha256": "18cf54ab209d719c24218edcc049b3675cdaafec9ae1a8ea3588a5652ebed005",
+            "exit": 1
+          },
+          {
+            "name": "set-rpath-rel-map",
+            "script_sha256": "29eb3da508cf052679e57a824cba6d35e593c51473a26eec6590c4f2fc15aaa9",
+            "exit": 1
+          }
+        ],
+        "output_sha256": "c0aacdb03f4fcd46ac8706d13af6711f57f1fded9430d323158403fa59b3f5a1",
+        "explicit_guest_exit": 46,
+        "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "rld_map": 4325392,
+        "rld_map_rel": 130436
+      }
+    },
+    "i386": {
+      "C": {
+        "executable_sha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+        "cases": [
+          {
+            "name": "large-page-dynamic",
+            "script_sha256": "311529e53ce203a5ad07b6d0a2641ca344009d20b0ba83a1924bc01e947a478b",
+            "exit": 126
+          }
+        ],
+        "output_sha256": "bffaa21104f333400f9130bc0a364d1cabd36e3bfb8ea8df5b356a52c5c4d752",
+        "explicit_guest_exit": 0,
+        "guest_stdout": "Hello World\n"
+      },
+      "Lean": {
+        "executable_sha256": "7369811b8771156917c1de8ed473b8b8108171502010dca2e644940d6d65f86a",
+        "cases": [
+          {
+            "name": "large-page-dynamic",
+            "script_sha256": "311529e53ce203a5ad07b6d0a2641ca344009d20b0ba83a1924bc01e947a478b",
+            "exit": 1
+          }
+        ]
+      }
+    }
+  },
+  "compilers": {
+    "mips": {
+      "triple": "mipsel-linux-gnu",
+      "compiler_sha256": "801a97bdc04e0eb44b8deeb664fbc03d83c0be2d71736cd1a628ce6183f22efd",
+      "qemu_sha256": "826517bca08f4debc6ff33f105ec3e3a087053b40bd49a0de2888531839b7460",
+      "packages": [
+        "gcc-12-mipsel-linux-gnu-base_12.4.0-2ubuntu1~24.04cross8_arm64.deb",
+        "cpp-12-mipsel-linux-gnu_12.4.0-2ubuntu1~24.04cross8_arm64.deb",
+        "cpp-mipsel-linux-gnu_12.2.0-4_arm64.deb",
+        "gcc-12-cross-base-mipsen_12.4.0-2ubuntu1~24.04cross8_all.deb",
+        "binutils-mipsel-linux-gnu_2.42-2ubuntu1cross5_arm64.deb",
+        "gcc-14-cross-base-mipsen_14.2.0-4ubuntu2~24.04cross1_all.deb",
+        "libc6-mipsel-cross_2.39-0ubuntu8cross2_all.deb",
+        "libgcc-s1-mipsel-cross_14.2.0-4ubuntu2~24.04cross1_all.deb",
+        "libgomp1-mipsel-cross_14.2.0-4ubuntu2~24.04cross1_all.deb",
+        "libatomic1-mipsel-cross_14.2.0-4ubuntu2~24.04cross1_all.deb",
+        "libgcc-12-dev-mipsel-cross_12.4.0-2ubuntu1~24.04cross8_all.deb",
+        "gcc-12-mipsel-linux-gnu_12.4.0-2ubuntu1~24.04cross8_arm64.deb",
+        "gcc-mipsel-linux-gnu_12.2.0-4_arm64.deb",
+        "linux-libc-dev-mipsel-cross_6.8.0-25.25cross2_all.deb",
+        "libc6-dev-mipsel-cross_2.39-0ubuntu8cross2_all.deb"
+      ]
+    },
+    "i386": {
+      "triple": "i686-linux-gnu",
+      "compiler_sha256": "b153817903e501ced978c21064c5a167620f6257430cf5479b20112e6da76f68",
+      "qemu_sha256": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483",
+      "packages": [
+        "gcc-13-i686-linux-gnu-base_13.3.0-6ubuntu2~24.04.1cross1_arm64.deb",
+        "cpp-13-i686-linux-gnu_13.3.0-6ubuntu2~24.04.1cross1_arm64.deb",
+        "cpp-i686-linux-gnu_13.2.0-7ubuntu1_arm64.deb",
+        "gcc-13-cross-base_13.3.0-6ubuntu2~24.04.1cross1_all.deb",
+        "binutils-i686-linux-gnu_2.42-4ubuntu2.10_arm64.deb",
+        "gcc-14-cross-base_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+        "libc6-i386-cross_2.39-0ubuntu8cross1_all.deb",
+        "libgcc-s1-i386-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+        "libgomp1-i386-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+        "libitm1-i386-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+        "libatomic1-i386-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+        "libasan8-i386-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+        "libstdc++6-i386-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+        "libubsan1-i386-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+        "libquadmath0-i386-cross_14.2.0-4ubuntu2~24.04.1cross1_all.deb",
+        "libgcc-13-dev-i386-cross_13.3.0-6ubuntu2~24.04.1cross1_all.deb",
+        "gcc-13-i686-linux-gnu_13.3.0-6ubuntu2~24.04.1cross1_arm64.deb",
+        "gcc-i686-linux-gnu_13.2.0-7ubuntu1_arm64.deb",
+        "linux-libc-dev-i386-cross_6.8.0-25.25cross1_all.deb",
+        "libc6-dev-i386-cross_2.39-0ubuntu8cross1_all.deb"
+      ]
+    }
+  },
+  "intact_mips_runtime_slot": [
+    {
+      "operation": [
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "binary": "C",
+      "exit": 0,
+      "stderr": "",
+      "source_sha256": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "output_sha256": "d4010a203e6f35bbf1cae8e542a2262c04f2d134ed2c1049c9365cd04fe035f2",
+      "before": {
+        "slot_index": 15,
+        "slot_address": 4194964,
+        "relative": 130428,
+        "target": 4325392,
+        "named_section": 4325392,
+        "match": true
+      },
+      "after": {
+        "slot_index": 14,
+        "slot_address": 4194956,
+        "relative": 130436,
+        "target": 4325392,
+        "named_section": 4325392,
+        "match": true
+      }
+    },
+    {
+      "operation": [
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "binary": "Lean",
+      "exit": 1,
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+      "source_sha256": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "output_sha256": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "before": {
+        "slot_index": 15,
+        "slot_address": 4194964,
+        "relative": 130428,
+        "target": 4325392,
+        "named_section": 4325392,
+        "match": true
+      },
+      "after": {
+        "slot_index": 15,
+        "slot_address": 4194964,
+        "relative": 130428,
+        "target": 4325392,
+        "named_section": 4325392,
+        "match": true
+      }
+    },
+    {
+      "operation": [
+        "--remove-rpath"
+      ],
+      "binary": "C",
+      "exit": 0,
+      "stderr": "",
+      "source_sha256": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "output_sha256": "a3cedd1ef862d2eae306f0bb8ba162e8f1b490e6204d34def2dc7006c748b8a5",
+      "before": {
+        "slot_index": 15,
+        "slot_address": 4194964,
+        "relative": 130428,
+        "target": 4325392,
+        "named_section": 4325392,
+        "match": true
+      },
+      "after": {
+        "slot_index": 14,
+        "slot_address": 4194956,
+        "relative": 130436,
+        "target": 4325392,
+        "named_section": 4325392,
+        "match": true
+      }
+    },
+    {
+      "operation": [
+        "--remove-rpath"
+      ],
+      "binary": "Lean",
+      "exit": 1,
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+      "source_sha256": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "output_sha256": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "before": {
+        "slot_index": 15,
+        "slot_address": 4194964,
+        "relative": 130428,
+        "target": 4325392,
+        "named_section": 4325392,
+        "match": true
+      },
+      "after": {
+        "slot_index": 15,
+        "slot_address": 4194964,
+        "relative": 130428,
+        "target": 4325392,
+        "named_section": 4325392,
+        "match": true
+      }
+    }
+  ],
+  "i386_64k": [
+    {
+      "binary": "C",
+      "request": [
+        "--add-needed",
+        "libfoo.so"
+      ],
+      "source_sha256": "c3d6b162ac81bb1036bd0a6a05c44e36cc5bd88bfe4ffcce653be3cbb6ad0767",
+      "emitted_sha256": "d1525366834a15f271c42c5d21bada57472489abf6dd9f094950844cda37e19a",
+      "exit": 0,
+      "stderr": "",
+      "readback": "libfoo.so\nlibc.so.6",
+      "guest_exit": 0,
+      "guest_stdout": "Hello World\n"
+    },
+    {
+      "binary": "C",
+      "request": [
+        "--page-size",
+        "65536",
+        "--set-rpath",
+        "/opt/package/lib"
+      ],
+      "source_sha256": "c3d6b162ac81bb1036bd0a6a05c44e36cc5bd88bfe4ffcce653be3cbb6ad0767",
+      "emitted_sha256": "454088699f65aa77b9f9a3acb4a3e2156c329fa9ab0da22e96f3827bf8daaef0",
+      "exit": 0,
+      "stderr": "",
+      "readback": "/opt/package/lib",
+      "guest_exit": 0,
+      "guest_stdout": "Hello World\n"
+    },
+    {
+      "binary": "Lean",
+      "request": [
+        "--add-needed",
+        "libfoo.so"
+      ],
+      "source_sha256": "c3d6b162ac81bb1036bd0a6a05c44e36cc5bd88bfe4ffcce653be3cbb6ad0767",
+      "emitted_sha256": "c3d6b162ac81bb1036bd0a6a05c44e36cc5bd88bfe4ffcce653be3cbb6ad0767",
+      "exit": 1,
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n"
+    },
+    {
+      "binary": "Lean",
+      "request": [
+        "--page-size",
+        "65536",
+        "--set-rpath",
+        "/opt/package/lib"
+      ],
+      "source_sha256": "c3d6b162ac81bb1036bd0a6a05c44e36cc5bd88bfe4ffcce653be3cbb6ad0767",
+      "emitted_sha256": "3528059d2b4017f2d0048f6a3dd1ad4f4abec69cee06c7e7ebad4f2a0c88dbe2",
+      "exit": 0,
+      "stderr": "",
+      "readback": "/opt/package/lib",
+      "guest_exit": 0,
+      "guest_stdout": "Hello World\n"
+    }
+  ]
+}
