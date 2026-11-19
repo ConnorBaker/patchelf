@@ -12,6 +12,8 @@ Requested meaning must be independent of append placement, raw indices, copied p
 
 ## How to review a design change
 
+Test library formulations against the executable consumer. Count header occurrences when the mapper rejects duplicate owners, vary empty queries, and hold the semantic view fixed while changing placement resources. A page-containment equivalence leaves returned coordinates and PHT coherence to be proved. Recheck automation on the pinned SDK and a competing SDK with annotations removed. [Library review and executable counterexamples](research/prior-art-and-library-reuse.md).
+
 When proving a source condition for an ELF reader, test both inclusion directions. Move the enlarged RX end to 2^64−1, 2^64, and 2^64+1 to distinguish individual word fit from exclusive-end validity. Overlay a named GOT word with a LOAD memory-size field to test whether equality to the proposed patch actually follows from acceptance. Record source admission, raw interpretation and public result independently. The current GOT example is synthetic and carries no native-loader evidence. [Runtime path observations](research/dynamic-path-window/insertion/placement/README.md).
 
 Before treating a full byte array as part of an observer, trace which fields its actual caller consumes. For the PHT query, a bounds-checked window and two byte origins suffice. Any shortcut must preserve whole-window validation, error order, and agreement at unequal origins. [Whole-caller equality and measurement](research/dynamic-path-window/insertion/placement/comparison/projected-pages/README.md).

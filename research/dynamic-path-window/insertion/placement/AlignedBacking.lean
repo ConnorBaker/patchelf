@@ -20,14 +20,8 @@ theorem placement (available : size-inside ≤ address) :
   change size-inside ≤ amount address size inside alignment at lower
   change amount address size inside alignment ≤ address at upper
   change amount address size inside alignment % q = address % q at residue
-  have aligned : (address-amount address size inside alignment) % q = 0 := by
-    have sum : amount address size inside alignment + (address-amount address size inside alignment) = address := by omega
-    have arithmetic := Nat.add_mod_eq_sub (a := amount address size inside alignment)
-      (b := address-amount address size inside alignment) (c := q)
-    rw [sum,residue] at arithmetic
-    have := Nat.mod_lt address positive
-    have := Nat.mod_lt (address-amount address size inside alignment) positive
-    split at arithmetic <;> omega
+  have aligned : (address-amount address size inside alignment) % q = 0 :=
+    Nat.sub_mod_eq_zero_of_mod_eq residue.symm
   refine ⟨lower,upper,aligned,?_⟩
   intro candidate enough bounded alignedCandidate
   have sum : candidate+(address-candidate) = address := by omega
