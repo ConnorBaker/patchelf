@@ -1,0 +1,91 @@
+--- Compact.lean
++++ CompactWP.lean
+@@ -1,33 +1,9 @@
+ import Patchelf.CLI.Maps
+ import Init.Data.Range.Lemmas
++import Std.Do
++open Std.Do
+ namespace Patchelf.Research.ProductionRemoval
+ open Elf CLI
+-
+-private theorem runIndices {β ε : Type} (start count : Nat) (st : Nat → β) (out : β)
+-    (f : (i : Nat) → i ∈ List.range' start (count+1) → β → Except ε (ForInStep β))
+-    (go : ∀ i h, i < start+count → f i h (st i) = .ok (.yield (st (i+1))))
+-    (stop : ∀ h, f (start+count) h (st (start+count)) = .ok (.done out)) :
+-    forIn' (List.range' start (count+1)) (st start) f = .ok out := by
+-  induction count generalizing start with
+-  | zero =>
+-    simp only [Nat.add_zero] at stop
+-    simp only [List.range'_succ] at *
+-    rw [List.forIn'_cons]
+-    rw [stop (by simp)]
+-    rfl
+-  | succ count ih =>
+-    simp only [List.range'_succ] at *
+-    rw [List.forIn'_cons]
+-    rw [go _ _ (by omega)]
+-    simp only [Bind.bind, Except.bind]
+-    apply ih
+-    · intro i h hi
+-      exact go i _ (by omega)
+-    · have eq : start + 1 + count = start + (count + 1) := by omega
+-      intro h
+-      have hh := List.mem_cons_of_mem start h
+-      simpa only [eq] using (stop (eq ▸ hh))
+-
+ 
+ private theorem rangeRun {β ε : Type} {limit n : Nat} (len : limit = n+1) (st : Nat → β) (out : β)
+     (f : (i : Nat) → i ∈ [:limit] → β → Except ε (ForInStep β))
+@@ -35,11 +11,39 @@
+     (stop : ∀ h, f n h (st n) = .ok (.done out)) :
+     forIn' [:limit] (st 0) f = .ok out := by
+   subst limit
+-  rw [Std.Legacy.Range.forIn'_eq_forIn'_range']
+-  simp only [Std.Legacy.Range.size, Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one]
+-  apply runIndices 0 n st out
+-  · simpa using fun i h hi => go i _ hi
+-  · simpa using fun h => stop _
++  let xs := ([:n+1] : Std.Legacy.Range).toList
++  have xsEq : xs = List.range (n+1) := by simp [xs,Std.Legacy.Range.toList,List.range_eq_range']
++  let inv : Invariant xs β (.except ε .pure) :=
++    post⟨fun (c,s) => ⌜s = if c.pos ≤ n then st c.pos else out⌝, fun _ => ⌜False⌝⟩
++  have spec := @Spec.forIn'_range β (Except ε) _ _ _ [:n+1] (st 0) f inv (by
++    intro pref cur suff split b
++    change b = (if pref.length ≤ n then st pref.length else out) → _
++    have eq : List.range (n+1) = pref ++ cur :: suff := xsEq.symm.trans split
++    have lens := congrArg List.length eq
++    simp only [List.length_range,List.length_append,List.length_cons] at lens
++    have iEq := congrArg (·[pref.length]?) eq
++    simp [show pref.length < n+1 by omega] at iEq
++    subst cur
++    rw [if_pos (by omega)]
++    intro hb
++    subst b
++    by_cases live : pref.length < n
++    · rw [go _ _ live]
++      change st (pref.length+1) = if (pref ++ [_]).length ≤ n then _ else _
++      simp [List.Cursor.pos,show pref.length+1 ≤ n by omega]
++    · have last : pref.length = n := by omega
++      subst n
++      rw [stop]
++      change out = if xs.length ≤ pref.length then _ else _
++      simp [xsEq, Nat.not_succ_le_self])
++  change (st 0 = (if 0 ≤ n then st 0 else out)) → _ at spec
++  specialize spec (by simp)
++  generalize hv : forIn' [:n+1] (st 0) f = v at *
++  cases v with
++  | error => contradiction
++  | ok a =>
++    change a = if xs.length ≤ n then _ else _ at spec
++    simpa [xsEq, Nat.not_succ_le_self] using congrArg (Except.ok (ε := ε)) spec
+ 
+ theorem trailing (input : ByteArray) (e : ElfFile) (sec : Section) (rs : Array DynEntry) (n : Nat)
+     (rows : e.dynamic = some rs) (hsection : e.dynamicIdx.bind (e.sections[·]?) = some sec)
+@@ -158,7 +162,6 @@
+     change r+1 ≤ _ ∨ _+16 ≤ r
+     omega
+ 
+-#print axioms runIndices
+ #print axioms rangeRun
+ #print axioms trailing
+ #print axioms zeroRow
