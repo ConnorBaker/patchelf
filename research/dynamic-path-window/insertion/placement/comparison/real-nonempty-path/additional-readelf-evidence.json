@@ -1,0 +1,62 @@
+[
+  {
+    "file": "bluetooth-target-readelf-lW.txt.gz",
+    "sha256": "0c4a888e44997015a56dd8110e435145cbec07cbe7ee1205cbcba887e721a271",
+    "uncompressed_sha256": "d955285e708130ba4d62161230890c9c43c9fe02dd30c4033b91588328d3344a",
+    "command": [
+      "readelf",
+      "-lW",
+      "/tmp/patchelf-real-bluetooth-package/bin/after"
+    ]
+  },
+  {
+    "file": "bluetooth-target-readelf-SW.txt.gz",
+    "sha256": "98b8b7367bcc3f6d970980a282c1c011661b963853a6c87bd122b4f96dcad95c",
+    "uncompressed_sha256": "670bcbc8ff9588fc30aaabe79376d95fb5bc39b58d45dd1a202255001cf1e758",
+    "command": [
+      "readelf",
+      "-SW",
+      "/tmp/patchelf-real-bluetooth-package/bin/after"
+    ]
+  },
+  {
+    "file": "bluetooth-target-readelf-dW.txt.gz",
+    "sha256": "94def9bcf85f206c1118bba869f41668f0a0a2de1de8be8a710feb037d68de11",
+    "uncompressed_sha256": "8f4633ef3b09ca3555fb3762117f99b3b8699ebc5f33fba8238c979d8a2d68ca",
+    "command": [
+      "readelf",
+      "-dW",
+      "/tmp/patchelf-real-bluetooth-package/bin/after"
+    ]
+  },
+  {
+    "file": "apt-source-readelf-lW.txt.gz",
+    "sha256": "05e3a3e25eb498939b23467cba997415fadbf8dac89f2f4860eda8c25c914143",
+    "uncompressed_sha256": "58c027c0056557f82371b9e4633b3feab84e3d3ea7f989ed74796572a7d96c43",
+    "command": [
+      "readelf",
+      "-lW",
+      "/usr/bin/apt"
+    ]
+  },
+  {
+    "file": "apt-source-readelf-SW.txt.gz",
+    "sha256": "15d0e971d4a1dbdaf412ebd0ed4952bd9b6ad68fe0d951acab8557c7773747db",
+    "uncompressed_sha256": "070fa8836a15b69b5b3281e1a38d25208810f95ea47422e4ba95abbb59538ea9",
+    "command": [
+      "readelf",
+      "-SW",
+      "/usr/bin/apt"
+    ]
+  },
+  {
+    "file": "apt-source-readelf-dW.txt.gz",
+    "sha256": "5f0af858ed4941b7d68822b2f3d6137130b8bc54da18962f968a8df723d72913",
+    "uncompressed_sha256": "e54c4d0b0d01ba5e09c655770192382e87f47a337a99bfe9d2175519506116fe",
+    "command": [
+      "readelf",
+      "-dW",
+      "/usr/bin/apt"
+    ]
+  }
+]

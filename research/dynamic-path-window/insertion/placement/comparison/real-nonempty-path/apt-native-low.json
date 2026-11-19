@@ -1,0 +1,75 @@
+{
+  "producer": "RuntimeNewText low source checker/writer; full useful theorem pending, not certified public Useful313",
+  "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+  "target_sha256": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886",
+  "request": "runpath $ORIGIN/lib",
+  "request_hex": "244f524947494e2f6c6962",
+  "independent_bytes": "Only source pool zero slice3707..3718 replaced by requested text+NUL and full first terminal DYNAMIC row becomes(29,1691).",
+  "private_library_sha256": "2b7844823f2efd1e4bac6fe66d009bd6ecd1b0046b3278ad4ce41938dc28cea2",
+  "private_stat": {
+    "device": 66306,
+    "inode": 104215889
+  },
+  "cases": [
+    {
+      "role": "source",
+      "operation": "lookup",
+      "command": [
+        "/lib/ld-linux-aarch64.so.1",
+        "--list",
+        "/tmp/patchelf-real-apt-package/bin/apt-before"
+      ],
+      "exit": 0,
+      "stdout": "\t (0x0000e71325aa0000)\n\tlinux-vdso.so.1 (0x0000e71325b0c000)\n\tlibapt-private.so.0.0 => /lib/aarch64-linux-gnu/libapt-private.so.0.0 (0x0000e71325a10000)\n\tlibapt-pkg.so.6.0 => /lib/aarch64-linux-gnu/libapt-pkg.so.6.0 (0x0000e71325830000)\n\tlibstdc++.so.6 => /lib/aarch64-linux-gnu/libstdc++.so.6 (0x0000e713255a0000)\n\tlibgcc_s.so.1 => /lib/aarch64-linux-gnu/libgcc_s.so.1 (0x0000e71325560000)\n\tlibc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000e713253a0000)\n\t/lib/ld-linux-aarch64.so.1 (0x0000e71325ad0000)\n\tlibz.so.1 => /lib/aarch64-linux-gnu/libz.so.1 (0x0000e71325360000)\n\tlibbz2.so.1.0 => /lib/aarch64-linux-gnu/libbz2.so.1.0 (0x0000e71325330000)\n\tliblzma.so.5 => /lib/aarch64-linux-gnu/liblzma.so.5 (0x0000e713252e0000)\n\tliblz4.so.1 => /lib/aarch64-linux-gnu/liblz4.so.1 (0x0000e713252a0000)\n\tlibzstd.so.1 => /lib/aarch64-linux-gnu/libzstd.so.1 (0x0000e713251e0000)\n\tlibudev.so.1 => /lib/aarch64-linux-gnu/libudev.so.1 (0x0000e71325180000)\n\tlibsystemd.so.0 => /lib/aarch64-linux-gnu/libsystemd.so.0 (0x0000e71325080000)\n\tlibgcrypt.so.20 => /lib/aarch64-linux-gnu/libgcrypt.so.20 (0x0000e71324f70000)\n\tlibxxhash.so.0 => /lib/aarch64-linux-gnu/libxxhash.so.0 (0x0000e71324f40000)\n\tlibm.so.6 => /lib/aarch64-linux-gnu/libm.so.6 (0x0000e71324e90000)\n\tlibcap.so.2 => /lib/aarch64-linux-gnu/libcap.so.2 (0x0000e71324e60000)\n\tlibgpg-error.so.0 => /lib/aarch64-linux-gnu/libgpg-error.so.0 (0x0000e71324e10000)\n",
+      "stderr": "",
+      "selected_path": "/lib/aarch64-linux-gnu/libapt-private.so.0.0",
+      "realpath": "/usr/lib/aarch64-linux-gnu/libapt-private.so.0.0.0",
+      "library_sha256": "2b7844823f2efd1e4bac6fe66d009bd6ecd1b0046b3278ad4ce41938dc28cea2",
+      "stat": {
+        "device": 66306,
+        "inode": 1326918
+      }
+    },
+    {
+      "role": "source",
+      "operation": "version",
+      "command": [
+        "/tmp/patchelf-real-apt-package/bin/apt-before",
+        "--version"
+      ],
+      "exit": 0,
+      "stdout": "apt 2.8.4 (arm64)\n",
+      "stderr": ""
+    },
+    {
+      "role": "low-writer-output",
+      "operation": "lookup",
+      "command": [
+        "/lib/ld-linux-aarch64.so.1",
+        "--list",
+        "/tmp/patchelf-real-apt-package/bin/apt"
+      ],
+      "exit": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x0000eed28762b000)\n\tlibapt-private.so.0.0 => /tmp/patchelf-real-apt-package/bin/lib/libapt-private.so.0.0 (0x0000eed287530000)\n\tlibapt-pkg.so.6.0 => /lib/aarch64-linux-gnu/libapt-pkg.so.6.0 (0x0000eed287350000)\n\tlibstdc++.so.6 => /lib/aarch64-linux-gnu/libstdc++.so.6 (0x0000eed2870c0000)\n\tlibgcc_s.so.1 => /lib/aarch64-linux-gnu/libgcc_s.so.1 (0x0000eed287080000)\n\tlibc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000eed286ec0000)\n\t/lib/ld-linux-aarch64.so.1 (0x0000eed2875e0000)\n\tlibz.so.1 => /lib/aarch64-linux-gnu/libz.so.1 (0x0000eed286e80000)\n\tlibbz2.so.1.0 => /lib/aarch64-linux-gnu/libbz2.so.1.0 (0x0000eed286e50000)\n\tliblzma.so.5 => /lib/aarch64-linux-gnu/liblzma.so.5 (0x0000eed286e00000)\n\tliblz4.so.1 => /lib/aarch64-linux-gnu/liblz4.so.1 (0x0000eed286dc0000)\n\tlibzstd.so.1 => /lib/aarch64-linux-gnu/libzstd.so.1 (0x0000eed286d00000)\n\tlibudev.so.1 => /lib/aarch64-linux-gnu/libudev.so.1 (0x0000eed286ca0000)\n\tlibsystemd.so.0 => /lib/aarch64-linux-gnu/libsystemd.so.0 (0x0000eed286ba0000)\n\tlibgcrypt.so.20 => /lib/aarch64-linux-gnu/libgcrypt.so.20 (0x0000eed286a90000)\n\tlibxxhash.so.0 => /lib/aarch64-linux-gnu/libxxhash.so.0 (0x0000eed286a60000)\n\tlibm.so.6 => /lib/aarch64-linux-gnu/libm.so.6 (0x0000eed2869b0000)\n\tlibcap.so.2 => /lib/aarch64-linux-gnu/libcap.so.2 (0x0000eed286980000)\n\tlibgpg-error.so.0 => /lib/aarch64-linux-gnu/libgpg-error.so.0 (0x0000eed286930000)\n",
+      "stderr": "",
+      "selected_path": "/tmp/patchelf-real-apt-package/bin/lib/libapt-private.so.0.0",
+      "realpath": "/tmp/patchelf-real-apt-package/bin/lib/libapt-private.so.0.0",
+      "library_sha256": "2b7844823f2efd1e4bac6fe66d009bd6ecd1b0046b3278ad4ce41938dc28cea2",
+      "stat": {
+        "device": 66306,
+        "inode": 104215889
+      }
+    },
+    {
+      "role": "low-writer-output",
+      "operation": "version",
+      "command": [
+        "/tmp/patchelf-real-apt-package/bin/apt",
+        "--version"
+      ],
+      "exit": 0,
+      "stdout": "apt 2.8.4 (arm64)\n",
+      "stderr": ""
+    }
+  ]
+}
