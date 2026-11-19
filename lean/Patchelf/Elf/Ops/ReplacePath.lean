@@ -23,6 +23,11 @@ def knownPathConsumer (tag : DynTag) : Bool :=
       n == 0x6ffffff9 || n == 0x6ffffffa || n == 0x6fffffff
   | _ => true
 
+/-- The PowerPC64 processor supplement defines DT_PPC64_OPT as a flag word.
+    The same numeric tag on another machine has its own psABI meaning. -/
+def knownPathConsumerFor (machine : Nat) (tag : DynTag) : Bool :=
+  knownPathConsumer tag || (machine == 21 && tag.encodeU64 == 0x70000003)
+
 /-- For a runtime table, every LOAD touching its virtual interval must map
     the entire section to its declared file bytes. -/
 def hasSectionMapping (e : ElfFile) (s : Section) : Bool := Id.run do
@@ -89,7 +94,7 @@ def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
       pathCount := pathCount + 1
     else if row.tag == .needed || row.tag == .soname || row.tag == .rpath || row.tag == .runpath then
       guard (!hits row.value.toNat)
-    else guard (knownPathConsumer row.tag)
+    else guard (knownPathConsumerFor e.header.machine.toNat row.tag)
   guard (pathCount == 1)
   for d in rows do
     match d.tag with
