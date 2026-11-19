@@ -1,0 +1,11 @@
+{
+  "classification": "preflight source change; F5/F7 reporting imprecision",
+  "requested_old_hashes": [
+    "69e0aad7131ee438f8d1cc5b03a0d90f167c00e03860be6b542cf940d14d476a",
+    "d5c1457c6d15ca5d6bd1287b9eda298d76ba4982f66ee4fbf2f9e767244b5121"
+  ],
+  "old_attempt_directory": "/tmp/patchelf-referencepath-review-309kfjpr",
+  "actual": "Source changed before hash verification/snapshot. Assertion failed, no old Lean compiler process or owned record existed. Follow-on shell marker expansion failed and attempted /build.log redirect, which permission denied. No stale artifact published.",
+  "tool_output_transcription": "Traceback (most recent call last):\n  File \"<stdin>\", line 5, in <module>\nAssertionError\ncat: /tmp/patchelf-referencepath-review: No such file or directory\ncat: /tmp/patchelf-referencepath-review: No such file or directory\n/bin/bash: line 9: /build.log: Permission denied\n",
+  "correction": "Root told precisely after delayed exit polling; final two sources compiled in a distinct hash-pinned stage and all available bindings verified. This JSON transcribes returned tool output; it does not claim a recovered original logfile."
+}
