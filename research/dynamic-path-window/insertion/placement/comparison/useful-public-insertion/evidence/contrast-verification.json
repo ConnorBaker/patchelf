@@ -1,0 +1,29 @@
+{
+  "status": "pass",
+  "report_sha256": "354451feb7961fc4d274e7b122c99d7200dd08ab20bef4092bc4f07b4bea5bf8",
+  "positive": "Independent flags/paddr/alignment input, /example, literal Useful certificate and actual public success; exact expected target digest",
+  "negative": "GNU unhashed-prefix symbol role points into moved pool section; xxxxxxxx; rejected source symbol roles before target construction; not an ABI or all-query inequivalence assertion",
+  "independent_mutation": {
+    "original_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "byteorder": "little",
+    "writes": [
+      {
+        "file_offset": 348,
+        "width": 4,
+        "value": 2147483654
+      },
+      {
+        "file_offset": 368,
+        "width": 8,
+        "value": 18364758544493064720
+      },
+      {
+        "file_offset": 392,
+        "width": 8,
+        "value": 64
+      }
+    ],
+    "result_sha256": "680dbbb3f7e4b714bfa7bb4d52e5ea1ec5c61858791c51b6d0cd3cedef51a7a0"
+  },
+  "source_fresh_compilation": "Reuses final immutable313, no changed/new Lean module for contrasts"
+}

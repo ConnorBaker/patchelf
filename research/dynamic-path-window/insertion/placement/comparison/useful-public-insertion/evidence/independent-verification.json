@@ -1,0 +1,56 @@
+{
+  "status": "PASS-independent-source-useful-public-Some-insertion",
+  "bundle": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final",
+  "build": "/tmp/patchelf-checked-useful-independent-_fzche7v/successor-v8i39zjo",
+  "manifest_sha256": "aada594aa45181600b6f709ec83dae6eb2cb4bc86ce9c3e1fffdcb41a11a4aa6",
+  "result_sha256": "46bbac82b7ab5eea7d0398894685cd7bba592858a492fa2199014e93bded3179",
+  "transitive_audit": {
+    "file": "/tmp/patchelf-checked-useful-independent-_fzche7v/final-transitive-audit.json",
+    "sha256": "c1dc751a7f1fd7890469796d826c4b3b3a4a84e419a7c404b14642f5f688bdb8",
+    "original_bindings": 28318,
+    "source_mismatches": 0,
+    "artifact_mismatches": 0
+  },
+  "selected_modules": 313,
+  "owned_std3": 9196,
+  "physical": 27337,
+  "nonblank": 25166,
+  "actual_public_theorem": {
+    "module": "UsefulInsertion",
+    "declaration": "ElfDenotation.TypedGapInsertion.realize_useful",
+    "source_sha256": "318285d5bf2394dba3090a50ab45f57b58bc2a4fc8e2aa3247b04656b5f4eedb"
+  },
+  "qualifier": {
+    "module": "QualifyInsertion",
+    "declaration": "ElfDenotation.TypedGapInsertion.qualifyUseful",
+    "source_sha256": "59a4278ac3776e16e866b9f91cc2e330627ba57607984690774525d77e0c101e",
+    "result": "Sigma source-elected Watch, PLift exact UsefulInsertion; no target constructed or supplied"
+  },
+  "literal_four": {
+    "report": "/tmp/patchelf-checked-useful-independent-_fzche7v/literal-four-replay/report.json",
+    "sha256": "68a52df71b1648624226c795de44016644145f9d373a02c2c1d951068e2ddc3a",
+    "status": "pass",
+    "ordinary_input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "requests": "runpath/rpath x nonempty xxxxxxxx / Some empty",
+    "observation": "all literalUseful=certified;publicRun=ok;source-elected watch130944/64;sameSize=true;all four expected target digests exact"
+  },
+  "portable_replay": {
+    "file": "/tmp/patchelf-checked-useful-independent-_fzche7v/replay-useful.py",
+    "sha256": "1f7d01401da9b19758e7982bc6e85f410031af2471986f04e7c9f12c1f9be5ad",
+    "physical": 38,
+    "nonblank": 38,
+    "actual_test": "pass"
+  },
+  "scope_limits": [
+    "Pathless-source Some insertion only, both modes including Some empty; no useful None/removal/replacement/roundtrip theorem inferred.",
+    "Existing checked Effect covers its declared full GNU View, versions, requested entries and elected context; no universal ABI/loader/Nix guarantee or whole opaque-payload equality inferred.",
+    "Full selected source counts include erased proofs, evaluators, old retained research and CLI; not executable size or net concision.",
+    "Production unchanged; architecture/concision acceptance remains separate."
+  ],
+  "history": [
+    "Verified212 and261 preserved. Historical274 context/page is not selected parent.",
+    "302 dependency fresh41/reuse261;303 fresh1/reuse302;310 fresh7/reuse303;313 fresh3/reuse310, all reuse whole-transitive-source-identical.",
+    "Owner first UsefulWitnessMain parser rejection retained ctgw8ryn; corrected bf189 selected."
+  ],
+  "support_build": "Unchanged established verify.py/source-reverse machinery; no cold313 duplication."
+}

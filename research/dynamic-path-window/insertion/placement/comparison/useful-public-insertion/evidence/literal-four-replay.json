@@ -1,0 +1,54 @@
+{
+  "status": "pass",
+  "manifest_sha256": "aada594aa45181600b6f709ec83dae6eb2cb4bc86ce9c3e1fffdcb41a11a4aa6",
+  "build_result_sha256": "46bbac82b7ab5eea7d0398894685cd7bba592858a492fa2199014e93bded3179",
+  "driver_sha256": "bf189c42f73c82258b65bfe58413033ef2688f2feb1c1288672f15536a899205",
+  "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+  "command": [
+    "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+    "env",
+    "lean",
+    "-DmaxHeartbeats=200000",
+    "--run",
+    "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/UsefulWitnessMain.lean",
+    "/tmp/patchelf-checked-useful-independent-_fzche7v/literal-four-replay/cases.tsv"
+  ],
+  "exit": 0,
+  "stdout": "runpath-nonempty\tliteralUseful=certified;publicRun=ok;watch=130944/64;sameSize=true\nrunpath-empty\tliteralUseful=certified;publicRun=ok;watch=130944/64;sameSize=true\nrpath-nonempty\tliteralUseful=certified;publicRun=ok;watch=130944/64;sameSize=true\nrpath-empty\tliteralUseful=certified;publicRun=ok;watch=130944/64;sameSize=true\n",
+  "stderr": "",
+  "cases": [
+    {
+      "label": "runpath-nonempty",
+      "mode": "runpath",
+      "request_utf8_hex": "7878787878787878",
+      "target_sha256": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653",
+      "literal_source_record": "certified",
+      "actual_public_realize": "ok"
+    },
+    {
+      "label": "runpath-empty",
+      "mode": "runpath",
+      "request_utf8_hex": "",
+      "target_sha256": "c7b1b35fde2d4722d619512d8d41de454864d6badb3bb5ee980f4731c8528eb4",
+      "literal_source_record": "certified",
+      "actual_public_realize": "ok"
+    },
+    {
+      "label": "rpath-nonempty",
+      "mode": "rpath",
+      "request_utf8_hex": "7878787878787878",
+      "target_sha256": "40d8150b9eea045e79985dbec8bbd8eef1cb63f88b2e7b3827257c0e166b8e86",
+      "literal_source_record": "certified",
+      "actual_public_realize": "ok"
+    },
+    {
+      "label": "rpath-empty",
+      "mode": "rpath",
+      "request_utf8_hex": "",
+      "target_sha256": "6e6ea7e08ea8cf7a3eaa3fab4cbf7a41520c7b4a9349a67c498e09f0fcb3c51f",
+      "literal_source_record": "certified",
+      "actual_public_realize": "ok"
+    }
+  ],
+  "scope": "Exact source-only qualifier returns PLift UsefulInsertion, then actual existing checked public realize; no target is a qualifier input."
+}

@@ -1,0 +1,38 @@
+{
+  "manifest": "aada594aa45181600b6f709ec83dae6eb2cb4bc86ce9c3e1fffdcb41a11a4aa6",
+  "all_module_rehashes": 313,
+  "cases": [
+    {
+      "output": "runpath-nonempty.elf",
+      "sha256": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653",
+      "reader": [
+        " 0x000000000000001d (RUNPATH)            Library runpath: [xxxxxxxx]"
+      ],
+      "stderr": ""
+    },
+    {
+      "output": "runpath-empty.elf",
+      "sha256": "c7b1b35fde2d4722d619512d8d41de454864d6badb3bb5ee980f4731c8528eb4",
+      "reader": [
+        " 0x000000000000001d (RUNPATH)            Library runpath: []"
+      ],
+      "stderr": ""
+    },
+    {
+      "output": "rpath-nonempty.elf",
+      "sha256": "40d8150b9eea045e79985dbec8bbd8eef1cb63f88b2e7b3827257c0e166b8e86",
+      "reader": [
+        " 0x000000000000000f (RPATH)              Library rpath: [xxxxxxxx]"
+      ],
+      "stderr": ""
+    },
+    {
+      "output": "rpath-empty.elf",
+      "sha256": "6e6ea7e08ea8cf7a3eaa3fab4cbf7a41520c7b4a9349a67c498e09f0fcb3c51f",
+      "reader": [
+        " 0x000000000000000f (RPATH)              Library rpath: []"
+      ],
+      "stderr": ""
+    }
+  ]
+}

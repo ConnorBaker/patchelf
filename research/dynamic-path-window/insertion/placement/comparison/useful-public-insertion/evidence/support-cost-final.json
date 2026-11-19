@@ -1,0 +1,28 @@
+{
+  "portable_replay": {
+    "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/replay-useful.py",
+    "snapshot": "/tmp/patchelf-public-whole-cost-4mx0b0vu/portable_replay-snapshot.py",
+    "sha256": "1f7d01401da9b19758e7982bc6e85f410031af2471986f04e7c9f12c1f9be5ad",
+    "physical": 38,
+    "nonblank": 38,
+    "bytes": 3526,
+    "role": "New portable source-witness + actual checked run replay; all four final313 cases independently PASS."
+  },
+  "independent_cost_auditor": {
+    "source": "/tmp/patchelf-public-whole-cost-4mx0b0vu/audit_sources.py",
+    "snapshot": "/tmp/patchelf-public-whole-cost-4mx0b0vu/independent_cost_auditor-snapshot.py",
+    "sha256": "259a8cb5f1751685a15aae07309b19c22da1be646885bb8eb8c1a00dda69debb",
+    "physical": 41,
+    "nonblank": 40,
+    "bytes": 4759,
+    "role": "new private read-only cost audit tool; outside operation/Lean catalogue, not necessarily publication support"
+  },
+  "other_support": "Publication copies existing unchanged132-line build/source-reverse runners; new replay-useful.py38/38 matches verified owner script. Private auditor41/40 separately charged.",
+  "private_report_sealer": {
+    "path": "/tmp/patchelf-public-whole-cost-4mx0b0vu/seal_final.py",
+    "sha256": "f6898e446c52e19053eb93bd727e1390e7722cd95dde7adbad6bd735ae90b643",
+    "physical": 39,
+    "nonblank": 31,
+    "role": "Private report assembly/sealing support outside operation; contains report prose literals, not additional Lean or semantic proof."
+  }
+}

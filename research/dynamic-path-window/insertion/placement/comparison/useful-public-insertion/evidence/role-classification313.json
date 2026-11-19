@@ -1,0 +1,1013 @@
+{
+  "actual_writer_API_CLI": {
+    "GapInsertion": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/GapInsertion.lean",
+      "sha256": "93c7c90c7fb414eb318f1119e220440142e7e572617c67879d2f885ce648213b",
+      "physical": 164,
+      "nonblank": 152,
+      "bytes": 9836,
+      "imports": [
+        "PathWindowEdit",
+        "PathPreparation",
+        "SharedRealization",
+        "AlignedBacking"
+      ],
+      "project_imports": [
+        "AlignedBacking",
+        "PathPreparation",
+        "PathWindowEdit",
+        "SharedRealization"
+      ],
+      "io_main": false
+    },
+    "GapProgramAction": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/GapProgramAction.lean",
+      "sha256": "171e628b0af3ce338b9f13b1b5cdbc0e71b3f238101cbb13747a37533967877a",
+      "physical": 36,
+      "nonblank": 33,
+      "bytes": 1900,
+      "imports": [
+        "SharedRealization"
+      ],
+      "project_imports": [
+        "SharedRealization"
+      ],
+      "io_main": false
+    },
+    "TypedGapInsertion": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/TypedGapInsertion.lean",
+      "sha256": "56e98144882977f575c453d3872615469c084bf05c231ff11a893faa48f9987c",
+      "physical": 96,
+      "nonblank": 88,
+      "bytes": 6045,
+      "imports": [
+        "GapInsertion",
+        "GapProgramAction",
+        "CheckedGapInsertion"
+      ],
+      "project_imports": [
+        "CheckedGapInsertion",
+        "GapInsertion",
+        "GapProgramAction"
+      ],
+      "io_main": false
+    },
+    "CheckedGapInsertion": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/CheckedGapInsertion.lean",
+      "sha256": "54c71fe1078d64fe2eb91513cea496d767e01e4a7c1f2c94c252fe06ca21f849",
+      "physical": 126,
+      "nonblank": 109,
+      "bytes": 7336,
+      "imports": [
+        "GapInsertion",
+        "InsertionContext",
+        "GNURoleQuery",
+        "InsertionInverse"
+      ],
+      "project_imports": [
+        "GNURoleQuery",
+        "GapInsertion",
+        "InsertionContext",
+        "InsertionInverse"
+      ],
+      "io_main": false
+    },
+    "RunInsertion": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/RunInsertion.lean",
+      "sha256": "30b3404399437eff96e6e1fa7dd1d3b9c284516bba6f85113990a69440a3a0d2",
+      "physical": 20,
+      "nonblank": 19,
+      "bytes": 1042,
+      "imports": [
+        "CheckedGapInsertion"
+      ],
+      "project_imports": [
+        "CheckedGapInsertion"
+      ],
+      "io_main": true
+    },
+    "TypedRunInsertion": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/TypedRunInsertion.lean",
+      "sha256": "79395399a541ba21de029eeabcc8689f1faa66d7ee55fbba51388a7705d65c7e",
+      "physical": 20,
+      "nonblank": 19,
+      "bytes": 1032,
+      "imports": [
+        "TypedGapInsertion"
+      ],
+      "project_imports": [
+        "TypedGapInsertion"
+      ],
+      "io_main": true
+    }
+  },
+  "source_admission_code_and_refinement": {
+    "BasicInsertionAdmission": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/BasicInsertionAdmission.lean",
+      "sha256": "d1b1c072c343bb30fb12dcd02d305f24e9233cfde058ef787115a5cb5e14a60c",
+      "physical": 60,
+      "nonblank": 54,
+      "bytes": 3485,
+      "imports": [
+        "NamedDocumentImage",
+        "NamedSymbolResources",
+        "HashResourceCheck",
+        "NamedOwnerAlignment"
+      ],
+      "project_imports": [
+        "HashResourceCheck",
+        "NamedDocumentImage",
+        "NamedOwnerAlignment",
+        "NamedSymbolResources"
+      ],
+      "io_main": false
+    },
+    "CheckedVersionSourceProfile": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/CheckedVersionSourceProfile.lean",
+      "sha256": "b63824ce33bf8bbba606d894f70c780db3f062049067c4a66aeae02bf09ff633",
+      "physical": 73,
+      "nonblank": 68,
+      "bytes": 4311,
+      "imports": [
+        "NamedVersionResources"
+      ],
+      "project_imports": [
+        "NamedVersionResources"
+      ],
+      "io_main": false
+    },
+    "HashResourceCheck": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/HashResourceCheck.lean",
+      "sha256": "2a45d860fd8bb38612fc4fd42cb8261ae188cc8706a54846a8f278623d5b421e",
+      "physical": 98,
+      "nonblank": 88,
+      "bytes": 5132,
+      "imports": [
+        "NamedHashResources"
+      ],
+      "project_imports": [
+        "NamedHashResources"
+      ],
+      "io_main": false
+    },
+    "HashRoleCheck": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/HashRoleCheck.lean",
+      "sha256": "33aa4a0a97bb28260169681e8be8a36116e4f9e49dcf3630e3a6999c1f25dc0b",
+      "physical": 13,
+      "nonblank": 11,
+      "bytes": 664,
+      "imports": [
+        "NamedHashResources"
+      ],
+      "project_imports": [
+        "NamedHashResources"
+      ],
+      "io_main": false
+    },
+    "NamedVersionCertificates": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/NamedVersionCertificates.lean",
+      "sha256": "b18d47fbeacacc076f021da7fe2904ed268118e129805de23afc0cf58590c658",
+      "physical": 20,
+      "nonblank": 19,
+      "bytes": 1364,
+      "imports": [
+        "CheckedVersionSourceProfile"
+      ],
+      "project_imports": [
+        "CheckedVersionSourceProfile"
+      ],
+      "io_main": false
+    },
+    "NumericContextAdmission": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/NumericContextAdmission.lean",
+      "sha256": "5c43af8594dec8e929f1a8c9b9277284ad2b9f3b357bac74645bfb1c3dce3488",
+      "physical": 50,
+      "nonblank": 48,
+      "bytes": 3555,
+      "imports": [
+        "NumericWindowAdmission",
+        "StaticRoleAdmission"
+      ],
+      "project_imports": [
+        "NumericWindowAdmission",
+        "StaticRoleAdmission"
+      ],
+      "io_main": false
+    },
+    "NumericWindowAdmission": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/NumericWindowAdmission.lean",
+      "sha256": "407368f4233a2d647983b9e6534a93602f9f539106f92c11f241e94718307043",
+      "physical": 61,
+      "nonblank": 57,
+      "bytes": 4556,
+      "imports": [
+        "NumericRetainedContext"
+      ],
+      "project_imports": [
+        "NumericRetainedContext"
+      ],
+      "io_main": false
+    },
+    "QualifyInsertion": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/QualifyInsertion.lean",
+      "sha256": "59a4278ac3776e16e866b9f91cc2e330627ba57607984690774525d77e0c101e",
+      "physical": 53,
+      "nonblank": 50,
+      "bytes": 3260,
+      "imports": [
+        "UsefulInsertion",
+        "BasicInsertionAdmission",
+        "NamedVersionCertificates",
+        "NumericContextAdmission",
+        "HashResourceCheck",
+        "HashRoleCheck"
+      ],
+      "project_imports": [
+        "BasicInsertionAdmission",
+        "HashResourceCheck",
+        "HashRoleCheck",
+        "NamedVersionCertificates",
+        "NumericContextAdmission",
+        "UsefulInsertion"
+      ],
+      "io_main": false
+    },
+    "StaticRoleAdmission": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/StaticRoleAdmission.lean",
+      "sha256": "b4c9803d0ff2bb90f7748e13dc84eaea67af218ac37ee180c1820411c06c335f",
+      "physical": 20,
+      "nonblank": 18,
+      "bytes": 1133,
+      "imports": [
+        "StaticRoleInputs",
+        "Mathlib.Tactic.MkIffOfInductiveProp"
+      ],
+      "project_imports": [
+        "StaticRoleInputs"
+      ],
+      "io_main": false
+    }
+  },
+  "executable_source_witness_and_realize_IO": {
+    "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/UsefulWitnessMain.lean",
+    "sha256": "bf189c42f73c82258b65bfe58413033ef2688f2feb1c1288672f15536a899205",
+    "physical": 45,
+    "nonblank": 44,
+    "bytes": 2561,
+    "imports": [
+      "QualifyInsertion"
+    ],
+    "project_imports": [
+      "QualifyInsertion"
+    ],
+    "io_main": true
+  },
+  "retained_historical_proofs_live": {
+    "SourceProtection": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/SourceProtection.lean",
+      "sha256": "389ebb8f89abd12ed6c8e9c740bf75bf2569537ff70a0300f0c04ddc6e7128bd",
+      "physical": 45,
+      "nonblank": 41,
+      "bytes": 2171,
+      "imports": [
+        "PageEffect",
+        "RoleFacts",
+        "WPSuccess",
+        "GapSourceGeometry"
+      ],
+      "project_imports": [
+        "GapSourceGeometry",
+        "PageEffect",
+        "RoleFacts",
+        "WPSuccess"
+      ],
+      "io_main": false
+    },
+    "PresealOwner": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/PresealOwner.lean",
+      "sha256": "b45a7fb9adebac61662eb06d639e46ac867b538184c1c27a3c867456f6681088",
+      "physical": 180,
+      "nonblank": 172,
+      "bytes": 12511,
+      "imports": [
+        "SourceDynamicExtents",
+        "SourceProtection"
+      ],
+      "project_imports": [
+        "SourceDynamicExtents",
+        "SourceProtection"
+      ],
+      "io_main": false
+    }
+  },
+  "inventory_outside_Useful_cone": {
+    "BasicInsertionAdmission": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/BasicInsertionAdmission.lean",
+      "sha256": "d1b1c072c343bb30fb12dcd02d305f24e9233cfde058ef787115a5cb5e14a60c",
+      "physical": 60,
+      "nonblank": 54,
+      "bytes": 3485,
+      "imports": [
+        "NamedDocumentImage",
+        "NamedSymbolResources",
+        "HashResourceCheck",
+        "NamedOwnerAlignment"
+      ],
+      "project_imports": [
+        "HashResourceCheck",
+        "NamedDocumentImage",
+        "NamedOwnerAlignment",
+        "NamedSymbolResources"
+      ],
+      "io_main": false
+    },
+    "CheckInsertionDynamic": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/CheckInsertionDynamic.lean",
+      "sha256": "5b4222c89555b87aff45a144ffba1daf78ff3fb8949fad25dd2f775f49e76fd4",
+      "physical": 30,
+      "nonblank": 28,
+      "bytes": 1771,
+      "imports": [
+        "GapInsertion"
+      ],
+      "project_imports": [
+        "GapInsertion"
+      ],
+      "io_main": true
+    },
+    "CheckInsertionPair": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/CheckInsertionPair.lean",
+      "sha256": "700b0393922ced9446c14ac1187d42b2ae1e22e969850d44e35e00879ffbb07b",
+      "physical": 22,
+      "nonblank": 21,
+      "bytes": 1034,
+      "imports": [
+        "CheckedGapInsertion"
+      ],
+      "project_imports": [
+        "CheckedGapInsertion"
+      ],
+      "io_main": true
+    },
+    "CheckedVersionSourceProfile": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/CheckedVersionSourceProfile.lean",
+      "sha256": "b63824ce33bf8bbba606d894f70c780db3f062049067c4a66aeae02bf09ff633",
+      "physical": 73,
+      "nonblank": 68,
+      "bytes": 4311,
+      "imports": [
+        "NamedVersionResources"
+      ],
+      "project_imports": [
+        "NamedVersionResources"
+      ],
+      "io_main": false
+    },
+    "CheckedWrapperEquations": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/CheckedWrapperEquations.lean",
+      "sha256": "ef0dd518d8129195b1ddc61189a155b6bd78f559ee04a4e1437f93774f1653a3",
+      "physical": 115,
+      "nonblank": 102,
+      "bytes": 7577,
+      "imports": [
+        "TypedGapInsertion"
+      ],
+      "project_imports": [
+        "TypedGapInsertion"
+      ],
+      "io_main": false
+    },
+    "FullGeometryMain": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/FullGeometryMain.lean",
+      "sha256": "5ac7d0aba6a9aa454b0820c7ede9ea2303177adabdd5877fd0ba6754434d6ea5",
+      "physical": 44,
+      "nonblank": 44,
+      "bytes": 3060,
+      "imports": [
+        "GeometricSourceAdmission",
+        "FullTableSourceGeometry"
+      ],
+      "project_imports": [
+        "FullTableSourceGeometry",
+        "GeometricSourceAdmission"
+      ],
+      "io_main": true
+    },
+    "GapDynamicSource": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/GapDynamicSource.lean",
+      "sha256": "da51036c3eeed291f110a4d90c819170b165b366cf749ea8b28d5d19e1e8075e",
+      "physical": 20,
+      "nonblank": 20,
+      "bytes": 1465,
+      "imports": [
+        "GapSourceGeometry",
+        "GapDynamicSourceMapping"
+      ],
+      "project_imports": [
+        "GapDynamicSourceMapping",
+        "GapSourceGeometry"
+      ],
+      "io_main": false
+    },
+    "GapDynamicSourceMapping": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/GapDynamicSourceMapping.lean",
+      "sha256": "180a36be51fbbb9d9625b3f9af20ecf8b29c2e6a06fc78a7f05fba763717e215",
+      "physical": 148,
+      "nonblank": 145,
+      "bytes": 8544,
+      "imports": [
+        "GapExpectedPrograms",
+        "SharedLoadGeometry"
+      ],
+      "project_imports": [
+        "GapExpectedPrograms",
+        "SharedLoadGeometry"
+      ],
+      "io_main": false
+    },
+    "GapOldExtentMapping": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/GapOldExtentMapping.lean",
+      "sha256": "ac71941503bd700f4a7954cfbde61bd1b948c897ea36ee7d5f5dc8898399f423",
+      "physical": 143,
+      "nonblank": 138,
+      "bytes": 8495,
+      "imports": [
+        "GapExpectedPrograms",
+        "MappedGrowth",
+        "TLSMapping",
+        "GapSourceGeometry"
+      ],
+      "project_imports": [
+        "GapExpectedPrograms",
+        "GapSourceGeometry",
+        "MappedGrowth",
+        "TLSMapping"
+      ],
+      "io_main": false
+    },
+    "GapZeroEndpoint": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/GapZeroEndpoint.lean",
+      "sha256": "f4a45d5002bd69aad823d12f70235f4027b488b6013dceefc0a7c053f7600b05",
+      "physical": 27,
+      "nonblank": 24,
+      "bytes": 1691,
+      "imports": [
+        "GapOldExtentMapping"
+      ],
+      "project_imports": [
+        "GapOldExtentMapping"
+      ],
+      "io_main": false
+    },
+    "GeometricSourceAdmission": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/GeometricSourceAdmission.lean",
+      "sha256": "dab48d0f2cc8cd4c8f020a0522dee8709b4486989f1f3e41c8b2013f270ecb50",
+      "physical": 51,
+      "nonblank": 48,
+      "bytes": 3467,
+      "imports": [
+        "GeometricQueryFamily",
+        "NamedPayloadSchedule",
+        "NamedSelectedAddress"
+      ],
+      "project_imports": [
+        "GeometricQueryFamily",
+        "NamedPayloadSchedule",
+        "NamedSelectedAddress"
+      ],
+      "io_main": false
+    },
+    "HashResourceCheck": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/HashResourceCheck.lean",
+      "sha256": "2a45d860fd8bb38612fc4fd42cb8261ae188cc8706a54846a8f278623d5b421e",
+      "physical": 98,
+      "nonblank": 88,
+      "bytes": 5132,
+      "imports": [
+        "NamedHashResources"
+      ],
+      "project_imports": [
+        "NamedHashResources"
+      ],
+      "io_main": false
+    },
+    "HashRoleCheck": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/HashRoleCheck.lean",
+      "sha256": "33aa4a0a97bb28260169681e8be8a36116e4f9e49dcf3630e3a6999c1f25dc0b",
+      "physical": 13,
+      "nonblank": 11,
+      "bytes": 664,
+      "imports": [
+        "NamedHashResources"
+      ],
+      "project_imports": [
+        "NamedHashResources"
+      ],
+      "io_main": false
+    },
+    "InsertionCapacity": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/InsertionCapacity.lean",
+      "sha256": "243b5294ee33ce72ac349ff1f11d86bfe228fdfaec8e18b27aad16def391ddef",
+      "physical": 46,
+      "nonblank": 44,
+      "bytes": 2559,
+      "imports": [
+        "InsertionViews",
+        "TightInsertionObstruction",
+        "ProgramBytePrefix",
+        "OrderedDynamicDecode"
+      ],
+      "project_imports": [
+        "InsertionViews",
+        "OrderedDynamicDecode",
+        "ProgramBytePrefix",
+        "TightInsertionObstruction"
+      ],
+      "io_main": false
+    },
+    "KeepMappedByte": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/KeepMappedByte.lean",
+      "sha256": "32779d040dd657bd4077ac48211d713825465ba43c0603c4e87330c9d49c76c5",
+      "physical": 26,
+      "nonblank": 24,
+      "bytes": 1555,
+      "imports": [
+        "CheckedGapInsertion"
+      ],
+      "project_imports": [
+        "CheckedGapInsertion"
+      ],
+      "io_main": true
+    },
+    "MappedGrowth": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/MappedGrowth.lean",
+      "sha256": "65f6aa2166fef1f33b6ec7e949b4394e46d4d678a7716d54f7a23e4c7821dc75",
+      "physical": 62,
+      "nonblank": 56,
+      "bytes": 2736,
+      "imports": [
+        "SharedLoadGeometry"
+      ],
+      "project_imports": [
+        "SharedLoadGeometry"
+      ],
+      "io_main": false
+    },
+    "NamedAdmissionMain": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/NamedAdmissionMain.lean",
+      "sha256": "6ee875b1dca3a3f3b948c3264c041cfa555f93321c51dc4a4053b0bc49d061b5",
+      "physical": 18,
+      "nonblank": 18,
+      "bytes": 1318,
+      "imports": [
+        "NamedSelectedAddress"
+      ],
+      "project_imports": [
+        "NamedSelectedAddress"
+      ],
+      "io_main": true
+    },
+    "NamedPathMeaning": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/NamedPathMeaning.lean",
+      "sha256": "9bfe18b0b4847c4407e5ba60d67fb1371d712b77d598dc2846c5d480ff0cd58c",
+      "physical": 23,
+      "nonblank": 22,
+      "bytes": 1514,
+      "imports": [
+        "NamedPlacedEntries",
+        "NamedPayloadSchedule",
+        "RuntimeEntryMeaning",
+        "StructuralReadback"
+      ],
+      "project_imports": [
+        "NamedPayloadSchedule",
+        "NamedPlacedEntries",
+        "RuntimeEntryMeaning",
+        "StructuralReadback"
+      ],
+      "io_main": false
+    },
+    "NamedPlacedEntries": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/NamedPlacedEntries.lean",
+      "sha256": "35c52c94f54fc3bd746e6c1961b4618f873a502f29538da5c003ea691c48181d",
+      "physical": 58,
+      "nonblank": 57,
+      "bytes": 3655,
+      "imports": [
+        "PlacedPathEntries",
+        "ActualSchedule"
+      ],
+      "project_imports": [
+        "ActualSchedule",
+        "PlacedPathEntries"
+      ],
+      "io_main": false
+    },
+    "NamedSelectedAddress": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/NamedSelectedAddress.lean",
+      "sha256": "2931e8f3c223e9135735dcd7b8aab3fdcca425397019b6adaca508f997877130",
+      "physical": 59,
+      "nonblank": 56,
+      "bytes": 3777,
+      "imports": [
+        "NamedScheduleSuccess",
+        "TypedDynamicElection",
+        "TypedProgramReadback",
+        "SourceWriteMask"
+      ],
+      "project_imports": [
+        "NamedScheduleSuccess",
+        "SourceWriteMask",
+        "TypedDynamicElection",
+        "TypedProgramReadback"
+      ],
+      "io_main": false
+    },
+    "NamedVersionCertificates": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/NamedVersionCertificates.lean",
+      "sha256": "b18d47fbeacacc076f021da7fe2904ed268118e129805de23afc0cf58590c658",
+      "physical": 20,
+      "nonblank": 19,
+      "bytes": 1364,
+      "imports": [
+        "CheckedVersionSourceProfile"
+      ],
+      "project_imports": [
+        "CheckedVersionSourceProfile"
+      ],
+      "io_main": false
+    },
+    "NumericContextAdmission": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/NumericContextAdmission.lean",
+      "sha256": "5c43af8594dec8e929f1a8c9b9277284ad2b9f3b357bac74645bfb1c3dce3488",
+      "physical": 50,
+      "nonblank": 48,
+      "bytes": 3555,
+      "imports": [
+        "NumericWindowAdmission",
+        "StaticRoleAdmission"
+      ],
+      "project_imports": [
+        "NumericWindowAdmission",
+        "StaticRoleAdmission"
+      ],
+      "io_main": false
+    },
+    "NumericWindowAdmission": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/NumericWindowAdmission.lean",
+      "sha256": "407368f4233a2d647983b9e6534a93602f9f539106f92c11f241e94718307043",
+      "physical": 61,
+      "nonblank": 57,
+      "bytes": 4556,
+      "imports": [
+        "NumericRetainedContext"
+      ],
+      "project_imports": [
+        "NumericRetainedContext"
+      ],
+      "io_main": false
+    },
+    "OrderedDynamicDecode": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/OrderedDynamicDecode.lean",
+      "sha256": "1cf0a446a2db4fb42b22d98511ca66dbc0050b80c158c6dc22d5d138d4315bbb",
+      "physical": 85,
+      "nonblank": 80,
+      "bytes": 4487,
+      "imports": [
+        "SourceProgramReadback",
+        "DynamicSemanticRealization"
+      ],
+      "project_imports": [
+        "DynamicSemanticRealization",
+        "SourceProgramReadback"
+      ],
+      "io_main": false
+    },
+    "OwnerAlignment": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/OwnerAlignment.lean",
+      "sha256": "aac0e9fa152ebf9141eb0ddfa9831029294e0fbb190b5bca48a1dea3f6f87d2b",
+      "physical": 85,
+      "nonblank": 81,
+      "bytes": 4966,
+      "imports": [
+        "PageEffect",
+        "AlignedBacking"
+      ],
+      "project_imports": [
+        "AlignedBacking",
+        "PageEffect"
+      ],
+      "io_main": false
+    },
+    "PlacedPathEntries": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/PlacedPathEntries.lean",
+      "sha256": "73541b6f0fc671a299cb4661f9fa759ad398f1fbdd0f5c36c38e270506e39d12",
+      "physical": 39,
+      "nonblank": 37,
+      "bytes": 2487,
+      "imports": [
+        "InsertedDynamicMeaning"
+      ],
+      "project_imports": [
+        "InsertedDynamicMeaning"
+      ],
+      "io_main": false
+    },
+    "PlacementByteFrame": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/PlacementByteFrame.lean",
+      "sha256": "36b006de0556ff18c41d571802d7cd32937286787c5413acdaeeb41070c9e46b",
+      "physical": 61,
+      "nonblank": 58,
+      "bytes": 3702,
+      "imports": [
+        "RootReadbackLaws"
+      ],
+      "project_imports": [
+        "RootReadbackLaws"
+      ],
+      "io_main": false
+    },
+    "PlacementFrame": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/PlacementFrame.lean",
+      "sha256": "933177050b0c030b516f483a98436f2aaddc1180413e147e380cb83d15b210ef",
+      "physical": 48,
+      "nonblank": 46,
+      "bytes": 3831,
+      "imports": [
+        "ClaimedOverlay",
+        "PlacementByteFrame"
+      ],
+      "project_imports": [
+        "ClaimedOverlay",
+        "PlacementByteFrame"
+      ],
+      "io_main": false
+    },
+    "ProgramBytePrefix": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/ProgramBytePrefix.lean",
+      "sha256": "725e63c563c524720e667213d4832f800a23ed113b13ad37f55fa355b2582776",
+      "physical": 72,
+      "nonblank": 69,
+      "bytes": 4199,
+      "imports": [
+        "NameOnlyRuntimeCore",
+        "Batteries.Data.List.Lemmas",
+        "Mathlib.Data.List.Forall2"
+      ],
+      "project_imports": [
+        "NameOnlyRuntimeCore"
+      ],
+      "io_main": false
+    },
+    "ProgramTableWire": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/ProgramTableWire.lean",
+      "sha256": "1f7a63489f16e70ab2f25242593dbe45abaaf3877ea64c3ba9b89a90c3bdd9a8",
+      "physical": 13,
+      "nonblank": 11,
+      "bytes": 636,
+      "imports": [
+        "ProgramTableMeaning"
+      ],
+      "project_imports": [
+        "ProgramTableMeaning"
+      ],
+      "io_main": false
+    },
+    "PublicZeroSlack": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/PublicZeroSlack.lean",
+      "sha256": "7e7021a867802ee2210c0da838465e5aac5c8329bb78e06c32485c6543cfb16f",
+      "physical": 36,
+      "nonblank": 35,
+      "bytes": 2072,
+      "imports": [
+        "GapHeaderReadback"
+      ],
+      "project_imports": [
+        "GapHeaderReadback"
+      ],
+      "io_main": false
+    },
+    "QualifyInsertion": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/QualifyInsertion.lean",
+      "sha256": "59a4278ac3776e16e866b9f91cc2e330627ba57607984690774525d77e0c101e",
+      "physical": 53,
+      "nonblank": 50,
+      "bytes": 3260,
+      "imports": [
+        "UsefulInsertion",
+        "BasicInsertionAdmission",
+        "NamedVersionCertificates",
+        "NumericContextAdmission",
+        "HashResourceCheck",
+        "HashRoleCheck"
+      ],
+      "project_imports": [
+        "BasicInsertionAdmission",
+        "HashResourceCheck",
+        "HashRoleCheck",
+        "NamedVersionCertificates",
+        "NumericContextAdmission",
+        "UsefulInsertion"
+      ],
+      "io_main": false
+    },
+    "RunInsertion": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/RunInsertion.lean",
+      "sha256": "30b3404399437eff96e6e1fa7dd1d3b9c284516bba6f85113990a69440a3a0d2",
+      "physical": 20,
+      "nonblank": 19,
+      "bytes": 1042,
+      "imports": [
+        "CheckedGapInsertion"
+      ],
+      "project_imports": [
+        "CheckedGapInsertion"
+      ],
+      "io_main": true
+    },
+    "ScalarRawMain": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/ScalarRawMain.lean",
+      "sha256": "9c2961fec6bc7f32f30f36883ec4e2e027d368a6d7d748d4907ce258aa1b9774",
+      "physical": 20,
+      "nonblank": 19,
+      "bytes": 899,
+      "imports": [
+        "GapInsertion"
+      ],
+      "project_imports": [
+        "GapInsertion"
+      ],
+      "io_main": true
+    },
+    "SharingEquivalence": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/SharingEquivalence.lean",
+      "sha256": "d83ddb4f0f668400b1763dfd33dfa3b78e73dc06774d9e76e0ee5267f615487f",
+      "physical": 91,
+      "nonblank": 89,
+      "bytes": 5950,
+      "imports": [
+        "GapInsertion"
+      ],
+      "project_imports": [
+        "GapInsertion"
+      ],
+      "io_main": false
+    },
+    "SourceInsertionMeaning": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/SourceInsertionMeaning.lean",
+      "sha256": "d4b8e16fcb5aa134cceb1d9048b4cfd64472a00ce2855c168fd8756398228ada",
+      "physical": 44,
+      "nonblank": 41,
+      "bytes": 2778,
+      "imports": [
+        "SourceDynamicExtents",
+        "InsertedDynamicMeaning",
+        "RuntimeEntryMeaning",
+        "StructuralReadback"
+      ],
+      "project_imports": [
+        "InsertedDynamicMeaning",
+        "RuntimeEntryMeaning",
+        "SourceDynamicExtents",
+        "StructuralReadback"
+      ],
+      "io_main": false
+    },
+    "SourceLoadCompatibilityCheck": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/SourceLoadCompatibilityCheck.lean",
+      "sha256": "b66a76c4e0b5dad8ebef2e7081944f4c56734c183f5dce877cd8853c6ebb9919",
+      "physical": 56,
+      "nonblank": 55,
+      "bytes": 3580,
+      "imports": [
+        "SourceDynamicExtents"
+      ],
+      "project_imports": [
+        "SourceDynamicExtents"
+      ],
+      "io_main": true
+    },
+    "SourceSupportCheck": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/SourceSupportCheck.lean",
+      "sha256": "db91b05f36208649455d32ae254429720a0c93c529146ecbfed8d438a76ca71d",
+      "physical": 46,
+      "nonblank": 46,
+      "bytes": 2921,
+      "imports": [
+        "HeaderFromSource",
+        "GapReusingSections"
+      ],
+      "project_imports": [
+        "GapReusingSections",
+        "HeaderFromSource"
+      ],
+      "io_main": true
+    },
+    "StaticRoleAdmission": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/StaticRoleAdmission.lean",
+      "sha256": "b4c9803d0ff2bb90f7748e13dc84eaea67af218ac37ee180c1820411c06c335f",
+      "physical": 20,
+      "nonblank": 18,
+      "bytes": 1133,
+      "imports": [
+        "StaticRoleInputs",
+        "Mathlib.Tactic.MkIffOfInductiveProp"
+      ],
+      "project_imports": [
+        "StaticRoleInputs"
+      ],
+      "io_main": false
+    },
+    "TightInsertionObstruction": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/TightInsertionObstruction.lean",
+      "sha256": "a1cc9a986ccb5859574368910c4d95fe8061fd8d5c77109e32d5220f4b7f509c",
+      "physical": 71,
+      "nonblank": 68,
+      "bytes": 3687,
+      "imports": [
+        "DynamicPrefixTransport",
+        "RoleFacts",
+        "WPSuccess"
+      ],
+      "project_imports": [
+        "DynamicPrefixTransport",
+        "RoleFacts",
+        "WPSuccess"
+      ],
+      "io_main": false
+    },
+    "TypedDynamicElection": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/TypedDynamicElection.lean",
+      "sha256": "915604c158863acb92241bda3e47f5c0a28ed5242fa720edb0804599dcbc2562",
+      "physical": 35,
+      "nonblank": 32,
+      "bytes": 1863,
+      "imports": [
+        "GapProgramAction"
+      ],
+      "project_imports": [
+        "GapProgramAction"
+      ],
+      "io_main": false
+    },
+    "TypedProtectionMain": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/TypedProtectionMain.lean",
+      "sha256": "d0c1546c59034ec2315ae6c552fd3c6df6a78f38d00729986d54370fc2e42e75",
+      "physical": 49,
+      "nonblank": 49,
+      "bytes": 3516,
+      "imports": [
+        "TypedProtectionReadback",
+        "GeometricSourceAdmission"
+      ],
+      "project_imports": [
+        "GeometricSourceAdmission",
+        "TypedProtectionReadback"
+      ],
+      "io_main": true
+    },
+    "TypedRawMain": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/TypedRawMain.lean",
+      "sha256": "0728987eb44a668a6ebe4efa7b9a88b2df756c0c3d8bf5f4f1137d60505537df",
+      "physical": 20,
+      "nonblank": 19,
+      "bytes": 909,
+      "imports": [
+        "TypedGapInsertion"
+      ],
+      "project_imports": [
+        "TypedGapInsertion"
+      ],
+      "io_main": true
+    },
+    "TypedRunInsertion": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/TypedRunInsertion.lean",
+      "sha256": "79395399a541ba21de029eeabcc8689f1faa66d7ee55fbba51388a7705d65c7e",
+      "physical": 20,
+      "nonblank": 19,
+      "bytes": 1032,
+      "imports": [
+        "TypedGapInsertion"
+      ],
+      "project_imports": [
+        "TypedGapInsertion"
+      ],
+      "io_main": true
+    },
+    "UsefulWitnessMain": {
+      "source": "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/UsefulWitnessMain.lean",
+      "sha256": "bf189c42f73c82258b65bfe58413033ef2688f2feb1c1288672f15536a899205",
+      "physical": 45,
+      "nonblank": 44,
+      "bytes": 2561,
+      "imports": [
+        "QualifyInsertion"
+      ],
+      "project_imports": [
+        "QualifyInsertion"
+      ],
+      "io_main": true
+    }
+  },
+  "scope": "Module source roles; mixed code/proof files are not machine code and no proof-erasure LOC estimate is fabricated. All imported project source remains charged in actual cones. Outside Useful does not imply deletable."
+}

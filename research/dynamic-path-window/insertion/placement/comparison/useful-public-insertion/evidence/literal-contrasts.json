@@ -1,0 +1,28 @@
+{
+  "command": [
+    "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+    "env",
+    "lean",
+    "-DmaxHeartbeats=200000",
+    "--run",
+    "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/UsefulWitnessMain.lean",
+    "/tmp/patchelf-checked-useful-independent-_fzche7v/literal-contrasts/cases.tsv"
+  ],
+  "exit": 0,
+  "stdout": "independent-stack-fields\tliteralUseful=certified;publicRun=ok;watch=130944/64;sameSize=true\ngnu-unhashed-prefix-role\terror:source symbol roles\n",
+  "stderr": "",
+  "cases": [
+    {
+      "label": "independent-stack-fields",
+      "source_sha256": "680dbbb3f7e4b714bfa7bb4d52e5ea1ec5c61858791c51b6d0cd3cedef51a7a0",
+      "request_utf8_hex": "2f6578616d706c65",
+      "target_sha256": "88585a47bc26cebb547a7f22d3baac8f79eff082df01800ca20b5cb1fbcfe280"
+    },
+    {
+      "label": "gnu-unhashed-prefix-role",
+      "source_sha256": "8f9f02ff8e3afc58dc207c08a1fd07018610395006cd6d9cded1e3a1b0a024fb",
+      "request_utf8_hex": "7878787878787878",
+      "target_sha256": null
+    }
+  ]
+}

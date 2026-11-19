@@ -1,0 +1,1337 @@
+{
+  "primary": [
+    "ActualSchedule",
+    "AssociatedResolveTransport",
+    "BasicInsertionAdmission",
+    "CertifierComplete",
+    "CheckedGapInsertion",
+    "CheckedVersionSourceProfile",
+    "CheckedWrapperEquations",
+    "ContextMapGeometry",
+    "ContextOfPlacement",
+    "ContextWindowGeometry",
+    "EmittedProtection",
+    "ExecutableContextWindows",
+    "FullGeometryMain",
+    "FullTableSourceGeometry",
+    "GNURetainedView",
+    "GapProgramAction",
+    "GeometricQueryFamily",
+    "GeometricSourceAdmission",
+    "HashResourceCheck",
+    "HashRoleCheck",
+    "JoinedInsertionContext",
+    "MappedScheduleRead",
+    "NamedAdmissionMain",
+    "NamedBoundaryGeometry",
+    "NamedDocumentImage",
+    "NamedDocumentPrefix",
+    "NamedDocumentSections",
+    "NamedDynsymSections",
+    "NamedFamilySelection",
+    "NamedGNURoles",
+    "NamedHashCapture",
+    "NamedHashReads",
+    "NamedHashResources",
+    "NamedImageAssembly",
+    "NamedOpaqueRanges",
+    "NamedOwnedBindings",
+    "NamedOwnedDecode",
+    "NamedOwnerAlignment",
+    "NamedPathBoundary",
+    "NamedPathMeaning",
+    "NamedPayloadSchedule",
+    "NamedPlacedEntries",
+    "NamedPointAuthority",
+    "NamedPoolWindow",
+    "NamedRetainedSpan",
+    "NamedScheduleSuccess",
+    "NamedSectionAssociation",
+    "NamedSectionLayout",
+    "NamedSectionTable",
+    "NamedSelectedAddress",
+    "NamedSourceSections",
+    "NamedSymbolCells",
+    "NamedSymbolMapping",
+    "NamedSymbolResources",
+    "NamedSymbolSelection",
+    "NamedVersionBinding",
+    "NamedVersionCertificates",
+    "NamedVersionConsumers",
+    "NamedVersionResources",
+    "NamedVersionSelectors",
+    "NormalizedPathMeaning",
+    "NumericContextAdmission",
+    "NumericRetainedContext",
+    "NumericWindowAdmission",
+    "OldContextWindows",
+    "OwnedSectionLaws",
+    "OwnedSectionSource",
+    "PageContextReadback",
+    "PageWindowResources",
+    "PathlessPoolPrefix",
+    "PlacedPathEntries",
+    "PlacementProtection",
+    "PrefixProtected",
+    "PresealOwner",
+    "ProjectedObservation",
+    "ProtectedPlacement",
+    "ProtectionReadback",
+    "QualifyInsertion",
+    "RelroSelection",
+    "RetainedCodeRead",
+    "RetainedHashReadback",
+    "RetainedSymbolCells",
+    "RoundedCoverage",
+    "ScalarRawMain",
+    "SectionByteResources",
+    "SectionNumericGeometry",
+    "SectionPointGeometry",
+    "SectionWireLanes",
+    "SelectedSuffix",
+    "SelectedSymbolReadback",
+    "SourceAssociated",
+    "SourceContextWindows",
+    "SourceMappedBounds",
+    "SourceProtection",
+    "SourceRetainedContext",
+    "SourceRuntimeEntries",
+    "SourceSectionTable",
+    "SourceSpanMapping",
+    "SourceSymbolElection",
+    "SourceVersionWindow",
+    "SourceWriteMask",
+    "StaticCellEdits",
+    "StaticCellRole",
+    "StaticQualified",
+    "StaticRoleAdmission",
+    "StaticRoleInputs",
+    "StaticSelections",
+    "StaticSiteReaders",
+    "StaticSourceSites",
+    "StaticWindowSites",
+    "StdFinalWriter",
+    "TypedActionGeometry",
+    "TypedDynamicElection",
+    "TypedGapInsertion",
+    "TypedPageReadback",
+    "TypedProgramReadback",
+    "TypedProtectionMain",
+    "TypedProtectionReadback",
+    "TypedProtectionRows",
+    "TypedRawMain",
+    "TypedRunInsertion",
+    "TypedRuntimeEntries",
+    "TypedSourceSuccess",
+    "UsefulInsertion",
+    "UsefulWitnessMain",
+    "VersionCaptureReplay",
+    "VersionMeaningReplay",
+    "VersionWindowReplay",
+    "WatchedRootRead"
+  ],
+  "diagnostics": [],
+  "main_modules": [
+    "CheckInsertionDynamic",
+    "CheckInsertionPair",
+    "FullGeometryMain",
+    "KeepMappedByte",
+    "NamedAdmissionMain",
+    "RunInsertion",
+    "ScalarRawMain",
+    "SourceLoadCompatibilityCheck",
+    "SourceSupportCheck",
+    "TypedProtectionMain",
+    "TypedRawMain",
+    "TypedRunInsertion",
+    "UsefulWitnessMain"
+  ],
+  "modules": {
+    "CheckedGapInsertion": {
+      "sha256": "54c71fe1078d64fe2eb91513cea496d767e01e4a7c1f2c94c252fe06ca21f849",
+      "dependencies": [
+        "GNURoleQuery",
+        "GapInsertion",
+        "InsertionContext",
+        "InsertionInverse"
+      ],
+      "owned": null,
+      "file": "../named-schedule/sources/CheckedGapInsertion/CheckedGapInsertion.lean"
+    },
+    "GapProgramAction": {
+      "sha256": "171e628b0af3ce338b9f13b1b5cdbc0e71b3f238101cbb13747a37533967877a",
+      "dependencies": [
+        "SharedRealization"
+      ],
+      "owned": null,
+      "file": "../typed-program-rows/sources/GapProgramAction/GapProgramAction.lean"
+    },
+    "TypedGapInsertion": {
+      "sha256": "56e98144882977f575c453d3872615469c084bf05c231ff11a893faa48f9987c",
+      "dependencies": [
+        "CheckedGapInsertion",
+        "GapInsertion",
+        "GapProgramAction"
+      ],
+      "owned": null,
+      "file": "../named-schedule/sources/TypedGapInsertion/TypedGapInsertion.lean"
+    },
+    "TypedRunInsertion": {
+      "sha256": "79395399a541ba21de029eeabcc8689f1faa66d7ee55fbba51388a7705d65c7e",
+      "dependencies": [
+        "TypedGapInsertion"
+      ],
+      "owned": null,
+      "file": "../typed-program-rows/sources/TypedRunInsertion/TypedRunInsertion.lean"
+    },
+    "TypedRawMain": {
+      "sha256": "0728987eb44a668a6ebe4efa7b9a88b2df756c0c3d8bf5f4f1137d60505537df",
+      "dependencies": [
+        "TypedGapInsertion"
+      ],
+      "owned": null,
+      "file": "../typed-program-rows/sources/TypedRawMain/TypedRawMain.lean"
+    },
+    "TypedProgramReadback": {
+      "sha256": "f42ab231993ef04a01687bad0e1c2a5e8fcdbb036e617f5fef5974e61525d036",
+      "dependencies": [
+        "ProgramTableMeaning",
+        "RootReadbackLaws",
+        "SourceProgramReadback"
+      ],
+      "owned": null,
+      "file": "../named-schedule/sources/TypedProgramReadback/TypedProgramReadback.lean"
+    },
+    "ScalarRawMain": {
+      "sha256": "9c2961fec6bc7f32f30f36883ec4e2e027d368a6d7d748d4907ce258aa1b9774",
+      "dependencies": [
+        "GapInsertion"
+      ],
+      "owned": null,
+      "file": "../typed-program-rows/sources/ScalarRawMain/ScalarRawMain.lean"
+    },
+    "TypedSourceSuccess": {
+      "sha256": "f2c72f1beceb9957a867acd116c554c5536fcf4787911e9cdac3a3b12c86b502",
+      "dependencies": [
+        "GapInsertionSuccess",
+        "ScalarProgramMeaning",
+        "TypedGapInsertion"
+      ],
+      "owned": null,
+      "file": "../typed-program-rows/sources/TypedSourceSuccess/TypedSourceSuccess.lean"
+    },
+    "StdFinalWriter": {
+      "sha256": "3c2d4c54cd57439387d6648886dd79f8158321bb2b6e47d84ff314fd7e81665c",
+      "dependencies": [
+        "RootReadbackLaws"
+      ],
+      "owned": null,
+      "file": "../typed-program-rows/sources/StdFinalWriter/StdFinalWriter.lean"
+    },
+    "SelectedSuffix": {
+      "sha256": "07de55028043da0641d01b8308a9261a50fecdbaa1408ab561b872f4acb2a5c7",
+      "dependencies": [
+        "ProgramTableMeaning",
+        "SectionTableFrame",
+        "StdFinalWriter"
+      ],
+      "owned": null,
+      "file": "../named-schedule/sources/SelectedSuffix/SelectedSuffix.lean"
+    },
+    "TypedDynamicElection": {
+      "sha256": "915604c158863acb92241bda3e47f5c0a28ed5242fa720edb0804599dcbc2562",
+      "dependencies": [
+        "GapProgramAction"
+      ],
+      "owned": 8,
+      "file": "../typed-program-rows/sources/TypedDynamicElection/TypedDynamicElection.lean"
+    },
+    "ActualSchedule": {
+      "sha256": "91b04360ff86bc7e31215e957c8aff72b97391fd3be11ef2170e067ec5202375",
+      "dependencies": [
+        "TypedGapInsertion"
+      ],
+      "owned": null,
+      "file": "../typed-program-rows/ablations/named-schedule/ActualSchedule.lean"
+    },
+    "NamedScheduleSuccess": {
+      "sha256": "436daf7bf79180239dcf69a961fd42a0210ac14d0c9ea6e6b52fd0e5dea767cf",
+      "dependencies": [
+        "ActualSchedule",
+        "NamedPayloadSchedule"
+      ],
+      "owned": null,
+      "file": "../named-path-discovery/sources/NamedScheduleSuccess/NamedScheduleSuccess.lean"
+    },
+    "SourceWriteMask": {
+      "sha256": "bfcbea1a428bb91d53d9681523d985f37cf568c91cd5ae3473fa926d9c194b7f",
+      "dependencies": [
+        "GapHeaderReadback",
+        "SelectedSuffix"
+      ],
+      "owned": null,
+      "file": "../named-schedule/sources/SourceWriteMask/SourceWriteMask.lean"
+    },
+    "NamedSelectedAddress": {
+      "sha256": "2931e8f3c223e9135735dcd7b8aab3fdcca425397019b6adaca508f997877130",
+      "dependencies": [
+        "NamedScheduleSuccess",
+        "SourceWriteMask",
+        "TypedDynamicElection",
+        "TypedProgramReadback"
+      ],
+      "owned": null,
+      "file": "../named-schedule/sources/NamedSelectedAddress/NamedSelectedAddress.lean"
+    },
+    "NamedAdmissionMain": {
+      "sha256": "6ee875b1dca3a3f3b948c3264c041cfa555f93321c51dc4a4053b0bc49d061b5",
+      "dependencies": [
+        "NamedSelectedAddress"
+      ],
+      "owned": null,
+      "file": "../named-schedule/sources/NamedAdmissionMain/NamedAdmissionMain.lean"
+    },
+    "CheckedWrapperEquations": {
+      "sha256": "ef0dd518d8129195b1ddc61189a155b6bd78f559ee04a4e1437f93774f1653a3",
+      "dependencies": [
+        "TypedGapInsertion"
+      ],
+      "owned": null,
+      "file": "../named-schedule/sources/CheckedWrapperEquations/CheckedWrapperEquations.lean"
+    },
+    "NamedPayloadSchedule": {
+      "sha256": "badb16d9d0f7a6b1b0babd8c7e3ab1cec5400b7f1914f0f1fe8cbab57ce17318",
+      "dependencies": [
+        "ClaimedOverlay",
+        "TypedSourceSuccess"
+      ],
+      "owned": null,
+      "file": "../named-path-discovery/sources/NamedPayloadSchedule/NamedPayloadSchedule.lean"
+    },
+    "GeometricQueryFamily": {
+      "sha256": "46af361344919b67e149abf0c8c31ce992594a4de30a81cb133942c62ab9a8f0",
+      "dependencies": [
+        "SourceProgramReadback",
+        "SourceWriteMask"
+      ],
+      "owned": null,
+      "file": "../named-path-discovery/sources/GeometricQueryFamily/GeometricQueryFamily.lean"
+    },
+    "GeometricSourceAdmission": {
+      "sha256": "dab48d0f2cc8cd4c8f020a0522dee8709b4486989f1f3e41c8b2013f270ecb50",
+      "dependencies": [
+        "GeometricQueryFamily",
+        "NamedPayloadSchedule",
+        "NamedSelectedAddress"
+      ],
+      "owned": null,
+      "file": "../named-path-discovery/sources/GeometricSourceAdmission/GeometricSourceAdmission.lean"
+    },
+    "FullTableSourceGeometry": {
+      "sha256": "54f46d337187c042aee14d28f36bcffe27b30cc84764ba7a7c99f19f0bd3de78",
+      "dependencies": [
+        "GapHeaderReadback",
+        "NamedPayloadSchedule"
+      ],
+      "owned": null,
+      "file": "../named-path-discovery/sources/FullTableSourceGeometry/FullTableSourceGeometry.lean"
+    },
+    "FullGeometryMain": {
+      "sha256": "5ac7d0aba6a9aa454b0820c7ede9ea2303177adabdd5877fd0ba6754434d6ea5",
+      "dependencies": [
+        "FullTableSourceGeometry",
+        "GeometricSourceAdmission"
+      ],
+      "owned": null,
+      "file": "../named-path-discovery/sources/FullGeometryMain/FullGeometryMain.lean"
+    },
+    "PlacedPathEntries": {
+      "sha256": "73541b6f0fc671a299cb4661f9fa759ad398f1fbdd0f5c36c38e270506e39d12",
+      "dependencies": [
+        "InsertedDynamicMeaning"
+      ],
+      "owned": null,
+      "file": "../named-path-discovery/sources/PlacedPathEntries/PlacedPathEntries.lean"
+    },
+    "NamedPlacedEntries": {
+      "sha256": "35c52c94f54fc3bd746e6c1961b4618f873a502f29538da5c003ea691c48181d",
+      "dependencies": [
+        "ActualSchedule",
+        "PlacedPathEntries"
+      ],
+      "owned": null,
+      "file": "../named-path-discovery/sources/NamedPlacedEntries/NamedPlacedEntries.lean"
+    },
+    "NamedPathMeaning": {
+      "sha256": "9bfe18b0b4847c4407e5ba60d67fb1371d712b77d598dc2846c5d480ff0cd58c",
+      "dependencies": [
+        "NamedPayloadSchedule",
+        "NamedPlacedEntries",
+        "RuntimeEntryMeaning",
+        "StructuralReadback"
+      ],
+      "owned": null,
+      "file": "../named-path-discovery/sources/NamedPathMeaning/NamedPathMeaning.lean"
+    },
+    "TypedActionGeometry": {
+      "sha256": "acc075178fb248ce838201fe4334a442e8471757fddcf71231ebb4f6b28f75a1",
+      "dependencies": [
+        "GapProgramAction",
+        "PoolLoadMapping",
+        "SourceLoadValidity"
+      ],
+      "owned": null,
+      "file": "../named-path-discovery/sources/TypedActionGeometry/TypedActionGeometry.lean"
+    },
+    "TypedRuntimeEntries": {
+      "sha256": "3e6490916eb2598b7b84b68e03c144fca5b712d368e6d903795e44732fcbc395",
+      "dependencies": [
+        "DynamicRootSelection",
+        "GapHeaderReadback",
+        "GapPlacementGeometry",
+        "InsertedDynamicMeaning",
+        "NamedPayloadSchedule",
+        "RuntimeEntryMeaning",
+        "TypedActionGeometry",
+        "TypedProgramReadback"
+      ],
+      "owned": null,
+      "file": "sources/TypedRuntimeEntries.lean"
+    },
+    "SourceRuntimeEntries": {
+      "sha256": "6a53ad86e16cbe7934f74d139ef33c2c180e6bb648f16257676762d75e110acc",
+      "dependencies": [
+        "FullTableSourceGeometry",
+        "StructuralReadback",
+        "TypedRuntimeEntries"
+      ],
+      "owned": null,
+      "file": "../named-path-discovery/sources/SourceRuntimeEntries/SourceRuntimeEntries.lean"
+    },
+    "SourceSpanMapping": {
+      "sha256": "3a1dfd85c444eddce68cac774f14d3b1f990107880cbab6e9ce109273f3f355a",
+      "dependencies": [
+        "TypedActionGeometry"
+      ],
+      "owned": null,
+      "file": "sources/SourceSpanMapping.lean"
+    },
+    "NamedSectionTable": {
+      "sha256": "5d53d625506eeb046dff73f8f329c76197f5f8f3167851cb483da68b402be454",
+      "dependencies": [
+        "ActualSchedule",
+        "SectionNamesTransport",
+        "StdFinalWriter"
+      ],
+      "owned": null,
+      "file": "sources/NamedSectionTable.lean"
+    },
+    "OwnedSectionLaws": {
+      "sha256": "8b9d935ff07ea37dcf4e3fe78676d04d082f21ce8d692f55875cda4624e61162",
+      "dependencies": [
+        "OwnerCatalogue"
+      ],
+      "owned": null,
+      "file": "sources/OwnedSectionLaws.lean"
+    },
+    "OwnedSectionSource": {
+      "sha256": "b74de22526426d52e178445ff45ef10e2880f263276857ffa4a27a5a4f31029f",
+      "dependencies": [
+        "DirectMetadata",
+        "OwnedSectionLaws",
+        "SourceFootprints",
+        "SourceWire",
+        "WPSuccess"
+      ],
+      "owned": null,
+      "file": "sources/OwnedSectionSource.lean"
+    },
+    "SourceAssociated": {
+      "sha256": "31d7005a74c5ed7de286fa2531462e8bb5c2d3d301f71ad58a4601025ae168ec",
+      "dependencies": [
+        "OwnedSectionSource"
+      ],
+      "owned": null,
+      "file": "sources/SourceAssociated.lean"
+    },
+    "AssociatedResolveTransport": {
+      "sha256": "27c3d1d69e834c32c308783c5eb207999b80a6a33a05f41d1b8dead7518cf2d6",
+      "dependencies": [
+        "AssociatedDynamic",
+        "RoleFacts"
+      ],
+      "owned": null,
+      "file": "sources/AssociatedResolveTransport.lean"
+    },
+    "NamedSectionAssociation": {
+      "sha256": "d4a7d05f3db33f3bac41fb637946fb1155245c084b275726d28c268f48bc3d61",
+      "dependencies": [
+        "AssociatedResolveTransport",
+        "NamedSectionTable",
+        "SourceAssociated"
+      ],
+      "owned": null,
+      "file": "sources/NamedSectionAssociation.lean"
+    },
+    "NamedSectionLayout": {
+      "sha256": "3f3682df3bc496b2390d20c7c73649fc5d91cafd3d779e6cb6bd6099a538b0bc",
+      "dependencies": [
+        "NamedSectionAssociation"
+      ],
+      "owned": null,
+      "file": "sources/NamedSectionLayout.lean"
+    },
+    "NamedOwnedDecode": {
+      "sha256": "2ea5de034afeff85e590d56c6b96e55715d72d9cd1ecc43e88cee02136fdc419",
+      "dependencies": [
+        "NamedOwnedBindings",
+        "NamedSectionLayout"
+      ],
+      "owned": null,
+      "file": "sources/NamedOwnedDecode.lean"
+    },
+    "NamedVersionBinding": {
+      "sha256": "8f9029300a140dc6cfb3a90372b7e3ee88d5a3ae5686e37bd29b9e85d8dfde3d",
+      "dependencies": [
+        "NamedSectionTable",
+        "OwnedSectionSource"
+      ],
+      "owned": null,
+      "file": "sources/NamedVersionBinding.lean"
+    },
+    "NamedOwnedBindings": {
+      "sha256": "8250248b7f287f037bbd8431bc0edf87d8226ffdb15643e71b6b7860e01b313f",
+      "dependencies": [
+        "NamedSectionAssociation",
+        "NamedVersionBinding"
+      ],
+      "owned": null,
+      "file": "sources/NamedOwnedBindings.lean"
+    },
+    "NamedOpaqueRanges": {
+      "sha256": "6fe4bbd1385dc4a82e73a1139293655e18e7ba648cc4be5cde4de23d7bc43679",
+      "dependencies": [
+        "PathDynamicLaws",
+        "SharedObserverRequirements",
+        "SourceSpanMapping"
+      ],
+      "owned": null,
+      "file": "sources/NamedOpaqueRanges.lean"
+    },
+    "SectionByteResources": {
+      "sha256": "40d8f8e049a9c1838febe9dd4a5513ab0a083931b715c9117ea2192d76c7512e",
+      "dependencies": [
+        "GeometricQueryFamily",
+        "NamedPayloadSchedule",
+        "NamedSectionTable",
+        "ScalarProgramFields"
+      ],
+      "owned": null,
+      "file": "sources/SectionByteResources.lean"
+    },
+    "SourceSectionTable": {
+      "sha256": "089a388bfb90fbe2c575a90476219eed45a646922d10bf49a6f4f946e210f11f",
+      "dependencies": [
+        "SectionByteResources"
+      ],
+      "owned": null,
+      "file": "sources/SourceSectionTable.lean"
+    },
+    "SourceProtection": {
+      "sha256": "389ebb8f89abd12ed6c8e9c740bf75bf2569537ff70a0300f0c04ddc6e7128bd",
+      "dependencies": [
+        "GapSourceGeometry",
+        "PageEffect",
+        "RoleFacts",
+        "WPSuccess"
+      ],
+      "owned": null,
+      "file": "sources/SourceProtection.lean"
+    },
+    "PrefixProtected": {
+      "sha256": "b0234d02ff02400fe8593ae3bf133d6dbd03cc1e05f7d731b3f5fc9ac664ae6a",
+      "dependencies": [
+        "GapInsertion"
+      ],
+      "owned": null,
+      "file": "sources/PrefixProtected.lean"
+    },
+    "RoundedCoverage": {
+      "sha256": "9d59df8a3b1dc2aa0e0e3d0fa3558086f562ac8335e1d06977f6afbe21187699",
+      "dependencies": [],
+      "owned": null,
+      "file": "sources/RoundedCoverage.lean"
+    },
+    "ProtectedPlacement": {
+      "sha256": "c232933a588af769620e9caec8242533a2de12b812693c96e16274a550b6e2c3",
+      "dependencies": [
+        "AlignedPageBudget",
+        "RoundedCoverage"
+      ],
+      "owned": null,
+      "file": "sources/ProtectedPlacement.lean"
+    },
+    "PlacementProtection": {
+      "sha256": "0bac72f6c8ec7f86e6dd46ac50bb95a665cb3a2b8d3533007c978d1fd1431e1d",
+      "dependencies": [
+        "PrefixProtected",
+        "ProtectedPlacement",
+        "SourceProtection"
+      ],
+      "owned": null,
+      "file": "sources/PlacementProtection.lean"
+    },
+    "RelroSelection": {
+      "sha256": "1896100d4197892a1fc56ad10e6b56cae638ec710bfdba446fa5a12fce950f23",
+      "dependencies": [
+        "ScalarPHTReadback",
+        "ScalarProgramFields"
+      ],
+      "owned": null,
+      "file": "sources/RelroSelection.lean"
+    },
+    "EmittedProtection": {
+      "sha256": "610ed81d37c058192c6d104e4eb4905bdda6138459d0134e8af055a0ae2ffa95",
+      "dependencies": [
+        "GapExpectedPrograms",
+        "PlacementProtection",
+        "RelroSelection"
+      ],
+      "owned": null,
+      "file": "sources/EmittedProtection.lean"
+    },
+    "PresealOwner": {
+      "sha256": "b45a7fb9adebac61662eb06d639e46ac867b538184c1c27a3c867456f6681088",
+      "dependencies": [
+        "SourceDynamicExtents",
+        "SourceProtection"
+      ],
+      "owned": null,
+      "file": "sources/PresealOwner.lean"
+    },
+    "ProtectionReadback": {
+      "sha256": "abff0a8209401bd6ffb2c03fa1936dc59eca437b69a9eb8ab1241d0123b718cc",
+      "dependencies": [
+        "EmittedProtection",
+        "PresealOwner"
+      ],
+      "owned": null,
+      "file": "sources/ProtectionReadback.lean"
+    },
+    "TypedProtectionRows": {
+      "sha256": "e6eb9f39e1b7a7fe453698f70650a77825448167e23167de9189a065d000cdb8",
+      "dependencies": [
+        "TypedActionGeometry"
+      ],
+      "owned": null,
+      "file": "sources/TypedProtectionRows.lean"
+    },
+    "TypedProtectionReadback": {
+      "sha256": "4e930eda20b65ab73fffeebe58553f15924068758dd9fe0d233ff7536737e788",
+      "dependencies": [
+        "NamedScheduleSuccess",
+        "ProtectionReadback",
+        "SourceRuntimeEntries",
+        "TypedProtectionRows"
+      ],
+      "owned": null,
+      "file": "sources/TypedProtectionReadback.lean"
+    },
+    "TypedProtectionMain": {
+      "sha256": "d0c1546c59034ec2315ae6c552fd3c6df6a78f38d00729986d54370fc2e42e75",
+      "dependencies": [
+        "GeometricSourceAdmission",
+        "TypedProtectionReadback"
+      ],
+      "owned": null,
+      "file": "sources/TypedProtectionMain.lean"
+    },
+    "VersionWindowReplay": {
+      "sha256": "32563a03969ac537066501fc4c5d2d5e93138a2ba9a51d41ab0167caee9b5fe4",
+      "dependencies": [
+        "DirectBoundary",
+        "SharedPoolReadback"
+      ],
+      "owned": null,
+      "file": "sources/VersionWindowReplay.lean"
+    },
+    "VersionMeaningReplay": {
+      "sha256": "666aa0e5be4c1f941f372d4667e7c57c4167101736f8163decc3e15a92a3c7b5",
+      "dependencies": [
+        "VersionWindowReplay"
+      ],
+      "owned": null,
+      "file": "sources/VersionMeaningReplay.lean"
+    },
+    "NamedFamilySelection": {
+      "sha256": "347de86ed13390c1c1846b8db4dccbf676b406feb4bbeb8d35631e97e77e0251",
+      "dependencies": [
+        "FamilySelectionLaws",
+        "NamedSectionAssociation"
+      ],
+      "owned": null,
+      "file": "sources/NamedFamilySelection.lean"
+    },
+    "NamedVersionSelectors": {
+      "sha256": "63e64159227fb869930f50ae867e750cb5b652b74cb0fb2fe34d9746d5d5ac33",
+      "dependencies": [
+        "NamedFamilySelection",
+        "PathDynamicLaws"
+      ],
+      "owned": null,
+      "file": "sources/NamedVersionSelectors.lean"
+    },
+    "NamedPoolWindow": {
+      "sha256": "6ced047a281c7241626cc6649caf2a56229c53c9cc998626dc560417482ed0a5",
+      "dependencies": [
+        "InteriorSupport",
+        "NamedPayloadSchedule",
+        "NamedSectionAssociation",
+        "PoolLoadMapping"
+      ],
+      "owned": null,
+      "file": "sources/NamedPoolWindow.lean"
+    },
+    "NamedOwnerAlignment": {
+      "sha256": "f66b6bd793889e94170117dc47ad5290e6e0a932ca4416c3fe5376396102e9f9",
+      "dependencies": [
+        "CheckedGapInsertion",
+        "NamedSectionLayout"
+      ],
+      "owned": null,
+      "file": "sources/NamedOwnerAlignment.lean"
+    },
+    "NamedRetainedSpan": {
+      "sha256": "42cb2c8b4be580bc50bc1f49ba738e5251e80130e4da3fd843d836ff7b9dc2e1",
+      "dependencies": [
+        "ActualSchedule",
+        "NamedPayloadSchedule"
+      ],
+      "owned": null,
+      "file": "sources/NamedRetainedSpan.lean"
+    },
+    "SourceVersionWindow": {
+      "sha256": "449dc742061dc6d5f0bbc248c9640706fade9edb906836bd9ce188ae8791cbb0",
+      "dependencies": [
+        "FamilySelectionLaws",
+        "SourceSpanMapping"
+      ],
+      "owned": null,
+      "file": "sources/SourceVersionWindow.lean"
+    },
+    "VersionCaptureReplay": {
+      "sha256": "993884dbd4ade8fc4733d6f0e59bc6b3273a23e7039ffc1884c3959da495b7d6",
+      "dependencies": [
+        "NamedFamilySelection",
+        "NeededSourceFacts",
+        "VersionMeaningReplay"
+      ],
+      "owned": null,
+      "file": "sources/VersionCaptureReplay.lean"
+    },
+    "NamedVersionResources": {
+      "sha256": "85363c271e6ce6d1ae7c59921f861037eae0ca9e7196c06c3c1029bc0b513663",
+      "dependencies": [
+        "NamedPoolWindow",
+        "NamedRetainedSpan",
+        "NamedVersionSelectors",
+        "SourceVersionWindow",
+        "VersionCaptureReplay"
+      ],
+      "owned": null,
+      "file": "sources/NamedVersionResources.lean"
+    },
+    "NamedVersionConsumers": {
+      "sha256": "f12c5520438e287c51f14150f8837943f06462b1420def551544d24151a9d5e0",
+      "dependencies": [
+        "NamedVersionResources"
+      ],
+      "owned": null,
+      "file": "sources/NamedVersionConsumers.lean"
+    },
+    "CertifierComplete": {
+      "sha256": "188cca548638d6129de4b920299878e8720b9b677de0a4d5f7630b16120ed890",
+      "dependencies": [
+        "CheckedGapInsertion"
+      ],
+      "owned": null,
+      "file": "sources/CertifierComplete.lean"
+    },
+    "NormalizedPathMeaning": {
+      "sha256": "b54648ea6da5b8ac383e56a5e1f14efd99b5038b0e211e05b7190ee5e4d84c20",
+      "dependencies": [
+        "CheckedGapInsertion"
+      ],
+      "owned": null,
+      "file": "sources/NormalizedPathMeaning.lean"
+    },
+    "StaticCellEdits": {
+      "sha256": "cb0fdc36d92853f48d2076abc134222d552f0851ee5e08a9a2907f5f779624c1",
+      "dependencies": [
+        "NamedSectionTable",
+        "SelectedSymbols",
+        "SharedPoolReadback"
+      ],
+      "owned": null,
+      "file": "sources/StaticCellEdits.lean"
+    },
+    "StaticSelections": {
+      "sha256": "610153989c9b6b82682ee5ab62db1551a7e096d9f96e05a818a93c90025e06c6",
+      "dependencies": [
+        "StaticCellEdits"
+      ],
+      "owned": null,
+      "file": "sources/StaticSelections.lean"
+    },
+    "StaticSiteReaders": {
+      "sha256": "4ce8dc27ffbbb801c770fa32a88a8379aacbc3f667b6ef0d933c33e9e7873804",
+      "dependencies": [
+        "PathWindowEdit",
+        "StaticSelections"
+      ],
+      "owned": null,
+      "file": "sources/StaticSiteReaders.lean"
+    },
+    "StaticQualified": {
+      "sha256": "186e5d02b99632ac78aa5d9770abd7dc31d7a6cae9ab51354681116a7441bcf7",
+      "dependencies": [
+        "StaticSiteReaders"
+      ],
+      "owned": null,
+      "file": "sources/StaticQualified.lean"
+    },
+    "StaticSourceSites": {
+      "sha256": "a486269a2e3b4b4d672be1e66da4659980f5820c56b13772999dde18438203b3",
+      "dependencies": [
+        "NamedSectionLayout",
+        "StaticQualified"
+      ],
+      "owned": null,
+      "file": "sources/StaticSourceSites.lean"
+    },
+    "NamedDocumentPrefix": {
+      "sha256": "b728bddb45bc087598dba60004248ef9082e597cacb69e278dd94b7ec913c755",
+      "dependencies": [
+        "FullTableSourceGeometry",
+        "NamedOpaqueRanges",
+        "TypedRuntimeEntries"
+      ],
+      "owned": null,
+      "file": "sources/NamedDocumentPrefix.lean"
+    },
+    "NamedDocumentSections": {
+      "sha256": "b69949e2a2c49ba5e2b0b4ba78ba6d748766ee18eb01e2a8927de0f6cd3b9103",
+      "dependencies": [
+        "NamedDocumentPrefix",
+        "NamedOwnedDecode"
+      ],
+      "owned": null,
+      "file": "sources/NamedDocumentSections.lean"
+    },
+    "NamedSourceSections": {
+      "sha256": "2296fc4854d2d5fe04d30b0d072c7f72b326a5b9be460bd282cdd18ea82db4f2",
+      "dependencies": [
+        "NamedDocumentSections",
+        "NamedPoolWindow",
+        "SourceSectionTable"
+      ],
+      "owned": null,
+      "file": "sources/NamedSourceSections.lean"
+    },
+    "NamedImageAssembly": {
+      "sha256": "5757608ac458a122fbb85f577097e028829721a6d1220ed61118b5cf85ec82bd",
+      "dependencies": [
+        "SharedDocument"
+      ],
+      "owned": null,
+      "file": "sources/NamedImageAssembly.lean"
+    },
+    "NamedDocumentImage": {
+      "sha256": "382e5d6c929de0650e3f69d5aee42adcfa1fea145ce9668298f6d2b72b42b7a0",
+      "dependencies": [
+        "NamedImageAssembly",
+        "NamedSourceSections",
+        "NamedVersionConsumers"
+      ],
+      "owned": null,
+      "file": "sources/NamedDocumentImage.lean"
+    },
+    "NamedBoundaryGeometry": {
+      "sha256": "fbb8205508f9edf774e78650e891df710480ffc20f7c8aed5e16f5d51f4affbf",
+      "dependencies": [
+        "NamedDocumentImage",
+        "SourceProgramReadback"
+      ],
+      "owned": null,
+      "file": "sources/NamedBoundaryGeometry.lean"
+    },
+    "SourceSymbolElection": {
+      "sha256": "fb800684f7d19731f3006662824224003f1b903ce8918fae3a9f35afd3d849c0",
+      "dependencies": [
+        "OwnedSectionSource"
+      ],
+      "owned": null,
+      "file": "sources/SourceSymbolElection.lean"
+    },
+    "NamedSymbolResources": {
+      "sha256": "87f616e9ccbd01b4b75e83ac0c72d9d2505bb9002f8f977941114bc6164687f1",
+      "dependencies": [
+        "NamedVersionConsumers"
+      ],
+      "owned": null,
+      "file": "sources/NamedSymbolResources.lean"
+    },
+    "NamedSymbolMapping": {
+      "sha256": "51a18fc9c21bd0f8066ccb5cb1c2304018bc01e1966794f41eac70d1511d8dde",
+      "dependencies": [
+        "NamedSymbolResources",
+        "SourceSymbolElection"
+      ],
+      "owned": null,
+      "file": "sources/NamedSymbolMapping.lean"
+    },
+    "SelectedSymbolReadback": {
+      "sha256": "f81bc0f1ebebe0893956d176bcb69548c88e7b69e60c80689d475094d5c92410",
+      "dependencies": [
+        "RetainedSymbolCells",
+        "SelectedHash",
+        "SharedLoadGeometry"
+      ],
+      "owned": null,
+      "file": "sources/SelectedSymbolReadback.lean"
+    },
+    "NamedSymbolSelection": {
+      "sha256": "a59970d8e472fcf11b3532985bdc8027b4bf36ed669b7164aab4db6d372c0cdf",
+      "dependencies": [
+        "NamedDynsymSections",
+        "NamedSectionLayout",
+        "NamedSymbolMapping",
+        "SelectedSymbolReadback"
+      ],
+      "owned": null,
+      "file": "sources/NamedSymbolSelection.lean"
+    },
+    "NamedSymbolCells": {
+      "sha256": "2f30ce7a2f6d78739c765c291d1e2347e978cbb17797b1a1a2d7ab3a5a466f0a",
+      "dependencies": [
+        "NamedSymbolSelection"
+      ],
+      "owned": null,
+      "file": "sources/NamedSymbolCells.lean"
+    },
+    "NamedHashResources": {
+      "sha256": "aa6c3ff7ec7af0c00da553bb9f44967e8cab2da151790c1a734eedaa02288afa",
+      "dependencies": [
+        "GNURoleQuery",
+        "NamedVersionResources"
+      ],
+      "owned": null,
+      "file": "sources/NamedHashResources.lean"
+    },
+    "RetainedHashReadback": {
+      "sha256": "da624c91f41dc1d2618ca74c27341857eebcfc9655515e233f35632d5f72ad0d",
+      "dependencies": [
+        "DirectBoundary",
+        "SharedLoadGeometry",
+        "WPSuccess"
+      ],
+      "owned": null,
+      "file": "sources/RetainedHashReadback.lean"
+    },
+    "NamedHashReads": {
+      "sha256": "eee4df0dc52ccc51b6e8217f2766b664d3c6901cdecfc61a8308227d62ea6200",
+      "dependencies": [
+        "NamedHashResources",
+        "PathDynamicLaws",
+        "RetainedHashReadback",
+        "SourceMappedBounds"
+      ],
+      "owned": null,
+      "file": "sources/NamedHashReads.lean"
+    },
+    "NamedHashCapture": {
+      "sha256": "5c9e1190d739012655359db7f084ee3e3bf982d22cf271246bfb45f9e87d5714",
+      "dependencies": [
+        "NamedHashReads",
+        "NamedSymbolCells"
+      ],
+      "owned": null,
+      "file": "sources/NamedHashCapture.lean"
+    },
+    "NamedPathBoundary": {
+      "sha256": "5d342059389a33b6f892c8f91798a633b3267c758f8596e59709d1ae02e37d19",
+      "dependencies": [
+        "NamedBoundaryGeometry",
+        "NamedHashCapture",
+        "StructuralReadback"
+      ],
+      "owned": null,
+      "file": "sources/NamedPathBoundary.lean"
+    },
+    "ProjectedObservation": {
+      "sha256": "33116605b0e005722f6102efe3d7b2b32814fa9897b8e1df6ca11d50766aa9a3",
+      "dependencies": [
+        "InsertionViews"
+      ],
+      "owned": null,
+      "file": "sources/ProjectedObservation.lean"
+    },
+    "PageWindowResources": {
+      "sha256": "31b1830cb4ed4a9fb7118c496e38e7e33f011e25d3c07096f40ff9b1f7bec350",
+      "dependencies": [
+        "ProjectedObservation"
+      ],
+      "owned": null,
+      "file": "sources/PageWindowResources.lean"
+    },
+    "TypedPageReadback": {
+      "sha256": "0305d49e2a7119a879f1aefb2ac8656d66cc9b7b96c8b523a3e09c0cd9042722",
+      "dependencies": [
+        "PageWindowResources",
+        "TypedProtectionRows"
+      ],
+      "owned": null,
+      "file": "sources/TypedPageReadback.lean"
+    },
+    "PageContextReadback": {
+      "sha256": "13190bd862aaa5aeec74ab27b56b96e869d74cb2691c56791abe1a2429020dc6",
+      "dependencies": [
+        "TypedPageReadback",
+        "TypedProtectionReadback"
+      ],
+      "owned": null,
+      "file": "sources/PageContextReadback.lean"
+    },
+    "MappedScheduleRead": {
+      "sha256": "b8ed331fe4f9e863d2072535e6b3b8ff93078d018994b76669798ad7c333d506",
+      "dependencies": [
+        "InsertionContext",
+        "NamedSectionTable",
+        "SharedLoadGeometry"
+      ],
+      "owned": null,
+      "file": "sources/MappedScheduleRead.lean"
+    },
+    "RetainedCodeRead": {
+      "sha256": "513495b4c004b38f31a6e35a1fbb7084c720e03f937b96d46d25ab86047060c4",
+      "dependencies": [
+        "MappedScheduleRead"
+      ],
+      "owned": null,
+      "file": "sources/RetainedCodeRead.lean"
+    },
+    "WatchedRootRead": {
+      "sha256": "4226360e4f1545ae75af64d76c3c36fd5b44cb759ce943bf18df03e100226f55",
+      "dependencies": [
+        "MappedScheduleRead"
+      ],
+      "owned": null,
+      "file": "sources/WatchedRootRead.lean"
+    },
+    "SourceContextWindows": {
+      "sha256": "1b58d1623da3c53d278f4396113dd94f6b8573a1180d827fe124c2937e93b405",
+      "dependencies": [
+        "RetainedCodeRead",
+        "SourceRuntimeEntries",
+        "WatchedRootRead"
+      ],
+      "owned": null,
+      "file": "sources/SourceContextWindows.lean"
+    },
+    "OldContextWindows": {
+      "sha256": "0ce9a0c8a850ac1a600f4d0c9777123564a95acddb53b66e934dde7c328af073",
+      "dependencies": [
+        "PageEffect",
+        "RoleFacts",
+        "SourceContextWindows",
+        "WPSuccess"
+      ],
+      "owned": null,
+      "file": "sources/OldContextWindows.lean"
+    },
+    "JoinedInsertionContext": {
+      "sha256": "b2865d9d51b09799a00d88d785e6c13e8b79ccfce8bcfa3dfb26d62612663082",
+      "dependencies": [
+        "OldContextWindows",
+        "PageContextReadback",
+        "ProtectionReadback"
+      ],
+      "owned": null,
+      "file": "sources/JoinedInsertionContext.lean"
+    },
+    "StaticWindowSites": {
+      "sha256": "14fd4b05d8d1b3075ae5939fa6eb42b32573f69c4ba1d6dc39269294be7b45f5",
+      "dependencies": [
+        "SourceContextWindows",
+        "StaticSourceSites"
+      ],
+      "owned": null,
+      "file": "sources/StaticWindowSites.lean"
+    },
+    "ExecutableContextWindows": {
+      "sha256": "cff90d74e779aed1a188759552d9f3cf13e4735aef5525677288cf754db787e3",
+      "dependencies": [
+        "SourceContextWindows"
+      ],
+      "owned": null,
+      "file": "sources/ExecutableContextWindows.lean"
+    },
+    "ContextOfPlacement": {
+      "sha256": "84574fd71c363240901fd4a3444f62c082042bf0a9dbb50b913721a5b64aeb97",
+      "dependencies": [
+        "ExecutableContextWindows",
+        "JoinedInsertionContext",
+        "StaticWindowSites"
+      ],
+      "owned": null,
+      "file": "sources/ContextOfPlacement.lean"
+    },
+    "SourceRetainedContext": {
+      "sha256": "88ee11a33d986df5726dc405757ba8a7d99c1b479dbbc13f7d04272d54e24f83",
+      "dependencies": [
+        "ContextOfPlacement",
+        "NamedDocumentImage"
+      ],
+      "owned": null,
+      "file": "sources/SourceRetainedContext.lean"
+    },
+    "SectionWireLanes": {
+      "sha256": "34b125b42cb2fc2d6598f2dcce019758436567ee3f41ecd610b517d3871d73af",
+      "dependencies": [
+        "SourceSectionTable"
+      ],
+      "owned": null,
+      "file": "sources/SectionWireLanes.lean"
+    },
+    "SectionPointGeometry": {
+      "sha256": "326e100d536571e9e42353637409febd858850ec544e4a88521d94077252c6be",
+      "dependencies": [
+        "SectionWireLanes"
+      ],
+      "owned": null,
+      "file": "sources/SectionPointGeometry.lean"
+    },
+    "SectionNumericGeometry": {
+      "sha256": "96196c822c3d02a344ea2c87e3cf8fa359df86b4b3eda6697c2dd4423a5056b8",
+      "dependencies": [
+        "SectionPointGeometry"
+      ],
+      "owned": null,
+      "file": "sources/SectionNumericGeometry.lean"
+    },
+    "NamedPointAuthority": {
+      "sha256": "bb0b93944319789cb66aae62bb9be89ccf6ba705fae556da20c40d08354c7dd1",
+      "dependencies": [
+        "SourceSectionTable"
+      ],
+      "owned": null,
+      "file": "sources/NamedPointAuthority.lean"
+    },
+    "ContextMapGeometry": {
+      "sha256": "74b0a9c45fdb8b78d040fa46b0461a8d934341f6b5aacd343200f34f94a711e6",
+      "dependencies": [
+        "SourceRetainedContext"
+      ],
+      "owned": null,
+      "file": "sources/ContextMapGeometry.lean"
+    },
+    "ContextWindowGeometry": {
+      "sha256": "39a3e1f47e73940ce53ea4bb9993c03b37e27522b10ded1784fcd3ca8dfdaa68",
+      "dependencies": [
+        "ContextMapGeometry",
+        "NamedPointAuthority",
+        "SectionNumericGeometry"
+      ],
+      "owned": null,
+      "file": "sources/ContextWindowGeometry.lean"
+    },
+    "StaticCellRole": {
+      "sha256": "f56d4f2bfeb6bd1834fa8ff3e1a4bb5e8c1cabea892a77542f0dd815d4977b6e",
+      "dependencies": [
+        "SectionPointGeometry",
+        "StaticSourceSites"
+      ],
+      "owned": null,
+      "file": "sources/StaticCellRole.lean"
+    },
+    "StaticRoleInputs": {
+      "sha256": "7cb8d17c90952643126dd3a5f3a370ac7745af48487a424d803cf187b8529ea9",
+      "dependencies": [
+        "NamedPointAuthority",
+        "SectionNumericGeometry",
+        "StaticCellRole"
+      ],
+      "owned": null,
+      "file": "sources/StaticRoleInputs.lean"
+    },
+    "NumericRetainedContext": {
+      "sha256": "9d4543b2d9c66f3df9e6e1a20071835af52ce334ee637a8ecccf8dfce42e1dc6",
+      "dependencies": [
+        "ContextWindowGeometry",
+        "StaticRoleInputs"
+      ],
+      "owned": null,
+      "file": "sources/NumericRetainedContext.lean"
+    },
+    "NamedDynsymSections": {
+      "sha256": "3f5e07ade124fdeaea4ee32643b91ff32e1859f1864de961201882f34980a6aa",
+      "dependencies": [
+        "NamedSectionAssociation"
+      ],
+      "owned": null,
+      "file": "sources/NamedDynsymSections.lean"
+    },
+    "SourceMappedBounds": {
+      "sha256": "57298657fe7c45da606d89a24569d07bb8b599c05e2f1aa673cdecfccb66d092",
+      "dependencies": [
+        "SharedLoadGeometry",
+        "SourceWire"
+      ],
+      "owned": null,
+      "file": "sources/SourceMappedBounds.lean"
+    },
+    "NamedGNURoles": {
+      "sha256": "c4e7476041d2914e3455c8a9aa22ae199c4b6227725187a09e15e9e79c6e0645",
+      "dependencies": [
+        "GNURetainedView",
+        "NamedHashResources",
+        "NamedSectionTable"
+      ],
+      "owned": null,
+      "file": "sources/NamedGNURoles.lean"
+    },
+    "PathlessPoolPrefix": {
+      "sha256": "32cbc1d6c586142e3045c4412d62cae420264a5606f1793fcba1551a1b2ce983",
+      "dependencies": [
+        "GapInsertionSuccess"
+      ],
+      "owned": null,
+      "file": "sources/PathlessPoolPrefix.lean"
+    },
+    "GNURetainedView": {
+      "sha256": "e0abea3e20ea520fd94dbcc676e9c94e48932fb740a602c684ec832501561c51",
+      "dependencies": [
+        "GNURoleQuery"
+      ],
+      "owned": null,
+      "file": "sources/GNURetainedView.lean"
+    },
+    "RetainedSymbolCells": {
+      "sha256": "99cb7611491da97db404e50821ed3fd0296d4d4dbd9e233ae76c1df549f5db64",
+      "dependencies": [
+        "SelectedSymbols",
+        "SharedPoolReadback"
+      ],
+      "owned": null,
+      "file": "sources/RetainedSymbolCells.lean"
+    },
+    "UsefulInsertion": {
+      "sha256": "318285d5bf2394dba3090a50ab45f57b58bc2a4fc8e2aa3247b04656b5f4eedb",
+      "dependencies": [
+        "CertifierComplete",
+        "NamedDocumentImage",
+        "NamedGNURoles",
+        "NamedHashResources",
+        "NamedOwnerAlignment",
+        "NamedPathBoundary",
+        "NamedSymbolResources",
+        "NormalizedPathMeaning",
+        "NumericRetainedContext",
+        "PathlessPoolPrefix"
+      ],
+      "owned": null,
+      "file": "sources/UsefulInsertion.lean"
+    },
+    "HashResourceCheck": {
+      "sha256": "2a45d860fd8bb38612fc4fd42cb8261ae188cc8706a54846a8f278623d5b421e",
+      "dependencies": [
+        "NamedHashResources"
+      ],
+      "owned": null,
+      "file": "sources/HashResourceCheck.lean"
+    },
+    "HashRoleCheck": {
+      "sha256": "33aa4a0a97bb28260169681e8be8a36116e4f9e49dcf3630e3a6999c1f25dc0b",
+      "dependencies": [
+        "NamedHashResources"
+      ],
+      "owned": null,
+      "file": "sources/HashRoleCheck.lean"
+    },
+    "CheckedVersionSourceProfile": {
+      "sha256": "b63824ce33bf8bbba606d894f70c780db3f062049067c4a66aeae02bf09ff633",
+      "dependencies": [
+        "NamedVersionResources"
+      ],
+      "owned": null,
+      "file": "sources/CheckedVersionSourceProfile.lean"
+    },
+    "NamedVersionCertificates": {
+      "sha256": "b18d47fbeacacc076f021da7fe2904ed268118e129805de23afc0cf58590c658",
+      "dependencies": [
+        "CheckedVersionSourceProfile"
+      ],
+      "owned": null,
+      "file": "sources/NamedVersionCertificates.lean"
+    },
+    "NumericWindowAdmission": {
+      "sha256": "407368f4233a2d647983b9e6534a93602f9f539106f92c11f241e94718307043",
+      "dependencies": [
+        "NumericRetainedContext"
+      ],
+      "owned": null,
+      "file": "sources/NumericWindowAdmission.lean"
+    },
+    "StaticRoleAdmission": {
+      "sha256": "b4c9803d0ff2bb90f7748e13dc84eaea67af218ac37ee180c1820411c06c335f",
+      "dependencies": [
+        "StaticRoleInputs"
+      ],
+      "owned": null,
+      "file": "sources/StaticRoleAdmission.lean"
+    },
+    "NumericContextAdmission": {
+      "sha256": "5c43af8594dec8e929f1a8c9b9277284ad2b9f3b357bac74645bfb1c3dce3488",
+      "dependencies": [
+        "NumericWindowAdmission",
+        "StaticRoleAdmission"
+      ],
+      "owned": null,
+      "file": "sources/NumericContextAdmission.lean"
+    },
+    "BasicInsertionAdmission": {
+      "sha256": "d1b1c072c343bb30fb12dcd02d305f24e9233cfde058ef787115a5cb5e14a60c",
+      "dependencies": [
+        "HashResourceCheck",
+        "NamedDocumentImage",
+        "NamedOwnerAlignment",
+        "NamedSymbolResources"
+      ],
+      "owned": null,
+      "file": "sources/BasicInsertionAdmission.lean"
+    },
+    "QualifyInsertion": {
+      "sha256": "59a4278ac3776e16e866b9f91cc2e330627ba57607984690774525d77e0c101e",
+      "dependencies": [
+        "BasicInsertionAdmission",
+        "HashResourceCheck",
+        "HashRoleCheck",
+        "NamedVersionCertificates",
+        "NumericContextAdmission",
+        "UsefulInsertion"
+      ],
+      "owned": null,
+      "file": "sources/QualifyInsertion.lean"
+    },
+    "UsefulWitnessMain": {
+      "sha256": "bf189c42f73c82258b65bfe58413033ef2688f2feb1c1288672f15536a899205",
+      "dependencies": [
+        "QualifyInsertion"
+      ],
+      "owned": null,
+      "file": "sources/UsefulWitnessMain.lean"
+    }
+  },
+  "parent_manifest_sha256": "048d1a3bb190efe2ed1aa97bc2a93ecd0eebb4bcfcc9a81c6458a17f042fd070",
+  "full_final_manifest_sha256": "aada594aa45181600b6f709ec83dae6eb2cb4bc86ce9c3e1fffdcb41a11a4aa6"
+}
