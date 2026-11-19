@@ -1,0 +1,23 @@
+{
+  "source": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+  "some": [
+    "role-original\tliteralUseful=certified;publicRun=ok;watch=130944/64;sameSize=true"
+  ],
+  "mutation": {
+    "dynsym_index": 1,
+    "section": 17,
+    "value": 130080
+  },
+  "controls": [
+    {
+      "case": "ordinary",
+      "input_sha256": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653",
+      "observed": "sourceMeaning=ok;hashRoleProfile=true;shrink=false;effect=ok;otherFieldsSame=true;gnuSame=true;extent=432;root=130080|shrink=true;effect=ok;otherFieldsSame=true;gnuSame=true;extent=416;root=130080"
+    },
+    {
+      "case": "DYNAMIC section symbol",
+      "input_sha256": "b3503e6cab9569a0103cf2a653dea4487658c75fc6c189ae7138fad3cd721496",
+      "observed": "sourceMeaning=ok;hashRoleProfile=false;shrink=false;effect=ok;otherFieldsSame=true;gnuSame=true;extent=432;root=130080|shrink=true;effect=changed requested meaning or retained observation;otherFieldsSame=true;gnuSame=false;extent=416;root=130080"
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "fixed_runtime": {
+    "roots": [
+      "FixedRootRemoval"
+    ],
+    "total": {
+      "modules": 62,
+      "physical": 8217,
+      "nonblank": 7281
+    },
+    "outside_parent": {
+      "modules": 0,
+      "physical": 0,
+      "nonblank": 0
+    }
+  },
+  "compact_runtime": {
+    "roots": [
+      "SameRootShrink"
+    ],
+    "total": {
+      "modules": 111,
+      "physical": 13287,
+      "nonblank": 11938
+    },
+    "outside_parent": {
+      "modules": 1,
+      "physical": 37,
+      "nonblank": 36
+    }
+  },
+  "fixed_checked_caller": {
+    "roots": [
+      "CheckedGapInsertion",
+      "FixedRootRemoval"
+    ],
+    "total": {
+      "modules": 110,
+      "physical": 13250,
+      "nonblank": 11902
+    },
+    "outside_parent": {
+      "modules": 0,
+      "physical": 0,
+      "nonblank": 0
+    }
+  },
+  "compact_checked_caller": {
+    "roots": [
+      "CheckedGapInsertion",
+      "SameRootShrink"
+    ],
+    "total": {
+      "modules": 111,
+      "physical": 13287,
+      "nonblank": 11938
+    },
+    "outside_parent": {
+      "modules": 1,
+      "physical": 37,
+      "nonblank": 36
+    }
+  },
+  "fixed_prefix": {
+    "roots": [
+      "FixedRemovalMeaning"
+    ],
+    "total": {
+      "modules": 84,
+      "physical": 10973,
+      "nonblank": 9833
+    },
+    "outside_parent": {
+      "modules": 1,
+      "physical": 65,
+      "nonblank": 62
+    }
+  },
+  "compact_readDynamic": {
+    "roots": [
+      "ShrinkDynamicRead"
+    ],
+    "total": {
+      "modules": 201,
+      "physical": 20606,
+      "nonblank": 18819
+    },
+    "outside_parent": {
+      "modules": 11,
+      "physical": 711,
+      "nonblank": 669
+    }
+  },
+  "compact_context": {
+    "roots": [
+      "ShrinkObserver"
+    ],
+    "total": {
+      "modules": 216,
+      "physical": 21502,
+      "nonblank": 19634
+    },
+    "outside_parent": {
+      "modules": 14,
+      "physical": 869,
+      "nonblank": 813
+    }
+  },
+  "compact_both": {
+    "roots": [
+      "ShrinkDynamicRead",
+      "ShrinkObserver"
+    ],
+    "total": {
+      "modules": 219,
+      "physical": 21682,
+      "nonblank": 19807
+    },
+    "outside_parent": {
+      "modules": 17,
+      "physical": 1049,
+      "nonblank": 986
+    }
+  },
+  "compact_both_and_qualifier": {
+    "roots": [
+      "ShrinkDynamicRead",
+      "ShrinkContextAdmission"
+    ],
+    "total": {
+      "modules": 221,
+      "physical": 21795,
+      "nonblank": 19909
+    },
+    "outside_parent": {
+      "modules": 19,
+      "physical": 1162,
+      "nonblank": 1088
+    }
+  },
+  "portable_DRIVERS_and_proofs": {
+    "roots": [
+      "ShrinkDynamicRead",
+      "ShrinkPolicyRun",
+      "TrailingSlotClient"
+    ],
+    "total": {
+      "modules": 223,
+      "physical": 21863,
+      "nonblank": 19975
+    },
+    "outside_parent": {
+      "modules": 21,
+      "physical": 1230,
+      "nonblank": 1154
+    }
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "cases": [
+    {
+      "input": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "mode": "runpath",
+      "path_utf8_hex": "",
+      "request": "Some then None",
+      "case": "original-no-spare.elf:runpath:''",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "mode": "runpath",
+      "path_utf8_hex": "7878787878787878",
+      "request": "Some then None",
+      "case": "original-no-spare.elf:runpath:'xxxxxxxx'",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "mode": "rpath",
+      "path_utf8_hex": "",
+      "request": "Some then None",
+      "case": "original-no-spare.elf:rpath:''",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "mode": "rpath",
+      "path_utf8_hex": "7878787878787878",
+      "request": "Some then None",
+      "case": "original-no-spare.elf:rpath:'xxxxxxxx'",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "1e0f4fea8cdc62c1176bc5640b03b3eb152b2e9135afca1b37e6adb9dbe56ce2",
+      "mode": "runpath",
+      "path_utf8_hex": "",
+      "request": "Some then None",
+      "case": "source-page-boundary.elf:runpath:''",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "1e0f4fea8cdc62c1176bc5640b03b3eb152b2e9135afca1b37e6adb9dbe56ce2",
+      "mode": "runpath",
+      "path_utf8_hex": "7878787878787878",
+      "request": "Some then None",
+      "case": "source-page-boundary.elf:runpath:'xxxxxxxx'",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "1e0f4fea8cdc62c1176bc5640b03b3eb152b2e9135afca1b37e6adb9dbe56ce2",
+      "mode": "rpath",
+      "path_utf8_hex": "",
+      "request": "Some then None",
+      "case": "source-page-boundary.elf:rpath:''",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "1e0f4fea8cdc62c1176bc5640b03b3eb152b2e9135afca1b37e6adb9dbe56ce2",
+      "mode": "rpath",
+      "path_utf8_hex": "7878787878787878",
+      "request": "Some then None",
+      "case": "source-page-boundary.elf:rpath:'xxxxxxxx'",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "4429b8adeeefc2c0f42bfdf41a29fb4592397786b3e5650e6a219e9490f7fa4e",
+      "mode": "runpath",
+      "path_utf8_hex": "",
+      "request": "Some then None",
+      "case": "partial-source.elf:runpath:''",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "4429b8adeeefc2c0f42bfdf41a29fb4592397786b3e5650e6a219e9490f7fa4e",
+      "mode": "runpath",
+      "path_utf8_hex": "7878787878787878",
+      "request": "Some then None",
+      "case": "partial-source.elf:runpath:'xxxxxxxx'",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "4429b8adeeefc2c0f42bfdf41a29fb4592397786b3e5650e6a219e9490f7fa4e",
+      "mode": "rpath",
+      "path_utf8_hex": "",
+      "request": "Some then None",
+      "case": "partial-source.elf:rpath:''",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "4429b8adeeefc2c0f42bfdf41a29fb4592397786b3e5650e6a219e9490f7fa4e",
+      "mode": "rpath",
+      "path_utf8_hex": "7878787878787878",
+      "request": "Some then None",
+      "case": "partial-source.elf:rpath:'xxxxxxxx'",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "e399639aae648aea50405788884812a7c60d54ba519f68bb955b0d4c48da39d3",
+      "mode": "runpath",
+      "path_utf8_hex": "",
+      "request": "Some then None",
+      "case": "q32-original-source.elf:runpath:''",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "e399639aae648aea50405788884812a7c60d54ba519f68bb955b0d4c48da39d3",
+      "mode": "runpath",
+      "path_utf8_hex": "7878787878787878",
+      "request": "Some then None",
+      "case": "q32-original-source.elf:runpath:'xxxxxxxx'",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "e399639aae648aea50405788884812a7c60d54ba519f68bb955b0d4c48da39d3",
+      "mode": "rpath",
+      "path_utf8_hex": "",
+      "request": "Some then None",
+      "case": "q32-original-source.elf:rpath:''",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "e399639aae648aea50405788884812a7c60d54ba519f68bb955b0d4c48da39d3",
+      "mode": "rpath",
+      "path_utf8_hex": "7878787878787878",
+      "request": "Some then None",
+      "case": "q32-original-source.elf:rpath:'xxxxxxxx'",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "14ed6d1ce4c33f48ed9c0afe6dfe567b3cbb21ec07835fa9b951132ac3beb24e",
+      "request": "None",
+      "case": "0-original-runpath-output.elf",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "8c1ab5fcfad27948ec19097b1ae7c42fe196cffdd1e3c7647b1302a99c8d948d",
+      "added_load_width": 415,
+      "request": "None",
+      "case": "load-415.elf",
+      "observed": "profile=ok;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=ok;oldWidth=432;width=416;watch=true;restored=true"
+    },
+    {
+      "input": "073b11bbfa45dd8a7ebfb636ee25438fc88e4c1ba0e7be98e2d2f0e9b0605d51",
+      "added_load_width": 416,
+      "request": "None",
+      "case": "load-416.elf",
+      "observed": "profile=short DYNAMIC writable owner;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=virtual range has no unique file-backed LOAD mapping"
+    },
+    {
+      "input": "044c16d00d2749b4ff14c6349d384da8bf43fb451dcd1d95147cf6feb8bffd58",
+      "added_load_width": 417,
+      "request": "None",
+      "case": "load-417.elf",
+      "observed": "profile=short DYNAMIC writable owner;fixed=ok;oldWidth=432;width=432;watch=true;restored=true;compact=virtual range has no unique file-backed LOAD mapping"
+    },
+    {
+      "input": "7be2ac9816b38bb472374d8a7f37f3a46bc5d6e93014defd63252073e3cffbf8",
+      "added_load_width": 432,
+      "request": "None",
+      "case": "load-432.elf",
+      "observed": "source boundary: virtual range has no unique file-backed LOAD mapping"
+    }
+  ],
+  "trailing_slot": {
+    "original": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "middle": "14ed6d1ce4c33f48ed9c0afe6dfe567b3cbb21ec07835fa9b951132ac3beb24e",
+    "request": "None then Some(runpath,/example)",
+    "observed": "Except.ok \"fixed=ok;extent=432;live=26;compact=no joint trailing capacity\""
+  },
+  "source_inputs_unchanged": true,
+  "sdk": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
+  "mathlib": "25af27fb7047bced697eba2c9c7932584be12c21",
+  "drivers": {
+    "ShrinkPolicyRun": "0d84467e8f7a23a4b7332b5c7eb4f2829dc57742daa57196b51b8bc19efd0f15",
+    "TrailingSlotClient": "2243a3c42192b4af2aae39b1e25185f8789b578bc83932e71a1f58685a11e662"
+  }
+}

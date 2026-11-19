@@ -1,0 +1,114 @@
+{
+  "grade": "Author replay from the established source-consistent parent; partial kernel theorems and finite observations. No full standalone useful-source proof.",
+  "parent_source_manifest_sha256": "aada594aa45181600b6f709ec83dae6eb2cb4bc86ce9c3e1fffdcb41a11a4aa6",
+  "parent_build_result_sha256": "46bbac82b7ab5eea7d0398894685cd7bba592858a492fa2199014e93bded3179",
+  "sdk": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
+  "mathlib": "25af27fb7047bced697eba2c9c7932584be12c21",
+  "selected": 223,
+  "fresh": 21,
+  "inherited": 202,
+  "new_owned": 348,
+  "all_owned": 8071,
+  "new_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "fresh_sources": {
+    "FixedRemovalMeaning": {
+      "source_sha256": "0cccd2764b95869286b697f42eb4332914be7820fa3f85e67fb162f063d00afe",
+      "owned": 13
+    },
+    "SameRootShrink": {
+      "source_sha256": "2795e35813de2ab05f91ece5e496410888036bf36ca3c2ae34447793f60bf2b9",
+      "owned": 15
+    },
+    "SchemaWordAction": {
+      "source_sha256": "0edddb222bc580c61b82c2737605720f7b3e0b113c649ae2b2a7d52d0005d349",
+      "owned": 16
+    },
+    "ShrinkBytes": {
+      "source_sha256": "0ff844765ede60297cc1a2576c9e196d540a4482224139df4aed2badce826fc7",
+      "owned": 27
+    },
+    "ShrinkContextAdmission": {
+      "source_sha256": "c12edb171ad0c8f02b671077f49b59c6056102db09a2ba8e29404a6b7de0b2fc",
+      "owned": 40
+    },
+    "ShrinkDescriptorAction": {
+      "source_sha256": "2cfaf9057d7a18aa7f9164dcbb230dd9e413209ec99a682b2524051eb201b3d8",
+      "owned": 12
+    },
+    "ShrinkDescriptorRoles": {
+      "source_sha256": "2031d2248a269b8d657135badcad32a2b65b0af3e371feda01fb01f14c4aae7f",
+      "owned": 2
+    },
+    "ShrinkDynamicRead": {
+      "source_sha256": "4bcb0ebf5f6132b5b137d900583ffe96fd9d45860738b81b8b6f74a97a128118",
+      "owned": 20
+    },
+    "ShrinkLoadFrame": {
+      "source_sha256": "d4801017e32fedb5f58a7b60f17d6e549e43dae5f88b24e5c2aa37cd7b5d0a18",
+      "owned": 10
+    },
+    "ShrinkMappedWindows": {
+      "source_sha256": "fdf87a82b165cb5cfff4b90d6de711ea76520bce76726373f6920895ae55c05f",
+      "owned": 19
+    },
+    "ShrinkObserver": {
+      "source_sha256": "eaa7499041933882cbad626357613db279fe16516ca8701f34f776ca75801540",
+      "owned": 61
+    },
+    "ShrinkPayloadRead": {
+      "source_sha256": "7f4b0ad32b20d1d75f679fea753238365eb4f14dde21dd350131bfb9a9e31710",
+      "owned": 8
+    },
+    "ShrinkPolicyRun": {
+      "source_sha256": "0d84467e8f7a23a4b7332b5c7eb4f2829dc57742daa57196b51b8bc19efd0f15",
+      "owned": 12
+    },
+    "ShrinkSectionFrame": {
+      "source_sha256": "de42d89cb9fb844c2d246e32ac3b28cdcd1b4f05c5d967d69b1a57026032867d",
+      "owned": 6
+    },
+    "ShrinkSectionRoles": {
+      "source_sha256": "7a549bf92da01524e43fa871575290278753eaf0f01b21f1012086c3772a2c07",
+      "owned": 1
+    },
+    "ShrinkSpanAdmission": {
+      "source_sha256": "72fa694d24cf77e903dfc41110f7c463e6033e1348aa26ee0013476e1e2f7c8f",
+      "owned": 20
+    },
+    "ShrinkSpanFrame": {
+      "source_sha256": "f91a3764129d7c6a08c130aefe8294dfe01bb5a021f45405797fb39841cf9dc9",
+      "owned": 10
+    },
+    "ShrinkStaticFrame": {
+      "source_sha256": "cd833edf60a725345c13cf8c197a97165763b3c62caf9cc97265672f4d98b5a1",
+      "owned": 16
+    },
+    "ShrinkTables": {
+      "source_sha256": "8d82350b594c636cb21d95323ec16b3d296a8a45b9d642487fd7cc1cc23263f2",
+      "owned": 18
+    },
+    "ShrinkWindowFrame": {
+      "source_sha256": "1d3b76d03126e7a63fff927256c143c614d601ea90add603b66f27f7e76b2d36",
+      "owned": 15
+    },
+    "TrailingSlotClient": {
+      "source_sha256": "2243a3c42192b4af2aae39b1e25185f8789b578bc83932e71a1f58685a11e662",
+      "owned": 7
+    }
+  },
+  "joint_logs": [
+    "joint-ShrinkPolicyRun.log",
+    "joint-TrailingSlotClient.log",
+    "joint-theorems.log"
+  ],
+  "result_sha256": "4d483d8a5215c41562afbbf6fc6d93e8fd39b60da303307ce881704ecd31349f",
+  "observations_sha256": "a949f015b43fc7f0445fa24cc106a7b22939cf8c32cc3748fed0576cea4d8603",
+  "ancillary_sha256": {
+    "gnu-extent-observations.json": "5f97b6f5bba509a33674b8c58950eef2088c25417dff8d1ae16da5421b1ebf17",
+    "role-control/NonePolicyMain.lean": "908059ff95df5f76b9fe49155075a14445b3878d365109e34a14cf2ba91a6ead"
+  }
+}
