@@ -1,5 +1,7 @@
 # Proposed loader on the compact cache layout
 
+The joined producer at `3b5f6f9` passed all six controls on the same proposed loader. Both its source and emitted file hashes matched the corresponding earlier compact runs, as did provider selection, the exact-cache diagnostic and the number of earlier-directory probes. The joined executable has its own hash and evidence. [Final receipt](joined-final.json) · [Final raw lookups](joined-final-traces.tar.gz)
+
 The native AArch64 Nixpkgs proposal consumed an exact cache note placed beyond a 16 MiB BSS. The requester’s expanded program table occupied a source padding window at file offset `0x440`. Its note started at file offset `0x20000` and object address `0x1030000`. The compact requester occupied 132,640 bytes. Its exported function checked every BSS byte for zero, wrote the last byte, and called the selected provider’s `zlibVersion`. [Requester source](request.c) · [Measured geometry, loader, producer and provider hashes](results.json)
 
 | Same proposed loader and eligible requester | Earlier store directory | Actual selected provider and returned value |
