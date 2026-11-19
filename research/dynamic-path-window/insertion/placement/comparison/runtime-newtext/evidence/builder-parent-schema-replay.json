@@ -1,0 +1,25 @@
+{
+  "status": "pass",
+  "scope": "catalogue format and source/artifact identity controls only; no new parent-consistency or proof-build claim",
+  "modules": 58,
+  "sources_schema": {
+    "exit": 0,
+    "stdout": "/tmp/patchelf-newtext-parent-schema-20261119/sources-schema/result.json\n",
+    "stderr": ""
+  },
+  "own_modules_schema": {
+    "exit": 0,
+    "stdout": "/tmp/patchelf-newtext-parent-schema-20261119/modules-schema/result.json\n",
+    "stderr": ""
+  },
+  "ambiguous_schema": {
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/tmp/patchelf-runtime-newtext-publication/research/dynamic-path-window/insertion/placement/comparison/runtime-newtext/build.py\", line 12, in <module>\n    assert len(keys)==1,'parent result must contain exactly one sources or modules catalogue'\n           ^^^^^^^^^^^^\nAssertionError: parent result must contain exactly one sources or modules catalogue\n"
+  },
+  "wrong_artifact": {
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/tmp/patchelf-runtime-newtext-publication/research/dynamic-path-window/insertion/placement/comparison/runtime-newtext/build.py\", line 28, in <module>\n    old=a.parent_olean/(n+'.olean');assert sha(old)==parent[n]['artifact_sha256'],n\n                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: SharedDefinitionEquiv\n"
+  }
+}

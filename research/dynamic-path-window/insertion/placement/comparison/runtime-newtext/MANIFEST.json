@@ -1,8 +1,14 @@
 {
-  "status": "owner-source-frozen-portable-replay-pass-independent-receipt-separate",
+  "status": "script-only-entrypoint-successor-owner-replay-pass",
+  "predecessor": {
+    "commit": "1b0d1c9b6f7aa1f78e1b6738b32deba9be5ce2b3",
+    "manifest_sha256": "8a6ac835f9ef20d331f1c6fc83addd4861f9f76277846def44a22c2bed2397c7",
+    "preserved": "evidence/entrypoint-baseline-MANIFEST.json"
+  },
+  "scope": "caller-relative file arguments and parent catalogue schema support; all Lean source/proof bytes unchanged",
   "files": {
-    "README.md": "681bdb3027b50424124f9ad55cf681a3803c788c6dd859424e20d4e1d456c0c1",
-    "build.py": "5b8c4c8885969dc781af2d0e7d1aed32023b65a851eece58586324f8944eeb67",
+    "README.md": "0550feec2f1095cdd855c2d0932de7f8da6781dda4421e963769805550adcbc0",
+    "build.py": "68d458f2a3395d2fcda170259e5af183e4a144c0e7d770e47aa278a3e8ece8aa",
     "compile-leaf.py": "c244e4c24916f69f08d0810cf41bb53a8604db074b150b3e3af20d5985509dff",
     "cost.json": "01ccd11207a3aa98b0b89897debf060ab91cfd0aadfdbc102bb8fd8ab2d15220",
     "evidence/CertifiedNewTextMain/audit.log": "a245a5fd8658c9958b2b6372ba154b5e09d43e5e55f740546d8aa4b2fb96baba",
@@ -42,7 +48,10 @@
     "evidence/RuntimeSlot/compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "evidence/RuntimeSlot/record.json": "27fd91c6fa3a8e3218b0c16524e5e65f145e4f2b6b145376268bc7f632540acd",
     "evidence/additional-fixtures.json": "d6d09e9a678f77b60518f1c8f7a2df959e6eadb279853181d14a2b157910007b",
+    "evidence/builder-parent-schema-replay.json": "44fe8ba8110b83d3b5054169a36d90d26ab0c7737efc26dec95361ad67b8fa4a",
     "evidence/compact-resources-predecessor.json": "265a9f41d54c7696d6330ae350f4194ff7e10afd2e0e4e65c4d0f17ec86b2f8f",
+    "evidence/entrypoint-baseline-MANIFEST.json": "8a6ac835f9ef20d331f1c6fc83addd4861f9f76277846def44a22c2bed2397c7",
+    "evidence/entrypoint-relative-replay.json": "4e8249d1d04d70fa0286b2328fd4a8f5cad0568e281f38e9078033eec4a2fdec",
     "evidence/fixture-metadata.json": "7b41b48d0e10cd085e5e4b25beb16f909dd173b76cdc92d7b6226ae00e7f5803",
     "evidence/numeric-literal-discriminator.json": "1d3214e890d90f638ed6322781cc6891872f214161fa15674c24f2220bab4966",
     "evidence/owner-additional-controls.json": "ac6c49f5baa630d9194de02935d6ea23383d4066679a136610a91c440b60b575",
@@ -114,7 +123,9 @@
     "primary/sources/WPSuccess.lean": "7cef96dfddafc2817039d948a641bf79c3db53da657f7bdab7cab9139db91a0b",
     "projection-compatibility/PathOrderMeaning.lean": "4d0d542e1e8ec5677192bb6be13957abc2df10c2af5f2f8dbd5ca0e334cd1ac5",
     "projection-compatibility/PathOrderProjection.lean": "9575c5b85080b22da595859e7957abc1c76f40404157f5cab80ea25d311c86d0",
-    "set-runpath": "aff10b58aced443c6828c40e0365e0566ebad8fccd88287f40e535e1cae39d0f",
+    "set-runpath": "48ae6f15aa23135cd1d9b5e2f503615def94f270c2b2e39253057ccf0f270ad8",
+    "tests/entrypoint.py": "cc338b0bd49e73fe3b1a7230a67a4bea6ba884106a443303b2e55f709b16c254",
+    "tests/parent-schema.py": "0ff619ea02551f1069753368a6d1032fd06477cb45b1006dfd0a2497ffc3425d",
     "tests/replay.py": "ffbdbb1aad9deec556afaa1d214c53dcd15fc49332d8dcc35abb485abbcea2a7"
   }
 }

@@ -3,6 +3,16 @@ set -eu
 package=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 : "${LEAN_SDK_LAKE:?set LEAN_SDK_LAKE to the pinned lake executable}"
 : "${MATHLIB_ROOT:?set MATHLIB_ROOT to the pinned mathlib checkout}"
+# Resolve file arguments before entering mathlib; the Lean driver keeps its own errors.
+caller=$PWD
+if [ "$#" -ge 2 ]; then
+  input=$1
+  output=$2
+  shift 2
+  case $input in /*) ;; *) input=$caller/$input ;; esac
+  case $output in /*) ;; *) output=$caller/$output ;; esac
+  set -- "$input" "$output" "$@"
+fi
 export LEAN_PATH="${RUNTIME_NEWTEXT_IMPORTS:-$package/build/imports}"
 cd -- "$MATHLIB_ROOT"
 exec "$LEAN_SDK_LAKE" env lean --run "$package/primary/sources/CertifiedNewTextMain.lean" "$@"
