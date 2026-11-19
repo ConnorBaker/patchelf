@@ -1,6 +1,7 @@
 module
 
 public import Patchelf.CLI
+import Std.Data.HashSet.Basic
 
 public section
 
@@ -91,6 +92,76 @@ def replaceManyWithCache (opts : Options) (e : ElfFile) (pairs : List (String ×
 def replaceMany (opts : Options) (e : ElfFile) (pairs : List (String × String)) :
     Except CliError RunResult :=
   Prod.fst <$> replaceManyWithCache opts e pairs
+
+/-- Prepend the sorted set of new NEEDED occurrences together. A single layout
+    preserves the old DYNAMIC at the moment the edit retires it. -/
+def addNeededMany (opts : Options) (e : ElfFile) (libs : List String) :
+    Except CliError RunResult := do
+  if libs.isEmpty then return .silent
+  let some ds := e.dynstr | throw (Run.badPrecondition "add-needed" "missing .dynstr")
+  let some rows := e.dynamic | throw (Run.badPrecondition "add-needed" "missing DYNAMIC")
+  let mut pool := ds
+  let mut added := #[]
+  for lib in libs.eraseDups.mergeSort do
+    let (table, dest) := pool.append lib
+    pool := table
+    added := added.push ({tag := .needed, value := dest.toUInt64} : DynEntry)
+  -- addNeeded reserves one further NUL after the last added library.
+  let e := Adapter.applyOpt e e.dynstrIdx (some {bytes := pool.bytes.push 0}) .strtab
+  let e := Adapter.applyOpt e e.dynamicIdx (some (added ++ rows)) .dynamic
+  return .bytes (encodeWith opts.pageSize e)
+
+/-- Compact the source DYNAMIC in place up to the original first terminator.
+    The remaining physical slots, including that terminator, retain their bytes. -/
+def removeNeededMany (input : ByteArray) (e : ElfFile) (libs : List String) :
+    Except CliError RunResult := do
+  if libs.isEmpty then return .silent
+  let some ds := e.dynstr | throw (Run.badPrecondition "remove-needed" "missing .dynstr")
+  let some rows := e.dynamic | throw (Run.badPrecondition "remove-needed" "missing DYNAMIC")
+  let some sec := e.dynamicIdx.bind (e.sections[·]?)
+    | throw (Run.badPrecondition "remove-needed" "missing DYNAMIC")
+  let names := Std.HashSet.ofList libs
+  let mut out := input
+  let mut keep := 0
+  let mut count := 0
+  for h : i in [:rows.size] do
+    let row := rows[i]
+    if row.tag == .null then break
+    count := i+1
+    if row.tag == .needed then
+      let some bytes := ds.lookup row.value.toNat
+        | throw (Run.badPrecondition "remove-needed" "invalid NEEDED name")
+      if (String.fromUTF8? bytes).any names.contains then continue
+    if keep != i then
+      let pos := sec.offset.val + keep * 16
+      out := input.copySlice (sec.offset.val + i*16) out pos 16
+      if row.tag.encode == 0x70000035 then
+        let value := row.value + ((i - keep) * 16).toUInt64
+        out := Encoder.splice out (pos+8) (Writer.writeU64 value)
+    keep := keep + 1
+  if keep == count then return .silent
+  let zeros : ByteArray := ⟨Array.replicate ((count - keep) * 16) 0⟩
+  return .bytes (Encoder.splice out (sec.offset.val + keep * 16) zeros)
+
+/-- Each selected symbol updates its corresponding version word in place. -/
+def clearVersionsMany (input : ByteArray) (e : ElfFile) (names : List String) :
+    Except CliError RunResult := do
+  if names.isEmpty then return .silent
+  let some ds := e.dynstr | throw (Run.badPrecondition "clear-symbol-version" "missing .dynstr")
+  let some syms := e.dynsym | throw (Run.badPrecondition "clear-symbol-version" "missing .dynsym")
+  let some versions := e.versym | throw (Run.badPrecondition "clear-symbol-version" "missing .gnu.version")
+  let some sec := e.versymIdx.bind (e.sections[·]?)
+    | throw (Run.badPrecondition "clear-symbol-version" "missing .gnu.version")
+  if syms.size != versions.size then throw (Run.badPrecondition "clear-symbol-version" "versym size mismatch")
+  let selected := Std.HashSet.ofList names
+  let mut out := input
+  for h : i in [:syms.size] do
+    let sym := syms[i]
+    let some bytes := ds.lookup sym.st_name.toNat
+      | throw (Run.badPrecondition "clear-symbol-version" "invalid symbol name")
+    if (String.fromUTF8? bytes).any selected.contains then
+      out := Encoder.splice out (sec.offset.val + i * 2) (Writer.writeU16 VER_NDX_GLOBAL)
+  return .bytes out
 
 /-- Resolve each input symbol once, then rebuild GNU and SysV lookup on the final symbol
     order and transport relocation indices through the same permutation. -/

@@ -53,3 +53,15 @@ test "$("$PATCHELF_BIN" --print-rpath clean)" = /committed
 "$PATCHELF_BIN" --add-needed zz --add-needed aa --add-needed zz --output extra sample
 "$PATCHELF_BIN" --print-needed extra > extra.names
 test "$(head -2 extra.names)" = "$(printf 'aa\nzz')"
+
+# An empty request on a source without a dynamic path preserves every byte.
+cp left no-path
+"$PATCHELF_BIN" --set-rpath "" --output empty no-path
+cmp empty no-path
+
+# A separate debug file retains the section name as NOBITS and prints no line.
+if command -v objcopy >/dev/null; then
+    objcopy --only-keep-debug sample debug
+    "$PATCHELF_BIN" --print-rpath debug > actual
+    test ! -s actual
+fi

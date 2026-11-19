@@ -63,7 +63,7 @@ def pageSizeArg (s : String) : IO String := do
   let chars := s.trimAsciiStart.toString.toList
   let chars := if chars.head? == some '+' then chars.drop 1 else chars
   let n := ((String.ofList (chars.takeWhile Char.isDigit)).toNat?).getD 0
-  if n == 0 then throw <| IO.userError "invalid argument to --page-size"
+  if n == 0 || n > 2147483647 then throw <| IO.userError "invalid argument to --page-size"
   return toString n
 
 inductive FlagCommand where

@@ -2,6 +2,7 @@ module
 
 public import Patchelf.CLI.FlagArgs
 public import Patchelf.CLI.Maps
+public import Patchelf.CLI.OldSections
 
 @[expose] public section
 
@@ -27,33 +28,41 @@ def flagAbi (s : String) : IO OsAbi := do
   return OsAbi.ofByte code
 
 /-- Each consecutive action reads the preceding result. No partially updated file is published. -/
-abbrev FlagRun := StateT (ByteArray × ParsedElf) IO
+structure FlagFileState where
+  bytes : ByteArray
+  parsed : ParsedElf
+  retained : Option OldSections.History
 
-def flagStep (r : Except CliError RunResult) : FlagRun Unit := do
+abbrev FlagRun := StateT FlagFileState IO
+
+def flagStep (r : Except CliError RunResult) (edit : OldSections.Edit := .other) : FlagRun Unit := do
   match r with
   | .error e => throw <| IO.userError e.message
   | .ok .silent => pure ()
   | .ok (.print s) => IO.println s
   | .ok (.bytes bs) =>
+    let prev ← get
+    if bs == prev.bytes then return
     let pe ← IO.ofExcept <| (parse bs).mapError fun e => s!"parse failed: {repr e}"
-    set (bs, pe)
+    if let some history := prev.retained then
+      let (restored, next) ← IO.ofExcept <|
+        (OldSections.retain history edit prev.bytes bs prev.parsed.elf pe.elf).mapError CliError.message
+      let parsed ← IO.ofExcept <| (parse restored).mapError fun e => s!"parse failed: {repr e}"
+      set (⟨restored, parsed, some next⟩ : FlagFileState)
+    else set (⟨bs, pe, none⟩ : FlagFileState)
 
 def flagDyn (opts : Options) (name : String)
     (f : (v : ValidElfFile) → v.dynamic.isSome → ValidElfFile) : FlagRun Unit := do
-  flagStep (runDynOp opts name (← get).2.elf f)
+  flagStep (runDynOp opts name (← get).parsed.elf f)
 
-def flagNoPre (opts : Options) (f : ValidElfFile → ValidElfFile) : FlagRun Unit := do
-  flagStep (runOpNoPre opts (← get).2.elf f)
-
-def flagClearVersion (opts : Options) (sym : String) : FlagRun Unit := do
-  let e := (← get).2.elf
+/-- A pre-existing PT_INTERP may span other sections before .interp. Bind the
+updated runtime segment to the same section used by the interpreter action. -/
+def flagInterpreter (opts : Options) (path : String) : FlagRun Unit := do
+  let e := (← get).parsed.elf
   let tv ← IO.ofExcept <| (Adapter.ofElfFile e).mapError reprStr
-  if hd : tv.dynsym.isSome then
-    if hv : tv.versym.isSome then
-      let v := clearSymbolVersion tv sym ⟨hd, hv⟩
-      flagStep (.ok (.bytes (encodeWith opts.pageSize (Adapter.toElfFile e v))))
-    else throw <| IO.userError "cannot find section '.gnu.version'"
-  else throw <| IO.userError "cannot find section '.dynsym'"
+  let target := Adapter.toElfFile e (setInterpreter tv path)
+  let phdrs := updatePhdrsAfterMove target.phdrs none 0 0 target.interpIdx none target.sections
+  flagStep (.ok (.bytes (encodeWith opts.pageSize {target with phdrs})))
 
 def flagLine (bytes : ByteArray) : IO Unit := do
   (← IO.getStdout).write (bytes.push 10)
@@ -66,7 +75,7 @@ def flagDynStrings (e : ElfFile) (tag : DynTag) : IO (List ByteArray) := do
     return name
 
 def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
-  let e := (← get).2.elf
+  let e := (← get).parsed.elf
   if a.has "--print-interpreter" then
     let some bytes := e.interp.bind Run.readInterpPath
       | throw <| IO.userError "cannot find section '.interp'. The input file is most likely statically linked"
@@ -76,7 +85,7 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     let abi ← flagAbi name
     if abi.encode != e.header.ident.osAbi.encode then
       -- EI_OSABI is a header byte independent of section layout.
-      flagStep (.ok (.bytes ((← get).1.set! 7 abi.encode)))
+      flagStep (.ok (.bytes ((← get).bytes.set! 7 abi.encode)))
   if e.header.objType == 3 && (a.has "--print-soname" || (a.value "--set-soname").isSome) then
     let soname := (← flagDynStrings e .soname).getLast?
     if a.has "--print-soname" then
@@ -87,14 +96,18 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
   if let some path := a.value "--set-interpreter" then
     if !path.isEmpty && (e.interp.bind Run.readInterpPath != some path.toUTF8) then
       if e.interp.isNone then throw <| IO.userError "cannot find section '.interp'"
-      flagNoPre opts fun v => setInterpreter v path
-  let current := (← get).2.elf
-  let pathRequested := a.has "--print-rpath" || a.has "--shrink-rpath" || a.has "--remove-rpath"
-    || (a.value "--set-rpath").isSome || (a.value "--add-rpath").isSome
+      flagInterpreter opts path
+  let current := (← get).parsed.elf
+  -- objcopy --only-keep-debug keeps the name and replaces the section's type
+  -- with SHT_NOBITS. Upstream returns before printing even an empty line.
+  let noPathData := ((current.findIdxByName ".dynamic".toUTF8).bind (current.sections[·]?)).any
+    (·.type == Layout.ShType.SHT_NOBITS)
+  let pathRequested := !noPathData && (a.has "--print-rpath" || a.has "--shrink-rpath" || a.has "--remove-rpath"
+    || (a.value "--set-rpath").isSome || (a.value "--add-rpath").isSome)
   let runpath ← if pathRequested then (·.getLast?) <$> flagDynStrings current .runpath else pure none
   let rpath ← if pathRequested then (·.getLast?) <$> flagDynStrings current .rpath else pure none
   let oldPath := runpath.orElse fun _ => rpath
-  if a.has "--print-rpath" then
+  if !noPathData && a.has "--print-rpath" then
     flagLine (oldPath.getD {})
   if a.has "--print-execstack" then
     IO.println ("execstack: " ++ match Run.execstackState current with
@@ -109,44 +122,47 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     if present.isSome then
       let newFlags := if enable then ph.flags ||| ExecstackFlags.PF_X else ph.flags &&& ~~~ExecstackFlags.PF_X
       if newFlags != ph.flags then
-        flagStep (.ok (.bytes (Encoder.splice (← get).1 (pos + 4) (Writer.writeU32 newFlags))))
+        flagStep (.ok (.bytes (Encoder.splice (← get).bytes (pos + 4) (Writer.writeU32 newFlags))))
     else
       let stack : ProgramHeader := ⟨Layout.PhType.PT_GNU_STACK, if enable then 7 else 6,
         ⟨0⟩, ⟨0⟩, ⟨0⟩, ⟨0⟩, ⟨0⟩, ⟨1⟩⟩
-      flagStep (.ok (.bytes (Encoder.splice (← get).1 pos stack.write)))
-  if a.has "--shrink-rpath" then
-    flagStep (← shrinkRpathResult opts (← get).1 (← get).2 (a.value "--allowed-rpath-prefixes"))
+      flagStep (.ok (.bytes (Encoder.splice (← get).bytes pos stack.write)))
+  if noPathData then pure ()
+  else if a.has "--shrink-rpath" then
+    flagStep (← shrinkRpathResult opts (← get).bytes (← get).parsed (a.value "--allowed-rpath-prefixes")) .path
   else if a.has "--remove-rpath" then
     if oldPath.isSome then flagDyn opts "removeRpath" removeRpath
   else if let some arg := (a.value "--set-rpath").orElse fun _ => a.value "--add-rpath" then
     let old := oldPath.bind String.fromUTF8? |>.getD ""
     let path := if (a.value "--add-rpath").isSome && !old.isEmpty then old ++ ":" ++ arg else arg
-    if oldPath != some path.toUTF8 || (if opts.forceRpath then runpath.isSome else rpath.isSome && runpath.isNone) then
-      let (input, pe) ← get
-      flagDyn opts "setRpath" fun v h => replacePath input pe.elf v opts.forceRpath path h
+    let convert := if opts.forceRpath then runpath.isSome else rpath.isSome && runpath.isNone
+    if convert || (!path.isEmpty || oldPath.isSome) && oldPath != some path.toUTF8 then
+      let st ← get
+      flagStep (runDynOp opts "setRpath" st.parsed.elf fun v h =>
+        replacePath st.bytes st.parsed.elf v opts.forceRpath path h) .path
   if a.has "--print-needed" then
-    for lib in ← flagDynStrings (← get).2.elf .needed do flagLine lib
-  for lib in a.strings "--remove-needed" do
-    flagDyn opts "removeNeeded" fun v h => removeNeeded v lib h
-  if !a.replacements.isEmpty then flagStep (replaceMany opts (← get).2.elf a.replacements)
-  for lib in (a.strings "--add-needed").reverse do
-    flagDyn opts "addNeeded" fun v h => addNeeded v lib h
-  for sym in a.strings "--clear-symbol-version" do flagClearVersion opts sym
+    for lib in ← flagDynStrings (← get).parsed.elf .needed do flagLine lib
+  let st ← get
+  flagStep (removeNeededMany st.bytes st.parsed.elf (a.strings "--remove-needed"))
+  if !a.replacements.isEmpty then flagStep (replaceMany opts (← get).parsed.elf a.replacements) .replaceNeeded
+  flagStep (addNeededMany opts (← get).parsed.elf (a.strings "--add-needed"))
+  let st ← get
+  flagStep (clearVersionsMany st.bytes st.parsed.elf (a.strings "--clear-symbol-version")) .clearVersion
   if a.has "--no-default-lib" then flagDyn opts "noDefaultLib" noDefaultLib
   if a.has "--add-debug-tag" then flagDyn opts "addDebugTag" addDebugTag
   if a.has "--build-resolution-cache" then
     throw <| IO.userError "the Lean writer does not yet support --build-resolution-cache"
-  if a.has "--rename-dynamic-symbols" then flagStep (renameMany opts (← get).2.elf a.renames)
+  if a.has "--rename-dynamic-symbols" then flagStep (renameMany opts (← get).parsed.elf a.renames) .rename
 
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
   let pe ← IO.ofExcept <| (parse input).mapError fun e => s!"parse failed: {repr e}"
   if pe.elf.header.objType != 2 && pe.elf.header.objType != 3 then
     throw <| IO.userError "wrong ELF type"
-  let (_, (out, targetElf)) ← (flagRunActions a opts).run (input, pe)
+  let retained := if a.has "--no-clobber-old-sections" then some [] else none
+  let (_, result) ← (flagRunActions a opts).run ⟨input, pe, retained⟩
+  let out := result.bytes
   if out != input then
-    if a.has "--no-clobber-old-sections" && pe.elf.sections.map (·.offset) != targetElf.elf.sections.map (·.offset) then
-      throw <| IO.userError "the Lean writer cannot retain relocated sections at their original offsets"
     if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
   if out != input || (a.value "--output").isSome then
     let dest := opts.outputPath.getD path
