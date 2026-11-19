@@ -1,0 +1,413 @@
+{
+  "host": "aarch64",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "product_change": {
+    "commit": "a2ae9f60ab7dff9cdb136e3595d5d7351c6c5300",
+    "path": "lean/Patchelf/Elf/PoolGrowth.lean",
+    "sha256": "2fd2a802469246c2aefc45e7c85b714234eefe820c23ac80a73a5fc0ca2fa956",
+    "git_numstat": [
+      9,
+      4
+    ]
+  },
+  "prior": "52c4f013dc5ff80d77287ccfc5409cdead8be240",
+  "compact": "69cfff8cef54f136bc243fe68e998a1f1d9b3142",
+  "joined": "3b5f6f9a8e90e8e9bf6d3dba2d345f8d0210ab2f",
+  "regression_test": "90c34b6a6126a034d8a4056082e9ff9dc9758c82",
+  "isolated_scripts": {
+    "candidate": "5ba027ca13756d0d581269d367a817407236d8de79b1f6d4d5808c0f92fdc703",
+    "tools": {
+      "cc": "a20520ee21543f243d40636a9181a142c45ecd989de31ab86b99a8ea5ada870d",
+      "ld": "1e4d3369b76845fa8e099b83513bf28f6f722e046f9b2cde1378c9e27f96d19c",
+      "readelf": "6bca2bbd23b072db9e9a19ae0e65cf7b7c15c08a3c2cf01dd56453e1ac9340b1",
+      "objdump": "f2e917a5d118ebf5679b24740e20d30338308e7f3f0630527c469de452d5a250",
+      "objcopy": "1216ee3b084501a5132643fef4bba7221186f4b7dc99cd46e2bf9e3e7d37c344",
+      "nm": "338d018c73ef394539da2566405a1f2f50a808e3c15ef72e9b48dd2f0b0d262f",
+      "strip": "3a69e3786ea2884baf4d9811e509ba6d16be03d5d6f541103b8de317a2465fca",
+      "strings": "f6b809537477dfed119b80ad8c0da1653a2b9ed0173ebb72ebf236a1c94ce018",
+      "zsh": "3c9befd81a08f4e726d889b8404e73e3f9968b7c606d78a3a992d42bf061e4a9"
+    },
+    "cases": [
+      {
+        "name": "build-resolution-cache-edits",
+        "script_sha256": "bdfb3506e34b5c9e6325d327955002170e97f1b3f09014938bc4fe11e9e510d4",
+        "exit": 0
+      },
+      {
+        "name": "build-resolution-cache-symtab",
+        "script_sha256": "d062d439fdd9f2fab07d8d3aabcee50139b812880601cef56090ec6d25d693bd",
+        "exit": 0
+      }
+    ]
+  },
+  "observed_stages": [
+    {
+      "script": "build-resolution-cache-edits",
+      "official_before_exit": 1,
+      "official_before_log_sha256": "9961bd1d60e115b8b6d31de2ae27ccb5410ff77cfcbe2554eccedbce731dd132",
+      "official_after_log_sha256": "0f15048d73ced80aa1f7b91eb2d46136c99c1c1b26def60ed03404e826c0cc29",
+      "compact": {
+        "sha256": "a45e5c806f2ba20766a3d1a6af86333993bd720c1a27052f3b0041ac33f6eb32",
+        "bytes": 133968,
+        "pht": [
+          2792,
+          616
+        ],
+        "dynstr_offset": 2512,
+        "dynstr_bytes": 275,
+        "load_count": 3
+      },
+      "after_cache_removal": {
+        "sha256": "70d6d42b5a4a5738a0d665ad1290bb103bb1cb4c45791b9fac843062308e6102",
+        "bytes": 133968,
+        "pht": [
+          2792,
+          504
+        ],
+        "dynstr_offset": 2512,
+        "dynstr_bytes": 275,
+        "load_count": 2
+      },
+      "before_trailer": {
+        "sha256": "b911ae6300cb6bcaf9adc5bd1604425cbc32302714929be31a1d3047b0f3c156",
+        "bytes": 133904,
+        "pht": [
+          2792,
+          504
+        ],
+        "dynstr_offset": 2512,
+        "dynstr_bytes": 479,
+        "load_count": 0
+      },
+      "fixed": {
+        "sha256": "a08d70a1474964ff98dd949975c7fb29b828fa71ad02acf5a21b631d4400308f",
+        "bytes": 133904,
+        "pht": [
+          2792,
+          504
+        ],
+        "dynstr_offset": 3408,
+        "dynstr_bytes": 479,
+        "load_count": 2
+      }
+    },
+    {
+      "script": "build-resolution-cache-symtab",
+      "official_before_exit": 1,
+      "official_before_log_sha256": "3a0991f3a2439c90c057f7adcdd954262d88e6e20686020864d1774910cbc297",
+      "official_after_log_sha256": "4f89548099e0b5c20dbe6fee034774826f101310a4f74c1c4d1fe0358948d432",
+      "compact": {
+        "sha256": "60a4c074907574dc3cecf32483acae31bfa0b787d772e920c6c033986ce3cec1",
+        "bytes": 134808,
+        "pht": [
+          2792,
+          616
+        ],
+        "dynstr_offset": 2512,
+        "dynstr_bytes": 275,
+        "load_count": 3
+      },
+      "after_cache_removal": {
+        "sha256": "0a181b4692a02609bb1d548b21146ab71d3dc346b0db86fa7aa3906cabec0dde",
+        "bytes": 134808,
+        "pht": [
+          2792,
+          504
+        ],
+        "dynstr_offset": 2512,
+        "dynstr_bytes": 275,
+        "load_count": 2
+      },
+      "before_trailer": {
+        "sha256": "f9e6928219de6e77d6668528b01352f97267df56212b1884d7ca493feed372ba",
+        "bytes": 134744,
+        "pht": [
+          2792,
+          504
+        ],
+        "dynstr_offset": 2512,
+        "dynstr_bytes": 523,
+        "load_count": 0
+      },
+      "fixed": {
+        "sha256": "6d2d7d2bfc8be02b3b5b8f56c27be9bb31df1ef195517d8f07b130d01dd322af",
+        "bytes": 134744,
+        "pht": [
+          2792,
+          504
+        ],
+        "dynstr_offset": 3408,
+        "dynstr_bytes": 523,
+        "load_count": 2
+      }
+    }
+  ],
+  "half_open_boundaries": {
+    "fixture": "40748d8935da82cc432a339287d5eb6a52bbc1abc23de1f2ce19026c367c44e2",
+    "source": "9d0b5602e122b3d46390aa51c6398f84a6adef7ff94e3d88f3d8de88a2422428",
+    "source_geometry": {
+      "phoff": 2800,
+      "first_program_kind": 6,
+      "pool_offset": 2412,
+      "pool_size": 381
+    },
+    "runs": [
+      {
+        "delta": -1,
+        "cut": "prior",
+        "executable": "ce2cc50fdadc32b9fad7e531224adfaea39da4c8e2667b56ec5e0ae135c1a0ca",
+        "request": [
+          "--add-needed",
+          "QQQQ"
+        ],
+        "output": "8487f8c9872a285b2f018560e734cffc15c30b8cfdd7bc682bebbe3bac5f8d60",
+        "geometry": {
+          "phoff": 2800,
+          "first_program_kind": 6,
+          "pool_offset": 2412,
+          "pool_size": 387
+        },
+        "native_exit": 0
+      },
+      {
+        "delta": -1,
+        "cut": "compact",
+        "executable": "64706bda613f7d6d8e184f9de955469b10ca7e4f9624303931648111c5c2a27b",
+        "request": [
+          "--add-needed",
+          "QQQQ"
+        ],
+        "output": "8487f8c9872a285b2f018560e734cffc15c30b8cfdd7bc682bebbe3bac5f8d60",
+        "geometry": {
+          "phoff": 2800,
+          "first_program_kind": 6,
+          "pool_offset": 2412,
+          "pool_size": 387
+        },
+        "native_exit": 0
+      },
+      {
+        "delta": -1,
+        "cut": "joined",
+        "executable": "af8d54db24e33f31064078b4b36f68bcbe9c8b1cef63783164294e8c9813e75b",
+        "request": [
+          "--add-needed",
+          "QQQQ"
+        ],
+        "output": "8487f8c9872a285b2f018560e734cffc15c30b8cfdd7bc682bebbe3bac5f8d60",
+        "geometry": {
+          "phoff": 2800,
+          "first_program_kind": 6,
+          "pool_offset": 2412,
+          "pool_size": 387
+        },
+        "native_exit": 0
+      },
+      {
+        "delta": 0,
+        "cut": "prior",
+        "executable": "ce2cc50fdadc32b9fad7e531224adfaea39da4c8e2667b56ec5e0ae135c1a0ca",
+        "request": [
+          "--add-needed",
+          "QQQQQ"
+        ],
+        "output": "306c12f06054d98aad8edf71a716e8def70f29aadffba1a3c944b8a3ac5f50f5",
+        "geometry": {
+          "phoff": 2800,
+          "first_program_kind": 6,
+          "pool_offset": 2412,
+          "pool_size": 388
+        },
+        "native_exit": 0
+      },
+      {
+        "delta": 0,
+        "cut": "compact",
+        "executable": "64706bda613f7d6d8e184f9de955469b10ca7e4f9624303931648111c5c2a27b",
+        "request": [
+          "--add-needed",
+          "QQQQQ"
+        ],
+        "output": "306c12f06054d98aad8edf71a716e8def70f29aadffba1a3c944b8a3ac5f50f5",
+        "geometry": {
+          "phoff": 2800,
+          "first_program_kind": 6,
+          "pool_offset": 2412,
+          "pool_size": 388
+        },
+        "native_exit": 0
+      },
+      {
+        "delta": 0,
+        "cut": "joined",
+        "executable": "af8d54db24e33f31064078b4b36f68bcbe9c8b1cef63783164294e8c9813e75b",
+        "request": [
+          "--add-needed",
+          "QQQQQ"
+        ],
+        "output": "306c12f06054d98aad8edf71a716e8def70f29aadffba1a3c944b8a3ac5f50f5",
+        "geometry": {
+          "phoff": 2800,
+          "first_program_kind": 6,
+          "pool_offset": 2412,
+          "pool_size": 388
+        },
+        "native_exit": 0
+      },
+      {
+        "delta": 1,
+        "cut": "prior",
+        "executable": "ce2cc50fdadc32b9fad7e531224adfaea39da4c8e2667b56ec5e0ae135c1a0ca",
+        "request": [
+          "--add-needed",
+          "QQQQQQ"
+        ],
+        "output": "cd95f13d8bf3683213e45d64e03abd61ac24c8ed392cb43823f1713a1a2ae141",
+        "geometry": {
+          "phoff": 2800,
+          "first_program_kind": 0,
+          "pool_offset": 2412,
+          "pool_size": 389
+        },
+        "native_exit": -11
+      },
+      {
+        "delta": 1,
+        "cut": "compact",
+        "executable": "64706bda613f7d6d8e184f9de955469b10ca7e4f9624303931648111c5c2a27b",
+        "request": [
+          "--add-needed",
+          "QQQQQQ"
+        ],
+        "output": "cd95f13d8bf3683213e45d64e03abd61ac24c8ed392cb43823f1713a1a2ae141",
+        "geometry": {
+          "phoff": 2800,
+          "first_program_kind": 0,
+          "pool_offset": 2412,
+          "pool_size": 389
+        },
+        "native_exit": -11
+      },
+      {
+        "delta": 1,
+        "cut": "joined",
+        "executable": "af8d54db24e33f31064078b4b36f68bcbe9c8b1cef63783164294e8c9813e75b",
+        "request": [
+          "--add-needed",
+          "QQQQQQ"
+        ],
+        "output": "aeb2b787f2f81e355d9776b197cf699c04d5b35abb54fa049a49749f92776350",
+        "geometry": {
+          "phoff": 2800,
+          "first_program_kind": 6,
+          "pool_offset": 3416,
+          "pool_size": 389
+        },
+        "native_exit": 0
+      }
+    ],
+    "replay_sha256": "bbe8e9fc136f0efd00ba0122dd4dc096d47e43abb9069092ea9c3deb07a0d086"
+  },
+  "one_byte_rx_memory_ablation": [
+    {
+      "extra_rx_memsz": 0,
+      "cut": "prior",
+      "executable": "ce2cc50fdadc32b9fad7e531224adfaea39da4c8e2667b56ec5e0ae135c1a0ca",
+      "source": "3c78e1bb6bee2ec996032947f0b91e075a965e3783c9d880d66f529d28238928",
+      "request": [
+        "--add-rpath",
+        "/tmp/patchelf-cache-trailer-mohlSIVo/control/lib"
+      ],
+      "returncode": 1,
+      "diagnostic": "patchelf: emitted ELF extends past its file-backed data"
+    },
+    {
+      "extra_rx_memsz": 0,
+      "cut": "compact",
+      "executable": "64706bda613f7d6d8e184f9de955469b10ca7e4f9624303931648111c5c2a27b",
+      "source": "3c78e1bb6bee2ec996032947f0b91e075a965e3783c9d880d66f529d28238928",
+      "request": [
+        "--add-rpath",
+        "/tmp/patchelf-cache-trailer-mohlSIVo/control/lib"
+      ],
+      "returncode": 1,
+      "diagnostic": "patchelf: emitted ELF extends past its file-backed data"
+    },
+    {
+      "extra_rx_memsz": 0,
+      "cut": "joined",
+      "executable": "af8d54db24e33f31064078b4b36f68bcbe9c8b1cef63783164294e8c9813e75b",
+      "source": "3c78e1bb6bee2ec996032947f0b91e075a965e3783c9d880d66f529d28238928",
+      "request": [
+        "--add-rpath",
+        "/tmp/patchelf-cache-trailer-mohlSIVo/control/lib"
+      ],
+      "returncode": 0,
+      "diagnostic": "",
+      "output": {
+        "sha256": "02620b50f22b860e201bd3d4f47a4d2dd8d5e1b5d94f3191e579e4d3748418d4",
+        "bytes": 133376,
+        "pht": [
+          2784,
+          504
+        ],
+        "dynstr_offset": 3400,
+        "dynstr_bytes": 568,
+        "load_count": 2
+      },
+      "phdr_file_offset": 2784,
+      "phdr_virtual_address": 2784,
+      "native_exit": 0
+    },
+    {
+      "extra_rx_memsz": 1,
+      "cut": "prior",
+      "executable": "ce2cc50fdadc32b9fad7e531224adfaea39da4c8e2667b56ec5e0ae135c1a0ca",
+      "source": "fc96e9ad4f375995071f3fc301b85b947b8e873c821a679179fd5bcfe31d3db7",
+      "request": [
+        "--add-rpath",
+        "/tmp/patchelf-cache-trailer-mohlSIVo/control/lib"
+      ],
+      "returncode": 1,
+      "diagnostic": "patchelf: emitted ELF extends past its file-backed data"
+    },
+    {
+      "extra_rx_memsz": 1,
+      "cut": "compact",
+      "executable": "64706bda613f7d6d8e184f9de955469b10ca7e4f9624303931648111c5c2a27b",
+      "source": "fc96e9ad4f375995071f3fc301b85b947b8e873c821a679179fd5bcfe31d3db7",
+      "request": [
+        "--add-rpath",
+        "/tmp/patchelf-cache-trailer-mohlSIVo/control/lib"
+      ],
+      "returncode": 1,
+      "diagnostic": "patchelf: emitted ELF extends past its file-backed data"
+    },
+    {
+      "extra_rx_memsz": 1,
+      "cut": "joined",
+      "executable": "af8d54db24e33f31064078b4b36f68bcbe9c8b1cef63783164294e8c9813e75b",
+      "source": "fc96e9ad4f375995071f3fc301b85b947b8e873c821a679179fd5bcfe31d3db7",
+      "request": [
+        "--add-rpath",
+        "/tmp/patchelf-cache-trailer-mohlSIVo/control/lib"
+      ],
+      "returncode": 0,
+      "diagnostic": "",
+      "output": {
+        "sha256": "75b9802292837128c53f7e58f6d9f2a81bc97339f38b20e55b84764a350541aa",
+        "bytes": 199528,
+        "pht": [
+          196608,
+          560
+        ],
+        "dynstr_offset": 197168,
+        "dynstr_bytes": 568,
+        "load_count": 3
+      },
+      "phdr_file_offset": 196608,
+      "phdr_virtual_address": 16973824,
+      "native_exit": 0
+    }
+  ]
+}
