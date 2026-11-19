@@ -35,3 +35,5 @@ Use a completed, source-consistent Lean package build at the named production cu
 mkdir results
 ./replay.sh /path/to/patchelf/lean /usr/bin/true '$ORIGIN/lib' results
 ```
+
+The subsequent proof now starts from the preceding scalar stage and derives **both fresh final file interpretations** across the actual pool payload copy. Its input-domain boundary, source-specific certificates, disjointness controls and architectural cost are recorded separately. [Fresh pool interpretation](pool-read.md)
