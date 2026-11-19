@@ -191,5 +191,42 @@ with tempfile.TemporaryDirectory(prefix='patchelf-cache-') as work:
         assert index==view.h[13],(tool,'static section owner not transported',index,view.h[13])
         assert shared.read_bytes()==image
         checked+=1
+    # File and virtual offsets for a cache note need not be tied across BSS.
+    cc=os.environ.get('CC','cc')
+    live=root/'live'; live.mkdir()
+    subprocess.run([cc,'-shared','-fPIC','-DCACHE_PROBE_LIBRARY','fixtures/cache-bss.c',
+                    '-o',live/'libcacheprobe.so','-ldl'],check=True)
+    original=root/'large-bss'
+    subprocess.run([cc,'fixtures/cache-bss.c','-o',original,'-L'+str(live),'-lcacheprobe','-ldl',
+                    '-Wl,-z,max-page-size=65536,-z,relro,-rpath,'+str(live)],check=True)
+    original_data=original.read_bytes()
+    original_view=Elf(original_data)
+    for page in [4096,65536]:
+        target=root/f'compact-{page}'
+        run(lean,['--page-size',str(page),'--build-resolution-cache','--output',target,original])
+        data=target.read_bytes(); view=Elf(data)
+        assert len(data)<2*1024*1024 and view.descriptor() is not None
+        note=view.named(b'.note.nixos.ldcache')
+        assert note[3]-note[4]>=16*1024*1024 and note[3]%65536==note[4]%65536
+        assert view.named(b'.bss')[3:6]==original_view.named(b'.bss')[3:6]
+        phoff=view.h[5]; length=view.h[10]*56
+        assert phoff+length<=len(original_data) and not any(original_data[phoff:phoff+length])
+        assert sum(p[0]==6 for p in view.ph)==1
+        old_relro=[p for p in original_view.ph if p[0]==0x6474e552]
+        assert old_relro and old_relro==[p for p in view.ph if p[0]==0x6474e552]
+        subprocess.run([target],check=True)
+        run(lean,['--build-resolution-cache',target]); assert target.read_bytes()==data
+        run(lean,['--remove-rpath',target]); assert Elf(target.read_bytes()).descriptor() is None
+        subprocess.run([target],env=dict(os.environ,LD_LIBRARY_PATH=str(live)),check=True)
+        checked+=1
+    # A single unowned nonzero input byte prevents writing this candidate.
+    marker=root/'occupied'; edited=bytearray(original_data); edited[phoff]=0x5a; marker.write_bytes(edited)
+    target=root/'fallback'
+    run(lean,['--build-resolution-cache','--output',target,marker])
+    data=target.read_bytes(); assert data[phoff]==0x5a and len(data)>=16*1024*1024
+    assert Elf(data).descriptor() is not None
+    subprocess.run([target],check=True)
+    assert original.read_bytes()==original_data and marker.read_bytes()==edited
+    checked+=1
     print(f'PASS: {checked} cache CLI construction/idempotence/stale/edit controls'+(' against upstream' if cpp else ''))
 PY

@@ -2,6 +2,7 @@
    This note is part of the output file, not an implementation-side cache. -/
 module
 
+public import Patchelf.Elf.ProgramTablePlacement
 public import Patchelf.Elf.Parser
 public import Patchelf.Elf.Splice
 public import Patchelf.Elf.Writer
@@ -124,12 +125,54 @@ def remove (input : ByteArray) (e : ElfFile) : Except String ByteArray :=
 def zeros (n : Nat) : ByteArray := ⟨Array.replicate n 0⟩
 def alignUp (n alignment : Nat) : Nat := ((n + alignment - 1) / alignment) * alignment
 
-/-- Append a cache without moving existing code/data. A fresh read-only LOAD
-    contains the relocated PHT and note. Its address uses the original first
-    LOAD bias, so the ELF-header-derived AT_PHDR names the actual mapped PHT.
-    Nonallocated section names and the section table move outside this LOAD.
-    Nonnegative first-LOAD bias and at most 64 MiB padding are realization
-    restrictions, not universal ELF validity. -/
+structure CachePlacement where
+  table : ProgramTablePlacement.Placement
+  noteOff : Nat
+  noteAddr : Nat
+
+/-- The appended read-only LOAD contains the note and, in the common-displacement
+    fallback, a preceding program table. Select coordinates before allocating bytes. -/
+def cachePlacement (e : ElfFile) (hasPhdr : Bool) (phnum file addr prefixSize noteSize page : Nat) :
+    CachePlacement := Id.run do
+  let phdr : ProgramHeader := {
+    type := Layout.PhType.PT_PHDR, flags := 4, offset := ⟨file⟩, vaddr := ⟨addr⟩, paddr := ⟨addr⟩,
+    filesz := ⟨phnum * 56⟩, memsz := ⟨phnum * 56⟩, align := ⟨8⟩ }
+  let mut rows := e.phdrs.map fun p => if p.type == Layout.PhType.PT_PHDR then phdr else p
+  if !hasPhdr then rows := #[phdr] ++ rows
+  let loadSize := prefixSize + noteSize
+  rows := rows.push {
+    type := Layout.PhType.PT_LOAD, flags := 4, offset := ⟨file⟩,
+    vaddr := ⟨addr⟩, paddr := ⟨addr⟩, filesz := ⟨loadSize⟩, memsz := ⟨loadSize⟩, align := ⟨page⟩ }
+  let noteOff := file + prefixSize
+  let noteAddr := addr + prefixSize
+  rows := rows.push {
+    type := Layout.PhType.PT_NOTE, flags := 4, offset := ⟨noteOff⟩,
+    vaddr := ⟨noteAddr⟩, paddr := ⟨noteAddr⟩, filesz := ⟨noteSize⟩, memsz := ⟨noteSize⟩, align := ⟨4⟩ }
+  return ⟨⟨⟨file⟩,rows⟩,noteOff,noteAddr⟩
+
+/-- Preserve the source-selected PHT access and require its new file bytes to
+    be zero padding outside original tables, sections and program payloads. -/
+def compactPlacement? (input : ByteArray) (e : ElfFile) (hasPhdr : Bool)
+    (phnum noteSize requested highEnd fallbackOff : Nat) : Option CachePlacement := do
+  let align := max 65536 (max requested (maxPtLoadAlign e.phdrs))
+  guard (align &&& (align-1) == 0)
+  let file := alignUp input.size align
+  let addr := alignUp highEnd align
+  guard (file < fallbackOff && file <= input.size + 64*1024*1024 && addr + noteSize < 2^64)
+  let c := cachePlacement e hasPhdr phnum file addr 0 noteSize requested
+  let staged := {e with header := {e.header with phoff := ⟨file⟩}, phdrs := c.table.phdrs}
+  let table ← ProgramTablePlacement.findPlacement e (some align) staged
+  let lo := table.val.offset.val
+  let hi := lo + phnum * 56
+  let clear := ProgramTablePlacement.clear lo hi
+  guard (hi ≤ input.size && clear e.header.phoff.val (e.phdrs.size*56) &&
+    clear e.header.shoff.val (e.sections.size*64) &&
+    e.phdrs.all (fun h => clear h.offset.val h.filesz.val) &&
+    (input.extract lo hi).data.all (· == 0))
+  return {c with table := table.val}
+
+/-- Append a cache while retaining the source image and the actual program
+    table's file and memory interpretations. The table and note may be separate. -/
 def construct (input : ByteArray) (e : ElfFile) (desc : ByteArray)
     (pageSize : Nat) : Except String ByteArray := do
   if pageSize < 4 || pageSize &&& (pageSize - 1) != 0 then
@@ -142,16 +185,21 @@ def construct (input : ByteArray) (e : ElfFile) (desc : ByteArray)
   if bias % pageSize != 0 then throw "cache construction requires a page-aligned first-LOAD bias"
   let maxEnd := e.phdrs.foldl (fun n p =>
     if p.type == Layout.PhType.PT_LOAD then max n (p.vaddr.val + p.memsz.val) else n) 0
-  let phtOff := alignUp (max input.size (maxEnd - bias)) pageSize
-  if phtOff > input.size + 64 * 1024 * 1024 then throw "cache construction requires more than 64 MiB padding"
+  let fallbackOff := alignUp (max input.size (maxEnd - bias)) pageSize
   let phdrCount := (e.phdrs.filter (fun p => p.type == Layout.PhType.PT_PHDR)).size
   if phdrCount > 1 then throw "cache construction requires at most one PT_PHDR"
   let hasPhdr := phdrCount == 1
   let phnum := e.phdrs.size + (if hasPhdr then 2 else 3)
   if phnum >= 65535 || e.sections.size + 1 >= 65280 then throw "cache construction requires extended ELF numbering"
-  let noteOff := alignUp (phtOff + phnum * 56) 4
   let payload := writeU32 6 ++ writeU32 desc.size.toUInt32 ++ writeU32 noteType ++
     "NixOS".toUTF8 ++ zeros 3 ++ desc ++ zeros (alignUp desc.size 4 - desc.size)
+  let placement ← match compactPlacement? input e hasPhdr phnum payload.size pageSize maxEnd fallbackOff with
+    | some c => pure c
+    | none => do
+      if fallbackOff > input.size + 64*1024*1024 then throw "cache construction requires more than 64 MiB padding"
+      pure (cachePlacement e hasPhdr phnum fallbackOff (bias + fallbackOff) (phnum*56) payload.size pageSize)
+  let phtOff := placement.table.offset.val
+  let noteOff := placement.noteOff
   let loadEnd := noteOff + payload.size
   let some shstr := e.sections[e.header.shstrndx.toNat]? | throw "section name table index out of bounds"
   if shstr.flags != 0 then throw "cache construction requires a nonallocated section name table"
@@ -160,28 +208,14 @@ def construct (input : ByteArray) (e : ElfFile) (desc : ByteArray)
   let namesOff := loadEnd
   let shoff := alignUp (namesOff + newNames.size) 8
   let endOff := shoff + (e.sections.size + 1) * 64
-  if endOff >= 2^64 || bias + loadEnd >= 2^64 || desc.size >= 2^32 then
+  if endOff >= 2^64 || placement.noteAddr + payload.size >= 2^64 || desc.size >= 2^32 then
     throw "cache construction exceeds ELF word bounds"
-  let phdr : ProgramHeader := {
-    type := Layout.PhType.PT_PHDR, flags := 4, offset := ⟨phtOff⟩,
-    vaddr := ⟨bias + phtOff⟩, paddr := ⟨bias + phtOff⟩,
-    filesz := ⟨phnum * 56⟩, memsz := ⟨phnum * 56⟩, align := ⟨8⟩ }
-  let mut phdrs := e.phdrs.map fun p => if p.type == Layout.PhType.PT_PHDR then phdr else p
-  if !hasPhdr then phdrs := #[phdr] ++ phdrs
-  phdrs := phdrs.push {
-    type := Layout.PhType.PT_LOAD, flags := 4, offset := ⟨phtOff⟩,
-    vaddr := ⟨bias + phtOff⟩, paddr := ⟨bias + phtOff⟩,
-    filesz := ⟨loadEnd - phtOff⟩, memsz := ⟨loadEnd - phtOff⟩, align := ⟨pageSize⟩ }
-  phdrs := phdrs.push {
-    type := Layout.PhType.PT_NOTE, flags := 4, offset := ⟨noteOff⟩,
-    vaddr := ⟨bias + noteOff⟩, paddr := ⟨bias + noteOff⟩,
-    filesz := ⟨payload.size⟩, memsz := ⟨payload.size⟩, align := ⟨4⟩ }
   let mut output := input ++ zeros (endOff - input.size)
   output := splice output 32 (writeU64 phtOff.toUInt64)
   output := splice output 40 (writeU64 shoff.toUInt64)
   output := splice output 56 (writeU16 phnum.toUInt16)
   output := splice output 60 (writeU16 (e.sections.size + 1).toUInt16)
-  for (ph, i) in phdrs.toList.zipIdx do
+  for (ph, i) in placement.table.phdrs.toList.zipIdx do
     output := splice output (phtOff + i * 56) (ProgramHeader.write ph)
   output := splice output noteOff payload
   output := splice output namesOff newNames
@@ -193,7 +227,7 @@ def construct (input : ByteArray) (e : ElfFile) (desc : ByteArray)
     output := splice output (shoff + i * 64) row
   let noteHeader : SectionHeader := {
     name := names.size.toUInt32, type := Layout.ShType.SHT_NOTE, flags := 2,
-    addr := ⟨bias + noteOff⟩, offset := ⟨noteOff⟩, size := ⟨payload.size⟩,
+    addr := ⟨placement.noteAddr⟩, offset := ⟨noteOff⟩, size := ⟨payload.size⟩,
     link := 0, info := 0, addralign := ⟨4⟩, entsize := ⟨0⟩ }
   return splice output (shoff + e.sections.size * 64) (SectionHeader.write noteHeader)
 
