@@ -1,0 +1,132 @@
+{
+  "status": "owner build and finite checks pass; independent audit pending",
+  "files": {
+    "README.md": {
+      "sha256": "7735a75434d5f003362075a356cce7b9690b2db148cf755df1e721784d226233",
+      "bytes": 4500
+    },
+    "comparison/RuntimeOldAgreement.lean": {
+      "sha256": "9f4effe88faf54ed7251b264ab5de7fbdef6fb3350ae1768a3c446b445cbe659",
+      "bytes": 2800
+    },
+    "cost.json": {
+      "sha256": "feed3fc8d6aea640b957ec01e3722d4cfe5e1058b85387ae8e33485fc644b81b",
+      "bytes": 207674
+    },
+    "evidence/default-cli-controls.json": {
+      "sha256": "9cb9fc2fb8297027e5a5775e2837ecee853cf478de051e07a671666e9a44945c",
+      "bytes": 980
+    },
+    "evidence/finite-preflight.json": {
+      "sha256": "b505daa3c84be0007917499d3715957a9d78a8adb83e80181fa455c166ac258a",
+      "bytes": 33411
+    },
+    "evidence/finite-report.json": {
+      "sha256": "f0e47596fc0b4b91d7817159838693ff3140e319830cbeda2dc8a4149fc44486",
+      "bytes": 10133
+    },
+    "evidence/portable-incremental-build.json": {
+      "sha256": "b4835894e63ce897bbc13ad4938f73ad0da3f2309ff2b291db1701dff8bf8268",
+      "bytes": 18118
+    },
+    "evidence/source-geometry.json": {
+      "sha256": "32130648bacfbac3c8fcf78df5ae847a700e7cc47e62b3e97591d647a9390608",
+      "bytes": 1739
+    },
+    "optional-high-comparison-manifest.json": {
+      "sha256": "96b220819f9522ceba56e77e7b320137623bc87a1d249bfa02d602b8e5b8d52a",
+      "bytes": 62126
+    },
+    "primary-manifest.json": {
+      "sha256": "414d0f64d0f78a7dbeb6e64dd1a7a70d9b399c60a0b57360e37e716dbf8f4c9e",
+      "bytes": 24646
+    },
+    "remove-path": {
+      "sha256": "8a80e0795b95edec11dd195569ffc2ccd8413be24929b772048df4aa4c5e7cab",
+      "bytes": 319
+    },
+    "reproduction.tar.gz": {
+      "sha256": "6b07332b4894f84d47fa96ec5868900497d7c2cdfcaa4d773c925afaa9279b08",
+      "bytes": 457731
+    },
+    "sources/PathDeletionMeaning.lean": {
+      "sha256": "f026201bd0faa656ad9a5ae750dcc22b4ab7dd93b705431352b784ce6485bba2",
+      "bytes": 648
+    },
+    "sources/RemovePathMain.lean": {
+      "sha256": "9cb777fff5f579be111d9ec16179854a119623ec9e148ac16e2911bba1d0e637",
+      "bytes": 359
+    },
+    "sources/RuntimePathMeaning.lean": {
+      "sha256": "2d6b85146d0a8e0dbc153845572be97654414200b0858e7ac4dafeb687a8fb37",
+      "bytes": 1278
+    },
+    "sources/RuntimeRemovalProof.lean": {
+      "sha256": "5844ba4468ea7513f998a03e65bbdd7f378de6eaa63bc3f2aa83295c11c20fba",
+      "bytes": 19554
+    },
+    "sources/RuntimeTrailingRemoval.lean": {
+      "sha256": "3959a9d0abf14b51df00e2aed4f21f77bad6e6f7cc0794d868bf4e019967c85f",
+      "bytes": 4426
+    },
+    "tests/BoundaryRejectionMain.lean": {
+      "sha256": "b19d9b59f37b2fc54450fd02f4243bee90853b122173decc0207c11bcf2f497e",
+      "bytes": 388
+    },
+    "tests/RuntimeComparisonMain.lean": {
+      "sha256": "bb04318f25e2745b964ef7ea262abd7c4253855f7d67c0967b551416e6e75a69",
+      "bytes": 1115
+    },
+    "tests/RuntimeRemovalMain.lean": {
+      "sha256": "8aa47ac1ef8b9906c774e67234c43a655999a8d4d43b39bc24be0b2397813eab",
+      "bytes": 992
+    },
+    "tests/RuntimeRemovalSourceMain.lean": {
+      "sha256": "a0abcc270e4a21e4399a33962b98b3349d5fa0f20845be34f821c8b8892af97f",
+      "bytes": 881
+    }
+  },
+  "own_source_cost": {
+    "comparison/RuntimeOldAgreement.lean": {
+      "physical": 43,
+      "nonblank": 40
+    },
+    "sources/RuntimePathMeaning.lean": {
+      "physical": 25,
+      "nonblank": 22
+    },
+    "sources/RuntimeRemovalProof.lean": {
+      "physical": 327,
+      "nonblank": 309
+    },
+    "sources/RemovePathMain.lean": {
+      "physical": 8,
+      "nonblank": 7
+    },
+    "sources/PathDeletionMeaning.lean": {
+      "physical": 14,
+      "nonblank": 13
+    },
+    "sources/RuntimeTrailingRemoval.lean": {
+      "physical": 79,
+      "nonblank": 69
+    },
+    "tests/BoundaryRejectionMain.lean": {
+      "physical": 9,
+      "nonblank": 8
+    },
+    "tests/RuntimeRemovalSourceMain.lean": {
+      "physical": 15,
+      "nonblank": 14
+    },
+    "tests/RuntimeComparisonMain.lean": {
+      "physical": 25,
+      "nonblank": 23
+    },
+    "tests/RuntimeRemovalMain.lean": {
+      "physical": 19,
+      "nonblank": 17
+    }
+  },
+  "archive_policy": "Frozen portable source copies and evidence; archive duplication is packaging, not claimed module retirement or net repository savings."
+}

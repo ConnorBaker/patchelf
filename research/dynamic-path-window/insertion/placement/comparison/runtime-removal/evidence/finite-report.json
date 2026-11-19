@@ -1,0 +1,294 @@
+{
+  "ordinary": {
+    "input_sha256": "62b5af4ca84c2854293e247ff638cee3a11544b68fa13fa617bebf2986f1c107",
+    "output_sha256": "aa2d7cd36a7d0b4f6620cec816c737b330850143cb43228dea024d0c57d233c7",
+    "changed_offsets": [
+      65040
+    ],
+    "size": 67792,
+    "tests": {
+      "resources": {
+        "command": [
+          "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/source/RuntimeRemovalSourceMain.lean",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/ordinary.source.elf"
+        ],
+        "exit": 0,
+        "stdout": "sourceResources=true;liveRows=28;kept=27\n",
+        "stderr": "",
+        "elapsed_ns": 6181230409
+      },
+      "runtime_meaning": {
+        "command": [
+          "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/source/RuntimeRemovalMain.lean",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/ordinary.source.elf",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/ordinary.removed.elf"
+        ],
+        "exit": 0,
+        "stdout": "sameSize=true;runtimeMeaning=true\n",
+        "stderr": "",
+        "elapsed_ns": 6105820773
+      },
+      "comparison": {
+        "command": [
+          "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/source/RuntimeComparisonMain.lean",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/ordinary.source.elf",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/ordinary.comparison.elf"
+        ],
+        "exit": 0,
+        "stdout": "low_ns=61783077;high_ns=104479565;equal_old_bytes=true\n",
+        "stderr": "",
+        "elapsed_ns": 8231446330
+      }
+    },
+    "native": {
+      "source": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      },
+      "target": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      }
+    }
+  },
+  "origin": {
+    "input_sha256": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178",
+    "output_sha256": "f75780a814a57eca05e9d9cff1e8859db0da8e0f5b2d97b19d92a9687f4af8b8",
+    "changed_offsets": [
+      65040
+    ],
+    "size": 67792,
+    "tests": {
+      "resources": {
+        "command": [
+          "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/source/RuntimeRemovalSourceMain.lean",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/origin.source.elf"
+        ],
+        "exit": 0,
+        "stdout": "sourceResources=true;liveRows=28;kept=27\n",
+        "stderr": "",
+        "elapsed_ns": 2391344470
+      },
+      "runtime_meaning": {
+        "command": [
+          "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/source/RuntimeRemovalMain.lean",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/origin.source.elf",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/origin.removed.elf"
+        ],
+        "exit": 0,
+        "stdout": "sameSize=true;runtimeMeaning=true\n",
+        "stderr": "",
+        "elapsed_ns": 2472972647
+      },
+      "comparison": {
+        "command": [
+          "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/source/RuntimeComparisonMain.lean",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/origin.source.elf",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/origin.comparison.elf"
+        ],
+        "exit": 0,
+        "stdout": "low_ns=56000439;high_ns=106433012;equal_old_bytes=true\n",
+        "stderr": "",
+        "elapsed_ns": 4514021859
+      }
+    },
+    "native": {
+      "source": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      },
+      "target": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      }
+    }
+  },
+  "sectionless": {
+    "input_sha256": "9a19c1abd2a2a45419bb2b2cabe3f6e1ae4971226c1fe4a33d239e17626a4b34",
+    "output_sha256": "108395784525cc002c80748cd5164777ff88839ad83033b93ffffdc2902ba663",
+    "changed_offsets": [
+      65040
+    ],
+    "size": 67792,
+    "tests": {
+      "resources": {
+        "command": [
+          "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/source/RuntimeRemovalSourceMain.lean",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/sectionless.source.elf"
+        ],
+        "exit": 0,
+        "stdout": "sourceResources=true;liveRows=28;kept=27\n",
+        "stderr": "",
+        "elapsed_ns": 5208331151
+      },
+      "runtime_meaning": {
+        "command": [
+          "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/source/RuntimeRemovalMain.lean",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/sectionless.source.elf",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/sectionless.removed.elf"
+        ],
+        "exit": 0,
+        "stdout": "sameSize=true;runtimeMeaning=true\n",
+        "stderr": "",
+        "elapsed_ns": 4813320885
+      },
+      "comparison": {
+        "command": [
+          "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/source/RuntimeComparisonMain.lean",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/sectionless.source.elf",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/sectionless.comparison.elf"
+        ],
+        "exit": 0,
+        "stdout": "low_ns=91008704;old_rejects=requires bounded ordinary named section table; extended numbering unsupported\n",
+        "stderr": "",
+        "elapsed_ns": 2160060721
+      },
+      "boundary_reject": {
+        "command": [
+          "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/source/BoundaryRejectionMain.lean",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/sectionless.source.elf"
+        ],
+        "exit": 0,
+        "stdout": "Boundary rejects: requires bounded ordinary named section table; extended numbering unsupported\n",
+        "stderr": "",
+        "elapsed_ns": 2279880028
+      }
+    },
+    "native": {
+      "source": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      },
+      "target": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      }
+    }
+  },
+  "sectionless-origin": {
+    "input_sha256": "8f95484cc604ec2d5481a1600e49e31bc995fe2cb749b65d770855732399b9b4",
+    "output_sha256": "d97a86ad41363188cb3509e2728cf89f1bcde9fe1aaf9c7c0719e7eabf21b503",
+    "changed_offsets": [
+      65040
+    ],
+    "size": 67792,
+    "tests": {
+      "resources": {
+        "command": [
+          "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/source/RuntimeRemovalSourceMain.lean",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/sectionless-origin.source.elf"
+        ],
+        "exit": 0,
+        "stdout": "sourceResources=true;liveRows=28;kept=27\n",
+        "stderr": "",
+        "elapsed_ns": 1690319324
+      },
+      "runtime_meaning": {
+        "command": [
+          "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/source/RuntimeRemovalMain.lean",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/sectionless-origin.source.elf",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/sectionless-origin.removed.elf"
+        ],
+        "exit": 0,
+        "stdout": "sameSize=true;runtimeMeaning=true\n",
+        "stderr": "",
+        "elapsed_ns": 2654189257
+      },
+      "comparison": {
+        "command": [
+          "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/source/RuntimeComparisonMain.lean",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/sectionless-origin.source.elf",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/sectionless-origin.comparison.elf"
+        ],
+        "exit": 0,
+        "stdout": "low_ns=67111361;old_rejects=requires bounded ordinary named section table; extended numbering unsupported\n",
+        "stderr": "",
+        "elapsed_ns": 3204442168
+      },
+      "boundary_reject": {
+        "command": [
+          "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/source/BoundaryRejectionMain.lean",
+          "/tmp/patchelf-runtime-removal-hu_v0m3t/finite-final/sectionless-origin.source.elf"
+        ],
+        "exit": 0,
+        "stdout": "Boundary rejects: requires bounded ordinary named section table; extended numbering unsupported\n",
+        "stderr": "",
+        "elapsed_ns": 3417757304
+      }
+    },
+    "native": {
+      "source": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      },
+      "target": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      }
+    }
+  }
+}

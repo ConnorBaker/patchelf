@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -eu
+package=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ ! -f "$package/runtime-removal/primary/sources/RemovePathMain.lean" ]; then
+  echo 'Extract reproduction.tar.gz and run runtime-removal/build.py first; see README.md.' >&2
+  exit 1
+fi
+exec "$package/runtime-removal/remove-path" "$@"
