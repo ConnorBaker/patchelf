@@ -1,0 +1,67 @@
+{
+  "files": {
+    "README.md": {
+      "sha256": "ab583f4031b2fa36c69b54a0f61bc3dc706c34f668996030ad267de4b85fdd49",
+      "physical": 57,
+      "nonblank": 38
+    },
+    "StrippedControl.lean": {
+      "sha256": "0a76fbaf2a98f646e5063008b93d40f98703515484e8ff1e9714fa77d153ec46",
+      "physical": 33,
+      "nonblank": 33
+    },
+    "controls.json": {
+      "sha256": "01403c71014a45753c6c598137187854f858e8057c3fd5d081e2f2e74a2c45a7",
+      "physical": 385,
+      "nonblank": 385
+    },
+    "evidence/audit.log": {
+      "sha256": "bdc0c75b1f1ec1aa3ef10a125a6a623b42a2a523e03c367104453ca1beed6f9b",
+      "physical": 24,
+      "nonblank": 24
+    },
+    "evidence/compile.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "physical": 0,
+      "nonblank": 0
+    },
+    "evidence/record.json": {
+      "sha256": "10e3d13836db164cdbf5f4a29f5326a5296988ec4a1fbb22898fea74934c1eca",
+      "physical": 353,
+      "nonblank": 353
+    },
+    "lean-replay.log": {
+      "sha256": "3beac8493f8e5e091cfc07f96caf4369ac7651b18d88b96f1d64335530fc96fd",
+      "physical": 3,
+      "nonblank": 3
+    },
+    "make-controls.py": {
+      "sha256": "22c4c9e9f933f8c740f6fe2450e00406ec9e0654f83fc725c3328b703a01325b",
+      "physical": 45,
+      "nonblank": 45
+    },
+    "portable-report.json": {
+      "sha256": "45890c1fb2051387ead7607aed914de333109661c892b35165272ff821c897d9",
+      "physical": 8,
+      "nonblank": 8
+    },
+    "primary-pins.json": {
+      "sha256": "75199c03dc6a8eae0763e564d27adc3183215b7a89b5d10fa059ad16a7ff6003",
+      "physical": 26,
+      "nonblank": 26
+    },
+    "replay.py": {
+      "sha256": "908021782d433e54ec57d7bd530edfa2e8c8e6ca90922160cfffc60c6b531274",
+      "physical": 27,
+      "nonblank": 27
+    },
+    "source-pins.json": {
+      "sha256": "eda00af5c2e988479cd25efe21d3670ee5eb4d24d00b87f75ed712b91f1f926d",
+      "physical": 5,
+      "nonblank": 5
+    }
+  },
+  "scope": "Read-only semantic scope challenge, three independently generated finite controls, actual Lean file-reader replay. No writer or full useful-success claim.",
+  "owner_compile": "StrippedControl all12 owned, standard axioms, default200k, warning-free",
+  "primary_source_hashes": "All four selected primary source files match archived pinned SHA; links in README."
+}

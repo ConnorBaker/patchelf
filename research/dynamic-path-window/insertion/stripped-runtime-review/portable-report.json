@@ -1,0 +1,8 @@
+{
+  "status": "pass",
+  "exit": 0,
+  "stdout": "/tmp/patchelf-stripped-review-pwzv8wwr/portable-replay/original.elf\truntime=ok:root=130528;live=25;pltgot=131048/65512/0\told=Boundary:ok;watch=ok:130944/64;qualifiedSites=ok:66872/65472/66032\n/tmp/patchelf-stripped-review-pwzv8wwr/portable-replay/stripped.elf\truntime=ok:root=130528;live=25;pltgot=131048/65512/0\told=Boundary:ok;watch=ok:130944/64;qualifiedSites=error:unique SYMTAB missing\n/tmp/patchelf-stripped-review-pwzv8wwr/portable-replay/no-section-header.elf\truntime=ok:root=130528;live=25;pltgot=131048/65512/0\told=Boundary:error:requires bounded ordinary named section table; extended numbering unsupported\n",
+  "input_manifest_sha256": "aada594aa45181600b6f709ec83dae6eb2cb4bc86ce9c3e1fffdcb41a11a4aa6",
+  "build_result_sha256": "46bbac82b7ab5eea7d0398894685cd7bba592858a492fa2199014e93bded3179",
+  "scope": "Actual shared runtime file reads and old source-elected observers. No loader execution or writer refinement."
+}
