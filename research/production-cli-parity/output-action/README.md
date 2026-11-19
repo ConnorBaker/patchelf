@@ -18,3 +18,17 @@ export LEAN_PATH="$out:$PROJECT/.lake/build/lib/lean:$PROJECT/.lake/packages/Cli
 "$SDK/bin/lean" -DwarningAsError=true -DmaxHeartbeats=200000 -j1 Audit.lean
 python3 check.py "$PROJECT/.lake/build/bin/patchelf" ../../../tests/no-rpath-prebuild/no-rpath-i386
 ```
+
+## Join with production insertion
+
+`insert_to_destination` composes the actual class branch with the destination action. Its source read yields a buffer in the incoming IO world. The class view observes no path, the existing insertion returns bytes, the production source parser accepts the input, and the production validator accepts the output. Under those premises the real `flagFile` acts in the post-read world by logging and writing exactly the returned bytes with the mode sequence above. These hypotheses include construction and validation success. Deriving both from useful source conditions remains a separate obligation. [Joint theorem](InsertionOutput.lean)
+
+`parse_insertion_output` produces the branch's exact argument structure, including its singleton input file array. The `dispatch` lemma records the executable's Boolean choice between flag mode and the legacy subcommand table. Lean CLI defines `applyExtensions` as a partial function. Its routing decision stays explicit in the kernel theorem; the binary controls exercise the actual choice. With the same request bytes `$ORIGIN/lib` and source hashes used by the insertion observer, the installed AArch64 `true` and `apt` produced byte-for-byte identical outputs in both replays. The existing, new and failed-chmod controls above also passed independently for each. [Source and output hashes](observer-controls.json) · [Production dispatch](../../../lean/Patchelf/Main.lean)
+
+To check the joint theorem, use the same `out`, `SDK`, `PROJECT`, and `LEAN_PATH` as in the commands above. The sibling proof is pinned independently of this branch.
+
+```sh
+git show b40bb7ab41c38599990482168aaa41186e2b78de:research/production-cli-parity/path-insertion/Insertion.lean > "$out/Insertion.lean"
+(cd "$out" && "$SDK/bin/lean" -DwarningAsError=true -DmaxHeartbeats=200000 -j1 -o Insertion.olean Insertion.lean)
+"$SDK/bin/lean" -DwarningAsError=true -DmaxHeartbeats=200000 -j1 -o "$out/InsertionOutput.olean" InsertionOutput.lean
+```

@@ -18,11 +18,11 @@ def mode(path):
     return format(stat.S_IMODE(path.stat().st_mode), "04o")
 
 
-def check(binary, fixture, work):
+def check(binary, fixture, work, requested="/proof"):
     source = work / "input.elf"
     shutil.copyfile(fixture, source)
     original = digest(source)
-    request = ["--set-rpath", "/proof", "--output"]
+    request = ["--set-rpath", requested, "--output"]
 
     def run(args, **kwargs):
         return subprocess.run([str(binary), *args], cwd=work, capture_output=True,
@@ -36,7 +36,7 @@ def check(binary, fixture, work):
         run([*request, dest.name, source.name], check=True)
     assert fresh.read_bytes() == existing.read_bytes()
     assert mode(existing) == "0604" and mode(fresh) == "0755"
-    assert run(["--print-rpath", fresh.name], check=True).stdout == b"/proof\n"
+    assert run(["--print-rpath", fresh.name], check=True).stdout == requested.encode() + b"\n"
     assert digest(fresh) != original
 
     copy = work / "equal.elf"
@@ -55,7 +55,7 @@ def check(binary, fixture, work):
     assert failed.returncode == 1 and b"forced-chmod-failure" in failed.stderr
     assert partial.read_bytes() == fresh.read_bytes() and mode(partial) == "0644"
     assert digest(source) == original == digest(fixture)
-    return {"input_sha256": original, "requested_utf8": "/proof", "umask": "0022",
+    return {"input_sha256": original, "requested_utf8": requested, "umask": "0022",
             "binary_sha256": digest(binary), "changed_output_sha256": digest(fresh),
             "existing_mode": mode(existing), "fresh_mode": mode(fresh),
             "unchanged_copy_sha256": digest(copy), "post_write_error_exit": failed.returncode,
@@ -63,6 +63,6 @@ def check(binary, fixture, work):
 
 
 if __name__ == "__main__":
-    binary, fixture = map(lambda arg: Path(arg).resolve(strict=True), sys.argv[1:])
+    binary, fixture = map(lambda arg: Path(arg).resolve(strict=True), sys.argv[1:3])
     with tempfile.TemporaryDirectory() as directory:
-        print(json.dumps(check(binary, fixture, Path(directory)), indent=2))
+        print(json.dumps(check(binary, fixture, Path(directory), *sys.argv[3:]), indent=2))
