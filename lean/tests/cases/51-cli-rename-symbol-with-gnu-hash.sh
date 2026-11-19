@@ -3,7 +3,7 @@
 # (previously rejected with "no .gnu.hash" precondition).
 # The op rebuilds .gnu.hash to track the renamed symbols.
 #
-# This test uses /tmp/lean-pe-fixtures/hello (a glibc-linked binary
+# This test uses the hello fixture (a glibc-linked binary
 # with .gnu.hash).  Renames a weak symbol (__gmon_start__) to a
 # new name; the binary must still run because:
 #   1. .gnu.hash is rebuilt to point at the renamed symbol's new
@@ -19,7 +19,7 @@ if ! command -v readelf >/dev/null 2>&1; then
   exit 77
 fi
 
-FIXTURE="/tmp/lean-pe-fixtures/hello"
+FIXTURE="${PATCHELF_TEST_HELLO:-/tmp/lean-pe-fixtures/hello}"
 if [ ! -f "$FIXTURE" ]; then
   echo "SKIP: fixture $FIXTURE not present" >&2
   exit 77

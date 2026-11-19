@@ -73,8 +73,7 @@ cp "$SCRATCH/input.elf" "$SCRATCH/before-idempotent.elf"
 "$PATCHELF_BIN" set-interpreter --no-validate /tmp/new-ld.so "$SCRATCH/input.elf"
 if ! cmp -s "$SCRATCH/input.elf" "$SCRATCH/before-idempotent.elf"; then
   echo "FAIL: --set-interpreter with same path was not idempotent" >&2
-  diff <(od -An -tx1 "$SCRATCH/before-idempotent.elf") \
-       <(od -An -tx1 "$SCRATCH/input.elf") | head -10 >&2
+  cmp -l "$SCRATCH/before-idempotent.elf" "$SCRATCH/input.elf" | head -n 10 >&2
   exit 1
 fi
 

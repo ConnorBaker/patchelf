@@ -5,6 +5,9 @@
 # Environment variables:
 #   PATCHELF_BIN   path to patchelf binary (default: ../.lake/build/bin/patchelf)
 #   PATCHELF_C_BIN    path to reference C patchelf (default: search PATH)
+#   PATCHELF_TEST_HELLO    optional path to a native glibc hello fixture
+#   PATCHELF_TEST_LS       optional path to the BSS-heavy, packed-PHT coreutils ls
+#   PATCHELF_TEST_LS_RUNNER   optional executable to run a foreign-architecture ls
 
 cd "$(dirname "$0")"
 
@@ -23,6 +26,17 @@ if ! [ -x "$PATCHELF_C_BIN" ]; then
 fi
 
 rm -rf scratch && mkdir -p scratch
+
+if [ -z "${PATCHELF_TEST_HELLO:-}" ] && [ ! -f /tmp/lean-pe-fixtures/hello ] && [ "$(uname -s)" = Linux ] && command -v "${CC:-cc}" >/dev/null 2>&1; then
+  mkdir -p scratch/fixtures
+  if sh -e fixtures/build.sh "$(pwd)/scratch/fixtures/hello"; then
+    PATCHELF_TEST_HELLO="$(pwd)/scratch/fixtures/hello"
+    export PATCHELF_TEST_HELLO
+  else
+    echo "Cannot build the native hello fixture with ${CC:-cc}" >&2
+    exit 2
+  fi
+fi
 
 pass=0
 fail=0

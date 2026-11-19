@@ -44,7 +44,7 @@ cp "$SCRATCH/input.elf" "$SCRATCH/before.elf"
 
 if ! cmp -s "$SCRATCH/input.elf" "$SCRATCH/before.elf"; then
   echo "FAIL: no-op --remove-needed changed bytes" >&2
-  diff <(od -An -tx1 "$SCRATCH/before.elf") <(od -An -tx1 "$SCRATCH/input.elf") | head -10 >&2
+  cmp -l "$SCRATCH/before.elf" "$SCRATCH/input.elf" | head -n 10 >&2
   exit 1
 fi
 

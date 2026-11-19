@@ -22,7 +22,7 @@ cd "$(dirname "$0")/.."
 
 : "${PATCHELF_BIN:=$(pwd)/../.lake/build/bin/patchelf}"
 
-FIXTURE="/tmp/lean-pe-fixtures/ls"
+FIXTURE="${PATCHELF_TEST_LS:-/tmp/lean-pe-fixtures/ls}"
 if [ ! -f "$FIXTURE" ]; then
   echo "SKIP: fixture $FIXTURE not present" >&2
   exit 77
@@ -33,6 +33,22 @@ mkdir -p "$SCRATCH"
 # Coreutils dispatches by argv[0]; copy as `ls` so basename is right.
 cp "$FIXTURE" "$SCRATCH/ls"
 chmod u+w "$SCRATCH/ls"
+
+# A foreign-architecture executable may need a user-mode emulator. First
+# verify that the original fixture and its loader work in this environment.
+run_ls() {
+  if [ -n "${PATCHELF_TEST_LS_RUNNER:-}" ]; then
+    "$PATCHELF_TEST_LS_RUNNER" "$SCRATCH/ls" "$@"
+  else
+    "$SCRATCH/ls" "$@"
+  fi
+}
+chmod u+x "$SCRATCH/ls"
+if ! run_ls --version >"$SCRATCH/before.out" 2>&1; then
+  echo "SKIP: original ls cannot run with the configured loader/runner" >&2
+  cat "$SCRATCH/before.out" >&2
+  exit 77
+fi
 
 # Set a new rpath.  Must exit 0 (validator-accepted output).
 if ! "$PATCHELF_BIN" set-rpath /new/rpath "$SCRATCH/ls" >"$SCRATCH/setrpath.out" 2>&1; then
@@ -76,9 +92,9 @@ fi
 # corrupted ELF: a missing-library failure is cleanly handled, a
 # SIGSEGV is signal 139.
 chmod u+x "$SCRATCH/ls"
-"$SCRATCH/ls" / >/dev/null 2>"$SCRATCH/run.err" || rc=$?
+run_ls / >/dev/null 2>"$SCRATCH/run.err" || rc=$?
 rc=${rc:-0}
-if [ "$rc" -ge 128 ]; then
+if [ "$rc" -eq 126 ] || [ "$rc" -ge 128 ]; then
   echo "FAIL: modified binary crashed with signal (rc=$rc)" >&2
   cat "$SCRATCH/run.err" >&2
   exit 1

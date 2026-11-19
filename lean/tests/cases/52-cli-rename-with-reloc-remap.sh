@@ -7,7 +7,7 @@
 #   3. The resulting binary still runs and the loader resolves
 #      symbols via the rebuilt hash table.
 #
-# Uses /tmp/lean-pe-fixtures/hello (a glibc-linked binary with
+# Uses the hello fixture (a glibc-linked binary with
 # .gnu.hash and .rela.dyn).  Rename a symbol with a very different
 # hash from the original (forcing bucket movement), then verify
 # the binary runs.
@@ -21,7 +21,7 @@ if ! command -v readelf >/dev/null 2>&1; then
   exit 77
 fi
 
-FIXTURE="/tmp/lean-pe-fixtures/hello"
+FIXTURE="${PATCHELF_TEST_HELLO:-/tmp/lean-pe-fixtures/hello}"
 if [ ! -f "$FIXTURE" ]; then
   echo "SKIP: fixture $FIXTURE not present" >&2
   exit 77

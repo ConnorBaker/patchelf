@@ -50,7 +50,7 @@ cp "$SCRATCH/input.elf" "$SCRATCH/before.elf"
 # File should be byte-identical.
 if ! cmp -s "$SCRATCH/input.elf" "$SCRATCH/before.elf"; then
   echo "FAIL: file changed after no-op --add-debug-tag" >&2
-  diff <(od -An -tx1 "$SCRATCH/before.elf") <(od -An -tx1 "$SCRATCH/input.elf") | head -20 >&2
+  cmp -l "$SCRATCH/before.elf" "$SCRATCH/input.elf" | head -n 20 >&2
   exit 1
 fi
 
