@@ -1,0 +1,80 @@
+{
+  "selection": "Fixed role-based six-input sample, chosen before qualifier execution; no success-rate or port-wide inference. Installed Nix wrapper inspected as text and its exec target selected; not executed. libnixutil selected by first actual NEEDED and its RUNPATH.",
+  "predefined_roles": [
+    "system-minimal-executable",
+    "system-general-utility",
+    "system-runtime-loader",
+    "system-C-library",
+    "Nix-package-manager-ELF",
+    "Nix-package-manager-utility-DSO"
+  ],
+  "cases": [
+    {
+      "role": "system-minimal-executable",
+      "path": "/usr/bin/true",
+      "resolved_path": "/usr/bin/true",
+      "sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "size": 67792,
+      "elf_type": 3,
+      "machine": 183,
+      "mode": "runpath",
+      "request_utf8_hex": "7878787878787878"
+    },
+    {
+      "role": "system-general-utility",
+      "path": "/usr/bin/ls",
+      "resolved_path": "/usr/bin/ls",
+      "sha256": "fd9344759be2490eb7f1053ac1bb52924bc54695c420a973b9875bb60863d427",
+      "size": 199464,
+      "elf_type": 3,
+      "machine": 183,
+      "mode": "runpath",
+      "request_utf8_hex": "7878787878787878"
+    },
+    {
+      "role": "system-runtime-loader",
+      "path": "/lib/ld-linux-aarch64.so.1",
+      "resolved_path": "/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1",
+      "sha256": "390027e5f45f236bd1838bc54bf464c5ff01d260ab9f8b415ea8276641bce505",
+      "size": 203968,
+      "elf_type": 3,
+      "machine": 183,
+      "mode": "runpath",
+      "request_utf8_hex": "7878787878787878"
+    },
+    {
+      "role": "system-C-library",
+      "path": "/lib/aarch64-linux-gnu/libc.so.6",
+      "resolved_path": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+      "sha256": "0f1905dc27dbc6715875c70527bc8da846a10084c9c483e9d8ff76dce8d69d0e",
+      "size": 1722920,
+      "elf_type": 3,
+      "machine": 183,
+      "mode": "runpath",
+      "request_utf8_hex": "7878787878787878"
+    },
+    {
+      "role": "Nix-package-manager-ELF",
+      "path": "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+      "resolved_path": "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+      "sha256": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+      "size": 8288104,
+      "elf_type": 3,
+      "machine": 183,
+      "mode": "runpath",
+      "request_utf8_hex": "7878787878787878"
+    },
+    {
+      "role": "Nix-package-manager-utility-DSO",
+      "path": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib/libnixutil.so.2.36.0",
+      "resolved_path": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib/libnixutil.so.2.36.0",
+      "sha256": "b936d5248ab7f9fd4fe3fad96e679c05d5900fc6f98f7ac22339ece62b9578bc",
+      "size": 4239240,
+      "elf_type": 3,
+      "machine": 183,
+      "mode": "runpath",
+      "request_utf8_hex": "7878787878787878"
+    }
+  ],
+  "input_policy": "Read-only originals; outputs only under a new temporary run directory; no native execution of inputs or emitted bytes."
+}

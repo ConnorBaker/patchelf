@@ -1,0 +1,59 @@
+{
+  "scope": "Harness controls only; the 1-second Nix timeout is not a replacement for the original 60-second ecological case.",
+  "results": {
+    "copied_input_single_system": {
+      "original_report_sha256": "8e03c9177318bc9cf3b37368380eff2af5f6b3eb4b60d674997156abab8b003d",
+      "cases": [
+        {
+          "status": "admission-failure",
+          "exit": 0,
+          "stdout": "system-minimal-executable\terror:unique SYMTAB missing\n",
+          "stderr": "",
+          "role": "system-minimal-executable",
+          "source": "/usr/bin/true",
+          "source_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+          "bytes": 67792,
+          "source_metadata": {
+            "elf_type": 3,
+            "machine": 183,
+            "program_count": 9,
+            "has_PT_PHDR": true,
+            "has_RPATH": false,
+            "has_RUNPATH": false,
+            "pathless": true
+          },
+          "emitted_target_sha256": null,
+          "input_hash_unchanged": true
+        }
+      ]
+    },
+    "process_group_timeout_cleanup_only": {
+      "original_report_sha256": "1c7b2f0b4a01ccfc9201010cd2a9866a50acb0095c61ea52dc0e1c32bbdbf6cc",
+      "cases": [
+        {
+          "status": "timeout",
+          "timeout_seconds": 1,
+          "stdout": "",
+          "stderr": "",
+          "process_group_terminated": true,
+          "role": "Nix-package-manager-ELF",
+          "source": "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+          "source_sha256": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+          "bytes": 8288104,
+          "source_metadata": {
+            "elf_type": 3,
+            "machine": 183,
+            "program_count": 12,
+            "has_PT_PHDR": true,
+            "has_RPATH": false,
+            "has_RUNPATH": true,
+            "pathless": false
+          },
+          "emitted_target_sha256": null,
+          "input_hash_unchanged": true
+        }
+      ]
+    }
+  },
+  "post_cleanup_process_check": "pgrep of own UsefulWitnessMain ecological commands returned no matches."
+}

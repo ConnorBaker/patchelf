@@ -1,0 +1,12 @@
+{
+  "incident": "Original v1 timeout killed the lake parent without reliably terminating its Lean child.",
+  "original_executed_script_sha256": "fc0902905c6c96699977d6242ce36a0e4940ce15018acdbde555f251730e8f42",
+  "original_preserved_at": "/tmp/patchelf-ecological-actual-six/check.executed-v1.py",
+  "original_results_preserved": true,
+  "observed_own_child_pid": 1912953,
+  "response": "Terminated identified own Lean child with SIGTERM; after six runs verified no matching own ecological CLI remained.",
+  "correction": "Portable check.py starts a new process session; timeout SIGKILLs its process group and reaps it. One-second cleanup-only smoke passed with no matching process afterward.",
+  "result_limit": "Both original Nix runs remain 60-second timeouts with unknown first admission failure. No inferred rejection and no fabricated completed result.",
+  "native_input_execution": false,
+  "environment_capture": "Relevant explicit environment allowlist only; no environment dump."
+}

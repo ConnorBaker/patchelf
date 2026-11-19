@@ -1,0 +1,190 @@
+{
+  "status": "completed",
+  "sample_sha256": "90b2ccb808ff47b6207810acef430ed5f38af86f67906cfee0363de51e9b1bdf",
+  "manifest_sha256": "aada594aa45181600b6f709ec83dae6eb2cb4bc86ce9c3e1fffdcb41a11a4aa6",
+  "build_result_sha256": "46bbac82b7ab5eea7d0398894685cd7bba592858a492fa2199014e93bded3179",
+  "request": {
+    "mode": "runpath",
+    "utf8_hex": "7878787878787878"
+  },
+  "selection": "Fixed role-based six-input sample, chosen before qualifier execution; no success-rate or port-wide inference. Installed Nix wrapper inspected as text and its exec target selected; not executed. libnixutil selected by first actual NEEDED and its RUNPATH.",
+  "cases": [
+    {
+      "status": "admission-failure",
+      "exit": 0,
+      "stdout": "system-minimal-executable\terror:unique SYMTAB missing\n",
+      "stderr": "",
+      "role": "system-minimal-executable",
+      "source": "/usr/bin/true",
+      "source_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "bytes": 67792,
+      "source_metadata": {
+        "elf_type": 3,
+        "machine": 183,
+        "program_count": 9,
+        "has_PT_PHDR": true,
+        "has_RPATH": false,
+        "has_RUNPATH": false,
+        "pathless": true
+      },
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/UsefulWitnessMain.lean",
+        "/tmp/patchelf-ecological-actual-six/0.tsv"
+      ],
+      "emitted_target_sha256": null,
+      "input_hash_unchanged": true
+    },
+    {
+      "status": "admission-failure",
+      "exit": 0,
+      "stdout": "system-general-utility\terror:unique SYMTAB missing\n",
+      "stderr": "",
+      "role": "system-general-utility",
+      "source": "/usr/bin/ls",
+      "source_sha256": "fd9344759be2490eb7f1053ac1bb52924bc54695c420a973b9875bb60863d427",
+      "bytes": 199464,
+      "source_metadata": {
+        "elf_type": 3,
+        "machine": 183,
+        "program_count": 9,
+        "has_PT_PHDR": true,
+        "has_RPATH": false,
+        "has_RUNPATH": false,
+        "pathless": true
+      },
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/UsefulWitnessMain.lean",
+        "/tmp/patchelf-ecological-actual-six/1.tsv"
+      ],
+      "emitted_target_sha256": null,
+      "input_hash_unchanged": true
+    },
+    {
+      "status": "admission-failure",
+      "exit": 0,
+      "stdout": "system-runtime-loader\terror:unique SYMTAB missing\n",
+      "stderr": "",
+      "role": "system-runtime-loader",
+      "source": "/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1",
+      "source_sha256": "390027e5f45f236bd1838bc54bf464c5ff01d260ab9f8b415ea8276641bce505",
+      "bytes": 203968,
+      "source_metadata": {
+        "elf_type": 3,
+        "machine": 183,
+        "program_count": 7,
+        "has_PT_PHDR": false,
+        "has_RPATH": false,
+        "has_RUNPATH": false,
+        "pathless": true
+      },
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/UsefulWitnessMain.lean",
+        "/tmp/patchelf-ecological-actual-six/2.tsv"
+      ],
+      "emitted_target_sha256": null,
+      "input_hash_unchanged": true
+    },
+    {
+      "status": "admission-failure",
+      "exit": 0,
+      "stdout": "system-C-library\terror:unique SYMTAB missing\n",
+      "stderr": "",
+      "role": "system-C-library",
+      "source": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+      "source_sha256": "0f1905dc27dbc6715875c70527bc8da846a10084c9c483e9d8ff76dce8d69d0e",
+      "bytes": 1722920,
+      "source_metadata": {
+        "elf_type": 3,
+        "machine": 183,
+        "program_count": 10,
+        "has_PT_PHDR": true,
+        "has_RPATH": false,
+        "has_RUNPATH": false,
+        "pathless": true
+      },
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/UsefulWitnessMain.lean",
+        "/tmp/patchelf-ecological-actual-six/3.tsv"
+      ],
+      "emitted_target_sha256": null,
+      "input_hash_unchanged": true
+    },
+    {
+      "status": "timeout",
+      "timeout_seconds": 60,
+      "role": "Nix-package-manager-ELF",
+      "source": "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+      "source_sha256": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+      "bytes": 8288104,
+      "source_metadata": {
+        "elf_type": 3,
+        "machine": 183,
+        "program_count": 12,
+        "has_PT_PHDR": true,
+        "has_RPATH": false,
+        "has_RUNPATH": true,
+        "pathless": false
+      },
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/UsefulWitnessMain.lean",
+        "/tmp/patchelf-ecological-actual-six/4.tsv"
+      ],
+      "emitted_target_sha256": null,
+      "input_hash_unchanged": true
+    },
+    {
+      "status": "timeout",
+      "timeout_seconds": 60,
+      "role": "Nix-package-manager-utility-DSO",
+      "source": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib/libnixutil.so.2.36.0",
+      "source_sha256": "b936d5248ab7f9fd4fe3fad96e679c05d5900fc6f98f7ac22339ece62b9578bc",
+      "bytes": 4239240,
+      "source_metadata": {
+        "elf_type": 3,
+        "machine": 183,
+        "program_count": 10,
+        "has_PT_PHDR": true,
+        "has_RPATH": false,
+        "has_RUNPATH": true,
+        "pathless": false
+      },
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/UsefulWitnessMain.lean",
+        "/tmp/patchelf-ecological-actual-six/5.tsv"
+      ],
+      "emitted_target_sha256": null,
+      "input_hash_unchanged": true
+    }
+  ],
+  "limits": "Six preselected roles only; no port-wide statistics. No input or target executed natively. No source guard changes. First surfaced admission result only; no inference about guards not reached."
+}
