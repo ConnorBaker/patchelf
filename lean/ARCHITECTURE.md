@@ -60,6 +60,15 @@ compares it against file bytes, and reads actual permissions from
 conditions](Patchelf/Elf/ProgramTablePlacement.lean), [runtime and ordinal
 controls](tests/cases/stack-program-table.sh).
 
+Both CLIs print and edit the first GNU_STACK occurrence. On the duplicate
+stack control, setting that first row makes both CLIs print `X`. The running
+Linux process still has a non-executable stack because its last stack row
+lacks PF_X. For insertion with a spare PT_NULL, the Lean writer can reuse its
+ordinal. Upstream 2b4b49d initializes `nullhdr` to the unsigned sentinel and
+tests `!nullhdr`, so it grows the table even when a spare exists. The control
+measures both table counts. [Upstream selector and spare test](../src/patchelf.cc#L2837),
+[GNU_STACK observations](tests/cases/stack-program-table.sh).
+
 The compatibility tests compare actual stdout, file bytes and native execution
 where appropriate. A successful validator alone does not establish runtime
 layout safety. The port currently accepts UTF-8 argument strings, including

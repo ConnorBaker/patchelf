@@ -116,6 +116,34 @@ for enable,action in [(True,'--set-execstack'),(False,'--clear-execstack')]:
         assert sorted(default)==sorted(stable) and default!=stable, (default,stable)
 assert s.read_bytes()==src
 
+# The public selector and Linux's stack policy can differ on duplicate rows.
+# Replace the EH_FRAME header with an earlier stack record, and keep the last
+# stack non-executable. Setting the first leaves the actual stack unchanged.
+dupe=bytearray(src)
+eh=next(i for i,p in enumerate(old) if p[0]==0x6474e550)
+last=next(i for i,p in enumerate(old) if p[0]==0x6ffffff0)
+assert eh<last
+for i in (eh,last):
+    struct.pack_into(order+'II6Q',dupe,oldoff+i*stride,0x6474e551,6,0,0,0,0,0,1)
+Path('dupe').write_bytes(dupe);Path('dupe').chmod(0o755)
+assert run('./dupe').split()[0]==b'6'
+run(tool,'--set-execstack','--output','dupe.lean','dupe')
+assert run(tool,'--print-execstack','dupe.lean')==b'execstack: X\n'
+assert run('./dupe.lean').split()[0]==b'6'
+if oracle and Path(oracle).is_file():
+    run(oracle,'--set-execstack','--output','dupe.c','dupe')
+    assert run(oracle,'--print-execstack','dupe.c')==b'execstack: X\n'
+    assert run('./dupe.c').split()[0]==b'6'
+    # At the pinned upstream revision, nullhdr starts at size_t(-1) and is
+    # assigned only when !nullhdr. Its spare-slot branch is unreachable.
+    spare=bytearray(src)
+    struct.pack_into(order+'II6Q',spare,oldoff+last*stride,0,0,0,0,0,0,0,0)
+    Path('spare').write_bytes(spare);Path('spare').chmod(0o755)
+    run(tool,'--clear-execstack','--output','spare.lean','spare')
+    run(oracle,'--clear-execstack','--output','spare.c','spare')
+    assert len(parse(Path('spare.lean').read_bytes())[3])==len(old)
+    assert len(parse(Path('spare.c').read_bytes())[3])>len(old)
+
 # Seal the first zero word after every file-backed LOAD to distinguish the
 # compact and fresh-LOAD families. It must be unclaimed by every other record.
 secbase,=struct.unpack_from(order+'Q',src,40)
