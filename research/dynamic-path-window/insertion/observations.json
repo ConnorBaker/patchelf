@@ -611,5 +611,19 @@
     "url": "https://github.com/NixOS/patchelf.git",
     "ref": "refs/heads/master",
     "oid": "2b4b49d36b62690860414dd127f567be4f1f3208"
+  },
+  "invalid_gnu_control": {
+    "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "sha256": "3fc3ec8a699cdd55944cd3fd40e4119a6c4a750d333b1db722dc5696a52e118b",
+    "gnu_offset": 496,
+    "bloom_count": 1,
+    "changed_support": [
+      512,
+      520
+    ],
+    "mutation": "zero actual complete GNU bloom words; preserve all geometry",
+    "public_exit": 1,
+    "diagnostic": "selected GNU table invalid",
+    "purpose": "Both files having the same invalid table must not masquerade as equal validated views."
   }
 }
