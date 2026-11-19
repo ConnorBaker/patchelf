@@ -27,6 +27,8 @@ Upstream master at `2b4b49d3` compacts active entries in place. On the pinned or
 
 For compact removal, `construct_read_dynamic` reaches the actual header-first dynamic read from source resources. `observe_same_root` reaches the actual retained observer from source interval, permission and page resources **and internal equations** describing a successfully decoded target Boundary. Those equations include the selected root, program and section rows, names and dynamic pool. The finite inputs exercise a proof-valued source qualifier. An unconditional source-to-Boundary theorem yielding those equations, the whole GNU effect and the standalone public success theorem remain open. [Header-first dynamic read](sources/ShrinkDynamicRead.lean) · [observer theorem and exact premises](sources/ShrinkObserver.lean) · [source admission](sources/ShrinkContextAdmission.lean)
 
+A history-aware undo has a shorter specification. A certified insertion from a pathless source determines the complete inverse effect when the caller supplies the saved original bytes and source read. This theorem establishes a lower bound for a transaction with saved history. A standalone removal receives the current file and must still compute a result from that file. [Saved-original lower bound](history-control/SavedInsertionUndo.lean)
+
 For fixed removal, the kernel theorem currently establishes the emitted dynamic prefix and its actual stop at any sufficient traversal fuel. The unchanged declared dimensions suggest a shorter proof. Reuse the known source header, program and section selections after establishing that their actual byte supports avoid the shifted interval. Then transport the *unchanged* pool, version, symbol, GNU and retained observations on their elected supports and derive actual Boundary success. Shared ranges still need proof. The prior public Path theorem uses an allocating `DirectMetadata.computeCaptured` and a different `PathEffect`. It cannot supply the same-size, same-watch result for this shift by substitution. [Raw theorem](sources/FixedRemovalMeaning.lean) · [checked caller](../named-schedule/sources/CheckedGapInsertion/CheckedGapInsertion.lean)
 
 ## Cost and verification
@@ -49,12 +51,12 @@ The portable build reconstructed all 21 added modules and reused 202 source-cons
 
 ## Reproduce
 
-Use the accepted 313-module parent source bundle and its matching source-consistent build, the pinned Lean 4.36.0-rc2 SDK, and mathlib at `25af27fb7047bced697eba2c9c7932584be12c21`. The [public insertion package](../useful-public-insertion/README.md) documents the parent build. The parent bundle must also supply the four original fixtures. The committed sibling package supplies the ordinary `/example` intermediate. Every build and replay writes to a new directory.
+Use the accepted 313-module parent source bundle and its matching source-consistent build, the pinned Lean 4.36.0-rc2 SDK, and mathlib at `25af27fb7047bced697eba2c9c7932584be12c21`. The [public insertion package](../useful-public-insertion/README.md) documents the parent build. The package rechecks the complete source catalogue, toolchain and CLI classification. Its own roots replace the parent's entry list. An initial byte-for-byte parent manifest check rejected the public parent's different root selection although all 313 compilation inputs agreed. The replay now checks those compilation inputs directly. The parent bundle must also supply the four original fixtures. The committed sibling package supplies the ordinary `/example` intermediate. Every build and replay writes to a new directory.
 
 ```sh
 python3 build.py --parent-bundle "$PARENT_BUNDLE" --parent-build "$PARENT_BUILD" \
   --lake "$LAKE" --mathlib "$MATHLIB" --out "$BUILD_ROOT"
-python3 replay.py --bundle "$BUILD_ROOT/bundle" --build "$BUILD_ROOT"/successor-* \
+python3 -B replay.py --bundle "$BUILD_ROOT/bundle" --build "$BUILD_ROOT"/successor-* \
   --parent-bundle "$PARENT_BUNDLE" --parent-build "$PARENT_BUILD" \
   --lake "$LAKE" --mathlib "$MATHLIB" --out "$REPLAY_ROOT"
 python3 costs.py "$PARENT_BUNDLE" | diff - costs.json

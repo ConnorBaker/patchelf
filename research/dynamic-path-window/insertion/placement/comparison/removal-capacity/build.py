@@ -13,6 +13,13 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def parent_key(manifest):
+    """The caller sets new roots. Module contents, interfaces and CLI classification are pinned."""
+    project = {k: manifest[k] for k in ("lean_commit", "lean_version", "mathlib_commit", "modules")}
+    project["main_modules"] = sorted(manifest["main_modules"])
+    return hashlib.sha256(json.dumps(project, sort_keys=True).encode()).hexdigest()
+
+
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     for name in ("parent-bundle", "parent-build", "lake", "mathlib", "out"):
@@ -27,8 +34,8 @@ def main():
     bundle = root / "bundle"
     (bundle / "sources").mkdir(parents=True)
     pins = json.loads((here / "sources.json").read_text())
-    assert digest(old / "manifest.json") == pins["parent_manifest"], "parent source manifest"
     manifest = json.loads((old / "manifest.json").read_text())
+    assert parent_key(manifest) == pins["parent_compilation_inputs"], "parent compilation inputs"
     result = json.loads((parent / "result.json").read_text())
     assert result["status"] == "pass" and set(result["sources"]) == set(manifest["modules"])
     for name, module in manifest["modules"].items():

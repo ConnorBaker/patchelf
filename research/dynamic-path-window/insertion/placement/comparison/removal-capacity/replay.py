@@ -7,6 +7,8 @@ from pathlib import Path
 import struct
 import subprocess
 
+from build import parent_key
+
 
 SOURCES = {
     "original-no-spare.elf": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
@@ -84,7 +86,7 @@ def main():
     parent_result = json.loads((parent / "result.json").read_text())
     parent_manifest = json.loads((fixtures / "manifest.json").read_text())
     pins = json.loads((here / "sources.json").read_text())
-    assert sha(fixtures / "manifest.json") == pins["parent_manifest"] and parent_result["status"] == "pass"
+    assert parent_key(parent_manifest) == pins["parent_compilation_inputs"] and parent_result["status"] == "pass"
     assert parent_manifest["modules"].keys() == parent_result["sources"].keys()
     for n, r in parent_result["sources"].items():
         v = parent_manifest["modules"][n]
