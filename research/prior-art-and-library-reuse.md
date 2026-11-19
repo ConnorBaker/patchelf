@@ -2,6 +2,10 @@
 
 The [reproduction archive](dynamic-path-window/insertion/reproduction.tar.gz) contains the selected Lean sources and fixtures, including Rows and ScalarDescription. The numbered research assessments linked below are also available in the research worktree.
 
+## Current release/branch and applied WP check — 2026-11-19
+
+The [portable release/branch/WP comparison](lean-api-audits/release-branch-wp-20261119/README.md) pins 138 ordinary release records (49 stable, 89 RC), the prior cut, branch sources and one changed release body. This is a metadata/ref refresh plus an actual API application, not exhaustive API adequacy. The WP substitution compiled through the actual source-conditioned runtime-meaning producer and consumer on the pinned 4.36rc2 SDK; the existing 6-line direct assembly beats the 14-line rival plus helper. No compiler upgrade or production retirement follows. Full actual target Boundary, retained contexts and useful checked insertion remain active obligations, distinct from production CLI parity.
+
 ## Which equation drives the implementation?
 
 Let D read ordered, interpreted DYNAMIC entries **from a file's bytes**. For a source s and a request r, the requested result is pathMeaning(r, D(s)). For each admitted source and its independently determined resources, construct a file t and establish that D(t) returns that result. Retention adds an equation for each elected observation of s and t. The caller may observe the loader’s permissions at a particular time, a section symbol or designated obsolete-only references, as well as paths. Each reader determines what equality means for its own observation. The existing construct_runtime_meaning theorem covers the ordered-entry equation under its source profile. Deriving the pre-seal writable owner and nominal and rounded RELRO remains open. [Actual theorem](dynamic-path-window/insertion/placement/SourceInsertionMeaning.lean) · [Context reader](dynamic-path-window/insertion/InsertionContext.lean)

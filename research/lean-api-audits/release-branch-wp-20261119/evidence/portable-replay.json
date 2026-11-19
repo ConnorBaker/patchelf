@@ -1,0 +1,45 @@
+{
+  "status": "pass",
+  "parent_modules": 212,
+  "fresh_modules": [
+    {
+      "module": "ReaderWp",
+      "source_sha256": "cd5c5900ee270750e50dfa1d6c9e4d0ca6bf9f3c403b90d64d3ac4ab21931435",
+      "compile_exit": 0,
+      "owned": 7,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "artifact_sha256": "935aa0f95860fb613cf6014c705ba22611c0fb02a1fb5dbd4e887e8cb68f7e82"
+    },
+    {
+      "module": "TypedRuntimeEntriesWp",
+      "source_sha256": "a69a359baeb25006b9969bb0ba62c418982a472f5f1d08c43c0af921b0fb7d9a",
+      "compile_exit": 0,
+      "owned": 16,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "artifact_sha256": "f35195632bdfa60efffb0d5b0ab702e4a8e9027ff2fb050b70510690429716de"
+    },
+    {
+      "module": "SourceRuntimeEntriesWp",
+      "source_sha256": "e8e166973b57421d79a89b127bf25ef5f95729407a34d74717346fc6b8b15d71",
+      "compile_exit": 0,
+      "owned": 3,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "artifact_sha256": "d5304e579ca3304d3e02aa6e9f04e9ef6241ce974444ebbbe14fbb88516dba0f"
+    }
+  ],
+  "negative_exit": 1,
+  "negative_source_sha256": "8fd5baba50c23a802bd67c2aaa5c9d91edb81ec3c82be08416a3be7331df2ae2",
+  "scope": "Actual source-conditioned ordered-runtime reader substitution, unselected; direct existing simp proof is shorter. No ELF IO or release-note-coverage conclusion."
+}

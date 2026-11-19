@@ -1,0 +1,85 @@
+{
+  "original_actual_reader_source": "/tmp/patchelf-page-proof-publication-9sisxiim/bundle/sources/RuntimeEntryMeaning.lean",
+  "original_source_sha256": "c7b1727d2e163a0bb0f40bfc8c81daf0798044e0ad5cd43423d9a39e8cf87b7f",
+  "original_assembly_theorem_physical_nonblank": [
+    6,
+    6
+  ],
+  "rival_assembly_theorem_physical_nonblank": [
+    14,
+    14
+  ],
+  "wp_helper_and_imports_charged_separately": "full source counted in ReaderWp",
+  "modules": {
+    "ReaderWp": {
+      "sha256": "cd5c5900ee270750e50dfa1d6c9e4d0ca6bf9f3c403b90d64d3ac4ab21931435",
+      "source_physical_nonblank": [
+        28,
+        25
+      ],
+      "owned": 7,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "record": "/tmp/patchelf-reader-wp-release-wu8ieuvp/ReaderWp-c0u0rj20/record.json",
+      "imports": [
+        "RuntimeEntryMeaning",
+        "Std.WP"
+      ]
+    },
+    "TypedRuntimeEntriesWp": {
+      "sha256": "a69a359baeb25006b9969bb0ba62c418982a472f5f1d08c43c0af921b0fb7d9a",
+      "source_physical_nonblank": [
+        151,
+        148
+      ],
+      "owned": 16,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "record": "/tmp/patchelf-reader-wp-release-wu8ieuvp/TypedRuntimeEntriesWp-2nnlvv50/record.json",
+      "imports": [
+        "ReaderWp",
+        "NamedPayloadSchedule",
+        "TypedProgramReadback",
+        "TypedActionGeometry",
+        "GapHeaderReadback",
+        "InsertedDynamicMeaning",
+        "DynamicRootSelection",
+        "GapPlacementGeometry",
+        "RuntimeEntryMeaning"
+      ]
+    },
+    "SourceRuntimeEntriesWp": {
+      "sha256": "e8e166973b57421d79a89b127bf25ef5f95729407a34d74717346fc6b8b15d71",
+      "source_physical_nonblank": [
+        29,
+        28
+      ],
+      "owned": 3,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "record": "/tmp/patchelf-reader-wp-release-wu8ieuvp/SourceRuntimeEntriesWp-8110zdfb/record.json",
+      "imports": [
+        "TypedRuntimeEntriesWp",
+        "FullTableSourceGeometry",
+        "StructuralReadback"
+      ]
+    }
+  },
+  "failed_replays": {
+    "ReaderWp-dk1w_fsp": "compile-rejected",
+    "ReaderWp-8dvpkhw9": "compile-rejected",
+    "ReaderWp-kugtgcui": "compile-rejected",
+    "ReaderWp-wkqgklmt": "compile-rejected"
+  },
+  "control_scope": "Successful source-derived primitive read equations feed this actual reader success proof. Error postcondition retains .error e = .ok expected (hence contradiction). Earlier observed_spec discharged only successfully returned results. Arbitrary error admissibility is not established; no new ELF precondition.",
+  "decision": "existing direct one-line simp proof wins for this exact read assembly. Tested actual caller entries_of_schedule, then unchanged public construct_runtime_meaning conclusion. No production change, .olean publication or Lean 4.37 project build."
+}

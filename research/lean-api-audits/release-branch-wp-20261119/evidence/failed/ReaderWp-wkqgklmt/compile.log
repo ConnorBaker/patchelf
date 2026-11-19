@@ -1,0 +1,91 @@
+/tmp/patchelf-reader-wp-release-wu8ieuvp/ReaderWp-wkqgklmt/ReaderWp.lean:15:14: error: `grind` failed
+case grind
+file : Buffer
+order : ByteOrder
+elfHeader : HeaderValues Class.elf64
+programs : List (ProgramFields Class.elf64)
+payload : SharedDynamicFormat.Payload
+headerRead : runtimeHeader file = Except.ok (order, elfHeader)
+programsRead : readPrograms file order elfHeader = Except.ok programs
+payloadRead : SharedDynamicFormat.decode dynamicOwners file order programs = Except.ok payload
+a : String
+⊢ False
+[grind] Goal diagnostics
+  [facts] Asserted facts
+    [prop] runtimeHeader file = Except.ok (order, elfHeader)
+    [prop] readPrograms file order elfHeader = Except.ok programs
+    [prop] SharedDynamicFormat.decode dynamicOwners file order programs = Except.ok payload
+  [eqc] Equivalence classes
+    [eqc] {runtimeHeader file, Except.ok (order, elfHeader)}
+    [eqc] {readPrograms file order elfHeader, Except.ok programs}
+    [eqc] {Except.ok payload, SharedDynamicFormat.decode dynamicOwners file order programs}
+/tmp/patchelf-reader-wp-release-wu8ieuvp/ReaderWp-wkqgklmt/ReaderWp.lean:15:14: error: `grind` failed
+case grind
+file : Buffer
+order_1 : ByteOrder
+elfHeader : HeaderValues Class.elf64
+programs : List (ProgramFields Class.elf64)
+payload : SharedDynamicFormat.Payload
+headerRead : runtimeHeader file = Except.ok (order_1, elfHeader)
+programsRead : readPrograms file order_1 elfHeader = Except.ok programs
+payloadRead : SharedDynamicFormat.decode dynamicOwners file order_1 programs = Except.ok payload
+order : ByteOrder
+header : HeaderValues Class.elf64
+h : runtimeHeader file = Except.ok (order, header)
+a : String
+⊢ False
+[grind] Goal diagnostics
+  [facts] Asserted facts
+    [prop] runtimeHeader file = Except.ok (order_1, elfHeader)
+    [prop] readPrograms file order_1 elfHeader = Except.ok programs
+    [prop] SharedDynamicFormat.decode dynamicOwners file order_1 programs = Except.ok payload
+    [prop] runtimeHeader file = Except.ok (order, header)
+  [eqc] Equivalence classes
+    [eqc] {order_1, order}
+    [eqc] {elfHeader, header}
+    [eqc] {runtimeHeader file, Except.ok (order_1, elfHeader), Except.ok (order, header)}
+    [eqc] {readPrograms file order_1 elfHeader, Except.ok programs}
+    [eqc] {Except.ok payload, SharedDynamicFormat.decode dynamicOwners file order_1 programs}
+    [eqc] {(order_1, elfHeader), (order, header)}
+/tmp/patchelf-reader-wp-release-wu8ieuvp/ReaderWp-wkqgklmt/ReaderWp.lean:15:14: error: `grind` failed
+case grind
+file : Buffer
+order_1 : ByteOrder
+elfHeader : HeaderValues Class.elf64
+programs_1 : List (ProgramFields Class.elf64)
+payload : SharedDynamicFormat.Payload
+headerRead : runtimeHeader file = Except.ok (order_1, elfHeader)
+programsRead : readPrograms file order_1 elfHeader = Except.ok programs_1
+payloadRead : SharedDynamicFormat.decode dynamicOwners file order_1 programs_1 = Except.ok payload
+order : ByteOrder
+header : HeaderValues Class.elf64
+h : runtimeHeader file = Except.ok (order, header)
+programs : List (ProgramFields Class.elf64)
+h_1 : readPrograms file order header = Except.ok programs
+a : String
+⊢ False
+[grind] Goal diagnostics
+  [facts] Asserted facts
+    [prop] runtimeHeader file = Except.ok (order_1, elfHeader)
+    [prop] readPrograms file order_1 elfHeader = Except.ok programs_1
+    [prop] SharedDynamicFormat.decode dynamicOwners file order_1 programs_1 = Except.ok payload
+    [prop] runtimeHeader file = Except.ok (order, header)
+    [prop] readPrograms file order header = Except.ok programs
+  [eqc] Equivalence classes
+    [eqc] {order_1, order}
+    [eqc] {elfHeader, header}
+    [eqc] {programs_1, programs}
+    [eqc] {runtimeHeader file, Except.ok (order_1, elfHeader), Except.ok (order, header)}
+    [eqc] {readPrograms file order_1 elfHeader,
+        readPrograms file order header,
+        Except.ok programs_1,
+        Except.ok programs}
+    [eqc] {Except.ok payload, SharedDynamicFormat.decode dynamicOwners file order_1 programs_1}
+    [eqc] {(order_1, elfHeader), (order, header)}
+/tmp/patchelf-reader-wp-release-wu8ieuvp/ReaderWp-wkqgklmt/ReaderWp.lean:16:2: error: Type mismatch
+  total.le_wp trivial
+has type
+  wp (runtimeEntries file) (fun v => v = List.map entryMeaning payload.entries) fun x => False
+but is expected to have type
+  wp (runtimeEntries file) (fun a => Except.ok a = Except.ok (List.map entryMeaning payload.entries)) fun e =>
+    Except.error e = Except.ok (List.map entryMeaning payload.entries)

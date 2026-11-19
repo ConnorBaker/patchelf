@@ -1,0 +1,54 @@
+/tmp/patchelf-reader-wp-release-wu8ieuvp/ReaderWp-kugtgcui/ReaderWp.lean:21:14: error: `grind` failed
+case grind
+file : Buffer
+order : ByteOrder
+elfHeader : HeaderValues Class.elf64
+programs : List (ProgramFields Class.elf64)
+payload : SharedDynamicFormat.Payload
+headerRead : runtimeHeader file = Except.ok (order, elfHeader)
+programsRead : readPrograms file order elfHeader = Except.ok programs
+payloadRead : SharedDynamicFormat.decode dynamicOwners file order programs = Except.ok payload
+a : String
+h : runtimeEntries file = Except.error a
+⊢ False
+[grind] Goal diagnostics
+  [facts] Asserted facts
+    [prop] runtimeHeader file = Except.ok (order, elfHeader)
+    [prop] readPrograms file order elfHeader = Except.ok programs
+    [prop] SharedDynamicFormat.decode dynamicOwners file order programs = Except.ok payload
+    [prop] runtimeEntries file = Except.error a
+  [eqc] Equivalence classes
+    [eqc] {runtimeEntries file, Except.error a}
+    [eqc] {runtimeHeader file, Except.ok (order, elfHeader)}
+    [eqc] {readPrograms file order elfHeader, Except.ok programs}
+    [eqc] {Except.ok payload, SharedDynamicFormat.decode dynamicOwners file order programs}
+/tmp/patchelf-reader-wp-release-wu8ieuvp/ReaderWp-kugtgcui/ReaderWp.lean:21:14: error: `grind` failed
+case grind
+file : Buffer
+order : ByteOrder
+elfHeader : HeaderValues Class.elf64
+programs : List (ProgramFields Class.elf64)
+payload : SharedDynamicFormat.Payload
+headerRead : runtimeHeader file = Except.ok (order, elfHeader)
+programsRead : readPrograms file order elfHeader = Except.ok programs
+payloadRead : SharedDynamicFormat.decode dynamicOwners file order programs = Except.ok payload
+a : List EntryMeaning
+h : runtimeEntries file = Except.ok a
+h_1 : ¬Except.ok a = Except.ok (List.map entryMeaning payload.entries)
+⊢ False
+[grind] Goal diagnostics
+  [facts] Asserted facts
+    [prop] runtimeHeader file = Except.ok (order, elfHeader)
+    [prop] readPrograms file order elfHeader = Except.ok programs
+    [prop] SharedDynamicFormat.decode dynamicOwners file order programs = Except.ok payload
+    [prop] runtimeEntries file = Except.ok a
+    [prop] ¬Except.ok a = Except.ok (List.map entryMeaning payload.entries)
+  [eqc] False propositions
+    [prop] Except.ok a = Except.ok (List.map entryMeaning payload.entries)
+  [eqc] Equivalence classes
+    [eqc] {runtimeEntries file, Except.ok a}
+    [eqc] {runtimeHeader file, Except.ok (order, elfHeader)}
+    [eqc] {readPrograms file order elfHeader, Except.ok programs}
+    [eqc] {Except.ok payload, SharedDynamicFormat.decode dynamicOwners file order programs}
+  [ematch] E-matching patterns
+    [thm] List.map_map: [@List.map #5 #4 #2 (@List.map #3 _ #1 #0)]
