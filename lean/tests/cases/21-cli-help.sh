@@ -1,33 +1,19 @@
 #!/bin/sh -e
-# CLI: --help and -h both print usage and exit 0.  The Lean port uses
-# subcommands (e.g. `patchelf set-rpath /a foo`) instead of flag-stacks,
-# so help lists subcommand names rather than --flag-name.
-
+# Top-level help explains the flag interface and leads to registered subcommands.
 cd "$(dirname "$0")/.."
-
 : "${PATCHELF_BIN:=$(pwd)/../.lake/build/bin/patchelf}"
-
 SCRATCH="scratch/21-cli-help"
 mkdir -p "$SCRATCH"
 
-"$PATCHELF_BIN" --help > "$SCRATCH/help" 2>&1
-"$PATCHELF_BIN" -h     > "$SCRATCH/h"    2>&1
-
-for f in "$SCRATCH/help" "$SCRATCH/h"; do
-  if ! grep -qi "usage" "$f"; then
-    echo "FAIL: $f didn't print usage" >&2
-    cat "$f" >&2
-    exit 1
-  fi
+"$PATCHELF_BIN" --help >"$SCRATCH/help" 2>&1
+"$PATCHELF_BIN" -h >"$SCRATCH/h" 2>&1
+cmp "$SCRATCH/help" "$SCRATCH/h"
+for flag in --set-rpath --add-rpath --print-needed --output; do
+  grep -q -- "$flag" "$SCRATCH/help"
 done
+grep -q 'patchelf help' "$SCRATCH/help"
 
-# Subcommands expected in the help text.
-for sub in set-rpath add-rpath shrink-rpath print-execstack \
-            print-os-abi set-soname add-needed validate; do
-  if ! grep -q -- "$sub" "$SCRATCH/help"; then
-    echo "FAIL: help missing $sub" >&2
-    exit 1
-  fi
+"$PATCHELF_BIN" help >"$SCRATCH/subcommands" 2>&1
+for sub in set-rpath add-rpath shrink-rpath print-execstack print-os-abi set-soname add-needed validate; do
+  grep -q -- "$sub" "$SCRATCH/subcommands"
 done
-
-echo "PASS: --help/-h print usage listing subcommands"

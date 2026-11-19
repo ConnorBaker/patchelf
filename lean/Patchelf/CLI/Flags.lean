@@ -213,7 +213,7 @@ def runFlags (args : List String) : IO UInt32 := do
   try
     if args.isEmpty then IO.eprint flagHelp; return (1 : UInt32)
     match ← parseFlagArgs args {} with
-    | .help => IO.eprint flagHelp
+    | .help => IO.eprint (flagHelp ++ "\nFor subcommand usage, run `patchelf help`.\n")
     | .version => IO.println flagVersion
     | .files a =>
       let debug := a.has "--debug" || (← IO.getEnv "PATCHELF_DEBUG").isSome

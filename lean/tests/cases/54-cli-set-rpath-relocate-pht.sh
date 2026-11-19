@@ -54,12 +54,33 @@ if [ -n "$original_rpath" ]; then
   export LD_LIBRARY_PATH
 fi
 
-# Set a new rpath.  Must exit 0 (validator-accepted output).
-if ! "$PATCHELF_BIN" set-rpath /new/rpath "$SCRATCH/ls" >"$SCRATCH/setrpath.out" 2>&1; then
-  echo "FAIL: set-rpath on relocatePht-class binary did not exit 0" >&2
-  cat "$SCRATCH/setrpath.out" >&2
-  exit 1
-fi
+# Short replacement may fit the existing pool. Compare the requested
+# meaning and actual program output without picking a placement strategy.
+check_request() {
+  request=$1
+  label=$2
+  cp "$FIXTURE" "$SCRATCH/ls"
+  chmod u+wx "$SCRATCH/ls"
+  "$PATCHELF_BIN" set-rpath "$request" "$SCRATCH/ls"
+  "$PATCHELF_BIN" parse "$SCRATCH/ls" >"$SCRATCH/$label.parse"
+  actual=$("$PATCHELF_BIN" print-rpath "$SCRATCH/ls")
+  if [ "$actual" != "$request" ]; then
+    echo "FAIL: $label RPATH readback differs from the request" >&2
+    exit 1
+  fi
+  if ! run_ls --version >"$SCRATCH/$label.out" 2>"$SCRATCH/$label.err"; then
+    echo "FAIL: $label output cannot run with the original dependencies" >&2
+    cat "$SCRATCH/$label.err" >&2
+    exit 1
+  fi
+  cmp "$SCRATCH/before.out" "$SCRATCH/$label.out"
+}
+check_request /new/rpath short
+
+# Start again from the original bytes with a value larger than the old slot.
+# This input and request specifically exercise program-table relocation.
+long_request="$original_rpath/$(printf '%04096d' 0)"
+check_request "$long_request" long
 
 # Output's phnum should be 15 (original 14 + 1 fresh PT_LOAD).
 after_phnum=$(LANG=C.UTF-8 od -An -j 56 -N 2 -tu2 --endian=little "$SCRATCH/ls" | tr -d ' ')
@@ -98,30 +119,4 @@ if not any(flags & 4 and off <= offset and offset + length <= off + size
     sys.exit("FAIL: no readable LOAD maps the complete table at the PT_PHDR address")
 PY_PHT
 
-# Reparse must succeed.
-if ! "$PATCHELF_BIN" parse "$SCRATCH/ls" >"$SCRATCH/parse.out" 2>&1; then
-  echo "FAIL: post-op reparse failed" >&2
-  cat "$SCRATCH/parse.out" >&2
-  exit 1
-fi
-
-# rpath should resolve to the new value.
-after=$("$PATCHELF_BIN" print-rpath "$SCRATCH/ls")
-if [ "$after" != "/new/rpath" ]; then
-  echo "FAIL: post-op rpath was '$after', expected '/new/rpath'" >&2
-  exit 1
-fi
-
-# Even a loader assertion can exit 127. Require the actual coreutils
-# program to start, finish, and identify itself as it did before the edit.
-if ! run_ls --version >"$SCRATCH/after.out" 2>"$SCRATCH/run.err"; then
-  echo "FAIL: modified ls could not run with its original dependencies" >&2
-  cat "$SCRATCH/run.err" >&2
-  exit 1
-fi
-if ! cmp -s "$SCRATCH/before.out" "$SCRATCH/after.out"; then
-  echo "FAIL: modified ls --version output changed" >&2
-  exit 1
-fi
-
-echo "PASS: --set-rpath on relocatePht-class binary used the relocate sub-case"
+echo "PASS: short and growing path requests retain loader-visible program behavior"
