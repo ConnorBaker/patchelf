@@ -1,0 +1,46 @@
+--- InsertionContext.lean
++++ FusedInsertionContext.lean
+@@ -1 +1,2 @@
+-import InsertionViews
++import ProjectedObservation
++import InsertionContext
+@@ -4 +5 @@
+-namespace ElfDenotation.InsertionContext
++namespace ElfDenotation.FusedInsertionContext
+@@ -6,21 +7 @@
+-open ObservedRemoval
+-
+-structure Watch where
+-  address : Nat
+-  size : Nat
+-  deriving DecidableEq
+-
+-/-- A source-elected adjacent allocated payload, rather than a chosen marker offset. -/
+-def watch (_source : Buffer) (before : Boundary _source) : Except String Watch := do
+-  let ending := before.image.layout.program.address.val + before.image.layout.program.memorySize.val
+-  let [row] := before.image.sections.rows.filter (fun row =>
+-    field row .kind == 1 && (field row .flags).testBit 1 &&
+-      field row .fileSize > 0 && field row .address == ending)
+-    | throw "unique adjacent allocated PROGBITS watch required"
+-  return ⟨field row .address, field row .fileSize⟩
+-
+-structure Observation where
+-  watched : ByteArray
+-  code : List InsertionViews.CodeRange
+-  pages : List (Nat × Nat × Nat × Nat)
+-  deriving DecidableEq
++open ObservedRemoval InsertionContext
+@@ -75 +56 @@
+-    let (pht,_,coherent) ← InsertionViews.pageView file image page image.programs.length
++    let (pht,coherent) ← ProjectedObservation.pageView file image page image.programs.length
+@@ -80 +61,9 @@
+-end ElfDenotation.InsertionContext
++theorem observe_fusion : InsertionContext.observe file doc elected = observe file doc elected := by
++  unfold InsertionContext.observe observe
++  simp_rw [← ProjectedObservation.pageView_fusion]
++  have elim {α β γ : Type} (x : Except String α) (f : α → β) (k : β → Except String γ) :
++      (Except.map f x >>= k) = (x >>= fun a => k (f a)) := by cases x <;> rfl
++  simp only [elim]
++  rfl
++
++end ElfDenotation.FusedInsertionContext

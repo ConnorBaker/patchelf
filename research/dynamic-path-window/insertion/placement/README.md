@@ -28,6 +28,8 @@ The converse distinction matters too. A synthetic source puts the named GOT word
 
 The source cost is substantial. The selected research sources grow by 1,136 physical Lean lines, with zero live retirement. The new theorem imports 146 project modules totaling 16,878 lines including proofs. The public CLI still imports 111 modules totaling 13,266 lines. These totals count source, including diagnostics and erased proofs where applicable. The result establishes a specification and a comparison point for a smaller realization. [Generated costs and verification](../reproduction.json).
 
+The public context’s PHT comparison also admits a smaller computation. On the original source it compares 392 program-header bytes at each of three page sizes. Computing those comparisons directly from the two file origins avoids materializing 86,016 rounded RX bytes per observation. A separate Lean theorem proves identical results and errors for the whole context caller on every input. [Proof, caller change, measurements and reproduction](comparison/projected-pages/README.md).
+
 ## Counterexamples and actual CLI results
 
 The original file has no spare DYNAMIC slot. A new control extends its existing writable mapping and RELRO backwards over zero padding, keeping the file offsets of the original objects and the upper segment boundaries. The source and the old writer's output both have successful public interpretations. With a 432-byte table, the old writer moves the 4 KiB RELRO start from 122880 to 118784, and the public comparison rejects. Keeping the entire table in the old prefix preserves the value 122880 and passes that same comparison. [Fixture generator](make-page-source.py) · [Replay identities and outcomes](controls.json)

@@ -1,0 +1,104 @@
+{
+  "baseline": "e7d8453da61bfd96293bdd1d1fcbb43b71a597cc",
+  "fixture_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+  "pht_bytes": 392,
+  "rounded_RX_bytes_by_page_size": {
+    "4096": 4096,
+    "16384": 16384,
+    "65536": 65536
+  },
+  "old_full_windows_per_context": 86016,
+  "scope": "Lean --run timing inside the process for 20 evaluations of the complete InsertionContext.observe on the same parsed fixture and elected watch. Includes its ordinary code, GOT, watch and permission observations; excludes source parsing and process startup.",
+  "ordered_trials": [
+    {
+      "mode": "old",
+      "repetitions": 20,
+      "digest": 1420,
+      "nanoseconds": 1178885831
+    },
+    {
+      "mode": "fused",
+      "repetitions": 20,
+      "digest": 1420,
+      "nanoseconds": 477950132
+    },
+    {
+      "mode": "fused",
+      "repetitions": 20,
+      "digest": 1420,
+      "nanoseconds": 479459889
+    },
+    {
+      "mode": "old",
+      "repetitions": 20,
+      "digest": 1420,
+      "nanoseconds": 1181859397
+    },
+    {
+      "mode": "old",
+      "repetitions": 20,
+      "digest": 1420,
+      "nanoseconds": 1179359129
+    },
+    {
+      "mode": "fused",
+      "repetitions": 20,
+      "digest": 1420,
+      "nanoseconds": 476628327
+    }
+  ],
+  "independent_pair": [
+    {
+      "mode": "old",
+      "repetitions": 20,
+      "digest": 1420,
+      "nanoseconds": 1180026912
+    },
+    {
+      "mode": "fused",
+      "repetitions": 20,
+      "digest": 1420,
+      "nanoseconds": 479238499
+    }
+  ],
+  "proofs": {
+    "pageView_fusion": {
+      "independent_compilation": "Against the consistent 185-module build",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "observe_fusion": {
+      "independent_compilation": "Against the consistent 185-module build",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  },
+  "sources": {
+    "ProjectedObservation.lean": "33116605b0e005722f6102efe3d7b2b32814fa9897b8e1df6ca11d50766aa9a3",
+    "RunObservation.lean": "1a145e07e5d02cee0dc81d291e587518b5e8c1f9e86e038a8a299487c20c926d",
+    "context-comparison.patch": "56b6b2e8c0fd1bd4aadaa29d4744ed0c959babbb5f39ac9950ff8d31d7a47bcd",
+    "FusedInsertionContext.lean": "56c8fcfd21fe35070ef7e085ff62d23488abfc2eb2a8aa8c251a90e50538d5e7"
+  },
+  "part_of_selected_185": false,
+  "comparison_source_cost": {
+    "ProjectedObservation": {
+      "physical": 88,
+      "nonblank": 79
+    },
+    "FusedInsertionContext": {
+      "physical": 69,
+      "nonblank": 65
+    },
+    "RunObservation": {
+      "physical": 19,
+      "nonblank": 18
+    }
+  },
+  "selected_source_retired": 0
+}
