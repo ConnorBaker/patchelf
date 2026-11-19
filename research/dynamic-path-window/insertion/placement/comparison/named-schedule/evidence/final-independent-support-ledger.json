@@ -1,0 +1,33 @@
+{
+  "files": {
+    "replay.py": {
+      "path": "/tmp/patchelf-named-independent-c915ryg8/replay.py",
+      "sha256": "63479645660e0bb095a548a9faaa3ec3885a95f37237653a2621c936de23994e",
+      "physical": 27,
+      "nonblank": 27,
+      "classification": "new independent verifier support"
+    },
+    "replay-typed-checked.py": {
+      "path": "/tmp/patchelf-named-independent-c915ryg8/replay-typed-checked.py",
+      "sha256": "4671a8b0af4a0affcc1f76e16393237161dc35b4c8e23d6faae136b1eca7fa11",
+      "physical": 23,
+      "nonblank": 23,
+      "classification": "modified independent typed CLI replay support"
+    },
+    "audit.py": {
+      "path": "/tmp/patchelf-named-independent-c915ryg8/audit.py",
+      "sha256": "ac02a6bf944ea20f2e58365359bd23510d03f16cbc3d6ee4459791922d6c0b85",
+      "physical": 21,
+      "nonblank": 21,
+      "classification": "new independent verifier support"
+    }
+  },
+  "total_physical": 71,
+  "total_nonblank": 71,
+  "notes": [
+    "replay.py27 is the SAME file as packaged replay-named.py; count source once, not twice.",
+    "Modified replay file is23physical; not a claim of23netnewlines.",
+    "Owner finite-control scripts54physical are separately enumerated in verification-support-cost.json.",
+    "Existing baseline support/builders are reused; no whole repository source-deletion claim."
+  ]
+}

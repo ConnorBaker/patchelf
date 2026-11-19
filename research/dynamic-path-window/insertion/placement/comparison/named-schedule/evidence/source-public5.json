@@ -1,0 +1,144 @@
+{
+  "status": "pass",
+  "cases": [
+    {
+      "case": "ordinary",
+      "module": "NamedAdmissionMain",
+      "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "request": {
+        "mode": "runpath",
+        "text": "xxxxxxxx",
+        "hex": "7878787878787878"
+      },
+      "exit": 0,
+      "stdout": "source-ok;pht=7;suffix=38;header=true;columns=true;accepts=true\n",
+      "stderr": ""
+    },
+    {
+      "case": "ordinary",
+      "module": "TypedRunInsertion",
+      "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "request": {
+        "mode": "runpath",
+        "text": "xxxxxxxx",
+        "hex": "7878787878787878"
+      },
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653"
+    },
+    {
+      "case": "stack-paddr",
+      "module": "NamedAdmissionMain",
+      "input_sha256": "282a9ce713f1bcbe91c149c1f7226cd4d034ff377ea1e89b8bb62abbbcc31cf0",
+      "request": {
+        "mode": "runpath",
+        "text": "xxxxxxxx",
+        "hex": "7878787878787878"
+      },
+      "exit": 0,
+      "stdout": "source-ok;pht=7;suffix=38;header=true;columns=true;accepts=true\n",
+      "stderr": ""
+    },
+    {
+      "case": "stack-paddr",
+      "module": "TypedRunInsertion",
+      "input_sha256": "282a9ce713f1bcbe91c149c1f7226cd4d034ff377ea1e89b8bb62abbbcc31cf0",
+      "request": {
+        "mode": "runpath",
+        "text": "xxxxxxxx",
+        "hex": "7878787878787878"
+      },
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "821b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e"
+    },
+    {
+      "case": "equal-dynamic-address",
+      "module": "NamedAdmissionMain",
+      "input_sha256": "1e0dd8c6cc611ee522b81630c801c9dddaf02039a4a39453469ab8e1b7a13e0c",
+      "request": {
+        "mode": "runpath",
+        "text": "xxxxxxxx",
+        "hex": "7878787878787878"
+      },
+      "exit": 0,
+      "stdout": "source-ok;pht=7;suffix=38;header=true;columns=true;accepts=true\n",
+      "stderr": ""
+    },
+    {
+      "case": "equal-dynamic-address",
+      "module": "TypedRunInsertion",
+      "input_sha256": "1e0dd8c6cc611ee522b81630c801c9dddaf02039a4a39453469ab8e1b7a13e0c",
+      "request": {
+        "mode": "runpath",
+        "text": "xxxxxxxx",
+        "hex": "7878787878787878"
+      },
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "f533058f9f895e6b09f405d3d81df5d5aefdc1b9b61a3991cfe8fb5798756ac2"
+    },
+    {
+      "case": "occupied",
+      "module": "NamedAdmissionMain",
+      "input_sha256": "a51a232b400cd6e96171b87580fe2b4b0d6ab5588eb13c871c8e9e6666d18a49",
+      "request": {
+        "mode": "runpath",
+        "text": "xxxxxxxx",
+        "hex": "7878787878787878"
+      },
+      "exit": 0,
+      "stdout": "error:unclaimed zero gaps unavailable\n",
+      "stderr": ""
+    },
+    {
+      "case": "occupied",
+      "module": "TypedRunInsertion",
+      "input_sha256": "a51a232b400cd6e96171b87580fe2b4b0d6ab5588eb13c871c8e9e6666d18a49",
+      "request": {
+        "mode": "runpath",
+        "text": "xxxxxxxx",
+        "hex": "7878787878787878"
+      },
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: unclaimed zero gaps unavailable\n"
+    },
+    {
+      "case": "got-header-entry",
+      "module": "NamedAdmissionMain",
+      "input_sha256": "e9ea97bbdb1b50d24e1b4a55a30693a6a16248a3ab571543e3b375350d34fad2",
+      "request": {
+        "mode": "runpath",
+        "text": "xxxxxxxx",
+        "hex": "7878787878787878"
+      },
+      "exit": 0,
+      "stdout": "source-ok;pht=7;suffix=38;header=false;columns=true;accepts=false\n",
+      "stderr": ""
+    },
+    {
+      "case": "got-header-entry",
+      "module": "TypedRunInsertion",
+      "input_sha256": "e9ea97bbdb1b50d24e1b4a55a30693a6a16248a3ab571543e3b375350d34fad2",
+      "request": {
+        "mode": "runpath",
+        "text": "xxxxxxxx",
+        "hex": "7878787878787878"
+      },
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "a3a4dcb27ba3b7ec35653ffc30d69ce6bb59876e16361135815575f25c6e6b54",
+      "source_entry": 130528,
+      "emitted_entry": 130080
+    }
+  ],
+  "source_checker_contract": "Source-only sourceAccepts maps pure finite masks over the SAME actual named schedule as emit. c+sourceAccepts=.oktrue proves actual raw construction/header/selectedDYNAMIC address. No target-success input.",
+  "public_distinction": "NormalTypedRunInsertion uses actual full existing certify. It accepts controlled e_entry alias that fails stronger HeaderMask; no universal acceptance equivalence or wholeABI claim.",
+  "limits": "Probe does not evaluate whole PlacementConditions; independent source placement evidence is separate. Finite acceptance is not general c=>sourceAccepts proof."
+}

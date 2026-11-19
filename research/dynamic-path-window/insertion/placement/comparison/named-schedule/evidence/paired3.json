@@ -1,0 +1,137 @@
+{
+  "status": "pass",
+  "cases": [
+    {
+      "name": "late-alias",
+      "source_sha256": "282a9ce713f1bcbe91c149c1f7226cd4d034ff377ea1e89b8bb62abbbcc31cf0",
+      "mode": "runpath",
+      "text": "xxxxxxxx",
+      "runs": [
+        {
+          "module": "ScalarRawMain",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha256": "821b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e"
+        },
+        {
+          "module": "TypedRawMain",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha256": "821b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e"
+        },
+        {
+          "module": "RunInsertion",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha256": "821b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e"
+        },
+        {
+          "module": "TypedRunInsertion",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha256": "821b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e"
+        }
+      ],
+      "observed": {
+        "stack_index": 5,
+        "paddr_offset": 368,
+        "source_paddr": 130528,
+        "target_paddr": 130080
+      }
+    },
+    {
+      "name": "mem-alias",
+      "source_sha256": "4c707aa5807bba967e4f015b8e638aad27107ac83ebc51d275d1e5f03951108e",
+      "mode": "runpath",
+      "text": "xxxxxxxx",
+      "runs": [
+        {
+          "module": "ScalarRawMain",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha256": "e1f9578da6363f637742fe52204f6b947d7cbaa32d67ebda2f9eee176f2d6231"
+        },
+        {
+          "module": "TypedRawMain",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha256": "e1f9578da6363f637742fe52204f6b947d7cbaa32d67ebda2f9eee176f2d6231"
+        },
+        {
+          "module": "RunInsertion",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha256": "e1f9578da6363f637742fe52204f6b947d7cbaa32d67ebda2f9eee176f2d6231"
+        },
+        {
+          "module": "TypedRunInsertion",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha256": "e1f9578da6363f637742fe52204f6b947d7cbaa32d67ebda2f9eee176f2d6231"
+        }
+      ],
+      "observed": {
+        "stack_index": 5,
+        "paddr_offset": 368,
+        "source_paddr": 0,
+        "target_paddr": 0
+      }
+    },
+    {
+      "name": "untouched-fields",
+      "source_sha256": "680dbbb3f7e4b714bfa7bb4d52e5ea1ec5c61858791c51b6d0cd3cedef51a7a0",
+      "mode": "runpath",
+      "text": "/example",
+      "runs": [
+        {
+          "module": "ScalarRawMain",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha256": "88585a47bc26cebb547a7f22d3baac8f79eff082df01800ca20b5cb1fbcfe280"
+        },
+        {
+          "module": "TypedRawMain",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha256": "88585a47bc26cebb547a7f22d3baac8f79eff082df01800ca20b5cb1fbcfe280"
+        },
+        {
+          "module": "RunInsertion",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha256": "88585a47bc26cebb547a7f22d3baac8f79eff082df01800ca20b5cb1fbcfe280"
+        },
+        {
+          "module": "TypedRunInsertion",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha256": "88585a47bc26cebb547a7f22d3baac8f79eff082df01800ca20b5cb1fbcfe280"
+        }
+      ],
+      "observed": {
+        "stack_index": 5,
+        "paddr_offset": 368,
+        "source_paddr": 18364758544493064720,
+        "target_paddr": 18364758544493064720
+      }
+    }
+  ],
+  "oracle_discrimination": {
+    "same_oracle_correct_digest_passes": true,
+    "changed_expected_digest": "021b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e",
+    "rejected": true
+  },
+  "scope": "actual raw constructor and literal public entrypoints separately; complete output byte equality only on these three inputs; late alias refutes final pure typed PHT row equality, not transient prefix equality"
+}

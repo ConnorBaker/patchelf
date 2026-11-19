@@ -1,0 +1,77 @@
+[
+  {
+    "name": "ordinary",
+    "file": "ordinary.elf",
+    "sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "request": {
+      "mode": "runpath",
+      "text": "xxxxxxxx",
+      "hex": "7878787878787878"
+    },
+    "probe_stdout": "source-ok;pht=7;suffix=38;header=true;columns=true;accepts=true\n",
+    "public_exit": 0,
+    "public_stdout": "",
+    "public_stderr": "",
+    "public_output_sha256": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653"
+  },
+  {
+    "name": "stack-paddr",
+    "file": "stack-paddr.elf",
+    "sha256": "282a9ce713f1bcbe91c149c1f7226cd4d034ff377ea1e89b8bb62abbbcc31cf0",
+    "request": {
+      "mode": "runpath",
+      "text": "xxxxxxxx",
+      "hex": "7878787878787878"
+    },
+    "probe_stdout": "source-ok;pht=7;suffix=38;header=true;columns=true;accepts=true\n",
+    "public_exit": 0,
+    "public_stdout": "",
+    "public_stderr": "",
+    "public_output_sha256": "821b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e"
+  },
+  {
+    "name": "equal-dynamic-address",
+    "file": "equal-dynamic-address.elf",
+    "sha256": "1e0dd8c6cc611ee522b81630c801c9dddaf02039a4a39453469ab8e1b7a13e0c",
+    "request": {
+      "mode": "runpath",
+      "text": "xxxxxxxx",
+      "hex": "7878787878787878"
+    },
+    "probe_stdout": "source-ok;pht=7;suffix=38;header=true;columns=true;accepts=true\n",
+    "public_exit": 0,
+    "public_stdout": "",
+    "public_stderr": "",
+    "public_output_sha256": "f533058f9f895e6b09f405d3d81df5d5aefdc1b9b61a3991cfe8fb5798756ac2"
+  },
+  {
+    "name": "occupied",
+    "file": "occupied.elf",
+    "sha256": "a51a232b400cd6e96171b87580fe2b4b0d6ab5588eb13c871c8e9e6666d18a49",
+    "request": {
+      "mode": "runpath",
+      "text": "xxxxxxxx",
+      "hex": "7878787878787878"
+    },
+    "probe_stdout": "error:unclaimed zero gaps unavailable\n",
+    "public_exit": 1,
+    "public_stdout": "",
+    "public_stderr": "uncaught exception: unclaimed zero gaps unavailable\n",
+    "public_output_sha256": null
+  },
+  {
+    "name": "got-header-entry",
+    "file": "got-header-entry.elf",
+    "sha256": "e9ea97bbdb1b50d24e1b4a55a30693a6a16248a3ab571543e3b375350d34fad2",
+    "request": {
+      "mode": "runpath",
+      "text": "xxxxxxxx",
+      "hex": "7878787878787878"
+    },
+    "probe_stdout": "source-ok;pht=7;suffix=38;header=false;columns=true;accepts=false\n",
+    "public_exit": 0,
+    "public_stdout": "",
+    "public_stderr": "",
+    "public_output_sha256": "a3a4dcb27ba3b7ec35653ffc30d69ce6bb59876e16361135815575f25c6e6b54"
+  }
+]

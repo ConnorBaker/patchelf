@@ -1,0 +1,185 @@
+{
+  "status": "pass",
+  "parent_git": "5030030a71414faa96766916c65c7e1bb8a46275",
+  "archive185_manifest_sha256": "048d1a3bb190efe2ed1aa97bc2a93ecd0eebb4bcfcc9a81c6458a17f042fd070",
+  "baseline_e49": {
+    "modules": 200,
+    "physical": 19872,
+    "nonblank": 18137,
+    "bindings": 12011,
+    "build": "/tmp/patchelf-named-independent-c915ryg8/successor-ui4uex5o",
+    "checked21": "/tmp/typed-checked-replay-m_7t7d1e/report.json",
+    "raw_public_pairs": "/tmp/typed-paired-replay-ffqrhj8j/report.json",
+    "source_public5": "/tmp/named-independent-replay-nkgkk9o9/report.json"
+  },
+  "primary_streamlined": {
+    "modules": 201,
+    "physical": 19934,
+    "nonblank": 18184,
+    "all_owned": 7623,
+    "original_transitive_bindings": 12123,
+    "fresh_actual_source_reverse": 17,
+    "source_transitive_identical_reused": 184,
+    "build": "/tmp/patchelf-named-independent-c915ryg8/successor-5_1zlgd8",
+    "input_manifest_sha256": "56237decfd6f8aa902eb243857e260919710e344c90bd5e4d433d89d497262d5",
+    "checked21": "/tmp/typed-checked-replay-_smby7wz/report.json",
+    "raw_public_pairs": "/tmp/typed-paired-replay-aoe05pt2/report.json",
+    "source_public5": "/tmp/named-independent-replay-qi_ilpm8/report.json"
+  },
+  "source_deltas_vs_named_baseline": [
+    {
+      "module": "CheckedGapInsertion",
+      "baseline": {
+        "physical": 116,
+        "nonblank": 102,
+        "sha256": "edb7d2976c5c1f5ea58f3e4377a276c1f7d30554b8d23fa565eb3dfbf9a82f91"
+      },
+      "candidate": {
+        "physical": 126,
+        "nonblank": 109,
+        "sha256": "54c71fe1078d64fe2eb91513cea496d767e01e4a7c1f2c94c252fe06ca21f849"
+      },
+      "delta_physical": 10,
+      "delta_nonblank": 7
+    },
+    {
+      "module": "CheckedWrapperEquations",
+      "baseline": {
+        "physical": 0,
+        "nonblank": 0
+      },
+      "candidate": {
+        "physical": 115,
+        "nonblank": 102,
+        "sha256": "ef0dd518d8129195b1ddc61189a155b6bd78f559ee04a4e1437f93774f1653a3"
+      },
+      "delta_physical": 115,
+      "delta_nonblank": 102
+    },
+    {
+      "module": "SelectedSuffix",
+      "baseline": {
+        "physical": 92,
+        "nonblank": 87,
+        "sha256": "1c61dc9dacd3ee87590a98b935e138bc78b52ef38d99c6ba5c924826c1a24f38"
+      },
+      "candidate": {
+        "physical": 75,
+        "nonblank": 70,
+        "sha256": "07de55028043da0641d01b8308a9261a50fecdbaa1408ab561b872f4acb2a5c7"
+      },
+      "delta_physical": -17,
+      "delta_nonblank": -17
+    },
+    {
+      "module": "SourceWriteMask",
+      "baseline": {
+        "physical": 54,
+        "nonblank": 46,
+        "sha256": "2bfdc42cf44b55fc4ba1344122c8c17ef7026c341bea556aee7eeaf20e3de32d"
+      },
+      "candidate": {
+        "physical": 44,
+        "nonblank": 36,
+        "sha256": "bfcbea1a428bb91d53d9681523d985f37cf568c91cd5ae3473fa926d9c194b7f"
+      },
+      "delta_physical": -10,
+      "delta_nonblank": -10
+    },
+    {
+      "module": "TypedGapInsertion",
+      "baseline": {
+        "physical": 132,
+        "nonblank": 123,
+        "sha256": "e49bd4a4a2b0cab6919999e9f920eede9784de398f123b81f015a6bbeed046c4"
+      },
+      "candidate": {
+        "physical": 96,
+        "nonblank": 88,
+        "sha256": "56e98144882977f575c453d3872615469c084bf05c231ff11a893faa48f9987c"
+      },
+      "delta_physical": -36,
+      "delta_nonblank": -35
+    }
+  ],
+  "matched_live_noncomparison_delta": {
+    "physical": -53,
+    "nonblank": -55
+  },
+  "new_comparison_evidence": {
+    "module": "CheckedWrapperEquations",
+    "physical": 115,
+    "nonblank": 102,
+    "purpose": "Six arbitrary-input rfl equations reference old scalar/named wrappers; separately charged evidence-only root."
+  },
+  "overlay_cost_scopes": {
+    "primary_overlays": {
+      "modules": [
+        "ActualSchedule",
+        "CheckedGapInsertion",
+        "GapProgramAction",
+        "NamedAdmissionMain",
+        "NamedScheduleSuccess",
+        "NamedSelectedAddress",
+        "SelectedSuffix",
+        "SourceWriteMask",
+        "StdFinalWriter",
+        "TypedDynamicElection",
+        "TypedGapInsertion",
+        "TypedProgramReadback",
+        "TypedRawMain",
+        "TypedRunInsertion",
+        "TypedSourceSuccess"
+      ],
+      "physical": 798,
+      "nonblank": 729,
+      "bytes": 48970,
+      "owned": 209
+    },
+    "diagnostic_overlays": {
+      "modules": [
+        "ScalarRawMain",
+        "CheckedWrapperEquations"
+      ],
+      "physical": 135,
+      "nonblank": 121,
+      "bytes": 8476,
+      "owned": 24
+    }
+  },
+  "omitted_old_research_route": [
+    "PrefixMaterialization",
+    "FirstSeventeenSupport",
+    "ConstructorPrefixBridge",
+    "TypedSelectedAddress",
+    "SourceSuffixMain"
+  ],
+  "omitted_external_diagnostics": [
+    "SourceProtection",
+    "PresealOwner",
+    "PresealProbe"
+  ],
+  "retirement_qualification": "Omitted modules remain preserved in prior204 and repository; this new proof route imports none of them. No production or old-source deletion/retirement credit. HeaderMask ownership moved to lower SourceWriteMask.",
+  "source_admission": "NamedSelectedAddress.sourceAccepts computes accepts over same scheduleWithReuse consumed by actual emission. PlacementConditions+sourceAccepts=.oktrue kernel-proves actual raw constructor success, actual target runtimeHeader and actual readPrograms sole DYNAMIC address. No target-success premise. Probe directly queries same bound schedule, no reconstruction/target argument.",
+  "limits": [
+    "Full existing Effect/public realize source-useful success or source-qualified protection is not proved for this new writer by this endpoint.",
+    "SourceAccepts does not establish wholePlacementConditions, and finite probe does not test it; independent sourceprofile evidence remains separate.",
+    "Headeralias source e9ea is normalpublicaccepted while sourceAcceptsfalse: actual e_entry130528 becomes130080. Stronger exact-header retention is a sufficient profile, not equivalence to old public acceptance or full ABI validity.",
+    "Late stackalias changes unelected GNU_STACK paddr; final whole puretypedPHT row equality remains false, prefix-only theorem distinct.",
+    "Primary652 remains selected. Optional436+badb geometry/contextual payload route is not imported or claimed here.",
+    "Shared-wrapper and sparse bounded reduction is not whole ELF architecture/concision acceptance. Source counts include erased proofs, not executable bytes."
+  ],
+  "portable": {
+    "package": "research/dynamic-path-window/insertion/placement/comparison/named-schedule",
+    "17_path_hash_audit": "/tmp/patchelf-named-independent-c915ryg8/package-path-audit.json",
+    "actual_small_smoke": "/tmp/typed-row-build-m387rbv5/successor-ngrww0kw/result.json",
+    "source_builder": "unchanged503 build.py/source-reverse.py explicit185parent+17overlays; --diagnostics includes comparisonproof+rawcontrol+admissionprobe",
+    "new_support_scripts": [
+      "/tmp/patchelf-named-independent-c915ryg8/replay.py",
+      "/tmp/patchelf-named-independent-c915ryg8/replay-typed-checked.py",
+      "/tmp/patchelf-named-independent-c915ryg8/audit.py"
+    ],
+    "reused_support": "replay-paired.py and build.py/source-reverse.py reused; new checked replay permits ONLY frozenCheckedGapInsertion54c parent source override.",
+    "no_secrets": "Only explicit environment allowlist used; no environment value snapshot captured."
+  }
+}
