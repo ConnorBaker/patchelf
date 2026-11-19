@@ -32,6 +32,7 @@ structure FlagFileState where
   bytes : ByteArray
   parsed : ParsedElf
   retained : Option OldSections.History
+  pathReads : Array PathProgramRead := #[]
 
 abbrev FlagRun := StateT FlagFileState IO
 
@@ -43,13 +44,14 @@ def flagStep (r : Except CliError RunResult) (edit : OldSections.Edit := .other)
   | .ok (.bytes bs) =>
     let prev ← get
     if bs == prev.bytes then return
+    let bs ← IO.ofExcept <| restorePathProgramReads prev.pathReads bs
     let pe ← IO.ofExcept <| (parse bs).mapError fun e => s!"parse failed: {repr e}"
     if let some history := prev.retained then
       let (restored, next) ← IO.ofExcept <|
         (OldSections.retain history edit prev.bytes bs prev.parsed.elf pe.elf).mapError CliError.message
       let parsed ← IO.ofExcept <| (parse restored).mapError fun e => s!"parse failed: {repr e}"
-      set (⟨restored, parsed, some next⟩ : FlagFileState)
-    else set (⟨bs, pe, none⟩ : FlagFileState)
+      set { prev with bytes := restored, parsed, retained := some next }
+    else set { prev with bytes := bs, parsed := pe }
 
 def flagDyn (opts : Options) (name : String)
     (f : (v : ValidElfFile) → v.dynamic.isSome → ValidElfFile) : FlagRun Unit := do
@@ -138,8 +140,7 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     let convert := if opts.forceRpath then runpath.isSome else rpath.isSome && runpath.isNone
     if convert || (!path.isEmpty || oldPath.isSome) && oldPath != some path.toUTF8 then
       let st ← get
-      flagStep (runDynOp opts "setRpath" st.parsed.elf fun v h =>
-        replacePath st.bytes st.parsed.elf v opts.forceRpath path h) .path
+      flagStep (replacePathResult opts st.bytes st.parsed.elf path) .path
   if a.has "--print-needed" then
     for lib in ← flagDynStrings (← get).parsed.elf .needed do flagLine lib
   let st ← get
@@ -160,7 +161,11 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
   if pe.elf.header.objType != 2 && pe.elf.header.objType != 3 then
     throw <| IO.userError "wrong ELF type"
   let retained := if a.has "--no-clobber-old-sections" then some [] else none
-  let (_, result) ← (flagRunActions a opts).run ⟨input, pe, retained⟩
+  let pathReads ← if (a.value "--set-rpath").isSome || (a.value "--add-rpath").isSome ||
+      a.has "--remove-rpath" || a.has "--shrink-rpath" then
+    IO.ofExcept (pathProgramReads input pe.elf)
+  else pure #[]
+  let (_, result) ← (flagRunActions a opts).run ⟨input, pe, retained, pathReads⟩
   let out := result.bytes
   if out != input then
     if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"

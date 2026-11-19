@@ -35,6 +35,13 @@ def hasSectionMapping (e : ElfFile) (s : Section) : Bool := Id.run do
       found := true
   return found
 
+/-- LOAD maps bytes and RELRO changes their permissions; stack permissions and
+    NULL have no file payload. Other nonempty program records may read bytes
+    independently of any section, including platform-specific segment types. -/
+def hasProgramPayload (p : ProgramHeader) : Bool :=
+  p.filesz.val > 0 &&
+    ![Layout.PhType.PT_NULL, .PT_LOAD, .PT_GNU_STACK, .PT_GNU_RELRO].contains p.type
+
 /-- Eligibility for editing one occupied string in the source pool. The fallback
     leaves the whole occurrence available to every string consumer. Unrecognized
     linked sections and version definitions currently require that fallback. -/
@@ -63,6 +70,10 @@ def exclusivePath? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) :
   guard (disjoint 0 Layout.ehdrSize &&
     disjoint e.header.phoff.val (e.phdrs.size * Layout.phdrSize) &&
     disjoint e.header.shoff.val (e.sections.size * Layout.shdrSize))
+  -- Nonempty file-backed program views can designate bytes that have no
+  -- corresponding section. LOAD maps the bytes, RELRO limits writes to its
+  -- memory range, and GNU_STACK sets stack permissions independently of them.
+  guard (e.phdrs.all fun p => !hasProgramPayload p || disjoint p.offset.val p.filesz.val)
   let lo := occurrenceStart v.dynstr.bytes start
   let hits := fun (n : Nat) => lo ≤ n && n ≤ endOff
   let sh := Decode.decodeShdr input (e.header.shoff.val + di * Layout.shdrSize)

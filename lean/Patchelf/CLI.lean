@@ -14,7 +14,7 @@ public import Patchelf.Elf.Ops.Execstack
 public import Patchelf.Elf.Ops.AddDebugTag
 public import Patchelf.Elf.Ops.NoDefaultLib
 public import Patchelf.Elf.Ops.AddNeeded
-public import Patchelf.Elf.Ops.ReplacePath
+public import Patchelf.Elf.PathProgramReads
 public import Patchelf.Elf.Ops.Soname
 public import Patchelf.Elf.Ops.RemoveRPath
 public import Patchelf.Elf.Ops.RemoveNeeded
@@ -372,13 +372,24 @@ def runSetExecstack : Parsed → IO UInt32 :=
 def runClearExecstack : Parsed → IO UInt32 :=
   noPreHandler fun _ _ tv => Patchelf.Elf.modifyExecstack tv .clear
 
-def runRemoveRpath : Parsed → IO UInt32 :=
-  dynHandler "removeRpath" fun _ _ tv h => Patchelf.Elf.removeRpath tv h
+def protectPathProgramReads (input : ByteArray) (e : ElfFile) (r : Except CliError RunResult) :
+    Except CliError RunResult := do
+  match ← r with
+  | .bytes out => return .bytes (← (Patchelf.Elf.retainPathProgramReads input e out).mapError .opPreconditionFailed)
+  | result => return result
+
+def replacePathResult (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
+    Except CliError RunResult :=
+  protectPathProgramReads input e <| runDynOp opts "setRpath" e fun tv h =>
+    Patchelf.Elf.replacePath input e tv opts.forceRpath path h
+
+def runRemoveRpath (p : Parsed) : IO UInt32 :=
+  runWithBytes p fun opts input pe => pure <| protectPathProgramReads input pe.elf <|
+    runDynOp opts "removeRpath" pe.elf Patchelf.Elf.removeRpath
 
 def runSetRpath (p : Parsed) : IO UInt32 :=
-  runWithBytes p fun opts input pe => pure <| runDynOp opts "setRpath" pe.elf fun tv h =>
-    Patchelf.Elf.replacePath input pe.elf tv opts.forceRpath
-      (p.positionalArg! "path" |>.as! String) h
+  runWithBytes p fun opts input pe => pure <| replacePathResult opts input pe.elf
+    (p.positionalArg! "path" |>.as! String)
 
 def runAddRpath (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe =>
@@ -393,8 +404,7 @@ def runAddRpath (p : Parsed) : IO UInt32 :=
           | some old => if old.isEmpty then newPath else old ++ ":" ++ newPath
           | none     => newPath
         else newPath
-      pure <| runDynOp opts "addRpath" e fun tv h =>
-        Patchelf.Elf.replacePath input e tv opts.forceRpath composed h
+      pure <| replacePathResult opts input e composed
 
 /-- Upstream keeps leading/interior empty components, but not the final empty one. -/
 def splitColonDelimited (s : String) : List String :=
@@ -454,8 +464,7 @@ def shrinkRpathResult (opts : Options) (input : ByteArray) (pe : ParsedElf)
     let allowedPrefixes := prefixes.map splitColonDelimited |>.getD []
     try
       let composed ← shrinkRpath old (Run.neededLibs e) e.header.machine allowedPrefixes
-      pure <| runDynOp opts "shrinkRpath" e fun tv h =>
-        Patchelf.Elf.replacePath input e tv opts.forceRpath composed h
+      pure <| replacePathResult opts input e composed
     catch err => pure (.error (.ioError err.toString))
 
 def runShrinkRpath (p : Parsed) : IO UInt32 :=
