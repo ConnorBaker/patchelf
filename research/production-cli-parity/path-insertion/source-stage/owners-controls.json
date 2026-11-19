@@ -1,0 +1,106 @@
+{
+  "source": {
+    "true": {
+      "hash": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "size": 67792,
+      "dynstr": 6,
+      "dynstr_address": 1896,
+      "tables": [
+        {
+          "section": 5,
+          "name": ".dynsym",
+          "offset": 696,
+          "size": 1200,
+          "stride": 24,
+          "sh_link": 6,
+          "st_shndx": {
+            "0": 48,
+            "11": 1,
+            "22": 1
+          }
+        }
+      ],
+      "shoff": 66064,
+      "shentsize": 64
+    },
+    "apt": {
+      "hash": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "size": 67752,
+      "dynstr": 6,
+      "dynstr_address": 2016,
+      "tables": [
+        {
+          "section": 5,
+          "name": ".dynsym",
+          "offset": 696,
+          "size": 1320,
+          "stride": 24,
+          "sh_link": 6,
+          "st_shndx": {
+            "0": 53,
+            "11": 1,
+            "23": 1
+          }
+        }
+      ],
+      "shoff": 65960,
+      "shentsize": 64
+    }
+  },
+  "cases": [
+    {
+      "file": "true",
+      "hash": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "mode": "admit",
+      "outcome": "ds=6 staged size=67793 unchanged"
+    },
+    {
+      "file": "apt",
+      "hash": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "mode": "admit",
+      "outcome": "ds=6 staged size=67753 unchanged"
+    },
+    {
+      "file": "section-owner",
+      "hash": "9d81d3b623cf42f8576b9e3ab873461f199256fb41a782d5d1cff2fcc3003174",
+      "mode": "admit",
+      "outcome": "uncaught exception: source symbol table is partial or refers to moved pool"
+    },
+    {
+      "file": "section-owner",
+      "hash": "9d81d3b623cf42f8576b9e3ab873461f199256fb41a782d5d1cff2fcc3003174",
+      "mode": "transport",
+      "outcome": "ds=6 changed bytes=[729]"
+    },
+    {
+      "file": "unhandled-owner",
+      "hash": "eae91b76596635b633f131380277436c4e63b9a99941a77bc37742f7ce242a00",
+      "mode": "admit",
+      "outcome": "uncaught exception: source symbol table is partial or refers to moved pool"
+    },
+    {
+      "file": "unhandled-owner",
+      "hash": "eae91b76596635b633f131380277436c4e63b9a99941a77bc37742f7ce242a00",
+      "mode": "transport",
+      "outcome": "uncaught exception: unhandled symbolic reference to moved storage"
+    },
+    {
+      "file": "partial-table",
+      "hash": "becfc0e0c8b2c3be85e18227992cc8d7ffc99449fef9ca2f19795a4e03211580",
+      "mode": "admit",
+      "outcome": "uncaught exception: source symbol table is partial or refers to moved pool"
+    },
+    {
+      "file": "partial-table",
+      "hash": "becfc0e0c8b2c3be85e18227992cc8d7ffc99449fef9ca2f19795a4e03211580",
+      "mode": "transport",
+      "outcome": "uncaught exception: partial symbol table"
+    },
+    {
+      "file": "wrong-declared-stride",
+      "hash": "3a124a9bafd482228a0ea5c36838c0b01ef73d625308cb72024c778eb416358a",
+      "mode": "admit",
+      "outcome": "ds=6 staged size=67793 unchanged"
+    }
+  ]
+}
