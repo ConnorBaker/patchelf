@@ -20,7 +20,11 @@ def View.backing (v : View) (bs : ByteArray) (va size : Nat) : Except String Spa
   let mut origins := #[]
   for i in [:v.segments.size] do
     let p := v.format.field bs v.format.program (v.phBase i)
-    if p .kind == 1 && va ≥ p .address && va+size ≤ p .address+min (p .fileSize) (p .memorySize) then
+    if p .kind != 1 then continue
+    let covered := va ≥ p .address && va+size ≤ p .address+min (p .fileSize) (p .memorySize)
+    if (Span.mk va size).overlaps ⟨p .address,p .memorySize⟩ then
+      need covered "partial or zero-fill LOAD backing"
+    if covered then
       let file : Span := ⟨p .offset+va-p .address,size⟩
       need (file.within bs.size) "LOAD file backing ends outside the file"
       origins := origins.push file
