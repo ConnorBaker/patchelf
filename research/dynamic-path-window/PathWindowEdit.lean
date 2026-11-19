@@ -1,7 +1,7 @@
-import ExtentPath
+import SharedWire
 import FixedRootRemoval
 open ElfDenotation Growth Growth.FormatSpec ScalarDescriptionProbe LocalRoles RoleCore SharedFormat SharedDocument
-open NameOnly.RuntimeCore ScheduleAudit ScheduleMaterialization DirectMetadata SharedDefinitionProbe
+open NameOnly.RuntimeCore ScheduleAudit ScheduleMaterialization SharedDefinitionProbe
 namespace PathWindowEdit
 
 private def staticSymbols (source : Buffer) (before : DirectBoundary.Boundary source) := do

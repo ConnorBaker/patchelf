@@ -415,5 +415,201 @@
     "live_rows": 26,
     "dynamic_bytes": 432,
     "raw_example_present": false
+  },
+  "empty_span": {
+    "input": "de9094c0b8981bbb33ac1e8ee5a8ce86a3d9f9e5b36486252e7008b9739173a5",
+    "source_mutation": "From the pinned original, section 22 (.comment) sh_offset=1729 and sh_size=0. All existing program headers unchanged.",
+    "original_gap_policy": "reject: unclaimed zero gaps unavailable",
+    "revised_source_conditions": true,
+    "actual_checked_roundtrip": "60690c270ad5bc2d5c420860e46f497c2459a98c0db6f4e0ad778ed9518df322",
+    "proof": "GapInsertion.apart_iff, intersection contains no byte"
+  },
+  "code_claims_program_header": {
+    "input": "29c7d2f900b6dc1829668f3b1a03603ae077c6cc4226521ea8252141d9d5d60e",
+    "raw_output": "1d97d30103d855f2efb9e1232bf89d2eb4e6eea4b9cb3f2f12c2ba671158835b",
+    "mutation": "Section 22 becomes SHF_ALLOC|SHF_EXECINSTR PROGBITS at address/file offset 64, size 56, covering the first program header. The existing code sections and all program headers remain as on the original.",
+    "source_conditions": true,
+    "public_accepted": false,
+    "ordered": true,
+    "needs": true,
+    "definitions": true,
+    "role_queries": true,
+    "file_size": true,
+    "watched_payload": true,
+    "page_context": true,
+    "declared_code": false
+  },
+  "pool_cost_controls": {
+    "original_pool_size": 107,
+    "set_to_existing_needed_text_shared": 114,
+    "set_to_empty": 108,
+    "scope": "The existing prefix-plus-request packing policy, not a lower bound over path realizations."
+  },
+  "standalone_remove_on_inserted": {
+    "input": "14ed6d1ce4c33f48ed9c0afe6dfe567b3cbb21ec07835fa9b951132ac3beb24e",
+    "request": [
+      "remove",
+      ""
+    ],
+    "exit": 1,
+    "diagnostic": "unique adjacent allocated PROGBITS watch required",
+    "reason": "Fresh election on intermediate file; the composed round trip instead carries the original 64-byte watch."
+  },
+  "single_file_gnu_replays": [
+    {
+      "case": "upstream",
+      "allQueryCertificate": true,
+      "negativeRoleMapRejected": true,
+      "newCount": 9,
+      "newGNUValid": true,
+      "newSectionIndices": [
+        0,
+        5,
+        16,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7
+      ],
+      "oldCount": 9,
+      "oldGNUValid": true,
+      "oldSectionIndices": [
+        0,
+        9,
+        20,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11
+      ],
+      "queryReplay": true,
+      "rawOrdinalContextDistinguishes": true,
+      "rawSymbolEquality": false,
+      "roleSymbolEquality": true,
+      "sampleQueries": 10
+    },
+    {
+      "case": "earlier_three_root",
+      "allQueryCertificate": true,
+      "negativeRoleMapRejected": true,
+      "newCount": 9,
+      "newGNUValid": true,
+      "newSectionIndices": [
+        0,
+        9,
+        20,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11
+      ],
+      "oldCount": 9,
+      "oldGNUValid": true,
+      "oldSectionIndices": [
+        0,
+        9,
+        20,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11
+      ],
+      "queryReplay": true,
+      "rawOrdinalContextDistinguishes": false,
+      "rawSymbolEquality": true,
+      "roleSymbolEquality": true,
+      "sampleQueries": 10
+    },
+    {
+      "case": "corrected",
+      "allQueryCertificate": true,
+      "negativeRoleMapRejected": true,
+      "newCount": 9,
+      "newGNUValid": true,
+      "newSectionIndices": [
+        0,
+        9,
+        20,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11
+      ],
+      "oldCount": 9,
+      "oldGNUValid": true,
+      "oldSectionIndices": [
+        0,
+        9,
+        20,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11
+      ],
+      "queryReplay": true,
+      "rawOrdinalContextDistinguishes": false,
+      "rawSymbolEquality": true,
+      "roleSymbolEquality": true,
+      "sampleQueries": 10
+    },
+    {
+      "case": "shrunk",
+      "allQueryCertificate": true,
+      "negativeRoleMapRejected": true,
+      "newCount": 9,
+      "newGNUValid": true,
+      "newSectionIndices": [
+        0,
+        9,
+        20,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11
+      ],
+      "oldCount": 9,
+      "oldGNUValid": true,
+      "oldSectionIndices": [
+        0,
+        9,
+        20,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11
+      ],
+      "queryReplay": true,
+      "rawOrdinalContextDistinguishes": false,
+      "rawSymbolEquality": true,
+      "roleSymbolEquality": true,
+      "sampleQueries": 10
+    }
+  ],
+  "scalar_frame": {
+    "original": "sourceConditions=true rawSuccess=true watchVA=130944 watchOffset=65408 watchSize=64 scalarCompatible=true emittedSame=true codeCompatible=true codeSame=true equalOverlap=none",
+    "watch-is-got": "sourceConditions=true rawSuccess=true watchVA=130944 watchOffset=65408 watchSize=64 scalarCompatible=false emittedSame=false codeCompatible=true codeSame=true equalOverlap=offset:65410,accepted:true,same:true",
+    "code-header": "sourceConditions=true rawSuccess=true watchVA=130944 watchOffset=65408 watchSize=64 scalarCompatible=true emittedSame=true codeCompatible=false codeSame=false equalOverlap=none"
+  },
+  "upstream_revision_check": {
+    "utc": "2026-11-19T04:28:31Z",
+    "url": "https://github.com/NixOS/patchelf.git",
+    "ref": "refs/heads/master",
+    "oid": "2b4b49d36b62690860414dd127f567be4f1f3208"
   }
 }

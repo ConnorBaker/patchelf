@@ -1,0 +1,120 @@
+--- a/CheckedGapInsertion.lean
++++ b/CheckedGapInsertion.lean
+@@ -13,12 +13,75 @@
+-structure Effect (before : Boundary src) (after : Boundary dst)
+-    (request : Option (RequestedEffects.PathMode × Text)) (watch : InsertionContext.Watch) : Prop where
+-  ordered : entries after.image = DirectSpecification.pathMeaning request (entries before.image)
+-  needs : before.image.versions.map SharedFormat.Versions.NeedRecord.meaning =
+-    after.image.versions.map SharedFormat.Versions.NeedRecord.meaning
+-  definitions : before.definitions.map SelectedVersionDefinitions.meaning =
+-    after.definitions.map SelectedVersionDefinitions.meaning
+-  lookup : GNURoleQuery.certificate before.hash after.hash (GNURoleQuery.roles before.image)
+-    (GNURoleQuery.roles after.image) = true
+-  size : src.size = dst.size
+-  retained : ∃ v, InsertionContext.observe src before watch = .ok v ∧
+-    InsertionContext.observe dst after watch = .ok v
++abbrev GNUView := List GNURoleQuery.RoleMeaning × UInt32
++
++/-- Same finite GNU validity used by certificate, followed by its query denotation. -/
++def gnuMeaning (obs : SelectedHash.Observation) (roles : GNURoleQuery.Roles) : Except String GNUView :=
++  match obs.gnu with
++  | none => .error "selected GNU table required"
++  | some payload =>
++    if SymbolHash.SourceGNUValid (SelectedHash.gnuTable obs.symbols.length payload)
++        (SelectedHash.names obs.symbols) then
++      .ok (obs.symbols.map (GNURoleQuery.meaning roles obs.order),payload.header.first)
++    else .error "selected GNU table invalid"
++
++theorem gnuMeaning_certificate (old : gnuMeaning left oldRoles = .ok value)
++    (new : gnuMeaning right newRoles = .ok value) :
++    GNURoleQuery.certificate left right oldRoles newRoles = true := by
++  cases a : left.gnu with
++  | none => simp [gnuMeaning,a] at old
++  | some x =>
++    cases b : right.gnu with
++    | none => simp [gnuMeaning,b] at new
++    | some y =>
++      by_cases vx : SymbolHash.SourceGNUValid (SelectedHash.gnuTable left.symbols.length x)
++          (SelectedHash.names left.symbols)
++      · by_cases vy : SymbolHash.SourceGNUValid (SelectedHash.gnuTable right.symbols.length y)
++            (SelectedHash.names right.symbols)
++        · simp only [gnuMeaning,a,ite_eq_left vx,Except.ok.injEq] at old
++          simp only [gnuMeaning,b,ite_eq_left vy,Except.ok.injEq] at new
++          have same := old.trans new.symm
++          have symbols := congrArg Prod.fst same
++          have first := congrArg Prod.snd same
++          simp_all [GNURoleQuery.certificate]
++        · simp [gnuMeaning,b,vy] at new
++      · simp [gnuMeaning,a,vx] at old
++
++structure View where
++  ordered : List DirectSpecification.EntryMeaning
++  needs : List LocalRoles.VersionNeed.Need
++  definitions : List SelectedVersionDefinitions.Meaning
++  gnu : GNUView
++  size : Nat
++  context : InsertionContext.Observation
++  deriving DecidableEq
++
++/-- Actual validated interpretation; no expected target or placement supplied. -/
++def meaning (before : Boundary source) (watch : InsertionContext.Watch) : Except String View := do
++  let context ← InsertionContext.observe source before watch
++  let gnu ← gnuMeaning before.hash (GNURoleQuery.roles before.image)
++  return ⟨entries before.image,before.image.versions.map SharedFormat.Versions.NeedRecord.meaning,
++    before.definitions.map SelectedVersionDefinitions.meaning,gnu,source.size,context⟩
++
++def applyRequest (request : Option (RequestedEffects.PathMode × Text)) (old : View) : View :=
++  {old with ordered := DirectSpecification.pathMeaning request old.ordered}
++
++theorem meaning_fields (read : meaning before watch = .ok value) :
++    value.ordered = entries before.image ∧
++    gnuMeaning before.hash (GNURoleQuery.roles before.image) = .ok value.gnu := by
++  cases c : InsertionContext.observe _ before watch with
++  | error e => simp [meaning,c,Bind.bind,Except.bind] at read
++  | ok context =>
++    cases g : gnuMeaning before.hash (GNURoleQuery.roles before.image) with
++    | error e => simp [meaning,c,g,Bind.bind,Except.bind] at read
++    | ok gnu =>
++      simp [meaning,c,g,Bind.bind,Except.bind] at read
++      cases read
++      exact ⟨rfl,rfl⟩
++
++def Effect (before : Boundary src) (after : Boundary dst)
++    (request : Option (RequestedEffects.PathMode × Text)) (watch : InsertionContext.Watch) : Prop :=
++  ∃ old, meaning before watch = .ok old ∧ meaning after watch = .ok (applyRequest request old)
++
++theorem Effect.ordered (effect : Effect before after request watch) :
++    entries after.image = DirectSpecification.pathMeaning request (entries before.image) := by
++  obtain ⟨value,old,new⟩ := effect
++  rw [← (meaning_fields new).1]
++  exact congrArg (DirectSpecification.pathMeaning request) (meaning_fields old).1
+@@ -29,2 +92,4 @@
+-    SelectedHash.gnuQuery after.hash (GNURoleQuery.context (GNURoleQuery.roles after.image) predicate) query :=
+-  GNURoleQuery.all_actual_queries effect.lookup predicate query
++    SelectedHash.gnuQuery after.hash (GNURoleQuery.context (GNURoleQuery.roles after.image) predicate) query := by
++  obtain ⟨value,old,new⟩ := effect
++  exact GNURoleQuery.all_actual_queries
++    (gnuMeaning_certificate (meaning_fields old).2 (meaning_fields new).2) predicate query
+@@ -33,15 +98,7 @@
+-    (request : Option (RequestedEffects.PathMode × Text)) (watch : InsertionContext.Watch) : Except String (PLift (Effect before after request watch)) := do
+-  let old ← MonadAttach.attach (InsertionContext.observe src before watch)
+-  let new ← MonadAttach.attach (InsertionContext.observe dst after watch)
+-  if h : entries after.image = DirectSpecification.pathMeaning request (entries before.image) ∧
+-      before.image.versions.map SharedFormat.Versions.NeedRecord.meaning =
+-        after.image.versions.map SharedFormat.Versions.NeedRecord.meaning ∧
+-      before.definitions.map SelectedVersionDefinitions.meaning =
+-        after.definitions.map SelectedVersionDefinitions.meaning ∧
+-      GNURoleQuery.certificate before.hash after.hash (GNURoleQuery.roles before.image)
+-        (GNURoleQuery.roles after.image) = true ∧ src.size = dst.size ∧ old.val = new.val then
+-    return ⟨by
+-      obtain ⟨ordered,needs,defs,lookup,size,same⟩ := h
+-      exact ⟨ordered,needs,defs,lookup,size,old.val,old.property,
+-        same ▸ new.property⟩⟩
+-  else throw "changed ordered request, version records, GNU lookup, file size or elected context"
++    (request : Option (RequestedEffects.PathMode × Text)) (watch : InsertionContext.Watch) :
++    Except String (PLift (Effect before after request watch)) := do
++  let old ← MonadAttach.attach (meaning before watch)
++  let new ← MonadAttach.attach (meaning after watch)
++  if same : new.val = applyRequest request old.val then
++    return ⟨old.val,old.property,same ▸ new.property⟩
++  else throw "changed requested meaning or retained observation"

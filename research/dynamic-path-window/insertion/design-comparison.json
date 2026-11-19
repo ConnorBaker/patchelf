@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "pairwise": {
+      "checked": {
+        "physical": 94,
+        "nonblank": 86,
+        "sha256": "b39331b1ee7bf9f49b376a48ddaaa4bee40449e6e339a906747d29527bc00972"
+      },
+      "gnu": {
+        "physical": 113,
+        "nonblank": 106,
+        "sha256": "6b22b7977afe4134ede98a23e6cf19f5a6ab6a991e10bf0b35d1bf4d477b75e9"
+      },
+      "both_physical": 207
+    },
+    "view_over_pairwise": {
+      "checked": {
+        "physical": 151,
+        "nonblank": 135,
+        "sha256": "cee13c5a5508afb19b1bd88729e56a472b2f9c960f3eb516c2ba4b31c0dc735b"
+      },
+      "gnu": {
+        "physical": 113,
+        "nonblank": 106,
+        "sha256": "6b22b7977afe4134ede98a23e6cf19f5a6ab6a991e10bf0b35d1bf4d477b75e9"
+      },
+      "both_physical": 264
+    },
+    "one_file_query_denotation": {
+      "checked": {
+        "physical": 104,
+        "nonblank": 92,
+        "sha256": "998a172413b4ade9d8fdf75f178d0470363f87b0c4499c4694a90bbbc30232d9"
+      },
+      "gnu": {
+        "physical": 105,
+        "nonblank": 93,
+        "sha256": "b92831267ec72047a545e6a946ab20728c91eb612cd0df27403ad42fe371af81"
+      },
+      "both_physical": 209
+    }
+  },
+  "old_reference": "b9175e8",
+  "rejected_patch": "paired-view.patch (apply to CheckedGapInsertion.lean from old_reference)",
+  "selected_result": "one_file_query_denotation",
+  "same_public_cases": 9,
+  "frame_cost": {
+    "before": 159,
+    "after": 273
+  },
+  "final_full": {
+    "modules": 131,
+    "transitive_bindings": 5162,
+    "physical": 15458
+  },
+  "independent_optional_diagnostics": {
+    "modules": 130,
+    "transitive_bindings": 5221,
+    "scope": "not included in CLI closure or production"
+  },
+  "historical_rejected_kernel_reduction": {
+    "measured_rss_kib": 6976456,
+    "elapsed_approx_s": 33,
+    "result": "Only a first-byte lemma established. Terminated before header/constructor acceptance; buffered output did not identify active theorem."
+  }
+}

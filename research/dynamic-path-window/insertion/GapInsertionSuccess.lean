@@ -1,6 +1,7 @@
 import GapInsertion
 import PathDynamicLaws
 import RootReadbackLaws
+import TLSMapping
 namespace ElfDenotation.GapInsertion
 open Growth Growth.FormatSpec ScalarDescriptionProbe LocalRoles RoleCore SharedFormat SharedDocument
 open NameOnly.RuntimeCore ScheduleAudit ScheduleMaterialization DirectMetadata SharedDefinitionProbe UsefulConstruction
@@ -72,9 +73,28 @@ coordinates and sizes below are computed from the source and requested meaning. 
       (requestedDynamicSize before mode path), pair.2 < 2^64 ∧ pair.1+8 ≤ source.size
 
 
-theorem construct_success
+private theorem mapM_member {input : List α} {output : List β} {f : α → Except String β}
+    (built : input.mapM f = .ok output) (member : value ∈ output) :
+    ∃ item ∈ input, f item = .ok value := by
+  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp member
+  have facts := List.forall₂_iff_get.mp (List.mapM_eq_ok_iff_forall₂.mp built)
+  have bound : i < input.length := by omega
+  exact ⟨input[i], List.getElem_mem bound, by simpa using facts.2 i bound hi⟩
+
+/-- Source-only byte compatibility on every mapped span elected by the caller.
+This is sufficient for this realization, not necessary for all role assignments. -/
+theorem construct_payload
     (conditions : SourceConditions source before mode path rx rw relro dyn ri wi li di sym got sectionSym poolSectionSym) :
-    ∃ target, construct source before mode path = .ok target := by
+    ∃ target, construct source before mode path = .ok target ∧
+      ∀ (observed : Nat → Prop),
+        (∀ point, observed point → ∃ p ∈ before.image.programs,
+          p.offset.val ≤ point ∧ point < p.offset.val+p.fileSize.val) →
+        (∀ pair ∈ patches before.image rx rw relro ri wi li di sym got sectionSym poolSectionSym
+          (rx.offset.val+rx.fileSize.val) (rx.address.val+rx.fileSize.val) (requestedPoolSize before mode path)
+          (rw.offset.val-requestedDynamicSize before mode path) (rw.address.val-requestedDynamicSize before mode path)
+          (requestedDynamicSize before mode path), ∀ i : Fin 8, observed (pair.1+i.val) →
+            (scalar64 before.image.order).symm (UInt64.ofNat pair.2) i = source.byte (pair.1+i.val)) →
+        ∀ point, point < source.size → observed point → target.byte point = source.byte point := by
   have oldWidth : before.image.dynamic.pool.size < 256^8 := by
     have width := conditions.poolSizeWidth
     dsimp only [requestedPoolSize] at width
@@ -151,9 +171,103 @@ theorem construct_success
         wireDemand source.size off 8 ((scalar64 before.image.order).symm (UInt64.ofNat value)))
     let rows ← rowDemands source.size before.image.order (dynamic .elf64) dynOff component.wireRows
     let pool ← wireDemand source.size poolOff poolSize (fun i => prepared.val.pool.bytes[i.val])
-    pure (eagerBuffer (fields++rows++[pool]) (fun i => source.byte i.val))) = .ok target
+    pure (eagerBuffer (fields++rows++[pool]) (fun i => source.byte i.val))) = .ok target ∧ _
   simp only [rendered,conditions.rootSites,conditions.poolSite,Except.bind,Bind.bind]
   rw [show assignments.mapM _ = .ok fields from fieldsEq]
   simp only [rowsEq,poolEq,Pure.pure,Except.pure]
-  exact ⟨_,rfl⟩
+  refine ⟨_, rfl, ?_⟩
+  intro observed covered scalars point old elected
+  obtain ⟨program, member, lo, hi⟩ := covered point elected
+  have windows := List.all_eq_true.mp conditions.fileWindows program member
+  simp only [Bool.and_eq_true] at windows
+  have poolApart : point < poolOff ∨ poolOff+poolSize ≤ point := by
+    have separated := windows.1
+    simp only [apart, decide_eq_true_eq] at separated
+    dsimp only [poolOff, poolSize]
+    rw [poolSizeEq]
+    omega
+  have dynApart : point < dynOff ∨ dynOff+dynSize ≤ point := by
+    have separated := windows.2
+    simp only [apart, decide_eq_true_eq] at separated
+    dsimp only [dynOff, dynSize]
+    rw [dynSizeEq]
+    omega
+  rw [eagerBuffer_eq]
+  suffices frame : applyAssignments
+      (fields++rows++[⟨poolSize,⟨poolOff,poolFits⟩,fun i => prepared.val.pool.bytes[i.val]⟩])
+      (fun i => source.byte i.val) ⟨point,old⟩ = source.byte point by
+    simpa only [Buffer.byte,old,↓reduceDIte] using frame
+  apply RowAgreement.protected_byte
+  intro write written j atPoint
+  have index := congrArg Fin.val atPoint
+  dsimp only [Field.index] at index
+  simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at written
+  rcases written with (written | written) | same
+  · obtain ⟨⟨off,value⟩, sourceMember, built⟩ := mapM_member fieldsEq written
+    have bounds := conditions.scalarResources (off,value) (by
+      simpa only [assignments,poolOff,poolVA,poolSize,dynOff,dynVA,dynSize,poolSizeEq,dynSizeEq] using sourceMember)
+    simp only [require,bounds.1,Bind.bind,Except.bind,wireDemand,bounds.2,↓reduceDIte] at built
+    cases built
+    have sourceMember' := sourceMember
+    simp only [assignments,poolOff,poolVA,poolSize,dynOff,dynVA,dynSize,poolSizeEq,dynSizeEq] at sourceMember'
+    have hit := scalars (off,value) sourceMember' j (by simpa only [← index] using elected)
+    simpa only [index] using hit
+  · have metadata := (List.mapM_eq_ok_iff_forall₂.mp rowsEq).imp
+      (fun _ _ built => row_fields built)
+    have span := (rows_separate component.wireRows rows metadata).2 write written
+    have bound := j.isLt
+    rw [count] at span
+    change _ ∧ _ ≤ dynOff+(prepared.val.dynamicPlans.length+1)*16 ∧ _ at span
+    dsimp only [dynSize] at dynApart
+    omega
+  · subst write
+    change poolOff+j.val = point at index
+    have bound : j.val < poolSize := j.isLt
+    omega
+
+theorem construct_success
+    (conditions : SourceConditions source before mode path rx rw relro dyn ri wi li di sym got sectionSym poolSectionSym) :
+    ∃ target, construct source before mode path = .ok target := by
+  obtain ⟨target, built, _⟩ := construct_payload conditions
+  exact ⟨target, built⟩
+
+/-- Finite source check; overlapping scalar writes need equal bytes, not disjoint ranges. -/
+def scalarCompatible (source : Buffer) (order : ByteOrder) (fields : List (Nat × Nat))
+    (offset width : Nat) : Bool :=
+  fields.all fun (off,value) => (List.finRange 8).all fun i =>
+    if offset ≤ off+i.val ∧ off+i.val < offset+width then
+      (scalar64 order).symm (UInt64.ofNat value) i == source.byte (off+i.val)
+    else true
+
+theorem construct_extent
+    (conditions : SourceConditions source before mode path rx rw relro dyn ri wi li di sym got sectionSym poolSectionSym)
+    (extent : Extent source before.image.programs)
+    (accepted : scalarCompatible source before.image.order
+      (patches before.image rx rw relro ri wi li di sym got sectionSym poolSectionSym
+        (rx.offset.val+rx.fileSize.val) (rx.address.val+rx.fileSize.val) (requestedPoolSize before mode path)
+        (rw.offset.val-requestedDynamicSize before mode path) (rw.address.val-requestedDynamicSize before mode path)
+        (requestedDynamicSize before mode path)) extent.offset extent.size = true) :
+    ∃ target, construct source before mode path = .ok target ∧
+      ∀ i : Fin extent.size, target.byte (extent.offset+i.val) = source.byte (extent.offset+i.val) := by
+  obtain ⟨target,built,frame⟩ := construct_payload conditions
+  obtain ⟨selected,selectedEq,offsetEq⟩ := TLSMapping.extent_selected extent
+  have selectedMem : selected ∈ before.image.programs.filter
+      (SharedLoadGeometry.candidate extent.address extent.size) := by rw [selectedEq]; simp
+  obtain ⟨member,selectedFacts⟩ := List.mem_filter.mp selectedMem
+  simp only [SharedLoadGeometry.candidate,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq] at selectedFacts
+  refine ⟨target,built,?_⟩
+  intro i
+  apply frame (fun point => extent.offset ≤ point ∧ point < extent.offset+extent.size)
+  · intro point supported
+    exact ⟨selected,member,by omega,by omega⟩
+  · intro pair pairMem j supported
+    have checked := List.all_eq_true.mp
+      (List.all_eq_true.mp accepted pair pairMem) j (List.mem_finRange j)
+    simpa [supported] using checked
+  · have := extent.fits
+    have := i.isLt
+    omega
+  · have := i.isLt
+    exact ⟨by omega,by omega⟩
+
 end ElfDenotation.GapInsertion

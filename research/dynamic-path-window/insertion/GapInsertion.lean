@@ -1,11 +1,22 @@
 import PathWindowEdit
+import PathPreparation
 import SharedRealization
 namespace ElfDenotation.GapInsertion
 open Growth Growth.FormatSpec ScalarDescriptionProbe LocalRoles RoleCore SharedFormat SharedDocument
-open NameOnly.RuntimeCore ScheduleAudit ScheduleMaterialization DirectMetadata SharedDefinitionProbe
+open NameOnly.RuntimeCore ScheduleAudit ScheduleMaterialization SharedDefinitionProbe
 
 private def field := SectionVersions.field
-def apart (a n b m : Nat) : Bool := a+n ≤ b || b+m ≤ a
+def apart (a n b m : Nat) : Bool := decide (min (a+n) (b+m) ≤ max a b)
+
+/-- Half-open spans are disjoint exactly when no byte belongs to both, including empty spans. -/
+theorem apart_iff : apart a n b m = true ↔ ¬ ∃ i : Nat, a ≤ i ∧ i < a+n ∧ b ≤ i ∧ i < b+m := by
+  simp only [apart, decide_eq_true_eq]
+  constructor
+  · rintro h ⟨i, ha, he, hb, hf⟩
+    omega
+  · intro h
+    by_contra! overlap
+    exact h ⟨max a b, by omega, by omega, by omega, by omega⟩
 
 /-- Explicit narrow policy: unused zero bytes, outside all file-backed sections and PHT/SHT. -/
 def freeGap (source : Buffer) (image : Image) (off size : Nat) : Bool :=

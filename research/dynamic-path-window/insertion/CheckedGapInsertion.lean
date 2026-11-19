@@ -10,41 +10,51 @@ def entries (im : SharedDocument.Image) :=
   (DirectSpecification.entriesMeaning im).map fun e =>
     if e.tag == 6 || e.tag == 0x6ffffef5 then {e with scalar := 0} else e
 
-structure Effect (before : Boundary src) (after : Boundary dst)
-    (request : Option (RequestedEffects.PathMode × Text)) (watch : InsertionContext.Watch) : Prop where
-  ordered : entries after.image = DirectSpecification.pathMeaning request (entries before.image)
-  needs : before.image.versions.map SharedFormat.Versions.NeedRecord.meaning =
-    after.image.versions.map SharedFormat.Versions.NeedRecord.meaning
-  definitions : before.definitions.map SelectedVersionDefinitions.meaning =
-    after.definitions.map SelectedVersionDefinitions.meaning
-  lookup : GNURoleQuery.certificate before.hash after.hash (GNURoleQuery.roles before.image)
-    (GNURoleQuery.roles after.image) = true
-  size : src.size = dst.size
-  retained : ∃ v, InsertionContext.observe src before watch = .ok v ∧
-    InsertionContext.observe dst after watch = .ok v
+structure View where
+  ordered : List DirectSpecification.EntryMeaning
+  needs : List LocalRoles.VersionNeed.Need
+  definitions : List SelectedVersionDefinitions.Meaning
+  gnu : GNURoleQuery.View
+  size : Nat
+  context : InsertionContext.Observation
+  deriving DecidableEq
 
-theorem Effect.allQueries (effect : Effect before after request watch)
-    (predicate : Nat → GNURoleQuery.RoleMeaning → Bool) (query : List UInt8) :
-    SelectedHash.gnuQuery before.hash (GNURoleQuery.context (GNURoleQuery.roles before.image) predicate) query =
-    SelectedHash.gnuQuery after.hash (GNURoleQuery.context (GNURoleQuery.roles after.image) predicate) query :=
-  GNURoleQuery.all_actual_queries effect.lookup predicate query
+/-- The actual executable interpretation returns its query law by construction. -/
+def meaning (before : Boundary source) (watch : InsertionContext.Watch) : Except String
+    {view : View // view.ordered = entries before.image ∧
+      GNURoleQuery.Answers before.hash (GNURoleQuery.roles before.image) view.gnu} := do
+  let context ← InsertionContext.observe source before watch
+  let gnu ← GNURoleQuery.observe before.hash (GNURoleQuery.roles before.image)
+  return ⟨⟨entries before.image,before.image.versions.map SharedFormat.Versions.NeedRecord.meaning,
+    before.definitions.map SelectedVersionDefinitions.meaning,gnu.val,source.size,context⟩,rfl,gnu.property⟩
+
+def applyRequest (request : Option (RequestedEffects.PathMode × Text)) (old : View) : View :=
+  {old with ordered := DirectSpecification.pathMeaning request old.ordered}
+
+def Effect (before : Boundary src) (after : Boundary dst)
+    (request : Option (RequestedEffects.PathMode × Text)) (watch : InsertionContext.Watch) : Prop :=
+  ∃ old new, meaning before watch = .ok old ∧ meaning after watch = .ok new ∧
+    new.val = applyRequest request old.val
+
+theorem Effect.ordered (effect : Effect before after request watch) :
+    entries after.image = DirectSpecification.pathMeaning request (entries before.image) := by
+  obtain ⟨old,new,_,_,same⟩ := effect
+  simpa only [applyRequest,old.property.1,new.property.1] using congrArg View.ordered same
+
+theorem Effect.allQueries (effect : Effect before after request watch) :
+    GNURoleQuery.Agreement before.hash after.hash (GNURoleQuery.roles before.image) (GNURoleQuery.roles after.image) := by
+  obtain ⟨old,new,_,_,same⟩ := effect
+  have gnu := congrArg View.gnu same
+  exact GNURoleQuery.Answers.trans old.property.2 new.property.2 (by simpa only [applyRequest] using gnu.symm)
 
 def certify (before : Boundary src) (after : Boundary dst)
-    (request : Option (RequestedEffects.PathMode × Text)) (watch : InsertionContext.Watch) : Except String (PLift (Effect before after request watch)) := do
-  let old ← MonadAttach.attach (InsertionContext.observe src before watch)
-  let new ← MonadAttach.attach (InsertionContext.observe dst after watch)
-  if h : entries after.image = DirectSpecification.pathMeaning request (entries before.image) ∧
-      before.image.versions.map SharedFormat.Versions.NeedRecord.meaning =
-        after.image.versions.map SharedFormat.Versions.NeedRecord.meaning ∧
-      before.definitions.map SelectedVersionDefinitions.meaning =
-        after.definitions.map SelectedVersionDefinitions.meaning ∧
-      GNURoleQuery.certificate before.hash after.hash (GNURoleQuery.roles before.image)
-        (GNURoleQuery.roles after.image) = true ∧ src.size = dst.size ∧ old.val = new.val then
-    return ⟨by
-      obtain ⟨ordered,needs,defs,lookup,size,same⟩ := h
-      exact ⟨ordered,needs,defs,lookup,size,old.val,old.property,
-        same ▸ new.property⟩⟩
-  else throw "changed ordered request, version records, GNU lookup, file size or elected context"
+    (request : Option (RequestedEffects.PathMode × Text)) (watch : InsertionContext.Watch) :
+    Except String (PLift (Effect before after request watch)) := do
+  let old ← MonadAttach.attach (meaning before watch)
+  let new ← MonadAttach.attach (meaning after watch)
+  if same : new.val.val = applyRequest request old.val.val then
+    return ⟨old.val,new.val,old.property,new.property,same⟩
+  else throw "changed requested meaning or retained observation"
 
 /-- Reuse the actual parsed middle boundary; each operation uses the SAME certifier. -/
 def step (before : Boundary src) (request : Option (RequestedEffects.PathMode × Text))

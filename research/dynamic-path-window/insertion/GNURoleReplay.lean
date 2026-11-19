@@ -29,14 +29,14 @@ def main (files : List String) : IO Unit := do
       let newRoles := roles target
       let normalized := old.symbols.map (meaning oldRoles old.order) ==
         fresh.symbols.map (meaning newRoles fresh.order)
-      let check := certificate old fresh oldRoles newRoles
+      let check := (comparison old fresh oldRoles newRoles).toOption.isSome
       let queries := (((List.range old.symbols.length).map (names old.symbols)).eraseDups ++
         [[],[255],[47,110,111,45,115,117,99,104,45,115,121,109,98,111,108]])
       let eligibleAll : Nat → RoleMeaning → Bool := fun _ _ => true
       let replay := queries.all fun q => decide
         (checkedGNU old (context oldRoles eligibleAll) q =
          checkedGNU fresh (context newRoles eligibleAll) q)
-      let invalidRoles := certificate old fresh oldRoles (fun i => 999 :: newRoles i)
+      let invalidRoles := (comparison old fresh oldRoles (fun i => 999 :: newRoles i)).toOption.isSome
       let rawContext : Context := fun order _ symbol => sectionIndex order symbol == 11
       let rawDistinction := queries.any fun q => decide
         (gnuQuery old rawContext q ≠ gnuQuery fresh rawContext q)

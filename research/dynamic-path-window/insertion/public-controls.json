@@ -1,57 +1,92 @@
-{
-  "base": {
-    "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
-    "request": [
-      "runpath",
-      "/example"
-    ],
+[
+  {
+    "input": "original",
+    "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "action": "runpath",
+    "text": "/example",
+    "output": "14ed6d1ce4c33f48ed9c0afe6dfe567b3cbb21ec07835fa9b951132ac3beb24e",
     "exit": 0,
     "diagnostic": "",
-    "bytes": 71216,
-    "sha256": "14ed6d1ce4c33f48ed9c0afe6dfe567b3cbb21ec07835fa9b951132ac3beb24e"
+    "seconds": 1.4394185720011592
   },
-  "interned": {
-    "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
-    "request": [
-      "runpath",
-      "shared"
-    ],
+  {
+    "input": "original",
+    "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "action": "roundtrip",
+    "text": "/example",
+    "output": "ce3e247aa6c83117e1b43f0bf13e759f70e96f758cbb87f19805e16ef2a230ac",
     "exit": 0,
     "diagnostic": "",
-    "bytes": 71216,
-    "sha256": "92e89542b0aed9cd2b74f48fcc56fc869f3bff84ee2f5eddcf4fed5e025c1795"
+    "seconds": 1.633887032046914
   },
-  "empty": {
-    "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
-    "request": [
-      "runpath",
-      ""
-    ],
+  {
+    "input": "original",
+    "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "action": "rpath",
+    "text": "/new",
+    "output": "214932df389d9f52d530c4cd4c350568e83b54e2501ec890088dbcdef72c5d41",
     "exit": 0,
     "diagnostic": "",
-    "bytes": 71216,
-    "sha256": "c7b1b35fde2d4722d619512d8d41de454864d6badb3bb5ee980f4731c8528eb4"
+    "seconds": 1.371107454993762
   },
-  "rpath": {
-    "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
-    "request": [
-      "rpath",
-      "/new"
-    ],
+  {
+    "input": "original",
+    "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "action": "runpath",
+    "text": "",
+    "output": "c7b1b35fde2d4722d619512d8d41de454864d6badb3bb5ee980f4731c8528eb4",
     "exit": 0,
     "diagnostic": "",
-    "bytes": 71216,
-    "sha256": "214932df389d9f52d530c4cd4c350568e83b54e2501ec890088dbcdef72c5d41"
+    "seconds": 1.3424252509139478
   },
-  "occupied": {
-    "source_sha256": "a51a232b400cd6e96171b87580fe2b4b0d6ab5588eb13c871c8e9e6666d18a49",
-    "request": [
-      "runpath",
-      "/example"
-    ],
+  {
+    "input": "original",
+    "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "action": "runpath",
+    "text": "shared",
+    "output": "92e89542b0aed9cd2b74f48fcc56fc869f3bff84ee2f5eddcf4fed5e025c1795",
+    "exit": 0,
+    "diagnostic": "",
+    "seconds": 1.3886176589876413
+  },
+  {
+    "input": "empty-section",
+    "input_sha256": "de9094c0b8981bbb33ac1e8ee5a8ce86a3d9f9e5b36486252e7008b9739173a5",
+    "action": "roundtrip",
+    "text": "/example",
+    "output": "60690c270ad5bc2d5c420860e46f497c2459a98c0db6f4e0ad778ed9518df322",
+    "exit": 0,
+    "diagnostic": "",
+    "seconds": 1.5845596650615335
+  },
+  {
+    "input": "occupied",
+    "input_sha256": "a51a232b400cd6e96171b87580fe2b4b0d6ab5588eb13c871c8e9e6666d18a49",
+    "action": "runpath",
+    "text": "/example",
+    "output": null,
     "exit": 1,
     "diagnostic": "uncaught exception: unclaimed zero gaps unavailable",
-    "bytes": null,
-    "sha256": null
+    "seconds": 1.1969300609780475
+  },
+  {
+    "input": "watch-is-got",
+    "input_sha256": "25d251b318e806f769fa4e9c9a1d3dacf9ef8f9f02df2d9ff60e8b99cc06f09f",
+    "action": "runpath",
+    "text": "/example",
+    "output": null,
+    "exit": 1,
+    "diagnostic": "uncaught exception: changed requested meaning or retained observation",
+    "seconds": 1.3937232811003923
+  },
+  {
+    "input": "code-header",
+    "input_sha256": "29c7d2f900b6dc1829668f3b1a03603ae077c6cc4226521ea8252141d9d5d60e",
+    "action": "runpath",
+    "text": "/example",
+    "output": null,
+    "exit": 1,
+    "diagnostic": "uncaught exception: changed requested meaning or retained observation",
+    "seconds": 1.3838245619554073
   }
-}
+]

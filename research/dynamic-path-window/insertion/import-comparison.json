@@ -1,0 +1,39 @@
+{
+  "old": {
+    "modules": 122,
+    "physical": 14227,
+    "nonblank": 12813,
+    "source_pins": {
+      "RunInsertion": "30b3404399437eff96e6e1fa7dd1d3b9c284516bba6f85113990a69440a3a0d2",
+      "CheckedGapInsertion": "b39331b1ee7bf9f49b376a48ddaaa4bee40449e6e339a906747d29527bc00972",
+      "GapInsertion": "f2e7acef3484e0c66b071014cd88000ce1ef222b9987c658547db14448ad427d",
+      "PathWindowEdit": "eeff5a355f12a7fa13fa63395e757f903f84e61de51a617b295f805164196f27"
+    }
+  },
+  "new": {
+    "modules": 110,
+    "physical": 13144,
+    "nonblank": 11818,
+    "source_pins": {
+      "RunInsertion": "30b3404399437eff96e6e1fa7dd1d3b9c284516bba6f85113990a69440a3a0d2",
+      "CheckedGapInsertion": "b39331b1ee7bf9f49b376a48ddaaa4bee40449e6e339a906747d29527bc00972",
+      "GapInsertion": "77d16f0d687181a018a8945634ef1db86019b4d344b4ebfd60e9d19dff7d99ee",
+      "PathWindowEdit": "c0817bc093cb2709a8bfa6c11df4f22ba22379f7bf767e2a1463bbcba55b3d3d"
+    }
+  },
+  "removed_from_caller": [
+    "DirectMetadata",
+    "DirectOperation",
+    "ExtentEffect",
+    "ExtentPath",
+    "NeededApplicability",
+    "PoolPlacement",
+    "SharedCacheProfile",
+    "SharedNoteGrammar",
+    "ShtSizeSupport",
+    "SourceConditions",
+    "SourceFootprints",
+    "UsefulExistingPath"
+  ],
+  "scope": "Whole transitive source of same public RunInsertion and CheckedGapInsertion, including proofs. Shared wire/preparation imports replace unrelated historical ExtentPath import. Modules remain available to other clients."
+}

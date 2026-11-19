@@ -28,86 +28,78 @@ def roles (image : SharedDocument.Image) (index : Nat) : List Nat :=
        SectionVersions.field row .flags,SectionVersions.field row .fileSize]
   | _,_ => [1,index]
 
-/-- Finite actual-observation certificate. It is independent of query and predicate. -/
-def certificate (left right : Observation) (oldRoles newRoles : Roles) : Bool :=
-  match left.gnu,right.gnu with
-  | some old,some new => decide (
-    left.symbols.map (meaning oldRoles left.order) = right.symbols.map (meaning newRoles right.order) ∧
-    old.header.first = new.header.first ∧
-    SymbolHash.SourceGNUValid (gnuTable left.symbols.length old) (names left.symbols) ∧
-    SymbolHash.SourceGNUValid (gnuTable right.symbols.length new) (names right.symbols))
-  | _,_ => false
+structure View where
+  symbols : List RoleMeaning
+  first : Nat
+  deriving DecidableEq
 
-/-- ALL byte-string queries, and ALL predicates on the declared role-aware observation. -/
-theorem all_queries (checked : certificate left right oldRoles newRoles = true)
-    (predicate : Nat → RoleMeaning → Bool) (query : List UInt8) :
-    checkedGNU left (context oldRoles predicate) query =
-      checkedGNU right (context newRoles predicate) query := by
-  cases oldGNU : left.gnu with
-  | none => simp [certificate,oldGNU] at checked
-  | some old =>
-    cases newGNU : right.gnu with
-    | none => simp [certificate,oldGNU,newGNU] at checked
-    | some new =>
-      simp only [certificate,oldGNU,newGNU] at checked
-      have facts := of_decide_eq_true (show decide _ = true from checked)
-      obtain ⟨symbols,first,oldValid,newValid⟩ := facts
-      have nameLists := congrArg (fun xs : List RoleMeaning => xs.map Prod.fst) symbols
-      simp only [List.map_map] at nameLists
-      have namesEq : names left.symbols = names right.symbols := by
-        funext i
-        have selected := congrArg (fun xs => xs[i]?) nameLists
-        simp only [List.getElem?_map] at selected
-        unfold names
-        cases old : left.symbols[i]? with
-        | none => cases fresh : right.symbols[i]? <;> simp_all [meaning]
-        | some x =>
-          cases fresh : right.symbols[i]? with
-          | none => simp_all [meaning]
-          | some y =>
-            have nameEq : x.1 = y.1 := by simpa [old,fresh,meaning] using selected
-            rcases x with ⟨xn,xr⟩
-            rcases y with ⟨yn,yr⟩
-            dsimp at nameEq
-            cases nameEq
-            cases xn <;> rfl
-      have count := congrArg List.length symbols
-      simp only [List.length_map] at count
-      rw [checkedGNU_complete left _ _ oldGNU oldValid,checkedGNU_complete right _ _ newGNU newValid]
-      rw [count,first,namesEq]
-      congr 3
-      funext i
-      have selected := congrArg (fun xs => xs[i]?) symbols
-      simp only [List.getElem?_map] at selected
-      have eligibleEq : eligible left (context oldRoles predicate) i =
-          eligible right (context newRoles predicate) i := by
-        change (left.symbols[i]?).any (fun m => predicate i (meaning oldRoles left.order m)) =
-          (right.symbols[i]?).any (fun m => predicate i (meaning newRoles right.order m))
-        simpa only [Option.any_map,Function.comp_def] using congrArg (fun x => x.any (predicate i)) selected
-      rw [eligibleEq]
-private theorem query_checked {ctx : Context} {query : List UInt8} (present : obs.gnu = some payload)
-    (valid : SymbolHash.SourceGNUValid (gnuTable obs.symbols.length payload) (names obs.symbols)) :
-    gnuQuery obs ctx query = match checkedGNU obs ctx query with
-      | .ok (some indices) => some (.ok indices)
-      | .ok none => none
-      | .error error => some (.error error) := by
-  simp only [gnuQuery,checkedGNU,present,SymbolHash.checkSourceGNU,valid,↓reduceDIte,
-    Bind.bind,Except.bind,Pure.pure,Except.pure,Option.map_some]
-  cases (gnuTable obs.symbols.length payload).lookup (names obs.symbols) (eligible obs ctx) query <;> rfl
+def nameAt (symbols : List RoleMeaning) (i : Nat) : List UInt8 :=
+  match symbols[i]? with
+  | some (.named text,_) => text.val
+  | _ => []
 
-/-- The same certificate also covers the actual unchecked GNU lookup observer. -/
-theorem all_actual_queries (checked : certificate left right oldRoles newRoles = true)
-    (predicate : Nat → RoleMeaning → Bool) (query : List UInt8) :
-    gnuQuery left (context oldRoles predicate) query =
-      gnuQuery right (context newRoles predicate) query := by
-  cases oldGNU : left.gnu with
-  | none => simp [certificate,oldGNU] at checked
-  | some old =>
-    cases newGNU : right.gnu with
-    | none => simp [certificate,oldGNU,newGNU] at checked
-    | some new =>
-      have facts := checked
-      simp only [certificate,oldGNU,newGNU] at facts
-      obtain ⟨_,_,oldValid,newValid⟩ := of_decide_eq_true facts
-      rw [query_checked oldGNU oldValid,query_checked newGNU newValid,all_queries checked predicate query]
+def query (view : View) (predicate : Nat → RoleMeaning → Bool) (text : List UInt8) : List Nat :=
+  (List.range view.symbols.length).filter fun i => view.first ≤ i &&
+    nameAt view.symbols i == text && (view.symbols[i]?).any (predicate i)
+
+/-- Observable answers to BOTH existing executable lookup interfaces. -/
+def Answers (obs : Observation) (selectedRoles : Roles) (view : View) : Prop :=
+  ∀ predicate text,
+    checkedGNU obs (context selectedRoles predicate) text = .ok (some (query view predicate text)) ∧
+    gnuQuery obs (context selectedRoles predicate) text = some (.ok (query view predicate text))
+
+abbrev Agreement (left right : Observation) (oldRoles newRoles : Roles) : Prop :=
+  ∀ predicate text,
+    checkedGNU left (context oldRoles predicate) text = checkedGNU right (context newRoles predicate) text ∧
+    gnuQuery left (context oldRoles predicate) text = gnuQuery right (context newRoles predicate) text
+
+theorem Answers.trans (old : Answers left oldRoles a) (new : Answers right newRoles b)
+    (same : a = b) : Agreement left right oldRoles newRoles := by
+  cases same
+  intro predicate text
+  exact ⟨(old predicate text).1.trans (new predicate text).1.symm,
+    (old predicate text).2.trans (new predicate text).2.symm⟩
+
+/-- One validated table denotes its actual queries, independently of another file. -/
+theorem actual_query (selectedRoles : Roles) (present : obs.gnu = some payload)
+    (valid : SymbolHash.SourceGNUValid (gnuTable obs.symbols.length payload) (names obs.symbols))
+    : Answers obs selectedRoles ⟨obs.symbols.map (meaning selectedRoles obs.order),payload.header.first.toNat⟩ := by
+  intro predicate text
+  have result : ((List.range obs.symbols.length).filter fun i => payload.header.first.toNat ≤ i &&
+      names obs.symbols i == text && eligible obs (context selectedRoles predicate) i) =
+      query ⟨obs.symbols.map (meaning selectedRoles obs.order),payload.header.first.toNat⟩ predicate text := by
+    simp only [query,List.length_map]
+    apply List.filter_congr
+    intro i hi
+    have nameEq : nameAt (obs.symbols.map (meaning selectedRoles obs.order)) i = names obs.symbols i := by
+      simp only [nameAt,names,List.getElem?_map]
+      cases h : obs.symbols[i]? with
+      | none => rfl
+      | some s => rcases s with ⟨name,rest⟩; cases name <;> rfl
+    rw [nameEq]
+    simp only [eligible,List.getElem?_map,Option.any_map]
+    rfl
+  constructor
+  · rw [checkedGNU_complete obs _ _ present valid,result]
+  · simp only [gnuQuery,present,Option.map_some]
+    rw [valid.lookup_complete]
+    exact congrArg (fun xs => some (Except.ok xs : Except String (List Nat))) result
+
+def observe (obs : Observation) (selectedRoles : Roles) : Except String
+    {view : View // Answers obs selectedRoles view} :=
+  match present : obs.gnu with
+  | none => .error "selected GNU table required"
+  | some payload =>
+    if valid : SymbolHash.SourceGNUValid (gnuTable obs.symbols.length payload) (names obs.symbols) then
+      .ok ⟨⟨obs.symbols.map (meaning selectedRoles obs.order),payload.header.first.toNat⟩,
+        actual_query selectedRoles present valid⟩
+    else .error "selected GNU table invalid"
+/-- Actual diagnostic adapter; no duplicate pairwise validity or query proof. -/
+def comparison (left right : Observation) (oldRoles newRoles : Roles) :
+    Except String (PLift (Agreement left right oldRoles newRoles)) := do
+  let old ← observe left oldRoles
+  let new ← observe right newRoles
+  if same : old.val = new.val then
+    return ⟨Answers.trans old.property new.property same⟩
+  else throw "GNU query meanings differ"
 end ElfDenotation.GNURoleQuery

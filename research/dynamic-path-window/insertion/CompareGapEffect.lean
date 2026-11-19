@@ -13,7 +13,7 @@ def main (args : List String) : IO Unit := do
     let dst ← GapInsertion.construct src a .runpath path
     let b ← readBoundary dst
     let new ← InsertionContext.observe dst b w
-    let gn := GNURoleQuery.certificate a.hash b.hash (GNURoleQuery.roles a.image) (GNURoleQuery.roles b.image)
+    let gn := (GNURoleQuery.comparison a.hash b.hash (GNURoleQuery.roles a.image) (GNURoleQuery.roles b.image)).toOption.isSome
     let ord := CheckedGapInsertion.entries b.image ==
       DirectSpecification.pathMeaning (some (.runpath,path)) (CheckedGapInsertion.entries a.image)
     return (dst,[s!"watch address {w.address} size {w.size} equal {old.watched == new.watched}",
