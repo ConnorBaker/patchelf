@@ -22,7 +22,7 @@ def putDynamicRow (opts : Options) (input : ByteArray) (e : ElfFile) (idx : Opti
       return .bytes (Encoder.splice input (dyn.offset.val + i * Layout.dynEntrySize) row.write)
   let outRows := idx.elim (#[row] ++ rows) fun i => rows.set! i row
   let target := Adapter.applyOpt e e.dynamicIdx (some outRows) .dynamic
-  return .bytes (encodeWith opts.pageSize (Adapter.applyOpt target e.dynstrIdx pool .strtab))
+  return .bytes (encodeEditWith opts.pageSize e (Adapter.applyOpt target e.dynstrIdx pool .strtab))
 
 /-- Multiple RPATH/RUNPATH occurrences retain their positions. Upstream's
 conversion elects the last RUNPATH if present. A growing replacement can also
@@ -62,7 +62,7 @@ def replaceMultiplePaths (opts : Options) (input : ByteArray) (e : ElfFile) (pat
   let rows := rows.mapIdx fun n d =>
     if n == i then { tag, value := dest.toUInt64 }
     else if replaceOther && also == some n then { d with value := dest.toUInt64 } else d
-  let e := Adapter.applyOpt e e.dynamicIdx (some rows) .dynamic
-  return .bytes (encodeWith opts.pageSize (Adapter.applyOpt e e.dynstrIdx (some pool) .strtab))
+  let target := Adapter.applyOpt e e.dynamicIdx (some rows) .dynamic
+  return .bytes (encodeEditWith opts.pageSize e (Adapter.applyOpt target e.dynstrIdx (some pool) .strtab))
 
 end Patchelf.CLI

@@ -7,7 +7,7 @@ module
 public import Patchelf.Log
 public import Patchelf.Elf.StackPlacement
 public import Patchelf.Elf.FileTrailer
-public import Patchelf.Elf.Encoder
+public import Patchelf.Elf.PoolGrowth
 public import Patchelf.Elf.Validate
 public import Patchelf.Elf.Adapter
 public import Patchelf.Elf.Ops.OsAbi
@@ -157,7 +157,7 @@ def runDynOp (opts : Options) (opName : String) (e : Patchelf.Elf.ElfFile)
           let hSome : v.dynamic.isSome := by rw [h]; rfl
           let v' := f v hSome
           let e' := Patchelf.Elf.Adapter.toElfFile e v'
-          .ok (.bytes (Patchelf.Elf.encodeWith opts.pageSize e'))
+          .ok (.bytes (Patchelf.Elf.encodeEditWith opts.pageSize e e'))
 
 /-- No-precondition wrapper.  See `runDynOp` for the page-size note. -/
 def runOpNoPre (opts : Options) (e : Patchelf.Elf.ElfFile)
@@ -169,7 +169,7 @@ def runOpNoPre (opts : Options) (e : Patchelf.Elf.ElfFile)
   | .ok tv =>
       let tv' := f tv
       let e' := Patchelf.Elf.Adapter.toElfFile e tv'
-      .ok (.bytes (Patchelf.Elf.encodeWith opts.pageSize e'))
+      .ok (.bytes (Patchelf.Elf.encodeEditWith opts.pageSize e e'))
 
 /-! ## Cli plumbing: extract Options + file from a Parsed -/
 
@@ -533,11 +533,11 @@ def runReplaceNeeded (p : Parsed) : IO UInt32 :=
       (Run.badPrecondition "replace-needed")
     let some target := target | return .bytes input
     let (cleaned, parsed) ← sourceAfterCacheInvalidation invalidate input pe
-    if cleaned == input then return .bytes (Patchelf.Elf.encodeWith opts.pageSize target)
+    if cleaned == input then return .bytes (Patchelf.Elf.encodeEditWith opts.pageSize pe.elf target)
     let (target, _) ← (Patchelf.Elf.NeededReplacement.plan parsed.elf pairs).mapError
       (Run.badPrecondition "replace-needed")
     let some target := target | throw (Run.badPrecondition "replace-needed" "cache invalidation changed replacement applicability")
-    return .bytes (Patchelf.Elf.encodeWith opts.pageSize target)
+    return .bytes (Patchelf.Elf.encodeEditWith opts.pageSize parsed.elf target)
 
 def runSetSoname : Parsed → IO UInt32 :=
   dynHandler "setSoname" fun p _ tv h =>
@@ -569,7 +569,7 @@ def runClearSymbolVersion (p : Parsed) : IO UInt32 :=
       let hOk : Patchelf.Elf.ClearSymbolVersionOk tv := { hasDynsym := hDs, hasVersym := hVs }
       let tv' := Patchelf.Elf.clearSymbolVersion tv sym hOk
       let e'  := Patchelf.Elf.Adapter.toElfFile e tv'
-      .ok (.bytes (Patchelf.Elf.encodeWith opts.pageSize e'))
+      .ok (.bytes (Patchelf.Elf.encodeEditWith opts.pageSize e e'))
     else throw (Run.badPrecondition "clearSymbolVersion" "no .gnu.version section")
     else throw (Run.badPrecondition "clearSymbolVersion" "no .dynsym section")
 
@@ -611,7 +611,7 @@ def renameOnce (opts : Options) (e : ElfFile) (oldName newName : String) :
     let tv1 := Patchelf.Elf.renameDynamicSymbols tv oldName newName hOk
     let (tv2, perm) := finishRenamedSymbols tv1
     let e' := (Patchelf.Elf.Adapter.toElfFile e tv2).remapRelocs perm
-    .ok (Patchelf.Elf.encodeWith opts.pageSize e')
+    .ok (Patchelf.Elf.encodeEditWith opts.pageSize e e')
   else throw (Run.badPrecondition "renameDynamicSymbol" "UInt32 offset overflow")
   else throw (Run.badPrecondition "renameDynamicSymbol" "no .dynsym")
 

@@ -14,7 +14,7 @@ open Patchelf.Elf
 def replaceManyWithCache (opts : Options) (e : ElfFile) (pairs : List (String × String)) :
     Except CliError (RunResult × Bool) := do
   let (target, invalidate) ← (NeededReplacement.plan e pairs).mapError (Run.badPrecondition "replace-needed")
-  return (target.elim .silent (fun e => .bytes (encodeWith opts.pageSize e)), invalidate)
+  return (target.elim .silent (fun edited => .bytes (encodeEditWith opts.pageSize e edited)), invalidate)
 
 def replaceMany (opts : Options) (e : ElfFile) (pairs : List (String × String)) :
     Except CliError RunResult :=
@@ -34,9 +34,10 @@ def addNeededMany (opts : Options) (e : ElfFile) (libs : List String) :
     pool := table
     added := added.push ({tag := .needed, value := dest.toUInt64} : DynEntry)
   -- addNeeded reserves one further NUL after the last added library.
+  let before := e
   let e := Adapter.applyOpt e e.dynstrIdx (some {bytes := pool.bytes.push 0}) .strtab
   let e := Adapter.applyOpt e e.dynamicIdx (some (added ++ rows)) .dynamic
-  return .bytes (encodeWith opts.pageSize e)
+  return .bytes (encodeEditWith opts.pageSize before e)
 
 /-- Compact the source DYNAMIC in place up to the original first terminator.
     The remaining physical slots, including that terminator, retain their bytes. -/
@@ -114,6 +115,7 @@ def renameMany (opts : Options) (e : ElfFile) (pairs : List (String × String)) 
     pool := table
     out := out.set! k {sym with st_name := dest.toUInt32}
   if pool.bytes.size == ds.bytes.size then return .silent
+  let before := e
   let e := Adapter.applyOpt e e.dynstrIdx (some pool) .strtab
   let e := Adapter.applyOpt e e.dynsymIdx (some out) .dynsym
   let tv ← (Adapter.ofElfFile e).mapError fun err =>
@@ -123,6 +125,6 @@ def renameMany (opts : Options) (e : ElfFile) (pairs : List (String × String)) 
   let e := Adapter.applyVersym e tv.versym
   let e := Adapter.applyGnuHash e tv.gnuHash
   let e := (Adapter.applySysvHash e tv.sysvHash).remapRelocs perm
-  return .bytes (encodeWith opts.pageSize e)
+  return .bytes (encodeEditWith opts.pageSize before e)
 
 end Patchelf.CLI
