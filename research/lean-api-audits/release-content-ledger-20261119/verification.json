@@ -1,0 +1,12 @@
+{
+  "status": "pass",
+  "checked_utc": "2026-11-19T19:29:45.689651+00:00",
+  "command": "python3 research/lean-api-audits/release-content-ledger-20261119/verify.py",
+  "checks": [
+    "Compressed+expanded SHA and sizes",
+    "Zero gzip timestamp",
+    "138 unique release tags match committed current companion commits/URLs/body hashes",
+    "137 historical rows,44 manual captures,44 design assessments,31 tags additional findings"
+  ],
+  "limits": "No remote refetch or new full-note/API-adequacy claim."
+}

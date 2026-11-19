@@ -4,6 +4,8 @@ The [reproduction archive](dynamic-path-window/insertion/reproduction.tar.gz) co
 
 ## Current release/branch and applied WP check — 2026-11-19
 
+The [portable historical content companion](lean-api-audits/release-content-ledger-20261119/README.md) retains project-authored per-release findings and exact capture identities without copying full third-party release bodies. Its lossless gzip and all 138 companion pins were checked; historical reviewer statements remain attributed rather than newly endorsed.
+
 The [portable release/branch/WP comparison](lean-api-audits/release-branch-wp-20261119/README.md) pins 138 ordinary release records (49 stable, 89 RC), the prior cut, branch sources and one changed release body. This is a metadata/ref refresh plus an actual API application, not exhaustive API adequacy. The WP substitution compiled through the actual source-conditioned runtime-meaning producer and consumer on the pinned 4.36rc2 SDK; the existing 6-line direct assembly beats the 14-line rival plus helper. No compiler upgrade or production retirement follows. Full actual target Boundary, retained contexts and useful checked insertion remain active obligations, distinct from production CLI parity.
 
 ## Which equation drives the implementation?
