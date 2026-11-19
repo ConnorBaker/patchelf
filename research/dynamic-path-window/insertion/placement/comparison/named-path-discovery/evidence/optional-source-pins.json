@@ -1,0 +1,132 @@
+{
+  "NamedPayloadSchedule": {
+    "source": "/tmp/patchelf-numeric-schedule-sxaND5hx/NamedPayloadSchedule-upl04l7m/NamedPayloadSchedule.lean",
+    "file": "sources/NamedPayloadSchedule.lean",
+    "sha256": "badb16d9d0f7a6b1b0babd8c7e3ab1cec5400b7f1914f0f1fe8cbab57ce17318",
+    "dependencies": [
+      "ClaimedOverlay",
+      "TypedSourceSuccess"
+    ],
+    "owned": null
+  },
+  "NamedScheduleSuccess": {
+    "source": "/tmp/patchelf-numeric-schedule-sxaND5hx/NamedScheduleSuccess-8zfq9aiv/NamedScheduleSuccess.lean",
+    "file": "sources/NamedScheduleSuccess.lean",
+    "sha256": "436daf7bf79180239dcf69a961fd42a0210ac14d0c9ea6e6b52fd0e5dea767cf",
+    "dependencies": [
+      "ActualSchedule",
+      "NamedPayloadSchedule"
+    ],
+    "owned": null
+  },
+  "GeometricQueryFamily": {
+    "source": "/tmp/patchelf-geometric-named-consumer-ye7f691r/GeometricQueryFamily-hxo04vmw/GeometricQueryFamily.lean",
+    "file": "sources/GeometricQueryFamily.lean",
+    "sha256": "46af361344919b67e149abf0c8c31ce992594a4de30a81cb133942c62ab9a8f0",
+    "dependencies": [
+      "SourceProgramReadback",
+      "SourceWriteMask"
+    ],
+    "owned": null
+  },
+  "GeometricSourceAdmission": {
+    "source": "/tmp/patchelf-geometric-named-consumer-ye7f691r/GeometricSourceAdmission-h6taky8_/GeometricSourceAdmission.lean",
+    "file": "sources/GeometricSourceAdmission.lean",
+    "sha256": "dab48d0f2cc8cd4c8f020a0522dee8709b4486989f1f3e41c8b2013f270ecb50",
+    "dependencies": [
+      "GeometricQueryFamily",
+      "NamedPayloadSchedule",
+      "NamedSelectedAddress"
+    ],
+    "owned": null
+  },
+  "FullTableSourceGeometry": {
+    "source": "/tmp/patchelf-geometric-named-consumer-ye7f691r/FullTableSourceGeometry-ni50oi5h/FullTableSourceGeometry.lean",
+    "file": "sources/FullTableSourceGeometry.lean",
+    "sha256": "54f46d337187c042aee14d28f36bcffe27b30cc84764ba7a7c99f19f0bd3de78",
+    "dependencies": [
+      "GapHeaderReadback",
+      "NamedPayloadSchedule"
+    ],
+    "owned": null
+  },
+  "FullGeometryMain": {
+    "source": "/tmp/patchelf-geometric-named-consumer-ye7f691r/FullGeometryMain-i57gen1a/FullGeometryMain.lean",
+    "file": "sources/FullGeometryMain.lean",
+    "sha256": "5ac7d0aba6a9aa454b0820c7ede9ea2303177adabdd5877fd0ba6754434d6ea5",
+    "dependencies": [
+      "FullTableSourceGeometry",
+      "GeometricSourceAdmission"
+    ],
+    "owned": null
+  },
+  "PlacedPathEntries": {
+    "source": "/tmp/numeric-payload-5joiWz/PlacedPathEntries-2zoatp09/PlacedPathEntries.lean",
+    "file": "sources/PlacedPathEntries.lean",
+    "sha256": "73541b6f0fc671a299cb4661f9fa759ad398f1fbdd0f5c36c38e270506e39d12",
+    "dependencies": [
+      "InsertedDynamicMeaning"
+    ],
+    "owned": null
+  },
+  "NamedPlacedEntries": {
+    "source": "/tmp/numeric-payload-5joiWz/NamedPlacedEntries-57qa0d47/NamedPlacedEntries.lean",
+    "file": "sources/NamedPlacedEntries.lean",
+    "sha256": "35c52c94f54fc3bd746e6c1961b4618f873a502f29538da5c003ea691c48181d",
+    "dependencies": [
+      "ActualSchedule",
+      "PlacedPathEntries"
+    ],
+    "owned": null
+  },
+  "NamedPathMeaning": {
+    "source": "/tmp/numeric-payload-5joiWz/NamedPathMeaning-xqo6yrwk/NamedPathMeaning.lean",
+    "file": "sources/NamedPathMeaning.lean",
+    "sha256": "9bfe18b0b4847c4407e5ba60d67fb1371d712b77d598dc2846c5d480ff0cd58c",
+    "dependencies": [
+      "NamedPayloadSchedule",
+      "NamedPlacedEntries",
+      "RuntimeEntryMeaning",
+      "StructuralReadback"
+    ],
+    "owned": null
+  },
+  "TypedActionGeometry": {
+    "source": "/tmp/typed-action-geometry-iU21wR/TypedActionGeometry-xgdynlbg/TypedActionGeometry.lean",
+    "file": "sources/TypedActionGeometry.lean",
+    "sha256": "acc075178fb248ce838201fe4334a442e8471757fddcf71231ebb4f6b28f75a1",
+    "dependencies": [
+      "GapProgramAction",
+      "PoolLoadMapping",
+      "SourceLoadValidity"
+    ],
+    "owned": null
+  },
+  "TypedRuntimeEntries": {
+    "source": "/tmp/patchelf-typed-entries-_gdvwwxg/TypedRuntimeEntries-vq3mlq8h/TypedRuntimeEntries.lean",
+    "file": "sources/TypedRuntimeEntries.lean",
+    "sha256": "2c2043ceaab111d3699df49fc9e56f2552e8ea34786c66c1abd8998f1ba1312b",
+    "dependencies": [
+      "DynamicRootSelection",
+      "GapHeaderReadback",
+      "GapPlacementGeometry",
+      "InsertedDynamicMeaning",
+      "NamedPayloadSchedule",
+      "RuntimeEntryMeaning",
+      "TypedActionGeometry",
+      "TypedProgramReadback"
+    ],
+    "owned": null
+  },
+  "SourceRuntimeEntries": {
+    "source": "/tmp/patchelf-typed-entries-_gdvwwxg/SourceRuntimeEntries-9qx7pm1n/SourceRuntimeEntries.lean",
+    "file": "sources/SourceRuntimeEntries.lean",
+    "sha256": "6a53ad86e16cbe7934f74d139ef33c2c180e6bb648f16257676762d75e110acc",
+    "dependencies": [
+      "FullTableSourceGeometry",
+      "StructuralReadback",
+      "TypedRuntimeEntries"
+    ],
+    "owned": null
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "status": "pass",
+  "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+  "output_sha256": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653",
+  "root_verified_build": "/tmp/typed-row-build-lyn2_2b_/successor-9rvzp507",
+  "request": {
+    "mode": "runpath",
+    "utf8_hex": "7878787878787878"
+  },
+  "records": [
+    {
+      "label": "source-qualification",
+      "driver_sha256": "5ac7d0aba6a9aa454b0820c7ede9ea2303177adabdd5877fd0ba6754434d6ea5",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/named-path-discovery/sources/FullGeometryMain/FullGeometryMain.lean",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/named-schedule/fixtures/ordinary.elf",
+        "xxxxxxxx"
+      ],
+      "exit": 0,
+      "stdout": "placement=true;geometry=true;fullGeometry=true;poolNoWrap=true;sourceAccepts=true;headerTableLocationSame=true;elected=[130080];expected=130080\n",
+      "stderr": ""
+    },
+    {
+      "label": "actual-checked-producer",
+      "driver_sha256": "79395399a541ba21de029eeabcc8689f1faa66d7ee55fbba51388a7705d65c7e",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/typed-program-rows/sources/TypedRunInsertion/TypedRunInsertion.lean",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/named-schedule/fixtures/ordinary.elf",
+        "/tmp/named-path-package-replay-orelofrc/target.elf",
+        "runpath",
+        "xxxxxxxx"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "actual-runtime-meaning",
+      "driver_sha256": "fc4725fc105c95421b9db8f2d93b6ab394b0a563693f1f33b2c26b5dc6c53c62",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/named-path-discovery/diagnostics/RuntimeMeaningMain.lean",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/named-schedule/fixtures/ordinary.elf",
+        "/tmp/named-path-package-replay-orelofrc/target.elf",
+        "runpath",
+        "xxxxxxxx"
+      ],
+      "exit": 0,
+      "stdout": "sourceCount=25;targetCount=26;orderedEqual=true;expected=[(29, some [120, 120, 120, 120, 120, 120, 120, 120], 0),\n (1, some [115, 104, 97, 114, 101, 100], 0),\n (14, some [115, 104, 97, 114, 101, 100], 0),\n (24, none, 0),\n (12, none, 1152),\n (13, none, 1508),\n (25, none, 130512),\n (27, none, 8),\n (26, none, 130520),\n (28, none, 8),\n (1879047925, none, 496),\n (5, none, 0),\n (6, none, 536),\n (10, none, 0),\n (11, none, 24),\n (3, none, 131048),\n (2, none, 72),\n (20, none, 7),\n (23, none, 1080),\n (7, none, 912),\n (8, none, 168),\n (9, none, 24),\n (1879048190, none, 0),\n (1879048191, none, 1),\n (1879048176, none, 860),\n (1879048185, none, 3)];actual=[(29, some [120, 120, 120, 120, 120, 120, 120, 120], 0),\n (1, some [115, 104, 97, 114, 101, 100], 0),\n (14, some [115, 104, 97, 114, 101, 100], 0),\n (24, none, 0),\n (12, none, 1152),\n (13, none, 1508),\n (25, none, 130512),\n (27, none, 8),\n (26, none, 130520),\n (28, none, 8),\n (1879047925, none, 496),\n (5, none, 0),\n (6, none, 536),\n (10, none, 0),\n (11, none, 24),\n (3, none, 131048),\n (2, none, 72),\n (20, none, 7),\n (23, none, 1080),\n (7, none, 912),\n (8, none, 168),\n (9, none, 24),\n (1879048190, none, 0),\n (1879048191, none, 1),\n (1879048176, none, 860),\n (1879048185, none, 3)]\n",
+      "stderr": ""
+    }
+  ]
+}

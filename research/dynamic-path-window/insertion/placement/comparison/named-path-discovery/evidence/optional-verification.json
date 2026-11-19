@@ -1,0 +1,79 @@
+{
+  "status": "pass",
+  "parent_git": "f933248 (primary shared/sparse named checkpoint; source-only delta over original5030030)",
+  "parent_build": "/tmp/patchelf-named-independent-c915ryg8/successor-5_1zlgd8",
+  "optional_build": "/tmp/patchelf-named-independent-c915ryg8/successor-hcit08ny",
+  "selected_modules": 212,
+  "actual_source_reverse_fresh": 14,
+  "whole_transitive_source_identical_reused": 198,
+  "all_owned": 7724,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "original_transitive_bindings": 13667,
+  "source_mismatches": 0,
+  "artifact_mismatches": 0,
+  "whole_source_cost": {
+    "physical": 20710,
+    "nonblank": 18927,
+    "delta_vs_primary201_physical": 776,
+    "delta_vs_primary201_nonblank": 743,
+    "meaning": "Selected source complexity including erased proofs, not executable size; stronger contracts and diagnostic coverage are charged, not concision savings."
+  },
+  "actual_public_theorem": {
+    "module": "SourceRuntimeEntries",
+    "declaration": "ElfDenotation.TypedGapInsertion.construct_runtime_meaning",
+    "source": "6a53ad86e16cbe7934f74d139ef33c2c180e6bb648f16257676762d75e110acc",
+    "premises": [
+      "PlacementConditions true source before mode path with source-selected roles and finite resources",
+      "FullTableSourceGeometry.geometry? of source-computed scalar post updates, full DYNAMIC and pool spans = true",
+      "requested pool virtual exclusive end <= 2^64"
+    ],
+    "result": [
+      "Actual source runtimeEntries succeeds",
+      "Actual typed constructor succeeds",
+      "Actual source readBoundary >>= typed constructor succeeds to SAME target",
+      "Actual bytes-only runtimeEntries target succeeds with placement-independent requested pathMeaning of actual source entries"
+    ],
+    "limitations": [
+      "Sufficient realization profile, not necessary alias condition",
+      "No target Boundary/full Effect, whole ELF/ABI/native safety, upstream parity or production migration claim",
+      "Full table suffix disjointness excludes actual late GNU_STACK/GOT alias even though requested dynamic meaning still holds there"
+    ]
+  },
+  "contextual_theorem": {
+    "module": "NamedPathMeaning",
+    "declaration": "ElfDenotation.TypedGapInsertion.construct_placed_meaning",
+    "premise": "PlacementConditions only; supplied source-derived target coordinates/fuel/pool context",
+    "distinction": "Does not independently discover target root from its own ELF header/PHT; kept separate from SourceRuntimeEntries."
+  },
+  "runtime_replays": "21 primary literal public CLI and scalar/typed raw/public controls remain applicable: runtime sources unchanged from independently verified primary201; not repeated for proof-only optional branch.",
+  "controls": {
+    "source_and_output_ordinary_independent": "/tmp/patchelf-named-independent-c915ryg8/optional-independent-ordinary-replay.json",
+    "coherent212_five_controls": "/tmp/patchelf-runtime-entry-confirmation-k_vnf4ge/report-coherent212.json",
+    "coherent212_seal": "/tmp/patchelf-runtime-entry-confirmation-k_vnf4ge/sealed-coherent212-confirmation.json",
+    "coherent212_seal_sha256": "4ba6da3391012036a7aa1d0ebed9083149cf61d3e30e6e4801d25dddf2934e5e",
+    "cases": [
+      "ordinary placement/fullGeometry/poolNoWrap/sourceAccepts all true at request runpath xxxxxxxx",
+      "actual target runtimeEntries ordered equality for ordinary runpath xxxxxxxx, Some-empty, RPATH xxxxxxxx and excluded-family stack alias"
+    ],
+    "evidence_kind": "Finite executable interpreter checks, not a closed Lean theorem about IO-loaded concrete bytes."
+  },
+  "portable_smoke": {
+    "build": "/tmp/typed-row-build-9dvq7z24/successor-t5k6iv2p/result.json",
+    "result": "Repository relative/local source catalogue rehashed all28 overlays; actual portable fresh PlacedPathEntries +185 consistent reused parent PASS. Complete212 verified separately in optional build."
+  },
+  "preserved_history": "Primary652 proof snapshot and primary201 publication remain immutable. Optional replaces652 with436 wrapper over single badb payload derivation; mixed652+badb import experimentally exited0, no kernel rejection claimed.",
+  "files": {
+    "bundle-optional/manifest.json": "90e23c4cba590b04fee6d8a972e281fb2ae57d6d210605c33b973492752dcea2",
+    "successor-hcit08ny/result.json": "ecd1d4ae44232c8b2fbd3b1351471e02d7f958e11c476a75d115b45d6df40e14",
+    "optional-transitive-audit.json": "2a14341b0dcbb1498221bbd2b2284a1f16592f07fb47f3d6d2002b7d2722f752",
+    "optional-transitive-audit.json.gz": "444d0bebd5806da08cde109eb0df4bc96ba0fde982dc30c87b0605c9c7a82e4c",
+    "optional-source-pins.json": "229786a08c0dfaae0448a0aeb06baa997ee3d96c7d6388591f3271497c57333c",
+    "optional-source-delta.json": "6263139597d734ec881e4402220022937b8ead27ea91da8d8e56d0da68456c04",
+    "optional-package-path-audit.json": "49fc04892ccc9dc5f1d4e49360a030d40d6ffb2756b0822c98b9f125545f0314",
+    "optional-independent-ordinary-replay.json": "03303024ad1c4bac382fa062312b00512cfeaeb02db22f74c8a483fbdfba8a31"
+  }
+}

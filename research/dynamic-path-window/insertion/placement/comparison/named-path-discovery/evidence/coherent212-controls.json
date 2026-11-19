@@ -1,0 +1,122 @@
+[
+  {
+    "label": "ordinary-full-source-premises",
+    "driver": "/tmp/patchelf-named-independent-c915ryg8/bundle-optional/sources/FullGeometryMain.lean",
+    "driver_sha256": "5ac7d0aba6a9aa454b0820c7ede9ea2303177adabdd5877fd0ba6754434d6ea5",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-named-independent-c915ryg8/bundle-optional/sources/FullGeometryMain.lean",
+      "/tmp/patchelf-named-independent-c915ryg8/fixtures/ordinary.elf",
+      "xxxxxxxx"
+    ],
+    "imports": "/tmp/patchelf-named-independent-c915ryg8/successor-hcit08ny/olean",
+    "exit": 0,
+    "stdout": "placement=true;geometry=true;fullGeometry=true;poolNoWrap=true;sourceAccepts=true;headerTableLocationSame=true;elected=[130080];expected=130080\n",
+    "stderr": "",
+    "seconds": 1.8366265250369906
+  },
+  {
+    "label": "ordinary-runpath",
+    "driver": "/tmp/patchelf-runtime-entry-confirmation-k_vnf4ge/source/RuntimeMeaningMain.lean",
+    "driver_sha256": "fc4725fc105c95421b9db8f2d93b6ab394b0a563693f1f33b2c26b5dc6c53c62",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-runtime-entry-confirmation-k_vnf4ge/source/RuntimeMeaningMain.lean",
+      "/tmp/patchelf-named-independent-c915ryg8/fixtures/ordinary.elf",
+      "/tmp/named-independent-replay-qi_ilpm8/ordinary.elf",
+      "runpath",
+      "xxxxxxxx"
+    ],
+    "imports": "/tmp/patchelf-named-independent-c915ryg8/successor-hcit08ny/olean",
+    "exit": 0,
+    "stdout": "sourceCount=25;targetCount=26;orderedEqual=true;expected=[(29, some [120, 120, 120, 120, 120, 120, 120, 120], 0),\n (1, some [115, 104, 97, 114, 101, 100], 0),\n (14, some [115, 104, 97, 114, 101, 100], 0),\n (24, none, 0),\n (12, none, 1152),\n (13, none, 1508),\n (25, none, 130512),\n (27, none, 8),\n (26, none, 130520),\n (28, none, 8),\n (1879047925, none, 496),\n (5, none, 0),\n (6, none, 536),\n (10, none, 0),\n (11, none, 24),\n (3, none, 131048),\n (2, none, 72),\n (20, none, 7),\n (23, none, 1080),\n (7, none, 912),\n (8, none, 168),\n (9, none, 24),\n (1879048190, none, 0),\n (1879048191, none, 1),\n (1879048176, none, 860),\n (1879048185, none, 3)];actual=[(29, some [120, 120, 120, 120, 120, 120, 120, 120], 0),\n (1, some [115, 104, 97, 114, 101, 100], 0),\n (14, some [115, 104, 97, 114, 101, 100], 0),\n (24, none, 0),\n (12, none, 1152),\n (13, none, 1508),\n (25, none, 130512),\n (27, none, 8),\n (26, none, 130520),\n (28, none, 8),\n (1879047925, none, 496),\n (5, none, 0),\n (6, none, 536),\n (10, none, 0),\n (11, none, 24),\n (3, none, 131048),\n (2, none, 72),\n (20, none, 7),\n (23, none, 1080),\n (7, none, 912),\n (8, none, 168),\n (9, none, 24),\n (1879048190, none, 0),\n (1879048191, none, 1),\n (1879048176, none, 860),\n (1879048185, none, 3)]\n",
+    "stderr": "",
+    "seconds": 1.4353071040241048,
+    "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "target_sha256": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653",
+    "request_utf8_hex": "7878787878787878"
+  },
+  {
+    "label": "ordinary-empty",
+    "driver": "/tmp/patchelf-runtime-entry-confirmation-k_vnf4ge/source/RuntimeMeaningMain.lean",
+    "driver_sha256": "fc4725fc105c95421b9db8f2d93b6ab394b0a563693f1f33b2c26b5dc6c53c62",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-runtime-entry-confirmation-k_vnf4ge/source/RuntimeMeaningMain.lean",
+      "/tmp/patchelf-named-independent-c915ryg8/fixtures/ordinary.elf",
+      "/tmp/patchelf-runtime-entry-confirmation-k_vnf4ge/ordinary-empty.elf",
+      "runpath",
+      ""
+    ],
+    "imports": "/tmp/patchelf-named-independent-c915ryg8/successor-hcit08ny/olean",
+    "exit": 0,
+    "stdout": "sourceCount=25;targetCount=26;orderedEqual=true;expected=[(29, some [], 0),\n (1, some [115, 104, 97, 114, 101, 100], 0),\n (14, some [115, 104, 97, 114, 101, 100], 0),\n (24, none, 0),\n (12, none, 1152),\n (13, none, 1508),\n (25, none, 130512),\n (27, none, 8),\n (26, none, 130520),\n (28, none, 8),\n (1879047925, none, 496),\n (5, none, 0),\n (6, none, 536),\n (10, none, 0),\n (11, none, 24),\n (3, none, 131048),\n (2, none, 72),\n (20, none, 7),\n (23, none, 1080),\n (7, none, 912),\n (8, none, 168),\n (9, none, 24),\n (1879048190, none, 0),\n (1879048191, none, 1),\n (1879048176, none, 860),\n (1879048185, none, 3)];actual=[(29, some [], 0),\n (1, some [115, 104, 97, 114, 101, 100], 0),\n (14, some [115, 104, 97, 114, 101, 100], 0),\n (24, none, 0),\n (12, none, 1152),\n (13, none, 1508),\n (25, none, 130512),\n (27, none, 8),\n (26, none, 130520),\n (28, none, 8),\n (1879047925, none, 496),\n (5, none, 0),\n (6, none, 536),\n (10, none, 0),\n (11, none, 24),\n (3, none, 131048),\n (2, none, 72),\n (20, none, 7),\n (23, none, 1080),\n (7, none, 912),\n (8, none, 168),\n (9, none, 24),\n (1879048190, none, 0),\n (1879048191, none, 1),\n (1879048176, none, 860),\n (1879048185, none, 3)]\n",
+    "stderr": "",
+    "seconds": 1.4614927229704335,
+    "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "target_sha256": "c7b1b35fde2d4722d619512d8d41de454864d6badb3bb5ee980f4731c8528eb4",
+    "request_utf8_hex": ""
+  },
+  {
+    "label": "ordinary-rpath",
+    "driver": "/tmp/patchelf-runtime-entry-confirmation-k_vnf4ge/source/RuntimeMeaningMain.lean",
+    "driver_sha256": "fc4725fc105c95421b9db8f2d93b6ab394b0a563693f1f33b2c26b5dc6c53c62",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-runtime-entry-confirmation-k_vnf4ge/source/RuntimeMeaningMain.lean",
+      "/tmp/patchelf-named-independent-c915ryg8/fixtures/ordinary.elf",
+      "/tmp/patchelf-runtime-entry-confirmation-k_vnf4ge/ordinary-rpath.elf",
+      "rpath",
+      "xxxxxxxx"
+    ],
+    "imports": "/tmp/patchelf-named-independent-c915ryg8/successor-hcit08ny/olean",
+    "exit": 0,
+    "stdout": "sourceCount=25;targetCount=26;orderedEqual=true;expected=[(15, some [120, 120, 120, 120, 120, 120, 120, 120], 0),\n (1, some [115, 104, 97, 114, 101, 100], 0),\n (14, some [115, 104, 97, 114, 101, 100], 0),\n (24, none, 0),\n (12, none, 1152),\n (13, none, 1508),\n (25, none, 130512),\n (27, none, 8),\n (26, none, 130520),\n (28, none, 8),\n (1879047925, none, 496),\n (5, none, 0),\n (6, none, 536),\n (10, none, 0),\n (11, none, 24),\n (3, none, 131048),\n (2, none, 72),\n (20, none, 7),\n (23, none, 1080),\n (7, none, 912),\n (8, none, 168),\n (9, none, 24),\n (1879048190, none, 0),\n (1879048191, none, 1),\n (1879048176, none, 860),\n (1879048185, none, 3)];actual=[(15, some [120, 120, 120, 120, 120, 120, 120, 120], 0),\n (1, some [115, 104, 97, 114, 101, 100], 0),\n (14, some [115, 104, 97, 114, 101, 100], 0),\n (24, none, 0),\n (12, none, 1152),\n (13, none, 1508),\n (25, none, 130512),\n (27, none, 8),\n (26, none, 130520),\n (28, none, 8),\n (1879047925, none, 496),\n (5, none, 0),\n (6, none, 536),\n (10, none, 0),\n (11, none, 24),\n (3, none, 131048),\n (2, none, 72),\n (20, none, 7),\n (23, none, 1080),\n (7, none, 912),\n (8, none, 168),\n (9, none, 24),\n (1879048190, none, 0),\n (1879048191, none, 1),\n (1879048176, none, 860),\n (1879048185, none, 3)]\n",
+    "stderr": "",
+    "seconds": 1.5026775860460475,
+    "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "target_sha256": "40d8150b9eea045e79985dbec8bbd8eef1cb63f88b2e7b3827257c0e166b8e86",
+    "request_utf8_hex": "7878787878787878"
+  },
+  {
+    "label": "stack-alias-excluded-family",
+    "driver": "/tmp/patchelf-runtime-entry-confirmation-k_vnf4ge/source/RuntimeMeaningMain.lean",
+    "driver_sha256": "fc4725fc105c95421b9db8f2d93b6ab394b0a563693f1f33b2c26b5dc6c53c62",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-runtime-entry-confirmation-k_vnf4ge/source/RuntimeMeaningMain.lean",
+      "/tmp/patchelf-named-runtime-controls-g_khjptt/fixtures/stack-paddr.elf",
+      "/tmp/patchelf-runtime-entry-confirmation-k_vnf4ge/stack-alias-excluded-family.elf",
+      "runpath",
+      "xxxxxxxx"
+    ],
+    "imports": "/tmp/patchelf-named-independent-c915ryg8/successor-hcit08ny/olean",
+    "exit": 0,
+    "stdout": "sourceCount=25;targetCount=26;orderedEqual=true;expected=[(29, some [120, 120, 120, 120, 120, 120, 120, 120], 0),\n (1, some [115, 104, 97, 114, 101, 100], 0),\n (14, some [115, 104, 97, 114, 101, 100], 0),\n (24, none, 0),\n (12, none, 1152),\n (13, none, 1508),\n (25, none, 130512),\n (27, none, 8),\n (26, none, 130520),\n (28, none, 8),\n (1879047925, none, 496),\n (5, none, 0),\n (6, none, 536),\n (10, none, 0),\n (11, none, 24),\n (3, none, 131048),\n (2, none, 72),\n (20, none, 7),\n (23, none, 1080),\n (7, none, 912),\n (8, none, 168),\n (9, none, 24),\n (1879048190, none, 0),\n (1879048191, none, 1),\n (1879048176, none, 860),\n (1879048185, none, 3)];actual=[(29, some [120, 120, 120, 120, 120, 120, 120, 120], 0),\n (1, some [115, 104, 97, 114, 101, 100], 0),\n (14, some [115, 104, 97, 114, 101, 100], 0),\n (24, none, 0),\n (12, none, 1152),\n (13, none, 1508),\n (25, none, 130512),\n (27, none, 8),\n (26, none, 130520),\n (28, none, 8),\n (1879047925, none, 496),\n (5, none, 0),\n (6, none, 536),\n (10, none, 0),\n (11, none, 24),\n (3, none, 131048),\n (2, none, 72),\n (20, none, 7),\n (23, none, 1080),\n (7, none, 912),\n (8, none, 168),\n (9, none, 24),\n (1879048190, none, 0),\n (1879048191, none, 1),\n (1879048176, none, 860),\n (1879048185, none, 3)]\n",
+    "stderr": "",
+    "seconds": 1.567029798985459,
+    "source_sha256": "282a9ce713f1bcbe91c149c1f7226cd4d034ff377ea1e89b8bb62abbbcc31cf0",
+    "target_sha256": "821b2864747509755a26182a794a4895553ec59efb1de7bda632c1ce5850398e",
+    "request_utf8_hex": "7878787878787878"
+  }
+]
