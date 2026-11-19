@@ -1,0 +1,101 @@
+{
+  "compiler": "Lean 4.29.1, -j1 -DmaxHeartbeats=200000 -DwarningAsError=true, default recursion",
+  "production_source": "3b5f6f9",
+  "native_public_source": "1320de02e77026af747069ea7bb9912b931790cd",
+  "original_insert_source": "14aa0be",
+  "retained_at_result_source": "10d15a4",
+  "claims": "Owner builds on prebuilt project modules. No cold production build or whole-environment independent check performed by this witness.",
+  "stale_parent_diagnostic": "Interim definitions-only Operational.olean d34424f995b68f0a82ff9d89a28979c2fa955bc5cf1a7f8c629e1431b131370a omitted Gates.pathTag. Every selected source-reverse dependent was recompiled before the final literal checks.",
+  "driver_diagnostic": "An initial driver collided with the global main already imported by NativePublic. Final namespaced writeExample is invoked by a generated #eval. No rejected driver was published.",
+  "source_reverse_build_order": [
+    "OrdinaryInput",
+    "MaterialAdmission",
+    "TypedWitness",
+    "DynamicWitness",
+    "JointOrdinarySource",
+    "JointWitness (unpublished stage probe)",
+    "NativePublic",
+    "CertifiedWitness"
+  ],
+  "existing_final_class": "Imported immutable FinalClass.olean from its separately compiled descendant of the final Operational.olean. Compared retained_at_result in the published witness.",
+  "modules": {
+    "Operational": {
+      "source": "6dccae13dbb9163eb36f1b374a66f5d08afabad2e20db9af583cac08308a0937",
+      "olean": "9b1565aaf6fd3fd4244f1f67b058b744c520c551c890187cd0bba3793a681952",
+      "physical": 263,
+      "nonblank": 247
+    },
+    "OrdinaryInput": {
+      "source": "ad0ef647e6385920af9f51413e0a9ddb563f91fbf6ea900c01e63f375d28d600",
+      "olean": "e6b85d7db859a19a631ab827af8ec9c4fcb70b82c40b6da707ef07dda4220f24",
+      "physical": 25,
+      "nonblank": 24
+    },
+    "MaterialAdmission": {
+      "source": "5df2ec470c0afb0d04a39c540dfc7b16a7a4f55ef08d31709c777f3b0e73baef",
+      "olean": "a7a86c0aa75f7ea9c1e4b040365c8b2dc17578af887d08c4efa5873a98865621",
+      "physical": 90,
+      "nonblank": 78
+    },
+    "TypedWitness": {
+      "source": "670e704bf14785cba282bbce021543cc5b5997a3af7100cce8ff3b99b55434d5",
+      "olean": "fe15b0c687ae4407df9eb60c5c68bef9025f69b531f3210293e3ac3e399ed77e",
+      "physical": 135,
+      "nonblank": 122
+    },
+    "DynamicWitness": {
+      "source": "c81e53bd3dc3f87e621f168711ff50cf27d7a22d091d9da06d0fdb49b8b48c17",
+      "olean": "4d963bb39c2a295f5d3bc39f6e83dcd197a65dec1c8ffa3a3f814f5bc6134689",
+      "physical": 30,
+      "nonblank": 26
+    },
+    "JointOrdinarySource": {
+      "source": "df8dfb695883f30ae61f73c1172582dacb32d434087ed1c0a99ca809200eafbd",
+      "olean": "e5bffdf4af99ed6688eecc823f0fc59d8e889b5a3bc2924039b1aeb1a197acba",
+      "physical": 46,
+      "nonblank": 40
+    },
+    "FinalClass": {
+      "source": "b7306259e2ce44d1b61a59667d5a121368b52027e0683753a040dd939008dc0e",
+      "olean": "0fa18c361e702c4ee8fe1c3a02f0979bb22c7a7afb8ef63f1b3ec18d8ee4b4b3",
+      "physical": 136,
+      "nonblank": 126
+    },
+    "NativePublic": {
+      "source": "cb6c9b81a5ef169006c80327c9cddfbcf4a89b0aa59f373a2c7560f137fbd7fb",
+      "olean": "bf0521f19ef71956717380d0e6188574b58abfd1a24eb01c93dffd9a397b0b1e",
+      "physical": 56,
+      "nonblank": 52
+    },
+    "RetainedAtResult": {
+      "source": "c0027981a6d7fce8d5e597972409ab2e123a1fbf137d4a003e9e44a8f8dafb2e",
+      "olean": "ea8d3e52341668879a295a6dd92e4e693b10a95735d458cf71da1b688d84f994",
+      "physical": 46,
+      "nonblank": 44
+    },
+    "CertifiedWitness": {
+      "source": "b4520d4efa11aa25a7d678b3608d0fa5735ece9c09c1277daf6f3ac43ec53783",
+      "olean": "7909b061fc489b9d8842454c743f849df95ceb8af7016b5808978effde009986",
+      "physical": 34,
+      "nonblank": 28
+    }
+  },
+  "audited_owned": {
+    "CertifiedWitness": 7,
+    "DynamicWitness": 2,
+    "JointOrdinarySource": 32,
+    "JointWitness": 6,
+    "MaterialAdmission": 89,
+    "NativePublic": 4,
+    "OrdinaryInput": 3,
+    "RetainedAtResult": 2,
+    "TypedWitness": 107
+  },
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "portable_replay_physical": 62,
+  "certified_controls_sha256": "958d94cf43476f2d7d3cfffd27a4feda89fce4bcb43c01e0bd3834593408a634"
+}
