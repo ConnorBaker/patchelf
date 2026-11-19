@@ -2490,10 +2490,10 @@ theorem nullEmpty_normalized_of_eo (eo : ElfFile)
         prepLayoutForEncode_of_layoutAlreadyValid hLay
       rw [show ((prepLayoutForEncode (syncDtStrszInFile eo)).sections[i]'hi).content
             = ((syncDtStrszInFile eo).sections[i]'hiS).content from by simp only [he], hC1]
-    · have he : prepLayoutForEncode (syncDtStrszInFile eo)
-          = syncDtAddrTagsInFile (growEOFWith none (syncDtStrszInFile eo)) := by
+    · have he : (prepLayoutForEncode (syncDtStrszInFile eo)).sections
+          = (syncDtAddrTagsInFile (growEOFWith none (syncDtStrszInFile eo))).sections := by
         unfold prepLayoutForEncode prepLayoutForEncodeWith
-        simp only [hLay, Bool.false_eq_true, ↓reduceIte]
+        simp only [hLay, Bool.false_eq_true, ↓reduceIte, ProgramTablePlacement.sections]
       have hiG : i < (growEOFWith none (syncDtStrszInFile eo)).sections.size := by
         rwa [growEOFWith_sections_size]
       have hC2 : ((growEOFWith none (syncDtStrszInFile eo)).sections[i]'hiG).content
