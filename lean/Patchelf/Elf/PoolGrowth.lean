@@ -30,8 +30,12 @@ theorem covers (e : ElfFile) (i : Fin e.sections.size) (j : Fin e.phdrs.size)
     (e.sections[i].offset.val + e.sections[i].encodedSize - e.phdrs[j].offset.val)
   omega
 
+/-- A file-backed section must leave the active program-header table intact. -/
+def clearProgramTable (e : ElfFile) (s : Section) : Bool :=
+  clear s.offset.val (s.offset.val + s.encodedSize) e.header.phoff.val (e.phdrs.size * phdrSize)
+
 /-- Grow the pool in its own file-backed LOAD's last page. When its old
-position collides and a larger initial PHT would overlap live sections,
+position would overwrite the active PHT, or enlarging the initial PHT would overlap live sections,
 move just the pool and transport its runtime and symbol references. -/
 def extend? (before edited : ElfFile) : Option ElfFile := do
   let i ← before.dynstrIdx
@@ -53,8 +57,8 @@ def extend? (before edited : ElfFile) : Option ElfFile := do
     -- GNU strip writes a relocated PHT back after the ELF header. When another row
     -- there would cover a live section, prefer retaining the original PHT.
     let tableEnd := before.header.phoff.val + before.phdrs.size * phdrSize
-    guard (before.header.phoff.val == ehdrSize && !layoutAlreadyValid edited &&
-      before.sections.any (fun s => !clear tableEnd (tableEnd + phdrSize) s.offset.val s.encodedSize))
+    guard (!clearProgramTable edited new || (before.header.phoff.val == ehdrSize && !layoutAlreadyValid edited &&
+      before.sections.any (fun s => !clear tableEnd (tableEnd + phdrSize) s.offset.val s.encodedSize)))
     guard (clear start oldEnd 0 ehdrSize && clear start oldEnd before.header.phoff.val (before.phdrs.size * phdrSize) &&
       clear start oldEnd before.header.shoff.val (before.sections.size * Layout.shdrSize) &&
       before.sections.zipIdx.all (fun (s,j) => j == i ||
@@ -123,7 +127,8 @@ def lostMappings (before edited : ElfFile) : Option (Array Bool) :=
       old.flags &&& (ElfFile.SHF_ALLOC ||| 4) == ElfFile.SHF_ALLOC && old.flags == new.flags &&
       old.offset == new.offset && old.addr == new.addr && old.type == new.type &&
       old.encodedSize != 0 && old.encodedSize < new.encodedSize &&
-      mapsSection before old && !mapsSection edited new
+      mapsSection before old && (!mapsSection edited new ||
+        (PoolGrowth.clearProgramTable before old && !PoolGrowth.clearProgramTable edited new))
   if lost.any id then some lost else none
 
 /-- Realize an edit while its source section-to-segment associations are available. -/
