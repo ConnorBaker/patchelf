@@ -50,3 +50,9 @@ A layout test with zero, partial and full reuse missed a validity condition beca
 ### State which alignment observation the request preserves
 
 For the same source, an edited string pool at 1730 with alignment two and at 1729 with alignment one both satisfy the current path effect. A caller electing the original declaration can distinguish them. Compute padding from the latter caller's observation. Requiring either physical destination in the path request would hide the distinction. The writable owner of DYNAMIC provides a separate derivation: the source's actual file origin and word alignment determine the residue of the owner's file and virtual starts. Reusing that owner lets a single extension align both coordinates. [Counterexamples and proofs](dynamic-path-window/insertion/placement/README.md)
+
+### Vary what the observer can distinguish
+
+Ask two questions of each proposed source condition. Can it admit an input on which the real byte interpreter fails? Can it reject an input on which all promised observations succeed? The enlarged RX virtual end answers the first question. The source fits its start and size into individual words even when their sum is too large for the reader. The GOT overlap with a LOAD memory-size slot answers the second. Writers disagree on that slot, yet the winning value satisfies the reader and the public caller accepts it. The construction theorem therefore uses an inclusive bound on the exclusive end and declares memory-column compatibility as a restriction of its source domain.
+
+A successful ordered-entry observation can coexist with a failed code-permission observation on the same file. Tests must identify the observer, input digest and request to establish either result. [Source-qualified theorem](dynamic-path-window/insertion/placement/SourceInsertionMeaning.lean) · [Seven exact controls](dynamic-path-window/insertion/placement/runtime-source-controls.json).

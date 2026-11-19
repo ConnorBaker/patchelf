@@ -1,0 +1,135 @@
+{
+  "domain": "Finite ELF64 AArch64 fixtures; each source condition is evaluated before the independent reader diagnostic. Each public result runs RunInsertion on the same input and request.",
+  "cases": [
+    {
+      "name": "original",
+      "fixture": "original-no-spare.elf",
+      "sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "mode": "runpath",
+      "request": "xxxxxxxx",
+      "expected_all": true,
+      "conditions": {
+        "exit": 0,
+        "stdout": "all=true;placement=true;header=true;mapping=true;memory=true;dynamic=true;poolEnd=true;D=432;backing=432;reader=Except.ok (26, 64544, 1728)\n",
+        "stderr": ""
+      },
+      "public": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "output_sha256": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653"
+    },
+    {
+      "name": "full",
+      "fixture": "source-page-boundary.elf",
+      "sha256": "1e0f4fea8cdc62c1176bc5640b03b3eb152b2e9135afca1b37e6adb9dbe56ce2",
+      "mode": "runpath",
+      "request": "xxxxxxxx",
+      "expected_all": true,
+      "conditions": {
+        "exit": 0,
+        "stdout": "all=true;placement=true;header=true;mapping=true;memory=true;dynamic=true;poolEnd=true;D=432;backing=0;reader=Except.ok (26, 57344, 1728)\n",
+        "stderr": ""
+      },
+      "public": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "output_sha256": "68d51dd1a5e1e7f6ca5a71ccc5c05cf8034bc5929f8117876035bb18d3887a31"
+    },
+    {
+      "name": "partial",
+      "fixture": "partial-source.elf",
+      "sha256": "4429b8adeeefc2c0f42bfdf41a29fb4592397786b3e5650e6a219e9490f7fa4e",
+      "mode": "runpath",
+      "request": "xxxxxxxx",
+      "expected_all": true,
+      "conditions": {
+        "exit": 0,
+        "stdout": "all=true;placement=true;header=true;mapping=true;memory=true;dynamic=true;poolEnd=true;D=432;backing=208;reader=Except.ok (26, 57392, 1728)\n",
+        "stderr": ""
+      },
+      "public": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "output_sha256": "d2d1465fa34e37dd96c22c840624572507fdb1eab15bc2b1464bc6545feee5bd"
+    },
+    {
+      "name": "got-mem",
+      "fixture": "source-got-alias-memsz.elf",
+      "sha256": "4c707aa5807bba967e4f015b8e638aad27107ac83ebc51d275d1e5f03951108e",
+      "mode": "runpath",
+      "request": "xxxxxxxx",
+      "expected_all": false,
+      "conditions": {
+        "exit": 0,
+        "stdout": "all=false;placement=true;header=true;mapping=true;memory=false;dynamic=true;poolEnd=true;D=432;backing=432;reader=Except.ok (26, 64544, 1728)\n",
+        "stderr": ""
+      },
+      "public": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "output_sha256": "e1f9578da6363f637742fe52204f6b947d7cbaa32d67ebda2f9eee176f2d6231"
+    },
+    {
+      "name": "end-1",
+      "fixture": "end-1.elf",
+      "sha256": "b6dd47ef945fdf4aeb11d796c9f697681c234e5f777cba50d32d74ac8ebd0d26",
+      "mode": "runpath",
+      "request": "/example",
+      "expected_all": true,
+      "conditions": {
+        "exit": 0,
+        "stdout": "all=true;placement=true;header=true;mapping=true;memory=true;dynamic=true;poolEnd=true;D=432;backing=432;reader=Except.ok (26, 64544, 4097)\n",
+        "stderr": ""
+      },
+      "public": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "uncaught exception: code section LOAD lacks execute permission\n"
+      }
+    },
+    {
+      "name": "end0",
+      "fixture": "end0.elf",
+      "sha256": "0adf2c7443e7fc2e6b918716a32f06970478199be2c59e67adc9f4e2756a9d77",
+      "mode": "runpath",
+      "request": "/example",
+      "expected_all": true,
+      "conditions": {
+        "exit": 0,
+        "stdout": "all=true;placement=true;header=true;mapping=true;memory=true;dynamic=true;poolEnd=true;D=432;backing=432;reader=Except.ok (26, 64544, 4097)\n",
+        "stderr": ""
+      },
+      "public": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "uncaught exception: code section LOAD lacks execute permission\n"
+      }
+    },
+    {
+      "name": "end1",
+      "fixture": "end1.elf",
+      "sha256": "cc03e60eb9b2e889fe4dbfeffb4e258d236886629fa38f4357230a760b946616",
+      "mode": "runpath",
+      "request": "/example",
+      "expected_all": false,
+      "conditions": {
+        "exit": 0,
+        "stdout": "all=false;placement=true;header=true;mapping=true;memory=true;dynamic=true;poolEnd=false;D=432;backing=432;reader=Except.error \"invalid LOAD extent in runtime profile\"\n",
+        "stderr": ""
+      },
+      "public": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "uncaught exception: invalid LOAD extent in runtime profile\n"
+      }
+    }
+  ]
+}

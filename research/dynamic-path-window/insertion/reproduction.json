@@ -1,10 +1,14 @@
 {
-  "archive_sha256": "9a8fb6a4d04e2bfb9138a033bd382f09c88c49f79a48fd01f95c49e554adfe38",
-  "archive_bytes": 337404,
-  "selected_modules": 169,
-  "owned_declarations": 7299,
-  "verified_original_transitive_project_bindings": 8591,
+  "archive_sha256": "d394b9bdb2fcdc6b06ccd88683061a3f4ed0baab8cc831c1d0ae61b2b35e1743",
+  "archive_bytes": 372151,
+  "selected_modules": 185,
+  "owned_declarations": 7447,
+  "verified_original_transitive_project_bindings": 10356,
   "source_reverse_history_from_latest": [
+    {
+      "fresh": 16,
+      "reused": 169
+    },
     {
       "fresh": 1,
       "reused": 168
@@ -62,8 +66,8 @@
       "reused": 0
     }
   ],
-  "manifest_sha256": "ca4b2a07e03c635c476a6050a75dc4a75ac7d79b578dd0c95b1323b1d13de209",
-  "checked_archive_members": 205,
+  "manifest_sha256": "8041cf7e97d5a1cc190ddb6730fe46fea1dc819e9956e01aac1a7aab39aad0e4",
+  "checked_archive_members": 233,
   "public_cases": 21,
   "direct_certifier_cases": 7,
   "source_cost": {
@@ -71,27 +75,10 @@
     "physical": 13266,
     "nonblank": 11920
   },
-  "previous_checkpoint": "c2e12e0",
-  "scope": "Source-qualified public raw writer and actual structural table observations. Full checked rehome success and general LOAD-role mapping remain open.",
+  "previous_checkpoint": "362464e",
+  "scope": "Source-qualified actual parsed-source raw path insertion; emitted-byte interpretation of ordered enriched DYNAMIC entries. Full checked rehome usefulness and production migration remain open.",
   "cost_against_parent": {
     "parent": {
-      "selected": {
-        "modules": 148,
-        "physical": 16551,
-        "nonblank": 15005
-      },
-      "cli": {
-        "modules": 111,
-        "physical": 13258,
-        "nonblank": 11914
-      },
-      "writer": {
-        "modules": 1,
-        "physical": 156,
-        "nonblank": 146
-      }
-    },
-    "current": {
       "selected": {
         "modules": 169,
         "physical": 17998,
@@ -107,13 +94,91 @@
         "physical": 164,
         "nonblank": 152
       }
+    },
+    "current": {
+      "selected": {
+        "modules": 185,
+        "physical": 19134,
+        "nonblank": 17453
+      },
+      "cli": {
+        "modules": 111,
+        "physical": 13266,
+        "nonblank": 11920
+      },
+      "writer": {
+        "modules": 1,
+        "physical": 164,
+        "nonblank": 152
+      }
     }
   },
-  "root_runtime_replay": {
-    "public": 21,
-    "direct_certifier": 7,
-    "retained_byte": 2,
-    "independent_source_qualification": 10,
-    "independent_elf64_mapping_outputs": 10
-  }
+  "new_modules": [
+    "CheckInsertionDynamic",
+    "DynamicRootSelection",
+    "GapLoadDesired",
+    "GapLoadGeometry",
+    "GapPlacementGeometry",
+    "InsertedDynamicMeaning",
+    "InsertionPayload",
+    "PoolLoadMapping",
+    "RuntimeEntryMeaning",
+    "ScalarDynamicSelection",
+    "ScalarProgramFields",
+    "SourceDynamicExtents",
+    "SourceInsertionMeaning",
+    "SourceLoadCompatibilityCheck",
+    "SourceLoadFields",
+    "SourceLoadValidity"
+  ],
+  "new_sources": {
+    "physical": 1136,
+    "nonblank": 1086
+  },
+  "dynamic_controls": 15,
+  "actual_import_costs": {
+    "SourceInsertionMeaning": {
+      "modules": 146,
+      "physical": 16878,
+      "nonblank": 15374
+    },
+    "RuntimeEntryMeaning": {
+      "modules": 68,
+      "physical": 9330,
+      "nonblank": 8323
+    },
+    "RunInsertion": {
+      "modules": 111,
+      "physical": 13266,
+      "nonblank": 11920
+    },
+    "CheckInsertionDynamic": {
+      "modules": 98,
+      "physical": 12448,
+      "nonblank": 11206
+    }
+  },
+  "new_source_in_theorem_cone": {
+    "physical": 1050,
+    "nonblank": 1003
+  },
+  "new_source_outside_theorem_cone": [
+    "CheckInsertionDynamic",
+    "SourceLoadCompatibilityCheck"
+  ],
+  "root_independent_checks": {
+    "recompiled_endpoint": "SourceInsertionMeaning",
+    "independent_artifact_sha256": "b04fd31e1df17c9ac7b4de1f1c1939e8d7214ece7437dcb4092ad85af5cb42c2",
+    "identical_to_aggregate_artifact": true,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "full_dynamic_semantics_controls": 15,
+    "complete_source_and_public_controls": 7,
+    "first_portable_replay_correction": "The original occupied diagnostic omitted its terminal newline. The corrected runner ignores one terminal newline in textual diagnostics and compares input, request, exit code and other content."
+  },
+  "aggregate_replay_cases": 62,
+  "publication_method": "16 fresh additive modules,169 whole-transitive-source-identical parent artifacts; not a cold fresh185 build. All current sources/artifacts rehashed."
 }
