@@ -82,9 +82,12 @@ def choose (source : Buffer) (before : Boundary source) (page : Nat) : Except St
     return (← selectOrder image source.size accepts).val
   else throw "ELF64 header offset out of bounds"
 
+/-- The candidate bytes observed by the public removal caller. -/
+def construct (source : Buffer) (before : Boundary source) (page budget : Nat) : Except String Buffer := do
+  let (a,b) ← choose source before page
+  let target := (← ScopedBackingRemoval.separate before page budget true).val
+  return exchange target a b
+
 def realize (source : Buffer) (page budget : Nat) :=
-  ObservedRemoval.realizeWith source page budget fun before _ _ => do
-    let (a,b) ← choose source before page
-    let target := (← ScopedBackingRemoval.separate before page budget true).val
-    return exchange target a b
+  ObservedRemoval.realizeWith source page budget fun before _ _ => construct source before page budget
 end ElfDenotation.StationaryPoolChoice

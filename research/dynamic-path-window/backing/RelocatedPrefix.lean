@@ -19,7 +19,7 @@ private theorem row_window (target source : Buffer) (order : ScalarDescriptionPr
   exact congrArg (fun b : Fin 16 → UInt8 =>
     (Except.ok ((Schema.interpret order (dynamic .elf64)) b) : Except String _)) bytes
 
-private theorem prefix_window (target source : Buffer) (order : ScalarDescriptionProbe.ByteOrder)
+theorem prefix_window (target source : Buffer) (order : ScalarDescriptionProbe.ByteOrder)
     (fuel new old : Nat) (targetFits : new+16*fuel ≤ target.size)
     (sourceFits : old+16*fuel ≤ source.size)
     (same : ∀ j, j < 16*fuel → target.byte (new+j) = source.byte (old+j)) :

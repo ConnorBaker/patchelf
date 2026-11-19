@@ -1,0 +1,65 @@
+{
+  "root": "ChosenAssociation",
+  "modules": 147,
+  "original_transitive_bindings": 6547,
+  "physical": 15893,
+  "local_verification": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/root-extent-contract-review-u_j5uzh3/root-placement-yffr9wp1/source-choice-c48zgimj/root-gnu-retention-tk3d_so9/guarded-choice-oem873d0/section-count-dj4l07nd/root-final-qmg7asl6/independent-label-gbjrmivq/suffix-layout-tzar_yn9/derived-backing-obu3_6sa/integrated-rsmlc17l/observed-mkl4si4u/selector-source-w9fip43w/association-dhga1l8o/association-verified.json",
+  "verification_sha256": "1caae33a5a82b65fd147d65c44a3dbc8f04890cbc62f864c8b26a40a3f5fad24",
+  "cases": {
+    "renumbered": {
+      "sha256": "4c532eb96b80dd6012a320ab591a85b834424665d1d628bec5003ff1bfcd2b82",
+      "size": 131636,
+      "observed": [
+        "Except.ok \"DYNAMIC 17, link 24, pool 24, offset 131520, size 116\"",
+        "Boundary accepted"
+      ]
+    },
+    "renumbered-output": {
+      "sha256": "7d08eaa4210b0f88b7a7c97970c9ce2272ef5c3ca81ae879c4fd931978313d7d",
+      "size": 262176,
+      "observed": [
+        "Except.ok \"DYNAMIC 17, link 24, pool 24, offset 131520, size 116\"",
+        "Boundary accepted"
+      ]
+    },
+    "link-24": {
+      "sha256": "cb7f4f02d86f0c034d861341cd9902c2fcb28337422e72e03c3217b7138e3699",
+      "size": 262176,
+      "observed": [
+        "Except.ok \"DYNAMIC 17, link 24, pool 24, offset 67200, size 392\"",
+        "Boundary rejected: linked DYNAMIC pool differs from runtime DT_STRTAB"
+      ]
+    },
+    "link-25": {
+      "sha256": "7199e0c9c97b170a5b1a5cf563e57f87682ed048125ba735ee9f155f16aa9798",
+      "size": 262176,
+      "observed": [
+        "Except.ok \"DYNAMIC 17, link 25, pool 25, offset 67592, size 229\"",
+        "Boundary rejected: linked DYNAMIC pool differs from runtime DT_STRTAB"
+      ]
+    },
+    "link-26": {
+      "sha256": "f0a9e863893e752f21e2a9eab3182b8f28493451eb8613e002f3f7b51cbf12ef",
+      "size": 262176,
+      "observed": [
+        "Except.error \"requires bounded nonempty STRTAB with terminal NUL\"",
+        "Boundary rejected: requires bounded nonempty STRTAB with terminal NUL"
+      ]
+    }
+  },
+  "preparation_ablation": {
+    "baseline": {
+      "physical": 15921,
+      "nonblank": 14450
+    },
+    "successor": {
+      "physical": 15893,
+      "nonblank": 14424
+    },
+    "delta": {
+      "physical": -28,
+      "nonblank": -26
+    }
+  },
+  "upstream_comparison": "[(removedPathEntries, true), (retainedVersionNeeds, true)], selected PHT 196608/196608, same RX false"
+}
