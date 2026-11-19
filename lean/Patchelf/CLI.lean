@@ -38,7 +38,7 @@ public import Patchelf.Elf.Ops.Execstack
 public import Patchelf.Elf.Ops.AddDebugTag
 public import Patchelf.Elf.Ops.NoDefaultLib
 public import Patchelf.Elf.Ops.AddNeeded
-public import Patchelf.Elf.Ops.Rpath
+public import Patchelf.Elf.Ops.ReplacePath
 public import Patchelf.Elf.Ops.Soname
 public import Patchelf.Elf.Ops.RemoveRPath
 public import Patchelf.Elf.Ops.RemoveNeeded
@@ -287,8 +287,8 @@ def runResultToIO (opts : Options) (file : System.FilePath)
     for `shrink-rpath`, etc.) before emitting a `RunResult`.
 
     Emits debug traces on stderr when `--debug` is enabled. -/
-def runWith (p : Parsed)
-    (dispatch : Options → ParsedElf → IO (Except CliError RunResult)) :
+def runWithBytes (p : Parsed)
+    (dispatch : Options → ByteArray → ParsedElf → IO (Except CliError RunResult)) :
     IO UInt32 := do
   match optionsOf p with
   | .error ce => IO.eprintln ce.message; return ce.exitCode
@@ -310,7 +310,7 @@ def runWith (p : Parsed)
         Patchelf.Log.debug s!"parsed: phnum={pe.elf.header.phnum} \
           shnum={pe.elf.header.shnum} \
           dynstr={pe.elf.dynstr.map (·.bytes.size) |>.getD 0}B"
-        match (← dispatch opts pe) with
+        match (← dispatch opts bs pe) with
         | .error ce =>
             IO.eprintln ce.message; return ce.exitCode
         | .ok r =>
@@ -319,6 +319,9 @@ def runWith (p : Parsed)
            | .silent  => Patchelf.Log.debug "result: silent"
            | .bytes b => Patchelf.Log.debug s!"result: bytes ({b.size} bytes)")
           runResultToIO opts file bs r
+
+def runWith (p : Parsed) (dispatch : Options → ParsedElf → IO (Except CliError RunResult)) :
+    IO UInt32 := runWithBytes p fun opts _ pe => dispatch opts pe
 
 /-! ## Per-op handlers
 
@@ -396,13 +399,13 @@ def runClearExecstack : Parsed → IO UInt32 :=
 def runRemoveRpath : Parsed → IO UInt32 :=
   dynHandler "removeRpath" fun _ _ tv h => Patchelf.Elf.removeRpath tv h
 
-def runSetRpath : Parsed → IO UInt32 :=
-  dynHandler "setRpath" fun p opts tv h =>
-    Patchelf.Elf.modifyRPath tv opts.forceRpath .set
+def runSetRpath (p : Parsed) : IO UInt32 :=
+  runWithBytes p fun opts input pe => pure <| runDynOp opts "setRpath" pe.elf fun tv h =>
+    Patchelf.Elf.replacePath input pe.elf tv opts.forceRpath
       (p.positionalArg! "path" |>.as! String) h
 
 def runAddRpath (p : Parsed) : IO UInt32 :=
-  runWith p fun opts pe =>
+  runWithBytes p fun opts input pe =>
     let newPath := p.positionalArg! "path" |>.as! String
     let e := pe.elf
     match e.dynamic with
@@ -415,7 +418,7 @@ def runAddRpath (p : Parsed) : IO UInt32 :=
           | none     => newPath
         else newPath
       pure <| runDynOp opts "addRpath" e fun tv h =>
-        Patchelf.Elf.modifyRPath tv opts.forceRpath .set composed h
+        Patchelf.Elf.replacePath input e tv opts.forceRpath composed h
 
 /-- Upstream keeps leading/interior empty components, but not the final empty one. -/
 def splitColonDelimited (s : String) : List String :=
@@ -466,7 +469,7 @@ def shrinkRpath (old : String) (needed : List String) (machine : UInt16)
       result := if result.isEmpty then entry else result ++ ":" ++ entry
   return result
 
-def shrinkRpathResult (opts : Options) (pe : ParsedElf)
+def shrinkRpathResult (opts : Options) (input : ByteArray) (pe : ParsedElf)
     (prefixes : Option String) : IO (Except CliError RunResult) := do
   let e := pe.elf
   match Run.rpathValue e with
@@ -476,12 +479,12 @@ def shrinkRpathResult (opts : Options) (pe : ParsedElf)
     try
       let composed ← shrinkRpath old (Run.neededLibs e) e.header.machine allowedPrefixes
       pure <| runDynOp opts "shrinkRpath" e fun tv h =>
-        Patchelf.Elf.modifyRPath tv opts.forceRpath .set composed h
+        Patchelf.Elf.replacePath input e tv opts.forceRpath composed h
     catch err => pure (.error (.ioError err.toString))
 
 def runShrinkRpath (p : Parsed) : IO UInt32 :=
-  runWith p fun opts pe =>
-    shrinkRpathResult opts pe <|
+  runWithBytes p fun opts input pe =>
+    shrinkRpathResult opts input pe <|
       if p.hasFlag "allowed-prefixes" then
         some (p.flag! "allowed-prefixes" |>.as! String)
       else none
