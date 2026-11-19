@@ -23,7 +23,7 @@ execution order](../src/patchelf.cc#L2982), [Lean entry point](Patchelf/Main.lea
 
 | Request | Current interpretation and boundary |
 | --- | --- |
-| `--print-interpreter`, `--set-interpreter`, `--interpreter` | Prints before setting. An empty requested interpreter leaves the input untouched. Uses the production ELF64 little-endian codec and its section selector. |
+| `--print-interpreter`, `--set-interpreter`, `--interpreter` | Prints before setting. An empty requested interpreter leaves the input untouched. The class-selected flag reader covers both classes and byte orders. The legacy subcommand codec uses ELF64 little endian. |
 | `--print-os-abi`, `--set-os-abi` | Recognizes upstream ABI names and aliases, prints the pre-edit value, and updates the header byte. |
 | `--print-soname`, `--set-soname` | Applies to ET_DYN. An absent or empty name prints zero lines. |
 | `--print-rpath`, `--shrink-rpath`, `--remove-rpath`, `--set-rpath`, `--add-rpath` | A named NOBITS dynamic section makes all path queries and edits silent. Setting an absent path to empty is a no-op. Prints before updating. Shrink takes priority over remove, which takes priority over set or add. Set and add together are an argument error. `--allowed-rpath-prefixes` and `--force-rpath` feed the path operation. The production writer handles exclusive storage, shared references and capacity within its supported profile. |
@@ -53,6 +53,59 @@ layout safety. The port currently accepts UTF-8 argument strings, including
 untrimmed contents of value files selected by upstream's `resolveArgument`.
 Input filenames, replacement pairs, allowed prefixes and rename map filenames
 are literal operands. [Parser and driver regressions](tests/cases/56-cli-flag-driver.sh).
+
+## ELF class and byte order
+
+The flag entry interprets ELF32 and ELF64 in either byte order through the
+same field-width declarations. The program-header flags field, for example,
+follows the memory size in ELF32 and precedes the file offset in ELF64. Each
+read and write locates its field by name. Scalar writes check fit in the
+declared width. The named-section dynamic reader and the runtime reader share
+the same DYNAMIC-row and string-table interpretations. The runtime reader
+starts at PT_DYNAMIC and maps DT_STRTAB through PT_LOAD. [Production
+schemas](Patchelf/Elf/ClassView.lean), [runtime
+interpretation](Patchelf/Elf/ClassPlacement.lean), [gABI program
+headers](https://gabi.xinuos.com/elf/07-pheader.html#program-header-entry),
+[gABI dynamic linking](https://gabi.xinuos.com/elf/08-dynamic.html#dynamic-section).
+
+For a missing search path, one admitted realization keeps the DYNAMIC table
+in place. It requires two terminating zero rows, keeps the pool indices,
+appends the requested string, and transports section-symbol values for
+relocated storage. The pool's source LOAD must allow reads, forbid writes,
+and have no zero-fill suffix. The extension must fit before another selected
+LOAD's rounded address window. A file gap can supply the bytes. If a gap
+does not suffice, a bounded, alignment-preserving insertion transports later
+file coordinates and preserves the trailing bytes, including data outside
+ELF sections. The same allocation may house an enlarged interpreter. These
+requirements describe this placement family. The operation reinterprets the
+emitted DYNAMIC strings through both consumers and checks the elected
+interpreter before publication. [Construction and source
+conditions](Patchelf/Elf/ClassPlacement.lean), [independent emitted-byte
+and native tests](tests/cases/60-class-path-placement.sh).
+
+An existing path can reuse its storage when the known consumers select that
+occurrence exclusively and the new text fits. The scan includes physical
+DYNAMIC slots beyond DT_NULL, linked symbol names, full-path aliases, and
+suffixes. Unknown linked users and version references gate this class-generic
+replacement. The existing ELF64LE writer supports additional shapes. The
+PowerPC64-specific DT_PPC64_OPT is a numeric flag word. Shrink compares the
+two machine signatures in the same byte order when probing dependency files.
+[Slot interpretation](Patchelf/Elf/ClassPathSlot.lean), [PowerPC64 ABI
+§4.2.2](https://ftp.libre-soc.org/leabi-20200625.pdf),
+[opposite-endian and alias controls](tests/cases/61-class-path-slot.sh).
+
+The production counterpart of the research FormatSpec declarations uses
+ByteArray on the pinned production SDK. The research Buffer/Mathlib
+round-trip and execstack theorems have a different carrier. Current production
+evidence consists of checked executions, independent wire observations and
+native execution on the host. The sixteen archived architectures supply
+cross-format replay evidence. Full source-to-success certification, other
+placements, opaque external file-coordinate references and target-platform
+execution of every foreign binary remain open. The legacy subcommand codec
+continues to use ELF64LE. [Four-format observation
+controls](tests/cases/59-class-endian.sh), [upstream architecture
+scripts](../tests/no-rpath-prebuild.sh), [upstream endian
+script](../tests/endianness.sh).
 
 ## The three-layer model
 

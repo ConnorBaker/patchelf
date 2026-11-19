@@ -144,7 +144,7 @@ with tempfile.TemporaryDirectory() as temp:
     out = root/"native-path"
     native_run = subprocess.run([tool,"--debug","--set-rpath",path.decode(),"--output",out,native],
                                 check=True,capture_output=True)
-    assert b"using spare DYNAMIC row and string-pool LOAD" in native_run.stderr,native_run.stderr
+    assert b"using class-indexed DYNAMIC path realization" in native_run.stderr,native_run.stderr
     assert Image(out.read_bytes()).dynamic().count((29,path)) == 1
     assert run(out) == run(native) == b"ok\n"
 PY

@@ -5,7 +5,7 @@ public import Patchelf.CLI.Maps
 public import Patchelf.CLI.OldSections
 public import Patchelf.CLI.PathRows
 public import Patchelf.Elf.ClassInterpRepair
-public import Patchelf.Elf.ClassPlacement
+public import Patchelf.Elf.ClassPathSlot
 
 @[expose] public section
 
@@ -260,18 +260,38 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
               throw <| IO.userError s!"validate: {e.message}"
           return ← publishFlagFile a opts path input bytes
   if a.replacements.isEmpty && a.renames.isEmpty &&
-      a.flags.all (fun key => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections"].contains key) &&
-      a.values.all (fun (key,_) => ["--set-rpath","--set-interpreter","--output","--page-size"].contains key) then
-    if let some requested := a.value "--set-rpath" then
-      let result := ClassView.insertPath input requested.toUTF8 opts.forceRpath
-        ((a.value "--set-interpreter").map String.toUTF8) (opts.pageSize.getD 4096)
-        (a.has "--no-clobber-old-sections")
-      match result with
-      | .ok out =>
-        if foreign || ((parse input).isOk && (validateBytes out).isOk) then
-          Patchelf.Log.debug "using spare DYNAMIC row and string-pool LOAD"
-          return ← publishFlagFile a opts path input out
-      | .error why => if foreign then throw <| IO.userError why
+      a.flags.all (fun key => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections",
+        "--shrink-rpath"].contains key) &&
+      a.values.all (fun (key,_) => ["--set-rpath","--set-interpreter","--output","--page-size",
+        "--allowed-rpath-prefixes"].contains key) then
+    let mut request := a.value "--set-rpath"
+    if a.has "--shrink-rpath" && foreign then
+      let v ← IO.ofExcept (ClassView.view input)
+      let refs ← IO.ofExcept (v.dynamicStrings input)
+      let utf8 : ByteArray → IO String := fun s => match String.fromUTF8? s with
+        | some str => pure str
+        | none => throw <| IO.userError "invalid path UTF-8"
+      let last := fun (tag : Nat) => (refs.filter (fun (k,_) => k == tag)).back?.map Prod.snd
+      if let some old := (last 29).orElse (fun _ => last 15) then
+        let libs ← (refs.toList.filterMap (fun (k,s) => if k == 1 then some s else none)).mapM utf8
+        -- The C++ comparison interprets both e_machine words in the source
+        -- byte order. Comparing the same raw little-endian view of both words
+        -- gives this equality even when the two EI_DATA values differ.
+        request := some (← shrinkRpath (← utf8 old) libs (Reader.readU16 input 18)
+          ((a.value "--allowed-rpath-prefixes").map splitColonDelimited |>.getD []))
+      else if !(v.section input ".note.nixos.ldcache").isOk && (a.value "--set-interpreter").isNone then
+        return ← publishFlagFile a opts path input input
+    if let some requested := request then
+      if foreign || !a.has "--shrink-rpath" then
+        let result := ClassView.setClassPath input requested.toUTF8 opts.forceRpath
+          ((a.value "--set-interpreter").map String.toUTF8) (opts.pageSize.getD 4096)
+          (a.has "--no-clobber-old-sections")
+        match result with
+        | .ok out =>
+          if foreign || ((parse input).isOk && (validateBytes out).isOk) then
+            Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
+            return ← publishFlagFile a opts path input out
+        | .error why => if foreign then throw <| IO.userError why
   let fixedOnly := (a.value "--set-interpreter").isNone && !a.has "--set-execstack" && !a.has "--clear-execstack"
   if classFlags a && (foreign || fixedOnly) then
     if !foreign then
