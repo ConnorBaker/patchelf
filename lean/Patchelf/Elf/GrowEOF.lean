@@ -185,14 +185,18 @@ def rangeOverlapsSection (lo hi : Nat) (s : Section) : Bool :=
   if s.type = ShType.SHT_NOBITS ∨ s.type = ShType.SHT_NULL then false
   else !decide (hi ≤ s.offset.val ∨ s.offset.val + s.encodedSize ≤ lo)
 
-/-- Does section `i` overlap any *other* section in `e.sections`?
-    Walks `e.sections` linearly. -/
+/-- Does section `i` overrun a later-starting section? Choose the earlier
+    physical range for relocation, breaking equal-offset ties by index. Forward
+    growth of metadata must not displace the unchanged sections it reaches.
+    This is a placement policy; an existing alias alone does not identify growth. -/
 def sectionOverlapsAny (e : ElfFile) (i : Nat) (h : i < e.sections.size) : Bool :=
   let s := e.sections[i]'h
   let sEnd := s.offset.val + s.encodedSize
   Nat.fold e.sections.size (init := false) fun j hj acc =>
-    acc || (if j = i then false
-            else rangeOverlapsSection s.offset.val sEnd (e.sections[j]'hj))
+    acc || (if s.offset.val < (e.sections[j]'hj).offset.val ∨
+                (s.offset.val = (e.sections[j]'hj).offset.val ∧ i < j) then
+              rangeOverlapsSection s.offset.val sEnd (e.sections[j]'hj)
+            else false)
 
 /-- Does section `i` (at `e.sections[i]`) overlap any other non-NOBITS,
     non-NULL section, or the shdr table?  This identifies sections
@@ -479,12 +483,14 @@ theorem nat_fold_or_false_iff
       intros i hi
       exact hAll i (Nat.lt_succ_of_lt hi)
 
-/-- When `sectionOverlapsAny e i h = false`, every other section
-    has a disjointness witness with section `i`. -/
+/-- A retained section is disjoint from every section ordered after it.
+    Both directions are used for two retained sections. -/
 theorem sectionOverlapsAny_false_pair_disjoint (e : ElfFile)
     (i : Nat) (hi : i < e.sections.size)
     (hOA : sectionOverlapsAny e i hi = false)
-    (j : Nat) (hj : j < e.sections.size) (hNe : j ≠ i) :
+    (j : Nat) (hj : j < e.sections.size)
+    (earlier : (e.sections[i]'hi).offset.val < (e.sections[j]'hj).offset.val ∨
+      ((e.sections[i]'hi).offset.val = (e.sections[j]'hj).offset.val ∧ i < j)) :
     (e.sections[j]'hj).type = ShType.SHT_NULL ∨
     (e.sections[j]'hj).type = ShType.SHT_NOBITS ∨
     IntervalDisjoint
@@ -498,8 +504,10 @@ theorem sectionOverlapsAny_false_pair_disjoint (e : ElfFile)
   let s := e.sections[i]'hi
   let sEnd := s.offset.val + s.encodedSize
   let g : (jIdx : Nat) → jIdx < e.sections.size → Bool := fun jIdx hjIdx =>
-    if jIdx = i then false
-    else rangeOverlapsSection s.offset.val sEnd (e.sections[jIdx]'hjIdx)
+    if s.offset.val < (e.sections[jIdx]'hjIdx).offset.val ∨
+        (s.offset.val = (e.sections[jIdx]'hjIdx).offset.val ∧ i < jIdx) then
+      rangeOverlapsSection s.offset.val sEnd (e.sections[jIdx]'hjIdx)
+    else false
   have hReshape : sectionOverlapsAny e i hi =
       Nat.fold e.sections.size (init := false) (fun jIdx hjIdx acc => acc || g jIdx hjIdx) :=
     rfl
@@ -509,8 +517,7 @@ theorem sectionOverlapsAny_false_pair_disjoint (e : ElfFile)
   -- For j ≠ i: g j hj = rangeOverlapsSection ... = false.
   have hRange : rangeOverlapsSection s.offset.val sEnd (e.sections[j]'hj) = false := by
     have := hPer j hj
-    simp [g, hNe] at this
-    exact this
+    simpa only [g, s, earlier, ↓reduceIte] using this
   exact rangeOverlapsSection_false_disjoint _ _ _ hRange
 
 /-! ## PT_LOAD update
@@ -1942,39 +1949,44 @@ theorem appendVerbatim_witness (e : ElfFile)
     · exact Or.inr (Or.inl hNB)
     · exact Or.inl hN
     · exact Or.inr (Or.inr (Nat.le_trans hLe hStartOffset))
-  · -- pair_disj: two non-stale entries are pairwise disjoint.
+  · -- Only the earlier conflicting range moves. Both retained ranges
+    -- therefore supply the oriented non-overlap fact.
     intros j j' hj hj' hNe hVerbJ hVerbJ'
-    -- Get sectionStale e j hj = false from hVerbJ.
-    have hStaleJ : sectionStale e j hj = false := by
-      have : stale[j]?.getD false = false := by
-        unfold appendVerbatim at hVerbJ
-        cases h : stale[j]?.getD false
-        · rfl
-        · rw [h] at hVerbJ; simp at hVerbJ
-      rw [← hStaleEq j hj]; exact this
-    -- Unfold sectionStale to get sectionOverlapsAny e j hj = false (when
-    -- not NULL/NOBITS).
-    unfold sectionStale at hStaleJ
-    by_cases hAlt : (e.sections[j]'hj).type = ShType.SHT_NOBITS ∨
-                    (e.sections[j]'hj).type = ShType.SHT_NULL
-    · -- j is NULL or NOBITS: short-circuit pair_disj.
-      rcases hAlt with hNB | hN
-      · exact Or.inl hNB
-      · exact Or.inr (Or.inr (Or.inl hN))
-    · simp only [hAlt, ↓reduceIte] at hStaleJ
-      -- hStaleJ : (overlapShdr || sectionOverlapsAny ...) = false
-      -- The right disjunct gives us sectionOverlapsAny = false.
-      have hOA : sectionOverlapsAny e j hj = false := by
-        rcases Bool.or_eq_false_iff.mp hStaleJ with ⟨_, h⟩
-        exact h
-      -- Apply sectionOverlapsAny_false_pair_disjoint at j' ≠ j.
-      rcases sectionOverlapsAny_false_pair_disjoint e j hj hOA j' hj' hNe.symm with h | h | h
-      · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
-      · exact Or.inr (Or.inl h)
-      · -- IntervalDisjoint with arguments in (j, j') order.
-        refine Or.inr (Or.inr (Or.inr (Or.inr ?_)))
-        -- h : IntervalDisjoint sj.range sj'.range — same as goal.
-        exact h
+    have staleFalse (k : Nat) (hk : k < e.sections.size)
+        (verb : appendVerbatim stale k (e.sections[k]'hk) = true) :
+        sectionStale e k hk = false := by
+      rw [← hStaleEq k hk]
+      simpa only [appendVerbatim, Bool.not_eq_true'] using verb
+    have left := staleFalse j hj hVerbJ
+    have right := staleFalse j' hj' hVerbJ'
+    by_cases lNB : (e.sections[j]'hj).type = ShType.SHT_NOBITS
+    · exact Or.inl lNB
+    by_cases lN : (e.sections[j]'hj).type = ShType.SHT_NULL
+    · exact Or.inr (Or.inr (Or.inl lN))
+    by_cases rNB : (e.sections[j']'hj').type = ShType.SHT_NOBITS
+    · exact Or.inr (Or.inl rNB)
+    by_cases rN : (e.sections[j']'hj').type = ShType.SHT_NULL
+    · exact Or.inr (Or.inr (Or.inr (Or.inl rN)))
+    have leftOA : sectionOverlapsAny e j hj = false := by
+      simp only [sectionStale,lNB,lN,or_self,↓reduceIte,Bool.or_eq_false_iff] at left
+      exact left.2
+    have rightOA : sectionOverlapsAny e j' hj' = false := by
+      simp only [sectionStale,rNB,rN,or_self,↓reduceIte,Bool.or_eq_false_iff] at right
+      exact right.2
+    refine Or.inr (Or.inr (Or.inr (Or.inr ?_)))
+    by_cases earlier : (e.sections[j]'hj).offset.val < (e.sections[j']'hj').offset.val ∨
+        ((e.sections[j]'hj).offset.val = (e.sections[j']'hj').offset.val ∧ j < j')
+    · rcases sectionOverlapsAny_false_pair_disjoint e j hj leftOA j' hj' earlier with h | h | h
+      · exact (rN h).elim
+      · exact (rNB h).elim
+      · exact h
+    · have reverse : (e.sections[j']'hj').offset.val < (e.sections[j]'hj).offset.val ∨
+          ((e.sections[j']'hj').offset.val = (e.sections[j]'hj).offset.val ∧ j' < j) := by omega
+      rcases sectionOverlapsAny_false_pair_disjoint e j' hj' rightOA j hj reverse with h | h | h
+      · exact (lN h).elim
+      · exact (lNB h).elim
+      · unfold IntervalDisjoint at h ⊢
+        omega
 
 /-- `growEOFWith` main-body construction: explicitly named so we can prove
     its splice-disjointness independently of the surrounding branches.
