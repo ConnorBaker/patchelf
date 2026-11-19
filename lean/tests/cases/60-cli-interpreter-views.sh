@@ -50,6 +50,17 @@ def check(src, name):
 
 
 check(packed, "empty-edited")
+# The incongruent LOAD on this source has no memory or file extent. Giving
+# it one byte of memory makes its original congruence binding observable.
+packed_bytes = bytearray(packed.read_bytes())
+phoff, packed_ph, _ = rows(packed_bytes)
+empty_i, = [i for i, p in enumerate(packed_ph) if p[0] == 1 and p[5] == p[6] == 0]
+struct.pack_into("<Q", packed_bytes, phoff + 56*empty_i + 40, 1)
+active = scratch / "nonempty-incongruent-load"
+active.write_bytes(packed_bytes)
+result = subprocess.run([cli, "--set-interpreter", request, active], capture_output=True)
+assert result.returncode != 0 and b"congruence" in result.stderr
+assert active.read_bytes() == packed_bytes
 # Exercise the default destination independently of --output. A request
 # string and an output filename can both be valid relative paths.
 inplace = scratch / "in-place"
