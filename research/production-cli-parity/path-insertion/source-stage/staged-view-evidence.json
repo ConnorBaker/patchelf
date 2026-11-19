@@ -1,0 +1,92 @@
+{
+  "sdk": "4.29.1",
+  "source_base": "acc70aa",
+  "flags": [
+    "-DwarningAsError=true",
+    "-DmaxHeartbeats=200000"
+  ],
+  "owned_declarations": 164,
+  "sources": {
+    "StagedView": {
+      "owned": 74,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "source_sha256": "e0eed1627a8087753e846082244dca4b118060c43b75417f82dbf54c702ff47e",
+      "physical": 174,
+      "nonblank": 159
+    },
+    "StagedTables": {
+      "owned": 15,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "source_sha256": "bacd1b755c621218d7f4036abfb5d3e8bacb6bdd40a1c0b50591c44a073594c7",
+      "physical": 82,
+      "nonblank": 73
+    },
+    "StagedBindings": {
+      "owned": 35,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "source_sha256": "174a63495ce3708b6b46d10452f2570b57a712d9f0ec93bb22767cca08979a27",
+      "physical": 144,
+      "nonblank": 135
+    },
+    "SectionBounds": {
+      "owned": 1,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "source_sha256": "bc123aa3c28fc9b0f0c684ee169e9c59aca3c37b60be4d85e110560695c98203",
+      "physical": 33,
+      "nonblank": 31
+    },
+    "StagedQualification": {
+      "owned": 24,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "source_sha256": "49b0891d82ccb7e7ad5541ac9f39fae2b8185c90e0d010afa57d709603d1b084",
+      "physical": 45,
+      "nonblank": 41
+    },
+    "StageWitness": {
+      "owned": 15,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "source_sha256": "2e78cbaa0caf88a2a0c53d73fcd29d5e9e619443dbf6c967e77f521dd2959cc4",
+      "physical": 42,
+      "nonblank": 39
+    }
+  },
+  "finite_controls": [
+    {
+      "source": "/usr/bin/apt",
+      "sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request": "$ORIGIN/lib",
+      "exit": 0,
+      "stdout": "source-geometry+section-placement=true;rows=31;pool=6;load=2;off=9761;wrong-owner=pool section owner;bad-destination=new pool interval"
+    },
+    {
+      "source": "/usr/bin/true",
+      "sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "request": "$ORIGIN/lib",
+      "exit": 0,
+      "stdout": "source-geometry+section-placement=true;rows=27;pool=6;load=2;off=17148;wrong-owner=pool section owner;bad-destination=new pool interval"
+    }
+  ]
+}
