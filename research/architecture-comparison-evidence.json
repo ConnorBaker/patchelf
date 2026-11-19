@@ -233,8 +233,34 @@
       "xxxxxxxxx"
     ],
     "input_missing_sysv_exports": 0,
-    "legacy_missing_sysv_exports": 22,
+    "legacy_missing_sysv_exports": 23,
     "flag_missing_sysv_exports": 0,
-    "regression": "lean/tests/test-dual-hash-rename.sh"
+    "regression": "lean/tests/test-dual-hash-rename.sh",
+    "legacy_missing_names": [
+      "s14",
+      "s01",
+      "s29",
+      "s15",
+      "s02",
+      "s16",
+      "s17",
+      "s03",
+      "s04",
+      "s18",
+      "s05",
+      "s19",
+      "s06",
+      "s07",
+      "s08",
+      "s09",
+      "s30",
+      "s31",
+      "s32",
+      "s33",
+      "s34",
+      "s20",
+      "xxxxxxxxx"
+    ],
+    "accounting_correction": "Initial hand count of 22 was wrong. The retained list and all three published counts come from the same independent traversal of the actual inputs."
   }
 }
