@@ -1,0 +1,117 @@
+{
+  "source_commit": "9bed58f1755a5f15cf1ca541526764db448c86f4",
+  "sdk": "Lean 4.29.1",
+  "selected_sources": [
+    {
+      "path": "lean/Patchelf/Elf/ResolutionCache.lean",
+      "sha256": "37d964caf696dab7bea97fb9987c1499ce473a8354cc4bddc4a0fd3c21045961",
+      "physical": 189,
+      "nonblank": 179
+    },
+    {
+      "path": "lean/Patchelf/Elf/ResolutionCacheIO.lean",
+      "sha256": "7f9174e9ac02b162810a098be393dd2f368d679ea39e2cdeace4740ad2fbfbfa",
+      "physical": 78,
+      "nonblank": 70
+    },
+    {
+      "path": "lean/Patchelf/Elf/NeededReplacement.lean",
+      "sha256": "755b8d7a0c53d726840816aadf5e1eaa795a0817c266ef0b63750419dcb1509c",
+      "physical": 93,
+      "nonblank": 84
+    },
+    {
+      "path": "lean/ffi/posix.c",
+      "sha256": "0d6e6e1277e7c51f62906d84428cb65010d9597d20a7064096c97b6bd219ee76",
+      "physical": 9,
+      "nonblank": 8
+    },
+    {
+      "path": "lean/lakefile.lean",
+      "sha256": "d67796aabc3a55c87e9d0856445e94cc8532d13abfe8df2674b8b1f8f9131d17",
+      "physical": 17,
+      "nonblank": 13
+    },
+    {
+      "path": "lean/tests/cases/59-cli-resolution-cache.sh",
+      "sha256": "a4bf8e19a3729f7145e3ccb0ffac26d3cd2ff7375f1d1e304b38168a18ed592e",
+      "physical": 195,
+      "nonblank": 191
+    },
+    {
+      "path": "lean/tests/cases/60-cli-cache-legacy.sh",
+      "sha256": "d5d38cb266a16d38d7ba89c5ffa6b4c48b211f31c1c292018fcc1c2e502d23bb",
+      "physical": 44,
+      "nonblank": 42
+    },
+    {
+      "path": "lean/tests/cases/61-cli-cache-index-guards.sh",
+      "sha256": "4bdb43c505f95fcc6f0296b867c76df48a821961427f7f7efc0126ecf83fd1df",
+      "physical": 47,
+      "nonblank": 47
+    }
+  ],
+  "new_selected_file_totals": {
+    "physical": 672,
+    "nonblank": 634
+  },
+  "logs": [
+    {
+      "path": "/tmp/patchelf-cache-integrated-build-20261119-194935.log",
+      "sha256": "4d29b75a1edee730b58a9f75b1349baedec74de78d1d28550cc67138d639e580"
+    },
+    {
+      "path": "/tmp/patchelf-cache-guard-reuse-build-20261119-200050.log",
+      "sha256": "60b8f6761f48522e3baa7bb43039af27f8ddc946c7e0855780029c222c40b542"
+    },
+    {
+      "path": "/tmp/patchelf-cache-integrated-controller-20261119-195755.log",
+      "sha256": "d5040af3f360657019abcce98827d9fb4a30fbaf69354b9d77d114dbbd8bb655"
+    },
+    {
+      "path": "/tmp/patchelf-cache-final-controller-20261119-200150.log",
+      "sha256": "3c5a622c66d404160130aaab22a82bef51a1b6fbf0a4d0f32aaf743f811745b5"
+    }
+  ],
+  "official_six_joined": {
+    "binary_sha256": "8bddf3ba44c71850297ec8bdbe0d7018404375e341bab6052f287a1b54d28aaa",
+    "results": [
+      {
+        "case": "build-resolution-cache-edits.sh",
+        "exit": 0
+      },
+      {
+        "case": "build-resolution-cache-no-pie.sh",
+        "exit": 0
+      },
+      {
+        "case": "build-resolution-cache-search-hint.sh",
+        "exit": 0
+      },
+      {
+        "case": "build-resolution-cache-stale.sh",
+        "exit": 0
+      },
+      {
+        "case": "build-resolution-cache-symtab.sh",
+        "exit": 0
+      },
+      {
+        "case": "build-resolution-cache.sh",
+        "exit": 0
+      }
+    ]
+  },
+  "official_six_exact752_failures_preserved": "/tmp/patchelf-cache-integrated-official-20261119-195120/results.json",
+  "sdk_build_failures_preserved": [
+    "/tmp/patchelf-cache-integrated-build-20261119-194820.log"
+  ],
+  "notes": "Finite production controls; no kernel/useful-source or whole-concision claim. Paths under /tmp are session evidence, not portable artifact promises.",
+  "exact_checkpoint_binary_sha256": "655b332afc601901f5e6ae2f6bc00f16b30275d49ff82a40dd8305bc7eccdf9c",
+  "controller_result": {
+    "passed": 63,
+    "failed": 0,
+    "skipped": 2
+  },
+  "independent_version_event_review": "Maps owner independently rechecked four legacy/flag version-only and suffix-filename cases after9bed58f: all invalidated and retained expected ordered NEEDED texts."
+}
