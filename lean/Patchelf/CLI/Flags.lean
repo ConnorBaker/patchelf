@@ -8,6 +8,7 @@ public import Patchelf.CLI.PathRows
 public import Patchelf.Elf.ClassDynamicFlags
 public import Patchelf.Elf.ClassInterpRepair
 public import Patchelf.Elf.ClassPathSlot
+public import Patchelf.Elf.ClassNeeded
 
 @[expose] public section
 
@@ -312,6 +313,28 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
   let foreign := input[4]? == some 1 || input[5]? == some 2
+  if foreign && a.replacements.isEmpty && a.renames.isEmpty &&
+      a.flags.all (fun k => ["--debug","--no-sort","--no-clobber-old-sections","--remove-rpath",
+        "--print-needed","--print-rpath"].contains k) &&
+      a.values.all (fun (k,_) => ["--add-needed","--remove-needed","--output","--page-size"].contains k) &&
+      ((a.value "--add-needed").isSome || (a.value "--remove-needed").isSome || a.has "--remove-rpath") then
+    if a.has "--print-needed" || a.has "--print-rpath" then
+      let v ← IO.ofExcept (ClassView.view input)
+      let refs ← IO.ofExcept (v.dynamicStrings input)
+      if a.has "--print-rpath" then
+        let paths := refs.filterMap fun (tag,text) => if tag == 29 then some text else none
+        let paths := if paths.isEmpty then
+          refs.filterMap fun (tag,text) => if tag == 15 then some text else none
+          else paths
+        flagLine (paths.toList.getLast?.getD {})
+      if a.has "--print-needed" then
+        for (tag,text) in refs do
+          if tag == 1 then flagLine text
+    let removed ← IO.ofExcept (ClassView.removeDynamicStrings input (a.strings "--remove-needed")
+      (a.has "--remove-rpath"))
+    let out ← IO.ofExcept (ClassView.addDynamicNeeded removed (a.strings "--add-needed")
+      (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections"))
+    return ← publishFlagFile a opts path input out
   -- These controls have no further target writes. The selected realization
   -- preserves every unrelated header and observes all file-backed payloads.
   if let some requested := a.value "--set-interpreter" then

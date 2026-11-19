@@ -127,11 +127,11 @@ def Format.checkSpare (f : Format) (source : ByteArray) (table : Span) (index : 
     row index .value == 0 && row (index+1) .tag == 0 && row (index+1) .value == 0)
     "missing spare dynamic row"
 
-/-- Realize a missing search path using a spare DYNAMIC row and a mapped
+/-- Insert a dynamic string reference using a spare DYNAMIC row and a mapped
     extension of its source string pool's LOAD. Original pool indices and
     contents survive, including suffix aliases. Rehomed section symbols
     follow their owning section. An interpreter may share this allocation. -/
-def insertPath (input : ByteArray) (text : ByteArray) (force : Bool)
+def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prepend : Bool)
     (interpreter : Option ByteArray) (pageSize : Nat) (keepOld : Bool) : Except String ByteArray := do
   let v ← view input
   let f := v.format
@@ -139,9 +139,10 @@ def insertPath (input : ByteArray) (text : ByteArray) (force : Bool)
   let pool ← v.section input ".dynstr"
   let ds ← uniqueIndex v.sections (· == pool) "dynamic string pool"
   let refs ← v.dynamicStrings input
-  need (!refs.any (fun (tag,_) => tag == 15 || tag == 29)) "search path already present"
+  if tag != 1 then
+    need (!refs.any (fun (key,_) => key == 15 || key == 29)) "search path already present"
   need (!(v.section input ".note.nixos.ldcache").isOk) "cached input requires cache invalidation"
-  if text.isEmpty then
+  if text.isEmpty && tag != 1 then
     if let some ip := interpreter then
       if !ip.isEmpty then return ← v.setInterpreter input ip
     return input
@@ -243,17 +244,24 @@ def insertPath (input : ByteArray) (text : ByteArray) (force : Bool)
         target ← f.put target f.program (v.phBase pi) slot value
   let loadSize := owner .fileSize + extra
   for slot in [Slot.fileSize,.memorySize] do target ← f.put target f.program (v.phBase load) slot loadSize
-  target ← f.put target f.dynamic (base strtab) .value addr
-  target ← f.put target f.dynamic (base strsz) .value payload.size
-  target ← f.put target f.dynamic (base stop) .tag (if force then 15 else 29)
-  target ← f.put target f.dynamic (base stop) .value pool.file.len
+  if prepend then
+    for i in [:stop] do
+      target := input.copySlice (base i) target (base (i+1)) dynSize
+      if row i .tag == 0x70000035 then
+        target ← f.put target f.dynamic (base (i+1)) .value
+          ((row i .value + 256^f.word - dynSize) % 256^f.word)
+  let moved := fun i => base (i + if prepend then 1 else 0)
+  target ← f.put target f.dynamic (moved strtab) .value addr
+  target ← f.put target f.dynamic (moved strsz) .value payload.size
+  target ← f.put target f.dynamic (base (if prepend then 0 else stop)) .tag tag
+  target ← f.put target f.dynamic (base (if prepend then 0 else stop)) .value pool.file.len
   target ← transportOwners v input target moves
   if advance != 0 then
     target := target.extract 0 cut ++ ByteArray.mk (Array.replicate advance 0) ++ target.extract cut target.size
   for m in moves do target := m.payload.copySlice 0 target m.file.pos m.file.len
   let checked ← view target
   let fresh ← checked.dynamicStrings target
-  need (fresh == refs.push (if force then 15 else 29,text) && (← runtimeStrings checked target) == fresh)
+  need (fresh == (if prepend then #[(tag,text)] ++ refs else refs.push (tag,text)) && (← runtimeStrings checked target) == fresh)
     "dynamic readback differs"
   for i in [:v.segments.size] do
     let some old := v.segments[i]? | throw "source segment"
@@ -269,5 +277,10 @@ def insertPath (input : ByteArray) (text : ByteArray) (force : Bool)
       need (actual.pos == p .offset && (StringTable.mk (actual.bytes target)).lookup 0 == some path &&
         (← checked.interpreter target) == path) "interpreter readback differs"
   return target
+
+/-- The existing path entrypoint specializes the shared string-row insertion. -/
+def insertPath (input : ByteArray) (text : ByteArray) (force : Bool)
+    (interpreter : Option ByteArray) (pageSize : Nat) (keepOld : Bool) : Except String ByteArray :=
+  insertDynamicString input text (if force then 15 else 29) false interpreter pageSize keepOld
 
 end Patchelf.Elf.ClassView
