@@ -1,4 +1,5 @@
 import Bound
+import TypedTables
 import TypedPayload
 import SourceStage
 import DecodedFrame
@@ -50,6 +51,22 @@ structure PayloadHeaders (src dst : ByteArray) (h : ElfHeader) (g : Growth (sour
     if i=g.pool then pos else (wireSection src h i).offset.val
   sizes : ∀ i : Fin (sourceFile src h).sections.size, (wireSection dst h i).size.val =
     if i=g.pool then length else (wireSection src h i).size.val
+
+/-- Project the class writer's certified SHT rows at the parser's own
+    coordinates. The two equalities identify the elected source occurrence
+    and the length passed to the section-header writer. -/
+theorem payloadHeaders_of_tables {src dst : ByteArray} {h : ElfHeader} {g : Growth (sourceFile src h)}
+    {p : PathPlacement} {length : Nat} (t : TypedTables.Tables p src dst h)
+    (pool : p.ds = g.pool.val) (len : p.poolSize = length) :
+    PayloadHeaders src dst h g p.off length := by
+  have row (i : Fin (sourceFile src h).sections.size) :
+      wireSection dst h i = TypedTables.shAfter p i (wireSection src h i) :=
+    t.shdr i (by simpa only [sourceFile, sectionsFromShdrs, Array.size_map, Decode.decodeShdrs_size] using i.isLt)
+  constructor <;> intro i <;> rw [row i] <;> by_cases own : i=g.pool
+  all_goals first
+    | subst i; simp [TypedTables.shAfter,pool,len]
+    | have ne : i.val ≠ g.pool.val := fun eq => own (Fin.ext eq)
+      simp [TypedTables.shAfter,pool,ne,own]
 
 private def assemble {src dst : ByteArray} {h : ElfHeader} {g : Growth (sourceFile src h)}
     {payload : StringTable} {rows : Array DynEntry} {pos : Nat}
