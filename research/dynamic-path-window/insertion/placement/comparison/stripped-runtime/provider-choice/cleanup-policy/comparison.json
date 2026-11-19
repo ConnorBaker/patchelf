@@ -1,0 +1,210 @@
+{
+  "provider": {
+    "command": [
+      "/tmp/patchelf-root-layout-suite-wbpgecz6/prepared/reference-patchelf",
+      "--remove-rpath",
+      "/tmp/patchelf-provider-upstream-cleanup/upstream-removed"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "upstream_tool_sha256": "9818bc61734123938ed3fdde397a7ee0cb2d453c8037a241717e67a88e02d4cd",
+    "source_vs_standalone": {
+      "different_byte_count": 1,
+      "different_half_open_ranges": [
+        [
+          65336,
+          65337
+        ]
+      ],
+      "lengths": [
+        67416,
+        67416
+      ]
+    },
+    "source_vs_upstream": {
+      "different_byte_count": 2,
+      "different_half_open_ranges": [
+        [
+          65336,
+          65337
+        ],
+        [
+          65344,
+          65345
+        ]
+      ],
+      "lengths": [
+        67416,
+        67416
+      ]
+    },
+    "standalone_vs_upstream": {
+      "different_byte_count": 1,
+      "different_half_open_ranges": [
+        [
+          65344,
+          65345
+        ]
+      ],
+      "lengths": [
+        67416,
+        67416
+      ]
+    },
+    "scope": "No native ELF execution; original and standalone are read-only; copy-only upstream removal.",
+    "source": {
+      "sha256": "1a9f0336d7406660fd2eb5709cfaf80e893dff058ced8b074a60c5620b8f1a9b",
+      "bytes": 67416,
+      "old_row_16bytes_hex": "0f00000000000000a800000000000000",
+      "old_path_NUL_occurrences": [
+        2436
+      ],
+      "paths": [
+        {
+          "tag": 15,
+          "row_at": 65336,
+          "text_at": 2436,
+          "text": "$ORIGIN/first"
+        }
+      ],
+      "first_NULL": {
+        "at": 65352,
+        "tag": 0,
+        "value": 0
+      }
+    },
+    "standalone": {
+      "sha256": "1ba398e0f24005dd6e2d4a41af9faf46efad162aa6ee42ce2eefeb02fed9a868",
+      "bytes": 67416,
+      "old_row_16bytes_hex": "0000000000000000a800000000000000",
+      "old_path_NUL_occurrences": [
+        2436
+      ],
+      "paths": [],
+      "first_NULL": {
+        "at": 65336,
+        "tag": 0,
+        "value": 168
+      }
+    },
+    "upstream": {
+      "sha256": "4c4db6f14b954ec41287d2df30cbaca68bbae6eda43d016c7ceb08501ed04708",
+      "bytes": 67416,
+      "old_row_16bytes_hex": "00000000000000000000000000000000",
+      "old_path_NUL_occurrences": [
+        2436
+      ],
+      "paths": [],
+      "first_NULL": {
+        "at": 65336,
+        "tag": 0,
+        "value": 0
+      }
+    }
+  },
+  "heldout": {
+    "command": [
+      "/tmp/patchelf-root-layout-suite-wbpgecz6/prepared/reference-patchelf",
+      "--remove-rpath",
+      "/tmp/patchelf-heldout-upstream-cleanup/upstream-removed"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "upstream_tool_sha256": "9818bc61734123938ed3fdde397a7ee0cb2d453c8037a241717e67a88e02d4cd",
+    "source_vs_standalone": {
+      "different_byte_count": 1,
+      "different_half_open_ranges": [
+        [
+          195496,
+          195497
+        ]
+      ],
+      "lengths": [
+        199464,
+        199464
+      ]
+    },
+    "source_vs_upstream": {
+      "different_byte_count": 3,
+      "different_half_open_ranges": [
+        [
+          195496,
+          195497
+        ],
+        [
+          195504,
+          195506
+        ]
+      ],
+      "lengths": [
+        199464,
+        199464
+      ]
+    },
+    "standalone_vs_upstream": {
+      "different_byte_count": 2,
+      "different_half_open_ranges": [
+        [
+          195504,
+          195506
+        ]
+      ],
+      "lengths": [
+        199464,
+        199464
+      ]
+    },
+    "scope": "No native ELF execution; original and standalone are read-only; copy-only upstream removal.",
+    "source": {
+      "sha256": "9f754441681e82cd955daf50101d3bb652b92db4c5febc5d4a7c179f8605c425",
+      "bytes": 199464,
+      "old_row_16bytes_hex": "1d00000000000000f205000000000000",
+      "old_path_NUL_occurrences": [
+        132694
+      ],
+      "paths": [
+        {
+          "tag": 29,
+          "row_at": 195496,
+          "text_at": 132694,
+          "text": "$ORIGIN/heldout"
+        }
+      ],
+      "first_NULL": {
+        "at": 195512,
+        "tag": 0,
+        "value": 0
+      }
+    },
+    "standalone": {
+      "sha256": "8d3da8e1b0e31eda00efe915425f3219f51a36b4c7a14640bcda67f472b1ee2d",
+      "bytes": 199464,
+      "old_row_16bytes_hex": "0000000000000000f205000000000000",
+      "old_path_NUL_occurrences": [
+        132694
+      ],
+      "paths": [],
+      "first_NULL": {
+        "at": 195496,
+        "tag": 0,
+        "value": 1522
+      }
+    },
+    "upstream": {
+      "sha256": "d06af658f0b55390e434141c8623aa7ae891e134a1026f7c977a252a10f86967",
+      "bytes": 199464,
+      "old_row_16bytes_hex": "00000000000000000000000000000000",
+      "old_path_NUL_occurrences": [
+        132694
+      ],
+      "paths": [],
+      "first_NULL": {
+        "at": 195496,
+        "tag": 0,
+        "value": 0
+      }
+    }
+  }
+}

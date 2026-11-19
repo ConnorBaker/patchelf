@@ -1,0 +1,122 @@
+[
+  {
+    "label": "standalone-provider",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-reactivate-pS7q7cD1/ReactivateMain.lean",
+      "/tmp/patchelf-stripped-choice/lean-after",
+      "/tmp/patchelf-reactivation-cleanup-check/standalone-provider",
+      "rpath",
+      "$ORIGIN/first"
+    ],
+    "source_sha256": "1ba398e0f24005dd6e2d4a41af9faf46efad162aa6ee42ce2eefeb02fed9a868",
+    "request": {
+      "mode": "rpath",
+      "text": "$ORIGIN/first"
+    },
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "target_sha256": "1a9f0336d7406660fd2eb5709cfaf80e893dff058ced8b074a60c5620b8f1a9b"
+  },
+  {
+    "label": "upstream-provider",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-reactivate-pS7q7cD1/ReactivateMain.lean",
+      "/tmp/patchelf-provider-upstream-cleanup/upstream-removed",
+      "/tmp/patchelf-reactivation-cleanup-check/upstream-provider",
+      "rpath",
+      "$ORIGIN/first"
+    ],
+    "source_sha256": "4c4db6f14b954ec41287d2df30cbaca68bbae6eda43d016c7ceb08501ed04708",
+    "request": {
+      "mode": "rpath",
+      "text": "$ORIGIN/first"
+    },
+    "exit": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: residual string differs from requested path\n",
+    "target_sha256": null
+  },
+  {
+    "label": "standalone-heldout",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-reactivate-pS7q7cD1/ReactivateMain.lean",
+      "/tmp/patchelf-root-stripped-heldout-uoNlT6Xm/removed",
+      "/tmp/patchelf-reactivation-cleanup-check/standalone-heldout",
+      "runpath",
+      "$ORIGIN/heldout"
+    ],
+    "source_sha256": "8d3da8e1b0e31eda00efe915425f3219f51a36b4c7a14640bcda67f472b1ee2d",
+    "request": {
+      "mode": "runpath",
+      "text": "$ORIGIN/heldout"
+    },
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "target_sha256": "9f754441681e82cd955daf50101d3bb652b92db4c5febc5d4a7c179f8605c425"
+  },
+  {
+    "label": "upstream-heldout",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-reactivate-pS7q7cD1/ReactivateMain.lean",
+      "/tmp/patchelf-heldout-upstream-cleanup/upstream-removed",
+      "/tmp/patchelf-reactivation-cleanup-check/upstream-heldout",
+      "runpath",
+      "$ORIGIN/heldout"
+    ],
+    "source_sha256": "d06af658f0b55390e434141c8623aa7ae891e134a1026f7c977a252a10f86967",
+    "request": {
+      "mode": "runpath",
+      "text": "$ORIGIN/heldout"
+    },
+    "exit": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: residual string differs from requested path\n",
+    "target_sha256": null
+  },
+  {
+    "label": "upstream-provider-empty",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-reactivate-pS7q7cD1/ReactivateMain.lean",
+      "/tmp/patchelf-provider-upstream-cleanup/upstream-removed",
+      "/tmp/patchelf-reactivation-cleanup-check/upstream-provider-empty",
+      "rpath",
+      ""
+    ],
+    "source_sha256": "4c4db6f14b954ec41287d2df30cbaca68bbae6eda43d016c7ceb08501ed04708",
+    "request": {
+      "mode": "rpath",
+      "text": ""
+    },
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "target_sha256": "ace098876fd50224ab4ac9837c180ad31a969ee1735ef5c8a8c5647eee376a2f"
+  }
+]
