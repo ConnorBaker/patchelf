@@ -1,0 +1,108 @@
+[
+  {
+    "case": "complete",
+    "source": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+    "mode": "runpath",
+    "text_utf8_hex": "244f524947494e2f2e2e2f6c6962",
+    "exit": 0,
+    "index": 2646,
+    "target": "c37bcbb81efaa4d294218c6e4ab9db6ccf99909f14ee964f60e47e09c97db382",
+    "size": 67752,
+    "changed": [
+      64392,
+      64400,
+      64401
+    ]
+  },
+  {
+    "case": "interior",
+    "source": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+    "mode": "rpath",
+    "text_utf8_hex": "2f6c6962",
+    "exit": 0,
+    "index": 2656,
+    "target": "da9810234cd4053b8f2787e39effcbf5169be83cc6b78a58da9981016d60f85b",
+    "size": 67752,
+    "changed": [
+      64392,
+      64400,
+      64401
+    ]
+  },
+  {
+    "case": "bluetooth-absent",
+    "source": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+    "mode": "runpath",
+    "text_utf8_hex": "244f524947494e2f6c6962",
+    "exit": 1,
+    "error": "requested path is absent from the selected dynamic string pool"
+  },
+  {
+    "case": "true-absent",
+    "source": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+    "mode": "runpath",
+    "text_utf8_hex": "244f524947494e2f6c6962",
+    "exit": 1,
+    "error": "requested path is absent from the selected dynamic string pool"
+  },
+  {
+    "case": "ls-absent",
+    "source": "fd9344759be2490eb7f1053ac1bb52924bc54695c420a973b9875bb60863d427",
+    "mode": "runpath",
+    "text_utf8_hex": "244f524947494e2f6c6962",
+    "exit": 1,
+    "error": "requested path is absent from the selected dynamic string pool"
+  },
+  {
+    "case": "invalid-old-residual",
+    "source": "c4c4e168f2798c48fc104d13b069987ed53256c4a2e6592c3e81d18199b31a7e",
+    "mode": "runpath",
+    "text_utf8_hex": "244f524947494e2f2e2e2f6c6962",
+    "exit": 0,
+    "index": 2646,
+    "target": "c37bcbb81efaa4d294218c6e4ab9db6ccf99909f14ee964f60e47e09c97db382",
+    "size": 67752,
+    "changed": [
+      64392,
+      64400,
+      64401,
+      64402,
+      64403,
+      64404,
+      64405,
+      64406,
+      64407
+    ]
+  },
+  {
+    "case": "duplicate",
+    "source": "c2481197e1fd9ba3c8be6aafdf360bcb6a19224f03e9c06b9d1c9c9296fb8af2",
+    "mode": "runpath",
+    "text_utf8_hex": "2f6c6962",
+    "exit": 0,
+    "index": 2646,
+    "target": "a06842655eb40f064ae1c4886ac96eef2d7aa39afcbbb7ec98a99cbd7d90690f",
+    "size": 67752,
+    "changed": [
+      64392,
+      64400,
+      64401
+    ]
+  },
+  {
+    "case": "value-alias",
+    "source": "cce913bc4367d360ffd7ed88b0d8afc79a148b3409380854ea1de051de58f9b8",
+    "mode": "runpath",
+    "text_utf8_hex": "2f6c6962",
+    "exit": 1,
+    "error": "candidate row overlaps an elected source observation"
+  },
+  {
+    "case": "narrow-section",
+    "source": "08c35f04701e0579ffb6adc982b38b09c2301862eb1f8f389c12887f9486f36f",
+    "mode": "runpath",
+    "text_utf8_hex": "2f6c6962",
+    "exit": 1,
+    "error": "insufficient SHT_DYNAMIC capacity"
+  }
+]

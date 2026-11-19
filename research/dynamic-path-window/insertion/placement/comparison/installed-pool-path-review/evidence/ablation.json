@@ -1,0 +1,135 @@
+{
+  "geometry": {
+    "dynamic": 63864,
+    "slot": 64392,
+    "pool": 3744,
+    "duplicate_indices": [
+      2646,
+      2651
+    ]
+  },
+  "cases": [
+    {
+      "case": "old-residual",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-runtime-direct-review-66sedffg/source/DirectMain.lean",
+        "/tmp/patchelf-poolslot-independent-cwde0od_/duplicate-residual.input",
+        "/tmp/patchelf-poolslot-independent-cwde0od_/old-residual.elf",
+        "runpath",
+        "/lib"
+      ],
+      "source": "a75db9590357182afdb696e2a1e221fff91c39bf237901e393c467da7603c682",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "target": "b5c7325004e7692d658a491ddf6c5914b0d44c5019d1694149c27d2d5aeb3bd7",
+      "selected_index": 2651
+    },
+    {
+      "case": "new-first-match",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-poolslot-independent-cwde0od_/source/PoolSlotMain.lean",
+        "/tmp/patchelf-poolslot-independent-cwde0od_/duplicate-residual.input",
+        "/tmp/patchelf-poolslot-independent-cwde0od_/new-first-match.elf",
+        "runpath",
+        "/lib"
+      ],
+      "source": "a75db9590357182afdb696e2a1e221fff91c39bf237901e393c467da7603c682",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "target": "a06842655eb40f064ae1c4886ac96eef2d7aa39afcbbb7ec98a99cbd7d90690f",
+      "selected_index": 2646
+    },
+    {
+      "case": "old-undo",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-runtime-direct-review-66sedffg/source/RemovePathMain.lean",
+        "/tmp/patchelf-poolslot-independent-cwde0od_/old-residual.elf",
+        "/tmp/patchelf-poolslot-independent-cwde0od_/old-undo.elf"
+      ],
+      "source": "b5c7325004e7692d658a491ddf6c5914b0d44c5019d1694149c27d2d5aeb3bd7",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "target": "a75db9590357182afdb696e2a1e221fff91c39bf237901e393c467da7603c682",
+      "selected_index": 2651,
+      "exact_source_restored": true
+    },
+    {
+      "case": "new-undo",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-runtime-direct-review-66sedffg/source/RemovePathMain.lean",
+        "/tmp/patchelf-poolslot-independent-cwde0od_/new-first-match.elf",
+        "/tmp/patchelf-poolslot-independent-cwde0od_/new-undo.elf"
+      ],
+      "source": "a06842655eb40f064ae1c4886ac96eef2d7aa39afcbbb7ec98a99cbd7d90690f",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "target": "d163d35cd00260c544636fbca32ef4f8480e73a6b2dd26e23d6681a75859e5b7",
+      "selected_index": 2646,
+      "exact_source_restored": false
+    },
+    {
+      "case": "old-eight-byte-domain",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-runtime-direct-review-66sedffg/source/DirectMain.lean",
+        "/tmp/patchelf-poolslot-independent-cwde0od_/value-alias.input",
+        "/tmp/patchelf-poolslot-independent-cwde0od_/old-eight-byte-domain.elf",
+        "runpath",
+        "/lib"
+      ],
+      "source": "784ed21abd84e66b2f8925c3139ab3c1d76bcb44e7fa784619c330f82cbeeeb7",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "target": "36a4986c05732e10c2330f84717a6189ecb05701d4763a2ce71e3e43c66521ca",
+      "selected_index": 2651
+    },
+    {
+      "case": "new-sixteen-byte-domain",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-poolslot-independent-cwde0od_/source/PoolSlotMain.lean",
+        "/tmp/patchelf-poolslot-independent-cwde0od_/value-alias.input",
+        "/tmp/patchelf-poolslot-independent-cwde0od_/new-sixteen-byte-domain.elf",
+        "runpath",
+        "/lib"
+      ],
+      "source": "784ed21abd84e66b2f8925c3139ab3c1d76bcb44e7fa784619c330f82cbeeeb7",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: candidate row overlaps an elected source observation\n"
+    }
+  ]
+}
