@@ -3,6 +3,7 @@ module
 public import Patchelf.CLI.FlagArgs
 public import Patchelf.CLI.Maps
 public import Patchelf.CLI.OldSections
+public import Patchelf.Elf.ResolutionCacheIO
 public import Patchelf.CLI.PathRows
 public import Patchelf.Elf.ClassInterpRepair
 public import Patchelf.Elf.ClassPathSlot
@@ -86,6 +87,44 @@ def flagReplacePath (opts : Options) (path : String) : FlagRun Unit := do
   else
     flagStep (replacePathResult opts st.bytes e path) .path
 
+/-- Transport elected occurrences by the writer's actual index map, checking
+    each resulting selector and header rather than rediscovering an owner. -/
+def cacheProgramReads (target : ElfFile) (nextIndex : Nat → Except String Nat)
+    (reads : Array PathProgramRead) : Except String (Array PathProgramRead) := do
+  reads.mapM fun read => do
+    let index ← nextIndex read.index
+    let some actual := target.phdrs[index]? | throw "cache edit lost a retained program record"
+    if actual.write != read.header.write then throw "cache edit changed a retained program record"
+    return {read with index}
+
+def flagCacheStep (output : ByteArray) (nextIndex : Nat → Except String Nat) : FlagRun Unit := do
+  let st ← get
+  if output == st.bytes then return
+  let target ← IO.ofExcept <| (parse output).mapError reprStr
+  let reads ← IO.ofExcept <| cacheProgramReads target.elf nextIndex st.pathReads
+  let pending : Thunk (Except String (Array PathProgramRead)) := Thunk.mk fun _ => do
+    cacheProgramReads target.elf nextIndex (← st.pendingReads.get)
+  set {st with pathReads := reads, pendingReads := pending}
+  flagStep (.ok (.bytes output))
+
+def flagDropResolutionCache : FlagRun Unit := do
+  let st ← get
+  let e := st.parsed.elf
+  let some note := (e.findIdxByName ResolutionCache.sectionName.toUTF8).bind (e.sections[·]?) | return
+  let keep := fun (p : ProgramHeader) => !((p.type == Layout.PhType.PT_LOAD || p.type == Layout.PhType.PT_NOTE) &&
+    p.offset == note.offset && p.filesz.val == note.encodedSize)
+  let nextIndex := fun i => do
+    let some p := e.phdrs[i]? | throw "retained program record index out of bounds"
+    if !keep p then throw "cache invalidation conflicts with a retained program payload"
+    return (e.phdrs.extract 0 i).countP keep
+  let output ← IO.ofExcept (ResolutionCache.remove st.bytes e)
+  flagCacheStep output nextIndex
+
+def resolutionCachePageSize (opts : Options) (e : ElfFile) : Nat :=
+  opts.pageSize.getD <|
+    if [36902, 50, 8, 20, 21, 183, 191, 258].contains e.header.machine then 65536
+    else if [2, 43].contains e.header.machine then 8192 else 4096
+
 def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
   let e := (← get).parsed.elf
   if a.has "--print-interpreter" then
@@ -136,12 +175,16 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     flagStep (.ok (.bytes out))
   if noPathData then pure ()
   else if a.has "--shrink-rpath" then
-    if let some bytes := oldPath then
+    match oldPath with
+    | none => flagDropResolutionCache
+    | some bytes =>
       let some old := String.fromUTF8? bytes | throw <| IO.userError "non-UTF-8 path cannot be shrunk"
       let prefixes := (a.value "--allowed-rpath-prefixes").map splitColonDelimited |>.getD []
       let path ← shrinkRpath old (Run.neededLibs current) current.header.machine prefixes
+      if bytes != path.toUTF8 then flagDropResolutionCache
       flagReplacePath opts path
   else if a.has "--remove-rpath" then
+    flagDropResolutionCache
     if oldPath.isSome then
       let st ← get
       flagStep (compactDynamicRows st.bytes st.parsed.elf (pure ·.isRpathish)) .path
@@ -151,14 +194,33 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
       pure (if old.isEmpty then arg else old ++ ":" ++ arg)
     else pure arg
     let convert := if opts.forceRpath then runpath.isSome else rpath.isSome && runpath.isNone
+    if oldPath != some path.toUTF8 then flagDropResolutionCache
     if convert || (!path.isEmpty || oldPath.isSome) && oldPath != some path.toUTF8 then
       flagReplacePath opts path
   if a.has "--print-needed" then
     for lib in ← flagDynStrings (← get).parsed.elf .needed do flagLine lib
   let st ← get
-  flagStep (removeNeededMany st.bytes st.parsed.elf (a.strings "--remove-needed"))
-  if !a.replacements.isEmpty then flagStep (replaceMany opts (← get).parsed.elf a.replacements) .replaceNeeded
-  flagStep (addNeededMany opts (← get).parsed.elf (a.strings "--add-needed"))
+  let removal ← IO.ofExcept <| (removeNeededMany st.bytes st.parsed.elf (a.strings "--remove-needed")).mapError CliError.message
+  if let .bytes _ := removal then
+    flagDropResolutionCache
+    if st.bytes == (← get).bytes then flagStep (.ok removal)
+    else
+      let current ← get
+      flagStep (removeNeededMany current.bytes current.parsed.elf (a.strings "--remove-needed"))
+  if !a.replacements.isEmpty then
+    let st ← get
+    let (target, invalidate) ← IO.ofExcept (NeededReplacement.plan st.parsed.elf a.replacements)
+    if let some target := target then
+      if invalidate then flagDropResolutionCache
+      let current ← get
+      let target ← if st.bytes == current.bytes then pure target else do
+        let (next, _) ← IO.ofExcept (NeededReplacement.plan current.parsed.elf a.replacements)
+        let some next := next | throw <| IO.userError "cache invalidation changed replacement applicability"
+        pure next
+      flagStep (.ok (.bytes (encodeWith opts.pageSize target))) .replaceNeeded
+  if !(a.strings "--add-needed").isEmpty then
+    flagDropResolutionCache
+    flagStep (addNeededMany opts (← get).parsed.elf (a.strings "--add-needed"))
   let st ← get
   flagStep (clearVersionsMany st.bytes st.parsed.elf (a.strings "--clear-symbol-version")) .clearVersion
   if a.has "--no-default-lib" then
@@ -173,7 +235,12 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     if !(st.parsed.elf.dynamic.getD #[]).any (·.tag == .debug) then
       flagStep (putDynamicRow opts st.bytes st.parsed.elf none ⟨.debug, 0⟩)
   if a.has "--build-resolution-cache" then
-    throw <| IO.userError "the Lean writer does not yet support --build-resolution-cache"
+    let st ← get
+    let result ← ResolutionCache.build st.bytes st.parsed.elf (resolutionCachePageSize opts st.parsed.elf)
+    let (output, warning) ← IO.ofExcept result
+    if let some text := warning then IO.eprintln text
+    let hasPhdr := st.parsed.elf.phdrs.any (·.type == Layout.PhType.PT_PHDR)
+    flagCacheStep output (fun i => .ok (i + if hasPhdr then 0 else 1))
   if a.has "--rename-dynamic-symbols" then flagStep (renameMany opts (← get).parsed.elf a.renames) .rename
 
 def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)

@@ -16,11 +16,12 @@ public import Patchelf.Elf.Ops.AddDebugTag
 public import Patchelf.Elf.Ops.NoDefaultLib
 public import Patchelf.Elf.Ops.AddNeeded
 public import Patchelf.Elf.PathProgramReads
+public import Patchelf.Elf.ResolutionCache
+public import Patchelf.Elf.NeededReplacement
 public import Patchelf.Elf.Ops.Soname
 public import Patchelf.Elf.Ops.RemoveRPath
 public import Patchelf.Elf.Ops.RemoveNeeded
 public import Patchelf.Elf.Ops.Interpreter
-public import Patchelf.Elf.Ops.ReplaceNeeded
 public import Patchelf.Elf.Ops.ClearSymbolVersion
 public import Patchelf.Elf.Ops.RenameDynamicSymbols
 public import Patchelf.Elf.GnuHashRebuild
@@ -109,7 +110,7 @@ def neededLibs (e : ElfFile) : List String :=
 
 def findDynstrByTag (e : ElfFile) (tag : DynTag) : Option String :=
   e.dynamic.bind (fun dyn =>
-    dyn.toList.find? (fun d => d.tag = tag)
+    dyn.toList.reverse.find? (fun d => d.tag = tag)
       |>.bind (fun d => resolveDynstrName e d.value))
 
 def rpathValue (e : ElfFile) : Option String :=
@@ -400,28 +401,47 @@ def replacePathResult (opts : Options) (input : ByteArray) (e : ElfFile) (path :
   else protectPathProgramReads input e <| runDynOp opts "setRpath" e fun tv h =>
     Patchelf.Elf.replacePath input e tv opts.forceRpath path h
 
+/-- Reparse cache removal before selecting the next writer's actual rows. -/
+def sourceAfterCacheInvalidation (invalidate : Bool) (input : ByteArray) (pe : ParsedElf) :
+    Except CliError (ByteArray × ParsedElf) := do
+  if !invalidate then return (input, pe)
+  let output ← (Patchelf.Elf.ResolutionCache.remove input pe.elf).mapError .opPreconditionFailed
+  if output == input then return (input, pe)
+  let parsed ← (parse output).mapError .parseFailed
+  return (output, parsed)
+
+/-- Equal text can still request a path-tag conversion, while an absent path
+    and an empty request still invalidate an existing cache. -/
+def legacyPathResult (opts : Options) (input : ByteArray) (pe : ParsedElf) (path : String) :
+    Except CliError RunResult := do
+  let e := pe.elf
+  let old := Run.rpathValue e
+  let run := Run.findDynstrByTag e .runpath
+  let rp := Run.findDynstrByTag e .rpath
+  let convert := if opts.forceRpath then run.isSome else rp.isSome && run.isNone
+  if old == some path && !convert then return .bytes input
+  let (input, pe) ← sourceAfterCacheInvalidation (old != some path) input pe
+  replacePathResult opts input pe.elf path
+
 def runRemoveRpath (p : Parsed) : IO UInt32 :=
-  runWithBytes p fun opts input pe => pure <| protectPathProgramReads input pe.elf <|
-    runDynOp opts "removeRpath" pe.elf Patchelf.Elf.removeRpath
+  runWithBytes p fun opts input pe => pure do
+    if pe.elf.dynamic.isNone then throw (Run.badPrecondition "removeRpath" "no dynamic section")
+    let (input, pe) ← sourceAfterCacheInvalidation true input pe
+    if (Run.rpathValue pe.elf).isNone then return .bytes input
+    protectPathProgramReads input pe.elf <|
+      runDynOp opts "removeRpath" pe.elf Patchelf.Elf.removeRpath
 
 def runSetRpath (p : Parsed) : IO UInt32 :=
-  runWithBytes p fun opts input pe => pure <| replacePathResult opts input pe.elf
+  runWithBytes p fun opts input pe => pure <| legacyPathResult opts input pe
     (p.positionalArg! "path" |>.as! String)
 
 def runAddRpath (p : Parsed) : IO UInt32 :=
-  runWithBytes p fun opts input pe =>
+  runWithBytes p fun opts input pe => pure do
     let newPath := p.positionalArg! "path" |>.as! String
-    let e := pe.elf
-    match e.dynamic with
-    | none => pure (throw (Run.badPrecondition "addRpath" "no dynamic section"))
-    | some dyn =>
-      let composed :=
-        if dyn.any (·.isRpathish) then
-          match Run.rpathValue e with
-          | some old => if old.isEmpty then newPath else old ++ ":" ++ newPath
-          | none     => newPath
-        else newPath
-      pure <| replacePathResult opts input e composed
+    if pe.elf.dynamic.isNone then throw (Run.badPrecondition "addRpath" "no dynamic section")
+    let old := (Run.rpathValue pe.elf).getD ""
+    let path := if old.isEmpty then newPath else old ++ ":" ++ newPath
+    legacyPathResult opts input pe path
 
 /-- Upstream keeps leading/interior empty components, but not the final empty one. -/
 def splitColonDelimited (s : String) : List String :=
@@ -474,14 +494,15 @@ def shrinkRpath (old : String) (needed : List String) (machine : UInt16)
 
 def shrinkRpathResult (opts : Options) (input : ByteArray) (pe : ParsedElf)
     (prefixes : Option String) : IO (Except CliError RunResult) := do
-  let e := pe.elf
-  match Run.rpathValue e with
-  | none => pure (.ok .silent)
+  match Run.rpathValue pe.elf with
+  | none => pure do
+    let (input, _) ← sourceAfterCacheInvalidation true input pe
+    return .bytes input
   | some old =>
     let allowedPrefixes := prefixes.map splitColonDelimited |>.getD []
     try
-      let composed ← shrinkRpath old (Run.neededLibs e) e.header.machine allowedPrefixes
-      pure <| replacePathResult opts input e composed
+      let path ← shrinkRpath old (Run.neededLibs pe.elf) pe.elf.header.machine allowedPrefixes
+      pure <| legacyPathResult opts input pe path
     catch err => pure (.error (.ioError err.toString))
 
 def runShrinkRpath (p : Parsed) : IO UInt32 :=
@@ -491,21 +512,32 @@ def runShrinkRpath (p : Parsed) : IO UInt32 :=
         some (p.flag! "allowed-prefixes" |>.as! String)
       else none
 
-def runAddNeeded : Parsed → IO UInt32 :=
-  dynHandler "addNeeded" fun p _ tv h =>
-    Patchelf.Elf.addNeeded tv (p.positionalArg! "lib" |>.as! String) h
+def runAddNeeded (p : Parsed) : IO UInt32 :=
+  runWithBytes p fun opts input pe => pure do
+    let (_, pe) ← sourceAfterCacheInvalidation true input pe
+    runDynOp opts "addNeeded" pe.elf fun tv h =>
+      Patchelf.Elf.addNeeded tv (p.positionalArg! "lib" |>.as! String) h
 
-def runRemoveNeeded : Parsed → IO UInt32 :=
-  dynHandler "removeNeeded" fun p _ tv h =>
-    Patchelf.Elf.removeNeeded tv (p.positionalArg! "lib" |>.as! String) h
+def runRemoveNeeded (p : Parsed) : IO UInt32 :=
+  runWithBytes p fun opts input pe => pure do
+    let lib := p.positionalArg! "lib" |>.as! String
+    if pe.elf.dynamic.isNone then throw (Run.badPrecondition "removeNeeded" "no dynamic section")
+    if !(Run.neededLibs pe.elf).contains lib then return .bytes input
+    let (_, pe) ← sourceAfterCacheInvalidation true input pe
+    runDynOp opts "removeNeeded" pe.elf fun tv h => Patchelf.Elf.removeNeeded tv lib h
 
-def runReplaceNeeded : Parsed → IO UInt32 :=
-  dynHandler "replaceNeeded" fun p _ tv h =>
-    let oldName := p.positionalArg! "old" |>.as! String
-    let newName := p.positionalArg! "new" |>.as! String
-    match tv.dynstr.findOffsetOf newName.toUTF8 with
-    | some off => Patchelf.Elf.replaceNeededReuse tv oldName off h
-    | none     => Patchelf.Elf.replaceNeeded tv oldName newName h
+def runReplaceNeeded (p : Parsed) : IO UInt32 :=
+  runWithBytes p fun opts input pe => pure do
+    let pairs := [(p.positionalArg! "old" |>.as! String, p.positionalArg! "new" |>.as! String)]
+    let (target, invalidate) ← (Patchelf.Elf.NeededReplacement.plan pe.elf pairs).mapError
+      (Run.badPrecondition "replace-needed")
+    let some target := target | return .bytes input
+    let (cleaned, parsed) ← sourceAfterCacheInvalidation invalidate input pe
+    if cleaned == input then return .bytes (Patchelf.Elf.encodeWith opts.pageSize target)
+    let (target, _) ← (Patchelf.Elf.NeededReplacement.plan parsed.elf pairs).mapError
+      (Run.badPrecondition "replace-needed")
+    let some target := target | throw (Run.badPrecondition "replace-needed" "cache invalidation changed replacement applicability")
+    return .bytes (Patchelf.Elf.encodeWith opts.pageSize target)
 
 def runSetSoname : Parsed → IO UInt32 :=
   dynHandler "setSoname" fun p _ tv h =>
