@@ -863,7 +863,7 @@ theorem encodeBody_eq (e : ElfFile) :
          sections' new addresses. -/
 def prepLayoutForEncodeWith (pageSize? : Option Nat) (e : ElfFile) : ElfFile :=
   if layoutAlreadyValid e then e
-  else ProgramTablePlacement.place e.header.phoff pageSize? (syncDtAddrTagsInFile (growEOFWith pageSize? e))
+  else ProgramTablePlacement.place e pageSize? (syncDtAddrTagsInFile (growEOFWith pageSize? e))
 
 /-- `prepLayoutForEncodeWith none` — auto-detected page size. -/
 def prepLayoutForEncode (e : ElfFile) : ElfFile :=

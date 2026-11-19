@@ -14,11 +14,17 @@ def realize (e : ElfFile) (p : Placement) : ElfFile :=
 def clear (start stop addr size : Nat) : Bool :=
   size == 0 || stop ≤ addr || addr + size ≤ start
 
+/-- File-backed LOADs map their first and last kernel pages at page boundaries. -/
+def pageDisjoint (page lo hi : Nat) (h : ProgramHeader) : Bool :=
+  h.type != PhType.PT_LOAD || h.memsz.val == 0 ||
+    hi ≤ h.vaddr.val / page * page || roundUp (h.vaddr.val+h.memsz.val) page ≤ lo
+
 /-- The proposal extends a readable LOAD into unclaimed space in the last
-    page it already maps. In particular, zero-filled BSS is never consumed. -/
-def propose (e : ElfFile) (base page : Nat) (entry : ProgramHeader × Nat) : Option Placement := do
+    page it already maps. The old table elects the required permissions.
+    The owner has no zero-filled tail and keeps its original flags. -/
+def propose (e : ElfFile) (base page : Nat) (access : UInt32) (entry : ProgramHeader × Nat) : Option Placement := do
   let (owner,index) := entry
-  guard (owner.type == PhType.PT_LOAD && owner.flags == 4 && owner.filesz.val != 0 &&
+  guard (owner.type == PhType.PT_LOAD && owner.flags == access && owner.filesz.val != 0 &&
     owner.filesz == owner.memsz && owner.vaddr.val == base + owner.offset.val)
   let endOff := owner.offset.val + owner.filesz.val
   let off := roundUp endOff 8
@@ -31,11 +37,10 @@ def propose (e : ElfFile) (base page : Nat) (entry : ProgramHeader × Nat) : Opt
     stop - owner.offset.val < 2^64 && owner.paddr.val + (off - owner.offset.val) + len ≤ 2^64)
   guard (e.phdrs.zipIdx.all fun (h,i) =>
     clear endOff stop h.offset.val h.filesz.val && clear mappedEnd (addr+len) h.vaddr.val h.memsz.val &&
-    (i == index || h.type != PhType.PT_LOAD || h.memsz.val == 0 ||
-      addr + len ≤ h.vaddr.val / page * page || roundUp (h.vaddr.val+h.memsz.val) page ≤ addr ||
+    (i == index || pageDisjoint page addr (addr+len) h ||
       -- A later readable LOAD may map the same file bytes in its page prefix.
       -- A suffix can be zero-filled, and a different displacement maps other bytes.
-      ((h.flags &&& 4) != 0 && h.filesz.val != 0 && addr + len ≤ h.vaddr.val &&
+      (h.flags == access && h.filesz.val != 0 && addr + len ≤ h.vaddr.val &&
         h.vaddr.val == base + h.offset.val)))
 
   let size : ByteSize := ⟨stop - owner.offset.val⟩
@@ -57,58 +62,93 @@ def admissible (e : ElfFile) (p : Placement) : Prop :=
 instance (e : ElfFile) (p : Placement) : Decidable (admissible e p) := by
   unfold admissible; dsimp only; infer_instance
 
-def findPlacement (oldOff : FileOffset) (pageSize? : Option Nat) (e : ElfFile) : Option { p : Placement // admissible e p } := do
-  guard (e.header.phoff != oldOff)
+/-- A page capable of mapping a source LOAD divides the displacement
+    between its virtual address and file offset. The GCD retains every
+    supported power-of-two divisor of the candidate page bound. -/
+def sourcePageBound (phdrs : Array ProgramHeader) (bound : Nat) : Nat :=
+  phdrs.foldl (init := bound) fun n h =>
+    if h.type = PhType.PT_LOAD ∧ h.filesz.val ≠ 0 then
+      Nat.gcd n ((h.vaddr.val - h.offset.val) + (h.offset.val - h.vaddr.val))
+    else n
+
+theorem mapped_page_dvd (phdrs : Array ProgramHeader) (divides : page ∣ bound)
+    (maps : ∀ i : Fin phdrs.size, phdrs[i].type = PhType.PT_LOAD → phdrs[i].filesz.val ≠ 0 →
+      phdrs[i].vaddr.val % page = phdrs[i].offset.val % page) :
+    page ∣ sourcePageBound phdrs bound := by
+  apply Array.foldl_induction (fun _ n => page ∣ n) divides
+  intro i n ih
+  dsimp only
+  split
+  · rename_i h
+    have same := maps i h.1 h.2
+    apply Nat.dvd_gcd ih
+    exact Nat.dvd_add (Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq same))
+      (Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq same.symm))
+  · exact ih
+
+def findPlacement (before : ElfFile) (pageSize? : Option Nat) (e : ElfFile) : Option { p : Placement // admissible e p } := do
+  guard (e.header.phoff != before.header.phoff)
   let first ← e.phdrs.find? (fun h => h.type == PhType.PT_LOAD)
   guard (first.offset.val == 0 && e.phdrs.all (fun h => h.type != PhType.PT_LOAD || first.vaddr.val ≤ h.vaddr.val))
   -- Newer kernels elect the covering LOAD; older linux-user computes its
   -- AT_PHDR from the file's image base. A shared coordinate serves both.
+  let oldOff := before.header.phoff.val
+  let oldEnd := oldOff + before.phdrs.size * phdrSize
+  let #[oldOwner] := before.phdrs.filter (fun h => h.type == PhType.PT_LOAD &&
+    h.offset.val ≤ oldOff && oldEnd ≤ h.offset.val + h.filesz.val) | none
+  guard (oldOwner.flags == 4 || oldOwner.flags == 5)
   let endOff := e.header.phoff.val + e.phdrs.size * phdrSize
   guard (!e.phdrs.any (fun h => h.type == PhType.PT_LOAD && h.vaddr.val == first.vaddr.val + h.offset.val &&
     h.offset.val ≤ e.header.phoff.val && endOff ≤ h.offset.val + h.filesz.val))
-  let page := max 4096 (max (pageSize?.getD 0) (maxPtLoadAlign e.phdrs))
-  guard (first.vaddr.val % page == 0)
+  let requested := max 4096 (max (pageSize?.getD 0) (maxPtLoadAlign before.phdrs))
+  let page := sourcePageBound before.phdrs (2 ^ Nat.log2 requested)
+  guard (4096 ≤ page && first.vaddr.val % page == 0)
+  let oldAddr := oldOwner.vaddr.val + (oldOff - oldOwner.offset.val)
+  let oldAddrEnd := oldAddr + (oldEnd - oldOff)
+  guard (before.phdrs.all (fun h => pageDisjoint page oldAddr oldAddrEnd h ||
+    (h.flags == oldOwner.flags && h.filesz.val != 0 &&
+      h.vaddr.val + oldOff == oldAddr + h.offset.val && oldEnd ≤ h.offset.val+h.filesz.val)))
   e.phdrs.zipIdx.findSome? fun entry => do
-    let p ← propose e first.vaddr.val page entry
+    let p ← propose e first.vaddr.val page oldOwner.flags entry
     if h : admissible e p then return ⟨p,h⟩ else none
 
-def chosen (oldOff : FileOffset) (pageSize? : Option Nat) (e : ElfFile) : Placement :=
-  match findPlacement oldOff pageSize? e with
+def chosen (before : ElfFile) (pageSize? : Option Nat) (e : ElfFile) : Placement :=
+  match findPlacement before pageSize? e with
   | some p => p.val
   | none => ⟨e.header.phoff,e.phdrs⟩
 
 /-- Prefer a single address for both interpretations of the moved table. -/
-def place (oldOff : FileOffset) (pageSize? : Option Nat) (e : ElfFile) : ElfFile :=
-  realize e (chosen oldOff pageSize? e)
+def place (before : ElfFile) (pageSize? : Option Nat) (e : ElfFile) : ElfFile :=
+  realize e (chosen before pageSize? e)
 
-theorem cases_chosen (oldOff : FileOffset) (pageSize? : Option Nat) (e : ElfFile) :
-    chosen oldOff pageSize? e = ⟨e.header.phoff,e.phdrs⟩ ∨ admissible e (chosen oldOff pageSize? e) := by
+theorem cases_chosen (before : ElfFile) (pageSize? : Option Nat) (e : ElfFile) :
+    chosen before pageSize? e = ⟨e.header.phoff,e.phdrs⟩ ∨ admissible e (chosen before pageSize? e) := by
   unfold chosen; split
   · rename_i p _
     exact Or.inr p.property
   · exact Or.inl rfl
 
-theorem valid (h : e.IsValid) : (place oldOff pageSize? e).IsValid := by
-  rcases cases_chosen oldOff pageSize? e with eq | ok
+theorem valid (h : e.IsValid) : (place before pageSize? e).IsValid := by
+  rcases cases_chosen before pageSize? e with eq | ok
   · simpa only [place,eq,realize] using h
   · have counts := h.header_counts
     refine ⟨?_,h.sections_wf,h.strtabs_wf,h.dynamic_wf,h.dynsym_wf,h.content_wf,h.types_distinct,h.names_unique⟩
     exact ⟨counts.1.trans ok.1.symm,counts.2⟩
 
-theorem loadable (h : e.IsLoadable) : (place oldOff pageSize? e).IsLoadable := by
-  rcases cases_chosen oldOff pageSize? e with eq | ok
+theorem loadable (h : e.IsLoadable) : (place before pageSize? e).IsLoadable := by
+  rcases cases_chosen before pageSize? e with eq | ok
   · simpa only [place,eq,realize] using h
   · obtain ⟨_,_,_,_,interp,dynamic,congruent⟩ := ok
     exact ⟨valid h.toIsValid,h.sections_nonoverlapping,interp,dynamic,congruent⟩
 
-theorem disjoint (h : e.spliceRegionsDisjoint) : (place oldOff pageSize? e).spliceRegionsDisjoint := by
-  rcases cases_chosen oldOff pageSize? e with eq | ok
+theorem disjoint (h : e.spliceRegionsDisjoint) : (place before pageSize? e).spliceRegionsDisjoint := by
+  rcases cases_chosen before pageSize? e with eq | ok
   · simpa only [place,eq,realize] using h
   · obtain ⟨_,header,table,sections,_,_,_⟩ := ok
     exact ⟨h.sections_disjoint,header,h.hdr_shdr_disjoint,table,h.hdr_sec_disjoint,
       sections,h.shdr_sec_disjoint⟩
 
-@[simp] theorem sections (oldOff : FileOffset) (e : ElfFile) : (place oldOff pageSize? e).sections = e.sections := rfl
-@[simp] theorem ident (oldOff : FileOffset) (e : ElfFile) : (place oldOff pageSize? e).header.ident = e.header.ident := rfl
-@[simp] theorem entry (oldOff : FileOffset) (e : ElfFile) : (place oldOff pageSize? e).header.entry = e.header.entry := rfl
+@[simp] theorem sections (before : ElfFile) (e : ElfFile) : (place before pageSize? e).sections = e.sections := rfl
+@[simp] theorem ident (before : ElfFile) (e : ElfFile) : (place before pageSize? e).header.ident = e.header.ident := rfl
+@[simp] theorem entry (before : ElfFile) (e : ElfFile) : (place before pageSize? e).header.entry = e.header.entry := rfl
 end Patchelf.Elf.ProgramTablePlacement
