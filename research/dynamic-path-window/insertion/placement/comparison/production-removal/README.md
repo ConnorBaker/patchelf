@@ -2,6 +2,8 @@
 
 For this operation, the requested result is the old sequence of interpreted entries with every RPATH and RUNPATH removed in order. The formal public theorem derives this equation from source conditions on a stripped ELF64 AArch64 file carrying a single trailing path. Production supports additional row shapes. The two implementations also choose different bytes for the new first terminator. [Formal meaning and public theorem](../stripped-runtime/removal/sources/StrippedPathMeaning.lean) · [Formal source and admission](../stripped-runtime/removal/sources/StrippedRemovalSource.lean) · [Production flag branch](../../../../../../lean/Patchelf/CLI/Flags.lean)
 
+On the cache-absent, sole-trailing-path profile, the production dispatch theorem now derives the table selection from the parsed file, proves that the section and program views agree under the stated source condition, and follows the flag through to its actual post-write step. The compactor result below supplies the intermediate byte and row equations. Proving that the post-write step, trailer restoration and final validation publish those observations remains open. [Dispatch theorem and source conditions](dispatch.md)
+
 ## Kernel result for the production computation
 
 `compact_readback` calls the actual production `compactDynamicRows` with the removal predicate. Its source assumptions bind a section selected by production and its decoded rows, with an arbitrary-length prefix of nonnull nonpath entries, one path, and a terminator. The prefix entries must read from that section origin in the input. The changed slot must fit, and the supplied decoding capacity must reach it. These hypotheses imply three facts together about the **actual produced byte array**:
