@@ -1,0 +1,79 @@
+{
+  "tarball": {
+    "file": "glibc-2.42.tar.xz",
+    "url": "https://ftpmirror.gnu.org/glibc/glibc-2.42.tar.xz",
+    "sha256": "d1775e32e4628e64ef930f435b67bb63af7599acb6be2b335b9f19f16509f17f"
+  },
+  "recipe": {
+    "file": "common.nix",
+    "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/common.nix",
+    "sha256": "f1b3242e36b47befc6c8eadbd1229a0c33f25a21937ed63759204f8c9ced2d0b"
+  },
+  "patches": [
+    {
+      "file": "2.42-master.patch",
+      "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/2.42-master.patch",
+      "sha256": "77a4be0285655055d66567e23fdbd56532e18ec3075323400804f4c2c051b6d7"
+    },
+    {
+      "file": "nix-locale-archive.patch",
+      "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/nix-locale-archive.patch",
+      "sha256": "ccc6591c81a20b53010798313b9f5974b03aa3354a1f7afb132ad79c041733f9"
+    },
+    {
+      "file": "dont-use-system-ld-so-cache.patch",
+      "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/dont-use-system-ld-so-cache.patch",
+      "sha256": "b6c24a345ed0077abe46f3e509687b18a6f69c40841127788303630a391eb291"
+    },
+    {
+      "file": "dont-use-system-ld-so-preload.patch",
+      "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/dont-use-system-ld-so-preload.patch",
+      "sha256": "de897e0f53379f87459f5d350a229768159159f5e44eb7f6bd3050fd416d4aa6"
+    },
+    {
+      "file": "fix_path_attribute_in_getconf.patch",
+      "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/fix_path_attribute_in_getconf.patch",
+      "sha256": "b273e671ab5cf49b78d656e15ed0682264c14e006db4303d0d3947520f2ba3c8"
+    },
+    {
+      "file": "fix-x64-abi.patch",
+      "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/fix-x64-abi.patch",
+      "sha256": "580f5475cff8d9f4e3c37d5dc9044e3c1912b211fe97adc7db1ea0c01ce785a7"
+    },
+    {
+      "file": "ldcache.patch",
+      "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/ldcache.patch",
+      "sha256": "aebc556cef1c31dd65a7652cc6c69276de7c9df4e7cc8ddbb1a69b76100f7d26"
+    },
+    {
+      "file": "nix-nss-open-files.patch",
+      "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/nix-nss-open-files.patch",
+      "sha256": "5b75cf0b56da5a28842bd8b27f87ea75cbd51263d237f59044bc547b81d453a7"
+    },
+    {
+      "file": "0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
+      "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
+      "sha256": "bb593eec508cd6c075c1342229eb4e5dfc77646213a477acffc5478183c51f86"
+    },
+    {
+      "file": "reenable_DT_HASH.patch",
+      "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/reenable_DT_HASH.patch",
+      "sha256": "cf9fe494f7ec69752a63d1b0a9ad689aa620888ae9b902b6383a6fbc7c1726a7"
+    },
+    {
+      "file": "0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
+      "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
+      "sha256": "62e288ad034f4620b754edc762412e0552f2bff838796bc69d002314992647d3"
+    },
+    {
+      "file": "0002-Makeconfig-make-inst_complocaledir-overridable.patch",
+      "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/0002-Makeconfig-make-inst_complocaledir-overridable.patch",
+      "sha256": "cc5ea6a776de0d23e84f955830e59cbc7aa2e8611f5123fe93a98ba2e47d8a07"
+    },
+    {
+      "file": "0001-aarch64-math-vector.h-add-NVCC-include-guard.patch",
+      "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/0001-aarch64-math-vector.h-add-NVCC-include-guard.patch",
+      "sha256": "35f06b79d3fd4439b3d3d0915160101bb2df5a334f8b173ca2d9463142652fa8"
+    }
+  ]
+}

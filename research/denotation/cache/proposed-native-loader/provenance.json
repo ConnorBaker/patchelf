@@ -1,0 +1,274 @@
+{
+  "proposal": {
+    "number": 535735,
+    "state": "open",
+    "merged": false,
+    "head_sha": "77d4a63b9e7da072f348d1fdf10e76178f5e4317",
+    "base": "staging",
+    "updated_at": "2026-10-30T15:51:36Z"
+  },
+  "buildSteps": [
+    {
+      "phase": "extract",
+      "cmd": [
+        "tar",
+        "xf",
+        "glibc-2.42.tar.xz"
+      ],
+      "cwd": "/tmp/patchelf-proposed-loader-YhoZdgNm",
+      "code": 0,
+      "epoch": 1795117560.339694
+    },
+    {
+      "phase": "patch0",
+      "cmd": [
+        "patch",
+        "--forward",
+        "--batch",
+        "-p1",
+        "-i",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/reference/2.42-master.patch"
+      ],
+      "cwd": "/tmp/patchelf-proposed-loader-YhoZdgNm/glibc-2.42",
+      "code": 0,
+      "epoch": 1795117560.4018183
+    },
+    {
+      "phase": "patch1",
+      "cmd": [
+        "patch",
+        "--forward",
+        "--batch",
+        "-p1",
+        "-i",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/reference/nix-locale-archive.patch"
+      ],
+      "cwd": "/tmp/patchelf-proposed-loader-YhoZdgNm/glibc-2.42",
+      "code": 0,
+      "epoch": 1795117560.4032383
+    },
+    {
+      "phase": "patch2",
+      "cmd": [
+        "patch",
+        "--forward",
+        "--batch",
+        "-p1",
+        "-i",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/reference/dont-use-system-ld-so-cache.patch"
+      ],
+      "cwd": "/tmp/patchelf-proposed-loader-YhoZdgNm/glibc-2.42",
+      "code": 0,
+      "epoch": 1795117560.4134274
+    },
+    {
+      "phase": "patch3",
+      "cmd": [
+        "patch",
+        "--forward",
+        "--batch",
+        "-p1",
+        "-i",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/reference/dont-use-system-ld-so-preload.patch"
+      ],
+      "cwd": "/tmp/patchelf-proposed-loader-YhoZdgNm/glibc-2.42",
+      "code": 0,
+      "epoch": 1795117560.4156232
+    },
+    {
+      "phase": "patch4",
+      "cmd": [
+        "patch",
+        "--forward",
+        "--batch",
+        "-p1",
+        "-i",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/reference/fix_path_attribute_in_getconf.patch"
+      ],
+      "cwd": "/tmp/patchelf-proposed-loader-YhoZdgNm/glibc-2.42",
+      "code": 0,
+      "epoch": 1795117560.424073
+    },
+    {
+      "phase": "patch5",
+      "cmd": [
+        "patch",
+        "--forward",
+        "--batch",
+        "-p1",
+        "-i",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/reference/fix-x64-abi.patch"
+      ],
+      "cwd": "/tmp/patchelf-proposed-loader-YhoZdgNm/glibc-2.42",
+      "code": 0,
+      "epoch": 1795117560.4265213
+    },
+    {
+      "phase": "patch6",
+      "cmd": [
+        "patch",
+        "--forward",
+        "--batch",
+        "-p1",
+        "-i",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/reference/ldcache.patch"
+      ],
+      "cwd": "/tmp/patchelf-proposed-loader-YhoZdgNm/glibc-2.42",
+      "code": 0,
+      "epoch": 1795117560.4355516
+    },
+    {
+      "phase": "patch7",
+      "cmd": [
+        "patch",
+        "--forward",
+        "--batch",
+        "-p1",
+        "-i",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/reference/nix-nss-open-files.patch"
+      ],
+      "cwd": "/tmp/patchelf-proposed-loader-YhoZdgNm/glibc-2.42",
+      "code": 0,
+      "epoch": 1795117560.4389856
+    },
+    {
+      "phase": "patch8",
+      "cmd": [
+        "patch",
+        "--forward",
+        "--batch",
+        "-p1",
+        "-i",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/reference/0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch"
+      ],
+      "cwd": "/tmp/patchelf-proposed-loader-YhoZdgNm/glibc-2.42",
+      "code": 0,
+      "epoch": 1795117560.4426785
+    },
+    {
+      "phase": "patch9",
+      "cmd": [
+        "patch",
+        "--forward",
+        "--batch",
+        "-p1",
+        "-i",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/reference/reenable_DT_HASH.patch"
+      ],
+      "cwd": "/tmp/patchelf-proposed-loader-YhoZdgNm/glibc-2.42",
+      "code": 0,
+      "epoch": 1795117560.44394
+    },
+    {
+      "phase": "patch10",
+      "cmd": [
+        "patch",
+        "--forward",
+        "--batch",
+        "-p1",
+        "-i",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/reference/0001-localedata-allow-reproducible-parallel-install-of-lo.patch"
+      ],
+      "cwd": "/tmp/patchelf-proposed-loader-YhoZdgNm/glibc-2.42",
+      "code": 0,
+      "epoch": 1795117560.4500113
+    },
+    {
+      "phase": "patch11",
+      "cmd": [
+        "patch",
+        "--forward",
+        "--batch",
+        "-p1",
+        "-i",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/reference/0002-Makeconfig-make-inst_complocaledir-overridable.patch"
+      ],
+      "cwd": "/tmp/patchelf-proposed-loader-YhoZdgNm/glibc-2.42",
+      "code": 0,
+      "epoch": 1795117560.4535203
+    },
+    {
+      "phase": "patch12",
+      "cmd": [
+        "patch",
+        "--forward",
+        "--batch",
+        "-p1",
+        "-i",
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/reference/0001-aarch64-math-vector.h-add-NVCC-include-guard.patch"
+      ],
+      "cwd": "/tmp/patchelf-proposed-loader-YhoZdgNm/glibc-2.42",
+      "code": 0,
+      "epoch": 1795117560.4551938
+    },
+    {
+      "phase": "configure",
+      "cmd": [
+        "/tmp/patchelf-proposed-loader-YhoZdgNm/glibc-2.42/configure",
+        "--prefix=/tmp/patchelf-proposed-loader-YhoZdgNm/unused-prefix",
+        "--disable-werror",
+        "--disable-profile",
+        "--without-selinux"
+      ],
+      "cwd": "/tmp/patchelf-proposed-loader-YhoZdgNm/build",
+      "code": 0,
+      "epoch": 1795117580.1882625
+    },
+    {
+      "phase": "make",
+      "cmd": [
+        "make",
+        "-j12"
+      ],
+      "cwd": "/tmp/patchelf-proposed-loader-YhoZdgNm/build",
+      "code": 0,
+      "epoch": 1795117790.4543874
+    }
+  ],
+  "sourceHashes": {
+    "upstreamPatchelfCC": "295861910f6e306d245558dd6a2da91418746b2e7e9e77debfc0df6ab054f9b4",
+    "actualPatchedDlLoad": "a8a2bf9652dced5a7facb9e15857c081ad531816ac00a36fe472ed3b24bd9501",
+    "actualPatchedLinkMap": "e8a42b10e3568ca631081b553b6cf144e81bf2a33f56f824c10a43658c8057ab",
+    "actualPatchedElfH": "7342fe5e1e4b40bddf5f771fe1bfd9a1497642ac419b6d79ae19435a030dfbaf"
+  },
+  "host": {
+    "architecture": "aarch64",
+    "kernel": "7.0.0-1025-nvidia",
+    "compiler": "Ubuntu GCC 13.3.0-6ubuntu2~24.04.1",
+    "strace": "6.8",
+    "stockDeriver": "/nix/store/hvp5rh9vv55n6nab1h0kbysx9rfh7llv-glibc-2.44-57.drv"
+  },
+  "inputs": {
+    "cc": "a20520ee21543f243d40636a9181a142c45ecd989de31ab86b99a8ea5ada870d",
+    "strace": "33b3ea325915f1213dc477d80e0f0b2b09ffeff5e81d98b25a35320fbcbcaf42",
+    "upstream": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+    "lean": "82f4090dd8e424e78c1727b735978d57630d4415261dadc078e97583621db3ff",
+    "zlib": "1455e102720bad94e13e096bf62c2cfbe988dbeb77c9da89fb7d20c1693667d5",
+    "loaders": {
+      "proposed": {
+        "path": "/tmp/patchelf-proposed-loader-YhoZdgNm/build/elf/ld.so",
+        "sha256": "de9177a7935109a62b06b68eb678ec949a99065b59033f5a9f2515d3f34cfdd1",
+        "libc_sha256": "0b09df160294fbd511394f9fd98e97417e1543479bc1adcebbe66050718574cb"
+      },
+      "stock": {
+        "path": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib/ld-linux-aarch64.so.1",
+        "sha256": "564e872167ba513129451a5b2d000fdd001c2db92cb9ddfd213473e2db5cc7e1",
+        "libc_sha256": "a95ca041e36753018cd8be36132bcac9766682bb0fdc3a79f284d10012cc2199"
+      }
+    }
+  },
+  "producerSources": {
+    "upstreamCommit": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "upstreamBlob": "1e55df093aa8b289fe3c44417b3ac141547105be",
+    "leanCommit": "bf40e240055030cafb433ffd6e4103753903c0ed",
+    "leanToolchain": "4.29.1"
+  },
+  "preflight": {
+    "firstUpstreamPathError": "The first candidate was a suite Python trace launcher requiring TRACE_OBJECTS. No native result was accepted from it. The actual source-matched ELF was used in the recorded runs.",
+    "discardedSandbox": "The attempted user namespace and an extracted PRoot were unusable. No experiment relied on either. All reported providers occupied ordinary native paths."
+  },
+  "rawArchive": {
+    "file": "resolver-traces.tar.gz",
+    "sha256": "309dfd656c8fec6fa7364bafc02abd18e7534c36de3b2aa4863a355b51d38f47"
+  }
+}

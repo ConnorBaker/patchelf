@@ -1,0 +1,191 @@
+[
+  {
+    "cmd": [
+      "cc",
+      "-fPIC",
+      "-shared",
+      "-nostdlib",
+      "-Wl,-soname,libz.so.1",
+      "/home/connorbaker/Packages/patchelf-lean-rebased/research/denotation/cache/proposed-native-loader/override.c",
+      "-o",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/override/libz.so.1"
+    ],
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "cc",
+      "-fPIC",
+      "-shared",
+      "-nostdlib",
+      "-Wl,-z,defs",
+      "-Wl,-soname,librequest.so",
+      "-Wl,-rpath,/nix/store/linhs507yd8g96sxp5n0lg8x211xxn18-xz-5.8.4/lib:/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib",
+      "/home/connorbaker/Packages/patchelf-lean-rebased/research/denotation/cache/proposed-native-loader/request.c",
+      "-L/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib",
+      "-lz",
+      "-o",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/exact/librequest.so"
+    ],
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "cc",
+      "/home/connorbaker/Packages/patchelf-lean-rebased/research/denotation/cache/proposed-native-loader/application.c",
+      "-L/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/exact",
+      "-lrequest",
+      "-Wl,-rpath,$ORIGIN",
+      "-Wl,-rpath-link,/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib",
+      "-o",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/exact/app"
+    ],
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "/tmp/patchelf-upstream-autotools-build/src/patchelf",
+      "--build-resolution-cache",
+      "--output",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/exact/upstream/librequest.so",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/exact/librequest.so"
+    ],
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "/home/connorbaker/Packages/patchelf-lean-cache-parity/lean/.lake/build/bin/patchelf",
+      "--build-resolution-cache",
+      "--output",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/exact/lean/librequest.so",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/exact/librequest.so"
+    ],
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "cc",
+      "-fPIC",
+      "-shared",
+      "-nostdlib",
+      "-Wl,-z,defs",
+      "-Wl,-soname,librequest.so",
+      "-Wl,-rpath,/nix/store/linhs507yd8g96sxp5n0lg8x211xxn18-xz-5.8.4/lib:/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/${LIB}",
+      "/home/connorbaker/Packages/patchelf-lean-rebased/research/denotation/cache/proposed-native-loader/request.c",
+      "-L/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib",
+      "-lz",
+      "-o",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/hint/librequest.so"
+    ],
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "cc",
+      "/home/connorbaker/Packages/patchelf-lean-rebased/research/denotation/cache/proposed-native-loader/application.c",
+      "-L/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/hint",
+      "-lrequest",
+      "-Wl,-rpath,$ORIGIN",
+      "-Wl,-rpath-link,/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib",
+      "-o",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/hint/app"
+    ],
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "/tmp/patchelf-upstream-autotools-build/src/patchelf",
+      "--build-resolution-cache",
+      "--output",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/hint/upstream/librequest.so",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/hint/librequest.so"
+    ],
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "/home/connorbaker/Packages/patchelf-lean-cache-parity/lean/.lake/build/bin/patchelf",
+      "--build-resolution-cache",
+      "--output",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/hint/lean/librequest.so",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/hint/librequest.so"
+    ],
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "cc",
+      "-fPIC",
+      "-shared",
+      "-nostdlib",
+      "-Wl,-z,defs",
+      "-Wl,-soname,librequest.so",
+      "-Wl,-rpath,/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/ordinary-empty:/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib",
+      "/home/connorbaker/Packages/patchelf-lean-rebased/research/denotation/cache/proposed-native-loader/request.c",
+      "-L/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib",
+      "-lz",
+      "-o",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/mixed/librequest.so"
+    ],
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "cc",
+      "/home/connorbaker/Packages/patchelf-lean-rebased/research/denotation/cache/proposed-native-loader/application.c",
+      "-L/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/mixed",
+      "-lrequest",
+      "-Wl,-rpath,$ORIGIN",
+      "-Wl,-rpath-link,/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib",
+      "-o",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/mixed/app"
+    ],
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "/tmp/patchelf-upstream-autotools-build/src/patchelf",
+      "--build-resolution-cache",
+      "--output",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/mixed/upstream/librequest.so",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/mixed/librequest.so"
+    ],
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "/home/connorbaker/Packages/patchelf-lean-cache-parity/lean/.lake/build/bin/patchelf",
+      "--build-resolution-cache",
+      "--output",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/mixed/lean/librequest.so",
+      "/tmp/patchelf-proposed-loader-YhoZdgNm/native-cache-dmd23ezg/mixed/librequest.so"
+    ],
+    "code": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]
