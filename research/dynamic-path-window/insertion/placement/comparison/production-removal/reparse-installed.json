@@ -1,0 +1,68 @@
+{
+  "production": "af8d54db24e33f31064078b4b36f68bcbe9c8b1cef63783164294e8c9813e75b",
+  "programs": [
+    {
+      "installed": "/usr/bin/true",
+      "sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "RPATH": "$ORIGIN/lib-reparse",
+      "cases": {
+        "ordinary": {
+          "input": "7b3f42aa374bda6fda76d9c1d2764561a9c8cdd388172174c1fd549ccc1c75d6",
+          "observations": [
+            "'main' depends on axioms: [propext, Classical.choice, Quot.sound]",
+            "source parse ok; body equals input true; cache absent true; path [(some $ORIGIN/lib-reparse)]",
+            "slot 65040+16; prefix 27; total 29; SHT offset/capacity 64608/32; PT 64608/32",
+            "disjoint EH/PHT/SHT true/true/true; named pool separation true; elected program reads 0; source PT/SHT agreement true; LOAD congruence true",
+            "compacted parse ok; resulting LOAD congruence true; flagStep unchanged from compaction true; full flag bytes agree true; trailer restoration identity true",
+            "final validation ok"
+          ],
+          "status": 0,
+          "stderr": "",
+          "output": "32b618634bd86eb53e14964969f77acced53e323010d38e83dfed545577b659f",
+          "version_stdout": "c4b8e7bc2def797895ba09c5ecb6ec6503a49d0e208485c1abb832f1615254a8"
+        },
+        "incongruent-load": {
+          "input": "e3e2a27e5013ef34cf80668c955a714be718aa0df8be946a14fa7a2b78c4d502",
+          "observations": [
+            "'main' depends on axioms: [propext, Classical.choice, Quot.sound]",
+            "source parse ok; body equals input true; cache absent true; path [(some $ORIGIN/lib-reparse)]",
+            "slot 65040+16; prefix 27; total 29; SHT offset/capacity 64608/32; PT 64608/32",
+            "disjoint EH/PHT/SHT true/true/true; named pool separation true; elected program reads 0; source PT/SHT agreement true; LOAD congruence false",
+            "compacted parse ok; resulting LOAD congruence false; flagStep unchanged from compaction true; full flag bytes agree true; trailer restoration identity true",
+            "final validation refused PT_LOAD offset/vaddr congruence failed (kernel will reject this binary)"
+          ],
+          "status": 1,
+          "stderr": "patchelf: validate: PT_LOAD offset/vaddr congruence failed (kernel will reject this binary)\n",
+          "mutation": {
+            "program_index": 3,
+            "field_offset": 280,
+            "old_align": 65536,
+            "new_align": 131072
+          }
+        }
+      }
+    },
+    {
+      "installed": "/usr/bin/ls",
+      "sha256": "fd9344759be2490eb7f1053ac1bb52924bc54695c420a973b9875bb60863d427",
+      "RPATH": "$ORIGIN/lib-reparse",
+      "cases": {
+        "ordinary": {
+          "input": "5c2d7f40d81d5cd4a5bcd64b9cd495c9ed91a7dcca9455cb5ead5e9ba8c28249",
+          "observations": [
+            "'main' depends on axioms: [propext, Classical.choice, Quot.sound]",
+            "source parse ok; body equals input true; cache absent true; path [(some $ORIGIN/lib-reparse)]",
+            "slot 195496+16; prefix 28; total 30; SHT offset/capacity 195048/33; PT 195048/33",
+            "disjoint EH/PHT/SHT true/true/true; named pool separation true; elected program reads 0; source PT/SHT agreement true; LOAD congruence true",
+            "compacted parse ok; resulting LOAD congruence true; flagStep unchanged from compaction true; full flag bytes agree true; trailer restoration identity true",
+            "final validation ok"
+          ],
+          "status": 0,
+          "stderr": "",
+          "output": "e03c65adacefada95ff33fb8232b39edbca176a860dd3314c3f65ae3e3a2fbe5",
+          "version_stdout": "2e68a550029f0cd2842bf4c5c087f685d41ec4ce46335ce6ba19c9c8385f50f7"
+        }
+      }
+    }
+  ]
+}

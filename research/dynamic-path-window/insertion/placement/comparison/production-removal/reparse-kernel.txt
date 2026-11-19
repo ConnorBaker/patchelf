@@ -1,0 +1,68 @@
+Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)
+c35fbc29797c1efc9ec9605d63a5ed05a1c40f7016dd37213f898f7f8e7c4741  Patchelf/CLI/Flags.lean
+d78fd004c2aea6860cb5ab480c1c7618bef77b9282921ded21b266019b6c56e1  .lake/build/lib/lean/Patchelf/CLI/Flags.olean
+572f5862b9e4f0099d8ebaea0a90429e67eabf42b4ffe4b38c99161965487e6f  Patchelf/Elf/PathProgramReads.lean
+aebf044b8c8287673a3fa6c950554b9bf7d2b5e3edbd45b6eda6266786415990  .lake/build/lib/lean/Patchelf/Elf/PathProgramReads.olean
+e7cf95f328d8b87347a99494bafaa05ade9f7aab9325815a0ee8d6df6f6ab556  Compact.lean
+'_private.Compact.0.Patchelf.Research.ProductionRemoval.runIndices' depends on axioms: [propext, Quot.sound]
+'_private.Compact.0.Patchelf.Research.ProductionRemoval.rangeRun' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Patchelf.Research.ProductionRemoval.trailing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ProductionRemoval.zeroRow' does not depend on any axioms
+'_private.Compact.0.Patchelf.Research.ProductionRemoval.reads_before' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.Compact.0.Patchelf.Research.ProductionRemoval.zero_at' depends on axioms: [propext, Quot.sound]
+'_private.Compact.0.Patchelf.Research.ProductionRemoval.scan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ProductionRemoval.decode_trailing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ProductionRemoval.compact_readback' depends on axioms: [propext, Classical.choice, Quot.sound]
+01edcaca5dff7abe02283f539dadc00039674487d5d3fdac477bde1ef5589a6d  Bound.lean
+'_private.Bound.0.Patchelf.Research.ProductionRemoval.reads' depends on axioms: [propext, Quot.sound]
+'_private.Bound.0.Patchelf.Research.ProductionRemoval.reads_push' depends on axioms: [propext, Quot.sound]
+'_private.Bound.0.Patchelf.Research.ProductionRemoval.decoded_reads' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.ProductionRemoval.sourceFile' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.ProductionRemoval.parsed_source' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.ProductionRemoval.parsed_compaction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ProductionRemoval.flag_path_strings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ProductionRemoval.flag_cache_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
+61f430e2aa1f68e3f84ecab57064ffc249dc4b42a026738fb841c91d1902e7d4  Dispatch.lean
+'Patchelf.Research.ProductionRemoval.removal' does not depend on any axioms
+'Patchelf.Research.ProductionRemoval.removal_dispatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ProductionRemoval.prepared_removal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ProductionRemoval.removal_to_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+72f6182f1bb954258af436274bdc04ea8188480dc54567ca67aaea9b774b056f  Reparse.lean
+'Patchelf.Research.ProductionRemoval.SlotFrame' does not depend on any axioms
+'Patchelf.Research.ProductionRemoval.Apart' does not depend on any axioms
+'_private.Reparse.0.Patchelf.Research.ProductionRemoval.SlotFrame.window' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Patchelf.Research.ProductionRemoval.SlotFrame.parseHeader' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ProductionRemoval.SlotFrame.programs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ProductionRemoval.SlotFrame.sections' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ProductionRemoval.table_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+6b40dae20b9b2d00c8ed1b7662e391fd6c4112f155ccc8601b5a7be908db6507  Restore.lean
+'Patchelf.Research.ProductionRemoval.NoPoolReaders' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.ProductionRemoval.reads_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ProductionRemoval.restored' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ProductionRemoval.step_eq_parse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ProductionRemoval.initialState' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.ProductionRemoval.flagStep_parse_only' depends on axioms: [propext, Classical.choice, Quot.sound]
+3a2a0d72266d66f1b8367fb2afe38d81140eacfb24a1e083418e34340321058a  Selected.lean
+'Patchelf.Research.ProductionRemoval.TableSeparation' does not depend on any axioms
+'Patchelf.Research.ProductionRemoval.ReparsedTables' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.ProductionRemoval.reparse_tables' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ProductionRemoval.ReparsedTables.dynamicIdx' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.ProductionRemoval.ReparsedTables.congruence' depends on axioms: [propext, Quot.sound]
+'_private.Selected.0.Patchelf.Research.ProductionRemoval.selected_content' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.ProductionRemoval.removal_to_reparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+bc3a1287e482e567341a70aee61c016f70e8ce1f32cd238009af3b02485cdd87  ObservePublication.lean
+'main' depends on axioms: [propext, Classical.choice, Quot.sound]
+ded70c0af133b1318087555a945d6d13ddc42f52188c12a4fbff40d5170a2735  ReparseAudit.lean
+Compact: all 43 declarations checked
+Bound: all 50 declarations checked
+Dispatch: all 32 declarations checked
+Reparse: all 34 declarations checked
+Restore: all 22 declarations checked
+Selected: all 24 declarations checked
+ObservePublication: all 15 declarations checked
