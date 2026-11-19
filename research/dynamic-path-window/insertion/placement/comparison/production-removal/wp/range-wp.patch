@@ -1,13 +1,9 @@
 --- Compact.lean
 +++ CompactWP.lean
-@@ -1,33 +1,9 @@
- import Patchelf.CLI.Maps
- import Init.Data.Range.Lemmas
+@@ -2,0 +3,2 @@
 +import Std.Do
 +open Std.Do
- namespace Patchelf.Research.ProductionRemoval
- open Elf CLI
--
+@@ -6,26 +7,0 @@
 -private theorem runIndices {β ε : Type} (start count : Nat) (st : Nat → β) (out : β)
 -    (f : (i : Nat) → i ∈ List.range' start (count+1) → β → Except ε (ForInStep β))
 -    (go : ∀ i h, i < start+count → f i h (st i) = .ok (.yield (st (i+1))))
@@ -33,13 +29,8 @@
 -      have hh := List.mem_cons_of_mem start h
 -      simpa only [eq] using (stop (eq ▸ hh))
 -
- 
- private theorem rangeRun {β ε : Type} {limit n : Nat} (len : limit = n+1) (st : Nat → β) (out : β)
-     (f : (i : Nat) → i ∈ [:limit] → β → Except ε (ForInStep β))
-@@ -35,11 +11,39 @@
-     (stop : ∀ h, f n h (st n) = .ok (.done out)) :
-     forIn' [:limit] (st 0) f = .ok out := by
-   subst limit
+-
+@@ -38,5 +14,33 @@
 -  rw [Std.Legacy.Range.forIn'_eq_forIn'_range']
 -  simp only [Std.Legacy.Range.size, Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one]
 -  apply runIndices 0 n st out
@@ -78,14 +69,5 @@
 +  | ok a =>
 +    change a = if xs.length ≤ n then _ else _ at spec
 +    simpa [xsEq, Nat.not_succ_le_self] using congrArg (Except.ok (ε := ε)) spec
- 
- theorem trailing (input : ByteArray) (e : ElfFile) (sec : Section) (rs : Array DynEntry) (n : Nat)
-     (rows : e.dynamic = some rs) (hsection : e.dynamicIdx.bind (e.sections[·]?) = some sec)
-@@ -158,7 +162,6 @@
-     change r+1 ≤ _ ∨ _+16 ≤ r
-     omega
- 
+@@ -161 +164,0 @@
 -#print axioms runIndices
- #print axioms rangeRun
- #print axioms trailing
- #print axioms zeroRow
