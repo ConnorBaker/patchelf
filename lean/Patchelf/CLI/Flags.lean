@@ -3,8 +3,8 @@ module
 public import Patchelf.CLI.FlagArgs
 public import Patchelf.CLI.Maps
 public import Patchelf.CLI.OldSections
-public import Patchelf.Elf.ClassView
 public import Patchelf.CLI.PathRows
+public import Patchelf.Elf.ClassInterpRepair
 
 @[expose] public section
 
@@ -245,6 +245,19 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
   let foreign := input[4]? == some 1 || input[5]? == some 2
+  -- These controls have no further target writes. The selected realization
+  -- preserves every unrelated header and observes all file-backed payloads.
+  if let some requested := a.value "--set-interpreter" then
+    if a.flags.all (fun k => ["--debug", "--no-sort", "--no-clobber-old-sections"].contains k) &&
+        a.values.all (fun (k, _) => ["--set-interpreter", "--output", "--page-size"].contains k) &&
+        a.renames.isEmpty && a.replacements.isEmpty then
+      if let .ok v := ClassView.view input then
+        if let some bytes ← IO.ofExcept (v.rebindInterpreter? input requested.toUTF8) then
+          if !foreign && bytes != input then
+            let target ← IO.ofExcept <| (parse bytes).mapError reprStr
+            if let .error e := validateElfFile target.elf (preservedEmptySegments := true) then
+              throw <| IO.userError s!"validate: {e.message}"
+          return ← publishFlagFile a opts path input bytes
   let fixedOnly := (a.value "--set-interpreter").isNone && !a.has "--set-execstack" && !a.has "--clear-execstack"
   if classFlags a && (foreign || fixedOnly) then
     if !foreign then
