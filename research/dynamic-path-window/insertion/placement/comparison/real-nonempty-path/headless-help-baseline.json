@@ -1,0 +1,23 @@
+{
+  "source": "/usr/bin/bluetooth-sendto",
+  "source_sha256": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+  "private_library_source": "/usr/lib/aarch64-linux-gnu/libgnome-bluetooth-3.0.so.13.2.0",
+  "private_library_sha256": "2555a1a335cb6d3bac6b0c71ed444958171f4c080e4cef784f326ea90c51f7f6",
+  "private_library_destination": "/tmp/patchelf-real-bluetooth-package/lib/libgnome-bluetooth-3.0.so.13",
+  "command": [
+    "/tmp/patchelf-real-bluetooth-package/bin/before",
+    "--help"
+  ],
+  "exit": 1,
+  "stdout": "",
+  "stderr": "\n(process:378452): Gtk-WARNING **: 14:32:49.277: Failed to open display\n",
+  "environment": {
+    "PATH": "/usr/bin:/bin",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "HOME": "/tmp/patchelf-real-bluetooth-package/home",
+    "XDG_CACHE_HOME": "/tmp/patchelf-real-bluetooth-package/cache",
+    "XDG_CONFIG_HOME": "/tmp/patchelf-real-bluetooth-package/config"
+  },
+  "limits": "Known installed app --help only; no file transfer, discovery or D-Bus request requested. Private library is byte-identical installed dependency; source executable unedited."
+}

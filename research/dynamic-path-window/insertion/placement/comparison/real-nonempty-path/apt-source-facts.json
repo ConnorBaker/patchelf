@@ -1,0 +1,95 @@
+{
+  "source": "/usr/bin/apt",
+  "sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+  "bytes": 67752,
+  "request": {
+    "text": "$ORIGIN/lib",
+    "utf8_hex": "244f524947494e2f6c6962",
+    "with_NUL_bytes": 12
+  },
+  "dynamic": {
+    "PT": {
+      "kind": 2,
+      "flags": 6,
+      "offset": 64480,
+      "address": 130016,
+      "physical": 130016,
+      "filesz": 592,
+      "memsz": 592,
+      "alignment": 8,
+      "index": 4
+    },
+    "SHT": {
+      "index": 21,
+      "name": ".dynamic",
+      "kind": 6,
+      "flags": 3,
+      "address": 130016,
+      "offset": 64480,
+      "size": 592,
+      "link": 6
+    },
+    "live_rows": 31,
+    "first_NULL_residual": 0,
+    "has_existing_path": false,
+    "required_bytes_after_one_insert": 528,
+    "fits_PT": true,
+    "fits_SHT": true
+  },
+  "pool": {
+    "address": 2016,
+    "offset": 2016,
+    "size": 1703,
+    "request_complete_text_or_suffix_indices": [],
+    "selected_SHT": {
+      "index": 6,
+      "name": ".dynstr",
+      "kind": 3,
+      "flags": 2,
+      "address": 2016,
+      "offset": 2016,
+      "size": 1703,
+      "link": 0
+    },
+    "containing_LOAD": {
+      "kind": 1,
+      "flags": 5,
+      "offset": 0,
+      "address": 0,
+      "physical": 0,
+      "filesz": 9761,
+      "memsz": 9761,
+      "alignment": 65536,
+      "index": 2
+    },
+    "previous_section": {
+      "index": 5,
+      "name": ".dynsym",
+      "kind": 11,
+      "flags": 2,
+      "address": 696,
+      "offset": 696,
+      "size": 1320,
+      "link": 6
+    },
+    "immediate_undeclared_prefix_bytes": 0,
+    "next_section": {
+      "index": 7,
+      "name": ".gnu.version",
+      "kind": 1879048191,
+      "flags": 2,
+      "address": 3720,
+      "offset": 3720,
+      "size": 110,
+      "link": 5
+    },
+    "immediate_undeclared_suffix_bytes": 1,
+    "containing_LOAD_file_tail": {
+      "offset": 9761,
+      "next_declared_file_start": 64464,
+      "gap_bytes": 54703,
+      "all_zero": true
+    }
+  },
+  "limits": "Numeric source facts only; zero/unclaimed file intervals are not certified free from all retained/external observers. No edited output or useful-source admission claimed."
+}

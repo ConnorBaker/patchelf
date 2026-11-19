@@ -1,0 +1,13 @@
+{
+  "base": "0a0c0a015ba5d1cdfd797ebbbd409b9116f1c768",
+  "producer": "ElfDenotation.PoolSlot.certified; research PoolSlotMain, not production patchelf or broad Useful313",
+  "mode": "runpath",
+  "text": "$ORIGIN/../lib",
+  "text_utf8_hex": "244f524947494e2f2e2e2f6c6962",
+  "source_sha256": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+  "output_sha256": "c37bcbb81efaa4d294218c6e4ab9db6ccf99909f14ee964f60e47e09c97db382",
+  "writer_exit": 0,
+  "independent_byte_check": "Only first DT_NULL entire 16-byte row replaced with (DT_RUNPATH=29,2646); all remaining bytes equal.",
+  "native_consumer": "Actual source PT_INTERP --list selects system library before and exact private copied needed library after, actual path+inode+hash checked.",
+  "scope": "Existing complete source text, not fresh text or proven formerly-live string. No GUI success: --help failed without display. No complete loader/ABI equivalence."
+}
