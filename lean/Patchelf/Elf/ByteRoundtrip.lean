@@ -2490,10 +2490,12 @@ theorem nullEmpty_normalized_of_eo (eo : ElfFile)
         prepLayoutForEncode_of_layoutAlreadyValid hLay
       rw [show ((prepLayoutForEncode (syncDtStrszInFile eo)).sections[i]'hi).content
             = ((syncDtStrszInFile eo).sections[i]'hiS).content from by simp only [he], hC1]
-    · have he : (prepLayoutForEncode (syncDtStrszInFile eo)).sections
-          = (syncDtAddrTagsInFile (growEOFWith none (syncDtStrszInFile eo))).sections := by
+    · have he : prepLayoutForEncode (syncDtStrszInFile eo) =
+          RelocateSymbols.apply (syncDtStrszInFile eo)
+            (ProgramTablePlacement.place (syncDtStrszInFile eo) none
+              (syncDtAddrTagsInFile (growEOFWith none (syncDtStrszInFile eo)))) := by
         unfold prepLayoutForEncode prepLayoutForEncodeWith
-        simp only [hLay, Bool.false_eq_true, ↓reduceIte, ProgramTablePlacement.sections]
+        simp only [hLay, Bool.false_eq_true, ↓reduceIte]
       have hiG : i < (growEOFWith none (syncDtStrszInFile eo)).sections.size := by
         rwa [growEOFWith_sections_size]
       have hC2 : ((growEOFWith none (syncDtStrszInFile eo)).sections[i]'hiG).content
@@ -2506,10 +2508,14 @@ theorem nullEmpty_normalized_of_eo (eo : ElfFile)
       have hC3 : ((syncDtAddrTagsInFile (growEOFWith none (syncDtStrszInFile eo))).sections[i]'hiA).content
           = ((growEOFWith none (syncDtStrszInFile eo)).sections[i]'hiG).content :=
         syncDtAddrTagsInFile_sections_content_of_not_dynamic _ i hiA hiG hnd2
-      rw [show ((prepLayoutForEncode (syncDtStrszInFile eo)).sections[i]'hi).content
-            = ((syncDtAddrTagsInFile (growEOFWith none (syncDtStrszInFile eo))).sections[i]'hiA).content
-            from by simp only [he]]
-      rw [hC3, hC2, hC1]
+      have hNot : ((syncDtAddrTagsInFile (growEOFWith none (syncDtStrszInFile eo))).sections[i]'hiA).type
+          ≠ ShType.SHT_SYMTAB := by
+        change ((syncDtAddrTagsInFile (growEOFWith none (syncDtStrszInFile eo))).sections[i]'hiA).content.type ≠ _
+        rw [hC3,hC2,hC1,hContentEo]
+        have ht : ty = ShType.SHT_NULL := by simpa only [Section.type,hContentEo,SectionContent.type] using hTypeEo
+        simp only [SectionContent.type,ht]; decide
+      simp only [he,RelocateSymbols.row,ProgramTablePlacement.sections]
+      rw [RelocateSymbols.content_of_not_symtab _ hNot,hC3,hC2,hC1]
   exact ⟨ty, hOk, bs, by rw [hContentEq]; exact hContentEo, hbs⟩
 
 /-- Composes `parseHeader_byte_facts` with `identBytesValid_of_decodeHeader`

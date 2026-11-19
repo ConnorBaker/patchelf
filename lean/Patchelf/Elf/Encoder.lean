@@ -36,6 +36,7 @@ public import Patchelf.Elf.DynamicLemmas
 public import Patchelf.Elf.SectionOps
 public import Patchelf.Elf.LayoutEngine
 public import Patchelf.Elf.ProgramTablePlacement
+public import Patchelf.Elf.RelocateSymbolsProofs
 
 @[expose] public section
 
@@ -863,7 +864,7 @@ theorem encodeBody_eq (e : ElfFile) :
          sections' new addresses. -/
 def prepLayoutForEncodeWith (pageSize? : Option Nat) (e : ElfFile) : ElfFile :=
   if layoutAlreadyValid e then e
-  else ProgramTablePlacement.place e pageSize? (syncDtAddrTagsInFile (growEOFWith pageSize? e))
+  else RelocateSymbols.apply e (ProgramTablePlacement.place e pageSize? (syncDtAddrTagsInFile (growEOFWith pageSize? e)))
 
 /-- `prepLayoutForEncodeWith none` — auto-detected page size. -/
 def prepLayoutForEncode (e : ElfFile) : ElfFile :=
@@ -940,7 +941,7 @@ theorem prepLayoutForEncodeWith_produces_spliceRegionsDisjoint
     simp only [hLay]
     have hGrow := growEOFWith_produces_spliceRegionsDisjoint pageSize? e
       hSection0Null hHeaderPhdr hHeaderShdr hPhdrShdr hHeaderSec hPhdrSec
-    exact ProgramTablePlacement.disjoint (syncDtAddrTagsInFile_preserves_spliceRegionsDisjoint _ hGrow)
+    exact RelocateSymbols.disjoint (ProgramTablePlacement.disjoint (syncDtAddrTagsInFile_preserves_spliceRegionsDisjoint _ hGrow))
 
 /-- `prepLayoutForEncode` (auto-detected page size) produces a layout
     where all 7 splice regions are pairwise disjoint.  Specialization of
@@ -993,7 +994,7 @@ theorem prepLayoutForEncodeWith_preserves_loadable
         hSection0Null hHeaderPhdr hHeaderSec hPhdrSec
     have hGrowDs : (growEOFWith pageSize? e).dynstr = some ds := by
       rw [growEOFWith_dynstr]; exact hDs
-    exact ProgramTablePlacement.loadable (syncDtAddrTagsInFile_preserves_loadable _ hGrow hGrowDs)
+    exact RelocateSymbols.loadable (ProgramTablePlacement.loadable (syncDtAddrTagsInFile_preserves_loadable _ hGrow hGrowDs))
 
 /-- `prepLayoutForEncode` (auto-detected page size) preserves `IsLoadable`.
     Specialization of `prepLayoutForEncodeWith_preserves_loadable` with
@@ -1059,7 +1060,8 @@ theorem prepLayoutForEncode_preserves_dynStrszCoherent (e : ElfFile)
     have hGrow := growEOFWith_preserves_dynStrszCoherent none e hCoh
     have hGrowDs : (growEOFWith none e).dynstr = some ds := by
       rw [growEOFWith_dynstr]; exact hDs
-    exact syncDtAddrTagsInFile_preserves_dynStrszCoherent _ hGrowDs hGrow
+    simpa only [ElfFile.dynStrszCoherent, RelocateSymbols.dynamic, RelocateSymbols.dynstr] using
+      syncDtAddrTagsInFile_preserves_dynStrszCoherent _ hGrowDs hGrow
 
 /-- The encoder's normalized form `prepLayoutForEncode (syncDtStrszInFile e)`
     is `dynStrszCoherent`: the first pass establishes it (DT_STRSZ rewritten
@@ -1096,7 +1098,7 @@ theorem prepLayoutForEncode_preserves_valid (e : ElfFile)
   · simp only [hLay, Bool.false_eq_true, ↓reduceIte]
     have hGrow : (growEOFWith none e).IsValid := growEOFWith_preserves_valid none e hVal hPhdrFit
     have hGrowDs : (growEOFWith none e).dynstr = some ds := by rw [growEOFWith_dynstr]; exact hDs
-    exact ProgramTablePlacement.valid (syncDtAddrTagsInFile_preserves_valid _ hGrow hGrowDs)
+    exact RelocateSymbols.valid (ProgramTablePlacement.valid (syncDtAddrTagsInFile_preserves_valid _ hGrow hGrowDs))
 
 /-- End-to-end: the IR `encodeBody` serializes
     (`prepLayoutForEncode (syncDtStrszInFile e)`) is `IsValid`, given a valid
@@ -1128,41 +1130,35 @@ theorem prepLayout_syncDtStrsz_preserves_valid (e : ElfFile)
   by_cases hLay : layoutAlreadyValid e = true
   · simp only [hLay, ↓reduceIte]
   · simp only [hLay, Bool.false_eq_true, ↓reduceIte,
-      ProgramTablePlacement.sections, syncDtAddrTagsInFile_sections_size, growEOFWith_sections_size]
+      RelocateSymbols.sections_size, ProgramTablePlacement.sections, syncDtAddrTagsInFile_sections_size, growEOFWith_sections_size]
 
 theorem prepLayoutForEncode_sections_shdrSize (e : ElfFile) (j : Nat)
     (hj : j < (prepLayoutForEncode e).sections.size) (hjE : j < e.sections.size) :
     ((prepLayoutForEncode e).sections[j]'hj).shdrSize = (e.sections[j]'hjE).shdrSize := by
   by_cases hLay : layoutAlreadyValid e = true
-  · have he : prepLayoutForEncode e = e := prepLayoutForEncode_of_layoutAlreadyValid hLay
-    simp only [he]
-  · have he : (prepLayoutForEncode e).sections = (syncDtAddrTagsInFile (growEOFWith none e)).sections := by
-      unfold prepLayoutForEncode prepLayoutForEncodeWith
-      simp only [hLay, Bool.false_eq_true, ↓reduceIte, ProgramTablePlacement.sections]
+  · simp only [prepLayoutForEncode_of_layoutAlreadyValid hLay]
+  · unfold prepLayoutForEncode prepLayoutForEncodeWith
+    simp only [hLay, Bool.false_eq_true, ↓reduceIte, RelocateSymbols.row,
+      RelocateSymbols.repair_shdrSize, ProgramTablePlacement.sections]
     have hjG : j < (growEOFWith none e).sections.size := by rwa [growEOFWith_sections_size]
     have hjA : j < (syncDtAddrTagsInFile (growEOFWith none e)).sections.size := by
       rwa [syncDtAddrTagsInFile_sections_size]
-    rw [show ((prepLayoutForEncode e).sections[j]'hj)
-          = ((syncDtAddrTagsInFile (growEOFWith none e)).sections[j]'hjA) from by simp only [he]]
-    rw [syncDtAddrTagsInFile_sections_shdrSize (growEOFWith none e) j hjA hjG]
-    rw [growEOFWith_sections_shdrSize none e j hjG hjE]
+    exact (syncDtAddrTagsInFile_sections_shdrSize (growEOFWith none e) j hjA hjG).trans
+      (growEOFWith_sections_shdrSize none e j hjG hjE)
 
 theorem prepLayoutForEncode_sections_type (e : ElfFile) (j : Nat)
     (hj : j < (prepLayoutForEncode e).sections.size) (hjE : j < e.sections.size) :
     ((prepLayoutForEncode e).sections[j]'hj).type = (e.sections[j]'hjE).type := by
   by_cases hLay : layoutAlreadyValid e = true
-  · have he : prepLayoutForEncode e = e := prepLayoutForEncode_of_layoutAlreadyValid hLay
-    simp only [he]
-  · have he : (prepLayoutForEncode e).sections = (syncDtAddrTagsInFile (growEOFWith none e)).sections := by
-      unfold prepLayoutForEncode prepLayoutForEncodeWith
-      simp only [hLay, Bool.false_eq_true, ↓reduceIte, ProgramTablePlacement.sections]
+  · simp only [prepLayoutForEncode_of_layoutAlreadyValid hLay]
+  · unfold prepLayoutForEncode prepLayoutForEncodeWith
+    simp only [hLay, Bool.false_eq_true, ↓reduceIte, RelocateSymbols.row,
+      RelocateSymbols.repair_type, ProgramTablePlacement.sections]
     have hjG : j < (growEOFWith none e).sections.size := by rwa [growEOFWith_sections_size]
     have hjA : j < (syncDtAddrTagsInFile (growEOFWith none e)).sections.size := by
       rwa [syncDtAddrTagsInFile_sections_size]
-    rw [show ((prepLayoutForEncode e).sections[j]'hj)
-          = ((syncDtAddrTagsInFile (growEOFWith none e)).sections[j]'hjA) from by simp only [he]]
-    rw [syncDtAddrTagsInFile_sections_type (growEOFWith none e) j hjA hjG]
-    rw [growEOFWith_sections_type none e j hjG hjE]
+    exact (syncDtAddrTagsInFile_sections_type (growEOFWith none e) j hjA hjG).trans
+      (growEOFWith_sections_type none e j hjG hjE)
 
 @[simp] theorem prepLayoutForEncode_header_ident (e : ElfFile) :
     (prepLayoutForEncode e).header.ident = e.header.ident := by
@@ -1170,7 +1166,7 @@ theorem prepLayoutForEncode_sections_type (e : ElfFile) (j : Nat)
   by_cases hLay : layoutAlreadyValid e = true
   · simp only [hLay, ↓reduceIte]
   · simp only [hLay, Bool.false_eq_true, ↓reduceIte,
-      ProgramTablePlacement.ident, syncDtAddrTagsInFile_header, growEOFWith_header_ident]
+      RelocateSymbols.header, ProgramTablePlacement.ident, syncDtAddrTagsInFile_header, growEOFWith_header_ident]
 
 @[simp] theorem prepLayoutForEncode_header_entry (e : ElfFile) :
     (prepLayoutForEncode e).header.entry = e.header.entry := by
@@ -1178,7 +1174,7 @@ theorem prepLayoutForEncode_sections_type (e : ElfFile) (j : Nat)
   by_cases hLay : layoutAlreadyValid e = true
   · simp only [hLay, ↓reduceIte]
   · simp only [hLay, Bool.false_eq_true, ↓reduceIte,
-      ProgramTablePlacement.entry, syncDtAddrTagsInFile_header, growEOFWith_header_entry]
+      RelocateSymbols.header, ProgramTablePlacement.entry, syncDtAddrTagsInFile_header, growEOFWith_header_entry]
 
 /-- `shdrSize` preserved through the FULL pre-encode pipeline. -/
 theorem prepLayout_syncDtStrsz_sections_shdrSize (e : ElfFile) (j : Nat)
@@ -1225,6 +1221,7 @@ theorem prepLayoutForEncode_dynstr (e : ElfFile)
   · simp only [hLay, Bool.false_eq_true, ↓reduceIte]
     have hGrowDs : (growEOFWith none e).dynstr = some ds := by
       rw [growEOFWith_dynstr]; exact hDs
+    rw [RelocateSymbols.dynstr]
     change (syncDtAddrTagsInFile (growEOFWith none e)).dynstr = e.dynstr
     rw [syncDtAddrTagsInFile_dynstr _ hGrowDs, growEOFWith_dynstr]
 
