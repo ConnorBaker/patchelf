@@ -1,0 +1,62 @@
+{
+  "status": "pass",
+  "manifest_sha256": "c08c3ee4ea56caa03342ff8edd7fe265b4c61d3341400e6cba411113805f880e",
+  "build_result_sha256": "4ec427be9c2d94d65499c1692b1fe59554f73baf52adc9fe53d957b9f0c18b06",
+  "driver_sha256": "b637f8ce435ac95a5da77c4f45e3a4557970dbfd7b1021d5a4d2805218b15cad",
+  "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+  "command": [
+    "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+    "env",
+    "lean",
+    "-DmaxHeartbeats=200000",
+    "--run",
+    "/tmp/patchelf-none-architecture-sic4e7b6/history-bundle/sources/HistoryUndoMain.lean",
+    "/tmp/patchelf-none-architecture-sic4e7b6/history-four/cases.tsv"
+  ],
+  "exit": 0,
+  "stdout": "runpath-nonempty\tliteralUseful=certified;publicHistory=ok;watch=130944/64;sameSize=true;exactUndo=true;bothEffects=certified\nrunpath-empty\tliteralUseful=certified;publicHistory=ok;watch=130944/64;sameSize=true;exactUndo=true;bothEffects=certified\nrpath-nonempty\tliteralUseful=certified;publicHistory=ok;watch=130944/64;sameSize=true;exactUndo=true;bothEffects=certified\nrpath-empty\tliteralUseful=certified;publicHistory=ok;watch=130944/64;sameSize=true;exactUndo=true;bothEffects=certified\n",
+  "stderr": "",
+  "cases": [
+    {
+      "label": "runpath-nonempty",
+      "mode": "runpath",
+      "request_utf8_hex": "7878787878787878",
+      "target_sha256": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653",
+      "literal_source_record": "certified",
+      "actual_public_history": "ok",
+      "undo_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "both_full_effects": "certified_at_same_source_watch"
+    },
+    {
+      "label": "runpath-empty",
+      "mode": "runpath",
+      "request_utf8_hex": "",
+      "target_sha256": "c7b1b35fde2d4722d619512d8d41de454864d6badb3bb5ee980f4731c8528eb4",
+      "literal_source_record": "certified",
+      "actual_public_history": "ok",
+      "undo_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "both_full_effects": "certified_at_same_source_watch"
+    },
+    {
+      "label": "rpath-nonempty",
+      "mode": "rpath",
+      "request_utf8_hex": "7878787878787878",
+      "target_sha256": "40d8150b9eea045e79985dbec8bbd8eef1cb63f88b2e7b3827257c0e166b8e86",
+      "literal_source_record": "certified",
+      "actual_public_history": "ok",
+      "undo_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "both_full_effects": "certified_at_same_source_watch"
+    },
+    {
+      "label": "rpath-empty",
+      "mode": "rpath",
+      "request_utf8_hex": "",
+      "target_sha256": "6e6ea7e08ea8cf7a3eaa3fab4cbf7a41520c7b4a9349a67c498e09f0fcb3c51f",
+      "literal_source_record": "certified",
+      "actual_public_history": "ok",
+      "undo_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "both_full_effects": "certified_at_same_source_watch"
+    }
+  ],
+  "scope": "Actual source qualifier and public editWithUndo: insertion calls actual realize; inverse returns saved original and carries full reverse Effect at original watch. This is not standalone None."
+}

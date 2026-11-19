@@ -1,0 +1,69 @@
+{
+  "status": "owner-two-leaf-compile-audit-and-four-controls-pass-on-both-canonical-and-selected-ordinary-worlds",
+  "files": {
+    "EditWithUndo": {
+      "source": "/tmp/patchelf-history-ordinary-e0hue12a/EditWithUndo-c9vx201h/EditWithUndo.lean",
+      "sha256": "1340ca66e783a11710124baf1956b0afe8d53d250eb7294899b5ddbaf92ef235",
+      "artifact": "/tmp/patchelf-history-ordinary-e0hue12a/EditWithUndo-c9vx201h/EditWithUndo.olean",
+      "artifact_sha256": "b79a24037e19bf3c3db536d622866dd6166de2365caf49f7c2d04f0455ddaeb5",
+      "record": "/tmp/patchelf-history-ordinary-e0hue12a/EditWithUndo-c9vx201h/record.json",
+      "record_sha256": "c94c829bec9ae33d8b08c77949f11338da97c4e6a3302616d70ea7761720082f",
+      "physical": 66,
+      "nonblank": 60,
+      "owned": 7
+    },
+    "HistoryUndoMain": {
+      "source": "/tmp/patchelf-history-ordinary-e0hue12a/HistoryUndoMain-ymzlxv01/HistoryUndoMain.lean",
+      "sha256": "b637f8ce435ac95a5da77c4f45e3a4557970dbfd7b1021d5a4d2805218b15cad",
+      "artifact": "/tmp/patchelf-history-ordinary-e0hue12a/HistoryUndoMain-ymzlxv01/HistoryUndoMain.olean",
+      "artifact_sha256": "f8a804caa65b64ba81804029e3daf98045f5e2d256984dd09b1d77aac6bd48ae",
+      "record": "/tmp/patchelf-history-ordinary-e0hue12a/HistoryUndoMain-ymzlxv01/record.json",
+      "record_sha256": "857eed55dec820253c3f690bc51ce9817a2f9899e78fed18205482c1ba09b3de",
+      "physical": 47,
+      "nonblank": 46,
+      "owned": 15
+    }
+  },
+  "source_total": {
+    "physical": 113,
+    "nonblank": 106,
+    "owned": 22,
+    "retired": 0
+  },
+  "portable_runner": {
+    "path": "/tmp/patchelf-history-ordinary-e0hue12a/replay-history-undo.py",
+    "sha256": "a7ec5911e2578dba4a8cd06a09516d45debf5a88ab8c787d21fc805c3e2318d1",
+    "physical": 39,
+    "nonblank": 39
+  },
+  "ordinary_parent": {
+    "build": "/tmp/patchelf-ordinary-placement-45o946sd/trial-tnax9rly",
+    "bundle": "/tmp/patchelf-ordinary-placement-45o946sd/clean-gx6ocjgt/placement-karkthd0/bundle",
+    "manifest_sha256": "c869a282b60967c860cde02e989b056c07f0fb0503e358fa8229bcefc7698f9b",
+    "result_sha256": "2c66df8a3f562bc4e7d4cb5fc13c80b7c27f8a1481f9c89426dd512e958fdabe",
+    "modules": 313,
+    "all_source_artifacts_hash_matched": true
+  },
+  "ordinary_replay": {
+    "report": "/tmp/patchelf-history-ordinary-e0hue12a/history-four/report.json",
+    "sha256": "e036c2c5abf1afafc609a1887a74e172cf3ad48787ca99cbf36a4b3c72257775"
+  },
+  "canonical_replay": {
+    "report": "/tmp/patchelf-none-architecture-sic4e7b6/history-four/report.json",
+    "sha256": "7ace7e945c5ce6014f543a03985388b988a593e94ede86dd7ad8c95065c00a2a"
+  },
+  "contract": [
+    "Actual public TypedGapInsertion.realize is executed for insertion.",
+    "Returned middle is exactly its actual returned buffer.",
+    "Returned undo is definitionally saved original source; full forward and inverse Effects use original elected watch.",
+    "Literal existing UsefulInsertion implies actual editWithUndo success via realize_useful and source pathlessness."
+  ],
+  "limitations": [
+    "History-aware inverse only, not standalone None editing or physical deallocation.",
+    "Keeps original Buffer and reads source Boundary once in addition to unchanged public realize source read.",
+    "Reuses all existing finite observer scope and source-profile restrictions; no ABI/native/global-loader equivalence.",
+    "Two fresh leaves atop established consistent313, no full315 joint rebuild or independent verification of new leaves.",
+    "No production retirement or concision comparison against different standalone shrink contract."
+  ],
+  "preserved_attempts": "/tmp/patchelf-none-architecture-sic4e7b6/EditWithUndo-* initial source absence simplification, attach and dependent rewriting failures preserved; no raised limits."
+}
