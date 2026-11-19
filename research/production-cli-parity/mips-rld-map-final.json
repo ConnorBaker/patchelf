@@ -1,0 +1,233 @@
+{
+  "source_commit": "ce64dc3b741ade614bc5037676c8dd1ff705bb61",
+  "binary_sha256": "025b242ae50cf413cc510885188f7ea2c6bd814891b72fd4708bb7d2a2b91b57",
+  "test_script_sha256": "60130db1e9a9d7d6f49580c2d864a3577692583ff1b6c5c879868eb22d600316",
+  "foreign_cases": [
+    {
+      "source": "/tmp/patchelf-production-suite-mo5suxcq/cross-i386/automake/tests/large-page",
+      "source_sha256": "a98dc50bc354c9d0ae156ddc93c0b4f71d06434f458226e292c7b01281034edb",
+      "original_sha256": "a98dc50bc354c9d0ae156ddc93c0b4f71d06434f458226e292c7b01281034edb",
+      "args": [
+        "--add-needed",
+        "libfoo.so"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "output_sha256": "7d73dead5c09175ddc3f7bfbfea60f2d9632e9ed84582c85f4f6759b7b6f94f6",
+      "needed": [
+        "libfoo.so",
+        "libc.so.6"
+      ],
+      "referents": [],
+      "guest_exit": 0,
+      "guest_stdout": "Hello World\n",
+      "guest_stderr": ""
+    },
+    {
+      "source": "/tmp/patchelf-production-suite-mo5suxcq/cross-mips/automake/tests/main",
+      "source_sha256": "d6576db36bb94157601b75d8e6d8c5e3ffb0403a0c0811b9881bf17a1812e43d",
+      "original_sha256": "d6576db36bb94157601b75d8e6d8c5e3ffb0403a0c0811b9881bf17a1812e43d",
+      "args": [
+        "--add-needed",
+        "libbar.so"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "output_sha256": "02478721f2a7c1483422541610255192d9fec62699434faee27c3379e54eea9c",
+      "needed": [
+        "libbar.so",
+        "libfoo.so",
+        "libc.so.6"
+      ],
+      "referents": [
+        4325392
+      ],
+      "guest_exit": 46,
+      "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      "guest_stderr": ""
+    },
+    {
+      "source": "/tmp/patchelf-production-suite-mo5suxcq/cross-mips/automake/tests/main",
+      "source_sha256": "d6576db36bb94157601b75d8e6d8c5e3ffb0403a0c0811b9881bf17a1812e43d",
+      "original_sha256": "d6576db36bb94157601b75d8e6d8c5e3ffb0403a0c0811b9881bf17a1812e43d",
+      "args": [
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "output_sha256": "18053fdf8a8ed50f83a6670c679f45e5ca5418d5cf22ee113ed0a36091aae0bd",
+      "needed": [
+        "libc.so.6"
+      ],
+      "referents": [
+        4325392
+      ]
+    },
+    {
+      "source": "/tmp/patchelf-production-suite-mo5suxcq/cross-mips/automake/tests/main",
+      "source_sha256": "d6576db36bb94157601b75d8e6d8c5e3ffb0403a0c0811b9881bf17a1812e43d",
+      "original_sha256": "d6576db36bb94157601b75d8e6d8c5e3ffb0403a0c0811b9881bf17a1812e43d",
+      "args": [
+        "--remove-needed",
+        "absent.so"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "output_sha256": "d6576db36bb94157601b75d8e6d8c5e3ffb0403a0c0811b9881bf17a1812e43d",
+      "needed": [
+        "libfoo.so",
+        "libc.so.6"
+      ],
+      "referents": [
+        4325392
+      ],
+      "guest_exit": 46,
+      "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      "guest_stderr": ""
+    },
+    {
+      "source": "/tmp/patchelf-foreign-needed-0aqinn8s/main-without-rld-map",
+      "source_sha256": "2ab744e33712a34e446c25ba21b8c39cb9accc1ea8cd9da38ea0b64812c810b6",
+      "original_sha256": "d6576db36bb94157601b75d8e6d8c5e3ffb0403a0c0811b9881bf17a1812e43d",
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "/new/location"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "output_sha256": "13c84d7261cfa47d548bc54fb96bbc2518e2884e97b641a419198b5e02f66dd5",
+      "needed": [
+        "libfoo.so",
+        "libc.so.6"
+      ],
+      "referents": [
+        4325392
+      ],
+      "guest_exit": 46,
+      "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      "guest_stderr": ""
+    },
+    {
+      "source": "/tmp/patchelf-production-suite-mo5suxcq/cross-mips/automake/tests/main-no-pie-rpath",
+      "source_sha256": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "original_sha256": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "args": [
+        "--remove-rpath"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "output_sha256": "a3cedd1ef862d2eae306f0bb8ba162e8f1b490e6204d34def2dc7006c748b8a5",
+      "needed": [
+        "libfoo.so",
+        "libc.so.6"
+      ],
+      "referents": [
+        4325392
+      ],
+      "guest_exit": 46,
+      "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      "guest_stderr": ""
+    },
+    {
+      "source": "/tmp/patchelf-production-suite-mo5suxcq/cross-mips/automake/tests/main",
+      "source_sha256": "d6576db36bb94157601b75d8e6d8c5e3ffb0403a0c0811b9881bf17a1812e43d",
+      "original_sha256": "d6576db36bb94157601b75d8e6d8c5e3ffb0403a0c0811b9881bf17a1812e43d",
+      "args": [
+        "--add-needed",
+        "libfoo.so",
+        "--add-needed",
+        "libbar.so",
+        "--add-needed",
+        "libbar.so"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "output_sha256": "4ffbab751a7dd86353ac1e805c48a600f0ca02d02fe530d94ba9bab127b6d405",
+      "needed": [
+        "libbar.so",
+        "libfoo.so",
+        "libfoo.so",
+        "libc.so.6"
+      ],
+      "referents": [
+        4325392
+      ],
+      "guest_exit": 46,
+      "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      "guest_stderr": ""
+    }
+  ],
+  "rpath_guest": {
+    "source_sha256": "2ab744e33712a34e446c25ba21b8c39cb9accc1ea8cd9da38ea0b64812c810b6",
+    "binary_sha256": "025b242ae50cf413cc510885188f7ea2c6bd814891b72fd4708bb7d2a2b91b57",
+    "request": "/tmp/patchelf-production-suite-mo5suxcq/cross-mips/automake/tests",
+    "edit_exit": 0,
+    "edit_stderr": "",
+    "guest_command": [
+      "/tmp/patchelf-production-suite-mo5suxcq/usr/bin/qemu-mipsel-static",
+      "-L",
+      "/tmp/patchelf-production-suite-mo5suxcq/cross-mips/prefix/usr/mipsel-linux-gnu",
+      "-U",
+      "LD_LIBRARY_PATH",
+      "/tmp/patchelf-mips-rld-evidence/final-path-search"
+    ],
+    "guest_exit": 46,
+    "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+    "guest_stderr": ""
+  },
+  "source_pointer": {
+    "write_owners": [
+      [
+        1,
+        65528,
+        4325368,
+        4325368,
+        92,
+        16777336,
+        6,
+        65536
+      ]
+    ],
+    "relative": [
+      {
+        "index": 14,
+        "word": 130436,
+        "address": 4194956,
+        "referent": 4325392
+      }
+    ],
+    "absolute": [
+      4325392
+    ],
+    "rld_map": null
+  },
+  "target_pointer": {
+    "write_owners": [
+      [
+        1,
+        65528,
+        4325368,
+        4325368,
+        92,
+        16777336,
+        6,
+        65536
+      ]
+    ],
+    "relative": [
+      {
+        "index": 14,
+        "word": 130436,
+        "address": 4194956,
+        "referent": 4325392
+      }
+    ],
+    "absolute": [
+      4325392
+    ],
+    "rld_map": null
+  },
+  "scope": "Actual qemu guest execution, actual raw ELF source/result pointer and writable LOAD descriptors. Not a native MIPS host run or live debugger observation."
+}
