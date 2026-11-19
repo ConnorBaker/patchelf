@@ -1,0 +1,29 @@
+[
+  {
+    "case": "same",
+    "mode": "rpath",
+    "request_utf8_hex": "244f524947494e2f6669727374",
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "output_sha256": "1a9f0336d7406660fd2eb5709cfaf80e893dff058ced8b074a60c5620b8f1a9b"
+  },
+  {
+    "case": "different-mode",
+    "mode": "runpath",
+    "request_utf8_hex": "244f524947494e2f6669727374",
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "output_sha256": "1b9fc734626c2f1039c8cd214e37a4f9fa028a44d6126fd5badd5450f4c7f840"
+  },
+  {
+    "case": "wrong-text",
+    "mode": "rpath",
+    "request_utf8_hex": "646966666572656e74",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: residual string differs from requested path\n",
+    "output_sha256": null
+  }
+]

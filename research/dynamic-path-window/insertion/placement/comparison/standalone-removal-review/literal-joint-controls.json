@@ -1,0 +1,26 @@
+[
+  {
+    "case": "provider",
+    "input_sha256": "1a9f0336d7406660fd2eb5709cfaf80e893dff058ced8b074a60c5620b8f1a9b",
+    "exit": 0,
+    "stdout": "literalJoint=certified;publicRemove=ok;pathMeaning=None;optionalGOT=retained\n",
+    "stderr": "",
+    "output_sha256": "1ba398e0f24005dd6e2d4a41af9faf46efad162aa6ee42ce2eefeb02fed9a868"
+  },
+  {
+    "case": "got-alias-tag",
+    "input_sha256": "237ff112e484034cf642db85505fcca7b083f8b54e58b189dc06745b658bba18",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: runtime PLTGOT word overlaps removed path tag\n",
+    "output_sha256": null
+  },
+  {
+    "case": "got-alias-value",
+    "input_sha256": "0233d28c52cdeddeea1b4a57802a8ccb733c9ab06f5c1b873852ba66d95c174d",
+    "exit": 0,
+    "stdout": "literalJoint=certified;publicRemove=ok;pathMeaning=None;optionalGOT=retained\n",
+    "stderr": "",
+    "output_sha256": "a6cc1960f9ac4432de99906f8c956e775be9352676af77469b6a316fa3ff2fb4"
+  }
+]

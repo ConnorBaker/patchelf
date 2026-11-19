@@ -1,0 +1,114 @@
+{
+  "status": "pass",
+  "runs": [
+    {
+      "label": "raw-provider",
+      "input_sha256": "1a9f0336d7406660fd2eb5709cfaf80e893dff058ced8b074a60c5620b8f1a9b",
+      "request": [],
+      "exit": 0,
+      "stdout": "actualUseful=certified;meaning=true;gotClear=true;gotSame=true;targetBoundary=ok\n",
+      "stderr": "",
+      "output_sha256": "1ba398e0f24005dd6e2d4a41af9faf46efad162aa6ee42ce2eefeb02fed9a868"
+    },
+    {
+      "label": "raw-duplicate-path",
+      "input_sha256": "fbe1256071218601d0d72423eac9ea912fa130d9ae0c33408436caaefff84497",
+      "request": [],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: expected one trailing RPATH or RUNPATH\n",
+      "output_sha256": null
+    },
+    {
+      "label": "raw-got-alias-tag",
+      "input_sha256": "237ff112e484034cf642db85505fcca7b083f8b54e58b189dc06745b658bba18",
+      "request": [],
+      "exit": 0,
+      "stdout": "actualUseful=certified;meaning=true;gotClear=false;gotSame=false;targetBoundary=ok\n",
+      "stderr": "",
+      "output_sha256": "d578b1c05ade9572b487d29ee25a0c2073f71325f8850cf1f356e7011f63b3c0"
+    },
+    {
+      "label": "raw-got-alias-value",
+      "input_sha256": "0233d28c52cdeddeea1b4a57802a8ccb733c9ab06f5c1b873852ba66d95c174d",
+      "request": [],
+      "exit": 0,
+      "stdout": "actualUseful=certified;meaning=true;gotClear=true;gotSame=true;targetBoundary=ok\n",
+      "stderr": "",
+      "output_sha256": "a6cc1960f9ac4432de99906f8c956e775be9352676af77469b6a316fa3ff2fb4"
+    },
+    {
+      "label": "raw-no-path",
+      "input_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "request": [],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: expected one trailing RPATH or RUNPATH\n",
+      "output_sha256": null
+    },
+    {
+      "label": "joint-provider",
+      "input_sha256": "1a9f0336d7406660fd2eb5709cfaf80e893dff058ced8b074a60c5620b8f1a9b",
+      "request": [],
+      "exit": 0,
+      "stdout": "literalJoint=certified;publicRemove=ok;pathMeaning=None;optionalGOT=retained\n",
+      "stderr": "",
+      "output_sha256": "1ba398e0f24005dd6e2d4a41af9faf46efad162aa6ee42ce2eefeb02fed9a868"
+    },
+    {
+      "label": "joint-got-alias-tag",
+      "input_sha256": "237ff112e484034cf642db85505fcca7b083f8b54e58b189dc06745b658bba18",
+      "request": [],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: runtime PLTGOT word overlaps removed path tag\n",
+      "output_sha256": null
+    },
+    {
+      "label": "joint-got-alias-value",
+      "input_sha256": "0233d28c52cdeddeea1b4a57802a8ccb733c9ab06f5c1b873852ba66d95c174d",
+      "request": [],
+      "exit": 0,
+      "stdout": "literalJoint=certified;publicRemove=ok;pathMeaning=None;optionalGOT=retained\n",
+      "stderr": "",
+      "output_sha256": "a6cc1960f9ac4432de99906f8c956e775be9352676af77469b6a316fa3ff2fb4"
+    },
+    {
+      "label": "restore",
+      "input_sha256": "1ba398e0f24005dd6e2d4a41af9faf46efad162aa6ee42ce2eefeb02fed9a868",
+      "request": [
+        "rpath",
+        "$ORIGIN/first"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "1a9f0336d7406660fd2eb5709cfaf80e893dff058ced8b074a60c5620b8f1a9b"
+    },
+    {
+      "label": "mode",
+      "input_sha256": "1ba398e0f24005dd6e2d4a41af9faf46efad162aa6ee42ce2eefeb02fed9a868",
+      "request": [
+        "runpath",
+        "$ORIGIN/first"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "1b9fc734626c2f1039c8cd214e37a4f9fa028a44d6126fd5badd5450f4c7f840"
+    },
+    {
+      "label": "wrong",
+      "input_sha256": "1ba398e0f24005dd6e2d4a41af9faf46efad162aa6ee42ce2eefeb02fed9a868",
+      "request": [
+        "rpath",
+        "different"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: residual string differs from requested path\n",
+      "output_sha256": null
+    }
+  ],
+  "scope": "Actual source proof admissions, public removal, actual None meaning, conditional optional GOT, current-file reactivation. No native execution or full old Effect claim."
+}

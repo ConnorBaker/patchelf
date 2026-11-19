@@ -1,0 +1,79 @@
+{
+  "groups": {
+    "preexisting_trailing_writer": {
+      "modules": [
+        "TrailingPathRemoval"
+      ],
+      "physical": 135,
+      "nonblank": 124,
+      "owned": 59
+    },
+    "standalone_removal": {
+      "modules": [
+        "StrippedRemovalSource",
+        "StrippedRemoval",
+        "StrippedRemovalEffect",
+        "StrippedPathMeaning",
+        "StrippedRemovalMain"
+      ],
+      "physical": 255,
+      "nonblank": 234,
+      "owned": 85
+    },
+    "runtime_got_core": {
+      "modules": [
+        "RuntimeGOT",
+        "RuntimeGOTTransport",
+        "StrippedGOTRemoval",
+        "StrippedRuntimeRemoval",
+        "RuntimeGOTMain"
+      ],
+      "physical": 198,
+      "nonblank": 184,
+      "owned": 72
+    },
+    "literal_joint_witness": {
+      "modules": [
+        "StrippedGOTAdmission",
+        "JointRemovalMain"
+      ],
+      "physical": 50,
+      "nonblank": 48,
+      "owned": 18
+    },
+    "current_file_inverse": {
+      "modules": [
+        "TrailingReactivation",
+        "TrailingRestoration",
+        "ReactivateMain"
+      ],
+      "physical": 209,
+      "nonblank": 197,
+      "owned": 35
+    },
+    "path_order_projection": {
+      "modules": [
+        "PathOrderProjection",
+        "RestoredPathObservation"
+      ],
+      "physical": 124,
+      "nonblank": 110,
+      "owned": 14
+    },
+    "review_driver": {
+      "modules": [
+        "ReviewRemovalMain"
+      ],
+      "physical": 35,
+      "nonblank": 35,
+      "owned": 11
+    }
+  },
+  "total": {
+    "physical": 1006,
+    "nonblank": 932,
+    "owned": 294
+  },
+  "retirements": 0,
+  "scope": "All19selected new-to-parent modules, including preexisting trailing writer and review driver. Canonical313 ancestors retained; no net concision claim."
+}
