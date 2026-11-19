@@ -54,6 +54,33 @@ theorem bytes_value {input : ByteArray} (complete : input.size % 24 = 0) (i : Na
   have bound : i/24 < input.size/24 := by omega
   simp [bytes,complete,ByteArray.getElem_eq_getElem_data,lo,up,bound]
 
+/-- Reading each complete emitted ELF64 row recovers the same symbol identity and size,
+    with precisely the selected relocated value. -/
+theorem decode_row {input : ByteArray} (complete : input.size % 24 = 0)
+    (k : Nat) (range : k < input.size / 24) :
+    let sym := Decode.decodeSym input (k * 24)
+    Decode.decodeSym (bytes b e names input) (k * 24) = {sym with st_value := value b e names sym} := by
+  let v := value b e names (Decode.decodeSym input (k*24))
+  have literal (j : Nat) (hj : j < 8 ∨ (16 ≤ j ∧ j < 24)) :
+      Reader.readU8 (bytes b e names input) (k*24+j) = Reader.readU8 input (k*24+j) := by
+    have fit : k*24+j < input.size := by omega
+    rw [Reader.readU8_eq_getElem _ _ (by simpa using fit),Reader.readU8_eq_getElem _ _ fit]
+    exact bytes_nonvalue _ fit (by omega)
+  have word (j : Nat) (low : 8 ≤ j) (high : j < 16) :
+      Reader.readU8 (bytes b e names input) (k*24+j) = (v >>> (8*(j-8)).toUInt64).toUInt8 := by
+    have fit : k*24+j < input.size := by omega
+    rw [Reader.readU8_eq_getElem _ _ (by simpa using fit),bytes_value complete _ fit (by omega) (by omega)]
+    rw [show (k*24+j)/24=k by omega,show (k*24+j)%24=j by omega]
+  change Decode.decodeSym _ _ = {Decode.decodeSym input (k*24) with st_value := v}
+  simp only [Decode.decodeSym,Symbol.mk.injEq,Reader.readU64,Reader.readU32,Reader.readU16,
+    Nat.add_assoc,Nat.reduceAdd]
+  simp (disch := decide) only [literal,word,true_and,and_true]
+  simp only [Nat.reduceSub,Nat.reduceMul]
+  have numeral (n : Nat) : n.toUInt64 = OfNat.ofNat n := rfl
+  simp only [numeral]
+  generalize v = x
+  bv_decide
+
 -- A static table's raw bytes can change. Its section coordinates and the
 -- typed observers used by the dynamic parser and encoder remain invariant.
 local macro "repair_cases" s:term : tactic => `(tactic|
