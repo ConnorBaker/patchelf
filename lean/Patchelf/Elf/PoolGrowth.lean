@@ -107,8 +107,28 @@ end Patchelf.Elf.PoolGrowth
 
 namespace Patchelf.Elf
 
+/-- File contents and virtual addresses must come from the same LOAD.
+A LOAD covering the file bytes at a different displacement does not supply them. -/
+def mapsSection (e : ElfFile) (s : Section) : Bool :=
+  e.phdrs.any fun p => p.type == Layout.PhType.PT_LOAD && p.offset.val ≤ s.offset.val &&
+    p.vaddr.val + s.offset.val == s.addr.val + p.offset.val &&
+    s.offset.val + s.encodedSize ≤ p.offset.val + p.filesz.val &&
+    s.addr.val + s.encodedSize ≤ p.vaddr.val + p.memsz.val
+
+/-- Existing file coverage can be lost without any section collision. Include
+these grown data sections in the same placement as collision-elected sections. -/
+def lostMappings (before edited : ElfFile) : Option (Array Bool) :=
+  let lost := edited.sections.mapIdx fun i new =>
+    (before.sections[i]?).any fun old =>
+      old.flags &&& (ElfFile.SHF_ALLOC ||| 4) == ElfFile.SHF_ALLOC && old.flags == new.flags &&
+      old.offset == new.offset && old.addr == new.addr && old.type == new.type &&
+      old.encodedSize != 0 && old.encodedSize < new.encodedSize &&
+      mapsSection before old && !mapsSection edited new
+  if lost.any id then some lost else none
+
 /-- Realize an edit while its source section-to-segment associations are available. -/
 def encodeEditWith (pageSize? : Option Nat) (before edited : ElfFile) : ByteArray :=
-  encodeWith pageSize? ((PoolGrowth.extend? before edited).getD edited)
+  if let some placed := PoolGrowth.extend? before edited then encodeWith pageSize? placed
+  else encodeWith pageSize? edited (lostMappings before edited)
 
 end Patchelf.Elf

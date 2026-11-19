@@ -991,15 +991,25 @@ theorem freshPtLoad_roundUp_congruence (a b appendedBytes align : Nat) :
     would break the `p_offset ≡ p_vaddr (mod p_align)` congruence).
     Use `some 0x10000` for AArch64 (64KB pages); `none` falls back to
     auto-detection from the binary's PT_LOAD entries. -/
-def growEOFWith (pageSize? : Option Nat) (e : ElfFile) : ElfFile :=
+def growEOFWith (pageSize? : Option Nat) (e : ElfFile) (loadGrowth : Option (Array Bool) := none) : ElfFile :=
   -- Fast path: layout is already valid → nothing to do.
-  if layoutAlreadyValid e then e
+  if (match loadGrowth with | none => layoutAlreadyValid e | some _ => false) then e
   else
     let detectedAlign := maxPtLoadAlign e.phdrs
     let alignStartPage :=
       match pageSize? with
       | some n => max n detectedAlign
       | none   => detectedAlign
+    let stale : Array Bool := Array.ofFn (n := e.sections.size) fun i =>
+      match loadGrowth with
+      | none => sectionStale e i.val i.isLt
+      | some mask => mask[i.val]?.getD false || sectionStale e i.val i.isLt
+    let access : UInt32 := match loadGrowth with
+      | none => 6
+      | some _ => if e.sections.zipIdx.any (fun (s,i) => stale[i]?.getD false && s.flags &&& 1 != 0)
+                    then 6 else 4
+    let fresh := fun off addr size align =>
+      {freshPtLoad off addr size align with flags := access}
     let lastIdx? := lastPtLoadIdx e.phdrs
     -- Compute startPage from max vaddr-end (rounded up to align).
     let startPage := roundUp (maxPtLoadVaddrEnd e.phdrs) alignStartPage
@@ -1015,15 +1025,21 @@ def growEOFWith (pageSize? : Option Nat) (e : ElfFile) : ElfFile :=
     match lastIdx? with
     | none => layoutForEncoding e
     | some lastIdx =>
-      if !canExtendLastPtLoad e startOffset startPage alignStartPage lastIdx then
+      let extend := canExtendLastPtLoad e startOffset startPage alignStartPage lastIdx
+      -- Growing an existing file-backed prefix across BSS would replace zero
+      -- initialization with unrelated trailing bytes (e.g. .comment).
+      let reuse := match loadGrowth with
+        | none => extend
+        | some _ => extend && (e.phdrs[lastIdx]?).any fun p =>
+          p.memsz == p.filesz && p.flags == access &&
+          p.vaddr.val + startOffset == startPage + p.offset.val
+      if !reuse then
         -- Can't extend the last PT_LOAD (huge BSS or wrong alignment).
         -- Try the fresh-PT_LOAD-allocation path; if there's no room in
         -- the existing phdr slot, fall through to `relocatePht` (move
         -- the phdr table itself to the appended region).
         if canAddFreshPtLoad e then
           -- In-place sub-case: inline body of `growEOFWithFreshPtLoad pageSize? e`.
-          let stale : Array Bool := Array.ofFn (n := e.sections.size) fun i =>
-            sectionStale e i.val i.isLt
           let placed := appendStaleSections e.sections stale startOffset startPage
           let newSections := placed.1
           let appendedBytes := placed.2
@@ -1031,7 +1047,7 @@ def growEOFWith (pageSize? : Option Nat) (e : ElfFile) : ElfFile :=
           let retargetedPhdrs := updatePhdrsAfterMove e.phdrs none 0 0
                                 e.interpIdx e.dynamicIdx newSections
           let newPhdrs := retargetedPhdrs.push
-            (freshPtLoad startOffset startPage appendedBytes alignStartPage)
+            (fresh startOffset startPage appendedBytes alignStartPage)
           let newHeader : Patchelf.Elf.ElfHeader :=
             { e.header with shoff := ⟨newShoff⟩
                           , phnum := (e.phdrs.size + 1).toUInt16 }
@@ -1042,8 +1058,6 @@ def growEOFWith (pageSize? : Option Nat) (e : ElfFile) : ElfFile :=
           let phtSize := (e.phdrs.size + 1) * Layout.phdrSize
           let secStartOffset := startOffset + phtSize
           let secStartPage := startPage + phtSize
-          let stale : Array Bool := Array.ofFn (n := e.sections.size) fun i =>
-            sectionStale e i.val i.isLt
           let placed := appendStaleSections e.sections stale secStartOffset secStartPage
           let newSections := placed.1
           let appendedBytes := placed.2
@@ -1053,7 +1067,7 @@ def growEOFWith (pageSize? : Option Nat) (e : ElfFile) : ElfFile :=
                                 e.interpIdx e.dynamicIdx newSections
           let phdrRetargeted := retargetPtPhdr retargetedPhdrs startOffset startPage phtSize
           let newPhdrs := phdrRetargeted.push
-            (freshPtLoad startOffset startPage totalAppendBytes alignStartPage)
+            (fresh startOffset startPage totalAppendBytes alignStartPage)
           let newHeader : Patchelf.Elf.ElfHeader :=
             { e.header with phoff := ⟨startOffset⟩
                           , shoff := ⟨newShoff⟩
@@ -1061,8 +1075,6 @@ def growEOFWith (pageSize? : Option Nat) (e : ElfFile) : ElfFile :=
           { header := newHeader, phdrs := newPhdrs, sections := newSections }
       else
         -- Identify stale sections.
-        let stale : Array Bool := Array.ofFn (n := e.sections.size) fun i =>
-          sectionStale e i.val i.isLt
         -- Place sections (stale ones at startOffset + cumOff, non-stale at original).
         let placed := appendStaleSections e.sections stale startOffset startPage
         let newSections := placed.1

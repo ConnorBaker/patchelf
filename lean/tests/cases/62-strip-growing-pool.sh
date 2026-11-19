@@ -14,14 +14,16 @@ int main(void) {
     return arena[sizeof arena - 1];
 }
 SRC
-"${CC:-cc}" -no-pie -Wl,-z,separate-code,-z,max-page-size=4096,-rpath,/a,--hash-style=gnu main.c -o original
 check_exec() {
   rc=0
   "./$1" || rc=$?
   test "$rc" = 46
 }
-check_exec original
-for page in 8192 65536; do
+check_layout() {
+  layout=$1
+  "${CC:-cc}" -no-pie "-Wl,-z,$layout,-z,max-page-size=4096,-rpath,/a,--hash-style=gnu" main.c -o original
+  check_exec original
+  for page in 8192 65536; do
   path=$(printf '%0800d' 0)
   "$PATCHELF_BIN" --page-size "$page" --set-rpath "$path" --output first original
   check_exec first
@@ -50,3 +52,6 @@ for stage in ('original', 'first', 'stripped', 'second'):
     assert gnu_hash == section[3] and owner[2] + gnu_hash - owner[3] == section[4], stage
 PY
 done
+}
+check_layout separate-code
+check_layout noseparate-code

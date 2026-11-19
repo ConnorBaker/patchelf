@@ -862,9 +862,10 @@ theorem encodeBody_eq (e : ElfFile) :
          DT_SYMTAB / DT_HASH / DT_GNU_HASH / DT_VERNEED / DT_VERSYM /
          DT_JMPREL / DT_REL / DT_RELA tags to point at the moved
          sections' new addresses. -/
-def prepLayoutForEncodeWith (pageSize? : Option Nat) (e : ElfFile) : ElfFile :=
-  if layoutAlreadyValid e then e
-  else RelocateSymbols.apply e (ProgramTablePlacement.place e pageSize? (syncDtAddrTagsInFile (growEOFWith pageSize? e)))
+def prepLayoutForEncodeWith (pageSize? : Option Nat) (e : ElfFile)
+    (loadGrowth : Option (Array Bool) := none) : ElfFile :=
+  if (match loadGrowth with | none => layoutAlreadyValid e | some _ => false) then e
+  else RelocateSymbols.apply e (ProgramTablePlacement.place e pageSize? (syncDtAddrTagsInFile (growEOFWith pageSize? e loadGrowth)))
 
 /-- `prepLayoutForEncodeWith none` — auto-detected page size. -/
 def prepLayoutForEncode (e : ElfFile) : ElfFile :=
@@ -887,9 +888,10 @@ def prepLayoutForEncode (e : ElfFile) : ElfFile :=
 /-- `encode` with an explicit page-size override.  When provided, the
     layout pre-pass uses `max pageSize (maxPtLoadAlign e.phdrs)` for
     appended-region alignment.  See `growEOFWith` for context. -/
-def encodeWith (pageSize? : Option Nat) (e : ElfFile) : ByteArray :=
+def encodeWith (pageSize? : Option Nat) (e : ElfFile)
+    (loadGrowth : Option (Array Bool) := none) : ByteArray :=
   let e := syncDtStrszInFile e
-  let e := prepLayoutForEncodeWith pageSize? e
+  let e := prepLayoutForEncodeWith pageSize? e loadGrowth
   encodeBody e
 
 theorem encode_eq (e : ElfFile) :
