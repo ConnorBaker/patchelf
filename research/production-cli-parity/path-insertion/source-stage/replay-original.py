@@ -42,7 +42,8 @@ for row in receipt['source_replay']:
 audit = (out/'OriginalAudit.log').read_text()
 found = {axiom.strip() for group in re.findall(r'depends on axioms: \[(.*?)\]', audit)
          for axiom in group.split(',') if axiom.strip()}
-if len(re.findall(r'^OWNED ', audit, re.M)) != receipt['audit']['FinalClass'] or found-set(receipt['audit']['allowed']):
+if any(len(re.findall(rf'^OWNED {mod} ', audit, re.M)) != receipt['audit'][mod]
+       for mod in ('FinalClass', 'RetainedAtResult')) or found-set(receipt['audit']['allowed']):
     raise SystemExit('FinalClass declaration or axiom audit differs')
 for fixture in args.fixture:
     fixture = fixture.resolve()

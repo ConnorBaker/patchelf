@@ -155,12 +155,20 @@
       "nonblank": 126
     },
     {
+      "module": "RetainedAtResult",
+      "path": "source-stage/RetainedAtResult.lean",
+      "source_sha256": "c0027981a6d7fce8d5e597972409ab2e123a1fbf137d4a003e9e44a8f8dafb2e",
+      "selected_sha256": "c0027981a6d7fce8d5e597972409ab2e123a1fbf137d4a003e9e44a8f8dafb2e",
+      "physical": 46,
+      "nonblank": 44
+    },
+    {
       "module": "OriginalAudit",
       "path": "source-stage/OriginalAudit.lean",
-      "source_sha256": "b96a47932276823b61ad6029d8c06e989374fef74f4835c9f69fd147571fe882",
-      "selected_sha256": "b96a47932276823b61ad6029d8c06e989374fef74f4835c9f69fd147571fe882",
-      "physical": 10,
-      "nonblank": 10
+      "source_sha256": "c8a45b503e2587ace43ebc71aa3082c10401b94cebeae29155b68a1e375f2564",
+      "selected_sha256": "c8a45b503e2587ace43ebc71aa3082c10401b94cebeae29155b68a1e375f2564",
+      "physical": 11,
+      "nonblank": 11
     }
   ],
   "scope": "Class dispatcher original setClassPath, absent nonempty RUNPATH, selected 64-bit LE zero-advance and no interpreter, no target-success premises. Resources sufficient for original algorithm. Public IO and typed validation are composed outside this module.",
@@ -172,7 +180,8 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
-    ]
+    ],
+    "RetainedAtResult": 2
   },
   "retained_controls": [
     {
