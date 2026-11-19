@@ -1,0 +1,420 @@
+{
+  "status": "pass",
+  "scope": "Source eligibility and actual certified runtime construction. Mutations are decoder/profile controls, not native/ABI-validity claims. Equal-NUL rejection is conservative policy. Some-empty is present path, not command no-op.",
+  "records": [
+    {
+      "name": "ordinary",
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request_hex": "244f524947494e2f6c6962",
+      "expected_accept": true,
+      "runs": [
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/NewTextResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/ordinary.elf",
+            "$ORIGIN/lib"
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "94bfc529930454383b84a4790e0925ea70e29c6bf92fdcff7dc52da0d5fb5299",
+          "exit": 0,
+          "stdout": "resources=true\nindex=1691\nrows=31\nconstruct=ok;targetRows=32\n",
+          "stderr": "",
+          "seconds": 1.254730503889732
+        },
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/CertifiedNewTextMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/ordinary.elf",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/ordinary/output.elf",
+            "$ORIGIN/lib"
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "3ea8973f3e791770cb84ea6bb99fc55727dc74a394cdf70bbbe48b47a54ea3cd",
+          "exit": 0,
+          "stdout": "certified=true;index=1691;oldRows=31\n",
+          "stderr": "",
+          "seconds": 1.2019746811129153
+        }
+      ],
+      "output_sha256": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886"
+    },
+    {
+      "name": "retained-empty",
+      "source_sha256": "619113dbdfe4bc368a9daa7c855478fbb61fe667be330890d2a255f568b7f246",
+      "request_hex": "244f524947494e2f6c6962",
+      "expected_accept": false,
+      "runs": [
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/NewTextResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/retained-empty.elf",
+            "$ORIGIN/lib"
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "94bfc529930454383b84a4790e0925ea70e29c6bf92fdcff7dc52da0d5fb5299",
+          "exit": 0,
+          "stdout": "resources=false\nindex=1691\nrows=31\nconstruct=error:new text overlaps retained string\n",
+          "stderr": "",
+          "seconds": 1.1642359199468046
+        },
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/CertifiedNewTextMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/retained-empty.elf",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/retained-empty/output.elf",
+            "$ORIGIN/lib"
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "3ea8973f3e791770cb84ea6bb99fc55727dc74a394cdf70bbbe48b47a54ea3cd",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "uncaught exception: source outside new-text runtime profile\n",
+          "seconds": 1.1784451010171324
+        }
+      ],
+      "output_sha256": null
+    },
+    {
+      "name": "equal-nul-policy",
+      "source_sha256": "ba03770380789912f76f10287b6f8f5d6b84b1d154df9ecada9d8e59f5c5af7c",
+      "request_hex": "244f524947494e2f6c6962",
+      "expected_accept": false,
+      "runs": [
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/NewTextResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/equal-nul-policy.elf",
+            "$ORIGIN/lib"
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "94bfc529930454383b84a4790e0925ea70e29c6bf92fdcff7dc52da0d5fb5299",
+          "exit": 0,
+          "stdout": "resources=false\nindex=1691\nrows=31\nconstruct=error:new text overlaps retained string\n",
+          "stderr": "",
+          "seconds": 1.219094355008565
+        },
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/CertifiedNewTextMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/equal-nul-policy.elf",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/equal-nul-policy/output.elf",
+            "$ORIGIN/lib"
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "3ea8973f3e791770cb84ea6bb99fc55727dc74a394cdf70bbbe48b47a54ea3cd",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "uncaught exception: source outside new-text runtime profile\n",
+          "seconds": 1.159655904979445
+        }
+      ],
+      "output_sha256": null
+    },
+    {
+      "name": "occupied-tail",
+      "source_sha256": "83a4397f95dfc4e4dd849164236414bee191c23728e8572b6ed6ccc91e7cd7a5",
+      "request_hex": "244f524947494e2f6c6962",
+      "expected_accept": false,
+      "runs": [
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/NewTextResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/occupied-tail.elf",
+            "$ORIGIN/lib"
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "94bfc529930454383b84a4790e0925ea70e29c6bf92fdcff7dc52da0d5fb5299",
+          "exit": 0,
+          "stdout": "resources=false\nindex=1691\nrows=31\nconstruct=error:tail is occupied\n",
+          "stderr": "",
+          "seconds": 1.1753778388956562
+        },
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/CertifiedNewTextMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/occupied-tail.elf",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/occupied-tail/output.elf",
+            "$ORIGIN/lib"
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "3ea8973f3e791770cb84ea6bb99fc55727dc74a394cdf70bbbe48b47a54ea3cd",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "uncaught exception: source outside new-text runtime profile\n",
+          "seconds": 1.1101109470473602
+        }
+      ],
+      "output_sha256": null
+    },
+    {
+      "name": "no-spare",
+      "source_sha256": "06572caf9883d9e78d0141f07a4007062084e65f83fcf0f09b651bf30ff95e8b",
+      "request_hex": "244f524947494e2f6c6962",
+      "expected_accept": false,
+      "runs": [
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/NewTextResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/no-spare.elf",
+            "$ORIGIN/lib"
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "94bfc529930454383b84a4790e0925ea70e29c6bf92fdcff7dc52da0d5fb5299",
+          "exit": 0,
+          "stdout": "resources=false\nindex=1691\nrows=31\nconstruct=error:new row resources\n",
+          "stderr": "",
+          "seconds": 1.1888487249379978
+        },
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/CertifiedNewTextMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/no-spare.elf",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/no-spare/output.elf",
+            "$ORIGIN/lib"
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "3ea8973f3e791770cb84ea6bb99fc55727dc74a394cdf70bbbe48b47a54ea3cd",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "uncaught exception: source outside new-text runtime profile\n",
+          "seconds": 1.2202754069585353
+        }
+      ],
+      "output_sha256": null
+    },
+    {
+      "name": "existing-path",
+      "source_sha256": "4162f5f5bc461a405901c3cc4155b1fa141711da11d7661cfda3078942ae6901",
+      "request_hex": "244f524947494e2f6c6962",
+      "expected_accept": false,
+      "runs": [
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/NewTextResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/existing-path.elf",
+            "$ORIGIN/lib"
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "94bfc529930454383b84a4790e0925ea70e29c6bf92fdcff7dc52da0d5fb5299",
+          "exit": 0,
+          "stdout": "resources=false\nindex=1691\nrows=32\nconstruct=error:source already has a path\n",
+          "stderr": "",
+          "seconds": 1.0369884551037103
+        },
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/CertifiedNewTextMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/existing-path.elf",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/existing-path/output.elf",
+            "$ORIGIN/lib"
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "3ea8973f3e791770cb84ea6bb99fc55727dc74a394cdf70bbbe48b47a54ea3cd",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "uncaught exception: source outside new-text runtime profile\n",
+          "seconds": 1.215694384998642
+        }
+      ],
+      "output_sha256": null
+    },
+    {
+      "name": "retained-numeric",
+      "source_sha256": "2bd08b46270d1edc7d90c3a2c18114c7c590669fdce7aafa5a6d0e1ad1bc83e3",
+      "request_hex": "244f524947494e2f6c6962",
+      "expected_accept": true,
+      "runs": [
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/NewTextResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/retained-numeric.elf",
+            "$ORIGIN/lib"
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "94bfc529930454383b84a4790e0925ea70e29c6bf92fdcff7dc52da0d5fb5299",
+          "exit": 0,
+          "stdout": "resources=true\nindex=1691\nrows=31\nconstruct=ok;targetRows=32\n",
+          "stderr": "",
+          "seconds": 1.1642904470209032
+        },
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/CertifiedNewTextMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/retained-numeric.elf",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/retained-numeric/output.elf",
+            "$ORIGIN/lib"
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "3ea8973f3e791770cb84ea6bb99fc55727dc74a394cdf70bbbe48b47a54ea3cd",
+          "exit": 0,
+          "stdout": "certified=true;index=1691;oldRows=31\n",
+          "stderr": "",
+          "seconds": 1.2027567350305617
+        }
+      ],
+      "output_sha256": "3473b082684bab9f0eff4483ff79e19d78940a9833cae669b5d66859b046ca4e"
+    },
+    {
+      "name": "some-empty",
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request_hex": "",
+      "expected_accept": true,
+      "runs": [
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/NewTextResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/some-empty.elf",
+            ""
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "94bfc529930454383b84a4790e0925ea70e29c6bf92fdcff7dc52da0d5fb5299",
+          "exit": 0,
+          "stdout": "resources=true\nindex=1702\nrows=31\nconstruct=ok;targetRows=32\n",
+          "stderr": "",
+          "seconds": 1.1105034770444036
+        },
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/CertifiedNewTextMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/some-empty.elf",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/some-empty/output.elf",
+            ""
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "3ea8973f3e791770cb84ea6bb99fc55727dc74a394cdf70bbbe48b47a54ea3cd",
+          "exit": 0,
+          "stdout": "certified=true;index=1702;oldRows=31\n",
+          "stderr": "",
+          "seconds": 1.1745205650804564
+        }
+      ],
+      "output_sha256": "983adcdd460f33c9d93fbb79965bc544590c239a6e024525b3de06bbf2f4ff66"
+    },
+    {
+      "name": "too-long",
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request_hex": "7878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+      "expected_accept": false,
+      "runs": [
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/NewTextResourcesMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/too-long.elf",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "94bfc529930454383b84a4790e0925ea70e29c6bf92fdcff7dc52da0d5fb5299",
+          "exit": 0,
+          "stdout": "resources=false\nindex=0\nrows=31\nconstruct=error:new text does not fit pool\n",
+          "stderr": "",
+          "seconds": 1.1103712510084733
+        },
+        {
+          "command": [
+            "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+            "env",
+            "lean",
+            "--run",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package/primary/sources/CertifiedNewTextMain.lean",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/fixtures/too-long.elf",
+            "/tmp/patchelf-runtime-newtext-kh61hojd/package-replay/too-long/output.elf",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          ],
+          "cwd": "/home/connorbaker/Packages/mathlib4",
+          "LEAN_PATH": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/imports",
+          "source_sha256": "3ea8973f3e791770cb84ea6bb99fc55727dc74a394cdf70bbbe48b47a54ea3cd",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "uncaught exception: source outside new-text runtime profile\n",
+          "seconds": 1.2536016589729115
+        }
+      ],
+      "output_sha256": null
+    }
+  ]
+}

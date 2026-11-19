@@ -1,0 +1,20 @@
+{
+  "source": {
+    "path": "/usr/bin/apt",
+    "sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01"
+  },
+  "pool": {
+    "offset": 2016,
+    "size": 1703
+  },
+  "request": "$ORIGIN/lib",
+  "new_index": 1691,
+  "first_needed_word_offset": 64488,
+  "fixtures": {
+    "occupied-tail.elf": "83a4397f95dfc4e4dd849164236414bee191c23728e8572b6ed6ccc91e7cd7a5",
+    "retained-empty-at-new-text.elf": "619113dbdfe4bc368a9daa7c855478fbb61fe667be330890d2a255f568b7f246",
+    "equal-terminal-nul.elf": "ba03770380789912f76f10287b6f8f5d6b84b1d154df9ecada9d8e59f5c5af7c",
+    "apt.elf": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01"
+  },
+  "scope": "Retained runtime DYNAMIC CString occurrences; other observers separately audited. Equal NUL overlap is deliberately excluded by numeric Apart policy."
+}

@@ -1,0 +1,71 @@
+{
+  "frozen_base": "/tmp/patchelf-runtime-newtext-kh61hojd/RuntimeNewTextSuccess-0nh24et4/RuntimeNewTextSuccess.lean",
+  "sha256_base": "3e73944f9466071979a0c6e0a391af03b56d6545a8c916e4c77b630aa97e2e5b",
+  "frozen_candidate": "/tmp/patchelf-resources-derived-ogdxkep7/attribute/RuntimeNewTextSuccess.lean",
+  "sha256_candidate": "e57850f5e9c86e3f69b6f342c0688e12bc8d5e2c1d2201aea2d8219e1b969e94",
+  "direct_imports": [
+    "import RuntimeSlot",
+    "import RuntimeNewText"
+  ],
+  "same_lean_import_inspection_hash": "9272923d9bd19851404be8569eae8bd5b65ae4adb36d58a2f16c5d56a99cb361",
+  "inspection_modules": 3060,
+  "source_counts_physical_nonblank": {
+    "old": [
+      158,
+      152
+    ],
+    "new": [
+      136,
+      130
+    ]
+  },
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "all_owned": 56,
+  "build_settings": "warningAsError, 200k heartbeats, default recursion",
+  "actual_baseline_import_artifacts_rechecked": 331,
+  "sdk": "4.36.0-rc2",
+  "mathlib_commit": "25af27fb7047bced697eba2c9c7932584be12c21",
+  "same_entire_generated_C": "b219cfd8f17cb12da8c76c092cfd9c83c3fa2f5c7a753b79b4cffa9c18449330",
+  "generated_C_bytes": 42349,
+  "old_olean_bytes": 835152,
+  "new_olean_bytes": 839600,
+  "actual_artifacts": {
+    "RuntimeNewTextCertificate.olean": "b32edd36ee8bbcfe8d993ca26d98bd979eb049e691f3ae3260929777f7525e65",
+    "CertifiedNewTextMain.olean": "01f81979f372818688b6a9d74b737eda0b9e6a1145fca74d91525cd67b3552ce",
+    "NewTextResourcesMain.olean": "69aa1d90fabc6f24d041ce3153642cfd3180e8dc2fa2c03f9bea110c1443ecfe",
+    "RuntimeNewTextSuccess.olean": "ade700dc718c97af4a7db68949e98adff999288ba752df17c1405bfa5003ee56",
+    "RootAllOwnedAudit.lean": "e45824b764be32e784c935862ca9779d356a998c378f5fe05d70a3c3b7409f4b",
+    "RuntimeNewTextSuccess.lean": "e57850f5e9c86e3f69b6f342c0688e12bc8d5e2c1d2201aea2d8219e1b969e94",
+    "CertifiedNewTextMain.lean": "3ea8973f3e791770cb84ea6bb99fc55727dc74a394cdf70bbbe48b47a54ea3cd",
+    "NewTextResourcesMain.lean": "658af8c69c7a1314a99956ebd3ceb194750624b6bdd8d5f6571fed44eed4ddcc",
+    "RuntimeNewTextCertificate.lean": "3ea83a1ff326ed502a4a9aa33201cfcdb6ac06318cb7aff75c32fae39e4bd0bd"
+  },
+  "positive_apt_resources": [
+    "resources=true",
+    "index=1691",
+    "rows=31",
+    "sourceStringsApart=true",
+    "construct=ok;targetRows=32"
+  ],
+  "apt_input_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+  "request": "$ORIGIN/lib",
+  "actual_certification": "certified=true;index=1691;oldRows=31",
+  "actual_certified_apt_sha256_both": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886",
+  "negative_request": "ASCII x repeated 2048",
+  "negative_old_new": [
+    "resources=false",
+    "index=0",
+    "rows=31",
+    "sourceStringsApart=false",
+    "construct=error:new text does not fit pool"
+  ],
+  "failed_trials": {
+    "direct_deriving": "No deriving handlers have been implemented for class Decidable",
+    "unqualified_command": "mk_iff_of_inductive_prop Resources resources_iff: Unknown constant Resources (the command consumes the raw qualified name; attribute resolves declaration)"
+  },
+  "scope": "Private trial over frozen established ancestors and freshly compiled affected clients. Reviewer controls final selected source-reverse provenance."
+}

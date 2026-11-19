@@ -1,0 +1,148 @@
+{
+  "status": "owner-compiled-source-frozen-independent-review-pending",
+  "modules": {
+    "RuntimePoolText": {
+      "source": "/tmp/patchelf-runtime-newtext-kh61hojd/RuntimePoolText-9lp3vw91/RuntimePoolText.lean",
+      "source_sha256": "f5e1bebcfcd828ab2e208468ae98dee8d985680e7f27cdf8299659b63ed78ade",
+      "artifact": "/tmp/patchelf-runtime-newtext-kh61hojd/RuntimePoolText-9lp3vw91/RuntimePoolText.olean",
+      "artifact_sha256": "a5d6ea39b7d1f96a7d7c99cd96996d609a3bbd2264546bab0501ab09ae51a524",
+      "record": "/tmp/patchelf-runtime-newtext-kh61hojd/RuntimePoolText-9lp3vw91/record.json",
+      "record_sha256": "8b9302aeb11ab4f053d06a7343a090e5611c5df28dc4bd8e2fba1e5b4756d7e9",
+      "owned": 19,
+      "imports": [
+        "RuntimeRemovalProof",
+        "PoolPrefixTransport"
+      ]
+    },
+    "RuntimePoolPreservation": {
+      "source": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/RuntimePoolPreservation-p1js2blc/RuntimePoolPreservation.lean",
+      "source_sha256": "03f3959466fa42545d618f8bd5e27b724de6aca5450c52409986474f44ede6e3",
+      "artifact": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/RuntimePoolPreservation-p1js2blc/RuntimePoolPreservation.olean",
+      "artifact_sha256": "fe2452a8e92c160d6ca5ea5fe20b03c03c70370e10fa682b436799b4a2af54bb",
+      "record": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/RuntimePoolPreservation-p1js2blc/record.json",
+      "record_sha256": "b7e20582f7d2f866aedd6f1d28f5817a5a64fcf8db756e6c8304224668674a5a",
+      "owned": 16,
+      "imports": [
+        "RuntimePoolText"
+      ]
+    },
+    "RuntimeSlot": {
+      "source": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/RuntimeSlot-au81uxo7/RuntimeSlot.lean",
+      "source_sha256": "f3dfd7307473f5e052280b7cc491ac1bd0fce0d1a6ab472f1a51f4d200675bc4",
+      "artifact": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/RuntimeSlot-au81uxo7/RuntimeSlot.olean",
+      "artifact_sha256": "09dc9e698c541b53936eb3d641f8421eef0fb4baf53aa146df1f7148f120b7a9",
+      "record": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/RuntimeSlot-au81uxo7/record.json",
+      "record_sha256": "27fd91c6fa3a8e3218b0c16524e5e65f145e4f2b6b145376268bc7f632540acd",
+      "owned": 22,
+      "imports": [
+        "RuntimePoolPreservation"
+      ]
+    },
+    "RuntimeNewText": {
+      "source": "/tmp/patchelf-runtime-newtext-kh61hojd/RuntimeNewText-hcs_lhp2/RuntimeNewText.lean",
+      "source_sha256": "6d4bcbadfb1f2698ce57d48756b4f079fbf491dd24da876370e311f6cdd0ce4a",
+      "artifact": "/tmp/patchelf-runtime-newtext-kh61hojd/RuntimeNewText-hcs_lhp2/RuntimeNewText.olean",
+      "artifact_sha256": "cae163b82a0b2f55967c4d947594dc6aa60af235a7f01548ec96df83a753c24e",
+      "record": "/tmp/patchelf-runtime-newtext-kh61hojd/RuntimeNewText-hcs_lhp2/record.json",
+      "record_sha256": "f699d318befd67bb8d0a673909851cc3326156c169b5f041e043c3ca5f497761",
+      "owned": 7,
+      "imports": [
+        "RuntimePoolText"
+      ]
+    },
+    "RuntimeNewTextSuccess": {
+      "source": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/RuntimeNewTextSuccess-5ean2r39/RuntimeNewTextSuccess.lean",
+      "source_sha256": "3c6f1dd28caf0d134c546827f824f208a70b19d06e6ea532c66e8f1d865c5c02",
+      "artifact": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/RuntimeNewTextSuccess-5ean2r39/RuntimeNewTextSuccess.olean",
+      "artifact_sha256": "142e6b4f5e868d5687aa4dc68bc91afc554f89d9e631e8be12a4dcc47f1e6ec5",
+      "record": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/RuntimeNewTextSuccess-5ean2r39/record.json",
+      "record_sha256": "62f43e283cf68140ed49b4fdb1e56cb0a7702bcefefeb58be659d3e412a6ddd7",
+      "owned": 52,
+      "imports": [
+        "RuntimeSlot",
+        "RuntimeNewText"
+      ]
+    },
+    "RuntimeNewTextCertificate": {
+      "source": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/RuntimeNewTextCertificate-ch4697e1/RuntimeNewTextCertificate.lean",
+      "source_sha256": "3ea83a1ff326ed502a4a9aa33201cfcdb6ac06318cb7aff75c32fae39e4bd0bd",
+      "artifact": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/RuntimeNewTextCertificate-ch4697e1/RuntimeNewTextCertificate.olean",
+      "artifact_sha256": "b32edd36ee8bbcfe8d993ca26d98bd979eb049e691f3ae3260929777f7525e65",
+      "record": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/RuntimeNewTextCertificate-ch4697e1/record.json",
+      "record_sha256": "44415df69258333128c8667ceaecb9782ff72d42dc7f879844d308da57b13714",
+      "owned": 4,
+      "imports": [
+        "RuntimeNewTextSuccess"
+      ]
+    },
+    "CertifiedNewTextMain": {
+      "source": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/CertifiedNewTextMain-4zdiz9ag/CertifiedNewTextMain.lean",
+      "source_sha256": "3ea8973f3e791770cb84ea6bb99fc55727dc74a394cdf70bbbe48b47a54ea3cd",
+      "artifact": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/CertifiedNewTextMain-4zdiz9ag/CertifiedNewTextMain.olean",
+      "artifact_sha256": "b5c8cd0c5255d51790f47e21649686cf3addbea10f0fdf1ef5a14833d5bfa996",
+      "record": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/CertifiedNewTextMain-4zdiz9ag/record.json",
+      "record_sha256": "54ffdd574656190c8dfdf28b6a98e5edd3c1f6a3e2e18ba1220b3ad97c728ed4",
+      "owned": 10,
+      "imports": [
+        "RuntimeNewTextCertificate"
+      ]
+    },
+    "NewTextResourcesMain": {
+      "source": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/NewTextResourcesMain-j5fkbk46/NewTextResourcesMain.lean",
+      "source_sha256": "94bfc529930454383b84a4790e0925ea70e29c6bf92fdcff7dc52da0d5fb5299",
+      "artifact": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/NewTextResourcesMain-j5fkbk46/NewTextResourcesMain.olean",
+      "artifact_sha256": "b8d8cd9047e40deae89591728f5a172ed9a94e3fc0ea78c276f54270f892c8cc",
+      "record": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/NewTextResourcesMain-j5fkbk46/record.json",
+      "record_sha256": "68c78fdb91e4471273a911b157c674f583c8944c7106680529a8a98eae379119",
+      "owned": 8,
+      "imports": [
+        "RuntimeNewTextSuccess"
+      ]
+    },
+    "PathOrderMeaning": {
+      "source": "/tmp/patchelf-runtime-newtext-kh61hojd/PathOrderMeaning-239mp0ak/PathOrderMeaning.lean",
+      "source_sha256": "4d0d542e1e8ec5677192bb6be13957abc2df10c2af5f2f8dbd5ca0e334cd1ac5",
+      "artifact": "/tmp/patchelf-runtime-newtext-kh61hojd/PathOrderMeaning-239mp0ak/PathOrderMeaning.olean",
+      "artifact_sha256": "5b8f9ec1cd97ff975420772bbfa4bfa7317597fded7011cc53ad18a81bad29fe",
+      "record": "/tmp/patchelf-runtime-newtext-kh61hojd/PathOrderMeaning-239mp0ak/record.json",
+      "record_sha256": "84b14cb1afd362104c89b645e6283755df35154efc0f4b2f283a32c716f62ee7",
+      "owned": 11,
+      "imports": [
+        "DirectSpecification"
+      ]
+    },
+    "PathOrderProjection": {
+      "source": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/PathOrderProjection-s376izcp/PathOrderProjection.lean",
+      "source_sha256": "9575c5b85080b22da595859e7957abc1c76f40404157f5cab80ea25d311c86d0",
+      "artifact": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/PathOrderProjection-s376izcp/PathOrderProjection.olean",
+      "artifact_sha256": "12d3022d3ef00829429a5ce4eb1edd6e8ee4d3b084e5832877aabc05179fe330",
+      "record": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/PathOrderProjection-s376izcp/record.json",
+      "record_sha256": "414890c56b9d3dce5e0611732aeaadbdde8c0ab591c5fdb61910cf77fd890675",
+      "owned": 1,
+      "imports": [
+        "CheckedGapInsertion",
+        "PathOrderMeaning"
+      ]
+    },
+    "RuntimeNewTextProjection": {
+      "source": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/RuntimeNewTextProjection-_fhn7equ/RuntimeNewTextProjection.lean",
+      "source_sha256": "fedd734418e4902098c413e7d126e71337a3aae6c466e28b86007ebf19309ec8",
+      "artifact": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/RuntimeNewTextProjection-_fhn7equ/RuntimeNewTextProjection.olean",
+      "artifact_sha256": "dde841d1bf62b70c8dc6ddf8c0f6c4e1f97a69f15a73c9496986a977cf3e8946",
+      "record": "/tmp/patchelf-runtime-newtext-kh61hojd/refined/RuntimeNewTextProjection-_fhn7equ/record.json",
+      "record_sha256": "358c4789cf51d0ac9d14a2ecdf1c295ac07c4e1993a071959ba43337da18def0",
+      "owned": 2,
+      "imports": [
+        "RuntimeNewTextSuccess",
+        "RuntimePathMeaning",
+        "PathOrderMeaning"
+      ]
+    }
+  },
+  "default": "CertifiedNewTextMain",
+  "abstract": "RuntimeNewTextProjection",
+  "test": "NewTextResourcesMain",
+  "compatibility_reexport": "PathOrderProjection",
+  "prior_consistent_parent": "/tmp/patchelf-runtime-removal-hu_v0m3t/package/primary/manifest.json",
+  "newtext_scope": "Old ordered runtime DYNAMIC entries plus appended RUNPATH; SAME PathOrderProjection of requested Some semantics. No full Boundary/SHT/GOT/provider preservation theorem."
+}

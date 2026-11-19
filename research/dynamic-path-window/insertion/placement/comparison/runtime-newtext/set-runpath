@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -eu
+package=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+: "${LEAN_SDK_LAKE:?set LEAN_SDK_LAKE to the pinned lake executable}"
+: "${MATHLIB_ROOT:?set MATHLIB_ROOT to the pinned mathlib checkout}"
+export LEAN_PATH="${RUNTIME_NEWTEXT_IMPORTS:-$package/build/imports}"
+cd -- "$MATHLIB_ROOT"
+exec "$LEAN_SDK_LAKE" env lean --run "$package/primary/sources/CertifiedNewTextMain.lean" "$@"

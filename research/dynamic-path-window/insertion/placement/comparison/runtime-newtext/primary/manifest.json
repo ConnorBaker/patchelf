@@ -1,0 +1,443 @@
+{
+  "roots": [
+    "CertifiedNewTextMain",
+    "RuntimeNewTextProjection",
+    "NewTextResourcesMain",
+    "NewTextMain"
+  ],
+  "modules": {
+    "SharedDefinitionEquiv": {
+      "file": "sources/SharedDefinitionEquiv.lean",
+      "sha256": "56109b373b12c475d157a7cbaa0c36dfd6bed85954ca7a39ef6fa0cfb7c3975d",
+      "dependencies": []
+    },
+    "DependentDescription": {
+      "file": "sources/DependentDescription.lean",
+      "sha256": "16ee17e4a65b010bec8d34c0984a67eb0719d9f073f8be232d18fdb263185192",
+      "dependencies": [
+        "SharedDefinitionEquiv"
+      ]
+    },
+    "ScalarDescription": {
+      "file": "sources/ScalarDescription.lean",
+      "sha256": "fed99690575120566f18c1f670ebe38d370438651bfbd90f69670c01c34bfe23",
+      "dependencies": [
+        "DependentDescription"
+      ]
+    },
+    "Field": {
+      "file": "sources/Field.lean",
+      "sha256": "0d203a512b73c7505e8c692820b15c6eb3446381c8c8bd5639ff25ccc6fcfd94",
+      "dependencies": [
+        "ScalarDescription"
+      ]
+    },
+    "GrowthRead": {
+      "file": "sources/GrowthRead.lean",
+      "sha256": "389d57fb983b52e0eac5aaae183fc5e43d061c7e5a4cd4ef3ffb84d1a2d92db5",
+      "dependencies": [
+        "Field"
+      ]
+    },
+    "Format": {
+      "file": "sources/Format.lean",
+      "sha256": "06ccfce9315cb12497e3ed4a0295c180be8b75252997c9754759f3cae2439740",
+      "dependencies": [
+        "GrowthRead"
+      ]
+    },
+    "Strings": {
+      "file": "sources/Strings.lean",
+      "sha256": "ce47a2352735f0ee27e19e9ba1b6f07580ec5dedca768190d7797c197ba1642b",
+      "dependencies": [
+        "Field"
+      ]
+    },
+    "GrowthReadLaws": {
+      "file": "sources/GrowthReadLaws.lean",
+      "sha256": "05b2d003815b09dba399b6b4f06307549c74e42c42fb4805c1d371f50f2dd35d",
+      "dependencies": [
+        "GrowthRead",
+        "Strings"
+      ]
+    },
+    "Rows": {
+      "file": "sources/Rows.lean",
+      "sha256": "0ffcba8746f8d66cc25707f6465dab54fce91c7af9a6903e6f864ead8d288145",
+      "dependencies": [
+        "Format",
+        "GrowthReadLaws"
+      ]
+    },
+    "SharedRowFormat": {
+      "file": "sources/SharedRowFormat.lean",
+      "sha256": "ed7801bbea2654a5ed38bf512469103cabb870beaa7bb24c76eb6277b5714751",
+      "dependencies": [
+        "Rows"
+      ]
+    },
+    "Header": {
+      "file": "sources/Header.lean",
+      "sha256": "8de572d94fb28c5f841612f658304f9fc0f680ff7a883cef59f5cd93a87c04fa",
+      "dependencies": [
+        "Rows"
+      ]
+    },
+    "LoadMeaning": {
+      "file": "sources/LoadMeaning.lean",
+      "sha256": "877b9b60e2ae7b5e1a5051fcb9817db50e2729c2ebc6d77d0672eca5c7baf806",
+      "dependencies": [
+        "Field"
+      ]
+    },
+    "Program": {
+      "file": "sources/Program.lean",
+      "sha256": "a834030e71ff1db9e5341420bae2dee5e2af4d48315a6ca20058add5006cfb46",
+      "dependencies": [
+        "Rows",
+        "LoadMeaning"
+      ]
+    },
+    "ElfFoundation": {
+      "file": "sources/ElfFoundation.lean",
+      "sha256": "ce394b62eefa7e2e4c361e70e9313893392e1f93ea91798154dfc7e92814c9ae",
+      "dependencies": [
+        "Field"
+      ]
+    },
+    "GrowthCString": {
+      "file": "sources/GrowthCString.lean",
+      "sha256": "107e2a0a4baa935c9580ca3096814dcd127e61af1a22c4c306928e39958bd1c2",
+      "dependencies": [
+        "GrowthRead",
+        "Strings"
+      ]
+    },
+    "NameOnlyRuntimeCore": {
+      "file": "sources/NameOnlyRuntimeCore.lean",
+      "sha256": "6da3d1cb6a29df863939605a08a1e2c39f615bed912507adbd8629df483b4447",
+      "dependencies": [
+        "Header",
+        "Program",
+        "ElfFoundation",
+        "GrowthCString"
+      ]
+    },
+    "RoleCore": {
+      "file": "sources/RoleCore.lean",
+      "sha256": "01507d40abf94cf12d015745a0430e0bafcdc404dc16cf015fe1765185ffa704",
+      "dependencies": [
+        "NameOnlyRuntimeCore"
+      ]
+    },
+    "FiniteNeed": {
+      "file": "sources/FiniteNeed.lean",
+      "sha256": "96cd454f4a66a1cb47f543a59b3f1d1c7cf73c21124cf3a573497f30d2e83b35",
+      "dependencies": []
+    },
+    "PairedNeed": {
+      "file": "sources/PairedNeed.lean",
+      "sha256": "0eb655a111576a49fdbca48f956a13e2ab44d2b6c3fb5cc03198f08f5d9c8b30",
+      "dependencies": [
+        "FiniteNeed"
+      ]
+    },
+    "PairedRegistration": {
+      "file": "sources/PairedRegistration.lean",
+      "sha256": "51d5a171e1b16c7d74fa6e01d233eb31cd6507a6519b4e3bbeff57a24ea13a2b",
+      "dependencies": [
+        "PairedNeed"
+      ]
+    },
+    "NeededMeaning": {
+      "file": "sources/NeededMeaning.lean",
+      "sha256": "35e676368a3d5a30d9b62543b2c79c3acb3a3f9b3db20126787d6032f6bdc4bf",
+      "dependencies": [
+        "RoleCore",
+        "FiniteNeed",
+        "PairedNeed",
+        "PairedRegistration"
+      ]
+    },
+    "SimultaneousNeeded": {
+      "file": "sources/SimultaneousNeeded.lean",
+      "sha256": "068ed9534433f874fe9d90062813fd3d4608e994c5298cc50c04dad585598ae1",
+      "dependencies": [
+        "NeededMeaning"
+      ]
+    },
+    "VersionNeedMeaning": {
+      "file": "sources/VersionNeedMeaning.lean",
+      "sha256": "f99d9a8266f485c2d9d6181474bd72b492032870a1b9f1fa9bb38333560be703",
+      "dependencies": [
+        "SimultaneousNeeded"
+      ]
+    },
+    "RoleFacts": {
+      "file": "sources/RoleFacts.lean",
+      "sha256": "35c5141aca1c18028cdf05d5844087a8d3c947dd0c692d07fc0fa9a7c62c8e17",
+      "dependencies": [
+        "RoleCore"
+      ]
+    },
+    "VersionNeedReader": {
+      "file": "sources/VersionNeedReader.lean",
+      "sha256": "c4b50464a59c66c3b7796aafe31f19fc5a25f3a5de6edc598379d24cda3e3082",
+      "dependencies": [
+        "VersionNeedMeaning",
+        "RoleFacts"
+      ]
+    },
+    "SectionVersionView": {
+      "file": "sources/SectionVersionView.lean",
+      "sha256": "759e780da23b55d3bd4f41dadf33dc9f7fa7b32c628e71a753787dbbaae0177d",
+      "dependencies": [
+        "VersionNeedReader"
+      ]
+    },
+    "EditorSelection": {
+      "file": "sources/EditorSelection.lean",
+      "sha256": "4185b81b75ef199b5613c5a147e7cd18f2a8191b5ac7ccddd758e8064eab0055",
+      "dependencies": [
+        "SectionVersionView"
+      ]
+    },
+    "CanonicalRows": {
+      "file": "sources/CanonicalRows.lean",
+      "sha256": "ace0831de9295cad8b68ef7e697a2b08b495ce65c93649ef46bffc8a02a6bf8d",
+      "dependencies": [
+        "VersionNeedReader"
+      ]
+    },
+    "CanonicalTable": {
+      "file": "sources/CanonicalTable.lean",
+      "sha256": "4c48a67c3431da392bcc2de74f4ea7ab93772327355cca1fcf0858de3c5215be",
+      "dependencies": [
+        "CanonicalRows"
+      ]
+    },
+    "SharedVersionFormat": {
+      "file": "sources/SharedVersionFormat.lean",
+      "sha256": "515c44482c243cfc464cca157738f4e4c72a0b8628fe841b5db0f08376d39f4c",
+      "dependencies": [
+        "SharedRowFormat",
+        "CanonicalTable"
+      ]
+    },
+    "OwnerCatalogue": {
+      "file": "sources/OwnerCatalogue.lean",
+      "sha256": "f540ff7675412cd9ba7b68bae5338583a6bbc20d0ef905b3e14aeb56a71bfa11",
+      "dependencies": [
+        "EditorSelection",
+        "SharedVersionFormat"
+      ]
+    },
+    "SharedDynamicFormat": {
+      "file": "sources/SharedDynamicFormat.lean",
+      "sha256": "d70bac84f9a8632141c4536ee9ef0bc8a8c618d62c8a93baf91ebdb4dbf12f11",
+      "dependencies": [
+        "SharedRowFormat",
+        "RoleCore",
+        "OwnerCatalogue"
+      ]
+    },
+    "ColumnFrame": {
+      "file": "sources/ColumnFrame.lean",
+      "sha256": "ae799efc14704e49f0a10c06e965f2595e75add7c0926820fea100493abdfeaa",
+      "dependencies": [
+        "Rows"
+      ]
+    },
+    "WPSuccess": {
+      "file": "sources/WPSuccess.lean",
+      "sha256": "7cef96dfddafc2817039d948a641bf79c3db53da657f7bdab7cab9139db91a0b",
+      "dependencies": []
+    },
+    "ProgramTableMeaning": {
+      "file": "sources/ProgramTableMeaning.lean",
+      "sha256": "ac7495e0261d3712eb417cb33e46b7c823a71873514bbd97329213c15aa32489",
+      "dependencies": [
+        "RoleFacts",
+        "WPSuccess"
+      ]
+    },
+    "RuntimeTrailingRemoval": {
+      "file": "sources/RuntimeTrailingRemoval.lean",
+      "sha256": "3959a9d0abf14b51df00e2aed4f21f77bad6e6f7cc0794d868bf4e019967c85f",
+      "dependencies": [
+        "SharedDynamicFormat",
+        "ColumnFrame",
+        "ProgramTableMeaning"
+      ]
+    },
+    "SharedLoadGeometry": {
+      "file": "sources/SharedLoadGeometry.lean",
+      "sha256": "b25eb80242908598529bd55b1003720dd8c73a34956becd16d2083eb36dd05d5",
+      "dependencies": [
+        "NameOnlyRuntimeCore"
+      ]
+    },
+    "RuntimeRemovalProof": {
+      "file": "sources/RuntimeRemovalProof.lean",
+      "sha256": "5844ba4468ea7513f998a03e65bbdd7f378de6eaa63bc3f2aa83295c11c20fba",
+      "dependencies": [
+        "RuntimeTrailingRemoval",
+        "RoleFacts",
+        "SharedLoadGeometry"
+      ]
+    },
+    "PoolPrefixTransport": {
+      "file": "sources/PoolPrefixTransport.lean",
+      "sha256": "300302e33899ed3837f25969e4c1d6c35b152bb671acdab1cd63c08c8c1168a4",
+      "dependencies": [
+        "RoleFacts"
+      ]
+    },
+    "RuntimePoolText": {
+      "file": "sources/RuntimePoolText.lean",
+      "sha256": "f5e1bebcfcd828ab2e208468ae98dee8d985680e7f27cdf8299659b63ed78ade",
+      "dependencies": [
+        "RuntimeRemovalProof",
+        "PoolPrefixTransport"
+      ]
+    },
+    "RuntimePoolPreservation": {
+      "file": "sources/RuntimePoolPreservation.lean",
+      "sha256": "03f3959466fa42545d618f8bd5e27b724de6aca5450c52409986474f44ede6e3",
+      "dependencies": [
+        "RuntimePoolText"
+      ]
+    },
+    "RuntimeSlot": {
+      "file": "sources/RuntimeSlot.lean",
+      "sha256": "f3dfd7307473f5e052280b7cc491ac1bd0fce0d1a6ab472f1a51f4d200675bc4",
+      "dependencies": [
+        "RuntimePoolPreservation"
+      ]
+    },
+    "RuntimeNewText": {
+      "file": "sources/RuntimeNewText.lean",
+      "sha256": "6d4bcbadfb1f2698ce57d48756b4f079fbf491dd24da876370e311f6cdd0ce4a",
+      "dependencies": [
+        "RuntimePoolText"
+      ]
+    },
+    "RuntimeNewTextSuccess": {
+      "file": "sources/RuntimeNewTextSuccess.lean",
+      "sha256": "3c6f1dd28caf0d134c546827f824f208a70b19d06e6ea532c66e8f1d865c5c02",
+      "dependencies": [
+        "RuntimeSlot",
+        "RuntimeNewText"
+      ]
+    },
+    "RuntimeNewTextCertificate": {
+      "file": "sources/RuntimeNewTextCertificate.lean",
+      "sha256": "3ea83a1ff326ed502a4a9aa33201cfcdb6ac06318cb7aff75c32fae39e4bd0bd",
+      "dependencies": [
+        "RuntimeNewTextSuccess"
+      ]
+    },
+    "CertifiedNewTextMain": {
+      "file": "sources/CertifiedNewTextMain.lean",
+      "sha256": "3ea8973f3e791770cb84ea6bb99fc55727dc74a394cdf70bbbe48b47a54ea3cd",
+      "dependencies": [
+        "RuntimeNewTextCertificate"
+      ]
+    },
+    "SharedSectionFormat": {
+      "file": "sources/SharedSectionFormat.lean",
+      "sha256": "369efbec230efe743008a3ddd916132c38fd636e134579ee3e8af03645e26a28",
+      "dependencies": [
+        "SharedRowFormat",
+        "EditorSelection",
+        "OwnerCatalogue"
+      ]
+    },
+    "AssociatedDynamic": {
+      "file": "sources/AssociatedDynamic.lean",
+      "sha256": "e7c99297aea238c860445258902896ae9cf98a39bc81fee2af18ded95ce2b3cb",
+      "dependencies": [
+        "OwnerCatalogue"
+      ]
+    },
+    "OwnedSectionFormat": {
+      "file": "sources/OwnedSectionFormat.lean",
+      "sha256": "ed4fb2275a4a81b561f6034d567e1bc44f615149d167d1dd2c3c6959df8de430",
+      "dependencies": [
+        "SharedSectionFormat",
+        "AssociatedDynamic"
+      ]
+    },
+    "SharedDocument": {
+      "file": "sources/SharedDocument.lean",
+      "sha256": "e67acca99c09a5e5a98e974d33cbea3e836216818cdc419742bfefa4d8801a96",
+      "dependencies": [
+        "SharedDynamicFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat",
+        "OwnedSectionFormat"
+      ]
+    },
+    "RequestedEffects": {
+      "file": "sources/RequestedEffects.lean",
+      "sha256": "7d1bde9e0610e074b1d84556d1dc2220fb6f80fe3f82e9c46e851073eb16952f",
+      "dependencies": [
+        "VersionNeedReader"
+      ]
+    },
+    "DirectSpecification": {
+      "file": "sources/DirectSpecification.lean",
+      "sha256": "bff9ea018603fcfe61a3e518c00e5b216169531b1849749856c27064b5e2db2b",
+      "dependencies": [
+        "SharedDocument",
+        "RequestedEffects"
+      ]
+    },
+    "PathDeletionMeaning": {
+      "file": "sources/PathDeletionMeaning.lean",
+      "sha256": "f026201bd0faa656ad9a5ae750dcc22b4ab7dd93b705431352b784ce6485bba2",
+      "dependencies": [
+        "DirectSpecification"
+      ]
+    },
+    "RuntimePathMeaning": {
+      "file": "sources/RuntimePathMeaning.lean",
+      "sha256": "2d6b85146d0a8e0dbc153845572be97654414200b0858e7ac4dafeb687a8fb37",
+      "dependencies": [
+        "RuntimeRemovalProof",
+        "PathDeletionMeaning"
+      ]
+    },
+    "PathOrderMeaning": {
+      "file": "sources/PathOrderMeaning.lean",
+      "sha256": "4d0d542e1e8ec5677192bb6be13957abc2df10c2af5f2f8dbd5ca0e334cd1ac5",
+      "dependencies": [
+        "DirectSpecification"
+      ]
+    },
+    "RuntimeNewTextProjection": {
+      "file": "sources/RuntimeNewTextProjection.lean",
+      "sha256": "fedd734418e4902098c413e7d126e71337a3aae6c466e28b86007ebf19309ec8",
+      "dependencies": [
+        "RuntimeNewTextSuccess",
+        "RuntimePathMeaning",
+        "PathOrderMeaning"
+      ]
+    },
+    "NewTextResourcesMain": {
+      "file": "sources/NewTextResourcesMain.lean",
+      "sha256": "94bfc529930454383b84a4790e0925ea70e29c6bf92fdcff7dc52da0d5fb5299",
+      "dependencies": [
+        "RuntimeNewTextSuccess"
+      ]
+    },
+    "NewTextMain": {
+      "file": "sources/NewTextMain.lean",
+      "sha256": "97c6348fc0a53b35a2fd06699dbcea5513dd5aed8a91047ab81714ff587e9322",
+      "dependencies": [
+        "RuntimeNewText"
+      ]
+    }
+  },
+  "scope": "low runtime new text insertion; source-only admission, actual emitted runtime and position-free path/nonpath projection"
+}
