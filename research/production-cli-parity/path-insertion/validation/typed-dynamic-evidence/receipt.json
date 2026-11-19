@@ -1,0 +1,70 @@
+{
+  "scope": "Actual originalStage plus final copyPool to production Decode.decodeDynamic; no overall ElfFile.IsValid claim",
+  "toolchain": "Lean 4.29.1 linux_aarch64",
+  "base": "42ea5f2",
+  "source_stage": "9a7977b",
+  "maxHeartbeats": 200000,
+  "warningAsError": true,
+  "modules": {
+    "TypedDynamic": {
+      "file": "TypedDynamic.lean",
+      "sha256": "82626cc76d5d1cdef832cdc4180a039c150d2cc25befd3c69aa120e0d9f522fa",
+      "physical": 165,
+      "nonblank": 152,
+      "imports": [
+        "Patchelf.Elf.ElfFile",
+        "Patchelf.Elf.Schemas"
+      ],
+      "artifact_sha256": "01eda82f9fe242d0207705d4940e53fe954b4d00120a85b8efc05c42320a27e9"
+    },
+    "NativeWord64": {
+      "file": "NativeWord64.lean",
+      "sha256": "bf058392c3d99006f668e299f2cba360294bd33e895e91176049584ddd873dfb",
+      "physical": 21,
+      "nonblank": 20,
+      "imports": [
+        "NativeWord"
+      ],
+      "artifact_sha256": "27b570ff586aad7a6520b10362258576be2ff7859ae66507d1667814d4dfd317"
+    },
+    "TypedDynamicStage": {
+      "file": "TypedDynamicStage.lean",
+      "sha256": "11cc6ec461166e9321d8b554a0013cd6d1ddc60fba56cab02aafa8b5ab6e469c",
+      "physical": 189,
+      "nonblank": 180,
+      "imports": [
+        "DynamicRows",
+        "NativeWord64",
+        "TypedDynamic"
+      ],
+      "artifact_sha256": "342169f395078d0428bc82c4b80943458b680156eead7d40400827a316452a98"
+    }
+  },
+  "totals": {
+    "physical": 375,
+    "nonblank": 352
+  },
+  "audit": {
+    "emitted_owned_declarations": 67,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "note": "Includes compiler-generated auxiliary/equation declarations assigned to these modules."
+  },
+  "residual_control": {
+    "kind": "finite actual decoder #eval; not extra universal theorem",
+    "expected": [
+      "#[(1, 0), (0, 11)]",
+      "#[(1, 0), (29, 7), (0, 22)]"
+    ],
+    "pass": true
+  },
+  "remaining": [
+    "Integration owner grounds supplied pre rows from actual source parser",
+    "Integration owner proves string-reference bounds using source pool and typed insert laws",
+    "Integration owner composes all ElfFile.IsValid clauses and actual public caller"
+  ],
+  "provenance": "Owner direct compile and audit only; final coherent independent production integration delegated to design reviewer."
+}
