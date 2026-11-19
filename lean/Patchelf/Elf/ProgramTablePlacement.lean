@@ -32,7 +32,11 @@ def propose (e : ElfFile) (base page : Nat) (entry : ProgramHeader × Nat) : Opt
   guard (e.phdrs.zipIdx.all fun (h,i) =>
     clear endOff stop h.offset.val h.filesz.val && clear mappedEnd (addr+len) h.vaddr.val h.memsz.val &&
     (i == index || h.type != PhType.PT_LOAD || h.memsz.val == 0 ||
-      addr + len ≤ h.vaddr.val / page * page || roundUp (h.vaddr.val+h.memsz.val) page ≤ addr))
+      addr + len ≤ h.vaddr.val / page * page || roundUp (h.vaddr.val+h.memsz.val) page ≤ addr ||
+      -- A later readable LOAD may map the same file bytes in its page prefix.
+      -- A suffix can be zero-filled, and a different displacement maps other bytes.
+      ((h.flags &&& 4) != 0 && h.filesz.val != 0 && addr + len ≤ h.vaddr.val &&
+        h.vaddr.val == base + h.offset.val)))
 
   let size : ByteSize := ⟨stop - owner.offset.val⟩
   let phdrs := e.phdrs.mapIdx fun i h =>
