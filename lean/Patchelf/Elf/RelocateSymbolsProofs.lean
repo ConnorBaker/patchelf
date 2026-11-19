@@ -65,10 +65,10 @@ local macro "repair_cases" s:term : tactic => `(tactic|
 @[simp] theorem repair_name (s : Patchelf.Elf.Section) : (repairSection b e s).name = s.name := by repair_cases s
 @[simp] theorem repair_encodedSize (s : Patchelf.Elf.Section) : (repairSection b e s).encodedSize = s.encodedSize := by
   obtain ⟨_,_,_,_,_,_,_,_,content⟩ := s
-  cases content <;> simp only [repairSection] <;> first | rfl | split <;> simp [Patchelf.Elf.Section.encodedSize]
+  cases content <;> simp only [repairSection] <;> first | rfl | (try split) <;> simp [Patchelf.Elf.Section.encodedSize]
 @[simp] theorem repair_shdrSize (s : Patchelf.Elf.Section) : (repairSection b e s).shdrSize = s.shdrSize := by
   obtain ⟨_,_,_,_,_,_,_,_,content⟩ := s
-  cases content <;> simp only [repairSection] <;> first | rfl | split <;>
+  cases content <;> simp only [repairSection] <;> first | rfl | (try split) <;>
     simp [Patchelf.Elf.Section.shdrSize,Patchelf.Elf.Section.encodedSize]
 @[simp] theorem repair_strtabWF (s : Patchelf.Elf.Section) :
     ElfFile.Section.strtabWellFormedB (repairSection b e s) = ElfFile.Section.strtabWellFormedB s := by repair_cases s
@@ -82,20 +82,22 @@ local macro "repair_cases" s:term : tactic => `(tactic|
     ((apply b e).sections[i]'h) = repairSection b e (e.sections[i]'(by simpa only [sections_size] using h)) := by
   simp [apply]
 
-theorem content_of_not_symtab (s : Patchelf.Elf.Section) (notSym : s.type ≠ ShType.SHT_SYMTAB) :
+theorem content_of_not_symtab (s : Patchelf.Elf.Section) (notSym : s.type ≠ ShType.SHT_SYMTAB)
+    (notDyn : s.type ≠ ShType.SHT_DYNSYM) :
     (repairSection b e s).content = s.content := by
   obtain ⟨_,_,_,_,_,_,_,_,content⟩ := s
-  cases content <;> simp only [repairSection] <;> first | rfl | split
+  cases content <;> simp only [repairSection] <;> first | rfl | split | exact False.elim (notDyn rfl)
   · rename_i yes
-    have := (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp yes).1).1
+    have := (Bool.and_eq_true_iff.mp yes).1
     exact False.elim (notSym (beq_iff_eq.mp this))
   · rfl
 
 theorem observe_content (s : Patchelf.Elf.Section) (view : SectionContent → α)
-    (raw : ∀ ty hk x y, view (.raw ty hk x) = view (.raw ty hk y)) :
+    (raw : ∀ ty hk x y, view (.raw ty hk x) = view (.raw ty hk y))
+    (dyn : ∀ x y, view (.dynsym x) = view (.dynsym y)) :
     view (repairSection b e s).content = view s.content := by
   obtain ⟨_,_,_,_,_,_,_,_,content⟩ := s
-  cases content <;> simp only [repairSection] <;> first | rfl | split <;> first | rfl | apply raw
+  cases content <;> simp only [repairSection] <;> first | rfl | apply dyn | split <;> first | rfl | apply raw
 
 @[simp] theorem type_index (ty : ShType) : (apply b e).findUniqueTypeIdx ty = e.findUniqueTypeIdx ty := by
   apply firstIdxWhereIn_congr <;> simp
@@ -105,7 +107,7 @@ theorem observe_content (s : Patchelf.Elf.Section) (view : SectionContent → α
   split
   · simp only [row]
     exact observe_content (b := b) (e := e) e.sections[e.header.shstrndx.toNat]
-      (fun (c : SectionContent) => match c with | .strtab x => some x | _ => none) (by intros; rfl)
+      (fun (c : SectionContent) => match c with | .strtab x => some x | _ => none) (by intros; rfl) (by intros; rfl)
   · rfl
 @[simp] theorem name_index (name : ByteArray) : (apply b e).findIdxByName name = e.findIdxByName name := by
   unfold ElfFile.findIdxByName; rw [shstrtab]; split
@@ -114,29 +116,59 @@ theorem observe_content (s : Patchelf.Elf.Section) (view : SectionContent → α
 
 /-- A field reader which ignores raw payload bytes reuses the actual selected index. -/
 theorem read_at (idx : Option Nat) (view : Option SectionContent → α)
-    (raw : ∀ ty hk x y, view (some (.raw ty hk x)) = view (some (.raw ty hk y))) :
+    (raw : ∀ ty hk x y, view (some (.raw ty hk x)) = view (some (.raw ty hk y)))
+    (dyn : ∀ x y, view (some (.dynsym x)) = view (some (.dynsym y))) :
     view ((apply b e).contentAt idx) = view (e.contentAt idx) := by
   cases idx with
   | none => rfl
   | some i =>
     simp only [ElfFile.contentAt,Option.bind_some,sections_size]
-    split <;> first | rfl | simp only [row]; exact observe_content _ (fun c => view (some c)) raw
+    split <;> first | rfl | simp only [row]; exact observe_content _ (fun c => view (some c)) raw dyn
 
 @[simp] theorem dynamic : (apply b e).dynamic = e.dynamic := by
   unfold ElfFile.dynamic ElfFile.dynamicIdx; rw [type_index]
   exact read_at (b := b) (e := e) e.dynamicIdx
-    (fun c => match c with | some (.dynamic x) => some x | _ => none) (by intros; rfl)
-
-@[simp] theorem dynsym : (apply b e).dynsym = e.dynsym := by
-  unfold ElfFile.dynsym ElfFile.dynsymIdx; rw [type_index]
-  exact read_at (b := b) (e := e) e.dynsymIdx
-    (fun c => match c with | some (.dynsym x) => some x | _ => none) (by intros; rfl)
+    (fun c => match c with | some (.dynamic x) => some x | _ => none) (by intros; rfl) (by intros; rfl)
 
 @[simp] theorem dynstr : (apply b e).dynstr = e.dynstr := by
   unfold ElfFile.dynstr ElfFile.dynstrIdx; rw [name_index]
   exact read_at (b := b) (e := e) e.dynstrIdx
-    (fun c => match c with | some (.strtab x) => some x | _ => none) (by intros; rfl)
+    (fun c => match c with | some (.strtab x) => some x | _ => none) (by intros; rfl) (by intros; rfl)
 
+theorem dynsym_section (s : Patchelf.Elf.Section) :
+    (match some (repairSection b e s).content with | some (.dynsym rows) => some rows | _ => none) =
+    (match s.content with | .dynsym rows => some (symbolRows b e s rows) | _ => none) := by
+  obtain ⟨_,_,_,_,_,_,_,_,content⟩ := s
+  cases content <;> simp only [repairSection] <;> first | rfl | (split <;> rename_i h <;> split at h <;> first | rfl | cases h)
+
+/-- Both actual lookups elect the same source section occurrence, including the absent case. -/
+theorem dynsym_selection (b e : ElfFile) :
+    (e.dynsym = none ∧ (apply b e).dynsym = none) ∨
+    ∃ (i : Nat) (hi : i < e.sections.size) (old : Array Symbol), e.dynsymIdx = some i ∧
+      e.sections[i].content = .dynsym old ∧ e.dynsym = some old ∧
+      (apply b e).dynsym = some (symbolRows b e e.sections[i] old) := by
+  cases idx : e.findUniqueTypeIdx ShType.SHT_DYNSYM with
+  | none => left; simp [ElfFile.dynsym,ElfFile.dynsymIdx,type_index,idx,ElfFile.contentAt]
+  | some i =>
+    by_cases hi : i < e.sections.size
+    · have observed := dynsym_section (b := b) (e := e) e.sections[i]
+      have placed : (apply b e).dynsym = (match e.sections[i].content with
+          | .dynsym rows => some (symbolRows b e e.sections[i] rows) | _ => none) := by
+        simpa only [ElfFile.dynsym,ElfFile.dynsymIdx,type_index,idx,ElfFile.contentAt,
+          Option.bind_some,sections_size,dif_pos hi,row] using observed
+      cases hc : e.sections[i].content <;>
+        first | exact Or.inl ⟨by simp [ElfFile.dynsym,ElfFile.dynsymIdx,ElfFile.contentAt,idx,hi,hc],by simpa [hc] using placed⟩
+              | exact Or.inr ⟨i,hi,_,idx,hc,by simp [ElfFile.dynsym,ElfFile.dynsymIdx,ElfFile.contentAt,idx,hi,hc],
+                    by simpa [hc] using placed⟩
+    · left; simp [ElfFile.dynsym,ElfFile.dynsymIdx,ElfFile.contentAt,type_index,idx,hi]
+
+theorem symbolRows_row (enabled : supported b s = true) (i : Nat) (hi : i < (symbolRows b e s rows).size)
+    (hj : i < rows.size) : ((symbolRows b e s rows)[i]'hi) =
+      {rows[i]'hj with st_value := value b e (linkedNames b s) (rows[i]'hj)} := by simp [symbolRows,enabled]
+
+@[simp] theorem symbolRows_name (i : Nat) (hi : i < (symbolRows b e s rows).size)
+    (hj : i < rows.size) : ((symbolRows b e s rows)[i]'hi).st_name = (rows[i]'hj).st_name := by
+  unfold symbolRows; split <;> simp
 theorem section_type (i : Nat) (hi : i < (apply b e).sections.size) (hj : i < e.sections.size) :
     ((apply b e).sections[i]'hi).type = (e.sections[i]'hj).type := by simp
 theorem section_shdrSize (i : Nat) (hi : i < (apply b e).sections.size) (hj : i < e.sections.size) :
@@ -155,7 +187,13 @@ theorem valid (h : e.IsValid) : (apply b e).IsValid := by
     rw [Array.all_eq_true] at strs ⊢
     simpa using strs
   · simpa [ElfFile.dynamicWellFormed,ElfFile.dynamicTerminated,ElfFile.dynamicStringRefsValid] using dy
-  · simpa [ElfFile.dynsymNamesInBounds] using sy
+  · intro rows ds read strings i hi
+    rcases dynsym_selection b e with ⟨_,noneRead⟩ | ⟨k,hk,old,_,_,oldRead,newRead⟩
+    · simp [noneRead] at read
+    cases Option.some.inj (read.symm.trans newRead)
+    have bound : i < old.size := by simpa only [symbolRows_size] using hi
+    simpa only [symbolRows_name i hi bound] using
+      sy old ds oldRead (by simpa using strings) i bound
   · unfold ElfFile.sectionsContentWellFormed at contents ⊢
     rw [Array.all_eq_true] at contents ⊢
     simpa using contents
