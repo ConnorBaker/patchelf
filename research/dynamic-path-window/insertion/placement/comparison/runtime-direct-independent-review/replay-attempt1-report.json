@@ -1,0 +1,161 @@
+{
+  "status": "running",
+  "runs": [
+    {
+      "label": "pristine-source-witness",
+      "module": "DirectSlotWitness",
+      "input_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "request": [
+        "runpath",
+        ""
+      ],
+      "exit": 0,
+      "stdout": "source witness accepted\n",
+      "stderr": "",
+      "output_sha256": null
+    },
+    {
+      "label": "pristine-direct",
+      "module": "DirectMain",
+      "input_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "request": [
+        "runpath",
+        ""
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "d9a6093d7ae528d6e52cb8cff7f2fd134eab549f3142220dc99b90b2de3b63c5"
+    },
+    {
+      "label": "provider-source-witness",
+      "module": "DirectSlotWitness",
+      "input_sha256": "1ba398e0f24005dd6e2d4a41af9faf46efad162aa6ee42ce2eefeb02fed9a868",
+      "request": [
+        "rpath",
+        "$ORIGIN/first"
+      ],
+      "exit": 0,
+      "stdout": "source witness accepted\n",
+      "stderr": "",
+      "output_sha256": null
+    },
+    {
+      "label": "provider-direct",
+      "module": "DirectMain",
+      "input_sha256": "1ba398e0f24005dd6e2d4a41af9faf46efad162aa6ee42ce2eefeb02fed9a868",
+      "request": [
+        "rpath",
+        "$ORIGIN/first"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "1a9f0336d7406660fd2eb5709cfaf80e893dff058ced8b074a60c5620b8f1a9b"
+    },
+    {
+      "label": "pristine-remove-resources",
+      "module": "RuntimeRemovalSourceMain",
+      "input_sha256": "d9a6093d7ae528d6e52cb8cff7f2fd134eab549f3142220dc99b90b2de3b63c5",
+      "request": [],
+      "exit": 0,
+      "stdout": "sourceResources=true;liveRows=28;kept=27\n",
+      "stderr": "",
+      "output_sha256": null
+    },
+    {
+      "label": "pristine-remove",
+      "module": "RemovePathMain",
+      "input_sha256": "d9a6093d7ae528d6e52cb8cff7f2fd134eab549f3142220dc99b90b2de3b63c5",
+      "request": [],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88"
+    },
+    {
+      "label": "pristine-remove-meaning",
+      "module": "RuntimeRemovalMain",
+      "input_sha256": "d9a6093d7ae528d6e52cb8cff7f2fd134eab549f3142220dc99b90b2de3b63c5",
+      "request": [],
+      "exit": 0,
+      "stdout": "sameSize=true;runtimeMeaning=true\n",
+      "stderr": "",
+      "output_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88"
+    },
+    {
+      "label": "own-sectionless-resources",
+      "module": "RuntimeRemovalSourceMain",
+      "input_sha256": "d8ff7c3e8692eeeafa325b653caf5b83577a84e41b340b0174ec240cdcb32d61",
+      "request": [],
+      "exit": 0,
+      "stdout": "sourceResources=true;liveRows=28;kept=27\n",
+      "stderr": "",
+      "output_sha256": null
+    },
+    {
+      "label": "own-sectionless-remove",
+      "module": "RemovePathMain",
+      "input_sha256": "d8ff7c3e8692eeeafa325b653caf5b83577a84e41b340b0174ec240cdcb32d61",
+      "request": [],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "b620852ec61568473a6016a88b66147307a470f1e6bd481a016b43bf7d3a5b64"
+    },
+    {
+      "label": "own-sectionless-meaning",
+      "module": "RuntimeRemovalMain",
+      "input_sha256": "d8ff7c3e8692eeeafa325b653caf5b83577a84e41b340b0174ec240cdcb32d61",
+      "request": [],
+      "exit": 0,
+      "stdout": "sameSize=true;runtimeMeaning=true\n",
+      "stderr": "",
+      "output_sha256": "b620852ec61568473a6016a88b66147307a470f1e6bd481a016b43bf7d3a5b64"
+    },
+    {
+      "label": "sectionless-resources",
+      "module": "RuntimeRemovalSourceMain",
+      "input_sha256": "9a19c1abd2a2a45419bb2b2cabe3f6e1ae4971226c1fe4a33d239e17626a4b34",
+      "request": [],
+      "exit": 0,
+      "stdout": "sourceResources=true;liveRows=28;kept=27\n",
+      "stderr": "",
+      "output_sha256": null
+    },
+    {
+      "label": "sectionless-remove",
+      "module": "RemovePathMain",
+      "input_sha256": "9a19c1abd2a2a45419bb2b2cabe3f6e1ae4971226c1fe4a33d239e17626a4b34",
+      "request": [],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_sha256": "108395784525cc002c80748cd5164777ff88839ad83033b93ffffdc2902ba663"
+    },
+    {
+      "label": "sectionless-meaning",
+      "module": "RuntimeRemovalMain",
+      "input_sha256": "9a19c1abd2a2a45419bb2b2cabe3f6e1ae4971226c1fe4a33d239e17626a4b34",
+      "request": [],
+      "exit": 0,
+      "stdout": "sameSize=true;runtimeMeaning=true\n",
+      "stderr": "",
+      "output_sha256": "108395784525cc002c80748cd5164777ff88839ad83033b93ffffdc2902ba663"
+    },
+    {
+      "label": "narrow-direct",
+      "module": "DirectMain",
+      "input_sha256": "4eeafbae3040b4324d685a7de1a465c25ddabcb05d664074a218ae1c4166ff66",
+      "request": [
+        "runpath",
+        ""
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: INPUT OUTPUT rpath|runpath TEXT\n",
+      "output_sha256": null
+    }
+  ],
+  "scope": "Actual source qualification and emitted byte interpretation; no native ELF execution."
+}
