@@ -1,0 +1,9 @@
+{
+  "pattern": "F5/F7 dependent build launch ordering",
+  "status": "CORRECTED_PATTERN_OPEN",
+  "description": "A preliminary CLI build was launched before the fresh CheckedTrailingRemoval prerequisite finished. It was not accepted as final evidence; after prerequisite completion CLI was explicitly rebuilt and the portable reproduction rebuilt all three leaves in dependency order.",
+  "preliminary_cli": "/tmp/patchelf-trailing-removal-btp67gru/TrailingRemovalMain-vz01ksws",
+  "ordered_cli": "/tmp/patchelf-trailing-removal-btp67gru/TrailingRemovalMain-65e8bk9q",
+  "published_evidence": "Portable reproduction independently fresh-three-leaf ordered build; all recorded available bindings equal selected final artifacts.",
+  "limit": "No claim that preliminary build was source-consistent; byte equality was not used to justify reuse."
+}

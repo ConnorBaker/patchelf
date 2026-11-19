@@ -1,0 +1,155 @@
+{
+  "status": "pass",
+  "scope": "Isolated bounded raw-construction/prefix theorems and finite SAME checked None effect. Whole standalone useful checked-success is OPEN.",
+  "parent_manifest_sha256": "aada594aa45181600b6f709ec83dae6eb2cb4bc86ce9c3e1fffdcb41a11a4aa6",
+  "parent_result_sha256": "46bbac82b7ab5eea7d0398894685cd7bba592858a492fa2199014e93bded3179",
+  "version": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
+  "environment_keys": [
+    "HOME",
+    "LANG",
+    "LC_ALL",
+    "LEAN_PATH",
+    "PATH"
+  ],
+  "builds": [
+    {
+      "attempt": "/tmp/patchelf-trailing-removal-portable-replay/TrailingPathRemoval-c7adkt0m",
+      "status": "pass",
+      "owned": 59,
+      "source_sha256": "c05dc0a463fb4afc4e9ceeacd6558a1c3a6b11b906865b03f92b279c1f9ffc7f"
+    },
+    {
+      "attempt": "/tmp/patchelf-trailing-removal-portable-replay/CheckedTrailingRemoval-uy_byjmk",
+      "status": "pass",
+      "owned": 2,
+      "source_sha256": "b052759f920bf65411524a2489c1c85e9673540f4d101f6f67b83c3ba40323f6"
+    },
+    {
+      "attempt": "/tmp/patchelf-trailing-removal-portable-replay/TrailingRemovalMain-po9auea_",
+      "status": "pass",
+      "owned": 5,
+      "source_sha256": "e049e05d455792927c7e73604c22140575423fd598ce0a4595e5aaf065e74160"
+    }
+  ],
+  "positive_cases": [
+    {
+      "label": "runpath-shared",
+      "request": null,
+      "source_sha256": "f58a497e774f2aecf52369daee5ccdcfa403cb10eb7ea78227a919961a0e8be4",
+      "target_sha256": "e427914d3bb04358bc3e50eae7f9802b5c0d8e6c08a6a4ab5dd059ff12d23a30",
+      "source_path_text_index": 100,
+      "source_path_text": "shared",
+      "changed_bytes": [
+        65376
+      ],
+      "stdout": "effect=certified;sameSize=true\n",
+      "stderr": "",
+      "exit": 0,
+      "seconds": 3.1131609979784116,
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-trailing-none-worktree/research/dynamic-path-window/insertion/placement/comparison/trailing-path-removal/sources/TrailingRemovalMain.lean",
+        "/tmp/patchelf-trailing-removal-portable-replay/runpath-shared.source.elf",
+        "/tmp/patchelf-trailing-removal-portable-replay/runpath-shared.target.elf"
+      ]
+    },
+    {
+      "label": "runpath-empty",
+      "request": null,
+      "source_sha256": "a62372dd9350cad5b8bf68f99653d2c572d82e39988431f68b94ec8393646fc2",
+      "target_sha256": "b40211b8d2efddf06a72b1b5c7988888f387923a377ff929cef90788967d87d6",
+      "source_path_text_index": 0,
+      "source_path_text": "empty",
+      "changed_bytes": [
+        65376
+      ],
+      "stdout": "effect=certified;sameSize=true\n",
+      "stderr": "",
+      "exit": 0,
+      "seconds": 2.4684329790761694,
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-trailing-none-worktree/research/dynamic-path-window/insertion/placement/comparison/trailing-path-removal/sources/TrailingRemovalMain.lean",
+        "/tmp/patchelf-trailing-removal-portable-replay/runpath-empty.source.elf",
+        "/tmp/patchelf-trailing-removal-portable-replay/runpath-empty.target.elf"
+      ]
+    },
+    {
+      "label": "rpath-shared",
+      "request": null,
+      "source_sha256": "6224a196d42131a47dc8b6c9eb6a30ee3cefc067503763ca3819538a353bbd01",
+      "target_sha256": "e427914d3bb04358bc3e50eae7f9802b5c0d8e6c08a6a4ab5dd059ff12d23a30",
+      "source_path_text_index": 100,
+      "source_path_text": "shared",
+      "changed_bytes": [
+        65376
+      ],
+      "stdout": "effect=certified;sameSize=true\n",
+      "stderr": "",
+      "exit": 0,
+      "seconds": 3.3437644969671965,
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-trailing-none-worktree/research/dynamic-path-window/insertion/placement/comparison/trailing-path-removal/sources/TrailingRemovalMain.lean",
+        "/tmp/patchelf-trailing-removal-portable-replay/rpath-shared.source.elf",
+        "/tmp/patchelf-trailing-removal-portable-replay/rpath-shared.target.elf"
+      ]
+    },
+    {
+      "label": "rpath-empty",
+      "request": null,
+      "source_sha256": "f052f9b2f049710934d3f1eef757754ab96ced495e96da1d28b209cbae2bae45",
+      "target_sha256": "b40211b8d2efddf06a72b1b5c7988888f387923a377ff929cef90788967d87d6",
+      "source_path_text_index": 0,
+      "source_path_text": "empty",
+      "changed_bytes": [
+        65376
+      ],
+      "stdout": "effect=certified;sameSize=true\n",
+      "stderr": "",
+      "exit": 0,
+      "seconds": 2.7213490619324148,
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-trailing-none-worktree/research/dynamic-path-window/insertion/placement/comparison/trailing-path-removal/sources/TrailingRemovalMain.lean",
+        "/tmp/patchelf-trailing-removal-portable-replay/rpath-empty.source.elf",
+        "/tmp/patchelf-trailing-removal-portable-replay/rpath-empty.target.elf"
+      ]
+    }
+  ],
+  "watch_refusal": {
+    "source_sha256": "521174ad9ca1e6d3d422bb4fbed4112dbd5da5e1c435d6d3a5470b1a7149b73b",
+    "source_profile": "sole trailing RUNPATH in retained insertion output",
+    "request": null,
+    "exit": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: unique adjacent allocated PROGBITS watch required\n",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-trailing-none-worktree/research/dynamic-path-window/insertion/placement/comparison/trailing-path-removal/sources/TrailingRemovalMain.lean",
+      "/tmp/patchelf-trailing-removal-portable-replay/watch-refusal.source.elf",
+      "/tmp/patchelf-trailing-removal-portable-replay/watch-refusal.target.elf"
+    ],
+    "meaning": "SourceProfile suffices for raw construction, not the elected public context; actual source watch refuses."
+  }
+}
