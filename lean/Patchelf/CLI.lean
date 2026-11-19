@@ -5,6 +5,7 @@ The Lean subcommand interface and its shared ELF operations.
 module
 
 public import Patchelf.Log
+public import Patchelf.Elf.StackPlacement
 public import Patchelf.Elf.FileTrailer
 public import Patchelf.Elf.Encoder
 public import Patchelf.Elf.Validate
@@ -372,11 +373,14 @@ def runSetOsAbi (p : Parsed) : IO UInt32 :=
     let abi ← parseOsAbi (p.positionalArg! "abi" |>.as! String)
     runOpNoPre opts pe.elf (fun tv => Patchelf.Elf.setOsAbi tv abi)
 
-def runSetExecstack : Parsed → IO UInt32 :=
-  noPreHandler fun _ _ tv => Patchelf.Elf.modifyExecstack tv .set
+def runStack (enable : Bool) (p : Parsed) : IO UInt32 :=
+  runWithBytes p fun opts input _ => pure do
+    let v ← (Patchelf.Elf.ClassView.view input).mapError (Run.badPrecondition "GNU_STACK")
+    return .bytes (← (v.placeStack input enable opts.pageSize).mapError (Run.badPrecondition "GNU_STACK"))
 
-def runClearExecstack : Parsed → IO UInt32 :=
-  noPreHandler fun _ _ tv => Patchelf.Elf.modifyExecstack tv .clear
+def runSetExecstack := runStack true
+
+def runClearExecstack := runStack false
 
 def protectPathProgramReads (input : ByteArray) (e : ElfFile) (r : Except CliError RunResult) :
     Except CliError RunResult := do

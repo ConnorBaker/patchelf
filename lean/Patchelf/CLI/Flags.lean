@@ -130,20 +130,10 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     IO.println ("execstack: " ++ match Run.execstackState current with
       | some true => "X" | some false => "-" | none => "?")
   else if a.has "--clear-execstack" || a.has "--set-execstack" then
-    let enable := !a.has "--clear-execstack"
-    let present := current.phdrs.findIdx? (·.type == Layout.PhType.PT_GNU_STACK)
-    let some i := present.orElse fun _ => current.phdrs.findIdx? (·.type == Layout.PhType.PT_NULL)
-      | throw <| IO.userError "adding PT_GNU_STACK requires a spare program header in this writer"
-    let some ph := current.phdrs[i]? | throw <| IO.userError "invalid program header index"
-    let pos := current.header.phoff.val + i * current.header.phentsize.toNat
-    if present.isSome then
-      let newFlags := if enable then ph.flags ||| ExecstackFlags.PF_X else ph.flags &&& ~~~ExecstackFlags.PF_X
-      if newFlags != ph.flags then
-        flagStep (.ok (.bytes (Encoder.splice (← get).bytes (pos + 4) (Writer.writeU32 newFlags))))
-    else
-      let stack : ProgramHeader := ⟨Layout.PhType.PT_GNU_STACK, if enable then 7 else 6,
-        ⟨0⟩, ⟨0⟩, ⟨0⟩, ⟨0⟩, ⟨0⟩, ⟨1⟩⟩
-      flagStep (.ok (.bytes (Encoder.splice (← get).bytes pos stack.write)))
+    let bytes := (← get).bytes
+    let v ← IO.ofExcept (ClassView.view bytes)
+    let out ← IO.ofExcept (v.placeStack bytes (!a.has "--clear-execstack") opts.pageSize)
+    flagStep (.ok (.bytes out))
   if noPathData then pure ()
   else if a.has "--shrink-rpath" then
     if let some bytes := oldPath then
@@ -237,7 +227,7 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
       | some p => if p.flags % 2 == 1 then "X" else "-"
       | none => "?")
   else if a.has "--clear-execstack" || a.has "--set-execstack" then
-    out ← IO.ofExcept (v.setStack out (!a.has "--clear-execstack"))
+    out ← IO.ofExcept (v.placeStack out (!a.has "--clear-execstack") ((a.value "--page-size").bind String.toNat?))
   if a.has "--print-needed" then
     for name in strings 1 do flagLine name
   let _ ← IO.ofExcept (ClassView.view out)

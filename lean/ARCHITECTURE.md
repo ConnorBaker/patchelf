@@ -27,12 +27,12 @@ execution order](../src/patchelf.cc#L2982), [Lean entry point](Patchelf/Main.lea
 | `--print-os-abi`, `--set-os-abi` | Recognizes upstream ABI names and aliases, prints the pre-edit value, and updates the header byte. |
 | `--print-soname`, `--set-soname` | Applies to ET_DYN. An absent or empty name prints zero lines. |
 | `--print-rpath`, `--shrink-rpath`, `--remove-rpath`, `--set-rpath`, `--add-rpath` | A named NOBITS dynamic section makes all path queries and edits silent. Setting an absent path to empty is a no-op. Prints before updating. Shrink takes priority over remove, which takes priority over set or add. Set and add together are an argument error. `--allowed-rpath-prefixes` and `--force-rpath` feed the path operation. The production writer handles exclusive storage, shared references and capacity within its supported profile. |
-| `--print-execstack`, `--clear-execstack`, `--set-execstack` | Print suppresses edits. Clear has priority over set. An existing GNU_STACK uses a four-byte write within its first selected program header. A missing GNU_STACK can use a spare PT_NULL. Further header-table growth is open. |
+| `--print-execstack`, `--clear-execstack`, `--set-execstack` | Print suppresses edits. Clear has priority over set. Changes only the PF_X bit of the first selected stack record. If GNU_STACK is missing, reuse a PT_NULL or grow the actual program table. A compact gap extends one permission-compatible LOAD within its already mapped page. Otherwise a new LOAD backs an EOF table at the image-base-relative address. The append policy budgets the greater of 4 MiB, input length and twice the requested page size. |
 | `--print-needed`, `--remove-needed`, `--replace-needed`, `--add-needed` | Prints ordered occurrences, removes, simultaneously substitutes source names in NEEDED and linked version files, then prepends the sorted set of additions. |
 | `--clear-symbol-version`, `--no-default-lib`, `--add-debug-tag` | Run after NEEDED operations. Updates select the symbol’s version word or the first FLAGS_1 row. Missing DEBUG and FLAGS_1 rows are prepended. |
 | `--rename-dynamic-symbols` | Applies the map simultaneously and relocates indices using the GNU permutation. Rebuilds SysV chains for the final order. Successful name-map tests exercise the native loader. [Implementation](Patchelf/CLI/Maps.lean), [regression](tests/test-flag-maps.sh). |
 | `--build-resolution-cache` | Recognized and explicitly rejected pending an executable cache operation. |
-| `--no-sort`, `--no-clobber-old-sections` | The production encoder preserves PHT and SHT index order. No-clobber carries retired file ranges across operation stages. Active output records take priority at overlaps, and exclusive path bytes retain the writer’s scrubbing. Ambiguous section matches and unreconstructible retired DYNAMIC arrangements yield an error. [Implementation](Patchelf/CLI/OldSections.lean), [multi-stage native controls](tests/cases/57-cli-old-sections.sh). |
+| `--no-sort`, `--no-clobber-old-sections` | This production stack insertion preserves the order of all pre-existing PHT and SHT records, including with `--no-sort`. Native default rewrites may sort PHDR first and other program records by physical address, and section records by file offset. Raw ordinal observations can therefore differ when both outputs execute correctly. No-clobber carries retired file ranges across operation stages. Active output records take priority at overlaps, and exclusive path bytes retain the writer’s scrubbing. Ambiguous section matches and unreconstructible retired DYNAMIC arrangements yield an error. [Implementation](Patchelf/CLI/OldSections.lean), [multi-stage native controls](tests/cases/57-cli-old-sections.sh). |
 | `--page-size`, `--output`, `--debug`, `--help`, `-h`, `--version` | Page size is a production layout input. A named output requires one input and copies unchanged bytes as well. On POSIX a newly created output gets execute permissions subject to umask. Preexisting output permissions survive. Debug details are specific to this implementation. |
 
 Upstream's path flags distinguish the last RPATH and last RUNPATH. When
@@ -46,6 +46,19 @@ replacement can preserve a linked version filename while matching upstream’s
 ordered path results. On the version-only alias fixture, native 2b4b49d
 changes that filename from `selected-long` to `s`. [Selected
 rows](Patchelf/CLI/PathRows.lean), [native controls](tests/cases/60-cli-path-occurrences.sh).
+
+For GNU_STACK insertion with no spare slot, the output ELF header designates the
+new table. Its covering LOAD maps the full byte range at the common image-base
+displacement with the original table's access rights. Compact candidates must
+avoid all declared source ranges and use zero padding. The EOF family places
+the table after every source LOAD's rounded memory and keeps an application
+trailer at the end. These are sufficient resources for two placement policies.
+The Linux fixture reads the table through `AT_PHDR` and `dl_iterate_phdr`,
+compares it against file bytes, and reads actual permissions from
+`/proc/self/maps`. Sealing compact candidates forces a separate LOAD.
+[Implementation](Patchelf/Elf/StackPlacement.lean), [shared placement
+conditions](Patchelf/Elf/ProgramTablePlacement.lean), [runtime and ordinal
+controls](tests/cases/stack-program-table.sh).
 
 The compatibility tests compare actual stdout, file bytes and native execution
 where appropriate. A successful validator alone does not establish runtime

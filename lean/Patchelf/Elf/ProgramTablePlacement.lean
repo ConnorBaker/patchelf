@@ -22,20 +22,19 @@ def pageDisjoint (page lo hi : Nat) (h : ProgramHeader) : Bool :=
 /-- The proposal extends a readable LOAD into unclaimed space in the last
     page it already maps. The old table elects the required permissions.
     The owner has no zero-filled tail and keeps its original flags. -/
-def propose (e : ElfFile) (base page : Nat) (access : UInt32) (entry : ProgramHeader × Nat) : Option Placement := do
+def proposeTable (rows : Array ProgramHeader) (len base page : Nat) (access : UInt32) (entry : ProgramHeader × Nat) : Option Placement := do
   let (owner,index) := entry
   guard (owner.type == PhType.PT_LOAD && owner.flags == access && owner.filesz.val != 0 &&
     owner.filesz == owner.memsz && owner.vaddr.val == base + owner.offset.val)
   let endOff := owner.offset.val + owner.filesz.val
   let off := roundUp endOff 8
   let addr := base + off
-  let len := e.phdrs.size * phdrSize
   let stop := off + len
   let mappedEnd := owner.vaddr.val + owner.memsz.val
   -- A 4 KiB bound also stays inside any larger supported ELF page.
   guard (addr + len ≤ roundUp mappedEnd 4096 && addr + len ≤ 2^64 && stop ≤ 2^64 &&
     stop - owner.offset.val < 2^64 && owner.paddr.val + (off - owner.offset.val) + len ≤ 2^64)
-  guard (e.phdrs.zipIdx.all fun (h,i) =>
+  guard (rows.zipIdx.all fun (h,i) =>
     clear endOff stop h.offset.val h.filesz.val && clear mappedEnd (addr+len) h.vaddr.val h.memsz.val &&
     (i == index || pageDisjoint page addr (addr+len) h ||
       -- A later readable LOAD may map the same file bytes in its page prefix.
@@ -44,7 +43,7 @@ def propose (e : ElfFile) (base page : Nat) (access : UInt32) (entry : ProgramHe
         h.vaddr.val == base + h.offset.val)))
 
   let size : ByteSize := ⟨stop - owner.offset.val⟩
-  let phdrs := e.phdrs.mapIdx fun i h =>
+  let phdrs := rows.mapIdx fun i h =>
     if h.type == PhType.PT_PHDR then
       { h with
         offset := ⟨off⟩, vaddr := ⟨addr⟩, paddr := ⟨owner.paddr.val + (off-owner.offset.val)⟩
@@ -53,6 +52,9 @@ def propose (e : ElfFile) (base page : Nat) (access : UInt32) (entry : ProgramHe
       { h with filesz := size, memsz := size }
     else h
   return ⟨⟨off⟩,phdrs⟩
+
+def propose (e : ElfFile) (base page : Nat) (access : UInt32) (entry : ProgramHeader × Nat) : Option Placement :=
+  proposeTable e.phdrs (e.phdrs.size * phdrSize) base page access entry
 
 def admissible (e : ElfFile) (p : Placement) : Prop :=
   let f := realize e p
@@ -86,30 +88,37 @@ theorem mapped_page_dvd (phdrs : Array ProgramHeader) (divides : page ∣ bound)
       (Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq same.symm))
   · exact ih
 
-def findPlacement (before : ElfFile) (pageSize? : Option Nat) (e : ElfFile) : Option { p : Placement // admissible e p } := do
-  guard (e.header.phoff != before.header.phoff)
-  let first ← e.phdrs.find? (fun h => h.type == PhType.PT_LOAD)
-  guard (first.offset.val == 0 && e.phdrs.all (fun h => h.type != PhType.PT_LOAD || first.vaddr.val ≤ h.vaddr.val))
+/-- Source permissions, common image base, and compatible page bound for a
+new program table. These depend on the observed old table in either ELF class. -/
+def sourceCoordinates (source target : Array ProgramHeader) (oldOff oldEnd : Nat)
+    (pageSize? : Option Nat) : Option (Nat × Nat × UInt32) := do
+  let first ← target.find? (fun h => h.type == PhType.PT_LOAD)
+  guard (first.offset.val == 0 && target.all (fun h => h.type != PhType.PT_LOAD || first.vaddr.val ≤ h.vaddr.val))
   -- Newer kernels elect the covering LOAD; older linux-user computes its
   -- AT_PHDR from the file's image base. A shared coordinate serves both.
-  let oldOff := before.header.phoff.val
-  let oldEnd := oldOff + before.phdrs.size * phdrSize
-  let #[oldOwner] := before.phdrs.filter (fun h => h.type == PhType.PT_LOAD &&
+  let #[oldOwner] := source.filter (fun h => h.type == PhType.PT_LOAD &&
     h.offset.val ≤ oldOff && oldEnd ≤ h.offset.val + h.filesz.val) | none
   guard (oldOwner.flags == 4 || oldOwner.flags == 5)
-  let endOff := e.header.phoff.val + e.phdrs.size * phdrSize
-  guard (!e.phdrs.any (fun h => h.type == PhType.PT_LOAD && h.vaddr.val == first.vaddr.val + h.offset.val &&
-    h.offset.val ≤ e.header.phoff.val && endOff ≤ h.offset.val + h.filesz.val))
-  let requested := max 4096 (max (pageSize?.getD 0) (maxPtLoadAlign before.phdrs))
-  let page := sourcePageBound before.phdrs (2 ^ Nat.log2 requested)
+  let requested := max 4096 (max (pageSize?.getD 0) (maxPtLoadAlign source))
+  let page := sourcePageBound source (2 ^ Nat.log2 requested)
   guard (4096 ≤ page && first.vaddr.val % page == 0)
   let oldAddr := oldOwner.vaddr.val + (oldOff - oldOwner.offset.val)
   let oldAddrEnd := oldAddr + (oldEnd - oldOff)
-  guard (before.phdrs.all (fun h => pageDisjoint page oldAddr oldAddrEnd h ||
+  guard (source.all (fun h => pageDisjoint page oldAddr oldAddrEnd h ||
     (h.flags == oldOwner.flags && h.filesz.val != 0 &&
       h.vaddr.val + oldOff == oldAddr + h.offset.val && oldEnd ≤ h.offset.val+h.filesz.val)))
+  return (first.vaddr.val, page, oldOwner.flags)
+
+def findPlacement (before : ElfFile) (pageSize? : Option Nat) (e : ElfFile) : Option { p : Placement // admissible e p } := do
+  guard (e.header.phoff != before.header.phoff)
+  let oldOff := before.header.phoff.val
+  let (base, page, access) ← sourceCoordinates before.phdrs e.phdrs oldOff
+    (oldOff + before.phdrs.size * phdrSize) pageSize?
+  let endOff := e.header.phoff.val + e.phdrs.size * phdrSize
+  guard (!e.phdrs.any (fun h => h.type == PhType.PT_LOAD && h.vaddr.val == base + h.offset.val &&
+    h.offset.val ≤ e.header.phoff.val && endOff ≤ h.offset.val + h.filesz.val))
   e.phdrs.zipIdx.findSome? fun entry => do
-    let p ← propose e first.vaddr.val page oldOwner.flags entry
+    let p ← propose e base page access entry
     if h : admissible e p then return ⟨p,h⟩ else none
 
 def chosen (before : ElfFile) (pageSize? : Option Nat) (e : ElfFile) : Placement :=
