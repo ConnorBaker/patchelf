@@ -1,0 +1,382 @@
+{
+  "method": {
+    "authority": "exact git ls-tree/show blobs, no worktree source counts",
+    "physical": "bytes.splitlines()",
+    "nonblank": "nonempty strip() byte lines",
+    "production_scope": "lean/Patchelf.lean + lean/Patchelf/**/*.lean, excluding named SpliceSimprocTest; proofs mixed in library counted fully",
+    "main_closure": "actual comment-stripped import commands, public/private/meta modifiers tolerated; project modules resolved from all lean/**/*.lean, transitive from Patchelf.Main",
+    "limits": "source sizes, not runtime/binary size or declaration-level proof erasure; imported external Lean/Cli/SDK source excluded, imports listed; no build or theorem-coverage claim"
+  },
+  "revisions": {
+    "82271d0": {
+      "commit": "82271d055969d91051bd084d8c67c52669a0e95d",
+      "categories": {
+        "configuration": {
+          "files": 4,
+          "physical": 35,
+          "nonblank": 32,
+          "bytes": 850
+        },
+        "documentation": {
+          "files": 3,
+          "physical": 2524,
+          "nonblank": 2234,
+          "bytes": 152540
+        },
+        "production_lean_library_executable_mixed_proofs": {
+          "files": 58,
+          "physical": 24988,
+          "nonblank": 22636,
+          "bytes": 1201198
+        },
+        "tests_and_fixtures": {
+          "files": 58,
+          "physical": 4116,
+          "nonblank": 3395,
+          "bytes": 151059
+        },
+        "verification_driver": {
+          "files": 1,
+          "physical": 2,
+          "nonblank": 2,
+          "bytes": 84
+        }
+      },
+      "main": {
+        "files": 47,
+        "physical": 19496,
+        "nonblank": 17546,
+        "bytes": 878693
+      }
+    },
+    "ce64dc3": {
+      "commit": "ce64dc3b741ade614bc5037676c8dd1ff705bb61",
+      "categories": {
+        "configuration": {
+          "files": 4,
+          "physical": 36,
+          "nonblank": 32,
+          "bytes": 1069
+        },
+        "documentation": {
+          "files": 3,
+          "physical": 2660,
+          "nonblank": 2357,
+          "bytes": 164118
+        },
+        "ffi": {
+          "files": 1,
+          "physical": 9,
+          "nonblank": 8,
+          "bytes": 378
+        },
+        "production_lean_library_executable_mixed_proofs": {
+          "files": 82,
+          "physical": 28431,
+          "nonblank": 25779,
+          "bytes": 1382776
+        },
+        "tests_and_fixtures": {
+          "files": 84,
+          "physical": 6555,
+          "nonblank": 5720,
+          "bytes": 268716
+        },
+        "verification_driver": {
+          "files": 1,
+          "physical": 2,
+          "nonblank": 2,
+          "bytes": 84
+        }
+      },
+      "main": {
+        "files": 70,
+        "physical": 22820,
+        "nonblank": 20584,
+        "bytes": 1054585
+      }
+    },
+    "52c4f01": {
+      "commit": "52c4f013dc5ff80d77287ccfc5409cdead8be240",
+      "categories": {
+        "configuration": {
+          "files": 4,
+          "physical": 36,
+          "nonblank": 32,
+          "bytes": 1069
+        },
+        "documentation": {
+          "files": 3,
+          "physical": 2660,
+          "nonblank": 2357,
+          "bytes": 164118
+        },
+        "ffi": {
+          "files": 1,
+          "physical": 9,
+          "nonblank": 8,
+          "bytes": 378
+        },
+        "production_lean_library_executable_mixed_proofs": {
+          "files": 82,
+          "physical": 28444,
+          "nonblank": 25789,
+          "bytes": 1383309
+        },
+        "tests_and_fixtures": {
+          "files": 84,
+          "physical": 6555,
+          "nonblank": 5720,
+          "bytes": 268716
+        },
+        "verification_driver": {
+          "files": 1,
+          "physical": 2,
+          "nonblank": 2,
+          "bytes": 84
+        }
+      },
+      "main": {
+        "files": 70,
+        "physical": 22833,
+        "nonblank": 20594,
+        "bytes": 1055118
+      }
+    },
+    "69cfff8": {
+      "commit": "69cfff8cef54f136bc243fe68e998a1f1d9b3142",
+      "categories": {
+        "configuration": {
+          "files": 4,
+          "physical": 36,
+          "nonblank": 32,
+          "bytes": 1069
+        },
+        "documentation": {
+          "files": 3,
+          "physical": 2660,
+          "nonblank": 2357,
+          "bytes": 164118
+        },
+        "ffi": {
+          "files": 1,
+          "physical": 9,
+          "nonblank": 8,
+          "bytes": 378
+        },
+        "production_lean_library_executable_mixed_proofs": {
+          "files": 82,
+          "physical": 28478,
+          "nonblank": 25820,
+          "bytes": 1385113
+        },
+        "tests_and_fixtures": {
+          "files": 85,
+          "physical": 6636,
+          "nonblank": 5797,
+          "bytes": 272299
+        },
+        "verification_driver": {
+          "files": 1,
+          "physical": 2,
+          "nonblank": 2,
+          "bytes": 84
+        }
+      },
+      "main": {
+        "files": 70,
+        "physical": 22867,
+        "nonblank": 20625,
+        "bytes": 1056922
+      }
+    },
+    "3b5f6f9": {
+      "commit": "3b5f6f9a8e90e8e9bf6d3dba2d345f8d0210ab2f",
+      "categories": {
+        "configuration": {
+          "files": 4,
+          "physical": 36,
+          "nonblank": 32,
+          "bytes": 1069
+        },
+        "documentation": {
+          "files": 3,
+          "physical": 2693,
+          "nonblank": 2385,
+          "bytes": 166686
+        },
+        "ffi": {
+          "files": 1,
+          "physical": 9,
+          "nonblank": 8,
+          "bytes": 378
+        },
+        "production_lean_library_executable_mixed_proofs": {
+          "files": 82,
+          "physical": 28487,
+          "nonblank": 25828,
+          "bytes": 1385750
+        },
+        "tests_and_fixtures": {
+          "files": 85,
+          "physical": 6636,
+          "nonblank": 5797,
+          "bytes": 272299
+        },
+        "verification_driver": {
+          "files": 1,
+          "physical": 2,
+          "nonblank": 2,
+          "bytes": 84
+        }
+      },
+      "main": {
+        "files": 70,
+        "physical": 22876,
+        "nonblank": 20633,
+        "bytes": 1057559
+      }
+    },
+    "90c34b6": {
+      "commit": "90c34b6a6126a034d8a4056082e9ff9dc9758c82",
+      "categories": {
+        "configuration": {
+          "files": 4,
+          "physical": 36,
+          "nonblank": 32,
+          "bytes": 1069
+        },
+        "documentation": {
+          "files": 3,
+          "physical": 2693,
+          "nonblank": 2385,
+          "bytes": 166686
+        },
+        "ffi": {
+          "files": 1,
+          "physical": 9,
+          "nonblank": 8,
+          "bytes": 378
+        },
+        "production_lean_library_executable_mixed_proofs": {
+          "files": 82,
+          "physical": 28487,
+          "nonblank": 25828,
+          "bytes": 1385750
+        },
+        "tests_and_fixtures": {
+          "files": 85,
+          "physical": 6672,
+          "nonblank": 5833,
+          "bytes": 274130
+        },
+        "verification_driver": {
+          "files": 1,
+          "physical": 2,
+          "nonblank": 2,
+          "bytes": 84
+        }
+      },
+      "main": {
+        "files": 70,
+        "physical": 22876,
+        "nonblank": 20633,
+        "bytes": 1057559
+      }
+    }
+  },
+  "changed_lean_tree_blobs": {
+    "ce64dc3..52c4f01": {
+      "lean/Patchelf/Elf/FileTrailer.lean": {
+        "before": "3e2c0224608ea4b2d65f84ba9d842a48fa2eecc8",
+        "after": "cc538120e62e7b824ace3f614fa31a7dd3de7c0d",
+        "category": "production_lean_library_executable_mixed_proofs",
+        "physical_delta": 13,
+        "nonblank_delta": 10
+      }
+    },
+    "52c4f01..69cfff8": {
+      "lean/Patchelf/Elf/ResolutionCache.lean": {
+        "before": "62d9c55278b4728501808f47caa19b4201557bc9",
+        "after": "d06c170f3706ebf0cc24ea25cf86a6260d3b647a",
+        "category": "production_lean_library_executable_mixed_proofs",
+        "physical_delta": 34,
+        "nonblank_delta": 31
+      },
+      "lean/tests/cases/59-cli-resolution-cache.sh": {
+        "before": "f6197868ccd33756dfe0541d35928960d6735451",
+        "after": "4da141a4f83419702a089099fecea0e29eb72e60",
+        "category": "tests_and_fixtures",
+        "physical_delta": 37,
+        "nonblank_delta": 37
+      },
+      "lean/tests/fixtures/cache-bss.c": {
+        "before": null,
+        "after": "8089edf7ac29c154e310e18c429c1d0afd6664f6",
+        "category": "tests_and_fixtures",
+        "physical_delta": 44,
+        "nonblank_delta": 40
+      }
+    },
+    "69cfff8..3b5f6f9": {
+      "lean/ARCHITECTURE.md": {
+        "before": "5f46e4ab05ccc140391bcd7cd436d51a92ce2a17",
+        "after": "876dd89095134993581a25528144ad96047b77cc",
+        "category": "documentation",
+        "physical_delta": 12,
+        "nonblank_delta": 11
+      },
+      "lean/Patchelf/Elf/PathProgramReads.lean": {
+        "before": "3bf442e47ff6a32de7173d62ab7bebb94953ef36",
+        "after": "4e3a4422cab844e9aa3057de929f4e82b637183c",
+        "category": "production_lean_library_executable_mixed_proofs",
+        "physical_delta": -21,
+        "nonblank_delta": -19
+      },
+      "lean/Patchelf/Elf/PoolGrowth.lean": {
+        "before": "62db2cad5bf27a4fee1ada826e9b828f59f8c139",
+        "after": "4bda78bf6d5d1e6231192277085cd48ad21a4a90",
+        "category": "production_lean_library_executable_mixed_proofs",
+        "physical_delta": 5,
+        "nonblank_delta": 4
+      },
+      "lean/Patchelf/Elf/ProgramReadRole.lean": {
+        "before": "c2ed00787537caab5596dd335db066aab4c26560",
+        "after": "7809fde4e090b13d519f8724c2fdc738758b85cf",
+        "category": "production_lean_library_executable_mixed_proofs",
+        "physical_delta": 21,
+        "nonblank_delta": 19
+      },
+      "lean/Patchelf/Elf/ResolutionCache.lean": {
+        "before": "d06c170f3706ebf0cc24ea25cf86a6260d3b647a",
+        "after": "794abe6cf2342bf0625316c5ddf0f2a8c4775acd",
+        "category": "production_lean_library_executable_mixed_proofs",
+        "physical_delta": 4,
+        "nonblank_delta": 4
+      },
+      "lean/STATUS.md": {
+        "before": "e57bf4667d33b7e90d2f80b63ce7e00946bc69fc",
+        "after": "94c60ec2135329acb0a81ade8343e0526a8f512d",
+        "category": "documentation",
+        "physical_delta": 21,
+        "nonblank_delta": 17
+      }
+    },
+    "3b5f6f9..90c34b6": {
+      "lean/tests/cases/59-cli-resolution-cache.sh": {
+        "before": "4da141a4f83419702a089099fecea0e29eb72e60",
+        "after": "5d663a19d9187ff8d9fb07181c821879e3e47389",
+        "category": "tests_and_fixtures",
+        "physical_delta": 27,
+        "nonblank_delta": 27
+      },
+      "lean/tests/fixtures/cache-bss.c": {
+        "before": "8089edf7ac29c154e310e18c429c1d0afd6664f6",
+        "after": "0d0e50566710f399da127731aa6d3cd3a01a3e99",
+        "category": "tests_and_fixtures",
+        "physical_delta": 9,
+        "nonblank_delta": 9
+      }
+    }
+  }
+}
