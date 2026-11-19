@@ -52,6 +52,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for k in ['fixture', 'production', 'upstream', 'formal']:
         p.add_argument('--'+k, type=Path, required=True)
+    p.add_argument('--keep-split', type=Path,
+                   help='Create a new copy of the split-selector input for source-reader comparisons.')
     a = p.parse_args()
     base = a.fixture / 'with-rpath'
     source = base.read_bytes()
@@ -88,6 +90,9 @@ def main():
                 struct.pack_into('<QQ', copy, last*16, 21, 0)
                 struct.pack_into('<Q', data, hdr+24, len(data))
                 data.extend(copy)
+                if a.keep_split:
+                    with a.keep_split.open('xb') as saved:
+                        saved.write(data)
             inp = work/name
             inp.write_bytes(data)
             inp.chmod(0o755)
