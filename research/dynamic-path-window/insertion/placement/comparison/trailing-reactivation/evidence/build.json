@@ -1,0 +1,81 @@
+{
+  "heartbeats": 200000,
+  "default_recursion": true,
+  "authority": "owner leaf build on existing parent imports",
+  "sources": {
+    "TrailingReactivation": {
+      "source_sha256": "042ebb82482a409f8c0ccb04ea769c7d480ccc87e762c11b1fd21b2fe2d5fdb1",
+      "artifact_sha256": "1915e2961f8203a84163ace08aefb11930a7a6c3f11a86f91853236c07752540",
+      "owned_declarations": 13,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "status": "pass",
+      "compile_warning_free": true
+    },
+    "TrailingRestoration": {
+      "source_sha256": "38a14cc059859bac025b2a09613b2c82243cf960b744cadd8f3b3ec921d703a1",
+      "artifact_sha256": "ec648a68c5281ea63d37ce5a979664e19912e48e7f77334eff137fdf6424b038",
+      "owned_declarations": 16,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "status": "pass",
+      "compile_warning_free": true
+    },
+    "ReactivateMain": {
+      "source_sha256": "37ac3d803492d4961c4dd81e0927c225e99916736af3654be89eff2d56f23c32",
+      "artifact_sha256": "ef1364b926f11fc14418996186b5d64de575e0f52d2f182bcd507657383ec420",
+      "owned_declarations": 6,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "status": "pass",
+      "compile_warning_free": true
+    }
+  },
+  "parent": {
+    "StrippedRemovalSource": {
+      "source_sha256": "47c2e0049d131845cfe594699f842824d58bde7f2769decf25b36a2e26ceaed3",
+      "artifact_sha256": "7c044ccc736ce2eb984dacd52643ac714285ab3bd9f44613eba2e744b15c7b5c",
+      "owned_declarations": 39,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "status": "pass",
+      "compile_warning_free": true
+    },
+    "StrippedRemoval": {
+      "source_sha256": "415d0a42353ed52d11d782abc9ebf618e216eb32677f467d6eb6b7bc2e7262a3",
+      "artifact_sha256": "a8f5fbcf147a40e1c8b7071aa6a0578a652c59c265c12eed03d8955ae0199f6c",
+      "owned_declarations": 20,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "status": "pass",
+      "compile_warning_free": true
+    },
+    "StrippedRemovalEffect": {
+      "source_sha256": "7dd592b07812b583b0ef176436dff6be17547da1e9c3f98d08cfa154761757dd",
+      "artifact_sha256": "53e2fec0efdbb2dcd502fe656c6922573ecb20f7493b916c40216c351fc65ad7",
+      "owned_declarations": 17,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "status": "pass",
+      "compile_warning_free": true
+    }
+  }
+}

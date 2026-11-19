@@ -1,0 +1,66 @@
+[
+  {
+    "case": "true",
+    "current": "aa2d7cd36a7d0b4f6620cec816c737b330850143cb43228dea024d0c57d233c7",
+    "mode": "runpath",
+    "text_utf8_hex": "2f746d702f7061746368656c662d73747269707065642d747275652d72756e74696d652f656d7074792d6c6962726172792d6469726563746f7279",
+    "result": "62b5af4ca84c2854293e247ff638cee3a11544b68fa13fa617bebf2986f1c107",
+    "original": "62b5af4ca84c2854293e247ff638cee3a11544b68fa13fa617bebf2986f1c107"
+  },
+  {
+    "case": "origin",
+    "current": "f75780a814a57eca05e9d9cff1e8859db0da8e0f5b2d97b19d92a9687f4af8b8",
+    "mode": "runpath",
+    "text_utf8_hex": "244f524947494e2f6c6962",
+    "result": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178",
+    "original": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178"
+  },
+  {
+    "case": "provider",
+    "current": "1ba398e0f24005dd6e2d4a41af9faf46efad162aa6ee42ce2eefeb02fed9a868",
+    "mode": "rpath",
+    "text_utf8_hex": "244f524947494e2f6669727374",
+    "result": "1a9f0336d7406660fd2eb5709cfaf80e893dff058ced8b074a60c5620b8f1a9b",
+    "original": "1a9f0336d7406660fd2eb5709cfaf80e893dff058ced8b074a60c5620b8f1a9b"
+  },
+  {
+    "case": "different-text",
+    "current": "1ba398e0f24005dd6e2d4a41af9faf46efad162aa6ee42ce2eefeb02fed9a868",
+    "mode": "rpath",
+    "text_utf8_hex": "244f524947494e2f7365636f6e64",
+    "result": "residual string differs from requested path",
+    "original": null
+  },
+  {
+    "case": "present",
+    "current": "1a9f0336d7406660fd2eb5709cfaf80e893dff058ced8b074a60c5620b8f1a9b",
+    "mode": "rpath",
+    "text_utf8_hex": "244f524947494e2f6669727374",
+    "result": "a path is already present",
+    "original": null
+  },
+  {
+    "case": "different-mode",
+    "current": "1ba398e0f24005dd6e2d4a41af9faf46efad162aa6ee42ce2eefeb02fed9a868",
+    "mode": "runpath",
+    "text_utf8_hex": "244f524947494e2f6669727374",
+    "result": "1b9fc734626c2f1039c8cd214e37a4f9fa028a44d6126fd5badd5450f4c7f840",
+    "original": null
+  },
+  {
+    "case": "non-null-successor",
+    "current": "05f541f78de29c78a3bb9a8ff41a45183fc7f98f116a3fa703d336e43e26a9e5",
+    "mode": "rpath",
+    "text_utf8_hex": "244f524947494e2f6669727374",
+    "result": "two consecutive terminators required",
+    "original": null
+  },
+  {
+    "case": "one-slot",
+    "current": "2ec64c2be80c4a1c40c7f0bfd39e67a9e20a973b19ffd413f3155a5a3c4bd7ca",
+    "mode": "rpath",
+    "text_utf8_hex": "244f524947494e2f6669727374",
+    "result": "no following complete DYNAMIC slot",
+    "original": null
+  }
+]
