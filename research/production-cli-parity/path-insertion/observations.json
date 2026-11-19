@@ -1,0 +1,517 @@
+{
+  "production_source": "3b5f6f9a8e90e8e9bf6d3dba2d345f8d0210ab2f",
+  "toolchain": "Lean v4.29.1",
+  "executable_sha256": "af8d54db24e33f31064078b4b36f68bcbe9c8b1cef63783164294e8c9813e75b",
+  "cases": {
+    "true": {
+      "source": {
+        "size": 67792,
+        "sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+        "pool_file": 1896,
+        "pool_va": 1896,
+        "pool_size": 609,
+        "section_dynamic_size": 512,
+        "segment_dynamic_size": 512,
+        "active_rows": 27,
+        "terminator": [
+          0,
+          0
+        ],
+        "next_physical_row": [
+          0,
+          0
+        ],
+        "strings": [
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            1,
+            "ld-linux-aarch64.so.1"
+          ]
+        ]
+      },
+      "published": {
+        "size": 67792,
+        "sha256": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178",
+        "pool_file": 17148,
+        "pool_va": 17148,
+        "pool_size": 621,
+        "section_dynamic_size": 512,
+        "segment_dynamic_size": 512,
+        "active_rows": 28,
+        "terminator": [
+          0,
+          0
+        ],
+        "next_physical_row": [
+          0,
+          0
+        ],
+        "strings": [
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            1,
+            "ld-linux-aarch64.so.1"
+          ],
+          [
+            29,
+            "$ORIGIN/lib"
+          ]
+        ]
+      },
+      "changed_byte_count": 585,
+      "runFlags": "argv=[\"--set-rpath\", \"$ORIGIN/lib\", \"--output\", \"/tmp/patchelf-class-insert-aRautuG2/actual/true\", \"/usr/bin/true\"] status=0 source=#[(1, some \"libc.so.6\"), (1, some \"ld-linux-aarch64.so.1\")] emitted=#[(1, some \"libc.so.6\"), (1, some \"ld-linux-aarch64.so.1\"), (29, some \"$ORIGIN/lib\")]\nclass candidate equals published bytes; extent 67792\u219267792\n",
+      "assertions": "The source and destination were each reparsed both by named sections and by the runtime DYNAMIC/LOAD view; the result must equal old ordered references followed by the requested RUNPATH.",
+      "placement_witness": "cut=17148 destination=17148 extent=621 advance=0; a nonzero byte changes advance to 65536"
+    },
+    "apt": {
+      "source": {
+        "size": 67752,
+        "sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+        "pool_file": 2016,
+        "pool_va": 2016,
+        "pool_size": 1703,
+        "section_dynamic_size": 592,
+        "segment_dynamic_size": 592,
+        "active_rows": 31,
+        "terminator": [
+          0,
+          0
+        ],
+        "next_physical_row": [
+          0,
+          0
+        ],
+        "strings": [
+          [
+            1,
+            "libapt-private.so.0.0"
+          ],
+          [
+            1,
+            "libapt-pkg.so.6.0"
+          ],
+          [
+            1,
+            "libstdc++.so.6"
+          ],
+          [
+            1,
+            "libgcc_s.so.1"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            1,
+            "ld-linux-aarch64.so.1"
+          ]
+        ]
+      },
+      "published": {
+        "size": 67752,
+        "sha256": "72b3b8da052e5b595f34a478d185f534caa3d2d4e222f129d6d63857fb8bcadb",
+        "pool_file": 9761,
+        "pool_va": 9761,
+        "pool_size": 1715,
+        "section_dynamic_size": 592,
+        "segment_dynamic_size": 592,
+        "active_rows": 32,
+        "terminator": [
+          0,
+          0
+        ],
+        "next_physical_row": [
+          0,
+          0
+        ],
+        "strings": [
+          [
+            1,
+            "libapt-private.so.0.0"
+          ],
+          [
+            1,
+            "libapt-pkg.so.6.0"
+          ],
+          [
+            1,
+            "libstdc++.so.6"
+          ],
+          [
+            1,
+            "libgcc_s.so.1"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            1,
+            "ld-linux-aarch64.so.1"
+          ],
+          [
+            29,
+            "$ORIGIN/lib"
+          ]
+        ]
+      },
+      "changed_byte_count": 1617,
+      "runFlags": "argv=[\"--set-rpath\", \"$ORIGIN/lib\", \"--output\", \"/tmp/patchelf-class-insert-aRautuG2/actual/apt\", \"/usr/bin/apt\"] status=0 source=#[(1, some \"libapt-private.so.0.0\"), (1, some \"libapt-pkg.so.6.0\"), (1, some \"libstdc++.so.6\"),\n  (1, some \"libgcc_s.so.1\"), (1, some \"libc.so.6\"), (1, some \"ld-linux-aarch64.so.1\")] emitted=#[(1, some \"libapt-private.so.0.0\"), (1, some \"libapt-pkg.so.6.0\"), (1, some \"libstdc++.so.6\"),\n  (1, some \"libgcc_s.so.1\"), (1, some \"libc.so.6\"), (1, some \"ld-linux-aarch64.so.1\"), (29, some \"$ORIGIN/lib\")]\nclass candidate equals published bytes; extent 67752\u219267752\n",
+      "assertions": "The source and destination were each reparsed both by named sections and by the runtime DYNAMIC/LOAD view; the result must equal old ordered references followed by the requested RUNPATH.",
+      "placement_witness": "cut=9761 destination=9761 extent=1715 advance=0; a nonzero byte changes advance to 65536",
+      "research_output": {
+        "size": 67752,
+        "sha256": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886",
+        "pool_file": 2016,
+        "pool_va": 2016,
+        "pool_size": 1703,
+        "section_dynamic_size": 592,
+        "segment_dynamic_size": 592,
+        "active_rows": 32,
+        "terminator": [
+          0,
+          0
+        ],
+        "next_physical_row": [
+          0,
+          0
+        ],
+        "strings": [
+          [
+            1,
+            "libapt-private.so.0.0"
+          ],
+          [
+            1,
+            "libapt-pkg.so.6.0"
+          ],
+          [
+            1,
+            "libstdc++.so.6"
+          ],
+          [
+            1,
+            "libgcc_s.so.1"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            1,
+            "ld-linux-aarch64.so.1"
+          ],
+          [
+            29,
+            "$ORIGIN/lib"
+          ]
+        ]
+      },
+      "production_research_different_bytes": 1626
+    },
+    "bluetooth-sendto": {
+      "source": {
+        "size": 67752,
+        "sha256": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+        "pool_file": 3744,
+        "pool_va": 3744,
+        "pool_size": 2661,
+        "section_dynamic_size": 624,
+        "segment_dynamic_size": 624,
+        "active_rows": 33,
+        "terminator": [
+          0,
+          0
+        ],
+        "next_physical_row": [
+          0,
+          2646
+        ],
+        "strings": [
+          [
+            1,
+            "libgnome-bluetooth-3.0.so.13"
+          ],
+          [
+            1,
+            "libgio-2.0.so.0"
+          ],
+          [
+            1,
+            "libgobject-2.0.so.0"
+          ],
+          [
+            1,
+            "libglib-2.0.so.0"
+          ],
+          [
+            1,
+            "libgtk-4.so.1"
+          ],
+          [
+            1,
+            "libadwaita-1.so.0"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            1,
+            "ld-linux-aarch64.so.1"
+          ]
+        ]
+      },
+      "published": {
+        "size": 67752,
+        "sha256": "87af47af307521c6270d8d551c3dc49ad4b7b4dd96fd82481b1d895b713d105e",
+        "pool_file": 3744,
+        "pool_va": 3744,
+        "pool_size": 2661,
+        "section_dynamic_size": 560,
+        "segment_dynamic_size": 624,
+        "active_rows": 34,
+        "terminator": [
+          0,
+          0
+        ],
+        "next_physical_row": null,
+        "strings": [
+          [
+            1,
+            "libgnome-bluetooth-3.0.so.13"
+          ],
+          [
+            1,
+            "libgio-2.0.so.0"
+          ],
+          [
+            1,
+            "libgobject-2.0.so.0"
+          ],
+          [
+            1,
+            "libglib-2.0.so.0"
+          ],
+          [
+            1,
+            "libgtk-4.so.1"
+          ],
+          [
+            1,
+            "libadwaita-1.so.0"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            1,
+            "ld-linux-aarch64.so.1"
+          ],
+          [
+            29,
+            "$ORIGIN/../lib"
+          ]
+        ]
+      },
+      "changed_byte_count": 6,
+      "runFlags": "argv=[\"--set-rpath\", \"$ORIGIN/../lib\", \"--output\", \"/tmp/patchelf-class-insert-aRautuG2/actual/bluetooth-sendto\",\n \"/usr/bin/bluetooth-sendto\"] status=0 source=#[(1, some \"libgnome-bluetooth-3.0.so.13\"), (1, some \"libgio-2.0.so.0\"), (1, some \"libgobject-2.0.so.0\"),\n  (1, some \"libglib-2.0.so.0\"), (1, some \"libgtk-4.so.1\"), (1, some \"libadwaita-1.so.0\"), (1, some \"libc.so.6\"),\n  (1, some \"ld-linux-aarch64.so.1\")] emitted=#[(1, some \"libgnome-bluetooth-3.0.so.13\"), (1, some \"libgio-2.0.so.0\"), (1, some \"libgobject-2.0.so.0\"),\n  (1, some \"libglib-2.0.so.0\"), (1, some \"libgtk-4.so.1\"), (1, some \"libadwaita-1.so.0\"), (1, some \"libc.so.6\"),\n  (1, some \"ld-linux-aarch64.so.1\"), (29, some \"$ORIGIN/../lib\")]\nclass candidate refused: missing spare dynamic row; published via subsequent dispatch\n",
+      "assertions": "The source and destination were each reparsed both by named sections and by the runtime DYNAMIC/LOAD view; the result must equal old ordered references followed by the requested RUNPATH.",
+      "research_output": {
+        "size": 67752,
+        "sha256": "c37bcbb81efaa4d294218c6e4ab9db6ccf99909f14ee964f60e47e09c97db382",
+        "pool_file": 3744,
+        "pool_va": 3744,
+        "pool_size": 2661,
+        "section_dynamic_size": 624,
+        "segment_dynamic_size": 624,
+        "active_rows": 34,
+        "terminator": [
+          0,
+          2646
+        ],
+        "next_physical_row": [
+          0,
+          0
+        ],
+        "strings": [
+          [
+            1,
+            "libgnome-bluetooth-3.0.so.13"
+          ],
+          [
+            1,
+            "libgio-2.0.so.0"
+          ],
+          [
+            1,
+            "libgobject-2.0.so.0"
+          ],
+          [
+            1,
+            "libglib-2.0.so.0"
+          ],
+          [
+            1,
+            "libgtk-4.so.1"
+          ],
+          [
+            1,
+            "libadwaita-1.so.0"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            1,
+            "ld-linux-aarch64.so.1"
+          ],
+          [
+            29,
+            "$ORIGIN/../lib"
+          ]
+        ]
+      },
+      "production_research_different_bytes": 3
+    }
+  },
+  "bluetooth_second_null_zeroed": {
+    "source": {
+      "size": 67752,
+      "sha256": "5bc74176219f72f79ce09c71130782112ae21ad5163e71e7069c6199192f99c1",
+      "pool_file": 3744,
+      "pool_va": 3744,
+      "pool_size": 2661,
+      "section_dynamic_size": 624,
+      "segment_dynamic_size": 624,
+      "active_rows": 33,
+      "terminator": [
+        0,
+        0
+      ],
+      "next_physical_row": [
+        0,
+        0
+      ],
+      "strings": [
+        [
+          1,
+          "libgnome-bluetooth-3.0.so.13"
+        ],
+        [
+          1,
+          "libgio-2.0.so.0"
+        ],
+        [
+          1,
+          "libgobject-2.0.so.0"
+        ],
+        [
+          1,
+          "libglib-2.0.so.0"
+        ],
+        [
+          1,
+          "libgtk-4.so.1"
+        ],
+        [
+          1,
+          "libadwaita-1.so.0"
+        ],
+        [
+          1,
+          "libc.so.6"
+        ],
+        [
+          1,
+          "ld-linux-aarch64.so.1"
+        ]
+      ]
+    },
+    "output": {
+      "size": 67752,
+      "sha256": "e2db1a6b35fa718e67ecf93e8384fc990a5f4ac52a4231535bc53ab9cd7941d1",
+      "pool_file": 21440,
+      "pool_va": 21440,
+      "pool_size": 2676,
+      "section_dynamic_size": 624,
+      "segment_dynamic_size": 624,
+      "active_rows": 34,
+      "terminator": [
+        0,
+        0
+      ],
+      "next_physical_row": [
+        0,
+        0
+      ],
+      "strings": [
+        [
+          1,
+          "libgnome-bluetooth-3.0.so.13"
+        ],
+        [
+          1,
+          "libgio-2.0.so.0"
+        ],
+        [
+          1,
+          "libgobject-2.0.so.0"
+        ],
+        [
+          1,
+          "libglib-2.0.so.0"
+        ],
+        [
+          1,
+          "libgtk-4.so.1"
+        ],
+        [
+          1,
+          "libadwaita-1.so.0"
+        ],
+        [
+          1,
+          "libc.so.6"
+        ],
+        [
+          1,
+          "ld-linux-aarch64.so.1"
+        ],
+        [
+          29,
+          "$ORIGIN/../lib"
+        ]
+      ]
+    },
+    "class_route": true
+  },
+  "isolated_certificate": {
+    "commit": "0e421bff0fd77aa7df4c70b9e576c0e8703e2fb2",
+    "executable_sha256": "7c9bb494f32de7aa2442af87c3ce928760ddd8d7eda7ae338e2e23280cc01910",
+    "generated_ClassPlacement_C_bytes": {
+      "src": 424702,
+      "cert": 448987
+    },
+    "registered_exits": {
+      "cert-59-class-endian": 0,
+      "cert-60-class-path-placement": 0,
+      "cert-61-class-path-slot": 0
+    },
+    "same_emitted_sha256": {
+      "true": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178",
+      "apt": "72b3b8da052e5b595f34a478d185f534caa3d2d4e222f129d6d63857fb8bcadb",
+      "bluetooth-sendto": "87af47af307521c6270d8d551c3dc49ad4b7b4dd96fd82481b1d895b713d105e",
+      "mips-trial": "1b3903d44d74667e81ae578517723adc5fd2c866712fcdf49c12732169807295"
+    }
+  }
+}
