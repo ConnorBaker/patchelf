@@ -1,0 +1,961 @@
+{
+  "writers": {
+    "upstream": "9818bc61734123938ed3fdde397a7ee0cb2d453c8037a241717e67a88e02d4cd",
+    "production": "af8d54db24e33f31064078b4b36f68bcbe9c8b1cef63783164294e8c9813e75b"
+  },
+  "reader_source_sha256": "fcd8d65e33aed1e2f35b09376ffa9b30cec16e8573a18f14371d8fada056ad75",
+  "reader_imports_sha256": {
+    "PathOrderProjection": "9af1c2c5744818114a024a5d4d24cd1a983db83f5e6090e276142b1f9f4f5ca7",
+    "RuntimeEntryMeaning": "2865a6c9508a533f9a5fa313cc5fca8cc8b7d2bee21962c48f3243e7d033b914"
+  },
+  "version_tool_sha256": "6bca2bbd23b072db9e9a19ae0e65cf7b7c15c08a3c2cf01dd56453e1ac9340b1",
+  "cases": {
+    "bluetooth-sendto": {
+      "source_sha256": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+      "runpath": "$ORIGIN/../lib",
+      "writers": {
+        "upstream": {
+          "exit": 0,
+          "stderr": ""
+        },
+        "production": {
+          "exit": 0,
+          "stderr": ""
+        }
+      },
+      "expected_entries_sha256": "c79d02c1cf2d3f51d03fbf393485be1acc0f5ba83ffc9c35957c2782f90a15a6",
+      "expected_entries": 34,
+      "source_version_requirements": [
+        [
+          "1",
+          "libadwaita-1.so.0",
+          "1",
+          [
+            [
+              "LIBADWAITA_1_0",
+              "none",
+              "6"
+            ]
+          ]
+        ],
+        [
+          "1",
+          "ld-linux-aarch64.so.1",
+          "1",
+          [
+            [
+              "GLIBC_2.17",
+              "none",
+              "5"
+            ]
+          ]
+        ],
+        [
+          "1",
+          "libc.so.6",
+          "3",
+          [
+            [
+              "GLIBC_2.33",
+              "none",
+              "4"
+            ],
+            [
+              "GLIBC_2.34",
+              "none",
+              "3"
+            ],
+            [
+              "GLIBC_2.17",
+              "none",
+              "2"
+            ]
+          ]
+        ]
+      ],
+      "source_tables": {
+        "gnu_hash": {
+          "dynamic_value_offset": 64096,
+          "address": 664,
+          "file_offset": 664,
+          "size": 28,
+          "bytes_sha256": "48cfe1ab1829f57db09a70309886d1c9ea74792325f08c76c116fbd31f78343a"
+        },
+        "dynsym": {
+          "dynamic_value_offset": 64128,
+          "address": 696,
+          "file_offset": 696,
+          "size": 3048,
+          "bytes_sha256": "0cedfec04d8c44dd7e9b69410414dd96bef63a75a7b5e802c4e3baa5702e0348",
+          "rows_with_section_names_sha256": "471217c770060df269911e0eabfcd4ad0c8d39ce5a5565abb874845f8b7e4f43",
+          "defined_owners": {
+            "11": {
+              "owner": ".init",
+              "sections_with_same_caller_role": 1
+            },
+            "22": {
+              "owner": ".data",
+              "sections_with_same_caller_role": 1
+            }
+          },
+          "count": 127
+        },
+        "versym": {
+          "dynamic_value_offset": 64368,
+          "address": 6406,
+          "file_offset": 6406,
+          "size": 254,
+          "bytes_sha256": "f4e0a19e4285bafeb8f272755ce848ceb2ecf49aae0d318da0de17ac9ea8c0a7"
+        }
+      },
+      "legacy_checked_gnu_source": "source GNU bloom/bucket/chain coverage is invalid",
+      "one_byte_controls": {
+        "altered-dynsym-file_offset": "resolved dynsym rows differ",
+        "altered-gnu_hash-file_offset": "expected one empty bucket and one bloom word",
+        "altered-dynsym-dynamic_value_offset": "requires unique runtime-coherent DYNSYM section",
+        "altered-gnu_hash-dynamic_value_offset": "virtual range has no unique file-backed LOAD mapping"
+      },
+      "outputs": {
+        "upstream": {
+          "ordered": false,
+          "paths": true,
+          "nonpaths": false,
+          "file_sha256": "52aaf7921aa1df9fa7d391f95f20cf28834b5d1dd5d8f97461ee437f62f1cd27",
+          "file_bytes": 139241,
+          "entries_sha256": "43921a12482773d0c92f5a29d5c5868076cfc81e403c944d9d368ae0751101da",
+          "entries": 34,
+          "path_occurrences": [
+            [
+              0,
+              [
+                29,
+                0,
+                "244f524947494e2f2e2e2f6c6962"
+              ]
+            ]
+          ],
+          "nonpath_count": 33,
+          "nonpath_diffs_at_common_indices": [
+            {
+              "nonpath_index": 14,
+              "expected": [
+                1879047925,
+                664,
+                null
+              ],
+              "actual": [
+                1879047925,
+                198376,
+                null
+              ]
+            },
+            {
+              "nonpath_index": 16,
+              "expected": [
+                6,
+                696,
+                null
+              ],
+              "actual": [
+                6,
+                198408,
+                null
+              ]
+            }
+          ],
+          "needed_equal": true,
+          "needed_count": 8,
+          "legacy_checked_gnu": "source GNU bloom/bucket/chain coverage is invalid",
+          "reference_effect": "accepted",
+          "tables": {
+            "gnu_hash": {
+              "dynamic_value_offset": 138848,
+              "address": 198376,
+              "file_offset": 132840,
+              "size": 28,
+              "bytes_sha256": "48cfe1ab1829f57db09a70309886d1c9ea74792325f08c76c116fbd31f78343a"
+            },
+            "dynsym": {
+              "dynamic_value_offset": 138880,
+              "address": 198408,
+              "file_offset": 132872,
+              "size": 3048,
+              "bytes_sha256": "39c509f3ba2328a7c41c431fafb30485c7803d70e12acb7aa6e75eae3300f07d",
+              "rows_with_section_names_sha256": "471217c770060df269911e0eabfcd4ad0c8d39ce5a5565abb874845f8b7e4f43",
+              "defined_owners": {
+                "5": {
+                  "owner": ".init",
+                  "sections_with_same_caller_role": 1
+                },
+                "15": {
+                  "owner": ".data",
+                  "sections_with_same_caller_role": 1
+                }
+              },
+              "count": 127
+            },
+            "versym": {
+              "dynamic_value_offset": 139120,
+              "address": 6406,
+              "file_offset": 6406,
+              "size": 254,
+              "bytes_sha256": "f4e0a19e4285bafeb8f272755ce848ceb2ecf49aae0d318da0de17ac9ea8c0a7"
+            }
+          },
+          "dynsym_rows_with_section_names_equal": true,
+          "version_requirements_equal": true,
+          "version_requirements_sha256": "cd2e1c7f67f47db17f7d561921f8f973af230571bf906a06e180ff49198a9f28"
+        },
+        "production": {
+          "ordered": false,
+          "paths": true,
+          "nonpaths": true,
+          "file_sha256": "87af47af307521c6270d8d551c3dc49ad4b7b4dd96fd82481b1d895b713d105e",
+          "file_bytes": 67752,
+          "entries_sha256": "309d0c6dbd353f1fbb221aca9f71147a4ba9d7e3bc5c96c52efd794b2ad8a5aa",
+          "entries": 34,
+          "path_occurrences": [
+            [
+              33,
+              [
+                29,
+                0,
+                "244f524947494e2f2e2e2f6c6962"
+              ]
+            ]
+          ],
+          "nonpath_count": 33,
+          "nonpath_diffs_at_common_indices": [],
+          "needed_equal": true,
+          "needed_count": 8,
+          "legacy_checked_gnu": "source GNU bloom/bucket/chain coverage is invalid",
+          "reference_effect": "accepted",
+          "tables": {
+            "gnu_hash": {
+              "dynamic_value_offset": 64096,
+              "address": 664,
+              "file_offset": 664,
+              "size": 28,
+              "bytes_sha256": "48cfe1ab1829f57db09a70309886d1c9ea74792325f08c76c116fbd31f78343a"
+            },
+            "dynsym": {
+              "dynamic_value_offset": 64128,
+              "address": 696,
+              "file_offset": 696,
+              "size": 3048,
+              "bytes_sha256": "0cedfec04d8c44dd7e9b69410414dd96bef63a75a7b5e802c4e3baa5702e0348",
+              "rows_with_section_names_sha256": "471217c770060df269911e0eabfcd4ad0c8d39ce5a5565abb874845f8b7e4f43",
+              "defined_owners": {
+                "11": {
+                  "owner": ".init",
+                  "sections_with_same_caller_role": 1
+                },
+                "22": {
+                  "owner": ".data",
+                  "sections_with_same_caller_role": 1
+                }
+              },
+              "count": 127
+            },
+            "versym": {
+              "dynamic_value_offset": 64368,
+              "address": 6406,
+              "file_offset": 6406,
+              "size": 254,
+              "bytes_sha256": "f4e0a19e4285bafeb8f272755ce848ceb2ecf49aae0d318da0de17ac9ea8c0a7"
+            }
+          },
+          "dynsym_rows_with_section_names_equal": true,
+          "version_requirements_equal": true,
+          "version_requirements_sha256": "cd2e1c7f67f47db17f7d561921f8f973af230571bf906a06e180ff49198a9f28"
+        },
+        "research": {
+          "ordered": false,
+          "paths": true,
+          "nonpaths": true,
+          "file_sha256": "c37bcbb81efaa4d294218c6e4ab9db6ccf99909f14ee964f60e47e09c97db382",
+          "file_bytes": 67752,
+          "entries_sha256": "309d0c6dbd353f1fbb221aca9f71147a4ba9d7e3bc5c96c52efd794b2ad8a5aa",
+          "entries": 34,
+          "path_occurrences": [
+            [
+              33,
+              [
+                29,
+                0,
+                "244f524947494e2f2e2e2f6c6962"
+              ]
+            ]
+          ],
+          "nonpath_count": 33,
+          "nonpath_diffs_at_common_indices": [],
+          "needed_equal": true,
+          "needed_count": 8,
+          "legacy_checked_gnu": "source GNU bloom/bucket/chain coverage is invalid",
+          "reference_effect": "accepted",
+          "tables": {
+            "gnu_hash": {
+              "dynamic_value_offset": 64096,
+              "address": 664,
+              "file_offset": 664,
+              "size": 28,
+              "bytes_sha256": "48cfe1ab1829f57db09a70309886d1c9ea74792325f08c76c116fbd31f78343a"
+            },
+            "dynsym": {
+              "dynamic_value_offset": 64128,
+              "address": 696,
+              "file_offset": 696,
+              "size": 3048,
+              "bytes_sha256": "0cedfec04d8c44dd7e9b69410414dd96bef63a75a7b5e802c4e3baa5702e0348",
+              "rows_with_section_names_sha256": "471217c770060df269911e0eabfcd4ad0c8d39ce5a5565abb874845f8b7e4f43",
+              "defined_owners": {
+                "11": {
+                  "owner": ".init",
+                  "sections_with_same_caller_role": 1
+                },
+                "22": {
+                  "owner": ".data",
+                  "sections_with_same_caller_role": 1
+                }
+              },
+              "count": 127
+            },
+            "versym": {
+              "dynamic_value_offset": 64368,
+              "address": 6406,
+              "file_offset": 6406,
+              "size": 254,
+              "bytes_sha256": "f4e0a19e4285bafeb8f272755ce848ceb2ecf49aae0d318da0de17ac9ea8c0a7"
+            }
+          },
+          "dynsym_rows_with_section_names_equal": true,
+          "version_requirements_equal": true,
+          "version_requirements_sha256": "cd2e1c7f67f47db17f7d561921f8f973af230571bf906a06e180ff49198a9f28"
+        }
+      }
+    },
+    "apt": {
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "runpath": "$ORIGIN/lib",
+      "writers": {
+        "upstream": {
+          "exit": 0,
+          "stderr": ""
+        },
+        "production": {
+          "exit": 0,
+          "stderr": ""
+        }
+      },
+      "expected_entries_sha256": "ed4f38881d173f24989c864a1dd52c990e5d6a7466530c1dde8a3504be052d25",
+      "expected_entries": 32,
+      "source_version_requirements": [
+        [
+          "1",
+          "libstdc++.so.6",
+          "4",
+          [
+            [
+              "GLIBCXX_3.4.32",
+              "none",
+              "11"
+            ],
+            [
+              "GLIBCXX_3.4.9",
+              "none",
+              "10"
+            ],
+            [
+              "CXXABI_1.3.9",
+              "none",
+              "9"
+            ],
+            [
+              "GLIBCXX_3.4",
+              "none",
+              "8"
+            ]
+          ]
+        ],
+        [
+          "1",
+          "libapt-pkg.so.6.0",
+          "1",
+          [
+            [
+              "APTPKG_6.0",
+              "none",
+              "6"
+            ]
+          ]
+        ],
+        [
+          "1",
+          "ld-linux-aarch64.so.1",
+          "1",
+          [
+            [
+              "GLIBC_2.17",
+              "none",
+              "5"
+            ]
+          ]
+        ],
+        [
+          "1",
+          "libgcc_s.so.1",
+          "2",
+          [
+            [
+              "GCC_3.0",
+              "none",
+              "12"
+            ],
+            [
+              "GCC_3.3.1",
+              "none",
+              "4"
+            ]
+          ]
+        ],
+        [
+          "1",
+          "libapt-private.so.0.0",
+          "1",
+          [
+            [
+              "APTPRIVATE_0.0",
+              "none",
+              "3"
+            ]
+          ]
+        ],
+        [
+          "1",
+          "libc.so.6",
+          "2",
+          [
+            [
+              "GLIBC_2.34",
+              "none",
+              "7"
+            ],
+            [
+              "GLIBC_2.17",
+              "none",
+              "2"
+            ]
+          ]
+        ]
+      ],
+      "source_tables": {
+        "gnu_hash": {
+          "dynamic_value_offset": 64680,
+          "address": 664,
+          "file_offset": 664,
+          "size": 28,
+          "bytes_sha256": "48cfe1ab1829f57db09a70309886d1c9ea74792325f08c76c116fbd31f78343a"
+        },
+        "dynsym": {
+          "dynamic_value_offset": 64712,
+          "address": 696,
+          "file_offset": 696,
+          "size": 1320,
+          "bytes_sha256": "d507d61a71faed764b5f920f524f46ea7a6497f18d1280b5f795e6dfa0103fac",
+          "rows_with_section_names_sha256": "b2f65b961ab45807723a14f4a5af167e9eef161857405d842c9da2650c011a79",
+          "defined_owners": {
+            "11": {
+              "owner": ".init",
+              "sections_with_same_caller_role": 1
+            },
+            "23": {
+              "owner": ".data",
+              "sections_with_same_caller_role": 1
+            }
+          },
+          "count": 55
+        },
+        "versym": {
+          "dynamic_value_offset": 64952,
+          "address": 3720,
+          "file_offset": 3720,
+          "size": 110,
+          "bytes_sha256": "e96c65c65814877ce549f71f533d7a400cb1dcc9c18797254a77e189fe25b47a"
+        }
+      },
+      "legacy_checked_gnu_source": "source GNU bloom/bucket/chain coverage is invalid",
+      "one_byte_controls": {},
+      "outputs": {
+        "upstream": {
+          "ordered": false,
+          "paths": true,
+          "nonpaths": false,
+          "file_sha256": "37a618b90a7abef34243062fc8e57cb3d9811e6147c646633a8e7773eeff02d1",
+          "file_bytes": 136649,
+          "entries_sha256": "2e4fbe685a8dac89ad823e90442698c9b4045bc585569e51e8f8f17d43abfbed",
+          "entries": 32,
+          "path_occurrences": [
+            [
+              0,
+              [
+                29,
+                0,
+                "244f524947494e2f6c6962"
+              ]
+            ]
+          ],
+          "nonpath_count": 31,
+          "nonpath_diffs_at_common_indices": [
+            {
+              "nonpath_index": 12,
+              "expected": [
+                1879047925,
+                664,
+                null
+              ],
+              "actual": [
+                1879047925,
+                198504,
+                null
+              ]
+            },
+            {
+              "nonpath_index": 14,
+              "expected": [
+                6,
+                696,
+                null
+              ],
+              "actual": [
+                6,
+                198536,
+                null
+              ]
+            }
+          ],
+          "needed_equal": true,
+          "needed_count": 6,
+          "legacy_checked_gnu": "source GNU bloom/bucket/chain coverage is invalid",
+          "reference_effect": "accepted",
+          "tables": {
+            "gnu_hash": {
+              "dynamic_value_offset": 136256,
+              "address": 198504,
+              "file_offset": 132968,
+              "size": 28,
+              "bytes_sha256": "48cfe1ab1829f57db09a70309886d1c9ea74792325f08c76c116fbd31f78343a"
+            },
+            "dynsym": {
+              "dynamic_value_offset": 136288,
+              "address": 198536,
+              "file_offset": 133000,
+              "size": 1320,
+              "bytes_sha256": "661fffddb81c9fa9c4a47efa8c171e39d9dfe4572bf0adaaafbd6e6f07dfb103",
+              "rows_with_section_names_sha256": "b2f65b961ab45807723a14f4a5af167e9eef161857405d842c9da2650c011a79",
+              "defined_owners": {
+                "5": {
+                  "owner": ".init",
+                  "sections_with_same_caller_role": 1
+                },
+                "16": {
+                  "owner": ".data",
+                  "sections_with_same_caller_role": 1
+                }
+              },
+              "count": 55
+            },
+            "versym": {
+              "dynamic_value_offset": 136528,
+              "address": 3720,
+              "file_offset": 3720,
+              "size": 110,
+              "bytes_sha256": "e96c65c65814877ce549f71f533d7a400cb1dcc9c18797254a77e189fe25b47a"
+            }
+          },
+          "dynsym_rows_with_section_names_equal": true,
+          "version_requirements_equal": true,
+          "version_requirements_sha256": "daf08f7d39360c09b015a74774b936378c13f3d649307c815c210e1640e0fe7e"
+        },
+        "production": {
+          "ordered": false,
+          "paths": true,
+          "nonpaths": true,
+          "file_sha256": "72b3b8da052e5b595f34a478d185f534caa3d2d4e222f129d6d63857fb8bcadb",
+          "file_bytes": 67752,
+          "entries_sha256": "45c0d9db1d5993edecc90a3b77a79d571cff594986ef5fe6a0b7b1555c6fc293",
+          "entries": 32,
+          "path_occurrences": [
+            [
+              31,
+              [
+                29,
+                0,
+                "244f524947494e2f6c6962"
+              ]
+            ]
+          ],
+          "nonpath_count": 31,
+          "nonpath_diffs_at_common_indices": [],
+          "needed_equal": true,
+          "needed_count": 6,
+          "legacy_checked_gnu": "source GNU bloom/bucket/chain coverage is invalid",
+          "reference_effect": "accepted",
+          "tables": {
+            "gnu_hash": {
+              "dynamic_value_offset": 64680,
+              "address": 664,
+              "file_offset": 664,
+              "size": 28,
+              "bytes_sha256": "48cfe1ab1829f57db09a70309886d1c9ea74792325f08c76c116fbd31f78343a"
+            },
+            "dynsym": {
+              "dynamic_value_offset": 64712,
+              "address": 696,
+              "file_offset": 696,
+              "size": 1320,
+              "bytes_sha256": "d507d61a71faed764b5f920f524f46ea7a6497f18d1280b5f795e6dfa0103fac",
+              "rows_with_section_names_sha256": "b2f65b961ab45807723a14f4a5af167e9eef161857405d842c9da2650c011a79",
+              "defined_owners": {
+                "11": {
+                  "owner": ".init",
+                  "sections_with_same_caller_role": 1
+                },
+                "23": {
+                  "owner": ".data",
+                  "sections_with_same_caller_role": 1
+                }
+              },
+              "count": 55
+            },
+            "versym": {
+              "dynamic_value_offset": 64952,
+              "address": 3720,
+              "file_offset": 3720,
+              "size": 110,
+              "bytes_sha256": "e96c65c65814877ce549f71f533d7a400cb1dcc9c18797254a77e189fe25b47a"
+            }
+          },
+          "dynsym_rows_with_section_names_equal": true,
+          "version_requirements_equal": true,
+          "version_requirements_sha256": "daf08f7d39360c09b015a74774b936378c13f3d649307c815c210e1640e0fe7e"
+        },
+        "research": {
+          "ordered": false,
+          "paths": true,
+          "nonpaths": true,
+          "file_sha256": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886",
+          "file_bytes": 67752,
+          "entries_sha256": "45c0d9db1d5993edecc90a3b77a79d571cff594986ef5fe6a0b7b1555c6fc293",
+          "entries": 32,
+          "path_occurrences": [
+            [
+              31,
+              [
+                29,
+                0,
+                "244f524947494e2f6c6962"
+              ]
+            ]
+          ],
+          "nonpath_count": 31,
+          "nonpath_diffs_at_common_indices": [],
+          "needed_equal": true,
+          "needed_count": 6,
+          "legacy_checked_gnu": "source GNU bloom/bucket/chain coverage is invalid",
+          "reference_effect": "accepted",
+          "tables": {
+            "gnu_hash": {
+              "dynamic_value_offset": 64680,
+              "address": 664,
+              "file_offset": 664,
+              "size": 28,
+              "bytes_sha256": "48cfe1ab1829f57db09a70309886d1c9ea74792325f08c76c116fbd31f78343a"
+            },
+            "dynsym": {
+              "dynamic_value_offset": 64712,
+              "address": 696,
+              "file_offset": 696,
+              "size": 1320,
+              "bytes_sha256": "d507d61a71faed764b5f920f524f46ea7a6497f18d1280b5f795e6dfa0103fac",
+              "rows_with_section_names_sha256": "b2f65b961ab45807723a14f4a5af167e9eef161857405d842c9da2650c011a79",
+              "defined_owners": {
+                "11": {
+                  "owner": ".init",
+                  "sections_with_same_caller_role": 1
+                },
+                "23": {
+                  "owner": ".data",
+                  "sections_with_same_caller_role": 1
+                }
+              },
+              "count": 55
+            },
+            "versym": {
+              "dynamic_value_offset": 64952,
+              "address": 3720,
+              "file_offset": 3720,
+              "size": 110,
+              "bytes_sha256": "e96c65c65814877ce549f71f533d7a400cb1dcc9c18797254a77e189fe25b47a"
+            }
+          },
+          "dynsym_rows_with_section_names_equal": true,
+          "version_requirements_equal": true,
+          "version_requirements_sha256": "daf08f7d39360c09b015a74774b936378c13f3d649307c815c210e1640e0fe7e"
+        }
+      }
+    },
+    "true": {
+      "source_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "runpath": "$ORIGIN/lib",
+      "writers": {
+        "upstream": {
+          "exit": 0,
+          "stderr": ""
+        },
+        "production": {
+          "exit": 0,
+          "stderr": ""
+        }
+      },
+      "expected_entries_sha256": "b885356a16409d891dbd97fc523d9afddf13ba33fe33bd9ac20d4866fc372953",
+      "expected_entries": 28,
+      "source_version_requirements": [
+        [
+          "1",
+          "ld-linux-aarch64.so.1",
+          "1",
+          [
+            [
+              "GLIBC_2.17",
+              "none",
+              "4"
+            ]
+          ]
+        ],
+        [
+          "1",
+          "libc.so.6",
+          "2",
+          [
+            [
+              "GLIBC_2.34",
+              "none",
+              "3"
+            ],
+            [
+              "GLIBC_2.17",
+              "none",
+              "2"
+            ]
+          ]
+        ]
+      ],
+      "source_tables": {
+        "gnu_hash": {
+          "dynamic_value_offset": 64744,
+          "address": 664,
+          "file_offset": 664,
+          "size": 28,
+          "bytes_sha256": "48cfe1ab1829f57db09a70309886d1c9ea74792325f08c76c116fbd31f78343a"
+        },
+        "dynsym": {
+          "dynamic_value_offset": 64776,
+          "address": 696,
+          "file_offset": 696,
+          "size": 1200,
+          "bytes_sha256": "565aaad6ee5d7cd7602548ef588847da9a9723811605037e5f11cc261e8f8be3",
+          "rows_with_section_names_sha256": "7e65492b6af6de2d9f753035bd398c288974f48bbd0cd0a48511ba11f11c5fae",
+          "defined_owners": {
+            "11": {
+              "owner": ".init",
+              "sections_with_same_caller_role": 1
+            },
+            "22": {
+              "owner": ".data",
+              "sections_with_same_caller_role": 1
+            }
+          },
+          "count": 50
+        },
+        "versym": {
+          "dynamic_value_offset": 65016,
+          "address": 2506,
+          "file_offset": 2506,
+          "size": 100,
+          "bytes_sha256": "0a0390568c40fe802dc8b932055c571aaf77f6840f77028f530c805c75d79717"
+        }
+      },
+      "legacy_checked_gnu_source": "source GNU bloom/bucket/chain coverage is invalid",
+      "one_byte_controls": {},
+      "outputs": {
+        "upstream": {
+          "ordered": false,
+          "paths": true,
+          "nonpaths": false,
+          "file_sha256": "863fcf44abd02c8c90c3b3f4ec9688a23eb34f0ee95577f5e75949d7c930af21",
+          "file_bytes": 135289,
+          "entries_sha256": "3238057108fb393c1d638ada61947f898d89ce9109f2f172f10b55bfcaf82c4f",
+          "entries": 28,
+          "path_occurrences": [
+            [
+              0,
+              [
+                29,
+                0,
+                "244f524947494e2f6c6962"
+              ]
+            ]
+          ],
+          "nonpath_count": 27,
+          "nonpath_diffs_at_common_indices": [
+            {
+              "nonpath_index": 8,
+              "expected": [
+                1879047925,
+                664,
+                null
+              ],
+              "actual": [
+                1879047925,
+                198440,
+                null
+              ]
+            },
+            {
+              "nonpath_index": 10,
+              "expected": [
+                6,
+                696,
+                null
+              ],
+              "actual": [
+                6,
+                198472,
+                null
+              ]
+            }
+          ],
+          "needed_equal": true,
+          "needed_count": 2,
+          "legacy_checked_gnu": "source GNU bloom/bucket/chain coverage is invalid",
+          "reference_effect": "accepted",
+          "tables": {
+            "gnu_hash": {
+              "dynamic_value_offset": 134912,
+              "address": 198440,
+              "file_offset": 132904,
+              "size": 28,
+              "bytes_sha256": "48cfe1ab1829f57db09a70309886d1c9ea74792325f08c76c116fbd31f78343a"
+            },
+            "dynsym": {
+              "dynamic_value_offset": 134944,
+              "address": 198472,
+              "file_offset": 132936,
+              "size": 1200,
+              "bytes_sha256": "ad20f70c61197ea4da016a62ea51b4f0b2da67937a4315106a88d0a1fdd611ca",
+              "rows_with_section_names_sha256": "7e65492b6af6de2d9f753035bd398c288974f48bbd0cd0a48511ba11f11c5fae",
+              "defined_owners": {
+                "5": {
+                  "owner": ".init",
+                  "sections_with_same_caller_role": 1
+                },
+                "15": {
+                  "owner": ".data",
+                  "sections_with_same_caller_role": 1
+                }
+              },
+              "count": 50
+            },
+            "versym": {
+              "dynamic_value_offset": 135184,
+              "address": 2506,
+              "file_offset": 2506,
+              "size": 100,
+              "bytes_sha256": "0a0390568c40fe802dc8b932055c571aaf77f6840f77028f530c805c75d79717"
+            }
+          },
+          "dynsym_rows_with_section_names_equal": true,
+          "version_requirements_equal": true,
+          "version_requirements_sha256": "85f07e961f0c3ac1c029d4d1011b6847d1179a2f255fac77ad9a96993d762bdc"
+        },
+        "production": {
+          "ordered": false,
+          "paths": true,
+          "nonpaths": true,
+          "file_sha256": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178",
+          "file_bytes": 67792,
+          "entries_sha256": "14fc79977f88bc55331324b5be80ea87ba74aa1e2cae94ef5253ce1dc031683d",
+          "entries": 28,
+          "path_occurrences": [
+            [
+              27,
+              [
+                29,
+                0,
+                "244f524947494e2f6c6962"
+              ]
+            ]
+          ],
+          "nonpath_count": 27,
+          "nonpath_diffs_at_common_indices": [],
+          "needed_equal": true,
+          "needed_count": 2,
+          "legacy_checked_gnu": "source GNU bloom/bucket/chain coverage is invalid",
+          "reference_effect": "accepted",
+          "tables": {
+            "gnu_hash": {
+              "dynamic_value_offset": 64744,
+              "address": 664,
+              "file_offset": 664,
+              "size": 28,
+              "bytes_sha256": "48cfe1ab1829f57db09a70309886d1c9ea74792325f08c76c116fbd31f78343a"
+            },
+            "dynsym": {
+              "dynamic_value_offset": 64776,
+              "address": 696,
+              "file_offset": 696,
+              "size": 1200,
+              "bytes_sha256": "565aaad6ee5d7cd7602548ef588847da9a9723811605037e5f11cc261e8f8be3",
+              "rows_with_section_names_sha256": "7e65492b6af6de2d9f753035bd398c288974f48bbd0cd0a48511ba11f11c5fae",
+              "defined_owners": {
+                "11": {
+                  "owner": ".init",
+                  "sections_with_same_caller_role": 1
+                },
+                "22": {
+                  "owner": ".data",
+                  "sections_with_same_caller_role": 1
+                }
+              },
+              "count": 50
+            },
+            "versym": {
+              "dynamic_value_offset": 65016,
+              "address": 2506,
+              "file_offset": 2506,
+              "size": 100,
+              "bytes_sha256": "0a0390568c40fe802dc8b932055c571aaf77f6840f77028f530c805c75d79717"
+            }
+          },
+          "dynsym_rows_with_section_names_equal": true,
+          "version_requirements_equal": true,
+          "version_requirements_sha256": "85f07e961f0c3ac1c029d4d1011b6847d1179a2f255fac77ad9a96993d762bdc"
+        }
+      }
+    }
+  },
+  "reference_axiom_audit": [
+    "'ElfDenotation.ReferencePath.symbolRows' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ElfDenotation.ReferencePath.EmptyAnswers' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ElfDenotation.ReferencePath.emptyAnswers' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ElfDenotation.ReferencePath.Effect' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ElfDenotation.ReferencePath.compare' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ElfDenotation.ReferencePath.check' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "reference_sources_sha256": {
+    "ReferencePath.lean": "bb320877d67e2824b992f8e2f776ea8b4dcf53054f4d5b6f928e4e1b9c874215",
+    "ReferenceMain.lean": "ed0cb621a1b495010fa73e0df3dc21fce4447d80cc11d04ffb3fd7016d636f71",
+    "tables.py": "2e796c218155051fc185a541e5a5ab67f0a659f94d80379534d9baeb0e986e84",
+    "replay.py": "e4cd721a7c751a97e55fae2829639d301588dce0fc4f9475fb63db06a5e7aa11"
+  }
+}
