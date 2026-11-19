@@ -8,13 +8,9 @@
     patchelf add-needed <lib> <file>
     ...
 
-  This is a deliberate divergence from the C++ tool's "stack of flags
-  in argv order" CLI.  Subcommands eliminate the argv-order pitfalls
-  (set-rpath-then-print-rpath ambiguity, repeated `--add-needed`
-  flags overriding each other, `--allowed-rpath-prefixes` only
-  applying to the preceding `--shrink-rpath`) and make `--help`
-  per-op meaningful.  Multiple operations are achieved by chaining
-  invocations:
+  Upstream combines flags in a fixed dispatch order. This CLI exposes one
+  operation per invocation, with per-operation help. Multiple operations
+  are achieved by chaining invocations:
 
     patchelf set-rpath /a foo &&
     patchelf add-needed libbar.so foo
@@ -421,35 +417,74 @@ def runAddRpath (p : Parsed) : IO UInt32 :=
       pure <| runDynOp opts "addRpath" e fun tv h =>
         Patchelf.Elf.modifyRPath tv opts.forceRpath .set composed h
 
+/-- Upstream keeps leading/interior empty components, but not the final empty one. -/
 def splitColonDelimited (s : String) : List String :=
-  (s.splitOn ":").filter (fun t => !t.isEmpty)
+  if s.isEmpty then []
+  else if s.endsWith ":" then (s.splitOn ":").dropLast
+  else s.splitOn ":"
 
-/-- `shrink-rpath`: filter the existing rpath.  With `--allowed-prefixes`,
-    keep only entries that start with one of the supplied prefixes.
-    Without it, keep only entries that exist on disk (matches C++
-    patchelf's default `--shrink-rpath` heuristic). -/
-def runShrinkRpath (p : Parsed) : IO UInt32 :=
-  runWith p fun opts pe => do
-    let e := pe.elf
-    match Run.rpathValue e with
-    | none => pure (.ok .silent)  -- no rpath; nothing to shrink
-    | some old =>
-      let hasPrefixes := p.hasFlag "allowed-prefixes"
-      let allowedPrefixes : List String :=
-        if hasPrefixes then
-          splitColonDelimited (p.flag! "allowed-prefixes" |>.as! String)
-        else []
-      let mut keep : List String := []
-      for entry in old.splitOn ":" do
-        if entry.isEmpty then continue
-        let prefixOk :=
-          !hasPrefixes ∨ allowedPrefixes.any (fun pfx => entry.startsWith pfx)
-        if !prefixOk then continue
-        if !hasPrefixes ∧ !(← System.FilePath.pathExists ⟨entry⟩) then continue
-        keep := keep ++ [entry]
-      let composed := String.intercalate ":" keep
+/-- Probe only the ELF header, as upstream does. Production input is ELF64 LE;
+    upstream compares candidate machine bytes using the input's endianness,
+    ignoring the candidate's EI_DATA (its getElfType has an explicit FIXME). -/
+def shrinkLibraryMachine (path : String) : IO (Option UInt16) := do
+  try
+    let file ← IO.FS.Handle.mk ⟨path⟩ .read
+    let bytes ← file.read 52
+    if bytes.size < 52 then throw <| IO.userError s!"{path}: missing ELF header"
+    if Patchelf.Elf.Reader.readU32 bytes 0 != 0x464c457f then
+      throw <| IO.userError s!"{path}: not an ELF executable"
+    if Patchelf.Elf.Reader.readU8 bytes 6 != 1 then
+      throw <| IO.userError s!"{path}: unsupported ELF version"
+    let cls := Patchelf.Elf.Reader.readU8 bytes 4
+    if cls != 1 && cls != 2 then
+      throw <| IO.userError s!"{path}: ELF executable is not 32 or 64 bit"
+    return some (Patchelf.Elf.Reader.readU16 bytes 18)
+  catch
+    | .noFileOrDirectory .. => return none
+    | err => throw err
+
+/-- Preserve relative entries (including $ORIGIN) without resolving them.
+    Absolute directories survive only when they supply a still-unresolved
+    DT_NEEDED occurrence with matching machine bytes. Prefixes restrict only
+    those absolute-directory probes, not the relative entries. -/
+def shrinkRpath (old : String) (needed : List String) (machine : UInt16)
+    (allowedPrefixes : List String) : IO String := do
+  let mut found := Array.replicate needed.length false
+  let mut result := ""
+  for entry in splitColonDelimited old do
+    if !entry.isEmpty && !entry.startsWith "/" then
+      result := if result.isEmpty then entry else result ++ ":" ++ entry
+      continue
+    if !allowedPrefixes.isEmpty && !allowedPrefixes.any (fun pfx => entry.startsWith pfx) then continue
+    let mut useful := false
+    for (lib, i) in needed.zipIdx do
+      if found[i]! then continue
+      if (← shrinkLibraryMachine (entry ++ "/" ++ lib)) == some machine then
+        found := found.set! i true
+        useful := true
+    if useful then
+      result := if result.isEmpty then entry else result ++ ":" ++ entry
+  return result
+
+def shrinkRpathResult (opts : Options) (pe : ParsedElf)
+    (prefixes : Option String) : IO (Except CliError RunResult) := do
+  let e := pe.elf
+  match Run.rpathValue e with
+  | none => pure (.ok .silent)
+  | some old =>
+    let allowedPrefixes := prefixes.map splitColonDelimited |>.getD []
+    try
+      let composed ← shrinkRpath old (Run.neededLibs e) e.header.machine allowedPrefixes
       pure <| runDynOp opts "shrinkRpath" e fun tv h =>
         Patchelf.Elf.modifyRPath tv opts.forceRpath .set composed h
+    catch err => pure (.error (.ioError err.toString))
+
+def runShrinkRpath (p : Parsed) : IO UInt32 :=
+  runWith p fun opts pe =>
+    shrinkRpathResult opts pe <|
+      if p.hasFlag "allowed-prefixes" then
+        some (p.flag! "allowed-prefixes" |>.as! String)
+      else none
 
 def runAddNeeded : Parsed → IO UInt32 :=
   dynHandler "addNeeded" fun p _ tv h =>
@@ -744,7 +779,7 @@ def cmdAddRpath : Cmd := `[Cli|
 
 def cmdShrinkRpath : Cmd := `[Cli|
   "shrink-rpath" VIA runShrinkRpath;
-  "drop rpath entries that don't exist on disk; with --allowed-prefixes also drop entries not matching any allowed prefix."
+  "retain relative entries and directories supplying needed libraries; --allowed-prefixes restricts absolute directories."
   FLAGS:
     f, "force-rpath";          "emit DT_RPATH instead of DT_RUNPATH"
     "allowed-prefixes" : String; "colon-separated whitelist of prefixes"
