@@ -1,0 +1,33 @@
+{
+  "LD_LIBRARY_PATH": "/tmp/patchelf-stripped-choice/second",
+  "cases": [
+    {
+      "file": "/tmp/patchelf-stripped-choice/no-path",
+      "sha256": "12976ac50120c22218dbdeebe12c496445d71816b7f273026ba8eb44f26c223f",
+      "expected_stdout": "choice=22\n",
+      "exit": 0,
+      "stdout": "choice=22\n",
+      "stderr": "",
+      "match": true
+    },
+    {
+      "file": "/tmp/patchelf-stripped-choice/with-rpath",
+      "sha256": "1a9f0336d7406660fd2eb5709cfaf80e893dff058ced8b074a60c5620b8f1a9b",
+      "expected_stdout": "choice=11\n",
+      "exit": 0,
+      "stdout": "choice=11\n",
+      "stderr": "",
+      "match": true
+    },
+    {
+      "file": "/tmp/patchelf-stripped-choice/lean-after",
+      "sha256": "1ba398e0f24005dd6e2d4a41af9faf46efad162aa6ee42ce2eefeb02fed9a868",
+      "expected_stdout": "choice=22\n",
+      "exit": 0,
+      "stdout": "choice=22\n",
+      "stderr": "",
+      "match": true
+    }
+  ],
+  "limits": "Only these intentionally benign generated app/providers executed; finite native resolution control, not whole loader or arbitrary application equivalence."
+}

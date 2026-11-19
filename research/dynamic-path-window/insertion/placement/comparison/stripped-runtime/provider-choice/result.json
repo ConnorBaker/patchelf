@@ -1,0 +1,14 @@
+{
+  "source": "independently generated and stripped benign AArch64 app/private shared libraries, separate from installed true",
+  "before_sha256": "1a9f0336d7406660fd2eb5709cfaf80e893dff058ced8b074a60c5620b8f1a9b",
+  "after_sha256": "1ba398e0f24005dd6e2d4a41af9faf46efad162aa6ee42ce2eefeb02fed9a868",
+  "actual_new_source_admission": "PASS: public StrippedRemoval.remove executes DirectBoundary.readBoundary and dependent admit before constructing output; no callback or target-success supplied",
+  "source_api_observed_sha256": "47c2e0049d131845cfe594699f842824d58bde7f2769decf25b36a2e26ceaed3",
+  "native_sequence": [
+    "no path + LD_LIBRARY_PATH second => choice=22",
+    "RPATH $ORIGIN/first + same LD_LIBRARY_PATH => choice=11",
+    "actual Lean emitted removal + same LD_LIBRARY_PATH => choice=22"
+  ],
+  "frame": "Independent Python check: output byte-for-byte source except exactly trailing path tag8 set to0. Residual VALUE/string bytes unchanged.",
+  "limits": "Source admission+computation execution and finite native semantic control. No independent whole Lean proof-closure build claimed here; owner supplies proof/module handoff. No universal ABI/loading/provider equivalence; generated package is a synthetic control."
+}

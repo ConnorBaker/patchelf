@@ -1,0 +1,138 @@
+{
+  "compiler_version": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "commands": [
+    {
+      "command": [
+        "/usr/bin/cc",
+        "-shared",
+        "-fPIC",
+        "-nostdlib",
+        "-Wl,--build-id=none",
+        "-Wl,-soname,libchoice.so",
+        "/tmp/patchelf-stripped-choice/first/choice.c",
+        "-o",
+        "/tmp/patchelf-stripped-choice/first/libchoice.so"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/strip",
+        "--strip-all",
+        "/tmp/patchelf-stripped-choice/first/libchoice.so"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/cc",
+        "-shared",
+        "-fPIC",
+        "-nostdlib",
+        "-Wl,--build-id=none",
+        "-Wl,-soname,libchoice.so",
+        "/tmp/patchelf-stripped-choice/second/choice.c",
+        "-o",
+        "/tmp/patchelf-stripped-choice/second/libchoice.so"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/strip",
+        "--strip-all",
+        "/tmp/patchelf-stripped-choice/second/libchoice.so"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/cc",
+        "-fPIE",
+        "-pie",
+        "-Wl,--build-id=none",
+        "/tmp/patchelf-stripped-choice/app.c",
+        "-L/tmp/patchelf-stripped-choice/first",
+        "-lchoice",
+        "-o",
+        "/tmp/patchelf-stripped-choice/no-path"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/strip",
+        "--strip-all",
+        "/tmp/patchelf-stripped-choice/no-path"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/patchelf-final-functional-3uZLx1lf/successor/patchelf-ce64dc3b741ade614bc5037676c8dd1ff705bb61",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/first",
+        "/tmp/patchelf-stripped-choice/with-rpath"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/cc",
+        "--version"
+      ],
+      "exit": 0,
+      "stdout": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+      "stderr": ""
+    }
+  ],
+  "request": {
+    "RPATH": "$ORIGIN/first",
+    "runtime_LD_LIBRARY_PATH": "/tmp/patchelf-stripped-choice/second"
+  },
+  "files": {
+    "no-path": {
+      "sha256": "12976ac50120c22218dbdeebe12c496445d71816b7f273026ba8eb44f26c223f",
+      "bytes": 67416
+    },
+    "app.c": {
+      "sha256": "4bcf3faac3baa7e7762b4447b6968e1238d3b1edb575960eb9b7fc06e1eedaed",
+      "bytes": 105
+    },
+    "with-rpath": {
+      "sha256": "1a9f0336d7406660fd2eb5709cfaf80e893dff058ced8b074a60c5620b8f1a9b",
+      "bytes": 67416
+    },
+    "second/libchoice.so": {
+      "sha256": "9a12c861454af246a15dd744ccd090f036811c16d82ed8ad5c91f969830d6576",
+      "bytes": 66448
+    },
+    "second/choice.c": {
+      "sha256": "1242634d9255b9a294571b930d2652f59df0eb495fd7399a4fd3ef00fc72d66a",
+      "bytes": 32
+    },
+    "first/libchoice.so": {
+      "sha256": "580677728ea0e7960a9315ba5cd978e2eaca23d6c145e46d96778bc9b0859720",
+      "bytes": 66448
+    },
+    "first/choice.c": {
+      "sha256": "15f7d3f4616f2943ae2ece91291c4ca53eeb914f0775c8e104d730b9560b1fe5",
+      "bytes": 32
+    }
+  }
+}

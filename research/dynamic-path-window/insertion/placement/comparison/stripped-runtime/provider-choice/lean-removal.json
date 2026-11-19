@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+    "env",
+    "lean",
+    "-DmaxHeartbeats=200000",
+    "--run",
+    "/tmp/patchelf-stripped-remove-iDDkRBOF/source/StrippedRemovalMain.lean",
+    "/tmp/patchelf-stripped-choice/with-rpath",
+    "/tmp/patchelf-stripped-choice/lean-after"
+  ],
+  "driver_source_sha256": "72a39e62fb953e45a21587b8d0bbc9007743ffab7559461386269ccafef34ce6",
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "target_exists": true
+}
