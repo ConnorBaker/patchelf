@@ -1,0 +1,74 @@
+{
+  "root": "0bb11a23a0bee484d17eecdb6bbaff53cc2f2faf",
+  "sdk": "leanprover/lean4:v4.29.1",
+  "os": "Linux",
+  "arch": "aarch64",
+  "kernel": "7.0.0-1025-nvidia",
+  "executable_sha256": {
+    "shared": "3b4bec97f9dd43dd1e5fbfa92bcf317e5d66ee9af4d90d73e152ca38a822984d",
+    "eager": "9acb7d7582713d2b52638b5e1e4e157ac72880576e9afa309ac19410f44658c1"
+  },
+  "diff_sha256": "ee014a930ee75f89d614bff7ee9a5d783b60cf30dba22559d04ffbed08e7671f",
+  "results": [
+    {
+      "count": 0,
+      "input_sha256": "e1f736415b84503924e70d58b046ea69e2bc5a7284adce6ecb5a5203303cea5e",
+      "peak_rss_kib": {
+        "shared": [
+          84216,
+          84356,
+          84524
+        ],
+        "eager": [
+          86224,
+          88480,
+          86108
+        ]
+      },
+      "medians_kib": {
+        "shared": 84356,
+        "eager": 86224
+      }
+    },
+    {
+      "count": 24,
+      "input_sha256": "e0881f113a65d45f7ca47fa96c46cbf52dd43646a9f89e8b7077522dabfeef0a",
+      "peak_rss_kib": {
+        "shared": [
+          84684,
+          84524,
+          85960
+        ],
+        "eager": [
+          98968,
+          98660,
+          98836
+        ]
+      },
+      "medians_kib": {
+        "shared": 84684,
+        "eager": 98836
+      }
+    },
+    {
+      "count": 72,
+      "input_sha256": "9b3d2e8e50a8bd687e6df884d6696ed909d7cff3e0a07424417668bf30f03c50",
+      "peak_rss_kib": {
+        "shared": [
+          84392,
+          84584,
+          84584
+        ],
+        "eager": [
+          147436,
+          148148,
+          147728
+        ]
+      },
+      "medians_kib": {
+        "shared": 84584,
+        "eager": 147728
+      }
+    }
+  ]
+}

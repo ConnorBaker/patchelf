@@ -1,0 +1,13 @@
+diff --git a/lean/Patchelf/Elf/PathProgramReads.lean b/lean/Patchelf/Elf/PathProgramReads.lean
+index 3bf442e..edeea01 100644
+--- a/lean/Patchelf/Elf/PathProgramReads.lean
++++ b/lean/Patchelf/Elf/PathProgramReads.lean
+@@ -44,7 +44,7 @@ def pathProgramReads (input : ByteArray) (e : ElfFile) : Array PathProgramRead :
+     let lo := p.offset.val
+     let hi := lo + p.filesz.val
+     if hasProgramPayload p && lo < pool.offset.val + pool.encodedSize && pool.offset.val < hi then
+-      reads := reads.push ⟨i, p, input.toByteSlice lo hi, Thunk.mk fun _ => payloadMapping e p, programReadRole input e p⟩
++      reads := reads.push ⟨i, p, (input.extract lo hi).toByteSlice, Thunk.mk fun _ => payloadMapping e p, programReadRole input e p⟩
+   return reads
+ 
+ /-- Reuse the original program bytes where a moved pool left them without a
