@@ -1,0 +1,68 @@
+module
+
+public import Patchelf.CLI.PathSharing
+
+public section
+
+namespace Patchelf.CLI
+
+open Patchelf.Elf
+
+def finalTagIndex (rows : Array DynEntry) (tag : DynTag) : Option Nat :=
+  rows.toList.zipIdx.reverse.findSome? fun (r, i) => if r.tag == tag then some i else none
+
+/-- Update one elected row or prepend a missing row. Every other occurrence
+keeps its position and value, including repeated path tags. -/
+def putDynamicRow (opts : Options) (input : ByteArray) (e : ElfFile) (idx : Option Nat)
+    (row : DynEntry) (pool : Option StringTable := none) : Except CliError RunResult := do
+  let some rows := e.dynamic | throw (Run.badPrecondition "update DYNAMIC" "missing table")
+  let some dyn := e.dynamicIdx.bind (e.sections[·]?) | throw (Run.badPrecondition "update DYNAMIC" "missing section")
+  if let some i := idx then
+    if pool.isNone then
+      return .bytes (Encoder.splice input (dyn.offset.val + i * Layout.dynEntrySize) row.write)
+  let outRows := idx.elim (#[row] ++ rows) fun i => rows.set! i row
+  let target := Adapter.applyOpt e e.dynamicIdx (some outRows) .dynamic
+  return .bytes (encodeWith opts.pageSize (Adapter.applyOpt target e.dynstrIdx pool .strtab))
+
+/-- Multiple RPATH/RUNPATH occurrences retain their positions. Upstream's
+conversion elects the last RUNPATH if present. A growing replacement can also
+update the last RPATH. A short exclusive overwrite preserves its previous
+meaning when it refers to a different string. -/
+def replaceMultiplePaths (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
+    Except CliError RunResult := do
+  let fail := fun s => Run.badPrecondition "replace path" s
+  let some rows := e.dynamic | throw (fail "missing DYNAMIC")
+  let some pool := e.dynstr | throw (fail "missing string pool")
+  let rp := finalTagIndex rows .rpath
+  let run := finalTagIndex rows .runpath
+  let some i := run.orElse fun _ => rp | throw (fail "missing source path")
+  let some src := rows[i]? | throw (fail "missing source path")
+  let some old := pool.lookup src.value.toNat | throw (fail "invalid source path")
+  let tag := if opts.forceRpath then DynTag.rpath else .runpath
+  let start := src.value.toNat
+  let data := path.toUTF8
+  let some dyn := e.dynamicIdx.bind (e.sections[·]?) | throw (fail "missing DYNAMIC")
+  let some strings := e.dynstrIdx.bind (e.sections[·]?) | throw (fail "missing string pool")
+  let converted := if src.tag == tag then input else
+    Encoder.splice input (dyn.offset.val + i * Layout.dynEntrySize) (Writer.writeU64 tag.encodeU64)
+  if old == data then return .bytes converted
+  let v ← (Adapter.ofElfFile e).mapError fun err => fail (reprStr err)
+  let exclusive := exclusivePathAt? input e v src
+  if let some (lo, hi) := exclusive then
+    if data.size ≤ hi - lo then
+      return .bytes (rewritePathRange converted (strings.offset.val + lo) (strings.offset.val + hi) data)
+  let also := if !opts.forceRpath && run.isSome then rp else none
+  -- Upstream's choice of secondary reference is independent of whether
+  -- our writer may safely reuse the source bytes (e.g. a program-only NOTE).
+  let replaceOther ← if also.isSome && data.size ≤ old.size then
+    upstreamPathShared input e pool (start + old.size)
+  else pure (decide (data.size > old.size))
+  let initialBytes := exclusive.elim pool.bytes fun (lo, hi) => rewritePathRange pool.bytes lo hi data
+  let (pool, dest) := (StringTable.mk initialBytes).append path
+  let rows := rows.mapIdx fun n d =>
+    if n == i then { tag, value := dest.toUInt64 }
+    else if replaceOther && also == some n then { d with value := dest.toUInt64 } else d
+  let e := Adapter.applyOpt e e.dynamicIdx (some rows) .dynamic
+  return .bytes (encodeWith opts.pageSize (Adapter.applyOpt e e.dynstrIdx (some pool) .strtab))
+
+end Patchelf.CLI

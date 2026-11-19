@@ -45,15 +45,14 @@ def hasProgramPayload (p : ProgramHeader) : Bool :=
 /-- Eligibility for editing one occupied string in the source pool. The fallback
     leaves the whole occurrence available to every string consumer. Unrecognized
     linked sections and version definitions currently require that fallback. -/
-def exclusivePath? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) :
+def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path : DynEntry) :
     Option (Nat × Nat) := do
   let pi ← e.dynstrIdx
   let di ← e.dynamicIdx
   let pool ← e.sections[pi]?
   let dyn ← e.sections[di]?
   let rows ← e.dynamic
-  let paths := rows.filter fun d => d.tag == .rpath || d.tag == .runpath
-  let #[path] := paths | none
+  guard path.isRpathish
   let start := path.value.toNat
   let old ← v.dynstr.toTable.lookup start
   guard (start > 0 && old.size > 0 && pi != e.header.shstrndx.toNat)
@@ -132,6 +131,23 @@ def exclusivePath? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) :
       | _ => none
   return (start, endOff)
 
+/-- Select the single path for the typed subcommand operation. -/
+def exclusivePath? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) :
+    Option (Nat × Nat) := do
+  let rows ← e.dynamic
+  let #[path] := rows.filter (·.isRpathish) | none
+  exclusivePathAt? input e v path
+
+/-- Replace or scrub an exclusive source range. A longer replacement receives
+a separately allocated string and leaves only the scrubbed old range here. -/
+def rewritePathRange (pool : ByteArray) (start stop : Nat) (new : ByteArray) : ByteArray := Id.run do
+  let mut bytes := pool
+  for i in [start:stop] do bytes := bytes.set! i 88
+  if new.size ≤ stop - start then
+    bytes := new.copySlice 0 bytes start new.size
+    bytes := bytes.set! (start + new.size) 0
+  return bytes
+
 /-- Replace a path in the same typed value that the ordinary encoder consumes.
     Only the selected source occurrence is overwritten. Empty paths, aliases,
     and unsupported ownership reuse an existing equal string or allocate a new one. -/
@@ -144,12 +160,7 @@ def replacePath (input : ByteArray) (template : ElfFile) (e : ValidElfFile)
   let some (start, stop) := exclusivePath? input template e | return fallback ()
   let new := path.toUTF8
   let fits := new.size ≤ stop - start
-  let mut bytes := e.dynstr.bytes
-  for i in [start:stop] do
-    bytes := bytes.set! i 88 -- upstream's 'X' filler
-  if fits then
-    bytes := new.copySlice 0 bytes start new.size
-    bytes := bytes.set! (start + new.size) 0
+  let bytes := rewritePathRange e.dynstr.bytes start stop new
   if wf : (⟨bytes⟩ : StringTable).WellFormed then
     let pool : StringSection := ⟨bytes, wf⟩
     if bound : e.dynstr.size ≤ pool.size then

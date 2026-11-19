@@ -113,14 +113,11 @@ def addNeededMany (opts : Options) (e : ElfFile) (libs : List String) :
 
 /-- Compact the source DYNAMIC in place up to the original first terminator.
     The remaining physical slots, including that terminator, retain their bytes. -/
-def removeNeededMany (input : ByteArray) (e : ElfFile) (libs : List String) :
+def compactDynamicRows (input : ByteArray) (e : ElfFile) (drop : DynEntry → Except CliError Bool) :
     Except CliError RunResult := do
-  if libs.isEmpty then return .silent
-  let some ds := e.dynstr | throw (Run.badPrecondition "remove-needed" "missing .dynstr")
-  let some rows := e.dynamic | throw (Run.badPrecondition "remove-needed" "missing DYNAMIC")
+  let some rows := e.dynamic | throw (Run.badPrecondition "compact DYNAMIC" "missing table")
   let some sec := e.dynamicIdx.bind (e.sections[·]?)
-    | throw (Run.badPrecondition "remove-needed" "missing DYNAMIC")
-  let names := Std.HashSet.ofList libs
+    | throw (Run.badPrecondition "compact DYNAMIC" "missing section")
   let mut out := input
   let mut keep := 0
   let mut count := 0
@@ -128,10 +125,7 @@ def removeNeededMany (input : ByteArray) (e : ElfFile) (libs : List String) :
     let row := rows[i]
     if row.tag == .null then break
     count := i+1
-    if row.tag == .needed then
-      let some bytes := ds.lookup row.value.toNat
-        | throw (Run.badPrecondition "remove-needed" "invalid NEEDED name")
-      if (String.fromUTF8? bytes).any names.contains then continue
+    if ← drop row then continue
     if keep != i then
       let pos := sec.offset.val + keep * 16
       out := input.copySlice (sec.offset.val + i*16) out pos 16
@@ -142,6 +136,16 @@ def removeNeededMany (input : ByteArray) (e : ElfFile) (libs : List String) :
   if keep == count then return .silent
   let zeros : ByteArray := ⟨Array.replicate ((count - keep) * 16) 0⟩
   return .bytes (Encoder.splice out (sec.offset.val + keep * 16) zeros)
+
+def removeNeededMany (input : ByteArray) (e : ElfFile) (libs : List String) :
+    Except CliError RunResult := do
+  if libs.isEmpty then return .silent
+  let some ds := e.dynstr | throw (Run.badPrecondition "remove-needed" "missing .dynstr")
+  let names := Std.HashSet.ofList libs
+  compactDynamicRows input e fun row => do
+    if row.tag != .needed then return false
+    let some bytes := ds.lookup row.value.toNat | throw (Run.badPrecondition "remove-needed" "invalid NEEDED name")
+    return (String.fromUTF8? bytes).any names.contains
 
 /-- Each selected symbol updates its corresponding version word in place. -/
 def clearVersionsMany (input : ByteArray) (e : ElfFile) (names : List String) :

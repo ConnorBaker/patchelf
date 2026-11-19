@@ -103,4 +103,29 @@ int note_bytes(char *dst) { return dl_iterate_phdr(observe,dst); }
                 'assert lib.note_bytes(b)==1 and b.value==sys.argv[2].encode()',
                 out, marker.decode() if overlaps else ''], check=True)
             assert src.read_bytes()==b
+        if overlaps:
+            # The NOTE makes an in-place overwrite unsafe. Native patchelf's
+            # string-reference walk sees an *unshared* RUNPATH, independently
+            # of that NOTE, so a shorter request retains the distinct RPATH.
+            dual=bytearray(b)
+            shoff=struct.unpack_from('<Q',dual,40)[0]
+            stride,count=struct.unpack_from('<HH',dual,58)
+            sections=[struct.unpack_from('<IIQQQQIIQQ',dual,shoff+i*stride) for i in range(count)]
+            dyn=next(row for row in sections if row[1]==6)
+            rows=[(pos,*struct.unpack_from('<QQ',dual,pos)) for pos in range(dyn[4],dyn[4]+dyn[5],16)]
+            soname=next(value for _,tag,value in rows if tag==14)
+            end=next(pos for pos,tag,_ in rows if tag==0)
+            assert end+32<=dyn[4]+dyn[5]
+            struct.pack_into('<QQ',dual,end,15,soname)
+            src.write_bytes(dual)
+            subprocess.run([os.environ['PATCHELF_BIN'],'--set-rpath','/new','--output',out,src],check=True)
+            data=out.read_bytes()
+            assert observe(data)==(b'/new',marker)
+            _,newds,runpos,_=view(data)
+            runpos+=16
+            while struct.unpack_from('<Q',data,runpos)[0] not in (0,15):
+                runpos+=16
+            tag,rp=struct.unpack_from('<QQ',data,runpos)
+            assert tag==15 and data[newds[4]+rp:].split(b'\0',1)[0]==reuse.encode()
+
 PY

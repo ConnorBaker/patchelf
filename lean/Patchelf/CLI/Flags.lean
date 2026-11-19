@@ -4,6 +4,7 @@ public import Patchelf.CLI.FlagArgs
 public import Patchelf.CLI.Maps
 public import Patchelf.CLI.OldSections
 public import Patchelf.Elf.ClassView
+public import Patchelf.CLI.PathRows
 
 @[expose] public section
 
@@ -54,16 +55,12 @@ def flagStep (r : Except CliError RunResult) (edit : OldSections.Edit := .other)
       set { prev with bytes := restored, parsed, retained := some next }
     else set { prev with bytes := bs, parsed := pe }
 
-def flagDyn (opts : Options) (name : String)
-    (f : (v : ValidElfFile) → v.dynamic.isSome → ValidElfFile) : FlagRun Unit := do
-  flagStep (runDynOp opts name (← get).parsed.elf f)
-
 /-- A pre-existing PT_INTERP may span other sections before .interp. Bind the
 updated runtime segment to the same section used by the interpreter action. -/
 def flagInterpreter (opts : Options) (path : String) : FlagRun Unit := do
   let e := (← get).parsed.elf
   let tv ← IO.ofExcept <| (Adapter.ofElfFile e).mapError reprStr
-  let target := Adapter.toElfFile e (setInterpreter tv path)
+  let target := Adapter.applyInterp e (setInterpreter tv path).interp
   let phdrs := updatePhdrsAfterMove target.phdrs none 0 0 target.interpIdx none target.sections
   flagStep (.ok (.bytes (encodeWith opts.pageSize {target with phdrs})))
 
@@ -76,6 +73,14 @@ def flagDynStrings (e : ElfFile) (tag : DynTag) : IO (List ByteArray) := do
   (rows.toList.filter (·.tag == tag)).mapM fun row => do
     let some name := ds.lookup row.value.toNat | throw <| IO.userError "string table index out of bounds"
     return name
+
+def flagReplacePath (opts : Options) (path : String) : FlagRun Unit := do
+  let st ← get
+  let e := st.parsed.elf
+  if (e.dynamic.getD #[]).countP (·.isRpathish) > 1 then
+    flagStep (protectPathProgramReads st.bytes e (replaceMultiplePaths opts st.bytes e path)) .path
+  else
+    flagStep (replacePathResult opts st.bytes e path) .path
 
 def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
   let e := (← get).parsed.elf
@@ -95,7 +100,12 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
       if let some s := soname then
         if !s.isEmpty then flagLine s
     if let some s := a.value "--set-soname" then
-      if soname != some s.toUTF8 then flagDyn opts "setSoname" fun v h => modifySoname v .set s h
+      if soname != some s.toUTF8 then
+        let some ds := e.dynstr | throw <| IO.userError "cannot find section '.dynstr'"
+        let (pool, dest) := ds.append s
+        let i := finalTagIndex (e.dynamic.getD #[]) .soname
+        let st ← get
+        flagStep (putDynamicRow opts st.bytes st.parsed.elf i ⟨.soname, dest.toUInt64⟩ (some pool))
   if let some path := a.value "--set-interpreter" then
     if !path.isEmpty && (e.interp.bind Run.readInterpPath != some path.toUTF8) then
       if e.interp.isNone then throw <| IO.userError "cannot find section '.interp'"
@@ -132,16 +142,23 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
       flagStep (.ok (.bytes (Encoder.splice (← get).bytes pos stack.write)))
   if noPathData then pure ()
   else if a.has "--shrink-rpath" then
-    flagStep (← shrinkRpathResult opts (← get).bytes (← get).parsed (a.value "--allowed-rpath-prefixes")) .path
+    if let some bytes := oldPath then
+      let some old := String.fromUTF8? bytes | throw <| IO.userError "non-UTF-8 path cannot be shrunk"
+      let prefixes := (a.value "--allowed-rpath-prefixes").map splitColonDelimited |>.getD []
+      let path ← shrinkRpath old (Run.neededLibs current) current.header.machine prefixes
+      flagReplacePath opts path
   else if a.has "--remove-rpath" then
-    if oldPath.isSome then flagDyn opts "removeRpath" removeRpath
+    if oldPath.isSome then
+      let st ← get
+      flagStep (compactDynamicRows st.bytes st.parsed.elf (pure ·.isRpathish))
   else if let some arg := (a.value "--set-rpath").orElse fun _ => a.value "--add-rpath" then
-    let old := oldPath.bind String.fromUTF8? |>.getD ""
-    let path := if (a.value "--add-rpath").isSome && !old.isEmpty then old ++ ":" ++ arg else arg
+    let path ← if (a.value "--add-rpath").isSome then do
+      let some old := String.fromUTF8? (oldPath.getD {}) | throw <| IO.userError "non-UTF-8 path cannot be appended"
+      pure (if old.isEmpty then arg else old ++ ":" ++ arg)
+    else pure arg
     let convert := if opts.forceRpath then runpath.isSome else rpath.isSome && runpath.isNone
     if convert || (!path.isEmpty || oldPath.isSome) && oldPath != some path.toUTF8 then
-      let st ← get
-      flagStep (replacePathResult opts st.bytes st.parsed.elf path) .path
+      flagReplacePath opts path
   if a.has "--print-needed" then
     for lib in ← flagDynStrings (← get).parsed.elf .needed do flagLine lib
   let st ← get
@@ -150,8 +167,17 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
   flagStep (addNeededMany opts (← get).parsed.elf (a.strings "--add-needed"))
   let st ← get
   flagStep (clearVersionsMany st.bytes st.parsed.elf (a.strings "--clear-symbol-version")) .clearVersion
-  if a.has "--no-default-lib" then flagDyn opts "noDefaultLib" noDefaultLib
-  if a.has "--add-debug-tag" then flagDyn opts "addDebugTag" addDebugTag
+  if a.has "--no-default-lib" then
+    let st ← get
+    let rows := st.parsed.elf.dynamic.getD #[]
+    let i := rows.findIdx? (·.tag == .flags1)
+    let flags := (i.bind (rows[·]?)).map (·.value) |>.getD 0
+    if flags &&& DF_1_NODEFLIB == 0 then
+      flagStep (putDynamicRow opts st.bytes st.parsed.elf i ⟨.flags1, flags ||| DF_1_NODEFLIB⟩)
+  if a.has "--add-debug-tag" then
+    let st ← get
+    if !(st.parsed.elf.dynamic.getD #[]).any (·.tag == .debug) then
+      flagStep (putDynamicRow opts st.bytes st.parsed.elf none ⟨.debug, 0⟩)
   if a.has "--build-resolution-cache" then
     throw <| IO.userError "the Lean writer does not yet support --build-resolution-cache"
   if a.has "--rename-dynamic-symbols" then flagStep (renameMany opts (← get).parsed.elf a.renames) .rename
