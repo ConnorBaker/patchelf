@@ -1,0 +1,150 @@
+{
+  "unfiltered": {
+    "runs": 12,
+    "summary": [
+      {
+        "budget": 16842783,
+        "anchor": {
+          "median_seconds": 2.8699377339798957,
+          "exits": [
+            1,
+            1,
+            1
+          ],
+          "outputs": [
+            ""
+          ],
+          "errors": [
+            "uncaught exception: no admitted placement preserves retained dynamic strings\n"
+          ]
+        },
+        "fullpair": {
+          "median_seconds": 13.994515191065148,
+          "exits": [
+            1,
+            1,
+            1
+          ],
+          "outputs": [
+            ""
+          ],
+          "errors": [
+            "uncaught exception: no admitted placement preserves retained dynamic strings\n"
+          ]
+        },
+        "same_output_and_exit": true
+      },
+      {
+        "budget": 16842784,
+        "anchor": {
+          "median_seconds": 12.816784121096134,
+          "exits": [
+            0,
+            0,
+            0
+          ],
+          "outputs": [
+            "67229f6e1312052fa879a955f5edb5b67637ff271ab22a0e6ccb24455e0123e7"
+          ],
+          "errors": [
+            ""
+          ]
+        },
+        "fullpair": {
+          "median_seconds": 24.37132038595155,
+          "exits": [
+            0,
+            0,
+            0
+          ],
+          "outputs": [
+            "67229f6e1312052fa879a955f5edb5b67637ff271ab22a0e6ccb24455e0123e7"
+          ],
+          "errors": [
+            ""
+          ]
+        },
+        "same_output_and_exit": true
+      }
+    ],
+    "raw_report": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/root-extent-contract-review-u_j5uzh3/root-placement-yffr9wp1/source-choice-c48zgimj/root-gnu-retention-tk3d_so9/guarded-choice-oem873d0/section-count-dj4l07nd/root-final-qmg7asl6/independent-label-gbjrmivq/suffix-layout-tzar_yn9/derived-backing-obu3_6sa/integrated-rsmlc17l/observed-mkl4si4u/selector-source-w9fip43w/choice-success-qw70z5ea/byte-demand-choice-4j4a1leg/full-pair-search-sp77wopx/worst-performance-comparison.json",
+    "raw_sha256": "dcb61208e385ded7caca925ac833c504e7a9b807ba3bb2ec55e2d522bbc6b937"
+  },
+  "prefilter": {
+    "runs": 12,
+    "summary": [
+      {
+        "budget": 16842783,
+        "anchor": {
+          "median_seconds": 2.8698702940018848,
+          "exits": [
+            1,
+            1,
+            1
+          ],
+          "outputs": [
+            ""
+          ],
+          "errors": [
+            "uncaught exception: no admitted placement preserves retained dynamic strings\n"
+          ]
+        },
+        "prefilter": {
+          "median_seconds": 3.288256731000729,
+          "exits": [
+            1,
+            1,
+            1
+          ],
+          "outputs": [
+            ""
+          ],
+          "errors": [
+            "uncaught exception: no admitted placement preserves retained dynamic strings\n"
+          ]
+        },
+        "same_output_and_exit": true
+      },
+      {
+        "budget": 16842784,
+        "anchor": {
+          "median_seconds": 12.678915584925562,
+          "exits": [
+            0,
+            0,
+            0
+          ],
+          "outputs": [
+            "67229f6e1312052fa879a955f5edb5b67637ff271ab22a0e6ccb24455e0123e7"
+          ],
+          "errors": [
+            ""
+          ]
+        },
+        "prefilter": {
+          "median_seconds": 13.314037007978186,
+          "exits": [
+            0,
+            0,
+            0
+          ],
+          "outputs": [
+            "67229f6e1312052fa879a955f5edb5b67637ff271ab22a0e6ccb24455e0123e7"
+          ],
+          "errors": [
+            ""
+          ]
+        },
+        "same_output_and_exit": true
+      }
+    ],
+    "raw_report": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/root-extent-contract-review-u_j5uzh3/root-placement-yffr9wp1/source-choice-c48zgimj/root-gnu-retention-tk3d_so9/guarded-choice-oem873d0/section-count-dj4l07nd/root-final-qmg7asl6/independent-label-gbjrmivq/suffix-layout-tzar_yn9/derived-backing-obu3_6sa/integrated-rsmlc17l/observed-mkl4si4u/selector-source-w9fip43w/choice-success-qw70z5ea/byte-demand-choice-4j4a1leg/full-pair-search-sp77wopx/prefilter-pair-xf4yl4u0/worst-performance-comparison.json",
+    "raw_sha256": "646dac0b8008a63d79f8c51ebd501bba265c7cad059cfff834b61543779b22c1"
+  },
+  "measurement": "Three alternating public Lean interpreter runs per method and budget. Coarse wall time includes startup. Eight program headers; grid sizes 253 and 254. Runtime9254 before proof-only grid fusion.",
+  "physical_lines": {
+    "anchored": 162,
+    "all_pairs": 73,
+    "prefilter": 89
+  }
+}

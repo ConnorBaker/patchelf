@@ -1,0 +1,46 @@
+{
+  "source": {
+    "sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "size": 71216,
+    "path": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/adjacent-retained-source-bnva59sd/absent-path-no-spare-adjacent-retained.so"
+  },
+  "request": {
+    "mode": "RUNPATH",
+    "text": "/example"
+  },
+  "upstream": {
+    "binary_sha256": "6e39385c169104ed8781844a983bc5503ecf03e8ab206b86507785e71f61c5f8",
+    "commit": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "arguments": [
+      "--set-rpath",
+      "/example",
+      "--output",
+      "OUTPUT",
+      "INPUT"
+    ],
+    "reproduced_previous_bytes": true,
+    "sha256": "c353077056e10653993d3ee4b813007b9fc38a21b9858c826d616d9ffbd695e5",
+    "read": [
+      "source rows 25, program file size 416, program memory size 416, selected section size 416",
+      "paths [] -> [(29, [47, 101, 120, 97, 109, 112, 108, 101])], ordered remaining entries false, version needs true",
+      "same nonpath tag sequence true, lengths 25/25, differing (oldTag,newTag,oldScalar,newScalar) [(1879047925, (1879047925, (496, 198376))), (6, (6, (536, 198416)))]",
+      "selected DYNSYM offsets 536/132880, equal name sequences true, all-eligible GNU lookup equality true on 8 distinct names (1 nonempty source results)",
+      "page 4096, PHT Except.ok 64 / Except.ok 64, RX equal false",
+      "page 16384, PHT Except.ok 64 / Except.ok 64, RX equal false",
+      "page 65536, PHT Except.ok 64 / Except.ok 64, RX equal false"
+    ]
+  },
+  "qualified": {
+    "sha256": "2c292df6895e183723625e3d5622e5aab34df0a57d94269330a7c4ff087e655b",
+    "source_cached_output": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/root-extent-contract-review-u_j5uzh3/root-placement-yffr9wp1/source-choice-c48zgimj/root-gnu-retention-tk3d_so9/guarded-choice-oem873d0/section-count-dj4l07nd/root-final-qmg7asl6/independent-label-gbjrmivq/three-labels.elf",
+    "read": [
+      "source rows 25, program file size 416, program memory size 416, selected section size 416",
+      "paths [] -> [(29, [47, 101, 120, 97, 109, 112, 108, 101])], ordered remaining entries true, version needs true",
+      "same nonpath tag sequence true, lengths 25/25, differing (oldTag,newTag,oldScalar,newScalar) []",
+      "selected DYNSYM offsets 536/536, equal name sequences true, all-eligible GNU lookup equality true on 8 distinct names (1 nonempty source results)",
+      "page 4096, PHT Except.ok 64 / Except.ok 196608, RX equal false",
+      "page 16384, PHT Except.ok 64 / Except.ok 196608, RX equal false",
+      "page 65536, PHT Except.ok 64 / Except.ok 196608, RX equal false"
+    ]
+  }
+}
