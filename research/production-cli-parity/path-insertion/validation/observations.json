@@ -1,0 +1,29 @@
+{
+  "writer": "af8d54db24e33f31064078b4b36f68bcbe9c8b1cef63783164294e8c9813e75b",
+  "request": "$ORIGIN/lib",
+  "cases": {
+    "true": {
+      "source": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "emitted": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178",
+      "control": "70fe90588a709e6dca755cc724fc1cbda47005e9be4dbd1b9fad8c78c4653f19",
+      "good": "source=true binding=true sections=true programs=true validate=true strict=true outside=none\npool=6 dynamic=20 load=2 cut=17148 pos=17148 poolSize=621 growth=621 dynamicSize=448->464",
+      "bad": "source=true binding=false sections=true programs=false validate=false strict=false outside=some 6\npool=6 dynamic=20 load=2 cut=17148 pos=17148 poolSize=621 growth=621 dynamicSize=448->464",
+      "filesz_byte_offset": 208
+    },
+    "apt": {
+      "source": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "emitted": "72b3b8da052e5b595f34a478d185f534caa3d2d4e222f129d6d63857fb8bcadb",
+      "control": "1349dca27d5ce8838febdf0da9db5916422c12d9e421e5caee39f2630c761885",
+      "good": "source=true binding=true sections=true programs=true validate=true strict=true outside=none\npool=6 dynamic=21 load=2 cut=9761 pos=9761 poolSize=1715 growth=1715 dynamicSize=512->528",
+      "bad": "source=true binding=false sections=true programs=false validate=false strict=false outside=some 6\npool=6 dynamic=21 load=2 cut=9761 pos=9761 poolSize=1715 growth=1715 dynamicSize=512->528",
+      "filesz_byte_offset": 208
+    }
+  },
+  "missing_provider": {
+    "sha256": "e886cd6398b623a8871a05d0864543351b57e9bb42808f75b461b241c1b3e1ce",
+    "provider": "libpatchelf-validation-observer-absent-915e0821.so",
+    "verdict": "validate=true strict=true",
+    "exit": 127,
+    "loader_report": "error while loading shared libraries: libpatchelf-validation-observer-absent-915e0821.so: cannot open shared object file: No such file or directory"
+  }
+}
