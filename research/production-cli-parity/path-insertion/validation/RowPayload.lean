@@ -27,16 +27,18 @@ private theorem sameSlice (a b : ByteArray) (off len : Nat) (size : a.size = b.s
     simpa only [getElem?_pos a (off+k) ha, getElem?_pos b (off+k) hb, Option.some.injEq,
       Reader.readBytes, ByteArray.getElem_extract] using eq
 
-/-- Independent source disjointness for the full *declared* extent of a
-    file-backed section. The typed DYNAMIC array can be shorter than its
-    declaration. NOBITS, the moved pool and the edited table are exempt. -/
+/-- Use the available source bytes in a section's *declared* physical extent.
+    NOBITS, empty/absent backing, the moved pool and the edited table impose
+    no separation conditions. A decoded DYNAMIC array can be shorter than
+    its physical declaration. -/
 def sectionPayloadRoom (src : ByteArray) (h : ElfHeader) (g : Growth (sourceFile src h))
     (v : View) (p : PathPlacement) (payload : ByteArray) : Prop :=
   ∀ i : Fin (sourceFile src h).sections.size, i ≠ g.pool → i ≠ g.dynamic →
     let r := wireSection src h i
     r.type ≠ ShType.SHT_NOBITS →
-    let extent : Span := ⟨r.offset.val,r.size.val⟩
-    Apart extent ⟨p.off,payload.size⟩ ∧ ∀ a ∈ p.assignments v, Apart extent a.span
+    ∀ j, r.offset.val ≤ j → j < r.offset.val+r.size.val → j < src.size →
+      (j < p.off ∨ p.off+payload.size ≤ j) ∧
+      ∀ a ∈ p.assignments v, j < a.span.pos ∨ a.span.pos+a.span.len ≤ j
 
 /-- Field correspondence supplied separately by the typed SHT decoder proof.
     These are raw header projections, before parsing or validating output. -/
@@ -157,18 +159,15 @@ def original_payload_rows (src staged : ByteArray) (h : ElfHeader)
       · exact congrArg ByteSize.mk (by simpa only [if_neg pi] using headers.sizes i)
       · intro notBss
         have nb := fun e => notBss ((headers.kinds i).trans e)
-        obtain ⟨pc,sc⟩ := room i pi di nb
         have off := headers.offsets i
         have sz := headers.sizes i
         simp only [if_neg pi] at off sz
         rw [off,sz]
         apply sameSlice
         · exact (copy_size payload staged p.off copyFit).trans frame.1
-        · intro j lo hi _
-          have clear {span : Span} (apart : Apart ⟨(wireSection src h i).offset.val,(wireSection src h i).size.val⟩ span) :
-              j < span.pos ∨ span.pos+span.len ≤ j := by
-            unfold Apart at apart; simp only at apart; omega
-          exact (copy_frame payload staged p.off j copyFit (clear pc)).trans
-            (frame.2 j fun a ha => clear (sc a ha))
+        · intro j lo hi available
+          have inSrc : j < src.size := (copy_size payload staged p.off copyFit).trans frame.1 ▸ available
+          obtain ⟨pc,sc⟩ := room i pi di nb j lo hi inSrc
+          exact (copy_frame payload staged p.off j copyFit pc).trans (frame.2 j sc)
 
 end Patchelf.Research.ProductionInsertion
