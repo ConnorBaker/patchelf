@@ -1,0 +1,181 @@
+{
+  "production_parent": "3b5f6f9a8e90e8e9bf6d3dba2d345f8d0210ab2f",
+  "research_parent": "1237287086bad356560bf3f0149db5de312ce66b",
+  "isolated_candidate": "618d107474c5d7d2d92dde399260d02b2d6aad9e",
+  "lean_version": "4.29.1",
+  "sha256_class_module_before": "22c4b2dde32ebc17f506f9dca72eec718137ae2fb5d93a7b08cb17e2d9611c6f",
+  "sha256_class_module_after": "3571cc89c971fdc7d59b242e4a8475e96b278eebc8a55e6560ac3be2ea68c486",
+  "production_diff": {
+    "additions": 12,
+    "deletions": 8
+  },
+  "production_classplacement_c_bytes": {
+    "baseline": 424702,
+    "candidate": 422256
+  },
+  "exe_sha256": "1ca41ff3778245a5cbfb336dea41ec5e0dfd30ae67dd6470148c7af7589cd657",
+  "fresh_from_source_reverse": [
+    "Patchelf.CLI.Flags",
+    "Patchelf.Elf.ClassDynamicFlags",
+    "Patchelf.Elf.ClassNeeded",
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.ClassPlacement",
+    "Patchelf.Main"
+  ],
+  "class_regressions": {
+    "59-class-endian": 0,
+    "60-class-path-placement": 0,
+    "61-class-path-slot": 0
+  },
+  "source_cones_excluding_toolchain_and_external_packages": {
+    "Patchelf.Elf.ClassPlacement": {
+      "modules": 4,
+      "physical_lines": 1902,
+      "members": [
+        "Patchelf.Elf.Basic",
+        "Patchelf.Elf.ClassPlacement",
+        "Patchelf.Elf.ClassView",
+        "Patchelf.Elf.Layout"
+      ]
+    },
+    "Ordered": {
+      "modules": 5,
+      "physical_lines": 2186,
+      "members": [
+        "Ordered",
+        "Patchelf.Elf.Basic",
+        "Patchelf.Elf.ClassPlacement",
+        "Patchelf.Elf.ClassView",
+        "Patchelf.Elf.Layout"
+      ]
+    },
+    "Joined": {
+      "modules": 71,
+      "physical_lines": 23448,
+      "members": [
+        "Insertion",
+        "Joined",
+        "Ordered",
+        "Patchelf.CLI",
+        "Patchelf.CLI.FlagArgs",
+        "Patchelf.CLI.Flags",
+        "Patchelf.CLI.Maps",
+        "Patchelf.CLI.OldSections",
+        "Patchelf.CLI.PathRows",
+        "Patchelf.CLI.PathSharing",
+        "Patchelf.Elf.Adapter",
+        "Patchelf.Elf.AuxSections",
+        "Patchelf.Elf.Basic",
+        "Patchelf.Elf.ByteLevel",
+        "Patchelf.Elf.ClassDynamicFlags",
+        "Patchelf.Elf.ClassInterpRepair",
+        "Patchelf.Elf.ClassNeeded",
+        "Patchelf.Elf.ClassPathSlot",
+        "Patchelf.Elf.ClassPlacement",
+        "Patchelf.Elf.ClassView",
+        "Patchelf.Elf.Decode",
+        "Patchelf.Elf.DynamicLemmas",
+        "Patchelf.Elf.DynamicSection",
+        "Patchelf.Elf.ElfFile",
+        "Patchelf.Elf.Encoder",
+        "Patchelf.Elf.FileTrailer",
+        "Patchelf.Elf.GnuHashRebuild",
+        "Patchelf.Elf.GrowEOF",
+        "Patchelf.Elf.InterpSection",
+        "Patchelf.Elf.Layout",
+        "Patchelf.Elf.LayoutEngine",
+        "Patchelf.Elf.NeededReplacement",
+        "Patchelf.Elf.ObservableCombinators",
+        "Patchelf.Elf.Ops.AddDebugTag",
+        "Patchelf.Elf.Ops.AddNeeded",
+        "Patchelf.Elf.Ops.ClearSymbolVersion",
+        "Patchelf.Elf.Ops.Execstack",
+        "Patchelf.Elf.Ops.Interpreter",
+        "Patchelf.Elf.Ops.NoDefaultLib",
+        "Patchelf.Elf.Ops.OsAbi",
+        "Patchelf.Elf.Ops.RemoveNeeded",
+        "Patchelf.Elf.Ops.RemoveRPath",
+        "Patchelf.Elf.Ops.RenameDynamicSymbols",
+        "Patchelf.Elf.Ops.ReplacePath",
+        "Patchelf.Elf.Ops.Rpath",
+        "Patchelf.Elf.Ops.Soname",
+        "Patchelf.Elf.ParseHeader",
+        "Patchelf.Elf.Parser",
+        "Patchelf.Elf.PathProgramReads",
+        "Patchelf.Elf.PoolGrowth",
+        "Patchelf.Elf.ProgramReadRole",
+        "Patchelf.Elf.ProgramTablePlacement",
+        "Patchelf.Elf.Reader",
+        "Patchelf.Elf.RelocRemap",
+        "Patchelf.Elf.RelocateSymbols",
+        "Patchelf.Elf.RelocateSymbolsProofs",
+        "Patchelf.Elf.ResolutionCache",
+        "Patchelf.Elf.ResolutionCacheIO",
+        "Patchelf.Elf.SchemaDSL",
+        "Patchelf.Elf.Schemas",
+        "Patchelf.Elf.SectionOps",
+        "Patchelf.Elf.Serialize",
+        "Patchelf.Elf.Splice",
+        "Patchelf.Elf.StackPlacement",
+        "Patchelf.Elf.StringSection",
+        "Patchelf.Elf.SymbolSection",
+        "Patchelf.Elf.ValidElfFile",
+        "Patchelf.Elf.Validate",
+        "Patchelf.Elf.Writer",
+        "Patchelf.Log",
+        "PoolRead"
+      ]
+    },
+    "Controls": {
+      "modules": 6,
+      "physical_lines": 2217,
+      "members": [
+        "Controls",
+        "Ordered",
+        "Patchelf.Elf.Basic",
+        "Patchelf.Elf.ClassPlacement",
+        "Patchelf.Elf.ClassView",
+        "Patchelf.Elf.Layout"
+      ]
+    }
+  },
+  "new_lean_file_lines": {
+    "Controls.lean": 31,
+    "Ordered.lean": 284,
+    "Joined.lean": 90,
+    "Audit.lean": 16
+  },
+  "axiom_audit": {
+    "modules": [
+      "Ordered",
+      "Joined",
+      "Controls"
+    ],
+    "owned": 89,
+    "allowed": [
+      "propext",
+      "Quot.sound",
+      "Classical.choice"
+    ]
+  },
+  "normal_cli": {
+    "true": {
+      "source_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "request": "$ORIGIN/lib",
+      "output_sha256": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178",
+      "byte_identical_to_3b5f6f9": true
+    },
+    "apt": {
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request": "$ORIGIN/lib",
+      "output_sha256": "72b3b8da052e5b595f34a478d185f534caa3d2d4e222f129d6d63857fb8bcadb",
+      "byte_identical_to_3b5f6f9": true
+    },
+    "bluetooth-sendto": {
+      "source_sha256": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+      "request": "$ORIGIN/../lib",
+      "output_sha256": "87af47af307521c6270d8d551c3dc49ad4b7b4dd96fd82481b1d895b713d105e",
+      "byte_identical_to_3b5f6f9": true
+    }
+  }
+}

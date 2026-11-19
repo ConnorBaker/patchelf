@@ -1,0 +1,29 @@
+diff --git a/lean/Patchelf/Elf/ClassPlacement.lean b/lean/Patchelf/Elf/ClassPlacement.lean
+index e282001..61bc429 100644
+--- a/lean/Patchelf/Elf/ClassPlacement.lean
++++ b/lean/Patchelf/Elf/ClassPlacement.lean
+@@ -97,0 +98,5 @@ structure Move where
++/-- Apply assignments in declared order, retaining the first failed scalar write. -/
++def Format.putFields (f : Format) (bs : ByteArray) (schema : Schema) (base : Nat)
++    (fields : List (Slot × Nat)) : Except String ByteArray :=
++  fields.foldlM (fun out (slot,value) => f.put out schema base slot value) bs
++
+@@ -282,2 +287,2 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
+-    for (slot,value) in [(Slot.offset,m.file.pos),(.address,m.addr),(.fileSize,m.file.len)] do
+-      target ← f.put target f.sectionTable (v.shBase m.index) slot value
++    target ← f.putFields target f.sectionTable (v.shBase m.index)
++      [(.offset,m.file.pos),(.address,m.addr),(.fileSize,m.file.len)]
+@@ -286,3 +291,3 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
+-      for (slot,value) in [(Slot.offset,m.file.pos),(.address,m.addr),(.physicalAddress,if prog pi .physicalAddress == 0 then 0 else m.addr),
+-                          (.fileSize,m.file.len),(.memorySize,m.file.len)] do
+-        target ← f.put target f.program (v.phBase pi) slot value
++      target ← f.putFields target f.program (v.phBase pi)
++        [(.offset,m.file.pos),(.address,m.addr),(.physicalAddress,if prog pi .physicalAddress == 0 then 0 else m.addr),
++         (.fileSize,m.file.len),(.memorySize,m.file.len)]
+@@ -290 +295 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
+-  for slot in [Slot.fileSize,.memorySize] do target ← f.put target f.program (v.phBase load) slot loadSize
++  target ← f.putFields target f.program (v.phBase load) [(.fileSize,loadSize),(.memorySize,loadSize)]
+@@ -300,2 +305 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
+-  target ← f.put target f.dynamic (base (if prepend then 0 else stop)) .tag tag
+-  target ← f.put target f.dynamic (base (if prepend then 0 else stop)) .value pool.file.len
++  target ← f.putFields target f.dynamic (base (if prepend then 0 else stop)) [(.tag,tag),(.value,pool.file.len)]
