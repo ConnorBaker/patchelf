@@ -296,6 +296,10 @@ def DynTag.encode : DynTag → Int64
   | .debug     => 21
   | .raw t _   => t
 
+/-- A raw dynamic tag whose value denotes the start of a section of known type. -/
+def DynTag.rawAddressSection? (code : Int64) : Option Layout.ShType :=
+  if code == 0x6ffffffc then some Layout.ShType.SHT_GNU_VERDEF else none
+
 /-- Does this tag's `value` field carry a virtual address (vs. an
     offset, size, flag, or count)? The layout engine's
     `rewriteDynamicAddresses` pass must update these tags when their
@@ -303,6 +307,7 @@ def DynTag.encode : DynTag → Int64
 def DynTag.isAddressTag : DynTag → Bool
   | .strtab | .symtab | .hash | .rela | .rel | .jmprel
   | .versym | .verneed | .gnuHash => true
+  | .raw code _ => (DynTag.rawAddressSection? code).isSome
   | _ => false
 
 /-- On-disk round-trip for `d_tag`: reading then re-writing preserves the

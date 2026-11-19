@@ -1090,7 +1090,7 @@ def growEOF (e : ElfFile) : ElfFile := growEOFWith none e
 
     When sections move (typical after `growEOF`), the `.dynamic` table's
     `DT_STRTAB`, `DT_SYMTAB`, `DT_HASH`, `DT_GNU_HASH`, `DT_VERNEED`,
-    `DT_VERSYM`, `DT_JMPREL`, `DT_REL`, `DT_RELA` tags must be rewritten
+    `DT_VERDEF`, `DT_VERSYM`, `DT_JMPREL`, `DT_REL`, `DT_RELA` tags must be rewritten
     to point at the new section addresses.  This is the analogue of
     C++ `rewriteHeaders`'s DT_* update block (patchelf.cc:1244-1318).
 
@@ -1122,6 +1122,12 @@ def addrTagTarget (e : ElfFile) (tag : DynTag) : Option Nat :=
   | DynTag.gnuHash => sectionAddr? e e.gnuHashIdx
   | DynTag.verneed => sectionAddr? e e.verneedIdx
   | DynTag.versym  => sectionAddr? e e.versymIdx
+  | .raw code _ => do
+      let ty ← DynTag.rawAddressSection? code
+      -- Only an allocated, unambiguous definition table identifies a runtime target.
+      let [target] := e.sections.toList.filter (fun sec => sec.type == ty && sec.flags &&& ElfFile.SHF_ALLOC != 0)
+        | none
+      return target.addr.val
   -- DT_JMPREL / DT_REL / DT_RELA: lookup by name (multiple candidate sections).
   | DynTag.jmprel =>
       match findSectionByName e ".rela.plt" with

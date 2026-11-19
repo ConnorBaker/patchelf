@@ -232,6 +232,8 @@ def SHT_REL      : ShType := ⟨9⟩
 def SHT_DYNSYM   : ShType := ⟨11⟩
 /-- `.gnu.hash` (GNU-specific). -/
 def SHT_GNU_HASH   : ShType := ⟨0x6ffffff6⟩
+/-- GNU version definitions advertised by DT_VERDEF. -/
+def SHT_GNU_VERDEF : ShType := ⟨0x6ffffffd⟩
 /-- `.gnu.version_r` (verneed table). -/
 def SHT_GNU_VERNEED : ShType := ⟨0x6ffffffe⟩
 /-- `.gnu.version` (symbol versioning table, `versym`). -/
