@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 
@@ -15,6 +16,41 @@ FIXTURES = ("main-no-pie", "main-no-pie-rpath", "many-syms-no-pie", "notes-after
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def observe_strip_inputs(args, work, env):
+    """Continue through GNU strip when its script's intermediate layout assumption differs."""
+    stages = work / "strip-guests"
+    stages.mkdir()
+    def guest_result(path):
+        guest = subprocess.run([args.qemu, "-L", args.sysroot, "-E",
+                                f"LD_LIBRARY_PATH={args.fixture_dir.resolve()}", path],
+                               env=env, capture_output=True, timeout=30)
+        return dict(guest_status=guest.returncode, guest_stdout=guest.stdout.decode(errors="replace"),
+                    guest_stderr=guest.stderr.decode(errors="replace"))
+
+    original = work / "main-no-pie-rpath"
+    observations = [dict(stage="source", input=digest(original), **guest_result(original))]
+    for page, size in ((8192, 1600), (65536, 16000)):
+        steps = (
+            ("first", [args.exe, "--page-size", str(page), "--set-rpath", "0" * 800]),
+            ("strip", [args.strip]),
+            ("second", [args.exe, "--set-rpath", "0" * size]),
+        )
+        source = original
+        for name, command in steps:
+            target = stages / f"{page}-{name}"
+            # Run each ordinary tool in-place on a separate copy of the last output.
+            shutil.copy2(source, target)
+            edit = subprocess.run([*command, target], env=env, capture_output=True)
+            result = dict(page_size=page, stage=name, input=digest(source), status=edit.returncode,
+                          stderr=edit.stderr.decode(errors="replace"), output=digest(target))
+            observations.append(result)
+            if edit.returncode:
+                break
+            result.update(guest_result(target))
+            source = target
+    return observations
 
 
 def main():
@@ -65,10 +101,11 @@ def main():
         rows.append(dict(name=name, status=result.returncode, upstream_script=hashlib.sha256(src).hexdigest(),
                          guest_script=digest(script), output=digest(target) if target.is_file() else None))
         print(name, result.returncode, flush=True)
+    guests = observe_strip_inputs(args, work, env)
     if any(digest(work / name) != hash_value for name, hash_value in sources.items()):
         raise ValueError("A source fixture changed")
     report = dict(upstream=UPSTREAM, executable=digest(args.exe), qemu=digest(args.qemu),
-                  strip=digest(args.strip), fixtures=sources, cases=rows)
+                  strip=digest(args.strip), fixtures=sources, cases=rows, strip_guests=guests)
     (out / "results.json").write_text(json.dumps(report, indent=2) + "\n")
 
 

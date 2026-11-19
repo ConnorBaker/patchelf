@@ -77,3 +77,5 @@ python3 "$REPLAY_DIR/replay-x86-layout.py" --repo "$REPO" --fixture-dir "$PWD/te
   --exe "$PATCHELF" --qemu "$QEMU_X86_64" --sysroot "$TARGET_SYSROOT" \
   --strip "$TARGET_STRIP" --output "$FRESH_OUTPUT"
 ```
+
+The guest runner also performs both strip sequences on immutable stage inputs, even if an intermediate layout assertion terminated the corresponding upstream script. Its report records actual guest output for the source and all six emitted files, with the input, output and utility digests. [Continued strip results](x86-layout-e5397ed.json)
