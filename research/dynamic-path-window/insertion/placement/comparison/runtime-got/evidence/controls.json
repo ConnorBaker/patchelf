@@ -1,0 +1,50 @@
+[
+  {
+    "case": "absent",
+    "input": "/tmp/patchelf-runtime-got-vicjbv1c/absent.elf",
+    "sha256": "1bb7e7049dc16db38a4a3e11800cec66b3a6caf12599d354f874359bbb3ff9a4",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "--run",
+      "/tmp/patchelf-runtime-got-vicjbv1c/RuntimeGOTMain-jg1afbbh/RuntimeGOTMain.lean",
+      "/tmp/patchelf-runtime-got-vicjbv1c/absent.elf"
+    ],
+    "exit": 0,
+    "stdout": "input=/tmp/patchelf-runtime-got-vicjbv1c/absent.elf;size=67792;dynamic=[(130144, (64608, 512))];rows=27;pltgot=none\n",
+    "stderr": ""
+  },
+  {
+    "case": "duplicate",
+    "input": "/tmp/patchelf-runtime-got-vicjbv1c/duplicate.elf",
+    "sha256": "a67094d02b2b12a2373fbb5feb08c58d27391879bad8996714a9a28bfe08430e",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "--run",
+      "/tmp/patchelf-runtime-got-vicjbv1c/RuntimeGOTMain-jg1afbbh/RuntimeGOTMain.lean",
+      "/tmp/patchelf-runtime-got-vicjbv1c/duplicate.elf"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: ambiguous runtime dynamic selector\n"
+  },
+  {
+    "case": "unmapped",
+    "input": "/tmp/patchelf-runtime-got-vicjbv1c/unmapped.elf",
+    "sha256": "0c765b2c5c6fb4ebaa9e5fa999bdd2ce2dbb7f2c3f420dcc8aa28563377f676c",
+    "command": [
+      "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "--run",
+      "/tmp/patchelf-runtime-got-vicjbv1c/RuntimeGOTMain-jg1afbbh/RuntimeGOTMain.lean",
+      "/tmp/patchelf-runtime-got-vicjbv1c/unmapped.elf"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: virtual range has no unique file-backed LOAD mapping\n"
+  }
+]
