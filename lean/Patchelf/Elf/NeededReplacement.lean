@@ -17,7 +17,7 @@ private structure OutputPool where
   invalidateCache : Bool := false
 
 private def replaceRef (names : Names) (source : StringTable) (offset : Nat)
-    (pool : OutputPool) (allowSuffix : Bool) : Except String (Nat × OutputPool) := do
+    (pool : OutputPool) (allowSuffix : Bool) (reuseExisting : Bool) : Except String (Nat × OutputPool) := do
   let some bytes := source.lookup offset
     | throw ("invalid string reference")
   let some old := String.fromUTF8? bytes | return (offset, pool)
@@ -27,11 +27,14 @@ private def replaceRef (names : Names) (source : StringTable) (offset : Nat)
   if let some dest := pool.added[target]? then return (dest, pool)
   if allowSuffix && old.endsWith target then
     return (offset + bytes.size - target.toUTF8.size, pool)
+  if reuseExisting then
+    if let some dest := pool.table.findOffsetOf target.toUTF8 then
+      return (dest, {pool with invalidateCache := true})
   let (table, dest) := pool.table.append target
   return (dest, {pool with table, added := pool.added.insert target dest, invalidateCache := true})
 
 private def replaceVersions (names : Names) (e : ElfFile) (count dsIdx : Nat)
-    (ds : StringTable) (pool : OutputPool) : Except String (ElfFile × OutputPool) := do
+    (ds : StringTable) (pool : OutputPool) (reuseExisting : Bool) : Except String (ElfFile × OutputPool) := do
   if count == 0 then return (e, pool)
   let some i := e.verneedIdx | throw ("missing version needs")
   let some sec := e.sections[i]? | throw ("missing version needs")
@@ -46,7 +49,7 @@ private def replaceVersions (names : Names) (e : ElfFile) (count dsIdx : Nat)
   for _ in [:count] do
     if pos + 16 > raw.size then throw ("truncated version need")
     let old := Reader.readU32 raw (pos + 4)
-    let (dest, next) ← replaceRef names (if shared then ds else source) old.toNat strings false
+    let (dest, next) ← replaceRef names (if shared then ds else source) old.toNat strings false reuseExisting
     strings := next
     if dest != old.toNat then
       if dest ≥ UInt32.size then throw ("version string offset overflow")
@@ -63,7 +66,7 @@ private def replaceVersions (names : Names) (e : ElfFile) (count dsIdx : Nat)
 
 /-- Resolve DT_NEEDED and version-need filenames against their original, linked pools.
     A chain or cycle in the requested map is a single substitution at each occurrence. -/
-def plan (e : ElfFile) (pairs : List (String × String)) :
+def plan (e : ElfFile) (pairs : List (String × String)) (reuseExisting : Bool := false) :
     Except String (Option ElfFile × Bool) := do
   if pairs.isEmpty then return (none, false)
   let some i := e.dynamicIdx | throw ("missing dynamic section")
@@ -79,10 +82,10 @@ def plan (e : ElfFile) (pairs : List (String × String)) :
     if row.tag == .null then break
     if row.tag.encode == 0x6fffffff then count := row.value.toNat
     if row.tag == .needed then
-      let (dest, next) ← replaceRef names ds row.value.toNat pool true
+      let (dest, next) ← replaceRef names ds row.value.toNat pool true reuseExisting
       pool := next
       out := out.set! k {row with value := dest.toUInt64}
-  let (e, finalPool) ← replaceVersions names (e.updateSectionContent i (.dynamic out)) count dsIdx ds pool
+  let (e, finalPool) ← replaceVersions names (e.updateSectionContent i (.dynamic out)) count dsIdx ds pool reuseExisting
   if !finalPool.changed then return (none, false)
   let e := e.updateSectionContent dsIdx (.strtab finalPool.table)
   return (some e, finalPool.invalidateCache)

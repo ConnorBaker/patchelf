@@ -533,12 +533,12 @@ def runRemoveNeeded (p : Parsed) : IO UInt32 :=
 def runReplaceNeeded (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure do
     let pairs := [(p.positionalArg! "old" |>.as! String, p.positionalArg! "new" |>.as! String)]
-    let (target, invalidate) ← (Patchelf.Elf.NeededReplacement.plan pe.elf pairs).mapError
+    let (target, invalidate) ← (Patchelf.Elf.NeededReplacement.plan pe.elf pairs true).mapError
       (Run.badPrecondition "replace-needed")
     let some target := target | return .bytes input
     let (cleaned, parsed) ← sourceAfterCacheInvalidation invalidate input pe
     if cleaned == input then return .bytes (Patchelf.Elf.encodeEditWith opts.pageSize pe.elf target)
-    let (target, _) ← (Patchelf.Elf.NeededReplacement.plan parsed.elf pairs).mapError
+    let (target, _) ← (Patchelf.Elf.NeededReplacement.plan parsed.elf pairs true).mapError
       (Run.badPrecondition "replace-needed")
     let some target := target | throw (Run.badPrecondition "replace-needed" "cache invalidation changed replacement applicability")
     return .bytes (Patchelf.Elf.encodeEditWith opts.pageSize parsed.elf target)
