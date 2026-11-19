@@ -1,0 +1,72 @@
+{
+  "hardware": {
+    "uname": [
+      "Linux",
+      "spark-ee4c",
+      "7.0.0-1025-nvidia",
+      "#26~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov  3 19:27:25 UTC 2",
+      "aarch64"
+    ],
+    "cpu_count": 20
+  },
+  "request": {
+    "mode": "runpath",
+    "bytes_hex": "7878787878787878"
+  },
+  "parent_manifest_sha256": "aada594aa45181600b6f709ec83dae6eb2cb4bc86ce9c3e1fffdcb41a11a4aa6",
+  "instrumentation_sha256": "d43168f76da20301f817a20adf454b958e511b28906975f97c682d42e6edc7d0",
+  "cases": [
+    {
+      "role": "Nix-package-manager-ELF",
+      "source": "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+      "sha256": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+      "size": 8288104,
+      "command": [
+        "/usr/bin/time",
+        "-f",
+        "elapsed=%e user=%U system=%S maxrss_kb=%M",
+        "-o",
+        "/tmp/patchelf-qualifier-timing-uzkqry59/Nix-package-manager-ELF.resources",
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-qualifier-timing-uzkqry59/StagedQualifier.lean",
+        "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix"
+      ],
+      "status": "timeout-process-group-killed",
+      "exit": -9,
+      "elapsed_seconds": 75.00218264292926,
+      "stdout": "END readBinFile ms=25 bytes=8288104\nEND Buffer.ofByteArray ms=0 size=8288104 first=127\nBEGIN runtimeHeader\nEND runtimeHeader ms=3 ok\nBEGIN readPrograms\nEND readPrograms ms=16 ok\nprograms=12 sections=42\nBEGIN SharedDynamicFormat.decode\nEND SharedDynamicFormat.decode ms=23 ok\ndynamicRows=39 poolSize=196855\nBEGIN opaqueRanges\nEND opaqueRanges ms=1 ok\nretained=2\nBEGIN decodeOwnedWith\nEND decodeOwnedWith ms=43 ok\nsectionRows=42\nBEGIN checkLayout\nEND checkLayout ms=0 ok\nBEGIN selectFamily.need\nEND selectFamily.need ms=0 ok\nBEGIN decodeBoth.need\nEND decodeBoth.need ms=48 ok\nversionNeeds=4\nBEGIN SharedDocument.decode.full\nEND SharedDocument.decode.full ms=291 ok\nBEGIN SelectedHash.capture\n",
+      "stderr": "",
+      "resources": ""
+    },
+    {
+      "role": "Nix-package-manager-utility-DSO",
+      "source": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib/libnixutil.so.2.36.0",
+      "sha256": "b936d5248ab7f9fd4fe3fad96e679c05d5900fc6f98f7ac22339ece62b9578bc",
+      "size": 4239240,
+      "command": [
+        "/usr/bin/time",
+        "-f",
+        "elapsed=%e user=%U system=%S maxrss_kb=%M",
+        "-o",
+        "/tmp/patchelf-qualifier-timing-uzkqry59/Nix-package-manager-utility-DSO.resources",
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-qualifier-timing-uzkqry59/StagedQualifier.lean",
+        "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib/libnixutil.so.2.36.0"
+      ],
+      "status": "timeout-process-group-killed",
+      "exit": -9,
+      "elapsed_seconds": 75.03797152603511,
+      "stdout": "END readBinFile ms=62 bytes=4239240\nEND Buffer.ofByteArray ms=1 size=4239240 first=127\nBEGIN runtimeHeader\nEND runtimeHeader ms=2 ok\nBEGIN readPrograms\nEND readPrograms ms=6 ok\nprograms=10 sections=40\nBEGIN SharedDynamicFormat.decode\nEND SharedDynamicFormat.decode ms=11 ok\ndynamicRows=41 poolSize=155785\nBEGIN opaqueRanges\nEND opaqueRanges ms=0 ok\nretained=2\nBEGIN decodeOwnedWith\nEND decodeOwnedWith ms=33 ok\nsectionRows=40\nBEGIN checkLayout\nEND checkLayout ms=0 ok\nBEGIN selectFamily.need\nEND selectFamily.need ms=1 ok\nBEGIN decodeBoth.need\nEND decodeBoth.need ms=58 ok\nversionNeeds=6\nBEGIN SharedDocument.decode.full\nEND SharedDocument.decode.full ms=133 ok\nBEGIN SelectedHash.capture\n",
+      "stderr": "",
+      "resources": ""
+    }
+  ]
+}

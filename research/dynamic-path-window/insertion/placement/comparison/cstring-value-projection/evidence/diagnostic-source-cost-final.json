@@ -1,0 +1,120 @@
+{
+  "lean_sources": [
+    {
+      "file": "/tmp/patchelf-qualifier-timing-uzkqry59/StagedQualifier.lean",
+      "sha256": "d43168f76da20301f817a20adf454b958e511b28906975f97c682d42e6edc7d0",
+      "physical": 55,
+      "nonblank": 54,
+      "role": "Owner-audited timing/control source, outside actual optimized qualifier source cone; no retirement credit."
+    },
+    {
+      "file": "/tmp/patchelf-qualifier-timing-uzkqry59/StagedHash.lean",
+      "sha256": "e19904d05d7f79440441136d4f603f7a7930c591eb9b51999f4af8f5afc4506c",
+      "physical": 62,
+      "nonblank": 61,
+      "role": "Owner-audited timing/control source, outside actual optimized qualifier source cone; no retirement credit."
+    },
+    {
+      "file": "/tmp/patchelf-qualifier-timing-uzkqry59/SymbolReadBench.lean",
+      "sha256": "5c607622b4e4b0cfea3810c6148bfcf54206b30d4ed2c1905e39f16ec9900d73",
+      "physical": 29,
+      "nonblank": 28,
+      "role": "Owner-audited timing/control source, outside actual optimized qualifier source cone; no retirement credit."
+    },
+    {
+      "file": "/tmp/patchelf-qualifier-timing-uzkqry59/CStringFusedReader-eytj0_k0/CStringFusedReader.lean",
+      "sha256": "f9b0ae1360582aef9d101b3462dd711478cf1f08592d65b4b72d79b351c8e983",
+      "physical": 68,
+      "nonblank": 57,
+      "role": "Owner-audited timing/control source, outside actual optimized qualifier source cone; no retirement credit."
+    },
+    {
+      "file": "/tmp/patchelf-qualifier-timing-uzkqry59/optimized-probes/StagedHashOptimized-gymz8myl/StagedHashOptimized.lean",
+      "sha256": "0cbbeb396f712715ec1a52d19bffda0d9b603ae2d2ed0595f54fb5ec6bd17170",
+      "physical": 62,
+      "nonblank": 61,
+      "role": "Actual optimized phase instrumentation, not logical optimization or public caller"
+    }
+  ],
+  "python_support": [
+    {
+      "file": "/tmp/patchelf-qualifier-timing-uzkqry59/source-reverse.py",
+      "sha256": "2c3ba6881759b8868ed0181b30d61ea3efda5a2a204f65f7d8a2bbe1e9c4697c",
+      "physical": 106,
+      "nonblank": 106,
+      "role": "copied existing build support, not newly authored"
+    },
+    {
+      "file": "/tmp/patchelf-qualifier-timing-uzkqry59/run-stages.py",
+      "sha256": "e7dfb4089e6356a7ee2eb38f6f75e42dcbf0230247523ffd936544209ee6efc0",
+      "physical": 10,
+      "nonblank": 10,
+      "role": "new private diagnostic/orchestration support, not operation source"
+    },
+    {
+      "file": "/tmp/patchelf-qualifier-timing-uzkqry59/watch-monotone.py",
+      "sha256": "86ba5de18abb666ef5ef990d8461008c3cf4deed725b875b61f5ab00b8ec1d8f",
+      "physical": 14,
+      "nonblank": 14,
+      "role": "new private diagnostic/orchestration support, not operation source"
+    },
+    {
+      "file": "/tmp/patchelf-qualifier-timing-uzkqry59/run-hash.py",
+      "sha256": "0591a75c4a333bb35c0dd86b87285fb4e165349f020b88f84e3454da373fae9d",
+      "physical": 10,
+      "nonblank": 10,
+      "role": "new private diagnostic/orchestration support, not operation source"
+    },
+    {
+      "file": "/tmp/patchelf-qualifier-timing-uzkqry59/after-build.py",
+      "sha256": "f80a337ef90f0e6bd80ee1f63cedc981103adfe32001f24561a6a35a21e11c4e",
+      "physical": 41,
+      "nonblank": 41,
+      "role": "new private diagnostic/orchestration support, not operation source"
+    },
+    {
+      "file": "/tmp/patchelf-qualifier-timing-uzkqry59/assemble-optimized.py",
+      "sha256": "af4ff45b7a1f45b9b35a798f4d2b030c5177d029852e6a8161e579bd382083c9",
+      "physical": 15,
+      "nonblank": 15,
+      "role": "new private diagnostic/orchestration support, not operation source"
+    },
+    {
+      "file": "/tmp/patchelf-qualifier-timing-uzkqry59/run-bench.py",
+      "sha256": "f7ea5474a2d17cbdfaae1b5679c7b54c126fc6f69e185539b9e6f92d03c986e8",
+      "physical": 16,
+      "nonblank": 16,
+      "role": "new private diagnostic/orchestration support, not operation source"
+    },
+    {
+      "file": "/tmp/patchelf-qualifier-timing-uzkqry59/root-build.py",
+      "sha256": "4f7d65086dc069d8e0052ad9c2985d3965bf69e8b4273ecb99f622f3b98171ec",
+      "physical": 13,
+      "nonblank": 13,
+      "role": "copied existing build support, not newly authored"
+    },
+    {
+      "file": "/tmp/patchelf-qualifier-timing-uzkqry59/positive-regression.py",
+      "sha256": "d0502a65d03929b5afcd1ed0e18ea272865ef9ee7846a3f92e9257589a09c3f4",
+      "physical": 10,
+      "nonblank": 10,
+      "role": "new private diagnostic/orchestration support, not operation source"
+    },
+    {
+      "file": "/tmp/patchelf-qualifier-timing-uzkqry59/run-optimized-phases.py",
+      "sha256": "050319ba7b96ffea2d8ddc70caf6b546b7a2b3346f96086d790a7bb8e677ef8f",
+      "physical": 10,
+      "nonblank": 10,
+      "role": "new private diagnostic/orchestration support, not operation source"
+    }
+  ],
+  "scope": "Distinct selected diagnostic source snapshots; historical failed attempts remain in unique directories, not counted as live retirement. Optimizer net is separately generated optimization-source-cost.json.",
+  "lean_sources_totals": {
+    "physical": 276,
+    "nonblank": 261
+  },
+  "python_support_totals": {
+    "physical": 245,
+    "nonblank": 245
+  }
+}

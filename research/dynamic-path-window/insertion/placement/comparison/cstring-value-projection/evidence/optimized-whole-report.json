@@ -1,0 +1,52 @@
+{
+  "status": "complete",
+  "manifest_sha256": "ab329c25ea3040f6cac32021676676766cc02d1bd9a46646f8d639f67be00f52",
+  "source_module_sha256": "bf189c42f73c82258b65bfe58413033ef2688f2feb1c1288672f15536a899205",
+  "mode": "same unchanged actual UsefulWitnessMain source; optimized compiled reader closure; original read-only fixtures; runpath xxxxxxxx",
+  "cases": [
+    {
+      "role": "Nix-package-manager-ELF",
+      "source": "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+      "sha256": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+      "status": "admission-result",
+      "exit": 0,
+      "wall_seconds": 7.827256456017494,
+      "user_seconds": 1.734195,
+      "system_seconds": 1.6484480000000001,
+      "peak_rss_kb": 1285824,
+      "stdout": "Nix-package-manager-ELF\terror:RW selection\n",
+      "stderr": "",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/UsefulWitnessMain.lean",
+        "/tmp/patchelf-qualifier-timing-uzkqry59/Nix-package-manager-ELF-optimized.tsv"
+      ]
+    },
+    {
+      "role": "Nix-package-manager-utility-DSO",
+      "source": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib/libnixutil.so.2.36.0",
+      "sha256": "b936d5248ab7f9fd4fe3fad96e679c05d5900fc6f98f7ac22339ece62b9578bc",
+      "status": "admission-result",
+      "exit": 0,
+      "wall_seconds": 10.664952567080036,
+      "user_seconds": 1.827789,
+      "system_seconds": 1.048272,
+      "peak_rss_kb": 1277428,
+      "stdout": "Nix-package-manager-utility-DSO\terror:RW selection\n",
+      "stderr": "",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/UsefulWitnessMain.lean",
+        "/tmp/patchelf-qualifier-timing-uzkqry59/Nix-package-manager-utility-DSO-optimized.tsv"
+      ]
+    }
+  ]
+}

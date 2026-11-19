@@ -1,0 +1,72 @@
+{
+  "hardware": {
+    "uname": [
+      "Linux",
+      "spark-ee4c",
+      "7.0.0-1025-nvidia",
+      "#26~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov  3 19:27:25 UTC 2",
+      "aarch64"
+    ],
+    "cpu_count": 20
+  },
+  "request": {
+    "mode": "runpath",
+    "bytes_hex": "7878787878787878"
+  },
+  "parent_manifest_sha256": "aada594aa45181600b6f709ec83dae6eb2cb4bc86ce9c3e1fffdcb41a11a4aa6",
+  "instrumentation_sha256": "0cbbeb396f712715ec1a52d19bffda0d9b603ae2d2ed0595f54fb5ec6bd17170",
+  "cases": [
+    {
+      "role": "optimized-stage-Nix-package-manager-ELF",
+      "source": "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+      "sha256": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+      "size": 8288104,
+      "command": [
+        "/usr/bin/time",
+        "-f",
+        "elapsed=%e user=%U system=%S maxrss_kb=%M",
+        "-o",
+        "/tmp/patchelf-qualifier-timing-uzkqry59/optimized-stage-Nix-package-manager-ELF.resources",
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-qualifier-timing-uzkqry59/optimized-probes/StagedHashOptimized.lean",
+        "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix"
+      ],
+      "status": "completed",
+      "exit": 1,
+      "elapsed_seconds": 14.588883517077193,
+      "stdout": "END readBinFile ms=73 bytes=8288104\nEND Buffer.ofByteArray ms=0 size=8288104 first=127\nBEGIN runtimeHeader\nEND runtimeHeader ms=9 ok\nBEGIN readPrograms\nEND readPrograms ms=21 ok\nprograms=12 sections=42\nBEGIN SharedDynamicFormat.decode\nEND SharedDynamicFormat.decode ms=16 ok\ndynamicRows=39 poolSize=196855\nBEGIN opaqueRanges\nEND opaqueRanges ms=0 ok\nretained=2\nBEGIN decodeOwnedWith\nEND decodeOwnedWith ms=68 ok\nsectionRows=42\nBEGIN checkLayout\nEND checkLayout ms=0 ok\nBEGIN selectFamily.need\nEND selectFamily.need ms=1 ok\nBEGIN decodeBoth.need\nEND decodeBoth.need ms=27 ok\nversionNeeds=4\nBEGIN SharedDocument.decode.full\nEND SharedDocument.decode.full ms=578 ok\nBEGIN hash.poolStart\nEND hash.poolStart ms=0 ok\nBEGIN hash.SelectedSymbols.select\nEND hash.SelectedSymbols.select ms=0 ok\nsymbolCount=2713 symbolOffset=856\nBEGIN hash.readCells\nEND hash.readCells ms=456 ok\nsymbolCells=2713\nBEGIN hash.readSysV\nEND hash.readSysV ms=0 ok\nBEGIN hash.readGNU\nEND hash.readGNU ms=188 ok\nBEGIN SelectedHash.capture\nEND SelectedHash.capture ms=454 ok\nsymbolCells=2713\nBEGIN SelectedVersionDefinitions.capture\nEND SelectedVersionDefinitions.capture ms=1 ok\ndefinitions=0\nBEGIN readBoundary.full\nEND readBoundary.full ms=1354 ok\nBEGIN qualifiedSites\nEND qualifiedSites ms=6024 error=stale source GOT0\n",
+      "stderr": "uncaught exception: stale source GOT0\n",
+      "resources": "Command exited with non-zero status 1\nelapsed=14.55 user=5.04 system=1.54 maxrss_kb=1204088\n"
+    },
+    {
+      "role": "optimized-stage-Nix-package-manager-utility-DSO",
+      "source": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib/libnixutil.so.2.36.0",
+      "sha256": "b936d5248ab7f9fd4fe3fad96e679c05d5900fc6f98f7ac22339ece62b9578bc",
+      "size": 4239240,
+      "command": [
+        "/usr/bin/time",
+        "-f",
+        "elapsed=%e user=%U system=%S maxrss_kb=%M",
+        "-o",
+        "/tmp/patchelf-qualifier-timing-uzkqry59/optimized-stage-Nix-package-manager-utility-DSO.resources",
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-qualifier-timing-uzkqry59/optimized-probes/StagedHashOptimized.lean",
+        "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib/libnixutil.so.2.36.0"
+      ],
+      "status": "completed",
+      "exit": 1,
+      "elapsed_seconds": 27.832539441995323,
+      "stdout": "END readBinFile ms=45 bytes=4239240\nEND Buffer.ofByteArray ms=3 size=4239240 first=127\nBEGIN runtimeHeader\nEND runtimeHeader ms=23 ok\nBEGIN readPrograms\nEND readPrograms ms=25 ok\nprograms=10 sections=40\nBEGIN SharedDynamicFormat.decode\nEND SharedDynamicFormat.decode ms=62 ok\ndynamicRows=41 poolSize=155785\nBEGIN opaqueRanges\nEND opaqueRanges ms=1 ok\nretained=2\nBEGIN decodeOwnedWith\nEND decodeOwnedWith ms=171 ok\nsectionRows=40\nBEGIN checkLayout\nEND checkLayout ms=0 ok\nBEGIN selectFamily.need\nEND selectFamily.need ms=0 ok\nBEGIN decodeBoth.need\nEND decodeBoth.need ms=82 ok\nversionNeeds=6\nBEGIN SharedDocument.decode.full\nEND SharedDocument.decode.full ms=302 ok\nBEGIN hash.poolStart\nEND hash.poolStart ms=0 ok\nBEGIN hash.SelectedSymbols.select\nEND hash.SelectedSymbols.select ms=3 ok\nsymbolCount=2542 symbolOffset=624\nBEGIN hash.readCells\nEND hash.readCells ms=710 ok\nsymbolCells=2542\nBEGIN hash.readSysV\nEND hash.readSysV ms=0 ok\nBEGIN hash.readGNU\nEND hash.readGNU ms=496 ok\nBEGIN SelectedHash.capture\nEND SelectedHash.capture ms=1419 ok\nsymbolCells=2542\nBEGIN SelectedVersionDefinitions.capture\nEND SelectedVersionDefinitions.capture ms=1 ok\ndefinitions=0\nBEGIN readBoundary.full\nEND readBoundary.full ms=2674 ok\nBEGIN qualifiedSites\nEND qualifiedSites ms=5213 error=stale source GOT0\n",
+      "stderr": "uncaught exception: stale source GOT0\n",
+      "resources": "Command exited with non-zero status 1\nelapsed=27.77 user=4.14 system=1.62 maxrss_kb=1113368\n"
+    }
+  ]
+}

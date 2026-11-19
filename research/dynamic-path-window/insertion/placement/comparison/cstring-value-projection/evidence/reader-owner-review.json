@@ -1,0 +1,97 @@
+{
+  "status": "isolated source-compatible actual-caller check",
+  "actual_caller": "SymbolObservation.readCell",
+  "proof": "ElfDenotation.LocalRoles.RoleCore.readText_eq_fused",
+  "old_counts_physical_nonblank": [
+    117,
+    103
+  ],
+  "new_counts": {
+    "RoleCore": [
+      132,
+      115
+    ],
+    "CStringProjection": [
+      37,
+      32
+    ],
+    "CStringFusion": [
+      26,
+      24
+    ]
+  },
+  "delta": [
+    78,
+    68
+  ],
+  "axiom_protocol": [
+    {
+      "source_sha256": "e6c6a4dafbc0e8e346c48c4d8f81e24634ea1b1bbf1df82dcb346c4c8a9d2049",
+      "artifact_sha256": "9cdcd4d3dca984ae46a0395a7e1f890f7c1c1fcb14abacde446c565a50ecd898",
+      "status": "pass",
+      "owned_declarations": 4,
+      "compile_warning_free": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "source_sha256": "5b99cf6d32c7f2ca63b4d36e1aae6f7023d7213222e2a7ff99a7f494f0199bd7",
+      "artifact_sha256": "ca025a2de1cd8652d61ec23e7a7da528ce9c75565ef7ceab49c0e1e216c62b18",
+      "status": "pass",
+      "owned_declarations": 15,
+      "compile_warning_free": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "source_sha256": "5942a3d9b4cd4268fe9c114986a0c79e453e2c82a379f83938e2ccd66c0e4da9",
+      "artifact_sha256": "9556999a8d4926e6d0649da247098991dacdd2bedb081071db9675847d04ef14",
+      "status": "pass",
+      "owned_declarations": 165,
+      "compile_warning_free": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "source_sha256": "6220cd59b02c34622900fba224ec0bd23d80b9d38829f6db1d69b62efb647826",
+      "artifact_sha256": "9ae94072223bac43bb05a35069fc750a3ad01ccc292a5b12e40b9ea52c1fea18",
+      "status": "pass",
+      "owned_declarations": 39,
+      "compile_warning_free": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ],
+  "source_pins": {
+    "RoleCore": "5942a3d9b4cd4268fe9c114986a0c79e453e2c82a379f83938e2ccd66c0e4da9",
+    "CStringProjection": "5b99cf6d32c7f2ca63b4d36e1aae6f7023d7213222e2a7ff99a7f494f0199bd7",
+    "CStringFusion": "e6c6a4dafbc0e8e346c48c4d8f81e24634ea1b1bbf1df82dcb346c4c8a9d2049"
+  },
+  "generated_c_calls": [
+    [
+      33,
+      "lean_object* l_ElfDenotation_LocalRoles_RoleCore_readTextFused(lean_object*, lean_object*, lean_object*, lean_object*);"
+    ],
+    [
+      393,
+      "v___x_120_ = l_ElfDenotation_LocalRoles_RoleCore_readTextFused(v_source_96_, v_pool_98_, v_size_99_, v___x_119_);"
+    ]
+  ],
+  "tombstone": "Private generated C only to verify compiler rewrite, excluded from promotion.",
+  "control_source_sha256": "a9cccdaa1efb9b3f50966feda6ceb6b266f836bcfbf2fce7463e6f0cbd4f481d",
+  "control_log_sha256": "70c5d7c8644f0bec3398a5b36ab61005e1a9367c7552d52e9f67ca5bfad4a26c",
+  "controls": 9,
+  "scope": "Only the original value of annotated strings through this actual caller and unchanged readCell are reviewed here. Raw cstringAt callers still use original implementation."
+}

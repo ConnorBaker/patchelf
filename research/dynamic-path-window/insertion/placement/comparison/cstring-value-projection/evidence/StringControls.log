@@ -1,0 +1,9 @@
+first-NUL: Except.ok [97, 98]
+interior suffix: Except.ok [98]
+nonzero empty: Except.ok []
+last nonempty: Except.ok [99]
+last NUL: Except.ok []
+index first: Except.error "string reference outside DT_STRSZ"
+index at end: Except.error "string reference outside DT_STRSZ"
+full suffix even at NUL: Except.error "span exceeds file"
+unterminated inside bounds: Except.error "unterminated dynamic string"

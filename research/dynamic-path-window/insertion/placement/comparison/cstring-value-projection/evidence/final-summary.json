@@ -1,0 +1,73 @@
+{
+  "status": "bounded experiment complete",
+  "first_expensive_original_stage": "SymbolObservation.readCells inside SelectedHash.capture, authentic original readers",
+  "actual_full_qualifier_first_refusal": "RW selection: exactly two source flags6 LOADs in both files",
+  "optimized_whole_cases": [
+    {
+      "role": "Nix-package-manager-ELF",
+      "source": "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+      "sha256": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+      "status": "admission-result",
+      "exit": 0,
+      "wall_seconds": 7.827256456017494,
+      "user_seconds": 1.734195,
+      "system_seconds": 1.6484480000000001,
+      "peak_rss_kb": 1285824,
+      "stdout": "Nix-package-manager-ELF\terror:RW selection\n",
+      "stderr": "",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/UsefulWitnessMain.lean",
+        "/tmp/patchelf-qualifier-timing-uzkqry59/Nix-package-manager-ELF-optimized.tsv"
+      ]
+    },
+    {
+      "role": "Nix-package-manager-utility-DSO",
+      "source": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib/libnixutil.so.2.36.0",
+      "sha256": "b936d5248ab7f9fd4fe3fad96e679c05d5900fc6f98f7ac22339ece62b9578bc",
+      "status": "admission-result",
+      "exit": 0,
+      "wall_seconds": 10.664952567080036,
+      "user_seconds": 1.827789,
+      "system_seconds": 1.048272,
+      "peak_rss_kb": 1277428,
+      "stdout": "Nix-package-manager-utility-DSO\terror:RW selection\n",
+      "stderr": "",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-checked-useful-independent-_fzche7v/bundle-final/sources/UsefulWitnessMain.lean",
+        "/tmp/patchelf-qualifier-timing-uzkqry59/Nix-package-manager-utility-DSO-optimized.tsv"
+      ]
+    }
+  ],
+  "positive_regression": "four actual source-useful witnesses + checked public operations pass, original output hashes match",
+  "kernel": {
+    "modules": 280,
+    "fresh_source_reverse": 235,
+    "retained_source_identical": 45,
+    "owned": 8851,
+    "transitive_bindings": 24995,
+    "mismatches": 0,
+    "qualification": "Fresh transitive contexts reconstructed from frozen monotone isolated DAG; retained actual original contexts rechecked. Not original before-compile raw capture."
+  },
+  "source_delta": {
+    "physical": 78,
+    "nonblank": 68
+  },
+  "limitations": [
+    "Original two 60s timeout records remain historical unknown-stage observations.",
+    "Staged qualifiedSites stale GOT0 error is a later standalone profile check, bypassing earlier exact singleton LOAD elections.",
+    "No Nix admission, emitted Nix output, native execution, universal ELF/loader validity or production migration is established.",
+    "Single sequential paired interpreter measurements; no statistical speedup or peak-memory saving claim.",
+    "Full-suffix totals are source-level potential scan/materialization counts, not hardware memory traffic.",
+    "The optimized readText preserves complete Except results including error precedence and whole-span bounds; GrowRead support semantics unchanged."
+  ]
+}

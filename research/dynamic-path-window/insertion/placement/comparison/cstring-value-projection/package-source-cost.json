@@ -1,0 +1,115 @@
+{
+  "sources": [
+    {
+      "file": "build.py",
+      "sha256": "02e38d31a733befcaab7792d7bc8a4c71d1332740c7bf50cb79cea9e6e1b3da7",
+      "physical": 25,
+      "nonblank": 25,
+      "role": "new portable build/replay support"
+    },
+    {
+      "file": "probes/CStringFusedReader.lean",
+      "sha256": "f9b0ae1360582aef9d101b3462dd711478cf1f08592d65b4b72d79b351c8e983",
+      "physical": 68,
+      "nonblank": 57,
+      "role": "diagnostic Lean outside selected cone"
+    },
+    {
+      "file": "probes/StagedHash.lean",
+      "sha256": "e19904d05d7f79440441136d4f603f7a7930c591eb9b51999f4af8f5afc4506c",
+      "physical": 62,
+      "nonblank": 61,
+      "role": "diagnostic Lean outside selected cone"
+    },
+    {
+      "file": "probes/StagedHashOptimized.lean",
+      "sha256": "0cbbeb396f712715ec1a52d19bffda0d9b603ae2d2ed0595f54fb5ec6bd17170",
+      "physical": 62,
+      "nonblank": 61,
+      "role": "diagnostic Lean outside selected cone"
+    },
+    {
+      "file": "probes/StagedQualifier.lean",
+      "sha256": "d43168f76da20301f817a20adf454b958e511b28906975f97c682d42e6edc7d0",
+      "physical": 55,
+      "nonblank": 54,
+      "role": "diagnostic Lean outside selected cone"
+    },
+    {
+      "file": "probes/StringControls.lean",
+      "sha256": "a9cccdaa1efb9b3f50966feda6ceb6b266f836bcfbf2fce7463e6f0cbd4f481d",
+      "physical": 22,
+      "nonblank": 21,
+      "role": "diagnostic Lean outside selected cone"
+    },
+    {
+      "file": "probes/SymbolReadBench.lean",
+      "sha256": "5c607622b4e4b0cfea3810c6148bfcf54206b30d4ed2c1905e39f16ec9900d73",
+      "physical": 29,
+      "nonblank": 28,
+      "role": "diagnostic Lean outside selected cone"
+    },
+    {
+      "file": "replay.py",
+      "sha256": "d475338bccde7d5da4ea69b6655a2815f3c0848147df7f55bc57d6ab4f552cc5",
+      "physical": 21,
+      "nonblank": 21,
+      "role": "new portable build/replay support"
+    },
+    {
+      "file": "source-reverse.py",
+      "sha256": "2c3ba6881759b8868ed0181b30d61ea3efda5a2a204f65f7d8a2bbe1e9c4697c",
+      "physical": 106,
+      "nonblank": 106,
+      "role": "reused unchanged existing source-reverse support"
+    },
+    {
+      "file": "sources/CStringFusion.lean",
+      "sha256": "e6c6a4dafbc0e8e346c48c4d8f81e24634ea1b1bbf1df82dcb346c4c8a9d2049",
+      "physical": 26,
+      "nonblank": 24,
+      "role": "selected optimization runtime/proof"
+    },
+    {
+      "file": "sources/CStringProjection.lean",
+      "sha256": "5b99cf6d32c7f2ca63b4d36e1aae6f7023d7213222e2a7ff99a7f494f0199bd7",
+      "physical": 37,
+      "nonblank": 32,
+      "role": "selected optimization runtime/proof"
+    },
+    {
+      "file": "sources/RoleCore.lean",
+      "sha256": "5942a3d9b4cd4268fe9c114986a0c79e453e2c82a379f83938e2ccd66c0e4da9",
+      "physical": 132,
+      "nonblank": 115,
+      "role": "selected optimization runtime/proof"
+    }
+  ],
+  "totals_by_role": {
+    "new portable build/replay support": {
+      "files": 2,
+      "physical": 46,
+      "nonblank": 46
+    },
+    "diagnostic Lean outside selected cone": {
+      "files": 6,
+      "physical": 298,
+      "nonblank": 282
+    },
+    "reused unchanged existing source-reverse support": {
+      "files": 1,
+      "physical": 106,
+      "nonblank": 106
+    },
+    "selected optimization runtime/proof": {
+      "files": 3,
+      "physical": 195,
+      "nonblank": 171
+    }
+  },
+  "optimizer_net": {
+    "physical": 78,
+    "nonblank": 68
+  },
+  "scope": "Publication source inventory; historical private support ledger separate evidence/diagnostic-source-cost-final.json; no binary/executable size or retirement claim"
+}

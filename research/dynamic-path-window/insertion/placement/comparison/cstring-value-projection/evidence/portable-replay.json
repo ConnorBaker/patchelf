@@ -1,0 +1,47 @@
+{
+  "status": "pass",
+  "cases": [
+    {
+      "input_sha256": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-qualifier-timing-uzkqry59/optimized-bundle/sources/UsefulWitnessMain.lean",
+        "/tmp/patchelf-qualifier-timing-uzkqry59/portable-package-replay/0.tsv"
+      ],
+      "stdout": "Nix-package-manager-ELF\terror:RW selection\n",
+      "stderr": "",
+      "wall_seconds": 18.397268881089985,
+      "user_seconds": 2.064785,
+      "system_seconds": 1.780719,
+      "peak_rss_kb": 1319580,
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "input_sha256": "b936d5248ab7f9fd4fe3fad96e679c05d5900fc6f98f7ac22339ece62b9578bc",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-qualifier-timing-uzkqry59/optimized-bundle/sources/UsefulWitnessMain.lean",
+        "/tmp/patchelf-qualifier-timing-uzkqry59/portable-package-replay/1.tsv"
+      ],
+      "stdout": "Nix-package-manager-utility-DSO\terror:RW selection\n",
+      "stderr": "",
+      "wall_seconds": 13.013913584989496,
+      "user_seconds": 1.7331219999999998,
+      "system_seconds": 1.351883,
+      "peak_rss_kb": 1324512,
+      "exit": 0,
+      "timeout": false
+    }
+  ],
+  "scope": "Pinned Lean interpreter, no native ELF execution; process exit0 alone is not admission.",
+  "positive_report_sha256": "37cee8fdde3125afb89f9c55edc75e0c17bfb4af0dbe72f80c82704b94e0ffe5"
+}
