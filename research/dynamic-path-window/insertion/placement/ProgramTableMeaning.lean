@@ -32,11 +32,8 @@ theorem read_table (file : Buffer) (order : ByteOrder) (h : HeaderValues .elf64)
   change h.phoff.val + i*56 + 56 ≤ file.size
   omega
 
-/-- The same header that selects the table supplies its complete byte bound. -/
-theorem runtime_table (selected : runtimeHeader file = .ok (order,h)) :
-    readPrograms file order h = .ok ((List.range h.phnum.val).map fun i =>
-      row file order (h.phoff.val+i*56)) := by
-  apply read_table
+theorem runtime_table_fits (selected : runtimeHeader file = .ok (order,h)) :
+    h.phoff.val+h.phnum.val*56 ≤ file.size := by
   have spec : Std.WP.Triple (runtimeHeader file) True
       (fun pair => headerProfile file.size pair.2 = true) (fun _ => True) := by
     vcgen [runtimeHeader, require]
@@ -44,6 +41,12 @@ theorem runtime_table (selected : runtimeHeader file = .ok (order,h)) :
   have facts := spec.post_of_ok trivial selected
   simp only [headerProfile, Bool.and_eq_true, decide_eq_true_eq] at facts
   exact facts.2
+
+/-- The same header that selects the table supplies its complete byte bound. -/
+theorem runtime_table (selected : runtimeHeader file = .ok (order,h)) :
+    readPrograms file order h = .ok ((List.range h.phnum.val).map fun i =>
+      row file order (h.phoff.val+i*56)) :=
+  read_table file order h (runtime_table_fits selected)
 
 /-- Inverting the schema at every header-selected row recovers exactly these fields. -/
 theorem runtime_table_of_wire (selected : runtimeHeader file = .ok (order,h))

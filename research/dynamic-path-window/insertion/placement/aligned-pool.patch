@@ -1,0 +1,61 @@
+--- a/research/dynamic-path-window/insertion/GapInsertion.lean
++++ b/research/dynamic-path-window/insertion/GapInsertion.lean
+@@ -39,7 +39,7 @@
+   let r := ph ri
+   let w := ph wi
+   let l := ph li
+-  let rxSize := rx.fileSize.val+poolSize
++  let rxSize := poolOff-rx.offset.val+poolSize
+   [(r+32,rxSize),(r+40,rxSize),
+     (w+8,rw.offset.val-backing),(w+16,rw.address.val-backing),(w+24,rw.physicalAddress.val-backing),
+     (w+32,rw.fileSize.val+backing),(w+40,rw.memorySize.val+backing),
+@@ -102,9 +102,22 @@
+     | throw "unique DYNAMIC required"
+   let prepared ← preparePath before (some (mode,path))
+   let edited := prepared.val
+-  let poolOff := rx.offset.val+rx.fileSize.val
+-  let poolVA := rx.address.val+rx.fileSize.val
+   let poolSize := edited.pool.bytes.size
++  let some poolSection := image.sections.rows[field image.layout.sectionRow .link]?
++    | throw "linked pool section absent"
++  let poolAlignment := field poolSection .alignment
++  require (poolAlignment == 0 || 2 ^ Nat.log2 poolAlignment == poolAlignment)
++    "invalid ELF section or DYNAMIC alignment"
++  let gapOff := rx.offset.val+rx.fileSize.val
++  let gapVA := rx.address.val+rx.fileSize.val
++  let quantum := max 1 poolAlignment
++  let poolVA := CongruentPlacement.nextCongruent gapVA 0 quantum
++  let padding := poolVA-gapVA
++  let poolOff := gapOff+padding
++  let gapSize := padding+poolSize
++  require (poolOff+poolSize ≤ source.size && poolVA+poolSize ≤ 2^64 &&
++    poolOff-rx.offset.val+poolSize < 2^64)
++    "aligned pool exceeds file/word resources"
+   let dynSize := (edited.dynamicPlans.length+1)*16
+   let declaredAlignment := SectionVersions.field image.layout.sectionRow .alignment
+   let backing := backingFor reuse source image rw relro wi li dynSize
+@@ -118,20 +131,20 @@
+     "common file-backed affine gap profile required"
+   let dynOff := rw.offset.val-backing
+   let dynVA := rw.address.val-backing
+-  require (freeGap source image poolOff poolSize && freeGap source image dynOff backing)
++  require (freeGap source image gapOff gapSize && freeGap source image dynOff backing)
+     "unclaimed zero gaps unavailable"
+   require (image.dynamic.pool.size ≤ edited.pool.bytes.size &&
+     image.dynamic.pool.offset+image.dynamic.pool.size ≤ source.size) "source pool prefix bounds"
+   require ((List.range image.dynamic.pool.size).all (fun i =>
+     edited.pool.bytes[i]! == source.byte (image.dynamic.pool.offset+i))) "old pool prefix must remain exact"
+-  require (apart poolOff poolSize dynOff dynSize && apart poolVA poolSize dynVA dynSize)
++  require (apart gapOff gapSize dynOff dynSize && apart gapVA gapSize dynVA dynSize)
+     "new regions overlap"
+   require (image.programs.all (fun p =>
+-    apart poolOff poolSize p.offset.val p.fileSize.val &&
++    apart gapOff gapSize p.offset.val p.fileSize.val &&
+     (if 0 < slack then p == rw || p == relro || apart dynOff dynSize p.offset.val p.fileSize.val
+       else apart dynOff dynSize p.offset.val p.fileSize.val))) "gap overlaps declared program bytes"
+   require (image.programs.all (fun p => p.kind.val != 1 ||
+-    (apart poolVA poolSize p.address.val p.memorySize.val &&
++    (apart gapVA gapSize p.address.val p.memorySize.val &&
+       (if 0 < slack then p == rw || apart dynVA dynSize p.address.val p.memorySize.val
+         else apart dynVA dynSize p.address.val p.memorySize.val)))) "gap overlaps declared LOAD memory"
+   let allocation := insertionAllocation image dyn source.size ⟨poolOff,poolVA,poolSize,0⟩

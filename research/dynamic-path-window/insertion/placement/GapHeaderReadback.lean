@@ -48,6 +48,50 @@ theorem program_kind_flags (left right : Fin 56 → UInt8)
     funext i
     exact same ⟨4+i.val,by have := i.isLt; omega⟩
 
+open Std.WP Lean.Order
+set_option experimental.vcgen true
+
+theorem source_header_fits (before : DirectBoundary.Boundary source) : 64 ≤ source.size := by
+  have stage : Triple (runtimeHeader source) True (fun _ => 64 ≤ source.size) (fun _ => True) := by
+    vcgen [runtimeHeader]
+    by_contra! short
+    have bad : ¬(⟨0⟩ : Span (rowSize (header .elf64))).Fits source := by change ¬(0+64 ≤ source.size); omega
+    rename_i observed _ _
+    simp only [readHeader,Schema.readRow,GrowRead.value_bind] at observed
+    simp [GrowRead.readSpan,bad,Bind.bind,Except.bind] at observed
+  exact stage.post_of_ok trivial (source_row_stages before).1
+
+/-- The actual ELF/PHT readers depend on the fixed ELF header and the first
+eight bytes of each row to select ordered program kinds and permissions. -/
+theorem selectors_of_header (before : DirectBoundary.Boundary source)
+    (headerRead : runtimeHeader target = .ok (before.image.order,before.image.header))
+    (selectors : ∀ i ∈ List.range before.image.header.phnum.val, ∀ j : Fin 8,
+      target.byte (before.image.header.phoff.val+i*56+j.val) =
+        source.byte (before.image.header.phoff.val+i*56+j.val)) :
+    ∃ rows, runtimeHeader target = .ok (before.image.order,before.image.header) ∧
+      readPrograms target before.image.order before.image.header = .ok rows ∧
+      rows.map (fun p => (p.kind,p.flags)) = before.image.programs.map (fun p => (p.kind,p.flags)) := by
+  let rows := (List.range before.image.header.phnum.val).map fun i =>
+    ProgramTableMeaning.row target before.image.order (before.image.header.phoff.val+i*56)
+  refine ⟨rows,headerRead,ProgramTableMeaning.runtime_table headerRead,?_⟩
+  have sourceRows := Except.ok.inj (before.programsRead.symm.trans
+    (ProgramTableMeaning.runtime_table (source_row_stages before).1))
+  rw [sourceRows]
+  simp only [rows,List.map_map]
+  apply List.map_congr_left
+  intro i hi
+  apply Prod.ext
+  all_goals
+    have pair := program_kind_flags
+      (fun j => target.byte (before.image.header.phoff.val+i*56+j.val))
+      (fun j => source.byte (before.image.header.phoff.val+i*56+j.val))
+      (order := before.image.order) (fun j => by
+        change target.byte (before.image.header.phoff.val+i*56+j.val) =
+          source.byte (before.image.header.phoff.val+i*56+j.val)
+        exact selectors i hi j)
+    first | exact pair.1 | exact pair.2
+
+
 /-- Construction and the actual selectors, from source-side physical compatibility.
 The metadata extent is a source mapping, not a proposed target table. -/
 theorem construct_header_selectors
@@ -97,28 +141,11 @@ theorem construct_header_selectors
         pair.1+j.val < before.image.header.phoff.val+i*56+8 from ⟨lo,up⟩] using checked
   have preserved (point : Nat) (old : point < source.size) (elected : observed point) :
       target.byte point = source.byte point := frame observed coverage agreement point old elected
-  have headerRead := runtimeHeader_of_bytes before sizeEq (by omega)
-    (fun i => preserved i.val (by have := i.isLt; omega) (Or.inl i.isLt))
-  let rows := (List.range before.image.header.phnum.val).map fun i =>
-    ProgramTableMeaning.row target before.image.order (before.image.header.phoff.val+i*56)
-  refine ⟨target,rows,built,headerRead,ProgramTableMeaning.runtime_table headerRead,?_⟩
-  have sourceRows := Except.ok.inj (before.programsRead.symm.trans
-    (ProgramTableMeaning.runtime_table (source_row_stages before).1))
-  rw [sourceRows]
-  simp only [rows,List.map_map]
-  apply List.map_congr_left
-  intro i hi
-  apply Prod.ext
-  all_goals
-    have pair := program_kind_flags
-      (fun j => target.byte (before.image.header.phoff.val+i*56+j.val))
-      (fun j => source.byte (before.image.header.phoff.val+i*56+j.val))
-      (order := before.image.order) (fun j => by
-        change target.byte (before.image.header.phoff.val+i*56+j.val) =
-          source.byte (before.image.header.phoff.val+i*56+j.val)
-        apply preserved _
-        · have := List.mem_range.mp hi; have := j.isLt; omega
-        · exact Or.inr ⟨i,hi,by omega,by have := j.isLt; omega⟩)
-    first | exact pair.1 | exact pair.2
+  obtain ⟨rows,read⟩ := selectors_of_header before
+    (runtimeHeader_of_bytes before sizeEq (source_header_fits before)
+      (fun i => preserved i.val (by have := i.isLt; omega) (Or.inl i.isLt)))
+    (fun i hi j => preserved _ (by have := List.mem_range.mp hi; have := j.isLt; omega)
+      (Or.inr ⟨i,hi,by omega,by have := j.isLt; omega⟩))
+  exact ⟨target,rows,built,read⟩
 
 end ElfDenotation.GapInsertion

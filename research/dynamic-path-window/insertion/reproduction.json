@@ -1,10 +1,22 @@
 {
-  "archive_sha256": "ee9feaa4e620066206efbbd57a6d5f7133f24a333f680a99ecb12826d4c00ef9",
-  "archive_bytes": 295409,
-  "selected_modules": 148,
-  "owned_declarations": 7013,
-  "verified_original_transitive_project_bindings": 6447,
+  "archive_sha256": "9a8fb6a4d04e2bfb9138a033bd382f09c88c49f79a48fd01f95c49e554adfe38",
+  "archive_bytes": 337404,
+  "selected_modules": 169,
+  "owned_declarations": 7299,
+  "verified_original_transitive_project_bindings": 8591,
   "source_reverse_history_from_latest": [
+    {
+      "fresh": 1,
+      "reused": 168
+    },
+    {
+      "fresh": 5,
+      "reused": 163
+    },
+    {
+      "fresh": 32,
+      "reused": 132
+    },
     {
       "fresh": 1,
       "reused": 147
@@ -50,15 +62,58 @@
       "reused": 0
     }
   ],
-  "manifest_sha256": "a8ddef16acc377c5baae7c8d91e76a4d42cf8e75aee52f4d8db61ee3fe3f96f0",
-  "checked_archive_members": 174,
-  "public_cases": 20,
-  "direct_certifier_cases": 4,
+  "manifest_sha256": "ca4b2a07e03c635c476a6050a75dc4a75ac7d79b578dd0c95b1323b1d13de209",
+  "checked_archive_members": 205,
+  "public_cases": 21,
+  "direct_certifier_cases": 7,
   "source_cost": {
     "modules": 111,
-    "physical": 13258,
-    "nonblank": 11914
+    "physical": 13266,
+    "nonblank": 11920
   },
-  "scope": "Source-reverse evidence and archived sources independently checked. General source-derived public success for aligned prefix reuse remains open.",
-  "previous_checkpoint": "174d0e6"
+  "previous_checkpoint": "c2e12e0",
+  "scope": "Source-qualified public raw writer and actual structural table observations. Full checked rehome success and general LOAD-role mapping remain open.",
+  "cost_against_parent": {
+    "parent": {
+      "selected": {
+        "modules": 148,
+        "physical": 16551,
+        "nonblank": 15005
+      },
+      "cli": {
+        "modules": 111,
+        "physical": 13258,
+        "nonblank": 11914
+      },
+      "writer": {
+        "modules": 1,
+        "physical": 156,
+        "nonblank": 146
+      }
+    },
+    "current": {
+      "selected": {
+        "modules": 169,
+        "physical": 17998,
+        "nonblank": 16367
+      },
+      "cli": {
+        "modules": 111,
+        "physical": 13266,
+        "nonblank": 11920
+      },
+      "writer": {
+        "modules": 1,
+        "physical": 164,
+        "nonblank": 152
+      }
+    }
+  },
+  "root_runtime_replay": {
+    "public": 21,
+    "direct_certifier": 7,
+    "retained_byte": 2,
+    "independent_source_qualification": 10,
+    "independent_elf64_mapping_outputs": 10
+  }
 }

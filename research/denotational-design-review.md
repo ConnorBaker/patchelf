@@ -46,3 +46,7 @@ Prefer a meaning that can answer a question about one file before asking whether
 ### Vary an input between the arithmetic boundaries
 
 A layout test with zero, partial and full reuse missed a validity condition because all three chosen starts were 8-byte aligned. Keep the same meaning and change the first occupied byte by one. Compute both the theoretical minimum and the minimum permitted by the declared element alignment. Then apply the inverse under a declaration stronger than the element stride. Compare competing layouts under the same certifier, including a later free interval. [Worked alignment counterexample and correction](dynamic-path-window/insertion/placement/README.md).
+
+### State which alignment observation the request preserves
+
+For the same source, an edited string pool at 1730 with alignment two and at 1729 with alignment one both satisfy the current path effect. A caller electing the original declaration can distinguish them. Compute padding from the latter caller's observation. Requiring either physical destination in the path request would hide the distinction. The writable owner of DYNAMIC provides a separate derivation: the source's actual file origin and word alignment determine the residue of the owner's file and virtual starts. Reusing that owner lets a single extension align both coordinates. [Counterexamples and proofs](dynamic-path-window/insertion/placement/README.md)

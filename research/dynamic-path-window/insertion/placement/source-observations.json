@@ -1,0 +1,407 @@
+{
+  "scope": "Independent execution on the final structural source closure. Geometry is an independent ELF64 little-endian wire measurement on successful insertion outputs.",
+  "source_conditions": [
+    {
+      "fixture": "original-no-spare.elf",
+      "request": "/example",
+      "sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "obs": {
+        "admitted": "true",
+        "dynamicSize": "432",
+        "inside": "0",
+        "backing": "432",
+        "alignment": "8",
+        "header": "true",
+        "programSelectors": "true",
+        "sections": "true",
+        "names": "true"
+      }
+    },
+    {
+      "fixture": "source-page-boundary.elf",
+      "request": "xxxxxxxx",
+      "sha256": "1e0f4fea8cdc62c1176bc5640b03b3eb152b2e9135afca1b37e6adb9dbe56ce2",
+      "obs": {
+        "admitted": "true",
+        "dynamicSize": "432",
+        "inside": "432",
+        "backing": "0",
+        "alignment": "8",
+        "header": "true",
+        "programSelectors": "true",
+        "sections": "true",
+        "names": "true"
+      }
+    },
+    {
+      "fixture": "partial-source.elf",
+      "request": "xxxxxxxx",
+      "sha256": "4429b8adeeefc2c0f42bfdf41a29fb4592397786b3e5650e6a219e9490f7fa4e",
+      "obs": {
+        "admitted": "true",
+        "dynamicSize": "432",
+        "inside": "224",
+        "backing": "208",
+        "alignment": "8",
+        "header": "true",
+        "programSelectors": "true",
+        "sections": "true",
+        "names": "true"
+      }
+    },
+    {
+      "fixture": "alignment-source.elf",
+      "request": "xxxxxxxx",
+      "sha256": "b1d86d9cde1701344566b6a66debae6beb0b8c5785b9b7958a357d807625aa92",
+      "obs": {
+        "admitted": "true",
+        "dynamicSize": "432",
+        "inside": "177",
+        "backing": "256",
+        "alignment": "8",
+        "header": "true",
+        "programSelectors": "true",
+        "sections": "true",
+        "names": "true"
+      }
+    },
+    {
+      "fixture": "q32-original-source.elf",
+      "request": "xxxxxxxx",
+      "sha256": "e399639aae648aea50405788884812a7c60d54ba519f68bb955b0d4c48da39d3",
+      "obs": {
+        "admitted": "true",
+        "dynamicSize": "432",
+        "inside": "177",
+        "backing": "256",
+        "alignment": "32",
+        "header": "true",
+        "programSelectors": "true",
+        "sections": "true",
+        "names": "true"
+      }
+    },
+    {
+      "fixture": "threshold-fail.elf",
+      "request": "xxxxxxxx",
+      "sha256": "1e5bd916c0e280720e542cb17bcc32e94c29f27080b242ee5c7b608346681655",
+      "obs": {
+        "admitted": "true",
+        "dynamicSize": "432",
+        "inside": "175",
+        "backing": "264",
+        "alignment": "8",
+        "header": "true",
+        "programSelectors": "true",
+        "sections": "true",
+        "names": "true"
+      }
+    },
+    {
+      "fixture": "occupied.elf",
+      "request": "/example",
+      "sha256": "a51a232b400cd6e96171b87580fe2b4b0d6ab5588eb13c871c8e9e6666d18a49",
+      "obs": {
+        "admitted": "false",
+        "dynamicSize": "432",
+        "inside": "0",
+        "backing": "432",
+        "alignment": "8",
+        "header": "true",
+        "programSelectors": "true",
+        "sections": "true",
+        "names": "true"
+      }
+    },
+    {
+      "fixture": "watch-is-got.elf",
+      "request": "/example",
+      "sha256": "25d251b318e806f769fa4e9c9a1d3dacf9ef8f9f02df2d9ff60e8b99cc06f09f",
+      "obs": {
+        "admitted": "true",
+        "dynamicSize": "432",
+        "inside": "0",
+        "backing": "432",
+        "alignment": "8",
+        "header": "true",
+        "programSelectors": "true",
+        "sections": "true",
+        "names": "true"
+      }
+    },
+    {
+      "fixture": "code-header.elf",
+      "request": "/example",
+      "sha256": "29c7d2f900b6dc1829668f3b1a03603ae077c6cc4226521ea8252141d9d5d60e",
+      "obs": {
+        "admitted": "true",
+        "dynamicSize": "432",
+        "inside": "0",
+        "backing": "432",
+        "alignment": "8",
+        "header": "true",
+        "programSelectors": "true",
+        "sections": "true",
+        "names": "true"
+      }
+    },
+    {
+      "fixture": "pool-controls/aligned-source-odd-rx.elf",
+      "request": "/example",
+      "sha256": "9bd05b4b9e7b0c59586681065f2370753b572fcbafcd05ef6d6c45c3bc5b51d1",
+      "obs": {
+        "admitted": "true",
+        "dynamicSize": "432",
+        "inside": "0",
+        "backing": "432",
+        "alignment": "8",
+        "header": "true",
+        "programSelectors": "true",
+        "sections": "true",
+        "names": "true"
+      }
+    }
+  ],
+  "successful_mappings": [
+    {
+      "case": "0-original-runpath",
+      "source": {
+        "sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+        "dynamic": 64992,
+        "dynamic_width": 416,
+        "rw_start": 64976,
+        "pool": 752,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "target": {
+        "sha256": "14ed6d1ce4c33f48ed9c0afe6dfe567b3cbb21ec07835fa9b951132ac3beb24e",
+        "dynamic": 64544,
+        "dynamic_width": 432,
+        "rw_start": 64544,
+        "pool": 1728,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "backing": 432
+    },
+    {
+      "case": "2-original-rpath",
+      "source": {
+        "sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+        "dynamic": 64992,
+        "dynamic_width": 416,
+        "rw_start": 64976,
+        "pool": 752,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "target": {
+        "sha256": "214932df389d9f52d530c4cd4c350568e83b54e2501ec890088dbcdef72c5d41",
+        "dynamic": 64544,
+        "dynamic_width": 432,
+        "rw_start": 64544,
+        "pool": 1728,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "backing": 432
+    },
+    {
+      "case": "3-original-runpath",
+      "source": {
+        "sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+        "dynamic": 64992,
+        "dynamic_width": 416,
+        "rw_start": 64976,
+        "pool": 752,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "target": {
+        "sha256": "c7b1b35fde2d4722d619512d8d41de454864d6badb3bb5ee980f4731c8528eb4",
+        "dynamic": 64544,
+        "dynamic_width": 432,
+        "rw_start": 64544,
+        "pool": 1728,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "backing": 432
+    },
+    {
+      "case": "4-original-runpath",
+      "source": {
+        "sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+        "dynamic": 64992,
+        "dynamic_width": 416,
+        "rw_start": 64976,
+        "pool": 752,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "target": {
+        "sha256": "92e89542b0aed9cd2b74f48fcc56fc869f3bff84ee2f5eddcf4fed5e025c1795",
+        "dynamic": 64544,
+        "dynamic_width": 432,
+        "rw_start": 64544,
+        "pool": 1728,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "backing": 432
+    },
+    {
+      "case": "9-source-page-boundary-runpath",
+      "source": {
+        "sha256": "1e0f4fea8cdc62c1176bc5640b03b3eb152b2e9135afca1b37e6adb9dbe56ce2",
+        "dynamic": 64992,
+        "dynamic_width": 416,
+        "rw_start": 57344,
+        "pool": 752,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "target": {
+        "sha256": "68d51dd1a5e1e7f6ca5a71ccc5c05cf8034bc5929f8117876035bb18d3887a31",
+        "dynamic": 57344,
+        "dynamic_width": 432,
+        "rw_start": 57344,
+        "pool": 1728,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "backing": 0
+    },
+    {
+      "case": "11-partial-source-runpath",
+      "source": {
+        "sha256": "4429b8adeeefc2c0f42bfdf41a29fb4592397786b3e5650e6a219e9490f7fa4e",
+        "dynamic": 64992,
+        "dynamic_width": 416,
+        "rw_start": 57600,
+        "pool": 752,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "target": {
+        "sha256": "d2d1465fa34e37dd96c22c840624572507fdb1eab15bc2b1464bc6545feee5bd",
+        "dynamic": 57392,
+        "dynamic_width": 432,
+        "rw_start": 57392,
+        "pool": 1728,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "backing": 208
+    },
+    {
+      "case": "13-threshold-pass-runpath",
+      "source": {
+        "sha256": "1973b3a84073f22bf38323b3153f0984be5388c2c1ebe3d6b983cf08482034d6",
+        "dynamic": 64992,
+        "dynamic_width": 416,
+        "rw_start": 57600,
+        "pool": 752,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "target": {
+        "sha256": "a541186ca71a43c5c5c6ce2142381e8a1d0644d1a5c86f664a5fdd40bfe50cf0",
+        "dynamic": 57344,
+        "dynamic_width": 432,
+        "rw_start": 57344,
+        "pool": 1728,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "backing": 256
+    },
+    {
+      "case": "alignment-source-runpath",
+      "source": {
+        "sha256": "b1d86d9cde1701344566b6a66debae6beb0b8c5785b9b7958a357d807625aa92",
+        "dynamic": 64992,
+        "dynamic_width": 416,
+        "rw_start": 57600,
+        "pool": 752,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "target": {
+        "sha256": "a5d0a83eeb8c46e4b10d746d701a8b0c21386a62f955742193ce725a16f93f57",
+        "dynamic": 57344,
+        "dynamic_width": 432,
+        "rw_start": 57344,
+        "pool": 1728,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "backing": 256
+    },
+    {
+      "case": "q16-original-source-runpath",
+      "source": {
+        "sha256": "2cddf18ad18daf3ffdde51992bb721ec12dd6720afc1c1dcb285807f91e5e8e4",
+        "dynamic": 64992,
+        "dynamic_width": 416,
+        "rw_start": 57600,
+        "pool": 752,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "target": {
+        "sha256": "0cb0837277eee38d40180a5eda79d8ec9ec20d14de2de714256e4a4c6950e70b",
+        "dynamic": 57344,
+        "dynamic_width": 432,
+        "rw_start": 57344,
+        "pool": 1728,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "backing": 256
+    },
+    {
+      "case": "q32-original-source-runpath",
+      "source": {
+        "sha256": "e399639aae648aea50405788884812a7c60d54ba519f68bb955b0d4c48da39d3",
+        "dynamic": 64992,
+        "dynamic_width": 416,
+        "rw_start": 57600,
+        "pool": 752,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "target": {
+        "sha256": "90deeb8288c5e5fd51df6d4b25ee39de65744303b2097880a3603ee6eb2ce043",
+        "dynamic": 57344,
+        "dynamic_width": 432,
+        "rw_start": 57344,
+        "pool": 1728,
+        "pool_alignment": 1,
+        "dynamic_owner": 1,
+        "pool_owner": 0
+      },
+      "backing": 256
+    }
+  ]
+}

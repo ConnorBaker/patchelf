@@ -28,10 +28,9 @@ theorem no_slack_same
   have enough : requestedDynamicSize before mode path ≤ rw.address.val := by tauto
   have amt := AlignedBacking.zero_inside enough aligned
   rw [← size] at amt
-  simp only [constructReusing,construct,constructWithReuse,c.format,c.absent,c.rxSelected,c.rwSelected,
+  simp only [constructReusing,construct,constructWithReuse,backingFor,c.format,c.absent,c.rxSelected,c.rwSelected,
     c.relroSelected,c.dynamicSelected,ready,eqSlack, Bool.false_eq_true, ↓reduceIte, Nat.sub_self,require,
     Bind.bind,Except.bind,Pure.pure,Except.pure]
-  rw [eqSlack]
   simp [amt, legal]
-  rw [amt]
+  rfl
 end ElfDenotation.GapInsertion

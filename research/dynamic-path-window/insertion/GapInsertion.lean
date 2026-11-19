@@ -68,6 +68,23 @@ def prefixSlack (source : Buffer) (image : Image) (rw relro : Program) (wi li si
     image.programs.zipIdx.all (fun (p,index) => index == wi || index == li ||
       (apart off 1 p.offset.val p.fileSize.val && apart va 1 p.address.val p.memorySize.val))).length
 
+def backingFor (reuse : Bool) (source : Buffer) (image : Image) (rw relro : Program)
+    (wi li size : Nat) : Nat :=
+  if reuse then AlignedBacking.amount rw.address.val size (prefixSlack source image rw relro wi li size)
+    (SectionVersions.field image.layout.sectionRow .alignment)
+  else size
+
+/-- Allocation used by the path interpreter and its source-side realization laws. -/
+def insertionAllocation (image : Image) (dyn : Program)
+    (fileSize : Nat) (pool dynamic : Location) : Allocation :=
+  let locations : Object → Location
+    | .pool => pool
+    | .dynamic => dynamic
+    | .programs => ⟨image.header.phoff.val,0,image.programs.length*56,image.programs.length⟩
+    | .sections => ⟨image.header.shoff.val,0,image.sections.rows.length*64,image.sections.rows.length⟩
+    | .versions => ⟨0,0,0,0⟩ -- Path references derive version location directly from source, not allocation.
+  ⟨locations,0,0,fileSize,dyn⟩
+
 /-- Bounded two-gap realization; coordinates come from the actual source interpretation. -/
 def constructWithReuse (reuse : Bool) (source : Buffer) (before : DirectBoundary.Boundary source)
     (mode : RequestedEffects.PathMode) (path : Text) : Except String Buffer := do
@@ -89,14 +106,11 @@ def constructWithReuse (reuse : Bool) (source : Buffer) (before : DirectBoundary
   let poolVA := rx.address.val+rx.fileSize.val
   let poolSize := edited.pool.bytes.size
   let dynSize := (edited.dynamicPlans.length+1)*16
-  let available := if reuse then prefixSlack source image rw relro wi li dynSize else 0
   let declaredAlignment := SectionVersions.field image.layout.sectionRow .alignment
-  let backing := if reuse then
-    AlignedBacking.amount rw.address.val dynSize available declaredAlignment else dynSize
-  if reuse then
-    require (declaredAlignment == 0 || 2 ^ Nat.log2 declaredAlignment == declaredAlignment)
-      "DYNAMIC section alignment must be zero or a power of two"
-    require (backing ≤ dynSize) "aligned DYNAMIC exceeds available backing budget"
+  let backing := backingFor reuse source image rw relro wi li dynSize
+  require (!reuse || (declaredAlignment == 0 || 2 ^ Nat.log2 declaredAlignment == declaredAlignment))
+    "DYNAMIC section alignment must be zero or a power of two"
+  require (!reuse || backing ≤ dynSize) "aligned DYNAMIC exceeds available backing budget"
   let slack := dynSize-backing
   require (rx.fileSize.val == rx.memorySize.val && rw.offset.val ≥ backing && rw.address.val ≥ backing &&
     rw.physicalAddress.val ≥ backing && relro.offset.val == rw.offset.val &&
@@ -120,21 +134,15 @@ def constructWithReuse (reuse : Bool) (source : Buffer) (before : DirectBoundary
     (apart poolVA poolSize p.address.val p.memorySize.val &&
       (if 0 < slack then p == rw || apart dynVA dynSize p.address.val p.memorySize.val
         else apart dynVA dynSize p.address.val p.memorySize.val)))) "gap overlaps declared LOAD memory"
-  let locations : Object → Location
-    | .pool => ⟨poolOff,poolVA,poolSize,0⟩
-    | .dynamic => ⟨dynOff,dynVA,dynSize,edited.dynamicPlans.length⟩
-    | .programs => ⟨image.header.phoff.val,0,image.programs.length*56,image.programs.length⟩
-    | .sections => ⟨image.header.shoff.val,0,image.sections.rows.length*64,image.sections.rows.length⟩
-    | .versions => ⟨0,0,0,0⟩ -- Path references derive version location directly from source, not allocation.
-  let allocation : Allocation := ⟨locations,0,0,source.size,dyn⟩
+  let allocation := insertionAllocation image dyn source.size ⟨poolOff,poolVA,poolSize,0⟩
+    ⟨dynOff,dynVA,dynSize,edited.dynamicPlans.length⟩
   let component ← terminatedPathDynamic allocation before edited
   let (sym,got,sectionSym) ← PathWindowEdit.qualifiedSites source before
   let poolSectionSym ← PathWindowEdit.poolSectionSite source before
   let assignments := patchesWithBacking image rx rw relro ri wi li di sym got sectionSym poolSectionSym
     poolOff poolVA poolSize dynOff dynVA dynSize backing
-  if 0 < slack then
-    require (assignments.all fun pair => apart rw.offset.val slack pair.1 8)
-      "control writes overlap reused interior"
+  require (slack == 0 || assignments.all fun pair => apart rw.offset.val slack pair.1 8)
+    "control writes overlap reused interior"
   let fields ← assignments.mapM fun (off,value) => do
     require (value < 2^64) "word overflow"
     wireDemand source.size off 8 ((scalar64 image.order).symm (UInt64.ofNat value))

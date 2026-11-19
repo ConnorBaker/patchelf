@@ -1,0 +1,50 @@
+[
+  {
+    "name": "pool-raw",
+    "inputs": [
+      "9bd05b4b9e7b0c59586681065f2370753b572fcbafcd05ef6d6c45c3bc5b51d1",
+      "f41fcfe77f6bfe78498f1862d263c60208a3e7af090d9b1005179aed28e57469"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: invalid ELF section or DYNAMIC alignment"
+  },
+  {
+    "name": "pool-padded",
+    "inputs": [
+      "9bd05b4b9e7b0c59586681065f2370753b572fcbafcd05ef6d6c45c3bc5b51d1",
+      "73efbacab03fe711ec8c3b0e04f75f81fa2b8bf441ac2d3b1bb97466816b5b4e"
+    ],
+    "exit": 0,
+    "stdout": "certified",
+    "stderr": ""
+  },
+  {
+    "name": "pool-weakened",
+    "inputs": [
+      "9bd05b4b9e7b0c59586681065f2370753b572fcbafcd05ef6d6c45c3bc5b51d1",
+      "ef054d8c2c3c963f2d35446cb8d81c1a2c6fbf2336b28f017f2b8dba9628d977"
+    ],
+    "exit": 0,
+    "stdout": "certified",
+    "stderr": ""
+  },
+  {
+    "name": "byte-one",
+    "inputs": [
+      "1e0f4fea8cdc62c1176bc5640b03b3eb152b2e9135afca1b37e6adb9dbe56ce2"
+    ],
+    "exit": 0,
+    "stdout": "public and mapped-byte retention accepted VA=122881 sourceOffset=57345 targetOffset=57345 bytes=[0]",
+    "stderr": ""
+  },
+  {
+    "name": "byte-zero",
+    "inputs": [
+      "1e0f4fea8cdc62c1176bc5640b03b3eb152b2e9135afca1b37e6adb9dbe56ce2"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: elected mapped byte changed at VA 122880: [0] -> [29]"
+  }
+]

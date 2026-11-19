@@ -1,0 +1,57 @@
+{
+  "commit": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "source_files": {
+    "src/CMakeLists.txt": {
+      "expected": "107ba7f29f56d21b3a711ff13e028babe89ab58e6645b42df37b0b989236093c",
+      "actual": "107ba7f29f56d21b3a711ff13e028babe89ab58e6645b42df37b0b989236093c"
+    },
+    "src/Makefile.am": {
+      "expected": "e5ed0949e3846a4f649f1c099d66795acfe1213caad5845479ca2c1347ea1721",
+      "actual": "e5ed0949e3846a4f649f1c099d66795acfe1213caad5845479ca2c1347ea1721"
+    },
+    "src/elf.h": {
+      "expected": "136aa68e1c5e0cb16d5064d12cd1a8a397615b5812da7f23bcd15658f4d9e167",
+      "actual": "136aa68e1c5e0cb16d5064d12cd1a8a397615b5812da7f23bcd15658f4d9e167"
+    },
+    "src/meson.build": {
+      "expected": "938a7a44eae29fb8796e3dac7a5a84cf96ed821b4200fb024353c4d925e615e3",
+      "actual": "938a7a44eae29fb8796e3dac7a5a84cf96ed821b4200fb024353c4d925e615e3"
+    },
+    "src/patchelf.cc": {
+      "expected": "295861910f6e306d245558dd6a2da91418746b2e7e9e77debfc0df6ab054f9b4",
+      "actual": "295861910f6e306d245558dd6a2da91418746b2e7e9e77debfc0df6ab054f9b4"
+    },
+    "src/patchelf.h": {
+      "expected": "0d830f26768e9c570caabe160c2e5a02d92f0437981af337401869b6600bab5b",
+      "actual": "0d830f26768e9c570caabe160c2e5a02d92f0437981af337401869b6600bab5b"
+    }
+  },
+  "binary": "6e39385c169104ed8781844a983bc5503ecf03e8ab206b86507785e71f61c5f8",
+  "input": "9bd05b4b9e7b0c59586681065f2370753b572fcbafcd05ef6d6c45c3bc5b51d1",
+  "output": "0a059a1dc6246db415e7754307ebe01674ec8026a878b94832c351ca953a59ed",
+  "scope": "Local source comparison and replay of existing hashed oracle binary. No new binary build.",
+  "request": [
+    "--set-rpath",
+    "/example",
+    "--output",
+    "OUTPUT",
+    "INPUT"
+  ],
+  "pool": {
+    "offset": 133096,
+    "address": 198632,
+    "size": 116,
+    "alignment": 8
+  },
+  "dynamic": {
+    "virtual_address": 198752,
+    "static_section_symbol": 198752,
+    "absolute_object_symbol": 130528
+  },
+  "public_pair_diagnostic": "stale source _DYNAMIC",
+  "upstream_ref_check": {
+    "utc": "2026-11-19T06:41:53Z",
+    "command": "git ls-remote https://github.com/NixOS/patchelf.git refs/heads/master",
+    "result": "2b4b49d36b62690860414dd127f567be4f1f3208"
+  }
+}
