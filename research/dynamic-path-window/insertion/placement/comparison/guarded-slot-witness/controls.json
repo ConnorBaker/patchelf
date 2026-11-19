@@ -1,0 +1,20 @@
+[
+  {
+    "case": "pristine true",
+    "source": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+    "mode": "runpath",
+    "text_utf8_hex": "",
+    "exit": 0,
+    "stdout": "source witness accepted\n",
+    "stderr": ""
+  },
+  {
+    "case": "same true with its linking view ending at the candidate",
+    "source": "4eeafbae3040b4324d685a7de1a465c25ddabcb05d664074a218ae1c4166ff66",
+    "mode": "runpath",
+    "text_utf8_hex": "",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: insufficient source SHT_DYNAMIC capacity\n"
+  }
+]
