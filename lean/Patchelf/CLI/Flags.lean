@@ -34,50 +34,27 @@ def flagAbi (s : String) : IO OsAbi := do
   return OsAbi.ofByte code
 
 /-- Each consecutive action reads the preceding result. No partially updated file is published. -/
-structure FlagFileState where
-  bytes : ByteArray
-  parsed : ParsedElf
+structure FlagFileState extends ProgramEditSource where
   retained : Option OldSections.History
-  /-- Original program occurrences, transported through cache header edits. -/
-  poolReads : Array PathProgramRead := #[]
 
 abbrev FlagRun := StateT FlagFileState IO
 
-/-- A NEEDED or symbol operation can displace the same pool as a path operation. -/
-def poolView (e : ElfFile) : Option (Nat × Nat × ByteArray) := do
-  let pool ← e.dynstrIdx.bind (e.sections[·]?)
-  let .strtab ds := pool.content | none
-  return (pool.offset.val, pool.addr.val, ds.bytes)
-
-def flagStep (r : Except CliError RunResult) (edit : OldSections.Edit := .other) : FlagRun Unit := do
+def flagStep (r : Except CliError RunResult) (edit : OldSections.Edit := .other)
+    (nextIndex : Option (Nat → Except String Nat) := none) (setInterp : Option String := none) : FlagRun Unit := do
   match r with
   | .error e => throw <| IO.userError e.message
   | .ok .silent => pure ()
   | .ok (.print s) => IO.println s
   | .ok (.bytes bs) =>
     let prev ← get
-    if bs == prev.bytes then return
-    let parseResult := fun bytes => IO.ofExcept <| (parse bytes).mapError fun e => s!"parse failed: {repr e}"
-    let candidate ← parseResult bs
-    let requireUsable := edit == .path || poolView prev.parsed.elf != poolView candidate.elf
-    let restored ← IO.ofExcept <| restorePathProgramReadsIn prev.poolReads candidate.elf bs requireUsable
-    let pe ← if restored == bs then pure candidate else parseResult restored
-    let bs := restored
+    if bs == prev.bytes && setInterp.isNone then return
+    let next ← IO.ofExcept <| (prev.toProgramEditSource.step bs (edit == .path) nextIndex setInterp).mapError CliError.message
     if let some history := prev.retained then
-      let (restored, next) ← IO.ofExcept <|
-        (OldSections.retain history edit prev.bytes bs prev.parsed.elf pe.elf).mapError CliError.message
+      let (restored, history) ← IO.ofExcept <|
+        (OldSections.retain history edit prev.bytes next.bytes prev.parsed.elf next.parsed.elf).mapError CliError.message
       let parsed ← IO.ofExcept <| (parse restored).mapError fun e => s!"parse failed: {repr e}"
-      set { prev with bytes := restored, parsed, retained := some next }
-    else set { prev with bytes := bs, parsed := pe }
-
-/-- A pre-existing PT_INTERP may span other sections before .interp. Bind the
-updated runtime segment to the same section used by the interpreter action. -/
-def flagInterpreter (opts : Options) (path : String) : FlagRun Unit := do
-  let e := (← get).parsed.elf
-  let tv ← IO.ofExcept <| (Adapter.ofElfFile e).mapError reprStr
-  let target := Adapter.applyInterp e (setInterpreter tv path).interp
-  let phdrs := updatePhdrsAfterMove target.phdrs none 0 0 target.interpIdx none target.sections
-  flagStep (.ok (.bytes (encodeWith opts.pageSize {target with phdrs})))
+      set (FlagFileState.mk {next with bytes := restored, parsed} (some history))
+    else set (FlagFileState.mk next none)
 
 def flagLine (bytes : ByteArray) : IO Unit := do
   (← IO.getStdout).write (bytes.push 10)
@@ -97,36 +74,10 @@ def flagReplacePath (opts : Options) (path : String) : FlagRun Unit := do
   else
     flagStep (replacePathRows opts st.bytes e path) .path
 
-/-- Transport elected occurrences by the writer's actual index map, checking
-    each resulting selector and header rather than rediscovering an owner. -/
-def cacheProgramReads (target : ElfFile) (nextIndex : Nat → Except String Nat)
-    (reads : Array PathProgramRead) : Except String (Array PathProgramRead) := do
-  reads.mapM fun read => do
-    let index ← nextIndex read.index
-    let some actual := target.phdrs[index]? | throw "cache edit lost a retained program record"
-    if actual.write != read.header.write then throw "cache edit changed a retained program record"
-    return {read with index}
-
-def flagCacheStep (output : ByteArray) (nextIndex : Nat → Except String Nat) : FlagRun Unit := do
-  let st ← get
-  if output == st.bytes then return
-  let target ← IO.ofExcept <| (parse output).mapError reprStr
-  let poolReads ← IO.ofExcept <| cacheProgramReads target.elf nextIndex st.poolReads
-  set {st with poolReads}
-  flagStep (.ok (.bytes output))
-
 def flagDropResolutionCache : FlagRun Unit := do
   let st ← get
-  let e := st.parsed.elf
-  let some note := (e.findIdxByName ResolutionCache.sectionName.toUTF8).bind (e.sections[·]?) | return
-  let keep := fun (p : ProgramHeader) => !((p.type == Layout.PhType.PT_LOAD || p.type == Layout.PhType.PT_NOTE) &&
-    p.offset == note.offset && p.filesz.val == note.encodedSize)
-  let nextIndex := fun i => do
-    let some p := e.phdrs[i]? | throw "retained program record index out of bounds"
-    if !keep p then throw "cache invalidation conflicts with a retained program payload"
-    return (e.phdrs.extract 0 i).countP keep
-  let output ← IO.ofExcept (ResolutionCache.remove st.bytes e)
-  flagCacheStep output nextIndex
+  let (out, indices) ← IO.ofExcept (ResolutionCache.removeWithProgramMap st.bytes st.parsed.elf)
+  flagStep (.ok (.bytes out)) .other (some indices)
 
 def resolutionCachePageSize (opts : Options) (e : ElfFile) : Nat :=
   opts.pageSize.getD <|
@@ -160,7 +111,7 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
   if let some path := a.value "--set-interpreter" then
     if !path.isEmpty && (e.interp.bind Run.readInterpPath != some path.toUTF8) then
       if e.interp.isNone then throw <| IO.userError "cannot find section '.interp'"
-      flagInterpreter opts path
+      flagStep (RunResult.bytes <$> interpreterBytes opts (← get).parsed.elf path) (setInterp := some path)
   let current := (← get).parsed.elf
   -- objcopy --only-keep-debug keeps the name and replaces the section's type
   -- with SHT_NOBITS. Upstream returns before printing even an empty line.
@@ -249,7 +200,7 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     let (output, warning) ← IO.ofExcept result
     if let some text := warning then IO.eprintln text
     let hasPhdr := st.parsed.elf.phdrs.any (·.type == Layout.PhType.PT_PHDR)
-    flagCacheStep output (fun i => .ok (i + if hasPhdr then 0 else 1))
+    flagStep (.ok (.bytes output)) .other (some fun i => .ok (i + if hasPhdr then 0 else 1))
   if a.has "--rename-dynamic-symbols" then flagStep (renameMany opts (← get).parsed.elf a.renames) .rename
 
 def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
@@ -397,9 +348,8 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
   if pe.elf.header.objType != 2 && pe.elf.header.objType != 3 then
     throw <| IO.userError "wrong ELF type"
   let retained := if a.has "--no-clobber-old-sections" then some [] else none
-  let poolReads := pathProgramReads input pe.elf
   let parts := FileTrailer.split input pe.elf
-  let (_, result) ← (flagRunActions a opts).run ⟨parts.body, pe, retained, poolReads⟩
+  let (_, result) ← (flagRunActions a opts).run ⟨ProgramEditSource.ofInput parts.body pe, retained⟩
   let out ← IO.ofExcept (FileTrailer.restore input pe.elf parts result.bytes)
   if out != input then
     if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"

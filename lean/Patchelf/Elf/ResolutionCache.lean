@@ -33,9 +33,10 @@ def descriptor (input : ByteArray) (e : ElfFile) : Option ByteArray := do
     table rows so unrelated fields, including bytes after DT_NULL, survive.
     Section links and relocation target indices follow the removed section.
     Header/table writes remain at their source positions; no ELF code moves. -/
-def remove (input : ByteArray) (e : ElfFile) : Except String ByteArray := do
-  let some noteIdx := e.findIdxByName sectionName.toUTF8 | return input
-  if noteIdx == 0 then return input
+def removeWithProgramMap (input : ByteArray) (e : ElfFile) :
+    Except String (ByteArray × (Nat → Except String Nat)) := do
+  let some noteIdx := e.findIdxByName sectionName.toUTF8 | return (input, pure)
+  if noteIdx == 0 then return (input, pure)
   if e.header.shstrndx.toNat == noteIdx then
     throw "cannot remove resolution cache note: section name table index points to it"
   let some note := e.sections[noteIdx]? | throw "resolution cache section index out of bounds"
@@ -63,11 +64,15 @@ def remove (input : ByteArray) (e : ElfFile) : Except String ByteArray := do
       if noteIdx ≤ index && index < e.sections.size then
         throw "cache removal requires GROUP or extended symbol section-index transport"
   let mut phdrs : Array ByteArray := #[]
+  let mut indices : Array (Option Nat) := #[]
   for i in [:e.phdrs.size] do
     let row := input.extract (phoff + i * 56) (phoff + (i + 1) * 56)
     let kind := readU32 row 0
     if (kind == 1 || kind == 4) && (readU64 row 8).toNat == noteOff &&
-        (readU64 row 32).toNat == noteSize then continue
+        (readU64 row 32).toNat == noteSize then
+      indices := indices.push none
+      continue
+    indices := indices.push (some phdrs.size)
     phdrs := phdrs.push row
   let mut output := splice input noteOff ⟨Array.replicate noteSize 0⟩
   output := splice output 56 (writeU16 phdrs.size.toUInt16)
@@ -108,7 +113,13 @@ def remove (input : ByteArray) (e : ElfFile) : Except String ByteArray := do
         output := splice output (pos + 6) (writeU16 (if old == noteIdx then 0 else (old - 1).toUInt16))
         if old == noteIdx && readU8 output (pos + 4) &&& 15 == 3 then
           output := splice output (pos + 8) (writeU64 0)
-  return output
+  return (output, fun i => do
+    let some idx := indices[i]? | throw "retained program record index out of bounds"
+    let some index := idx | throw "cache invalidation conflicts with a retained program payload"
+    return index)
+
+def remove (input : ByteArray) (e : ElfFile) : Except String ByteArray :=
+  Prod.fst <$> removeWithProgramMap input e
 
 def zeros (n : Nat) : ByteArray := ⟨Array.replicate n 0⟩
 def alignUp (n alignment : Nat) : Nat := ((n + alignment - 1) / alignment) * alignment

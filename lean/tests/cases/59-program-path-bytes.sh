@@ -146,6 +146,26 @@ int note_bytes(char *dst) { return dl_iterate_phdr(observe,dst); }
                     runtime_note(out,marker)
                     assert src.read_bytes()==original
 
+                original_libs=subprocess.check_output([tool,'--print-needed',src]).splitlines()
+                for verb,args in [('add-needed',[soname]),('replace-needed',[original_libs[0].decode(),soname]),
+                                  ('remove-needed',[original_libs[0].decode()]),('set-soname',[soname]),
+                                  ('set-rpath',['/replacement'])]:
+                    subprocess.run([tool,verb,*args,'--output',out,src],check=True)
+                    result=out.read_bytes()
+                    path,desc=observe(result)
+                    assert desc==marker and path==(b'/replacement' if verb=='set-rpath' else marker)
+                    cache_present=note_ordinal(result,b'NixOS\0') is not None
+                    assert cache_present==(has_cache and verb=='set-soname')
+                    if has_cache and not cache_present:
+                        assert note_ordinal(result,b'OBS\0') < note_ordinal(original,b'OBS\0')
+                    names=subprocess.check_output([tool,'--print-needed',out]).splitlines()
+                    if verb=='add-needed': assert sorted(names)==sorted(original_libs+[soname.encode()])
+                    if verb=='remove-needed': assert original_libs[0] not in names
+                    if verb=='replace-needed': assert original_libs[0] not in names and soname.encode() in names
+                    if verb=='set-soname': assert subprocess.check_output([tool,'--print-soname',out]).strip()==soname.encode()
+                    if verb in ('add-needed','set-rpath','set-soname'): runtime_note(out,marker)
+                    assert src.read_bytes()==original
+
             # A file-only program reader crosses the string pool boundary into
             # the NEEDED row. Removing that row changes a retained byte even
             # though the complete pool stays at the same coordinates and bytes.

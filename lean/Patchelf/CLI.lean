@@ -35,7 +35,7 @@ namespace Patchelf.CLI
 
 open Cli
 open Patchelf.Elf (OsAbi DynEntry DynTag StringTable)
-open Patchelf.Elf (ElfFile ParsedElf parse encode)
+open Patchelf.Elf (ElfFile ParsedElf parse encode PathProgramRead pathProgramReads restorePathProgramReadsIn)
 open Patchelf.Elf (ValidateFailure validateBytes)
 open Patchelf.Elf.Layout (PhType)
 -- Cli.ParseError clashes with Patchelf.Elf.ParseError; keep the latter
@@ -304,8 +304,64 @@ def runWithBytes (p : Parsed)
             | .error err => IO.eprintln err; return 5
           | _ => runResultToIO opts file bs r
 
+/-- The original external observations travel with the current interpreted
+    bytes, including across a cache edit that renumbers program records. -/
+structure ProgramEditSource where
+  bytes : ByteArray
+  parsed : ParsedElf
+  poolReads : Array PathProgramRead
+  /-- Every PT_INTERP selected by setInterpreter must still designate this
+      C string. Its location and its padding may change. -/
+  interpreter : Option (ByteArray × Nat) := none
+
+def ProgramEditSource.ofInput (bytes : ByteArray) (parsed : ParsedElf) : ProgramEditSource :=
+  ⟨bytes, parsed, pathProgramReads bytes parsed.elf, none⟩
+
+def poolView (e : ElfFile) : Option (Nat × Nat × ByteArray) := do
+  let pool ← e.dynstrIdx.bind (e.sections[·]?)
+  let .strtab ds := pool.content | none
+  return (pool.offset.val, pool.addr.val, ds.bytes)
+
+/-- Interpret actual writer output. A required cache index map is produced by
+    the writer itself. Unchanged files need no additional placement resources. -/
+def ProgramEditSource.step (src : ProgramEditSource) (out : ByteArray) (pathEdit := false)
+    (nextIndex : Option (Nat → Except String Nat) := none) (setInterp : Option String := none) :
+    Except CliError ProgramEditSource := do
+  if out == src.bytes && setInterp.isNone then return src
+  let sourceReads := if setInterp.isSome then
+    src.poolReads.filter (fun read => match read.role with | .interpreter _ => false | _ => true)
+    else src.poolReads
+  let reads ← match nextIndex with
+    | none => pure sourceReads
+    | some index => sourceReads.mapM fun read => do
+      return {read with index := ← (index read.index).mapError .opPreconditionFailed}
+  let target ← (parse out).mapError .parseFailed
+  let requireUsable := pathEdit || poolView src.parsed.elf != poolView target.elf
+  let bytes ← (restorePathProgramReadsIn reads target.elf out requireUsable).mapError .opPreconditionFailed
+  let parsed ← if bytes == out then pure target else (parse bytes).mapError .parseFailed
+  let interpreter : Option (ByteArray × Nat) := match setInterp with
+    | some path => some (path.toUTF8, src.parsed.elf.phdrs.countP fun (p : Patchelf.Elf.ProgramHeader) => p.type == PhType.PT_INTERP)
+    | none => src.interpreter
+  if let some (expected, count) := interpreter then
+    let actual := parsed.elf.phdrs.filter fun (p : Patchelf.Elf.ProgramHeader) => p.type == PhType.PT_INTERP
+    unless actual.size == count && parsed.elf.interp.bind Run.readInterpPath == some expected do
+      throw (CliError.opPreconditionFailed "interpreter section or program occurrences changed")
+    for ph in actual do
+      unless Patchelf.Elf.programInterpreterDesignates bytes ph expected do
+        throw (CliError.opPreconditionFailed "PT_INTERP does not designate the requested interpreter path")
+  return ⟨bytes, parsed, reads, interpreter⟩
+
+def ProgramEditSource.finish (src : ProgramEditSource) (result : RunResult) (pathEdit := false) :
+    Except CliError RunResult := do
+  match result with
+  | .bytes out => return .bytes (← src.step out pathEdit).bytes
+  | result => return result
+
 def runWith (p : Parsed) (dispatch : Options → ParsedElf → IO (Except CliError RunResult)) :
-    IO UInt32 := runWithBytes p fun opts _ pe => dispatch opts pe
+    IO UInt32 := runWithBytes p fun opts input pe => do
+  match ← dispatch opts pe with
+  | .ok (.bytes out) => return do return .bytes (← (ProgramEditSource.ofInput input pe).step out).bytes
+  | result => return result
 
 /-! ## Per-op handlers
 
@@ -383,14 +439,6 @@ def runSetExecstack := runStack true
 
 def runClearExecstack := runStack false
 
-def protectPathProgramReads (input : ByteArray) (e : ElfFile) (r : Except CliError RunResult) :
-    Except CliError RunResult := do
-  match ← r with
-  | .bytes out =>
-    if out == input then return .bytes out
-    return .bytes (← (Patchelf.Elf.retainPathProgramReads input e out).mapError .opPreconditionFailed)
-  | result => return result
-
 def replacePathRows (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
     Except CliError RunResult :=
   let paths := (e.dynamic.getD #[]).filter (·.isRpathish)
@@ -401,18 +449,18 @@ def replacePathRows (opts : Options) (input : ByteArray) (e : ElfFile) (path : S
   else runDynOp opts "setRpath" e fun tv h =>
     Patchelf.Elf.replacePath input e tv opts.forceRpath path h
 
-def replacePathResult (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
-    Except CliError RunResult :=
-  protectPathProgramReads input e (replacePathRows opts input e path)
+def ProgramEditSource.dropCache (src : ProgramEditSource) : Except CliError ProgramEditSource := do
+  let (out, indices) ← (Patchelf.Elf.ResolutionCache.removeWithProgramMap src.bytes src.parsed.elf).mapError
+    .opPreconditionFailed
+  src.step out false (some indices)
 
-/-- Reparse cache removal before selecting the next writer's actual rows. -/
-def sourceAfterCacheInvalidation (invalidate : Bool) (input : ByteArray) (pe : ParsedElf) :
-    Except CliError (ByteArray × ParsedElf) := do
-  if !invalidate then return (input, pe)
-  let output ← (Patchelf.Elf.ResolutionCache.remove input pe.elf).mapError .opPreconditionFailed
-  if output == input then return (input, pe)
-  let parsed ← (parse output).mapError .parseFailed
-  return (output, parsed)
+/-- Cache removal and the subsequent legacy operation both retain the original
+    source observations. Each stage's operation sees its actual predecessor. -/
+def legacyCacheEdit (invalidate pathEdit : Bool) (input : ByteArray) (pe : ParsedElf)
+    (edit : ByteArray → ParsedElf → Except CliError RunResult) : Except CliError RunResult := do
+  let src := ProgramEditSource.ofInput input pe
+  let src ← if invalidate then src.dropCache else pure src
+  src.finish (← edit src.bytes src.parsed) pathEdit
 
 /-- Equal text can still request a path-tag conversion, while an absent path
     and an empty request still invalidate an existing cache. -/
@@ -424,16 +472,15 @@ def legacyPathResult (opts : Options) (input : ByteArray) (pe : ParsedElf) (path
   let rp := Run.findDynstrByTag e .rpath
   let convert := if opts.forceRpath then run.isSome else rp.isSome && run.isNone
   if old == some path && !convert then return .bytes input
-  let (input, pe) ← sourceAfterCacheInvalidation (old != some path) input pe
-  replacePathResult opts input pe.elf path
+  legacyCacheEdit (old != some path) true input pe fun bytes parsed =>
+    replacePathRows opts bytes parsed.elf path
 
 def runRemoveRpath (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure do
     if pe.elf.dynamic.isNone then throw (Run.badPrecondition "removeRpath" "no dynamic section")
-    let (input, pe) ← sourceAfterCacheInvalidation true input pe
-    if (Run.rpathValue pe.elf).isNone then return .bytes input
-    protectPathProgramReads input pe.elf <|
-      runDynOp opts "removeRpath" pe.elf Patchelf.Elf.removeRpath
+    legacyCacheEdit true true input pe fun bytes parsed => do
+      if (Run.rpathValue parsed.elf).isNone then return .bytes bytes
+      runDynOp opts "removeRpath" parsed.elf Patchelf.Elf.removeRpath
 
 def runSetRpath (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure <| legacyPathResult opts input pe
@@ -499,9 +546,7 @@ def shrinkRpath (old : String) (needed : List String) (machine : UInt16)
 def shrinkRpathResult (opts : Options) (input : ByteArray) (pe : ParsedElf)
     (prefixes : Option String) : IO (Except CliError RunResult) := do
   match Run.rpathValue pe.elf with
-  | none => pure do
-    let (input, _) ← sourceAfterCacheInvalidation true input pe
-    return .bytes input
+  | none => pure <| legacyCacheEdit true false input pe fun bytes _ => .ok (.bytes bytes)
   | some old =>
     let allowedPrefixes := prefixes.map splitColonDelimited |>.getD []
     try
@@ -518,17 +563,17 @@ def runShrinkRpath (p : Parsed) : IO UInt32 :=
 
 def runAddNeeded (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure do
-    let (_, pe) ← sourceAfterCacheInvalidation true input pe
-    runDynOp opts "addNeeded" pe.elf fun tv h =>
-      Patchelf.Elf.addNeeded tv (p.positionalArg! "lib" |>.as! String) h
+    legacyCacheEdit true false input pe fun _ parsed =>
+      runDynOp opts "addNeeded" parsed.elf fun tv h =>
+        Patchelf.Elf.addNeeded tv (p.positionalArg! "lib" |>.as! String) h
 
 def runRemoveNeeded (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure do
     let lib := p.positionalArg! "lib" |>.as! String
     if pe.elf.dynamic.isNone then throw (Run.badPrecondition "removeNeeded" "no dynamic section")
     if !(Run.neededLibs pe.elf).contains lib then return .bytes input
-    let (_, pe) ← sourceAfterCacheInvalidation true input pe
-    runDynOp opts "removeNeeded" pe.elf fun tv h => Patchelf.Elf.removeNeeded tv lib h
+    legacyCacheEdit true false input pe fun _ parsed =>
+      runDynOp opts "removeNeeded" parsed.elf fun tv h => Patchelf.Elf.removeNeeded tv lib h
 
 def runReplaceNeeded (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure do
@@ -536,12 +581,12 @@ def runReplaceNeeded (p : Parsed) : IO UInt32 :=
     let (target, invalidate) ← (Patchelf.Elf.NeededReplacement.plan pe.elf pairs true).mapError
       (Run.badPrecondition "replace-needed")
     let some target := target | return .bytes input
-    let (cleaned, parsed) ← sourceAfterCacheInvalidation invalidate input pe
-    if cleaned == input then return .bytes (Patchelf.Elf.encodeEditWith opts.pageSize pe.elf target)
-    let (target, _) ← (Patchelf.Elf.NeededReplacement.plan parsed.elf pairs true).mapError
-      (Run.badPrecondition "replace-needed")
-    let some target := target | throw (Run.badPrecondition "replace-needed" "cache invalidation changed replacement applicability")
-    return .bytes (Patchelf.Elf.encodeEditWith opts.pageSize parsed.elf target)
+    legacyCacheEdit invalidate false input pe fun cleaned parsed => do
+      if cleaned == input then return .bytes (Patchelf.Elf.encodeEditWith opts.pageSize pe.elf target)
+      let (target, _) ← (Patchelf.Elf.NeededReplacement.plan parsed.elf pairs true).mapError
+        (Run.badPrecondition "replace-needed")
+      let some target := target | throw (Run.badPrecondition "replace-needed" "cache invalidation changed replacement applicability")
+      return .bytes (Patchelf.Elf.encodeEditWith opts.pageSize parsed.elf target)
 
 def runSetSoname : Parsed → IO UInt32 :=
   dynHandler "setSoname" fun p _ tv h =>
@@ -550,9 +595,19 @@ def runSetSoname : Parsed → IO UInt32 :=
 def runRemoveSoname : Parsed → IO UInt32 :=
   dynHandler "removeSoname" fun _ _ tv h => Patchelf.Elf.modifySoname tv .remove "" h
 
-def runSetInterpreter : Parsed → IO UInt32 :=
-  noPreHandler fun p _ tv =>
-    Patchelf.Elf.setInterpreter tv (p.positionalArg! "path" |>.as! String)
+/-- Bind every PT_INTERP selected by the typed operation to the actual .interp
+    section. This also handles a source segment extending past that section. -/
+def interpreterBytes (opts : Options) (e : ElfFile) (path : String) : Except CliError ByteArray := do
+  let tv ← (Patchelf.Elf.Adapter.ofElfFile e).mapError fun err => Run.badPrecondition "setInterpreter" (reprStr err)
+  let target := Patchelf.Elf.Adapter.applyInterp e (Patchelf.Elf.setInterpreter tv path).interp
+  let phdrs := Patchelf.Elf.updatePhdrsAfterMove target.phdrs none 0 0 target.interpIdx none target.sections
+  return Patchelf.Elf.encodeWith opts.pageSize {target with phdrs}
+
+def runSetInterpreter (p : Parsed) : IO UInt32 :=
+  runWithBytes p fun opts input pe => pure do
+    let path := p.positionalArg! "path" |>.as! String
+    let out ← interpreterBytes opts pe.elf path
+    return .bytes (← (ProgramEditSource.ofInput input pe).step out (setInterp := some path)).bytes
 
 def runAddDebugTag : Parsed → IO UInt32 :=
   dynHandler "addDebugTag" fun _ _ tv h => Patchelf.Elf.addDebugTag tv h
