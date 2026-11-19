@@ -1,0 +1,37 @@
+{
+  "source_commit": "c4ea4e6dd8c67a96ac57c8b9f33b26e3f559a383",
+  "production_source": "3b5f6f9a8e90e8e9bf6d3dba2d345f8d0210ab2f",
+  "production_binary_sha256": "e151fcde5403a2356209884c4f212bf0e0ef0aba7ca01c0e2a3610e866344dd1",
+  "verification": "Root freshly compiled the two leaves over the independent reviewer\u2019s source-consistent imports. This was not another whole-closure rebuild.",
+  "fresh_leaves": [
+    {
+      "source": "research/production-cli-parity/path-insertion/validation/typed/NativePublic.lean",
+      "sha256": "cb6c9b81a5ef169006c80327c9cddfbcf4a89b0aa59f373a2c7560f137fbd7fb",
+      "artifact_sha256": "bf0521f19ef71956717380d0e6188574b58abfd1a24eb01c93dffd9a397b0b1e"
+    },
+    {
+      "source": "research/production-cli-parity/path-insertion/source-stage/CertifiedWitness.lean",
+      "sha256": "b4520d4efa11aa25a7d678b3608d0fa5735ece9c09c1277daf6f3ac43ec53783",
+      "artifact_sha256": "7909b061fc489b9d8842454c743f849df95ceb8af7016b5808978effde009986"
+    }
+  ],
+  "public_theorem_axioms": "'Patchelf.Research.ProductionInsertion.native_public' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "case_replay_script_sha256": "69792ae1cf4bc78b28d56f60f6c258f9d3696b4d7ba49c7d136f11bdaa3cdce9",
+  "all_three_cases_equal_owner_record": true,
+  "normal_native_controls": [
+    {
+      "source": "true",
+      "input_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "output_sha256": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178",
+      "dynamic": "0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN/lib]",
+      "native_status": 0
+    },
+    {
+      "source": "apt",
+      "input_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "output_sha256": "72b3b8da052e5b595f34a478d185f534caa3d2d4e222f129d6d63857fb8bcadb",
+      "dynamic": "0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN/lib]",
+      "native_status": 0
+    }
+  ]
+}
