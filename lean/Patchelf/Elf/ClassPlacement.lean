@@ -114,6 +114,15 @@ def makeRoom (v : View) (source target : ByteArray) (area : Span) (page : Nat) :
     if origin ≥ cut then out ← f.put out f.sectionTable base .offset (origin+advance)
   return (advance,out)
 
+/-- Append a live row at the first terminator while retaining a second
+    physical terminator with the same residual value. -/
+def Format.checkSpare (f : Format) (source : ByteArray) (table : Span) (index : Nat) :
+    Except String Unit := do
+  let row := fun i => f.field source f.dynamic (table.pos+i*f.dynamic.size)
+  need (index+1 < table.len/f.dynamic.size && row index .tag == 0 &&
+    row index .value == 0 && row (index+1) .tag == 0 && row (index+1) .value == 0)
+    "missing spare dynamic row"
+
 /-- Realize a missing search path using a spare DYNAMIC row and a mapped
     extension of its source string pool's LOAD. Original pool indices and
     contents survive, including suffix aliases. Rehomed section symbols
@@ -214,8 +223,7 @@ def insertPath (input : ByteArray) (text : ByteArray) (force : Bool)
   let row := fun i => f.field input f.dynamic (base i)
   let ids := (Array.range count).takeWhile (fun i => row i .tag != 0)
   let stop := ids.size
-  need (stop+1 < count && row stop .value == 0 && row (stop+1) .tag == 0 &&
-    row (stop+1) .value == 0) "missing spare dynamic row"
+  f.checkSpare input dyn.file stop
   let strtab ← uniqueIndex ids (fun i => row i .tag == 5) "DT_STRTAB"
   let strsz ← uniqueIndex ids (fun i => row i .tag == 10) "DT_STRSZ"
   need (row strtab .value == pool.addr && row strsz .value == pool.file.len)
