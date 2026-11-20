@@ -1,0 +1,167 @@
+[
+  {
+    "mode": "owner",
+    "case": "original",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "output": "b78a4a4e3fa6f4f120338e54948951633d2bed9c45c01024c99f5483bee731d7",
+    "exit": 0,
+    "bytes": 263488,
+    "diagnostic": "",
+    "old": 0,
+    "live": 2
+  },
+  {
+    "mode": "owner",
+    "case": "extra7",
+    "source": "7ba19592b55f813a89372eb175b5617c27498f2f96e7206c867b0ee0c40d6e3b",
+    "output": "7c436c0a68cad7590a34bead23f0286f8d93d5988086610851776d5856853a06",
+    "exit": 0,
+    "bytes": 263488,
+    "diagnostic": "",
+    "old": 0,
+    "live": 2
+  },
+  {
+    "mode": "owner",
+    "case": "duplicate",
+    "source": "8c663c66c66916c140f22d3836e910eeda7459a24b8e3c120509512ce2b6e81a",
+    "output": "c9d95939acef258f1d7ad6a7690fdc58a906854fe137e1ff7cf876fe1806c41a",
+    "exit": 1,
+    "bytes": 21,
+    "diagnostic": "uncaught exception: obsolete key has another original occurrence",
+    "old": 0,
+    "live": 0
+  },
+  {
+    "mode": "owner",
+    "case": "recreate",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "output": "c9d95939acef258f1d7ad6a7690fdc58a906854fe137e1ff7cf876fe1806c41a",
+    "exit": 1,
+    "bytes": 21,
+    "diagnostic": "uncaught exception: a write boundary can retain or create an unregistered reference",
+    "old": 0,
+    "live": 0
+  },
+  {
+    "mode": "owner",
+    "case": "unmapped",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "output": "c9d95939acef258f1d7ad6a7690fdc58a906854fe137e1ff7cf876fe1806c41a",
+    "exit": 1,
+    "bytes": 21,
+    "diagnostic": "uncaught exception: no single runtime file origin",
+    "old": 0,
+    "live": 0
+  },
+  {
+    "mode": "withdraw",
+    "case": "original",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "output": "30fbe195a8378e51090225a75b336e60da7a1f2c8db230177c3fb392e8ffc097",
+    "exit": 0,
+    "bytes": 263488,
+    "diagnostic": "",
+    "old": 0,
+    "live": 2
+  },
+  {
+    "mode": "withdraw",
+    "case": "extra7",
+    "source": "7ba19592b55f813a89372eb175b5617c27498f2f96e7206c867b0ee0c40d6e3b",
+    "output": "c099ceb5d07713039fdfed45eced7f97f9a18dc6df7f053eb5557ad381039b6f",
+    "exit": 0,
+    "bytes": 263488,
+    "diagnostic": "",
+    "old": 0,
+    "live": 2
+  },
+  {
+    "mode": "withdraw",
+    "case": "duplicate",
+    "source": "8c663c66c66916c140f22d3836e910eeda7459a24b8e3c120509512ce2b6e81a",
+    "output": "c9d95939acef258f1d7ad6a7690fdc58a906854fe137e1ff7cf876fe1806c41a",
+    "exit": 1,
+    "bytes": 21,
+    "diagnostic": "uncaught exception: obsolete key has another original occurrence",
+    "old": 0,
+    "live": 0
+  },
+  {
+    "mode": "withdraw",
+    "case": "recreate",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "output": "c9d95939acef258f1d7ad6a7690fdc58a906854fe137e1ff7cf876fe1806c41a",
+    "exit": 1,
+    "bytes": 21,
+    "diagnostic": "uncaught exception: a write boundary can retain or create an unregistered reference",
+    "old": 0,
+    "live": 0
+  },
+  {
+    "mode": "withdraw",
+    "case": "unmapped",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "output": "c9d95939acef258f1d7ad6a7690fdc58a906854fe137e1ff7cf876fe1806c41a",
+    "exit": 1,
+    "bytes": 21,
+    "diagnostic": "uncaught exception: no single runtime file origin",
+    "old": 0,
+    "live": 0
+  },
+  {
+    "mode": "reclassify",
+    "case": "original",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "output": "6015aa8da2de2af52fde7751dca5d2e4f89f71eb8fa129648d53851406760b86",
+    "exit": 0,
+    "bytes": 263488,
+    "diagnostic": "",
+    "old": 0,
+    "live": 2
+  },
+  {
+    "mode": "reclassify",
+    "case": "extra7",
+    "source": "7ba19592b55f813a89372eb175b5617c27498f2f96e7206c867b0ee0c40d6e3b",
+    "output": "240698c4d4b367ee2022dbdf9957b001fffb5894b7bcd07ac21ee65e7ab31c75",
+    "exit": 0,
+    "bytes": 263488,
+    "diagnostic": "",
+    "old": 0,
+    "live": 2
+  },
+  {
+    "mode": "reclassify",
+    "case": "duplicate",
+    "source": "8c663c66c66916c140f22d3836e910eeda7459a24b8e3c120509512ce2b6e81a",
+    "output": "c9d95939acef258f1d7ad6a7690fdc58a906854fe137e1ff7cf876fe1806c41a",
+    "exit": 1,
+    "bytes": 21,
+    "diagnostic": "uncaught exception: obsolete key has another original occurrence",
+    "old": 0,
+    "live": 0
+  },
+  {
+    "mode": "reclassify",
+    "case": "recreate",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "output": "c9d95939acef258f1d7ad6a7690fdc58a906854fe137e1ff7cf876fe1806c41a",
+    "exit": 1,
+    "bytes": 21,
+    "diagnostic": "uncaught exception: a write boundary can retain or create an unregistered reference",
+    "old": 0,
+    "live": 0
+  },
+  {
+    "mode": "reclassify",
+    "case": "unmapped",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "output": "c9d95939acef258f1d7ad6a7690fdc58a906854fe137e1ff7cf876fe1806c41a",
+    "exit": 1,
+    "bytes": 21,
+    "diagnostic": "uncaught exception: no single runtime file origin",
+    "old": 0,
+    "live": 0
+  }
+]
