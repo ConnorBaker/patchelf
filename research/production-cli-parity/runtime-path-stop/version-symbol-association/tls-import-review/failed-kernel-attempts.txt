@@ -1,0 +1,33 @@
+Kernel.lean:3:47: error: Tactic `rfl` failed: The left-hand side
+  check 6
+is not definitionally equal to the right-hand side
+  Except.ok true
+
+⊢ check 6 = Except.ok true
+Kernel.lean:4:50: error: Tactic `rfl` failed: The left-hand side
+  check 10
+is not definitionally equal to the right-hand side
+  Except.ok true
+
+⊢ check 10 = Except.ok true
+Kernel.lean:5:82: error: Tactic `rfl` failed: The left-hand side
+  check 2
+is not definitionally equal to the right-hand side
+  Except.error "version thunk consulted"
+
+⊢ check 2 = Except.error "version thunk consulted"
+'tls_skipped' depends on axioms: [propext, sorryAx, Quot.sound]
+'ifunc_skipped' depends on axioms: [propext, sorryAx, Quot.sound]
+'function_reads_version' depends on axioms: [propext, sorryAx, Quot.sound]
+
+-- Second attempt
+Kernel.lean:8:73: error: unsolved goals
+f : Format
+names : Array (Option ByteArray)
+slots : PathVersionNeeds.SlotMap
+i : Nat
+data : ByteArray
+version : Unit → Except String ByteArray
+high : f.field data f.symbol 0 Slot.info % 16 > 2
+⊢ pure none = Except.ok none
+'unsupported_type_skipped' depends on axioms: [propext, sorryAx, Quot.sound]

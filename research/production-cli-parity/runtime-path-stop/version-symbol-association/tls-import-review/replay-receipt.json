@@ -1,0 +1,30 @@
+{
+  "production": "ffeeac40dd7176963a99829b45953148cf7ad127",
+  "results": [
+    {
+      "args": [
+        "Types.lean",
+        "-o",
+        "Types.olean"
+      ],
+      "status": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "Kernel.lean"
+      ],
+      "status": 0,
+      "stdout_sha256": "b8b66cfeb4bb6e5e419cb9089796fa776f8d8d34c7649170dfc6e62992b91d4c"
+    },
+    {
+      "args": [
+        "--run",
+        "Types.lean"
+      ],
+      "status": 0,
+      "stdout_sha256": "3c8cb0e020da53a256beb19afca895ed508120f66593ea710684e5a1cd4d1f5c"
+    }
+  ],
+  "scope": "additive kernel lemma and actual helper execution only"
+}
