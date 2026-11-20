@@ -11,3 +11,10 @@ Run `python3 replay.py --lean PATH_TO_LEAN --lean-path FROZEN_BASE_LIB` on AArch
 Both the pinned upstream C++ editor and the pinned native Lean editor built a loader-visible Nix cache on this DSO. Each editor then set `.` on each cached source, in ordinary and forced mode. All eight outputs contain the requested RUNPATH or RPATH, remove the cache note, retain the unversioned dependency and return 42 from a fresh loader process. On the upstream-produced input the two editors agree byte-for-byte in each mode. On the Lean-produced input they differ in 81 bytes, all in the program-header table. Both outputs contain the same multiset of full program-header rows in different orders. ELF consumers can observe row order. The native result establishes the exercised provider lookup on this input.
 
 Run `python3 -B compare_cache.py --repo PATCHELF_CHECKOUT --lean-editor PINNED_NATIVE_PATCHELF`. It builds upstream directly from the three source blobs at its pinned commit and checks the Lean binary digest, unchanged source hashes, all eight mode/cache/loader outcomes and differences between emitted headers. This exercises the actual editors independently of research planner admission. [Source and output digests](native-comparison.json) · [Upstream source](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc)
+
+
+## Obsolete and still-live path bytes
+
+The original `$ORIGIN` appears at offsets 684 and 131108 in the Lean-cached DSO. With the request `.`, each non-NUL byte at the first location changes. With the request `$`, the first byte is both an old byte and the complete new search path. The loader finds the provider in a directory literally named `$`. The former cache payload reads as zeros in each output. Both requests pass in ordinary and forced modes and return 42. These observations concern final files. They do not attribute an individual byte to a particular intermediate write.
+
+Run `python3 cleanup_prefix.py FIXTURE_DIRECTORY PINNED_LEAN_EDITOR` using the five fixtures exported by compare_cache.py. [Replay code](cleanup_prefix.py) · [Four output hashes and byte windows](cleanup-prefix.txt)
