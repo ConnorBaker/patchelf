@@ -4,7 +4,7 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 06:33 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 06:43 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
 
 When connecting a typed DYNAMIC edit to the loader, read each physical declaration before the publication guard. The section may grow past PT_DYNAMIC while every native version probe succeeds. Check the new header words against separately elected program payloads. An eight-byte read at p_filesz changes from 528 to 544 in the first fix; a neighboring p_vaddr read stays equal. [Exact control and scope](research/production-cli-parity/runpath-runtime-refinement/aarch64-stored-production/compound-table-extent/README.md).
 
