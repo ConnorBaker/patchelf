@@ -1,0 +1,22 @@
+diff --git a/lean/Patchelf/Elf/PrintedRunpath.lean b/lean/Patchelf/Elf/PrintedRunpath.lean
+index 4a566cb49..073cd747e 100644
+--- a/lean/Patchelf/Elf/PrintedRunpath.lean
++++ b/lean/Patchelf/Elf/PrintedRunpath.lean
+@@ -14,7 +14,7 @@ def fromPool (pool : ByteArray) (rows : Array (Nat × Nat)) : Except String Byte
+ 
+ /-- Use the same bounded, first-DT_NULL interpretation as the stored-path editor. -/
+ def runtimeRows (src : ByteArray) (f : Format) (table : Span) := do
+-  need (table.len % f.dynamic.size == 0) "partial DYNAMIC record"
++  need (table.within src.size) "invalid dynamic extent"
+   let field := fun i key => scalarAt f src (f.dynamic.locate key (table.pos+i*f.dynamic.size))
+   active (fun i => (field i .tag,field i .value)) 0 (table.len/f.dynamic.size)
+ 
+@@ -36,7 +36,7 @@ def linked (src : ByteArray) (v : View) : Except String (Option ByteArray) := do
+   let some dyn := v.sections[i]? | throw "missing section DYNAMIC"
+   let some pool := v.sections[dyn.link]? | throw "missing linked STRTAB"
+   need (pool.kind == 3 && pool.file.within src.size) "invalid linked STRTAB"
+-  return some (← fromPool (pool.file.bytes src) (← v.format.rows src dyn.file))
++  return some (← fromPool (pool.file.bytes src) (← runtimeRows src v.format dyn.file).toArray)
+ 
+ /-- A file-backed PT_DYNAMIC selects the runtime view. For Linux i386 the
+ executable and opened-object mappings must agree on the selected path.
