@@ -1,0 +1,12 @@
+0-0.o parse Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds
+  validate Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds))
+1-0.o parse OK
+  validate Except.ok ()
+1-1.o parse Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds
+  validate Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds))
+2-1.o parse OK
+  validate Except.ok ()
+nonzero-first.o parse OK
+  validate Except.ok ()
+unterminated.o parse Patchelf.Elf.ParseError.strtabMalformed
+  validate Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.strtabMalformed))
