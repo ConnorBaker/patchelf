@@ -126,14 +126,19 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
   if let some name := needed then
     need (old == name && !f.wide && !f.msb && f.field input f.header 0 .machine == 3)
       "fitted dependency replacement requires its source i386 name"
-  if old == text && oldTag == tag && (agreeI386Strings input).isOk then return input
+  if old == text && oldTag == tag then
+    if needed.isSome then
+      if (agreeI386Strings input).isOk then return input
+    else if (checkSetStringRoles input input text tag []).isOk then return input
   need (oldTag == tag) "path-tag conversion requires the dynamic table writer"
   need (!(v.section input ".note.nixos.ldcache").isOk) "cache invalidation required"
   need (dyn.link == ds && ds != v.names && (← v.backing input pool.addr pool.file.len) == pool.file)
     "string pool ownership differs"
   let refs ← v.dynamicStrings input
-  if (v.i386Pages input).isSome then agreeI386RetainedStrings input
-  else need ((← runtimeStrings v input) == refs) "source dynamic meanings differ"
+  let roles ← v.stringRoles input
+  let roleEffect := fun (visible : ByteArray) => roles.map fun rows => replacedStrings rows oldTag needed visible
+  if (v.i386Pages input).isNone then
+    need (roles.all (· == refs)) "source dynamic meanings differ"
   let mut writable := start > 0 && text.size ≤ old.size
   let stop := start+old.size
   let lo := occurrenceStart strings start
@@ -181,10 +186,9 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
     let origins ← if layers.isEmpty then pure [] else v.i386ProgramOrigins input layers
     let ordinaryOk ← if writable && kept.all id then do
       let visible ← requestedCString ordinary window.pos text
-      let expected := replacedStrings refs oldTag needed visible
-      pure ((runtimeStrings v ordinary).toOption == some expected)
+      pure ((v.stringRoles ordinary).toOption == some (roleEffect visible))
     else pure false
-    if ordinaryOk && (runtimeStrings v input).toOption == some refs then pure (ordinary,window.pos) else
+    if ordinaryOk then pure (ordinary,window.pos) else
       -- A path occurrence can itself be a loader's implicit addend. A stored
       -- spelling, including a suffix, realizes the request by changing only
       -- the selected DYNAMIC index and leaving the live old bytes intact.
@@ -211,8 +215,7 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
       pure (ordinary,window.pos)
   let target ← view out
   let value ← requestedCString out pos text
-  let expected := replacedStrings refs oldTag needed value
-  need ((← target.dynamicStrings out) == expected && (← runtimeStrings target out) == expected)
+  need ((← target.stringRoles out) == roleEffect value)
     "replacement readback differs"
   if let some source := defs then
     need (source.retained (← target.versionDefinitions out)) "version-definition readback differs"

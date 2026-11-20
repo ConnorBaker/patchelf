@@ -213,7 +213,11 @@ def FlagArgs.editsSearchPath (a : FlagArgs) : Bool :=
 
 def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     (input out : ByteArray) : IO Unit := do
-  if a.editsSearchPath then
+  if let some text := (a.pathValue "--set-rpath").filter (fun _ =>
+      !a.has "--shrink-rpath" && !a.has "--remove-rpath" && (a.pathValue "--add-rpath").isNone &&
+      ["--add-needed","--remove-needed","--set-soname"].all (fun k => (a.value k).isNone)) then
+    IO.ofExcept (ClassView.checkSetStringRoles input out text (if opts.forceRpath then 15 else 29) a.replacements)
+  else if a.editsSearchPath then
     if out != input then
       let readsOld := a.has "--shrink-rpath" || (a.pathValue "--add-rpath").isSome
       IO.ofExcept (if readsOld then ClassView.agreeI386Strings input

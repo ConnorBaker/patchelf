@@ -149,7 +149,7 @@ def View.activeRuntimeRows (v : View) (bs : ByteArray) (addr length : Nat)
 
 /-- The active PHT can have two physical origins, for the main executable
 and for a glibc-opened object. Both are interpreted in the actual i386 map. -/
-def View.i386ProgramOrigins (v : View) (bs : ByteArray) (layers : List LoadPages) :
+def View.i386ProgramRoles (v : View) (bs : ByteArray) (layers : List LoadPages) :
     Except String (List Nat) := do
   let rows := (List.range v.segments.size).map fun i => v.format.field bs v.format.program (v.phBase i)
   let loads := rows.filter fun p => p .kind == 1
@@ -157,7 +157,10 @@ def View.i386ProgramOrigins (v : View) (bs : ByteArray) (layers : List LoadPages
   let main := mainPhtAddress v.pht loads
   let origins ← phtOrigins v.pht layers [some main,glibcPhtAddress v.pht rows layers]
   need (origins.all (fun pos => pos+v.pht.len ≤ bs.size)) "elected runtime program table outside file"
-  return origins.eraseDups
+  return origins
+
+def View.i386ProgramOrigins (v : View) (bs : ByteArray) (layers : List LoadPages) :=
+  List.eraseDups <$> v.i386ProgramRoles bs layers
 
 /-- Each PHT independently elects the DYNAMIC address and its string pool.
 The original LOADs, including later page shadows, supply the runtime bytes. -/
@@ -205,6 +208,36 @@ def runtimeStrings (v : View) (bs : ByteArray) : Except String (Array (Nat × By
     pure value
   let pool ← v.backing bs (← select 5) (← select 10)
   refStrings (pool.bytes bs) rows
+
+/-- One linked table, followed by the executable and opened-object tables in
+fixed role order. Coincident physical origins still denote two consumers. -/
+def View.stringRoles (v : View) (bs : ByteArray) : Except String (List (Array (Nat × ByteArray))) := do
+  let linked ← v.dynamicStrings bs
+  let some layers := v.i386Pages bs | return [linked, ← runtimeStrings v bs]
+  let roles ← v.i386ProgramRoles bs layers
+  let mapped ← roles.mapM fun origin => do
+    let (rows,_,pool) ← v.mappedStringTable bs layers origin
+    refStrings pool rows
+  return linked :: mapped
+
+def pathTag (tag : Nat) := tag == 15 || tag == 29
+
+/-- A set consumes the requested spelling and mode. Existing dependency
+names remain local to their original role, including simultaneous replacements. -/
+def checkSetStringRoles (src dst : ByteArray) (text : ByteArray) (tag : Nat)
+    (names : List (ByteArray × ByteArray)) : Except String Unit := do
+  if src[4]? != some 1 || src[5]? != some 1 then return
+  let v ← view src
+  unless (v.i386Pages src).isSome do return
+  let before ← v.stringRoles src
+  let after ← (← view dst).stringRoles dst
+  let value := (StringTable.findNullFrom text 0 0).getD text
+  let kept := fun (rows : Array (Nat × ByteArray)) => rows.filter (fun (k,_) => !pathTag k)
+  let paths := fun (rows : Array (Nat × ByteArray)) => rows.filter (fun (k,_) => pathTag k)
+  need (before.length == after.length && (before.zip after).all fun (old,new) =>
+    let expected := (kept old).map fun (k,name) => (k, if k == 1 then (names.reverse.lookup name).getD name else name)
+    let wanted := if text.isEmpty && (paths old).isEmpty then #[] else #[(tag,value)]
+    kept new == expected && paths new == wanted) "published dynamic strings differ from their role requests"
 
 /-- A path edit has both a linked-section consumer and runtime consumers. -/
 def agreeI386Projection (bs : ByteArray) (project : Array (Nat × ByteArray) → Array (Nat × ByteArray)) :
