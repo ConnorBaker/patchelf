@@ -1,0 +1,324 @@
+{
+  "source": "74c5f3e30e73b821d78e46d32c0c8a9b5cd41b59",
+  "parent": "dd99d710ae813d62373c5b63e9d93a4ebf01c737",
+  "binary": "9b786d5a1a4f9b128a0200c8db308491307fff8c23422dbfd3d7618e8f696bcb",
+  "fixture": "69f8cd1e0d751499e3cdd9e363308adc99ea373be68cf1530b1a10b597f67736",
+  "sdk": "4.29.1",
+  "native_build": "Lake patchelf source-reverse on dd99 artifacts; 168 jobs",
+  "production_delta_over_dd99": {
+    "modules": 2,
+    "insertions": 64,
+    "deletions": 10,
+    "net_physical": 54
+  },
+  "rolewise": {
+    "editor": "9b786d5a1a4f9b128a0200c8db308491307fff8c23422dbfd3d7618e8f696bcb",
+    "cases": {
+      "forward": {
+        "exit": 0,
+        "error": "",
+        "names": [
+          "libchoice.so",
+          "libsecond.so"
+        ],
+        "public_name": "libchoice.so",
+        "path": "$ORIGIN/b",
+        "guest": 35,
+        "sha": "1c8f0a1e16537f24310ab73852f56e284e368c066151d9db0b0b505c9eb0a7a3",
+        "equals_known": true
+      },
+      "repeat": {
+        "exit": 0,
+        "error": "",
+        "names": [
+          "libchoice.so",
+          "libsecond.so"
+        ],
+        "public_name": "libchoice.so",
+        "path": "$ORIGIN/b",
+        "guest": 35,
+        "sha": "1c8f0a1e16537f24310ab73852f56e284e368c066151d9db0b0b505c9eb0a7a3",
+        "equals_known": true
+      },
+      "back": {
+        "exit": 0,
+        "error": "",
+        "names": [
+          "libchoice.so",
+          "libsecond.so"
+        ],
+        "public_name": "libchoice.so",
+        "path": "$ORIGIN/a",
+        "guest": 88,
+        "sha": "69f8cd1e0d751499e3cdd9e363308adc99ea373be68cf1530b1a10b597f67736",
+        "equals_known": true
+      },
+      "section identity": {
+        "exit": 0,
+        "error": "",
+        "names": [
+          "libchoice.so",
+          "libsecond.so"
+        ],
+        "public_name": "libchoice.so",
+        "path": "$ORIGIN/b",
+        "guest": 35,
+        "sha": "1c8f0a1e16537f24310ab73852f56e284e368c066151d9db0b0b505c9eb0a7a3",
+        "equals_known": true
+      },
+      "mapped identity": {
+        "exit": 0,
+        "error": "",
+        "names": [
+          "libchoice.so",
+          "libsecond.so"
+        ],
+        "public_name": "libchoice.so",
+        "path": "$ORIGIN/b",
+        "guest": 35,
+        "sha": "1c8f0a1e16537f24310ab73852f56e284e368c066151d9db0b0b505c9eb0a7a3",
+        "equals_known": true
+      },
+      "absent": {
+        "exit": 0,
+        "error": "",
+        "names": [
+          "libchoice.so",
+          "libsecond.so"
+        ],
+        "public_name": "libchoice.so",
+        "path": "$ORIGIN/b",
+        "guest": 35,
+        "sha": "1c8f0a1e16537f24310ab73852f56e284e368c066151d9db0b0b505c9eb0a7a3",
+        "equals_known": true
+      },
+      "section match": {
+        "exit": 0,
+        "error": "",
+        "names": [
+          "libsecond.so",
+          "libsecond.so"
+        ],
+        "public_name": "libsecond.so",
+        "path": "$ORIGIN/b",
+        "guest": 35,
+        "sha": "55d4100f3a97061295b27bb5793dc87f643f9ad80e812314534822c7707d5bb7",
+        "equals_known": false
+      },
+      "mapped match": {
+        "exit": 0,
+        "error": "",
+        "names": [
+          "libchoice.so",
+          "libchoice.so"
+        ],
+        "public_name": "libchoice.so",
+        "path": "$ORIGIN/b",
+        "guest": 88,
+        "sha": "6f3ad45f615f80834bf2d84397d0e199271fee3d478abcc456fd12ad80efe350",
+        "equals_known": false
+      }
+    }
+  },
+  "static": {
+    "binary": "9b786d5a1a4f9b128a0200c8db308491307fff8c23422dbfd3d7618e8f696bcb",
+    "cases": {
+      "ordinary": {
+        "source": "69f8cd1e0d751499e3cdd9e363308adc99ea373be68cf1530b1a10b597f67736",
+        "status": 0,
+        "error": "",
+        "src_static": [
+          "",
+          "5f44594e414d4943",
+          "5f474c4f42414c5f4f46465345545f5441424c455f",
+          "5f7374617274",
+          "63686f696365",
+          "5f5f6273735f7374617274",
+          "5f6564617461",
+          "61"
+        ],
+        "target": "6f3ad45f615f80834bf2d84397d0e199271fee3d478abcc456fd12ad80efe350",
+        "guest": 88,
+        "changes": [
+          16224,
+          20491,
+          20492,
+          20493,
+          20494,
+          20495,
+          20496,
+          28512
+        ]
+      },
+      "changed static suffix": {
+        "source": "17eabbfcc7618a2d2691d5f381054b7302fc69ba86a2a52b2dab6a4673e67ebb",
+        "status": 1,
+        "error": "patchelf: runtime dependency overlaps a live static name",
+        "src_static": [
+          "",
+          "5f44594e414d4943",
+          "5f474c4f42414c5f4f46465345545f5441424c455f",
+          "5f7374617274",
+          "63686f696365",
+          "5f5f6273735f7374617274",
+          "5f6564617461",
+          "7365636f6e642e736f"
+        ]
+      },
+      "unchanged static suffix": {
+        "source": "1ae1ce06706da944b691f3855ac8f125337ff4f1774bbe2b0673cf419e1a2bfd",
+        "status": 0,
+        "error": "",
+        "src_static": [
+          "",
+          "5f44594e414d4943",
+          "5f474c4f42414c5f4f46465345545f5441424c455f",
+          "5f7374617274",
+          "63686f696365",
+          "5f5f6273735f7374617274",
+          "5f6564617461",
+          "736f"
+        ],
+        "target": "b11cb441da51cebb984ced1bc46c19ca2c3630ae79de9c2d2d14c42cb57c8795",
+        "guest": 88,
+        "changes": [
+          16224,
+          20491,
+          20492,
+          20493,
+          20494,
+          20495,
+          20496,
+          28512
+        ]
+      },
+      "zero-length suffix": {
+        "source": "c1cc8c98eae32ccaca28331ce013f64a9aadf586deb18e00dbd0d236b6201268",
+        "status": 0,
+        "error": "",
+        "src_static": [
+          "",
+          "5f44594e414d4943",
+          "5f474c4f42414c5f4f46465345545f5441424c455f",
+          "5f7374617274",
+          "63686f696365",
+          "5f5f6273735f7374617274",
+          "5f6564617461",
+          ""
+        ],
+        "target": "0ec99fc687fe044d8a4f9db084925624a9c28cee626169273acfce61cee8fa3d",
+        "guest": 88,
+        "changes": [
+          16224,
+          20491,
+          20492,
+          20493,
+          20494,
+          20495,
+          20496,
+          28512
+        ]
+      }
+    }
+  },
+  "prior_exact_dd99": {
+    "editor": "321308857cdcf51fee88b9f1d620e21dd5eada19d541a61f3bfc1d4626a8bed1",
+    "cases": {
+      "forward": {
+        "exit": 0,
+        "error": "",
+        "names": [
+          "libchoice.so",
+          "libsecond.so"
+        ],
+        "public_name": "libchoice.so",
+        "path": "$ORIGIN/b",
+        "guest": 35,
+        "sha": "1c8f0a1e16537f24310ab73852f56e284e368c066151d9db0b0b505c9eb0a7a3",
+        "equals_known": true
+      },
+      "repeat": {
+        "exit": 0,
+        "error": "",
+        "names": [
+          "libchoice.so",
+          "libsecond.so"
+        ],
+        "public_name": "libchoice.so",
+        "path": "$ORIGIN/b",
+        "guest": 35,
+        "sha": "1c8f0a1e16537f24310ab73852f56e284e368c066151d9db0b0b505c9eb0a7a3",
+        "equals_known": true
+      },
+      "back": {
+        "exit": 0,
+        "error": "",
+        "names": [
+          "libchoice.so",
+          "libsecond.so"
+        ],
+        "public_name": "libchoice.so",
+        "path": "$ORIGIN/a",
+        "guest": 88,
+        "sha": "69f8cd1e0d751499e3cdd9e363308adc99ea373be68cf1530b1a10b597f67736",
+        "equals_known": true
+      },
+      "section identity": {
+        "exit": 0,
+        "error": "",
+        "names": [
+          "libchoice.so",
+          "libsecond.so"
+        ],
+        "public_name": "libchoice.so",
+        "path": "$ORIGIN/b",
+        "guest": 35,
+        "sha": "1c8f0a1e16537f24310ab73852f56e284e368c066151d9db0b0b505c9eb0a7a3",
+        "equals_known": true
+      },
+      "mapped identity": {
+        "exit": 0,
+        "error": "",
+        "names": [
+          "libchoice.so",
+          "libsecond.so"
+        ],
+        "public_name": "libchoice.so",
+        "path": "$ORIGIN/b",
+        "guest": 35,
+        "sha": "1c8f0a1e16537f24310ab73852f56e284e368c066151d9db0b0b505c9eb0a7a3",
+        "equals_known": true
+      },
+      "absent": {
+        "exit": 0,
+        "error": "",
+        "names": [
+          "libchoice.so",
+          "libsecond.so"
+        ],
+        "public_name": "libchoice.so",
+        "path": "$ORIGIN/b",
+        "guest": 35,
+        "sha": "1c8f0a1e16537f24310ab73852f56e284e368c066151d9db0b0b505c9eb0a7a3",
+        "equals_known": true
+      },
+      "section match": {
+        "exit": 0,
+        "error": "",
+        "names": [
+          "libsecond.so",
+          "libsecond.so"
+        ],
+        "public_name": "libsecond.so",
+        "path": "$ORIGIN/b",
+        "guest": 35,
+        "sha": "55d4100f3a97061295b27bb5793dc87f643f9ad80e812314534822c7707d5bb7",
+        "equals_known": false
+      },
+      "mapped match": {
+        "exit": 1,
+        "error": "patchelf: expected one matching dependency"
+      }
+    }
+  }
+}
