@@ -1,0 +1,44 @@
+[
+  {
+    "case": "counter",
+    "source": "c38aaab91d543d7224fcc6293010dcc1affbfeeee1915cf06084ca27d4ab7f79",
+    "held": "446ed637e5d57ba610e514d44383ef4fcbe6369f7d64addd1a024a8360e595f0",
+    "changed": [
+      184,
+      192,
+      200,
+      208,
+      216,
+      65504,
+      65688,
+      65856,
+      66464,
+      66472,
+      66480,
+      131040
+    ],
+    "reacquired": "linked=#[(29, 38)] worlds=[(65536, [#[(29, 42)], #[(29, 42)]]),\n (32768, [#[(29, 42)], #[(29, 42)]]),\n (16384, [#[(29, 42)], #[(29, 42)]]),\n (8192, [#[(29, 42)], #[(29, 42)]]),\n (4096, [#[(29, 42)], #[(29, 42)]])] sameSourceStrings=true ownRows=true ownMeaning=true\nsearch=Except.error \"independent DYNAMIC meanings differ\"",
+    "native": "dlopen, dlsym and stub() returned in separate processes"
+  },
+  {
+    "case": "flags-counter",
+    "source": "8c7d0d6815c27ff24ebf30da535c5ea02647edf7dae1fadad0631da889e5cbf4",
+    "held": "73c97ab687a892764ea85d9737c5fe9da83b5be73dc66f480d5802564283c4e6",
+    "changed": [
+      184,
+      192,
+      200,
+      208,
+      216,
+      65504,
+      65688,
+      65856,
+      66464,
+      66472,
+      66480,
+      131040
+    ],
+    "reacquired": "linked=#[(29, 38), (1879048187, 0)] worlds=[(65536, [#[(29, 38), (1879048187, 1)], #[(29, 38), (1879048187, 1)]]),\n (32768, [#[(29, 38), (1879048187, 1)], #[(29, 38), (1879048187, 1)]]),\n (16384, [#[(29, 38), (1879048187, 1)], #[(29, 38), (1879048187, 1)]]),\n (8192, [#[(29, 38), (1879048187, 1)], #[(29, 38), (1879048187, 1)]]),\n (4096, [#[(29, 38), (1879048187, 1)], #[(29, 38), (1879048187, 1)]])] sameSourceStrings=true ownRows=true ownMeaning=true\nsearch=Except.error \"independent DYNAMIC meanings differ\"",
+    "native": "dlopen, dlsym and stub() returned in separate processes"
+  }
+]
