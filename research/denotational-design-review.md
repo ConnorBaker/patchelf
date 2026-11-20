@@ -1,5 +1,24 @@
 # Reviewing an ELF transformation
 
+## What a counted path edit means
+
+For the single-path caller, a request supplies a tag and a finite byte string. A packaging client can ask that the linked path slot store the whole operand, including bytes after an embedded NUL. A loader asks for the tag and the pathname through the first NUL. A client of a read-only data export can additionally ask what byte it reads at a displacement in that object. Each question can be answered on an original or emitted ELF through its own declarations. None requires choosing a destination address. Duplicate path rows additionally require the ordinary command's occurrence election. [Actual linked reader](lean-api-audits/counted-path-projection/README.md) · [Occurrence election](production-cli-parity/runtime-path-stop/path-occurrence-alias/README.md) · [Loaded data observer](production-cli-parity/runtime-path-stop/counted-slot-refutation/README.md).
+
+For the single-path request, let `prefix(raw)` be the bytes before the first NUL, or all bytes if there is none. On success, the emitted file must answer three equations for the enrolled observations.
+
+| Question put to the emitted file | Required answer |
+| --- | --- |
+| What bounded bytes does the selected linked row designate? | The counted operand followed by a NUL. |
+| What path does each enrolled loader see? | The requested mode and `prefix(raw)`. |
+| What does the retained file-backed object denote? | The original section-relative displacement and the observed data bytes at that object. |
+
+These equations constrain construction. If two rows select the same physical integer, each proposes a set of permitted indices in its own pool. One integer works exactly when those sets intersect within its encoding range. Picking a different first matching index for each role can therefore fail even when a common answer exists. On a moved pool containing the entire old pool followed by the requested bytes, the appended index already satisfies both path readers. The copied prefix can preserve an overlapping export, and its point of attachment determines whether the symbol value must move. Partially overlapping encoded words also require agreement at their common bytes. These are consequences for a chosen layout, while the requested observations above remain the same across layouts. [Executable alternative and retained byte](production-cli-parity/runtime-path-stop/counted-slot-refutation/README.md) · [Distinct linked and loaded tails on normal commands](production-cli-parity/printed-runpath-f646ffeb/README.md).
+
+The source-useful theorem must produce actual chosen bytes from original conditions, re-elect their observers, and establish these equations. A verified reader implication already derives the visible lookup from exact storage *in the same bounded pool*. Applying it to a different loader pool needs its own evidence. The installed APT comparison demonstrates the other missing implication: two writers can satisfy the path observations and emit different files, so a proof for the stored writer alone cannot establish what the ordinary chooser did. [Lean projection and proof costs](lean-api-audits/counted-path-projection/basic-migration/README.md) · [Installed package and DSO](production-cli-parity/strtab-abi-boundaries/first-spelling/guarded/role-policy/joint-a2ff/source-stage/mapped-some-ba409/stored-runtime/README.md).
+
+## Observations and counterexamples
+
+
 When a pool moves, compare both a data symbol’s loaded address relative to its designated pool and the byte read at that address. The old counted setter retained byte 105, but `dlsym` returned a pointer 81 bytes before DT_STRTAB where the original pointer was seven bytes inside it. A distinct SHN_ABS object can have that same original numeric address. Its designation determines whether the value should move. [Loaded data and file section-symbol controls](production-cli-parity/runtime-path-stop/counted-slot-refutation/README.md).
 
 A counted response-file operand and its loader path have distinct observations. Two outputs with the same printed and checked path each contain the requested bytes. Changing one byte after the embedded NUL makes the selected linked slot disagree while leaving a copy elsewhere. Elect the slot through the file’s own declarations before comparing counted bytes. [Actual reader and counterexample](production-cli-parity/runtime-path-stop/counted-slot-refutation/README.md).
