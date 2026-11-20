@@ -447,22 +447,11 @@ theorem rangeOverlapsSection_false_disjoint
     (lo hi : Nat) (s : Section) (h : rangeOverlapsSection lo hi s = false) :
     s.type = ShType.SHT_NULL ∨ s.type = ShType.SHT_NOBITS ∨
     IntervalDisjoint lo hi s.offset.val (s.offset.val + s.encodedSize) := by
-  unfold rangeOverlapsSection at h
-  by_cases hAlt : s.type = ShType.SHT_NOBITS ∨ s.type = ShType.SHT_NULL
-  · rcases hAlt with hNB | hN
-    · exact Or.inr (Or.inl hNB)
-    · exact Or.inl hN
-  · simp only [hAlt, ↓reduceIte] at h
-    -- h : !decide (hi ≤ s.offset.val ∨ s.offset.val + s.encodedSize ≤ lo) = false
-    refine Or.inr (Or.inr ?_)
-    show IntervalDisjoint lo hi s.offset.val (s.offset.val + s.encodedSize)
-    unfold IntervalDisjoint
-    -- `!x = false ↔ x = true`; then `decide P = true ↔ P`.
-    have h' : decide (hi ≤ s.offset.val ∨ s.offset.val + s.encodedSize ≤ lo) = true := by
-      cases hd : decide (hi ≤ s.offset.val ∨ s.offset.val + s.encodedSize ≤ lo)
-      · rw [hd] at h; simp at h
-      · rfl
-    exact decide_eq_true_iff.mp h'
+  by_cases inactive : s.type = ShType.SHT_NOBITS ∨ s.type = ShType.SHT_NULL
+  · rcases inactive with h | h <;> simp [h]
+  · refine Or.inr (Or.inr ?_)
+    simpa only [rangeOverlapsSection, if_neg inactive, Bool.not_eq_false',
+      decide_eq_true_eq, IntervalDisjoint] using h
 
 /-- Helper: `Nat.fold` of a `||`-step is monotone — once true, the
     accumulator stays true.  Equivalently: if the final fold is false,
@@ -1998,37 +1987,9 @@ theorem canAddFreshPtLoad_pair_disjoint (e : ElfFile)
       (e.sections[i]'hi).offset.val
       ((e.sections[i]'hi).offset.val + (e.sections[i]'hi).encodedSize) := by
   unfold canAddFreshPtLoad at h
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
-  obtain ⟨_, hFold⟩ := h
-  -- Apply nat_fold_and_true_iff.
-  let g : (i : Nat) → i < e.sections.size → Bool := fun i hi =>
-    let s := e.sections[i]'hi
-    decide (s.type = ShType.SHT_NOBITS) ||
-    decide (s.type = ShType.SHT_NULL) ||
-    decide (e.header.phoff.val + (e.phdrs.size + 1) * Layout.phdrSize ≤ s.offset.val) ||
-    decide (s.offset.val + s.encodedSize ≤ e.header.phoff.val)
-  have hReshape : Nat.fold e.sections.size (init := true) (fun i hi acc =>
-      let s := e.sections[i]'hi
-      let entryOk : Bool :=
-        decide (s.type = ShType.SHT_NOBITS) ||
-        decide (s.type = ShType.SHT_NULL) ||
-        decide (e.header.phoff.val + (e.phdrs.size + 1) * Layout.phdrSize ≤ s.offset.val) ||
-        decide (s.offset.val + s.encodedSize ≤ e.header.phoff.val)
-      acc && entryOk) =
-      Nat.fold e.sections.size (init := true) (fun jIdx hjIdx acc => acc && g jIdx hjIdx) :=
-    rfl
-  rw [hReshape] at hFold
-  have hPer := (nat_fold_and_true_iff e.sections.size g).mp hFold
-  have hG := hPer i hi
-  -- hG : decide (...) || decide (...) || decide (...) || decide (...) = true.
-  simp only [g, Bool.or_eq_true, decide_eq_true_eq] at hG
-  rcases hG with ((hNB | hN) | hLeRight) | hLeLeft
-  · exact Or.inl hNB
-  · exact Or.inr (Or.inl hN)
-  · -- newPhEnd ≤ s.offset → IntervalDisjoint phoff newPhEnd s.offset (s.offset + ...).
-    refine Or.inr (Or.inr (Or.inl hLeRight))
-  · -- s.offset + s.encodedSize ≤ phoff → IntervalDisjoint phoff newPhEnd s.offset (s.offset + ...).
-    refine Or.inr (Or.inr (Or.inr hLeLeft))
+  have each := (nat_fold_and_true_iff e.sections.size _).mp
+    (Bool.and_eq_true_iff.mp h).2 i hi
+  simpa only [Bool.or_eq_true, decide_eq_true_eq, IntervalDisjoint, or_assoc] using each
 
 /-- `growEOFWith` fresh-PT_LOAD-allocation construction (in-place
     sub-case: phdr table stays at its original location).  Same

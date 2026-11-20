@@ -1,0 +1,709 @@
+OWNED Patchelf.Elf.updatePhdrsAfterMove_type
+'Patchelf.Elf.updatePhdrsAfterMove_type' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.canAddFreshPtLoad
+'Patchelf.Elf.canAddFreshPtLoad' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.SectionContent.type.match_1.eq_3
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.SectionContent.type.match_1.eq_3' does not depend on any axioms
+OWNED Patchelf.Elf.DynEntry.isStringRef.eq_1
+'Patchelf.Elf.DynEntry.isStringRef.eq_1' does not depend on any axioms
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.SectionContent.type.match_1.eq_2
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.SectionContent.type.match_1.eq_2' does not depend on any axioms
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.SectionContent.type.match_1.splitter
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.SectionContent.type.match_1.splitter' does not depend on any axioms
+OWNED Patchelf.Elf.sectionAddr?
+'Patchelf.Elf.sectionAddr?' does not depend on any axioms
+OWNED Patchelf.Elf.relocationPlacementStart.match_1
+'Patchelf.Elf.relocationPlacementStart.match_1' depends on axioms: [propext]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_preserves_valid
+'Patchelf.Elf.growEOFWithFreshPtLoad_preserves_valid' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.ElfFile.segmentCongruence.eq_1
+'Patchelf.Elf.ElfFile.segmentCongruence.eq_1' does not depend on any axioms
+OWNED Patchelf.Elf.growEOFWith_sections_shdrSize
+'Patchelf.Elf.growEOFWith_sections_shdrSize' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.addrTagTarget._sparseCasesOn_2
+'Patchelf.Elf.addrTagTarget._sparseCasesOn_2' depends on axioms: [propext]
+OWNED Patchelf.Elf.syncDtAddrEntry_value_of_stringRef
+'Patchelf.Elf.syncDtAddrEntry_value_of_stringRef' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint._proof_1_3
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint._proof_1_3' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_header
+'Patchelf.Elf.syncDtAddrTagsInFile_header' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithMainBody_produces_spliceRegionsDisjoint._proof_1_1
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithMainBody_produces_spliceRegionsDisjoint._proof_1_1' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_header_shstrndx
+'Patchelf.Elf.growEOFWithMainBody_header_shstrndx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_sections_size
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_sections_size' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_sections_content
+'Patchelf.Elf.growEOFWithMainBody_sections_content' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.IntervalDisjoint.eq_1
+'Patchelf.Elf.IntervalDisjoint.eq_1' does not depend on any axioms
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoad_sectionReads
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoad_sectionReads' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_sections_offset
+'Patchelf.Elf.syncDtAddrTagsInFile_sections_offset' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.maxPtLoadVaddrEnd
+'Patchelf.Elf.maxPtLoadVaddrEnd' does not depend on any axioms
+OWNED Patchelf.Elf.Section.SameDynamicLayout.mk._flat_ctor
+'Patchelf.Elf.Section.SameDynamicLayout.mk._flat_ctor' depends on axioms: [propext]
+OWNED Patchelf.Elf.currentFileEnd_ge_shdrEnd
+'Patchelf.Elf.currentFileEnd_ge_shdrEnd' depends on axioms: [propext]
+OWNED Patchelf.Elf.ElfFile.DynamicLayout.rec
+'Patchelf.Elf.ElfFile.DynamicLayout.rec' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_header_shnum
+'Patchelf.Elf.growEOFWithMainBody_header_shnum' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.currentFileEnd_ge_phdrEnd
+'Patchelf.Elf.currentFileEnd_ge_phdrEnd' depends on axioms: [propext]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.dynamic.match_1.eq_1
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.dynamic.match_1.eq_1' depends on axioms: [propext]
+OWNED Patchelf.Elf.syncDtAddr_content_wf
+'Patchelf.Elf.syncDtAddr_content_wf' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddr_back_null
+'Patchelf.Elf.syncDtAddr_back_null' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.relocationPlacementStart._sparseCasesOn_8
+'Patchelf.Elf.relocationPlacementStart._sparseCasesOn_8' depends on axioms: [propext]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.currentFileEnd_ge_section_end._proof_1_1
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.currentFileEnd_ge_section_end._proof_1_1' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.Section.encodedSize.eq_1
+'Patchelf.Elf.Section.encodedSize.eq_1' does not depend on any axioms
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_dynamicIdx
+'Patchelf.Elf.syncDtAddrTagsInFile_dynamicIdx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.ElfFile.DynamicLayout
+'Patchelf.Elf.ElfFile.DynamicLayout' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWith.match_1
+'Patchelf.Elf.growEOFWith.match_1' does not depend on any axioms
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithMainBody_preserves_loadable._proof_1_1
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithMainBody_preserves_loadable._proof_1_1' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.growEOFWith_preserves_valid
+'Patchelf.Elf.growEOFWith_preserves_valid' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_sections_addralign
+'Patchelf.Elf.growEOFWithFreshPtLoad_sections_addralign' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.sectionStale.eq_1
+'Patchelf.Elf.sectionStale.eq_1' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.dynamic.match_1.splitter._sparseCasesOn_3
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.dynamic.match_1.splitter._sparseCasesOn_3' depends on axioms: [propext]
+OWNED Patchelf.Elf.ElfFile.DynamicLayout.programs
+'Patchelf.Elf.ElfFile.DynamicLayout.programs' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_header_ident
+'Patchelf.Elf.growEOFWithMainBody_header_ident' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.ElfFile.DynamicLayout.header
+'Patchelf.Elf.ElfFile.DynamicLayout.header' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.dynamic.match_1.splitter._sparseCasesOn_2
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.dynamic.match_1.splitter._sparseCasesOn_2' depends on axioms: [propext]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_phdr_lt_type
+'Patchelf.Elf.growEOFWithFreshPtLoad_phdr_lt_type' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoad_produces_spliceRegionsDisjoint._proof_1_1
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoad_produces_spliceRegionsDisjoint._proof_1_1' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_sections_entsize
+'Patchelf.Elf.growEOFWithMainBody_sections_entsize' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_preserves_valid
+'Patchelf.Elf.growEOFWithMainBody_preserves_valid' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.SectionContent.type.eq_3
+'Patchelf.Elf.SectionContent.type.eq_3' does not depend on any axioms
+OWNED Patchelf.Elf.SectionContent.WellFormed.eq_2
+'Patchelf.Elf.SectionContent.WellFormed.eq_2' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWith_dynamic
+'Patchelf.Elf.growEOFWith_dynamic' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_dynamic
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_dynamic' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_preserves_spliceRegionsDisjoint
+'Patchelf.Elf.syncDtAddrTagsInFile_preserves_spliceRegionsDisjoint' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.appendVerbatim_witness._simp_1_3
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.appendVerbatim_witness._simp_1_3' depends on axioms: [propext]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdr_lt_pt_load
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdr_lt_pt_load' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.reloc_inner_size
+'Patchelf.Elf.reloc_inner_size' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.appendVerbatim.eq_1
+'Patchelf.Elf.appendVerbatim.eq_1' does not depend on any axioms
+OWNED Patchelf.Elf.growEOFWith_dynstr
+'Patchelf.Elf.growEOFWith_dynstr' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_dynsym
+'Patchelf.Elf.growEOFWithFreshPtLoad_dynsym' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_dynsymIdx
+'Patchelf.Elf.growEOFWithMainBody_dynsymIdx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.retargetPtPhdr_of_not_pt_phdr
+'Patchelf.Elf.retargetPtPhdr_of_not_pt_phdr' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdr_fresh_congruence
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdr_fresh_congruence' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.updatePhdrsAfterMove.match_3
+'Patchelf.Elf.updatePhdrsAfterMove.match_3' does not depend on any axioms
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_sections_shdrSize
+'Patchelf.Elf.syncDtAddrTagsInFile_sections_shdrSize' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.sectionStale
+'Patchelf.Elf.sectionStale' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_dynamicIdx
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_dynamicIdx' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoad_phdr_fresh_congruence._proof_1_1
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoad_phdr_fresh_congruence._proof_1_1' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_phdr_lt_pt_load
+'Patchelf.Elf.growEOFWithFreshPtLoad_phdr_lt_pt_load' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_sections_name
+'Patchelf.Elf.growEOFWithMainBody_sections_name' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_header_shentsize
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_header_shentsize' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.SectionContent.raw.congr_simp
+'Patchelf.Elf.SectionContent.raw.congr_simp' does not depend on any axioms
+OWNED Patchelf.Elf.appendStaleSections_content
+'Patchelf.Elf.appendStaleSections_content' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.SectionContent.WellFormed.eq_1
+'Patchelf.Elf.SectionContent.WellFormed.eq_1' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_interpIdx
+'Patchelf.Elf.growEOFWithFreshPtLoad_interpIdx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_sections_map_content
+'Patchelf.Elf.growEOFWithMainBody_sections_map_content' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.rangeOverlapsSection_false_disjoint
+'Patchelf.Elf.rangeOverlapsSection_false_disjoint' depends on axioms: [propext]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdr_fresh_type
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdr_fresh_type' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.lastPtLoadIdx
+'Patchelf.Elf.lastPtLoadIdx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.ElfFile.DynamicLayout.recOn
+'Patchelf.Elf.ElfFile.DynamicLayout.recOn' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_sections_addralign
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_sections_addralign' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_phdr_lt_pt_dynamic
+'Patchelf.Elf.growEOFWithFreshPtLoad_phdr_lt_pt_dynamic' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.updatePhdrsAfterMove.match_3.splitter
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.updatePhdrsAfterMove.match_3.splitter' does not depend on any axioms
+OWNED Patchelf.Elf.appendVerbatim_witness
+'Patchelf.Elf.appendVerbatim_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_cases
+'Patchelf.Elf.syncDtAddrTagsInFile_cases' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_sections_map_content
+'Patchelf.Elf.growEOFWithFreshPtLoad_sections_map_content' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.Section.SameDynamicLayout.casesOn
+'Patchelf.Elf.Section.SameDynamicLayout.casesOn' depends on axioms: [propext]
+OWNED Patchelf.Elf.growEOFWith_header_ident
+'Patchelf.Elf.growEOFWith_header_ident' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody
+'Patchelf.Elf.growEOFWithMainBody' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.Section.SameDynamicLayout
+'Patchelf.Elf.Section.SameDynamicLayout' depends on axioms: [propext]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_phdr_fresh_congruence
+'Patchelf.Elf.growEOFWithFreshPtLoad_phdr_fresh_congruence' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrEntry
+'Patchelf.Elf.syncDtAddrEntry' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_sections_entsize
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_sections_entsize' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.SectionContent.type.eq_4
+'Patchelf.Elf.SectionContent.type.eq_4' does not depend on any axioms
+OWNED Patchelf.Elf.SectionContent.type.eq_1
+'Patchelf.Elf.SectionContent.type.eq_1' does not depend on any axioms
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.updatePhdrsAfterMove.match_1.eq_2
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.updatePhdrsAfterMove.match_1.eq_2' does not depend on any axioms
+OWNED Patchelf.Elf.relocationPlacementStart.match_8
+'Patchelf.Elf.relocationPlacementStart.match_8' depends on axioms: [propext]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdr_lt_type
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdr_lt_type' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWith_preserves_loadable
+'Patchelf.Elf.growEOFWith_preserves_loadable' depends on axioms: [propext, Classical.choice, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_produces_spliceRegionsDisjoint
+'Patchelf.Elf.growEOFWithFreshPtLoad_produces_spliceRegionsDisjoint' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint._proof_1_1
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint._proof_1_1' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.addrTagTarget
+'Patchelf.Elf.addrTagTarget' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.appendTransform_link
+'Patchelf.Elf.appendTransform_link' does not depend on any axioms
+OWNED Patchelf.Elf.SectionContent.WellFormed.eq_4
+'Patchelf.Elf.SectionContent.WellFormed.eq_4' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.updatePhdrsAfterMove.match_1
+'Patchelf.Elf.updatePhdrsAfterMove.match_1' does not depend on any axioms
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_dynamic
+'Patchelf.Elf.growEOFWithFreshPtLoad_dynamic' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.addrTagTarget.match_5
+'Patchelf.Elf.addrTagTarget.match_5' depends on axioms: [propext]
+OWNED Patchelf.Elf.growEOFWithMainBody_sections_size
+'Patchelf.Elf.growEOFWithMainBody_sections_size' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.appendStaleSections
+'Patchelf.Elf.appendStaleSections' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.updatePhdrsAfterMove.match_1.splitter
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.updatePhdrsAfterMove.match_1.splitter' does not depend on any axioms
+OWNED Patchelf.Elf.appendStaleSections_type
+'Patchelf.Elf.appendStaleSections_type' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.Section.SameDynamicLayout.other
+'Patchelf.Elf.Section.SameDynamicLayout.other' depends on axioms: [propext]
+OWNED Patchelf.Elf.appendTransform_content
+'Patchelf.Elf.appendTransform_content' does not depend on any axioms
+OWNED Patchelf.Elf.updatePhdrsAfterMove_pt_dynamic
+'Patchelf.Elf.updatePhdrsAfterMove_pt_dynamic' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.ElfFile.ptDynamicAgreement.eq_1
+'Patchelf.Elf.ElfFile.ptDynamicAgreement.eq_1' depends on axioms: [propext]
+OWNED Patchelf.Elf.updatePhdrsAfterMove_size
+'Patchelf.Elf.updatePhdrsAfterMove_size' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.appendStaleSections_entsize
+'Patchelf.Elf.appendStaleSections_entsize' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.appendVerbatim
+'Patchelf.Elf.appendVerbatim' does not depend on any axioms
+OWNED Patchelf.Elf.ElfFile.DynamicLayout.interp
+'Patchelf.Elf.ElfFile.DynamicLayout.interp' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.syncDtAddrTagsInFile_aux_preserves_valid
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.syncDtAddrTagsInFile_aux_preserves_valid' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_dynstrIdx
+'Patchelf.Elf.growEOFWithMainBody_dynstrIdx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.ElfFile.DynamicLayout.nonoverlap
+'Patchelf.Elf.ElfFile.DynamicLayout.nonoverlap' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_preserves_valid
+'Patchelf.Elf.syncDtAddrTagsInFile_preserves_valid' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_header_entry
+'Patchelf.Elf.growEOFWithMainBody_header_entry' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_sections_content_of_not_dynamic
+'Patchelf.Elf.syncDtAddrTagsInFile_sections_content_of_not_dynamic' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_dynsymIdx
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_dynsymIdx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.SectionContent.type.eq_6
+'Patchelf.Elf.SectionContent.type.eq_6' does not depend on any axioms
+OWNED Patchelf.Elf.canAddFreshPtLoad_ehdrSize_le_phoff
+'Patchelf.Elf.canAddFreshPtLoad_ehdrSize_le_phoff' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.SectionContent.WellFormed.eq_5
+'Patchelf.Elf.SectionContent.WellFormed.eq_5' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.ElfFile.DynamicLayout.pool
+'Patchelf.Elf.ElfFile.DynamicLayout.pool' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_sections_encodedSize
+'Patchelf.Elf.syncDtAddrTagsInFile_sections_encodedSize' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.appendTransform_flags
+'Patchelf.Elf.appendTransform_flags' does not depend on any axioms
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_sections_map_content
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_sections_map_content' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithMainBody_preserves_loadable._proof_1_2
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithMainBody_preserves_loadable._proof_1_2' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.layoutForEncoding_sections_map_content
+'Patchelf.Elf.layoutForEncoding_sections_map_content' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.ElfFile.DynamicLayout.mk
+'Patchelf.Elf.ElfFile.DynamicLayout.mk' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_phdrs_size
+'Patchelf.Elf.growEOFWithMainBody_phdrs_size' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_sections_size
+'Patchelf.Elf.syncDtAddrTagsInFile_sections_size' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWith_header_entry
+'Patchelf.Elf.growEOFWith_header_entry' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.freshPtLoad
+'Patchelf.Elf.freshPtLoad' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_dynstrIdx
+'Patchelf.Elf.growEOFWithFreshPtLoad_dynstrIdx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.currentFileEnd
+'Patchelf.Elf.currentFileEnd' does not depend on any axioms
+OWNED Patchelf.Elf.Section.SameDynamicLayout.recOn
+'Patchelf.Elf.Section.SameDynamicLayout.recOn' depends on axioms: [propext]
+OWNED Patchelf.Elf.ElfFile.DynamicLayout.row
+'Patchelf.Elf.ElfFile.DynamicLayout.row' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.array_getElem_at_base_size
+'Patchelf.Elf.array_getElem_at_base_size' depends on axioms: [propext]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_header_phentsize
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_header_phentsize' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.ElfFile.DynamicLayout.splice
+'Patchelf.Elf.ElfFile.DynamicLayout.splice' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_dynstr
+'Patchelf.Elf.growEOFWithMainBody_dynstr' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_sections_type
+'Patchelf.Elf.syncDtAddrTagsInFile_sections_type' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoad_produces_spliceRegionsDisjoint._proof_1_2
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoad_produces_spliceRegionsDisjoint._proof_1_2' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_phdr_fresh_type
+'Patchelf.Elf.growEOFWithFreshPtLoad_phdr_fresh_type' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.retarget_update_pt_dynamic
+'Patchelf.Elf.retarget_update_pt_dynamic' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWith_preserves_dynStrszCoherent
+'Patchelf.Elf.growEOFWith_preserves_dynStrszCoherent' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_preserves_loadable
+'Patchelf.Elf.syncDtAddrTagsInFile_preserves_loadable' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.nat_fold_and_true_iff._proof_1_1
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.nat_fold_and_true_iff._proof_1_1' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.maxPtLoadFileEnd
+'Patchelf.Elf.maxPtLoadFileEnd' does not depend on any axioms
+OWNED Patchelf.Elf.addrTagTarget._sparseCasesOn_1
+'Patchelf.Elf.addrTagTarget._sparseCasesOn_1' depends on axioms: [propext]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.SectionContent.type.match_1.eq_1
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.SectionContent.type.match_1.eq_1' does not depend on any axioms
+OWNED Patchelf.Elf.growEOFWith._proof_1
+'Patchelf.Elf.growEOFWith._proof_1' does not depend on any axioms
+OWNED Patchelf.Elf.retargetPtPhdr_size
+'Patchelf.Elf.retargetPtPhdr_size' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_interpIdx
+'Patchelf.Elf.growEOFWithMainBody_interpIdx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.SectionContent.WellFormed.eq_3
+'Patchelf.Elf.SectionContent.WellFormed.eq_3' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.retargetPtPhdr
+'Patchelf.Elf.retargetPtPhdr' depends on axioms: [propext]
+OWNED Patchelf.Elf.growEOFWithMainBody_sections_addralign
+'Patchelf.Elf.growEOFWithMainBody_sections_addralign' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_findUniqueTypeIdx
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_findUniqueTypeIdx' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWith_output
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWith_output' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.addrTagTarget._sparseCasesOn_5
+'Patchelf.Elf.addrTagTarget._sparseCasesOn_5' depends on axioms: [propext]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithMainBody_produces_spliceRegionsDisjoint._proof_1_3
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithMainBody_produces_spliceRegionsDisjoint._proof_1_3' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_header_ident
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_header_ident' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_sections_type
+'Patchelf.Elf.growEOFWithMainBody_sections_type' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_sections_name
+'Patchelf.Elf.growEOFWithFreshPtLoad_sections_name' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.appendStaleSections_field_eq
+'Patchelf.Elf.appendStaleSections_field_eq' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.canExtendLastPtLoad
+'Patchelf.Elf.canExtendLastPtLoad' does not depend on any axioms
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdr_lt_pt_interp
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdr_lt_pt_interp' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.appendTransform_info
+'Patchelf.Elf.appendTransform_info' does not depend on any axioms
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_phdrs_size
+'Patchelf.Elf.growEOFWithFreshPtLoad_phdrs_size' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.updatePhdrsAfterMove.match_3.eq_1
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.updatePhdrsAfterMove.match_3.eq_1' does not depend on any axioms
+OWNED Patchelf.Elf.SectionContent.WellFormed.eq_6
+'Patchelf.Elf.SectionContent.WellFormed.eq_6' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.stale_ofFn_size
+'Patchelf.Elf.stale_ofFn_size' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoadReloc_sectionReads
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoadReloc_sectionReads' depends on axioms: [propext,
+ Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint._proof_1_4
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint._proof_1_4' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.SectionContent.type.eq_5
+'Patchelf.Elf.SectionContent.type.eq_5' does not depend on any axioms
+OWNED Patchelf.Elf.addrTagTarget.match_1
+'Patchelf.Elf.addrTagTarget.match_1' depends on axioms: [propext]
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_dynstr
+'Patchelf.Elf.syncDtAddrTagsInFile_dynstr' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_sections_type
+'Patchelf.Elf.growEOFWithFreshPtLoad_sections_type' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdr_fresh_type._proof_1_1
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdr_fresh_type._proof_1_1' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.appendStaleSections_info
+'Patchelf.Elf.appendStaleSections_info' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.Section.SameDynamicLayout.mk
+'Patchelf.Elf.Section.SameDynamicLayout.mk' depends on axioms: [propext]
+OWNED Patchelf.Elf.sectionOverlapsAny
+'Patchelf.Elf.sectionOverlapsAny' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_interpIdx
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_interpIdx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_header_ident
+'Patchelf.Elf.growEOFWithFreshPtLoad_header_ident' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.appendStaleSections_link
+'Patchelf.Elf.appendStaleSections_link' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_header_shentsize
+'Patchelf.Elf.growEOFWithFreshPtLoad_header_shentsize' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.SectionContent.type.match_1.eq_4
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.SectionContent.type.match_1.eq_4' does not depend on any axioms
+OWNED Patchelf.Elf.ElfFile.DynamicLayout.count
+'Patchelf.Elf.ElfFile.DynamicLayout.count' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.stale_ofFn_eq_sectionStale
+'Patchelf.Elf.stale_ofFn_eq_sectionStale' depends on axioms: [propext, Classical.choice, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_contentAt
+'Patchelf.Elf.growEOFWithFreshPtLoad_contentAt' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWith_sections_map_content
+'Patchelf.Elf.growEOFWith_sections_map_content' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.updatePhdrsAfterMove_pt_interp
+'Patchelf.Elf.updatePhdrsAfterMove_pt_interp' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoad_phdr_fresh_type._proof_1_1
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoad_phdr_fresh_type._proof_1_1' depends on axioms: [propext,
+ Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.SectionContent.type.match_1.eq_5
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.SectionContent.type.match_1.eq_5' does not depend on any axioms
+OWNED Patchelf.Elf.rangeOverlapsSection.eq_1
+'Patchelf.Elf.rangeOverlapsSection.eq_1' does not depend on any axioms
+OWNED Patchelf.Elf.roundUp_mod_self
+'Patchelf.Elf.roundUp_mod_self' depends on axioms: [propext]
+OWNED Patchelf.Elf.appendTransform_entsize
+'Patchelf.Elf.appendTransform_entsize' does not depend on any axioms
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_header_entry
+'Patchelf.Elf.growEOFWithFreshPtLoad_header_entry' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.Section.SameDynamicLayout.offset
+'Patchelf.Elf.Section.SameDynamicLayout.offset' depends on axioms: [propext]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_header_shnum
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_header_shnum' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_dynamic_eq
+'Patchelf.Elf.syncDtAddrTagsInFile_dynamic_eq' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_dynstrIdx
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_dynstrIdx' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.nat_fold_or_false_iff._proof_1_1
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.nat_fold_or_false_iff._proof_1_1' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.ElfFile.DynamicLayout.casesOn
+'Patchelf.Elf.ElfFile.DynamicLayout.casesOn' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_dynamicIdx
+'Patchelf.Elf.growEOFWithFreshPtLoad_dynamicIdx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.currentFileEnd_ge_ehdr
+'Patchelf.Elf.currentFileEnd_ge_ehdr' depends on axioms: [propext]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_header_phentsize
+'Patchelf.Elf.growEOFWithFreshPtLoad_header_phentsize' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.updatePhdrsAfterMove
+'Patchelf.Elf.updatePhdrsAfterMove' does not depend on any axioms
+OWNED Patchelf.Elf.updatePhdrsAfterMove_pt_load_offset_vaddr_align
+'Patchelf.Elf.updatePhdrsAfterMove_pt_load_offset_vaddr_align' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.canAddFreshPtLoad_pair_disjoint._simp_1_2
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.canAddFreshPtLoad_pair_disjoint._simp_1_2' depends on axioms: [propext]
+OWNED Patchelf.Elf.growEOFWith_sections_content
+'Patchelf.Elf.growEOFWith_sections_content' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_header_shentsize
+'Patchelf.Elf.growEOFWithMainBody_header_shentsize' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_sections_entsize
+'Patchelf.Elf.growEOFWithFreshPtLoad_sections_entsize' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.retargetPtPhdr_type
+'Patchelf.Elf.retargetPtPhdr_type' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_sections_type
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_sections_type' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdrs_size
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdrs_size' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_shstrtab
+'Patchelf.Elf.growEOFWithMainBody_shstrtab' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.appendStaleSections_encodedSize
+'Patchelf.Elf.appendStaleSections_encodedSize' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWith_produces_spliceRegionsDisjoint
+'Patchelf.Elf.growEOFWith_produces_spliceRegionsDisjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.dynamic.match_1.eq_2
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.dynamic.match_1.eq_2' depends on axioms: [propext]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint._proof_1_2
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint._proof_1_2' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_sections_content
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_sections_content' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.ElfFile.DynamicLayout.mk._flat_ctor
+'Patchelf.Elf.ElfFile.DynamicLayout.mk._flat_ctor' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.sectionOverlapsAny_false_pair_disjoint
+'Patchelf.Elf.sectionOverlapsAny_false_pair_disjoint' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWith_sections_type
+'Patchelf.Elf.growEOFWith_sections_type' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.appendTransform_name
+'Patchelf.Elf.appendTransform_name' does not depend on any axioms
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_preserves_dynStrszCoherent
+'Patchelf.Elf.syncDtAddrTagsInFile_preserves_dynStrszCoherent' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_dynsym
+'Patchelf.Elf.growEOFWithMainBody_dynsym' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_dynstr
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_dynstr' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdr_lt_pt_dynamic
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdr_lt_pt_dynamic' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrTagsInFile.match_1
+'Patchelf.Elf.syncDtAddrTagsInFile.match_1' depends on axioms: [propext]
+OWNED Patchelf.Elf.sectionStale.congr_simp
+'Patchelf.Elf.sectionStale.congr_simp' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrEntry_isStringRef
+'Patchelf.Elf.syncDtAddrEntry_isStringRef' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.relocationPlacementStart._sparseCasesOn_1
+'Patchelf.Elf.relocationPlacementStart._sparseCasesOn_1' depends on axioms: [propext]
+OWNED Patchelf.Elf.ElfFile.valid_mapDynamic
+'Patchelf.Elf.ElfFile.valid_mapDynamic' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_dynamic
+'Patchelf.Elf.growEOFWithMainBody_dynamic' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_sections_content
+'Patchelf.Elf.growEOFWithFreshPtLoad_sections_content' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_sections_name
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_sections_name' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.dynamic.match_1.splitter
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.dynamic.match_1.splitter' depends on axioms: [propext]
+OWNED Patchelf.Elf.appendStaleSections_flags
+'Patchelf.Elf.appendStaleSections_flags' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.Section.shdrSize.eq_1
+'Patchelf.Elf.Section.shdrSize.eq_1' depends on axioms: [propext]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoad_produces_spliceRegionsDisjoint._proof_1_3
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoad_produces_spliceRegionsDisjoint._proof_1_3' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_phdr_lt_pt_interp
+'Patchelf.Elf.growEOFWithFreshPtLoad_phdr_lt_pt_interp' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.appendTransform_transformSpec
+'Patchelf.Elf.appendTransform_transformSpec' does not depend on any axioms
+OWNED Patchelf.Elf.relocationPlacementStart.match_6
+'Patchelf.Elf.relocationPlacementStart.match_6' does not depend on any axioms
+OWNED Patchelf.Elf.growEOF
+'Patchelf.Elf.growEOF' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.retarget_update_type
+'Patchelf.Elf.retarget_update_type' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_header_phnum
+'Patchelf.Elf.growEOFWithMainBody_header_phnum' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithMainBody_produces_spliceRegionsDisjoint._proof_1_2
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithMainBody_produces_spliceRegionsDisjoint._proof_1_2' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_contentAt
+'Patchelf.Elf.growEOFWithMainBody_contentAt' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_preserves_loadable
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_preserves_loadable' depends on axioms: [propext, Classical.choice, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.updatePhdrsAfterMove.match_1.eq_1
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.updatePhdrsAfterMove.match_1.eq_1' does not depend on any axioms
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.ElfFile.headerShdrDisjoint.eq_1
+'Patchelf.Elf.ElfFile.headerShdrDisjoint.eq_1' does not depend on any axioms
+OWNED Patchelf.Elf.Section.SameDynamicLayout.declared
+'Patchelf.Elf.Section.SameDynamicLayout.declared' depends on axioms: [propext]
+OWNED Patchelf.Elf.canAddFreshPtLoad_pair_disjoint
+'Patchelf.Elf.canAddFreshPtLoad_pair_disjoint' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_preserves_loadable
+'Patchelf.Elf.growEOFWithFreshPtLoad_preserves_loadable' depends on axioms: [propext, Classical.choice, Quot.sound]
+OWNED Patchelf.Elf.updateSectionContent_dynamic_map_encodedSize_eq
+'Patchelf.Elf.updateSectionContent_dynamic_map_encodedSize_eq' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_sections_size
+'Patchelf.Elf.growEOFWithFreshPtLoad_sections_size' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrEntry_eq_self_of_not_addressTag
+'Patchelf.Elf.syncDtAddrEntry_eq_self_of_not_addressTag' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.Section.SameDynamicLayout.encoded
+'Patchelf.Elf.Section.SameDynamicLayout.encoded' depends on axioms: [propext]
+OWNED Patchelf.Elf.relocationPlacementStart
+'Patchelf.Elf.relocationPlacementStart' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_contentAt
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_contentAt' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_phdr_pt_dynamic
+'Patchelf.Elf.growEOFWithMainBody_phdr_pt_dynamic' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_interpIdx
+'Patchelf.Elf.syncDtAddrTagsInFile_interpIdx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_shstrtab
+'Patchelf.Elf.growEOFWithFreshPtLoad_shstrtab' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.rangeOverlapsSection
+'Patchelf.Elf.rangeOverlapsSection' does not depend on any axioms
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.appendVerbatim_witness._proof_1_6
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.appendVerbatim_witness._proof_1_6' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.ElfFile.DynamicLayout.dynamic
+'Patchelf.Elf.ElfFile.DynamicLayout.dynamic' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_header_phnum
+'Patchelf.Elf.growEOFWithFreshPtLoad_header_phnum' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.canAddFreshPtLoad_newPhEnd_le_currentFileEnd
+'Patchelf.Elf.canAddFreshPtLoad_newPhEnd_le_currentFileEnd' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_dynsym
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_dynsym' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_header_phentsize
+'Patchelf.Elf.growEOFWithMainBody_header_phentsize' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.appendVerbatim_witness._proof_1_5
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.appendVerbatim_witness._proof_1_5' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_preserves_valid
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_preserves_valid' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWith_sections_size
+'Patchelf.Elf.growEOFWith_sections_size' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWith
+'Patchelf.Elf.growEOFWith' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.appendTransform
+'Patchelf.Elf.appendTransform' does not depend on any axioms
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.SectionContent.type.match_1.eq_6
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.SectionContent.type.match_1.eq_6' does not depend on any axioms
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_header_phnum
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_header_phnum' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdr_fresh_congruence._proof_1_1
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithFreshPtLoadReloc_phdr_fresh_congruence._proof_1_1' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.nat_fold_and_true_iff
+'Patchelf.Elf.nat_fold_and_true_iff' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.ElfFile.DynamicLayout.of_cases
+'Patchelf.Elf.ElfFile.DynamicLayout.of_cases' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_findIdxByName
+'Patchelf.Elf.growEOFWithMainBody_findIdxByName' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.ElfFile.headerPhdrDisjoint.eq_1
+'Patchelf.Elf.ElfFile.headerPhdrDisjoint.eq_1' does not depend on any axioms
+OWNED Patchelf.Elf.updateSectionContent_dynamic_map_shdrSize_eq
+'Patchelf.Elf.updateSectionContent_dynamic_map_shdrSize_eq' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_header_shstrndx
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_header_shstrndx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_preserves_loadable
+'Patchelf.Elf.growEOFWithMainBody_preserves_loadable' depends on axioms: [propext, Classical.choice, Quot.sound]
+OWNED Patchelf.Elf.Section.SameDynamicLayout.rec
+'Patchelf.Elf.Section.SameDynamicLayout.rec' depends on axioms: [propext]
+OWNED Patchelf.Elf.growEOFWithMainBody_produces_spliceRegionsDisjoint
+'Patchelf.Elf.growEOFWithMainBody_produces_spliceRegionsDisjoint' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_dynstr
+'Patchelf.Elf.growEOFWithFreshPtLoad_dynstr' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_phdr_pt_interp
+'Patchelf.Elf.growEOFWithMainBody_phdr_pt_interp' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.appendStaleSections_addralign
+'Patchelf.Elf.appendStaleSections_addralign' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.sectionOverlapsAny.congr_simp
+'Patchelf.Elf.sectionOverlapsAny.congr_simp' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_findUniqueTypeIdx
+'Patchelf.Elf.growEOFWithMainBody_findUniqueTypeIdx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.appendTransform_addralign
+'Patchelf.Elf.appendTransform_addralign' does not depend on any axioms
+OWNED Patchelf.Elf.Section.SameDynamicLayout.kind
+'Patchelf.Elf.Section.SameDynamicLayout.kind' depends on axioms: [propext]
+OWNED Patchelf.Elf.findSectionByName
+'Patchelf.Elf.findSectionByName' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.valid_mapDynamic.match_1_17
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.valid_mapDynamic.match_1_17' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.relocationPlacementStart.match_4
+'Patchelf.Elf.relocationPlacementStart.match_4' does not depend on any axioms
+OWNED Patchelf.Elf.growEOFWithMainBody_phdr_pt_load
+'Patchelf.Elf.growEOFWithMainBody_phdr_pt_load' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_findIdxByName
+'Patchelf.Elf.growEOFWithFreshPtLoad_findIdxByName' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_header_entry
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_header_entry' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.ElfFile.phdrShdrDisjoint.eq_1
+'Patchelf.Elf.ElfFile.phdrShdrDisjoint.eq_1' does not depend on any axioms
+OWNED Patchelf.Elf.nat_fold_or_false_iff
+'Patchelf.Elf.nat_fold_or_false_iff' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_shstrtab
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_shstrtab' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.appendStaleSections_name
+'Patchelf.Elf.appendStaleSections_name' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.SectionContent.type.eq_2
+'Patchelf.Elf.SectionContent.type.eq_2' does not depend on any axioms
+OWNED Patchelf.Elf.syncDtAddrTagsInFile
+'Patchelf.Elf.syncDtAddrTagsInFile' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.freshPtLoad_roundUp_congruence
+'Patchelf.Elf.freshPtLoad_roundUp_congruence' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoadReloc_findIdxByName
+'Patchelf.Elf.growEOFWithFreshPtLoadReloc_findIdxByName' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.syncDtAddrTagsInFile_layout
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.syncDtAddrTagsInFile_layout' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_dynsymIdx
+'Patchelf.Elf.growEOFWithFreshPtLoad_dynsymIdx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.retarget_update_pt_interp
+'Patchelf.Elf.retarget_update_pt_interp' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_findUniqueTypeIdx
+'Patchelf.Elf.growEOFWithFreshPtLoad_findUniqueTypeIdx' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithMainBody_sectionReads
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.growEOFWithMainBody_sectionReads' depends on axioms: [propext, Quot.sound]
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.updatePhdrsAfterMove.match_3.eq_2
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.updatePhdrsAfterMove.match_3.eq_2' does not depend on any axioms
+OWNED Patchelf.Elf.ElfFile.ptInterpAgreement.eq_1
+'Patchelf.Elf.ElfFile.ptInterpAgreement.eq_1' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_phdr_type
+'Patchelf.Elf.growEOFWithMainBody_phdr_type' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrTagsInFile_phdrs
+'Patchelf.Elf.syncDtAddrTagsInFile_phdrs' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithMainBody_dynamicIdx
+'Patchelf.Elf.growEOFWithMainBody_dynamicIdx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.maxPtLoadAlign
+'Patchelf.Elf.maxPtLoadAlign' does not depend on any axioms
+OWNED _private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.freshPtLoad_roundUp_congruence._proof_1_1
+'_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.freshPtLoad_roundUp_congruence._proof_1_1' depends on axioms: [propext,
+ Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_header_shnum
+'Patchelf.Elf.growEOFWithFreshPtLoad_header_shnum' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.retarget_update_pt_load
+'Patchelf.Elf.retarget_update_pt_load' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.ElfFile.DynamicLayout.loadable
+'Patchelf.Elf.ElfFile.DynamicLayout.loadable' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad_header_shstrndx
+'Patchelf.Elf.growEOFWithFreshPtLoad_header_shstrndx' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.currentFileEnd_ge_section_end
+'Patchelf.Elf.currentFileEnd_ge_section_end' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.syncDtAddrEntry_tag
+'Patchelf.Elf.syncDtAddrEntry_tag' depends on axioms: [propext, Quot.sound]
+OWNED Patchelf.Elf.growEOFWithFreshPtLoad
+'Patchelf.Elf.growEOFWithFreshPtLoad' depends on axioms: [propext, Quot.sound]
