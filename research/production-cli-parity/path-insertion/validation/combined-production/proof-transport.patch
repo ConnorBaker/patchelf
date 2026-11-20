@@ -1,0 +1,89 @@
+--- a/research/production-cli-parity/path-insertion/Insertion.lean
++++ b/research/production-cli-parity/path-insertion/Insertion.lean
+@@ -73,19 +73,20 @@
+     (force : Bool) (ready : v.dynamic.isSome) (off : Nat)
+     (rows : Array DynEntry) (dyn : e.dynamic = some rows)
+     (noPath : rows.filter DynEntry.isRpathish = #[])
+-    (entry : PoolEntry v.dynstr.toTable s.toUTF8 0 off) :
++    (entry : PoolEntry v.dynstr.toTable s.toUTF8 0 off)
++    (definitions : Option (ClassView.SourceDefinitions input) := none) :
+     ∃ ix : Fin v.dynstr.size, ix.val = off ∧ v.dynstr.lookup ix = some s.toUTF8 ∧
+-      replacePath input e v force s ready =
++      replacePath input e v force s ready definitions =
+         {v with dynamic := v.dynamic.map (·.setRpathTag force ix)} := by
+   obtain ⟨ix,at_,found,reads⟩ := reuse_source_entry _ _ _ entry
+   refine ⟨ix,at_,reads,?_⟩
+-  have absent : exclusivePath? input e v = none := by
++  have absent : exclusivePath? input e v definitions = none := by
+     unfold exclusivePath?
+     rw [dyn]
+     change (match rows.filter _ with | #[p] => _ | _ => none) = none
+     rw [noPath]
+     rfl
+-  simp only [replacePath,absent,found]
++  simp only [replacePath,replacePathBytes,absent,found]
+   rfl
+
+ /-- The allocating writer's actual appended payload supports the request
+@@ -141,18 +142,33 @@
+       replacePathRows opts input e s = .ok (.bytes (encodeEditWith opts.pageSize e
+         (Adapter.toElfFile e {v with dynamic := some (d.setRpathTag opts.forceRpath ix)}))) := by
+   have ready : v.dynamic.isSome := by rw [bound]; rfl
+-  obtain ⟨ix,pos,read,set⟩ := reused_path input e v s opts.forceRpath ready off rows dyn noPath entry
+-  refine ⟨ix,pos,read,?_⟩
+-  simp only [replacePathRows,dyn,Option.getD_some,noPath]
+-  change runDynOp opts "setRpath" e _ = _
+-  unfold runDynOp
+-  rw [adapter]
+-  simp only
+-  split <;> rename_i actual
+-  · rw [bound] at actual
+-    contradiction
+-  · rw [set]
+-    simp [bound]
++  obtain ⟨ix,pos,read,found⟩ := reuse_source_entry _ _ _ entry
++  refine ⟨ix,pos,found,?_⟩
++  let bytes := encodeEditWith opts.pageSize e (Adapter.toElfFile e {v with dynamic := some (d.setRpathTag opts.forceRpath ix)})
++  have realize (defs : Option (ClassView.SourceDefinitions input)) :
++      runDynOp opts "setRpath" e (fun tv h => replacePathBytes input e tv opts.forceRpath s.toUTF8 h defs) =
++        .ok (.bytes bytes) := by
++    obtain ⟨ix',pos',_,set⟩ := reused_path input e v s opts.forceRpath ready off rows dyn noPath entry defs
++    have eq : ix' = ix := Fin.ext (pos'.trans pos.symm)
++    subst ix'
++    unfold runDynOp
++    rw [adapter]
++    simp only
++    split <;> rename_i actual
++    · rw [bound] at actual
++      contradiction
++    · change replacePathBytes _ _ _ _ _ _ _ = _ at set
++      rw [set]
++      simp [bytes,bound]
++  simp only [replacePathRows,replacePathRowsBytes,dyn,Option.getD_some,noPath]
++  rw [if_neg (by simp)]
++  change withVersionPath input e _ = .ok (.bytes bytes)
++  simp only [withVersionPath,realize]
++  split
++  · split
++    · rfl
++    · split <;> first | rfl | split <;> rfl
++  · rfl
+
+ private theorem extend_scan {α β : Type} (xs : List α) (transport : α → α) (last : α)
+     (f g : α → β → Except String (ForInStep β)) (final : β → β)
+--- a/research/dynamic-path-window/insertion/placement/comparison/production-removal/Bound.lean
++++ b/research/dynamic-path-window/insertion/placement/comparison/production-removal/Bound.lean
+@@ -135,10 +135,11 @@
+     intro t ht
+     rcases ht with rfl | rfl <;> simp [isStop]
+   constructor
+-  · simp [flagDynStrings,rows,pool,pre _ isPath,empty _ isPath,lookup,List.mapM,List.mapM.loop]
++  · simp [flagDynStrings,Run.dynStrings,rows,pool,pre _ isPath,empty _ isPath,lookup,List.mapM,List.mapM.loop]
+     rfl
+   · intro t ht ne
+-    simp [flagDynStrings,rows,pool,pre _ ht,empty _ ht,Ne.symm ne,List.mapM,List.mapM.loop]
++    simp [flagDynStrings,Run.dynStrings,rows,pool,pre _ ht,empty _ ht,Ne.symm ne,List.mapM,List.mapM.loop]
++    rfl
+
+ theorem flag_cache_absent (s : FlagFileState)
+     (absent : s.parsed.elf.findIdxByName ResolutionCache.sectionName.toUTF8 = none) :

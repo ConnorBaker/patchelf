@@ -1,0 +1,41 @@
+{
+  "writer_sha256": "53803bca7cf2776a038398e6117e916a3ed11839816e37195347d9d381680abd",
+  "cases": [
+    {
+      "case": "true",
+      "input": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "request": "$ORIGIN/lib",
+      "qualified_exit": 0,
+      "qualified_diagnostic": "",
+      "certified_hash": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178",
+      "literal_exit": 0,
+      "literal_hash": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178",
+      "literal_size": 67792,
+      "literal_diagnostic": ""
+    },
+    {
+      "case": "apt",
+      "input": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request": "$ORIGIN/lib",
+      "qualified_exit": 0,
+      "qualified_diagnostic": "",
+      "certified_hash": "72b3b8da052e5b595f34a478d185f534caa3d2d4e222f129d6d63857fb8bcadb",
+      "literal_exit": 0,
+      "literal_hash": "72b3b8da052e5b595f34a478d185f534caa3d2d4e222f129d6d63857fb8bcadb",
+      "literal_size": 67752,
+      "literal_diagnostic": ""
+    },
+    {
+      "case": "true-occupied-gap",
+      "input": "947ad813f5144248a9e3376d8ca3dcb32518f8d74d75883d9c25deeff89127b0",
+      "request": "$ORIGIN/lib",
+      "qualified_exit": 1,
+      "qualified_diagnostic": "zero allocation room",
+      "certified_hash": null,
+      "literal_exit": 0,
+      "literal_hash": "fc343b05f0c110459e09e63310369aca7c34db9e8d1dc2af477557c47e2f9260",
+      "literal_size": 133328,
+      "literal_diagnostic": ""
+    }
+  ]
+}
