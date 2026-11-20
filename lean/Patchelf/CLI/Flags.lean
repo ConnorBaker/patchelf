@@ -386,9 +386,10 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
       a.flags.all (fun k => ["--remove-rpath","--debug","--no-sort","--no-clobber-old-sections"].contains k) &&
       a.values.all (fun (k,_) => k == "--output") then
     if let .ok out := ClassView.StoredRunpath.removePreferred input then
-      if (parse input).isOk && (validateBytes out).isOk &&
-          (out == input || (ClassView.view input >>= (·.runtimeCacheNotes input)).toOption.any List.isEmpty) then
-        return ← publishPathOrNeeded a opts path input out
+      if let .ok parsed := parse input then
+        if (ResolutionCache.cacheOwner input parsed.elf).toOption == some none &&
+            (validateBytes out).isOk then
+          return ← publishPathOrNeeded a opts path input out
   if foreign && (a.bytesValue "--set-soname").isSome && a.renames.isEmpty &&
       a.flags.all (fun key => ["--debug","--no-sort","--no-clobber-old-sections",
         "--force-rpath","--print-soname","--print-rpath","--print-needed","--remove-rpath"].contains key) &&
