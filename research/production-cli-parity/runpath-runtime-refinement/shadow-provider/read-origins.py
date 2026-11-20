@@ -5,7 +5,7 @@ import struct
 from pathlib import Path
 
 
-def origins(path):
+def origins(path, include_modes=False):
     data = path.read_bytes()
     ident, file_type, machine, _, _, phoff, shoff, _, _, phsize, phnum, shsize, shnum, _ = struct.unpack_from(
         "<16sHHIIIIIHHHHHH", data)
@@ -38,12 +38,16 @@ def origins(path):
     pool = sections[dynamic[6]]
     assert pool[1] == 3
     section_rows = tags(lambda i: data[dynamic[4] + i], dynamic[5])
-    path_index, = section_rows[29]
+    def search_path(rows):
+        path, = [(tag, index) for tag in (15, 29) for index in rows.get(tag, [])]
+        return path
+
+    section_mode, path_index = search_path(section_rows)
     section_at = pool[4] + path_index
     segment, = [h for h in programs if h[0] == 2]
     rows = tags(lambda i: data[from_image(segment[2] + i)], segment[4])
     pool_va, = rows[5]
-    path_index, = rows[29]
+    runtime_mode, path_index = search_path(rows)
     width, = rows[10]
     indices = []
     for i in range(path_index, width):
@@ -53,8 +57,11 @@ def origins(path):
             break
     assert indices and data[indices[-1]] == 0
     end = data.index(0, section_at, pool[4] + pool[5])
-    return dict(section_offset=section_at, section_text=data[section_at:end].decode("ascii"),
+    result = dict(section_offset=section_at, section_text=data[section_at:end].decode("ascii"),
                 runtime_offsets=indices, runtime_text=bytes(data[i] for i in indices[:-1]).decode("ascii"))
+    if include_modes:
+        result.update(section_mode=section_mode, runtime_mode=runtime_mode)
+    return result
 
 
 if __name__ == "__main__":

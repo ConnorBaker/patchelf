@@ -4,13 +4,15 @@ The planned research recommendation is complete. The whole executable ELF port, 
 
 ## Current state
 
-Reconciled 2026-11-20 03:56 UTC. Production `c4641b02` selects the exact `dab383e` Lean tree. [Selected suites](production-cli-parity/needed-owner-integration/README.md) report 78 passes and one skip locally, and 64 passes, one failure and nine skips across all 74 upstream host scripts.
+Reconciled 2026-11-20 04:03 UTC. Production `c4641b02` selects the exact `dab383e` Lean tree. [Selected suites](production-cli-parity/needed-owner-integration/README.md) report 78 passes and one skip locally, and 64 passes, one failure and nine skips across all 74 upstream host scripts.
 
 The current RUNPATH discriminator is a sorted i386 executable where all four tested editors return success and print the requested path, yet glibc still loads the old provider. The production comparison d748 has completed its suites with 78/0/1 locally and 64/1/9 upstream. [Provider evidence](production-cli-parity/runpath-runtime-refinement/shadow-provider/README.md).
 
 A second sorted fixture independently varies both DYNAMIC index words. In all eight set requests the two requested readings and the old static symbol name can coexist. The earlier 94732b57 candidate misses six of those effects. Lower candidate c3b60166 now meets all eight and a ninth case requiring different numeric indices in the two pools. Its joined-publication and source-qualified proofs remain open. The combined optional-relocation research CLI costs 355 additional physical lines and matches all twelve earlier cases. Its ordinary invocation still refuses a genuine provider-22 executable that succeeds when the caller selects a physical certificate. Automatic choice is under implementation. [Ordinary versus explicit invocation](production-cli-parity/runpath-runtime-refinement/packaging-optional-role/README.md#ordinary-command-applicability). [Four-source matrix](production-cli-parity/runpath-runtime-refinement/shadow-provider/README.md#the-dynamic-row-can-also-have-two-origins).
 
 Across all tracked Lean sources under `lean/`, selected production `dab383e` has 92 files and 28,648 physical lines. The joined `9fe57dca` candidate has 94 files and 29,216 physical lines, an increase of 568. The new admissions and correct provider choices have a measurable source cost. [Pinned inventory](current-plan.json).
+
+Joined production `9fe57dca` now passes the distinct-index set, reissue and restore through normal publication. Setting the **mode** still refuses useful inputs. A present-empty RUNPATH in a middle DSO changes the actual grandchild provider search even with the same empty path text. [Matched ordinary commands and guests](production-cli-parity/runpath-runtime-refinement/shadow-provider/README.md#the-tag-controls-a-transitive-package-search).
 
 | Track | Verified result and boundary |
 | --- | --- |

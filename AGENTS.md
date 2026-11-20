@@ -4,11 +4,13 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 03:51 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 04:03 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
 
 Elect the requested search string from both the named file view and the runtime image. Vary their origins independently and execute the guest against distinguishable providers. Sort LOAD headers and check nominal extents before attributing the behavior to a malformed input. All four tools printed the requested path while the i386 guest still selected the old provider. [Source-specific review](research/production-cli-parity/runpath-runtime-refinement/shadow-provider/README.md).
 
 Test the DYNAMIC row origin independently of its string origin. An early nominal identity returned the original file while the i386 guest still loaded the other provider. A guard demanding equality of old path values also excludes useful set requests. Vary both index words, check the static-symbol name, and apply the requests in both directions. [Four sorted sources and eight operations](research/production-cli-parity/runpath-runtime-refinement/shadow-provider/README.md#the-dynamic-row-can-also-have-two-origins).
+
+Vary the search-path tag while holding the path text, dependencies and files fixed. A grandchild library with two distinguishable providers exposes RPATH inheritance, RUNPATH and environment precedence. A present-empty RUNPATH at string index zero can suppress ancestor RPATH. Test ordinary conversion and removal, including inputs where only the mapped mode differs. [Actual four-source and empty-middle comparisons](research/production-cli-parity/runpath-runtime-refinement/shadow-provider/README.md#the-tag-controls-a-transitive-package-search).
 
 Selected production `c4641b02` has the exact `dab383e` Lean tree. The shared section-name reader rejects the two former malformed-file successes. Local suites 78/0/1, upstream 64/1/9. All 18 expanded requests match upstream success/refusal; six meet the literal diagnostic assertions. Joined cache and i386 work remains source-specific. [Suite and native controls](research/production-cli-parity/needed-owner-integration/README.md).
 
