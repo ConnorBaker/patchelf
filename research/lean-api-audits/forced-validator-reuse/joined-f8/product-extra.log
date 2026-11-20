@@ -1,0 +1,38 @@
+✔ [71/83] Built Patchelf.Elf.PoolGrowth (2.4s)
+✔ [72/83] Built Patchelf.Elf.ResolutionCache (2.5s)
+✔ [77/92] Built Patchelf.Elf.StackPlacement (4.2s)
+✔ [97/119] Built Patchelf.Elf.ResolutionCacheIO (2.1s)
+⚠ [102/119] Building Patchelf.Elf.Tactic.SpliceSimprocTest (3.8s)
+trace: .> LEAN_PATH=/tmp/patchelf-f8-generalized-validity-gb8jws2x/repo/lean/.lake/packages/Cli/.lake/build/lib/lean:/tmp/patchelf-f8-generalized-validity-gb8jws2x/repo/lean/.lake/build/lib/lean /home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean /tmp/patchelf-f8-generalized-validity-gb8jws2x/repo/lean/Patchelf/Elf/Tactic/SpliceSimprocTest.lean -o /tmp/patchelf-f8-generalized-validity-gb8jws2x/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Tactic/SpliceSimprocTest.olean -i /tmp/patchelf-f8-generalized-validity-gb8jws2x/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Tactic/SpliceSimprocTest.ilean -c /tmp/patchelf-f8-generalized-validity-gb8jws2x/repo/lean/.lake/build/ir/Patchelf/Elf/Tactic/SpliceSimprocTest.c --setup /tmp/patchelf-f8-generalized-validity-gb8jws2x/repo/lean/.lake/build/ir/Patchelf/Elf/Tactic/SpliceSimprocTest.setup.json --json
+warning: Patchelf/Elf/Tactic/SpliceSimprocTest.lean:81:5: unused variable `hr8`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Patchelf/Elf/Tactic/SpliceSimprocTest.lean:81:30: unused variable `hd8`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Patchelf/Elf/Tactic/SpliceSimprocTest.lean:82:30: unused variable `hd16`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Patchelf/Elf/Tactic/SpliceSimprocTest.lean:83:30: unused variable `hd32`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [103/119] Built Patchelf.Elf.MappedPathSet (7.3s)
+✔ [104/119] Built Patchelf.Elf.PathVersionPlacement (4.9s)
+✔ [105/119] Built Patchelf.Elf.Ops.ReplacePath (5.1s)
+✔ [106/119] Built Patchelf.Elf.PathProgramReads (6.2s)
+✔ [107/119] Built Patchelf.Elf.ClassPathSlot (10s)
+✔ [108/119] Built Patchelf.Elf.NeededReplacement (3.4s)
+✔ [109/119] Built Patchelf.Elf.NeededSpelling (2.0s)
+✔ [110/119] Built Patchelf.CLI (8.2s)
+✔ [111/119] Built Patchelf.CLI.PathSharing (5.4s)
+✔ [112/119] Built Patchelf.CLI.OldSections (7.4s)
+✔ [113/119] Built Patchelf.CLI.Maps (7.6s)
+✔ [114/119] Built Patchelf.CLI.FlagArgs (3.7s)
+✔ [115/119] Built Patchelf.CLI.PathRows (2.2s)
+✔ [116/119] Built Patchelf.CLI.PathOccurrences (2.8s)
+✔ [117/119] Built Patchelf.CLI.RenameNames (2.1s)
+✔ [118/119] Built Patchelf.CLI.Flags (7.1s)
+✔ [119/119] Built Patchelf.Main (741ms)
+Some required targets logged failures:
+- Patchelf.Elf.Tactic.SpliceSimprocTest
+error: build failed
