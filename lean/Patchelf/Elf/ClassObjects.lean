@@ -13,11 +13,13 @@ structure ObjectLocation where
 
 /-- Interpret ordinary sized object definitions from the caller's elected symbol rows. -/
 def objectRows (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
-    (table count : Nat) (symbol : Nat → Slot → Nat) (initial : List ObjectLocation := []) :
+    (table count : Nat) (symbol : Nat → Slot → Nat) (initial : List ObjectLocation := [])
+    (skip : Nat → Bool := fun _ => false) :
     Except String (List ObjectLocation) := do
   let f := v.format
   let mut reads := initial
   for j in [:count] do
+    if skip j then continue
     let sym := symbol j
     let len := sym .fileSize
     let index := sym .link
@@ -36,7 +38,8 @@ def objectRows (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
 
 /-- Elect each ordinary sized, defined STT_OBJECT in an allocated section.
     A NOBITS owner contributes a memory interval and no file interval. -/
-def objectLocationsWith (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool) : Except String (List ObjectLocation) := do
+def objectLocationsWith (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
+    (skip : Nat → Nat → Bool := fun _ _ => false) : Except String (List ObjectLocation) := do
   let f := v.format
   let mut reads := []
   for (tab,i) in v.sections.zipIdx do
@@ -45,7 +48,7 @@ def objectLocationsWith (v : View) (src : ByteArray) (limit : Nat) (readOnly : B
       f.field src f.sectionTable (v.shBase i) .entrySize == f.symbol.size)
       "invalid symbol table in dependency spelling"
     reads ← objectRows v src limit readOnly i (tab.file.len/f.symbol.size)
-      (fun j => f.field src f.symbol (tab.file.pos+j*f.symbol.size)) reads
+      (fun j => f.field src f.symbol (tab.file.pos+j*f.symbol.size)) reads (skip i)
   return reads
 
 def objectLocations (v : View) (src : ByteArray) : Except String (List ObjectLocation) :=

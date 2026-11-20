@@ -143,6 +143,28 @@ def policies (s : PathNameSource) :=
       0x6ffffef5,0x6ffffff0,0x6ffffffc,0x6ffffffe].contains tag then 0 else value)
   (s.linked.map retain, s.worlds.map fun (page,roles) => (page,roles.map retain))
 
+/-- A local hidden whole-DYNAMIC binding is interpreted through the already
+acquired dynamic roles. A separate opaque alias is never discharged by it. -/
+def structuredObject (src : ByteArray) (source : PathNameSource) (table row : Nat) : Bool := Id.run do
+  let v := source.view
+  let f := v.format
+  let some tab := v.sections[table]? | return false
+  let sym := f.field src f.symbol (tab.file.pos+row*f.symbol.size)
+  if sym .info % 16 != 1 || sym .info / 16 != 0 || sym .flags % 4 != 2 then return false
+  let some owner := v.sections[sym .link]? | return false
+  if owner.kind != 6 || owner.addr != sym .value || !source.linked.any (fun role => role.extent == owner.file) then return false
+  let area := Span.mk (sym .value) (sym .fileSize)
+  if source.worlds.isEmpty then return area == ⟨owner.addr,owner.file.len⟩
+  return source.worlds.all fun (_,roles) => roles.any (fun role => role.extent == area)
+
+def structuredObjects (src : ByteArray) (source : PathNameSource) : List (Nat × Nat) := Id.run do
+  let mut out := []
+  for (tab,i) in source.view.sections.zipIdx do
+    if tab.kind == 2 || tab.kind == 11 then
+      for j in [:tab.file.len/source.view.format.symbol.size] do
+        if structuredObject src source i j then out := (i,j)::out
+  return out
+
 def runtimeObjects (src : ByteArray) (source : PathNameSource) (role : PathNameRole) :
     Except String (List ObjectLocation) := do
   let v := source.view
@@ -151,24 +173,41 @@ def runtimeObjects (src : ByteArray) (source : PathNameSource) (role : PathNameR
   if count == 0 then return []
   let addr ← dynamicValue role.rows 6 "ambiguous object symbols" "missing object symbols"
   let bytes ← v.runtimeBytes (some role.layers) src addr (count*f.symbol.size)
-  return (← objectRows v src (256^f.word) false 0 count
-    (fun j => f.field bytes f.symbol (j*f.symbol.size))).filter (·.file.isSome)
+  let mut objects := []
+  for j in [:count] do
+    let sym := f.field bytes f.symbol (j*f.symbol.size)
+    let len := sym .fileSize
+    let index := sym .link
+    if sym .info % 16 != 1 || len == 0 || index == 0 || index ≥ 0xff00 then continue
+    let addr := sym .value
+    need (addr+len ≤ 256^f.word) "runtime object extent overflow"
+    objects := ⟨0,j,none,⟨addr,len⟩⟩::objects
+  return objects
+
+/-- Initial runtime object storage is elected solely from the role's own symbol
+rows and loaded image; no SHT owner is consulted. Addresses are acquisition
+resources, not part of the returned payload observation. -/
+def runtimeObjectValues (src : ByteArray) (source : PathNameSource) (role : PathNameRole) := do
+  let actual ← runtimeObjects src source role
+  objectValues source.view src role.layers actual
 
 def initialObjectsAt (src : ByteArray) (source : PathNameSource) : Except String
-    (List (Nat × Nat × Option ByteArray) × List (Nat × List (List ObjectValue))) := do
-  let objects := (← objectLocationsWith source.view src (256^source.view.format.word) false).filter (·.file.isSome)
+    (List (Nat × Nat × Option ByteArray) × List (Nat × List (List ObjectValue × List ObjectValue))) := do
+  let objects := (← objectLocationsWith source.view src (256^source.view.format.word) false (structuredObject src source)).filter (·.file.isSome)
   for obj in objects do
     need (obj.file.all (·.within src.size)) "object outside source file"
-  let linked := objects.map fun obj => (obj.table,obj.symbol,obj.file.map (·.bytes src))
+  let linked := (objects.map fun obj => (obj.table,obj.symbol,obj.file.map (·.bytes src))) ++
+    (structuredObjects src source).map (fun (table,row) => (table,row,none))
   let worlds ← source.worlds.mapM fun (page,roles) => do
     let values ← roles.mapM fun role => do
-      let actual ← runtimeObjects src source role
-      objectValues source.view src role.layers actual
+      let declared ← objectValues source.view src role.layers objects
+      let actual ← runtimeObjectValues src source role
+      return (declared,actual)
     pure (page,values)
   return (linked,worlds)
 
 def initialObjects (src : ByteArray) : Except String
-    (List (Nat × Nat × Option ByteArray) × List (Nat × List (List ObjectValue))) := do
+    (List (Nat × Nat × Option ByteArray) × List (Nat × List (List ObjectValue × List ObjectValue))) := do
   let some source ← pathNameSource src | return ([],[])
   initialObjectsAt src source
 
@@ -244,14 +283,14 @@ def pools (src : ByteArray) (source : PathNameSource) : Except String (List (Pat
   return out
 
 def objectProtection (src : ByteArray) (source : PathNameSource) : Except String (List Span) := do
-  let objects := (← objectLocationsWith source.view src (256^source.view.format.word) false).filter (·.file.isSome)
+  let objects := (← objectLocationsWith source.view src (256^source.view.format.word) false (structuredObject src source)).filter (·.file.isSome)
   let mut reads := objects.filterMap (·.file)
   let areas := (← pools src source).map Prod.snd
   for (_,roles) in source.worlds do
     for role in roles do
       let actual ← runtimeObjects src source role
       reads := actual.filterMap (·.file) ++
-        (← mappedObjectReads role.layers src.size (actual.map (·.memory)) areas) ++ reads
+        (← mappedObjectReads role.layers src.size ((objects ++ actual).map (·.memory)) areas) ++ reads
   return reads
 
 def relativeReads (area : Span) (reads : List Span) : List Span :=
