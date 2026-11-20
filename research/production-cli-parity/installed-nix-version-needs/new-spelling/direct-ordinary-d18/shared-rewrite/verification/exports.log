@@ -1,0 +1,6 @@
+'Patchelf.Research.FittingSlot.SourceSize.rewrite_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.FittingSlot.Accepted.valid_fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.FittingCommand.same_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+Patchelf.Research.FittingSlot.instDecidableEqStringTable_enroll : DecidableEq Patchelf.Elf.StringTable
+Patchelf.Research.FittingSlot.instDecidableEqDynTag_enroll : DecidableEq Patchelf.Elf.DynTag
+Patchelf.Research.FittingSlot.pick.{u_1} {α : Type u_1} (o : Option α) : Option { a // o = some a }
