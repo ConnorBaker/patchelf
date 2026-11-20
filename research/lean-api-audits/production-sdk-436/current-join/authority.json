@@ -1,0 +1,15 @@
+{
+  "base": "c7e8e2344a0999bea525afee678aff1b0bfcfadd",
+  "base_lean_tree": "a94feb7223f2da5ac176210b09adcd33b99e123c",
+  "sdk": "4.36.0-rc2",
+  "sdk_commit": "b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a",
+  "source_migration_patch": "aa35531c7a14db4ec2faaed663898e01f3d36727",
+  "kernel_alternative": "KernelBitwiseMinimal.lean tested before production integration; source no native bv_decide import",
+  "Cli": "7802da01beb530bf051ab657443f9cd9bc3e1a29",
+  "project_artifact_reuse": false,
+  "external_Cli_artifact_reuse": "exact same source+SDK from first trial",
+  "baseline": "/tmp/patchelf-semantic-chain-e1GWbCvO/native-pin",
+  "baseline_sha256": "06db2ba6d9c5b17206b9e7e4585e4a57a1d422330e58d60d17e2dae77f2ed88f",
+  "targeted_reproducer_source_commit": "9b657a25",
+  "scope": "cross-compiler source migration, not operation correctness or whole upstream parity"
+}

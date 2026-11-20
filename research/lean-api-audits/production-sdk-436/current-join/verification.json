@@ -1,0 +1,82 @@
+{
+  "base": "c7e8e2344a0999bea525afee678aff1b0bfcfadd",
+  "sdk": "4.36.0-rc2",
+  "sdk_commit": "b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a",
+  "Cli": "7802da01beb530bf051ab657443f9cd9bc3e1a29",
+  "patch_decompressed_sha256": "0f3cbab6b8a0a624251656d6a2770439d9f2dcd97a543a2333f860af72e90fcf",
+  "baseline_binary_sha256": "06db2ba6d9c5b17206b9e7e4585e4a57a1d422330e58d60d17e2dae77f2ed88f",
+  "candidate_binary_sha256": "550451804812e6e0d80baa38aa0d8a866d66b1edf991f173aacfd107d8d964df",
+  "default_build_jobs": 286,
+  "strict_project_axiom_declarations": 7020,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "paired_corpus": 25,
+  "empty_corpus": 6,
+  "version_source_cases": 9,
+  "kernel_only_source_commit": "e399c7705e09b1c5e084fa7c75ee8d7a4c203a20",
+  "project_artifact_reuse": false,
+  "warm_Cli_reuse": true,
+  "second_independent_cold_build": false,
+  "whole_suites_rerun": false,
+  "warnings_present": true,
+  "support_source_counts": {
+    "AuditCLI.lean": {
+      "physical": 15,
+      "nonblank": 15
+    },
+    "KernelBitwiseMinimal.lean": {
+      "physical": 9,
+      "nonblank": 9
+    },
+    "build.py": {
+      "physical": 20,
+      "nonblank": 20
+    },
+    "cases/definition.py": {
+      "physical": 97,
+      "nonblank": 93
+    },
+    "cases/replay.py": {
+      "physical": 68,
+      "nonblank": 64
+    },
+    "compare-versions.py": {
+      "physical": 33,
+      "nonblank": 33
+    },
+    "empty-middle.py": {
+      "physical": 60,
+      "nonblank": 59
+    },
+    "loaded-version-need.py": {
+      "physical": 87,
+      "nonblank": 86
+    },
+    "paired-corpus-current.py": {
+      "physical": 53,
+      "nonblank": 52
+    }
+  },
+  "snapshot_files": {
+    "AuditCLI.lean": "8190fe38c5ed27bb63b9d871d24850bfe61ca20eb18dc0257077af88e4a9dc76",
+    "KernelBitwiseMinimal.lean": "398fdbd05e05bae41664d3f79ab261da8c5febff583289b3b20239575e98168f",
+    "README.md": "21ffcf04b53c465d6526a35d76b224bee2b81fe0b93aba11b5cf69952410ce3e",
+    "authority.json": "092093321d8ea6e43acad9af77ad4e320d68618a007536824c45ec4932b7d1c9",
+    "build.py": "0cfff4a232fe0bb7303d2bbc519df8f70a90dfa133712ad432bf1bb9b6543031",
+    "cases/README.md": "47f8b75741c2cbbe43bbbe9f37b6a6facfca61285093720c3f3dee7a4fcc7e3f",
+    "cases/definition.py": "8f9ccf1f4e1bef7ce4be3ae25673d1b726dcde6c2bdde22e33227e8af9fd8376",
+    "cases/replay.py": "1e719f3359b4909f22508fd9aee5a6a92d6bc6358c5aead657b0dd362bcbbb23",
+    "cases/world.tar.gz": "01b07d4f12f7ab438799ce1d36a68f71be2b5a3d2217e9432fe78e197f4f7598",
+    "compare-versions.py": "e5b78f0feb8c3febb79d969c47dadaef9c5ce791d69cee0f6cee17429378dd05",
+    "empty-middle.py": "d3f14aa55a24bada524fa6f63f9ac7295e5ebd7a92490c8f1d7b4b7d761cdd12",
+    "evidence.tar.gz": "67037a66b99e0d93125fc4327e6985c6b113d3dad10545fe85a9852010b61788",
+    "lake-build-records.tar.gz": "de1b6da52d13b72511bc156cd7592b83f21bda4eb11e17f8b215306f3a415aea",
+    "loaded-version-need.py": "01f68519c761e661b4f94b7041a553f6cfb96d50bbfc8f3d2c76d309c7703f77",
+    "migration.patch.gz": "ff84e407d5fa04a86b81630450ccc8ebbb5f0eff2df22f647ce07c44195de278",
+    "paired-corpus-current.py": "52d09290c217fa17154947ff89e6cc8331e08faba96a2829ada27e8c409ab889",
+    "source-artifact-inventory.json": "0eff5d08438dd7e6f637b3357b839e1a25b803e92662c1669e07f2678976cc91"
+  }
+}
