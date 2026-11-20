@@ -11,11 +11,12 @@ parser = argparse.ArgumentParser(description=__doc__)
 for option in ("lean", "repository", "production", "output"):
     parser.add_argument("--" + option, type=Path, required=True)
 parser.add_argument('--revision', default='1fc174237ddfb3333e5d37b916af3cd522b6434b')
+parser.add_argument('--catalogue', type=Path, default=Path(__file__).resolve().with_name('source-pins.json'))
 args = parser.parse_args()
 lean, repo, product, work = (p.resolve() for p in (args.lean,args.repository,args.production,args.output))
-here = Path(__file__).resolve().parent
+here = args.catalogue.resolve().parent
 ref = args.revision
-pins = json.loads((here / "source-pins.json").read_text())
+pins = json.loads(args.catalogue.read_text())
 work.mkdir(parents=True, exist_ok=False)
 sources, imports = work / "sources", work / "imports"
 sources.mkdir()
@@ -69,7 +70,7 @@ for name, pin in pins.items():
 
 audit = sources / "Audit.lean"
 modules = ", ".join("`" + name for name in results)
-audit.write_text("import Lean\nimport NeededWitness\nopen Lean Elab Command\nrun_cmd do\n"
+audit.write_text("import Lean\nimport " + next(reversed(results)) + "\nopen Lean Elab Command\nrun_cmd do\n"
                  "  let env ← getEnv\n  for name in [" + modules + "] do\n"
                  "    let some idx := env.getModuleIdx? name | throwError \"missing module\"\n"
                  "    for (decl, _) in env.constants.toList do\n"

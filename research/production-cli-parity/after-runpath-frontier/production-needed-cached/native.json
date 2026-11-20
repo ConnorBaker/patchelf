@@ -1,0 +1,27 @@
+{
+  "writer": "ca34474b5bc005830a940f0a134d581befbb3e4fc772e7c6a1af70361c8401f0",
+  "cases": {
+    "actual-cache": {
+      "input": "d59a775c3932cc52b4b685d0127eea5d2a156fbc3928a252466a941575c651bd",
+      "witness": 0,
+      "public": 0,
+      "output": "7bae868aff6756e5a12e57cd92e6a59f1cbdf3ff239ef596936ffcb7a378a98a",
+      "native_before": 0,
+      "native_after": 0
+    },
+    "header-alias": {
+      "input": "ab051b48300701b8989a9130600f24ba7b46901191b3bde12fb4497acb403c50",
+      "witness": 1,
+      "public": 1,
+      "diagnostic": "patchelf: parse failed: Patchelf.Elf.ParseError.badMagic",
+      "preserved_destination": true
+    },
+    "live-name-alias": {
+      "input": "af067b7c7e014d0357af14e5922902ffcb1472ac1079ecc00b7731d1d734026b",
+      "witness": 1,
+      "public": 1,
+      "diagnostic": "patchelf: replacement changes an elected dependency or version requirement",
+      "preserved_destination": true
+    }
+  }
+}

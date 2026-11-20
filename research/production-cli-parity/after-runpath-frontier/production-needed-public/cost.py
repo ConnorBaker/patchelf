@@ -8,9 +8,10 @@ from pathlib import Path
 cli = argparse.ArgumentParser(description=__doc__)
 cli.add_argument("repository", type=Path)
 cli.add_argument("revisions", nargs="+")
+cli.add_argument('--catalogue',type=Path,default=Path(__file__).resolve().with_name('source-pins.json'))
 a = cli.parse_args()
-here = Path(__file__).resolve().parent
-pins = json.loads((here/"source-pins.json").read_text())
+here = a.catalogue.resolve().parent
+pins = json.loads(a.catalogue.read_text())
 
 def show(commit, path):
     return subprocess.check_output(["git","-C",a.repository,"show",commit+":"+path])
@@ -36,7 +37,12 @@ for revision in a.revisions:
         data = production[name] = show(revision,"lean/"+name.replace(".","/")+".lean")
         pending += [n for n in dependencies(data) if n.startswith("Patchelf.")]
     report[revision] = dict(production=size(production),research=size(research),union=size(production|research))
-report["this_package"] = size({n:b for n,b in research.items() if "revision" not in pins[n]})
-report["validation_and_prior_sources"] = size({n:b for n,b in research.items() if "revision" in pins[n]})
-report["witness_runner"] = size({"WitnessRun":(here/"WitnessRun.lean").read_bytes()})
+def is_local(n):
+    pin=pins[n]
+    return Path(pin["path"]).parent == Path(".") if "revision" not in pin else Path(pin["path"]).parent.name == here.name
+
+report["this_package"] = size({n:b for n,b in research.items() if is_local(n)})
+report["validation_and_prior_sources"] = size({n:b for n,b in research.items() if not is_local(n)})
+runner = next(x for x in ("WitnessRun.lean","CacheRun.lean") if (here/x).exists())
+report["witness_runner"] = size({runner:(here/runner).read_bytes()})
 print(json.dumps(report,indent=2))
