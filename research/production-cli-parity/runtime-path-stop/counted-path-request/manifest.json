@@ -1,0 +1,133 @@
+{
+  "base": "8204d06a87277dcd02ae3630fb41fd708720b4dc",
+  "production": "ba409658e258ab1f15f7b4905f749b9c9407d891",
+  "files": {
+    "Observe.lean": {
+      "sha256": "79b6f5dc0e021e8441b28bc396e291fa1c29e7922315d09a000c862fc15d5ff9",
+      "bytes": 665
+    },
+    "README.md": {
+      "sha256": "d9c0c4cbdb20c8392855b995c5ae6fcc94e25bfed6f6adbcc64b35651b635e95",
+      "bytes": 6141
+    },
+    "compare.py": {
+      "sha256": "441181ec90801c55fd52cc9b2d2df6e30e92f97e7fa0c87b76e0b9120541ab09",
+      "bytes": 564
+    },
+    "construct.py": {
+      "sha256": "7d5297155817c6917cf9e28478cd3470743fff953904f8065a278197c80bd752",
+      "bytes": 4307
+    },
+    "decoy.py": {
+      "sha256": "ef70390a7ade3ab16d17d75734bf97b3325537c52b6d996ce5d7ca951204434e",
+      "bytes": 1569
+    },
+    "evidence/attempts.json.gz": {
+      "sha256": "dd88f673746baae911282653591d7c30a6eb23a87f717b53ec4b555457e92b43",
+      "bytes": 2050
+    },
+    "evidence/clean-decoy.json.gz": {
+      "sha256": "cdaba55478e195479540f58d2c5f3d1b5a4fab328401c71065344b41cc837819",
+      "bytes": 794
+    },
+    "evidence/clean-owners.json.gz": {
+      "sha256": "51bf84927e329c13e264e26128b4a920c74ea532d065ed503325db3c52d50d8a",
+      "bytes": 1243
+    },
+    "evidence/clean-replay.json.gz": {
+      "sha256": "9b4935c05d47540879fd20f62ff26e86d3140a65c791a45f7f3055bceee49528",
+      "bytes": 9450
+    },
+    "evidence/nul-decoy.json.gz": {
+      "sha256": "97520c8a42dd48eaf27f0108528b162b45c1bee546e4edf8fa7b49bf7136f4bf",
+      "bytes": 835
+    },
+    "evidence/observer-imports.json.gz": {
+      "sha256": "52db7eeabc0e217232eaf41fbd938563a8d433f13d45283da39f6f98bfe440dd",
+      "bytes": 10984
+    },
+    "evidence/owner-readback.json.gz": {
+      "sha256": "51bf84927e329c13e264e26128b4a920c74ea532d065ed503325db3c52d50d8a",
+      "bytes": 1243
+    },
+    "evidence/owner-repaired.json.gz": {
+      "sha256": "40a589449d8d3596fddafab02a2f18cac49397ff39fa35ecea0f6c307e11a2d5",
+      "bytes": 9604
+    },
+    "evidence/toolchain.json": {
+      "sha256": "b9e457b04ac0942adf13bd08e989927a5d3d7e5efff59efba6b42e9690410aa8",
+      "bytes": 782
+    },
+    "owners.py": {
+      "sha256": "5dcd93f3468e493a8b2d93feae4326ca7235327cafdf4e05430b09948c735ad4",
+      "bytes": 1498
+    },
+    "pins.py": {
+      "sha256": "88072fb5df1e79be2aafb0900dafc25e7af7c029901de943d9d903ff44910910",
+      "bytes": 2192
+    },
+    "read.c": {
+      "sha256": "b30b5089b3e7dcecba2511a2dcb06527ce8a4a5c7b67be339c28ad6c40e17249",
+      "bytes": 922
+    },
+    "replay.py": {
+      "sha256": "7d28559c63a8e750c5c15ea42566b91701f00cce866ded8d3f14c236d4af25be",
+      "bytes": 5191
+    },
+    "sources.tar.gz": {
+      "sha256": "5588cf0da975f0df613392785beb68004389c633741aa4e7ed87abfd86a7021a",
+      "bytes": 2934
+    },
+    "stub.c": {
+      "sha256": "8107fb2f98102e6ee2e210ee5b7754396fd42014f6c25a5deee31e5e34393d8e",
+      "bytes": 265
+    }
+  },
+  "authoredOrCopiedCode": {
+    "Observe.lean": {
+      "physical": 14,
+      "nonblank": 13
+    },
+    "compare.py": {
+      "physical": 7,
+      "nonblank": 7
+    },
+    "construct.py": {
+      "physical": 87,
+      "nonblank": 82
+    },
+    "decoy.py": {
+      "physical": 14,
+      "nonblank": 14
+    },
+    "owners.py": {
+      "physical": 21,
+      "nonblank": 21
+    },
+    "pins.py": {
+      "physical": 20,
+      "nonblank": 20
+    },
+    "read.c": {
+      "physical": 26,
+      "nonblank": 26
+    },
+    "replay.py": {
+      "physical": 58,
+      "nonblank": 58
+    },
+    "stub.c": {
+      "physical": 8,
+      "nonblank": 8
+    }
+  },
+  "reusedNativeClient": "../public-symbol-choice/mapped-paths/path.c",
+  "scope": "Independent finite diagnostic construction/replay; inherited production artifacts, no independent cold build, no universal source-success proof. Clean24 outputs hash-identical. All original pool-owned symbol bindings transported and other symbol records identical.",
+  "sharedDependencies": {
+    "runtime-path-stop/public-symbol-choice/mapped-paths/path.c": {
+      "sha256": "31323feb33fb985bc60566f43870d1e0a83e4ca201a7dfc044eb66309ef4bfc2",
+      "physical": 14,
+      "nonblank": 14
+    }
+  }
+}
