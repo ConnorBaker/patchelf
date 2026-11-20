@@ -1,0 +1,173 @@
+{
+  "editor": "2fe90f480d03c73878dd575a6f92a46db8bfc642a7ecf42e90bbb49c9068708e",
+  "cases": {
+    "hidden": {
+      "source": {
+        "sha256": "5406e61e15a66ff27840e3a4bff0fa8b4ccc36fa04c47dcab6d0ab12d1955868",
+        "guest": 0,
+        "need_address": "0x85a0",
+        "vn_file": 8,
+        "old_object_prefix": "6c696263686f",
+        "scratch": 0,
+        "aux": [
+          "AT_PHDR:              0x400034",
+          "AT_PHENT:             32",
+          "AT_PHNUM:             10",
+          "AT_ENTRY:             0x409020"
+        ],
+        "diagnostic": ""
+      },
+      "status": 0,
+      "diagnostic": "",
+      "output": {
+        "sha256": "043959c2e3833b644c772c0423a3ecf7f968a5ef7122c2b5adf33e7db82b569a",
+        "guest": 1,
+        "need_address": "0x85c0",
+        "vn_file": 8,
+        "old_object_prefix": "6c696263686f",
+        "scratch": 1,
+        "aux": [],
+        "diagnostic": ""
+      },
+      "designated_8600": {
+        "sha256": "897b146ce7f0778779b4172b27d4206d06949d8c1489f4121b6d7753b441304f",
+        "guest": 0,
+        "need_address": "0x8600",
+        "vn_file": 8,
+        "old_object_prefix": "6c696263686f",
+        "scratch": 0,
+        "aux": [],
+        "diagnostic": ""
+      },
+      "moved_pht": {
+        "relative_address": "0xc000",
+        "offset": "0x8000",
+        "sha256": "299d79e92b104e503c8752b9b1464006ef7bdc1d88953d8831b6458227279ebc",
+        "guest": 127,
+        "need_address": "0xc160",
+        "vn_file": 8,
+        "old_object_prefix": "6c696263686f",
+        "scratch": 0,
+        "aux": [
+          "AT_PHDR:              0x408000",
+          "AT_PHENT:             32",
+          "AT_PHNUM:             11",
+          "AT_ENTRY:             0x409020"
+        ],
+        "diagnostic": "Inconsistency detected by ld.so: rtld.c: 1280: rtld_setup_main_map: Assertion `GL(dl_rtld_map).l_libname' failed!"
+      }
+    },
+    "two-objects": {
+      "source": {
+        "sha256": "cb1c753ebee5d6b14fa4fc0dc3e0907fd56dfcfec4a9dadc319ff6901f0e9733",
+        "guest": 8,
+        "need_address": "0x85a0",
+        "vn_file": 8,
+        "old_object_prefix": "6c696263686f",
+        "scratch": 0,
+        "aux": [
+          "AT_PHDR:              0x400034",
+          "AT_PHENT:             32",
+          "AT_PHNUM:             10",
+          "AT_ENTRY:             0x409020"
+        ],
+        "diagnostic": ""
+      },
+      "status": 0,
+      "diagnostic": "",
+      "output": {
+        "sha256": "b05d26943169d113505cea0727809dc2a1bedac47d012d84b04264dc0e223e83",
+        "guest": 8,
+        "need_address": "0x85c0",
+        "vn_file": 8,
+        "old_object_prefix": "6c696263686f",
+        "scratch": 1,
+        "aux": [],
+        "diagnostic": ""
+      },
+      "designated_8600": {
+        "sha256": "06800d41f83418c292d20d158ea66eb359c3a8b3bd1395f08d5bd6ff34c5e33e",
+        "guest": 8,
+        "need_address": "0x8600",
+        "vn_file": 8,
+        "old_object_prefix": "6c696263686f",
+        "scratch": 0,
+        "aux": [],
+        "diagnostic": ""
+      },
+      "moved_pht": {
+        "relative_address": "0xc000",
+        "offset": "0x8000",
+        "sha256": "4ab164f4c54f5ffc92015873cfb27e265c957daef81f80896c4778ddf5c110cc",
+        "guest": 127,
+        "need_address": "0xc160",
+        "vn_file": 8,
+        "old_object_prefix": "6c696263686f",
+        "scratch": 0,
+        "aux": [
+          "AT_PHDR:              0x408000",
+          "AT_PHENT:             32",
+          "AT_PHNUM:             11",
+          "AT_ENTRY:             0x409020"
+        ],
+        "diagnostic": "Inconsistency detected by ld.so: rtld.c: 1280: rtld_setup_main_map: Assertion `GL(dl_rtld_map).l_libname' failed!"
+      }
+    },
+    "two-provider": {
+      "source": {
+        "sha256": "7b57459713aed8bb6ee7e73fd6f51a85cd12fc1238845082b0763d2e2b0207d6",
+        "guest": 35,
+        "need_address": "0x85a0",
+        "vn_file": 8,
+        "old_object_prefix": "6c696263686f",
+        "scratch": 0,
+        "aux": [
+          "AT_PHDR:              0x400034",
+          "AT_PHENT:             32",
+          "AT_PHNUM:             10",
+          "AT_ENTRY:             0x409020"
+        ],
+        "diagnostic": ""
+      },
+      "status": 0,
+      "diagnostic": "",
+      "output": {
+        "sha256": "b8913932748fd1403b71a2ed9c20815c58fecc02a160eefd3c902242d60ba8f7",
+        "guest": 88,
+        "need_address": "0x85c0",
+        "vn_file": 8,
+        "old_object_prefix": "6c696263686f",
+        "scratch": 1,
+        "aux": [],
+        "diagnostic": ""
+      },
+      "designated_8600": {
+        "sha256": "4317a63006a21696f321dd55f188f9f61ddae83c298a9534431003a9538e62fa",
+        "guest": 88,
+        "need_address": "0x8600",
+        "vn_file": 8,
+        "old_object_prefix": "6c696263686f",
+        "scratch": 0,
+        "aux": [],
+        "diagnostic": ""
+      },
+      "moved_pht": {
+        "relative_address": "0xc000",
+        "offset": "0x8000",
+        "sha256": "0f558c40eb00bc6381ffa0ddbe9a540eb4bd6701973377d5f28d2df73e08a612",
+        "guest": 127,
+        "need_address": "0xc160",
+        "vn_file": 8,
+        "old_object_prefix": "6c696263686f",
+        "scratch": 0,
+        "aux": [
+          "AT_PHDR:              0x408000",
+          "AT_PHENT:             32",
+          "AT_PHNUM:             11",
+          "AT_ENTRY:             0x409020"
+        ],
+        "diagnostic": "Inconsistency detected by ld.so: rtld.c: 1280: rtld_setup_main_map: Assertion `GL(dl_rtld_map).l_libname' failed!"
+      }
+    }
+  }
+}
