@@ -27,41 +27,54 @@ def demandedCount (f : Format) (t : RelocationTable) : Nat := Id.run do
     count := max count ((f.read t.records (i*stride+4) 4 >>> 8)+1)
   return count
 
+/-- Coordinates are immaterial once the runtime hash role has been elected.
+    Empty filters and empty bucket arrays give the same lookup for every name. -/
+inductive Lookup where
+  | empty
+  | gnu (shift first : Nat) (bloom heads chains : ByteArray)
+  | sysv (heads : ByteArray) (edges : Array (Nat × Nat))
+  deriving BEq
+
 /-- Earlier GNU buckets either stop before the largest bucket's first symbol or
     reach it and share its terminator. Buckets of zero consult no chain. -/
-def gnuExportCount (f : Format) (read : Nat → Nat → Except String ByteArray)
-    (addr limit : Nat) : Except String Nat := do
+def gnuLookup (f : Format) (read : Nat → Nat → Except String ByteArray)
+    (addr limit : Nat) : Except String (Nat × Lookup) := do
   let header ← read addr 16
   let buckets := f.read header 0 4
   let first := f.read header 4 4
   let blooms := f.read header 8 4
-  if buckets == 0 then return 0
+  if buckets == 0 then return (0, .empty)
   need (blooms > 0 && (blooms &&& (blooms-1)) == 0) "invalid GNU hash bloom extent"
   let bloom ← read (addr+16) (4*blooms)
-  if bloom.data.all (· == 0) then return 0
+  if bloom.data.all (· == 0) then return (0, .empty)
   let start := addr+16+4*blooms
   let heads ← read start (4*buckets)
+  let mut low := limit
   let mut last := 0
   for i in [:buckets] do
     let head := f.read heads (4*i) 4
     need (head == 0 || (first ≤ head && head < limit)) "invalid GNU hash bucket ordinal"
+    if head != 0 then low := min low head
     last := max last head
-  if last == 0 then return 0
+  if last == 0 then return (0, .empty)
   let chains := start+4*buckets
   for i in [last:limit] do
     let word ← read (chains+4*(i-first)) 4
-    if (f.read word 0 4).testBit 0 then return i+1
+    if (f.read word 0 4).testBit 0 then
+      let data ← read (chains+4*(low-first)) (4*(i+1-low))
+      return (i+1, .gnu (f.read header 12 4) low bloom heads data)
   throw "unterminated mapped GNU hash chain"
 
 /-- SysV chains carry absolute symbol ordinals. A previous bucket's completed
     path can be reused; revisiting a cell in the current path is a cycle.
     The declared nchain does not bound the loader's linked traversal. -/
-def sysvExportCount (f : Format) (read : Nat → Nat → Except String ByteArray)
-    (addr buckets limit : Nat) : Except String Nat := do
+def sysvLookup (f : Format) (read : Nat → Nat → Except String ByteArray)
+    (addr buckets limit : Nat) : Except String (Nat × Lookup) := do
   let heads ← read (addr+8) (4*buckets)
   let chains := addr+8+4*buckets
   let mut visited : Std.HashMap Nat Nat := {}
   let mut count := 0
+  let mut edges := #[]
   for i in [:buckets] do
     let mut symbol := f.read heads (4*i) 4
     for _ in [:limit+1] do
@@ -73,38 +86,48 @@ def sysvExportCount (f : Format) (read : Nat → Nat → Except String ByteArray
       visited := visited.insert symbol i
       count := max count (symbol+1)
       let word ← read (chains+4*symbol) 4
-      symbol := f.read word 0 4
-  return count
+      let next := f.read word 0 4
+      edges := edges.push (symbol, next)
+      symbol := next
+  return (count, if edges.isEmpty then .empty else .sysv heads edges)
 
-def atRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) :
-    Except String (Option Table) := do
+def gnuExportCount (f : Format) (read : Nat → Nat → Except String ByteArray)
+    (addr limit : Nat) := Prod.fst <$> gnuLookup f read addr limit
+
+def sysvExportCount (f : Format) (read : Nat → Nat → Except String ByteArray)
+    (addr buckets limit : Nat) := Prod.fst <$> sysvLookup f read addr buckets limit
+
+def observeRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) :
+    Except String (Lookup × Option Table) := do
   let (dyn,rows) ← v.mappedDynamic bs layers origin
   let tag := 0x6ffffff0
-  unless rows.any (·.1 == tag) do return none
-  let ix ← uniqueIndex rows (·.1 == tag) "DT_VERSYM"
   let select := fun (k : Nat) => do
     let j ← uniqueIndex rows (·.1 == k) "versioned symbol table coordinate"
     let some (_,address) := rows[j]? | throw "missing versioned symbol coordinate"
     return address
-  let syms ← select 6
-  let stride ← select 11
   let f := v.format
-  need (stride == f.symbol.size) "invalid runtime symbol stride"
   let read := v.runtimeBytes (some layers) bs
-  let demands ← v.observeRelocationRows bs (some layers) rows fun fmt _ t _ => demandedCount fmt t
-  let mut count := demands.foldl max 0
-  let associated := v.sections.zipIdx.filter fun (s,_) => s.kind == 11 && s.addr == syms
-  let limit := bs.size / stride
-  let gnu := rows.any (·.1 == 0x6ffffef5)
-  if rows.any (·.1 == 4) then
+  let hasVersions := rows.any (·.1 == tag)
+  let hasGNU := rows.any (·.1 == 0x6ffffef5)
+  let hasSysV := rows.any (·.1 == 4)
+  let limit := bs.size / f.symbol.size
+  let mut declared := 0
+  let mut exports := (0, Lookup.empty)
+  if hasSysV && (!hasGNU || hasVersions) then
     let addr ← select 4
     let header ← read addr 8
-    count := max count (f.read header 4 4)
-    unless gnu do
-      count := max count (← sysvExportCount f read addr (f.read header 0 4) limit)
-  else
-    need (gnu || !associated.isEmpty) "no declared symbol count for VERSYM"
-  if gnu then count := max count (← gnuExportCount f read (← select 0x6ffffef5) limit)
+    declared := f.read header 4 4
+    unless hasGNU do exports ← sysvLookup f read addr (f.read header 0 4) limit
+  if hasGNU then exports ← gnuLookup f read (← select 0x6ffffef5) limit
+  unless hasVersions do return (exports.2, none)
+  let ix ← uniqueIndex rows (·.1 == tag) "DT_VERSYM"
+  let syms ← select 6
+  let stride ← select 11
+  need (stride == f.symbol.size) "invalid runtime symbol stride"
+  let demands ← v.observeRelocationRows bs (some layers) rows fun fmt _ t _ => demandedCount fmt t
+  let mut count := demands.foldl max (max declared exports.1)
+  let associated := v.sections.zipIdx.filter fun (s,_) => s.kind == 11 && s.addr == syms
+  need (hasSysV || hasGNU || !associated.isEmpty) "no declared symbol count for VERSYM"
   for (sym,si) in associated do
     need (sym.file.within bs.size && sym.file.len%stride == 0 &&
       f.field bs f.sectionTable (v.shBase si) .entrySize == stride) "invalid declared symbol extent"
@@ -122,11 +145,17 @@ def atRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) 
   let word ← v.runtimeOrigin (some layers) bs ptr.pos ptr.len
   let addr ← select tag
   need (addr%2 == 0) "unaligned runtime VERSYM"
-  return some ⟨word,data,names,← read addr (count*2)⟩
+  return (exports.2, some ⟨word,data,names,← read addr (count*2)⟩)
 
-def roles (v : View) (bs : ByteArray) : Except String (List (Option Table)) := do
+def atRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) :=
+  Prod.snd <$> observeRole v bs layers origin
+
+def lookupRoles (v : View) (bs : ByteArray) : Except String (List (Lookup × Option Table)) := do
   let some layers := v.i386Pages bs | return []
-  (← v.i386ProgramRoles bs layers).mapM (atRole v bs layers)
+  (← v.i386ProgramRoles bs layers).mapM (observeRole v bs layers)
+
+def roles (v : View) (bs : ByteArray) :=
+  List.map Prod.snd <$> lookupRoles v bs
 
 /-- Extra placement in a read-only page excludes loader-patched dynamic entries,
     reserved GOT words and the sites of the supported i386 relocation forms.

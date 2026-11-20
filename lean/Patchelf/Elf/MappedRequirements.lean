@@ -73,11 +73,12 @@ def check (src dst : ByteArray) (pairs : List Names) : Except String Unit := do
   let u ← view dst
   let before ← roles v src
   let after ← roles u dst
-  let sourceVersions ← MappedVersym.roles v src
-  let targetVersions ← MappedVersym.roles u dst
+  let sourceVersions ← MappedVersym.lookupRoles v src
+  let targetVersions ← MappedVersym.lookupRoles u dst
 
-  let oldBindings ← bindings v src sourceVersions before pairs
-  let newBindings ← bindings u dst targetVersions after []
+  need (sourceVersions.map Prod.fst == targetVersions.map Prod.fst) "runtime symbol lookup routes changed"
+  let oldBindings ← bindings v src (sourceVersions.map Prod.snd) before pairs
+  let newBindings ← bindings u dst (targetVersions.map Prod.snd) after []
   need (oldBindings == newBindings) "versioned dynamic symbol bindings changed"
   need (meaning before pairs == meaning after []) "mapped GNU provider or auxiliary requirements differ"
 

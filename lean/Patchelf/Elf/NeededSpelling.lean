@@ -3,6 +3,7 @@ module
 public import Patchelf.Elf.NeededReplacement
 public import Patchelf.Elf.ClassCacheNotes
 public import Patchelf.Elf.ClassPathSlot
+public import Patchelf.Elf.VersionDefinitions
 
 @[expose] public section
 namespace Patchelf.Elf.NeededReplacement
@@ -11,7 +12,7 @@ open ClassView StoredNeeded
 /-- Replacing a spelling uses its requested bytes and terminating zero. Every
     section symbol that reads that pool must still resolve its original name. -/
 def spellingWindow (v : View) (src : ByteArray) (origins : List Nat)
-    (field : Span) : Except String (List Span) := do
+    (field : Span) (definitions : Option DefinitionArea := none) : Except String (List Span) := do
   let si ← uniqueIndex v.sections (fun s => s.kind == 3 && s.file.overlaps field) "spelling string table"
   let some owner := v.sections[si]? | throw "missing string table"
   need (si != v.names && owner.file.pos ≤ field.pos && field.pos+field.len ≤ owner.file.pos+owner.file.len &&
@@ -20,8 +21,8 @@ def spellingWindow (v : View) (src : ByteArray) (origins : List Nat)
     "dependency spelling overlaps another file owner"
   let before := owner.file.bytes src
   let mut reads := []
-  for tab in v.sections.filter (·.link == si) do
-    if tab.kind == 6 then continue
+  for (tab, i) in v.sections.zipIdx do
+    if tab.link != si || tab.kind == 6 || definitions.any (·.index == i) then continue
     need ((tab.kind == 2 || tab.kind == 11) && tab.file.within src.size &&
       tab.file.len % v.format.symbol.size == 0) "unsupported linked spelling consumer"
     for j in [:tab.file.len/v.format.symbol.size] do
@@ -92,27 +93,27 @@ def spellingMaterials (src old text : ByteArray) : Except String (View × Words 
     if p .kind == 1 && p .flags &&& 1 != 0 then
       let page := loadPages 4096 p
       protectedFiles := ⟨page.fileBase,page.fileVA.len⟩ :: protectedFiles
+  let definitions ← if v.sections.any (·.kind == 0x6ffffffd) then
+    some <$> v.definitionArea src
+  else pure none
+  let mut reads ← declaredObjects v src
+  if let some area := definitions then
+    let observed ← area.denote v.format src
+    reads := area.table :: reads
+    for (off, name) in observed.names do
+      reads := ⟨area.strings.pos+off, name.size+1⟩ :: reads
   for origin in origins do
     let (active,addr,pool) ← v.mappedStringTable src layers origin
     need (active.any (·.1 == 0x6ffffff0)) "dependency spelling requires versioned symbol observations"
-    need (active.all fun (t,_) => [1,2,3,4,5,6,7,8,9,10,11,14,15,17,18,19,20,21,23,29,30,35,36,37,
-      0x6ffffef5,0x6ffffff0,0x6ffffff9,0x6ffffffa,0x6ffffffb,0x6ffffffe,0x6fffffff].contains t)
+    need (active.all fun (t,_) => [1,2,3,4,5,6,7,8,9,10,11,14,15,17,18,19,20,21,23,24,29,30,35,36,37,
+      0x6ffffef5,0x6ffffff0,0x6ffffff9,0x6ffffffa,0x6ffffffb,0x6ffffffe,0x6fffffff].contains t || (verdefTag t && definitions.isSome))
       "unsupported role in dependency spelling"
-    for (tag,kind) in [(4,5),(0x6ffffef5,0x6ffffff6)] do
-      for (_,ptr) in active.filter (·.1 == tag) do
-        let h ← uniqueIndex v.sections (fun sec => sec.kind == kind && sec.addr == ptr) "runtime hash table"
-        let some hash := v.sections[h]? | throw "missing runtime hash table"
-        let window ← v.runtimeOrigin (some layers) src ptr hash.file.len
-        let data := window.bytes src
-        let word := fun i => v.format.read data (4*i) 4
-        if tag == 4 then
-          need (data.size == 4*(2 + word 0 + word 1)) "invalid SysV hash extent"
-        else
-          let firstBucket := 4 + word 2
-          need (data.size ≥ firstBucket*4 + word 0*4 && word 0 > 0 &&
-            (data.extract (firstBucket*4) ((firstBucket+word 0)*4)).data.all (· == 0))
-            "dependency spelling requires empty GNU hash buckets"
-        protectedFiles := window :: protectedFiles
+    if let some area := definitions then
+      let ptr ← versionDefinitionTagValue active 0x6ffffffc
+      need ((← versionDefinitionTagValue active 0x6ffffffd) == area.count &&
+        (← v.runtimeOrigin (some layers) src ptr area.table.len) == area.table &&
+        (← v.runtimeOrigin (some layers) src addr pool.size) == area.strings)
+        "version-definition spelling origins differ"
     let req ← MappedRequirements.atRole v src layers origin
     let providers := req.filterMap fun e => if e.provider == old then some (v.format.read src e.site.word.pos 4) else none
     for i in locations active pool ++ providers do
@@ -122,10 +123,9 @@ def spellingMaterials (src old text : ByteArray) : Except String (View × Words 
       let w ← v.runtimeOrigin (some layers) src va encoded.size
       writes := (w,encoded)::writes
   need (!writes.isEmpty) "no active source spelling"
-  let mut reads ← declaredObjects v src
   for (span,_) in writes do
-    reads := (← spellingWindow v src origins span) ++ reads
-    need (!(protectedFiles.any (·.overlaps span))) "dependency spelling changes executable or hash storage"
+    reads := (← spellingWindow v src origins span definitions) ++ reads
+    need (!(protectedFiles.any (·.overlaps span))) "dependency spelling changes executable storage"
     for layer in layers do
       if (Span.mk layer.fileBase layer.fileVA.len).overlaps span then
         need (span.pos ≥ layer.fileBase &&
