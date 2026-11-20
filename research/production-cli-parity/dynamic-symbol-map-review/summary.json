@@ -1,0 +1,44 @@
+{
+  "production_source": "edf21a1",
+  "production_binary_sha256": "2e9fcef8fa88ff19ebe1cb14837c9167205886af4df7c35ab2d5e977e00a1d8c",
+  "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "reference_binary_sha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "native": {
+    "argv": [
+      "uname",
+      "-m"
+    ],
+    "exit": 0,
+    "stdout": "aarch64\n",
+    "stderr": ""
+  },
+  "compiler": {
+    "argv": [
+      "cc",
+      "--version"
+    ],
+    "exit": 0,
+    "stdout": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+    "stderr": ""
+  },
+  "conclusion": "Old sequential-map divergence is refuted for this exact current normal flag implementation. No production correction required.",
+  "successful_outputs": 24,
+  "duplicate_source_refusals": 6,
+  "direct_hash_styles": [
+    "sysv",
+    "gnu",
+    "both"
+  ],
+  "no_production_change": true,
+  "actual_relocation_identity_checked": true,
+  "symbol_identity_fields": [
+    "name modulo one substitution",
+    "st_info",
+    "st_other",
+    "resolved section identity",
+    "st_value",
+    "st_size",
+    "version name",
+    "version hidden bit"
+  ]
+}
