@@ -6,6 +6,8 @@ Build a concise executable denotation of ELF from which safe transformations of 
 
 Before requiring an entire ELF string pool to survive an edit, test a changed byte outside the elected names against the actual reader. Charge additional proof lines separately from a reduction in the public reader. For cache-note removal, derive the ordered linked-section roots and original record support from the actual schedule. [Proof and same-pool counterexample](research/production-cli-parity/installed-nix-version-needs/cache-bearing-original/original-command/read-sharing/two-modes/original-imports/indexed-projections/README.md#source-conditions-for-the-linked-version-reader).
 
+When a section field denotes both a version count and an elected index, compute both requested output words before accepting compaction. Two sourceReady inputs differing in a single flag byte expose a conflict at index 39 when NOTE 38 is removed. [Executable counterexample](research/production-cli-parity/installed-nix-version-needs/cache-bearing-original/original-command/read-sharing/two-modes/original-imports/indexed-projections/count-reference/README.md).
+
 ## Temporary worktrees and build directories
 
 Release the whole experiment once its final borrower finishes. The [growing RUNPATH teardown](research/production-cli-parity/nix-occupied-version-slot/interior-application/table-placement/growing-placed-source/teardown.json) records the archive revisions, scratch branches, compatibility paths and measured allocation. Preserve that audit trail in the research checkout so the generated workspace can be deleted.
