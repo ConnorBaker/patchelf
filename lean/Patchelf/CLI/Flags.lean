@@ -527,6 +527,7 @@ def replaceForeignNeeded (a : FlagArgs) (src : ByteArray) : IO ByteArray :=
 
 /-- Preserve upstream's dependency-then-loader-flag order after a class-aware path edit. -/
 def foreignPathFlags (a : FlagArgs) (src : ByteArray) : IO ByteArray := do
+  if a.has "--print-needed" then printNeededLines (← IO.ofExcept (ClassView.view src)) src
   let out ← replaceForeignNeeded a src
   if a.has "--no-default-lib" then IO.ofExcept (ClassView.setNoDefaultLib out) else pure out
 
@@ -771,7 +772,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
       "--print-rpath","--print-needed"].contains k) &&
     a.values.all (fun (k,_) => ["--set-rpath","--add-needed","--output","--page-size"].contains k)
   if addAfterSet || (a.replacements.isEmpty || foreign) && a.renames.isEmpty &&
-      a.flags.all (fun key => (foreign && (key == "--no-default-lib" || key == "--print-rpath")) || ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections",
+      a.flags.all (fun key => (foreign && ["--no-default-lib","--print-rpath","--print-needed"].contains key) || ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections",
         "--shrink-rpath"].contains key) &&
       a.values.all (fun (key,_) => (foreign && key == "--add-rpath") || ["--set-rpath","--set-interpreter","--output","--page-size",
         "--allowed-rpath-prefixes"].contains key) then
