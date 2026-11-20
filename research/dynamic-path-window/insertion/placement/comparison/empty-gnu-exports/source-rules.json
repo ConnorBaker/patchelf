@@ -1,0 +1,18 @@
+[
+  {
+    "mode": "now",
+    "input": "/tmp/patchelf-ordinary-role-selection-Cncq2sCl/now-removed-role",
+    "sha256": "a3f37b8243a8504e18e15f2a8698e17d699bca39b8cb0b749992f404604717ad",
+    "exit": 0,
+    "stdout": "count=11;first=1;buckets=1;bloomWords=1;shift=0\nbloom=#[0];buckets=#[0];chains=#[0, 0, 0, 0, 0, 0, 0, 0, 655363, 1520]\ndimensions=true;ordered=true;valid=false\nbloomFails=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\nbucket=0;actual=0;expected=1;nodes=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10];block=false\nquery=first_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=second_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=__libc_start_main;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\n",
+    "stderr": ""
+  },
+  {
+    "mode": "lazy",
+    "input": "/tmp/patchelf-ordinary-role-selection-Cncq2sCl/lazy-removed-role",
+    "sha256": "23cbaf9d6bc26d3cacbcd2216b9a51753aa51a59caae29c54a6b25e5383806c7",
+    "exit": 0,
+    "stdout": "count=11;first=1;buckets=1;bloomWords=1;shift=0\nbloom=#[0];buckets=#[0];chains=#[0, 0, 0, 0, 0, 0, 0, 0, 655363, 1520]\ndimensions=true;ordered=true;valid=false\nbloomFails=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\nbucket=0;actual=0;expected=1;nodes=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10];block=false\nquery=first_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=second_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=__libc_start_main;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\n",
+    "stderr": ""
+  }
+]

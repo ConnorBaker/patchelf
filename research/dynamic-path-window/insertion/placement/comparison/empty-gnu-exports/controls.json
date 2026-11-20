@@ -1,0 +1,37 @@
+[
+  {
+    "case": "now",
+    "source_sha256": "a3f37b8243a8504e18e15f2a8698e17d699bca39b8cb0b749992f404604717ad",
+    "exit": 0,
+    "stdout": "named accepted;empty=true;symbols=11\ncount=11;first=1;buckets=1;bloomWords=1;shift=0\nbloom=#[0];buckets=#[0];chains=#[0, 0, 0, 0, 0, 0, 0, 0, 655363, 1520]\ndimensions=true;ordered=true;valid=false\nbloomFails=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\nbucket=0;actual=0;expected=1;nodes=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10];block=false\nquery=first_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=second_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=__libc_start_main;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\n",
+    "stderr": ""
+  },
+  {
+    "case": "lazy",
+    "source_sha256": "23cbaf9d6bc26d3cacbcd2216b9a51753aa51a59caae29c54a6b25e5383806c7",
+    "exit": 0,
+    "stdout": "named accepted;empty=true;symbols=11\ncount=11;first=1;buckets=1;bloomWords=1;shift=0\nbloom=#[0];buckets=#[0];chains=#[0, 0, 0, 0, 0, 0, 0, 0, 655363, 1520]\ndimensions=true;ordered=true;valid=false\nbloomFails=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\nbucket=0;actual=0;expected=1;nodes=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10];block=false\nquery=first_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=second_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=__libc_start_main;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\n",
+    "stderr": ""
+  },
+  {
+    "case": "nonzero-bucket",
+    "source_sha256": "f704d7f15578f2867de4218f20962bf07c84db8f211b9f67dbfd15cf92b87058",
+    "exit": 0,
+    "stdout": "named refusal=selected GNU table invalid\ncount=11;first=1;buckets=1;bloomWords=1;shift=0\nbloom=#[0];buckets=#[1];chains=#[0, 0, 0, 0, 0, 0, 0, 0, 655363, 1520]\ndimensions=true;ordered=true;valid=false\nbloomFails=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\nbucket=0;actual=1;expected=1;nodes=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10];block=false\nquery=first_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=second_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=__libc_start_main;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\n",
+    "stderr": ""
+  },
+  {
+    "case": "nonzero-bloom",
+    "source_sha256": "2ca97edfb4bfe45155d38dfa62adf0648999e34ac866110c1356117699468fdd",
+    "exit": 0,
+    "stdout": "named accepted;empty=true;symbols=11\ncount=11;first=1;buckets=1;bloomWords=1;shift=0\nbloom=#[18446744073709551615];buckets=#[0];chains=#[0, 0, 0, 0, 0, 0, 0, 0, 655363, 1520]\ndimensions=true;ordered=true;valid=false\nbloomFails=[]\nbucket=0;actual=0;expected=1;nodes=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10];block=false\nquery=first_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=second_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=__libc_start_main;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\n",
+    "stderr": ""
+  },
+  {
+    "case": "zero-dimensions",
+    "source_sha256": "943fbadc647d711d84269dd97c9be048e66795bc259dc3cd72badc5946de3172",
+    "exit": 0,
+    "stdout": "named refusal=selected GNU table invalid\ncount=11;first=1;buckets=0;bloomWords=1;shift=0\nbloom=#[0];buckets=#[];chains=#[0, 0, 0, 0, 0, 0, 0, 0, 0, 655363]\ndimensions=false;ordered=true;valid=false\nbloomFails=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\nquery=first_provider;raw=some (Except.error \"zero GNU hash dimensions\");checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=second_provider;raw=some (Except.error \"zero GNU hash dimensions\");checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=__libc_start_main;raw=some (Except.error \"zero GNU hash dimensions\");checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=;raw=some (Except.error \"zero GNU hash dimensions\");checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\n",
+    "stderr": ""
+  }
+]

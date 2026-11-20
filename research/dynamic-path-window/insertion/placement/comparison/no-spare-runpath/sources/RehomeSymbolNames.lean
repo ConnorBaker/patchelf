@@ -11,12 +11,8 @@ theorem symbols_read (b : Boundary file) : SelectedSymbols.observe file = .ok b.
 private theorem gnu_names (h : GNURoleQuery.observe obs roles = .ok out) :
     out.val.symbols.map Prod.fst = obs.symbols.map Prod.fst := by
   unfold GNURoleQuery.observe at h
-  split at h
-  · contradiction
-  · split at h
-    · cases Except.ok.inj h
-      simp [List.map_map,Function.comp_def,GNURoleQuery.meaning]
-    · contradiction
+  repeat' split at h
+  all_goals first | contradiction | (cases Except.ok.inj h; simp [List.map_map,Function.comp_def,GNURoleQuery.meaning])
 
 private theorem view_names (b : Boundary src)
     {v : {view : View // view.ordered = entries b.image ∧ GNURoleQuery.Answers b.hash (GNURoleQuery.roles b.image) view.gnu}}

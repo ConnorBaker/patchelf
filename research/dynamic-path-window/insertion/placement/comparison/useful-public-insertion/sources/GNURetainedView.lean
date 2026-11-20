@@ -20,7 +20,7 @@ theorem observe_roles (obs : Observation) (oldRoles newRoles : Roles)
     · rfl
     · split
       · simp only [Except.map, symbols]
-      · rfl
+      · split <;> simp only [Except.map,symbols]
   rw [observed] at erased
   cases freshRead : observe obs newRoles with
   | error e => simp only [freshRead,Except.map] at erased

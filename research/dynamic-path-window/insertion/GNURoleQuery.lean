@@ -31,6 +31,7 @@ def roles (image : SharedDocument.Image) (index : Nat) : List Nat :=
 structure View where
   symbols : List RoleMeaning
   first : Nat
+  empty : Bool := false
   deriving DecidableEq
 
 def nameAt (symbols : List RoleMeaning) (i : Nat) : List UInt8 :=
@@ -39,13 +40,15 @@ def nameAt (symbols : List RoleMeaning) (i : Nat) : List UInt8 :=
   | _ => []
 
 def query (view : View) (predicate : Nat → RoleMeaning → Bool) (text : List UInt8) : List Nat :=
-  (List.range view.symbols.length).filter fun i => view.first ≤ i &&
+  if view.empty then [] else (List.range view.symbols.length).filter fun i => view.first ≤ i &&
     nameAt view.symbols i == text && (view.symbols[i]?).any (predicate i)
 
 /-- Observable answers to BOTH existing executable lookup interfaces. -/
 def Answers (obs : Observation) (selectedRoles : Roles) (view : View) : Prop :=
   ∀ predicate text,
-    checkedGNU obs (context selectedRoles predicate) text = .ok (some (query view predicate text)) ∧
+    checkedGNU obs (context selectedRoles predicate) text =
+      (if view.empty then .error "source GNU bloom/bucket/chain coverage is invalid"
+       else .ok (some (query view predicate text))) ∧
     gnuQuery obs (context selectedRoles predicate) text = some (.ok (query view predicate text))
 
 abbrev Agreement (left right : Observation) (oldRoles newRoles : Roles) : Prop :=
@@ -63,12 +66,12 @@ theorem Answers.trans (old : Answers left oldRoles a) (new : Answers right newRo
 /-- One validated table denotes its actual queries, independently of another file. -/
 theorem actual_query (selectedRoles : Roles) (present : obs.gnu = some payload)
     (valid : SymbolHash.SourceGNUValid (gnuTable obs.symbols.length payload) (names obs.symbols))
-    : Answers obs selectedRoles ⟨obs.symbols.map (meaning selectedRoles obs.order),payload.header.first.toNat⟩ := by
+    : Answers obs selectedRoles ⟨obs.symbols.map (meaning selectedRoles obs.order),payload.header.first.toNat,false⟩ := by
   intro predicate text
   have result : ((List.range obs.symbols.length).filter fun i => payload.header.first.toNat ≤ i &&
       names obs.symbols i == text && eligible obs (context selectedRoles predicate) i) =
-      query ⟨obs.symbols.map (meaning selectedRoles obs.order),payload.header.first.toNat⟩ predicate text := by
-    simp only [query,List.length_map]
+      query ⟨obs.symbols.map (meaning selectedRoles obs.order),payload.header.first.toNat,false⟩ predicate text := by
+    simp only [query,Bool.false_eq_true,↓reduceIte,List.length_map]
     apply List.filter_congr
     intro i hi
     have nameEq : nameAt (obs.symbols.map (meaning selectedRoles obs.order)) i = names obs.symbols i := by
@@ -80,10 +83,43 @@ theorem actual_query (selectedRoles : Roles) (present : obs.gnu = some payload)
     simp only [eligible,List.getElem?_map,Option.any_map]
     rfl
   constructor
-  · rw [checkedGNU_complete obs _ _ present valid,result]
+  · change checkedGNU obs (context selectedRoles predicate) text = .ok _
+    rw [checkedGNU_complete obs _ _ present valid,result]
   · simp only [gnuQuery,present,Option.map_some]
     rw [valid.lookup_complete]
     exact congrArg (fun xs => some (Except.ok xs : Except String (List Nat))) result
+
+/-- Empty GNU export buckets need no chain/name completeness assumption. -/
+def emptyBuckets (table : SymbolHash.GNU) : Bool :=
+  decide (0 < table.buckets ∧ 0 < table.bloomWords) &&
+    (List.range table.buckets).all (fun b => table.bucket b == 0)
+
+theorem lookup_empty (names : Nat → SymbolHash.Name) (eligible : Nat → Bool) (text : SymbolHash.Name) (clear : emptyBuckets table = true) :
+    table.lookup names eligible text = .ok [] := by
+  have dims := (Bool.and_eq_true_iff.mp clear).1
+  have zero := (Bool.and_eq_true_iff.mp clear).2
+  simp only [decide_eq_true_eq] at dims
+  have bucket := List.all_eq_true.mp zero ((SymbolHash.gnuHash text).toNat % table.buckets)
+    (List.mem_range.mpr (Nat.mod_lt _ dims.1))
+  simp only [beq_iff_eq] at bucket
+  have dimensions : (table.buckets = 0 || table.bloomWords = 0) = false := by
+    simp [Nat.ne_of_gt dims.1,Nat.ne_of_gt dims.2]
+  simp only [SymbolHash.GNU.lookup,dimensions,Bool.false_eq_true,↓reduceIte]
+  split
+  · rfl
+  · simp only []
+
+theorem actual_empty (selectedRoles : Roles) (present : obs.gnu = some payload)
+    (invalid : ¬ SymbolHash.SourceGNUValid (gnuTable obs.symbols.length payload) (names obs.symbols))
+    (clear : emptyBuckets (gnuTable obs.symbols.length payload) = true) :
+    Answers obs selectedRoles
+      ⟨obs.symbols.map (meaning selectedRoles obs.order),payload.header.first.toNat,true⟩ := by
+  intro predicate text
+  constructor
+  · simp [checkedGNU,present,SymbolHash.checkSourceGNU,invalid,Bind.bind,Except.bind]
+  · simp only [gnuQuery,present,Option.map_some]
+    rw [lookup_empty _ _ _ clear]
+    rfl
 
 def observe (obs : Observation) (selectedRoles : Roles) : Except String
     {view : View // Answers obs selectedRoles view} :=
@@ -91,8 +127,11 @@ def observe (obs : Observation) (selectedRoles : Roles) : Except String
   | none => .error "selected GNU table required"
   | some payload =>
     if valid : SymbolHash.SourceGNUValid (gnuTable obs.symbols.length payload) (names obs.symbols) then
-      .ok ⟨⟨obs.symbols.map (meaning selectedRoles obs.order),payload.header.first.toNat⟩,
+      .ok ⟨⟨obs.symbols.map (meaning selectedRoles obs.order),payload.header.first.toNat,false⟩,
         actual_query selectedRoles present valid⟩
+    else if clear : emptyBuckets (gnuTable obs.symbols.length payload) = true then
+      .ok ⟨⟨obs.symbols.map (meaning selectedRoles obs.order),payload.header.first.toNat,true⟩,
+        actual_empty selectedRoles present valid clear⟩
     else .error "selected GNU table invalid"
 /-- Actual diagnostic adapter; no duplicate pairwise validity or query proof. -/
 def comparison (left right : Observation) (oldRoles newRoles : Roles) :

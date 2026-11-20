@@ -1,0 +1,13 @@
+{
+  "classification": "newly reviewed primary source; not claimed exact native fixture loader build",
+  "url": "https://raw.githubusercontent.com/bminor/glibc/9fe8576664d43b87ca19401fb6a975e217e47623/elf/dl-lookup.c",
+  "commit": "9fe8576664d43b87ca19401fb6a975e217e47623",
+  "sha256": "8b99c52f241033e8a8c92cdf3c57d895eae0adedc8b55b554306aab08eaa0b4c",
+  "function": "do_lookup_x",
+  "source_lines": {
+    "zero_count_skip": 406,
+    "bloom_guard": 429,
+    "bucket_nonzero_guard": 434
+  },
+  "consequence": "For a GNU object whose selected bucket array is all zero, no symbol chain or symbol name is visited for any name, regardless of bloom bits. This is an object-local observation, not complete loader/environment equivalence."
+}
