@@ -1,0 +1,74 @@
+[
+  {
+    "src": "runtime-data-only.so",
+    "force": false,
+    "old": "39 105",
+    "new": "39 105",
+    "status": 0,
+    "error": "",
+    "sha": "367b9a105bab59d04694bd09bbaee8f350acba7f55edb935c1798d29eda463b5"
+  },
+  {
+    "src": "runtime-data-only.so",
+    "force": true,
+    "old": "39 105",
+    "new": "39 105",
+    "status": 0,
+    "error": "",
+    "sha": "78a1ca2c7d6fe6afe1b2f78ce774f779bd39d3eac349559baf84c39ee1bfbabd"
+  },
+  {
+    "src": "backed.so",
+    "force": false,
+    "old": "39 105",
+    "new": null,
+    "status": 1,
+    "error": "patchelf: validate: output sections overlap each other or the section header table\n",
+    "sha": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3"
+  },
+  {
+    "src": "backed.so",
+    "force": true,
+    "old": "39 105",
+    "new": null,
+    "status": 1,
+    "error": "patchelf: validate: output sections overlap each other or the section header table\n",
+    "sha": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3"
+  },
+  {
+    "src": "nobits.so",
+    "force": false,
+    "old": "39 105",
+    "new": "39 112",
+    "status": 0,
+    "error": "",
+    "sha": "97e80cb018f53c995a19ea447109c4dd697f3e6b80bde8b8289c6a09ee8af870"
+  },
+  {
+    "src": "nobits.so",
+    "force": true,
+    "old": "39 105",
+    "new": "39 112",
+    "status": 0,
+    "error": "",
+    "sha": "533a097aaab1b22582f43ef936bf757acedd3835d10b5710cab8b2ae5c49f5c9"
+  },
+  {
+    "src": "nonalloc.so",
+    "force": false,
+    "old": "39 105",
+    "new": "-97 105",
+    "status": 0,
+    "error": "",
+    "sha": "bce4cffa405d333d6de0b9315454931dc6e9835219a0feefdcddd806083696ef"
+  },
+  {
+    "src": "nonalloc.so",
+    "force": true,
+    "old": "39 105",
+    "new": "-97 105",
+    "status": 0,
+    "error": "",
+    "sha": "2b1c12a832b39e0883af0c81e02a63ad036411abc81efc3c07e46a2e370d4c91"
+  }
+]
