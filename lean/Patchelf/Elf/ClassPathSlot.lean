@@ -165,7 +165,7 @@ def storedPathIndices (v : View) (src text : ByteArray) (tag : Nat) (dyn : Secti
     else need (k == tag) "runtime path mode differs"
     let cell := f.dynamic.locate .value row
     let field ← v.runtimeOrigin (some layers) src cell.pos cell.len
-    sites := sites.push ⟨field,⟨pool⟩,old⟩
+    sites := sites.push ⟨field,⟨pool⟩,old,none⟩
   let allowed := fun s => v.dynamicFieldAllowed dyn origins
     (linked.any (·.field == s) || linkedTag == some s) s
   for (field,oldTag) in tags do
@@ -291,7 +291,7 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
       let word := physical.locate .value base
       let tagField := if layers.isEmpty || needed.isSome then none else some (physical.locate .tag base)
       let assign := fun source => storedPathIndices v source text tag dyn
-        (some ⟨word,⟨pool.file.bytes source⟩,start⟩) layers origins needed tagField frame
+        (some ⟨word,⟨pool.file.bytes source⟩,start,none⟩) layers origins needed tagField frame
       let some (out,off) ← assign input | do
         need writable "no compatible stored index and path bytes are shared or too short"
         if ordinaryOk then pure (ordinary,window.pos)
@@ -344,7 +344,7 @@ def makePlan (src : ByteArray) (r : Read) (ss : List Span) : Plan :=
   let reads := ss ++ h.prefixSpans n ++ [h.field (n+1) .tag] ++
     (h.v.sections.toList.filterMap fun s => if s != h.dyn && s.kind != 8 then some s.file else none) ++
     (h.v.segments.toList.filterMap fun p => if [1,2,0x6474e552].contains p.kind then none else some p.file)
-  ⟨⟨h.field n .value,⟨(h.commonPool r.rows).bytes src⟩,0⟩,[(tag,StoredNeeded.encode h.v.format tag.len 29)],r.sym.file,h.commonPool r.rows,reads⟩
+  ⟨⟨h.field n .value,⟨(h.commonPool r.rows).bytes src⟩,0,none⟩,[(tag,StoredNeeded.encode h.v.format tag.len 29)],r.sym.file,h.commonPool r.rows,reads⟩
 
 def prepare (v : View) (src text : ByteArray) : Except String Plan := do
   let (r,ss) ← read src
@@ -520,7 +520,7 @@ def assignRolePaths (v : View) (input : ByteArray) (goals : List (Option ByteArr
     let i ← stringRow (← v.format.rows input dyn.file) ⟨strings⟩ none
     let base := dyn.file.pos+i*v.format.dynamic.size
     let field := v.format.dynamic.locate .value base
-    pure (some (⟨field,⟨strings⟩,v.format.read input field.pos field.len⟩ : PathIndex),
+    pure (some (⟨field,⟨strings⟩,v.format.read input field.pos field.len,none⟩ : PathIndex),
       some (v.format.dynamic.locate .tag base))
   else pure (none,none)
   let (_,roles) ← observeRelocationSites input fun _ _ _ sites => sites

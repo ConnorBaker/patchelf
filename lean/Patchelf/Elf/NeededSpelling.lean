@@ -127,7 +127,7 @@ def neededFields (f : Format) (base : Nat) (rows : Array (Nat × Nat)) (pool : S
     if tag == 1 then
       let some name := pool.lookup old | throw "invalid dependency index"
       let field ← physical (f.dynamic.locate .value (base+i*f.dynamic.size))
-      choices := choices.push (⟨field,pool,old⟩,StoredNeeded.rename pairs name)
+      choices := choices.push (⟨field,pool,old,none⟩,StoredNeeded.rename pairs name)
   return choices
 
 structure OccurrenceMaterials where
@@ -154,7 +154,7 @@ def occurrenceMaterials (src : ByteArray) (pairs : List Names) (source : MappedR
     let old := index v.format (site.word.bytes src)
     for strings in [site.runtime,site.linked] do
       let some name := strings.lookup old | throw "invalid source dependency index"
-      all := all.push (⟨site.word,strings,old⟩,StoredNeeded.rename pairs name)
+      all := all.push (⟨site.word,strings,old,none⟩,StoredNeeded.rename pairs name)
   for role in source.roles do
     let (base,rows) := role.dynamic
     let bytes := role.pool.2
@@ -164,7 +164,7 @@ def occurrenceMaterials (src : ByteArray) (pairs : List Names) (source : MappedR
     for entry in role.requirements do
       let site := entry.site
       let old := index v.format (site.word.bytes src)
-      all := all.push (⟨site.word,site.runtime,old⟩,StoredNeeded.rename pairs entry.provider)
+      all := all.push (⟨site.word,site.runtime,old,none⟩,StoredNeeded.rename pairs entry.provider)
   let (sites,goals) := all.unzip
   let allowed := fun (site : PathIndex) => Id.run do
     if v.dynamicFieldAllowed dyn origins (linked.any (fun x => x.1.field == site.field)) site.field then return true

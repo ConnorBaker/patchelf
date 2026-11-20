@@ -6,11 +6,14 @@ structure PathIndex where
   field : Span
   pool : StringTable
   old : Nat
+  counted : Option ByteArray := none
 namespace PathIndex
 def windows (sites : Array PathIndex) (text : ByteArray) (s : Span) (goals : Array ByteArray) :=
-  sites.zipIdx.filterMap fun (r,k) => if r.field == s then some (r.pool,(goals[k]?).getD text) else none
-def windowAccepts (s : Span) (group : Array (StringTable × ByteArray)) (i : Nat) :=
-  group.all fun (pool,wanted) => (StoredNeeded.Site.mk false s pool pool).matchesWindows i (wanted,wanted)
+  sites.zipIdx.filterMap fun (r,k) => if r.field == s then some (r,(goals[k]?).getD text) else none
+def windowAccepts (s : Span) (group : Array (PathIndex × ByteArray)) (i : Nat) :=
+  group.all fun (site,wanted) => match site.counted with
+    | some raw => site.pool.bytes.extract i (i+raw.size+1) == raw.push 0
+    | none => (StoredNeeded.Site.mk false s site.pool site.pool).matchesWindows i (wanted,wanted)
 def fits (sites : Array PathIndex) (text : ByteArray) (s : Span) (i : Nat) (goals : Array ByteArray := #[]) :=
   windowAccepts s (windows sites text s goals) i
 def choose (sites : Array PathIndex) (text : ByteArray) (site : PathIndex) (goals : Array ByteArray := #[]) : Option Nat :=

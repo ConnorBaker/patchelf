@@ -29,7 +29,8 @@ def symbolFrame (f : Format) (area : Span) (fields : List Span) : List Span :=
 
 /-- Reuse one old path slot; stably compact only additional path occurrences. -/
 def role (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool) (tag : Nat)
-    (protectPool : Bool := true) (retainAbsent : Bool := false) (mutableFields : List Span := []) (symbolFields : List Span := []) : Except String (Array PathIndex × Words × List Span) := do
+    (protectPool : Bool := true) (retainAbsent : Bool := false) (mutableFields : List Span := [])
+    (symbolFields : List Span := []) (counted : Option ByteArray := none) : Except String (Array PathIndex × Words × List Span) := do
   let f := v.format
   let count := r.rows.size
   let rowAt := fun i => if linked then pure (Span.mk (r.extent.pos+i*f.dynamic.size) f.dynamic.size)
@@ -45,7 +46,7 @@ def role (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool) (tag : 
       if first != some i then continue
       let base := (← rowAt keep).pos
       let cell := f.dynamic.locate .value base
-      site := some (PathIndex.mk cell ⟨r.pool⟩ row.2)
+      site := some (PathIndex.mk cell ⟨r.pool⟩ row.2 (if linked then counted else none))
       let t := f.dynamic.locate .tag base
       fixed := (t,encode f t.len tag)::fixed
     else
@@ -57,7 +58,7 @@ def role (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool) (tag : 
       "no following DYNAMIC terminator"
     let base := (← rowAt keep).pos
     let cell := f.dynamic.locate .value base
-    site := some (PathIndex.mk cell ⟨r.pool⟩ (f.read src cell.pos cell.len))
+    site := some (PathIndex.mk cell ⟨r.pool⟩ (f.read src cell.pos cell.len) (if linked then counted else none))
     let t := f.dynamic.locate .tag base
     fixed := (t,encode f t.len tag)::fixed
     keep := keep+1
@@ -77,7 +78,8 @@ def role (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool) (tag : 
   return (site.toArray,fixed,reads)
 
 def prepare (src : ByteArray) (source : PathNameSource) (tag : Nat)
-    (protectPools : Bool := true) (retainAbsent : Bool := false) (mutableFields : List Span := []) (symbolFields : List Span := []) : Except String Plan := do
+    (protectPools : Bool := true) (retainAbsent : Bool := false) (mutableFields : List Span := [])
+    (symbolFields : List Span := []) (counted : Option ByteArray := none) : Except String Plan := do
   need (tag == 15 || tag == 29) "expected a path tag"
   let v := source.view
   let mut sites := #[]
@@ -91,11 +93,11 @@ def prepare (src : ByteArray) (source : PathNameSource) (tag : Nat)
   for ph in v.segments do
     if ![0,1,2,0x6474e552].contains ph.kind then reads := ph.file::reads
   for r in source.linked do
-    let (s,w,rs) ← role src v r true tag protectPools retainAbsent mutableFields symbolFields
+    let (s,w,rs) ← role src v r true tag protectPools retainAbsent mutableFields symbolFields counted
     sites := sites ++ s; fixed := fixed ++ w; reads := reads ++ rs
   for (_,roles) in source.worlds do
     for r in roles do
-      let (s,w,rs) ← role src v r false tag protectPools retainAbsent mutableFields symbolFields
+      let (s,w,rs) ← role src v r false tag protectPools retainAbsent mutableFields symbolFields counted
       sites := sites ++ s; fixed := fixed ++ w; reads := reads ++ rs
   need (!sites.isEmpty) "no elected dynamic table"
   return ⟨v.format,sites,fixed,reads⟩
@@ -352,12 +354,8 @@ def rawSpelling (src : ByteArray) (source : PathNameSource) (raw : ByteArray)
   let p ← prepare src source (if force then 15 else 29) false
   let out ← DynamicRows.write src words (p.reads ++ objectReads)
   let some fresh ← pathNameSource out | throw "missing counted spelling roles"
-  let p ← prepare out fresh (if force then 15 else 29) true false
-  let sites ← p.sites.mapM fun site => do
-    let some index := (List.range site.pool.bytes.size).find? (fun i =>
-      site.pool.bytes.extract i (i+raw.size+1) == raw.push 0) |
-        throw "counted spelling not present in selected pool"
-    pure {site with old := index}
+  let p ← prepare out fresh (if force then 15 else 29) true false (counted := some raw)
+  let sites := p.sites
   let some first := sites[0]? | throw "missing counted path index"
   let some (result,_) ← assignPathIndices p.format out visible sites first.field first.old
     (fun _ => true) p.fixed p.reads | throw "no common counted index"
@@ -465,7 +463,7 @@ def moveRawPool (src : ByteArray) (source : PathNameSource) (raw : ByteArray)
   let out ← DynamicRows.write src words reads
   need (originalOwners == (← ownedSectionSymbols out)) "allocated section symbol meaning changed"
   let some fresh ← pathNameSource out | throw "missing fresh counted pool roles"
-  let p ← prepare out fresh (if force then 15 else 29) true false
+  let p ← prepare out fresh (if force then 15 else 29) true false (counted := some raw)
   let sites := p.sites.map fun site => {site with old := base.pool.size}
   let some first := sites[0]? | throw "missing appended counted index"
   let visible := raw.extract 0 (raw.data.findIdx (· == 0))
