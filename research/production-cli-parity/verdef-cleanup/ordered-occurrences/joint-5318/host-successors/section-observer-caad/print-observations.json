@@ -1,0 +1,576 @@
+{
+  "inputs": {
+    "ordinary": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+    "split-aligned": "27f1b49c65d20782c1cccf15458391ef35823ace91ab6e8617ba3339d71d8195",
+    "split-unaligned": "298efab672928bcc1d5a302e42d6497404562de9d477abe84b5e4119ae57f6d8",
+    "split-no-bits": "ad8e71aa051357a954afca6b69d6b9a7013617fd8788f0d80f630e98bbe632b8",
+    "bad-link": "8ac50732cb67842ff602e1901317e21212487d6942ad0e975782a56b0e1ad864"
+  },
+  "binaries": {
+    "previous": "b78bc315b10e6023318cb83bf2d8fd9f194f26318669579f7d6602b26b0e2b92",
+    "selected": "dfd95689474d265f5007b06530ff4c04e059534a9f1122c11439bb0141350fcb",
+    "cpp": "9818bc61734123938ed3fdde397a7ee0cb2d453c8037a241717e67a88e02d4cd"
+  },
+  "observations": {
+    "ordinary": {
+      "previous/print": {
+        "exit": 0,
+        "stdout_hex": "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": null
+      },
+      "previous/path-print": {
+        "exit": 0,
+        "stdout_hex": "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": "793af53a27e3f803971187ace090ddb84af61ba688e879b65a6265e34e69718e",
+        "reread": [
+          0,
+          "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "previous/print-path": {
+        "exit": 0,
+        "stdout_hex": "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": "793af53a27e3f803971187ace090ddb84af61ba688e879b65a6265e34e69718e",
+        "reread": [
+          0,
+          "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "previous/rename-print": {
+        "exit": 0,
+        "stdout_hex": "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": "89ff7162bec03be7b5051ba961722dab6190cb0a5833d62af3a588c456c9d726",
+        "reread": [
+          0,
+          "6c6962632e736f2e350a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "previous/path-only": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr": "",
+        "out": "b263bc28c9f409d56d1c7a69deeb3cf1ba8dbc75908e9e77fe4fc2c3aa1eca3a",
+        "reread": [
+          0,
+          "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "selected/print": {
+        "exit": 0,
+        "stdout_hex": "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": null
+      },
+      "selected/path-print": {
+        "exit": 0,
+        "stdout_hex": "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": "793af53a27e3f803971187ace090ddb84af61ba688e879b65a6265e34e69718e",
+        "reread": [
+          0,
+          "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "selected/print-path": {
+        "exit": 0,
+        "stdout_hex": "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": "793af53a27e3f803971187ace090ddb84af61ba688e879b65a6265e34e69718e",
+        "reread": [
+          0,
+          "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "selected/rename-print": {
+        "exit": 0,
+        "stdout_hex": "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": "89ff7162bec03be7b5051ba961722dab6190cb0a5833d62af3a588c456c9d726",
+        "reread": [
+          0,
+          "6c6962632e736f2e350a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "selected/path-only": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr": "",
+        "out": "b263bc28c9f409d56d1c7a69deeb3cf1ba8dbc75908e9e77fe4fc2c3aa1eca3a",
+        "reread": [
+          0,
+          "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "cpp/print": {
+        "exit": 0,
+        "stdout_hex": "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": null
+      },
+      "cpp/path-print": {
+        "exit": 0,
+        "stdout_hex": "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": "cf5bf8ea7981fa997187092352f4ada13ce70c639538c2b47b34affabd1e71bd",
+        "reread": [
+          0,
+          "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "cpp/print-path": {
+        "exit": 0,
+        "stdout_hex": "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": "cf5bf8ea7981fa997187092352f4ada13ce70c639538c2b47b34affabd1e71bd",
+        "reread": [
+          0,
+          "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "cpp/rename-print": {
+        "exit": 0,
+        "stdout_hex": "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": "40f6eb1c5fe5806ccdaf88077b4a30bba30d10397dca483b69fb290ab11f7945",
+        "reread": [
+          0,
+          "6c6962632e736f2e350a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "cpp/path-only": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr": "",
+        "out": "cf5bf8ea7981fa997187092352f4ada13ce70c639538c2b47b34affabd1e71bd",
+        "reread": [
+          0,
+          "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      }
+    },
+    "split-aligned": {
+      "previous/print": {
+        "exit": 0,
+        "stdout_hex": "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": null
+      },
+      "previous/path-print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "previous/print-path": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "previous/rename-print": {
+        "exit": 1,
+        "stdout_hex": "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "patchelf: expected one SHT_DYNAMIC active prefix\n",
+        "out": null
+      },
+      "previous/path-only": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "selected/print": {
+        "exit": 0,
+        "stdout_hex": "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": null
+      },
+      "selected/path-print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "selected/print-path": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "selected/rename-print": {
+        "exit": 1,
+        "stdout_hex": "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "patchelf: expected one SHT_DYNAMIC active prefix\n",
+        "out": null
+      },
+      "selected/path-only": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "cpp/print": {
+        "exit": 0,
+        "stdout_hex": "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": null
+      },
+      "cpp/path-print": {
+        "exit": 0,
+        "stdout_hex": "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": "d8823b7ec4f737cab3ce70223dd0d663423f6bad9f6d995fea5da1c80c22cd37",
+        "reread": [
+          0,
+          "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "cpp/print-path": {
+        "exit": 0,
+        "stdout_hex": "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": "d8823b7ec4f737cab3ce70223dd0d663423f6bad9f6d995fea5da1c80c22cd37",
+        "reread": [
+          0,
+          "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "cpp/rename-print": {
+        "exit": 0,
+        "stdout_hex": "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": "27f1b49c65d20782c1cccf15458391ef35823ace91ab6e8617ba3339d71d8195",
+        "reread": [
+          0,
+          "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "cpp/path-only": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr": "",
+        "out": "d8823b7ec4f737cab3ce70223dd0d663423f6bad9f6d995fea5da1c80c22cd37",
+        "reread": [
+          0,
+          "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      }
+    },
+    "split-unaligned": {
+      "previous/print": {
+        "exit": 0,
+        "stdout_hex": "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": null
+      },
+      "previous/path-print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "previous/print-path": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "previous/rename-print": {
+        "exit": 1,
+        "stdout_hex": "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "patchelf: expected one SHT_DYNAMIC active prefix\n",
+        "out": null
+      },
+      "previous/path-only": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "selected/print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: section content is not naturally aligned\n",
+        "out": null
+      },
+      "selected/path-print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "selected/print-path": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "selected/rename-print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: section content is not naturally aligned\n",
+        "out": null
+      },
+      "selected/path-only": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "cpp/print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: section content is not naturally aligned\n",
+        "out": null
+      },
+      "cpp/path-print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: section content is not naturally aligned\n",
+        "out": null
+      },
+      "cpp/print-path": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: section content is not naturally aligned\n",
+        "out": null
+      },
+      "cpp/rename-print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: section content is not naturally aligned\n",
+        "out": null
+      },
+      "cpp/path-only": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: section content is not naturally aligned\n",
+        "out": null
+      }
+    },
+    "split-no-bits": {
+      "previous/print": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr": "",
+        "out": null
+      },
+      "previous/path-print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: cannot find section '.dynamic'\n",
+        "out": null
+      },
+      "previous/print-path": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: cannot find section '.dynamic'\n",
+        "out": null
+      },
+      "previous/rename-print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: cannot find section '.dynamic'\n",
+        "out": null
+      },
+      "previous/path-only": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr": "",
+        "out": "ad8e71aa051357a954afca6b69d6b9a7013617fd8788f0d80f630e98bbe632b8",
+        "reread": [
+          0,
+          ""
+        ]
+      },
+      "selected/print": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr": "",
+        "out": null
+      },
+      "selected/path-print": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr": "",
+        "out": "ad8e71aa051357a954afca6b69d6b9a7013617fd8788f0d80f630e98bbe632b8",
+        "reread": [
+          0,
+          ""
+        ]
+      },
+      "selected/print-path": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr": "",
+        "out": "ad8e71aa051357a954afca6b69d6b9a7013617fd8788f0d80f630e98bbe632b8",
+        "reread": [
+          0,
+          ""
+        ]
+      },
+      "selected/rename-print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: expected one SHT_DYNAMIC active prefix\n",
+        "out": null
+      },
+      "selected/path-only": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr": "",
+        "out": "ad8e71aa051357a954afca6b69d6b9a7013617fd8788f0d80f630e98bbe632b8",
+        "reread": [
+          0,
+          ""
+        ]
+      },
+      "cpp/print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: section content is not naturally aligned\n",
+        "out": null
+      },
+      "cpp/path-print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: section content is not naturally aligned\n",
+        "out": null
+      },
+      "cpp/print-path": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: section content is not naturally aligned\n",
+        "out": null
+      },
+      "cpp/rename-print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: section content is not naturally aligned\n",
+        "out": null
+      },
+      "cpp/path-only": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr": "",
+        "out": "ad8e71aa051357a954afca6b69d6b9a7013617fd8788f0d80f630e98bbe632b8",
+        "reread": [
+          1,
+          ""
+        ]
+      }
+    },
+    "bad-link": {
+      "previous/print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: inconsistent dynamic string-table link\n",
+        "out": null
+      },
+      "previous/path-print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "previous/print-path": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "previous/rename-print": {
+        "exit": 1,
+        "stdout_hex": "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "patchelf: expected one SHT_DYNAMIC active prefix\n",
+        "out": null
+      },
+      "previous/path-only": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "selected/print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: inconsistent dynamic string-table link\n",
+        "out": null
+      },
+      "selected/path-print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "selected/print-path": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "selected/rename-print": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: inconsistent dynamic string-table link\n",
+        "out": null
+      },
+      "selected/path-only": {
+        "exit": 1,
+        "stdout_hex": "",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "out": null
+      },
+      "cpp/print": {
+        "exit": 0,
+        "stdout_hex": "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": null
+      },
+      "cpp/path-print": {
+        "exit": 0,
+        "stdout_hex": "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": "52126715cfb8b45033452ad7c6b54f2d3206f165aab3eac569e686b402b6bc3c",
+        "reread": [
+          0,
+          "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "cpp/print-path": {
+        "exit": 0,
+        "stdout_hex": "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": "52126715cfb8b45033452ad7c6b54f2d3206f165aab3eac569e686b402b6bc3c",
+        "reread": [
+          0,
+          "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "cpp/rename-print": {
+        "exit": 0,
+        "stdout_hex": "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a",
+        "stderr": "",
+        "out": "8ac50732cb67842ff602e1901317e21212487d6942ad0e975782a56b0e1ad864",
+        "reread": [
+          0,
+          "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      },
+      "cpp/path-only": {
+        "exit": 0,
+        "stdout_hex": "",
+        "stderr": "",
+        "out": "52126715cfb8b45033452ad7c6b54f2d3206f165aab3eac569e686b402b6bc3c",
+        "reread": [
+          0,
+          "6c6962782eff6f2e370a6c642d6c696e75782d616172636836342e736f2e310a"
+        ]
+      }
+    }
+  }
+}
