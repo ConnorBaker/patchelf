@@ -1,0 +1,14 @@
+diff --git a/lean/Patchelf/Elf/ClassPlacement.lean b/lean/Patchelf/Elf/ClassPlacement.lean
+index 58c46bb9..75db3c78 100644
+--- a/lean/Patchelf/Elf/ClassPlacement.lean
++++ b/lean/Patchelf/Elf/ClassPlacement.lean
+@@ -15,4 +15,5 @@ def uniqueIndex {α} (items : Array α) (p : α → Bool) (role : String) : Exce
+-def dynamicValue (rows : Array (Nat × Nat)) (tag : Nat) (role missing : String) : Except String Nat := do
+-  let i ← uniqueIndex rows (fun row => row.1 == tag) role
+-  let some (_,value) := rows[i]? | throw missing
+-  return value
++def dynamicValue (rows : Array (Nat × Nat)) (tag : Nat) (role missing : String) : Except String Nat :=
++  let _ := missing
++  match rows.filter (fun row => row.1 == tag) with
++  | #[(_,value)] => .ok value
++  | _ => .error s!"expected one {role}"

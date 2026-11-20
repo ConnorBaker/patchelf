@@ -1,0 +1,22 @@
+#!/bin/bash
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+old=$(realpath "$1")
+new=$(realpath "$2")
+sdk=$(realpath "$3")
+out=$(realpath -m "$4")
+python3 "$here/project.py" "$out"
+cd "$out"
+export PATH="$sdk/bin:$PATH"
+for endpoint in AtBefore AtAfter; do
+  mkdir "$endpoint"
+  cp CoordinateComparison.lean "$here/$endpoint.lean" "$endpoint/"
+  if [[ $endpoint == AtBefore ]]; then lib=$old; else lib=$new; fi
+  (cd "$endpoint"; export LEAN_PATH="$PWD:$lib"; for m in CoordinateComparison "$endpoint"; do lean -j1 -DwarningAsError=true -o "$m.olean" "$m.lean"; done; leanchecker --verbose CoordinateComparison "$endpoint")
+done
+mkdir projection; cd projection
+git -C "$here" show '198b29cb:research/production-cli-parity/path-version-needs/fitting-source-choice/mode-source/checked/source/FitRows.lean' >FitRows.lean
+cp "$here/FitSelectors.lean" .
+export LEAN_PATH="$PWD:$new"
+for m in FitRows FitSelectors; do lean -j1 -DwarningAsError=true -o "$m.olean" "$m.lean"; done
+leanchecker --verbose FitSelectors

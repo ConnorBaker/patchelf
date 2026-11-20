@@ -1,0 +1,26 @@
+#!/bin/bash
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+old=$(realpath "$1")
+new=$(realpath "$2")
+sdk=$(realpath "$3")
+out=$(realpath -m "$4")
+mkdir "$out"
+"$here/comparison/verify" "$old" "$new" "$sdk" "$out/comparison"
+mkdir "$out/receiver" "$out/early"
+cp "$here/receiver/StoredCoordinate.lean" "$out/receiver/"
+cp "$here/early-scan/"*.lean "$out/early/"
+export PATH="$sdk/bin:$PATH"
+cd "$out/receiver"
+export LEAN_PATH="$PWD:$new"
+lean -j1 -DwarningAsError=true -o StoredCoordinate.olean StoredCoordinate.lean
+leanchecker --verbose StoredCoordinate
+cd "$out/early"
+export LEAN_PATH="$PWD:$new"
+lean -j1 -DwarningAsError=true -o EarlyScan.olean EarlyScan.lean
+for layout in none one end initial all; do
+  for algorithm in filter early; do
+    lean --run RunEarly.lean "$algorithm" "$layout" 4000 100
+  done
+done | tee measured.tsv
+awk 'NR%2 == 1 {sum=$3} NR%2 == 0 && sum!=$3 {exit 1} END {if (NR!=10) exit 1}' measured.tsv
