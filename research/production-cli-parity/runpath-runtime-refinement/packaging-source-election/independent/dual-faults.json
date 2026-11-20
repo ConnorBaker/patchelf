@@ -1,0 +1,38 @@
+[
+  {
+    "case": "invalid-load-and-duplicate-owner",
+    "source": "273e229d767350b78b642ff3b687e0eb7ea1834b00109861d8c0564de1486c17",
+    "diagnostic": "uncaught exception: stored/vacant: invalid LOAD extent in runtime profile; rehome: invalid LOAD extent in runtime profile",
+    "destinations_retained": true
+  },
+  {
+    "case": "duplicate-owner",
+    "source": "147a8248b8c33bc1a28b9833d25c6198b8abbdbe5b233051b512d8feee9bd3b8",
+    "diagnostic": "uncaught exception: stored/vacant: runtime profile requires one PT_DYNAMIC; rehome: runtime profile requires one PT_DYNAMIC",
+    "destinations_retained": true
+  },
+  {
+    "case": "unsupported-and-bad-syment",
+    "source": "524d8a47ee07bb3657c3a7efe9b7d4351bc2ad8f66b3040f73a9e6178e89e3f8",
+    "diagnostic": "uncaught exception: stored/vacant: REL/RELR/packed relocations outside supported profile; rehome: partial runtime relocation range outside name-only profile",
+    "destinations_retained": true
+  },
+  {
+    "case": "bad-syment-and-invalid-sections",
+    "source": "df24d4cd70af33ebde71984ff44e36e0d30ff5703249b720b868f2638e5ff426",
+    "diagnostic": "uncaught exception: stored/vacant: requires DT_SYMENT=24; rehome: requires bounded ordinary named section table; extended numbering unsupported",
+    "destinations_retained": true
+  },
+  {
+    "case": "ambiguous-symbol-and-invalid-sections",
+    "source": "1c5d820cccdfbfac847a36842498db0c7469dd22405ffd433d9e0b88e6b36215",
+    "diagnostic": "uncaught exception: stored/vacant: ambiguous runtime dynamic selector; rehome: requires bounded ordinary named section table; extended numbering unsupported",
+    "destinations_retained": true
+  },
+  {
+    "case": "invalid-sections",
+    "source": "6f9e6ce52dbb0661d495dbef41df4780f10dd4ba9930e61cad64a210f49207b2",
+    "diagnostic": "uncaught exception: stored/vacant: requires bounded ordinary named section table; extended numbering unsupported; rehome: requires bounded ordinary named section table; extended numbering unsupported",
+    "destinations_retained": true
+  }
+]

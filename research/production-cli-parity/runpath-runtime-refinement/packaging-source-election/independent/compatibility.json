@@ -1,0 +1,73 @@
+{
+  "before": 126,
+  "after": 82,
+  "lost": [
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Dynamic",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent._sizeOf_1",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent._sizeOf_inst",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.address",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.casesOn",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.ctorIdx",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.fits",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.mapping",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.mk",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.mk._flat_ctor",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.mk.inj",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.mk.injEq",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.mk.noConfusion",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.mk.sizeOf_spec",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.noConfusion",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.noConfusionType",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.noWrap",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.offset",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.rec",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.recOn",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Extent.size",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.Program",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.dynamicPrefix",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.dynamicPrefix._f",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.dynamicPrefix._sunfold",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.dynamicPrefix._unsafe_rec",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.dynamicPrefix.match_1",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.extentBytes",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.extentBytes_size",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.headerProfile",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.header_section_independent",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.mapExtent",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.mapExtent._proof_1",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.programs_section_independent",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.readDynamic",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.readDynamic._sparseCasesOn_1",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.readDynamic._sparseCasesOn_2",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.readDynamic.match_1",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.readPrograms",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.runtimeHeader",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.segments",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.selector",
+    "ElfDenotation.TypedRelocations.RuntimeRoles.selector.match_1"
+  ],
+  "new": [],
+  "compiled_clients": {
+    "prior": {
+      "status": 0,
+      "rejected_source_lines": {}
+    },
+    "shared": {
+      "status": 1,
+      "rejected_source_lines": {
+        "7": "#check RuntimeRoles.Extent.mk",
+        "8": "#check RuntimeRoles.Extent.casesOn",
+        "9": "#check RuntimeRoles.Extent.offset",
+        "10": "#check RuntimeRoles.dynamicPrefix.eq_2",
+        "11": "#check Extent.mk"
+      }
+    }
+  },
+  "old_source_sha256": "d7fae06b36482130adb11353ecbc292114942efcc33e091bfb8c8fc452c93e4f",
+  "old_source_error_lines": [
+    "RelocationFrame.lean:12:93: error: This simp argument is unused:",
+    "RelocationFrame.lean:18:2: error: No goals to be solved",
+    "RelocationFrame.lean:57:17: error: Application type mismatch: The argument"
+  ]
+}
