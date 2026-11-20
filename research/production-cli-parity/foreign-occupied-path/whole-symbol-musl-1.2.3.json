@@ -1,0 +1,101 @@
+{
+  "hashes": {
+    "qemu": "efb8e968425d72b7114aa85af08a336a3a2bace550f5f30329858ce6ff22ff33",
+    "loader": "b21a4f86ffd1692706e1a552952b2c9d5fa5c81ae32b6584f3b9f884403e8b61",
+    "fixture": "306b413d09dbdc99e2b86e1d6b0f0b0e5492a3a762a2b90739cc1b77c66eef74",
+    "provider": "20063b172b0f2aec3c02a49e5d9e8b0e65ad28524f74b33ce0d423dc0b64b452",
+    "candidate": "b914c954d89892a8a350300bec7a19a973765b3d3bc23bf7d82e27cc00f20ded",
+    "oracle": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+    "original_entry-candidate": "9b097198d585f1dd050a5aabed60a68cefe41b92d5f5fa2682246388ee6c7938",
+    "original_entry-oracle": "56c347da6602f20bdc53561bed5e84f2f69e3413ef04b7f0fe54c3162c56c872",
+    "exit42-candidate": "8b2e64ebb200092fdbcca2370ab7787b5a19092eed3e4e9e1a75b69437fcf110",
+    "exit42-oracle": "3044c293880d38f23f0427cff1b8ed35b604c1b988dd68f98d256175efa0ba01"
+  },
+  "cases": {
+    "original_dependency": {
+      "code": 127,
+      "stdout": "\t/nix/store/l264bxpmcw13ghgzxgrnjb2rwx5r07xs-musl-powerpc64-unknown-linux-musl-1.2.2/lib/ld-musl-powerpc64.so.1 (0x100000000)\n",
+      "stderr": "Error loading shared library libtest.so: No such file or directory (needed by /tmp/patchelf-ppc-rehome-q5jp6MeZ/source/tests/endianness/ppc64/main)\n"
+    },
+    "invalid_dependency": {
+      "code": 127,
+      "stdout": "\t/nix/store/l264bxpmcw13ghgzxgrnjb2rwx5r07xs-musl-powerpc64-unknown-linux-musl-1.2.2/lib/ld-musl-powerpc64.so.1 (0x100000000)\n",
+      "stderr": "Error loading shared library libtest.so: No such file or directory (needed by /tmp/ppc64-guest-6_7zeubr/invalid)\n"
+    },
+    "entry_before": {
+      "code": 127,
+      "stdout": "",
+      "stderr": "Error loading shared library libtest.so: No such file or directory (needed by /tmp/ppc64-guest-6_7zeubr/entry)\n"
+    },
+    "original_entry-candidate-edit": {
+      "code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "original_entry-candidate-path": {
+      "code": 0,
+      "stdout": "\udcffnix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib:tail\n",
+      "stderr": ""
+    },
+    "original_entry-candidate-providers": {
+      "code": 0,
+      "stdout": "\t/nix/store/l264bxpmcw13ghgzxgrnjb2rwx5r07xs-musl-powerpc64-unknown-linux-musl-1.2.2/lib/ld-musl-powerpc64.so.1 (0x100000000)\n\tlibtest.so => tail/libtest.so (0x100000832000)\n",
+      "stderr": ""
+    },
+    "original_entry-oracle-edit": {
+      "code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "original_entry-oracle-path": {
+      "code": 0,
+      "stdout": "\udcffnix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib:tail\n",
+      "stderr": ""
+    },
+    "original_entry-oracle-providers": {
+      "code": 0,
+      "stdout": "\t/nix/store/l264bxpmcw13ghgzxgrnjb2rwx5r07xs-musl-powerpc64-unknown-linux-musl-1.2.2/lib/ld-musl-powerpc64.so.1 (0x100000000)\n\tlibtest.so => tail/libtest.so (0x100000833000)\n",
+      "stderr": ""
+    },
+    "exit42-candidate-edit": {
+      "code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "exit42-candidate-path": {
+      "code": 0,
+      "stdout": "\udcffnix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib:tail\n",
+      "stderr": ""
+    },
+    "exit42-candidate-providers": {
+      "code": 0,
+      "stdout": "\t/nix/store/l264bxpmcw13ghgzxgrnjb2rwx5r07xs-musl-powerpc64-unknown-linux-musl-1.2.2/lib/ld-musl-powerpc64.so.1 (0x100000000)\n\tlibtest.so => tail/libtest.so (0x100000832000)\n",
+      "stderr": ""
+    },
+    "exit42-candidate-entry": {
+      "code": 42,
+      "stdout": "",
+      "stderr": ""
+    },
+    "exit42-oracle-edit": {
+      "code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "exit42-oracle-path": {
+      "code": 0,
+      "stdout": "\udcffnix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib:tail\n",
+      "stderr": ""
+    },
+    "exit42-oracle-providers": {
+      "code": 0,
+      "stdout": "\t/nix/store/l264bxpmcw13ghgzxgrnjb2rwx5r07xs-musl-powerpc64-unknown-linux-musl-1.2.2/lib/ld-musl-powerpc64.so.1 (0x100000000)\n\tlibtest.so => tail/libtest.so (0x100000833000)\n",
+      "stderr": ""
+    },
+    "exit42-oracle-entry": {
+      "code": 42,
+      "stdout": "",
+      "stderr": ""
+    }
+  }
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "case": "mixed",
+    "source": "cb939293204b033bd7278c900d59530612a77670cdf748701271a143f6e4a109",
+    "status": 1,
+    "stderr": "patchelf: partial or zero-fill LOAD backing",
+    "output": null
+  },
+  {
+    "case": "file-changed",
+    "source": "6a7b1b4bdf706a6490183426732686388736918cdbbc3f44476d399aafc5a054",
+    "status": 1,
+    "stderr": "patchelf: retained mapped bytes changed",
+    "output": null
+  },
+  {
+    "case": "file-stable",
+    "source": "8cd9dbf472ca06934483a964d32da21c19cc57553b38160bc5d391d849a3710f",
+    "status": 0,
+    "stderr": "",
+    "output": "fa1f0634b47edb5aa7952cf1cd79fb15b840883f5a38013548b1d29ca0ea87ff"
+  },
+  {
+    "case": "zero-fill",
+    "source": "5a088f4a9b3299ebe4cfef5c36f804365841927aaf2849c0395ea6e00c26f4f1",
+    "status": 1,
+    "stderr": "patchelf: partial or zero-fill LOAD backing",
+    "output": null
+  }
+]
