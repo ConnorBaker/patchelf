@@ -1,6 +1,5 @@
-import CheckedGapInsertion
-import WPSuccess
-import RoleFacts
+import Batteries.Tactic.OpenPrivate
+import PageEffect
 namespace ElfDenotation.InsertionContext
 open Growth NameOnly.RuntimeCore DirectBoundary LocalRoles RoleCore Std.WP Lean.Order
 theorem jmprel_elect_eq (a : Boundary src) (b : Boundary dst)
@@ -18,20 +17,13 @@ end ElfDenotation.InsertionContext
 
 namespace ElfDenotation.CheckedGapInsertion
 open Growth DirectBoundary InsertionContext LocalRoles RoleCore Std.WP Lean.Order
-set_option experimental.vcgen true in
-private theorem context_read {b : Boundary src}
-    {v : {view : View // view.ordered = entries b.image ∧ GNURoleQuery.Answers b.hash (GNURoleQuery.roles b.image) view.gnu}} (read : meaning b w = .ok v) :
-    InsertionContext.observe src b w = .ok v.val.context := by
-  apply Triple.post_of_ok (E := fun _ => True) _ trivial read
-  vcgen [meaning,require]
-  assumption
-
+open private meaning_context from PageEffect
 theorem Effect.watched {before : Boundary src} {after : Boundary dst} (effect : Effect before after request w) :
     ∃ old new, InsertionContext.observe src before w = .ok old ∧
       InsertionContext.observe dst after w = .ok new ∧
       new.watched = old.watched ∧ new.watched.size = w.size := by
   obtain ⟨a,b,ra,rb,same⟩ := effect
-  have read := context_read rb
-  exact ⟨a.val.context,b.val.context,context_read ra,read,
+  have read := meaning_context rb
+  exact ⟨a.val.context,b.val.context,meaning_context ra,read,
     congrArg (fun x => x.context.watched) same,observed_width read⟩
 end ElfDenotation.CheckedGapInsertion
