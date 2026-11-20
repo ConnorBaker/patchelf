@@ -44,16 +44,20 @@ def read (src : ByteArray) : Except String Read := do
 
 /-- Semantic survivors and only the scalar columns that differ at their new
 positions. The residual NULL value and every post-stop byte are untouched. -/
-def Read.cells (r : Read) : List (Span × Nat) :=
-  let kept := r.rows.filter DynamicRows.retained
+def survivorCells (rows : List Row) (field : Nat → Slot → Span) : List (Span × Nat) :=
+  let kept := rows.filter DynamicRows.retained
   kept.zipIdx.flatMap (fun (row,i) =>
-    [(r.head.field i .tag,row.1),(r.head.field i .value,row.2)]) ++
-    [(r.head.field kept.length .tag,0)]
+    [(field i .tag,row.1),(field i .value,row.2)]) ++
+    [(field kept.length .tag,0)]
 
-def Read.words (r : Read) (src : ByteArray) : Words :=
-  r.cells.filterMap fun (s,value) =>
-    if scalarAt r.head.v.format src s == value then none
-    else some (s,encode r.head.v.format s.len value)
+def Read.cells (r : Read) := survivorCells r.rows r.head.field
+
+def changedWords (f : Format) (src : ByteArray) (cells : List (Span × Nat)) : Words :=
+  cells.filterMap fun (s,value) =>
+    if scalarAt f src s == value then none
+    else some (s,encode f s.len value)
+
+def Read.words (r : Read) (src : ByteArray) := changedWords r.head.v.format src r.cells
 
 def Read.frame (r : Read) (src : ByteArray) : List Span :=
   r.trace ++ [r.head.pool.file,r.runtimePool] ++

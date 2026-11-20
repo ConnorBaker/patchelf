@@ -15,6 +15,8 @@ public import Patchelf.Elf.ClassSoname
 public import Patchelf.Elf.ClassNeeded
 public import Patchelf.Elf.StoredRunpathStop
 public import Patchelf.Elf.RuntimePathStop
+public import Patchelf.Elf.MappedPathStop
+public import Patchelf.Elf.PathDynamicAdvance
 
 @[expose] public section
 
@@ -96,6 +98,28 @@ def flagDropResolutionCache : FlagRun Unit := do
     | none => .bytes out
   flagStep (.ok action) .other (some indices)
 
+/-- Apply the path operation independently to every acquired table. A present
+path with unreadable text can still be removed. -/
+def checkRemoval (src out : ByteArray) (roles : Option ClassView.PathNameSource) :
+    Except String Unit := do
+  if let some source := roles then
+    let target ← if src == out then pure (some source.meaning) else ClassView.pathNameRoles out
+    unless target == some source.meaning.withoutPaths do
+      throw "path removal differs in an elected dynamic role"
+
+/-- First retain the original placement, then try all mapped tables and an
+advanced DYNAMIC start against the same original request. -/
+def chooseRemoval (src : ByteArray) (roles : Option ClassView.PathNameSource)
+    (preferred : Except String ByteArray) : Except String ByteArray := do
+  let check := fun out => do checkRemoval src out roles; return out
+  match preferred >>= check with
+  | .ok out => return out
+  | .error reason =>
+    let some source := roles | throw reason
+    if let .ok out := ClassView.MappedPathStop.remove src source >>= check then return out
+    if let .ok out := ClassView.advanceLeadingPath src >>= check then return out
+    throw reason
+
 def resolutionCachePageSize (opts : Options) (e : ElfFile) : Nat :=
   opts.pageSize.getD <|
     if [36902, 50, 8, 20, 21, 183, 191, 258].contains e.header.machine then 65536
@@ -175,11 +199,14 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
   else if a.has "--remove-rpath" then
     flagDropResolutionCache
     let st ← get
-    match ClassView.removeRuntimePaths st.bytes with
+    let roles ← IO.ofExcept (ClassView.pathNameSource st.bytes)
+    match chooseRemoval st.bytes roles (ClassView.removeRuntimePaths st.bytes) with
     | .ok out => flagStep (.ok (.bytes out)) .path
     | .error _ =>
       if oldPath.isSome then
         flagStep (compactDynamicRows st.bytes st.parsed.elf (pure ·.isRpathish)) .path
+    let after := (← get).bytes
+    IO.ofExcept (checkRemoval st.bytes after roles)
   else if let some arg := (a.pathValue "--set-rpath").orElse fun _ => a.pathValue "--add-rpath" then
     let path := if (a.pathValue "--add-rpath").isSome then appendPathComponent (oldPath.getD {}) arg else arg
     let convert := if opts.forceRpath then runpath.isSome else rpath.isSome && runpath.isNone
@@ -243,12 +270,23 @@ def FlagArgs.editsSearchPath (a : FlagArgs) : Bool :=
 
 def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
+  let nameSource := if a.renames.isEmpty then input else out
   let out ← if (a.bytesValue "--set-interpreter").isSome || a.editsSearchPath then
     IO.ofExcept (ClassView.retainStartupTable input out opts.pageSize) else pure out
   if a.editsSearchPath && out != input then
     IO.ofExcept do
       unless (← ClassView.osPathPayloads input) == (← ClassView.osPathPayloads out) do
         throw "search-path edit changes an OS-specific program payload"
+  if a.has "--remove-rpath" && !a.has "--shrink-rpath" then
+    let observed ← IO.ofExcept (ClassView.pathNameSource nameSource)
+    if a.renames.isEmpty && a.replacements.isEmpty && ["--add-needed","--remove-needed","--set-soname"].all
+        (fun k => (a.bytesValue k).isNone) then
+      IO.ofExcept (checkRemoval nameSource out observed)
+    else if let some original := observed then
+      let target ← if out == nameSource then pure (some original.meaning)
+        else IO.ofExcept (ClassView.pathNameRoles out)
+      unless target.any (fun m => m == m.withoutPaths && m.symbols == original.meaning.symbols) do
+        throw <| IO.userError "published path or symbol names differ after compound removal"
   if let some interp := a.bytesValue "--set-interpreter" then
     unless interp.isEmpty do
       let v ← IO.ofExcept (ClassView.view out)
@@ -466,7 +504,8 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
   if a.has "--remove-rpath" && a.replacements.isEmpty && a.renames.isEmpty &&
       a.flags.all (fun k => ["--remove-rpath","--print-rpath","--debug","--no-sort","--no-clobber-old-sections"].contains k) &&
       a.values.all (fun (k,_) => k == "--output") then
-    if let .ok out := ClassView.StoredRunpath.removePreferred input then
+    let candidate := do chooseRemoval input (← ClassView.pathNameSource input) (ClassView.StoredRunpath.removePreferred input)
+    if let .ok out := candidate then
       let ordinary := (parse input).toOption.any fun parsed =>
         (ResolutionCache.cacheOwner input parsed.elf).toOption == some none && (validateBytes out).isOk
       if ordinary || (storedPathNative input && storedPathNative out &&
@@ -672,6 +711,8 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
   let parts := FileTrailer.split input pe.elf
   let (_, result) ← (flagRunActions a opts).run ⟨ProgramEditSource.ofInput parts.body pe, retained, none⟩
   let out ← IO.ofExcept (FileTrailer.restore input pe.elf parts result.bytes)
+  if !a.renames.isEmpty && a.has "--remove-rpath" && !a.has "--shrink-rpath" && result.bytes != out then
+    IO.ofExcept (checkRemoval result.bytes out (← IO.ofExcept (ClassView.pathNameSource result.bytes)))
   if let some expected := result.notes then
     IO.ofExcept (expected.check out)
   if out != input then
