@@ -648,9 +648,10 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
       a.values.all (fun (key,_) => ["--set-rpath","--output","--page-size"].contains key) then
     let preferred ← try
       let out ← ordinaryPathOutput a opts input true
-      if let some source ← IO.ofExcept (ClassView.pathNameSource input) then
-        let _ ← IO.ofExcept (PathOccurrences.check input source ((a.pathValue "--set-rpath").getD {}) opts.forceRpath out)
-      pure (some out)
+      let result ← match ← IO.ofExcept (ClassView.pathNameSource input) with
+        | some source => IO.ofExcept (PathOccurrences.checkOrRepair input source ((a.pathValue "--set-rpath").getD {}) opts.forceRpath out)
+        | none => pure out
+      pure (some result)
     catch _ => pure none
     if let some out := preferred then
       return ← publishPathOrNeeded a opts path input out

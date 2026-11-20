@@ -435,22 +435,30 @@ def cleanup (original : ByteArray) (before : PathNameSource) (current : ByteArra
   DynamicRows.write current words reads
 
 def finish (src : ByteArray) (source : PathNameSource) (text : ByteArray) (force : Bool)
-    (candidate : ByteArray) : Except String ByteArray := do
+    (candidate : ByteArray) (recover : Option (ByteArray → Except String ByteArray) := none) : Except String ByteArray := do
   let out := (cleanup src source candidate).toOption.getD candidate
-  check src source text force out
+  let inspect := check src source text force
+  match inspect out with
+  | .ok result => return result
+  | .error first =>
+    if let some alternative := recover then
+      if let .ok result := alternative out >>= inspect then return result
+    throw first
 
 /-- The old ordinary implementation remains a candidate; it cannot discharge its
 own retained-observation obligation merely by producing bytes. -/
 def chooseSet (src : ByteArray) (source : Option PathNameSource) (text : ByteArray)
-    (force : Bool) (ordinary : Except String ByteArray) : Except String ByteArray := do
+    (force : Bool) (ordinary : Except String ByteArray)
+    (recover : Option (ByteArray → Except String ByteArray) := none) : Except String ByteArray := do
   let some source := source | ordinary
   if let .ok same := check src source text force src then return same
-  match ordinary >>= finish src source text force with
+  let finishCandidate := fun out => finish src source text force out recover
+  match ordinary >>= finishCandidate with
   | .ok out => return out
   | .error _ =>
-    match stored src source (if force then 15 else 29) text >>= finish src source text force with
+    match stored src source (if force then 15 else 29) text >>= finishCandidate with
     | .ok out => return out
-    | .error _ => shortened src source text force >>= finish src source text force
+    | .error _ => shortened src source text force >>= finishCandidate
 
 /-- A bounded storage realization; full raw windows in loaded pools are a
 realization resource, while their requested observation stops at the first NUL. -/

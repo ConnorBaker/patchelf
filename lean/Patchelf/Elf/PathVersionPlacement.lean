@@ -13,13 +13,15 @@ structure Layout where
   stop : Nat
   pointer : Span
   loaded : ByteArray
+  align : Nat
+  reads : List Span
 
 def layout (src : ByteArray) (s : PathNameSource) : Except String Layout := do
   let v := s.view
   let f := v.format
   let #[dyn] := v.sections.filter (·.kind == 6) | throw "ambiguous version placement DYNAMIC"
   let #[program] := v.segments.filter (·.kind == 2) | throw "ambiguous version placement program"
-  let #[decl] := v.sections.filter (·.kind == 0x6fffffff) | throw "ambiguous version placement declaration"
+  let #[(decl,index)] := v.sections.zipIdx.filter (·.1.kind == 0x6fffffff) | throw "ambiguous version placement declaration"
   let some sym := v.sections[decl.link]? | throw "missing versioned symbols"
   need (program.file.pos == dyn.file.pos && decl.file.within src.size && sym.kind == 11 &&
     decl.file.len > 0 && decl.file.len* f.symbol.size == sym.file.len*2) "incomplete declared versions"
@@ -45,33 +47,36 @@ def layout (src : ByteArray) (s : PathNameSource) : Except String Layout := do
       need (common.all (· == bytes)) "loaded version vectors differ"
       common := some bytes
   let some loaded := common | throw "no loaded version vector"
-  return ⟨decl,dyn,program.file,stop,slot,loaded⟩
+  let align := Nat.lcm 2 (max 1 (f.field src f.sectionTable (v.shBase index) .alignment))
+  let reads := (← MappedPathSet.prepare src s 29).reads ++ (← MappedPathSet.objectProtection src s) ++
+    (← MappedPathSet.versionResources src s).2
+  return ⟨decl,dyn,program.file,stop,slot,loaded,align,reads⟩
 
 /-- Both the original and candidate independently license this placement. The
     spare interval starts after the entire first NULL record. -/
 def plan (src : ByteArray) (s : PathNameSource) (l : Layout) (vector : ByteArray)
-    (tail : Bool) : Except String (Words × List Span) := do
+    (tail : Option Nat) : Except String (Words × List Span) := do
   let width := vector.size
   need (width == l.decl.file.len) "version placement count changed"
   let mut fields := [l.pointer]
   let mut words : Words := []
   let mut addr := l.decl.addr
-  if tail then
-    need (l.stop + width ≤ l.program.len) "insufficient DYNAMIC tail"
-    let dst : Span := ⟨l.dyn.file.pos+l.stop,width⟩
-    need ((dst.bytes src).data.all (· == 0)) "version placement tail occupied"
-    addr := l.dyn.addr+l.stop
+  if let some skip := tail then
+    let atOffset := l.stop+skip
+    need (atOffset+width ≤ l.program.len && (l.dyn.addr+atOffset)%l.align == 0) "insufficient DYNAMIC tail"
+    let dst : Span := ⟨l.dyn.file.pos+atOffset,width⟩
+    let existing := dst.bytes src
+    need (existing == vector || existing.data.all (· == 0)) "version placement tail occupied"
+    addr := l.dyn.addr+atOffset
     fields := dst::fields
     words := [(dst,vector)]
   else
     need (l.decl.file.bytes src == vector) "declared versions differ from loaded versions"
-  let reads := (← MappedPathSet.prepare src s 29).reads ++
-    outsideFields l.dyn.file fields ++ outsideFields l.program fields ++ (← MappedPathSet.objectProtection src s) ++
-    (← MappedPathSet.versionResources src s).2
+  let reads := outsideFields l.dyn.file fields ++ outsideFields l.program fields ++ l.reads
   return ((l.pointer,encode s.view.format l.pointer.len addr)::words,reads)
 
 def writeAt (src : ByteArray) (s : PathNameSource) (l : Layout) (vector : ByteArray)
-    (tail : Bool) : Except String ByteArray := do
+    (tail : Option Nat) : Except String ByteArray := do
   let (words,reads) ← plan src s l vector tail
   DynamicRows.write src words reads
 
@@ -89,9 +94,17 @@ def repair (src : ByteArray) (s : PathNameSource) (out : ByteArray)
   let some target ← pathNameSource out | throw "missing edited version roots"
   let after ← layout out target
   need (before.loaded != after.loaded) "loaded versions already agree"
-  for tail in [false,true] do
-    if let .ok (words,reads) := plan src s before before.loaded tail then
-      if _ : Licensed src words reads then
-        if let .ok result := writeAt out target after before.loaded tail >>= accept then return result
+  let tryAt := fun tail => do
+    let (words,reads) ← plan src s before before.loaded tail
+    if _ : Licensed src words reads then
+      writeAt out target after before.loaded tail >>= accept
+    else throw "version placement conflicts with original read"
+  if let .ok result := tryAt none then return result
+  let capacity := min (before.program.len - before.stop) (after.program.len - after.stop)
+  if before.loaded.size ≤ capacity then
+    let start := (before.align - (before.dyn.addr+before.stop)%before.align)%before.align
+    if start ≤ capacity-before.loaded.size then
+      for i in [:(capacity-before.loaded.size-start)/before.align+1] do
+        if let .ok result := tryAt (some (start+i*before.align)) then return result
   throw "no compatible version placement"
 end Patchelf.Elf.ClassView.PathVersionPlacement

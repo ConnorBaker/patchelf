@@ -107,10 +107,28 @@ def check (src : ByteArray) (s : PathNameSource) (raw : ByteArray) (force : Bool
     PathVersionNeeds.check src s out target
   return out
 
+def repairVersion (src : ByteArray) (roles : PathNameSource) (raw : ByteArray) (force : Bool)
+    (out : ByteArray) : Except String ByteArray :=
+  PathVersionPlacement.repair src roles out fun repaired => do
+    let result ← check src roles raw force repaired
+    need ((validateBytes result).isOk) "invalid version placement"
+    return result
+
+/-- Keep the original checker authoritative for a repaired ordinary transaction. -/
+def checkOrRepair (src : ByteArray) (roles : PathNameSource) (raw : ByteArray) (force : Bool)
+    (out : ByteArray) : Except String ByteArray :=
+  match check src roles raw force out with
+  | .ok result => .ok result
+  | .error first => match repairVersion src roles raw force out with
+    | .ok result => .ok result
+    | .error _ => .error first
+
 def choose (src : ByteArray) (source : Option PathNameSource) (raw : ByteArray) (force : Bool)
     (ordinary : Except String ByteArray) : Except String ByteArray := do
   if let some s := source then
-    if multiple s then return ← ordinary >>= check src s raw force
+    if multiple s then return ← ordinary >>= checkOrRepair src s raw force
+    if !raw.data.contains 0 then
+      return ← MappedPathSet.chooseSet src source raw force ordinary (some (repairVersion src s raw force))
   MappedPathSet.chooseRawSet src source raw force ordinary (fun out => (validateBytes out).isOk)
 /-- A successful loader-specific observation can justify only an identity.
 Other inputs keep the stricter path/name acquisition and its errors. -/
@@ -148,8 +166,8 @@ def Evidence.place (resource : Evidence) (src raw : ByteArray) (force : Bool)
   | .error first =>
     let .registered (some roles) := resource | throw first
     let .ok previous := ordinary | throw first
-    if let .ok fixed := PathVersionPlacement.repair src roles previous (check src roles raw force) then
-      return fixed
+    if raw.data.contains 0 then
+      if let .ok fixed := repairVersion src roles raw force previous then return fixed
     if explicit.isSome then throw first
     let .ok (some placed) := pathNameSource previous | throw first
     if placed.worlds.map Prod.fst == roles.worlds.map Prod.fst then throw first
