@@ -92,6 +92,7 @@ def CliError.message : CliError → String
     absent — match C++ patchelf print-soname). -/
 inductive RunResult
   | bytes (bs : ByteArray)
+  | cacheEdited (bs : ByteArray) (retain : Elf.ClassView.RetainedNotes)
   | print (s : String)
   | silent
 
@@ -261,10 +262,14 @@ def writeWithValidation (opts : Options) (target : System.FilePath)
 def runResultToIO (opts : Options) (file : System.FilePath)
     (origBytes : ByteArray) (r : RunResult) :
     IO UInt32 := do
+  if let .cacheEdited out expected := r then
+    if let .error why := Elf.ClassView.checkRetainedNotes expected out then
+      IO.eprintln why
+      return 5
   match r with
   | .print s   => IO.println s; return 0
   | .silent    => return 0
-  | .bytes out =>
+  | .bytes out | .cacheEdited out _ =>
     let target := opts.outputPath.getD file
     let shouldWrite := opts.outputPath.isSome ∨ out.data ≠ origBytes.data
     if !shouldWrite then return 0
@@ -312,11 +317,13 @@ def runWithBytes (p : Parsed)
           (match r with
            | .print _ => Patchelf.Log.debug "result: print"
            | .silent  => Patchelf.Log.debug "result: silent"
-           | .bytes b => Patchelf.Log.debug s!"result: bytes ({b.size} bytes)")
+           | .bytes b | .cacheEdited b _ => Patchelf.Log.debug s!"result: bytes ({b.size} bytes)")
           match r with
-          | .bytes encoded =>
+          | .bytes encoded | .cacheEdited encoded _ =>
             match Elf.FileTrailer.restore bs pe.elf parts encoded with
-            | .ok out => runResultToIO opts file bs (.bytes out)
+            | .ok out => runResultToIO opts file bs <| match r with
+                | .cacheEdited _ expected => .cacheEdited out expected
+                | _ => .bytes out
             | .error err => IO.eprintln err; return 5
           | _ => runResultToIO opts file bs r
 
@@ -489,7 +496,11 @@ def replacePathRows (opts : Options) (input : ByteArray) (e : ElfFile) (path : S
 def ProgramEditSource.dropCache (src : ProgramEditSource) : Except CliError ProgramEditSource := do
   let (out, indices) ← (Patchelf.Elf.ResolutionCache.removeWithProgramMap src.bytes src.parsed.elf).mapError
     .opPreconditionFailed
-  src.step out false (some indices)
+  let cleaned ← src.step out false (some indices)
+  if cleaned.bytes != out then
+    let expected ← (Elf.ClassView.retainedNotes out).mapError .opPreconditionFailed
+    (Elf.ClassView.checkRetainedNotes expected cleaned.bytes).mapError .opPreconditionFailed
+  return cleaned
 
 /-- Cache removal and the subsequent legacy operation both retain the original
     source observations. Each stage's operation sees its actual predecessor. -/
@@ -497,7 +508,11 @@ def legacyCacheEdit (invalidate pathEdit : Bool) (input : ByteArray) (pe : Parse
     (edit : ByteArray → ParsedElf → Except CliError RunResult) : Except CliError RunResult := do
   let src := ProgramEditSource.ofInput input pe
   let src ← if invalidate then src.dropCache else pure src
-  src.finish (← edit src.bytes src.parsed) pathEdit
+  let result ← src.finish (← edit src.bytes src.parsed) pathEdit
+  if src.bytes != input then
+    if let .bytes out := result then
+      return .cacheEdited out (← (Elf.ClassView.retainedNotes src.bytes).mapError .opPreconditionFailed)
+  return result
 
 /-- Equal text can still request a path-tag conversion, while an absent path
     and an empty request still invalidate an existing cache. -/

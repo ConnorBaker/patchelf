@@ -36,16 +36,19 @@ def flagAbi (s : String) : IO OsAbi := do
 /-- Each consecutive action reads the preceding result. No partially updated file is published. -/
 structure FlagFileState extends ProgramEditSource where
   retained : Option OldSections.History
+  notes : Option ClassView.RetainedNotes := none
 
 abbrev FlagRun := StateT FlagFileState IO
 
 def flagStep (r : Except CliError RunResult) (edit : OldSections.Edit := .other)
     (nextIndex : Option (Nat → Except String Nat) := none) (setInterp : Option String := none) : FlagRun Unit := do
+  if let .ok (.cacheEdited _ expected) := r then
+    modify fun st => {st with notes := st.notes.orElse (fun _ => some expected)}
   match r with
   | .error e => throw <| IO.userError e.message
   | .ok .silent => pure ()
   | .ok (.print s) => IO.println s
-  | .ok (.bytes bs) =>
+  | .ok (.bytes bs) | .ok (.cacheEdited bs _) =>
     let prev ← get
     if bs == prev.bytes && setInterp.isNone then return
     let next ← IO.ofExcept <| (prev.toProgramEditSource.step bs (edit == .path) nextIndex setInterp).mapError CliError.message
@@ -55,8 +58,8 @@ def flagStep (r : Except CliError RunResult) (edit : OldSections.Edit := .other)
       if edit == .path && restored != next.bytes then
         IO.ofExcept (ClassView.retainRuntimeRelocations prev.bytes restored)
       let parsed ← IO.ofExcept <| (parse restored).mapError fun e => s!"parse failed: {repr e}"
-      set (FlagFileState.mk {next with bytes := restored, parsed} (some history))
-    else set (FlagFileState.mk next none)
+      set {prev with toProgramEditSource := {next with bytes := restored, parsed}, retained := some history}
+    else set {prev with toProgramEditSource := next}
 
 def flagLine (bytes : ByteArray) : IO Unit := do
   (← IO.getStdout).write (bytes.push 10)
@@ -75,7 +78,10 @@ def flagReplacePathBytes (opts : Options) (path : ByteArray) : FlagRun Unit := d
 def flagDropResolutionCache : FlagRun Unit := do
   let st ← get
   let (out, indices) ← IO.ofExcept (ResolutionCache.removeWithProgramMap st.bytes st.parsed.elf)
-  flagStep (.ok (.bytes out)) .other (some indices)
+  let action ← if out != st.bytes && st.notes.isNone then
+    pure (RunResult.cacheEdited out (← IO.ofExcept (ClassView.retainedNotes out)))
+    else pure (.bytes out)
+  flagStep (.ok action) .other (some indices)
 
 def resolutionCachePageSize (opts : Options) (e : ElfFile) : Nat :=
   opts.pageSize.getD <|
@@ -364,8 +370,10 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     throw <| IO.userError "wrong ELF type"
   let retained := if a.has "--no-clobber-old-sections" then some [] else none
   let parts := FileTrailer.split input pe.elf
-  let (_, result) ← (flagRunActions a opts).run ⟨ProgramEditSource.ofInput parts.body pe, retained⟩
+  let (_, result) ← (flagRunActions a opts).run ⟨ProgramEditSource.ofInput parts.body pe, retained, none⟩
   let out ← IO.ofExcept (FileTrailer.restore input pe.elf parts result.bytes)
+  if let some expected := result.notes then
+    IO.ofExcept (ClassView.checkRetainedNotes expected out)
   if out != input then
     if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
   publishFlagFile a opts path input out

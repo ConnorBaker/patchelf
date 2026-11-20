@@ -157,6 +157,22 @@ def View.noteMeanings (v : View) (src : ByteArray) : Except String (Array (List 
     observed := observed.set! a.segment (some notes)
   return observed.map (·.getD [])
 
+/-- The requested cache may be removed or rebuilt. Other nonempty NOTE groups
+    are observed in program-table order, independently of their numeric indices. -/
+abbrev RetainedNotes := List (List NoteMeaning)
+
+def retainedNotes (src : ByteArray) : Except String RetainedNotes := do
+  let v ← view src
+  let groups ← v.noteMeanings src
+  return groups.toList.filterMap fun rows =>
+    let kept := rows.filter fun (kind,name,_) =>
+      !(kind == nixCacheNoteType.toNat && name == nixCacheOwner)
+    if kept.isEmpty then none else some kept
+
+def checkRetainedNotes (expected : RetainedNotes) (out : ByteArray) : Except String Unit := do
+  unless (← retainedNotes out) == expected do
+    throw "cache edit changes another mapped NOTE"
+
 def RuntimeNoteArea.readAll (f : Format) (src : ByteArray) (areas : List RuntimeNoteArea) :
     Except String (List RuntimeCacheNote) := do
   return (← areas.mapM (fun a => cacheNotesIn f a (a.area.bytes src))).flatten
