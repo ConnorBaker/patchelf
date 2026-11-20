@@ -1,0 +1,186 @@
+[
+  {
+    "case": "post-stop",
+    "sha": "657f2ad8d84f3d75d7c60f134cc10b18807de7588a735a4568da63eb49cc3466",
+    "rows": [
+      [
+        29,
+        8
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        29,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "extent": 64,
+    "observed": {
+      "candidate": [
+        0,
+        "/old\n",
+        ""
+      ],
+      "parent": [
+        0,
+        "/old\n",
+        ""
+      ],
+      "cpp": [
+        0,
+        "/old\n",
+        ""
+      ]
+    }
+  },
+  {
+    "case": "duplicate-before",
+    "sha": "3d604de841d619e5e70f13db271117ec9f643cda4354857ee66ac007e3e92d24",
+    "rows": [
+      [
+        29,
+        8
+      ],
+      [
+        29,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "extent": 48,
+    "observed": {
+      "candidate": [
+        0,
+        "answer\n",
+        ""
+      ],
+      "parent": [
+        0,
+        "answer\n",
+        ""
+      ],
+      "cpp": [
+        0,
+        "answer\n",
+        ""
+      ]
+    }
+  },
+  {
+    "case": "post-stop-partial",
+    "sha": "684f257652bde6f98b2e5f05985ba24f0f47283881e82a2ccb685e8f000aaf5b",
+    "rows": [
+      [
+        29,
+        8
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        29,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "extent": 65,
+    "observed": {
+      "candidate": [
+        0,
+        "/old\n",
+        ""
+      ],
+      "parent": [
+        1,
+        "",
+        "patchelf: invalid dynamic extent\n"
+      ],
+      "cpp": [
+        0,
+        "/old\n",
+        ""
+      ]
+    }
+  },
+  {
+    "case": "mode-preference",
+    "sha": "8e4add87a31e7122d6576d5f694b5fa1e5d2f7014b234b7deeaa40a41bcf17ec",
+    "rows": [
+      [
+        29,
+        0
+      ],
+      [
+        15,
+        8
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "extent": 48,
+    "observed": {
+      "candidate": [
+        0,
+        "\n",
+        ""
+      ],
+      "parent": [
+        0,
+        "\n",
+        ""
+      ],
+      "cpp": [
+        0,
+        "\n",
+        ""
+      ]
+    }
+  },
+  {
+    "case": "debug",
+    "sha": "2ebe92260d437f441c5e8e879babea70ec49c785deeaea5332b9c9ed847ec377",
+    "rows": [
+      [
+        29,
+        8
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "extent": 32,
+    "observed": {
+      "candidate": [
+        0,
+        "",
+        ""
+      ],
+      "parent": [
+        0,
+        "",
+        ""
+      ],
+      "cpp": [
+        0,
+        "",
+        ""
+      ]
+    }
+  }
+]
