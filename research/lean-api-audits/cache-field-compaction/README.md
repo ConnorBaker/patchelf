@@ -1,0 +1,30 @@
+# Section-reference transport during cache removal
+
+The ordinary Nix RUNPATH setter starts from a library with an active loader cache. Removing its NOTE section drops one section-header ordinal. An original SHF_INFO_LINK reference to DYNSYM 39 must still select DYNSYM after the latter becomes 38. Independent file payloads can occupy the destination bytes. GNU/Linux can run the result while a static-section or application program-header consumer observes a different value. [ELF gABI §3.4](https://gabi.xinuos.com/elf/03-sheader.html#section-flags)
+
+## A real public distinction
+
+The generated OS-equal source extends the original last LOAD to cover a relocated SHT and adds two application-specific headers. A one-byte OS program payload points at a byte in the destination header. The source has both a private reference to DYNSYM and literal payload 38. The 47a03cba lower remover temporarily copies 39 and subsequently requires both original and intermediate payload values to match the requested 38. Its normal native setter refuses. Candidate e77f5b86 installs the final reference during the original SHT pass. Its ordinary flagFile accepts. The libelf consumer reads the OS byte at its program-declared offset and follows the section-declared edge on the same file.
+
+| Original source | Required reads | 47a native setter | e77 actual flagFile |
+| --- | --- | --- | --- |
+| OS payload 38 | preserve 38 and select DYNSYM | refuses | publishes |
+| OS payload 37 | preserve 37 and select DYNSYM | refuses | refuses, sentinel preserved |
+| Previously admitted equal-byte program | preserve the neighboring zero and select DYNSYM | publishes | publishes identical bytes |
+| SYMTAB st_shndx alias | original symbol refers to removed NOTE, section reference selects surviving DYNSYM | refuses at output validation | refuses during compaction |
+
+On the new positive libelf reads row 42, referent 39, DYNSYM and payload 38 on the original. After actual normal publication it reads row 41, referent 38, DYNSYM and payload 38. The original, intermediate cleanup and published file pass validateBytes. The installed Nix guest ran the dummy store and selected the intended libseccomp on both successful outputs. The 47a native came from the independently built product. The e77 command used interpreted, freshly re-elaborated ordinary Flags and existing package dependencies. This comparison did not link another editor.
+
+## Realization and scope
+
+compactRow reads the original row directly. The destination index comes from the original ordinal and the one removed index. The existing scalar splice writes the one normalized row at that location. The producer checks new non-REL/RELA sh_info assignments with the shared byte-level StoredNeeded.Licensed relation against overlapping file-backed sections and non-LOAD program payloads. LOAD is the mapping container. Its full byte contents are outside the declared opaque-read policy. A new field overlapping a symbol table or ELF/PHT structure is excluded from this direct policy. The source-only direct case performs no later secondary reference assignment.
+
+The ten historical 47a lower controls agree in status, exact diagnostics and successful bytes. The new public cases and a malformed structural experiment distinguish the policies. A section payload placed on the SHT and the separate SYMTAB experiment both fail the ordinary shdrSectionDisjoint predicate. In the latter case the original and lower output pass sectionsNonOverlapping. The original symbol's st_shndx 38 referred to the removed NOTE. The 47a lower remover first copies 39 over that word, reads the copied word as a symbol index and decrements it to 38. The final symbol then selects DYNSYM. The ordinary 47a editor refuses publication and preserves the sentinel. This is a lower-stage counterexample. The new candidate rejects the overlapping structural word directly.
+
+SourceRow proves selected-row construction from the original parsed ELF, physical source bytes, a surviving source ordinal, geometry, independently declared reads and reference bounds. It derives compactRow success and the actual decoded value after splicing the row into any buffer large enough to hold it. It uses the original e_shoff and the numeric source-to-surviving-row relation. Enroll runs this qualifier on the actual originally parsed cache owner. The theorem stops at the installed row; the whole section loop, later symbol operations, validation, and public success are separately measured on the concrete files. Equal overlap with a structural field can be feasible outside the certified direct domain. There is no all-input diagnostic or acceptance equivalence claim.
+
+## Replay
+
+Use coherent 47a03cba and e77f5b86 libraries and the pinned Lean 4.29.1 SDK. The cached original libnixstore file hash, request and compiled native hash are recorded in receipt.json. In a scratch directory use make.py with that directory and the cached original, then run osvariant.py and symalias.py there. This generates the constructed section, OS and symbol files. For the ten prior controls use baseline.py ORIGINAL BASELINE_DIRECTORY and program-alias.py BASELINE_DIRECTORY/above.src BASELINE_DIRECTORY. Keep these controls in a different directory since equal and conflict are intentionally shared labels. Run Remove.lean on the respective input list for each library. Flag.lean takes the input, counted request file, distinct destination, and plain mode. Independently compile linked.c against libelf and run it on both originals and emitted files. Validate.lean and Overlap.lean expose the actual validator predicates. guest.py uses the existing installed Nix request metadata and client. Recompile Direct and SourceRow on e77 in dependency order before Enroll. A first relative-symlink staging attempt failed, and a first Flags build lacked the version file. Only the isolated corrected transitive source build and completed command runs supplied the final observations.
+
+The project-source closure of Patchelf.Main has 105 modules on all three pins. Physical/nonblank totals are d08b074f 29,410/26,366, 47a03cba 29,448/26,400, e77f5b86 29,435/26,389.

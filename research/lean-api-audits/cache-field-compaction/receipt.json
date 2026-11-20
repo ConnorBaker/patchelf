@@ -1,0 +1,248 @@
+{
+  "base": "d08b074f4215fade2aac7170cfb4334980a8b6e3",
+  "donor": "47a03cba0698b986c536a289b91a6d678bc16b06",
+  "candidate": "e77f5b8629d539279fd87f29c2faf537e812ca31",
+  "request": "/nix/store/1mnvivn2faj7yk6pff7zw2qagzr7a86m-boost-pgo-1.89.0/lib:/nix/store/r5w60683qmv7p1lzdj6xd9i0lms8b42i-curl-8.22.0/lib:$ORIGIN/providers:/nix/store/5rfadjrak7ii0iv86l443w5r3w8r3zbk-aws-c-auth-1.0.0/lib:/nix/store/z22nj7ihb3ziabqs4asd9qa1whxwnsgr-aws-c-common-1.0.0/lib:/nix/store/ggwniaafi9na0gr9bxfl3m0cyisldw0q-aws-crt-cpp-0.43.6/lib:/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+  "source": "36a0ece641ac6dbead2adb0c67937d71c3778aa5bfc2dc74d51f310f6906b7ff",
+  "donorNative": "0249c776dbc07a971a5906edd7cb4abe7c9d7379e3e0ba70677f999b62332440",
+  "declaredInputs": {
+    "os-equal": "184c9e450739a3d100ae2c473311fc2ed9a97e3c608e1fbe6b59583636c685de",
+    "os-conflict": "e2f226eafeb912e8cfe1caa61c8e624603f4f8fd1710bcb14ba29a1b82c1dec3",
+    "symbol-index": "4e3910d41b07039daa042acf91925218175eaebe90b35cba165a73287bc5fb00",
+    "symbol-name": "e27d537c6b95a4a51ceb7fac668696c7dfa967b2cb942c5b75bf7af668546ea5",
+    "symbol-adjacent": "15bb7fe186ba647422695c33b77879592e3c8b75a8605c2b8173dc1f62b0b78a",
+    "equal": "b04777b4915a949eca32f9293ac411a66bc850df31f60943d49906a176910056",
+    "conflict": "7301b1c638fdbc697aba4465458f20d559ff15a29069276246eba214c6784a13"
+  },
+  "status": {
+    "os-equal": [
+      0,
+      "",
+      "",
+      false
+    ],
+    "os-conflict": [
+      1,
+      "",
+      "uncaught exception: cache sh_info transport conflicts with an independently declared payload\n",
+      true
+    ],
+    "prog-equal": [
+      0,
+      "",
+      "",
+      false
+    ],
+    "symbol-index": [
+      1,
+      "",
+      "uncaught exception: cache sh_info transport conflicts with an independently declared payload\n",
+      true
+    ]
+  },
+  "baselinePublic": {
+    "symbol-index": [
+      1,
+      "",
+      "patchelf: validate: output sections overlap each other or the section header table\n",
+      "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      true
+    ],
+    "os-equal": [
+      1,
+      "",
+      "patchelf: cache sh_info transport conflicts with an independently declared payload\n",
+      "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      true
+    ],
+    "os-conflict": [
+      1,
+      "",
+      "patchelf: cache sh_info transport conflicts with an independently declared payload\n",
+      "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      true
+    ],
+    "equal": [
+      1,
+      "",
+      "patchelf: cache sh_info transport conflicts with an independently declared payload\n",
+      "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      true
+    ],
+    "conflict": [
+      1,
+      "",
+      "patchelf: cache sh_info transport conflicts with an independently declared payload\n",
+      "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      true
+    ]
+  },
+  "normalOutputs": {
+    "os-equal": "9683fb4a45fe06606dfba7399c492ea54a64c05d6997bd2e77116f538f0d563c",
+    "prog-equal": "af1bfaa4f33187da9d57fba199c979cb34b5331eb98fcff7e743d55dd4cfebc2"
+  },
+  "guest": {
+    "simple/os-equal.public": [
+      0,
+      "{\"trusted\":true,\"url\":\"dummy://\"}",
+      true
+    ],
+    "simple/prog-equal.public": [
+      0,
+      "{\"trusted\":true,\"url\":\"dummy://\"}",
+      true
+    ]
+  },
+  "lowerComparisons": {
+    "above.src": {
+      "input": "d36f7c4e04c15f83cfbb3be3de549916a30cab36d4d86b74e3d96371a3985bb1",
+      "earlier": "7545196249c6a8344654bced5e4275b6a7092ed3f8e3e1094ab7e587faa3107c",
+      "candidate": "7545196249c6a8344654bced5e4275b6a7092ed3f8e3e1094ab7e587faa3107c"
+    },
+    "absent.src": {
+      "input": "5deb3a0f1f82068085a0157e647f30ec1e07570adbdf4cd86b53b5e6eafd9ecc",
+      "earlier": "a28f779946d74057bc0030f1aab0eeb95754d4278ddf3bbea8fe949ac79be8c6",
+      "candidate": "a28f779946d74057bc0030f1aab0eeb95754d4278ddf3bbea8fe949ac79be8c6"
+    },
+    "below.src": {
+      "input": "05ab68fdeb0d28ea7ec431559dff8e69fe194c877bcd3e1ab77d92ca74ae18c4",
+      "earlier": "a9c6e92794f9eb7e8dfb4b6c9a4712f5bd0f7fe96e194e0d85dc5e76a421cf34",
+      "candidate": "a9c6e92794f9eb7e8dfb4b6c9a4712f5bd0f7fe96e194e0d85dc5e76a421cf34"
+    },
+    "conflict.src": {
+      "input": "04e2c470fbc78afd6fcf14d2d7ebfcfec54a7738587131b02036574dd746bb99",
+      "earlier": null,
+      "candidate": null
+    },
+    "equal.src": {
+      "input": "7d6144f077e2938e81ab7678de75fa28c88066e7d0c45f484724b659bad6c6e0",
+      "earlier": "5e341453df459b83849e366807c5fe5a785066a76312234af4d1070713da6095",
+      "candidate": "5e341453df459b83849e366807c5fe5a785066a76312234af4d1070713da6095"
+    },
+    "erased.src": {
+      "input": "21dc1056e868ad0866ff15b90ebcfeb6fa824ee45992626a587e0dadcc7fb0c2",
+      "earlier": null,
+      "candidate": null
+    },
+    "invalid.src": {
+      "input": "0c8d9c24e35b1cae3d6b54cc7c16d0ecce3154a40385dd481ee941180575acaf",
+      "earlier": null,
+      "candidate": null
+    },
+    "opaque.src": {
+      "input": "9e7d5f7ba3f6263b739c921f2e5c8c3e9ac24d883dc80a00a720205d572da753",
+      "earlier": "ef7ea1b786fa90dc481d9888e8a1166fb4ae28464d15b655685e3de6e29e932e",
+      "candidate": "ef7ea1b786fa90dc481d9888e8a1166fb4ae28464d15b655685e3de6e29e932e"
+    },
+    "prog-conflict.src": {
+      "input": "138414ae40d941caebfbfa360236cfa4113c8b941b6f5a918b2d02e9de9c6f3b",
+      "earlier": null,
+      "candidate": null
+    },
+    "prog-equal.src": {
+      "input": "2b105f8cba1296c608072f6d76223d3735e317bca380689ee9b8aefedc1f042b",
+      "earlier": "0034a50a3b13548b9a8173eac2fc749a438b8b85d9f25063d8002f63b48bf034",
+      "candidate": "0034a50a3b13548b9a8173eac2fc749a438b8b85d9f25063d8002f63b48bf034"
+    }
+  },
+  "sourceCost": {
+    "d08b074f": {
+      "modules": 105,
+      "lines": 29410,
+      "nonblank": 26366
+    },
+    "47a03cba": {
+      "modules": 105,
+      "lines": 29448,
+      "nonblank": 26400
+    },
+    "e77f5b86": {
+      "modules": 105,
+      "lines": 29435,
+      "nonblank": 26389
+    }
+  },
+  "originalSources": [
+    "os-equal.src cache=38 source rows=[42]",
+    "os-conflict.src cache=38 source rows=[]",
+    "symbol-index.src cache=38 source rows=[]",
+    "controls/above.src cache=38 source rows=[31]",
+    "controls/equal.src cache=38 source rows=[31]",
+    "controls/conflict.src cache=38 source rows=[]",
+    "controls/prog-equal.src cache=38 source rows=[31]",
+    "controls/prog-conflict.src cache=38 source rows=[]"
+  ],
+  "donorEffects": [
+    "donor-controls/above.src: emitted",
+    "donor-controls/absent.src: emitted",
+    "donor-controls/below.src: emitted",
+    "donor-controls/conflict.src: cache sh_info transport conflicts with an independently declared payload",
+    "donor-controls/equal.src: emitted",
+    "donor-controls/erased.src: cache removal conflicts with a declared sh_info section reference",
+    "donor-controls/invalid.src: cache removal conflicts with a declared sh_info section reference",
+    "donor-controls/opaque.src: emitted",
+    "donor-controls/prog-conflict.src: cache sh_info transport conflicts with an independently declared payload",
+    "donor-controls/prog-equal.src: emitted"
+  ],
+  "candidateEffects": [
+    "simple/tests/above.src: emitted",
+    "simple/tests/absent.src: emitted",
+    "simple/tests/below.src: emitted",
+    "simple/tests/conflict.src: cache sh_info transport conflicts with an independently declared payload",
+    "simple/tests/equal.src: emitted",
+    "simple/tests/erased.src: cache removal conflicts with a declared sh_info section reference",
+    "simple/tests/invalid.src: cache removal conflicts with a declared sh_info section reference",
+    "simple/tests/opaque.src: emitted",
+    "simple/tests/os-conflict.src: cache sh_info transport conflicts with an independently declared payload",
+    "simple/tests/os-equal.src: emitted",
+    "simple/tests/prog-conflict.src: cache sh_info transport conflicts with an independently declared payload",
+    "simple/tests/prog-equal.src: emitted",
+    "simple/tests/symbol-adjacent.src: cache sh_info transport conflicts with an independently declared payload",
+    "simple/tests/symbol-index.src: cache sh_info transport conflicts with an independently declared payload",
+    "simple/tests/symbol-name.src: cache sh_info transport conflicts with an independently declared payload"
+  ],
+  "validate": [
+    "symbol-index.src: Patchelf.Elf.ValidateFailure.sectionsOverlapping",
+    "symbol-index.src.clean.donor: Patchelf.Elf.ValidateFailure.sectionsOverlapping",
+    "equal.src: Patchelf.Elf.ValidateFailure.sectionsOverlapping",
+    "equal.src.clean: Patchelf.Elf.ValidateFailure.sectionsOverlapping",
+    "os-equal.src: ok",
+    "os-equal.src.clean: ok",
+    "os-equal.published: ok"
+  ],
+  "separation": [
+    "symbol-index.src sections=true sht=false",
+    "symbol-index.src.clean.donor sections=true sht=false",
+    "os-equal.src sections=true sht=true",
+    "os-equal.published sections=true sht=true"
+  ],
+  "kernel1": [
+    "'Patchelf.Elf.ResolutionCache.rowRead' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "kernel2": [
+    "'Patchelf.Elf.ResolutionCache.sourceField_read' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "freshProjectModules": [
+    "Patchelf.Elf.ResolutionCache",
+    "Patchelf.Elf.ResolutionCache",
+    "Patchelf.Elf.ResolutionCacheIO",
+    "Patchelf.Elf.MappedPathSet",
+    "Patchelf.Elf.PathVersionPlacement",
+    "Patchelf.Elf.Ops.ReplacePath",
+    "Patchelf.Elf.PathProgramReads",
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.NeededReplacement",
+    "Patchelf.CLI",
+    "Patchelf.Elf.NeededSpelling",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.PathSharing",
+    "Patchelf.CLI.RenameNames",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.PathOccurrences",
+    "Patchelf.CLI.Flags"
+  ],
+  "originalLibelf": "program=38 row=42 ref=39 kind=11 name=.dynsym",
+  "publishedLibelf": "program=38 row=41 ref=38 kind=11 name=.dynsym"
+}
