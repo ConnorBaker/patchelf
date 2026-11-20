@@ -210,13 +210,19 @@ def removeWithProgramMap (input : ByteArray) (e : ElfFile) :
   let source ← ClassView.view input
   let before ← source.noteMeanings input
   let after ← target.noteMeanings output
+  unless after.size == phdrs.size do throw "cache invalidation changes the program table extent"
   if after.any (fun rows => rows.any fun (kind,name,_) =>
       kind == ClassView.nixCacheNoteType.toNat && name == ClassView.nixCacheOwner) then
     throw "cache invalidation leaves a loader-visible note"
   for (notes,i) in before.toList.zipIdx do
     if runtime.any (·.segment == i) then continue
-    let retained := indices[i]?.join.bind (fun j => after[j]?)
-    unless retained.getD [] == notes do
+    let some transport := indices[i]? | throw "missing source program index"
+    let retained ← match transport with
+      | none => pure []
+      | some j => do
+        let some value := after[j]? | throw "missing retained program index"
+        pure value
+    unless retained == notes do
       throw "cache invalidation changes another mapped NOTE"
   return (output, fun i => do
     let some idx := indices[i]? | throw "retained program record index out of bounds"
