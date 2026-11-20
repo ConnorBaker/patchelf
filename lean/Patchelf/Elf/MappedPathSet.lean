@@ -5,6 +5,7 @@ public import Patchelf.Elf.ClassDynamicRows
 public import Patchelf.Elf.PathDynamicAdvance
 public import Patchelf.Elf.SectionDisplacement
 public import Patchelf.Elf.ClassObjects
+public import Patchelf.Elf.ResolutionCache
 public import Patchelf.Elf.PathVersionNeeds
 @[expose] public section
 namespace Patchelf.Elf.ClassView.MappedPathSet
@@ -195,7 +196,7 @@ def runtimeObjectValues (src : ByteArray) (source : PathNameSource) (role : Path
 
 def initialObjectsAt (src : ByteArray) (source : PathNameSource) : Except String
     (List (Nat × Nat × Option ByteArray) × List (Nat × List (List ObjectValue × List ObjectValue))) := do
-  let objects := (← objectLocationsWith source.view src (256^source.view.format.word) false (structuredObject src source)).filter (·.file.isSome)
+  let objects := (← objectLocationsAt true source.view src (256^source.view.format.word) false (structuredObject src source)).filter (·.file.isSome)
   for obj in objects do
     need (obj.file.all (·.within src.size)) "object outside source file"
   let linked := (objects.map fun obj => (obj.table,obj.symbol,obj.file.map (·.bytes src))) ++
@@ -216,7 +217,24 @@ def initialObjects (src : ByteArray) : Except String
 def retainChanged (src out : ByteArray) : Except String Unit :=
   if out == src then pure () else do
     retainRuntimeRelocations src out
-    need ((← initialObjects src) == (← initialObjects out)) "initial object data changed"
+    let old ← initialObjects src
+    let current ← initialObjects out
+    if old == current then return
+    let message := "initial object data changed"
+    let .ok parsed := parse src | throw message
+    let .ok (some (note, some _)) := ResolutionCache.cacheOwner src parsed.elf | throw message
+    let .ok (clean, _) := ResolutionCache.removeWithProgramMap src parsed.elf | throw message
+    let cv ← view clean
+    let tv ← view out
+    need (cv.format == tv.format && cv.sht.bytes clean == tv.sht.bytes out) message
+    let .ok kept := retainedNotes clean | throw message
+    let .ok () := (NoteFrame.common kept).check out | throw message
+    let .ok [] := tv.runtimeCacheNotes out | throw message
+    let adjust := fun i => if i > note then i - 1 else i
+    let linked := old.1.map fun (i, v) => (adjust i, v)
+    let worlds := old.2.map fun (page, roles) =>
+      (page, roles.map fun (declared, actual) => (declared.map (fun (i, v) => (adjust i, v)), actual))
+    need ((linked, worlds) == current) message
 
 def hasRequestRole (source : PathNameSource) (text : ByteArray) : Bool :=
   text.isEmpty || !source.linked.isEmpty || source.worlds.any (fun (_,rs) => !rs.isEmpty)

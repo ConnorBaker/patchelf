@@ -12,7 +12,7 @@ structure ObjectLocation where
   memory : Span
 
 /-- Interpret ordinary sized object definitions from the caller's elected symbol rows. -/
-def objectRows (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
+def objectRowsAt (wholeNoteRole : Bool) (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
     (table count : Nat) (symbol : Nat → Slot → Nat) (initial : List ObjectLocation := [])
     (skip : Nat → Bool := fun _ => false) :
     Except String (List ObjectLocation) := do
@@ -30,15 +30,22 @@ def objectRows (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
     if f.field src f.sectionTable (v.shBase index) .flags &&& 2 == 0 then continue
     if readOnly && f.field src f.sectionTable (v.shBase index) .flags &&& 1 != 0 then continue
     let addr := sym .value
-    need (owner.addr ≤ addr && addr+len ≤ owner.addr+owner.file.len && addr+len ≤ limit)
-      "object extends beyond its declared section"
-    let file := if owner.kind == 8 then none else some ⟨owner.file.pos+(addr-owner.addr),len⟩
+    let contained := owner.addr ≤ addr && addr+len ≤ owner.addr+owner.file.len
+    let wholeNote := wholeNoteRole && owner.kind == 7 && owner.file.len == len && sym .info / 16 == 0
+    need ((contained || wholeNote) && addr+len ≤ limit) "object extends beyond its declared section"
+    let file := if owner.kind == 8 then none else some ⟨owner.file.pos+(if contained then addr-owner.addr else 0),len⟩
     reads := ⟨table,j,file,⟨addr,len⟩⟩ :: reads
   return reads
 
+def objectRows (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
+    (table count : Nat) (symbol : Nat → Slot → Nat) (initial : List ObjectLocation := [])
+    (skip : Nat → Bool := fun _ => false) :
+    Except String (List ObjectLocation) :=
+  objectRowsAt false v src limit readOnly table count symbol initial skip
+
 /-- Elect each ordinary sized, defined STT_OBJECT in an allocated section.
     A NOBITS owner contributes a memory interval and no file interval. -/
-def objectLocationsWith (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
+def objectLocationsAt (wholeNoteRole : Bool) (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
     (skip : Nat → Nat → Bool := fun _ _ => false) : Except String (List ObjectLocation) := do
   let f := v.format
   let mut reads := []
@@ -47,9 +54,13 @@ def objectLocationsWith (v : View) (src : ByteArray) (limit : Nat) (readOnly : B
     need (tab.file.within src.size && tab.file.len%f.symbol.size == 0 &&
       f.field src f.sectionTable (v.shBase i) .entrySize == f.symbol.size)
       "invalid symbol table in dependency spelling"
-    reads ← objectRows v src limit readOnly i (tab.file.len/f.symbol.size)
+    reads ← objectRowsAt (wholeNoteRole && tab.kind == 2) v src limit readOnly i (tab.file.len/f.symbol.size)
       (fun j => f.field src f.symbol (tab.file.pos+j*f.symbol.size)) reads (skip i)
   return reads
+
+def objectLocationsWith (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
+    (skip : Nat → Nat → Bool := fun _ _ => false) : Except String (List ObjectLocation) :=
+  objectLocationsAt false v src limit readOnly skip
 
 def objectLocations (v : View) (src : ByteArray) : Except String (List ObjectLocation) :=
   objectLocationsWith v src (2^32) false
