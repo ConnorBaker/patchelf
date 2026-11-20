@@ -1,0 +1,73 @@
+{
+  "scope": "loader checks on separately certified pure removal outputs; not normal production removal flag",
+  "controls_report_sha256": "57ced0643303fb1964f6fb59745a15dda25acbc0abcc2b95ecffc188afdc45ec",
+  "provider_sha256": "2b7844823f2efd1e4bac6fe66d009bd6ecd1b0046b3278ad4ce41938dc28cea2",
+  "loader_sha256": "390027e5f45f236bd1838bc54bf464c5ff01d260ab9f8b415ea8276641bce505",
+  "rows": [
+    {
+      "prefix": "/tmp/patchelf-apt-removal-loader-independent/first",
+      "case": "ordinary",
+      "stage": "input",
+      "input_sha256": "144aa6c732b3c69dac38df5cdc8d1a1f77c41aa7b8c19b8643e40eff1c225592",
+      "exit": 0,
+      "provider": "/tmp/patchelf-apt-removal-loader-independent/first/lib/libapt-private.so.0.0"
+    },
+    {
+      "prefix": "/tmp/patchelf-apt-removal-loader-independent/first",
+      "case": "ordinary",
+      "stage": "removed",
+      "input_sha256": "4ba7da03ea279cbad9e1b623e2944076ca5713bf3e1deaa9a6fe6b874ecae98b",
+      "exit": 0,
+      "provider": "/usr/lib/aarch64-linux-gnu/libapt-private.so.0.0.0"
+    },
+    {
+      "prefix": "/tmp/patchelf-apt-removal-loader-independent/first",
+      "case": "renamed",
+      "stage": "input",
+      "input_sha256": "4513192784b7feb73e19c0f319898a4ba59d77ba079574b13525257250c1b360",
+      "exit": 0,
+      "provider": "/tmp/patchelf-apt-removal-loader-independent/first/lib/libapt-private.so.0.0"
+    },
+    {
+      "prefix": "/tmp/patchelf-apt-removal-loader-independent/first",
+      "case": "renamed",
+      "stage": "removed",
+      "input_sha256": "9a46c79a65a4bca80e05f5c0aacbd1d6964023f3bc54f73041d3717f9ada1e9e",
+      "exit": 0,
+      "provider": "/usr/lib/aarch64-linux-gnu/libapt-private.so.0.0.0"
+    },
+    {
+      "prefix": "/tmp/apt-removed-unrelated-pqla6y3f",
+      "case": "ordinary",
+      "stage": "input",
+      "input_sha256": "144aa6c732b3c69dac38df5cdc8d1a1f77c41aa7b8c19b8643e40eff1c225592",
+      "exit": 0,
+      "provider": "/tmp/apt-removed-unrelated-pqla6y3f/lib/libapt-private.so.0.0"
+    },
+    {
+      "prefix": "/tmp/apt-removed-unrelated-pqla6y3f",
+      "case": "ordinary",
+      "stage": "removed",
+      "input_sha256": "4ba7da03ea279cbad9e1b623e2944076ca5713bf3e1deaa9a6fe6b874ecae98b",
+      "exit": 0,
+      "provider": "/usr/lib/aarch64-linux-gnu/libapt-private.so.0.0.0"
+    },
+    {
+      "prefix": "/tmp/apt-removed-unrelated-pqla6y3f",
+      "case": "renamed",
+      "stage": "input",
+      "input_sha256": "4513192784b7feb73e19c0f319898a4ba59d77ba079574b13525257250c1b360",
+      "exit": 0,
+      "provider": "/tmp/apt-removed-unrelated-pqla6y3f/lib/libapt-private.so.0.0"
+    },
+    {
+      "prefix": "/tmp/apt-removed-unrelated-pqla6y3f",
+      "case": "renamed",
+      "stage": "removed",
+      "input_sha256": "9a46c79a65a4bca80e05f5c0aacbd1d6964023f3bc54f73041d3717f9ada1e9e",
+      "exit": 0,
+      "provider": "/usr/lib/aarch64-linux-gnu/libapt-private.so.0.0.0"
+    }
+  ],
+  "source_files_unchanged": true
+}
