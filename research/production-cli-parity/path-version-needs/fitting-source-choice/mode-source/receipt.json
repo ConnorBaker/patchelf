@@ -1,0 +1,94 @@
+{
+  "product": "2e1ce7d00a1452e27f7e75867615465af064dd41",
+  "kernel_inputs": {
+    "Capture": "11f71758f3a0d43209061ca4023a9decbc97b95061d4ba5c31575138a848fe19",
+    "Joined": "bfc4dc9443dee7802bab6360ccd1f4025b93c03f48fda2866f6d7a80dab6448f",
+    "OldFlags": "5a03387184c96bc0c13fe0221fbb7dba9a4c0c3e4fe376b709684952ea2d2e38",
+    "OldFrame": "c93f671b7d80313080f9b9736193693d085d9686fa2895db77d36ca0581ea1f2",
+    "OldOrigin": "f92207009208f0a99231eb18236e8b1e5077be8cd33ee703b7470bf05e5e485e",
+    "OldQualify": "178e605d69fa4bcfda10eab609f8ce1650f5358554b4562b9bf38ecbda828ab0",
+    "OldSource": "9688d5da8772d593557c24e42ec2ea6601cc47252a9b9042be11360bcb553c6d",
+    "OldWitness": "8eab1f55e96fccab3bed49dd5b492c38a8a1afd82e176938a8de3cfb948640bc",
+    "Orig": "cff4d1b51f328039cd3ae49c97293e1a1063a48f35fca8a58047ebe88bdfb9c2",
+    "Reached": "51bef3f103532eb5b0e63a182cf0edf00d7c12353e36cff9401dd26a062b8be0",
+    "Upper": "99ef67de3199bb284affb04647a167f054d240d70c075a0106f1bba35e3cf6f5"
+  },
+  "output_hashes": {
+    "nominal-agrees.so-29": "383776e050d20d8801522b4a3517a6d04c2da456df7714ab10c2d7c691735353",
+    "tag-high.so-29": "7a001017e7d2677aa4c445cc3d3670a93bb04d570d1cea51777b589747fab269",
+    "store.so-15": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+    "nominal-agrees.so-15": "c40702ba6761fd4ce01e29cbc11f07454ae4b33718d2c8a5e2a54eaa366a5e0d",
+    "tag.so-29": "ff78d7760a39339e1f012910b0b9aa70b60d7d6ea163e1eaf1b3254a7794c6fb",
+    "store.so-29": "bbd5b6b09438be7d2f49a77051c663d6f60d5b58e17d08c86be3b15a6fa17d85",
+    "tag-high.so-15": "962011db2784d766fe0635befc9d4d05b9ab47dcfdd5e7c6900cb6a6e5ed6d66"
+  },
+  "checker_stdout": "(\"split.so\", false, \"requirePathPool\")\n(\"split.so\", true, \"requirePathPool\")\n(\"store.so\",\n false,\n [(2629, 87, 87), (131088, 8, 8), (196624, 8, 8)],\n [],\n 196977)\n(\"store.so\",\n true,\n [(2629, 87, 87), (131088, 8, 8), (196624, 8, 8)],\n [],\n 196977)\n(\"nominal-agrees.so\",\n false,\n [(2629, 42, 42), (131088, 8, 8), (196624, 8, 8)],\n [],\n 196977)\n(\"nominal-agrees.so\",\n true,\n [(2629, 42, 42), (131088, 8, 8), (196624, 8, 8)],\n [],\n 196977)\n(\"tag.so\",\n false,\n [(2629, 42, 42), (65184, 8, 8)],\n [(65184, 1)],\n 67864)\n(\"tag.so\", true, \"joint writes conflict with original reads\")\n(\"tag-high.so\",\n false,\n [(2629, 42, 42), (65184, 8, 8)],\n [(65185, 1)],\n 67864)\n(\"tag-high.so\",\n true,\n [(2629, 42, 42), (65184, 8, 8)],\n [(65185, 1)],\n 67864)\n",
+  "store_public": {
+    "run": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "length": 196977,
+      "sha": "bbd5b6b09438be7d2f49a77051c663d6f60d5b58e17d08c86be3b15a6fa17d85",
+      "guest": [
+        0,
+        "71 99",
+        ""
+      ],
+      "ref": false
+    },
+    "force": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "length": 196977,
+      "sha": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+      "guest": [
+        0,
+        "35 99",
+        ""
+      ],
+      "ref": false
+    },
+    "abi": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "length": 196977,
+      "sha": "4a3613642ea5429b37ebfa6fe23939b886fbff1853270a95240817899274cb50",
+      "guest": [
+        0,
+        "35 99",
+        ""
+      ],
+      "ref": false
+    },
+    "print": {
+      "exit": 0,
+      "stdout": "libhiapi.so\n",
+      "stderr": "",
+      "length": 196977,
+      "sha": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+      "guest": [
+        0,
+        "35 99",
+        ""
+      ],
+      "ref": false
+    },
+    "history": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "length": 196977,
+      "sha": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+      "guest": [
+        0,
+        "35 99",
+        ""
+      ],
+      "ref": false
+    }
+  },
+  "factored_comparison": "5283aa5c23693eda32471a5726d5d6d5f1623cc8"
+}
