@@ -52,5 +52,33 @@
     "Earlier adjacent replay used different request other.so and reverted to the wrong candidate. Correct fixture requests VER_2.",
     "A broad simp for the primary-caller corollary exceeded the standard heartbeat budget. Its final direct unfold/rewrite proof uses the standard budget.",
     "An intermediate prefreeze prospective NOTE build failed while two local builds shared facets. Separately completed frozen-build.log at 797e and separately isolated 10e joint are authorities."
-  ]
+  ],
+  "requested_string_proof": {
+    "source": "f34833c98b661fb874f0ef5d73703cc7d118ebd8f38117c08732b6d12b4a2cc9",
+    "actual_operation": "aa769002",
+    "actual_source_imports": [
+      "SpellingNames",
+      "../../../../verdef-cleanup/Occurrences.lean",
+      "../../../../verdef-cleanup/PathStrings.lean"
+    ],
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "status": "fresh 4.29.1 standard heartbeat strict"
+  },
+  "source_qualifier_extraction": {
+    "production_source": "83ecc6aab1811bc4e35f76183407e4c4df1eba97",
+    "delta_physical": 6,
+    "parent": "aa769002",
+    "executable_sha256": "c6e89ec34cec70b905ddc374d94185188bd467d6ba42c893e2a3e1d7764c9ec9",
+    "eight_native_cases_equal_to_parent": true,
+    "details": [
+      "ordinary-original: licensed true; demands [(20488, 6), (4104, 6)]; unique string reads 10",
+      "static-tail-name-original: licensed true; demands [(20488, 6), (4104, 6)]; unique string reads 10",
+      "static-prefix-name-original: licensed false; demands [(20488, 6), (4104, 6)]; unique string reads 10"
+    ],
+    "note": "Source qualifier opens only the original ELF; no candidate or runtime output is passed. Historical primary fallback cut aa769002 remains separate."
+  }
 }
