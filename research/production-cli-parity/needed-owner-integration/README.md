@@ -1,5 +1,15 @@
 # Production NEEDED integration comparisons
 
+## Source section-name bounds on f4028b3
+
+Source `f4028b3d676f5a699569895644cbc8f5caa7bd6b`, binary SHA-256 `c2d10cd0fa90f71f0b4341571fc9fd10d5b7834f6b216ea43fcb7e4640a03d63`, retains all 78 local passes and the one skip, and all 64 passes, one failure and nine skips across upstream’s 74 distinct scripts. Within the failing script all 18 exit statuses now agree with C. Six cases meet the exact upstream expectation, including both formerly copied malformed inputs. Eleven refusals differ in their diagnostic text. One successful edit lacks C’s warning. These are results for the checked commands. The native fallback and legacy entry points receive separate review. [Detailed source-bound receipt](section-name-domain-f4028b3.json.gz).
+
+For 50 sampled installed or fixture ELF files, the two Lean revisions give identical command status, stdout digest, diagnostics and identity-copy results on print-needed, print-rpath and explicit-output copy; 49 identity copies succeed. The six standalone cache builds and ten note ownership controls also retain their previous results, including native provider observations and rejection before publication. The original x86 geometry assertions remain red. [Installed-file and loader cases](section-name-domain-f4028b3.json.gz).
+
+Across four class/byte-order combinations, an ordinary nonempty section-name table can have all-zero name indices. Both Lean revisions and C copy those inputs. When all indices are zero and the table is empty or its header index is SHN_UNDEF, both Lean revisions still copy the file exactly and C refuses. A file with no section headers refuses on all three in this explicit-output path. Boundary, interior and end-NUL inputs are included in the 36-case comparison. [Name-table controls](section-name-domain-f4028b3.json.gz).
+
+For the unnamed-section warning, the local section symbol has value 0x400200 and initially designates the unnamed PROGBITS at that address. After the path edit, both Lean results retain that association. C warns that it skipped the symbol; after relayout the retained numeric index now selects .dynstr at 0x3ff238. The source and all three outputs still print Hello world under x86 QEMU. A matching process exit alone would miss the section-symbol change. [Source and emitted symbol readings](section-name-domain-f4028b3.json.gz).
+
 ## GNU hash and section dependency query joined on caad499
 
 Production candidate `caad499af441e7108402cb4fdd3e4e5f63b9fea0` combines the GNU hash repair from `84f6a1b` and the section dependency reader from `53212f3` on `7542460`. A fresh Lean 4.29.1 build produced SHA-256 `dfd95689474d265f5007b06530ff4c04e059534a9f1122c11439bb0141350fcb`. The unchanged local suite retains 78 passes, zero failures and a version-relocation skip. All 74 distinct upstream host scripts retain 64 passes, one invalid-ELF failure and nine skips. The two x86 layout assertions remain red. [Case, fixture, tool and guest records](gnu-section-query-caad499.json.gz).
