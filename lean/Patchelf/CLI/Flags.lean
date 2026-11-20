@@ -632,6 +632,7 @@ def storedMode? (src path : ByteArray) (e : ElfFile) (force : Bool) : Option Byt
   guard (!path.isEmpty && !path.data.contains 0)
   let some roles ← (ClassView.pathNameSource src).toOption | none
   if let .ok fixed := ClassView.MappedPathSet.check src roles path force src then return fixed
+  guard ((FileTrailer.split src e).body == src)
   guard ((ResolutionCache.cacheOwner src e).toOption == some none &&
     (roles.view.runtimeCacheNotes src).toOption.any List.isEmpty && (pathProgramReads src e).isEmpty)
   let fitted : Except String ByteArray := do
