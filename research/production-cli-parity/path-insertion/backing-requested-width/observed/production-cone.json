@@ -1,0 +1,126 @@
+{
+  "commit": "7542460b78d13a292866e8bec077e867fa9baf2f",
+  "method": "git ls-tree -r --name-only <commit> lean; git show each .lean blob. Follow local module imports transitively. splitlines counts physical lines and nonempty stripped lines. Count dotted calls excluding View declaration names. Reverse dependencies restricted to Main.",
+  "cones": {
+    "Patchelf.Main": {
+      "modules": 75,
+      "physical": 22838,
+      "nonblank": 20416,
+      "backing": 18,
+      "backingWith": 2
+    },
+    "Patchelf.CLI.Flags": {
+      "modules": 74,
+      "physical": 22769,
+      "nonblank": 20354,
+      "backing": 18,
+      "backingWith": 2
+    },
+    "Patchelf.Elf.NeededReplacement": {
+      "modules": 39,
+      "physical": 16966,
+      "nonblank": 15206,
+      "backing": 10,
+      "backingWith": 2
+    },
+    "Patchelf.Elf.StoredNeeded": {
+      "modules": 6,
+      "physical": 2587,
+      "nonblank": 2293,
+      "backing": 6,
+      "backingWith": 2
+    },
+    "Patchelf.Elf.ClassPathSlot": {
+      "modules": 26,
+      "physical": 7668,
+      "nonblank": 6770,
+      "backing": 17,
+      "backingWith": 1
+    },
+    "Patchelf.Elf.ClassPlacement": {
+      "modules": 4,
+      "physical": 1933,
+      "nonblank": 1728,
+      "backing": 6,
+      "backingWith": 1
+    },
+    "Patchelf.Elf.Ops.ReplacePath": {
+      "modules": 25,
+      "physical": 7524,
+      "nonblank": 6632,
+      "backing": 10,
+      "backingWith": 1
+    }
+  },
+  "calls": {
+    "Patchelf.Elf.ClassDynamicFlags": {
+      "backing": [
+        21
+      ],
+      "backingWith": []
+    },
+    "Patchelf.Elf.ClassPathSlot": {
+      "backing": [
+        32,
+        50,
+        91,
+        92,
+        100,
+        104,
+        124
+      ],
+      "backingWith": []
+    },
+    "Patchelf.Elf.ClassPlacement": {
+      "backing": [
+        42,
+        49,
+        71,
+        74,
+        114,
+        431
+      ],
+      "backingWith": [
+        37
+      ]
+    },
+    "Patchelf.Elf.StoredNeeded": {
+      "backing": [],
+      "backingWith": [
+        282
+      ]
+    },
+    "Patchelf.Elf.VersionDefinitions": {
+      "backing": [
+        80,
+        82,
+        87,
+        90
+      ],
+      "backingWith": []
+    }
+  },
+  "rebuild_if_classplacement_changes": {
+    "Patchelf.CLI": "079ee468d0478cd736191bfd5bd6bd2f7315a00fd5d860375ceeeddc31b30b79",
+    "Patchelf.CLI.FlagArgs": "8032f9af0e5000a17c019056ad43eb4f385f53d757ffd83d92d7f38bc989701d",
+    "Patchelf.CLI.Flags": "21ee159d2e5d9d28b4c53d3ca3052d883e21e43ce75e7e1d2da9579d5b7d5ca2",
+    "Patchelf.CLI.Maps": "1b7c8de003adaed138a8b0aacc6f46866dd9bffb734cfc5c3c603db8be3f1c63",
+    "Patchelf.CLI.OldSections": "34676ba04f78589a887e7ea964e0411ed9178b09421e73765be4445c51ce9569",
+    "Patchelf.CLI.PathRows": "cb5ec80ae7dc77908ce08dc64b6b5dbabfe370d4abf71e253798273e87358981",
+    "Patchelf.CLI.PathSharing": "2f3f1c74506a04bd9863088b7060c1b232a231964370f5651fa12fa51e5e70b4",
+    "Patchelf.Elf.ClassCacheNotes": "c3a265d4a801a16f7f71967928a3ce0d98dac5aa8f517bcfaa880a33d1a222e0",
+    "Patchelf.Elf.ClassDynamicFlags": "14261c018e9b42243b5012dd54a4eeb9ff20ebc6653adc27692cc39203433a09",
+    "Patchelf.Elf.ClassNeeded": "9e687a0cf71b79070994c3baf2235770788780654f6cf0861f8195efa01f21e8",
+    "Patchelf.Elf.ClassPathSlot": "18ac3ac828abf16e7054df54536dda7863361728bd9d409285b2cc1ad42bdbf4",
+    "Patchelf.Elf.ClassPlacement": "59fd9fe2c9c0a10c3d9ab231fe29815832ba46709a74384f8c6717bb3ab59fd3",
+    "Patchelf.Elf.NeededReplacement": "ed0115466d3a5c42382770bbcd30cf7b599e9f799d67965468d6ddb8878885bb",
+    "Patchelf.Elf.Ops.ReplacePath": "1e55bd7ca6c244a92d58c7044a1f903b2193b15ed8920d88e09c6987cbc6435c",
+    "Patchelf.Elf.PathProgramReads": "572f5862b9e4f0099d8ebaea0a90429e67eabf42b4ffe4b38c99161965487e6f",
+    "Patchelf.Elf.ResolutionCache": "1bb4076a1607e9b62f003335581704598aed53d609595f87f1af5e1811c0a37b",
+    "Patchelf.Elf.ResolutionCacheIO": "eb332b0656d176122f326e778524d6a20eb1862dcfb9ba43fce29e05d8a8bac1",
+    "Patchelf.Elf.SectionNeeded": "e408a85554f4e54c945928a10ed390be7c53b9b36286a61cd5034af36aeaf153",
+    "Patchelf.Elf.StoredNeeded": "86e1c2613bebeabc217f0c0bb1d03595be975d92bf7fcbd67ce0ba8b4407f234",
+    "Patchelf.Elf.VersionDefinitions": "1ede355f2fa8270958be70d131cbe50760252ca8f5ebd02e2ec6d20591e2db8e",
+    "Patchelf.Main": "1f9e1fda03b1bdab0d0d674263bffa08c714b69011c4ad1d3f3940316e2dbd11"
+  }
+}

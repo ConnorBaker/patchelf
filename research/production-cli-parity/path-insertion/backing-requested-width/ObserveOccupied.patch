@@ -1,0 +1,11 @@
+--- a/ObserveOccupied.lean
++++ b/ObserveOccupied.lean
+@@ -2 +2 @@
+-import BackingLength
++import NativePublic
+@@ -5,0 +6,5 @@
++
++theorem backing_len {v : View} {bytes : ByteArray} {va n : Nat} {s : Span}
++    (success : v.backing bytes va n = .ok s) : s.len = n := by
++  unfold View.backing View.backingWith Except.map at success
++  split at success <;> cases success <;> rfl

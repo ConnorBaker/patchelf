@@ -1,0 +1,309 @@
+{
+  "readers": "4e3d527b9457f9a8df01f9203d7c468b7409b44e433361657a99bef41de92b7d",
+  "builds": {
+    "old": {
+      "commit": "7542460b78d13a292866e8bec077e867fa9baf2f",
+      "sha256": "b78bc315b10e6023318cb83bf2d8fd9f194f26318669579f7d6602b26b0e2b92"
+    },
+    "new": {
+      "commit": "0a4fd0ebc2ab4ad3f537aa6ef04fba1c8d8689f6",
+      "sha256": "403ea65b55a02ff0daaccb94768827c1cd097e3d62eb5118b1587fab4623dad2"
+    }
+  },
+  "cases": {
+    "edge-absent": {
+      "sha256": "5d9309ab571354d1151db86d0782f6a40a78abd5d35735518126c39aed946afb",
+      "flags": [
+        "--set-rpath",
+        "ff"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.ok { pos := 2688, len := 600 })\n(2704, 0, Except.error \"ambiguous or missing LOAD backing\")\n(2688, 0, Except.ok { pos := 2688, len := 0 })\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.ok { pos := 17148, len := 0 })\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.ok [(false, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54]),\n (false,\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49],\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49]),\n (true,\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49],\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49]),\n (true, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54])]\nExcept.ok [(7, 600), (23, 912)]\n",
+        "read_sha256": "a2a54b0fd479cb0e9f475596d58ba67000db9abef2b403bbc45ae8f22477dc91",
+        "exit": 0,
+        "out": "6c5381d62a1f5fab4ccecb3760d781a7bdd22ee613cfe06d5593ce6acbbebfda",
+        "stderr": "",
+        "sentinel": false
+      }
+    },
+    "edge-double": {
+      "sha256": "0f161f5139d831558735d8b2ccdff9634d41425d3b663638699ba7a161dbd1f8",
+      "flags": [
+        "--set-rpath",
+        "ff"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.error \"ambiguous or missing LOAD backing\")\n(2704, 0, Except.error \"ambiguous or missing LOAD backing\")\n(2688, 0, Except.error \"ambiguous or missing LOAD backing\")\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.ok { pos := 17148, len := 0 })\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.ok [(false, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54]),\n (false,\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49],\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49]),\n (true,\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49],\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49]),\n (true, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54])]\nExcept.error \"ambiguous or missing LOAD backing\"\n",
+        "read_sha256": "7861fb634149224942e502687d7f6c34ebf999d37ff811c66a5b4f376d52bd50",
+        "exit": 1,
+        "out": "7063d049abe07449fc9831e5b9e46a6617d16539bf652a7c4d1dcd9e381d843f",
+        "stderr": "patchelf: op precondition failed: ambiguous or missing LOAD backing\n",
+        "sentinel": true
+      }
+    },
+    "edge-partial": {
+      "sha256": "d38d42ea98a9f09296d21078bc135389f45764c5b8d85ff2f52456932ff5a73d",
+      "flags": [
+        "--set-rpath",
+        "ff"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.error \"partial or zero-fill LOAD backing\")\n(2704, 0, Except.error \"ambiguous or missing LOAD backing\")\n(2688, 0, Except.ok { pos := 2688, len := 0 })\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.ok { pos := 17148, len := 0 })\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.ok [(false, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54]),\n (false,\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49],\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49]),\n (true,\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49],\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49]),\n (true, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54])]\nExcept.error \"partial or zero-fill LOAD backing\"\n",
+        "read_sha256": "f308d5464b514819c883051dceb76d9b04181eb68ad40b2c40c3d68aec8b2b7c",
+        "exit": 1,
+        "out": "7063d049abe07449fc9831e5b9e46a6617d16539bf652a7c4d1dcd9e381d843f",
+        "stderr": "patchelf: op precondition failed: partial or zero-fill LOAD backing\n",
+        "sentinel": true
+      }
+    },
+    "absent-both": {
+      "sha256": "33c938d2747400576e1ac43e37a5eca6f4468dfe1cd746584065997b42a43322",
+      "flags": [
+        "--set-rpath",
+        "ff"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.ok { pos := 2688, len := 600 })\n(2704, 0, Except.ok { pos := 2704, len := 0 })\n(2688, 0, Except.ok { pos := 2688, len := 0 })\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.ok { pos := 17148, len := 0 })\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.ok [(false, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54]),\n (false,\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49],\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49]),\n (true,\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49],\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49]),\n (true, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54])]\nExcept.ok []\n",
+        "read_sha256": "9693ad068d9a6edb192e43da33a5e93251c8e3471a528b568fcd39f585533d8f",
+        "exit": 0,
+        "out": "a82831ddf7423712ae1e62f63d3c47ee4360ebc6f1c4c459b90342097a520ba3",
+        "stderr": "",
+        "sentinel": false
+      }
+    },
+    "complete-terminator": {
+      "sha256": "fd4b7cdea01e261e3626512cac123b372534ec6d1afa41e4669fe3ba0c46d8cf",
+      "flags": [
+        "--set-rpath",
+        "ff"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.ok { pos := 2688, len := 600 })\n(2704, 0, Except.ok { pos := 2704, len := 0 })\n(2688, 0, Except.ok { pos := 2688, len := 0 })\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.ok { pos := 17148, len := 0 })\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.ok [(false, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54]),\n (false,\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49],\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49]),\n (true,\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49],\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49]),\n (true, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54])]\nExcept.ok [(7, 600), (23, 912)]\n",
+        "read_sha256": "6c597de302d35a0fabd86109f46a220e5172bf89e4d0967d2eeadae176862a79",
+        "exit": 0,
+        "out": "c120e5292ea181ff1dc161016a65abf642ac99251c90ec4e8115bedeb05ae252",
+        "stderr": "",
+        "sentinel": false
+      }
+    },
+    "partial-terminator": {
+      "sha256": "bb7bb1fa0e8ed7f38e807a298fc9477e8ab6344afd34ae3ad0b2fe5d1fe13621",
+      "flags": [
+        "--set-rpath",
+        "ff"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.ok { pos := 2688, len := 600 })\n(2704, 0, Except.ok { pos := 2704, len := 0 })\n(2688, 0, Except.ok { pos := 2688, len := 0 })\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.ok { pos := 17148, len := 0 })\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.error \"invalid PT_DYNAMIC file backing\"\nExcept.error \"unterminated dynamic table\"\n",
+        "read_sha256": "d6321a3edd16b4eceb522edd2a6cbe85ca4c30b72890bfaa865ab932b8ab0da1",
+        "exit": 1,
+        "out": "7063d049abe07449fc9831e5b9e46a6617d16539bf652a7c4d1dcd9e381d843f",
+        "stderr": "patchelf: op precondition failed: unterminated dynamic table\n",
+        "sentinel": true
+      }
+    },
+    "split-padding": {
+      "sha256": "5a53c19cea584ea90ccf61ee9166d581fc5f85ec60cb3e633cdaf01b25f14bc3",
+      "flags": [
+        "--set-rpath",
+        "ff"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.ok { pos := 2688, len := 600 })\n(2704, 0, Except.ok { pos := 2704, len := 0 })\n(2688, 0, Except.ok { pos := 2688, len := 0 })\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.ok { pos := 17148, len := 0 })\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.error \"partial or zero-fill LOAD backing\"\nExcept.ok [(7, 600), (23, 912)]\n",
+        "read_sha256": "511f69317c5bc72f621cd6b87fd918ebac24635334f0067354b684244431e234",
+        "exit": 0,
+        "out": "c120e5292ea181ff1dc161016a65abf642ac99251c90ec4e8115bedeb05ae252",
+        "stderr": "",
+        "sentinel": false
+      }
+    },
+    "empty-plt": {
+      "sha256": "49405f6694a4778bce4644ecfaf324530f188cc8ce0a491d3fff80c3831e7dc5",
+      "flags": [
+        "--set-rpath",
+        "ff"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.ok { pos := 2688, len := 600 })\n(2704, 0, Except.ok { pos := 2704, len := 0 })\n(2688, 0, Except.ok { pos := 2688, len := 0 })\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.ok { pos := 17148, len := 0 })\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.ok [(false, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54]),\n (false,\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49],\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49]),\n (true,\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49],\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49]),\n (true, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54])]\nExcept.ok [(7, 600), (23, 0)]\n",
+        "read_sha256": "5b71ca6d22b942927aefdb0ca8670e8f161f1e1aa2a7a58042385ac652dd7948",
+        "exit": 0,
+        "out": "610340f2dc95265f0ecd9ad9bfc42016f32603023e6cb7499728e2f0ae484203",
+        "stderr": "",
+        "sentinel": false
+      }
+    },
+    "dangling-plt": {
+      "sha256": "097b3aeaf5a400a92d35dd03c4cf3cde0ab7a2bd7e7c446c02466b48532b037f",
+      "flags": [
+        "--set-rpath",
+        "ff"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.ok { pos := 2688, len := 600 })\n(2704, 0, Except.ok { pos := 2704, len := 0 })\n(2688, 0, Except.ok { pos := 2688, len := 0 })\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.ok { pos := 17148, len := 0 })\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.ok [(false, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54]),\n (false,\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49],\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49]),\n (true,\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49],\n  #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49]),\n (true, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54])]\nExcept.error \"missing runtime relocation coordinate\"\n",
+        "read_sha256": "94218c2b6d08f0015eb73b8ebc07af84885bd78365fd5b030bd99a65365dcab1",
+        "exit": 1,
+        "out": "7063d049abe07449fc9831e5b9e46a6617d16539bf652a7c4d1dcd9e381d843f",
+        "stderr": "patchelf: missing runtime relocation coordinate\n",
+        "sentinel": true
+      }
+    },
+    "zero-dynamic-extent": {
+      "sha256": "1f2d419c5fbd475a64bbff1f69070d6df1af19dce160564c968c09389d1b90d0",
+      "flags": [
+        "--set-rpath",
+        "ff"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.ok { pos := 2688, len := 600 })\n(2704, 0, Except.ok { pos := 2704, len := 0 })\n(2688, 0, Except.ok { pos := 2688, len := 0 })\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.ok { pos := 17148, len := 0 })\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.error \"unterminated dynamic table\"\nExcept.ok []\n",
+        "read_sha256": "fc69a5c11d952f7129d2da12e4a83e94d2e9a0ecf8b79aa27489316f8eaf507c",
+        "exit": 1,
+        "out": "7063d049abe07449fc9831e5b9e46a6617d16539bf652a7c4d1dcd9e381d843f",
+        "stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+        "sentinel": true
+      }
+    },
+    "original-consumer": {
+      "sha256": "d3612dec65741a157810a39be51e75e02333185651a8e99f11b362dd3b0f1eb1",
+      "flags": [
+        "--replace-needed",
+        "libalpha.so",
+        "alpha.so"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.error \"ambiguous or missing LOAD backing\")\n(2704, 0, Except.error \"ambiguous or missing LOAD backing\")\n(2688, 0, Except.error \"ambiguous or missing LOAD backing\")\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.error \"ambiguous or missing LOAD backing\")\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.ok [(false,\n  #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111],\n  #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111]),\n (false, #[108, 105, 98, 98, 101, 116, 97, 46, 115, 111], #[108, 105, 98, 98, 101, 116, 97, 46, 115, 111]),\n (false, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54]),\n (true, #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111], #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111]),\n (true, #[108, 105, 98, 98, 101, 116, 97, 46, 115, 111], #[108, 105, 98, 98, 101, 116, 97, 46, 115, 111]),\n (true, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54])]\nExcept.ok [(7, 192), (23, 144)]\n",
+        "read_sha256": "23ee717df57fddca1c9f768accacfef8d5e83f23d43818579e4d65297052231d",
+        "exit": 0,
+        "out": "6ed4c4c04d7431bfca0f1ea75ab79e63433cadd649ef16db8caf5719b4444954",
+        "stderr": "",
+        "sentinel": false
+      }
+    },
+    "split-consumer": {
+      "sha256": "345d785492630460430b0d23e023ef6c83540c7a02347bd78c0e8cddcbe9bd35",
+      "flags": [
+        "--replace-needed",
+        "libalpha.so",
+        "alpha.so"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.error \"ambiguous or missing LOAD backing\")\n(2704, 0, Except.error \"ambiguous or missing LOAD backing\")\n(2688, 0, Except.error \"ambiguous or missing LOAD backing\")\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.error \"ambiguous or missing LOAD backing\")\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.ok [(false,\n  #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111],\n  #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111]),\n (false, #[108, 105, 98, 98, 101, 116, 97, 46, 115, 111], #[108, 105, 98, 98, 101, 116, 97, 46, 115, 111]),\n (false, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54]),\n (true, #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111], #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111]),\n (true, #[108, 105, 98, 98, 101, 116, 97, 46, 115, 111], #[108, 105, 98, 98, 101, 116, 97, 46, 115, 111]),\n (true, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54])]\nExcept.ok [(7, 192), (23, 144)]\n",
+        "read_sha256": "23ee717df57fddca1c9f768accacfef8d5e83f23d43818579e4d65297052231d",
+        "exit": 0,
+        "out": "2f31794016931831b08f68f181dd96132056e3b866f64aeadc7e5d705889ab51",
+        "stderr": "",
+        "sentinel": false
+      }
+    },
+    "repeated-needed": {
+      "sha256": "dd681e2c171cdafa07961674ceb2bf385e0234867a054c41d7b003048033ff72",
+      "flags": [
+        "--replace-needed",
+        "libalpha.so",
+        "alpha.so"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.error \"ambiguous or missing LOAD backing\")\n(2704, 0, Except.error \"ambiguous or missing LOAD backing\")\n(2688, 0, Except.error \"ambiguous or missing LOAD backing\")\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.error \"ambiguous or missing LOAD backing\")\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.ok [(false,\n  #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111],\n  #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111]),\n (false, #[108, 105, 98, 98, 101, 116, 97, 46, 115, 111], #[108, 105, 98, 98, 101, 116, 97, 46, 115, 111]),\n (false, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54]),\n (false, #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111], #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111]),\n (true, #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111], #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111]),\n (true, #[108, 105, 98, 98, 101, 116, 97, 46, 115, 111], #[108, 105, 98, 98, 101, 116, 97, 46, 115, 111]),\n (true, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54])]\nExcept.ok [(7, 192), (23, 144)]\n",
+        "read_sha256": "ce08a98895ac4e629731d72142fe314aa327f3643544636a185f43495a43d363",
+        "exit": 0,
+        "out": "66e18a2496a4ba5d5881711d06272617168dbcb6a3f5c6bce9f54d2952a8aa57",
+        "stderr": "",
+        "sentinel": false
+      }
+    },
+    "divergent-consumer": {
+      "sha256": "ff4965e129daca70ee0dbeeeda4f61879ada588d341bf824622a2689c094d684",
+      "flags": [
+        "--replace-needed",
+        "libalpha.so",
+        "alpha.so"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.error \"ambiguous or missing LOAD backing\")\n(2704, 0, Except.error \"ambiguous or missing LOAD backing\")\n(2688, 0, Except.error \"ambiguous or missing LOAD backing\")\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.error \"ambiguous or missing LOAD backing\")\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.ok [(false,\n  #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111],\n  #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111]),\n (false, #[108, 105, 98, 98, 101, 116, 97, 46, 115, 111], #[108, 105, 98, 98, 101, 116, 97, 46, 115, 111]),\n (false, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54]),\n (true, #[108, 105, 98, 97, 108, 112, 104, 97, 46, 115, 111], #[108, 105, 98, 122, 101, 98, 114, 97, 46, 115, 111]),\n (true, #[108, 105, 98, 98, 101, 116, 97, 46, 115, 111], #[108, 105, 98, 98, 101, 116, 97, 46, 115, 111]),\n (true, #[108, 105, 98, 99, 46, 115, 111, 46, 54], #[108, 105, 98, 99, 46, 115, 111, 46, 54])]\nExcept.ok [(7, 192), (23, 144)]\n",
+        "read_sha256": "6e088176ca045af8806c2eb114004d727e6d74b391efb713908cb500b7a9ca7f",
+        "exit": 1,
+        "out": "7063d049abe07449fc9831e5b9e46a6617d16539bf652a7c4d1dcd9e381d843f",
+        "stderr": "patchelf: replacement changes an elected dependency or version requirement\n",
+        "sentinel": true
+      }
+    },
+    "zero-count-consumer": {
+      "sha256": "5b3f76c7209dee07e2d170a0ab03b9ea681fa9afe6c57ae8fe3bd3a4f2afd81e",
+      "flags": [
+        "--replace-needed",
+        "libalpha.so",
+        "alpha.so"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.error \"ambiguous or missing LOAD backing\")\n(2704, 0, Except.error \"ambiguous or missing LOAD backing\")\n(2688, 0, Except.error \"ambiguous or missing LOAD backing\")\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.error \"ambiguous or missing LOAD backing\")\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.error \"inconsistent version need extent\"\nExcept.ok [(7, 192), (23, 144)]\n",
+        "read_sha256": "caa64e15dbe04bce8b5f7c948e87ad2b4f5a35c8a8fe7c578fb73f667a6ab5c1",
+        "exit": 1,
+        "out": "7063d049abe07449fc9831e5b9e46a6617d16539bf652a7c4d1dcd9e381d843f",
+        "stderr": "patchelf: inconsistent version need extent\n",
+        "sentinel": true
+      }
+    },
+    "missing-runtime-strtab": {
+      "sha256": "502c281add8fefee98896f8cb949a5c00110e4696c87cb860ff6a02424f2710c",
+      "flags": [
+        "--replace-needed",
+        "libalpha.so",
+        "alpha.so"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.error \"ambiguous or missing LOAD backing\")\n(2704, 0, Except.error \"ambiguous or missing LOAD backing\")\n(2688, 0, Except.error \"ambiguous or missing LOAD backing\")\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.error \"ambiguous or missing LOAD backing\")\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.error \"missing or duplicate DYNAMIC coordinate\"\nExcept.ok [(7, 192), (23, 144)]\n",
+        "read_sha256": "d8d6c22c9042a11847b702e7ce61a052dbb1141b23750687ee273b5c4e45dc89",
+        "exit": 1,
+        "out": "7063d049abe07449fc9831e5b9e46a6617d16539bf652a7c4d1dcd9e381d843f",
+        "stderr": "patchelf: missing or duplicate DYNAMIC coordinate\n",
+        "sentinel": true
+      }
+    },
+    "duplicate-runtime-strtab": {
+      "sha256": "da22b3ac352c6a6c932a137ba15557d19b26913c3cbba127904ea75d8209753d",
+      "flags": [
+        "--replace-needed",
+        "libalpha.so",
+        "alpha.so"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.error \"ambiguous or missing LOAD backing\")\n(2704, 0, Except.error \"ambiguous or missing LOAD backing\")\n(2688, 0, Except.error \"ambiguous or missing LOAD backing\")\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.error \"ambiguous or missing LOAD backing\")\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.error \"missing or duplicate DYNAMIC coordinate\"\nExcept.ok [(7, 192), (23, 144)]\n",
+        "read_sha256": "d8d6c22c9042a11847b702e7ce61a052dbb1141b23750687ee273b5c4e45dc89",
+        "exit": 1,
+        "out": "7063d049abe07449fc9831e5b9e46a6617d16539bf652a7c4d1dcd9e381d843f",
+        "stderr": "patchelf: missing or duplicate DYNAMIC coordinate\n",
+        "sentinel": true
+      }
+    },
+    "zero-runtime-strtab": {
+      "sha256": "f1292c3b1e860276c6869cd7b442a6a9282054384ba8d33b5b90adab0e9fbd46",
+      "flags": [
+        "--replace-needed",
+        "libalpha.so",
+        "alpha.so"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.error \"ambiguous or missing LOAD backing\")\n(2704, 0, Except.error \"ambiguous or missing LOAD backing\")\n(2688, 0, Except.error \"ambiguous or missing LOAD backing\")\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.error \"ambiguous or missing LOAD backing\")\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.error \"invalid version auxiliary string reference\"\nExcept.ok [(7, 192), (23, 144)]\n",
+        "read_sha256": "7d84b12c2630b8038bb8fab71533656c09d8ca1a8800f662e384f0ea1c8f80ba",
+        "exit": 1,
+        "out": "7063d049abe07449fc9831e5b9e46a6617d16539bf652a7c4d1dcd9e381d843f",
+        "stderr": "patchelf: invalid version auxiliary string reference\n",
+        "sentinel": true
+      }
+    },
+    "empty-dynamic-extent": {
+      "sha256": "895d7c36d6f5655c531f1e9b3d15323566265e03edf32c24d667a82ac9ec6dcc",
+      "flags": [
+        "--replace-needed",
+        "libalpha.so",
+        "alpha.so"
+      ],
+      "matched": {
+        "readers": "(2688, 600, Except.error \"ambiguous or missing LOAD backing\")\n(2704, 0, Except.error \"ambiguous or missing LOAD backing\")\n(2688, 0, Except.error \"ambiguous or missing LOAD backing\")\n(0, 0, Except.ok { pos := 0, len := 0 })\n(17148, 0, Except.error \"ambiguous or missing LOAD backing\")\n(17148, 1, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 0, Except.error \"ambiguous or missing LOAD backing\")\n(4503599627370496, 24, Except.error \"ambiguous or missing LOAD backing\")\nExcept.error \"unterminated dynamic table\"\nExcept.ok []\n",
+        "read_sha256": "ef855d54ee28ed2a73757ac334a8f44755f80856293376082cd770eed3870c99",
+        "exit": 1,
+        "out": "7063d049abe07449fc9831e5b9e46a6617d16539bf652a7c4d1dcd9e381d843f",
+        "stderr": "patchelf: unterminated dynamic table\n",
+        "sentinel": true
+      }
+    }
+  }
+}

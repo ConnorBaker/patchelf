@@ -1,0 +1,23 @@
+--- a/PoolRead.lean
++++ b/PoolRead.lean
+@@ -118,0 +119,2 @@
++  apply congrArg (Except.map _)
++  unfold View.backingOriginWith
+@@ -127,2 +129,2 @@
+-private def contribution (owner : Nat) (span : Span) (i : Nat) (acc : Array Span) :
+-    Except String (ForInStep (Array Span)) :=
++private def contribution (owner : Nat) (span : Nat) (i : Nat) (acc : Array Nat) :
++    Except String (ForInStep (Array Nat)) :=
+@@ -131 +133 @@
+-private theorem gather (xs : List Nat) (owner : Nat) (span : Span) (acc : Array Span) :
++private theorem gather (xs : List Nat) (owner : Nat) (span : Nat) (acc : Array Nat) :
+@@ -169,3 +171,3 @@
+-  have uniq (f : Nat → Array Span → Except String (ForInStep (Array Span)))
+-      (step : ∀ i < v.segments.size, ∀ a, f i a = contribution id span i a) :
+-      forIn [:v.segments.size] #[] f = .ok #[span] := by
++  have uniq (f : Nat → Array Nat → Except String (ForInStep (Array Nat)))
++      (step : ∀ i < v.segments.size, ∀ a, f i a = contribution id span.pos i a) :
++      forIn [:v.segments.size] #[] f = .ok #[span.pos] := by
+@@ -174 +176 @@
+-  unfold View.backing View.backingWith
++  unfold View.backing View.backingWith View.backingOriginWith
