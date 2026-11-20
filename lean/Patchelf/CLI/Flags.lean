@@ -99,12 +99,17 @@ def resolutionCachePageSize (opts : Options) (e : ElfFile) : Nat :=
     if [36902, 50, 8, 20, 21, 183, 191, 258].contains e.header.machine then 65536
     else if [2, 43].contains e.header.machine then 8192 else 4096
 
+/-- Upstream prints the named section minus its last byte via printf("%s").
+    This query is meaningful independently of the kernel's PT_INTERP. -/
+def printInterpreterSection (bytes : ByteArray) : IO Unit :=
+  flagLine (InterpSection.visible (bytes.extract 0 (bytes.size - 1)))
+
 def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
   let e := (← get).parsed.elf
   if a.has "--print-interpreter" then
-    let some bytes := e.interp.bind Run.readInterpPath
+    let some bytes := e.interp
       | throw <| IO.userError "cannot find section '.interp'. The input file is most likely statically linked"
-    flagLine bytes
+    printInterpreterSection bytes
   if a.has "--print-os-abi" then IO.println (flagAbiName e.header.ident.osAbi)
   if let some name := a.value "--set-os-abi" then
     let abi ← flagAbi name
@@ -131,7 +136,7 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
         Patchelf.Elf.programInterpreterDesignates current.bytes ph (Patchelf.Elf.InterpSection.visible path)
     if !path.isEmpty && !already then
       if e.interp.isNone then throw <| IO.userError "cannot find section '.interp'"
-      flagStep (RunResult.bytes <$> interpreterBytes opts (← get).parsed.elf path) (setInterp := some path)
+      flagStep (RunResult.bytes <$> interpreterBytes opts current.bytes current.parsed.elf path) (setInterp := some path)
   let current := (← get).parsed.elf
   -- objcopy --only-keep-debug keeps the name and replaces the section's type
   -- with SHT_NOBITS. Upstream returns before printing even an empty line.
@@ -328,7 +333,9 @@ def classFlags (a : FlagArgs) : Bool :=
 def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
   let v ← IO.ofExcept (ClassView.view input)
   let mut out := input
-  if a.has "--print-interpreter" then flagLine (← IO.ofExcept (v.interpreter out))
+  if a.has "--print-interpreter" then
+    let s ← IO.ofExcept (v.section out ".interp")
+    printInterpreterSection (s.file.bytes out)
   if a.has "--print-os-abi" then IO.println (flagAbiName (OsAbi.ofByte out[7]!))
   if let some name := a.value "--set-os-abi" then
     let abi ← flagAbi name
@@ -365,6 +372,11 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
 def replaceForeignNeeded (a : FlagArgs) (src : ByteArray) : IO ByteArray :=
   if a.replacements.isEmpty then pure src
   else IO.ofExcept (NeededReplacement.foreignReplaceWithSpelling src a.replacements ((a.value "--page-size").bind String.toNat? |>.getD 4096))
+
+/-- Preserve upstream's dependency-then-loader-flag order after a class-aware path edit. -/
+def foreignPathFlags (a : FlagArgs) (src : ByteArray) : IO ByteArray := do
+  let out ← replaceForeignNeeded a src
+  if a.has "--no-default-lib" then IO.ofExcept (ClassView.setNoDefaultLib out) else pure out
 
 /-- The path and dependency stages can each change the mapped NOTE context.
     Check both endpoints before the existing single publication. -/
@@ -491,8 +503,12 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         flagLine (paths.toList.getLast?.getD {})
       if a.has "--print-needed" then
         printNeededLines v input
-    let removed ← if a.replacements.isEmpty || (a.bytesValue "--remove-needed").isSome || a.has "--remove-rpath" then
-      IO.ofExcept (ClassView.removeDynamicStringsBytes input (a.byteStrings "--remove-needed") (a.has "--remove-rpath"))
+    let libs := a.byteStrings "--remove-needed"
+    let paths := a.has "--remove-rpath"
+    let removed ← if ClassView.linuxMips32 input && a.replacements.isEmpty && (a.bytesValue "--add-needed").isNone &&
+        (!libs.isEmpty || paths) then IO.ofExcept (ClassView.removeMipsOrPrimary input libs paths)
+      else if a.replacements.isEmpty || (a.bytesValue "--remove-needed").isSome || a.has "--remove-rpath" then
+      IO.ofExcept (ClassView.removeDynamicStringsBytes input libs paths)
       else pure input
     let replaced ← replaceForeignNeeded a removed
     let out ← IO.ofExcept (ClassView.addDynamicNeededBytes replaced (a.byteStrings "--add-needed")
@@ -512,7 +528,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
               throw <| IO.userError s!"validate: {e.message}"
           return ← publishFlagFile a opts path input bytes
   if (a.replacements.isEmpty || foreign) && a.renames.isEmpty &&
-      a.flags.all (fun key => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections",
+      a.flags.all (fun key => (foreign && key == "--no-default-lib") || ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections",
         "--shrink-rpath"].contains key) &&
       a.values.all (fun (key,_) => (foreign && key == "--add-rpath") || ["--set-rpath","--set-interpreter","--output","--page-size",
         "--allowed-rpath-prefixes"].contains key) then
@@ -542,7 +558,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
               IO.ofExcept (ClassView.assignRolePaths fresh source goals opts.forceRpath freshLayers)
           let finalGoal := expected.map fun rows => rows.map fun (k,val) =>
             (k,if k == 1 then (a.replacements.reverse.lookup val).getD val else val)
-          return ← publishPathOrNeeded a opts path input (← replaceForeignNeeded a edited) (some finalGoal)
+          return ← publishPathOrNeeded a opts path input (← foreignPathFlags a edited) (some finalGoal)
       let refs ← IO.ofExcept (v.dynamicStrings input)
       let last := fun (tag : Nat) => (refs.filter (fun (k,_) => k == tag)).back?.map Prod.snd
       let old := (last 29).orElse (fun _ => last 15)
@@ -560,7 +576,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
           throw <| IO.userError "cache invalidation required"
         let ip := (a.bytesValue "--set-interpreter").getD ByteArray.empty
         let out ← if ip.isEmpty then pure input else IO.ofExcept (v.setInterpreter input ip)
-        return ← publishPathOrNeeded a opts path input (← replaceForeignNeeded a out)
+        return ← publishPathOrNeeded a opts path input (← foreignPathFlags a out)
     if let some requested := request then
       if foreign || !a.has "--shrink-rpath" then
         let result := ClassView.setClassPath input requested opts.forceRpath
@@ -571,7 +587,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
           if foreign || ((parse input).isOk && (validateBytes out).isOk &&
               (out == input || (ClassView.view input >>= (·.runtimeCacheNotes input)).toOption.any List.isEmpty)) then
             Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
-            return ← publishPathOrNeeded a opts path input (← replaceForeignNeeded a out)
+            return ← publishPathOrNeeded a opts path input (← foreignPathFlags a out)
         | .error why => if foreign then throw <| IO.userError why
   let fixedOnly := (a.bytesValue "--set-interpreter").isNone && !a.has "--set-execstack" && !a.has "--clear-execstack"
   if classFlags a && (foreign || (fixedOnly && !a.has "--no-default-lib")) then

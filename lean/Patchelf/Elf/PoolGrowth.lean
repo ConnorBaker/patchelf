@@ -165,11 +165,31 @@ def placedAddress (before after : ElfFile) (r : DynEntry) : DynEntry := Id.run d
   if old.addr == target.addr then return r
   return {r with value := (target.addr.val + (addr-old.addr.val)).toUInt64}
 
-/-- Realize an edit while its source section-to-segment associations are available. -/
+/-- Choose a readable program table for an edit with a known section-growth mask. -/
+def encodeWithTable (pageSize? : Option Nat) (e : ElfFile) (growth : Option (Array Bool))
+    (sync : ElfFile → ElfFile := fun f => syncDtAddrTagsInFile f) : ByteArray :=
+  let input := syncDtStrszInFile e
+  let prepare := fun shared => prepLayoutForEncodeWith pageSize? input growth sync shared
+  let compact := prepare false
+  -- Retain a successful compact table and its permissions before considering
+  -- additional physical padding to accommodate an image-base loader.
+  let table := if compact.header.phoff == input.header.phoff then compact else Id.run do
+    let align := max (pageSize?.getD 0) (maxPtLoadAlign input.phdrs)
+    let some base := relocatedTableBase? input align (currentFileEnd input) (maxPtLoadVaddrEnd input.phdrs)
+      | return compact
+    let pos := compact.header.phoff.val
+    let stop := pos + compact.phdrs.size * Layout.phdrSize
+    if compact.phdrs.any (fun h => h.type == Layout.PhType.PT_LOAD && h.flags &&& 4 != 0 &&
+        h.vaddr.val == base + h.offset.val && h.offset.val ≤ pos && stop ≤ h.offset.val + h.filesz.val)
+      then return compact
+    return prepare true
+  encodeBody table
+
+/-- Realize a dynamic-string edit with the original section-to-segment associations. -/
 def encodeEditWith (pageSize? : Option Nat) (before edited : ElfFile) (source : Option ByteArray := none) : ByteArray :=
   let placed := (PoolGrowth.extend? before edited).getD edited
   let placed := (source.bind (coverDynamicGrowth? · before placed)).getD placed
-  encodeWith pageSize? placed (lostMappings before placed)
+  encodeWithTable pageSize? placed (lostMappings before placed)
     (fun target => syncDtAddrTagsInFile target (placedAddress before target))
 
 end Patchelf.Elf

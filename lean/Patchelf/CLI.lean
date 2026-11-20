@@ -435,8 +435,10 @@ def ProgramEditSource.step (src : ProgramEditSource) (out : ByteArray) (pathEdit
     (nextIndex : Option (Nat → Except String Nat) := none) (setInterp : Option ByteArray := none) :
     Except CliError ProgramEditSource := do
   if out == src.bytes && setInterp.isNone then return src
-  let sourceReads := if setInterp.isSome then
-    src.poolReads.filter (fun read => match read.role with | .interpreter _ => false | _ => true)
+  let sourceReads := if let some path := setInterp then
+    (src.poolReads.filter (fun read => match read.role with | .interpreter _ => false | _ => true)) ++
+      (Patchelf.Elf.interpreterProgramReads src.bytes src.parsed.elf path).filter
+        (fun r => !src.poolReads.any (·.index == r.index))
     else src.poolReads
   let reads ← match nextIndex with
     | none => pure sourceReads
@@ -444,7 +446,9 @@ def ProgramEditSource.step (src : ProgramEditSource) (out : ByteArray) (pathEdit
       return {read with index := ← (index read.index).mapError .opPreconditionFailed}
   let target ← (parse out).mapError .parseFailed
   let requireUsable := pathEdit || poolView src.parsed.elf != poolView target.elf
-  let bytes ← (restorePathProgramReadsIn reads target.elf out requireUsable).mapError .opPreconditionFailed
+  let storage := if setInterp.isSome && src.poolReads.isEmpty then ".interp"
+    else if setInterp.isSome || src.interpreter.isSome then ".interp or .dynstr" else ".dynstr"
+  let bytes ← (restorePathProgramReadsIn reads target.elf out requireUsable storage).mapError .opPreconditionFailed
   if pathEdit then
     (Patchelf.Elf.ClassView.retainRuntimeRelocations src.bytes bytes).mapError .opPreconditionFailed
   let parsed ← if bytes == out then pure target else (parse bytes).mapError .parseFailed
@@ -732,16 +736,16 @@ def runRemoveSoname : Parsed → IO UInt32 :=
 
 /-- Bind every PT_INTERP selected by the typed operation to the actual .interp
     section. This also handles a source segment extending past that section. -/
-def interpreterBytes (opts : Options) (e : ElfFile) (path : ByteArray) : Except CliError ByteArray := do
+def interpreterBytes (opts : Options) (input : ByteArray) (e : ElfFile) (path : ByteArray) : Except CliError ByteArray := do
   let tv ← (Patchelf.Elf.Adapter.ofElfFile e).mapError fun err => Run.badPrecondition "setInterpreter" (reprStr err)
   let target := Patchelf.Elf.Adapter.applyInterp e (Patchelf.Elf.setInterpreterBytes tv path).interp
   let phdrs := Patchelf.Elf.updatePhdrsAfterMove target.phdrs none 0 0 target.interpIdx none target.sections
-  return Patchelf.Elf.encodeWith opts.pageSize {target with phdrs}
+  return Patchelf.Elf.encodeWithTable opts.pageSize {target with phdrs} (Patchelf.Elf.interpreterMove input e path)
 
 def runSetInterpreter (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure do
     let path := p.positionalArg! "path" |>.as! String
-    let out ← interpreterBytes opts pe.elf path.toUTF8
+    let out ← interpreterBytes opts input pe.elf path.toUTF8
     return .bytes (← (ProgramEditSource.ofInput input pe).step out (setInterp := some path.toUTF8)).bytes
 
 def runAddDebugTag : Parsed → IO UInt32 :=

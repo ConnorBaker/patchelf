@@ -102,8 +102,7 @@ theorem mapped_page_dvd (phdrs : Array ProgramHeader) (divides : page ∣ bound)
 new program table. These depend on the observed old table in either ELF class. -/
 def sourceCoordinates (source target : Array ProgramHeader) (oldOff oldEnd : Nat)
     (pageSize? : Option Nat) : Option (Nat × Nat × UInt32) := do
-  let first ← target.find? (fun h => h.type == PhType.PT_LOAD)
-  guard (first.offset.val == 0 && target.all (fun h => h.type != PhType.PT_LOAD || first.vaddr.val ≤ h.vaddr.val))
+  let base ← programImageBase? target
   -- Newer kernels elect the covering LOAD; older linux-user computes its
   -- AT_PHDR from the file's image base. A shared coordinate serves both.
   let #[oldOwner] := source.filter (fun h => h.type == PhType.PT_LOAD &&
@@ -113,14 +112,14 @@ def sourceCoordinates (source target : Array ProgramHeader) (oldOff oldEnd : Nat
   guard (oldOwner.flags == 4 || oldOwner.flags == 5 || oldOwner.flags == 6)
   let requested := max 4096 (max (pageSize?.getD 0) (maxPtLoadAlign source))
   let page := sourcePageBound source (2 ^ Nat.log2 requested)
-  guard (4096 ≤ page && first.vaddr.val % page == 0)
+  guard (4096 ≤ page && base % page == 0)
   let oldAddr := oldOwner.vaddr.val + (oldOff - oldOwner.offset.val)
   let oldAddrEnd := oldAddr + (oldEnd - oldOff)
   guard (accessStable source oldOwner.flags page oldAddr oldAddrEnd)
   guard (source.all (fun h => pageDisjoint page oldAddr oldAddrEnd h ||
     (h.flags == oldOwner.flags && h.filesz.val != 0 &&
       h.vaddr.val + oldOff == oldAddr + h.offset.val && oldEnd ≤ h.offset.val+h.filesz.val)))
-  return (first.vaddr.val, page, oldOwner.flags)
+  return (base, page, oldOwner.flags)
 
 def findPlacement (before : ElfFile) (pageSize? : Option Nat) (e : ElfFile) : Option { p : Placement // admissible e p } := do
   guard (e.header.phoff != before.header.phoff || e.phdrs.size != before.phdrs.size)

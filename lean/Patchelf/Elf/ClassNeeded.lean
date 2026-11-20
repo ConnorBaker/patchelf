@@ -36,11 +36,12 @@ def RemovalSource.assignments (source : RemovalSource) (input : ByteArray) : Exc
   for t in source.tables do words := words ++ (← DynamicRows.assignments input source.view.format t)
   return words
 
-def RemovalSource.protected (source : RemovalSource) : List Span :=
-  let v := source.view
+def View.compactionReads (v : View) (dyn : Section) : List Span :=
   [v.ehdr,v.pht,v.sht] ++
-    (v.sections.toList.filter (fun s => s != source.linked && s.kind != 8)).map (·.file) ++
+    (v.sections.toList.filter (fun s => s != dyn && s.kind != 8)).map (·.file) ++
     (v.segments.toList.filter (fun p => p.kind != 1 && p.kind != 2 && p.kind != 0x6474e552)).map (·.file)
+
+def RemovalSource.protected (source : RemovalSource) := source.view.compactionReads source.linked
 
 def RemovalSource.compact (source : RemovalSource) (input : ByteArray) : Except String ByteArray := do
   let words ← source.assignments input
@@ -93,6 +94,16 @@ theorem removePaths_absent (sourceRead : removalSource input = .ok source)
 def keptDynamicStrings (names : List ByteArray) (paths : Bool) (refs : Array (Nat × ByteArray)) :=
   refs.filter fun (tag,text) => !(tag == 1 && names.contains text || paths && (tag == 15 || tag == 29))
 
+/-- Interpret each row against the consuming role's original string pool. -/
+def neededAssignments (input : ByteArray) (f : Format) (role : DynamicStringRole)
+    (names : List ByteArray) (paths : Bool) : Except String StoredNeeded.Words := do
+  let table : StringTable := ⟨role.pool.bytes input⟩
+  DynamicRows.assignments input f ⟨role.table,role.rows⟩ fun (tag,value) => do
+    if tag == 1 then
+      let some name := table.lookup value | throw "invalid NEEDED name"
+      return !names.contains name
+    return !(paths && (tag == 15 || tag == 29))
+
 structure NeededRemovalPlan (input : ByteArray) where
   source : View
   selected : view input = .ok source
@@ -108,12 +119,7 @@ def planNeededRemoval (input : ByteArray) (names : List ByteArray) (paths : Bool
   let refs ← v.dynamicStrings input
   need ((← runtimeStrings v input) == refs) "source runtime string meanings differ"
   let rows ← v.format.rows input dyn.file
-  let table : StringTable := ⟨pool.file.bytes input⟩
-  let words ← DynamicRows.assignments input v.format ⟨dyn.file,rows⟩ fun (tag,value) => do
-    if tag == 1 then
-      let some name := table.lookup value | throw "invalid NEEDED name"
-      return !names.contains name
-    return !(paths && (tag == 15 || tag == 29))
+  let words ← neededAssignments input v.format ⟨dyn.file,rows,pool.file⟩ names paths
   return ⟨v,selected,refs,words⟩
 
 /-- Stable compaction uses the same source-copy rows and residual NULL as path removal. -/
