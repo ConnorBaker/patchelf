@@ -1,0 +1,55 @@
+{
+  "editor": "28cb0ca5fd6a68f67b38cd331443615b4d7b774a1bdf6afa513061404d9a5fb4",
+  "cases": {
+    "conflict": {
+      "input": "a39e477b1dd151ee007ab297c99ab9d9560ee7f2cf9d18d27054bb4919ef3b8e",
+      "status": 0,
+      "stderr": "",
+      "sentinel": false,
+      "target": "d41e822e86c1c9882f9350ee21572502b436a33b7e316711d4b838777d8d1cce",
+      "start": 512,
+      "size": 4,
+      "outputSize": 712,
+      "retained": 105
+    },
+    "zero-conflict": {
+      "input": "6f19dda8a3838ba37b4303e520183982d72230fdffa359671b8c356889f45405",
+      "status": 0,
+      "stderr": "",
+      "sentinel": false,
+      "target": "936203a5eb52fb3c660420ec78f17818401f429a6e8772c6daf4c7a318930f3d",
+      "start": 512,
+      "size": 5,
+      "outputSize": 712,
+      "retained": 0
+    },
+    "equal": {
+      "input": "6f19dda8a3838ba37b4303e520183982d72230fdffa359671b8c356889f45405",
+      "status": 0,
+      "stderr": "",
+      "sentinel": false,
+      "target": "459d2c534974150066ffcb72c8e70aa98f76d091ad627a4cec4cccf62c833ea9",
+      "start": 288,
+      "size": 4,
+      "outputSize": 512,
+      "retained": 0
+    },
+    "adjacent": {
+      "input": "6c72b4c5c3a82338b34fa157e371f38010ffcd6db23e61281ea3c314d2e5e3c3",
+      "status": 0,
+      "stderr": "",
+      "sentinel": false,
+      "target": "7d78c616bcd6eb25f54e8b1c98b738d5b26bd48115c7b8b6db683ba578f29f3b",
+      "start": 288,
+      "size": 4,
+      "outputSize": 512,
+      "retained": 0
+    },
+    "empty-load": {
+      "input": "f3eef11bcd9b60cbbec0e8c1dbd40fad1f50ed93fd1291c7fe757f27e83176b0",
+      "status": 1,
+      "stderr": "patchelf: interpreter overlaps another ELF record\n",
+      "sentinel": true
+    }
+  }
+}

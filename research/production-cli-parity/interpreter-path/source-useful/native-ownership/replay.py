@@ -22,7 +22,7 @@ out.mkdir()
 def git(directory, *opts):
     return subprocess.check_output(["git", "-C", directory, *opts])
 prod_id = git(prod, "rev-parse", "HEAD").decode().strip()
-assert prod_id in {"e133987c39a2f373a86eb082dd47fa7f87285bd6","4632802d23449d8d78ab61face66d1e077da5ae4"}
+assert prod_id in {"e133987c39a2f373a86eb082dd47fa7f87285bd6","4632802d23449d8d78ab61face66d1e077da5ae4","9796eb3df7ea874e93b056363d0a923040bc7790"}
 assert not git(prod, "status", "--porcelain", "--untracked-files=no")
 research = Path(git(here, "rev-parse", "--show-toplevel").decode().strip())
 def old(dest, path):
@@ -36,6 +36,8 @@ for name in ("InterpUseful","Qualify"):
     subprocess.run(["patch","--batch", name+".lean",str(here/(name+".patch"))],cwd=out,check=True)
 for name in ("Placement","Necessary","CompactCase"):
     shutil.copy(here/(name+".lean"),out)
+if prod_id.startswith("9796eb3d"):
+    subprocess.run(["patch","--batch","Placement.lean",str(here/"979-Placement.patch")],cwd=out,check=True)
 lake = prod / "lean/.lake"
 env = dict(os.environ, PATH=str(sdk / "bin") + os.pathsep + os.environ["PATH"],
            LEAN_PATH=os.pathsep.join(map(str,(out,lake/"build/lib/lean",lake/"packages/Cli/.lake/build/lib/lean"))))

@@ -23,3 +23,5 @@ python3 validity.py --source "$source" --editor "$editor" --out "$validity"
 ```
 
 Root independently rebuilt all ten modules against the exact 4632802d production imports and replayed Publish, Placement and Necessary with the kernel. The ordinary foreign source qualification admitted the i386 input at offset 404, extent 19, with a visible pathname ending in byte FF.
+
+On 9796eb3d the typed setter calls encodeWithTable. The earlier encodeWith theorem fails on precisely that difference. The recompiled placement theorem names the new production choice. Fitting public success and the necessity law recheck as stated. All compact commands and staged reads reproduce, including both rehomes at 512. The independent nonoverlap discriminator still refuses only the edited .gnu_debuglink source. [Exact theorem change](979-Placement.patch) · [Proof results](979-strict.log) · [Five public commands](compact-979.json) · [Native validation pair](validity-979.json).
