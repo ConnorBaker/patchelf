@@ -581,11 +581,17 @@ def requirePathPool (input : ByteArray) (e : ElfFile) : Except CliError Unit := 
   unless linked do throw (Run.badPrecondition "replace path" "linked string-pool ownership differs")
   throw (Run.badPrecondition "replace path" "runtime and section string-pool ownership differ")
 
+/-- These dynamic row values express loader policy directly. Markers retain
+    their full wire values too, so a consumer of the raw declarations sees
+    the same ordered occurrences. No value in this family indexes a string. -/
+def dynamicPolicyRow (tag : Nat) : Bool :=
+  [16,22,24,30,0x6ffffffb].contains tag
+
 /-- A pathless DSO can start with a zero-byte pool in either declaration. On
     this profile the only dynamic symbol is STN_UNDEF, no hash bucket can reach
     another symbol, and no other linked or runtime row can acquire a spelling. -/
 def firstPathMeaning (bs : ByteArray) (requested : Option (Nat × ByteArray)) :
-    Except String Unit := do
+    Except String (Array (Nat × Nat)) := do
   let v ← Elf.ClassView.view bs
   let f := v.format
   let need := Elf.ClassView.need
@@ -602,8 +608,9 @@ def firstPathMeaning (bs : ByteArray) (requested : Option (Nat × ByteArray)) :
   let rows ← f.rows bs dyn.file
   let refs ← v.dynamicStrings bs
   need (refs == requested.toList.toArray && checkedPool (pool.file.bytes bs)) "unexpected linked path"
-  need (rows.all (fun row => [4,5,6,10,11,0x6ffffef5].contains row.1 ||
-      requested.any (fun req => row.1 == req.1))) "possible first path consumer"
+  let policy := rows.filter fun row =>
+    !([4,5,6,10,11,0x6ffffef5].contains row.1 || requested.any (fun req => row.1 == req.1))
+  need (policy.all (fun row => dynamicPolicyRow row.1)) "possible first path consumer"
   let coord := fun tag => Elf.ClassView.dynamicValue rows tag "first path coordinate" "missing first path coordinate"
   need ((← coord 5) == pool.addr && (← coord 6) == sym.addr && (← coord 11) == f.symbol.size &&
     sym.file.len == f.symbol.size && sym.file.within bs.size && (sym.file.bytes bs).data.all (· == 0))
@@ -622,13 +629,16 @@ def firstPathMeaning (bs : ByteArray) (requested : Option (Nat × ByteArray)) :
       need ((← coord tag) == hash) "ambiguous first path lookup table"
       let read : Nat → Except String ByteArray := fun n => do return (← v.runtimeOrigin (some layers) bs hash n).bytes bs
       let header ← read (if tag == 4 then 8 else 16)
+      need (tag == 4 || decide (f.read header 8 4).isPowerOfTwo) "invalid GNU hash bloom count"
       Elf.ClassView.emptySymbolHash f tag (fun i => f.read header i 4) read
+  return policy
 
 def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (path : ByteArray) :
     Except CliError RunResult := do
   let first := e.dynstr.any (·.bytes.isEmpty) ||
     (e.dynamic.getD #[]).any (fun row => row.tag == .strsz && row.value == 0)
-  if first then (firstPathMeaning input none).mapError .opPreconditionFailed else requirePathPool input e
+  let retained ← if first then some <$> (firstPathMeaning input none).mapError .opPreconditionFailed
+    else do requirePathPool input e; pure none
   let paths := (e.dynamic.getD #[]).filter (·.isRpathish)
   let already := paths.size == 1 && paths[0]?.any fun row =>
     row.tag == (if opts.forceRpath then .rpath else .runpath) &&
@@ -637,9 +647,10 @@ def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (pat
   let result ← withVersionPath input e fun definitions =>
     runDynOp (source := some input) opts "setRpath" e fun tv h =>
       Patchelf.Elf.replacePathBytes input e tv opts.forceRpath path h definitions
-  if first then
+  if let some source := retained then
     let .bytes out := result | throw (.opPreconditionFailed "missing first path output")
-    (firstPathMeaning out (some (if opts.forceRpath then 15 else 29,path))).mapError .opPreconditionFailed
+    let target ← (firstPathMeaning out (some (if opts.forceRpath then 15 else 29,path))).mapError .opPreconditionFailed
+    unless source == target do throw (.opPreconditionFailed "first path changed retained dynamic policy")
   return result
 
 def replacePathRows (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
