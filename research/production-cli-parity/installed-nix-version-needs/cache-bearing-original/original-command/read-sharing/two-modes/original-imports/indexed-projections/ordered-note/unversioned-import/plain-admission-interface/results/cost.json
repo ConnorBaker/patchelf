@@ -1,0 +1,44 @@
+{
+  "roots": [
+    "OriginalAdmission",
+    "OriginalRoles"
+  ],
+  "modules": 380,
+  "physical": 50571,
+  "edges": 794,
+  "new": {
+    "CrossCompatible": {
+      "direct": {
+        "CrossAcquire": "4d63d6da7c69286d5cd5099598386957988344e8feb11545bd9b717a2fab25c9"
+      },
+      "olean": "6714b22023fdb4ab4891148d7f2f449cab9f6d2f0b5bf59d999178890fa262dc",
+      "source": "5d03f8ef1cafbc9fe38dd4cf5d8aeba95ea006cf4330bf51c02b2bbaf32365e4",
+      "physical": 209
+    },
+    "SourcePairWitness": {
+      "direct": {
+        "CacheModeQualified": "ed4d58f1e1da5d4f05b62260f9d68017a8cb6ce5ba4bc2ed54807ca6abbde0df"
+      },
+      "olean": "c0230613540136bd9e5e381575fb0ae21afc0c9521c9d7abbbba7a1822b52c7c",
+      "source": "92733783a5c9865431d0e5fcb931b87e55ae4de97aa6143ce94106e323e1b310",
+      "physical": 42
+    },
+    "OriginalRoles": {
+      "direct": {
+        "SourcePairWitness": "c0230613540136bd9e5e381575fb0ae21afc0c9521c9d7abbbba7a1822b52c7c",
+        "CrossCompatible": "6714b22023fdb4ab4891148d7f2f449cab9f6d2f0b5bf59d999178890fa262dc"
+      },
+      "olean": "0329f1fc7a0837a209361a6e980d5befd211172e27471021e4ef383507323e79",
+      "source": "f0aa0d37b931334113969a23cb17bc8b5bf33651b838ac19c48a2d00e4280a33",
+      "physical": 10
+    },
+    "OriginalAdmission": {
+      "direct": {
+        "CacheModeQualified": "ed4d58f1e1da5d4f05b62260f9d68017a8cb6ce5ba4bc2ed54807ca6abbde0df"
+      },
+      "olean": "77fb35e27fc80e38c2a9b04e3b584d7bda64cb9759196a9639c8356bdf7028ec",
+      "source": "38415222ec5cf86f3085995164b9e93df41207ef6682065b259a8a3bda4fff44",
+      "physical": 49
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# Original-input public SET admission interface
+
+This separate proof-only source layer consumes the actual frozen 378-module public graph. It carries the original cache/fit write schedule and derives the unchanged literal public constructor's exact result when the chosen role and version resource producers succeed. The result bytes equal the existing emitter applied to that schedule. There is no second path editor.
+
+`SourcePairWitness.before_from_pair` proves the actual `sourceBefore` success from an independently constructed cache-erasure source pair. This covers the historical cross-origin refusal as well as its usual successful branch. `fromIndependentPair` uses the actual scheduled-role selector and requires matching ordered VERNEED keys and their absence for this sufficient family. `OriginalRoles.deriveRoles` uses the repaired zero-length symbol reader from the cross-origin experiment. The unchanged public constructor can still choose its original fallback, but the independent applicability proof does not qualify by comparing all its projected intermediate meanings.
+
+`OriginalAdmission.proveOriginal` enrolls the source computation and each subsequent public source resource. A supplied version-resource producer returns a proof at the real direct version bind. The independent specialization must derive that proof from source resources. Passing a callback which checks the final version output would establish only successful-result soundness. Upon admission the original schedule, the public command equation and its certified output interpretation are all available. A failed theorem qualifier is distinct from a native command refusal.
+
+The new files in this packet contribute 101 physical lines. The prior 209-line comparison-only `CrossCompatible` implementation supplies the callable repaired source witness in the same kernel environment as the frozen public graph. Its underlying replacement changes the cross reader by ten lines; the additive adapter is charged in the proof-only cone. The absent-version resource specialization and its own source evidence are separate. The 378-module command and its six controls remain immutable in the sibling `plain-public` packet.
+
+Use `python3 replay.py --repo "$REPO" --lib "$PLAIN_BUILD/lib" --sdk "$SDK" --out "$ADMISSION"` after the prior 378-module replay.
+
+The union of the two proof roots has 380 modules, 50,571 physical lines and 794 direct project import edges. Against the 376-module public constructor this adds the four proof-only modules and 310 physical lines before the independent version-gate producer. A fresh four-module replay and both proof-root kernel checks passed.
