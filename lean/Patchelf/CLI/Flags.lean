@@ -293,7 +293,12 @@ def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
         if let .ok groups := ClassView.roleNotes out then
           if ((ClassView.NoteFrame.byUse groups).check placed).isOk then return placed
     return out
-  IO.ofExcept (ClassView.retainMipsRoles input published)
+  let removal := (a.has "--remove-rpath" || (a.bytesValue "--remove-needed").isSome) &&
+    !(a.has "--shrink-rpath") && a.replacements.isEmpty && a.renames.isEmpty &&
+    ["--set-rpath","--add-rpath","--set-soname","--add-needed"].all (fun k => (a.bytesValue k).isNone)
+  let action := if removal then some (ClassView.keptDynamicStrings (a.byteStrings "--remove-needed")
+    (a.has "--remove-rpath")) else none
+  IO.ofExcept (ClassView.retainMipsRoles input published action)
   publishFlagFile a opts path input published roleGoal
   if input != out && (a.pathValue "--set-rpath").isSome then
     if let some idx := keptUnnamedSymbol? input out then

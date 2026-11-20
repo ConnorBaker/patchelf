@@ -89,6 +89,10 @@ theorem removePaths_absent (sourceRead : removalSource input = .ok source)
     removePaths input = .ok input := by
   simp [removePaths,sourceRead,absent,Bind.bind,Except.bind,pure,Except.pure]
 
+/-- Ordered dynamic string observations after removing the selected names and path tags. -/
+def keptDynamicStrings (names : List ByteArray) (paths : Bool) (refs : Array (Nat × ByteArray)) :=
+  refs.filter fun (tag,text) => !(tag == 1 && names.contains text || paths && (tag == 15 || tag == 29))
+
 /-- Stable source-row compaction. MIPS_RLD_MAP_REL denotes a displacement
     from its own runtime slot; moving that slot preserves its referent. -/
 def removeDynamicStringsBytes (input : ByteArray) (libs : List ByteArray) (paths : Bool := false) :
@@ -125,8 +129,7 @@ def removeDynamicStringsBytes (input : ByteArray) (libs : List ByteArray) (paths
   let tail := ByteArray.mk (Array.replicate ((rows.size-keep)*f.dynamic.size) 0)
   out := tail.copySlice 0 out (dyn.file.pos+(keep+1)*f.dynamic.size) tail.size
   let target ← view out
-  let expected := refs.filter fun (tag,text) =>
-    !(tag == 1 && names.contains text || paths && (tag == 15 || tag == 29))
+  let expected := keptDynamicStrings names paths refs
   need ((← target.dynamicStrings out) == expected && (← runtimeStrings target out) == expected)
     "NEEDED removal readback differs"
   return out
