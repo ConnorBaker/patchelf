@@ -337,7 +337,8 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
           (a.has "--no-clobber-old-sections")
         match result with
         | .ok out =>
-          if foreign || ((parse input).isOk && (validateBytes out).isOk) then
+          if foreign || ((parse input).isOk && (validateBytes out).isOk &&
+              (out == input || (ClassView.view input >>= (·.runtimeCacheNotes input)).toOption.any List.isEmpty)) then
             Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
             return ← publishPathOrNeeded a opts path input (← replaceForeignNeeded a out)
         | .error why => if foreign then throw <| IO.userError why
