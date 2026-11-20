@@ -1,0 +1,219 @@
+--- ed20/ForeignProfile.lean
++++ final5a/ForeignProfile.lean
+@@ -0,0 +1,51 @@
++import Patchelf.Elf.MipsRuntime
++
++namespace Patchelf.Research.NeededPublic
++open Elf ClassView
++
++def NonMips (src : ByteArray) : Prop :=
++  let f := Format.mk false (src[5]? == some 2)
++  f.field src f.header 0 .machine ≠ 8
++
++theorem identify_msb (identified : identify src = .ok f) :
++    f.msb = (src[5]? == some 2) := by
++  simp only [identify,Bind.bind,Except.bind,pure,Except.pure] at identified
++  split at identified <;> try contradiction
++  split at identified <;> try contradiction
++  split at identified <;> try contradiction
++  split at identified <;> try contradiction
++  cases identified
++  simp_all
++
++theorem nonMips_of_i386 {v : View} (identified : identify src = .ok v.format)
++    (profile : v.linuxI386 src = true) : NonMips src := by
++  have bits := profile
++  simp only [View.linuxI386,Bool.and_eq_true] at bits
++  have narrow : v.format.wide = false := by simpa using bits.1.1.1
++  have little : v.format.msb = false := by simpa using bits.1.1.2
++  have machine : v.format.field src v.format.header 0 .machine = 3 := by simpa using bits.1.2
++  have order := identify_msb identified
++  dsimp only [NonMips]
++  have form : Format.mk false (src[5]? == some 2) = v.format := by
++    cases fmt : v.format with
++    | mk wide msb => simp_all
++  rw [form,machine]
++  decide
++
++theorem retain_nonMips (source : NonMips src) (dst : ByteArray) (action) :
++    retainMipsRoles src dst action = .ok () := by
++  have no : ((Format.mk false (src[5]? == some 2)).field src
++        (Format.mk false (src[5]? == some 2)).header 0 .machine == 8) = false := by
++    simpa only [beq_eq_false_iff_ne] using source
++  simp [retainMipsRoles,no,Bind.bind,Except.bind,pure,Except.pure]
++
++theorem i386_of_pages {v : View} (pages : v.i386Pages src = some layers) :
++    v.linuxI386 src = true := by
++  cases h : v.linuxI386 src with
++  | false =>
++    simp [View.i386Pages,h,guard] at pages
++    change (none : Option (List LoadPages)) = some layers at pages
++    cases pages
++  | true => rfl
++
++end Patchelf.Research.NeededPublic
+--- ed20/ProjectFile.lean
++++ final5a/ProjectFile.lean
+@@ -1,4 +1,5 @@
+ import OriginalOwner
++import ForeignProfile
+ import RoleSymbolProjection
+ import ProjectObjects
+ open Patchelf.Elf Patchelf.Elf.ClassView Patchelf.Elf.StoredNeeded
+@@ -26,6 +27,7 @@
+   target : MappedRequirements.Source
+   elected : MappedRequirements.elect (emit src ws) = .ok (some target)
+   retained : retainRuntimeRelocations src (emit src ws) = .ok ()
++  nonMips : Patchelf.Research.NeededPublic.NonMips src
+ 
+ def projectFile (src : ByteArray) (ws : Words) (pairs : List Names) (o : Owner src) :
+     Except String (ProjectedFile src ws) := do
+@@ -45,6 +47,8 @@
+   let ⟨kept⟩ ← needProof ((sf == v.format && Operands.tables old == Operands.tables new) = true ∧
+     Operands.aligned old new = true) "different relocation operands"
+   have target := elect_of_two same.1 pages origins l.after objects data a.read b.read
+-  return ⟨_,target,Operands.retain oldReads (relocation_roles same.1 pages origins a.reloc b.reloc) kept.1 kept.2⟩
++  return ⟨_,target,Operands.retain oldReads (relocation_roles same.1 pages origins a.reloc b.reloc) kept.1 kept.2,
++    Patchelf.Research.NeededPublic.nonMips_of_i386 (shape.1 ▸ hf)
++      (Patchelf.Research.NeededPublic.i386_of_pages o.pages)⟩
+ 
+ end VersionWord.Joint
+--- ed20/OccurrenceSource.lean
++++ final5a/OccurrenceSource.lean
+@@ -13,6 +13,7 @@
+   linked : Effect src (emit src words) pairs
+   observed : Joined src words s pairs
+   operands : retainForeignOperands src (emit src words) = .ok ()
++  nonMips : Patchelf.Research.NeededPublic.NonMips src
+ 
+ def realize (src : ByteArray) (pairs : List Names) (o : Owner src) (original : Observation)
+     (initial : interpret src = .ok original) : Except String (Fitted src pairs o.source original) := do
+@@ -36,6 +37,6 @@
+     have chk : checkObservation true (owners.map (StoredNeeded.action pairs),aux) (emit src ws) = .ok () := by
+       simp [checkObservation,new,Bind.bind,Except.bind,pure,Except.pure]
+     simp [replaceStoredOccurrences,solves plan,chk,finishWith,joined.check,operands,ws,Bind.bind,Except.bind,pure,Except.pure]
+-  return ⟨ws,run,effect,joined,operands⟩
++  return ⟨ws,run,effect,joined,operands,a.nonMips⟩
+ end VersionWord.Joint
+ #print axioms VersionWord.Joint.realize
+--- ed20/ForeignFile.lean
++++ final5a/ForeignFile.lean
+@@ -1,5 +1,6 @@
+ import ForeignArgs
+ import ForeignCache
++import ForeignProfile
+ set_option linter.unusedSimpArgs false
+ 
+ namespace Patchelf.Research.NeededPublic
+@@ -17,7 +18,8 @@
+     (cs ds : List ClassView.Span)
+     (cache : (noRuntimeCache src.size).run src = .ok ((),cs))
+     (fresh : (noRuntimeCache out.size).run out = .ok ((),ds))
+-    (keep : NeededReplacement.retainForeignOperands src out = .ok ()) :
++    (keep : NeededReplacement.retainForeignOperands src out = .ok ())
++    (nonMips : NonMips src) :
+     publishPathOrNeeded (args old new u z dest) (options dest dbg) "input.elf" src out =
+       writeOutput ⟨dest⟩ out := by
+   have left {α β : Type} (x : α) (k : α → IO β) : (pure x >>= k : IO β) = k x := rfl
+@@ -27,7 +29,8 @@
+       FlagArgs.has,FlagArgs.value,List.lookup,left]
+   have publish : publishPathFile (args old new u z dest) (options dest dbg) "input.elf" src out =
+         writeOutput ⟨dest⟩ out := by
+-    simp [publishPathFile,base,show (args old new u z dest).pathValue "--set-rpath" = none from rfl,unitEnd,Id.run,show (pure out : Id ByteArray) = out from rfl]
++    have mips := retain_nonMips nonMips out (none)
++    simp [publishPathFile,base,mips,IO.ofExcept,left,show (args old new u z dest).pathValue "--set-rpath" = none from rfl,show (args old new u z dest).replacements.isEmpty = false from rfl,unitEnd,Id.run,show (pure out : Id ByteArray) = out from rfl]
+   by_cases c : (((src[4]? == some 1 || src[5]? == some 2) && src != out) = true)
+   all_goals
+     simp only [publishPathOrNeeded,c,↓reduceIte, List.forIn_cons,List.forIn_nil,cache,fresh,IO.ofExcept,
+@@ -47,7 +50,7 @@
+   have fast : ((src[4]? == some 1 || src[5]? == some 2) && a.renames.isEmpty &&
+       a.flags.all (fun k => ["--debug","--no-sort","--no-clobber-old-sections","--remove-rpath","--print-needed","--print-rpath"].contains k) &&
+       a.values.all (fun x => ["--add-needed","--remove-needed","--output","--page-size"].contains x.1) &&
+-      (!a.replacements.isEmpty || (a.value "--add-needed").isSome || (a.value "--remove-needed").isSome || a.has "--remove-rpath")) = true := by
++      (!a.replacements.isEmpty || (a.bytesValue "--add-needed").isSome || (a.bytesValue "--remove-needed").isSome || a.has "--remove-rpath")) = true := by
+     rw [foreign]; rfl
+   have readBind (k : ByteArray → IO Unit) : (IO.FS.readBinFile "input.elf" >>= k) w = k src w' := by
+     change EST.bind (IO.FS.readBinFile _) k w = _
+@@ -66,16 +69,16 @@
+   simp only [noRemove,noSoname,Bool.false_eq_true,↓reduceIte,left]
+   rw [if_pos fast]
+   rw [if_neg (show ¬ ((args old new u z dest).has "--print-needed" || (args old new u z dest).has "--print-rpath") = true from (by decide : false ≠ true))]
+-  rw [if_neg (show ¬ ((args old new u z dest).replacements.isEmpty || ((args old new u z dest).value "--remove-needed").isSome ||
++  rw [if_neg (show ¬ ((args old new u z dest).replacements.isEmpty || ((args old new u z dest).bytesValue "--remove-needed").isSome ||
+     (args old new u z dest).has "--remove-rpath") = true from (by decide : false ≠ true))]
+   have replaced : replaceForeignNeeded (args old new u z dest) src = pure out := by
+     simp only [replaceForeignNeeded,show (args old new u z dest).replacements = (replacements old new u z) from rfl,
+       show (replacements old new u z).isEmpty = false from rfl, show (args old new u z dest).value "--page-size" = none from rfl,Option.bind_none,
+       Option.getD_none,Bool.false_eq_true,↓reduceIte,run,IO.ofExcept]
+-  simp only [left,replaced,show (args old new u z dest).strings "--add-needed" = [] from by simp [args,FlagArgs.strings],
++  simp only [left,replaced,show (args old new u z dest).byteStrings "--add-needed" = [] from by simp [args,FlagArgs.byteStrings],
+     show (options dest dbg).pageSize.getD 4096 = 4096 from rfl,
+     show (args old new u z dest).has "--no-clobber-old-sections" = false from rfl,
+-    show ClassView.addDynamicNeeded out [] 4096 false = .ok out from by simp [ClassView.addDynamicNeeded,pure,Except.pure,Bind.bind,Except.bind],
++    show ClassView.addDynamicNeededBytes out [] 4096 false = .ok out from by simp [ClassView.addDynamicNeededBytes,ClassView.nameSet,pure,Except.pure,Bind.bind,Except.bind],
+     show IO.ofExcept (Except.ok out) = (pure out : IO ByteArray) from rfl,
+     published]
+   change (action >>= pure) w' = _
+@@ -88,8 +91,9 @@
+     (run : NeededReplacement.foreignReplaceWithSpelling src (replacements old new u z) 4096 = .ok out)
+     (cache : (noRuntimeCache src.size).run src = .ok ((),cs))
+     (fresh : (noRuntimeCache out.size).run out = .ok ((),ds))
+-    (keep : NeededReplacement.retainForeignOperands src out = .ok ()) :
++    (keep : NeededReplacement.retainForeignOperands src out = .ok ())
++    (nonMips : NonMips src) :
+     flagFile (args old new u z dest) (options dest dbg) "input.elf" w = writeOutput ⟨dest⟩ out w' :=
+-  foreign_file_then _ _ _ _ _ _ _ _ _ _ _ read foreign run (publish_foreign _ _ _ _ _ _ _ _ _ _ cache fresh keep)
++  foreign_file_then _ _ _ _ _ _ _ _ _ _ _ read foreign run (publish_foreign _ _ _ _ _ _ _ _ _ _ cache fresh keep nonMips)
+ 
+ end Patchelf.Research.NeededPublic
+--- ed20/ForeignMain.lean
++++ final5a/ForeignMain.lean
+@@ -14,7 +14,8 @@
+     (foreign : (src[4]? == some 1 || src[5]? == some 2) = true)
+     (run : NeededReplacement.foreignReplaceWithSpelling src (replacements x y u v) 4096 = .ok out)
+     (cache : (noRuntimeCache src.size).run src = .ok ((),ss)) (dst : (noRuntimeCache out.size).run out = .ok ((),ds))
+-    (keep : NeededReplacement.retainForeignOperands src out = .ok ()) :
++    (keep : NeededReplacement.retainForeignOperands src out = .ok ())
++    (nonMips : NonMips src) :
+     main (argv old new c d dest) initial = command dest out entered := by
+   have dispatch : main (argv old new c d dest) = runFlags (argv old new c d dest) true := by
+     simp only [argv,main,literal_dash,Bool.not_true,Bool.false_and,Bool.false_eq_true,↓reduceIte]
+@@ -33,7 +34,7 @@
+     simp only [EST.bind,fourth]
+     rfl
+   apply command_at old new c d dest x y u v src _ initial entered parsedAt named reached
+-  exact fun dbg w w' read => foreign_file_at x y u v dest dbg src _ ss ds _ _ read foreign run cache dst keep
++  exact fun dbg w w' read => foreign_file_at x y u v dest dbg src _ ss ds _ _ read foreign run cache dst keep nonMips
+ 
+ end Patchelf.Research.NeededPublic
+ #print axioms Patchelf.Research.NeededPublic.foreign_output_at
+--- ed20/Swap.lean
++++ final5a/Swap.lean
+@@ -21,7 +21,8 @@
+     (foreign : (src[4]? == some 1 || src[5]? == some 2) = true)
+     (run : NeededReplacement.foreignReplaceWithSpelling src swap 4096 = .ok dst)
+     (cache : (noRuntimeCache src.size).run src = .ok ((),ss)) (fresh : (noRuntimeCache dst.size).run dst = .ok ((),ds))
+-    (keep : NeededReplacement.retainForeignOperands src dst = .ok ()) :
++    (keep : NeededReplacement.retainForeignOperands src dst = .ok ())
++    (nonMips : NonMips src) :
+     main ["--replace-needed","libchoice.so","other.so","--replace-needed","other.so","libchoice.so",
+       "--output","published.elf","input.elf"] w = command "published.elf" dst w := by
+   apply foreign_output_at _ _ _ _ _ "libchoice.so".toUTF8 "other.so".toUTF8 "other.so".toUTF8 "libchoice.so".toUTF8 src dst w w w w w ss ds
+@@ -37,5 +38,6 @@
+   · exact cache
+   · exact fresh
+   · exact keep
++  · exact nonMips
+ end Patchelf.Research.NeededPublic
+ #print axioms Patchelf.Research.NeededPublic.literal_swap_output
+--- ed20/Public136.lean
++++ final5a/Public136.lean
+@@ -30,7 +30,7 @@
+       obtain ⟨after,target,equal⟩ := agrees_of_check checked
+       rw [MappedRequirements.source_action] at equal
+       exact ⟨o.source,after,obs,out,o.elected,h,chosen,target,equal,meaning,operands,
+-        fun w reached => literal_swap_output sp _ _ _ _ w reached valid.2 chosen prior.original finalCache operands⟩⟩
++        fun w reached => literal_swap_output sp _ _ _ _ w reached valid.2 chosen prior.original finalCache operands f.nonMips⟩⟩
+   | _ => throw "expected two effective original dependency names"
+ 
+ theorem source_public (source : (qualify src).isOk) : CommandEffect src := by
