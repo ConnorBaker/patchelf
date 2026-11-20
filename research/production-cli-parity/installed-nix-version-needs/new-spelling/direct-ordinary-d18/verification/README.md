@@ -15,3 +15,5 @@ python3 verification/replay.py --sdk "$SDK" --product "$D18_LEAN" --out "$NEW_DI
 With a verified research prefix, `--imports "$IMPORTS" --rebuild D18FittingRun` reuses the hash-checked lower modules and rebuilds the selected module and its dependents. The final replay used this bounded mode.
 
 An initial staging attempt copied a primary artifact without its private facets. Lean refused to load it. The repaired stage copied all available facets before elaborating its dependents. Several 9e proofs also required source changes for the indexed version-reader interface. The proof-only intermediate with a second slot traversal and the old normalized-file parser trial are outside the final literal caller's closure.
+
+Root subsequently replayed the clean-build mode against the bound d18 product. All 114 research modules including the witness driver compiled from the archived sources in a fresh research import directory. The verifier checked 226 modules including the driver and the kernel checked `D18FittingRun`. The 225-module source total above is the public proof without that driver.
