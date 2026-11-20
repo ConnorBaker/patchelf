@@ -4,7 +4,7 @@
 
 The command replaces `libchoice.so` with `other.so` and `other.so` with `libchoice.so`, using original-source names. Applicability remains the bounded original two-effective-key Linux i386 profile and its ownership, spelling, footprint, cache and reader resources. This is neither arbitrary NEEDED replacement nor an unconditional IO/loader theorem.
 
-Final production adds the actual MIPS retention gate. `ForeignProfile.lean` derives its non-MIPS branch from the already required i386 source profile; erased proof fields carry this fact through `ProjectedFile`/`Fitted`. **No qualifier test or production source was added.** Other proof adaptations follow the actual raw-byte flag dispatcher and empty add-needed implementation. `source.patch` gives the complete difference from the exact original research sources; internal proof-record constructors gained erased fields.
+Final production adds the actual MIPS retention gate. `ForeignProfile.lean` derives its non-MIPS branch from the already required i386 source profile; erased proof fields carry this fact through `ProjectedFile`/`Fitted`. **No qualifier test or production source was added.** Other proof adaptations follow the actual raw-byte flag dispatcher and empty add-needed implementation. `source.patch.gz` gives the complete difference from the exact original research sources; internal proof-record constructors gained erased fields.
 
 The six actual final-binary commands match the original f233 receipt exactly: four accepted guest controls return 35 before and 88 after; two refusals preserve the pre-existing destination sentinel. Source hashes and all accepted output hashes are pinned in `baseline.json` and `native-results.json`. These are six targeted controls, not another whole suite.
 
