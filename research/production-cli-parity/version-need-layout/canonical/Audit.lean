@@ -1,0 +1,19 @@
+import NeedAdapter
+#print axioms Patchelf.Research.NeedCanonical.elected_raw
+#print axioms Patchelf.Research.NeedCanonical.read_after_apply
+#print axioms Patchelf.Research.NeedCanonical.replacement
+#print axioms Patchelf.Research.NeedCanonical.writeArray_pack
+#print axioms Patchelf.Research.NeedCanonical.materialized_links
+#print axioms Patchelf.Research.NeedCanonical.auxBytes_size
+#print axioms Patchelf.Research.NeedCanonical.readAux
+#print axioms Patchelf.Research.NeedCanonical.aux_meaning
+#print axioms Patchelf.Research.NeedCanonical.map_materialize
+#print axioms Patchelf.Research.NeedCanonical.decode_payload
+#print axioms Patchelf.Research.NeedCanonical.decode_section
+#print axioms Patchelf.Research.NeedCanonical.layout_meaning
+#print axioms Patchelf.Research.NeedRecord.aux_window
+#print axioms Patchelf.Research.NeedRecord.aux_at
+#print axioms Patchelf.Research.NeedRecord.header_at
+#print axioms Patchelf.Elf.Decode.decodeChain_mapOn
+#print axioms Patchelf.Elf.Decode.decodeChain_of_list
+#print axioms Patchelf.Elf.Decode.decodeChain_packed
