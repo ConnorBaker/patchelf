@@ -232,6 +232,10 @@ def retainsDynamicSizeBytes (src out : ByteArray) (before edited : ElfFile) : Bo
 end
 
 open Patchelf.Elf in
+def pathNoteProgram (p : ProgramHeader) : Bool :=
+  p.type == Layout.PhType.PT_NOTE || p.type.raw == 0x6474e553
+
+open Patchelf.Elf in
 /-- Make room for the extra program row at the original table. Sections sharing
     an eclipsed NOTE owner must retain their relative positions in the moved group. -/
 def preparePathTable (pageSize? : Option Nat) (e edited : ElfFile) : Except String ElfFile := do
@@ -243,7 +247,7 @@ def preparePathTable (pageSize? : Option Nat) (e edited : ElfFile) : Except Stri
   let stop := start+size
   let collides := fun (p n : Nat) => n != 0 && p < stop && start < p+n
   let noteOwners := e.phdrs.filter fun p =>
-    p.type == Layout.PhType.PT_NOTE && collides p.offset.val p.filesz.val
+    pathNoteProgram p && collides p.offset.val p.filesz.val
   let owns := fun (p : ProgramHeader) (s : Section) => s.encodedSize != 0 &&
     p.offset.val ≤ s.offset.val && s.offset.val+s.encodedSize ≤ p.offset.val+p.filesz.val
   for (sec,i) in e.sections.zipIdx do
@@ -261,7 +265,7 @@ def preparePathTable (pageSize? : Option Nat) (e edited : ElfFile) : Except Stri
         if p.filesz.val != 0 && p.offset.val < sec.offset.val+sec.encodedSize &&
             sec.offset.val < p.offset.val+p.filesz.val && p.type != Layout.PhType.PT_LOAD then
           unless (some i == e.interpIdx && p.type == Layout.PhType.PT_INTERP) ||
-              (noteOwners.contains p && owns p sec && p.paddr.val == p.vaddr.val &&
+              (pathNoteProgram p && owns p sec && p.paddr.val == p.vaddr.val &&
                 p.vaddr.val + sec.offset.val == sec.addr.val + p.offset.val) do
             throw "additional program owner of a moved section"
   unless e.phdrs.any (fun p => p.type == Layout.PhType.PT_LOAD && p.flags &&& 4 != 0 &&
@@ -281,7 +285,7 @@ def preparePathTable (pageSize? : Option Nat) (e edited : ElfFile) : Except Stri
         throw "additional moved section"
   let table := retargetPtPhdr grown.phdrs start phdr.vaddr.val size
   let table ← table.mapM fun p => do
-    if p.type != Layout.PhType.PT_NOTE || !collides p.offset.val p.filesz.val then return p
+    if !pathNoteProgram p || !(e.sections.zipIdx.any fun (s,i) => owns p s && growth[i]?.getD false) then return p
     let some (_,i) := e.sections.zipIdx.find? (fun (s,_) => owns p s && s.offset == p.offset)
       | throw "missing NOTE start"
     let some first := grown.sections[i]? | throw "missing new NOTE"
@@ -302,7 +306,7 @@ def pathProgramPayloads (src : ByteArray) (e : ElfFile) :
     Except String (Array (UInt32 × UInt32 × ByteArray)) := do
   let mut values := #[]
   for p in e.phdrs do
-    if p.type == Layout.PhType.PT_NOTE || p.type == Layout.PhType.PT_INTERP ||
+    if pathNoteProgram p || p.type == Layout.PhType.PT_INTERP ||
         p.type == Layout.PhType.PT_GNU_EH_FRAME then
       let stop := p.offset.val + p.filesz.val
       if stop > src.size then throw "unbacked program payload"
