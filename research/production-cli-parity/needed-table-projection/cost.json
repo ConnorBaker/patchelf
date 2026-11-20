@@ -25,9 +25,9 @@
   },
   "scripts": {
     "build_probe.py": {
-      "physical": 21,
-      "nonblank": 21,
-      "sha256": "4a7c6425664555b81853e6f58acf3026e50ae20f705d16985f5f309de84d1c0c"
+      "physical": 30,
+      "nonblank": 29,
+      "sha256": "926d7589ca1ff38bdce4f6ac7b23447f6e5611ffdf293bbd1ee9b52d08a3f38b"
     },
     "compare_cli.py": {
       "physical": 74,
@@ -43,5 +43,20 @@
   "results": {
     "cli-results.json": "a1e4f998327896965af1695d1b375514609c2fadc534e7a4f92ef2fccdb865d6",
     "selector-results.json": "4c8607b6a97937623ac17576187f85e50c8a71f7524ec0765b43260aabdeef2a"
-  }
+  },
+  "audit_driver": {
+    "physical": 12,
+    "nonblank": 12,
+    "sha256": "7b0813d58edaa2e37bbd60f3777e09ffd29f69108150bc87cf45be9320768b81"
+  },
+  "checked_declarations": {
+    "CheckTables": 21,
+    "TableProjection": 23
+  },
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "owner_log_sha256": "38fe43c86ff1d9e6eead876508d75ee876a24e95610c275266a29a0971e63bdb"
 }
