@@ -1,0 +1,70 @@
+{
+  "prior128": {
+    "changed": {
+      "normalB-1540-input-program-short-remove": {
+        "old": [
+          0,
+          "",
+          ""
+        ],
+        "new": [
+          1,
+          "",
+          "patchelf: unterminated dynamic table"
+        ]
+      },
+      "normalB-1540-output-program-short-remove": {
+        "old": [
+          1,
+          "",
+          "patchelf: op precondition failed: unterminated dynamic table"
+        ],
+        "new": [
+          1,
+          "",
+          "patchelf: unterminated dynamic table"
+        ]
+      },
+      "normalB-1540-output-split-equal-remove": {
+        "old": [
+          1,
+          "",
+          "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section"
+        ],
+        "new": [
+          1,
+          "",
+          "patchelf: path removal differs in an elected dynamic role"
+        ]
+      },
+      "normalB-1540-output-split-different-remove": {
+        "old": [
+          1,
+          "",
+          "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section"
+        ],
+        "new": [
+          1,
+          "",
+          "patchelf: path removal differs in an elected dynamic role"
+        ]
+      }
+    },
+    "successful": 94
+  },
+  "apt34Identical": true,
+  "proofs": {
+    "ObserveLaw.lean": "70c4c3d6965ddce7bd4b0ba73d35e19b9a5fe7ba24c0b8611fadcabbcbaf9f6e",
+    "GeneratedPrefix.lean": "02e61cc7cd037a9481007c2061819db5e10a975755612c4663cdb3edd8f4e582",
+    "PreviousStop.lean": "3b1f4ef3d1cc3c2e304d9aea7e8cbb94b8c7973a0df3b6ca57fda3ebde187824",
+    "RuntimeStopProof.olean": "74226e7d6dbc97d4c971de1a5ede7137d54f30d44fa607f6ec903dac7cb4d1b3",
+    "RuntimeStopProof.lean": "4c73fbd1d924c4e1eabee3981c85b8681f4f93c6b51f1bda585d81dfa5cbb8a3",
+    "DirectStop.olean": "e3a5e7e688be2e2393156933f9ddae689ae74086907ab01a8b4e328b6b8465db",
+    "FinalUseful.olean": "712ec6906e75f74092c8d4a979146dacc99d939e7c66870139603f17690e2a6e",
+    "GeneratedPrefix.olean": "c215d64eac8a0d618d5c34d74b06f6883991fe1385df6fcdb63e6a3849c989f0",
+    "ObserveLaw.olean": "6283b94e9a73e0cf98f2f590c9e90c86ad30eb90f15504e60a1c62065bf09669",
+    "PreviousStop.olean": "6ac6c67cc163f4d9a38f8bc0b3b2dcb8f7a71addf6c6003ec7a2df4a7d191a4e",
+    "DirectStop.lean": "a4421abe17af1be4586e37b547b3664fab7edd06531fe0969cb65495b85987db",
+    "FinalUseful.lean": "d957848024f54ea30399918a82a9527d0b0e367c1503ba6c308ddb9bcc20e04f"
+  }
+}
