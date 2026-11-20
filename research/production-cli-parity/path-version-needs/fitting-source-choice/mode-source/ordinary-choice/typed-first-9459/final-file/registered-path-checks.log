@@ -1,0 +1,5 @@
+("9459-plain.so", Except.ok ())
+("9459-env.so", Except.ok ())
+("9459-flag.so", Except.ok ())
+("608-plain.so", Except.ok ())
+("upstream-plain.so", Except.error "requested path or retained symbol/string meaning changed")
