@@ -1,0 +1,56 @@
+{
+  "source": "045951fd5e87fd81087bad1cd6b4f956e8784273eb07f4b0136555966992f138",
+  "old": "ff6e69782f73746f72652f73626934686c366138686a6c667a73726a33796a6a63726736703472763077642d68656c6c6f2d706f776572706336342d756e6b6e6f776e2d6c696e75782d6d75736c2d322e31302f6c696236343a2f6e69782f73746f72652f73626934686c366138686a6c667a73726a33796a6a63726736703472763077642d68656c6c6f2d706f776572706336342d756e6b6e6f776e2d6c696e75782d6d75736c2d322e31302f6c6962",
+  "rows": [
+    {
+      "kind": "previous",
+      "binary": "08539ca464aacf35003927577cf6defc141af08de4a06ddaa04c8c000ee37afa",
+      "action": "--add-rpath",
+      "rc": 1,
+      "reason": "patchelf: path replacement requires allocation"
+    },
+    {
+      "kind": "previous",
+      "binary": "08539ca464aacf35003927577cf6defc141af08de4a06ddaa04c8c000ee37afa",
+      "action": "--set-rpath",
+      "rc": 1,
+      "reason": "patchelf: path replacement requires allocation"
+    },
+    {
+      "kind": "candidate",
+      "binary": "b914c954d89892a8a350300bec7a19a973765b3d3bc23bf7d82e27cc00f20ded",
+      "action": "--add-rpath",
+      "rc": 0,
+      "output": "9b097198d585f1dd050a5aabed60a68cefe41b92d5f5fa2682246388ee6c7938",
+      "old_complete": 2,
+      "new_complete": 1
+    },
+    {
+      "kind": "candidate",
+      "binary": "b914c954d89892a8a350300bec7a19a973765b3d3bc23bf7d82e27cc00f20ded",
+      "action": "--set-rpath",
+      "rc": 0,
+      "output": "9b097198d585f1dd050a5aabed60a68cefe41b92d5f5fa2682246388ee6c7938",
+      "old_complete": 2,
+      "new_complete": 1
+    },
+    {
+      "kind": "upstream",
+      "binary": "8fe26348404fa4c861580c5c1deae7cf6e28b873f126b70a3103c204c1b97c3d",
+      "action": "--add-rpath",
+      "rc": 0,
+      "output": "56c347da6602f20bdc53561bed5e84f2f69e3413ef04b7f0fe54c3162c56c872",
+      "old_complete": 0,
+      "new_complete": 1
+    },
+    {
+      "kind": "upstream",
+      "binary": "8fe26348404fa4c861580c5c1deae7cf6e28b873f126b70a3103c204c1b97c3d",
+      "action": "--set-rpath",
+      "rc": 0,
+      "output": "56c347da6602f20bdc53561bed5e84f2f69e3413ef04b7f0fe54c3162c56c872",
+      "old_complete": 0,
+      "new_complete": 1
+    }
+  ]
+}
