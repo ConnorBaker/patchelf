@@ -183,19 +183,26 @@ def Format.checkSpare (f : Format) (source : ByteArray) (table : Span) (index : 
     row index .value == 0 && row (index+1) .tag == 0 && row (index+1) .value == 0)
     "missing spare dynamic row"
 
+def appendedPath (refs : Array (Nat × ByteArray)) (tag : Nat) (text : ByteArray) : Bool :=
+  match refs.filter (fun (t,_) => t == 15 || t == 29) with
+  | #[(oldTag,old)] => oldTag == tag && text.extract 0 (old.size+1) == old.push 58
+  | _ => false
+
 /-- Insert a dynamic string reference using a spare DYNAMIC row and a mapped
     extension of its source string pool's LOAD. Original pool indices and
     contents survive, including suffix aliases. Rehomed section symbols
     follow their owning section. An interpreter may share this allocation. -/
 def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prepend : Bool)
-    (interpreter : Option ByteArray) (pageSize : Nat) (keepOld : Bool) : Except String ByteArray := do
+    (interpreter : Option ByteArray) (pageSize : Nat) (keepOld : Bool) (replacePath : Bool := false) : Except String ByteArray := do
   let v ← view input
   let f := v.format
   let dyn ← v.section input ".dynamic"
   let pool ← v.section input ".dynstr"
   let ds ← uniqueIndex v.sections (· == pool) "dynamic string pool"
   let refs ← v.dynamicStrings input
-  if tag != 1 then
+  if replacePath then
+    need (!prepend && appendedPath refs tag text) "allocating replacement requires an appended path component"
+  else if tag != 1 then
     need (!refs.any (fun (key,_) => key == 15 || key == 29)) "search path already present"
   need (!(v.section input ".note.nixos.ldcache").isOk) "cached input requires cache invalidation"
   if text.isEmpty && tag != 1 then
@@ -267,6 +274,9 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   need (virt+extra ≤ 256^f.word) "extended LOAD exceeds ELF address space"
   let page := max 1 pageSize
   let (advance,patched) ← makeRoom v input target area page
+  if replacePath then
+    need (advance == 0 && !v.sections.any (fun s => s.kind == 8 && virtualArea.overlaps ⟨s.addr,s.file.len⟩))
+      "appended pool requires unowned backing"
   target := patched
   for i in [:v.segments.size] do
     let p := prog i
@@ -284,7 +294,11 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   let row := fun i => f.field input f.dynamic (base i)
   let ids := (Array.range count).takeWhile (fun i => row i .tag != 0)
   let stop := ids.size
-  f.checkSpare input dyn.file stop
+  let insertionRow ← if replacePath then
+    uniqueIndex ids (fun i => row i .tag == tag) "source path row"
+  else do
+    f.checkSpare input dyn.file stop
+    pure (if prepend then 0 else stop)
   let strtab ← uniqueIndex ids (fun i => row i .tag == 5) "DT_STRTAB"
   let strsz ← uniqueIndex ids (fun i => row i .tag == 10) "DT_STRSZ"
   need (row strtab .value == pool.addr && row strsz .value == pool.file.len)
@@ -309,8 +323,8 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   let moved := fun i => base (i + if prepend then 1 else 0)
   target ← f.put target f.dynamic (moved strtab) .value addr
   target ← f.put target f.dynamic (moved strsz) .value payload.size
-  target ← f.put target f.dynamic (base (if prepend then 0 else stop)) .tag tag
-  target ← f.put target f.dynamic (base (if prepend then 0 else stop)) .value pool.file.len
+  target ← f.put target f.dynamic (base insertionRow) .tag tag
+  target ← f.put target f.dynamic (base insertionRow) .value pool.file.len
   target ← transportOwners v input target moves
   if advance != 0 then
     target := target.extract 0 cut ++ ByteArray.mk (Array.replicate advance 0) ++ target.extract cut target.size
@@ -319,7 +333,9 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   target ← repairMipsRldMap v input checked target
   let fresh ← checked.dynamicStrings target
   let value ← requestedCString target (pos + pool.file.len) text
-  need (fresh == (if prepend then #[(tag,value)] ++ refs else refs.push (tag,value)) && (← runtimeStrings checked target) == fresh)
+  let expected := if replacePath then refs.map (fun (t,b) => (t,if t == tag then value else b))
+                  else if prepend then #[(tag,value)] ++ refs else refs.push (tag,value)
+  need (fresh == expected && (← runtimeStrings checked target) == fresh)
     "dynamic readback differs"
   for i in [:v.segments.size] do
     let some old := v.segments[i]? | throw "source segment"

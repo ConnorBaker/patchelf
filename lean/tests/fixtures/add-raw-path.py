@@ -71,8 +71,7 @@ with tempfile.TemporaryDirectory() as root:
     run(tool, "add-rpath", "extra", out)
     assert paths(out) == [(29, old+b":extra")]
 
-    # The class writer can insert a missing path. A growing occupied foreign
-    # slot is outside its allocation profile and must leave the input intact.
+    # A new occurrence and an append to an existing foreign path both retain raw bytes.
     foreign = repo/"tests/no-rpath-prebuild/no-rpath-s390"
     for exe in tools:
         run(exe, "--add-rpath", "here", "--output", out, foreign)
@@ -83,10 +82,12 @@ with tempfile.TemporaryDirectory() as root:
     data[data.index(original)] = 255
     modified = Path("foreign-raw")
     modified.write_bytes(data)
-    out.unlink()
-    refused = run(tool, "--add-rpath", "tail", "--output", out, modified, check=False)
-    assert refused.returncode and b"path replacement requires allocation" in refused.stderr, refused.stderr
-    assert not out.exists() and modified.read_bytes() == data
-    if oracle.is_file():
-        run(oracle, "--add-rpath", "tail", "--output", out, modified)
+    for exe in tools:
+        run(exe, "--add-rpath", "tail", "--output", out, modified)
         assert paths(out) == [(29,b"\xff"+original[1:]+b":tail")]
+        assert modified.read_bytes() == data
+    # Preserve old character and terminator addresses for other consumers.
+    run(tool, "--add-rpath", "tail", "--output", out, modified)
+    old_start = data.index(b"\xff"+original[1:])
+    old_bytes = data[old_start:old_start+len(original)+1]
+    assert out.read_bytes()[old_start:old_start+len(old_bytes)] == old_bytes
