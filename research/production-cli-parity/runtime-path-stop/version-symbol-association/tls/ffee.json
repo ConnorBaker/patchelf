@@ -1,0 +1,66 @@
+{
+  "editor": "d1d0d224adf744ae5a83d402d8797b1aaffc63f4d45ebe7c8c32860e7f28d278",
+  "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "symbol": 2,
+  "relocations": "Relocation section '.rela.plt' at offset 0x338 contains 2 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000020000  0000000100000402 R_AARCH64_JUMP_SLOT    0000000000000000 anchor@VERS_2 + 0\n0000000000020008  0000000200000407 R_AARCH64_TLSDESC      0000000000000000 api@VERS_1 + 0",
+  "provider": "891fd12482b17fc71bc5967d30bb9b13700d682e07da6869bab467f39b4e2ed8",
+  "cases": [
+    {
+      "source": "source.so",
+      "sha256": "7ccfdc89fea6c768347d4233a36e439b54f68b9716ec797656343c93adcfed60",
+      "initial": 35,
+      "options": [],
+      "rc": 0,
+      "error": "",
+      "destination_untouched": false,
+      "output": "f86d25f767abb274d3bebd495d5fd9218e71681b217f144553247b100f61f6c9",
+      "guest": 35
+    },
+    {
+      "source": "source.so",
+      "sha256": "7ccfdc89fea6c768347d4233a36e439b54f68b9716ec797656343c93adcfed60",
+      "initial": 35,
+      "options": [
+        "--force-rpath"
+      ],
+      "rc": 0,
+      "error": "",
+      "destination_untouched": false,
+      "output": "33e6b77f0fad3b804becbac929ab37e4e4fb3dd5b3088bc67cce90a0323a2612",
+      "guest": 35
+    },
+    {
+      "source": "overlap.so",
+      "sha256": "b773a5f880c9781ba868ec18e0130a5d4b4ae81b0b46936c0de06335f69c58b2",
+      "initial": 35,
+      "options": [],
+      "rc": 0,
+      "error": "",
+      "destination_untouched": false,
+      "output": "50d812752b562704515cc41e66b84301974bcbcf80905e41d55f283e607f0579",
+      "guest": 88
+    },
+    {
+      "source": "overlap.so",
+      "sha256": "b773a5f880c9781ba868ec18e0130a5d4b4ae81b0b46936c0de06335f69c58b2",
+      "initial": 35,
+      "options": [
+        "--force-rpath"
+      ],
+      "rc": 0,
+      "error": "",
+      "destination_untouched": false,
+      "output": "70f34000bdc54ce931f709a91731be354afe0b17f3868587c9e3e9f991ddcc45",
+      "guest": 35
+    }
+  ],
+  "tail_solution": {
+    "hash": "a0fb023318018f0bfc4e0f7cf5e445a5166f05f34427467b2bb9a98e4c66df7e",
+    "unchanged_on_repeat": true,
+    "original_to_bad_check": "Except.ok \"same requirements; complete check accepted\"",
+    "original_to_repaired_check": "Except.ok \"same requirements; complete check accepted\"",
+    "native": 35,
+    "bytes": 10,
+    "destination_va": "0x1ff88"
+  }
+}
