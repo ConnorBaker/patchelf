@@ -44,7 +44,7 @@ def AdvanceFamily.atStart (a : AdvanceFamily) (k : Nat) : Option ByteArray := do
   (a.confirm k (emit a.src words)).toOption
 
 /-- Elect the original file resources for positive starts. -/
-def advanceFamily (src : ByteArray) : Except String AdvanceFamily := do
+def advanceFamily (src : ByteArray) (linkMapAnchor : Option Nat := none) : Except String AdvanceFamily := do
   let some original ← pathNameSource src | throw "path root advance requires AArch64 ET_DYN"
   let v := original.view
   let f := v.format
@@ -68,8 +68,7 @@ def advanceFamily (src : ByteArray) : Except String AdvanceFamily := do
     (f.program.locate · (v.phBase pi))
   let shCells := [Slot.offset,.address,.fileSize].map (f.sectionTable.locate · (v.shBase di))
   let mut roots : List Span := []
-  let got := (v.section src ".got").toOption
-  let mut anchors := []
+  let mut anchors := linkMapAnchor.toList
 
   let mut reads := [v.ehdr] ++ outsideFields v.pht phCells ++ outsideFields v.sht shCells
   for symtab in v.sections do
@@ -94,29 +93,27 @@ def advanceFamily (src : ByteArray) : Except String AdvanceFamily := do
           roots := cell :: roots
         else if sym .link == di then throw "unhandled symbolic DYNAMIC owner"
       reads := reads ++ outsideFields symtab.file symbolCells
-  let mut gotCells := []
-  if let some sec := got then
-    need (sec.file.within src.size) "GOT outside file"
-    let linkedGot ← if rows.any (·.1 == 3) then
-      pure [← dynamicValue rows 3 "ambiguous GOT root" "missing GOT root"] else pure []
-    for addr in (sec.addr :: linkedGot ++ anchors).eraseDups do
-      if sec.addr ≤ addr && addr+f.word ≤ sec.addr+sec.file.len then
-        let cell := (⟨sec.file.pos+(addr-sec.addr),f.word⟩ : Span)
-        if f.read src cell.pos cell.len == dyn.addr then
-          gotCells := cell :: gotCells
-          roots := cell :: roots
+  let [anchor] := anchors.eraseDups | throw "expected one declared GOT anchor or supplied link-map address"
+  let owners := v.sections.zipIdx.filter fun (s,i) =>
+    let flags := f.field src f.sectionTable (v.shBase i) .flags
+    s.kind == 1 && flags &&& 3 == 3 && s.addr ≤ anchor && anchor+f.word ≤ s.addr+s.file.len
+  let #[(got,_)] := owners | throw "expected one writable section at GOT anchor"
+  let cell := (⟨got.file.pos+(anchor-got.addr),f.word⟩ : Span)
+  need (cell.within src.size && f.read src cell.pos cell.len == dyn.addr)
+    "declared GOT anchor does not identify DYNAMIC"
+  roots := cell :: roots
   for (_,roles) in original.worlds do
     for r in roles do
-      let roleGot ← if r.rows.any (·.1 == 3) then
-        pure [← dynamicValue r.rows 3 "ambiguous runtime GOT" "missing runtime GOT"] else pure []
-      for addr in (roleGot ++ anchors).eraseDups do
-        let cell ← v.runtimeOrigin (some r.layers) src addr f.word
-        if f.read src cell.pos cell.len == dyn.addr then roots := cell :: roots
-        else reads := cell :: reads
+      let mapped ← v.runtimeOrigin (some r.layers) src anchor f.word
+      need (f.read src mapped.pos mapped.len == dyn.addr) "mapped GOT anchor does not identify DYNAMIC"
+      roots := mapped :: roots
+      if r.rows.any (·.1 == 3) then
+        let plt ← dynamicValue r.rows 3 "ambiguous runtime GOT" "missing runtime GOT"
+        if plt != anchor then reads := (← v.runtimeOrigin (some r.layers) src plt f.word) :: reads
   for sec in v.sections do
     if sec.kind != 8 && sec != dyn && sec.kind != 2 && sec.kind != 11 then
-      reads := reads ++ if got == some sec then
-        outsideFields sec.file gotCells else [sec.file]
+      reads := reads ++ if sec == got then
+        outsideFields sec.file [cell] else [sec.file]
   for segment in v.segments do
     if segment.kind != 1 && segment.kind != 2 && segment.kind != 0x6474e552 then
       reads := reads ++ [segment.file]
@@ -156,8 +153,11 @@ def advancePathAt (src : ByteArray) (steps : Nat) : Except String ByteArray := d
   return out
 
 /-- Visit fitting positive starts in ascending order without allocating their list. -/
-def advanceLeadingPath (src : ByteArray) : Except String ByteArray := do
-  let a ← advanceFamily src
+def advanceWithAnchor (src : ByteArray) (linkMapAnchor : Option Nat) : Except String ByteArray := do
+  let a ← advanceFamily src linkMapAnchor
   let some out := ((1 : Nat)...=a.lastStart).iter.findSome? a.atStart | throw "no compatible in-backing DYNAMIC advance"
   return out
+/-- Ordinary edits elect their anchor from original ELF declarations. A stripped
+file may use an external link-map address through the same realization. -/
+def advanceLeadingPath (src : ByteArray) : Except String ByteArray := advanceWithAnchor src none
 end Patchelf.Elf.ClassView
