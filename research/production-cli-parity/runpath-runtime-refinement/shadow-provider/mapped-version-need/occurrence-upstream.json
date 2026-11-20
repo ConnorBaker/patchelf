@@ -1,0 +1,67 @@
+{
+  "editor": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "cases": [
+    {
+      "case": "cycle-absent",
+      "source": "e073eb4331e67b44620ce3c4d80c2e4fbcb113afcdc2b940f6aa130bca49dddb",
+      "source_guest": 35,
+      "status": 0,
+      "stderr": "",
+      "output": "780437074bbbf2dc3f064d6d151d36b36e0c87010452acc7eb5f8e5c473cb08c",
+      "sentinel": false,
+      "target_guest": 35,
+      "exact_witness": false
+    },
+    {
+      "case": "cycle-count-one",
+      "source": "341663d11f49f6d04c666c654cbe01345e6b7cdcf3ffdda4724baca569bd26a9",
+      "source_guest": 35,
+      "status": 0,
+      "stderr": "",
+      "output": "4ac1edc2a0c67fbc2e5092b7cfee2a379d276a06485b955b68a465ef7c8f63a9",
+      "sentinel": false,
+      "target_guest": 35,
+      "exact_witness": false
+    },
+    {
+      "case": "same-object",
+      "source": "a26fbe0dcb7e613b60b81f6bd538acd78a5fc5ff9d9d7596b6be94c1eab3cf29",
+      "source_guest": 8,
+      "status": 0,
+      "stderr": "",
+      "output": "7515e0b75f3cfd45afc963eb9a16a4f2d55f1ef9092c3293f6655b093694bebf",
+      "sentinel": false,
+      "target_guest": 8
+    },
+    {
+      "case": "same-provider",
+      "source": "1ea67335bc7b421a2749492ade53ecb3dd37fe31adc232e23fa8fc771986f480",
+      "source_guest": 35,
+      "status": 0,
+      "stderr": "",
+      "output": "23399aed31fc9d3f676b6c9584c6181bf05d4ab81b3206bfe3cd6536d41636f4",
+      "sentinel": false,
+      "target_guest": 35
+    },
+    {
+      "case": "shadow-object",
+      "source": "c9edc2b14a3cfaed1b68b0dc2e15f53bd4662d11d3e5ed40cf80fea19353c607",
+      "source_guest": 8,
+      "status": 0,
+      "stderr": "",
+      "output": "15473f096070353ab38af7396464bef807e7690603a37278379326765641b064",
+      "sentinel": false,
+      "target_guest": 8
+    },
+    {
+      "case": "shadow-provider",
+      "source": "caf7e2ee512b77091c5deca6ad233127a918f4eab34d6afacde05bcd4423f0b9",
+      "source_guest": 35,
+      "status": 0,
+      "stderr": "",
+      "output": "cf371db84ce1f7895dea5dd904aff309cb3ab081de1ccb9453023c2f9ce34b09",
+      "sentinel": false,
+      "target_guest": 35
+    }
+  ]
+}
