@@ -23,15 +23,15 @@ def source_snapshot(p, pin):
         assert (p/n).read_bytes()==git(p,'show',pin+':lean/'+n)
     return {n:digest(p/n) for n in names}
 pa,ta=source_snapshot(parent,parent_pin),source_snapshot(target,target_pin)
-assert pa.keys()==ta.keys()
-seeds={n.removesuffix('.lean').replace('/','.') for n in pa if pa[n]!=ta[n]}
+assert pa.keys() <= ta.keys()
+seeds={n.removesuffix('.lean').replace('/','.') for n in ta if pa.get(n)!=ta[n]}
 assert seeds==seeds_wanted
 def setups(root):
     refs=[json.loads(f.read_text()) for f in (root/'.lake/build/ir').rglob('*.setup.json')]
     return {s['name']:s for s in refs}
 old,new=setups(parent),setups(target)
-assert old.keys()==new.keys()
-reverse={m for m,setup in old.items() if m in seeds or set(setup['importArts'])&seeds}
+assert old.keys() <= new.keys()
+reverse={m for m,setup in new.items() if m in seeds or set(setup["importArts"]) & seeds or (m in old and set(old[m]["importArts"]) & seeds)}
 def module_path(root, name, artifact):
     directory='.lake/packages/Cli/.lake/build/lib/lean' if name.startswith('Cli.') else '.lake/build/lib/lean'
     return root/directory/Path(*name.split('.')[:-1])/artifact.name
@@ -39,12 +39,12 @@ pairs=lambda setup:sorted((dep,Path(path)) for dep,paths in setup['importArts'].
 log=buildlog.read_text()
 assert f'Build completed successfully ({jobs} jobs)' in log
 bindings=[]
-for m in sorted(old):
-    assert set(old[m]['importArts'])==set(new[m]['importArts'])
+for m in sorted(new):
     if m in reverse:
         assert 'Built '+m+' (' in log,(m,'not rebuilt')
         original,targetroot=new[m],target
     else:
+        assert set(old[m]['importArts'])==set(new[m]['importArts'])
         assert not set(old[m]['importArts'])&reverse
         original,targetroot=old[m],parent
         p=Path(*m.split('.'))
@@ -59,7 +59,7 @@ for m in sorted(old):
         elected=module_path(target,dep,original_path)
         assert digest(original_path)==digest(elected)
         bindings.append([m,dep,original_path.name,digest(elected)])
-print(json.dumps(dict(parent=parent_pin,source=target_pin,inputs=len(pa),modules=len(old),
-                      rebuilt=sorted(reverse),reused=len(old)-len(reverse),bindings=len(bindings),
+print(json.dumps(dict(parent=parent_pin,source=target_pin,inputs=len(ta),modules=len(new),
+                      rebuilt=sorted(reverse),reused=len(new)-len(reverse),bindings=len(bindings),
                       bindingDigest=sha256(json.dumps(bindings,sort_keys=True).encode()).hexdigest(),
                       executable=digest(target/'.lake/build/bin/patchelf')),indent=2))
