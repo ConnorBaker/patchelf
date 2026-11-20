@@ -1355,26 +1355,126 @@ private theorem layoutSectionsFold_field_eq.{u}
   unfold layoutForEncoding
   exact Array.size_map ..
 
+/-- The part of an ordered section table used by section selection and byte-layer
+    validity. Section type is already determined by content. File placement,
+    program-header counts and LOAD properties are verified separately. -/
+structure ElfFile.SameSectionReads (src dst : ElfFile) : Prop where
+  count : dst.sections.size = src.sections.size
+  nameTable : dst.header.shstrndx = src.header.shstrndx
+  row : ∀ (i : Nat) hd hs,
+    ((dst.sections[i]'hd).name, (dst.sections[i]'hd).content) =
+      ((src.sections[i]'hs).name, (src.sections[i]'hs).content)
+
+namespace ElfFile.SameSectionReads
+variable {src dst : ElfFile} (h : src.SameSectionReads dst)
+include h
+
+theorem name (i : Nat) (hd hs) : (dst.sections[i]'hd).name = (src.sections[i]'hs).name :=
+  congrArg Prod.fst (h.row i hd hs)
+
+theorem content (i : Nat) (hd hs) : (dst.sections[i]'hd).content = (src.sections[i]'hs).content :=
+  congrArg Prod.snd (h.row i hd hs)
+
+theorem kind (i : Nat) (hd hs) : (dst.sections[i]'hd).type = (src.sections[i]'hs).type :=
+  congrArg SectionContent.type (h.content i hd hs)
+
+theorem typeIndex (ty : ShType) : dst.findUniqueTypeIdx ty = src.findUniqueTypeIdx ty := by
+  apply ElfFile.firstIdxWhereIn_congr _ _ _ h.count
+  intro k hd hs
+  simp [h.kind k hd hs]
+
+theorem contentAt (idx : Option Nat) : dst.contentAt idx = src.contentAt idx := by
+  cases idx with
+  | none => rfl
+  | some i =>
+    simp only [ElfFile.contentAt,Option.bind_some]
+    by_cases hd : i < dst.sections.size
+    · rw [dif_pos hd,dif_pos (h.count ▸ hd),h.content]
+    · rw [dif_neg hd,dif_neg (fun hs => hd (h.count.symm ▸ hs))]
+
+theorem nameStrings : dst.shstrtab = src.shstrtab := by
+  unfold ElfFile.shstrtab
+  simp only [h.nameTable]
+  by_cases hd : src.header.shstrndx.toNat < dst.sections.size
+  · rw [dif_pos hd,dif_pos (h.count ▸ hd),h.content]
+  · rw [dif_neg hd,dif_neg (fun hs => hd (h.count.symm ▸ hs))]
+
+theorem nameIndex (nm : ByteArray) : dst.findIdxByName nm = src.findIdxByName nm := by
+  unfold ElfFile.findIdxByName
+  rw [h.nameStrings]
+  cases src.shstrtab with
+  | none => rfl
+  | some table =>
+    apply ElfFile.firstIdxWhereIn_congr _ _ _ h.count
+    intro k hd hs
+    simp [h.name k hd hs]
+
+theorem valid (old : src.IsValid) (counts : dst.headerCountsConsistent) : dst.IsValid := by
+  have dynamic : dst.dynamic = src.dynamic := by
+    simp only [ElfFile.dynamic,ElfFile.dynamicIdx,h.typeIndex,h.contentAt]
+  have dynsym : dst.dynsym = src.dynsym := by
+    simp only [ElfFile.dynsym,ElfFile.dynsymIdx,h.typeIndex,h.contentAt]
+  have dynstr : dst.dynstr = src.dynstr := by
+    simp only [ElfFile.dynstr,ElfFile.dynstrIdx,h.nameIndex,h.contentAt]
+  have all (p : SectionContent → Bool) (yes : src.sections.all (fun s => p s.content)) :
+      dst.sections.all (fun s => p s.content) := by
+    rw [Array.all_eq_true] at yes ⊢
+    intro i hi
+    simpa only [h.content i hi (h.count ▸ hi)] using yes i (h.count ▸ hi)
+  have types (ty) (old : src.typeUniqueAt ty) : dst.typeUniqueAt ty := by
+    intro i hi j hj pi pj
+    exact old i (h.count ▸ hi) j (h.count ▸ hj)
+      ((h.kind i hi _).symm.trans pi) ((h.kind j hj _).symm.trans pj)
+  have names (st nm) (old : src.nameUniqueAt st nm) : dst.nameUniqueAt st nm := by
+    intro i hi j hj pi pj
+    exact old i (h.count ▸ hi) j (h.count ▸ hj)
+      (by rwa [← h.name i hi _]) (by rwa [← h.name j hj _])
+  refine ⟨counts, fun h0 => (h.kind 0 h0 _).trans (old.sections_wf (h.count ▸ h0)),
+    ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact all (fun c => match c with | .strtab st => decide st.WellFormed | _ => true) old.strtabs_wf
+  · simpa only [ElfFile.dynamicWellFormed,ElfFile.dynamicTerminated,ElfFile.dynamicStringRefsValid,
+      dynamic,dynstr] using old.dynamic_wf
+  · simpa only [ElfFile.dynsymNamesInBounds,dynsym,dynstr] using old.dynsym_wf
+  · exact all (fun c => decide c.WellFormed) old.content_wf
+  · obtain ⟨a,b,c,d,e,f⟩ := old.types_distinct
+    exact ⟨types _ a,types _ b,types _ c,types _ d,types _ e,types _ f⟩
+  · unfold ElfFile.namedSectionsUnique
+    rw [h.nameStrings]
+    cases eq : src.shstrtab with
+    | none => trivial
+    | some st =>
+      have pair := old.names_unique
+      simp only [ElfFile.namedSectionsUnique,eq] at pair
+      exact ⟨names _ _ pair.1,names _ _ pair.2⟩
+
+end ElfFile.SameSectionReads
+
+private theorem layoutForEncoding_sectionReads (e : ElfFile) :
+    e.SameSectionReads (layoutForEncoding e) where
+  count := layoutForEncoding_sections_size e
+  nameTable := rfl
+  row := by
+    intro j hd hs
+    unfold layoutForEncoding at hd ⊢
+    exact layoutSectionsFold_field_eq _ _ (fun s => (s.name,s.content)) (fun _ _ => rfl) j hd hs
+
 theorem layoutForEncoding_sections_name (e : ElfFile) (j : Nat)
     (hj : j < (layoutForEncoding e).sections.size)
     (hjE : j < e.sections.size) :
-    ((layoutForEncoding e).sections[j]'hj).name = (e.sections[j]'hjE).name := by
-  unfold layoutForEncoding at hj ⊢
-  exact layoutSectionsFold_field_eq _ _ (·.name) (fun _ _ => rfl) j hj hjE
+    ((layoutForEncoding e).sections[j]'hj).name = (e.sections[j]'hjE).name :=
+  (layoutForEncoding_sectionReads e).name j hj hjE
 
 theorem layoutForEncoding_sections_type (e : ElfFile) (j : Nat)
     (hj : j < (layoutForEncoding e).sections.size)
     (hjE : j < e.sections.size) :
-    ((layoutForEncoding e).sections[j]'hj).type = (e.sections[j]'hjE).type := by
-  unfold layoutForEncoding at hj ⊢
-  exact layoutSectionsFold_field_eq _ _ (·.type) (fun _ _ => rfl) j hj hjE
+    ((layoutForEncoding e).sections[j]'hj).type = (e.sections[j]'hjE).type :=
+  (layoutForEncoding_sectionReads e).kind j hj hjE
 
 theorem layoutForEncoding_sections_content (e : ElfFile) (j : Nat)
     (hj : j < (layoutForEncoding e).sections.size)
     (hjE : j < e.sections.size) :
-    ((layoutForEncoding e).sections[j]'hj).content = (e.sections[j]'hjE).content := by
-  unfold layoutForEncoding at hj ⊢
-  exact layoutSectionsFold_field_eq _ _ (·.content) (fun _ _ => rfl) j hj hjE
+    ((layoutForEncoding e).sections[j]'hj).content = (e.sections[j]'hjE).content :=
+  (layoutForEncoding_sectionReads e).content j hj hjE
 
 theorem layoutForEncoding_sections_addralign (e : ElfFile) (j : Nat)
     (hj : j < (layoutForEncoding e).sections.size)
@@ -1399,12 +1499,8 @@ theorem layoutForEncoding_header_entry (e : ElfFile) :
   unfold layoutForEncoding; rfl
 
 theorem layoutForEncoding_findUniqueTypeIdx (e : ElfFile) (ty : ShType) :
-    (layoutForEncoding e).findUniqueTypeIdx ty = e.findUniqueTypeIdx ty := by
-  apply ElfFile.firstIdxWhereIn_congr
-  · exact layoutForEncoding_sections_size _
-  · intros k hk hk'
-    have := layoutForEncoding_sections_type e k hk hk'
-    simp [this]
+    (layoutForEncoding e).findUniqueTypeIdx ty = e.findUniqueTypeIdx ty :=
+  (layoutForEncoding_sectionReads e).typeIndex ty
 
 @[simp] theorem layoutForEncoding_dynamicIdx (e : ElfFile) :
     (layoutForEncoding e).dynamicIdx = e.dynamicIdx :=
@@ -1415,20 +1511,8 @@ theorem layoutForEncoding_findUniqueTypeIdx (e : ElfFile) (ty : ShType) :
   layoutForEncoding_findUniqueTypeIdx e ShType.SHT_DYNSYM
 
 theorem layoutForEncoding_contentAt (e : ElfFile) (i? : Option Nat) :
-    (layoutForEncoding e).contentAt i? = e.contentAt i? := by
-  unfold ElfFile.contentAt
-  cases i? with
-  | none => rfl
-  | some i =>
-    simp only [Option.bind_some]
-    by_cases hi : i < e.sections.size
-    · have hi' : i < (layoutForEncoding e).sections.size :=
-        (layoutForEncoding_sections_size e).symm ▸ hi
-      rw [dif_pos hi', dif_pos hi]
-      rw [layoutForEncoding_sections_content e i hi' hi]
-    · have hi' : ¬ i < (layoutForEncoding e).sections.size := by
-        intro h; exact hi ((layoutForEncoding_sections_size e).symm ▸ h)
-      rw [dif_neg hi', dif_neg hi]
+    (layoutForEncoding e).contentAt i? = e.contentAt i? :=
+  (layoutForEncoding_sectionReads e).contentAt i?
 
 @[simp] theorem layoutForEncoding_dynamic (e : ElfFile) :
     (layoutForEncoding e).dynamic = e.dynamic := by
@@ -1441,30 +1525,12 @@ theorem layoutForEncoding_contentAt (e : ElfFile) (i? : Option Nat) :
   rw [layoutForEncoding_dynsymIdx, layoutForEncoding_contentAt]
 
 @[simp] theorem layoutForEncoding_shstrtab (e : ElfFile) :
-    (layoutForEncoding e).shstrtab = e.shstrtab := by
-  unfold ElfFile.shstrtab
-  rw [layoutForEncoding_header_shstrndx]
-  by_cases hSh : e.header.shstrndx.toNat < e.sections.size
-  · have hSh' : e.header.shstrndx.toNat < (layoutForEncoding e).sections.size :=
-      (layoutForEncoding_sections_size e).symm ▸ hSh
-    rw [dif_pos hSh', dif_pos hSh]
-    rw [layoutForEncoding_sections_content e _ hSh' hSh]
-  · have hSh' : ¬ e.header.shstrndx.toNat < (layoutForEncoding e).sections.size := by
-      intro h; exact hSh ((layoutForEncoding_sections_size e).symm ▸ h)
-    rw [dif_neg hSh', dif_neg hSh]
+    (layoutForEncoding e).shstrtab = e.shstrtab :=
+  (layoutForEncoding_sectionReads e).nameStrings
 
 theorem layoutForEncoding_findIdxByName (e : ElfFile) (name : ByteArray) :
-    (layoutForEncoding e).findIdxByName name = e.findIdxByName name := by
-  unfold ElfFile.findIdxByName
-  rw [layoutForEncoding_shstrtab]
-  cases e.shstrtab with
-  | none => rfl
-  | some st =>
-    apply ElfFile.firstIdxWhereIn_congr
-    · exact layoutForEncoding_sections_size _
-    · intros k hk hk'
-      have := layoutForEncoding_sections_name e k hk hk'
-      simp [this]
+    (layoutForEncoding e).findIdxByName name = e.findIdxByName name :=
+  (layoutForEncoding_sectionReads e).nameIndex name
 
 @[simp] theorem layoutForEncoding_dynstrIdx (e : ElfFile) :
     (layoutForEncoding e).dynstrIdx = e.dynstrIdx :=
@@ -1503,94 +1569,11 @@ theorem layoutForEncoding_phdrs_getElem (e : ElfFile) (i : Nat)
     size). -/
 theorem layoutForEncoding_preserves_valid (e : ElfFile) (hVal : e.IsValid) :
     (layoutForEncoding e).IsValid := by
-  refine
-    { header_counts := ?_, sections_wf := ?_, strtabs_wf := ?_,
-      dynamic_wf := ?_, dynsym_wf := ?_, content_wf := ?_,
-      types_distinct := ?_, names_unique := ?_ }
-  ----------------------------------------
-  -- header_counts: phnum/shnum/etc. unchanged.
-  ----------------------------------------
-  · obtain ⟨h1, h2, h3, h4, h5⟩ := hVal.header_counts
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · rw [layoutForEncoding_header_phnum, layoutForEncoding_phdrs_size]; exact h1
-    · rw [layoutForEncoding_header_shnum, layoutForEncoding_sections_size]; exact h2
-    · rw [layoutForEncoding_header_phentsize]; exact h3
-    · rw [layoutForEncoding_header_shentsize]; exact h4
-    · rw [layoutForEncoding_header_shstrndx, layoutForEncoding_sections_size]; exact h5
-  · intro h0
-    have h0' : 0 < e.sections.size := (layoutForEncoding_sections_size e) ▸ h0
-    rw [layoutForEncoding_sections_type e 0 h0 h0']
-    exact hVal.sections_wf h0'
-  · have hAll := hVal.strtabs_wf
-    show (layoutForEncoding e).sections.all _ = true
-    unfold ElfFile.strtabsWellFormed at hAll
-    rw [Array.all_eq_true] at hAll ⊢
-    intro j hj
-    have hjE : j < e.sections.size := (layoutForEncoding_sections_size e) ▸ hj
-    show ElfFile.Section.strtabWellFormedB ((layoutForEncoding e).sections[j]'hj) = true
-    have : ElfFile.Section.strtabWellFormedB ((layoutForEncoding e).sections[j]'hj)
-         = ElfFile.Section.strtabWellFormedB (e.sections[j]'hjE) := by
-      unfold ElfFile.Section.strtabWellFormedB
-      rw [layoutForEncoding_sections_content e j hj hjE]
-    rw [this]; exact hAll j hjE
-  · refine ⟨?_, ?_⟩
-    · intro dyn hd
-      rw [layoutForEncoding_dynamic] at hd
-      exact hVal.dynamic_wf.1 dyn hd
-    · intros dyn ds hd hds
-      rw [layoutForEncoding_dynamic] at hd
-      rw [layoutForEncoding_dynstr] at hds
-      exact hVal.dynamic_wf.2 dyn ds hd hds
-  · intros syms ds hSyms hDs
-    rw [layoutForEncoding_dynsym] at hSyms
-    rw [layoutForEncoding_dynstr] at hDs
-    exact hVal.dynsym_wf syms ds hSyms hDs
-  · have hAll := hVal.content_wf
-    show (layoutForEncoding e).sections.all _ = true
-    unfold ElfFile.sectionsContentWellFormed at hAll
-    rw [Array.all_eq_true] at hAll ⊢
-    intro j hj
-    have hjE : j < e.sections.size := (layoutForEncoding_sections_size e) ▸ hj
-    show ElfFile.Section.contentWellFormedB ((layoutForEncoding e).sections[j]'hj) = true
-    have : ElfFile.Section.contentWellFormedB ((layoutForEncoding e).sections[j]'hj)
-         = ElfFile.Section.contentWellFormedB (e.sections[j]'hjE) := by
-      unfold ElfFile.Section.contentWellFormedB
-      rw [layoutForEncoding_sections_content e j hj hjE]
-    rw [this]; exact hAll j hjE
-  · obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hVal.types_distinct
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> {
-      intros i hi j hj hi_t hj_t
-      have hiE : i < e.sections.size := (layoutForEncoding_sections_size e) ▸ hi
-      have hjE : j < e.sections.size := (layoutForEncoding_sections_size e) ▸ hj
-      rw [layoutForEncoding_sections_type e i hi hiE] at hi_t
-      rw [layoutForEncoding_sections_type e j hj hjE] at hj_t
-      first
-      | exact h1 i hiE j hjE hi_t hj_t
-      | exact h2 i hiE j hjE hi_t hj_t
-      | exact h3 i hiE j hjE hi_t hj_t
-      | exact h4 i hiE j hjE hi_t hj_t
-      | exact h5 i hiE j hjE hi_t hj_t
-      | exact h6 i hiE j hjE hi_t hj_t
-    }
-  · unfold ElfFile.namedSectionsUnique
-    rw [layoutForEncoding_shstrtab]
-    cases hSt : e.shstrtab with
-    | none => trivial
-    | some st =>
-        obtain ⟨h1, h2⟩ := by
-          have := hVal.names_unique
-          unfold ElfFile.namedSectionsUnique at this
-          rw [hSt] at this; exact this
-        constructor <;> {
-          intros i hi j hj hi_n hj_n
-          have hiE : i < e.sections.size := (layoutForEncoding_sections_size e) ▸ hi
-          have hjE : j < e.sections.size := (layoutForEncoding_sections_size e) ▸ hj
-          rw [layoutForEncoding_sections_name e i hi hiE] at hi_n
-          rw [layoutForEncoding_sections_name e j hj hjE] at hj_n
-          first
-          | exact h1 i hiE j hjE hi_n hj_n
-          | exact h2 i hiE j hjE hi_n hj_n
-        }
+  apply (layoutForEncoding_sectionReads e).valid hVal
+  simpa only [ElfFile.headerCountsConsistent, layoutForEncoding_header_phnum,
+    layoutForEncoding_phdrs_size, layoutForEncoding_header_shnum, layoutForEncoding_sections_size,
+    layoutForEncoding_header_phentsize, layoutForEncoding_header_shentsize,
+    layoutForEncoding_header_shstrndx] using hVal.header_counts
 
 /-! ## `layoutForEncoding` preserves `IsLoadable`
 

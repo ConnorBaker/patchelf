@@ -2458,15 +2458,23 @@ theorem growEOFWithMainBody_produces_spliceRegionsDisjoint
   unfold growEOFWithMainBody updatePhdrsAfterMove
   exact Array.size_mapIdx
 
+private theorem growEOFWithMainBody_sectionReads (pageSize? : Option Nat) (e : ElfFile) (lastIdx : Nat) :
+    e.SameSectionReads (growEOFWithMainBody pageSize? e lastIdx) where
+  count := growEOFWithMainBody_sections_size pageSize? e lastIdx
+  nameTable := rfl
+  row := by
+    intro j hd hs
+    unfold growEOFWithMainBody at hd ⊢
+    exact appendStaleSections_field_eq _ _ _ _ (fun s => (s.name,s.content)) (fun _ _ => rfl) j hd hs
+
 /-- Per-section name preservation lifted to `growEOFWithMainBody`. -/
 theorem growEOFWithMainBody_sections_name
     (pageSize? : Option Nat) (e : ElfFile) (lastIdx : Nat) (j : Nat)
     (hj : j < (growEOFWithMainBody pageSize? e lastIdx).sections.size)
     (hjE : j < e.sections.size) :
     ((growEOFWithMainBody pageSize? e lastIdx).sections[j]'hj).name
-      = (e.sections[j]'hjE).name := by
-  unfold growEOFWithMainBody at hj ⊢
-  exact appendStaleSections_name _ _ _ _ j hj hjE
+      = (e.sections[j]'hjE).name :=
+  (growEOFWithMainBody_sectionReads pageSize? e lastIdx).name j hj hjE
 
 /-- Per-section type preservation. -/
 theorem growEOFWithMainBody_sections_type
@@ -2474,9 +2482,8 @@ theorem growEOFWithMainBody_sections_type
     (hj : j < (growEOFWithMainBody pageSize? e lastIdx).sections.size)
     (hjE : j < e.sections.size) :
     ((growEOFWithMainBody pageSize? e lastIdx).sections[j]'hj).type
-      = (e.sections[j]'hjE).type := by
-  unfold growEOFWithMainBody at hj ⊢
-  exact appendStaleSections_type _ _ _ _ j hj hjE
+      = (e.sections[j]'hjE).type :=
+  (growEOFWithMainBody_sectionReads pageSize? e lastIdx).kind j hj hjE
 
 /-- Per-section content preservation. -/
 theorem growEOFWithMainBody_sections_content
@@ -2484,21 +2491,16 @@ theorem growEOFWithMainBody_sections_content
     (hj : j < (growEOFWithMainBody pageSize? e lastIdx).sections.size)
     (hjE : j < e.sections.size) :
     ((growEOFWithMainBody pageSize? e lastIdx).sections[j]'hj).content
-      = (e.sections[j]'hjE).content := by
-  unfold growEOFWithMainBody at hj ⊢
-  exact appendStaleSections_content _ _ _ _ j hj hjE
+      = (e.sections[j]'hjE).content :=
+  (growEOFWithMainBody_sectionReads pageSize? e lastIdx).content j hj hjE
 
 /-- `growEOFWithMainBody` preserves `findUniqueTypeIdx` for every type
     (since per-section types are preserved + sections.size unchanged). -/
 theorem growEOFWithMainBody_findUniqueTypeIdx
     (pageSize? : Option Nat) (e : ElfFile) (lastIdx : Nat) (ty : ShType) :
     (growEOFWithMainBody pageSize? e lastIdx).findUniqueTypeIdx ty
-      = e.findUniqueTypeIdx ty := by
-  apply ElfFile.firstIdxWhereIn_congr
-  · exact growEOFWithMainBody_sections_size _ _ _
-  · intros k hk hk'
-    have := growEOFWithMainBody_sections_type pageSize? e lastIdx k hk hk'
-    simp [this]
+      = e.findUniqueTypeIdx ty :=
+  (growEOFWithMainBody_sectionReads pageSize? e lastIdx).typeIndex ty
 
 /-- `growEOFWithMainBody` preserves `dynamicIdx`. -/
 @[simp] theorem growEOFWithMainBody_dynamicIdx
@@ -2515,20 +2517,8 @@ theorem growEOFWithMainBody_findUniqueTypeIdx
 /-- `growEOFWithMainBody` preserves `contentAt` for any optional index. -/
 theorem growEOFWithMainBody_contentAt
     (pageSize? : Option Nat) (e : ElfFile) (lastIdx : Nat) (i? : Option Nat) :
-    (growEOFWithMainBody pageSize? e lastIdx).contentAt i? = e.contentAt i? := by
-  unfold ElfFile.contentAt
-  cases i? with
-  | none => rfl
-  | some i =>
-    simp only [Option.bind_some]
-    by_cases hi : i < e.sections.size
-    · have hi' : i < (growEOFWithMainBody pageSize? e lastIdx).sections.size :=
-        (growEOFWithMainBody_sections_size pageSize? e lastIdx).symm ▸ hi
-      rw [dif_pos hi', dif_pos hi]
-      rw [growEOFWithMainBody_sections_content pageSize? e lastIdx i hi' hi]
-    · have hi' : ¬ i < (growEOFWithMainBody pageSize? e lastIdx).sections.size := by
-        intro h; exact hi ((growEOFWithMainBody_sections_size pageSize? e lastIdx).symm ▸ h)
-      rw [dif_neg hi', dif_neg hi]
+    (growEOFWithMainBody pageSize? e lastIdx).contentAt i? = e.contentAt i? :=
+  (growEOFWithMainBody_sectionReads pageSize? e lastIdx).contentAt i?
 
 /-- `growEOFWithMainBody` preserves `dynamic`. -/
 @[simp] theorem growEOFWithMainBody_dynamic
@@ -2547,36 +2537,16 @@ theorem growEOFWithMainBody_contentAt
 /-- `growEOFWithMainBody` preserves `shstrtab`. -/
 @[simp] theorem growEOFWithMainBody_shstrtab
     (pageSize? : Option Nat) (e : ElfFile) (lastIdx : Nat) :
-    (growEOFWithMainBody pageSize? e lastIdx).shstrtab = e.shstrtab := by
-  unfold ElfFile.shstrtab
-  rw [growEOFWithMainBody_header_shstrndx]
-  by_cases hSh : e.header.shstrndx.toNat < e.sections.size
-  · have hSh' : e.header.shstrndx.toNat
-                  < (growEOFWithMainBody pageSize? e lastIdx).sections.size :=
-      (growEOFWithMainBody_sections_size pageSize? e lastIdx).symm ▸ hSh
-    rw [dif_pos hSh', dif_pos hSh]
-    rw [growEOFWithMainBody_sections_content pageSize? e lastIdx _ hSh' hSh]
-  · have hSh' : ¬ e.header.shstrndx.toNat
-                   < (growEOFWithMainBody pageSize? e lastIdx).sections.size := by
-      intro h; exact hSh ((growEOFWithMainBody_sections_size pageSize? e lastIdx).symm ▸ h)
-    rw [dif_neg hSh', dif_neg hSh]
+    (growEOFWithMainBody pageSize? e lastIdx).shstrtab = e.shstrtab :=
+  (growEOFWithMainBody_sectionReads pageSize? e lastIdx).nameStrings
 
 /-- `growEOFWithMainBody` preserves `findIdxByName` (since shstrtab and
     per-section names are both preserved). -/
 theorem growEOFWithMainBody_findIdxByName
     (pageSize? : Option Nat) (e : ElfFile) (lastIdx : Nat) (name : ByteArray) :
     (growEOFWithMainBody pageSize? e lastIdx).findIdxByName name
-      = e.findIdxByName name := by
-  unfold ElfFile.findIdxByName
-  rw [growEOFWithMainBody_shstrtab]
-  cases e.shstrtab with
-  | none => rfl
-  | some st =>
-    apply ElfFile.firstIdxWhereIn_congr
-    · exact growEOFWithMainBody_sections_size _ _ _
-    · intros k hk hk'
-      have := growEOFWithMainBody_sections_name pageSize? e lastIdx k hk hk'
-      simp [this]
+      = e.findIdxByName name :=
+  (growEOFWithMainBody_sectionReads pageSize? e lastIdx).nameIndex name
 
 /-- `growEOFWithMainBody` preserves `dynstrIdx`. -/
 @[simp] theorem growEOFWithMainBody_dynstrIdx
@@ -2604,128 +2574,11 @@ theorem growEOFWithMainBody_preserves_valid
     (pageSize? : Option Nat) (e : ElfFile) (lastIdx : Nat)
     (hVal : e.IsValid) :
     (growEOFWithMainBody pageSize? e lastIdx).IsValid := by
-  refine
-    { header_counts := ?_, sections_wf := ?_, strtabs_wf := ?_,
-      dynamic_wf := ?_, dynsym_wf := ?_, content_wf := ?_,
-      types_distinct := ?_, names_unique := ?_ }
-  ----------------------------------------
-  -- header_counts: phnum/shnum/etc. unchanged.
-  ----------------------------------------
-  · obtain ⟨h1, h2, h3, h4, h5⟩ := hVal.header_counts
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · rw [growEOFWithMainBody_header_phnum, growEOFWithMainBody_phdrs_size]; exact h1
-    · rw [growEOFWithMainBody_header_shnum, growEOFWithMainBody_sections_size]; exact h2
-    · rw [growEOFWithMainBody_header_phentsize]; exact h3
-    · rw [growEOFWithMainBody_header_shentsize]; exact h4
-    · rw [growEOFWithMainBody_header_shstrndx, growEOFWithMainBody_sections_size]; exact h5
-  ----------------------------------------
-  -- sections_wf: section[0].type = SHT_NULL.  Type preserved at index 0.
-  ----------------------------------------
-  · intro h0
-    have h0' : 0 < e.sections.size :=
-      (growEOFWithMainBody_sections_size pageSize? e lastIdx) ▸ h0
-    rw [growEOFWithMainBody_sections_type pageSize? e lastIdx 0 h0 h0']
-    exact hVal.sections_wf h0'
-  ----------------------------------------
-  -- strtabs_wf: per-section strtab predicate; depends on content only.
-  ----------------------------------------
-  · have hAll := hVal.strtabs_wf
-    show (growEOFWithMainBody pageSize? e lastIdx).sections.all _ = true
-    unfold ElfFile.strtabsWellFormed at hAll
-    rw [Array.all_eq_true] at hAll ⊢
-    intro j hj
-    have hjE : j < e.sections.size :=
-      (growEOFWithMainBody_sections_size pageSize? e lastIdx) ▸ hj
-    show ElfFile.Section.strtabWellFormedB
-            ((growEOFWithMainBody pageSize? e lastIdx).sections[j]'hj) = true
-    have : ElfFile.Section.strtabWellFormedB
-              ((growEOFWithMainBody pageSize? e lastIdx).sections[j]'hj)
-         = ElfFile.Section.strtabWellFormedB (e.sections[j]'hjE) := by
-      unfold ElfFile.Section.strtabWellFormedB
-      rw [growEOFWithMainBody_sections_content pageSize? e lastIdx j hj hjE]
-    rw [this]
-    exact hAll j hjE
-  ----------------------------------------
-  -- dynamic_wf: depends on .dynamic and .dynstr; both preserved.
-  ----------------------------------------
-  · refine ⟨?_, ?_⟩
-    · intro dyn hd
-      rw [growEOFWithMainBody_dynamic] at hd
-      exact hVal.dynamic_wf.1 dyn hd
-    · intros dyn ds hd hds
-      rw [growEOFWithMainBody_dynamic] at hd
-      rw [growEOFWithMainBody_dynstr] at hds
-      exact hVal.dynamic_wf.2 dyn ds hd hds
-  ----------------------------------------
-  -- dynsym_wf: depends on .dynsym and .dynstr; both preserved.
-  ----------------------------------------
-  · intros syms ds hSyms hDs
-    rw [growEOFWithMainBody_dynsym] at hSyms
-    rw [growEOFWithMainBody_dynstr] at hDs
-    exact hVal.dynsym_wf syms ds hSyms hDs
-  ----------------------------------------
-  -- content_wf: per-section content predicate.
-  ----------------------------------------
-  · have hAll := hVal.content_wf
-    show (growEOFWithMainBody pageSize? e lastIdx).sections.all _ = true
-    unfold ElfFile.sectionsContentWellFormed at hAll
-    rw [Array.all_eq_true] at hAll ⊢
-    intro j hj
-    have hjE : j < e.sections.size :=
-      (growEOFWithMainBody_sections_size pageSize? e lastIdx) ▸ hj
-    show ElfFile.Section.contentWellFormedB
-            ((growEOFWithMainBody pageSize? e lastIdx).sections[j]'hj) = true
-    have : ElfFile.Section.contentWellFormedB
-              ((growEOFWithMainBody pageSize? e lastIdx).sections[j]'hj)
-         = ElfFile.Section.contentWellFormedB (e.sections[j]'hjE) := by
-      unfold ElfFile.Section.contentWellFormedB
-      rw [growEOFWithMainBody_sections_content pageSize? e lastIdx j hj hjE]
-    rw [this]
-    exact hAll j hjE
-  ----------------------------------------
-  -- types_distinct: per-type uniqueness; types preserved.
-  ----------------------------------------
-  · obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hVal.types_distinct
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> {
-      intros i hi j hj hi_t hj_t
-      have hiE : i < e.sections.size :=
-        (growEOFWithMainBody_sections_size pageSize? e lastIdx) ▸ hi
-      have hjE : j < e.sections.size :=
-        (growEOFWithMainBody_sections_size pageSize? e lastIdx) ▸ hj
-      rw [growEOFWithMainBody_sections_type pageSize? e lastIdx i hi hiE] at hi_t
-      rw [growEOFWithMainBody_sections_type pageSize? e lastIdx j hj hjE] at hj_t
-      first
-      | exact h1 i hiE j hjE hi_t hj_t
-      | exact h2 i hiE j hjE hi_t hj_t
-      | exact h3 i hiE j hjE hi_t hj_t
-      | exact h4 i hiE j hjE hi_t hj_t
-      | exact h5 i hiE j hjE hi_t hj_t
-      | exact h6 i hiE j hjE hi_t hj_t
-    }
-  ----------------------------------------
-  -- names_unique: shstrtab + per-section name; both preserved.
-  ----------------------------------------
-  · unfold ElfFile.namedSectionsUnique
-    rw [growEOFWithMainBody_shstrtab]
-    cases hSt : e.shstrtab with
-    | none => trivial
-    | some st =>
-        obtain ⟨h1, h2⟩ := by
-          have := hVal.names_unique
-          unfold ElfFile.namedSectionsUnique at this
-          rw [hSt] at this; exact this
-        constructor <;> {
-          intros i hi j hj hi_n hj_n
-          have hiE : i < e.sections.size :=
-            (growEOFWithMainBody_sections_size pageSize? e lastIdx) ▸ hi
-          have hjE : j < e.sections.size :=
-            (growEOFWithMainBody_sections_size pageSize? e lastIdx) ▸ hj
-          rw [growEOFWithMainBody_sections_name pageSize? e lastIdx i hi hiE] at hi_n
-          rw [growEOFWithMainBody_sections_name pageSize? e lastIdx j hj hjE] at hj_n
-          first
-          | exact h1 i hiE j hjE hi_n hj_n
-          | exact h2 i hiE j hjE hi_n hj_n
-        }
+  apply (growEOFWithMainBody_sectionReads pageSize? e lastIdx).valid hVal
+  simpa only [ElfFile.headerCountsConsistent, growEOFWithMainBody_header_phnum,
+    growEOFWithMainBody_phdrs_size, growEOFWithMainBody_header_shnum, growEOFWithMainBody_sections_size,
+    growEOFWithMainBody_header_phentsize, growEOFWithMainBody_header_shentsize,
+    growEOFWithMainBody_header_shstrndx] using hVal.header_counts
 
 /-! ## `growEOFWithMainBody` preserves `IsLoadable`
 
@@ -2893,42 +2746,44 @@ theorem growEOFWithMainBody_preserves_loadable
   unfold growEOFWithFreshPtLoad updatePhdrsAfterMove
   rw [Array.size_push, Array.size_mapIdx]
 
+private theorem growEOFWithFreshPtLoad_sectionReads (pageSize? : Option Nat) (e : ElfFile) :
+    e.SameSectionReads (growEOFWithFreshPtLoad pageSize? e) where
+  count := growEOFWithFreshPtLoad_sections_size pageSize? e
+  nameTable := rfl
+  row := by
+    intro j hd hs
+    unfold growEOFWithFreshPtLoad at hd ⊢
+    exact appendStaleSections_field_eq _ _ _ _ (fun s => (s.name,s.content)) (fun _ _ => rfl) j hd hs
+
 theorem growEOFWithFreshPtLoad_sections_name
     (pageSize? : Option Nat) (e : ElfFile) (j : Nat)
     (hj : j < (growEOFWithFreshPtLoad pageSize? e).sections.size)
     (hjE : j < e.sections.size) :
     ((growEOFWithFreshPtLoad pageSize? e).sections[j]'hj).name
-      = (e.sections[j]'hjE).name := by
-  unfold growEOFWithFreshPtLoad at hj ⊢
-  exact appendStaleSections_name _ _ _ _ j hj hjE
+      = (e.sections[j]'hjE).name :=
+  (growEOFWithFreshPtLoad_sectionReads pageSize? e).name j hj hjE
 
 theorem growEOFWithFreshPtLoad_sections_type
     (pageSize? : Option Nat) (e : ElfFile) (j : Nat)
     (hj : j < (growEOFWithFreshPtLoad pageSize? e).sections.size)
     (hjE : j < e.sections.size) :
     ((growEOFWithFreshPtLoad pageSize? e).sections[j]'hj).type
-      = (e.sections[j]'hjE).type := by
-  unfold growEOFWithFreshPtLoad at hj ⊢
-  exact appendStaleSections_type _ _ _ _ j hj hjE
+      = (e.sections[j]'hjE).type :=
+  (growEOFWithFreshPtLoad_sectionReads pageSize? e).kind j hj hjE
 
 theorem growEOFWithFreshPtLoad_sections_content
     (pageSize? : Option Nat) (e : ElfFile) (j : Nat)
     (hj : j < (growEOFWithFreshPtLoad pageSize? e).sections.size)
     (hjE : j < e.sections.size) :
     ((growEOFWithFreshPtLoad pageSize? e).sections[j]'hj).content
-      = (e.sections[j]'hjE).content := by
-  unfold growEOFWithFreshPtLoad at hj ⊢
-  exact appendStaleSections_content _ _ _ _ j hj hjE
+      = (e.sections[j]'hjE).content :=
+  (growEOFWithFreshPtLoad_sectionReads pageSize? e).content j hj hjE
 
 theorem growEOFWithFreshPtLoad_findUniqueTypeIdx
     (pageSize? : Option Nat) (e : ElfFile) (ty : ShType) :
     (growEOFWithFreshPtLoad pageSize? e).findUniqueTypeIdx ty
-      = e.findUniqueTypeIdx ty := by
-  apply ElfFile.firstIdxWhereIn_congr
-  · exact growEOFWithFreshPtLoad_sections_size _ _
-  · intros k hk hk'
-    have := growEOFWithFreshPtLoad_sections_type pageSize? e k hk hk'
-    simp [this]
+      = e.findUniqueTypeIdx ty :=
+  (growEOFWithFreshPtLoad_sectionReads pageSize? e).typeIndex ty
 
 @[simp] theorem growEOFWithFreshPtLoad_dynamicIdx
     (pageSize? : Option Nat) (e : ElfFile) :
@@ -2942,20 +2797,8 @@ theorem growEOFWithFreshPtLoad_findUniqueTypeIdx
 
 theorem growEOFWithFreshPtLoad_contentAt
     (pageSize? : Option Nat) (e : ElfFile) (i? : Option Nat) :
-    (growEOFWithFreshPtLoad pageSize? e).contentAt i? = e.contentAt i? := by
-  unfold ElfFile.contentAt
-  cases i? with
-  | none => rfl
-  | some i =>
-    simp only [Option.bind_some]
-    by_cases hi : i < e.sections.size
-    · have hi' : i < (growEOFWithFreshPtLoad pageSize? e).sections.size :=
-        (growEOFWithFreshPtLoad_sections_size pageSize? e).symm ▸ hi
-      rw [dif_pos hi', dif_pos hi]
-      rw [growEOFWithFreshPtLoad_sections_content pageSize? e i hi' hi]
-    · have hi' : ¬ i < (growEOFWithFreshPtLoad pageSize? e).sections.size := by
-        intro h; exact hi ((growEOFWithFreshPtLoad_sections_size pageSize? e).symm ▸ h)
-      rw [dif_neg hi', dif_neg hi]
+    (growEOFWithFreshPtLoad pageSize? e).contentAt i? = e.contentAt i? :=
+  (growEOFWithFreshPtLoad_sectionReads pageSize? e).contentAt i?
 
 @[simp] theorem growEOFWithFreshPtLoad_dynamic
     (pageSize? : Option Nat) (e : ElfFile) :
@@ -2971,34 +2814,14 @@ theorem growEOFWithFreshPtLoad_contentAt
 
 @[simp] theorem growEOFWithFreshPtLoad_shstrtab
     (pageSize? : Option Nat) (e : ElfFile) :
-    (growEOFWithFreshPtLoad pageSize? e).shstrtab = e.shstrtab := by
-  unfold ElfFile.shstrtab
-  rw [growEOFWithFreshPtLoad_header_shstrndx]
-  by_cases hSh : e.header.shstrndx.toNat < e.sections.size
-  · have hSh' : e.header.shstrndx.toNat
-                  < (growEOFWithFreshPtLoad pageSize? e).sections.size :=
-      (growEOFWithFreshPtLoad_sections_size pageSize? e).symm ▸ hSh
-    rw [dif_pos hSh', dif_pos hSh]
-    rw [growEOFWithFreshPtLoad_sections_content pageSize? e _ hSh' hSh]
-  · have hSh' : ¬ e.header.shstrndx.toNat
-                   < (growEOFWithFreshPtLoad pageSize? e).sections.size := by
-      intro h; exact hSh ((growEOFWithFreshPtLoad_sections_size pageSize? e).symm ▸ h)
-    rw [dif_neg hSh', dif_neg hSh]
+    (growEOFWithFreshPtLoad pageSize? e).shstrtab = e.shstrtab :=
+  (growEOFWithFreshPtLoad_sectionReads pageSize? e).nameStrings
 
 theorem growEOFWithFreshPtLoad_findIdxByName
     (pageSize? : Option Nat) (e : ElfFile) (name : ByteArray) :
     (growEOFWithFreshPtLoad pageSize? e).findIdxByName name
-      = e.findIdxByName name := by
-  unfold ElfFile.findIdxByName
-  rw [growEOFWithFreshPtLoad_shstrtab]
-  cases e.shstrtab with
-  | none => rfl
-  | some st =>
-    apply ElfFile.firstIdxWhereIn_congr
-    · exact growEOFWithFreshPtLoad_sections_size _ _
-    · intros k hk hk'
-      have := growEOFWithFreshPtLoad_sections_name pageSize? e k hk hk'
-      simp [this]
+      = e.findIdxByName name :=
+  (growEOFWithFreshPtLoad_sectionReads pageSize? e).nameIndex name
 
 @[simp] theorem growEOFWithFreshPtLoad_dynstrIdx
     (pageSize? : Option Nat) (e : ElfFile) :
@@ -3020,117 +2843,13 @@ theorem growEOFWithFreshPtLoad_preserves_valid
     (hVal : e.IsValid)
     (hPhdrFit : (e.phdrs.size + 1) < UInt16.size) :
     (growEOFWithFreshPtLoad pageSize? e).IsValid := by
-  refine
-    { header_counts := ?_, sections_wf := ?_, strtabs_wf := ?_,
-      dynamic_wf := ?_, dynsym_wf := ?_, content_wf := ?_,
-      types_distinct := ?_, names_unique := ?_ }
-  ----------------------------------------
-  -- header_counts: phnum bumped, shnum/etc. unchanged.
-  ----------------------------------------
-  · obtain ⟨_, h2, h3, h4, h5⟩ := hVal.header_counts
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · -- phnum.toNat = phdrs.size = e.phdrs.size + 1.
-      rw [growEOFWithFreshPtLoad_header_phnum, growEOFWithFreshPtLoad_phdrs_size]
-      -- (e.phdrs.size + 1).toUInt16.toNat = e.phdrs.size + 1 (given hPhdrFit).
-      show (e.phdrs.size + 1).toUInt16.toNat = e.phdrs.size + 1
-      -- For n < 2^16, (n.toUInt16.toNat) = n.  Standard mod-reduction.
-      unfold Nat.toUInt16 UInt16.toNat
-      simp only [UInt16.ofNat]
-      -- Goal reduces to (e.phdrs.size + 1) % 2^16 = e.phdrs.size + 1.
-      exact Nat.mod_eq_of_lt hPhdrFit
-    · rw [growEOFWithFreshPtLoad_header_shnum, growEOFWithFreshPtLoad_sections_size]; exact h2
-    · rw [growEOFWithFreshPtLoad_header_phentsize]; exact h3
-    · rw [growEOFWithFreshPtLoad_header_shentsize]; exact h4
-    · rw [growEOFWithFreshPtLoad_header_shstrndx, growEOFWithFreshPtLoad_sections_size]; exact h5
-  ----------------------------------------
-  -- sections_wf, strtabs_wf, dynamic_wf, dynsym_wf, content_wf,
-  -- types_distinct, names_unique: identical structure to main-body proof.
-  ----------------------------------------
-  · intro h0
-    have h0' : 0 < e.sections.size :=
-      (growEOFWithFreshPtLoad_sections_size pageSize? e) ▸ h0
-    rw [growEOFWithFreshPtLoad_sections_type pageSize? e 0 h0 h0']
-    exact hVal.sections_wf h0'
-  · have hAll := hVal.strtabs_wf
-    show (growEOFWithFreshPtLoad pageSize? e).sections.all _ = true
-    unfold ElfFile.strtabsWellFormed at hAll
-    rw [Array.all_eq_true] at hAll ⊢
-    intro j hj
-    have hjE : j < e.sections.size :=
-      (growEOFWithFreshPtLoad_sections_size pageSize? e) ▸ hj
-    show ElfFile.Section.strtabWellFormedB
-            ((growEOFWithFreshPtLoad pageSize? e).sections[j]'hj) = true
-    have : ElfFile.Section.strtabWellFormedB
-              ((growEOFWithFreshPtLoad pageSize? e).sections[j]'hj)
-         = ElfFile.Section.strtabWellFormedB (e.sections[j]'hjE) := by
-      unfold ElfFile.Section.strtabWellFormedB
-      rw [growEOFWithFreshPtLoad_sections_content pageSize? e j hj hjE]
-    rw [this]; exact hAll j hjE
-  · refine ⟨?_, ?_⟩
-    · intro dyn hd
-      rw [growEOFWithFreshPtLoad_dynamic] at hd
-      exact hVal.dynamic_wf.1 dyn hd
-    · intros dyn ds hd hds
-      rw [growEOFWithFreshPtLoad_dynamic] at hd
-      rw [growEOFWithFreshPtLoad_dynstr] at hds
-      exact hVal.dynamic_wf.2 dyn ds hd hds
-  · intros syms ds hSyms hDs
-    rw [growEOFWithFreshPtLoad_dynsym] at hSyms
-    rw [growEOFWithFreshPtLoad_dynstr] at hDs
-    exact hVal.dynsym_wf syms ds hSyms hDs
-  · have hAll := hVal.content_wf
-    show (growEOFWithFreshPtLoad pageSize? e).sections.all _ = true
-    unfold ElfFile.sectionsContentWellFormed at hAll
-    rw [Array.all_eq_true] at hAll ⊢
-    intro j hj
-    have hjE : j < e.sections.size :=
-      (growEOFWithFreshPtLoad_sections_size pageSize? e) ▸ hj
-    show ElfFile.Section.contentWellFormedB
-            ((growEOFWithFreshPtLoad pageSize? e).sections[j]'hj) = true
-    have : ElfFile.Section.contentWellFormedB
-              ((growEOFWithFreshPtLoad pageSize? e).sections[j]'hj)
-         = ElfFile.Section.contentWellFormedB (e.sections[j]'hjE) := by
-      unfold ElfFile.Section.contentWellFormedB
-      rw [growEOFWithFreshPtLoad_sections_content pageSize? e j hj hjE]
-    rw [this]; exact hAll j hjE
-  · obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hVal.types_distinct
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> {
-      intros i hi j hj hi_t hj_t
-      have hiE : i < e.sections.size :=
-        (growEOFWithFreshPtLoad_sections_size pageSize? e) ▸ hi
-      have hjE : j < e.sections.size :=
-        (growEOFWithFreshPtLoad_sections_size pageSize? e) ▸ hj
-      rw [growEOFWithFreshPtLoad_sections_type pageSize? e i hi hiE] at hi_t
-      rw [growEOFWithFreshPtLoad_sections_type pageSize? e j hj hjE] at hj_t
-      first
-      | exact h1 i hiE j hjE hi_t hj_t
-      | exact h2 i hiE j hjE hi_t hj_t
-      | exact h3 i hiE j hjE hi_t hj_t
-      | exact h4 i hiE j hjE hi_t hj_t
-      | exact h5 i hiE j hjE hi_t hj_t
-      | exact h6 i hiE j hjE hi_t hj_t
-    }
-  · unfold ElfFile.namedSectionsUnique
-    rw [growEOFWithFreshPtLoad_shstrtab]
-    cases hSt : e.shstrtab with
-    | none => trivial
-    | some st =>
-        obtain ⟨h1, h2⟩ := by
-          have := hVal.names_unique
-          unfold ElfFile.namedSectionsUnique at this
-          rw [hSt] at this; exact this
-        constructor <;> {
-          intros i hi j hj hi_n hj_n
-          have hiE : i < e.sections.size :=
-            (growEOFWithFreshPtLoad_sections_size pageSize? e) ▸ hi
-          have hjE : j < e.sections.size :=
-            (growEOFWithFreshPtLoad_sections_size pageSize? e) ▸ hj
-          rw [growEOFWithFreshPtLoad_sections_name pageSize? e i hi hiE] at hi_n
-          rw [growEOFWithFreshPtLoad_sections_name pageSize? e j hj hjE] at hj_n
-          first
-          | exact h1 i hiE j hjE hi_n hj_n
-          | exact h2 i hiE j hjE hi_n hj_n
-        }
+  apply (growEOFWithFreshPtLoad_sectionReads pageSize? e).valid hVal
+  obtain ⟨_, rest⟩ := hVal.header_counts
+  simp only [ElfFile.headerCountsConsistent, growEOFWithFreshPtLoad_header_phnum,
+    growEOFWithFreshPtLoad_phdrs_size, growEOFWithFreshPtLoad_header_shnum, growEOFWithFreshPtLoad_sections_size,
+    growEOFWithFreshPtLoad_header_phentsize, growEOFWithFreshPtLoad_header_shentsize,
+    growEOFWithFreshPtLoad_header_shstrndx]
+  exact ⟨Nat.mod_eq_of_lt hPhdrFit, rest⟩
 
 /-- The fresh-PT_LOAD construction satisfies `spliceRegionsDisjoint`,
     given the input's structural input invariants AND
@@ -3723,42 +3442,44 @@ theorem growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint
   unfold growEOFWithFreshPtLoadReloc updatePhdrsAfterMove retargetPtPhdr
   rw [Array.size_push, Array.size_map, Array.size_mapIdx]
 
+private theorem growEOFWithFreshPtLoadReloc_sectionReads (pageSize? : Option Nat) (e : ElfFile) :
+    e.SameSectionReads (growEOFWithFreshPtLoadReloc pageSize? e) where
+  count := growEOFWithFreshPtLoadReloc_sections_size pageSize? e
+  nameTable := rfl
+  row := by
+    intro j hd hs
+    unfold growEOFWithFreshPtLoadReloc at hd ⊢
+    exact appendStaleSections_field_eq _ _ _ _ (fun s => (s.name,s.content)) (fun _ _ => rfl) j hd hs
+
 theorem growEOFWithFreshPtLoadReloc_sections_name
     (pageSize? : Option Nat) (e : ElfFile) (j : Nat)
     (hj : j < (growEOFWithFreshPtLoadReloc pageSize? e).sections.size)
     (hjE : j < e.sections.size) :
     ((growEOFWithFreshPtLoadReloc pageSize? e).sections[j]'hj).name
-      = (e.sections[j]'hjE).name := by
-  unfold growEOFWithFreshPtLoadReloc at hj ⊢
-  exact appendStaleSections_name _ _ _ _ j hj hjE
+      = (e.sections[j]'hjE).name :=
+  (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).name j hj hjE
 
 theorem growEOFWithFreshPtLoadReloc_sections_type
     (pageSize? : Option Nat) (e : ElfFile) (j : Nat)
     (hj : j < (growEOFWithFreshPtLoadReloc pageSize? e).sections.size)
     (hjE : j < e.sections.size) :
     ((growEOFWithFreshPtLoadReloc pageSize? e).sections[j]'hj).type
-      = (e.sections[j]'hjE).type := by
-  unfold growEOFWithFreshPtLoadReloc at hj ⊢
-  exact appendStaleSections_type _ _ _ _ j hj hjE
+      = (e.sections[j]'hjE).type :=
+  (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).kind j hj hjE
 
 theorem growEOFWithFreshPtLoadReloc_sections_content
     (pageSize? : Option Nat) (e : ElfFile) (j : Nat)
     (hj : j < (growEOFWithFreshPtLoadReloc pageSize? e).sections.size)
     (hjE : j < e.sections.size) :
     ((growEOFWithFreshPtLoadReloc pageSize? e).sections[j]'hj).content
-      = (e.sections[j]'hjE).content := by
-  unfold growEOFWithFreshPtLoadReloc at hj ⊢
-  exact appendStaleSections_content _ _ _ _ j hj hjE
+      = (e.sections[j]'hjE).content :=
+  (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).content j hj hjE
 
 theorem growEOFWithFreshPtLoadReloc_findUniqueTypeIdx
     (pageSize? : Option Nat) (e : ElfFile) (ty : ShType) :
     (growEOFWithFreshPtLoadReloc pageSize? e).findUniqueTypeIdx ty
-      = e.findUniqueTypeIdx ty := by
-  apply ElfFile.firstIdxWhereIn_congr
-  · exact growEOFWithFreshPtLoadReloc_sections_size _ _
-  · intros k hk hk'
-    have := growEOFWithFreshPtLoadReloc_sections_type pageSize? e k hk hk'
-    simp [this]
+      = e.findUniqueTypeIdx ty :=
+  (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).typeIndex ty
 
 @[simp] theorem growEOFWithFreshPtLoadReloc_dynamicIdx
     (pageSize? : Option Nat) (e : ElfFile) :
@@ -3772,20 +3493,8 @@ theorem growEOFWithFreshPtLoadReloc_findUniqueTypeIdx
 
 theorem growEOFWithFreshPtLoadReloc_contentAt
     (pageSize? : Option Nat) (e : ElfFile) (i? : Option Nat) :
-    (growEOFWithFreshPtLoadReloc pageSize? e).contentAt i? = e.contentAt i? := by
-  unfold ElfFile.contentAt
-  cases i? with
-  | none => rfl
-  | some i =>
-    simp only [Option.bind_some]
-    by_cases hi : i < e.sections.size
-    · have hi' : i < (growEOFWithFreshPtLoadReloc pageSize? e).sections.size :=
-        (growEOFWithFreshPtLoadReloc_sections_size pageSize? e).symm ▸ hi
-      rw [dif_pos hi', dif_pos hi]
-      rw [growEOFWithFreshPtLoadReloc_sections_content pageSize? e i hi' hi]
-    · have hi' : ¬ i < (growEOFWithFreshPtLoadReloc pageSize? e).sections.size := by
-        intro h; exact hi ((growEOFWithFreshPtLoadReloc_sections_size pageSize? e).symm ▸ h)
-      rw [dif_neg hi', dif_neg hi]
+    (growEOFWithFreshPtLoadReloc pageSize? e).contentAt i? = e.contentAt i? :=
+  (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).contentAt i?
 
 @[simp] theorem growEOFWithFreshPtLoadReloc_dynamic
     (pageSize? : Option Nat) (e : ElfFile) :
@@ -3801,34 +3510,14 @@ theorem growEOFWithFreshPtLoadReloc_contentAt
 
 @[simp] theorem growEOFWithFreshPtLoadReloc_shstrtab
     (pageSize? : Option Nat) (e : ElfFile) :
-    (growEOFWithFreshPtLoadReloc pageSize? e).shstrtab = e.shstrtab := by
-  unfold ElfFile.shstrtab
-  rw [growEOFWithFreshPtLoadReloc_header_shstrndx]
-  by_cases hSh : e.header.shstrndx.toNat < e.sections.size
-  · have hSh' : e.header.shstrndx.toNat
-                  < (growEOFWithFreshPtLoadReloc pageSize? e).sections.size :=
-      (growEOFWithFreshPtLoadReloc_sections_size pageSize? e).symm ▸ hSh
-    rw [dif_pos hSh', dif_pos hSh]
-    rw [growEOFWithFreshPtLoadReloc_sections_content pageSize? e _ hSh' hSh]
-  · have hSh' : ¬ e.header.shstrndx.toNat
-                   < (growEOFWithFreshPtLoadReloc pageSize? e).sections.size := by
-      intro h; exact hSh ((growEOFWithFreshPtLoadReloc_sections_size pageSize? e).symm ▸ h)
-    rw [dif_neg hSh', dif_neg hSh]
+    (growEOFWithFreshPtLoadReloc pageSize? e).shstrtab = e.shstrtab :=
+  (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).nameStrings
 
 theorem growEOFWithFreshPtLoadReloc_findIdxByName
     (pageSize? : Option Nat) (e : ElfFile) (name : ByteArray) :
     (growEOFWithFreshPtLoadReloc pageSize? e).findIdxByName name
-      = e.findIdxByName name := by
-  unfold ElfFile.findIdxByName
-  rw [growEOFWithFreshPtLoadReloc_shstrtab]
-  cases e.shstrtab with
-  | none => rfl
-  | some st =>
-    apply ElfFile.firstIdxWhereIn_congr
-    · exact growEOFWithFreshPtLoadReloc_sections_size _ _
-    · intros k hk hk'
-      have := growEOFWithFreshPtLoadReloc_sections_name pageSize? e k hk hk'
-      simp [this]
+      = e.findIdxByName name :=
+  (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).nameIndex name
 
 @[simp] theorem growEOFWithFreshPtLoadReloc_dynstrIdx
     (pageSize? : Option Nat) (e : ElfFile) :
@@ -3849,114 +3538,13 @@ theorem growEOFWithFreshPtLoadReloc_preserves_valid
     (hVal : e.IsValid)
     (hPhdrFit : (e.phdrs.size + 1) < UInt16.size) :
     (growEOFWithFreshPtLoadReloc pageSize? e).IsValid := by
-  refine
-    { header_counts := ?_, sections_wf := ?_, strtabs_wf := ?_,
-      dynamic_wf := ?_, dynsym_wf := ?_, content_wf := ?_,
-      types_distinct := ?_, names_unique := ?_ }
-  ----------------------------------------
-  -- header_counts: phnum bumped, phoff changed (irrelevant), shnum/etc. unchanged.
-  ----------------------------------------
-  · obtain ⟨_, h2, h3, h4, h5⟩ := hVal.header_counts
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · rw [growEOFWithFreshPtLoadReloc_header_phnum, growEOFWithFreshPtLoadReloc_phdrs_size]
-      show (e.phdrs.size + 1).toUInt16.toNat = e.phdrs.size + 1
-      unfold Nat.toUInt16 UInt16.toNat
-      simp only [UInt16.ofNat]
-      exact Nat.mod_eq_of_lt hPhdrFit
-    · rw [growEOFWithFreshPtLoadReloc_header_shnum,
-          growEOFWithFreshPtLoadReloc_sections_size]; exact h2
-    · rw [growEOFWithFreshPtLoadReloc_header_phentsize]; exact h3
-    · rw [growEOFWithFreshPtLoadReloc_header_shentsize]; exact h4
-    · rw [growEOFWithFreshPtLoadReloc_header_shstrndx,
-          growEOFWithFreshPtLoadReloc_sections_size]; exact h5
-  ----------------------------------------
-  -- Remaining clauses: identical structure to fresh-PT_LOAD in-place.
-  ----------------------------------------
-  · intro h0
-    have h0' : 0 < e.sections.size :=
-      (growEOFWithFreshPtLoadReloc_sections_size pageSize? e) ▸ h0
-    rw [growEOFWithFreshPtLoadReloc_sections_type pageSize? e 0 h0 h0']
-    exact hVal.sections_wf h0'
-  · have hAll := hVal.strtabs_wf
-    show (growEOFWithFreshPtLoadReloc pageSize? e).sections.all _ = true
-    unfold ElfFile.strtabsWellFormed at hAll
-    rw [Array.all_eq_true] at hAll ⊢
-    intro j hj
-    have hjE : j < e.sections.size :=
-      (growEOFWithFreshPtLoadReloc_sections_size pageSize? e) ▸ hj
-    show ElfFile.Section.strtabWellFormedB
-            ((growEOFWithFreshPtLoadReloc pageSize? e).sections[j]'hj) = true
-    have : ElfFile.Section.strtabWellFormedB
-              ((growEOFWithFreshPtLoadReloc pageSize? e).sections[j]'hj)
-         = ElfFile.Section.strtabWellFormedB (e.sections[j]'hjE) := by
-      unfold ElfFile.Section.strtabWellFormedB
-      rw [growEOFWithFreshPtLoadReloc_sections_content pageSize? e j hj hjE]
-    rw [this]; exact hAll j hjE
-  · refine ⟨?_, ?_⟩
-    · intro dyn hd
-      rw [growEOFWithFreshPtLoadReloc_dynamic] at hd
-      exact hVal.dynamic_wf.1 dyn hd
-    · intros dyn ds hd hds
-      rw [growEOFWithFreshPtLoadReloc_dynamic] at hd
-      rw [growEOFWithFreshPtLoadReloc_dynstr] at hds
-      exact hVal.dynamic_wf.2 dyn ds hd hds
-  · intros syms ds hSyms hDs
-    rw [growEOFWithFreshPtLoadReloc_dynsym] at hSyms
-    rw [growEOFWithFreshPtLoadReloc_dynstr] at hDs
-    exact hVal.dynsym_wf syms ds hSyms hDs
-  · have hAll := hVal.content_wf
-    show (growEOFWithFreshPtLoadReloc pageSize? e).sections.all _ = true
-    unfold ElfFile.sectionsContentWellFormed at hAll
-    rw [Array.all_eq_true] at hAll ⊢
-    intro j hj
-    have hjE : j < e.sections.size :=
-      (growEOFWithFreshPtLoadReloc_sections_size pageSize? e) ▸ hj
-    show ElfFile.Section.contentWellFormedB
-            ((growEOFWithFreshPtLoadReloc pageSize? e).sections[j]'hj) = true
-    have : ElfFile.Section.contentWellFormedB
-              ((growEOFWithFreshPtLoadReloc pageSize? e).sections[j]'hj)
-         = ElfFile.Section.contentWellFormedB (e.sections[j]'hjE) := by
-      unfold ElfFile.Section.contentWellFormedB
-      rw [growEOFWithFreshPtLoadReloc_sections_content pageSize? e j hj hjE]
-    rw [this]; exact hAll j hjE
-  · obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hVal.types_distinct
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> {
-      intros i hi j hj hi_t hj_t
-      have hiE : i < e.sections.size :=
-        (growEOFWithFreshPtLoadReloc_sections_size pageSize? e) ▸ hi
-      have hjE : j < e.sections.size :=
-        (growEOFWithFreshPtLoadReloc_sections_size pageSize? e) ▸ hj
-      rw [growEOFWithFreshPtLoadReloc_sections_type pageSize? e i hi hiE] at hi_t
-      rw [growEOFWithFreshPtLoadReloc_sections_type pageSize? e j hj hjE] at hj_t
-      first
-      | exact h1 i hiE j hjE hi_t hj_t
-      | exact h2 i hiE j hjE hi_t hj_t
-      | exact h3 i hiE j hjE hi_t hj_t
-      | exact h4 i hiE j hjE hi_t hj_t
-      | exact h5 i hiE j hjE hi_t hj_t
-      | exact h6 i hiE j hjE hi_t hj_t
-    }
-  · unfold ElfFile.namedSectionsUnique
-    rw [growEOFWithFreshPtLoadReloc_shstrtab]
-    cases hSt : e.shstrtab with
-    | none => trivial
-    | some st =>
-        obtain ⟨h1, h2⟩ := by
-          have := hVal.names_unique
-          unfold ElfFile.namedSectionsUnique at this
-          rw [hSt] at this; exact this
-        constructor <;> {
-          intros i hi j hj hi_n hj_n
-          have hiE : i < e.sections.size :=
-            (growEOFWithFreshPtLoadReloc_sections_size pageSize? e) ▸ hi
-          have hjE : j < e.sections.size :=
-            (growEOFWithFreshPtLoadReloc_sections_size pageSize? e) ▸ hj
-          rw [growEOFWithFreshPtLoadReloc_sections_name pageSize? e i hi hiE] at hi_n
-          rw [growEOFWithFreshPtLoadReloc_sections_name pageSize? e j hj hjE] at hj_n
-          first
-          | exact h1 i hiE j hjE hi_n hj_n
-          | exact h2 i hiE j hjE hi_n hj_n
-        }
+  apply (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).valid hVal
+  obtain ⟨_, rest⟩ := hVal.header_counts
+  simp only [ElfFile.headerCountsConsistent, growEOFWithFreshPtLoadReloc_header_phnum,
+    growEOFWithFreshPtLoadReloc_phdrs_size, growEOFWithFreshPtLoadReloc_header_shnum, growEOFWithFreshPtLoadReloc_sections_size,
+    growEOFWithFreshPtLoadReloc_header_phentsize, growEOFWithFreshPtLoadReloc_header_shentsize,
+    growEOFWithFreshPtLoadReloc_header_shstrndx]
+  exact ⟨Nat.mod_eq_of_lt hPhdrFit, rest⟩
 
 /-! ## `growEOFWithFreshPtLoadReloc` preserves `IsLoadable`
 
