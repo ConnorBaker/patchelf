@@ -1,0 +1,103 @@
+[
+  {
+    "case": "canonical",
+    "source": "a24c374f360559c604844e5d72e301c90a8275bf97bf6236c8d1062e8f3237a7",
+    "encoded": "f537a47639fb3ee7eb0b735c8c9a4613b9d105112c134a15dacea16c8d2982f9",
+    "native": 0,
+    "observed": [
+      "data holes=1 restored=1 trailing bytes=0",
+      "bytes src=133200 sparse=(some 133200) encode=133136 published=133136 validOutput=true sparseEqEncode=false electedOriginalAndFinal=true noteWindow=84 zeros=true"
+    ]
+  },
+  {
+    "case": "spaced",
+    "source": "d59a775c3932cc52b4b685d0127eea5d2a156fbc3928a252466a941575c651bd",
+    "encoded": "2bf69b4d23a1078c06899902668324d82ac273bbefd0e466c260f3ed3eea3e99",
+    "native": 0,
+    "observed": [
+      "data holes=0 restored=0 trailing bytes=0",
+      "bytes src=135728 sparse=(some 135728) encode=135664 published=135664 validOutput=true sparseEqEncode=false electedOriginalAndFinal=true noteWindow=84 zeros=true"
+    ]
+  },
+  {
+    "case": "stripped",
+    "source": "d37a4ebcfd4eb2b5e724c9a1a7e610ab3e55cb9d1b41ce7f5a83e7d5dc6d16bd",
+    "encoded": "9d1a2f17bf35d1977f48612de1531c3c03e9c4c012c66e16872fb36c494f32b6",
+    "native": 0,
+    "observed": [
+      "data holes=0 restored=0 trailing bytes=0",
+      "bytes src=133104 sparse=(some 133104) encode=133040 published=133040 validOutput=true sparseEqEncode=false electedOriginalAndFinal=true noteWindow=84 zeros=true"
+    ]
+  },
+  {
+    "case": "header-alias",
+    "source": "ab051b48300701b8989a9130600f24ba7b46901191b3bde12fb4497acb403c50",
+    "encoded": "b9efe9eecdac219751c5cbd65f7de7fc59a1458059feb14637d36a7261ceff2a",
+    "native": 0,
+    "observed": [
+      "data holes=0 restored=0 trailing bytes=0",
+      "bytes src=135728 sparse=(some 135728) encode=135664 published=135664 validOutput=true sparseEqEncode=false electedOriginalAndFinal=true noteWindow=84 zeros=false"
+    ]
+  },
+  {
+    "case": "pool-alias",
+    "source": "af067b7c7e014d0357af14e5922902ffcb1472ac1079ecc00b7731d1d734026b",
+    "encoded": "b9efe9eecdac219751c5cbd65f7de7fc59a1458059feb14637d36a7261ceff2a",
+    "native": 0,
+    "observed": [
+      "data holes=0 restored=0 trailing bytes=0",
+      "bytes src=135728 sparse=(some 135728) encode=135664 published=135664 validOutput=true sparseEqEncode=false electedOriginalAndFinal=true noteWindow=84 zeros=false"
+    ]
+  },
+  {
+    "case": "trailer",
+    "source": "698f24889ad2f177429ab71d364e4bd55d38ed5365777b13ace6f2d3e8dc4f3d",
+    "encoded": "2883642bfeafa6d0cb1c4bf548eda1fbaaf832f8d29bb04c639de3fe40b6202d",
+    "native": 0,
+    "observed": [
+      "data holes=1 restored=1 trailing bytes=21",
+      "bytes src=133221 sparse=(some 133221) encode=133136 published=133157 validOutput=true sparseEqEncode=false electedOriginalAndFinal=true noteWindow=84 zeros=true"
+    ]
+  },
+  {
+    "case": "entry",
+    "source": "c30baa241dbb1d768e4ec25dc8e7d901d2378507c79fba290ba98b6d50e7c80a",
+    "encoded": "6034253051427cbd12d68f3d4a37eda0d48b23ead0983f200aeb70a3091ce034",
+    "native": -4,
+    "observed": [
+      "data holes=0 restored=0 trailing bytes=0",
+      "bytes src=135728 sparse=(some 135728) encode=135664 published=135664 validOutput=true sparseEqEncode=false electedOriginalAndFinal=true noteWindow=84 zeros=true"
+    ],
+    "input_pair": [
+      "all parsed input fields equal",
+      0,
+      -4
+    ],
+    "entry_bytes": [
+      "70040014",
+      "70040014",
+      "00000000"
+    ]
+  },
+  {
+    "case": "xindex",
+    "source": "33d6801b5ac70710d5d0f0a741634c5870c3376cc1f172f9390661608eaf6717",
+    "encoded": "d4bca701179a7eee01aa0e67346a03e4d2ae96f0068772a3e921388b8441aae6",
+    "native": 0,
+    "observed": [
+      "data holes=1 restored=1 trailing bytes=0",
+      "bytes src=136052 sparse=none encode=136052 published=136052 validOutput=true sparseEqEncode=false electedOriginalAndFinal=true noteWindow=84 zeros=true"
+    ],
+    "public": "patchelf: cache removal requires GROUP or extended symbol section-index transport",
+    "extended_owner": [
+      [
+        26,
+        ".strtab"
+      ],
+      [
+        26,
+        ".shstrtab"
+      ]
+    ]
+  }
+]
