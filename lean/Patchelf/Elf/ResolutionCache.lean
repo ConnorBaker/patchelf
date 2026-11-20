@@ -36,7 +36,7 @@ def descriptor (input : ByteArray) (e : ElfFile) : Option ByteArray := do
     really are the same record. Packed notes and overlapping consumers must
     survive intact, so this section-removal policy refuses such inputs. -/
 def cacheOwner (input : ByteArray) (e : ElfFile) :
-    Except String (Option (Nat × Option ClassView.Span)) := do
+    Except String (Option (Nat × Option ClassView.RuntimeCacheNote)) := do
   let named := e.findIdxByName sectionName.toUTF8
   let v ← ClassView.view input
   match ← v.runtimeCacheNotes input with
@@ -55,7 +55,6 @@ def cacheOwner (input : ByteArray) (e : ElfFile) :
     let some i := owner | throw unsupported
     if named.any (· != i) then throw unsupported
     let some note := e.phdrs[n.segment]? | throw unsupported
-    if note.offset.val != n.area.pos || note.filesz.val != n.area.len then throw unsupported
     for (p,j) in e.phdrs.zipIdx do
       let span : ClassView.Span := ⟨p.offset.val,p.filesz.val⟩
       if j != n.segment && span.overlaps n.area then
@@ -63,7 +62,7 @@ def cacheOwner (input : ByteArray) (e : ElfFile) :
             n.area.pos+n.area.len > p.offset.val+p.filesz.val ||
             p.vaddr.val+n.area.pos != note.vaddr.val+p.offset.val ||
             (span == n.area && p.memsz != p.filesz) then throw unsupported
-    return some (i, some n.descriptor)
+    return some (i, some n)
   | _ => throw "cache invalidation requires a single runtime cache note"
 
 def removalIndex (input : ByteArray) (e : ElfFile) : Except String (Option Nat) := do
@@ -75,7 +74,7 @@ def removalIndex (input : ByteArray) (e : ElfFile) : Except String (Option Nat) 
     Header/table writes remain at their source positions; no ELF code moves. -/
 def removeWithProgramMap (input : ByteArray) (e : ElfFile) :
     Except String (ByteArray × (Nat → Except String Nat)) := do
-  let some noteIdx ← removalIndex input e | return (input, pure)
+  let some (noteIdx, runtime) ← cacheOwner input e | return (input, pure)
   if noteIdx == 0 then return (input, pure)
   if e.header.shstrndx.toNat == noteIdx then
     throw "cannot remove resolution cache note: section name table index points to it"
@@ -103,13 +102,16 @@ def removeWithProgramMap (input : ByteArray) (e : ElfFile) :
       let index := (readU32 input (off + i * 4)).toNat
       if noteIdx ≤ index && index < e.sections.size then
         throw "cache removal requires GROUP or extended symbol section-index transport"
+  let projected := runtime.any fun n => e.phdrs[n.segment]?.any fun p =>
+    p.offset.val != n.area.pos || p.filesz.val != n.area.len
   let mut phdrs : Array ByteArray := #[]
   let mut indices : Array (Option Nat) := #[]
   for i in [:e.phdrs.size] do
     let row := input.extract (phoff + i * 56) (phoff + (i + 1) * 56)
     let kind := readU32 row 0
-    if (kind == 1 || kind == 4) && (readU64 row 8).toNat == noteOff &&
-        (readU64 row 32).toNat == noteSize then
+    let same := (kind == 1 || kind == 4) && (readU64 row 8).toNat == noteOff &&
+      (readU64 row 32).toNat == noteSize
+    if (if projected then runtime.any (·.segment == i) else same) then
       indices := indices.push none
       continue
     indices := indices.push (some phdrs.size)
@@ -153,6 +155,9 @@ def removeWithProgramMap (input : ByteArray) (e : ElfFile) :
         output := splice output (pos + 6) (writeU16 (if old == noteIdx then 0 else (old - 1).toUInt16))
         if old == noteIdx && readU8 output (pos + 4) &&& 15 == 3 then
           output := splice output (pos + 8) (writeU64 0)
+  let target ← ClassView.view output
+  unless (← target.runtimeCacheNotes output).isEmpty do
+    throw "cache invalidation leaves a loader-visible note"
   return (output, fun i => do
     let some idx := indices[i]? | throw "retained program record index out of bounds"
     let some index := idx | throw "cache invalidation conflicts with a retained program payload"
