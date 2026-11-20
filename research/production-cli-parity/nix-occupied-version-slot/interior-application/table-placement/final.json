@@ -1,0 +1,640 @@
+{
+  "compiler": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "upstream": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+  "strip": "GNU strip (GNU Binutils for Ubuntu) 2.42",
+  "modules": {
+    "TableRoom": {
+      "source": "7300a44e67bb6d1e56e39d52f6b53e5255b279270dde87d4ba01aba1d80e323d",
+      "object": "e158d2b42198fe1f84004d6673c51af31fb97d5e1da96964065e6598d936997d",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "PoolGrowth.olean": "3389c34ce9a50f7e3bd6de4dda33a45bc5645f5c417387706a4d23dcbe6902c6"
+      }
+    },
+    "FixedOrigin": {
+      "source": "84dc2993811ae854ac5fc3ac6f2d0ba481b9795927bd3368a1fdf7ccb8e2221f",
+      "object": "464b9ea7201e1a46c6ba1fd44af3b673b2ce107d1442342d13a74c1b77cbf323",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "TableRoom.olean": "e158d2b42198fe1f84004d6673c51af31fb97d5e1da96964065e6598d936997d",
+        "PathOccurrences.olean": "2b57a6c7d08a5d60636a6a854490f1a98db00ba8bf66862537090b0a2dbad938",
+        "PathRows.olean": "2e041e0f49c205f81749d4c5ca78b4cc483ea55f3ecd93bef179b9deec6535ac",
+        "FileTrailer.olean": "e6c601b54be77430af039bdc941aad6c818363def78718b553e3b464828946a5"
+      }
+    }
+  },
+  "cases": [
+    {
+      "fixture": "start",
+      "original": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "original",
+      "stripped": false,
+      "output": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+      "readPath": "/old",
+      "guestStatus": 0,
+      "guest": "1 3612",
+      "loader": "file=64 mapped=64 length=504",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 0
+    },
+    {
+      "fixture": "start",
+      "original": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "original",
+      "stripped": true,
+      "output": "bc11fbeabb177d886621913fd9624e9f315449482cd9523c3dc402c688236c66",
+      "readPath": "/old",
+      "guestStatus": 3,
+      "guest": "0 -1",
+      "loader": "file=64 mapped=64 length=504",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 47
+    },
+    {
+      "fixture": "start",
+      "original": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "ordinary",
+      "stripped": false,
+      "output": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 3,
+      "guest": "0 -1",
+      "loader": "file=64 mapped=64 length=504",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 461
+    },
+    {
+      "fixture": "start",
+      "original": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "ordinary",
+      "stripped": true,
+      "output": "165952e121591f0a2a398106e1a603f8d50dbbf8bcbaf6b408baaee551e09c47",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 3,
+      "guest": "0 -1",
+      "loader": "file=64 mapped=64 length=504",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 461
+    },
+    {
+      "fixture": "start",
+      "original": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "compact",
+      "stripped": false,
+      "output": "fb321a9248c226177533e5fcefb5209f9caecff35c3361b5f9b67055aeef1719",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 0,
+      "guest": "1 3612",
+      "loader": "file=196608 mapped=196608 length=560",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 0
+    },
+    {
+      "fixture": "start",
+      "original": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "compact",
+      "stripped": true,
+      "output": "d33cc5bce94514758f8acba26b25a737eb000605c07093b6b0e64b7d115ddc73",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": -11,
+      "guest": "",
+      "loader": "",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 47
+    },
+    {
+      "fixture": "start",
+      "original": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "grown",
+      "stripped": false,
+      "output": "fb321a9248c226177533e5fcefb5209f9caecff35c3361b5f9b67055aeef1719",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 0,
+      "guest": "1 3612",
+      "loader": "file=196608 mapped=196608 length=560",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 0
+    },
+    {
+      "fixture": "start",
+      "original": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "grown",
+      "stripped": true,
+      "output": "d33cc5bce94514758f8acba26b25a737eb000605c07093b6b0e64b7d115ddc73",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": -11,
+      "guest": "",
+      "loader": "",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 47
+    },
+    {
+      "fixture": "start",
+      "original": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "sourceTable",
+      "stripped": false,
+      "output": "c5472c1a9d5c0813caf1c4343d5df0e3333d53bf0f670e9f0a31356cd780857c",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 0,
+      "guest": "1 3612",
+      "loader": "file=64 mapped=64 length=560",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 0
+    },
+    {
+      "fixture": "start",
+      "original": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "sourceTable",
+      "stripped": true,
+      "output": "d94d27dd84456cf1e7a18719182bec1f147a9eed728e4d1b70da35d486a8afa8",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 3,
+      "guest": "0 -1",
+      "loader": "file=64 mapped=64 length=560",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 47
+    },
+    {
+      "fixture": "start",
+      "original": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "upstream",
+      "stripped": false,
+      "output": "c8b77ca8bbdd3c6d4fdd533e7249b8369c10df83893f32b5ec65f84e7d08ec66",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 0,
+      "guest": "1 3612",
+      "loader": "file=64 mapped=64 length=616",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 0
+    },
+    {
+      "fixture": "start",
+      "original": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "upstream",
+      "stripped": true,
+      "output": "154aad8078f14e9423e91e188ad42f6e514bb5598c74a0a0e77bbff487273cc0",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 3,
+      "guest": "0 -1",
+      "loader": "file=64 mapped=64 length=616",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 47
+    },
+    {
+      "fixture": "middle",
+      "original": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "original",
+      "stripped": false,
+      "output": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+      "readPath": "/old",
+      "guestStatus": 0,
+      "guest": "1 34178",
+      "loader": "file=64 mapped=64 length=504",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 0
+    },
+    {
+      "fixture": "middle",
+      "original": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "original",
+      "stripped": true,
+      "output": "bc11fbeabb177d886621913fd9624e9f315449482cd9523c3dc402c688236c66",
+      "readPath": "/old",
+      "guestStatus": 3,
+      "guest": "0 -1",
+      "loader": "file=64 mapped=64 length=504",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 47
+    },
+    {
+      "fixture": "middle",
+      "original": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "ordinary",
+      "stripped": false,
+      "output": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 3,
+      "guest": "0 -1",
+      "loader": "file=64 mapped=64 length=504",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 504
+    },
+    {
+      "fixture": "middle",
+      "original": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "ordinary",
+      "stripped": true,
+      "output": "165952e121591f0a2a398106e1a603f8d50dbbf8bcbaf6b408baaee551e09c47",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 3,
+      "guest": "0 -1",
+      "loader": "file=64 mapped=64 length=504",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 504
+    },
+    {
+      "fixture": "middle",
+      "original": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "compact",
+      "stripped": false,
+      "output": "d15bec148293942e8bb4464e6536ce612dfe4d69d3e586ecd1befc9af1d7536a",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 0,
+      "guest": "1 34178",
+      "loader": "file=196608 mapped=196608 length=560",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 0
+    },
+    {
+      "fixture": "middle",
+      "original": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "compact",
+      "stripped": true,
+      "output": "d33cc5bce94514758f8acba26b25a737eb000605c07093b6b0e64b7d115ddc73",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": -11,
+      "guest": "",
+      "loader": "",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 47
+    },
+    {
+      "fixture": "middle",
+      "original": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "grown",
+      "stripped": false,
+      "output": "d15bec148293942e8bb4464e6536ce612dfe4d69d3e586ecd1befc9af1d7536a",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 0,
+      "guest": "1 34178",
+      "loader": "file=196608 mapped=196608 length=560",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 0
+    },
+    {
+      "fixture": "middle",
+      "original": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "grown",
+      "stripped": true,
+      "output": "d33cc5bce94514758f8acba26b25a737eb000605c07093b6b0e64b7d115ddc73",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": -11,
+      "guest": "",
+      "loader": "",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 47
+    },
+    {
+      "fixture": "middle",
+      "original": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "sourceTable",
+      "stripped": false,
+      "output": "2a31c4bce773d9b32270abb3bfcb60b2b3ee397ab3078a63f684eadd2b890d0c",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 0,
+      "guest": "1 34178",
+      "loader": "file=64 mapped=64 length=560",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 0
+    },
+    {
+      "fixture": "middle",
+      "original": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "sourceTable",
+      "stripped": true,
+      "output": "d94d27dd84456cf1e7a18719182bec1f147a9eed728e4d1b70da35d486a8afa8",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 3,
+      "guest": "0 -1",
+      "loader": "file=64 mapped=64 length=560",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 47
+    },
+    {
+      "fixture": "middle",
+      "original": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "upstream",
+      "stripped": false,
+      "output": "2afca2ff72f0cfd39c697a471fa8323a7fd9c82bae85733fb51dd833d236d607",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 0,
+      "guest": "1 34178",
+      "loader": "file=64 mapped=64 length=616",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 0
+    },
+    {
+      "fixture": "middle",
+      "original": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+      "ordinary": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "layout": "upstream",
+      "stripped": true,
+      "output": "154aad8078f14e9423e91e188ad42f6e514bb5598c74a0a0e77bbff487273cc0",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 3,
+      "guest": "0 -1",
+      "loader": "file=64 mapped=64 length=616",
+      "originalHole": [
+        3612,
+        64792
+      ],
+      "changedBytesInHole": 47
+    },
+    {
+      "fixture": "heldout",
+      "original": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4",
+      "ordinary": "9b300ec8df8b822e19fe42748a6ce0de289ed849bcd8a5dc0fb5ebd0ff686ed7",
+      "layout": "original",
+      "stripped": false,
+      "output": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4",
+      "readPath": "/old",
+      "guestStatus": 0,
+      "guest": "999a095dace9c204",
+      "loader": "file=64 mapped=64 length=504",
+      "originalHole": [
+        2868,
+        64848
+      ],
+      "changedBytesInHole": 0
+    },
+    {
+      "fixture": "heldout",
+      "original": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4",
+      "ordinary": "9b300ec8df8b822e19fe42748a6ce0de289ed849bcd8a5dc0fb5ebd0ff686ed7",
+      "layout": "original",
+      "stripped": true,
+      "output": "6b382057a774681f96d21e3e14f4aecd4a3a7dfaa325a5559077365161a16c4e",
+      "readPath": "/old",
+      "guestStatus": 4,
+      "guest": "817fd877ba5f1817",
+      "loader": "file=64 mapped=64 length=504",
+      "originalHole": [
+        2868,
+        64848
+      ],
+      "changedBytesInHole": 42
+    },
+    {
+      "fixture": "heldout",
+      "original": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4",
+      "ordinary": "9b300ec8df8b822e19fe42748a6ce0de289ed849bcd8a5dc0fb5ebd0ff686ed7",
+      "layout": "ordinary",
+      "stripped": false,
+      "output": "9b300ec8df8b822e19fe42748a6ce0de289ed849bcd8a5dc0fb5ebd0ff686ed7",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 4,
+      "guest": "817fd877ba5f1817",
+      "loader": "file=64 mapped=64 length=504",
+      "originalHole": [
+        2868,
+        64848
+      ],
+      "changedBytesInHole": 451
+    },
+    {
+      "fixture": "heldout",
+      "original": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4",
+      "ordinary": "9b300ec8df8b822e19fe42748a6ce0de289ed849bcd8a5dc0fb5ebd0ff686ed7",
+      "layout": "ordinary",
+      "stripped": true,
+      "output": "3047af1848bf4ee1059ccfc827db3f041ec45da7a304ffd0cb905a3c395a6442",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 4,
+      "guest": "817fd877ba5f1817",
+      "loader": "file=64 mapped=64 length=504",
+      "originalHole": [
+        2868,
+        64848
+      ],
+      "changedBytesInHole": 451
+    },
+    {
+      "fixture": "heldout",
+      "original": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4",
+      "ordinary": "9b300ec8df8b822e19fe42748a6ce0de289ed849bcd8a5dc0fb5ebd0ff686ed7",
+      "layout": "compact",
+      "stripped": false,
+      "output": "5677f56d2c169f854f51a4b9443962628736dc35a8f9b4b7d35f152a9147e656",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 4,
+      "guest": "817fd877ba5f1817",
+      "loader": "file=2872 mapped=2872 length=560",
+      "originalHole": [
+        2868,
+        64848
+      ],
+      "changedBytesInHole": 162
+    },
+    {
+      "fixture": "heldout",
+      "original": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4",
+      "ordinary": "9b300ec8df8b822e19fe42748a6ce0de289ed849bcd8a5dc0fb5ebd0ff686ed7",
+      "layout": "compact",
+      "stripped": true,
+      "output": "c3a9381771b42b3c3510e96198dcb1060fc857beaf7536986def47432bbf025b",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 127,
+      "guest": "",
+      "loader": "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!",
+      "originalHole": [
+        2868,
+        64848
+      ],
+      "changedBytesInHole": 42
+    },
+    {
+      "fixture": "heldout",
+      "original": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4",
+      "ordinary": "9b300ec8df8b822e19fe42748a6ce0de289ed849bcd8a5dc0fb5ebd0ff686ed7",
+      "layout": "grown",
+      "stripped": false,
+      "output": "d5e283c75f0f09043afba25bedd1785bd1a96257596e77f5edfdedee00c51262",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 0,
+      "guest": "999a095dace9c204",
+      "loader": "file=196608 mapped=196608 length=560",
+      "originalHole": [
+        2868,
+        64848
+      ],
+      "changedBytesInHole": 0
+    },
+    {
+      "fixture": "heldout",
+      "original": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4",
+      "ordinary": "9b300ec8df8b822e19fe42748a6ce0de289ed849bcd8a5dc0fb5ebd0ff686ed7",
+      "layout": "grown",
+      "stripped": true,
+      "output": "8582980b1cac9e6f5849891dbee136505fc73b90cb6486556ff13eb7cc670bdd",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": -11,
+      "guest": "",
+      "loader": "",
+      "originalHole": [
+        2868,
+        64848
+      ],
+      "changedBytesInHole": 42
+    },
+    {
+      "fixture": "heldout",
+      "original": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4",
+      "ordinary": "9b300ec8df8b822e19fe42748a6ce0de289ed849bcd8a5dc0fb5ebd0ff686ed7",
+      "layout": "sourceTable",
+      "stripped": false,
+      "output": "e1806150632dc5431e837564313e0449c339cd8063e76cb8556ef2863420f186",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 0,
+      "guest": "999a095dace9c204",
+      "loader": "file=64 mapped=64 length=560",
+      "originalHole": [
+        2868,
+        64848
+      ],
+      "changedBytesInHole": 0
+    },
+    {
+      "fixture": "heldout",
+      "original": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4",
+      "ordinary": "9b300ec8df8b822e19fe42748a6ce0de289ed849bcd8a5dc0fb5ebd0ff686ed7",
+      "layout": "sourceTable",
+      "stripped": true,
+      "output": "157474323e01a85e25f35f05251a063ee08a1b65162a4a26b59aa56416233e6a",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 4,
+      "guest": "817fd877ba5f1817",
+      "loader": "file=64 mapped=64 length=560",
+      "originalHole": [
+        2868,
+        64848
+      ],
+      "changedBytesInHole": 42
+    },
+    {
+      "fixture": "heldout",
+      "original": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4",
+      "ordinary": "9b300ec8df8b822e19fe42748a6ce0de289ed849bcd8a5dc0fb5ebd0ff686ed7",
+      "layout": "upstream",
+      "stripped": false,
+      "output": "7c2b1728724fa63503b1e81c75b0c72e41b0ac59d07e86fcf477f4e1a5ef0d63",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 0,
+      "guest": "999a095dace9c204",
+      "loader": "file=64 mapped=64 length=616",
+      "originalHole": [
+        2868,
+        64848
+      ],
+      "changedBytesInHole": 0
+    },
+    {
+      "fixture": "heldout",
+      "original": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4",
+      "ordinary": "9b300ec8df8b822e19fe42748a6ce0de289ed849bcd8a5dc0fb5ebd0ff686ed7",
+      "layout": "upstream",
+      "stripped": true,
+      "output": "a8e1c072573a3479963d90aa79d6711a38601a378d41053c119e5fc588e89cf6",
+      "readPath": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "guestStatus": 4,
+      "guest": "817fd877ba5f1817",
+      "loader": "file=64 mapped=64 length=616",
+      "originalHole": [
+        2868,
+        64848
+      ],
+      "changedBytesInHole": 42
+    }
+  ]
+}
