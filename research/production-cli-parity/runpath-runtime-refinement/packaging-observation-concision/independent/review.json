@@ -1,0 +1,139 @@
+{
+ "23_cases_sha256": "5ccad9d883206bc0a33af06872921768d6db26bb4f34a4474b2e5e172e4b1796",
+ "added_to_cli": [
+  "ExecutableSections",
+  "NeededDeclarations",
+  "PathChangedColumns",
+  "RXWindow"
+ ],
+ "audit_modules": 424,
+ "audited_declarations": 11888,
+ "comparison_modules": {
+  "modules": 4,
+  "nonblank": 205,
+  "physical": 213
+ },
+ "direct_edges": 841,
+ "dirty": 29,
+ "fresh_bindings": 10077,
+ "inversions": 53,
+ "new_manifest": "f135e53d8220bb8cf8a85f350f783c91961035e78e2d750da61cc4034127966f",
+ "old_manifest": "555c3afd86d490691126615783e104bb72e80f2125248f9a5ba091b4291e5a03",
+ "old_modules": 416,
+ "old_physical": 35191,
+ "proofs": {
+  "PageConsumerEq": {
+   "artifact": "11aa16e90a0835fa00bfd1bc145db50fd4549a394c8c89696c4b3077c7f74997",
+   "source": "8216d9c05317fe5385b03f35073b05efeed8564ea077f205818d9ad2f0908dcc"
+  },
+  "PlacementConsumerEq": {
+   "artifact": "662def305ccfdc97818bc0b09f016acb3a9cc3ef2933b8474569f66cebc5db3f",
+   "source": "6ba479659be08a2e142574eb1b631129c6af37c96545d557f2ec4ec09fe8faad"
+  },
+  "RemovalConsumerEq": {
+   "artifact": "f756f5368459855754c5248fb4ec521b7457f9c01ef50fe49863a9efddfefc80",
+   "source": "ec78166563e998bcde1e6eaf848e526945ff27f58ea3362d911394b0e42ad8d1"
+  },
+  "SequenceSourceEq": {
+   "artifact": "eb4adb48454d7c1eaa9b84721a83f03f4f5542d5371a97fc285905f8f125a47e",
+   "source": "299c23517a17ef4fe5bbca3ef3cb3713e590c39081ed21fc8add08edde446eb6"
+  }
+ },
+ "recompiled_artifact_changes": [],
+ "removed_from_cli": [
+  "AfterHeaderPage",
+  "BackingPlan",
+  "DirectOperation",
+  "FiniteNeed",
+  "InsertionViews",
+  "IsolatedLoad",
+  "NeededApplicability",
+  "NeededMeaning",
+  "ObservedRemoval",
+  "PairedNeed",
+  "PairedRegistration",
+  "PreparedRemoval",
+  "ProjectedObservation",
+  "ScopedBackingRemoval",
+  "SeparatedBacking",
+  "SimultaneousNeeded",
+  "SourceConditions",
+  "UsefulExistingPath"
+ ],
+ "selection_costs": {
+  "InsertionContext": {
+   "new": {
+    "modules": 88,
+    "nonblank": 9764,
+    "physical": 10919
+   },
+   "old": {
+    "modules": 99,
+    "nonblank": 10726,
+    "physical": 12002
+   }
+  },
+  "PackagingAppendMain": {
+   "new": {
+    "modules": 401,
+    "nonblank": 30906,
+    "physical": 33613
+   },
+   "old": {
+    "modules": 415,
+    "nonblank": 32312,
+    "physical": 35176
+   }
+  },
+  "PackagingAppendUseful": {
+   "new": {
+    "modules": 400,
+    "nonblank": 30888,
+    "physical": 33594
+   },
+   "old": {
+    "modules": 414,
+    "nonblank": 32294,
+    "physical": 35157
+   }
+  },
+  "RehomeSequenceAdmission": {
+   "new": {
+    "modules": 359,
+    "nonblank": 28443,
+    "physical": 30933
+   },
+   "old": {
+    "modules": 373,
+    "nonblank": 29840,
+    "physical": 32488
+   }
+  },
+  "VersionNeedReader": {
+   "new": {
+    "modules": 20,
+    "nonblank": 2117,
+    "physical": 2472
+   },
+   "old": {
+    "modules": 24,
+    "nonblank": 2722,
+    "physical": 3143
+   }
+  }
+ },
+ "six_boundary_sha256": "3a6d0765f1842ade0c64335e67e3992a2d0128e2f01fe60bded632e6de588045",
+ "source_changes": 29,
+ "source_origins": {
+  "baseline": 62,
+  "compile": 212,
+  "first-build": 117,
+  "fresh": 29
+ },
+ "whole_catalogue": {
+  "modules": 420,
+  "nonblank": 32309,
+  "physical": 35183
+ },
+ "whole_with_four": 35396
+}
