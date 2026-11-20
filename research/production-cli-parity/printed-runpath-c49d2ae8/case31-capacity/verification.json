@@ -1,0 +1,79 @@
+{
+  "source_packet": "a72d0157",
+  "source_sha256": "3613a05ebc5faf569896446f319d1b0cbbf7af0b29472e3769d6063fe5de65a5",
+  "requested_bytes": 239,
+  "NUL_free": true,
+  "pool": [
+    2440,
+    228
+  ],
+  "linked_dynamic": [
+    64872,
+    464
+  ],
+  "runtime_dynamic": [
+    64872,
+    544
+  ],
+  "nominal_object": [
+    64872,
+    544
+  ],
+  "size_word": [
+    65072,
+    8,
+    228
+  ],
+  "strict_compile": true,
+  "literal_actual_reader": true,
+  "standard_axiom_theorems": 6,
+  "proof_scope": "conditional full-word enclosure; not universal colocation or whole-command impossibility",
+  "parent_project_sources": 12,
+  "parent_physical_nonblank_bytes": [
+    3624,
+    3183,
+    165548
+  ],
+  "added_sources": {
+    "Check.lean": {
+      "sha256": "e5ecddc80e7512c364e8d02ce6131bc86f7ee4d487b2026cfcfb7b455795480d",
+      "physical_nonblank_bytes": [
+        15,
+        14,
+        891
+      ]
+    },
+    "Capacity.lean": {
+      "sha256": "56c1391f92eef64fb625014d13df1144d7b22d22466c27e09b6f6cb704a316ff",
+      "physical_nonblank_bytes": [
+        70,
+        64,
+        3194
+      ]
+    },
+    "replay.py": {
+      "sha256": "f6761f4152343f3b8d8d5647f0674a96c4b5361d7373dd0221cad55b3375ae2a",
+      "physical_nonblank_bytes": [
+        13,
+        13,
+        1670
+      ]
+    }
+  },
+  "replay": [
+    {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "exit": 0,
+      "stdout": "dyn={ pos := 64872, len := 464 } runtime={ pos := 64872, len := 544 } pool={ pos := 2440, len := 228 } size=228 text=239\nDYNAMIC64872+544; DT_STRSZ@65072=228; runtimePool=228; requested=239; NUL-free\n",
+      "stderr": ""
+    }
+  ],
+  "failed_attempts": [
+    "implicit binder types fixed before strict PASS",
+    "initial literal linked/runtime size equality544 refused; corrected source464/runtime544"
+  ]
+}
