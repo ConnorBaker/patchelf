@@ -18,3 +18,5 @@ python3 remove-public.py --editor "$PATCHELF" --originals "$APT_CASES" \
 ```
 
 A development replay initially imported a trailing-only object from the producer's top-level working directory. That preliminary run rejected the interposed case. The final source is frozen at `1a0053f2`, with donor 8d-parent object SHA-256 `0023236101303f40b29870c05243e3e8e02a0aa302d3739146ab401116ba2958`. All selected results above were run with the fresh, source-bound native binary. Absolute paths in the historical stage TSV identify checked files.
+
+An additional mixed action on the original mismatched DYNSYM-link APT changed EI_OSABI from zero to three through `--set-os-abi linux`, printed the prior RUNPATH, and removed it. Reopening the file returned an empty printed path and the system provider. An invalid ABI request stopped before any stdout or destination write. [Command results](action-order.json)

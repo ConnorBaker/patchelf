@@ -1,0 +1,31 @@
+{
+  "linux": {
+    "command": [
+      0,
+      "GLIBCXX_3.4.32\n",
+      ""
+    ],
+    "sourceABI": 0,
+    "sentinel": false,
+    "targetABI": 3,
+    "guest": [
+      0,
+      "apt 2.8.4 (arm64)\n",
+      ""
+    ],
+    "after": [
+      0,
+      "\n",
+      ""
+    ]
+  },
+  "not-an-abi": {
+    "command": [
+      1,
+      "",
+      "patchelf: unrecognized OS ABI\n"
+    ],
+    "sourceABI": 0,
+    "sentinel": true
+  }
+}
