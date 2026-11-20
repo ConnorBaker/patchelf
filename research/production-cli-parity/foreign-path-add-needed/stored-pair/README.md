@@ -19,3 +19,5 @@ python3 replay.py --out "$NEW_CASES" --packages "$DEBIAN_LIBZ" --guest "$GUEST_R
   --arm-client "$ARM_LOOKUP_CLIENT" --s390x-client "$S390X_ZLIB_CLIENT" \
   --cpp "$UPSTREAM" --prior "$FFEE_EDITOR" --lean "$LEAN"
 ```
+
+The earlier current-RPATH reached-publication theorem also rebinds on this candidate with its original source hypothesis unchanged. `Retained.bypass` derives from the original unique selected path row that the new joint proposal declines, irrespective of which earlier source checks fail. The earlier path setter and dependency producer therefore retain precedence in that family. This compatibility proof costs 52 additional research lines and one extra reduction in the existing ordinary caller proof. The rebuild script compiles both endpoints.
