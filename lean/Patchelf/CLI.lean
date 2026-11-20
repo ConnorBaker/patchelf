@@ -270,6 +270,10 @@ def runResultToIO (opts : Options) (file : System.FilePath)
     if !shouldWrite then return 0
     writeWithValidation opts target out
 
+/-- The native command reader has already decoded its section headers. -/
+def commandSectionNames (e : ElfFile) : Except String Unit :=
+  Elf.ClassView.checkNameOffsets e.sections e.header.shstrndx.toNat (·.shdrSize) (·.name.toNat)
+
 /-- Read a file, parse it, run a dispatcher, route through
     `runResultToIO`.  The dispatcher is `IO`-valued so handlers can
     do additional IO (read a rename-map file, probe the filesystem
@@ -296,6 +300,7 @@ def runWithBytes (p : Parsed)
       | .error err =>
           IO.eprintln s!"parse failed: {repr err}"; return 2
       | .ok pe =>
+        if let .error why := commandSectionNames pe.elf then IO.eprintln why; return 2
         Patchelf.Log.debug s!"parsed: phnum={pe.elf.header.phnum} \
           shnum={pe.elf.header.shnum} \
           dynstr={pe.elf.dynstr.map (·.bytes.size) |>.getD 0}B"
@@ -749,7 +754,9 @@ def runValidate (p : Parsed) : IO UInt32 := do
     -- bug worth surfacing.  Cross-check is cheap (parseLoadable
     -- shares the parse work via the implementation).
     match validateBytes bs, Patchelf.Elf.parseLoadable bs with
-    | .ok (), .ok _ => return 0
+    | .ok (), .ok parsed =>
+        if let .error why := commandSectionNames parsed.elf then IO.eprintln why; return 5
+        return 0
     | .error f, _ =>
         IO.eprintln s!"validate: {file}: {f.message}"; return 5
     | .ok (), .error e =>
@@ -768,6 +775,7 @@ def runInspect (p : Parsed) : IO UInt32 := do
     | .error err =>
         IO.eprintln s!"parse failed: {repr err}"; return 2
     | .ok pe =>
+        if let .error why := commandSectionNames pe.elf then IO.eprintln why; return 2
         IO.println "ok"
         IO.println s!"  phnum    = {pe.elf.header.phnum}"
         IO.println s!"  shnum    = {pe.elf.header.shnum}"
