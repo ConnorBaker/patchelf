@@ -620,7 +620,7 @@ def firstPathMeaning (bs : ByteArray) (requested : Option (Nat × ByteArray)) :
       "first path symbol mapping differs"
     for (tag,hash) in hashes do
       need ((← coord tag) == hash) "ambiguous first path lookup table"
-      let read := fun n => do return (← v.runtimeOrigin (some layers) bs hash n).bytes bs
+      let read : Nat → Except String ByteArray := fun n => do return (← v.runtimeOrigin (some layers) bs hash n).bytes bs
       let header ← read (if tag == 4 then 8 else 16)
       Elf.ClassView.emptySymbolHash f tag (fun i => f.read header i 4) read
 
