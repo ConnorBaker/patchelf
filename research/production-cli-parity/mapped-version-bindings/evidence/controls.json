@@ -1,0 +1,308 @@
+{
+  "source": "9e38df393b01a1d1a5f33728bba4854e4f7607d172b6eba968a10da6ed5f45f6",
+  "old": "24d078b97d56b43cb992ae12a53f665ff150f2cd9454c42225370e3e1b2df91c",
+  "candidate": "b1299ceee2e7500e87481afa6224ad55d12f049614c382a07ad644ed97bca277",
+  "qemu": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483",
+  "cases": {
+    "equivalent": {
+      "source": "be8176c16f618272690d787603ffe65c4032ca6f98762d72251842cf70743a59",
+      "before": {
+        "exit": 35,
+        "stderr": ""
+      },
+      "before_now": {
+        "exit": 35,
+        "stderr": ""
+      },
+      "editors": {
+        "old": {
+          "status": 1,
+          "stderr": "patchelf: no stable stored mapping for retained VERSYM indices\n",
+          "output": "b578ccfaab77fd4c03aca825d1872f524971451fdcae17d5061602203dbc25df"
+        },
+        "new": {
+          "status": 0,
+          "stderr": "",
+          "output": "986c9e4e69fa484bdb2c39ad43b78ef2867283cf173132d5d60d3b088e094675",
+          "changed_bytes": [
+            16216,
+            21924,
+            28504
+          ],
+          "after": {
+            "exit": 88,
+            "stderr": ""
+          },
+          "after_now": {
+            "exit": 88,
+            "stderr": ""
+          },
+          "pointer": 34210,
+          "provider_word": 58,
+          "versym1": 58,
+          "size": 28676
+        }
+      }
+    },
+    "equivalent-weak": {
+      "source": "0844db6b03d876edaba547e1ee863d61e8a771cf047a442013e5187b3853831a",
+      "before": {
+        "exit": 35,
+        "stderr": ""
+      },
+      "before_now": {
+        "exit": 35,
+        "stderr": ""
+      },
+      "editors": {
+        "old": {
+          "status": 1,
+          "stderr": "patchelf: no stable stored mapping for retained VERSYM indices\n",
+          "output": "b578ccfaab77fd4c03aca825d1872f524971451fdcae17d5061602203dbc25df"
+        },
+        "new": {
+          "status": 0,
+          "stderr": "",
+          "output": "a177c210a68094dd417a31d49fcc387dfc14d452266789d9dc5891ebbe13c166",
+          "changed_bytes": [
+            16216,
+            21924,
+            28504
+          ],
+          "after": {
+            "exit": 88,
+            "stderr": ""
+          },
+          "after_now": {
+            "exit": 88,
+            "stderr": ""
+          },
+          "pointer": 34210,
+          "provider_word": 58,
+          "versym1": 58,
+          "size": 28676
+        }
+      }
+    },
+    "different-name": {
+      "source": "9e38df393b01a1d1a5f33728bba4854e4f7607d172b6eba968a10da6ed5f45f6",
+      "before": {
+        "exit": 35,
+        "stderr": ""
+      },
+      "before_now": {
+        "exit": 35,
+        "stderr": ""
+      },
+      "editors": {
+        "old": {
+          "status": 1,
+          "stderr": "patchelf: no stable stored mapping for retained VERSYM indices\n",
+          "output": "b578ccfaab77fd4c03aca825d1872f524971451fdcae17d5061602203dbc25df"
+        },
+        "new": {
+          "status": 1,
+          "stderr": "patchelf: no stable stored mapping for retained VERSYM indices\n",
+          "output": "b578ccfaab77fd4c03aca825d1872f524971451fdcae17d5061602203dbc25df"
+        }
+      }
+    },
+    "different-hash": {
+      "source": "18aafaecb786f8ac89f062152836c0959200ce61e05c00683b4e249e04ada886",
+      "before": {
+        "exit": 1,
+        "stderr": "/tmp/patchelf-i386-semantic-portable-final/different-hash.in: /tmp/patchelf-i386-semantic-portable-final/a/libchoice.so: version `VER_1' not found (required by /tmp/patchelf-i386-semantic-portable-final/different-hash.in)\n"
+      },
+      "before_now": {
+        "exit": 1,
+        "stderr": "/tmp/patchelf-i386-semantic-portable-final/different-hash.in: /tmp/patchelf-i386-semantic-portable-final/a/libchoice.so: version `VER_1' not found (required by /tmp/patchelf-i386-semantic-portable-final/different-hash.in)\n"
+      },
+      "editors": {
+        "old": {
+          "status": 1,
+          "stderr": "patchelf: no stable stored mapping for retained VERSYM indices\n",
+          "output": "b578ccfaab77fd4c03aca825d1872f524971451fdcae17d5061602203dbc25df"
+        },
+        "new": {
+          "status": 1,
+          "stderr": "patchelf: no stable stored mapping for retained VERSYM indices\n",
+          "output": "b578ccfaab77fd4c03aca825d1872f524971451fdcae17d5061602203dbc25df"
+        }
+      }
+    },
+    "different-hidden": {
+      "source": "91b6fff646f65e2008e3b26d8a09712c60cd8e3226e756e8579fb13dc9a42886",
+      "before": {
+        "exit": 35,
+        "stderr": ""
+      },
+      "before_now": {
+        "exit": 35,
+        "stderr": ""
+      },
+      "editors": {
+        "old": {
+          "status": 1,
+          "stderr": "patchelf: no stable stored mapping for retained VERSYM indices\n",
+          "output": "b578ccfaab77fd4c03aca825d1872f524971451fdcae17d5061602203dbc25df"
+        },
+        "new": {
+          "status": 1,
+          "stderr": "patchelf: no stable stored mapping for retained VERSYM indices\n",
+          "output": "b578ccfaab77fd4c03aca825d1872f524971451fdcae17d5061602203dbc25df"
+        }
+      }
+    },
+    "raw-index-zero": {
+      "source": "9afedd1ba0529ca0d2144df4693071bde999f488d7a77ab0684a7628117e2e4f",
+      "before": {
+        "exit": 35,
+        "stderr": ""
+      },
+      "before_now": {
+        "exit": 35,
+        "stderr": ""
+      },
+      "editors": {
+        "old": {
+          "status": 0,
+          "stderr": "",
+          "output": "f43d5adb6c1767feb3fbe3d795202da0b93b93a213a1b611643d8afcadb54bcb",
+          "changed_bytes": [
+            16216,
+            21924,
+            28504
+          ],
+          "after": {
+            "exit": 88,
+            "stderr": ""
+          },
+          "after_now": {
+            "exit": 88,
+            "stderr": ""
+          },
+          "pointer": 34272,
+          "provider_word": 58,
+          "versym1": 0,
+          "size": 28676
+        },
+        "new": {
+          "status": 0,
+          "stderr": "",
+          "output": "f43d5adb6c1767feb3fbe3d795202da0b93b93a213a1b611643d8afcadb54bcb",
+          "changed_bytes": [
+            16216,
+            21924,
+            28504
+          ],
+          "after": {
+            "exit": 88,
+            "stderr": ""
+          },
+          "after_now": {
+            "exit": 88,
+            "stderr": ""
+          },
+          "pointer": 34272,
+          "provider_word": 58,
+          "versym1": 0,
+          "size": 28676
+        }
+      }
+    },
+    "raw-index-one": {
+      "source": "d744fd2fa079fc90b9054a762e449db82b752cee7eafad4212d9666f5a75665f",
+      "before": {
+        "exit": 35,
+        "stderr": ""
+      },
+      "before_now": {
+        "exit": 35,
+        "stderr": ""
+      },
+      "editors": {
+        "old": {
+          "status": 0,
+          "stderr": "",
+          "output": "18e3097cd9a6798354a4d94190f8f64ba0e49fd32dc2ddef9844f36a834cd934",
+          "changed_bytes": [
+            16216,
+            21924,
+            28504
+          ],
+          "after": {
+            "exit": 88,
+            "stderr": ""
+          },
+          "after_now": {
+            "exit": 88,
+            "stderr": ""
+          },
+          "pointer": 34272,
+          "provider_word": 58,
+          "versym1": 1,
+          "size": 28676
+        },
+        "new": {
+          "status": 0,
+          "stderr": "",
+          "output": "18e3097cd9a6798354a4d94190f8f64ba0e49fd32dc2ddef9844f36a834cd934",
+          "changed_bytes": [
+            16216,
+            21924,
+            28504
+          ],
+          "after": {
+            "exit": 88,
+            "stderr": ""
+          },
+          "after_now": {
+            "exit": 88,
+            "stderr": ""
+          },
+          "pointer": 34272,
+          "provider_word": 58,
+          "versym1": 1,
+          "size": 28676
+        }
+      }
+    },
+    "startup-0": {
+      "source": "8f5eead1af71a36c587526d1c95bfdbb7cc5b49f162cffadbb4e9de9e8fcd801",
+      "queried_aux_index": 8,
+      "unused_requirement_name": "$ORIGIN/a",
+      "guest": {
+        "exit": 1,
+        "stderr": "/tmp/patchelf-i386-semantic-portable-final/startup-0.in: /tmp/patchelf-i386-semantic-portable-final/a/libchoice.so: version `$ORIGIN/a' not found (required by /tmp/patchelf-i386-semantic-portable-final/startup-0.in)\n"
+      },
+      "now": {
+        "exit": 1,
+        "stderr": "/tmp/patchelf-i386-semantic-portable-final/startup-0.in: /tmp/patchelf-i386-semantic-portable-final/a/libchoice.so: version `$ORIGIN/a' not found (required by /tmp/patchelf-i386-semantic-portable-final/startup-0.in)\n"
+      }
+    },
+    "startup-2": {
+      "source": "7799899a4b6b6cd50a6acbb14c0b6834e2b170cf8bde35eca04dcfa723f046a6",
+      "queried_aux_index": 8,
+      "unused_requirement_name": "$ORIGIN/a",
+      "guest": {
+        "exit": 35,
+        "stderr": "/tmp/patchelf-i386-semantic-portable-final/startup-2.in: /tmp/patchelf-i386-semantic-portable-final/a/libchoice.so: weak version `$ORIGIN/a' not found (required by /tmp/patchelf-i386-semantic-portable-final/startup-2.in)\n"
+      },
+      "now": {
+        "exit": 35,
+        "stderr": "/tmp/patchelf-i386-semantic-portable-final/startup-2.in: /tmp/patchelf-i386-semantic-portable-final/a/libchoice.so: weak version `$ORIGIN/a' not found (required by /tmp/patchelf-i386-semantic-portable-final/startup-2.in)\n"
+      }
+    },
+    "unchecked-version-drift": {
+      "source": "c2627c350dc11ae52fab3db1371ab3461008efb7bff2adf2c71132007d23c0fe",
+      "lazy": {
+        "exit": 127,
+        "stderr": "/tmp/patchelf-i386-semantic-portable-final/unchecked-version-drift: symbol lookup error: /tmp/patchelf-i386-semantic-portable-final/unchecked-version-drift: undefined symbol: choice, version VER_2\n"
+      },
+      "now": {
+        "exit": 127,
+        "stderr": "/tmp/patchelf-i386-semantic-portable-final/unchecked-version-drift: symbol lookup error: /tmp/patchelf-i386-semantic-portable-final/unchecked-version-drift: undefined symbol: choice, version VER_2\n"
+      }
+    }
+  }
+}
