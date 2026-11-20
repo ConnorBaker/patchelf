@@ -1,0 +1,209 @@
+{
+  "editor": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+  "runs": [
+    {
+      "target": "cli",
+      "policy": "rename",
+      "commands": [
+        [
+          0,
+          ""
+        ]
+      ],
+      "sha": "12147c52b9c5377ed71f88c52d869fac2b616b4f88b88dc164191d6959248777",
+      "client": 0,
+      "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      "needed_alias": true,
+      "version_files": [
+        "relocated-cxx-runtime.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "version_warnings": [],
+      "origin_init": false,
+      "alias_versions": true
+    },
+    {
+      "target": "cli",
+      "policy": "combined",
+      "commands": [
+        [
+          0,
+          ""
+        ]
+      ],
+      "sha": "a0692478da621820a0bb91571d00227701c3e88de7d65ec728ca9ebe3d4b9622",
+      "client": 0,
+      "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      "needed_alias": true,
+      "version_files": [
+        "relocated-cxx-runtime.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "version_warnings": [],
+      "origin_init": true,
+      "alias_versions": true
+    },
+    {
+      "target": "cli",
+      "policy": "set_then_rename",
+      "commands": [
+        [
+          0,
+          ""
+        ],
+        [
+          0,
+          ""
+        ]
+      ],
+      "sha": "a0692478da621820a0bb91571d00227701c3e88de7d65ec728ca9ebe3d4b9622",
+      "client": 0,
+      "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      "needed_alias": true,
+      "version_files": [
+        "relocated-cxx-runtime.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "version_warnings": [],
+      "origin_init": true,
+      "alias_versions": true
+    },
+    {
+      "target": "cli",
+      "policy": "rename_then_set",
+      "commands": [
+        [
+          0,
+          ""
+        ],
+        [
+          0,
+          ""
+        ]
+      ],
+      "sha": "a0692478da621820a0bb91571d00227701c3e88de7d65ec728ca9ebe3d4b9622",
+      "client": 0,
+      "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      "needed_alias": true,
+      "version_files": [
+        "relocated-cxx-runtime.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "version_warnings": [],
+      "origin_init": true,
+      "alias_versions": true
+    },
+    {
+      "target": "lib",
+      "policy": "rename",
+      "commands": [
+        [
+          0,
+          ""
+        ]
+      ],
+      "sha": "0b163f98a7e0136f6a004fce84452c07cc5261530652a488619e2d9efc34753b",
+      "client": 0,
+      "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      "needed_alias": true,
+      "version_files": [
+        "libcurl.so.4",
+        "relocated-cxx-runtime.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "version_warnings": [],
+      "origin_init": false,
+      "alias_versions": false
+    },
+    {
+      "target": "lib",
+      "policy": "combined",
+      "commands": [
+        [
+          0,
+          ""
+        ]
+      ],
+      "sha": "c7f8d87a80b4b96dd9a4771925335d44fc4479cda32b26957edf6cadb6ad1c8a",
+      "client": 0,
+      "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      "needed_alias": true,
+      "version_files": [
+        "libcurl.so.4",
+        "relocated-cxx-runtime.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "version_warnings": [],
+      "origin_init": true,
+      "alias_versions": false
+    },
+    {
+      "target": "lib",
+      "policy": "set_then_rename",
+      "commands": [
+        [
+          0,
+          ""
+        ],
+        [
+          0,
+          ""
+        ]
+      ],
+      "sha": "c7f8d87a80b4b96dd9a4771925335d44fc4479cda32b26957edf6cadb6ad1c8a",
+      "client": 0,
+      "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      "needed_alias": true,
+      "version_files": [
+        "libcurl.so.4",
+        "relocated-cxx-runtime.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "version_warnings": [],
+      "origin_init": true,
+      "alias_versions": false
+    },
+    {
+      "target": "lib",
+      "policy": "rename_then_set",
+      "commands": [
+        [
+          0,
+          ""
+        ],
+        [
+          0,
+          ""
+        ]
+      ],
+      "sha": "c7f8d87a80b4b96dd9a4771925335d44fc4479cda32b26957edf6cadb6ad1c8a",
+      "client": 0,
+      "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      "needed_alias": true,
+      "version_files": [
+        "libcurl.so.4",
+        "relocated-cxx-runtime.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "version_warnings": [],
+      "origin_init": true,
+      "alias_versions": false
+    }
+  ]
+}

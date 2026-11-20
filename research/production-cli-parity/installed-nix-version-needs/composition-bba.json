@@ -1,0 +1,155 @@
+{
+  "editor": "1bf4cd2e29da30fc88d96cc229e097eba5b36619cb9bcb86052252c8e4d17897",
+  "runs": [
+    {
+      "target": "cli",
+      "policy": "rename",
+      "commands": [
+        [
+          0,
+          ""
+        ]
+      ],
+      "sha": "0997c385089e2e2bcf349a93f80f00c474ad257f3c527fcb721c26a6ea5381b5",
+      "client": 0,
+      "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      "needed_alias": true,
+      "version_files": [
+        "relocated-cxx-runtime.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "version_warnings": [],
+      "origin_init": false,
+      "alias_versions": true
+    },
+    {
+      "target": "cli",
+      "policy": "combined",
+      "commands": [
+        [
+          1,
+          "patchelf: version count or link differs\n"
+        ]
+      ]
+    },
+    {
+      "target": "cli",
+      "policy": "set_then_rename",
+      "commands": [
+        [
+          0,
+          ""
+        ],
+        [
+          1,
+          "patchelf: version count or link differs\n"
+        ]
+      ]
+    },
+    {
+      "target": "cli",
+      "policy": "rename_then_set",
+      "commands": [
+        [
+          0,
+          ""
+        ],
+        [
+          0,
+          ""
+        ]
+      ],
+      "sha": "f19e9c55a38adb6dd929ca907182bb11bea9d5cc4b34406ca823336a900d8f37",
+      "client": -11,
+      "stdout": "",
+      "needed_alias": true,
+      "version_files": [
+        "relocated-cxx-runtime.so.6",
+        "50000"
+      ],
+      "version_warnings": [
+        "readelf: Warning: Invalid vna_next field of 0",
+        "readelf: Warning: Missing Version Needs information"
+      ],
+      "origin_init": false,
+      "alias_versions": true
+    },
+    {
+      "target": "lib",
+      "policy": "rename",
+      "commands": [
+        [
+          0,
+          ""
+        ]
+      ],
+      "sha": "4eded229126f7db35c2f0f23a901da92e6e53346df89ad5a209e7e4efab31ae4",
+      "client": 0,
+      "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      "needed_alias": true,
+      "version_files": [
+        "libcurl.so.4",
+        "relocated-cxx-runtime.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "version_warnings": [],
+      "origin_init": false,
+      "alias_versions": false
+    },
+    {
+      "target": "lib",
+      "policy": "combined",
+      "commands": [
+        [
+          1,
+          "patchelf: version count or link differs\n"
+        ]
+      ]
+    },
+    {
+      "target": "lib",
+      "policy": "set_then_rename",
+      "commands": [
+        [
+          0,
+          ""
+        ],
+        [
+          1,
+          "patchelf: version count or link differs\n"
+        ]
+      ]
+    },
+    {
+      "target": "lib",
+      "policy": "rename_then_set",
+      "commands": [
+        [
+          0,
+          ""
+        ],
+        [
+          0,
+          ""
+        ]
+      ],
+      "sha": "eb1109f2dc960cad99ac215f2444f019288a7ff27be06f767069823c573c7c46",
+      "client": -11,
+      "stdout": "",
+      "needed_alias": true,
+      "version_files": [
+        "libcurl.so.4",
+        "d0000"
+      ],
+      "version_warnings": [
+        "readelf: Warning: Missing Version Needs information"
+      ],
+      "origin_init": false,
+      "alias_versions": false
+    }
+  ]
+}
