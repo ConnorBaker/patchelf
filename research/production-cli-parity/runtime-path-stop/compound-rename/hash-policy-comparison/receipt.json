@@ -1,0 +1,864 @@
+{
+  "production_source": "0051da1f",
+  "production_artifacts": "same established parent, no new native build",
+  "sdk_sha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "source_files": {
+    "CommonSysv.lean": {
+      "sha256": "baa74685b139792890a906330b562c566e0cb97a82bb20618104e3c4cb75e8b2",
+      "physical": 22,
+      "nonblank": 22
+    },
+    "Compare.lean": {
+      "sha256": "80150c02f3a672f95889689db29fd382ecb408057a67b7e90ed833e9d6d0162f",
+      "physical": 45,
+      "nonblank": 45
+    },
+    "Qualify.lean": {
+      "sha256": "7b0978ecd9ec477df119a53fa9d3458fef263ee436aa516c98e5173554945131",
+      "physical": 33,
+      "nonblank": 31
+    },
+    "RoleSysv.lean": {
+      "sha256": "ae74ea573598b58cfe4b459c24d701d0b6a2f98944a5414a1b599f681678e20e",
+      "physical": 34,
+      "nonblank": 33
+    }
+  },
+  "costs": {
+    "CommonSysv": {
+      "modules": 12,
+      "physical": 5679,
+      "nonblank": 5026,
+      "members": {
+        "CommonSysv": {
+          "physical": 22,
+          "nonblank": 22
+        },
+        "Patchelf.Elf.SectionOps": {
+          "physical": 526,
+          "nonblank": 473
+        },
+        "Patchelf.Elf.ElfFile": {
+          "physical": 828,
+          "nonblank": 698
+        },
+        "Patchelf.Elf.Schemas": {
+          "physical": 617,
+          "nonblank": 537
+        },
+        "Patchelf.Elf.SchemaDSL": {
+          "physical": 1218,
+          "nonblank": 1124
+        },
+        "Patchelf.Elf.ByteLevel": {
+          "physical": 836,
+          "nonblank": 743
+        },
+        "Patchelf.Elf.Serialize": {
+          "physical": 56,
+          "nonblank": 47
+        },
+        "Patchelf.Elf.Writer": {
+          "physical": 45,
+          "nonblank": 36
+        },
+        "Patchelf.Elf.Layout": {
+          "physical": 290,
+          "nonblank": 240
+        },
+        "Patchelf.Elf.Basic": {
+          "physical": 945,
+          "nonblank": 851
+        },
+        "Patchelf.Elf.Reader": {
+          "physical": 55,
+          "nonblank": 44
+        },
+        "Patchelf.Elf.Decode": {
+          "physical": 241,
+          "nonblank": 211
+        }
+      }
+    },
+    "Compare": {
+      "modules": 102,
+      "physical": 27853,
+      "nonblank": 24951,
+      "members": {
+        "Compare": {
+          "physical": 45,
+          "nonblank": 45
+        },
+        "CommonSysv": {
+          "physical": 22,
+          "nonblank": 22
+        },
+        "Patchelf.Elf.SectionOps": {
+          "physical": 526,
+          "nonblank": 473
+        },
+        "Patchelf.Elf.ElfFile": {
+          "physical": 828,
+          "nonblank": 698
+        },
+        "Patchelf.Elf.Schemas": {
+          "physical": 617,
+          "nonblank": 537
+        },
+        "Patchelf.Elf.SchemaDSL": {
+          "physical": 1218,
+          "nonblank": 1124
+        },
+        "Patchelf.Elf.ByteLevel": {
+          "physical": 836,
+          "nonblank": 743
+        },
+        "Patchelf.Elf.Serialize": {
+          "physical": 56,
+          "nonblank": 47
+        },
+        "Patchelf.Elf.Writer": {
+          "physical": 45,
+          "nonblank": 36
+        },
+        "Patchelf.Elf.Layout": {
+          "physical": 290,
+          "nonblank": 240
+        },
+        "Patchelf.Elf.Basic": {
+          "physical": 945,
+          "nonblank": 851
+        },
+        "Patchelf.Elf.Reader": {
+          "physical": 55,
+          "nonblank": 44
+        },
+        "Patchelf.Elf.Decode": {
+          "physical": 241,
+          "nonblank": 211
+        },
+        "Patchelf.CLI.Flags": {
+          "physical": 819,
+          "nonblank": 779
+        },
+        "Patchelf.Elf.PathDynamicAdvance": {
+          "physical": 163,
+          "nonblank": 154
+        },
+        "Patchelf.Elf.ClassDynamicRows": {
+          "physical": 146,
+          "nonblank": 124
+        },
+        "Patchelf.Elf.StoredNeeded": {
+          "physical": 516,
+          "nonblank": 438
+        },
+        "Patchelf.Elf.ClassCacheNotes": {
+          "physical": 220,
+          "nonblank": 192
+        },
+        "Patchelf.Elf.ClassPlacement": {
+          "physical": 724,
+          "nonblank": 662
+        },
+        "Patchelf.Elf.PathBytes": {
+          "physical": 16,
+          "nonblank": 13
+        },
+        "Patchelf.Elf.ClassPages": {
+          "physical": 81,
+          "nonblank": 70
+        },
+        "Patchelf.Elf.ClassView": {
+          "physical": 304,
+          "nonblank": 263
+        },
+        "Patchelf.Elf.InterpSection": {
+          "physical": 43,
+          "nonblank": 32
+        },
+        "Patchelf.Elf.PathSymbolNames": {
+          "physical": 110,
+          "nonblank": 98
+        },
+        "Patchelf.Elf.RuntimeNameCounts": {
+          "physical": 60,
+          "nonblank": 56
+        },
+        "Patchelf.Elf.MappedVersym": {
+          "physical": 262,
+          "nonblank": 238
+        },
+        "Patchelf.Elf.StoredRunpathReader": {
+          "physical": 286,
+          "nonblank": 257
+        },
+        "Patchelf.Elf.MappedPathStop": {
+          "physical": 46,
+          "nonblank": 39
+        },
+        "Patchelf.Elf.RuntimePathStop": {
+          "physical": 80,
+          "nonblank": 69
+        },
+        "Patchelf.Elf.StoredRunpathStop": {
+          "physical": 133,
+          "nonblank": 111
+        },
+        "Patchelf.Elf.StoredRunpathRemoval": {
+          "physical": 130,
+          "nonblank": 109
+        },
+        "Patchelf.Elf.ClassNeeded": {
+          "physical": 182,
+          "nonblank": 164
+        },
+        "Patchelf.Elf.ClassSoname": {
+          "physical": 64,
+          "nonblank": 60
+        },
+        "Patchelf.Elf.NeededSpelling": {
+          "physical": 223,
+          "nonblank": 207
+        },
+        "Patchelf.Elf.VersionDefinitions": {
+          "physical": 118,
+          "nonblank": 101
+        },
+        "Patchelf.Elf.ClassPathSlot": {
+          "physical": 544,
+          "nonblank": 512
+        },
+        "Patchelf.Elf.Ops.ReplacePath": {
+          "physical": 185,
+          "nonblank": 173
+        },
+        "Patchelf.Elf.ProgramReadRole": {
+          "physical": 100,
+          "nonblank": 88
+        },
+        "Patchelf.Elf.Parser": {
+          "physical": 237,
+          "nonblank": 210
+        },
+        "Patchelf.Elf.ParseHeader": {
+          "physical": 115,
+          "nonblank": 105
+        },
+        "Patchelf.Elf.Ops.Rpath": {
+          "physical": 89,
+          "nonblank": 76
+        },
+        "Patchelf.Elf.ObservableCombinators": {
+          "physical": 168,
+          "nonblank": 145
+        },
+        "Patchelf.Elf.ValidElfFile": {
+          "physical": 124,
+          "nonblank": 99
+        },
+        "Patchelf.Elf.AuxSections": {
+          "physical": 41,
+          "nonblank": 31
+        },
+        "Patchelf.Elf.SymbolSection": {
+          "physical": 69,
+          "nonblank": 54
+        },
+        "Patchelf.Elf.StringSection": {
+          "physical": 151,
+          "nonblank": 123
+        },
+        "Patchelf.Elf.DynamicSection": {
+          "physical": 218,
+          "nonblank": 182
+        },
+        "Patchelf.Elf.PathIndexAssignments": {
+          "physical": 124,
+          "nonblank": 123
+        },
+        "Patchelf.Elf.StoredDynamicCapacity": {
+          "physical": 52,
+          "nonblank": 47
+        },
+        "Patchelf.Elf.NeededReplacement": {
+          "physical": 250,
+          "nonblank": 221
+        },
+        "Patchelf.Elf.SectionNeeded": {
+          "physical": 40,
+          "nonblank": 35
+        },
+        "Patchelf.Elf.MappedRequirements": {
+          "physical": 166,
+          "nonblank": 147
+        },
+        "Patchelf.Elf.ClassObjects": {
+          "physical": 75,
+          "nonblank": 65
+        },
+        "Patchelf.Elf.MappedDefinitions": {
+          "physical": 111,
+          "nonblank": 100
+        },
+        "Patchelf.Elf.VersionReference": {
+          "physical": 80,
+          "nonblank": 67
+        },
+        "Patchelf.Elf.PoolGrowth": {
+          "physical": 195,
+          "nonblank": 177
+        },
+        "Patchelf.Elf.Encoder": {
+          "physical": 1341,
+          "nonblank": 1226
+        },
+        "Patchelf.Elf.RelocateSymbolsProofs": {
+          "physical": 231,
+          "nonblank": 211
+        },
+        "Patchelf.Elf.RelocateSymbols": {
+          "physical": 76,
+          "nonblank": 67
+        },
+        "Patchelf.Elf.ProgramTablePlacement": {
+          "physical": 180,
+          "nonblank": 158
+        },
+        "Patchelf.Elf.GrowEOF": {
+          "physical": 3976,
+          "nonblank": 3656
+        },
+        "Patchelf.Elf.LayoutEngine": {
+          "physical": 1689,
+          "nonblank": 1535
+        },
+        "Patchelf.Elf.DynamicLemmas": {
+          "physical": 75,
+          "nonblank": 62
+        },
+        "Patchelf.Elf.Splice": {
+          "physical": 285,
+          "nonblank": 250
+        },
+        "Patchelf.Elf.PrintedRunpath": {
+          "physical": 59,
+          "nonblank": 52
+        },
+        "Patchelf.Elf.MipsRuntime": {
+          "physical": 111,
+          "nonblank": 101
+        },
+        "Patchelf.Elf.ClassInterpRepair": {
+          "physical": 66,
+          "nonblank": 62
+        },
+        "Patchelf.Elf.ClassDynamicFlags": {
+          "physical": 58,
+          "nonblank": 52
+        },
+        "Patchelf.CLI.PathRows": {
+          "physical": 74,
+          "nonblank": 65
+        },
+        "Patchelf.CLI.PathSharing": {
+          "physical": 50,
+          "nonblank": 45
+        },
+        "Patchelf.CLI": {
+          "physical": 1307,
+          "nonblank": 1158
+        },
+        "Patchelf.Elf.RelocRemap": {
+          "physical": 117,
+          "nonblank": 103
+        },
+        "Patchelf.Elf.GnuHashRebuild": {
+          "physical": 194,
+          "nonblank": 173
+        },
+        "Patchelf.Elf.Ops.RenameDynamicSymbols": {
+          "physical": 179,
+          "nonblank": 159
+        },
+        "Patchelf.Elf.Ops.ClearSymbolVersion": {
+          "physical": 211,
+          "nonblank": 189
+        },
+        "Patchelf.Elf.Ops.Interpreter": {
+          "physical": 69,
+          "nonblank": 56
+        },
+        "Patchelf.Elf.Ops.RemoveNeeded": {
+          "physical": 78,
+          "nonblank": 68
+        },
+        "Patchelf.Elf.Ops.RemoveRPath": {
+          "physical": 29,
+          "nonblank": 21
+        },
+        "Patchelf.Elf.Ops.Soname": {
+          "physical": 79,
+          "nonblank": 66
+        },
+        "Patchelf.Elf.ResolutionCache": {
+          "physical": 367,
+          "nonblank": 344
+        },
+        "Patchelf.Elf.PathProgramReads": {
+          "physical": 101,
+          "nonblank": 91
+        },
+        "Patchelf.Elf.Ops.AddNeeded": {
+          "physical": 53,
+          "nonblank": 44
+        },
+        "Patchelf.Elf.Ops.NoDefaultLib": {
+          "physical": 95,
+          "nonblank": 83
+        },
+        "Patchelf.Elf.Ops.AddDebugTag": {
+          "physical": 73,
+          "nonblank": 61
+        },
+        "Patchelf.Elf.Ops.Execstack": {
+          "physical": 50,
+          "nonblank": 38
+        },
+        "Patchelf.Elf.Ops.OsAbi": {
+          "physical": 35,
+          "nonblank": 25
+        },
+        "Patchelf.Elf.Adapter": {
+          "physical": 870,
+          "nonblank": 787
+        },
+        "Patchelf.Elf.DynamicEncode": {
+          "physical": 228,
+          "nonblank": 190
+        },
+        "Patchelf.Elf.DynamicParse": {
+          "physical": 234,
+          "nonblank": 202
+        },
+        "Patchelf.Elf.Validate": {
+          "physical": 128,
+          "nonblank": 112
+        },
+        "Patchelf.Elf.FileTrailer": {
+          "physical": 117,
+          "nonblank": 101
+        },
+        "Patchelf.Elf.StackPlacement": {
+          "physical": 389,
+          "nonblank": 362
+        },
+        "Patchelf.Elf.ShrinkPath": {
+          "physical": 79,
+          "nonblank": 69
+        },
+        "Patchelf.Log": {
+          "physical": 39,
+          "nonblank": 30
+        },
+        "Patchelf.Elf.ResolutionCacheIO": {
+          "physical": 86,
+          "nonblank": 77
+        },
+        "Patchelf.CLI.OldSections": {
+          "physical": 123,
+          "nonblank": 108
+        },
+        "Patchelf.CLI.RenameQueries": {
+          "physical": 64,
+          "nonblank": 62
+        },
+        "Patchelf.Elf.SymbolQuerySource": {
+          "physical": 108,
+          "nonblank": 102
+        },
+        "Patchelf.Elf.SymbolLookup": {
+          "physical": 81,
+          "nonblank": 67
+        },
+        "Patchelf.CLI.RenameNames": {
+          "physical": 131,
+          "nonblank": 126
+        },
+        "Patchelf.CLI.Maps": {
+          "physical": 133,
+          "nonblank": 120
+        },
+        "Patchelf.CLI.FlagArgs": {
+          "physical": 151,
+          "nonblank": 128
+        }
+      }
+    },
+    "RoleSysv": {
+      "modules": 16,
+      "physical": 4080,
+      "nonblank": 3612,
+      "members": {
+        "RoleSysv": {
+          "physical": 34,
+          "nonblank": 33
+        },
+        "Patchelf.Elf.SymbolQuerySource": {
+          "physical": 108,
+          "nonblank": 102
+        },
+        "Patchelf.Elf.PathSymbolNames": {
+          "physical": 110,
+          "nonblank": 98
+        },
+        "Patchelf.Elf.RuntimeNameCounts": {
+          "physical": 60,
+          "nonblank": 56
+        },
+        "Patchelf.Elf.MappedVersym": {
+          "physical": 262,
+          "nonblank": 238
+        },
+        "Patchelf.Elf.StoredNeeded": {
+          "physical": 516,
+          "nonblank": 438
+        },
+        "Patchelf.Elf.ClassCacheNotes": {
+          "physical": 220,
+          "nonblank": 192
+        },
+        "Patchelf.Elf.ClassPlacement": {
+          "physical": 724,
+          "nonblank": 662
+        },
+        "Patchelf.Elf.PathBytes": {
+          "physical": 16,
+          "nonblank": 13
+        },
+        "Patchelf.Elf.ClassPages": {
+          "physical": 81,
+          "nonblank": 70
+        },
+        "Patchelf.Elf.ClassView": {
+          "physical": 304,
+          "nonblank": 263
+        },
+        "Patchelf.Elf.InterpSection": {
+          "physical": 43,
+          "nonblank": 32
+        },
+        "Patchelf.Elf.Basic": {
+          "physical": 945,
+          "nonblank": 851
+        },
+        "Patchelf.Elf.Layout": {
+          "physical": 290,
+          "nonblank": 240
+        },
+        "Patchelf.Elf.StoredRunpathReader": {
+          "physical": 286,
+          "nonblank": 257
+        },
+        "Patchelf.Elf.SymbolLookup": {
+          "physical": 81,
+          "nonblank": 67
+        }
+      }
+    },
+    "Qualify": {
+      "modules": 17,
+      "physical": 4113,
+      "nonblank": 3643,
+      "members": {
+        "Qualify": {
+          "physical": 33,
+          "nonblank": 31
+        },
+        "RoleSysv": {
+          "physical": 34,
+          "nonblank": 33
+        },
+        "Patchelf.Elf.SymbolQuerySource": {
+          "physical": 108,
+          "nonblank": 102
+        },
+        "Patchelf.Elf.PathSymbolNames": {
+          "physical": 110,
+          "nonblank": 98
+        },
+        "Patchelf.Elf.RuntimeNameCounts": {
+          "physical": 60,
+          "nonblank": 56
+        },
+        "Patchelf.Elf.MappedVersym": {
+          "physical": 262,
+          "nonblank": 238
+        },
+        "Patchelf.Elf.StoredNeeded": {
+          "physical": 516,
+          "nonblank": 438
+        },
+        "Patchelf.Elf.ClassCacheNotes": {
+          "physical": 220,
+          "nonblank": 192
+        },
+        "Patchelf.Elf.ClassPlacement": {
+          "physical": 724,
+          "nonblank": 662
+        },
+        "Patchelf.Elf.PathBytes": {
+          "physical": 16,
+          "nonblank": 13
+        },
+        "Patchelf.Elf.ClassPages": {
+          "physical": 81,
+          "nonblank": 70
+        },
+        "Patchelf.Elf.ClassView": {
+          "physical": 304,
+          "nonblank": 263
+        },
+        "Patchelf.Elf.InterpSection": {
+          "physical": 43,
+          "nonblank": 32
+        },
+        "Patchelf.Elf.Basic": {
+          "physical": 945,
+          "nonblank": 851
+        },
+        "Patchelf.Elf.Layout": {
+          "physical": 290,
+          "nonblank": 240
+        },
+        "Patchelf.Elf.StoredRunpathReader": {
+          "physical": 286,
+          "nonblank": 257
+        },
+        "Patchelf.Elf.SymbolLookup": {
+          "physical": 81,
+          "nonblank": 67
+        }
+      }
+    }
+  },
+  "wire_attempt": {
+    "status": "FAILED; held outside live packet",
+    "sha256": "0d91ece1a83491c99d7c12bbb368e7ffd8a733a1ebc24f5eac5f21982b84f8ea",
+    "exit": 134,
+    "diagnostic": "Stack overflow detected. Aborting."
+  },
+  "portable_initial_failure": "leanchecker child lean not found; corrected SDK/bin PATH, first run retained",
+  "results": [
+    {
+      "case": "whole-gnu",
+      "source": "8324fb49fd02a780d7b28f2e904ec8f6d7cf0a6bf8307d557513b5097862c813",
+      "emitted": "2f3b027eb4a52be1ed824ee0187f5dd3dc3091dffb2f5edc1381fcb94aa56042",
+      "selected_view": "17d7f4c3e0d835f931a277fb1a57c56301a029f4a3b92afd364131ed29998051",
+      "source_size": 66856,
+      "target_size": 66856,
+      "qualification": "11 actual original roles carry constructed all-query proofs\n",
+      "construction": "11 original query roles; linked changed and runtime original answers retained\n",
+      "runtime": {
+        "/long/available/original/path": 42,
+        "changed": null,
+        "stub": null
+      },
+      "selected": {
+        "/long/available/original/path": null,
+        "changed": 42,
+        "stub": null
+      },
+      "source_tags": [
+        14,
+        29,
+        1879047925,
+        5,
+        6,
+        10,
+        11
+      ],
+      "target_tags": [
+        14,
+        4,
+        5,
+        6,
+        10,
+        11
+      ],
+      "two_gnu_comparison": {
+        "sha256": "ab336a1349737dcf002e6d1369899196d8676f50e14efcaa0318f982af117552",
+        "bytes": 66856,
+        "runtime": {
+          "/long/available/original/path": 42,
+          "changed": null,
+          "stub": null
+        },
+        "selected": {
+          "/long/available/original/path": null,
+          "changed": 42,
+          "stub": null
+        },
+        "gnu_tag_present": true
+      }
+    },
+    {
+      "case": "whole-both",
+      "source": "4a7a0e68a6d1f93c264f4bad6916c41cb4cb681aab0a29e10aa10e46fbc1f4da",
+      "emitted": "653164ea28a81c12c64dacb71e78c95d48413187e51ed6d4702a492d08826a46",
+      "selected_view": "d4cb7ee0d743a94bcabf2ef3903a272aea38f2e70f725f3e52ab296f52e39355",
+      "source_size": 66944,
+      "target_size": 66944,
+      "qualification": "22 actual original roles carry constructed all-query proofs\n",
+      "construction": "22 original query roles; linked changed and runtime original answers retained\n",
+      "runtime": {
+        "/long/available/original/path": 42,
+        "changed": null,
+        "stub": null
+      },
+      "selected": {
+        "/long/available/original/path": null,
+        "changed": 42,
+        "stub": null
+      },
+      "source_tags": [
+        14,
+        29,
+        4,
+        1879047925,
+        5,
+        6,
+        10,
+        11
+      ],
+      "target_tags": [
+        14,
+        4,
+        5,
+        6,
+        10,
+        11
+      ],
+      "two_gnu_comparison": {
+        "sha256": "a5cfe15054cef2e0a165bdec5eb3f144f4b4d3882594d8ea04224b58d19b6d91",
+        "bytes": 66944,
+        "runtime": {
+          "/long/available/original/path": 42,
+          "changed": null,
+          "stub": null
+        },
+        "selected": {
+          "/long/available/original/path": null,
+          "changed": 42,
+          "stub": null
+        },
+        "gnu_tag_present": true
+      }
+    },
+    {
+      "case": "suffix-gnu",
+      "source": "321ac27012c85416f2918073cec87a8dff1f5e6c79c83b26eeb4a3d5f8791ba1",
+      "emitted": "7216d0a3af6ef6a96e5934e66558b04b39263d83e5dcb1041c230c2f8d2c5a0e",
+      "selected_view": "0be75e5e996039e3df375ae5afa2bf07c3f6a6085bee558407a852e4d9cab88b",
+      "source_size": 66832,
+      "target_size": 66832,
+      "qualification": "11 actual original roles carry constructed all-query proofs\n",
+      "construction": "11 original query roles; linked changed and runtime original answers retained\n",
+      "runtime": {
+        "path": 42,
+        "changed": null,
+        "stub": null
+      },
+      "selected": {
+        "path": null,
+        "changed": 42,
+        "stub": null
+      },
+      "source_tags": [
+        14,
+        29,
+        1879047925,
+        5,
+        6,
+        10,
+        11
+      ],
+      "target_tags": [
+        14,
+        4,
+        5,
+        6,
+        10,
+        11
+      ],
+      "two_gnu_comparison": {
+        "sha256": "ace75177b2a57240f6e98cdc388fedb7647f95fbf02592ca938006abe98bad56",
+        "bytes": 66832,
+        "runtime": {
+          "path": 42,
+          "changed": null,
+          "stub": null
+        },
+        "selected": {
+          "path": null,
+          "changed": 42,
+          "stub": null
+        },
+        "gnu_tag_present": true
+      }
+    },
+    {
+      "case": "suffix-both",
+      "source": "afef92bf51e7ced488c822f78741fe83205b82b501bb2c653dbb501753a61379",
+      "emitted": "9f30f560043d6c727a2ad5a9d02ecbb2960ad38cb37186cbbd29ebd2990a6f8e",
+      "selected_view": "b8fec02f262b2fb15bd16ee273d2c753694417f9d1cacec4c4018c06477307f8",
+      "source_size": 66920,
+      "target_size": 66920,
+      "qualification": "22 actual original roles carry constructed all-query proofs\n",
+      "construction": "22 original query roles; linked changed and runtime original answers retained\n",
+      "runtime": {
+        "path": 42,
+        "changed": null,
+        "stub": null
+      },
+      "selected": {
+        "path": null,
+        "changed": 42,
+        "stub": null
+      },
+      "source_tags": [
+        14,
+        29,
+        4,
+        1879047925,
+        5,
+        6,
+        10,
+        11
+      ],
+      "target_tags": [
+        14,
+        4,
+        5,
+        6,
+        10,
+        11
+      ],
+      "two_gnu_comparison": {
+        "sha256": "56be588cccb9c780be264d6ef4151204b619c7c59b7fbb90b62a3608d407ae3e",
+        "bytes": 66920,
+        "runtime": {
+          "path": 42,
+          "changed": null,
+          "stub": null
+        },
+        "selected": {
+          "path": null,
+          "changed": 42,
+          "stub": null
+        },
+        "gnu_tag_present": true
+      }
+    }
+  ]
+}
