@@ -1,22 +1,37 @@
 {
   "roots": {
+    "PolicyPackageReady": {
+      "modules": 400,
+      "physical": 34069,
+      "nonblank": 31294
+    },
+    "PolicyPackageMain": {
+      "modules": 400,
+      "physical": 34070,
+      "nonblank": 31295
+    },
     "OrdinaryEmptyGNUWatchMain": {
       "modules": 279,
       "physical": 25747,
       "nonblank": 23641
+    },
+    "PlacedWatch": {
+      "modules": 374,
+      "physical": 32435,
+      "nonblank": 29768
     }
   },
   "union": {
-    "modules": 279,
-    "physical": 25747,
-    "nonblank": 23641
+    "modules": 405,
+    "physical": 34237,
+    "nonblank": 31457
   },
-  "changed": 26,
-  "source_reverse": 137,
-  "inherited": 142,
-  "owned": 2205,
-  "actual_transitive_bindings": 19088,
-  "source_manifest_sha256": "a04cc5858bd033985281e1c73e84106dffab65f1827f37e827957f800ae8f609",
+  "changed": 54,
+  "source_reverse": 227,
+  "inherited": 178,
+  "owned": 3706,
+  "actual_transitive_bindings": 40570,
+  "source_manifest_sha256": "7cea088a8e55c09e68919186872c0e7a7483ed23a02b155b7481f0dd73e1cccc",
   "parent": "package-version-sequence/verification.json",
   "sdk": "b35cb10 Lean 4.36.0-rc2",
   "axioms": [
