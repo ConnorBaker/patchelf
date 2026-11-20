@@ -591,7 +591,7 @@ def dynamicPolicyRow (tag : Nat) : Bool :=
     this profile the only dynamic symbol is STN_UNDEF, no hash bucket can reach
     another symbol, and no other linked or runtime row can acquire a spelling. -/
 def firstPathMeaning (bs : ByteArray) (requested : Option (Nat × ByteArray)) :
-    Except String (Array (Nat × Nat)) := do
+    Except String (Bool × Array (Nat × Nat)) := do
   let v ← Elf.ClassView.view bs
   let f := v.format
   let need := Elf.ClassView.need
@@ -618,7 +618,12 @@ def firstPathMeaning (bs : ByteArray) (requested : Option (Nat × ByteArray)) :
   let hashes := rows.filter fun row => row.1 == 4 || row.1 == 0x6ffffef5
   need (!hashes.isEmpty) "missing first path lookup table"
   let program := fun i => f.field bs f.program (v.phBase i)
-  for layers in ← Elf.ClassView.checkedPages v program do
+  let worlds ← Elf.ClassView.checkedPages v program
+  -- Every supported main/DSO table now has this file origin. Absence is a
+  -- source observation too. A present table must pass the full runtime reader.
+  let runtime := v.segments.any (·.kind == 2)
+  if !runtime then return (false,policy)
+  for layers in worlds do
     let (_,mapped) ← v.mappedDynamic bs layers v.pht.pos
     need (mapped == rows) "first path DYNAMIC views differ"
     let (_,bytes) ← v.mappedPool bs layers mapped
@@ -631,7 +636,7 @@ def firstPathMeaning (bs : ByteArray) (requested : Option (Nat × ByteArray)) :
       let header ← read (if tag == 4 then 8 else 16)
       need (tag == 4 || decide (f.read header 8 4).isPowerOfTwo) "invalid GNU hash bloom count"
       Elf.ClassView.emptySymbolHash f tag (fun i => f.read header i 4) read
-  return policy
+  return (true,policy)
 
 def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (path : ByteArray) :
     Except CliError RunResult := do
@@ -650,7 +655,7 @@ def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (pat
   if let some source := retained then
     let .bytes out := result | throw (.opPreconditionFailed "missing first path output")
     let target ← (firstPathMeaning out (some (if opts.forceRpath then 15 else 29,path))).mapError .opPreconditionFailed
-    unless source == target do throw (.opPreconditionFailed "first path changed retained dynamic policy")
+    unless source == target do throw (.opPreconditionFailed "first path changed runtime presence or retained dynamic policy")
   return result
 
 def replacePathRows (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
