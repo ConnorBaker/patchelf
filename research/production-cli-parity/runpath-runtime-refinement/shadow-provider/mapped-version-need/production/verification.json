@@ -1,0 +1,56 @@
+{
+  "production_source": "aa769002c3d41ec300eeea97885d6b86bfa9a420",
+  "compiler": "Lean 4.29.1 aarch64-linux",
+  "native": "07991fc11f5431db1a2fe0e0f1a169d3aea6dd89bb327595704dde5b901dd241",
+  "build": "lake build patchelf completed (174 jobs), warm exact 10e41b0d production parent",
+  "proof_source": {
+    "SpellingNames.lean": "5309ee4d4db4fa5608f34478c8d3edf8176b6dba6fb83c219ae4803fcffdf9b9",
+    "ForeignStoredSource.lean": "155ded80434e022d53e58eb0917cc057b2a4453cd8f6ff5a64247718630e537e",
+    "../../../../verdef-cleanup/StringReads.lean": "9bb1c2be33f8b4d34c28efdfeecd94522dcdf752ce8e240f7ea76739cd08ac73"
+  },
+  "bound_production": {
+    "NeededSpelling": {
+      "source": "24139fa936ca329b0cad683147e602a8012725aec3523cc00492e7a92d4a8a52",
+      "olean": "cdb0b921dd4b3cca39159502d7f2eb61fbcd526611ff0f513df6fd415791e718"
+    },
+    "MappedRequirements": {
+      "source": "8e20fcd143e11cb88834d3fb46c7fcf15c69e00509cad12a6dcf85c7c6ec0512",
+      "olean": "37ce56c9fa5a6c0072a99d52e60e21bb0521bf5c3b68983e5cb80a4ed83bacf6"
+    },
+    "MappedVersym": {
+      "source": "2c35120ea8907c336ba932cb4f9778a7a0d1611c6da1bc00d78449cb5bf03d95",
+      "olean": "b108cccd8785e83daf7ec331fc244943b644d3b51a5747d539993e93151a50b5"
+    },
+    "NeededReplacement": {
+      "source": "90277085dd994b3024ca6805d1382c3fe4bea41d91f23328b2f791463b92360f",
+      "olean": "f4564f7b3a319c348ec4eadb89318989943d71b822f5a3546f955ed002d73caf"
+    },
+    "StoredNeeded": {
+      "source": "67d96da5aa87a98554e30728acc3a7d799d0065e9d015a4462d62b094f387ef8",
+      "olean": "60e20a47fa73a199a018ac89ead5826335b217577222c02d67a82373e5330338"
+    }
+  },
+  "proof_checks": {
+    "flags": [
+      "-DElab.async=false",
+      "-DwarningAsError=true"
+    ],
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "time_limit": "default 200000 heartbeats",
+    "theorems": [
+      "spellBytes_lookup",
+      "foreignReplaceWithSpelling_primary",
+      "foreignReplace_useful_non_i386"
+    ],
+    "scope": "StringReads recompiled against chosen production; two reviewed leaf modules recompiled on these actual source imports. No independent cold full closure asserted."
+  },
+  "superseded_probes": [
+    "Earlier adjacent replay used different request other.so and reverted to the wrong candidate. Correct fixture requests VER_2.",
+    "A broad simp for the primary-caller corollary exceeded the standard heartbeat budget. Its final direct unfold/rewrite proof uses the standard budget.",
+    "An intermediate prefreeze prospective NOTE build failed while two local builds shared facets. Separately completed frozen-build.log at 797e and separately isolated 10e joint are authorities."
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "editor": "ab5db736f50532d9d31b8a82b9f1a62a839f3283a033dc1911b39ff87f50aa2d",
+  "cases": {
+    "adjacent": {
+      "source": "811a04502d6bf15f38fb9912ff4cc0549210162d134ed54ea860b29e3f6d933c",
+      "before": 35,
+      "status": 0,
+      "diagnostic": "",
+      "output": "6af64e288cc39b283d041c2e0953654cccd94e8cdb2925895662d8f124fce375",
+      "after": 88,
+      "source_pointer": 34208,
+      "target_pointer": 34208,
+      "declared_symbol1_version": 2
+    },
+    "equal-high-half": {
+      "source": "c32b1b12027da874f510d9e2249d228fc402b8c442f889cbd982263249797e4b",
+      "before": 35,
+      "status": 0,
+      "diagnostic": "",
+      "output": "869b0d9557baf90249db73802e98753c14306b3fd0ad5bf898c18762dba9e60e",
+      "after": 88,
+      "source_pointer": 34214,
+      "target_pointer": 34214,
+      "declared_symbol1_version": 16
+    },
+    "writable-page": {
+      "source": "3b5b2f51be0237c77652360bdf19495a6240ad71e9e6bded6d0ad64be9bfc1e5",
+      "before": 35,
+      "status": 1,
+      "diagnostic": "patchelf: no stable stored mapping for version metadata"
+    },
+    "no-dynsym-section": {
+      "source": "1e30090bf486f6c47d6e62ff56a4a65238cc7be7eb2fed158f718863740540cb",
+      "before": 35,
+      "status": 1,
+      "diagnostic": "patchelf: expected one dynamic symbol table"
+    },
+    "without-alternate": {
+      "source": "9e38df393b01a1d1a5f33728bba4854e4f7607d172b6eba968a10da6ed5f45f6",
+      "before": 35,
+      "status": 1,
+      "diagnostic": "patchelf: no stable stored mapping for version metadata"
+    },
+    "sparse-static-tail": {
+      "source": "279bd88f164b0154ac20b741f73d2b1ca573364df505885b13b1142c784b2e1b",
+      "before": 35,
+      "status": 1,
+      "diagnostic": "patchelf: no stable stored mapping for version metadata"
+    },
+    "sparse-static-prefix": {
+      "source": "694fa2cd26b8535e59098f672b6d0bee69f6aa242bdb1b58d434c614becf8de1",
+      "before": 35,
+      "status": 1,
+      "diagnostic": "patchelf: no stable stored mapping for version metadata"
+    },
+    "equivalent-sparse": {
+      "source": "be8176c16f618272690d787603ffe65c4032ca6f98762d72251842cf70743a59",
+      "before": 35,
+      "status": 1,
+      "diagnostic": "patchelf: no stable stored mapping for version metadata"
+    }
+  }
+}
