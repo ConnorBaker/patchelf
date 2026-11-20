@@ -206,11 +206,15 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
   if a.has "--no-default-lib" then
     let st ← get
     let rows := st.parsed.elf.dynamic.getD #[]
-    let i := rows.findIdx? (·.tag == .flags1)
-    let flags := (i.bind (rows[·]?)).map (·.value) |>.getD 0
-    let requested := DynamicSection.noDefaultLibFlags flags
-    if flags != requested then
-      flagStep (putDynamicRow opts st.bytes st.parsed.elf i ⟨.flags1, requested⟩)
+    if (ClassView.flagPositions rows (·.tag == .flags1)).length > 1 then
+      let out ← IO.ofExcept (ClassView.setNoDefaultLib st.bytes)
+      flagStep (.ok (.bytes out))
+    else
+      let i := rows.findIdx? (·.tag == .flags1)
+      let flags := (i.bind (rows[·]?)).map (·.value) |>.getD 0
+      let requested := DynamicSection.noDefaultLibFlags flags
+      if flags != requested then
+        flagStep (putDynamicRow opts st.bytes st.parsed.elf i ⟨.flags1, requested⟩)
   if a.has "--add-debug-tag" then
     let st ← get
     if !(st.parsed.elf.dynamic.getD #[]).any (·.tag == .debug) then
@@ -230,6 +234,8 @@ def FlagArgs.editsSearchPath (a : FlagArgs) : Bool :=
 
 def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
+  let out ← if (a.bytesValue "--set-interpreter").isSome || a.editsSearchPath then
+    IO.ofExcept (ClassView.retainStartupTable input out opts.pageSize) else pure out
   if let some interp := a.bytesValue "--set-interpreter" then
     unless interp.isEmpty do
       let v ← IO.ofExcept (ClassView.view out)
@@ -378,13 +384,30 @@ def foreignPathFlags (a : FlagArgs) (src : ByteArray) : IO ByteArray := do
   let out ← replaceForeignNeeded a src
   if a.has "--no-default-lib" then IO.ofExcept (ClassView.setNoDefaultLib out) else pure out
 
-/-- The path and dependency stages can each change the mapped NOTE context.
-    Check both endpoints before the existing single publication. -/
+/-- Choose a publication from the supplied candidate and an optional additional
+    source realization. A candidate which passes the original cache query retains priority. -/
+def cachePublication (src out : ByteArray) (alternative : Unit → Except String ByteArray) : Except String ByteArray := do
+  unless (src[4]? == some 1 || src[5]? == some 2) && src != out do return out
+  let _ ← (StoredNeeded.noRuntimeCache src.size).run src
+  match (StoredNeeded.noRuntimeCache out.size).run out with
+  | .ok _ => return out
+  | .error reason =>
+    let .ok other := alternative () | throw reason
+    let .ok _ := (StoredNeeded.noRuntimeCache other.size).run other | throw reason
+    return other
+
+def replacementAlternative (a : FlagArgs) (input : ByteArray) (_ : Unit) : Except String ByteArray := do
+  unless !a.replacements.isEmpty && (a.bytesValue "--remove-needed").isNone &&
+      (a.bytesValue "--add-needed").isNone && !a.has "--remove-rpath" do throw "no alternative"
+  let some source ← MappedRequirements.elect input | throw "no elected replacement"
+  let original ← StoredNeeded.interpret input
+  NeededReplacement.originalSpelling input a.replacements source original
+
+/-- The path and dependency stages can each change the mapped NOTE context. -/
 def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
-    (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
-  if (input[4]? == some 1 || input[5]? == some 2) && input != out then
-    for bytes in [input,out] do
-      let _ ← IO.ofExcept ((StoredNeeded.noRuntimeCache bytes.size).run bytes)
+    (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+    (alternative : Unit → Except String ByteArray := fun _ => .error "") : IO Unit := do
+  let out ← IO.ofExcept (cachePublication input out alternative)
   if a.editsSearchPath then IO.ofExcept (ClassView.retainRuntimeRelocations input out)
   if !a.replacements.isEmpty then IO.ofExcept (NeededReplacement.retainForeignOperands input out)
   publishPathFile a opts path input out roleGoal
@@ -513,7 +536,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     let replaced ← replaceForeignNeeded a removed
     let out ← IO.ofExcept (ClassView.addDynamicNeededBytes replaced (a.byteStrings "--add-needed")
       (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections"))
-    return ← publishPathOrNeeded a opts path input out
+    return ← publishPathOrNeeded a opts path input out none (replacementAlternative a input)
   -- These controls have no further target writes. The selected realization
   -- preserves every unrelated header and observes all file-backed payloads.
   if let some requested := a.bytesValue "--set-interpreter" then

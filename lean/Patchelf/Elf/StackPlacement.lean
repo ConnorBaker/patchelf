@@ -1,6 +1,7 @@
 module
 
-public import Patchelf.Elf.ClassView
+public import Std.Data.ByteSlice
+public import Patchelf.Elf.ClassPlacement
 public import Patchelf.Elf.ProgramTablePlacement
 
 public section
@@ -116,6 +117,17 @@ def View.placeStack (v : View) (input : ByteArray) (enable : Bool) (pageSize? : 
     throw "enlarged program table failed stack or readable LOAD interpretation"
   return out
 
+/-- Closest page below the image outside the elected address ranges.
+    After a collision, every closer page intersects that range. Descending
+    starts ensure that previously visited ranges stay above the new page. -/
+def freeHeaderPage? (base page : Nat) (claims : Array Span) : Option Nat := do
+  guard (page != 0 && base % page == 0)
+  let sorted := claims.toList.mergeSort (fun left right => decide (right.pos ≤ left.pos))
+  let top := sorted.foldl (init := base) fun top claim =>
+    if claim.overlaps ⟨top-page,page⟩ then claim.pos / page * page else top
+  guard (65536 + page ≤ top)
+  return top-page
+
 /-- A growing fixed-address executable can gain a lower read-only header page.
 Only the two tables in the new prefix use shifted file coordinates. Appending
 the entire edited image keeps every original LOAD byte at its old VA, including
@@ -167,23 +179,20 @@ def lowerExecHeaders (source edited : ByteArray) (page : Nat) : Option ByteArray
     n.lcm (max 1 (f.field edited f.sectionTable (v.sht.pos+j*f.sectionTable.size) .alignment))) alignment
   let shift := roundUp (shoff+v.sht.len) step
   guard (shift ≤ max (2*1024*1024) edited.size)
-  let low := base-page
-  -- An old declaration may have pointed outside the original image. The
-  -- newly readable *page*, including its trailing bytes, must not activate it.
-  let window : Span := ⟨low,page⟩
-  let clear := fun addr size => !window.overlaps ⟨addr,max 1 size⟩
-  guard (clear (f.field edited f.header 0 .entry) 1 &&
-    rows.all (fun p => clear p.vaddr.val p.memsz.val) &&
-    v.sections.zipIdx.all (fun (s,j) =>
-      f.field edited f.sectionTable (v.sht.pos+j*f.sectionTable.size) .flags &&& 2 == 0 ||
-        clear s.addr s.file.len))
   let #[dyn] := rows.filter (·.type == PhType.PT_DYNAMIC) | none
   let named ← (v.section edited ".dynamic").toOption
   guard (named.file.pos == dyn.offset.val && named.addr == dyn.vaddr.val &&
     named.file.len ≤ dyn.filesz.val)
   -- A numeric value in the reserved page is conservatively left to the
   -- existing placement, including machine-specific DYNAMIC tags.
-  guard ((← (f.rows edited named.file).toOption).all (fun (_,addr) => clear addr 1))
+  let allocations := v.sections.zipIdx.filterMap fun (s,j) =>
+    if f.field edited f.sectionTable (v.sht.pos+j*f.sectionTable.size) .flags &&& 2 != 0 then
+      some (Span.mk s.addr (max 1 s.file.len)) else none
+  let dynClaims := (← (f.rows edited named.file).toOption).map fun (_,addr) => Span.mk addr 1
+  let claims := #[Span.mk (f.field edited f.header 0 .entry) 1] ++
+    rows.map (fun p => Span.mk p.vaddr.val (max 1 p.memsz.val)) ++ allocations ++ dynClaims
+  let low ← freeHeaderPage? base page claims
+  guard (!atStart || low == base-page)
   let hdr : ProgramHeader := ⟨PhType.PT_LOAD,4,⟨0⟩,⟨low⟩,⟨low⟩,⟨shoff⟩,⟨shoff⟩,⟨page⟩⟩
   let kept := rows.map fun p => if p.type == PhType.PT_PHDR then
     {p with offset := ⟨f.header.size⟩, vaddr := ⟨low+f.header.size⟩, paddr := ⟨low+f.header.size⟩, filesz := ⟨len⟩, memsz := ⟨len⟩}
@@ -202,5 +211,179 @@ def lowerExecHeaders (source edited : ByteArray) (page : Nat) : Option ByteArray
     if pos != 0 || (v.sections[j].kind != 0 && v.sections[j].file.len != 0) then
       headerBytes ← (f.put headerBytes f.sectionTable (shoff+j*f.sectionTable.size) .offset (pos+shift)).toOption
   return headerBytes ++ edited
+
+
+private def startupRows (v : View) (bs : ByteArray) :=
+  (List.range v.segments.size).map fun i => v.format.field bs v.format.program (v.phBase i)
+
+private def startupLoads (rows : List (Slot → Nat)) := rows.filter fun p => p .kind == 1
+
+/-- Each x86-64 consumer must see the file's active table. Distinct physical
+    origins can agree. QEMU 8.2.2 uses the lowest 4 KiB-rounded LOAD address. -/
+def startupTableOrigins (v : View) (bs : ByteArray) : Option (List Nat) := do
+  let rows := startupRows v bs
+  let loads := startupLoads rows
+  let base ← (loads.map fun p => p .address / 4096 * 4096).min?
+  let layers := loads.map (loadPages 4096)
+  (phtOrigins v.pht layers [some (base+v.pht.pos), some (mainPhtAddress v.pht loads),
+    glibcPhtAddress v.pht rows layers]).toOption
+
+def sharedStartupTable (v : View) (bs : ByteArray) : Bool :=
+  (startupTableOrigins v bs).any fun origins =>
+    let wanted := bs.toByteSlice v.pht.pos (v.pht.pos+v.pht.len)
+    v.pht.len != 0 && v.pht.within bs.size && origins.all fun n =>
+      n+v.pht.len ≤ bs.size && bs.toByteSlice n (n+v.pht.len) == wanted
+
+private def fileByteAt (layers : List LoadPages) (bs : ByteArray) (va : Nat) : Option UInt8 :=
+  (initialOffset layers bs.size va).toOption.map fun pos => (pos.bind (bs[·]?)).getD 0
+
+/-- A file client observes a relative payload byte; a mapped client observes a VA. -/
+private abbrev OffsetClient := Sum Nat Nat
+
+private def offsetClients (layers : List LoadPages) (size : Nat) (word : Span)
+    (p : ProgramHeader) : List (Nat × OffsetClient) := Id.run do
+  if [PhType.PT_NULL,.PT_LOAD,.PT_PHDR,.PT_DYNAMIC,.PT_INTERP,.PT_GNU_STACK,.PT_GNU_RELRO].contains p.type then return []
+  let mut result := []
+  for i in [:word.len] do
+    let pos := word.pos+i
+    if p.offset.val ≤ pos && pos < p.offset.val+p.filesz.val then
+      result := (i,.inl (pos-p.offset.val)) :: result
+    for l in layers do
+      if !l.hasFile || pos < l.fileBase then continue
+      let va := l.fileVA.pos+(pos-l.fileBase)
+      if l.fileVA.overlaps ⟨va,1⟩ && p.vaddr.val ≤ va && va < p.vaddr.val+p.memsz.val &&
+          (initialOffset layers size va).toOption == some (some pos) then result := (i,.inr va) :: result
+  return result
+
+private def clientByte (bs : ByteArray) (layers : List LoadPages) (p : ProgramHeader) :
+    OffsetClient → Option UInt8
+  | .inl k => bs[p.offset.val+k]?
+  | .inr va => fileByteAt layers bs va
+
+/-- Match the existing ordinal or a uniquely identifiable transported role. -/
+private def findClient (rows : Array ProgramHeader) (pos : Nat) (p : ProgramHeader) :
+    Except String ProgramHeader := do
+  let same := fun (q : ProgramHeader) => p.type == q.type && p.vaddr == q.vaddr &&
+    p.filesz == q.filesz && p.memsz == q.memsz
+  if let some q := rows[pos]? then
+    if same q then return q
+  let #[q] := rows.filter same | throw "missing or ambiguous retained program-table reader"
+  return q
+
+/-- Elect both original and proposed header aliases. Original clients outside the
+    proposed field must already retain their value; every client inside constrains its bytes. -/
+private def phoffReads (old v : View) (input bs : ByteArray) : Except String (List (Nat × UInt8)) := do
+  let oldRows := readPrograms old input
+  let rows := readPrograms v bs
+  let oldLayers := (startupLoads (startupRows old input)).map (loadPages 4096)
+  let layers := (startupLoads (startupRows v bs)).map (loadPages 4096)
+  let word := v.format.header.locate .phoff 0
+  let mut result : List (Nat × UInt8) := []
+  for (p,i) in oldRows.zipIdx do
+    let reads := offsetClients oldLayers input.size word p
+    unless reads.isEmpty do
+      let q ← findClient rows i p
+      let next := offsetClients layers bs.size word q
+      for (_,read) in reads do
+        unless next.any (·.2 == read) do
+          let some value := clientByte input oldLayers p read | throw "inaccessible retained program-table byte"
+          need (clientByte bs layers q read == some value) "transported program-table reader changed"
+  for (q,i) in rows.zipIdx do
+    let reads := offsetClients layers bs.size word q
+    unless reads.isEmpty do
+      let p ← findClient oldRows i q
+      for (n,read) in reads do
+        let some value := clientByte input oldLayers p read | throw "inaccessible retained program-table byte"
+        if let some prev := result.lookup n then
+          need (prev == value) "incompatible original program-table offset readings"
+        else result := (n,value)::result
+  return result
+
+def acceptsStartupOffset (reads : List (Nat × UInt8)) (offset : Nat) : Bool :=
+  reads.all fun (i,byte) => (offset >>> (8*i)).toUInt8 == byte
+
+/-- Move the file table into a readable affine LOAD's last page. When later
+    physical owners start at its end, makeRoom transports those owners first. -/
+def tableInLastPage (v : View) (bs : ByteArray) (base page : Nat) (access : UInt32)
+    (entry : ProgramHeader × Nat) (header : List (Nat × UInt8)) (retained : ByteArray) : Except String ByteArray := do
+  let (owner,index) := entry
+  let f := v.format
+  need (owner.type == PhType.PT_LOAD && owner.flags == access && owner.filesz == owner.memsz &&
+    owner.vaddr.val == base+owner.offset.val) "incompatible table owner"
+  let cut := owner.offset.val+owner.filesz.val
+  let start := roundUp cut 8
+  let endPage := roundUp cut 4096
+  need (start+v.pht.len ≤ endPage) "table exceeds its LOAD page"
+  let original := readPrograms v bs
+  let #[ph] := original.filter (·.type == PhType.PT_PHDR) | throw "no unique program-table declaration"
+  need (ph.offset.val == v.pht.pos && ph.filesz.val == v.pht.len && ph.memsz == ph.filesz)
+    "program-table declaration has another byte extent"
+  let (advance,moved) ← makeRoom v bs bs ⟨cut,endPage-cut⟩ page
+  let rows := readPrograms v moved
+  let layers := fun w bytes => (startupLoads (startupRows w bytes)).map (loadPages 4096)
+  let oldLayers := layers v bs
+  let reads := original.filter fun p => p.type != PhType.PT_LOAD && p.type != PhType.PT_PHDR
+  -- Search over small table values. File transport is independent of the
+  -- chosen eight-byte coordinate and happens once for this source LOAD.
+  let mut chosen := none
+  for i in [:(endPage-start-v.pht.len)/8+1] do
+    let some p := ProgramTablePlacement.proposeTable rows v.pht.len base page access (owner,index) (some (8*i)) | continue
+    unless acceptsStartupOffset header p.offset.val do continue
+    let mut table := ByteArray.mk (Array.replicate v.pht.len 0)
+    for h : j in [:p.phdrs.size] do table ← putProgram f table (j*f.program.size) p.phdrs[j]
+    let addr := base+p.offset.val
+    if reads.all (fun r => Id.run do
+        let lo := max addr r.vaddr.val
+        let hi := min (addr+v.pht.len) (r.vaddr.val+r.memsz.val)
+        return (List.range (hi-lo)).all fun k =>
+          fileByteAt oldLayers retained (lo+k) == table[lo+k-addr]?) then
+      chosen := some (p.offset.val,table)
+      break
+  let some (off,table) := chosen | throw "no compatible program-table interval"
+  let mut out ← f.put moved f.header 0 .phoff off
+  -- Keep the old table where its original LOAD still exposes it.
+  out := bs.copySlice v.pht.pos out v.pht.pos v.pht.len
+  if advance != 0 then
+    let withinPage := cut % page
+    let mut inserted := ByteArray.mk (Array.replicate advance 0)
+    inserted := bs.copySlice cut inserted 0 (min (page-withinPage) (bs.size-cut))
+    inserted := bs.copySlice (cut-withinPage) inserted (advance-withinPage) withinPage
+    out := out.extract 0 cut ++ inserted ++ out.extract cut out.size
+  out := table.copySlice 0 out off table.size
+  let target ← view out
+  need (sharedStartupTable target out) "edited startup table has conflicting byte origins"
+  let newLayers := layers target out
+  for (ph,i) in original.zipIdx do
+    if ph.type == PhType.PT_LOAD || ph.type == PhType.PT_PHDR then continue
+    let some a := v.segments[i]? | throw "missing source program"
+    let some b := target.segments[i]? | throw "missing target program"
+    need (a.file.bytes retained == b.file.bytes out) "table placement changes another program's file bytes"
+    let size := ph.memsz.val
+    let observed : Span := ⟨ph.vaddr.val,size⟩
+    if let some x := pageOrigin oldLayers observed then
+      if let some y := pageOrigin newLayers observed then
+        if x+size ≤ bs.size && y+size ≤ out.size &&
+            retained.toByteSlice x (x+size) == out.toByteSlice y (y+size) then continue
+    need (size ≤ 1024*1024 && (List.range size).all (fun k =>
+      fileByteAt oldLayers retained (ph.vaddr.val+k) == fileByteAt newLayers out (ph.vaddr.val+k)))
+      "table placement changes another program's mapped bytes"
+  return out
+
+def retainStartupTable (source edited : ByteArray) (page : Option Nat) : Except String ByteArray := do
+  if source == edited || source[18]? != some 62 || source[19]? != some 0 || source[4]? != some 2 || source[5]? != some 1 then return edited
+  let .ok old := view source | return edited
+  if (old.objType != 2 && old.objType != 3) || !old.segments.any (·.kind == 3) || !sharedStartupTable old source then return edited
+  let target ← view edited
+  let header ← phoffReads old target source edited
+  if sharedStartupTable target edited && acceptsStartupOffset header target.pht.pos then return edited
+  let word := target.format.header.locate .phoff 0
+  let retained := header.foldl (fun (b : ByteArray) (i,value) => b.set! (word.pos+i) value) edited
+  let src := readPrograms old source
+  let rows := readPrograms target edited
+  let some (base,pg,access) := ProgramTablePlacement.sourceCoordinates src rows old.pht.pos (old.pht.pos+old.pht.len) page
+    | throw "no shared startup program table"
+  for entry in rows.zipIdx do
+    if let .ok bytes := tableInLastPage target edited base pg access entry header retained then return bytes
+  throw "no shared startup program table"
 
 end Patchelf.Elf.ClassView

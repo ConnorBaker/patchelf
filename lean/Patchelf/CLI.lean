@@ -746,7 +746,8 @@ def runSetInterpreter (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure do
     let path := p.positionalArg! "path" |>.as! String
     let out ← interpreterBytes opts input pe.elf path.toUTF8
-    return .bytes (← (ProgramEditSource.ofInput input pe).step out (setInterp := some path.toUTF8)).bytes
+    let bytes := (← (ProgramEditSource.ofInput input pe).step out (setInterp := some path.toUTF8)).bytes
+    return .bytes (← (Patchelf.Elf.ClassView.retainStartupTable input bytes opts.pageSize).mapError .opPreconditionFailed)
 
 def runAddDebugTag : Parsed → IO UInt32 :=
   dynHandler "addDebugTag" fun _ _ tv h => Patchelf.Elf.addDebugTag tv h

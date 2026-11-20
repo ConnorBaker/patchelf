@@ -199,20 +199,25 @@ def replaceStoredOccurrences (src : ByteArray) (pairs : List Names) (source : Ma
   retainForeignOperands src result
   return result
 
-/-- Reuse the same linked and runtime observations for the last spelling alternative. -/
+/-- Realize the spelling selected by the original linked and mapped dependency roles. -/
+def originalSpelling (src : ByteArray) (pairs : List Names) (source : MappedRequirements.Source)
+    (original : Observation) : Except String ByteArray := do
+  let (owners,versions) := original
+  let versioned := source.roles.flatMap (fun r => r.requirements.map (·.provider))
+  let linked := owners.flatMap fun e => [e.2.1,e.2.2]
+  let [(old,text)] := effectivePairs pairs (source.dependencies ++ linked ++ versioned) |
+    throw "no single dependency spelling"
+  let (writes,reads) ← spellingMaterials src old text source
+  let out ← spellBytes src writes reads
+  checkObservation true (owners.map (action pairs),versions) out
+  MappedRequirements.checkElected (some source) out pairs
+  retainForeignOperands src out
+  need (roleNotesCacheFree (← roleNotes src)) "cached dependencies require a cache policy"
+  return out
+
 def foreignReplaceWithSpelling (src : ByteArray) (pairs : List Names) (page : Nat) : Except String ByteArray :=
-  foreignWith src pairs page fun source (owners,versions) => do
-    if let .ok out := replaceStoredOccurrences src pairs source (owners,versions) then return out
-    let versioned := source.roles.flatMap (fun r => r.requirements.map (·.provider))
-    let linked := owners.flatMap fun e => [e.2.1,e.2.2]
-    let [(old,text)] := effectivePairs pairs (source.dependencies ++ linked ++ versioned) |
-      throw "no single dependency spelling"
-    let (writes,reads) ← spellingMaterials src old text source
-    let out ← spellBytes src writes reads
-    checkObservation true (owners.map (action pairs),versions) out
-    MappedRequirements.checkElected (some source) out pairs
-    retainForeignOperands src out
-    need (roleNotesCacheFree (← roleNotes src)) "cached dependencies require a cache policy"
-    return out
+  foreignWith src pairs page fun source original => do
+    if let .ok out := replaceStoredOccurrences src pairs source original then return out
+    originalSpelling src pairs source original
 
 end Patchelf.Elf.NeededReplacement
