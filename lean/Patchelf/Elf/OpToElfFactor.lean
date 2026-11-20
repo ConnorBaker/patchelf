@@ -273,7 +273,17 @@ theorem applyVerneed_dynamic_comm (e : ElfFile) (iDyn : Nat) (d : Array DynEntry
     (hIdx : e.dynamicIdx = some iDyn) (x? : Option VerneedSection) :
     applyVerneed (e.updateSectionContent iDyn (.dynamic d)) x?
       = (applyVerneed e x?).updateSectionContent iDyn (.dynamic d) := by
+  have raw : (e.updateSectionContent iDyn (.dynamic d)).verneedRaw = e.verneedRaw := by
+    unfold ElfFile.verneedRaw ElfFile.verneedIdx
+    rw [ElfFile.updateSectionContent_dynamic_findUniqueTypeIdx e iDyn d hIdx]
+    cases hi : e.findUniqueTypeIdx ShType.SHT_GNU_VERNEED with
+    | none => simp [ElfFile.contentAt]
+    | some i =>
+      rw [ElfFile.updateSectionContent_contentAt_some_ne e iDyn (.dynamic d) i
+        (ElfFile.findUniqueTypeIdx_ne_dynamicIdx e ShType.SHT_GNU_VERNEED
+          (by decide) iDyn hIdx i hi)]
   unfold applyVerneed ElfFile.verneedIdx
+  rw [raw]
   exact applyTypeOpt_dynamic_comm e iDyn d ShType.SHT_GNU_VERNEED (by decide) x? _ hIdx
 
 -- interpIdx is preserved under a `.dynamic` update at iDyn, and ≠ iDyn,
