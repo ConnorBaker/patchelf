@@ -1,0 +1,281 @@
+{
+  "native_page": 4096,
+  "tools": {
+    "lean": "e5a778b8cbc1ca3fd96b975bb760114a2ac3632c83e0d38135f5b66c96964972",
+    "C": "8fe26348404fa4c861580c5c1deae7cf6e28b873f126b70a3103c204c1b97c3d",
+    "loader": "de9177a7935109a62b06b68eb678ec949a99065b59033f5a9f2515d3f34cfdd1",
+    "libc": "0b09df160294fbd511394f9fd98e97417e1543479bc1adcebbe66050718574cb"
+  },
+  "inputs": {
+    "hidden": "aa06e3b462890647f945c8f411d0e4b37e8b69b1237ef2ba9b2f4f44eee093ae",
+    "app": "3bdbeb0cf5d40708874f50358e3d37b3c21a52c8291650805fcf9d9bf0eab80e",
+    "providers": {
+      "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so": "e41e60be9906efc8067d3aac7965a5540fa0e1018704b7d1fa23526966f2c2c8",
+      "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libmark.so": "928ce94eac7403c03c8a99edf860dd0aad581be22d6457376691ccbbd80e53ed",
+      "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so": "30bfea3e26b3d3b82300698db8eafb3333c3383779b2af9cb0d45939d916b135",
+      "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libmark.so": "e6351722da3f3d966b66a35e43fea9319bf6bfa5e81abc8697ea9c41aab48d31"
+    }
+  },
+  "rows": [
+    {
+      "case": "conflict",
+      "source": "580fcd8fa1390aae7e6940b0e39fbc38b9a17a1447cf5b0ffa74797c9013fcae",
+      "source_count": 0,
+      "loads_at_sizes": {
+        "4096": {
+          "nominal": [
+            5,
+            90112
+          ],
+          "ordered": [
+            [
+              5,
+              90112
+            ],
+            [
+              7,
+              155648
+            ]
+          ],
+          "marked": true
+        },
+        "16384": {
+          "nominal": [
+            5,
+            90112
+          ],
+          "ordered": [
+            [
+              5,
+              90112
+            ],
+            [
+              7,
+              155648
+            ]
+          ],
+          "marked": true
+        },
+        "65536": {
+          "nominal": [
+            5,
+            90112
+          ],
+          "ordered": [
+            [
+              5,
+              90112
+            ],
+            [
+              7,
+              155648
+            ]
+          ],
+          "marked": true
+        }
+      },
+      "before": {
+        "value": 35,
+        "provider": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+        "hits": [
+          "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+          "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libmark.so"
+        ]
+      },
+      "outputs": {
+        "Lean": {
+          "target": "bf9ecf801281a40658ee7b3ea806b563f550712f3a027f4b3f9f2698691ddecf",
+          "runpath": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B",
+          "count": 0,
+          "actual": {
+            "value": 35,
+            "provider": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+            "hits": [
+              "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+              "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libmark.so"
+            ]
+          }
+        },
+        "C": {
+          "target": "bf9ecf801281a40658ee7b3ea806b563f550712f3a027f4b3f9f2698691ddecf",
+          "runpath": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B",
+          "count": 0,
+          "actual": {
+            "value": 35,
+            "provider": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+            "hits": [
+              "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+              "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libmark.so"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "case": "congruent",
+      "source": "7ff7464d462941a9f44d0ca7150f2b5ebf41a0277302781513c34344468ca149",
+      "source_count": 0,
+      "loads_at_sizes": {
+        "4096": {
+          "nominal": [
+            5,
+            90112
+          ],
+          "ordered": [
+            [
+              5,
+              90112
+            ],
+            [
+              7,
+              90112
+            ]
+          ],
+          "marked": false
+        },
+        "16384": {
+          "nominal": [
+            5,
+            90112
+          ],
+          "ordered": [
+            [
+              5,
+              90112
+            ],
+            [
+              7,
+              90112
+            ]
+          ],
+          "marked": false
+        },
+        "65536": {
+          "nominal": [
+            5,
+            90112
+          ],
+          "ordered": [
+            [
+              5,
+              90112
+            ],
+            [
+              7,
+              90112
+            ]
+          ],
+          "marked": false
+        }
+      },
+      "before": {
+        "value": 35,
+        "provider": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+        "hits": []
+      },
+      "outputs": {
+        "Lean": {
+          "target": "dd5867165efdcc6965f24221963390d349cb0f450695cc667a2e88044ecd1c47",
+          "runpath": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B",
+          "count": 0,
+          "actual": {
+            "value": 88,
+            "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so",
+            "hits": []
+          }
+        },
+        "C": {
+          "target": "dd5867165efdcc6965f24221963390d349cb0f450695cc667a2e88044ecd1c47",
+          "runpath": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B",
+          "count": 0,
+          "actual": {
+            "value": 88,
+            "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so",
+            "hits": []
+          }
+        }
+      }
+    },
+    {
+      "case": "next-4K",
+      "source": "1db78df143ce2028a2bf247ef749b2355e76c0b986927d21ac095ca34cbbfcb3",
+      "source_count": 0,
+      "loads_at_sizes": {
+        "4096": {
+          "nominal": [
+            5,
+            90112
+          ],
+          "ordered": [
+            [
+              5,
+              90112
+            ]
+          ],
+          "marked": false
+        },
+        "16384": {
+          "nominal": [
+            5,
+            90112
+          ],
+          "ordered": [
+            [
+              5,
+              90112
+            ],
+            [
+              7,
+              155648
+            ]
+          ],
+          "marked": true
+        },
+        "65536": {
+          "nominal": [
+            5,
+            90112
+          ],
+          "ordered": [
+            [
+              5,
+              90112
+            ],
+            [
+              7,
+              155648
+            ]
+          ],
+          "marked": true
+        }
+      },
+      "before": {
+        "value": 35,
+        "provider": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+        "hits": []
+      },
+      "outputs": {
+        "Lean": {
+          "target": "e857e24c3fd6f782861a04661c041ca18f3eac94ab3c2338444a111a477c27d6",
+          "runpath": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B",
+          "count": 0,
+          "actual": {
+            "value": 88,
+            "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so",
+            "hits": []
+          }
+        },
+        "C": {
+          "target": "e857e24c3fd6f782861a04661c041ca18f3eac94ab3c2338444a111a477c27d6",
+          "runpath": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B",
+          "count": 0,
+          "actual": {
+            "value": 88,
+            "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so",
+            "hits": []
+          }
+        }
+      }
+    }
+  ]
+}
