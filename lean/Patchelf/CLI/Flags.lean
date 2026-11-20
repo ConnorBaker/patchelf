@@ -2,6 +2,7 @@ module
 
 public import Patchelf.CLI.FlagArgs
 public import Patchelf.CLI.Maps
+public import Patchelf.CLI.RenameNames
 public import Patchelf.CLI.OldSections
 public import Patchelf.Elf.ResolutionCacheIO
 public import Patchelf.CLI.PathRows
@@ -284,7 +285,17 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     if let some text := warning then IO.eprintln text
     let hasPhdr := st.parsed.elf.phdrs.any (·.type == Layout.PhType.PT_PHDR)
     flagStep (.ok (.bytes output)) .other (some fun i => .ok (i + if hasPhdr then 0 else 1))
-  if a.has "--rename-dynamic-symbols" then flagStep (renameMany opts (← get).parsed.elf a.renames) .rename
+  if a.has "--rename-dynamic-symbols" then
+    let st ← get
+    let planned ← IO.ofExcept ((renamedSymbols st.parsed.elf a.renames).mapError CliError.message)
+    if let some after := planned then
+      let ordinary := encodeEditWith opts.pageSize st.parsed.elf after
+      let output ← if a.has "--remove-rpath" && !a.has "--shrink-rpath" then
+        match checkRenamedNames st.bytes ordinary st.parsed.elf after with
+        | .ok () => pure ordinary
+        | .error _ => IO.ofExcept (renameInStoredPool st.bytes st.parsed.elf after a.renames)
+        else pure ordinary
+      flagStep (.ok (.bytes output)) .rename
 
 def FlagArgs.editsSearchPath (a : FlagArgs) : Bool :=
   a.has "--remove-rpath" || a.has "--shrink-rpath" ||
@@ -292,7 +303,6 @@ def FlagArgs.editsSearchPath (a : FlagArgs) : Bool :=
 
 def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
-  let nameSource := if a.renames.isEmpty then input else out
   let out ← if (a.bytesValue "--set-interpreter").isSome || a.editsSearchPath then
     IO.ofExcept (ClassView.retainStartupTable input out opts.pageSize) else pure out
   if a.editsSearchPath && out != input then
@@ -300,16 +310,21 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
       unless (← ClassView.osPathPayloads input) == (← ClassView.osPathPayloads out) do
         throw "search-path edit changes an OS-specific program payload"
   if a.has "--remove-rpath" && !a.has "--shrink-rpath" then
-    let observed ← IO.ofExcept (removalEvidence nameSource)
+    let observed ← IO.ofExcept (removalEvidence input)
     if a.renames.isEmpty && a.replacements.isEmpty && ["--add-needed","--remove-needed","--set-soname"].all
         (fun k => (a.bytesValue k).isNone) then
-      IO.ofExcept (observed.check nameSource out)
+      IO.ofExcept (observed.check input out)
     else if let .registered (some original) := observed then
-      let target ← if out == nameSource then pure (some original.meaning)
+      let expected ← if a.renames.isEmpty then pure original.meaning.symbols else do
+        let parsed ← IO.ofExcept ((parse input).mapError parseErrorMessage)
+        let planned ← IO.ofExcept ((renamedSymbols parsed.elf a.renames).mapError CliError.message)
+        let goal ← IO.ofExcept (renameNamesGoal input parsed.elf (planned.getD parsed.elf))
+        pure (goal.getD original.meaning.symbols)
+      let target ← if out == input then pure (some original.meaning)
         else IO.ofExcept (ClassView.pathNameRoles out)
-      unless target.any (fun m => m == m.withoutPaths && m.symbols == original.meaning.symbols) do
+      unless target.any (fun m => m == m.withoutPaths && m.symbols == expected) do
         throw <| IO.userError "published path or symbol names differ after compound removal"
-    else IO.ofExcept (observed.check nameSource out)
+    else IO.ofExcept (observed.check input out)
   if let some interp := a.bytesValue "--set-interpreter" then
     unless interp.isEmpty do
       let v ← IO.ofExcept (ClassView.view out)

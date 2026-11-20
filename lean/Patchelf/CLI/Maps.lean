@@ -94,8 +94,8 @@ def clearVersionsMany (input : ByteArray) (e : ElfFile) (names : List String) :
 
 /-- Resolve each input symbol once, then rebuild GNU and SysV lookup on the final symbol
     order and transport relocation indices through the same permutation. -/
-def renameMany (opts : Options) (e : ElfFile) (pairs : List (String × String)) :
-    Except CliError RunResult := do
+def renamedSymbols (e : ElfFile) (pairs : List (String × String)) :
+    Except CliError (Option ElfFile) := do
   let some syms := e.dynsym | throw (Run.badPrecondition "rename-dynamic-symbols" "missing .dynsym")
   let some ds := e.dynstr | throw (Run.badPrecondition "rename-dynamic-symbols" "missing .dynstr")
   let names := Std.HashMap.ofList pairs
@@ -111,7 +111,7 @@ def renameMany (opts : Options) (e : ElfFile) (pairs : List (String × String)) 
     if dest ≥ UInt32.size then throw (Run.badPrecondition "rename-dynamic-symbols" "symbol string offset overflow")
     pool := table
     out := out.set! k {sym with st_name := dest.toUInt32}
-  if pool.bytes.size == ds.bytes.size then return .silent
+  if pool.bytes.size == ds.bytes.size then return none
   let before := e
   let e := Adapter.applyOpt e e.dynstrIdx (some pool) .strtab
   let e := Adapter.applyOpt e e.dynsymIdx (some out) .dynsym
@@ -122,6 +122,12 @@ def renameMany (opts : Options) (e : ElfFile) (pairs : List (String × String)) 
   let e := Adapter.applyVersym e tv.versym
   let e := Adapter.applyGnuHash e tv.gnuHash
   let e := (Adapter.applySysvHash e tv.sysvHash).remapRelocs perm
-  return .bytes (encodeEditWith opts.pageSize before e)
+  return some e
+
+def renameMany (opts : Options) (e : ElfFile) (pairs : List (String × String)) :
+    Except CliError RunResult := do
+  match ← renamedSymbols e pairs with
+  | none => return .silent
+  | some next => return .bytes (encodeEditWith opts.pageSize e next)
 
 end Patchelf.CLI
