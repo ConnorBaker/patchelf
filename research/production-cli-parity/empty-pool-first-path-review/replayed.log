@@ -1,0 +1,63 @@
+sysv-dead-chain {'status': 0, 'out': 'missing', 'err': ''} {'status': 1, 'out': '', 'err': 'patchelf: op precondition failed: runtime hash selects a dynamic symbol'} None {'status': 0, 'out': '', 'err': ''} {'status': 0, 'out': 'missing', 'err': ''}
+both-dead-chain {'status': 0, 'out': 'missing', 'err': ''} {'status': 1, 'out': '', 'err': 'patchelf: op precondition failed: runtime hash selects a dynamic symbol'} None {'status': 0, 'out': '', 'err': ''} {'status': 0, 'out': 'missing', 'err': ''}
+gnu-bloom-three {'status': 127, 'out': '', 'err': "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!"} {'status': 0, 'out': '', 'err': ''} {'status': 0, 'out': 'missing', 'err': ''} {'status': 0, 'out': '', 'err': ''} {'status': 127, 'out': '', 'err': "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!"}
+both-bloom-three {'status': 127, 'out': '', 'err': "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!"} {'status': 0, 'out': '', 'err': ''} {'status': 0, 'out': 'missing', 'err': ''} {'status': 0, 'out': '', 'err': ''} {'status': 127, 'out': '', 'err': "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!"}
+gnu-offset-zero {'status': 0, 'out': 'missing', 'err': ''} {'status': 1, 'out': '', 'err': 'patchelf: op precondition failed: unsupported empty hash table'} None {'status': 0, 'out': '', 'err': ''} {'status': 0, 'out': 'missing', 'err': ''}
+gnu-offset-two {'status': 0, 'out': 'missing', 'err': ''} {'status': 1, 'out': '', 'err': 'patchelf: op precondition failed: unsupported empty hash table'} None {'status': 0, 'out': '', 'err': ''} {'status': 0, 'out': 'missing', 'err': ''}
+{
+  "before": [
+    37,
+    "",
+    ""
+  ],
+  "read": [
+    0,
+    "\nThere is no dynamic section in this file.\n",
+    ""
+  ],
+  "sha": "c472e3d2f8581a4e9892517c5d7ac45074625c126463c2734a7d7223ba142bdc",
+  "old": {
+    "editor": [
+      0,
+      "",
+      ""
+    ],
+    "bytes": "0134ad4be7d99a83b292d0a7136d8caa20ce7005157b840967f11eed42bb0d45",
+    "process": [
+      37,
+      "",
+      ""
+    ],
+    "path": [
+      0,
+      "$ORIGIN/pkg\n",
+      ""
+    ]
+  },
+  "new": {
+    "editor": [
+      1,
+      "",
+      "patchelf: op precondition failed: expected one runtime DYNAMIC\n"
+    ],
+    "bytes": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3"
+  },
+  "cc": {
+    "editor": [
+      0,
+      "",
+      ""
+    ],
+    "bytes": "445b86d6ad21271338f52794e35634f49d15f9606722b9c10f0e50edbc812d96",
+    "process": [
+      37,
+      "",
+      ""
+    ],
+    "path": [
+      0,
+      "$ORIGIN/pkg\n",
+      ""
+    ]
+  }
+}

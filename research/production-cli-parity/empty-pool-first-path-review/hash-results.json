@@ -1,0 +1,176 @@
+{
+  "sysv-dead-chain": {
+    "input": "0831b3b92df4f10d7c2ad5b3859a35456444a6e82b0adb3782d626b85c4032eb",
+    "before": {
+      "status": 0,
+      "out": "missing",
+      "err": ""
+    },
+    "changedOffset": 508,
+    "old": 0,
+    "new": 1,
+    "candidate": {
+      "status": 1,
+      "out": "",
+      "err": "patchelf: op precondition failed: runtime hash selects a dynamic symbol"
+    },
+    "upstream": {
+      "status": 0,
+      "out": "",
+      "err": ""
+    },
+    "upstream-lookup": {
+      "status": 0,
+      "out": "missing",
+      "err": ""
+    },
+    "upstream-bytes": "5ed317cbd1f70e9793e6368353801e93ac0e97822e7b47d2203e76c38fbfa99c"
+  },
+  "both-dead-chain": {
+    "input": "87018e17ab4734fa045de71df287481c57145eb70e21e35795b502a3ecc1cedb",
+    "before": {
+      "status": 0,
+      "out": "missing",
+      "err": ""
+    },
+    "changedOffset": 508,
+    "old": 0,
+    "new": 1,
+    "candidate": {
+      "status": 1,
+      "out": "",
+      "err": "patchelf: op precondition failed: runtime hash selects a dynamic symbol"
+    },
+    "upstream": {
+      "status": 0,
+      "out": "",
+      "err": ""
+    },
+    "upstream-lookup": {
+      "status": 0,
+      "out": "missing",
+      "err": ""
+    },
+    "upstream-bytes": "24a35b606d56723d83002db5bd1d9b48cb8fa2e98e3a7229757cff19d67c9f5b"
+  },
+  "gnu-bloom-three": {
+    "input": "7eacc835e23856c5ddfd8fc722337d601dd21f1172011c6bf092f079e9cc7ae7",
+    "before": {
+      "status": 127,
+      "out": "",
+      "err": "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!"
+    },
+    "changedOffset": 504,
+    "old": 1,
+    "new": 3,
+    "candidate": {
+      "status": 0,
+      "out": "",
+      "err": ""
+    },
+    "candidate-lookup": {
+      "status": 0,
+      "out": "missing",
+      "err": ""
+    },
+    "candidate-bytes": "4eb6693758bb055c700b2e41ef95299ff6b200c6566cf41623372812c31cae4b",
+    "upstream": {
+      "status": 0,
+      "out": "",
+      "err": ""
+    },
+    "upstream-lookup": {
+      "status": 127,
+      "out": "",
+      "err": "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!"
+    },
+    "upstream-bytes": "5755ae8871f901b07060bb4b2e3da0fe675ba7591a8590a63be5c58d1fcd365e"
+  },
+  "both-bloom-three": {
+    "input": "1b9b6d6e09ff593f347dad3b43aaf30ef454db9e3481051246a303b26d87ac6e",
+    "before": {
+      "status": 127,
+      "out": "",
+      "err": "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!"
+    },
+    "changedOffset": 520,
+    "old": 1,
+    "new": 3,
+    "candidate": {
+      "status": 0,
+      "out": "",
+      "err": ""
+    },
+    "candidate-lookup": {
+      "status": 0,
+      "out": "missing",
+      "err": ""
+    },
+    "candidate-bytes": "834ca6520d876b2019de6f65bf96a0e24ed0d7808219541de42394823f89ef93",
+    "upstream": {
+      "status": 0,
+      "out": "",
+      "err": ""
+    },
+    "upstream-lookup": {
+      "status": 127,
+      "out": "",
+      "err": "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!"
+    },
+    "upstream-bytes": "834e4118ef3014bfeafd5e5aa224424ede48c7f1e28fb2665fb7c614c19312a0"
+  },
+  "gnu-offset-zero": {
+    "input": "dcb1cb91a78baeda7dc264eed27cc0d15f8cd408c3f0528d9128f71bffe3b083",
+    "before": {
+      "status": 0,
+      "out": "missing",
+      "err": ""
+    },
+    "changedOffset": 500,
+    "old": 1,
+    "new": 0,
+    "candidate": {
+      "status": 1,
+      "out": "",
+      "err": "patchelf: op precondition failed: unsupported empty hash table"
+    },
+    "upstream": {
+      "status": 0,
+      "out": "",
+      "err": ""
+    },
+    "upstream-lookup": {
+      "status": 0,
+      "out": "missing",
+      "err": ""
+    },
+    "upstream-bytes": "d48c80891423e6a23797dc5c0d6a1c501caccb03aca091652724b14aaa1ecfe3"
+  },
+  "gnu-offset-two": {
+    "input": "195e5ae2c70acdb327871826f3467250385ccbc099f3346b15ab8ad383bdcfc2",
+    "before": {
+      "status": 0,
+      "out": "missing",
+      "err": ""
+    },
+    "changedOffset": 500,
+    "old": 1,
+    "new": 2,
+    "candidate": {
+      "status": 1,
+      "out": "",
+      "err": "patchelf: op precondition failed: unsupported empty hash table"
+    },
+    "upstream": {
+      "status": 0,
+      "out": "",
+      "err": ""
+    },
+    "upstream-lookup": {
+      "status": 0,
+      "out": "missing",
+      "err": ""
+    },
+    "upstream-bytes": "adbe6665727feeb1add5edd290e1cc894cb7f6a76f224039697f198324847855"
+  }
+}
