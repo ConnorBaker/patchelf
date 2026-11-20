@@ -1,0 +1,57 @@
+{
+  "originalCases": {
+    "files": [
+      "/tmp/patchelf-capped-version-fa5I89qt/tag-license/nominal-agrees.so",
+      "/tmp/patchelf-capped-version-fa5I89qt/tag-license/store.so",
+      "/tmp/patchelf-version-import-split-mfyQhENO/split-order-source.so",
+      "/tmp/patchelf-version-mode-product-CrWz11F1/objects/tag-high.so",
+      "/tmp/patchelf-mode-source-validity/domain/interior-stop.so",
+      "/tmp/root-path-suffix-reader-UldmeqYz/moved.so",
+      "/tmp/patchelf-mode-source-validity-interior/near-end.so",
+      "/tmp/patchelf-capped-version-fa5I89qt/tag-license/split.so",
+      "/tmp/patchelf-version-mode-product-CrWz11F1/objects/tag.so",
+      "/tmp/patchelf-mode-source-validity-interior/near-end-changed.so"
+    ],
+    "rc": 0,
+    "stdout": "(\"/tmp/patchelf-capped-version-fa5I89qt/tag-license/nominal-agrees.so\", 3, 196977)\n(\"/tmp/patchelf-capped-version-fa5I89qt/tag-license/store.so\", 3, 196977)\n(\"/tmp/patchelf-version-import-split-mfyQhENO/split-order-source.so\", 3, 196977)\n(\"/tmp/patchelf-version-mode-product-CrWz11F1/objects/tag-high.so\", 2, 67864)\n(\"/tmp/patchelf-mode-source-validity/domain/interior-stop.so\", 3, 196977)\n(\"/tmp/root-path-suffix-reader-UldmeqYz/moved.so\", 3, 196977)\n(\"/tmp/patchelf-mode-source-validity-interior/near-end.so\", 3, 196977)\n(\"/tmp/patchelf-capped-version-fa5I89qt/tag-license/split.so\", \"requirePathPool\")\n(\"/tmp/patchelf-version-mode-product-CrWz11F1/objects/tag.so\", \"joint writes conflict with original reads\")\n(\"/tmp/patchelf-mode-source-validity-interior/near-end-changed.so\", 3, 196977)\n",
+    "stderr": ""
+  },
+  "srcModeBranches": [
+    "/tmp/patchelf-mode-source-validity-interior/near-end.so: cache=Except.ok false; actionsIdentity=false; ordinaryIdentity=false; check=ok,identity=false,bytes=196977; repair=version vector does not overlap active DYNAMIC; fallback=ok,identity=false,bytes=196977; ready=ok,identity=false,bytes=196977",
+    "/tmp/root-interior-command-WTJ3Ylbx/near-end-reference.so: cache=Except.ok false; actionsIdentity=true; ordinaryIdentity=true; check=requested path or retained symbol/string meaning changed; repair=version vector does not overlap active DYNAMIC; fallback=ok,identity=false,bytes=196977; ready=requested path or retained symbol/string meaning changed",
+    "/tmp/root-interior-command-WTJ3Ylbx/near-end-frozen.so: cache=Except.ok false; actionsIdentity=true; ordinaryIdentity=true; check=ok,identity=true,bytes=196977; repair=version vector does not overlap active DYNAMIC; fallback=ok,identity=true,bytes=196977; ready=ok,identity=true,bytes=196977"
+  ],
+  "fallbackMatchesPublication": "/tmp/root-interior-command-WTJ3Ylbx/near-end-reference.so: ordinaryMatchesPublished=false; fallbackMatchesPublished=true; cache=Except.ok false; actionsIdentity=true; ordinaryIdentity=true; check=requested path or retained symbol/string meaning changed; repair=version vector does not overlap active DYNAMIC; fallback=ok,identity=false,bytes=196977; ready=requested path or retained symbol/string meaning changed",
+  "nearEnd": {
+    "source": "418b37966a89c3368de8e402983a5961b62722db7d3554e6dbd28769adef4222",
+    "certified": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212",
+    "native": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212",
+    "cpp": "5dcdc330bf399f0fe36b8076d4843a9563fbda3544c523c30aa89f42b1926f46",
+    "repaired": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212"
+  },
+  "tool": "01658aed2b0877ba9d62a23e91e7a640658e6791e0a65ad7f8f37405d2e8d4db",
+  "casesCache": {
+    "cli": {
+      "actual": "(\"/tmp/root-joint-value-native-CM4IV2Kp/cached/cli-cached\",\n Except.ok [],\n Except.ok [true],\n [(11, { pos := 8323092, len := 1379 }, 3337180126333775968)],\n true)\n(\"/tmp/patchelf-mode-same-sdyGZGPZ/cli-cached.forced\",\n Except.ok [true],\n Except.ok [],\n [(11, { pos := 8323092, len := 1379 }, 3337180126333775968)],\n false)\n(\"/tmp/patchelf-mode-same-sdyGZGPZ/cli-cached.cpp\",\n Except.ok [true],\n Except.ok [],\n [(11, { pos := 8323092, len := 1379 }, 3337180126333775968)],\n false)\n",
+      "original": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "newLean": "3009e92f15e9c063c85e94f74a9d2eff75d7a96777ade26519786267f5c158e9",
+      "newCpp": "3009e92f15e9c063c85e94f74a9d2eff75d7a96777ade26519786267f5c158e9",
+      "descriptor": {
+        "source": "3c62ba34b7bf37f6b44c0195d8109532688131b78a242f8c3a02d003a713b2d9",
+        "Lean": "3c62ba34b7bf37f6b44c0195d8109532688131b78a242f8c3a02d003a713b2d9",
+        "upstream": "3c62ba34b7bf37f6b44c0195d8109532688131b78a242f8c3a02d003a713b2d9"
+      }
+    },
+    "lib": {
+      "actual": "(\"/tmp/root-joint-value-native-CM4IV2Kp/cached/lib-cached\",\n Except.ok [],\n Except.ok [true],\n [(11, { pos := 10944532, len := 1118 }, 11146324092980341997)],\n true)\n(\"/tmp/patchelf-mode-same-sdyGZGPZ/lib-cached.forced\",\n Except.ok [true],\n Except.ok [],\n [(11, { pos := 10944532, len := 1118 }, 11146324092980341997)],\n false)\n(\"/tmp/patchelf-mode-same-sdyGZGPZ/lib-cached.cpp\",\n Except.ok [true],\n Except.ok [],\n [(11, { pos := 10944532, len := 1118 }, 11146324092980341997)],\n false)\n",
+      "original": "36a0ece641ac6dbead2adb0c67937d71c3778aa5bfc2dc74d51f310f6906b7ff",
+      "newLean": "76c83beda0365e939ee2f73b0fb4f4ed250240322f127d777ad252291b75ddc3",
+      "newCpp": "76c83beda0365e939ee2f73b0fb4f4ed250240322f127d777ad252291b75ddc3",
+      "descriptor": {
+        "source": "4170592cb2d2e1b627003194983eb1c8e12cc8e5af59aff89eda1d1fe006a6c8",
+        "Lean": "4170592cb2d2e1b627003194983eb1c8e12cc8e5af59aff89eda1d1fe006a6c8",
+        "upstream": "4170592cb2d2e1b627003194983eb1c8e12cc8e5af59aff89eda1d1fe006a6c8"
+      }
+    }
+  }
+}
