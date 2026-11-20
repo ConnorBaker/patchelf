@@ -8,7 +8,7 @@ The two consumers elect different things. glibc finds a loaded provider by the r
 
 Source usefulness comes from tracing the original selector and its actual read spans, electing a common encoded word for the two requested name values, and checking compatibility of writes with protected source reads. Execution emits sparse writes and proves the same reader reselects the target groups and names. The exact-extent SHT candidate remains preferred. Fallback requires one same-origin SHT candidate containing the live prefix plus terminating slot. A shortened declared section can therefore admit the same runtime requirements. These are source/resource qualifications for this particular realization. [Interpretation and proof](../version-needed-aux/NeededUseful.lean) · [Selector](../version-needed-aux/NeededStructure.lean)
 
-Run the [pinned package's cold build](../version-needed-aux/README.md), then use its imports, SDK and two-provider fixture. Each replay creates a fresh directory and invokes the host loader with explicit libraries and immediate binding.
+To reproduce this review's source hashes and counts, build the package from commit `0cb3f12` in a separate worktree, then use its imports, SDK and two-provider fixture. The later array-lookup proof changes the source closure while preserving the replayed outputs. [Build instructions](../version-needed-aux/README.md) · [Successor measurements](../sparse-stored-needed/array-laws/README.md). Each replay creates a fresh directory and invokes the host loader with explicit libraries and immediate binding.
 
 ```sh
 python3 replay.py --lean "$sdk/bin/lean" --imports "$build/imports" \
