@@ -1,0 +1,58 @@
+{
+  "original": "a4b61dfce7ee139edeb4f5f7ccd80b6d701224b0",
+  "original_exe": "b411160d9e66e53a28a54178c38d5126d65bbd7233e15ca42d42753827cf5f15",
+  "first_with_extent_fix": "53c3cacf96c55325cde649a8d30f8519a18ec771",
+  "first_with_extent_fix_exe": "1e16b2fd7de4384b4c93730f97108312ae607cbca110985855d6b40e9c885630",
+  "selected_candidate": "05042f3fc2f572545c048ac79e1d8feb75ec7a78",
+  "selected_exe": "de981ed81daec8cd0bcc197fe42456e94b4e29e3b8bc07defa406ea3a842ad61",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "build": "Lean 4.29.1 Lake native target, copied a4b build followed by actual source-reverse project builds, no whole fresh closure claim",
+  "buildLogs": {
+    "build2.log": [
+      "\u2714 [150/168] Built Patchelf.Elf.StackPlacement (2.1s)",
+      "\u2714 [151/168] Built Patchelf.Elf.StackPlacement:c.o (2.1s)",
+      "\u2714 [152/168] Built Patchelf.CLI (3.9s)",
+      "\u2714 [154/168] Built Patchelf.CLI.OldSections (1.5s)",
+      "\u2714 [156/168] Built Patchelf.CLI.FlagArgs (1.7s)",
+      "\u2714 [158/168] Built Patchelf.CLI.PathSharing (1.9s)",
+      "\u2714 [160/168] Built Patchelf.CLI.Maps (2.4s)",
+      "\u2714 [162/168] Built Patchelf.CLI.PathRows (768ms)",
+      "\u2714 [164/168] Built Patchelf.CLI.Flags (3.3s)",
+      "\u2714 [165/168] Built Patchelf.Main (923ms)",
+      "\u2714 [167/168] Built Patchelf.CLI.Flags:c.o (2.7s)",
+      "\u2714 [168/168] Built patchelf:exe (1.1s)",
+      "Build completed successfully (168 jobs)."
+    ],
+    "build3.log": [
+      "\u2714 [138/168] Built Patchelf.Elf.ProgramTablePlacement (1.7s)",
+      "\u2714 [139/168] Built Patchelf.Elf.ProgramTablePlacement:c.o (476ms)",
+      "\u2714 [140/168] Built Patchelf.Elf.StackPlacement (4.4s)",
+      "\u2714 [142/168] Built Patchelf.Elf.ResolutionCache (5.6s)",
+      "\u2714 [144/168] Built Patchelf.Elf.Encoder (7.3s)",
+      "\u2714 [146/168] Built Patchelf.Elf.ResolutionCacheIO (2.2s)",
+      "\u2714 [148/168] Built Patchelf.Elf.PoolGrowth (3.2s)",
+      "\u2714 [150/168] Built Patchelf.Elf.NeededReplacement (6.5s)",
+      "\u2714 [152/168] Built Patchelf.CLI (8.5s)",
+      "\u2714 [154/168] Built Patchelf.CLI.OldSections (6.2s)",
+      "\u2714 [156/168] Built Patchelf.CLI.FlagArgs (7.1s)",
+      "\u2714 [158/168] Built Patchelf.CLI.PathSharing (7.5s)",
+      "\u2714 [160/168] Built Patchelf.CLI.Maps (8.2s)",
+      "\u2714 [162/168] Built Patchelf.CLI.PathRows (4.1s)",
+      "\u2714 [164/168] Built Patchelf.CLI.Flags (7.0s)",
+      "\u2714 [166/168] Built Patchelf.Main (1.9s)",
+      "\u2714 [168/168] Built patchelf:exe (3.5s)",
+      "Build completed successfully (168 jobs)."
+    ],
+    "build4.log": [
+      "\u2714 [150/168] Built Patchelf.Elf.StackPlacement (1.6s)",
+      "\u2714 [167/168] Built Patchelf.Elf.StackPlacement:c.o (2.1s)",
+      "\u2714 [168/168] Built patchelf:exe (1.0s)",
+      "Build completed successfully (168 jobs)."
+    ]
+  },
+  "diff": [
+    "8\t0\tlean/Patchelf/CLI/Flags.lean",
+    "1\t1\tlean/Patchelf/Elf/ProgramTablePlacement.lean",
+    "59\t0\tlean/Patchelf/Elf/StackPlacement.lean"
+  ]
+}
