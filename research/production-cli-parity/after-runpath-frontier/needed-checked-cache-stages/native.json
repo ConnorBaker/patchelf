@@ -1,0 +1,113 @@
+{
+  "writer": "8792d153ffa14dabe705bf63e637a6fbb5ea2d5ac6f4526f6b212f35ed773dd6",
+  "runner": "4590a1849ae2b43dcceb5d813f175d891da32768ef700b457f3c9ef3b9080b4f",
+  "reader": "2f9ac97b4017d82475432c2bded1e4236b48adf316c691cfdff3f002c712c54f",
+  "cases": {
+    "versioned/canonical": {
+      "source": "27277eca7584fd7834df7e7e4d77d6cba59f63929ac7d6334a2aaac17b42bd81",
+      "actual": "4332132b6bfdb53f45ca425cbffa47a1ddf7109bb8e68da904c9bb66e0ed9296",
+      "originalNotes": [
+        {
+          "offset": 131072,
+          "address": 196608,
+          "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+        }
+      ],
+      "actualNotes": [],
+      "beforeExit": 0,
+      "actualExit": 0,
+      "stagedExit": 0,
+      "intermediate": "1a2367c693d413e56ebd2a52af328cf6433355dc64197ce3a2ddfb50b855a1e7",
+      "intermediateExit": 0,
+      "certifiedExit": 0,
+      "stages": "(24, 6, 3)",
+      "bytesEqual": true
+    },
+    "versioned/hidden": {
+      "source": "1126945d90ae6c982dd6d6c68bdf254b246424080a645365e84b27cda5d33bb2",
+      "actual": "3f0c89040836155f3e7a85523e8616189570d98304deedbf010c12a82652183d",
+      "originalNotes": [
+        {
+          "offset": 131072,
+          "address": 196608,
+          "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+        }
+      ],
+      "actualNotes": [],
+      "beforeExit": 0,
+      "actualExit": 0,
+      "stagedExit": 0,
+      "intermediate": "7065d6f5f02c78a3176bbdd2b5fe3d8ffe3d6f03100827c1db20fad62fbb534e",
+      "intermediateExit": 0,
+      "certifiedExit": 0,
+      "stages": "(24, 6, 3)",
+      "bytesEqual": true
+    },
+    "unversioned/canonical": {
+      "source": "d90236567cab52ad3bd8bc31ffc15b6c87133670e6230fc6be737741e51a5f4e",
+      "actual": "1c9b90b821b27dcce5a867849fce3243d9c3a9ba86f1003110ca24ffda837dc5",
+      "originalNotes": [
+        {
+          "offset": 131072,
+          "address": 196608,
+          "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+        }
+      ],
+      "actualNotes": [
+        {
+          "offset": 131072,
+          "address": 196608,
+          "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+        }
+      ],
+      "beforeExit": 0,
+      "actualExit": 0,
+      "stagedExit": 1,
+      "stagedDiagnostic": "request keeps the cache",
+      "sentinel": true
+    },
+    "unversioned/hidden": {
+      "source": "c9a2944c31157863c5a2c97b52d7c263138de3f9195a6ac406fec78b0da1c661",
+      "actual": "3043cb2cee23530484b8374a0858dbfa1af9f40d92b5707e6513000fa49ed312",
+      "originalNotes": [
+        {
+          "offset": 131072,
+          "address": 196608,
+          "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+        }
+      ],
+      "actualNotes": [
+        {
+          "offset": 131072,
+          "address": 196608,
+          "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+        }
+      ],
+      "beforeExit": 0,
+      "actualExit": 0,
+      "stagedExit": 1,
+      "stagedDiagnostic": "request keeps the cache",
+      "sentinel": true
+    },
+    "versioned/shared-note-byte": {
+      "source": "8c8952735b93b8bba0a5d6673c4a31389789d5a4e40161a505240e65efddc1f4",
+      "originalNotes": [
+        {
+          "offset": 131072,
+          "address": 196608,
+          "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+        }
+      ],
+      "staged": {
+        "exit": 1,
+        "diagnostic": "cache invalidation requires a single separately owned runtime note",
+        "sentinel": true
+      },
+      "actual": {
+        "exit": 1,
+        "diagnostic": "cache invalidation requires a single separately owned runtime note",
+        "sentinel": true
+      }
+    }
+  }
+}
