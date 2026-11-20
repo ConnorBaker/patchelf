@@ -4,7 +4,9 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 14:29 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 14:39 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+
+Derive validation from original validity and the fields the request changes. Computing a typed target from the source and testing that target’s validator still leaves the source-usefulness obligation open. On 2e1 the actual converter, emitted path, ordered nonpath rows, versions and imports now have an independently reproduced source proof. The full forced literal command still needs independently useful validity and trailer transport. The structural validator also admits an ELF whose changed entry address faults at startup. [Converter](research/production-cli-parity/path-version-needs/fitting-source-choice/mode-source/checked/independent/README.md) · [Validator scope](research/production-cli-parity/validation-scope/README.md).
 
 Check the generic ABI before enlarging a source family. A GROUP injected into ET_DYN is a malformed control. A retained SHF_INFO_LINK on a nonallocated application section genuinely denotes a section edge. Both d08 and upstream can publish the requested path while redirecting this edge. Test its source-selected referent independently of byte equality to upstream. [Cache build and deletion controls](research/production-cli-parity/installed-nix-version-needs/new-spelling/cached-original/info-link/README.md).
 
