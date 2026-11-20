@@ -587,7 +587,7 @@ def runRemoveNeeded (p : Parsed) : IO UInt32 :=
 
 def runReplaceNeeded (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure do
-    let pairs := [(p.positionalArg! "old" |>.as! String, p.positionalArg! "new" |>.as! String)]
+    let pairs := [((p.positionalArg! "old").as! String |>.toUTF8, (p.positionalArg! "new").as! String |>.toUTF8)]
     let onError := Run.badPrecondition "replace-needed"
     let some request ← (Patchelf.Elf.NeededReplacement.request input pe.elf pairs).mapError onError | return .bytes input
     let result ← legacyCacheEdit request.invalidate false input pe fun cleaned parsed => do

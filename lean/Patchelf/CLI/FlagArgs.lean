@@ -11,7 +11,7 @@ structure FlagArgs where
   flags : List String := []
   values : List (String × (String ⊕ ByteArray)) := []
   files : Array String := #[]
-  replacements : List (String × String) := []
+  replacements : List (ByteArray × ByteArray) := []
   renames : List (String × String) := []
   deriving Inhabited
 
@@ -48,9 +48,12 @@ opaque processOperand (index : USize) (fallback : @& String) : IO ByteArray
 @[extern "patchelf_posix_read_argument_file"]
 opaque readArgumentFile (terminated : @& ByteArray) (label : @& String) : IO ByteArray
 
+def operandBytes (value : String) (index : Nat) (process : Bool) : IO ByteArray :=
+  if process && value.contains '�' then processOperand index.toUSize value
+  else pure value.toUTF8
+
 def resolvePathValue (value : String) (index : Nat) (process : Bool) : IO ByteArray := do
-  let bytes ← if process && value.contains '�' then processOperand index.toUSize value
-    else pure value.toUTF8
+  let bytes ← operandBytes value index process
   if !value.startsWith "@" then return bytes
   let path := bytes.extract 1 bytes.size
   let label := (value.drop 1).toString
@@ -106,7 +109,9 @@ where go : List String → FlagArgs → Nat → IO FlagCommand
     return .files a
   | "--help" :: _, _, _ | "-h" :: _, _, _ => pure .help
   | "--version" :: _, _, _ => pure .version
-  | "--replace-needed" :: src :: dst :: rest, a, index =>
+  | "--replace-needed" :: src :: dst :: rest, a, index => do
+    let src ← operandBytes src (index + 1) process
+    let dst ← operandBytes dst (index + 2) process
     go rest { a with replacements := (src, dst) :: a.replacements.filter (·.1 != src) } (index + 3)
   | "--replace-needed" :: _, _, _ => throw <| IO.userError "missing argument(s)"
   | arg :: rest, a, index => do
