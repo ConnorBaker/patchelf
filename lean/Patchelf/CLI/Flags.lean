@@ -105,6 +105,10 @@ def resolutionCachePageSize (opts : Options) (e : ElfFile) : Nat :=
 def printInterpreterSection (bytes : ByteArray) : IO Unit :=
   flagLine (InterpSection.visible (bytes.extract 0 (bytes.size - 1)))
 
+/-- Query the bytes reached by preceding actions, before path mutation. -/
+def printPathBytes (bytes : ByteArray) : IO Unit := do
+  if let some text ← IO.ofExcept (ClassView.PrintPath.read bytes) then flagLine text
+
 def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
   let e := (← get).parsed.elf
   if a.has "--print-interpreter" then
@@ -143,13 +147,13 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
   -- with SHT_NOBITS. Upstream returns before printing even an empty line.
   let noPathData := ((current.findIdxByName ".dynamic".toUTF8).bind (current.sections[·]?)).any
     (·.type == Layout.ShType.SHT_NOBITS)
-  let pathRequested := !noPathData && (a.has "--print-rpath" || a.has "--shrink-rpath" || a.has "--remove-rpath"
+  if a.has "--print-rpath" then
+    printPathBytes (← get).bytes
+  let pathRequested := !noPathData && (a.has "--shrink-rpath" || a.has "--remove-rpath"
     || (a.pathValue "--set-rpath").isSome || (a.pathValue "--add-rpath").isSome)
   let runpath ← if pathRequested then (·.getLast?) <$> flagDynStrings current .runpath else pure none
   let rpath ← if pathRequested then (·.getLast?) <$> flagDynStrings current .rpath else pure none
   let oldPath := runpath.orElse fun _ => rpath
-  if !noPathData && a.has "--print-rpath" then
-    flagLine (oldPath.getD {})
   if a.has "--print-execstack" then
     IO.println ("execstack: " ++ match Run.execstackState current with
       | some true => "X" | some false => "-" | none => "?")
@@ -351,8 +355,7 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
       unless !v.pht.overlaps cell && !v.sht.overlaps cell && v.exclusive cell do
         throw <| IO.userError "EI_OSABI overlaps another ELF record"
       out := out.set! 7 abi.encode
-  let dynamic := a.has "--print-rpath" ||
-    (a.has "--print-soname" && v.objType == 3)
+  let dynamic := a.has "--print-soname" && v.objType == 3
   let refs ← if dynamic then IO.ofExcept (v.dynamicStrings out) else pure #[]
   let strings := fun (tag : Nat) => refs.toList.filterMap fun (kind,s) =>
     if kind == tag then some s else none
@@ -361,9 +364,7 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
       unless s.isEmpty do flagLine s
   if let some text := a.bytesValue "--set-interpreter" then
     unless text.isEmpty do out ← IO.ofExcept (v.setInterpreter out text)
-  if a.has "--print-rpath" then
-    let dyn ← IO.ofExcept (v.section out ".dynamic")
-    if dyn.kind != 8 then flagLine (((strings 29).getLast?.orElse fun _ => (strings 15).getLast?).getD {})
+  if a.has "--print-rpath" then printPathBytes out
   if a.has "--print-execstack" then
     IO.println ("execstack: " ++ match v.stack with
       | some p => if p.flags % 2 == 1 then "X" else "-"
@@ -449,7 +450,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
   if a.has "--print-rpath" && a.flags.all (fun k =>
       ["--print-rpath","--debug","--no-sort","--force-rpath","--no-clobber-old-sections"].contains k) &&
       a.values.all (fun (k,_) => ["--output","--page-size","--allowed-rpath-prefixes"].contains k) && a.replacements.isEmpty && a.renames.isEmpty then
-    if let some text ← IO.ofExcept (ClassView.PrintPath.read input) then flagLine text
+    printPathBytes input
     return ← publishFlagFile a opts path input input
   let foreign := input[4]? == some 1 || input[5]? == some 2
   -- Numeric AArch64 roots remain usable when the linked string table is
@@ -487,15 +488,13 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     let named ← IO.ofExcept (ClassView.setClassSoname input
       ((a.bytesValue "--set-soname").getD {}) (opts.pageSize.getD 4096)
       (a.has "--no-clobber-old-sections") reserve)
-    if a.has "--print-rpath" then
-      let refs ← IO.ofExcept ((← IO.ofExcept (ClassView.view named)).dynamicStrings named)
-      let last := fun tag => ((refs.filter (fun r => r.1 == tag)).back?).map Prod.snd
-      flagLine (((last 29).orElse fun _ => last 15).getD {})
+    let named ← if let some ip := a.bytesValue "--set-interpreter" then
+      if ip.isEmpty then pure named
+      else IO.ofExcept ((← IO.ofExcept (ClassView.view named)).setInterpreter named ip)
+      else pure named
+    if a.has "--print-rpath" then printPathBytes named
     let out ← if let some requested := if a.has "--remove-rpath" then none else a.pathValue "--set-rpath" then
-      let nv ← IO.ofExcept (ClassView.view named)
-      let source ← if let some ip := a.bytesValue "--set-interpreter" then
-        if ip.isEmpty then pure named else IO.ofExcept (nv.setInterpreter named ip)
-        else pure named
+      let source := named
       let sv ← IO.ofExcept (ClassView.view source)
       let stored := if !refs.any (fun r => r.1 == 15 || r.1 == 29) && !requested.isEmpty then
         ClassView.storedStringRow sv source requested
@@ -510,9 +509,6 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         pure out
       | .error _ => IO.ofExcept (ClassView.setClassPath source requested opts.forceRpath
           none (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections"))
-      else if let some ip := a.bytesValue "--set-interpreter" then
-        if ip.isEmpty then pure named
-        else IO.ofExcept ((← IO.ofExcept (ClassView.view named)).setInterpreter named ip)
       else pure named
     if a.has "--print-needed" then printNeededLines (← IO.ofExcept (ClassView.view out)) out
     let removed ← if (a.bytesValue "--remove-needed").isSome || a.has "--remove-rpath" then
@@ -540,13 +536,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
       (!a.replacements.isEmpty || (a.bytesValue "--add-needed").isSome || (a.bytesValue "--remove-needed").isSome || a.has "--remove-rpath") then
     if a.has "--print-needed" || a.has "--print-rpath" then
       let v ← IO.ofExcept (ClassView.view input)
-      if a.has "--print-rpath" then
-        let refs ← IO.ofExcept (v.dynamicStrings input)
-        let paths := refs.filterMap fun (tag,text) => if tag == 29 then some text else none
-        let paths := if paths.isEmpty then
-          refs.filterMap fun (tag,text) => if tag == 15 then some text else none
-          else paths
-        flagLine (paths.toList.getLast?.getD {})
+      if a.has "--print-rpath" then printPathBytes input
       if a.has "--print-needed" then
         printNeededLines v input
     let libs := a.byteStrings "--remove-needed"
