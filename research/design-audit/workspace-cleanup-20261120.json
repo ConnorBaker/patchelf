@@ -1,32 +1,38 @@
 {
   "repository": "patchelf",
-  "observationUTC": "2026-11-20T18:07:53+00:00",
+  "observationUTC": "2026-11-20T18:25:56+00:00",
   "worktrees": {
     "before": 805,
-    "atObservation": 288,
-    "originalPathsDeregisteredAndPhysicallyAbsent": 517
+    "atObservation": 136,
+    "originalPathsDeregisteredAndPhysicallyAbsent": 668
   },
   "localBranches": {
     "before": 225,
-    "atObservation": 120
+    "atObservation": 72
   },
   "remoteTrackingRefs": 5,
   "sharedVolume": {
     "approxInitialAvailableGiB": 3.1,
-    "observedAvailableBytes": 604273881088,
+    "observedAvailableBytes": 685298708480,
     "attribution": "Other jobs share the volume. This free-space change is not an attributed deletion total."
   },
   "auditedIndependentBatches": {
     "archivedWorktrees": {
       "ref": "archive/patchelf-tmp-clean-20261120",
-      "inventory": "removed.json",
-      "checkedAbsentAndReachable": 333,
-      "exclusiveAllocatedBytes": 45661057024
+      "checkedAbsentAndReachable": 526,
+      "exclusiveAllocatedBytes": 74916126720,
+      "commit": "ae6f46b9e18787dfc7caa03aaa7e452b7f477ea9",
+      "inventories": [
+        "removed.json",
+        "triage-removed.json"
+      ],
+      "verifiedSavedFileEntries": 762
     },
     "archivedLocalBranches": {
       "ref": "archive/patchelf-unchecked-research-20261120",
       "inventory": "refs.json",
-      "checkedAbsentAndReachable": 71
+      "checkedAbsentAndReachable": 71,
+      "commit": "137de7db2e3166eb5385fc31fe3292cdb2331525"
     },
     "sdkDuplicates": {
       "receipt": "~/.cache/patchelf-research/retired-experiments/sdk-dedup-20261120/receipt.json",
@@ -34,8 +40,79 @@
       "releaseArchivesRemoved": 5,
       "existingIncomingLinksVerified": 10382,
       "netBytes": 22274060288
+    },
+    "additionalArchivedBranches": {
+      "ref": "archive/patchelf-unchecked-research-followup-20261120",
+      "commit": "1137d3a2fbb4e9a81d5129fd05689d52b414608e",
+      "inventory": "refs.json",
+      "checkedAbsentAndReachable": 48
+    },
+    "historicalScratch": {
+      "receipt": "~/.cache/patchelf-research/retired-experiments/mS7CSyIJ-ledger/summary.json",
+      "sha256OfHashInventory": "0eb61322620377fac349ea44ac00df2d735b566980bdcfe8c8f3459a68821947",
+      "wholeDirectoriesCheckedAbsent": 2176,
+      "netBytesAfterRecoveryStorage": 14652956672
     }
   },
-  "scope": "Point-in-time observation. These batches omit other independently removed source, suite and proof directories. Remaining worktrees include active borrows and trees with local changes under review.",
-  "incident": "During cleanup six linked Lean build artifacts disappeared from active import paths. Restored all six by exact digest and validated both import graphs. Include inbound links from tmpfs and disk in dependency checks."
+  "scope": "Remaining worktrees include ongoing work, selected branch checkouts and unverified local changes. Archive inventories distinguish those holds. Filesystem availability is a point-in-time measurement.",
+  "incident": "During cleanup six linked Lean build artifacts disappeared from active import paths. Restored all six by exact digest and validated both import graphs. Include inbound links from tmpfs and disk in dependency checks.",
+  "rootNamedDirectories": {
+    "before": 415,
+    "remaining": 0,
+    "selectedBatches": [
+      {
+        "batch": "first root batch",
+        "wholeRoots": 165,
+        "measuredBytes": 1733603328
+      },
+      {
+        "batch": "second root batch",
+        "wholeRoots": 222,
+        "measuredBytes": 1184903168
+      },
+      {
+        "batch": "eight comparison roots",
+        "wholeRoots": 8,
+        "measuredBytes": 1152053248
+      },
+      {
+        "batch": "four later replays",
+        "wholeRoots": 4,
+        "measuredBytes": 5906432
+      }
+    ],
+    "lastTwelveNetBytes": 868302848,
+    "lastTwelveReceipt": "~/.cache/patchelf-research/recovered-source-artifacts/final-root-dirs-20261120/receipt.json.gz",
+    "lastLease": {
+      "removedAfter": "Both original Nix proof runs completed",
+      "verifiedFullOutputBytes": [
+        8456969,
+        11122225
+      ],
+      "proofAndRunCommit": "f2134dcb36d5adf67c7ae4f9085ecef4f4f4f193",
+      "retiredInboundLinks": 1309,
+      "receipt": "~/.cache/patchelf-research/recovered-source-artifacts/role-mode-20261120/f8-donors.json"
+    }
+  },
+  "incidentEvidence": {
+    "commit": "1744cf8386824a5e012e8fa630dbece8470479a4",
+    "path": "research/production-cli-parity/installed-nix-version-needs/cache-bearing-original/original-mode-resources/verification/bound-repair.json",
+    "f8BoundChecks": 2039,
+    "typedSelectorChecks": 1871
+  },
+  "observedDisjointBatchBytes": 111843143680,
+  "observedDisjointBatchBasis": "Archived-worktree allocated blocks plus net SDK and historical scratch bytes. Other deletion batches and common repository metadata are outside this subtotal.",
+  "otherVerifiedReceipts": {
+    "nonPrefixedExperiments": "7289d02226bdf589071e638c0c2066999eb2e4f6:receipt.json",
+    "duplicateCompilerOutputs": "5918a824811a23ed8c940dc2955c9e3c5cf260d6",
+    "sevenLargeTrees": "~/.cache/patchelf-research/retired-experiments/seven-20261120/receipt.json",
+    "closedNov20Experiments": "afbfbadd:research/cleanup/20261120/nov20-retired-scratch/receipt.json.gz",
+    "priorityNativeSuites": "refs/archive/patchelf-priority-five-20261120",
+    "finishedNativeSuites": "refs/archive/patchelf-final-native-suites-20261120"
+  },
+  "finalOrphanPathFilesRemoved": 50,
+  "tmpPatchelfPrefixedEntries": {
+    "before": 6143,
+    "atObservation": 1841
+  }
 }
