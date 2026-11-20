@@ -1,8 +1,46 @@
 module
 
 public import Patchelf.Elf.ClassPlacement
+public import Std.Data.ByteSlice
+import all Std.Data.ByteSlice
 
 @[expose] public section
+namespace Patchelf.Elf.StringTable
+
+private theorem scanned_end (bs : ByteArray) (lo i : Nat) (b : ByteArray) (hlo : lo ≤ i)
+    (h : findNullFrom bs lo i = some b) : bs[lo+b.size]? = some 0 ∧ bs.extract lo (lo+b.size) = b := by
+  rw [findNullFrom.eq_def] at h
+  split at h
+  · rename_i hi
+    split at h
+    · obtain rfl := Option.some.inj h
+      rw [ByteArray.size_extract, Nat.min_eq_left (Nat.le_of_lt hi), Nat.add_sub_of_le hlo]
+      simp [*]
+    · exact scanned_end bs lo (i+1) b (by omega) h
+  · contradiction
+termination_by bs.size-i
+
+theorem lookup_window {st : StringTable} (h : st.lookup i = some wanted) :
+    st.bytes[i+wanted.size]? = some 0 ∧ st.bytes.extract i (i+wanted.size) = wanted := by
+  unfold lookup at h
+  split at h
+  · contradiction
+  · exact scanned_end _ _ _ _ (Nat.le_refl _) h
+private theorem slice_eq (b : ByteArray) (i j : Nat) (h : i ≤ j) (k : j ≤ b.size) :
+    (b.toByteSlice i j).toByteArray = b.extract i j := by
+  simp [ByteArray.toByteSlice, h, k, ByteSlice.toByteArray, ByteSlice.size, ByteSlice.start,
+    ByteSlice.stop, ByteSlice.byteArray, Nat.add_sub_of_le h]
+
+private theorem window {st : StringTable} (h : st.lookup off = some b) :
+    (st.bytes.toByteSlice off (off+b.size) == b.toByteSlice) = true := by
+  obtain ⟨stop, same⟩ := lookup_window h
+  obtain ⟨inRange, _⟩ := getElem?_eq_some_iff.mp stop
+  change ((_ : ByteSlice).toByteArray == (_ : ByteSlice).toByteArray) = true
+  rw [slice_eq _ _ _ (by omega) (by omega), slice_eq _ 0 _ (by omega) (Nat.le_refl _),
+    ByteArray.extract_zero_size, same]
+  cases b with | mk arr => exact beq_self_eq_true arr
+end Patchelf.Elf.StringTable
+
 namespace Patchelf.Elf.StoredNeeded
 open ClassView
 
@@ -23,6 +61,40 @@ def Site.codes (s : Site) := List.range (min (min s.runtime.bytes.size s.linked.
 /-- The stored-code policy considers every suffix start in both original tables. -/
 def Site.choose (s : Site) (wanted : Names) :=
   s.codes.find? (fun i => decide (s.names i = some wanted))
+
+def Site.matchesWindows (s : Site) (i : Nat) (w : Names) : Bool :=
+  let r := i+w.1.size
+  let l := i+w.2.size
+  s.runtime.bytes[r]? == some 0 && s.linked.bytes[l]? == some 0 &&
+    s.runtime.bytes.toByteSlice i r == w.1.toByteSlice &&
+    s.linked.bytes.toByteSlice i l == w.2.toByteSlice && decide (s.names i = some w)
+
+theorem Site.matchesWindows_eq (s : Site) (i : Nat) (w : Names) :
+    s.matchesWindows i w = decide (s.names i = some w) := by
+  by_cases h : s.names i = some w
+  · obtain ⟨x,y⟩ := w
+    cases r : s.runtime.lookup i <;> cases l : s.linked.lookup i <;> simp_all [Site.names]
+    simp [Site.matchesWindows, (StringTable.lookup_window r).1, (StringTable.lookup_window l).1,
+      StringTable.window r, StringTable.window l, Site.names, *]
+  · simp [Site.matchesWindows, h]
+@[specialize] def firstWhere (p : Nat → Bool) (start : Nat) : Nat → Option Nat
+  | 0 => none
+  | fuel+1 => if p start then some start else firstWhere p (start+1) fuel
+
+private theorem firstWhere_eq (p : Nat → Bool) (start count : Nat) :
+    firstWhere p start count = (List.range' start count).find? p := by
+  induction count generalizing start with
+  | zero => rfl
+  | succ n ih => cases hp : p start <;> simp [firstWhere, List.range'_succ, hp, ih]
+
+/-- The compiler uses the same first-code election without materializing its candidate list. -/
+def Site.chooseImpl (s : Site) (w : Names) : Option Nat :=
+  firstWhere (fun i => s.matchesWindows i w) 0
+    (min (min s.runtime.bytes.size s.linked.bytes.size) (256^s.word.len))
+
+@[csimp] theorem Site.choose_eq_chooseImpl : Site.choose = Site.chooseImpl := by
+  funext s w
+  simp only [Site.choose, Site.chooseImpl, Site.codes, List.range_eq_range', firstWhere_eq, Site.matchesWindows_eq]
 
 theorem Site.choose_sound {s : Site} {wanted : Names} {i : Nat} (h : s.choose wanted = some i) :
     s.names i = some wanted := of_decide_eq_true (List.find?_some (p := fun n => decide (s.names n = some wanted)) h)
