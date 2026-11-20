@@ -1,0 +1,209 @@
+--- a/research/production-cli-parity/path-insertion/source-stage/FinalClass.lean
++++ b/research/production-cli-parity/path-insertion/source-stage/FinalClass.lean
+@@ -8,7 +8,19 @@
+ private instance : ReflBEq ByteArray where
+   rfl := by intro b; cases b with | mk data => change (data == data) = true; simp
+
++private theorem no_stop (text : ByteArray) (safe : StringTable.NoNullBytes text) (i : Nat) :
++    StringTable.findNullFrom text 0 i = none := by
++  rw [StringTable.findNullFrom.eq_def]
++  split
++  · rename_i hi
++    have nz : text[i] ≠ 0 := safe ⟨i,hi⟩
++    rw [if_neg nz]
++    exact no_stop text safe (i+1)
++  · rfl
++termination_by text.size - i
++
+ private theorem checked (a : Input) (src text mid : ByteArray) (tag : Nat) (w : View)
++    (safe : StringTable.NoNullBytes text)
+     (parsed : view (copyPool (a.payload src text) mid (a.pos src)) = .ok w)
+     (machine : w.format.field (copyPool (a.payload src text) mid (a.pos src)) w.format.header 0 .machine ≠ 8)
+     (named : w.dynamicStrings (copyPool (a.payload src text) mid (a.pos src)) = .ok (a.refs.push (tag,text)))
+@@ -27,6 +39,7 @@
+   dsimp only [bind,Except.bind]
+   rw [named]
+   dsimp only [bind,Except.bind]
++  simp only [requestedCString,no_stop text safe,pure,Except.pure]
+   rw [runtime]
+   simp only [beq_self_eq_true,Bool.and_self]
+   have good : need true "dynamic readback differs" = .ok () := rfl
+@@ -86,7 +99,7 @@
+     change le64.field (copyPool payload mid p.off) le64.header 0 .machine ≠ 8
+     rw [field_after_copy le64 le64.header mid payload p.off 0 (r.size ▸ fit) (Or.inl m.afterHeader),r.header]
+     exact machine
+-  exact ⟨mid,built,checked a src s.toUTF8 mid 29 w parsed word named runtime kept,parsed,named,runtime⟩
++  exact ⟨mid,built,checked a src s.toUTF8 mid 29 w m.safe parsed word named runtime kept,parsed,named,runtime⟩
+
+
+ private theorem dispatch (a : Input) (src text out : ByteArray) (page : Nat) (g : Gates a src text 29 page)
+--- a/research/production-cli-parity/path-insertion/Insertion.lean
++++ b/research/production-cli-parity/path-insertion/Insertion.lean
+@@ -3,7 +3,7 @@
+ namespace Patchelf.Research.ProductionInsertion
+ open Elf CLI
+ abbrev request (s : String) (dest : Option String := none) (files : Array String := #[]) : FlagArgs :=
+-  {files, values := (dest.map ("--output", ·)).toList ++ [("--set-rpath",s)]}
++  {files, values := (dest.map (fun d => ("--output", Sum.inl d))).toList ++ [("--set-rpath",Sum.inr s.toUTF8)]}
+
+ theorem publish_insertion (src dst : ByteArray) (s : String) (dest : Option String) (files : Array String) (opts : Options) (path : System.FilePath)
+     (w₀ w₁ : Void IO.RealWorld)
+@@ -27,7 +27,7 @@
+     change EST.bind _ _ _ = _
+     unfold EST.bind
+     cases act w <;> rfl
+-  cases dest <;> simp [request, FlagArgs.value, FlagArgs.has, List.lookup, candidate, source, target, left,right]
++  cases dest <;> simp [request, FlagArgs.value, FlagArgs.pathValue, FlagArgs.has, List.lookup, candidate, source, target, left,right]
+
+ /-- An ordered source pool contains the request at an entry boundary.
+     Offsets can also name suffixes in ELF. That larger domain is distinct
+--- a/research/production-cli-parity/output-action/InsertionOutput.lean
++++ b/research/production-cli-parity/output-action/InsertionOutput.lean
+@@ -1,22 +1,23 @@
+ import Output
+ import Insertion
+ import Patchelf.Main
++import LiteralDash
+
+ namespace Patchelf.Research.OutputAction
+ open Elf CLI ProductionInsertion
+
+-theorem dispatch (s dest : String)
+-    (route : cmdRoot.applyExtensions.subCmds.any (·.meta.name == "--set-rpath") = false) :
++theorem dispatch (s dest : String) :
+     main ["--set-rpath", s, "--output", dest, "input.elf"] =
+-      runFlags ["--set-rpath", s, "--output", dest, "input.elf"] := by
+-  simp [main, route]
++      runFlags ["--set-rpath", s, "--output", dest, "input.elf"] true := by
++  simp [main,literal_dash]
+   rfl
+
+-theorem parse_insertion_output (s dest : String)
+-    (literal : s.startsWith "@" = false) (literalDest : dest.startsWith "@" = false) :
+-    parseFlagArgs ["--set-rpath", s, "--output", dest, "input.elf"] {} =
++theorem parse_insertion_output (s dest : String) (process : Bool)
++    (literal : s.startsWith "@" = false) (literalDest : dest.startsWith "@" = false)
++    (direct : (process && s.contains '�') = false) :
++    parseFlagArgs ["--set-rpath", s, "--output", dest, "input.elf"] {} process =
+       pure (.files (request s (some dest) #["input.elf"])) :=
+-  parse_one_file _ _ literal literalDest
++  parse_one_file _ _ process literal literalDest direct
+
+ theorem insert_to_destination (src dst : ByteArray) (s dest : String) (files : Array String)
+     (opts : Options) (path : System.FilePath) (w₀ w₁ : Void IO.RealWorld)
+--- a/research/production-cli-parity/path-insertion/validation/typed/LiteralOutput.lean
++++ b/research/production-cli-parity/path-insertion/validation/typed/LiteralOutput.lean
+@@ -65,7 +65,7 @@
+             publishFlagFile (parsedArgs s dest) (options dbg dest) input src out) w') :
+     runFlags ["--set-rpath",s,"--output",dest,"input.elf"] = literalCommand dest out := by
+   have run := run_parsed_output _ (parsedArgs s dest) dest rfl
+-    (parse_insertion_output s dest lit litDest) rfl named
++    (parse_insertion_output s dest false lit litDest rfl) rfl named
+   rw [run]
+   have file := fun dbg => file_eq s dest src out dbg only (publish dbg)
+   unfold literalCommand
+--- a/research/production-cli-parity/path-insertion/validation/typed/NativePublic.lean
++++ b/research/production-cli-parity/path-insertion/validation/typed/NativePublic.lean
+@@ -29,7 +29,9 @@
+       ∀ (dest : String) (initial : Void IO.RealWorld),
+         s.startsWith "@" = false → dest.startsWith "@" = false → dest ≠ "" →
+         ReachedSource src initial →
+-        CLI.runFlags ["--set-rpath",s,"--output",dest,"input.elf"] initial = literalCommand dest out initial := by
++        (CLI.runFlags ["--set-rpath",s,"--output",dest,"input.elf"] false initial = literalCommand dest out initial) ∧
++        (s.contains '�' = false →
++          main ["--set-rpath",s,"--output",dest,"input.elf"] initial = literalCommand dest out initial) := by
+   let a := j.a
+   let m := j.material
+   let i := j.typed
+@@ -51,6 +53,10 @@
+   · exact read_views src j.a.v j.a.refs j.operation.parsed j.operation.strings j.operation.runtime
+   · exact read_views out _ _ viewOut sectionStrings runtime
+   · intro dest initial literal literalDest named reached
+-    exact literal_publication_at s dest src out initial literal literalDest named reached parsed valid written
++    constructor
++    · exact literal_publication_at s dest src out initial false rfl literal literalDest named reached parsed valid written
++    · intro direct
++      rw [OutputAction.dispatch]
++      exact literal_publication_at s dest src out initial true (by simpa using direct) literal literalDest named reached parsed valid written
+
+ end Patchelf.Research.ProductionInsertion
+--- a/research/production-cli-parity/path-insertion/source-stage/Operational.lean
++++ b/research/production-cli-parity/path-insertion/source-stage/Operational.lean
+@@ -82,7 +82,8 @@
+   let checked ← view target
+   let target ← repairMipsRldMap a.v src checked target
+   let fresh ← checked.dynamicStrings target
+-  need (fresh == a.refs.push (tag,text) && (← runtimeStrings checked target) == fresh) "dynamic readback differs"
++  let value ← requestedCString target (a.pos src + a.pool.file.len) text
++  need (fresh == a.refs.push (tag,value) && (← runtimeStrings checked target) == fresh) "dynamic readback differs"
+   for i in [:a.v.segments.size] do
+     let some old := a.v.segments[i]? | throw "source segment"
+     if old.kind != 0 && old.kind != 1 && old.kind != 2 && old.kind != 3 && old.kind != 6 && old.kind != 0x6474e552 then
+@@ -231,6 +232,8 @@
+     intro target
+     apply bind_continue
+     intro fresh
++    apply bind_continue
++    intro visible
+     apply bind_continue
+     intro runtime
+     apply bind_continue
+--- a/research/production-cli-parity/output-action/Output.lean
++++ b/research/production-cli-parity/output-action/Output.lean
+@@ -17,27 +17,21 @@
+     publishFlagFile a opts inputPath input out = writeOutput ⟨dest⟩ out := by
+   simp [publishFlagFile, chosen, target, writeOutput]
+
+-theorem parse_request (path dest : String) (tail : List String)
+-    (pathLiteral : path.startsWith "@" = false) (destLiteral : dest.startsWith "@" = false) :
+-    parseFlagArgs ("--set-rpath" :: path :: "--output" :: dest :: tail) {} =
+-      parseFlagArgs tail { values := [("--output", dest), ("--set-rpath",path)] } := by
+-  simp [parseFlagArgs, switches,operands,resolveValue,pathLiteral,destLiteral]
+-  rfl
+-
+-theorem parse_one_file (path dest : String)
+-    (pathLiteral : path.startsWith "@" = false) (destLiteral : dest.startsWith "@" = false) :
+-    parseFlagArgs ["--set-rpath",path,"--output",dest,"input.elf"] {} =
+-      pure (.files { values := [("--output",dest),("--set-rpath",path)], files := #["input.elf"] }) := by
+-  rw [parse_request path dest ["input.elf"] pathLiteral destLiteral]
+-  simp [parseFlagArgs, switches, operands, FlagArgs.value, FlagArgs.has, List.lookup]
++theorem parse_one_file (path dest : String) (process : Bool)
++    (pathLiteral : path.startsWith "@" = false) (destLiteral : dest.startsWith "@" = false)
++    (direct : (process && path.contains '�') = false) :
++    parseFlagArgs ["--set-rpath",path,"--output",dest,"input.elf"] {} process =
++      pure (.files { values := [("--output",.inl dest),("--set-rpath",.inr path.toUTF8)], files := #["input.elf"] }) := by
++  simp [parseFlagArgs,parseFlagArgs.go,switches,operands,resolvePathValue,resolveValue,
++    pathLiteral,destLiteral,direct,FlagArgs.value,FlagArgs.pathValue,FlagArgs.has,List.lookup]
+   rfl
+
+ private theorem io_pure_bind (x : α) (f : α → IO β) : (pure x >>= f) = f x := rfl
+
+-theorem run_parsed_output (args : List String) (a : FlagArgs) (dest : String)
+-    (nonempty : args.isEmpty = false) (parsed : parseFlagArgs args {} = pure (.files a))
++theorem run_parsed_output {process : Bool} (args : List String) (a : FlagArgs) (dest : String)
++    (nonempty : args.isEmpty = false) (parsed : parseFlagArgs args {} process = pure (.files a))
+     (chosen : a.value "--output" = some dest) (named : dest ≠ "") :
+-    runFlags args = (do
++    runFlags args process = (do
+       try
+         let debug := a.has "--debug" || (← IO.getEnv "PATCHELF_DEBUG").isSome
+         Patchelf.Log.setEnabled debug
+--- a/research/production-cli-parity/path-insertion/validation/typed/PerRunOutput.lean
++++ b/research/production-cli-parity/path-insertion/validation/typed/PerRunOutput.lean
+@@ -36,13 +36,14 @@
+   simp only [EST.tryCatch,eq]
+
+ theorem literal_publication_at (s dest : String) (src out : ByteArray) (initial : Void IO.RealWorld)
++    (process : Bool) (direct : (process && s.contains '�') = false)
+     (lit : s.startsWith "@" = false) (litDest : dest.startsWith "@" = false) (named : dest ≠ "")
+     (reached : ReachedSource src initial) (source : (parse src).isOk = true)
+     (validation : validateBytes out = .ok ())
+     (written : ClassView.setClassPath src s.toUTF8 false none 4096 false = .ok out) :
+-    runFlags ["--set-rpath",s,"--output",dest,"input.elf"] initial = literalCommand dest out initial := by
++    runFlags ["--set-rpath",s,"--output",dest,"input.elf"] process initial = literalCommand dest out initial := by
+   let a := request s (some dest) #["input.elf"]
+-  rw [run_parsed_output _ a dest rfl (parse_insertion_output s dest lit litDest) rfl named]
++  rw [run_parsed_output _ a dest rfl (parse_insertion_output s dest process lit litDest direct) rfl named]
+   unfold literalCommand
+   simp only [show a.has "--debug" = false from rfl, show a.has "--force-rpath" = false from rfl,
+     show a.value "--page-size" = none from rfl,Option.bind_none,Bool.false_or,

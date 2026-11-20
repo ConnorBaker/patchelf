@@ -20,7 +20,7 @@ output.mkdir(exist_ok=False)
 def git(repo, *cmd):
     return subprocess.check_output(["git", "-C", repo, *cmd])
 revision = git(production, "rev-parse", "HEAD").decode().strip()
-receipts = [json.loads(p.read_text()) for p in (here / "receipt.json", here / "proof-successor.json")]
+receipts = [json.loads(p.read_text()) for p in (here / "receipt.json", here / "proof-successor.json", here / "argv-receipt.json")]
 expected = next(r for r in receipts if r["production"] == revision)
 assert hashlib.sha256(cli.read_bytes()).hexdigest() == expected["cli_sha256"]
 assert hashlib.sha256((here / "proof-transport.patch").read_bytes()).hexdigest() == expected["proof_patch_sha256"]
@@ -30,6 +30,13 @@ src, obj = output / "src", output / "olean"
 src.mkdir()
 obj.mkdir()
 modules = catalogue["modules"]
+if "argv_patch_sha256" in expected:
+    assert hashlib.sha256((here / "argv-transport.patch").read_bytes()).hexdigest() == expected["argv_patch_sha256"]
+    for rel, digest in expected["private_sdk_facets"].items():
+        assert hashlib.sha256((sdk / "lib/lean" / rel).read_bytes()).hexdigest() == digest
+    modules["LiteralDash"] = dict(group="research", imports=[], file="LiteralDash.lean",
+                                  source_sha256=expected["bindings"]["LiteralDash"]["source"])
+    modules["InsertionOutput"]["imports"].append("LiteralDash")
 order = []
 def elect(name):
     if name in order or modules[name]["group"] != "research":
@@ -41,7 +48,8 @@ elect("CertifiedWitness")
 assert set(order) == set(expected["bindings"])
 for name in order:
     m = modules[name]
-    source = git(research, "show", expected["research"] + ":" + m["file"])
+    source = ((here / "LiteralDash.lean").read_bytes() if name == "LiteralDash"
+              else git(research, "show", expected["research"] + ":" + m["file"]))
     if name == "Ordered":
         source = source.replace(b"import Patchelf.Elf.ClassPlacement\n", b"import OriginalFields\n", 1)
     assert hashlib.sha256(source).hexdigest() == m["source_sha256"]
@@ -49,6 +57,8 @@ for name in order:
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_bytes(source)
 subprocess.run(["patch", "-p1", "-i", here / "proof-transport.patch"], cwd=output, check=True)
+if "argv_patch_sha256" in expected:
+    subprocess.run(["patch", "-p1", "-i", here / "argv-transport.patch"], cwd=output, check=True)
 prod = production / "lean"
 lp = os.pathsep.join(str(p) for p in (obj, prod / ".lake/build/lib/lean", prod / ".lake/packages/Cli/.lake/build/lib/lean"))
 env = dict(os.environ, LEAN_PATH=lp)
@@ -74,6 +84,11 @@ for name in order:
     else:
         subprocess.run(lean + ["-o", artifact, name + ".lean"], env=env, cwd=src, check=True)
     assert hashlib.sha256(artifact.read_bytes()).hexdigest() == expected["bindings"][name]["olean"], name
+    if name == "LiteralDash":
+        for filename, digest in expected["additional_module_facets"].items():
+            if a.verified_objects:
+                shutil.copyfile(a.verified_objects / filename, obj / filename)
+            assert hashlib.sha256((obj / filename).read_bytes()).hexdigest() == digest
 wrapper = output / "lean"
 wrapper.write_text("#!/bin/sh\nexport LEAN_PATH=" + shlex.quote(lp) + "\nexec " + shlex.join(lean) + ' "$@"\n')
 wrapper.chmod(0o755)

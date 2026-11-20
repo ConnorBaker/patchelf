@@ -21,3 +21,13 @@ python3 research/production-cli-parity/path-insertion/validation/combined-produc
 ```
 
 For an existing verified research build, supplying `--verified-objects /path/to/research/olean` rechecks each selected source, compiler-reported dependency and object against the chosen receipt before running the same file controls.
+
+## Raw process arguments and the public executable
+
+Production `87ac76c` distinguishes typed option values from byte-valued paths. The migrated `native_public` proves the actual top-level `main` result for a literal `--set-rpath` request when Lean's argument contains no U+FFFD replacement character. The proof follows the process-aware parser, the request byte representation, the typed writer, the reached input read and the explicit output action. Error handling is retained. The leading hyphen selects the flag parser directly. Its proof uses Lean's string-prefix theorem with the literal suffix `-set-rpath`. The programmatic `runFlags ... false` result retains its previous request domain. The ELF source admission is unchanged. [Proof migration](argv-transport.patch) · [Literal prefix](LiteralDash.lean)
+
+For insertion the writer now checks the C-string prefix of a counted path, including when a file-backed operand contains a NUL. The existing source qualification already proves the nonempty request contains no NUL. The proof derives absence of a terminator in the request and reuses its existing full-path readback. This source theorem leaves embedded-NUL input, positional file expansion and the general raw FFI outside its contract.
+
+On the pinned `true`, raw path `7a ff` and valid UTF-8 `7a ef bf bd` both present as `z�` to Lean. The real executable stored their respective distinct byte strings. The valid UTF-8 request `zλ` is inside the direct-argument condition and was read back as `7a ce bb`. The original two certified successes and occupied-gap control also retained their outcomes. [Operand controls](literal-boundaries.json) · [Compiler bindings and axiom audit](argv-receipt.json)
+
+The final closure has 57 modules and 5,937 physical lines, 26 more than the previous 5,911. From the `040cd58` research closure five modules retain unchanged transitive sources through the raw-argv changes, while affected modules are rebuilt. The final Main-only dispatch change has five research descendants. The final stage also rebuilt the retained-result module whose earlier binding record had not completed, and added the literal-prefix proof. All 1,881 owned declarations were re-audited. The historical receipts still select their original code, controls and command contracts.
