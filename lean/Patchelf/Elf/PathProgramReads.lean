@@ -15,25 +15,25 @@ structure PathProgramRead where
   mapping : Thunk PayloadMapping
   role : ProgramReadRole
 
-def programReadsIn (input : ByteArray) (e : ElfFile) (sectionIndex : Option Nat) :
-    Array PathProgramRead := Id.run do
+def programReadsIn (input : ByteArray) (e : ElfFile) (sectionIndex : Option Nat)
+    (width : Section → Nat := Section.encodedSize) : Array PathProgramRead := Id.run do
   let some owner := sectionIndex.bind (e.sections[·]?) | return #[]
   let mut reads := #[]
   for h : i in [:e.phdrs.size] do
     let p := e.phdrs[i]
     let lo := p.offset.val
     let hi := lo + p.filesz.val
-    if hasProgramPayload p && lo < owner.offset.val + owner.encodedSize && owner.offset.val < hi then
+    if hasProgramPayload p && lo < owner.offset.val + width owner && owner.offset.val < hi then
       reads := reads.push ⟨i, p, input.toByteSlice lo hi, Thunk.mk fun _ => payloadMapping e p, programReadRole input e p⟩
   return reads
 
 def pathProgramReads (input : ByteArray) (e : ElfFile) : Array PathProgramRead :=
   programReadsIn input e e.dynstrIdx
 
-/-- Ancillary program clients of the original interpreter storage. The set
+/-- Ancillary program clients of the original and proposed fitting interpreter storage. The set
     request deliberately changes PT_INTERP itself. -/
-def interpreterProgramReads (input : ByteArray) (e : ElfFile) : Array PathProgramRead :=
-  (programReadsIn input e e.interpIdx).filter
+def interpreterProgramReads (input : ByteArray) (e : ElfFile) (path : ByteArray) : Array PathProgramRead :=
+  (programReadsIn input e e.interpIdx (fun s => max s.encodedSize (path.size + 1))).filter
     (fun read => read.header.type != Layout.PhType.PT_INTERP)
 
 /-- A proposed fitting assignment and an elected opaque extent can share
@@ -49,7 +49,7 @@ def PathProgramRead.conflicts (read : PathProgramRead) (at_ : Nat) (bytes : Byte
 def interpreterMove (input : ByteArray) (e : ElfFile) (path : ByteArray) : Option (Array Bool) :=
   e.interpIdx.bind fun i => do
     let s ← e.sections[i]?
-    if (interpreterProgramReads input e).any (·.conflicts s.offset.val (path.push 0))
+    if (interpreterProgramReads input e path).any (·.conflicts s.offset.val (path.push 0))
     then some (Array.ofFn (n := e.sections.size) (fun j => j.val == i)) else none
 
 /-- Reuse the original program bytes where a moved pool left them without a

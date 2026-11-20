@@ -435,9 +435,9 @@ def ProgramEditSource.step (src : ProgramEditSource) (out : ByteArray) (pathEdit
     (nextIndex : Option (Nat → Except String Nat) := none) (setInterp : Option ByteArray := none) :
     Except CliError ProgramEditSource := do
   if out == src.bytes && setInterp.isNone then return src
-  let sourceReads := if setInterp.isSome then
+  let sourceReads := if let some path := setInterp then
     (src.poolReads.filter (fun read => match read.role with | .interpreter _ => false | _ => true)) ++
-      (Patchelf.Elf.interpreterProgramReads src.bytes src.parsed.elf).filter
+      (Patchelf.Elf.interpreterProgramReads src.bytes src.parsed.elf path).filter
         (fun r => !src.poolReads.any (·.index == r.index))
     else src.poolReads
   let reads ← match nextIndex with
