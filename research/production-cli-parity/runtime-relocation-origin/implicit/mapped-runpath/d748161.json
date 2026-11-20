@@ -1,0 +1,60 @@
+{
+  "writer": "c0249fa1a6d85bd5c675bb41c65e4ec95ca79737f3d4d7dbfca8199de924fdc3",
+  "cpp": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+  "qemu": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483",
+  "loader": "2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc",
+  "cases": {
+    "source": {
+      "original": {
+        "sha": "5ec1afc41776fe37ff1c6012b32d97b6bef6f6c01e430cc2bd0e2227581d86b5",
+        "section": "$ORIGIN/a",
+        "page": "$ORIGIN/a",
+        "query": "$ORIGIN/a",
+        "upstream_query": "$ORIGIN/a",
+        "provider": 35
+      },
+      "emitted": {
+        "sha": "8a7c19da9e5312ee0da4765146cf86141531e1145a8586b5fb327818ef17a15f",
+        "section": "$ORIGIN/b",
+        "page": "$ORIGIN/b",
+        "query": "$ORIGIN/b",
+        "upstream_query": "$ORIGIN/b",
+        "provider": 88
+      }
+    },
+    "shadow": {
+      "original": {
+        "sha": "df12b32ee3af034824d1b52158f02eba7e19a7a6872d5ffbd052a7d9dfe1315c",
+        "section": "$ORIGIN/a",
+        "page": "$ORIGIN/a",
+        "query": "$ORIGIN/a",
+        "upstream_query": "$ORIGIN/a",
+        "provider": 35
+      },
+      "emitted": {
+        "sha": "4cb346555ec8beafd82aa7c9be6c7c66863594591d6e9b776ba4ecb9f4ee564c",
+        "section": "$ORIGIN/b",
+        "page": "$ORIGIN/a",
+        "query": "$ORIGIN/b",
+        "upstream_query": "$ORIGIN/b",
+        "provider": 35
+      }
+    },
+    "both": {
+      "sha": "91276cb2ef7349705eee8668e12a60035a9231675ee79bc4d8840426560aab7e",
+      "section": "$ORIGIN/b",
+      "page": "$ORIGIN/b",
+      "query": "$ORIGIN/b",
+      "upstream_query": "$ORIGIN/b",
+      "provider": 88
+    },
+    "mapped-only": {
+      "sha": "fadb6e5549aed75ee573fd55e50d937b5426b2435758618262bc9f69ff40d793",
+      "section": "$ORIGIN/a",
+      "page": "$ORIGIN/b",
+      "query": "$ORIGIN/a",
+      "upstream_query": "$ORIGIN/a",
+      "provider": 88
+    }
+  }
+}
