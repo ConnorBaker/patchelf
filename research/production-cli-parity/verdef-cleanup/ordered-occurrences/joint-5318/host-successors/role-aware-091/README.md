@@ -15,3 +15,5 @@ python3 build.py --out NEW_BUILD --project PRODUCT091/lean --sdk SDK429
 LEAN_PATH="NEW_BUILD/olean:PRODUCT091/lean/.lake/build/lib/lean:PRODUCT091/lean/.lake/packages/Cli/.lake/build/lib/lean" \
   SDK429/bin/lean -DwarningAsError=true -DmaxHeartbeats=200000 AuditOwned.lean
 ```
+
+The production runtimeRelocations reader independently reopened the synthetic source and the earlier executable's emitted file. Their raw main-role digests agree. The one elected 24-byte PLT row changes from words (5, 1896, 6) to (5, 17148, 6), exactly where the string-pool pointer overlaps its r_info field. This gives a byte-level discriminator in addition to the guard's rejection message. [Exact role bytes](role-words.json)
