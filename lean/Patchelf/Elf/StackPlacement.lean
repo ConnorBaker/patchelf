@@ -152,9 +152,10 @@ def lowerExecHeaders (source edited : ByteArray) (page : Nat) : Option ByteArray
     -- Preserve an already coherent table. Otherwise require that the original
     -- readable table was shared and the edited table has one nominal owner.
     guard (old.pht.pos != v.pht.pos && ph.vaddr.val != base+v.pht.pos)
+    let oldRows := readPrograms old source
     let (oldBase,_,_) ← ProgramTablePlacement.sourceCoordinates
-      (readPrograms old source) rows old.pht.pos (old.pht.pos+old.pht.len) (some page)
-    guard (oldBase == base)
+      oldRows oldRows old.pht.pos (old.pht.pos+old.pht.len) (some page)
+    guard (oldBase == base && old.pht.pos+old.pht.len ≤ oldFirst.file.len)
     let #[owner] := rows.filter (fun p => p.type == PhType.PT_LOAD &&
       p.offset.val ≤ v.pht.pos && v.pht.pos+v.pht.len ≤ p.offset.val+p.filesz.val) | none
     guard (owner.flags &&& 4 != 0 && ph.vaddr.val == owner.vaddr.val + (v.pht.pos-owner.offset.val))
