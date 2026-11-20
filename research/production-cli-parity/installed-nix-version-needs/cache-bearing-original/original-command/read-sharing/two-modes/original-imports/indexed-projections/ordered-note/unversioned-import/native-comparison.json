@@ -1,0 +1,216 @@
+{
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "lean": "3c28a4889355e318c6c6ce2c9ed8bd245cb71192e475d34278cb7f28d50fa3da",
+  "source": {
+    "tag": "RUNPATH",
+    "path": "$ORIGIN",
+    "cache": false,
+    "native": 42,
+    "size": 67576,
+    "sha256": "091972ed0f1158df24766fb06a99948ea6968de57dd072309b8c96fff2e326ee"
+  },
+  "cases": {
+    "upstream": {
+      "original": {
+        "tag": "RUNPATH",
+        "path": "$ORIGIN",
+        "cache": true,
+        "native": 42,
+        "size": 198665,
+        "sha256": "161000d19a3429621a5b2ad0627088df842fef8b5eff1986fb8adfeef55aec91"
+      },
+      "upstream_RUNPATH": {
+        "tag": "RUNPATH",
+        "path": ".",
+        "cache": false,
+        "native": 42,
+        "size": 198665,
+        "sha256": "559a2cd2e1d5f013a9af041d033c5380c4419963e5b5edc702efe5e81fee2c95"
+      },
+      "upstream_RPATH": {
+        "tag": "RPATH",
+        "path": ".",
+        "cache": false,
+        "native": 42,
+        "size": 198665,
+        "sha256": "77f6d148c3d9dad6aa74bbdd74b16eda0b5c1d03f6706f2321d86e77f6b5363b"
+      },
+      "lean_RUNPATH": {
+        "tag": "RUNPATH",
+        "path": ".",
+        "cache": false,
+        "native": 42,
+        "size": 198665,
+        "sha256": "559a2cd2e1d5f013a9af041d033c5380c4419963e5b5edc702efe5e81fee2c95"
+      },
+      "lean_RPATH": {
+        "tag": "RPATH",
+        "path": ".",
+        "cache": false,
+        "native": 42,
+        "size": 198665,
+        "sha256": "77f6d148c3d9dad6aa74bbdd74b16eda0b5c1d03f6706f2321d86e77f6b5363b"
+      },
+      "RUNPATH_differences": {
+        "same_program_row_multiset": true,
+        "changed_active_program_rows": [],
+        "changed_bytes": 0,
+        "in_original_pht": 0,
+        "in_original_sht": 0,
+        "first_offsets": []
+      },
+      "RPATH_differences": {
+        "same_program_row_multiset": true,
+        "changed_active_program_rows": [],
+        "changed_bytes": 0,
+        "in_original_pht": 0,
+        "in_original_sht": 0,
+        "first_offsets": []
+      }
+    },
+    "lean": {
+      "original": {
+        "tag": "RUNPATH",
+        "path": "$ORIGIN",
+        "cache": true,
+        "native": 42,
+        "size": 132504,
+        "sha256": "427920e1e8715921838218634e6cc5ad72d67b2af5e9e6962211f3b3c21b29a7"
+      },
+      "upstream_RUNPATH": {
+        "tag": "RUNPATH",
+        "path": ".",
+        "cache": false,
+        "native": 42,
+        "size": 132504,
+        "sha256": "2b7c9dc7c5098a4a308d46715230fb5a07268cae0491e191dd4f61a270bb42c0"
+      },
+      "upstream_RPATH": {
+        "tag": "RPATH",
+        "path": ".",
+        "cache": false,
+        "native": 42,
+        "size": 132504,
+        "sha256": "699018a654508834ca10c4edf02f70e306d9f39e813c6be8bb8c65f5e3daa5b8"
+      },
+      "lean_RUNPATH": {
+        "tag": "RUNPATH",
+        "path": ".",
+        "cache": false,
+        "native": 42,
+        "size": 132504,
+        "sha256": "65b7fbd5d5db5e71e64c3b7b6df52b57caede69a654b20b5f63d6430737fb628"
+      },
+      "lean_RPATH": {
+        "tag": "RPATH",
+        "path": ".",
+        "cache": false,
+        "native": 42,
+        "size": 132504,
+        "sha256": "18c9e1ff8b1c5f14a046d623a327a68679edf0c24d392b0a79d93947baf46370"
+      },
+      "RUNPATH_differences": {
+        "same_program_row_multiset": true,
+        "changed_active_program_rows": [
+          {
+            "index": 2,
+            "upstream_type": 1685382481,
+            "lean_type": 1
+          },
+          {
+            "index": 3,
+            "upstream_type": 4,
+            "lean_type": 2
+          },
+          {
+            "index": 4,
+            "upstream_type": 1685382480,
+            "lean_type": 4
+          },
+          {
+            "index": 5,
+            "upstream_type": 1,
+            "lean_type": 1685382480
+          },
+          {
+            "index": 6,
+            "upstream_type": 2,
+            "lean_type": 1685382481
+          }
+        ],
+        "changed_bytes": 81,
+        "in_original_pht": 81,
+        "in_original_sht": 0,
+        "first_offsets": [
+          976,
+          977,
+          978,
+          979,
+          984,
+          985,
+          992,
+          993,
+          994,
+          1000,
+          1001,
+          1002,
+          1008,
+          1009,
+          1016,
+          1017
+        ]
+      },
+      "RPATH_differences": {
+        "same_program_row_multiset": true,
+        "changed_active_program_rows": [
+          {
+            "index": 2,
+            "upstream_type": 1685382481,
+            "lean_type": 1
+          },
+          {
+            "index": 3,
+            "upstream_type": 4,
+            "lean_type": 2
+          },
+          {
+            "index": 4,
+            "upstream_type": 1685382480,
+            "lean_type": 4
+          },
+          {
+            "index": 5,
+            "upstream_type": 1,
+            "lean_type": 1685382480
+          },
+          {
+            "index": 6,
+            "upstream_type": 2,
+            "lean_type": 1685382481
+          }
+        ],
+        "changed_bytes": 81,
+        "in_original_pht": 81,
+        "in_original_sht": 0,
+        "first_offsets": [
+          976,
+          977,
+          978,
+          979,
+          984,
+          985,
+          992,
+          993,
+          994,
+          1000,
+          1001,
+          1002,
+          1008,
+          1009,
+          1016,
+          1017
+        ]
+      }
+    }
+  }
+}
