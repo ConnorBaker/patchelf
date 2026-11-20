@@ -1,0 +1,103 @@
+{
+  "parent": "e998b81e2b9eaf9c219a237a4b98e768fd4419432bb36f9f44611d8f89d437c1",
+  "binary": "c0249fa1a6d85bd5c675bb41c65e4ec95ca79737f3d4d7dbfca8199de924fdc3",
+  "comparedTo": "final66c.json",
+  "equalFields": [
+    "cases",
+    "loader",
+    "guest"
+  ],
+  "number": 33,
+  "separateNonemptyBitmap": [
+    {
+      "family": "relr",
+      "case": "base-alias",
+      "source": "f595ebe0095af5666efd2e08b9b5f45b250edad2156701afd6d9c64bbc5eb5e0",
+      "request": "xx/aaa",
+      "exit": 0,
+      "stderr": "",
+      "output": "f595ebe0095af5666efd2e08b9b5f45b250edad2156701afd6d9c64bbc5eb5e0",
+      "guest": 35
+    },
+    {
+      "family": "relr",
+      "case": "base-alias",
+      "source": "f595ebe0095af5666efd2e08b9b5f45b250edad2156701afd6d9c64bbc5eb5e0",
+      "request": "yy/aaa",
+      "exit": 0,
+      "stderr": "",
+      "output": "bfaf1ea76a243f832f8edbdbf7da3f19fc5f09da116c88a41263bdeec376875b",
+      "guest": 35
+    },
+    {
+      "family": "relr",
+      "case": "base-alias",
+      "source": "f595ebe0095af5666efd2e08b9b5f45b250edad2156701afd6d9c64bbc5eb5e0",
+      "request": "xx/bbb",
+      "exit": 0,
+      "stderr": "",
+      "output": "633a4ebede42fdf2a024b144bf37990f8dd5d4efaacd1d0a082e66670680ff22",
+      "guest": 35
+    },
+    {
+      "family": "relr",
+      "case": "spare-alias",
+      "source": "4879bec9860400e439b18b0f20cd22ce4a5a889d7a481a6b62b865cf02e22486",
+      "request": "xx/aaa",
+      "exit": 0,
+      "stderr": "",
+      "output": "4879bec9860400e439b18b0f20cd22ce4a5a889d7a481a6b62b865cf02e22486",
+      "guest": 35
+    },
+    {
+      "family": "relr",
+      "case": "spare-alias",
+      "source": "4879bec9860400e439b18b0f20cd22ce4a5a889d7a481a6b62b865cf02e22486",
+      "request": "yy/aaa",
+      "exit": 0,
+      "stderr": "",
+      "output": "4cadc95d3c5e6a2d718694658d834507f4f956e75139f0315858fbe22c50c65c",
+      "guest": 35
+    },
+    {
+      "family": "relr",
+      "case": "spare-alias",
+      "source": "4879bec9860400e439b18b0f20cd22ce4a5a889d7a481a6b62b865cf02e22486",
+      "request": "xx/bbb",
+      "exit": 0,
+      "stderr": "",
+      "output": "cdb677b87192d4415395e01280d2c26951ca4eef7e469ad3d055242f4ba794cf",
+      "guest": 35
+    },
+    {
+      "family": "relr",
+      "case": "base-disjoint",
+      "source": "a8d243439fb060cc1f2ac19a7a5bc6c9e78b171bb766750e1d72b71abca8c855",
+      "request": "xx/aaa",
+      "exit": 0,
+      "stderr": "",
+      "output": "a8d243439fb060cc1f2ac19a7a5bc6c9e78b171bb766750e1d72b71abca8c855",
+      "guest": 35
+    },
+    {
+      "family": "relr",
+      "case": "base-disjoint",
+      "source": "a8d243439fb060cc1f2ac19a7a5bc6c9e78b171bb766750e1d72b71abca8c855",
+      "request": "yy/aaa",
+      "exit": 0,
+      "stderr": "",
+      "output": "11d98de4d3fbceb5686100c6852fa01f0080ed6231a24199564d701205e7133c",
+      "guest": 35
+    },
+    {
+      "family": "relr",
+      "case": "base-disjoint",
+      "source": "a8d243439fb060cc1f2ac19a7a5bc6c9e78b171bb766750e1d72b71abca8c855",
+      "request": "xx/bbb",
+      "exit": 0,
+      "stderr": "",
+      "output": "a34a8ca019d8c730a13cd077865d9dd3f986691bef08deb9469cd0e317e481e6",
+      "guest": 35
+    }
+  ]
+}
