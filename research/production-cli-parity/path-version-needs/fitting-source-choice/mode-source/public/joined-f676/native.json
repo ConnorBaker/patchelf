@@ -1,0 +1,290 @@
+{
+  "binarySha": "cd7565f146093c94f8ad8b367ead981c986d92c2c66578d9ef9b862756267c04",
+  "cases": [
+    {
+      "input": "/tmp/patchelf-capped-version-fa5I89qt/tag-license/nominal-agrees.so",
+      "inputSha": "dffb4759e65d0e018263a524a366097af2a3288cfa61cdffc276c0052114e288",
+      "output": "/tmp/patchelf-f676-public-join/native/0-nominal-agrees.so",
+      "outputSha": "c40702ba6761fd4ce01e29cbc11f07454ae4b33718d2c8a5e2a54eaa366a5e0d",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "inputUnchanged": true,
+      "sentinel": false,
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/providers",
+        "--output",
+        "/tmp/patchelf-f676-public-join/native/0-nominal-agrees.so",
+        "/tmp/patchelf-capped-version-fa5I89qt/tag-license/nominal-agrees.so"
+      ]
+    },
+    {
+      "input": "/tmp/patchelf-capped-version-fa5I89qt/tag-license/store.so",
+      "inputSha": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+      "output": "/tmp/patchelf-f676-public-join/native/1-store.so",
+      "outputSha": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "inputUnchanged": true,
+      "sentinel": false,
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/providers",
+        "--output",
+        "/tmp/patchelf-f676-public-join/native/1-store.so",
+        "/tmp/patchelf-capped-version-fa5I89qt/tag-license/store.so"
+      ]
+    },
+    {
+      "input": "/tmp/patchelf-version-import-split-mfyQhENO/split-order-source.so",
+      "inputSha": "3a655f092a2b2fe4746af96c062ea3e3c96b7d7fb256c01330d843f11766424d",
+      "output": "/tmp/patchelf-f676-public-join/native/2-split-order-source.so",
+      "outputSha": "26361a3b7ab4f54f8fcb51e2f1ff16e4694f132833ed67f1731add047a74fbab",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "inputUnchanged": true,
+      "sentinel": false,
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/providers",
+        "--output",
+        "/tmp/patchelf-f676-public-join/native/2-split-order-source.so",
+        "/tmp/patchelf-version-import-split-mfyQhENO/split-order-source.so"
+      ]
+    },
+    {
+      "input": "/tmp/patchelf-version-mode-product-CrWz11F1/objects/tag-high.so",
+      "inputSha": "edd3483538b63f1285bc4936d15527b81258862bc8d868bf183aaf714d06c57f",
+      "output": "/tmp/patchelf-f676-public-join/native/3-tag-high.so",
+      "outputSha": "962011db2784d766fe0635befc9d4d05b9ab47dcfdd5e7c6900cb6a6e5ed6d66",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "inputUnchanged": true,
+      "sentinel": false,
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/providers",
+        "--output",
+        "/tmp/patchelf-f676-public-join/native/3-tag-high.so",
+        "/tmp/patchelf-version-mode-product-CrWz11F1/objects/tag-high.so"
+      ]
+    },
+    {
+      "input": "/tmp/patchelf-mode-source-validity/domain/interior-stop.so",
+      "inputSha": "7b81151b1ea24aefb011f59128cdac98b757d57ef32163527751fff65fc8c38c",
+      "output": "/tmp/patchelf-f676-public-join/native/4-interior-stop.so",
+      "outputSha": "85a0eb6d5819ae6ade65d15f7b030ef859bbc843cbf5f2b115215af27122a574",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "inputUnchanged": true,
+      "sentinel": false,
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/providers",
+        "--output",
+        "/tmp/patchelf-f676-public-join/native/4-interior-stop.so",
+        "/tmp/patchelf-mode-source-validity/domain/interior-stop.so"
+      ]
+    },
+    {
+      "input": "/tmp/root-path-suffix-reader-UldmeqYz/moved.so",
+      "inputSha": "a3aeb7f1ec3934d1d0c14c94e5f38c5c415734902bd337c88e61b79ccb24b8ba",
+      "output": "/tmp/patchelf-f676-public-join/native/5-moved.so",
+      "outputSha": "fbad3414b665b555ee5d42d42ded31b6d328f57c7000c3c21fa2cdfbc2163738",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "inputUnchanged": true,
+      "sentinel": false,
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/providers",
+        "--output",
+        "/tmp/patchelf-f676-public-join/native/5-moved.so",
+        "/tmp/root-path-suffix-reader-UldmeqYz/moved.so"
+      ]
+    },
+    {
+      "input": "/tmp/patchelf-mode-source-validity-interior/near-end.so",
+      "inputSha": "418b37966a89c3368de8e402983a5961b62722db7d3554e6dbd28769adef4222",
+      "output": "/tmp/patchelf-f676-public-join/native/6-near-end.so",
+      "outputSha": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "inputUnchanged": true,
+      "sentinel": false,
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/providers",
+        "--output",
+        "/tmp/patchelf-f676-public-join/native/6-near-end.so",
+        "/tmp/patchelf-mode-source-validity-interior/near-end.so"
+      ]
+    },
+    {
+      "input": "/tmp/patchelf-capped-version-fa5I89qt/tag-license/split.so",
+      "inputSha": "5ee653d8b32c50ff681875c55c46047b889956bbe28f6e296065c6350e70dc58",
+      "output": "/tmp/patchelf-f676-public-join/native/7-split.so",
+      "outputSha": "0cef7646267b2b54e3912fcc5d9649d12afadee65be81bd3f64f6c68988c7bb0",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section\n",
+      "inputUnchanged": true,
+      "sentinel": true,
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/providers",
+        "--output",
+        "/tmp/patchelf-f676-public-join/native/7-split.so",
+        "/tmp/patchelf-capped-version-fa5I89qt/tag-license/split.so"
+      ]
+    },
+    {
+      "input": "/tmp/patchelf-version-mode-product-CrWz11F1/objects/tag.so",
+      "inputSha": "2258dfa1341cba99214590ca444c954af0522bf71bd3f9f22ed487dfa9629924",
+      "output": "/tmp/patchelf-f676-public-join/native/8-tag.so",
+      "outputSha": "0cef7646267b2b54e3912fcc5d9649d12afadee65be81bd3f64f6c68988c7bb0",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: initial object data changed\n",
+      "inputUnchanged": true,
+      "sentinel": true,
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/providers",
+        "--output",
+        "/tmp/patchelf-f676-public-join/native/8-tag.so",
+        "/tmp/patchelf-version-mode-product-CrWz11F1/objects/tag.so"
+      ]
+    },
+    {
+      "input": "/tmp/patchelf-mode-source-validity-interior/near-end-changed.so",
+      "inputSha": "be2c3e2c8d73abc08a74e6800a9b66c30f326de2278d7809af21d6f3631c9891",
+      "output": "/tmp/patchelf-f676-public-join/native/9-near-end-changed.so",
+      "outputSha": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "inputUnchanged": true,
+      "sentinel": false,
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/providers",
+        "--output",
+        "/tmp/patchelf-f676-public-join/native/9-near-end-changed.so",
+        "/tmp/patchelf-mode-source-validity-interior/near-end-changed.so"
+      ]
+    },
+    {
+      "input": "/tmp/root-independent-version-pool-39guHbGN/two.so",
+      "inputSha": "2c20e0a7b66c209e4e8e533618e8d9afb3f569218c8122a23cf1c765bf4f39e8",
+      "output": "/tmp/patchelf-f676-public-join/native/10-two.so",
+      "outputSha": "b3ee970703cce408e498e5c424c5d489e23808f11ddcfb32aeb92ce6ef494ac2",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "inputUnchanged": true,
+      "sentinel": false,
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/providers",
+        "--output",
+        "/tmp/patchelf-f676-public-join/native/10-two.so",
+        "/tmp/root-independent-version-pool-39guHbGN/two.so"
+      ]
+    },
+    {
+      "input": "/tmp/patchelf-mode-validity-counter-EcsHHozQ/link-6ffffffe-otherstr.so",
+      "inputSha": "ee4d5c0499766fa6b25c296b00756c8ed66b108057444ee0c41fddefbb848468",
+      "output": "/tmp/patchelf-f676-public-join/native/11-link-6ffffffe-otherstr.so",
+      "outputSha": "8b5d9610756349cf5b69550adf25c47247ff4fa5d3d77d58f6aa0e379f7ef096",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "inputUnchanged": true,
+      "sentinel": false,
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/providers",
+        "--output",
+        "/tmp/patchelf-f676-public-join/native/11-link-6ffffffe-otherstr.so",
+        "/tmp/patchelf-mode-validity-counter-EcsHHozQ/link-6ffffffe-otherstr.so"
+      ]
+    },
+    {
+      "input": "/tmp/patchelf-mode-validity-counter-EcsHHozQ/link-6ffffffe-self.so",
+      "inputSha": "38a0467cfb8b1a38cc1a1be7f05ebe751152cc24c35e24a772ffbb8d107aeccc",
+      "output": "/tmp/patchelf-f676-public-join/native/12-link-6ffffffe-self.so",
+      "outputSha": "0cef7646267b2b54e3912fcc5d9649d12afadee65be81bd3f64f6c68988c7bb0",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: invalid section VERNEED extent or pool\n",
+      "inputUnchanged": true,
+      "sentinel": true,
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/providers",
+        "--output",
+        "/tmp/patchelf-f676-public-join/native/12-link-6ffffffe-self.so",
+        "/tmp/patchelf-mode-validity-counter-EcsHHozQ/link-6ffffffe-self.so"
+      ]
+    },
+    {
+      "input": "/tmp/patchelf-mode-validity-counter-EcsHHozQ/link-b-otherstr.so",
+      "inputSha": "d1a0d2ec4018ea74e1705e1fc71c78aa99da7c689d290844026eed1afb4a2c39",
+      "output": "/tmp/patchelf-f676-public-join/native/13-link-b-otherstr.so",
+      "outputSha": "0cef7646267b2b54e3912fcc5d9649d12afadee65be81bd3f64f6c68988c7bb0",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: requested path or retained symbol/string meaning changed\n",
+      "inputUnchanged": true,
+      "sentinel": true,
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/providers",
+        "--output",
+        "/tmp/patchelf-f676-public-join/native/13-link-b-otherstr.so",
+        "/tmp/patchelf-mode-validity-counter-EcsHHozQ/link-b-otherstr.so"
+      ]
+    },
+    {
+      "input": "/tmp/patchelf-version-import-split-mfyQhENO/source.so",
+      "inputSha": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+      "output": "/tmp/patchelf-f676-public-join/native/14-source.so",
+      "outputSha": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "inputUnchanged": true,
+      "sentinel": false,
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/providers",
+        "--output",
+        "/tmp/patchelf-f676-public-join/native/14-source.so",
+        "/tmp/patchelf-version-import-split-mfyQhENO/source.so"
+      ]
+    }
+  ]
+}
