@@ -184,13 +184,6 @@ def effectivePairs (pairs : List StoredNeeded.Names) (names : List ByteArray) :=
     guard (old != wanted)
     return (old,wanted)
 
-def activeForeignPairs (src : ByteArray) (v : ClassView.View) (owners : List StoredNeeded.Value)
-    (pairs : List StoredNeeded.Names) : Except String (List StoredNeeded.Names) := do
-  let direct := (← v.stringRoles src).flatMap fun rows =>
-    rows.toList.filterMap fun (tag,name) => if tag == 1 then some name else none
-  let versioned := (← MappedRequirements.roles v src).flatMap (List.map (·.provider))
-  return effectivePairs pairs (direct ++ versioned ++ owners.flatMap fun (_,a,b) => [a,b])
-
 /-- A uniquely selected i386 dependency without a stored target can share the
     fitting string writer and its operand-preserving pool placement. -/
 def foreignReplace (src : ByteArray) (pairs : List StoredNeeded.Names) (page : Nat) : Except String ByteArray := do
@@ -205,13 +198,14 @@ def foreignReplace (src : ByteArray) (pairs : List StoredNeeded.Names) (page : N
     unless v.linuxI386 src do throw reason
     let _ ← (StoredNeeded.noRuntimeCache src.size).run src
     let (owners, versions) ← StoredNeeded.interpret src
-    let active ← if pairs.length == 1 then pure pairs else activeForeignPairs src v owners pairs
-    if active.isEmpty then
-      checkObservation true (owners.map (StoredNeeded.action pairs),versions) src
-      checkForeignNames src src pairs
-      return src
-    let [(old,name)] := active | throw reason
-    let out ← ClassView.replaceSlot src name false page (some old)
+    -- The fitting-string writer owns NEEDED rows. GNU provider-only changes
+    -- remain in the original request consumed by the GNU interpreter below.
+    let direct := (← v.stringRoles src).flatMap fun rows =>
+      rows.toList.filterMap fun (tag,name) => if tag == 1 then some name else none
+    let out ← match effectivePairs pairs direct with
+      | [] => pure src
+      | [(old,name)] => ClassView.replaceSlot src name false page (some old)
+      | _ => throw reason
     checkObservation true (owners.map (StoredNeeded.action pairs), versions) out
     ClassView.retainRuntimeRelocations src out
     finishForeign src out pairs
