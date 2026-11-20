@@ -1,0 +1,3 @@
+same addend byte 65536 4120 true Except.ok { sysvDeclared := none, sysvExports := none, gnuExports := some 0, rela := 55, jmprel := 54 } Except.ok { sysvDeclared := none, sysvExports := none, gnuExports := some 0, rela := 55, jmprel := 54 }
+different addend byte 65536 4120 false Except.ok { sysvDeclared := none, sysvExports := none, gnuExports := some 0, rela := 55, jmprel := 54 } Except.ok { sysvDeclared := none, sysvExports := none, gnuExports := some 0, rela := 55, jmprel := 54 }
+different elected ordinal 65536 4860 false Except.ok { sysvDeclared := none, sysvExports := none, gnuExports := some 0, rela := 55, jmprel := 54 } Except.ok { sysvDeclared := none, sysvExports := none, gnuExports := some 0, rela := 61, jmprel := 54 }
