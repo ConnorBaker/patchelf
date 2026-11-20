@@ -1,0 +1,81 @@
+{
+  "parent": "7f00615523cb2a2a676ea2638239fa8d43e48e37",
+  "source": "998693acb83077a205102f2e49dab3a27f9e321a",
+  "checkedTrackedInputs": 96,
+  "allLean": {
+    "7f00615523cb2a2a676ea2638239fa8d43e48e37": {
+      "files": 91,
+      "physical": 29207,
+      "nonblank": 26414
+    },
+    "998693acb83077a205102f2e49dab3a27f9e321a": {
+      "files": 91,
+      "physical": 28778,
+      "nonblank": 25970
+    }
+  },
+  "setups": 87,
+  "reverse": [
+    "Patchelf",
+    "Patchelf.CLI",
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Flags",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.PathSharing",
+    "Patchelf.Elf.ByteRoundtrip",
+    "Patchelf.Elf.Encoder",
+    "Patchelf.Elf.GrowEOF",
+    "Patchelf.Elf.GrowEOFDisjointOfBase",
+    "Patchelf.Elf.LayoutEngine",
+    "Patchelf.Elf.NeededReplacement",
+    "Patchelf.Elf.OpAdapterPreservation",
+    "Patchelf.Elf.OpToElfFactor",
+    "Patchelf.Elf.OpToElfFactorGrow",
+    "Patchelf.Elf.OpToElfFactorGrowDynstr",
+    "Patchelf.Elf.PoolGrowth",
+    "Patchelf.Elf.ProgramTablePlacement",
+    "Patchelf.Elf.ResolutionCache",
+    "Patchelf.Elf.ResolutionCacheIO",
+    "Patchelf.Elf.StackPlacement",
+    "Patchelf.Elf.Tactic.SpliceSimproc",
+    "Patchelf.Elf.Tactic.SpliceSimprocTest",
+    "Patchelf.Main"
+  ],
+  "extraSourceCallers": [
+    "AxiomCheck",
+    "tests.GrowEOFStale"
+  ],
+  "actualBindings": {
+    "parent": {
+      "project": 4383,
+      "reverseImporter": 3093,
+      "Cli": 48,
+      "unaffectedImporter": 1338
+    },
+    "successor": {
+      "project": 4383,
+      "reverseImporter": 3093,
+      "Cli": 48,
+      "unaffectedImporter": 1338
+    }
+  },
+  "exportedTypesUnchanged": 368,
+  "allOriginal": 439,
+  "allSuccessor": 491,
+  "removedPrivate": [
+    "_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.findIdxByName.match_1.eq_1",
+    "_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.findIdxByName.match_1.eq_2",
+    "_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.findIdxByName.match_1.splitter"
+  ],
+  "typeInventorySha256": [
+    "cab26b1c4b48dd76c82461ff3abd660c5cea18a14e242400b8b18ef733a6b42a",
+    "26659336afa199bb9af9b9907b4f343d3efd7d7c313fa2a25043ceefe93628ee"
+  ],
+  "generatedCChanged": [
+    "GrowEOF",
+    "LayoutEngine"
+  ],
+  "executableSha256": "5812aec5a5bbcefe82e95e7c51d991b3d48db98e188448b90d8eb0e0cdbec9bd"
+}

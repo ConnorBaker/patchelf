@@ -1,0 +1,27 @@
+{
+  "source": "287bdfe1eea5e24cb4c6e42ce162e19c2a4d9d30",
+  "parent": "146ba2d1442bd6fc2f6182b2368ad958592621d3",
+  "scripts": {
+    "53-cli-set-rpath-bss-heavy.sh": "c64100d3cfec5d91b36945e6876f42fc94c8c9317ec4c87d603ff5eadb53b8d5",
+    "54-cli-set-rpath-relocate-pht.sh": "9c4989511a6580d3c346fa02722e1f52fa195d5366970e5da634f674eeb88699"
+  },
+  "fixture": "06c69c98d4e2110863b2ce7fcfa15c3ca4f9e9f28a1bf4b137f610d28ba3fefb",
+  "runner": "de72ec1143909f0f495a53c36d9215cb86e2952517aad87044c741a1088dc60f",
+  "status": {
+    "54-cli-set-rpath-relocate-pht.sh.log": "PASS: short and growing path requests retain loader-visible program behavior",
+    "53-cli-set-rpath-bss-heavy.sh.log": "PASS: --set-rpath on BSS-heavy binary used the fresh-PT_LOAD path"
+  },
+  "pairedOutputSha256": {
+    "scratch/53-cli-set-rpath-bss-heavy/input.elf": "37314175fdfffc6b1c8282d446f8fd029d92ff4e3bdb2a3fa75636f9501d3f80",
+    "scratch/53-cli-set-rpath-bss-heavy/parse.out": "6f9137b0fa383795a5590d7a13ec11f832fbc911345579d0e885b5af8995c67c",
+    "scratch/53-cli-set-rpath-bss-heavy/setrpath.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scratch/54-cli-set-rpath-relocate-pht/before.out": "9b495d27e71a533485e1b0b333bd60354a5ebb320465aee7aecaa99df762dbd6",
+    "scratch/54-cli-set-rpath-relocate-pht/long.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scratch/54-cli-set-rpath-relocate-pht/long.out": "9b495d27e71a533485e1b0b333bd60354a5ebb320465aee7aecaa99df762dbd6",
+    "scratch/54-cli-set-rpath-relocate-pht/long.parse": "09b240cc2aca433ecd4b6f45b872dc2163e6957d420f33968ffdc5a8debbd68b",
+    "scratch/54-cli-set-rpath-relocate-pht/ls": "2af1b3b0cd2911552d8639305f9b60138104dbb5c7627200f7ad6f7bd9640f3e",
+    "scratch/54-cli-set-rpath-relocate-pht/short.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scratch/54-cli-set-rpath-relocate-pht/short.out": "9b495d27e71a533485e1b0b333bd60354a5ebb320465aee7aecaa99df762dbd6",
+    "scratch/54-cli-set-rpath-relocate-pht/short.parse": "8f33771e69563c161cfb7b58682dd34234e23331c803586a406731df775a5d86"
+  }
+}
