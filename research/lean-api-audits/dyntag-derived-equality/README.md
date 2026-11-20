@@ -29,3 +29,25 @@ python3 replay.py --repo "$PATCHELF_REPO" --lean "$LEAN_SDK/bin/lean" \
   --imports "$BASELINE_BUILD/lib/lean" --output "$NEW_OUTPUT"
 sh native.sh "$LEAN_SDK" "$NEW_OUTPUT"
 ```
+
+## Actual command on Samba's net executable
+
+The cache/NOTE-corrected original `b9cad279` and its derived-equality successor `74ceefd7` differ only in Basic.lean. I scanned installed AArch64 ELF executables in `/usr/bin` and chose the one with the most DT_NEEDED entries. Ubuntu’s `samba-common-bin` 2:4.19.5+dfsg-4ubuntu9.8 supplies `/usr/bin/net`, which has 62 DT_NEEDED entries among 88 live dynamic entries and occupies 1,137,616 bytes. Its source SHA-256 is `bb9810a5f8ac07411aea5da2a1418b9cd5ca7f6b3f20696fa2870df8ee363665`. [Exact production source diff](https://github.com/ConnorBaker/patchelf/compare/b9cad279e855ea25c78431b77dda203ff3090a35...74ceefd79c8c81e2f95967e37b4f64eca188db3d) · [Binary hashes, fixture and all samples](cli-samples.json)
+
+Both CLIs printed the same 62 names in order. Both `--add-rpath '$ORIGIN'` commands emitted SHA-256 `f56424025dcefac3f8c50cff16f334aab93b283ce908ddb7d42259b936c9b347`. Each edited file reopened with the same NEEDED list and the new path `/usr/lib/aarch64-linux-gnu/samba:$ORIGIN`, and executed `--version` with the original answer. A preliminary scratch operation replacing the entire path with `$ORIGIN` lost Samba's private library directory and failed to load; appending keeps that dependency available. [Runnable commands and assertions](cli-benchmark.py)
+
+The timed read command takes eight copies of the input path in one invocation, printing 496 names. The timed edit writes a fresh output and its hash is verified after every run. The two CLIs alternated first and second in 24 pairs per operation on logical CPU 16. Each variant received a warm-up. The table uses per-pair ratios and an illustrative 95% paired bootstrap interval. A second series repeats the same workload on the original binary under both labels. [Matched runs](cli-samples.json) · [Identical-binary control](cli-sham.json)
+
+| Operation | Derived/original median paired wall ratio | Paired interval | Derived/original child CPU ratio | Same-binary wall ratio (interval) |
+| --- | ---: | ---: | ---: | --- |
+| Read eight files | 1.013 | 0.902–1.033 | 1.021 | 1.007 (0.840–1.195) |
+| Append one path | 0.974 | 0.946–1.003 | 0.976 | 0.985 (0.735–1.168) |
+
+These measurements establish identical results on a heavily linked real file. They leave the cause of the small timing differences unresolved. The same-binary control ran later under different host contention and itself showed a 1.022 child CPU ratio on the read. Startup, parsing, per-process allocations and file I/O all contribute, and the paired bootstrap does not remove changes in host load. There is insufficient evidence to replace the default with threshold 19 on whole-command performance grounds. Threshold 19 remains a leaf comparison; no third native product was built.
+
+```sh
+python3 cli-benchmark.py --cpu "$CPU" --original "$B9CAD_BIN" --derived "$JOINED_BIN" \
+  --fixture /usr/bin/net --json joined.json
+python3 cli-benchmark.py --sham --cpu "$CPU" --original "$B9CAD_BIN" --derived "$JOINED_BIN" \
+  --fixture /usr/bin/net --json identical-binary.json
+```

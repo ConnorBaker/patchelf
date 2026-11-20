@@ -1,0 +1,927 @@
+{
+  "cpu": 16,
+  "observed_load": [
+    36.330078125,
+    32.61962890625,
+    40.91748046875
+  ],
+  "original_source": "b9cad279e855ea25c78431b77dda203ff3090a35",
+  "derived_source": "b9cad279e855ea25c78431b77dda203ff3090a35",
+  "binaries": {
+    "original": "a8849ac5d8588903b33dd5278a44405d5b48acd776449344fa453b9ae98284b2",
+    "derived": "a8849ac5d8588903b33dd5278a44405d5b48acd776449344fa453b9ae98284b2"
+  },
+  "fixture_sha256": "bb9810a5f8ac07411aea5da2a1418b9cd5ca7f6b3f20696fa2870df8ee363665",
+  "edited_sha256": "f56424025dcefac3f8c50cff16f334aab93b283ce908ddb7d42259b936c9b347",
+  "needed_sha256": "c314ca9b173408e4867f94d1175f1f3cdae1c659bf79e2909830518f74a85eb6",
+  "version": "Version 4.19.5-Ubuntu",
+  "old_rpath": "/usr/lib/aarch64-linux-gnu/samba",
+  "raw": [
+    {
+      "pair": 0,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 78.282119,
+      "child_user_ms": 66.422,
+      "child_sys_ms": 7.044,
+      "involuntary_switches": 43
+    },
+    {
+      "pair": 0,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 98.173322,
+      "child_user_ms": 62.927,
+      "child_sys_ms": 19.362000000000002,
+      "involuntary_switches": 35
+    },
+    {
+      "pair": 0,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 63.813143,
+      "child_user_ms": 43.831999999999994,
+      "child_sys_ms": 11.686,
+      "involuntary_switches": 26
+    },
+    {
+      "pair": 0,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 94.547486,
+      "child_user_ms": 45.537,
+      "child_sys_ms": 10.848999999999998,
+      "involuntary_switches": 18
+    },
+    {
+      "pair": 1,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 148.932548,
+      "child_user_ms": 62.248,
+      "child_sys_ms": 66.19999999999999,
+      "involuntary_switches": 57
+    },
+    {
+      "pair": 1,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 124.343346,
+      "child_user_ms": 65.14299999999999,
+      "child_sys_ms": 11.844,
+      "involuntary_switches": 45
+    },
+    {
+      "pair": 1,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 122.10961,
+      "child_user_ms": 43.622,
+      "child_sys_ms": 73.323,
+      "involuntary_switches": 43
+    },
+    {
+      "pair": 1,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 132.939583,
+      "child_user_ms": 39.592999999999996,
+      "child_sys_ms": 74.27399999999999,
+      "involuntary_switches": 33
+    },
+    {
+      "pair": 2,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 108.076893,
+      "child_user_ms": 44.913,
+      "child_sys_ms": 46.919999999999995,
+      "involuntary_switches": 27
+    },
+    {
+      "pair": 2,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 122.797535,
+      "child_user_ms": 48.172,
+      "child_sys_ms": 57.903999999999996,
+      "involuntary_switches": 49
+    },
+    {
+      "pair": 2,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 189.154047,
+      "child_user_ms": 67.687,
+      "child_sys_ms": 55.915,
+      "involuntary_switches": 86
+    },
+    {
+      "pair": 2,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 173.406554,
+      "child_user_ms": 65.819,
+      "child_sys_ms": 80.554,
+      "involuntary_switches": 58
+    },
+    {
+      "pair": 3,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 54.878249,
+      "child_user_ms": 44.653999999999996,
+      "child_sys_ms": 9.963,
+      "involuntary_switches": 10
+    },
+    {
+      "pair": 3,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 62.285922,
+      "child_user_ms": 42.943999999999996,
+      "child_sys_ms": 8.719,
+      "involuntary_switches": 10
+    },
+    {
+      "pair": 3,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 73.513048,
+      "child_user_ms": 67.24,
+      "child_sys_ms": 5.0169999999999995,
+      "involuntary_switches": 31
+    },
+    {
+      "pair": 3,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 114.698275,
+      "child_user_ms": 63.336000000000006,
+      "child_sys_ms": 17.813,
+      "involuntary_switches": 27
+    },
+    {
+      "pair": 4,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 112.978797,
+      "child_user_ms": 65.182,
+      "child_sys_ms": 26.665,
+      "involuntary_switches": 91
+    },
+    {
+      "pair": 4,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 116.244362,
+      "child_user_ms": 64.85199999999999,
+      "child_sys_ms": 43.89999999999999,
+      "involuntary_switches": 19
+    },
+    {
+      "pair": 4,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 270.435525,
+      "child_user_ms": 44.14999999999999,
+      "child_sys_ms": 145.172,
+      "involuntary_switches": 134
+    },
+    {
+      "pair": 4,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 101.34284,
+      "child_user_ms": 43.121,
+      "child_sys_ms": 50.53999999999999,
+      "involuntary_switches": 37
+    },
+    {
+      "pair": 5,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 143.739479,
+      "child_user_ms": 64.596,
+      "child_sys_ms": 49.397,
+      "involuntary_switches": 56
+    },
+    {
+      "pair": 5,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 86.398837,
+      "child_user_ms": 67.63199999999999,
+      "child_sys_ms": 4.037,
+      "involuntary_switches": 73
+    },
+    {
+      "pair": 5,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 191.417177,
+      "child_user_ms": 42.387,
+      "child_sys_ms": 102.18199999999999,
+      "involuntary_switches": 68
+    },
+    {
+      "pair": 5,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 177.494683,
+      "child_user_ms": 41.812,
+      "child_sys_ms": 110.485,
+      "involuntary_switches": 107
+    },
+    {
+      "pair": 6,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 185.197638,
+      "child_user_ms": 46.122,
+      "child_sys_ms": 94.27499999999999,
+      "involuntary_switches": 83
+    },
+    {
+      "pair": 6,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 992.427189,
+      "child_user_ms": 44.9,
+      "child_sys_ms": 70.708,
+      "involuntary_switches": 48
+    },
+    {
+      "pair": 6,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 80.330275,
+      "child_user_ms": 65.969,
+      "child_sys_ms": 5.819999999999999,
+      "involuntary_switches": 30
+    },
+    {
+      "pair": 6,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 92.779885,
+      "child_user_ms": 65.203,
+      "child_sys_ms": 7.784999999999999,
+      "involuntary_switches": 49
+    },
+    {
+      "pair": 7,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 72.401623,
+      "child_user_ms": 47.501,
+      "child_sys_ms": 4.749,
+      "involuntary_switches": 37
+    },
+    {
+      "pair": 7,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 76.781175,
+      "child_user_ms": 43.997,
+      "child_sys_ms": 9.138,
+      "involuntary_switches": 45
+    },
+    {
+      "pair": 7,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 105.707114,
+      "child_user_ms": 66.30699999999999,
+      "child_sys_ms": 6.026999999999999,
+      "involuntary_switches": 41
+    },
+    {
+      "pair": 7,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 924.524496,
+      "child_user_ms": 64.42299999999999,
+      "child_sys_ms": 31.7,
+      "involuntary_switches": 24
+    },
+    {
+      "pair": 8,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 73.629228,
+      "child_user_ms": 63.772999999999996,
+      "child_sys_ms": 9.11,
+      "involuntary_switches": 16
+    },
+    {
+      "pair": 8,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 556.303768,
+      "child_user_ms": 70.48100000000001,
+      "child_sys_ms": 23.493,
+      "involuntary_switches": 40
+    },
+    {
+      "pair": 8,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 1129.038631,
+      "child_user_ms": 45.208,
+      "child_sys_ms": 49.278999999999996,
+      "involuntary_switches": 20
+    },
+    {
+      "pair": 8,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 50.711215,
+      "child_user_ms": 42.628,
+      "child_sys_ms": 7.844,
+      "involuntary_switches": 10
+    },
+    {
+      "pair": 9,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 71.110998,
+      "child_user_ms": 63.88099999999999,
+      "child_sys_ms": 6.986999999999999,
+      "involuntary_switches": 7
+    },
+    {
+      "pair": 9,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 73.539118,
+      "child_user_ms": 69.249,
+      "child_sys_ms": 4.014,
+      "involuntary_switches": 7
+    },
+    {
+      "pair": 9,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 1786.92622,
+      "child_user_ms": 49.26,
+      "child_sys_ms": 100.82199999999999,
+      "involuntary_switches": 32
+    },
+    {
+      "pair": 9,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 51.117954,
+      "child_user_ms": 46.904,
+      "child_sys_ms": 3.999,
+      "involuntary_switches": 8
+    },
+    {
+      "pair": 10,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 52.095222,
+      "child_user_ms": 45.952,
+      "child_sys_ms": 5.875,
+      "involuntary_switches": 10
+    },
+    {
+      "pair": 10,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 52.598599,
+      "child_user_ms": 44.33,
+      "child_sys_ms": 7.891,
+      "involuntary_switches": 9
+    },
+    {
+      "pair": 10,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 79.381956,
+      "child_user_ms": 66.839,
+      "child_sys_ms": 9.686,
+      "involuntary_switches": 17
+    },
+    {
+      "pair": 10,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 126.645625,
+      "child_user_ms": 65.904,
+      "child_sys_ms": 14.327,
+      "involuntary_switches": 40
+    },
+    {
+      "pair": 11,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 143.193411,
+      "child_user_ms": 45.94799999999999,
+      "child_sys_ms": 16.642,
+      "involuntary_switches": 37
+    },
+    {
+      "pair": 11,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 122.64798,
+      "child_user_ms": 46.729,
+      "child_sys_ms": 12.952,
+      "involuntary_switches": 24
+    },
+    {
+      "pair": 11,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 81.09926,
+      "child_user_ms": 65.82199999999999,
+      "child_sys_ms": 6.7749999999999995,
+      "involuntary_switches": 24
+    },
+    {
+      "pair": 11,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 189.924841,
+      "child_user_ms": 66.169,
+      "child_sys_ms": 50.128,
+      "involuntary_switches": 28
+    },
+    {
+      "pair": 12,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 328.484782,
+      "child_user_ms": 70.865,
+      "child_sys_ms": 28.346,
+      "involuntary_switches": 18
+    },
+    {
+      "pair": 12,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 609.690937,
+      "child_user_ms": 71.53999999999999,
+      "child_sys_ms": 52.829,
+      "involuntary_switches": 6
+    },
+    {
+      "pair": 12,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 1813.003361,
+      "child_user_ms": 48.395,
+      "child_sys_ms": 126.006,
+      "involuntary_switches": 40
+    },
+    {
+      "pair": 12,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 1121.656614,
+      "child_user_ms": 51.635999999999996,
+      "child_sys_ms": 48.238,
+      "involuntary_switches": 34
+    },
+    {
+      "pair": 13,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 74.73905,
+      "child_user_ms": 70.511,
+      "child_sys_ms": 3.972,
+      "involuntary_switches": 8
+    },
+    {
+      "pair": 13,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 290.513241,
+      "child_user_ms": 64.21499999999999,
+      "child_sys_ms": 25.686,
+      "involuntary_switches": 18
+    },
+    {
+      "pair": 13,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 122.866581,
+      "child_user_ms": 44.843999999999994,
+      "child_sys_ms": 76.836,
+      "involuntary_switches": 28
+    },
+    {
+      "pair": 13,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 247.430288,
+      "child_user_ms": 42.196,
+      "child_sys_ms": 180.808,
+      "involuntary_switches": 68
+    },
+    {
+      "pair": 14,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 173.668186,
+      "child_user_ms": 44.391,
+      "child_sys_ms": 45.428,
+      "involuntary_switches": 49
+    },
+    {
+      "pair": 14,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 116.590817,
+      "child_user_ms": 43.106,
+      "child_sys_ms": 67.568,
+      "involuntary_switches": 44
+    },
+    {
+      "pair": 14,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 155.984204,
+      "child_user_ms": 66.89099999999999,
+      "child_sys_ms": 57.054,
+      "involuntary_switches": 70
+    },
+    {
+      "pair": 14,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 86.098499,
+      "child_user_ms": 62.82899999999999,
+      "child_sys_ms": 8.975,
+      "involuntary_switches": 37
+    },
+    {
+      "pair": 15,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 54.305234,
+      "child_user_ms": 44.845,
+      "child_sys_ms": 8.075,
+      "involuntary_switches": 21
+    },
+    {
+      "pair": 15,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 56.525178,
+      "child_user_ms": 44.988,
+      "child_sys_ms": 7.839,
+      "involuntary_switches": 32
+    },
+    {
+      "pair": 15,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 81.337475,
+      "child_user_ms": 64.78099999999999,
+      "child_sys_ms": 6.869999999999999,
+      "involuntary_switches": 23
+    },
+    {
+      "pair": 15,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 77.866198,
+      "child_user_ms": 66.36299999999999,
+      "child_sys_ms": 5.941999999999999,
+      "involuntary_switches": 23
+    },
+    {
+      "pair": 16,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 90.391491,
+      "child_user_ms": 65.729,
+      "child_sys_ms": 5.975,
+      "involuntary_switches": 25
+    },
+    {
+      "pair": 16,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 90.081857,
+      "child_user_ms": 66.256,
+      "child_sys_ms": 6.922,
+      "involuntary_switches": 24
+    },
+    {
+      "pair": 16,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 118.549287,
+      "child_user_ms": 49.056,
+      "child_sys_ms": 46.167,
+      "involuntary_switches": 60
+    },
+    {
+      "pair": 16,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 78.622857,
+      "child_user_ms": 42.92,
+      "child_sys_ms": 10.484,
+      "involuntary_switches": 35
+    },
+    {
+      "pair": 17,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 95.088837,
+      "child_user_ms": 66.36399999999999,
+      "child_sys_ms": 6.0329999999999995,
+      "involuntary_switches": 19
+    },
+    {
+      "pair": 17,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 105.023448,
+      "child_user_ms": 66.618,
+      "child_sys_ms": 8.947999999999999,
+      "involuntary_switches": 28
+    },
+    {
+      "pair": 17,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 123.447962,
+      "child_user_ms": 43.56699999999999,
+      "child_sys_ms": 63.31399999999999,
+      "involuntary_switches": 34
+    },
+    {
+      "pair": 17,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 168.02849,
+      "child_user_ms": 46.424,
+      "child_sys_ms": 106.64399999999999,
+      "involuntary_switches": 49
+    },
+    {
+      "pair": 18,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 84.275358,
+      "child_user_ms": 43.302,
+      "child_sys_ms": 9.991,
+      "involuntary_switches": 28
+    },
+    {
+      "pair": 18,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 91.280151,
+      "child_user_ms": 46.739,
+      "child_sys_ms": 7.28,
+      "involuntary_switches": 25
+    },
+    {
+      "pair": 18,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 133.665535,
+      "child_user_ms": 70.977,
+      "child_sys_ms": 1.944,
+      "involuntary_switches": 35
+    },
+    {
+      "pair": 18,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 101.962077,
+      "child_user_ms": 61.632,
+      "child_sys_ms": 17.608999999999998,
+      "involuntary_switches": 57
+    },
+    {
+      "pair": 19,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 299.818918,
+      "child_user_ms": 41.425,
+      "child_sys_ms": 90.64599999999999,
+      "involuntary_switches": 68
+    },
+    {
+      "pair": 19,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 148.228453,
+      "child_user_ms": 42.976,
+      "child_sys_ms": 11.943999999999999,
+      "involuntary_switches": 47
+    },
+    {
+      "pair": 19,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 136.883549,
+      "child_user_ms": 69.607,
+      "child_sys_ms": 4.901,
+      "involuntary_switches": 30
+    },
+    {
+      "pair": 19,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 103.429124,
+      "child_user_ms": 66.529,
+      "child_sys_ms": 10.921999999999999,
+      "involuntary_switches": 22
+    },
+    {
+      "pair": 20,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 229.460473,
+      "child_user_ms": 66.24199999999999,
+      "child_sys_ms": 71.84,
+      "involuntary_switches": 63
+    },
+    {
+      "pair": 20,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 139.589063,
+      "child_user_ms": 66.58399999999999,
+      "child_sys_ms": 24.730999999999998,
+      "involuntary_switches": 43
+    },
+    {
+      "pair": 20,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 216.241212,
+      "child_user_ms": 39.965,
+      "child_sys_ms": 69.19299999999998,
+      "involuntary_switches": 42
+    },
+    {
+      "pair": 20,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 402.14494,
+      "child_user_ms": 49.01499999999999,
+      "child_sys_ms": 166.488,
+      "involuntary_switches": 78
+    },
+    {
+      "pair": 21,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 221.428111,
+      "child_user_ms": 68.59400000000001,
+      "child_sys_ms": 13.718,
+      "involuntary_switches": 37
+    },
+    {
+      "pair": 21,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 244.665637,
+      "child_user_ms": 63.69899999999999,
+      "child_sys_ms": 16.659,
+      "involuntary_switches": 45
+    },
+    {
+      "pair": 21,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 206.795117,
+      "child_user_ms": 48.463,
+      "child_sys_ms": 119.999,
+      "involuntary_switches": 146
+    },
+    {
+      "pair": 21,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 90.010455,
+      "child_user_ms": 44.425,
+      "child_sys_ms": 36.733000000000004,
+      "involuntary_switches": 347
+    },
+    {
+      "pair": 22,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 96.390381,
+      "child_user_ms": 47.595,
+      "child_sys_ms": 38.144999999999996,
+      "involuntary_switches": 329
+    },
+    {
+      "pair": 22,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 151.968438,
+      "child_user_ms": 40.927,
+      "child_sys_ms": 77.626,
+      "involuntary_switches": 362
+    },
+    {
+      "pair": 22,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 103.810535,
+      "child_user_ms": 64.738,
+      "child_sys_ms": 21.256999999999998,
+      "involuntary_switches": 23
+    },
+    {
+      "pair": 22,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 124.042177,
+      "child_user_ms": 66.627,
+      "child_sys_ms": 50.715999999999994,
+      "involuntary_switches": 28
+    },
+    {
+      "pair": 23,
+      "kind": "edit",
+      "variant": "derived",
+      "wall_ms": 67.276451,
+      "child_user_ms": 45.98199999999999,
+      "child_sys_ms": 18.037,
+      "involuntary_switches": 27
+    },
+    {
+      "pair": 23,
+      "kind": "edit",
+      "variant": "original",
+      "wall_ms": 93.562916,
+      "child_user_ms": 41.339,
+      "child_sys_ms": 42.355,
+      "involuntary_switches": 22
+    },
+    {
+      "pair": 23,
+      "kind": "read8",
+      "variant": "derived",
+      "wall_ms": 94.416631,
+      "child_user_ms": 66.991,
+      "child_sys_ms": 24.996,
+      "involuntary_switches": 11
+    },
+    {
+      "pair": 23,
+      "kind": "read8",
+      "variant": "original",
+      "wall_ms": 92.828738,
+      "child_user_ms": 63.679,
+      "child_sys_ms": 24.492,
+      "involuntary_switches": 20
+    }
+  ],
+  "summary": {
+    "read8": {
+      "wall": {
+        "original_ms": 109.00112250000001,
+        "derived_ms": 103.8345955,
+        "paired_median_ratio": 1.0068400707211025,
+        "paired_bootstrap_interval": [
+          0.839781400706439,
+          1.1948900658300239
+        ]
+      },
+      "child_cpu": {
+        "original_ms": 78.90449999999998,
+        "derived_ms": 79.73599999999999,
+        "paired_median_ratio": 1.0224364591542217,
+        "paired_bootstrap_interval": [
+          0.9620017817717008,
+          1.1162423556921164
+        ]
+      }
+    },
+    "edit": {
+      "wall": {
+        "original_ms": 120.5986335,
+        "derived_ms": 122.4535725,
+        "paired_median_ratio": 0.9851945449696629,
+        "paired_bootstrap_interval": [
+          0.7346847073374283,
+          1.167515445423561
+        ]
+      },
+      "child_cpu": {
+        "original_ms": 87.77949999999998,
+        "derived_ms": 102.975,
+        "paired_median_ratio": 1.010612508652922,
+        "paired_bootstrap_interval": [
+          0.8234363982136371,
+          1.0571782513597738
+        ]
+      }
+    }
+  }
+}
