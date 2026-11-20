@@ -77,7 +77,7 @@ def observe(blob):
     def string_at(pool, off):
         end = pool.find(b'\0', off)
         assert off < len(pool) and end >= off, ('invalid string-table reference', off, len(pool))
-        return pool[off:end].decode()
+        return os.fsdecode(bytes(pool[off:end]))
     phoff, = struct.unpack_from('<Q', blob, 32)
     stride, count = struct.unpack_from('<HH', blob, 54)
     programs = [struct.unpack_from('<IIQQQQQQ', blob, phoff+i*stride) for i in range(count)]
@@ -122,6 +122,34 @@ assert sorted(original[0]) == ['libalpha.so', 'libbeta.so']
 for name, target in [('swap', 'libalpha.so'), ('chain', 'libgamma.so')]:
     mapping = {'libalpha.so': 'libbeta.so', 'libbeta.so': target}
     assert observe(read(name + '.so')) == tuple([mapping[x] for x in obs] for obs in original)
+
+# POSIX dependency operands are literal bytes. FF, FE and the encoding of U+FFFD
+# can look identical in Lean's text argv. Each source name has its own provider.
+bad, other, replacement = b'@\xff', b'@\xfe', '@�'.encode()
+for index, (names, pairs) in enumerate([
+    ((bad, replacement), [(bad, b'@new-\xff')]),
+    ((bad, other), [(bad, b'ignored'), (other, bad), (bad, other)]),
+    ((bad, other), [(bad, b'\xff'), (other, b'\xfe')]),
+]):
+    body = source
+    for old, raw in zip((b'libalpha.so', b'libbeta.so'), names):
+        assert body.count(old + b'\0') == 1
+        body = body.replace(old + b'\0', raw.ljust(len(old) + 1, b'\0'))
+    before = observe(body)
+    pathlib.Path('raw-source.so').write_bytes(body)
+    args = [arg for pair in pairs for arg in ('--replace-needed', *pair)]
+    subprocess.run([sys.argv[1], '--output', 'raw-out.so', *args, 'raw-source.so'], check=True)
+    mapping = dict(pairs)
+    expected = tuple([os.fsdecode(mapping.get(os.fsencode(x), os.fsencode(x))) for x in xs]
+                     for xs in before)
+    assert observe(read('raw-out.so')) == expected
+    directory = pathlib.Path(f'providers-{index}').resolve()
+    directory.mkdir()
+    for name, provider in zip(names, ('libalpha.so', 'libbeta.so')):
+        (directory / os.fsdecode(mapping.get(name, name))).symlink_to(pathlib.Path(provider).resolve())
+    subprocess.run([sys.executable, '-c', "import ctypes; assert ctypes.CDLL('./raw-out.so').sum()==2"],
+                   env=os.environ | {'LD_LIBRARY_PATH': str(directory), 'LD_BIND_NOW': '1'}, check=True)
+    assert read('raw-source.so') == body
 
 # Switch just the version section to a second pool. Give the same offsets
 # different names so accidental lookup in .dynstr changes the result.

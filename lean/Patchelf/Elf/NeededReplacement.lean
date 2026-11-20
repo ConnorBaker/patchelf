@@ -1,6 +1,7 @@
 module
 
 public import Patchelf.Elf.PoolGrowth
+import Patchelf.Elf.Ops.ReplacePath
 public import Patchelf.Elf.SectionNeeded
 import Std.Data.HashMap.Basic
 
@@ -8,29 +9,32 @@ public section
 
 namespace Patchelf.Elf.NeededReplacement
 
-private abbrev Names := Std.HashMap String String
+private abbrev Names := Std.HashMap ByteArray ByteArray
 
 /-- A shared pool for the replacement names allocated during one operation. -/
 private structure OutputPool where
   table : StringTable
-  added : Std.HashMap String Nat := {}
+  added : Std.HashMap ByteArray Nat := {}
   changed : Bool := false
+
+private def isSuffix (old new : ByteArray) :=
+  new.size ≤ old.size && old.extract (old.size-new.size) old.size == new
 
 private def replaceRef (names : Names) (source : StringTable) (offset : Nat)
     (pool : OutputPool) (allowSuffix : Bool) (reuseExisting : Bool) : Except String (Nat × OutputPool) := do
-  let some bytes := source.lookup offset
+  let some old := source.lookup offset
     | throw ("invalid string reference")
-  let some old := String.fromUTF8? bytes | return (offset, pool)
   let some target := names[old]? | return (offset, pool)
   if target == old then return (offset, pool)
   let pool := {pool with changed := true}
   if let some dest := pool.added[target]? then return (dest, pool)
-  if allowSuffix && old.endsWith target then
-    return (offset + bytes.size - target.toUTF8.size, pool)
+  if allowSuffix && isSuffix old target then
+    return (offset + old.size - target.size, pool)
   if reuseExisting then
-    if let some dest := pool.table.findOffsetOf target.toUTF8 then
+    if let some dest := pool.table.findOffsetOf target then
       return (dest, pool)
-  let (table, dest) := pool.table.append target
+  let dest := pool.table.bytes.size
+  let table := (pool.table.appendPathBytes target).toTable
   return (dest, {pool with table, added := pool.added.insert target dest})
 
 private def replaceVersions (names : Names) (e : ElfFile) (count dsIdx : Nat)
@@ -65,7 +69,7 @@ private def replaceVersions (names : Names) (e : ElfFile) (count dsIdx : Nat)
 
 /-- Resolve DT_NEEDED and version-need filenames against their original, linked pools.
     A chain or cycle in the requested map is a single substitution at each occurrence. -/
-private def allocate (e : ElfFile) (pairs : List (String × String)) (reuseExisting : Bool := false) :
+private def allocate (e : ElfFile) (pairs : List StoredNeeded.Names) (reuseExisting : Bool := false) :
     Except String (Option ElfFile) := do
   if pairs.isEmpty then return none
   let some i := e.dynamicIdx | throw ("missing dynamic section")
@@ -98,23 +102,17 @@ local instance : DecidableEq StoredNeeded.VersionRequirements :=
   inferInstanceAs (DecidableEq (List (Nat × List StoredNeeded.Auxiliary)))
 
 structure Request where
-  options : List (String × String)
+  options : List StoredNeeded.Names
   hasRuntime : Bool
   wanted : Observation
   invalidate : Bool
 
-def asBytes (pairs : List (String × String)) :=
-  pairs.map fun (x,y) => (x.toUTF8,y.toUTF8)
-
-private def isSuffix (old new : ByteArray) :=
-  new.size ≤ old.size && old.extract (old.size-new.size) old.size == new
-
 /-- Compute the requested dual-view names and retain upstream's cache behavior for
     a change confined to suffix references of DT_NEEDED rows. -/
-def request (src : ByteArray) (e : ElfFile) (pairs : List (String × String)) : Except String (Option Request) := do
+def request (src : ByteArray) (e : ElfFile) (pairs : List StoredNeeded.Names) : Except String (Option Request) := do
   let hasRuntime := e.phdrs.any (·.type == Layout.PhType.PT_DYNAMIC)
   let (owners,versions) ← if hasRuntime then StoredNeeded.interpret src else SectionNeeded.interpret src
-  let act := StoredNeeded.action (asBytes pairs)
+  let act := StoredNeeded.action pairs
   let names := owners.map act
   if names == owners then return none
   let invalidate := owners.any fun owner =>
@@ -131,7 +129,7 @@ def Request.check (r : Request) (out : ByteArray) : Except String Unit := do
     runtime and section interpretation before its bytes may be published. -/
 def Request.apply (r : Request) (src : ByteArray) (e : ElfFile) (pageSize : Option Nat)
     (reuseExisting := false) : Except String ByteArray := do
-  let stored := if r.hasRuntime then StoredNeeded.set src (asBytes r.options)
+  let stored := if r.hasRuntime then StoredNeeded.set src r.options
     else .error "section-only replacement requires a linked-table plan"
   let out ← match stored with
     | .ok certified => pure certified.val
@@ -146,8 +144,8 @@ def Request.apply (r : Request) (src : ByteArray) (e : ElfFile) (pageSize : Opti
 theorem Request.stored_success {r : Request} {src : ByteArray}
     (runtime : r.hasRuntime = true)
     (seen : StoredNeeded.interpret src = .ok (owners,versions))
-    (wanted : r.wanted = (owners.map (StoredNeeded.action (asBytes r.options)),versions))
-    (h : StoredNeeded.Useful src (asBytes r.options)) (e : ElfFile) (page : Option Nat) (reuse : Bool) :
+    (wanted : r.wanted = (owners.map (StoredNeeded.action r.options),versions))
+    (h : StoredNeeded.Useful src r.options) (e : ElfFile) (page : Option Nat) (reuse : Bool) :
     ∃ out, r.apply src e page reuse = .ok out ∧ StoredNeeded.interpret out = .ok r.wanted := by
   obtain ⟨cert,run⟩ := StoredNeeded.useful h
   obtain ⟨old,aux,source,target⟩ := cert.property.2
