@@ -1,0 +1,440 @@
+{
+  "binary_sha256": {
+    "old": "ab5db736f50532d9d31b8a82b9f1a62a839f3283a033dc1911b39ff87f50aa2d",
+    "candidate": "ed7e4744eb3f578c923e6bb271a923ede9077c93869d8f3454ccdaaf1209b6ad"
+  },
+  "cases": [
+    {
+      "case": "alias2",
+      "binary": "old",
+      "source": "7e50371762f5df661f69559bf1608f2e862bf06563a083ad0ab07e5791eb5426",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "d79afe915a813bc60af22dc54f27f0c5d2bec90989048fc4a2641485a241d656",
+      "returns": [
+        92,
+        35
+      ]
+    },
+    {
+      "case": "alias2",
+      "binary": "candidate",
+      "source": "7e50371762f5df661f69559bf1608f2e862bf06563a083ad0ab07e5791eb5426",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "96f0d5dca1d2e786984abcb2dbabdf99d9325fef314b55bab2471e63609393f0",
+      "returns": [
+        35,
+        92
+      ]
+    },
+    {
+      "case": "safe2",
+      "binary": "old",
+      "source": "22dc8192a5ee9e54c86e8e9d92903e40528aff5c2de4133ddcb3aba62af654d9",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "5631c86d060833e3334010c37f9fcaaec780197a58efc040b875f6d806d583e4",
+      "returns": [
+        35,
+        92
+      ]
+    },
+    {
+      "case": "safe2",
+      "binary": "candidate",
+      "source": "22dc8192a5ee9e54c86e8e9d92903e40528aff5c2de4133ddcb3aba62af654d9",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "5631c86d060833e3334010c37f9fcaaec780197a58efc040b875f6d806d583e4",
+      "returns": [
+        35,
+        92
+      ]
+    },
+    {
+      "case": "alias4",
+      "binary": "old",
+      "source": "68f054fdc76d3863eee2ef0f6e0f6febd9176161220bc70b58f0e0e97f762698",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "4e1c9177f53e4dd2c83d002efd6acd204c5f3d8bfbd17fb5ce25e94d08d7abbf",
+      "returns": [
+        35,
+        92
+      ]
+    },
+    {
+      "case": "alias4",
+      "binary": "candidate",
+      "source": "68f054fdc76d3863eee2ef0f6e0f6febd9176161220bc70b58f0e0e97f762698",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "4e1c9177f53e4dd2c83d002efd6acd204c5f3d8bfbd17fb5ce25e94d08d7abbf",
+      "returns": [
+        35,
+        92
+      ]
+    },
+    {
+      "case": "gnu-only",
+      "binary": "old",
+      "source": "cdec5bff3901d779214989048cad4f573d8484db77f49bf45a0019436f481e63",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "c47bb86580f22edcb6363fbf6782e078a97c7bc40223c0f723411c715d97e52f",
+      "returns": [
+        92,
+        35
+      ]
+    },
+    {
+      "case": "gnu-only",
+      "binary": "candidate",
+      "source": "cdec5bff3901d779214989048cad4f573d8484db77f49bf45a0019436f481e63",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "c79d0604d757cb897b469080e7c26943123ea2a3bc9a9235f3fceadb4a0511f5",
+      "returns": [
+        35,
+        92
+      ]
+    },
+    {
+      "case": "sysv-only",
+      "binary": "old",
+      "source": "71f96cb1b30f97b37fae9f3314151c20683d5bfc3c6ddc5c96f39a6c05b803b9",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "6be2b56f80ff969035782e927e089ab1587766d5b0d4983386bf818aefa7dda9",
+      "returns": [
+        92,
+        35
+      ]
+    },
+    {
+      "case": "sysv-only",
+      "binary": "candidate",
+      "source": "71f96cb1b30f97b37fae9f3314151c20683d5bfc3c6ddc5c96f39a6c05b803b9",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "da423347f63ffda975356d2c5659740fc3fb74306e809351e652450a2fbba6c4",
+      "returns": [
+        35,
+        92
+      ]
+    },
+    {
+      "case": "sysv-empty",
+      "binary": "old",
+      "source": "c54f6a667c218f1c02167d0345451898ef70d1b189e4da239a9b348ee5d65f7c",
+      "source_returns": [
+        92,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "d5e436d1c65fa0416c7d0db422273a38474541aa500f831a148c5262401aa841",
+      "returns": [
+        92,
+        92
+      ]
+    },
+    {
+      "case": "sysv-empty",
+      "binary": "candidate",
+      "source": "c54f6a667c218f1c02167d0345451898ef70d1b189e4da239a9b348ee5d65f7c",
+      "source_returns": [
+        92,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "d5e436d1c65fa0416c7d0db422273a38474541aa500f831a148c5262401aa841",
+      "returns": [
+        92,
+        92
+      ]
+    },
+    {
+      "case": "sysv-converge",
+      "binary": "old",
+      "source": "13e8125fe7f9a5cd9a29f731a9fb6b4d89da6236e37d766b3606b40a873125e3",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "93306ae25e0f8f88a127235cf7d8c034bc645699c9da57d62f1686790a186d22",
+      "returns": [
+        92,
+        35
+      ]
+    },
+    {
+      "case": "sysv-converge",
+      "binary": "candidate",
+      "source": "13e8125fe7f9a5cd9a29f731a9fb6b4d89da6236e37d766b3606b40a873125e3",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "f422cad1cd0bb5dd7a42f4adecae08768444c1f3d94c59b14ed9cf9088622b2b",
+      "returns": [
+        35,
+        92
+      ]
+    },
+    {
+      "case": "sysv-cycle",
+      "binary": "old",
+      "source": "28dc76b4505f5d375179a4ffa83463aa5793c832a890dae2d3a2d21a1827a6d0",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "8e7e92558bc62feeda5a77d5862226919a1f55972bece1652f755825ab46fca2",
+      "returns": [
+        92,
+        35
+      ]
+    },
+    {
+      "case": "sysv-cycle",
+      "binary": "candidate",
+      "source": "28dc76b4505f5d375179a4ffa83463aa5793c832a890dae2d3a2d21a1827a6d0",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 1,
+      "diagnostic": "patchelf: cyclic mapped SysV hash chain",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "case": "gnu-zero-bloom",
+      "binary": "old",
+      "source": "5b5b5461c57f5fa8a6bade4721c24d3fcb688a85beb3226b24942c67e9912fd1",
+      "source_returns": [
+        92,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "6a5ed8ab64db1c27110ff6383fa6faca4c8389c88e6c0bb3d16e9d1e7365d705",
+      "returns": [
+        92,
+        92
+      ]
+    },
+    {
+      "case": "gnu-zero-bloom",
+      "binary": "candidate",
+      "source": "5b5b5461c57f5fa8a6bade4721c24d3fcb688a85beb3226b24942c67e9912fd1",
+      "source_returns": [
+        92,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "6a5ed8ab64db1c27110ff6383fa6faca4c8389c88e6c0bb3d16e9d1e7365d705",
+      "returns": [
+        92,
+        92
+      ]
+    },
+    {
+      "case": "alias2-copy",
+      "binary": "old",
+      "source": "d37ace79a6c4029728559e697f4e9fda3993407c733f1af2e57b922e55ba0be3",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "d33b64c188c7b8e663d56cbcb33eeb599a4d87b0a20a4a0a5001e7a52f775dda",
+      "returns": [
+        92,
+        35
+      ]
+    },
+    {
+      "case": "alias2-copy",
+      "binary": "candidate",
+      "source": "d37ace79a6c4029728559e697f4e9fda3993407c733f1af2e57b922e55ba0be3",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "e32091287e2529722b61e4675efda7a0d98220a72446729ed3a6b0f596e1ee3c",
+      "returns": [
+        35,
+        92
+      ],
+      "needed_index": 31,
+      "nominal_versym": 12270,
+      "live_versym": 446,
+      "intervention_returns": [
+        92,
+        35
+      ]
+    },
+    {
+      "case": "alias2-no-copy",
+      "binary": "old",
+      "source": "d84c23b1be4df39d5007cdf804275d98b281dcd27c2943696982be9a2027d11a",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "566b542f3b73fbc4164e44a9fb87f4ee17bca67e956bd9e25ca516cdb0809c28",
+      "returns": [
+        92,
+        35
+      ]
+    },
+    {
+      "case": "alias2-no-copy",
+      "binary": "candidate",
+      "source": "d84c23b1be4df39d5007cdf804275d98b281dcd27c2943696982be9a2027d11a",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "7d9470ed7a1203c047b445008f642a734e915aa8299acaf76dd0b86feb6f5f97",
+      "returns": [
+        35,
+        92
+      ],
+      "needed_index": 14,
+      "nominal_versym": 12270,
+      "live_versym": 12270
+    },
+    {
+      "case": "sysv-only-copy",
+      "binary": "old",
+      "source": "edb9f9f5e4c4a9355e4c4c2bad22f67c93f482497571a72472861dadd003a624",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "5c15b53b6c8c3c0ecd24b7c0b9b5db3bdb8ba11a5572f67970d5c3e7ea3f8896",
+      "returns": [
+        92,
+        35
+      ]
+    },
+    {
+      "case": "sysv-only-copy",
+      "binary": "candidate",
+      "source": "edb9f9f5e4c4a9355e4c4c2bad22f67c93f482497571a72472861dadd003a624",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "a9d5e317e89e31a70169473013f2222130170b6bee42a2d815752d612bf382ca",
+      "returns": [
+        35,
+        92
+      ],
+      "needed_index": 31,
+      "nominal_versym": 12270,
+      "live_versym": 446,
+      "intervention_returns": [
+        92,
+        35
+      ]
+    },
+    {
+      "case": "sysv-only-no-copy",
+      "binary": "old",
+      "source": "f7b49241819b49204e8f1e47c33406c70f348f2919064071181aa33f2c8e7d3d",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "7714881a5c6f3a843ca526e1003f48831e94ba415ec8c633bf63844e47e55010",
+      "returns": [
+        92,
+        35
+      ]
+    },
+    {
+      "case": "sysv-only-no-copy",
+      "binary": "candidate",
+      "source": "f7b49241819b49204e8f1e47c33406c70f348f2919064071181aa33f2c8e7d3d",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "f6da5aa2b0bb04dcc2b09996567fd6a8c71e56e441227a01d2e614c6d320a0d8",
+      "returns": [
+        35,
+        92
+      ],
+      "needed_index": 14,
+      "nominal_versym": 12270,
+      "live_versym": 12270
+    }
+  ]
+}

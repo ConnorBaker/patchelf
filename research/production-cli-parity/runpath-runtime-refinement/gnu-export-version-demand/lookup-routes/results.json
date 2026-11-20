@@ -1,0 +1,190 @@
+{
+  "old": "06db2ba6d9c5b17206b9e7e4585e4a57a1d422330e58d60d17e2dae77f2ed88f",
+  "candidate": "ed7e4744eb3f578c923e6bb271a923ede9077c93869d8f3454ccdaaf1209b6ad",
+  "cases": [
+    {
+      "case": "sysv-select",
+      "editor": "old",
+      "source": "342d20345ab9c251efb2ad8108b00e6eade4f8d66cbf6e1f7f2c6ce74d2822b3",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "8b3d3216f41f18d238ef7f46c0f70240759a2c5dfccc90a0cd75ecbb6f9c6058",
+      "returns": [
+        92,
+        92
+      ],
+      "needed": [
+        "V2"
+      ]
+    },
+    {
+      "case": "sysv-select",
+      "editor": "candidate",
+      "source": "342d20345ab9c251efb2ad8108b00e6eade4f8d66cbf6e1f7f2c6ce74d2822b3",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "c5fbe7cd2600080247033049f471c1dd97d8a7e418a05641e930dc5939f55af9",
+      "returns": [
+        35,
+        92
+      ],
+      "needed": [
+        "V2"
+      ]
+    },
+    {
+      "case": "gnu-select",
+      "editor": "old",
+      "source": "e18a8f772d83544239cc5f4e6dc41cdfaa33f0cb956edc459b08c3240be1756f",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "0ed6976a767348263e381ad3526651f5132f3ba2da1c0743c14a9d0744119018",
+      "returns": [
+        92,
+        92
+      ],
+      "needed": [
+        "V2"
+      ]
+    },
+    {
+      "case": "gnu-select",
+      "editor": "candidate",
+      "source": "e18a8f772d83544239cc5f4e6dc41cdfaa33f0cb956edc459b08c3240be1756f",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "dfa895002d1a7459d0b0171bfb6e6234029de843f5f770f6a49181a92d2591f8",
+      "returns": [
+        35,
+        92
+      ],
+      "needed": [
+        "V2"
+      ]
+    },
+    {
+      "case": "same-implementation",
+      "editor": "old",
+      "source": "bc6c6f11d13bbc73eba55117d27ae72d9c94011562c2bebdcf06aa65130810b7",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "e6258ce460c003914753edef5f2acbe97d9f8bda5a9942e270131740aa16bd11",
+      "returns": [
+        35,
+        92
+      ],
+      "needed": [
+        "V2"
+      ]
+    },
+    {
+      "case": "same-implementation",
+      "editor": "candidate",
+      "source": "bc6c6f11d13bbc73eba55117d27ae72d9c94011562c2bebdcf06aa65130810b7",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "7ed44d9918dcdb974e1b04ad7c957a7cb65e76d70c98a0b9d8415a3db59b0183",
+      "returns": [
+        35,
+        92
+      ],
+      "needed": [
+        "V2"
+      ]
+    },
+    {
+      "case": "ordered-sysv",
+      "editor": "old",
+      "source": "5590bb3ce9a82273184d4cec4dd8e39b8a34f6ed83fd73a81b2f4403aea67f06",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "d4a72994b846d8caac6229cb034d6dc187e406aa95f1fa1331808abcf8f0a388",
+      "returns": [
+        88,
+        92
+      ],
+      "needed": [
+        "V2"
+      ]
+    },
+    {
+      "case": "ordered-sysv",
+      "editor": "candidate",
+      "source": "5590bb3ce9a82273184d4cec4dd8e39b8a34f6ed83fd73a81b2f4403aea67f06",
+      "source_returns": [
+        35,
+        92
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "d2cad0258d72cb4a8c107a28cb5f975f722a0a7413e293c327b044052db2a976",
+      "returns": [
+        35,
+        92
+      ],
+      "needed": [
+        "V2"
+      ],
+      "intervention_returns": [
+        88,
+        92
+      ]
+    },
+    {
+      "case": "unversioned-sysv",
+      "editor": "old",
+      "source": "68199e39c73c5657a7c96bcc160513ba02287b5d3adc8f3f0032a66cf23dcbdc",
+      "source_returns": [
+        35
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "a5029b6faf11bf8e770f3d5ae806a4c7ba98140f133ba370019a52de414cc82a",
+      "returns": [
+        88
+      ],
+      "needed": [
+        "V2"
+      ]
+    },
+    {
+      "case": "unversioned-sysv",
+      "editor": "candidate",
+      "source": "68199e39c73c5657a7c96bcc160513ba02287b5d3adc8f3f0032a66cf23dcbdc",
+      "source_returns": [
+        35
+      ],
+      "rc": 1,
+      "diagnostic": "patchelf: expected one version-definition coordinate",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    }
+  ]
+}
