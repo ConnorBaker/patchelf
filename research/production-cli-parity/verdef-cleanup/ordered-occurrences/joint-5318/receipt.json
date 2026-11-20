@@ -1,0 +1,84 @@
+{
+  "product": "5318f528a7b2129a054d8ecabc9c42eb744eb044",
+  "binary": "bad32d0342284861a7c35d949e7344fe83d74368e92bed554865040e8ddd5cac",
+  "byte_admission": {
+    "reused": [
+      "DecodedFrame",
+      "FiniteValidation",
+      "Intervals",
+      "LiteralDash",
+      "TypedDynamic",
+      "ZeroGeometry"
+    ],
+    "fresh": 52,
+    "owned": 1914,
+    "direct_bindings": 170,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "added_owned": [
+      "Insertion Patchelf.Elf.ClassView.viewTables._sparseCasesOn_1.else_eq"
+    ],
+    "removed_owned": [
+      "Insertion Patchelf.Elf.ClassView.view._sparseCasesOn_1.else_eq",
+      "OwnersWitness Except.toBool.eq_1",
+      "OwnersWitness Except.toBool.eq_2"
+    ]
+  },
+  "gnu": {
+    "modules": 18,
+    "owned": 625,
+    "reader_dispatch_owned": 100,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "dense": {
+      "CheckTables.lean": "47dadd91b8832983fc036ae6723715ceaa27dac95da291310bb656ca023334dd",
+      "CheckTables.olean": "ddf8d1e9016f28a79228c6326d4d2979998d08fef595ae9ac113424e72bd808b",
+      "DenseComposition.lean": "9635a08bc2d1d05fbf30091fcd994c63e03c4f8a20e174d19de0b78f9ce2eb64",
+      "DenseComposition.olean": "faeb705ae992389dddf306134d33c64f20e0ab160ddd9ef09356d54722546fc2"
+    }
+  },
+  "matched_source_costs": {
+    "original": {
+      "QualifyControls": {
+        "modules": 43,
+        "physical": 9405,
+        "nonblank": 8398
+      },
+      "Patchelf.Main": {
+        "modules": 74,
+        "physical": 23417,
+        "nonblank": 21064
+      }
+    },
+    "candidate": {
+      "QualifyControls": {
+        "modules": 43,
+        "physical": 9360,
+        "nonblank": 8357
+      },
+      "Patchelf.Main": {
+        "modules": 74,
+        "physical": 23438,
+        "nonblank": 21080
+      }
+    }
+  },
+  "files": {
+    "gnu-cli.json": "2ddc8027460d34eecf8748968fb24beba242da8678b24cb9fa2ed2a1298eabf6",
+    "rebuild-byte.py": "da8ec968ab8c017ca1785e9ace8ee4ab7800002a779ffd3339bb75ffd7196a3f",
+    "counted-response.json": "493a7a9c1ccd94c7abae88ea1f869e898ba66781c5970aafd452b1988c85e2ef",
+    "byte-bindings.json": "972de19d8c037b8cf96ad6932fd5b3166d7798c3c004ca905c7884911ca98186",
+    "gnu-qualified.json": "d5e473739ca5c2b07eb7769a429b028c9f1080e33e2af330ac7ffb1396529b0d",
+    "byte-controls.json": "655401037df099f9b6a6474b4e36e9035af94fb79115b8ae6ee4a27c1ab8f6d3",
+    "foreign-diagnostic.json": "18ba614347e542b6bfb8c539b20be0fec491ef4abdc7f0c1188a75a8f82a6d3f",
+    "DenseComposition.lean": "9635a08bc2d1d05fbf30091fcd994c63e03c4f8a20e174d19de0b78f9ce2eb64",
+    "record-gnu.py": "03390074c087816cb9649d9b380f5e33d91e3f210608a2e1d8ab5d7d70e9f11e",
+    "gnu-bindings.json": "55f34808869ba6c3d4fb59d8721f2b7861cc9a1a1c33d5ea2b7b554e4a6b48db"
+  }
+}

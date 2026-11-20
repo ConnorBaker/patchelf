@@ -49,3 +49,5 @@ The parent-bearing `base.so` comes from the existing version-owner fixture and v
 A [native allocation and time comparison](runtime/README.md) subsequently measured three additional small allocations totalling 72 bytes per complete read across all three tested chain sizes. It also checks the full edit against no-reader startup controls.
 
 [All-input reader and fallback equivalence](adequacy/README.md) now proves the historical migration law. The isolated current-87ac76c compatibility trial includes the actual qualified GNU cleanup and literal production insertion proofs.
+
+The [combined 5318 proof transport](joint-5318/README.md) rechecks the stronger byte-indexed insertion endpoint and GNU source-useful cleanup with the actual NEEDED and shared table-reader changes. It includes an actual foreign CLI diagnostic counterexample.
