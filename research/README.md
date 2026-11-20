@@ -4,7 +4,7 @@ The planned research recommendation is complete. The whole executable ELF port, 
 
 ## Current state
 
-Reconciled 2026-11-20 14:55 UTC. Selected production dc6fa644 has the same Lean tree as the tested native build 5bcfa3e0. The preceding whole suites used 744d274a and the revised local expectations at 94db2f4f. [Selection and remaining work](current-plan.json)
+Reconciled 2026-11-20 14:55 UTC. Selected production dc6fa644 has the same Lean tree as the tested native build 5bcfa3e0. The preceding whole suites used 744d274a and the revised local expectations at 94db2f4f. [Selection and remaining work](current-plan.json) The [independent original-source public verification](production-cli-parity/path-version-needs/fitting-source-choice/mode-source/public/original-valid-independent/README.md) now passes on 2e1, including both outcomes of the elected Nix regular-file query. The complete ordinary theorem is being migrated to f8.
 
 | Track | Verified result and boundary |
 | --- | --- |
