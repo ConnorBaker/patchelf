@@ -1,0 +1,23 @@
+{
+  "product": "3b4421e555b2b22be9f52d69460d98858071be06",
+  "native_binary": "d12ba33250223c068af1920aea35639b5bfac3d9cbc252e82fe4e4f0a0eaa98c",
+  "native_edited": "01b49465ec10891c7e5c1e7865032224b20085d24dc1db3bae150cc0eed02957",
+  "sparse_edited": "01b49465ec10891c7e5c1e7865032224b20085d24dc1db3bae150cc0eed02957",
+  "injected": "5878a2b5a73f2aaee78894ed4aa8049c8c8a3bb942a15b3138927b5b2d95ae7b",
+  "results": [
+    "(\"actual alternative on injected named edited target\", Except.ok \"requested\")",
+    "(\"named first, missing alternative\", Except.error \"cached foreign replacement requires cache policy\")",
+    "(\"named first, mapped-note alternative\", Except.error \"cached foreign replacement requires cache policy\")",
+    "(\"short first, named alternative\", Except.error \"invalid ELF identification\")",
+    "(\"cached source, safe alternative\", Except.error \"cached foreign replacement requires cache policy\")",
+    "(\"equal cached input, missing alternative\", Except.ok \"source\")",
+    "(\"safe first, unsafe alternative\", Except.ok \"requested\")",
+    "(\"empty replacement alternative\", Except.error \"cached foreign replacement requires cache policy\")",
+    "(\"extra removal alternative\", Except.error \"cached foreign replacement requires cache policy\")",
+    "(\"extra addition alternative\", Except.error \"cached foreign replacement requires cache policy\")",
+    "(\"extra path removal alternative\", Except.error \"cached foreign replacement requires cache policy\")",
+    "(\"published-rescue\", \"ok\", \"requested\")",
+    "(\"published-first-error\", \"error cached foreign replacement requires cache policy\", \"sentinel\")",
+    "(\"published-unsafe\", \"error cached foreign replacement requires cache policy\", \"sentinel\")"
+  ]
+}
