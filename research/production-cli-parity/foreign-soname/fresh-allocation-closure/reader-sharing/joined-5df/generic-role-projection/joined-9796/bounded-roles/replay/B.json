@@ -1,0 +1,258 @@
+{
+  "fresh": [
+    "CommonSupport",
+    "CommonObserved",
+    "SourceBoth"
+  ],
+  "reused": [
+    "AllocationBacking",
+    "Choice",
+    "CommonCapacity",
+    "CommonPool",
+    "CommonReaders",
+    "Compose",
+    "FreshCommon",
+    "FreshObservation",
+    "HeaderGeometry",
+    "Intrinsic",
+    "MappedElection",
+    "NoteMemoryView",
+    "OneScan",
+    "Origin",
+    "OriginalMeaning",
+    "OriginalWitness",
+    "Patchelf/Elf/AuxSections",
+    "Patchelf/Elf/Basic",
+    "Patchelf/Elf/ByteLevel",
+    "Patchelf/Elf/ClassCacheNotes",
+    "Patchelf/Elf/ClassDynamicReadback",
+    "Patchelf/Elf/ClassDynamicRows",
+    "Patchelf/Elf/ClassNeeded",
+    "Patchelf/Elf/ClassPages",
+    "Patchelf/Elf/ClassPathSlot",
+    "Patchelf/Elf/ClassPlacement",
+    "Patchelf/Elf/ClassSoname",
+    "Patchelf/Elf/ClassView",
+    "Patchelf/Elf/ClassViewFrame",
+    "Patchelf/Elf/Decode",
+    "Patchelf/Elf/DynamicSection",
+    "Patchelf/Elf/ElfFile",
+    "Patchelf/Elf/InterpSection",
+    "Patchelf/Elf/Layout",
+    "Patchelf/Elf/ObservableCombinators",
+    "Patchelf/Elf/Ops/ReplacePath",
+    "Patchelf/Elf/Ops/Rpath",
+    "Patchelf/Elf/ParseHeader",
+    "Patchelf/Elf/Parser",
+    "Patchelf/Elf/PathBytes",
+    "Patchelf/Elf/PathIndexAssignments",
+    "Patchelf/Elf/ProgramReadRole",
+    "Patchelf/Elf/Reader",
+    "Patchelf/Elf/SchemaDSL",
+    "Patchelf/Elf/Schemas",
+    "Patchelf/Elf/Serialize",
+    "Patchelf/Elf/StoredNeeded",
+    "Patchelf/Elf/StoredRunpathReader",
+    "Patchelf/Elf/StoredRunpathRemoval",
+    "Patchelf/Elf/StoredRunpathStop",
+    "Patchelf/Elf/StringSection",
+    "Patchelf/Elf/SymbolSection",
+    "Patchelf/Elf/ValidElfFile",
+    "Patchelf/Elf/VersionDefinitions",
+    "Patchelf/Elf/Writer",
+    "PathEffect",
+    "PathScalarRecords",
+    "PathSequenceRecords",
+    "ProgramBacking",
+    "Public",
+    "Relocations",
+    "Restore",
+    "RetainedPoolRead",
+    "RoleWitness",
+    "RowLaws",
+    "Sequence",
+    "SequenceMeaning",
+    "SonameProjection",
+    "StockBound",
+    "StoredPathRole",
+    "Structural",
+    "TablePost",
+    "Tables",
+    "Trace"
+  ],
+  "cost": {
+    "full_union": {
+      "Cli": [
+        0,
+        0,
+        0
+      ],
+      "production": [
+        37,
+        10239,
+        9048
+      ],
+      "research": [
+        40,
+        2128,
+        1960
+      ]
+    },
+    "public_union": {
+      "Cli": [
+        0,
+        0,
+        0
+      ],
+      "production": [
+        37,
+        10239,
+        9048
+      ],
+      "research": [
+        31,
+        1738,
+        1601
+      ]
+    },
+    "roots": {
+      "CommonCapacity": {
+        "Cli": [
+          0,
+          0,
+          0
+        ],
+        "production": [
+          13,
+          3842,
+          3383
+        ],
+        "research": [
+          8,
+          297,
+          279
+        ]
+      },
+      "CommonObserved": {
+        "Cli": [
+          0,
+          0,
+          0
+        ],
+        "production": [
+          13,
+          3842,
+          3383
+        ],
+        "research": [
+          6,
+          303,
+          282
+        ]
+      },
+      "OriginalMeaning": {
+        "Cli": [
+          0,
+          0,
+          0
+        ],
+        "production": [
+          36,
+          10168,
+          8981
+        ],
+        "research": [
+          18,
+          709,
+          660
+        ]
+      },
+      "OriginalWitness": {
+        "Cli": [
+          0,
+          0,
+          0
+        ],
+        "production": [
+          36,
+          10168,
+          8981
+        ],
+        "research": [
+          19,
+          763,
+          710
+        ]
+      },
+      "PathSequenceRecords": {
+        "Cli": [
+          0,
+          0,
+          0
+        ],
+        "production": [
+          37,
+          10239,
+          9048
+        ],
+        "research": [
+          29,
+          1629,
+          1500
+        ]
+      },
+      "RoleWitness": {
+        "Cli": [
+          0,
+          0,
+          0
+        ],
+        "production": [
+          34,
+          9789,
+          8660
+        ],
+        "research": [
+          16,
+          1093,
+          1000
+        ]
+      },
+      "SourceBoth": {
+        "Cli": [
+          0,
+          0,
+          0
+        ],
+        "production": [
+          37,
+          10239,
+          9048
+        ],
+        "research": [
+          36,
+          1950,
+          1799
+        ]
+      },
+      "StoredPathRole": {
+        "Cli": [
+          0,
+          0,
+          0
+        ],
+        "production": [
+          34,
+          9789,
+          8660
+        ],
+        "research": [
+          15,
+          1038,
+          949
+        ]
+      }
+    },
+    "transitive_pairs": 1168
+  }
+}

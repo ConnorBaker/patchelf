@@ -1,0 +1,14 @@
+{
+  "initial_B": {
+    "project_modules": 77,
+    "fresh": 27,
+    "unchanged": 50,
+    "first_failure": "Kernel checker could not locate the lean subprocess because the explicit SDK bin directory was missing from PATH.",
+    "recovery": "The same produced objects passed the six-root kernel replay with the SDK bin directory in PATH. All source and object facet hashes matched the initial inventory."
+  },
+  "final_B": {
+    "first_failure": "leanchecker could not enumerate OriginalMeaning when that reused root object was a symbolic link.",
+    "recovery": "Materialized verified parent artifacts as ordinary files. The final three changed upper modules rebuilt and all six kernel roots passed, including the reused OriginalMeaning root.",
+    "parents": "The first B build and the frozen 979 inputs. Every reused source and imported artifact facet was checked against the final B inventory."
+  }
+}
