@@ -1,0 +1,50 @@
+{
+  "scope": "Typed original IsValid + current sourceReady do not imply emitted IsValid. Synthetic nominal section alias; no ABI/native-loader claim.",
+  "baseline": {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+      "-DwarningAsError=true",
+      "--run",
+      "/tmp/patchelf-cache-original-validity/source/Inspect.lean",
+      "/tmp/patchelf-cache-original-validity/portable-replay/original.so"
+    ],
+    "stdout": "/tmp/patchelf-cache-original-validity/portable-replay/original.so: sourceReady PASS originalValid=true nextIsValid=true; strtabs=true; dyn=true; names=true\n",
+    "stderr": ""
+  },
+  "counter": {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+      "-DwarningAsError=true",
+      "--run",
+      "/tmp/patchelf-cache-original-validity/source/Inspect.lean",
+      "/tmp/patchelf-cache-original-validity/portable-replay/pool-alias.so"
+    ],
+    "stdout": "/tmp/patchelf-cache-original-validity/portable-replay/pool-alias.so: sourceReady PASS originalValid=true nextIsValid=false; strtabs=false; dyn=true; names=true\n",
+    "stderr": ""
+  },
+  "sourceFrames": {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+      "-DwarningAsError=true",
+      "--run",
+      "/tmp/patchelf-cache-original-validity/source/SourceFrames.lean",
+      "/tmp/patchelf-cache-original-validity/portable-replay/original.so",
+      "/tmp/patchelf-cache-original-validity/portable-replay/pool-alias.so"
+    ],
+    "stdout": "'Patchelf.Elf.ResolutionCache.Phases.typedPayloadFrames.read' depends on axioms: [propext, Classical.choice, Quot.sound]\n/tmp/patchelf-cache-original-validity/portable-replay/original.so: original typed payload frame=true\n/tmp/patchelf-cache-original-validity/portable-replay/pool-alias.so: original typed payload frame=false\n",
+    "stderr": ""
+  },
+  "sourceSHA": "36a0ece641ac6dbead2adb0c67937d71c3778aa5bfc2dc74d51f310f6906b7ff",
+  "counterSHA": "009604796892adf34b1eed987d00fda08ea9b648a42fd20cc858685ef1e17abc",
+  "emittedSHA": "c1edf57ee53b02c5b11907a019d9fa46c68c08914985253e5d61969564af57f7",
+  "lastByte": {
+    "position": 11012496,
+    "source": 0,
+    "emitted": 64
+  },
+  "pool": {
+    "section": 4,
+    "offset": 11010048,
+    "size": 2449
+  }
+}
