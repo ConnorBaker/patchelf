@@ -1,0 +1,41 @@
+{
+  "repository": "patchelf",
+  "observationUTC": "2026-11-20T18:07:53+00:00",
+  "worktrees": {
+    "before": 805,
+    "atObservation": 288,
+    "originalPathsDeregisteredAndPhysicallyAbsent": 517
+  },
+  "localBranches": {
+    "before": 225,
+    "atObservation": 120
+  },
+  "remoteTrackingRefs": 5,
+  "sharedVolume": {
+    "approxInitialAvailableGiB": 3.1,
+    "observedAvailableBytes": 604273881088,
+    "attribution": "Other jobs share the volume. This free-space change is not an attributed deletion total."
+  },
+  "auditedIndependentBatches": {
+    "archivedWorktrees": {
+      "ref": "archive/patchelf-tmp-clean-20261120",
+      "inventory": "removed.json",
+      "checkedAbsentAndReachable": 333,
+      "exclusiveAllocatedBytes": 45661057024
+    },
+    "archivedLocalBranches": {
+      "ref": "archive/patchelf-unchecked-research-20261120",
+      "inventory": "refs.json",
+      "checkedAbsentAndReachable": 71
+    },
+    "sdkDuplicates": {
+      "receipt": "~/.cache/patchelf-research/retired-experiments/sdk-dedup-20261120/receipt.json",
+      "extractedRemoved": 6,
+      "releaseArchivesRemoved": 5,
+      "existingIncomingLinksVerified": 10382,
+      "netBytes": 22274060288
+    }
+  },
+  "scope": "Point-in-time observation. These batches omit other independently removed source, suite and proof directories. Remaining worktrees include active borrows and trees with local changes under review.",
+  "incident": "During cleanup six linked Lean build artifacts disappeared from active import paths. Restored all six by exact digest and validated both import graphs. Include inbound links from tmpfs and disk in dependency checks."
+}
