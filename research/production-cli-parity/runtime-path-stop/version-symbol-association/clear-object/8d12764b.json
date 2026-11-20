@@ -1,0 +1,152 @@
+{
+  "editor": "1bce22c4d5e7ed72e59e8cc82ac6f450555e4c94a4df354e981285f5e2f4c8e9",
+  "cases": [
+    {
+      "source": "alias",
+      "input": "3e8511285b94f951c2a70793636e399148310daa4b08712b51b020a09e55f5b1",
+      "name": "api",
+      "before": [
+        35,
+        3
+      ],
+      "rc": 1,
+      "error": "patchelf: symbol version edit conflicts with an elected source read",
+      "unchanged": true,
+      "output": "88e130e892c16b9a4807b054a375f9d57f15693203ecf2e5bed38c66ef3266d5",
+      "after": null
+    },
+    {
+      "source": "alias",
+      "input": "3e8511285b94f951c2a70793636e399148310daa4b08712b51b020a09e55f5b1",
+      "name": "anchor",
+      "before": [
+        35,
+        3
+      ],
+      "rc": 0,
+      "error": "",
+      "unchanged": false,
+      "output": "70533876df67273385cf9a0822bc8aa0c47b81e3e7746a0f6456f172ccf2cefd",
+      "after": [
+        35,
+        3
+      ]
+    },
+    {
+      "source": "alias",
+      "input": "3e8511285b94f951c2a70793636e399148310daa4b08712b51b020a09e55f5b1",
+      "name": "absent",
+      "before": [
+        35,
+        3
+      ],
+      "rc": 0,
+      "error": "",
+      "unchanged": false,
+      "output": "3e8511285b94f951c2a70793636e399148310daa4b08712b51b020a09e55f5b1",
+      "after": [
+        35,
+        3
+      ]
+    },
+    {
+      "source": "adjacent",
+      "input": "a56016b1f6ec6fcd50c32815d169ec867aa6f011886e3b74fd0e89d8aacf81e4",
+      "name": "api",
+      "before": [
+        35,
+        1
+      ],
+      "rc": 0,
+      "error": "",
+      "unchanged": false,
+      "output": "99f9bec6b5bdc91b7d718ac65c2c9ff8348a2b32b1634fd27a1aea58df8053c4",
+      "after": [
+        35,
+        1
+      ]
+    },
+    {
+      "source": "adjacent",
+      "input": "a56016b1f6ec6fcd50c32815d169ec867aa6f011886e3b74fd0e89d8aacf81e4",
+      "name": "anchor",
+      "before": [
+        35,
+        1
+      ],
+      "rc": 0,
+      "error": "",
+      "unchanged": false,
+      "output": "01f731e6fc9499beda705f40f8b701ab7ca4ceb9dcc0479e7f7d024b22dbf62f",
+      "after": [
+        35,
+        1
+      ]
+    },
+    {
+      "source": "adjacent",
+      "input": "a56016b1f6ec6fcd50c32815d169ec867aa6f011886e3b74fd0e89d8aacf81e4",
+      "name": "absent",
+      "before": [
+        35,
+        1
+      ],
+      "rc": 0,
+      "error": "",
+      "unchanged": false,
+      "output": "a56016b1f6ec6fcd50c32815d169ec867aa6f011886e3b74fd0e89d8aacf81e4",
+      "after": [
+        35,
+        1
+      ]
+    },
+    {
+      "source": "runtime-only",
+      "input": "88e4434098ca261af2fbc842fc336f1808f9478d740f42b9ecc36b99d98b945f",
+      "name": "api",
+      "before": [
+        35,
+        3
+      ],
+      "rc": 1,
+      "error": "patchelf: initial object data changed",
+      "unchanged": true,
+      "output": "88e130e892c16b9a4807b054a375f9d57f15693203ecf2e5bed38c66ef3266d5",
+      "after": null
+    },
+    {
+      "source": "runtime-only",
+      "input": "88e4434098ca261af2fbc842fc336f1808f9478d740f42b9ecc36b99d98b945f",
+      "name": "anchor",
+      "before": [
+        35,
+        3
+      ],
+      "rc": 0,
+      "error": "",
+      "unchanged": false,
+      "output": "b0143540794b112ed779f94e32d7ac75b6f00d521ccff03059edd73e4a051156",
+      "after": [
+        35,
+        3
+      ]
+    },
+    {
+      "source": "runtime-only",
+      "input": "88e4434098ca261af2fbc842fc336f1808f9478d740f42b9ecc36b99d98b945f",
+      "name": "absent",
+      "before": [
+        35,
+        3
+      ],
+      "rc": 0,
+      "error": "",
+      "unchanged": false,
+      "output": "88e4434098ca261af2fbc842fc336f1808f9478d740f42b9ecc36b99d98b945f",
+      "after": [
+        35,
+        3
+      ]
+    }
+  ]
+}
