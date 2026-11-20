@@ -444,6 +444,16 @@
       "156e5751": {
         "entry": "production-cli-parity/interpreter-path/README.md",
         "scope": "Raw PT_INTERP candidate corrects exact FF vs U+FFFD pathname under actual native execve. Root reproduced both outputs. Individual implementation is not yet part of selected 5a."
+      },
+      "5dfb78bf": {
+        "source": "5dfb78bf446ad9af39fbd4bf287079a4358551de",
+        "binary": "994dbd18289414d727358fc4f0a424856b73848888d55f6941d02ffa358ea7c0",
+        "status": "candidate; 5a9d5f6e is integrated",
+        "compiler": "Root reproduced 5a→156→5df. Last build has 7 rebuilt, 95 inherited, 5403 compiler bindings.",
+        "suite": "production-cli-parity/needed-owner-integration/interpreter-needed-5dfb78bf.json.gz",
+        "controls": "Root confirmed both distinct native PT_INTERP filenames execute and all six two-name replacements match 5a. 65 passes and 9 skips across 74 original upstream checks, 78/0/1 repository; supplemental x86 passes for five literal scripts. Two earlier ARM/s390x raw remove-and-readd requests now succeed. MIPS-only mapped repair and x86 QEMU-user PHT placement fixes are separate candidates.",
+        "cost": "Against 5a twelve production Lean files change, net +26 physical (206 added, 180 removed). Gains include a 26-line reduction in ordinary path removal before adding interpreter and NEEDED coverage.",
+        "proof": "Original-source two-name replacement and four common public contract rebinds ongoing. The selected 5a endpoint remains auditable."
       }
     },
     "aarch_stored_meaning": {
@@ -1013,7 +1023,8 @@
     "cost": "107 tracked Lean files, 32024 physical/28849 nonblank. Normal CLI 90 project modules, 26258 physical/23518 nonblank. +1126 physical vs 136.",
     "scope": "Joined ordinary byte-valued foreign SONAME and NEEDED, AArch64 RUNPATH set/removal, borrowed-section and MIPS role readback. Root reran SONAME, three stored RUNPATH witnesses and six two-key NEEDED examples. The two-key source theorem uses the existing i386 family to discharge the MIPS guard; root rehashed all 61 sources/artifacts and 441 immediate compiler records and kernel-checked Public136 and PublicObjects.",
     "open": "New allocation and source profiles remain partial. Raw PT_INTERP operands still collapse to replacement UTF-8. On a non-PIE x86-64 LLD fixture QEMU-user gives the emitted file an inconsistent AT_PHDR; the older 136 writer also fails. Whole upstream parity, unrestricted loader validity and source concision remain open.",
-    "entry": "production-cli-parity/ordered-dynamic-strings/joined-soname-runpath/5a/README.md"
+    "entry": "production-cli-parity/ordered-dynamic-strings/joined-soname-runpath/5a/README.md",
+    "proof_entry": "production-cli-parity/needed-final-5a/README.md"
   },
   "nonempty_insertion_followup": {
     "base": "0a0c0a015ba5d1cdfd797ebbbd409b9116f1c768",
