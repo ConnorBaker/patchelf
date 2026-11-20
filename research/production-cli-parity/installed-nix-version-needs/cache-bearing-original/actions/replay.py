@@ -40,9 +40,12 @@ def build(name):
         assert sha(obj) == info["facets"][".olean"], name
     seen.add(name)
 
-for name in ("CachedActions", "NoteEditFrame", "OwnedRanges", "TrailerTransport", "OrdinaryCache"):
+for name in ("CachedActions", "NoteEditFrame", "OwnedRanges", "TrailerTransport", "OrdinaryCache", "CacheObjectCheck", "CacheOS"):
     build(name)
 if args.sources:
     assert len(args.sources) == 4, "supply original, raw request, known publication, stage destination"
     subprocess.run([args.lean.resolve(), "-DwarningAsError=true", "--run", "Reached.lean",
                     *(p.resolve() for p in args.sources)], cwd=here, env=env, check=True)
+
+    subprocess.run([args.lean.resolve(), "-DwarningAsError=true", "--run", "CachePackage.lean",
+                    *(p.resolve() for p in args.sources[:3])], cwd=here, env=env, check=True)
