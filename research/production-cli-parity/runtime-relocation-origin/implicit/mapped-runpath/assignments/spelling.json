@@ -1,0 +1,57 @@
+{
+  "editor": "4c24a5b73607ed98ba4a15ffeb841fc207f19dffc05fc2348d3b02b6f8a377e9",
+  "cases": {
+    "main-rp": {
+      "input": "92961e90f82726d91af1a11ed444da7b55a405b43f660a3efef04d81c585450e",
+      "goal": 29,
+      "before": [
+        35,
+        35
+      ],
+      "rc": 0,
+      "error": "",
+      "output": "76e1231f20710cc9115fc0639d1187c02b2cb0554ebdc13088a920c5866e3344",
+      "printed": "$ORIGIN/c",
+      "after": [
+        127,
+        88
+      ]
+    },
+    "main-run": {
+      "input": "5ec1afc41776fe37ff1c6012b32d97b6bef6f6c01e430cc2bd0e2227581d86b5",
+      "goal": 15,
+      "before": [
+        127,
+        88
+      ],
+      "rc": 0,
+      "error": "",
+      "output": "e6b9eccd92320cef766e1f02e8505c843c21c762102ae6b93d9f2327a1ae9acb",
+      "printed": "$ORIGIN/c",
+      "after": [
+        35,
+        35
+      ]
+    },
+    "shadow-rp": {
+      "input": "ed360def50afea6c400e6eb99d145fb2c1fc2fd0bac227b4da04843a1b1a4303",
+      "goal": 29,
+      "before": [
+        35,
+        35
+      ],
+      "rc": 1,
+      "error": "patchelf: runtime path overlaps retained data"
+    },
+    "shadow-run": {
+      "input": "965215602e5cfc217e8487de71e2a092044da247e20bace80fd31d3fed305e1b",
+      "goal": 15,
+      "before": [
+        127,
+        88
+      ],
+      "rc": 1,
+      "error": "patchelf: runtime path overlaps retained data"
+    }
+  }
+}
