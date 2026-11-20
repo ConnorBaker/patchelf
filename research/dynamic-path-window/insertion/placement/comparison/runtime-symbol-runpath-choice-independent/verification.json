@@ -1,0 +1,194 @@
+{
+  "parent": 389,
+  "reverse_rebuilt": [
+    "RunpathChoice",
+    "RunpathChoiceMain"
+  ],
+  "records": {
+    "RunpathChoice": {
+      "source_sha256": "0e1fd3c181b8d0959192a0541d3dcd35635733e510356ef41cd457efceea6839",
+      "artifact_sha256": "ba58aa5e6681ff8900db98956a164d8ad1c952beb999f4668673f13686ba9923",
+      "available": 387,
+      "transitive": 157,
+      "owned": 62,
+      "direct": [
+        "PoolSlotEffect",
+        "SingleSourceNewText"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "audit_log_sha256": "5f313613fb86e12dc000f7bc322fece31c64c395dddaf1a732d0d12a7d5c24f0"
+    },
+    "RunpathChoiceMain": {
+      "source_sha256": "0200439e6e2076509ad9c2592ffab8d36e0232797109048e73e20af5c0db076c",
+      "artifact_sha256": "208bc85739630d30bd253b3ea0019cf44ab1e0f6445c0be8344b891469c6a772",
+      "available": 388,
+      "transitive": 158,
+      "owned": 7,
+      "direct": [
+        "RunpathChoice"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "audit_log_sha256": "df97d48543fb814916c1f6f6f64fd335ab8703155cf8f728df7517387c9d8cef"
+    },
+    "SymbolDataFrame": {
+      "source_sha256": "fec657ec96cabf3aa36326168395a1953da68cb81bb6fc03aab48c79baa0d12d",
+      "artifact_sha256": "c92e42c5dd645197328f3489b5243bb908f620b822da7d3bc8932a1c2552e344",
+      "available": 389,
+      "transitive": 42,
+      "owned": 7,
+      "direct": [
+        "SelectedCellTextRetention"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "audit_log_sha256": "ee3518b12554b085b0ff4abe45a10649bedad399162244109193eb4fbca3f8b6"
+    },
+    "SymbolDataClear": {
+      "source_sha256": "66745941b799c993f68a3df059903e5fca23a5acb63e87dfa353c6e1e051b148",
+      "artifact_sha256": "c212634bfccda79dd6c0b5a5c744d21cf730bdbaf56d3fae059662ce2c6e3e77",
+      "available": 390,
+      "transitive": 43,
+      "owned": 6,
+      "direct": [
+        "SymbolDataFrame"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "audit_log_sha256": "30de3328baafc25610470b041c47f2ce3a3ed7141301a30cd6dc1b1f27022b53"
+    },
+    "RuntimeSymbolBindings": {
+      "source_sha256": "d924842c4b3cda0b78f3debef144fac1fb9484b0dc5ce6b0b918a94d9df1f589",
+      "artifact_sha256": "18b9fbc0740a4507f647358f95ea80aab215797edd41ec9faf8c8e65e890e8ac",
+      "available": 391,
+      "transitive": 159,
+      "owned": 45,
+      "direct": [
+        "RunpathChoice",
+        "SingleSourceFrame"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "audit_log_sha256": "0e71c1dd9b78d54fc24c0c2bc3e671a2c878132896e14a3505351818f087a384"
+    },
+    "RuntimeSymbolBranches": {
+      "source_sha256": "ae139fd3f08e0e867a7b907f546f73e09bef94ad6a90b27e8f6e565dcf98d466",
+      "artifact_sha256": "82548c8e657197cce57d16c47dc303a7118fe05e9c7ba3a29ceb63a9fa1fd6b8",
+      "available": 392,
+      "transitive": 160,
+      "owned": 16,
+      "direct": [
+        "RuntimeSymbolBindings"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "audit_log_sha256": "ec2a84dfdb134e1e31e0e505e880e7e3d85a554ce62055c287f1494d998afe20"
+    },
+    "SectionSymbolNames": {
+      "source_sha256": "18afebb8555bd720a90de345cf09432f5ba9cfc6856d264e81b16cf1506d1999",
+      "artifact_sha256": "80179720ac2ad06a24a0d1f34377751d9799a2566b48d8c23ea53443e22c764b",
+      "available": 393,
+      "transitive": 67,
+      "owned": 45,
+      "direct": [
+        "SymbolCells",
+        "SectionTableFrame"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "audit_log_sha256": "cf4ad9433e3859b0346f08ef09838f1670c61665d0116729eefc8bf71f56514f"
+    },
+    "RuntimeSymbolSelection": {
+      "source_sha256": "c5771f114d77d00463355ae0b6b9eb30460584ba1db318947f4399990e1ce4d4",
+      "artifact_sha256": "a5230813759bd09a63d2af37702bd0f96eea29ba31d1ecac35c73ab975111ed2",
+      "available": 394,
+      "transitive": 161,
+      "owned": 21,
+      "direct": [
+        "RuntimeSymbolBindings",
+        "SectionSymbolNames"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "audit_log_sha256": "1cafbf046e55a20b89f4507baaf7c5626b8db53e1d77b6ef802fce6387316d25"
+    },
+    "SymbolChoiceSource": {
+      "source_sha256": "336ec082d5ffaa979e50eff76f4e6b2b66106e954befa54741b780aae4df0d2d",
+      "artifact_sha256": "f58993216160c363a61fb55e0c3dd024ee7518ae08c1a0785a3c9040ba9d8b16",
+      "available": 395,
+      "transitive": 165,
+      "owned": 46,
+      "direct": [
+        "RuntimeSymbolSelection",
+        "SymbolDataClear"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "audit_log_sha256": "d626f038e2fd3882b631c514e116ac2d8a704bcf684b7e569bb59824e73b1016"
+    },
+    "SymbolChoiceStages": {
+      "source_sha256": "09c5dadba9ebf0c151240e532863cc0e7d3d46b76221f5142b74d99255fb5695",
+      "artifact_sha256": "cd54bc4953b9e1af9d4e52408eb076d255d2ff8bed3b0a14a0f0b16922490505",
+      "available": 396,
+      "transitive": 167,
+      "owned": 48,
+      "direct": [
+        "RuntimeSymbolBranches",
+        "SymbolChoiceSource"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "audit_log_sha256": "00dca1613d59b0d853c4ba9251711049606ecaf8a91a5e4ef49caa67ad4e51f6"
+    },
+    "SymbolRunpathMain": {
+      "source_sha256": "c762b3cfb4be12797d3db76aa546516495dce75ec370b75932a0ae391c5879bc",
+      "artifact_sha256": "16773a52d41ad53482496118467503e3ace35e042df19b785d28db3b7b8b2ba1",
+      "available": 397,
+      "transitive": 168,
+      "owned": 11,
+      "direct": [
+        "SymbolChoiceStages"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "audit_log_sha256": "5fc2b2f2178768b374184f40c400e786588e30ce4c0928a05cffc12a8e6eeefb"
+    }
+  },
+  "available": 4312,
+  "transitive": 1447,
+  "owned": 314
+}
