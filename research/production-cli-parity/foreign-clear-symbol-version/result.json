@@ -1,0 +1,76 @@
+{
+  "remote_heads_at": "2026-11-20 12:53 UTC",
+  "heads": {
+    "refs/heads/0.1-release": "90b987716a73550ea1ba9c53cb086cba5608f7c0",
+    "refs/heads/0.15-maintenance": "4b2ad301069d2ea9b3f7313cc3ab670c6f288f9e",
+    "refs/heads/0.16-maintenance": "87ccdb63d247ca07a24b996f1c390a62ab64a2fe",
+    "refs/heads/0.16-more-tests": "56badd72f8da571f3e5b66536cdc11ec524b6f22",
+    "refs/heads/0.17-maintenance": "04e83a298f82e38056c537ec3ec18532a5f78891",
+    "refs/heads/0.18-maintenance": "795253a97e3b4e01ee07a29c306dcdda0c226e0b",
+    "refs/heads/0.2-release": "6a35711bf9dd2a4af89182c1f1adcd5d558418d1",
+    "refs/heads/0.3-release": "ec178fae9f3d5ddcffb96d6c76961515fe597582",
+    "refs/heads/drop-i686-linux": "92adc411e8619737793a73412f5170247f6d97a7",
+    "refs/heads/flake-update2": "20aff21a045da2fd7ee7f926aabc1d39db95b04b",
+    "refs/heads/master": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "refs/heads/release-0.13": "1b4890a658e881e4f1d4b3c0a49577d8bae03075",
+    "refs/heads/staging": "519766900c63f3cf227c9a38fc7aa8a53fc4f90c",
+    "refs/heads/verneed_fix": "e1aa6d671c6e81172f7924b812ff8c8669e1a9e7"
+  },
+  "unstable_branch_advertised": false,
+  "official_suite_source": "ffeeac40dd7176963a99829b45953148cf7ad127",
+  "official_counts": {
+    "0": 65,
+    "77": 9
+  },
+  "local_counts": {
+    "PASS": 80,
+    "SKIP": 1
+  },
+  "skips": [
+    "verdef-relocate",
+    "set-rpath-rel-map",
+    "remove-rld-map-rel",
+    "large-page-dynamic",
+    "executable-header-rewrite",
+    "executable-page-growth",
+    "header-load-pht-growth",
+    "short-first-segment",
+    "strip-gap-rewrite"
+  ],
+  "test_search": {
+    "command": "git grep -n -e --clear-symbol-version 2b4b49d -- tests",
+    "exit": 0,
+    "output": "2b4b49d:tests/zsh-completion.sh:83:check_completed 'patchelf --clear-sy'                        'patchelf --clear-symbol-version '\n"
+  },
+  "operation_source": "f35d88cb",
+  "nominal_object_source": "f753df9c",
+  "tested_native_source": "22b56f395396c690f50208d414dcb0e66317be77",
+  "native_sha256": "b47c3efaca83dddddcfe18a6a6bf16decf0c23761d80fabc926a283865d0b8da",
+  "reference_sha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "commands": 84,
+  "loaded_clients": 12,
+  "whole_suite_rerun": false,
+  "counterexample": "22b can alter an independently declared or mapped OBJECT in a selected VERSYM word. f753 adds source nominal file supports; additional mapped-object wrapper is owned by structural_rows. Do not select 22b on this packet alone.",
+  "source_reverse": [
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Flags",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.RenameNames",
+    "Patchelf.Elf.ClassSymbolVersions",
+    "Patchelf.Main"
+  ],
+  "source_cost": {
+    "parent_main_modules": 103,
+    "parent_physical": 28860,
+    "operation_main_modules": 104,
+    "operation_physical": 28906,
+    "nominal_object_main_modules": 104,
+    "nominal_object_physical": 28915
+  },
+  "observations_sha256": "f26c6ae576187ae7736bd84e35c655f0b6da071894d45216db9b077130c3999b",
+  "development_failures": [
+    "First actual replay did not classify native split-linked existing PT_LOAD validation refusal; retained original failed corpus then reran from a new directory.",
+    "First six-module setup omitted newly transitive project import; corrected setup and all six actual reverse modules passed.",
+    "Interpreted Main failed missing native runFlags implementation; no public success inferred; actual22b native replay is separate."
+  ]
+}
