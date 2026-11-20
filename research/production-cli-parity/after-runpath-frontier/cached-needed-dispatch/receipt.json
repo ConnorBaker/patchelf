@@ -1,0 +1,35 @@
+{
+  "alias": "source accepted and drop produced bytes; parser rejected Patchelf.Elf.ParseError.badMagic",
+  "writer": "5812aec5a5bbcefe82e95e7c51d991b3d48db98e188448b90d8eb0e0cdbec9bd",
+  "cases": [
+    {
+      "case": "registered",
+      "src": "a24c374f360559c604844e5d72e301c90a8275bf97bf6236c8d1062e8f3237a7",
+      "public": "70471077dec41875b2cea934eaee4e120200d72d084ea18cb6c95ab80764e9f8",
+      "readback": [
+        "old data hole [68254,131072) output free=true equal=true",
+        "cache=27 bytes=84 source=133200 body=133200 dataHoles=1 sourcePrograms=0 invalidate=true",
+        "actual cache drop, stored writer, request, trailer, public bytes and validation agree"
+      ]
+    },
+    {
+      "case": "linked-and-stripped",
+      "src": "d59a775c3932cc52b4b685d0127eea5d2a156fbc3928a252466a941575c651bd",
+      "public": "7bae868aff6756e5a12e57cd92e6a59f1cbdf3ff239ef596936ffcb7a378a98a",
+      "readback": [
+        "cache=24 bytes=84 source=135728 body=135728 dataHoles=0 sourcePrograms=0 invalidate=true",
+        "actual cache drop, stored writer, request, trailer, public bytes and validation agree"
+      ]
+    }
+  ],
+  "strip-original": {
+    "returncode": 127,
+    "linker-warnings": [
+      "strip: strip-original: section .interp lma 0x238 adjusted to 0x2a8",
+      "strip: strip-original: section .note.ABI-tag lma 0x254 adjusted to 0x2c3",
+      "strip: strip-original: section .gnu.hash lma 0x278 adjusted to 0x2e3",
+      "strip: strip-original: section .dynsym lma 0x298 adjusted to 0x2ff"
+    ],
+    "runtime": "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!\n"
+  }
+}
