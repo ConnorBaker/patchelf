@@ -1,0 +1,75 @@
+{
+  "parent": "f6397988052ef05b5e5611fce0e4010a429f235a",
+  "source": "6a5791cc3765ce97744e6c51b8b48e3513097758",
+  "checkedTrackedInputs": 96,
+  "allLean": {
+    "f6397988052ef05b5e5611fce0e4010a429f235a": {
+      "files": 91,
+      "physical": 28559,
+      "nonblank": 25751
+    },
+    "6a5791cc3765ce97744e6c51b8b48e3513097758": {
+      "files": 91,
+      "physical": 28393,
+      "nonblank": 25575
+    }
+  },
+  "setups": 87,
+  "reverse": [
+    "Patchelf",
+    "Patchelf.CLI",
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Flags",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.PathSharing",
+    "Patchelf.Elf.ByteRoundtrip",
+    "Patchelf.Elf.Encoder",
+    "Patchelf.Elf.GrowEOF",
+    "Patchelf.Elf.GrowEOFDisjointOfBase",
+    "Patchelf.Elf.NeededReplacement",
+    "Patchelf.Elf.OpAdapterPreservation",
+    "Patchelf.Elf.OpToElfFactor",
+    "Patchelf.Elf.OpToElfFactorGrow",
+    "Patchelf.Elf.OpToElfFactorGrowDynstr",
+    "Patchelf.Elf.PoolGrowth",
+    "Patchelf.Elf.ProgramTablePlacement",
+    "Patchelf.Elf.ResolutionCache",
+    "Patchelf.Elf.ResolutionCacheIO",
+    "Patchelf.Elf.StackPlacement",
+    "Patchelf.Elf.Tactic.SpliceSimproc",
+    "Patchelf.Elf.Tactic.SpliceSimprocTest",
+    "Patchelf.Main"
+  ],
+  "extraSourceCallers": [
+    "AxiomCheck",
+    "tests.GrowEOFStale"
+  ],
+  "actualBindings": {
+    "parent": {
+      "project": 4383,
+      "reverseImporter": 3060,
+      "Cli": 48,
+      "unaffectedImporter": 1371
+    },
+    "successor": {
+      "project": 4383,
+      "reverseImporter": 3060,
+      "Cli": 48,
+      "unaffectedImporter": 1371
+    }
+  },
+  "exportedTypesUnchanged": 327,
+  "allOriginal": 420,
+  "allSuccessor": 458,
+  "removedPrivate": [],
+  "typeInventorySha256": [
+    "c5e7d8b72d535578e4a152106e535ae0df6af66d0dc523790f2952ace519ffe4",
+    "67b90d120668f6e3bf6421aa87d4ab656eda7a892a0ca21c8b0b768d5ee30f93"
+  ],
+  "generatedCChanged": [
+    "GrowEOF"
+  ],
+  "executableSha256": "ca34474b5bc005830a940f0a134d581befbb3e4fc772e7c6a1af70361c8401f0"
+}

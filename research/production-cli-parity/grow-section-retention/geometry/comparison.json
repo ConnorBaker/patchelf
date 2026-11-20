@@ -1,0 +1,43 @@
+{
+  "parent": "f6397988052ef05b5e5611fce0e4010a429f235a",
+  "modest": "aa08445bbf06a726608fe344a516ca97c5e837ae",
+  "selected": "6a5791cc3765ce97744e6c51b8b48e3513097758",
+  "leanFiles": {
+    "f6397988052ef05b5e5611fce0e4010a429f235a": {
+      "files": 91,
+      "physical": 28559,
+      "nonblank": 25751
+    },
+    "aa08445bbf06a726608fe344a516ca97c5e837ae": {
+      "files": 91,
+      "physical": 28531,
+      "nonblank": 25722
+    },
+    "6a5791cc3765ce97744e6c51b8b48e3513097758": {
+      "files": 91,
+      "physical": 28393,
+      "nonblank": 25575
+    }
+  },
+  "modestBuild": [
+    "\u2714 [18/20] Built Patchelf.Elf.GrowEOF (9.0s)",
+    "\u2714 [19/20] Built Patchelf.Elf.ProgramTablePlacement (2.6s)",
+    "\u2714 [20/20] Built Patchelf.Elf.Encoder (3.4s)",
+    "Build completed successfully (20 jobs)."
+  ],
+  "selectedBuild": "Build completed successfully (172 jobs).",
+  "sourceFixtureSha256": {
+    "/usr/bin/true": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+    "/usr/bin/apt": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01"
+  },
+  "normalCli": {
+    "reference": "../native.json",
+    "comparedOutputFiles": 11,
+    "scripts": {
+      "53-cli-set-rpath-bss-heavy.sh": "c64100d3cfec5d91b36945e6876f42fc94c8c9317ec4c87d603ff5eadb53b8d5",
+      "54-cli-set-rpath-relocate-pht.sh": "9c4989511a6580d3c346fa02722e1f52fa195d5366970e5da634f674eeb88699"
+    },
+    "actualOutputsMatch": true
+  },
+  "assemblerCountercontrol": "Draft1 log built unchanged old source when its generation failed; excluded. Draft2 compiled actual edits and failed the binder. Draft3 compiled and passed."
+}
