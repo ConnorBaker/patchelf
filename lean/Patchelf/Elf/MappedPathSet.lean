@@ -144,47 +144,54 @@ def check (src : ByteArray) (source : PathNameSource) (text : ByteArray) (force 
 /-- The finite source demand set reserves every occurrence of each elected
 retained spelling, including nonzero empty names. This is conservative when
 an equal unreferenced spelling exists elsewhere in the same pool. -/
-def spellingIndex (pool text : ByteArray) (names : List ByteArray) : Option Nat := Id.run do
+def spellingReads (pool : ByteArray) (names : List ByteArray) : List Span := Id.run do
   let mut reserved : List Span := [⟨0,1⟩]
   for name in names.eraseDups do
     let bytes := name.push 0
     for i in [:pool.size] do
-      if pool.extract i (i+bytes.size) == bytes then
-        reserved := ⟨i,bytes.size⟩::reserved
-  return (List.range (pool.size+1)).find? fun i =>
+      if pool.extract i (i+bytes.size) == bytes then reserved := ⟨i,bytes.size⟩::reserved
+  return reserved
+
+def spellingIndex (pool text : ByteArray) (names : List ByteArray) : Option Nat :=
+  let reserved := spellingReads pool names
+  (List.range (pool.size+1)).find? fun i =>
     i+text.size+1 ≤ pool.size && reserved.all (fun span =>
       !(Span.mk i (text.size+1)).overlaps span ||
       (List.range (text.size+1)).all (fun j =>
         !(span.pos ≤ i+j && i+j < span.pos+span.len) || pool[i+j]? == (text.push 0)[j]?))
 
+def supported (source : PathNameSource) : Bool :=
+  let role := fun (r : PathNameRole) => r.rows.all fun (tag,_) =>
+    (tag ≤ 37) || [0x6ffffef5,0x6ffffff9,0x6ffffffa,0x6ffffffb].contains tag ||
+    r.strings.any (fun string => string.1 == tag)
+  source.linked.all role && source.worlds.all (fun (_,rs) => rs.all role)
+
+def roleNames (source : PathNameSource) (r : PathNameRole) (paths : Bool) : List ByteArray :=
+  (source.symbols.toList.flatMap fun ns => ns.toList.filterMap id) ++
+  r.symbols.toList.flatMap (fun ns => ns.toList.filterMap id) ++
+  r.strings.toList.filterMap (fun (tag,name) => if !paths && pathTag tag then none else name)
+
+def bounded (source : PathNameSource) : Bool :=
+  let role := fun r : PathNameRole => r.pool.size ≤ 512 && (roleNames source r true).length ≤ 128
+  source.linked.all role && source.worlds.all (fun (_,rs) => rs.all role)
+
 /-- Reuse source pool space outside all elected string/name demands. -/
 def shortened (src : ByteArray) (source : PathNameSource) (text : ByteArray)
     (force : Bool) : Except String ByteArray := do
-  let supported := fun (r : PathNameRole) => r.rows.all fun (tag,_) =>
-    (tag ≤ 37) || [0x6ffffef5,0x6ffffff9,0x6ffffffa,0x6ffffffb].contains tag ||
-    r.strings.any (fun string => string.1 == tag)
-  need (source.linked.all supported && source.worlds.all (fun (_,rs) => rs.all supported))
-    "short spelling requires supported non-version consumers"
+  need (supported source && bounded source) "short spelling requires bounded supported non-version consumers"
   let v := source.view
   let mut words := []
-  let symbolNames := source.meaning.symbols.1.toList.flatMap fun names => names.toList.filterMap id
-  let strings := fun role : PathNameRole =>
-    symbolNames ++ role.symbols.toList.flatMap (fun ns => ns.toList.filterMap id) ++
-      role.strings.toList.filterMap (fun (tag,name) => if pathTag tag then none else name)
-  let bounded := fun r : PathNameRole => r.pool.size ≤ 512 && (strings r).length ≤ 128
-  need (source.linked.all bounded && source.worlds.all (fun (_,rs) => rs.all bounded))
-    "short spelling exceeds bounded source search"
   for (_,roles) in source.worlds do
     for role in roles do
       let addr ← dynamicValue role.rows 5 "ambiguous pool" "missing pool"
       let pool ← v.runtimeOrigin (some role.layers) src addr role.pool.size
-      let some index := spellingIndex role.pool text (strings role) | throw "no reusable runtime spelling"
+      let some index := spellingIndex role.pool text (roleNames source role false) | throw "no reusable runtime spelling"
       words := (⟨pool.pos+index,text.size+1⟩,text.push 0)::words
   for role in source.linked do
     for dyn in v.sections do
       if dyn.kind == 6 && dyn.file == role.extent then
         let some pool := v.sections[dyn.link]? | throw "invalid linked string pool"
-        let some index := spellingIndex role.pool text (strings role) | throw "no reusable linked spelling"
+        let some index := spellingIndex role.pool text (roleNames source role false) | throw "no reusable linked spelling"
         words := (⟨pool.file.pos+index,text.size+1⟩,text.push 0)::words
   need (!words.isEmpty) "no reusable spelling"
   let p ← prepare src source (if force then 15 else 29) false
@@ -192,20 +199,87 @@ def shortened (src : ByteArray) (source : PathNameSource) (text : ByteArray)
   let some fresh ← pathNameSource out | throw "missing rewritten roles"
   stored out fresh (if force then 15 else 29) text
 
+/-- Enumerate actual pool occurrences; coincident section coordinates never
+identify their numeric owners. Each elected pool is checked independently. -/
+def pools (src : ByteArray) (source : PathNameSource) : Except String (List (PathNameRole × Span)) := do
+  let v := source.view
+  let mut out := []
+  for role in source.linked do
+    for dyn in v.sections do
+      if dyn.kind == 6 && dyn.file == role.extent then
+        let some pool := v.sections[dyn.link]? | throw "invalid cleanup pool link"
+        if pool.file.bytes src == role.pool then out := (role,pool.file)::out
+  for (_,roles) in source.worlds do
+    for role in roles do
+      let addr ← dynamicValue role.rows 5 "ambiguous cleanup pool" "missing cleanup pool"
+      let area ← v.runtimeOrigin (some role.layers) src addr role.pool.size
+      need (area.bytes src == role.pool) "cleanup pool origin differs"
+      out := (role,area)::out
+  return out
+
+/-- Permission is sourced from the current file's independent table/payload
+reads and inclusive first-NUL support. Only designated old path bytes are scrubbed. -/
+def cleanup (original : ByteArray) (before : PathNameSource) (current : ByteArray) :
+    Except String ByteArray := do
+  let some target ← pathNameSource current | throw "missing cleanup roles"
+  if !(supported before && supported target && bounded before && bounded target) then return current
+  let p ← prepare current target 29 false
+  let mut reads := p.reads
+  for (role,area) in ← pools current target do
+    for span in spellingReads role.pool (roleNames target role true) do
+      reads := ⟨area.pos+span.pos,span.len⟩::reads
+  for role in target.linked do reads := role.extent::reads
+  for (_,roles) in target.worlds do
+    for role in roles do
+      for i in [:role.rows.size+1] do
+        reads := (← target.view.runtimeOrigin (some role.layers) current
+          (role.extent.pos+i*target.view.format.dynamic.size) target.view.format.dynamic.size)::reads
+  let mut words := []
+  for (role,area) in ← pools original before do
+    for (tag,index) in role.rows do
+      if !pathTag tag then continue
+      let some old := (StringTable.mk role.pool).lookup index | continue
+      let mut start := none
+      for i in [:old.size+1] do
+        let pos := area.pos+index+i
+        let clear := i < old.size && pos < current.size && current[pos]? == original[pos]? &&
+          !reads.any (fun r => r.pos ≤ pos && pos < r.pos+r.len)
+        if clear then start := some (start.getD pos)
+        else if let some lo := start then
+          let span := Span.mk lo (pos-lo)
+          let bytes := rewritePathRange (span.bytes current) 0 span.len
+            (ByteArray.mk (Array.replicate (span.len+1) 0))
+          words := (span,bytes)::words
+          start := none
+  DynamicRows.write current words reads
+
+def finish (src : ByteArray) (source : PathNameSource) (text : ByteArray) (force : Bool)
+    (candidate : ByteArray) : Except String ByteArray := do
+  let out := (cleanup src source candidate).toOption.getD candidate
+  check src source text force out
+
 /-- The old ordinary implementation remains a candidate; it cannot discharge its
 own retained-observation obligation merely by producing bytes. -/
 def chooseSet (src : ByteArray) (source : Option PathNameSource) (text : ByteArray)
     (force : Bool) (ordinary : Except String ByteArray) : Except String ByteArray := do
   let some source := source | ordinary
   if let .ok same := check src source text force src then return same
-  let selected := stored src source (if force then 15 else 29) text >>=
-    check src source text force
-  match selected with
+  match ordinary >>= finish src source text force with
   | .ok out => return out
   | .error _ =>
-    match ordinary >>= check src source text force with
-    | .ok accepted => return accepted
-    | .error _ =>
-      shortened src source text force >>= check src source text force
+    match stored src source (if force then 15 else 29) text >>= finish src source text force with
+    | .ok out => return out
+    | .error _ => shortened src source text force >>= finish src source text force
+
+/-- Counted bytes after the first NUL remain a storage request, not part of the
+C-string observation. Only the ordinary full-payload realization is eligible. -/
+def chooseRawSet (src : ByteArray) (source : Option PathNameSource) (raw : ByteArray)
+    (force : Bool) (ordinary : Except String ByteArray) : Except String ByteArray :=
+  if raw.data.contains 0 then
+    let visible := raw.extract 0 (raw.data.findIdx (· == 0))
+    match source with
+    | none => ordinary
+    | some source => ordinary >>= check src source visible force
+  else chooseSet src source raw force ordinary
 
 end Patchelf.Elf.ClassView.MappedPathSet
