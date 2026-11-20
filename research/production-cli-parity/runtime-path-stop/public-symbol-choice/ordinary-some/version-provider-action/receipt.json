@@ -1,0 +1,344 @@
+[
+  {
+    "case": "front",
+    "editor": "prior",
+    "status": 0,
+    "stderr": "",
+    "provider": "libnextx.so",
+    "guest": [
+      0,
+      "88"
+    ],
+    "sentinel": false,
+    "expected": 88,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "front",
+    "editor": "guard",
+    "status": 1,
+    "stderr": "patchelf: retained version requirements changed\n",
+    "provider": null,
+    "guest": null,
+    "sentinel": true,
+    "expected": 88,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "front",
+    "editor": "updated",
+    "status": 0,
+    "stderr": "",
+    "provider": "libnextx.so",
+    "guest": [
+      0,
+      "88"
+    ],
+    "sentinel": false,
+    "expected": 88,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "back",
+    "editor": "prior",
+    "status": 0,
+    "stderr": "",
+    "provider": "libnextx.so",
+    "guest": [
+      0,
+      "88"
+    ],
+    "sentinel": false,
+    "expected": 88,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "back",
+    "editor": "guard",
+    "status": 1,
+    "stderr": "patchelf: retained version requirements changed\n",
+    "provider": null,
+    "guest": null,
+    "sentinel": true,
+    "expected": 88,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "back",
+    "editor": "updated",
+    "status": 0,
+    "stderr": "",
+    "provider": "libnextx.so",
+    "guest": [
+      0,
+      "88"
+    ],
+    "sentinel": false,
+    "expected": 88,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "chain",
+    "editor": "prior",
+    "status": 0,
+    "stderr": "",
+    "provider": "libnextx.so",
+    "guest": [
+      0,
+      "88"
+    ],
+    "sentinel": false,
+    "expected": 88,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "chain",
+    "editor": "guard",
+    "status": 1,
+    "stderr": "patchelf: retained version requirements changed\n",
+    "provider": null,
+    "guest": null,
+    "sentinel": true,
+    "expected": 88,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "chain",
+    "editor": "updated",
+    "status": 0,
+    "stderr": "",
+    "provider": "libnextx.so",
+    "guest": [
+      0,
+      "88"
+    ],
+    "sentinel": false,
+    "expected": 88,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "cycle",
+    "editor": "prior",
+    "status": 0,
+    "stderr": "",
+    "provider": "libnextx.so",
+    "guest": [
+      0,
+      "88"
+    ],
+    "sentinel": false,
+    "expected": 88,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "cycle",
+    "editor": "guard",
+    "status": 1,
+    "stderr": "patchelf: retained version requirements changed\n",
+    "provider": null,
+    "guest": null,
+    "sentinel": true,
+    "expected": 88,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "cycle",
+    "editor": "updated",
+    "status": 0,
+    "stderr": "",
+    "provider": "libnextx.so",
+    "guest": [
+      0,
+      "88"
+    ],
+    "sentinel": false,
+    "expected": 88,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "override",
+    "editor": "prior",
+    "status": 0,
+    "stderr": "",
+    "provider": "libthird.so",
+    "guest": [
+      0,
+      "99"
+    ],
+    "sentinel": false,
+    "expected": 99,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "override",
+    "editor": "guard",
+    "status": 1,
+    "stderr": "patchelf: retained version requirements changed\n",
+    "provider": null,
+    "guest": null,
+    "sentinel": true,
+    "expected": 99,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "override",
+    "editor": "updated",
+    "status": 0,
+    "stderr": "",
+    "provider": "libthird.so",
+    "guest": [
+      0,
+      "99"
+    ],
+    "sentinel": false,
+    "expected": 99,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "missing",
+    "editor": "prior",
+    "status": 0,
+    "stderr": "",
+    "provider": "libhiapi.so",
+    "guest": [
+      0,
+      "73"
+    ],
+    "sentinel": false,
+    "expected": 73,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "missing",
+    "editor": "guard",
+    "status": 0,
+    "stderr": "",
+    "provider": "libhiapi.so",
+    "guest": [
+      0,
+      "73"
+    ],
+    "sentinel": false,
+    "expected": 73,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "missing",
+    "editor": "updated",
+    "status": 0,
+    "stderr": "",
+    "provider": "libhiapi.so",
+    "guest": [
+      0,
+      "73"
+    ],
+    "sentinel": false,
+    "expected": 73,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "same",
+    "editor": "prior",
+    "status": 0,
+    "stderr": "",
+    "provider": "libhiapi.so",
+    "guest": [
+      0,
+      "73"
+    ],
+    "sentinel": false,
+    "expected": 73,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "same",
+    "editor": "guard",
+    "status": 0,
+    "stderr": "",
+    "provider": "libhiapi.so",
+    "guest": [
+      0,
+      "73"
+    ],
+    "sentinel": false,
+    "expected": 73,
+    "source": [
+      0,
+      "35"
+    ]
+  },
+  {
+    "case": "same",
+    "editor": "updated",
+    "status": 0,
+    "stderr": "",
+    "provider": "libhiapi.so",
+    "guest": [
+      0,
+      "73"
+    ],
+    "sentinel": false,
+    "expected": 73,
+    "source": [
+      0,
+      "35"
+    ]
+  }
+]
