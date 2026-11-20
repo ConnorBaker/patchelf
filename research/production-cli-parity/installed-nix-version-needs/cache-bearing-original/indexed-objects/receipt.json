@@ -1,0 +1,130 @@
+{
+  "product": "f8fa943310f877a8752c96dbe7a520b27d9ce32e",
+  "cache_sources_base": "0586625daa6b1fee504ef8106722b5eff5bdab22",
+  "kernel": "leanchecker CacheObjectFinish exit 0",
+  "roots": {
+    "CacheObjectMemory": {
+      "source": "0f0b4de087a13c00609680e411e7f94f8e87d575cf5c57bd940dfbec85a24b6c",
+      "olean": "b33a39dc58ef62015ab3404dc6a4ac538133ab913bc4d80907de1f6ea60f032f",
+      "physical": 82,
+      "nonblank": 72,
+      "audit": ""
+    },
+    "CacheObjectTables": {
+      "source": "e08d8ce7bec8ecf6176566b58589f2b78773dc7fa98e2250580728561f22c8f5",
+      "olean": "936e026fb921657350680628b0eaae76eef5ac408e4b12d5bea6233bd513a999",
+      "physical": 81,
+      "nonblank": 74,
+      "audit": ""
+    },
+    "CacheObjectAcquire": {
+      "source": "2902f40b0ce689c5a2fe21ca039adeb00732a92bd9116b352094c9c38061ac91",
+      "olean": "81eb397ee565ac0618d77cba138557c6f4a70bdb149f03640ebc78902b2964eb",
+      "physical": 58,
+      "nonblank": 52,
+      "audit": ""
+    },
+    "CacheObjectRoles": {
+      "source": "c7c1a7932b2ef3f6799975f27d04bf2e9e8867895aa16439062691251b71e3f2",
+      "olean": "0c5f58fd072ce7608dc40ee9a95de302bc163fba3ca5fcb98337f1745eee56e6",
+      "physical": 72,
+      "nonblank": 67,
+      "audit": ""
+    },
+    "CacheObjectWorlds": {
+      "source": "e9753c1811380db71367c62f5ba3221094df3504550b78393cf2d4ae1b4218f8",
+      "olean": "0cd3c78b033b381ac10d4c9ee2f6bac3a9896735d71deec712bf31ff3e120303",
+      "physical": 57,
+      "nonblank": 52,
+      "audit": ""
+    },
+    "CacheIndexedObjects": {
+      "source": "5562b90356863ffa74818dbf47ffd74e77b67d49a31114c5244bc75b1bcaff14",
+      "olean": "72579769687e28d7fbffcc446809e77267c3601d1981739cab01eb76fdb05413",
+      "physical": 87,
+      "nonblank": 83,
+      "audit": "'CacheObject.SourcePlan.result' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    "CacheObjectFinish": {
+      "source": "0ff4083f7deb9d8dd94060cbd8a74779fc8bfba02c5008159229ef9bc3749753",
+      "olean": "ac8887d326cb4c8ab37cd03e4463eb291f7793a470a3c53116a7e942ea1a0a76",
+      "physical": 24,
+      "nonblank": 22,
+      "audit": "'CacheObject.SourcePlan.finish' depends on axioms: [propext, Classical.choice, Quot.sound]\n'CacheObject.shift_checker' does not depend on any axioms"
+    }
+  },
+  "fixtures": {
+    "cli": {
+      "original_sha256": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "out_sha256": "e7ebbbc0c46167f1c5ad1ae04d55eb006973c1b941ee9fbceeab94d2b2438293",
+      "altered_sha256": "a7e732aecfd2640181de3acef349f1d367aa3d3da54ff96086f251d123b47899",
+      "pick": {
+        "file": "cli",
+        "size": 1,
+        "table": 41,
+        "symbol": 1637,
+        "pos": 1576406,
+        "name": "_ZZN5boost13re_detail_60019basic_regex_creatorIcNS_12regex_traitsIcNS_16cpp_regex_traitsIcEEEEEC1EPNS0_10regex_dataIcS5_EEE1s"
+      },
+      "sourceReady_controls": {
+        "plain": "source passed: note=38 objects=2281 worlds=5 byte=115",
+        "equal": "source passed: note=38 objects=2281 worlds=5 byte=115",
+        "changed": "source refused: unlicensed original version read"
+      },
+      "output_check": "linked=2281,2281 unequalTableOrdinals=915 rawMeaningsEqual=false publicObjectCheck=Except.ok () worldCount=5",
+      "altered_check": "linked=2281,2281 unequalTableOrdinals=915 rawMeaningsEqual=false publicObjectCheck=Except.error \"initial object data changed\" worldCount=5",
+      "source_roles": [
+        "declared=2281 metadata=46/63",
+        "symbols=2713 declared=2281 mapped=950",
+        "symbols=2713 declared=2281 mapped=950",
+        "symbols=2713 declared=2281 mapped=950",
+        "symbols=2713 declared=2281 mapped=950",
+        "symbols=2713 declared=2281 mapped=950",
+        "symbols=2713 declared=2281 mapped=950",
+        "symbols=2713 declared=2281 mapped=950",
+        "symbols=2713 declared=2281 mapped=950",
+        "symbols=2713 declared=2281 mapped=950",
+        "symbols=2713 declared=2281 mapped=950"
+      ]
+    },
+    "lib": {
+      "original_sha256": "36a0ece641ac6dbead2adb0c67937d71c3778aa5bfc2dc74d51f310f6906b7ff",
+      "out_sha256": "c19fc4a5ed487939b88b968794f7cf3121106b0484eddba1aeb53e487c8e5df3",
+      "altered_sha256": "4d83f30f5ce3f4cacd115a15b317a603f04d00f20d39e4fb7001f791bc96378c",
+      "pick": {
+        "file": "lib",
+        "size": 1,
+        "table": 39,
+        "symbol": 1060,
+        "pos": 1810093,
+        "name": "_ZNSt8__detail11__synth3wayE"
+      },
+      "sourceReady_controls": {
+        "plain": "source passed: note=38 objects=2980 worlds=5 byte=0",
+        "equal": "source passed: note=38 objects=2980 worlds=5 byte=0",
+        "changed": "source refused: unlicensed original version read"
+      },
+      "output_check": "linked=2980,2980 unequalTableOrdinals=1257 rawMeaningsEqual=false publicObjectCheck=Except.ok () worldCount=5",
+      "altered_check": "linked=2980,2980 unequalTableOrdinals=1257 rawMeaningsEqual=false publicObjectCheck=Except.error \"initial object data changed\" worldCount=5",
+      "source_roles": [
+        "declared=2980 metadata=40/55",
+        "symbols=4550 declared=2980 mapped=1330",
+        "symbols=4550 declared=2980 mapped=1330",
+        "symbols=4550 declared=2980 mapped=1330",
+        "symbols=4550 declared=2980 mapped=1330",
+        "symbols=4550 declared=2980 mapped=1330",
+        "symbols=4550 declared=2980 mapped=1330",
+        "symbols=4550 declared=2980 mapped=1330",
+        "symbols=4550 declared=2980 mapped=1330",
+        "symbols=4550 declared=2980 mapped=1330",
+        "symbols=4550 declared=2980 mapped=1330"
+      ]
+    }
+  },
+  "consumer_cone": {
+    "modules": 67,
+    "physical": 19379,
+    "nonblank": 17451,
+    "direct_edges": 128
+  }
+}
