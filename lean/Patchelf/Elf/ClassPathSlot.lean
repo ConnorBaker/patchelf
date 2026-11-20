@@ -72,6 +72,51 @@ def mirrorPath (v : View) (source ordinary text pool : ByteArray) (rows : Array 
   retainRuntimeRelocations source out
   return out
 
+/-- The same physical DYNAMIC word may feed several pools. Distinct words
+can independently choose different indices for the same requested spelling. -/
+structure PathIndex where
+  field : Span
+  pool : StringTable
+  old : Nat
+
+def storedPathIndices (v : View) (src text : ByteArray) (tag : Nat) (dyn : Section)
+    (linked : PathIndex) (layers : List LoadPages) (origins : List Nat) :
+    Except String (Option (ByteArray × Nat)) := do
+  let f := v.format
+  let mut sites := #[linked]
+  for origin in origins do
+    let (base,rows) ← v.mappedDynamic src layers origin
+    let (_,pool) ← v.mappedPool src layers rows
+    let i ← uniqueIndex rows (fun (k,_) => k == 15 || k == 29) "runtime search path"
+    let some (k,old) := rows[i]? | throw "missing runtime path row"
+    need (k == tag) "runtime path mode differs"
+    let cell := f.dynamic.locate .value (base+i*f.dynamic.size)
+    let field ← v.runtimeOrigin (some layers) src cell.pos cell.len
+    sites := sites.push ⟨field,⟨pool⟩,old⟩
+  let mut words : StoredNeeded.Words := []
+  let mut linkedIndex := linked.old
+  for site in sites do
+    let s := site.field
+    let shared := sites.filter (·.field == s)
+    let fits := fun i => shared.all fun r => (StoredNeeded.Site.mk false s r.pool r.pool).matchesWindows i (text,text)
+    let idx ← if fits site.old then pure site.old else
+      match (0...(min site.pool.bytes.size (256^s.len))).iter.find? fits with
+      | some idx => pure idx
+      | none => return none
+    if s == linked.field then linkedIndex := idx
+    if site.old != idx then
+      need (!s.overlaps v.ehdr && !s.overlaps v.pht && !s.overlaps v.sht &&
+        origins.all (fun p => !s.overlaps ⟨p,v.pht.len⟩) &&
+        v.sections.all (fun sec => (s == linked.field && sec == dyn) || sec.kind == 8 || !s.overlaps sec.file) &&
+        v.segments.all (fun p => p.kind == 1 || p.kind == 0x6474e552 || !s.overlaps p.file ||
+          (s == linked.field && p.kind == 2 && p.file.pos == dyn.file.pos && s.pos+s.len ≤ p.file.pos+p.file.len)))
+        "path index overlaps retained data"
+    words := (s,StoredNeeded.encode f s.len idx)::words
+  need (decide (StoredNeeded.Licensed src words [])) "incompatible shared path-index bytes"
+  let out := StoredNeeded.emit src words
+  retainRuntimeRelocations src out
+  return some (out,linkedIndex)
+
 /-- The fitting replacement profile checks every physical DYNAMIC string owner
     and every linked symbol name. Unknown linked users
     require the allocating writer or another interpretation of their references. -/
@@ -92,13 +137,14 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
   let start := row i .value
   let strings := pool.file.bytes input
   let some old := (StringTable.mk strings).lookup start | throw "invalid original path"
-  if old == text && oldTag == tag then return input
+  if old == text && oldTag == tag && (agreeI386Strings input).isOk then return input
   need (oldTag == tag) "path-tag conversion requires the dynamic table writer"
   need (!(v.section input ".note.nixos.ldcache").isOk) "cache invalidation required"
   need (dyn.link == ds && ds != v.names && (← v.backing input pool.addr pool.file.len) == pool.file)
     "string pool ownership differs"
   let refs ← v.dynamicStrings input
-  need ((← runtimeStrings v input) == refs) "source dynamic meanings differ"
+  if (v.i386Pages input).isSome then agreeI386RetainedStrings input
+  else need ((← runtimeStrings v input) == refs) "source dynamic meanings differ"
   need (start > 0 && text.size ≤ old.size) "path replacement requires allocation"
   let stop := start+old.size
   let lo := occurrenceStart strings start
@@ -146,18 +192,16 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
     let origins ← if layers.isEmpty then pure [] else v.i386ProgramOrigins input layers
     let visible ← requestedCString ordinary window.pos text
     let expected := refs.map fun (key,val) => (key,if key == oldTag then visible else val)
-    if kept.all id && (runtimeStrings v ordinary).toOption == some expected then pure (ordinary,window.pos) else
+    let ordinaryOk := kept.all id && (runtimeStrings v ordinary).toOption == some expected
+    if ordinaryOk && (runtimeStrings v input).toOption == some refs then pure (ordinary,window.pos) else
       -- A path occurrence can itself be a loader's implicit addend. A stored
       -- spelling, including a suffix, realizes the request by changing only
       -- the selected DYNAMIC index and leaving the live old bytes intact.
       let base := dyn.file.pos+i*physical.size
       let word := physical.locate .value base
-      let runtimePool ← match origins with
-        | [] => pure strings
-        | origin::_ => pure (← v.mappedStringTable input layers origin).2.2
-      let site : StoredNeeded.Site := ⟨false,word,⟨runtimePool⟩,⟨strings⟩⟩
-      let some off := site.choose (text,text) | do
-        if kept.all id && !origins.isEmpty then
+      let some (out,off) ← storedPathIndices v input text tag dyn ⟨word,⟨strings⟩,start⟩ layers origins | do
+        if ordinaryOk then pure (ordinary,window.pos)
+        else if kept.all id && !origins.isEmpty then
           let alt ← mirrorPath v input ordinary text strings active window start layers origins
           pure (alt,window.pos)
         else
@@ -169,15 +213,7 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
           if let some before := defs then
             need (before.retained (← checked.versionDefinitions alt)) "version-definition readback differs"
           return alt
-      let some pt := v.segments.find? (·.kind == 2) | throw "missing DYNAMIC segment"
-      need (pt.file.pos == dyn.file.pos && word.pos+word.len ≤ pt.file.pos+pt.file.len &&
-        !word.overlaps v.ehdr && !word.overlaps v.pht && !word.overlaps v.sht &&
-        v.sections.all (fun sec => sec == dyn || sec.kind == 8 || !word.overlaps sec.file) &&
-        v.segments.all (fun seg => seg == pt || seg.kind == 1 || seg.kind == 0x6474e552 ||
-          !word.overlaps seg.file)) "path index overlaps retained data"
-      let alternate ← f.put input physical base .value off
-      retainRuntimeRelocations input alternate
-      pure (alternate,pool.file.pos+off)
+      pure (out,pool.file.pos+off)
     else pure (ordinary,window.pos)
   let target ← view out
   let value ← requestedCString out pos text

@@ -158,20 +158,29 @@ def View.i386ProgramOrigins (v : View) (bs : ByteArray) (layers : List LoadPages
 
 /-- Each PHT independently elects the DYNAMIC address and its string pool.
 The original LOADs, including later page shadows, supply the runtime bytes. -/
-def View.mappedStringTable (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) :
-    Except String (Array (Nat × Nat) × Nat × ByteArray) := do
+def View.mappedDynamic (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) :
+    Except String (Nat × Array (Nat × Nat)) := do
   let f := v.format
   let prog := fun i => f.field bs f.program (origin+i*f.program.size)
   let #[i] := (Array.range v.segments.size).filter (fun i => prog i .kind == 2)
     | throw "expected one runtime DYNAMIC"
-  let rows ← v.activeRuntimeRows bs (prog i .address) (prog i .fileSize) (some layers)
+  let addr := prog i .address
+  return (addr,← v.activeRuntimeRows bs addr (prog i .fileSize) (some layers))
+
+def View.mappedPool (v : View) (bs : ByteArray) (layers : List LoadPages) (rows : Array (Nat × Nat)) :
+    Except String (Nat × ByteArray) := do
   let coord := fun (tag : Nat) => do
     let ix ← uniqueIndex rows (fun (k,_) => k == tag) "runtime string-table coordinate"
     let some (_,val) := rows[ix]? | throw "missing tag"
     pure val
   let addr ← coord 5
   let pool ← v.runtimeBytes (some layers) bs addr (← coord 10)
-  return (rows,addr,pool)
+  return (addr,pool)
+
+def View.mappedStringTable (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) :
+    Except String (Array (Nat × Nat) × Nat × ByteArray) := do
+  let (_,rows) ← v.mappedDynamic bs layers origin
+  return (rows,← v.mappedPool bs layers rows)
 
 def runtimeStrings (v : View) (bs : ByteArray) : Except String (Array (Nat × ByteArray)) := do
   if let some layers := v.i386Pages bs then
@@ -195,11 +204,22 @@ def runtimeStrings (v : View) (bs : ByteArray) : Except String (Array (Nat × By
   refStrings (pool.bytes bs) rows
 
 /-- A path edit has both a linked-section consumer and runtime consumers. -/
-def agreeI386Strings (bs : ByteArray) : Except String Unit := do
+def agreeI386Projection (bs : ByteArray) (project : Array (Nat × ByteArray) → Array (Nat × ByteArray)) :
+    Except String Unit := do
   if bs[4]? != some 1 || bs[5]? != some 1 then return
   let v ← view bs
-  if (v.i386Pages bs).isSome then
-    need ((← v.dynamicStrings bs) == (← runtimeStrings v bs)) "section and mapped dynamic strings differ"
+  let some layers := v.i386Pages bs | return
+  let linked := project (← v.dynamicStrings bs)
+  for origin in ← v.i386ProgramOrigins bs layers do
+    let (rows,_,pool) ← v.mappedStringTable bs layers origin
+    need (project (← refStrings pool rows) == linked) "section and mapped dynamic strings differ"
+
+def agreeI386Strings (bs : ByteArray) := agreeI386Projection bs id
+
+/-- Set and remove forget the prior paths. The source retains the ordered
+reference meanings for other enrolled dynamic tags. -/
+def agreeI386RetainedStrings (bs : ByteArray) := agreeI386Projection bs fun rows =>
+  rows.filter fun (k,_) => k != 15 && k != 29
 
 /-- Elect DYNAMIC through the program's virtual mapping. Its file-offset
 column or an SHT name can designate different bytes. Addresses are resources
