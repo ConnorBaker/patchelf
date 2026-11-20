@@ -1,0 +1,89 @@
+{
+  "libc": [
+    "glibc",
+    "2.39"
+  ],
+  "machine": "aarch64",
+  "addend": 8,
+  "jump_row": {
+    "offset": 1440,
+    "site": 131088,
+    "code": 1026,
+    "ordinal": 6,
+    "addend": 0,
+    "name": [
+      6,
+      "63686f73656e"
+    ]
+  },
+  "unused_row": {
+    "offset": 1272,
+    "site": 131136,
+    "code": 1027,
+    "ordinal": 0,
+    "addend": 131128,
+    "name": [
+      0,
+      null
+    ]
+  },
+  "count": 5,
+  "results": [
+    {
+      "name": "native",
+      "sha256": "8e86ba5987899f426ee2ddd6824b4bc4a374834345c99309e03ca3b4a51a101c",
+      "bind_now": false,
+      "exit": 8,
+      "stderr": ""
+    },
+    {
+      "name": "addend",
+      "sha256": "7a752c208e37952a51d156784a8326a7555f10f0db3f397c227285aa393b1b0b",
+      "bind_now": false,
+      "exit": 8,
+      "stderr": ""
+    },
+    {
+      "name": "native",
+      "sha256": "8e86ba5987899f426ee2ddd6824b4bc4a374834345c99309e03ca3b4a51a101c",
+      "bind_now": true,
+      "exit": 8,
+      "stderr": ""
+    },
+    {
+      "name": "addend",
+      "sha256": "7a752c208e37952a51d156784a8326a7555f10f0db3f397c227285aa393b1b0b",
+      "bind_now": true,
+      "exit": 14,
+      "stderr": ""
+    },
+    {
+      "name": "none-0-counted-True",
+      "sha256": "eb903128804391fb278f7166b1c44247ab57d4ec2b72f5cc234cf975fa3ffdd1",
+      "bind_now": true,
+      "exit": 8,
+      "stderr": ""
+    },
+    {
+      "name": "none-256-counted-True",
+      "sha256": "4a0206fa10db0b5cc5a326668ffe88c32cf54aa0e3a41c60cf4779561d7c08d0",
+      "bind_now": true,
+      "exit": 8,
+      "stderr": ""
+    },
+    {
+      "name": "none-0-counted-False",
+      "sha256": "26254c9ee6261923df5a18de285626e1be176032b81e3199256ace20ac1424e6",
+      "bind_now": true,
+      "exit": 8,
+      "stderr": ""
+    },
+    {
+      "name": "none-256-counted-False",
+      "sha256": "3ef3e006b64f667b9864dca66d4e1c0c2a604acd53bc386ded042abad3650ee3",
+      "bind_now": true,
+      "exit": 127,
+      "stderr": "none-256-counted-False: error while loading shared libraries: unexpected reloc type 0x00000100\n"
+    }
+  ]
+}

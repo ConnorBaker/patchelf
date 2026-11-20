@@ -1,0 +1,84 @@
+{
+  "EagerVersym": {
+    "source_sha256": "92f5d1968f90d7bd90f88815ff29a761f1159b272aad82fcc89733508a958750",
+    "artifact_sha256": "734163204ed03e0b3df7c06fcb1c2a0d389ac6b2a562351d5a54af5130d6650f",
+    "owned": 10,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "actual_transitive": {
+      "DependentDescription": "318a1f41eafb6e0bf4e33f82f0cab253a2839bcf0e09f05cac808e30c120c36f",
+      "ElfFoundation": "69d55d6dd4213972fb2a885a137cf12a4af2cf35a0080dc6fdd508f1c16ea719",
+      "Field": "97b11f786cdc98f95af11f463915c298b9b474a72a07ed724af8feda8a767b38",
+      "Format": "081eb5d3858bf0947f6a44f423bc292065d324d9edd830094ba276eb36843075",
+      "GrowthCString": "a8edfe5e3c97d389e2205a0d3813a1dffaae02efd06b2a5461ea10355c7c2597",
+      "GrowthRead": "8cdc628032f70a8c0221be45e263da7237d7c113f82a1fdb9e5dbb3022a53a72",
+      "GrowthReadLaws": "354b4e938c15bb03802ed35c6f287baf5ded1d902940be753adfb5a32f05cb8e",
+      "Header": "278245a11bd0fe183eb158a8320d9bdbdc5e298b4fb664c3e3fe7e799d85e2f5",
+      "LoadMeaning": "119693ccf0f9b44a2b1bf5d1d3c8b1869f380f56f1dcdd661c3a1b41dcf25afd",
+      "NameOnlyRuntimeCore": "d8e0557728697a7d9a7239eb929b38bbd4dca1456a101dee06de2e0c9b7ccd88",
+      "Program": "58de7a3d9efc09e22942524668532d2be89b8ca06c907b915698ee8b0a3e83e6",
+      "RelocationParts": "c126389870ada8f7ece99d5f531d659926ff7f1643ebcdb0045dac8f8373f36f",
+      "Rows": "ae2c77e418c63881f751b27fa7bc82eb3304b0364f0ee46dfc10aa74f735e778",
+      "ScalarDescription": "9613b43f3b217750276cb37bc7170313ffa3b8aaa917fc5231e99e6492301fca",
+      "SharedDefinitionEquiv": "3a8de4241f0f8f171bc59edea4684401a235ef9836a5763fa3b166e93d9b8c1b",
+      "Strings": "c967aa2fd76868a9f5dc888e37b1fab03be143d2e2968f04333ed2e98d59d712",
+      "SymbolRows": "4d30c92e4fab01445431c29e81f2ee7bae692dad5c92a56b139ac943d3a45d90",
+      "TypedRows": "08c353b46c8d0abe8107c452dfa500443bd26fddafd76c51578cb5c3ff4a8563",
+      "TypedRuntimeRoles": "5a1e8edcaabb45e5e6f71daa754b3050cdf9d50c4d1b04b79d3dc6356d8adb0c",
+      "TypedTable": "0e5fb83abe46e94ab0c06d1465e4760347b6747ddf07bf93c8f76f070f3646a0"
+    },
+    "direct_deps": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/lib/lean/Init.olean",
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/lib/lean/Init.olean",
+      "/tmp/patchelf-relocation-independent-xQsjsCnt/imports/TypedRuntimeRoles.olean"
+    ],
+    "cone": 21,
+    "physical": 2455,
+    "nonblank": 2092
+  },
+  "EagerVersymMain": {
+    "source_sha256": "85390a9435d5f9e79b65a82c42ab8ad6d0f4cff676643f7f0df2e6ad4e2b3fcd",
+    "artifact_sha256": "491d08b938f29c39115da195f2f285bb5d336de9e1bae3dce4bbd12f798a331b",
+    "owned": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "actual_transitive": {
+      "DependentDescription": "318a1f41eafb6e0bf4e33f82f0cab253a2839bcf0e09f05cac808e30c120c36f",
+      "EagerVersym": "734163204ed03e0b3df7c06fcb1c2a0d389ac6b2a562351d5a54af5130d6650f",
+      "ElfFoundation": "69d55d6dd4213972fb2a885a137cf12a4af2cf35a0080dc6fdd508f1c16ea719",
+      "Field": "97b11f786cdc98f95af11f463915c298b9b474a72a07ed724af8feda8a767b38",
+      "Format": "081eb5d3858bf0947f6a44f423bc292065d324d9edd830094ba276eb36843075",
+      "GrowthCString": "a8edfe5e3c97d389e2205a0d3813a1dffaae02efd06b2a5461ea10355c7c2597",
+      "GrowthRead": "8cdc628032f70a8c0221be45e263da7237d7c113f82a1fdb9e5dbb3022a53a72",
+      "GrowthReadLaws": "354b4e938c15bb03802ed35c6f287baf5ded1d902940be753adfb5a32f05cb8e",
+      "Header": "278245a11bd0fe183eb158a8320d9bdbdc5e298b4fb664c3e3fe7e799d85e2f5",
+      "LoadMeaning": "119693ccf0f9b44a2b1bf5d1d3c8b1869f380f56f1dcdd661c3a1b41dcf25afd",
+      "NameOnlyRuntimeCore": "d8e0557728697a7d9a7239eb929b38bbd4dca1456a101dee06de2e0c9b7ccd88",
+      "Program": "58de7a3d9efc09e22942524668532d2be89b8ca06c907b915698ee8b0a3e83e6",
+      "RelocationParts": "c126389870ada8f7ece99d5f531d659926ff7f1643ebcdb0045dac8f8373f36f",
+      "Rows": "ae2c77e418c63881f751b27fa7bc82eb3304b0364f0ee46dfc10aa74f735e778",
+      "ScalarDescription": "9613b43f3b217750276cb37bc7170313ffa3b8aaa917fc5231e99e6492301fca",
+      "SharedDefinitionEquiv": "3a8de4241f0f8f171bc59edea4684401a235ef9836a5763fa3b166e93d9b8c1b",
+      "Strings": "c967aa2fd76868a9f5dc888e37b1fab03be143d2e2968f04333ed2e98d59d712",
+      "SymbolRows": "4d30c92e4fab01445431c29e81f2ee7bae692dad5c92a56b139ac943d3a45d90",
+      "TypedRows": "08c353b46c8d0abe8107c452dfa500443bd26fddafd76c51578cb5c3ff4a8563",
+      "TypedRuntimeRoles": "5a1e8edcaabb45e5e6f71daa754b3050cdf9d50c4d1b04b79d3dc6356d8adb0c",
+      "TypedTable": "0e5fb83abe46e94ab0c06d1465e4760347b6747ddf07bf93c8f76f070f3646a0"
+    },
+    "direct_deps": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/lib/lean/Init.olean",
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/lib/lean/Init.olean",
+      "/tmp/patchelf-relocation-independent-xQsjsCnt/imports/EagerVersym.olean"
+    ],
+    "cone": 22,
+    "physical": 2463,
+    "nonblank": 2100
+  },
+  "build_parent": "verified398 plus independently compiled all-encoded20; SDK4.36rc2; no production imports replaced"
+}
