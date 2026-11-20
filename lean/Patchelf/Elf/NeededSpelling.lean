@@ -41,7 +41,9 @@ theorem spellBytes_useful {src : ByteArray} {writes : Words} {reads : List Span}
   exact ⟨by simp [spellBytes,h],fun _ member => emit_read h member,
     fun (_,_) member => emit_word h member⟩
 
-def spellNeeded (src old text : ByteArray) : Except String ByteArray := do
+/-- Elect original roles and storage. Both write demands and retained first-NUL
+    intervals can be decided before any destination exists. -/
+def spellingMaterials (src old text : ByteArray) : Except String (View × Words × List Span) := do
   let v ← view src
   let some layers := v.i386Pages src | throw "mapped spelling requires i386"
   need (!text.data.contains 0 && text.size ≤ old.size && !old.isEmpty) "requested name exceeds source spelling"
@@ -102,6 +104,10 @@ def spellNeeded (src old text : ByteArray) : Except String ByteArray := do
         need (span.pos ≥ layer.fileBase &&
           reserved.all (fun r => !(Span.mk (layer.fileVA.pos+span.pos-layer.fileBase) span.len).overlaps r))
           "dependency spelling aliases reserved runtime storage"
+  return (v,writes,reads)
+
+def spellNeeded (src old text : ByteArray) : Except String ByteArray := do
+  let (v,writes,reads) ← spellingMaterials src old text
   let out ← spellBytes src writes reads
   let (names,aux) ← interpret src
   checkObservation true (names.map (action [(old,text)]),aux) out
