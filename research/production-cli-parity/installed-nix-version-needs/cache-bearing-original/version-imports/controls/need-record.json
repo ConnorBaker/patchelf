@@ -1,0 +1,35 @@
+{
+  "lean": "4.29.1",
+  "support": "RolePool.role_ok",
+  "module": {
+    "CacheNeed.lean": "d3ff256b568b368cbef727c7c5a18de3ccb23dde12162b182697b3406b928f20",
+    "CacheNeed.olean": "11905e0df85f206f65e99887d933f2842e30f33889294398f2854c98a2766506",
+    "NeedMain.lean": "c7c2cdfdf574f01961311221d1db5d2927bd5256ce9364801bb628d5f250c818",
+    "NeedEdges.lean": "85410f732878ab36407630f0d37148ac826cd3e775b398e5f20b2a343fd9f19a",
+    "NeedPoolEdges.lean": "ea5765c138a982df8eafe341cf7145302667ab0637d88577dbf1ab1716601ec1",
+    "cli.log": "07edc9f04857a2d642baa598807d48a77f64c62987b16fa647e1eceaa7400af2",
+    "lib.log": "e2cd123774a3ec355265971623487d99d88f0a6da86a3d5bc7c996a13d365e85",
+    "edges.log": "a79ff6ec09aaf196361058a72f2593bcabfbee93e7359e606a4aa48d94609988",
+    "pool-edges.log": "b421868e2697eeb06f77f7ecf8e5e5c9123729d0c629f63f262cce2c9ef6729c",
+    "frozen.log": "7a082bb490ca2cc8886e022d37e45ca20e8fecf3d5f965ba5ab918f84f43de0a"
+  },
+  "fixtures": {
+    "cli-cached": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+    "lib-cached": "36a0ece641ac6dbead2adb0c67937d71c3778aa5bfc2dc74d51f310f6906b7ff"
+  },
+  "role-pairs": {
+    "cli": 10,
+    "lib": 10
+  },
+  "one-pair-demands": {
+    "cli": {
+      "parents": 4,
+      "aux": 24
+    },
+    "lib": {
+      "parents": 5,
+      "aux": 30
+    }
+  },
+  "assumptions": "stationary unique VA or both absent, compatible formats and per-original-parent/aux packed record mapping/frame and provider/aux name success. Source-emittable cache projection supplies target role record; no emitted reader in qualification."
+}

@@ -1,0 +1,43 @@
+{
+  "freshModules": [
+    "CacheImportLocal",
+    "CacheImportRole",
+    "CacheNeed",
+    "CacheVirtualRead",
+    "ErasedVersionSections",
+    "InitialVersion",
+    "SourceVersionReadings",
+    "VersionEnrollment",
+    "VersionPairs"
+  ],
+  "kernel": "SourceVersionReadings",
+  "kernelExit": 0,
+  "controls": {
+    "ordinal-three": {
+      "input": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "result": "132da0b761d8d9f3d7b9b9176f8562b7e62879962accb0cd87718b5f926713eb",
+      "symbol": 1,
+      "root": 65968,
+      "fileOffset": 65970,
+      "prior": 2,
+      "new": 3,
+      "reader": [
+        "linked=1,1; worlds=5,5; declarationEq=true; importsEq=false",
+        "page=65536 ordinal=1,1 name=(some abort) info=18,18 hidden=false,false binding=(some libc.so.6):(some GLIBC_2.17),(some libc.so.6):(some GLIBC_2.34)"
+      ]
+    },
+    "hidden-two": {
+      "input": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "result": "7ee23bcaecc9e8bce9c99536516ff627274aa510e745514f0f35f08e32469a9a",
+      "symbol": 1,
+      "root": 65968,
+      "fileOffset": 65970,
+      "prior": 2,
+      "new": 32770,
+      "reader": [
+        "linked=1,1; worlds=5,5; declarationEq=true; importsEq=false",
+        "page=65536 ordinal=1,1 name=(some abort) info=18,18 hidden=false,true binding=(some libc.so.6):(some GLIBC_2.17),(some libc.so.6):(some GLIBC_2.17)"
+      ]
+    }
+  }
+}
