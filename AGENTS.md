@@ -4,7 +4,7 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 02:13 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 02:24 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
 
 Selected production `c8a2014` has the exact `f639798` Lean tree. Section-read and DYNAMIC-map proof sharing preserve public types, runtime definitions and linked command bytes, with source-rebuilt public/GNU consumers. [Independent review](research/production-cli-parity/grow-section-retention/independent/README.md). The matched source reduction is 753 physical lines against146ba2d; no whole-port concision or expanded source family follows.
 

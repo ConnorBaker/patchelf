@@ -4,7 +4,7 @@ The planned research recommendation is complete. The whole executable ELF port, 
 
 ## Current state
 
-Reconciled 2026-11-20 02:13 UTC. Production `c8a2014` selects the exact `f639798` Lean source tree. The two latest changes share proofs about section reads and DYNAMIC entry maps. They preserve the existing public theorem types, runtime definitions and linked command bytes; they do not extend the admitted source family.
+Reconciled 2026-11-20 02:24 UTC. Production `c8a2014` selects the exact `f639798` Lean source tree. The two latest changes share proofs about section reads and DYNAMIC entry maps. They preserve the existing public theorem types, runtime definitions and linked command bytes; they do not extend the admitted source family.
 
 | Track | Verified result and boundary |
 | --- | --- |
@@ -20,6 +20,8 @@ The shared reader admits stored text, vacant-tail text and DYNAMIC/pool rehome a
 [Stored/fresh insertion with elected GNU requirements and definitions](dynamic-path-window/insertion/placement/comparison/package-version-runpath/README.md) now preserves each runtime and linked-section view independently, including provider filenames and ordered auxiliary names, hashes and flags. The [native controls](dynamic-path-window/insertion/placement/comparison/package-version-requirements/README.md) are finite; loader adequacy is not inferred. A hidden-name provider disagreement can occur even under upstream C. The [cached reached-main result](production-cli-parity/after-runpath-frontier/production-needed-cached/README.md) qualifies the original cache removal and the actual intermediate separately. Replacing that two-state premise by original-only useful applicability requires an operative-cache domain and physical row-origin/reindex proof.
 
 The source inventory reduction is real within this matched production proof change. It is neither a whole-port concision result nor a general ELF, GNU lookup, loader or atomic-IO theorem. Earlier counters accidentally omitted meta imports or aliased distinct modules; [the compiler-source correction](production-cli-parity/verdef-cleanup/independent/source-cost-correction/README.md) remains controlling for those historical costs. Counts below retain their original explicit scopes.
+
+The cache-aware production candidates remain under review. On a single separately owned hidden note, the joined editor restored the intended store provider. A later LOAD that maps the same OS page from different file bytes can defeat nominal note discovery. The corrected package contract must account for which bytes the loader actually sees. The experiment distinguishes native 4 KiB observations from the computed 16 and 64 KiB cases. [Corrected single-note controls](production-cli-parity/cache-provider-identity/corrected-62.json) · [Page-remapping counterexample](production-cli-parity/after-runpath-frontier/page-mapped-cache/README.md).
 
 ## Start with the deliverable you need
 
