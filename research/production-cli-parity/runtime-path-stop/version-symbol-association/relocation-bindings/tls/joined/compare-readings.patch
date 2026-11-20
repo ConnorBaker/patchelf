@@ -1,0 +1,10 @@
+--- a/DemandSupport.lean
++++ b/DemandSupport.lean
+@@ -70,6 +70,6 @@
+   unfold check
+   split
+   · rfl
+-  · simp [old,after,beforeImports,afterImports,self,need,bind,Except.bind,pure,Except.pure]
++  · simp [compareReadings,old,after,beforeImports,afterImports,self,need,bind,Except.bind,pure,Except.pure]
+ end VersionSupport
+ #print axioms VersionSupport.reopened
