@@ -1,0 +1,95 @@
+{
+  "files": {
+    "Audit.lean": {
+      "sha256": "77a1003f82de6d93857fbfc2a3033a05cfd7f07c10d7d1f4a5f89916e736a8a7",
+      "bytes": 410
+    },
+    "MappedPathSet.patch.gz": {
+      "sha256": "7878f1bef32032be83179f1b6c8ee89078afcf3d3f3d900d7edfd64e60e1f07d",
+      "bytes": 901
+    },
+    "ObservedEquivalence.lean": {
+      "sha256": "eeddc2f78c1b79fe16f57d3104e758c3aefd49aad1075054de2a649fcbfac21a",
+      "bytes": 7439
+    },
+    "README.md": {
+      "sha256": "f66f4d0599b9927779f290a8df1c5f1e2f642ca0e4e9bb68fb60f56e47b74a20",
+      "bytes": 4437
+    },
+    "Run.lean": {
+      "sha256": "3c4dbf550be0782a6e611b6c4ce1273f69189ea50d41ae2e7ecb2af8b80c858d",
+      "bytes": 21
+    },
+    "build.py": {
+      "sha256": "5d97f836886fbc3e6f724e50aab08f9542ed3807f858a8d824e8b7d7a80552b2",
+      "bytes": 2628
+    },
+    "candidate.sh": {
+      "sha256": "d2bd976191a491252f432e546ea2581a94bc36e1dd3471e0591aeb2a0f55f2ab",
+      "bytes": 285
+    },
+    "evidence/actual-cost.json.gz": {
+      "sha256": "37fc1cdadbf97e578c5524fdbe96adfaa9df3d56e41add73be5e28cc99a42a1a",
+      "bytes": 13973
+    },
+    "evidence/attempts-and-checks.json.gz": {
+      "sha256": "9b831322b70dfc409db6df76156e797974574abc94210c45473f42008d1e810a",
+      "bytes": 3682
+    },
+    "evidence/clean-build.json.gz": {
+      "sha256": "8c28a801f9955035e10623f75affb344c9c55e0d0fc3e08c9e15e08818ccc337",
+      "bytes": 622
+    },
+    "evidence/clean-controls.json.gz": {
+      "sha256": "1425b1e53ff67b62a1d13e4985a0f2b5e5ea418c44a9d34e037a89476ebfa67f",
+      "bytes": 2509
+    },
+    "evidence/controls.json.gz": {
+      "sha256": "236186a9735ae48f287c490e1e3949ecde20617c3a52a297f4c44eb16a65347b",
+      "bytes": 2524
+    },
+    "evidence/scope.json": {
+      "sha256": "4c5b5d31fdc5de404144341244141d91b98a5014d06ed20e0f98bc411571a076",
+      "bytes": 643
+    },
+    "parent.json": {
+      "sha256": "5ac8d1896a3ccf2a9eaded3b00ab56f834403015fcec0c6ae6b5ebfa97d07dde",
+      "bytes": 22953
+    },
+    "replay.py": {
+      "sha256": "8af40f5fc1e98d60a22a221b35ec87149c1bb4187e26bcb07c46ae0ccef1c25d",
+      "bytes": 2390
+    }
+  },
+  "additionalSupportCode": {
+    "Audit.lean": {
+      "physical": 7,
+      "nonblank": 7
+    },
+    "Run.lean": {
+      "physical": 1,
+      "nonblank": 1
+    },
+    "replay.py": {
+      "physical": 23,
+      "nonblank": 23
+    },
+    "candidate.sh": {
+      "physical": 6,
+      "nonblank": 6
+    },
+    "ObservedEquivalence.lean": {
+      "physical": 144,
+      "nonblank": 122
+    },
+    "build.py": {
+      "physical": 25,
+      "nonblank": 25
+    }
+  },
+  "productionDelta": {
+    "physical": 6,
+    "nonblank": 5
+  },
+  "scope": "Runtime-read tradeoff with source/proof growth; not selected concision improvement; no cold or native build."
+}
