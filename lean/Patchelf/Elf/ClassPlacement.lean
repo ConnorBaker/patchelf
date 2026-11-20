@@ -294,7 +294,7 @@ def agreeI386RetainedStrings (bs : ByteArray) := agreeI386Projection bs fun rows
 
 /-- A role decodes relocation records and operands through its elected DYNAMIC. -/
 def View.observeRelocationRows (v : View) (bs : ByteArray) (world : Option (List LoadPages))
-    (rows : Array (Nat × Nat)) (observe : Format → Nat → RelocationTable → Array InitialWord → α) :
+    (rows : Array (Nat × Nat)) (observe : Format → Nat → RelocationTable → Array InitialWord → α) (readSites : Bool := true) :
     Except String (Array α) := do
   let f := v.format
   let mut result := #[]
@@ -322,7 +322,7 @@ def View.observeRelocationRows (v : View) (bs : ByteArray) (world : Option (List
     if kind == 36 then
       need (entry == some f.word && (size == 0 || f.read records 0 f.word % 2 == 0))
         "RELR needs a native word entry size and an initial address"
-    let sites ← relativeSites f world bs kind records
+    let sites ← if readSites then relativeSites f world bs kind records else pure #[]
     let addends := sites.map (·.read bs)
     result := result.push (observe f addr ⟨tag, kind, entry, count, records, addends⟩ sites)
   return result

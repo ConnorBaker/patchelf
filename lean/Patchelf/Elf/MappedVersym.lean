@@ -38,16 +38,16 @@ inductive Lookup where
 /-- Earlier GNU buckets either stop before the largest bucket's first symbol or
     reach it and share its terminator. Buckets of zero consult no chain. -/
 def gnuLookup (f : Format) (read : Nat → Nat → Except String ByteArray)
-    (addr limit : Nat) : Except String (Nat × Lookup) := do
+    (addr limit : Nat) (bloomWord : Nat := 4) : Except String (Nat × Lookup) := do
   let header ← read addr 16
   let buckets := f.read header 0 4
   let first := f.read header 4 4
   let blooms := f.read header 8 4
   if buckets == 0 then return (0, .empty)
   need (blooms > 0 && (blooms &&& (blooms-1)) == 0) "invalid GNU hash bloom extent"
-  let bloom ← read (addr+16) (4*blooms)
+  let bloom ← read (addr+16) (bloomWord*blooms)
   if bloom.data.all (· == 0) then return (0, .empty)
-  let start := addr+16+4*blooms
+  let start := addr+16+bloomWord*blooms
   let heads ← read start (4*buckets)
   let mut low := limit
   let mut last := 0
