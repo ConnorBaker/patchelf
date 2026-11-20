@@ -1,0 +1,1 @@
+The historical whole-source42/8158/7249 label is superseded by [the additive compiler-derived correction](source-cost-correction/README.md). Complete source is43/9376/8373, including actual meta dependency SchemaDSL. Original receipts remain unchanged. Build, audit and native results remain valid; no executable-size reduction was established.
