@@ -1,0 +1,174 @@
+{
+  "production": "8d12764b3c2f11716b91f5e4a33b1c18f4c1d934",
+  "sdk": "Lean 4.29.1 (f72c35)",
+  "mathlib_source": "25af27fb7047bced697eba2c9c7932584be12c21",
+  "tests": [
+    "prefix stock=none exact=(some 1)",
+    "49 source/name combinations passed both alternative footprints",
+    "1440 actual spellingIndex comparisons passed"
+  ],
+  "research_sources": {
+    "Authority.lean": {
+      "lines": 49,
+      "sha256": "27a59b2110b6b45b9e3a0c36fc9393756adfd0c7dc461d2a3a9061a7656cea93"
+    },
+    "Bench.lean": {
+      "lines": 49,
+      "sha256": "091368c078fa8a87e56207bdfead8d896f1d1bad6210732e6bd88dc6475e84cb"
+    },
+    "FastLicense.lean": {
+      "lines": 23,
+      "sha256": "fd3d603627796456539a836ff5aaf01f3ccf87a9b97233e2df6784512aa0761a"
+    },
+    "Filtered.lean": {
+      "lines": 22,
+      "sha256": "9d31d9d84fd77e3789dd4be224ca8387cb17c1098ff8d827b8e596919986c922"
+    },
+    "FilteredCaller.lean": {
+      "lines": 21,
+      "sha256": "e8f5c82dc79c88ab48cda2cf3c1ba36afc8c08da154adb5cac2342eb382dc413"
+    },
+    "Guards.lean": {
+      "lines": 9,
+      "sha256": "93172ed258a23fbac48f0acc212fe9079ae82ba3c330a94bb679b6a3e7e9c9bf"
+    },
+    "Interval.lean": {
+      "lines": 15,
+      "sha256": "2e2bb7cb2f74d82a904c4c0a0ff3f23948043816bfc7e8255b82df949a8f24fb"
+    },
+    "Membership.lean": {
+      "lines": 7,
+      "sha256": "e5a46ed7ad41cd113810927e118ec587b840c6cddff0cbb506cafb5cdb8bb692"
+    },
+    "OneRole.lean": {
+      "lines": 15,
+      "sha256": "58a31f74b60f2b8635b28f3a339ab3faecff6a2a898c1b23db432c2d5242ba64"
+    },
+    "Projection.lean": {
+      "lines": 57,
+      "sha256": "8f43dddfb1848cba2b60a09ced3d67b44093577dd7ff1daf6f3de543a943e324"
+    },
+    "Slice.lean": {
+      "lines": 9,
+      "sha256": "3c5e78c5c22d5aed68fa165a457db7cb37909555679b9cc97b3af8edfa97c426"
+    },
+    "SlotCases.lean": {
+      "lines": 15,
+      "sha256": "522313ed90e90d6dc52ef9cd555177b4c25150d0be0252c399c4ecc458e178cc"
+    },
+    "Timed.lean": {
+      "lines": 22,
+      "sha256": "325469506c2da14cc8903d8468159d0a9b73e6bf5ba99166a258179fa774e4d2"
+    }
+  },
+  "inputs": {
+    "cli": {
+      "request": {
+        "text": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:$ORIGIN/providers:/nix/store/dyyn6c48ypjhas37jxsvsmhfw9cqqiwg-nix-fetchers-pgo-2.36.0pre/lib:/nix/store/5j79y38ngkgx2wxlx5csfv1qd8v930yd-boehm-gc-pgo-8.2.12/lib:/nix/store/23l4bpq58nih70pf6hcd4z9cs6w0i9yp-nix-expr-pgo-2.36.0pre/lib:/nix/store/jbyqizw7h2dpglvj2gbkfvlzmc7sp9g9-nix-main-pgo-2.36.0pre/lib:/nix/store/27p70259a9hqzhvi3w9x2r8pm3r38zk9-nix-flake-pgo-2.36.0pre/lib:/nix/store/3aphisj0iivc91n5w8fnpvkgxbr6wjhl-nix-cmd-pgo-2.36.0pre/lib:/nix/store/i77vvcja6q9rpc6r6qavscrmkddqnzhz-mimalloc-3.5.3/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+        "sha256": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32"
+      },
+      "source": "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+      "source_guards": "ordinary-supported=false versions-supported=true bounded=false versionNames=27 width=703",
+      "index_samples": [
+        "pool=196855 retained=10505 slot=(some 195403) textLen=703",
+        "measuredMs=614",
+        "pool=196855 retained=2752 slot=(some 195403) textLen=703",
+        "measuredMs=819",
+        "elapsed=5.96 rss=540968"
+      ],
+      "trie_hash": {
+        "trie": [
+          "trie pool=196855 names=2725 spans=2726 checksum=310782605 ms=751",
+          "elapsed=5.02 maxrss=551860"
+        ],
+        "hash": [
+          "hash pool=196855 names=2725 spans=2752 checksum=314381586 ms=312",
+          "elapsed=5.26 maxrss=555664"
+        ]
+      },
+      "first_role_object_frame": [
+        "version reads=58740",
+        "objects=3231 fields=11 distinct=[(83692, 196855)] layers=4 candidate-intersections=0",
+        "elapsed=7.23 rss=549028"
+      ],
+      "final_build": [
+        "original resource plan words=[(279095, 704)] reads=61117 ms=25244",
+        "stored result equals middle=true",
+        "original licensed write, stored, full actual PathOccurrences.check success size=8288104",
+        "elapsed=104.28 rss=1520756"
+      ],
+      "earlier_unfactored_pass": [
+        "original resource plan words=[(279095, 704)] reads=61117 ms=19199",
+        "original licensed write, stored, full actual PathOccurrences.check success size=8288104",
+        "elapsed=79.28 rss=1772012"
+      ],
+      "loaded": {
+        "input": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+        "output": "82cfc396a1a2a243ac7e1abc243d2f65da0e033588a795d9dd0e70131ca0b5e5",
+        "shape": "cli",
+        "output_size": 8288104,
+        "distinct_bytes": 620,
+        "client": 0,
+        "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+        "provider": "llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre",
+        "loaded_private": true,
+        "original_hash_references": "llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre",
+        "emitted_hash_references": ""
+      }
+    },
+    "lib": {
+      "request": {
+        "text": "/nix/store/1mnvivn2faj7yk6pff7zw2qagzr7a86m-boost-pgo-1.89.0/lib:/nix/store/r5w60683qmv7p1lzdj6xd9i0lms8b42i-curl-8.22.0/lib:$ORIGIN/providers:/nix/store/5rfadjrak7ii0iv86l443w5r3w8r3zbk-aws-c-auth-1.0.0/lib:/nix/store/z22nj7ihb3ziabqs4asd9qa1whxwnsgr-aws-c-common-1.0.0/lib:/nix/store/ggwniaafi9na0gr9bxfl3m0cyisldw0q-aws-crt-cpp-0.43.6/lib:/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+        "sha256": "80a2e3a0e3685f3c699302260f7baf87d91af574e8dbb4cea106c4b699dd7374"
+      },
+      "source": "/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib/libnixstore.so.2.36.0",
+      "source_guards": "ordinary-supported=false versions-supported=true bounded=false versionNames=34 width=537",
+      "index_samples": [
+        "pool=406684 retained=19141 slot=(some 404880) textLen=537",
+        "measuredMs=1197",
+        "pool=406684 retained=4596 slot=(some 404880) textLen=537",
+        "measuredMs=917",
+        "elapsed=9.45 rss=553904"
+      ],
+      "trie_hash": {
+        "trie": [
+          "trie pool=406684 names=4562 spans=4563 checksum=1021244451 ms=862",
+          "elapsed=8.84 maxrss=565636"
+        ],
+        "hash": [
+          "hash pool=406684 names=4562 spans=4582 checksum=1028287987 ms=629",
+          "elapsed=5.89 maxrss=564760"
+        ]
+      },
+      "first_role_object_frame": [
+        "version reads=96600",
+        "objects=4310 fields=11 distinct=[(145944, 406684)] layers=4 candidate-intersections=0",
+        "elapsed=10.47 rss=567764"
+      ],
+      "final_build": [
+        "original resource plan words=[(550824, 538)] reads=99672 ms=55672",
+        "stored result equals middle=true",
+        "original licensed write, stored, full actual PathOccurrences.check success size=10939616",
+        "elapsed=143.60 rss=1522160"
+      ],
+      "earlier_unfactored_pass": [
+        "original resource plan words=[(550824, 538)] reads=99672 ms=31377",
+        "original licensed write, stored, full actual PathOccurrences.check success size=10939616",
+        "elapsed=136.85 rss=1794172"
+      ],
+      "loaded": {
+        "input": "e27c051675a415c142ea2fe83153350691d41c45a8dd17a8663da5b44341e690",
+        "output": "58ee06d62114e2d57fce97faa14d4634a4798e170f66264b6b8a1abef3fbc807",
+        "shape": "lib",
+        "output_size": 10939616,
+        "distinct_bytes": 408,
+        "client": 0,
+        "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+        "provider": "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib",
+        "loaded_private": true,
+        "original_hash_references": "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib",
+        "emitted_hash_references": ""
+      }
+    }
+  }
+}
