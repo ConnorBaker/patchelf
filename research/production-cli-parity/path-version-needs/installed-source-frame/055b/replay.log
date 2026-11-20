@@ -1,0 +1,64 @@
+Patchelf.Elf.ClassViewFrame 
+SectionSupport 'VersionSupport.sections_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+VirtualRecord 'VersionSupport.virtual_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+AuxiliaryFoldEq 'Patchelf.Elf.MappedRequirements.CountedTraversal.auxiliaryValues_succ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+RuntimeSupport 'VersionSupport.chain_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+DemandSupport 'VersionSupport.reopened' depends on axioms: [propext, Classical.choice, Quot.sound]
+Certify 'VersionSupport.qualify' depends on axioms: [propext, Quot.sound]
+Relocations 
+ProgramBacking 
+AllocationBacking 
+Patchelf.Elf.ClassDynamicReadback 
+NoteMemoryView 'Patchelf.Elf.ClassView.DormantFrame.view_emit_footprint' depends on axioms: [propext, Classical.choice, Quot.sound]
+MappedElection 'Patchelf.Elf.ClassView.MappedElection.selectors' depends on axioms: [propext, Classical.choice, Quot.sound]
+SonameProjection 'Patchelf.Research.Soname.qualifyAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+PathScalarRecords 
+StoredVersion 'VersionSupport.storedVersion' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProjectedSpellingPool 
+NameFrame 'names_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'names_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+SourceNameCells 'Patchelf.Elf.ClassView.RuntimePathStop.sourceNames' depends on axioms: [propext, Classical.choice, Quot.sound]
+MappedNameCells 'Patchelf.Elf.ClassView.RuntimePathStop.mappedNames' depends on axioms: [propext, Classical.choice, Quot.sound]
+SelectedElection 'Patchelf.Elf.ClassView.RuntimePathStop.electRows' depends on axioms: [propext, Classical.choice, Quot.sound]
+SelectedWorld 'Patchelf.Elf.ClassView.RuntimePathStop.inputWorld' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.RuntimePathStop.namePair' depends on axioms: [propext, Classical.choice, Quot.sound]
+SelectedCollect 
+NameWalkDefs 
+RoleWalk 'Patchelf.Elf.ClassView.RoleWalk.reads_of_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+SelectedSections 'Patchelf.Elf.ClassView.RuntimePathStop.fixedPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.RuntimePathStop.qualifySectionsText' depends on axioms: [propext, Classical.choice, Quot.sound]
+SelectedRole 'Patchelf.Elf.ClassView.RuntimePathStop.rolePairText' depends on axioms: [propext, Classical.choice, Quot.sound]
+HashFrame 'HashFrame.sysv_frame' depends on axioms: [propext, Quot.sound]
+'HashFrame.gnu_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HashFrame.counts_congr' depends on axioms: [propext, Quot.sound]
+HashReplay 
+HashSource 'Patchelf.Elf.ClassView.RuntimePathStop.stableGNU' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.RuntimePathStop.stableSysV' depends on axioms: [propext, Classical.choice, Quot.sound]
+CountSupports 
+RolesLight 
+CountsForRows 'Patchelf.Elf.ClassView.RuntimePathStop.countsForRows' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoleOutcome 
+FreshStored 'VersionSupport.fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+FreshFiles 
+StoredFiles 
+Matrix 
+Run 
+Compare 
+source useful actual stored success; changed=true; parents=[4]; reopened=true; check=Except.ok ()
+source useful stored plus fresh path policy and version success; changed=true; parents=[4]; reopened=true; check=Except.ok ()
+source useful actual stored success; changed=true; parents=[5]; reopened=true; check=Except.ok ()
+source useful stored plus fresh path policy and version success; changed=true; parents=[5]; reopened=true; check=Except.ok ()
+(some addr-60000-cut-4-gap-0.so): independent parents [393216]; original frame yes; source edit changes file true; demands equal true; shared auxByte+15 origin 196619, changed qualified false, equal qualified true
+(some addr-60000-cut-4-gap-65536.so): independent parents [393216]; original frame yes; source edit changes file true; demands equal true; shared auxByte+15 origin 262155, changed qualified false, equal qualified true
+(some addr-60000-cut-8-gap-0.so): independent parents [393216]; original frame yes; source edit changes file true; demands equal true; shared auxByte+15 origin 196615, changed qualified false, equal qualified true
+(some addr-60000-cut-8-gap-65536.so): independent parents [393216]; original frame yes; source edit changes file true; demands equal true; shared auxByte+15 origin 262151, changed qualified false, equal qualified true
+(some addr-60000-cut-12-gap-0.so): independent parents [393216]; original frame yes; source edit changes file true; demands equal true; shared auxByte+15 origin 196611, changed qualified false, equal qualified true
+(some addr-60000-cut-12-gap-65536.so): independent parents [393216]; original frame yes; source edit changes file true; demands equal true; shared auxByte+15 origin 262147, changed qualified false, equal qualified true
+(some addr-100000000-cut-4-gap-0.so): independent parents [4294967296]; original frame yes; source edit changes file true; demands equal true; shared auxByte+15 origin 196619, changed qualified false, equal qualified true
+(some addr-100000000-cut-4-gap-65536.so): independent parents [4294967296]; original frame yes; source edit changes file true; demands equal true; shared auxByte+15 origin 262155, changed qualified false, equal qualified true
+(some addr-100000000-cut-8-gap-0.so): independent parents [4294967296]; original frame yes; source edit changes file true; demands equal true; shared auxByte+15 origin 196615, changed qualified false, equal qualified true
+(some addr-100000000-cut-8-gap-65536.so): independent parents [4294967296]; original frame yes; source edit changes file true; demands equal true; shared auxByte+15 origin 262151, changed qualified false, equal qualified true
+(some addr-100000000-cut-12-gap-0.so): independent parents [4294967296]; original frame yes; source edit changes file true; demands equal true; shared auxByte+15 origin 196611, changed qualified false, equal qualified true
+(some addr-100000000-cut-12-gap-65536.so): independent parents [4294967296]; original frame yes; source edit changes file true; demands equal true; shared auxByte+15 origin 262147, changed qualified false, equal qualified true
