@@ -1,0 +1,9 @@
+no owner: Except.error "ambiguous or missing LOAD backing"
+last byte: Except.ok 7
+exclusive end zero: Except.ok 8
+empty LOAD zero: Except.ok 8
+two zero owners: Except.error "ambiguous or missing LOAD backing"
+equal origins: Except.error "ambiguous or missing LOAD backing"
+late partial beats ambiguity: Except.error "partial or zero-fill LOAD backing"
+first outside wins: Except.error "LOAD file backing ends outside the file"
+first partial wins: Except.error "partial or zero-fill LOAD backing"
