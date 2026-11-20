@@ -1,0 +1,35 @@
+{
+  "changed_byte": 66014,
+  "request": "/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+  "candidate": "llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre",
+  "outcomes": [
+    {
+      "case": "ordinary",
+      "sha256": "4ed1614f2f203cda42174db851358ddbe83063d0589f17a67a2b22bd5abbeb8d",
+      "checker": 0,
+      "message": "accepted",
+      "nix_reference": false
+    },
+    {
+      "case": "wrong-import",
+      "sha256": "ed0de1ddc77e8be9c5a9edda5fbc46e1e4668d9f9d2fb762acbc064541421733",
+      "checker": 1,
+      "message": "uncaught exception: retained relocated import binding changed",
+      "nix_reference": false
+    },
+    {
+      "case": "fallback",
+      "sha256": "f3def34fda6ebf50b2cd47818800c813c6784c6a977f6bc8afc298f8e01ade0d",
+      "checker": 0,
+      "message": "accepted",
+      "nix_reference": true
+    },
+    {
+      "case": "both",
+      "sha256": "37f15c07aabbad0ad3cdc9e1f2d766d2e4d1d37cb5609f58c6e525808fb4e112",
+      "checker": 1,
+      "message": "uncaught exception: retained relocated import binding changed",
+      "nix_reference": true
+    }
+  ]
+}

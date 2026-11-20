@@ -18,3 +18,5 @@ python3 replay.py --sdk "$SDK" --production "$PRODUCT_LEAN" --tool "$EDITOR" --w
 ```
 
 The Nix scanner on the stored-spelling experiment distinguishes the normal and recovered files. For both originals the ordinary result drops the replaced provider from the candidate set. Both explicit fallbacks retain it. The one-halfword import corruption keeps the reference absent, and the chooser's repair by fallback restores the import while reintroducing the reference. Packaging and versioned binding must therefore be checked on the same candidate before publication when both are requested. [Read-only regular-file scanner, exact source and target hashes](reference-recovery.json)
+
+Independently toggling one VERSYM byte on the preferred and fallback CLI files realizes all four observable combinations. The regular-file Nix scanner and the production ELF checker concur on the clean ordinary file, each distinguishes a different single failure, and both flag the doubly changed file. The two dimensions can be varied independently even on the same original, request and ELF class. [Executable two-by-two control](matrix.py) · [Exact digests and outcomes](matrix.json)
