@@ -57,6 +57,8 @@ def checkedPages (v : View) (program : Nat → Slot → Nat) : Except String (Li
     Keep every compatible page-world origin until the bytes are interpreted. -/
 def runtimeNoteAreas (v : View) (size : Nat) (program : Nat → Slot → Nat) :
     Except String (List RuntimeNoteArea) := do
+  -- The proposed loader needs a NOTE and a covering LOAD in this same table.
+  if v.segments.size < 2 then return []
   let worlds ← checkedPages v program
   let mut areas := []
   for i in [:v.segments.size] do
