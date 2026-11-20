@@ -1,0 +1,160 @@
+SourceRowsFin.lean:127:1: error: Invalid match expression: The type of pattern variable 'rows' contains metavariables:
+  ∀ (i : Fin h.shnum.toNat), SectionOrigin old.sections[original i] (patchSection src ws (sectionImage src ws h)[↑i])
+SourceRowsFin.lean:155:7: error: unsolved goals
+case raw
+src : ByteArray
+ws : Words
+valid : Licensed src ws []
+old : ElfFile
+oldValid : old.IsValid
+removed : Nat
+h : ElfHeader
+shape :
+  removed < old.sections.size ∧
+    0 < removed ∧
+      h.shnum.toNat = old.sections.size - 1 ∧
+        h.shstrndx.toNat < h.shnum.toNat ∧ CacheRoles.originalIndex removed h.shstrndx.toNat = old.header.shstrndx.toNat
+original : Fin h.shnum.toNat → Fin old.sections.size := fun j => Fin.cast ⋯ (FinTrial.succAbove ⟨removed, ⋯⟩ ⟨↑j, ⋯⟩)
+original_eq : ∀ (j : Fin h.shnum.toNat), ↑(original j) = CacheRoles.originalIndex removed ↑j
+rows :
+  ∀ (i : Fin h.shnum.toNat), SectionOrigin old.sections[original i] (patchSection src ws (sectionImage src ws h)[↑i])
+fresh : ElfFile := typedModel src ws h
+size : fresh.sections.size = h.shnum.toNat
+origin : Fin fresh.sections.size → Fin old.sections.size := fun j => original ⟨↑j, ⋯⟩
+row : ∀ (j : Fin fresh.sections.size), SectionOrigin old.sections[origin j] fresh.sections[j]
+injective : Function.Injective origin
+zero : ∀ (nonempty : 0 < fresh.sections.size), ↑(origin ⟨0, nonempty⟩) = 0
+oldBound : old.header.shstrndx.toNat < old.sections.size
+st : StringTable
+type✝ : Layout.ShType
+hOk✝ : type✝.isStructural = false
+bytes✝ : ByteArray
+hc : old.sections[old.header.shstrndx.toNat].content = SectionContent.raw type✝ hOk✝ bytes✝
+table : none = some st
+⊢ SectionContent.raw type✝ hOk✝ bytes✝ = SectionContent.strtab st
+SourceRowsFin.lean:155:7: error: unsolved goals
+case dynamic
+src : ByteArray
+ws : Words
+valid : Licensed src ws []
+old : ElfFile
+oldValid : old.IsValid
+removed : Nat
+h : ElfHeader
+shape :
+  removed < old.sections.size ∧
+    0 < removed ∧
+      h.shnum.toNat = old.sections.size - 1 ∧
+        h.shstrndx.toNat < h.shnum.toNat ∧ CacheRoles.originalIndex removed h.shstrndx.toNat = old.header.shstrndx.toNat
+original : Fin h.shnum.toNat → Fin old.sections.size := fun j => Fin.cast ⋯ (FinTrial.succAbove ⟨removed, ⋯⟩ ⟨↑j, ⋯⟩)
+original_eq : ∀ (j : Fin h.shnum.toNat), ↑(original j) = CacheRoles.originalIndex removed ↑j
+rows :
+  ∀ (i : Fin h.shnum.toNat), SectionOrigin old.sections[original i] (patchSection src ws (sectionImage src ws h)[↑i])
+fresh : ElfFile := typedModel src ws h
+size : fresh.sections.size = h.shnum.toNat
+origin : Fin fresh.sections.size → Fin old.sections.size := fun j => original ⟨↑j, ⋯⟩
+row : ∀ (j : Fin fresh.sections.size), SectionOrigin old.sections[origin j] fresh.sections[j]
+injective : Function.Injective origin
+zero : ∀ (nonempty : 0 < fresh.sections.size), ↑(origin ⟨0, nonempty⟩) = 0
+oldBound : old.header.shstrndx.toNat < old.sections.size
+st : StringTable
+entries✝ : Array DynEntry
+hc : old.sections[old.header.shstrndx.toNat].content = SectionContent.dynamic entries✝
+table : none = some st
+⊢ SectionContent.dynamic entries✝ = SectionContent.strtab st
+SourceRowsFin.lean:155:7: error: unsolved goals
+case dynsym
+src : ByteArray
+ws : Words
+valid : Licensed src ws []
+old : ElfFile
+oldValid : old.IsValid
+removed : Nat
+h : ElfHeader
+shape :
+  removed < old.sections.size ∧
+    0 < removed ∧
+      h.shnum.toNat = old.sections.size - 1 ∧
+        h.shstrndx.toNat < h.shnum.toNat ∧ CacheRoles.originalIndex removed h.shstrndx.toNat = old.header.shstrndx.toNat
+original : Fin h.shnum.toNat → Fin old.sections.size := fun j => Fin.cast ⋯ (FinTrial.succAbove ⟨removed, ⋯⟩ ⟨↑j, ⋯⟩)
+original_eq : ∀ (j : Fin h.shnum.toNat), ↑(original j) = CacheRoles.originalIndex removed ↑j
+rows :
+  ∀ (i : Fin h.shnum.toNat), SectionOrigin old.sections[original i] (patchSection src ws (sectionImage src ws h)[↑i])
+fresh : ElfFile := typedModel src ws h
+size : fresh.sections.size = h.shnum.toNat
+origin : Fin fresh.sections.size → Fin old.sections.size := fun j => original ⟨↑j, ⋯⟩
+row : ∀ (j : Fin fresh.sections.size), SectionOrigin old.sections[origin j] fresh.sections[j]
+injective : Function.Injective origin
+zero : ∀ (nonempty : 0 < fresh.sections.size), ↑(origin ⟨0, nonempty⟩) = 0
+oldBound : old.header.shstrndx.toNat < old.sections.size
+st : StringTable
+syms✝ : Array Symbol
+hc : old.sections[old.header.shstrndx.toNat].content = SectionContent.dynsym syms✝
+table : none = some st
+⊢ SectionContent.dynsym syms✝ = SectionContent.strtab st
+SourceRowsFin.lean:155:7: error: unsolved goals
+case versym
+src : ByteArray
+ws : Words
+valid : Licensed src ws []
+old : ElfFile
+oldValid : old.IsValid
+removed : Nat
+h : ElfHeader
+shape :
+  removed < old.sections.size ∧
+    0 < removed ∧
+      h.shnum.toNat = old.sections.size - 1 ∧
+        h.shstrndx.toNat < h.shnum.toNat ∧ CacheRoles.originalIndex removed h.shstrndx.toNat = old.header.shstrndx.toNat
+original : Fin h.shnum.toNat → Fin old.sections.size := fun j => Fin.cast ⋯ (FinTrial.succAbove ⟨removed, ⋯⟩ ⟨↑j, ⋯⟩)
+original_eq : ∀ (j : Fin h.shnum.toNat), ↑(original j) = CacheRoles.originalIndex removed ↑j
+rows :
+  ∀ (i : Fin h.shnum.toNat), SectionOrigin old.sections[original i] (patchSection src ws (sectionImage src ws h)[↑i])
+fresh : ElfFile := typedModel src ws h
+size : fresh.sections.size = h.shnum.toNat
+origin : Fin fresh.sections.size → Fin old.sections.size := fun j => original ⟨↑j, ⋯⟩
+row : ∀ (j : Fin fresh.sections.size), SectionOrigin old.sections[origin j] fresh.sections[j]
+injective : Function.Injective origin
+zero : ∀ (nonempty : 0 < fresh.sections.size), ↑(origin ⟨0, nonempty⟩) = 0
+oldBound : old.header.shstrndx.toNat < old.sections.size
+st : StringTable
+entries✝ : Array UInt16
+hc : old.sections[old.header.shstrndx.toNat].content = SectionContent.versym entries✝
+table : none = some st
+⊢ SectionContent.versym entries✝ = SectionContent.strtab st
+SourceRowsFin.lean:155:7: error: unsolved goals
+case nobits
+src : ByteArray
+ws : Words
+valid : Licensed src ws []
+old : ElfFile
+oldValid : old.IsValid
+removed : Nat
+h : ElfHeader
+shape :
+  removed < old.sections.size ∧
+    0 < removed ∧
+      h.shnum.toNat = old.sections.size - 1 ∧
+        h.shstrndx.toNat < h.shnum.toNat ∧ CacheRoles.originalIndex removed h.shstrndx.toNat = old.header.shstrndx.toNat
+original : Fin h.shnum.toNat → Fin old.sections.size := fun j => Fin.cast ⋯ (FinTrial.succAbove ⟨removed, ⋯⟩ ⟨↑j, ⋯⟩)
+original_eq : ∀ (j : Fin h.shnum.toNat), ↑(original j) = CacheRoles.originalIndex removed ↑j
+rows :
+  ∀ (i : Fin h.shnum.toNat), SectionOrigin old.sections[original i] (patchSection src ws (sectionImage src ws h)[↑i])
+fresh : ElfFile := typedModel src ws h
+size : fresh.sections.size = h.shnum.toNat
+origin : Fin fresh.sections.size → Fin old.sections.size := fun j => original ⟨↑j, ⋯⟩
+row : ∀ (j : Fin fresh.sections.size), SectionOrigin old.sections[origin j] fresh.sections[j]
+injective : Function.Injective origin
+zero : ∀ (nonempty : 0 < fresh.sections.size), ↑(origin ⟨0, nonempty⟩) = 0
+oldBound : old.header.shstrndx.toNat < old.sections.size
+st : StringTable
+memSize✝ : Nat
+hc : old.sections[old.header.shstrndx.toNat].content = SectionContent.nobits memSize✝
+table : none = some st
+⊢ SectionContent.nobits memSize✝ = SectionContent.strtab st
+SourceRowsFin.lean:162:3: error: Type mismatch: After simplification, term
+  oldContent
+ has type
+  old.sections[old.header.shstrndx.toNat].content = SectionContent.strtab st
+but is expected to have type
+  old.sections[origin ⟨fresh.header.shstrndx.toNat, newBound⟩].content = SectionContent.strtab st

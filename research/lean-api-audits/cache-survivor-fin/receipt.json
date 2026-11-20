@@ -1,0 +1,52 @@
+{
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "modules": {
+    "FinTrial": {
+      "sourceSha": "776e092ce646d70dcaf252a85fc4c8bed34cfe4f75585c078053fe5d0e5bebe1",
+      "oleanSha": "02dd242de88157cd5872c4942c757b4a941268f447fd8270f402fd5261e8267d",
+      "physical": 29,
+      "nonblank": 25,
+      "direct": {
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/lib/lean/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "/tmp/patchelf-cache-role-transport/IndexBindings.olean": "6e4c0c528d0705fee61f7b1f3752ea4694840528bd19ed88380a6fc17a1bdf7c"
+      }
+    },
+    "Consumer": {
+      "sourceSha": "79fb38f7d27b4084b1ef5ea24cc8f487665b54c3fb727dd17887692def49b29b",
+      "oleanSha": "8e147a91d5b37d6dac6ea282ac1a5e46402b950b47c71c2ff343c62c121e56c3",
+      "physical": 28,
+      "nonblank": 24,
+      "direct": {
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/lib/lean/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "/tmp/patchelf-fin-survivor-review/FinTrial.olean": "02dd242de88157cd5872c4942c757b4a941268f447fd8270f402fd5261e8267d",
+        "/tmp/patchelf-cache-original-validity/lib/ValidityTransfer.olean": "a36e742b05228aa54f9b82bb0e78c023c3b54c384775b8e38d895af4079a7bde"
+      }
+    },
+    "MathlibTrial": {
+      "sourceSha": "3414f334270b1f43dcf7173c4a9a58359c20219f18f81d3490798f358c50813b",
+      "oleanSha": "057d14a4e8d6d7d3a901be5d2fe638a46b93e1d16f7aa12cf41d3990196e7b01",
+      "physical": 13,
+      "nonblank": 12,
+      "direct": {
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/lib/lean/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "/tmp/patchelf-cache-owner-joint-4hlifGOR/mathlib429/.lake/build/lib/lean/Mathlib/Data/Fin/SuccPred.olean": "6a001d1fba24abbf229ff897183e0097b53656726883653c7e2f131eadb8f20a",
+        "/tmp/patchelf-fin-survivor-review/Consumer.olean": "8e147a91d5b37d6dac6ea282ac1a5e46402b950b47c71c2ff343c62c121e56c3"
+      }
+    },
+    "EquivTrial": {
+      "sourceSha": "5a57c854a84d8aa0116ff0563cdb98651b7b435d584f4fa7e1059207bbcf1b7d",
+      "oleanSha": "caaab411340f12721c3c58d7ee18ae6a03b606fee3d2521374346bbbbe491004",
+      "physical": 9,
+      "nonblank": 9,
+      "direct": {
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/lib/lean/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "/tmp/patchelf-cache-owner-joint-4hlifGOR/mathlib429/.lake/build/lib/lean/Mathlib/Logic/Equiv/Fin/Basic.olean": "e9aadaf30d5e7fd3dec2f2e25cccf0b91d46d17eb7407efeb282e947f47e8acc",
+        "/tmp/patchelf-fin-survivor-review/MathlibTrial.olean": "057d14a4e8d6d7d3a901be5d2fe638a46b93e1d16f7aa12cf41d3990196e7b01"
+      }
+    }
+  },
+  "indexSourceSha": "606b211a391ce558eaeadc9069e729c08c8bd79e1d9cb18ce33bfefa69ef42f6",
+  "sourceRowsSnapshotSha": "1f0ba60c95c23d14891850fa0d2ee31debadb82e59f5917fd0c82e850f217891",
+  "scope": "four strict compiled discriminators; actual bounded source-index consumer equality; no selected full SourceRows replacement or retirement",
+  "sourceRowsSnapshotStatus": "ongoing input; baseline and draft not strict compiled; successful actual consumer isolated"
+}

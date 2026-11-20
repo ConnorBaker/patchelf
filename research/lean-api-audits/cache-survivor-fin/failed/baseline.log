@@ -1,0 +1,25 @@
+Baseline.lean:132:46: error: failed to prove index is valid, possible solutions:
+  - Use `have`-expressions to prove the index is valid
+  - Use `a[i]!` notation instead, runtime check is performed, and 'Panic' error message is produced if index is not valid
+  - Use `a[i]?` notation instead, result is an `Option` type
+  - Use `a[i]'h` notation instead, where `h` is a proof that index is valid
+src : ByteArray
+ws : Words
+valid : Licensed src ws []
+old : ElfFile
+oldValid : old.IsValid
+removed : Nat
+h : ElfHeader
+shape :
+  removed < old.sections.size ∧
+    0 < removed ∧
+      h.shnum.toNat = old.sections.size - 1 ∧
+        h.shstrndx.toNat < h.shnum.toNat ∧ CacheRoles.originalIndex removed h.shstrndx.toNat = old.header.shstrndx.toNat
+original : Fin h.shnum.toNat → Fin old.sections.size := fun j => ⟨CacheRoles.originalIndex removed ↑j, ⋯⟩
+rows :
+  ∀ (i : Fin h.shnum.toNat), SectionOrigin old.sections[original i] (patchSection src ws (sectionImage src ws h)[↑i])
+fresh : ElfFile := typedModel src ws h
+size : fresh.sections.size = h.shnum.toNat
+origin : Fin fresh.sections.size → Fin old.sections.size := fun j => original ⟨↑j, ⋯⟩
+j : Fin fresh.sections.size
+⊢ ↑j < (Array.map (patchSection src ws) (sectionImage src ws h)).size
