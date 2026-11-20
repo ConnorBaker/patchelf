@@ -1,0 +1,26 @@
+diff --git a/lean/Patchelf/Elf/StoredNeeded.lean b/lean/Patchelf/Elf/StoredNeeded.lean
+index b90df5e..4d36d4d 100644
+--- a/lean/Patchelf/Elf/StoredNeeded.lean
++++ b/lean/Patchelf/Elf/StoredNeeded.lean
+@@ -4,0 +5 @@ public import Std.Data.ByteSlice
++public import Std.Data.Iterators.Lemmas.Producers.Range
+@@ -80,10 +80,0 @@ theorem Site.matchesWindows_eq (s : Site) (i : Nat) (w : Names) :
+-@[specialize] def firstWhere (p : Nat → Bool) (start : Nat) : Nat → Option Nat
+-  | 0 => none
+-  | fuel+1 => if p start then some start else firstWhere p (start+1) fuel
+-
+-private theorem firstWhere_eq (p : Nat → Bool) (start count : Nat) :
+-    firstWhere p start count = (List.range' start count).find? p := by
+-  induction count generalizing start with
+-  | zero => rfl
+-  | succ n ih => cases hp : p start <;> simp [firstWhere, List.range'_succ, hp, ih]
+-
+@@ -92,2 +83,2 @@ def Site.chooseImpl (s : Site) (w : Names) : Option Nat :=
+-  firstWhere (fun i => s.matchesWindows i w) 0
+-    (min (min s.runtime.bytes.size s.linked.bytes.size) (256^s.word.len))
++  (0...(min (min s.runtime.bytes.size s.linked.bytes.size) (256^s.word.len))).iter.find?
++    (fun i => s.matchesWindows i w)
+@@ -97 +88,2 @@ def Site.chooseImpl (s : Site) (w : Names) : Option Nat :=
+-  simp only [Site.choose, Site.chooseImpl, Site.codes, List.range_eq_range', firstWhere_eq, Site.matchesWindows_eq]
++  simp only [Site.choose, Site.chooseImpl, Site.codes, Site.matchesWindows_eq, List.range_eq_toList_rco,
++    ← Std.Rco.toList_iter, Std.Iter.find?_toList]
