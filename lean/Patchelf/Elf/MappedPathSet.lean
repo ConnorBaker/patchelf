@@ -2,6 +2,7 @@ module
 public import Patchelf.Elf.PathSymbolNames
 public import Patchelf.Elf.PathIndexAssignments
 public import Patchelf.Elf.ClassDynamicRows
+public import Patchelf.Elf.PathDynamicAdvance
 @[expose] public section
 namespace Patchelf.Elf.ClassView.MappedPathSet
 open StoredNeeded
@@ -16,7 +17,7 @@ structure Plan where
 
 /-- Reuse one old path slot; stably compact only additional path occurrences. -/
 def role (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool) (tag : Nat)
-    (protectPool : Bool := true) (retainAbsent : Bool := false) : Except String (Array PathIndex × Words × List Span) := do
+    (protectPool : Bool := true) (retainAbsent : Bool := false) (mutableFields : List Span := []) : Except String (Array PathIndex × Words × List Span) := do
   let f := v.format
   let count := r.rows.size
   let rowAt := fun i => if linked then pure (Span.mk (r.extent.pos+i*f.dynamic.size) f.dynamic.size)
@@ -53,7 +54,7 @@ def role (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool) (tag : 
   let mut reads := []
   if !linked then
     let poolAddr ← dynamicValue r.rows 5 "ambiguous runtime pool" "missing runtime pool"
-    reads := [⟨r.phtOrigin,v.pht.len⟩]
+    reads := outsideFields ⟨r.phtOrigin,v.pht.len⟩ mutableFields
     if protectPool then
       reads := (← v.runtimeOrigin (some r.layers) src poolAddr r.pool.size)::reads
     if !r.symbols.isEmpty then
@@ -64,23 +65,23 @@ def role (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool) (tag : 
   return (site.toArray,fixed,reads)
 
 def prepare (src : ByteArray) (source : PathNameSource) (tag : Nat)
-    (protectPools : Bool := true) (retainAbsent : Bool := false) : Except String Plan := do
+    (protectPools : Bool := true) (retainAbsent : Bool := false) (mutableFields : List Span := []) : Except String Plan := do
   need (tag == 15 || tag == 29) "expected a path tag"
   let v := source.view
   let mut sites := #[]
   let mut fixed := []
-  let mut reads := [v.ehdr,v.pht,v.sht]
+  let mut reads := [v.ehdr] ++ outsideFields v.pht mutableFields ++ outsideFields v.sht mutableFields
   for (sec,i) in v.sections.zipIdx do
     let ownedPool := !protectPools && sec.kind == 3 && v.sections.any (fun dyn => dyn.kind == 6 && dyn.link == i)
     if sec.kind != 6 && sec.kind != 8 && !ownedPool then reads := sec.file::reads
   for ph in v.segments do
     if ![0,1,2,0x6474e552].contains ph.kind then reads := ph.file::reads
   for r in source.linked do
-    let (s,w,rs) ← role src v r true tag protectPools retainAbsent
+    let (s,w,rs) ← role src v r true tag protectPools retainAbsent mutableFields
     sites := sites ++ s; fixed := fixed ++ w; reads := reads ++ rs
   for (_,roles) in source.worlds do
     for r in roles do
-      let (s,w,rs) ← role src v r false tag protectPools retainAbsent
+      let (s,w,rs) ← role src v r false tag protectPools retainAbsent mutableFields
       sites := sites ++ s; fixed := fixed ++ w; reads := reads ++ rs
   need (!sites.isEmpty) "no elected dynamic table"
   return ⟨v.format,sites,fixed,reads⟩
@@ -287,18 +288,119 @@ def chooseSet (src : ByteArray) (source : Option PathNameSource) (text : ByteArr
     | .ok out => return out
     | .error _ => shortened src source text force >>= finish src source text force
 
-/-- Counted bytes after the first NUL remain a storage request, not part of the
-C-string observation. Only the ordinary full-payload realization is eligible. -/
+/-- A bounded storage realization; full raw windows in loaded pools are a
+realization resource, while their requested observation stops at the first NUL. -/
+def rawSpelling (src : ByteArray) (source : PathNameSource) (raw : ByteArray)
+    (force : Bool) : Except String ByteArray := do
+  need (supported source && bounded source) "raw spelling requires bounded supported consumers"
+  let visible := raw.extract 0 (raw.data.findIdx (· == 0))
+  let mut words := []
+  for (role,area) in ← pools src source do
+    let some index := spellingIndex role.pool raw (roleNames source role false) |
+      throw "no safe counted spelling"
+    words := (⟨area.pos+index,raw.size+1⟩,raw.push 0)::words
+  let p ← prepare src source (if force then 15 else 29) false
+  let out ← DynamicRows.write src words p.reads
+  let some fresh ← pathNameSource out | throw "missing counted spelling roles"
+  let p ← prepare out fresh (if force then 15 else 29) true false
+  let sites ← p.sites.mapM fun site => do
+    let some index := (List.range site.pool.bytes.size).find? (fun i =>
+      site.pool.bytes.extract i (i+raw.size+1) == raw.push 0) |
+        throw "counted spelling not present in selected pool"
+    pure {site with old := index}
+  let some first := sites[0]? | throw "missing counted path index"
+  let some (result,_) ← assignPathIndices p.format out visible sites first.field first.old
+    (fun _ => true) p.fixed p.reads | throw "no common counted index"
+  return result
+
+/-- Source-zero gap realization of a shared fresh pool. The gap and common
+source pool are resources of this placement, not properties of requested text. -/
+def moveRawPool (src : ByteArray) (source : PathNameSource) (raw : ByteArray)
+    (force : Bool) : Except String ByteArray := do
+  let v := source.view
+  let f := v.format
+  let some base := source.linked[0]? | throw "fresh counted pool needs a linked owner"
+  need (source.linked.all (fun r => r.pool == base.pool) &&
+    source.worlds.all (fun (_,rs) => rs.all (fun r => r.pool == base.pool && r.phtOrigin == v.pht.pos)))
+    "fresh counted pool requires common source bytes and PHT"
+  need (![v.ehdr,v.pht].any (·.overlaps v.sht) && !v.ehdr.overlaps v.pht)
+    "overlapping structural tables"
+  let #[load] := (Array.range v.segments.size).filter (fun i =>
+    (v.segments[i]?).any (·.kind == 1) && f.field src f.program (v.phBase i) .flags &&& 6 == 4) |
+      throw "expected one read-only pool placement LOAD"
+  let ph := f.field src f.program (v.phBase load)
+  need (ph .fileSize == ph .memorySize) "fresh counted pool needs file-backed LOAD"
+  let cut := ph .offset+ph .fileSize
+  let payload := base.pool ++ raw.push 0
+  let area := Span.mk cut payload.size
+  let address := ph .address+ph .fileSize
+  need (area.within src.size && v.exclusive area &&
+    ![v.ehdr,v.pht,v.sht].any (·.overlaps area) && (area.bytes src).data.all (· == 0))
+    "fresh counted pool needs vacant source-zero gap"
+  let mut fields := []
+  for slot in [Slot.fileSize,.memorySize] do
+    fields := (f.program.locate slot (v.phBase load),ph .fileSize+payload.size)::fields
+  for sec in v.sections do
+    if sec.kind == 6 then
+      let some pool := v.sections[sec.link]? | throw "fresh pool owner missing"
+      need (pool.kind == 3 && pool.file.bytes src == base.pool) "fresh pool owner differs"
+      for (slot,value) in [(Slot.offset,cut),(.address,address),(.fileSize,payload.size)] do
+        fields := (f.sectionTable.locate slot (v.shBase sec.link),value)::fields
+  let mut rows := []
+  for r in source.linked do
+    for (row,i) in r.rows.zipIdx do
+      let span := Span.mk (r.extent.pos+i*f.dynamic.size) f.dynamic.size
+      rows := span::rows
+      if row.1 == 5 || row.1 == 10 then
+        fields := (f.dynamic.locate .value span.pos,if row.1 == 5 then address else payload.size)::fields
+  for (_,roles) in source.worlds do
+    for r in roles do
+      for (row,i) in r.rows.zipIdx do
+        let span ← v.runtimeOrigin (some r.layers) src (r.extent.pos+i*f.dynamic.size) f.dynamic.size
+        rows := span::rows
+        if row.1 == 5 || row.1 == 10 then
+          fields := (f.dynamic.locate .value span.pos,if row.1 == 5 then address else payload.size)::fields
+  let cells := fields.map Prod.fst
+  let p ← prepare src source (if force then 15 else 29) true false cells
+  let mut words := [(area,payload)]
+  for (cell,value) in fields do
+    need (value < 256^cell.len) "fresh counted coordinate overflow"
+    words := (cell,StoredNeeded.encode f cell.len value)::words
+  let reads := p.reads ++ rows.flatMap (fun r => outsideFields r cells)
+  let out ← DynamicRows.write src words reads
+  let some fresh ← pathNameSource out | throw "missing fresh counted pool roles"
+  rawSpelling out fresh raw force
+
+/-- The counted storage contract concerns each elected section pool. Runtime
+interpretation remains only the C-string prefix. -/
+def checkRaw (src : ByteArray) (source : PathNameSource) (raw : ByteArray) (force : Bool)
+    (out : ByteArray) : Except String ByteArray := do
+  let visible := raw.extract 0 (raw.data.findIdx (· == 0))
+  let out ← check src source visible force out true
+  let some target ← pathNameSource out | throw "missing counted target"
+  need (target.linked.all fun role => role.rows.all fun (tag,index) =>
+    !pathTag tag || role.pool.extract index (index+raw.size+1) == raw.push 0)
+    "section path does not retain full counted operand"
+  return out
+
+
+/-- Counted bytes after the first NUL are storage, not C-string meaning. The
+ordinary full-payload realization is preferred; the bounded fallback keeps them. -/
 def chooseRawSet (src : ByteArray) (source : Option PathNameSource) (raw : ByteArray)
     (force : Bool) (ordinary : Except String ByteArray) : Except String ByteArray :=
-  if raw.data.contains 0 then
-    let visible := raw.extract 0 (raw.data.findIdx (· == 0))
+  if raw.data.contains 0 then do
     match source with
     | none => ordinary
     | some source => do
       need (!source.linked.isEmpty || source.worlds.any (fun (_,rs) => !rs.isEmpty))
         "no acquired DYNAMIC for counted path"
-      ordinary >>= fun out => check src source visible force out true
+      if let .ok same := checkRaw src source raw force src then return same
+      match ordinary >>= checkRaw src source raw force with
+      | .ok out => return out
+      | .error _ =>
+        match rawSpelling src source raw force >>= checkRaw src source raw force with
+        | .ok out => return out
+        | .error _ => moveRawPool src source raw force >>= checkRaw src source raw force
   else chooseSet src source raw force ordinary
 
 end Patchelf.Elf.ClassView.MappedPathSet
