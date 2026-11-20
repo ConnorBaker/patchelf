@@ -188,7 +188,7 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
       let visible ← requestedCString ordinary window.pos text
       pure ((v.stringRoles ordinary).toOption == some (roleEffect visible))
     else pure false
-    if ordinaryOk then pure (ordinary,window.pos) else
+    if ordinaryOk && roles.all (· == refs) then pure (ordinary,window.pos) else
       -- A path occurrence can itself be a loader's implicit addend. A stored
       -- spelling, including a suffix, realizes the request by changing only
       -- the selected DYNAMIC index and leaving the live old bytes intact.
