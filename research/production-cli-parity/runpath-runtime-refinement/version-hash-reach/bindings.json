@@ -1,0 +1,209 @@
+{
+  "project_modules": 17,
+  "direct": {
+    "Patchelf.Elf.Layout": [],
+    "Patchelf.Elf.Basic": [
+      "Patchelf.Elf.Layout"
+    ],
+    "Patchelf.Elf.ClassView": [
+      "Patchelf.Elf.Basic"
+    ],
+    "Patchelf.Elf.ClassPages": [
+      "Patchelf.Elf.ClassView"
+    ],
+    "Patchelf.Elf.PathBytes": [],
+    "Patchelf.Elf.ClassPlacement": [
+      "Patchelf.Elf.ClassPages",
+      "Patchelf.Elf.PathBytes"
+    ],
+    "Patchelf.Elf.ClassCacheNotes": [
+      "Patchelf.Elf.ClassPlacement"
+    ],
+    "Patchelf.Elf.StoredNeeded": [
+      "Patchelf.Elf.ClassCacheNotes"
+    ],
+    "Patchelf.Elf.MappedVersym": [
+      "Patchelf.Elf.StoredNeeded"
+    ],
+    "GNUReach": [
+      "Patchelf.Elf.MappedVersym"
+    ],
+    "GNUQualification": [
+      "GNUReach"
+    ],
+    "Role": [
+      "Patchelf.Elf.MappedVersym"
+    ],
+    "SysVReach": [
+      "Patchelf.Elf.MappedVersym"
+    ],
+    "VersionQualification": [
+      "Role"
+    ],
+    "ReachFields": [
+      "GNUQualification",
+      "SysVReach",
+      "VersionQualification"
+    ],
+    "GNUWitness": [
+      "ReachFields"
+    ],
+    "RoleWitness": [
+      "VersionQualification"
+    ]
+  },
+  "transitive": {
+    "Patchelf.Elf.Layout": [],
+    "Patchelf.Elf.Basic": [
+      "Patchelf.Elf.Layout"
+    ],
+    "Patchelf.Elf.ClassView": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.Layout"
+    ],
+    "Patchelf.Elf.ClassPages": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.ClassView",
+      "Patchelf.Elf.Layout"
+    ],
+    "Patchelf.Elf.PathBytes": [],
+    "Patchelf.Elf.ClassPlacement": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.ClassPages",
+      "Patchelf.Elf.ClassView",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.PathBytes"
+    ],
+    "Patchelf.Elf.ClassCacheNotes": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.ClassPages",
+      "Patchelf.Elf.ClassPlacement",
+      "Patchelf.Elf.ClassView",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.PathBytes"
+    ],
+    "Patchelf.Elf.StoredNeeded": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.ClassCacheNotes",
+      "Patchelf.Elf.ClassPages",
+      "Patchelf.Elf.ClassPlacement",
+      "Patchelf.Elf.ClassView",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.PathBytes"
+    ],
+    "Patchelf.Elf.MappedVersym": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.ClassCacheNotes",
+      "Patchelf.Elf.ClassPages",
+      "Patchelf.Elf.ClassPlacement",
+      "Patchelf.Elf.ClassView",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.PathBytes",
+      "Patchelf.Elf.StoredNeeded"
+    ],
+    "GNUReach": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.ClassCacheNotes",
+      "Patchelf.Elf.ClassPages",
+      "Patchelf.Elf.ClassPlacement",
+      "Patchelf.Elf.ClassView",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.MappedVersym",
+      "Patchelf.Elf.PathBytes",
+      "Patchelf.Elf.StoredNeeded"
+    ],
+    "GNUQualification": [
+      "GNUReach",
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.ClassCacheNotes",
+      "Patchelf.Elf.ClassPages",
+      "Patchelf.Elf.ClassPlacement",
+      "Patchelf.Elf.ClassView",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.MappedVersym",
+      "Patchelf.Elf.PathBytes",
+      "Patchelf.Elf.StoredNeeded"
+    ],
+    "Role": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.ClassCacheNotes",
+      "Patchelf.Elf.ClassPages",
+      "Patchelf.Elf.ClassPlacement",
+      "Patchelf.Elf.ClassView",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.MappedVersym",
+      "Patchelf.Elf.PathBytes",
+      "Patchelf.Elf.StoredNeeded"
+    ],
+    "SysVReach": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.ClassCacheNotes",
+      "Patchelf.Elf.ClassPages",
+      "Patchelf.Elf.ClassPlacement",
+      "Patchelf.Elf.ClassView",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.MappedVersym",
+      "Patchelf.Elf.PathBytes",
+      "Patchelf.Elf.StoredNeeded"
+    ],
+    "VersionQualification": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.ClassCacheNotes",
+      "Patchelf.Elf.ClassPages",
+      "Patchelf.Elf.ClassPlacement",
+      "Patchelf.Elf.ClassView",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.MappedVersym",
+      "Patchelf.Elf.PathBytes",
+      "Patchelf.Elf.StoredNeeded",
+      "Role"
+    ],
+    "ReachFields": [
+      "GNUQualification",
+      "GNUReach",
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.ClassCacheNotes",
+      "Patchelf.Elf.ClassPages",
+      "Patchelf.Elf.ClassPlacement",
+      "Patchelf.Elf.ClassView",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.MappedVersym",
+      "Patchelf.Elf.PathBytes",
+      "Patchelf.Elf.StoredNeeded",
+      "Role",
+      "SysVReach",
+      "VersionQualification"
+    ],
+    "GNUWitness": [
+      "GNUQualification",
+      "GNUReach",
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.ClassCacheNotes",
+      "Patchelf.Elf.ClassPages",
+      "Patchelf.Elf.ClassPlacement",
+      "Patchelf.Elf.ClassView",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.MappedVersym",
+      "Patchelf.Elf.PathBytes",
+      "Patchelf.Elf.StoredNeeded",
+      "ReachFields",
+      "Role",
+      "SysVReach",
+      "VersionQualification"
+    ],
+    "RoleWitness": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.ClassCacheNotes",
+      "Patchelf.Elf.ClassPages",
+      "Patchelf.Elf.ClassPlacement",
+      "Patchelf.Elf.ClassView",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.MappedVersym",
+      "Patchelf.Elf.PathBytes",
+      "Patchelf.Elf.StoredNeeded",
+      "Role",
+      "VersionQualification"
+    ]
+  },
+  "transitive_count": 119
+}
