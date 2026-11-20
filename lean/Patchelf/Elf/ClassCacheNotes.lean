@@ -21,23 +21,31 @@ structure RuntimeCacheNote where
   descriptor : Span
   deriving Repr, BEq
 
-/-- For DSOs an explicit PT_PHDR, or the first rounded map covering the file
-    table, may supply l_phdr. A kernel entry can project the file-table start
-    through a nominal LOAD. Check all these supplied addresses against the
-    mapped file bytes, allowing the loader's file-copy fallback. -/
+/-- Linux passes the last LOAD covering the first file byte of the PHT to
+    the main program. A missing match leaves the link address at zero. -/
+def mainPhtAddress (pht : Span) (loads : List (Slot → Nat)) : Nat :=
+  (loads.findSomeRev? fun p =>
+    if p .offset ≤ pht.pos && pht.pos < p .offset+p .fileSize then
+      some (p .address+(pht.pos-p .offset)) else none).getD 0
+
+/-- glibc uses the last explicit PHDR. Zero triggers the first complete,
+    nonzero rounded LOAD projection, otherwise glibc copies the file table. -/
+def glibcPhtAddress (pht : Span) (rows : List (Slot → Nat)) (layers : List LoadPages) : Option Nat :=
+  let explicit := (rows.findSomeRev? (fun p => if p .kind == 6 then some (p .address) else none)).getD 0
+  if explicit != 0 then some explicit else layers.findSome? fun l =>
+    let va := l.fileVA.pos+(pht.pos-l.fileBase)
+    if l.fileBase ≤ pht.pos && pht.pos+pht.len ≤ l.fileBase+l.fileVA.len && va != 0 then some va else none
+
+/-- Verify each elected program table through the final ordered LOAD maps. -/
 def checkedPages (v : View) (program : Nat → Slot → Nat) : Except String (List (List LoadPages)) := do
   let rows := (List.range v.segments.size).map program
   let loads := rows.filter (fun p => p .kind == 1)
+  let main := mainPhtAddress v.pht loads
   let mut worlds := []
   for page in [4096,8192,16384,32768,65536] do
     if !(loads.all fun p => p .address%page == p .offset%page) then continue
     let layers := loads.map (loadPages page)
-    let mut targets := rows.filterMap fun p =>
-      if p .kind == 6 && p .address != 0 then some (p .address) else none
-    for (p,l) in loads.zip layers do
-      let nom := p .offset ≤ v.pht.pos && v.pht.pos < p .offset+p .fileSize
-      let inPage := l.fileBase ≤ v.pht.pos && v.pht.pos+v.pht.len ≤ l.fileBase+l.fileVA.len
-      if nom || inPage then targets := (l.fileVA.pos+v.pht.pos-l.fileBase) :: targets
+    let targets := main :: (glibcPhtAddress v.pht rows layers).toList
     for addr in targets do
       need (pageOrigin layers ⟨addr,v.pht.len⟩ == some v.pht.pos)
         "runtime program table has conflicting page backing"
