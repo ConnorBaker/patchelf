@@ -1,0 +1,126 @@
+{
+  "product": "f8fa9433",
+  "ledger_sha256": "7c7f70a6c6c93cca9f9338e54bef22f9846ad1ab2d7d8fb1d7d0a1d60d3cfe52",
+  "independent_modules_rehashed": 228,
+  "project_import_edges": 487,
+  "project_transitive_pairs": 9407,
+  "strict_root_rebuild": {
+    "FileCommand": "30c98236620b8dd49feff117aa4c961df3d69e1f7bfe961384d5e83ea27dc60d",
+    "ForcedPublish": "11b58e53f5864586067232c1aed2b017e493ef243e21709aef3d1b19d6a69947",
+    "LiteralPublication": "46d5758d33c73dbcf705bac258b107f93123cb8e9bfe6cfc153a4043fed215f2",
+    "ModePublication": "ed9cdec110d9c771ece76e02f66171cde3bf4c53b1ef0b50d94d11511646e025",
+    "ModeValidator": "4a6acbe54634d5e8b159a7c56f4afd5a77089ef0880b1744932fffa2f9fd06fd",
+    "PreparedFile": "3548d02fc1fe4de498a1664039c7bbd15921fac6f756e9f610ab39f9557fc55b",
+    "PublicationFacts": "9004a0a34ec7926398906cf745402878b641c45bf250c82c0170e9f68f2f1867"
+  },
+  "kernel_checked": [
+    "ModePublication",
+    "RawMode"
+  ],
+  "exact_output_comparisons": {
+    "nominal-agrees.so": "c40702ba6761fd4ce01e29cbc11f07454ae4b33718d2c8a5e2a54eaa366a5e0d",
+    "split-order-source.so": "26361a3b7ab4f54f8fcb51e2f1ff16e4694f132833ed67f1731add047a74fbab",
+    "store.so": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+    "tag-high.so": "962011db2784d766fe0635befc9d4d05b9ab47dcfdd5e7c6900cb6a6e5ed6d66"
+  },
+  "refusals": {
+    "tag.so": "joint writes conflict with original reads",
+    "split.so": "requirePathPool",
+    "live-suffix fixture": "missing source tail assignment"
+  },
+  "cache_action_source_controls": [
+    "(703, \"unreadable dynamic path or active resolution cache\")",
+    "(537, \"unreadable dynamic path or active resolution cache\")"
+  ],
+  "optional_reference_replay": {
+    "editor": "01658aed2b0877ba9d62a23e91e7a640658e6791e0a65ad7f8f37405d2e8d4db",
+    "scanner": "059d1ed350b1cbd9ac494d9528ad6c9be05c223a1f1b1f73fdf6a3430f6a338e",
+    "build": {
+      "LiveNameInfix": {
+        "source": "ba2cf8780158877a0f4120ca16f3eb712548f8f720c031817f1b570e7361cd47",
+        "artifact": "a6e4753eeea2aafaa60167cdbc9a712f4dcea827ab5eaff5ea9e6ffe4bf1b2bb",
+        "axioms": []
+      },
+      "ReferenceCover": {
+        "source": "ac21bde4b24b69e3b2c46d449e231f1991d8635c43977294f89e4958b640958a",
+        "artifact": "6bdd65a3e67a6acd74bd7185b94a390ad659d8d75fefabc8b5c9742c90466fc9",
+        "axioms": [
+          "'NixReference.absent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "'NixReference.retained' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "'NixReference.useful_absent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "'NixReference.query_iff_infix' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "'NixReference.live_query' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "'NixReference.planned_query' depends on axioms: [propext, Classical.choice, Quot.sound]"
+        ]
+      },
+      "Framing": {
+        "source": "6d16fa03393e10a368b0643321b8f4ad17c89c97131858d6fe28bcc671e1eed3",
+        "artifact": "df7c0ebdd3c73aee938534bd823cbfd1cb2a40861ca3c3da0fd3b8506dc26c9f",
+        "axioms": [
+          "'NarFraming.infix_separator' depends on axioms: [propext, Quot.sound]",
+          "'NarFraming.framed_iff' depends on axioms: [propext, Quot.sound]"
+        ]
+      },
+      "RawBridge": {
+        "source": "aa76dd9b3fc726f9aabdc139f0e21db83c0e5a0de0ce8e9df5e0968fac872b2b",
+        "artifact": "89b89db4bee6d8dcd397ac8cd85e50f8f2a1b5e55acd7b8cdd65cb1f7702afaf",
+        "axioms": [
+          "'raw_query_framing' depends on axioms: [propext, Classical.choice, Quot.sound]"
+        ]
+      },
+      "RawMode": {
+        "source": "99465d5c8c70dd8473df70aef1fd1b9c77ac60107de34a4a146765bffab0f2d6",
+        "artifact": "bea508e7cf56db34d006c8e22a939eb3b77221bd836280a4b9faae093cb41897",
+        "axioms": [
+          "'NixReference.resources_iff' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "'OriginalComparison.ForceCLI.observedCommand' depends on axioms: [propext, Classical.choice, Quot.sound]",
+          "'OriginalComparison.ForceCLI.no_queries' depends on axioms: [propext, Classical.choice, Quot.sound]"
+        ]
+      }
+    },
+    "cases": [
+      {
+        "original": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+        "emitted": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+        "terms": [
+          "boundary: separate 13/19-byte assignments create a new match; two 1-byte assignments destroy it",
+          "([(2629, 87), (131088, 8), (196624, 8)], [2658], [])"
+        ],
+        "before": [
+          "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+        ],
+        "after": [],
+        "bytes": 196977
+      },
+      {
+        "original": "ee51add3cd49544f8b94b6579202460d810aa1d1d02ae976c6eee891e28af497",
+        "emitted": "12891e73cec9980f0b8735d8efe8f6c2831a2618a8e1dc6714165502bef9e947",
+        "terms": [
+          "boundary: separate 13/19-byte assignments create a new match; two 1-byte assignments destroy it",
+          "([(2629, 87), (131088, 8), (196624, 8)], [2658, 150000], [150000])"
+        ],
+        "before": [
+          "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+        ],
+        "after": [
+          "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+        ],
+        "bytes": 196977
+      }
+    ]
+  },
+  "root_cost_measured": {
+    "ModePublication": [
+      224,
+      41769
+    ],
+    "RawMode": [
+      227,
+      42061
+    ],
+    "PublishedCases": [
+      225,
+      41782
+    ]
+  }
+}
