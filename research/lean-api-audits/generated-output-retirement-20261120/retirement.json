@@ -1,0 +1,79 @@
+{
+  "utc": "2026-11-20T20:35:44Z",
+  "scope": "untracked completed source-bound .olean files only; preserved all tracked/source/evidence files",
+  "removed_regular_files": 76125,
+  "removed_internal_generated_links": 4097,
+  "whole_directories_removed": 0,
+  "sum_removed_regular_allocations": 34129301504,
+  "held_unclassified_oleans": 3186,
+  "held_unclassified_olean_allocations": 1926627328,
+  "retained_compile_source_certificates": 1228,
+  "tracked_regular_files_verified": 12012,
+  "tracked_concurrent_changes": [
+    {
+      "path": "research/README.md",
+      "before_sha256": "23b7159fbf433fa797581dcd2d4004d25788f045524690ba03cd8e761439794b",
+      "after_sha256": "3d5310e8203e46d00b20c864b1d4191b57caadfe4013f9fe044c198624051563",
+      "current_git_blob": "cbbcfb446e5b88a9b52b999ab1157aff77b1eb57",
+      "matches_current_commit": true,
+      "before_matches_root_commit_blob": true,
+      "after_matches_root_commit_blob": true,
+      "root_commit": "379b0be782e2e9737d1926d34e76f18ed945cb0d",
+      "before_matching_commit": "a0d232d13253f4a6c65d43a92bcd6470892368de",
+      "after_matching_commit": "379b0be782e2e9737d1926d34e76f18ed945cb0d"
+    },
+    {
+      "path": "research/production-cli-parity/installed-nix-version-needs/cache-bearing-original/original-command/read-sharing/two-modes/original-imports/README.md",
+      "before_sha256": "2c1b5e38064e99ef6a0f2e5b3a1f3369ccc11b9cb83ba28013c4a75907623470",
+      "after_sha256": "bfb657cc089560aad2477f78f74a3b8968e62fdf0ce7315cc67de88c03f99929",
+      "current_git_blob": "54c778dea8349f4843bd24d1166a6dadb7634845",
+      "matches_current_commit": true,
+      "before_matches_root_commit_blob": false,
+      "after_matches_root_commit_blob": true,
+      "root_commit": "379b0be782e2e9737d1926d34e76f18ed945cb0d",
+      "before_matching_commit": "874ae7e3af076b5eccc351b63ee6aac7a30c3186",
+      "after_matching_commit": "379b0be782e2e9737d1926d34e76f18ed945cb0d"
+    },
+    {
+      "path": "research/current-plan.json",
+      "before_sha256": "f323476eb07ba2317ade41159def902e67d3cf59e07a4a8cd6fbbe1b83c770d7",
+      "after_sha256": "16c7d820d97eefc4580065fe0daee4c5fd67da5985830f86e2fa628f9c3eea0f",
+      "current_git_blob": "500bafed30e45d6dd22fab0e8e82642f3174c569",
+      "matches_current_commit": true,
+      "before_matches_root_commit_blob": true,
+      "after_matches_root_commit_blob": true,
+      "root_commit": "379b0be782e2e9737d1926d34e76f18ed945cb0d",
+      "before_matching_commit": "471b7bb82ed88f07675b72bbbf50cd51e7a5ce0c",
+      "after_matching_commit": "379b0be782e2e9737d1926d34e76f18ed945cb0d"
+    }
+  ],
+  "tracked_change_authority": "Root concurrent documentation edits: every before/after digest matched to actual Git commit blob; includes root379b0be78 and predecessor25406f3d9 changes. No tracked write/unlink by cleanup.",
+  "active_process_references_at_final_gate": [],
+  "protected_inbound_targets_at_final_gate": [],
+  "preservation": {
+    "archive_sha256": "b4050fa09c4b778da51fbf66539d89d48aa8ff187f6459364b9931614fb0a3ef",
+    "archive_bytes": 201588263,
+    "exact_unique_artifacts": 1228,
+    "all_unique_research_sources": 8673,
+    "records": 1228,
+    "verified_members": 11129
+  },
+  "recorded_transitive_imports": {
+    "recorded_unique_import_hashes": 1020,
+    "present_in_research_artifacts": 1020,
+    "external_or_missing_recorded_imports": {},
+    "scope": "Recorded compiler imports only; exact compiled outputs additionally preserved once per hash. No claim of new recompilation or reconstructed SDK source closure."
+  },
+  "initial_postcheck_failure": "retire.py detected concurrent research/README.md edit after deletions; no tracked bytes restored or overwritten; separately reconciled here",
+  "research_allocated_before_final_gate": 38908628992,
+  "research_allocated_after": 4879429632,
+  "measured_research_reduction": 34029199360,
+  "recovery_audit_allocated": 214114304,
+  "measured_net_reduction": 33815085056,
+  "deduplicated_plan": {
+    "sha256": "67ea44ffeb28155d2e5ee1907817d3d7a53dd70b83ed9bbc5fc673f13b43aa71",
+    "bytes": 11331042,
+    "equivalent_selection": "all eligible=true entries in retained artifacts.json.gz; zero new live holds"
+  },
+  "audit_uncompressed_sha256": "2818aedc574d9236d42277eb94611df28e0d0a6636e9fa7b40e72f9ab10148aa"
+}
