@@ -1,0 +1,211 @@
+[
+  {
+    "label": "ordinary",
+    "source": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "mode": "rehome",
+    "path": "shared",
+    "exit": 0,
+    "message": "",
+    "output": "92e89542b0aed9cd2b74f48fcc56fc869f3bff84ee2f5eddcf4fed5e025c1795",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": true
+  },
+  {
+    "label": "outside",
+    "source": "48ddbfa3a04911b0025dbbea9241002b880ffe13aa1b0a4aae0121fe14286ca1",
+    "mode": "rehome",
+    "path": "shared",
+    "exit": 0,
+    "message": "",
+    "output": "1cf295c99a1fa5d07de24f6d28249a2b243f9fc1763a86062301d64cf8ae32b4",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": true
+  },
+  {
+    "label": "relative",
+    "source": "a23369a370cc37fd4c20f02b45b181a337318af1b41054f969bb68da576c52e1",
+    "mode": "rehome",
+    "path": "shared",
+    "exit": 0,
+    "message": "",
+    "output": "a6541dd55b2fd1a0ae227496efc659e6dfacd4e0a7c93ea62c5b17e683e73da5",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": true
+  },
+  {
+    "label": "extreme",
+    "source": "273c899edc340686a8ab0905933eb10434a064199ee3a3b3c5d23de29133bd59",
+    "mode": "rehome",
+    "path": "shared",
+    "exit": 1,
+    "message": "uncaught exception: unsupported relocation or consulted ordinal unavailable",
+    "output": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": false
+  },
+  {
+    "label": "got",
+    "source": "96278faf377413a9a4657fdde3c6f92dc16e5782d62c47863db93b7eca589a49",
+    "mode": "rehome",
+    "path": "shared",
+    "exit": 1,
+    "message": "uncaught exception: elected relocation range overlaps rehome writes or lacks unique planned LOAD",
+    "output": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": false
+  },
+  {
+    "label": "pht",
+    "source": "dcbe287d7b9a82e9618c30034148da01ab101880cff2c036be18a9e409520523",
+    "mode": "rehome",
+    "path": "shared",
+    "exit": 1,
+    "message": "uncaught exception: elected relocation range overlaps rehome writes or lacks unique planned LOAD",
+    "output": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": false
+  },
+  {
+    "label": "pht-abs",
+    "source": "d93f8525bceb6156447d2f7072722c65b30753d443d26877ff321346d9869339",
+    "mode": "rehome",
+    "path": "shared",
+    "exit": 1,
+    "message": "uncaught exception: elected relocation range overlaps rehome writes or lacks unique planned LOAD",
+    "output": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": false
+  },
+  {
+    "label": "got-abs",
+    "source": "0c8027abcc244acad4aeaeefd9674f20e181154c0d067898e9c0fe7b50b10673",
+    "mode": "rehome",
+    "path": "shared",
+    "exit": 1,
+    "message": "uncaught exception: elected relocation range overlaps rehome writes or lacks unique planned LOAD",
+    "output": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": false
+  },
+  {
+    "label": "outside-remove",
+    "source": "1cf295c99a1fa5d07de24f6d28249a2b243f9fc1763a86062301d64cf8ae32b4",
+    "mode": "remove",
+    "path": null,
+    "exit": 0,
+    "message": "",
+    "output": "d60295fb1f1398b0b6bbcee62d6859c3d6eb6c965b4e050f3cc7132dd72bdbde",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": true
+  },
+  {
+    "label": "relative-remove",
+    "source": "a6541dd55b2fd1a0ae227496efc659e6dfacd4e0a7c93ea62c5b17e683e73da5",
+    "mode": "remove",
+    "path": null,
+    "exit": 0,
+    "message": "",
+    "output": "3e4552a00009fd99f167947d415cceccd37dc5c5c42ee56ae529c6cf6969d82b",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": true
+  },
+  {
+    "label": "extreme-remove",
+    "source": "8e2c9b4bdd132322a7cdcf31a7d1f82f48d61b1ff2680835f22ab5a671579f57",
+    "mode": "remove",
+    "path": null,
+    "exit": 1,
+    "message": "uncaught exception: virtual range has no unique file-backed LOAD mapping",
+    "output": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": false
+  },
+  {
+    "label": "shift-remove",
+    "source": "69a1612caed3a6b408f6ab9e198310929480577714e2797414da967b946f6cfe",
+    "mode": "remove",
+    "path": null,
+    "exit": 1,
+    "message": "uncaught exception: removal write overlaps elected RELA or queried name resources",
+    "output": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": false
+  },
+  {
+    "label": "terminator-remove",
+    "source": "db97331c3c34537e1fdaeb99ab5248a1edb0f629b35e0ae066c27c40948e7dc4",
+    "mode": "remove",
+    "path": null,
+    "exit": 1,
+    "message": "uncaught exception: removal write overlaps elected RELA or queried name resources",
+    "output": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": false
+  },
+  {
+    "label": "policy-0-remove",
+    "source": "1b8bd6dd0910e630c355ab5125dbda987917decc40e411be2e36c0d2a211f1bf",
+    "mode": "remove",
+    "path": null,
+    "exit": 0,
+    "message": "",
+    "output": "8131e32f665b9392d7de36d2f784d06d113051e2919cc1dfca201ad0b0406e5f",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": true
+  },
+  {
+    "label": "policy-1-remove",
+    "source": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886",
+    "mode": "remove",
+    "path": null,
+    "exit": 0,
+    "message": "",
+    "output": "c8907c4c2e382e76a6c10fd8c0da48829540adc26879c14d988e450f2ddca134",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": true
+  },
+  {
+    "label": "policy-2-remove",
+    "source": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653",
+    "mode": "remove",
+    "path": null,
+    "exit": 0,
+    "message": "",
+    "output": "da76c11143a5ab9e5b768760689cc19b2a455b4f6ad8c28e3861cf20eac62aa2",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": true
+  },
+  {
+    "label": "policy-3-remove",
+    "source": "92e89542b0aed9cd2b74f48fcc56fc869f3bff84ee2f5eddcf4fed5e025c1795",
+    "mode": "remove",
+    "path": null,
+    "exit": 0,
+    "message": "",
+    "output": "e4feaf595d18a2e4c2af294effdea173d04bfd4d243e0303294a025bd33954dd",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": true
+  },
+  {
+    "label": "policy-4-remove",
+    "source": "e653b683f89005b9b9d0781c7c749a325ef48665e30e5efc371f006deb3aed81",
+    "mode": "remove",
+    "path": null,
+    "exit": 0,
+    "message": "",
+    "output": "59f39e977ce7744bf1814acc4616f0cafe7ba6d80f26ff952641862e06d84dae",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": true
+  },
+  {
+    "label": "identity",
+    "source": "e4feaf595d18a2e4c2af294effdea173d04bfd4d243e0303294a025bd33954dd",
+    "mode": "remove",
+    "path": null,
+    "exit": 0,
+    "message": "",
+    "output": "e4feaf595d18a2e4c2af294effdea173d04bfd4d243e0303294a025bd33954dd",
+    "sentinel": "35194adad1d4bfba94937042c9d103c29726e00142d03c7fb25ab2eb66fc7ed9",
+    "expected_success": true
+  }
+]
