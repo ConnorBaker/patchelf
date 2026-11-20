@@ -132,18 +132,19 @@ def replacementRow (rows : Array (Nat × Nat)) (pool : StringTable)
     throw why
 
 def storedPathIndices (v : View) (src text : ByteArray) (tag : Nat) (dyn : Section)
-    (linked : PathIndex) (layers : List LoadPages) (origins : List Nat)
-    (needed : Option ByteArray := none) (linkedTag : Option Span := none) (frame : List Span := []) : Except String (Option (ByteArray × Nat)) := do
+    (linked : Option PathIndex) (layers : List LoadPages) (origins : List Nat)
+    (needed : Option ByteArray := none) (linkedTag : Option Span := none) (frame : List Span := []) (goals : Array ByteArray := #[]) (enabled : Array Bool := #[]) : Except String (Option (ByteArray × Nat)) := do
   let f := v.format
-  let mut sites := #[linked]
+  let mut sites := linked.toArray
   let mut tags := linkedTag.toList.map fun s => (s,f.read src s.pos s.len)
-  for origin in origins do
+  for (origin,r) in origins.zipIdx do
+    if !(enabled[r]?).getD true then continue
     let (base,rows) ← v.mappedDynamic src layers origin
     let (_,pool) ← v.mappedPool src layers rows
     let i ← replacementRow rows ⟨pool⟩ needed text
     let some (k,old) := rows[i]? | throw "missing runtime path row"
     let row := base+i*f.dynamic.size
-    if linkedTag.isSome then
+    if linkedTag.isSome || linked.isNone then
       let t := f.dynamic.locate .tag row
       tags := (← v.runtimeOrigin (some layers) src t.pos t.len,k)::tags
     else need (k == tag) "runtime path mode differs"
@@ -151,7 +152,7 @@ def storedPathIndices (v : View) (src text : ByteArray) (tag : Nat) (dyn : Secti
     let field ← v.runtimeOrigin (some layers) src cell.pos cell.len
     sites := sites.push ⟨field,⟨pool⟩,old⟩
   let allowed := fun (s : Span) => Id.run do
-    let nominal := s == linked.field || linkedTag == some s
+    let nominal := linked.any (·.field == s) || linkedTag == some s
     return !s.overlaps v.ehdr && !s.overlaps v.pht && !s.overlaps v.sht &&
       origins.all (fun p => !s.overlaps ⟨p,v.pht.len⟩) &&
       v.sections.all (fun sec => (nominal && sec == dyn) || sec.kind == 8 || !s.overlaps sec.file) &&
@@ -160,8 +161,9 @@ def storedPathIndices (v : View) (src text : ByteArray) (tag : Nat) (dyn : Secti
   for (field,oldTag) in tags do
     if oldTag != tag then need (allowed field) "path mode overlaps retained data"
   let fixed := tags.map fun (s,_) => (s,StoredNeeded.encode f s.len tag)
-  let some (out,linkedIndex) ← assignPathIndices f src text sites linked.field linked.old
-    (fun site => allowed site.field) fixed frame | return none
+  let some first := sites[0]? | return none
+  let some (out,linkedIndex) ← assignPathIndices f src text sites first.field first.old
+    (fun site => allowed site.field) fixed frame goals | return none
   retainRuntimeRelocations src out
   return some (out,linkedIndex)
 
@@ -279,7 +281,7 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
       let word := physical.locate .value base
       let tagField := if layers.isEmpty || needed.isSome then none else some (physical.locate .tag base)
       let assign := fun source => storedPathIndices v source text tag dyn
-        ⟨word,⟨pool.file.bytes source⟩,start⟩ layers origins needed tagField frame
+        (some ⟨word,⟨pool.file.bytes source⟩,start⟩) layers origins needed tagField frame
       let some (out,off) ← assign input | do
         need writable "no compatible stored index and path bytes are shared or too short"
         if ordinaryOk then pure (ordinary,window.pos)
@@ -327,5 +329,27 @@ def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
     retainedPathStorage (← view source) (← view out) source out
     return out
   else insertPath input text force interp page keepOld
+
+/-- Realize per-role search texts through independently selected source indices. -/
+def assignRolePaths (v : View) (input : ByteArray) (goals : List (Option ByteArray))
+    (force : Bool) (layers : List LoadPages) : Except String ByteArray := do
+  let dyn ← v.section input ".dynamic"
+  let pool ← v.section input ".dynstr"
+  let strings := pool.file.bytes input
+  let origins ← v.i386ProgramRoles input layers
+  need (goals.length == origins.length+1) "missing role request"
+  let goal :: mapped := goals | throw "missing section role"
+  let (linked,tagField) ← if goal.isSome then do
+    let i ← stringRow (← v.format.rows input dyn.file) ⟨strings⟩ none
+    let base := dyn.file.pos+i*v.format.dynamic.size
+    let field := v.format.dynamic.locate .value base
+    pure (some (⟨field,⟨strings⟩,v.format.read input field.pos field.len⟩ : PathIndex),
+      some (v.format.dynamic.locate .tag base))
+  else pure (none,none)
+  let (_,roles) ← observeRelocationSites input fun _ _ _ sites => sites
+  let frame := (roles.flatten.flatten.filterMap id).toList.map fun offset => (⟨offset,1⟩ : Span)
+  let some (out,_) ← storedPathIndices v input {} (if force then 15 else 29) dyn linked layers origins
+    none tagField frame (goals.filterMap id).toArray (mapped.map Option.isSome).toArray | throw "no compatible per-role path indices"
+  return out
 
 end Patchelf.Elf.ClassView

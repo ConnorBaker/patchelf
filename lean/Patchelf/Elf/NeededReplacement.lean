@@ -3,6 +3,7 @@ module
 public import Patchelf.Elf.PoolGrowth
 import Patchelf.Elf.Ops.ReplacePath
 import Patchelf.Elf.ClassPathSlot
+public import Patchelf.Elf.MappedRequirements
 public import Patchelf.Elf.SectionNeeded
 import Std.Data.HashMap.Basic
 
@@ -148,7 +149,9 @@ def Request.check (r : Request) (out : ByteArray) := checkObservation r.hasRunti
 def retainForeignOperands (src dst : ByteArray) : Except String Unit := do
   if src == dst then return
   let v ← ClassView.view src
-  if v.linuxI386 src then ClassView.retainRuntimeRelocations src dst
+  if v.linuxI386 src then
+    ClassView.retainRuntimeRelocations src dst
+    (ClassView.NoteFrame.byUse (← ClassView.roleNotes src)).check dst
 
 /-- Interpret the requested names in the source loader view too: a later LOAD can
     supply the string bytes from a different file page than the linked section. -/
@@ -160,34 +163,61 @@ def checkForeignNames (src dst : ByteArray) (pairs : List StoredNeeded.Names) : 
     unless (← (← ClassView.view dst).stringRoles dst) == expected do
       throw "mapped dependency names differ after replacement"
 
+    MappedRequirements.check src dst pairs
+
+/-- Reopen ordinary linked and mapped consumers after any extra provider-word edits. -/
+def finishForeign (src candidate : ByteArray) (pairs : List StoredNeeded.Names) : Except String ByteArray := do
+  match checkForeignNames src candidate pairs with
+  | .ok () => return candidate
+  | .error reason =>
+    let fixed ← MappedRequirements.repair src candidate pairs
+    if fixed == candidate then throw reason
+    let original ← StoredNeeded.interpret candidate
+    checkObservation true original fixed
+    retainForeignOperands src fixed
+    checkForeignNames src fixed pairs
+    return fixed
+
+/-- A spelling enters the realization only when the original ELF selects it.
+    Each spelling throughout the file is substituted simultaneously. -/
+def effectivePairs (pairs : List StoredNeeded.Names) (names : List ByteArray) :=
+  names.eraseDups.filterMap fun old => do
+    let wanted ← pairs.reverse.lookup old
+    guard (old != wanted)
+    return (old,wanted)
+
 /-- A uniquely selected i386 dependency without a stored target can share the
     fitting string writer and its operand-preserving pool placement. -/
 def foreignReplace (src : ByteArray) (pairs : List StoredNeeded.Names) (page : Nat) : Except String ByteArray := do
   let stored := do
     let bytes ← foreignStored src pairs
     retainForeignOperands src bytes
-    checkForeignNames src bytes pairs
-    pure bytes
+    finishForeign src bytes pairs
   match stored with
   | .ok bytes => return bytes
   | .error reason =>
-    let [(old, name)] := pairs | throw reason
     let v ← ClassView.view src
     unless v.linuxI386 src do throw reason
     let _ ← (StoredNeeded.noRuntimeCache src.size).run src
     let (owners, versions) ← StoredNeeded.interpret src
-    let out ← ClassView.replaceSlot src name false page (some old)
+    -- The fitting-string writer owns NEEDED rows. GNU provider-only changes
+    -- remain in the original request consumed by the GNU interpreter below.
+    let direct := (← v.stringRoles src).flatMap fun rows =>
+      rows.toList.filterMap fun (tag,name) => if tag == 1 then some name else none
+    let out ← match effectivePairs pairs direct with
+      | [] => pure src
+      | [(old,name)] => ClassView.replaceSlot src name false page (some old)
+      | _ => throw reason
     checkObservation true (owners.map (StoredNeeded.action pairs), versions) out
     ClassView.retainRuntimeRelocations src out
-    checkForeignNames src out pairs
-    return out
+    finishForeign src out pairs
 
 /-- A stored realization retains priority whenever its elected operands are unchanged. -/
 theorem foreignReplace_stored (h : foreignStored src pairs = .ok out)
     (retained : retainForeignOperands src out = .ok ())
     (names : checkForeignNames src out pairs = .ok ()) :
     foreignReplace src pairs page = .ok out := by
-  simp [foreignReplace,h,retained,names,Bind.bind,Except.bind,pure,Except.pure]
+  simp [foreignReplace,finishForeign,h,retained,names,Bind.bind,Except.bind,pure,Except.pure]
 
 /-- Stored indices are source-qualified. A newly allocating layout must pass the same
     runtime and section interpretation before its bytes may be published. -/

@@ -57,4 +57,23 @@ def shrink (path : ByteArray) (needed : List ByteArray) (machine : UInt16) (pref
     IO ByteArray :=
   select (fun file => return (← libraryMachine file) == some machine) (components path) prefixes needed
 
+/-- Elect the source path and ordered dependencies of one consumer. -/
+def selectRole [Monad m] (probe : ByteArray → m Bool) (prefixes : List ByteArray)
+    (rows : Array (Nat × ByteArray)) : m (Option ByteArray) := do
+  let last := fun tag => (rows.filter (fun (k,_) => k == tag)).back?.map Prod.snd
+  let some old := (last 29).orElse (fun _ => last 15) | return none
+  let names := rows.toList.filterMap fun (k,s) => if k == 1 then some s else none
+  return some (← select probe (components old) prefixes names)
+
+/-- A file is probed on its first encounter across roles. All roles use its same
+machine-match result. Non-ENOENT errors propagate before a file is published. -/
+def roleRequests (roles : List (Array (Nat × ByteArray))) (prefixes : List ByteArray)
+    (machine : UInt16) : IO (List (Option ByteArray)) := do
+  let probe := fun file => do
+    if let some answer := (← get).lookup file then return answer
+    let answer := (← libraryMachine file) == some machine
+    modify ((file,answer) :: ·)
+    return answer
+  (roles.mapM (selectRole (m := StateT (List (ByteArray × Bool)) IO) probe prefixes)).run' []
+
 end Patchelf.Elf.ShrinkPath

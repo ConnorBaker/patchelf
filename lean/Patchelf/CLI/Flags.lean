@@ -215,9 +215,13 @@ def FlagArgs.editsSearchPath (a : FlagArgs) : Bool :=
     (a.pathValue "--set-rpath").isSome || (a.pathValue "--add-rpath").isSome
 
 def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
-    (input out : ByteArray) : IO Unit := do
+    (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
   let requested := a.pathValue "--set-rpath"
-  if requested.isSome != a.has "--remove-rpath" && !a.has "--shrink-rpath" &&
+  if let some expected := roleGoal then
+    IO.ofExcept do
+      let v ← ClassView.view out
+      ClassView.need ((← v.stringRoles out) == expected) "published search path differs from its role request"
+  else if requested.isSome != a.has "--remove-rpath" && !a.has "--shrink-rpath" &&
       (a.pathValue "--add-rpath").isNone &&
       ["--add-needed","--remove-needed","--set-soname"].all (fun k => (a.value k).isNone) then
     let target := requested.map fun text => (if opts.forceRpath then 15 else 29, text)
@@ -273,8 +277,8 @@ def keptUnnamedSymbol? (input out : ByteArray) : Option Nat := do
   none
 
 def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
-    (input out : ByteArray) : IO Unit := do
-  publishFlagFile a opts path input out
+    (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
+  publishFlagFile a opts path input out roleGoal
   if input != out && (a.pathValue "--set-rpath").isSome then
     if let some idx := keptUnnamedSymbol? input out then
       IO.eprintln s!"warning: symbol table entry refers to an unnamed section (index {idx}); section reference preserved"
@@ -334,14 +338,14 @@ def replaceForeignNeeded (a : FlagArgs) (src : ByteArray) : IO ByteArray :=
 /-- The path and dependency stages can each change the mapped NOTE context.
     Check both endpoints before the existing single publication. -/
 def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
-    (input out : ByteArray) : IO Unit := do
+    (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
   if (input[4]? == some 1 || input[5]? == some 2) && input != out then
     for bytes in [input,out] do
       let _ ← IO.ofExcept ((StoredNeeded.noRuntimeCache bytes.size).run bytes)
   if a.editsSearchPath then
     IO.ofExcept (ClassView.retainRuntimeRelocations input out)
   else if !a.replacements.isEmpty then IO.ofExcept (NeededReplacement.retainForeignOperands input out)
-  publishPathFile a opts path input out
+  publishPathFile a opts path input out roleGoal
 
 /-- A bare DT_DEBUG insertion into a complete physical row array with neither a
     DT_DEBUG nor a DT_NULL would place the new terminator in the one appended row.
@@ -405,6 +409,30 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     let mut request := a.pathValue "--set-rpath"
     if foreign && (a.has "--shrink-rpath" || (a.pathValue "--add-rpath").isSome) then
       let v ← IO.ofExcept (ClassView.view input)
+      if a.has "--shrink-rpath" then
+        if (v.i386Pages input).isSome then
+          let before ← IO.ofExcept (v.stringRoles input)
+          let prefixes := (a.value "--allowed-rpath-prefixes").map (ShrinkPath.components ∘ String.toUTF8) |>.getD []
+          let goals ← ShrinkPath.roleRequests before prefixes (Reader.readU16 input 18)
+          let tag := if opts.forceRpath then 15 else 29
+          let expected := before.zipWith (fun rows goal => rows.map fun (k,val) =>
+            if ClassView.pathTag k then (tag,goal.getD val) else (k,val)) goals
+          let source ← match a.value "--set-interpreter" with
+            | some ip => if ip.isEmpty then pure input else IO.ofExcept (v.setInterpreter input ip.toUTF8)
+            | none => pure input
+          if goals.all Option.isNone && (v.section input ".note.nixos.ldcache").isOk then
+            throw <| IO.userError "cache invalidation required"
+          let edited ← if expected == before then pure source else do
+            if let some first := goals.head?.join.filter fun text => goals.all (· == some text) then
+              IO.ofExcept (ClassView.setClassPath source first opts.forceRpath none
+                (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections"))
+            else
+              let fresh ← IO.ofExcept (ClassView.view source)
+              let some freshLayers := fresh.i386Pages source | throw <| IO.userError "missing i386 path mapping"
+              IO.ofExcept (ClassView.assignRolePaths fresh source goals opts.forceRpath freshLayers)
+          let finalGoal := expected.map fun rows => rows.map fun (k,val) =>
+            (k,if k == 1 then (a.replacements.reverse.lookup val).getD val else val)
+          return ← publishPathOrNeeded a opts path input (← replaceForeignNeeded a edited) (some finalGoal)
       let refs ← IO.ofExcept (v.dynamicStrings input)
       let last := fun (tag : Nat) => (refs.filter (fun (k,_) => k == tag)).back?.map Prod.snd
       let old := (last 29).orElse (fun _ => last 15)
