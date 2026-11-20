@@ -234,5 +234,13 @@
     "member": "root-combined-ce64dc3/results.json",
     "linkedResultSHA256": "f5273710f790634ac781803c39797fe229d6959190fdb29645b583c470f25a74",
     "stalePointer": "/tmp/patchelf-role-version-suite-current removed"
+  },
+  "completedShrinkSDK": {
+    "receipt": "/home/connorbaker/.cache/patchelf-research/retired-experiments/shrink-sdk-dedup-20261120/receipt.json",
+    "identicalEntries": 13886,
+    "canonical": "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64",
+    "compatibilityPath": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64",
+    "privateAllocationReduction": 2876452864,
+    "scope": "The existing seal script names the old path. The compatibility prefix occupies 8,192 allocated bytes."
   }
 }
