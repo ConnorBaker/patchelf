@@ -1,0 +1,6 @@
+Except.ok "force=false text=. original-pos=684 unchanged=[] protected=[0, 1] source=ok old=ok cleanup-equal=true"
+Except.ok "force=false text=$ original-pos=684 unchanged=[0] protected=[0, 1] source=ok old=original path bytes still agree cleanup-equal=true"
+Except.ok "force=false text=$O original-pos=684 unchanged=[0, 1] protected=[0, 1, 2] source=ok old=original path bytes still agree cleanup-equal=true"
+Except.ok "force=true text=. original-pos=684 unchanged=[] protected=[0, 1] source=ok old=ok cleanup-equal=true"
+Except.ok "force=true text=$ original-pos=684 unchanged=[0] protected=[0, 1] source=ok old=original path bytes still agree cleanup-equal=true"
+Except.ok "force=true text=$O original-pos=684 unchanged=[0, 1] protected=[0, 1, 2] source=ok old=original path bytes still agree cleanup-equal=true"
