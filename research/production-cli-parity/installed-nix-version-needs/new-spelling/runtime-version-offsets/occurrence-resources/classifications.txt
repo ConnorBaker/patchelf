@@ -1,0 +1,54 @@
+("runpath/agreed-00.so", false, some (69, 110), some (69, 110), Except.ok ())
+("runpath/agreed-11.so",
+ false,
+ none,
+ none,
+ Except.error "versioned spelling shares changed bytes")
+("runpath/distinct-00.so", false, none, none, Except.ok ())
+("runpath/distinct-01.so",
+ false,
+ none,
+ none,
+ Except.error "versioned spelling shares changed bytes")
+("runpath/distinct-10.so",
+ false,
+ none,
+ none,
+ Except.error "versioned spelling shares changed bytes")
+("runpath/distinct-11.so",
+ false,
+ none,
+ none,
+ Except.error "versioned spelling shares changed bytes")
+("runpath/page-00.so", false, some (69, 110), some (69, 110), Except.ok ())
+("runpath/page-01.so",
+ false,
+ none,
+ none,
+ Except.error "versioned spelling shares changed bytes")
+("runpath/page-10.so",
+ false,
+ none,
+ none,
+ Except.error "versioned spelling shares changed bytes")
+("runpath/page-11.so",
+ false,
+ none,
+ none,
+ Except.error "versioned spelling shares changed bytes")
+("canonical/page-00.so", false, some (69, 110), some (69, 110), Except.ok ())
+("canonical/page-01.so",
+ false,
+ some (69, 110),
+ none,
+ Except.error "versioned spelling shares changed bytes")
+("canonical/page-10.so",
+ false,
+ none,
+ none,
+ Except.error "versioned spelling shares changed bytes")
+("canonical/page-11.so",
+ false,
+ none,
+ none,
+ Except.error "versioned spelling shares changed bytes")

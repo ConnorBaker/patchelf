@@ -1,0 +1,89 @@
+import Patchelf.Elf.Ops.ReplacePath
+namespace Patchelf.Elf
+def allRolesAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path : DynEntry)
+    (definitions : Option (ClassView.SourceDefinitions input) := none) (request : Option ByteArray := none) :
+    Option (Nat × Nat) := do
+  let pi ← e.dynstrIdx
+  let di ← e.dynamicIdx
+  let pool ← e.sections[pi]?
+  let dyn ← e.sections[di]?
+  let rows ← e.dynamic
+  guard path.isRpathish
+  let start := path.value.toNat
+  let old ← v.dynstr.toTable.lookup start
+  guard (start > 0 && old.size > 0 && pi != e.header.shstrndx.toNat)
+  guard (dyn.link.toNat == pi && e.ptDynamicAgreement && hasSectionMapping e pool)
+  let sourcePool := Decode.decodeShdr input (e.header.shoff.val + pi * Layout.shdrSize)
+  let poolEnd := sourcePool.offset.val + sourcePool.size.val
+  guard (sourcePool.type == Layout.ShType.SHT_STRTAB && sourcePool.offset == pool.offset &&
+    sourcePool.size.val == pool.encodedSize && poolEnd ≤ input.size &&
+    input.extract sourcePool.offset.val poolEnd == v.dynstr.bytes &&
+    e.dynstr.map (·.bytes) == some v.dynstr.bytes)
+  let endOff := start + old.size
+  let disjoint := fun off size =>
+    decide (IntervalDisjoint (pool.offset.val + start) (pool.offset.val + endOff) off (off + size))
+  guard (disjoint 0 Layout.ehdrSize &&
+    disjoint e.header.phoff.val (e.phdrs.size * Layout.phdrSize) &&
+    disjoint e.header.shoff.val (e.sections.size * Layout.shdrSize))
+  -- Nonempty file-backed program views can designate bytes that have no
+  -- corresponding section. LOAD maps the bytes, RELRO limits writes to its
+  -- memory range, and GNU_STACK sets stack permissions independently of them.
+  guard <| e.phdrs.all fun p => !hasProgramPayload p || disjoint p.offset.val p.filesz.val ||
+    match programReadRole input e p with
+    | .dynamic => disjoint p.offset.val (rows.size * Layout.dynEntrySize)
+    | .interpreter name =>
+      disjoint p.offset.val (name.size + 1) && disjoint (p.offset.val + p.filesz.val - 1) 1
+    | .opaque => false
+  let lo := occurrenceStart v.dynstr.bytes start
+  let hits := fun (n : Nat) => lo ≤ n && n ≤ endOff
+  let sh := Decode.decodeShdr input (e.header.shoff.val + di * Layout.shdrSize)
+  guard (sh.offset == dyn.offset && sh.size.val % Layout.dynEntrySize == 0 &&
+    sh.offset.val + sh.size.val ≤ input.size)
+  -- The ordinary dynamic reader stops at DT_NULL. Upstream's sharing
+  -- observation includes the remaining physical slots of the linked section.
+  guard (e.phdrs.all (fun p => p.type != Layout.PhType.PT_DYNAMIC ||
+    (p.vaddr == dyn.addr && p.filesz.val ≥ rows.size * Layout.dynEntrySize)))
+  guard (!definitions.any fun observed => observed.val.names.any fun (off,_) => hits off)
+  let mut pathCount := 0
+  for i in [:sh.size.val / Layout.dynEntrySize] do
+    let row := Decode.decodeDynEntry input (sh.offset.val + i * Layout.dynEntrySize)
+    if (row.tag == .rpath || row.tag == .runpath) && row.value == path.value then
+      pathCount := pathCount + 1
+    else if row.tag == .needed || row.tag == .soname || row.tag == .rpath || row.tag == .runpath then
+      guard (!hits row.value.toNat)
+    else if ClassView.verdefTag row.tag.encodeU64.toNat then
+      guard (definitions.isSome && i < rows.size)
+    else guard (knownPathConsumerFor e.header.machine.toNat row.tag)
+  guard (pathCount == 1)
+  for d in rows do
+    match d.tag with
+    | .strtab => guard (d.value.toNat == pool.addr.val)
+    | .strsz => guard (d.value.toNat == pool.encodedSize)
+    | .symtab | .verneed =>
+      let idx ← if d.tag == .symtab then e.dynsymIdx else e.verneedIdx
+      let s ← e.sections[idx]?
+      guard (s.addr.val == d.value.toNat && s.link.toNat == pi && hasSectionMapping e s)
+    | _ => pure ()
+  for i in [:e.sections.size] do
+    let s ← e.sections[i]?
+    let physical := Decode.decodeShdr input (e.header.shoff.val + i * Layout.shdrSize)
+    if i != pi && physical.type != Layout.ShType.SHT_NOBITS && physical.size.val != 0 then
+      guard (disjoint physical.offset.val physical.size.val)
+    if s.link.toNat == pi && i != di then
+      match s.content with
+      | .dynsym symbols => guard (!symbols.any (fun sym => hits sym.st_name.toNat))
+      | .raw ty _ _ =>
+        if ty == Layout.ShType.SHT_GNU_VERDEF && definitions.any (·.val.index == i) then continue
+        guard (ty == Layout.ShType.SHT_GNU_VERNEED && e.verneedIdx == some i)
+        let vn ← v.verneed
+        -- Bound the adapter's chain decoder to the canonical, fully consumed
+        -- representation. A malformed next pointer can escape its source table.
+        let requested ← request
+        (ClassView.MappedPathSet.versionSlot input ⟨pool.offset.val,pool.encodedSize⟩ start old requested).toOption
+        guard (!vn.entries.any (fun n =>
+          hits n.vn_file.toNat || n.aux.any (fun a => hits a.vna_name.toNat)))
+      | _ => none
+  return (start, endOff)
+
+
+end Patchelf.Elf
