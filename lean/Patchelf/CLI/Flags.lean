@@ -8,6 +8,7 @@ public import Patchelf.CLI.PathRows
 public import Patchelf.Elf.ClassDynamicFlags
 public import Patchelf.Elf.ClassInterpRepair
 public import Patchelf.Elf.ClassPathSlot
+public import Patchelf.Elf.NeededSpelling
 public import Patchelf.Elf.ClassNeeded
 
 @[expose] public section
@@ -333,7 +334,7 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
 
 def replaceForeignNeeded (a : FlagArgs) (src : ByteArray) : IO ByteArray :=
   if a.replacements.isEmpty then pure src
-  else IO.ofExcept (NeededReplacement.foreignReplace src a.replacements ((a.value "--page-size").bind String.toNat? |>.getD 4096))
+  else IO.ofExcept (NeededReplacement.foreignReplaceWithSpelling src a.replacements ((a.value "--page-size").bind String.toNat? |>.getD 4096))
 
 /-- The path and dependency stages can each change the mapped NOTE context.
     Check both endpoints before the existing single publication. -/
