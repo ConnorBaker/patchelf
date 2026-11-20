@@ -1,0 +1,26 @@
+{
+  "scope": "Superseded first local cut; standard-case successes precede the larger-alias failure.",
+  "module_sources": {
+    "NeededFootprint": "f4dc43b0a97366da610a1d8fe82a03dcf93009afd569d9a40438fa71b1e8041c",
+    "NeededStructure": "1e8f0291bcdd2350431b673da030ca5b69b8bdfb54bf21d5dad4ab94cfda4055",
+    "NeededUseful": "4ec5f2dd46119674803fd3774228a3f8e048cb23d3e44fef0dbaeefac1aa1443",
+    "NeededUsefulMain": "599e2ea122a520bd7f0f9a9e385dac0831ded274df43b8d48e6dcb44ca57abf5",
+    "NeededWords": "e8a488a5f1679d94e9e4bb1728e98b0f1d9973cb952999b69b6ed4f70fe8525a",
+    "Patchelf.Elf.Basic": "da883d9a2f651c09e7f65af2725c2a3fe854d3a5789decebb632e1d3c9f937f0",
+    "Patchelf.Elf.ClassPlacement": "22c4b2dde32ebc17f506f9dca72eec718137ae2fb5d93a7b08cb17e2d9611c6f",
+    "Patchelf.Elf.ClassView": "84b07ec613db3997d6827494d2348577e252f22fdcac5a1afb58b303af218a49",
+    "Patchelf.Elf.Layout": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+    "StoredNeeded": "e0c601c81781fac9da52222d36a143d53d0e9c2983fc1b2dca289b3aec84e910"
+  },
+  "totals": {
+    "physical": 2331,
+    "nonblank": 2071
+  },
+  "old_controls_receipt_sha256": "640adea3dd89cb00ecf46152786cf8df9d71753ba3b65c69e6c91353d41487c9",
+  "successful_sets": 6,
+  "ordinary_refusals": 2,
+  "expanded_source": "3713d625b9fe103055fd07eb6a06dc740b6ce09b81e7a1967c0516ab11149d35",
+  "diagnostic": "Stack overflow detected. Aborting.",
+  "sentinel_unchanged": true,
+  "resolution": "The finite decision checks bytes of each requested word lying in a protected span. It formerly traversed every byte in every protected span using a synthesized universal Fin decision. Whole-read equality still follows from the new finite decision."
+}

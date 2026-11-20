@@ -1,0 +1,125 @@
+{
+  "lean": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "production": "3b5f6f9a8e90e8e9bf6d3dba2d345f8d0210ab2f",
+  "modules": {
+    "Patchelf.Elf.Layout": {
+      "source_sha256": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+      "artifact_sha256": "1127121882941a99172576534fde1120b027f13255140b79971338eaa8947fe0",
+      "physical": 290,
+      "nonblank": 240
+    },
+    "Patchelf.Elf.Basic": {
+      "source_sha256": "da883d9a2f651c09e7f65af2725c2a3fe854d3a5789decebb632e1d3c9f937f0",
+      "artifact_sha256": "a296fd7eb0fab48e7a7afc6b9877266eb91679d7b93f339f22cdbd152e03ccc4",
+      "physical": 1029,
+      "nonblank": 934
+    },
+    "Patchelf.Elf.ClassView": {
+      "source_sha256": "84b07ec613db3997d6827494d2348577e252f22fdcac5a1afb58b303af218a49",
+      "artifact_sha256": "793767e23f142c6d2f1057511a82388b52b11d7ba418b92feacb883d6202e5e0",
+      "physical": 248,
+      "nonblank": 214
+    },
+    "Patchelf.Elf.ClassPlacement": {
+      "source_sha256": "22c4b2dde32ebc17f506f9dca72eec718137ae2fb5d93a7b08cb17e2d9611c6f",
+      "artifact_sha256": "cdd710d8dc52a77dc3e79cc5494c52e4470ead670f4513897b8704443a5b1d45",
+      "physical": 331,
+      "nonblank": 314
+    },
+    "StoredNeeded": {
+      "source_sha256": "e0c601c81781fac9da52222d36a143d53d0e9c2983fc1b2dca289b3aec84e910",
+      "artifact_sha256": "34b75dc4c7ffaba387181a1e2d5020b7b240079d340979f5bc93ea0049e4fc76",
+      "physical": 105,
+      "nonblank": 91,
+      "owned": 49,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "StoredNeededMain": {
+      "source_sha256": "b42da2d37f9d7a9e956c949485d579fb1f66d0216df690d48a2a2f458b3b1200",
+      "artifact_sha256": "aa52a73bb7b2fc44cfcfd9545508ecbb5bcc7fe3b458e84acbdf3a9455b2806e",
+      "physical": 13,
+      "nonblank": 11,
+      "owned": 7,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "NeededFootprint": {
+      "source_sha256": "f4dc43b0a97366da610a1d8fe82a03dcf93009afd569d9a40438fa71b1e8041c",
+      "artifact_sha256": "1d73f6034f685259d060d9798a683180df026563751bfa76af10cc3ec9c00db2",
+      "physical": 48,
+      "nonblank": 40,
+      "owned": 29,
+      "axioms": [
+        "propext"
+      ]
+    },
+    "NeededStructure": {
+      "source_sha256": "93026a6249f96321de2d8a2de9bec81247a02aed80ec44feb5d7c8cd10694e4f",
+      "artifact_sha256": "0bdeab6c4773ab0837383f2bfbd3320e8b8e35f2066e131371ca9e3d69e4a3cf",
+      "physical": 108,
+      "nonblank": 91,
+      "owned": 50,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "NeededWords": {
+      "source_sha256": "6febb2b4b1d58aacb2ca5c79682d36e2e75fdce3c316953acae96da96cc61bad",
+      "artifact_sha256": "393425e58180870c9cb69e8aceefa02665f264775d2dd7e9cfe04e3c5fd3ec33",
+      "physical": 65,
+      "nonblank": 54,
+      "owned": 20,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "NeededUseful": {
+      "source_sha256": "e74051b33c0d6e104ea19600e425396f54226f558e7338853de7b2c2a4bffea5",
+      "artifact_sha256": "094074f94394800d2ce65361fdf1eacbe3876f94219978e6837c9d78794c5e3b",
+      "physical": 126,
+      "nonblank": 104,
+      "owned": 70,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "NeededUsefulMain": {
+      "source_sha256": "dd4359571d077457a7128c96338ea4d462758190b7f334344b2f2d9a5180a736",
+      "artifact_sha256": "380e61ac009445f68faa1fe3156b8d295002cff6c17b82e233c61c968bd5ff3e",
+      "physical": 16,
+      "nonblank": 14,
+      "owned": 9,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  },
+  "actual_successor_closure": [
+    "NeededFootprint",
+    "NeededStructure",
+    "NeededUseful",
+    "NeededUsefulMain",
+    "NeededWords",
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ClassPlacement",
+    "Patchelf.Elf.ClassView",
+    "Patchelf.Elf.Layout",
+    "StoredNeeded"
+  ],
+  "closure_lines": {
+    "physical": 2366,
+    "nonblank": 2096
+  }
+}
