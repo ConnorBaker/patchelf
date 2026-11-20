@@ -1,0 +1,47 @@
+{
+  "standalone": "6a5791cc3765ce97744e6c51b8b48e3513097758",
+  "combined": "62f0da282372962b18095adc438382505736a81f",
+  "geometrySourceClosure": {
+    "Patchelf.Elf.Basic": "da883d9a2f651c09e7f65af2725c2a3fe854d3a5789decebb632e1d3c9f937f0",
+    "Patchelf.Elf.ByteLevel": "6a5a71b1985193aacaca3751338c33714ae1493ca500765c7fb2b99b2a9035ea",
+    "Patchelf.Elf.Decode": "a0180f681e8281913c2f798cd4d75382b6e237a492c7f011c46e38d2dbc63d1a",
+    "Patchelf.Elf.DynamicLemmas": "a719a0060937c16c8a877477540406f589f15c9de5f26707771e8a22d4f8131a",
+    "Patchelf.Elf.ElfFile": "a6eb14a767b21fca59dbc78bdcfcc87db37b6f008b3ddea8637a6c9e1c6a44a0",
+    "Patchelf.Elf.Encoder": "94fbd5d500bfbbfaafde415c26d6c85c37e6767c9d120cecf55bd93326fe2fab",
+    "Patchelf.Elf.GrowEOF": "2ac6f26de16f7372bf2821a8f1600aa78daedd14bf769f5b1c2fcabd7e585a12",
+    "Patchelf.Elf.Layout": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+    "Patchelf.Elf.LayoutEngine": "a2881f69dedd0717c37cdd7bf7a6a7b6f8ef5e9c909ebb31bf268630eafa4053",
+    "Patchelf.Elf.ProgramTablePlacement": "0f3810425ab7739d2f02a95603d6d33f1277177b9c2dee000e3495d40a8f6b70",
+    "Patchelf.Elf.Reader": "962c1b4df3fb35c807f5bf2e962648042c990f5129a86d209c78ab109e7391ec",
+    "Patchelf.Elf.RelocateSymbols": "f8ef5e327165615fc136e000bec75257a21e8b35e7892d9e08366780da7612f5",
+    "Patchelf.Elf.RelocateSymbolsProofs": "c765760d1a2f17caff55036755721220644fb608977ca18b3367f73d9aa74b80",
+    "Patchelf.Elf.SchemaDSL": "532c659b72a883c32846fe556cb4d3816f70371d629bb994756fa274dbb1033b",
+    "Patchelf.Elf.Schemas": "555f31ef5b8919acd0f9a8755d2b0e16cd900af9132c3bc15200236f9ad1f180",
+    "Patchelf.Elf.SectionOps": "da7cbb65943052c44b29e9241065b40a064a8679740f63f553c860196e8df01e",
+    "Patchelf.Elf.Serialize": "fcce08ca8d6e9c5a5d040876b530e717ec5b19e304b20fbec467149986b015ff",
+    "Patchelf.Elf.Splice": "0cd765c2ad9b24710165e02b52277d0759e18a7aa39c1236e06e30389e0b55a3",
+    "Patchelf.Elf.Writer": "3d827980dc85d8f71b2b2769456984d8569f461817266a7e6e86bf596afe700b"
+  },
+  "compiledInputBindings": {
+    "Patchelf.Elf.GrowEOF": {
+      "recordedImportFacets": 36,
+      "transitiveProjectImports": 12
+    },
+    "Patchelf.Elf.Encoder": {
+      "recordedImportFacets": 54,
+      "transitiveProjectImports": 18
+    }
+  },
+  "identicalOwnedTypes": 458,
+  "identicalPublicDefinitionBodies": 59,
+  "stockExecutableSha256": "e5a778b8cbc1ca3fd96b975bb760114a2ac3632c83e0d38135f5b66c96964972",
+  "geometryControls": [
+    "/usr/bin/true rows=28 cases=6 all checks passed",
+    "/usr/bin/apt rows=32 cases=6 all checks passed"
+  ],
+  "nativeMatchedHistoricalFiles": 11,
+  "stockCaseStatus": {
+    "54-cli-set-rpath-relocate-pht.sh.log": "PASS: short and growing path requests retain loader-visible program behavior",
+    "53-cli-set-rpath-bss-heavy.sh.log": "PASS: --set-rpath on BSS-heavy binary used the fresh-PT_LOAD path"
+  }
+}
