@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+sdk=$(realpath "$1")
+product=$(realpath "$2")
+support=$(realpath "${3:-$here/..}")
+test "$(git -C "$product" rev-parse HEAD)" = 9e5495de182db9f7df58538016358a496d88cf9d
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+export PATH="$sdk/bin:$PATH"
+export LEAN_PATH="$out:$product/.lake/build/lib/lean:$product/.lake/packages/Cli/.lake/build/lib/lean"
+cd "$out"
+cp "$support/RewriteRange.lean" "$support/StringReads.lean" "$here/SlotName.lean" "$here/SlotSamples.lean" .
+for m in RewriteRange StringReads SlotName; do
+  lean -j1 -DwarningAsError=true -o "$m.olean" "$m.lean"
+done
+leanchecker --verbose RewriteRange StringReads SlotName
+lean -j1 -DwarningAsError=true --run SlotSamples.lean
