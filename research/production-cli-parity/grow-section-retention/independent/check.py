@@ -5,11 +5,12 @@ from pathlib import Path
 p=argparse.ArgumentParser()
 for n in ('lean','repo','parent','candidate','out'):p.add_argument('--'+n,type=Path,required=True)
 p.add_argument('--old',default='7f00615');p.add_argument('--new',default='998693a')
+p.add_argument('--exports',type=Path,default=Path(__file__).with_name('Exports.lean'))
 a=p.parse_args()
 for n in ('lean','repo','parent','candidate','out'):setattr(a,n,getattr(a,n).resolve())
 a.out.mkdir(exist_ok=False)
 sha=lambda b:hashlib.sha256(b).hexdigest()
-source=Path(__file__).with_name('Exports.lean').read_bytes()
+source=a.exports.resolve().read_bytes()
 exports=[]
 for name,project in [('parent',a.parent),('candidate',a.candidate)]:
  d=a.out/name;d.mkdir();(d/'Exports.lean').write_bytes(source)
