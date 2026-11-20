@@ -163,7 +163,7 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     match oldPath with
     | none => flagDropResolutionCache
     | some bytes =>
-      let prefixes := (a.value "--allowed-rpath-prefixes").map (ShrinkPath.components ∘ String.toUTF8) |>.getD []
+      let prefixes := a.shrinkPrefixes
       let path ← ShrinkPath.shrink bytes (← flagDynStrings current .needed) current.header.machine prefixes
       if bytes != path then flagDropResolutionCache
       flagReplacePathBytes opts path
@@ -584,7 +584,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
       if a.has "--shrink-rpath" then
         if (v.i386Pages input).isSome then
           let before ← IO.ofExcept (v.stringRoles input)
-          let prefixes := (a.value "--allowed-rpath-prefixes").map (ShrinkPath.components ∘ String.toUTF8) |>.getD []
+          let prefixes := a.shrinkPrefixes
           let goals ← ShrinkPath.roleRequests before prefixes (Reader.readU16 input 18)
           let tag := if opts.forceRpath then 15 else 29
           let expected := before.zipWith (fun rows goal => rows.map fun (k,val) =>
@@ -616,7 +616,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         -- byte order. Comparing the same raw little-endian view of both words
         -- gives this equality even when the two EI_DATA values differ.
         request := some (← ShrinkPath.shrink old libs (Reader.readU16 input 18)
-          ((a.value "--allowed-rpath-prefixes").map (ShrinkPath.components ∘ String.toUTF8) |>.getD []))
+          a.shrinkPrefixes)
       else
         if (v.section input ".note.nixos.ldcache").isOk then
           throw <| IO.userError "cache invalidation required"

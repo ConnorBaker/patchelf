@@ -26,6 +26,9 @@ def FlagArgs.pathValue (a : FlagArgs) (key : String) : Option ByteArray :=
 def FlagArgs.bytesValue (a : FlagArgs) (key : String) : Option ByteArray :=
   (a.values.lookup key).map (Sum.elim String.toUTF8 id)
 
+def FlagArgs.shrinkPrefixes (a : FlagArgs) : List ByteArray :=
+  (a.bytesValue "--allowed-rpath-prefixes").map (fun b => Patchelf.Elf.ShrinkPath.components b) |>.getD []
+
 /-- Preserve every counted operand; each operation interprets its own set. -/
 def FlagArgs.byteStrings (a : FlagArgs) (key : String) : List ByteArray :=
   a.values.filterMap fun (k,v) => if k == key then some (v.elim String.toUTF8 id) else none
@@ -133,12 +136,14 @@ where go : List String → FlagArgs → Nat → IO FlagCommand
         if key == "--set-interpreter" || arg == "--set-rpath" || arg == "--add-rpath" || arg == "--set-soname" || arg == "--add-needed" || arg == "--remove-needed" then
           let bytes ← resolvePathValue v (index + 1) process
           go tail { a with values := (key, .inr bytes) :: a.values } (index + 2)
+        else if arg == "--allowed-rpath-prefixes" then
+          let bytes ← operandBytes v (index + 1) process
+          go tail { a with values := (key, .inr bytes) :: a.values } (index + 2)
         else if arg == "--rename-dynamic-symbols" then
           let renames ← readMap v a.renames
           go tail { a with renames, flags := arg :: a.flags } (index + 2)
         else
-          let value ← if arg == "--allowed-rpath-prefixes" then pure v
-            else if arg == "--page-size" then pageSizeArg v else resolveValue v
+          let value ← if arg == "--page-size" then pageSizeArg v else resolveValue v
           go tail { a with values := (key, .inl value) :: a.values } (index + 2)
     else
       go rest { a with files := a.files.push arg } (index + 1)

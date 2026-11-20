@@ -52,6 +52,16 @@ int main(int argc, char **argv) {
              "--output", "target.so", "source.so"])
         assert observe(tool, "target.so") == b"\n" + name + b"\n" and has_row("target.so")
         assert run(["./load", "./target.so"], check=False).returncode == 3
+        # Prefixes are counted literal argv bytes. Partial directory names
+        # match, an empty prefix admits all, and @ does not read a file.
+        for prefixes, expected in [(directory, directory), (directory[:-2], directory),
+                                   (directory.replace(b"\xfe", "�".encode()), b""),
+                                   (b"@missing-prefix-file", b""), (b":/excluded", directory),
+                                   (b"/excluded:", b""), (b"", directory)]:
+            run([tool, "--shrink-rpath", "--allowed-rpath-prefixes", prefixes,
+                 "--output", "target.so", "source.so"])
+            assert observe(tool, "target.so") == expected+b"\n"+name+b"\n", prefixes
+            assert run(["./load", "./target.so"], check=False).returncode == (0 if expected else 3)
         run([tool, "--remove-rpath", "--output", "target.so", "source.so"])
         assert not has_row("target.so")
         assert (root/"source.so").read_bytes() == original
@@ -83,3 +93,9 @@ int main(int argc, char **argv) {
     for tool in tools:
         run([tool, "--shrink-rpath", "--output", "foreign-out", "foreign"])
         assert observe(tool, "foreign-out") == os.fsencode(root) + b"\n" + changed + b"\n"
+    shutil.copyfile(foreign/"libtest.so", os.fsdecode(directory + b"/libtest.so"))
+    run([binary, "--set-rpath", directory, "--output", "foreign-prefixed", foreign/"main"])
+    for tool in tools:
+        run([tool, "--shrink-rpath", "--allowed-rpath-prefixes", directory,
+             "--output", "foreign-out", "foreign-prefixed"])
+        assert observe(tool, "foreign-out") == directory + b"\nlibtest.so\n"
