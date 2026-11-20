@@ -4,9 +4,10 @@ public import Patchelf.Elf.MappedVersym
 namespace Patchelf.Elf.ClassView
 
 /-- Independent acquisition bounds. Only a SysV nchain is a declared cardinality.
-The three other fields are leading intervals sufficient to cover the selected uses. -/
+The other fields are leading intervals sufficient to cover the selected uses. -/
 structure RuntimeNameCounts64 where
   sysvDeclared : Option Nat
+  sysvExports : Option Nat
   gnuExports : Option Nat
   rela : Nat
   jmprel : Nat
@@ -35,12 +36,14 @@ def View.runtimeNameCounts64 (v : View) (bs : ByteArray) (layers : List LoadPage
   let read := v.runtimeBytes (some layers) bs
   let select := fun tag => dynamicValue rows tag "runtime symbol-count coordinate" "missing runtime symbol-count coordinate"
   let limit := bs.size / f.symbol.size
-  let declared ← if rows.any (·.1 == 4) then do
-    let h ← read (← select 4) 8
+  let (declared,sysv) ← if rows.any (·.1 == 4) then do
+    let addr ← select 4
+    let h ← read addr 8
     let n := f.read h 4 4
     need (n ≤ limit) "invalid declared runtime symbol count"
-    pure (some n)
-  else pure none
+    let reachable ← MappedVersym.sysvExportCount f read addr (f.read h 0 4) limit
+    pure (some n, some reachable)
+  else pure (none,none)
   let gnu ← if rows.any (·.1 == 0x6ffffef5) then do
     let (n,_) ← MappedVersym.gnuLookup f read (← select 0x6ffffef5) limit f.word
     pure (some n)
@@ -52,6 +55,6 @@ def View.runtimeNameCounts64 (v : View) (bs : ByteArray) (layers : List LoadPage
   let main := bound 7
   let plt := bound 23
   need (max main plt ≤ limit) "invalid relocation symbol ordinal"
-  return ⟨declared,gnu,main,plt⟩
+  return ⟨declared,sysv,gnu,main,plt⟩
 
 end Patchelf.Elf.ClassView
