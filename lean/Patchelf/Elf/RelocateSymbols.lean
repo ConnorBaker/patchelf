@@ -3,6 +3,7 @@
 module
 public import Patchelf.Elf.Schemas
 public import Patchelf.Elf.ElfFile
+public import Patchelf.Elf.SectionDisplacement
 @[expose] public section
 namespace Patchelf.Elf.RelocateSymbols
 
@@ -14,8 +15,8 @@ def value (before after : ElfFile) (names : Option StringTable) (s : Symbol) : U
     if let some old := before.sections[i]? then
       if let some moved := after.sections[i]? then
         if old.flags &&& 2 != 0 && old.addr != moved.addr then
-          if s.st_info.toNat % 16 == 3 && s.st_value.toNat == old.addr.val ||
-              old.addr.val ≤ s.st_value.toNat && s.st_value.toNat < old.addr.val + old.shdrSize then
+          if SectionDisplacement.inOwner (s.st_info.toNat % 16)
+              old.addr.val old.shdrSize s.st_value.toNat then
             return (moved.addr.val + (s.st_value.toNat - old.addr.val)).toUInt64
   -- Qualify the linker-defined absolute symbol by linked name and old owner.
   if s.st_shndx == 0xfff1 && s.st_info.toNat % 16 == 1 then

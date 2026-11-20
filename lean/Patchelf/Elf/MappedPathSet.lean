@@ -3,6 +3,7 @@ public import Patchelf.Elf.PathSymbolNames
 public import Patchelf.Elf.PathIndexAssignments
 public import Patchelf.Elf.ClassDynamicRows
 public import Patchelf.Elf.PathDynamicAdvance
+public import Patchelf.Elf.SectionDisplacement
 @[expose] public section
 namespace Patchelf.Elf.ClassView.MappedPathSet
 open StoredNeeded
@@ -15,9 +16,19 @@ structure Plan where
   fixed : Words
   reads : List Span
 
+/-- Exempt only a record's own enrolled value cell. An overlapping unrelated
+symbol record still retains every other byte through its own acquisition. -/
+def symbolFrame (f : Format) (area : Span) (fields : List Span) : List Span :=
+  if fields.isEmpty then [area] else
+    (List.range (area.len/f.symbol.size)).flatMap (fun i =>
+      let row := Span.mk (area.pos+i*f.symbol.size) f.symbol.size
+      let value := f.symbol.locate .value row.pos
+      if fields.contains value then outsideFields row [value] else [row]) ++
+    [⟨area.pos+area.len/f.symbol.size*f.symbol.size,area.len%f.symbol.size⟩]
+
 /-- Reuse one old path slot; stably compact only additional path occurrences. -/
 def role (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool) (tag : Nat)
-    (protectPool : Bool := true) (retainAbsent : Bool := false) (mutableFields : List Span := []) : Except String (Array PathIndex × Words × List Span) := do
+    (protectPool : Bool := true) (retainAbsent : Bool := false) (mutableFields : List Span := []) (symbolFields : List Span := []) : Except String (Array PathIndex × Words × List Span) := do
   let f := v.format
   let count := r.rows.size
   let rowAt := fun i => if linked then pure (Span.mk (r.extent.pos+i*f.dynamic.size) f.dynamic.size)
@@ -61,11 +72,11 @@ def role (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool) (tag : 
       let syms ← dynamicValue r.rows 6 "ambiguous runtime symbols" "missing runtime symbols"
       for names in r.symbols do
         if !names.isEmpty then
-          reads := (← v.runtimeOrigin (some r.layers) src syms (names.size*f.symbol.size))::reads
+          reads := symbolFrame f (← v.runtimeOrigin (some r.layers) src syms (names.size*f.symbol.size)) symbolFields ++ reads
   return (site.toArray,fixed,reads)
 
 def prepare (src : ByteArray) (source : PathNameSource) (tag : Nat)
-    (protectPools : Bool := true) (retainAbsent : Bool := false) (mutableFields : List Span := []) : Except String Plan := do
+    (protectPools : Bool := true) (retainAbsent : Bool := false) (mutableFields : List Span := []) (symbolFields : List Span := []) : Except String Plan := do
   need (tag == 15 || tag == 29) "expected a path tag"
   let v := source.view
   let mut sites := #[]
@@ -73,15 +84,17 @@ def prepare (src : ByteArray) (source : PathNameSource) (tag : Nat)
   let mut reads := [v.ehdr] ++ outsideFields v.pht mutableFields ++ outsideFields v.sht mutableFields
   for (sec,i) in v.sections.zipIdx do
     let ownedPool := !protectPools && sec.kind == 3 && v.sections.any (fun dyn => dyn.kind == 6 && dyn.link == i)
-    if sec.kind != 6 && sec.kind != 8 && !ownedPool then reads := sec.file::reads
+    if sec.kind != 6 && sec.kind != 8 && !ownedPool then
+      reads := (if sec.kind == 2 || sec.kind == 11 then symbolFrame v.format sec.file symbolFields
+        else [sec.file]) ++ reads
   for ph in v.segments do
     if ![0,1,2,0x6474e552].contains ph.kind then reads := ph.file::reads
   for r in source.linked do
-    let (s,w,rs) ← role src v r true tag protectPools retainAbsent mutableFields
+    let (s,w,rs) ← role src v r true tag protectPools retainAbsent mutableFields symbolFields
     sites := sites ++ s; fixed := fixed ++ w; reads := reads ++ rs
   for (_,roles) in source.worlds do
     for r in roles do
-      let (s,w,rs) ← role src v r false tag protectPools retainAbsent mutableFields
+      let (s,w,rs) ← role src v r false tag protectPools retainAbsent mutableFields symbolFields
       sites := sites ++ s; fixed := fixed ++ w; reads := reads ++ rs
   need (!sites.isEmpty) "no elected dynamic table"
   return ⟨v.format,sites,fixed,reads⟩
@@ -313,6 +326,23 @@ def rawSpelling (src : ByteArray) (source : PathNameSource) (raw : ByteArray)
     (fun _ => true) p.fixed p.reads | throw "no common counted index"
   return result
 
+/-- Re-elect each declared allocated section-symbol's owner-relative value. -/
+def ownedSectionSymbols (src : ByteArray) : Except String (Array (Nat × Nat × Nat × Nat × Nat)) := do
+  let v ← view src
+  let f := v.format
+  let mut out := #[]
+  for (table,k) in v.sections.zipIdx do
+    if table.kind != 2 && table.kind != 11 then continue
+    need (table.file.len % f.symbol.size == 0) "partial owned symbol table"
+    for i in [:table.file.len/f.symbol.size] do
+      let sym := f.field src f.symbol (table.file.pos+i*f.symbol.size)
+      if sym .link == 0 || sym .link ≥ 0xff00 || sym .info % 16 == 6 then continue
+      let some owner := v.sections[sym .link]? | continue
+      if f.field src f.sectionTable (v.shBase (sym .link)) .flags &&& 2 == 0 then continue
+      let some displacement := SectionDisplacement.offset (sym .info % 16) owner.addr owner.file.len (sym .value) | continue
+      out := out.push (k,i,sym .link,sym .info % 16,displacement)
+  return out
+
 /-- Source-zero gap realization of a shared fresh pool. The gap and common
 source pool are resources of this placement, not properties of requested text. -/
 def moveRawPool (src : ByteArray) (source : PathNameSource) (raw : ByteArray)
@@ -331,20 +361,31 @@ def moveRawPool (src : ByteArray) (source : PathNameSource) (raw : ByteArray)
   let ph := f.field src f.program (v.phBase load)
   need (ph .fileSize == ph .memorySize) "fresh counted pool needs file-backed LOAD"
   let cut := ph .offset+ph .fileSize
+  let alignment := source.linked.foldl (fun a r =>
+    v.sections.foldl (fun a sec => if sec.kind == 6 && sec.file == r.extent then
+      Nat.lcm a (max 1 (f.field src f.sectionTable (v.shBase sec.link) .alignment)) else a) a) 1
+  let oldEnd := ph .address+ph .fileSize
+  let pos := cut+(Layout.roundUp oldEnd alignment-oldEnd)
   let payload := base.pool ++ raw.push 0
-  let area := Span.mk cut payload.size
-  let address := ph .address+ph .fileSize
-  need (area.within src.size && v.exclusive area &&
-    ![v.ehdr,v.pht,v.sht].any (·.overlaps area) && (area.bytes src).data.all (· == 0))
+  let area := Span.mk pos payload.size
+  let gap := Span.mk cut (pos-cut+payload.size)
+  let address := ph .address+pos-ph .offset
+  need (address % alignment == 0 && address+payload.size ≤ 256^f.word)
+    "fresh counted pool address alignment or exclusive end"
+  need (gap.within src.size && v.exclusive gap &&
+    ![v.ehdr,v.pht,v.sht].any (·.overlaps gap) && (gap.bytes src).data.all (· == 0))
     "fresh counted pool needs vacant source-zero gap"
   let mut fields := []
   for slot in [Slot.fileSize,.memorySize] do
-    fields := (f.program.locate slot (v.phBase load),ph .fileSize+payload.size)::fields
+    fields := (f.program.locate slot (v.phBase load),ph .fileSize+gap.len)::fields
+  let mut moves : Array Move := #[]
   for sec in v.sections do
     if sec.kind == 6 then
       let some pool := v.sections[sec.link]? | throw "fresh pool owner missing"
       need (pool.kind == 3 && pool.file.bytes src == base.pool) "fresh pool owner differs"
-      for (slot,value) in [(Slot.offset,cut),(.address,address),(.fileSize,payload.size)] do
+      if !moves.any (fun m => m.index == sec.link) then
+        moves := moves.push ⟨sec.link,pool,area,address,payload⟩
+      for (slot,value) in [(Slot.offset,pos),(.address,address),(.fileSize,payload.size)] do
         fields := (f.sectionTable.locate slot (v.shBase sec.link),value)::fields
   let mut rows := []
   for r in source.linked do
@@ -360,16 +401,36 @@ def moveRawPool (src : ByteArray) (source : PathNameSource) (raw : ByteArray)
         rows := span::rows
         if row.1 == 5 || row.1 == 10 then
           fields := (f.dynamic.locate .value span.pos,if row.1 == 5 then address else payload.size)::fields
+  let mut symbolWords := []
+  for table in v.sections do
+    if table.kind == 2 || table.kind == 11 then
+      need (table.file.len % f.symbol.size == 0) "partial owned symbol table"
+      for i in [:table.file.len/f.symbol.size] do
+        let base := table.file.pos+i*f.symbol.size
+        let sym := f.field src f.symbol base
+        if sym .link == 0 || sym .link ≥ 0xff00 || sym .info % 16 == 6 then continue
+        let some move := moves.find? (fun m => m.index == sym .link) | continue
+        if f.field src f.sectionTable (v.shBase move.index) .flags &&& 2 == 0 then continue
+        let some displacement := SectionDisplacement.offset (sym .info % 16)
+          move.old.addr move.old.file.len (sym .value) | continue
+        let value := move.addr+displacement
+        let cell := f.symbol.locate .value base
+        need (value < 256^cell.len) "owned symbol value overflow"
+        symbolWords := (cell,StoredNeeded.encode f cell.len value)::symbolWords
   let cells := fields.map Prod.fst
-  let p ← prepare src source (if force then 15 else 29) true false cells
-  let mut words := [(area,payload)]
+  let p ← prepare src source (if force then 15 else 29) true false cells (symbolWords.map Prod.fst)
+  let mut words := (area,payload)::symbolWords
   for (cell,value) in fields do
     need (value < 256^cell.len) "fresh counted coordinate overflow"
     words := (cell,StoredNeeded.encode f cell.len value)::words
   let reads := p.reads ++ rows.flatMap (fun r => outsideFields r cells)
+  let originalOwners ← ownedSectionSymbols src
   let out ← DynamicRows.write src words reads
+  need (originalOwners == (← ownedSectionSymbols out)) "allocated section symbol meaning changed"
   let some fresh ← pathNameSource out | throw "missing fresh counted pool roles"
-  rawSpelling out fresh raw force
+  let result ← rawSpelling out fresh raw force
+  need (originalOwners == (← ownedSectionSymbols result)) "final allocated symbol meaning changed"
+  return result
 
 def retainsCounted (target : PathNameSource) (raw : ByteArray) : Bool :=
   target.linked.all fun role => role.rows.all fun (tag,index) =>

@@ -20,7 +20,7 @@ theorem normal_referent {before after : ElfFile} {names : Option StringTable} (s
     (value before after names s).toNat = moved.addr.val + (s.st_value.toNat-old.addr.val) ∧
     (value before after names s).toNat + s.st_size.toNat ≤ moved.addr.val + moved.shdrSize := by
   have exactValue : (value before after names s).toNat = moved.addr.val + (s.st_value.toNat-old.addr.val) := by
-    simp [value,positive,ordinary,notTLS,src,dst,allocated,changed,owned,Nat.mod_eq_of_lt fits]
+    simp [value,SectionDisplacement.inOwner,positive,ordinary,notTLS,src,dst,allocated,changed,owned,Nat.mod_eq_of_lt fits]
   exact ⟨exactValue,by omega⟩
 
 /-- The absolute OBJECT symbol named _DYNAMIC follows the selected dynamic
