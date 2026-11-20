@@ -1,0 +1,88 @@
+{
+  "parent": "2cc6c1bba064e2702e73b296ac380c90cdfbb231",
+  "sdk": "v4.29.1",
+  "inputs_commit": "7430d600",
+  "command": [
+    "--set-rpath",
+    "$ORIGIN/new",
+    "--output",
+    "DEST",
+    "SOURCE"
+  ],
+  "cli": "Patchelf.CLI.runFlags (Lean interpreter)",
+  "results": {
+    "tail-equal": {
+      "input": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+      "output": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+      "original_observed": "35 0",
+      "output_observed": "35 0",
+      "place_matches": true,
+      "twocc_expected_repair": true
+    },
+    "shifted-equal": {
+      "input": "c48ad17f6e33755dd783b848f0b5e2ef0b7ddd31536d1f6469031f67c9288f02",
+      "output": "1be37220053ef6b35d2ba78c6a2d8697b144f92bf01170863f3ef96bc216606d",
+      "original_observed": "35 0",
+      "output_observed": "35 0",
+      "place_matches": true,
+      "twocc_expected_repair": true
+    },
+    "shifted-different": {
+      "input": "3d39c34527dc17a122054a4419757c2020b11f064a342cbf4e8b3b065791835f",
+      "output": "075f0fe2720d25c0918d03d9d4ef908632f46ddc5630bf425ea1c596d70ff622",
+      "original_observed": "35 0",
+      "output_observed": "35 0",
+      "place_matches": true,
+      "twocc_expected_repair": true
+    }
+  },
+  "production": {
+    "lean/Patchelf/Elf/MappedPathSet.lean": [
+      [
+        630,
+        584
+      ],
+      [
+        636,
+        589
+      ]
+    ],
+    "lean/Patchelf/CLI/PathOccurrences.lean": [
+      [
+        161,
+        150
+      ],
+      [
+        166,
+        155
+      ]
+    ]
+  },
+  "inventory": {
+    "files": 121,
+    "before": [
+      34572,
+      31132
+    ],
+    "after": [
+      34583,
+      31142
+    ]
+  },
+  "comparison_proof": {
+    "Law.lean": [
+      85,
+      81
+    ],
+    "PublicOrder.lean": [
+      95,
+      91
+    ]
+  },
+  "module_sources": {
+    "Elf/MappedPathSet.lean": "e5712c9b043b2594781f22824bf73fdb367d8e58598d89f81bd6d3b6f6e87ad2",
+    "Elf/PathVersionPlacement.lean": "01b112b48714d6fa3647b924b71a44458a06ab1ee34baed7b2dc5df07d9d17e0",
+    "CLI/PathOccurrences.lean": "36a7edfd1af0d922ccda2183b5d0631e94fb310f24f039f88b06e2eafe6686ec",
+    "CLI/Flags.lean": "8f87fc3d2c24e735bb8f13e11a4cae52addc7932b512d55285ffcd74527b90a1"
+  }
+}
