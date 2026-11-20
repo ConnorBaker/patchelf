@@ -1,0 +1,213 @@
+--- CacheNeed.lean
++++ CacheNeed.lean
+@@ -48,14 +48,24 @@
+     (right : b = image b.view b.bytes t b.base) (oldRoot : Root r a.base) (newRoot : Root t b.base)
+     (fmt : b.view.format = a.view.format) (base : b.base = a.base) (size : a.bytes.size ≤ b.bytes.size)
+     (read : SameRecord a b) :
+-    Except String (PLift (PathVersionNeeds.role b.bytes b.view t = PathVersionNeeds.role a.bytes a.view r)) := do
++    Except String {d // PathVersionNeeds.role a.bytes a.view r = .ok d ∧ PathVersionNeeds.role b.bytes b.view t = .ok d} := do
+   let ⟨entries,seen⟩ ← marked (readDemandChain a.view a.bytes a.pages a.pool a.base)
+   let ⟨frame⟩ ← forMembers entries (p := ValidEntry a b) fun e => do
+     let ⟨spans⟩ ← forMembers e.reads (backedAt a b base read)
+     let ⟨file⟩ ← nameAt a b e.address 4
+     let ⟨names⟩ ← forMembers e.reads.tail (fun span => nameAt a b span.pos 8)
+     return ⟨spans,file,names⟩
+-  return ⟨role_ok a b r t left right oldRoot newRoot fmt size seen frame⟩
++  let demands := entries.map fun e => PathVersionNeeds.demand e.provider e.requirement
++  have original : PathVersionNeeds.role a.bytes a.view r = .ok demands := by
++    have pages := congrArg Image.pages left
++    have pool := congrArg Image.pool left
++    simp only [image] at pages pool
++    rw [pages,pool] at seen
++    unfold PathVersionNeeds.role demandRows
++    rw [oldRoot]
++    exact congrArg (fun z : Except String (List DemandEntry) => do
++      return (← z).map fun (e : DemandEntry) => PathVersionNeeds.demand e.provider e.requirement) seen
++  return ⟨demands,original,(role_ok a b r t left right oldRoot newRoot fmt size seen frame).trans original⟩
+ end CacheRoles
+ #print axioms CacheRoles.keepChain
+ 
+@@ -67,17 +77,15 @@
+ 
+ def keepNeedWith (src : ByteArray) (ws : Words) (old new : View) (r t : PathNameRole)
+     (check : ShareRecord src ws old new r t) :
+-    Except String (PLift (PathVersionNeeds.role (emit src ws) new t = PathVersionNeeds.role src old r)) := do
++    Except String {d // PathVersionNeeds.role src old r = .ok d ∧ PathVersionNeeds.role (emit src ws) new t = .ok d} := do
+   let olds := r.rows.filter (·.1 == 0x6ffffffe)
+   let next := t.rows.filter (·.1 == 0x6ffffffe)
+   let ⟨same⟩ ← demand (next = olds) "changed runtime VERNEED selector"
+   if h : olds = #[] then
+     have ho : r.rows.filter (·.1 == 0x6ffffffe) = #[] := h
+     have hn : t.rows.filter (·.1 == 0x6ffffffe) = #[] := same.trans h
+-    return ⟨by
+-      unfold PathVersionNeeds.role demandRows
+-      rw [ho,hn]
+-      rfl⟩
++    return ⟨[],by unfold PathVersionNeeds.role demandRows; rw [ho]; rfl,
++      by unfold PathVersionNeeds.role demandRows; rw [hn]; rfl⟩
+   match olds[0]? with
+   | none => throw "missing VERNEED selector"
+   | some (_,root) =>
+--- CacheImportRole.lean
++++ CacheImportRole.lean
+@@ -1,4 +1,5 @@
+ import CacheImportLocal
++import ImportTotal
+ open Patchelf.Elf Patchelf.Elf.ClassView StoredNeeded PathVersionNeeds VersionSupport
+ namespace CacheRoles
+ 
+@@ -40,26 +41,44 @@
+     else throw "missing initial header"
+   else throw "duplicate definition root"
+ 
++abbrev OriginNames (r : PathNameRole) :=
++  let names := CacheVersions.selectedNames r
++  r.uses.all fun u => (names[u.2.2]?.join).isSome
++
+ def keepImports (src : ByteArray) (ws : Words) (v w : View) (a b : PathNameRole)
+     (fmt : w.format = v.format) (names : b.symbols = a.symbols) (uses : b.uses = a.uses)
+     (coords : roots b = roots a) (tags : defRoots b = defRoots a) (bytes : CommonBytes src ws v w a b) :
+-    Except String (PLift (∀ d, roleImports (emit src ws) w b d = roleImports src v a d)) := do
++    Except String (PLift ((∀ d, roleImports (emit src ws) w b d = roleImports src v a d) ∧
++      (defRoots a = #[] → OriginNames a = true → ∀ d, CacheVersions.Succeeds (roleImports src v a d)))) := do
+   if empty : a.uses = #[] then
+-    return ⟨fun d => (no_uses _ _ _ d (uses.trans empty)).trans (no_uses _ _ _ d empty).symm⟩
++    return ⟨fun d => (no_uses _ _ _ d (uses.trans empty)).trans (no_uses _ _ _ d empty).symm,fun _ _ d => ⟨_,no_uses _ _ _ d empty⟩⟩
+   let select := fun k => dynamicValue (roots a) k "ambiguous import coordinate" "missing import coordinate"
+   let ⟨sym,hs⟩ ← marked (select 6)
+   let ⟨ver,hv⟩ ← marked (select 0x6ffffff0)
+   let eqRead := fun va n => w.runtimeBytes (some b.layers) (emit src ws) va n = v.runtimeBytes (some a.layers) src va n
+-  let ⟨safe⟩ ← allFacts (P := fun i => eqRead (sym+i*v.format.symbol.size) v.format.symbol.size ∧ eqRead (ver+i*2) 2)
++  let ⟨safe⟩ ← allFacts (P := fun i => eqRead (sym+i*v.format.symbol.size) v.format.symbol.size ∧ eqRead (ver+i*2) 2 ∧
++        CacheVersions.Succeeds (v.runtimeBytes (some a.layers) src (sym+i*v.format.symbol.size) v.format.symbol.size) ∧
++        CacheVersions.Succeeds (v.runtimeBytes (some a.layers) src (ver+i*2) 2))
+     (fun i => do
+       let ⟨_,oldSym,newSym⟩ ← bytes (sym+i*v.format.symbol.size) v.format.symbol.size
+       let ⟨_,oldVer,newVer⟩ ← bytes (ver+i*2) 2
+-      return ⟨newSym.trans oldSym.symm,newVer.trans oldVer.symm⟩)
++      return ⟨newSym.trans oldSym.symm,newVer.trans oldVer.symm,⟨_,oldSym⟩,⟨_,oldVer⟩⟩)
+     ((a.uses.toList.map (·.2.2)).eraseDups)
+   have hit (u : Use) (hu : u ∈ a.uses) : u.2.2 ∈ (a.uses.toList.map (·.2.2)).eraseDups := by
+     simpa using (List.mem_map.mpr ⟨u,by simpa using hu,rfl⟩ : u.2.2 ∈ a.uses.toList.map (·.2.2))
+   let ⟨localEq⟩ ← localCertificate src ws v w a b fmt tags bytes
+   return ⟨fun d => role_frame _ _ _ _ _ _ d fmt names uses coords sym ver hs hv
+-    (fun u hu => (safe _ (hit u hu)).1) (fun u hu => (safe _ (hit u hu)).2) localEq⟩
++    (fun u hu => (safe _ (hit u hu)).1) (fun u hu => (safe _ (hit u hu)).2.1) localEq,by
++      intro absent named d
++      apply CacheVersions.imports_ok src v a d sym ver hs hv (local_absent _ _ _ absent)
++      intro u hu
++      refine ⟨?_,(safe _ (hit u hu)).2.2⟩
++      obtain ⟨i,hi,rfl⟩ := Array.mem_iff_getElem.mp hu
++      have n := Array.all_eq_true.mp named i hi
++      cases h : (CacheVersions.selectedNames a)[a.uses[i].2.2]? with
++      | none => simp [h] at n
++      | some o => cases o with
++        | none => simp [h] at n
++        | some text => exact ⟨text,rfl⟩⟩
+ end CacheRoles
+ #print axioms CacheRoles.keepImports
+--- VersionPairs.lean
++++ VersionPairs.lean
+@@ -7,9 +7,7 @@
+   declaration : δ
+   original : before = .ok declaration
+   fresh : after = .ok declaration
+-  bindings : ι
+-  originalBindings : left declaration = .ok bindings
+-  freshBindings : right declaration = .ok bindings
++  agreed : ∃ b, left declaration = .ok b ∧ right declaration = .ok b
+ 
+ def pairedList {α β δ ι : Type}
+     (a : α → Except String δ) (b : β → Except String δ)
+@@ -18,14 +16,15 @@
+     (xs : List α) → (ys : List β) → Except String
+       (Pair (xs.mapM a) (ys.mapM b) (fun ds => (xs.zip ds).mapM (Function.uncurry f))
+         (fun ds => (ys.zip ds).mapM (Function.uncurry g)))
+-  | [], [] => pure ⟨[],rfl,rfl,[],rfl,rfl⟩
++  | [], [] => pure ⟨[],rfl,rfl,⟨[],rfl,rfl⟩⟩
+   | x::xs,y::ys => do
+     let p ← one x y
+     let ps ← pairedList a b f g one xs ys
+     return ⟨p.declaration :: ps.declaration, by simp [p.original,ps.original] <;> rfl,
+-      by simp [p.fresh,ps.fresh] <;> rfl,p.bindings :: ps.bindings,
+-      by simp [Function.uncurry,p.originalBindings,ps.originalBindings] <;> rfl,
+-      by simp [Function.uncurry,p.freshBindings,ps.freshBindings] <;> rfl⟩
++      by simp [p.fresh,ps.fresh] <;> rfl,by
++        obtain ⟨b,h,j⟩ := p.agreed
++        obtain ⟨bs,hs,js⟩ := ps.agreed
++        exact ⟨b::bs,by simp [Function.uncurry,h,hs] <;> rfl,by simp [Function.uncurry,j,js] <;> rfl⟩⟩
+   | _, _ => .error "cache erasure changed the number of selected version roles"
+ 
+ abbrev World := Nat × List PathNameRole
+@@ -47,18 +46,17 @@
+   if page : x.1 = y.1 then
+     let p ← pairedList _ _ _ _ one x.2 y.2
+     return ⟨(x.1,p.declaration),by simp [worldRead,p.original,bind,Except.bind,pure,Except.pure],
+-      by simp [worldRead,p.fresh,page,bind,Except.bind,pure,Except.pure],(x.1,p.bindings),
+-      congrArg (fun m : Except String _ => do return (x.1,← m)) p.originalBindings,
+-      by rw [page]; exact congrArg (fun m : Except String _ => do return (y.1,← m)) p.freshBindings⟩
++      by simp [worldRead,p.fresh,page,bind,Except.bind,pure,Except.pure],by
++        obtain ⟨b,h,j⟩ := p.agreed
++        exact ⟨(x.1,b),congrArg (fun m : Except String _ => do return (x.1,← m)) h,
++          by rw [page]; exact congrArg (fun m : Except String _ => do return (y.1,← m)) j⟩⟩
+   throw "cache erasure changed the version world page size"
+ 
+ structure Readings (src dst : ByteArray) (s t : PathNameSource) where
+   demand : Meaning
+   before : atSource src s = .ok demand
+   after : atSource dst t = .ok demand
+-  imports : List (Nat × List Imports)
+-  beforeImports : importsAt src s demand = .ok imports
+-  afterImports : importsAt dst t demand = .ok imports
++  agreed : ∃ b, importsAt src s demand = .ok b ∧ importsAt dst t demand = .ok b
+ 
+ def readings (src dst : ByteArray) (s t : PathNameSource)
+     (linked : {d // sections src s.view = .ok d ∧ sections dst t.view = .ok d})
+@@ -74,7 +72,7 @@
+       unfold atSource
+       rw [right]
+       exact congrArg (fun m : Except String _ => do return (ds, ← m)) p.fresh,
+-    p.bindings,p.originalBindings,p.freshBindings⟩
++    p.agreed⟩
+ 
+ #print axioms readings
+ end CacheVersions
+--- VersionEnrollment.lean
++++ VersionEnrollment.lean
+@@ -9,7 +9,7 @@
+ def enrollRole (src : ByteArray) (ws : Words) (s t : PathNameSource)
+     (cell : ∀ z, Except String (PLift (physical src ws z))) (x y : PathNameRole) :
+     Except String (RolePair src (emit src ws) s t x y) := do
+-  let ⟨needEq⟩ ← CacheRoles.keepNeed src ws s.view t.view x y
++  let ⟨d,original,fresh⟩ ← CacheRoles.keepNeed src ws s.view t.view x y
+   let ⟨formatFields⟩ ← demand (t.view.format.wide = s.view.format.wide ∧
+     t.view.format.msb = s.view.format.msb) "changed version format"
+   have fmt : t.view.format = s.view.format := by
+@@ -20,9 +20,12 @@
+   let ⟨tags⟩ ← demand (defRoots y = defRoots x) "changed local version roots"
+   let ⟨bindingEq⟩ ← CacheRoles.keepImports src ws s.view t.view x y fmt names uses coords tags
+     (CacheRoles.importReadBatch src ws s.view t.view x y cell)
+-  let ⟨d,original⟩ ← marked (role src s.view x)
+-  let ⟨b,originalBindings⟩ ← marked (roleImports src s.view x d)
+-  return ⟨d,original,needEq.trans original,b,originalBindings,(bindingEq d).trans originalBindings⟩
++  if h : defRoots x = #[] ∧ CacheRoles.OriginNames x = true then
++    return ⟨d,original,fresh,by
++      obtain ⟨b,hit⟩ := bindingEq.2 h.1 h.2 d
++      exact ⟨b,hit,(bindingEq.1 d).trans hit⟩⟩
++  let ⟨b,hit⟩ ← marked (roleImports src s.view x d)
++  return ⟨d,original,fresh,⟨b,hit,(bindingEq.1 d).trans hit⟩⟩
+ 
+ def certify (a : Ready src e) (s t : PathNameSource)
+     (originalView : s.view = a.old) (projectedView : t.view = a.v) :
+--- VersionCheck.lean
++++ VersionCheck.lean
+@@ -6,7 +6,8 @@
+   unfold PathVersionNeeds.check
+   split
+   · rfl
+-  · simp [compareReadings,r.before,r.after,r.beforeImports,r.afterImports,need,
++  · obtain ⟨_,left,right⟩ := r.agreed
++    simp [compareReadings,r.before,r.after,left,right,need,
+       bind,Except.bind,pure,Except.pure]
+ 
+ #print axioms Readings.check
