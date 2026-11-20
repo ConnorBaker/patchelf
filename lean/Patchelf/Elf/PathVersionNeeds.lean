@@ -128,8 +128,20 @@ def localIndices (src : ByteArray) (v : View) (r : PathNameRole) : Except String
 def roots (r : PathNameRole) :=
   r.rows.filter fun row => row.1 == 6 || row.1 == 0x6ffffff0
 
-def roleImports (src : ByteArray) (v : View) (r : PathNameRole) (requirements : List Demand) :
-    Except String Imports := do
+/-- A named clear affects just those loaded halfword bytes whose original
+    file origins are selected. Zero-fill and other origins retain their value. -/
+def versionBytes (src : ByteArray) (v : View) (r : PathNameRole) (addr : Nat) (clear : Words) :
+    Except String ByteArray := do
+  let bytes ← v.runtimeBytes (some r.layers) src addr 2
+  if clear.isEmpty then return bytes
+  let mut result := bytes
+  for i in [:2] do
+    if let some off ← initialOffset r.layers src.size (addr+i) then
+      if let some byte := assigned clear off then result := result.set! i byte
+  return result
+
+def roleImports (src : ByteArray) (v : View) (r : PathNameRole) (requirements : List Demand)
+    (clear : Words := []) : Except String Imports := do
   if r.uses.isEmpty then return #[]
   let select := fun n => dynamicValue (roots r) n "ambiguous import coordinate" "missing import coordinate"
   let syms ← select 6
@@ -141,18 +153,18 @@ def roleImports (src : ByteArray) (v : View) (r : PathNameRole) (requirements : 
   collect r.uses (fun u => do
     let i := u.val.2.2
     imported f names slots i (← read (syms+i*f.symbol.size) f.symbol.size)
-      (fun _ => read (vers+i*2) 2))
+      (fun _ => versionBytes src v r (vers+i*2) clear))
     (fun _ => localIndices src v r)
 
-def importsAt (src : ByteArray) (s : PathNameSource) (demands : Meaning) : Except String (List (Nat × List Imports)) := do
+def importsAt (src : ByteArray) (s : PathNameSource) (demands : Meaning) (clear : Words := []) : Except String (List (Nat × List Imports)) := do
   (s.worlds.zip demands.2).mapM fun ((page,roles),(_,reqs)) => do
-    return (page,← (roles.zip reqs).mapM fun (r,req) => roleImports src s.view r req)
+    return (page,← (roles.zip reqs).mapM fun (r,req) => roleImports src s.view r req clear)
 
 def compareReadings (src : ByteArray) (s : PathNameSource) (expected : Meaning)
-    (out : ByteArray) (target : PathNameSource) (observed : Meaning) (message : String) :
+    (out : ByteArray) (target : PathNameSource) (observed : Meaning) (message : String) (clear : Words := []) :
     Except String Unit := do
   need (expected == observed) message
-  need ((← importsAt src s expected) == (← importsAt out target observed))
+  need ((← importsAt src s expected clear) == (← importsAt out target observed))
     "retained relocated import binding changed"
 
 def check (src : ByteArray) (s : PathNameSource) (out : ByteArray) (target : PathNameSource) :
@@ -168,13 +180,13 @@ def providers (pairs : List Names) (source : Meaning) : Meaning :=
   (source.1.map entries, source.2.map fun (page,roles) => (page, roles.map entries))
 
 def checkAfter (src : ByteArray) (s : PathNameSource) (out : ByteArray) (target : PathNameSource)
-    (pairs : List Names) : Except String Unit := do
-  if pairs.all (fun (old,new) => old == new) then return ← check src s out target
+    (pairs : List Names) (clear : Words := []) : Except String Unit := do
+  if clear.isEmpty && pairs.all (fun (old,new) => old == new) then return ← check src s out target
   let original ← atSource src s
   let expected := providers pairs original
   let observed ← if src == out then pure original else atSource out target
   compareReadings src s expected out target observed
-    "published version requirements differ from requested replacements"
+    "published version requirements differ from requested replacements" clear
 
 theorem check_identity (src : ByteArray) (s target : PathNameSource) :
     check src s src target = .ok () := by
