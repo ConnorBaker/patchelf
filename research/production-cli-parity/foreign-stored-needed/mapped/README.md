@@ -27,3 +27,5 @@ python3 notes.py --candidate "$CANDIDATE" --previous "$EARLIER_68" --oracle "$UP
 ```
 
 An initial replay wrongly expected `--add-rpath tail` on the cached PPC image to reach cache election. Both old and new commands refused that source earlier because its string-pool LOAD was ineligible for growth. The corrected replay keeps that distinction and uses `--set-rpath /lib` for a reachable mutation.
+
+Production `3836c5272efec35baaf87f0f09cd3fc767b8f34f` additionally checks the loader-selected descriptor during standalone cache construction. Replaying all 32 groups gives identical outputs, observations and diagnostics to `62f0da2`. The source-matched strict compiler and kernel replay passed the four modules again. Actual page-conflict inputs can expose a cache despite this revision's negative declared-LOAD interpretation, as the independent page review demonstrates. [Mapped controls on 3836](notes-3836.json) · [Foreign controls on 3836](foreign-3836.json) · [Axioms](axioms-3836.txt) · [Kernel replay](kernel-3836.txt)
