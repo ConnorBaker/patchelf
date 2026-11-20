@@ -13,3 +13,11 @@ In a checkout containing the referenced historical Git objects, the command belo
 ```sh
 python3 verification/replay.py --sdk "$SDK" --product "$PRODUCT/lean" --out "$NEW_DIRECTORY"
 ```
+
+Both pre-cached originals also qualify on this exact f8 checker for their byte-for-byte registered raw requests. Their stationary outputs equal the 47 proof outputs. Across the original, stationary and ordinary forms the obsolete store key appears twice, once and zero times respectively, in both the CLI and the library. The remaining occurrence is inside the still-mapped original Nix cache note. All six installed-loader comparisons succeed. Both edited forms select the intended private provider, distinguished from the original by inode. The proposed cache-aware loader's six successful library listings agree. Full application execution with that older loader fails on originals as well as edits. This example distinguishes pure checked conversion, whole-file reference cleanup, and runtime selection in the tested installation. [Source and emitted bytes](verification/cached-stationary.json) · [Cache consumer and native discrimination](../cached-provider/README.md)
+
+For a cached original, write the registered request to `REQUEST` as raw bytes and choose a new output path. With `LEAN_PATH` set to the checked f8 research imports, run the driver below. The published native-control receipt records both ordinary output hashes.
+
+```sh
+lean --run ../joined-47/verification/CacheProfile.lean "$ORIGINAL" "$REQUEST" "$PROPOSAL"
+```
