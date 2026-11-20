@@ -564,25 +564,35 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
               throw <| IO.userError s!"validate: {e.message}"
           return ← publishFlagFile a opts path input bytes
   if (a.replacements.isEmpty || foreign) && a.renames.isEmpty &&
-      a.flags.all (fun key => (foreign && key == "--no-default-lib") || ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections",
+      a.flags.all (fun key => (foreign && (key == "--no-default-lib" || key == "--print-rpath")) || ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections",
         "--shrink-rpath"].contains key) &&
       a.values.all (fun (key,_) => (foreign && key == "--add-rpath") || ["--set-rpath","--set-interpreter","--output","--page-size",
         "--allowed-rpath-prefixes"].contains key) then
+    let printedPath := foreign && a.has "--print-rpath" &&
+      ((a.pathValue "--set-rpath").isSome || (a.pathValue "--add-rpath").isSome || a.has "--shrink-rpath")
+    let pathInput ← if printedPath then
+      if let some ip := a.bytesValue "--set-interpreter" then
+        if ip.isEmpty then pure input
+        else IO.ofExcept ((← IO.ofExcept (ClassView.view input)).setInterpreter input ip)
+      else pure input
+      else pure input
+    if printedPath then printPathBytes pathInput
+    let stageInterpreter := if printedPath then none else a.bytesValue "--set-interpreter"
     let mut request := a.pathValue "--set-rpath"
     if foreign && (a.has "--shrink-rpath" || (a.pathValue "--add-rpath").isSome) then
-      let v ← IO.ofExcept (ClassView.view input)
+      let v ← IO.ofExcept (ClassView.view pathInput)
       if a.has "--shrink-rpath" then
-        if (v.i386Pages input).isSome then
-          let before ← IO.ofExcept (v.stringRoles input)
+        if (v.i386Pages pathInput).isSome then
+          let before ← IO.ofExcept (v.stringRoles pathInput)
           let prefixes := a.shrinkPrefixes
-          let goals ← ShrinkPath.roleRequests before prefixes (Reader.readU16 input 18)
+          let goals ← ShrinkPath.roleRequests before prefixes (Reader.readU16 pathInput 18)
           let tag := if opts.forceRpath then 15 else 29
           let expected := before.zipWith (fun rows goal => rows.map fun (k,val) =>
             if ClassView.pathTag k then (tag,goal.getD val) else (k,val)) goals
-          let source ← match a.bytesValue "--set-interpreter" with
-            | some ip => if ip.isEmpty then pure input else IO.ofExcept (v.setInterpreter input ip)
-            | none => pure input
-          if goals.all Option.isNone && (v.section input ".note.nixos.ldcache").isOk then
+          let source ← match stageInterpreter with
+            | some ip => if ip.isEmpty then pure pathInput else IO.ofExcept (v.setInterpreter pathInput ip)
+            | none => pure pathInput
+          if goals.all Option.isNone && (v.section pathInput ".note.nixos.ldcache").isOk then
             throw <| IO.userError "cache invalidation required"
           let edited ← if expected == before then pure source else do
             if let some first := goals.head?.join.filter fun text => goals.all (· == some text) then
@@ -595,7 +605,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
           let finalGoal := expected.map fun rows => rows.map fun (k,val) =>
             (k,if k == 1 then (a.replacements.reverse.lookup val).getD val else val)
           return ← publishPathOrNeeded a opts path input (← foreignPathFlags a edited) (some finalGoal)
-      let refs ← IO.ofExcept (v.dynamicStrings input)
+      let refs ← IO.ofExcept (v.dynamicStrings pathInput)
       let last := fun (tag : Nat) => (refs.filter (fun (k,_) => k == tag)).back?.map Prod.snd
       let old := (last 29).orElse (fun _ => last 15)
       if !a.has "--shrink-rpath" then
@@ -605,25 +615,25 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         -- The C++ comparison interprets both e_machine words in the source
         -- byte order. Comparing the same raw little-endian view of both words
         -- gives this equality even when the two EI_DATA values differ.
-        request := some (← ShrinkPath.shrink old libs (Reader.readU16 input 18)
+        request := some (← ShrinkPath.shrink old libs (Reader.readU16 pathInput 18)
           a.shrinkPrefixes)
       else
-        if (v.section input ".note.nixos.ldcache").isOk then
+        if (v.section pathInput ".note.nixos.ldcache").isOk then
           throw <| IO.userError "cache invalidation required"
-        let ip := (a.bytesValue "--set-interpreter").getD ByteArray.empty
-        let out ← if ip.isEmpty then pure input else IO.ofExcept (v.setInterpreter input ip)
+        let ip := (stageInterpreter).getD ByteArray.empty
+        let out ← if ip.isEmpty then pure pathInput else IO.ofExcept (v.setInterpreter pathInput ip)
         return ← publishPathOrNeeded a opts path input (← foreignPathFlags a out)
     if let some requested := request then
       if foreign || !a.has "--shrink-rpath" then
-        let result := ClassView.setClassPath input requested opts.forceRpath
-          (a.bytesValue "--set-interpreter") (opts.pageSize.getD 4096)
+        let result := ClassView.setClassPath pathInput requested opts.forceRpath
+          stageInterpreter (opts.pageSize.getD 4096)
           (a.has "--no-clobber-old-sections")
         match result with
         | .ok out =>
           let accepted := foreign ||
-            ((((parse input).isOk && (validateBytes out).isOk) ||
-              (!opts.forceRpath && (a.bytesValue "--set-interpreter").isNone && storedPathValid input out requested)) &&
-              (out == input || (ClassView.view input >>= (·.runtimeCacheNotes input)).toOption.any List.isEmpty))
+            ((((parse pathInput).isOk && (validateBytes out).isOk) ||
+              (!opts.forceRpath && (stageInterpreter).isNone && storedPathValid pathInput out requested)) &&
+              (out == pathInput || (ClassView.view pathInput >>= (·.runtimeCacheNotes pathInput)).toOption.any List.isEmpty))
           if accepted then
             Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
             return ← publishPathOrNeeded a opts path input (← foreignPathFlags a out)
