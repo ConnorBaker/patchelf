@@ -1,0 +1,78 @@
+{
+  "one_header_section_edits": [
+    {
+      "case": "13-cli-set-rpath",
+      "source": "87f795d9ac05fb9024b183eab8b6e9441827bbd7f2d5640d65272bc46b767b98",
+      "results": {
+        "7b": {
+          "exit": 0,
+          "diagnostic": "",
+          "output": "72a170fa489614be458e4fb58006f9ece6d89973174c7794551f24fc03c2facd"
+        },
+        "6536": {
+          "exit": 3,
+          "diagnostic": "op precondition failed: runtime program table has conflicting page backing",
+          "output": "87f795d9ac05fb9024b183eab8b6e9441827bbd7f2d5640d65272bc46b767b98"
+        },
+        "66c": {
+          "exit": 0,
+          "diagnostic": "",
+          "output": "72a170fa489614be458e4fb58006f9ece6d89973174c7794551f24fc03c2facd"
+        }
+      }
+    },
+    {
+      "case": "04-cli-remove-needed",
+      "source": "7af1d0e3d8f12efe227130fa981d69b0e27768b01b757d312513e2add6134433",
+      "results": {
+        "7b": {
+          "exit": 0,
+          "diagnostic": "",
+          "output": "ea9d87443b41c383f0524dd93a9e4df358c717596aba4e59388ca217eec87e4c"
+        },
+        "6536": {
+          "exit": 3,
+          "diagnostic": "op precondition failed: runtime program table has conflicting page backing",
+          "output": "7af1d0e3d8f12efe227130fa981d69b0e27768b01b757d312513e2add6134433"
+        },
+        "66c": {
+          "exit": 0,
+          "diagnostic": "",
+          "output": "ea9d87443b41c383f0524dd93a9e4df358c717596aba4e59388ca217eec87e4c"
+        }
+      }
+    }
+  ],
+  "same_file_linux_exec_and_glibc_dlopen": [
+    {
+      "source": "bd7f0ae1974e94ea8035ad2af003de34f03e8cb6103b1d3e7d7c93a01db1c8f0",
+      "exec": 0,
+      "at_phdr_16": "7f454c46020101000000000000000000",
+      "opened_headers": 5
+    },
+    {
+      "cli": "27de3fc85d13041a386f8c8e2257c47216545b0cd1bb0bc1e809297025b67b36",
+      "status": 0,
+      "diagnostic": "",
+      "exec": 0,
+      "at_phdr_16": "7f454c46020101000000000000000000",
+      "opened_headers": 5,
+      "path": "/trial"
+    },
+    {
+      "cli": "e998b81e2b9eaf9c219a237a4b98e768fd4419432bb36f9f44611d8f89d437c1",
+      "status": 1,
+      "diagnostic": "patchelf: runtime program table has conflicting page backing",
+      "sentinel": true
+    },
+    {
+      "cli": "c71368bc2a60eb928a72913ea8abf3b2df8ecbd0fc4e189b66fbaa4ee9a18054",
+      "status": 0,
+      "diagnostic": "",
+      "exec": 0,
+      "at_phdr_16": "7f454c46020101000000000000000000",
+      "opened_headers": 5,
+      "path": "/trial"
+    }
+  ]
+}

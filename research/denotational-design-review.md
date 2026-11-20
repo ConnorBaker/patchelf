@@ -8,6 +8,9 @@ For this Linux ELF32 profile, elect each initial byte from the ordered LOAD page
 
 On the AArch64 executable with distinct callable PLT tables, the full typed set-and-reopen-remove operation admits a request to retain the runtime-selected table. All three files independently select VA 2072 and the same 144 bytes. In an environment with the provider already available, all three exit 22. When only the requested RUNPATH can locate the provider, the exits are 127, 22 and 127. Requesting the adjacent GOT section's original bytes on that same source instead refuses before writing either file. The two different loader results are consistent with one meaning: the request changes where the provider can be found, and retains what function the program calls when it can be found. [Independent observations](production-cli-parity/runpath-runtime-refinement/ordinary-source-rehome/root-upper-native.json) · [Source-qualified definitions](production-cli-parity/runpath-runtime-refinement/ordinary-source-rehome/README.md).
 
+A single field of the packaging result asserts equality of two `Except`-valued geometry observations. At the actual public boundary, a sibling field proves that the relocation-name read succeeded. Both begin with the same `RuntimeRoles.capture`, so the geometry read must also succeed. Combining that implication with the existing correspondence gives five shared successful readings on the two middle files and the two removed files. The first review stopped at the equality field and understated the result. [Source-to-result proof and compiler replay](dynamic-path-window/insertion/placement/comparison/single-vacant-sequence/comparison/common-success/README.md).
+
+
 
 
 
