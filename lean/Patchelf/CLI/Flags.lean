@@ -36,16 +36,19 @@ def flagAbi (s : String) : IO OsAbi := do
 /-- Each consecutive action reads the preceding result. No partially updated file is published. -/
 structure FlagFileState extends ProgramEditSource where
   retained : Option OldSections.History
+  notes : Option ClassView.NoteFrame := none
 
 abbrev FlagRun := StateT FlagFileState IO
 
 def flagStep (r : Except CliError RunResult) (edit : OldSections.Edit := .other)
     (nextIndex : Option (Nat → Except String Nat) := none) (setInterp : Option String := none) : FlagRun Unit := do
+  if let .ok (.cacheEdited _ expected) := r then
+    modify fun st => {st with notes := st.notes.orElse (fun _ => some expected)}
   match r with
   | .error e => throw <| IO.userError e.message
   | .ok .silent => pure ()
   | .ok (.print s) => IO.println s
-  | .ok (.bytes bs) =>
+  | .ok (.bytes bs) | .ok (.cacheEdited bs _) =>
     let prev ← get
     if bs == prev.bytes && setInterp.isNone then return
     let next ← IO.ofExcept <| (prev.toProgramEditSource.step bs (edit == .path) nextIndex setInterp).mapError CliError.message
@@ -55,8 +58,8 @@ def flagStep (r : Except CliError RunResult) (edit : OldSections.Edit := .other)
       if edit == .path && restored != next.bytes then
         IO.ofExcept (ClassView.retainRuntimeRelocations prev.bytes restored)
       let parsed ← IO.ofExcept <| (parse restored).mapError fun e => s!"parse failed: {repr e}"
-      set (FlagFileState.mk {next with bytes := restored, parsed} (some history))
-    else set (FlagFileState.mk next none)
+      set {prev with toProgramEditSource := {next with bytes := restored, parsed}, retained := some history}
+    else set {prev with toProgramEditSource := next}
 
 def flagLine (bytes : ByteArray) : IO Unit := do
   (← IO.getStdout).write (bytes.push 10)
@@ -66,6 +69,9 @@ def flagDynStrings (e : ElfFile) (tag : DynTag) : IO (List ByteArray) :=
 
 def flagReplacePathBytes (opts : Options) (path : ByteArray) : FlagRun Unit := do
   let st ← get
+  if let some expected := st.notes then
+    if let some out := cacheFreePath? opts st.bytes path st.retained.isSome expected then
+      return ← flagStep (.ok (.bytes out)) .path
   let e := st.parsed.elf
   if (e.dynamic.getD #[]).countP (·.isRpathish) > 1 then
     flagStep (replaceMultiplePathsBytes opts st.bytes e path) .path
@@ -74,8 +80,11 @@ def flagReplacePathBytes (opts : Options) (path : ByteArray) : FlagRun Unit := d
 
 def flagDropResolutionCache : FlagRun Unit := do
   let st ← get
-  let (out, indices) ← IO.ofExcept (ResolutionCache.removeWithProgramMap st.bytes st.parsed.elf)
-  flagStep (.ok (.bytes out)) .other (some indices)
+  let (out,indices,frame) ← IO.ofExcept (ResolutionCache.prepareEdit st.bytes st.parsed.elf)
+  let action := match frame with
+    | some retained => RunResult.cacheEdited out retained
+    | none => .bytes out
+  flagStep (.ok action) .other (some indices)
 
 def resolutionCachePageSize (opts : Options) (e : ElfFile) : Nat :=
   opts.pageSize.getD <|
@@ -198,8 +207,24 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     flagStep (.ok (.bytes output)) .other (some fun i => .ok (i + if hasPhdr then 0 else 1))
   if a.has "--rename-dynamic-symbols" then flagStep (renameMany opts (← get).parsed.elf a.renames) .rename
 
+def FlagArgs.editsSearchPath (a : FlagArgs) : Bool :=
+  a.has "--remove-rpath" || a.has "--shrink-rpath" ||
+    (a.pathValue "--set-rpath").isSome || (a.pathValue "--add-rpath").isSome
+
 def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     (input out : ByteArray) : IO Unit := do
+  let requested := a.pathValue "--set-rpath"
+  if requested.isSome != a.has "--remove-rpath" && !a.has "--shrink-rpath" &&
+      (a.pathValue "--add-rpath").isNone &&
+      ["--add-needed","--remove-needed","--set-soname"].all (fun k => (a.value k).isNone) then
+    let target := requested.map fun text => (if opts.forceRpath then 15 else 29, text)
+    IO.ofExcept (ClassView.checkPathStringRoles input out target a.replacements)
+  else if a.editsSearchPath then
+    if out != input then
+      let readsOld := a.has "--shrink-rpath" || (a.pathValue "--add-rpath").isSome
+      IO.ofExcept (if readsOld then ClassView.agreeI386Strings input
+        else ClassView.agreeI386RetainedStrings input)
+    IO.ofExcept (ClassView.agreeI386Strings out)
   if out != input || (a.value "--output").isSome then
     let dest := opts.outputPath.getD path
     let newFile := !(← dest.pathExists)
@@ -258,7 +283,7 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
 
 def replaceForeignNeeded (a : FlagArgs) (src : ByteArray) : IO ByteArray :=
   if a.replacements.isEmpty then pure src
-  else IO.ofExcept (NeededReplacement.foreignStored src a.replacements)
+  else IO.ofExcept (NeededReplacement.foreignReplace src a.replacements ((a.value "--page-size").bind String.toNat? |>.getD 4096))
 
 /-- The path and dependency stages can each change the mapped NOTE context.
     Check both endpoints before the existing single publication. -/
@@ -267,9 +292,9 @@ def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
   if (input[4]? == some 1 || input[5]? == some 2) && input != out then
     for bytes in [input,out] do
       let _ ← IO.ofExcept ((StoredNeeded.noRuntimeCache bytes.size).run bytes)
-  if a.has "--remove-rpath" || a.has "--shrink-rpath" ||
-      (a.pathValue "--set-rpath").isSome || (a.pathValue "--add-rpath").isSome then
+  if a.editsSearchPath then
     IO.ofExcept (ClassView.retainRuntimeRelocations input out)
+  else if !a.replacements.isEmpty then IO.ofExcept (NeededReplacement.retainForeignOperands input out)
   publishFlagFile a opts path input out
 
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
@@ -364,8 +389,10 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     throw <| IO.userError "wrong ELF type"
   let retained := if a.has "--no-clobber-old-sections" then some [] else none
   let parts := FileTrailer.split input pe.elf
-  let (_, result) ← (flagRunActions a opts).run ⟨ProgramEditSource.ofInput parts.body pe, retained⟩
+  let (_, result) ← (flagRunActions a opts).run ⟨ProgramEditSource.ofInput parts.body pe, retained, none⟩
   let out ← IO.ofExcept (FileTrailer.restore input pe.elf parts result.bytes)
+  if let some expected := result.notes then
+    IO.ofExcept (expected.check out)
   if out != input then
     if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
   publishFlagFile a opts path input out

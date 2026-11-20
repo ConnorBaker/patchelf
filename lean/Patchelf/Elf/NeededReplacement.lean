@@ -2,6 +2,7 @@ module
 
 public import Patchelf.Elf.PoolGrowth
 import Patchelf.Elf.Ops.ReplacePath
+import Patchelf.Elf.ClassPathSlot
 public import Patchelf.Elf.SectionNeeded
 import Std.Data.HashMap.Basic
 
@@ -137,9 +138,56 @@ theorem foreignStored_useful
     cert.property.1.2,by rwa [cert.property.2.2]⟩
 
 /-- Check the actual interpreted result, including after cache removal and retained-section edits. -/
-def Request.check (r : Request) (out : ByteArray) : Except String Unit := do
-  let observed ← if r.hasRuntime then StoredNeeded.interpret out else SectionNeeded.interpret out
-  unless observed = r.wanted do throw "replacement changes an elected dependency or version requirement"
+def checkObservation (hasRuntime : Bool) (wanted : Observation) (out : ByteArray) : Except String Unit := do
+  let observed ← if hasRuntime then StoredNeeded.interpret out else SectionNeeded.interpret out
+  unless observed = wanted do throw "replacement changes an elected dependency or version requirement"
+
+def Request.check (r : Request) (out : ByteArray) := checkObservation r.hasRuntime r.wanted out
+
+/-- The replacement may write a DYNAMIC index which is itself a relocation operand. -/
+def retainForeignOperands (src dst : ByteArray) : Except String Unit := do
+  if src == dst then return
+  let v ← ClassView.view src
+  if v.linuxI386 src then ClassView.retainRuntimeRelocations src dst
+
+/-- Interpret the requested names in the source loader view too: a later LOAD can
+    supply the string bytes from a different file page than the linked section. -/
+def checkForeignNames (src dst : ByteArray) (pairs : List StoredNeeded.Names) : Except String Unit := do
+  let v ← ClassView.view src
+  if v.linuxI386 src then
+    let expected := (← ClassView.runtimeStrings v src).map fun (tag,name) =>
+      (tag,if tag == 1 then (pairs.reverse.lookup name).getD name else name)
+    unless (← ClassView.runtimeStrings (← ClassView.view dst) dst) == expected do
+      throw "mapped dependency names differ after replacement"
+
+/-- A uniquely selected i386 dependency without a stored target can share the
+    fitting string writer and its operand-preserving pool placement. -/
+def foreignReplace (src : ByteArray) (pairs : List StoredNeeded.Names) (page : Nat) : Except String ByteArray := do
+  let stored := do
+    let bytes ← foreignStored src pairs
+    retainForeignOperands src bytes
+    checkForeignNames src bytes pairs
+    pure bytes
+  match stored with
+  | .ok bytes => return bytes
+  | .error reason =>
+    let [(old, name)] := pairs | throw reason
+    let v ← ClassView.view src
+    unless v.linuxI386 src do throw reason
+    let _ ← (StoredNeeded.noRuntimeCache src.size).run src
+    let (owners, versions) ← StoredNeeded.interpret src
+    let out ← ClassView.replaceSlot src name false page (some old)
+    checkObservation true (owners.map (StoredNeeded.action pairs), versions) out
+    ClassView.retainRuntimeRelocations src out
+    checkForeignNames src out pairs
+    return out
+
+/-- A stored realization retains priority whenever its elected operands are unchanged. -/
+theorem foreignReplace_stored (h : foreignStored src pairs = .ok out)
+    (retained : retainForeignOperands src out = .ok ())
+    (names : checkForeignNames src out pairs = .ok ()) :
+    foreignReplace src pairs page = .ok out := by
+  simp [foreignReplace,h,retained,names,Bind.bind,Except.bind,pure,Except.pure]
 
 /-- Stored indices are source-qualified. A newly allocating layout must pass the same
     runtime and section interpretation before its bytes may be published. -/
@@ -168,6 +216,6 @@ theorem Request.stored_success {r : Request} {src : ByteArray}
   rw [seen] at source
   cases source
   rw [← wanted] at target
-  exact ⟨cert.val,by simp [Request.apply,runtime,run,Request.check,target,Bind.bind,Except.bind,pure,Except.pure],target⟩
+  exact ⟨cert.val,by simp [Request.apply,runtime,run,Request.check,checkObservation,target,Bind.bind,Except.bind,pure,Except.pure],target⟩
 
 end Patchelf.Elf.NeededReplacement

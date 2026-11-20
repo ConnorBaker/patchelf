@@ -1,6 +1,7 @@
 module
 
-public import Patchelf.Elf.ClassView
+public import Patchelf.Elf.ClassPages
+public import Patchelf.Elf.PathBytes
 
 @[expose] public section
 namespace Patchelf.Elf.ClassView
@@ -36,7 +37,170 @@ def View.backingWith (v : View) (fileSize : Nat) (program : Nat → Slot → Nat
 def View.backing (v : View) (bs : ByteArray) (va size : Nat) : Except String Span :=
   v.backingWith bs.size (fun i => v.format.field bs v.format.program (v.phBase i)) va size
 
+/-- Relocation words are interpreted by the ELF class and byte order. Preserve
+their ordered wire encodings, including site, symbol index, relocation type and
+any explicit addend. Separate roles may legitimately use the same bytes. -/
+structure RelocationTable where
+  role : Nat
+  kind : Nat
+  entrySize : Option Nat
+  relativeCount : Option Nat
+  records : ByteArray
+  relativeAddends : Array Nat := #[]
+  deriving BEq
+
+def View.linuxI386 (v : View) (bs : ByteArray) : Bool :=
+  !v.format.wide && !v.format.msb && v.format.field bs v.format.header 0 .machine == 3 &&
+    (bs[7]? == some 0 || bs[7]? == some 3)
+
+/-- The Linux i386 loader maps ELF segment pages in 4 KiB units. This
+machine/OS profile is independent of a requested layout alignment. -/
+def View.i386Pages (v : View) (bs : ByteArray) : Option (List LoadPages) := do
+  let f := v.format
+  guard (v.linuxI386 bs)
+  let p := fun i => f.field bs f.program (v.phBase i)
+  return ((List.range v.segments.size).filter fun i => p i .kind == 1).map fun i => loadPages 4096 (p i)
+
+/-- Offsets of the actual file bytes in a runtime word. A missing offset
+denotes a zero-initialized byte in memory. -/
+abbrev InitialWord := Array (Option Nat)
+
+def InitialWord.read (word : InitialWord) (bs : ByteArray) : Nat :=
+  word.foldr (init := 0) fun off high => high*256 + ((off.bind (bs[·]?)).getD 0).toNat
+
+def initialOffset (layers : List LoadPages) (size addr : Nat) : Except String (Option Nat) := do
+  match initialByte layers addr with
+  | .missing => throw "inaccessible i386 relocation memory"
+  | .zero => return none
+  | .file pos =>
+    if pos < size then return some pos
+    -- The partial last file page is zero-filled; subsequent pages fault.
+    need (pos < Layout.roundUp size 4096) "i386 mapping extends past its backing file"
+    return none
+
+def relativeOffsets (f : Format) (kind : Nat) (records : ByteArray) : Array Nat := Id.run do
+  let mut sites := #[]
+  if kind == 17 then
+    for i in [:records.size/8] do
+      if f.read records (8*i+4) 4 % 256 == 8 then sites := sites.push (f.read records (8*i) 4)
+  else if kind == 36 then
+    let mut base := 0
+    let w := f.word
+    for i in [:records.size/w] do
+      let entry := f.read records (i*w) w
+      if entry%2 == 0 then
+        sites := sites.push entry
+        base := entry+w
+      else
+        for bit in [1:8*w] do
+          if entry.testBit bit then sites := sites.push (base+(bit-1)*w)
+        base := base+(8*w-1)*w
+  return sites
+
+def relativeSites (f : Format) (world : Option (List LoadPages)) (bs : ByteArray)
+    (kind : Nat) (records : ByteArray) : Except String (Array InitialWord) := do
+  let some layers := world | return #[]
+  (relativeOffsets f kind records).mapM fun addr => do
+    need (addr+4 ≤ 2^32) "overflowing i386 relative relocation site"
+    (Array.range 4).mapM fun i => initialOffset layers bs.size (addr+i)
+
+/-- An affine, wholly file-backed interval can be sliced directly. The
+i386 fallback interprets each selected byte in the same ordered page image
+as the relocation site, including zero-fill and distinct mappings. -/
+def View.runtimeOrigin (v : View) (world : Option (List LoadPages)) (bs : ByteArray)
+    (addr size : Nat) : Except String Span := do
+  if let some layers := world then
+    let some off := pageOrigin layers ⟨addr,size⟩ | throw "no single runtime file origin"
+    need (off+size ≤ bs.size) "runtime file extent exceeds file size"
+    return ⟨off,size⟩
+  v.backing bs addr size
+
+def View.runtimeBytes (v : View) (world : Option (List LoadPages)) (bs : ByteArray)
+    (addr size : Nat) : Except String ByteArray := do
+  match v.runtimeOrigin world bs addr size with
+  | .ok area => return area.bytes bs
+  | .error why =>
+    let some layers := world | throw why
+    need (addr+size ≤ 2^32 && size ≤ bs.size) "unsupported i386 runtime extent"
+    let mut out := ByteArray.empty
+    for i in [:size] do
+      let origin ← initialOffset layers bs.size (addr+i)
+      out := out.push ((origin.bind (bs[·]?)).getD 0)
+    return out
+
+/-- PT_DYNAMIC bounds the scan. Only complete records through the first
+DT_NULL are interpreted; trailing partial records and padding have no role. -/
+def View.activeRuntimeRows (v : View) (bs : ByteArray) (addr length : Nat)
+    (world : Option (List LoadPages) := none) :
+    Except String (Array (Nat × Nat)) := do
+  let f := v.format
+  let stride := f.dynamic.size
+  let count := length / stride
+  -- The usual single mapping permits the existing dense record interpreter.
+  if let .ok area := v.runtimeOrigin world bs addr (count*stride) then return ← f.rows bs area
+  let mut rows := #[]
+  for i in [:count] do
+    let cell ← v.runtimeBytes world bs (addr+i*stride) stride
+    let row := f.field cell f.dynamic 0
+    let tag := row .tag
+    if tag == 0 then return rows
+    rows := rows.push (tag,row .value)
+  throw "unterminated runtime DYNAMIC"
+
+/-- The active PHT can have two physical origins, for the main executable
+and for a glibc-opened object. Both are interpreted in the actual i386 map. -/
+def View.i386ProgramRoles (v : View) (bs : ByteArray) (layers : List LoadPages) :
+    Except String (List Nat) := do
+  let rows := (List.range v.segments.size).map fun i => v.format.field bs v.format.program (v.phBase i)
+  let loads := rows.filter fun p => p .kind == 1
+  need (loads.all fun p => p .address%4096 == p .offset%4096) "incongruent i386 LOAD pages"
+  let main := mainPhtAddress v.pht loads
+  let origins ← phtOrigins v.pht layers [some main,glibcPhtAddress v.pht rows layers]
+  need (origins.all (fun pos => pos+v.pht.len ≤ bs.size)) "elected runtime program table outside file"
+  return origins
+
+def View.i386ProgramOrigins (v : View) (bs : ByteArray) (layers : List LoadPages) :=
+  List.eraseDups <$> v.i386ProgramRoles bs layers
+
+/-- PT_DYNAMIC declarations in the selected program table, in table order. -/
+def View.dynamicExtents (v : View) (bs : ByteArray) (origin : Nat) : Array Span :=
+  (Array.range v.segments.size).filterMap fun i =>
+    let row := v.format.field bs v.format.program (origin+i*v.format.program.size)
+    if row .kind == 2 then some ⟨row .address,row .fileSize⟩ else none
+
+def View.readDynamicExtent (v : View) (bs : ByteArray) (world : Option (List LoadPages))
+    (extents : Array Span) (ambiguous : String) : Except String (Nat × Array (Nat × Nat)) := do
+  let #[d] := extents | throw ambiguous
+  return (d.pos,← v.activeRuntimeRows bs d.pos d.len world)
+
+/-- Interpret the selected program table through the actual page map. -/
+def View.mappedDynamic (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) :=
+  v.readDynamicExtent bs (some layers) (v.dynamicExtents bs origin) "expected one runtime DYNAMIC"
+
+def View.mappedPool (v : View) (bs : ByteArray) (layers : List LoadPages) (rows : Array (Nat × Nat)) :
+    Except String (Nat × ByteArray) := do
+  let coord := fun (tag : Nat) => do
+    let ix ← uniqueIndex rows (fun (k,_) => k == tag) "runtime string-table coordinate"
+    let some (_,val) := rows[ix]? | throw "missing tag"
+    pure val
+  let addr ← coord 5
+  let pool ← v.runtimeBytes (some layers) bs addr (← coord 10)
+  return (addr,pool)
+
+def View.mappedStringTable (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) :
+    Except String (Array (Nat × Nat) × Nat × ByteArray) := do
+  let (_,rows) ← v.mappedDynamic bs layers origin
+  return (rows,← v.mappedPool bs layers rows)
+
 def runtimeStrings (v : View) (bs : ByteArray) : Except String (Array (Nat × ByteArray)) := do
+  if let some layers := v.i386Pages bs then
+    let origins ← v.i386ProgramOrigins bs layers
+    let views ← origins.mapM fun origin => do
+      let (rows,_,pool) ← v.mappedStringTable bs layers origin
+      refStrings pool rows
+    let some refs := views.head? | throw "no runtime program table"
+    need (views.all (· == refs)) "loader contexts disagree on dynamic strings"
+    return refs
   let i ← uniqueIndex v.segments (·.kind == 2) "runtime DYNAMIC"
   let p := v.format.field bs v.format.program (v.phBase i)
   let span ← v.backing bs (p .address) (p .fileSize)
@@ -49,86 +213,142 @@ def runtimeStrings (v : View) (bs : ByteArray) : Except String (Array (Nat × By
   let pool ← v.backing bs (← select 5) (← select 10)
   refStrings (pool.bytes bs) rows
 
-/-- Relocation words are interpreted by the ELF class and byte order. Preserve
-their ordered wire encodings, including site, symbol index, relocation type and
-any explicit addend. Separate roles may legitimately use the same bytes. -/
-structure RelocationTable where
-  role : Nat
-  kind : Nat
-  entrySize : Option Nat
-  relativeCount : Option Nat
-  records : ByteArray
-  deriving BEq
+/-- One linked table, followed by the executable and opened-object tables in
+fixed role order. Coincident physical origins still denote two consumers. -/
+def View.stringRoles (v : View) (bs : ByteArray) : Except String (List (Array (Nat × ByteArray))) := do
+  let linked ← v.dynamicStrings bs
+  let some layers := v.i386Pages bs | return [linked, ← runtimeStrings v bs]
+  let roles ← v.i386ProgramRoles bs layers
+  let mapped ← roles.mapM fun origin => do
+    let (rows,_,pool) ← v.mappedStringTable bs layers origin
+    refStrings pool rows
+  return linked :: mapped
 
-/-- PT_DYNAMIC bounds the scan. Only complete records through the first
-DT_NULL are interpreted; trailing partial records and padding have no role. -/
-def View.activeRuntimeRows (v : View) (bs : ByteArray) (addr length : Nat) :
-    Except String (Array (Nat × Nat)) := do
-  let f := v.format
-  let stride := f.dynamic.size
-  let count := length / stride
-  -- The usual single mapping permits the existing dense record interpreter.
-  if let .ok area := v.backing bs addr (count*stride) then return ← f.rows bs area
-  let mut rows := #[]
-  for i in [:count] do
-    let cell ← v.backing bs (addr+i*stride) stride
-    let row := f.field bs f.dynamic cell.pos
-    let tag := row .tag
-    if tag == 0 then return rows
-    rows := rows.push (tag,row .value)
-  throw "unterminated runtime DYNAMIC"
+def pathTag (tag : Nat) := tag == 15 || tag == 29
 
-/-- Elect DYNAMIC through the program's virtual mapping. Its file-offset
-column or an SHT name can designate different bytes. Addresses are resources
-for reading the records, independent of their observable contents. -/
-def observeRuntimeRelocations (bs : ByteArray) (observe : Format → Nat → RelocationTable → α) :
-    Except String (Format × Array α) := do
+/-- Set or remove the path while retaining each role’s ordered nonpath names,
+including simultaneous dependency replacements. -/
+def checkPathStringRoles (src dst : ByteArray) (requested : Option (Nat × ByteArray))
+    (names : List (ByteArray × ByteArray)) : Except String Unit := do
+  if src[4]? != some 1 || src[5]? != some 1 then return
+  let v ← view src
+  unless (v.i386Pages src).isSome do return
+  let before ← v.stringRoles src
+  let after ← (← view dst).stringRoles dst
+  let kept := fun (rows : Array (Nat × ByteArray)) => rows.filter (fun (k,_) => !pathTag k)
+  let paths := fun (rows : Array (Nat × ByteArray)) => rows.filter (fun (k,_) => pathTag k)
+  need (before.length == after.length && (before.zip after).all fun (old,new) =>
+    let expected := (kept old).map fun (k,name) => (k, if k == 1 then (names.reverse.lookup name).getD name else name)
+    let wanted := match requested with
+      | none => #[]
+      | some (tag,text) => if text.isEmpty && (paths old).isEmpty then #[]
+        else #[(tag,(StringTable.findNullFrom text 0 0).getD text)]
+    kept new == expected && paths new == wanted) "published dynamic strings differ from their role requests"
+
+def checkSetStringRoles (src dst text : ByteArray) (tag : Nat) (names : List (ByteArray × ByteArray)) :=
+  checkPathStringRoles src dst (some (tag,text)) names
+
+/-- A path edit has both a linked-section consumer and runtime consumers. -/
+def agreeI386Projection (bs : ByteArray) (project : Array (Nat × ByteArray) → Array (Nat × ByteArray)) :
+    Except String Unit := do
+  if bs[4]? != some 1 || bs[5]? != some 1 then return
   let v ← view bs
+  let some layers := v.i386Pages bs | return
+  let linked := project (← v.dynamicStrings bs)
+  for origin in ← v.i386ProgramOrigins bs layers do
+    let (rows,_,pool) ← v.mappedStringTable bs layers origin
+    need (project (← refStrings pool rows) == linked) "section and mapped dynamic strings differ"
+
+def agreeI386Strings (bs : ByteArray) := agreeI386Projection bs id
+
+/-- Set and remove forget the prior paths. The source retains the ordered
+reference meanings for other enrolled dynamic tags. -/
+def agreeI386RetainedStrings (bs : ByteArray) := agreeI386Projection bs fun rows =>
+  rows.filter fun (k,_) => k != 15 && k != 29
+
+/-- A role decodes relocation records and operands through its elected DYNAMIC. -/
+def View.observeRelocationRows (v : View) (bs : ByteArray) (world : Option (List LoadPages))
+    (rows : Array (Nat × Nat)) (observe : Format → Nat → RelocationTable → Array InitialWord → α) :
+    Except String (Array α) := do
   let f := v.format
   let mut result := #[]
-  for (seg,i) in v.segments.zipIdx do
-    if seg.kind != 2 || seg.file.len == 0 then continue
-    need (v.segments.countP (·.kind == 2) == 1) "ambiguous runtime DYNAMIC"
-    let p := f.field bs f.program (v.phBase i)
-    let rows ← v.activeRuntimeRows bs (p .address) seg.file.len
-    let field := fun tag => do
-      match rows.filter (·.1 == tag) with
-      | #[] => pure none
-      | #[(_,x)] => pure (some x)
-      | _ => throw "ambiguous runtime relocation coordinate"
-    let required := fun tag => do
-      let some x ← field tag | throw "missing runtime relocation coordinate"
-      return x
-    for (tag,lenTag) in [(7,8),(17,18),(23,2),(36,35)] do
-      let some addr ← field tag | continue
-      let size ← required lenTag
-      let kind ← if tag == 23 then required 20 else pure tag
-      need (tag != 23 || kind == 7 || kind == 17) "unknown PLT relocation encoding"
-      -- RELR packs an address or a bitmap into one word. REL has two words
-      -- and RELA also carries its explicit addend.
-      let stride := f.word * (if kind == 36 then 1 else if kind == 7 then 3 else 2)
-      let entry ← field (if kind == 36 then 37 else if kind == 7 then 9 else 19)
-      let count ← if tag == 23 || tag == 36 then pure none else field (if kind == 7 then 0x6ffffff9 else 0x6ffffffa)
-      need (entry.all (· == stride) && size % stride == 0 && count.all (· ≤ size/stride))
-        "invalid runtime relocation extent"
-      let records ← if size == 0 then pure ByteArray.empty else pure ((← v.backing bs addr size).bytes bs)
-      if kind == 36 then
-        need (entry == some f.word && (size == 0 || f.read records 0 f.word % 2 == 0))
-          "RELR needs a native word entry size and an initial address"
-      result := result.push (observe f addr ⟨tag, kind, entry, count, records⟩)
-  return (f,result)
+  let field := fun tag => do
+    match rows.filter (·.1 == tag) with
+    | #[] => pure none
+    | #[(_,x)] => pure (some x)
+    | _ => throw "ambiguous runtime relocation coordinate"
+  let required := fun tag => do
+    let some x ← field tag | throw "missing runtime relocation coordinate"
+    return x
+  for (tag,lenTag) in [(7,8),(17,18),(23,2),(36,35)] do
+    let some addr ← field tag | continue
+    let size ← required lenTag
+    let kind ← if tag == 23 then required 20 else pure tag
+    need (tag != 23 || kind == 7 || kind == 17) "unknown PLT relocation encoding"
+    -- RELR packs an address or a bitmap into one word. REL has two words
+    -- and RELA also carries its explicit addend.
+    let stride := f.word * (if kind == 36 then 1 else if kind == 7 then 3 else 2)
+    let entry ← field (if kind == 36 then 37 else if kind == 7 then 9 else 19)
+    let count ← if tag == 23 || tag == 36 then pure none else field (if kind == 7 then 0x6ffffff9 else 0x6ffffffa)
+    need (entry.all (· == stride) && size % stride == 0 && count.all (· ≤ size/stride))
+      "invalid runtime relocation extent"
+    let records ← if size == 0 then pure ByteArray.empty else v.runtimeBytes world bs addr size
+    if kind == 36 then
+      need (entry == some f.word && (size == 0 || f.read records 0 f.word % 2 == 0))
+        "RELR needs a native word entry size and an initial address"
+    let sites ← relativeSites f world bs kind records
+    let addends := sites.map (·.read bs)
+    result := result.push (observe f addr ⟨tag, kind, entry, count, records, addends⟩ sites)
+  return result
+
+/-- The main executable and the opened-object loader keep their own relocation
+    observations even when their program tables currently occupy the same bytes. -/
+def relocationViews (bs : ByteArray) (programs : View → ByteArray → List LoadPages → Except String (List Nat))
+    (observe : Format → Nat → RelocationTable → Array InitialWord → α) :
+    Except String (Format × List (Array α)) := do
+  let v ← view bs
+  let world := v.i386Pages bs
+  let origins ← match world with
+    | none => pure [v.pht.pos]
+    | some layers =>
+      match programs v bs layers with
+      | .ok origins => pure origins
+      | .error why =>
+        -- Without an interpreter, PT_DYNAMIC or PT_PHDR, a fixed executable
+        -- can put every LOAD after the header table. The main PHT address is
+        -- then unmapped zero and the opened-object selector uses the file copy.
+        let static := v.format.field bs v.format.header 0 .kind == 2 &&
+          v.segments.all (fun p => p.kind != 2 && p.kind != 3 && p.kind != 6) &&
+          layers.all (fun l => v.pht.pos+v.pht.len ≤ l.fileBase && l.fileVA.pos != 0)
+        if static then pure [v.pht.pos,v.pht.pos] else throw why
+  let groups ← origins.mapM fun origin => do
+    let extents := v.dynamicExtents bs origin
+    if extents.all (·.len == 0) then return #[]
+    let (_,rows) ← v.readDynamicExtent bs world extents "ambiguous runtime DYNAMIC"
+    v.observeRelocationRows bs world rows observe
+  return (v.format,groups)
+
+def observeRelocationSites (bs : ByteArray) (observe : Format → Nat → RelocationTable → Array InitialWord → α) :
+    Except String (Format × Array α) := do
+  let (f,groups) ← relocationViews bs View.i386ProgramOrigins observe
+  return (f,groups.toArray.flatten)
+
+def observeRuntimeRelocations (bs : ByteArray) (observe : Format → Nat → RelocationTable → α) :
+    Except String (Format × Array α) := observeRelocationSites bs fun f a t _ => observe f a t
 
 def runtimeRelocations (bs : ByteArray) : Except String (Format × Array RelocationTable) :=
   observeRuntimeRelocations bs (fun _ _ t => t)
 
 def retainRuntimeRelocations (src dst : ByteArray) : Except String Unit := do
   if src == dst then return
-  let sample := fun bs => observeRuntimeRelocations bs fun f addr table =>
+  let sample := fun bs => relocationViews bs View.i386ProgramRoles fun f addr table _ =>
     (table, table.records.isEmpty || addr % f.word == 0)
   let (sf,old) ← sample src
   let (tf,new) ← sample dst
-  need (sf == tf && old.map Prod.fst == new.map Prod.fst) "path edit changes runtime relocations"
-  need ((old.zip new).all (fun (s,t) => !s.2 || t.2)) "path edit misaligns a runtime relocation table"
+  let tables := fun (roles : List (Array (RelocationTable × Bool))) => roles.map (·.map Prod.fst)
+  need (sf == tf && tables old == tables new) "path edit changes runtime relocations"
+  need ((old.zip new).all fun (xs,ys) => (xs.zip ys).all fun (s,t) => !s.2 || t.2)
+    "path edit misaligns a runtime relocation table"
 
 /-- A pointer-sized loader write needs one complete writable memory owner;
     its destination may be zero-fill storage. -/
@@ -269,20 +489,33 @@ def appendedPath (refs : Array (Nat × ByteArray)) (tag : Nat) (text : ByteArray
   | #[(oldTag,old)] => oldTag == tag && text.extract 0 (old.size+1) == old.push 58
   | _ => false
 
+/-- A dependency request selects occurrences of its source spelling. A search
+    path selects its tag, including when the new spelling is empty. -/
+def replacedStrings (refs : Array (Nat × ByteArray)) (tag : Nat) (old : Option ByteArray)
+    (value : ByteArray) := refs.map fun (k,s) =>
+  (k,if k == tag && old.all (· == s) then value else s)
+
 /-- Insert a dynamic string reference using a spare DYNAMIC row and a mapped
     extension of its source string pool's LOAD. Original pool indices and
     contents survive, including suffix aliases. Rehomed section symbols
     follow their owning section. An interpreter may share this allocation. -/
 def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prepend : Bool)
-    (interpreter : Option ByteArray) (pageSize : Nat) (keepOld : Bool) (replacePath : Bool := false) : Except String ByteArray := do
+    (interpreter : Option ByteArray) (pageSize : Nat) (keepOld : Bool) (replacePath : Bool := false)
+    (fitted : Option Nat := none) (extendPool : Bool := false) : Except String ByteArray := do
   let v ← view input
   let f := v.format
   let dyn ← v.section input ".dynamic"
   let pool ← v.section input ".dynstr"
   let ds ← uniqueIndex v.sections (· == pool) "dynamic string pool"
   let refs ← v.dynamicStrings input
+  if extendPool then
+    need (replacePath && (tag == 15 || tag == 29) && !text.isEmpty && interpreter.isNone && fitted.isNone)
+      "in-place pool extension requires an existing path"
+  if fitted.isSome then
+    need (replacePath && !f.wide && !f.msb && f.field input f.header 0 .machine == 3 &&
+      interpreter.isNone) "fitted pool replacement requires an i386 path"
   if replacePath then
-    need (!prepend && appendedPath refs tag text) "allocating replacement requires an appended path component"
+    need (!prepend && (extendPool || fitted.isSome || appendedPath refs tag text)) "allocating replacement requires an appended path component"
   else if tag != 1 then
     need (!refs.any (fun (key,_) => key == 15 || key == 29)) "search path already present"
   need (!(v.section input ".note.nixos.ldcache").isOk) "cached input requires cache invalidation"
@@ -308,7 +541,7 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
         p.file.pos + pool.addr == pool.file.pos + prog i .address then some i else none
   let #[load] := indices | throw "ambiguous mapping of dynamic string pool"
   let owner := prog load
-  need (owner .fileSize == owner .memorySize && owner .flags &&& 6 == 4)
+  need (owner .fileSize == owner .memorySize && (owner .flags &&& 6 == 4 || (fitted.isSome && owner .flags == 6)))
     "string-pool LOAD has writable or zero-fill extent"
   let cut := owner .offset + owner .fileSize
   let virt := owner .address + owner .fileSize
@@ -343,15 +576,31 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
         cursor := pos+payload.size
         interpPh := some pi
   let align := max 1 (f.field input f.sectionTable (v.shBase ds) .alignment)
-  let pos := Layout.roundUp cursor align
-  let addr := virt+pos-cut
-  let payload := pool.file.bytes input ++ text.push 0
+  let pos := if extendPool then pool.file.pos else Layout.roundUp cursor align
+  let addr := if extendPool then pool.addr else virt+pos-cut
+  if extendPool then
+    let tail : Span := ⟨pos+pool.file.len,text.size+1⟩
+    let va : Span := ⟨addr+pool.file.len,tail.len⟩
+    need (tail.pos+tail.len ≤ cut && tail.within input.size && v.exclusive tail &&
+      ![v.ehdr,v.pht,v.sht].any (·.overlaps tail) && (tail.bytes input).data.all (· == 0) &&
+      !va.overlaps ⟨f.field input f.header 0 .entry,1⟩ &&
+      !(v.sections.zipIdx.any fun (s,i) => va.overlaps ⟨s.addr,s.file.len⟩ &&
+        f.field input f.sectionTable (v.shBase i) .flags &&& 2 != 0) &&
+      (v.segments.zipIdx.all fun (s,i) => i == load || !s.file.overlaps tail) &&
+      (← v.backing input va.pos va.len) == tail) "string pool has no vacant mapped tail"
+  let strings := pool.file.bytes input
+  let (pathIndex,payload) ← match fitted with
+    | none => pure (pool.file.len,strings ++ text.push 0)
+    | some ix => do
+      let some old := (StringTable.mk strings).lookup ix | throw "invalid fitted pool index"
+      need (text.size ≤ old.size) "replacement exceeds its fitted slot"
+      pure (ix,rewritePathRange strings ix (ix+old.size) text)
   need (addr%align == 0) "string-pool alignment"
   moves := moves.push ⟨ds,pool,⟨pos,payload.size⟩,addr,payload⟩
   let newEnd := pos+payload.size
   let extra := newEnd-cut
   let area : Span := ⟨cut,extra⟩
-  let virtualArea : Span := ⟨virt,extra⟩
+  let virtualArea : Span := if extendPool then ⟨addr+pool.file.len,text.size+1⟩ else ⟨virt,extra⟩
   need (virt+extra ≤ 256^f.word) "extended LOAD exceeds ELF address space"
   let page := max 1 pageSize
   let (advance,patched) ← makeRoom v input target area page
@@ -376,10 +625,11 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   let ids := (Array.range count).takeWhile (fun i => row i .tag != 0)
   let stop := ids.size
   let insertionRow ← if replacePath then
-    uniqueIndex ids (fun i => row i .tag == tag) "source path row"
+    uniqueIndex ids (fun i => row i .tag == tag && fitted.all (· == row i .value)) "source string row"
   else do
     f.checkSpare input dyn.file stop
     pure (if prepend then 0 else stop)
+  if fitted.isSome then need (row insertionRow .value == pathIndex) "fitted row references another string"
   let strtab ← uniqueIndex ids (fun i => row i .tag == 5) "DT_STRTAB"
   let strsz ← uniqueIndex ids (fun i => row i .tag == 10) "DT_STRSZ"
   need (row strtab .value == pool.addr && row strsz .value == pool.file.len)
@@ -405,7 +655,7 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   target ← f.put target f.dynamic (moved strtab) .value addr
   target ← f.put target f.dynamic (moved strsz) .value payload.size
   target ← f.put target f.dynamic (base insertionRow) .tag tag
-  target ← f.put target f.dynamic (base insertionRow) .value pool.file.len
+  target ← f.put target f.dynamic (base insertionRow) .value pathIndex
   target ← transportOwners v input target moves
   if advance != 0 then
     target := target.extract 0 cut ++ ByteArray.mk (Array.replicate advance 0) ++ target.extract cut target.size
@@ -413,8 +663,9 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   let checked ← view target
   target ← repairMipsRldMap v input checked target
   let fresh ← checked.dynamicStrings target
-  let value ← requestedCString target (pos + pool.file.len) text
-  let expected := if replacePath then refs.map (fun (t,b) => (t,if t == tag then value else b))
+  let value ← requestedCString target (pos + pathIndex) text
+  let old := if tag == 1 then fitted.bind (StringTable.mk strings).lookup else none
+  let expected := if replacePath then replacedStrings refs tag old value
                   else if prepend then #[(tag,value)] ++ refs else refs.push (tag,value)
   need (fresh == expected && (← runtimeStrings checked target) == fresh)
     "dynamic readback differs"
