@@ -1,6 +1,7 @@
 replaying BranchRead
 replaying CleanPlan
 replaying JointChoice
+replaying JointCompatibility
 replaying JointMain
 replaying JointProbe
 replaying JointUseful
@@ -12,3 +13,6 @@ replaying WatchMain
 'Patchelf.Research.JointWatch.set_from_resources' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Patchelf.Research.JointWatch.qualify_resources' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Patchelf.Elf.ClassView.MappedPathSet.realize_plan' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.JointWatch.previous_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.JointWatch.set_unqualified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.JointWatch.choose_unqualified' depends on axioms: [propext, Classical.choice, Quot.sound]

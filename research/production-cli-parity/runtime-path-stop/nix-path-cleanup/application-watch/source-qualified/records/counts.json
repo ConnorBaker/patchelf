@@ -1,4 +1,12 @@
 {
+  "additionalLeaf": {
+    "additionalSDKImports": [
+      "Lean/Elab/Tactic/Basic.olean",
+      "Lean/Util/FoldConsts.olean"
+    ],
+    "new": "JointCompatibility",
+    "previousNodesVerified": 148
+  },
   "combined": {
     "includingPrevious": {
       "direct": 331,
@@ -67,15 +75,15 @@
       "transitive": 2797
     }
   },
-  "freshResearchModules": 46,
-  "localPhysical": 1061,
-  "localSourceFiles": 20,
+  "freshResearchModules": 47,
+  "localPhysical": 1128,
+  "localSourceFiles": 21,
   "observedOutputs": {
-    "manifest.json": "8b08f0e799f7c524ec9c2317354124439106882c02ad88db51214f225c53cec2",
-    "records/catalogue.json.gz": "1c5a49067de8107368975111f322c00b58c911363a438ad9056ce8b592974af8",
-    "records/kernel.log": "5e38e86ee066d65037c2c43186efcecb7a0f3f2ec9c361bfc63ae82e943179b3",
-    "records/research-bindings.json.gz": "b87d06c7cb109f55a5804c169bfb286171751b0dde2ab1c011276004f8e42663",
-    "verify.py": "4d06f776689dfbc6cdea9a7ee062bcae8d9f9f3a2b242d867cd7bd2bb64e209b"
+    "manifest.json": "efe0341d99d22f2f56f29edc04ad3a7ca4e2cd8c6c3e4116d1c16f02ccfbb77b",
+    "records/catalogue.json.gz": "2f419ba46cd88a8cfb65cd18730d1b5f49e520cc941c553bd5db7b5213202ff6",
+    "records/kernel.log": "05d6d407bf9712b9abe952ff21ef9e7063165e5772676c0826f82408a7ab9aba",
+    "records/research-bindings.json.gz": "8bcb93112be8c325f2fb7e45c594f468b8ef1694440beafd1cb38a4e9aabf188",
+    "verify.py": "3393db8db8e543c076d63053a9b8edb17b568944ccd5dd49ee179a026972f902"
   },
   "roots": {
     "BranchRead": {
@@ -143,6 +151,28 @@
       "physical": 7385,
       "research": 40,
       "transitive": 1053
+    },
+    "JointCompatibility": {
+      "direct": 92,
+      "modules": 59,
+      "nonblank": 6705,
+      "owners": {
+        "external": {
+          "modules": 0,
+          "physical": 0
+        },
+        "production": {
+          "modules": 18,
+          "physical": 4580
+        },
+        "research": {
+          "modules": 41,
+          "physical": 2872
+        }
+      },
+      "physical": 7452,
+      "research": 41,
+      "transitive": 1111
     },
     "JointMain": {
       "direct": 327,
@@ -234,9 +264,9 @@
     }
   },
   "wholeAuditUnion": {
-    "direct": 334,
-    "modules": 148,
-    "nonblank": 29523,
+    "direct": 335,
+    "modules": 149,
+    "nonblank": 29585,
     "owners": {
       "external": {
         "modules": 2,
@@ -247,12 +277,12 @@
         "physical": 28107
       },
       "research": {
-        "modules": 46,
-        "physical": 2983
+        "modules": 47,
+        "physical": 3050
       }
     },
-    "physical": 32868,
-    "research": 46,
-    "transitive": 3121
+    "physical": 32935,
+    "research": 47,
+    "transitive": 3179
   }
 }

@@ -114,7 +114,7 @@ def visit(m):
                   nonblank=sum(bool(x.strip()) for x in f.read_bytes().splitlines()))
     phases[m]=sha(json.dumps(dict(input=stamp,output=fac),sort_keys=True).encode())
     if m in expected.get('nodes',{}):assert nodes[m]==expected['nodes'][m],m
-roots=args.root or ['JointUseful','JointChoice','JointMain','JointProbe','WatchMain','BranchRead','CleanPlan']
+roots=args.root or ['JointUseful','JointChoice','JointMain','JointProbe','WatchMain','BranchRead','CleanPlan','JointCompatibility']
 def closure(m):
     seen=set()
     def go(k):
@@ -155,7 +155,10 @@ if 'JointChoice' in nodes:
     if 'CleanPlan' in nodes:
         audit_imports.append('CleanPlan')
         attrs.append('Patchelf.Elf.ClassView.MappedPathSet.realize_plan')
-    audit=src/'CheckQualifiedAxioms.lean'
+    if 'JointCompatibility' in nodes:
+        audit_imports.append('JointCompatibility')
+        attrs.extend('Patchelf.Research.JointWatch.'+n for n in ['previous_success','set_unqualified','choose_unqualified'])
+    audit=src/'CheckQualifiedAxioms.lean' 
     audit.write_text(''.join('import '+m+'\n' for m in audit_imports) + ''.join('#print axioms '+name+'\n' for name in attrs))
     log=call([lean,'-DwarningAsError=true',audit],obj)
     assert len(log.splitlines()) >= len(attrs) and all(name in log for name in attrs)
