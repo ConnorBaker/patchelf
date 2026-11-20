@@ -1,0 +1,84 @@
+{
+  "axioms": "'Patchelf.Elf.MappedRequirements.repair_two' depends on axioms: [propext, Classical.choice, Quot.sound]\n'RepairProbe.certify' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+  "base": "797e1886e7a5f4d254c157b99df0e12155d9fa75",
+  "bindings": {
+    "Patchelf/Elf/MappedRequirements.olean": {
+      "olean": "260b965d3486747c4cb3d4744576542f52f40c17bdbf6755510c0bd3bbf955be",
+      "source": "74e051e83149201750991a2b4c75a67a461012294c931be035d4bd010cdca830"
+    },
+    "Patchelf/Elf/NeededReplacement.olean": {
+      "olean": "e335a5426d84bc0b1e6c869efa8f59670f40873e0f63b5f568d5a98fbe3d154a",
+      "source": "d3e0304c4302618d9ad8eb8b0e7a7676a13e4e9107dda611388a682c2f40d4d2"
+    }
+  },
+  "cases": {
+    "operative": {
+      "fitted": {
+        "actual_repair": "01b49465ec10891c7e5c1e7865032224b20085d24dc1db3bae150cc0eed02957",
+        "candidate": "69b307c112851346243c9db56ddd412a117ebda3970a2cb966ba3e098a44997d",
+        "candidate_to_word_changed_offsets": [
+          21924
+        ],
+        "certifier": "candidate fitted; source identical false; role (file offset,index) [(21924, 42), (21924, 42)]\n",
+        "word_output": "01b49465ec10891c7e5c1e7865032224b20085d24dc1db3bae150cc0eed02957"
+      },
+      "observations": "[\"stored retain=Except.ok (), before names=Except.error \\\"mapped dependency names differ after replacement\\\", finish=Except.error \\\"mapped dependency names differ after replacement\\\"\",\n \"slot retain=Except.ok (), before names=Except.error \\\"mapped GNU provider or auxiliary requirements differ\\\", finish=Except.ok 28676\"]\n",
+      "public": "01b49465ec10891c7e5c1e7865032224b20085d24dc1db3bae150cc0eed02957",
+      "source": "7bf3b27d2a055e11924bfaa19464ce1e25d27a96c094db690d151e8463b2e38d",
+      "stored": {
+        "actual_repair": "ae57c552f49cb3503039e6b9cfb1b8d5aca71645e828739403bf8ed00508342d",
+        "candidate": "88ebde55eea82142403752b64fe9cd084a5c42523e97a14edd0636dbccd6870a",
+        "candidate_to_word_changed_offsets": [
+          21924
+        ],
+        "certifier": "candidate stored; source identical false; role (file offset,index) [(21924, 42), (21924, 42)]\n",
+        "word_output": "ae57c552f49cb3503039e6b9cfb1b8d5aca71645e828739403bf8ed00508342d"
+      }
+    },
+    "zero": {
+      "fitted": {
+        "actual_repair": "19529ecf60f0a316d03989d18b522b56f7dd5cb99743ce081aa7be3d796a7695",
+        "candidate": "e67561308c224e3874e086b52b7831b534e4ae037580f995c18b394853c10474",
+        "candidate_to_word_changed_offsets": [
+          21924
+        ],
+        "certifier": "candidate fitted; source identical false; role (file offset,index) [(21924, 42), (21924, 42)]\n",
+        "word_output": "19529ecf60f0a316d03989d18b522b56f7dd5cb99743ce081aa7be3d796a7695"
+      },
+      "observations": "[\"stored retain=Except.ok (), before names=Except.error \\\"mapped dependency names differ after replacement\\\", finish=Except.error \\\"mapped dependency names differ after replacement\\\"\",\n \"slot retain=Except.ok (), before names=Except.error \\\"mapped GNU provider or auxiliary requirements differ\\\", finish=Except.ok 28676\"]\n",
+      "public": "19529ecf60f0a316d03989d18b522b56f7dd5cb99743ce081aa7be3d796a7695",
+      "source": "b00535babb504e0c455f247a291cd76b5ad88ec90cab62e3ec22dfaf1ffd2a89",
+      "stored": {
+        "actual_repair": "03a76a9e36736aadc721f0d65017753b81ea1bf3d641b2f7b3dbaf1e63207113",
+        "candidate": "9131ba06127e28ae3673bfe15fbd3d9a144ea771c141dca54424eaa3519da8da",
+        "candidate_to_word_changed_offsets": [
+          21924
+        ],
+        "certifier": "candidate stored; source identical false; role (file offset,index) [(21924, 42), (21924, 42)]\n",
+        "word_output": "03a76a9e36736aadc721f0d65017753b81ea1bf3d641b2f7b3dbaf1e63207113"
+      }
+    }
+  },
+  "modules": {
+    "RepairWords": {
+      "nonblank": 26,
+      "olean": "dde47b1bb11ff642bb4afcf2c1a208cc35795c2ae24de0b2960f78a87b583420",
+      "physical": 31,
+      "source": "336d7985ec7b77ada505fa623d96e5aef1d65ce2f818f6a59856477ab04174e5"
+    },
+    "RepairWordsMain": {
+      "nonblank": 60,
+      "olean": "0f62ab5c51041d01d83d797aee45777e2277d057075f3d96f14e7586adcd4249",
+      "physical": 64,
+      "source": "3283bb9764c09759a4a1d407b09627e0f8baa30b841e14a0f70720ca0bb05f7b"
+    },
+    "StageProbe": {
+      "nonblank": 22,
+      "olean": "b3fb65743f6472fad09104570558ce4c5cb02d53addd84065cbac5620fd0add2",
+      "physical": 22,
+      "source": "fe3697c058fe1c11d23de2845b7e0f2aac56af9e53e8134ec2f1e45ed34eecdc"
+    }
+  },
+  "negative": "uncaught exception: provider word change outside the clear-word profile\n",
+  "sdk": "4.29.1"
+}
