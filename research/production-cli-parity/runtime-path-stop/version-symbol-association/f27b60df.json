@@ -1,0 +1,228 @@
+{
+  "scope": "Target-mutation observer insufficiency; normal setter itself preserves35",
+  "editor_sha256": "9a181e54d4a209c4e8830830c9622b75551d6991d1cd5880b4f30c84f5e272d8",
+  "lean_sha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "source_pins": {
+    "Patchelf/CLI/PathOccurrences.lean": "b124639245d4e496473195abe333fd4a6c0c34f7f6cae9d88186b8194c618fbd",
+    "Patchelf/Elf/PathVersionNeeds.lean": "b1701ff91885c76d5f665d188406780e11265eacf6bedc4decc93db0ccdaa1c0",
+    "Patchelf/Elf/MappedRequirements.lean": "ff0c16c3dcf72b6b8cf317367f02c13bc0e449be6c3fcf2665f4aef14a45bb04",
+    "Patchelf/Elf/MappedPathSet.lean": "bc28604b8a218822528388a877f3e57660f490a0bc47d71c4c4e152b76abc2e0",
+    "Patchelf/Elf/VersionReference.lean": "fb2b87f72694562d36c0fdb4a05e4991ce10e5fd253ec8e60cca6ee3691dce4c",
+    "Patchelf/Elf/PathSymbolNames.lean": "f49e2449a16aea48faadafed8cd5797cc7b4487bc88cae3df094e7e632ce32d6"
+  },
+  "artifacts": {
+    ".lake/build/lib/lean/Patchelf/CLI/PathOccurrences.olean": "a74db7ad021f7fe43b0907cddf930d34b3b3533a500f3f5f55685a9ca8ceb336",
+    ".lake/build/lib/lean/Patchelf/Elf/PathVersionNeeds.olean": "baa7db69ef96bb8fb68cda1e9f07e58452d477cd538cc250b952901697044516",
+    ".lake/build/lib/lean/Patchelf/Elf/MappedRequirements.olean": "264388308f0a27cd67589fda3ffe8b2d838ba8a89bce2e76b423fd95290a8994"
+  },
+  "native": {
+    "source.so": 35,
+    "emitted.so": 35,
+    "mutant.so": 88
+  },
+  "checks": [
+    {
+      "source": "source.so",
+      "target": "emitted.so",
+      "result": "Except.ok \"same requirements; complete check accepted\"\n"
+    },
+    {
+      "source": "emitted.so",
+      "target": "mutant.so",
+      "result": "Except.ok \"same requirements; complete check accepted\"\n"
+    },
+    {
+      "source": "source.so",
+      "target": "mutant.so",
+      "result": "Except.ok \"same requirements; complete check accepted\"\n"
+    }
+  ],
+  "mutation": {
+    "symbol": 2,
+    "other_symbol": 1,
+    "halfword": 770,
+    "old": 3,
+    "new": 2,
+    "changed": [
+      770
+    ]
+  },
+  "files": {
+    "consumer.c": "37b21a96b2e6a1b36ccd07f760bef8eaa9803efdb6b3450a46b87e0830809f4d",
+    "mutant.so.readelf": "eabb369d7c05001793068211149098a5a6df68bd08199a27b46b3fe8c9009c07",
+    "commands.json": "1246991ed490bec3b64ee15684856032308f3a321d771cb2616093e1230efad3",
+    "source.so": "4fe9c8c8dddbb3b6b9d321d2804f3d000a69395071697d67f65d654077831360",
+    "emitted.so": "e26ca9647a9fd623f8acd6d4ac3301e83765796e3ce96060f42cec186e58cc9b",
+    "api.c": "f50c2c0ff76fa2436be413288871f9107a5a194d5cecfaa8d997aca7091bac57",
+    "api.map": "a3aed112f277b8e5296ec3ffa5a69d3915ff6ff7986aa08f16ca59fdcddcfa77",
+    "emitted.so.readelf": "8dd52c9d5c83806c54199070f5ec564b8ecc7395646badb28063115148356cda",
+    "source.so.readelf": "8dd52c9d5c83806c54199070f5ec564b8ecc7395646badb28063115148356cda",
+    "mutant.so": "fcb07196737966eaa0cfa4b3b6d80bb6d479b5574098156d809dce2307cd4c9b",
+    "new/libhiapi.so": "983f41f1cde9cfeb9b276b00e1fedbeb720bce8d75538ecaed287e0aa7d8fc0f",
+    "old/libhiapi.so": "983f41f1cde9cfeb9b276b00e1fedbeb720bce8d75538ecaed287e0aa7d8fc0f"
+  },
+  "commands": [
+    {
+      "argv": [
+        "cc",
+        "--version"
+      ],
+      "exit": 0,
+      "stdout": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-nostdlib",
+        "-Wl,--version-script=api.map",
+        "-Wl,-soname,libhiapi.so",
+        "-o",
+        "old/libhiapi.so",
+        "api.c"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-nostdlib",
+        "-Wl,--hash-style=both",
+        "-Wl,--disable-new-dtags",
+        "-Wl,-rpath,$ORIGIN/old",
+        "-Lold",
+        "-o",
+        "source.so",
+        "consumer.c",
+        "-lhiapi"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/tmp/patchelf-version-observed-native-FyGlCnlw/frozen",
+        "--set-rpath",
+        "$ORIGIN/new",
+        "--output",
+        "emitted.so",
+        "source.so"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "-c",
+        "import ctypes,os,sys;print(ctypes.CDLL(sys.argv[1],mode=os.RTLD_NOW|os.RTLD_LOCAL).answer())",
+        "/tmp/root-version-binding-f27-2Ohlu6vQ/replay/source.so"
+      ],
+      "exit": 0,
+      "stdout": "35\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "readelf",
+        "--dyn-syms",
+        "--version-info",
+        "/tmp/root-version-binding-f27-2Ohlu6vQ/replay/source.so"
+      ],
+      "exit": 0,
+      "stdout": "\nSymbol table '.dynsym' contains 5 entries:\n   Num:    Value          Size Type    Bind   Vis      Ndx Name\n     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND \n     1: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND anchor@VERS_2 (2)\n     2: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND api@VERS_1 (3)\n     3: 00000000000003c4    20 FUNC    GLOBAL DEFAULT   10 second_need\n     4: 00000000000003b0    20 FUNC    GLOBAL DEFAULT   10 answer\n\nVersion symbols section '.gnu.version' contains 5 entries:\n Addr: 0x00000000000002fe  Offset: 0x000002fe  Link: 4 (.dynsym)\n  000:   0 (*local*)       2 (VERS_2)        3 (VERS_1)        1 (*global*)   \n  004:   1 (*global*)   \n\nVersion needs section '.gnu.version_r' contains 1 entry:\n Addr: 0x0000000000000308  Offset: 0x00000308  Link: 5 (.dynstr)\n  000000: Version: 1  File: libhiapi.so  Cnt: 2\n  0x0010:   Name: VERS_1  Flags: none  Version: 3\n  0x0020:   Name: VERS_2  Flags: none  Version: 2\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "-c",
+        "import ctypes,os,sys;print(ctypes.CDLL(sys.argv[1],mode=os.RTLD_NOW|os.RTLD_LOCAL).answer())",
+        "/tmp/root-version-binding-f27-2Ohlu6vQ/replay/emitted.so"
+      ],
+      "exit": 0,
+      "stdout": "35\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "readelf",
+        "--dyn-syms",
+        "--version-info",
+        "/tmp/root-version-binding-f27-2Ohlu6vQ/replay/emitted.so"
+      ],
+      "exit": 0,
+      "stdout": "\nSymbol table '.dynsym' contains 5 entries:\n   Num:    Value          Size Type    Bind   Vis      Ndx Name\n     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND \n     1: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND anchor@VERS_2 (2)\n     2: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND api@VERS_1 (3)\n     3: 00000000000003c4    20 FUNC    GLOBAL DEFAULT   10 second_need\n     4: 00000000000003b0    20 FUNC    GLOBAL DEFAULT   10 answer\n\nVersion symbols section '.gnu.version' contains 5 entries:\n Addr: 0x00000000000002fe  Offset: 0x000002fe  Link: 4 (.dynsym)\n  000:   0 (*local*)       2 (VERS_2)        3 (VERS_1)        1 (*global*)   \n  004:   1 (*global*)   \n\nVersion needs section '.gnu.version_r' contains 1 entry:\n Addr: 0x0000000000000308  Offset: 0x00000308  Link: 5 (.dynstr)\n  000000: Version: 1  File: libhiapi.so  Cnt: 2\n  0x0010:   Name: VERS_1  Flags: none  Version: 3\n  0x0020:   Name: VERS_2  Flags: none  Version: 2\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "-c",
+        "import ctypes,os,sys;print(ctypes.CDLL(sys.argv[1],mode=os.RTLD_NOW|os.RTLD_LOCAL).answer())",
+        "/tmp/root-version-binding-f27-2Ohlu6vQ/replay/mutant.so"
+      ],
+      "exit": 0,
+      "stdout": "88\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "readelf",
+        "--dyn-syms",
+        "--version-info",
+        "/tmp/root-version-binding-f27-2Ohlu6vQ/replay/mutant.so"
+      ],
+      "exit": 0,
+      "stdout": "\nSymbol table '.dynsym' contains 5 entries:\n   Num:    Value          Size Type    Bind   Vis      Ndx Name\n     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND \n     1: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND anchor@VERS_2 (2)\n     2: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND api@VERS_2 (2)\n     3: 00000000000003c4    20 FUNC    GLOBAL DEFAULT   10 second_need\n     4: 00000000000003b0    20 FUNC    GLOBAL DEFAULT   10 answer\n\nVersion symbols section '.gnu.version' contains 5 entries:\n Addr: 0x00000000000002fe  Offset: 0x000002fe  Link: 4 (.dynsym)\n  000:   0 (*local*)       2 (VERS_2)        2 (VERS_2)        1 (*global*)   \n  004:   1 (*global*)   \n\nVersion needs section '.gnu.version_r' contains 1 entry:\n Addr: 0x0000000000000308  Offset: 0x00000308  Link: 5 (.dynstr)\n  000000: Version: 1  File: libhiapi.so  Cnt: 2\n  0x0010:   Name: VERS_1  Flags: none  Version: 3\n  0x0020:   Name: VERS_2  Flags: none  Version: 2\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+        "--run",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/production-cli-parity/runtime-path-stop/version-symbol-association/Probe.lean",
+        "/tmp/root-version-binding-f27-2Ohlu6vQ/replay/source.so",
+        "/tmp/root-version-binding-f27-2Ohlu6vQ/replay/emitted.so",
+        "$ORIGIN/new"
+      ],
+      "exit": 0,
+      "stdout": "Except.ok \"same requirements; complete check accepted\"\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+        "--run",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/production-cli-parity/runtime-path-stop/version-symbol-association/Probe.lean",
+        "/tmp/root-version-binding-f27-2Ohlu6vQ/replay/emitted.so",
+        "/tmp/root-version-binding-f27-2Ohlu6vQ/replay/mutant.so",
+        "$ORIGIN/new"
+      ],
+      "exit": 0,
+      "stdout": "Except.ok \"same requirements; complete check accepted\"\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+        "--run",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/production-cli-parity/runtime-path-stop/version-symbol-association/Probe.lean",
+        "/tmp/root-version-binding-f27-2Ohlu6vQ/replay/source.so",
+        "/tmp/root-version-binding-f27-2Ohlu6vQ/replay/mutant.so",
+        "$ORIGIN/new"
+      ],
+      "exit": 0,
+      "stdout": "Except.ok \"same requirements; complete check accepted\"\n",
+      "stderr": ""
+    }
+  ]
+}

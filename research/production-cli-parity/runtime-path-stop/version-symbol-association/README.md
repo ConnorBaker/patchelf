@@ -40,3 +40,5 @@ The output directory must not exist. The runner compiles only the small provider
 Two clean replay directories reproduced the same five ELF hashes (source/output/mutant and both providers). Recorded historical work and the earlier insensitive one-version control are separate in `historical.json.gz`; they are not passed off as the clean replay. In that earlier control, removing an explicit version still returned35, so a single-version world would have masked the missing association.
 
 `receipts.json.gz` contains both clean runs and source/artefact pins. These executions reuse the owner's31-module coherent source-reverse; this is not an independent cold build. No production source or shared branch was changed. Fixture, replay and probe source counts are in `cost.json`; no proof or runtime-concision saving is claimed.
+
+Root rebuilt the fixture and repeated both the native edit and complete comparison with the integrated f27b60df executable and its own compiled project modules. The source and untouched ordinary output returned 35, the one-byte intervention returned 88, and the guard accepted all three comparisons. [Integrated replay](f27b60df.json).
