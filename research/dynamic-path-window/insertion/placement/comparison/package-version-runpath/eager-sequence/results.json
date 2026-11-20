@@ -1,0 +1,70 @@
+{
+  "native-linked": {
+    "input": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "tag_value": 860,
+    "exit": 0,
+    "stdout": "original Except.ok (some ([(3, 1), (4, 1), (5, 1), (7, 1)], [(3, 1), (6, 2), (7, 1)]))\nsource policy true\nqualified true\nmiddle Except.ok (some ([(3, 1), (4, 1), (5, 1), (7, 1)], [(3, 1), (6, 2), (7, 1)]))\nremoved Except.ok (some ([(3, 1), (4, 1), (5, 1), (7, 1)], [(3, 1), (6, 2), (7, 1)]))\n",
+    "stderr": "",
+    "outputs": {
+      "native-linked.middle": "92e89542b0aed9cd2b74f48fcc56fc869f3bff84ee2f5eddcf4fed5e025c1795",
+      "native-linked.final": "e4feaf595d18a2e4c2af294effdea173d04bfd4d243e0303294a025bd33954dd"
+    }
+  },
+  "got": {
+    "input": "6c0b4388a9328fe8869c7830b4f9c881a3371f4793cb72838f766b6954889c56",
+    "tag_value": 131002,
+    "exit": 0,
+    "stdout": "original Except.ok (some ([(3, 32224), (4, 1), (5, 0), (7, 0)], [(3, 32224), (6, 0), (7, 0)]))\nsource policy false\nqualified false\nrefused rehome violates the additional elected observation profile\nweaker-middle Except.ok (some ([(3, 31776), (4, 1), (5, 0), (7, 0)], [(3, 31776), (6, 0), (7, 0)]))\nweaker-removed Except.ok (some ([(3, 31776), (4, 1), (5, 0), (7, 0)], [(3, 31776), (6, 0), (7, 0)]))\n",
+    "stderr": "",
+    "outputs": {}
+  },
+  "phdr": {
+    "input": "44c1a573cdd20533285fbb58095535a3c94679282cf760a5d2a5ba8f34bc9da2",
+    "tag_value": 178,
+    "exit": 0,
+    "stdout": "original Except.ok (some ([(3, 32224), (4, 0), (5, 0), (7, 32224)], [(3, 32224), (6, 0), (7, 32224)]))\nsource policy false\nqualified false\nrefused rehome violates the additional elected observation profile\nweaker-middle Except.ok (some ([(3, 31776), (4, 0), (5, 0), (7, 31776)], [(3, 31776), (6, 0), (7, 31776)]))\nweaker-removed Except.ok (some ([(3, 31776), (4, 0), (5, 0), (7, 31776)], [(3, 31776), (6, 0), (7, 31776)]))\n",
+    "stderr": "",
+    "outputs": {}
+  },
+  "note": {
+    "input": "01fa84267cbdeb513111ae61976d2e4b2d4f83cb620fede9f69a157f50dea772",
+    "tag_value": 450,
+    "exit": 0,
+    "stdout": "original Except.ok (some ([(3, 4), (4, 0), (5, 20), (7, 3)], [(3, 4), (6, 0), (7, 3)]))\nsource policy true\nqualified true\nmiddle Except.ok (some ([(3, 4), (4, 0), (5, 20), (7, 3)], [(3, 4), (6, 0), (7, 3)]))\nremoved Except.ok (some ([(3, 4), (4, 0), (5, 20), (7, 3)], [(3, 4), (6, 0), (7, 3)]))\n",
+    "stderr": "",
+    "outputs": {
+      "note.middle": "100f2539d26ffb64703e24d4ae4ae02457de2945ff5c6a3f17374380fdcbb8b1",
+      "note.final": "2c321d85b760d8bcffe398d8e2b9741364ae91f46a93518f825d3efb2bd1d283"
+    }
+  },
+  "outside-load": {
+    "input": "80a7ae92324cb8a024c60cbe57f7a3f1e5cf065cd8c75777c7b7f33cdd5f0a66",
+    "tag_value": 2147422208,
+    "exit": 0,
+    "stdout": "original Except.error \"virtual range has no unique file-backed LOAD mapping\"\nsource policy false\nqualified false\nrefused rehome violates the additional elected observation profile\nweaker-middle Except.error \"virtual range has no unique file-backed LOAD mapping\"\nweaker-removed Except.error \"virtual range has no unique file-backed LOAD mapping\"\n",
+    "stderr": "",
+    "outputs": {}
+  },
+  "no-versym": {
+    "input": "4f0ef7c74e80195e3b983859b60d686c10be789d5375acfda6bffec26ae0341d",
+    "tag_value": 860,
+    "exit": 0,
+    "stdout": "original Except.ok none\nsource policy true\nqualified true\nmiddle Except.ok none\nremoved Except.ok none\n",
+    "stderr": "",
+    "outputs": {
+      "no-versym.middle": "c06e38de88fea487aa1845ca295529f8b055a047ed55a4dfb15ef3d18e2df24b",
+      "no-versym.final": "7e522ff06f3dacdb96f953a63b8b98ab64d81daaddcd2e93f058030c3a6abb03"
+    }
+  },
+  "zero-prefix": {
+    "input": "f843e886c1bc18d0f6ac809d233fb9b0f6c49336fa2000e5148caee1e4e20d6c",
+    "tag_value": 860,
+    "exit": 0,
+    "stdout": "original Except.ok (some ([(0, 0), (0, 0), (0, 0), (3, 1), (4, 1), (5, 1), (7, 1)], [(3, 1), (6, 2), (7, 1)]))\nsource policy true\nqualified true\nmiddle Except.ok (some ([(0, 0), (0, 0), (0, 0), (3, 1), (4, 1), (5, 1), (7, 1)], [(3, 1), (6, 2), (7, 1)]))\nremoved Except.ok (some ([(0, 0), (0, 0), (0, 0), (3, 1), (4, 1), (5, 1), (7, 1)], [(3, 1), (6, 2), (7, 1)]))\n",
+    "stderr": "",
+    "outputs": {
+      "zero-prefix.middle": "14658f70587d004404797d3d82d454341d572543866d5c66a166f3c164b6a024",
+      "zero-prefix.final": "f192a3d8ee2bf3a64f34e085af0c4d8f5cae0fd98530bed5b5182f9e52b9ce2f"
+    }
+  }
+}
