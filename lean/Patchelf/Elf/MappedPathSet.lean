@@ -142,14 +142,27 @@ def policies (s : PathNameSource) :=
       0x6ffffef5,0x6ffffff0,0x6ffffffc,0x6ffffffe].contains tag then 0 else value)
   (s.linked.map retain, s.worlds.map fun (page,roles) => (page,roles.map retain))
 
+def runtimeObjects (src : ByteArray) (source : PathNameSource) (role : PathNameRole) :
+    Except String (List ObjectLocation) := do
+  let v := source.view
+  let f := v.format
+  let count := role.symbols.foldl (fun n names => max n names.size) 0
+  if count == 0 then return []
+  let addr ← dynamicValue role.rows 6 "ambiguous object symbols" "missing object symbols"
+  let bytes ← v.runtimeBytes (some role.layers) src addr (count*f.symbol.size)
+  return (← objectRows v src (256^f.word) false 0 count
+    (fun j => f.field bytes f.symbol (j*f.symbol.size))).filter (·.file.isSome)
+
 def readOnlyObjectsAt (src : ByteArray) (source : PathNameSource) : Except String
     (List (Nat × Nat × Option ByteArray) × List (Nat × List (List ObjectValue))) := do
-  let objects := (← objectLocationsWith source.view src (256^source.view.format.word) true).filter (·.file.isSome)
+  let objects := (← objectLocationsWith source.view src (256^source.view.format.word) false).filter (·.file.isSome)
   for obj in objects do
     need (obj.file.all (·.within src.size)) "read-only object outside source file"
   let linked := objects.map fun obj => (obj.table,obj.symbol,obj.file.map (·.bytes src))
   let worlds ← source.worlds.mapM fun (page,roles) => do
-    let values ← roles.mapM fun role => objectValues source.view src role.layers objects
+    let values ← roles.mapM fun role => do
+      let actual ← runtimeObjects src source role
+      objectValues source.view src role.layers actual
     pure (page,values)
   return (linked,worlds)
 
@@ -230,12 +243,14 @@ def pools (src : ByteArray) (source : PathNameSource) : Except String (List (Pat
   return out
 
 def objectProtection (src : ByteArray) (source : PathNameSource) : Except String (List Span) := do
-  let objects := (← objectLocationsWith source.view src (256^source.view.format.word) true).filter (·.file.isSome)
+  let objects := (← objectLocationsWith source.view src (256^source.view.format.word) false).filter (·.file.isSome)
   let mut reads := objects.filterMap (·.file)
   let areas := (← pools src source).map Prod.snd
   for (_,roles) in source.worlds do
     for role in roles do
-      reads := (← mappedObjectReads role.layers src.size (objects.map (·.memory)) areas) ++ reads
+      let actual ← runtimeObjects src source role
+      reads := actual.filterMap (·.file) ++
+        (← mappedObjectReads role.layers src.size (actual.map (·.memory)) areas) ++ reads
   return reads
 
 def relativeReads (area : Span) (reads : List Span) : List Span :=
