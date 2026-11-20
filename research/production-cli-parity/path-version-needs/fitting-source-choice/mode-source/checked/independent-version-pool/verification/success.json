@@ -1,0 +1,53 @@
+{
+  "product": "f676598b1381966e1690b7afd70e0c537dabd680",
+  "editor": "cd7565f146093c94f8ad8b367ead981c986d92c2c66578d9ef9b862756267c04",
+  "catalogue": "c9f4a903dffaa90238ad7175f1a0e978011311e181be13c1d803026e3d946b62",
+  "affected": {
+    "research": 24,
+    "product": 7
+  },
+  "positive": {
+    "original": {
+      "source": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+      "output": {
+        "runpath": "bbd5b6b09438be7d2f49a77051c663d6f60d5b58e17d08c86be3b15a6fa17d85",
+        "rpath": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd"
+      },
+      "size": 196977
+    },
+    "matched": {
+      "source": "2c20e0a7b66c209e4e8e533618e8d9afb3f569218c8122a23cf1c765bf4f39e8",
+      "output": {
+        "runpath": "cf03c5ee89ed1d291b0fbbc68b95cbd7ac72934c6c1238e79217a6103297e179",
+        "rpath": "b3ee970703cce408e498e5c424c5d489e23808f11ddcfb32aeb92ce6ef494ac2"
+      },
+      "size": 196977
+    },
+    "distinct": {
+      "source": "ee4d5c0499766fa6b25c296b00756c8ed66b108057444ee0c41fddefbb848468",
+      "output": {
+        "runpath": "f3a851784784581b570abf2d1e3a1cda51105405bd52511901d773f2a48b6d77",
+        "rpath": "8b5d9610756349cf5b69550adf25c47247ff4fa5d3d77d58f6aa0e379f7ef096"
+      },
+      "size": 196977
+    },
+    "split": {
+      "source": "3a655f092a2b2fe4746af96c062ea3e3c96b7d7fb256c01330d843f11766424d",
+      "output": {
+        "runpath": "618dfa0376b00231b493646d71b66482c3cb1b6f6da00f0b11de7a466f37728f",
+        "rpath": "26361a3b7ab4f54f8fcb51e2f1ff16e4694f132833ed67f1731add047a74fbab"
+      },
+      "size": 196977
+    }
+  },
+  "declines": [
+    "VERNEED self link",
+    "DYNSYM linked to alternate pool"
+  ],
+  "declineModes": [
+    "runpath",
+    "rpath"
+  ],
+  "declineError": "no selected mode assignments",
+  "scope": "source-qualified pure fitting converter; native exactness observed on eight operations, not universal public IO or all alternate links"
+}
