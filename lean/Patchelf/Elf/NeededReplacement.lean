@@ -155,9 +155,9 @@ def retainForeignOperands (src dst : ByteArray) : Except String Unit := do
 def checkForeignNames (src dst : ByteArray) (pairs : List StoredNeeded.Names) : Except String Unit := do
   let v ← ClassView.view src
   if v.linuxI386 src then
-    let expected := (← ClassView.runtimeStrings v src).map fun (tag,name) =>
+    let expected := (← v.stringRoles src).map fun rows => rows.map fun (tag,name) =>
       (tag,if tag == 1 then (pairs.reverse.lookup name).getD name else name)
-    unless (← ClassView.runtimeStrings (← ClassView.view dst) dst) == expected do
+    unless (← (← ClassView.view dst).stringRoles dst) == expected do
       throw "mapped dependency names differ after replacement"
 
 /-- A uniquely selected i386 dependency without a stored target can share the
