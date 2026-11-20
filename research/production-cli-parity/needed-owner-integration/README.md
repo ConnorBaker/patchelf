@@ -1,5 +1,13 @@
 # Production NEEDED integration comparisons
 
+## Corrected legacy byte selection and the identical reduced executable
+
+The native suite ran on `146ba2d1442bd6fc2f6182b2368ad958592621d3`, binary SHA-256 `ca34474b5bc005830a940f0a134d581befbb3e4fc772e7c6a1af70361c8401f0`. All 73 upstream host verdicts and all 79 local verdicts match the PowerPC64 join below, including its layout-dependent skips. The separate upstream invalid-ELF script still returns 1. Four x86 guest verdicts, continued guest executions, both PowerPC64 musl worlds, bounded storage controls and the twelve provider-owner records also agree. The earlier mixed PowerPC64 append plus NEEDED replacement remains outside the supported class. [Source-specific whole-suite and guest receipts](legacy-146ba2d-and-runtime-287bdfe.json.gz).
+
+The legacy singleton now changes the dependency whose bytes begin in FF and leaves the separately present UTF-8 U+FFFD dependency intact. The edited file resolves the intended provider at runtime and exits 0. The same command on 97d7995 returned success after changing the other dependency. A leading `@` in the legacy destination still invokes the legacy argument-file convention; flag mode treats that replacement literally. The records include the exact argv byte strings and emitted observations in both grammars. [Byte-owner control](raw-owner.py), [command results](legacy-146ba2d-and-runtime-287bdfe.json.gz).
+
+A second binary built at `287bdfe` compares equal by direct `cmp` over all 157,058,800 bytes and has the same SHA-256. The two source revisions have identical Git tree objects for `lean/tests`, `tests`, C++ sources and the native bridge, and the same Lean toolchain file. The recorded native results therefore transfer to that executable. This comparison establishes no claim about Lean proof elaboration at the reduced source. [Binary and input identity](legacy-146ba2d-and-runtime-287bdfe.json.gz).
+
 ## Bounded PowerPC64 path growth joined with byte-valued NEEDED
 
 Production `97d79953664371c222aee240ed930119fb4425e9`, binary SHA-256 `eb6cde9347f6e61d051ca340f50c6f10d157812e432c53ad27148f3fd072253b`, preserves all 73 official and 79 local verdicts of 1fc1742 (64/0/9 and 78/0/1 respectively, pass/fail/skip). The separate invalid-ELF script returns the same status 1 diagnostic. The four x86 guest-script verdicts and all continued x86 executions agree. All twelve earlier native provider records and every preceding candidate raw-NEEDED record agree, including the legacy command's wrong-target case. [Full join receipt](ppc-joined-97d7995.json.gz).
