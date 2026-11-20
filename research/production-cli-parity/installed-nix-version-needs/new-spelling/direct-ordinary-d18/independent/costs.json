@@ -1,0 +1,216 @@
+{
+  "added": [
+    "Assigned",
+    "CheckedFromPlan",
+    "D18FittingPublic",
+    "D18FittingRun",
+    "DecodedFrame",
+    "DirectPlanImage",
+    "DirectValidation",
+    "FirstNul",
+    "FittingContract",
+    "FittingDirectResume",
+    "ImageFrame",
+    "LiveNameInfix",
+    "NativeHeaderFrame",
+    "ReferenceCover",
+    "SlotCap",
+    "SlotPlan",
+    "SlotReference",
+    "SourceQueries",
+    "WordSuffix"
+  ],
+  "after": {
+    "Cli": {
+      "modules": 2,
+      "nonblank": 1604,
+      "physical": 1778
+    },
+    "production": {
+      "modules": 110,
+      "nonblank": 30238,
+      "physical": 33579
+    },
+    "research": {
+      "modules": 113,
+      "nonblank": 7256,
+      "physical": 7872
+    }
+  },
+  "before": {
+    "Cli": {
+      "modules": 2,
+      "nonblank": 1604,
+      "physical": 1778
+    },
+    "production": {
+      "modules": 110,
+      "nonblank": 30161,
+      "physical": 33490
+    },
+    "research": {
+      "modules": 103,
+      "nonblank": 6761,
+      "physical": 7324
+    }
+  },
+  "earlierTruthOnly": {
+    "D18FittingRun": {
+      "Cli": {
+        "modules": 2,
+        "nonblank": 1604,
+        "physical": 1778
+      },
+      "production": {
+        "modules": 110,
+        "nonblank": 30238,
+        "physical": 33579
+      },
+      "research": {
+        "modules": 113,
+        "nonblank": 7248,
+        "physical": 7863
+      }
+    },
+    "D18PublicCases": {
+      "Cli": {
+        "modules": 2,
+        "nonblank": 1604,
+        "physical": 1778
+      },
+      "production": {
+        "modules": 110,
+        "nonblank": 30238,
+        "physical": 33579
+      },
+      "research": {
+        "modules": 114,
+        "nonblank": 7263,
+        "physical": 7879
+      }
+    }
+  },
+  "electorComparisons": {
+    "ProducedSource": {
+      "Cli": {
+        "modules": 2,
+        "nonblank": 1604,
+        "physical": 1778
+      },
+      "production": {
+        "modules": 81,
+        "nonblank": 23166,
+        "physical": 25902
+      },
+      "research": {
+        "modules": 10,
+        "nonblank": 671,
+        "physical": 726
+      }
+    },
+    "SlotPlan": {
+      "Cli": {
+        "modules": 2,
+        "nonblank": 1604,
+        "physical": 1778
+      },
+      "production": {
+        "modules": 81,
+        "nonblank": 23166,
+        "physical": 25902
+      },
+      "research": {
+        "modules": 5,
+        "nonblank": 355,
+        "physical": 390
+      }
+    },
+    "SlotReference": {
+      "production": {
+        "modules": 23,
+        "nonblank": 5121,
+        "physical": 5749
+      },
+      "research": {
+        "modules": 5,
+        "nonblank": 446,
+        "physical": 488
+      }
+    }
+  },
+  "leftCaller": [
+    "FitCheck",
+    "FittingAtState",
+    "FittingPublic",
+    "FittingQualifiedRun",
+    "FittingResume",
+    "FittingUniform",
+    "MovedParse",
+    "ParseSlot",
+    "PoolModel"
+  ],
+  "rawCoverage": {
+    "Cli": {
+      "modules": 0,
+      "nonblank": 0,
+      "physical": 0
+    },
+    "production": {
+      "modules": 23,
+      "nonblank": 5121,
+      "physical": 5749
+    },
+    "research": {
+      "modules": 6,
+      "nonblank": 473,
+      "physical": 519
+    }
+  },
+  "sharedWithDifferentSource": [
+    "AuxiliaryFoldEq",
+    "Certify",
+    "FittingLiteral",
+    "LinkedSlot",
+    "Patchelf.CLI",
+    "Patchelf.CLI.Flags",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.Elf.MappedPathSet",
+    "Patchelf.Elf.MappedRequirements",
+    "Patchelf.Elf.Ops.ReplacePath",
+    "Patchelf.Elf.PathVersionNeeds",
+    "Patchelf.Elf.PathVersionPlacement",
+    "Patchelf.Elf.StoredNeeded",
+    "PhysicalSlot",
+    "PoolRecords",
+    "RuntimeSupport",
+    "SectionSupport",
+    "SectionsChanged",
+    "TypedCommand",
+    "TypedSlot"
+  ],
+  "uniqueToRaw": {
+    "counts": {
+      "Cli": {
+        "modules": 0,
+        "nonblank": 0,
+        "physical": 0
+      },
+      "production": {
+        "modules": 0,
+        "nonblank": 0,
+        "physical": 0
+      },
+      "research": {
+        "modules": 4,
+        "nonblank": 240,
+        "physical": 273
+      }
+    },
+    "modules": [
+      "LiveNameInfix",
+      "ReferenceCover",
+      "SlotReference",
+      "SourceQueries"
+    ]
+  }
+}
