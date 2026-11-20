@@ -8,7 +8,7 @@ open StoredNeeded
 theorem read_parts (reading : read src = .ok (r,ss)) :
     (header src.size).run src = .ok (r.head,ss) ∧
     r.head.rows src = .ok r.rows ∧ r.head.symbol src.size r.rows = .ok r.sym ∧
-    names r.head.v.format (r.sym.file.bytes src) (r.head.pool.file.bytes src) = .ok r.names := by
+    names r.head.v.format (r.sym.file.bytes src) ((r.head.commonPool r.rows).bytes src) = .ok r.names := by
   simp only [read,Bind.bind,Except.bind,Pure.pure,Except.pure] at reading
   repeat' split at reading
   all_goals first | contradiction | (cases reading; exact ⟨by assumption,by assumption,by assumption,by assumption⟩)
@@ -24,6 +24,10 @@ theorem uniqueValue_filter_paths (a : tag ≠ 15) (b : tag ≠ 29) :
     · simp [eq]
   rw [same]
 
+@[simp] theorem Header.commonPool_filter_paths (h : Header) :
+    h.commonPool (rs.filter DynamicRows.retained) = h.commonPool rs := by
+  simp only [Header.commonPool,uniqueValue_filter_paths (by decide : 10 ≠ 15) (by decide : 10 ≠ 29)]
+
 theorem Header.symbol_filter_paths (h : Header) :
     h.symbol size (rs.filter DynamicRows.retained) = h.symbol size rs := by
   simp only [Header.symbol,uniqueValue_filter_paths (by decide : 5 ≠ 15) (by decide : 5 ≠ 29),
@@ -35,7 +39,7 @@ def Read.removalSource (r : Read) : RemovalSource :=
   ⟨r.head.v,r.head.dyn,#[⟨r.head.dyn.file,r.rows.toArray⟩],#[]⟩
 
 def Read.removalFrame (r : Read) (ss : List Span) :=
-  ss ++ [r.sym.file,r.head.pool.file] ++ r.removalSource.protected
+  ss ++ [r.sym.file,r.head.commonPool r.rows] ++ r.removalSource.protected
 
 /-- Source-only evidence for the existing whole-record compactor. No emitted
 file is read by this predicate. -/
@@ -104,8 +108,8 @@ theorem RemovalPlan.fresh (p : RemovalPlan src) :
   apply read_emit roots (fun s mem => by simp [Read.removalFrame,mem]) p.licensed p.scan
   · simpa [Header.symbol_filter_paths] using sym
   · simp [Read.removalFrame]
-  · simp [Read.removalFrame]
-  · exact ns
+  · simp [Read.removalFrame,Header.commonPool_filter_paths]
+  · simpa only [Header.commonPool_filter_paths] using ns
 
 theorem RemovalPlan.compact (p : RemovalPlan src) :
     DynamicRows.write src p.words (p.source.removalFrame p.trace) = .ok p.output :=

@@ -107,11 +107,19 @@ theorem uniqueValue_append (ne : t ≠ tag) :
     uniqueValue (rs ++ [(t,i)]) tag = uniqueValue rs tag := by
   simp [uniqueValue,List.filter_append,ne]
 
+/-- A name must terminate in both independently declared string tables. -/
+def Header.commonPool (h : Header) (rows : List Row) : Span :=
+  { h.pool.file with len := min h.pool.file.len ((uniqueValue rows 10).toOption.getD 0) }
+
+@[simp] theorem Header.commonPool_append (h : Header) :
+    h.commonPool (rs ++ [(29,i)]) = h.commonPool rs := by
+  simp only [Header.commonPool,uniqueValue_append (by decide : 29 ≠ 10)]
+
 def Header.symbol (h : Header) (size : Nat) (rows : List Row) : Except String Section := do
   let f := h.v.format
   let addr ← uniqueValue rows 5
   let strings ← h.v.backingWith size h.program addr (← uniqueValue rows 10)
-  need (h.pool.kind == 3 && h.pool.addr == addr && h.pool.file == strings) "inconsistent linked STRTAB"
+  need (h.pool.kind == 3 && h.pool.addr == addr && h.pool.file.pos == strings.pos && h.pool.file.pos + h.pool.file.len ≤ size) "inconsistent linked STRTAB"
   let syms ← uniqueValue rows 6
   let si ← uniqueIndex h.v.sections (fun s => s.kind == 11 && s.addr == syms) "runtime DYNSYM"
   let some sym := h.v.sections[si]? | throw "missing DYNSYM"
@@ -145,12 +153,12 @@ def read (src : ByteArray) : Except String (Read × List Span) := do
   let (h,ss) ← (header src.size).run src
   let rows ← h.rows src
   let sym ← h.symbol src.size rows
-  let n ← names h.v.format (sym.file.bytes src) (h.pool.file.bytes src)
+  let n ← names h.v.format (sym.file.bytes src) ((h.commonPool rows).bytes src)
   return (⟨h,rows,sym,n⟩,ss)
 
 def observe (src : ByteArray) := do
   let (r,_) ← read src
-  let refs ← refStrings (r.head.pool.file.bytes src) r.rows.toArray
+  let refs ← refStrings ((r.head.commonPool r.rows).bytes src) r.rows.toArray
   return (refs,r.names)
 
 /-- Projection of a whole-record assignment onto an enclosed scalar field. -/
@@ -253,8 +261,8 @@ the actual reader from the emitted file, including the changed DYNAMIC scan. -/
 theorem read_emit (roots : (header src.size).run src = .ok (h,ss))
     (headerFrame : ∀ s ∈ ss, s ∈ frame) (license : Licensed src ws frame)
     (rows : Prefix src ws frame h expected) (elect : h.symbol src.size expected = .ok sym)
-    (symbolFrame : sym.file ∈ frame) (stringsFrame : h.pool.file ∈ frame)
-    (oldNames : names h.v.format (sym.file.bytes src) (h.pool.file.bytes src) = .ok ns) :
+    (symbolFrame : sym.file ∈ frame) (stringsFrame : h.commonPool expected ∈ frame)
+    (oldNames : names h.v.format (sym.file.bytes src) ((h.commonPool expected).bytes src) = .ok ns) :
     read (emit src ws) = .ok (⟨h,expected,sym,ns⟩,ss) := by
   have replay := (header src.size).replay roots (fun s hs => emit_read license (headerFrame s hs))
   simp [read,emit_size,replay,rows.decode license,elect,emit_read license symbolFrame,
@@ -265,8 +273,8 @@ theorem read_emit_inside (roots : (header src.size).run src = .ok (h,ss))
     (headerFrame : ∀ s ∈ ss, ∃ outer ∈ frame, outer.pos ≤ s.pos ∧ s.pos+s.len ≤ outer.pos+outer.len)
     (license : Licensed src ws frame) (rows : Prefix src ws frame h expected)
     (elect : h.symbol src.size expected = .ok sym)
-    (symbolFrame : sym.file ∈ frame) (stringsFrame : h.pool.file ∈ frame)
-    (oldNames : names h.v.format (sym.file.bytes src) (h.pool.file.bytes src) = .ok ns) :
+    (symbolFrame : sym.file ∈ frame) (stringsFrame : h.commonPool expected ∈ frame)
+    (oldNames : names h.v.format (sym.file.bytes src) ((h.commonPool expected).bytes src) = .ok ns) :
     read (emit src ws) = .ok (⟨h,expected,sym,ns⟩,ss) := by
   have replay := (header src.size).replay roots (by
     intro s mem
