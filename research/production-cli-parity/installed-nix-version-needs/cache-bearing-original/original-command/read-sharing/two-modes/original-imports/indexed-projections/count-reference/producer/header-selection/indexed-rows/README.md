@@ -1,0 +1,7 @@
+# The rows selected by viewTables
+
+A successful actual viewTables call establishes that the ordered section array is exactly the map over the header's section count. At each valid index, viewTables_section_at gives the five stored fields and both coordinates of the file span from the provided section-row reader at the elected base plus stride times ordinal. The theorem also covers ELF32, either byte order and projected row callbacks. checkNameOffsets may still reject a table. The proof uses the successful result to pass that check, without replacing it or dropping its error.
+
+For an ordinary file, instantiate the callback with the actual class-specific section-header field reader. For cache projection, instantiate it with Projection.field, or use Projection.view_eq to transfer to a view over emitted bytes. This recovers the complete ordered row array, including repeated and non-VERNEED rows. A surviving link still needs its own ordinal transport and kind check. The theorem supplies no sh_info field, since the compact Section structure omits that field and the version reader fetches it separately at the section-header offset.
+
+This single proof leaf consumes the checked HeaderSelection module and the existing ClassPlacement module for View.shBase. With those modules on LEAN_PATH, run lean -DwarningAsError=true -o ViewSectionRows.olean ViewSectionRows.lean and leanchecker ViewSectionRows using the pinned 4.29.1 SDK. The joint owner's compiled prefix was shared for this run.
