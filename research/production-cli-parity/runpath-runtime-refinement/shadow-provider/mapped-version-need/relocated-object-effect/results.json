@@ -1,0 +1,238 @@
+{
+  "eed": {
+    "source": "eed16cfa19699af010f55ccafcdfa1b830ea576c",
+    "executable_sha256": "fa7a9e25cc9204d6859fd378ec6414e7b3f777f12db2361b4f41c08a7964fb0b",
+    "fixtures": {
+      "before": "ea7075239c9910ccacb42cf67a4c62507d843f811c6c0e6f0daa9b63015baf5c",
+      "after": "2e9ae7291d3742994233359f4bf430624297fd2b298509303ce37c2bfb767e6d",
+      "needed": "b15e3243466548f328923a8634a9452a9d9453d5895e3d8b256ad421bbd0dc15",
+      "same-provider": "ea7075239c9910ccacb42cf67a4c62507d843f811c6c0e6f0daa9b63015baf5c",
+      "old/libchoice.so": "7cda722a354442eff872fdd0ba02d5664434c59c51d3189ed46f343250850107",
+      "new/libchoice.so": "a4e84117dd8601a3107fda1e91fabba67cc5e413762321957d055002ed7385c4",
+      "old/other.so": "a4e84117dd8601a3107fda1e91fabba67cc5e413762321957d055002ed7385c4"
+    },
+    "guest": [
+      {
+        "file": "before",
+        "now": false,
+        "exit": 0,
+        "object_word": 1082380288,
+        "provider_value": 11,
+        "stdout": "00d083400b000000"
+      },
+      {
+        "file": "before",
+        "now": true,
+        "exit": 0,
+        "object_word": 1082380288,
+        "provider_value": 11,
+        "stdout": "00d083400b000000"
+      },
+      {
+        "file": "after",
+        "now": false,
+        "exit": 0,
+        "object_word": 1082380544,
+        "provider_value": 22,
+        "stdout": "00d1834016000000"
+      },
+      {
+        "file": "after",
+        "now": true,
+        "exit": 0,
+        "object_word": 1082380544,
+        "provider_value": 22,
+        "stdout": "00d1834016000000"
+      },
+      {
+        "file": "needed",
+        "now": false,
+        "exit": 0,
+        "object_word": 1082380544,
+        "provider_value": 22,
+        "stdout": "00d1834016000000"
+      },
+      {
+        "file": "needed",
+        "now": true,
+        "exit": 0,
+        "object_word": 1082380544,
+        "provider_value": 22,
+        "stdout": "00d1834016000000"
+      },
+      {
+        "file": "same-provider",
+        "now": false,
+        "exit": 0,
+        "object_word": 1082380288,
+        "provider_value": 11,
+        "stdout": "00d083400b000000"
+      },
+      {
+        "file": "same-provider",
+        "now": true,
+        "exit": 0,
+        "object_word": 1082380288,
+        "provider_value": 11,
+        "stdout": "00d083400b000000"
+      }
+    ],
+    "initial_observer": [
+      {
+        "target": "after",
+        "exit": 0,
+        "stdout": "before=Except.ok [(11, 6, some { data := #[0, 0, 0, 0] }, 4, none), (4, 6, some { data := #[0, 0, 0, 0] }, 4, none)]\nafter=Except.ok [(11, 6, some { data := #[0, 0, 0, 0] }, 4, none), (4, 6, some { data := #[0, 0, 0, 0] }, 4, none)]\nretained=Except.ok ()\n"
+      },
+      {
+        "target": "needed",
+        "exit": 0,
+        "stdout": "before=Except.ok [(11, 6, some { data := #[0, 0, 0, 0] }, 4, none), (4, 6, some { data := #[0, 0, 0, 0] }, 4, none)]\nafter=Except.ok [(11, 6, some { data := #[0, 0, 0, 0] }, 4, none), (4, 6, some { data := #[0, 0, 0, 0] }, 4, none)]\nretained=Except.ok ()\n"
+      },
+      {
+        "target": "same-provider",
+        "exit": 0,
+        "stdout": "before=Except.ok [(11, 6, some { data := #[0, 0, 0, 0] }, 4, none), (4, 6, some { data := #[0, 0, 0, 0] }, 4, none)]\nafter=Except.ok [(11, 6, some { data := #[0, 0, 0, 0] }, 4, none), (4, 6, some { data := #[0, 0, 0, 0] }, 4, none)]\nretained=Except.ok ()\n"
+      }
+    ],
+    "provider_lists": [
+      {
+        "file": "before",
+        "exit": 0,
+        "stdout": "\tlinux-gate.so.1 (0x40801000)\n\tlibchoice.so => $WORK/old/libchoice.so (0x4080a000)\n"
+      },
+      {
+        "file": "after",
+        "exit": 0,
+        "stdout": "\tlinux-gate.so.1 (0x40801000)\n\tlibchoice.so => $WORK/new/libchoice.so (0x4080a000)\n"
+      },
+      {
+        "file": "needed",
+        "exit": 0,
+        "stdout": "\tlinux-gate.so.1 (0x40801000)\n\tother.so => $WORK/old/other.so (0x4080a000)\n"
+      },
+      {
+        "file": "same-provider",
+        "exit": 0,
+        "stdout": "\tlinux-gate.so.1 (0x40801000)\n\tlibchoice.so => $WORK/old/libchoice.so (0x4080a000)\n"
+      }
+    ]
+  },
+  "candidate": {
+    "source": "4c55badcd387c3afeefef45358c46fbeb515dc80",
+    "executable_sha256": "6a9e1d85388b3b0b9f088b27f2d446cd74c2a1b9ed6648c6f3a4eede90c3b66d",
+    "fixtures": {
+      "before": "ea7075239c9910ccacb42cf67a4c62507d843f811c6c0e6f0daa9b63015baf5c",
+      "after": "2e9ae7291d3742994233359f4bf430624297fd2b298509303ce37c2bfb767e6d",
+      "needed": "b15e3243466548f328923a8634a9452a9d9453d5895e3d8b256ad421bbd0dc15",
+      "same-provider": "ea7075239c9910ccacb42cf67a4c62507d843f811c6c0e6f0daa9b63015baf5c",
+      "old/libchoice.so": "7cda722a354442eff872fdd0ba02d5664434c59c51d3189ed46f343250850107",
+      "new/libchoice.so": "a4e84117dd8601a3107fda1e91fabba67cc5e413762321957d055002ed7385c4",
+      "old/other.so": "a4e84117dd8601a3107fda1e91fabba67cc5e413762321957d055002ed7385c4"
+    },
+    "guest": [
+      {
+        "file": "before",
+        "now": false,
+        "exit": 0,
+        "object_word": 1082380288,
+        "provider_value": 11,
+        "stdout": "00d083400b000000"
+      },
+      {
+        "file": "before",
+        "now": true,
+        "exit": 0,
+        "object_word": 1082380288,
+        "provider_value": 11,
+        "stdout": "00d083400b000000"
+      },
+      {
+        "file": "after",
+        "now": false,
+        "exit": 0,
+        "object_word": 1082380544,
+        "provider_value": 22,
+        "stdout": "00d1834016000000"
+      },
+      {
+        "file": "after",
+        "now": true,
+        "exit": 0,
+        "object_word": 1082380544,
+        "provider_value": 22,
+        "stdout": "00d1834016000000"
+      },
+      {
+        "file": "needed",
+        "now": false,
+        "exit": 0,
+        "object_word": 1082380544,
+        "provider_value": 22,
+        "stdout": "00d1834016000000"
+      },
+      {
+        "file": "needed",
+        "now": true,
+        "exit": 0,
+        "object_word": 1082380544,
+        "provider_value": 22,
+        "stdout": "00d1834016000000"
+      },
+      {
+        "file": "same-provider",
+        "now": false,
+        "exit": 0,
+        "object_word": 1082380288,
+        "provider_value": 11,
+        "stdout": "00d083400b000000"
+      },
+      {
+        "file": "same-provider",
+        "now": true,
+        "exit": 0,
+        "object_word": 1082380288,
+        "provider_value": 11,
+        "stdout": "00d083400b000000"
+      }
+    ],
+    "initial_observer": [
+      {
+        "target": "after",
+        "exit": 0,
+        "stdout": "before=Except.ok [(11, 6, some { data := #[0, 0, 0, 0] }, 4, none), (4, 6, some { data := #[0, 0, 0, 0] }, 4, none)]\nafter=Except.ok [(11, 6, some { data := #[0, 0, 0, 0] }, 4, none), (4, 6, some { data := #[0, 0, 0, 0] }, 4, none)]\nretained=Except.ok ()\n"
+      },
+      {
+        "target": "needed",
+        "exit": 0,
+        "stdout": "before=Except.ok [(11, 6, some { data := #[0, 0, 0, 0] }, 4, none), (4, 6, some { data := #[0, 0, 0, 0] }, 4, none)]\nafter=Except.ok [(11, 6, some { data := #[0, 0, 0, 0] }, 4, none), (4, 6, some { data := #[0, 0, 0, 0] }, 4, none)]\nretained=Except.ok ()\n"
+      },
+      {
+        "target": "same-provider",
+        "exit": 0,
+        "stdout": "before=Except.ok [(11, 6, some { data := #[0, 0, 0, 0] }, 4, none), (4, 6, some { data := #[0, 0, 0, 0] }, 4, none)]\nafter=Except.ok [(11, 6, some { data := #[0, 0, 0, 0] }, 4, none), (4, 6, some { data := #[0, 0, 0, 0] }, 4, none)]\nretained=Except.ok ()\n"
+      }
+    ],
+    "provider_lists": [
+      {
+        "file": "before",
+        "exit": 0,
+        "stdout": "\tlinux-gate.so.1 (0x40801000)\n\tlibchoice.so => $WORK/old/libchoice.so (0x4080a000)\n"
+      },
+      {
+        "file": "after",
+        "exit": 0,
+        "stdout": "\tlinux-gate.so.1 (0x40801000)\n\tlibchoice.so => $WORK/new/libchoice.so (0x4080a000)\n"
+      },
+      {
+        "file": "needed",
+        "exit": 0,
+        "stdout": "\tlinux-gate.so.1 (0x40801000)\n\tother.so => $WORK/old/other.so (0x4080a000)\n"
+      },
+      {
+        "file": "same-provider",
+        "exit": 0,
+        "stdout": "\tlinux-gate.so.1 (0x40801000)\n\tlibchoice.so => $WORK/old/libchoice.so (0x4080a000)\n"
+      }
+    ]
+  }
+}

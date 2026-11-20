@@ -1,0 +1,25 @@
+{
+  "observer_source_commit": "4c55badcd387c3afeefef45358c46fbeb515dc80",
+  "sha256": {
+    "observer_source": "856c4df8de4833e0513f5cd195c9f0ed2fbcd7986715849f2f794be4268ea11b",
+    "observer_artifact": "645e663a1998f5c1e1fe149fc334097dfe62ab490fa25718103b2cd2da7a96d8",
+    "qemu": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483",
+    "assembler": "775c4482ec65f242e8c5e38f69cb6f134926054e94a9691aa2a214bbaef5a4e3",
+    "linker": "2561e767483ede30571b33fbd04ce1f2aff05bd727da14edebd4cc9044a466d2",
+    "readelf": "88ba94af62df0f670efe761a64f073d1de1bb67da3851b0e50849a7162093335",
+    "loader": "2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc"
+  },
+  "production_edited": false,
+  "new_kernel_proof": false,
+  "build_binding_audit": "Observer used existing compiled candidate artifacts; this review claims finite executions, not a new complete compiler ancestry audit.",
+  "incidents": [
+    {
+      "attempt": "first",
+      "result": "Assembler could not find libbfd before tools library path was supplied; no produced fixture or semantic conclusion."
+    },
+    {
+      "attempt": "third",
+      "result": "Longer same-provider RUNPATH control refused by eed: path growth requires only the null dynamic symbol. Final identity control keeps original text; no broad source-usefulness claim."
+    }
+  ]
+}
