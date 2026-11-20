@@ -1,0 +1,20 @@
+{
+  "source": "5dfb78bf446ad9af39fbd4bf287079a4358551de",
+  "binary": "994dbd18289414d727358fc4f0a424856b73848888d55f6941d02ffa358ea7c0",
+  "request": "libc.so.6",
+  "driver": "24cb84b74441e09f0c0d717b45fcc287f647a67acbaa86d0dc414700269ee64f",
+  "positive": {
+    "input": "542314488f43901342c49281f2381297cf829ed63296c0653f24141811100423",
+    "out": "d699e1d1a3dc9158325f71d6dd336e6798e4d0261a50238bcb05a6f24a9f8c76",
+    "index": 1508,
+    "sourceLog": "'Patchelf.Elf.ClassView.StoredRunpath.source_common' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the public split path and retained-name effect at stored index 1508\n"
+  },
+  "negative": {
+    "input": "8626b4388250ca9b2eee0bc69b35c92071bd1b0a03cd5399de06b379a0b9e6c7",
+    "sourceStatus": 1,
+    "commandStatus": 1,
+    "sourceDiagnostic": "'Patchelf.Elf.ClassView.StoredRunpath.source_common' depends on axioms: [propext, Classical.choice, Quot.sound]\nuncaught exception: original source fails stored qualification\n",
+    "commandDiagnostic": "patchelf: cannot find section '.dynstr'\n",
+    "destinationBeforeAfter": "17f5ea6cd8d0a2dc08a8c28902d29a3379367c3e8a313cb34310f5fce50933db"
+  }
+}

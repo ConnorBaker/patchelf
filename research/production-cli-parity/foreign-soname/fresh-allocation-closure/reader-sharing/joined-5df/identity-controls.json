@@ -1,0 +1,34 @@
+[
+  {
+    "case": "identity",
+    "text": "libz.so.1",
+    "source": "3be252240c726af7af9a54e385e660c6302e0d31610231340fa0da118efa252b",
+    "code": 0,
+    "stdout": "source proves identical output",
+    "stderr": ""
+  },
+  {
+    "case": "from-empty",
+    "text": "",
+    "source": "8f51fcb02ecf4cd0701b3c5a91ed5299838c579919d8ac7f23e2e368c7efa8be",
+    "code": 0,
+    "stdout": "source proves identical output",
+    "stderr": ""
+  },
+  {
+    "case": "from-absent",
+    "text": "",
+    "source": "322d84b6f7f23dc7aa1928027f7178c137922bb284ef2af41b2b51ff8f47cc88",
+    "code": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: roles do not already select the requested present SONAME"
+  },
+  {
+    "case": "duplicate",
+    "text": "libz.so.1",
+    "source": "057dd5eb9e35b38c717f06c173086cc05484b079cb9bf1e4a4c4e041b9dfee8e",
+    "code": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: roles do not already select the requested present SONAME"
+  }
+]

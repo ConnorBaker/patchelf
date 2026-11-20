@@ -10,6 +10,7 @@ import subprocess
 p = argparse.ArgumentParser()
 for key in ('library','candidate','upstream','assembler','linker','qemu','loader','glibc','tool-libs','work'):
     p.add_argument('--'+key,required=True,type=Path)
+p.add_argument("--stored-only", action="store_true")
 a = p.parse_args()
 a.work.mkdir()
 sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
@@ -31,6 +32,11 @@ cases = [
     ('remove-utf8',prepared,[b'--remove-needed',utf8],[ff],True,b'libz.so.1'),
     ('counted',a.library,[b'--add-needed',b'@'+bytes(body)],[ff],True,b'libz.so.1'),
     ('compound',a.library,[b'--set-soname',fe,b'--add-needed',ff],[ff],True,fe)]
+if a.stored_only:
+    cases = [
+        ('stored-add',prepared,[b'--add-needed',ff],[ff,utf8],True,b'libz.so.1'),
+        ('stored-swap',prepared,[b'--remove-needed',ff,b'--add-needed',ff],[ff,utf8],True,b'libz.so.1'),
+        ('stored-two',prepared,[b'--add-needed',ff,b'--add-needed',utf8],[ff,utf8],True,b'libz.so.1')]
 records = []
 for label,src,args,providers,success,name in cases:
     source_hash = sha(src)
