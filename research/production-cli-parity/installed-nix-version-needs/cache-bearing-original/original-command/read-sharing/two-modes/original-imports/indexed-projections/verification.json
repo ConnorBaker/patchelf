@@ -1,0 +1,43 @@
+{
+  "product": "f8fa943310f877a8752c96dbe7a520b27d9ce32e",
+  "source_baseline": "d161e1436963cf14351896870df38299cc446fa3",
+  "sdk": "Lean 4.29.1 AArch64",
+  "modules": 371,
+  "directProjectBindings": 772,
+  "changedSources": [
+    "CrossVersionSections",
+    "ErasedVersionSections",
+    "FinalVersions",
+    "LinkedVersionSpans"
+  ],
+  "affected": [
+    "CacheModeActions",
+    "CacheModeChoose",
+    "CacheModeCommand",
+    "CacheModeGuards",
+    "CacheModePlan",
+    "CacheModeQualified",
+    "CacheModeSinglePass",
+    "CacheModeStage",
+    "CacheModeUseful",
+    "CacheModeWitness",
+    "CrossVersionSections",
+    "ErasedVersionSections",
+    "FinalVersions",
+    "FitPlanSource",
+    "LinkedVersionSpans",
+    "VersionCheck",
+    "VersionEnrollment"
+  ],
+  "unchangedSourceAndOlean": 354,
+  "unchangedDonorModules": 123,
+  "kernel": [
+    "CacheModeUseful",
+    "CacheModeWitness"
+  ],
+  "kernelExit": 0,
+  "changedGraph": false,
+  "controls": "8 matched values/errors for each of demands and spans, plus shifted origin, 33 byte provider, numeric linked owner",
+  "nonTailControl": "provisional variant failed ordinary interpreter stack; documented in checks",
+  "publicCoverage": "originalSet.isOk \u21d2 ordinary publication, f8 product; candidate does not prove same public applicability on all inputs"
+}

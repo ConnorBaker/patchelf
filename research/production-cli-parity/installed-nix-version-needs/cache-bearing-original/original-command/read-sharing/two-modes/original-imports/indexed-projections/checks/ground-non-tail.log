@@ -1,0 +1,15 @@
+sections=65535 selected=65493
+deep recursion was detected at 'interpreter' (potential solution: increase elaboration stack size using the `lean --tstack` flag). This flag can be set in the `weakLeanArgs` field of the Lake configuration. Further details are available in the Lean reference manual at https://lean-lang.org/doc/reference/4.29.1/find/?domain=Verso.Genre.Manual.section&name=lake-config-toml
+interpreter stacktrace:
+#1 _private.NonTailNames.0.NonTailRoots.namesPlan._redArg
+#2 _private.NonTailNames.0.NonTailRoots.namesPlan
+#3 NonTailRoots.rootResult._redArg
+#4 NonTailRoots.rootResult
+#5 NonTailRoots.rootResult._boxed
+#6 NonTailRoots.collectCommon._redArg
+#7 NonTailRoots.collectCommon._redArg
+#8 NonTailRoots.collectCommon._redArg
+#9 NonTailRoots.collectCommon._redArg
+[repeated interpreter frames omitted]
+Command exited with non-zero status 1
+7.70 seconds, 1529004 KiB peak RSS

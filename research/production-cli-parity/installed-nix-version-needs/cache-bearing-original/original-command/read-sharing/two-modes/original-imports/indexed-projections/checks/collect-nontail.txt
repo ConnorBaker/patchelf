@@ -1,0 +1,9 @@
+def collectCommon {f g : α → Except String β} (one : ∀ a, Except String (Common (f a) (g a))) :
+    (xs : List α) → Except String (Common (xs.mapM f) (xs.mapM g))
+  | [] => return ⟨.ok [],rfl,rfl⟩
+  | x::xs => do
+    let ⟨h,ho,hn⟩ ← one x
+    let ⟨t,to_,tn⟩ ← collectCommon one xs
+    return ⟨(do return (← h)::(← t)),by simp only [List.mapM_cons,ho,to_],
+      by simp only [List.mapM_cons,hn,tn]⟩
+

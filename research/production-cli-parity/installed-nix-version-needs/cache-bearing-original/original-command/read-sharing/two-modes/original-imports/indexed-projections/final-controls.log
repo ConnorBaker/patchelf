@@ -1,0 +1,15 @@
+[("missing-before-bad-provider", true, "no common stored index for runtime and section names"),
+  ("missing-before-bad-aux", true, "invalid version auxiliary descriptor"),
+  ("missing-before-good", true, "missing section VERNEED pool"), ("count-zero", true, "ok"),
+  ("count-zero-missing", true, "missing section VERNEED pool"),
+  ("count-zero-wrong-kind", true, "invalid section VERNEED extent or pool"),
+  ("count-zero-pool-outside", true, "invalid section VERNEED extent or pool"), ("one-parent-success", true, "ok")]
+missing-before-bad-provider | demands=no common stored index for runtime and section names | spans=missing section VERNEED pool
+missing-before-bad-aux | demands=invalid version auxiliary descriptor | spans=invalid version auxiliary descriptor
+missing-before-good | demands=missing section VERNEED pool | spans=missing section VERNEED pool
+count-zero | demands=ok | spans=ok
+count-zero-missing | demands=missing section VERNEED pool | spans=missing section VERNEED pool
+count-zero-wrong-kind | demands=invalid section VERNEED extent or pool | spans=invalid section VERNEED extent or pool
+count-zero-pool-outside | demands=invalid section VERNEED extent or pool | spans=cache compaction changes the linked version string pool
+one-parent-success | demands=ok | spans=ok
+separate linked pool: equal ordered demands; [[[{ pos := 32, len := 1 }, { pos := 32, len := 1 }]]] vs [[[{ pos := 33, len := 1 }, { pos := 33, len := 1 }]]]
