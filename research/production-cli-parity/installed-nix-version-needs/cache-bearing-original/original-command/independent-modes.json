@@ -1,0 +1,26 @@
+{
+  "product": "d08b074f4215fade2aac7170cfb4334980a8b6e3",
+  "executableSha256": "892e8a4672c21fc27e049203328926bb3134aa04416a983b805d928ac444fcc7",
+  "command": "[--force-rpath] --set-rpath <literal request> --output <fresh file> <original>",
+  "dynamicObservation": "GNU readelf 2.42 -W -d reported exactly one path entry with the indicated mode and byte-for-byte request on all four outputs.",
+  "symbolObservation": "Run the existing section-linked symbol-rows.py compare on each source/output pair; all source symbol names and the defined section-index transport held.",
+  "cases": [
+    {
+      "fixture": "cli",
+      "source": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "request": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32",
+      "defaultRunpath": "ec09cdeb33e65a1e9f7adc02a499fd29cdccd8d9167d9d077f772a66d799a375",
+      "forcedRpath": "e7ebbbc0c46167f1c5ad1ae04d55eb006973c1b941ee9fbceeab94d2b2438293",
+      "sectionDynamicSymbolsCompared": 2713
+    },
+    {
+      "fixture": "lib",
+      "source": "36a0ece641ac6dbead2adb0c67937d71c3778aa5bfc2dc74d51f310f6906b7ff",
+      "request": "80a2e3a0e3685f3c699302260f7baf87d91af574e8dbb4cea106c4b699dd7374",
+      "defaultRunpath": "d18f4755e33ffc106381a874f0403168fd4b5cd74dd898a076c306aa6f7e6000",
+      "forcedRpath": "c19fc4a5ed487939b88b968794f7cf3121106b0484eddba1aeb53e487c8e5df3",
+      "sectionDynamicSymbolsCompared": 4550
+    }
+  ],
+  "proofBoundary": "f2134dcb certifies the fitting forced command on f8. This second native executable exercises both actual command modes and is a finite comparison."
+}
