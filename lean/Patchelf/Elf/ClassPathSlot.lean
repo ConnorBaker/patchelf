@@ -172,11 +172,14 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
       need (syms.link == ds && syms.addr == value && (← v.backing input value syms.file.len) == syms.file)
         "runtime symbol owner differs"
     need (code != 0x6ffffffe && (!verdefTag code || defs.isSome)) "version-table observers require allocating writer"
+  let mut sharedString := false
   for j in [:count] do
     if j != i then
       let code := row j .tag
       if code == 1 || code == 14 || code == 15 || code == 29 then
-        writable ← clearance writable (!hits (row j .value)) "shared dynamic string"
+        let shared := hits (row j .value)
+        sharedString := sharedString || (!alternatives && shared)
+        writable := writable && !shared
       else
         need (knownPathConsumerFor machine (DynTag.decodeU64 code.toUInt64) ||
           (verdefTag code && defs.isSome && j < active.size)) "unknown dynamic consumer"
@@ -193,7 +196,15 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
   writable ← clearance writable (!window.overlaps v.ehdr && !window.overlaps v.sht &&
     !window.overlaps v.pht && v.exclusive window (some pool)) "path overlaps retained data"
   let ordinary := if writable then rewritePathRange input window.pos (window.pos+old.size) text else input
-  let (out,pos) ← if alternatives then do
+  let (out,pos) ← if sharedString then do
+    -- A live physical row still names the old pool bytes. Keep its index and
+    -- bytes while the search-path row names the new spelling at the pool end.
+    let .ok out := (do
+      let out ← insertDynamicString input text tag false none page true true none true
+      retainedPathStorage v (← view out) input out
+      pure out) | throw "shared dynamic string"
+    pure (out,pool.file.pos+strings.size)
+  else if alternatives then do
     -- The write support is the old path window. Compare the planned bytes
     -- only where an elected source addend actually reads that window.
     let (_,tables) ← observeRelocationSites input fun _ _ _ sites => sites

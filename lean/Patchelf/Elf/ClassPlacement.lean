@@ -486,18 +486,21 @@ def replacedStrings (refs : Array (Nat × ByteArray)) (tag : Nat) (old : Option 
     follow their owning section. An interpreter may share this allocation. -/
 def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prepend : Bool)
     (interpreter : Option ByteArray) (pageSize : Nat) (keepOld : Bool) (replacePath : Bool := false)
-    (fitted : Option Nat := none) : Except String ByteArray := do
+    (fitted : Option Nat := none) (extendPool : Bool := false) : Except String ByteArray := do
   let v ← view input
   let f := v.format
   let dyn ← v.section input ".dynamic"
   let pool ← v.section input ".dynstr"
   let ds ← uniqueIndex v.sections (· == pool) "dynamic string pool"
   let refs ← v.dynamicStrings input
+  if extendPool then
+    need (replacePath && (tag == 15 || tag == 29) && !text.isEmpty && interpreter.isNone && fitted.isNone)
+      "in-place pool extension requires an existing path"
   if fitted.isSome then
     need (replacePath && !f.wide && !f.msb && f.field input f.header 0 .machine == 3 &&
       interpreter.isNone) "fitted pool replacement requires an i386 path"
   if replacePath then
-    need (!prepend && (fitted.isSome || appendedPath refs tag text)) "allocating replacement requires an appended path component"
+    need (!prepend && (extendPool || fitted.isSome || appendedPath refs tag text)) "allocating replacement requires an appended path component"
   else if tag != 1 then
     need (!refs.any (fun (key,_) => key == 15 || key == 29)) "search path already present"
   need (!(v.section input ".note.nixos.ldcache").isOk) "cached input requires cache invalidation"
@@ -558,8 +561,18 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
         cursor := pos+payload.size
         interpPh := some pi
   let align := max 1 (f.field input f.sectionTable (v.shBase ds) .alignment)
-  let pos := Layout.roundUp cursor align
-  let addr := virt+pos-cut
+  let pos := if extendPool then pool.file.pos else Layout.roundUp cursor align
+  let addr := if extendPool then pool.addr else virt+pos-cut
+  if extendPool then
+    let tail : Span := ⟨pos+pool.file.len,text.size+1⟩
+    let va : Span := ⟨addr+pool.file.len,tail.len⟩
+    need (tail.pos+tail.len ≤ cut && tail.within input.size && v.exclusive tail &&
+      ![v.ehdr,v.pht,v.sht].any (·.overlaps tail) && (tail.bytes input).data.all (· == 0) &&
+      !va.overlaps ⟨f.field input f.header 0 .entry,1⟩ &&
+      !(v.sections.zipIdx.any fun (s,i) => va.overlaps ⟨s.addr,s.file.len⟩ &&
+        f.field input f.sectionTable (v.shBase i) .flags &&& 2 != 0) &&
+      (v.segments.zipIdx.all fun (s,i) => i == load || !s.file.overlaps tail) &&
+      (← v.backing input va.pos va.len) == tail) "string pool has no vacant mapped tail"
   let strings := pool.file.bytes input
   let (pathIndex,payload) ← match fitted with
     | none => pure (pool.file.len,strings ++ text.push 0)
@@ -572,7 +585,7 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   let newEnd := pos+payload.size
   let extra := newEnd-cut
   let area : Span := ⟨cut,extra⟩
-  let virtualArea : Span := ⟨virt,extra⟩
+  let virtualArea : Span := if extendPool then ⟨addr+pool.file.len,text.size+1⟩ else ⟨virt,extra⟩
   need (virt+extra ≤ 256^f.word) "extended LOAD exceeds ELF address space"
   let page := max 1 pageSize
   let (advance,patched) ← makeRoom v input target area page
