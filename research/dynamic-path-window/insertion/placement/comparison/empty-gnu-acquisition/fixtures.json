@@ -1,0 +1,74 @@
+[
+  {
+    "case": "boundary",
+    "source_sha256": "751a888bc97111bf78c408076c2617df151f91e4c7eca129df75cc3b4687f7e4",
+    "size": 73756,
+    "gnu_offset": 73728,
+    "gnu_address": 204800,
+    "declared_backing": 28,
+    "table_end": 73756,
+    "neighbor": "",
+    "bucket": 0,
+    "bloom": 0
+  },
+  {
+    "case": "neighbor-zero",
+    "source_sha256": "edd5f0c8169f476e6701146d3b11f16f2fd15ade2b68e46de56883850886c66d",
+    "size": 73796,
+    "gnu_offset": 73728,
+    "gnu_address": 204800,
+    "declared_backing": 28,
+    "table_end": 73756,
+    "neighbor": "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "bucket": 0,
+    "bloom": 0
+  },
+  {
+    "case": "neighbor-marker",
+    "source_sha256": "3869f7c771fff05b497e6637db3c8c5b239bc91219cd108b764dd20473fce4e7",
+    "size": 73796,
+    "gnu_offset": 73728,
+    "gnu_address": 204800,
+    "declared_backing": 28,
+    "table_end": 73756,
+    "neighbor": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+    "bucket": 0,
+    "bloom": 0
+  },
+  {
+    "case": "wide-marker",
+    "source_sha256": "b9a5c75a7a22166c6e7ee1a2711b45066effd8976c4768ab1ef9a2bb628fae67",
+    "size": 73796,
+    "gnu_offset": 73728,
+    "gnu_address": 204800,
+    "declared_backing": 68,
+    "table_end": 73756,
+    "neighbor": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+    "bucket": 0,
+    "bloom": 0
+  },
+  {
+    "case": "nonzero-bucket",
+    "source_sha256": "88f05b67387bc1c9731a519e0701510c76d18b19afdcec294254f0cc2af22d14",
+    "size": 73796,
+    "gnu_offset": 73728,
+    "gnu_address": 204800,
+    "declared_backing": 28,
+    "table_end": 73756,
+    "neighbor": "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "bucket": 1,
+    "bloom": 0
+  },
+  {
+    "case": "nonzero-bloom",
+    "source_sha256": "8f36c4e79fb631fe6c37bc7d8d67bf12245da3ac5aac46449c36ef3331e510dc",
+    "size": 73756,
+    "gnu_offset": 73728,
+    "gnu_address": 204800,
+    "declared_backing": 28,
+    "table_end": 73756,
+    "neighbor": "",
+    "bucket": 0,
+    "bloom": 18446744073709551615
+  }
+]
