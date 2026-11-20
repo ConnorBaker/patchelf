@@ -1,0 +1,176 @@
+[
+  {
+    "arch": "armhf",
+    "additions": [
+      "libz-probe.so",
+      "libz-probe.so"
+    ],
+    "rc": 0,
+    "error": "",
+    "destination_unchanged": false,
+    "actual": [
+      "libz-probe.so",
+      "libc.so.6",
+      "ld-linux-armhf.so.3"
+    ],
+    "expected": [
+      "libz-probe.so",
+      "libc.so.6",
+      "ld-linux-armhf.so.3"
+    ],
+    "guest": 0,
+    "without_provider": [
+      [
+        "libz-probe.so",
+        21
+      ]
+    ]
+  },
+  {
+    "arch": "armhf",
+    "additions": [
+      "libz-probe.so",
+      "liba-probe.so",
+      "libz-probe.so"
+    ],
+    "rc": 0,
+    "error": "",
+    "destination_unchanged": false,
+    "actual": [
+      "liba-probe.so",
+      "libz-probe.so",
+      "libc.so.6",
+      "ld-linux-armhf.so.3"
+    ],
+    "expected": [
+      "liba-probe.so",
+      "libz-probe.so",
+      "libc.so.6",
+      "ld-linux-armhf.so.3"
+    ],
+    "guest": 0,
+    "without_provider": [
+      [
+        "liba-probe.so",
+        21
+      ],
+      [
+        "libz-probe.so",
+        21
+      ]
+    ]
+  },
+  {
+    "arch": "armhf",
+    "additions": [
+      "libc.so.6",
+      "liba-probe.so"
+    ],
+    "rc": 0,
+    "error": "",
+    "destination_unchanged": false,
+    "actual": [
+      "liba-probe.so",
+      "libc.so.6",
+      "libc.so.6",
+      "ld-linux-armhf.so.3"
+    ],
+    "expected": [
+      "liba-probe.so",
+      "libc.so.6",
+      "libc.so.6",
+      "ld-linux-armhf.so.3"
+    ],
+    "guest": 0,
+    "without_provider": [
+      [
+        "liba-probe.so",
+        21
+      ]
+    ]
+  },
+  {
+    "arch": "s390x",
+    "additions": [
+      "libz-probe.so",
+      "libz-probe.so"
+    ],
+    "rc": 0,
+    "error": "",
+    "destination_unchanged": false,
+    "actual": [
+      "libz-probe.so",
+      "libc.so.6"
+    ],
+    "expected": [
+      "libz-probe.so",
+      "libc.so.6"
+    ],
+    "guest": 0,
+    "without_provider": [
+      [
+        "libz-probe.so",
+        127
+      ]
+    ]
+  },
+  {
+    "arch": "s390x",
+    "additions": [
+      "libz-probe.so",
+      "liba-probe.so",
+      "libz-probe.so"
+    ],
+    "rc": 0,
+    "error": "",
+    "destination_unchanged": false,
+    "actual": [
+      "liba-probe.so",
+      "libz-probe.so",
+      "libc.so.6"
+    ],
+    "expected": [
+      "liba-probe.so",
+      "libz-probe.so",
+      "libc.so.6"
+    ],
+    "guest": 0,
+    "without_provider": [
+      [
+        "liba-probe.so",
+        127
+      ],
+      [
+        "libz-probe.so",
+        127
+      ]
+    ]
+  },
+  {
+    "arch": "s390x",
+    "additions": [
+      "libc.so.6",
+      "liba-probe.so"
+    ],
+    "rc": 0,
+    "error": "",
+    "destination_unchanged": false,
+    "actual": [
+      "liba-probe.so",
+      "libc.so.6",
+      "libc.so.6"
+    ],
+    "expected": [
+      "liba-probe.so",
+      "libc.so.6",
+      "libc.so.6"
+    ],
+    "guest": 0,
+    "without_provider": [
+      [
+        "liba-probe.so",
+        127
+      ]
+    ]
+  }
+]
