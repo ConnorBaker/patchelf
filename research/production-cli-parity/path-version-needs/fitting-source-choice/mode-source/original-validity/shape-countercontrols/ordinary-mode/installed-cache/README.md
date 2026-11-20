@@ -1,0 +1,17 @@
+# Repeating the installed Nix RUNPATH with a declared cache
+
+The certified acf1bb01 flag interpreter, the frozen f676598b executable and the pinned upstream C++ executable agreed on all nine ordinary commands. Every command returned zero with empty stdout and stderr, preserved its input, overwrote the sentinel destination and kept the destination's 0600 permissions.
+
+| Request on the same cached RUNPATH input | Emitted bytes | Cache and scanner |
+|---|---|---|
+| Same spelling and RUNPATH | Exact input, 3f5d7fd7 | All named cache bytes, all PT_NOTE payloads and all eleven queried original store references retained |
+| Same spelling, force RPATH | Exactly byte 4047296 changed from 29 to 15, output 3009e92f | Same cache and eleven references |
+| Replace one component with `$ORIGIN/providers`, keep RUNPATH | Output ec09cdeb, first difference at 56 | Named note removed, mapped note collection changed; all 1,400 former cache bytes zero; only the old libnixstore reference disappears |
+
+The original 8,456,969-byte cached input was produced directly by upstream `--build-resolution-cache` from the installed Nix executable (099b6b11). A repeat build yielded the exact digest 3f5d7fd7. The installed source itself has no named cache. A bounded search of 47 regular files from the active Nix profile, the Nix packages and the selected glibc library directory examined 31 ELF64 section name tables and found no preinstalled named cache. This is a tested cached version of a real installed Nix executable.
+
+Each distinct output also ran the offline Nix store query and returned the same JSON. Loader diagnostics show the first two requests use libnixstore at its original store pathname. After the replacement, the loader opens the provided symlink through the emitted executable's `$ORIGIN/providers` directory. The test executes separate 0755 copies of the resulting bytes so the command's observed destination permissions remain recorded separately. An initial harness check mishandled the newline in Nix JSON; a subsequent trial reused an executable path still open by a child. The successful runs use independent per-case paths.
+
+The cache starts at file offset 8323072. Full named and program-note bytes and the actual Nix scanner's inputs and outputs for every operation are recorded in `observations.json.gz`. All three tool results are compared on full bytes in `outcomes.json`; `guest.json` records the loaded client and `bounded.json` the targeted installed-file census. Changing only the mode is useful here because it tests the real write without changing any search directory. The changed-spelling control independently exercises cache invalidation.
+
+To replay, generate the source using the pinned C++ `--build-resolution-cache --output CACHE INSTALLED_NIX`. Invoke `python3 replay.py --source CACHE --replacement replacement.txt --cpp CPP --native F676 --lean LEAN --imports ACF1_IMPORTS --scanner NIX_SCAN --out NEW_DIR`. The script runs all nine argv combinations unless tool names are explicitly selected with `--tools`. The source check requires the exact cached input. The upstream executable SHA-256 is 48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261 and the f676 executable digest is cd7565f146093c94f8ad8b367ead981c986d92c2c66578d9ef9b862756267c04. The acf1 Flags source/compiled interpreter hashes are e8deb2a0/6e869630. The lower-law witness on 3009e92f is a separate already-RPATH theorem experiment; the original of every command in this packet is RUNPATH.
