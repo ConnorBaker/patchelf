@@ -164,5 +164,22 @@
     "branchesRemovedAndReachable": 28,
     "localBranchesAfterSweep": 49,
     "sharedVolumeAvailableAt1910UTC": 776883585024
+  },
+  "looseFileAndHistoricalDirectorySweep": {
+    "receipt": "/home/connorbaker/.cache/patchelf-research/retired-experiments/loose-Fxtfdw2Y/SHA256SUMS",
+    "receiptSHA256": "c6a424c7aa834be4cb1991689dbadc1e32f74446cb230ba4bc6a70c764aa1d6d",
+    "independentlyChecked": {
+      "physicallyAbsentFilesOrEmptyParents": 450,
+      "physicallyAbsentCataloguedWholeDirectories": 139,
+      "protectedOriginalCallerPathsAndSHA256": 94
+    },
+    "netFileBytesAfterReceipt": 478482432,
+    "directoryBytesAttributed": 0,
+    "reason": "Concurrent unrelated /tmp changes interrupted a global count. Directory absence was independently verified against the prior individual source manifests.",
+    "beforeAfterPatchelfPrefixedDirectoryCounts": [
+      716,
+      575
+    ],
+    "next": "Review unique research evidence and release named build dependencies as their callers complete."
   }
 }
