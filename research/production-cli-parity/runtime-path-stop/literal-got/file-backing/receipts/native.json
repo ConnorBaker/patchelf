@@ -1,0 +1,845 @@
+{
+  "kernel": "7.0.0-1025-nvidia",
+  "libc": "glibc 2.39",
+  "machine": "aarch64",
+  "host_page": 4096,
+  "observer_sha256": "1473d264e157ce6d7e22ff67e2040e0e35b334718fa5b38d45407d2f05a79c3e",
+  "editors": {
+    "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": "/tmp/patchelf-stop-license-final-4bXsTqsm/frozen",
+    "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": "/tmp/patchelf-mapped-removal-final-x9pPht7K/frozen"
+  },
+  "originals": {
+    "match-symbols": {
+      "sha256": "bfafa2e228b8e550b1ab56ade40adec822c805bb9b1797f39b9dc2dc39912b53",
+      "loaded": {
+        "lazy": {
+          "dynamic_va": 130840,
+          "path_rows": [
+            [
+              29,
+              "2f6f6c64"
+            ]
+          ],
+          "read_marker": {
+            "call": 130840,
+            "code_va": 468,
+            "read_va": 131032,
+            "word": 130840
+          },
+          "read_root": {
+            "call": 130840,
+            "code_va": 480,
+            "read_va": 131040,
+            "word": 130840
+          }
+        },
+        "now": {
+          "dynamic_va": 130840,
+          "path_rows": [
+            [
+              29,
+              "2f6f6c64"
+            ]
+          ],
+          "read_marker": {
+            "call": 130840,
+            "code_va": 468,
+            "read_va": 131032,
+            "word": 130840
+          },
+          "read_root": {
+            "call": 130840,
+            "code_va": 480,
+            "read_va": 131040,
+            "word": 130840
+          }
+        }
+      },
+      "print_rpath": {
+        "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": {
+          "rc": 0,
+          "stdout": "2f6f6c640a",
+          "stderr": ""
+        },
+        "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": {
+          "rc": 0,
+          "stdout": "2f6f6c640a",
+          "stderr": ""
+        }
+      }
+    },
+    "match-stripped": {
+      "sha256": "984e48ccb6ceb30cdc1a289dda6d2c5e7b9073fcbe711e2d407e8d031eb18abb",
+      "loaded": {
+        "lazy": {
+          "dynamic_va": 130840,
+          "path_rows": [
+            [
+              29,
+              "2f6f6c64"
+            ]
+          ],
+          "read_marker": {
+            "call": 130840,
+            "code_va": 468,
+            "read_va": 131032,
+            "word": 130840
+          },
+          "read_root": {
+            "call": 130840,
+            "code_va": 480,
+            "read_va": 131040,
+            "word": 130840
+          }
+        },
+        "now": {
+          "dynamic_va": 130840,
+          "path_rows": [
+            [
+              29,
+              "2f6f6c64"
+            ]
+          ],
+          "read_marker": {
+            "call": 130840,
+            "code_va": 468,
+            "read_va": 131032,
+            "word": 130840
+          },
+          "read_root": {
+            "call": 130840,
+            "code_va": 480,
+            "read_va": 131040,
+            "word": 130840
+          }
+        }
+      },
+      "print_rpath": {
+        "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": {
+          "rc": 0,
+          "stdout": "2f6f6c640a",
+          "stderr": ""
+        },
+        "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": {
+          "rc": 0,
+          "stdout": "2f6f6c640a",
+          "stderr": ""
+        }
+      }
+    },
+    "adjacent-symbols": {
+      "sha256": "c99cf632e66590234bd9bb83ab35880b428735aee076b7d6a28b54aef75f723b",
+      "loaded": {
+        "lazy": {
+          "dynamic_va": 130840,
+          "path_rows": [
+            [
+              29,
+              "2f6f6c64"
+            ]
+          ],
+          "read_marker": {
+            "call": 130841,
+            "code_va": 468,
+            "read_va": 131032,
+            "word": 130841
+          },
+          "read_root": {
+            "call": 130840,
+            "code_va": 480,
+            "read_va": 131040,
+            "word": 130840
+          }
+        },
+        "now": {
+          "dynamic_va": 130840,
+          "path_rows": [
+            [
+              29,
+              "2f6f6c64"
+            ]
+          ],
+          "read_marker": {
+            "call": 130841,
+            "code_va": 468,
+            "read_va": 131032,
+            "word": 130841
+          },
+          "read_root": {
+            "call": 130840,
+            "code_va": 480,
+            "read_va": 131040,
+            "word": 130840
+          }
+        }
+      },
+      "print_rpath": {
+        "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": {
+          "rc": 0,
+          "stdout": "2f6f6c640a",
+          "stderr": ""
+        },
+        "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": {
+          "rc": 0,
+          "stdout": "2f6f6c640a",
+          "stderr": ""
+        }
+      }
+    },
+    "adjacent-stripped": {
+      "sha256": "22903bd3009ee358ed0d83b97ceea07f5a85e593016c24bb2c4291d47d5bb5bb",
+      "loaded": {
+        "lazy": {
+          "dynamic_va": 130840,
+          "path_rows": [
+            [
+              29,
+              "2f6f6c64"
+            ]
+          ],
+          "read_marker": {
+            "call": 130841,
+            "code_va": 468,
+            "read_va": 131032,
+            "word": 130841
+          },
+          "read_root": {
+            "call": 130840,
+            "code_va": 480,
+            "read_va": 131040,
+            "word": 130840
+          }
+        },
+        "now": {
+          "dynamic_va": 130840,
+          "path_rows": [
+            [
+              29,
+              "2f6f6c64"
+            ]
+          ],
+          "read_marker": {
+            "call": 130841,
+            "code_va": 468,
+            "read_va": 131032,
+            "word": 130841
+          },
+          "read_root": {
+            "call": 130840,
+            "code_va": 480,
+            "read_va": 131040,
+            "word": 130840
+          }
+        }
+      },
+      "print_rpath": {
+        "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": {
+          "rc": 0,
+          "stdout": "2f6f6c640a",
+          "stderr": ""
+        },
+        "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": {
+          "rc": 0,
+          "stdout": "2f6f6c640a",
+          "stderr": ""
+        }
+      }
+    }
+  },
+  "targets": {
+    "4096": {
+      "match-symbols": {
+        "sha256": "5b1160c9dde60bd86a74832427bad1cfa66f8163e8d205e742ec12c5fd19c8b4",
+        "loaded": {
+          "lazy": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130840,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130840
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          },
+          "now": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130840,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130840
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          }
+        },
+        "print_rpath": {
+          "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          },
+          "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          }
+        }
+      },
+      "match-stripped": {
+        "sha256": "9ca0246bc3345b740ba379fc8a44dab0ecf09a9de9957d22137d57ec95060c70",
+        "loaded": {
+          "lazy": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130840,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130840
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          },
+          "now": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130840,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130840
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          }
+        },
+        "print_rpath": {
+          "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          },
+          "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          }
+        }
+      },
+      "adjacent-symbols": {
+        "sha256": "063a75e48ed17a0bcadb3d74c000cd44880cd92c2be18fe106457a8d7f3ffe8e",
+        "loaded": {
+          "lazy": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130841,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130841
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          },
+          "now": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130841,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130841
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          }
+        },
+        "print_rpath": {
+          "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          },
+          "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          }
+        }
+      },
+      "adjacent-stripped": {
+        "sha256": "9d4bee48924ec660953531f2504314fb072e97820e43f9b98c6f5e1b6f331acd",
+        "loaded": {
+          "lazy": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130841,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130841
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          },
+          "now": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130841,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130841
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          }
+        },
+        "print_rpath": {
+          "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          },
+          "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          }
+        }
+      }
+    },
+    "16384": {
+      "match-symbols": {
+        "sha256": "5b1160c9dde60bd86a74832427bad1cfa66f8163e8d205e742ec12c5fd19c8b4",
+        "loaded": {
+          "lazy": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130840,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130840
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          },
+          "now": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130840,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130840
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          }
+        },
+        "print_rpath": {
+          "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          },
+          "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          }
+        }
+      },
+      "match-stripped": {
+        "sha256": "9ca0246bc3345b740ba379fc8a44dab0ecf09a9de9957d22137d57ec95060c70",
+        "loaded": {
+          "lazy": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130840,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130840
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          },
+          "now": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130840,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130840
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          }
+        },
+        "print_rpath": {
+          "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          },
+          "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          }
+        }
+      },
+      "adjacent-symbols": {
+        "sha256": "063a75e48ed17a0bcadb3d74c000cd44880cd92c2be18fe106457a8d7f3ffe8e",
+        "loaded": {
+          "lazy": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130841,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130841
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          },
+          "now": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130841,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130841
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          }
+        },
+        "print_rpath": {
+          "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          },
+          "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          }
+        }
+      },
+      "adjacent-stripped": {
+        "sha256": "9d4bee48924ec660953531f2504314fb072e97820e43f9b98c6f5e1b6f331acd",
+        "loaded": {
+          "lazy": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130841,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130841
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          },
+          "now": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130841,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130841
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          }
+        },
+        "print_rpath": {
+          "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          },
+          "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          }
+        }
+      }
+    },
+    "65536": {
+      "match-symbols": {
+        "sha256": "21b1818fe09c03bcc66195ee3dcc355acd03e843c16c0f15d6a2f4b67f4edb90",
+        "loaded": {
+          "lazy": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130840,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130840
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          },
+          "now": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130840,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130840
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          }
+        },
+        "print_rpath": {
+          "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          },
+          "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          }
+        }
+      },
+      "match-stripped": {
+        "sha256": "644affc1ec7e6e5f444319f820ebd27df5b53a64a414f513d24f788d8ba505cb",
+        "loaded": {
+          "lazy": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130840,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130840
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          },
+          "now": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130840,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130840
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          }
+        },
+        "print_rpath": {
+          "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          },
+          "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          }
+        }
+      },
+      "adjacent-symbols": {
+        "sha256": "85446428b2cbe1ecddbfa201190fb931dfc813b1154ad957ec2a0b09c2995b71",
+        "loaded": {
+          "lazy": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130841,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130841
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          },
+          "now": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130841,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130841
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          }
+        },
+        "print_rpath": {
+          "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          },
+          "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          }
+        }
+      },
+      "adjacent-stripped": {
+        "sha256": "6e7d3113bebaf675643c47de75565225fc1add2e3d3c87addd2bab3be1cd5e04",
+        "loaded": {
+          "lazy": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130841,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130841
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          },
+          "now": {
+            "dynamic_va": 130840,
+            "path_rows": [],
+            "read_marker": {
+              "call": 130841,
+              "code_va": 468,
+              "read_va": 131032,
+              "word": 130841
+            },
+            "read_root": {
+              "call": 130840,
+              "code_va": 480,
+              "read_va": 131040,
+              "word": 130840
+            }
+          }
+        },
+        "print_rpath": {
+          "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          },
+          "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61": {
+            "rc": 0,
+            "stdout": "0a",
+            "stderr": ""
+          }
+        }
+      }
+    }
+  }
+}
