@@ -33,3 +33,5 @@ for label in ["REFERENCE_PATCHELF", "LEAN_PATCHELF"]:
     print(label, subprocess.check_output([exe, "--print-needed", target]).hex(),
           subprocess.run([target], capture_output=True).returncode)
 ```
+
+A complementary control changes the wrong dependency. Prepare true with upstream replacing `libc.so.6` with the genuine UTF-8 name whose bytes begin EF BF BD and end in `ibc.so.6`. Then request replacement of FF followed by `ibc.so.6` with `libc.so.6`. Both tools exit zero. Upstream leaves the EF BF BD name intact (SHA-256 `620a9f80e9713e82bbd9fbd6cd42081f7e9754f1cb15ebb4f9d3921d42f1d464`). Lean changes the EF BF BD name to libc (SHA-256 `cf973b58dd0b1fae0b2c6221029c73d2552cfd5addfa85157c7d9aba7fbb488c`). Upstream print-needed supplied both output name observations. Preserving the distinct raw operands matters even when an actual dependency is valid UTF-8.
