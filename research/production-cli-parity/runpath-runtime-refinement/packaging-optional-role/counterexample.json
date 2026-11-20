@@ -1,0 +1,34 @@
+{
+  "source": "250b05b89e9e36d90af043a7e7c4d4a1d797ddba5bb1b594ed94e0936546deb4",
+  "input_edits": {
+    "DT_JMPREL": [
+      1080,
+      1104
+    ],
+    "DT_PLTRELSZ": [
+      72,
+      48
+    ]
+  },
+  "historical413": {
+    "policy": "rehome",
+    "middle": "17264ae5e8cca3a1ddaca34ff4f57101661f53e27173ced0f5b1e511afd095a8",
+    "output": "fbc11cfd4f92df21e8a4c875ad52a80dc28d013d1355f56db225f4186f7e9af2",
+    "all_three_actual_raw_role_bytes_equal": true,
+    "role": {
+      "address": 1104,
+      "size": 48,
+      "bytes_sha256": "71bd59944de2152ef7eedce23b4ef64869d7a7cf8ce86361c5d7fe78bc8f1198"
+    }
+  },
+  "full_checker": {
+    "adjacent": "source sequence ready; watch=130944,64",
+    "jmprel": "uncaught exception: elected allocated PROGBITS watch missing or ambiguous"
+  },
+  "first_optional_candidate": {
+    "source": "104b0e478b7119ace46abc09493ee337c916d5d120d2597e7e3ac46671b298a5",
+    "failure": "uncaught exception: stored/vacant: no compatible vacant runtime string span; rehome: elected allocated PROGBITS watch missing or ambiguous",
+    "wrote_files": false
+  },
+  "scope": "First candidate actual runFor executed by thin same-IO driver. Its separate original Useful comparison had a compile failure at the historical optional-argument alias."
+}

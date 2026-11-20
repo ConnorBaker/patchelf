@@ -1,0 +1,583 @@
+{
+  "apt": {
+    "source": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+    "text": "$ORIGIN/lib",
+    "accepted": true,
+    "policy": "stored/fixed-tail",
+    "diagnostic": "",
+    "outputs": {
+      "middle": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886",
+      "removed": "c8907c4c2e382e76a6c10fd8c0da48829540adc26879c14d988e450f2ddca134"
+    },
+    "decoded": {
+      "main": {
+        "address": 4104,
+        "size": 792,
+        "digest": "f43dc9a992c3d4b6e06bb8206286b28c9e9f6592a3d6a0667804d4ca05bdb55d"
+      },
+      "plt": {
+        "address": 4896,
+        "size": 600,
+        "digest": "9c48b8bc517838e92f06651a333ab60fd8e04ac3ec7ca4e36310e06f7b537e5a"
+      }
+    }
+  },
+  "bluetooth": {
+    "source": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+    "text": "libc.so.6",
+    "accepted": true,
+    "policy": "stored/fixed-tail",
+    "diagnostic": "",
+    "outputs": {
+      "middle": "ca3599af789a557effc4517268108c7437d438ed51dd4c24ba2e44909e2a8d62",
+      "removed": "13580acc59f3c1b036e40296fec26322f5d31d579b6d50e49f551b6ffb8087d6"
+    },
+    "decoded": {
+      "main": {
+        "address": 6792,
+        "size": 504,
+        "digest": "9be834a1751fae90b4621f57fa569410c06ccce09e441dbfb7167868088be1ed"
+      },
+      "plt": {
+        "address": 7296,
+        "size": 2904,
+        "digest": "4b717fd6c667d40fc5d6897845b248096226b9562ad7d2576c2992c7132a05dd"
+      }
+    }
+  },
+  "glibc-alias-fresh": {
+    "source": "ca9b2074f072bb9e2bbeef6077e4a880c213b0fa4e1a16bcfaae943d1f420a53",
+    "text": "$ORIGIN/lib",
+    "accepted": true,
+    "policy": "compatible interior",
+    "diagnostic": "",
+    "outputs": {
+      "middle": "033724230904935689cca999625f947162a5744b72ca418b171c5aa4d0897d2c",
+      "removed": "b27ad3fcd754f14e01831dcdf94faf773c977251c5283c014586827d5bf59cf2"
+    },
+    "decoded": {
+      "main": {
+        "address": 4104,
+        "size": 792,
+        "digest": "f43dc9a992c3d4b6e06bb8206286b28c9e9f6592a3d6a0667804d4ca05bdb55d"
+      },
+      "plt": {
+        "address": 4896,
+        "size": 600,
+        "digest": "9c48b8bc517838e92f06651a333ab60fd8e04ac3ec7ca4e36310e06f7b537e5a"
+      }
+    }
+  },
+  "glibc-alias-stored": {
+    "source": "ca9b2074f072bb9e2bbeef6077e4a880c213b0fa4e1a16bcfaae943d1f420a53",
+    "text": "libc.so.6",
+    "accepted": true,
+    "policy": "stored/fixed-tail",
+    "diagnostic": "",
+    "outputs": {
+      "middle": "9f0aec46f8be672177f9e2e6bb7e5acd0dcb36388971a03ff9b955a22b30716c",
+      "removed": "e8c0e0d65ac279381627634a78f6b4afe6f08e52e5263b796ba58928dd269f9b"
+    },
+    "decoded": {
+      "main": {
+        "address": 4104,
+        "size": 792,
+        "digest": "f43dc9a992c3d4b6e06bb8206286b28c9e9f6592a3d6a0667804d4ca05bdb55d"
+      },
+      "plt": {
+        "address": 4896,
+        "size": 600,
+        "digest": "9c48b8bc517838e92f06651a333ab60fd8e04ac3ec7ca4e36310e06f7b537e5a"
+      }
+    }
+  },
+  "short-fresh": {
+    "source": "f27aab4b66335c707284acec8bdccfc59b9a8a0e90467d7c981e8023032f21c1",
+    "text": "$ORIGIN/lib",
+    "accepted": true,
+    "policy": "compatible interior",
+    "diagnostic": "",
+    "outputs": {
+      "middle": "a09f5cbf913f80e7a255a6cc83aad99906cee3b4b2606378efa3b788373ad4c0",
+      "removed": "7653e5edae8e74129d700681bec423a9f5e966e74f4586bd0e67152ccbb56d5e"
+    },
+    "decoded": {
+      "main": {
+        "address": 4104,
+        "size": 792,
+        "digest": "f43dc9a992c3d4b6e06bb8206286b28c9e9f6592a3d6a0667804d4ca05bdb55d"
+      },
+      "plt": {
+        "address": 4896,
+        "size": 600,
+        "digest": "9c48b8bc517838e92f06651a333ab60fd8e04ac3ec7ca4e36310e06f7b537e5a"
+      }
+    }
+  },
+  "short-stored": {
+    "source": "3e684aa86fe1e01f948d653fb701cd0cab125bf2f3ed9ba19676e35dc31dff76",
+    "text": "libc.so.6",
+    "accepted": true,
+    "policy": "stored/fixed-tail",
+    "diagnostic": "",
+    "outputs": {
+      "middle": "d808edbca22f95c74bbbe3aeb833691214ce19f62dd6866b95967b77cec9ec00",
+      "removed": "237a12454df817aa89a2e271b81f2b3aa80d0e27304160ded2590b005c471251"
+    },
+    "decoded": {
+      "main": {
+        "address": 4104,
+        "size": 792,
+        "digest": "f43dc9a992c3d4b6e06bb8206286b28c9e9f6592a3d6a0667804d4ca05bdb55d"
+      },
+      "plt": {
+        "address": 4896,
+        "size": 600,
+        "digest": "9c48b8bc517838e92f06651a333ab60fd8e04ac3ec7ca4e36310e06f7b537e5a"
+      }
+    }
+  },
+  "relative-large": {
+    "source": "b3a4ef5fcc6eacf6e223255f1c74f36981d52cbdebe15001e52fdc4877b4679c",
+    "text": "$ORIGIN/lib",
+    "accepted": true,
+    "policy": "stored/fixed-tail",
+    "diagnostic": "",
+    "outputs": {
+      "middle": "06396b75cec1f2fcfdd58e61afcecc7da655e5a4a8072fac1e8a6aecc2656b7e",
+      "removed": "a62356770383e853c3f77d6035de65d4578e113f51101c876e7c719b1b804cc4"
+    },
+    "decoded": {
+      "main": {
+        "address": 4104,
+        "size": 792,
+        "digest": "9080698e4e26e17401c11821476cdb2c6913966338b46523d39372799b662835"
+      },
+      "plt": {
+        "address": 4896,
+        "size": 600,
+        "digest": "9c48b8bc517838e92f06651a333ab60fd8e04ac3ec7ca4e36310e06f7b537e5a"
+      }
+    }
+  },
+  "jump-large": {
+    "source": "e76737c547acaf4de039be6cb2b877b552e840fc3cd84a47716c054772fab65b",
+    "text": "$ORIGIN/lib",
+    "accepted": false,
+    "policy": "",
+    "diagnostic": "uncaught exception: stored/vacant: virtual range has no unique file-backed LOAD mapping; rehome: unique SYMTAB missing"
+  },
+  "unknown": {
+    "source": "9fbc65879a6133abe923f21113932518204042d1410da3bdc084ad3d51fe3dc6",
+    "text": "$ORIGIN/lib",
+    "accepted": false,
+    "policy": "",
+    "diagnostic": "uncaught exception: stored/vacant: unsupported AArch64 relocation type in symbol-query profile; rehome: unique SYMTAB missing"
+  },
+  "no-spare": {
+    "source": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "text": "shared",
+    "accepted": true,
+    "policy": "rehome",
+    "diagnostic": "",
+    "outputs": {
+      "middle": "92e89542b0aed9cd2b74f48fcc56fc869f3bff84ee2f5eddcf4fed5e025c1795",
+      "removed": "e4feaf595d18a2e4c2af294effdea173d04bfd4d243e0303294a025bd33954dd"
+    },
+    "decoded": {
+      "main": {
+        "address": 912,
+        "size": 168,
+        "digest": "5aff83bda221b2a67b8f107aebe89e81032faf94760de72bd1e7c82f9438a306"
+      },
+      "plt": {
+        "address": 1080,
+        "size": 72,
+        "digest": "9c19c6660bc83f4fd8e8991276e660c6d3556638c83ef96d2eafc604c3e7aae4"
+      }
+    }
+  },
+  "outside": {
+    "source": "48ddbfa3a04911b0025dbbea9241002b880ffe13aa1b0a4aae0121fe14286ca1",
+    "text": "shared",
+    "accepted": true,
+    "policy": "rehome",
+    "diagnostic": "",
+    "outputs": {
+      "middle": "1cf295c99a1fa5d07de24f6d28249a2b243f9fc1763a86062301d64cf8ae32b4",
+      "removed": "d60295fb1f1398b0b6bbcee62d6859c3d6eb6c965b4e050f3cc7132dd72bdbde"
+    },
+    "decoded": {
+      "main": {
+        "address": 912,
+        "size": 168,
+        "digest": "5aff83bda221b2a67b8f107aebe89e81032faf94760de72bd1e7c82f9438a306"
+      },
+      "plt": {
+        "address": 1080,
+        "size": 72,
+        "digest": "38d357ca754b86a686e6e3e8476b8f2ffb069ddc3738c4d35991121a9a912851"
+      }
+    }
+  },
+  "long-tail": {
+    "source": "01e3493e8613c4dbed338332bdbda71d2029b51c657e9d579b141f41173a0289",
+    "text": "$ORIGIN/lib",
+    "accepted": true,
+    "policy": "stored/fixed-tail",
+    "diagnostic": "",
+    "outputs": {
+      "middle": "be9b02881f438c99bceb07bd9489cc622102b5bdd55db6ccbfeb17760c61ee2d",
+      "removed": "89ce18afdd58f36ba76f31f6e4e35deef733476cec162824198eb9ae8c372193"
+    },
+    "decoded": {
+      "main": null,
+      "plt": null
+    }
+  },
+  "apt-absent": {
+    "source": "55dd280af1fcf99e8a11e0d1cdf66b06bee184dc02c4a47ffa45f475fef374a3",
+    "text": "$ORIGIN/lib",
+    "accepted": true,
+    "policy": "stored/fixed-tail",
+    "diagnostic": "",
+    "outputs": {
+      "middle": "3f74f90d09f003f24c326aef359195011564f9cdd4683ac130f39b3510d26482",
+      "removed": "8123e97d1c594a5a4902baf91dde9d664df5a1ffb60167b06bde3ca5aaad4b0f"
+    },
+    "decoded": {
+      "main": {
+        "address": 4104,
+        "size": 792,
+        "digest": "f43dc9a992c3d4b6e06bb8206286b28c9e9f6592a3d6a0667804d4ca05bdb55d"
+      },
+      "plt": null
+    }
+  },
+  "apt-empty": {
+    "source": "378e6165982fc22794fe45e8cec31dac456bdf24864643dcb7f0f0af20eeec43",
+    "text": "$ORIGIN/lib",
+    "accepted": true,
+    "policy": "stored/fixed-tail",
+    "diagnostic": "",
+    "outputs": {
+      "middle": "e0664e0161fb497afda3e93e06e4df352254c843dba3b3cbdd638ebf2978dad9",
+      "removed": "daeba1c95bdf4793305b98a30abbf2403417673897f2c95e6425a8d53db73332"
+    },
+    "decoded": {
+      "main": {
+        "address": 4104,
+        "size": 792,
+        "digest": "f43dc9a992c3d4b6e06bb8206286b28c9e9f6592a3d6a0667804d4ca05bdb55d"
+      },
+      "plt": {
+        "address": 4896,
+        "size": 0,
+        "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "apt-partial": {
+    "source": "3d71087a09022cffe71006784454bcd49767a1cadd1f21267f03c3848ccffab4",
+    "text": "$ORIGIN/lib",
+    "accepted": false,
+    "policy": "",
+    "diagnostic": "uncaught exception: stored/vacant: incomplete PLT relocation role; rehome: unique SYMTAB missing"
+  },
+  "no-spare-absent": {
+    "source": "ddfe452db040744e1702a5940f37314d563924b3c4606a90335520cc87067e9e",
+    "text": "shared",
+    "accepted": true,
+    "policy": "rehome",
+    "diagnostic": "",
+    "outputs": {
+      "middle": "224542d9fcaf2eb52a22895be92ca0b9ef0493e5ed3d4fa301844057c0b3d721",
+      "removed": "39e5cf84187735f61c581ab45299644ce5d2a8d5975072366e4e68a6f029bc37"
+    },
+    "decoded": {
+      "main": {
+        "address": 912,
+        "size": 168,
+        "digest": "5aff83bda221b2a67b8f107aebe89e81032faf94760de72bd1e7c82f9438a306"
+      },
+      "plt": null
+    }
+  },
+  "no-spare-empty": {
+    "source": "66a8bfbe71ab94d46d0ac685f1fceaab2ca0eae294608a0a74455e6436f7fb3e",
+    "text": "shared",
+    "accepted": true,
+    "policy": "rehome",
+    "diagnostic": "",
+    "outputs": {
+      "middle": "6d7ce17539f2db17c43e71f94432cf65677b386a2636618dfa1e456167752c5d",
+      "removed": "4084d53c38987767af54edc2be965186264115beefee02f5b9d65050550a556b"
+    },
+    "decoded": {
+      "main": {
+        "address": 912,
+        "size": 168,
+        "digest": "5aff83bda221b2a67b8f107aebe89e81032faf94760de72bd1e7c82f9438a306"
+      },
+      "plt": {
+        "address": 1080,
+        "size": 0,
+        "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "no-spare-partial": {
+    "source": "3af7a071f2e423e6db5a268bdf2ef47ee226d5e9250331d812c545ef41aaa4df",
+    "text": "shared",
+    "accepted": false,
+    "policy": "",
+    "diagnostic": "uncaught exception: stored/vacant: incomplete PLT relocation role; rehome: incomplete PLT relocation role"
+  },
+  "interior-plt-root": {
+    "source": "250b05b89e9e36d90af043a7e7c4d4a1d797ddba5bb1b594ed94e0936546deb4",
+    "text": "shared",
+    "accepted": true,
+    "policy": "rehome",
+    "diagnostic": "",
+    "outputs": {
+      "middle": "17264ae5e8cca3a1ddaca34ff4f57101661f53e27173ced0f5b1e511afd095a8",
+      "removed": "fbc11cfd4f92df21e8a4c875ad52a80dc28d013d1355f56db225f4186f7e9af2"
+    },
+    "decoded": {
+      "main": {
+        "address": 912,
+        "size": 168,
+        "digest": "5aff83bda221b2a67b8f107aebe89e81032faf94760de72bd1e7c82f9438a306"
+      },
+      "plt": {
+        "address": 1104,
+        "size": 48,
+        "digest": "71bd59944de2152ef7eedce23b4ef64869d7a7cf8ce86361c5d7fe78bc8f1198"
+      }
+    }
+  },
+  "now-2072": {
+    "source": "1e4aa55f66d8df5e95a192e303f9ece7f045964c91cac6b36e5f775041c3f24b",
+    "text": "$ORIGIN/lib",
+    "accepted": true,
+    "policy": "rehome",
+    "diagnostic": "",
+    "native": [
+      [
+        [
+          127,
+          127
+        ],
+        [
+          22,
+          22
+        ]
+      ],
+      [
+        [
+          22,
+          22
+        ],
+        [
+          22,
+          22
+        ]
+      ],
+      [
+        [
+          127,
+          127
+        ],
+        [
+          22,
+          22
+        ]
+      ]
+    ],
+    "provider": "b4966caadc2dc146fb5189beb560aec09f3a418030cc897857048e2077b98e89",
+    "outputs": {
+      "middle": "73fd3baa3a574ecfb7df21a2f6a1fea65bda7a7346424540b1bdc968c0566217",
+      "removed": "b0b5d7a0a89484a2f68df995ba723cfb8779ff936ef82a2c04136ea4f5b3ba56"
+    },
+    "decoded": {
+      "main": {
+        "address": 1184,
+        "size": 192,
+        "digest": "a9b06de67f10d3b00c112db31ec2712a547a5f3e30aeb4174116904b084b0c6f"
+      },
+      "plt": {
+        "address": 2072,
+        "size": 144,
+        "digest": "ea58922c45a3f06eea250e8b0f98faf1ea7d6ea792b6265fa64bf8bc38ada6bd"
+      }
+    }
+  },
+  "lazy-2072": {
+    "source": "b1cce7492eb792a947b1c47dee8b951e225dab9a8ac7a6d59ff705b3428be95e",
+    "text": "$ORIGIN/lib",
+    "accepted": true,
+    "policy": "rehome",
+    "diagnostic": "",
+    "native": [
+      [
+        [
+          127,
+          127
+        ],
+        [
+          22,
+          22
+        ]
+      ],
+      [
+        [
+          22,
+          22
+        ],
+        [
+          22,
+          22
+        ]
+      ],
+      [
+        [
+          127,
+          127
+        ],
+        [
+          22,
+          22
+        ]
+      ]
+    ],
+    "provider": "b4966caadc2dc146fb5189beb560aec09f3a418030cc897857048e2077b98e89",
+    "outputs": {
+      "middle": "d08aece45f67b6cb54b5c5dbcd0ad7eab63e4d94adda67e938836ed6ccd8272a",
+      "removed": "034154152a396a41cfb46441f5d5725d643a9187569b4be523d144fdcfae789f"
+    },
+    "decoded": {
+      "main": {
+        "address": 1184,
+        "size": 192,
+        "digest": "9a83084fe2c55b605566b36e97221b4061243164c8274a7b6ce38f945d71db78"
+      },
+      "plt": {
+        "address": 2072,
+        "size": 144,
+        "digest": "a70bc000f546ead3f7f3fdcf7c69b82f6553b6ac0c76cc3491482dd8eb934cdd"
+      }
+    }
+  },
+  "now-1376": {
+    "source": "7e5db91db8fbc4f929bfdba0c3cd95be287ee30a64d4c1e5d7cb271a9b975eb5",
+    "text": "$ORIGIN/lib",
+    "accepted": true,
+    "policy": "rehome",
+    "diagnostic": "",
+    "native": [
+      [
+        [
+          127,
+          127
+        ],
+        [
+          11,
+          11
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          11,
+          11
+        ]
+      ],
+      [
+        [
+          127,
+          127
+        ],
+        [
+          11,
+          11
+        ]
+      ]
+    ],
+    "provider": "b4966caadc2dc146fb5189beb560aec09f3a418030cc897857048e2077b98e89",
+    "outputs": {
+      "middle": "81930a2dd948a47b4a2c846f0ee06abff9a974a2836041e0b36728ba4be4c139",
+      "removed": "8e2a61504297411261ae94dd9c24d91441a0ed70323b686658a84ee05869ce91"
+    },
+    "decoded": {
+      "main": {
+        "address": 1184,
+        "size": 192,
+        "digest": "a9b06de67f10d3b00c112db31ec2712a547a5f3e30aeb4174116904b084b0c6f"
+      },
+      "plt": {
+        "address": 1376,
+        "size": 144,
+        "digest": "7e14225fc5a3a4c4bd06fe48a21bf78c8c2a2c05890e389f00feda8893d1caac"
+      }
+    }
+  },
+  "lazy-1376": {
+    "source": "f3b1de4d10ea54d5af93c51d03866c89f28c56e10aa8f009f5a528179a5b0a9e",
+    "text": "$ORIGIN/lib",
+    "accepted": true,
+    "policy": "rehome",
+    "diagnostic": "",
+    "native": [
+      [
+        [
+          127,
+          127
+        ],
+        [
+          11,
+          11
+        ]
+      ],
+      [
+        [
+          11,
+          11
+        ],
+        [
+          11,
+          11
+        ]
+      ],
+      [
+        [
+          127,
+          127
+        ],
+        [
+          11,
+          11
+        ]
+      ]
+    ],
+    "provider": "b4966caadc2dc146fb5189beb560aec09f3a418030cc897857048e2077b98e89",
+    "outputs": {
+      "middle": "4632e31d543b7f9525fd53aeb91392c7843dcf16f59119e25db3d9e0271bf5cf",
+      "removed": "2c840a830c276b665e7cc220c974dc6fb492c82d368af0475b8ee9fb1342cb72"
+    },
+    "decoded": {
+      "main": {
+        "address": 1184,
+        "size": 192,
+        "digest": "9a83084fe2c55b605566b36e97221b4061243164c8274a7b6ce38f945d71db78"
+      },
+      "plt": {
+        "address": 1376,
+        "size": 144,
+        "digest": "4ab15d6249d416bccc159b1c7b28221d41e55f3a1c8a1084acce4b3e4dd32792"
+      }
+    }
+  }
+}
