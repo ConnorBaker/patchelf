@@ -1,0 +1,56 @@
+{
+  "baselineProduct": "f8fa943310f877a8752c96dbe7a520b27d9ce32e",
+  "candidateProduct": "0b629261d4ca359d0393b5a5c06df2aa5510fa2b",
+  "baselineBinary": "01658aed2b0877ba9d62a23e91e7a640658e6791e0a65ad7f8f37405d2e8d4db",
+  "requestFlags": [
+    "--force-rpath",
+    "--set-rpath",
+    "@REQUEST",
+    "--output",
+    "EXPECTED",
+    "ORIGINAL"
+  ],
+  "cases": {
+    "cli": {
+      "original": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "request": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32",
+      "nativeOutput": "e7ebbbc0c46167f1c5ad1ae04d55eb006973c1b941ee9fbceeab94d2b2438293",
+      "size": 8456969,
+      "roleLists": [
+        "combined=false Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]",
+        "combined=true Except.error \"changed dynamic row cell\""
+      ],
+      "shared": "65 original words; registered object values/relocations across both actions; 5 worlds; native bytes match",
+      "cross-acquire": "sourceLinked=1; cleanLinked=1; sourceWorlds=5; cleanWorlds=5; meaningDerived=true; policiesDerived=true",
+      "readback": "11 elected role occurrences changed to requested RPATH; nonpath meaning equal"
+    },
+    "lib": {
+      "original": "36a0ece641ac6dbead2adb0c67937d71c3778aa5bfc2dc74d51f310f6906b7ff",
+      "request": "80a2e3a0e3685f3c699302260f7baf87d91af574e8dbb4cea106c4b699dd7374",
+      "nativeOutput": "c19fc4a5ed487939b88b968794f7cf3121106b0484eddba1aeb53e487c8e5df3",
+      "size": 11122225,
+      "roleLists": [
+        "combined=false Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]",
+        "combined=true Except.error \"changed dynamic row cell\""
+      ],
+      "shared": "57 original words; registered object values/relocations across both actions; 5 worlds; native bytes match",
+      "cross-acquire": "sourceLinked=1; cleanLinked=1; sourceWorlds=5; cleanWorlds=5; meaningDerived=true; policiesDerived=true",
+      "readback": "11 elected role occurrences changed to requested RPATH; nonpath meaning equal"
+    }
+  },
+  "refusalControls": [
+    {
+      "sourceSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "error": "invalid original ELF"
+    },
+    {
+      "sourceSha": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "error": "missing original cache source"
+    }
+  ],
+  "kernelReplay": "251 source and import bindings verified",
+  "kernelReplayFailuresBeforeCorrection": [
+    "leanchecker could not spawn lean with an unset SDK PATH",
+    "SDK checker did not discover linked top-level oleans; copy the elected roots as regular files"
+  ]
+}

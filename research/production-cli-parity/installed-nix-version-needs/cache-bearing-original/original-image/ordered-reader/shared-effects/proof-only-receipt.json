@@ -1,0 +1,126 @@
+{
+  "roots": {
+    "SharedEffects": [
+      187,
+      36890,
+      33251
+    ],
+    "SharedCase": [
+      188,
+      36899,
+      33260
+    ],
+    "EffectsAgreement": [
+      221,
+      39098,
+      35275
+    ]
+  },
+  "rebuilt": {
+    "WorldAcquisition": {
+      "source": "7954a7161fe8b2e7275435fdd63036f6b3a16df7998320b3b3bbd5f64ae043e4",
+      "olean": "1e22760458694f557235c23af1da82cb2303ba1113abfc3eb6a0e110f4cab792",
+      "physical": 65,
+      "nonblank": 58,
+      "deps": {
+        "SourceLoop": "d6623df296caea4853402a135fba5cabc5935a6f08bc5e1cd64fc2b929953b47"
+      }
+    },
+    "ReadSource": {
+      "source": "6dc2355dfce162e3d64eb089b0d1b98afd0e229bca6d6597f4a5582e69aa1947",
+      "olean": "03a6ac026ad52ffc65d1345c1afd68e9bbc710988afd0d8709017aa53c445d34",
+      "physical": 27,
+      "nonblank": 26,
+      "deps": {
+        "LinkedAcquisition": "99d9e37fdd595e8c720fe411aa824444fed1a011efe5bc6bc0faaf3e27c63ad0",
+        "WorldAcquisition": "1e22760458694f557235c23af1da82cb2303ba1113abfc3eb6a0e110f4cab792"
+      }
+    },
+    "SourceAcquisition": {
+      "source": "96c34157d7bdd928bde03a471c0c49ba7fe8bd9cb6e5725977b478b5f90af978",
+      "olean": "3c02a25d57cc1d494813c7e0afd6211b87990f3f9f68697b5f02a8968fe4748e",
+      "physical": 39,
+      "nonblank": 39,
+      "deps": {
+        "ReadSource": "03a6ac026ad52ffc65d1345c1afd68e9bbc710988afd0d8709017aa53c445d34",
+        "PhysicalOwners": "cc365c4753036837175547d627f2751e5ad14d50f5c44be73379819cb020e044"
+      }
+    },
+    "SourcePlanImage": {
+      "source": "d1abe4b1c9c2e80e48a9aa8a7d74797e4b0820847db2f583001d7b694608bb45",
+      "olean": "6f334b57da2d774076f10d3eb82c6576fd56e36a7024e300b12223b885a5886f",
+      "physical": 27,
+      "nonblank": 24,
+      "deps": {
+        "SourceAcquisition": "3c02a25d57cc1d494813c7e0afd6211b87990f3f9f68697b5f02a8968fe4748e",
+        "OldQualify": "da4830455ab1f55109994112dc51414a118f96b2159ea21edf1319ffc4485c8f"
+      }
+    },
+    "SharedEffects": {
+      "source": "f5682b88c643848b82e7c124efba03d18e3334637dee599823c825932ff9279f",
+      "olean": "2e80cb4319709abe78dbaa67adc322c6e57574d2cc193ff659ea6af72b499ace",
+      "physical": 25,
+      "nonblank": 23,
+      "deps": {
+        "CacheObjectFinish": "ac8887d326cb4c8ab37cd03e4463eb291f7793a470a3c53116a7e942ea1a0a76",
+        "RelocationOwner": "c573f4a8a17c15e7bb1b8a27a5883019870f7e7522e2f34b4e0a890a91fa131a",
+        "ForcedRun": "53b23e572321ed1aae6eb6b0009b75bd461c38e48f76232a9b6e5d8d32197b31",
+        "SourcePlanImage": "6f334b57da2d774076f10d3eb82c6576fd56e36a7024e300b12223b885a5886f"
+      }
+    },
+    "OriginalEffects": {
+      "source": "1781e09546b894dabe74716052ed8b6ad5e2ff046af3eb50c4ea7cb83c12dccf",
+      "olean": "204da5ef580b4de75edc967230e24af13a77f7f5a7c8cf8d84594f22116ac89d",
+      "physical": 39,
+      "nonblank": 37,
+      "deps": {
+        "CacheObjectFinish": "ac8887d326cb4c8ab37cd03e4463eb291f7793a470a3c53116a7e942ea1a0a76",
+        "SourceAcquisition": "3c02a25d57cc1d494813c7e0afd6211b87990f3f9f68697b5f02a8968fe4748e",
+        "ModeOutcome": "7803ec2528c1e00790a63fa95f8564e2e1c4742ebb7afa02a1a9143631606aad",
+        "RelocationOwner": "c573f4a8a17c15e7bb1b8a27a5883019870f7e7522e2f34b4e0a890a91fa131a",
+        "ForcedRun": "53b23e572321ed1aae6eb6b0009b75bd461c38e48f76232a9b6e5d8d32197b31"
+      }
+    },
+    "EffectsAgreement": {
+      "source": "3cfcb4708c16fce9421790b359d910ad5c9837326ec3d9093c830d501ef0e173",
+      "olean": "5231a87b8ae3b14dc451def07b30469e08ffb74021690e102911564da3eb6db1",
+      "physical": 6,
+      "nonblank": 5,
+      "deps": {
+        "SharedEffects": "2e80cb4319709abe78dbaa67adc322c6e57574d2cc193ff659ea6af72b499ace",
+        "OriginalEffects": "204da5ef580b4de75edc967230e24af13a77f7f5a7c8cf8d84594f22116ac89d"
+      }
+    },
+    "SharedCase": {
+      "source": "aab6ee413a5f48c1dc8dcfa7194c7f044488cf186b634552754b3dd80c53c8ec",
+      "olean": "574bc42d4c5eb79793d8ef16a648cac7ad11337a91d808f358a84d6d1e725a17",
+      "physical": 9,
+      "nonblank": 9,
+      "deps": {
+        "SharedEffects": "2e80cb4319709abe78dbaa67adc322c6e57574d2cc193ff659ea6af72b499ace"
+      }
+    }
+  },
+  "kernel": [
+    "SharedEffects",
+    "EffectsAgreement",
+    "SharedCase"
+  ],
+  "baseline": {
+    "SharedEffects": [
+      187,
+      36923,
+      33285
+    ],
+    "EffectsAgreement": [
+      221,
+      39131,
+      35309
+    ],
+    "SharedCase": [
+      188,
+      36932,
+      33294
+    ]
+  }
+}
