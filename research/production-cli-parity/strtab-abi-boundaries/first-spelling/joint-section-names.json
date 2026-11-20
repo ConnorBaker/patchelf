@@ -1,0 +1,194 @@
+{
+  "original": "3d8f05e034a84cca22d764477db0a7fd1f1d8173a93aeecc8542f840eeaa8b1a",
+  "native": "2f4e92eaf3f69bce1dd7e23d4b67f88c9383147f874ac99eb50c750c25eaa9ba",
+  "cases": {
+    ".dynamic": {
+      "byte_offset": 65668,
+      "input": "6872b10ab63717953e91a75e33401e2e0a69c21559c5e6abac76f3694de40788",
+      "opens": [
+        0,
+        "",
+        ""
+      ],
+      "editors": {
+        "joint": [
+          1,
+          "",
+          "patchelf: op precondition failed: cannot find section '.dynamic'"
+        ],
+        "cpp": [
+          1,
+          "",
+          "patchelf: cannot find section '.dynamic'. The input file is most likely statically linked"
+        ]
+      }
+    },
+    ".dynsym": {
+      "byte_offset": 65622,
+      "input": "16a6c92928a028c27dff03050457ba8e011e6999dabfbc2e94d26e9dbdbf57f5",
+      "opens": [
+        0,
+        "",
+        ""
+      ],
+      "editors": {
+        "joint": [
+          1,
+          "",
+          "patchelf: op precondition failed: cannot find section '.dynsym'"
+        ],
+        "cpp": [
+          1,
+          "",
+          "patchelf: cannot find section '.dynsym'"
+        ]
+      }
+    },
+    ".dynstr": {
+      "byte_offset": 65630,
+      "input": "84439b7f8b19ad9dc65b4c2a414c38072fb658cdfb7ca740239291ad21aa60e4",
+      "opens": [
+        0,
+        "",
+        ""
+      ],
+      "editors": {
+        "joint": [
+          1,
+          "",
+          "patchelf: cannot find section '.dynstr'"
+        ],
+        "cpp": [
+          1,
+          "",
+          "patchelf: cannot find section '.dynstr'. The input file is most likely statically linked"
+        ]
+      }
+    },
+    ".gnu.hash": {
+      "byte_offset": 65612,
+      "input": "6e13f0f8e59cc6ce74244f85360956f7f26cc7f14fc7d521a65ec1028f908038",
+      "opens": [
+        0,
+        "",
+        ""
+      ],
+      "editors": {
+        "joint": [
+          0,
+          "",
+          ""
+        ],
+        "cpp": [
+          0,
+          "",
+          ""
+        ]
+      },
+      "dependency_after_set": {
+        "joint": {
+          "add_needed": [
+            0,
+            ""
+          ],
+          "provider": [
+            127,
+            "",
+            "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!"
+          ],
+          "immediate_open": [
+            0,
+            "",
+            ""
+          ],
+          "joint_add": {
+            "add": [
+              0,
+              "",
+              ""
+            ],
+            "provider": [
+              0,
+              "73",
+              ""
+            ]
+          }
+        },
+        "cpp": {
+          "add_needed": [
+            0,
+            ""
+          ],
+          "provider": [
+            127,
+            "",
+            "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!"
+          ],
+          "immediate_open": [
+            127,
+            "",
+            "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!"
+          ],
+          "joint_add": {
+            "add": [
+              0,
+              "",
+              ""
+            ],
+            "provider": [
+              0,
+              "73",
+              ""
+            ]
+          }
+        }
+      }
+    },
+    ".hash": {
+      "byte_offset": 65616,
+      "input": "80be84bbda8f0ec0f120de117b216747a6c68daaa067981177fc165cc6fd0922",
+      "opens": [
+        0,
+        "",
+        ""
+      ],
+      "editors": {
+        "joint": [
+          0,
+          "",
+          ""
+        ],
+        "cpp": [
+          1,
+          "",
+          "patchelf: cannot find section '.hash'"
+        ]
+      },
+      "dependency_after_set": {
+        "joint": {
+          "add_needed": [
+            1,
+            "patchelf: cannot find section '.hash'"
+          ],
+          "immediate_open": [
+            0,
+            "",
+            ""
+          ],
+          "joint_add": {
+            "add": [
+              0,
+              "",
+              ""
+            ],
+            "provider": [
+              0,
+              "73",
+              ""
+            ]
+          }
+        }
+      }
+    }
+  }
+}
