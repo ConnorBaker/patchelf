@@ -1286,15 +1286,14 @@ theorem syncDtAddr_content_wf (e : ElfFile) (dyn : Array DynEntry)
     its tag and each string reference keeps its index into the selected pool.
     The source pool witness also separates the DYNAMIC section from the section-name
     string table. Address relocation and STRSZ synchronization both supply it. -/
-theorem ElfFile.valid_mapDynamic (e : ElfFile)
+theorem ElfFile.valid_mapDynamicReads (e : ElfFile)
     (hVal : e.IsValid) (ds : StringTable) (dyn : Array DynEntry) (iDyn : Nat)
     (hDs : e.dynstr = some ds) (hDyn : e.dynamic = some dyn)
     (hIdx : e.dynamicIdx = some iDyn) (hBound : iDyn < e.sections.size)
-    (f : DynEntry → DynEntry) (htag : ∀ d, (f d).tag = d.tag)
+    (f : DynEntry → DynEntry) (hnull : ∀ d, (f d).tag = .null ↔ d.tag = .null)
+    (href : ∀ d, (f d).isStringRef = d.isStringRef)
     (hvalue : ∀ d, d.isStringRef = true → (f d).value = d.value) :
     (e.updateSectionContent iDyn (.dynamic (dyn.map f))).IsValid := by
-  have href (d : DynEntry) : (f d).isStringRef = d.isStringRef := by
-    simp only [DynEntry.isStringRef, htag]
   have hContent : (e.sections[iDyn]'hBound).content = .dynamic dyn := by
     have hCa : e.contentAt e.dynamicIdx = some (.dynamic dyn) := by
       unfold ElfFile.dynamic at hDyn
@@ -1364,7 +1363,7 @@ theorem ElfFile.valid_mapDynamic (e : ElfFile)
       have back : (dyn.map f).back?.any (fun d => decide (d.tag = DynTag.null)) =
           dyn.back?.any (fun d => decide (d.tag = DynTag.null)) := by
         rw [Array.back?_map]
-        cases dyn.back? <;> simp [htag]
+        cases dyn.back? <;> simp [hnull]
       simp only [SectionContent.WellFormed, back]
       rfl
     · rw [hOther j hj hjEq hj']
@@ -1414,12 +1413,13 @@ theorem ElfFile.valid_mapDynamic (e : ElfFile)
       refine ⟨hSizeEq ▸ hSize, ?_, ?_⟩
       · -- (dyn.map _)[size - 1].tag = .null
         simp only [Array.size_map]
-        rw [Array.getElem_map, htag]
-        exact hBack
+        rw [Array.getElem_map]
+        exact (hnull _).mpr hBack
       · -- uniqueness of DT_NULL position
         intros i hi hT
         rw [hSizeEq] at hi
-        rw [Array.getElem_map, htag] at hT
+        rw [Array.getElem_map] at hT
+        have hT := (hnull _).mp hT
         rw [hSizeEq]
         exact hUnique i hi hT
     · -- dynamicStringRefsValid.
@@ -1484,6 +1484,17 @@ theorem ElfFile.valid_mapDynamic (e : ElfFile)
           | exact h1 i hiE j hjE hi_n hj_n
           | exact h2 i hiE j hjE hi_n hj_n
         }
+
+theorem ElfFile.valid_mapDynamic (e : ElfFile)
+    (hVal : e.IsValid) (ds : StringTable) (dyn : Array DynEntry) (iDyn : Nat)
+    (hDs : e.dynstr = some ds) (hDyn : e.dynamic = some dyn)
+    (hIdx : e.dynamicIdx = some iDyn) (hBound : iDyn < e.sections.size)
+    (f : DynEntry → DynEntry) (htag : ∀ d, (f d).tag = d.tag)
+    (hvalue : ∀ d, d.isStringRef = true → (f d).value = d.value) :
+    (e.updateSectionContent iDyn (.dynamic (dyn.map f))).IsValid := by
+  exact e.valid_mapDynamicReads hVal ds dyn iDyn hDs hDyn hIdx hBound f
+    (fun d => by rw [htag])
+    (fun d => by simp only [DynEntry.isStringRef, htag]) hvalue
 
 private theorem syncDtAddrTagsInFile_aux_preserves_valid (e : ElfFile)
     (hVal : e.IsValid) (ds : StringTable) (dyn : Array DynEntry) (iDyn : Nat)
