@@ -1,0 +1,67 @@
+{
+  "case": {
+    "object": {
+      "source": "edba8764a0c525a654222035c938278dd573b2d9a0d513629d61528bae26ddaa",
+      "consumer": "2032dc0832f1395eed98bff25bbcf01190782272fd00539a8f2fd07d2d4f1d60",
+      "source_exit": 184,
+      "candidate": {
+        "rc": 1,
+        "sentinel": true,
+        "diagnostic": "patchelf: retained runtime storage changed"
+      },
+      "upstream": {
+        "output": "32f4b0ef30694b1503a41a649f418395b6ed8091c36fd77b8b222130a73e3da9",
+        "guest_exit": 108
+      }
+    },
+    "version": {
+      "source": "f3cc8e6167d44d67f28e319ad804d7ec83e3510cf0ae56d81830269b50b19302",
+      "consumer": "a0ae24786b782fc50627a84abb6266b790c03d7de216695c8986716424cbcbad",
+      "source_exit": 42,
+      "source_version": {
+        "symbol": "test",
+        "index": 184,
+        "definition_index": 184,
+        "definition_name": "VER_1"
+      },
+      "candidate": {
+        "rc": 1,
+        "sentinel": true,
+        "diagnostic": "patchelf: uninterpreted source dynamic role in path growth"
+      },
+      "upstream": {
+        "rc": 1,
+        "sentinel": true,
+        "diagnostic": "patchelf: cannot find section '.gnu.version'"
+      }
+    },
+    "short-gnu": {
+      "source": "7bba1092b382ba2103cb6884ade52c84669d5177bcdc93e9ece6b844646a4b67",
+      "consumer": "2032dc0832f1395eed98bff25bbcf01190782272fd00539a8f2fd07d2d4f1d60",
+      "source_exit": 184,
+      "candidate": {
+        "output": "e5bb3ac0786087d0082e22fb645d12d0b498f3ef9f3d2c57e38dc5b87ae1a4a7",
+        "guest_exit": 108
+      },
+      "upstream": {
+        "output": "018ae6a0ec7ad49375ba6a21dd8008acc0175630fe0542687841b1156ac2760d",
+        "guest_exit": 108
+      }
+    },
+    "short-sysv": {
+      "source": "c67488867bee430240e94eb57259f7bddee10a3621019f3307e5114361ceb825",
+      "consumer": "2032dc0832f1395eed98bff25bbcf01190782272fd00539a8f2fd07d2d4f1d60",
+      "source_exit": 184,
+      "candidate": {
+        "output": "89581b340c52a9c355c4117b54f6016a679ec18cd8c61ac5fc44cd09fa5b0dc3",
+        "guest_exit": 108
+      },
+      "upstream": {
+        "output": "160eb679ee55d9227a4acd55b0630d245637be783d98f7f2ba94fb5281429abb",
+        "guest_exit": 108
+      }
+    }
+  },
+  "candidate": "e86e9a0d8dbee0605cdd0e4d60f6f457b32c5afd59732d4d89883d3aaff772db",
+  "upstream": "8fe26348404fa4c861580c5c1deae7cf6e28b873f126b70a3103c204c1b97c3d"
+}
