@@ -10,16 +10,6 @@ namespace Patchelf.CLI
 
 open Patchelf.Elf
 
-/-- Both public command surfaces consume the same source-linked replacement plan. -/
-def replaceManyWithCache (opts : Options) (e : ElfFile) (pairs : List (String × String)) :
-    Except CliError (RunResult × Bool) := do
-  let (target, invalidate) ← (NeededReplacement.plan e pairs).mapError (Run.badPrecondition "replace-needed")
-  return (target.elim .silent (fun edited => .bytes (encodeEditWith opts.pageSize e edited)), invalidate)
-
-def replaceMany (opts : Options) (e : ElfFile) (pairs : List (String × String)) :
-    Except CliError RunResult :=
-  Prod.fst <$> replaceManyWithCache opts e pairs
-
 /-- Prepend the sorted set of new NEEDED occurrences together. A single layout
     preserves the old DYNAMIC at the moment the edit retires it. -/
 def addNeededMany (opts : Options) (e : ElfFile) (libs : List String) :

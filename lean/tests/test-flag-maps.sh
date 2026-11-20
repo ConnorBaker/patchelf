@@ -75,30 +75,50 @@ def observe(blob):
         row = next(r for i, _, r in secs.values() if i == header[6])
         return blob[row[4]:row[4]+row[5]]
     def string_at(pool, off):
-        return pool[off:].split(b'\0', 1)[0].decode()
+        end = pool.find(b'\0', off)
+        assert off < len(pool) and end >= off, ('invalid string-table reference', off, len(pool))
+        return pool[off:end].decode()
+    phoff, = struct.unpack_from('<Q', blob, 32)
+    stride, count = struct.unpack_from('<HH', blob, 54)
+    programs = [struct.unpack_from('<IIQQQQQQ', blob, phoff+i*stride) for i in range(count)]
+    def mapped(addr, size):
+        file, = [p[2] + addr-p[3] for p in programs
+                 if p[0] == 1 and p[3] <= addr and addr+size <= p[3]+min(p[5], p[6])]
+        return file
+    def rows(pos, size):
+        result = []
+        for tag, value in struct.iter_unpack('<qQ', blob[pos:pos+size]):
+            if tag == 0:
+                return result
+            result.append((tag, value))
+        raise AssertionError('no DT_NULL')
+    def versions(pos, pool):
+        names = []
+        while True:
+            _, _, name, _, nxt = struct.unpack_from('<HHIII', blob, pos)
+            names.append(string_at(pool, name))
+            if nxt == 0:
+                return names
+            assert nxt >= 16
+            pos += nxt
     _, _, dyn = secs['.dynamic']
-    pool = linked_strings(dyn)
-    needed = []
-    for tag, val in struct.iter_unpack('<qQ', blob[dyn[4]:dyn[4]+dyn[5]]):
-        if tag == 0:
-            break
-        if tag == 1:
-            needed.append(string_at(pool, val))
     _, _, vr = secs['.gnu.version_r']
-    pool = linked_strings(vr)
-    off = vr[4]
-    files = []
-    while True:
-        _, _, name, _, nxt = struct.unpack_from('<HHIII', blob, off)
-        files.append(string_at(pool, name))
-        if nxt == 0:
-            return needed, files
-        off += nxt
+    shrows = rows(dyn[4], dyn[5])
+    pd, = [p for p in programs if p[0] == 2]
+    rtrows = rows(mapped(pd[3], pd[5]), pd[5])
+    rt = dict(rtrows)
+    pos = mapped(rt[5], rt[10])
+    pool = blob[pos:pos+rt[10]]
+    return ([string_at(linked_strings(dyn), v) for t,v in shrows if t == 1],
+            versions(vr[4], linked_strings(vr)),
+            [string_at(pool, v) for t,v in rtrows if t == 1],
+            versions(mapped(rt[0x6ffffffe],16),pool))
 
 read = lambda name: pathlib.Path(name).read_bytes()
 source = read('both.so')
 original = observe(source)
-assert sorted(original[0]) == sorted(original[1]) == ['libalpha.so', 'libbeta.so']
+assert all(sorted(names) == sorted(original[0]) for names in original)
+assert sorted(original[0]) == ['libalpha.so', 'libbeta.so']
 for name, target in [('swap', 'libalpha.so'), ('chain', 'libgamma.so')]:
     mapping = {'libalpha.so': 'libbeta.so', 'libbeta.so': target}
     assert observe(read(name + '.so')) == tuple([mapping[x] for x in obs] for obs in original)
@@ -118,9 +138,31 @@ struct.pack_into('<I', blob, secs['.gnu.version_r'][1] + 40, index)
 pathlib.Path('linked.so').write_bytes(blob)
 before = observe(blob)
 assert sorted(before[1]) == ['libfirst.so', 'libnext.so']
+assert sorted(before[3]) == ['libalpha.so', 'libbeta.so']
+# The replacement is an interior suffix in each pool. Appending to just the
+# linked pool leaves the runtime vn_file one byte past DT_STRSZ.
+suffixes = {'libalpha.so': 'alpha.so', 'libfirst.so': 'first.so'}
+subprocess.run([sys.argv[1], '--replace-needed', 'libalpha.so', 'alpha.so',
+                '--replace-needed', 'libfirst.so', 'first.so', '--output', 'suffix.so',
+                'linked.so'], check=True)
+assert observe(read('suffix.so')) == tuple([suffixes.get(x, x) for x in ns] for ns in before)
 subprocess.run([sys.argv[1], '--replace-needed', 'libalpha.so', 'libnew.so',
                 '--replace-needed', 'libfirst.so', 'version-new.so', '--output', 'result.so',
                 'linked.so'], check=True)
 mapping = {'libalpha.so': 'libnew.so', 'libfirst.so': 'version-new.so'}
 assert observe(read('result.so')) == tuple([mapping.get(x, x) for x in obs] for obs in before)
 PY
+
+# Pin upstream cache behavior on the version-free, no-growth suffix path.
+# Compare the ELF notes and use the public getter for the changed name.
+printf 'int key(void) { return 7; }\n' | "${CC:-cc}" -x c - -shared -fPIC -nostdlib \
+    -Wl,-soname,libalpha.so -o libalpha.so
+printf 'extern int key(void); int use(void) { return key(); }\n' | "${CC:-cc}" -x c - -shared -fPIC -nostdlib \
+    -L. -Wl,--no-as-needed,-lalpha,-rpath,'$ORIGIN' -o unversioned.so
+"$bin" --build-resolution-cache --output unversioned-cache.so unversioned.so
+"$bin" --replace-needed libalpha.so alpha.so --output suffix-cache.so unversioned-cache.so
+objcopy="${OBJCOPY:-objcopy}"
+"$objcopy" --dump-section .note.nixos.ldcache=before.cache unversioned-cache.so inspection.so
+"$objcopy" --dump-section .note.nixos.ldcache=after.cache suffix-cache.so inspection.so
+cmp before.cache after.cache
+[ "$("$bin" --print-needed suffix-cache.so)" = alpha.so ]

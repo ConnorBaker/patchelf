@@ -160,15 +160,13 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
       flagStep (removeNeededMany current.bytes current.parsed.elf (a.strings "--remove-needed"))
   if !a.replacements.isEmpty then
     let st ← get
-    let (target, invalidate) ← IO.ofExcept (NeededReplacement.plan st.parsed.elf a.replacements)
-    if let some target := target then
-      if invalidate then flagDropResolutionCache
+    if let some request ← IO.ofExcept (NeededReplacement.request st.bytes st.parsed.elf a.replacements) then
+      if request.invalidate then flagDropResolutionCache
       let current ← get
-      let target ← if st.bytes == current.bytes then pure target else do
-        let (next, _) ← IO.ofExcept (NeededReplacement.plan current.parsed.elf a.replacements)
-        let some next := next | throw <| IO.userError "cache invalidation changed replacement applicability"
-        pure next
-      flagStep (.ok (.bytes (encodeEditWith opts.pageSize current.parsed.elf target))) .replaceNeeded
+      let out ← IO.ofExcept (request.apply current.bytes current.parsed.elf opts.pageSize)
+      flagStep (.ok (.bytes out)) .replaceNeeded
+      let retained := (← get).bytes
+      if retained != out then IO.ofExcept (request.check retained)
   if !(a.strings "--add-needed").isEmpty then
     flagDropResolutionCache
     flagStep (addNeededMany opts (← get).parsed.elf (a.strings "--add-needed"))
