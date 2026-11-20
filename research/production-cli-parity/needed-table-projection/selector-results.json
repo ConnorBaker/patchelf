@@ -1,0 +1,281 @@
+[
+  {
+    "fixture": "true",
+    "path": "/usr/bin/true",
+    "size": 67792,
+    "sha": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+    "complete_result_and_span_trace_equal": true,
+    "trials": [
+      {
+        "mode": "dense",
+        "rss_kib": 8160,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "db768169922ba6aeb18481e069f5d8f677172b7ee71d37c1d5a8e53e01a42566",
+        "status": "({ wide := true, msb := false },"
+      },
+      {
+        "mode": "sparse",
+        "rss_kib": 6088,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "db768169922ba6aeb18481e069f5d8f677172b7ee71d37c1d5a8e53e01a42566",
+        "status": "({ wide := true, msb := false },"
+      }
+    ]
+  },
+  {
+    "fixture": "apt",
+    "path": "/usr/bin/apt",
+    "size": 67752,
+    "sha": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+    "complete_result_and_span_trace_equal": true,
+    "trials": [
+      {
+        "mode": "dense",
+        "rss_kib": 8216,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "fd05e3fed95ba203aeff6e312e8852e0ff3790dee8a466e0cc63b36b343f88e4",
+        "status": "({ wide := true, msb := false },"
+      },
+      {
+        "mode": "sparse",
+        "rss_kib": 6012,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "fd05e3fed95ba203aeff6e312e8852e0ff3790dee8a466e0cc63b36b343f88e4",
+        "status": "({ wide := true, msb := false },"
+      }
+    ]
+  },
+  {
+    "fixture": "python",
+    "path": "/usr/bin/python3.12",
+    "size": 7845048,
+    "sha": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960",
+    "complete_result_and_span_trace_equal": true,
+    "trials": [
+      {
+        "mode": "dense",
+        "rss_kib": 83936,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.01,
+        "result_sha": "b8a960251520ad9483cb802db3943e25ef42a4687f53cd3562330b517ac15d50",
+        "status": "({ wide := true, msb := false },"
+      },
+      {
+        "mode": "sparse",
+        "rss_kib": 14296,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "b8a960251520ad9483cb802db3943e25ef42a4687f53cd3562330b517ac15d50",
+        "status": "({ wide := true, msb := false },"
+      },
+      {
+        "mode": "dense",
+        "rss_kib": 83928,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.01,
+        "result_sha": "b8a960251520ad9483cb802db3943e25ef42a4687f53cd3562330b517ac15d50",
+        "status": "({ wide := true, msb := false },"
+      },
+      {
+        "mode": "sparse",
+        "rss_kib": 14296,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "b8a960251520ad9483cb802db3943e25ef42a4687f53cd3562330b517ac15d50",
+        "status": "({ wide := true, msb := false },"
+      },
+      {
+        "mode": "dense",
+        "rss_kib": 83924,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.01,
+        "result_sha": "b8a960251520ad9483cb802db3943e25ef42a4687f53cd3562330b517ac15d50",
+        "status": "({ wide := true, msb := false },"
+      },
+      {
+        "mode": "sparse",
+        "rss_kib": 14296,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.01,
+        "result_sha": "b8a960251520ad9483cb802db3943e25ef42a4687f53cd3562330b517ac15d50",
+        "status": "({ wide := true, msb := false },"
+      }
+    ]
+  },
+  {
+    "fixture": "truncated-header",
+    "path": "truncated-header",
+    "size": 40,
+    "sha": "9545843c8b7a427414c26d12195a462c79da175b85d431d29b75d5b082189457",
+    "complete_result_and_span_trace_equal": true,
+    "trials": [
+      {
+        "mode": "dense",
+        "rss_kib": 6084,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "e0afcba8cbb9b2410b0639a40ecbad0b04660b7167cf643ece7e671ae334c3a0",
+        "status": "error: expected ELF64 LE"
+      },
+      {
+        "mode": "sparse",
+        "rss_kib": 6024,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "e0afcba8cbb9b2410b0639a40ecbad0b04660b7167cf643ece7e671ae334c3a0",
+        "status": "error: expected ELF64 LE"
+      }
+    ]
+  },
+  {
+    "fixture": "partial-SHT",
+    "path": "partial-SHT",
+    "size": 67789,
+    "sha": "7f35b13283588c6681d08b2c2b3243d68d04f757f95a55a8a9d601e177e4e8cb",
+    "complete_result_and_span_trace_equal": true,
+    "trials": [
+      {
+        "mode": "dense",
+        "rss_kib": 8152,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "41bb6f8407ef9b56edaac4d0764903f759e0b996f33f93c17e4d1c01f04f86dc",
+        "status": "error: invalid header table extent"
+      },
+      {
+        "mode": "sparse",
+        "rss_kib": 6020,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "41bb6f8407ef9b56edaac4d0764903f759e0b996f33f93c17e4d1c01f04f86dc",
+        "status": "error: invalid header table extent"
+      }
+    ]
+  },
+  {
+    "fixture": "ident-overlap-PHT",
+    "path": "ident-overlap-PHT",
+    "size": 67792,
+    "sha": "5f72c2aec3dc9143640149ffca190324ce008947cdae4256a5dab4b80438df10",
+    "complete_result_and_span_trace_equal": true,
+    "trials": [
+      {
+        "mode": "dense",
+        "rss_kib": 8216,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "fdd940cc9d05b59d45c8a58f16a3a94027ddba6f837b9cac20110158c42555c9",
+        "status": "error: expected one PT_DYNAMIC"
+      },
+      {
+        "mode": "sparse",
+        "rss_kib": 6028,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "fdd940cc9d05b59d45c8a58f16a3a94027ddba6f837b9cac20110158c42555c9",
+        "status": "error: expected one PT_DYNAMIC"
+      }
+    ]
+  },
+  {
+    "fixture": "overlapping-tables",
+    "path": "overlapping-tables",
+    "size": 67792,
+    "sha": "db86df40d12cbaec97be3f103b790f56b0e135fa2ee11df58ab6df85160ee1bb",
+    "complete_result_and_span_trace_equal": true,
+    "trials": [
+      {
+        "mode": "dense",
+        "rss_kib": 8104,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "542c511246620b47e60b543464fa0e9e5a91942fcd07fb0422459148f13a29e1",
+        "status": "error: section outside file"
+      },
+      {
+        "mode": "sparse",
+        "rss_kib": 6100,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "542c511246620b47e60b543464fa0e9e5a91942fcd07fb0422459148f13a29e1",
+        "status": "error: section outside file"
+      }
+    ]
+  },
+  {
+    "fixture": "ELF32-class",
+    "path": "ELF32-class",
+    "size": 67792,
+    "sha": "30d5e3e7fb04bf0cf7e42946d697c5a094f7aac1504cef29891e4cca49d36920",
+    "complete_result_and_span_trace_equal": true,
+    "trials": [
+      {
+        "mode": "dense",
+        "rss_kib": 6020,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "e0afcba8cbb9b2410b0639a40ecbad0b04660b7167cf643ece7e671ae334c3a0",
+        "status": "error: expected ELF64 LE"
+      },
+      {
+        "mode": "sparse",
+        "rss_kib": 6028,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "e0afcba8cbb9b2410b0639a40ecbad0b04660b7167cf643ece7e671ae334c3a0",
+        "status": "error: expected ELF64 LE"
+      }
+    ]
+  },
+  {
+    "fixture": "BE-order",
+    "path": "BE-order",
+    "size": 67792,
+    "sha": "019fe022052b269b5139e5a341a32966e8b9767982d69581a85ec5846d32be55",
+    "complete_result_and_span_trace_equal": true,
+    "trials": [
+      {
+        "mode": "dense",
+        "rss_kib": 6020,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "e0afcba8cbb9b2410b0639a40ecbad0b04660b7167cf643ece7e671ae334c3a0",
+        "status": "error: expected ELF64 LE"
+      },
+      {
+        "mode": "sparse",
+        "rss_kib": 6012,
+        "cpu_user": 0.0,
+        "cpu_system": 0.0,
+        "wall": 0.0,
+        "result_sha": "e0afcba8cbb9b2410b0639a40ecbad0b04660b7167cf643ece7e671ae334c3a0",
+        "status": "error: expected ELF64 LE"
+      }
+    ]
+  }
+]
