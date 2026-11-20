@@ -1,0 +1,200 @@
+{
+  "editor": "6f92241aa6c95459090cda93b7d1d9535675402f8e526cd24c257ef027cc9b44",
+  "upstream": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+  "ld": "GNU ld (GNU Binutils for Ubuntu) 2.42",
+  "cases": {
+    "original": {
+      "needed": [
+        "libz.so.1"
+      ],
+      "runtime": [
+        "libz.so.1"
+      ],
+      "sha256": "3be252240c726af7af9a54e385e660c6302e0d31610231340fa0da118efa252b",
+      "requests": {
+        "upstream libz.so.1": {
+          "status": 0,
+          "needed": [
+            "libz.so.1"
+          ],
+          "runtime": [
+            "libz.so.1"
+          ]
+        },
+        "lean libz.so.1": {
+          "status": 0,
+          "needed": [
+            "libz.so.1"
+          ],
+          "runtime": [
+            "libz.so.1"
+          ]
+        },
+        "upstream zlibVersion": {
+          "status": 0,
+          "needed": [
+            "zlibVersion"
+          ],
+          "runtime": [
+            "zlibVersion"
+          ]
+        },
+        "lean zlibVersion": {
+          "status": 0,
+          "needed": [
+            "zlibVersion"
+          ],
+          "runtime": [
+            "zlibVersion"
+          ]
+        },
+        "upstream libz-0123456789abcdef.so.1": {
+          "status": 0,
+          "needed": [
+            "libz-0123456789abcdef.so.1"
+          ],
+          "runtime": [
+            "libz-0123456789abcdef.so.1"
+          ]
+        },
+        "lean libz-0123456789abcdef.so.1": {
+          "status": 0,
+          "needed": [
+            "libz-0123456789abcdef.so.1"
+          ],
+          "runtime": [
+            "libz-0123456789abcdef.so.1"
+          ]
+        }
+      }
+    },
+    "section": {
+      "needed": [
+        "zlibVersion"
+      ],
+      "runtime": [
+        "libz.so.1"
+      ],
+      "sha256": "38fce47ee1165f12e0766f6dbb949b0a69acb5b5c96d5852e3abe59788fc546d",
+      "requests": {
+        "upstream libz.so.1": {
+          "status": 0,
+          "needed": [
+            "libz.so.1"
+          ],
+          "runtime": [
+            {
+              "error": "unterminated within DT_STRSZ"
+            }
+          ]
+        },
+        "lean libz.so.1": {
+          "status": 0,
+          "needed": [
+            "libz.so.1"
+          ],
+          "runtime": [
+            "libz.so.1"
+          ]
+        },
+        "upstream zlibVersion": {
+          "status": 0,
+          "needed": [
+            "zlibVersion"
+          ],
+          "runtime": [
+            "libz.so.1"
+          ]
+        },
+        "lean zlibVersion": {
+          "status": 0,
+          "needed": [
+            "zlibVersion"
+          ],
+          "runtime": [
+            "zlibVersion"
+          ]
+        },
+        "upstream libz-0123456789abcdef.so.1": {
+          "status": 0,
+          "needed": [
+            "libz-0123456789abcdef.so.1"
+          ],
+          "runtime": [
+            {
+              "error": "unterminated within DT_STRSZ"
+            }
+          ]
+        },
+        "lean libz-0123456789abcdef.so.1": {
+          "status": 1,
+          "error": "patchelf: SONAME allocation requires common source meanings"
+        }
+      }
+    },
+    "runtime": {
+      "needed": [
+        "libz.so.1"
+      ],
+      "runtime": [
+        "zlibVersion"
+      ],
+      "sha256": "7ac00989e7ba9ebe0f4c1a48f0b5dc60e194744c3b76db0e5ec53bd9237dadab",
+      "requests": {
+        "upstream libz.so.1": {
+          "status": 0,
+          "needed": [
+            "libz.so.1"
+          ],
+          "runtime": [
+            "zlibVersion"
+          ]
+        },
+        "lean libz.so.1": {
+          "status": 0,
+          "needed": [
+            "libz.so.1"
+          ],
+          "runtime": [
+            "libz.so.1"
+          ]
+        },
+        "upstream zlibVersion": {
+          "status": 0,
+          "needed": [
+            "zlibVersion"
+          ],
+          "runtime": [
+            {
+              "error": "unterminated within DT_STRSZ"
+            }
+          ]
+        },
+        "lean zlibVersion": {
+          "status": 0,
+          "needed": [
+            "zlibVersion"
+          ],
+          "runtime": [
+            "zlibVersion"
+          ]
+        },
+        "upstream libz-0123456789abcdef.so.1": {
+          "status": 0,
+          "needed": [
+            "libz-0123456789abcdef.so.1"
+          ],
+          "runtime": [
+            {
+              "error": "unterminated within DT_STRSZ"
+            }
+          ]
+        },
+        "lean libz-0123456789abcdef.so.1": {
+          "status": 1,
+          "error": "patchelf: SONAME allocation requires common source meanings"
+        }
+      }
+    }
+  }
+}
