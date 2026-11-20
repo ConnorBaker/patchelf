@@ -6,6 +6,7 @@ for name in ['donor','sdk','work']:parser.add_argument('--'+name,type=Path,requi
 args=parser.parse_args();d=args.work.resolve();d.mkdir();s=args.donor.resolve()/'src';l=args.donor.resolve()/'lib'
 here=Path(__file__).resolve().parent; sdk=args.sdk.resolve()/'bin'
 pins=json.loads(gzip.decompress((here/'selected.json.gz').read_bytes()))
+oldFresh=set(json.loads((here/'old-fresh.json').read_text()))
 old=d/'old';new=d/'new';comp=d/'compare'
 for f in [old,new,comp]:f.mkdir()
 def path(m):return Path(m.replace('.','/'))
@@ -24,7 +25,7 @@ def build(group,base,prefix):
     file=next(root/path(k).with_suffix('.olean') for root in prefix if (root/path(k).with_suffix('.olean')).is_file())
     assert hashfile(file)==expected,(m,k)
    obj=next((root/path(m).with_suffix('.olean') for root in prefix if (root/path(m).with_suffix('.olean')).is_file()),None)
-   if (group=='new' and m in {'CacheModeGuards','CacheModeSinglePass','CacheModeCommand','CacheModeQualified','CacheModeUseful','CacheModeWitness'}) or not obj or hashfile(obj)!=node['olean']:
+   if (group=='old' and m in oldFresh) or (group=='new' and m in {'CacheModeGuards','CacheModeSinglePass','CacheModeCommand','CacheModeQualified','CacheModeUseful','CacheModeWitness'}) or not obj or hashfile(obj)!=node['olean']:
     if '.' in m:raise ValueError('inconsistent product donor '+m)
     compile(m,src,base,prefix);obj=base/(m+'.olean')
    assert hashfile(obj)==node['olean'],(group,m)
