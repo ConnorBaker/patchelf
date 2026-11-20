@@ -1,0 +1,16 @@
+{
+  "count": "308666e92f23c9fc0c8e31455d908b386de31b8e99b0b6ca779d28f36018079b",
+  "flagged": "01afcb2641d2a1fb0d705f5054a1056aff824e7526ad10d2ff0d90c92d15eafc",
+  "wrong-kind": "4fbd60111a75ff9f1205c603b4002ee66e752f5a2a69c649946f90ec773fddd5",
+  "actualCacheRemoval": [
+    "count: owner=38 compactRow=true count=39 license=true emitted=actual:true counts=39/39 demands=Except.ok [39]/Except.ok [39]",
+    "flagged: owner=38 compactRow=true count=38 license=true emitted=actual:true counts=39/38 demands=Except.ok [39]/Except.error \"version count or link differs\"",
+    "wrong-kind: owner=38 compactRow=true count=39 license=true emitted=actual:true counts=39/39 demands=Except.error \"invalid section VERNEED extent or pool\"/Except.error \"invalid section VERNEED extent or pool\""
+  ],
+  "sourceReady": [
+    "'Patchelf.Elf.ResolutionCache.Phases.sourceReady' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "flagged: sourceReady=true",
+    "count: sourceReady=true",
+    "wrong-kind: sourceReady=true"
+  ]
+}
