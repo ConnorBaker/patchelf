@@ -1,0 +1,27 @@
+# All surviving rows: actual compacted fields and final assignment capture
+
+This successor removes the caller-supplied selected-row success premise on the bounded original SHT profile. `assignments_capture` takes original `i < e.sections.size`, `i ≠ note`, the whole original SHT file bound, and actual `assignments src e note g = .ok final`. It returns the selected row's actual `compactRow` success, its exact64-byte size, and physical-word membership in the **final** assignment list, including subsequent symbol-row writes. Existing `Ready.words` supplies successful assignment production in the integrated caller; this theorem is not an independent proof of overall useful source admission.
+
+`sectionRows_capture` strengthens the same pinned Std.Do.Spec.forIn_range prefix invariant to carry an existential actual row result and membership. Successful execution supplies each visited compactRow outcome; no flag/count conditions or supplied success on irrelevant rows are added. Whole-table source bounds derive the64-byte source row and bounded push. The exception postcondition remains True: this is preservation on a successful enclosing producer, not a totality claim.
+
+`CompactFields.compactRow_frame` applies to ordinary, flagged and REL/RELA rows. Its RowFrame states exact size preservation and equality of every bounded32-bit cell wholly outside [40,48). `RowFrame.read64` derives corresponding64-bit reads. Thus original kind(4), name(0), flags(8), address(16), file offset(24), file size(32), alignment(48) and entry size(56) are retained. `compactRow_link` separately proves the exact production link adjustment, including removed→0. Surviving valid STRTAB selection still needs the original independent link/kind/bound and ranked occurrence relation. The info/count field44 is intentionally excluded: flagged39→38 remains the real count counterexample.
+
+Combining capture with actual Ready.valid/emit_word yields the emitted physical row, and the all-sort field frame then supplies original scalar values. The separately owned indexed-view/NoteSurvivors lift establishes the proper emitted ordinal/election; it is not assumed or claimed by this lower packet. Membership alone does not defeat later conflicting aliases: the actual combined Licensed resource supplies value agreement. No new disjointness requirement excludes equal-value overlaps.
+
+## Existing proof/API reuse
+
+The actual writer is unchanged f8fa943310f877a8752c96dbe7a520b27d9ce32e. Scalar frame proofs use existing splice_size and readU32_splice_disjoint/inside laws; read64 reduces to two actual Reader reads. The range invariant uses Lean4.29.1 Std.Do.Spec.forIn_range:843. Its small Except bridge uses direct public semantic cases; no generated WP instance implementation name is unfolded.
+
+The existing SymbolMember proof is unchanged except importing OriginalGeometry directly rather than unused SectionMember. It still uses the exact public-export-only LayoutTransfer source from ffbf08e6. This removes old SectionMember, AssignMember and CompactNeed from the new actual lower dependency cone, without pretending that a whole-table-bounded capture theorem replaces their more general partial-table APIs. The duplicated old layout inversion is outside this new actual cone; retained evidence is charged below. No product rebuild/recovery/native run occurred: a bounded verified shared import lease was used.
+
+## Cost and controls
+
+New actual lower cone: **40 modules /15,756 physical /14,171 nonblank**, including meta SchemaDSL. Corresponding prior lower cone:40/15,774/14,188; the−18/−17 comparison has a stronger bounded-table profile and adds all-sort frame coverage, so it is not an all-input equivalence/concision acceptance. The three new proof sources cost217physical lines (73+89+55); existing SymbolMember32 and LayoutTransfer121 are also charged. Keeping both old and new evidence costs43/15,991physical: no whole-retained-cone reduction or shipping retirement is claimed. Separate executable control29lines.
+
+Strict compile and leanchecker AssignCapture pass with standard three axioms. Each of four regenerated actual original files exercises42 survivors,11 REL/RELA rows and10 or11 flagged rows. Actual scalar fields, exact link adjustment, and exact final assignment membership all pass. Wrong-kind numeric link remains a reader-binding negative, not a claimed valid STRTAB. Flagged count remains changed, not silently reclassified. No native-loader/public command claim is made.
+
+Initial proof attempts split nested elaborated conditions in the wrong order; the accepted source simplifies pure binds before the actual branches. A successor uses the public semantic Except truth cases suggested by the independent root review. The earlier broader conditional membership proof and its evidence remain immutable.
+
+## Replay
+
+`python3 replay.py --repo <Git checkout with pinned archives> --sdk <Lean4.29.1 SDK>` restores just the35 selected existing modules, reuses the exact existing transfer source, compiles the four new/rewired leaves and control, checks the kernel, regenerates the four originals and removes its TemporaryDirectory. Included logs come from this task's single borrowed-prefix compilation and controls, not an additional recovery run. The script was syntax-checked. All actual source/facet pairs and direct edges are in bindings.json. Rebuild every consuming upper source if changing its LayoutTransfer/SymbolMember binding; no old Ready facet can be mixed with a changed imported facet.
