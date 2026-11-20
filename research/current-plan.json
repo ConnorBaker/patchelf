@@ -512,7 +512,7 @@
       "224fda7e": {
         "source": "224fda7e14e4d94fc156c44cebd0eac51e7bad95",
         "binary_sha256": "9d0a3c484b1b5f947b13aac4bf2c31a11578f4e93c31ba979bd84640644a3069",
-        "status": "Upstream 65 pass/0 fail/9 skip. Original repo suite 77/1/1. Old duplicate NODEFLIB test requires first-only, while actual glibc observer needs last. Test-only successor under separate replay. Source 1541 repeat-set regression reproduced by root in three sequential actual calls; source 1540 and unmodified apt controls are byte-identical on repetition.",
+        "status": "Upstream 65 pass/0 fail/9 skip. Original repo suite 77/1/1. Old duplicate NODEFLIB test requires first-only, while actual glibc observer needs last. Separate rerun on the test-only revision passes 78/0/1. Source 1541 repeat-set regression reproduced by root in three sequential actual calls; source 1540 and unmodified apt controls are byte-identical on repetition.",
         "independent_bindings": {
           "fresh_by_stage": [
             24,
@@ -528,7 +528,12 @@
           "nonblank": 29163,
           "physical_delta_from_selected_9796": 161
         },
-        "suite": "production-cli-parity/needed-owner-integration/joined-224fda7e.json.gz"
+        "suite": "production-cli-parity/needed-owner-integration/joined-224fda7e.json.gz",
+        "test_only_successor": {
+          "revision": "c396f1cfa0d7664993ec352af612c3ed8d0efe5c",
+          "suite": "78 pass, zero fail, one skip; identical executable. All earlier suite results retain their original test sources.",
+          "entry": "production-cli-parity/needed-owner-integration/nodeflib-test-c396f1cf.json"
+        }
       }
     },
     "aarch_stored_meaning": {
