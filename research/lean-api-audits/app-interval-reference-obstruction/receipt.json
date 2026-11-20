@@ -1,0 +1,59 @@
+{
+  "parent": "f29164e6f1eb90c2839973f74cca5395137c843d",
+  "product": "acf1bb01f2c63c83b0349e704abdaf179de3f13c",
+  "sourceFixtureSha256": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+  "modules": {
+    "AppIntervalContents": {
+      "direct": {
+        "Apps": "de1ac1cb7c6459646af9843c9280c423a918364e87c9b975fa653c80c6257804",
+        "ReferenceCover": "6bdd65a3e67a6acd74bd7185b94a390ad659d8d75fefabc8b5c9742c90466fc9"
+      },
+      "kind": "research",
+      "nonblank": 39,
+      "objectSha": "f2b2cea03d5b88b6f78720d8b5d578a088786802b5d74fc20541281c67ce42e0",
+      "physical": 44,
+      "sdk": {
+        "lib/lean/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+      },
+      "sourceSha": "eb7cf2956c3d721f5e78aca60a0737f8f22b7cd4fec5a8846246bf7e2a719f74"
+    },
+    "RefuseRetained": {
+      "direct": {
+        "AppIntervalContents": "f2b2cea03d5b88b6f78720d8b5d578a088786802b5d74fc20541281c67ce42e0",
+        "WatchedResult": "5c467ad23d741a7e280ac8f0f6d4d5d05e5d0966c4d154b6fa28febc16c89389"
+      },
+      "kind": "research",
+      "nonblank": 48,
+      "objectSha": "e58c2913a67e50e67712916fc44efc51920ab5f3511d87f18ebb181dfefd1d06",
+      "physical": 53,
+      "sdk": {
+        "lib/lean/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+      },
+      "sourceSha": "67c700ff80573533d5b1ae1c71d97318e8aeb5a40808655c40c05718e674c22f"
+    },
+    "ExactAppCase": {
+      "direct": {
+        "AppIntervalContents": "f2b2cea03d5b88b6f78720d8b5d578a088786802b5d74fc20541281c67ce42e0"
+      },
+      "kind": "research",
+      "nonblank": 9,
+      "objectSha": "29a1c36abcdee864aba60489a0131ba6c513d71ae32569b282d2a574939e8f95",
+      "physical": 9,
+      "sdk": {
+        "lib/lean/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+      },
+      "sourceSha": "be8f2aca11853e9d248b8ee2d0f42f281e0f4f3156fd5acb81ec1b0477639fee"
+    }
+  },
+  "controls": 5,
+  "actualWordOnlySuccess": true,
+  "actualFullHashSemanticRefusal": true,
+  "newMatcher": false,
+  "newNativeBuild": false,
+  "sourceQualifier": "original successful Apps.observe + actual query on each interval, no emitted-file scan",
+  "apiCompatibility": "prior actual deactivate success preserved with identical returned result for key32",
+  "kernel": {
+    "module": "RefuseRetained",
+    "exit": 0
+  }
+}
