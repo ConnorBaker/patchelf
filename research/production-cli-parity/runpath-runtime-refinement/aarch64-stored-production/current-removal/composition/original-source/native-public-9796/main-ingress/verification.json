@@ -1,0 +1,119 @@
+{
+  "production": "9796eb3df7ea874e93b056363d0a923040bc7790",
+  "old": "7f401291a61ea961d5937add8c365b83e5df40ec",
+  "fresh": {
+    "NativeSetFile": {
+      "source": "f23266e3eb9a3a3e2830a012fee42d0316c7ecb4fc1e5131d4493ed1c32ead9e",
+      "facets": {
+        ".olean": "7d692f617e9d0b34807c4393ae2a593a240b624e7a11c86ae059991248bdc523"
+      }
+    },
+    "NativeSetDash": {
+      "source": "6a44b73890968a1c5f201054286ee1931d340552dbf7fcb61f30dba26eaca1cc",
+      "facets": {
+        ".olean": "6501533ccc4c4d09d8651d8f9435f4f07120e8696826a7343717e4af5ea0fe95",
+        ".olean.private": "06a7a05393054e91f8d29943c01d5cb5ccbd9bc85f773d956ea7c350eae05aed",
+        ".olean.server": "d6975733b7b8fbae61755a0ddbb1dc9144a1877bfee0a9d7687549d613ca50ae",
+        ".ir": "c3a3d4307da82c726510fb3869cddfe71ad9aba6fa46706a4b1a9dfa801dc7b4"
+      }
+    },
+    "NativeSetIngress": {
+      "source": "2a8e2fae8979222cd6609105a9fbb25b388f04186dcfbc5abbea7cea88b80b03",
+      "facets": {
+        ".olean": "29d751e344797b36211872207b2496669f57f6975f01dddefaa2a61b383a1784"
+      }
+    },
+    "OriginalNativeSet": {
+      "source": "58a42fe3d51b9468187cc1c8ad7c8dca8d0f467e4691902b9848ef282578f0d9",
+      "facets": {
+        ".olean": "6a664e99536a30b8cf375747a6b79b12cf67cb3631a7f84d85a8f2ec806536ee"
+      }
+    },
+    "OriginalNativeMain": {
+      "source": "a6638c7419f93965b57436565ef782752f3b901d0268b15a0571b4d522bca072",
+      "facets": {
+        ".olean": "8814a807c9abab84899e1888b98fb2143dc4c290f23f23e2360a31be1c32da1a"
+      }
+    },
+    "MainAudit": {
+      "source": "0d3c1daa80461f595964584cde28151f2aae0aeab82e18843770be73649c21a9",
+      "facets": {
+        ".olean": "be20810abe5192b83c798d4cdc77b9a05f7b52fda682481aee9e352230f4c6e7"
+      }
+    }
+  },
+  "owned": "132 declarations across 5 modules",
+  "totals": {
+    "NativeSetIngress": {
+      "Cli": [
+        2,
+        1778,
+        1604
+      ],
+      "all": [
+        99,
+        28608,
+        25633
+      ],
+      "project": [
+        97,
+        26830,
+        24029
+      ]
+    },
+    "OriginalNativeMain": {
+      "Cli": [
+        2,
+        1778,
+        1604
+      ],
+      "all": [
+        123,
+        30089,
+        26981
+      ],
+      "project": [
+        121,
+        28311,
+        25377
+      ]
+    },
+    "OriginalNativeSet": {
+      "Cli": [
+        2,
+        1778,
+        1604
+      ],
+      "all": [
+        115,
+        29706,
+        26629
+      ],
+      "project": [
+        113,
+        27928,
+        25025
+      ]
+    },
+    "Patchelf/Main": {
+      "Cli": [
+        2,
+        1778,
+        1604
+      ],
+      "all": [
+        92,
+        28236,
+        25290
+      ],
+      "project": [
+        90,
+        26458,
+        23686
+      ]
+    }
+  },
+  "effect": "main with actual argv after real operand-resolution step; existing source/IO read-world relation preserves IO errors",
+  "portable": "Six modules reproduced all 9 source-bound public/private/server/IR artifact hashes as applicable; 132 declarations in five modules passed the standard-three-axiom audit. Four positive process edits and two negative response-file controls reproduced independent JSON exactly. Both native C++ literal comparison queries refused the original input.",
+  "portableFacetCount": 9
+}

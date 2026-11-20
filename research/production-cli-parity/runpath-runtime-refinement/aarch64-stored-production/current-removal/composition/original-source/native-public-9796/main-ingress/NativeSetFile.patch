@@ -1,0 +1,20 @@
+--- a/NativeSetFile.lean
++++ b/NativeSetFile.lean
+@@ -17,2 +17,2 @@
+-  {values := [("--set-rpath",.inr text),("--output",.inl dest)]}
+-def options (dest : String) : Options := {outputPath := some ⟨dest⟩}
++  {values := [("--output",.inl dest),("--set-rpath",.inr text)], files := #["input.elf"]}
++def options (dest : String) (debug : Bool := false) : Options := {debug,outputPath := some ⟨dest⟩}
+@@ -29,2 +29,2 @@
+-    (set : ClassView.setClassPath src text false none 4096 false = .ok out) :
+-    flagFile (request text dest) (options dest) path w₀ =
++    (set : ClassView.setClassPath src text false none 4096 false = .ok out) (debug : Bool := false) :
++    flagFile (request text dest) (options dest debug) path w₀ =
+@@ -32 +32 @@
+-          publishPathOrNeeded (request text dest) (options dest) path src out) w₁ := by
++          publishPathOrNeeded (request text dest) (options dest debug) path src out) w₁ := by
+@@ -58,2 +58,2 @@
+-    (relocations : ClassView.retainRuntimeRelocations src out = .ok ()) :
+-    publishPathOrNeeded (request text dest) (options dest) path src out =
++    (relocations : ClassView.retainRuntimeRelocations src out = .ok ()) (debug : Bool := false) :
++    publishPathOrNeeded (request text dest) (options dest debug) path src out =

@@ -1,0 +1,23 @@
+--- a/MainSourceProbe.lean
++++ b/MainSourceProbe.lean
+@@ -2 +2,2 @@
+-import OriginalNativeSet
++import OriginalNativeMain
++open Patchelf.Research.NativeSetIngress
+@@ -56 +57 @@
+-  have _ := source_write qual input (by simp [proved,Except.isOk,Except.toBool])
++  have _ := source_main qual input (by simp [proved,Except.isOk,Except.toBool])
+@@ -60,5 +61,8 @@
+-def main (args : List String) : IO Unit := do
+-  let [file,text] := args | throw (IO.userError "input text")
+-  let i ← IO.ofExcept (witness (← IO.FS.readBinFile file) text.toUTF8)
+-  IO.println s!"original source proves the ordinary write action, the split path, retained names, relocation retention and native validation at stored index {i}"
+-#print axioms Patchelf.Research.NativeSetFile.source_write
++def checkEnvironment : IO Unit := do
++  let some file ← IO.getEnv "PATCHELF_QUALIFIER_INPUT" | throw (IO.userError "set the source ELF path")
++  let some operand ← IO.getEnv "PATCHELF_QUALIFIER_OPERAND" | throw (IO.userError "set the path operand file")
++  let i ← IO.ofExcept (witness (← IO.FS.readBinFile file) (← IO.FS.readBinFile operand))
++  IO.println s!"source of the ordinary main theorem qualified at stored index {i}"
++
++#eval checkEnvironment
++#print axioms Patchelf.Research.NativeSetIngress.source_main
