@@ -1,0 +1,1045 @@
+{
+  "exact-runtime.watch": {
+    "sha256": "5c3fa3f7d0147889ee6c598d9ebfdfd1684a08f38c48a562a4857a5e78c466af",
+    "count": 200096,
+    "rc": 0,
+    "answer": "1671982262",
+    "providers": [
+      "/tmp/patchelf-note-role-0AHDdJoZ/libdependency.so"
+    ],
+    "programs": [
+      {
+        "index": 0,
+        "kind": 1,
+        "offset": 0,
+        "va": 0,
+        "filesz": 876,
+        "memsz": 876,
+        "selects": false
+      },
+      {
+        "index": 3,
+        "kind": 1,
+        "offset": 65216,
+        "va": 130752,
+        "filesz": 328,
+        "memsz": 328,
+        "selects": false
+      },
+      {
+        "index": 6,
+        "kind": 1,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 7,
+        "kind": 4,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 8,
+        "kind": 1,
+        "offset": 196608,
+        "va": 262144,
+        "filesz": 1432,
+        "memsz": 1432,
+        "selects": false
+      },
+      {
+        "index": 9,
+        "kind": 4,
+        "offset": 197760,
+        "va": 263296,
+        "filesz": 36,
+        "memsz": 36,
+        "selects": false
+      }
+    ],
+    "note_payload": "0600000052000000b66ca8634e69784f53000000",
+    "dynamic": [
+      "0x000000000000001d (RUNPATH)            Library runpath: [/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x]",
+      "0x000000006ffffef5 (GNU_HASH)           0x404a8"
+    ]
+  },
+  "exact-runtime.watch.changed.f676": {
+    "sha256": "d2641b677ab3b36f2c35105d5bc9aaa151b6d429280ff8f7412f203cbf1b4fb9",
+    "count": 263424,
+    "rc": -11,
+    "answer": "",
+    "providers": [
+      "/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x/libdependency.so"
+    ],
+    "programs": [
+      {
+        "index": 0,
+        "kind": 1,
+        "offset": 0,
+        "va": 0,
+        "filesz": 876,
+        "memsz": 876,
+        "selects": false
+      },
+      {
+        "index": 3,
+        "kind": 1,
+        "offset": 65216,
+        "va": 130752,
+        "filesz": 328,
+        "memsz": 328,
+        "selects": false
+      },
+      {
+        "index": 6,
+        "kind": 1,
+        "offset": 196608,
+        "va": 262144,
+        "filesz": 1432,
+        "memsz": 1432,
+        "selects": false
+      },
+      {
+        "index": 7,
+        "kind": 4,
+        "offset": 197760,
+        "va": 263296,
+        "filesz": 36,
+        "memsz": 36,
+        "selects": false
+      },
+      {
+        "index": 8,
+        "kind": 1,
+        "offset": 262144,
+        "va": 327680,
+        "filesz": 191,
+        "memsz": 191,
+        "selects": false
+      }
+    ],
+    "note_payload": "0000000000000000000000000000000000000000",
+    "dynamic": [
+      "0x000000000000001d (RUNPATH)            Library runpath: [/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x:/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x]",
+      "0x000000006ffffef5 (GNU_HASH)           0x404a8"
+    ]
+  },
+  "exact-runtime.watch.changed.acf1": {
+    "sha256": "d2641b677ab3b36f2c35105d5bc9aaa151b6d429280ff8f7412f203cbf1b4fb9",
+    "count": 263424,
+    "rc": -11,
+    "answer": "",
+    "providers": [
+      "/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x/libdependency.so"
+    ],
+    "programs": [
+      {
+        "index": 0,
+        "kind": 1,
+        "offset": 0,
+        "va": 0,
+        "filesz": 876,
+        "memsz": 876,
+        "selects": false
+      },
+      {
+        "index": 3,
+        "kind": 1,
+        "offset": 65216,
+        "va": 130752,
+        "filesz": 328,
+        "memsz": 328,
+        "selects": false
+      },
+      {
+        "index": 6,
+        "kind": 1,
+        "offset": 196608,
+        "va": 262144,
+        "filesz": 1432,
+        "memsz": 1432,
+        "selects": false
+      },
+      {
+        "index": 7,
+        "kind": 4,
+        "offset": 197760,
+        "va": 263296,
+        "filesz": 36,
+        "memsz": 36,
+        "selects": false
+      },
+      {
+        "index": 8,
+        "kind": 1,
+        "offset": 262144,
+        "va": 327680,
+        "filesz": 191,
+        "memsz": 191,
+        "selects": false
+      }
+    ],
+    "note_payload": "0000000000000000000000000000000000000000",
+    "dynamic": [
+      "0x000000000000001d (RUNPATH)            Library runpath: [/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x:/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x]",
+      "0x000000006ffffef5 (GNU_HASH)           0x404a8"
+    ]
+  },
+  "exact-runtime.watch.changed.cpp": {
+    "sha256": "cc0975fc0f9eca58d3593adb371c7a7b6fa3627f5f9a85fb036a5a1773a478cb",
+    "count": 264217,
+    "rc": 0,
+    "answer": "1671982262",
+    "providers": [
+      "/tmp/patchelf-note-role-0AHDdJoZ/libdependency.so"
+    ],
+    "programs": [
+      {
+        "index": 0,
+        "kind": 1,
+        "offset": 0,
+        "va": 0,
+        "filesz": 876,
+        "memsz": 876,
+        "selects": false
+      },
+      {
+        "index": 3,
+        "kind": 1,
+        "offset": 65216,
+        "va": 130752,
+        "filesz": 328,
+        "memsz": 328,
+        "selects": false
+      },
+      {
+        "index": 6,
+        "kind": 1,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 7,
+        "kind": 4,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 8,
+        "kind": 1,
+        "offset": 196608,
+        "va": 262144,
+        "filesz": 1432,
+        "memsz": 1432,
+        "selects": false
+      },
+      {
+        "index": 9,
+        "kind": 4,
+        "offset": 197760,
+        "va": 263296,
+        "filesz": 36,
+        "memsz": 36,
+        "selects": false
+      },
+      {
+        "index": 10,
+        "kind": 1,
+        "offset": 262144,
+        "va": 327680,
+        "filesz": 2072,
+        "memsz": 2072,
+        "selects": false
+      }
+    ],
+    "note_payload": "0600000052000000b66ca8634e69784f53000000",
+    "dynamic": [
+      "0x000000000000001d (RUNPATH)            Library runpath: [/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x:/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x]",
+      "0x000000006ffffef5 (GNU_HASH)           0x404a8"
+    ]
+  },
+  "owner-hidden.watch": {
+    "sha256": "4810e576677186b7d9f3e4b567db1b7b9216384400cea1526645a7f3c8fc84d0",
+    "count": 200096,
+    "rc": 0,
+    "answer": "1671982262",
+    "providers": [
+      "/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x/libdependency.so"
+    ],
+    "programs": [
+      {
+        "index": 0,
+        "kind": 1,
+        "offset": 0,
+        "va": 0,
+        "filesz": 876,
+        "memsz": 876,
+        "selects": false
+      },
+      {
+        "index": 3,
+        "kind": 1,
+        "offset": 65216,
+        "va": 130752,
+        "filesz": 328,
+        "memsz": 328,
+        "selects": false
+      },
+      {
+        "index": 6,
+        "kind": 1,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 7,
+        "kind": 4,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 8,
+        "kind": 1,
+        "offset": 196608,
+        "va": 262144,
+        "filesz": 1432,
+        "memsz": 1432,
+        "selects": false
+      },
+      {
+        "index": 9,
+        "kind": 4,
+        "offset": 197760,
+        "va": 263296,
+        "filesz": 36,
+        "memsz": 36,
+        "selects": false
+      }
+    ],
+    "note_payload": "0600000052000000b66ca8635869784f53000000",
+    "dynamic": [
+      "0x000000000000001d (RUNPATH)            Library runpath: [/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x]",
+      "0x000000006ffffef5 (GNU_HASH)           0x404a8"
+    ]
+  },
+  "owner-hidden.watch.changed.f676": {
+    "sha256": "33beee19c54b677390023d284e6f0bdc4622d4186030be5c17f40ae749f7e990",
+    "count": 263488,
+    "rc": 0,
+    "answer": "1671982262",
+    "providers": [
+      "/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x/libdependency.so"
+    ],
+    "programs": [
+      {
+        "index": 0,
+        "kind": 1,
+        "offset": 0,
+        "va": 0,
+        "filesz": 876,
+        "memsz": 876,
+        "selects": false
+      },
+      {
+        "index": 3,
+        "kind": 1,
+        "offset": 65216,
+        "va": 130752,
+        "filesz": 328,
+        "memsz": 328,
+        "selects": false
+      },
+      {
+        "index": 6,
+        "kind": 1,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 7,
+        "kind": 4,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 8,
+        "kind": 1,
+        "offset": 196608,
+        "va": 262144,
+        "filesz": 1432,
+        "memsz": 1432,
+        "selects": false
+      },
+      {
+        "index": 9,
+        "kind": 4,
+        "offset": 197760,
+        "va": 263296,
+        "filesz": 36,
+        "memsz": 36,
+        "selects": false
+      },
+      {
+        "index": 10,
+        "kind": 1,
+        "offset": 262144,
+        "va": 327680,
+        "filesz": 191,
+        "memsz": 191,
+        "selects": false
+      }
+    ],
+    "note_payload": "0600000052000000b66ca8635869784f53000000",
+    "dynamic": [
+      "0x000000000000001d (RUNPATH)            Library runpath: [/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x:/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x]",
+      "0x000000006ffffef5 (GNU_HASH)           0x404a8"
+    ]
+  },
+  "owner-hidden.watch.changed.acf1": {
+    "sha256": "33beee19c54b677390023d284e6f0bdc4622d4186030be5c17f40ae749f7e990",
+    "count": 263488,
+    "rc": 0,
+    "answer": "1671982262",
+    "providers": [
+      "/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x/libdependency.so"
+    ],
+    "programs": [
+      {
+        "index": 0,
+        "kind": 1,
+        "offset": 0,
+        "va": 0,
+        "filesz": 876,
+        "memsz": 876,
+        "selects": false
+      },
+      {
+        "index": 3,
+        "kind": 1,
+        "offset": 65216,
+        "va": 130752,
+        "filesz": 328,
+        "memsz": 328,
+        "selects": false
+      },
+      {
+        "index": 6,
+        "kind": 1,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 7,
+        "kind": 4,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 8,
+        "kind": 1,
+        "offset": 196608,
+        "va": 262144,
+        "filesz": 1432,
+        "memsz": 1432,
+        "selects": false
+      },
+      {
+        "index": 9,
+        "kind": 4,
+        "offset": 197760,
+        "va": 263296,
+        "filesz": 36,
+        "memsz": 36,
+        "selects": false
+      },
+      {
+        "index": 10,
+        "kind": 1,
+        "offset": 262144,
+        "va": 327680,
+        "filesz": 191,
+        "memsz": 191,
+        "selects": false
+      }
+    ],
+    "note_payload": "0600000052000000b66ca8635869784f53000000",
+    "dynamic": [
+      "0x000000000000001d (RUNPATH)            Library runpath: [/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x:/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x]",
+      "0x000000006ffffef5 (GNU_HASH)           0x404a8"
+    ]
+  },
+  "owner-hidden.watch.changed.cpp": {
+    "sha256": "ed496a9d1eff886b22dd4b4c488981d0186448e895db1f744ec36ea1d9d3e7d3",
+    "count": 264217,
+    "rc": 0,
+    "answer": "1671982262",
+    "providers": [
+      "/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x/libdependency.so"
+    ],
+    "programs": [
+      {
+        "index": 0,
+        "kind": 1,
+        "offset": 0,
+        "va": 0,
+        "filesz": 876,
+        "memsz": 876,
+        "selects": false
+      },
+      {
+        "index": 3,
+        "kind": 1,
+        "offset": 65216,
+        "va": 130752,
+        "filesz": 328,
+        "memsz": 328,
+        "selects": false
+      },
+      {
+        "index": 6,
+        "kind": 1,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 7,
+        "kind": 4,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 8,
+        "kind": 1,
+        "offset": 196608,
+        "va": 262144,
+        "filesz": 1432,
+        "memsz": 1432,
+        "selects": false
+      },
+      {
+        "index": 9,
+        "kind": 4,
+        "offset": 197760,
+        "va": 263296,
+        "filesz": 36,
+        "memsz": 36,
+        "selects": false
+      },
+      {
+        "index": 10,
+        "kind": 1,
+        "offset": 262144,
+        "va": 327680,
+        "filesz": 2072,
+        "memsz": 2072,
+        "selects": false
+      }
+    ],
+    "note_payload": "0600000052000000b66ca8635869784f53000000",
+    "dynamic": [
+      "0x000000000000001d (RUNPATH)            Library runpath: [/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x:/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x]",
+      "0x000000006ffffef5 (GNU_HASH)           0x404a8"
+    ]
+  },
+  "published-then-hide.so": {
+    "sha256": "ed496a9d1eff886b22dd4b4c488981d0186448e895db1f744ec36ea1d9d3e7d3",
+    "count": 264217,
+    "rc": 0,
+    "answer": "1671982262",
+    "providers": [
+      "/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x/libdependency.so"
+    ],
+    "programs": [
+      {
+        "index": 0,
+        "kind": 1,
+        "offset": 0,
+        "va": 0,
+        "filesz": 876,
+        "memsz": 876,
+        "selects": false
+      },
+      {
+        "index": 3,
+        "kind": 1,
+        "offset": 65216,
+        "va": 130752,
+        "filesz": 328,
+        "memsz": 328,
+        "selects": false
+      },
+      {
+        "index": 6,
+        "kind": 1,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 7,
+        "kind": 4,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 8,
+        "kind": 1,
+        "offset": 196608,
+        "va": 262144,
+        "filesz": 1432,
+        "memsz": 1432,
+        "selects": false
+      },
+      {
+        "index": 9,
+        "kind": 4,
+        "offset": 197760,
+        "va": 263296,
+        "filesz": 36,
+        "memsz": 36,
+        "selects": false
+      },
+      {
+        "index": 10,
+        "kind": 1,
+        "offset": 262144,
+        "va": 327680,
+        "filesz": 2072,
+        "memsz": 2072,
+        "selects": false
+      }
+    ],
+    "note_payload": "0600000052000000b66ca8635869784f53000000",
+    "dynamic": [
+      "0x000000000000001d (RUNPATH)            Library runpath: [/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x:/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x]",
+      "0x000000006ffffef5 (GNU_HASH)           0x404a8"
+    ]
+  },
+  "scrubbed.watch": {
+    "sha256": "4a7303b51f124e68014c627424cb68762e71da2a21cf7041aa21074fa6890595",
+    "count": 200096,
+    "rc": 0,
+    "answer": "1671982262",
+    "providers": [
+      "/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x/libdependency.so"
+    ],
+    "programs": [
+      {
+        "index": 0,
+        "kind": 1,
+        "offset": 0,
+        "va": 0,
+        "filesz": 876,
+        "memsz": 876,
+        "selects": false
+      },
+      {
+        "index": 3,
+        "kind": 1,
+        "offset": 65216,
+        "va": 130752,
+        "filesz": 328,
+        "memsz": 328,
+        "selects": false
+      },
+      {
+        "index": 6,
+        "kind": 1,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 7,
+        "kind": 4,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 8,
+        "kind": 1,
+        "offset": 196608,
+        "va": 262144,
+        "filesz": 1432,
+        "memsz": 1432,
+        "selects": false
+      },
+      {
+        "index": 9,
+        "kind": 4,
+        "offset": 197760,
+        "va": 263296,
+        "filesz": 36,
+        "memsz": 36,
+        "selects": false
+      }
+    ],
+    "note_payload": "0600000052000000b66ca8635869784f53000000",
+    "dynamic": [
+      "0x000000000000001d (RUNPATH)            Library runpath: [/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x]",
+      "0x000000006ffffef5 (GNU_HASH)           0x404a8"
+    ]
+  },
+  "scrubbed.watch.changed.f676": {
+    "sha256": "b78a4a4e3fa6f4f120338e54948951633d2bed9c45c01024c99f5483bee731d7",
+    "count": 263488,
+    "rc": 0,
+    "answer": "1671982262",
+    "providers": [
+      "/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x/libdependency.so"
+    ],
+    "programs": [
+      {
+        "index": 0,
+        "kind": 1,
+        "offset": 0,
+        "va": 0,
+        "filesz": 876,
+        "memsz": 876,
+        "selects": false
+      },
+      {
+        "index": 3,
+        "kind": 1,
+        "offset": 65216,
+        "va": 130752,
+        "filesz": 328,
+        "memsz": 328,
+        "selects": false
+      },
+      {
+        "index": 6,
+        "kind": 1,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 7,
+        "kind": 4,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 8,
+        "kind": 1,
+        "offset": 196608,
+        "va": 262144,
+        "filesz": 1432,
+        "memsz": 1432,
+        "selects": false
+      },
+      {
+        "index": 9,
+        "kind": 4,
+        "offset": 197760,
+        "va": 263296,
+        "filesz": 36,
+        "memsz": 36,
+        "selects": false
+      },
+      {
+        "index": 10,
+        "kind": 1,
+        "offset": 262144,
+        "va": 327680,
+        "filesz": 191,
+        "memsz": 191,
+        "selects": false
+      }
+    ],
+    "note_payload": "0600000052000000b66ca8635869784f53000000",
+    "dynamic": [
+      "0x000000000000001d (RUNPATH)            Library runpath: [/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x:/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x]",
+      "0x000000006ffffef5 (GNU_HASH)           0x404a8"
+    ]
+  },
+  "scrubbed.watch.changed.acf1": {
+    "sha256": "b78a4a4e3fa6f4f120338e54948951633d2bed9c45c01024c99f5483bee731d7",
+    "count": 263488,
+    "rc": 0,
+    "answer": "1671982262",
+    "providers": [
+      "/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x/libdependency.so"
+    ],
+    "programs": [
+      {
+        "index": 0,
+        "kind": 1,
+        "offset": 0,
+        "va": 0,
+        "filesz": 876,
+        "memsz": 876,
+        "selects": false
+      },
+      {
+        "index": 3,
+        "kind": 1,
+        "offset": 65216,
+        "va": 130752,
+        "filesz": 328,
+        "memsz": 328,
+        "selects": false
+      },
+      {
+        "index": 6,
+        "kind": 1,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 7,
+        "kind": 4,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 8,
+        "kind": 1,
+        "offset": 196608,
+        "va": 262144,
+        "filesz": 1432,
+        "memsz": 1432,
+        "selects": false
+      },
+      {
+        "index": 9,
+        "kind": 4,
+        "offset": 197760,
+        "va": 263296,
+        "filesz": 36,
+        "memsz": 36,
+        "selects": false
+      },
+      {
+        "index": 10,
+        "kind": 1,
+        "offset": 262144,
+        "va": 327680,
+        "filesz": 191,
+        "memsz": 191,
+        "selects": false
+      }
+    ],
+    "note_payload": "0600000052000000b66ca8635869784f53000000",
+    "dynamic": [
+      "0x000000000000001d (RUNPATH)            Library runpath: [/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x:/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x]",
+      "0x000000006ffffef5 (GNU_HASH)           0x404a8"
+    ]
+  },
+  "scrubbed.watch.changed.cpp": {
+    "sha256": "1fd599f1f17439d4c1abfea70473c42973e7f519c0a94488dc4c8017e6cbebe7",
+    "count": 264217,
+    "rc": 0,
+    "answer": "1671982262",
+    "providers": [
+      "/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x/libdependency.so"
+    ],
+    "programs": [
+      {
+        "index": 0,
+        "kind": 1,
+        "offset": 0,
+        "va": 0,
+        "filesz": 876,
+        "memsz": 876,
+        "selects": false
+      },
+      {
+        "index": 3,
+        "kind": 1,
+        "offset": 65216,
+        "va": 130752,
+        "filesz": 328,
+        "memsz": 328,
+        "selects": false
+      },
+      {
+        "index": 6,
+        "kind": 1,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 7,
+        "kind": 4,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 8,
+        "kind": 1,
+        "offset": 196608,
+        "va": 262144,
+        "filesz": 1432,
+        "memsz": 1432,
+        "selects": false
+      },
+      {
+        "index": 9,
+        "kind": 4,
+        "offset": 197760,
+        "va": 263296,
+        "filesz": 36,
+        "memsz": 36,
+        "selects": false
+      },
+      {
+        "index": 10,
+        "kind": 1,
+        "offset": 262144,
+        "va": 327680,
+        "filesz": 2072,
+        "memsz": 2072,
+        "selects": false
+      }
+    ],
+    "note_payload": "0600000052000000b66ca8635869784f53000000",
+    "dynamic": [
+      "0x000000000000001d (RUNPATH)            Library runpath: [/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x:/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x]",
+      "0x000000006ffffef5 (GNU_HASH)           0x404a8"
+    ]
+  },
+  "published-then-scrub.so": {
+    "sha256": "1fd599f1f17439d4c1abfea70473c42973e7f519c0a94488dc4c8017e6cbebe7",
+    "count": 264217,
+    "rc": 0,
+    "answer": "1671982262",
+    "providers": [
+      "/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x/libdependency.so"
+    ],
+    "programs": [
+      {
+        "index": 0,
+        "kind": 1,
+        "offset": 0,
+        "va": 0,
+        "filesz": 876,
+        "memsz": 876,
+        "selects": false
+      },
+      {
+        "index": 3,
+        "kind": 1,
+        "offset": 65216,
+        "va": 130752,
+        "filesz": 328,
+        "memsz": 328,
+        "selects": false
+      },
+      {
+        "index": 6,
+        "kind": 1,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 7,
+        "kind": 4,
+        "offset": 131072,
+        "va": 196608,
+        "filesz": 104,
+        "memsz": 104,
+        "selects": true
+      },
+      {
+        "index": 8,
+        "kind": 1,
+        "offset": 196608,
+        "va": 262144,
+        "filesz": 1432,
+        "memsz": 1432,
+        "selects": false
+      },
+      {
+        "index": 9,
+        "kind": 4,
+        "offset": 197760,
+        "va": 263296,
+        "filesz": 36,
+        "memsz": 36,
+        "selects": false
+      },
+      {
+        "index": 10,
+        "kind": 1,
+        "offset": 262144,
+        "va": 327680,
+        "filesz": 2072,
+        "memsz": 2072,
+        "selects": false
+      }
+    ],
+    "note_payload": "0600000052000000b66ca8635869784f53000000",
+    "dynamic": [
+      "0x000000000000001d (RUNPATH)            Library runpath: [/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x:/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x]",
+      "0x000000006ffffef5 (GNU_HASH)           0x404a8"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+role paths=some #[#[(29,
+     some { data := #[47, 110, 105, 120, 47, 115, 116, 111, 114, 101, 47, 122, 108, 53, 50, 107, 97, 97, 100, 113, 52,
+                 110, 106, 99, 48, 113, 98, 98, 110, 112, 110, 118, 98, 57, 114, 49, 53, 104, 121, 106, 50, 53, 108, 45,
+                 120] })]]
+forced fixedCommand: Except.error "nominal spelling differs"
+forced command: Except.error "no common stored index for runtime and section names"

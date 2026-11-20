@@ -1,0 +1,38 @@
+/tmp/patchelf-note-role-0AHDdJoZ/exact-runtime.watch identity=false frame=true
+input runtimeBytes=Except.ok [(65536, Except.ok { data := #[182, 108, 168, 99] }),
+ (32768, Except.ok { data := #[182, 108, 168, 99] }),
+ (16384, Except.ok { data := #[182, 108, 168, 99] }),
+ (8192, Except.ok { data := #[182, 108, 168, 99] }),
+ (4096, Except.ok { data := #[182, 108, 168, 99] })]
+input Apps.observe=Except.ok [(65536, [{ data := #[182, 108, 168, 99] }]),
+ (32768, [{ data := #[182, 108, 168, 99] }]),
+ (16384, [{ data := #[182, 108, 168, 99] }]),
+ (8192, [{ data := #[182, 108, 168, 99] }]),
+ (4096, [{ data := #[182, 108, 168, 99] }])]
+prepared runtimeBytes=Except.ok [(65536, Except.error "inaccessible i386 relocation memory"),
+ (32768, Except.error "inaccessible i386 relocation memory"),
+ (16384, Except.error "inaccessible i386 relocation memory"),
+ (8192, Except.error "inaccessible i386 relocation memory"),
+ (4096, Except.error "inaccessible i386 relocation memory")]
+prepared Apps.observe=Except.error "no single runtime file origin"
+/tmp/patchelf-note-role-0AHDdJoZ/owner-hidden.watch identity=true frame=false
+input runtimeBytes=Except.ok [(65536, Except.ok { data := #[182, 108, 168, 99] }),
+ (32768, Except.ok { data := #[182, 108, 168, 99] }),
+ (16384, Except.ok { data := #[182, 108, 168, 99] }),
+ (8192, Except.ok { data := #[182, 108, 168, 99] }),
+ (4096, Except.ok { data := #[182, 108, 168, 99] })]
+input Apps.observe=Except.ok [(65536, [{ data := #[182, 108, 168, 99] }]),
+ (32768, [{ data := #[182, 108, 168, 99] }]),
+ (16384, [{ data := #[182, 108, 168, 99] }]),
+ (8192, [{ data := #[182, 108, 168, 99] }]),
+ (4096, [{ data := #[182, 108, 168, 99] }])]
+prepared runtimeBytes=Except.ok [(65536, Except.ok { data := #[182, 108, 168, 99] }),
+ (32768, Except.ok { data := #[182, 108, 168, 99] }),
+ (16384, Except.ok { data := #[182, 108, 168, 99] }),
+ (8192, Except.ok { data := #[182, 108, 168, 99] }),
+ (4096, Except.ok { data := #[182, 108, 168, 99] })]
+prepared Apps.observe=Except.ok [(65536, [{ data := #[182, 108, 168, 99] }]),
+ (32768, [{ data := #[182, 108, 168, 99] }]),
+ (16384, [{ data := #[182, 108, 168, 99] }]),
+ (8192, [{ data := #[182, 108, 168, 99] }]),
+ (4096, [{ data := #[182, 108, 168, 99] }])]
