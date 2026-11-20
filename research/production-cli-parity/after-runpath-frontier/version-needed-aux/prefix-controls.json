@@ -1,0 +1,73 @@
+{
+  "production_output": "c7901b5eabb13b99553eb7a04e837e8fa22a966061e0e7a159aa7559a418f656",
+  "pt": 528,
+  "sht": 464,
+  "live_plus_null": 464,
+  "exchanged_native_exit": 0,
+  "controls": [
+    {
+      "case": "prior-exact",
+      "input_sha256": "d3612dec65741a157810a39be51e75e02333185651a8e99f11b362dd3b0f1eb1",
+      "prior_code": 0,
+      "new_code": 0,
+      "prior_error": "",
+      "new_error": ""
+    },
+    {
+      "case": "produced-split",
+      "input_sha256": "c7901b5eabb13b99553eb7a04e837e8fa22a966061e0e7a159aa7559a418f656",
+      "prior_code": 1,
+      "new_code": 0,
+      "prior_error": "uncaught exception: expected one SHT_DYNAMIC",
+      "new_error": ""
+    },
+    {
+      "case": "extra-row",
+      "input_sha256": "1a73a09f2e56f842af3724aa404e0208d5b2f8079668fecc06251b44aaf88e38",
+      "prior_code": 1,
+      "new_code": 0,
+      "prior_error": "uncaught exception: expected one SHT_DYNAMIC",
+      "new_error": ""
+    },
+    {
+      "case": "prior-exact-plus-competitor",
+      "input_sha256": "4348b52a10ee4f713c78063ec171b7b2f86bae5f99a3d7af0041adb0a46576c6",
+      "prior_code": 0,
+      "new_code": 0,
+      "prior_error": "",
+      "new_error": ""
+    },
+    {
+      "case": "two-prefix-candidates",
+      "input_sha256": "45e7ee7f1e42b05d11c9dc656480217e9f0216765d954345a08360337ad1c502",
+      "prior_code": 1,
+      "new_code": 1,
+      "prior_error": "uncaught exception: expected one SHT_DYNAMIC",
+      "new_error": "uncaught exception: expected one SHT_DYNAMIC active prefix"
+    },
+    {
+      "case": "one-byte-short",
+      "input_sha256": "f3e3bdcd3119fa493fe2d392c5a1a76b0c626043cb4b58bea8ce5babc65b9f24",
+      "prior_code": 1,
+      "new_code": 1,
+      "prior_error": "uncaught exception: expected one SHT_DYNAMIC",
+      "new_error": "uncaught exception: expected one SHT_DYNAMIC active prefix"
+    },
+    {
+      "case": "wrong-file-origin",
+      "input_sha256": "192b739ec2bec95fd3006ec1cc90bd2cd5e6d7f647ebeffd355405342f95c264",
+      "prior_code": 1,
+      "new_code": 1,
+      "prior_error": "uncaught exception: expected one SHT_DYNAMIC",
+      "new_error": "uncaught exception: expected one SHT_DYNAMIC active prefix"
+    },
+    {
+      "case": "pt-missing-null",
+      "input_sha256": "81f85347bc110a512e184b39238782a57a63afc5d2870049ecf4f5bf3cc996c4",
+      "prior_code": 1,
+      "new_code": 1,
+      "prior_error": "uncaught exception: expected one SHT_DYNAMIC",
+      "new_error": "uncaught exception: unterminated dynamic table"
+    }
+  ]
+}

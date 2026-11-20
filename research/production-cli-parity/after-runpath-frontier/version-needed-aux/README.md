@@ -1,0 +1,34 @@
+# NEEDED replacement with retained GNU version requirements
+
+The requested action substitutes the two decoded owner names attached to each ordered DT_NEEDED or GNU version-need occurrence. A version requirement also observes its revision and its ordered auxiliaries. For each auxiliary the reader returns the unchanged hash, flags, full `vna_other` word (including its hidden bit), and two names. One name comes from the runtime DT_STRTAB and one from the numeric version-section link. The ordered groups correspond to the ordered version provider occurrences. The same independent per-file `interpret` supplies these values before and after the actual certified `set`. [Interpretation, useful condition and public constructor](NeededUseful.lean), [auxiliary decoder](NeededAuxiliary.lean).
+
+The glibc 2.39 version consumer resolves `vn_file` against the requester's DT_STRTAB, finds the loaded provider, and reads each `vna_name` against that same runtime table. Its walk follows the final zero `vna_next`; provider matching consults the version hash and actual name, and handles weak requirements separately. The file-side profile requires positive `vn_cnt`, each auxiliary contained in the elected VERNEED section backed by the runtime LOAD, valid progress, and agreement between the declared count and the zero terminator. It checks revision 1 for every group. Provider lookup, available providers, provider VERDEF chains, VERSYM tables and cache effects are outside this public result. A changed filename can deliberately select another provider. [glibc version check](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-version.c#L138-L225), [provider definition matching](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-version.c#L46-L126), [native two-world comparison](../needed-substitution/README.md).
+
+The structure selector now elects a linking DYNAMIC section at the same VA and file origin as the runtime table. When an exact-extent section exists, the previous uniqueness policy still applies. Otherwise it requires a unique candidate containing the complete ordered live prefix **including the terminating slot**. PT and the elected section can declare different capacities. The section's numeric string-table link is retained. This remains a supported election policy: it requires whole PT backing and a common origin, and it interprets one elected section. It does not claim that every section alias agrees or that these are all possible legal layouts. [Selector](NeededStructure.lean), [eight selector controls](prefix-controls.json).
+
+The source trace now includes each auxiliary descriptor, auxiliary row and both actual string pools. The public source resources require consistency between the proposed filename-word assignments and the old bytes that determine these reads. Selection and proof compute from the source and request. `useful` proves that these conditions imply actual success, `accepts_iff` characterizes the supported domain, and the returned result carries the requested name transformation plus equality of every interpreted requirement. Sparse emission uses the previous proven word implementation. [Shared sparse emission](../sparse-stored-needed/NeededWords.lean), [public command](NeededUsefulMain.lean).
+
+### Adversarial results
+
+| Source and operation | Actual result |
+| --- | --- |
+| Standard two-provider swap; separate version-linked pool; divergent owner names at one index | The public command produces the exact earlier eligible bytes and preserves all actual auxiliary groups. The exchanged or suffix-renamed provider world runs successfully. |
+| Separate version pool gives one auxiliary index the runtime name `V_alpha` and linking name `L_alpha` | Both distinct names survive replacement, and the consumer runs in the suffix-provider world. Physical pool equality and equal names are unnecessary. |
+| Mutated first `vn_aux=4` points into the provider header | The original malformed control reaches a nonterminal `vna_next` where the count says to stop. The new reader refuses it. Clearing that actual terminal word admits the read and a no-op edit byte-exactly. Renaming the provider now conflicts with the overlapping protected auxiliary hash and refuses, leaving the sentinel intact. |
+| Mutated `vn_cnt=0` with an actual live terminated auxiliary chain | The source still runs in the original glibc environment. The profile refuses the inconsistent descriptor. |
+| Output of the production swap at the earlier native fixture | 28 live rows occupy 448 bytes, and the terminator ends at 464. PT_DYNAMIC has 528 bytes and SHT_DYNAMIC 464. The previous research reader refused. This public reader accepts and its reverse replacement runs in the original provider world. A one-byte shorter section, a moved file origin, a PT cut before the terminator, and ambiguous fallback candidates refuse. |
+
+Sixteen public read/set controls passed, including actual installed apt and python3.12 under the frozen swaps. Their emitted bytes have the identical recorded hashes from the earlier two policies, and every re-read grouped auxiliary agrees with the separate ELF inspector. Installed outputs were not executed. The complete control script also checks byte-for-byte equivalence on the earlier eligible stored cases, ordered duplicate dependencies, non-cascading replacement, unavailable-code refusal, numeric unknown-value retention in the finite examples, and the independently interpreted ELF scalar/auxiliary fields. The earlier standalone malformed counterexample remains intact. [Public replay](replay.py), [public results](controls.json.gz), [original malformed control](../useful-stored-needed/auxiliary-alias.json).
+
+The actual CLI closure now contains eleven modules, 2,484 physical / 2,198 nonblank Lean lines. The added auxiliary query contributes 36 / 30. The total increase versus the sparse names-only CLI is 56 / 47 for a stronger observation and a different source domain. The enlarged profile accepts an existing production output while newly detecting overlapping or inconsistent auxiliaries; unconditional source-domain inclusion in either direction would be false. No production implementation is retired. [Cold whole-closure build and audits](build.json).
+
+### Replay
+
+Use Lean 4.29.1 and the repository containing the pinned production source. The fixture directory is generated by the original stored-substitution replay and contains its two-provider DSOs plus `receipt.json`.
+
+```sh
+python3 build.py --lean "$SDK/bin/lean" --repo "$REPO" --out "$WORK/aux"
+python3 replay.py --lean "$SDK/bin/lean" --imports "$WORK/aux/imports" --fixture "$FIXTURE" --out "$WORK/check"
+# Append --installed /usr/bin/apt /usr/bin/python3.12 to replay.py on the pinned fixture host.
+python3 prefix_controls.py --lean "$SDK/bin/lean" --new-imports "$WORK/aux/imports" --old-imports "$WORK/sparse/imports" --fixture "$FIXTURE" --out "$WORK/prefix"
+```
