@@ -1,5 +1,9 @@
 # Production NEEDED integration comparisons
 
+## Cache absence with a single program header
+
+Production `66c22cf2a38e41b81efe555816add45b0adc3af6`, executable SHA-256 `e998b81e2b9eaf9c219a237a4b98e768fd4419432bb36f9f44611d8f89d437c1`, derives the empty cache observation for fewer than two program headers before checking their backing. The proposed reader needs both a NOTE and its covering LOAD from the same table, and one row has only one type. On the five case 04 geometries, both flag and legacy commands now remove the requested dependency while preserving the other one. The full repository suite returns to 78 passes, zero failures and one skip. All 74 distinct upstream verdicts agree with 6536fc3 (64 passes, one failure, nine skips). The same 13 supplemental runners, three relocation roles, six constructive cases and 21 note-route controls complete with their original observations. [Source-matched comparisons](single-program-row-66c22cf.json.gz).
+
 ## Runtime page and relocation join on 6536fc3
 
 The frozen source `6536fc3952cbd35ce4d1e7808da8a5d245900739` produced executable SHA-256 `535e105a926682f27a5870a5c7536fff9e35fc002936ae8324c79d6a421ace3b`. Its repository suite falls from 78 passes, zero failures and one skip on 7b0834b to **59 passes, 19 failures and one skip**. All nineteen requests refuse with “runtime program table has conflicting page backing.” In case 04 the section-aware command sees both source dependencies, yet fails to remove one of them. This occurs during the cache observation on inputs previously editable through their sections. The 74 distinct upstream cases record 64 passes, one failure (invalid ELF) and nine skips. The stale-cache diagnostic passes again. All six constructive cases, 21 command combinations, nine dormant-cache cases, three moved-relocation roles and the separate retained-note provider checks retain their preceding results. [Frozen comparisons and individual cases](page-relocation-6536fc3.json.gz).
