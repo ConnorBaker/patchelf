@@ -25,3 +25,11 @@ The attempted nested mvcgen proof was abandoned before acceptance in favor of th
 Run `python3 replay.py --repo <rebased Git checkout> --sdk <Lean4.29.1 SDK>`. One automatically removed temporary subset restores the35 modules, recompiles the five exact proof sources and control, checks the kernel, and regenerates/runs four originals. The previous `producer/CompactNeed.lean` is reused from commit95bb85e0; it is not duplicated here. The replay script was syntax-checked; the included logs are from the single actual restored-subset build and controls, not a second full replay.
 
 Do not combine the exported LayoutTransfer facet with an old upper Ready facet that imported the private version: rebuild its full source-reverse. That coordinated upper rebuild is deliberately outside this lower packet. All local scratch is retired after bounded read leases release.
+
+Root checked the WP interface on Lean 4.29.1 and 4.36.0-rc2. The pinned writer uses Std.Legacy.Range for its bounded loop, so Std.Do.Spec.forIn_range applies directly. The bridge for Except allows arbitrary errors and constrains a successful value. The actual assignment result supplies the successful execution in this proof. Removing only the generated instance helper from the existing simplifier invocation fails on the production SDK. The two equations below compiled under warnings-as-errors on both SDKs. No compiler-generated declaration name is needed.
+
+```lean
+  cases x with
+  | error e => change (P → True) ↔ _; simp
+  | ok v => change (P → Q v) ↔ _; simp
+```
