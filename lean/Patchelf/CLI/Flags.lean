@@ -346,7 +346,7 @@ def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
 /-- A bare DT_DEBUG insertion into a complete physical row array with neither a
     DT_DEBUG nor a DT_NULL would place the new terminator in the one appended row.
     Shifting that row as well overruns the enlarged array by one record. -/
-private def debugShiftOverrun (a : FlagArgs) (input : ByteArray) : Bool := Id.run do
+def debugShiftOverrun (a : FlagArgs) (input : ByteArray) : Bool := Id.run do
   unless a.flags == ["--add-debug-tag"] && a.values.all (·.1 == "--output") &&
       a.replacements.isEmpty && a.renames.isEmpty do return false
   let .ok v := ClassView.view input | return false
