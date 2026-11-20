@@ -1,0 +1,220 @@
+{
+  "files": {
+    "emitted": {
+      "return": 35,
+      "sha256": "e26ca9647a9fd623f8acd6d4ac3301e83765796e3ce96060f42cec186e58cc9b"
+    },
+    "mutant": {
+      "return": 88,
+      "sha256": "fcb07196737966eaa0cfa4b3b6d80bb6d479b5574098156d809dce2307cd4c9b"
+    },
+    "renumbered": {
+      "return": 35,
+      "sha256": "551167bc1adc93ff53f7406d030900caa9664aaa5879a57bf8f8f690318399fc"
+    },
+    "source": {
+      "return": 35,
+      "sha256": "4fe9c8c8dddbb3b6b9d321d2804f3d000a69395071697d67f65d654077831360"
+    }
+  },
+  "pairs": {
+    "mutant": [
+      {
+        "after": {
+          "binding": {
+            "aux_hidden": false,
+            "hash": 95058210,
+            "provider": "libhiapi.so",
+            "version": "VERS_2"
+          },
+          "info": 18,
+          "name": "anchor",
+          "other": 0,
+          "raw": 2,
+          "shndx": 0,
+          "versym_high": false
+        },
+        "before": {
+          "binding": {
+            "aux_hidden": false,
+            "hash": 95058210,
+            "provider": "libhiapi.so",
+            "version": "VERS_2"
+          },
+          "info": 18,
+          "name": "anchor",
+          "other": 0,
+          "raw": 2,
+          "shndx": 0,
+          "versym_high": false
+        },
+        "equal": true,
+        "ordinal": 1
+      },
+      {
+        "after": {
+          "binding": {
+            "aux_hidden": false,
+            "hash": 95058210,
+            "provider": "libhiapi.so",
+            "version": "VERS_2"
+          },
+          "info": 18,
+          "name": "api",
+          "other": 0,
+          "raw": 2,
+          "shndx": 0,
+          "versym_high": false
+        },
+        "before": {
+          "binding": {
+            "aux_hidden": false,
+            "hash": 95058209,
+            "provider": "libhiapi.so",
+            "version": "VERS_1"
+          },
+          "info": 18,
+          "name": "api",
+          "other": 0,
+          "raw": 3,
+          "shndx": 0,
+          "versym_high": false
+        },
+        "equal": false,
+        "ordinal": 2
+      }
+    ],
+    "renumber": [
+      {
+        "after": {
+          "binding": {
+            "aux_hidden": false,
+            "hash": 95058210,
+            "provider": "libhiapi.so",
+            "version": "VERS_2"
+          },
+          "info": 18,
+          "name": "anchor",
+          "other": 0,
+          "raw": 3,
+          "shndx": 0,
+          "versym_high": false
+        },
+        "before": {
+          "binding": {
+            "aux_hidden": false,
+            "hash": 95058210,
+            "provider": "libhiapi.so",
+            "version": "VERS_2"
+          },
+          "info": 18,
+          "name": "anchor",
+          "other": 0,
+          "raw": 2,
+          "shndx": 0,
+          "versym_high": false
+        },
+        "equal": true,
+        "ordinal": 1
+      },
+      {
+        "after": {
+          "binding": {
+            "aux_hidden": false,
+            "hash": 95058209,
+            "provider": "libhiapi.so",
+            "version": "VERS_1"
+          },
+          "info": 18,
+          "name": "api",
+          "other": 0,
+          "raw": 2,
+          "shndx": 0,
+          "versym_high": false
+        },
+        "before": {
+          "binding": {
+            "aux_hidden": false,
+            "hash": 95058209,
+            "provider": "libhiapi.so",
+            "version": "VERS_1"
+          },
+          "info": 18,
+          "name": "api",
+          "other": 0,
+          "raw": 3,
+          "shndx": 0,
+          "versym_high": false
+        },
+        "equal": true,
+        "ordinal": 2
+      }
+    ],
+    "set": [
+      {
+        "after": {
+          "binding": {
+            "aux_hidden": false,
+            "hash": 95058210,
+            "provider": "libhiapi.so",
+            "version": "VERS_2"
+          },
+          "info": 18,
+          "name": "anchor",
+          "other": 0,
+          "raw": 2,
+          "shndx": 0,
+          "versym_high": false
+        },
+        "before": {
+          "binding": {
+            "aux_hidden": false,
+            "hash": 95058210,
+            "provider": "libhiapi.so",
+            "version": "VERS_2"
+          },
+          "info": 18,
+          "name": "anchor",
+          "other": 0,
+          "raw": 2,
+          "shndx": 0,
+          "versym_high": false
+        },
+        "equal": true,
+        "ordinal": 1
+      },
+      {
+        "after": {
+          "binding": {
+            "aux_hidden": false,
+            "hash": 95058209,
+            "provider": "libhiapi.so",
+            "version": "VERS_1"
+          },
+          "info": 18,
+          "name": "api",
+          "other": 0,
+          "raw": 3,
+          "shndx": 0,
+          "versym_high": false
+        },
+        "before": {
+          "binding": {
+            "aux_hidden": false,
+            "hash": 95058209,
+            "provider": "libhiapi.so",
+            "version": "VERS_1"
+          },
+          "info": 18,
+          "name": "api",
+          "other": 0,
+          "raw": 3,
+          "shndx": 0,
+          "versym_high": false
+        },
+        "equal": true,
+        "ordinal": 2
+      }
+    ]
+  }
+}
