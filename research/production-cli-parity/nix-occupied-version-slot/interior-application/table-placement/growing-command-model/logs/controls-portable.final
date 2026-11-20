@@ -1,0 +1,51 @@
+(0, "admitted", 199544, 3612, 64792, true)
+(1, "admitted", 199544, 3612, 64792, true)
+(2, "admitted", 199488, 2868, 64848, true)
+(3, "admitted", 199544, 3612, 64792, true)
+(4, "refused", "missing exclusive interval")
+(5, "refused", "additional program owner")
+(6, "admitted", 199544, 3612, 64792, true)
+(7, "refused", "planned program flags, order or bytes differ")
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/certified/0.elf", Except.ok (true, true, true, true, true))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/0-version.elf",
+ Except.ok (false, true, true, true, false))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/0-object.elf",
+ Except.ok (true, false, true, false, false))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/0-reloc.elf",
+ Except.ok (true, true, false, true, false))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/0-gap.elf",
+ Except.ok (true, true, true, true, true))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/0-stdin.elf",
+ Except.ok (true, false, true, true, false))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/0-after-stdin.elf",
+ Except.ok (true, true, true, true, true))
+
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/certified/1.elf", Except.ok (true, true, true, true, true))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/1-version.elf",
+ Except.ok (false, true, true, true, false))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/1-object.elf",
+ Except.ok (true, false, true, false, false))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/1-reloc.elf",
+ Except.ok (true, true, false, true, false))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/1-gap.elf",
+ Except.ok (true, true, true, true, true))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/1-stdin.elf",
+ Except.ok (true, false, true, true, false))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/1-after-stdin.elf",
+ Except.ok (true, true, true, true, true))
+
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/certified/2.elf", Except.ok (true, true, true, true, true))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/2-version.elf",
+ Except.ok (false, true, true, true, false))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/2-object.elf",
+ Except.ok (true, false, true, false, false))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/2-reloc.elf",
+ Except.ok (true, true, false, true, false))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/2-gap.elf",
+ Except.ok (true, true, true, true, true))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/2-stdin.elf",
+ Except.ok (true, false, true, true, false))
+("/dev/shm/patchelf-interp-cleanup/live/join/verification/interventions/2-after-stdin.elf",
+ Except.ok (true, true, true, true, true))
+
+PASS eight source enrollments, sixteen native runs and eighteen single-byte interventions

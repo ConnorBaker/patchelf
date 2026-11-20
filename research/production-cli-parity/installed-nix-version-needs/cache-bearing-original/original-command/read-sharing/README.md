@@ -41,3 +41,5 @@ python3 "$here/comparison/challenge.py" "$cached_library" "$sdk/bin/lean"
 "$sdk/bin/lean" --run "$work/compared/OriginalResourceCase.lean" \
   "$cached_library" "$literal_request_file" "$expected_native_output"
 ```
+
+The independent fresh f213 run certified all 8,456,969 bytes for the original Nix CLI. The specialized candidate run certified all 11,122,225 bytes for the original Nix library. Its native reference was independently regenerated before comparison and had SHA-256 c19fc4a5ed487939b88b968794f7cf3121106b0484eddba1aeb53e487c8e5df3. The kernel-checked `specialized_eq` transfers the library result directly to the generic successor. `qualifyCommand_eq_original` transfers the CLI result. The recorded elapsed times are individual observations under concurrent load. [Original control inputs and results](ordinary.json)

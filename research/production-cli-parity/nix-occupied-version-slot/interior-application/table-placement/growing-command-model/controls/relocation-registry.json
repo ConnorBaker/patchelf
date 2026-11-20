@@ -1,0 +1,73 @@
+{
+  "production": "6e384fd4",
+  "scope": "actual growing Core raw+restored, ELF64 none-world runtime relocation reader",
+  "sources": {
+    "GrowingRelocations.lean": {
+      "sha256": "04a1d11f45d22a03e425807f7185feefdfd732ff20029a24625ea3ccfc4b00f0",
+      "physical": 25,
+      "nonblank": 24
+    },
+    "RelocationAdversary.lean": {
+      "sha256": "5bb9c15b68399267be9f0f1dad599fb47b68923b50ada2e1f4e33d23a23bf783",
+      "physical": 31,
+      "nonblank": 29
+    },
+    "RelocationCases.lean": {
+      "sha256": "b9cdb508d41d9c56e0152251efaf8b7c26a7b9ea25d1f23d8f5f707d87b37036",
+      "physical": 13,
+      "nonblank": 12
+    },
+    "RelocationTransport.lean": {
+      "sha256": "8430f5c1db920c4e849e57250dae177ceb96ac6eb19b492da29fcef46e6cb10b",
+      "physical": 71,
+      "nonblank": 69
+    },
+    "RelocationWindow.lean": {
+      "sha256": "266f3e994fca384f14635693a1a9ec57d625bb828cb4f24a573c33619ceafbc5",
+      "physical": 46,
+      "nonblank": 43
+    },
+    "Relocations.lean": {
+      "sha256": "879003d28ca67bc9f2af758bca4355b7761f787a7a79dd3db04f921eccbcedb7",
+      "physical": 167,
+      "nonblank": 154
+    },
+    "ShiftedRelocations.lean": {
+      "sha256": "53ee424b9eaefd38eac0fe6305b45ac617e19361af0d32f43b33382006f3c93d",
+      "physical": 71,
+      "nonblank": 69
+    }
+  },
+  "artifacts": {
+    "GrowingRelocations.olean": "e0aacd8e1635839a0ddccb9b2d53fa0f22566d212b9b6ce13d93110fb3ee87dc",
+    "RelocationTransport.olean": "f2186237abb0ff6f178146844b88f70b103ee0590702ee1887b59a6109df1a41",
+    "RelocationWindow.olean": "ce5bf95267ccac6893f31349d256b3176b9e5edd32b763fe7c136fb4c478d8ca",
+    "Relocations.olean": "2e78ef1924b16727cbf0fede0f9f577effd3bd0e298f6f862e0b0404ceae0343",
+    "ShiftedRelocations.olean": "edf6f0b5aefc0ec1ff48530cc1e9e525943cd708aaa6afd3b3e162a4d1e21178"
+  },
+  "controls": {
+    "cases.log": "f214b8b1bbd5b1ebb32f45fbf92113434eb13ae009980b4070fdbf7739e705f2",
+    "adversary.log": "785aeeb91eb65ad92b2407ff32e2b069e663897c0810ba606dd4dec2af0a6541",
+    "all-eight.log": "33e2635f596cb3ed15f57bbbbc38b0ce4ba5f3007044a303aeaa16e3d6f539b0"
+  },
+  "inputs": {
+    "0": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+    "1": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+    "2": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4",
+    "3": "5a44da92456ff60ef0c4f5c3f2f4478be77a32faed36f8630a90ab099d2f3055",
+    "4": "edc6c25a6f9a218faefc04834948f9de49a52cfd9671c69cec9cda6ee433706a",
+    "5": "0741fb7c6bc851ae4557728930c36ff7ebd15aabd42332fbffd5241baf9fb45b",
+    "6": "10d684895f13bb9b14545ef9c2c890282edf67cd3790a310c7aa2b16b98d8cae",
+    "7": "848356e63566759f2b05aa271737249804b4c06d7d7f87b05118480574670bc7"
+  },
+  "incidents": [
+    "Initial SDK root mismatch fixed by compiling from source directory.",
+    "Initial field-window rewrite timed out; replaced by explicit equality transport.",
+    "leanchecker --help is not a help query; this unnecessary invocation was terminated. Final module check is separately recorded."
+  ],
+  "kernel": {
+    "module": "GrowingRelocations",
+    "exit_code": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

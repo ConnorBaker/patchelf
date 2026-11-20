@@ -1,0 +1,819 @@
+{
+  "case61": {
+    "baseline": {
+      "original": [
+        47,
+        [
+          [
+            29,
+            "/old"
+          ]
+        ]
+      ],
+      "programs": [
+        [
+          1,
+          5,
+          0,
+          0,
+          0,
+          672,
+          672,
+          65536
+        ],
+        [
+          1,
+          6,
+          65312,
+          130848,
+          130848,
+          2445,
+          2445,
+          65536
+        ],
+        [
+          2,
+          6,
+          65312,
+          130848,
+          130848,
+          1933,
+          1933,
+          8
+        ],
+        [
+          4,
+          4,
+          456,
+          456,
+          456,
+          36,
+          36,
+          4
+        ],
+        [
+          1685382480,
+          4,
+          608,
+          608,
+          608,
+          20,
+          20,
+          4
+        ],
+        [
+          1685382481,
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          16
+        ],
+        [
+          1685382482,
+          4,
+          65312,
+          130848,
+          130848,
+          224,
+          224,
+          1
+        ]
+      ],
+      "sha": "d20449905b04b382150bf2295539d9d2069c854cd7fe275b9fbcab91a20e208e",
+      "writers": {
+        "6e": {
+          "command": [
+            "/tmp/patchelf-chooser-retained-data-evzw7vv1/frozen",
+            "--set-rpath",
+            "/x",
+            "--output",
+            "/tmp/patchelf-production-recheck-6e-successor/case61/baseline-6e.so",
+            "/tmp/patchelf-production-recheck-6e-successor/case61/baseline.so"
+          ],
+          "keepsSentinel": false,
+          "loaded": {
+            "rc": 0,
+            "stderr": "",
+            "stdout": "[47, [[29, \"/x\"]]]\n"
+          },
+          "mode": 416,
+          "publishedSHA": "b5c5f57c38ca21655a4594236b0d247114123b8e0ea37bb81bb807dd85f9355b",
+          "rc": 0,
+          "sourceSHAAfter": "d20449905b04b382150bf2295539d9d2069c854cd7fe275b9fbcab91a20e208e",
+          "stderr": "",
+          "stdout": ""
+        },
+        "successor": {
+          "command": [
+            "/tmp/patchelf-production-recheck-6e-successor/frozen",
+            "--set-rpath",
+            "/x",
+            "--output",
+            "/tmp/patchelf-production-recheck-6e-successor/case61/baseline-successor.so",
+            "/tmp/patchelf-production-recheck-6e-successor/case61/baseline.so"
+          ],
+          "keepsSentinel": false,
+          "loaded": {
+            "rc": 0,
+            "stderr": "",
+            "stdout": "[47, [[29, \"/x\"]]]\n"
+          },
+          "mode": 416,
+          "publishedSHA": "b5c5f57c38ca21655a4594236b0d247114123b8e0ea37bb81bb807dd85f9355b",
+          "rc": 0,
+          "sourceSHAAfter": "d20449905b04b382150bf2295539d9d2069c854cd7fe275b9fbcab91a20e208e",
+          "stderr": "",
+          "stdout": ""
+        },
+        "upstream": {
+          "command": [
+            "/tmp/patchelf-production-recheck-6e-successor/suite/reference",
+            "--set-rpath",
+            "/x",
+            "--output",
+            "/tmp/patchelf-production-recheck-6e-successor/case61/baseline-upstream.so",
+            "/tmp/patchelf-production-recheck-6e-successor/case61/baseline.so"
+          ],
+          "keepsSentinel": false,
+          "loaded": {
+            "rc": 0,
+            "stderr": "",
+            "stdout": "[47, [[29, \"/x\"]]]\n"
+          },
+          "mode": 416,
+          "publishedSHA": "dfdd5edb34d4d0a7400be37bbd3b66f77f05945cde26bcab798a9bf28b9b17f4",
+          "rc": 0,
+          "sourceSHAAfter": "d20449905b04b382150bf2295539d9d2069c854cd7fe275b9fbcab91a20e208e",
+          "stderr": "",
+          "stdout": ""
+        }
+      }
+    },
+    "opaque": {
+      "original": [
+        47,
+        [
+          [
+            29,
+            "/old"
+          ]
+        ]
+      ],
+      "programs": [
+        [
+          1,
+          5,
+          0,
+          0,
+          0,
+          672,
+          672,
+          65536
+        ],
+        [
+          1,
+          6,
+          65312,
+          130848,
+          130848,
+          2445,
+          2445,
+          65536
+        ],
+        [
+          2,
+          6,
+          65312,
+          130848,
+          130848,
+          1933,
+          1933,
+          8
+        ],
+        [
+          4,
+          4,
+          456,
+          456,
+          456,
+          36,
+          36,
+          4
+        ],
+        [
+          1879048112,
+          4,
+          67240,
+          132776,
+          132776,
+          5,
+          5,
+          1
+        ],
+        [
+          1685382481,
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          16
+        ],
+        [
+          1685382482,
+          4,
+          65312,
+          130848,
+          130848,
+          224,
+          224,
+          1
+        ]
+      ],
+      "sha": "17618498a47ed522fbb6772487d75fde5f3063dfc97f6956737a7e7b6b1a46d9",
+      "writers": {
+        "6e": {
+          "command": [
+            "/tmp/patchelf-chooser-retained-data-evzw7vv1/frozen",
+            "--set-rpath",
+            "/x",
+            "--output",
+            "/tmp/patchelf-production-recheck-6e-successor/case61/opaque-6e.so",
+            "/tmp/patchelf-production-recheck-6e-successor/case61/opaque.so"
+          ],
+          "keepsSentinel": false,
+          "loaded": {
+            "rc": 0,
+            "stderr": "",
+            "stdout": "[47, [[29, \"/x\"]]]\n"
+          },
+          "mode": 416,
+          "opaqueBytes": "2f6f6c6400",
+          "publishedSHA": "5d3eb208876e686869cd993ad0ac547db448d19e7c14304808aa2e0c80019464",
+          "rc": 0,
+          "sourceSHAAfter": "17618498a47ed522fbb6772487d75fde5f3063dfc97f6956737a7e7b6b1a46d9",
+          "stderr": "",
+          "stdout": ""
+        },
+        "successor": {
+          "command": [
+            "/tmp/patchelf-production-recheck-6e-successor/frozen",
+            "--set-rpath",
+            "/x",
+            "--output",
+            "/tmp/patchelf-production-recheck-6e-successor/case61/opaque-successor.so",
+            "/tmp/patchelf-production-recheck-6e-successor/case61/opaque.so"
+          ],
+          "keepsSentinel": true,
+          "mode": 416,
+          "publishedSHA": "3e3688e08676d39a361316e081a3ed3b36019f7bcfb3120925295b87073259f8",
+          "rc": 1,
+          "sourceSHAAfter": "17618498a47ed522fbb6772487d75fde5f3063dfc97f6956737a7e7b6b1a46d9",
+          "stderr": "patchelf: incomplete path table\n",
+          "stdout": ""
+        },
+        "upstream": {
+          "command": [
+            "/tmp/patchelf-production-recheck-6e-successor/suite/reference",
+            "--set-rpath",
+            "/x",
+            "--output",
+            "/tmp/patchelf-production-recheck-6e-successor/case61/opaque-upstream.so",
+            "/tmp/patchelf-production-recheck-6e-successor/case61/opaque.so"
+          ],
+          "keepsSentinel": false,
+          "loaded": {
+            "rc": 0,
+            "stderr": "",
+            "stdout": "[47, [[29, \"/x\"]]]\n"
+          },
+          "mode": 416,
+          "opaqueBytes": "2f78005800",
+          "publishedSHA": "97fd6ee67d0e49b44668a5f508af651bbb86e588b7a2bec8434f936bfaee3cd7",
+          "rc": 0,
+          "sourceSHAAfter": "17618498a47ed522fbb6772487d75fde5f3063dfc97f6956737a7e7b6b1a46d9",
+          "stderr": "",
+          "stdout": ""
+        }
+      }
+    }
+  },
+  "comparison": {
+    "sourceOpaque": {
+      "guest": {
+        "rc": 0,
+        "stderr": "",
+        "stdout": "1 3612\n"
+      },
+      "source": {
+        "headers": [
+          {
+            "row": [
+              4,
+              4,
+              596,
+              596,
+              596,
+              68,
+              68,
+              4
+            ],
+            "sha": "cb284269b05f3dc09342a7fa9f7de30b2813b579e3339d6353338d9104904604"
+          },
+          {
+            "row": [
+              1610612987,
+              4,
+              632,
+              632,
+              632,
+              32,
+              32,
+              4
+            ],
+            "sha": "247e0b50371ed3e46c7fec01f820b663267fd74f6fbb72222f09b1a5e34bb24b"
+          }
+        ],
+        "len": 70800,
+        "phnum": 9,
+        "phoff": 64,
+        "sha": "0741fb7c6bc851ae4557728930c36ff7ebd15aabd42332fbffd5241baf9fb45b"
+      },
+      "strip": {
+        "rc": 0,
+        "stderr": "",
+        "stdout": ""
+      },
+      "strippedFields": {
+        "headers": [
+          {
+            "row": [
+              4,
+              4,
+              596,
+              596,
+              596,
+              68,
+              68,
+              4
+            ],
+            "sha": "cb284269b05f3dc09342a7fa9f7de30b2813b579e3339d6353338d9104904604"
+          },
+          {
+            "row": [
+              1610612987,
+              4,
+              632,
+              632,
+              632,
+              32,
+              32,
+              4
+            ],
+            "sha": "247e0b50371ed3e46c7fec01f820b663267fd74f6fbb72222f09b1a5e34bb24b"
+          }
+        ],
+        "len": 70584,
+        "phnum": 9,
+        "phoff": 64,
+        "sha": "e9cf384c3035ea37988add99918976face5be1eec3221340465c0714ddbfe838"
+      },
+      "strippedGuest": {
+        "rc": 3,
+        "stderr": "",
+        "stdout": "0 -1\n"
+      }
+    },
+    "sourceOpaqueOutcomes": {
+      "6e": {
+        "command": [
+          "--set-rpath",
+          "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+          "--output",
+          "/tmp/patchelf-production-recheck-6e-successor/controls/source-5-plain-205-6e",
+          "/tmp/patchelf-production-recheck-6e-successor/controls/source-5"
+        ],
+        "editor": "6e",
+        "editorResult": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "final": {
+          "headers": [
+            {
+              "row": [
+                4,
+                4,
+                596,
+                596,
+                596,
+                68,
+                68,
+                4
+              ],
+              "sha": "cb284269b05f3dc09342a7fa9f7de30b2813b579e3339d6353338d9104904604"
+            },
+            {
+              "row": [
+                1610612987,
+                4,
+                632,
+                632,
+                632,
+                32,
+                32,
+                4
+              ],
+              "sha": "247e0b50371ed3e46c7fec01f820b663267fd74f6fbb72222f09b1a5e34bb24b"
+            }
+          ],
+          "len": 199448,
+          "phnum": 10,
+          "phoff": 196608,
+          "sha": "0a858b4c305749e27c01ba97f0e76996ce4869b6340150f821aebdb126d2c97a"
+        },
+        "guest": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "1 3612\n"
+        },
+        "inputSHA256": "0741fb7c6bc851ae4557728930c36ff7ebd15aabd42332fbffd5241baf9fb45b",
+        "mode": "plain",
+        "modeAfter": 416,
+        "printed": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\n"
+        },
+        "request": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+        "sentinelRetained": false,
+        "source": "source-5",
+        "sourceUnchanged": true,
+        "strip": {
+          "rc": 0,
+          "stderr": "strip: /tmp/patchelf-production-recheck-6e-successor/controls/source-5-plain-205-6e.stripped: section .dynstr lma 0x30230 adjusted to 0x40220\n",
+          "stdout": ""
+        },
+        "stripped": {
+          "headers": [
+            {
+              "row": [
+                4,
+                4,
+                596,
+                596,
+                596,
+                68,
+                68,
+                4
+              ],
+              "sha": "cb284269b05f3dc09342a7fa9f7de30b2813b579e3339d6353338d9104904604"
+            },
+            {
+              "row": [
+                1610612987,
+                4,
+                632,
+                632,
+                632,
+                32,
+                32,
+                4
+              ],
+              "sha": "247e0b50371ed3e46c7fec01f820b663267fd74f6fbb72222f09b1a5e34bb24b"
+            }
+          ],
+          "len": 137144,
+          "phnum": 10,
+          "phoff": 65552,
+          "sha": "d5b7c21b78d6dc7500a8bbaefe3d817e64738eb424830346cb792791fe8a9fba"
+        },
+        "strippedGuest": {
+          "rc": -11,
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "successor": {
+        "command": [
+          "--set-rpath",
+          "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+          "--output",
+          "/tmp/patchelf-production-recheck-6e-successor/controls/source-5-plain-205-successor",
+          "/tmp/patchelf-production-recheck-6e-successor/controls/source-5"
+        ],
+        "editor": "successor",
+        "editorResult": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "final": {
+          "headers": [
+            {
+              "row": [
+                4,
+                4,
+                197196,
+                197196,
+                197196,
+                68,
+                68,
+                4
+              ],
+              "sha": "cb284269b05f3dc09342a7fa9f7de30b2813b579e3339d6353338d9104904604"
+            },
+            {
+              "row": [
+                1610612987,
+                4,
+                632,
+                632,
+                632,
+                32,
+                32,
+                4
+              ],
+              "sha": "247e0b50371ed3e46c7fec01f820b663267fd74f6fbb72222f09b1a5e34bb24b"
+            }
+          ],
+          "len": 199608,
+          "phnum": 10,
+          "phoff": 64,
+          "sha": "f03b080e8000e80b92b0a9307646b0295d14ccf6494ee76accb1a6a4a62920c3"
+        },
+        "guest": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "1 3612\n"
+        },
+        "inputSHA256": "0741fb7c6bc851ae4557728930c36ff7ebd15aabd42332fbffd5241baf9fb45b",
+        "mode": "plain",
+        "modeAfter": 416,
+        "printed": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\n"
+        },
+        "request": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+        "sentinelRetained": false,
+        "source": "source-5",
+        "sourceUnchanged": true,
+        "strip": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "stripped": {
+          "headers": [
+            {
+              "row": [
+                4,
+                4,
+                131660,
+                197196,
+                197196,
+                68,
+                68,
+                4
+              ],
+              "sha": "cb284269b05f3dc09342a7fa9f7de30b2813b579e3339d6353338d9104904604"
+            },
+            {
+              "row": [
+                1610612987,
+                4,
+                632,
+                632,
+                632,
+                32,
+                32,
+                4
+              ],
+              "sha": "247e0b50371ed3e46c7fec01f820b663267fd74f6fbb72222f09b1a5e34bb24b"
+            }
+          ],
+          "len": 137328,
+          "phnum": 10,
+          "phoff": 64,
+          "sha": "4eb9f9a4ab33ca88186549fd5a6c4a8971983d0cb8e3f05fc0638ec94b047c42"
+        },
+        "strippedGuest": {
+          "rc": 3,
+          "stderr": "",
+          "stdout": "0 -1\n"
+        }
+      },
+      "upstream": {
+        "command": [
+          "--set-rpath",
+          "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+          "--output",
+          "/tmp/patchelf-production-recheck-6e-successor/controls/source-5-plain-205-upstream",
+          "/tmp/patchelf-production-recheck-6e-successor/controls/source-5"
+        ],
+        "editor": "upstream",
+        "editorResult": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "final": {
+          "headers": [
+            {
+              "row": [
+                1610612987,
+                4,
+                632,
+                632,
+                632,
+                32,
+                32,
+                4
+              ],
+              "sha": "61bd3b8f95965df9dc84ca6e41b6e09a3db7e2b1b2f00030313f8f375d7fb54b"
+            },
+            {
+              "row": [
+                4,
+                4,
+                132896,
+                198432,
+                198432,
+                36,
+                36,
+                4
+              ],
+              "sha": "c2fadbb207dbd8d11e935329a2b91a6cf198f6439c2aca7254d1034f767be886"
+            },
+            {
+              "row": [
+                4,
+                4,
+                132936,
+                198472,
+                198472,
+                32,
+                32,
+                4
+              ],
+              "sha": "247e0b50371ed3e46c7fec01f820b663267fd74f6fbb72222f09b1a5e34bb24b"
+            }
+          ],
+          "len": 133993,
+          "phnum": 11,
+          "phoff": 64,
+          "sha": "2e2b7a6490cadb74ae0a11e40542d718af623c0eff1f32b76850bf8e7456d549"
+        },
+        "guest": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "1 3612\n"
+        },
+        "inputSHA256": "0741fb7c6bc851ae4557728930c36ff7ebd15aabd42332fbffd5241baf9fb45b",
+        "mode": "plain",
+        "modeAfter": 416,
+        "printed": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\n"
+        },
+        "request": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+        "sentinelRetained": false,
+        "source": "source-5",
+        "sourceUnchanged": true,
+        "strip": {
+          "rc": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "stripped": {
+          "headers": [
+            {
+              "row": [
+                1610612987,
+                4,
+                0,
+                632,
+                632,
+                0,
+                0,
+                4
+              ],
+              "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "row": [
+                4,
+                4,
+                132896,
+                198432,
+                198432,
+                36,
+                36,
+                4
+              ],
+              "sha": "c2fadbb207dbd8d11e935329a2b91a6cf198f6439c2aca7254d1034f767be886"
+            },
+            {
+              "row": [
+                4,
+                4,
+                132936,
+                198472,
+                198472,
+                32,
+                32,
+                4
+              ],
+              "sha": "247e0b50371ed3e46c7fec01f820b663267fd74f6fbb72222f09b1a5e34bb24b"
+            }
+          ],
+          "len": 139016,
+          "phnum": 11,
+          "phoff": 64,
+          "sha": "28e171e2e9c645fb7f1e7114d19990b9f9ff37167688e9816ae87af4c12198d1"
+        },
+        "strippedGuest": {
+          "rc": 3,
+          "stderr": "",
+          "stdout": "0 -1\n"
+        }
+      }
+    }
+  },
+  "localDiagnostics": {
+    "60-class-path-placement": "Traceback (most recent call last):\n  File \"<stdin>\", line 142, in <module>\nAssertionError: b'  -> processing /tmp/tmpxl5zhd1f/native\\n'\n",
+    "61-cli-program-roles": "patchelf: incomplete path table\nTraceback (most recent call last):\n  File \"<stdin>\", line 140, in <module>\n  File \"/usr/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/tmp/patchelf-production-recheck-6e-successor/frozen', '--set-rpath', '/x', '--output', PosixPath('/tmp/tmp94hzl5tb/output'), PosixPath('/tmp/tmp94hzl5tb/input')]' returned non-zero exit status 1.\n",
+    "version-section-references": "linker layout did not relocate the version definitions\n"
+  },
+  "native": "daa7cd6aef17b53e38fed30c59d6cfd623c02fe4eae5b350f211142f3e67b4da",
+  "nativeFlags": {
+    "actualVMDisagreements": [],
+    "exactVMSuccessBytes": 21,
+    "safeSentinelRefusals": 15,
+    "sourceUnchanged": 36
+  },
+  "negative": 15,
+  "originalFixtures": 63,
+  "positive": 21,
+  "priorNative": "4ff4f6deb95deffe99dd5e3d5cd4e8833e4d472cf24da41bcea1e091230b199c",
+  "reference": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "sets": {
+    "bindings": 7149,
+    "fresh": [
+      "Patchelf.CLI",
+      "Patchelf.CLI.FlagArgs",
+      "Patchelf.CLI.Flags",
+      "Patchelf.CLI.Maps",
+      "Patchelf.CLI.OldSections",
+      "Patchelf.CLI.PathOccurrences",
+      "Patchelf.CLI.PathRows",
+      "Patchelf.CLI.PathSharing",
+      "Patchelf.CLI.RenameNames",
+      "Patchelf.Main"
+    ],
+    "intermediateAuthorProof": "The source-owner proof rebinding has a separate receipt.",
+    "linked": 108,
+    "modules": 118
+  },
+  "skips": {
+    "executable-header-rewrite": "Host is Linux AArch64; the checked script requires x86_64 Linux.",
+    "executable-page-growth": "Host is Linux AArch64; the checked script requires x86_64 Linux.",
+    "header-load-pht-growth": "Host is Linux AArch64; the checked script requires x86_64 Linux.",
+    "large-page-dynamic": "SKIP: not a 32-bit binary",
+    "remove-rld-map-rel": "No MIPS_RLD_MAP_REL dynamic section entry, skipping",
+    "set-rpath-rel-map": "No MIPS_RLD_MAP_REL dynamic section entry, skipping",
+    "short-first-segment": "skipping test: amd64 Linux required",
+    "strip-gap-rewrite": "Host is Linux AArch64; the checked script requires x86_64 Linux.",
+    "verdef-relocate": "no available linker relocates .gnu.version_d here; skipping"
+  },
+  "source": "3d2c9a1f50303b6e933ea212f7309368626a508c",
+  "stageCounts": {
+    "local": {
+      "FAIL": 2,
+      "PASS": 78,
+      "SKIP": 1
+    },
+    "official": {
+      "0": 65,
+      "77": 9
+    },
+    "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+    "revisedLocal60": 0
+  },
+  "unchangedHarnesses": {
+    "localDeltas": {
+      "61-cli-program-roles": [
+        "PASS",
+        "FAIL"
+      ]
+    },
+    "scriptDeltas": {}
+  }
+}

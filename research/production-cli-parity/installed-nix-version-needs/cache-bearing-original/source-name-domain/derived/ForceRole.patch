@@ -1,0 +1,53 @@
+--- ForceRole.lean
++++ ForceRole.lean
+@@ -80,11 +80,14 @@
+ def Expected (old new text : ByteArray) (rows : Rows) := ∀ r ∈ rows, pathStringTag r.1 = true →
+     (StringTable.mk new).lookup r.2 = if pathTag r.1 then some text else (StringTable.mk old).lookup r.2
+ 
+-theorem forced (old new text : ByteArray) (rows : Rows)
++def requestedRefs (old text : ByteArray) (rows : Rows) : PathStrings :=
++  rows.filterMap fun r => if pathTag r.1 then some (15,some text) else refAt old r
++
++theorem forcedPlan (old new text : ByteArray) (rows : Rows)
+     (one : (rows.filter (fun r => pathTag r.1)).size = 1)
+     (valid : Readable old rows) (look : Expected old new text rows) (nonempty : text.isEmpty = false) :
+-    ∃ x y, pathRoleStrings old rows = .ok x ∧ pathRoleStrings new (rows.map toRpath) = .ok y ∧
+-      left text true rows x = right (rows.map toRpath) y := by
++    ∃ x, pathRoleStrings old rows = .ok x ∧ pathRoleStrings new (rows.map toRpath) = .ok (requestedRefs old text rows) ∧
++      left text true rows x = right (rows.map toRpath) (requestedRefs old text rows) := by
+   have p15 : pathTag 15 = true := rfl
+   have s15 : pathStringTag 15 = true := rfl
+   have valid' : Readable new (rows.map toRpath) := by
+@@ -96,7 +99,18 @@
+       simp only [toRpath,hp,Bool.false_eq_true,↓reduceIte] at checked ⊢
+       rw [look r m checked,hp]
+       exact valid r m checked hp
+-  refine ⟨_,_,refs old rows valid,refs new _ valid',?_⟩
++  have predicted : ((rows.map toRpath).filterMap (refAt new)) = requestedRefs old text rows := by
++    rw [Array.filterMap_map]
++    apply filterCongr
++    intro r m
++    cases hp : pathTag r.1 with
++    | true => simp [refAt,toRpath,hp,s15,look r m (reg hp)]
++    | false =>
++      cases hs : pathStringTag r.1 with
++      | false => simp [refAt,toRpath,hp,hs]
++      | true => simp [refAt,toRpath,hp,hs,look r m hs]
++  rw [←predicted]
++  refine ⟨_,refs old rows valid,refs new _ valid',?_⟩
+   have kept : (rows.filterMap (refAt old)).filter (fun r => !pathTag r.1) =
+       ((rows.map toRpath).filterMap (refAt new)).filter (fun r => !pathTag r.1) := by
+     simp only [Array.filter_filterMap,Array.filterMap_map]
+@@ -129,4 +143,12 @@
+     | true => simp [record,toRpath,hp,reg hp,s15]
+   simp only [left,right,↓reduceIte,nonempty,Bool.false_and,Bool.false_eq_true,kept,chosen,pol,num]
+ 
++theorem forced (old new text : ByteArray) (rows : Rows)
++    (one : (rows.filter (fun r => pathTag r.1)).size = 1)
++    (valid : Readable old rows) (look : Expected old new text rows) (nonempty : text.isEmpty = false) :
++    ∃ x y, pathRoleStrings old rows = .ok x ∧ pathRoleStrings new (rows.map toRpath) = .ok y ∧
++      left text true rows x = right (rows.map toRpath) y := by
++  obtain ⟨x,hx,hy,e⟩ := forcedPlan old new text rows one valid look nonempty
++  exact ⟨x,_,hx,hy,e⟩
++
+ end Patchelf.Research.ForceRole

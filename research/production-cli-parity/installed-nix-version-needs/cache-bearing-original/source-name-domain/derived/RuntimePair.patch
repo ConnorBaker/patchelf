@@ -1,0 +1,19 @@
+--- RuntimePair.lean
++++ RuntimePair.lean
+@@ -55,13 +55,12 @@
+ 
+ def runtimePair (src : ByteArray) (xs ys : Words) (validX : Licensed src xs [])
+     (validY : Licensed src ys []) (v : View) (layers : List LoadPages) (i : Nat) (text : ByteArray)
+-    (judge : (r : RuntimeRead src xs v layers i) → (t : RuntimeRead src ys v layers i) →
+-      Except String (PLift (RoleOutcome.left text true r.rows r.refs = RoleOutcome.right t.rows t.refs))) :
++    (judge : (r : RuntimeRead src xs v layers i) → (span : Span) → (rows : Array (Nat × Nat)) → (p : ByteArray) → span.bytes (emit src ys)=p →
++      Except String {y // pathRoleStrings p rows=.ok y ∧ RoleOutcome.left text true r.rows r.refs = RoleOutcome.right rows y}) :
+     Except String (RuntimePair src xs ys v layers i text) := do
+   let (_,rows) ← v.mappedDynamic src layers i
+   let r ← runtimeRead src xs validX v layers i rows.size
+-  let t ← runtimeRead src ys validY v layers i rows.size
+-  let ⟨path⟩ ← judge r t
++  let ⟨t,path⟩ ← runtimeReadWith src ys validY v layers i rows.size (judge r)
+   fromReads r t path
+ end PairedRuntime
+ #print axioms PairedRuntime.runtimePair

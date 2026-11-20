@@ -1,0 +1,24 @@
+OriginalComparison.ForceCLI.publishes {src : ByteArray} {dest text : String} {force : Bool}
+  (f : OriginalComparison.ForceCLI.FileSource src text.toUTF8 dest force) (file : String)
+  (lit : OriginalComparison.ForceCLI.Literal text dest file)
+  (one : Array.filter (fun x => x.isRpathish) (f.pe.elf.dynamic.getD #[]) = #[f.plan.row])
+  (fits : text.toUTF8.size ≤ f.plan.slot.stop)
+  (frame :
+    ∃ restored,
+      Patchelf.Elf.FileTrailer.restore src f.pe.elf (Patchelf.Elf.FileTrailer.split src f.pe.elf)
+            (Patchelf.Elf.StoredNeeded.emit src f.plan.words) =
+          Except.ok restored ∧
+        (restored = Patchelf.Elf.StoredNeeded.emit src f.plan.words ∨
+          (Patchelf.Elf.StoredNeeded.emit src f.plan.words).size < restored.size)) :
+  OriginalComparison.ForceCLI.Publishes text dest file src (Patchelf.Elf.StoredNeeded.emit src f.plan.words) force
+FixedOrigin.Normal.SourceAdmission.command {src : ByteArray} {text dest file : String}
+  (a : FixedOrigin.Normal.SourceAdmission src text.toUTF8) (lit : OriginalComparison.ForceCLI.Literal text dest file) :
+  OriginalComparison.ForceCLI.Publishes text dest file src a.layout.out false ∧
+    ∃ raw final,
+      FixedOrigin.Normal.Reopened src text.toUTF8 a.layout.raw a.layout.start.s raw false ∧
+        FixedOrigin.Normal.Reopened src text.toUTF8 a.layout.out a.layout.start.s final false ∧
+          Patchelf.Elf.ClassView.MappedPathSet.normalize raw.meaning =
+              Patchelf.Elf.ClassView.MappedPathSet.normalize final.meaning ∧
+            a.layout.out.extract a.layout.a.r.start a.layout.a.r.stop = src.extract a.layout.a.r.start a.layout.a.r.stop
+'OriginalComparison.ForceCLI.publishes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedOrigin.Normal.SourceAdmission.command' depends on axioms: [propext, Classical.choice, Quot.sound]

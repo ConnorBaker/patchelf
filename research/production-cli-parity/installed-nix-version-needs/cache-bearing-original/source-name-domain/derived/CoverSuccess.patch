@@ -1,0 +1,13 @@
+--- CoverSuccess.lean
++++ CoverSuccess.lean
+@@ -35,8 +35,8 @@
+     (rows : b=a.map toRpath ∧ (a.filter (fun r => pathTag r.1)).size=1 ∧ text.isEmpty=false)
+     (vx : Licensed src xs []) (vy : Licensed src ys [])
+     (before : old.bytes (emit src xs)=p) (after : fresh.bytes (emit src ys)=q)
+-    (hx : pathRoleStrings p a=.ok x) (hy : pathRoleStrings q b=.ok y) :
+-    (fromPools src text xs ys vx vy old fresh a b x y p q before after hx hy).isOk=true := by
++    (hx : pathRoleStrings p a=.ok x) :
++    (fromPools src text xs ys vx vy old fresh a b x p q before after hx).isOk=true := by
+   obtain ⟨lo,hi⟩ := bounds
+   obtain ⟨mapped,one,nonempty⟩ := rows
+   let eq := (poolCells_emitted vx lo).symm.trans before

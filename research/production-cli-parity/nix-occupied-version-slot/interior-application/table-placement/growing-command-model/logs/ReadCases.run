@@ -1,0 +1,14 @@
+("/dev/shm/patchelf-interp-cleanup/live/replay-final/input-0.elf",
+ Except.ok ([[20, 20], [20, 20], [20, 20], [20, 20], [20, 20]], [[20, 20], [20, 20], [20, 20], [20, 20], [20, 20]]))
+("/dev/shm/patchelf-interp-cleanup/live/replay-final/input-1.elf",
+ Except.ok ([[20, 20], [20, 20], [20, 20], [20, 20], [20, 20]], [[20, 20], [20, 20], [20, 20], [20, 20], [20, 20]]))
+("/dev/shm/patchelf-interp-cleanup/live/replay-final/input-2.elf",
+ Except.ok ([[13, 13], [13, 13], [13, 13], [13, 13], [13, 13]], [[13, 13], [13, 13], [13, 13], [13, 13], [13, 13]]))
+("/dev/shm/patchelf-interp-cleanup/live/replay-final/input-3.elf",
+ Except.ok ([[20, 20], [20, 20], [20, 20], [20, 20], [20, 20]], [[20, 20], [20, 20], [20, 20], [20, 20], [20, 20]]))
+("/dev/shm/patchelf-interp-cleanup/live/replay-final/input-4.elf", Except.error "missing exclusive interval")
+("/dev/shm/patchelf-interp-cleanup/live/replay-final/input-5.elf", Except.error "additional program owner")
+("/dev/shm/patchelf-interp-cleanup/live/replay-final/input-6.elf",
+ Except.ok ([[20, 20], [20, 20], [20, 20], [20, 20], [20, 20]], [[20, 20], [20, 20], [20, 20], [20, 20], [20, 20]]))
+("/dev/shm/patchelf-interp-cleanup/live/replay-final/input-7.elf",
+ Except.error "planned program flags, order or bytes differ")

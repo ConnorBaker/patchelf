@@ -1,0 +1,123 @@
+[
+  {
+    "source": "/tmp/root-acf-matched-4Z2PBXei/interior-self-start/original",
+    "output": "/tmp/patchelf-fixed-origin-growth-HtksEb3G/verified6e/outputs/0.elf",
+    "source_metadata": {
+      "sha256": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+      "section_verneed": [
+        "Version: 1  File: ld-linux-aarch64.so.1  Cnt: 1",
+        "Name: GLIBC_2.17  Flags: none  Version: 4",
+        "Version: 1  File: libc.so.6  Cnt: 3",
+        "Name: GLIBC_2.33  Flags: none  Version: 5",
+        "Name: GLIBC_2.34  Flags: none  Version: 3",
+        "Name: GLIBC_2.17  Flags: none  Version: 2"
+      ],
+      "tags": [
+        "0x0000000000000017 (JMPREL)             0x728",
+        "0x0000000000000007 (RELA)               0x650",
+        "0x000000006ffffffe (VERNEED)            0x5f0",
+        "0x000000006fffffff (VERNEEDNUM)         2",
+        "0x000000006ffffff0 (VERSYM)             0x5c6"
+      ]
+    },
+    "output_metadata": {
+      "sha256": "c5472c1a9d5c0813caf1c4343d5df0e3333d53bf0f670e9f0a31356cd780857c",
+      "section_verneed": [
+        "Version: 1  File: ld-linux-aarch64.so.1  Cnt: 1",
+        "Name: GLIBC_2.17  Flags: none  Version: 4",
+        "Version: 1  File: libc.so.6  Cnt: 3",
+        "Name: GLIBC_2.33  Flags: none  Version: 5",
+        "Name: GLIBC_2.34  Flags: none  Version: 3",
+        "Name: GLIBC_2.17  Flags: none  Version: 2"
+      ],
+      "tags": [
+        "0x0000000000000017 (JMPREL)             0x728",
+        "0x0000000000000007 (RELA)               0x650",
+        "0x000000006ffffffe (VERNEED)            0x5f0",
+        "0x000000006fffffff (VERNEEDNUM)         2",
+        "0x000000006ffffff0 (VERSYM)             0x5c6"
+      ]
+    },
+    "ordered_readelf_equal": true
+  },
+  {
+    "source": "/tmp/root-acf-matched-4Z2PBXei/interior-self-middle/original",
+    "output": "/tmp/patchelf-fixed-origin-growth-HtksEb3G/verified6e/outputs/1.elf",
+    "source_metadata": {
+      "sha256": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+      "section_verneed": [
+        "Version: 1  File: ld-linux-aarch64.so.1  Cnt: 1",
+        "Name: GLIBC_2.17  Flags: none  Version: 4",
+        "Version: 1  File: libc.so.6  Cnt: 3",
+        "Name: GLIBC_2.33  Flags: none  Version: 5",
+        "Name: GLIBC_2.34  Flags: none  Version: 3",
+        "Name: GLIBC_2.17  Flags: none  Version: 2"
+      ],
+      "tags": [
+        "0x0000000000000017 (JMPREL)             0x728",
+        "0x0000000000000007 (RELA)               0x650",
+        "0x000000006ffffffe (VERNEED)            0x5f0",
+        "0x000000006fffffff (VERNEEDNUM)         2",
+        "0x000000006ffffff0 (VERSYM)             0x5c6"
+      ]
+    },
+    "output_metadata": {
+      "sha256": "2a31c4bce773d9b32270abb3bfcb60b2b3ee397ab3078a63f684eadd2b890d0c",
+      "section_verneed": [
+        "Version: 1  File: ld-linux-aarch64.so.1  Cnt: 1",
+        "Name: GLIBC_2.17  Flags: none  Version: 4",
+        "Version: 1  File: libc.so.6  Cnt: 3",
+        "Name: GLIBC_2.33  Flags: none  Version: 5",
+        "Name: GLIBC_2.34  Flags: none  Version: 3",
+        "Name: GLIBC_2.17  Flags: none  Version: 2"
+      ],
+      "tags": [
+        "0x0000000000000017 (JMPREL)             0x728",
+        "0x0000000000000007 (RELA)               0x650",
+        "0x000000006ffffffe (VERNEED)            0x5f0",
+        "0x000000006fffffff (VERNEEDNUM)         2",
+        "0x000000006ffffff0 (VERSYM)             0x5c6"
+      ]
+    },
+    "ordered_readelf_equal": true
+  },
+  {
+    "source": "/tmp/patchelf-trailer1b-nix-hVBSDo6M/stamped/observe",
+    "output": "/tmp/patchelf-fixed-origin-growth-HtksEb3G/verified6e/outputs/2.elf",
+    "source_metadata": {
+      "sha256": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4",
+      "section_verneed": [
+        "Version: 1  File: ld-linux-aarch64.so.1  Cnt: 1",
+        "Name: GLIBC_2.17  Flags: none  Version: 4",
+        "Version: 1  File: libc.so.6  Cnt: 2",
+        "Name: GLIBC_2.17  Flags: none  Version: 3",
+        "Name: GLIBC_2.34  Flags: none  Version: 2"
+      ],
+      "tags": [
+        "0x0000000000000017 (JMPREL)             0x630",
+        "0x0000000000000007 (RELA)               0x558",
+        "0x000000006ffffffe (VERNEED)            0x508",
+        "0x000000006fffffff (VERNEEDNUM)         2",
+        "0x000000006ffffff0 (VERSYM)             0x4e6"
+      ]
+    },
+    "output_metadata": {
+      "sha256": "e1806150632dc5431e837564313e0449c339cd8063e76cb8556ef2863420f186",
+      "section_verneed": [
+        "Version: 1  File: ld-linux-aarch64.so.1  Cnt: 1",
+        "Name: GLIBC_2.17  Flags: none  Version: 4",
+        "Version: 1  File: libc.so.6  Cnt: 2",
+        "Name: GLIBC_2.17  Flags: none  Version: 3",
+        "Name: GLIBC_2.34  Flags: none  Version: 2"
+      ],
+      "tags": [
+        "0x0000000000000017 (JMPREL)             0x630",
+        "0x0000000000000007 (RELA)               0x558",
+        "0x000000006ffffffe (VERNEED)            0x508",
+        "0x000000006fffffff (VERNEEDNUM)         2",
+        "0x000000006ffffff0 (VERSYM)             0x4e6"
+      ]
+    },
+    "ordered_readelf_equal": true
+  }
+]

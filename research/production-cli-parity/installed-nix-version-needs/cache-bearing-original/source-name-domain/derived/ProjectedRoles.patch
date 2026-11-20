@@ -1,0 +1,46 @@
+--- ProjectedRoles.lean
++++ ProjectedRoles.lean
+@@ -38,9 +38,12 @@
+ 
+ /-- Elect only source-planned program fields, source byte windows and row cells.
+ No emitted file reader is called by this acquisition. -/
+-def runtimeRead (src : ByteArray) (ws : Words) (valid : Licensed src ws [])
+-    (v : View) (layers : List LoadPages) (origin n : Nat) :
+-    Except String (RuntimeRead src ws v layers origin) := do
++def runtimeReadWith {Q : Array (Nat × Nat) → PathStrings → Prop}
++    (src : ByteArray) (ws : Words) (valid : Licensed src ws [])
++    (v : View) (layers : List LoadPages) (origin n : Nat)
++    (select : (span : Span) → (rows : Array (Nat × Nat)) → (pool : ByteArray) →
++      span.bytes (emit src ws)=pool → Except String {refs // pathRoleStrings pool rows=.ok refs ∧ Q rows refs}) :
++    Except String {r : RuntimeRead src ws v layers origin // Q r.rows r.refs} := do
+   let exts := extents src ws v origin
+   let some e := exts[0]? | throw "no projected runtime DYNAMIC"
+   let ⟨one⟩ ← demand (exts = #[e]) "ambiguous projected runtime DYNAMIC"
+@@ -51,7 +54,7 @@
+   let ⟨size,hs⟩ ← marked (dynamicValue rs 10 "runtime string-table coordinate" "missing tag")
+   let ⟨poolArea,hp⟩ ← marked (v.runtimeOrigin (some layers) src addr size)
+   let ⟨pool,bytes⟩ ← RuntimePathStop.originalSpan src ws poolArea
+-  let ⟨refs,strings⟩ ← marked (pathRoleStrings pool rs)
++  let ⟨refs,strings,condition⟩ ← select poolArea rs pool bytes
+   have futureArea := (RuntimePathStop.sameOrigin v src ws layers e.pos width).trans backing
+   have active : v.activeRuntimeRows (emit src ws) e.pos e.len (some layers) = .ok rs := by
+     simp only [View.activeRuntimeRows,width] at futureArea ⊢
+@@ -66,8 +69,16 @@
+     rw [active]
+     rfl
+   have futurePool := (RuntimePathStop.sameOrigin v src ws layers addr size).trans hp
+-  return ⟨e,rs,addr,pool,refs,dyn,bounds,by
++  return ⟨⟨e,rs,addr,pool,refs,dyn,bounds,by
+     simp only [View.mappedPool,ha,hs,View.runtimeBytes,futurePool,bind,Except.bind,pure,Except.pure]
+-    exact congrArg (fun b => Except.ok (addr,b)) bytes,strings⟩
++    exact congrArg (fun b => Except.ok (addr,b)) bytes,strings⟩,condition⟩
++def runtimeRead (src : ByteArray) (ws : Words) (valid : Licensed src ws [])
++    (v : View) (layers : List LoadPages) (origin n : Nat) :
++    Except String (RuntimeRead src ws v layers origin) := do
++  let ⟨r,_⟩ ← runtimeReadWith (Q:=fun _ _ => True) src ws valid v layers origin n fun _ rs pool _ => do
++    let ⟨refs,read⟩ ← marked (pathRoleStrings pool rs)
++    return ⟨refs,read,trivial⟩
++  return r
++
+ end CacheRoles
+ #print axioms CacheRoles.runtimeRead

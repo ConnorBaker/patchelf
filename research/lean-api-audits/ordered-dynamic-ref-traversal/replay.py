@@ -60,7 +60,7 @@ build("ForceRoleJudge")
 assert len(done) == len(manifest)
 for n in ["Compare","RowCases"]:
     (src / (n+".lean")).write_bytes((packet / (n+".lean")).read_bytes())
-env["LEAN_PATH"] = str(src)+":"+str(lib)
+env["LEAN_PATH"] = str(lib) + os.pathsep + str(src)
 subprocess.run([lean,"-DwarningAsError=true","-o","Compare.olean","Compare.lean"],cwd=src,env=env,check=True)
 for n in ["Compare","ForceRoleJudge"]:
     subprocess.run([args.sdk.resolve()/"bin/leanchecker",n],cwd=src,env=env,check=True)

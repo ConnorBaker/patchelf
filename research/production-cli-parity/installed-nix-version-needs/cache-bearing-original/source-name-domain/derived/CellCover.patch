@@ -1,0 +1,26 @@
+--- CellCover.lean
++++ CellCover.lean
+@@ -11,20 +11,9 @@
+   change pool.extract i (i+b.size)=b at chars
+   obtain ⟨bound,zero⟩ := getElem?_eq_some_iff.mp stop
+   have stored : pool.extract i (i+b.size+1)=b.push 0 := by
+-    apply ByteArray.ext_getElem
+-    · rw [ByteArray.size_extract,ByteArray.size_push,Nat.min_eq_left (by omega)]; omega
+-    · intro k h hb
+-      rw [ByteArray.getElem_extract]
+-      have hk : k < b.size+1 := by simpa only [ByteArray.size_push] using hb
+-      by_cases before : k<b.size
+-      · rw [show (b.push 0)[k]'hb = b[k]'before from Array.getElem_push_lt before]
+-        have old := congrArg (fun bytes : ByteArray => bytes[k]?) chars
+-        change (pool.extract i (i+b.size))[k]?=b[k]? at old
+-        rw [DormantFrame.extract_at _ _ _ _ (by omega),getElem?_pos pool (i+k) (by omega), getElem?_pos b k before,Option.some.injEq] at old
+-        exact old
+-      · have last : k=b.size := by omega
+-        subst k
+-        exact zero.trans Array.getElem_push_eq.symm
++    rw [ByteArray.extract_eq_extract_append_extract (i+b.size) (by omega) (by omega), chars,
++      ByteArray.extract_add_one (by omega), ByteArray.append_toByteArray_singleton]
++    exact congrArg b.push zero
+   have clean := Option.some.inj ((StringTable.lookup_of_stored_bytes _ _ _ stored).symm.trans read)
+   refine ⟨by omega,clean,?_⟩
+   intro k

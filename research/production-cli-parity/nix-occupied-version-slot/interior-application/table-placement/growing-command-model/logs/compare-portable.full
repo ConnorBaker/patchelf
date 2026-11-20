@@ -1,0 +1,37 @@
+HashReplay 8f522905ef72a703c4606868e2c1788c22fbe8b286222dc3758469af7486f7a0 2b7d9563773069e1083387dc0f8597a05ac50c37ec7b89ea065397a077bb92ea
+HashSource a6062d71d02b577a0e5940ec122345f57b5fdd3a815b3142aceb13080234004c 7c86e14ede6035f6ee85192d8ed92b8a50dffff052722716041e2df6f9db883f
+CountsForRows 12836c9ce262cb71b2f3d35b3d4062a578f4b27ffb59ab1e0286f38331d6acb0 1ea330820ce063e8849794f5ba11d90fc63ed977669def9f0acfb3fbe07f96b8
+FitJoin 18b4a46a101a934379163fbf8e22694ca96588c02f73edd183ef6d6f87e323c2 ddc9be98d60ddef4724ffb742ae1b4d7d06a408f4911c847cd1956bf84760277
+WholeVersion 94b503d884fe03931e12b92a9a76407e3e45cb7a791aea4d60d831c23eb8daa0 ddb8f7d781eb6cf1ec2d8f8201c018d7f807d439fc6d7ae976225766b94e9156
+ModeChecked 206cac6ef8295ee5b00fe016883032e306762b3b00f760a468eddf40cfc5a6bb d4e5a7438ed7f2e7c863073069b978855cd21e630b6b13a275a46b6938758f41
+ModeOutcome 3c125886d5e0a3127ea7490b062d52be0dd3018cfb375f35d1460cca0b033900 3b2b30e2d974971985fc2a0fb4ff1d671556acde91e86aa967c0612d02167be3
+SameSlotSource e7e3505c50441e998eafadc497a0eebb7e400d12e554690e33764ae6ebaf3dfb e0ea74d5bfd58845b197369852e82abc237d1c64133b98aca0c94423192e68c1
+PreparedFile 0498e2fb70d9af0bde8f1a1bae0c18282a8670358556794bb6e760a56f95db91 3e29e0dc679cb9438e38e1b84e84ad002fa86aaf1f3960019c9f50858d5316d5
+TypedFirst 4fac5e1db1b1d6859fe7bec25a1cf2467a1c2d88533f79a4c2acb83823b9bfbe 4c8d3a0041f24b4ab2e30f9e07e8be65ccae6541bbfdb4dc4b2c7b4929ce190a
+ChoiceResult b158cd95fc40062b1fde22460fb2caae021174b7157e57b52b0d83b0669bd59d 4e805d00bf9a572eedbcc51f0a22413665c304b0883997429611e97802cead0a
+FileCommand b8a979917fc9fa842912333f1812a86abb324a43aa30503bb47cc51f17152908 e78169d46923780ac3c9519260762908b1a07f64b7839121c3284f11eb2e7423
+LiteralPublication 4275b7401e47c8be8e41f31ed7b573fdb54056e7d71707fa29c27594736f3a50 6cbb138311d93073fe81e84b84495b4f4ddf7e20a0f09d74737490e0d2f7efd3
+OriginalComparison.ForceCLI.publishes {src : ByteArray} {dest text : String} {force : Bool}
+  (f : OriginalComparison.ForceCLI.FileSource src text.toUTF8 dest force) (file : String)
+  (lit : OriginalComparison.ForceCLI.Literal text dest file)
+  (one : Array.filter (fun x => x.isRpathish) (f.pe.elf.dynamic.getD #[]) = #[f.plan.row])
+  (fits : text.toUTF8.size ≤ f.plan.slot.stop)
+  (frame :
+    ∃ restored,
+      Patchelf.Elf.FileTrailer.restore src f.pe.elf (Patchelf.Elf.FileTrailer.split src f.pe.elf)
+            (Patchelf.Elf.StoredNeeded.emit src f.plan.words) =
+          Except.ok restored ∧
+        (restored = Patchelf.Elf.StoredNeeded.emit src f.plan.words ∨
+          (Patchelf.Elf.StoredNeeded.emit src f.plan.words).size < restored.size)) :
+  OriginalComparison.ForceCLI.Publishes text dest file src (Patchelf.Elf.StoredNeeded.emit src f.plan.words) force
+FixedOrigin.Normal.SourceAdmission.command {src : ByteArray} {text dest file : String}
+  (a : FixedOrigin.Normal.SourceAdmission src text.toUTF8) (lit : OriginalComparison.ForceCLI.Literal text dest file) :
+  OriginalComparison.ForceCLI.Publishes text dest file src a.layout.out false ∧
+    ∃ raw final,
+      FixedOrigin.Normal.Reopened src text.toUTF8 a.layout.raw a.layout.start.s raw false ∧
+        FixedOrigin.Normal.Reopened src text.toUTF8 a.layout.out a.layout.start.s final false ∧
+          Patchelf.Elf.ClassView.MappedPathSet.normalize raw.meaning =
+              Patchelf.Elf.ClassView.MappedPathSet.normalize final.meaning ∧
+            a.layout.out.extract a.layout.a.r.start a.layout.a.r.stop = src.extract a.layout.a.r.start a.layout.a.r.stop
+'OriginalComparison.ForceCLI.publishes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedOrigin.Normal.SourceAdmission.command' depends on axioms: [propext, Classical.choice, Quot.sound]
