@@ -1,0 +1,34 @@
+{
+  "proper-fileonly": {
+    "rc": 0,
+    "err": "",
+    "unchanged": false,
+    "sentinel": false,
+    "linked": [
+      [
+        "474c49424358585f332e342e3332"
+      ]
+    ]
+  },
+  "wrong-fileonly": {
+    "rc": 1,
+    "err": "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)\n",
+    "unchanged": false,
+    "sentinel": true,
+    "linked": []
+  },
+  "present-identity-dupDYN": {
+    "rc": 1,
+    "err": "patchelf: parse failed: Patchelf.Elf.ParseError.typesNotDistinct\n",
+    "unchanged": false,
+    "sentinel": true,
+    "linked": []
+  },
+  "present-identity-overlap": {
+    "rc": 1,
+    "err": "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)\n",
+    "unchanged": false,
+    "sentinel": true,
+    "linked": []
+  }
+}

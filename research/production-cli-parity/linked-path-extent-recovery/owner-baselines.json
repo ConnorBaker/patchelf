@@ -1,0 +1,58 @@
+{
+  "path-tag-high-input": {
+    "5bc": [
+      0,
+      "",
+      false,
+      0
+    ],
+    "4a": [
+      1,
+      "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+      true,
+      null
+    ]
+  },
+  "path-tag-low-input": {
+    "5bc": [
+      0,
+      "",
+      false,
+      29
+    ],
+    "4a": [
+      1,
+      "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+      true,
+      null
+    ]
+  },
+  "section-size-high-input": {
+    "5bc": [
+      0,
+      "",
+      false,
+      2
+    ],
+    "4a": [
+      1,
+      "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+      true,
+      null
+    ]
+  },
+  "section-size-low-input": {
+    "5bc": [
+      1,
+      "patchelf: op precondition failed: setRpath: bad precondition (dynamic table growth conflicts with a retained header byte)",
+      true,
+      null
+    ],
+    "4a": [
+      1,
+      "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+      true,
+      null
+    ]
+  }
+}

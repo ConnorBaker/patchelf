@@ -1,0 +1,32 @@
+{
+  "valid": {
+    "src": "8d660fb98c0d87054cc3721d1d5f2b4958ebbfa489e04b66c98237de3455b2f9",
+    "rc": 0,
+    "error": "",
+    "untouched": false
+  },
+  "partial": {
+    "src": "610234943b501c492eabd7e35e39d348a276fdcf5d29ac82688129aa9851d16c",
+    "rc": 1,
+    "error": "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)\n",
+    "untouched": true
+  },
+  "owner": {
+    "src": "2be68bca789f7b09b3286aace54292e5ab7061d1017088448d401c5b5cdd68b2",
+    "rc": 1,
+    "error": "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)\n",
+    "untouched": true
+  },
+  "both": {
+    "src": "2d05b2110e855d2d21dd00daa3fc3e10cf017c7471ca8112e992cfeebb2264bd",
+    "rc": 1,
+    "error": "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)\n",
+    "untouched": true
+  },
+  "partial-padding": {
+    "src": "4fa5acddf03d07aee8add0b48cc980a2183475cc0771211a27ef34a6d500bee9",
+    "rc": 0,
+    "error": "",
+    "untouched": false
+  }
+}

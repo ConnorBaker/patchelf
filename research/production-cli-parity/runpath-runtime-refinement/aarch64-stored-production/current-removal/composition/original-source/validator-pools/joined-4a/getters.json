@@ -1,0 +1,177 @@
+{
+  "debug": {
+    "plain": [
+      0,
+      "",
+      ""
+    ],
+    "rawModifier": [
+      0,
+      "",
+      ""
+    ],
+    "dest": [
+      0,
+      "",
+      ""
+    ],
+    "outputMatchesInput": true,
+    "failureKeptSentinel": false
+  },
+  "base": {
+    "plain": [
+      0,
+      "420a",
+      ""
+    ],
+    "rawModifier": [
+      0,
+      "420a",
+      ""
+    ],
+    "dest": [
+      0,
+      "420a",
+      ""
+    ],
+    "outputMatchesInput": true,
+    "failureKeptSentinel": false
+  },
+  "extra-name": {
+    "plain": [
+      0,
+      "420a",
+      ""
+    ],
+    "rawModifier": [
+      0,
+      "420a",
+      ""
+    ],
+    "dest": [
+      0,
+      "420a",
+      ""
+    ],
+    "outputMatchesInput": true,
+    "failureKeptSentinel": false
+  },
+  "extra-name-ambiguous": {
+    "plain": [
+      1,
+      "",
+      "patchelf: expected one section DYNAMIC\n"
+    ],
+    "rawModifier": [
+      1,
+      "",
+      "patchelf: expected one section DYNAMIC\n"
+    ],
+    "dest": [
+      1,
+      "",
+      "patchelf: expected one section DYNAMIC\n"
+    ],
+    "outputMatchesInput": false,
+    "failureKeptSentinel": true
+  },
+  "typed-renamed": {
+    "plain": [
+      0,
+      "420a",
+      ""
+    ],
+    "rawModifier": [
+      0,
+      "420a",
+      ""
+    ],
+    "dest": [
+      0,
+      "420a",
+      ""
+    ],
+    "outputMatchesInput": true,
+    "failureKeptSentinel": false
+  },
+  "stored": {
+    "plain": [
+      0,
+      "474c49424358585f332e342e33320a",
+      ""
+    ],
+    "rawModifier": [
+      0,
+      "474c49424358585f332e342e33320a",
+      ""
+    ],
+    "dest": [
+      0,
+      "474c49424358585f332e342e33320a",
+      ""
+    ],
+    "outputMatchesInput": true,
+    "failureKeptSentinel": false
+  },
+  "removed": {
+    "plain": [
+      0,
+      "0a",
+      ""
+    ],
+    "rawModifier": [
+      0,
+      "0a",
+      ""
+    ],
+    "dest": [
+      0,
+      "0a",
+      ""
+    ],
+    "outputMatchesInput": true,
+    "failureKeptSentinel": false
+  },
+  "abi-0-0.o": {
+    "printStack": [
+      1,
+      "",
+      "patchelf: wrong ELF type\n"
+    ]
+  },
+  "abi-1-0.o": {
+    "printStack": [
+      1,
+      "",
+      "patchelf: wrong ELF type\n"
+    ]
+  },
+  "abi-1-1.o": {
+    "printStack": [
+      1,
+      "",
+      "patchelf: parse failed: Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds\n"
+    ]
+  },
+  "abi-2-1.o": {
+    "printStack": [
+      1,
+      "",
+      "patchelf: wrong ELF type\n"
+    ]
+  },
+  "abi-nonzero-first.o": {
+    "printStack": [
+      1,
+      "",
+      "patchelf: string table is not NUL-terminated\n"
+    ]
+  },
+  "abi-unterminated.o": {
+    "printStack": [
+      1,
+      "",
+      "patchelf: string table is not NUL-terminated\n"
+    ]
+  }
+}
