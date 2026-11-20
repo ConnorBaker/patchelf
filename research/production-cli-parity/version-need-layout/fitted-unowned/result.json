@@ -1,0 +1,102 @@
+{
+  "source": "3a824d44",
+  "base": "1714cbc25e33b39f6d5ef11eed9d0a667b621f71",
+  "reader_prerequisites": [
+    "8b809a14",
+    "e24c66fc",
+    "cb0cfbd6"
+  ],
+  "new_runtime_source_sha256": "62a97857e246c63970352a68869286362940bd266043dfdf5b00ee68e24a3eb6",
+  "request": "$ORIGIN/new",
+  "source_qualifier": "Check.qualify: original spellingPlan and Licensed only; PLift actual first-write+byte-retention theorem",
+  "second_stage": "actual stored identity checked separately on both emitted first writes, not source applicability",
+  "full_public_generic_theorem": false,
+  "native_link_by_this_agent": false,
+  "upstream_sha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "cases": [
+    {
+      "name": "linear",
+      "input_sha256": "c9ac44023efcc868a748a35770d28eed05940f9e38027ba7613f70ca90fb69e0",
+      "output_sha256": "e050d11552927173d97e1657520d9181b2669a517d3558d0d5aa63de2dce8be6",
+      "size": 196624,
+      "byte_deltas": [
+        [
+          662,
+          111,
+          110
+        ],
+        [
+          663,
+          108,
+          101
+        ],
+        [
+          664,
+          100,
+          119
+        ]
+      ],
+      "runs": {
+        "source": {
+          "code": 0,
+          "stdout": "35\n",
+          "stderr": ""
+        },
+        "actual_pure_candidate": {
+          "code": 0,
+          "stdout": "88\n",
+          "stderr": ""
+        },
+        "cpp": {
+          "code": 0,
+          "stdout": "88\n",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "name": "split",
+      "input_sha256": "5fdb4879551d7cb0dfb90f6ad1d372181a82745f157ba8503e658047bca81833",
+      "output_sha256": "0bb0e3fc66fcab3afd3ceede1ade1fadc782876598c8df175c5e345aab098fba",
+      "size": 262160,
+      "byte_deltas": [
+        [
+          662,
+          111,
+          110
+        ],
+        [
+          663,
+          108,
+          101
+        ],
+        [
+          664,
+          100,
+          119
+        ]
+      ],
+      "runs": {
+        "source": {
+          "code": 0,
+          "stdout": "35\n",
+          "stderr": ""
+        },
+        "actual_pure_candidate": {
+          "code": 0,
+          "stdout": "88\n",
+          "stderr": ""
+        },
+        "cpp": {
+          "code": 0,
+          "stdout": "88\n",
+          "stderr": ""
+        }
+      }
+    }
+  ],
+  "failed_development": [
+    "two wrong cwd patch attempts stopped; first compiled old source, discarded",
+    "three local strict iterations fixed missing qualified names and Bind.bind only; final build4/log and Check4 strict PASS"
+  ]
+}
