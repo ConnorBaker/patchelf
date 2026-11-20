@@ -631,8 +631,9 @@ def runReplaceNeededBytes (p : Parsed) (old newName : ByteArray) : IO UInt32 :=
     let some request ← (Patchelf.Elf.NeededReplacement.request input pe.elf pairs).mapError onError | return .bytes input
     let result ← legacyCacheEdit request.invalidate false input pe fun cleaned parsed => do
       return .bytes (← (request.apply cleaned parsed.elf opts.pageSize true).mapError onError)
-    if let .bytes out := result then
-      (request.check out).mapError onError
+    match result with
+    | .bytes out | .cacheEdited out _ => (request.check out).mapError onError
+    | _ => pure ()
     return result
 
 def runReplaceNeeded (p : Parsed) : IO UInt32 :=
