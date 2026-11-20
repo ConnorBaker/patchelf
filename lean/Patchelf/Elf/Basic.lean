@@ -612,6 +612,40 @@ def lookup (st : StringTable) (offset : Nat) : Option ByteArray :=
   if offset ≥ st.bytes.size then none
   else findNullFrom st.bytes offset offset
 
+/-- Equality of the selected counted slice supplies its own bounds. -/
+theorem lookup_of_stored_bytes (pool raw : ByteArray) (offset : Nat)
+    (stored : pool.extract offset (offset + raw.size + 1) = raw.push 0) :
+    (StringTable.mk pool).lookup offset = some ((findNullFrom raw 0 0).getD raw) := by
+  have size := congrArg ByteArray.size stored
+  simp only [ByteArray.size_extract,ByteArray.size_push] at size
+  have room : offset + raw.size < pool.size := by omega
+  have pushed : raw.push 0 = raw ++ ⟨#[0]⟩ := by apply ByteArray.ext; rw [ByteArray.data_append]; rfl
+  have initial (i : Nat) (hi : i ≤ raw.size) :
+      pool.extract offset (offset+i) = raw.extract 0 i := by
+    have h := congrArg (fun (x : ByteArray) => x.extract 0 i) stored
+    simpa [ByteArray.extract_extract, Nat.min_eq_left (by omega : offset+i ≤ offset+raw.size+1),
+      pushed,ByteArray.extract_append,Nat.sub_eq_zero_of_le hi] using h
+  have byteAt (i : Nat) (hi : i ≤ raw.size) :
+      pool[offset+i]'(by omega) = (raw.push 0)[i]'(by simp; omega) := by
+    have valid : i < (pool.extract offset (offset+raw.size+1)).size := by rw [stored]; simp; omega
+    rw [← ByteArray.getElem_extract valid]
+    congr 1
+  let rec scan (i : Nat) (hi : i ≤ raw.size) :
+      findNullFrom pool offset (offset+i) =
+        some ((findNullFrom raw 0 i).getD raw) := by
+    rw [findNullFrom.eq_def pool,findNullFrom.eq_def raw,dif_pos (by omega)]
+    by_cases h : i < raw.size
+    · rw [dif_pos h,byteAt i hi,show (raw.push 0)[i]'(by simp; omega) = raw[i] from Array.getElem_push_lt h]
+      split
+      · simp [initial i hi]
+      · simpa [Nat.add_assoc] using scan (i+1) (by omega)
+    · have e : i = raw.size := by omega
+      subst i
+      have endByte : (raw.push 0)[raw.size] = 0 := Array.getElem_push_eq
+      simp [h,byteAt _ hi,initial _ hi,endByte]
+  termination_by raw.size - i
+  simpa [StringTable.lookup,show ¬ offset ≥ pool.size by omega] using scan 0 (by omega)
+
 /-- Scan the table for the first offset at which the C-string equals `target`.
     Returns `none` if the string is absent (no C-string in the table matches
     `target`). Linear in `bs.size`. Used by ops that want to reuse an
@@ -736,96 +770,35 @@ theorem findNullFrom_of_runway
       hiLtNull
 termination_by nullIdx - i
 
-/-- Bytes in the middle region of a triple append:
-    `(a ++ b ++ ⟨#[0]⟩).extract a.size (a.size + b.size) = b`. -/
-private theorem triple_extract_middle (a b : ByteArray) :
-    (a ++ b ++ (⟨#[0]⟩ : ByteArray)).extract a.size (a.size + b.size) = b := by
-  -- Use the general `extract_append` to split off the trailing `⟨#[0]⟩`,
-  -- then `extract_append_eq_right` to read exactly `b` from `a ++ b`.
-  have hAB : (a ++ b).size = a.size + b.size := ByteArray.size_append
-  -- Step 1: (a ++ b ++ ⟨#[0]⟩).extract a.size (a.size + b.size)
-  --       = (a ++ b).extract a.size (a.size + b.size) ++ empty tail.
-  rw [ByteArray.extract_append]
-  -- Tail piece: ⟨#[0]⟩.extract (a.size - (a++b).size) (a.size + b.size - (a++b).size)
-  --           = ⟨#[0]⟩.extract 0 0 = empty.
-  have hLhs : a.size - (a ++ b).size = 0 := by rw [hAB]; omega
-  have hRhs : a.size + b.size - (a ++ b).size = 0 := by rw [hAB]; omega
-  rw [hLhs, hRhs]
-  rw [ByteArray.extract_same]
-  rw [ByteArray.append_empty]
-  -- Step 2: (a ++ b).extract a.size (a.size + b.size) = b via extract_append_eq_right.
-  exact ByteArray.extract_append_eq_right rfl rfl
+private theorem findNullFrom_none_of_noNullBytes (raw : ByteArray) (clean : NoNullBytes raw) :
+    findNullFrom raw 0 0 = none := by
+  let rec search (i : Nat) : findNullFrom raw 0 i = none := by
+    rw [findNullFrom.eq_def]
+    split
+    · rename_i hi
+      rw [if_neg (show raw[i] ≠ 0 from clean ⟨i, hi⟩)]
+      exact search (i+1)
+    · rfl
+  termination_by raw.size - i
+  exact search 0
 
-/-- The central lookup roundtrip. -/
+/-- Looking up a newly appended NUL-free string recovers its UTF-8 bytes. -/
 theorem append_lookup (st : StringTable) (s : String)
     (hNoNulls : NoNullBytes s.toUTF8) :
     (st.append s).1.lookup (st.append s).2 = some s.toUTF8 := by
-  unfold lookup
-  -- The offset is `st.bytes.size`; the table size is `st.bytes.size + s.toUTF8.size + 1`.
-  have hSize : (st.append s).1.bytes.size = st.bytes.size + s.toUTF8.size + 1 :=
-    append_size st s
-  have hOff : (st.append s).2 = st.bytes.size := append_offset st s
-  rw [hOff]
-  rw [if_neg (by rw [hSize]; omega)]
-  -- Now need `findNullFrom (st.append s).1.bytes st.bytes.size st.bytes.size = some s.toUTF8`.
-  -- The bytes are `st.bytes ++ s.toUTF8 ++ ⟨#[0]⟩`.
-  -- The first null is at index `st.bytes.size + s.toUTF8.size` (the trailing ⟨#[0]⟩).
-  -- All bytes in [st.bytes.size, st.bytes.size + s.toUTF8.size) are from s.toUTF8
-  -- and non-null by `hNoNulls`.
-  have hBytesEq : (st.append s).1.bytes
-                = st.bytes ++ s.toUTF8 ++ (⟨#[0]⟩ : ByteArray) := by
-    unfold append; rfl
-  rw [hBytesEq]
-  -- Apply findNullFrom_of_runway with nullIdx = st.bytes.size + s.toUTF8.size.
-  let nullIdx := st.bytes.size + s.toUTF8.size
-  have hFullSize : (st.bytes ++ s.toUTF8 ++ (⟨#[0]⟩ : ByteArray)).size = nullIdx + 1 := by
-    simp only [ByteArray.size_append]
-    show st.bytes.size + s.toUTF8.size + 1 = nullIdx + 1
-    rfl
-  have hNullLt : nullIdx < (st.bytes ++ s.toUTF8 ++ (⟨#[0]⟩ : ByteArray)).size := by
-    rw [hFullSize]; omega
-  -- The byte at nullIdx is 0.
-  have hNullZero : (st.bytes ++ s.toUTF8 ++ (⟨#[0]⟩ : ByteArray))[nullIdx]'hNullLt = 0 := by
-    -- nullIdx = (st.bytes ++ s.toUTF8).size.
-    have hABSize : (st.bytes ++ s.toUTF8).size = nullIdx := by
-      simp only [ByteArray.size_append]
-      rfl
-    rw [ByteArray.getElem_append_right (a := st.bytes ++ s.toUTF8)
-        (b := (⟨#[0]⟩ : ByteArray)) (hle := hABSize ▸ Nat.le_refl _)]
-    have : nullIdx - (st.bytes ++ s.toUTF8).size = 0 := by rw [hABSize]; omega
-    simp only [this]
-    rfl
-  -- Bytes in [st.bytes.size, nullIdx) are from s.toUTF8, non-null.
-  have hNoNullsBefore : ∀ j, st.bytes.size ≤ j → j < nullIdx →
-      ∃ h : j < (st.bytes ++ s.toUTF8 ++ (⟨#[0]⟩ : ByteArray)).size,
-        (st.bytes ++ s.toUTF8 ++ (⟨#[0]⟩ : ByteArray))[j]'h ≠ 0 := by
-    intro j hjLo hjHi
-    have hj : j < (st.bytes ++ s.toUTF8 ++ (⟨#[0]⟩ : ByteArray)).size := by
-      rw [hFullSize]; omega
-    refine ⟨hj, ?_⟩
-    -- (st.bytes ++ s.toUTF8 ++ ⟨#[0]⟩)[j] = (st.bytes ++ s.toUTF8)[j] (since j < mid.size).
-    have hMidSize : (st.bytes ++ s.toUTF8).size = nullIdx := by
-      simp only [ByteArray.size_append]
-      rfl
-    have hjMidLt : j < (st.bytes ++ s.toUTF8).size := by rw [hMidSize]; exact hjHi
-    rw [ByteArray.getElem_append_left (a := st.bytes ++ s.toUTF8)
-        (b := (⟨#[0]⟩ : ByteArray)) hjMidLt]
-    -- (st.bytes ++ s.toUTF8)[j] = s.toUTF8[j - st.bytes.size] (since j ≥ st.bytes.size).
-    have hjSubLt : j - st.bytes.size < s.toUTF8.size := by
-      have : j < st.bytes.size + s.toUTF8.size := hjHi
-      omega
-    rw [ByteArray.getElem_append_right (a := st.bytes)
-        (b := s.toUTF8) (i := j) (hle := hjLo)]
-    -- Now the goal is s.toUTF8[j - st.bytes.size] ≠ 0.
-    exact hNoNulls ⟨j - st.bytes.size, hjSubLt⟩
-  -- Apply the runway lemma.
-  rw [findNullFrom_of_runway _ _ nullIdx ⟨hNullLt, hNullZero⟩ hNoNullsBefore
-      st.bytes.size (Nat.le_refl _) (Nat.le_add_right _ _)]
-  -- Goal: some ((st.bytes ++ s.toUTF8 ++ ⟨#[0]⟩).extract st.bytes.size nullIdx) = some s.toUTF8.
-  show some _ = some s.toUTF8
-  congr 1
-  -- This is triple_extract_middle st.bytes s.toUTF8.
-  exact triple_extract_middle st.bytes s.toUTF8
+  suffices h : _ by
+    simpa only [findNullFrom_none_of_noNullBytes _ hNoNulls, Option.getD_none] using
+      (lookup_of_stored_bytes (st.append s).1.bytes s.toUTF8 (st.append s).2 h)
+  change ((st.bytes ++ s.toUTF8) ++ (⟨#[0]⟩ : ByteArray)).extract st.bytes.size
+    (st.bytes.size + s.toUTF8.size + 1) = s.toUTF8.push 0
+  rw [ByteArray.append_assoc]
+  have size : (s.toUTF8 ++ (⟨#[0]⟩ : ByteArray)).size = s.toUTF8.size + 1 :=
+    ByteArray.size_append
+  rw [show st.bytes.size+s.toUTF8.size+1 = st.bytes.size+(s.toUTF8 ++ (⟨#[0]⟩ : ByteArray)).size by omega,
+    ByteArray.extract_append_eq_right rfl rfl]
+  apply ByteArray.ext
+  rw [ByteArray.data_append]
+  rfl
 
 /-- Lookup the appended string via the `UInt64.ofNat`-truncated offset.
     Callers (four observable theorems) compute `(UInt64.ofNat st.bytes.size).toNat`
