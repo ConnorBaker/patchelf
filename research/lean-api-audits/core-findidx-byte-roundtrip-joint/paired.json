@@ -1,0 +1,37 @@
+{
+  "comparison": "equal old and new public results",
+  "nativeHash": "af5f527145725561e26a1b577b4cefde8945f903dcf3fe0240548af7e6d42016",
+  "parentNative": "74ae80f7a80b84216b4465cae8c2e71200de6709d403ddc63bf5aadf15c2eb39",
+  "normalCommands": 128,
+  "nativeAptExitZero": 95,
+  "sentinelRefusals": 33,
+  "headerCommands": 14,
+  "auxvWholeTableReads": 13,
+  "equalDigest": {
+    "normal/report": "843c01ffb611e4784a2280c671e40bcc56ea84c80fd67f280fb2329ecadf257b",
+    "small": "50498ea964448ff64709016cccd63f6a91bbee1ee494f8c5826410904ebde4b2",
+    "big": "50498ea964448ff64709016cccd63f6a91bbee1ee494f8c5826410904ebde4b2",
+    "cross": "df03454777b791ef46182c95148176a153ede31f637fa3d3107c3c2a78fbaab1",
+    "aux-small": "b6587aa9465655c06abd89a481b8175fb8fd60c1164ad758a9a0e30f85c64ca1",
+    "aux-big": "2af611cb253dc61a3f296041177b7d5eeef81e31268fa14a64b002eb26d18f21",
+    "aux-cross": "9d9d33e6e4a5a7c2ea17f6ab1ea58b40353343c6a81310cd01403bb6f04c8a43",
+    "repeatRowDigest": "1032da21081fcc3100959d3f861a2cd87ae827398373b31f63cc7527525c5cf9"
+  },
+  "nodeflibStatus": "PASS class-ordered FLAGS_1 read/write, spare selection, bit preservation and atomic refusal",
+  "repeated1541AfterEachRequest": [
+    [
+      0,
+      "apt 9.7.6 (arm64)",
+      [
+        "GLIBCXX_3.4.32/libapt-private.so.0.0"
+      ]
+    ],
+    [
+      0,
+      "apt 2.8.4 (arm64)",
+      [
+        "/lib/aarch64-linux-gnu/libapt-private.so.0.0"
+      ]
+    ]
+  ]
+}
