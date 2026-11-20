@@ -1,0 +1,96 @@
+[
+  {
+    "case": "different-indices",
+    "version": "before",
+    "executable": "c42e5b4c1894c3ba88fd7a2f123b2ef4fb06c79fb170f8a723513b11a692133f",
+    "source": "160e00e5ff07de2b5fd331c6846a84280e62c03bcdbffd9156ff96100984d005",
+    "output": "6c03bf8b0ef9d1abfba2c4645ef9ee0081820a86b9b16a617a0db0242b016020",
+    "requested": "other.so",
+    "sourceGuest": 35,
+    "guest": 35,
+    "electedIndices": [
+      31,
+      8
+    ]
+  },
+  {
+    "case": "different-indices",
+    "version": "after",
+    "executable": "eeda1f1b36d149da297ff45358a1dba6f3e901e07bdf5aff3f7db4ad4fee2173",
+    "source": "160e00e5ff07de2b5fd331c6846a84280e62c03bcdbffd9156ff96100984d005",
+    "output": "422dca1a3410f5909ad28731a35da1d1078c269e8e52c7bd1fa77ab9db576513",
+    "requested": "other.so",
+    "sourceGuest": 35,
+    "guest": 88,
+    "electedIndices": [
+      31,
+      42
+    ]
+  },
+  {
+    "case": "index",
+    "version": "before",
+    "executable": "c42e5b4c1894c3ba88fd7a2f123b2ef4fb06c79fb170f8a723513b11a692133f",
+    "source": "1f9ef0379305863ec5b27b9cbba50f077782bbbc0d362e67dd855ca2fa36ee09",
+    "output": "879602210a76b5ac4ba73092c62b41ed29841fbdfcb316684715e9760602675e",
+    "requested": "xx/bbb",
+    "sourceGuest": 9,
+    "guest": 2,
+    "electedIndices": []
+  },
+  {
+    "case": "index",
+    "version": "after",
+    "executable": "eeda1f1b36d149da297ff45358a1dba6f3e901e07bdf5aff3f7db4ad4fee2173",
+    "source": "1f9ef0379305863ec5b27b9cbba50f077782bbbc0d362e67dd855ca2fa36ee09",
+    "output": "b1e44d9e53b47884520f619596e7a782ee1b6ecd0fd8ac1fd3055869e253576c",
+    "requested": "xx/bbb",
+    "sourceGuest": 9,
+    "guest": 9,
+    "electedIndices": []
+  },
+  {
+    "case": "nominal",
+    "version": "before",
+    "executable": "c42e5b4c1894c3ba88fd7a2f123b2ef4fb06c79fb170f8a723513b11a692133f",
+    "source": "5ec1afc41776fe37ff1c6012b32d97b6bef6f6c01e430cc2bd0e2227581d86b5",
+    "output": "f1ecc33cd14d54101981a2ad602bd90f0246027dd121383cdd1ca9a328e57447",
+    "requested": "other.so",
+    "sourceGuest": 35,
+    "guest": 88,
+    "electedIndices": []
+  },
+  {
+    "case": "nominal",
+    "version": "after",
+    "executable": "eeda1f1b36d149da297ff45358a1dba6f3e901e07bdf5aff3f7db4ad4fee2173",
+    "source": "5ec1afc41776fe37ff1c6012b32d97b6bef6f6c01e430cc2bd0e2227581d86b5",
+    "output": "f1ecc33cd14d54101981a2ad602bd90f0246027dd121383cdd1ca9a328e57447",
+    "requested": "other.so",
+    "sourceGuest": 35,
+    "guest": 88,
+    "electedIndices": []
+  },
+  {
+    "case": "shadow",
+    "version": "before",
+    "executable": "c42e5b4c1894c3ba88fd7a2f123b2ef4fb06c79fb170f8a723513b11a692133f",
+    "source": "df12b32ee3af034824d1b52158f02eba7e19a7a6872d5ffbd052a7d9dfe1315c",
+    "output": "ee626024057026c526ea9e704712aaa8b41aed541eb83574a8c655ecca00ffb0",
+    "requested": "other.so",
+    "sourceGuest": 35,
+    "guest": 35,
+    "electedIndices": []
+  },
+  {
+    "case": "shadow",
+    "version": "after",
+    "executable": "eeda1f1b36d149da297ff45358a1dba6f3e901e07bdf5aff3f7db4ad4fee2173",
+    "source": "df12b32ee3af034824d1b52158f02eba7e19a7a6872d5ffbd052a7d9dfe1315c",
+    "output": "d7fa7e550f87590146e47faa06d652fc53de1a07605369fb45eeda5ea617f5c1",
+    "requested": "other.so",
+    "sourceGuest": 35,
+    "guest": 88,
+    "electedIndices": []
+  }
+]
