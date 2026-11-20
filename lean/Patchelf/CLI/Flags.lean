@@ -442,7 +442,7 @@ def storedPathValid (input out text : ByteArray) : Bool := Id.run do
   unless storedPathNative input do return false
   if out == input then return ClassView.StoredRunpath.samePath input text
   let .ok v := ClassView.view input | return false
-  unless (ClassView.StoredRunpath.set v input text).toOption == some out do return false
+  unless (ClassView.StoredRunpath.setWithCapacity v input text).toOption == some out do return false
   return storedPathNative out
 
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do

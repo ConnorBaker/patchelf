@@ -1,6 +1,6 @@
 module
 
-public import Patchelf.Elf.StoredRunpathReader
+public import Patchelf.Elf.StoredDynamicCapacity
 public import Patchelf.Elf.PathIndexAssignments
 public import Patchelf.Elf.Ops.ReplacePath
 
@@ -360,13 +360,22 @@ def set (v : View) (src text : ByteArray) : Except String ByteArray := do
     (fun _ => true) p.fixed p.frame | throw "requested path absent from the stored pool"
   return out
 
+/-- Existing storage first; extend only the linked declaration when the original
+runtime table already contains the required live record and following NULL. -/
+def setWithCapacity (v : View) (src text : ByteArray) : Except String ByteArray :=
+  match set v src text with
+  | .ok out => .ok out
+  | .error _ => do
+    let middle ← capacitySource src
+    set (← view middle) middle text
+
 end StoredRunpath
 
 def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
     (interp : Option ByteArray) (page : Nat) (keepOld : Bool) : Except String ByteArray := do
   let v ← view input
   if !force && interp.isNone then
-    if let .ok target := StoredRunpath.set v input text then return target
+    if let .ok target := StoredRunpath.setWithCapacity v input text then return target
     if StoredRunpath.samePath input text then return input
   let refs ← v.dynamicStrings input
   if refs.any (fun (t,_) => t == 15 || t == 29) then
@@ -394,7 +403,7 @@ theorem setClassPath_stored (source : view src = .ok v) (layout : StoredRunpath.
   have sym := assignPathIndices_frame resources (span := p.symbol) (by simp [StoredRunpath.Plan.frame])
   have pool := assignPathIndices_frame resources (span := p.strings) (by simp [StoredRunpath.Plan.frame])
   constructor
-  · simp [setClassPath, source, StoredRunpath.set, layout, assigned, Bind.bind, Except.bind, Pure.pure, Except.pure]
+  · simp [setClassPath, source, StoredRunpath.setWithCapacity, StoredRunpath.set, layout, assigned, Bind.bind, Except.bind, Pure.pure, Except.pure]
   · rw [sym,pool]
 
 

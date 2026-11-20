@@ -34,14 +34,7 @@ def sonameAllocationSource (v : View) (input : ByteArray) : Except String ByteAr
   let runtimeRefs ← refStrings (runtime.pool.bytes input) runtime.rows
   need (linkedRefs.filter (fun r => r.1 != 14) == runtimeRefs.filter (fun r => r.1 != 14))
     "split SONAME retained names differ"
-  let cell := f.sectionTable.locate .offset (v.shBase i)
-  need (v.sht.pos ≤ cell.pos && cell.pos+cell.len ≤ v.sht.pos+v.sht.len)
-    "DYNAMIC offset field outside section table"
-  let proposed ← f.put input f.sectionTable (v.shBase i) .offset runtime.table.pos
-  let reads := [v.ehdr,v.pht,⟨v.sht.pos,cell.pos-v.sht.pos⟩,
-      ⟨cell.pos+cell.len,v.sht.pos+v.sht.len-(cell.pos+cell.len)⟩] ++
-    (v.sections.toList.filter (·.kind != 8)).map (·.file) ++ v.segments.toList.map (·.file)
-  DynamicRows.write input [(cell,cell.bytes proposed)] reads
+  v.setSectionField input i .offset runtime.table.pos "DYNAMIC offset field outside section table"
 
 /-- Shared SONAME command, observing both linking and runtime roles. The existing
     allocator retains its explicit common-owner profile for new spellings.

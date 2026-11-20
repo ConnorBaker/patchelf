@@ -52,6 +52,44 @@ theorem preserved (license : StoredNeeded.Licensed src words reads) (member : sp
 end Patchelf.Elf.ClassView.DynamicRows
 
 namespace Patchelf.Elf.ClassView
+/-- One section-field edit, authorized against every original payload reader. -/
+def sectionFieldReads (v : View) (cell : Span) : List Span :=
+  [v.ehdr,v.pht,⟨v.sht.pos,cell.pos-v.sht.pos⟩,
+    ⟨cell.pos+cell.len,v.sht.pos+v.sht.len-(cell.pos+cell.len)⟩] ++
+    (v.sections.toList.filter (·.kind != 8)).map (·.file) ++ v.segments.toList.map (·.file)
+
+structure SectionFieldPlan (v : View) (src : ByteArray) (i : Nat) (key : Slot) (value : Nat) : Type where
+  contained : let cell := v.format.sectionTable.locate key (v.shBase i)
+    (v.sht.pos ≤ cell.pos && cell.pos+cell.len ≤ v.sht.pos+v.sht.len) = true
+  fit : let cell := v.format.sectionTable.locate key (v.shBase i)
+    (cell.len > 0 && cell.within src.size && value < 256^cell.len) = true
+  license : let cell := v.format.sectionTable.locate key (v.shBase i)
+    StoredNeeded.Licensed src [(cell,StoredNeeded.encode v.format cell.len value)] (sectionFieldReads v cell)
+
+def SectionFieldPlan.words (_p : SectionFieldPlan v src i key value) : StoredNeeded.Words :=
+  let cell := v.format.sectionTable.locate key (v.shBase i)
+  [(cell,StoredNeeded.encode v.format cell.len value)]
+
+def SectionFieldPlan.output (p : SectionFieldPlan v src i key value) : ByteArray :=
+  StoredNeeded.emit src p.words
+
+def View.planSectionField (v : View) (src : ByteArray) (i : Nat) (key : Slot) (value : Nat)
+    (why : String := "section field outside section table") :
+    Except String (SectionFieldPlan v src i key value) := do
+  let cell := v.format.sectionTable.locate key (v.shBase i)
+  if contained : (v.sht.pos ≤ cell.pos && cell.pos+cell.len ≤ v.sht.pos+v.sht.len) = true then
+    if fit : (cell.len > 0 && cell.within src.size && value < 256^cell.len) = true then
+      if license : StoredNeeded.Licensed src [(cell,StoredNeeded.encode v.format cell.len value)] (sectionFieldReads v cell) then
+        return ⟨contained,fit,license⟩
+      else throw "dynamic compaction conflicts with an elected source read"
+    else throw s!"value or location out of range for {repr key}"
+  else throw why
+
+def View.setSectionField (v : View) (src : ByteArray) (i : Nat) (key : Slot) (value : Nat)
+    (why : String := "section field outside section table") : Except String ByteArray := do
+  return (← v.planSectionField src i key value why).output
+
+
 def View.compactionReads (v : View) (dyn : Section) : List Span :=
   [v.ehdr,v.pht,v.sht] ++
     (v.sections.toList.filter (fun s => s != dyn && s.kind != 8)).map (·.file) ++
