@@ -1,0 +1,52 @@
+{
+  "lean": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "production": "3b5f6f9a8e90e8e9bf6d3dba2d345f8d0210ab2f",
+  "modules": {
+    "Patchelf.Elf.Layout": {
+      "source_sha256": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+      "artifact_sha256": "1127121882941a99172576534fde1120b027f13255140b79971338eaa8947fe0",
+      "physical": 290,
+      "nonblank": 240
+    },
+    "Patchelf.Elf.Basic": {
+      "source_sha256": "da883d9a2f651c09e7f65af2725c2a3fe854d3a5789decebb632e1d3c9f937f0",
+      "artifact_sha256": "a296fd7eb0fab48e7a7afc6b9877266eb91679d7b93f339f22cdbd152e03ccc4",
+      "physical": 1029,
+      "nonblank": 934
+    },
+    "Patchelf.Elf.ClassView": {
+      "source_sha256": "84b07ec613db3997d6827494d2348577e252f22fdcac5a1afb58b303af218a49",
+      "artifact_sha256": "793767e23f142c6d2f1057511a82388b52b11d7ba418b92feacb883d6202e5e0",
+      "physical": 248,
+      "nonblank": 214
+    },
+    "Patchelf.Elf.ClassPlacement": {
+      "source_sha256": "22c4b2dde32ebc17f506f9dca72eec718137ae2fb5d93a7b08cb17e2d9611c6f",
+      "artifact_sha256": "cdd710d8dc52a77dc3e79cc5494c52e4470ead670f4513897b8704443a5b1d45",
+      "physical": 331,
+      "nonblank": 314
+    },
+    "StoredNeeded": {
+      "source_sha256": "e0c601c81781fac9da52222d36a143d53d0e9c2983fc1b2dca289b3aec84e910",
+      "artifact_sha256": "34b75dc4c7ffaba387181a1e2d5020b7b240079d340979f5bc93ea0049e4fc76",
+      "physical": 105,
+      "nonblank": 91,
+      "owned": 49,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "StoredNeededMain": {
+      "source_sha256": "b42da2d37f9d7a9e956c949485d579fb1f66d0216df690d48a2a2f458b3b1200",
+      "artifact_sha256": "aa52a73bb7b2fc44cfcfd9545508ecbb5bcc7fe3b458e84acbdf3a9455b2806e",
+      "physical": 13,
+      "nonblank": 11,
+      "owned": 7,
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  }
+}
