@@ -62,15 +62,15 @@ def advanceFamily (src : ByteArray) : Except String AdvanceFamily := do
   need (dyn.file.len % stride == 0 && ph .offset == dyn.file.pos && ph .address == dyn.addr &&
     ph .physicalAddress == dyn.addr && ph .fileSize == dyn.file.len && ph .memorySize == dyn.file.len)
     "incompatible DYNAMIC advance resource"
-  need (original.worlds.all fun (_,roles) => roles.all (·.rows == rows)) "independent DYNAMIC meanings differ"
+  need (original.worlds.all fun (_,roles) => roles.all (·.extent.pos == dyn.addr))
+    "independent DYNAMIC roots differ"
   let phCells := [Slot.offset,.address,.physicalAddress,.fileSize,.memorySize].map
     (f.program.locate · (v.phBase pi))
   let shCells := [Slot.offset,.address,.fileSize].map (f.sectionTable.locate · (v.shBase di))
   let mut roots : List Span := []
   let got := (v.section src ".got").toOption
   let mut anchors := []
-  if rows.any (·.1 == 3) then
-    anchors := [← dynamicValue rows 3 "ambiguous GOT root" "missing GOT root"]
+
   let mut reads := [v.ehdr] ++ outsideFields v.pht phCells ++ outsideFields v.sht shCells
   for symtab in v.sections do
     if symtab.kind == 2 || symtab.kind == 11 then
@@ -97,15 +97,19 @@ def advanceFamily (src : ByteArray) : Except String AdvanceFamily := do
   let mut gotCells := []
   if let some sec := got then
     need (sec.file.within src.size) "GOT outside file"
-    for addr in (sec.addr :: anchors).eraseDups do
+    let linkedGot ← if rows.any (·.1 == 3) then
+      pure [← dynamicValue rows 3 "ambiguous GOT root" "missing GOT root"] else pure []
+    for addr in (sec.addr :: linkedGot ++ anchors).eraseDups do
       if sec.addr ≤ addr && addr+f.word ≤ sec.addr+sec.file.len then
         let cell := (⟨sec.file.pos+(addr-sec.addr),f.word⟩ : Span)
         if f.read src cell.pos cell.len == dyn.addr then
           gotCells := cell :: gotCells
           roots := cell :: roots
-  for addr in anchors.eraseDups do
-    for (_,roles) in original.worlds do
-      for r in roles do
+  for (_,roles) in original.worlds do
+    for r in roles do
+      let roleGot ← if r.rows.any (·.1 == 3) then
+        pure [← dynamicValue r.rows 3 "ambiguous runtime GOT" "missing runtime GOT"] else pure []
+      for addr in (roleGot ++ anchors).eraseDups do
         let cell ← v.runtimeOrigin (some r.layers) src addr f.word
         if f.read src cell.pos cell.len == dyn.addr then roots := cell :: roots
         else reads := cell :: reads
@@ -133,13 +137,16 @@ def advanceFamily (src : ByteArray) : Except String AdvanceFamily := do
     (dyn.addr+delta) % max 1 (sh .alignment) == 0 &&
       (dyn.file.pos+delta) % max 1 (sh .alignment) == 0
   let expected := original.meaning.withoutPaths
+  let survivors := original.worlds.map fun (page,roles) =>
+    (page,roles.map fun (r : PathNameRole) => r.rows.filter DynamicRows.retained)
   let confirm := fun (k : Nat) (out : ByteArray) => do
     let some fresh ← pathNameSource out | throw "advanced file has no path roles"
     need (fresh.meaning == expected) "advanced names or strings differ"
     let delta := k*stride
     need (fresh.linked.size == 1 && fresh.linked.all (fun r =>
       r.extent == ⟨dyn.file.pos+delta,dyn.file.len-delta⟩ && r.rows == kept) &&
-      fresh.worlds.all (fun (_,roles) => roles.all (·.rows == kept))) "advanced DYNAMIC meaning differs"
+      fresh.worlds.all (fun (_,roles) => roles.all (·.extent.pos == dyn.addr+delta)) &&
+      fresh.worlds.map (fun (page,roles) => (page,roles.map PathNameRole.rows)) == survivors) "advanced DYNAMIC meaning differs"
     return out
   return ⟨src,f,dyn.file.len/stride-kept.size-1,aligned,fields,reads,confirm⟩
 
