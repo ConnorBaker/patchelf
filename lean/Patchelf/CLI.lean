@@ -300,6 +300,69 @@ def preparePathTable (pageSize? : Option Nat) (e edited : ElfFile) : Except Stri
   return RelocateSymbols.apply input synced
 
 open Patchelf.Elf in
+/-- OS-specific readers outside the registered GNU program interpretations. -/
+def pathOpaqueProgram (p : ProgramHeader) : Bool :=
+  0x60000000 ≤ p.type.raw.toNat && p.type.raw.toNat < 0x70000000 &&
+  !pathNoteProgram p && p.type != Layout.PhType.PT_GNU_EH_FRAME &&
+  p.type != Layout.PhType.PT_GNU_STACK && p.type != Layout.PhType.PT_GNU_RELRO
+
+open Patchelf.Elf in
+/-- Each enrolled declaration retains all of its fields and its own raw extent. -/
+def pathOpaqueReads (src : ByteArray) (e : ElfFile) : Except String (Array (ByteArray × ByteArray)) := do
+  let mut result := #[]
+  for p in e.phdrs do
+    if pathOpaqueProgram p then
+      unless p.offset.val+p.filesz.val ≤ src.size do throw "unbacked held program view"
+      result := result.push (p.write,src.extract p.offset.val (p.offset.val+p.filesz.val))
+  return result
+
+open Patchelf.Elf in
+/-- Source-backed section reservation for an additional held reader of a
+moved NOTE. Its old coordinates remain authoritative; the placeholder only
+selects the existing grouped-note preparation, then the declaration is restored. -/
+def reservePathTable (pageSize? : Option Nat) (src : ByteArray) (e edited : ElfFile) : Except String ElfFile := do
+  let unknown := e.phdrs.zipIdx.filter fun (p,_) => pathOpaqueProgram p &&
+    e.sections.any (fun sec => sec.type == Layout.ShType.SHT_NOTE &&
+      sec.offset.val ≤ p.offset.val && p.offset.val+p.filesz.val ≤ sec.offset.val+sec.encodedSize)
+  if unknown.isEmpty then throw "no source-bound held NOTE reader"
+  for (p,_) in unknown do
+    unless p.offset.val+p.filesz.val ≤ src.size && p.filesz == p.memsz &&
+        p.paddr.val == p.vaddr.val do throw "unbacked held reservation"
+  let placeholder := fun (p : ProgramHeader) =>
+    if unknown.any (fun (q,_) => p == q) then {p with type := Layout.PhType.PT_NOTE} else p
+  let target ← preparePathTable pageSize? {e with phdrs := e.phdrs.map placeholder}
+    {edited with phdrs := edited.phdrs.map placeholder}
+  let phdrs := target.phdrs.mapIdx fun i p =>
+    ((unknown.find? (fun (_,j) => i == j)).map Prod.fst).getD p
+  let clear := fun (lo len start count : Nat) => len == 0 || count == 0 || lo+len ≤ start || start+count ≤ lo
+  for (p,_) in unknown do
+    let lo := p.offset.val
+    let len := p.filesz.val
+    unless p.flags == 4 && clear lo len 0 Layout.ehdrSize &&
+        clear lo len target.header.phoff.val (target.phdrs.size*Layout.phdrSize) &&
+        clear lo len target.header.shoff.val ((target.sections.size+unknown.size)*Layout.shdrSize) do
+      throw "held reservation overlaps metadata"
+    unless target.sections.all (fun sec => clear lo len sec.offset.val sec.encodedSize) do
+      throw "held reservation overlaps a placed section"
+    unless target.phdrs.zipIdx.all (fun (q,j) =>
+        q.type == Layout.PhType.PT_LOAD || unknown.any (fun (_,k) => j == k) ||
+        clear lo len q.offset.val q.filesz.val) do
+      throw "held reservation overlaps another program payload"
+    unless e.phdrs.any (fun q => q.type == Layout.PhType.PT_LOAD &&
+        q.offset.val ≤ lo && lo+len ≤ q.offset.val+q.filesz.val &&
+        q.vaddr.val+lo == p.vaddr.val+q.offset.val && target.phdrs.contains q) do
+      throw "held reservation lost its original LOAD"
+  let sections := unknown.foldl (fun ss (p,_) => ss.push {
+    name := 0, flags := 2, addr := p.vaddr, offset := p.offset, link := 0, info := 0,
+    addralign := ⟨1⟩, entsize := ⟨0⟩, content := .raw Layout.ShType.SHT_PROGBITS (by decide)
+      (src.extract p.offset.val (p.offset.val+p.filesz.val))}) target.sections
+  unless sections.size < 65536 do throw "too many section reservations"
+  let result := {target with phdrs,sections,header := {target.header with shnum := sections.size.toUInt16}}
+  unless decide result.spliceRegionsDisjoint && decide result.dynStrszCoherent do
+    throw "incompatible source reservation geometry"
+  return result
+
+open Patchelf.Elf in
 /-- Re-open and compare every ordered file-backed interpreter, NOTE and EH frame
     program view, including padding and the original program flags. -/
 def pathProgramPayloads (src : ByteArray) (e : ElfFile) :
@@ -324,20 +387,27 @@ def encodePathEditWith (opts : Options) (input : ByteArray) (before edited : Elf
   let holes := parts.holes.filter (FileTrailer.hasData input)
   if holes.isEmpty then return ordinary
   let .ok payloads := pathProgramPayloads input before | return ordinary
-  let keeps := fun (out : ByteArray) =>
+  let keeps := fun (out : ByteArray) (held : Option (Array (ByteArray × ByteArray))) =>
     (FileTrailer.restore input before parts out).toOption.any fun retained =>
       (holes.all fun r => r.stop ≤ retained.size &&
         input.extract r.start r.stop == retained.extract r.start r.stop) &&
       (parse retained).toOption.any fun parsed =>
-        (pathProgramPayloads retained parsed.elf).toOption == some payloads
-  if keeps ordinary then return ordinary
-  if let .ok table := preparePathTable opts.pageSize before edited then
+        (pathProgramPayloads retained parsed.elf).toOption == some payloads &&
+        held.all (fun wanted => (pathOpaqueReads retained parsed.elf).toOption == some wanted)
+  if keeps ordinary none then return ordinary
+  match preparePathTable opts.pageSize before edited with
+  | .ok table =>
     let out := encodeBody table
-    if keeps out then return out
+    if keeps out none then return out
+  | .error _ =>
+    if let .ok held := pathOpaqueReads input before then
+      if let .ok table := reservePathTable opts.pageSize input before edited then
+        let out := encodeBody table
+        if keeps out (some held) then return out
   let alternative := encodeWithTable opts.pageSize edited
     (some (edited.sections.mapIdx fun i _ => some i == before.dynstrIdx))
     (fun target => syncDtAddrTagsInFile target (placedAddress before target))
-  return if keeps alternative then alternative else ordinary
+  return if keeps alternative none then alternative else ordinary
 
 /-- Wrap a typed-op that requires `e.dynamic.isSome`.  Routes
     bytes → typed → op → bytes → `encodeWith opts.pageSize`.
