@@ -1,0 +1,170 @@
+{
+  "executables": {
+    "now": "2e9fcef8fa88ff19ebe1cb14837c9167205886af4df7c35ab2d5e977e00a1d8c",
+    "previous": "a15c7ba72f355f911615fe82384e6322a7efa3514ac8a8a95718a162a7bc557f",
+    "loader": "de9177a7935109a62b06b68eb678ec949a99065b59033f5a9f2515d3f34cfdd1"
+  },
+  "generator": "a02f8cd731fb1b77f2dfb0f3e4e68e55d1441c9ae5f17d6a1d1ed0e2e7325ace",
+  "page": 4096,
+  "rows": {
+    "different_files_same_effective_cache": {
+      "source": "580fcd8fa1390aae7e6940b0e39fbc38b9a17a1447cf5b0ffa74797c9013fcae",
+      "observed": "different_files_same_effective_cache COUNT 1\n6 155648 212 155648 212 155668 191 true",
+      "before": {
+        "value": 35,
+        "provider": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+        "cache_hit_A": true
+      },
+      "prior": {
+        "status": 0,
+        "stderr": "",
+        "output": "bf9ecf801281a40658ee7b3ea806b563f550712f3a027f4b3f9f2698691ddecf",
+        "after": {
+          "value": 35,
+          "provider": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+          "cache_hit_A": true
+        }
+      },
+      "now": {
+        "status": 0,
+        "stderr": "",
+        "output": "233992830fcd80b946fe2c88ad713aaedd385eebfafac43cecfb06fe9aebaec2",
+        "after": {
+          "value": 88,
+          "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so",
+          "cache_hit_A": false
+        }
+      }
+    },
+    "same_affine": {
+      "source": "7ff7464d462941a9f44d0ca7150f2b5ebf41a0277302781513c34344468ca149",
+      "observed": "same_affine COUNT 0",
+      "before": {
+        "value": 35,
+        "provider": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+        "cache_hit_A": false
+      },
+      "prior": {
+        "status": 0,
+        "stderr": "",
+        "output": "dd5867165efdcc6965f24221963390d349cb0f450695cc667a2e88044ecd1c47",
+        "after": {
+          "value": 88,
+          "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so",
+          "cache_hit_A": false
+        }
+      },
+      "now": {
+        "status": 0,
+        "stderr": "",
+        "output": "dd5867165efdcc6965f24221963390d349cb0f450695cc667a2e88044ecd1c47",
+        "after": {
+          "value": 88,
+          "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so",
+          "cache_hit_A": false
+        }
+      }
+    },
+    "worlds_disagree": {
+      "source": "1db78df143ce2028a2bf247ef749b2355e76c0b986927d21ac095ca34cbbfcb3",
+      "observed": "worlds_disagree ERROR mapped cache location depends on the loader page size",
+      "before": {
+        "value": 35,
+        "provider": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+        "cache_hit_A": false
+      },
+      "prior": {
+        "status": 0,
+        "stderr": "",
+        "output": "e857e24c3fd6f782861a04661c041ca18f3eac94ab3c2338444a111a477c27d6",
+        "after": {
+          "value": 88,
+          "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so",
+          "cache_hit_A": false
+        }
+      },
+      "now": {
+        "status": 1,
+        "stderr": "patchelf: mapped cache location depends on the loader page size",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "two_distinct_empty_note_windows": {
+      "source": "2093aa126cf851482a66742f74ebdc0b3298211c90df1fc7891b98f239495c08",
+      "observed": "two_distinct_empty_note_windows COUNT 0",
+      "before": {
+        "value": 35,
+        "provider": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+        "cache_hit_A": false
+      },
+      "both_framed_windows": [
+        [
+          90112,
+          212
+        ],
+        [
+          155648,
+          212
+        ]
+      ],
+      "prior": {
+        "status": 0,
+        "stderr": "",
+        "output": "c18b516d6bb5da4c97f0892fcf36ca3e9579d6877c99ca0d156d84c4510067ea",
+        "after": {
+          "value": 88,
+          "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so",
+          "cache_hit_A": false
+        }
+      },
+      "now": {
+        "status": 0,
+        "stderr": "",
+        "output": "c18b516d6bb5da4c97f0892fcf36ca3e9579d6877c99ca0d156d84c4510067ea",
+        "after": {
+          "value": 88,
+          "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so",
+          "cache_hit_A": false
+        }
+      }
+    },
+    "bss_begins_after_note": {
+      "source": "2ce5f12eeda9fd53b8e5e3a58c23a23373f35bd8e5881d8ec4aa44289ee83f85",
+      "observed": "bss_begins_after_note COUNT 1\n6 155648 212 155648 212 155668 191 true",
+      "before": {
+        "value": 35,
+        "provider": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+        "cache_hit_A": true
+      },
+      "prior": {
+        "status": 1,
+        "stderr": "patchelf: partial or zero-fill LOAD backing",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "now": {
+        "status": 1,
+        "stderr": "patchelf: cache invalidation requires a single separately owned runtime note",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "bss_overlaps_last_note_byte": {
+      "source": "8eddd54d7e93558ab0935f8e75ad288c29b16062bfe5f526d6572e9ceaa6767a",
+      "observed": "bss_overlaps_last_note_byte ERROR mapped NOTE lacks a complete file origin",
+      "before": {
+        "value": 35,
+        "provider": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+        "cache_hit_A": true
+      },
+      "prior": {
+        "status": 1,
+        "stderr": "patchelf: partial or zero-fill LOAD backing",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "now": {
+        "status": 1,
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    }
+  }
+}

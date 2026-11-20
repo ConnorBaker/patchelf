@@ -1,0 +1,35 @@
+{
+  "candidates": {
+    "/tmp/patchelf-cache-zfill-vbuIS1G2/repo/lean/.lake/build/bin/patchelf": "2e9fcef8fa88ff19ebe1cb14837c9167205886af4df7c35ab2d5e977e00a1d8c",
+    "/tmp/patchelf-cache-pa-join-cQQQX8dw/repo/lean/.lake/build/bin/patchelf": "8792d153ffa14dabe705bf63e637a6fbb5ea2d5ac6f4526f6b212f35ed773dd6"
+  },
+  "cases": {
+    "0": {
+      "source": "74af38f5ed432f921945e4114c31043b299b2837e0fedd7df36d5b51aba7238a",
+      "prior": {
+        "exit": 0,
+        "stderr": "",
+        "guest": 88
+      },
+      "candidate": {
+        "exit": 0,
+        "stderr": "",
+        "guest": 88
+      },
+      "reader": "source COUNT 0"
+    },
+    "1": {
+      "source": "f0a5801d92e5f250582038b93712dfcd2e15c9646a8c6fa64a986670343b9680",
+      "prior": {
+        "exit": 0,
+        "stderr": "",
+        "guest": 88
+      },
+      "candidate": {
+        "exit": 1,
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin"
+      },
+      "reader": "source ERROR mapped NOTE lacks a complete file origin"
+    }
+  }
+}

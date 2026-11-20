@@ -1,0 +1,301 @@
+{
+  "bins": {
+    "candidate": "2e9fcef8fa88ff19ebe1cb14837c9167205886af4df7c35ab2d5e977e00a1d8c",
+    "before_guard": "dd271f1daf940b34c3b6cb111fee1b4d51c20dca524b3b341b248fab165f9998",
+    "C": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261"
+  },
+  "source": "306b413d09dbdc99e2b86e1d6b0f0b0e5492a3a762a2b90739cc1b77c66eef74",
+  "cases": {
+    "canonical": {
+      "exit": 1,
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "error": "patchelf: cached foreign replacement requires cache policy",
+      "source": "ce320039198ac89175fb7ad7786c74f8797e24716fa2bd5ebd2dd3c89ebddfd7",
+      "expected_headers": 1,
+      "proposed_selection": {
+        "selection": "descriptor",
+        "record": 131072,
+        "descriptor": "7b2ec41eaca51c310f331940a495e42edc5784061ba3a3817eef326238a3f76f"
+      },
+      "previous_exit": 1,
+      "rows": [
+        [
+          8,
+          131072,
+          212,
+          131072,
+          212,
+          131092,
+          192,
+          true
+        ]
+      ]
+    },
+    "hidden": {
+      "exit": 1,
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "error": "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note",
+      "source": "c283f3e8b53467e2f1e9aa728ff3989c7ce3d813140a67f31677472ae6f90a15",
+      "expected_headers": 1,
+      "proposed_selection": {
+        "selection": "descriptor",
+        "record": 131072,
+        "descriptor": "7b2ec41eaca51c310f331940a495e42edc5784061ba3a3817eef326238a3f76f"
+      },
+      "previous_exit": 0,
+      "rows": [
+        [
+          8,
+          131072,
+          212,
+          131072,
+          212,
+          131092,
+          192,
+          true
+        ]
+      ]
+    },
+    "file_origin_decoy": {
+      "exit": 1,
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "error": "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note",
+      "source": "70bae998dadaaa872f859e908b519445709cfe4683aa36ba4e48a4fbd11dda6b",
+      "expected_headers": 1,
+      "proposed_selection": {
+        "selection": "descriptor",
+        "record": 131072,
+        "descriptor": "7b2ec41eaca51c310f331940a495e42edc5784061ba3a3817eef326238a3f76f"
+      },
+      "previous_exit": 0,
+      "rows": [
+        [
+          8,
+          131072,
+          212,
+          131072,
+          212,
+          131092,
+          192,
+          true
+        ]
+      ]
+    },
+    "empty_file_extent": {
+      "exit": 1,
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "error": "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note",
+      "source": "053f6437ca5a7ee67aaa6aab83926f0d9ffbccca2282527bec0a0aa03d844019",
+      "expected_headers": 1,
+      "proposed_selection": {
+        "selection": "descriptor",
+        "record": 131072,
+        "descriptor": "7b2ec41eaca51c310f331940a495e42edc5784061ba3a3817eef326238a3f76f"
+      },
+      "previous_exit": 0,
+      "rows": [
+        [
+          8,
+          131072,
+          212,
+          131072,
+          212,
+          131092,
+          192,
+          true
+        ]
+      ]
+    },
+    "empty_mem_extent": {
+      "exit": 0,
+      "dest": "450f4fd88f65622e57d3779ac3deb2957004a381edae79df69f4bb3b23afd516",
+      "error": "",
+      "source": "467a5bc19dffded045afe35b4ae4175a3b0c087025b7f30bc26c026e892f469e",
+      "expected_headers": 0,
+      "proposed_selection": {
+        "selection": "absent"
+      },
+      "rows": []
+    },
+    "unmapped_decoy": {
+      "exit": 0,
+      "dest": "a18914d7ea538e09e486a4a6f4cf7a0b5e496925ce261800431b194eda81bbaf",
+      "error": "",
+      "source": "5f886ab458ce3a6bf51e78b50522ee6f0c0dddf49bf5768d9e0cf4ae6e6554c5",
+      "expected_headers": 0,
+      "proposed_selection": {
+        "selection": "absent"
+      },
+      "rows": []
+    },
+    "invalid_alignment": {
+      "exit": 0,
+      "dest": "dabd9af95e996a25aeb3cce49f54927be152fbd831a9217dba8d646debda599f",
+      "error": "",
+      "source": "04c44f95af8eb20d2f95b689d7c7f442efd806a8e844531ff5cc07a1c627885e",
+      "expected_headers": 0,
+      "proposed_selection": {
+        "selection": "absent"
+      },
+      "rows": []
+    },
+    "note_aliases": {
+      "exit": 1,
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "error": "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note",
+      "source": "6b56896d31082338a064496bb037570a3a7d1d42b55e0272dc64aeb36d0dc3a1",
+      "expected_headers": 2,
+      "proposed_selection": {
+        "selection": "descriptor",
+        "record": 131072,
+        "descriptor": "7b2ec41eaca51c310f331940a495e42edc5784061ba3a3817eef326238a3f76f"
+      },
+      "previous_exit": 0,
+      "rows": [
+        [
+          2,
+          131072,
+          212,
+          131072,
+          212,
+          131092,
+          192,
+          true
+        ],
+        [
+          8,
+          131072,
+          212,
+          131072,
+          212,
+          131092,
+          192,
+          true
+        ]
+      ]
+    },
+    "double_record": {
+      "exit": 1,
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "error": "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note",
+      "source": "7955453f3eacb84b00fb7581c236300e104fa803667c2dd861268b31fcbef6a7",
+      "expected_headers": 2,
+      "proposed_selection": {
+        "selection": "descriptor",
+        "record": 131072,
+        "descriptor": "7b2ec41eaca51c310f331940a495e42edc5784061ba3a3817eef326238a3f76f"
+      },
+      "previous_exit": 0,
+      "rows": [
+        [
+          8,
+          131072,
+          212,
+          131072,
+          212,
+          131092,
+          192,
+          true
+        ],
+        [
+          12,
+          262144,
+          212,
+          262144,
+          212,
+          262164,
+          192,
+          true
+        ]
+      ]
+    },
+    "first_invalid_then_valid": {
+      "exit": 1,
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "error": "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note",
+      "source": "78173d72263a22760c286da506335e1752bce6525baff82089628b601a7bf0e9",
+      "expected_headers": 2,
+      "proposed_selection": {
+        "selection": "invalid-first",
+        "record": 131072
+      },
+      "previous_exit": 0,
+      "rows": [
+        [
+          8,
+          131072,
+          212,
+          131072,
+          212,
+          131092,
+          192,
+          false
+        ],
+        [
+          12,
+          262144,
+          212,
+          262144,
+          212,
+          262164,
+          192,
+          true
+        ]
+      ]
+    },
+    "malformed_unrelated_then_valid": {
+      "exit": 1,
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "error": "patchelf: malformed mapped NOTE extent",
+      "source": "85161a3edd568664a14b66eb04e9832b2de472ac6275d8c1861fc9fa6fff0d7b",
+      "expected_headers": null,
+      "proposed_selection": {
+        "selection": "descriptor",
+        "record": 262144,
+        "descriptor": "7b2ec41eaca51c310f331940a495e42edc5784061ba3a3817eef326238a3f76f"
+      },
+      "previous_exit": 0,
+      "reader_error": "malformed mapped NOTE extent"
+    },
+    "licensed_overlap": {
+      "exit": 1,
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "error": "patchelf: conflicting byte assignments or protected source reads",
+      "source": "13381115db2c37a1176f6cbb7088aa14538370987cfb80174bb45ec661c3295c",
+      "expected_headers": 0,
+      "proposed_selection": {
+        "selection": "absent"
+      },
+      "previous_exit": 0,
+      "equal_word_control": {
+        "exit": 0,
+        "dest": "13381115db2c37a1176f6cbb7088aa14538370987cfb80174bb45ec661c3295c",
+        "error": ""
+      },
+      "rows": []
+    },
+    "set_path_alone": {
+      "exit": 1,
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "error": "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note",
+      "previous_exit": 0
+    },
+    "remove_path_alone": {
+      "exit": 1,
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "error": "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note",
+      "previous_exit": 0
+    },
+    "compound_path_needed": {
+      "exit": 1,
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "error": "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note",
+      "previous_exit": 0
+    },
+    "unavailable_growth_precedes_cache_check": {
+      "exit": 1,
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "error": "patchelf: string-pool LOAD has writable or zero-fill extent"
+    }
+  }
+}

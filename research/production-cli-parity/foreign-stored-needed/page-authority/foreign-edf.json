@@ -1,0 +1,192 @@
+{
+  "executables": {
+    "candidate": "2e9fcef8fa88ff19ebe1cb14837c9167205886af4df7c35ab2d5e977e00a1d8c",
+    "parent": "ca34474b5bc005830a940f0a134d581befbb3e4fc772e7c6a1af70361c8401f0",
+    "oracle": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261"
+  },
+  "fixtures": {
+    "tracked_ppc64": "306b413d09dbdc99e2b86e1d6b0f0b0e5492a3a762a2b90739cc1b77c66eef74",
+    "ppc": {
+      "source": "73338d4c94923ec696a5a77420f18d4d12c4706ff441945900fe7b0e310e8cb8",
+      "provider": "20063b172b0f2aec3c02a49e5d9e8b0e65ad28524f74b33ce0d423dc0b64b452",
+      "qemu": "efb8e968425d72b7114aa85af08a336a3a2bace550f5f30329858ce6ff22ff33",
+      "loader": "b21a4f86ffd1692706e1a552952b2c9d5fa5c81ae32b6584f3b9f884403e8b61"
+    },
+    "i386": {
+      "source": "0284723c2f32c1d7f6af452e8c3fa32ff183ad726c725d70d2b067e8b8cb205f",
+      "provider": "75f073d35a9f9cc09e141980ce95d04216901ef7ecd30329524c202b466bc05c",
+      "qemu": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483",
+      "loader": "2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc"
+    },
+    "mips": {
+      "source": "d6576db36bb94157601b75d8e6d8c5e3ffb0403a0c0811b9881bf17a1812e43d",
+      "provider": "46390eb5071d3fa30b6968da447f5b606910629f09e8f34cd97500215803a3df",
+      "qemu": "826517bca08f4debc6ff33f105ec3e3a087053b40bd49a0de2888531839b7460",
+      "loader": "48fd5c16742995e6bcfce125be7a65397825397192526c9488dea9c95bc5f0c3"
+    }
+  },
+  "results": {
+    "ppc": {
+      "needed": [
+        "746573742e736f"
+      ],
+      "candidate": "3811fdddd5ff0bb11c270084bb4aaab471a5432ddf617737b9b82af7eef8e904",
+      "oracle": "3811fdddd5ff0bb11c270084bb4aaab471a5432ddf617737b9b82af7eef8e904",
+      "changed_indices": [
+        65007
+      ],
+      "producer_parent_error": "patchelf: parse failed: Patchelf.Elf.ParseError.notLittleEndian",
+      "before_after_by_provider": {
+        "absent": [
+          127,
+          127
+        ],
+        "old": [
+          42,
+          127
+        ],
+        "new": [
+          127,
+          42
+        ]
+      },
+      "guest_stdout": ""
+    },
+    "i386": {
+      "needed": [
+        "666f6f2e736f",
+        "6c6962632e736f2e36"
+      ],
+      "candidate": "38becf3aa6e8cf74906a4b2d766d7ad6b0516cb4cd3f40bbe9fec438da010706",
+      "oracle": "38becf3aa6e8cf74906a4b2d766d7ad6b0516cb4cd3f40bbe9fec438da010706",
+      "changed_indices": [
+        11988
+      ],
+      "producer_parent_error": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit",
+      "before_after_by_provider": {
+        "absent": [
+          127,
+          127
+        ],
+        "old": [
+          46,
+          127
+        ],
+        "new": [
+          127,
+          46
+        ]
+      },
+      "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n"
+    },
+    "mips": {
+      "needed": [
+        "666f6f2e736f",
+        "6c6962632e736f2e36"
+      ],
+      "candidate": "73b4c12781aaab1461d4578c307cf4f3288b2a84580bc01d9b176ff9a694ed67",
+      "oracle": "73b4c12781aaab1461d4578c307cf4f3288b2a84580bc01d9b176ff9a694ed67",
+      "changed_indices": [
+        544
+      ],
+      "producer_parent_error": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit",
+      "before_after_by_provider": {
+        "absent": [
+          127,
+          127
+        ],
+        "old": [
+          46,
+          127
+        ],
+        "new": [
+          127,
+          46
+        ]
+      },
+      "guest_stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n"
+    },
+    "i386_verneed": {
+      "encoding": [
+        1,
+        1
+      ],
+      "source": "a98dc50bc354c9d0ae156ddc93c0b4f71d06434f458226e292c7b01281034edb",
+      "candidate": "fe24f73b5745bc7a86b7a4a9dfd918c9a8b6e44ac2983a1ae1f31106bf19573f",
+      "oracle": "8f4dc416cf780739445123d27dee696874d3fd5804f392a9d0fa4710a2bf4e87",
+      "guest": "Hello World\n"
+    },
+    "mipsbe_verneed": {
+      "encoding": [
+        1,
+        2
+      ],
+      "source": "9daee623022c6b9d5325d3bd755653a8933af3443d5695f34063b88e4922d659",
+      "candidate": "86270f8faade6d74cb39257a91b1a454316adf1b3b0e41baabe31528568ea0f9",
+      "oracle": "5f85be3b6e8714c5eb753251795639a78e32707015fda581347fe64cd49d53d2"
+    },
+    "native_verneed": {
+      "encoding": [
+        2,
+        1
+      ],
+      "source": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "candidate": "3d6790209812188a88c63b78294b36efa278fa1f287ec1a8a064a87fcbd9cf99",
+      "oracle": "4ddd4fa10ff36f97f3450cdbca4d58ebd1e5adba451846d36a42f7180f27b38a",
+      "parent": "3d6790209812188a88c63b78294b36efa278fa1f287ec1a8a064a87fcbd9cf99"
+    },
+    "compound_candidate": {
+      "file": "d3cf1fdcd697d5d36e3c979af1e5a2b7f4c27bf9c983f2dcb99760b97bb1a449",
+      "needed": [
+        "test.so"
+      ],
+      "runpath": "ff6e69782f73746f72652f73626934686c366138686a6c667a73726a33796a6a63726736703472763077642d68656c6c6f2d706f776572706336342d756e6b6e6f776e2d6c696e75782d6d75736c2d322e31302f6c696236343a2f6e69782f73746f72652f73626934686c366138686a6c667a73726a33796a6a63726736703472763077642d68656c6c6f2d706f776572706336342d756e6b6e6f776e2d6c696e75782d6d75736c2d322e31302f6c69623a7461696c0a",
+      "exit": 42
+    },
+    "compound_oracle": {
+      "file": "3eae51779c35949283c9f00d4a3d594d8b6452a546d3a1a15e55c6681265ab83",
+      "needed": [
+        "test.so"
+      ],
+      "runpath": "ff6e69782f73746f72652f73626934686c366138686a6c667a73726a33796a6a63726736703472763077642d68656c6c6f2d706f776572706336342d756e6b6e6f776e2d6c696e75782d6d75736c2d322e31302f6c696236343a2f6e69782f73746f72652f73626934686c366138686a6c667a73726a33796a6a63726736703472763077642d68656c6c6f2d706f776572706336342d756e6b6e6f776e2d6c696e75782d6d75736c2d322e31302f6c69623a7461696c0a",
+      "exit": 42
+    },
+    "raw_ppc": {
+      "name": "ff6573742e736f",
+      "candidate": "07912e5dc9e5e1b67886c4cdba6d0a648071748d7a71cf175aa7579d0f3804a4"
+    },
+    "no_stored_name": {
+      "source_unchanged": true,
+      "sentinel_unchanged": true,
+      "error": "patchelf: no common stored index for runtime and section names"
+    },
+    "path_then_no_store": {
+      "source_unchanged": true,
+      "sentinel_unchanged": true,
+      "error": "patchelf: no common stored index for runtime and section names"
+    },
+    "unsupported_mixed": {
+      "source_unchanged": true,
+      "sentinel_unchanged": true,
+      "error": "patchelf: parse failed: Patchelf.Elf.ParseError.notLittleEndian"
+    },
+    "oracle_allocates": {
+      "needed": [
+        "brand-new-provider.so"
+      ],
+      "file": "c46718d13a0463568efc40a4a1faf5bb6d262f4220c01e5c38d2fe2daea57f3e"
+    },
+    "named_cache_guard": {
+      "fixture": "17e9e71a41bf4cf9e47d6fc8e7b89a13efc4bcb25f6c50ae9b46406567ba1502",
+      "source_unchanged": true,
+      "sentinel_unchanged": true,
+      "error": "patchelf: cached foreign replacement requires cache policy"
+    },
+    "native_short": {
+      "parent_candidate_error": "patchelf: parse failed: Patchelf.Elf.ParseError.tooShort 64 48"
+    },
+    "native_bad_elf": {
+      "parent_candidate_error": "patchelf: parse failed: Patchelf.Elf.ParseError.badMagic"
+    }
+  }
+}
