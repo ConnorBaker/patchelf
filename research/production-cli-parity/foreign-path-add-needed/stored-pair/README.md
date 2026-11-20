@@ -1,0 +1,21 @@
+# An originally absent search path and a new dependency
+
+Production commit 18f5e807 on ffeeac40 handles a compound request from a single source election on direct foreign DYNAMIC roles. On each original linked and runtime string view, the intermediate observed records are the original sequence followed by the requested RPATH or RUNPATH. The final sequence prepends the requested NEEDED to that intermediate sequence. The intermediate print therefore reports the original dependencies. Original physical string indices, row coordinates and file sizes are realization choices. Each view may select a different existing index.
+
+The sufficient stored realization uses one nonempty path, one dependency, complete original stored spellings in both pools, absence of an active search path, space for two inserted DYNAMIC records and the remaining terminator, and mutually compatible writes and retained source bytes. Original occupied rows move by one record for the NEEDED prefix. The path's encoded original tag/value word moves by the same stride. Both finite sets of words and the retained footprint are computed from the original. Each stage has independent compatible-overlap licensing. The producer reuses the selected SonameRole, the existing NEEDED prepend planner, the class/endian scalar encoder and the finite assignment writer. The historical allocator still handles fresh spellings and the historical setter handles already-present paths.
+
+The executable source qualifier computes the row/scalar/pool frames used by the existing SonameProjection proof in each stage. It checks original planned header and field bytes, source name lookup and finite overlap agreement. It neither reads an emitted file nor calls the destination validator for admission. `useful` derives actual producer success and both reopened linked/runtime ordered name lists. `reached` derives ordinary `flagFile` progression from the file read to `publishPathOrNeeded` with the computed bytes and expected rows. It covers default RUNPATH and forced RPATH on the direct-role foreign profile. Cache, relocation, OS-segment and final file-system checks inside publication are exercised by the real command. The theorem makes no universal claim for their acceptance.
+
+The replay starts with the original Debian armhf and s390x libz and independently applies the C++ and previous Lean SONAME writer to supply the two spellings as inactive bytes. All four inputs retain the package's code and lack both requested active roles. This preparation deliberately distinguishes stored from newly allocated strings. Both flag orders produce identical bytes within each fixture. The forced variant and default variant publish exactly their predicted bytes. Three of four previous ordinary Lean commands refused at allocation. Actual glibc clients use the new dependency and retained libz function, then fail when only the new provider is withheld. Four source-bound rejections per input test pristine unstored spellings, a one-character changed path, an already active path, and one changed scalar in the required spare terminator.
+
+Product cost is +40 physical lines across the existing ClassDynamicRows and Flags modules, including extraction from the existing single-string writer. The new research theorem and qualifier occupy 84 physical lines and reuse five established proof modules. No earlier source paths have been retired. No additional native editor build was performed for this proof. The ordinary flag entry was evaluated through Lean and the resulting ELF files were executed by the target glibc clients under QEMU. The optional native argument independently compares both modes byte for byte when a joined executable is available.
+
+Compile against the exact product Lean tree and pinned 4.29.1 SDK. The repo must contain the five historical proof blobs listed in rebuild.py.
+
+```sh
+python3 rebuild.py --repo "$REPO" --product "$PRODUCT_LEAN" --lean "$LEAN" --out "$NEW_PROOFS"
+export LEAN_PATH="$NEW_PROOFS:$PRODUCT_LEAN/.lake/packages/Cli/.lake/build/lib/lean"
+python3 replay.py --out "$NEW_CASES" --packages "$DEBIAN_LIBZ" --guest "$GUEST_ROOT" \
+  --arm-client "$ARM_LOOKUP_CLIENT" --s390x-client "$S390X_ZLIB_CLIENT" \
+  --cpp "$UPSTREAM" --prior "$FFEE_EDITOR" --lean "$LEAN"
+```
