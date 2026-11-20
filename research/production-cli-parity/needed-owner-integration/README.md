@@ -1,5 +1,13 @@
 # Production NEEDED integration comparisons
 
+## Joined role-aware operations on 5a9d5f6e
+
+The tested executable for `5a9d5f6e8eea925ddaced6549e7dd75f4f1e4821` has SHA-256 `3bb4f2819259d680c313e4486d2014541bc13b4913d07c26ca72233356f962de`. The host suite returned **65 upstream passes, zero failures and nine skips** and **78 repository passes, zero failures and one skip**. All four supplemental x86 layout scripts passed and seven guest runs returned 46. Each original script verdict matches ef5177a9. The joined cut also preserves the 48 raw dependency cases, 14 s390x guest runs, 45 SONAME cases and all twelve pre-edit print and reopened dependency comparisons. The five external i386 symbol/version choices and the two object/provider observations agree with the earlier recorded programs. The recorded whole-suite comparison goes directly from ef5177a9 to this source. [Script and fixture identities, exact output and per-case dispositions](role-checked-5a9d5f6e.json.gz).
+
+On ordinary, named AArch64 apt and Bluetooth images, ef5177a9 refused four requests combining SONAME and RUNPATH: a plain edit and the same edit with pre-edit printing for each image. The joined executable accepts all four and publishes the requested SONAME and RUNPATH, matching C. All three tools also accept SONAME with path removal on these inputs. [Compound requests and ordered observations](role-checked-5a9d5f6e.json.gz).
+
+A separate process removed RUNPATH from three renamed-table middle files and returned all three pathless controls byte-identically. On both Bluetooth middle files the emitted output differs from ef5177a9 at offsets 64416 and 64417. These bytes are in the value field of the physical row after the first DT_NULL at 64392. All active DYNAMIC rows agree, and the apt output still executes through the system loader. Consumers that inspect inactive physical rows can distinguish the Bluetooth outputs. [Physical records, exact file hashes and guest output](role-checked-5a9d5f6e.json.gz).
+
 ## Raw NEEDED operands on ef5177a9
 
 The executable for `ef5177a98a165472045bd28f92055765b7e7c6b8`, SHA-256 `9eae6cb185e5f561bb902768fa217dafdad08332999833362c62359e77bf3655`, recorded **65 upstream passes, zero failures and nine host skips**, and **78 repository passes, zero failures and one skip**. Every disposition matches f233c0b6. All four supplemental x86 layout scripts passed and seven guests returned 46. All 45 SONAME comparisons on ARM, s390x and AArch64 reproduced the preceding candidate’s role rows and emitted-file hashes. [Frozen output, fixture and script identities](raw-needed-ef5177a9.json.gz).

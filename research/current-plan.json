@@ -431,7 +431,8 @@
         "evidence": "production-cli-parity/ordered-dynamic-strings/joined-soname-runpath/5a/README.md",
         "cost": "17 changed Lean files, 1219 added and 93 removed against selected 136; net +1126.",
         "two_key": "All six public 5a command results including guest/sentinel checks exactly reproduce the f233 two-key record. The theorem itself is being rebound.",
-        "suite": "The suite owner started full tests on the exact frozen 5a executable. No full suite was run on 313."
+        "suite": "64 passes and nine skips in 73 configured scripts; omitted upstream invalid-elf separately passes. Local 78/0/1, supplemental x86 4/4. Root checked the original 73 statuses and repository summary. No corresponding full 313 run.",
+        "cache_consumer": "For a renamed cache with the old path string already scrubbed, upstream still loads the cached zlib; 5a invalidates it and Nix drops the last reference. Independently verified in experimental loader and five store-closure queries. See removal/cache-policy/README.md."
       }
     },
     "aarch_stored_meaning": {
