@@ -22,3 +22,11 @@ theorem rewrittenName (src request visible : ByteArray) (stop : Nat)
     rfl
 #print axioms rewrittenName
 end DirectFitting
+
+namespace DirectFitting
+theorem wire (path : ByteArray) :
+    (StringTable.mk (path.push 0)).lookup 0 =
+      some ((StringTable.findNullFrom path 0 0).getD path) := by
+  apply StringTable.lookup_of_stored_bytes
+  simpa only [Nat.zero_add,ByteArray.size_push] using (ByteArray.extract_zero_size : (path.push 0).extract 0 (path.push 0).size = path.push 0)
+end DirectFitting
