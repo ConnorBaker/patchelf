@@ -1,0 +1,68 @@
+{
+  "status": "PASS",
+  "fresh_modules": 1,
+  "fresh_audit": 1,
+  "parent_artifact_matches": 436,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "commands": [
+    {
+      "source": "CommonReadings.lean",
+      "source_sha256": "547396119d1047fb62b72f1fcb969879cb6a1032bdf4c0ef95cb9063d86182e9",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "-DwarningAsError=true",
+        "--root=/tmp/patchelf-common-readings-publication/research/dynamic-path-window/insertion/placement/comparison/single-vacant-sequence/comparison/common-success",
+        "-o",
+        "/tmp/patchelf-common-readings-portable-0334/CommonReadings.olean",
+        "/tmp/patchelf-common-readings-publication/research/dynamic-path-window/insertion/placement/comparison/single-vacant-sequence/comparison/common-success/CommonReadings.lean"
+      ],
+      "exit": 0
+    },
+    {
+      "source": "Audit.lean",
+      "source_sha256": "347bd6a4f0671d84dc42ed9077e952c8990072d60ec50c49d1c3930bc9607bc5",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "-DwarningAsError=true",
+        "--root=/tmp/patchelf-common-readings-publication/research/dynamic-path-window/insertion/placement/comparison/single-vacant-sequence/comparison/common-success",
+        "/tmp/patchelf-common-readings-publication/research/dynamic-path-window/insertion/placement/comparison/single-vacant-sequence/comparison/common-success/Audit.lean"
+      ],
+      "exit": 0
+    }
+  ],
+  "artifact_sha256": "3a39fea796dd770b7d97e354bad7d66398617e4be8efa92d6ec37ee767ca87fb",
+  "utc": "2026-11-20T03:34:58.363947+00:00",
+  "source_counts": {
+    "CommonReadings.lean": {
+      "physical": 55,
+      "nonblank": 47,
+      "sha256": "547396119d1047fb62b72f1fcb969879cb6a1032bdf4c0ef95cb9063d86182e9"
+    },
+    "Audit.lean": {
+      "physical": 5,
+      "nonblank": 5,
+      "sha256": "347bd6a4f0671d84dc42ed9077e952c8990072d60ec50c49d1c3930bc9607bc5"
+    },
+    "verify.py": {
+      "physical": 22,
+      "nonblank": 22,
+      "sha256": "cddf59e56a5d0a5448e44df938ba52bae5733c5aad4441e6497217e7cc439633"
+    }
+  },
+  "source_changes": "One additive comparison proof; no producer, source applicability, executable, or retired source changes.",
+  "parent_source_map_sha256": "ef672d9d4b1fae236530e69cbe13f8baed71780646725f1a180c06a0ccce9e1d",
+  "failed_drafts": [
+    "Initial direct lean command lacked the mathlib environment; no artifact.",
+    "First proof draft omitted the TypedRelocations namespace and left an existential witness implicit; rejected by compiler, then corrected."
+  ]
+}

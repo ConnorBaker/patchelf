@@ -1,0 +1,5 @@
+import CommonReadings
+#print axioms ElfDenotation.PackagingAppend.geometry_of_names
+#print axioms ElfDenotation.PackagingAppend.geometry_of_eager
+#print axioms ElfDenotation.PackagingAppend.result_success
+#print axioms ElfDenotation.PackagingAppend.common_success
