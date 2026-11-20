@@ -117,6 +117,16 @@ def View.placeStack (v : View) (input : ByteArray) (enable : Bool) (pageSize? : 
     throw "enlarged program table failed stack or readable LOAD interpretation"
   return out
 
+/-- Closest page below the image outside the elected address ranges.
+    After a collision, every closer page intersects that range. Descending
+    starts ensure that previously visited ranges stay above the new page. -/
+def freeHeaderPage? (base page : Nat) (claims : Array Span) : Option Nat := do
+  guard (page != 0 && base % page == 0)
+  let top := (claims.qsort (fun left right => right.pos < left.pos)).foldl (init := base) fun top claim =>
+    if claim.overlaps ⟨top-page,page⟩ then claim.pos / page * page else top
+  guard (65536 + page ≤ top)
+  return top-page
+
 /-- A growing fixed-address executable can gain a lower read-only header page.
 Only the two tables in the new prefix use shifted file coordinates. Appending
 the entire edited image keeps every original LOAD byte at its old VA, including
@@ -168,23 +178,20 @@ def lowerExecHeaders (source edited : ByteArray) (page : Nat) : Option ByteArray
     n.lcm (max 1 (f.field edited f.sectionTable (v.sht.pos+j*f.sectionTable.size) .alignment))) alignment
   let shift := roundUp (shoff+v.sht.len) step
   guard (shift ≤ max (2*1024*1024) edited.size)
-  let low := base-page
-  -- An old declaration may have pointed outside the original image. The
-  -- newly readable *page*, including its trailing bytes, must not activate it.
-  let window : Span := ⟨low,page⟩
-  let clear := fun addr size => !window.overlaps ⟨addr,max 1 size⟩
-  guard (clear (f.field edited f.header 0 .entry) 1 &&
-    rows.all (fun p => clear p.vaddr.val p.memsz.val) &&
-    v.sections.zipIdx.all (fun (s,j) =>
-      f.field edited f.sectionTable (v.sht.pos+j*f.sectionTable.size) .flags &&& 2 == 0 ||
-        clear s.addr s.file.len))
   let #[dyn] := rows.filter (·.type == PhType.PT_DYNAMIC) | none
   let named ← (v.section edited ".dynamic").toOption
   guard (named.file.pos == dyn.offset.val && named.addr == dyn.vaddr.val &&
     named.file.len ≤ dyn.filesz.val)
   -- A numeric value in the reserved page is conservatively left to the
   -- existing placement, including machine-specific DYNAMIC tags.
-  guard ((← (f.rows edited named.file).toOption).all (fun (_,addr) => clear addr 1))
+  let allocations := v.sections.zipIdx.filterMap fun (s,j) =>
+    if f.field edited f.sectionTable (v.sht.pos+j*f.sectionTable.size) .flags &&& 2 != 0 then
+      some (Span.mk s.addr (max 1 s.file.len)) else none
+  let dynClaims := (← (f.rows edited named.file).toOption).map fun (_,addr) => Span.mk addr 1
+  let claims := #[Span.mk (f.field edited f.header 0 .entry) 1] ++
+    rows.map (fun p => Span.mk p.vaddr.val (max 1 p.memsz.val)) ++ allocations ++ dynClaims
+  let low ← freeHeaderPage? base page claims
+  guard (!atStart || low == base-page)
   let hdr : ProgramHeader := ⟨PhType.PT_LOAD,4,⟨0⟩,⟨low⟩,⟨low⟩,⟨shoff⟩,⟨shoff⟩,⟨page⟩⟩
   let kept := rows.map fun p => if p.type == PhType.PT_PHDR then
     {p with offset := ⟨f.header.size⟩, vaddr := ⟨low+f.header.size⟩, paddr := ⟨low+f.header.size⟩, filesz := ⟨len⟩, memsz := ⟨len⟩}
