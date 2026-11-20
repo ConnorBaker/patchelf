@@ -107,6 +107,52 @@ theorem encode_size_eq (e : ElfFile) :
     exact this
   rw [hFold, splice_size, splice_size, splice_size, zeroBytes_size]
 
+private theorem encode_normalized_size (e : ElfFile)
+    (sync : syncDtStrszInFile e = e) (layout : layoutAlreadyValid e = true) :
+    (encode e).size = encodedFileSize e := by
+  rw [encode_size_eq, sync]; simp [layout]
+
+/-- A fitting source window is determined by its actual byte reader. -/
+private theorem extract_eq_of_readU8 (src payload : ByteArray) (off len : Nat)
+    (size : payload.size = len) (fit : off + len ≤ src.size)
+    (bytes : ∀ i, i < len → Reader.readU8 src (off + i) = Reader.readU8 payload i) :
+    src.extract off (off + len) = payload := by
+  apply ByteArray.ext_getElem
+  · simp only [ByteArray.size_extract, size]; omega
+  · intro i hi _
+    have bound : i < len := by simp only [ByteArray.size_extract] at hi; omega
+    have byte := bytes i bound
+    unfold Reader.readU8 at byte
+    rw [dif_pos (by omega), dif_pos (by omega)] at byte
+    simpa only [ByteArray.getElem_extract] using byte
+
+/-- The actual ordered section writes preserve any fitting disjoint window. -/
+private theorem readU8_encode_before_sections (e : ElfFile)
+    (sync : syncDtStrszInFile e = e) (layout : layoutAlreadyValid e = true)
+    (lo hi r : Nat)
+    (clear : ∀ i (h : i < e.sections.size),
+      (e.sections[i]'h).type = ShType.SHT_NOBITS ∨
+      (e.sections[i]'h).type = ShType.SHT_NULL ∨
+      IntervalDisjoint lo hi (e.sections[i]'h).offset.val
+        ((e.sections[i]'h).offset.val + (e.sections[i]'h).encodedSize))
+    (low : lo ≤ r) (high : r + 1 ≤ hi) (fit : r < encodedFileSize e) :
+    Reader.readU8 (encode e) r = Reader.readU8
+      (splice (splice (splice (zeroBytes (encodedFileSize e)) 0
+        (ElfHeader.write e.header)) e.header.phoff.val
+        (writeArray ProgramHeader.write e.phdrs)) e.header.shoff.val
+        (writeArray SectionHeader.write (e.sections.map toShdr))) r := by
+  have body : encode e = encodeBody e := by unfold encode; rw [sync]; simp [layout]
+  rw [body]; unfold encodeBody
+  apply readU8_foldl_section_splice_preserved e.sections lo hi _ (r := r)
+    (hrLo := low) (hrHi := high) (hrFit := by simpa only [splice_size, zeroBytes_size] using fit)
+  intro i h
+  by_cases nb : (e.sections[i]'h).type = ShType.SHT_NOBITS
+  · exact Or.inl nb
+  by_cases nl : (e.sections[i]'h).type = ShType.SHT_NULL
+  · exact Or.inr (Or.inl nl)
+  refine Or.inr (Or.inr ⟨(clear i h).resolve_left nb |>.resolve_left nl, ?_⟩)
+  simpa only [splice_size, zeroBytes_size] using section_end_le_encodedFileSize e i h nb nl
+
 /-! ## Per-region readU{N} preservation through encode
 
     For an `e` satisfying `syncDtStrszInFile e = e ∧ layoutAlreadyValid e =
@@ -134,61 +180,21 @@ theorem readU8_encode_in_header (e : ElfFile)
     (r : Nat) (hr : r + 1 ≤ Layout.ehdrSize) :
     Reader.readU8 (encode e) r
       = Reader.readU8 (ElfHeader.write e.header) r := by
-  have hEnc : encode e = encodeBody e := by
-    unfold encode; rw [hSync]; simp [hLay]
-  rw [hEnc]
-  unfold encodeBody
-  -- Encoder bounds the simproc's omega-discharger needs in scope.
-  have hPhdrEnd : e.header.phoff.val + e.phdrs.size * Layout.phdrSize
-                  ≤ encodedFileSize e := phdr_end_le_encodedFileSize e
-  have hShdrEnd : e.header.shoff.val + e.sections.size * Layout.shdrSize
-                  ≤ encodedFileSize e := shdr_end_le_encodedFileSize e
-  have hTotalEhdr : Layout.ehdrSize ≤ encodedFileSize e := encodedFileSize_ge_ehdr e
-  -- Step 1: section foldl preserves byte at offset r ∈ [0, ehdrSize).
-  have hStep1 : Reader.readU8
-      (e.sections.foldl (init := splice (splice (splice (zeroBytes (encodedFileSize e)) 0
-        (ElfHeader.write e.header)) e.header.phoff.val
-          (writeArray ProgramHeader.write e.phdrs)) e.header.shoff.val
-            (writeArray SectionHeader.write (e.sections.map toShdr)))
-        sectionFoldStep) r
-      = Reader.readU8 (splice (splice (splice (zeroBytes (encodedFileSize e)) 0
-        (ElfHeader.write e.header)) e.header.phoff.val
-          (writeArray ProgramHeader.write e.phdrs)) e.header.shoff.val
-            (writeArray SectionHeader.write (e.sections.map toShdr))) r := by
-    apply readU8_foldl_section_splice_preserved e.sections 0 Layout.ehdrSize _
-      (hKAll := ?_) (hrLo := Nat.zero_le _) (hrHi := hr)
-      (hrFit := by simp only [splice_size, zeroBytes_size]; omega)
-    intros i hi
-    by_cases hN1 : (e.sections[i]'hi).type = ShType.SHT_NOBITS
-    · exact Or.inl hN1
-    by_cases hN2 : (e.sections[i]'hi).type = ShType.SHT_NULL
-    · exact Or.inr (Or.inl hN2)
-    refine Or.inr (Or.inr ⟨?_, ?_⟩)
-    · have hSec := hDisj.hdr_sec_disjoint i hi
-      rcases hSec with hN | hN | hOK
-      · exact absurd hN hN1
-      · exact absurd hN hN2
-      exact hOK
-    · simp only [splice_size, zeroBytes_size]
-      exact section_end_le_encodedFileSize e i hi hN1 hN2
-  rw [hStep1]
-  -- Steps 2–4: shdr/phdr disjoint splices + header inside-splice.  All
-  -- three side conditions discharge through `simp_splice`'s omega-
-  -- discharger now that `writeArray_*_size` lemmas are in its simp set.
+  have hPhdrEnd := phdr_end_le_encodedFileSize e
+  have hShdrEnd := shdr_end_le_encodedFileSize e
+  have hTotalEhdr := encodedFileSize_ge_ehdr e
+  rw [readU8_encode_before_sections e hSync hLay 0 Layout.ehdrSize r
+    hDisj.hdr_sec_disjoint (Nat.zero_le _) hr (by omega)]
   have hShdrDisj : r + 1 ≤ e.header.shoff.val ∨
       e.header.shoff.val + e.sections.size * Layout.shdrSize ≤ r := by
     have hI := hDisj.hdr_shdr_disjoint
     unfold ElfFile.headerShdrDisjoint IntervalDisjoint at hI
-    rcases hI with hL | hR
-    · left; omega
-    · right; omega
+    rcases hI with hL | hR <;> omega
   have hPhdrDisj : r + 1 ≤ e.header.phoff.val ∨
       e.header.phoff.val + e.phdrs.size * Layout.phdrSize ≤ r := by
     have hI := hDisj.hdr_phdr_disjoint
     unfold ElfFile.headerPhdrDisjoint IntervalDisjoint at hI
-    rcases hI with hL | hR
-    · left; omega
-    · right; omega
+    rcases hI with hL | hR <;> omega
   simp_splice
 
 /-- Per-byte preservation: the i-th byte of `(encode e)` agrees with
@@ -213,26 +219,10 @@ theorem extract_encode_eq_header_write (e : ElfFile)
     (hLay : layoutAlreadyValid e = true)
     (hDisj : e.spliceRegionsDisjoint) :
     (encode e).extract 0 Layout.ehdrSize = ElfHeader.write e.header := by
-  have hEncSz : (encode e).size = encodedFileSize
-      (prepLayoutForEncode (syncDtStrszInFile e)) :=
-    encode_size_eq e
-  have hEncSz' : (encode e).size = encodedFileSize e := by
-    rw [hEncSz]; show encodedFileSize _ = _; rw [hSync]; simp [hLay]
-  have hWriteSz : (ElfHeader.write e.header).size = Layout.ehdrSize := ElfHeader.write_size _
-  have hTotalEhdr : Layout.ehdrSize ≤ encodedFileSize e := encodedFileSize_ge_ehdr e
-  apply ByteArray.ext_getElem
-  · rw [ByteArray.size_extract, hEncSz', hWriteSz]
-    have : Layout.ehdrSize ≤ encodedFileSize e := hTotalEhdr
-    omega
-  · intros i hi _
-    rw [ByteArray.size_extract, hEncSz'] at hi
-    have hi' : i < Layout.ehdrSize := by
-      have : Layout.ehdrSize ≤ encodedFileSize e := hTotalEhdr
-      omega
-    -- Reduce both sides to the form `_[i]`.
-    simp only [ByteArray.getElem_extract, Nat.zero_add]
-    exact getElem_encode_in_header e hSync hLay hDisj i hi'
-      (by rw [hEncSz']; omega) (by rw [hWriteSz]; omega)
+  refine extract_eq_of_readU8 _ _ 0 Layout.ehdrSize (ElfHeader.write_size _) ?_ ?_
+  · rw [encode_normalized_size e hSync hLay]; exact encodedFileSize_ge_ehdr e
+  · intro i hi
+    simpa only [Nat.zero_add] using readU8_encode_in_header e hSync hLay hDisj i (by omega)
 
 set_option maxHeartbeats 4000000 in
 /-- `decodeHeader (encode e) 0 _ = e.header`.
@@ -512,56 +502,17 @@ theorem readU8_encode_in_phdr (e : ElfFile)
     (k : Nat) (hk : k + 1 ≤ e.phdrs.size * Layout.phdrSize) :
     Reader.readU8 (encode e) (e.header.phoff.val + k)
       = Reader.readU8 (writeArray ProgramHeader.write e.phdrs) k := by
-  -- Drive `encode e` to its `encodeBody` form.
-  have hEnc : encode e = encodeBody e := by
-    unfold encode; rw [hSync]; simp [hLay]
-  rw [hEnc]
-  unfold encodeBody
-  -- Step 1: section foldl preserves byte at `phoff + k`.  The fold
-  -- input has size `encodedFileSize e` (3 splices + zeroBytes; size
-  -- chain via `splice_size`/`zeroBytes_size`).
-  have hPhdrEnd : e.header.phoff.val + e.phdrs.size * Layout.phdrSize
-                  ≤ encodedFileSize e := phdr_end_le_encodedFileSize e
-  have hStep1 : Reader.readU8
-      (e.sections.foldl (init := splice (splice (splice (zeroBytes (encodedFileSize e)) 0
-        (ElfHeader.write e.header)) e.header.phoff.val
-          (writeArray ProgramHeader.write e.phdrs)) e.header.shoff.val
-            (writeArray SectionHeader.write (e.sections.map toShdr)))
-        sectionFoldStep) (e.header.phoff.val + k)
-      = Reader.readU8 (splice (splice (splice (zeroBytes (encodedFileSize e)) 0
-        (ElfHeader.write e.header)) e.header.phoff.val
-          (writeArray ProgramHeader.write e.phdrs)) e.header.shoff.val
-            (writeArray SectionHeader.write (e.sections.map toShdr)))
-        (e.header.phoff.val + k) := by
-    apply readU8_foldl_section_splice_preserved e.sections e.header.phoff.val
-      (e.header.phoff.val + e.phdrs.size * Layout.phdrSize) _
-      (hKAll := ?_) (hrLo := Nat.le_add_right _ _) (hrHi := by omega)
-      (hrFit := by simp only [splice_size, zeroBytes_size]; omega)
-    intros i hi
-    by_cases hN1 : (e.sections[i]'hi).type = ShType.SHT_NOBITS
-    · exact Or.inl hN1
-    by_cases hN2 : (e.sections[i]'hi).type = ShType.SHT_NULL
-    · exact Or.inr (Or.inl hN2)
-    refine Or.inr (Or.inr ⟨?_, ?_⟩)
-    · have hSec := hDisj.phdr_sec_disjoint i hi
-      rcases hSec with hN | hN | hOK
-      · exact absurd hN hN1
-      · exact absurd hN hN2
-      exact hOK
-    · simp only [splice_size, zeroBytes_size]
-      exact section_end_le_encodedFileSize e i hi hN1 hN2
-  rw [hStep1]
-  -- Steps 2–3: shdr splice (disjoint) + phdr splice (inside).
-  have hShdrEnd : e.header.shoff.val + e.sections.size * Layout.shdrSize
-                  ≤ encodedFileSize e := shdr_end_le_encodedFileSize e
+  have hPhdrEnd := phdr_end_le_encodedFileSize e
+  have hShdrEnd := shdr_end_le_encodedFileSize e
+  rw [readU8_encode_before_sections e hSync hLay e.header.phoff.val
+    (e.header.phoff.val + e.phdrs.size * Layout.phdrSize) _
+    hDisj.phdr_sec_disjoint (Nat.le_add_right _ _) (by omega) (by omega)]
   have hPhShDisj :
       (e.header.phoff.val + k) + 1 ≤ e.header.shoff.val ∨
       e.header.shoff.val + e.sections.size * Layout.shdrSize ≤ e.header.phoff.val + k := by
     have hI := hDisj.phdr_shdr_disjoint
     unfold ElfFile.phdrShdrDisjoint IntervalDisjoint at hI
-    rcases hI with hL | hR
-    · left; omega
-    · right; omega
+    rcases hI with hL | hR <;> omega
   simp_splice
 
 /-- Per-byte preservation: the i-th byte of `(encode e)` agrees with
@@ -590,19 +541,9 @@ theorem extract_encode_eq_phdrs_writer (e : ElfFile)
     (encode e).extract e.header.phoff.val
         (e.header.phoff.val + e.phdrs.size * Layout.phdrSize)
       = writeArray ProgramHeader.write e.phdrs := by
-  have hEncSz : (encode e).size = encodedFileSize e := by
-    rw [encode_size_eq]; show encodedFileSize _ = _; rw [hSync]; simp [hLay]
-  have hPhdrEnd : e.header.phoff.val + e.phdrs.size * Layout.phdrSize
-                  ≤ encodedFileSize e := phdr_end_le_encodedFileSize e
-  apply ByteArray.ext_getElem
-  · simp only [ByteArray.size_extract, hEncSz, writeArray_ProgramHeader_size]; omega
-  · intros i hi _
-    rw [ByteArray.size_extract, hEncSz] at hi
-    have hi' : i < e.phdrs.size * Layout.phdrSize := by omega
-    simp only [ByteArray.getElem_extract]
-    exact getElem_encode_in_phdr e hSync hLay hDisj i hi'
-      (by rw [hEncSz]; omega)
-      (by simp only [writeArray_ProgramHeader_size]; exact hi')
+  refine extract_eq_of_readU8 _ _ _ _ (writeArray_ProgramHeader_size _) ?_ ?_
+  · rw [encode_normalized_size e hSync hLay]; exact phdr_end_le_encodedFileSize e
+  · intro i hi; exact readU8_encode_in_phdr e hSync hLay hDisj i (by omega)
 
 /-- Per-element decoder bridge: decoding the i-th window of
     `writeArray PH.write arr` recovers `arr[i]`.  Composes
@@ -742,43 +683,10 @@ theorem readU8_encode_in_shdr (e : ElfFile)
     (k : Nat) (hk : k + 1 ≤ e.sections.size * Layout.shdrSize) :
     Reader.readU8 (encode e) (e.header.shoff.val + k)
       = Reader.readU8 (writeArray SectionHeader.write (e.sections.map toShdr)) k := by
-  have hEnc : encode e = encodeBody e := by
-    unfold encode; rw [hSync]; simp [hLay]
-  rw [hEnc]
-  unfold encodeBody
-  have hShdrEnd : e.header.shoff.val + e.sections.size * Layout.shdrSize
-                  ≤ encodedFileSize e := shdr_end_le_encodedFileSize e
-  -- Step 1: section foldl preserves byte at `shoff + k`.
-  have hStep1 : Reader.readU8
-      (e.sections.foldl (init := splice (splice (splice (zeroBytes (encodedFileSize e)) 0
-        (ElfHeader.write e.header)) e.header.phoff.val
-          (writeArray ProgramHeader.write e.phdrs)) e.header.shoff.val
-            (writeArray SectionHeader.write (e.sections.map toShdr)))
-        sectionFoldStep) (e.header.shoff.val + k)
-      = Reader.readU8 (splice (splice (splice (zeroBytes (encodedFileSize e)) 0
-        (ElfHeader.write e.header)) e.header.phoff.val
-          (writeArray ProgramHeader.write e.phdrs)) e.header.shoff.val
-            (writeArray SectionHeader.write (e.sections.map toShdr)))
-        (e.header.shoff.val + k) := by
-    apply readU8_foldl_section_splice_preserved e.sections e.header.shoff.val
-      (e.header.shoff.val + e.sections.size * Layout.shdrSize) _
-      (hKAll := ?_) (hrLo := Nat.le_add_right _ _) (hrHi := by omega)
-      (hrFit := by simp only [splice_size, zeroBytes_size]; omega)
-    intros i hi
-    by_cases hN1 : (e.sections[i]'hi).type = ShType.SHT_NOBITS
-    · exact Or.inl hN1
-    by_cases hN2 : (e.sections[i]'hi).type = ShType.SHT_NULL
-    · exact Or.inr (Or.inl hN2)
-    refine Or.inr (Or.inr ⟨?_, ?_⟩)
-    · have hSec := hDisj.shdr_sec_disjoint i hi
-      rcases hSec with hN | hN | hOK
-      · exact absurd hN hN1
-      · exact absurd hN hN2
-      exact hOK
-    · simp only [splice_size, zeroBytes_size]
-      exact section_end_le_encodedFileSize e i hi hN1 hN2
-  rw [hStep1]
-  -- Step 2: shdr splice INSIDE returns the payload (outermost splice).
+  have hShdrEnd := shdr_end_le_encodedFileSize e
+  rw [readU8_encode_before_sections e hSync hLay e.header.shoff.val
+    (e.header.shoff.val + e.sections.size * Layout.shdrSize) _
+    hDisj.shdr_sec_disjoint (Nat.le_add_right _ _) (by omega) (by omega)]
   simp_splice
 
 /-- Per-byte preservation: the i-th byte of `(encode e)` agrees with
@@ -807,21 +715,10 @@ theorem extract_encode_eq_shdrs_writer (e : ElfFile)
     (encode e).extract e.header.shoff.val
         (e.header.shoff.val + e.sections.size * Layout.shdrSize)
       = writeArray SectionHeader.write (e.sections.map toShdr) := by
-  have hEncSz : (encode e).size = encodedFileSize e := by
-    rw [encode_size_eq]; show encodedFileSize _ = _; rw [hSync]; simp [hLay]
-  have hShdrEnd : e.header.shoff.val + e.sections.size * Layout.shdrSize
-                  ≤ encodedFileSize e := shdr_end_le_encodedFileSize e
-  apply ByteArray.ext_getElem
-  · simp only [ByteArray.size_extract, hEncSz, writeArray_SectionHeader_size,
-               Array.size_map]
-    omega
-  · intros i hi _
-    rw [ByteArray.size_extract, hEncSz] at hi
-    have hi' : i < e.sections.size * Layout.shdrSize := by omega
-    simp only [ByteArray.getElem_extract]
-    exact getElem_encode_in_shdr e hSync hLay hDisj i hi'
-      (by rw [hEncSz]; omega)
-      (by simp only [writeArray_SectionHeader_size, Array.size_map]; exact hi')
+  refine extract_eq_of_readU8 _ _ _ _ ?_ ?_ ?_
+  · simp only [writeArray_SectionHeader_size, Array.size_map]
+  · rw [encode_normalized_size e hSync hLay]; exact shdr_end_le_encodedFileSize e
+  · intro i hi; exact readU8_encode_in_shdr e hSync hLay hDisj i (by omega)
 
 set_option maxHeartbeats 800000 in
 /-- The shdr-table decoder on `encode e` recovers the shdr-projection
@@ -1025,26 +922,10 @@ theorem extract_encode_eq_section_writeContent (e : ElfFile)
     (encode e).extract (e.sections[i]'hi).offset.val
         ((e.sections[i]'hi).offset.val + (e.sections[i]'hi).encodedSize)
       = (e.sections[i]'hi).writeContent := by
-  have hEncSz : (encode e).size = encodedFileSize e := by
-    rw [encode_size_eq]; show encodedFileSize _ = _; rw [hSync]; simp [hLay]
-  have hSecEnd : (e.sections[i]'hi).offset.val
-                + (e.sections[i]'hi).encodedSize ≤ (encode e).size := by
-    rw [hEncSz]
+  refine extract_eq_of_readU8 _ _ _ _ (Section_writeContent_size_eq _) ?_ ?_
+  · rw [encode_normalized_size e hSync hLay]
     exact section_end_le_encodedFileSize e i hi hType_NB hType_NL
-  have hWcSz : (e.sections[i]'hi).writeContent.size
-              = (e.sections[i]'hi).encodedSize :=
-    Section_writeContent_size_eq _
-  apply ByteArray.ext_getElem
-  · rw [ByteArray.size_extract, hWcSz]; omega
-  · intros j hj _
-    rw [ByteArray.size_extract] at hj
-    have hjN : j < (e.sections[i]'hi).encodedSize := by omega
-    rw [ByteArray.getElem_extract]
-    have hRd := readU8_encode_in_section e hSync hLay hDisj i hi
-                  hType_NB hType_NL j hjN
-    unfold Reader.readU8 at hRd
-    rw [dif_pos (by omega), dif_pos (by rw [hWcSz]; exact hjN)] at hRd
-    exact hRd
+  · intro k hk; exact readU8_encode_in_section e hSync hLay hDisj i hi hType_NB hType_NL k hk
 
 /-- Reading bytes from `(encode e)` at section i's region recovers
     `s_i.writeContent`.  Wraps `extract_encode_eq_section_writeContent`
