@@ -1,0 +1,52 @@
+{
+  "verified_modules": 229,
+  "retained_pure": 108,
+  "fresh": 12,
+  "kernels": 3,
+  "scope": "all frozen facets and direct project/SDK bindings; actual literal/native controls recorded separately",
+  "crossedCommands": {
+    "cross": {
+      "commands": 16,
+      "nativeSuccesses": 16,
+      "qualifierSuccesses": 5
+    },
+    "cross-shared": {
+      "commands": 16,
+      "nativeSuccesses": 16,
+      "qualifierSuccesses": 4
+    }
+  },
+  "literalReplay": "PASS source qualifications22/refusals8, exact native22, live loads6; 2x2 cross observations archived separately",
+  "loadedCalls": [
+    [
+      "forced",
+      "source",
+      "35 99"
+    ],
+    [
+      "forced",
+      "native",
+      "71 99"
+    ],
+    [
+      "forced",
+      "proof",
+      "71 99"
+    ],
+    [
+      "ordinary",
+      "source",
+      "35 99"
+    ],
+    [
+      "ordinary",
+      "native",
+      "71 99"
+    ],
+    [
+      "ordinary",
+      "proof",
+      "71 99"
+    ]
+  ]
+}
