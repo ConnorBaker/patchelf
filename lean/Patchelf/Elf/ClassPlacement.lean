@@ -147,7 +147,7 @@ def View.runtimeBytes (v : View) (world : Option (List LoadPages)) (bs : ByteArr
   | .ok area => return area.bytes bs
   | .error why =>
     let some layers := world | throw why
-    need (addr+size ≤ 2^32 && size ≤ bs.size) "unsupported i386 runtime extent"
+    need (addr+size ≤ 256^v.format.word && size ≤ bs.size) "unsupported i386 runtime extent"
     let mut out := ByteArray.empty
     for i in [:size] do
       let origin ← initialOffset layers bs.size (addr+i)

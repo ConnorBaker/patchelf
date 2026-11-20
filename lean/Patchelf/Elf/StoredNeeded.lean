@@ -354,25 +354,35 @@ def decode (f : Format) (s : Site) (word : ByteArray) : Except String Value :=
 abbrev Auxiliary := Nat × Nat × Nat × Names
 abbrev VersionRequirements := List (Nat × List Auxiliary)
 
+/-- Shared logical auxiliary decoder, independent of byte acquisition. -/
+def auxiliary (f : Format) (s : Site) (raw : ByteArray) (last : Bool) :
+    Except String (Auxiliary × Nat) := do
+  let some names := s.names (f.read raw 8 4) | throw "invalid version auxiliary string reference"
+  let stride := f.read raw 12 4
+  need (if last then stride == 0 else stride ≥ 16 && stride%4 == 0) "auxiliary count or link differs"
+  return ((f.read raw 0 4,f.read raw 4 2,f.read raw 6 2,names),stride)
+
+def descriptor (f : Format) (first : ByteArray) (off extent : Nat) : Except String (Nat × Nat) := do
+  let rev := f.read first 0 2
+  let count := f.read first 2 2
+  need (rev == 1 && count > 0 && count ≤ extent/16 && off > 0 && off%4 == 0)
+    "invalid version auxiliary descriptor"
+  return (rev,count)
+
 def chain (f : Format) (extent : Span) (s : Site) (pos : Nat) :
     Nat → Q (List Auxiliary)
   | 0 => pure []
   | n+1 => do
     guardQ (extent.pos ≤ pos && pos+16 ≤ extent.pos+extent.len) "version auxiliary outside elected extent"
     let raw ← fetch ⟨pos,16⟩
-    let some names := s.names (f.read raw 8 4) | fail "invalid version auxiliary string reference"
-    let stride := f.read raw 12 4
-    guardQ (if n == 0 then stride == 0 else stride ≥ 16 && stride%4 == 0) "auxiliary count or link differs"
-    return (f.read raw 0 4,f.read raw 4 2,f.read raw 6 2,names) :: (← chain f extent s (pos+stride) n)
+    let (aux,stride) ← liftE (auxiliary f s raw (n == 0))
+    return aux :: (← chain f extent s (pos+stride) n)
 
 def requirement (f : Format) (extent : Span) (s : Site) : Q (Nat × List Auxiliary) := do
   let base := s.word.pos-4
   let first ← fetch ⟨base,4⟩
-  let rev := f.read first 0 2
-  let count := f.read first 2 2
   let off ← scalar f ⟨base+8,4⟩
-  guardQ (rev == 1 && count > 0 && count ≤ extent.len/16 && off > 0 && off%4 == 0)
-    "invalid version auxiliary descriptor"
+  let (rev,count) ← liftE (descriptor f first off extent.len)
   return (rev,← chain f extent s (base+off) count)
 
 def requirements (size : Nat) : Q ((Format × List Site) × VersionRequirements) := do

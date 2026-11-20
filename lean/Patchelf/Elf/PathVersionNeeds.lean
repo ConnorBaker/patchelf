@@ -34,7 +34,7 @@ def sections (src : ByteArray) (v : View) : Except String (List (List Demand)) :
 /-- Runtime parent chains follow actual vn_next even when DT_VERNEEDNUM is zero,
 matching the existing foreign-NEEDED reader. Aux count/link agreement is checked. -/
 def role (src : ByteArray) (v : View) (r : PathNameRole) : Except String (List Demand) := do
-  let entries ← MappedRequirements.atRows v src r.layers r.rows r.pool
+  let entries ← MappedRequirements.demandRows v src r.layers r.rows r.pool
   return entries.map fun e => demand e.provider e.requirement
 
 abbrev Meaning := List (List Demand) × List (Nat × List (List Demand))
