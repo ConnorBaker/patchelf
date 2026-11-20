@@ -1,0 +1,60 @@
+{
+  "invalid-unnamed-section": {
+    "source": {
+      "sha256": "cb65b898736cd8546f23ba5a582562168cf2df03b2c5a01453e7fdb1dfac9e22",
+      "guest": "Hello world",
+      "warning": "",
+      "symbol": {
+        "symbol_index": 1,
+        "shndx": 1,
+        "value": 4194816,
+        "name": "",
+        "section_address": 4194816,
+        "section_bytes": "2f6c696236342f6c642d6c696e75782d7838362d36342e736f2e3200"
+      }
+    },
+    "candidate": {
+      "sha256": "e2fcba6dcdf1a610332678b9e56552cd48bc61e6b8978e39f8956c32e00c6f26",
+      "guest": "Hello world",
+      "warning": "",
+      "symbol": {
+        "symbol_index": 1,
+        "shndx": 1,
+        "value": 4194816,
+        "name": "",
+        "section_address": 4194816,
+        "section_bytes": "2f6c696236342f6c642d6c696e75782d7838362d36342e736f2e3200"
+      }
+    },
+    "cpp": {
+      "sha256": "2668fc822445421c19e8e191253a83fff7414ca8f3caae518a43cb5075f58086",
+      "guest": "Hello world",
+      "warning": "warning: symbol table entry refers to an unnamed section (index 1), skipping",
+      "symbol": {
+        "symbol_index": 1,
+        "shndx": 1,
+        "value": 4194816,
+        "name": ".dynstr",
+        "section_address": 4190776,
+        "section_bytes": "005f5f676d6f6e5f73746172745f5f006c6962632e736f2e360070757473005f5f6c6962635f73746172745f6d61696e00474c4942435f322e322e35002f7800"
+      }
+    }
+  },
+  "valid-note-addralign-zero": {
+    "source": {
+      "sha256": "0f354f88b79ea9ee2cb96c30113d79189b1f1bdfedd886e51512abe02c65ef9c",
+      "guest": "Hello world",
+      "warning": ""
+    },
+    "candidate": {
+      "sha256": "815b80ac151e2e9b638106be932db5bb9db3b4593e6699a3d163da311914ec69",
+      "guest": "Hello world",
+      "warning": ""
+    },
+    "cpp": {
+      "sha256": "1c67411699ff7ae22817d809f51bc804a79334fb5bd6d88917b7cdf03a2705a8",
+      "guest": "Hello world",
+      "warning": ""
+    }
+  }
+}
