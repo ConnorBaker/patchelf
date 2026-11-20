@@ -1,0 +1,199 @@
+{
+  "product": "8d12764b3c2f11716b91f5e4a33b1c18f4c1d934",
+  "frozen": "1bce22c4d5e7ed72e59e8cc82ac6f450555e4c94a4df354e981285f5e2f4c8e9",
+  "bindings": "325e1d7be8eadb6270fed19a481da0668d820a0147ba15d0b53657469fc39d7a",
+  "builder": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "sourceReport": "d69c363ed305f520d0a90d0ade1e9986c595ffb18352c9298696e018f89d9e68",
+  "parentSources": {
+    "Patchelf/CLI.lean": {
+      "source": "8c84674c8be26e190897c8114ed3063ccdfe3dda5b7f0fd3f6bf40e224147b7e",
+      "artifact": "339f7b45600d201c816d0c2057611789e37c308724d0ed1fd714b73445c452a3"
+    },
+    "Patchelf/CLI/Flags.lean": {
+      "source": "f965f9dfbfdc9b3eb3b697ff8b783e4b02a1d34fa1517715c5d043e4c6edb849",
+      "artifact": "79376594154783bc5673ba646589b927086a0eb7cfc910a4fa175718c5d9585f"
+    },
+    "Patchelf/CLI/PathOccurrences.lean": {
+      "source": "4862b38d1ad5a769f6e8b720bde4fc9f391b54a370b438ed41ac19b07cfb687e",
+      "artifact": "4859a66e3c466d1b1ac7e93ea5927b639b177dcf6c3552623d2d9b517c83b8da"
+    },
+    "Patchelf/Elf/MappedPathSet.lean": {
+      "source": "7b936447e4425cb2c0e29ead6c1e26edb0437043fea310c3c50d4d8836bf7327",
+      "artifact": "182ba71388efb81c4aa52677d1eceec676aeec5dbf2ac66f3655e6deed96501e"
+    },
+    "Patchelf/Elf/StoredNeeded.lean": {
+      "source": "f14743d64d1b4a6aceddef46b40d0403572eeda9ed39ff89c1e09f13ba06486d",
+      "artifact": "45139c976cf90e3dbf2abf2ed8532a7b8728450668f6843ba8eeb8159ceb5563"
+    }
+  },
+  "cases": {
+    "cli": {
+      "source": "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+      "sourceSHA": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+      "size": 8288104,
+      "text": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:$ORIGIN/providers:/nix/store/dyyn6c48ypjhas37jxsvsmhfw9cqqiwg-nix-fetchers-pgo-2.36.0pre/lib:/nix/store/5j79y38ngkgx2wxlx5csfv1qd8v930yd-boehm-gc-pgo-8.2.12/lib:/nix/store/23l4bpq58nih70pf6hcd4z9cs6w0i9yp-nix-expr-pgo-2.36.0pre/lib:/nix/store/jbyqizw7h2dpglvj2gbkfvlzmc7sp9g9-nix-main-pgo-2.36.0pre/lib:/nix/store/27p70259a9hqzhvi3w9x2r8pm3r38zk9-nix-flake-pgo-2.36.0pre/lib:/nix/store/3aphisj0iivc91n5w8fnpvkgxbr6wjhl-nix-cmd-pgo-2.36.0pre/lib:/nix/store/i77vvcja6q9rpc6r6qavscrmkddqnzhz-mimalloc-3.5.3/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+      "cppOriginalReceipt": "b77559d09be82cc38a0e0818d081d0bd5fb6b46b25f474391846dae1bdc4cdb9",
+      "oldTextSize": 757,
+      "oldTextFileOffset": 279095,
+      "newTextSize": 703,
+      "newOnlySlotEqualsCPP": true,
+      "cppSHA": "095569833aedc36ec7618f3d009738fecb8468355f41574f65086b219ab730a4",
+      "ordinarySize": 8524056,
+      "ordinarySHA": "a9ddb97faf0d8dfca585628f57fe3e98627c392089b311e21d73855aec00a3c6",
+      "preferredEqualsNative": true,
+      "pureTrace": {
+        "argv": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+          "--run",
+          "/tmp/patchelf-installed-fitting-pG1nJHy7/Pure.lean",
+          "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+          "/tmp/patchelf-installed-fitting-pG1nJHy7/cli.request",
+          "/tmp/patchelf-installed-fitting-pG1nJHy7/cli.pure"
+        ],
+        "rc": 0,
+        "stdout": "parsed path rows=1 full=8288104 body=8288104 replaced=8524056 cache-free=true\n",
+        "stderr": ""
+      },
+      "trace": {
+        "native": {
+          "argv": [
+            "/tmp/patchelf-clear-compound-final-WW5YuJ8U/frozen",
+            "--set-rpath",
+            "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:$ORIGIN/providers:/nix/store/dyyn6c48ypjhas37jxsvsmhfw9cqqiwg-nix-fetchers-pgo-2.36.0pre/lib:/nix/store/5j79y38ngkgx2wxlx5csfv1qd8v930yd-boehm-gc-pgo-8.2.12/lib:/nix/store/23l4bpq58nih70pf6hcd4z9cs6w0i9yp-nix-expr-pgo-2.36.0pre/lib:/nix/store/jbyqizw7h2dpglvj2gbkfvlzmc7sp9g9-nix-main-pgo-2.36.0pre/lib:/nix/store/27p70259a9hqzhvi3w9x2r8pm3r38zk9-nix-flake-pgo-2.36.0pre/lib:/nix/store/3aphisj0iivc91n5w8fnpvkgxbr6wjhl-nix-cmd-pgo-2.36.0pre/lib:/nix/store/i77vvcja6q9rpc6r6qavscrmkddqnzhz-mimalloc-3.5.3/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+            "--output",
+            "/tmp/patchelf-installed-fitting-pG1nJHy7/cli.out",
+            "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "trace": {
+          "argv": [
+            "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+            "--run",
+            "/tmp/patchelf-installed-fitting-pG1nJHy7/Fit.lean",
+            "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+            "/tmp/patchelf-installed-fitting-pG1nJHy7/cli.request",
+            "/tmp/patchelf-installed-fitting-pG1nJHy7/cli.out"
+          ],
+          "rc": 0,
+          "stdout": "supported=true bounded=false pools=#[196855] worlds=[65536, 32768, 16384, 8192, 4096] multiple=false\nrole pool 83692+196855 names=10479 pathRows=#[(29, 195403)]\nrole pool 83692+196855 names=10479 pathRows=#[(29, 195403)]\nrole pool 83692+196855 names=10479 pathRows=#[(29, 195403)]\nrole pool 83692+196855 names=10479 pathRows=#[(29, 195403)]\nrole pool 83692+196855 names=10479 pathRows=#[(29, 195403)]\nrole pool 83692+196855 names=10479 pathRows=#[(29, 195403)]\nrole pool 83692+196855 names=10479 pathRows=#[(29, 195403)]\nrole pool 83692+196855 names=10479 pathRows=#[(29, 195403)]\nrole pool 83692+196855 names=10479 pathRows=#[(29, 195403)]\nrole pool 83692+196855 names=10479 pathRows=#[(29, 195403)]\nrole pool 83692+196855 names=2726 pathRows=#[(29, 195403)]\nsource spellingPlan error short spelling requires bounded supported consumers\nshortened=error short spelling requires bounded supported consumers\nordinaryPathOutput=ok cheapCheck=ok\npreferred=ok identicalCheap=true\npublished allRoles=true policies=true reloc=ok objects=true versions=ok\n",
+          "stderr": ""
+        },
+        "source": "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+        "original": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+        "cpp": "095569833aedc36ec7618f3d009738fecb8468355f41574f65086b219ab730a4",
+        "req": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:$ORIGIN/providers:/nix/store/dyyn6c48ypjhas37jxsvsmhfw9cqqiwg-nix-fetchers-pgo-2.36.0pre/lib:/nix/store/5j79y38ngkgx2wxlx5csfv1qd8v930yd-boehm-gc-pgo-8.2.12/lib:/nix/store/23l4bpq58nih70pf6hcd4z9cs6w0i9yp-nix-expr-pgo-2.36.0pre/lib:/nix/store/jbyqizw7h2dpglvj2gbkfvlzmc7sp9g9-nix-main-pgo-2.36.0pre/lib:/nix/store/27p70259a9hqzhvi3w9x2r8pm3r38zk9-nix-flake-pgo-2.36.0pre/lib:/nix/store/3aphisj0iivc91n5w8fnpvkgxbr6wjhl-nix-cmd-pgo-2.36.0pre/lib:/nix/store/i77vvcja6q9rpc6r6qavscrmkddqnzhz-mimalloc-3.5.3/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+        "stages": {
+          "cli.out": "a9ddb97faf0d8dfca585628f57fe3e98627c392089b311e21d73855aec00a3c6",
+          "cli.out.cheap": "a9ddb97faf0d8dfca585628f57fe3e98627c392089b311e21d73855aec00a3c6",
+          "cli.out.preferred": "a9ddb97faf0d8dfca585628f57fe3e98627c392089b311e21d73855aec00a3c6"
+        }
+      },
+      "ordinaryNewTextPosition": 8520659,
+      "sourceLicenseAndCppReadback": {
+        "argv": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+          "--run",
+          "/tmp/patchelf-installed-fitting-pG1nJHy7/SlotSupport.lean",
+          "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+          "/tmp/patchelf-installed-fitting-pG1nJHy7/cli.request",
+          "/tmp/patchelf-installed-nix-ngv32pKq/observations/cli-cpp-fitting/nix"
+        ],
+        "rc": 0,
+        "stdout": "source-only licensed=true words=[(279095, 757)] reads=61117\nreadback on independent C++ output: exactWrites=true outsideFrame=true sameSize=true\nregisteredCheck=ok\n",
+        "stderr": ""
+      }
+    },
+    "lib": {
+      "source": "/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib/libnixstore.so.2.36.0",
+      "sourceSHA": "e27c051675a415c142ea2fe83153350691d41c45a8dd17a8663da5b44341e690",
+      "size": 10939616,
+      "text": "/nix/store/1mnvivn2faj7yk6pff7zw2qagzr7a86m-boost-pgo-1.89.0/lib:/nix/store/r5w60683qmv7p1lzdj6xd9i0lms8b42i-curl-8.22.0/lib:$ORIGIN/providers:/nix/store/5rfadjrak7ii0iv86l443w5r3w8r3zbk-aws-c-auth-1.0.0/lib:/nix/store/z22nj7ihb3ziabqs4asd9qa1whxwnsgr-aws-c-common-1.0.0/lib:/nix/store/ggwniaafi9na0gr9bxfl3m0cyisldw0q-aws-crt-cpp-0.43.6/lib:/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+      "cppOriginalReceipt": "074b77991330ca054a7518ddd4a72f2f4a3ac32c611eb3ae6eea4ddfa5e794d7",
+      "oldTextSize": 588,
+      "oldTextFileOffset": 550824,
+      "newTextSize": 537,
+      "newOnlySlotEqualsCPP": true,
+      "cppSHA": "65c1a17cbd2b32b83dfa6e5f80db8714164cdad1f3020aec2930dae48835dbe0",
+      "ordinarySize": 11354912,
+      "ordinarySHA": "ee577b04e18d0276a440870c61672f72bfde0db36547cf3ff96379edd58b6cf0",
+      "preferredEqualsNative": true,
+      "pureTrace": {
+        "argv": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+          "--run",
+          "/tmp/patchelf-installed-fitting-pG1nJHy7/Pure.lean",
+          "/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib/libnixstore.so.2.36.0",
+          "/tmp/patchelf-installed-fitting-pG1nJHy7/lib.request",
+          "/tmp/patchelf-installed-fitting-pG1nJHy7/lib.pure"
+        ],
+        "rc": 0,
+        "stdout": "parsed path rows=1 full=10939616 body=10939616 replaced=11354912 cache-free=true\n",
+        "stderr": ""
+      },
+      "trace": {
+        "native": {
+          "argv": [
+            "/tmp/patchelf-clear-compound-final-WW5YuJ8U/frozen",
+            "--set-rpath",
+            "/nix/store/1mnvivn2faj7yk6pff7zw2qagzr7a86m-boost-pgo-1.89.0/lib:/nix/store/r5w60683qmv7p1lzdj6xd9i0lms8b42i-curl-8.22.0/lib:$ORIGIN/providers:/nix/store/5rfadjrak7ii0iv86l443w5r3w8r3zbk-aws-c-auth-1.0.0/lib:/nix/store/z22nj7ihb3ziabqs4asd9qa1whxwnsgr-aws-c-common-1.0.0/lib:/nix/store/ggwniaafi9na0gr9bxfl3m0cyisldw0q-aws-crt-cpp-0.43.6/lib:/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+            "--output",
+            "/tmp/patchelf-installed-fitting-pG1nJHy7/lib.out",
+            "/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib/libnixstore.so.2.36.0"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "trace": {
+          "argv": [
+            "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+            "--run",
+            "/tmp/patchelf-installed-fitting-pG1nJHy7/Fit.lean",
+            "/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib/libnixstore.so.2.36.0",
+            "/tmp/patchelf-installed-fitting-pG1nJHy7/lib.request",
+            "/tmp/patchelf-installed-fitting-pG1nJHy7/lib.out"
+          ],
+          "rc": 0,
+          "stdout": "supported=true bounded=false pools=#[406684] worlds=[65536, 32768, 16384, 8192, 4096] multiple=false\nrole pool 145944+406684 names=19108 pathRows=#[(29, 404880)]\nrole pool 145944+406684 names=19108 pathRows=#[(29, 404880)]\nrole pool 145944+406684 names=19108 pathRows=#[(29, 404880)]\nrole pool 145944+406684 names=19108 pathRows=#[(29, 404880)]\nrole pool 145944+406684 names=19108 pathRows=#[(29, 404880)]\nrole pool 145944+406684 names=19108 pathRows=#[(29, 404880)]\nrole pool 145944+406684 names=19108 pathRows=#[(29, 404880)]\nrole pool 145944+406684 names=19108 pathRows=#[(29, 404880)]\nrole pool 145944+406684 names=19108 pathRows=#[(29, 404880)]\nrole pool 145944+406684 names=19108 pathRows=#[(29, 404880)]\nrole pool 145944+406684 names=4563 pathRows=#[(29, 404880)]\nsource spellingPlan error short spelling requires bounded supported consumers\nshortened=error short spelling requires bounded supported consumers\nordinaryPathOutput=ok cheapCheck=ok\npreferred=ok identicalCheap=true\npublished allRoles=true policies=true reloc=ok objects=true versions=ok\n",
+          "stderr": ""
+        },
+        "source": "/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib/libnixstore.so.2.36.0",
+        "original": "e27c051675a415c142ea2fe83153350691d41c45a8dd17a8663da5b44341e690",
+        "cpp": "65c1a17cbd2b32b83dfa6e5f80db8714164cdad1f3020aec2930dae48835dbe0",
+        "req": "/nix/store/1mnvivn2faj7yk6pff7zw2qagzr7a86m-boost-pgo-1.89.0/lib:/nix/store/r5w60683qmv7p1lzdj6xd9i0lms8b42i-curl-8.22.0/lib:$ORIGIN/providers:/nix/store/5rfadjrak7ii0iv86l443w5r3w8r3zbk-aws-c-auth-1.0.0/lib:/nix/store/z22nj7ihb3ziabqs4asd9qa1whxwnsgr-aws-c-common-1.0.0/lib:/nix/store/ggwniaafi9na0gr9bxfl3m0cyisldw0q-aws-crt-cpp-0.43.6/lib:/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+        "stages": {
+          "lib.out": "ee577b04e18d0276a440870c61672f72bfde0db36547cf3ff96379edd58b6cf0",
+          "lib.out.cheap": "ee577b04e18d0276a440870c61672f72bfde0db36547cf3ff96379edd58b6cf0",
+          "lib.out.preferred": "ee577b04e18d0276a440870c61672f72bfde0db36547cf3ff96379edd58b6cf0"
+        }
+      },
+      "ordinaryNewTextPosition": 11351812,
+      "sourceLicenseAndCppReadback": {
+        "argv": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+          "--run",
+          "/tmp/patchelf-installed-fitting-pG1nJHy7/SlotSupport.lean",
+          "/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib/libnixstore.so.2.36.0",
+          "/tmp/patchelf-installed-fitting-pG1nJHy7/lib.request",
+          "/tmp/patchelf-installed-nix-ngv32pKq/observations/lib-cpp-fitting/libnixstore.so.2.36.0"
+        ],
+        "rc": 0,
+        "stdout": "source-only licensed=true words=[(550824, 588)] reads=99672\nreadback on independent C++ output: exactWrites=true outsideFrame=true sameSize=true\nregisteredCheck=ok\n",
+        "stderr": ""
+      }
+    }
+  },
+  "scripts": {
+    "Fit.lean": "baebad1ca07bf2193b461ee94a95592a9130bcb8dce66ef68ecdfbedd39e9792",
+    "SlotSupport.lean": "432eb1cb5e0daa5afee08f23b12f69246ab1d00ee5039d55a8e18010dd073c71",
+    "FastLicense.lean": "fd3d603627796456539a836ff5aaf01f3ccf87a9b97233e2df6784512aa0761a",
+    "Pure.lean": "077e5a0c2982cbf21d87b2a2c8f88f2b289a56ce3814116fe918b706d3418dbb",
+    "go.py": "5d0e77f8d4cebfef555d6569a039febb32fa05c2f24d75fe9a507ed25155e8ee",
+    "pure.py": "5cc92f7c0eaa01a49e13f654eb14f7a1f62fa408bc4e89fcda966565a2e806d4",
+    "support.py": "6eee068c90e621269e588339f4481d8560ebcd8ff219634a493ca8539e907520",
+    "receipt.py": "0de7ec175b31da30046bc51d5026561f6e9d6992792a3d236b548f252cc42a42"
+  }
+}
