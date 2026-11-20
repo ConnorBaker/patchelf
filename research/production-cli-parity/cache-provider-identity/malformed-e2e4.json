@@ -1,0 +1,178 @@
+{
+  "source": "97fd67207c118d037a19972902e63883b153d9136c917c9c0fcf47aa9fcde964",
+  "ordinary_a": "9118550cacfe7123ad0dfba5c80e61efe9abcb8a23c73ee078a056a0c440df20",
+  "requested_runpath": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+  "new_runpath": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B",
+  "first": [
+    8,
+    131072,
+    131092,
+    191
+  ],
+  "second": [
+    12,
+    262144,
+    262164,
+    178
+  ],
+  "changed_runpath_start": 198086,
+  "loader": "de9177a7935109a62b06b68eb678ec949a99065b59033f5a9f2515d3f34cfdd1",
+  "editor": "6bb75cde5fb7d4282ed647260471dbf616df86da2b241d1ed6f63d4af0920a46",
+  "cases": [
+    {
+      "case": "original-order",
+      "input": "9118550cacfe7123ad0dfba5c80e61efe9abcb8a23c73ee078a056a0c440df20",
+      "changed_from_ordinary_a": [],
+      "loader": {
+        "value": 37,
+        "provider": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libmark.so",
+        "hits": [
+          "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libmark.so"
+        ]
+      },
+      "override": {
+        "value": 91,
+        "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libmark.so",
+        "hits": []
+      },
+      "edit_exit": 1,
+      "sentinel": true,
+      "diagnostic": "patchelf: cache invalidation requires a single runtime cache note"
+    },
+    {
+      "case": "matched-invalid-descriptor",
+      "input": "0dac61d7ba76f8c56ef517818f3fa6e52e6eb12ad4bacede4d37157eccd7dbef",
+      "changed_from_ordinary_a": [
+        131282
+      ],
+      "loader": {
+        "value": 37,
+        "provider": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libmark.so",
+        "hits": []
+      },
+      "override": {
+        "value": 91,
+        "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libmark.so",
+        "hits": []
+      },
+      "edit_exit": 1,
+      "sentinel": true,
+      "diagnostic": "patchelf: cache invalidation requires a single runtime cache note"
+    },
+    {
+      "case": "unrelated-valid-header",
+      "input": "005facad79e6457966c56583701e32349a63810229f2b3c1139d9f17363bd61d",
+      "changed_from_ordinary_a": [
+        131080,
+        131081,
+        131082,
+        131083
+      ],
+      "loader": {
+        "value": 91,
+        "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libmark.so",
+        "hits": [
+          "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libmark.so"
+        ]
+      },
+      "override": {
+        "value": 91,
+        "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libmark.so",
+        "hits": []
+      },
+      "edit_exit": 0,
+      "output": "803e3621a0427012ea4724020bd24a41fd24d30c7bb006d81dabf01ce4f80ce0",
+      "edited_loader": {
+        "value": 91,
+        "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libmark.so",
+        "hits": []
+      }
+    },
+    {
+      "case": "unrelated-overrun",
+      "input": "fa42e7064fd241d0448a140d40124753120b2cecef5b296ef280aa5e51efb29d",
+      "changed_from_ordinary_a": [
+        131072,
+        131073,
+        131074,
+        131075,
+        131080,
+        131081,
+        131082,
+        131083
+      ],
+      "loader": {
+        "value": 91,
+        "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libmark.so",
+        "hits": [
+          "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libmark.so"
+        ]
+      },
+      "override": {
+        "value": 91,
+        "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libmark.so",
+        "hits": []
+      },
+      "edit_exit": 1,
+      "sentinel": true,
+      "diagnostic": "patchelf: malformed mapped NOTE extent"
+    },
+    {
+      "case": "matching-fields-overrun",
+      "input": "2447f49c1ce50a1f4a5ca2cfc3939867e6a79edac90dc866bf3b835440a78ef6",
+      "changed_from_ordinary_a": [
+        131072,
+        131073,
+        131074,
+        131075
+      ],
+      "loader": {
+        "value": 91,
+        "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libmark.so",
+        "hits": [
+          "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libmark.so"
+        ]
+      },
+      "override": {
+        "value": 91,
+        "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libmark.so",
+        "hits": []
+      },
+      "edit_exit": 1,
+      "sentinel": true,
+      "diagnostic": "patchelf: malformed mapped NOTE extent"
+    }
+  ],
+  "hidden_single": [
+    {
+      "case": "path",
+      "exit": 0,
+      "loader": {
+        "value": 88,
+        "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so",
+        "hits": []
+      },
+      "output": "5ce8078917a37e0c250508728c46a3034bc5813415d4a0afb8a3d8beb9934915"
+    },
+    {
+      "case": "needed",
+      "exit": 0,
+      "loader": {
+        "value": 37,
+        "provider": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libmark.so",
+        "hits": []
+      },
+      "output": "3167d0b0754cd6a9074084d78be0e503ee8635557047da4627f533290ebfbd9c"
+    },
+    {
+      "case": "both",
+      "exit": 0,
+      "loader": {
+        "value": 91,
+        "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libmark.so",
+        "hits": []
+      },
+      "output": "442f43d80aff71159744efefd1917c944363483e4af62a8a08d2b3298a9713a0"
+    }
+  ]
+}

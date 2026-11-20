@@ -19,3 +19,21 @@ The proposed glibc enumerates mapped program notes, interprets the note descript
 Replay on AArch64 Linux with cc, a writable Nix store and the pinned proposed loader. The script adds two fixture directories to the local store. Supply --candidate and --upstream executables, --loader pointing to the patched ld.so, --libc pointing to its matching libc directory, and --out pointing to a scratch directory. Both independent executions of the sealed assertions produced identical records before source pins were added. The loader differs from an unpatched system glibc. [Loader build inputs](../../denotation/cache/proposed-native-loader/build-inputs.json), [replay](replay.py).
 
 The combined candidate at `62f0da2` fixed provider selection in the renamed single-note case. Changing RUNPATH selected B’s alias (88). Combining that change with dependency replacement selected B’s mark (91). Replacing the dependency while retaining A selected A’s mark (37). Each edit removed the mapped note. On the already contaminated two-note file, three genuinely changed requests refused and preserved an existing destination. An identity request on an already stale input demands a separate repair policy. To exercise the six changed requests, run `corrected.py TOOL FIXTURE LOADER LIBC_DIR` against a fixture directory created by the original replay. [Checked results](corrected-62.json) · [Regression runner](corrected.py)
+
+## Which malformed notes suppress a later valid note?
+
+The two-note source above has cached providers A and B in separate program segments, in that order. To distinguish the later note from ordinary lookup, the replay changes the equal-length RUNPATH from B to A and verifies that both descriptors retain their original bytes. The first note can supply A/mark (37), the second B/mark (91), and ordinary lookup supplies A/mark (37). The returned value, provider path and loader trace jointly identify the selected branch. [Replay](malformed.py), [native observations on combined 3836c527](malformed-combined.json).
+
+| First record | Selected provider | Exact hint hit | Public edit to RUNPATH B |
+|---|---|---|---|
+| Original, valid A | A/37 | A | Refused two cache notes |
+| Original type and name, final descriptor NUL changed to an exclamation mark | A/37 | None | Refused two cache notes |
+| Well-formed unrelated type | B/91 | B | Succeeded, B/91 through ordinary search |
+| Unrelated type, name extent overruns segment | B/91 | B | Refused malformed mapped extent |
+| Original type, name extent overruns segment | B/91 | B | Refused malformed mapped extent |
+
+A malformed descriptor **after owner recognition** disables hints for this lookup. A header whose name escapes the segment breaks that segment's scan before recognition. The loader can still discover the valid B note in the next segment. All five sources selected B/91 with no exact hint hit when B was on the explicit library search path. Each refusal preserved an existing destination sentinel. These runtime cases distinguish the loader's lookup policy from a deliberately narrower editing profile. [Loader patch](https://github.com/NixOS/nixpkgs/blob/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/ldcache.patch), [observations and offsets](malformed-combined.json).
+
+On the original single hidden note, both the host correction e2e4a323 and combined successor 3836c527 accepted all three edits. The loader selected B/alias (88) on a path change, A/mark (37) on a genuine NEEDED replacement, and B/mark (91) on both together. No exact hint hit remained in any of these worlds. The two binaries produced identical accepted outputs and diagnostics throughout the table. [Host correction](malformed-e2e4.json), [combined successor](malformed-combined.json).
+
+To replay, use the uncorrected candidate and pinned upstream with replay.py to generate the two-note fixture and result.json. Run malformed.py with --fixture pointing to that generated cache-worlds directory, --editor pointing to the corrected candidate and the same --loader and --libc as before. Supply a new scratch --out directory. The replay operates only on copies. It checks mapped ELF64LE notes with unique file-backed LOAD mappings, the elected two keys and the listed loader environments.
