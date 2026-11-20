@@ -3,6 +3,7 @@ module
 public import Patchelf.Elf.PoolGrowth
 import Patchelf.Elf.Ops.ReplacePath
 import Patchelf.Elf.ClassPathSlot
+public import Patchelf.Elf.MappedRequirements
 public import Patchelf.Elf.SectionNeeded
 import Std.Data.HashMap.Basic
 
@@ -160,14 +161,28 @@ def checkForeignNames (src dst : ByteArray) (pairs : List StoredNeeded.Names) : 
     unless (← (← ClassView.view dst).stringRoles dst) == expected do
       throw "mapped dependency names differ after replacement"
 
+    MappedRequirements.check src dst pairs
+
+/-- Reopen ordinary linked and mapped consumers after any extra provider-word edits. -/
+def finishForeign (src candidate : ByteArray) (pairs : List StoredNeeded.Names) : Except String ByteArray := do
+  match checkForeignNames src candidate pairs with
+  | .ok () => return candidate
+  | .error reason =>
+    let fixed ← MappedRequirements.repair src candidate pairs
+    if fixed == candidate then throw reason
+    let original ← StoredNeeded.interpret candidate
+    checkObservation true original fixed
+    retainForeignOperands src fixed
+    checkForeignNames src fixed pairs
+    return fixed
+
 /-- A uniquely selected i386 dependency without a stored target can share the
     fitting string writer and its operand-preserving pool placement. -/
 def foreignReplace (src : ByteArray) (pairs : List StoredNeeded.Names) (page : Nat) : Except String ByteArray := do
   let stored := do
     let bytes ← foreignStored src pairs
     retainForeignOperands src bytes
-    checkForeignNames src bytes pairs
-    pure bytes
+    finishForeign src bytes pairs
   match stored with
   | .ok bytes => return bytes
   | .error reason =>
@@ -179,15 +194,14 @@ def foreignReplace (src : ByteArray) (pairs : List StoredNeeded.Names) (page : N
     let out ← ClassView.replaceSlot src name false page (some old)
     checkObservation true (owners.map (StoredNeeded.action pairs), versions) out
     ClassView.retainRuntimeRelocations src out
-    checkForeignNames src out pairs
-    return out
+    finishForeign src out pairs
 
 /-- A stored realization retains priority whenever its elected operands are unchanged. -/
 theorem foreignReplace_stored (h : foreignStored src pairs = .ok out)
     (retained : retainForeignOperands src out = .ok ())
     (names : checkForeignNames src out pairs = .ok ()) :
     foreignReplace src pairs page = .ok out := by
-  simp [foreignReplace,h,retained,names,Bind.bind,Except.bind,pure,Except.pure]
+  simp [foreignReplace,finishForeign,h,retained,names,Bind.bind,Except.bind,pure,Except.pure]
 
 /-- Stored indices are source-qualified. A newly allocating layout must pass the same
     runtime and section interpretation before its bytes may be published. -/
