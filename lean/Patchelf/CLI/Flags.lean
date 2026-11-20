@@ -206,11 +206,15 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
   if a.has "--no-default-lib" then
     let st ← get
     let rows := st.parsed.elf.dynamic.getD #[]
-    let i := rows.findIdx? (·.tag == .flags1)
-    let flags := (i.bind (rows[·]?)).map (·.value) |>.getD 0
-    let requested := DynamicSection.noDefaultLibFlags flags
-    if flags != requested then
-      flagStep (putDynamicRow opts st.bytes st.parsed.elf i ⟨.flags1, requested⟩)
+    if (ClassView.flagPositions rows (·.tag == .flags1)).length > 1 then
+      let out ← IO.ofExcept (ClassView.setNoDefaultLib st.bytes)
+      flagStep (.ok (.bytes out))
+    else
+      let i := rows.findIdx? (·.tag == .flags1)
+      let flags := (i.bind (rows[·]?)).map (·.value) |>.getD 0
+      let requested := DynamicSection.noDefaultLibFlags flags
+      if flags != requested then
+        flagStep (putDynamicRow opts st.bytes st.parsed.elf i ⟨.flags1, requested⟩)
   if a.has "--add-debug-tag" then
     let st ← get
     if !(st.parsed.elf.dynamic.getD #[]).any (·.tag == .debug) then
