@@ -1,0 +1,33 @@
+{
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "original_source": "05a327935057912432532ccff5c06c4689bcccb1",
+  "original_sha256": "4ea4b42ea3080158166f49043f9c70605bfc187e50b45a44fcb8ac425edc5ce7",
+  "corrected_sha256": "549e510779350526c6c93f9efb2f5996ee69239e4b1a6f018ae4a38422c2eb68",
+  "original_incompatible": true,
+  "corrected_compatible": true,
+  "fresh_c_equal_to_compiled_c": true,
+  "externs": {
+    "patchelf_posix_access": {
+      "source": "Patchelf/Elf/ResolutionCacheIO.lean",
+      "source_sha256": "7f9174e9ac02b162810a098be393dd2f368d679ea39e2cdeace4740ad2fbfbfa",
+      "generated_c_sha256": "9d16d1739d1dfbd1137cd9f122a4cc2abf630be67370eba7599715dc57e5e673",
+      "prototype": "lean_object* patchelf_posix_access(lean_object*, uint32_t);",
+      "calls": [
+        "x_5 = patchelf_posix_access(x_1, x_4);",
+        "x_19 = patchelf_posix_access(x_1, x_18);",
+        "x_25 = patchelf_posix_access(x_23, x_24);",
+        "x_18 = patchelf_posix_access(x_16, x_17);"
+      ]
+    },
+    "patchelf_posix_read_elf_header": {
+      "source": "Patchelf/Elf/ShrinkPath.lean",
+      "source_sha256": "32b5cae2084f33cbc91d60fa2031584f5216561394aba3794ea99ddb1f3fde43",
+      "generated_c_sha256": "f2529ebc83a5d673060504156d4e8f55e88dc4fccee37f729908242c0148289c",
+      "prototype": "lean_object* patchelf_posix_read_elf_header(lean_object*, lean_object*);",
+      "calls": [
+        "x_4 = patchelf_posix_read_elf_header(x_1, x_2);",
+        "x_20 = patchelf_posix_read_elf_header(x_19, x_17);"
+      ]
+    }
+  }
+}
