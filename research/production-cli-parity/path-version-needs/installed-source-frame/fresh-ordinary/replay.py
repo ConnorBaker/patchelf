@@ -13,6 +13,7 @@ ap = argparse.ArgumentParser()
 for arg in ('sdk','product','out','cli','lib'):
     ap.add_argument('--'+arg, type=Path, required=True)
 ap.add_argument("--reuse",type=Path,help="Verified previous replay; reuse only transitively identical proof modules")
+ap.add_argument('--normal-step',action='store_true',help='Verify the normal flag-state successor and relocation controls')
 args=ap.parse_args()
 here=Path(__file__).resolve().parent
 repo=Path(subprocess.check_output(['git','-C',here,'rev-parse','--show-toplevel'],text=True).strip())
@@ -58,6 +59,14 @@ for facet in (lib/'Patchelf').rglob('*'):
         dst.parent.mkdir(parents=True,exist_ok=True)
         dst.symlink_to(facet)
 order='Patchelf.Elf.ClassViewFrame Patchelf.Elf.ClassDynamicReadback ProgramBacking AllocationBacking NoteMemoryView ReadWindow Fields HeaderProjection TableProjection MovedPool MovedHeaders SelectedPlacement MovedParse FreshPool FreshTyped MappedWire PlacedMapped PlacedQualify FreshFile Use'.split()
+if args.normal_step:
+    step=here/'normal-step'
+    for dest,source in json.loads((step/'existing-sources.json').read_text()).items():
+        stored_source(build/dest,repo/source)
+    for src in step.glob('*.lean'):
+        stored_source(build/src.name,src)
+    run(['patch','--batch','--forward','-p0','-i',str(step/'source.patch')])
+    order[order.index('FreshFile'):order.index('FreshFile')]=['Relocations','StopStep','FlagPathStep','MovedRelocations']
 authority=run(['git','-C',str(product),'rev-parse','HEAD']).stdout.strip()
 assert authority in ['8d12764b3c2f11716b91f5e4a33b1c18f4c1d934','5ca0542cf06615a42166a5d6e8d94be7c1f3f940']
 import gzip
@@ -131,6 +140,12 @@ for key,original,expected in [('cli',args.cli,'099b6b11e5063e0dedf60106a73ce6267
         else:
             assert proc.returncode==0,(key,kind,proc.stderr)
         results.append([key,kind,expected,sha(request),proc.returncode,proc.stdout,proc.stderr])
+    if args.normal_step:
+        for module,kinds in [('RunRelocations',['request','growing','existing','oldpart']),('RelocDamage',['growing'])]:
+            requests=[here/'requests'/f'{key}.{kind}' for kind in kinds]
+            proc=run(['lean','--run',module+'.lean',str(f),*map(str,requests)])
+            assert len(proc.stdout.splitlines())==len(requests)
+            results.append([key,module,expected,[sha(r) for r in requests],proc.returncode,proc.stdout,proc.stderr])
     assert sha(f)==expected
 summary={}
 for root in ['FreshFile','Use']:
