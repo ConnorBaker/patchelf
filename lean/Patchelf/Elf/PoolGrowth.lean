@@ -131,11 +131,11 @@ def lostMappings (before edited : ElfFile) : Option (Array Bool) :=
         (PoolGrowth.clearProgramTable before old && !PoolGrowth.clearProgramTable edited new))
   if lost.any id then some lost else none
 
-/-- A path edit keeps the runtime's original PLT relocation table. When its
+/-- A path edit keeps the runtime's original relocation table. When its
 unique source section moves, transport the pointer by its displacement in
 that section. Program-only tables keep their original virtual address. -/
 def placedAddress (before after : ElfFile) (r : DynEntry) : DynEntry := Id.run do
-  if r.tag != .jmprel then return syncDtAddrEntry after r
+  if !(r.tag == .jmprel || r.tag == .rela || r.tag == .rel) then return syncDtAddrEntry after r
   let addr := r.value.toNat
   let owners := before.sections.zipIdx.filter fun (s,_) =>
     s.flags &&& ElfFile.SHF_ALLOC != 0 && s.addr.val ≤ addr && addr < s.addr.val+s.encodedSize &&

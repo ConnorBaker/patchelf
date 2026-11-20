@@ -49,34 +49,54 @@ def runtimeStrings (v : View) (bs : ByteArray) : Except String (Array (Nat × By
   let pool ← v.backing bs (← select 5) (← select 10)
   refStrings (pool.bytes bs) rows
 
-/-- A loader's PLT relocation interpretation depends on the encoding and the
-ordered records selected by PT_DYNAMIC, independently of their placement. -/
-def pltRelocations (bs : ByteArray) : Except String (Option (Nat × ByteArray)) := do
-  let v ← view bs
-  let mut result := none
-  for (segment,i) in v.segments.zipIdx do
-    if segment.kind != 2 || segment.file.len == 0 then continue
-    let rows ← v.format.rows bs segment.file
-    if !rows.any (fun (tag,_) => tag == 23) then continue
-    need (result.isNone && v.segments.countP (·.kind == 2) == 1) "ambiguous PLT runtime DYNAMIC"
-    let p := v.format.field bs v.format.program (v.phBase i)
-    need ((← v.backing bs (p .address) segment.file.len) == segment.file)
-      "PLT runtime DYNAMIC mapping differs from its file span"
-    let value := fun (tag : Nat) => do
-      let index ← uniqueIndex rows (fun (k,_) => k == tag) "PLT relocation coordinate"
-      return rows[index]!.2
-    let addr ← value 23 -- DT_JMPREL
-    let size ← value 2  -- DT_PLTRELSZ
-    let kind ← value 20 -- DT_PLTREL
-    need ((kind == 7 || kind == 17) && size % (v.format.word * (if kind == 7 then 3 else 2)) == 0)
-      "invalid PLT relocation encoding or extent"
-    let bytes ← if size == 0 then pure ByteArray.empty else pure ((← v.backing bs addr size).bytes bs)
-    result := some (kind,bytes)
-  return result
+/-- Relocation words are interpreted by the ELF class and byte order. Preserve
+their ordered wire encodings, including site, symbol index, relocation type and
+any explicit addend. Separate roles may legitimately use the same bytes. -/
+structure RelocationTable where
+  role : Nat
+  kind : Nat
+  entrySize : Option Nat
+  relativeCount : Option Nat
+  records : ByteArray
+  deriving BEq
 
-def retainPltRelocations (src dst : ByteArray) : Except String Unit := do
+/-- Elect DYNAMIC through the program's virtual mapping. Its file-offset
+column or an SHT name can designate different bytes. Addresses are resources
+for reading the records, independent of their observable contents. -/
+def runtimeRelocations (bs : ByteArray) : Except String (Format × Array RelocationTable) := do
+  let v ← view bs
+  let f := v.format
+  let mut result := #[]
+  for (seg,i) in v.segments.zipIdx do
+    if seg.kind != 2 || seg.file.len == 0 then continue
+    need (v.segments.countP (·.kind == 2) == 1) "ambiguous runtime DYNAMIC"
+    let p := f.field bs f.program (v.phBase i)
+    let rows ← f.rows bs (← v.backing bs (p .address) seg.file.len)
+    let field := fun tag => do
+      match rows.filter (·.1 == tag) with
+      | #[] => pure none
+      | #[(_,x)] => pure (some x)
+      | _ => throw "ambiguous runtime relocation coordinate"
+    let required := fun tag => do
+      let some x ← field tag | throw "missing runtime relocation coordinate"
+      return x
+    for (tag,lenTag) in [(7,8),(17,18),(23,2)] do
+      let some addr ← field tag | continue
+      let size ← required lenTag
+      let kind ← if tag == 23 then required 20 else pure tag
+      need (kind == 7 || kind == 17) "unknown PLT relocation encoding"
+      let stride := f.word * (if kind == 7 then 3 else 2)
+      let entry ← field (if kind == 7 then 9 else 19)
+      let count ← if tag == 23 then pure none else field (if kind == 7 then 0x6ffffff9 else 0x6ffffffa)
+      need (entry.all (· == stride) && size % stride == 0 && count.all (· ≤ size/stride))
+        "invalid runtime relocation extent"
+      let records ← if size == 0 then pure ByteArray.empty else pure ((← v.backing bs addr size).bytes bs)
+      result := result.push ⟨tag, kind, entry, count, records⟩
+  return (f,result)
+
+def retainRuntimeRelocations (src dst : ByteArray) : Except String Unit := do
   if src == dst then return
-  need ((← pltRelocations src) == (← pltRelocations dst)) "path edit changes runtime PLT relocations"
+  need ((← runtimeRelocations src) == (← runtimeRelocations dst)) "path edit changes runtime relocations"
 
 /-- A pointer-sized loader write needs one complete writable memory owner;
     its destination may be zero-fill storage. -/

@@ -350,7 +350,7 @@ def ProgramEditSource.step (src : ProgramEditSource) (out : ByteArray) (pathEdit
   let requireUsable := pathEdit || poolView src.parsed.elf != poolView target.elf
   let bytes ← (restorePathProgramReadsIn reads target.elf out requireUsable).mapError .opPreconditionFailed
   if pathEdit then
-    (Patchelf.Elf.ClassView.retainPltRelocations src.bytes bytes).mapError .opPreconditionFailed
+    (Patchelf.Elf.ClassView.retainRuntimeRelocations src.bytes bytes).mapError .opPreconditionFailed
   let parsed ← if bytes == out then pure target else (parse bytes).mapError .parseFailed
   let interpreter : Option (ByteArray × Nat) := match setInterp with
     | some path => some (path.toUTF8, src.parsed.elf.phdrs.countP fun (p : Patchelf.Elf.ProgramHeader) => p.type == PhType.PT_INTERP)
