@@ -1,0 +1,86 @@
+{
+  "legacy": {
+    "source": "146ba2d1442bd6fc2f6182b2368ad958592621d3",
+    "binary": "ca34474b5bc005830a940f0a134d581befbb3e4fc772e7c6a1af70361c8401f0",
+    "production_seeds": [
+      "Patchelf.CLI",
+      "Patchelf.Main"
+    ],
+    "owned": 1915,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "research_rebuilt": 46,
+    "research_shared": 12,
+    "gnu_rebuilt": {
+      "equivalence": [
+        "Caller",
+        "Audit"
+      ],
+      "cleanup": []
+    },
+    "gnu_modules": {
+      "equivalence": 4,
+      "cleanup": 18
+    },
+    "gnu_audited": 628
+  },
+  "layout": {
+    "source": "771e69873583564208129d4955daf4215c827483",
+    "binary": "ca34474b5bc005830a940f0a134d581befbb3e4fc772e7c6a1af70361c8401f0",
+    "production_seeds": [
+      "Patchelf.Elf.GrowEOF",
+      "Patchelf.Elf.LayoutEngine"
+    ],
+    "owned": 1913,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "research_rebuilt": 47,
+    "research_shared": 11,
+    "gnu_rebuilt": {
+      "equivalence": [
+        "Caller",
+        "Audit"
+      ],
+      "cleanup": []
+    },
+    "gnu_modules": {
+      "equivalence": 4,
+      "cleanup": 18
+    },
+    "gnu_audited": 628
+  },
+  "encoder": {
+    "source": "f6397988052ef05b5e5611fce0e4010a429f235a",
+    "binary": "ca34474b5bc005830a940f0a134d581befbb3e4fc772e7c6a1af70361c8401f0",
+    "production_seeds": [
+      "Patchelf.Elf.Encoder",
+      "Patchelf.Elf.GrowEOF"
+    ],
+    "owned": 1912,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "research_rebuilt": 47,
+    "research_shared": 11,
+    "gnu_rebuilt": {
+      "equivalence": [
+        "Caller",
+        "Audit"
+      ],
+      "cleanup": []
+    },
+    "gnu_modules": {
+      "equivalence": 4,
+      "cleanup": 18
+    },
+    "gnu_audited": 628
+  }
+}
