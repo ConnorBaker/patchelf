@@ -1,0 +1,86 @@
+{
+  "snapshotAuditTrees": [
+    "f2134dcb36d5adf67c7ae4f9085ecef4f4f4f193",
+    "37990ae1a348dcae329d61e3a1c2ddbec34e9d62"
+  ],
+  "snapshotAudit": "Verified 355 modules, all source hashes and registered imports, 4 historical artifact differences.",
+  "freshSourceReverse": 12,
+  "directChangedModuleBindings": 33,
+  "comparisonRoots": {
+    "ExactCommand": "689dd82ecccc0f66f7c0da9c039a616dbdd460934de2cda469de4857ab6974b1",
+    "SpecializedWitness": "13648c65e16457ca1e9bc2b8e0f5eabb3641fa86ad08212f564332144b7129b9",
+    "OriginalResourceCommand": "68ba65797a47d2021a08a228ceefed8df4fedf7407bf9aca9ba3de57a0b33d5c"
+  },
+  "kerneled": [
+    "ExactCommand",
+    "SpecializedWitness",
+    "OriginalResourceCommand"
+  ],
+  "generatedCsites": {
+    "src-PairPublication": {
+      "Projection_table": 2,
+      "relocationViews": 2
+    },
+    "src-SourceModePair": {
+      "Projection_table": 2,
+      "relocationViews": 0
+    },
+    "generic-PairPublication": {
+      "Projection_table": 2,
+      "relocationViews": 0
+    },
+    "variant-ModePairAt": {
+      "Projection_table": 0,
+      "relocationViews": 0
+    }
+  },
+  "generatedCscope": "All call sites including specialized/generic versions of the declaration, which are alternate entry points. The old mode callback loses one table projection per execution. The old publication loses one relocation reread per successful candidate.",
+  "controls": [
+    {
+      "case": "lib-cached",
+      "outcomes": [
+        "ok",
+        "ok",
+        "actual ok"
+      ]
+    },
+    {
+      "case": "duplicate-equal",
+      "outcomes": [
+        "error: ambiguous runtime relocation coordinate",
+        "error: ambiguous runtime relocation coordinate",
+        "actual error: ambiguous runtime relocation coordinate"
+      ]
+    },
+    {
+      "case": "duplicate-different",
+      "outcomes": [
+        "error: ambiguous runtime relocation coordinate",
+        "error: ambiguous runtime relocation coordinate",
+        "actual error: ambiguous runtime relocation coordinate"
+      ]
+    },
+    {
+      "case": "missing-size",
+      "outcomes": [
+        "error: missing runtime relocation coordinate",
+        "error: missing runtime relocation coordinate",
+        "actual error: missing runtime relocation coordinate"
+      ]
+    },
+    {
+      "case": "unbacked-RELA",
+      "outcomes": [
+        "error: ambiguous or missing LOAD backing",
+        "error: ambiguous or missing LOAD backing",
+        "actual error: ambiguous or missing LOAD backing"
+      ]
+    },
+    {
+      "case": "short-header",
+      "outcomes": [
+        "view error: truncated ELF header"
+      ]
+    }
+  ]
+}

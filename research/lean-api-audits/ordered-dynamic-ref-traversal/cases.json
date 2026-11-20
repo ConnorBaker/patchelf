@@ -1,0 +1,22 @@
+{
+  "controls": [
+    "(Except.ok #[], Except.error \"expected one original path\")",
+    "(Except.ok #[], Except.error \"expected one original path\")",
+    "(Except.ok #[(29, none)], Except.error \"incorrect projected string reference\")",
+    "(Except.error \"invalid retained dynamic string\", Except.error \"expected one original path\")",
+    "(Except.error \"invalid retained dynamic string\", Except.error \"unreadable retained original name\")",
+    "(Except.ok #[(15, some []), (1, some [120]), (1, some [120]), (14, some [255])],  Except.error \"incorrect projected string reference\")",
+    "(Except.ok #[(1, some []), (29, some [120])], Except.ok true)",
+    "(Except.ok #[(15, some [120]), (29, some [120])], Except.error \"expected one original path\")"
+  ],
+  "installed": {
+    "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix": [
+      4905,
+      "31a57d0650c28f3f2ae1c3039a1697981b3fea053b628c8a89ee7abbe2944d3d"
+    ],
+    "/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib/libnixstore.so.2.36.0": [
+      4334,
+      "f7712e88961ae90b212c0cda156e11de532827def30d41e3f3879d933d54f786"
+    ]
+  }
+}

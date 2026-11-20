@@ -1,16 +1,9 @@
 --- PairPublication.lean
 +++ PairPublication.lean
-@@ -1,5 +1,5 @@
- import SinglePassPublication
+@@ -2 +2 @@
 -import PlannedOutput
 +import ModePairAt
- import OriginalNoteResult
- import RelocationOwner
- open Patchelf Patchelf.Elf ClassView StoredNeeded Patchelf.CLI
-@@ -7,13 +7,8 @@
- namespace CacheFitImage
- local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
- 
+@@ -10,7 +10,2 @@
 -def withPair (src : ByteArray) (text dest file : String)
 -    (pair : {pe : ParsedElf} → (q : FullOutput src text.toUTF8 pe dest #[file]) →
 -      Licensed src (q.a.f.plan.words ++ q.b.x.val) [] → (v : View) →
@@ -20,21 +13,9 @@
 -           normalize t.meaning=setMeaning s.meaning text.toUTF8 true ∧ policies t=policies s))) :
 +def qualifyCommand (src : ByteArray) (text dest file : String)
 +    :
-     Except String {out // Publishes text dest file src out ∧ validateBytes out=.ok () ∧
-       NoteResult src out ∧ ∃ s, pathNameSource src=.ok (some s) ∧
-       MappedPathSet.check src s text.toUTF8 true out=.ok out} := do
-@@ -22,7 +17,7 @@
-   let ⟨valid⟩ ← Patchelf.Research.Soname.demand (Licensed src ws []) "incompatible original assignments"
-   let ⟨v,projected⟩ ← marked (ResolutionCache.Projection.table src ws)
-   have root := (ResolutionCache.Projection.view_eq q.b.enough valid).trans projected
+@@ -25 +20 @@
 -  let ⟨s,t,⟨old,opened,meaning,policy⟩⟩ ← pair q valid v projected
 +  let ⟨s,t,⟨old,opened,meaning,policy⟩⟩ ← CacheRoleMode.sourceModePairAt q valid v projected
-   let ⟨ready⟩ ← occurrenceReady s text.toUTF8
-   let some ⟨rt,live⟩ := q.b.rt.attach | throw "missing original runtime cache"
-   let versions ← CacheVersions.certifyWords src ws valid s t
-@@ -40,4 +35,4 @@
-       meaning policy versions (tables.trans final.symm) tables seen (by simpa only [seen,Except.map] using objects)
-     exact ⟨pub.1,by simpa only [emit_join] using q.valid,by simpa only [emit_join] using q.note_result live,s,old,pub.2⟩⟩
- end CacheFitImage
+@@ -43 +38 @@
 -#print axioms CacheFitImage.withPair
 +#print axioms CacheFitImage.qualifyCommand

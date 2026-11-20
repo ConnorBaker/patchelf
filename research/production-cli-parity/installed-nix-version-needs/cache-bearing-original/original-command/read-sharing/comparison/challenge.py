@@ -25,4 +25,12 @@ with tempfile.TemporaryDirectory()as tmp:
   data=bytearray(source);struct.pack_into('<QQ',data,pos,tag,value)
   path=Path(tmp)/key;path.write_bytes(data);paths.append(path)
  short=Path(tmp)/'short-header';short.write_bytes(source[:8]);paths.append(short)
- subprocess.run([args.lean,'--run',str(Path(__file__).resolve().with_name('ReaderControls.lean')),*paths],check=True)
+ run = subprocess.run([args.lean,'--run',str(Path(__file__).resolve().with_name('ReaderControls.lean')),*paths],
+                      check=True, capture_output=True, text=True)
+ expected = ["ok", "error: ambiguous runtime relocation coordinate", "error: ambiguous runtime relocation coordinate",
+             "error: missing runtime relocation coordinate", "error: ambiguous or missing LOAD backing"]
+ actual = [row.split(" | ")[1:] for row in run.stdout.splitlines()]
+ wanted = [[v,v,"actual " + v] for v in expected] + [["view error: truncated ELF header"]]
+ if actual != wanted:
+  raise ValueError(f"unexpected reader control outcomes: {actual}")
+ print(run.stdout, end="")

@@ -16,6 +16,7 @@ for key in ("repo", "sdk", "work"):
 parser.add_argument("--cli", type=Path, help="optional local Lean Cli source checkout")
 parser.add_argument("--jobs", default=2, type=int)
 parser.add_argument("--verify-existing", type=Path, help="source-audit a previously rehydrated prefix without recompilation")
+parser.add_argument("--snapshot-only", action="store_true", help="test recovery using only Git blobs in the checkout's HEAD tree")
 args = parser.parse_args()
 repo, sdk, work = (p.resolve() for p in (args.repo, args.sdk, args.work))
 packet = Path(__file__).resolve().parent.parent
@@ -41,6 +42,11 @@ def check(path, expected):
     if digest(path) != expected:
         raise ValueError(f"unexpected SHA-256 for {path}")
 
+blobs = json.loads(gzip.decompress((packet / "read-sharing/source-blobs.json.gz").read_bytes()))
+tree = None
+if args.snapshot_only:
+    rows = subprocess.check_output(["git", "-C", repo, "ls-tree", "-rz", "HEAD"]).split(b"\0")
+    tree = {row.split(b"\t")[0].split()[2].decode() for row in rows if row}
 with tarfile.open(packet / "read-sharing/unmerged-sources.tar.gz") as detached:
     for name, (ref, path) in routes.items():
         if ref == "packet":
@@ -53,9 +59,11 @@ with tarfile.open(packet / "read-sharing/unmerged-sources.tar.gz") as detached:
                 with urllib.request.urlopen(url, timeout=60) as response:
                     data = response.read()
         else:
-            data = gitfile(ref, path)
-            if data is None:
-                data = gitfile("f2134dcb", path)
+            data = None if args.snapshot_only else gitfile(ref, path)
+            if data is None and (tree is None or blobs[name] in tree):
+                obj = subprocess.run(["git", "-C", repo, "cat-file", "blob", blobs[name]], capture_output=True)
+                if obj.returncode == 0:
+                    data = obj.stdout
             if data is None or hashlib.sha256(data).hexdigest() != records[name]["sourceSha"]:
                 data = detached.extractfile(name + ".lean").read()
         source = src / Path(*name.split(".")).with_suffix(".lean")
@@ -64,7 +72,7 @@ with tarfile.open(packet / "read-sharing/unmerged-sources.tar.gz") as detached:
         check(source, records[name]["sourceSha"])
 
 # Flags uses include_str on a path outside the Lean source directory.
-(work / "version").write_bytes(gitfile("f8fa9433", "version") or gitfile("f2134dcb", "version"))
+(work / "version").write_bytes(gitfile("HEAD", "version") if args.snapshot_only else (gitfile("f8fa9433", "version") or gitfile("HEAD", "version")))
 check(work / "version", "6f15c2bfbd4fb58b7b84f0a8f8036f4d6f3112cd3f0cb759dffe86cdd696b650")
 for path, checksum in {k: h for r in records.values() for k, h in r["sdk"].items()}.items():
     check(sdk / path, checksum)
