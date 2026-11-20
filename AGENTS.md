@@ -4,7 +4,7 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 13:00 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 13:10 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
 
 The ordinary installed Nix SET must account for package references. All ten genuinely new requests on 8d initialize the requested provider, yet eight leave an obsolete store reference that upstream removes. The explicit-retention controls require that reference. Keep this discriminator in the source-qualified placement decision. [Actual native and Nix reference observations](research/production-cli-parity/installed-nix-version-needs/new-spelling/README.md).
 

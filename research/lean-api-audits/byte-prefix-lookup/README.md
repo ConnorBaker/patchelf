@@ -1,0 +1,7 @@
+# Longest-prefix lookup for retained ELF byte names
+
+A byte-oriented prefix tree can represent a short live name and a longer name extending it, including bytes outside UTF-8. The documented operation returns the value of the longest inserted key that prefixes the query. A lookup during protected-name discovery would need that property. On both tested SDKs, insert `[255]` and `[255,2,3]`, then query `[255,2,4]`. The first key prefixes the query. The API returns `none`. Stopping one byte earlier returns the short key, and querying either complete inserted key returns the expected value. [Four executable controls](Lookup.lean) · [Lean 4.29.1](lean-4.29.1-linux_aarch64.log) · [Lean 4.36.0-rc2](lean-4.36.0-rc2-linux_aarch64.log)
+
+In the library implementation, descending into a child saves the current value. On a missing child, the search returns the current node's value and loses the saved ancestor. This distinguishes semantic compatibility from the presence of an apparently suitable API. The result concerns the proposed longest-prefix operation. The ELF caller still needs to establish how matched names protect the corresponding byte positions. [Production SDK implementation](https://github.com/leanprover/lean4/blob/f72c35b3f637c8c6571d353742168ab66cc22c00/src/Lean/Data/PrefixTree.lean#L55-L65) · [Release-candidate implementation](https://github.com/leanprover/lean4/blob/b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a/src/Lean/Data/PrefixTree.lean#L55-L65)
+
+Reproduce with the selected SDK's `bin/lean -DwarningAsError=true --run Lookup.lean`.
