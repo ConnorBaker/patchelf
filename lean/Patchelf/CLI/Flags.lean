@@ -624,8 +624,22 @@ def framedPathFile? (input body : ByteArray) (bodySize : Nat) (e : ElfFile)
   guard (out.extract 0 bodySize == body)
   return out
 
-def ordinaryPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray)
-    (ordinaryPath : Bool := false) : IO ByteArray := do
+/-- A mode-only request can keep the complete input or retag its existing path fields. -/
+def storedMode? (src path : ByteArray) (e : ElfFile) (force : Bool) : Option ByteArray := do
+  guard (!path.isEmpty && !path.data.contains 0)
+  let some roles ← (ClassView.pathNameSource src).toOption | none
+  if let .ok fixed := ClassView.MappedPathSet.check src roles path force src then return fixed
+  guard ((ResolutionCache.cacheOwner src e).toOption == some none &&
+    (roles.view.runtimeCacheNotes src).toOption.any List.isEmpty && (pathProgramReads src e).isEmpty)
+  let fitted : Except String ByteArray := do
+    let .bytes b ← (replaceMultiplePathsBytes {forceRpath := force} src e path).mapError reprStr
+      | throw "missing ordinary byte candidate"
+    return b
+  let out ← (ClassView.MappedPathSet.chooseSet src (some roles) path force fitted).toOption
+  guard ((validateBytes out).isOk)
+  (PathOccurrences.check src roles path force out).toOption
+
+def ordinaryPathInput (a : FlagArgs) (input : ByteArray) : IO ParsedElf := do
   let pe ← IO.ofExcept <| (parse input).mapError fun err =>
     match err with
     | .dynamicMissingNull =>
@@ -636,6 +650,10 @@ def ordinaryPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray)
   IO.ofExcept (commandSectionNames pe.elf)
   if pe.elf.header.objType != 2 && pe.elf.header.objType != 3 then
     throw <| IO.userError "wrong ELF type"
+  return pe
+
+def ordinaryPathBody (a : FlagArgs) (opts : Options) (input : ByteArray)
+    (ordinaryPath : Bool) (pe : ParsedElf) : IO ByteArray := do
   let retained := if a.has "--no-clobber-old-sections" then some [] else none
   let parts := FileTrailer.split input pe.elf
   let (_, result) ← (flagRunActions a opts ordinaryPath).run ⟨ProgramEditSource.ofInput parts.body pe, retained, none⟩
@@ -663,6 +681,21 @@ def ordinaryPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray)
     if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
   return out
 
+def ordinaryPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray)
+    (ordinaryPath : Bool := false) : IO ByteArray := do
+  ordinaryPathBody a opts input ordinaryPath (← ordinaryPathInput a input)
+
+/-- Prefer a checked mode-only edit, then try the ordinary writer with its existing repair. -/
+def preferredPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray) : IO ByteArray := do
+  let pe ← ordinaryPathInput a input
+  let path := (a.pathValue "--set-rpath").getD {}
+  if !opts.debug && !a.has "--no-clobber-old-sections" then
+    if let some out := storedMode? input path pe.elf opts.forceRpath then return out
+  let out ← ordinaryPathBody a opts input true pe
+  match ← IO.ofExcept (ClassView.pathNameSource input) with
+  | some source => IO.ofExcept (PathOccurrences.checkOrRepair input source path opts.forceRpath out)
+  | none => pure out
+
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
   if a.has "--print-rpath" && a.flags.all (fun k =>
@@ -675,11 +708,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
       a.flags.all (fun key => ["--force-rpath","--no-sort","--no-clobber-old-sections"].contains key) &&
       a.values.all (fun (key,_) => ["--set-rpath","--output","--page-size"].contains key) then
     let preferred ← try
-      let out ← ordinaryPathOutput a opts input true
-      let result ← match ← IO.ofExcept (ClassView.pathNameSource input) with
-        | some source => IO.ofExcept (PathOccurrences.checkOrRepair input source ((a.pathValue "--set-rpath").getD {}) opts.forceRpath out)
-        | none => pure out
-      pure (some result)
+      pure (some (← preferredPathOutput a opts input))
     catch _ => pure none
     if let some out := preferred then
       return ← publishPathOrNeeded a opts path input out
