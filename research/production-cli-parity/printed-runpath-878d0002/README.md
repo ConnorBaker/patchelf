@@ -1,0 +1,3 @@
+# Scan-free path-removal suite replay
+
+On frozen `878d0002503631c33106cf6df293d9228bc49815`, the AArch64 host passed 65 of 74 original upstream scripts, with nine skips. The 25 exercised property cases passed. The full local suite passed 78 of 79 cases, including the program-role diagnostics. The linker did not move the version-definition section, so the remaining case skipped. The 13-source mixed query/write comparison, six foreign raw-path probes, native provider readback and public zero/one STRTAB boundary classifications match the preceding selection. [Exact statuses, executable and observations](receipt.json.gz) · [Predecessor comparison](../printed-runpath-a2ff2ebd/README.md)
