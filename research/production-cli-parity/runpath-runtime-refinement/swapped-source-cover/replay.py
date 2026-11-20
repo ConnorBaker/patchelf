@@ -61,7 +61,7 @@ for mode in ('now','lazy'):
         assert all(row[k]==rows[0][k] for k in rows[0] if k!='paths')
         assert row['paths']['ok'][1]==rows[0]['paths']['ok'][1]
     assert rows[0]['paths']==rows[2]['paths'] and rows[1]['paths']['ok'][0]==[[29,list(b'$ORIGIN/lib')]]
-    assert rows[3]['geometry']!=rows[0]['geometry'] and rows[-1]['demand']!=rows[0]['demand']
+    assert rows[3]['geometry']!=rows[0]['geometry'] and rows[3]['demand']!=rows[0]['demand']
     forced=[native(f,lib,True) for f in files];isolated=[native(f,lib,False) for f in files[:3]]
     assert forced==[[22,22],[22,22],[22,22],[11,11],[11,11]]
     assert isolated==[[127,127],[22,22],[127,127]]
