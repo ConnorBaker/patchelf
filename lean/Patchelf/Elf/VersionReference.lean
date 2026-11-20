@@ -19,7 +19,7 @@ structure Request where
     slot overwrites the earlier one. Startup flags remain independently observed by MappedRequirements.meaning. -/
 def slots (requirements : List Requirement) (pairs : List Names) : List (Nat × Request) :=
   requirements.flatMap fun (provider,aux) => aux.map fun (hash,_,other,names) =>
-    (other &&& 0x7fff, ⟨(pairs.reverse.lookup provider).getD provider,names,hash,other &&& 0x8000 != 0⟩)
+    (other &&& 0x7fff, ⟨StoredNeeded.rename pairs provider,names,hash,other &&& 0x8000 != 0⟩)
 
 def request (requirements : List Requirement) (pairs : List Names) (raw : Nat) : Option Request :=
   (slots requirements pairs).reverse.lookup (raw &&& 0x7fff)
@@ -38,29 +38,30 @@ def ordinary (f : Format) (symbols : ByteArray) (ordinal raw : Nat) (allow : Boo
     0/1, defined, non-default visibility, absent/zero-hash slots retain raw bits.
     The import's VERSYM high bit is masked by both i386 relocation consumers;
     request.hidden comes from vna_other, a different field. -/
-def binding (f : Format) (requirements : List Requirement) (pairs : List Names)
-    (symbols : ByteArray) (ordinal raw : Nat) (allow : Bool) : Binding :=
-  let selected := request requirements pairs raw
+def selectedBinding (f : Format) (symbols : ByteArray) (ordinal raw : Nat) (allow : Bool)
+    (selected : Option Request) : Binding :=
   match selected with
   | some r => if ordinary f symbols ordinal raw allow && r.hash != 0 then .imported r else .exact raw selected
   | none => .exact raw none
 
-abbrev Meaning := ByteArray × Array (Option ByteArray) × List Binding
+def binding (f : Format) (requirements : List Requirement) (pairs : List Names)
+    (symbols : ByteArray) (ordinal raw : Nat) (allow : Bool) :=
+  selectedBinding f symbols ordinal raw allow (request requirements pairs raw)
 
-/-- Retain actual selected symbols and their names; resolve each full halfword
-    through its actual requirement role. Own VERDEF disables index quotienting. -/
-def meaning (f : Format) (requirements : List Requirement) (pairs : List Names)
-    (allow : Bool) (t : MappedVersym.Table) : Meaning :=
-  (t.symbols,t.names,(List.range (t.indices.size/2)).map fun i =>
-    binding f requirements pairs t.symbols i (f.read t.indices (i*2) 2) allow)
+/-- Resolve the role's halfwords against one original, last-mapping-first slot table. -/
+def bindings (f : Format) (requirements : List Requirement) (pairs : List Names)
+    (allow : Bool) (t : MappedVersym.Table) : List Binding :=
+  let byIndex := (slots requirements pairs).reverse
+  (List.range (t.indices.size/2)).map fun i =>
+    let raw := f.read t.indices (i*2) 2
+    selectedBinding f t.symbols i raw allow (byIndex.lookup (raw &&& 0x7fff))
 
 /-- The quotient has a concrete lookup witness; equal spelling alone is insufficient. -/
 theorem imported_has_slot (f : Format) (requirements : List Requirement) (pairs : List Names)
     (symbols : ByteArray) (ordinal raw : Nat) (allow : Bool) (r : Request)
     (h : binding f requirements pairs symbols ordinal raw allow = .imported r) :
     request requirements pairs raw = some r ∧ r.hash != 0 := by
-  unfold binding at h
-  dsimp only at h
+  unfold binding selectedBinding at h
   split at h
   · split at h
     · cases h
@@ -74,6 +75,6 @@ theorem binding_imported (f : Format) (reqs : List Requirement) (pairs : List Na
     (selected : request reqs pairs raw = some r)
     (eligible : ordinary f symbols i raw allow = true) (nonzero : r.hash != 0) :
     binding f reqs pairs symbols i raw allow = .imported r := by
-  simp [binding, selected, eligible, nonzero]
+  simp [binding, selectedBinding, selected, eligible, nonzero]
 
 end Patchelf.Elf.VersionReference

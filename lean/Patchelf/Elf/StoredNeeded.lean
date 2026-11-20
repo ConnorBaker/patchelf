@@ -92,9 +92,10 @@ theorem Site.choose_sound {s : Site} {wanted : Names} {i : Nat} (h : s.choose wa
     s.names i = some wanted := of_decide_eq_true (List.find?_some (p := fun n => decide (s.names n = some wanted)) h)
 
 /-- Last option wins, each name is substituted once as read from the source. -/
+def rename (options : List Names) (name : ByteArray) := (options.reverse.lookup name).getD name
+
 def action (options : List Names) (old : Bool × Names) : Bool × Names :=
-  let renamed := fun name => (options.reverse.lookup name).getD name
-  (old.1,renamed old.2.1,renamed old.2.2)
+  (old.1,rename options old.2.1,rename options old.2.2)
 
 /-- A successful query reports the slices that determine its result. -/
 structure Q (α : Type) where

@@ -53,11 +53,6 @@ def roles (v : View) (bs : ByteArray) : Except String (List (List Entry)) := do
 
 def meaning (rs : List (List Entry)) := rs.map (·.map Entry.meaning)
 
-def check (src dst : ByteArray) : Except String Unit := do
-  let before ← roles (← view src) src
-  let after ← roles (← view dst) dst
-  need (meaning before == meaning after) "mapped version definitions changed"
-
 /-- Positive-sized defined symbol payloads are observations independent of their
     symbol rows. Do not repurpose an auxiliary workspace covered by any of them. -/
 def symbolsClear (v : View) (bs : ByteArray) (area : Span) : Bool := Id.run do
@@ -75,15 +70,14 @@ def symbolsClear (v : View) (bs : ByteArray) (area : Span) : Bool := Id.run do
 
 /-- A local replacement auxiliary is a supported repair policy, not mandatory
     ELF placement. All actual readers and caller observations run again afterward. -/
-def repair (src dst : ByteArray) : Except String ByteArray := do
+def repair (before : List (List Entry)) (dst : ByteArray) : Except String ByteArray := do
   let v ← view dst
   let some layers := v.i386Pages dst | throw "VERDEF repair requires i386"
   let origins ← v.i386ProgramRoles dst layers
-  let before ← roles (← view src) src
   let after ← origins.mapM (atRole v dst layers)
   if meaning before == meaning after then return dst
   need (before.length == after.length) "different runtime VERDEF roles"
-  let excluded ← MappedVersym.phaseExclusions v dst layers origins
+  let excluded ← MappedVersym.phaseExclusions v dst layers (← origins.mapM (v.mappedDynamic dst layers))
   let mut writes : Words := []
   for (old,new) in before.zip after do
     need (old.length == new.length) "different runtime VERDEF chain length"
@@ -111,7 +105,7 @@ def repair (src dst : ByteArray) : Except String ByteArray := do
       if !sameData then writes := writes ++ [(auxiliary,data)]
       if !sameOffset then writes := writes ++ [(pointer,offset)]
   let target := emit dst writes
-  check src target
+  need (meaning before == meaning (← roles (← view target) target)) "mapped version definitions changed"
   return target
 
 end Patchelf.Elf.MappedDefinitions

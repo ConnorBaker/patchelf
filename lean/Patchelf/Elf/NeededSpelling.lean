@@ -43,42 +43,17 @@ theorem spellBytes_useful {src : ByteArray} {writes : Words} {reads : List Span}
   exact ⟨by simp [spellBytes,h],fun _ member => emit_read h member,
     fun (_,_) member => emit_word h member⟩
 
-/-- ELF file inspection of a defined, sized STT_OBJECT uses its symbol value
-    within its allocated, file-backed section. Aliases contribute their own
-    intervals even when their symbol names come from an unrelated string pool. -/
-def declaredObjects (v : View) (src : ByteArray) : Except String (List Span) := do
-  let f := v.format
-  let mut reads := []
-  for (tab,i) in v.sections.zipIdx do
-    if tab.kind != 2 && tab.kind != 11 then continue
-    need (tab.file.within src.size && tab.file.len%f.symbol.size == 0 &&
-      f.field src f.sectionTable (v.shBase i) .entrySize == f.symbol.size)
-      "invalid symbol table in dependency spelling"
-    for j in [:tab.file.len/f.symbol.size] do
-      let sym := f.field src f.symbol (tab.file.pos+j*f.symbol.size)
-      let len := sym .fileSize
-      let index := sym .link
-      if sym .info % 16 != 1 || len == 0 || index == 0 then continue
-      need (index != 0xffff) "extended symbol index requires an additional section binding"
-      if index ≥ 0xff00 then continue
-      let some owner := v.sections[index]? | throw "invalid object section index"
-      if owner.kind == 8 || f.field src f.sectionTable (v.shBase index) .flags &&& 2 == 0 then continue
-      let addr := sym .value
-      need (owner.file.within src.size && owner.addr ≤ addr && addr+len ≤ owner.addr+owner.file.len)
-        "object extends beyond its declared section"
-      reads := ⟨owner.file.pos+(addr-owner.addr),len⟩ :: reads
-  return reads
+abbrev declaredObjects := ClassView.declaredObjectFiles
 
 /-- Elect original roles and storage. Both write demands and retained first-NUL
     intervals can be decided before any destination exists. -/
-def spellingMaterials (src old text : ByteArray) : Except String (View × Words × List Span) := do
-  let v ← view src
-  let some layers := v.i386Pages src | throw "mapped spelling requires i386"
+def spellingMaterials (src old text : ByteArray) (source : MappedRequirements.Source) : Except String (Words × List Span) := do
+  let v := source.view
+  let layers := source.layers
   need (!text.data.contains 0 && text.size ≤ old.size && !old.isEmpty) "requested name exceeds source spelling"
-  let _ ← (noRuntimeCache src.size).run src
   let encoded := text.push 0
-  let origins ← v.i386ProgramRoles src layers
-  let reserved ← MappedVersym.phaseExclusions v src layers origins
+  let origins := source.roles.map (·.origin)
+  let reserved ← MappedVersym.phaseExclusions v src layers (source.roles.map (·.dynamic))
   let dyn ← v.section src ".dynamic"
   let some st := v.sections[dyn.link]? | throw "missing linked string table"
   need (dyn.kind == 6 && st.kind == 3 && v.sections.countP (·.kind == 6) == 1) "ambiguous linked DYNAMIC"
@@ -94,28 +69,38 @@ def spellingMaterials (src old text : ByteArray) : Except String (View × Words 
       let page := loadPages 4096 p
       protectedFiles := ⟨page.fileBase,page.fileVA.len⟩ :: protectedFiles
   let definitions ← if v.sections.any (·.kind == 0x6ffffffd) then
-    some <$> v.definitionArea src
+    some <$> v.linkedDefinitionArea src
   else pure none
-  let mut reads ← declaredObjects v src
+  let mut reads := source.objects.filterMap (·.file)
+  let mut objects := source.objects.map (·.memory)
   if let some area := definitions then
     let observed ← area.denote v.format src
     reads := area.table :: reads
     for (off, name) in observed.names do
       reads := ⟨area.strings.pos+off, name.size+1⟩ :: reads
-  for origin in origins do
-    let (active,addr,pool) ← v.mappedStringTable src layers origin
-    need (active.any (·.1 == 0x6ffffff0)) "dependency spelling requires versioned symbol observations"
+  for role in source.roles do
+    let active := role.dynamic.2
+    let (addr,pool) := role.pool
+    let live := role.symbols
+    objects := live.objects.toList.map Prod.fst ++ objects
+    if !live.symbols.isEmpty then
+      let sym ← versionDefinitionTagValue active 6
+      reads := (← v.runtimeOrigin (some layers) src sym live.symbols.size) :: reads
+      for i in [:live.names.size] do
+        let off := v.format.field live.symbols v.format.symbol (i*v.format.symbol.size) .name
+        let len := (live.names[i]?.join.map ByteArray.size).getD 0 + 1
+        reads := (← v.runtimeOrigin (some layers) src (addr+off) len) :: reads
     need (active.all fun (t,_) => [1,2,3,4,5,6,7,8,9,10,11,14,15,17,18,19,20,21,23,24,29,30,35,36,37,
       0x6ffffef5,0x6ffffff0,0x6ffffff9,0x6ffffffa,0x6ffffffb,0x6ffffffe,0x6fffffff].contains t || (verdefTag t && definitions.isSome))
       "unsupported role in dependency spelling"
-    if let some area := definitions then
+    if active.any (fun (t,_) => verdefTag t) then
+      let some area := definitions | throw "missing linked version definitions"
       let ptr ← versionDefinitionTagValue active 0x6ffffffc
       need ((← versionDefinitionTagValue active 0x6ffffffd) == area.count &&
         (← v.runtimeOrigin (some layers) src ptr area.table.len) == area.table &&
         (← v.runtimeOrigin (some layers) src addr pool.size) == area.strings)
         "version-definition spelling origins differ"
-    let req ← MappedRequirements.atRole v src layers origin
-    let providers := req.filterMap fun e => if e.provider == old then some (v.format.read src e.site.word.pos 4) else none
+    let providers := role.requirements.filterMap fun e => if e.provider == old then some (v.format.read src e.site.word.pos 4) else none
     for i in locations active pool ++ providers do
       let va := addr+i
       let area : Span := ⟨va,encoded.size⟩
@@ -131,21 +116,8 @@ def spellingMaterials (src old text : ByteArray) : Except String (View × Words 
         need (span.pos ≥ layer.fileBase &&
           reserved.all (fun r => !(Span.mk (layer.fileVA.pos+span.pos-layer.fileBase) span.len).overlaps r))
           "dependency spelling aliases reserved runtime storage"
-  return (v,writes,reads)
-
-def spellNeeded (src old text : ByteArray) : Except String ByteArray := do
-  let (v,writes,reads) ← spellingMaterials src old text
-  let out ← spellBytes src writes reads
-  let (names,aux) ← interpret src
-  checkObservation true (names.map (action [(old,text)]),aux) out
-  let linked ← v.dynamicStrings src
-  need ((← v.dynamicStrings out) == replacedStrings linked 1 (some old) text) "linked dependency spelling differs"
-  checkForeignNames src out [(old,text)]
-  retainForeignOperands src out
-  let notes ← roleNotes src
-  need (roleNotesCacheFree notes) "cached dependencies require a cache policy"
-  (NoteFrame.byUse notes).check out
-  return out
+  reads := (← mappedObjectReads layers src.size objects (writes.map Prod.fst)) ++ reads
+  return (writes,reads)
 
 /-- Interpret each original dependency before solving for shared physical index words. -/
 def neededFields (f : Format) (base : Nat) (rows : Array (Nat × Nat)) (pool : StringTable)
@@ -155,7 +127,7 @@ def neededFields (f : Format) (base : Nat) (rows : Array (Nat × Nat)) (pool : S
     if tag == 1 then
       let some name := pool.lookup old | throw "invalid dependency index"
       let field ← physical (f.dynamic.locate .value (base+i*f.dynamic.size))
-      choices := choices.push (⟨field,pool,old⟩,(pairs.reverse.lookup name).getD name)
+      choices := choices.push (⟨field,pool,old⟩,StoredNeeded.rename pairs name)
   return choices
 
 structure OccurrenceMaterials where
@@ -165,10 +137,10 @@ structure OccurrenceMaterials where
   allowed : PathIndex → Bool
   frame : List Span
 
-def occurrenceMaterials (src : ByteArray) (pairs : List Names) : Except String OccurrenceMaterials := do
-  let v ← view src
-  let some layers := v.i386Pages src | throw "mapped dependency fields require i386"
-  let origins ← v.i386ProgramRoles src layers
+def occurrenceMaterials (src : ByteArray) (pairs : List Names) (source : MappedRequirements.Source) : Except String OccurrenceMaterials := do
+  let v := source.view
+  let layers := source.layers
+  let origins := source.roles.map (·.origin)
   let (_,notes) ← (noRuntimeCache src.size).run src
   let (((_,canonical),extent),_) ← (StoredNeeded.select src.size).run src
   let dyn ← v.section src ".dynamic"
@@ -182,17 +154,17 @@ def occurrenceMaterials (src : ByteArray) (pairs : List Names) : Except String O
     let old := index v.format (site.word.bytes src)
     for strings in [site.runtime,site.linked] do
       let some name := strings.lookup old | throw "invalid source dependency index"
-      all := all.push (⟨site.word,strings,old⟩,(pairs.reverse.lookup name).getD name)
-  for origin in origins do
-    let (base,rows) ← v.mappedDynamic src layers origin
-    let (_,bytes) ← v.mappedPool src layers rows
+      all := all.push (⟨site.word,strings,old⟩,StoredNeeded.rename pairs name)
+  for role in source.roles do
+    let (base,rows) := role.dynamic
+    let bytes := role.pool.2
     let mapped ← neededFields v.format base rows ⟨bytes⟩
       (fun span => v.runtimeOrigin (some layers) src span.pos span.len) pairs
     all := all ++ mapped
-    for entry in (← MappedRequirements.atRole v src layers origin) do
+    for entry in role.requirements do
       let site := entry.site
       let old := index v.format (site.word.bytes src)
-      all := all.push (⟨site.word,site.runtime,old⟩,(pairs.reverse.lookup entry.provider).getD entry.provider)
+      all := all.push (⟨site.word,site.runtime,old⟩,StoredNeeded.rename pairs entry.provider)
   let (sites,goals) := all.unzip
   let allowed := fun (site : PathIndex) => Id.run do
     if v.dynamicFieldAllowed dyn origins (linked.any (fun x => x.1.field == site.field)) site.field then return true
@@ -203,48 +175,44 @@ def occurrenceMaterials (src : ByteArray) (pairs : List Names) : Except String O
       origins.all (fun p => !site.field.overlaps ⟨p,v.pht.len⟩)
   let (_,operands) ← observeRelocationSites src fun _ _ _ reads => reads
   let frame := (operands.flatten.flatten.filterMap id).toList.map (fun n => (⟨n,1⟩ : Span))
-  return ⟨v.format,sites,goals,allowed,notes ++ frame ++ (← declaredObjects v src)⟩
+  let objects := source.objects.map (·.memory) ++ source.roles.flatMap (fun r => r.symbols.objects.toList.map Prod.fst)
+  let mapped ← mappedObjectReads layers src.size objects (sites.toList.map (·.field))
+  return ⟨v.format,sites,goals,allowed,notes ++ frame ++ source.objects.filterMap (·.file) ++ mapped⟩
 
-def occurrencePlan (src : ByteArray) (pairs : List Names) : Except String Words := do
-  let m ← occurrenceMaterials src pairs
+def occurrencePlan (src : ByteArray) (pairs : List Names) (source : MappedRequirements.Source) : Except String Words := do
+  let m ← occurrenceMaterials src pairs source
   let some (_,words) ← planPathIndices m.format src .empty m.sites m.allowed [] m.frame m.goals |
     throw "no common stored dependency index"
   return words
 
-theorem occurrencePlan_useful (hm : occurrenceMaterials src pairs = .ok m)
+theorem occurrencePlan_useful (hm : occurrenceMaterials src pairs source = .ok m)
     (h : PathIndex.Resources m.format src .empty m.sites m.allowed picked [] m.frame m.goals) :
-    occurrencePlan src pairs = .ok (PathIndex.words m.format picked) := by
+    occurrencePlan src pairs source = .ok (PathIndex.words m.format picked) := by
   simp [occurrencePlan,hm,planPathIndices_useful h,Bind.bind,Except.bind,Pure.pure,Except.pure]
 
-def replaceStoredOccurrences (src : ByteArray) (pairs : List Names) : Except String ByteArray := do
-  let out := emit src (← occurrencePlan src pairs)
-  let (owners,versions) ← interpret src
+def replaceStoredOccurrences (src : ByteArray) (pairs : List Names) (source : MappedRequirements.Source)
+    (original : Observation) : Except String ByteArray := do
+  let out := emit src (← occurrencePlan src pairs source)
+  let (owners,versions) := original
   checkObservation true (owners.map (action pairs),versions) out
-  let result ← finishForeign src out pairs
+  let result ← finishWith src out (some source) pairs
   retainForeignOperands src result
   return result
 
-/-- Existing indexed realizations retain priority; spelling is independently
-    interpreted on the original source, including after an indexed conflict. -/
-def foreignReplaceWithSpelling (src : ByteArray) (pairs : List Names) (page : Nat) : Except String ByteArray := do
-  match foreignReplace src pairs page with
-  | .ok out => return out
-  | .error previous =>
-    if let .ok out := replaceStoredOccurrences src pairs then return out
-    let spelling : Except String ByteArray := do
-      let v ← view src
-      unless v.linuxI386 src do throw previous
-      let (owners,versions) ← StoredNeeded.interpret src
-      let versioned := (← MappedRequirements.roles v src).flatMap (List.map MappedRequirements.Entry.provider)
-      let linked := owners.flatMap fun (entry : StoredNeeded.Value) => [entry.2.1,entry.2.2]
-      let active := effectivePairs pairs ((← originalNeededNames v src) ++ linked ++ versioned)
-      let [(old,text)] := active | throw previous
-      let out ← spellNeeded src old text
-      checkObservation true (owners.map (StoredNeeded.action pairs),versions) out
-      checkForeignNames src out pairs
-      return out
-    match spelling with
-    | .ok out => return out
-    | .error _ => throw previous
+/-- Reuse the same linked and runtime observations for the last spelling alternative. -/
+def foreignReplaceWithSpelling (src : ByteArray) (pairs : List Names) (page : Nat) : Except String ByteArray :=
+  foreignWith src pairs page fun source (owners,versions) => do
+    if let .ok out := replaceStoredOccurrences src pairs source (owners,versions) then return out
+    let versioned := source.roles.flatMap (fun r => r.requirements.map (·.provider))
+    let linked := owners.flatMap fun e => [e.2.1,e.2.2]
+    let [(old,text)] := effectivePairs pairs (source.dependencies ++ linked ++ versioned) |
+      throw "no single dependency spelling"
+    let (writes,reads) ← spellingMaterials src old text source
+    let out ← spellBytes src writes reads
+    checkObservation true (owners.map (action pairs),versions) out
+    MappedRequirements.checkElected (some source) out pairs
+    retainForeignOperands src out
+    need (roleNotesCacheFree (← roleNotes src)) "cached dependencies require a cache policy"
+    return out
 
 end Patchelf.Elf.NeededReplacement

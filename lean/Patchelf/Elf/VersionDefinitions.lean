@@ -64,6 +64,16 @@ structure DefinitionArea where
   table : Span
   strings : Span
 
+/-- The section view independently determines its own linked table and count. -/
+def View.linkedDefinitionArea (v : View) (bs : ByteArray) : Except String DefinitionArea := do
+  let ix ← uniqueIndex v.sections (·.kind == 0x6ffffffd) "GNU version-definition section"
+  let some defs := v.sections[ix]? | throw "missing GNU version definitions"
+  let some pool := v.sections[defs.link]? | throw "missing definition string table"
+  need (pool.kind == 3 && defs.file.within bs.size && pool.file.within bs.size)
+    "invalid linked version-definition storage"
+  let count := v.format.field bs v.format.sectionTable (v.shBase ix) .info
+  return ⟨ix, count, defs.file, pool.file⟩
+
 /-- Elect the runtime DYNAMIC, definition area and string table from the
     actual program headers, corroborating their file spans and numeric SHT link. -/
 def View.definitionArea (v : View) (bs : ByteArray) : Except String DefinitionArea := do

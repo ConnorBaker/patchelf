@@ -2,6 +2,7 @@ module
 
 public import Patchelf.Elf.VersionReference
 public import Patchelf.Elf.MappedDefinitions
+public import Patchelf.Elf.ClassObjects
 
 @[expose] public section
 namespace Patchelf.Elf.MappedRequirements
@@ -39,50 +40,67 @@ def readChain (v : View) (bs : ByteArray) (layers : List LoadPages)
     va := va+next
   throw "unterminated mapped VERNEED chain"
 
-def atRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) :
-    Except String (List Entry) := do
-  let (rows,_,poolBytes) ← v.mappedStringTable bs layers origin
+def atRows (v : View) (bs : ByteArray) (layers : List LoadPages) (rows : Array (Nat × Nat))
+    (pool : ByteArray) : Except String (List Entry) := do
   let tags := rows.filter (·.1 == 0x6ffffffe)
   if tags.isEmpty then return []
   let #[(_,start)] := tags | throw "duplicate runtime VERNEED"
-  readChain v bs layers ⟨poolBytes⟩ start
+  readChain v bs layers ⟨pool⟩ start
 
-def roles (v : View) (bs : ByteArray) : Except String (List (List Entry)) := do
-  let some layers := v.i386Pages bs | return []
-  (← v.i386ProgramRoles bs layers).mapM (atRole v bs layers)
+def atRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) := do
+  let (rows,_,pool) ← v.mappedStringTable bs layers origin
+  atRows v bs layers rows pool
 
 def meaning (roles : List (List Entry)) (pairs : List Names) :=
   roles.map fun entries => entries.map fun e =>
-    ((pairs.reverse.lookup e.provider).getD e.provider, e.requirement)
+    (StoredNeeded.rename pairs e.provider,e.requirement)
 
-/-- Re-elect actual reference halfwords and their GNU request records in each runtime role. -/
-def bindings (v : View) (bs : ByteArray) (versions : List (Option MappedVersym.Table))
-    (requirements : List (List Entry)) (renames : List Names) :
-    Except String (List (Option VersionReference.Meaning)) := do
-  let some layers := v.i386Pages bs | return []
-  let origins ← v.i386ProgramRoles bs layers
-  need (versions.length == origins.length && requirements.length == origins.length)
-    "incomplete versioned runtime role pairing"
-  (origins.zip (versions.zip requirements)).mapM fun (origin,table,reqs) => do
-    let (_,rows) ← v.mappedDynamic bs layers origin
-    let allow := !(rows.any (·.1 == 0x6ffffffc))
-    return table.map (VersionReference.meaning v.format
-      (reqs.map fun e => (e.provider,e.requirement.2)) renames allow)
+structure Role where
+  origin : Nat
+  dynamic : Nat × Array (Nat × Nat)
+  pool : Nat × ByteArray
+  strings : Array (Nat × ByteArray)
+  requirements : List Entry
+  symbols : MappedVersym.Role
+  definitions : List MappedDefinitions.Entry
 
-def check (src dst : ByteArray) (pairs : List Names) : Except String Unit := do
-  MappedDefinitions.check src dst
-  let v ← view src
-  let u ← view dst
-  let before ← roles v src
-  let after ← roles u dst
-  let sourceVersions ← MappedVersym.lookupRoles v src
-  let targetVersions ← MappedVersym.lookupRoles u dst
+def readRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) : Except String Role := do
+  let (dyn,rows) ← v.mappedDynamic bs layers origin
+  let pool ← v.mappedPool bs layers rows
+  return ⟨origin,(dyn,rows),pool,← refStrings pool.2 rows,← atRows v bs layers rows pool.2,
+    ← MappedVersym.observeRows v bs layers dyn rows pool.2, ← MappedDefinitions.atRows v bs layers rows pool.2⟩
 
-  need (sourceVersions.map Prod.fst == targetVersions.map Prod.fst) "runtime symbol lookup routes changed"
-  let oldBindings ← bindings v src (sourceVersions.map Prod.snd) before pairs
-  let newBindings ← bindings u dst (targetVersions.map Prod.snd) after []
-  need (oldBindings == newBindings) "versioned dynamic symbol bindings changed"
-  need (meaning before pairs == meaning after []) "mapped GNU provider or auxiliary requirements differ"
+structure Source where
+  view : View
+  layers : List LoadPages
+  linked : Array (Nat × ByteArray)
+  roles : List Role
+  objects : List ObjectLocation
+  objectData : List ObjectValue
+
+def elect (bs : ByteArray) : Except String (Option Source) := do
+  let v ← view bs
+  let some layers := v.i386Pages bs | return none
+  let objects ← objectLocations v bs
+  return some ⟨v,layers,← v.dynamicStrings bs,← (← v.i386ProgramRoles bs layers).mapM (readRole v bs layers),
+    objects,← objectValues v bs layers objects⟩
+
+def Source.names (s : Source) := s.linked :: s.roles.map (·.strings)
+
+def Source.dependencies (s : Source) :=
+  s.names.flatMap fun rows => rows.toList.filterMap fun (t,n) => if t == 1 then some n else none
+
+def Source.meaning (s : Source) (pairs : List Names) :=
+  (s.objectData,s.names.map (Array.map fun (tag,name) => (tag,if tag == 1 then StoredNeeded.rename pairs name else name)),
+   MappedRequirements.meaning (s.roles.map (·.requirements)) pairs,
+   MappedDefinitions.meaning (s.roles.map (·.definitions)), s.roles.map (·.symbols.exports),
+   s.roles.map fun r => r.symbols.table?.map (VersionReference.bindings s.view.format
+     (r.requirements.map fun e => (e.provider,e.requirement.2)) pairs (!(r.dynamic.2.any (·.1 == 0x6ffffffc)))))
+
+def checkElected (source : Option Source) (dst : ByteArray) (pairs : List Names) : Except String Unit := do
+  let some before := source | return
+  let some after ← elect dst | throw "missing target i386 roles"
+  need (before.meaning pairs == after.meaning []) "mapped dependency or GNU version meaning changed"
 
 def acceptsChain (v : View) (source : ByteArray) (layers : List LoadPages) (pool : ByteArray)
     (expected : List (List (ByteArray × Nat × List Auxiliary))) (pos addr : Nat) :
@@ -114,11 +132,11 @@ def separateChains (v : View) (dst : ByteArray) (layers : List LoadPages)
 
 /-- Complete a candidate by retargeting the individually elected 32-bit
     provider words. Full checked callers reopen every role after the writes. -/
-def repair (src dst : ByteArray) (pairs : List Names) : Except String ByteArray := do
+def repair (src dst : ByteArray) (source : Source) (pairs : List Names) : Except String ByteArray := do
   let v ← view dst
   let some layers := v.i386Pages dst | throw "mapped VERNEED repair requires i386"
   let origins ← v.i386ProgramRoles dst layers
-  let before ← roles (← view src) src
+  let before := source.roles.map (·.requirements)
   let after ← origins.mapM (atRole v dst layers)
   need (before.length == after.length) "different runtime GNU version roles"
   let mut writes : Words := []
@@ -126,19 +144,23 @@ def repair (src dst : ByteArray) (pairs : List Names) : Except String ByteArray 
     need (old.length == new.length) "different runtime VERNEED chain length"
     for (a,b) in old.zip new do
       need (a.requirement == b.requirement) "mapped version auxiliaries changed"
-      let wanted := (pairs.reverse.lookup a.provider).getD a.provider
+      let wanted := StoredNeeded.rename pairs a.provider
       if wanted == b.provider then continue
       let s := b.site.word
       let some code := b.site.choose (wanted,wanted) | throw "replacement unavailable in mapped version pool"
       writes := (s,encode v.format 4 code) :: writes
   let direct := emit dst writes
   let notes ← roleNotes src
-  let allowed := writes.all fun (s,_) => v.exclusive s && !v.ehdr.overlaps s && !v.sht.overlaps s &&
-    !v.pht.overlaps s && origins.all (fun p => !(Span.mk p v.pht.len).overlaps s)
-  let result ← if allowed && (roleNotes direct).toOption == some notes then pure direct
+  let allowed := writes.all fun (s,_) => MappedVersym.pointerAllowed v origins s
+  let observed := do
+    let seen ← view direct
+    let some pages := seen.i386Pages direct | throw "missing i386 object mappings"
+    objectValues seen direct pages (← objectLocations seen direct)
+  let retainsObjects := observed.toOption == some source.objectData
+  let result ← if allowed && retainsObjects && (roleNotes direct).toOption == some notes then pure direct
     else separateChains v dst layers origins before pairs
-  let result ← MappedDefinitions.repair src result
-  if (check src result pairs).isOk then return result
-  MappedVersym.restore src result
+  let result ← MappedDefinitions.repair (source.roles.map (·.definitions)) result
+  if (checkElected (some source) result pairs).isOk then return result
+  MappedVersym.restore (source.roles.map (·.symbols.table?)) result
 
 end Patchelf.Elf.MappedRequirements
