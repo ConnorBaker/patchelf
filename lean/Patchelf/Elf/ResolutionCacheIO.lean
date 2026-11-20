@@ -79,6 +79,7 @@ def build (input : ByteArray) (e : ElfFile) (pageSize : Nat) : IO (Except String
         if note.descriptor.bytes input == desc then return .ok (input, none)
         else return .error stale
       return (reactivate input e idx desc).map (fun out => (out, none))
+        |>.mapError fun why => s!"{stale} ({why})"
     return (construct input e desc pageSize).map (fun output => (output, none))
   catch err => return .error err.toString
 
