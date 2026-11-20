@@ -12,8 +12,10 @@ for arg in ('sdk','product','out'):
     ap.add_argument('--'+arg,type=Path,required=True)
 ap.add_argument('--imports',type=Path,nargs='+',required=True)
 ap.add_argument('--case',nargs=2,action='append',default=[],metavar=('ORIGINAL','REQUEST'))
+ap.add_argument('--packet',type=Path,help='Endpoint packet containing roots.json and imports.json')
 a=ap.parse_args()
-here=Path(__file__).resolve().parent
+here=a.packet.resolve() if a.packet else Path(__file__).resolve().parent
+roots=json.loads((here/'roots.json').read_text()) if a.packet else ['FittingOuter','FittingOrdinary','OrdinaryCases']
 out=a.out.resolve()
 out.mkdir(exist_ok=False)
 sdk=a.sdk.resolve()
@@ -29,7 +31,7 @@ report={'sdk':run(['lean','--version']).stdout.strip(),'product':run(['git','-C'
 assert 'version 4.29.1' in report['sdk']
 assert report['product']=='9e5495de182db9f7df58538016358a496d88cf9d'
 pins=json.loads((here/'imports.json').read_text())
-for name in ['FittingOuter','FittingOrdinary','OrdinaryCases']:
+for name in roots:
     src=out/(name+'.lean')
     shutil.copyfile(here/src.name,src)
     deps={}
@@ -50,6 +52,6 @@ for name in ['FittingOuter','FittingOrdinary','OrdinaryCases']:
         lines=len(src.read_bytes().splitlines()),compiler=compiled.stdout,kernel=checked.stdout+checked.stderr)
 for file,req in a.case:
     original,request=Path(file).resolve(),Path(req).resolve()
-    case=run(['lean','--run','OrdinaryCases.lean',original,request])
+    case=run(['lean','--run',roots[-1]+'.lean',original,request])
     report['cases'].append(dict(input=digest(original),request=digest(request),result=case.stdout))
 (out/'receipt.json').write_text(json.dumps(report,indent=2)+'\n')

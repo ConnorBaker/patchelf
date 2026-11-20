@@ -1,0 +1,13 @@
+# Source-qualified file publication for a fitting 9e SET
+
+For each installed Nix original, the source-only qualifier proves that the ordinary `flagFile` handler writes the designated output path with the exact bytes of one physical slot assignment. The conclusion starts with a successful read of those original bytes. It preserves the actual filesystem operations: the destination is checked, written and made executable when newly created on a non-Windows host. The ordinary warning runs afterward. Write, permission and warning effects retain their usual IO behavior. [Public command equation](FittingPublic.lean)
+
+The emitted file passes the product validator, has the requested mapped path semantics and keeps its policies, version demands and imports, initial objects, implicit relocation observations and bounded OS-specific payloads. The proof reuses source checks for the actual selected writer, mapped roles and version chains. A destination read or successful destination validation is never an input. [Both original source qualifiers](cases.json)
+
+`qualifiedAll` checks the original ELF's validation and encoding conditions, including the original section writes, then uses the source frame to derive the emitted parse and validation. One qualification covers either value of `PATCHELF_DEBUG` and produces the same physical assignment in both cases. The per-debug comparator `qualified` additionally checks the proposed typed model. [Uniform source proof](FittingUniform.lean)
+
+The executable's string slot spans pool offsets 195403 through 196160, inclusive. The library's spans 404880 through 405468. The normal 9e outputs for the respective requests have SHA-256 digests `095569833aedc36ec7618f3d009738fecb8468355f41574f65086b219ab730a4` and `65c1a17cbd2b32b83dfa6e5f80db8714164cdad1f3020aec2930dae48835dbe0`. The generic file equation includes the initial read and the real write; the finite source driver evaluates the certificate on original files. [Control driver](PublicCases.lean)
+
+## Replay
+
+Use the preceding packet's driver with `--packet public-command`, its usual SDK and 9e product arguments, and import directories providing the exact recorded artifacts. Add `--case ORIGINAL REQUEST` per original to run the certificate. The two small extracted modules retain the action-state proof while avoiding the duplicate `sourceRole` declaration present in standalone comparison module `FitElection` and the joint `FitJoin` reader. The replay binds every direct project import and kernel-checks all five local modules. SDK code and inherited research costs fall outside this local count. [Module order](roots.json) · [Artifact bindings](imports.json) · [Compiler and kernel receipt](receipt.json)

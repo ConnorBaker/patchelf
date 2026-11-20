@@ -1,0 +1,69 @@
+{
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "product": "9e5495de182db9f7df58538016358a496d88cf9d",
+  "research": {
+    "FittingResume": {
+      "source": "8d1b96f245bf038d4640f76b49adec940a32c98009323793f17cff92c6e1e317",
+      "olean": "20bb87f639890ed6db6f8f7572ffb80e6bba5232c10836d8a79b24312bb352a1",
+      "imports": {
+        "SonameProjection": "9d9d07596f2481827d69b555e8bc5b8ae5abe9fc272e698f803ea3d36e719650",
+        "PhysicalSlot": "de161565c561d85ead76c8ca303303eb1c2392ee31733c63b1ea0ed7eda8f46b",
+        "FlagPathStep": "ca973daf604b5c31ff18648a4a6ddba5d009e2e5866d80d58cb69bf417a1bec9",
+        "MovedParse": "be38f80e8d45f9f29099f13933b47c92f84dbd434e3188b1e06be55282e2affb"
+      },
+      "lines": 37,
+      "compiler": "'Patchelf.Research.FittingSlot.Accepted.resume' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "kernel": "replaying FittingResume\n"
+    },
+    "FittingAtState": {
+      "source": "44499b47dca15ef71e854fa2c79e19f4f1c3e4d81bdbe98e1da105ec2a5516b8",
+      "olean": "3dad8e592ebec1c5b78b23d376ea9c22088faa8466899bba135c9df866475afa",
+      "imports": {
+        "FittingOuter": "832bd388394e6f9001943580f34d294350d2c3fc6f2e97ac0e57af6f7fc17287",
+        "FittingResume": "20bb87f639890ed6db6f8f7572ffb80e6bba5232c10836d8a79b24312bb352a1",
+        "FittingActionSource": "815caf58b0a6968b9fb5fe4435cebe0b5c0cfdf352b0582aeea1c42cec933ceb"
+      },
+      "lines": 23,
+      "compiler": "'Patchelf.Research.FittingOuter.atState' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "kernel": "replaying FittingAtState\n"
+    },
+    "FittingPublic": {
+      "source": "4cf35385c944d48b0a4dafb886ffa45dddf33aa925233cbbb1f9c7a8933a4afa",
+      "olean": "5db29e4a42f65c187294fd7a686269c88c346856960b5d5b96468c457b77cc60",
+      "imports": {
+        "FittingAtState": "3dad8e592ebec1c5b78b23d376ea9c22088faa8466899bba135c9df866475afa",
+        "FitCheck": "8e68b666ac16e59159d5ef3a4ed37a59b4e969885bae9cbc5d83f7341ccba0a2",
+        "FittingPublish": "f45ddd5de1bffbcc8ed92128fc1c0340f97439fbb5e468e73aabe2f8fbe41347",
+        "PublicationFacts": "cc5f57d1eb6989faed6cd819e00efa9559c34e0b25e5e87337e02d446c21390f",
+        "FittingOS": "6691388c154ffa997ed8619a129ef5b1ce375b9bca625a06ad73c5fd1a3980d6",
+        "FittingOccurrence": "ff5d65ffadb39cae83068cee8970d0cf32af21be5cbc91e224732c4beabb91fa",
+        "ValidSlot": "bde5631ad978ccdbf1b0172347faa3feb56a3e684af781407b5bc1ed99a8f191"
+      },
+      "lines": 70,
+      "compiler": "'Patchelf.Research.FittingCommand.qualified' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "kernel": "replaying FittingPublic\n"
+    },
+    "FittingUniform": {
+      "source": "cd4baed28bbfb2e977e6637bfc0240a953acb81b40bd45d7744025f5e3fc224e",
+      "olean": "3bbdb203f36aafe104500d86fb06851732a8a4408d34c0d1cd06ccc21f6fb151",
+      "imports": {
+        "FittingPublic": "5db29e4a42f65c187294fd7a686269c88c346856960b5d5b96468c457b77cc60",
+        "ParseSlot": "3bce3074670a72dd43cf7bc63a96edcb7ca9b9bce886552111c68046fa685eea"
+      },
+      "lines": 66,
+      "compiler": "'Patchelf.Research.FittingCommand.qualifiedAll' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "kernel": "replaying FittingUniform\n"
+    },
+    "PublicCases": {
+      "source": "178df8241b2eb796fdff430e0fc83b8a01ef315d1a0eaecc523fc089302ad2de",
+      "olean": "4fd0eb9a156fa1d89b60424119d6ce6806822b5a9c61377f46ae6e3b23f7deaa",
+      "imports": {
+        "FittingPublic": "5db29e4a42f65c187294fd7a686269c88c346856960b5d5b96468c457b77cc60"
+      },
+      "lines": 8,
+      "compiler": "",
+      "kernel": "replaying PublicCases\n"
+    }
+  },
+  "cases": []
+}
