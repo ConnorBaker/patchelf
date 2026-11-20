@@ -123,7 +123,7 @@ def Evidence.place (resource : Evidence) (src raw : ByteArray) (force : Bool)
     let .ok previous := ordinary | throw first
     let .ok (some placed) := pathNameSource previous | throw first
     if placed.worlds.map Prod.fst == roles.worlds.map Prod.fst then throw first
-    for (page,_) in roles.worlds do
+    for page in (roles.worlds.map Prod.fst).mergeSort do
       if page > 4096 then
         if let .ok bytes := writer (some page) >>= check src roles raw force then return bytes
     throw first
