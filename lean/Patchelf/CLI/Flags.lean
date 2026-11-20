@@ -99,12 +99,17 @@ def resolutionCachePageSize (opts : Options) (e : ElfFile) : Nat :=
     if [36902, 50, 8, 20, 21, 183, 191, 258].contains e.header.machine then 65536
     else if [2, 43].contains e.header.machine then 8192 else 4096
 
+/-- Upstream prints the named section minus its last byte via printf("%s").
+    This query is meaningful independently of the kernel's PT_INTERP. -/
+def printInterpreterSection (bytes : ByteArray) : IO Unit :=
+  flagLine (InterpSection.visible (bytes.extract 0 (bytes.size - 1)))
+
 def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
   let e := (← get).parsed.elf
   if a.has "--print-interpreter" then
-    let some bytes := e.interp.bind Run.readInterpPath
+    let some bytes := e.interp
       | throw <| IO.userError "cannot find section '.interp'. The input file is most likely statically linked"
-    flagLine bytes
+    printInterpreterSection bytes
   if a.has "--print-os-abi" then IO.println (flagAbiName e.header.ident.osAbi)
   if let some name := a.value "--set-os-abi" then
     let abi ← flagAbi name
@@ -328,7 +333,9 @@ def classFlags (a : FlagArgs) : Bool :=
 def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
   let v ← IO.ofExcept (ClassView.view input)
   let mut out := input
-  if a.has "--print-interpreter" then flagLine (← IO.ofExcept (v.interpreter out))
+  if a.has "--print-interpreter" then
+    let s ← IO.ofExcept (v.section out ".interp")
+    printInterpreterSection (s.file.bytes out)
   if a.has "--print-os-abi" then IO.println (flagAbiName (OsAbi.ofByte out[7]!))
   if let some name := a.value "--set-os-abi" then
     let abi ← flagAbi name
