@@ -1,0 +1,72 @@
+{
+  "editor": "01658aed2b0877ba9d62a23e91e7a640658e6791e0a65ad7f8f37405d2e8d4db",
+  "proof": {
+    "NominalIdentity": [
+      "b0aed7849ba0123f44214a08c8bca956f0b26777d9556d30ff683d8b19ccf0e8",
+      "68248ab7e2b04d32dc30e8647f534f46a821bd18fea8e0836c06c867da4a1712",
+      ""
+    ],
+    "SameSource": [
+      "7c10b6e3a988e07265a19f256a3f4334c0a092acddc240edeed77623b081cd46",
+      "c09b21cf9813765ce3162d67666027b2aba71232ec1623ad97820d29771458a6",
+      ""
+    ],
+    "SameCommand": [
+      "65634d4d0f27f408d5c60e27a32104b3eb11a279022927a2ccd35b919f4ca3a1",
+      "047dc1e048d649e3cccd45134467654eb0f863b220fcca71e20031743064adaf",
+      ""
+    ],
+    "TruePublic": [
+      "1e8a8adb516697701a00cf6fd127fff98c1171d17c0db66ec3d4223434303524",
+      "b8fcebabca6c5e34655ec1622d99cd0b0afa9a4df0d3f79a173fc0c3a6eb1b74",
+      "'OriginalComparison.ForceCLI.identityCommand' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ]
+  },
+  "cases": [
+    {
+      "source": "near-end-frozen.so",
+      "original": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212",
+      "requested": "$ORIGIN/providers",
+      "profile": "identity",
+      "output": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212",
+      "bytes": 196977,
+      "sourceCheck": "(\"/tmp/root-interior-command-WTJ3Ylbx/near-end-frozen.so\", \"admitted\", \"admitted\")"
+    },
+    {
+      "source": "near-end-reference.so",
+      "original": "5dcdc330bf399f0fe36b8076d4843a9563fbda3544c523c30aa89f42b1926f46",
+      "requested": "$ORIGIN/providers",
+      "profile": "mixed",
+      "output": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212",
+      "bytes": 196977,
+      "sourceCheck": "(\"/tmp/root-interior-command-WTJ3Ylbx/near-end-reference.so\",\n \"admitted\",\n \"original linked and mapped path meaning must already satisfy forced RPATH\")"
+    },
+    {
+      "source": "store.so",
+      "original": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+      "requested": "$ORIGIN/providers",
+      "profile": "changed",
+      "output": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+      "bytes": 196977,
+      "sourceCheck": "(\"/tmp/patchelf-capped-version-fa5I89qt/tag-license/store.so\",\n \"original nominal RPATH or ordinary cleanup profile differs\",\n \"original nominal RPATH or ordinary cleanup profile differs\")"
+    },
+    {
+      "source": "cli-cached.forced",
+      "original": "3009e92f15e9c063c85e94f74a9d2eff75d7a96777ade26519786267f5c158e9",
+      "requested": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib:/nix/store/dyyn6c48ypjhas37jxsvsmhfw9cqqiwg-nix-fetchers-pgo-2.36.0pre/lib:/nix/store/5j79y38ngkgx2wxlx5csfv1qd8v930yd-boehm-gc-pgo-8.2.12/lib:/nix/store/23l4bpq58nih70pf6hcd4z9cs6w0i9yp-nix-expr-pgo-2.36.0pre/lib:/nix/store/jbyqizw7h2dpglvj2gbkfvlzmc7sp9g9-nix-main-pgo-2.36.0pre/lib:/nix/store/27p70259a9hqzhvi3w9x2r8pm3r38zk9-nix-flake-pgo-2.36.0pre/lib:/nix/store/3aphisj0iivc91n5w8fnpvkgxbr6wjhl-nix-cmd-pgo-2.36.0pre/lib:/nix/store/i77vvcja6q9rpc6r6qavscrmkddqnzhz-mimalloc-3.5.3/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+      "profile": "identity",
+      "output": "3009e92f15e9c063c85e94f74a9d2eff75d7a96777ade26519786267f5c158e9",
+      "bytes": 8456969,
+      "sourceCheck": "(\"/tmp/patchelf-mode-same-sdyGZGPZ/cli-cached.forced\", \"admitted\", \"admitted\")"
+    },
+    {
+      "source": "lib-cached.forced",
+      "original": "76c83beda0365e939ee2f73b0fb4f4ed250240322f127d777ad252291b75ddc3",
+      "requested": "/nix/store/1mnvivn2faj7yk6pff7zw2qagzr7a86m-boost-pgo-1.89.0/lib:/nix/store/r5w60683qmv7p1lzdj6xd9i0lms8b42i-curl-8.22.0/lib:/nix/store/sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib/lib:/nix/store/5rfadjrak7ii0iv86l443w5r3w8r3zbk-aws-c-auth-1.0.0/lib:/nix/store/z22nj7ihb3ziabqs4asd9qa1whxwnsgr-aws-c-common-1.0.0/lib:/nix/store/ggwniaafi9na0gr9bxfl3m0cyisldw0q-aws-crt-cpp-0.43.6/lib:/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+      "profile": "identity",
+      "output": "76c83beda0365e939ee2f73b0fb4f4ed250240322f127d777ad252291b75ddc3",
+      "bytes": 11122225,
+      "sourceCheck": "(\"/tmp/patchelf-mode-same-sdyGZGPZ/lib-cached.forced\", \"admitted\", \"admitted\")"
+    }
+  ]
+}
