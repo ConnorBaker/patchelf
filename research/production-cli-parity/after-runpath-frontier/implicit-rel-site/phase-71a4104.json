@@ -1,0 +1,159 @@
+{
+  "bitmap": {
+    "cli": "8862094f226da1cf567f1b9aaf2a7adca0b68440354ed37740c26018ba0b6528",
+    "cases": {
+      "base-alias": [
+        {
+          "sha256": "f595ebe0095af5666efd2e08b9b5f45b250edad2156701afd6d9c64bbc5eb5e0",
+          "exit": 35,
+          "packed": "e001000003000000",
+          "path": "xx/aaa"
+        },
+        {
+          "sha256": "633a4ebede42fdf2a024b144bf37990f8dd5d4efaacd1d0a082e66670680ff22",
+          "exit": 35,
+          "packed": "e001000003000000",
+          "path": "xx/bbb"
+        }
+      ],
+      "base-disjoint": [
+        {
+          "sha256": "a8d243439fb060cc1f2ac19a7a5bc6c9e78b171bb766750e1d72b71abca8c855",
+          "exit": 35,
+          "packed": "fc2f000003000000",
+          "path": "xx/aaa"
+        },
+        {
+          "sha256": "a34a8ca019d8c730a13cd077865d9dd3f986691bef08deb9469cd0e317e481e6",
+          "exit": 35,
+          "packed": "fc2f000003000000",
+          "path": "xx/bbb"
+        }
+      ],
+      "spare-alias": [
+        {
+          "sha256": "4879bec9860400e439b18b0f20cd22ce4a5a889d7a481a6b62b865cf02e22486",
+          "exit": 35,
+          "packed": "e801000003000000",
+          "path": "xx/aaa"
+        },
+        {
+          "sha256": "cdb677b87192d4415395e01280d2c26951ca4eef7e469ad3d055242f4ba794cf",
+          "exit": 35,
+          "packed": "e801000003000000",
+          "path": "xx/bbb"
+        }
+      ]
+    }
+  },
+  "literal": {
+    "cli": "8862094f226da1cf567f1b9aaf2a7adca0b68440354ed37740c26018ba0b6528",
+    "cases": {
+      "base-alias": [
+        {
+          "sha256": "9ad62c4165f453e1c9eb55a18aa6f6d4d4a3098b04eb231c0af5860b5e0e423f",
+          "exit": 35,
+          "packed": "e401000001000000",
+          "path": "xx/aaa"
+        },
+        {
+          "sha256": "136514cdca1ed3c518e530049c56bb408f3a9c0e57ec526be61c221093219fa2",
+          "exit": 35,
+          "packed": "e401000001000000",
+          "path": "xx/bbb"
+        }
+      ],
+      "base-disjoint": [
+        {
+          "sha256": "85e1f5db227021cba67a0308cf4b4e4dc3ee5f9cc16c80315b1eb64536cc1e30",
+          "exit": 35,
+          "packed": "0030000001000000",
+          "path": "xx/aaa"
+        },
+        {
+          "sha256": "586156e2d8876fc4f9e99094c05382fef4d8d25883b1b64cfb7e3595851c1b05",
+          "exit": 35,
+          "packed": "0030000001000000",
+          "path": "xx/bbb"
+        }
+      ],
+      "spare-alias": [
+        {
+          "sha256": "0c45f4a130b6447022639372ed93fe237ef0013cd34c8c6722b942236dc2e0ec",
+          "exit": 35,
+          "packed": "ec01000001000000",
+          "path": "xx/aaa"
+        },
+        {
+          "sha256": "ada68d890151cc70a73263a41f6c96da7e96a6d2a52325e0e79af5834887bbfa",
+          "exit": 35,
+          "packed": "ec01000001000000",
+          "path": "xx/bbb"
+        }
+      ]
+    }
+  },
+  "page-rel": {
+    "base-alias": {
+      "source": "500d50e4498151a4a746fd76cfb7f5d3e7ccaf2b88982604628c25e8478247ad",
+      "source_exit": 35,
+      "command": 0,
+      "diagnostic": "",
+      "target": "8a212f324bb9a941852a38381b72cc6223a1e8205946b0349609a4c8731ee2ea",
+      "target_exit": 35,
+      "path": "xx/bbb"
+    },
+    "base-disjoint": {
+      "source": "cb6becd37b60de37d4e6210882f304381b9d8f4c89d61ad381fc97b517180cae",
+      "source_exit": 35,
+      "command": 0,
+      "diagnostic": "",
+      "target": "ac452a872fc67d9b361678813365e4001a0eab959f7bd3471f77788a981a8000",
+      "target_exit": 35,
+      "path": "xx/bbb"
+    },
+    "spare-alias": {
+      "source": "283e0463b0bade54117239f31be3ef608e82328ec1a6be524051f38269e2159f",
+      "source_exit": 35,
+      "command": 0,
+      "diagnostic": "",
+      "target": "748bc9bd08742a34ed74ef1416168569b8f3d9926f0682f55979f3e878493957",
+      "target_exit": 35,
+      "path": "xx/bbb"
+    },
+    "false-negative": {
+      "source": "6e84e8276234cd8190a7777ee179f6f39d9b3fe492aaa9829ae4b8a4f93ba5d1",
+      "source_exit": 35,
+      "command": 0,
+      "diagnostic": "",
+      "target": "38cb25f0e341703dcfd9e74d20664ace58b91ab7f14a9040c0eb158185ff992e",
+      "target_exit": 35,
+      "path": "xx/bbb"
+    },
+    "false-positive": {
+      "source": "a7597097359e65096dbbf78fca8a569f7a427123c15ff970d27566384790f9c5",
+      "source_exit": 35,
+      "command": 1,
+      "diagnostic": "patchelf: runtime program table has conflicting page backing",
+      "sentinel_unchanged": true
+    },
+    "both-live": {
+      "source": "373acdbbb766ffe3473e1d15f6e0871875e87a4257a0da6763233f26217a49ff",
+      "source_exit": 35,
+      "command": 0,
+      "diagnostic": "",
+      "target": "e50d0f2d429daa1b4fa85187f00579d96d69448318b65e1ff652f4128d139d56",
+      "target_exit": 35,
+      "path": "xx/bbb"
+    },
+    "neither": {
+      "source": "b7ac662c68215e8d7684268929a9d1bc58688b2801d16924ce208886773e0868",
+      "source_exit": 35,
+      "command": 0,
+      "diagnostic": "",
+      "target": "30ec09f26f371ea59f135ee507cc052ea6029b4f84ee0e1b13c3be028542d6ff",
+      "target_exit": 35,
+      "path": "xx/bbb"
+    }
+  }
+}
