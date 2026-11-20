@@ -31,13 +31,20 @@ with tempfile.TemporaryDirectory() as tmp:
     root=wd/'sysroot';interp=root/loader.lstrip('/');interp.parent.mkdir(parents=True);shutil.copy2(a.loader,interp)
     component=b'tail-\xfe'; directory=wd/os.fsdecode(component);directory.mkdir()
     provider=directory/'libtest.so';shutil.copy2(a.fixtures/'libtest.so',provider)
-    second=directory/'renamed.so';shutil.copy2(provider,second)
+    for replacement in ('renamed.so','test.so'):
+        shutil.copy2(provider,directory/replacement)
     (wd/'arg').write_bytes(component)
     guest=lambda path:call([a.qemu,'-L',root,path],wd).returncode
     assert guest(src)==127
     rows=[]
     for role,writer in [('parent',a.baseline),('candidate',a.candidate),('upstream',a.upstream)]:
-        for mode,opts in [('literal',[b'--add-rpath',component]),('file',[b'--add-rpath',b'@arg']),('and-needed',[b'--add-rpath',component,b'--replace-needed',b'libtest.so',b'renamed.so'])]:
+        cases = [
+            ('literal', [b'--add-rpath',component], b'libtest.so'),
+            ('file', [b'--add-rpath',b'@arg'], b'libtest.so'),
+            ('and-needed', [b'--add-rpath',component,b'--replace-needed',b'libtest.so',b'renamed.so'], b'renamed.so'),
+            ('stored-and-needed', [b'--add-rpath',component,b'--replace-needed',b'libtest.so',b'test.so'], b'test.so'),
+        ]
+        for mode,opts,wanted in cases:
             out=wd/'out';sentinel=b'unwritten';out.write_bytes(sentinel);out.chmod(0o755)
             edit=call([writer,*opts,b'--output',out,src],wd)
             row={'case':mode,'role':role,'status':edit.returncode}
@@ -49,7 +56,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 deps=call([a.upstream,'--print-needed',out],wd)
                 row.update(output=sha(out.read_bytes()),path=path.stdout.hex(),needed=deps.stdout.hex(),guest=guest(out))
                 assert path.returncode==0 and path.stdout==(b'\xff'+old[1:]+b':'+component+b'\n')
-                assert deps.returncode==0 and deps.stdout==(b'renamed.so\n' if mode=='and-needed' else b'libtest.so\n')
+                assert deps.returncode==0 and deps.stdout==wanted+b'\n'
                 assert row['guest']==42
             assert src.read_bytes()==body
             rows.append(row)
