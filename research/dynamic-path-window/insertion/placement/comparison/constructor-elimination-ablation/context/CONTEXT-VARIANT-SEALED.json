@@ -1,0 +1,209 @@
+{
+  "utc": "2026-11-20T01:42:28.984304+00:00",
+  "status": "matched-context-ablation-negative-concision-result",
+  "base": "2d61b32",
+  "fresh_modules": [
+    "AppendedRemovalContext",
+    "CommonRemovedObservation",
+    "FreshRemovalPlan",
+    "IndependentRemoval",
+    "LeadingRemoval",
+    "PoolRemovalComposition",
+    "RehomeChoice",
+    "RehomeChoiceMain",
+    "RehomeRemovalDispatch",
+    "RehomeRemovalGeometry",
+    "RehomeRemovalOutput",
+    "RehomeSymbolClear",
+    "RemovalPlans",
+    "RemovalSourceFacts",
+    "RunThenRemove",
+    "RunThenRemoveMain",
+    "StableRemoval",
+    "StoredRemovalPlan",
+    "SymbolChoiceSource",
+    "SymbolChoiceStages",
+    "ThreePolicyRemoval",
+    "TightRehome"
+  ],
+  "fresh_owned_std3": 515,
+  "actual_direct_project_bindings_checked": 37,
+  "failed_attempts": [
+    "/tmp/patchelf-carry-context-ht444q06/PoolRemovalComposition-pifjuks6/record.json"
+  ],
+  "unchanged_original_source_useful_theorems_fresh": true,
+  "five_actual_public_compound_cases_same_bytes": true,
+  "cost": {
+    "RunThenRemoveMain": {
+      "before": {
+        "modules": 334,
+        "physical": 29549,
+        "nonblank": 27135
+      },
+      "after": {
+        "modules": 334,
+        "physical": 29572,
+        "nonblank": 27154
+      },
+      "delta": {
+        "modules": 0,
+        "physical": 23,
+        "nonblank": 19
+      }
+    },
+    "RehomeChoiceMain": {
+      "before": {
+        "modules": 315,
+        "physical": 28443,
+        "nonblank": 26108
+      },
+      "after": {
+        "modules": 315,
+        "physical": 28462,
+        "nonblank": 26123
+      },
+      "delta": {
+        "modules": 0,
+        "physical": 19,
+        "nonblank": 15
+      }
+    },
+    "StableRemovalMain": {
+      "before": {
+        "modules": 175,
+        "physical": 19217,
+        "nonblank": 17429
+      },
+      "after": {
+        "modules": 175,
+        "physical": 19228,
+        "nonblank": 17438
+      },
+      "delta": {
+        "modules": 0,
+        "physical": 11,
+        "nonblank": 9
+      }
+    }
+  },
+  "source_artifact_pins": {
+    "RemovalSourceFacts": {
+      "source_sha256": "2ae09a38b996512af6324439b167833ac324f6b0a5f11d75fd25665388327123",
+      "artifact_sha256": "5ae6cb77178b353d1aafbd7b076155117f41928e441b9d1d7f25a995a1a82937",
+      "record_sha256": "a125fd2a1529ae1c7423c9596f3571d1085eec04dd37e71e15c29a67c0107efd"
+    },
+    "SymbolChoiceSource": {
+      "source_sha256": "20db19f19d70a50b9b02fb453949c97dfacf7197131e62b144024cef69176bb6",
+      "artifact_sha256": "9ca86657d166f60e756121a5fd5b8c875ae5c2d1bd0bd8fd06897219a219b2f4",
+      "record_sha256": "d4fed9ac4c217d44f2fc5509f4f1dd64d07946b29876ee7e70ed0d4dcb14f215"
+    },
+    "StableRemoval": {
+      "source_sha256": "d47ee6936c103c7bc50deccb2c0c2c0176d6565aed267e0f49836cf1a69455d0",
+      "artifact_sha256": "0a1425aff1baad1f4eb60b35fe1597f605130c689295530f5036030dbccd8858",
+      "record_sha256": "db08d393ff2f970090c0e6742c70528b4173f554efa898921414f9dc736083df"
+    },
+    "RehomeRemovalGeometry": {
+      "source_sha256": "3c5269ad90fe849b6c3767ffd4c8e1b2ebb63be591e9b0977c1b25be9819562f",
+      "artifact_sha256": "d61c18c70287d14bac158e33f42103482b5488ea4ae81b3e6c7563dc8df45563",
+      "record_sha256": "a711873d7d3fa212cb11aacd649670a962477559007c64bea0ba8f8306076b2c"
+    },
+    "RehomeRemovalOutput": {
+      "source_sha256": "2b107ceeb7e500c4e94bfc08f0893395fc1fe292e2d4b1a33ef9fd82897699e3",
+      "artifact_sha256": "b6a9d9701e7850335ae45ad38b6f735a48735037491479f5e8653314ae69e7d2",
+      "record_sha256": "9be139873d80182d80ee66b960009dabaabd6db35d9d8ccd46265e2b82605452"
+    },
+    "PoolRemovalComposition": {
+      "source_sha256": "9c6ae03454a0b58dbfbd1fda463ee3ab46e46e7747354a534acc648b2bb5f21b",
+      "artifact_sha256": "62767b612330243e322d30fd5dda47df3ff35feab507c23d0596d7f52c30f552",
+      "record_sha256": "870822a9715269ff455707267c1e1126467cee9b46f0f1e7df1b1c41f8fb4c74"
+    },
+    "FreshRemovalPlan": {
+      "source_sha256": "84b2584a98c2551d7e3f7b0f3c17d837840f36c2e6310c067367b79003ec276a",
+      "artifact_sha256": "04eb6ed1d1709020c5b2e58f215e840b7a7bf1d61cb1b01f1bc8947d4c6e191a",
+      "record_sha256": "160337d1883269a537c62211af3abd68890d7ccae2b2ca5494ec2ce692d9c62e"
+    },
+    "RehomeRemovalDispatch": {
+      "source_sha256": "90d5313f9736f19083c5fdd1ff93236e58a478f165b53babf498ca994b5082ec",
+      "artifact_sha256": "4831af697a9a8a5697f6e8430721d6be971f76c5c02751f0bd2aef4a3a976b6b",
+      "record_sha256": "420dc1fb0ff4967d6efe9d45a7aa9be90fdd6db381902f4627f10d5402b70b15"
+    },
+    "RehomeChoiceMain": {
+      "source_sha256": "5cae6e588004aa691cb96d6f3a0f5333a42d40f835eed6c44a4f8ed600efd7d9",
+      "artifact_sha256": "284007bbe83fce7392db8f0235950313533c28b174857222133d33b3b0dbf124",
+      "record_sha256": "e0e67340f89968cd2bd7356f340d636180ff98d6235ce2de3c301f1b71db2157"
+    },
+    "CommonRemovedObservation": {
+      "source_sha256": "0ae7925244a3480827712f2ba04d3e5c624b22b7faee585b199f40c1e34df0f9",
+      "artifact_sha256": "9289e8e9454dd0e05b1434bed51cccefa6a77e96cc1806acbe0bdd6d7aa88874",
+      "record_sha256": "beec9209e9efdfaf3aca9d4ec7f46964a52fbfdbdce2db0647c1ca400f1fbfdb"
+    },
+    "TightRehome": {
+      "source_sha256": "337ac64aa37737f98b123e760e90199f01eb5a6d892d64fccfe315d9dc7ac720",
+      "artifact_sha256": "8fb209dd8f374898d08cd50d3db05cff3e17dec46cb09c6203aee886c18ca2ab",
+      "record_sha256": "e472a91f1d90f3f0cd88358f4a4eceb0a79b9b3b8b9684688fe1f7423459478f"
+    },
+    "RehomeSymbolClear": {
+      "source_sha256": "0c13ae02e2ad9cd377dcb75d3342a46bf2ff2bf14d845fcad6ebcbf9ef12a806",
+      "artifact_sha256": "70b21666d86e11a86e07322a2f9d10de5556e01c28dc3feaccaafdf0afba4922",
+      "record_sha256": "f8af0c7d10babe412dd7b7c57d8487c6db378771a36a7460b48b5782bc6dacdd"
+    },
+    "ThreePolicyRemoval": {
+      "source_sha256": "804a4a6fc8c2ac8b5455a8f55d39cf496db9520957dae64c23a3e508a32b4f6e",
+      "artifact_sha256": "afe504a2f9fba6b534113ecd055bad7dea41efedc1181d91a7b90cc1d880b11e",
+      "record_sha256": "f10a323631d3895f8fd9573d15a27c90351574b440e5e8b0e504fa84f83dac20"
+    },
+    "SymbolChoiceStages": {
+      "source_sha256": "9c8473ab46bdfe0eecaa03fa09845770697c98c9ae1ad02a1be3d7760042b4f8",
+      "artifact_sha256": "810005bf2ac0b1d2da20e349b2f75d201a9f3d362ae8d0f6fb28456eec3ae891",
+      "record_sha256": "00222ed8080f9294b775519d46b15576727e72f3c2e335826e3409607c360c5f"
+    },
+    "IndependentRemoval": {
+      "source_sha256": "91704bf75ce76a64c74fe0b377bb0e407eabdd65fe5cc57307f1b75b50e1a810",
+      "artifact_sha256": "12dffe1f6bff49d4aee0ff74c037f801c52d29a3fe5104910cf7ff3504fddd32",
+      "record_sha256": "74c213a794aef615fcfeb71bd9685645b11b8d7cec661d8ceb757c32fad65931"
+    },
+    "AppendedRemovalContext": {
+      "source_sha256": "227b6ae87fa71d3f955ddc3f628aede1f7b8ff45f013fe7cacf4181f3a59b067",
+      "artifact_sha256": "484197629022e202158ed0d88914233914a8a36827213f64b2ad84699495add8",
+      "record_sha256": "419e979f5fb254303c4d01453c482ea1bd9d92db25e2710e5cddc7f0c705c7e4"
+    },
+    "RemovalPlans": {
+      "source_sha256": "e54b7ae5ff194b0c39f06b40436094dabef093af6c6e4e70a1ede46c039042c6",
+      "artifact_sha256": "1b3c440d20db0f230fd63825de9ad4a544ee6f868588ddd9d1e788ae021282fc",
+      "record_sha256": "18396a39ff2d9b5e3dc851d8d740b8cb6c29670828f1026b13897b97b1ea7353"
+    },
+    "RehomeChoice": {
+      "source_sha256": "6150db525771274a8feb53e76210b1af43c68d879c2615ab66e8cbf6488aef68",
+      "artifact_sha256": "e6e220c3d82f5e5d6b7068b0d35d1d89d017d46db24b31b668581f3a43c1222b",
+      "record_sha256": "5e99ccb35a94a1649c957a06f2a11f1a4d45c8d402c33d3fd6cc90591ec3c188"
+    },
+    "RunThenRemove": {
+      "source_sha256": "69fca469e7e0c9e1745d59d8bc6598872ca8ad16529d13448c0481d44c34ed57",
+      "artifact_sha256": "6db782701e3825302cddfd9e40c6eb5ad83d1b9769aad5efb53b33f98be25ee0",
+      "record_sha256": "13d5f72e2ee6600abec060ced6ae4e4ec0f41cd3225e0d74be4170a559344e7c"
+    },
+    "StoredRemovalPlan": {
+      "source_sha256": "0ab71fb4daea34e701c8cc63c9fddbda92b64c52bf6e6d96f128a51320525adc",
+      "artifact_sha256": "35d6516de7655e0618e0e0501ac4459662f6146d327bee4d4a2ec13774ad0619",
+      "record_sha256": "aa706eed4c92f7b34355e406a65b66d49771c12a06686a4d2cc14d231ec4f151"
+    },
+    "RunThenRemoveMain": {
+      "source_sha256": "d9c9a0ad744b6b665bc068e3b6e4e4112d7803d510829edd3a070efc82534104",
+      "artifact_sha256": "3605da95b4cdec92b59984c43aa05da5f60b445c537695f397e6960e406ecf60",
+      "record_sha256": "055d7d2943a4d64d9d38cde566d7ce601116abe26a1155ce01d0d7013470f796"
+    },
+    "LeadingRemoval": {
+      "source_sha256": "ddc4b4a4b2433f5d6424b303565a075eb39d6b89359d9d43789c16aa326dec32",
+      "artifact_sha256": "4a5032df52672635908e67b37d74fada10cd3bc8c2cc120a4d103d5466867b18",
+      "record_sha256": "b1e312d8eb0957dd51abdfe13905c29b9e5e272ec57252427949ef2f1ea13888"
+    }
+  },
+  "files": {
+    "COMPARISON.md": "751d5afcc28be085ea2d4b699f68b75fe745f0655d510a3f0d9065e1eb989ae1",
+    "runtime-report.json": "19cef686f34b6a74c6716219d3f4385ca07f7c7c51ecb2d41e2da82c77fcf8eb",
+    "compiler-cones/result.json": "0e6cf6d758913f280ed6e81775e94bd16953e8d6f2f2dd55fb2406fafbb4dc5c",
+    "changed-files.json": "f69fcbde243b456aeb8eb7dcff0f72439ffe5608ffa0a5dd4e4f552477e3b1fa",
+    "matched-costs.json": "95b935ad847b6217a9f15190f7458a704bf8f650d6257bf50a9718214b26c58a"
+  },
+  "scope": "No global concision or architecture promotion. Smaller traced/semantic-readback end-to-end pilot is a next prerequisite, not achieved here."
+}

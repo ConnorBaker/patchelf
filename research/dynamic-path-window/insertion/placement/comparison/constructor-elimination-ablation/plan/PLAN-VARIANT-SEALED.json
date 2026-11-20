@@ -1,0 +1,136 @@
+{
+  "utc": "2026-11-20T01:33:46.935659+00:00",
+  "status": "bounded-dependent-Plan-ablation-pass-not-selected",
+  "base": "2d61b32",
+  "isolated_worktree": "/tmp/patchelf-carry-removal-5fh0qof4/repo",
+  "fresh_modules": [
+    "AppendedRemovalContext",
+    "FreshRemovalPlan",
+    "PoolRemovalComposition",
+    "RehomeChoice",
+    "RehomeChoiceMain",
+    "RehomeRemovalDispatch",
+    "RehomeRemovalGeometry",
+    "RehomeRemovalOutput",
+    "RunThenRemove",
+    "RunThenRemoveMain",
+    "StoredRemovalPlan",
+    "SymbolChoiceStages",
+    "SymbolRunpathMain",
+    "ThreePolicyAdmission",
+    "ThreePolicyCompositionMain",
+    "ThreePolicyRemoval",
+    "TightRehome"
+  ],
+  "fresh_owned_std3": 276,
+  "actual_direct_project_bindings_checked": 25,
+  "full_compiler_costs": {
+    "RunThenRemoveMain": {
+      "before": {
+        "modules": 334,
+        "physical": 29549,
+        "nonblank": 27135
+      },
+      "after": {
+        "modules": 334,
+        "physical": 29513,
+        "nonblank": 27100
+      },
+      "delta": {
+        "modules": 0,
+        "physical": -36,
+        "nonblank": -35
+      }
+    },
+    "RehomeChoiceMain": {
+      "before": {
+        "modules": 315,
+        "physical": 28443,
+        "nonblank": 26108
+      },
+      "after": {
+        "modules": 326,
+        "physical": 29154,
+        "nonblank": 26766
+      },
+      "delta": {
+        "modules": 11,
+        "physical": 711,
+        "nonblank": 658
+      }
+    },
+    "StableRemovalMain": {
+      "before": {
+        "modules": 175,
+        "physical": 19217,
+        "nonblank": 17429
+      },
+      "after": {
+        "modules": 175,
+        "physical": 19217,
+        "nonblank": 17429
+      },
+      "delta": {
+        "modules": 0,
+        "physical": 0,
+        "nonblank": 0
+      }
+    }
+  },
+  "runtime_cases": 5,
+  "runtime_same_intermediate_and_final": true,
+  "no_new_source_checker": true,
+  "proof_movement": "Stored/Fresh/Context plan proofs retained; Plan imported by setter result. Eliminated retrospective branch inversion, not resource/reader proof obligations.",
+  "source_pins": {
+    "RunThenRemove": "69fca469e7e0c9e1745d59d8bc6598872ca8ad16529d13448c0481d44c34ed57",
+    "ThreePolicyAdmission": "f82a27081d1df0bff2b835216a170e219e328a6a3d6a68409d288b9bd3a38324",
+    "RehomeChoiceMain": "5cae6e588004aa691cb96d6f3a0f5333a42d40f835eed6c44a4f8ed600efd7d9",
+    "SymbolRunpathMain": "c762b3cfb4be12797d3db76aa546516495dce75ec370b75932a0ae391c5879bc",
+    "RehomeRemovalGeometry": "3c5269ad90fe849b6c3767ffd4c8e1b2ebb63be591e9b0977c1b25be9819562f",
+    "ThreePolicyCompositionMain": "590aaf6ffa3873725fed3f0068a8aebbcc96d81f2128d3a7b78c679badce1e39",
+    "ThreePolicyRemoval": "804a4a6fc8c2ac8b5455a8f55d39cf496db9520957dae64c23a3e508a32b4f6e",
+    "AppendedRemovalContext": "db12ac5fd574c0420328280d99a1640ee317d227403f9e0e322a094b0bc308ee",
+    "PoolRemovalComposition": "7556749998d95fe66714c593666e1d2e82f0c3a31d6c3f05b3cee454b7ed4b1d",
+    "StoredRemovalPlan": "3c49434dcadc75af229cf0e4088e9c139ee5be367bb293ca4d204175a788c243",
+    "RehomeRemovalDispatch": "90d5313f9736f19083c5fdd1ff93236e58a478f165b53babf498ca994b5082ec",
+    "SymbolChoiceStages": "7305c585fd947f0bbcbe965e50bc4df220f1b7acc2c3005b6cdeb019910cbd20",
+    "FreshRemovalPlan": "e0878e8249909ed6dd64d4e490ff1bdfbfd6c8fcf547d8140f44e4058e090ca4",
+    "TightRehome": "337ac64aa37737f98b123e760e90199f01eb5a6d892d64fccfe315d9dc7ac720",
+    "RehomeChoice": "6150db525771274a8feb53e76210b1af43c68d879c2615ab66e8cbf6488aef68",
+    "RehomeRemovalOutput": "2b107ceeb7e500c4e94bfc08f0893395fc1fe292e2d4b1a33ef9fd82897699e3",
+    "RunThenRemoveMain": "d9c9a0ad744b6b665bc068e3b6e4e4112d7803d510829edd3a070efc82534104"
+  },
+  "artifacts": {
+    "RunThenRemove": "6db782701e3825302cddfd9e40c6eb5ad83d1b9769aad5efb53b33f98be25ee0",
+    "ThreePolicyAdmission": "492cba98675d6b3a39428858f78b878ac763dfe6994f7383d345a9a54404a66d",
+    "RehomeChoiceMain": "284007bbe83fce7392db8f0235950313533c28b174857222133d33b3b0dbf124",
+    "SymbolRunpathMain": "f17415187f3174a44487a4d6602d5c7566c5e0bc3aee0bcf5a96554772b8a148",
+    "RehomeRemovalGeometry": "d61c18c70287d14bac158e33f42103482b5488ea4ae81b3e6c7563dc8df45563",
+    "ThreePolicyCompositionMain": "bfa7ddaee1680bdb7374989eb1f275558d937fe551ed817c0a93e9a8d576fd53",
+    "ThreePolicyRemoval": "afe504a2f9fba6b534113ecd055bad7dea41efedc1181d91a7b90cc1d880b11e",
+    "AppendedRemovalContext": "90425df96b750e617c25014c03089182bb7d3cb2f586ef919f226a6ca630768f",
+    "PoolRemovalComposition": "9d87b2f33ea73f1adcd89ea3d515548ddf8cfc9696acf1a09fe33a57765e5f96",
+    "StoredRemovalPlan": "fad04aa0add0879fe4cfb3e47dd0e528196057be4f80202f61f3d1d0d1304ae9",
+    "RehomeRemovalDispatch": "4831af697a9a8a5697f6e8430721d6be971f76c5c02751f0bd2aef4a3a976b6b",
+    "SymbolChoiceStages": "6a704a8a78df38141a4bab213417bb9825b39ae05ee9f317edc207787a3b6178",
+    "FreshRemovalPlan": "44eb072b7bd67943ab4d78d7fa977592ce603c78d6af7bb5095a4b402c3070c5",
+    "TightRehome": "8fb209dd8f374898d08cd50d3db05cff3e17dec46cb09c6203aee886c18ca2ab",
+    "RehomeChoice": "6a8bba2b606d5621289ee8964b43847cbcd120c7ef40905d255ebc8f60e96bd5",
+    "RehomeRemovalOutput": "b6a9d9701e7850335ae45ad38b6f735a48735037491479f5e8653314ae69e7d2",
+    "RunThenRemoveMain": "3605da95b4cdec92b59984c43aa05da5f60b445c537695f397e6960e406ecf60"
+  },
+  "files": {
+    "changed-files.json": "e30ec5a3fdcb1a6346d0c415d718b9cb9cb673bae5209414b0073365bec6cc7a",
+    "matched-costs.json": "6dd71cf503d94c1ae87f1df13c0bc1bd9d867ad5898ebcb712335d2d300c96da",
+    "runtime-report.json": "e9076fd5bf9b8b653b02c15fe0a4b56cf311c29e7c53f4d7401edce9aee06bec",
+    "compiler-cones-v2/result.json": "3040d3c7cea012b635f9d4068311720f8a697c5fbfb332ac136cae1c9ab01626",
+    "source-catalogue.json": "968b8ff4fc5bad65210ccaeda88d8e581d9a6386863bcae0f844c3437afdbb27",
+    "pruned-reverse-clients.json": "29e01a34b83e202180f73a7f1cb6b1fa59d5fab5db511b9f1d6ebe526f491de2"
+  },
+  "limitations": [
+    "Actual source-qualified full composition theorem rebuilt unchanged; no new validity or observation promises.",
+    "Only five positive executions; original source/refusal equations are not universally proved equivalent.",
+    "Failed first compiler census preserved; corrected census includes exact Mathlib paths.",
+    "No C/native ELF execution or production changes."
+  ]
+}
