@@ -129,16 +129,16 @@ where go : List String → FlagArgs → Nat → IO FlagCommand
       match rest with
       | [] => throw <| IO.userError "missing argument"
       | v :: tail =>
-        if arg == "--set-rpath" || arg == "--add-rpath" || arg == "--set-soname" || arg == "--add-needed" || arg == "--remove-needed" then
+        let key := if arg == "--interpreter" then "--set-interpreter" else arg
+        if key == "--set-interpreter" || arg == "--set-rpath" || arg == "--add-rpath" || arg == "--set-soname" || arg == "--add-needed" || arg == "--remove-needed" then
           let bytes ← resolvePathValue v (index + 1) process
-          go tail { a with values := (arg, .inr bytes) :: a.values } (index + 2)
+          go tail { a with values := (key, .inr bytes) :: a.values } (index + 2)
         else if arg == "--rename-dynamic-symbols" then
           let renames ← readMap v a.renames
           go tail { a with renames, flags := arg :: a.flags } (index + 2)
         else
           let value ← if arg == "--allowed-rpath-prefixes" then pure v
             else if arg == "--page-size" then pageSizeArg v else resolveValue v
-          let key := if arg == "--interpreter" then "--set-interpreter" else arg
           go tail { a with values := (key, .inl value) :: a.values } (index + 2)
     else
       go rest { a with files := a.files.push arg } (index + 1)

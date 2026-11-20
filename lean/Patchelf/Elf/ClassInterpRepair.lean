@@ -18,7 +18,8 @@ def View.rebindInterpreter? (v : View) (source path : ByteArray) :
   let #[(p, pi)] := v.segments.zipIdx.filter (fun (p, _) => p.kind == 3) | return none
   if s.file.pos < p.file.pos || p.file.pos + p.file.len < s.file.pos + s.file.len ||
       s.kind != 1 || path.isEmpty || path.size ≥ s.file.len then return none
-  if path.data.contains 0 then throw "interpreter contains an interior NUL"
+  if p.file == s.file && path.size + 1 == s.file.len then
+    if let .ok out := v.setInterpreter source path then return some out
   let f := v.format
   let pb := v.pht.pos + pi * f.program.size
   let sb := v.sht.pos + si * f.sectionTable.size
@@ -50,8 +51,8 @@ def View.rebindInterpreter? (v : View) (source path : ByteArray) :
   let some segment := target.segments[pi]? | throw "missing emitted interpreter"
   let targetSection ← target.section out ".interp"
   unless targetSection.file == segment.file && f.field out f.program pb .address == targetSection.addr &&
-      (← target.interpreter out) == path &&
-      (StringTable.mk (segment.file.bytes out)).lookup 0 == some path do
+      (← target.interpreter out) == InterpSection.visible path &&
+      (← target.kernelInterpreter out) == InterpSection.visible path do
     throw "interpreter target disagrees with its section"
   for (other, i) in v.sections.zipIdx do
     if i != si && other.kind != 8 && other.file.bytes source != other.file.bytes out then
