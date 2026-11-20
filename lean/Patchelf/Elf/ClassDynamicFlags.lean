@@ -1,6 +1,6 @@
 module
 
-public import Patchelf.Elf.ClassPlacement
+public import Patchelf.Elf.ClassDynamicRows
 public import Patchelf.Elf.DynamicSection
 
 @[expose] public section
@@ -38,20 +38,20 @@ def setNoDefaultLib (input : ByteArray) : Except String ByteArray := do
   let positions := flagPositions rows (fun r => r.1 == tag)
   let expected := noDefaultRows rows positions
   if expected == rows then return input
-  let mut out := input
+  let mut words := []
   for i in positions do
     if rows[i]? == expected[i]? then continue
-    let base := s.file.pos + i*f.dynamic.size
-    let adding := i == rows.size
-    if adding then f.checkSpare input s.file i
-    let changed := if adding then Span.mk base f.dynamic.size else f.dynamic.locate .value base
-    -- RELRO describes permissions; the other elected payloads still own bytes.
-    need (!v.ehdr.overlaps changed && !v.pht.overlaps changed && !v.sht.overlaps changed &&
-      v.sections.zipIdx.all (fun (other,j) => j == si || other.kind == 8 || !other.file.overlaps changed) &&
-      v.segments.zipIdx.all (fun (other,j) => j == pi || other.kind == 1 ||
-        other.kind == 0x6474e552 || !other.file.overlaps changed)) "flags overlap retained ELF data"
-    if adding then out ← f.put out f.dynamic base .tag tag
-    out ← f.put out f.dynamic base .value expected[i]!.2
+    let record := Span.mk (s.file.pos+i*f.dynamic.size) f.dynamic.size
+    let mut bytes := record.bytes input
+    if i == rows.size then
+      f.checkSpare input s.file i
+      bytes ← f.put bytes f.dynamic 0 .tag tag
+    bytes ← f.put bytes f.dynamic 0 .value expected[i]!.2
+    words := (record,bytes)::words
+  -- Observe only existing bytes, retaining nominal span declarations in the PHT.
+  let reads := (v.compactionReads s).map fun span =>
+    ⟨min span.pos input.size,min span.len (input.size-span.pos)⟩
+  let out ← (DynamicRows.write input words reads).mapError (fun _ => "flags overlap retained ELF data")
   need ((← f.rows out s.file) == expected) "target dynamic flags differ"
   return out
 

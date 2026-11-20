@@ -36,11 +36,6 @@ def RemovalSource.assignments (source : RemovalSource) (input : ByteArray) : Exc
   for t in source.tables do words := words ++ (← DynamicRows.assignments input source.view.format t)
   return words
 
-def View.compactionReads (v : View) (dyn : Section) : List Span :=
-  [v.ehdr,v.pht,v.sht] ++
-    (v.sections.toList.filter (fun s => s != dyn && s.kind != 8)).map (·.file) ++
-    (v.segments.toList.filter (fun p => p.kind != 1 && p.kind != 2 && p.kind != 0x6474e552)).map (·.file)
-
 def RemovalSource.protected (source : RemovalSource) := source.view.compactionReads source.linked
 
 def RemovalSource.compact (source : RemovalSource) (input : ByteArray) : Except String ByteArray := do
