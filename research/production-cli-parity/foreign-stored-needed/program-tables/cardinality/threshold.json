@@ -1,0 +1,186 @@
+{
+  "63/--remove-needed/prior": {
+    "status": 1,
+    "diagnostic": "patchelf: runtime program table has conflicting page backing",
+    "needed": [
+      "libfoo.so",
+      "libbar.so"
+    ],
+    "untouched": true,
+    "source": "b29700a8e8bbe3fdbc5fb77e4f83760e820f768aea9b3db16655a61aa754da42"
+  },
+  "63/--remove-needed/current": {
+    "status": 0,
+    "diagnostic": "",
+    "needed": [
+      "libbar.so"
+    ],
+    "untouched": false,
+    "source": "b29700a8e8bbe3fdbc5fb77e4f83760e820f768aea9b3db16655a61aa754da42"
+  },
+  "63/remove-needed/prior": {
+    "status": 3,
+    "diagnostic": "op precondition failed: runtime program table has conflicting page backing",
+    "needed": [
+      "libfoo.so",
+      "libbar.so"
+    ],
+    "untouched": true,
+    "source": "b29700a8e8bbe3fdbc5fb77e4f83760e820f768aea9b3db16655a61aa754da42"
+  },
+  "63/remove-needed/current": {
+    "status": 0,
+    "diagnostic": "",
+    "needed": [
+      "libbar.so"
+    ],
+    "untouched": false,
+    "source": "b29700a8e8bbe3fdbc5fb77e4f83760e820f768aea9b3db16655a61aa754da42"
+  },
+  "64/--remove-needed/prior": {
+    "status": 1,
+    "diagnostic": "patchelf: runtime program table has conflicting page backing",
+    "needed": [
+      "libfoo.so",
+      "libbar.so"
+    ],
+    "untouched": true,
+    "source": "7af1d0e3d8f12efe227130fa981d69b0e27768b01b757d312513e2add6134433"
+  },
+  "64/--remove-needed/current": {
+    "status": 0,
+    "diagnostic": "",
+    "needed": [
+      "libbar.so"
+    ],
+    "untouched": false,
+    "source": "7af1d0e3d8f12efe227130fa981d69b0e27768b01b757d312513e2add6134433"
+  },
+  "64/remove-needed/prior": {
+    "status": 3,
+    "diagnostic": "op precondition failed: runtime program table has conflicting page backing",
+    "needed": [
+      "libfoo.so",
+      "libbar.so"
+    ],
+    "untouched": true,
+    "source": "7af1d0e3d8f12efe227130fa981d69b0e27768b01b757d312513e2add6134433"
+  },
+  "64/remove-needed/current": {
+    "status": 0,
+    "diagnostic": "",
+    "needed": [
+      "libbar.so"
+    ],
+    "untouched": false,
+    "source": "7af1d0e3d8f12efe227130fa981d69b0e27768b01b757d312513e2add6134433"
+  },
+  "65/--remove-needed/prior": {
+    "status": 0,
+    "diagnostic": "",
+    "needed": [
+      "libbar.so"
+    ],
+    "untouched": false,
+    "source": "19c8822014be2b29b0455f16fa1b690791eea5a7d31d4e03a908ff52a9e96613"
+  },
+  "65/--remove-needed/current": {
+    "status": 0,
+    "diagnostic": "",
+    "needed": [
+      "libbar.so"
+    ],
+    "untouched": false,
+    "source": "19c8822014be2b29b0455f16fa1b690791eea5a7d31d4e03a908ff52a9e96613"
+  },
+  "65/remove-needed/prior": {
+    "status": 0,
+    "diagnostic": "",
+    "needed": [
+      "libbar.so"
+    ],
+    "untouched": false,
+    "source": "19c8822014be2b29b0455f16fa1b690791eea5a7d31d4e03a908ff52a9e96613"
+  },
+  "65/remove-needed/current": {
+    "status": 0,
+    "diagnostic": "",
+    "needed": [
+      "libbar.so"
+    ],
+    "untouched": false,
+    "source": "19c8822014be2b29b0455f16fa1b690791eea5a7d31d4e03a908ff52a9e96613"
+  },
+  "119/--remove-needed/prior": {
+    "status": 0,
+    "diagnostic": "",
+    "needed": [
+      "libbar.so"
+    ],
+    "untouched": false,
+    "source": "4b2a62bb5c0d1105404d70a0fa815e2b11f3847fc5e33047368a359e3285363c"
+  },
+  "119/--remove-needed/current": {
+    "status": 0,
+    "diagnostic": "",
+    "needed": [
+      "libbar.so"
+    ],
+    "untouched": false,
+    "source": "4b2a62bb5c0d1105404d70a0fa815e2b11f3847fc5e33047368a359e3285363c"
+  },
+  "119/remove-needed/prior": {
+    "status": 0,
+    "diagnostic": "",
+    "needed": [
+      "libbar.so"
+    ],
+    "untouched": false,
+    "source": "4b2a62bb5c0d1105404d70a0fa815e2b11f3847fc5e33047368a359e3285363c"
+  },
+  "119/remove-needed/current": {
+    "status": 0,
+    "diagnostic": "",
+    "needed": [
+      "libbar.so"
+    ],
+    "untouched": false,
+    "source": "4b2a62bb5c0d1105404d70a0fa815e2b11f3847fc5e33047368a359e3285363c"
+  },
+  "120/--remove-needed/prior": {
+    "status": 0,
+    "diagnostic": "",
+    "needed": [
+      "libbar.so"
+    ],
+    "untouched": false,
+    "source": "1d2866ffc1895f0eef8bbfb32670ae541279a9fdc41bda4f1dc161e73aa266e4"
+  },
+  "120/--remove-needed/current": {
+    "status": 0,
+    "diagnostic": "",
+    "needed": [
+      "libbar.so"
+    ],
+    "untouched": false,
+    "source": "1d2866ffc1895f0eef8bbfb32670ae541279a9fdc41bda4f1dc161e73aa266e4"
+  },
+  "120/remove-needed/prior": {
+    "status": 0,
+    "diagnostic": "",
+    "needed": [
+      "libbar.so"
+    ],
+    "untouched": false,
+    "source": "1d2866ffc1895f0eef8bbfb32670ae541279a9fdc41bda4f1dc161e73aa266e4"
+  },
+  "120/remove-needed/current": {
+    "status": 0,
+    "diagnostic": "",
+    "needed": [
+      "libbar.so"
+    ],
+    "untouched": false,
+    "source": "1d2866ffc1895f0eef8bbfb32670ae541279a9fdc41bda4f1dc161e73aa266e4"
+  }
+}
