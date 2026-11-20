@@ -1,0 +1,75 @@
+{
+  "base": "744d274af14e705741beb2afd36f7cc0ef3ad256",
+  "thin_parser_validation": {
+    "project_modules": 13,
+    "fresh": [
+      "Patchelf.Elf.ElfFile",
+      "Patchelf.Elf.Parser",
+      "Patchelf.Elf.Validate"
+    ],
+    "retained": 10,
+    "strict": true,
+    "source_control_files": 7,
+    "ordinary_original_inputs": 3,
+    "ordinary_existing_production_outputs": 2,
+    "full_downstream_build": false,
+    "LayoutEngine_proof_adapter_compiled": false
+  },
+  "source_changes": {
+    "ElfFile": {
+      "sha256": "82c82c1e7610689008b41a88c5a2c898abea7fe299066748ba9493dc1033aa4b",
+      "old_sha256": "a6eb14a767b21fca59dbc78bdcfcc87db37b6f008b3ddea8637a6c9e1c6a44a0",
+      "physical": 885,
+      "nonblank": 757,
+      "delta_physical": 9,
+      "delta_nonblank": 6
+    },
+    "LayoutEngine": {
+      "sha256": "c7f54c25885e96de45375ccff4b4425a5f9948de0eb38abcf1335c9e92ae733b",
+      "old_sha256": "a2881f69dedd0717c37cdd7bf7a6a7b6f8ef5e9c909ebb31bf268630eafa4053",
+      "physical": 1689,
+      "nonblank": 1535,
+      "delta_physical": 0,
+      "delta_nonblank": 0
+    }
+  },
+  "parser_source_changed": false,
+  "Basic_source_changed": false,
+  "intentional_acceptance_change": "Empty SHT_STRTAB with st_name=0 is accepted; NoName is not a lookup at0. Nonzero out-of-bounds remains refused.",
+  "intentional_refusal_change": "Nonempty STRTAB initial byte must be0, in addition to existing final0; includes shstrtab.",
+  "weak_invariant": "StringTable.WellFormed/append_wellFormed remain termination-only. Actual ElfFile.IsValid.strtabs_wf consumes stronger AbiWellFormed.",
+  "scope": "No full ELF validity theorem or all producer preservation beyond actual parse/validate results; per-owner optional pool variant must explicitly retain this same ABI check.",
+  "performance": "Adds constant-time initial-byte test in existing STRTAB pass and a zero-name branch in existing symbol-index pass; no new iteration/copy. No native throughput benchmark or new candidate binary claimed.",
+  "compiler_sha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "ordinary_editor_sha256": "74ae80f7a80b84216b4465cae8c2e71200de6709d403ddc63bf5aadf15c2eb39",
+  "portable_replay": {
+    "passed": true,
+    "fresh_actual_precompile_binding_records": 3,
+    "fixture_hashes": {
+      "0-0.o": "2771a06c9d4584e1c34a19026eff91623e743dbf8c02b9654e83dffa13c82d63",
+      "1-0.o": "56256c1279a82615e16ad2baade36bbb4275f58a482c166d4ca173b2dfe5cdcd",
+      "1-1.o": "a35b944e308e18668c5a1a9f2a8740417136d12e24ff678662c3b1022b04ffb0",
+      "2-1.o": "6569c612ff8a5df0acf04c3d5dce91ca408a66dbbe49aed564c8ee14c6695e68",
+      "nonzero-first.o": "f76b5c456ae766be783f816bfa07c449113524af805f274856fc975bf1114324",
+      "nonzero-shstr-first.o": "0bf20739628b201b2846a18f2c78499a00e6b4b74998c846e3ee5a4dadd7c5c5",
+      "unterminated.o": "63280743073dd08fc248cd48dfc5ad3d143bbe6421f8fad0b25fbdcc0a589e80"
+    },
+    "support": {
+      "replay.py": {
+        "sha256": "21da64501becd307d39f4ecb620f00c8427b76c17e20f757e3139446a2deff73",
+        "physical": 72,
+        "nonblank": 67
+      },
+      "fixtures.py": {
+        "sha256": "4aab12c147fce00c32c7e7b48c66896eebaf814a4d7d439b2547634c02d6d61d",
+        "physical": 20,
+        "nonblank": 19
+      },
+      "Inspect.lean": {
+        "sha256": "20ae0445efbf5a8674cb7ca379443f87aa95cdb700bd750c6f069dd04d767781",
+        "physical": 9,
+        "nonblank": 9
+      }
+    }
+  }
+}

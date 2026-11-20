@@ -1431,7 +1431,7 @@ theorem valid (old : src.IsValid) (counts : dst.headerCountsConsistent) : dst.Is
       (by rwa [← h.name i hi _]) (by rwa [← h.name j hj _])
   refine ⟨counts, fun h0 => (h.kind 0 h0 _).trans (old.sections_wf (h.count ▸ h0)),
     ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact all (fun c => match c with | .strtab st => decide st.WellFormed | _ => true) old.strtabs_wf
+  · exact all (fun c => match c with | .strtab st => decide st.AbiWellFormed | _ => true) old.strtabs_wf
   · simpa only [ElfFile.dynamicWellFormed,ElfFile.dynamicTerminated,ElfFile.dynamicStringRefsValid,
       dynamic,dynstr] using old.dynamic_wf
   · simpa only [ElfFile.dynsymNamesInBounds,dynsym,dynstr] using old.dynsym_wf

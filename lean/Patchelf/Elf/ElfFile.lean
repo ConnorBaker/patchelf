@@ -28,6 +28,16 @@ public meta import Lean
 namespace Patchelf.Elf
 
 open Layout
+
+/-- ELF string-table validity: empty tables are legal; otherwise both boundary
+bytes are NUL. `WellFormed` alone is the weaker termination invariant used by
+compositional string operations. -/
+def StringTable.AbiWellFormed (st : StringTable) : Prop :=
+  st.WellFormed ∧ (st.bytes.size = 0 ∨ st.bytes[0]? = some 0)
+
+instance (st : StringTable) : Decidable st.AbiWellFormed := by
+  unfold StringTable.AbiWellFormed; exact inferInstance
+
 open Patchelf.Elf (ElfHeader ProgramHeader DynEntry DynTag Symbol Verneed
                      SysVHashTable GnuHashTable StringTable)
 
@@ -302,12 +312,10 @@ instance (e : ElfFile) : Decidable e.sectionsWellFormed := by
     via `Array.all`).  -/
 def Section.strtabWellFormedB (s : Section) : Bool :=
   match s.content with
-  | .strtab st => decide st.WellFormed
+  | .strtab st => decide st.AbiWellFormed
   | _          => true
 
-/-- Every `strtab`-content section is WellFormed.  This subsumes
-    a separate `.shstrtab`/`.dynstr` null-termination clause: the
-    `WellFormed` field already covers it. -/
+/-- Every decoded STRTAB is empty or has both initial and final NUL bytes. -/
 def strtabsWellFormed (e : ElfFile) : Prop :=
   e.sections.all Section.strtabWellFormedB = true
 
@@ -387,10 +395,12 @@ def dynamicWellFormed (e : ElfFile) (pool : Option StringTable := e.dynstr) : Pr
 instance (e : ElfFile) (pool : Option StringTable) : Decidable (e.dynamicWellFormed pool) := by
   unfold dynamicWellFormed; exact inferInstance
 
-/-- Every `.dynsym` entry's `st_name` offset is in-bounds of `.dynstr`. -/
+/-- A zero `st_name` means NoName, including with an empty table. Every
+    nonzero name offset is in bounds of the elected string table. -/
 def dynsymNamesInBounds (e : ElfFile) (pool : Option StringTable := e.dynstr) : Prop :=
   ∀ syms ds, e.dynsym = some syms → pool = some ds →
-    ∀ (i : Nat) (h : i < syms.size), (syms[i]'h).st_name.toNat < ds.bytes.size
+    ∀ (i : Nat) (h : i < syms.size), ((syms[i]'h).st_name.toNat = 0 ∨ (syms[i]'h).st_name.toNat < ds.bytes.size)
+
 
 instance (e : ElfFile) (pool : Option StringTable) : Decidable (e.dynsymNamesInBounds pool) := by
   unfold dynsymNamesInBounds
@@ -401,7 +411,7 @@ instance (e : ElfFile) (pool : Option StringTable) : Decidable (e.dynsymNamesInB
     | none    => exact .isTrue (fun _ _ _ hEq => by cases hEq)
     | some ds =>
         refine decidable_of_iff
-          (∀ (i : Nat) (h : i < syms.size), (syms[i]'h).st_name.toNat < ds.bytes.size) ?_
+          (∀ (i : Nat) (h : i < syms.size), ((syms[i]'h).st_name.toNat = 0 ∨ (syms[i]'h).st_name.toNat < ds.bytes.size)) ?_
         refine ⟨fun h syms' ds' hS' hD' => ?_, fun h => h syms ds rfl rfl⟩
         cases hS'; cases hD'; exact h
 
