@@ -1,0 +1,110 @@
+{
+  "conventional-tag": {
+    "before": [
+      64976,
+      1,
+      "00"
+    ],
+    "lean": {
+      "status": 0,
+      "error": "",
+      "payload": [
+        64976,
+        1,
+        "1d"
+      ],
+      "guest": [
+        0,
+        "apt 9.7.6 (arm64)"
+      ],
+      "runtime_pool": [
+        2016,
+        1703
+      ],
+      "version_aux_oob": 0
+    },
+    "cpp": {
+      "status": 0,
+      "error": "",
+      "payload": [
+        64976,
+        1,
+        "5a"
+      ],
+      "guest": [
+        0,
+        "apt 9.7.6 (arm64)"
+      ],
+      "runtime_pool": [
+        134320,
+        1718
+      ],
+      "version_aux_oob": 0
+    },
+    "cpp_old_sections": {
+      "status": 0,
+      "error": "",
+      "payload": [
+        64976,
+        1,
+        "00"
+      ],
+      "guest": [
+        0,
+        "apt 9.7.6 (arm64)"
+      ],
+      "runtime_pool": [
+        134320,
+        1718
+      ],
+      "version_aux_oob": 0
+    }
+  },
+  "decoy-tag": {
+    "before": [
+      64976,
+      1,
+      "00"
+    ],
+    "lean": {
+      "status": 1,
+      "error": "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)"
+    },
+    "cpp": {
+      "status": 0,
+      "error": "",
+      "payload": [
+        64976,
+        1,
+        "5a"
+      ],
+      "guest": [
+        127,
+        ""
+      ],
+      "runtime_pool": [
+        134848,
+        1555
+      ],
+      "version_aux_oob": 10
+    },
+    "cpp_old_sections": {
+      "status": 0,
+      "error": "",
+      "payload": [
+        64976,
+        1,
+        "00"
+      ],
+      "guest": [
+        127,
+        ""
+      ],
+      "runtime_pool": [
+        134848,
+        1555
+      ],
+      "version_aux_oob": 10
+    }
+  }
+}
