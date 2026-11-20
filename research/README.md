@@ -4,10 +4,11 @@ The planned research recommendation is complete. The whole executable ELF port, 
 
 ## Current state
 
-Reconciled 2026-11-20 10:21 UTC. Selected production dc6fa644 has the same Lean tree as the tested native build 5bcfa3e0. The preceding whole suites used 744d274a and the revised local expectations at 94db2f4f. [Selection and remaining work](current-plan.json)
+Reconciled 2026-11-20 10:30 UTC. Selected production dc6fa644 has the same Lean tree as the tested native build 5bcfa3e0. The preceding whole suites used 744d274a and the revised local expectations at 94db2f4f. [Selection and remaining work](current-plan.json)
 
 | Track | Verified result and boundary |
 | --- | --- |
+| Mapped comparison 66ebb800 | Its tree equals eff4ee60. All 65 runnable upstream and 79 local checks pass. A one-byte change in backing gives different rename requests despite equal source observations. The compound command also breaks four loaded GNU exports. Copying the hash table can recover both roles. On colliding hashes a single table can suffice. [Suites](production-cli-parity/printed-runpath-eff4ee60/README.md) · [Designation](production-cli-parity/runtime-path-stop/compound-rename/storage-choice/README.md) · [Lookup](production-cli-parity/runtime-path-stop/compound-rename/separate-hash/README.md) |
 | Production comparison | 744d passes 65 upstream checks with nine host skips. The original local tests gave 77 passes, one first-only NODEFLIB failure and one skip. The selected test now checks both effective rows and the untouched middle. On that revision, 78 pass and one skips. [All original and revised case results](production-cli-parity/needed-owner-integration/README.md) |
 | Ordinary source-qualified round trip | On 4a467e7f the same original-source qualification now implies actual set publication, print of the requested bytes, independent removal publication and a blank print upon reopening. Root rebuilt both public endpoints and independently replayed all twelve original inputs. Eight qualify and restore their exact bytes. [Theorem, execution and proof costs](production-cli-parity/ordinary-print-rpath/joint-elected/README.md) |
 | Joined candidate 4a467e7f | All 65 runnable upstream scripts pass, nine skip. The local suite gives 77 passes, one diagnostic mismatch on a truncated runtime table, and one skip. Separately, the mixed print and OSABI edit reports a different path from the one present in its output. [Source-pinned suites and command controls](production-cli-parity/printed-runpath-4a467e7f/README.md) |
