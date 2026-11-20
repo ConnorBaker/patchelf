@@ -109,6 +109,28 @@
       "physical": 28
     }
   },
+  "NeedNamed": {
+    "additionOverAdapter": {
+      "modules": 12,
+      "nonblank": 699,
+      "physical": 783
+    },
+    "cost": {
+      "modules": 32,
+      "nonblank": 7375,
+      "physical": 8391
+    },
+    "production": {
+      "modules": 22,
+      "nonblank": 6921,
+      "physical": 7890
+    },
+    "research": {
+      "modules": 10,
+      "nonblank": 454,
+      "physical": 501
+    }
+  },
   "NeedPayload": {
     "additionOverAdapter": {
       "modules": 6,
@@ -131,6 +153,28 @@
       "physical": 331
     }
   },
+  "NeedPool": {
+    "additionOverAdapter": {
+      "modules": 3,
+      "nonblank": 60,
+      "physical": 67
+    },
+    "cost": {
+      "modules": 23,
+      "nonblank": 6736,
+      "physical": 7675
+    },
+    "production": {
+      "modules": 20,
+      "nonblank": 6676,
+      "physical": 7608
+    },
+    "research": {
+      "modules": 3,
+      "nonblank": 60,
+      "physical": 67
+    }
+  },
   "NeedRecord": {
     "additionOverAdapter": {
       "modules": 1,
@@ -151,6 +195,28 @@
       "modules": 1,
       "nonblank": 43,
       "physical": 50
+    }
+  },
+  "NeedSource": {
+    "additionOverAdapter": {
+      "modules": 13,
+      "nonblank": 718,
+      "physical": 804
+    },
+    "cost": {
+      "modules": 33,
+      "nonblank": 7394,
+      "physical": 8412
+    },
+    "production": {
+      "modules": 22,
+      "nonblank": 6921,
+      "physical": 7890
+    },
+    "research": {
+      "modules": 11,
+      "nonblank": 473,
+      "physical": 522
     }
   },
   "NeedWalk": {
@@ -197,9 +263,25 @@
       "physical": 0
     }
   },
+  "additionOverIndexProof": {
+    "modules": 2,
+    "nonblank": 96,
+    "physical": 106
+  },
+  "additionOverNamedProof": {
+    "modules": 1,
+    "nonblank": 19,
+    "physical": 21
+  },
+  "rebind": {
+    "fresh": [
+      "NeedSource"
+    ],
+    "priorSourceAndArtifactNodesChecked": 32
+  },
   "wholeUnion": {
-    "modules": 30,
-    "nonblank": 7279,
-    "physical": 8285
+    "modules": 33,
+    "nonblank": 7394,
+    "physical": 8412
   }
 }

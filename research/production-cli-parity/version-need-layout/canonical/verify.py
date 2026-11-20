@@ -37,7 +37,7 @@ def facets(base,module):
     return {suffix:sha(base/(module+suffix)) for suffix in ('.olean','.olean.private','.olean.server','.ir')
             if (base/(module+suffix)).is_file()}
 sources={f.stem:f for f in (package/'src').glob('*.lean')}
-order=['NeedWalk','NeedArray','NeedRecord','NeedLayout','NeedAux','NeedPayload','NeedApply','NeedAdapter']
+order=['NeedWalk','NeedArray','NeedRecord','NeedLayout','NeedAux','NeedPayload','NeedApply','NeedAdapter','NeedPool','NeedNamed','NeedSource']
 order=[m for m in order if m in sources]
 assert set(order)==sources.keys()
 ledger={}

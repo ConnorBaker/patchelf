@@ -1,4 +1,4 @@
-import NeedAdapter
+import NeedSource
 #print axioms Patchelf.Research.NeedCanonical.elected_raw
 #print axioms Patchelf.Research.NeedCanonical.read_after_apply
 #print axioms Patchelf.Research.NeedCanonical.replacement
@@ -17,3 +17,6 @@ import NeedAdapter
 #print axioms Patchelf.Elf.Decode.decodeChain_mapOn
 #print axioms Patchelf.Elf.Decode.decodeChain_of_list
 #print axioms Patchelf.Elf.Decode.decodeChain_packed
+#print axioms Patchelf.Research.NeedCanonical.linkedPool_after_apply
+#print axioms Patchelf.Research.NeedCanonical.named_replacement
+#print axioms Patchelf.Research.NeedCanonical.edit_existing_names
