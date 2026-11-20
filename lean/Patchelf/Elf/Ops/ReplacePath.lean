@@ -55,8 +55,6 @@ def exclusiveSlotFrom? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (pat
     input.extract sourcePool.offset.val poolEnd == v.dynstr.bytes &&
     e.dynstr.map (·.bytes) == some v.dynstr.bytes)
   let endOff := start + old.size
-  let mut certified := none
-  let mut writableEnd := endOff
   let disjoint := fun off size =>
     decide (IntervalDisjoint (pool.offset.val + start) (pool.offset.val + endOff) off (off + size))
   guard (disjoint 0 Layout.ehdrSize &&
@@ -92,7 +90,7 @@ def exclusiveSlotFrom? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (pat
       guard (definitions.isSome && i < rows.size)
     else guard (knownPathConsumerFor e.header.machine.toNat row.tag)
   guard (pathCount == 1)
-  let mut splitVersionRoot := false
+  let mut readVersionRoles := false
   for d in rows do
     match d.tag with
     | .strtab => guard (d.value.toNat == pool.addr.val)
@@ -100,10 +98,10 @@ def exclusiveSlotFrom? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (pat
     | .symtab | .verneed =>
       let idx ← if d.tag == .symtab then e.dynsymIdx else e.verneedIdx
       let s ← e.sections[idx]?
-      guard (s.link.toNat == pi && hasSectionMapping e s)
-      if s.addr.val != d.value.toNat then
+      guard (hasSectionMapping e s)
+      if s.link.toNat != pi || s.addr.val != d.value.toNat then
         guard (d.tag == .verneed)
-        splitVersionRoot := true
+        readVersionRoles := true
     | _ => pure ()
   for i in [:e.sections.size] do
     let s ← e.sections[i]?
@@ -134,17 +132,16 @@ def exclusiveSlotFrom? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (pat
             size := size + length
           guard (size == s.encodedSize)
         if canonical.isNone then
-          guard request.isSome
-          let slot ← (ClassView.MappedPathSet.versionSlotFrom input ⟨pool.offset.val,pool.encodedSize⟩ start old (request.getD .empty)).toOption
-          certified := some ⟨slot.val, _, _, _, slot.property⟩
-          writableEnd := start + slot.val.stop
-          splitVersionRoot := false
+          readVersionRoles := true
         else
           guard (!vn.entries.any (fun n =>
             hits n.vn_file.toNat || n.aux.any (fun a => hits a.vna_name.toNat)))
       | _ => none
-  guard (!splitVersionRoot)
-  return ((start, writableEnd),certified)
+  if readVersionRoles then
+    guard request.isSome
+    let slot ← (ClassView.MappedPathSet.versionSlotFrom input ⟨pool.offset.val,pool.encodedSize⟩ start old (request.getD .empty)).toOption
+    return ((start, start + slot.val.stop), some ⟨slot.val, _, _, _, slot.property⟩)
+  return ((start, endOff), none)
 
 def exclusiveSlotAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path : DynEntry)
     (definitions : Option (ClassView.SourceDefinitions input) := none) (request : Option ByteArray := none) :=
