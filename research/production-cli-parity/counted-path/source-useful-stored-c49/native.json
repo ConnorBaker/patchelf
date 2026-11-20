@@ -1,0 +1,89 @@
+{
+  "editor": "f9b957202bd4153eeee0aa0262b16a6928a8021a1122dee6dbe39876d2f59090",
+  "inputs": {
+    "p1m0": {
+      "source": "9ddf300795a2abf0b8c55cfe423de6e7aa141f3397b0b0cf9366347096ae4781",
+      "guest": {
+        "loaded": "",
+        "stubFirstByte": 192
+      },
+      "request": "25cebdfc0568a4a2f1ee01d97b03f0c6646ba034b76b44f27726e857f8eff3df",
+      "modes": {
+        "run": {
+          "sha256": "08bccaeb0a46342964678582a2f998692888ee82136b875d07a4a744ad451fc1",
+          "size": 73728,
+          "changed": 3,
+          "guest": {
+            "loaded": "29 stub",
+            "stubFirstByte": 192
+          }
+        },
+        "force": {
+          "sha256": "b046b5838d2a30b7629efbadab5802278e1e66c40c997e96a16da639bc877e92",
+          "size": 73728,
+          "changed": 4,
+          "guest": {
+            "loaded": "15 stub",
+            "stubFirstByte": 192
+          }
+        }
+      }
+    },
+    "competing-513": {
+      "source": "6a35be78cbe73311baebdc15d74455cd438cc7adff54849408f080cc3280989c",
+      "guest": {
+        "loaded": "29 /old",
+        "stubFirstByte": 192
+      },
+      "request": "c2160e22c7cde6d2c4254d9144c283a7c6ec7f16a676673930b0146204e82253",
+      "modes": {
+        "run": {
+          "sha256": "c899a66bd18d17dd52df8b09c6d075bad81d2d6ffc3fb33bc9a54e3866423699",
+          "size": 73728,
+          "changed": 1,
+          "guest": {
+            "loaded": "29 /p",
+            "stubFirstByte": 192
+          }
+        },
+        "force": {
+          "sha256": "bf72c6bb6d4b4f8974f4e1d7dacee57509eb9aaf726074011e7c5c4f014111d0",
+          "size": 73728,
+          "changed": 2,
+          "guest": {
+            "loaded": "15 /p",
+            "stubFirstByte": 192
+          }
+        }
+      }
+    },
+    "regular-object": {
+      "source": "8b859ec27652b02e7a41af73207c71652bb3a8ab8d925367ce39627e9c9687c6",
+      "guest": {
+        "loaded": "",
+        "stubFirstByte": 192
+      },
+      "request": "25cebdfc0568a4a2f1ee01d97b03f0c6646ba034b76b44f27726e857f8eff3df",
+      "modes": {
+        "run": {
+          "sha256": "aa48d7c5c057d742b3bb4c75714f17c2aa68a81e4c7185f8afd15449a9548d6e",
+          "size": 73728,
+          "changed": 3,
+          "guest": {
+            "loaded": "29 stub",
+            "stubFirstByte": 192
+          }
+        },
+        "force": {
+          "sha256": "e18faf723b3f792cf40ef06587dfc747749c36b35a9ada74d1f0aded865bd0e2",
+          "size": 73728,
+          "changed": 4,
+          "guest": {
+            "loaded": "15 stub",
+            "stubFirstByte": 192
+          }
+        }
+      }
+    }
+  }
+}
