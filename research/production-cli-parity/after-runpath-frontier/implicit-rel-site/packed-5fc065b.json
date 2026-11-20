@@ -1,0 +1,47 @@
+{
+  "cli": "c63982e50ff25debda82c7de6ecc910110133d895964ea871e21287e01295e3d",
+  "cases": {
+    "base-alias": [
+      {
+        "sha256": "9ad62c4165f453e1c9eb55a18aa6f6d4d4a3098b04eb231c0af5860b5e0e423f",
+        "exit": 35,
+        "packed": "e401000001000000",
+        "path": "xx/aaa"
+      },
+      {
+        "sha256": "0ec05945220f6f63eeb67f944bfa373cfe017e00cf43d4cf9d898bfb5fd37692",
+        "exit": 88,
+        "packed": "e401000001000000",
+        "path": "xx/bbb"
+      }
+    ],
+    "base-disjoint": [
+      {
+        "sha256": "85e1f5db227021cba67a0308cf4b4e4dc3ee5f9cc16c80315b1eb64536cc1e30",
+        "exit": 35,
+        "packed": "0030000001000000",
+        "path": "xx/aaa"
+      },
+      {
+        "sha256": "586156e2d8876fc4f9e99094c05382fef4d8d25883b1b64cfb7e3595851c1b05",
+        "exit": 35,
+        "packed": "0030000001000000",
+        "path": "xx/bbb"
+      }
+    ],
+    "spare-alias": [
+      {
+        "sha256": "0c45f4a130b6447022639372ed93fe237ef0013cd34c8c6722b942236dc2e0ec",
+        "exit": 35,
+        "packed": "ec01000001000000",
+        "path": "xx/aaa"
+      },
+      {
+        "sha256": "7a67be9f84cbab286b97ace77c310dfdbf51483a128f777df20a68de109fb5cc",
+        "exit": 88,
+        "packed": "ec01000001000000",
+        "path": "xx/bbb"
+      }
+    ]
+  }
+}
