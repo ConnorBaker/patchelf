@@ -235,8 +235,9 @@ open Patchelf.Elf in
 /-- Keep an application interval at its original position when the existing
 separate-pool placement can retain it. The ordinary layout remains available
 when neither placement retains the complete interval. -/
-def encodePathEditWith (opts : Options) (input : ByteArray) (before edited : ElfFile) : ByteArray := Id.run do
-  let ordinary := encodeEditWith opts.pageSize before edited
+def encodePathEditWith (opts : Options) (input : ByteArray) (before edited : ElfFile)
+    (source : Option ByteArray := none) : ByteArray := Id.run do
+  let ordinary := encodeEditWith opts.pageSize before edited source
   let parts := FileTrailer.split input before
   let holes := parts.holes.filter (FileTrailer.hasData input)
   if holes.isEmpty then return ordinary
@@ -694,7 +695,7 @@ def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (pat
       (e.dynstr.bind (·.lookup row.value.toNat)) == some path
   if already then return .bytes input
   let result ← withVersionPath input e fun definitions =>
-    runDynChoice (source := some input) (encode? := some (encodePathEditWith opts input)) opts "setRpath" e fun tv _ =>
+    runDynChoice (source := some input) (encode? := some (fun before edited => encodePathEditWith opts input before edited (some input))) opts "setRpath" e fun tv _ =>
       let slot := paths[0]?.bind fun row =>
         if paths.size == 1 then Patchelf.Elf.exclusiveSlotAt? input e tv row definitions (some path) else none
       realizePathSlot input tv opts.forceRpath path slot
