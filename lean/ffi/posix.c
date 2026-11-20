@@ -6,16 +6,25 @@
 #include <lean/lean.h>
 #include <unistd.h>
 
-/* Match upstream access(2), including real UID/GID and ACL handling. */
-LEAN_EXPORT lean_obj_res patchelf_posix_access(b_lean_obj_arg path, uint32_t mode) {
-    return lean_io_result_mk_ok(lean_box(access(lean_string_cstr(path), (int)mode) == 0));
+/* Lean passes explicitly terminated bytes for POSIX paths. */
+static const char *terminated_path(b_lean_obj_arg bytes) {
+    size_t size = lean_sarray_size(bytes);
+    const char *path = (const char *)lean_sarray_cptr(bytes);
+    return size && path[size - 1] == 0 && memchr(path, 0, size - 1) == NULL ? path : NULL;
+}
+
+LEAN_EXPORT lean_obj_res patchelf_posix_access_bytes(b_lean_obj_arg bytes, uint32_t mode, uint8_t directory) {
+    const char *path = terminated_path(bytes);
+    struct stat st;
+    int allowed = path && (!directory || (stat(path, &st) == 0 && S_ISDIR(st.st_mode)))
+        && access(path, (int)mode) == 0;
+    return lean_io_result_mk_ok(lean_box(allowed));
 }
 
 /* Open an original POSIX byte pathname and read the caller's bounded prefix. */
 static lean_obj_res read_prefix(b_lean_obj_arg terminated, b_lean_obj_arg label, size_t bound) {
-    size_t size = lean_sarray_size(terminated);
-    const char *path = (const char *)lean_sarray_cptr(terminated);
-    if (size == 0 || path[size - 1] != 0 || memchr(path, 0, size - 1) != NULL)
+    const char *path = terminated_path(terminated);
+    if (!path)
         return lean_io_result_mk_error(lean_decode_io_error(EINVAL, label));
     struct stat st;
     if (stat(path, &st) < 0) return lean_io_result_mk_error(lean_decode_io_error(errno, label));

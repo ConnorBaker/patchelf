@@ -5,15 +5,15 @@ public import Patchelf.Elf.Reader
 @[expose] public section
 namespace Patchelf.Elf.ShrinkPath
 
-/-- Upstream keeps each empty component before a colon and drops the trailing empty component. -/
-def components (path : ByteArray) : List ByteArray := Id.run do
+/-- Split nonempty search paths. Cache hints also retain the component after a trailing colon. -/
+def components (path : ByteArray) (keepTrailingEmpty := false) : List ByteArray := Id.run do
   let mut parts := #[]
   let mut start := 0
   for i in [:path.size] do
     if path[i]! == 58 then
       parts := parts.push (path.extract start i)
       start := i + 1
-  if start < path.size then parts := parts.push (path.extract start path.size)
+  if start < path.size || (keepTrailingEmpty && !path.isEmpty) then parts := parts.push (path.extract start path.size)
   return parts.toList
 
 /-- The resolver is called in component and outstanding NEEDED occurrence order.
