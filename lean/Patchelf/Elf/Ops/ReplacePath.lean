@@ -133,8 +133,8 @@ def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
           guard (size == s.encodedSize)
         if canonical.isNone then
           let requested ← request
-          let length ← (ClassView.MappedPathSet.versionSlot input ⟨pool.offset.val,pool.encodedSize⟩ start old requested).toOption
-          writableEnd := start + length
+          let slot ← (ClassView.MappedPathSet.versionSlot input ⟨pool.offset.val,pool.encodedSize⟩ start old requested).toOption
+          writableEnd := start + slot.stop
           splitVersionRoot := false
         else
           guard (!vn.entries.any (fun n =>

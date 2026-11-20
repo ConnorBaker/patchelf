@@ -358,9 +358,18 @@ def versionResources (src : ByteArray) (source : PathNameSource) :
             reads := ⟨off,1⟩::reads
   return (names.eraseDups,reads)
 
+/-- Original path support, realized bytes and observations used to authorize that write. -/
+structure VersionSlot (src : ByteArray) where
+  stop : Nat
+  span : Span
+  bytes : ByteArray
+  reads : List Span
+  tags : List Nat
+  licensed : StoredNeeded.Licensed src [(span,bytes)] reads
+
 /-- Authority to overwrite one original spelling in noncanonical versioned files.
     Each source role supplies its pool, references, table reads and object payloads. -/
-def versionSlot (src : ByteArray) (area : Span) (index : Nat) (old text : ByteArray) : Except String Nat := do
+def versionSlot (src : ByteArray) (area : Span) (index : Nat) (old text : ByteArray) : Except String (VersionSlot src) := do
   let some s ← pathNameSource src | throw "unsupported versioned path source"
   need (supported s true && index > 0) "uninterpreted versioned path consumer"
   let roles ← pools src s
@@ -390,8 +399,10 @@ def versionSlot (src : ByteArray) (area : Span) (index : Nat) (old text : ByteAr
     return old.size
     else old.size
   let patch := rewritePathRange before 0 stop text
-  need (decide (StoredNeeded.Licensed src [(span,patch)] required)) "versioned spelling shares changed bytes"
-  return stop
+  let tags := roles.flatMap fun (r,_) => (r.rows.filter (fun row => pathTag row.1)).toList.map Prod.fst
+  if h : StoredNeeded.Licensed src [(span,patch)] required then
+    return ⟨stop,span,patch,required,tags.eraseDups,h⟩
+  throw "versioned spelling shares changed bytes"
 
 /-- Reuse source pool space outside all elected string/name demands. -/
 def spellingPlan (src : ByteArray) (source : PathNameSource) (text : ByteArray)
