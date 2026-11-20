@@ -1,0 +1,17 @@
+--- a/Dispatch.lean
++++ b/Dispatch.lean
+@@ -34,2 +34,3 @@
+-    (g : Gates a src text force) (present : a.refs.any (fun (key,_) => key == 15 || key == 29) = true) :
+-    setClassPath src text force none page false = replaceSlot src text force := by
++    (g : Gates a src text force) (present : a.refs.any (fun (key,_) => key == 15 || key == 29) = true)
++    {dst : ByteArray} (slot : replaceSlot src text force = .ok dst) :
++    setClassPath src text force none page false = .ok dst := by
+@@ -42 +43,2 @@
+-  rfl
++  simp only [if_true,Pure.pure,Except.pure,Bind.bind,Except.bind]
++  rw [slot]
+--- a/UsefulCleanup.lean
++++ b/UsefulCleanup.lean
+@@ -47 +47 @@
+-  have success := ((path_dispatch a src text page force g present).trans (equation a src text force g)).trans step
++  have success := path_dispatch a src text page force g present ((equation a src text force g).trans step)

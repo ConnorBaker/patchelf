@@ -1,0 +1,71 @@
+{
+  "product": "97d79953664371c222aee240ed930119fb4425e9",
+  "binary_sha256": "eb6cde9347f6e61d051ca340f50c6f10d157812e432c53ad27148f3fd072253b",
+  "source_reverse": {
+    "seeds": [
+      "Patchelf.Elf.ClassPathSlot",
+      "Patchelf.Elf.ClassPlacement"
+    ],
+    "shared": [
+      "DecodedFrame",
+      "FiniteValidation",
+      "Intervals",
+      "LiteralDash",
+      "TypedDynamic",
+      "ZeroGeometry"
+    ],
+    "decls": 1915,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "rebuilt": 52,
+  "compiler_bindings": 170,
+  "gnu_modules": 18,
+  "gnu_owned": 628,
+  "new_gnu_owned": [
+    "Dispatch _private.Dispatch.0.Patchelf.Elf.ClassView.setClassPath.match_3.eq_1",
+    "Dispatch _private.Dispatch.0.Patchelf.Elf.ClassView.setClassPath.match_3.eq_2",
+    "Dispatch _private.Dispatch.0.Patchelf.Elf.ClassView.setClassPath.match_3.splitter"
+  ],
+  "migration_owned": 100,
+  "dense_olean": "faeb705ae992389dddf306134d33c64f20e0ab160ddd9ef09356d54722546fc2",
+  "cost": {
+    "original": {
+      "QualifyControls": {
+        "modules": 43,
+        "physical": 9360,
+        "nonblank": 8357
+      },
+      "Patchelf.Main": {
+        "modules": 74,
+        "physical": 23441,
+        "nonblank": 21083
+      }
+    },
+    "candidate": {
+      "QualifyControls": {
+        "modules": 43,
+        "physical": 9428,
+        "nonblank": 8423
+      },
+      "Patchelf.Main": {
+        "modules": 74,
+        "physical": 23507,
+        "nonblank": 21147
+      }
+    }
+  },
+  "files": {
+    "gnu-cli.json": "cdd07234b335af211a4b8f4a819c8c51b968f5bac2ddb2af56bb14bba5565da9",
+    "byte-bindings.json": "55e0577b318f7244e29936e06967103aebee814af93e33ebc0c570c9205485e2",
+    "gnu-qualified.json": "6dcaa17d0a0d4bae022329a05eec1d6877cbac8c5cd07fd19b132836415d647d",
+    "byte-controls.json": "612d2f614f52f21ba7ddf0ceeda76fc709d79dbb9ef709f76ee3f54984988e72",
+    "successful-slot.patch": "85682b37a7e6cb1a5b2dd0471f7b2dcce401c64fdf462191629ee2dd40db5e2d",
+    "gnu-bindings.json": "42098978eb996503b5c7a10b3639d796242ca1f053a94d8c49fa124a2fac65a3",
+    "rebuild-from-1fc.patch": "7e90544383b92efb2b7ed1a24f9198ff19c356a24e18ec6170ec3c6e0e8c1fe6",
+    "finite-extra.json": "f14927a9d389cff16b0161a013d033cfe9b98e3c780defcec0d95fef71d15c9c"
+  }
+}

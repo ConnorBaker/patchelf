@@ -1,0 +1,7 @@
+--- a/rebuild-byte.py
++++ b/rebuild-byte.py
+@@ -34,4 +33,0 @@
+-    if n in ("Output","InsertionOutput") and "def operandBytes " in now["Patchelf.CLI.FlagArgs"].read_text():
+-        new_source=source.replace("simp [resolvePathValue,pathLiteral,direct]","simp [resolvePathValue,operandBytes,pathLiteral,direct]").replace("simp only [resolvePathValue,ambiguous","simp only [resolvePathValue,operandBytes,ambiguous")
+-        assert new_source!=source
+-        source=new_source;changed.add(n)

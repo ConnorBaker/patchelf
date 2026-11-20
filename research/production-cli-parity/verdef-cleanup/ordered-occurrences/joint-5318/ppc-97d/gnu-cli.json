@@ -1,0 +1,78 @@
+{
+  "old": "5812aec5a5bbcefe82e95e7c51d991b3d48db98e188448b90d8eb0e0cdbec9bd",
+  "candidate": "eb6cde9347f6e61d051ca340f50c6f10d157812e432c53ad27148f3fd072253b",
+  "cases": {
+    "ordinary": {
+      "source": "3e9f0494700d424b739b07d3920686c145c6b9df54a10894c07f0b15743c15ad",
+      "original_and_candidate": {
+        "exit": 0,
+        "output_sha256": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b",
+        "stderr": ""
+      }
+    },
+    "natural": {
+      "source": "123a01d85ee6348d23e69a6fda4a21f4b8e05afb48b93f8a4e1a8a47a832a63c",
+      "original_and_candidate": {
+        "exit": 0,
+        "output_sha256": "21f7f5dd9d27eb62198bacec7291f115ff03c50d01eaec8db5e9991c8ca541ee",
+        "stderr": ""
+      }
+    },
+    "parent": {
+      "source": "acf9b4eada36d8b3896910a2aef85e094cd08ca7882dfd343b4b3a704ac53771",
+      "original_and_candidate": {
+        "exit": 0,
+        "output_sha256": "091fbc08fcfd1a49bdb2bbbb8757cefca9ca455e20e076f0223b2b7f0e9d2ed9",
+        "stderr": ""
+      }
+    },
+    "parent-only-suffix": {
+      "source": "262cca3b49cf0f572bd4211b64fa8d8b7b6fc902876110cfed2e10600ea1e552",
+      "original_and_candidate": {
+        "exit": 0,
+        "output_sha256": "e8321f25914eab719b1693f6c0ead8dacd1478b1ef3c24d6b73d90ac39a9a743",
+        "stderr": ""
+      }
+    },
+    "early-name-and-late-bad-next": {
+      "source": "c61e551c92d4657feb67a556fe1f9c74593702b174b695c41ca11de225709bd3",
+      "original_and_candidate": {
+        "exit": 0,
+        "output_sha256": "be2c0015f4b90873381dcf9625dcd5b41b16cf70534ee491fa10fb4e006adb63",
+        "stderr": ""
+      }
+    },
+    "short-aux": {
+      "source": "c6fcf954926ded33a2e3d9c8b34dd56aa703e5e1935bb6203ac28fbfa45ad0b2",
+      "original_and_candidate": {
+        "exit": 0,
+        "output_sha256": "ff8703f09df9d4889ca421251ff36aee5e0de64c47316485af3487cde85ead70",
+        "stderr": ""
+      }
+    },
+    "no-final-nul": {
+      "source": "3d27d50a6e39670dd66f18adb043b48d9b07265b19b5b01af0f3285b0378b4f5",
+      "original_and_candidate": {
+        "exit": 1,
+        "output_sha256": null,
+        "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.strtabMalformed\n"
+      }
+    },
+    "nonzero-empty": {
+      "source": "0216d49de8a790e563202effeaa46cb6ed5d6dfadd57939c922177acb43ce2c2",
+      "original_and_candidate": {
+        "exit": 0,
+        "output_sha256": "411319fa71821d1aee34f4cc75d4e0768039851374307a7fe28dd8eb780e4b8b",
+        "stderr": ""
+      }
+    },
+    "truncated-file": {
+      "source": "955a9b079df7f394b7d36d84b0ae311a08e0e43ffc85610a2ba6651c2ef29f90",
+      "original_and_candidate": {
+        "exit": 1,
+        "output_sha256": null,
+        "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.shdrsOutOfBounds\n"
+      }
+    }
+  }
+}
