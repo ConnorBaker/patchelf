@@ -1,0 +1,38 @@
+[
+  {
+    "file": "source",
+    "sha256": "ca9b2074f072bb9e2bbeef6077e4a880c213b0fa4e1a16bcfaae943d1f420a53",
+    "command": [
+      "/lib/ld-linux-aarch64.so.1",
+      "/tmp/patchelf-packaging-independent-etxkic8t/fixtures/glibc-alias-fresh.elf",
+      "--version"
+    ],
+    "exit": 0,
+    "stdout": "apt 2.8.4 (arm64)\n",
+    "stderr": ""
+  },
+  {
+    "file": "middle",
+    "sha256": "033724230904935689cca999625f947162a5744b72ca418b171c5aa4d0897d2c",
+    "command": [
+      "/lib/ld-linux-aarch64.so.1",
+      "/tmp/patchelf-adaptive-independent-8s94qg1j/controls/glibc-alias-fresh.middle",
+      "--version"
+    ],
+    "exit": 0,
+    "stdout": "apt 2.8.4 (arm64)\n",
+    "stderr": ""
+  },
+  {
+    "file": "removed",
+    "sha256": "b27ad3fcd754f14e01831dcdf94faf773c977251c5283c014586827d5bf59cf2",
+    "command": [
+      "/lib/ld-linux-aarch64.so.1",
+      "/tmp/patchelf-adaptive-independent-8s94qg1j/controls/glibc-alias-fresh.removed",
+      "--version"
+    ],
+    "exit": 0,
+    "stdout": "apt 2.8.4 (arm64)\n",
+    "stderr": ""
+  }
+]
