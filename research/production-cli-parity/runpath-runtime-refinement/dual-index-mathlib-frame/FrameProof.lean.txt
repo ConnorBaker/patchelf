@@ -1,0 +1,46 @@
+private def originalMemory (src : ByteArray) (i : Fin src.size) : UInt8 := src[i.val]
+private def emittedMemory (src : ByteArray) (ws : Words) (i : Fin src.size) : UInt8 :=
+  (emit src ws)[i.val]'(by rw [emit_size]; exact i.isLt)
+private def assignedSet (src : ByteArray) (ws : Words) : Set (Fin src.size) :=
+  {i | (assigned ws i.val).isSome}
+private instance assignedSetDecidable (src : ByteArray) (ws : Words) : DecidablePred (· ∈ assignedSet src ws) :=
+  fun i => inferInstanceAs (Decidable ((assigned ws i.val).isSome = true))
+private def proposedMemory (src : ByteArray) (ws : Words) (i : Fin src.size) : UInt8 :=
+  (assigned ws i.val).getD 0
+private theorem emit_piecewise : emittedMemory src ws =
+    (assignedSet src ws).piecewise (proposedMemory src ws) (originalMemory src) := by
+  funext i
+  dsimp only [emittedMemory]
+  rw [at_emit i.isLt]
+  cases hv : assigned ws i.val <;>
+    simp [Set.piecewise,assignedSet,proposedMemory,originalMemory,hv]
+
+private theorem licensed_eqOn (h : Licensed src ws reads) (hs : s ∈ reads) :
+    Set.EqOn (proposedMemory src ws) (originalMemory src)
+      ({i | s.pos ≤ i.val ∧ i.val < s.pos+s.len} ∩ assignedSet src ws) := by
+  intro i hi
+  obtain ⟨lo,upper⟩ := hi.1
+  obtain ⟨fit,bytes⟩ := h.2 s hs
+  cases hv : assigned ws i.val with
+  | none => simp [assignedSet,hv] at hi
+  | some v =>
+    obtain ⟨⟨w,b⟩,hw,hb⟩ := List.exists_of_findSome?_eq_some hv
+    dsimp only at hb
+    split at hb
+    next le =>
+      obtain ⟨hj,rfl⟩ := getElem?_eq_some_iff.mp hb
+      have loc : w.pos+(i.val-w.pos) = i.val := by omega
+      have same := bytes (w,b) hw ⟨i.val-w.pos,hj⟩ (by dsimp; omega) (by dsimp; omega)
+      simpa only [proposedMemory,originalMemory,hv,Option.getD_some,loc,
+        getElem?_pos src i.val i.isLt,Option.some.injEq] using same.symm
+    next => contradiction
+
+theorem emit_read (h : Licensed src ws reads) (hs : s ∈ reads) : s.bytes (emit src ws) = s.bytes src := by
+  obtain ⟨fit,_⟩ := h.2 s hs
+  have eq := (Set.eqOn_piecewise (assignedSet src ws)).2 ⟨licensed_eqOn h hs,fun _ _ => rfl⟩
+  rw [← emit_piecewise] at eq
+  apply (ByteArray.extract_eq_extract_iff_getElem (by simpa using fit) fit).2
+  intro j hj
+  apply @eq ⟨s.pos+j,by omega⟩
+  change s.pos ≤ s.pos+j ∧ s.pos+j < s.pos+s.len
+  omega

@@ -1,0 +1,3480 @@
+{
+  "method": "Difference of actual loaded moduleNames with identical Lean audit import in both environments; includes elaboration imports; source totals are not executable size",
+  "added_modules": 433,
+  "physical": 91017,
+  "nonblank": 74090,
+  "namespaces": {
+    "Aesop": 132,
+    "Batteries": 58,
+    "ImportGraph": 38,
+    "Lake": 5,
+    "Mathlib": 186,
+    "Qq": 14
+  },
+  "rows": [
+    {
+      "module": "Aesop",
+      "path": ".lake/packages/aesop/Aesop.lean",
+      "sha256": "6806b32ad8ef01dd86cbf70d72a64ab731858956522a336409804ac303b14260",
+      "physical": 5,
+      "nonblank": 4,
+      "artifact_sha256": "acf739dcfc5272d79606200f3522d94fafaba804b3f637fcdb920bc822e46506"
+    },
+    {
+      "module": "Aesop.BaseM",
+      "path": ".lake/packages/aesop/Aesop/BaseM.lean",
+      "sha256": "1363357eb12f4245c05cb3bb1c0e4bd0ea11df60a9ac2018fc280c0498e93f89",
+      "physical": 57,
+      "nonblank": 43,
+      "artifact_sha256": "8a746e1134b7632237f2e9cc6337df1ae1c07caec60e697a5b822d5f6d506612"
+    },
+    {
+      "module": "Aesop.Builder.Apply",
+      "path": ".lake/packages/aesop/Aesop/Builder/Apply.lean",
+      "sha256": "1d75e204b0b0a7e29978e20cb0c1ab833a8fa701a91e3bef8f947c488ed6b10b",
+      "physical": 62,
+      "nonblank": 48,
+      "artifact_sha256": "6565189affda20e82cc86af33c64c45af2ff10c375b5d42fa551b090b9b6cc9a"
+    },
+    {
+      "module": "Aesop.Builder.Basic",
+      "path": ".lake/packages/aesop/Aesop/Builder/Basic.lean",
+      "sha256": "2aa56bbaa5bbf72b10a8d9c18d34a27acca3bebd9bd4c661e5b783715f5642f0",
+      "physical": 119,
+      "nonblank": 93,
+      "artifact_sha256": "ac08ff3f1c8355ef4f59a6342f64464fa2b37c78bf2c94b74c1c60b588e57a76"
+    },
+    {
+      "module": "Aesop.Builder.Cases",
+      "path": ".lake/packages/aesop/Aesop/Builder/Cases.lean",
+      "sha256": "fb150abdf155e3746bb623efca5f53c4947fcce7c9b0542a252abf402fbc71ed",
+      "physical": 87,
+      "nonblank": 67,
+      "artifact_sha256": "2005da70cc886167b675242a59bf54fa208e66203b239ca23a3d150f421172df"
+    },
+    {
+      "module": "Aesop.Builder.Constructors",
+      "path": ".lake/packages/aesop/Aesop/Builder/Constructors.lean",
+      "sha256": "b2851bc173f7f3696edc89592b8b59b4e4b78a271a0c78eb2b46d2ff7fa701fb",
+      "physical": 53,
+      "nonblank": 41,
+      "artifact_sha256": "d94e87cbcda61e6d15eecd7337127154afb0f287c85299edddd1421a31283ca9"
+    },
+    {
+      "module": "Aesop.Builder.Default",
+      "path": ".lake/packages/aesop/Aesop/Builder/Default.lean",
+      "sha256": "cc901da10482780df7ff8b9e4eb7d529d16116ff2031298819d52595a5019a98",
+      "physical": 50,
+      "nonblank": 43,
+      "artifact_sha256": "918baa84d75470e3c2916b770d8279352ec30724f358f463b228f9cca18dee4a"
+    },
+    {
+      "module": "Aesop.Builder.Forward",
+      "path": ".lake/packages/aesop/Aesop/Builder/Forward.lean",
+      "sha256": "66cbd9b365ad7928bd955e2cafea45ebf2b2f85bec68775c5c65888b8650f3e8",
+      "physical": 157,
+      "nonblank": 141,
+      "artifact_sha256": "1ab8288fdb70f0ab78d508bff571466dbf65044df9bba5dcc1f6c4aa83600a96"
+    },
+    {
+      "module": "Aesop.Builder.NormSimp",
+      "path": ".lake/packages/aesop/Aesop/Builder/NormSimp.lean",
+      "sha256": "d10cbc2104999437682e32d075dc10229b277cc7cdf5f157ad5fc77cae4b1f94",
+      "physical": 60,
+      "nonblank": 49,
+      "artifact_sha256": "8c8dd8a5a129f53323c236e4fb73b9332918eeef51f1b61fec523bed08072c6e"
+    },
+    {
+      "module": "Aesop.Builder.Tactic",
+      "path": ".lake/packages/aesop/Aesop/Builder/Tactic.lean",
+      "sha256": "d0d8284c962a60113041a110d268a9d0ab17089cc051240aa407167c5a8558f6",
+      "physical": 61,
+      "nonblank": 51,
+      "artifact_sha256": "81f67e222f1a8091f94eea98e98fbd42cbe9573efae59da747b6379ba2f9928f"
+    },
+    {
+      "module": "Aesop.Builder.Unfold",
+      "path": ".lake/packages/aesop/Aesop/Builder/Unfold.lean",
+      "sha256": "8464fbf97cc3adce5373b7a4462320080d4865493c0dd1acd6f7a502dd9a325d",
+      "physical": 48,
+      "nonblank": 39,
+      "artifact_sha256": "3fc8c1c3b7cebbb3c6485f0c32ebecc091be6a40919f9ad64f467a03c2a748fa"
+    },
+    {
+      "module": "Aesop.BuiltinRules",
+      "path": ".lake/packages/aesop/Aesop/BuiltinRules.lean",
+      "sha256": "60a2029cb540854afebccd00b0a3ad7fc4ce1274cbad36f00a87795d0d96a376",
+      "physical": 64,
+      "nonblank": 48,
+      "artifact_sha256": "8f691b3bbe3cfa274ccea4698bad7c6d65c7ab2785144c39d5f4772720854d72"
+    },
+    {
+      "module": "Aesop.BuiltinRules.ApplyHyps",
+      "path": ".lake/packages/aesop/Aesop/BuiltinRules/ApplyHyps.lean",
+      "sha256": "2386ba354d3e2b2e2284aa208033554a1c398a588b87cd4c1f65d6f0518696e2",
+      "physical": 51,
+      "nonblank": 44,
+      "artifact_sha256": "9b774720b2266a4228ec5e5d00ac13438b794bc3d4e98d06b3cd9815397e5c3e"
+    },
+    {
+      "module": "Aesop.BuiltinRules.Assumption",
+      "path": ".lake/packages/aesop/Aesop/BuiltinRules/Assumption.lean",
+      "sha256": "a40b74f7cd0c796a2e3759863be052f20f71ea25b723a9061283fd601ac6bde6",
+      "physical": 58,
+      "nonblank": 52,
+      "artifact_sha256": "0c50d8e6c437cfe0a43af0ea84be40dae7171475ef6282c7979375d7b480f1d8"
+    },
+    {
+      "module": "Aesop.BuiltinRules.DestructProducts",
+      "path": ".lake/packages/aesop/Aesop/BuiltinRules/DestructProducts.lean",
+      "sha256": "6626554bb0f7b24d95f0b91ab6afcaaa3acf9c17662d4b2d7b367933f0efd15b",
+      "physical": 129,
+      "nonblank": 120,
+      "artifact_sha256": "290b41dbcbe537f0dc9807438923444383abe29da258e69ce2398a103ce0d847"
+    },
+    {
+      "module": "Aesop.BuiltinRules.Ext",
+      "path": ".lake/packages/aesop/Aesop/BuiltinRules/Ext.lean",
+      "sha256": "602292051351aa87744fcfc90cca86c718428576fad89d3f1df7aa317afb3641",
+      "physical": 31,
+      "nonblank": 24,
+      "artifact_sha256": "ca53d3823e7329c7d65e9400c457eb7c71f0a9807da8d6f5b9212dbfd2c057f6"
+    },
+    {
+      "module": "Aesop.BuiltinRules.Intros",
+      "path": ".lake/packages/aesop/Aesop/BuiltinRules/Intros.lean",
+      "sha256": "f17fbbb2dfb37688a73b8dd8bfdf67c1923e5784cc3e7a4e2f061b3fd5e1fe6c",
+      "physical": 37,
+      "nonblank": 31,
+      "artifact_sha256": "b78b12d83f17f5bff94b20b800834e030370933bf1e071dbbd3577c7259d6daa"
+    },
+    {
+      "module": "Aesop.BuiltinRules.Rfl",
+      "path": ".lake/packages/aesop/Aesop/BuiltinRules/Rfl.lean",
+      "sha256": "f72f8008d4080b2f9984e74b1b989e464f39ff48b5ab2cc481b2d1041dfe8d60",
+      "physical": 20,
+      "nonblank": 14,
+      "artifact_sha256": "7f0b99d9c4b495b95291efbafe728164516c55b6995b7e15eccd6705efb1eaf1"
+    },
+    {
+      "module": "Aesop.BuiltinRules.Split",
+      "path": ".lake/packages/aesop/Aesop/BuiltinRules/Split.lean",
+      "sha256": "312b9167d64314540b13da100ff2f18907a3b53fc0dd9e69b82f31f8a7c90fc2",
+      "physical": 44,
+      "nonblank": 36,
+      "artifact_sha256": "1d773c05769d3d4ac713cba1287f57b6e360e98cf4f537472d8aa405adadf258"
+    },
+    {
+      "module": "Aesop.BuiltinRules.Subst",
+      "path": ".lake/packages/aesop/Aesop/BuiltinRules/Subst.lean",
+      "sha256": "eac974cebafc3a49e9a5e7293ddc1033a41050891c8fd1ef0426f52ef99dc6c9",
+      "physical": 99,
+      "nonblank": 88,
+      "artifact_sha256": "936149cac74a1b701f8396a16d305416a7e72a922807fc17bfe79ae7ef86200f"
+    },
+    {
+      "module": "Aesop.Check",
+      "path": ".lake/packages/aesop/Aesop/Check.lean",
+      "sha256": "d40831751f0423be5e3a78031c240d6fe0bd01f674e1cc4c569dd825f068ab8e",
+      "physical": 63,
+      "nonblank": 44,
+      "artifact_sha256": "2571e1eafbf80b702137a04a505c07bd7ae32336415a737d8683d6aee1339a10"
+    },
+    {
+      "module": "Aesop.Constants",
+      "path": ".lake/packages/aesop/Aesop/Constants.lean",
+      "sha256": "1406d23ca68a786564a5fffa414067690960f560ea57624e5c0a40147f5749b3",
+      "physical": 20,
+      "nonblank": 14,
+      "artifact_sha256": "07b5f981090f327801010a41dfa441452d6899de330c378680fd88bbb4057338"
+    },
+    {
+      "module": "Aesop.EMap",
+      "path": ".lake/packages/aesop/Aesop/EMap.lean",
+      "sha256": "af1215fc741523fc33bb41553523b3ada944ea4bf70843509de7523f7f3f3eae",
+      "physical": 139,
+      "nonblank": 112,
+      "artifact_sha256": "54f4d12cae5e1d5da20767831d39dc738d49ca6fd6b0f043bc1f447f1492d87d"
+    },
+    {
+      "module": "Aesop.ElabM",
+      "path": ".lake/packages/aesop/Aesop/ElabM.lean",
+      "sha256": "1664355fd7a398234a5fc8e79b20657b57c08e311c68a37c75c0b72af76f52c5",
+      "physical": 61,
+      "nonblank": 43,
+      "artifact_sha256": "37b423227c49a3db082ef678e6b7bd2669278cae113e18035c55ef93289bc387"
+    },
+    {
+      "module": "Aesop.Exception",
+      "path": ".lake/packages/aesop/Aesop/Exception.lean",
+      "sha256": "1eae03b3c64d6d73ca03fafd81eecfcd1e6d6fb4540b9238313817e43fd705ca",
+      "physical": 28,
+      "nonblank": 20,
+      "artifact_sha256": "a712dc241ab1d081de0817fa4fdbe10061a97686600252eccbe8ca7c0e84b030"
+    },
+    {
+      "module": "Aesop.Forward.LevelIndex",
+      "path": ".lake/packages/aesop/Aesop/Forward/LevelIndex.lean",
+      "sha256": "98acaf47ffcb6a64458fc9254e43d2a8d506e3ff35e120e7d6b79f2602df98b0",
+      "physical": 31,
+      "nonblank": 22,
+      "artifact_sha256": "fa02480baeb08e98809831ac6a2d2c58c33bcb896f1d683df00b340721f8be43"
+    },
+    {
+      "module": "Aesop.Forward.Match",
+      "path": ".lake/packages/aesop/Aesop/Forward/Match.lean",
+      "sha256": "68647e8d05c0c3dee85d0f3d2bda42d723f7e9c542921cddb6e36e24e9e6688d",
+      "physical": 237,
+      "nonblank": 207,
+      "artifact_sha256": "29247fd4f3119aadff0beed30a234d8a8f2d8a9bd09342faeb5a3658ff78d766"
+    },
+    {
+      "module": "Aesop.Forward.Match.Types",
+      "path": ".lake/packages/aesop/Aesop/Forward/Match/Types.lean",
+      "sha256": "5751e55a72d0f1c7b0d67d14a3bedcdfa4d867bcd702ece06b47bc357af5a9be",
+      "physical": 117,
+      "nonblank": 94,
+      "artifact_sha256": "f2cb66b0ba3693ae1b30c7402c7b07da4bdcd82c3deed6de19dfe60a613c7c62"
+    },
+    {
+      "module": "Aesop.Forward.PremiseIndex",
+      "path": ".lake/packages/aesop/Aesop/Forward/PremiseIndex.lean",
+      "sha256": "8251a4b130ea392b184b08ba056f345523846e88a7d7b3f5996a72c8c832bd6a",
+      "physical": 31,
+      "nonblank": 22,
+      "artifact_sha256": "3236df06284966e1fef1a796cc4004216a6ff68ff38f6ced08ab681e4c59ed97"
+    },
+    {
+      "module": "Aesop.Forward.RuleInfo",
+      "path": ".lake/packages/aesop/Aesop/Forward/RuleInfo.lean",
+      "sha256": "7e612777abcbaf7672774f10abff8bc1f87ae52ffdeeaca0a528e1567699a66a",
+      "physical": 193,
+      "nonblank": 179,
+      "artifact_sha256": "fcbed63243e4d6d4b236cabdb442dd2abc8d92035bc131168484df9b8959fb40"
+    },
+    {
+      "module": "Aesop.Forward.SlotIndex",
+      "path": ".lake/packages/aesop/Aesop/Forward/SlotIndex.lean",
+      "sha256": "bbd54944a07082f8d14babbc0a79ebc4831201ba6c8e154036e349c8b972d88d",
+      "physical": 37,
+      "nonblank": 26,
+      "artifact_sha256": "8dbc566250be68f15d4dff978c332f8e1f25b360550f440c1f4f743004575297"
+    },
+    {
+      "module": "Aesop.Forward.State",
+      "path": ".lake/packages/aesop/Aesop/Forward/State.lean",
+      "sha256": "3249143deab03d0d0806fc418669ad3547a7388c5c88a95763d5cec413ef7d64",
+      "physical": 920,
+      "nonblank": 822,
+      "artifact_sha256": "514fbd91f26862ccb4961f06a26a554e6331568d3580f5a985c31a3ff1af8bf5"
+    },
+    {
+      "module": "Aesop.Forward.State.ApplyGoalDiff",
+      "path": ".lake/packages/aesop/Aesop/Forward/State/ApplyGoalDiff.lean",
+      "sha256": "782f71bd8ae05284633dc8b1d26157197f82e7bc71b0e99a4721f2c5a7e227a4",
+      "physical": 46,
+      "nonblank": 38,
+      "artifact_sha256": "c015e036d5e8dabd980603317a5042d360cd23d97fed13db0ad0e6fb423c9beb"
+    },
+    {
+      "module": "Aesop.Forward.State.Initial",
+      "path": ".lake/packages/aesop/Aesop/Forward/State/Initial.lean",
+      "sha256": "71663c4de8e0b6376373e4646d7351ef74b040d617c02020f3c66f39ff7354a2",
+      "physical": 38,
+      "nonblank": 32,
+      "artifact_sha256": "3d5e3fbcdc2c62becd08d6d9fddb3ee567034836075eadea0226816319b29d3e"
+    },
+    {
+      "module": "Aesop.Forward.State.UpdateGoal",
+      "path": ".lake/packages/aesop/Aesop/Forward/State/UpdateGoal.lean",
+      "sha256": "89f0c6ace2500e78c56c316937a6a8e0a5556e362ffb467ab716cebae79b090c",
+      "physical": 28,
+      "nonblank": 22,
+      "artifact_sha256": "f47aa80c232ae9a9c463eec7a2c1ed2405409cdee8979d85b8778a9a4315dc7f"
+    },
+    {
+      "module": "Aesop.Forward.Substitution",
+      "path": ".lake/packages/aesop/Aesop/Forward/Substitution.lean",
+      "sha256": "39099f7cef9ff6e577ac4d0a63238bcfdb0eae14d562deb26ab017b475e22677",
+      "physical": 176,
+      "nonblank": 152,
+      "artifact_sha256": "920e652d121de9445a3ec048a198ff3717771701177f914a3fdc4b28ce582ccb"
+    },
+    {
+      "module": "Aesop.Frontend",
+      "path": ".lake/packages/aesop/Aesop/Frontend.lean",
+      "sha256": "755cf427c42bfcc1c97760c82827c105fc168a875a809be74ac886f74e195423",
+      "physical": 7,
+      "nonblank": 6,
+      "artifact_sha256": "7e835dc3e3e5b987129e3ae12c341c868631bd4889dd313afdfc53d403c994ad"
+    },
+    {
+      "module": "Aesop.Frontend.Attribute",
+      "path": ".lake/packages/aesop/Aesop/Frontend/Attribute.lean",
+      "sha256": "2d2fd56166a5472b74ab182fa6999bc098247326396c913b434738d3b1455a3d",
+      "physical": 69,
+      "nonblank": 53,
+      "artifact_sha256": "547ba471f86e4373e8b5942a953de58aae8eb760e8f5f0a755e8d9de87eb132d"
+    },
+    {
+      "module": "Aesop.Frontend.Basic",
+      "path": ".lake/packages/aesop/Aesop/Frontend/Basic.lean",
+      "sha256": "56709adee6bb856633a5af6475589200c104e0cc8b0727023b3b72aae7d05818",
+      "physical": 31,
+      "nonblank": 22,
+      "artifact_sha256": "c9d880234f0f9548db48ec0f3f0d554aacbf2eaf825f408a53af666e94e85376"
+    },
+    {
+      "module": "Aesop.Frontend.Command",
+      "path": ".lake/packages/aesop/Aesop/Frontend/Command.lean",
+      "sha256": "2bb7d82b195f53c3b7b923db28610509d7da91d913b9816fed95a7b7889361c0",
+      "physical": 102,
+      "nonblank": 87,
+      "artifact_sha256": "01da6fd9afb4f2adbf8c926599456f1603003330cc82fbcb9f684d8336c362cb"
+    },
+    {
+      "module": "Aesop.Frontend.Extension",
+      "path": ".lake/packages/aesop/Aesop/Frontend/Extension.lean",
+      "sha256": "cef9a9dd119cd6cc9f10671a8f26f01efce38bfd190152ffeb36d4ad4e1b3161",
+      "physical": 153,
+      "nonblank": 131,
+      "artifact_sha256": "47c353ed0e489d6a7876f5a3caabcd0f7ad812abf03bb376c9d5e133f4bfe284"
+    },
+    {
+      "module": "Aesop.Frontend.Extension.Init",
+      "path": ".lake/packages/aesop/Aesop/Frontend/Extension/Init.lean",
+      "sha256": "eebb1c6f6ed50edda3817e580e456b158d943acc8aa39754d1073fc16c98352c",
+      "physical": 51,
+      "nonblank": 40,
+      "artifact_sha256": "f88fcb2b7328038b103fee855a29fbb7427256043baa3cb7382fde06c39ac7d6"
+    },
+    {
+      "module": "Aesop.Frontend.RuleExpr",
+      "path": ".lake/packages/aesop/Aesop/Frontend/RuleExpr.lean",
+      "sha256": "1db0f649e81d140301a21c559298308b77ffd8e51a3221f4f7ed13d0da1ad281",
+      "physical": 615,
+      "nonblank": 495,
+      "artifact_sha256": "e8736864b11af6d43b34a7698af7ab82275e4ae12c20c41054617571cf3e1911"
+    },
+    {
+      "module": "Aesop.Frontend.Saturate",
+      "path": ".lake/packages/aesop/Aesop/Frontend/Saturate.lean",
+      "sha256": "1977fcff92fbf3a7927ac3d0618c0d60fe85dcff9a87911fcd74cef864e23d68",
+      "physical": 146,
+      "nonblank": 120,
+      "artifact_sha256": "8e6c3f69c6f863e96c99346ec2674f89b584337b6d6b0d348b42df49aa42aaf8"
+    },
+    {
+      "module": "Aesop.Frontend.Tactic",
+      "path": ".lake/packages/aesop/Aesop/Frontend/Tactic.lean",
+      "sha256": "a795008d8608cc5d9c68fd1b304e35c7602145d3eb2ca236f24c817a3b4a6d4d",
+      "physical": 194,
+      "nonblank": 168,
+      "artifact_sha256": "6b11b4b9368308da881cf0e2cf6b0fec90bb9127db6409b2ab0b1faf5628f071"
+    },
+    {
+      "module": "Aesop.Index",
+      "path": ".lake/packages/aesop/Aesop/Index.lean",
+      "sha256": "a6abdfb91d6eeeb2e14b850a8f094f49f508403d4057ac51cd1323cb7692b8b1",
+      "physical": 181,
+      "nonblank": 162,
+      "artifact_sha256": "e93585bfaeca2fedb796aab71d369545154f00f0123f43d019cb7f0746e15e90"
+    },
+    {
+      "module": "Aesop.Index.Basic",
+      "path": ".lake/packages/aesop/Aesop/Index/Basic.lean",
+      "sha256": "56ca5de2dd76dd716fbc18558dbc3e93502df64e8c22aacbd830cd1a23e20662",
+      "physical": 121,
+      "nonblank": 95,
+      "artifact_sha256": "45c32d5363d725edc54e7be12bf25c4b5417fe58cdd21a88759659623559b984"
+    },
+    {
+      "module": "Aesop.Index.DiscrTreeConfig",
+      "path": ".lake/packages/aesop/Aesop/Index/DiscrTreeConfig.lean",
+      "sha256": "d816388c2f73d1e51b6c84e41a79521fff82f606140ec4004a2ccf52f5bd91b7",
+      "physical": 33,
+      "nonblank": 24,
+      "artifact_sha256": "7b6f5fe050b421c7a94d8f886e51356c359374748b6ca9d8fc77cb96d7c26efc"
+    },
+    {
+      "module": "Aesop.Index.Forward",
+      "path": ".lake/packages/aesop/Aesop/Index/Forward.lean",
+      "sha256": "44cfc9d28fb915d76d810feeca2c7c727d271e9fe40f15c90e05ff838caa392c",
+      "physical": 89,
+      "nonblank": 74,
+      "artifact_sha256": "0b88a40e6aafda72752cf14199988f281c192f0747e1aaf2f366091bfd091af4"
+    },
+    {
+      "module": "Aesop.Index.RulePattern",
+      "path": ".lake/packages/aesop/Aesop/Index/RulePattern.lean",
+      "sha256": "01f61a1c3e7d673dfb32251a0675142bd35341cd025d2055edc59393213765fe",
+      "physical": 167,
+      "nonblank": 139,
+      "artifact_sha256": "4522f6e20a63f8b2422bca776ccd3f84b9d50ff3deb49edabe07906d48c2cac8"
+    },
+    {
+      "module": "Aesop.Main",
+      "path": ".lake/packages/aesop/Aesop/Main.lean",
+      "sha256": "1dcc1fcfff276a1d00cdc32cf2767d93ee6cd088247c6ab8c69c31c653160a33",
+      "physical": 48,
+      "nonblank": 42,
+      "artifact_sha256": "5c38e94e38ac475dfe8095f5341aaf5033294c87953f3a4502b5cbc8849a8319"
+    },
+    {
+      "module": "Aesop.Nanos",
+      "path": ".lake/packages/aesop/Aesop/Nanos.lean",
+      "sha256": "3dbae06eb9ecab0376f6202c2586a81327ef38871773a7c6a35d54b3998c2616",
+      "physical": 53,
+      "nonblank": 37,
+      "artifact_sha256": "163d74b7bef89175ebb109fab59a2f133779daf166a693d92c0bc298bb8971a6"
+    },
+    {
+      "module": "Aesop.Options.Internal",
+      "path": ".lake/packages/aesop/Aesop/Options/Internal.lean",
+      "sha256": "876ba63e306f608719c5dece7d92266cef9dda97e604b5b6860a9a2ba99f8e18",
+      "physical": 32,
+      "nonblank": 25,
+      "artifact_sha256": "e598c786fbb8decb5ebd464214047cf9de713193509f032432bb6e8244e3b0c6"
+    },
+    {
+      "module": "Aesop.Options.Public",
+      "path": ".lake/packages/aesop/Aesop/Options/Public.lean",
+      "sha256": "9aa5555935aa919f0fbdf069de4b0a8ab81ddae629a4db13180dc6f3d7123aec",
+      "physical": 211,
+      "nonblank": 194,
+      "artifact_sha256": "4b26adb882c09fafd897b113b38291560e3db68505b04f8062c0d95e7064d8f0"
+    },
+    {
+      "module": "Aesop.Percent",
+      "path": ".lake/packages/aesop/Aesop/Percent.lean",
+      "sha256": "018c491c4aba730acc649714091ff3b1605aa7fb40d302bf312b7d4477d8a76e",
+      "physical": 77,
+      "nonblank": 58,
+      "artifact_sha256": "5e22fa77b6ee4774eb41977a4a63644a3c22127b7825c660e0066a4ef7289bbe"
+    },
+    {
+      "module": "Aesop.Rule",
+      "path": ".lake/packages/aesop/Aesop/Rule.lean",
+      "sha256": "1f19949060bcb5757dd9637101643b36d4f8f4c567d181f47e0766bfa0290f23",
+      "physical": 209,
+      "nonblank": 140,
+      "artifact_sha256": "dd8d436b635c8c3e38781e25b9b74e18cfc66b81127fdaf0d88d97c09c1f01f0"
+    },
+    {
+      "module": "Aesop.Rule.Basic",
+      "path": ".lake/packages/aesop/Aesop/Rule/Basic.lean",
+      "sha256": "a01206a7097efc52821b86341c382beb4250349a095d1f78b831ed4f77586f5d",
+      "physical": 52,
+      "nonblank": 37,
+      "artifact_sha256": "d4f1aa64c74a5d797af01c235e3f7fd33fa0b26e34c6b51d2999ad7667371b11"
+    },
+    {
+      "module": "Aesop.Rule.Forward",
+      "path": ".lake/packages/aesop/Aesop/Rule/Forward.lean",
+      "sha256": "eb5613bd7d585643c601847f985613f4e54fc6719dbf010f858f4bee8f80c29d",
+      "physical": 88,
+      "nonblank": 67,
+      "artifact_sha256": "d79213775ca17cc89fed49a58996e8c6cc98eec645169ea1c784b678c7f4b79e"
+    },
+    {
+      "module": "Aesop.Rule.Name",
+      "path": ".lake/packages/aesop/Aesop/Rule/Name.lean",
+      "sha256": "6dc5bc557fd31bc927c3a0c86379fa37935148db857bc03181cc73e83d3f29b4",
+      "physical": 175,
+      "nonblank": 133,
+      "artifact_sha256": "8deec45d3b18d6a60f8a3cbcc149be12167ce7d57765677abafad71b62be6117"
+    },
+    {
+      "module": "Aesop.RulePattern",
+      "path": ".lake/packages/aesop/Aesop/RulePattern.lean",
+      "sha256": "597dec6514b1ac817578c101ed9ee1321e9e1d69430345b0b8c7c6e4fc96ee02",
+      "physical": 149,
+      "nonblank": 135,
+      "artifact_sha256": "849b8369dd08b0819bfb8bb9330b800b8dc20463adbe10d5e6c6812b05a560c5"
+    },
+    {
+      "module": "Aesop.RulePattern.Cache",
+      "path": ".lake/packages/aesop/Aesop/RulePattern/Cache.lean",
+      "sha256": "72de9f4d8b65463f066839ddade22d845cabee125f31dfbd167251459e1551fe",
+      "physical": 31,
+      "nonblank": 22,
+      "artifact_sha256": "f4a3111e5a6e0ed15ddc03a358c90c208abcd6201dcda77aa1bae619a6c8df7a"
+    },
+    {
+      "module": "Aesop.RuleSet",
+      "path": ".lake/packages/aesop/Aesop/RuleSet.lean",
+      "sha256": "7d08d9588a327688bb48a5c548f6ab7e2c2f9a3d1139f30f7287a1aa5f32ff68",
+      "physical": 620,
+      "nonblank": 542,
+      "artifact_sha256": "64f7825bfc53fc64651a9c060108cb36f34b3c14d1befc2d3bf5af1e0e2065ff"
+    },
+    {
+      "module": "Aesop.RuleSet.Filter",
+      "path": ".lake/packages/aesop/Aesop/RuleSet/Filter.lean",
+      "sha256": "38436d296949f99c983f9a2653095282d0e261f4757e4173f2a27b6e242da146",
+      "physical": 77,
+      "nonblank": 57,
+      "artifact_sha256": "30f92caf0239cc53ab5a4acbfb822694dcb03ea04bb3d172ba2d81dc12772676"
+    },
+    {
+      "module": "Aesop.RuleSet.Member",
+      "path": ".lake/packages/aesop/Aesop/RuleSet/Member.lean",
+      "sha256": "0b11f44c4ce0dabb0da8023a17c819806c1969039dd8c2bf7309205dda49b323",
+      "physical": 56,
+      "nonblank": 45,
+      "artifact_sha256": "16f67b7a78d42cf2d4e9a75bc34bfda42a9a67f5e7a283d45919bb8e0f406088"
+    },
+    {
+      "module": "Aesop.RuleSet.Name",
+      "path": ".lake/packages/aesop/Aesop/RuleSet/Name.lean",
+      "sha256": "935b8305a29faed6d0c6da368935c1f146674441650369d9e035621a4e27eb8a",
+      "physical": 29,
+      "nonblank": 18,
+      "artifact_sha256": "e54bcf182a62d3a7ef2e433aff6e9930a368d745daf9db5a89f786acab346f4a"
+    },
+    {
+      "module": "Aesop.RuleTac",
+      "path": ".lake/packages/aesop/Aesop/RuleTac.lean",
+      "sha256": "b0c4dc2069b3c874e533a11402c42d8edca375fde1c962e115e5e843a310d7e6",
+      "physical": 36,
+      "nonblank": 30,
+      "artifact_sha256": "104df92bcd05b23b822167782243c7f602ebaca0f25840042b901a34df9add5a"
+    },
+    {
+      "module": "Aesop.RuleTac.Apply",
+      "path": ".lake/packages/aesop/Aesop/RuleTac/Apply.lean",
+      "sha256": "5d9ac94541b87d943ddaa8ba9c29867d8a72e7fdaa0a60e44ce2ff510e3ae3fb",
+      "physical": 100,
+      "nonblank": 89,
+      "artifact_sha256": "e57403d26531567460274b0ab23e7110ee6de269d4350c988d61a872679997a1"
+    },
+    {
+      "module": "Aesop.RuleTac.Basic",
+      "path": ".lake/packages/aesop/Aesop/RuleTac/Basic.lean",
+      "sha256": "39788520fa03626c8d86caa3d4ad79d001185f3fc7336aa55d391262b0e51fe1",
+      "physical": 169,
+      "nonblank": 140,
+      "artifact_sha256": "809f1b635a8c7c20ab676303ed58f4b5955e2f88791adbdd69e5762523a8fc52"
+    },
+    {
+      "module": "Aesop.RuleTac.Cases",
+      "path": ".lake/packages/aesop/Aesop/RuleTac/Cases.lean",
+      "sha256": "41894e7d01212ce9a6c8915fa0c654a2a8b15a59d2dba8782e0e430dc25ae57d",
+      "physical": 89,
+      "nonblank": 78,
+      "artifact_sha256": "696eeee7a4c0d77e73a85522e88aea7edb1195b4426e565a968f2b05c41a3c8d"
+    },
+    {
+      "module": "Aesop.RuleTac.Descr",
+      "path": ".lake/packages/aesop/Aesop/RuleTac/Descr.lean",
+      "sha256": "0a04a56a1d99239ad7a5690e3a9e759808017251a061cd17306ef5e19433e7c0",
+      "physical": 37,
+      "nonblank": 28,
+      "artifact_sha256": "3e1f2fabb0b476f71edfe822213972fa4547b8c3b588592a16c327bdfb438693"
+    },
+    {
+      "module": "Aesop.RuleTac.ElabRuleTerm",
+      "path": ".lake/packages/aesop/Aesop/RuleTac/ElabRuleTerm.lean",
+      "sha256": "df3203dad823ab596246030972846252135d230edc9b7dd0768c2f92fe4e49c4",
+      "physical": 120,
+      "nonblank": 101,
+      "artifact_sha256": "805b29e5f113e1e15e25f0ee40594e2bb3817a13289fc3ef2e3d079292324475"
+    },
+    {
+      "module": "Aesop.RuleTac.Forward",
+      "path": ".lake/packages/aesop/Aesop/RuleTac/Forward.lean",
+      "sha256": "9dc9c8abf26334209bdd3b55dd48d54d7284a865d2110a4c0e94f95328d9826e",
+      "physical": 238,
+      "nonblank": 219,
+      "artifact_sha256": "a98c3546612c7ebe52707f3b55a5095549ac26574d2f09aae9fc0414afeba20f"
+    },
+    {
+      "module": "Aesop.RuleTac.Forward.Basic",
+      "path": ".lake/packages/aesop/Aesop/RuleTac/Forward/Basic.lean",
+      "sha256": "c4dc85c3d1508922296f86b32f78461955e2efcefe2852e4b87368dffb990dc0",
+      "physical": 123,
+      "nonblank": 103,
+      "artifact_sha256": "6f095d8fec8be5426b6b039302892d7ea166ce6a71d81222b8bc56717f6297f8"
+    },
+    {
+      "module": "Aesop.RuleTac.GoalDiff",
+      "path": ".lake/packages/aesop/Aesop/RuleTac/GoalDiff.lean",
+      "sha256": "975755be019f959083d5064737e3758e62caefcd1bb119dc6c8bca2bb0ca4aac",
+      "physical": 211,
+      "nonblank": 183,
+      "artifact_sha256": "04bfed6887a3fb17d75d19c4160d6de15034b9893f2f59f94aa0c022e0fecb70"
+    },
+    {
+      "module": "Aesop.RuleTac.Preprocess",
+      "path": ".lake/packages/aesop/Aesop/RuleTac/Preprocess.lean",
+      "sha256": "dc3c0227bea44873acdb1bee024043a5fd699812232e355a08f67654f4f7905c",
+      "physical": 32,
+      "nonblank": 26,
+      "artifact_sha256": "3969bfebd71b9a952ea5babd9847ff847b2c315eac238a01280475a103c5405e"
+    },
+    {
+      "module": "Aesop.RuleTac.RuleTerm",
+      "path": ".lake/packages/aesop/Aesop/RuleTac/RuleTerm.lean",
+      "sha256": "173fa280bee8b161326be2f951d61c3aa232ac06d0c16ac140e0bd16fa61e961",
+      "physical": 55,
+      "nonblank": 40,
+      "artifact_sha256": "9de72f0fc9557a89d6db1ddd9a5baa741a18bd852931b12155f1634b939a657d"
+    },
+    {
+      "module": "Aesop.RuleTac.Tactic",
+      "path": ".lake/packages/aesop/Aesop/RuleTac/Tactic.lean",
+      "sha256": "ae02990abe5a0b14c03d8b2fe15e6a86fbc94e266f07e8bbd7816af93bdac584",
+      "physical": 120,
+      "nonblank": 106,
+      "artifact_sha256": "2d6495918d268b114fa3a18935cfc58fc2014609671bca7d6584d7686f380269"
+    },
+    {
+      "module": "Aesop.Saturate",
+      "path": ".lake/packages/aesop/Aesop/Saturate.lean",
+      "sha256": "313a2d68709ed69c64130d24772e1fb4185aed98ca11509f7aeb7270edf97a88",
+      "physical": 222,
+      "nonblank": 197,
+      "artifact_sha256": "b1d96ff0289f0054106a60b7433d339205fa24ccc35a52c3784330d7734c1397"
+    },
+    {
+      "module": "Aesop.Script.Check",
+      "path": ".lake/packages/aesop/Aesop/Script/Check.lean",
+      "sha256": "411252b0d77ea0088b0c49ea73720ce2abe70d3987ca46341577ff610c66e90b",
+      "physical": 47,
+      "nonblank": 39,
+      "artifact_sha256": "1c2b5eca2f6804f979a5d037881fe100903f34e900bbaea43848cf333275f34a"
+    },
+    {
+      "module": "Aesop.Script.CtorNames",
+      "path": ".lake/packages/aesop/Aesop/Script/CtorNames.lean",
+      "sha256": "6d43226e76cdb8a76da204c9abea9959c83dfb506a7679542369b484c98d35ae",
+      "physical": 82,
+      "nonblank": 65,
+      "artifact_sha256": "b54dcd5508409d666eab7f1191c73eddee864c4e2ad4517c5051fd11a6a1535a"
+    },
+    {
+      "module": "Aesop.Script.GoalWithMVars",
+      "path": ".lake/packages/aesop/Aesop/Script/GoalWithMVars.lean",
+      "sha256": "cfea836cd3919948dac6e203f9f917ef3c366f8fae0dcf460148655aadb1cec4",
+      "physical": 29,
+      "nonblank": 19,
+      "artifact_sha256": "4103638e7392a25b05f5966dc13cf0ed11033fcd22582f3e0e8572cf2927821c"
+    },
+    {
+      "module": "Aesop.Script.Main",
+      "path": ".lake/packages/aesop/Aesop/Script/Main.lean",
+      "sha256": "c2db929766d316e142a87fb21dee362ac55c8470e346a8532bb7a6cc1ba9c926",
+      "physical": 85,
+      "nonblank": 75,
+      "artifact_sha256": "425c32419598790040b8995809dd7aa4c5ec6a31ddebea012f90c1af24f5e916"
+    },
+    {
+      "module": "Aesop.Script.OptimizeSyntax",
+      "path": ".lake/packages/aesop/Aesop/Script/OptimizeSyntax.lean",
+      "sha256": "1b12de57536bf443ef3ba4779da6111ed893476f8339f15baae76c050227a68c",
+      "physical": 81,
+      "nonblank": 71,
+      "artifact_sha256": "b3e09e391d241ef6976fe0b0ebf201b70f307987c9bedd25e7f337cd9c6fe576"
+    },
+    {
+      "module": "Aesop.Script.SScript",
+      "path": ".lake/packages/aesop/Aesop/Script/SScript.lean",
+      "sha256": "f4eb49215a0906021f649581312abeb4e61b6a400ef363114ddd896d17091eae",
+      "physical": 65,
+      "nonblank": 54,
+      "artifact_sha256": "c54a52486b2191bee37e49e92e4b32f1ed103f1f8c56f40c3f4043b8ef38c451"
+    },
+    {
+      "module": "Aesop.Script.ScriptM",
+      "path": ".lake/packages/aesop/Aesop/Script/ScriptM.lean",
+      "sha256": "19e55f1952c9b08ab7f070a90eb86e4e2081be8aae4b10977966f1fb4c7b7429",
+      "physical": 65,
+      "nonblank": 50,
+      "artifact_sha256": "b61cdf694fd739176c1bef7c4ddb7277ced2ccae1f5d2d76633caa7e9fa3c277"
+    },
+    {
+      "module": "Aesop.Script.SpecificTactics",
+      "path": ".lake/packages/aesop/Aesop/Script/SpecificTactics.lean",
+      "sha256": "26118ff575de646a61e88195c1b59c0e1fde2fab68052a25b9a68f79e5e5133e",
+      "physical": 421,
+      "nonblank": 371,
+      "artifact_sha256": "9c865bd370edfe81115d4cddc61656e64668d964bdd62448c4a107a01a44b060"
+    },
+    {
+      "module": "Aesop.Script.Step",
+      "path": ".lake/packages/aesop/Aesop/Script/Step.lean",
+      "sha256": "b200c193512da81f639bf68cd33cf2f1a564698102734c8920a0cbbe9b75e9e9",
+      "physical": 172,
+      "nonblank": 147,
+      "artifact_sha256": "2a2c392cde5035147cb547cd685485f21f5b9c88ea7e3fba98a8bfe200a3ffc4"
+    },
+    {
+      "module": "Aesop.Script.StructureDynamic",
+      "path": ".lake/packages/aesop/Aesop/Script/StructureDynamic.lean",
+      "sha256": "35d1aaab87fbdf44bd61096644fe2c3b69f963a488bfce22f83ba66e664c7a28",
+      "physical": 173,
+      "nonblank": 153,
+      "artifact_sha256": "b06064299d7de5f1753ae986d784f62aef29c883443667b73b6d6209c7e330bf"
+    },
+    {
+      "module": "Aesop.Script.StructureStatic",
+      "path": ".lake/packages/aesop/Aesop/Script/StructureStatic.lean",
+      "sha256": "f06132cd7573e7ef4426ed53fd3c6b3d2135916a065a110848c148dfdd5a8182",
+      "physical": 77,
+      "nonblank": 63,
+      "artifact_sha256": "66ef8278189ee56f07a43263cd7066edd399fbf34986fd151d3a33dbcf2a774b"
+    },
+    {
+      "module": "Aesop.Script.Tactic",
+      "path": ".lake/packages/aesop/Aesop/Script/Tactic.lean",
+      "sha256": "48c1dc81b64c4dabf93ab71c03d1501ac2eb5f44eb1f7ef879d04c306285b01e",
+      "physical": 43,
+      "nonblank": 29,
+      "artifact_sha256": "40898afaeae8bdefaecd8b2c374be86aa535ad0323906bb1a7e4e40f397b482e"
+    },
+    {
+      "module": "Aesop.Script.TacticState",
+      "path": ".lake/packages/aesop/Aesop/Script/TacticState.lean",
+      "sha256": "aca2291287516db2491c648170b3d169139488d029800de3e0bfe2e02e24e851",
+      "physical": 113,
+      "nonblank": 93,
+      "artifact_sha256": "f5b8fa3a82959343d4f5bf9c6d58c69f917f052fce79927a0d2b113734f65bf6"
+    },
+    {
+      "module": "Aesop.Script.UScript",
+      "path": ".lake/packages/aesop/Aesop/Script/UScript.lean",
+      "sha256": "fc59c178a83442d842c44923ecaa7c358385b7ee92ece83971ee4153ff492610",
+      "physical": 41,
+      "nonblank": 31,
+      "artifact_sha256": "de09359b776a4b47dfad88546b28ed17d4ca331de56fd8f8562767ab8ea2894e"
+    },
+    {
+      "module": "Aesop.Script.UScriptToSScript",
+      "path": ".lake/packages/aesop/Aesop/Script/UScriptToSScript.lean",
+      "sha256": "044092129a8e108b73bf627e4ea77a15f79b36c0b355932628e36c0f48186828",
+      "physical": 141,
+      "nonblank": 122,
+      "artifact_sha256": "024c4bd3dddbbbb48cf96608df8deff9b3b6a5063f7e3dd4369e1c411bccf6a4"
+    },
+    {
+      "module": "Aesop.Script.Util",
+      "path": ".lake/packages/aesop/Aesop/Script/Util.lean",
+      "sha256": "e4cd604a4f74b8bd2a5da676736ae0080d709f8892e78785000a24231b2d0122",
+      "physical": 53,
+      "nonblank": 46,
+      "artifact_sha256": "a1ed05832c98d4b03d44bc1d3dd62af4a352a454fefe8800b77d77eebab8d224"
+    },
+    {
+      "module": "Aesop.Search.ExpandSafePrefix",
+      "path": ".lake/packages/aesop/Aesop/Search/ExpandSafePrefix.lean",
+      "sha256": "63c84297e8e22340506d96700667325c8d197afcbaebeedd4db787e57c3ce07d",
+      "physical": 85,
+      "nonblank": 70,
+      "artifact_sha256": "67e6b17e83636bce9852783946e6f164b08f1966a94ab4fc919eb9e64c575b20"
+    },
+    {
+      "module": "Aesop.Search.Expansion",
+      "path": ".lake/packages/aesop/Aesop/Search/Expansion.lean",
+      "sha256": "7eeee4656e838e398ce12fbab36a9fc5920d6d95b8d4207db731ad65d552ee1b",
+      "physical": 271,
+      "nonblank": 236,
+      "artifact_sha256": "260babcc2b20c56465929608beebd1f8efa599c1daeab4da242177cd37439d40"
+    },
+    {
+      "module": "Aesop.Search.Expansion.Basic",
+      "path": ".lake/packages/aesop/Aesop/Search/Expansion/Basic.lean",
+      "sha256": "2476339216f379c2cde0fde4b885e9e3b4e5ecbdb41bc07e7fc8e62c470a2e46",
+      "physical": 32,
+      "nonblank": 26,
+      "artifact_sha256": "3b42d56663726ed39981a64e90cdc8a7a57c8a77ddf8c6c67cdf1095e5cbc74a"
+    },
+    {
+      "module": "Aesop.Search.Expansion.Norm",
+      "path": ".lake/packages/aesop/Aesop/Search/Expansion/Norm.lean",
+      "sha256": "c366e6d89d41f83eec01ebe6a704ddb1e6227cd756e35a40525da3251a13fc56",
+      "physical": 442,
+      "nonblank": 395,
+      "artifact_sha256": "120979f593bb7761ffa68f0df203c9497ec68d02d7bf5ee872f30438b3c38a50"
+    },
+    {
+      "module": "Aesop.Search.Expansion.Simp",
+      "path": ".lake/packages/aesop/Aesop/Search/Expansion/Simp.lean",
+      "sha256": "2b43d8d550d9e702f644a88205e6f0fd1fb7e28480064e5642c753e218e9ba85",
+      "physical": 106,
+      "nonblank": 90,
+      "artifact_sha256": "34a2b6529daa9a15a28b0af98cefd227ef83e6f373fd49a90df9970f5b4a1a44"
+    },
+    {
+      "module": "Aesop.Search.Main",
+      "path": ".lake/packages/aesop/Aesop/Search/Main.lean",
+      "sha256": "7f32a6a524aeee0f6df8694575e47f74442f238444ddddb38cdd174c08cc8462",
+      "physical": 290,
+      "nonblank": 265,
+      "artifact_sha256": "b0cd3bdd5702fbf10c45277ed335ebe7c63ddd8ac081ff8c1e72baa24c042729"
+    },
+    {
+      "module": "Aesop.Search.Queue",
+      "path": ".lake/packages/aesop/Aesop/Search/Queue.lean",
+      "sha256": "3ef26820f9353eb26342c06a2388b743422d0bc5f40fa99dc8af9304311ac952",
+      "physical": 140,
+      "nonblank": 106,
+      "artifact_sha256": "eceeb508442b52a7cf0028729cecb7d563f251235ac6e0d9f82dbd18a25f49c9"
+    },
+    {
+      "module": "Aesop.Search.Queue.Class",
+      "path": ".lake/packages/aesop/Aesop/Search/Queue/Class.lean",
+      "sha256": "c2b64776f16a3efb5bec2d2e0b53e42754a03df46572b2cb3cd6ab221f24d7bd",
+      "physical": 26,
+      "nonblank": 18,
+      "artifact_sha256": "afe607cb51a20ac93d68ad583d81eeebd57b5fc43f5ecad540cc0cad6e9feb25"
+    },
+    {
+      "module": "Aesop.Search.RuleSelection",
+      "path": ".lake/packages/aesop/Aesop/Search/RuleSelection.lean",
+      "sha256": "f2fa0fe863e2a1872232f4303573e5ea014adc6833a13f389fdb7930bdf74242",
+      "physical": 63,
+      "nonblank": 53,
+      "artifact_sha256": "fd20b868f8eb631ebe4be768e56296c31587e9fa250b7840aa5a4a1f915858f3"
+    },
+    {
+      "module": "Aesop.Search.SearchM",
+      "path": ".lake/packages/aesop/Aesop/Search/SearchM.lean",
+      "sha256": "2fa61f1477d9df307637caa0fbe29de553b6dc7a83d2ad9dad4845078ef6fbee",
+      "physical": 137,
+      "nonblank": 106,
+      "artifact_sha256": "16e5ff91dac047a45d6d6400341c888ebd5f5f0e07dbde7893d52f7a8926df71"
+    },
+    {
+      "module": "Aesop.Stats.Basic",
+      "path": ".lake/packages/aesop/Aesop/Stats/Basic.lean",
+      "sha256": "dfd6a895c344ebe6a1dddc573c0886403bec5ea839b5b4b5c66e6aa523233319",
+      "physical": 281,
+      "nonblank": 223,
+      "artifact_sha256": "43db8ed41863fb99f0cb195c960b5155756e0d75f1a64dcf2b92f0a4a07a8fe1"
+    },
+    {
+      "module": "Aesop.Stats.Extension",
+      "path": ".lake/packages/aesop/Aesop/Stats/Extension.lean",
+      "sha256": "a135bd78e2f504f1774db72c9c3b4f1bc6a25bafcecee4af5ef7a0286c45575f",
+      "physical": 87,
+      "nonblank": 70,
+      "artifact_sha256": "be42e7379e67435883fe75a642950ba124e5ebb4a2953d193b9f174f03487312"
+    },
+    {
+      "module": "Aesop.Stats.File",
+      "path": ".lake/packages/aesop/Aesop/Stats/File.lean",
+      "sha256": "86a5ae9d2ae2953177c0158a9f27f4b9df4b6e61be0bb53bfabee44ec7d3aeac",
+      "physical": 52,
+      "nonblank": 43,
+      "artifact_sha256": "6d66aff60d8e8e0a2097e850f1bda82a5bf418b39a91efc6711964b37a4eb068"
+    },
+    {
+      "module": "Aesop.Stats.Report",
+      "path": ".lake/packages/aesop/Aesop/Stats/Report.lean",
+      "sha256": "b4c897105bce396b9f63a8d0362b77cf95ee9f624cda23d5bdfab19bc12bcea4",
+      "physical": 154,
+      "nonblank": 137,
+      "artifact_sha256": "1ac83b7bd1f1d5039db656e1b63e6e1a8fe695e30a91f7814e9a88e9fef94ad5"
+    },
+    {
+      "module": "Aesop.Tracing",
+      "path": ".lake/packages/aesop/Aesop/Tracing.lean",
+      "sha256": "9dcb9960323578ca32cf4c60e575169e3fc37fcb303dcb64b33a167e3abc5fd2",
+      "physical": 184,
+      "nonblank": 145,
+      "artifact_sha256": "c4fada6f33f0e71726bdcd1fee709006197c10609c42f1620a3e07756f7a600d"
+    },
+    {
+      "module": "Aesop.Tree.AddRapp",
+      "path": ".lake/packages/aesop/Aesop/Tree/AddRapp.lean",
+      "sha256": "a3d5fc58f60c4a14992682988937c8c2a0855bce9cf7da20e41f8e8e0831922e",
+      "physical": 323,
+      "nonblank": 293,
+      "artifact_sha256": "cab3f3863d07b14eaef9606ce7d30c0994532215475112fddb81ffbfa24604ff"
+    },
+    {
+      "module": "Aesop.Tree.Check",
+      "path": ".lake/packages/aesop/Aesop/Tree/Check.lean",
+      "sha256": "26358e41dbaf1c391bd0d55035975da5f641333e56088b52e7edf66f778723bb",
+      "physical": 242,
+      "nonblank": 221,
+      "artifact_sha256": "095b90e258221317a95aa7aeef347faaa547bf8b425624ca2c94ed37370464ee"
+    },
+    {
+      "module": "Aesop.Tree.Data",
+      "path": ".lake/packages/aesop/Aesop/Tree/Data.lean",
+      "sha256": "abe682ec1aa9891b0005da83f46e3be6271e2e5e451bcd34431b6faa95f40b51",
+      "physical": 924,
+      "nonblank": 687,
+      "artifact_sha256": "7b2276a8c8626ace3e991e1e8949133d775634e731f67f1709c5895453042b56"
+    },
+    {
+      "module": "Aesop.Tree.Data.ForwardRuleMatches",
+      "path": ".lake/packages/aesop/Aesop/Tree/Data/ForwardRuleMatches.lean",
+      "sha256": "a23be6e151064f3a3886642ade55bb7a4c43793b749f98ae8889f687cc242b4d",
+      "physical": 124,
+      "nonblank": 100,
+      "artifact_sha256": "f839e8dcd6cb392a3505d9e360aa9a3c709f9c64bc24cb132b2f76fbecada34c"
+    },
+    {
+      "module": "Aesop.Tree.ExtractProof",
+      "path": ".lake/packages/aesop/Aesop/Tree/ExtractProof.lean",
+      "sha256": "f1c5310f3fa55583b3389c2f1514da1628d3c3574e229cc383894005c2968b83",
+      "physical": 189,
+      "nonblank": 157,
+      "artifact_sha256": "2f84295555c74483a79ceaf08db84c769b511c8e3f6e65f3e9d625ca34bff1be"
+    },
+    {
+      "module": "Aesop.Tree.ExtractScript",
+      "path": ".lake/packages/aesop/Aesop/Tree/ExtractScript.lean",
+      "sha256": "5474c713ef7f0d9a386248362e0e4170a9a2f31d6d85ad2f6f19bfd8520a8ba0",
+      "physical": 136,
+      "nonblank": 110,
+      "artifact_sha256": "13ced7c08edd0de9d59d4c12fadc430832f44719ddc68be0f64fcea228bf8ce6"
+    },
+    {
+      "module": "Aesop.Tree.Free",
+      "path": ".lake/packages/aesop/Aesop/Tree/Free.lean",
+      "sha256": "46a55621040a2c41891df504fb8b9d81e9958cd17afb8ecf4472f33c34f4db76",
+      "physical": 59,
+      "nonblank": 45,
+      "artifact_sha256": "8c51fa9f730140a0d0562b53b65afd3c1a6d5e4e684ddbb27bf74d6068ec4a6f"
+    },
+    {
+      "module": "Aesop.Tree.RunMetaM",
+      "path": ".lake/packages/aesop/Aesop/Tree/RunMetaM.lean",
+      "sha256": "d89a9840aa5f12e9306b25139a51846c2717d344b57018c9f476566d713a4433",
+      "physical": 100,
+      "nonblank": 77,
+      "artifact_sha256": "a966f5b8df946f3a69c5612a5d1f5fd1ab0dc600530233fb9a73b45e3fafefa2"
+    },
+    {
+      "module": "Aesop.Tree.State",
+      "path": ".lake/packages/aesop/Aesop/Tree/State.lean",
+      "sha256": "4306bdabd6512e343c659fb15d86d399d1dc85a8afe5bab8a417fc3a906aa501",
+      "physical": 239,
+      "nonblank": 200,
+      "artifact_sha256": "70237614e184033976d1ad32cd5f5a9a55ca668b7692728f9de6d90dcb378b8f"
+    },
+    {
+      "module": "Aesop.Tree.Stats",
+      "path": ".lake/packages/aesop/Aesop/Tree/Stats.lean",
+      "sha256": "bc6c2be59c61021bc55dfe67867be975a1dc24caa4d6ed8dfcfd6db38eeefffc",
+      "physical": 41,
+      "nonblank": 35,
+      "artifact_sha256": "60df545cb06262fd2ba263f239655b5c807822f925404724387d915b01ba08f6"
+    },
+    {
+      "module": "Aesop.Tree.Tracing",
+      "path": ".lake/packages/aesop/Aesop/Tree/Tracing.lean",
+      "sha256": "e17bab4a5c0e98853c231b9221d02491402793a50ab8706f14949f63d4ff93f6",
+      "physical": 133,
+      "nonblank": 118,
+      "artifact_sha256": "92faa6604a452e965f5230ae8027ee0e3fafbc3801a81bd38139df879d7b52f9"
+    },
+    {
+      "module": "Aesop.Tree.Traversal",
+      "path": ".lake/packages/aesop/Aesop/Tree/Traversal.lean",
+      "sha256": "6b9401204d8b69e878edd762c1212705e326fb1deb8f89b71922377dff666feb",
+      "physical": 113,
+      "nonblank": 97,
+      "artifact_sha256": "230d2c16c2ccf7e4a1128e27fb06bfa2ae8843af8ab2c23a2b64c86a7e2e1da5"
+    },
+    {
+      "module": "Aesop.Tree.TreeM",
+      "path": ".lake/packages/aesop/Aesop/Tree/TreeM.lean",
+      "sha256": "c412d8a3512fa4a8eec257efbfc36149ac046360d41fe079ff5b1f3d8bccc392",
+      "physical": 141,
+      "nonblank": 116,
+      "artifact_sha256": "4e340d3c5ef153b7aaf5a9c9285cf13bc5750435c291bf3ce641bea013a2065d"
+    },
+    {
+      "module": "Aesop.Tree.UnsafeQueue",
+      "path": ".lake/packages/aesop/Aesop/Tree/UnsafeQueue.lean",
+      "sha256": "8e5b976a26d9817f19d45986b8ecf017c08d06f9516eba3193ada2bdfb2adacd",
+      "physical": 83,
+      "nonblank": 58,
+      "artifact_sha256": "daf7f3aa76ed833c4fc90c974df12b4ad39f15871eedd34d0fb1b9e5c80055f4"
+    },
+    {
+      "module": "Aesop.Util.Basic",
+      "path": ".lake/packages/aesop/Aesop/Util/Basic.lean",
+      "sha256": "1deccb649a313f8f76e92cfc12dac717e68b204d1aa63e40c65202319a184c9c",
+      "physical": 522,
+      "nonblank": 433,
+      "artifact_sha256": "1bdfd366599bf30624943bcdb8fdb36b3d9bb597da74d6393926d1c8f1d03b77"
+    },
+    {
+      "module": "Aesop.Util.EqualUpToIds",
+      "path": ".lake/packages/aesop/Aesop/Util/EqualUpToIds.lean",
+      "sha256": "75bfcbaf24de1195884d35c6a2706645eb27ee2f369192340fd3660f8a0f3bd7",
+      "physical": 428,
+      "nonblank": 377,
+      "artifact_sha256": "d60dd793f0bdd25bbdabb3751f358d5bb8d3aa3e8937554dcf2b8e89b5479fe9"
+    },
+    {
+      "module": "Aesop.Util.OrderedHashSet",
+      "path": ".lake/packages/aesop/Aesop/Util/OrderedHashSet.lean",
+      "sha256": "8bd05912708184e2f18180441ce4feab19e62263daa3e43cebc8f1216e09015d",
+      "physical": 74,
+      "nonblank": 53,
+      "artifact_sha256": "0ff3b53c3a2bbe56d4256d9945c734d4708ecb722914431d9eaacbb417d933c9"
+    },
+    {
+      "module": "Aesop.Util.Tactic",
+      "path": ".lake/packages/aesop/Aesop/Util/Tactic.lean",
+      "sha256": "fec2b66aab7c69d825a191b7f136bc3ee3388b4dba7c816dd1c20277e651ca7b",
+      "physical": 50,
+      "nonblank": 42,
+      "artifact_sha256": "271a4e0d25755014f0b4e4888965add39a40bf8a3a62cadd39443c12949717d1"
+    },
+    {
+      "module": "Aesop.Util.Tactic.Ext",
+      "path": ".lake/packages/aesop/Aesop/Util/Tactic/Ext.lean",
+      "sha256": "7cb49b37e100e31dc4b1c0b5b8921344e23a3bdb306afc33adc667d06c0661f1",
+      "physical": 54,
+      "nonblank": 46,
+      "artifact_sha256": "8cd0ad1cfb57e4185dabf4af28cef1f2433e650d0fe67cdd98056f0129a36a66"
+    },
+    {
+      "module": "Aesop.Util.Tactic.Unfold",
+      "path": ".lake/packages/aesop/Aesop/Util/Tactic/Unfold.lean",
+      "sha256": "4c048632f7f7fee02d63ce3bfd1685cda8c0428004edbea09552d26c81debce7",
+      "physical": 44,
+      "nonblank": 36,
+      "artifact_sha256": "4ec8ad8b39a240a2c876bd2260d3d77303c819a724e122aca4db3c2154595251"
+    },
+    {
+      "module": "Aesop.Util.Unfold",
+      "path": ".lake/packages/aesop/Aesop/Util/Unfold.lean",
+      "sha256": "38fa112bb2fe7ade0feed23a4f5375cdfb4273eb7d8f0290c298c14b4f77c78a",
+      "physical": 116,
+      "nonblank": 104,
+      "artifact_sha256": "fb4836fb17ba57fc6d55bb54aa4cf3d0a7c01a36382079ebf96eb24fd389aa07"
+    },
+    {
+      "module": "Aesop.Util.UnionFind",
+      "path": ".lake/packages/aesop/Aesop/Util/UnionFind.lean",
+      "sha256": "6da0d9be7470f222aa4b42922e5ed556e4e36bfb30a0971ae6257a8851ca3d8f",
+      "physical": 120,
+      "nonblank": 100,
+      "artifact_sha256": "a4eb7bd88975561c96bc94a164617be5e6ed9c8f115615781fdf60d9983b6369"
+    },
+    {
+      "module": "Aesop.Util.UnorderedArraySet",
+      "path": ".lake/packages/aesop/Aesop/Util/UnorderedArraySet.lean",
+      "sha256": "8e829303d7583ebb284ee574c0b5779f03478b4998eeaadd732958f475a7a4d8",
+      "physical": 146,
+      "nonblank": 108,
+      "artifact_sha256": "1a2341673a5d0ef3642a2afae121db4691038b4890fd089bc5775c5139cad188"
+    },
+    {
+      "module": "Batteries.Classes.Order",
+      "path": ".lake/packages/batteries/Batteries/Classes/Order.lean",
+      "sha256": "1a90e03feb67476e4bec8afb890fbc5825453e7830c63bcfd081d4cbaf3d409d",
+      "physical": 298,
+      "nonblank": 236,
+      "artifact_sha256": "d899cf2582c1549f624d5950771da11f1d56d71b679c38abb7b7ff6dd97afb58"
+    },
+    {
+      "module": "Batteries.CodeAction.Deprecated",
+      "path": ".lake/packages/batteries/Batteries/CodeAction/Deprecated.lean",
+      "sha256": "71a66d712441f3b18513df866157a9caf92152539f9ac107407991474c2eb885",
+      "physical": 74,
+      "nonblank": 65,
+      "artifact_sha256": "6ac012c467e6170af05263426b13793a8f1062440c59d05dd137f99e223a0410"
+    },
+    {
+      "module": "Batteries.Control.AlternativeMonad",
+      "path": ".lake/packages/batteries/Batteries/Control/AlternativeMonad.lean",
+      "sha256": "27d072ed09741db397281311aa269a28a8e45d076aa4178d1cd22919bb339f2b",
+      "physical": 204,
+      "nonblank": 153,
+      "artifact_sha256": "460cd0ecd5b816064789fa09e3624f918adffb4a962080eb78d056b7b10b3eee"
+    },
+    {
+      "module": "Batteries.Control.ForInStep.Basic",
+      "path": ".lake/packages/batteries/Batteries/Control/ForInStep/Basic.lean",
+      "sha256": "771b15dea4c4a046168f05e670d689d1e4471d88fc0408b1c49b2391b0efe2ac",
+      "physical": 37,
+      "nonblank": 31,
+      "artifact_sha256": "a6519a31698b8496931ef2956ad1528df391ccca7d856c1d974c031e9a6c4f6b"
+    },
+    {
+      "module": "Batteries.Control.Lemmas",
+      "path": ".lake/packages/batteries/Batteries/Control/Lemmas.lean",
+      "sha256": "cb4c265e7918a6cb9b6271ed89d51d3b3f7ba7f786acc33c257d41145d6ce4cf",
+      "physical": 63,
+      "nonblank": 44,
+      "artifact_sha256": "ba18ed8a92935e3aa8a055a9426ba2c408e9198a92cd86532f50a039eedc895d"
+    },
+    {
+      "module": "Batteries.Control.Nondet.Basic",
+      "path": ".lake/packages/batteries/Batteries/Control/Nondet/Basic.lean",
+      "sha256": "837863d120c0ce410dfc798dd6722653a5b035c4a79013b6bfe80520f8cb1176",
+      "physical": 215,
+      "nonblank": 172,
+      "artifact_sha256": "d7b507051bbee1726d142ef7480d5c56a3d8ad61f38aa03d26517a74acbc1114"
+    },
+    {
+      "module": "Batteries.Data.Array.Basic",
+      "path": ".lake/packages/batteries/Batteries/Data/Array/Basic.lean",
+      "sha256": "bf1d7b68ce2c99552b597bdc7cdb5b32eb00e579cfed88dda01bdf62d66c10a8",
+      "physical": 431,
+      "nonblank": 384,
+      "artifact_sha256": "2b9a24a39bd68b3fe7fabd7e140d7cb25a3e32ba5646c369ddac6e80c93c984e"
+    },
+    {
+      "module": "Batteries.Data.Array.Merge",
+      "path": ".lake/packages/batteries/Batteries/Data/Array/Merge.lean",
+      "sha256": "99ae60d09df4afb58d0d47b822215fe5c1fbc362c9c406ae71abfbc58285781d",
+      "physical": 111,
+      "nonblank": 101,
+      "artifact_sha256": "4cdf79237a6590622abd75bacfed0ad82b1876e0063632066df633c1cdc81ce3"
+    },
+    {
+      "module": "Batteries.Data.BinomialHeap.Basic",
+      "path": ".lake/packages/batteries/Batteries/Data/BinomialHeap/Basic.lean",
+      "sha256": "c2b986193375f5647e73c348f01fd16d5c3333007d6c938b1d3154269e539c6f",
+      "physical": 591,
+      "nonblank": 497,
+      "artifact_sha256": "b0e1a45eddba85aff723196da05df378bef4a0a69fca17a1519bbc730114359c"
+    },
+    {
+      "module": "Batteries.Data.Char",
+      "path": ".lake/packages/batteries/Batteries/Data/Char.lean",
+      "sha256": "4aceaed053b9b9aad6af3ba3fcdfad97f71655e590b12ee7dc01bec4dc40f642",
+      "physical": 4,
+      "nonblank": 3,
+      "artifact_sha256": "f55e8f7a2c2b8dd4890e29a3421065d961a987be82134fa7899120dabbdc2a35"
+    },
+    {
+      "module": "Batteries.Data.Char.AsciiCasing",
+      "path": ".lake/packages/batteries/Batteries/Data/Char/AsciiCasing.lean",
+      "sha256": "0c43cc4eecc0d1b1eb032e893d2246fe464152779a6c0c1a807e99db42663487",
+      "physical": 179,
+      "nonblank": 148,
+      "artifact_sha256": "75f88fc165f32b900b1c52854f37eabe63e3e9d4ba7d1ce52351134ea6d7be7d"
+    },
+    {
+      "module": "Batteries.Data.Char.Basic",
+      "path": ".lake/packages/batteries/Batteries/Data/Char/Basic.lean",
+      "sha256": "d7d9b4a97263719579add149fbe47c937e33da9896f76328b5005cac852b0a7c",
+      "physical": 192,
+      "nonblank": 157,
+      "artifact_sha256": "b5d61a946b8f4fdd653a0913bf2684386cd561c1acbccad03f6aea432ccfa018"
+    },
+    {
+      "module": "Batteries.Data.Except",
+      "path": ".lake/packages/batteries/Batteries/Data/Except.lean",
+      "sha256": "966375259c8faac31f8aae5c7380f2646cc57bd190ebbce430cd834b22c3dc65",
+      "physical": 71,
+      "nonblank": 52,
+      "artifact_sha256": "7da651a396222d08bc434cd78a55ac2ef0fef1014306e6582c34e4abd01f3f2f"
+    },
+    {
+      "module": "Batteries.Data.MLList.Basic",
+      "path": ".lake/packages/batteries/Batteries/Data/MLList/Basic.lean",
+      "sha256": "da94447391d6c9fa2815f52e0ecfc2cc6cac5723327e94ae7b355020c6c71cf4",
+      "physical": 478,
+      "nonblank": 392,
+      "artifact_sha256": "9ad9312997482a9becb28b5a430c92240463e0b35f520c6d1424a809013bce6a"
+    },
+    {
+      "module": "Batteries.Data.Nat.Basic",
+      "path": ".lake/packages/batteries/Batteries/Data/Nat/Basic.lean",
+      "sha256": "c3bda4b012ec11aa55ea1c4afcc74430ca8160fb3c7e1c09e5bd393252ff1234",
+      "physical": 99,
+      "nonblank": 88,
+      "artifact_sha256": "55931a2da23b0594bc3157a0f1c740cdcf03d9bea27d8110d5040b156ba5d4ff"
+    },
+    {
+      "module": "Batteries.Data.Nat.Lemmas",
+      "path": ".lake/packages/batteries/Batteries/Data/Nat/Lemmas.lean",
+      "sha256": "9e65bceebc1a7afba02085dfbff33f7b023441cfe8f4b892b19158c81b418656",
+      "physical": 243,
+      "nonblank": 193,
+      "artifact_sha256": "efc3320a62665420aea6a4b5351809a82e6391e432afc9068dbbe632bead6c3c"
+    },
+    {
+      "module": "Batteries.Data.UInt",
+      "path": ".lake/packages/batteries/Batteries/Data/UInt.lean",
+      "sha256": "3884de45b71d7a30c2b2f242e049106121ae100681ce7c4e392d94b158afde05",
+      "physical": 208,
+      "nonblank": 155,
+      "artifact_sha256": "64a6c41991d5f98fe328b905ca68f0933094553224a29dd4e3d0429bd5249ab6"
+    },
+    {
+      "module": "Batteries.Lean.AttributeExtra",
+      "path": ".lake/packages/batteries/Batteries/Lean/AttributeExtra.lean",
+      "sha256": "3641248d3190229a2b772111bf6081839d67dd01f1026b9e4cb1b8a7a215def5",
+      "physical": 111,
+      "nonblank": 91,
+      "artifact_sha256": "e7f1a5a82d4d12e83d2cd3afc7283edcea516200ba7d0331ae57419e16fad427"
+    },
+    {
+      "module": "Batteries.Lean.Except",
+      "path": ".lake/packages/batteries/Batteries/Lean/Except.lean",
+      "sha256": "ec78b37d65704c2bc22b60312c43647b72ba9087208b1e5d4b949bad1adaa529",
+      "physical": 9,
+      "nonblank": 8,
+      "artifact_sha256": "d951d942d7e428e47abfe21e72baae9ad82cba7f302e25723c0a50aaf68e9841"
+    },
+    {
+      "module": "Batteries.Lean.Expr",
+      "path": ".lake/packages/batteries/Batteries/Lean/Expr.lean",
+      "sha256": "4d52c71554af7541eeacb4d8ce040749cd1ae29956b46c2847fbfe0a3e501d51",
+      "physical": 114,
+      "nonblank": 95,
+      "artifact_sha256": "4ecafba7c362555dff0846254fea4be1dc37fd85fff6b5c37d3981042f62a377"
+    },
+    {
+      "module": "Batteries.Lean.HashSet",
+      "path": ".lake/packages/batteries/Batteries/Lean/HashSet.lean",
+      "sha256": "eac1540b26255ca062e0bfa2e22a15350e61d47ab5570f336d099cd4a7acfa91",
+      "physical": 37,
+      "nonblank": 30,
+      "artifact_sha256": "2a5d2ca73a331eac132781faea5877a9d88eafcb9e0efe1b93e444e0b221cead"
+    },
+    {
+      "module": "Batteries.Lean.Meta.Basic",
+      "path": ".lake/packages/batteries/Batteries/Lean/Meta/Basic.lean",
+      "sha256": "bd95659ec95e023ef740b948cb16f873d243123e21b6ca258d177c84dea232d7",
+      "physical": 169,
+      "nonblank": 142,
+      "artifact_sha256": "c138f6cb54aad0ddc03f722208b2e75ab6c272df336aa6d6371697baba17d55c"
+    },
+    {
+      "module": "Batteries.Lean.Meta.DiscrTree",
+      "path": ".lake/packages/batteries/Batteries/Lean/Meta/DiscrTree.lean",
+      "sha256": "60bb0fb7aed243338017a2315eef8df1742b746e2824b2b70ad94d82b5fda76d",
+      "physical": 61,
+      "nonblank": 49,
+      "artifact_sha256": "0a7b43dfccb1a4ad41761f2cb59e1b198a8aa0c06e837ac8afed6aab3bf1d366"
+    },
+    {
+      "module": "Batteries.Lean.Meta.Expr",
+      "path": ".lake/packages/batteries/Batteries/Lean/Meta/Expr.lean",
+      "sha256": "4be8cab002d43468c8786f1fe8f0239c1fdfc3af47782cf62c7447af48c0bd80",
+      "physical": 19,
+      "nonblank": 15,
+      "artifact_sha256": "0d89e3ba353a53b1c68afb7ba19e0c9aa1fd593a3b3d027e2f42fc98ecfc9dc6"
+    },
+    {
+      "module": "Batteries.Lean.Meta.Inaccessible",
+      "path": ".lake/packages/batteries/Batteries/Lean/Meta/Inaccessible.lean",
+      "sha256": "908f13db431c6e260531df08ef415d6f9a4ca817652591d220f775702a9eac77",
+      "physical": 65,
+      "nonblank": 59,
+      "artifact_sha256": "dc361bb658b8b0c206b7064026d9d5f60eac6c5318eb7212d1ff421811fb7d36"
+    },
+    {
+      "module": "Batteries.Lean.Meta.InstantiateMVars",
+      "path": ".lake/packages/batteries/Batteries/Lean/Meta/InstantiateMVars.lean",
+      "sha256": "5ab518504824ed0a37a087e1fd727e1cffb48ed3c1a677c87c80cc72d0c1910c",
+      "physical": 69,
+      "nonblank": 60,
+      "artifact_sha256": "b5bd5f0af50ae2d39bccd2187bba1e3a64b18a1f3dcd49e885e5b94a087fe41c"
+    },
+    {
+      "module": "Batteries.Lean.Meta.SavedState",
+      "path": ".lake/packages/batteries/Batteries/Lean/Meta/SavedState.lean",
+      "sha256": "3d1b32015f7615b5c2c888a08b8f8a99e84d1275d37b8b9c6f51d3d7dd42caa1",
+      "physical": 53,
+      "nonblank": 43,
+      "artifact_sha256": "20a7e60ba2ce9ca756ec6b6d0299f4134bc0b6f0259485ff5e9d5d17d838517a"
+    },
+    {
+      "module": "Batteries.Lean.Meta.UnusedNames",
+      "path": ".lake/packages/batteries/Batteries/Lean/Meta/UnusedNames.lean",
+      "sha256": "b0c0b9c8aeb1bc1c31d30bc99a58b3d678ec89bdc89905c50f8001e945145c2b",
+      "physical": 142,
+      "nonblank": 123,
+      "artifact_sha256": "f77e603d9c5537406a13a2b9445c1baeef288473712290d789cf892b812d07f2"
+    },
+    {
+      "module": "Batteries.Lean.MonadBacktrack",
+      "path": ".lake/packages/batteries/Batteries/Lean/MonadBacktrack.lean",
+      "sha256": "bade819b69c7124f3075dd2c6fc7fe587389e6c6e1e531b099864e50580e15b9",
+      "physical": 25,
+      "nonblank": 20,
+      "artifact_sha256": "76d67d817098d838d59804962710a4ef9b3522c72f41f306e033d73114e8dfaf"
+    },
+    {
+      "module": "Batteries.Lean.NameMapAttribute",
+      "path": ".lake/packages/batteries/Batteries/Lean/NameMapAttribute.lean",
+      "sha256": "154df6c25eacd974a53eb9d440a781e2a6d5694f550ec6fb6565d7fa3c8f28c7",
+      "physical": 67,
+      "nonblank": 57,
+      "artifact_sha256": "dcad615a4a977fc30cdc6266e4025bd04286e3400c6cf02cfc957c858e50a029"
+    },
+    {
+      "module": "Batteries.Lean.PersistentHashMap",
+      "path": ".lake/packages/batteries/Batteries/Lean/PersistentHashMap.lean",
+      "sha256": "a68a697ac9070c1e245ddc0d03553f3ff9d543c836049bf69098a7c7e26e8579",
+      "physical": 76,
+      "nonblank": 66,
+      "artifact_sha256": "b592e868ed1c924ae1368eae22148616b0ce4644a0f850c8eae145f144edbb2a"
+    },
+    {
+      "module": "Batteries.Lean.PersistentHashSet",
+      "path": ".lake/packages/batteries/Batteries/Lean/PersistentHashSet.lean",
+      "sha256": "bd6c1793d83d600363735cef2ec90493c0007b1d1b6c74ec334658eadec48f18",
+      "physical": 91,
+      "nonblank": 77,
+      "artifact_sha256": "a92c97d1906e80c61ed438386b863c9267cad5c2a9baaadc1317866471ee8394"
+    },
+    {
+      "module": "Batteries.Lean.Position",
+      "path": ".lake/packages/batteries/Batteries/Lean/Position.lean",
+      "sha256": "8222de1667d5621d20234528bd1ced58cf5fe0698a56d2de5c59cda1c8813ecc",
+      "physical": 92,
+      "nonblank": 75,
+      "artifact_sha256": "73eebd69a73d23737969c821013a26eab546669f0bac186a117a263ce89b8530"
+    },
+    {
+      "module": "Batteries.Lean.Syntax",
+      "path": ".lake/packages/batteries/Batteries/Lean/Syntax.lean",
+      "sha256": "0ab9da4229dda2b742374d224abc55efcb09e656efe1adc59f07c15d10e9dccb",
+      "physical": 25,
+      "nonblank": 19,
+      "artifact_sha256": "cb4c8737f6126530a6b1cc44aeb75a036253d9b04724cefd188009a7241d9fe8"
+    },
+    {
+      "module": "Batteries.Lean.TagAttribute",
+      "path": ".lake/packages/batteries/Batteries/Lean/TagAttribute.lean",
+      "sha256": "a88147133375f36b7e6fd1196da0e315f602ad6aabbf55e61f1966a7deef5504",
+      "physical": 21,
+      "nonblank": 18,
+      "artifact_sha256": "f568cb2b93c92f80764c04c8ac4a257c4912dd42d24990fcb1ddeecb4dcb2491"
+    },
+    {
+      "module": "Batteries.Linter",
+      "path": ".lake/packages/batteries/Batteries/Linter.lean",
+      "sha256": "a8bb7a9f53ae5c3cc6e87ede94daf57644b605b582c203b5797564f1811b7f52",
+      "physical": 4,
+      "nonblank": 3,
+      "artifact_sha256": "38ae713d4c0546a01b948f6659313dc7b1e410eaa2a9796b73b39c998cffcb82"
+    },
+    {
+      "module": "Batteries.Linter.UnnecessarySeqFocus",
+      "path": ".lake/packages/batteries/Batteries/Linter/UnnecessarySeqFocus.lean",
+      "sha256": "8601ff54b743f12a368d378f1cfe0bc35207bf1d5bb746c9e9417c42cb5a1d62",
+      "physical": 153,
+      "nonblank": 137,
+      "artifact_sha256": "2a94f399a4040567b714528e5a032be7a5d4017f94fa45ec01ef2d668149734e"
+    },
+    {
+      "module": "Batteries.Linter.UnreachableTactic",
+      "path": ".lake/packages/batteries/Batteries/Linter/UnreachableTactic.lean",
+      "sha256": "fb41c52cebf00584431ccc7885d11f13c49dca7706e0c7873fa3dc32e41301c6",
+      "physical": 123,
+      "nonblank": 107,
+      "artifact_sha256": "1667772f34c1fb4b6119c1afe722f595726ce0814f2d6d7c60fc4cf3f9b832d2"
+    },
+    {
+      "module": "Batteries.Logic",
+      "path": ".lake/packages/batteries/Batteries/Logic.lean",
+      "sha256": "bc5c8bdc8fe03a7c7d9088cfcada7f6cb99e06401c8435774cff7b4babfc55c4",
+      "physical": 120,
+      "nonblank": 83,
+      "artifact_sha256": "428e86e249470b06b24ccf6b5a208eb9b08f3f0e03c1d910108e4f2e0a6a3cdd"
+    },
+    {
+      "module": "Batteries.Tactic.Alias",
+      "path": ".lake/packages/batteries/Batteries/Tactic/Alias.lean",
+      "sha256": "82bd6475474fedb53e813dde5923b27f71efa41f859de3e798fdd0ddcbce7245",
+      "physical": 280,
+      "nonblank": 252,
+      "artifact_sha256": "f675f519570a5db980ac4e5d7a4e0b7d3c45c8f1e015c5f81a404e4de8fad08f"
+    },
+    {
+      "module": "Batteries.Tactic.Basic",
+      "path": ".lake/packages/batteries/Batteries/Tactic/Basic.lean",
+      "sha256": "098ab945f214a29565a20729d6818ec82155dedb0c7be931c3721914503b7071",
+      "physical": 9,
+      "nonblank": 7,
+      "artifact_sha256": "72ee1003dd0c6ea24345d05fe87abc366701c7fc673fccb5485af3744f40fd61"
+    },
+    {
+      "module": "Batteries.Tactic.Congr",
+      "path": ".lake/packages/batteries/Batteries/Tactic/Congr.lean",
+      "sha256": "1aea51280b1d794bac2ee2d4d07622dadc71c2b1e1bb6a4c5df4d99a19833b3b",
+      "physical": 125,
+      "nonblank": 107,
+      "artifact_sha256": "a05e5de57b7b5708dbcb61055a6cabc3838cb5aa13266501f23c23e3c833ef8a"
+    },
+    {
+      "module": "Batteries.Tactic.Exact",
+      "path": ".lake/packages/batteries/Batteries/Tactic/Exact.lean",
+      "sha256": "8d2b97c22525fe15f32e84d46aa3073676b3173d794de0d2d53bea688ec56651",
+      "physical": 23,
+      "nonblank": 18,
+      "artifact_sha256": "1722016f4816090f73e56b59c05e04ffa639181e40da9088640368320ca2ab7d"
+    },
+    {
+      "module": "Batteries.Tactic.HelpCmd",
+      "path": ".lake/packages/batteries/Batteries/Tactic/HelpCmd.lean",
+      "sha256": "2a6f785fcaee57bd185e7b7422954a6506e3d1116979a32f0485ec2605be2682",
+      "physical": 356,
+      "nonblank": 321,
+      "artifact_sha256": "d8091b226c25a4134b8f0c8128c5219a3fcb10177a092a1479494676fb3619e2"
+    },
+    {
+      "module": "Batteries.Tactic.Init",
+      "path": ".lake/packages/batteries/Batteries/Tactic/Init.lean",
+      "sha256": "bec125741ac307b81a62965e2062cadb90eb8717a781d85b42d61098bf71f5d3",
+      "physical": 125,
+      "nonblank": 109,
+      "artifact_sha256": "89e72d75b8b2838c1a21e8a567a841c2003d1d141a9839269d2784ca8b46e210"
+    },
+    {
+      "module": "Batteries.Tactic.Lint",
+      "path": ".lake/packages/batteries/Batteries/Tactic/Lint.lean",
+      "sha256": "70cdcc284aaa3b637fecbbdc91316ad0d0c59c4766637f3e8c38d3f686bd30e8",
+      "physical": 7,
+      "nonblank": 6,
+      "artifact_sha256": "c124b3d51854cad09591c3e7f663008a88b33169a1a3503a906f5a852da0d0dc"
+    },
+    {
+      "module": "Batteries.Tactic.Lint.Basic",
+      "path": ".lake/packages/batteries/Batteries/Tactic/Lint/Basic.lean",
+      "sha256": "907aef469ac1dd6e027083bdda94058b473e3081bd8cc4dcba53e6aba4b0582d",
+      "physical": 201,
+      "nonblank": 171,
+      "artifact_sha256": "8a002e25494c7698f9665cf97f24d3dfc33d808381ec32b4e6038ad5196d70fc"
+    },
+    {
+      "module": "Batteries.Tactic.Lint.Frontend",
+      "path": ".lake/packages/batteries/Batteries/Tactic/Lint/Frontend.lean",
+      "sha256": "3897cced3fd167a9f71d406ba1e5c96fbcb5bbb04bd6e1a9aacc8d5961a2ef8c",
+      "physical": 409,
+      "nonblank": 365,
+      "artifact_sha256": "52dd86101f2e250088ca36b0ea5af7aa838ce6230f34109c9897b447f3da7e7c"
+    },
+    {
+      "module": "Batteries.Tactic.Lint.Misc",
+      "path": ".lake/packages/batteries/Batteries/Tactic/Lint/Misc.lean",
+      "sha256": "a3f05a0e780fb15659a1fe922486fe75362e80f974441b1aa80dd8e04ee097b4",
+      "physical": 238,
+      "nonblank": 224,
+      "artifact_sha256": "6e5a1c86c5d9bdbbfc0d25b3416f1c0db289c111d025283345d131695d59dec0"
+    },
+    {
+      "module": "Batteries.Tactic.Lint.Simp",
+      "path": ".lake/packages/batteries/Batteries/Tactic/Lint/Simp.lean",
+      "sha256": "18b9a43f1e452aaa9bb509246f1e3a6cc6f91066810c48ec9e2e3dd6b6a91299",
+      "physical": 296,
+      "nonblank": 261,
+      "artifact_sha256": "c3790be422f7d6eb4cf54370dc15536cc9c1ed8d7cf472c826f2779774b0cc7f"
+    },
+    {
+      "module": "Batteries.Tactic.Lint.TypeClass",
+      "path": ".lake/packages/batteries/Batteries/Tactic/Lint/TypeClass.lean",
+      "sha256": "30a23854f7607f887b443101771a6934d5137f581761ed204c8c6e0687a8aa3a",
+      "physical": 55,
+      "nonblank": 50,
+      "artifact_sha256": "f3eaef9f26beaca4f019981b2ec6970798d2a11f041ce58958d8cc99656c22ab"
+    },
+    {
+      "module": "Batteries.Tactic.PermuteGoals",
+      "path": ".lake/packages/batteries/Batteries/Tactic/PermuteGoals.lean",
+      "sha256": "f37bcdf5a148fd007d301bdd81c17e99f64776c2e834a770f14b46b4de201922",
+      "physical": 78,
+      "nonblank": 60,
+      "artifact_sha256": "b1da4e1d0e8a36c67b6671120e2af00abfa83fbec2a6f6e8be0fe2215c9e388f"
+    },
+    {
+      "module": "Batteries.Tactic.SeqFocus",
+      "path": ".lake/packages/batteries/Batteries/Tactic/SeqFocus.lean",
+      "sha256": "4590429e8a44f6c3cfdfabbf874fbd09ca8f7829fa8dd20a4609b38cc00c0a6b",
+      "physical": 51,
+      "nonblank": 44,
+      "artifact_sha256": "0daa030882d800fc7d997d91c3735370a127a724a4d79cda0be6b1bcf536c2bf"
+    },
+    {
+      "module": "Batteries.Tactic.Trans",
+      "path": ".lake/packages/batteries/Batteries/Tactic/Trans.lean",
+      "sha256": "7494f8cfdbcc79603b16a6155870fa287eef7325adbb9b2be978f7949d83f71c",
+      "physical": 217,
+      "nonblank": 197,
+      "artifact_sha256": "fed2a4d4778b7784cdc13bd8a2bd96764ce34795e800bc715ecd0e90f0f1a8b1"
+    },
+    {
+      "module": "Batteries.Tactic.Unreachable",
+      "path": ".lake/packages/batteries/Batteries/Tactic/Unreachable.lean",
+      "sha256": "2df029fae656a56a12c3c531173dd2a5834f0be2f3d9d658f382e63e0ead2cb8",
+      "physical": 34,
+      "nonblank": 27,
+      "artifact_sha256": "e65bf6199c1efe9562a102ebda1c91f2f1ee523d86f078384112f5005aea7780"
+    },
+    {
+      "module": "Batteries.Util.ExtendedBinder",
+      "path": ".lake/packages/batteries/Batteries/Util/ExtendedBinder.lean",
+      "sha256": "ab710742de90db55f5390acb4bff43ae321c38fb147d2e69b5ee0c5ac9330f83",
+      "physical": 55,
+      "nonblank": 47,
+      "artifact_sha256": "19975ffa5c9ed5297f799d49199228496ff11501b8228eaf152b9f152e3e175f"
+    },
+    {
+      "module": "Batteries.Util.LibraryNote",
+      "path": ".lake/packages/batteries/Batteries/Util/LibraryNote.lean",
+      "sha256": "ecc6ebe4c32eb3c90bb94d0f4ef9eb8d530d95469ba48c0b1995f7c2172c93d8",
+      "physical": 82,
+      "nonblank": 68,
+      "artifact_sha256": "006075274e45f3c25489d80552809ed76d87f5c7b32f08b0a31009d67115d838"
+    },
+    {
+      "module": "Batteries.Util.ProofWanted",
+      "path": ".lake/packages/batteries/Batteries/Util/ProofWanted.lean",
+      "sha256": "52ce8bcc865ceac615b4cd2b36f96f746081c721163f6c03c455dc01b24d1e76",
+      "physical": 842,
+      "nonblank": 775,
+      "artifact_sha256": "8007a2fcb35ff448e97a4b31cc3b34b4495e9a122d3d967bc114cc79526c27eb"
+    },
+    {
+      "module": "ImportGraph.Graph.TransitiveClosure",
+      "path": ".lake/packages/importGraph/ImportGraph/Graph/TransitiveClosure.lean",
+      "sha256": "c6f046a83125a4680bc1343c3dd69cfcf48085cd398cef1e2117ad977e182be3",
+      "physical": 32,
+      "nonblank": 27,
+      "artifact_sha256": "923cc151e9f58301d65e497c397b5f4bf54106fb53fed0c541aaeefe81478c42"
+    },
+    {
+      "module": "ImportGraph.Imports.FromSource",
+      "path": ".lake/packages/importGraph/ImportGraph/Imports/FromSource.lean",
+      "sha256": "973f5baf12571f2e7887f0309baf8ad34b6c257ae5d8cee535b5645a4edeb2bd",
+      "physical": 141,
+      "nonblank": 115,
+      "artifact_sha256": "de3f4bee4f021ab8c2b730a611b4d364cdd549efc6799f370d1aa5a8f194f1e7"
+    },
+    {
+      "module": "ImportGraph.Imports.ImportGraph",
+      "path": ".lake/packages/importGraph/ImportGraph/Imports/ImportGraph.lean",
+      "sha256": "bdf53f84c3ee34acbf6245467141247c7cf266131f8e02ed42f4949fa5e6e387",
+      "physical": 42,
+      "nonblank": 38,
+      "artifact_sha256": "b0fe504febfdc53145eb65b319ddfcddad0df2cc962e7298969a062ded23ed27"
+    },
+    {
+      "module": "ImportGraph.Imports.Pretty",
+      "path": ".lake/packages/importGraph/ImportGraph/Imports/Pretty.lean",
+      "sha256": "8efadc12b8fa62f50fc66177b7f8e04161872f13ccc8f69eaa6e3e27ec70f3d7",
+      "physical": 461,
+      "nonblank": 406,
+      "artifact_sha256": "f1387dc53ed1c9e0eee2ee004f1672eeb2638eb321e594e78e5934636e550927"
+    },
+    {
+      "module": "ImportGraph.Imports.Redundant",
+      "path": ".lake/packages/importGraph/ImportGraph/Imports/Redundant.lean",
+      "sha256": "31b67ac1f7ad0de0380e659efdb0b1d3c018e572ed628386dd349b42eed74a7d",
+      "physical": 44,
+      "nonblank": 38,
+      "artifact_sha256": "9f3a16dcd79157880abd9be2da0faea9f1c50535980d7598798a4e0971558402"
+    },
+    {
+      "module": "ImportGraph.Imports.RequiredModules",
+      "path": ".lake/packages/importGraph/ImportGraph/Imports/RequiredModules.lean",
+      "sha256": "376952cd46c9bc674ab92ce443e0a3fb51a10a58c426b0cdf76fdbdb5ce8d00f",
+      "physical": 163,
+      "nonblank": 146,
+      "artifact_sha256": "077baf8e3e6dbcc5c6054ce0f3273102697213404979821448bc8d538e60f1c4"
+    },
+    {
+      "module": "ImportGraph.Lean.EnvExtension",
+      "path": ".lake/packages/importGraph/ImportGraph/Lean/EnvExtension.lean",
+      "sha256": "dbc6f5b32f5b6aad36974b79487f0124085e3d37e19be9feb9ef256b0dbf2490",
+      "physical": 34,
+      "nonblank": 26,
+      "artifact_sha256": "af206a0452774af1b8b265f260b58e529afaa4f0af86a70c0f433c9749911108"
+    },
+    {
+      "module": "ImportGraph.Lean.Environment",
+      "path": ".lake/packages/importGraph/ImportGraph/Lean/Environment.lean",
+      "sha256": "4ecaabcf715b78df7c3266a73e84522941d841df0fecf501ff9185c35f15262b",
+      "physical": 27,
+      "nonblank": 22,
+      "artifact_sha256": "352e207eaf3f05ecfceb8501e96f5c031e0cd2fe9a7705bef87993d85e286164"
+    },
+    {
+      "module": "ImportGraph.Lean.Json",
+      "path": ".lake/packages/importGraph/ImportGraph/Lean/Json.lean",
+      "sha256": "413d94506610b2bf7d8f5d10bc0e550ea93bdf35cbd9524fc206a7cf74e3bd80",
+      "physical": 24,
+      "nonblank": 16,
+      "artifact_sha256": "bfe2abdf188e7a355e1b9106438b5890f90925c060c77ae3ee6fa7d27f7556c2"
+    },
+    {
+      "module": "ImportGraph.Lean.List",
+      "path": ".lake/packages/importGraph/ImportGraph/Lean/List.lean",
+      "sha256": "86a6c498add45ef50b841745954aaef0003711d7bd8da715e5ba2e41200171c6",
+      "physical": 16,
+      "nonblank": 14,
+      "artifact_sha256": "f0f79b2b1907147d6908f74f539c7f62e2e3667fe56406d3185329a281d3a73c"
+    },
+    {
+      "module": "ImportGraph.Lean.MessageData",
+      "path": ".lake/packages/importGraph/ImportGraph/Lean/MessageData.lean",
+      "sha256": "648f05d303afa2e6338739ba464d07cd4734936d964475fad057b236ae6293bc",
+      "physical": 30,
+      "nonblank": 25,
+      "artifact_sha256": "1c2dfa016d206072eefeea9db5d9fc8fe6aa4e14fb03da436329f0daf4cee500"
+    },
+    {
+      "module": "ImportGraph.Lean.PHashSet",
+      "path": ".lake/packages/importGraph/ImportGraph/Lean/PHashSet.lean",
+      "sha256": "8bcdd02b01657e87423d106eaf18a8c55c1b247e002ed22896b2a53a6a4bf831",
+      "physical": 22,
+      "nonblank": 18,
+      "artifact_sha256": "0f21b4d790c85bd9ff3adf190ae1b20bd50c9b8b5b229620adac1e582f4a21bd"
+    },
+    {
+      "module": "ImportGraph.Lean.Syntax",
+      "path": ".lake/packages/importGraph/ImportGraph/Lean/Syntax.lean",
+      "sha256": "a0282f227d08302cd1be5885af0b1591f87146702e68d33011170eef272ee257",
+      "physical": 80,
+      "nonblank": 63,
+      "artifact_sha256": "66ad98e98eb3152f5add64093ac8479709707a981789a08abd37fce81d58f714"
+    },
+    {
+      "module": "ImportGraph.Shake.Algebra",
+      "path": ".lake/packages/importGraph/ImportGraph/Shake/Algebra.lean",
+      "sha256": "3158ce26864f079156479f237adde75829f7c354763b7cdea32de3c270dffaa0",
+      "physical": 294,
+      "nonblank": 239,
+      "artifact_sha256": "b68d53ec07bc48f5dbc82dd8b5969fbae5edc45bd1c9472a7112c42afa2f8f31"
+    },
+    {
+      "module": "ImportGraph.Shake.Basic",
+      "path": ".lake/packages/importGraph/ImportGraph/Shake/Basic.lean",
+      "sha256": "a2642f8ea9d1e00cff3349700219516876df3b009d8034f0f2e4958bf5d6a9a5",
+      "physical": 533,
+      "nonblank": 440,
+      "artifact_sha256": "1afa6dcb1442a466358ec2f9c000cf00ffb99aac50499b72720fb259319d9ae1"
+    },
+    {
+      "module": "ImportGraph.Shake.Core",
+      "path": ".lake/packages/importGraph/ImportGraph/Shake/Core.lean",
+      "sha256": "437e0f25d0ce19037c3d8dabff1414a6df204edcf4f990a75b4a11516ff912e4",
+      "physical": 212,
+      "nonblank": 165,
+      "artifact_sha256": "e07f32285fce5a92402446d10243d996bb37b2a8504d767b6bbcbd6b3556f975"
+    },
+    {
+      "module": "ImportGraph.Shake.DeclNeeds",
+      "path": ".lake/packages/importGraph/ImportGraph/Shake/DeclNeeds.lean",
+      "sha256": "2f88c9732dfd09a721511a58cfded5e2a03bf45353f86773d6b7bdc8752a2e32",
+      "physical": 976,
+      "nonblank": 856,
+      "artifact_sha256": "444087c74dbb8dee78d93cdd202a073a5f0646682eda0e19b9e2512dea18e597"
+    },
+    {
+      "module": "ImportGraph.Shake.EnvExtension",
+      "path": ".lake/packages/importGraph/ImportGraph/Shake/EnvExtension.lean",
+      "sha256": "795fe90ccf7f1a4393cb95f7726e1b1689edb51e523f1627acb3d7b844b09460",
+      "physical": 212,
+      "nonblank": 177,
+      "artifact_sha256": "0c57ef62d4ba4ee17b7ee899d18b00d3c0f4f765d06b969514cadd7685ac239d"
+    },
+    {
+      "module": "ImportGraph.Shake.Environment",
+      "path": ".lake/packages/importGraph/ImportGraph/Shake/Environment.lean",
+      "sha256": "3b9e12f025fc8e595ca4e1fa6746c13cd95bf28b674721163f8454f945fbadb8",
+      "physical": 138,
+      "nonblank": 120,
+      "artifact_sha256": "39145b619d8e05fb700f46b2d14526e5246a4f1a0ed65f31154c04c0aa029585"
+    },
+    {
+      "module": "ImportGraph.Shake.Workspace",
+      "path": ".lake/packages/importGraph/ImportGraph/Shake/Workspace.lean",
+      "sha256": "adcf650cbb998dd61607ce6b6424bdc8afb670beb5e8d9e58866c4747046b65c",
+      "physical": 135,
+      "nonblank": 118,
+      "artifact_sha256": "6b849441e5405b859998b3b0e87c689c251a2a9b2ac708ac4a6ec2bfa82233ec"
+    },
+    {
+      "module": "ImportGraph.Tools",
+      "path": ".lake/packages/importGraph/ImportGraph/Tools.lean",
+      "sha256": "6b9a5c513f0c926c2f6036c369aeb6a7860912838979ca62395d91cad123b8b3",
+      "physical": 28,
+      "nonblank": 23,
+      "artifact_sha256": "37032aef5b6dfa36258a368f5aef76f84a5109ef1ec2602ba408eb4adaa46521"
+    },
+    {
+      "module": "ImportGraph.Tools.FindHome",
+      "path": ".lake/packages/importGraph/ImportGraph/Tools/FindHome.lean",
+      "sha256": "4f9df91cc48ccb8f76203436f45e85243844222f465f96179a9f3104755f7166",
+      "physical": 346,
+      "nonblank": 308,
+      "artifact_sha256": "e845f2db2f53f3bc7fae3722ccfadf20319becdebcb6dfc46f1e2148385271b7"
+    },
+    {
+      "module": "ImportGraph.Tools.ImportDiff",
+      "path": ".lake/packages/importGraph/ImportGraph/Tools/ImportDiff.lean",
+      "sha256": "cbf3aa04b93623ad1cc24893919ede1db2eab0ea7a098394bc37a6cb4d473bc2",
+      "physical": 45,
+      "nonblank": 40,
+      "artifact_sha256": "e4e779c5dd24141979c7a7e18e39492e13739792c949a2c9cde03cef86ae769b"
+    },
+    {
+      "module": "ImportGraph.Tools.MinImports",
+      "path": ".lake/packages/importGraph/ImportGraph/Tools/MinImports.lean",
+      "sha256": "6a196fb83284c9f5c4d478db8ab9faa0a1bea26e7033b5df0fc167e5d6c123f0",
+      "physical": 212,
+      "nonblank": 181,
+      "artifact_sha256": "38e40c187797de6cd1f583a7b878103db22ef444a45254dcf24926d4d788606d"
+    },
+    {
+      "module": "ImportGraph.Tools.NormImports",
+      "path": ".lake/packages/importGraph/ImportGraph/Tools/NormImports.lean",
+      "sha256": "6907baa90dafac7fbb17a0b687f0927c77c3509304aac53f96578f1c69e94930",
+      "physical": 84,
+      "nonblank": 68,
+      "artifact_sha256": "5c4d65d96c23486c13e1b4b454d88903e5b8bd841a29a718f7b7d85bfcfc64df"
+    },
+    {
+      "module": "ImportGraph.Tools.RedundantImports",
+      "path": ".lake/packages/importGraph/ImportGraph/Tools/RedundantImports.lean",
+      "sha256": "fad6b079a082c8ab617a1c5764c5f6bd7a265b50696b9e0ab5867577b038f01d",
+      "physical": 31,
+      "nonblank": 27,
+      "artifact_sha256": "20e074304f210ed38156c17a3e7ed313a042ed309942d1076df4bdd11ad12614"
+    },
+    {
+      "module": "ImportGraph.Tools.ShowImports",
+      "path": ".lake/packages/importGraph/ImportGraph/Tools/ShowImports.lean",
+      "sha256": "645ce53cc67b0a1b08c6d56a0660adf7ff946efb1ba1ebd7247b5d152fcf562d",
+      "physical": 93,
+      "nonblank": 80,
+      "artifact_sha256": "e8e5806fa2fb2580583579bca176021e966d66169e5b0b2e854954f64d8a976f"
+    },
+    {
+      "module": "ImportGraph.Util.Modules",
+      "path": ".lake/packages/importGraph/ImportGraph/Util/Modules.lean",
+      "sha256": "c1d91d159f670f9fb7d34347ec2cf9506904f06f650fe89efbc1becf699be147",
+      "physical": 137,
+      "nonblank": 109,
+      "artifact_sha256": "2c1795ea08dfcc0ee03a0ea7e4aed966982dfbf838dbf7eecb657eabb2af2289"
+    },
+    {
+      "module": "ImportGraph.Widget.Collapsible",
+      "path": ".lake/packages/importGraph/ImportGraph/Widget/Collapsible.lean",
+      "sha256": "c6f15fca0b9a1ff95d91db8dd3f1554267a6424bf7709651d7f6a4a5a69ecd1c",
+      "physical": 111,
+      "nonblank": 93,
+      "artifact_sha256": "fa681e20492ac25f572217697239b5483f5754b3f5f72c9476a5c8d6afb5439f"
+    },
+    {
+      "module": "ImportGraph.Widget.Copy",
+      "path": ".lake/packages/importGraph/ImportGraph/Widget/Copy.lean",
+      "sha256": "b4f758f54be51b902c9def716e52352656e8002b0a1fda7e7221612c094baec3",
+      "physical": 151,
+      "nonblank": 121,
+      "artifact_sha256": "42c82b479b878880c33c9b088bb90dad457e6429a74b770e11004fd9c3bd1a7b"
+    },
+    {
+      "module": "ImportGraph.Widget.GoToModule",
+      "path": ".lake/packages/importGraph/ImportGraph/Widget/GoToModule.lean",
+      "sha256": "02726ae73cf2cc58221b324d6903c9bc5403206b15cb9b64a4c36ce800532959",
+      "physical": 199,
+      "nonblank": 167,
+      "artifact_sha256": "d75550640a20f5b4a6711cd508ae6411ff534877dd6d213299df50155ea73458"
+    },
+    {
+      "module": "ImportGraph.WorkspaceModel.Base",
+      "path": ".lake/packages/importGraph/ImportGraph/WorkspaceModel/Base.lean",
+      "sha256": "3859d64eaaf0babf0d3da199cbb0dd0f45ee882ddc784ba6ea1d7b376436803e",
+      "physical": 102,
+      "nonblank": 87,
+      "artifact_sha256": "888e3227984ca6b3b7adcfeeffa1c013647c3bb0c2a7a1f3de7831a6d635772e"
+    },
+    {
+      "module": "ImportGraph.WorkspaceModel.Build",
+      "path": ".lake/packages/importGraph/ImportGraph/WorkspaceModel/Build.lean",
+      "sha256": "fe7b044e60afe4cc34bc480060efd8cd21678552e8ea3518d3ae35de8787b3f5",
+      "physical": 279,
+      "nonblank": 247,
+      "artifact_sha256": "434e8c46a3360545357350fc343490021953ef08ec2c30fd9dc1a4bea438296f"
+    },
+    {
+      "module": "ImportGraph.WorkspaceModel.Model",
+      "path": ".lake/packages/importGraph/ImportGraph/WorkspaceModel/Model.lean",
+      "sha256": "54f88c47843fe07027361d638a30b0cf44c928f890b1da27da6471debe91e74a",
+      "physical": 253,
+      "nonblank": 205,
+      "artifact_sha256": "ed47d0dd082703bc520156275eb32f54a47147e11697ee54d0b08cacc7a5d202"
+    },
+    {
+      "module": "ImportGraph.WorkspaceModel.Summary",
+      "path": ".lake/packages/importGraph/ImportGraph/WorkspaceModel/Summary.lean",
+      "sha256": "e2285738e5a90ab9da5f102433b8f27e385c58d3cb8ba021daf5e03f9a04a04a",
+      "physical": 23,
+      "nonblank": 20,
+      "artifact_sha256": "7ca9d5bd9934e734c1e8f606641dc53e38d4325ed7d65442a33485a12668bc2a"
+    },
+    {
+      "module": "ImportGraph.WorkspaceModel.Summary.Cache",
+      "path": ".lake/packages/importGraph/ImportGraph/WorkspaceModel/Summary/Cache.lean",
+      "sha256": "4ec9a763bfb6edd8d0d692ee88ed2b85a6006078ca6a1bf92af69103daba5e7e",
+      "physical": 67,
+      "nonblank": 55,
+      "artifact_sha256": "0423397b5fc282e3c8100c4f11a11ae9402fd047938dadfac0554a534acc2525"
+    },
+    {
+      "module": "ImportGraph.WorkspaceModel.Summary.Core",
+      "path": ".lake/packages/importGraph/ImportGraph/WorkspaceModel/Summary/Core.lean",
+      "sha256": "08babd4bb36f6d55dac2b879fcecfd2d95d784f0d91931af207a0e24365be21c",
+      "physical": 95,
+      "nonblank": 75,
+      "artifact_sha256": "060ba42491691d1175dac1a51f728f085e978c793d7df29acda2356e3883352e"
+    },
+    {
+      "module": "ImportGraph.WorkspaceModel.Summary.Get",
+      "path": ".lake/packages/importGraph/ImportGraph/WorkspaceModel/Summary/Get.lean",
+      "sha256": "a5c51d9cd72f2e10733b1f5316a0dc9a9b180ed0fb110b3518b2c089b9918aa8",
+      "physical": 62,
+      "nonblank": 55,
+      "artifact_sha256": "09cdf99e4d1fc5413373a08a6e99f36d4505ab9e5a06e81bcf8e5985e8c05b41"
+    },
+    {
+      "module": "Lake.Build.Trace",
+      "path": "SDK/lake/Lake/Build/Trace.lean",
+      "sha256": "1e8c5fc3965fa87a215ff707b536b40372eb3edbb7807a68e6fddaa86af1f738",
+      "physical": 391,
+      "nonblank": 292,
+      "artifact_sha256": "e8baa661c1f134f13eaa5b1dff2ff2b489968f516d1c291c164753e12229aeb7"
+    },
+    {
+      "module": "Lake.Config.Glob",
+      "path": "SDK/lake/Lake/Config/Glob.lean",
+      "sha256": "2b6e32b01a286c7be5763e0a76bd026b955f8b2f78405b0650479a1a41bc6e7d",
+      "physical": 59,
+      "nonblank": 47,
+      "artifact_sha256": "a3ff62b34b1ee4ab466075e8bd423f138e8d88e40a0055faa31edbe6d8498f5b"
+    },
+    {
+      "module": "Lake.Util.Date",
+      "path": "SDK/lake/Lake/Util/Date.lean",
+      "sha256": "8a12d2a913f0e08cdad72b4560dfd0fe809418817a6626b19ebc861e257b73bc",
+      "physical": 85,
+      "nonblank": 65,
+      "artifact_sha256": "e9d7e6bd0e582e10280dd9207e500d64c6ecc1d943b54ff3be0b335685498c5c"
+    },
+    {
+      "module": "Lake.Util.String",
+      "path": "SDK/lake/Lake/Util/String.lean",
+      "sha256": "f4bcd0ae9cd46b2faa171f2025587196ad8726efefc079315eb81298db0a0da5",
+      "physical": 72,
+      "nonblank": 61,
+      "artifact_sha256": "272d367ec0e9306510e5ee19d449d43e6e8c5336c31a7857331819e48d07b25b"
+    },
+    {
+      "module": "Lake.Util.Version",
+      "path": "SDK/lake/Lake/Util/Version.lean",
+      "sha256": "0dd022a39540d365d145c3f8ca2b6ad85c7dd213311f0aa2f44e7d4dafd3771c",
+      "physical": 646,
+      "nonblank": 560,
+      "artifact_sha256": "f986110328bdd3afb28d60a26fe613fd466820c86b92154a50185f84074ee102"
+    },
+    {
+      "module": "Mathlib.Basic.ExistsUnique",
+      "path": "Mathlib/Basic/ExistsUnique.lean",
+      "sha256": "f9fe5c0d8254b5807d9235e0f6b260027be2a78a6c6e19d242f05a3b0089f9d1",
+      "physical": 161,
+      "nonblank": 127,
+      "artifact_sha256": "b61b7381101240c074018def6b69fb19c2b0e8c0c17c9f731eef8d4fbd0dd6e6"
+    },
+    {
+      "module": "Mathlib.Basic.FunLike.Basic",
+      "path": "Mathlib/Basic/FunLike/Basic.lean",
+      "sha256": "36b1903033f551820b3358c34103bbfca9a852780a24c59b24b76cf9ee8a70a4",
+      "physical": 245,
+      "nonblank": 176,
+      "artifact_sha256": "43e1a4647a04fc5a2e20b3d86b5c75ead243196cbe9c18c1bc2e2e6cb7819366"
+    },
+    {
+      "module": "Mathlib.Basic.FunLike.Embedding",
+      "path": "Mathlib/Basic/FunLike/Embedding.lean",
+      "sha256": "1fa1121493b4e93bf4125a5e1cf72d2709ed93d9fb4e98375bb007422ddb1482",
+      "physical": 157,
+      "nonblank": 117,
+      "artifact_sha256": "9a623b1efcde9ced04b9364310dbb77465c6190a58afa0e7c5ff7a4275172b41"
+    },
+    {
+      "module": "Mathlib.Basic.FunLike.Equiv",
+      "path": "Mathlib/Basic/FunLike/Equiv.lean",
+      "sha256": "33a6a71024beb05b9d0d7289b3f414a92f7d2a301cc1c52543238dfa356cb757",
+      "physical": 235,
+      "nonblank": 175,
+      "artifact_sha256": "c15fd5a7e8153dfd19992b545840d2087a3fac8a55b1373a660d742b0abb0c62"
+    },
+    {
+      "module": "Mathlib.Basic.IsEmpty.Basic",
+      "path": "Mathlib/Basic/IsEmpty/Basic.lean",
+      "sha256": "a552245174c0cec5317eb603edd5c62f12a9fa79969c020edbb9c8af8e6971be",
+      "physical": 137,
+      "nonblank": 98,
+      "artifact_sha256": "996fe352b4cd199cc82949497c27f8bccc07646dce992a7e24597d127af9d6d7"
+    },
+    {
+      "module": "Mathlib.Basic.IsEmpty.Defs",
+      "path": "Mathlib/Basic/IsEmpty/Defs.lean",
+      "sha256": "6791de26caaf7a216ba5be83b391f3ee0ee8556884c5c60bad5f90b615103aa7",
+      "physical": 147,
+      "nonblank": 102,
+      "artifact_sha256": "4c210fdc5e5c06792824faef3bfbb286dbe672d90c49de03418d62bd363b73bf"
+    },
+    {
+      "module": "Mathlib.Basic.Logic.Basic",
+      "path": "Mathlib/Basic/Logic/Basic.lean",
+      "sha256": "c624cb92c71d803cfc58d634693f4f63b5b077f3b0b3e4ba0bab7ac4bde922e9",
+      "physical": 1075,
+      "nonblank": 756,
+      "artifact_sha256": "9ad152a0136c8bb2afe6d6e607cb5fa02437749a7de88ac3d60ef93f5c2389f1"
+    },
+    {
+      "module": "Mathlib.Basic.Nonempty",
+      "path": "Mathlib/Basic/Nonempty.lean",
+      "sha256": "20448a88999d0573ed2544a8f381fe848840fcc8cd17b42a12d7f41ddbd1edc8",
+      "physical": 150,
+      "nonblank": 115,
+      "artifact_sha256": "ec82ca81443da71c5b3ad24d9de410f9954151da43f7599931acdad31fdf1467"
+    },
+    {
+      "module": "Mathlib.Basic.Nontrivial.Defs",
+      "path": "Mathlib/Basic/Nontrivial/Defs.lean",
+      "sha256": "5355bd507f433008d09632e35b33596c0d46b5f741a60ac72f98e39832c38d2e",
+      "physical": 137,
+      "nonblank": 105,
+      "artifact_sha256": "28534e76b1775ed581b5bb45c114ea865e3c3f33c1bef91d940139c3ce37f84d"
+    },
+    {
+      "module": "Mathlib.Basic.SProd",
+      "path": "Mathlib/Basic/SProd.lean",
+      "sha256": "01033366db17e83fb16ceff5162ffb2720556c0143dac36e7f213fbd7aa1d09f",
+      "physical": 37,
+      "nonblank": 26,
+      "artifact_sha256": "77686fe0647de1ff16476253d0a8152a4124659a1f9faac1196c7555634af639"
+    },
+    {
+      "module": "Mathlib.Basic.Unique",
+      "path": "Mathlib/Basic/Unique.lean",
+      "sha256": "442673a8fd6206d70edf58b60fadb8544e4c67deb32da22e65408eef5f7bee9a",
+      "physical": 272,
+      "nonblank": 197,
+      "artifact_sha256": "d45c2b0eff604760102b3fdd2f224b1032dcb0c70d47e5cf6f487bcadfd96fc2"
+    },
+    {
+      "module": "Mathlib.Control.Combinators",
+      "path": "Mathlib/Control/Combinators.lean",
+      "sha256": "0b9e31473ea893f4288478cbeebd4280b0a4eab89f1b9982aa66318c3575b136",
+      "physical": 27,
+      "nonblank": 21,
+      "artifact_sha256": "8ad47f9267867538a281e2ca0b1eaf870de4f6e2ebacec95a28c311bab2a313d"
+    },
+    {
+      "module": "Mathlib.Control.EquivFunctor",
+      "path": "Mathlib/Control/EquivFunctor.lean",
+      "sha256": "d68b70e4d6151b8819b701468431dc558a02ace3578fef173d6a4d2d11129c0c",
+      "physical": 106,
+      "nonblank": 81,
+      "artifact_sha256": "07602c98d15c718c043152d6860294827690e339e345fbff30f23da1643a6d58"
+    },
+    {
+      "module": "Mathlib.Data.Bool.Basic",
+      "path": "Mathlib/Data/Bool/Basic.lean",
+      "sha256": "ef5d16088cda817c0fbfa74e2d6b0ef58156f55854f87964c488724641146b5e",
+      "physical": 215,
+      "nonblank": 138,
+      "artifact_sha256": "8b64dbed7bd85f6c9cb5708e0a4163bfe18800aa9668d4e75a9cc8992e1182f9"
+    },
+    {
+      "module": "Mathlib.Data.Int.Notation",
+      "path": "Mathlib/Data/Int/Notation.lean",
+      "sha256": "050c6bbfb9e04e0faa4f2d6e574c6bb3a140b5747386d2dcf4ca26f77a1412e2",
+      "physical": 19,
+      "nonblank": 14,
+      "artifact_sha256": "a08c971b2c547702de1cc4cc7e4680bd9bae0255318e19ceb652cbdcfc8d911e"
+    },
+    {
+      "module": "Mathlib.Data.Int.Order.Basic",
+      "path": "Mathlib/Data/Int/Order/Basic.lean",
+      "sha256": "c681aab67bae243a75a6be118c51485dba0c954d877aa96b89210d24d538b7af",
+      "physical": 77,
+      "nonblank": 55,
+      "artifact_sha256": "eaa54b17b58ee814c77fa949b9ed457d8e1709f6d37349f7aa8fbafb4f139f3a"
+    },
+    {
+      "module": "Mathlib.Data.Nat.Basic",
+      "path": "Mathlib/Data/Nat/Basic.lean",
+      "sha256": "3ee0baad265fea427696726bba29a30bc778d32ebc976fd615bc42e8f3c9a47f",
+      "physical": 169,
+      "nonblank": 134,
+      "artifact_sha256": "1a99d12536802e7e93df1a6b3853eceafc736520ccdbcd4170a55aff967849af"
+    },
+    {
+      "module": "Mathlib.Data.Nat.Init",
+      "path": "Mathlib/Data/Nat/Init.lean",
+      "sha256": "2537d5b031a0517531c79ce50aa2b02bbd94d8060f0e15c08e30a163e1e16b06",
+      "physical": 464,
+      "nonblank": 373,
+      "artifact_sha256": "887409ab6cb456e83c840f2fe7eda688225a24874634680b1513ffd24afb01e2"
+    },
+    {
+      "module": "Mathlib.Data.Nat.Notation",
+      "path": "Mathlib/Data/Nat/Notation.lean",
+      "sha256": "7575d725bda197b65d63800656ed746c871f10debd1bfa077d42dee353b6a5e7",
+      "physical": 19,
+      "nonblank": 14,
+      "artifact_sha256": "358e5f772060340a689c781d05ea122fe1aa1b4804699acae4fa417c6bcc28e3"
+    },
+    {
+      "module": "Mathlib.Data.Option.Basic",
+      "path": "Mathlib/Data/Option/Basic.lean",
+      "sha256": "2d4e44baab648bd7c9f61fd2c431180c9ff3219e9966b305e24a052405239da3",
+      "physical": 233,
+      "nonblank": 171,
+      "artifact_sha256": "78ea3a759ecb9ec7fafb15fbbbc2bebfcaa46d14c00809f6deb1274c630b08cb"
+    },
+    {
+      "module": "Mathlib.Data.Option.Defs",
+      "path": "Mathlib/Data/Option/Defs.lean",
+      "sha256": "25b9c2f908443a75a1a8f4957ec05d46f24a3e07032b72dbd51c994782dbe467",
+      "physical": 51,
+      "nonblank": 37,
+      "artifact_sha256": "7c1b2b1fb8e111aff7bd87fb17db60cfe264fe2142a3f3cdbb81edd345e4888b"
+    },
+    {
+      "module": "Mathlib.Data.Ordering.Basic",
+      "path": "Mathlib/Data/Ordering/Basic.lean",
+      "sha256": "1a55f322333c7e64a68e02867b5e60aa2caf6861eccce922e8ba9d72eb105295",
+      "physical": 59,
+      "nonblank": 44,
+      "artifact_sha256": "e49cb52b8acea63c0ac3dfbbd99fb08cc813878c6d6700d8438d1c46e3906d61"
+    },
+    {
+      "module": "Mathlib.Data.Prod.Basic",
+      "path": "Mathlib/Data/Prod/Basic.lean",
+      "sha256": "4067d771a0b0140cf46092e7dde1eadfebcaefbc3124bd0d1af9a1b98684aedd",
+      "physical": 345,
+      "nonblank": 264,
+      "artifact_sha256": "6dd34494dfa47dbc501dabacba9a8fbfc58cf8d2575bdadf7131fb183b7cea6e"
+    },
+    {
+      "module": "Mathlib.Data.Quot",
+      "path": "Mathlib/Data/Quot.lean",
+      "sha256": "9173efa51e317b3b09ea8f93d769fd9f49829ac26a84829687c97e78f3d5d112",
+      "physical": 782,
+      "nonblank": 609,
+      "artifact_sha256": "b5d676f2f67f5f837e06102661f80272d24c4a32f04a870276918325349547bb"
+    },
+    {
+      "module": "Mathlib.Data.Set.Basic",
+      "path": "Mathlib/Data/Set/Basic.lean",
+      "sha256": "5d61e1e40f1209ddcf671fe83893caf994ffc313e0085f1d3de47538964fb78d",
+      "physical": 1159,
+      "nonblank": 781,
+      "artifact_sha256": "1dc2d4276acf4993a31a4bbaeae5e55cea34e6a8d6ecc1c432977eb2d49e2d6a"
+    },
+    {
+      "module": "Mathlib.Data.Set.CoeSort",
+      "path": "Mathlib/Data/Set/CoeSort.lean",
+      "sha256": "a6321ae732b4e66276846dbe00faf4bec0ef17eed151ca268d8d29845d47c3fc",
+      "physical": 46,
+      "nonblank": 32,
+      "artifact_sha256": "8811bba5742c89a493676be276d2063488ea532a2ea60bdb39ce17b00f84591f"
+    },
+    {
+      "module": "Mathlib.Data.Set.Defs",
+      "path": "Mathlib/Data/Set/Defs.lean",
+      "sha256": "8f267392c231cdf50e524be427e3382fe42aeb13691a6cc7433f2a25eed1db2e",
+      "physical": 278,
+      "nonblank": 211,
+      "artifact_sha256": "d2dca5f4a4cc35b23e6326cf115eb57551449cd696b972ea054ac97ab36d1f0f"
+    },
+    {
+      "module": "Mathlib.Data.Set.Disjoint",
+      "path": "Mathlib/Data/Set/Disjoint.lean",
+      "sha256": "ae366941cc4d32677685cdc6a28e3b6e1be061df7485f6b09caadf20268529c9",
+      "physical": 120,
+      "nonblank": 74,
+      "artifact_sha256": "165189c57d52bc96827d04c478262eef81e9777f6500f45daddb7bea0ad0178e"
+    },
+    {
+      "module": "Mathlib.Data.Set.Function",
+      "path": "Mathlib/Data/Set/Function.lean",
+      "sha256": "69ecd4a0ac48889b296f701e18e9c8c3ee9969337f36c5d2fdc7b35e840002d1",
+      "physical": 1365,
+      "nonblank": 1005,
+      "artifact_sha256": "1898b2a21eb613b9b699e3ef143176850c8d9b7f33a74619b1e56829a72d4c99"
+    },
+    {
+      "module": "Mathlib.Data.Set.Image",
+      "path": "Mathlib/Data/Set/Image.lean",
+      "sha256": "8d3b10fa4b497adf586a1c13a29f17657839fb59e78797eb77f9444a94d86a7f",
+      "physical": 1424,
+      "nonblank": 1045,
+      "artifact_sha256": "d59dd379d7afa48f785e1564df0a101b1c74136c8bcf93659d00a5e44e7906a4"
+    },
+    {
+      "module": "Mathlib.Data.Set.Inclusion",
+      "path": "Mathlib/Data/Set/Inclusion.lean",
+      "sha256": "608ffe9674670d1ca923332462844c0d6104e4fa84467bf493e5581f429a7490",
+      "physical": 73,
+      "nonblank": 51,
+      "artifact_sha256": "eb18da11f7078ff3d997b9c21a7b0c332bce09ba2432160fe90ad344f38d6cb1"
+    },
+    {
+      "module": "Mathlib.Data.Set.Insert",
+      "path": "Mathlib/Data/Set/Insert.lean",
+      "sha256": "3033798e15252620ed967f9bd4af3f0437e6465bce3932fd46478fdd9fe94072",
+      "physical": 431,
+      "nonblank": 296,
+      "artifact_sha256": "b17d7019f99f7af6cab84c2fbdfac292124266f8975ecf80f658ae837a065b11"
+    },
+    {
+      "module": "Mathlib.Data.Set.Operations",
+      "path": "Mathlib/Data/Set/Operations.lean",
+      "sha256": "8986ebf6702e65dd691cda58f22d6fac4d3381c67869a447e657dbd58aafb2ca",
+      "physical": 356,
+      "nonblank": 245,
+      "artifact_sha256": "d1d4ccf1b0457b205180d27d2ccbd4f889cbff9e6d1a6b2c7e8304c3e2a5440f"
+    },
+    {
+      "module": "Mathlib.Data.Set.Piecewise",
+      "path": "Mathlib/Data/Set/Piecewise.lean",
+      "sha256": "dfde7fedacebe46928af382c7bdd3a8959477815916102e0c3ecac4a4f1c8d0d",
+      "physical": 187,
+      "nonblank": 144,
+      "artifact_sha256": "50204a6568a101510ed43170c52c9cc28580a5d29f1cb0d85aee815ac95dd57a"
+    },
+    {
+      "module": "Mathlib.Data.Set.Prod",
+      "path": "Mathlib/Data/Set/Prod.lean",
+      "sha256": "5b5928c8a16bf024be8e28ef6942865b479ece4b84a2b378f5438936fbeac14c",
+      "physical": 1035,
+      "nonblank": 762,
+      "artifact_sha256": "5f9318d7721519ec642987afa022b041d14b0ff7cbca86dcc79108b3776a97cd"
+    },
+    {
+      "module": "Mathlib.Data.Set.Restrict",
+      "path": "Mathlib/Data/Set/Restrict.lean",
+      "sha256": "ec440a440708a90d698bfecab9edf1aebdcdfc4577f673bfaec4103f005256dd",
+      "physical": 365,
+      "nonblank": 283,
+      "artifact_sha256": "c4f8bab14b0feb6d4db0a10dbe044a66bcc638b881ebcf204c64246d4acb3022"
+    },
+    {
+      "module": "Mathlib.Data.Set.Subsingleton",
+      "path": "Mathlib/Data/Set/Subsingleton.lean",
+      "sha256": "77c5821f06f3d1e24fdd737877f3a4cddc7af9fa2f1a29c93e51fb1b9dd09f4b",
+      "physical": 364,
+      "nonblank": 262,
+      "artifact_sha256": "c3c7789587182cd1a0ddaaf75035984f33c4cfd7a9364919d6de3a81f98d59cc"
+    },
+    {
+      "module": "Mathlib.Data.Set.SymmDiff",
+      "path": "Mathlib/Data/Set/SymmDiff.lean",
+      "sha256": "17570d82dd19f49626a48a3f45645850234f471ae48741efbd1766415b6ba7bf",
+      "physical": 64,
+      "nonblank": 42,
+      "artifact_sha256": "237e74612b58f226e30db15d99fa9680b052a6278335656fce75bc8985ad7373"
+    },
+    {
+      "module": "Mathlib.Data.Sigma.Basic",
+      "path": "Mathlib/Data/Sigma/Basic.lean",
+      "sha256": "7874b7e6738c59a7f901c2d7399f6efde5e44faecaf28d67cf8c64f4167c2dc5",
+      "physical": 261,
+      "nonblank": 198,
+      "artifact_sha256": "be2bc9e73fd34dd111b355e1fa248961704566b9510b66069cbf6cf399c71c94"
+    },
+    {
+      "module": "Mathlib.Data.String.Defs",
+      "path": "Mathlib/Data/String/Defs.lean",
+      "sha256": "2eccc94fb2ab728beb4461e7af9c943f94e1fac7c89139fc17ef5fb51b697a63",
+      "physical": 57,
+      "nonblank": 43,
+      "artifact_sha256": "7395e0d4af43847ae4ec5a52d285ac489d7dd7431df7563e9c2a896eaa47dd10"
+    },
+    {
+      "module": "Mathlib.Data.Subtype",
+      "path": "Mathlib/Data/Subtype.lean",
+      "sha256": "16f49a005ff000fb4caf2a016d6d94dae1f3a80fb596ebbaec15383de9063267",
+      "physical": 225,
+      "nonblank": 162,
+      "artifact_sha256": "fbcd99860d377906aab2c12ccacfd757ffde813bc71922ad479d6646a38dd7c2"
+    },
+    {
+      "module": "Mathlib.Data.Sum.Basic",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "sha256": "84db81365ca9f20bcb592cdb3e313760afcc6f77394c60a8a95bc51797394866",
+      "physical": 318,
+      "nonblank": 235,
+      "artifact_sha256": "9247cfa43bc465d5862ccba5095ebf8d71b98d0e38896fd5aace71239f05f967"
+    },
+    {
+      "module": "Mathlib.Init",
+      "path": "Mathlib/Init.lean",
+      "sha256": "17cff69e7ca7cc5add798835245b7aa0f5d32d745f183211c892857c2ad6562d",
+      "physical": 155,
+      "nonblank": 139,
+      "artifact_sha256": "e4f3e064532b93a756d76b5259de7b0cfaa2d6dd7502e58d73e6899530226037"
+    },
+    {
+      "module": "Mathlib.Lean.ContextInfo",
+      "path": "Mathlib/Lean/ContextInfo.lean",
+      "sha256": "9f1b05aa721ece09ab150e0872f7dc7e4ee8327068c04f1630f87c315482ce9e",
+      "physical": 151,
+      "nonblank": 130,
+      "artifact_sha256": "e9a3ccde3d4ff61ba868f7915122aa19d3ccb551d6cb61636210674992f7d95c"
+    },
+    {
+      "module": "Mathlib.Lean.Elab.InfoTree",
+      "path": "Mathlib/Lean/Elab/InfoTree.lean",
+      "sha256": "3f5004ea0db2d5818db1d0afe4a282c5c3de0713c20c29e9ae34dd1b40ffd55b",
+      "physical": 178,
+      "nonblank": 152,
+      "artifact_sha256": "9a6e58e3e21d7ef4777cb8ca39e1cf4baf469c236da53978d4c70782efb166d0"
+    },
+    {
+      "module": "Mathlib.Lean.Elab.Tactic.Meta",
+      "path": "Mathlib/Lean/Elab/Tactic/Meta.lean",
+      "sha256": "733228a0183db460e7466579f7dee4c28a1b3b8070002bb048fcdcbbfcbffd25",
+      "physical": 37,
+      "nonblank": 28,
+      "artifact_sha256": "8e6f82cb079d2fe63ac2d3dd48329df6ada9564546a64f9b13d377eeedec75b1"
+    },
+    {
+      "module": "Mathlib.Lean.Elab.Term",
+      "path": "Mathlib/Lean/Elab/Term.lean",
+      "sha256": "57dd5314982d1b8a257e7a7ed65dc38fbca3a531450d6febc599545eaae4dcec",
+      "physical": 34,
+      "nonblank": 26,
+      "artifact_sha256": "963b09ea329e4fd4ddf6ba2ec955791f8b9b9c585a4611bd3da986c08c9d80ad"
+    },
+    {
+      "module": "Mathlib.Lean.Environment",
+      "path": "Mathlib/Lean/Environment.lean",
+      "sha256": "bb359c5aed2cdce767ab23e50bec90baa09459bb1e4cd77d70f91390e9772e34",
+      "physical": 60,
+      "nonblank": 45,
+      "artifact_sha256": "0be3bad5c15a3785e542b2fe484159700cb2500d3b74123a8daf077efdf257e3"
+    },
+    {
+      "module": "Mathlib.Lean.Expr.Basic",
+      "path": "Mathlib/Lean/Expr/Basic.lean",
+      "sha256": "db86da0f330ce644ab441ceba99e836cc4231d11589723e59caa08507dd10cc5",
+      "physical": 479,
+      "nonblank": 398,
+      "artifact_sha256": "104a50a360afcc830fb7af1371e5efe96bbb5b071d84e1c50dde4641eeab5bcc"
+    },
+    {
+      "module": "Mathlib.Lean.Linter",
+      "path": "Mathlib/Lean/Linter.lean",
+      "sha256": "48851c5a1a68111596d1e459b9a592f5db6e3fc63b0f5572b5f18d0fd7dc6b95",
+      "physical": 77,
+      "nonblank": 59,
+      "artifact_sha256": "2914a107db08d5c383b1b213bc047fe869023a2ae81324d171b5c5de5b92fc87"
+    },
+    {
+      "module": "Mathlib.Lean.Meta",
+      "path": "Mathlib/Lean/Meta.lean",
+      "sha256": "bc7088640c7888e51c55fad965e6cd3feceec13ec1f95402123f212cdae6514c",
+      "physical": 107,
+      "nonblank": 87,
+      "artifact_sha256": "94215fcf3b864fb4c8f49bebc74df40e858c61845cc9ffb188b35dcfc13a9564"
+    },
+    {
+      "module": "Mathlib.Lean.Meta.CongrTheorems",
+      "path": "Mathlib/Lean/Meta/CongrTheorems.lean",
+      "sha256": "c71d1651927573fb396ec9bd0fc0e02553d831342da83d23ab9b489a83ede1c6",
+      "physical": 367,
+      "nonblank": 332,
+      "artifact_sha256": "4063346789d3cb906f4cfafbf4d252adc7bbc821807ab60ddec7adabee4418f5"
+    },
+    {
+      "module": "Mathlib.Lean.Meta.Simp",
+      "path": "Mathlib/Lean/Meta/Simp.lean",
+      "sha256": "99679847aa4545fd2d04b609c83bec6ffad56d6bf96fc48b26a64426d9c74533",
+      "physical": 190,
+      "nonblank": 163,
+      "artifact_sha256": "9fbf3f0d13cdb9524ca97ca9d7ca2ec3d13a4ae0fcc32b7f7380bb2ac8256ff5"
+    },
+    {
+      "module": "Mathlib.Lean.Name",
+      "path": "Mathlib/Lean/Name.lean",
+      "sha256": "e41d62def834845ccefe80299f11de2f2d71ed357cb003284ed31b7c363e5036",
+      "physical": 164,
+      "nonblank": 143,
+      "artifact_sha256": "cfe94ef2dce3602d9a791e111c4a0c45c8de10a1e48ef58164cf9be826b60253"
+    },
+    {
+      "module": "Mathlib.Lean.PrettyPrinter.Delaborator",
+      "path": "Mathlib/Lean/PrettyPrinter/Delaborator.lean",
+      "sha256": "9ea0f5d28d11b145a3165c81bea28f0ba9be7d43de9a8afd9f55595e2d2c8ada",
+      "physical": 55,
+      "nonblank": 43,
+      "artifact_sha256": "3c1ce21f07fdf08b4dfaa66e2c620f0f29942105a33f9c3cdbdd25e2930e8e20"
+    },
+    {
+      "module": "Mathlib.Logic.Equiv.Basic",
+      "path": "Mathlib/Logic/Equiv/Basic.lean",
+      "sha256": "7216d9252373da34b1b5afee778c4a9934bdd3293894d20521f1a51480aff77d",
+      "physical": 1078,
+      "nonblank": 845,
+      "artifact_sha256": "0b848eddd2a474d50e82ea731199e0731b301af2a2964f9d77a953c7b8ce9031"
+    },
+    {
+      "module": "Mathlib.Logic.Equiv.Defs",
+      "path": "Mathlib/Logic/Equiv/Defs.lean",
+      "sha256": "fbaeed58650e8477e92fb79315b7558d83118f04df0e4d5c302912a0b183ecde",
+      "physical": 975,
+      "nonblank": 708,
+      "artifact_sha256": "23492bbffa655d7c67dad00f1b7780eabd55c966f047635b052fb1021213e483"
+    },
+    {
+      "module": "Mathlib.Logic.Equiv.Option",
+      "path": "Mathlib/Logic/Equiv/Option.lean",
+      "sha256": "9e04ad49eb7f753a9ea1ca0ae713aa584a632c69590b36a6f4d2fbbcad63482b",
+      "physical": 292,
+      "nonblank": 238,
+      "artifact_sha256": "13fc43a38e1ac2b6ecd7266e8d51a7f1be29a383c70dc2b77982fb9b96388239"
+    },
+    {
+      "module": "Mathlib.Logic.Equiv.Prod",
+      "path": "Mathlib/Logic/Equiv/Prod.lean",
+      "sha256": "2b5201c4bd688fe4618c1c73ad478ac48003561a66885ce6a519b85b94a64eda",
+      "physical": 559,
+      "nonblank": 437,
+      "artifact_sha256": "9737867ee8194c6d9a9616daea928c843e32535303a036dc94e51955ba64f6f8"
+    },
+    {
+      "module": "Mathlib.Logic.Equiv.Sum",
+      "path": "Mathlib/Logic/Equiv/Sum.lean",
+      "sha256": "df604983467488d4bc91a59822530bc04cad0ec59a0ca7831e08c5932d9cb791",
+      "physical": 359,
+      "nonblank": 286,
+      "artifact_sha256": "1abeb353dc1e2ed94706436a1cec6207634393d0c513eca9c9542a7f9bf318ec"
+    },
+    {
+      "module": "Mathlib.Logic.Function.Basic",
+      "path": "Mathlib/Logic/Function/Basic.lean",
+      "sha256": "2b729a3dad901e1de549e9e092bcc0bfb33f732f8c5f8a01c6501bf22ffd790f",
+      "physical": 1273,
+      "nonblank": 958,
+      "artifact_sha256": "0eee9d3f4e718ac054bbce7095695aaa23c6c18dd5848a298491793e9dbd4469"
+    },
+    {
+      "module": "Mathlib.Logic.Function.Conjugate",
+      "path": "Mathlib/Logic/Function/Conjugate.lean",
+      "sha256": "44a68afcb363966ef7f2b63502857136c3bd4c99a1c97f05a7a56f4033d6671b",
+      "physical": 191,
+      "nonblank": 139,
+      "artifact_sha256": "1e3116b6b037b3ec7fa0016299da1964e3b8864fea5b15c9edd387d37851f1f2"
+    },
+    {
+      "module": "Mathlib.Logic.Function.Defs",
+      "path": "Mathlib/Logic/Function/Defs.lean",
+      "sha256": "cea8a51c5e240749dcaa10de1dc8835089451e3b5b14e3459266a43b1b90a296",
+      "physical": 253,
+      "nonblank": 160,
+      "artifact_sha256": "7315884d02ba3300a49e7c9797f174eefb4ff618927bfd87e9fce6b9a6a45365"
+    },
+    {
+      "module": "Mathlib.Logic.Function.Iterate",
+      "path": "Mathlib/Logic/Function/Iterate.lean",
+      "sha256": "5daf4df746480c9b8b5b60b8e7fc3e6a789249eb9fd9d660266626429ade6bff",
+      "physical": 253,
+      "nonblank": 178,
+      "artifact_sha256": "aa10deec26d4af628e8ea6131f7b10b15516bf67a65cef46d81dd50d13550b2e"
+    },
+    {
+      "module": "Mathlib.Logic.Function.ULift",
+      "path": "Mathlib/Logic/Function/ULift.lean",
+      "sha256": "43d43916eae33f9c0c201b20a3dd9d41453774c172daba16986d27957c8c04a0",
+      "physical": 31,
+      "nonblank": 22,
+      "artifact_sha256": "c51500c58a8a356f2cc089951912f82614c23e2e71a0a0cc07b4828c88ba8279"
+    },
+    {
+      "module": "Mathlib.Logic.Pairwise",
+      "path": "Mathlib/Logic/Pairwise.lean",
+      "sha256": "0b9f5d4e309e10a7cbe340fc6e21b8abcc34114c649a51d2e63e768243833dff",
+      "physical": 120,
+      "nonblank": 84,
+      "artifact_sha256": "e82a8f4389d61c9dec2d12f0a49d97a572aff20ca7c74dd55e528ace27fcbb41"
+    },
+    {
+      "module": "Mathlib.Logic.Relation",
+      "path": "Mathlib/Logic/Relation.lean",
+      "sha256": "9140c7551ee07b55f8bb994062bedf1776e44a158f2827670d73df538b5ff0be",
+      "physical": 1006,
+      "nonblank": 752,
+      "artifact_sha256": "3b7bf4987f1bceb9c6dac1ad108ae5a176ec38082208f01789b05f4156fdd8e5"
+    },
+    {
+      "module": "Mathlib.Logic.Relator",
+      "path": "Mathlib/Logic/Relator.lean",
+      "sha256": "a0ad95b7ebb29decac456937ae17148df8c5ca381521aef822125ea772f1bf82",
+      "physical": 172,
+      "nonblank": 120,
+      "artifact_sha256": "8a677ef5b2b1ed03cd105b961c4244965e8a5a7215d26a7cc80deadfbf07b4c3"
+    },
+    {
+      "module": "Mathlib.Order.Basic",
+      "path": "Mathlib/Order/Basic.lean",
+      "sha256": "4b9e851f92a9d2cd56b61cfdd39aa88652c0c8f1a13e384c970689f0815e501e",
+      "physical": 1090,
+      "nonblank": 816,
+      "artifact_sha256": "f8ebe697fd470a466fb1152c772677fc8417f777bd90c7705f810320408d60ce"
+    },
+    {
+      "module": "Mathlib.Order.BooleanAlgebra.Basic",
+      "path": "Mathlib/Order/BooleanAlgebra/Basic.lean",
+      "sha256": "7605dd4ac754cf486588e7774abfec4b88ba64bf8726280a9086d9ceb5d4f7a0",
+      "physical": 669,
+      "nonblank": 527,
+      "artifact_sha256": "fd868ef74dca26b1140d16cb3488cf7a35a1c272c37795723e82db1a4bda3377"
+    },
+    {
+      "module": "Mathlib.Order.BooleanAlgebra.Defs",
+      "path": "Mathlib/Order/BooleanAlgebra/Defs.lean",
+      "sha256": "da820f4143b16ae7a2403b59890cd495cba7c7e90fd3d080a1b707995e834af8",
+      "physical": 170,
+      "nonblank": 130,
+      "artifact_sha256": "6544fe730dc6103cc2f678cb45fc0d5c5676b9727869f3e9ea992ae66f328a35"
+    },
+    {
+      "module": "Mathlib.Order.BooleanAlgebra.Set",
+      "path": "Mathlib/Order/BooleanAlgebra/Set.lean",
+      "sha256": "a7b5f5863ea3b42fe735c97a7b66d3a4a54842974bec0d6d11aba6b9e41df50b",
+      "physical": 708,
+      "nonblank": 460,
+      "artifact_sha256": "59eafcd77b7d5cb2bd8cc01ed82a6d65c24641529ab4dbb02f82ace5c23f3fca"
+    },
+    {
+      "module": "Mathlib.Order.BoundedOrder.Basic",
+      "path": "Mathlib/Order/BoundedOrder/Basic.lean",
+      "sha256": "51ad4f82d13c3b74967bc21ff4bb4c763e1eeb2c8dd4fe8fc37094c3c7e5647a",
+      "physical": 491,
+      "nonblank": 349,
+      "artifact_sha256": "a945b047f85b9dd1bbdc4143caf54913e34106ba92380ebfbaad2a111591f38d"
+    },
+    {
+      "module": "Mathlib.Order.BoundedOrder.Lattice",
+      "path": "Mathlib/Order/BoundedOrder/Lattice.lean",
+      "sha256": "b8612ef683e7d163a7fd584a330d8735af02597a731434c7edd9d47331e8dd2b",
+      "physical": 93,
+      "nonblank": 63,
+      "artifact_sha256": "8337abace8660bac11af154fb0129f880c27a7a6d650862ba7c398f21da6a4d7"
+    },
+    {
+      "module": "Mathlib.Order.Compare",
+      "path": "Mathlib/Order/Compare.lean",
+      "sha256": "2a1b09abbc7d20f75a832fc47d1b6014f606938ad1b3db8c9e2bf545fdaca0d4",
+      "physical": 209,
+      "nonblank": 158,
+      "artifact_sha256": "1ff0395f4199a5f34823be3625510480af56a2f015eca560b6761e4888c41159"
+    },
+    {
+      "module": "Mathlib.Order.Defs.Lattice",
+      "path": "Mathlib/Order/Defs/Lattice.lean",
+      "sha256": "ce1d4b791f0ceebb3f2d89d0e71d31f9dd0a81dfb6e36c5b3afa3e646f538581",
+      "physical": 353,
+      "nonblank": 260,
+      "artifact_sha256": "5ae534b8215592d85757e30b92f7f9572c01eef495e299cabc429edf95d1eacd"
+    },
+    {
+      "module": "Mathlib.Order.Defs.LinearOrder",
+      "path": "Mathlib/Order/Defs/LinearOrder.lean",
+      "sha256": "25744c3dd45882124c46baf95367729fa1cf4bc9f7e6bb43ec4d5c99bb5f96e6",
+      "physical": 282,
+      "nonblank": 212,
+      "artifact_sha256": "4a9688d4480eef7e72be103ac3a540bac2fbb5f289a8a4b68e09a97e3d7bbdeb"
+    },
+    {
+      "module": "Mathlib.Order.Defs.PartialOrder",
+      "path": "Mathlib/Order/Defs/PartialOrder.lean",
+      "sha256": "c551e636b3f853c46203252d509fda76cca57072cfd5644e28e2496296cc5a48",
+      "physical": 228,
+      "nonblank": 170,
+      "artifact_sha256": "6a059412c02ca8750fa3332c9e866207c3be3479179f083e4371242f95cb1be2"
+    },
+    {
+      "module": "Mathlib.Order.Defs.Prop",
+      "path": "Mathlib/Order/Defs/Prop.lean",
+      "sha256": "ac2b8022488ec892d14f6d442a553633ab80bba44f83308610f04f1afb05c8fa",
+      "physical": 35,
+      "nonblank": 26,
+      "artifact_sha256": "18202d7a0752d98367a0e7ca633fd106f8c83eed9ea293c721344feac5c36b76"
+    },
+    {
+      "module": "Mathlib.Order.Defs.Unbundled",
+      "path": "Mathlib/Order/Defs/Unbundled.lean",
+      "sha256": "b0dcb2909e312447423cf4434ad84618fe3fdc27a0e4bf37ebe1afebf3fcb706",
+      "physical": 419,
+      "nonblank": 302,
+      "artifact_sha256": "abf3c0f8209bb49b48ff78b1c2487c484247d5f37e74277fd34e05828781bd08"
+    },
+    {
+      "module": "Mathlib.Order.Disjoint",
+      "path": "Mathlib/Order/Disjoint.lean",
+      "sha256": "f014cfc1b5d1724363db5662d694146ba66ce27949fd3d79c4b666bb9f90598b",
+      "physical": 589,
+      "nonblank": 413,
+      "artifact_sha256": "4c9b3c4a870e0b63ff5343d5dfe9a86becd761bbd136baae940d862dc78f6bc2"
+    },
+    {
+      "module": "Mathlib.Order.GaloisConnection.Defs",
+      "path": "Mathlib/Order/GaloisConnection/Defs.lean",
+      "sha256": "c9a748f2cfd3b10ad6d1b75ee9f37cbb9c15f76abee9d6913fddd15f8fe75ca5",
+      "physical": 307,
+      "nonblank": 237,
+      "artifact_sha256": "b0eace41627fc1b21f0d747b821b4db0b84b7bd408fbe69b77b98315b8101e84"
+    },
+    {
+      "module": "Mathlib.Order.Heyting.Basic",
+      "path": "Mathlib/Order/Heyting/Basic.lean",
+      "sha256": "e5149799b5f00755a3219a081ed029128593cff518f490d709e98c51d84fae3b",
+      "physical": 973,
+      "nonblank": 755,
+      "artifact_sha256": "0eb1d3228c7fc295ae3d25214532554cf98bb215c66e46f1ef5e73bacc0e37d7"
+    },
+    {
+      "module": "Mathlib.Order.Lattice",
+      "path": "Mathlib/Order/Lattice.lean",
+      "sha256": "2799eae806a36bb64327d33488ba7cd51db47af16670df8fa7b84f7c67703d28",
+      "physical": 812,
+      "nonblank": 631,
+      "artifact_sha256": "e7f6e60ec5cd8b4e76ad4e7a4b6caed81b6cc7856b90b68c16f08c5031841bdd"
+    },
+    {
+      "module": "Mathlib.Order.Max",
+      "path": "Mathlib/Order/Max.lean",
+      "sha256": "688409fe65276176aece9a1d3ea60107d45488e16d19a420f9f3b63329792ea8",
+      "physical": 312,
+      "nonblank": 228,
+      "artifact_sha256": "184bbf7c671a6d361664ca4eb69149ca552aa2fb764df24d03bcbb65163bc8c1"
+    },
+    {
+      "module": "Mathlib.Order.Monotone.Basic",
+      "path": "Mathlib/Order/Monotone/Basic.lean",
+      "sha256": "2e26feb072655d0c58c514a92aa0f1b9649b64ec6a807b1d7fe7fa20ffc8441d",
+      "physical": 764,
+      "nonblank": 568,
+      "artifact_sha256": "2172ab2d4c45d752da4a0771296f344609b8e38e926a7f1456bbbf3e8afa9dcb"
+    },
+    {
+      "module": "Mathlib.Order.Monotone.Defs",
+      "path": "Mathlib/Order/Monotone/Defs.lean",
+      "sha256": "47ded1e6107f68e4e6b4862f10b0b7216a1e57bbf8ef078b72af69ceb7a388c4",
+      "physical": 587,
+      "nonblank": 393,
+      "artifact_sha256": "36723974dd509299bbf580c6b8d9e89d42c123be3beb55cdc022e241b95a43a8"
+    },
+    {
+      "module": "Mathlib.Order.Notation",
+      "path": "Mathlib/Order/Notation.lean",
+      "sha256": "73bb9c5e352ad837eee6505020b01582120658f6ffe8479a7bc69665246571bc",
+      "physical": 207,
+      "nonblank": 164,
+      "artifact_sha256": "6d23df451d26e31577a47a82ac0ef43208c116f8b99f2d5c762fb388d27a164c"
+    },
+    {
+      "module": "Mathlib.Order.OrderDual",
+      "path": "Mathlib/Order/OrderDual.lean",
+      "sha256": "0c2ac01fc5381a04bad97297cb8d55bb9cd6ad6c6f7b429c15bdd6bc06c1377c",
+      "physical": 240,
+      "nonblank": 171,
+      "artifact_sha256": "77c7f18392acaf8060022a1587b0b87b3c745338a210876b5441ed065d009aae"
+    },
+    {
+      "module": "Mathlib.Order.PropInstances",
+      "path": "Mathlib/Order/PropInstances.lean",
+      "sha256": "433d374c409eace5893caac3361ea1cf273315e5d4612f579683ef99787873ad",
+      "physical": 130,
+      "nonblank": 97,
+      "artifact_sha256": "085844e2a2a64c296a43191a796c4db4df6e4469b731350a678b56fd99676ce7"
+    },
+    {
+      "module": "Mathlib.Order.RelClasses",
+      "path": "Mathlib/Order/RelClasses.lean",
+      "sha256": "a2aa050673f18feddda4eeab94ee265758cb5e3f93d72b519b309a0d8a06bcac",
+      "physical": 640,
+      "nonblank": 476,
+      "artifact_sha256": "4ad5dbb60fa7f9018d228c30bc21dc39ded810fd19f7de4e537fc2a63ce1cd83"
+    },
+    {
+      "module": "Mathlib.Order.SymmDiff",
+      "path": "Mathlib/Order/SymmDiff.lean",
+      "sha256": "113b75365febda67d77b1d0036b55187881e6968d038be90448054c813f23e28",
+      "physical": 617,
+      "nonblank": 440,
+      "artifact_sha256": "38b24d409e7a86e0e5a4fa2c19fb3db5ba15a6077caaaa0986ffe1dcd20e35fd"
+    },
+    {
+      "module": "Mathlib.Order.ULift",
+      "path": "Mathlib/Order/ULift.lean",
+      "sha256": "5cf48cf27ef0629e3cf1894d1c367724a5c8350f120191a27e7ea2e44114ae23",
+      "physical": 91,
+      "nonblank": 60,
+      "artifact_sha256": "1e804e8b0fab23c54a0ac5a03713999ce6251afee6063c7c877de6051937b450"
+    },
+    {
+      "module": "Mathlib.Tactic.AdaptationNote",
+      "path": "Mathlib/Tactic/AdaptationNote.lean",
+      "sha256": "10f74a26330429f8dd63f140ea15f37afc90589bc8e192f4c28742269bd24ee0",
+      "physical": 85,
+      "nonblank": 68,
+      "artifact_sha256": "0f5315a50fe5e0853137577e65d38966eaeb8ea3196dc5cfc4f3e981ac364029"
+    },
+    {
+      "module": "Mathlib.Tactic.Attr.Register",
+      "path": "Mathlib/Tactic/Attr/Register.lean",
+      "sha256": "5b338df97cdfc05b9b2ccd9bf11440936c9e1e13fd6ab73aff534899adb9f3b1",
+      "physical": 177,
+      "nonblank": 138,
+      "artifact_sha256": "8b4858e3207923d6ace67de797d3bf238752579cd22f088bc83690b7cae2f349"
+    },
+    {
+      "module": "Mathlib.Tactic.Basic",
+      "path": "Mathlib/Tactic/Basic.lean",
+      "sha256": "c1cc320f1e645deb5b3767cbe4fa175840ff90ba8b38d24b37d1cea3d8d7b49b",
+      "physical": 153,
+      "nonblank": 134,
+      "artifact_sha256": "5ab51aa8a8dfc1955218ce698f9b1f1f4e84495ea8fa4bcb8487211697a8330c"
+    },
+    {
+      "module": "Mathlib.Tactic.Basify.Attr",
+      "path": "Mathlib/Tactic/Basify/Attr.lean",
+      "sha256": "1c2a4f0c003e802d0a8b35877642bdb1f54a32d7b08780f974da08e0f3656b01",
+      "physical": 175,
+      "nonblank": 152,
+      "artifact_sha256": "a34487f6aa1409a34f3b3e6cc0aa23fdd57ecb7b91fc23e00fdc5300352f9c86"
+    },
+    {
+      "module": "Mathlib.Tactic.ByCases",
+      "path": "Mathlib/Tactic/ByCases.lean",
+      "sha256": "b9a38b24eb7abff1fc2e090d214d77d0e873ebe02272316aaf8c4e733418dc5b",
+      "physical": 42,
+      "nonblank": 33,
+      "artifact_sha256": "e4102173d005b2586582355e9203be1ada89c6a9623bfd9f1899712977524abd"
+    },
+    {
+      "module": "Mathlib.Tactic.ByContra",
+      "path": "Mathlib/Tactic/ByContra.lean",
+      "sha256": "8ec54fee7ce72514fdff5910d9cb1ed5d3a6288a9224e39cf3b6416bba7c4e47",
+      "physical": 76,
+      "nonblank": 65,
+      "artifact_sha256": "8eaad520ad6e6d190f6428bde2c0c9a286e3abf39314912e1fdc0e218d7e6753"
+    },
+    {
+      "module": "Mathlib.Tactic.CasesM",
+      "path": "Mathlib/Tactic/CasesM.lean",
+      "sha256": "1d5479cad9fe7ef06b73f60023f736799a0d59f0fe9c9f0716ee70f2dec961f4",
+      "physical": 206,
+      "nonblank": 180,
+      "artifact_sha256": "eb2346a61c9664a7adf109f52dd9820d7e8e929d83e699ea1fafce04c8e21d19"
+    },
+    {
+      "module": "Mathlib.Tactic.Choose",
+      "path": "Mathlib/Tactic/Choose.lean",
+      "sha256": "b663c8786cba2b32bcfa950ee35882247a3be92370cb003f5fc6699eb83157d0",
+      "physical": 296,
+      "nonblank": 264,
+      "artifact_sha256": "397b35d248daac0af0a5db203daf943b44b57921044232f9ad12e7529b155235"
+    },
+    {
+      "module": "Mathlib.Tactic.Coe",
+      "path": "Mathlib/Tactic/Coe.lean",
+      "sha256": "92408523773a557efb865e9a5353dc15c6ebc6d6663101bcb398273c70ec4050",
+      "physical": 68,
+      "nonblank": 57,
+      "artifact_sha256": "b52752a9629c7356fa6329084fbe22497e9714d348680a1808688de876501a52"
+    },
+    {
+      "module": "Mathlib.Tactic.CongrExclamation",
+      "path": "Mathlib/Tactic/CongrExclamation.lean",
+      "sha256": "206d2e313f9813af8dc890d27fb41c8420062856d7505fbb3c8f77613516ec3b",
+      "physical": 774,
+      "nonblank": 694,
+      "artifact_sha256": "5a6bdda65dd895920c7fdf947311d8f8cf7145318a8c4b9373da9c7ef89f1820"
+    },
+    {
+      "module": "Mathlib.Tactic.Contrapose",
+      "path": "Mathlib/Tactic/Contrapose.lean",
+      "sha256": "9644d3c9b09d84d12bca320256e22228c3e755079de1811e20d661db11bd8b4a",
+      "physical": 138,
+      "nonblank": 115,
+      "artifact_sha256": "6a796db42fb2405c350d3e8a536bb616276e49a907183ad583f841dc9f8c1c5b"
+    },
+    {
+      "module": "Mathlib.Tactic.Conv",
+      "path": "Mathlib/Tactic/Conv.lean",
+      "sha256": "77232296d6299d47d5b3637c034b92152dace192c92743611ea1ed2b3eb7f509",
+      "physical": 188,
+      "nonblank": 156,
+      "artifact_sha256": "2b669fa91270c44a3ab36c7b00e8b22e117f88ddb967d211b1ccdeb23135083a"
+    },
+    {
+      "module": "Mathlib.Tactic.Convert",
+      "path": "Mathlib/Tactic/Convert.lean",
+      "sha256": "cbffa3b86d16e0f006755cec72b12dc00da33c0228419e483a2ddba1ee27a32c",
+      "physical": 353,
+      "nonblank": 300,
+      "artifact_sha256": "ac4812aceab2a47f4e6ff294e3026c71576ae8fa97fb9ec14f9e9fcb751292fb"
+    },
+    {
+      "module": "Mathlib.Tactic.Core",
+      "path": "Mathlib/Tactic/Core.lean",
+      "sha256": "3595e153cb459fa01238aa0c2e0c3edecf0ec88edb6106d32d2376e72fb22707",
+      "physical": 252,
+      "nonblank": 211,
+      "artifact_sha256": "2939b9dd7c76bc4b9c4aeca4272b2e3e4577a481a00eca640bb593ea4ebdf630"
+    },
+    {
+      "module": "Mathlib.Tactic.CrossRefAttribute",
+      "path": "Mathlib/Tactic/CrossRefAttribute.lean",
+      "sha256": "a1fa25e13450c5771d7ee554421e1fe8808cecde92906525eae074b985d051ba",
+      "physical": 770,
+      "nonblank": 632,
+      "artifact_sha256": "b2a5d141527d8ed8410c7e54d4c7683710243394015544e84a2787fa440d4497"
+    },
+    {
+      "module": "Mathlib.Tactic.DeclarationNames",
+      "path": "Mathlib/Tactic/DeclarationNames.lean",
+      "sha256": "1586b4c086a4aefb8d196bcc6a0e5082c320bfc05e908471bb12ef80d431aa0a",
+      "physical": 62,
+      "nonblank": 54,
+      "artifact_sha256": "db82b5541305c74ecca26be45c8c2204079d4126c86866fe31b3dcff5f78f04e"
+    },
+    {
+      "module": "Mathlib.Tactic.Eqns",
+      "path": "Mathlib/Tactic/Eqns.lean",
+      "sha256": "106256a639d72999f5d9fbaea356f056e671639d05f71deaf07f4be6cb6c996d",
+      "physical": 54,
+      "nonblank": 43,
+      "artifact_sha256": "400839a0b56e52113cf496321417139e032c245a37cb9565c0d086a6ddbe7450"
+    },
+    {
+      "module": "Mathlib.Tactic.ExtendDoc",
+      "path": "Mathlib/Tactic/ExtendDoc.lean",
+      "sha256": "b299a6d62cfc4d71207585de536548765d1cbb43a521f55ff5c96a80a42541c3",
+      "physical": 45,
+      "nonblank": 35,
+      "artifact_sha256": "ee5682d0622cfb217f48ff7a48073e46725460d1e425f2dd4b009eeed6f9bd14"
+    },
+    {
+      "module": "Mathlib.Tactic.ExtractGoal",
+      "path": "Mathlib/Tactic/ExtractGoal.lean",
+      "sha256": "1db28364142dec19eeb2cf79d4d6dd5f4677eaa931a957c77c85e624fa32db1e",
+      "physical": 226,
+      "nonblank": 191,
+      "artifact_sha256": "26708a6a199d3c4abbcd506979ebc63c77bc59abd0b85df53fe323ff2043b580"
+    },
+    {
+      "module": "Mathlib.Tactic.FBinop",
+      "path": "Mathlib/Tactic/FBinop.lean",
+      "sha256": "f82438b7bcd2fbaf4d44ff1a2b98a16172a3cf82387cf98a4b04656d10fd621b",
+      "physical": 249,
+      "nonblank": 222,
+      "artifact_sha256": "a5ecf631f0b7d49defc75c8aad2f3528cec8940a6cf9042558fb9e32abdc036a"
+    },
+    {
+      "module": "Mathlib.Tactic.FastInstance",
+      "path": "Mathlib/Tactic/FastInstance.lean",
+      "sha256": "e0501336eec1db143d53be09c53d627b9558c9f42f3becf9e8e7ca819d2cd6cb",
+      "physical": 157,
+      "nonblank": 141,
+      "artifact_sha256": "fc55898d855d2389042e502cb85f448e75f861ee2f3f8f23bbbc0c994efbf57d"
+    },
+    {
+      "module": "Mathlib.Tactic.Finiteness.Attr",
+      "path": "Mathlib/Tactic/Finiteness/Attr.lean",
+      "sha256": "3b68732a5c874975a8869c0ff3308bc9deee514d4a99646b539f973816d4aff7",
+      "physical": 14,
+      "nonblank": 10,
+      "artifact_sha256": "be006c58256742f449adf3d8bd4068110ec44d3d0814cb2b59198b3906363436"
+    },
+    {
+      "module": "Mathlib.Tactic.GCongr",
+      "path": "Mathlib/Tactic/GCongr.lean",
+      "sha256": "97bfeb23b0df405ea4144f18e7b1ed56ef6b697325bf54c4395b45505d0ff83f",
+      "physical": 53,
+      "nonblank": 38,
+      "artifact_sha256": "78d7f8c6880db27ef2ba0b06c9fd048927fd71da6d2ff17e3ca82ffd405dc158"
+    },
+    {
+      "module": "Mathlib.Tactic.GCongr.Core",
+      "path": "Mathlib/Tactic/GCongr/Core.lean",
+      "sha256": "292b6d75d25f8e930cdbe0cb307a12ee9921d533701097216d8e09a966f26e58",
+      "physical": 1033,
+      "nonblank": 934,
+      "artifact_sha256": "887a3a3b9660cc667c8afc15021fdb32e23e6f2e3db8677c51f809106ddd4903"
+    },
+    {
+      "module": "Mathlib.Tactic.GCongr.ForwardAttr",
+      "path": "Mathlib/Tactic/GCongr/ForwardAttr.lean",
+      "sha256": "8fd7458f499a4960fafec9fbc2032fdc50f5ffd18d18d7af709a3c493c004e1c",
+      "physical": 62,
+      "nonblank": 51,
+      "artifact_sha256": "93c5fbcab4b46dd06fe3091d7772af44a9f8b4115be49327691770ff5a23ce09"
+    },
+    {
+      "module": "Mathlib.Tactic.GRewrite",
+      "path": "Mathlib/Tactic/GRewrite.lean",
+      "sha256": "d0fa571bb3372d4551dc269b3cac64217d071b889581993249677c2cf977de32",
+      "physical": 19,
+      "nonblank": 15,
+      "artifact_sha256": "a7205e0212cc429811877eafcd00893adba2ea22811fdfc7d84c5a93c4b7b7c8"
+    },
+    {
+      "module": "Mathlib.Tactic.GRewrite.Core",
+      "path": "Mathlib/Tactic/GRewrite/Core.lean",
+      "sha256": "85f79387b914f11ccbd5d0b19706255a7c147830ab4a75213aea971a9940ca78",
+      "physical": 442,
+      "nonblank": 400,
+      "artifact_sha256": "7aa546776caface4c013964bcb7db8170f082ca37376251710446124f1fcfeea"
+    },
+    {
+      "module": "Mathlib.Tactic.GRewrite.Elab",
+      "path": "Mathlib/Tactic/GRewrite/Elab.lean",
+      "sha256": "3aaa70dd51eb33054ff8a7aaf4945d3c9165dd4e4eb23d05f6261dd3c245f21f",
+      "physical": 320,
+      "nonblank": 272,
+      "artifact_sha256": "1a57a3ba6949c501f8524a3a9fd1577f4ef9dc81714c170050bd3d4075e55d1f"
+    },
+    {
+      "module": "Mathlib.Tactic.GrindAttrs",
+      "path": "Mathlib/Tactic/GrindAttrs.lean",
+      "sha256": "fd1840d305aa07d0c5c5b77b40e520d33772da34ee70deae4f08e44a2094412f",
+      "physical": 140,
+      "nonblank": 107,
+      "artifact_sha256": "113cb6845095e13273e5902d8363842f4e936ee922efdc5560766b99c7ed835a"
+    },
+    {
+      "module": "Mathlib.Tactic.Hint",
+      "path": "Mathlib/Tactic/Hint.lean",
+      "sha256": "254411992491ec655f3b8644785a65c4683e7688039a9dd85355bc6560fc7594",
+      "physical": 133,
+      "nonblank": 114,
+      "artifact_sha256": "c0874ecee299f28aeb0832c0c35a3fed524ba5e76b8eaad557093aaff796cc3b"
+    },
+    {
+      "module": "Mathlib.Tactic.Inhabit",
+      "path": "Mathlib/Tactic/Inhabit.lean",
+      "sha256": "f2737c9214135dc845ca6961b876ff67af2773bf6d28f6fbc9d623c0d923388b",
+      "physical": 67,
+      "nonblank": 55,
+      "artifact_sha256": "72e2fd81aa4f40d7e0ca6dfda5cf0f0dfe9ee7b4dd6bf79064a758cb31fe21b5"
+    },
+    {
+      "module": "Mathlib.Tactic.Lemma",
+      "path": "Mathlib/Tactic/Lemma.lean",
+      "sha256": "cba1dc9166fb3e84c25faa0725604306faa4117722e87cd5b3932014a6531456",
+      "physical": 30,
+      "nonblank": 24,
+      "artifact_sha256": "d63a9a278262b1e714de7e8cba9b3c28a3582d40b4e607d2ea8c73538d82be94"
+    },
+    {
+      "module": "Mathlib.Tactic.Lift",
+      "path": "Mathlib/Tactic/Lift.lean",
+      "sha256": "0a95169f31ee076e83249ed5cdc30bdbff7d79ade90f85bc9bbbdbfa3ac076d8",
+      "physical": 217,
+      "nonblank": 187,
+      "artifact_sha256": "b9a1e4c3cc4aa320f6a1ae8f06fd85c0e7ef78bc823c3fd550bcb060bd6b3eb1"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.DeclType",
+      "path": "Mathlib/Tactic/Linter/DeclType.lean",
+      "sha256": "51fd49d994f96ec4fd6194f9db839c1bc2abcbaa78829c1114a1ad94ad33ccdd",
+      "physical": 113,
+      "nonblank": 95,
+      "artifact_sha256": "cdfed31423070cc6f54d93e9b15509126d0d5f1aeb63af5a00620f1ed76eb5ca"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.DeprecatedSyntaxLinter",
+      "path": "Mathlib/Tactic/Linter/DeprecatedSyntaxLinter.lean",
+      "sha256": "5dfe33a134add788ad8526feaf265cff6c00fd51c2be1c57b8e5c558e2a6ecee",
+      "physical": 252,
+      "nonblank": 225,
+      "artifact_sha256": "6f0439ea38917b843639360ab030de52dabdb4c373ffe75c14cc67f47b3168a5"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.DirectoryDependency",
+      "path": "Mathlib/Tactic/Linter/DirectoryDependency.lean",
+      "sha256": "5cf2353c632161c80239e848d67d95f61212e270add9bbf63b7afadb6df2c251",
+      "physical": 466,
+      "nonblank": 408,
+      "artifact_sha256": "b0325f70a4fae3df7e471a7b81664892b2552a308957704f73497b17c1543851"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.DocPrime",
+      "path": "Mathlib/Tactic/Linter/DocPrime.lean",
+      "sha256": "c5f76e2f65b737acb213dbb6bbcbfb77bdf96854894cbeacfdbd75002392449a",
+      "physical": 91,
+      "nonblank": 77,
+      "artifact_sha256": "4f29162162dcb497074b7d3d1e0c1feac5a978b0b43b87c1e8ef5e7bc31ed54c"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.DocString",
+      "path": "Mathlib/Tactic/Linter/DocString.lean",
+      "sha256": "04ce3fc1d02a9003d38eccc9155defda5cc7e88bd4af85edd1ffccc3c6ca4b18",
+      "physical": 263,
+      "nonblank": 228,
+      "artifact_sha256": "f0b2058ea0279bb8bfb6ebc7d1712e009b98601e1fe2721153277ee9d3419b94"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.EmptyLine",
+      "path": "Mathlib/Tactic/Linter/EmptyLine.lean",
+      "sha256": "1844758fef79bb757e6939a3050d08b00f12f05deeb7e279c6c86a37ce9fc1a1",
+      "physical": 162,
+      "nonblank": 136,
+      "artifact_sha256": "87faef634ed6642601dde978735f3f05f92f5358fd26752afd89fa79cfa7cb9e"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.FlexibleLinter",
+      "path": "Mathlib/Tactic/Linter/FlexibleLinter.lean",
+      "sha256": "2fa22e07224c4e8c030418290738c1f1f687a91d6cf899159c597272f7220f19",
+      "physical": 593,
+      "nonblank": 536,
+      "artifact_sha256": "0810a55813a719a1565861405dfc1ec4ee8c94680d14970b49332b961ce38f4f"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.HashCommandLinter",
+      "path": "Mathlib/Tactic/Linter/HashCommandLinter.lean",
+      "sha256": "c0dfdc292f7e225fbc0e5d4bdde809370d639c92e27006114250847985e8303c",
+      "physical": 85,
+      "nonblank": 69,
+      "artifact_sha256": "74bd788d3bd523c9f0eb9d39c58c7362205dd5ba08c08c7adae4e6af471a8e0d"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.HaveILetI",
+      "path": "Mathlib/Tactic/Linter/HaveILetI.lean",
+      "sha256": "151caff7222c1094995bdf387590b054553b20874238fe2336d9c26dd9eaf73c",
+      "physical": 79,
+      "nonblank": 64,
+      "artifact_sha256": "d36bb0741ab70cfa1ee3eb783481a1057852e7818f3ace9be8aac4e56b9eb855"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.Header",
+      "path": "Mathlib/Tactic/Linter/Header.lean",
+      "sha256": "505f9c490d5713ded38cfa7aafed3147685010bcf1e25dbf54eaff79437fb29d",
+      "physical": 485,
+      "nonblank": 434,
+      "artifact_sha256": "217d8a177e80b690b920dee99019a08ca7a63a5666eb372c78ca10e6a46a0561"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.InternalConstructor",
+      "path": "Mathlib/Tactic/Linter/InternalConstructor.lean",
+      "sha256": "889f7b60d1c9e5ba72ba8e9ace90c0f7164e7f2b112d27d73e214c5b9a1e99d1",
+      "physical": 88,
+      "nonblank": 75,
+      "artifact_sha256": "b017d16d1737c65e0cfc73c5ccfcf36778a27ec2c5aef58c30b82a39c8055f7f"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.Lint",
+      "path": "Mathlib/Tactic/Linter/Lint.lean",
+      "sha256": "490ec143b289f20fc20ccd86e286f350ddd39d89892d8f99f3cf074ee6ec3d2f",
+      "physical": 116,
+      "nonblank": 96,
+      "artifact_sha256": "238a0db638e731e92e2e7e60b846cbc8279ea79b70bc9a0df3acb01e4ca0bec1"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.Multigoal",
+      "path": "Mathlib/Tactic/Linter/Multigoal.lean",
+      "sha256": "7b863665c7fbd96e0f99749534e42cceb51f288d3ca2fb396ba4207703b91767",
+      "physical": 187,
+      "nonblank": 166,
+      "artifact_sha256": "d4622d48037e8184e8b3ea06408fa4c83527bdbe48975652c028a86a06bd7826"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.OverlappingInstances",
+      "path": "Mathlib/Tactic/Linter/OverlappingInstances.lean",
+      "sha256": "6127d238c9503acd87c79429f9697a43358a317b278a0945a4b6bbe188e405a9",
+      "physical": 225,
+      "nonblank": 201,
+      "artifact_sha256": "18b4f5d0acd5670a4bafca7e991fc3c445af0c43a0869aa6dda659e9741dda7b"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.PrivateModule",
+      "path": "Mathlib/Tactic/Linter/PrivateModule.lean",
+      "sha256": "3fbdb429fff52d94f33dc11307cb7c187f12f1dd58e87e0b88a4f723ccfc13bc",
+      "physical": 103,
+      "nonblank": 82,
+      "artifact_sha256": "7b96f9b3cb6d81f3401ead4190119c868d3b02125fe3b453117fed2bb63cfd23"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.Style",
+      "path": "Mathlib/Tactic/Linter/Style.lean",
+      "sha256": "f59c736cb6093522d9a21506c4b5c0c0ea24e813f72e690d6a4df984c9adfd9b",
+      "physical": 497,
+      "nonblank": 428,
+      "artifact_sha256": "d74390e8773b289659c885ffe9fe521a400e0d299c17820b6587da2471dbae86"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.SyntaxBased",
+      "path": "Mathlib/Tactic/Linter/SyntaxBased.lean",
+      "sha256": "cb4bcbbdb888b4faa70edee5e748a8e12a339dd8cd3187fd5a7fbf1186ca330a",
+      "physical": 247,
+      "nonblank": 203,
+      "artifact_sha256": "91895afb20e2bdb11949547d4ecac99a3b6db054c83d2fd40a87ee7c937555e9"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.TacticDocumentation",
+      "path": "Mathlib/Tactic/Linter/TacticDocumentation.lean",
+      "sha256": "a04c656e98241fe6c91d77a6e61f2c8335fac83f86a276a1b074ed1f53753a35",
+      "physical": 77,
+      "nonblank": 65,
+      "artifact_sha256": "239980f34913d281b9ee1d3e57dadeddb7a11962646e04d32403db20492a0213"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.UnusedInstancesInType",
+      "path": "Mathlib/Tactic/Linter/UnusedInstancesInType.lean",
+      "sha256": "fa22fe185cf587e125b2e8d906d4781aac89e7026d9bafa38ece201d021a6e7c",
+      "physical": 376,
+      "nonblank": 333,
+      "artifact_sha256": "b82686f5c5b3a4cb2a758d13cca3806d65714f431db73b1af4809f501d27a108"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.UnusedTactic",
+      "path": "Mathlib/Tactic/Linter/UnusedTactic.lean",
+      "sha256": "2893152dd087d4e9eec1d12070f3dee634426663dbf57c53ce2cfbedeb3c17d6",
+      "physical": 346,
+      "nonblank": 305,
+      "artifact_sha256": "4d6ee3f0843373c43a4a5ebec5297513b615f1ad11fbaf04971b9fd6086d0884"
+    },
+    {
+      "module": "Mathlib.Tactic.Linter.Whitespace",
+      "path": "Mathlib/Tactic/Linter/Whitespace.lean",
+      "sha256": "9ae7f0df86ac06441266f17ad85baff61f23fe5d7a5716b1f7aa7bab1ab7393b",
+      "physical": 378,
+      "nonblank": 328,
+      "artifact_sha256": "f2b3a7af408a755247c1bc776a0b4aa2de4fde94a722605e155d2bb4baf165e0"
+    },
+    {
+      "module": "Mathlib.Tactic.MinImports",
+      "path": "Mathlib/Tactic/MinImports.lean",
+      "sha256": "e21a1aaf00ca609c46296c142fce526b6dbe2e7dc523af7e4a0a5ce5f66ee74b",
+      "physical": 284,
+      "nonblank": 249,
+      "artifact_sha256": "481cb522971b92f98f2a7d686295b74d3914521fc9657bc43a42d2d6ef5198a2"
+    },
+    {
+      "module": "Mathlib.Tactic.MkIffOfInductiveProp",
+      "path": "Mathlib/Tactic/MkIffOfInductiveProp.lean",
+      "sha256": "3e053e2c8482279ac2bed38c9f0564a6ced89b8a41e6bfed922465891954911a",
+      "physical": 423,
+      "nonblank": 372,
+      "artifact_sha256": "45968f25cdafc185a48d4e34236dc840aed6dc2d42a720b079584178a81c79d3"
+    },
+    {
+      "module": "Mathlib.Tactic.PPWithUniv",
+      "path": "Mathlib/Tactic/PPWithUniv.lean",
+      "sha256": "2b0570adeb1cf39dbac97ddf2cb4ed0ead30e5dd75d95cce5f7a0074ba4dab4d",
+      "physical": 57,
+      "nonblank": 46,
+      "artifact_sha256": "3dea2341e5030e8004b510eb8ad9c1ad920cd15ef9ed08e293a60d768abe50cf"
+    },
+    {
+      "module": "Mathlib.Tactic.Push",
+      "path": "Mathlib/Tactic/Push.lean",
+      "sha256": "acd15c32372808fd1f76cd2714a308ba0e370b8dfaf6829e130a6de213972823",
+      "physical": 416,
+      "nonblank": 353,
+      "artifact_sha256": "6339617fe7b92639e307b092afd34b2c5c6ca0b2fb71c352cb8214cbb5c9f247"
+    },
+    {
+      "module": "Mathlib.Tactic.Push.Attr",
+      "path": "Mathlib/Tactic/Push/Attr.lean",
+      "sha256": "343a503c9d46a29c48c7d6a1a07a91ee83674f696f2825dbe67822e9075caf69",
+      "physical": 131,
+      "nonblank": 110,
+      "artifact_sha256": "667ad28517a29d599dbc354bee38eaba3072fdf35fa2f9d27c95ae8d5ee0175e"
+    },
+    {
+      "module": "Mathlib.Tactic.Relation.Rfl",
+      "path": "Mathlib/Tactic/Relation/Rfl.lean",
+      "sha256": "469665a1b7066f4ce84f369ff711aed419ef4552d732a16d2a00990b155f1df1",
+      "physical": 88,
+      "nonblank": 72,
+      "artifact_sha256": "694c4d9914eb79a722d7b8b07c4761a8278633e94ae8a0fb4c6410ddb6aa2b1b"
+    },
+    {
+      "module": "Mathlib.Tactic.ScopedNS",
+      "path": "Mathlib/Tactic/ScopedNS.lean",
+      "sha256": "391dc136ef931fd7d838b89be74a53812cbadd4a4208d476db745648b5d79804",
+      "physical": 61,
+      "nonblank": 52,
+      "artifact_sha256": "b7d05d93af57d06e0ec28d396ebd9b5af46bd6c8c26b80fd9ba5669c06bd62d6"
+    },
+    {
+      "module": "Mathlib.Tactic.SetNotationForOrder",
+      "path": "Mathlib/Tactic/SetNotationForOrder.lean",
+      "sha256": "b3cc8f345fe79241e8adbc7d747cf7919bf8f95cdab8568712440efc33f6b29c",
+      "physical": 363,
+      "nonblank": 312,
+      "artifact_sha256": "bab13c70de5be691801ed005b8806c0d09fd0e00eb3f3b20a11d6c45e333178e"
+    },
+    {
+      "module": "Mathlib.Tactic.SimpRw",
+      "path": "Mathlib/Tactic/SimpRw.lean",
+      "sha256": "3e6840540179bc1ef5a2d50b8609072f81dde5572b2c39bb1abd7c49e4cdd9d4",
+      "physical": 139,
+      "nonblank": 116,
+      "artifact_sha256": "19d0493be7519809ce9c84a6b385d7f2cca84831dd5977e311cf0c50650523ce"
+    },
+    {
+      "module": "Mathlib.Tactic.Simproc.ExistsAndEq",
+      "path": "Mathlib/Tactic/Simproc/ExistsAndEq.lean",
+      "sha256": "eb2fd5c4ca0c18175b3a1e2918208dea68c29da8c13963e5394ffade4026abfd",
+      "physical": 438,
+      "nonblank": 402,
+      "artifact_sha256": "eb2fb81ea702ba8ac7817a7fe02b490561918625a2e4024f347396895ae6f47c"
+    },
+    {
+      "module": "Mathlib.Tactic.Simps",
+      "path": "Mathlib/Tactic/Simps.lean",
+      "sha256": "3d605b550fdc3b9072ac2c10152270cae0d09716683404ebb51006a70f07424e",
+      "physical": 130,
+      "nonblank": 121,
+      "artifact_sha256": "87fc451b6bf2d088ca7d9952c5047130d7aab26f72274b9a40d9c95c25f1378d"
+    },
+    {
+      "module": "Mathlib.Tactic.Simps.Basic",
+      "path": "Mathlib/Tactic/Simps/Basic.lean",
+      "sha256": "30ee2df9a1621820edc7db5b29e11a7c74a9b0745ef0166b8ed3648295034bd1",
+      "physical": 1266,
+      "nonblank": 1171,
+      "artifact_sha256": "f7407a14862cf5eefa42f2b952f7223011cb30fe9b9d0218934510eb271c671c"
+    },
+    {
+      "module": "Mathlib.Tactic.Simps.NotationClass",
+      "path": "Mathlib/Tactic/Simps/NotationClass.lean",
+      "sha256": "11eb6d4b59eafdbfc1018400ec77b6919d4925f1affc440751dc6e3b76c160b2",
+      "physical": 128,
+      "nonblank": 108,
+      "artifact_sha256": "493a08a136ec141efce3b614dc3483c57b9a71cbb0b0d8a51c5f28b127959371"
+    },
+    {
+      "module": "Mathlib.Tactic.SplitIfs",
+      "path": "Mathlib/Tactic/SplitIfs.lean",
+      "sha256": "9f73c61f3e0d81765e3118b251d9092e84322e6f0302f24a45edbac5b27e3fce",
+      "physical": 167,
+      "nonblank": 146,
+      "artifact_sha256": "de695a3b0b05b9e3d238e652ae6eba2f5331b5d3067a116fd41f906f6fe3e158"
+    },
+    {
+      "module": "Mathlib.Tactic.Spread",
+      "path": "Mathlib/Tactic/Spread.lean",
+      "sha256": "4ba62a0ec7275439857b586a32647ad343c8c84a08ae2fe782208de411582a50",
+      "physical": 87,
+      "nonblank": 71,
+      "artifact_sha256": "dce240b59ad71cf98856e9c044ebd7c0e6f6633139882498ad9a094892789fcf"
+    },
+    {
+      "module": "Mathlib.Tactic.TacticAnalysis",
+      "path": "Mathlib/Tactic/TacticAnalysis.lean",
+      "sha256": "119f7f1bdaf8f83f2c4681232f0af1913450af2b1b42a99617cc733d0e958deb",
+      "physical": 386,
+      "nonblank": 331,
+      "artifact_sha256": "e1011442ca60946f5b23b5df954695c7c72f66602bdb55822204194755193616"
+    },
+    {
+      "module": "Mathlib.Tactic.TacticAnalysis.Declarations",
+      "path": "Mathlib/Tactic/TacticAnalysis/Declarations.lean",
+      "sha256": "c3e97f05499f6da8f12eff93803e390c7987badc30799b8d949044b9247c19b7",
+      "physical": 743,
+      "nonblank": 653,
+      "artifact_sha256": "96cdc12a417c063f903ee51ffe52e7b9fbf0ac624e4da206372cddacc83a2dd0"
+    },
+    {
+      "module": "Mathlib.Tactic.Tauto",
+      "path": "Mathlib/Tactic/Tauto.lean",
+      "sha256": "598baccb49aa919a47fed8b1a051fcae29972789d1e0ec221d1509d1d8cc295a",
+      "physical": 255,
+      "nonblank": 225,
+      "artifact_sha256": "489916175bc90bec4beed1b5bd728a3a5d47c3b275bb8139f98d016ce0b70e14"
+    },
+    {
+      "module": "Mathlib.Tactic.ToDual",
+      "path": "Mathlib/Tactic/ToDual.lean",
+      "sha256": "f5475e94941f37ae1486b18f166b0c54b1ead7f4ad876e6e091be62e477b1ed8",
+      "physical": 60,
+      "nonblank": 43,
+      "artifact_sha256": "fc64004058200723226841ed68be16cafcffc5cf83e0c1879d366fd86477b52c"
+    },
+    {
+      "module": "Mathlib.Tactic.ToExpr",
+      "path": "Mathlib/Tactic/ToExpr.lean",
+      "sha256": "108cb754412d51e58ba3bffc0ab19e1d1d52657c06b14686e575eac2304ec4a3",
+      "physical": 64,
+      "nonblank": 52,
+      "artifact_sha256": "1d8e283281d0c9a25e82e270262026bc829c3df63c2f321cea0465491be489ac"
+    },
+    {
+      "module": "Mathlib.Tactic.Translate.Attributes",
+      "path": "Mathlib/Tactic/Translate/Attributes.lean",
+      "sha256": "b8e984ea4b568c1a9df488cd5410903c777a2c544bc005fec8ecac7b770819b1",
+      "physical": 37,
+      "nonblank": 27,
+      "artifact_sha256": "5376b95228db1b25ac553062d8fb1c8c578f7bb91f4d61ee3baa0e667895929b"
+    },
+    {
+      "module": "Mathlib.Tactic.Translate.Core",
+      "path": "Mathlib/Tactic/Translate/Core.lean",
+      "sha256": "b11a3050b95fddbc7a781709bd1b461ae71ed4eb8bb362bf4aa1c3419a1eed1e",
+      "physical": 1104,
+      "nonblank": 1022,
+      "artifact_sha256": "0bcc76f3efa02e70fa88f3fee44564f2350858d8444b0d299d096fad136f59b7"
+    },
+    {
+      "module": "Mathlib.Tactic.Translate.Expr",
+      "path": "Mathlib/Tactic/Translate/Expr.lean",
+      "sha256": "6474ad27f50217e4140e1a2c82b8f9542cd70fae7208bcf1b84ab295436b9149",
+      "physical": 370,
+      "nonblank": 342,
+      "artifact_sha256": "abfe1dd92f74fa65b78e0f0a5475e488ba67b7e732436f657fa3982994537aeb"
+    },
+    {
+      "module": "Mathlib.Tactic.Translate.GuessName",
+      "path": "Mathlib/Tactic/Translate/GuessName.lean",
+      "sha256": "06b7e5b69c26ea250616b5be40100ca6642dbcb5dcd218293ce449ffa4b64c59",
+      "physical": 218,
+      "nonblank": 193,
+      "artifact_sha256": "ce78d8fada728ef21e2099c8418fd60d09d2b4301cd690b1fdd2312a2450ff2b"
+    },
+    {
+      "module": "Mathlib.Tactic.Translate.Reorder",
+      "path": "Mathlib/Tactic/Translate/Reorder.lean",
+      "sha256": "c53a3d9d3e7e81a83ef72d88197bf918b6b95b8bee7f82617262413987205e3a",
+      "physical": 415,
+      "nonblank": 357,
+      "artifact_sha256": "0caa4037572a608a4d4306afc025eabb59f8639c8a5dc7a86cf8dc314ad236f3"
+    },
+    {
+      "module": "Mathlib.Tactic.Translate.TagUnfoldBoundary",
+      "path": "Mathlib/Tactic/Translate/TagUnfoldBoundary.lean",
+      "sha256": "3cb60c2ec9860a0ebec5d3427ed20f5cc0168e94f2a27a2aaa4edfd31a42f440",
+      "physical": 132,
+      "nonblank": 114,
+      "artifact_sha256": "b6e9ed9f6d5fc981184dda9e194270938a6a2bf382c7318f524d8cba6efaebac"
+    },
+    {
+      "module": "Mathlib.Tactic.Translate.ToDual",
+      "path": "Mathlib/Tactic/Translate/ToDual.lean",
+      "sha256": "215e7a2e36499beb779ae82e01acee26049fc3bbd0c9b59c78aa2fb5b4bd32ef",
+      "physical": 365,
+      "nonblank": 319,
+      "artifact_sha256": "0a5cfa609edb56dfc7be15706d97343024b0424d4ee8656d19f3b8af4b4d69d4"
+    },
+    {
+      "module": "Mathlib.Tactic.Translate.UnfoldBoundary",
+      "path": "Mathlib/Tactic/Translate/UnfoldBoundary.lean",
+      "sha256": "09bfc0aa3b350459b31533fa5f0ceba41a05aad31da4a729e6ef20248671f7bb",
+      "physical": 186,
+      "nonblank": 161,
+      "artifact_sha256": "725f10689859df800a4bce259eccef7921700ef66e98b838d4945410e8e12ec8"
+    },
+    {
+      "module": "Mathlib.Tactic.TypeStar",
+      "path": "Mathlib/Tactic/TypeStar.lean",
+      "sha256": "2f6ea852010ec8ac12df3c4c9c888a26779c820e9219756656faf44a1dddd9b3",
+      "physical": 68,
+      "nonblank": 54,
+      "artifact_sha256": "2bad6c954e0b7df2636111708622efc7fa66ca40db29a4b4d08ceeb988c3916a"
+    },
+    {
+      "module": "Mathlib.Tactic.Use",
+      "path": "Mathlib/Tactic/Use.lean",
+      "sha256": "bdd5298a14eaf61dee5b7ac96771449a27aff2f865403b3615b55ca747b1807b",
+      "physical": 226,
+      "nonblank": 196,
+      "artifact_sha256": "e18303e13bf192b98141455703695f625f2decafcc3bcf29f27ee5d459fc033f"
+    },
+    {
+      "module": "Mathlib.Util.AddRelatedDecl",
+      "path": "Mathlib/Util/AddRelatedDecl.lean",
+      "sha256": "5851fe35f7b71f5bda46542e5eb287dd1406631bf7cfd02e542be9b3317db29c",
+      "physical": 145,
+      "nonblank": 130,
+      "artifact_sha256": "4b5b015332e32c3ab26b1c4d69afa52aac3f4ef37a023cfb18669c0b0b41da36"
+    },
+    {
+      "module": "Mathlib.Util.AtLocation",
+      "path": "Mathlib/Util/AtLocation.lean",
+      "sha256": "10de834572683d4b1a49e18d88bd1755045bc1926c3fe73dff6d8c1e7c835ebf",
+      "physical": 172,
+      "nonblank": 150,
+      "artifact_sha256": "921d86af77e1f7da751fbe2cfc143159c66867703017a751b4e6b445421ee190"
+    },
+    {
+      "module": "Mathlib.Util.CodeActions",
+      "path": "Mathlib/Util/CodeActions.lean",
+      "sha256": "3a75e7ea50705333c251c645bc9540915dacde52d0f7821c5b666ce61b94fc78",
+      "physical": 8,
+      "nonblank": 7,
+      "artifact_sha256": "516abda43770ecc8dd1800352da8e0b062318a1c7b653e6c261afc281ca6cf58"
+    },
+    {
+      "module": "Mathlib.Util.CodeActions.BinderPlicity",
+      "path": "Mathlib/Util/CodeActions/BinderPlicity.lean",
+      "sha256": "ec8cc15687ac43c8c529f21cafcda1f1668833f5cf055aaf6f10293f57988ac2",
+      "physical": 61,
+      "nonblank": 51,
+      "artifact_sha256": "dc65973833b51332e58359e5487245008b0479e9e337207d0e8d2f76fb224497"
+    },
+    {
+      "module": "Mathlib.Util.CompileInductive",
+      "path": "Mathlib/Util/CompileInductive.lean",
+      "sha256": "8c8ee22701e38a7e4d5e05d382b08c79d423a18b6449566aa411d36498e81ba4",
+      "physical": 282,
+      "nonblank": 253,
+      "artifact_sha256": "7818351c44dc25aa41115d3cf39d84fbc8d02e315a0df684c930e3ef5498db25"
+    },
+    {
+      "module": "Mathlib.Util.Notation3",
+      "path": "Mathlib/Util/Notation3.lean",
+      "sha256": "b6a7edfb683874d422cfdb2841ad0b2a9b080dcff77a751570421e7bc2c51676",
+      "physical": 690,
+      "nonblank": 629,
+      "artifact_sha256": "6ca75e9232a21fe4a733a3cc7c76f9eff067b92f36f1618859dbe29b4dc5f702"
+    },
+    {
+      "module": "Mathlib.Util.ParseCommand",
+      "path": "Mathlib/Util/ParseCommand.lean",
+      "sha256": "b36d1d656c79acca7e920d89861b563bc4a0bfc006f8b7c453457191a3cb966d",
+      "physical": 79,
+      "nonblank": 64,
+      "artifact_sha256": "827d370bf49db4ab01132e0998578c43c4a8da18c1aad7acd445a6f870482789"
+    },
+    {
+      "module": "Mathlib.Util.VersoRoles",
+      "path": "Mathlib/Util/VersoRoles.lean",
+      "sha256": "6c569fae3471e6b67789a745ab52f75f902dfbf956ebea9f604cd4429fbffb4a",
+      "physical": 160,
+      "nonblank": 133,
+      "artifact_sha256": "b5171a80ad88e5fe68ebb5ae2f5b3f81a36eb7d3a3b914cdc051cfeb8b1c18a6"
+    },
+    {
+      "module": "Mathlib.Util.WithWeakNamespace",
+      "path": "Mathlib/Util/WithWeakNamespace.lean",
+      "sha256": "d9a2a39f28da8a1fbce74d495dcc156b3b28841e4b0a5bfd7f79840a778bcc68",
+      "physical": 47,
+      "nonblank": 37,
+      "artifact_sha256": "9b8d5cb2e09e3618b01fff23458db1a08dffbc259a1864f6d8e017f13f418eee"
+    },
+    {
+      "module": "Qq",
+      "path": ".lake/packages/Qq/Qq.lean",
+      "sha256": "dd373354d6fdf8d400b811ea10cb4148b2b86aef7267d217fdd8c846b579b15f",
+      "physical": 9,
+      "nonblank": 8,
+      "artifact_sha256": "a913f8fe5686263859677b7bd4737392db5e36c7f618c7ca30acb3c9dbd63b43"
+    },
+    {
+      "module": "Qq.AssertInstancesCommute",
+      "path": ".lake/packages/Qq/Qq/AssertInstancesCommute.lean",
+      "sha256": "d6b968b6e99baa890dedddecbed1b632490df1eb1e3bfc792812cce69d9f9988",
+      "physical": 86,
+      "nonblank": 71,
+      "artifact_sha256": "858ab013f73c27b486daeef353c8a2e5119f2524a9bd0707cbdc56de4d23c4af"
+    },
+    {
+      "module": "Qq.Commands",
+      "path": ".lake/packages/Qq/Qq/Commands.lean",
+      "sha256": "50fda99ce73ec5cce8b9b7f3d914d8c11012788d071f75123a306f4fa906ca07",
+      "physical": 121,
+      "nonblank": 112,
+      "artifact_sha256": "5ec72a18abc295ee7d98449239185ecf19940547e6afa390ecc4710477c8ca10"
+    },
+    {
+      "module": "Qq.Delab",
+      "path": ".lake/packages/Qq/Qq/Delab.lean",
+      "sha256": "34304c78065c9408181b67ef908449c2912021e744d8e5da2549534ec8d265a3",
+      "physical": 107,
+      "nonblank": 90,
+      "artifact_sha256": "94d3eca2d59cefaf1f7335f84bdd96d41e56ce883edbf6b83ccacf0832378038"
+    },
+    {
+      "module": "Qq.ForLean.Do",
+      "path": ".lake/packages/Qq/Qq/ForLean/Do.lean",
+      "sha256": "136f260bcd0bce1793f24a5afb86e076a86340aebce0c406bbd760b5d807f556",
+      "physical": 44,
+      "nonblank": 37,
+      "artifact_sha256": "ee0f4540bdc309fdf81f78e5a8eed89461be33acb903ea2cca5321e2f6bc91d9"
+    },
+    {
+      "module": "Qq.ForLean.ReduceEval",
+      "path": ".lake/packages/Qq/Qq/ForLean/ReduceEval.lean",
+      "sha256": "6f007676dc7ddab5a6569e7b42861aba90c0e2b4454e74b4f07a473049a7986f",
+      "physical": 110,
+      "nonblank": 94,
+      "artifact_sha256": "6f7bfe9f7e8ac0c024f87a1f123dfadd93346e8cbd23012bd4a8d0980eb3a397"
+    },
+    {
+      "module": "Qq.ForLean.ToExpr",
+      "path": ".lake/packages/Qq/Qq/ForLean/ToExpr.lean",
+      "sha256": "38d45a05204b5d71898c765f2ee62b8d2e9a616c3dfbecff10065912bbd4ddb9",
+      "physical": 66,
+      "nonblank": 55,
+      "artifact_sha256": "ca451acf9a9a0e45aa8db85e28b6a1ced2ac78667df3a7f888c3f26b5e145c29"
+    },
+    {
+      "module": "Qq.Macro",
+      "path": ".lake/packages/Qq/Qq/Macro.lean",
+      "sha256": "83af2d75f825b9901b6e825fa36ccc69f4c22e19b99d8a2d01de028dec3327c7",
+      "physical": 671,
+      "nonblank": 583,
+      "artifact_sha256": "d8f1f9e7197b63988f70d392425a2a4dada6fa0efd32af0ef9f7b36391525639"
+    },
+    {
+      "module": "Qq.Match",
+      "path": ".lake/packages/Qq/Qq/Match.lean",
+      "sha256": "5f6653076dca6b39d0a7c57e786033ce751a7fd8f5fa84571782ff250ff7c236",
+      "physical": 476,
+      "nonblank": 407,
+      "artifact_sha256": "d53062ee9333ba53f31e4ac01f0ad37b80d311bebba179d4483a1649e7c02e65"
+    },
+    {
+      "module": "Qq.MatchImpl",
+      "path": ".lake/packages/Qq/Qq/MatchImpl.lean",
+      "sha256": "a981b70671a79a0d2272286b7c0e8c758e5f2e3ce6dcdab5f7312b6190296742",
+      "physical": 52,
+      "nonblank": 37,
+      "artifact_sha256": "e4f1582397df92e7a01eed6f9d78397202176c39ab48cfbbf2d47c23edc03da5"
+    },
+    {
+      "module": "Qq.MetaM",
+      "path": ".lake/packages/Qq/Qq/MetaM.lean",
+      "sha256": "fbe080a57926c6545b5532e53ad071bc9f83958d53b7a394034ea4a0219cacb2",
+      "physical": 118,
+      "nonblank": 92,
+      "artifact_sha256": "aee9355e611f5882e087f058eba62d9de38487c89537c680da6954c7bbbf659f"
+    },
+    {
+      "module": "Qq.Simp",
+      "path": ".lake/packages/Qq/Qq/Simp.lean",
+      "sha256": "22b544ad69576ae068f4e7fc22b4c1f8132f577ed6efee714701985fac8e787f",
+      "physical": 63,
+      "nonblank": 46,
+      "artifact_sha256": "4498aaf31c7bc33439f73b70e39766559f21c845d3cdedf84571fe89a4c61146"
+    },
+    {
+      "module": "Qq.SortLocalDecls",
+      "path": ".lake/packages/Qq/Qq/SortLocalDecls.lean",
+      "sha256": "b73aed8d4b313d65be8cf44921a21040b54f95d8ceb04f03d76a7677d724c268",
+      "physical": 54,
+      "nonblank": 42,
+      "artifact_sha256": "fad533bf68170c64446a36d68fdea050a8a7a88761fed1cdce0692ee58eb9f4b"
+    },
+    {
+      "module": "Qq.Typ",
+      "path": ".lake/packages/Qq/Qq/Typ.lean",
+      "sha256": "c984b4d5879b6c9aea1a789492db0585f2a0db0222d34e81212c5a47d80e53b6",
+      "physical": 77,
+      "nonblank": 59,
+      "artifact_sha256": "cc731d272d891441a77aa2325b92dbf23aca4bd4356ab07c0e6aa2d29d445e2d"
+    }
+  ]
+}

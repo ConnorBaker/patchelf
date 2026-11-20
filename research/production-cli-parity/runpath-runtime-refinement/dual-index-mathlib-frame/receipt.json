@@ -1,0 +1,117 @@
+{
+  "production_commit": "fab139c675ce7f8ca5c050f0db138fa64b94a077",
+  "mathlib_commit": "25af27fb7047bced697eba2c9c7932584be12c21",
+  "piecewise_sha256": "dfde7fedacebe46928af382c7bdd3a8959477815916102e0c3ecac4a4f1c8d0d",
+  "sdk": "4.36.0-rc2",
+  "product_sdk": "4.29.1",
+  "sources": [
+    {
+      "module": "Patchelf.Elf.Layout",
+      "path": "lean/Patchelf/Elf/Layout.lean",
+      "sha256": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb"
+    },
+    {
+      "module": "Patchelf.Elf.Basic",
+      "path": "lean/Patchelf/Elf/Basic.lean",
+      "sha256": "361432e1f75d6a8e9fd3c595ae63a4f061f2d6d3762bc8d3a1aa5d05d1fa30a0"
+    },
+    {
+      "module": "Patchelf.Elf.ClassView",
+      "path": "lean/Patchelf/Elf/ClassView.lean",
+      "sha256": "b0372d965b88869fe99daac7a9aabf6c5c95cb898023ff3c0956689b44446b0d"
+    },
+    {
+      "module": "Patchelf.Elf.ClassPages",
+      "path": "lean/Patchelf/Elf/ClassPages.lean",
+      "sha256": "61f3e51984577e0029bcac9563853905a5504d5efee86231446fc7497dd0225e"
+    },
+    {
+      "module": "Patchelf.Elf.PathBytes",
+      "path": "lean/Patchelf/Elf/PathBytes.lean",
+      "sha256": "58b3ab0cf236d2e65251fdb5ca40cf83c0157f50531ef7669f59a8a316cbef4d"
+    },
+    {
+      "module": "Patchelf.Elf.ClassPlacement",
+      "path": "lean/Patchelf/Elf/ClassPlacement.lean",
+      "sha256": "8a9b2d8d9aaa7468cf2d9fbc629ecdee11958e4312bf420cc4fa395045e6dfeb"
+    },
+    {
+      "module": "Patchelf.Elf.ClassCacheNotes",
+      "path": "lean/Patchelf/Elf/ClassCacheNotes.lean",
+      "sha256": "0d859c0bc5c824287b005fd00886e5ef8ff9178a146c189541f483b80d8ad8cb"
+    },
+    {
+      "module": "Patchelf.Elf.StoredNeeded",
+      "path": "lean/Patchelf/Elf/StoredNeeded.lean",
+      "sha256": "86e1c2613bebeabc217f0c0bb1d03595be975d92bf7fcbd67ce0ba8b4407f234"
+    },
+    {
+      "module": "Patchelf.Elf.PathIndexAssignments",
+      "path": "lean/Patchelf/Elf/PathIndexAssignments.lean",
+      "sha256": "fcbb0865b4bac50c1d21354f6e94b1570384f83fabf9c305a6354a0749441847"
+    }
+  ],
+  "source_adaptation": "StoredNeeded.emit_read: add Option.getD_some to simp only, same physical line; proof only, both trial branches",
+  "counts": {
+    "std_proof_physical": 18,
+    "std_proof_nonblank": 18,
+    "mathlib_public_proof_physical": 9,
+    "mathlib_public_proof_nonblank": 9,
+    "mathlib_adapters_physical": 37,
+    "mathlib_adapters_nonblank": 35,
+    "mathlib_block_physical": 46,
+    "mathlib_block_nonblank": 44,
+    "replacement_delta_physical": 28,
+    "replacement_delta_nonblank": 26,
+    "import_lines_added": 1,
+    "whole_source_delta_physical": 29,
+    "whole_source_delta_nonblank": 27
+  },
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "decision": "Keep actual Std proof. No production adoption, dependency, retirement, or speed claim.",
+  "failed_attempts": [
+    "Initial 4.36 compile required explicit Option.getD_some in existing proof; no runtime edit.",
+    "First candidate needed explicit decidable membership instance and Fin coercion normalization.",
+    "First caller used theorem name frame shadowing its implicit frame parameter.",
+    "First overlap harness omitted ClassView namespace/import-all for interpreter; corrected before final full two-environment replay.",
+    "First portable replay made legacy SDK deprecation warnings in unchanged Basic fatal; replay corrected to match original common-seven compile policy, with proof leaves/caller warnings-as-errors. Original failed output kept separately."
+  ],
+  "dependency_warning_policy": "Seven unchanged dependencies allow existing SDK deprecation warnings; both proof leaves and actual caller strict warnings-as-errors.",
+  "baseline_runtime_definitions_unchanged": [
+    "assigned",
+    "oneCopy",
+    "emit",
+    "Licensed",
+    "emit_word",
+    "assignPathIndices",
+    "PathIndex.Resources"
+  ],
+  "compilation_scope": "Fresh production project slice only; prebuilt pinned Mathlib artifacts reused. No complete fresh Mathlib build or its original transitive binding audit is claimed.",
+  "checks_per_branch": {
+    "actual_elf32_assignment": 22,
+    "partial_overlap_countercontrols": 9
+  },
+  "mathlib_lemma": {
+    "name": "Set.eqOn_piecewise",
+    "file": "Mathlib/Data/Set/Piecewise.lean",
+    "line": 115,
+    "end_line": 118,
+    "role": "same actual emitted memory as piecewise assignment; retained-span agreement"
+  },
+  "transferred_existing_snapshot": {
+    "files": 9,
+    "physical": 3038,
+    "nonblank": 2698,
+    "bytes": 135440,
+    "archive_bytes": 36252,
+    "archive_sha256": "168622f7a945d819bc446023463238b0f413f915e20a5d56d34e106a03cdfe2d",
+    "new_authorship": false
+  },
+  "portable_replay": "All 19 compilation/audit/control invocations passed; 9 fresh production sources +2 actual reverse modules,31 identical control outcomes per branch; exact archive assembled inputs all9 matched Git/source hashes.",
+  "portable_replay_sha256": "05000118d3b1c93bb5d3d6c42aaa7d0247fb01dcb08faf678e7d38d283b25d88",
+  "added_private_adapter_declarations": 7
+}
