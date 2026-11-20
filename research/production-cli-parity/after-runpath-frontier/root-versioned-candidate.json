@@ -1,0 +1,91 @@
+{
+  "production_candidate": "f185e09c6c9fe9b38c11fc754bbcffb51d90cd84",
+  "candidate_binary_sha256": "128fcafcbd21c3307b7ec577a69264238dea50b14470474e3e723791a52f0fa6",
+  "status": "Independent finite replay on the single-fix candidate; combined production verification remains separate.",
+  "source_build": {
+    "flags": [
+      "-shared",
+      "-fPIC",
+      "-nostdlib",
+      "-Wl,-soname,example.so",
+      "-Wl,-rpath,/nix/store/00000000000000000000000000000000-versioned-runpath/lib"
+    ],
+    "c": "int example(void) { return 42; }\n",
+    "maps": [
+      "LIBEXAMPLE_1.0 { global: example; local: *; };\n",
+      "lib { global: example; local: *; };\n"
+    ]
+  },
+  "cases": [
+    {
+      "source": "defined",
+      "source_sha256": "3e9f0494700d424b739b07d3920686c145c6b9df54a10894c07f0b15743c15ad",
+      "arguments": [
+        "--set-rpath",
+        "/lib"
+      ],
+      "output_sha256": "3b63a4d7d82cc0031be7ae3f98ef9877c77edb194c47b2185baab9f8d9fb81b3",
+      "version": "LIBEXAMPLE_1.0",
+      "returned": 42,
+      "store_reference_retained": false
+    },
+    {
+      "source": "defined",
+      "source_sha256": "3e9f0494700d424b739b07d3920686c145c6b9df54a10894c07f0b15743c15ad",
+      "arguments": [
+        "--set-rpath",
+        "/lib/ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+      ],
+      "output_sha256": "d8dedb50232460eff2d6be118f252aa870d9399856be859d9789954df3ad3e6e",
+      "version": "LIBEXAMPLE_1.0",
+      "returned": 42,
+      "store_reference_retained": false
+    },
+    {
+      "source": "defined",
+      "source_sha256": "3e9f0494700d424b739b07d3920686c145c6b9df54a10894c07f0b15743c15ad",
+      "arguments": [
+        "--shrink-rpath"
+      ],
+      "output_sha256": "400652c6a1734d1fc52e1c9c16a0f5d0850da5251f289418a3b1615de8a95865",
+      "version": "LIBEXAMPLE_1.0",
+      "returned": 42,
+      "store_reference_retained": false
+    },
+    {
+      "source": "natural-alias",
+      "source_sha256": "123a01d85ee6348d23e69a6fda4a21f4b8e05afb48b93f8a4e1a8a47a832a63c",
+      "arguments": [
+        "--set-rpath",
+        "/lib"
+      ],
+      "output_sha256": "1effafa8f9bb7f7c1ddf223c5f03835d6ae6b70511f786715651c2861cce13b9",
+      "version": "lib",
+      "returned": 42,
+      "store_reference_retained": true
+    },
+    {
+      "source": "natural-alias",
+      "source_sha256": "123a01d85ee6348d23e69a6fda4a21f4b8e05afb48b93f8a4e1a8a47a832a63c",
+      "arguments": [
+        "--set-rpath",
+        "/lib/ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+      ],
+      "output_sha256": "52193e541bd789579181c20fc034ff979437d41dff7120bd1e5611e05aa6ef05",
+      "version": "lib",
+      "returned": 42,
+      "store_reference_retained": true
+    },
+    {
+      "source": "natural-alias",
+      "source_sha256": "123a01d85ee6348d23e69a6fda4a21f4b8e05afb48b93f8a4e1a8a47a832a63c",
+      "arguments": [
+        "--shrink-rpath"
+      ],
+      "output_sha256": "726cacc703b32e0ad96ddecf0bf86616a432fce6ff9c46ec2f32e78ffeef925d",
+      "version": "lib",
+      "returned": 42,
+      "store_reference_retained": true
+    }
+  ]
+}
