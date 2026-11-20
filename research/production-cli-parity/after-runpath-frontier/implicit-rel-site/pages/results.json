@@ -1,0 +1,230 @@
+{
+  "tools": {
+    "lean": "c63982e50ff25debda82c7de6ecc910110133d895964ea871e21287e01295e3d",
+    "qemu": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483",
+    "upstream": "8fe26348404fa4c861580c5c1deae7cf6e28b873f126b70a3103c204c1b97c3d"
+  },
+  "cases": [
+    {
+      "source": "6e84e8276234cd8190a7777ee179f6f39d9b3fe492aaa9829ae4b8a4f93ba5d1",
+      "before": {
+        "nominal": 8676,
+        "nominal_value": 6381921,
+        "origins": [
+          8676,
+          484
+        ],
+        "mapped_value": 6381921,
+        "row": "e451000008000000",
+        "path": "xx/aaa"
+      },
+      "native_source": 35,
+      "case": "miss",
+      "outputs": {
+        "lean": {
+          "hash": "49ce56f7f5de92735a3ef16228d63215bc09fd60caeeb9a37ddf469943639ff3",
+          "after": {
+            "nominal": 8676,
+            "nominal_value": 6381921,
+            "origins": [
+              8676,
+              484
+            ],
+            "mapped_value": 6447714,
+            "row": "e451000008000000",
+            "path": "xx/bbb"
+          },
+          "guest": 88
+        },
+        "upstream": {
+          "hash": "49ce56f7f5de92735a3ef16228d63215bc09fd60caeeb9a37ddf469943639ff3",
+          "after": {
+            "nominal": 8676,
+            "nominal_value": 6381921,
+            "origins": [
+              8676,
+              484
+            ],
+            "mapped_value": 6447714,
+            "row": "e451000008000000",
+            "path": "xx/bbb"
+          },
+          "guest": 88
+        }
+      }
+    },
+    {
+      "source": "a7597097359e65096dbbf78fca8a569f7a427123c15ff970d27566384790f9c5",
+      "before": {
+        "nominal": 484,
+        "nominal_value": 6381921,
+        "origins": [
+          484,
+          8676
+        ],
+        "mapped_value": 6381921,
+        "row": "e451000008000000",
+        "path": "xx/aaa"
+      },
+      "native_source": 35,
+      "case": "overrefusal",
+      "outputs": {
+        "lean": {
+          "refusal": "patchelf: path would overwrite an i386 relative addend",
+          "sentinel": true
+        },
+        "upstream": {
+          "hash": "cd7d739aa2217a29f42957e9fec6ac7b20805c3474f9783c9029f83707d55981",
+          "after": {
+            "nominal": 484,
+            "nominal_value": 6447714,
+            "origins": [
+              484,
+              8676
+            ],
+            "mapped_value": 6381921,
+            "row": "e451000008000000",
+            "path": "xx/bbb"
+          },
+          "guest": 35
+        }
+      }
+    },
+    {
+      "source": "373acdbbb766ffe3473e1d15f6e0871875e87a4257a0da6763233f26217a49ff",
+      "before": {
+        "nominal": 484,
+        "nominal_value": 6381921,
+        "origins": [
+          484,
+          484
+        ],
+        "mapped_value": 6381921,
+        "row": "e451000008000000",
+        "path": "xx/aaa"
+      },
+      "native_source": 35,
+      "case": "both",
+      "outputs": {
+        "lean": {
+          "refusal": "patchelf: path would overwrite an i386 relative addend",
+          "sentinel": true
+        },
+        "upstream": {
+          "hash": "311d8f0d1d7140cf9b0cfcb7ffb91c9a25c21ab79757c6d3690f411b58763400",
+          "after": {
+            "nominal": 484,
+            "nominal_value": 6447714,
+            "origins": [
+              484,
+              484
+            ],
+            "mapped_value": 6447714,
+            "row": "e451000008000000",
+            "path": "xx/bbb"
+          },
+          "guest": 88
+        }
+      }
+    },
+    {
+      "source": "b7ac662c68215e8d7684268929a9d1bc58688b2801d16924ce208886773e0868",
+      "before": {
+        "nominal": 8676,
+        "nominal_value": 6381921,
+        "origins": [
+          8676,
+          8676
+        ],
+        "mapped_value": 6381921,
+        "row": "e451000008000000",
+        "path": "xx/aaa"
+      },
+      "native_source": 35,
+      "case": "neither",
+      "outputs": {
+        "lean": {
+          "hash": "30ec09f26f371ea59f135ee507cc052ea6029b4f84ee0e1b13c3be028542d6ff",
+          "after": {
+            "nominal": 8676,
+            "nominal_value": 6381921,
+            "origins": [
+              8676,
+              8676
+            ],
+            "mapped_value": 6381921,
+            "row": "e451000008000000",
+            "path": "xx/bbb"
+          },
+          "guest": 35
+        },
+        "upstream": {
+          "hash": "30ec09f26f371ea59f135ee507cc052ea6029b4f84ee0e1b13c3be028542d6ff",
+          "after": {
+            "nominal": 8676,
+            "nominal_value": 6381921,
+            "origins": [
+              8676,
+              8676
+            ],
+            "mapped_value": 6381921,
+            "row": "e451000008000000",
+            "path": "xx/bbb"
+          },
+          "guest": 35
+        }
+      }
+    }
+  ],
+  "nominal_probes": 10,
+  "original_grid": [
+    {
+      "case": "base",
+      "request": "yy/aaa",
+      "exit": 0,
+      "hash": "f64736c310c57e53c33ed1e41bcc75f7b5e54a29bda0b9b638cdfa4ee205bebc"
+    },
+    {
+      "case": "base",
+      "request": "xx/bbb",
+      "exit": 1,
+      "hash": "6ca7ea2feefc88ecb5ed6356ed963f47dc9137f82526fdd25d618ea626d0803f"
+    },
+    {
+      "case": "spare",
+      "request": "yy/aaa",
+      "exit": 0,
+      "hash": "980abba3675327802149803fd22922f2100dedbebc1c6b31568348c372377f56"
+    },
+    {
+      "case": "spare",
+      "request": "xx/bbb",
+      "exit": 0,
+      "hash": "748bc9bd08742a34ed74ef1416168569b8f3d9926f0682f55979f3e878493957"
+    },
+    {
+      "case": "base_separate",
+      "request": "yy/aaa",
+      "exit": 0,
+      "hash": "52f827d6bad6bdbd9de0935560f5f1831e14472a10e8d6e652be9fd587cbcea3"
+    },
+    {
+      "case": "base_separate",
+      "request": "xx/bbb",
+      "exit": 0,
+      "hash": "ac452a872fc67d9b361678813365e4001a0eab959f7bd3471f77788a981a8000"
+    },
+    {
+      "case": "spare_separate",
+      "request": "yy/aaa",
+      "exit": 0,
+      "hash": "5ce9172aa5a0dc9de39867949992450be4e1c4993b93bdb7a0cfef4bc1aec6d7"
+    },
+    {
+      "case": "spare_separate",
+      "request": "xx/bbb",
+      "exit": 0,
+      "hash": "26eea70cfaa9eafd1c4393076ce8756d75af79a3401ad3cc1923d3342a6a6d1e"
+    }
+  ]
+}
