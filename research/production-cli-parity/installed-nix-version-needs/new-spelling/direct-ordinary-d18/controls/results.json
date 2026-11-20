@@ -1,0 +1,91 @@
+[
+  {
+    "case": "cli",
+    "source_sha256": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+    "request_sha256": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32",
+    "keys": [
+      "llaxmad0fxwg9a2izaw7bid76lnrnqcl",
+      "nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb"
+    ],
+    "exit": 0,
+    "stdout": "public runFlags slot 279095+758, cap 757, protected 0, reference pairs 1",
+    "stderr": "",
+    "elapsed_sec": 240.92
+  },
+  {
+    "case": "lib",
+    "source_sha256": "e27c051675a415c142ea2fe83153350691d41c45a8dd17a8663da5b44341e690",
+    "request_sha256": "80a2e3a0e3685f3c699302260f7baf87d91af574e8dbb4cea106c4b699dd7374",
+    "keys": [
+      "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3",
+      "nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb"
+    ],
+    "exit": 0,
+    "stdout": "public runFlags slot 550824+589, cap 588, protected 0, reference pairs 1",
+    "stderr": "",
+    "elapsed_sec": 211.632
+  },
+  {
+    "case": "marked",
+    "source_sha256": "ff9cde2ff9980be7844f22b3b864e3315ead0c75932e1a2a6715fb5e94c6d4f1",
+    "request_sha256": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32",
+    "keys": [
+      "llaxmad0fxwg9a2izaw7bid76lnrnqcl",
+      "nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb"
+    ],
+    "exit": 0,
+    "stdout": "public runFlags slot 279095+758, cap 757, protected 0, reference pairs 1",
+    "stderr": "",
+    "elapsed_sec": 250.715
+  },
+  {
+    "case": "equal-before",
+    "source_sha256": "a4f7e8930ab832315515154cb49a23037855058b7812931c52cfbbf57bc1ab9e",
+    "request_sha256": "80a2e3a0e3685f3c699302260f7baf87d91af574e8dbb4cea106c4b699dd7374",
+    "keys": [],
+    "exit": 0,
+    "stdout": "public runFlags slot 550824+589, cap 588, protected 12, reference pairs 0",
+    "stderr": "",
+    "elapsed_sec": 212.052
+  },
+  {
+    "case": "gap",
+    "source_sha256": "dbc02cdead343a2d1a9658b574bf4af742638207554196b1718d54748d947c5d",
+    "request_sha256": "80a2e3a0e3685f3c699302260f7baf87d91af574e8dbb4cea106c4b699dd7374",
+    "keys": [],
+    "exit": 0,
+    "stdout": "public runFlags slot 550824+589, cap 587, protected 12, reference pairs 0",
+    "stderr": "",
+    "elapsed_sec": 136.869
+  },
+  {
+    "case": "changed",
+    "source_sha256": "fc81d86b9b13b708a47c04bb1ad595afef3d1165020c374b4670a8777dea91fc",
+    "request_sha256": "80a2e3a0e3685f3c699302260f7baf87d91af574e8dbb4cea106c4b699dd7374",
+    "keys": [],
+    "exit": 0,
+    "stdout": "refused no source-selected fitting assignment",
+    "stderr": "",
+    "elapsed_sec": 22.2
+  },
+  {
+    "case": "nul",
+    "source_sha256": "bbfc3fb6c0addde1445cc604f75ea7f90b568afb3246a7ca1432270579dc51e4",
+    "request_sha256": "80a2e3a0e3685f3c699302260f7baf87d91af574e8dbb4cea106c4b699dd7374",
+    "keys": [],
+    "exit": 0,
+    "stdout": "public runFlags slot 550824+589, cap 588, protected 12, reference pairs 0",
+    "stderr": "",
+    "elapsed_sec": 130.891
+  },
+  {
+    "case": "no-path",
+    "source_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+    "request_sha256": "80a2e3a0e3685f3c699302260f7baf87d91af574e8dbb4cea106c4b699dd7374",
+    "keys": [],
+    "exit": 0,
+    "stdout": "refused no source-selected fitting assignment",
+    "stderr": "",
+    "elapsed_sec": 2.377
+  }
+]
