@@ -1,0 +1,55 @@
+{
+  "parent": "d18b3f3f00c960ecee78f79ac7eb52c58e5f1681",
+  "candidate": "aafbeef41c063c8afc9d586f4a090c11794a82fc",
+  "sources": {
+    "Compare.lean": {
+      "sha256": "9600d4817454022704eb5879756aa67e51112ac1414a5a0e2e3538b056fd8a10",
+      "physical": 104,
+      "nonblank": 96
+    },
+    "Occurrences.lean": {
+      "sha256": "e230982ca4cfae3601c57b5ffbe9828dc99727e6b6735a85feb8950c5c031873",
+      "physical": 39,
+      "nonblank": 38
+    },
+    "Controls.lean": {
+      "sha256": "3dbb948252ce7edd91adaa79d84b4a6966017099ff2f04b5fb6eb34973699300",
+      "physical": 34,
+      "nonblank": 32
+    },
+    "Counter.lean": {
+      "sha256": "320c4982e29b07441c24fecbb45489c64a911c16e6f3f968819b64f2d76f8be9",
+      "physical": 13,
+      "nonblank": 12
+    },
+    "Normal.lean": {
+      "sha256": "51981d46e3b69db75dbeee8917132e5e1c327e2f69a3900296811fffd7762b9e",
+      "physical": 3,
+      "nonblank": 2
+    }
+  },
+  "compiled": "actual source reverse through Main olean, no native link",
+  "proofs": [
+    "check exact all outcomes",
+    "checkRaw exact all outcomes",
+    "PathOccurrences.check exact all outcomes",
+    "checkElected arbitrary role parameters unchanged definitionally"
+  ],
+  "scope": "No full qualified-source/normal IO equivalence theorem; actual guard-interface equalities and normal caller runs",
+  "preexisting": {
+    "path": "/tmp/patchelf-2cc-read-once-sXrGxdR9",
+    "record": "e863e895b6d1d2edae5037d45bdbd02479a385f0b6f437b82fcbbf54ea6a7619",
+    "role": "checkRaw one-output-election comparison reused, not claimed new"
+  },
+  "controls": {
+    "paired_inputs": 72,
+    "raw_accepts": 24,
+    "comparisons_per_input": 2
+  },
+  "failed_trials": [
+    "Dependent proof argument in helper caused generic comparison elaboration heartbeats; replaced by proof-free internal continuation and conditional external equation",
+    "Mechanical PathOccurrences indent error caused one source-reverse attempt to fail; corrected before final reverse",
+    "Interpreted @file public invocation lacks preexisting external readArgumentFile implementation; exact UTF8 inline request used for timings"
+  ],
+  "fixtures_sha256": "1ae1635180703d56756583a6a7d6309cee8fe590f2e9756b8dac4eb894fdfa06"
+}
