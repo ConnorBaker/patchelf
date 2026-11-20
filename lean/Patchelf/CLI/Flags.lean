@@ -251,14 +251,18 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
   let _ ← IO.ofExcept (ClassView.view out)
   return out
 
+def replaceForeignNeeded (a : FlagArgs) (src : ByteArray) : IO ByteArray :=
+  if a.replacements.isEmpty then pure src
+  else IO.ofExcept (NeededReplacement.foreignStored src a.replacements)
+
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
   let foreign := input[4]? == some 1 || input[5]? == some 2
-  if foreign && a.replacements.isEmpty && a.renames.isEmpty &&
+  if foreign && a.renames.isEmpty &&
       a.flags.all (fun k => ["--debug","--no-sort","--no-clobber-old-sections","--remove-rpath",
         "--print-needed","--print-rpath"].contains k) &&
       a.values.all (fun (k,_) => ["--add-needed","--remove-needed","--output","--page-size"].contains k) &&
-      ((a.value "--add-needed").isSome || (a.value "--remove-needed").isSome || a.has "--remove-rpath") then
+      (!a.replacements.isEmpty || (a.value "--add-needed").isSome || (a.value "--remove-needed").isSome || a.has "--remove-rpath") then
     if a.has "--print-needed" || a.has "--print-rpath" then
       let v ← IO.ofExcept (ClassView.view input)
       let refs ← IO.ofExcept (v.dynamicStrings input)
@@ -271,9 +275,11 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
       if a.has "--print-needed" then
         for (tag,text) in refs do
           if tag == 1 then flagLine text
-    let removed ← IO.ofExcept (ClassView.removeDynamicStrings input (a.strings "--remove-needed")
-      (a.has "--remove-rpath"))
-    let out ← IO.ofExcept (ClassView.addDynamicNeeded removed (a.strings "--add-needed")
+    let removed ← if a.replacements.isEmpty || (a.value "--remove-needed").isSome || a.has "--remove-rpath" then
+      IO.ofExcept (ClassView.removeDynamicStrings input (a.strings "--remove-needed") (a.has "--remove-rpath"))
+      else pure input
+    let replaced ← replaceForeignNeeded a removed
+    let out ← IO.ofExcept (ClassView.addDynamicNeeded replaced (a.strings "--add-needed")
       (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections"))
     return ← publishFlagFile a opts path input out
   -- These controls have no further target writes. The selected realization
@@ -289,7 +295,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
             if let .error e := validateElfFile target.elf (preservedEmptySegments := true) then
               throw <| IO.userError s!"validate: {e.message}"
           return ← publishFlagFile a opts path input bytes
-  if a.replacements.isEmpty && a.renames.isEmpty &&
+  if (a.replacements.isEmpty || foreign) && a.renames.isEmpty &&
       a.flags.all (fun key => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections",
         "--shrink-rpath"].contains key) &&
       a.values.all (fun (key,_) => (foreign && key == "--add-rpath") || ["--set-rpath","--set-interpreter","--output","--page-size",
@@ -314,7 +320,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
           throw <| IO.userError "cache invalidation required"
         let ip := (a.value "--set-interpreter").getD ""
         let out ← if ip.isEmpty then pure input else IO.ofExcept (v.setInterpreter input ip.toUTF8)
-        return ← publishFlagFile a opts path input out
+        return ← publishFlagFile a opts path input (← replaceForeignNeeded a out)
     if let some requested := request then
       if foreign || !a.has "--shrink-rpath" then
         let result := ClassView.setClassPath input requested opts.forceRpath
@@ -324,7 +330,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         | .ok out =>
           if foreign || ((parse input).isOk && (validateBytes out).isOk) then
             Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
-            return ← publishFlagFile a opts path input out
+            return ← publishFlagFile a opts path input (← replaceForeignNeeded a out)
         | .error why => if foreign then throw <| IO.userError why
   let fixedOnly := (a.value "--set-interpreter").isNone && !a.has "--set-execstack" && !a.has "--clear-execstack"
   if classFlags a && (foreign || (fixedOnly && !a.has "--no-default-lib")) then
