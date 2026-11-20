@@ -1,0 +1,194 @@
+{
+  "source": "c03c43792196922755335eee2391e9e01f680f3e6f7ea2b3d0611f2031bd5faa",
+  "cases": {
+    "original": {
+      "before": [
+        0,
+        "count=2 ordinal=1 nameIndex=29 name=ion.so.1",
+        ""
+      ],
+      "remove": [
+        0,
+        "",
+        ""
+      ],
+      "after": [
+        0,
+        "count=2 ordinal=1 nameIndex=14 name=l-observed-version.so.1",
+        ""
+      ],
+      "query": [
+        "equal=false physical-table-counts=#[2]",
+        "page=65536 runtime-table-counts=[#[2], #[2]]",
+        "page=32768 runtime-table-counts=[#[2], #[2]]",
+        "page=16384 runtime-table-counts=[#[2], #[2]]",
+        "page=8192 runtime-table-counts=[#[2], #[2]]",
+        "page=4096 runtime-table-counts=[#[2], #[2]]"
+      ],
+      "input": "c03c43792196922755335eee2391e9e01f680f3e6f7ea2b3d0611f2031bd5faa",
+      "output": "db79daff23bfc5f09a4b3dd2e65a0b25677c7f3a8f7829353984b45419e46b71"
+    },
+    "one": {
+      "before": [
+        0,
+        "count=2 ordinal=1 nameIndex=29 name=ion.so.1",
+        ""
+      ],
+      "remove": [
+        0,
+        "",
+        ""
+      ],
+      "after": [
+        0,
+        "count=2 ordinal=1 nameIndex=14 name=l-observed-version.so.1",
+        ""
+      ],
+      "query": [
+        "equal=true physical-table-counts=#[1]",
+        "page=65536 runtime-table-counts=[#[1], #[1]]",
+        "page=32768 runtime-table-counts=[#[1], #[1]]",
+        "page=16384 runtime-table-counts=[#[1], #[1]]",
+        "page=8192 runtime-table-counts=[#[1], #[1]]",
+        "page=4096 runtime-table-counts=[#[1], #[1]]"
+      ],
+      "input": "728744877417c591c70f6dc7b59167466dcfeab6d9224ce71eba246af9542b72",
+      "output": "4a8c92f81c17aa6891106cf03b821882d652d237a201f83789f8e3eb311b40bc"
+    },
+    "zero": {
+      "before": [
+        0,
+        "count=2 ordinal=1 nameIndex=29 name=ion.so.1",
+        ""
+      ],
+      "remove": [
+        0,
+        "",
+        ""
+      ],
+      "after": [
+        0,
+        "count=2 ordinal=1 nameIndex=14 name=l-observed-version.so.1",
+        ""
+      ],
+      "query": [
+        "equal=true physical-table-counts=#[0]",
+        "page=65536 runtime-table-counts=[#[0], #[0]]",
+        "page=32768 runtime-table-counts=[#[0], #[0]]",
+        "page=16384 runtime-table-counts=[#[0], #[0]]",
+        "page=8192 runtime-table-counts=[#[0], #[0]]",
+        "page=4096 runtime-table-counts=[#[0], #[0]]"
+      ],
+      "input": "289a19072e6bdc9907af53cfb57934a5c5cf863c89a12bc4bb59404da46c3431",
+      "output": "631a1d3f1028f24b93793eeb8e0b947bd791ee67d2e586b84bb711c6983ecd5c"
+    },
+    "unassociated": {
+      "before": [
+        0,
+        "count=2 ordinal=1 nameIndex=29 name=ion.so.1",
+        ""
+      ],
+      "remove": [
+        0,
+        "",
+        ""
+      ],
+      "after": [
+        0,
+        "count=2 ordinal=1 nameIndex=14 name=l-observed-version.so.1",
+        ""
+      ],
+      "query": [
+        "equal=true physical-table-counts=#[2]",
+        "page=65536 runtime-table-counts=[#[], #[]]",
+        "page=32768 runtime-table-counts=[#[], #[]]",
+        "page=16384 runtime-table-counts=[#[], #[]]",
+        "page=8192 runtime-table-counts=[#[], #[]]",
+        "page=4096 runtime-table-counts=[#[], #[]]"
+      ],
+      "input": "5b35173e70c82e9f5109fdec544b8e0aa200f1109b654b8ff1815644d6842b2d",
+      "output": "59947233894dd6c1f1c27f432a6294fea774b522da9f1e2aae062d0184232748"
+    },
+    "unallocated": {
+      "before": [
+        0,
+        "count=2 ordinal=1 nameIndex=29 name=ion.so.1",
+        ""
+      ],
+      "remove": [
+        0,
+        "",
+        ""
+      ],
+      "after": [
+        0,
+        "count=2 ordinal=1 nameIndex=14 name=l-observed-version.so.1",
+        ""
+      ],
+      "query": [
+        "equal=true physical-table-counts=#[2]",
+        "page=65536 runtime-table-counts=[#[], #[]]",
+        "page=32768 runtime-table-counts=[#[], #[]]",
+        "page=16384 runtime-table-counts=[#[], #[]]",
+        "page=8192 runtime-table-counts=[#[], #[]]",
+        "page=4096 runtime-table-counts=[#[], #[]]"
+      ],
+      "input": "418dc4d573b6d02b4308279420321fe3754bf975164c6c1631c1895acacc592f",
+      "output": "3414e6cf490c20cb8ec7dd33a32ff25cdb4024b7d9ad7d28e597270e77c37dda"
+    },
+    "hidden-kind": {
+      "before": [
+        0,
+        "count=2 ordinal=1 nameIndex=29 name=ion.so.1",
+        ""
+      ],
+      "remove": [
+        0,
+        "",
+        ""
+      ],
+      "after": [
+        0,
+        "count=2 ordinal=1 nameIndex=14 name=l-observed-version.so.1",
+        ""
+      ],
+      "query": [
+        "equal=true physical-table-counts=#[]",
+        "page=65536 runtime-table-counts=[#[], #[]]",
+        "page=32768 runtime-table-counts=[#[], #[]]",
+        "page=16384 runtime-table-counts=[#[], #[]]",
+        "page=8192 runtime-table-counts=[#[], #[]]",
+        "page=4096 runtime-table-counts=[#[], #[]]"
+      ],
+      "input": "224d3375d5cc0c399d79fc7fa9a4e0a0eeea358e6482029b5c56340beaef7fef",
+      "output": "29cb5dd4ee6b9f003ef50b5f77583c02ae4f92e075e5628404c1a5b2c12b5990"
+    },
+    "missing-both": {
+      "before": [
+        0,
+        "count=2 ordinal=1 nameIndex=29 name=ion.so.1",
+        ""
+      ],
+      "remove": [
+        0,
+        "",
+        ""
+      ],
+      "after": [
+        0,
+        "count=2 ordinal=1 nameIndex=14 name=l-observed-version.so.1",
+        ""
+      ],
+      "query": [
+        "equal=true physical-table-counts=#[]",
+        "page=65536 runtime-table-counts=[#[], #[]]",
+        "page=32768 runtime-table-counts=[#[], #[]]",
+        "page=16384 runtime-table-counts=[#[], #[]]",
+        "page=8192 runtime-table-counts=[#[], #[]]",
+        "page=4096 runtime-table-counts=[#[], #[]]"
+      ],
+      "input": "a96c5eb1290d12a40650d021f1ebe02afd1bb22a5b4e9cbd8aec9fa8327f8793",
+      "output": "0a9e15f33e30a5edcad272023675f7f2e702db69d691695c1f11c68401d30f74"
+    }
+  }
+}

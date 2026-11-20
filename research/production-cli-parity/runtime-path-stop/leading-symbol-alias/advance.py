@@ -6,7 +6,9 @@ import struct
 import subprocess
 import sys
 
-source, observer, editor, upstream, work = [Path(p).resolve() for p in sys.argv[1:]]
+source, observer, editor, upstream, work = [Path(p).resolve() for p in sys.argv[1:6]]
+grid = sys.argv[6:] == ["--grid"]
+assert grid or len(sys.argv) == 6
 work.mkdir()
 b = source.read_bytes()
 phoff, shoff = struct.unpack_from("<QQ", b, 32)
@@ -20,7 +22,7 @@ sh_fmt = "<IIQQQQIIQQ"
 _, _, off, va, pa, seglen, memlen, _ = struct.unpack_from(ph_fmt, b, ph)
 shdr = struct.unpack_from(sh_fmt, b, sh)
 assert va == pa == shdr[3] and off == shdr[4] and seglen == memlen == shdr[5]
-assert struct.unpack_from("<Q", b, off)[0] == 29 and struct.unpack_from("<Q", b, off+16)[0] == 14
+assert struct.unpack_from("<Q", b, off)[0] == 29
 assert va % 16 == 0 and seglen > 32
 [syms] = [struct.unpack_from(sh_fmt, b, i) for i in sections if struct.unpack_from(sh_fmt, b, i)[1] == 2]
 shstr = struct.unpack_from(sh_fmt, b, sections[struct.unpack_from("<H", b, 62)[0]])
@@ -75,6 +77,54 @@ def observe(path):
 
 
 result = {"source": observe(source)}
+rows = result["source"]["runtime"]
+assert rows == result["source"]["section"]
+survivors = [row for row in rows if row[0] not in (15,29)]
+skip = 16 * (len(rows)-len(survivors))
+assert 0 < skip < seglen
+def realize(start, transport):
+    out = bytearray(b)
+    advance = start * 16
+    stop = off + advance + 16 * len(survivors)
+    assert stop + 16 <= off + seglen
+    struct.pack_into("<5Q",out,ph+8,off+advance,va+advance,pa+advance,seglen-advance,memlen-advance)
+    struct.pack_into("<3Q",out,sh+16,va+advance,off+advance,seglen-advance)
+    for i,(tag,value) in enumerate(survivors):
+        struct.pack_into("<QQ",out,off+advance+16*i,tag,value)
+    struct.pack_into("<Q",out,stop,0)
+    if transport:
+        for i in [got[4],*owned]:
+            struct.pack_into("<Q",out,i,va+advance)
+    return out
+
+
+if grid:
+    [role] = [r for i in programs if (r:=struct.unpack_from(ph_fmt,b,i))[0] == 0x6ffea000]
+    start, end = role[2], role[2]+role[5]
+    result["alternatives"] = []
+    for i in range(seglen//16-len(survivors)):
+        generated = realize(i,True)
+        path = work / str(i)
+        path.write_bytes(generated)
+        observed = observe(path)
+        assert observed["runtime"] == observed["section"] == survivors
+        assert observed["printed"][:2] == [0,""] and observed["mapped_name"][0] == 0
+        result["alternatives"].append(dict(start=i, sha=observed["sha"],
+            names=observed["mapped_name"] == result["source"]["mapped_name"],
+            watched_original=b[start:end].hex(), watched_target=generated[start:end].hex(),
+            opaque=b[start:end] == generated[start:end],
+            owners=[observed["got_dynamic"],*observed["symbol_dynamic"]] == [observed["dynamic_address"]]*3))
+    dest = work / "native"
+    dest.write_bytes(b"SENTINEL")
+    result["normal"] = run(editor,"--remove-rpath","--output",dest,source)
+    result["normal_destination"] = hashlib.sha256(dest.read_bytes()).hexdigest()
+    if result["normal"][0]:
+        assert dest.read_bytes() == b"SENTINEL"
+    else:
+        result["actual"] = observe(dest)
+    print(json.dumps(result,indent=2))
+    sys.exit(0)
+
 normal = work / "ordinary"
 assert run(editor,"--remove-rpath","--output",normal,source)[0] == 0
 result["ordinary"] = observe(normal)
@@ -82,19 +132,16 @@ cpp = work / "upstream"
 assert run(upstream,"--remove-rpath","--output",cpp,source)[0] == 0
 result["upstream"] = observe(cpp)
 for label, transport in [("headers",False),("owners",True)]:
-    out = bytearray(b)
-    struct.pack_into("<5Q",out,ph+8,off+16,va+16,pa+16,seglen-16,memlen-16)
-    struct.pack_into("<3Q",out,sh+16,va+16,off+16,seglen-16)
-    if transport:
-        for i in [got[4],*owned]:
-            struct.pack_into("<Q",out,i,va+16)
+    out = realize(skip//16,transport)
     path = work / label
     path.write_bytes(out)
     rec = observe(path)
-    assert rec["runtime"] == rec["section"] == result["source"]["runtime"][1:]
+    assert rec["runtime"] == rec["section"] == survivors
     assert rec["mapped_name"] == result["source"]["mapped_name"] and rec["mapped_name"][0] == 0
     assert rec["printed"][:2] == [0,""]
-    assert out[off:off+seglen] == b[off:off+seglen]
+    assert out[off:off+skip] == b[off:off+skip]
+    stop = off+16*len(rows)
+    assert out[stop:off+seglen] == b[stop:off+seglen]
     assert rec["linked_ordinal_one"] == result["source"]["linked_ordinal_one"] == "stub"
     rec["changed_offsets"] = [i for i,(x,y) in enumerate(zip(b,out,strict=True)) if x!=y]
     again = work / (label + "-again")
