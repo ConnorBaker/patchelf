@@ -1,0 +1,39 @@
+--- Publish.lean
++++ Publish.lean
+@@ -9,12 +9,26 @@
+ private theorem left {α β : Type} (x : α) (k : α → IO β) : (pure x >>= k : IO β) = k x := rfl
+ private theorem bself (x : ByteArray) : (x == x) = true := by cases x with | mk a => exact beq_self_eq_true a
+ 
++theorem startupForeign (src dst : ByteArray) (page : Option Nat)
++    (foreign : (src[4]? == some 1 || src[5]? == some 2) = true) :
++    retainStartupTable src dst page = .ok dst := by
++  unfold retainStartupTable
++  have either := Bool.or_eq_true_iff.mp foreign
++  rcases either with a|b
++  · have a' : src[4]? = some 1 := beq_iff_eq.mp a
++    simp [a']
++    rfl
++  · have b' : src[5]? = some 2 := beq_iff_eq.mp b
++    simp [b']
++    rfl
++
+ theorem publish (raw src out : ByteArray) (dest : String) (dbg : Bool)
++    (foreign : (src[4]? == some 1 || src[5]? == some 2) = true)
+     (nonempty : raw.isEmpty = false) (root : view out = .ok v)
+     (read : v.kernelInterpreter out = .ok (InterpSection.visible raw)) :
+     publishFlagFile (args raw dest) (opts dest dbg) "input.elf" src out = writeOutput ⟨dest⟩ out := by
+   simp [publishFlagFile, args, opts, FlagArgs.editsSearchPath, FlagArgs.pathValue, FlagArgs.has, FlagArgs.value,
+-    FlagArgs.bytesValue, List.lookup, nonempty, root, read, IO.ofExcept, left, bself, writeOutput]
++    FlagArgs.bytesValue, List.lookup,startupForeign src out _ foreign, nonempty, root, read, IO.ofExcept, left, bself, writeOutput]
+ 
+ set_option linter.unusedSimpArgs false in
+ theorem file_at (raw src : ByteArray) (dest : String) (dbg : Bool)
+@@ -30,7 +44,7 @@
+   have notEmpty : raw.isEmpty = false := by
+     have g := q.exactSource.active
+     cases z : raw.isEmpty <;> simp_all
+-  have pub := publish raw src out dest dbg notEmpty viewed rawRead
++  have pub := publish raw src out dest dbg foreign notEmpty viewed rawRead
+   have readBind (k : ByteArray → IO Unit) : (IO.FS.readBinFile "input.elf" >>= k) w = k src w' := by
+     change EST.bind (IO.FS.readBinFile _) k w = _
+     simp only [EST.bind,sourceRead]

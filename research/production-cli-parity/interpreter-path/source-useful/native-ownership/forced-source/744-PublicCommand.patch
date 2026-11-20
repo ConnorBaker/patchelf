@@ -1,0 +1,67 @@
+--- PublicCommand.lean
++++ PublicCommand.lean
+@@ -1,5 +1,6 @@
+ import Stepped
+ import SourceDomain
++import Origin
+ namespace Patchelf.Research.TinyInterpreter
+ open Elf CLI
+ 
+@@ -28,6 +29,19 @@
+ 
+ private theorem names : commandSectionNames original = .ok () := by with_unfolding_all rfl
+ 
++theorem nativeStartup (src out : ByteArray) (page : Option Nat) (machine : src[18]? = some 183) :
++    ClassView.retainStartupTable src out page = .ok out := by
++  unfold ClassView.retainStartupTable
++  simp [machine]
++  rfl
++
++theorem canonicalMachine : canonical[18]? = some 183 := by
++  have header := extract_encode_eq_header_write original originReady.syncOk originReady.layoutOk originReady.spliceDisjoint
++  have eq := congrArg (fun (b : ByteArray) => b[18]?) header
++  change ((encode original).extract 0 64)[18]? = _ at eq
++  rw [ClassView.DormantFrame.extract_at _ _ _ _ (by decide)] at eq
++  exact eq
++
+ set_option maxRecDepth 8192 in
+ private theorem action (p : Cli.Parsed) (opts : Options) (dest : System.FilePath) (src out : ByteArray) (next : ProgramEditSource)
+     (start finish : Void IO.RealWorld) (env : ReadWorld p opts src start finish)
+@@ -38,7 +52,7 @@
+     (originalBody : (FileTrailer.split src original).body = src)
+     (enc : interpreterBytes opts src original newPath = .ok out)
+     (kept : (ProgramEditSource.ofInput src parsed).step out (setInterp := some newPath) = .ok next)
+-    (same : next.bytes = out)
++    (machine : src[18]? = some 183) (same : next.bytes = out)
+     (restored : FileTrailer.restore src original (FileTrailer.split src original) next.bytes = .ok out) :
+     runSetInterpreter p start = afterRead opts dest src out finish := by
+   have resulting : runResultToIO opts (fileOf p) src (.bytes out) =
+@@ -47,6 +61,7 @@
+   have rd : (BaseIO.toEIO (ε := IO.Error) (IO.FS.readBinFile (fileOf p) |>.toBaseIO)) env.third =
+       .ok (.ok src) finish := by simp [BaseIO.toEIO,EIO.toBaseIO,env.read]
+   rw [same] at restored
++  have startup := nativeStartup src out opts.pageSize machine
+   unfold runSetInterpreter runWithBytes
+   rw [options]
+   change (Log.setEnabled opts.debug >>= _) start = _
+@@ -58,17 +73,17 @@
+   change (BaseIO.toEIO (ε := IO.Error) (IO.FS.readBinFile (fileOf p) |>.toBaseIO) >>= _) env.third = _
+   rw [stepWorld _ _ _ _ rd]
+   simp only [sourceParse,show parsed.elf = original from rfl, names,operand,originalBody,enc,kept,
+-    restored,resulting,same,↓left,Except.bind,Bind.bind,Except.pure,Pure.pure,afterRead]
++    restored,resulting,same,startup,Except.mapError,↓left,Except.bind,Bind.bind,Except.pure,Pure.pure,afterRead]
+ 
+ theorem command (p : Cli.Parsed) (opts : Options) (dest : System.FilePath) (src : ByteArray)
+     (start finish : Void IO.RealWorld) (env : ReadWorld p opts src start finish)
+     (options : optionsOf p = .ok opts) (page : opts.pageSize = some 16)
+     (toFile : opts.outputPath = some dest)
+-    (operand : ((p.positionalArg! "path").as! String).toUTF8 = newPath) (h : Domain src) :
++    (operand : ((p.positionalArg! "path").as! String).toUTF8 = newPath) (h : Domain src) (machine : src[18]? = some 183) :
+     runSetInterpreter p start = afterRead opts dest src output finish ∧ validateBytes output = .ok () := by
+   refine ⟨?_,validated⟩
+   exact action p opts dest src output (completed src) start finish env options toFile operand h.sourceParse h.body
+-    (encoded src opts page (force src h)) (stepped src h.owners h.retainedOctet) rfl (trailer src h)
++    (encoded src opts page (force src h)) (stepped src h.owners h.retainedOctet) machine rfl (trailer src h)
+ 
+ #print axioms command
+ end Patchelf.Research.TinyInterpreter
