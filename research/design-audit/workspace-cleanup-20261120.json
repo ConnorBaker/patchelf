@@ -300,6 +300,13 @@
     "directories": 17,
     "pointers": 11,
     "netBytes": 1939918848,
-    "scope": "Fully recursive named patchelf scratch, both project trees, patchelf-research cache, and /dev/shm. Other /tmp trees were scanned through depth three. Additional historical registrar map was filtered to 25 registered destinations. Direct open file, mapped file, executable and cwd checks at deletion. All named current owners coordinated."
+    "scope": "Fully recursive named patchelf scratch, both project trees, patchelf-research cache, and /dev/shm. Other /tmp trees were scanned through depth three. Additional historical registrar map was filtered to 25 registered destinations. Direct open file, mapped file, executable and cwd checks at deletion. All named current owners coordinated.",
+    "parentRelease": {
+      "receipt": "/home/connorbaker/.cache/patchelf-research/retired-experiments/suite-native-parents-20261120/final.json",
+      "netBytes": 2545983488,
+      "survivingLinks": 17,
+      "distinctInputs": 9,
+      "externalToolchainRecovery": "148 restored paths; the recovered binutils, loader, QEMU and reference editor were run. Historical full suites were not rerun."
+    }
   }
 }
