@@ -119,6 +119,44 @@ def reactivate (input : ByteArray) (e : ElfFile) (idx : Nat) (desc : ByteArray) 
 def removalIndex (input : ByteArray) (e : ElfFile) : Except String (Option Nat) := do
   return (← cacheOwner input e).map Prod.fst
 
+/-- Transport a section reference through removal of one section table entry. -/
+def sectionAfterErase (removed : Nat) (index : UInt32) : UInt32 :=
+  if index.toNat == removed then 0 else if index.toNat > removed then index-1 else index
+
+/-- ELF64 sh_info is a section reference for REL/RELA and whenever SHF_INFO_LINK is set.
+An explicitly declared positive edge must still have a referent. -/
+def erasedSectionRow (row : ByteArray) (removed count : Nat) :
+    Except String (ByteArray × Option ByteArray) := do
+  let kind := readU32 row 4
+  let info := readU32 row 44
+  let flag := readU64 row 8 &&& 0x40 != 0
+  if flag && info != 0 && (info.toNat == removed || info.toNat ≥ count) then
+    throw "cache removal conflicts with a declared sh_info section reference"
+  let linked := splice row 40 (writeU32 (sectionAfterErase removed (readU32 row 40)))
+  if flag || kind == 4 || kind == 9 then
+    let bytes := writeU32 (sectionAfterErase removed info)
+    let extra := flag && kind != 4 && kind != 9 && info.toNat > removed
+    if extra then return (linked,some bytes)
+    return (splice linked 44 bytes,none)
+  return (linked,none)
+
+/-- Protect independently declared file and program payloads at the additional sh_info
+writes. The original section table is the intended structural owner. -/
+def infoPayloads (e : ElfFile) (words : StoredNeeded.Words) : List ClassView.Span :=
+  let reads := e.sections.toList.filterMap (fun s => if s.type == Layout.ShType.SHT_NOBITS then none
+      else some (⟨s.offset.val,s.encodedSize⟩ : ClassView.Span)) ++
+    e.phdrs.toList.filterMap (fun p => if p.type == Layout.PhType.PT_LOAD then none
+      else some (⟨p.offset.val,p.filesz.val⟩ : ClassView.Span))
+  reads.filter fun area => words.any fun (span,_) => span.overlaps area
+
+/-- Install additional section references after compaction. Both independent
+payloads and intervening symbol-index edits keep their licensed bytes. -/
+def installInfoLinks (src base : ByteArray) (words : StoredNeeded.Words)
+    (reads : List ClassView.Span) : Except String ByteArray := do
+  unless StoredNeeded.Licensed src words reads && StoredNeeded.Licensed base words reads do
+    throw "cache sh_info transport conflicts with an independently declared payload"
+  return StoredNeeded.emit base words
+
 /-- Remove the persistent cache and scrub its old note bytes. Work from raw
     table rows so unrelated fields, including bytes after DT_NULL, survive.
     Section links and relocation target indices follow the removed section.
@@ -180,17 +218,15 @@ def removeWithProgramMap (input : ByteArray) (e : ElfFile) :
       -- Upstream rewrites p_paddr to the elected PT_PHDR virtual address.
       row := splice row 24 (writeU64 (readU64 row 16))
     output := splice output (phoff + i * 56) row
-  let adjust (index : UInt32) : UInt32 :=
-    if index.toNat == noteIdx then 0
-    else if index.toNat > noteIdx then index - 1 else index
+  let mut additionalInfo : StoredNeeded.Words := []
   let mut destination := 0
   for i in [:e.sections.size] do
     if i == noteIdx then continue
-    let mut row := input.extract (shoff + i * 64) (shoff + (i + 1) * 64)
-    row := splice row 40 (writeU32 (adjust (readU32 row 40)))
-    if readU32 row 4 == 4 || readU32 row 4 == 9 then
-      row := splice row 44 (writeU32 (adjust (readU32 row 44)))
-    output := splice output (shoff + destination * 64) row
+    let raw := input.extract (shoff + i * 64) (shoff + (i + 1) * 64)
+    let (row,extra) ← erasedSectionRow raw noteIdx e.sections.size
+    let start := shoff + destination * 64
+    output := splice output start row
+    if let some bytes := extra then additionalInfo := (⟨start+44,4⟩,bytes)::additionalInfo
     destination := destination + 1
   -- Both static and dynamic symbols contain section indices. Retain their
   -- section identity when removing a row before their owner; SHN_* sentinels
@@ -206,6 +242,8 @@ def removeWithProgramMap (input : ByteArray) (e : ElfFile) :
         output := splice output (pos + 6) (writeU16 (if old == noteIdx then 0 else (old - 1).toUInt16))
         if old == noteIdx && readU8 output (pos + 4) &&& 15 == 3 then
           output := splice output (pos + 8) (writeU64 0)
+  unless additionalInfo.isEmpty do
+    output ← installInfoLinks input output additionalInfo (infoPayloads e additionalInfo)
   let target ← ClassView.view output
   let source ← ClassView.view input
   let before ← source.noteMeanings input
