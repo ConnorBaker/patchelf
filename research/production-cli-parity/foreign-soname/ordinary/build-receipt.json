@@ -1,0 +1,608 @@
+{
+  "source_head": "756c02e7a3f731677b7adf4a710ee98da733fc23",
+  "parent": "136f2c8e",
+  "fresh_project_modules": 98,
+  "retained_project_artifacts": 0,
+  "unimported_source_only": [
+    {
+      "path": "lean/Patchelf/Elf/Tactic/SpliceSimprocTest.lean",
+      "sha256": "a2a52d1d91ff26729bd86855c3db5cbcc6f3df2230bd67023a92ed79d66207f2"
+    }
+  ],
+  "method": "Removed complete lean/.lake/build before default library+CLI lake build; pinned Cli dependency package cache retained. Every project compilation artifact in actual closure freshly rebuilt.",
+  "executable_sha256": "6f92241aa6c95459090cda93b7d1d9535675402f8e526cd24c257ef027cc9b44",
+  "sdk_version": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "sdk_binary_sha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "archive_sha256": "38b619c16b4e923b72814d35c8e57b5e326b44e7b593322326c28f60b2833709",
+  "build_log_sha256": "e6ade8e0e7d3b999ff1eca73dfab017a27a1ad8fd812f3c34e79fd983132ac4b",
+  "modules": [
+    {
+      "path": "lean/Patchelf/CLI/FlagArgs.lean",
+      "sha256": "8032f9af0e5000a17c019056ad43eb4f385f53d757ffd83d92d7f38bc989701d",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/CLI/FlagArgs.olean",
+      "artifact_sha256": "d3acf60447cb33f6be97cf536caa5cf29500835ebcedf121bff9f15e74c424dd"
+    },
+    {
+      "path": "lean/Patchelf/CLI/Flags.lean",
+      "sha256": "b18bc39f97f8e3de49c908793c4878da1a0f0ce62127999531f92fa737524ca1",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/CLI/Flags.olean",
+      "artifact_sha256": "5e741b5b69ed721d785a8c8b8140df894b6424a822c00b253495a1e6be3687f7"
+    },
+    {
+      "path": "lean/Patchelf/CLI/Maps.lean",
+      "sha256": "3f8e4bde298371ed85e74fca6769660441451fc224c3653c2a1b44bae54496b2",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/CLI/Maps.olean",
+      "artifact_sha256": "719bc8a6f5bedeb1369fdd4a047540def8bb0c75b6c2a2eb5df516880dac82bb"
+    },
+    {
+      "path": "lean/Patchelf/CLI/OldSections.lean",
+      "sha256": "34676ba04f78589a887e7ea964e0411ed9178b09421e73765be4445c51ce9569",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/CLI/OldSections.olean",
+      "artifact_sha256": "eb966ee439c11120bccd8e49a19b7a203c35fa8684cab4387cef5d2c753ed257"
+    },
+    {
+      "path": "lean/Patchelf/CLI/PathRows.lean",
+      "sha256": "cb5ec80ae7dc77908ce08dc64b6b5dbabfe370d4abf71e253798273e87358981",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/CLI/PathRows.olean",
+      "artifact_sha256": "14f39053ff8a0f1c26258f03ab9648c470ffd42872ce5324fb687124f2ae1b4a"
+    },
+    {
+      "path": "lean/Patchelf/CLI/PathSharing.lean",
+      "sha256": "2f3f1c74506a04bd9863088b7060c1b232a231964370f5651fa12fa51e5e70b4",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/CLI/PathSharing.olean",
+      "artifact_sha256": "e4b3589c9c20ffc22dff9e07b0482df67363716ce0c2c474a322f20a0c681484"
+    },
+    {
+      "path": "lean/Patchelf/CLI.lean",
+      "sha256": "ab5577d30e73ae64130593e0b5dae515053f31ca7639b3922040aee5a7cfd409",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/CLI.olean",
+      "artifact_sha256": "661d10cffb7798753c3a85f73012455c4419ac5689ba13b0092af27cd6843fb3"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Adapter.lean",
+      "sha256": "1e6a44146e3993c325bb9254b0abab3dc5d072a8e9af266e806f10ca969aa4ac",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Adapter.olean",
+      "artifact_sha256": "61b51f8ab62dec317ca92b8669e122e33adfacdf5a95f6b7b887dbf610e68107"
+    },
+    {
+      "path": "lean/Patchelf/Elf/AdapterRoundtrip.lean",
+      "sha256": "9ffa382cca9071acb1ff7415e59c2b2c55399f8ed0286bcb0f60dd740271b0d0",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/AdapterRoundtrip.olean",
+      "artifact_sha256": "522adb66826a7f342e05384e1896c91c44100a22348453c7d4186b63ab7a1a76"
+    },
+    {
+      "path": "lean/Patchelf/Elf/AuxSections.lean",
+      "sha256": "ef227f335d482b7b94aa1d3992e33c06dcdb1c670643d45f51a6eca880e78e0f",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.olean",
+      "artifact_sha256": "6ad3b6487cdb482179dc80ba2548464c45536e4886b903cbdd00c4461a18d81f"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Basic.lean",
+      "sha256": "361432e1f75d6a8e9fd3c595ae63a4f061f2d6d3762bc8d3a1aa5d05d1fa30a0",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Basic.olean",
+      "artifact_sha256": "6f8464200ac6c311a0af3833f6619e03ba40cf66703959f026fe93122ba2a2f9"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ByteLevel.lean",
+      "sha256": "0350b12a3e3e54e6d44da76e8731d10b0167bbf62a34b3e8f240da817b5be2ac",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ByteLevel.olean",
+      "artifact_sha256": "b9bfc9511036b208a8ff4c253daefc8af85e8c2e185132159053d0c7ab3ca86e"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ByteRoundtrip.lean",
+      "sha256": "dc5546e0dd5452b3f0914edbcd2afd7fa44de78750ee633c13b85ae3c794130c",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ByteRoundtrip.olean",
+      "artifact_sha256": "86a8591433ca374b13475ba8edc69781221a58ca98d96097314cb32a0dc9b23b"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ClassCacheNotes.lean",
+      "sha256": "60d0983a553bce1b816e11fe6ab4334549a7eb3a81f2690be6df139731e03c82",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ClassCacheNotes.olean",
+      "artifact_sha256": "a29ad5acd9950b6f5a2babbdfd88284e02ee45a4245248f2402f76325ac87b00"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ClassDynamicFlags.lean",
+      "sha256": "14261c018e9b42243b5012dd54a4eeb9ff20ebc6653adc27692cc39203433a09",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ClassDynamicFlags.olean",
+      "artifact_sha256": "60dfb8468363fb0f8c09170b5fab80318de1ee85e43475c5ce84c3c65426a686"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ClassDynamicRows.lean",
+      "sha256": "a393f6bbd3d696f54810200ec6ebba26fa0cb7fbf2e269900500dab55dca28c5",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ClassDynamicRows.olean",
+      "artifact_sha256": "51c503fa986ee8a28ee1af366f4f861a7442772eb2d8dd6716726666f5147816"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ClassInterpRepair.lean",
+      "sha256": "d71f9725895e827e67bea84174fb472382148f86a8ab880b09ed6dde27e4af83",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ClassInterpRepair.olean",
+      "artifact_sha256": "b75ae3682e1884600657d6a01c16d9f410f00be9eb57ebb135ac156d94e120fa"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ClassNeeded.lean",
+      "sha256": "4999805561a6dadb6a97326c693cdd2e105cc8c4d2bb2e6d9abbc18ae3409ded",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ClassNeeded.olean",
+      "artifact_sha256": "a43039339b18c33a6c3fa45a391b3d676b676ace2302c19d836981d6093f8d7c"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ClassObjects.lean",
+      "sha256": "2a8f3ea853706b3ad165153eb9ecc98b3e0742baddb5bf262875ba54b06aa143",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ClassObjects.olean",
+      "artifact_sha256": "3e38169add200a9b7c446c6910a29ec909644054b8bc4522d16fafb882c65f6b"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ClassPages.lean",
+      "sha256": "61f3e51984577e0029bcac9563853905a5504d5efee86231446fc7497dd0225e",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ClassPages.olean",
+      "artifact_sha256": "083f339cd4d73c03c965f06a622cd1d2c356e62b6ea6f6b0865ff5e4f0f5864b"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ClassPathSlot.lean",
+      "sha256": "3792099ab6bc90dec13565a036128a09f05e030401285f4e3ac1f108b5bad674",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ClassPathSlot.olean",
+      "artifact_sha256": "8f0c929ce5a19cefcee747f1133a17c8e1998d0dc0e8fcbbccc81b341b58d30e"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ClassPlacement.lean",
+      "sha256": "5a37f18bfb8db647990943226fa887185a9734c2347e96b480d6692be792de1d",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ClassPlacement.olean",
+      "artifact_sha256": "d18b11a5659fecf080c420011871f3aa0ed2286ba7bebd9664315a44d2adf6a3"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ClassSoname.lean",
+      "sha256": "792d9cf12cebe8105b8ea5faddfeb9c822975eeec91cb2b9638cc2181af1a355",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ClassSoname.olean",
+      "artifact_sha256": "b82e1e7324b02edcb68d812f8d6f87e7efa9a70476d700028bfb2387b3a27134"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ClassView.lean",
+      "sha256": "798b70c7c54d6605c5f61a13e2ef670286a0965def71673fc217593a79b28068",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ClassView.olean",
+      "artifact_sha256": "4c895e768b2d5667f524464276e61990117d5e9f2b620075ce8c9e30e02bfe29"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Decode.lean",
+      "sha256": "a0180f681e8281913c2f798cd4d75382b6e237a492c7f011c46e38d2dbc63d1a",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Decode.olean",
+      "artifact_sha256": "e8b2b866df2b9f7bc5c0596be85196066d7a6cf79308bc7f0ab70b09a02ddc06"
+    },
+    {
+      "path": "lean/Patchelf/Elf/DynamicEncode.lean",
+      "sha256": "dbb8ac0302d432dd17c1e6dbce27c30b20a1c3062249c9c8687265307511be4d",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/DynamicEncode.olean",
+      "artifact_sha256": "0196eefa711e4e506fe493e7dbf02c0bee06dd5d8beee442f4e701ba4378d7d0"
+    },
+    {
+      "path": "lean/Patchelf/Elf/DynamicLemmas.lean",
+      "sha256": "a719a0060937c16c8a877477540406f589f15c9de5f26707771e8a22d4f8131a",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/DynamicLemmas.olean",
+      "artifact_sha256": "8907d0eb024f0adf2c38ce9c2e0e7bd82117c7e6a696b084a2f461d9f4f673be"
+    },
+    {
+      "path": "lean/Patchelf/Elf/DynamicParse.lean",
+      "sha256": "b2c2e03c30b6162e0a5654abd34b34540c1febe2fe6ec9a8023ff2230a099dc3",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/DynamicParse.olean",
+      "artifact_sha256": "6eb1cad7ff55d3805920174ba84ba8a89be7e20414f261763788b790046659fc"
+    },
+    {
+      "path": "lean/Patchelf/Elf/DynamicSection.lean",
+      "sha256": "a2ef9ae13151c9f2cf345ac0540a7ba03b69d2adbf8cc04929dc7f9ab6b8a742",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.olean",
+      "artifact_sha256": "64976521f89e700445f2f72ff4d7e82b99457db11ecdae1a8067d29abb9740bd"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ElfFile.lean",
+      "sha256": "a6eb14a767b21fca59dbc78bdcfcc87db37b6f008b3ddea8637a6c9e1c6a44a0",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ElfFile.olean",
+      "artifact_sha256": "5674e61dc7c9c44b5a69116d760cb3a4e58182ff450026a5d0f5570bf3bfc145"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Encoder.lean",
+      "sha256": "3487a316d408dbf468df69b8e5e54b577a0922dce1fb89af0ba4ff0fdac369f5",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Encoder.olean",
+      "artifact_sha256": "def1189b8a4a3236b09b096fe96c3dd574ead3ee0077134e3c6b9de0342d42e4"
+    },
+    {
+      "path": "lean/Patchelf/Elf/FileTrailer.lean",
+      "sha256": "b253cd855ec57c0e445be16725078abc2202a3835cf7bfc90beb2554ba435b44",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/FileTrailer.olean",
+      "artifact_sha256": "30e53cd49392b3d3f60d293e02adbae7c7033e4d8a91cd45679c7f2b0016fb3d"
+    },
+    {
+      "path": "lean/Patchelf/Elf/GnuHashRebuild.lean",
+      "sha256": "8d1713c4993015014dd7528ff18ce9018f46b8e67e6cbdbb4353807e9b9d2673",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/GnuHashRebuild.olean",
+      "artifact_sha256": "0dd8cfe66a2bc4fbc07ff4ed5513bf78873abe3a414bf51ced5738b37eaf8a9b"
+    },
+    {
+      "path": "lean/Patchelf/Elf/GrowEOF.lean",
+      "sha256": "ab660bec07f31f782ebdc973dc992765a586d6b636d5da84bb078693a1f286f0",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/GrowEOF.olean",
+      "artifact_sha256": "a8110795ac19cd78d9f360df3856a53200e0c3c529c32c87d5c4f93186458139"
+    },
+    {
+      "path": "lean/Patchelf/Elf/GrowEOFDisjointOfBase.lean",
+      "sha256": "7dddcd7c2d74b3f535c06023faf63f5f58f2f81561e6d66271ae8d79eb49dcca",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/GrowEOFDisjointOfBase.olean",
+      "artifact_sha256": "12563b046d524e3b181aee51c7d44e9eadb2a06cb38ad60f2697168e2655e3dd"
+    },
+    {
+      "path": "lean/Patchelf/Elf/InterpSection.lean",
+      "sha256": "a40ceb201949f4889ce7d2c4b8f1351a24ffe99a5ead63e583a3fad0a1afe8b7",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.olean",
+      "artifact_sha256": "23bb03be6b4543fa941cd3d1ebb52b60f35e9c41efdee4341eaacc1a25f7a2c7"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Layout.lean",
+      "sha256": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Layout.olean",
+      "artifact_sha256": "1bf8817f49b8eeeaa06213c19eb975859d9452b4f651aeaf5c39a2c9d301f9d0"
+    },
+    {
+      "path": "lean/Patchelf/Elf/LayoutEngine.lean",
+      "sha256": "a2881f69dedd0717c37cdd7bf7a6a7b6f8ef5e9c909ebb31bf268630eafa4053",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/LayoutEngine.olean",
+      "artifact_sha256": "9b3a2e68f79b92d1595cc441dba85cc563ef985e3dab7a2ac3591435400e9722"
+    },
+    {
+      "path": "lean/Patchelf/Elf/MappedDefinitions.lean",
+      "sha256": "967ac14f98fc4d95be816fa549663deb1a82d7aa68487bb6f3926ef98a0ced17",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/MappedDefinitions.olean",
+      "artifact_sha256": "77c354b14a3b35f61e1fdd0e603545cafc6b2f7b6b89b7f0f83efe726eceb35e"
+    },
+    {
+      "path": "lean/Patchelf/Elf/MappedRequirements.lean",
+      "sha256": "772e7c6fc1b75005f876e07eccffe39a19c8948552c3b03e8914113bb88facd8",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/MappedRequirements.olean",
+      "artifact_sha256": "5b0e1a33f7be60cec8690b843ecc9172f4ef91538b2ce7a3637bff0b8e73714c"
+    },
+    {
+      "path": "lean/Patchelf/Elf/MappedVersym.lean",
+      "sha256": "1ca3eea98ea900262a8f3c57ffc4837d8ebcb4ca3692b647445d98c698990691",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/MappedVersym.olean",
+      "artifact_sha256": "87485b509bc39d990d518a9353f796dc3d9e75fc2762165f1878956ed920b8e3"
+    },
+    {
+      "path": "lean/Patchelf/Elf/NeededReplacement.lean",
+      "sha256": "624c9bf8b0dce7b4868337e57a7586d28abe97e980861309bdc29052488feac8",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/NeededReplacement.olean",
+      "artifact_sha256": "8e0ef1647407391c14aabb09e09d2c0e5c712f77d7bc9ee973bc760998740ae7"
+    },
+    {
+      "path": "lean/Patchelf/Elf/NeededSpelling.lean",
+      "sha256": "5eac25cb306d5277a553a2763d3c9245ee3c4f02506e65071801ba09d67a25ab",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/NeededSpelling.olean",
+      "artifact_sha256": "3505d3f569ccb202ea492dd9f5f87d7ecd5c8824cd6677c7970699d15c3b4a32"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ObservableCombinators.lean",
+      "sha256": "8fcf606d999abdedf7c7a36698810beeccc1d5d36e8f075f9aa56d5da0d5057d",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.olean",
+      "artifact_sha256": "4c71726d04577d91240ff479af73d807b409277592e7ea0cc49bdd256f507ce3"
+    },
+    {
+      "path": "lean/Patchelf/Elf/OpAdapterPreservation.lean",
+      "sha256": "571d904a9f7f8fe562edbd36ae7c7b7dc3426b0a07220e42fe2ae5e79dabb744",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/OpAdapterPreservation.olean",
+      "artifact_sha256": "769fbf6ef858ea8b266ad5fc6a8b0f5d7245964e47b57b73ec3f15b8311b548d"
+    },
+    {
+      "path": "lean/Patchelf/Elf/OpToElfFactor.lean",
+      "sha256": "f892d34952a8929b70d0decaa07903022d5dfba479ab96c5a506e82db6768b17",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/OpToElfFactor.olean",
+      "artifact_sha256": "0f6858de8d26a6296223343859eaa76874fcadf420e194b799dc9e6244c104b1"
+    },
+    {
+      "path": "lean/Patchelf/Elf/OpToElfFactorGrow.lean",
+      "sha256": "8eca8855e08969443ee7bd403aaa38926b9ad2d9bbb9696a7d3de91176e3e268",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/OpToElfFactorGrow.olean",
+      "artifact_sha256": "4f0773324c42aa0b679249f7f36827ede416b5a0efffa7910949554ce8fc01ac"
+    },
+    {
+      "path": "lean/Patchelf/Elf/OpToElfFactorGrowDynstr.lean",
+      "sha256": "b25f0c46e0dde62732ea650909293a7c087fcb50959d2b0f897c70dd81baf6b5",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/OpToElfFactorGrowDynstr.olean",
+      "artifact_sha256": "8c2373817b7a55698d5ca617184676ca904028b8cdfa438a708232dcfc6679df"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Ops/AddDebugTag.lean",
+      "sha256": "c2bb0acb3d502f5bb4b7ed366bd2aab34518ba5f30e6e13e40e7822c2a54a961",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Ops/AddDebugTag.olean",
+      "artifact_sha256": "429244eec65beca76c8dd382ec1bd9424419b1663ad4b746d272bbc42c74295c"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Ops/AddNeeded.lean",
+      "sha256": "b1b7106af264ebb3ec58f81716abad2ce8cc8392288abae90e4eea5ad42205f2",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Ops/AddNeeded.olean",
+      "artifact_sha256": "81c42b18df67b0cc13bd359551b09b4663ab16bfc49e80c7499a356498ac28b5"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Ops/AddRpathEntry.lean",
+      "sha256": "f1e24deb615e64d10a95b7888338781cab47315e3d6a690275261ea0ccb036ae",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Ops/AddRpathEntry.olean",
+      "artifact_sha256": "fc216ababe10eb625c0089d282d2eaba2c87587503521c47b9b55230b8142540"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Ops/ClearSymbolVersion.lean",
+      "sha256": "72ecf616e6d3f37a14e29bd7e80dec54e0c745f52cc6bf24920e0da47dfd61f4",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Ops/ClearSymbolVersion.olean",
+      "artifact_sha256": "c7eec3cc604393dad9c000ace8ca7b708e8ea68636406b88bf4194927e32f6d9"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Ops/Execstack.lean",
+      "sha256": "2d60f7e7d88e2d85b9bb8427ed1d723bdbae980ef47e8aa4233613f8fce4864d",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Ops/Execstack.olean",
+      "artifact_sha256": "295a3ebdc3988859b8ad36240b3ef16a1a35b5e1a5c6f6d8e7efea8f89e366fa"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Ops/Interpreter.lean",
+      "sha256": "69039b20c631ef563665498ade1755333ebb5c83cdae73e40ebb7f1647204fcc",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Ops/Interpreter.olean",
+      "artifact_sha256": "608a59a385b9175c30c17352b46c121b2408eb2918942facafe820ea485c8eb6"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Ops/NoDefaultLib.lean",
+      "sha256": "cae77cabcea0a7a6d1b1e81ebc98c8517ad57c2a5538e05ed367a48bf79a88c3",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Ops/NoDefaultLib.olean",
+      "artifact_sha256": "c99439c78043969b1e62a8f1f94d2846d97552fab84866256cc0f4dfa3176492"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Ops/OsAbi.lean",
+      "sha256": "43676752caf50413d59ac2037e564e3095878397025b3085f0a059e3512e08eb",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Ops/OsAbi.olean",
+      "artifact_sha256": "c38f0296590353e5d52fe995912841e3937eabae7adc61b556147facf76503df"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Ops/RemoveNeeded.lean",
+      "sha256": "6752ced604addd4396b7484fe47de478f0e2e168ad277a630dfd9a7913f1539a",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Ops/RemoveNeeded.olean",
+      "artifact_sha256": "26648a03c895691beee629f50b6a95937de73364a6cdcfa4b98a1c68d3f2b974"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Ops/RemoveRPath.lean",
+      "sha256": "8a373644ec7a69fd17246f4169c2087e934e46a64a2ea0d43b7360ada76d132c",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Ops/RemoveRPath.olean",
+      "artifact_sha256": "2afb2e93b6627407732ac0d05bd5a25c533fa7c3eb4f5e708486f28df81676d6"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Ops/RenameDynamicSymbols.lean",
+      "sha256": "cb2cec1ca68d1f66bab08c79ae5d73a87aa73e10084a79020f148d4b4e332fc3",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Ops/RenameDynamicSymbols.olean",
+      "artifact_sha256": "970888b4f3d8c41db684c1e40b7c9dd32adb7f3766fe5cbc73758756145a8f85"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Ops/ReplaceNeeded.lean",
+      "sha256": "669482762aeb1a29ab65d3bb747fcd33f14bde64f05d1453186326b9c43909d0",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Ops/ReplaceNeeded.olean",
+      "artifact_sha256": "708b9916549b4990d8c9f9a3ea260a9c9a6cdead5d7a72ddc5fc9437827d825c"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Ops/ReplacePath.lean",
+      "sha256": "11d0f2a378e01d09c10971157f1c0660f86f2af9774af51967fc2cfa11ac70f2",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Ops/ReplacePath.olean",
+      "artifact_sha256": "6943b90b1d6590d7fda16913182e4ef7002f0687dbf31e23de617a1134674d71"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Ops/Rpath.lean",
+      "sha256": "ace0eaee46b744a5f4ac70db6e75e76c7cc8f67ad71dd076ed133eaea0f79917",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Ops/Rpath.olean",
+      "artifact_sha256": "1bbb9e60eb0ed8414dda860df6b116f1515bac93405d572dd350f79f0f51302a"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Ops/Soname.lean",
+      "sha256": "7eb3d2dbbbcb686b2930f073d383b4ef061545e70accb4b41775973385dfdfd8",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Ops/Soname.olean",
+      "artifact_sha256": "47da071fb4145bdf772ca2d274dda64a6203e414bb290dbfedee4cfdd8ea3b02"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ParseHeader.lean",
+      "sha256": "f8623ccaef60815ed6f9ba60d9365e44bb2dc2236cbebda1be137d1044ab9b99",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ParseHeader.olean",
+      "artifact_sha256": "badc2c483c2b59461ef114dbdcae1eaf959d75896242e0459146c4620b2fac6b"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Parser.lean",
+      "sha256": "2d1c084671b4a33f8604e547ed0ac508be4ab9b0d9aab7e643033e440e82c960",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Parser.olean",
+      "artifact_sha256": "edbbb90185beaf3b4db87fefd977b7a38e3e5db22dbb9fbe43fd624509d9ea97"
+    },
+    {
+      "path": "lean/Patchelf/Elf/PathBytes.lean",
+      "sha256": "58b3ab0cf236d2e65251fdb5ca40cf83c0157f50531ef7669f59a8a316cbef4d",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/PathBytes.olean",
+      "artifact_sha256": "3d73bc0d08fe44d73ec54ab5283d8d49b2ec846ea383dc81f362d62c6b980402"
+    },
+    {
+      "path": "lean/Patchelf/Elf/PathIndexAssignments.lean",
+      "sha256": "b90c6eaeecb1f376818bcc15e992d0940890b1338467d25d70d3a524dc8aff11",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/PathIndexAssignments.olean",
+      "artifact_sha256": "6c3054e9935715ae33fff5fa830139cac115d324ae3995b3033736ae6db82a92"
+    },
+    {
+      "path": "lean/Patchelf/Elf/PathProgramReads.lean",
+      "sha256": "572f5862b9e4f0099d8ebaea0a90429e67eabf42b4ffe4b38c99161965487e6f",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/PathProgramReads.olean",
+      "artifact_sha256": "aebf044b8c8287673a3fa6c950554b9bf7d2b5e3edbd45b6eda6266786415990"
+    },
+    {
+      "path": "lean/Patchelf/Elf/PoolGrowth.lean",
+      "sha256": "58d26d2ddeb873b85140ea0d689bf08d9a57ef2dc540dfe87717cf3439a5b64d",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/PoolGrowth.olean",
+      "artifact_sha256": "6d0be1c73d789f474ea177c653a3d436bacd92d2f16a2f4bb3704a70548ecc67"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ProgramReadRole.lean",
+      "sha256": "dd2b39b1cff8e8f9a49b62112553aaa58c4ef3feaa857d29b82bfadbecb2b1a4",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ProgramReadRole.olean",
+      "artifact_sha256": "4262e85b6b02e1ed73ca2992022a7817f6932e591448965fdb27004c2d646c83"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ProgramTablePlacement.lean",
+      "sha256": "9f3abfc7a1b5dfa6dc0b7c7d05cd1b611cfe6dce5fe9a196b9c2781069205b89",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ProgramTablePlacement.olean",
+      "artifact_sha256": "99367025479118aac73a7d21de799fd795dc44cd038c55c187b9fcd62a47365e"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Reader.lean",
+      "sha256": "962c1b4df3fb35c807f5bf2e962648042c990f5129a86d209c78ab109e7391ec",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Reader.olean",
+      "artifact_sha256": "2e9ddf1a74a6e223b23c37baaed5fea3df8f5f380f8ea42664fc3e61f1c24b65"
+    },
+    {
+      "path": "lean/Patchelf/Elf/RelocRemap.lean",
+      "sha256": "9a340d0cb1fb0efbe24e61d81b40c371e2b6235d7c6166acc62b2fbf4901ade6",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/RelocRemap.olean",
+      "artifact_sha256": "3eca11c3d020553e3bc8caf1c1ec3da642bf2699223aa61a96213735ac38935e"
+    },
+    {
+      "path": "lean/Patchelf/Elf/RelocateSymbols.lean",
+      "sha256": "f8ef5e327165615fc136e000bec75257a21e8b35e7892d9e08366780da7612f5",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/RelocateSymbols.olean",
+      "artifact_sha256": "1c61b9f6a262f48eeccaa5fae2ed55b9849c6dd9ac7c6230c3a3554f20383586"
+    },
+    {
+      "path": "lean/Patchelf/Elf/RelocateSymbolsProofs.lean",
+      "sha256": "c765760d1a2f17caff55036755721220644fb608977ca18b3367f73d9aa74b80",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/RelocateSymbolsProofs.olean",
+      "artifact_sha256": "69c4f98969604acd772ddd777d90a4daf8fbb0f4f00d1a52a19f009c4fd0304c"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ResolutionCache.lean",
+      "sha256": "0df2f35f5d90b52962bb019153cc93f1cfd11e5827c029c7c41ac4fdc1fbd43f",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ResolutionCache.olean",
+      "artifact_sha256": "8ec73d085d3cfbd059d7f9899530fc4c2001038b15c92866315735629de38d9a"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ResolutionCacheIO.lean",
+      "sha256": "a1f0817d5c2f3605a83ecc97f5674bdc3f90d23a499473e1d85af8870e61e8f2",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ResolutionCacheIO.olean",
+      "artifact_sha256": "7e794a69b0c44eac0d13cccbe753c0b66980865044b86dce42b096ae69a7c555"
+    },
+    {
+      "path": "lean/Patchelf/Elf/SchemaDSL.lean",
+      "sha256": "532c659b72a883c32846fe556cb4d3816f70371d629bb994756fa274dbb1033b",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/SchemaDSL.olean",
+      "artifact_sha256": "aa03bdd05b1ad47618e6637cc2a7a72a6c4a5d48fe57fc4f632cba0bb4272c5a"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Schemas.lean",
+      "sha256": "555f31ef5b8919acd0f9a8755d2b0e16cd900af9132c3bc15200236f9ad1f180",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Schemas.olean",
+      "artifact_sha256": "0d500cb933d8f9602153b07acffc7d71ec73dd59f7f73ee2d3b8190b39b94dcc"
+    },
+    {
+      "path": "lean/Patchelf/Elf/SectionNeeded.lean",
+      "sha256": "e408a85554f4e54c945928a10ed390be7c53b9b36286a61cd5034af36aeaf153",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/SectionNeeded.olean",
+      "artifact_sha256": "2a5cd5978366f1721f0ea2a28ea18f233f34d1a6fe0e7154876bee94ebea9a15"
+    },
+    {
+      "path": "lean/Patchelf/Elf/SectionOps.lean",
+      "sha256": "da7cbb65943052c44b29e9241065b40a064a8679740f63f553c860196e8df01e",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/SectionOps.olean",
+      "artifact_sha256": "1097935f3ce688867cee966e08f1a9d6df84bc4f7afbafa91d7e78df2b9d70f5"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Serialize.lean",
+      "sha256": "fcce08ca8d6e9c5a5d040876b530e717ec5b19e304b20fbec467149986b015ff",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Serialize.olean",
+      "artifact_sha256": "d18c71a831dd8ab749ec7e89eec34211a158e2962d1bc6c565ba9059c8978744"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ShrinkPath.lean",
+      "sha256": "d7144e0be4018d5592c50e15279a77c19e337582e113591ea7e3bb3ca8b0b129",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ShrinkPath.olean",
+      "artifact_sha256": "79a42058bb6f90f878c56211b4561c57641ff5c3e5c8b8d6c43d7b83e3ace18f"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Splice.lean",
+      "sha256": "0cd765c2ad9b24710165e02b52277d0759e18a7aa39c1236e06e30389e0b55a3",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Splice.olean",
+      "artifact_sha256": "56ae7b73b68bbd8b71782488a944bcac7b409d3917fa9c840089bc15072f15ef"
+    },
+    {
+      "path": "lean/Patchelf/Elf/StackPlacement.lean",
+      "sha256": "b6b332f14d943d4b3fff579fb18a9c22df71a190e57a5a2137c5caba7996958a",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/StackPlacement.olean",
+      "artifact_sha256": "57d873770e5f8947a0e3011e3b4e820f716690ad3469a0eb7a1797c32c539eed"
+    },
+    {
+      "path": "lean/Patchelf/Elf/StoredNeeded.lean",
+      "sha256": "b342ab9a8352b0d501ea70e934d42163723f06e4da41bc79b8e4ec267f470e77",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/StoredNeeded.olean",
+      "artifact_sha256": "bf229c5f30c2324789614e18457eb93b60d817b22bfa63314b36d7134f4bf9ae"
+    },
+    {
+      "path": "lean/Patchelf/Elf/StringSection.lean",
+      "sha256": "4f20377671c82d9ef14bc4aad4b76c79e9ad2fb97cc7af1051592fd6648fba5c",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.olean",
+      "artifact_sha256": "53c5f165042c11eafa9bd3ae71e3691b9164f069bf8ea605937f9e57536fedea"
+    },
+    {
+      "path": "lean/Patchelf/Elf/SymbolSection.lean",
+      "sha256": "3ce817f9e0e2686bd6240a0744cf2a27d1a60b4c214d5509a3a07c6f7f4db289",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.olean",
+      "artifact_sha256": "7484572d030801ec55e1bbdb89675e11dd08d0a7968d5050dc042c749ed4c110"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Tactic/SpliceSimproc.lean",
+      "sha256": "6d02f49585a8a4fbb8608a7101dc80fa6041250c79e63a59794095f7cdc5073c",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Tactic/SpliceSimproc.olean",
+      "artifact_sha256": "c4f98f558f30029cf4abcdc868280f046a8ed8ecb5d23fe605a488360bbbfe66"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Tactic/SpliceSimprocAttr.lean",
+      "sha256": "281e059f4b01d685f3e18e99a117152e4cd9c68ae88070ca1c2e87315d317a87",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Tactic/SpliceSimprocAttr.olean",
+      "artifact_sha256": "1e4c0b65594f12d956e5ad5f0ba1526667f01f77dfca80a0d29971064f145a96"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ValidElfFile.lean",
+      "sha256": "320fada1650151fe610d26c9bc785a3bb593df1dcb3472c37a0e971f5435ab5a",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.olean",
+      "artifact_sha256": "6362448ffd4cf0157b6d1ca2d566a6f6defd3c4fa041f5a9b673535b62e17923"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Validate.lean",
+      "sha256": "0c56cd5395e702ba81f77f40cee228818a4c0a4e087320ca0279d6a2b9688219",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Validate.olean",
+      "artifact_sha256": "0b262b0c5626d57fbac78b62fdc25110da343eaaa702170334b6b8da4140a1fe"
+    },
+    {
+      "path": "lean/Patchelf/Elf/VersionDefinitions.lean",
+      "sha256": "0cbcd0e15ea191f2982047ecaded9573f02b7299c7905b69355b810eab557b97",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/VersionDefinitions.olean",
+      "artifact_sha256": "e7ccd2471639caec398dc6d811b65a856eea1eb009eedf999c2b63dcab62382c"
+    },
+    {
+      "path": "lean/Patchelf/Elf/VersionReference.lean",
+      "sha256": "fb2b87f72694562d36c0fdb4a05e4991ce10e5fd253ec8e60cca6ee3691dce4c",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/VersionReference.olean",
+      "artifact_sha256": "4bbae8d4a3cfbd94e149bbbf6f8827004bc7d758b8c9706021c269d36f03631e"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Writer.lean",
+      "sha256": "3d827980dc85d8f71b2b2769456984d8569f461817266a7e6e86bf596afe700b",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Elf/Writer.olean",
+      "artifact_sha256": "f2c258f792db961609bc8a529d7c43d72d74b522f1db7263eb8107b1f4ac818a"
+    },
+    {
+      "path": "lean/Patchelf/Log.lean",
+      "sha256": "6d5a5ebfba7c69ca3493cdbe959ad1b4713ab40227be13e5eb0c7359bb7771f8",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Log.olean",
+      "artifact_sha256": "46577b1472926d55c0938e8857ef3ca0c7c0fc7c680f512d5e65af1d0188def5"
+    },
+    {
+      "path": "lean/Patchelf/Main.lean",
+      "sha256": "1f9e1fda03b1bdab0d0d674263bffa08c714b69011c4ad1d3f3940316e2dbd11",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf/Main.olean",
+      "artifact_sha256": "68e325adafbaaa73e45c6dfcc94b2dd0d6f8144d41ed22c0925b38c53814d437"
+    },
+    {
+      "path": "lean/Patchelf.lean",
+      "sha256": "773cb87d6434b8e10c0a3b24c013edc4447139a7f1ba28a74ebe34691cd54316",
+      "artifact": "lean/.lake/build/lib/lean/Patchelf.olean",
+      "artifact_sha256": "fea8b4266f876a3355cedf2bb1733ae697163941afb3f0fb6e1446d3fe1c9131"
+    }
+  ]
+}
