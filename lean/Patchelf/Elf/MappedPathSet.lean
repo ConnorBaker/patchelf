@@ -71,7 +71,7 @@ def prepare (src : ByteArray) (source : PathNameSource) (tag : Nat)
   let mut fixed := []
   let mut reads := [v.ehdr,v.pht,v.sht]
   for (sec,i) in v.sections.zipIdx do
-    let ownedPool := !protectPools && v.sections.any (fun dyn => dyn.kind == 6 && dyn.link == i)
+    let ownedPool := !protectPools && sec.kind == 3 && v.sections.any (fun dyn => dyn.kind == 6 && dyn.link == i)
     if sec.kind != 6 && sec.kind != 8 && !ownedPool then reads := sec.file::reads
   for ph in v.segments do
     if ![0,1,2,0x6474e552].contains ph.kind then reads := ph.file::reads
