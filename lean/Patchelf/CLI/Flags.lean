@@ -52,6 +52,8 @@ def flagStep (r : Except CliError RunResult) (edit : OldSections.Edit := .other)
     if let some history := prev.retained then
       let (restored, history) ← IO.ofExcept <|
         (OldSections.retain history edit prev.bytes next.bytes prev.parsed.elf next.parsed.elf).mapError CliError.message
+      if edit == .path && restored != next.bytes then
+        IO.ofExcept (ClassView.retainPltRelocations prev.bytes restored)
       let parsed ← IO.ofExcept <| (parse restored).mapError fun e => s!"parse failed: {repr e}"
       set (FlagFileState.mk {next with bytes := restored, parsed} (some history))
     else set (FlagFileState.mk next none)
@@ -262,6 +264,9 @@ def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
   if (input[4]? == some 1 || input[5]? == some 2) && input != out then
     for bytes in [input,out] do
       let _ ← IO.ofExcept ((StoredNeeded.noRuntimeCache bytes.size).run bytes)
+  if a.has "--remove-rpath" || a.has "--shrink-rpath" ||
+      (a.pathValue "--set-rpath").isSome || (a.pathValue "--add-rpath").isSome then
+    IO.ofExcept (ClassView.retainPltRelocations input out)
   publishFlagFile a opts path input out
 
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do

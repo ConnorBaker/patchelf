@@ -49,6 +49,35 @@ def runtimeStrings (v : View) (bs : ByteArray) : Except String (Array (Nat × By
   let pool ← v.backing bs (← select 5) (← select 10)
   refStrings (pool.bytes bs) rows
 
+/-- A loader's PLT relocation interpretation depends on the encoding and the
+ordered records selected by PT_DYNAMIC, independently of their placement. -/
+def pltRelocations (bs : ByteArray) : Except String (Option (Nat × ByteArray)) := do
+  let v ← view bs
+  let mut result := none
+  for (segment,i) in v.segments.zipIdx do
+    if segment.kind != 2 || segment.file.len == 0 then continue
+    let rows ← v.format.rows bs segment.file
+    if !rows.any (fun (tag,_) => tag == 23) then continue
+    need (result.isNone && v.segments.countP (·.kind == 2) == 1) "ambiguous PLT runtime DYNAMIC"
+    let p := v.format.field bs v.format.program (v.phBase i)
+    need ((← v.backing bs (p .address) segment.file.len) == segment.file)
+      "PLT runtime DYNAMIC mapping differs from its file span"
+    let value := fun (tag : Nat) => do
+      let index ← uniqueIndex rows (fun (k,_) => k == tag) "PLT relocation coordinate"
+      return rows[index]!.2
+    let addr ← value 23 -- DT_JMPREL
+    let size ← value 2  -- DT_PLTRELSZ
+    let kind ← value 20 -- DT_PLTREL
+    need ((kind == 7 || kind == 17) && size % (v.format.word * (if kind == 7 then 3 else 2)) == 0)
+      "invalid PLT relocation encoding or extent"
+    let bytes ← if size == 0 then pure ByteArray.empty else pure ((← v.backing bs addr size).bytes bs)
+    result := some (kind,bytes)
+  return result
+
+def retainPltRelocations (src dst : ByteArray) : Except String Unit := do
+  if src == dst then return
+  need ((← pltRelocations src) == (← pltRelocations dst)) "path edit changes runtime PLT relocations"
+
 /-- A pointer-sized loader write needs one complete writable memory owner;
     its destination may be zero-fill storage. -/
 def View.writablePointer (v : View) (bs : ByteArray) (address : Nat) : Bool := Id.run do

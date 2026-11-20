@@ -1147,14 +1147,8 @@ def addrTagTarget (e : ElfFile) (tag : DynTag) : Option Nat :=
       let [target] := e.sections.toList.filter (fun sec => sec.type == ty && sec.flags &&& ElfFile.SHF_ALLOC != 0)
         | none
       return target.addr.val
-  -- DT_JMPREL / DT_REL / DT_RELA: lookup by name (multiple candidate sections).
-  | DynTag.jmprel =>
-      match findSectionByName e ".rela.plt" with
-      | some i => sectionAddr? e (some i)
-      | none =>
-        match findSectionByName e ".rel.plt" with
-        | some i => sectionAddr? e (some i)
-        | none   => none
+  -- A PLT relocation table is elected by PT_DYNAMIC. Its name, section
+  -- type and even existence as a section are independent of this pointer.
   | DynTag.rel =>
       match findSectionByName e ".rel.dyn" with
       | some i => sectionAddr? e (some i)
@@ -1179,11 +1173,11 @@ def syncDtAddrEntry (e : ElfFile) (d : DynEntry) : DynEntry :=
 
 /-- Apply `syncDtAddrEntry` across all `.dynamic` entries.  No-op if
     the file has no `.dynamic` section. -/
-def syncDtAddrTagsInFile (e : ElfFile) : ElfFile :=
+def syncDtAddrTagsInFile (e : ElfFile) (rewrite : DynEntry → DynEntry := syncDtAddrEntry e) : ElfFile :=
   match e.dynamicIdx, e.dynamic with
   | some iDyn, some dyn =>
       if _h : iDyn < e.sections.size then
-        let newDyn := dyn.map (syncDtAddrEntry e)
+        let newDyn := dyn.map rewrite
         e.updateSectionContent iDyn (.dynamic newDyn)
       else e
   | _, _ => e
