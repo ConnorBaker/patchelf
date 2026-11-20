@@ -1,0 +1,83 @@
+{
+  "base-alias": [
+    {
+      "exit": 35,
+      "rel": "e401000008000000",
+      "addend": "61616100",
+      "path": "xx/aaa",
+      "tag": 12148,
+      "pool": 480,
+      "site": 484,
+      "at": 488
+    },
+    {
+      "exit": 88,
+      "rel": "e401000008000000",
+      "addend": "62626200",
+      "path": "xx/bbb",
+      "tag": 12148,
+      "pool": 480,
+      "site": 484,
+      "at": 488
+    }
+  ],
+  "base-disjoint": [
+    {
+      "exit": 35,
+      "rel": "0030000008000000",
+      "addend": "61616100",
+      "path": "xx/aaa",
+      "tag": 12148,
+      "pool": 480,
+      "site": 12288,
+      "at": 488
+    },
+    {
+      "exit": 35,
+      "rel": "0030000008000000",
+      "addend": "61616100",
+      "path": "xx/bbb",
+      "tag": 12148,
+      "pool": 480,
+      "site": 12288,
+      "at": 488
+    }
+  ],
+  "spare-alias": [
+    {
+      "exit": 35,
+      "rel": "ec01000008000000",
+      "addend": "61616100",
+      "path": "xx/aaa",
+      "tag": 12148,
+      "pool": 480,
+      "site": 492,
+      "at": 496
+    },
+    {
+      "exit": 88,
+      "rel": "ec01000008000000",
+      "addend": "62626200",
+      "path": "xx/bbb",
+      "tag": 12148,
+      "pool": 480,
+      "site": 492,
+      "at": 496
+    }
+  ],
+  "retarget": {
+    "exit": 35,
+    "rel": "ec01000008000000",
+    "addend": "61616100",
+    "path": "xx/bbb",
+    "tag": 12148,
+    "pool": 480,
+    "site": 492,
+    "at": 496
+  },
+  "source_sha256": {
+    "base-alias": "500d50e4498151a4a746fd76cfb7f5d3e7ccaf2b88982604628c25e8478247ad",
+    "base-disjoint": "cb6becd37b60de37d4e6210882f304381b9d8f4c89d61ad381fc97b517180cae",
+    "spare-alias": "283e0463b0bade54117239f31be3ef608e82328ec1a6be524051f38269e2159f"
+  }
+}
