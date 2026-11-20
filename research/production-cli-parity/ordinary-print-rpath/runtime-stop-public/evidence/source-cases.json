@@ -1,0 +1,236 @@
+[
+  {
+    "name": "1540-output-both-links",
+    "sourceSha": "acf55e6d71158723b4b637d469ab08f0c5b7f7f623c8bff48f05dc4f28a13464",
+    "expected": "accepted",
+    "compiledWitness": [
+      "accepted"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "relocation support"
+    ]
+  },
+  {
+    "name": "1540-output-dyn-addr",
+    "sourceSha": "e30c830c3eb09c7b7f5a4b9236541d2fa604a882ba844f0746ccaf0f89ac4d5d",
+    "expected": "accepted",
+    "compiledWitness": [
+      "accepted"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "relocation support"
+    ]
+  },
+  {
+    "name": "1540-output-dyn-link",
+    "sourceSha": "b9e8ec25f47b0a03d682366e61ec3d19dbefd405089870535980faf010059c40",
+    "expected": "accepted",
+    "compiledWitness": [
+      "accepted"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "relocation support"
+    ]
+  },
+  {
+    "name": "1540-output-pool-restored-dyn-link",
+    "sourceSha": "02f755ffc6b94566c9b80643b765ac14b517964919dd2c88c14c905f8a77096a",
+    "expected": "accepted",
+    "compiledWitness": [
+      "accepted"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "relocation support"
+    ]
+  },
+  {
+    "name": "1540-output-pool-restored-sym-addr",
+    "sourceSha": "a046716e2d6e64d0edb10d7566392b1e8801a1361f24681ac1f673531ee89b2b",
+    "expected": "accepted",
+    "compiledWitness": [
+      "accepted"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "relocation support"
+    ]
+  },
+  {
+    "name": "1540-output-pool-restored-sym-link",
+    "sourceSha": "c758cbaef27e46916f74eb95a39fa9c816c3e058e820777ac47dfa338eebb382",
+    "expected": "accepted",
+    "compiledWitness": [
+      "accepted"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "relocation support"
+    ]
+  },
+  {
+    "name": "1540-output-program-partial",
+    "sourceSha": "859434c04cf8bd3c4dcb1893a94b00f9ca8be82bb1886249f0313b8bad794613",
+    "expected": "accepted",
+    "compiledWitness": [
+      "accepted"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "relocation support"
+    ]
+  },
+  {
+    "name": "1540-output-section-partial",
+    "sourceSha": "47bc69cf6723bac4c683c43325896263df2aab7712e32c123b8d329267fe3d6f",
+    "expected": "accepted",
+    "compiledWitness": [
+      "accepted"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "relocation support"
+    ]
+  },
+  {
+    "name": "1540-output-sym-addr",
+    "sourceSha": "f3793bb9d3dad7bfda73c927a06b21996c159e3aeb3a6bc12da623aede80e556",
+    "expected": "accepted",
+    "compiledWitness": [
+      "accepted"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "relocation support"
+    ]
+  },
+  {
+    "name": "1540-output-sym-link",
+    "sourceSha": "4556fbcabb64a97ae8ff4a8b349863f5bc9d6ffcc1d6eb1e1a989e09f76aeadc",
+    "expected": "accepted",
+    "compiledWitness": [
+      "accepted"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "relocation support"
+    ]
+  },
+  {
+    "name": "trailing",
+    "sourceSha": "c758cbaef27e46916f74eb95a39fa9c816c3e058e820777ac47dfa338eebb382",
+    "expected": "accepted",
+    "compiledWitness": [
+      "accepted"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "relocation support"
+    ]
+  },
+  {
+    "name": "two-trailing",
+    "sourceSha": "6d4d7623a3c086931f213da1f35264a739e92cfd800db14129c5a97cb311703a",
+    "expected": "accepted",
+    "compiledWitness": [
+      "accepted"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "relocation support"
+    ]
+  },
+  {
+    "name": "interposed",
+    "sourceSha": "f4c8a80c6887f48517011b3e7c06d27a92686c46b28ee4fb77f019c117886712",
+    "expected": "accepted",
+    "compiledWitness": [
+      "accepted"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "relocation support"
+    ]
+  },
+  {
+    "name": "1540-output-both-short",
+    "sourceSha": "24814840f6a7597980a62483eb85781fc86bb2aba0eea14cbb9b070620cb1477",
+    "expected": "refused",
+    "compiledWitness": [
+      "refused",
+      "native parse"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "native parse"
+    ]
+  },
+  {
+    "name": "1540-output-duplicate-same",
+    "sourceSha": "76feef9cb6e3203b94c0c700304d44391729b479eb12ebc4eed9d9141185704c",
+    "expected": "refused",
+    "compiledWitness": [
+      "refused",
+      "native parse"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "native parse"
+    ]
+  },
+  {
+    "name": "1540-output-symbol-outside-pool",
+    "sourceSha": "059ed6e91056878c64c886aa3f6a3feed500c1b1441f0bb33a8383947d03aa24",
+    "expected": "refused",
+    "compiledWitness": [
+      "refused",
+      "native parse"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "native parse"
+    ]
+  },
+  {
+    "name": "1540-output-pool-linked-cut",
+    "sourceSha": "a9eb9782c0a2af49e7096862509e4c9e22a1e8b5632a58777d11b548cf32feb9",
+    "expected": "refused",
+    "compiledWitness": [
+      "refused",
+      "native parse"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "native parse"
+    ]
+  },
+  {
+    "name": "1540-input",
+    "sourceSha": "19c133500354c7302365cee7f963626b33d498d6074a7ce351e67d7236d3dc5c",
+    "expected": "refused",
+    "compiledWitness": [
+      "refused",
+      "preferred reader succeeded"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "preferred reader succeeded"
+    ]
+  },
+  {
+    "name": "already-removed",
+    "sourceSha": "77cac9ae2ce5e3185fcc8ea82077497e40c2e5b4073cacf6feea89ad10a19050",
+    "expected": "refused",
+    "compiledWitness": [
+      "refused",
+      "no path row"
+    ],
+    "initialRejectedOverlay": [
+      "refused",
+      "no path row"
+    ]
+  }
+]
