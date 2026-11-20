@@ -4,6 +4,8 @@ The planned research recommendation is complete. The whole executable ELF port, 
 
 ## Current state
 
+The actual version-section reader now has a source success theorem. One installed Nix control changed a byte in the linked pool while preserving every decoded requirement. The proof costs 242 physical lines. Connecting its ordered roots and original record support to the actual cache-and-fit producer remains open. [Source theorem and replay](production-cli-parity/installed-nix-version-needs/cache-bearing-original/original-command/read-sharing/two-modes/original-imports/indexed-projections/README.md#source-conditions-for-the-linked-version-reader)
+
 A [shared indexed section reading](production-cli-parity/installed-nix-version-needs/cache-bearing-original/original-command/read-sharing/two-modes/original-imports/indexed-projections/README.md) now derives both actual consumers from one traversal law. Fitting gets byte spans on the cache-erased image; publication gets semantic demands on the original and final images. The public proof shrank by 12 physical lines. The initial recursive collector failed on an encoded 32,768-section input; the revised core `List.mapM` collector returned every selected demand.
 
 The [linked version reader comparison](production-cli-parity/installed-nix-version-needs/cache-bearing-original/original-command/read-sharing/two-modes/original-imports/README.md#decision-on-the-current-baseline) passed kernel checking on the exact current inputs. Returning the already decoded demands removed a repeated traversal but added 59 lines, with overlapping timing ranges. The shorter implementation remains selected.
