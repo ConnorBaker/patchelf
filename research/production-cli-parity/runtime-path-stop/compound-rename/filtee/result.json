@@ -1,0 +1,202 @@
+{
+  "filter-shared": {
+    "original": "693a73ae0ad90acd26d20ae2d35888272fd14bf644023fcd2014c120c03b61b8",
+    "sourceStrings": {
+      "29": [
+        8,
+        "$ORIGIN:/unused/libactual.so"
+      ],
+      "2147483647": [
+        24,
+        "libactual.so"
+      ]
+    },
+    "call": {
+      "result": 42
+    },
+    "candidate": {
+      "output": "0cf943ad19142016eb7f6bebec8f7622fd0cc1b4c064297b9cbf7a66e15ad223",
+      "strings": {
+        "29": [
+          37,
+          "$ORIGIN"
+        ],
+        "2147483647": [
+          24,
+          "libactual.so"
+        ]
+      },
+      "call": {
+        "result": 42
+      },
+      "oldFourTagCheck": "(true, true)"
+    },
+    "upstream": {
+      "output": "5e3468240545d86835e0913a72283627898e848647826441bde253c257c9d89b",
+      "strings": {
+        "29": [
+          8,
+          "$ORIGIN"
+        ],
+        "2147483647": [
+          24,
+          "XXXXXXXXXXXX"
+        ]
+      },
+      "call": {
+        "error": "XXXXXXXXXXXX: cannot open shared object file: No such file or directory"
+      },
+      "oldFourTagCheck": "(true, true)"
+    }
+  },
+  "filter-disjoint": {
+    "original": "9937482ee6604dff248312e863b66aa83464d8386c5ed45164674dd07bfa82d2",
+    "sourceStrings": {
+      "29": [
+        8,
+        "$ORIGIN:/unused/libunused.so"
+      ],
+      "2147483647": [
+        37,
+        "libactual.so"
+      ]
+    },
+    "call": {
+      "result": 42
+    },
+    "candidate": {
+      "output": "e845fdff3c3ad021a9a6356666c3cf096869fdfc3b26d3c0c397b4308cebbba0",
+      "strings": {
+        "29": [
+          50,
+          "$ORIGIN"
+        ],
+        "2147483647": [
+          37,
+          "libactual.so"
+        ]
+      },
+      "call": {
+        "result": 42
+      },
+      "oldFourTagCheck": "(true, true)"
+    },
+    "upstream": {
+      "output": "05e51e2afb75f37bd0ae85b5671c8dd7ad6f8ebbf38ddac2467d4f4424fd6f48",
+      "strings": {
+        "29": [
+          8,
+          "$ORIGIN"
+        ],
+        "2147483647": [
+          37,
+          "libactual.so"
+        ]
+      },
+      "call": {
+        "result": 42
+      },
+      "oldFourTagCheck": "(true, true)"
+    }
+  },
+  "auxiliary-shared": {
+    "original": "fd699fa4a95781138272c026822a54aaff23fc8eface908dbf75ebafb65b7837",
+    "sourceStrings": {
+      "29": [
+        8,
+        "$ORIGIN:/unused/libactual.so"
+      ],
+      "2147483645": [
+        24,
+        "libactual.so"
+      ]
+    },
+    "call": {
+      "result": 42
+    },
+    "candidate": {
+      "output": "dd3e1e8af056492414701f8e5ae87808ba34e1d03bbe3ee7429f67f6c9d1786c",
+      "strings": {
+        "29": [
+          37,
+          "$ORIGIN"
+        ],
+        "2147483645": [
+          24,
+          "libactual.so"
+        ]
+      },
+      "call": {
+        "result": 42
+      },
+      "oldFourTagCheck": "(true, true)"
+    },
+    "upstream": {
+      "output": "bfd95c4b139b5075cda74b6a8404caf899053ef9f3982c6d93defe2ac59abc63",
+      "strings": {
+        "29": [
+          8,
+          "$ORIGIN"
+        ],
+        "2147483645": [
+          24,
+          "XXXXXXXXXXXX"
+        ]
+      },
+      "call": {
+        "result": 13
+      },
+      "oldFourTagCheck": "(true, true)"
+    }
+  },
+  "auxiliary-disjoint": {
+    "original": "071e67ffe0c56e78ac1dc4bb9e42e1172c87cc8a850680b9987e0dec5b5a4eb1",
+    "sourceStrings": {
+      "29": [
+        8,
+        "$ORIGIN:/unused/libunused.so"
+      ],
+      "2147483645": [
+        37,
+        "libactual.so"
+      ]
+    },
+    "call": {
+      "result": 42
+    },
+    "candidate": {
+      "output": "f1ef3c2a6c181ffe9a8752cccd2c3e2dcfc71157c9b1bd20cd63464f91132a99",
+      "strings": {
+        "29": [
+          50,
+          "$ORIGIN"
+        ],
+        "2147483645": [
+          37,
+          "libactual.so"
+        ]
+      },
+      "call": {
+        "result": 42
+      },
+      "oldFourTagCheck": "(true, true)"
+    },
+    "upstream": {
+      "output": "ac0c8f4bbce377521f2164e900412f55cf0f28247051bc31fac9791aeee5984b",
+      "strings": {
+        "29": [
+          8,
+          "$ORIGIN"
+        ],
+        "2147483645": [
+          37,
+          "libactual.so"
+        ]
+      },
+      "call": {
+        "result": 42
+      },
+      "oldFourTagCheck": "(true, true)"
+    }
+  }
+}
