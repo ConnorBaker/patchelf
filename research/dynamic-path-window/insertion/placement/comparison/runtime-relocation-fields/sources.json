@@ -1,0 +1,240 @@
+{
+  "scope": "immutable conservative all-encoded ordinal/name caller; not loader demand semantics",
+  "modules": {
+    "RelocationParts": {
+      "sha256": "f9d3fefd7cc40548531e9c778200520f04bdb012044ae950c320627c9ccd8346",
+      "physical": 11,
+      "nonblank": 11,
+      "artifact_sha256": "c126389870ada8f7ece99d5f531d659926ff7f1643ebcdb0045dac8f8373f36f",
+      "owned": 2,
+      "dependencies": [
+        "SharedDefinitionEquiv",
+        "Field",
+        "ScalarDescription"
+      ],
+      "file": "sources/RelocationParts.lean"
+    },
+    "TypedRows": {
+      "sha256": "7fa692320db5b1eb1427db3851b8de7424053612b0aa16a6186a6d91c3b1c44d",
+      "physical": 124,
+      "nonblank": 104,
+      "artifact_sha256": "08c353b46c8d0abe8107c452dfa500443bd26fddafd76c51578cb5c3ff4a8563",
+      "owned": 78,
+      "dependencies": [
+        "RelocationParts"
+      ],
+      "file": "sources/TypedRows.lean"
+    },
+    "TypedTable": {
+      "sha256": "334f72d9e78ad215e5e29846559919985f5438aa362451e5205ee5030a7476e1",
+      "physical": 137,
+      "nonblank": 117,
+      "artifact_sha256": "0e5fb83abe46e94ab0c06d1465e4760347b6747ddf07bf93c8f76f070f3646a0",
+      "owned": 26,
+      "dependencies": [
+        "TypedRows",
+        "SymbolRows",
+        "Mathlib.Data.List.OfFn"
+      ],
+      "file": "sources/TypedTable.lean"
+    },
+    "TypedRuntimeRoles": {
+      "sha256": "d31a1775ad621d37ff069f52292a1c80cf9524544349f624e8644809415d8258",
+      "physical": 172,
+      "nonblank": 148,
+      "artifact_sha256": "5a1e8edcaabb45e5e6f71daa754b3050cdf9d50c4d1b04b79d3dc6356d8adb0c",
+      "owned": 126,
+      "dependencies": [
+        "TypedTable",
+        "NameOnlyRuntimeCore",
+        "Header"
+      ],
+      "file": "sources/TypedRuntimeRoles.lean"
+    },
+    "RelocationNames": {
+      "sha256": "4ff4a90743e3f8705b53f1685f220c3ca726ac25abd0cf84bd4563f9fb7867de",
+      "physical": 119,
+      "nonblank": 103,
+      "artifact_sha256": "faa8d01a982a262678c4859b3073dcf3a08e4aa10c8d9d56581da950c9cfa8b0",
+      "owned": 65,
+      "dependencies": [
+        "TypedRuntimeRoles",
+        "SymbolChoiceStages"
+      ],
+      "file": "sources/RelocationNames.lean"
+    },
+    "RelocationPlan": {
+      "sha256": "058a17793fa0d82e0e5e5f028b9c7f3299fcec7509f8455e0febd0b5cee78cbe",
+      "physical": 43,
+      "nonblank": 37,
+      "artifact_sha256": "e18c4e7af1995da95b6f8229f86b5db49a1c3df927fc33298ad23eb30b814b15",
+      "owned": 34,
+      "dependencies": [
+        "RelocationNames"
+      ],
+      "file": "sources/RelocationPlan.lean"
+    },
+    "RelocationFrame": {
+      "sha256": "498ead1ab98ff5606a3e654e4a14cbb425564941727ff07cae79c92baae6cc1d",
+      "physical": 191,
+      "nonblank": 183,
+      "artifact_sha256": "6903423c54feabb43fefa7ba8ed7f581c0d1d530f58deb61ffd550a6607c42a3",
+      "owned": 52,
+      "dependencies": [
+        "TypedRuntimeRoles",
+        "RuntimeSymbolBranches"
+      ],
+      "file": "sources/RelocationFrame.lean"
+    },
+    "RelocationCaptureFrame": {
+      "sha256": "4ebbd07f28b4284475168cfc8c07d5d6cc909dc94b8b4f1fe7fd188681b5322f",
+      "physical": 78,
+      "nonblank": 74,
+      "artifact_sha256": "1664c8da85252d80b6e55123aa36ca327955b9ac612742a41e7b4d3436204233",
+      "owned": 6,
+      "dependencies": [
+        "RelocationPlan",
+        "RelocationFrame"
+      ],
+      "file": "sources/RelocationCaptureFrame.lean"
+    },
+    "RelocationDemandFrame": {
+      "sha256": "598372dd6d9e6bc28308c0bfc10c9ef2a37d5e7d8cd687e4bd49c45e7152d95f",
+      "physical": 61,
+      "nonblank": 58,
+      "artifact_sha256": "f59f60ef58082c4f30825dcaf964a25ffa263242061559dff1e86baeddd56925",
+      "owned": 3,
+      "dependencies": [
+        "RelocationPlan"
+      ],
+      "file": "sources/RelocationDemandFrame.lean"
+    },
+    "RelocationObservationFrame": {
+      "sha256": "15f7006aed79bb5c6147393b464d427c6632dd332f9a7f121563fc30ad293e38",
+      "physical": 64,
+      "nonblank": 61,
+      "artifact_sha256": "0e7255676cdb51611debac9ef8e4161268f70eb755bddd7692b457d930ef3184",
+      "owned": 7,
+      "dependencies": [
+        "RelocationDemandFrame",
+        "RelocationCaptureFrame"
+      ],
+      "file": "sources/RelocationObservationFrame.lean"
+    },
+    "RelocationPlanFrame": {
+      "sha256": "e5676dd5dbb97315bae5bfc7369018d80cc799b034f0966459cd8120b32342de",
+      "physical": 69,
+      "nonblank": 67,
+      "artifact_sha256": "5f87967b2fe50655622fad859b95775621941c2b5badea565b7062ba326fa757",
+      "owned": 6,
+      "dependencies": [
+        "RelocationObservationFrame"
+      ],
+      "file": "sources/RelocationPlanFrame.lean"
+    },
+    "RelocationPoolCoordinates": {
+      "sha256": "4bc214cbb335a25c1206d2675ee3ea183a8e7db6897d5c1a187c8f9d372572cb",
+      "physical": 46,
+      "nonblank": 43,
+      "artifact_sha256": "29a87a1af818ce0053b9dc21f16804238a85b2b3ef7b2fe0988829148c642570",
+      "owned": 9,
+      "dependencies": [
+        "RelocationNames"
+      ],
+      "file": "sources/RelocationPoolCoordinates.lean"
+    },
+    "RelocationBranchFrame": {
+      "sha256": "d28d4935a2d590b2577d1719c4b5804a064c6e744598c7632c8b57edfaa0571b",
+      "physical": 67,
+      "nonblank": 65,
+      "artifact_sha256": "adc45dc10a0c4291e4c510fe6ee174dd00fe31208e5a545aa375d8c7d3df7a40",
+      "owned": 2,
+      "dependencies": [
+        "RelocationChoice",
+        "RuntimeSymbolBranches"
+      ],
+      "file": "sources/RelocationBranchFrame.lean"
+    },
+    "RelocationChoice": {
+      "sha256": "10b372041cfc77e4e09bea1e8c40d973b4271c85a41f080349b8e606c0661c48",
+      "physical": 22,
+      "nonblank": 20,
+      "artifact_sha256": "b3e7f267ff4bab8cbefd642559e2472e5e9a62e31b1aa22a801c051ed00fb34d",
+      "owned": 4,
+      "dependencies": [
+        "RelocationPlan"
+      ],
+      "file": "sources/RelocationChoice.lean"
+    },
+    "RelocationChoiceEffect": {
+      "sha256": "694fe6f644553014610783f151176c805ccec3d8adeb5b32f20b7db905d62759",
+      "physical": 54,
+      "nonblank": 51,
+      "artifact_sha256": "1124a8994b59cfc67109cc365cb17c104e864c5fa677b643cff4825f8c4b5bc5",
+      "owned": 9,
+      "dependencies": [
+        "RelocationPlanFrame",
+        "RelocationBranchFrame",
+        "RelocationPoolCoordinates"
+      ],
+      "file": "sources/RelocationChoiceEffect.lean"
+    },
+    "RelocationUseful": {
+      "sha256": "62dfbf16e186167ed641d0fabfecd849129eee4e42497cba5ccb6d5cafbdac38",
+      "physical": 59,
+      "nonblank": 53,
+      "artifact_sha256": "3161c587026fa1bfaaa2472afa2c06882538c4aa78eac68b21fafb88fdbc6aa1",
+      "owned": 31,
+      "dependencies": [
+        "RelocationChoice"
+      ],
+      "file": "sources/RelocationUseful.lean"
+    },
+    "RelocationPublic": {
+      "sha256": "740cd4bb187bfe0b023021d6693c61cc6c4745b5b971aada95af3419c96a7971",
+      "physical": 32,
+      "nonblank": 29,
+      "artifact_sha256": "8771c445632a2132d7c951e5b92060121cb0cfb2ae0795a5766de8a9d406671c",
+      "owned": 3,
+      "dependencies": [
+        "RelocationChoiceEffect",
+        "RelocationUseful"
+      ],
+      "file": "sources/RelocationPublic.lean"
+    },
+    "RelocationChoiceMain": {
+      "sha256": "275b4297955b5bb342e24ed9b4b92d18398725627ed4ebfe4b1ee3dec308b224",
+      "physical": 13,
+      "nonblank": 13,
+      "artifact_sha256": "acd260e7e5f36bf3fd4c266f76c948e1c926c12c254a72337ade44130825a2bf",
+      "owned": 5,
+      "dependencies": [
+        "RelocationChoice"
+      ],
+      "file": "sources/RelocationChoiceMain.lean"
+    },
+    "RelocationNamesMain": {
+      "sha256": "33cfbb6b8b6f9ea510dbb9f82b784e169fb09c14ff36c16e2248420f0cc17834",
+      "physical": 15,
+      "nonblank": 14,
+      "artifact_sha256": "a405c6d6a00ce0ff08604cc957ac1111bd2e49d423177777d3dd67b2ff1e06c6",
+      "owned": 5,
+      "dependencies": [
+        "RelocationNames"
+      ],
+      "file": "sources/RelocationNamesMain.lean"
+    },
+    "RelocationCompareMain": {
+      "sha256": "111622bb96993789b9bf7b438a4048f5888c5886630211e3347a8ae38668bfec",
+      "physical": 14,
+      "nonblank": 14,
+      "artifact_sha256": "890eef087927fe5e2beba38f4bbfaad90d4ba9537986c3710b5ba740610a191c",
+      "owned": 7,
+      "dependencies": [
+        "RelocationNames"
+      ],
+      "file": "sources/RelocationCompareMain.lean"
+    }
+  },
+  "parent": "parent-sources.json"
+}

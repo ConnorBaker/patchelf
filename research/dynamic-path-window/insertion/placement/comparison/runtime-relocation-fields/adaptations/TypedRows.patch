@@ -1,0 +1,75 @@
+--- TypedRows.original.lean
++++ TypedRows.lean
+@@ -1,4 +1,4 @@
+-import SymbolRelocations
++import RelocationParts
+ 
+ /- ELF64 REL/RELA: gABI, Relocation, Elf64_Rel/Elf64_Rela and ELF64_R_INFO.
+ https://gabi.xinuos.com/elf/06-reloc.html
+@@ -6,7 +6,6 @@
+ a symbol. Site retains the raw r_offset word; its address/section-offset meaning
+ depends on the ELF object type. REL's implicit memory addend is not in this row. -/
+ namespace ElfDenotation.TypedRelocations
+-set_option maxRecDepth 4096
+ open ScalarDescriptionProbe SharedDefinitionProbe
+ open Replacement.SymbolRelocations
+ 
+@@ -63,30 +62,6 @@
+     rowEquiv order kind ((rowEquiv order kind).symm row) = row :=
+   (rowEquiv order kind).apply_symm_apply row
+ 
+-theorem site_field (order : ByteOrder) (kind : Kind) (bytes : Bytes (width kind)) :
+-    (rowEquiv order kind bytes).site = uint64 order
+-      (fun i => bytes ⟨i.val,by have := i.isLt; cases kind <;> simp [width] <;> omega⟩) := by
+-  cases kind <;> rfl
+-
+-theorem info_field (order : ByteOrder) (kind : Kind) (bytes : Bytes (width kind)) :
+-    ((rowEquiv order kind bytes).rawSymbol,(rowEquiv order kind bytes).typeCode) =
+-      relocationParts (uint64 order (fun i => bytes
+-        ⟨8+i.val,by have := i.isLt; cases kind <;> simp [width] <;> omega⟩)) := by
+-  cases kind <;> rfl
+-
+-theorem addend_field (order : ByteOrder) (bytes : Bytes (width .rela)) :
+-    (rowEquiv order .rela bytes).addend.toInt =
+-      (uint64 order (fun i => bytes ⟨16+i.val,by have := i.isLt; simp [width]; omega⟩)).toBitVec.toInt := by
+-  change (signed64 (uint64 order (fun i =>
+-    bytes ⟨8+(8+i.val),by have := i.isLt; simp [width]; omega⟩))).toInt = _
+-  rw [signed64_meaning]
+-  apply congrArg (fun wire : Bytes 8 => (uint64 order wire).toBitVec.toInt)
+-  funext i
+-  apply congrArg bytes
+-  apply Fin.ext
+-  change 8+(8+i.val) = 16+i.val
+-  omega
+-
+ def decode (order : ByteOrder) (kind : Kind) (bytes : ByteArray) : Option (Row kind) :=
+   if fits : bytes.size = width kind then
+     some (rowEquiv order kind (fun i => bytes[i.val]'(by rw [fits]; exact i.isLt)))
+@@ -142,27 +117,8 @@
+   · intro same
+     rw [← same,decode_encode]
+ 
+-private def sample : Row .rela := ⟨0x0102030405060708,0x11223344,0x55667788,(-1 : Int64)⟩
+-
+-example : (encode .little .rela sample).data.toList =
+-    [8,7,6,5,4,3,2,1,0x88,0x77,0x66,0x55,0x44,0x33,0x22,0x11,
+-      255,255,255,255,255,255,255,255] := by decide
+-example : (encode .big .rela sample).data.toList =
+-    [1,2,3,4,5,6,7,8,0x11,0x22,0x33,0x44,0x55,0x66,0x77,0x88,
+-      255,255,255,255,255,255,255,255] := by decide
+-example : decode .little .rela ⟨Array.replicate 23 0⟩ = none := by decide
+-example : decode .big .rel ⟨Array.replicate 17 0⟩ = none := by decide
+--- Grammar interpretation accepts zero/unknown type codes and raw indices;
+--- psABI classification, bounds, source admission and reference use are separate.
+-example : decode .little .rela ⟨Array.replicate 24 0⟩ = some ⟨0,0,0,(0 : Int64)⟩ := by decide
+-example : (rowEquiv .big .rela ((rowEquiv .little .rela).symm sample)).rawSymbol =
+-    0x88776655 := by decide
+-
+ #print axioms rowEquiv
+ #print axioms bytes_roundtrip
+ #print axioms decode_encode
+ #print axioms encode_decode
+-#print axioms site_field
+-#print axioms info_field
+-#print axioms addend_field
+ end ElfDenotation.TypedRelocations

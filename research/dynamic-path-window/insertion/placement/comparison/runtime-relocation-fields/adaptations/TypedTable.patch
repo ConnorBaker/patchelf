@@ -1,0 +1,38 @@
+--- TypedTable.original.lean
++++ TypedTable.lean
+@@ -1,4 +1,5 @@
+ import TypedRows
++import SymbolRows
+ import Mathlib.Data.List.OfFn
+ 
+ /- A complete contiguous ELF64 REL/RELA table. The fixed-count interpretation
+@@ -7,7 +8,6 @@
+ No word array, duplicate count field or independently authored scalar codec. -/
+ namespace ElfDenotation.TypedRelocations
+ namespace Table
+-set_option maxRecDepth 4096
+ open ScalarDescriptionProbe
+ 
+ theorem width_positive (kind : Kind) : 0 < width kind := by cases kind <;> decide
+@@ -127,21 +127,6 @@
+ 
+ -- Repeated sites retain both rows in order; the grammar does not execute or
+ -- classify them, drop records, or interpret a table as a set of writes.
+-private def first : Row .rela := ⟨0x1000,1,257,(-1 : Int64)⟩
+-private def second : Row .rela := ⟨0x1000,0,1027,(7 : Int64)⟩
+-example : encode .little .rela [first,second] =
+-    TypedRelocations.encode .little .rela first ++ TypedRelocations.encode .little .rela second := by decide
+-example : encode .big .rela [first,second] =
+-    TypedRelocations.encode .big .rela first ++ TypedRelocations.encode .big .rela second := by decide
+-example : encode .big .rel [⟨0x1000,1,257,⟨⟩⟩,⟨0x1000,0,1027,⟨⟩⟩] =
+-    TypedRelocations.encode .big .rel ⟨0x1000,1,257,⟨⟩⟩ ++
+-      TypedRelocations.encode .big .rel ⟨0x1000,0,1027,⟨⟩⟩ := by decide
+-example : decode .little .rel ByteArray.empty = some [] := by decide
+-example : decode .big .rela ⟨Array.replicate 47 0⟩ = none := by decide
+-example : decode .little .rel ⟨Array.replicate 31 0⟩ = none := by decide
+--- Kind is supplied by the enclosing ELF description, not guessed from bytes.
+-example : (decode .little .rel (encode .little .rela [first,second])).map List.length = some 3 := by decide
+-
+ #print axioms tableEquiv
+ #print axioms decode_encode
+ #print axioms encode_decode

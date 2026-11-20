@@ -1,0 +1,8 @@
+--- TypedRuntimeRoles.original.lean
++++ TypedRuntimeRoles.lean
+@@ -1,4 +1,5 @@
+ import TypedTable
++import NameOnlyRuntimeCore
+ import Header
+ 
+ /- Partial runtime-view profile, not ELF validity or loader execution: ordinary
