@@ -4,7 +4,9 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 10:21 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 10:26 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+
+Vary physical ownership with the same complete linked and loaded name observations before accepting a rename specification. A one-byte LOAD change selects an identical copy of the same virtual symbol table. Both exports return 42, yet the eff4 request assigns different target names. Check the actual request as well as emitted lookup. [Copy counterexample](research/production-cli-parity/runtime-path-stop/compound-rename/storage-choice/README.md).
 
 Before reclaiming string bytes, compare the actual intervals read by every elected consumer, including version auxiliaries and FILTER/AUXILIARY. On unmodified GNU-linked binaries a four-tag path check succeeds even after an auxiliary provider switches from 42 to 13. A separately referenced suffix can permit a prefix overwrite. Run the actual exported function on both shared and disjoint controls. [Native filtees](research/production-cli-parity/runtime-path-stop/compound-rename/filtee/README.md) · [Callable suffix](research/production-cli-parity/runtime-path-stop/compound-rename/callable/README.md).
 
