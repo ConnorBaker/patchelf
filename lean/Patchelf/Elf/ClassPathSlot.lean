@@ -52,6 +52,26 @@ def retainedPathStorage (v w : View) (src dst : ByteArray) : Except String Unit 
           if sym .fileSize > 0 || (v.backing src addr len).isOk then
             discard <| keep addr len
 
+/-- For a separately backed copy of the source pool, update only the elected
+string. The extra physical window must belong to no declared section or
+non-LOAD segment, and cannot alias a different virtual mapping. -/
+def mirrorPath (v : View) (source ordinary text pool : ByteArray) (rows : Array (Nat × Nat))
+    (window : Span) (index : Nat) (layers : List LoadPages) (origins : List Nat) : Except String ByteArray := do
+  let mut out := ordinary
+  for origin in origins do
+    let (active,addr,strings) ← v.mappedStringTable source layers origin
+    need (active == rows && strings == pool) "distinct runtime string ownership requires another placement"
+    let va := addr+index
+    let field ← v.runtimeOrigin (some layers) source va window.len
+    if field == window then continue
+    need (!field.overlaps window && !field.overlaps v.ehdr && !field.overlaps v.sht &&
+      origins.all (fun p => !field.overlaps ⟨p,v.pht.len⟩) && v.exclusive field &&
+      layers.all (fun l => !field.overlaps ⟨l.fileBase,l.fileVA.len⟩ ||
+        l.fileVA.pos+field.pos == va+l.fileBase)) "runtime path overlaps retained data"
+    out := rewritePathRange out field.pos (field.pos+field.len-1) text
+  retainRuntimeRelocations source out
+  return out
+
 /-- The fitting replacement profile checks every physical DYNAMIC string owner
     and every linked symbol name. Unknown linked users
     require the allocating writer or another interpretation of their references. -/
@@ -122,23 +142,33 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
     -- only where an elected source addend actually reads that window.
     let (_,kept) ← observeRelocationSites input fun _ _ _ sites => sites.all fun site =>
       site.read input == site.read ordinary
-    if kept.all id then pure (ordinary,window.pos) else
+    let layers := (v.i386Pages input).getD []
+    let origins ← if layers.isEmpty then pure [] else v.i386ProgramOrigins input layers
+    let visible ← requestedCString ordinary window.pos text
+    let expected := refs.map fun (key,val) => (key,if key == oldTag then visible else val)
+    if kept.all id && (runtimeStrings v ordinary).toOption == some expected then pure (ordinary,window.pos) else
       -- A path occurrence can itself be a loader's implicit addend. A stored
       -- spelling, including a suffix, realizes the request by changing only
       -- the selected DYNAMIC index and leaving the live old bytes intact.
       let base := dyn.file.pos+i*physical.size
       let word := physical.locate .value base
-      let site : StoredNeeded.Site := ⟨false,word,⟨strings⟩,⟨strings⟩⟩
+      let runtimePool ← match origins with
+        | [] => pure strings
+        | origin::_ => pure (← v.mappedStringTable input layers origin).2.2
+      let site : StoredNeeded.Site := ⟨false,word,⟨runtimePool⟩,⟨strings⟩⟩
       let some off := site.choose (text,text) | do
-        -- Keep the original aliased allocation live. Only the new pool
-        -- contains the fitted spelling, at the same string-table index.
-        let alt ← insertDynamicString input text tag false none page true true (some start)
-        let checked ← view alt
-        retainedPathStorage v checked input alt
-        retainRuntimeRelocations input alt
-        if let some before := defs then
-          need (before.retained (← checked.versionDefinitions alt)) "version-definition readback differs"
-        return alt
+        if kept.all id && !origins.isEmpty then
+          let alt ← mirrorPath v input ordinary text strings active window start layers origins
+          pure (alt,window.pos)
+        else
+          -- The fitted copy keeps the original aliased allocation live.
+          let alt ← insertDynamicString input text tag false none page true true (some start)
+          let checked ← view alt
+          retainedPathStorage v checked input alt
+          retainRuntimeRelocations input alt
+          if let some before := defs then
+            need (before.retained (← checked.versionDefinitions alt)) "version-definition readback differs"
+          return alt
       let some pt := v.segments.find? (·.kind == 2) | throw "missing DYNAMIC segment"
       need (pt.file.pos == dyn.file.pos && word.pos+word.len ≤ pt.file.pos+pt.file.len &&
         !word.overlaps v.ehdr && !word.overlaps v.pht && !word.overlaps v.sht &&

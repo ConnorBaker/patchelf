@@ -21,21 +21,6 @@ structure RuntimeCacheNote where
   descriptor : Span
   deriving Repr, BEq
 
-/-- Linux passes the last LOAD covering the first file byte of the PHT to
-    the main program. A missing match leaves the link address at zero. -/
-def mainPhtAddress (pht : Span) (loads : List (Slot → Nat)) : Nat :=
-  (loads.findSomeRev? fun p =>
-    if p .offset ≤ pht.pos && pht.pos < p .offset+p .fileSize then
-      some (p .address+(pht.pos-p .offset)) else none).getD 0
-
-/-- glibc uses the last explicit PHDR. Zero triggers the first complete,
-    nonzero rounded LOAD projection, otherwise glibc copies the file table. -/
-def glibcPhtAddress (pht : Span) (rows : List (Slot → Nat)) (layers : List LoadPages) : Option Nat :=
-  let explicit := (rows.findSomeRev? (fun p => if p .kind == 6 then some (p .address) else none)).getD 0
-  if explicit != 0 then some explicit else layers.findSome? fun l =>
-    let va := l.fileVA.pos+(pht.pos-l.fileBase)
-    if l.fileBase ≤ pht.pos && pht.pos+pht.len ≤ l.fileBase+l.fileVA.len && va != 0 then some va else none
-
 /-- A file can be executed by Linux or opened by glibc. Without a supplied
     launch context, the common resource checks both program-table consumers. -/
 inductive ProgramTableUse where
