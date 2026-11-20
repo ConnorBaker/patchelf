@@ -1,0 +1,2026 @@
+{
+  "roots": [
+    "EagerRunpath",
+    "PackageVersionRunpath",
+    "QualifyRunpath",
+    "PackageVersionMain"
+  ],
+  "cost": {
+    "EagerRunpath": [
+      193,
+      20650,
+      18721
+    ],
+    "PackageVersionRunpath": [
+      201,
+      21341,
+      19361
+    ],
+    "QualifyRunpath": [
+      178,
+      19633,
+      17776
+    ],
+    "PackageVersionMain": [
+      203,
+      21408,
+      19424
+    ]
+  },
+  "modules": {
+    "SharedDefinitionEquiv": {
+      "file": "eager",
+      "deps": [],
+      "sha256": "56109b373b12c475d157a7cbaa0c36dfd6bed85954ca7a39ef6fa0cfb7c3975d",
+      "physical": 60,
+      "nonblank": 46
+    },
+    "DependentDescription": {
+      "file": "eager",
+      "deps": [
+        "SharedDefinitionEquiv"
+      ],
+      "sha256": "16ee17e4a65b010bec8d34c0984a67eb0719d9f073f8be232d18fdb263185192",
+      "physical": 195,
+      "nonblank": 160
+    },
+    "ScalarDescription": {
+      "file": "eager",
+      "deps": [
+        "DependentDescription"
+      ],
+      "sha256": "fed99690575120566f18c1f670ebe38d370438651bfbd90f69670c01c34bfe23",
+      "physical": 134,
+      "nonblank": 114
+    },
+    "Field": {
+      "file": "eager",
+      "deps": [
+        "ScalarDescription"
+      ],
+      "sha256": "0d203a512b73c7505e8c692820b15c6eb3446381c8c8bd5639ff25ccc6fcfd94",
+      "physical": 161,
+      "nonblank": 130
+    },
+    "GrowthRead": {
+      "file": "eager",
+      "deps": [
+        "Field"
+      ],
+      "sha256": "389d57fb983b52e0eac5aaae183fc5e43d061c7e5a4cd4ef3ffb84d1a2d92db5",
+      "physical": 220,
+      "nonblank": 189
+    },
+    "Format": {
+      "file": "eager",
+      "deps": [
+        "GrowthRead"
+      ],
+      "sha256": "06ccfce9315cb12497e3ed4a0295c180be8b75252997c9754759f3cae2439740",
+      "physical": 139,
+      "nonblank": 116
+    },
+    "Strings": {
+      "file": "eager",
+      "deps": [
+        "Field"
+      ],
+      "sha256": "ce47a2352735f0ee27e19e9ba1b6f07580ec5dedca768190d7797c197ba1642b",
+      "physical": 110,
+      "nonblank": 94
+    },
+    "GrowthReadLaws": {
+      "file": "eager",
+      "deps": [
+        "GrowthRead",
+        "Strings"
+      ],
+      "sha256": "05b2d003815b09dba399b6b4f06307549c74e42c42fb4805c1d371f50f2dd35d",
+      "physical": 247,
+      "nonblank": 220
+    },
+    "Rows": {
+      "file": "eager",
+      "deps": [
+        "Format",
+        "GrowthReadLaws"
+      ],
+      "sha256": "0ffcba8746f8d66cc25707f6465dab54fce91c7af9a6903e6f864ead8d288145",
+      "physical": 232,
+      "nonblank": 208
+    },
+    "Header": {
+      "file": "eager",
+      "deps": [
+        "Rows"
+      ],
+      "sha256": "8de572d94fb28c5f841612f658304f9fc0f680ff7a883cef59f5cd93a87c04fa",
+      "physical": 46,
+      "nonblank": 42
+    },
+    "ElfFoundation": {
+      "file": "eager",
+      "deps": [
+        "Field"
+      ],
+      "sha256": "ce394b62eefa7e2e4c361e70e9313893392e1f93ea91798154dfc7e92814c9ae",
+      "physical": 33,
+      "nonblank": 25
+    },
+    "GrowthCString": {
+      "file": "eager",
+      "deps": [
+        "GrowthRead",
+        "Strings"
+      ],
+      "sha256": "107e2a0a4baa935c9580ca3096814dcd127e61af1a22c4c306928e39958bd1c2",
+      "physical": 14,
+      "nonblank": 11
+    },
+    "LoadMeaning": {
+      "file": "eager",
+      "deps": [
+        "Field"
+      ],
+      "sha256": "877b9b60e2ae7b5e1a5051fcb9817db50e2729c2ebc6d77d0672eca5c7baf806",
+      "physical": 196,
+      "nonblank": 170
+    },
+    "Program": {
+      "file": "eager",
+      "deps": [
+        "LoadMeaning",
+        "Rows"
+      ],
+      "sha256": "a834030e71ff1db9e5341420bae2dee5e2af4d48315a6ca20058add5006cfb46",
+      "physical": 72,
+      "nonblank": 61
+    },
+    "NameOnlyRuntimeCore": {
+      "file": "eager",
+      "deps": [
+        "ElfFoundation",
+        "GrowthCString",
+        "Header",
+        "Program"
+      ],
+      "sha256": "6da3d1cb6a29df863939605a08a1e2c39f615bed912507adbd8629df483b4447",
+      "physical": 98,
+      "nonblank": 82
+    },
+    "SymbolRows": {
+      "file": "eager",
+      "deps": [
+        "Field"
+      ],
+      "sha256": "cd0d9f7c91f3a0f121fa54e1a0e857274aaf0f4a0839a51e0f191b5114775021",
+      "physical": 14,
+      "nonblank": 11
+    },
+    "RelocationParts": {
+      "file": "eager",
+      "deps": [
+        "Field",
+        "ScalarDescription",
+        "SharedDefinitionEquiv"
+      ],
+      "sha256": "f9d3fefd7cc40548531e9c778200520f04bdb012044ae950c320627c9ccd8346",
+      "physical": 11,
+      "nonblank": 11
+    },
+    "TypedRows": {
+      "file": "eager",
+      "deps": [
+        "RelocationParts"
+      ],
+      "sha256": "7fa692320db5b1eb1427db3851b8de7424053612b0aa16a6186a6d91c3b1c44d",
+      "physical": 124,
+      "nonblank": 104
+    },
+    "TypedTable": {
+      "file": "eager",
+      "deps": [
+        "SymbolRows",
+        "TypedRows"
+      ],
+      "sha256": "334f72d9e78ad215e5e29846559919985f5438aa362451e5205ee5030a7476e1",
+      "physical": 137,
+      "nonblank": 117
+    },
+    "TypedRuntimeRoles": {
+      "file": "eager",
+      "deps": [
+        "Header",
+        "NameOnlyRuntimeCore",
+        "TypedTable"
+      ],
+      "sha256": "d31a1775ad621d37ff069f52292a1c80cf9524544349f624e8644809415d8258",
+      "physical": 172,
+      "nonblank": 148
+    },
+    "EagerVersym": {
+      "file": "eager",
+      "deps": [
+        "TypedRuntimeRoles"
+      ],
+      "sha256": "4f6fd0991393b6cf60faa238ef9a73e7ca034711313bcee07b2e7f2fb4f8fd37",
+      "physical": 56,
+      "nonblank": 43
+    },
+    "RoleCore": {
+      "file": "eager",
+      "deps": [
+        "NameOnlyRuntimeCore"
+      ],
+      "sha256": "01507d40abf94cf12d015745a0430e0bafcdc404dc16cf015fe1765185ffa704",
+      "physical": 117,
+      "nonblank": 103
+    },
+    "RoleFacts": {
+      "file": "eager",
+      "deps": [
+        "RoleCore"
+      ],
+      "sha256": "35c5141aca1c18028cdf05d5844087a8d3c947dd0c692d07fc0fa9a7c62c8e17",
+      "physical": 86,
+      "nonblank": 78
+    },
+    "RuntimeGOT": {
+      "file": "eager",
+      "deps": [
+        "RoleFacts"
+      ],
+      "sha256": "d4c3c437f0ef6a353f8ad6dec3eacb458a993fe83040d7c0b60563ab5cca80b0",
+      "physical": 81,
+      "nonblank": 73
+    },
+    "FiniteNeed": {
+      "file": "eager",
+      "deps": [],
+      "sha256": "96cd454f4a66a1cb47f543a59b3f1d1c7cf73c21124cf3a573497f30d2e83b35",
+      "physical": 217,
+      "nonblank": 192
+    },
+    "PairedNeed": {
+      "file": "eager",
+      "deps": [
+        "FiniteNeed"
+      ],
+      "sha256": "0eb655a111576a49fdbca48f956a13e2ab44d2b6c3fb5cc03198f08f5d9c8b30",
+      "physical": 138,
+      "nonblank": 126
+    },
+    "PairedRegistration": {
+      "file": "eager",
+      "deps": [
+        "PairedNeed"
+      ],
+      "sha256": "51d5a171e1b16c7d74fa6e01d233eb31cd6507a6519b4e3bbeff57a24ea13a2b",
+      "physical": 72,
+      "nonblank": 67
+    },
+    "NeededMeaning": {
+      "file": "eager",
+      "deps": [
+        "FiniteNeed",
+        "PairedNeed",
+        "PairedRegistration",
+        "RoleCore"
+      ],
+      "sha256": "35e676368a3d5a30d9b62543b2c79c3acb3a3f9b3db20126787d6032f6bdc4bf",
+      "physical": 163,
+      "nonblank": 147
+    },
+    "SimultaneousNeeded": {
+      "file": "eager",
+      "deps": [
+        "NeededMeaning"
+      ],
+      "sha256": "068ed9534433f874fe9d90062813fd3d4608e994c5298cc50c04dad585598ae1",
+      "physical": 105,
+      "nonblank": 92
+    },
+    "VersionNeedMeaning": {
+      "file": "eager",
+      "deps": [
+        "SimultaneousNeeded"
+      ],
+      "sha256": "f99d9a8266f485c2d9d6181474bd72b492032870a1b9f1fa9bb38333560be703",
+      "physical": 113,
+      "nonblank": 94
+    },
+    "VersionNeedReader": {
+      "file": "eager",
+      "deps": [
+        "RoleFacts",
+        "VersionNeedMeaning"
+      ],
+      "sha256": "c4b50464a59c66c3b7796aafe31f19fc5a25f3a5de6edc598379d24cda3e3082",
+      "physical": 175,
+      "nonblank": 155
+    },
+    "CanonicalRows": {
+      "file": "eager",
+      "deps": [
+        "VersionNeedReader"
+      ],
+      "sha256": "ace0831de9295cad8b68ef7e697a2b08b495ce65c93649ef46bffc8a02a6bf8d",
+      "physical": 57,
+      "nonblank": 49
+    },
+    "CanonicalTable": {
+      "file": "eager",
+      "deps": [
+        "CanonicalRows"
+      ],
+      "sha256": "4c48a67c3431da392bcc2de74f4ea7ab93772327355cca1fcf0858de3c5215be",
+      "physical": 82,
+      "nonblank": 72
+    },
+    "FastFinCases": {
+      "file": "eager",
+      "deps": [],
+      "sha256": "771f905be0ce1aab26d15077ebe907aafec0912c51bc6f5ffc01715d427724e9",
+      "physical": 22,
+      "nonblank": 22
+    },
+    "PoolConstruction": {
+      "file": "eager",
+      "deps": [
+        "CanonicalTable",
+        "FastFinCases",
+        "RoleCore"
+      ],
+      "sha256": "72386fe53dd7742f49e96a6691e48fbc47d3774290c3ff0fc42ac33fc533d907",
+      "physical": 221,
+      "nonblank": 201
+    },
+    "PoolPrefixTransport": {
+      "file": "eager",
+      "deps": [
+        "RoleFacts"
+      ],
+      "sha256": "300302e33899ed3837f25969e4c1d6c35b152bb671acdab1cd63c08c8c1168a4",
+      "physical": 135,
+      "nonblank": 133
+    },
+    "SharedPoolReadback": {
+      "file": "eager",
+      "deps": [
+        "PoolConstruction",
+        "PoolPrefixTransport"
+      ],
+      "sha256": "a1c53d5eedf524d430f67a2b2a9494b51ca0b33d4010d1105ec9ae4ff4ce365c",
+      "physical": 21,
+      "nonblank": 21
+    },
+    "ColumnFrame": {
+      "file": "eager",
+      "deps": [
+        "Rows"
+      ],
+      "sha256": "ae799efc14704e49f0a10c06e965f2595e75add7c0926820fea100493abdfeaa",
+      "physical": 61,
+      "nonblank": 61
+    },
+    "RequestedEffects": {
+      "file": "eager",
+      "deps": [
+        "VersionNeedReader"
+      ],
+      "sha256": "7d1bde9e0610e074b1d84556d1dc2220fb6f80fe3f82e9c46e851073eb16952f",
+      "physical": 155,
+      "nonblank": 137
+    },
+    "SectionVersionView": {
+      "file": "eager",
+      "deps": [
+        "VersionNeedReader"
+      ],
+      "sha256": "759e780da23b55d3bd4f41dadf33dc9f7fa7b32c628e71a753787dbbaae0177d",
+      "physical": 142,
+      "nonblank": 124
+    },
+    "EditorSelection": {
+      "file": "eager",
+      "deps": [
+        "SectionVersionView"
+      ],
+      "sha256": "4185b81b75ef199b5613c5a147e7cd18f2a8191b5ac7ccddd758e8064eab0055",
+      "physical": 119,
+      "nonblank": 104
+    },
+    "SharedRowFormat": {
+      "file": "eager",
+      "deps": [
+        "Rows"
+      ],
+      "sha256": "ed7801bbea2654a5ed38bf512469103cabb870beaa7bb24c76eb6277b5714751",
+      "physical": 131,
+      "nonblank": 115
+    },
+    "SharedVersionFormat": {
+      "file": "eager",
+      "deps": [
+        "CanonicalTable",
+        "SharedRowFormat"
+      ],
+      "sha256": "515c44482c243cfc464cca157738f4e4c72a0b8628fe841b5db0f08376d39f4c",
+      "physical": 490,
+      "nonblank": 442
+    },
+    "OwnerCatalogue": {
+      "file": "eager",
+      "deps": [
+        "EditorSelection",
+        "SharedVersionFormat"
+      ],
+      "sha256": "f540ff7675412cd9ba7b68bae5338583a6bbc20d0ef905b3e14aeb56a71bfa11",
+      "physical": 105,
+      "nonblank": 98
+    },
+    "AssociatedDynamic": {
+      "file": "eager",
+      "deps": [
+        "OwnerCatalogue"
+      ],
+      "sha256": "e7c99297aea238c860445258902896ae9cf98a39bc81fee2af18ded95ce2b3cb",
+      "physical": 21,
+      "nonblank": 21
+    },
+    "SharedSectionFormat": {
+      "file": "eager",
+      "deps": [
+        "EditorSelection",
+        "OwnerCatalogue",
+        "SharedRowFormat"
+      ],
+      "sha256": "369efbec230efe743008a3ddd916132c38fd636e134579ee3e8af03645e26a28",
+      "physical": 140,
+      "nonblank": 128
+    },
+    "OwnedSectionFormat": {
+      "file": "eager",
+      "deps": [
+        "AssociatedDynamic",
+        "SharedSectionFormat"
+      ],
+      "sha256": "ed4fb2275a4a81b561f6034d567e1bc44f615149d167d1dd2c3c6959df8de430",
+      "physical": 35,
+      "nonblank": 33
+    },
+    "SharedDynamicFormat": {
+      "file": "eager",
+      "deps": [
+        "OwnerCatalogue",
+        "RoleCore",
+        "SharedRowFormat"
+      ],
+      "sha256": "d70bac84f9a8632141c4536ee9ef0bc8a8c618d62c8a93baf91ebdb4dbf12f11",
+      "physical": 251,
+      "nonblank": 220
+    },
+    "SharedDocument": {
+      "file": "eager",
+      "deps": [
+        "OwnedSectionFormat",
+        "SharedDynamicFormat",
+        "SharedSectionFormat",
+        "SharedVersionFormat"
+      ],
+      "sha256": "e67acca99c09a5e5a98e974d33cbea3e836216818cdc419742bfefa4d8801a96",
+      "physical": 134,
+      "nonblank": 122
+    },
+    "DirectSpecification": {
+      "file": "eager",
+      "deps": [
+        "RequestedEffects",
+        "SharedDocument"
+      ],
+      "sha256": "bff9ea018603fcfe61a3e518c00e5b216169531b1849749856c27064b5e2db2b",
+      "physical": 122,
+      "nonblank": 104
+    },
+    "DynamicSemanticRealization": {
+      "file": "eager",
+      "deps": [
+        "DirectSpecification",
+        "PoolConstruction"
+      ],
+      "sha256": "3c5d8322990980485d6bcbd00414f85bf89845a30590d0b6081c38f7949f9d5b",
+      "physical": 86,
+      "nonblank": 82
+    },
+    "DeclarationModes": {
+      "file": "eager",
+      "deps": [
+        "SharedRowFormat"
+      ],
+      "sha256": "4378b5efb4fc5853d560b7326f4c959dd593aadb2b29601f00f2f42e11f531dc",
+      "physical": 19,
+      "nonblank": 19
+    },
+    "DynamicSemanticPlan": {
+      "file": "eager",
+      "deps": [
+        "DynamicSemanticRealization"
+      ],
+      "sha256": "28636fe8eadc0cceaf1e40fd8d84bc26736462d663a4572d37352b20369616ab",
+      "physical": 107,
+      "nonblank": 98
+    },
+    "DeclarationSupport": {
+      "file": "eager",
+      "deps": [
+        "ColumnFrame",
+        "DeclarationModes"
+      ],
+      "sha256": "617223ff394880f31882d1120303693dbab0f707545b0af364ba0153c11ba509",
+      "physical": 67,
+      "nonblank": 67
+    },
+    "FiniteLoadFrame": {
+      "file": "eager",
+      "deps": [
+        "RoleCore"
+      ],
+      "sha256": "8a167c7a670d0fb6a4398f3d3a05a9ec395beaacfca5ccdd32dd0d564c0d08d7",
+      "physical": 124,
+      "nonblank": 110
+    },
+    "ProgramObservations": {
+      "file": "eager",
+      "deps": [
+        "RoleCore"
+      ],
+      "sha256": "8d8b168599f8089e786b4f2783692367afbceef97a68fcf124abc6cc73adc5f5",
+      "physical": 105,
+      "nonblank": 91
+    },
+    "SharedLoadGeometry": {
+      "file": "eager",
+      "deps": [
+        "NameOnlyRuntimeCore"
+      ],
+      "sha256": "b25eb80242908598529bd55b1003720dd8c73a34956becd16d2083eb36dd05d5",
+      "physical": 221,
+      "nonblank": 199
+    },
+    "TLSMapping": {
+      "file": "eager",
+      "deps": [
+        "ProgramObservations",
+        "RoleFacts",
+        "SharedLoadGeometry"
+      ],
+      "sha256": "8c90816780d178306625238246290e39acb685dcbcbcb0e410e2c7eefd2c5b02",
+      "physical": 90,
+      "nonblank": 81
+    },
+    "ProgramQueries": {
+      "file": "eager",
+      "deps": [
+        "FiniteLoadFrame",
+        "ProgramObservations",
+        "TLSMapping"
+      ],
+      "sha256": "8e8187b77f64f3f2438db621641497b0ec0a6b973934749c8b3b4f96046f748e",
+      "physical": 46,
+      "nonblank": 40
+    },
+    "IntervalCoverage": {
+      "file": "eager",
+      "deps": [],
+      "sha256": "720f75dfb2b460db0b4564b4baf1ca4e599d054d0f90f9dfcb281b58b629a77c",
+      "physical": 54,
+      "nonblank": 54
+    },
+    "SectionCoverage": {
+      "file": "eager",
+      "deps": [
+        "DirectSpecification",
+        "IntervalCoverage"
+      ],
+      "sha256": "2438c58b618b13a5fb437b92450db1b04539836b003aa60ab285b635b33c5d0b",
+      "physical": 67,
+      "nonblank": 61
+    },
+    "Hash": {
+      "file": "eager",
+      "deps": [
+        "ElfFoundation"
+      ],
+      "sha256": "701ca1d1a3c62a0d80ceb3f022b47fe27cbdd41b550cebe06f13604177e5486b",
+      "physical": 496,
+      "nonblank": 451
+    },
+    "HashCongruence": {
+      "file": "eager",
+      "deps": [
+        "Hash"
+      ],
+      "sha256": "81a2be801867a24eb8f275a8117f38cf9d6755f39219acbd3290a28ea7215306",
+      "physical": 75,
+      "nonblank": 69
+    },
+    "HashPayload": {
+      "file": "eager",
+      "deps": [
+        "GrowthCString",
+        "SymbolRows"
+      ],
+      "sha256": "30dfbbc92c90eb1c064dbf6963e49f6a7f95a790766cd22a41adfe4368334b22",
+      "physical": 98,
+      "nonblank": 86
+    },
+    "SymbolCells": {
+      "file": "eager",
+      "deps": [
+        "RoleCore"
+      ],
+      "sha256": "6220cd59b02c34622900fba224ec0bd23d80b9d38829f6db1d69b62efb647826",
+      "physical": 62,
+      "nonblank": 52
+    },
+    "SelectedSymbols": {
+      "file": "eager",
+      "deps": [
+        "RoleFacts",
+        "SharedDocument",
+        "SymbolCells"
+      ],
+      "sha256": "7c472f15124336dafc121ba676c87be6ecf4506954e82be23a66662dc5993df1",
+      "physical": 126,
+      "nonblank": 116
+    },
+    "FiniteSelection": {
+      "file": "eager",
+      "deps": [
+        "ElfFoundation"
+      ],
+      "sha256": "0a815532dba708f4e3fddc947212a6d222c581b55ffe9bc056163770d8c203b9",
+      "physical": 30,
+      "nonblank": 27
+    },
+    "SourceCertificates": {
+      "file": "eager",
+      "deps": [
+        "Hash"
+      ],
+      "sha256": "475a213ee93608e89754bbb248b9f048fc88ec621ecfb4f1362060c4c34bf74b",
+      "physical": 97,
+      "nonblank": 84
+    },
+    "SourceHashLaws": {
+      "file": "eager",
+      "deps": [
+        "FiniteSelection",
+        "SourceCertificates"
+      ],
+      "sha256": "460b13e9cca3d95226fc1c0044ec2b2baa4917acb6dfcdd0f4d376d4ded38fe4",
+      "physical": 142,
+      "nonblank": 134
+    },
+    "SelectedHash": {
+      "file": "eager",
+      "deps": [
+        "HashCongruence",
+        "HashPayload",
+        "SelectedSymbols",
+        "SourceHashLaws"
+      ],
+      "sha256": "6e6e0d5e01cfdc2424e758d9719e08b930041abe85394430a4cd3984bf6ba2eb",
+      "physical": 354,
+      "nonblank": 318
+    },
+    "SharedRelativeChain": {
+      "file": "eager",
+      "deps": [
+        "SharedVersionFormat"
+      ],
+      "sha256": "cc5081e08b9211df8f9cd2ca3453eef473a4ac896debe8775f6fe243377bdd4b",
+      "physical": 75,
+      "nonblank": 71
+    },
+    "SelectedVersionDefinitions": {
+      "file": "eager",
+      "deps": [
+        "SelectedHash",
+        "SharedRelativeChain"
+      ],
+      "sha256": "30e1b044eadb8793cfe626d5c385b69c03590df5c1603341757d70c6551e8378",
+      "physical": 217,
+      "nonblank": 201
+    },
+    "DirectBoundary": {
+      "file": "eager",
+      "deps": [
+        "DirectSpecification",
+        "ProgramQueries",
+        "SectionCoverage",
+        "SelectedVersionDefinitions"
+      ],
+      "sha256": "7a96156ca5ca7d247ceac33ed89124995ee252ebc92db5236ab67a2357aa9c91",
+      "physical": 355,
+      "nonblank": 321
+    },
+    "DirectBoundaryEffect": {
+      "file": "eager",
+      "deps": [
+        "DirectBoundary"
+      ],
+      "sha256": "0bb3acab51ce27d9f80354a53d354d88812cb9b33cee820641c1354b4d9811f5",
+      "physical": 479,
+      "nonblank": 452
+    },
+    "JointOperationSpecification": {
+      "file": "eager",
+      "deps": [
+        "DirectBoundaryEffect"
+      ],
+      "sha256": "59e5516409a8210c4e693a66a291212ea6380ad82525029f2e76ce9162e064bc",
+      "physical": 351,
+      "nonblank": 308
+    },
+    "WPSuccess": {
+      "file": "eager",
+      "deps": [],
+      "sha256": "7cef96dfddafc2817039d948a641bf79c3db53da657f7bdab7cab9139db91a0b",
+      "physical": 8,
+      "nonblank": 8
+    },
+    "NeededSourceFacts": {
+      "file": "eager",
+      "deps": [
+        "JointOperationSpecification",
+        "SharedRelativeChain",
+        "WPSuccess"
+      ],
+      "sha256": "5df847c846b7d5859b6ebe8ff6df3c5db2c464ea000ade02652cb4ace67d6676",
+      "physical": 181,
+      "nonblank": 163
+    },
+    "SourceWire": {
+      "file": "eager",
+      "deps": [
+        "DeclarationSupport",
+        "NeededSourceFacts"
+      ],
+      "sha256": "37d99ff4c2de1866bc0c8ba65b00090a5df76e141e0b040752d25fb68331cd20",
+      "physical": 143,
+      "nonblank": 134
+    },
+    "DynamicSourceFacts": {
+      "file": "eager",
+      "deps": [
+        "SourceWire"
+      ],
+      "sha256": "a440fe31a212c2eaaeca28b9439c1687292d139e22c1c39c45a28443b781f2ec",
+      "physical": 52,
+      "nonblank": 49
+    },
+    "SharedEdit": {
+      "file": "eager",
+      "deps": [
+        "DynamicSemanticPlan",
+        "RequestedEffects"
+      ],
+      "sha256": "87371deb510b8831d062fe89313a09dde25014a8409e96d30544821714b577c0",
+      "physical": 26,
+      "nonblank": 20
+    },
+    "NeededPoolDimensions": {
+      "file": "eager",
+      "deps": [
+        "PoolConstruction",
+        "SharedEdit"
+      ],
+      "sha256": "72d95076c43e6384df2de75515ce35325af73ef093bfd672b2bbd23ac9e2f8fa",
+      "physical": 18,
+      "nonblank": 16
+    },
+    "NeededPreparation": {
+      "file": "eager",
+      "deps": [
+        "DynamicSemanticPlan",
+        "DynamicSourceFacts",
+        "NeededPoolDimensions",
+        "NeededSourceFacts",
+        "PoolConstruction",
+        "SharedEdit",
+        "SharedPoolReadback"
+      ],
+      "sha256": "8f135c220735f91dd9b983e33ffe81089abb87dc93d109c984b792aa50bc2884",
+      "physical": 310,
+      "nonblank": 285
+    },
+    "SharedAllocation": {
+      "file": "eager",
+      "deps": [
+        "DirectSpecification",
+        "NeededPreparation"
+      ],
+      "sha256": "b87b1bfb37fd00d20a971da2d3fe4bcd155dc5939bf37926f1d544b86994fe6e",
+      "physical": 98,
+      "nonblank": 87
+    },
+    "SharedRealization": {
+      "file": "eager",
+      "deps": [
+        "DeclarationModes",
+        "SharedAllocation"
+      ],
+      "sha256": "eb0e113d2f2df677ffc5acb388c5096dc318d105ac59ab2d772d488052809227",
+      "physical": 178,
+      "nonblank": 157
+    },
+    "DynamicPrefixTransport": {
+      "file": "eager",
+      "deps": [
+        "DynamicSemanticRealization",
+        "SharedRealization",
+        "SourceWire"
+      ],
+      "sha256": "0aa843afbdfda3d20e352632ab4289e1a73531bc9333ee6f27547efcf9b1326d",
+      "physical": 108,
+      "nonblank": 107
+    },
+    "CommonSchedule": {
+      "file": "eager",
+      "deps": [
+        "Field"
+      ],
+      "sha256": "1e4490d8e0afc4abe6d6264bf64b0cfaaf36bddfddaafd752ba4e00b322cc287",
+      "physical": 77,
+      "nonblank": 67
+    },
+    "Eager": {
+      "file": "eager",
+      "deps": [
+        "CommonSchedule"
+      ],
+      "sha256": "26fa70f54c2629c0e868d483313df8b4f6877015e7e004049f3bd91df8d7965d",
+      "physical": 87,
+      "nonblank": 76
+    },
+    "BufferBoundary": {
+      "file": "eager",
+      "deps": [
+        "Eager",
+        "GrowthRead"
+      ],
+      "sha256": "b2a4c2350c3b1afb0f7592a83a80893e4cfcc77c36eb2bbd462d291741a0f854",
+      "physical": 32,
+      "nonblank": 32
+    },
+    "RowAgreement": {
+      "file": "eager",
+      "deps": [
+        "CommonSchedule"
+      ],
+      "sha256": "86ee33e41f9521bc5f5c8990222064d6d27c7289af04b2007b892226e6c7b084",
+      "physical": 108,
+      "nonblank": 100
+    },
+    "SharedDemandAgreement": {
+      "file": "eager",
+      "deps": [
+        "RowAgreement"
+      ],
+      "sha256": "606fce1cab720c43eead458325a3fa6a7b3d1d317f4266fc3a70c8fcc694edc4",
+      "physical": 48,
+      "nonblank": 42
+    },
+    "SourceByteFrame": {
+      "file": "eager",
+      "deps": [
+        "GrowthRead",
+        "RowAgreement"
+      ],
+      "sha256": "340e90bf21b9ff8cb90fd44929fd1e0527c49a536e4b801e1a8cc2642e5f1e34",
+      "physical": 43,
+      "nonblank": 37
+    },
+    "SharedObserverRequirements": {
+      "file": "eager",
+      "deps": [
+        "BufferBoundary",
+        "SharedRealization",
+        "SourceByteFrame"
+      ],
+      "sha256": "72347978eb674e7396b052cd1d72b77f7fb1f3767eff0eb42360568868c1b6e5",
+      "physical": 52,
+      "nonblank": 45
+    },
+    "SharedWire": {
+      "file": "eager",
+      "deps": [
+        "BufferBoundary",
+        "SharedDemandAgreement",
+        "SharedObserverRequirements"
+      ],
+      "sha256": "ef6414276380f577b3b121ae99a4137c8ff71da802b7841bd97398200752bf6f",
+      "physical": 32,
+      "nonblank": 27
+    },
+    "SharedNoteGrammar": {
+      "file": "eager",
+      "deps": [],
+      "sha256": "30320f57fb33e29dc65c77998bf9a71c68d4edbfd3cdeaef884cbbf4cc89526d",
+      "physical": 50,
+      "nonblank": 43
+    },
+    "SharedCacheProfile": {
+      "file": "eager",
+      "deps": [
+        "SharedDynamicFormat",
+        "SharedNoteGrammar"
+      ],
+      "sha256": "b418205aa59c458c411ce5c41cd81769e1ac714bdf8737bad41029946b37334d",
+      "physical": 55,
+      "nonblank": 47
+    },
+    "SourceFootprints": {
+      "file": "eager",
+      "deps": [
+        "JointOperationSpecification",
+        "SharedCacheProfile",
+        "SharedWire"
+      ],
+      "sha256": "c14a30c3c145cbd2ee25857c9e52321ac7ae1639dcd05c3da5b0cf8cbb78a3d1",
+      "physical": 122,
+      "nonblank": 121
+    },
+    "RootReadbackLaws": {
+      "file": "eager",
+      "deps": [
+        "SharedRealization",
+        "SharedWire",
+        "SourceFootprints",
+        "SourceWire"
+      ],
+      "sha256": "2573e94cb714eecfd3898f860e1aeb106e4dda86c82d8099c681d81afdcf680b",
+      "physical": 330,
+      "nonblank": 304
+    },
+    "TrailingPathRemoval": {
+      "file": "eager",
+      "deps": [
+        "ColumnFrame",
+        "DynamicPrefixTransport",
+        "DynamicSourceFacts",
+        "RootReadbackLaws"
+      ],
+      "sha256": "c05dc0a463fb4afc4e9ceeacd6558a1c3a6b11b906865b03f92b279c1f9ffc7f",
+      "physical": 135,
+      "nonblank": 124
+    },
+    "StrippedRemovalSource": {
+      "file": "eager",
+      "deps": [
+        "TrailingPathRemoval"
+      ],
+      "sha256": "47c2e0049d131845cfe594699f842824d58bde7f2769decf25b36a2e26ceaed3",
+      "physical": 48,
+      "nonblank": 40
+    },
+    "TrailingReactivation": {
+      "file": "eager",
+      "deps": [
+        "SharedPoolReadback",
+        "StrippedRemovalSource"
+      ],
+      "sha256": "042ebb82482a409f8c0ccb04ea769c7d480ccc87e762c11b1fd21b2fe2d5fdb1",
+      "physical": 72,
+      "nonblank": 67
+    },
+    "DirectSlot": {
+      "file": "eager",
+      "deps": [
+        "RuntimeGOT",
+        "TrailingReactivation"
+      ],
+      "sha256": "57becc535973fb0087bf32b3bf7d19732504da4a756701bda73f31f0e33d087e",
+      "physical": 34,
+      "nonblank": 30
+    },
+    "SourceProgramReadback": {
+      "file": "eager",
+      "deps": [
+        "DirectBoundary"
+      ],
+      "sha256": "948ccf93fac9a9f5f1663d2656e157cd5c85fb65372f96ba37a0532dd10937ba",
+      "physical": 22,
+      "nonblank": 22
+    },
+    "DirectSlotWire": {
+      "file": "eager",
+      "deps": [
+        "DirectSlot",
+        "SourceProgramReadback"
+      ],
+      "sha256": "f8e5c82c2f8378697f304c6fb5414194fe2b21c01ac3ecb256b3b02d805d9814",
+      "physical": 82,
+      "nonblank": 76
+    },
+    "DirectSlotPrefix": {
+      "file": "eager",
+      "deps": [
+        "DirectSlotWire"
+      ],
+      "sha256": "beec64f4e14bc5b05951b0cb0accdf3b674acab2ea0b3aa41663dff1f92db040",
+      "physical": 78,
+      "nonblank": 74
+    },
+    "RuntimeEntryMeaning": {
+      "file": "eager",
+      "deps": [
+        "SourceProgramReadback",
+        "SourceWire"
+      ],
+      "sha256": "c7b1727d2e163a0bb0f40bfc8c81daf0798044e0ad5cd43423d9a39e8cf87b7f",
+      "physical": 24,
+      "nonblank": 21
+    },
+    "DirectSlotMeaning": {
+      "file": "eager",
+      "deps": [
+        "DirectSlotPrefix",
+        "RuntimeEntryMeaning"
+      ],
+      "sha256": "24d6fd416f0390e9970f917c09b0e45ff5d7d26313911e5df4f2fe1900d5d715",
+      "physical": 34,
+      "nonblank": 32
+    },
+    "AssociatedResolveTransport": {
+      "file": "eager",
+      "deps": [
+        "AssociatedDynamic",
+        "RoleFacts"
+      ],
+      "sha256": "27c3d1d69e834c32c308783c5eb207999b80a6a33a05f41d1b8dead7518cf2d6",
+      "physical": 52,
+      "nonblank": 51
+    },
+    "SectionTableFrame": {
+      "file": "eager",
+      "deps": [
+        "ColumnFrame",
+        "SourceWire"
+      ],
+      "sha256": "ae1a21b9e0bacc8b9504023f13913c35a9dfab5f4fef10583bfa171a586fd033",
+      "physical": 65,
+      "nonblank": 62
+    },
+    "DynamicView": {
+      "file": "eager",
+      "deps": [
+        "AssociatedDynamic",
+        "DirectBoundary"
+      ],
+      "sha256": "b0b0ec1f76c7b4ff6479570625de52392cdb589a272c8b26e0a5c9b5a0c3a224",
+      "physical": 91,
+      "nonblank": 81
+    },
+    "CapturedDynamicView": {
+      "file": "eager",
+      "deps": [
+        "DynamicView",
+        "SourceWire"
+      ],
+      "sha256": "d8f5d1412b1b7fd5493e3694c3fe9ed78ed41a46165e0da17c07a08334aa3fe9",
+      "physical": 113,
+      "nonblank": 107
+    },
+    "PathStorage": {
+      "file": "eager",
+      "deps": [
+        "DynamicView",
+        "SharedEdit"
+      ],
+      "sha256": "8954c4b05505f3a996a08e58bf90f7a88ce77726e475bad151c27dc72a509261",
+      "physical": 123,
+      "nonblank": 123
+    },
+    "PoolUseOrigins": {
+      "file": "eager",
+      "deps": [
+        "PathStorage"
+      ],
+      "sha256": "2a7feb819a5311e84fd45f3841072064c70983718d41343abc986effc5d2c41d",
+      "physical": 188,
+      "nonblank": 188
+    },
+    "PathSemanticPool": {
+      "file": "eager",
+      "deps": [
+        "DynamicSourceFacts",
+        "PoolConstruction",
+        "PoolPrefixTransport",
+        "PoolUseOrigins"
+      ],
+      "sha256": "93c7a7aa37007692901ba6bc080a043de33d1170599d280ffeb904f5c6fe2d37",
+      "physical": 91,
+      "nonblank": 83
+    },
+    "PathPreparation": {
+      "file": "eager",
+      "deps": [
+        "CapturedDynamicView",
+        "DynamicSemanticPlan",
+        "PathSemanticPool"
+      ],
+      "sha256": "b8e4a2717daf9b512dd5c7bf408928201015e959faee75fc31f41ae2a4a52272",
+      "physical": 317,
+      "nonblank": 300
+    },
+    "PoolPlacement": {
+      "file": "eager",
+      "deps": [
+        "SharedWire"
+      ],
+      "sha256": "9d873a6c3a7852126a635502d4f0bef797f076a65bce87154b76e99aa687465b",
+      "physical": 23,
+      "nonblank": 20
+    },
+    "DirectMetadata": {
+      "file": "eager",
+      "deps": [
+        "BufferBoundary",
+        "DirectBoundary",
+        "DynamicView",
+        "PathPreparation",
+        "PoolPlacement",
+        "SharedCacheProfile",
+        "SharedWire"
+      ],
+      "sha256": "c0d8bb8b0f894b8e6c536c39856ca22eeb06fe5dbf09059a4ad76eca46142338",
+      "physical": 128,
+      "nonblank": 120
+    },
+    "OwnedSectionLaws": {
+      "file": "eager",
+      "deps": [
+        "OwnerCatalogue"
+      ],
+      "sha256": "8b9d935ff07ea37dcf4e3fe78676d04d082f21ce8d692f55875cda4624e61162",
+      "physical": 62,
+      "nonblank": 57
+    },
+    "OwnedSectionSource": {
+      "file": "eager",
+      "deps": [
+        "DirectMetadata",
+        "OwnedSectionLaws",
+        "SourceFootprints",
+        "SourceWire",
+        "WPSuccess"
+      ],
+      "sha256": "b74de22526426d52e178445ff45ef10e2880f263276857ffa4a27a5a4f31029f",
+      "physical": 189,
+      "nonblank": 178
+    },
+    "SourceAssociated": {
+      "file": "eager",
+      "deps": [
+        "OwnedSectionSource"
+      ],
+      "sha256": "31d7005a74c5ed7de286fa2531462e8bb5c2d3d301f71ad58a4601025ae168ec",
+      "physical": 56,
+      "nonblank": 54
+    },
+    "DirectSlotSection": {
+      "file": "eager",
+      "deps": [
+        "AssociatedResolveTransport",
+        "DirectSlotWire",
+        "SectionTableFrame",
+        "SourceAssociated"
+      ],
+      "sha256": "9e16b9bf9e19d222dd4bf60e46ed14e390133ffe668142bff6fd03bf8f3dd2ed",
+      "physical": 75,
+      "nonblank": 71
+    },
+    "CongruentPlacement": {
+      "file": "eager",
+      "deps": [],
+      "sha256": "025a22a0fdb6817c29ec67066a1d733d7e0c4ffbd9eca1106ecebbf7b3f95018",
+      "physical": 45,
+      "nonblank": 39
+    },
+    "AlignedBacking": {
+      "file": "eager",
+      "deps": [
+        "CongruentPlacement"
+      ],
+      "sha256": "eea94ebec905dd5d9e79a7f7b378aa41b3a253d0e8a75a021ff97c32455c29e9",
+      "physical": 48,
+      "nonblank": 45
+    },
+    "FixedRootRemoval": {
+      "file": "eager",
+      "deps": [
+        "BufferBoundary",
+        "DirectBoundary"
+      ],
+      "sha256": "439170a655a9a7cf5eca5fc64526c76223da3be1754d7738e28d9a86bf9b3add",
+      "physical": 46,
+      "nonblank": 38
+    },
+    "PathWindowEdit": {
+      "file": "eager",
+      "deps": [
+        "FixedRootRemoval",
+        "SharedWire"
+      ],
+      "sha256": "6e9345fd558cc83c899e143a02430f3a2f03437a88d5c03c90bc66e41fb3ad5f",
+      "physical": 149,
+      "nonblank": 139
+    },
+    "GapInsertion": {
+      "file": "eager",
+      "deps": [
+        "AlignedBacking",
+        "PathPreparation",
+        "PathWindowEdit",
+        "SharedRealization"
+      ],
+      "sha256": "93c7c90c7fb414eb318f1119e220440142e7e572617c67879d2f885ce648213b",
+      "physical": 164,
+      "nonblank": 152
+    },
+    "InteriorSupport": {
+      "file": "eager",
+      "deps": [
+        "GapInsertion"
+      ],
+      "sha256": "b8fc146de422af4449ae589086612c779f6b3090fb60d6d79b8a270833b05799",
+      "physical": 75,
+      "nonblank": 68
+    },
+    "DynamicEntryLaws": {
+      "file": "eager",
+      "deps": [
+        "SharedDocument"
+      ],
+      "sha256": "b06265f48450d482420b861ee9142e89fff6e94ed40e3c24f93cce6e70a2c174",
+      "physical": 81,
+      "nonblank": 76
+    },
+    "FamilySelectionLaws": {
+      "file": "eager",
+      "deps": [
+        "OwnerCatalogue",
+        "WPSuccess"
+      ],
+      "sha256": "a1748b8c67ae2c602907a410e4ba20d41380edeac1df49b09bf702448d596cb5",
+      "physical": 81,
+      "nonblank": 75
+    },
+    "NeededSourceSelection": {
+      "file": "eager",
+      "deps": [
+        "FamilySelectionLaws",
+        "NeededPreparation"
+      ],
+      "sha256": "bdb12ddd12282dc528290fe726948181397da4bf3fadb1187fb8d0df502fab1e",
+      "physical": 69,
+      "nonblank": 61
+    },
+    "SourceConditions": {
+      "file": "eager",
+      "deps": [
+        "SourceFootprints"
+      ],
+      "sha256": "ff754bf6081f21d07359d08dea7bc5fef8d3c90ed4c8102edec43872c28cc40d",
+      "physical": 69,
+      "nonblank": 59
+    },
+    "NeededApplicability": {
+      "file": "eager",
+      "deps": [
+        "DirectMetadata",
+        "SourceConditions"
+      ],
+      "sha256": "f941fbd6279d013f5e5caad9f693ca343752ee949f04029e0f0cea7139d87e08",
+      "physical": 91,
+      "nonblank": 80
+    },
+    "DirectOperation": {
+      "file": "eager",
+      "deps": [
+        "CapturedDynamicView",
+        "DirectMetadata",
+        "JointOperationSpecification",
+        "NeededApplicability",
+        "PathStorage"
+      ],
+      "sha256": "ae922e6cf8b9b5842e0a392b394008a55df4328e36f7273e543f8834813a3477",
+      "physical": 143,
+      "nonblank": 135
+    },
+    "UsefulExistingPath": {
+      "file": "eager",
+      "deps": [
+        "DirectOperation",
+        "SourceConditions"
+      ],
+      "sha256": "fcc43506a950c0f78e49aceeac30df48f71889041989aae3cdb87c4134025247",
+      "physical": 117,
+      "nonblank": 107
+    },
+    "PathDynamicLaws": {
+      "file": "eager",
+      "deps": [
+        "DynamicEntryLaws",
+        "DynamicPrefixTransport",
+        "NeededSourceSelection",
+        "PathPreparation",
+        "SharedRealization",
+        "UsefulExistingPath"
+      ],
+      "sha256": "e195879c29abd78143e3e0a98cb90c56ff1c45ff8b25386f5197531cb73c6dc6",
+      "physical": 276,
+      "nonblank": 267
+    },
+    "GapInsertionSuccess": {
+      "file": "eager",
+      "deps": [
+        "GapInsertion",
+        "InteriorSupport",
+        "PathDynamicLaws",
+        "RootReadbackLaws",
+        "TLSMapping"
+      ],
+      "sha256": "2f08029289d8e5fffa68a69efc451716bf23439fb750e6351e54dc76e9ce5b15",
+      "physical": 459,
+      "nonblank": 437
+    },
+    "ProgramTableMeaning": {
+      "file": "eager",
+      "deps": [
+        "RoleFacts",
+        "WPSuccess"
+      ],
+      "sha256": "ac7495e0261d3712eb417cb33e46b7c823a71873514bbd97329213c15aa32489",
+      "physical": 67,
+      "nonblank": 60
+    },
+    "GapHeaderReadback": {
+      "file": "eager",
+      "deps": [
+        "GapInsertionSuccess",
+        "ProgramTableMeaning",
+        "SourceProgramReadback"
+      ],
+      "sha256": "a81267f007416c9466d28b72188458e875ef8f292b979bd2ee56391852ad6df8",
+      "physical": 151,
+      "nonblank": 143
+    },
+    "RuntimeTrailingRemoval": {
+      "file": "eager",
+      "deps": [
+        "ColumnFrame",
+        "ProgramTableMeaning",
+        "SharedDynamicFormat"
+      ],
+      "sha256": "3959a9d0abf14b51df00e2aed4f21f77bad6e6f7cc0794d868bf4e019967c85f",
+      "physical": 79,
+      "nonblank": 69
+    },
+    "RuntimeRemovalProof": {
+      "file": "eager",
+      "deps": [
+        "RoleFacts",
+        "RuntimeTrailingRemoval",
+        "SharedLoadGeometry"
+      ],
+      "sha256": "5844ba4468ea7513f998a03e65bbdd7f378de6eaa63bc3f2aa83295c11c20fba",
+      "physical": 327,
+      "nonblank": 309
+    },
+    "DirectSlotEffect": {
+      "file": "eager",
+      "deps": [
+        "DirectSlotMeaning",
+        "DirectSlotSection",
+        "GapHeaderReadback",
+        "RuntimeRemovalProof"
+      ],
+      "sha256": "bf756687c0891c70dbdf5bef4be453d2058cf3d80254810bf99c69567dbd3a73",
+      "physical": 66,
+      "nonblank": 64
+    },
+    "GNURoleQuery": {
+      "file": "eager",
+      "deps": [
+        "SelectedHash"
+      ],
+      "sha256": "b92831267ec72047a545e6a946ab20728c91eb612cd0df27403ad42fe371af81",
+      "physical": 105,
+      "nonblank": 93
+    },
+    "AfterHeaderPage": {
+      "file": "eager",
+      "deps": [
+        "CongruentPlacement"
+      ],
+      "sha256": "697235807c251119caf421e2d7f37dd364e2ab3bdaec1d39cd4809d7509c173f",
+      "physical": 42,
+      "nonblank": 35
+    },
+    "GlibcPHTObserver": {
+      "file": "eager",
+      "deps": [
+        "SharedDocument"
+      ],
+      "sha256": "b69f6abe992282e40605dadf4c0f77fa419e5ef16f9d5f5bba7e40bd9b16c3d9",
+      "physical": 76,
+      "nonblank": 63
+    },
+    "SeparatedBacking": {
+      "file": "eager",
+      "deps": [
+        "GrowthRead"
+      ],
+      "sha256": "6395b34776ddef779733575658c95095fd6381a23af9f028d8fd8bb853e7983f",
+      "physical": 44,
+      "nonblank": 36
+    },
+    "IsolatedLoad": {
+      "file": "eager",
+      "deps": [
+        "BufferBoundary",
+        "SeparatedBacking",
+        "SharedWire"
+      ],
+      "sha256": "7a6a2453e50c28fdc0a5c6c379d1f239c0ca9952c1114f40d7494879665ac9c8",
+      "physical": 64,
+      "nonblank": 52
+    },
+    "BackingPlan": {
+      "file": "eager",
+      "deps": [
+        "IsolatedLoad",
+        "SharedLoadGeometry"
+      ],
+      "sha256": "2f53a8bcf62cb1c0d2c4f538db9210df693ffccd9b820e9ddedc3c4150217854",
+      "physical": 71,
+      "nonblank": 63
+    },
+    "PreparedRemoval": {
+      "file": "eager",
+      "deps": [
+        "BackingPlan",
+        "FixedRootRemoval"
+      ],
+      "sha256": "73c67ee8c59f5b3264132278fa3d0e291f126ccc2f68541b0f4f1b48d7c94bea",
+      "physical": 30,
+      "nonblank": 26
+    },
+    "ScopedBackingRemoval": {
+      "file": "eager",
+      "deps": [
+        "AfterHeaderPage",
+        "GlibcPHTObserver",
+        "PreparedRemoval"
+      ],
+      "sha256": "b749ef489f4a903bbde0ff5766ec3e369cd704215a4addd3fc8b5725d17ef635",
+      "physical": 51,
+      "nonblank": 47
+    },
+    "ObservedRemoval": {
+      "file": "eager",
+      "deps": [
+        "FixedRootRemoval",
+        "ScopedBackingRemoval"
+      ],
+      "sha256": "1e6df66bf2ae693cde744e203cf3a4e40418d487caaac2f3d2f51f67077cc66b",
+      "physical": 76,
+      "nonblank": 69
+    },
+    "InsertionViews": {
+      "file": "eager",
+      "deps": [
+        "ObservedRemoval"
+      ],
+      "sha256": "d5cf10b7b9c91e697ceeb6e25c10b87d7241e323436b5a813075605f198157f9",
+      "physical": 52,
+      "nonblank": 45
+    },
+    "InsertionContext": {
+      "file": "eager",
+      "deps": [
+        "InsertionViews",
+        "PathWindowEdit"
+      ],
+      "sha256": "4ed881d444d91448001702f15223240e8820e1c6ae35f6c6650339b394bada98",
+      "physical": 80,
+      "nonblank": 74
+    },
+    "InsertionInverse": {
+      "file": "eager",
+      "deps": [
+        "DirectSpecification"
+      ],
+      "sha256": "d4183c0c7be2b58ba6bfaa0d9f812c7a0249fb42f58d75cd547bb6a560b18e92",
+      "physical": 21,
+      "nonblank": 18
+    },
+    "CheckedGapInsertion": {
+      "file": "eager",
+      "deps": [
+        "GNURoleQuery",
+        "GapInsertion",
+        "InsertionContext",
+        "InsertionInverse"
+      ],
+      "sha256": "54c71fe1078d64fe2eb91513cea496d767e01e4a7c1f2c94c252fe06ca21f849",
+      "physical": 126,
+      "nonblank": 109
+    },
+    "PathOrderMeaning": {
+      "file": "eager",
+      "deps": [
+        "DirectSpecification"
+      ],
+      "sha256": "4d0d542e1e8ec5677192bb6be13957abc2df10c2af5f2f8dbd5ca0e334cd1ac5",
+      "physical": 51,
+      "nonblank": 42
+    },
+    "PathOrderProjection": {
+      "file": "eager",
+      "deps": [
+        "CheckedGapInsertion",
+        "PathOrderMeaning"
+      ],
+      "sha256": "9575c5b85080b22da595859e7957abc1c76f40404157f5cab80ea25d311c86d0",
+      "physical": 15,
+      "nonblank": 12
+    },
+    "PoolSlot": {
+      "file": "eager",
+      "deps": [
+        "DirectSlotWire"
+      ],
+      "sha256": "e150452463cea64986134932dda0e371f0928a5d27034d18bacdfd23cbf7f586",
+      "physical": 85,
+      "nonblank": 72
+    },
+    "PoolSlotDomain": {
+      "file": "eager",
+      "deps": [
+        "PoolConstruction",
+        "PoolSlot"
+      ],
+      "sha256": "531b6d84fd1f6c8605bde9a1565487b194a7e6608fe1e87eb126de9eddc866f2",
+      "physical": 52,
+      "nonblank": 48
+    },
+    "PoolSlotEffect": {
+      "file": "eager",
+      "deps": [
+        "DirectSlotEffect",
+        "PathOrderProjection",
+        "PoolSlotDomain"
+      ],
+      "sha256": "16aced63cdd20d81d797d3a1dfad46585c458ee2a6e0980371d8f83214e0e493",
+      "physical": 53,
+      "nonblank": 49
+    },
+    "RuntimePoolText": {
+      "file": "eager",
+      "deps": [
+        "PoolPrefixTransport",
+        "RuntimeRemovalProof"
+      ],
+      "sha256": "f5e1bebcfcd828ab2e208468ae98dee8d985680e7f27cdf8299659b63ed78ade",
+      "physical": 73,
+      "nonblank": 66
+    },
+    "RuntimePoolPreservation": {
+      "file": "eager",
+      "deps": [
+        "RuntimePoolText"
+      ],
+      "sha256": "03f3959466fa42545d618f8bd5e27b724de6aca5450c52409986474f44ede6e3",
+      "physical": 115,
+      "nonblank": 112
+    },
+    "RuntimeSlot": {
+      "file": "eager",
+      "deps": [
+        "RuntimePoolPreservation"
+      ],
+      "sha256": "f3dfd7307473f5e052280b7cc491ac1bd0fce0d1a6ab472f1a51f4d200675bc4",
+      "physical": 111,
+      "nonblank": 108
+    },
+    "SingleSourceNewText": {
+      "file": "eager",
+      "deps": [
+        "RuntimeSlot"
+      ],
+      "sha256": "142d392b39bb2f36d51889e8f91ca67d2c8d06b931c63b93bd7d034bf6a26da7",
+      "physical": 167,
+      "nonblank": 155
+    },
+    "RunpathChoice": {
+      "file": "eager",
+      "deps": [
+        "PoolSlotEffect",
+        "SingleSourceNewText"
+      ],
+      "sha256": "0e1fd3c181b8d0959192a0541d3dcd35635733e510356ef41cd457efceea6839",
+      "physical": 122,
+      "nonblank": 106
+    },
+    "SingleSourceFrame": {
+      "file": "eager",
+      "deps": [
+        "SingleSourceNewText"
+      ],
+      "sha256": "b13f5e6e179ada71746bfc2478084bca63cc71ec210a016e57d8ab75cc7db06a",
+      "physical": 17,
+      "nonblank": 16
+    },
+    "RuntimeSymbolBindings": {
+      "file": "eager",
+      "deps": [
+        "RunpathChoice",
+        "SingleSourceFrame"
+      ],
+      "sha256": "d924842c4b3cda0b78f3debef144fac1fb9484b0dc5ce6b0b918a94d9df1f589",
+      "physical": 57,
+      "nonblank": 49
+    },
+    "RuntimeSymbolBranches": {
+      "file": "eager",
+      "deps": [
+        "RuntimeSymbolBindings"
+      ],
+      "sha256": "ae139fd3f08e0e867a7b907f546f73e09bef94ad6a90b27e8f6e565dcf98d466",
+      "physical": 58,
+      "nonblank": 54
+    },
+    "RelocationFrame": {
+      "file": "eager",
+      "deps": [
+        "RuntimeSymbolBranches",
+        "TypedRuntimeRoles"
+      ],
+      "sha256": "d7fae06b36482130adb11353ecbc292114942efcc33e091bfb8c8fc452c93e4f",
+      "physical": 211,
+      "nonblank": 201
+    },
+    "SectionSymbolNames": {
+      "file": "eager",
+      "deps": [
+        "SectionTableFrame",
+        "SymbolCells"
+      ],
+      "sha256": "18afebb8555bd720a90de345cf09432f5ba9cfc6856d264e81b16cf1506d1999",
+      "physical": 111,
+      "nonblank": 100
+    },
+    "RuntimeSymbolSelection": {
+      "file": "eager",
+      "deps": [
+        "RuntimeSymbolBindings",
+        "SectionSymbolNames"
+      ],
+      "sha256": "c5771f114d77d00463355ae0b6b9eb30460584ba1db318947f4399990e1ce4d4",
+      "physical": 79,
+      "nonblank": 67
+    },
+    "SelectedCellTextRetention": {
+      "file": "eager",
+      "deps": [
+        "RuntimePoolText",
+        "SymbolCells"
+      ],
+      "sha256": "dd9c3e82dff5a50257f5a4d46d24a36b36e1d674073033dff5a99a6c88363f7c",
+      "physical": 62,
+      "nonblank": 61
+    },
+    "SymbolDataFrame": {
+      "file": "eager",
+      "deps": [
+        "SelectedCellTextRetention"
+      ],
+      "sha256": "fec657ec96cabf3aa36326168395a1953da68cb81bb6fc03aab48c79baa0d12d",
+      "physical": 55,
+      "nonblank": 53
+    },
+    "SymbolDataClear": {
+      "file": "eager",
+      "deps": [
+        "SymbolDataFrame"
+      ],
+      "sha256": "66745941b799c993f68a3df059903e5fca23a5acb63e87dfa353c6e1e051b148",
+      "physical": 39,
+      "nonblank": 37
+    },
+    "SymbolChoiceSource": {
+      "file": "eager",
+      "deps": [
+        "RuntimeSymbolSelection",
+        "SymbolDataClear"
+      ],
+      "sha256": "336ec082d5ffaa979e50eff76f4e6b2b66106e954befa54741b780aae4df0d2d",
+      "physical": 83,
+      "nonblank": 72
+    },
+    "EagerVersionCells": {
+      "file": "eager",
+      "deps": [
+        "EagerVersym",
+        "RelocationFrame",
+        "SymbolChoiceSource"
+      ],
+      "sha256": "cf0f823d7a2b32dbb82220db4c20e72727919d2d195aea2d9621b24736222d7b",
+      "physical": 83,
+      "nonblank": 78
+    },
+    "EagerVersionRetention": {
+      "file": "eager",
+      "deps": [
+        "EagerVersionCells"
+      ],
+      "sha256": "2b5823cd879ba0dd87f24f23db04197e6d4eea8cd00591fe4dd642fdad8f4b9f",
+      "physical": 43,
+      "nonblank": 40
+    },
+    "RelocationQueryPolicy": {
+      "file": "eager",
+      "deps": [
+        "TypedRuntimeRoles"
+      ],
+      "sha256": "2c5fe6f3fbab47830ce1346b96b522cce94d52047d56a44353261e5de086c866",
+      "physical": 16,
+      "nonblank": 15
+    },
+    "SymbolChoiceStages": {
+      "file": "eager",
+      "deps": [
+        "RuntimeSymbolBranches",
+        "SymbolChoiceSource"
+      ],
+      "sha256": "09c5dadba9ebf0c151240e532863cc0e7d3d46b76221f5142b74d99255fb5695",
+      "physical": 107,
+      "nonblank": 95
+    },
+    "RelocationNames": {
+      "file": "eager",
+      "deps": [
+        "RelocationQueryPolicy",
+        "SymbolChoiceStages"
+      ],
+      "sha256": "08726c41bad25d6bd29c37b022215ea90daaaf7d001314fe3adfd832711e029f",
+      "physical": 136,
+      "nonblank": 118
+    },
+    "RelocationPlan": {
+      "file": "eager",
+      "deps": [
+        "RelocationNames"
+      ],
+      "sha256": "76196cbc64c601538f70ce6b33da990f93c705d7a51e13d1f6f78658d83616ad",
+      "physical": 42,
+      "nonblank": 37
+    },
+    "RelocationCaptureFrame": {
+      "file": "eager",
+      "deps": [
+        "RelocationFrame",
+        "RelocationPlan"
+      ],
+      "sha256": "4ebbd07f28b4284475168cfc8c07d5d6cc909dc94b8b4f1fe7fd188681b5322f",
+      "physical": 78,
+      "nonblank": 74
+    },
+    "EagerVersionInputs": {
+      "file": "eager",
+      "deps": [
+        "EagerVersionRetention",
+        "RelocationCaptureFrame"
+      ],
+      "sha256": "329dda368bad61eecbf37830f7fa8099ecfe7ce18cfc9480c45ce8f9952125a4",
+      "physical": 32,
+      "nonblank": 29
+    },
+    "RelocationChoice": {
+      "file": "eager",
+      "deps": [
+        "RelocationPlan"
+      ],
+      "sha256": "7209b12eda1c4f29afcfa4aec70cddfb29ff11041c0e43eba8c84e2c36a4e957",
+      "physical": 55,
+      "nonblank": 51
+    },
+    "RelocationUseful": {
+      "file": "eager",
+      "deps": [
+        "RelocationChoice"
+      ],
+      "sha256": "d3e5ad3dbfcde16999b9ba46d70c64f159f4caa15b34c785f11fb75ecc21b8ee",
+      "physical": 68,
+      "nonblank": 62
+    },
+    "RoleGeometryTransport": {
+      "file": "eager",
+      "deps": [
+        "RelocationFrame"
+      ],
+      "sha256": "58b3abb6758a3b431195bf7611a7fc208a25a416483931aaa269f92ba7fb9d48",
+      "physical": 33,
+      "nonblank": 31
+    },
+    "EagerPlanGeometry": {
+      "file": "eager",
+      "deps": [
+        "EagerVersionInputs",
+        "RelocationUseful",
+        "RoleGeometryTransport"
+      ],
+      "sha256": "40d82f7f03baf8c28c4f05d1d94c6c0832176f44c82b92f1be4e946a3545d708",
+      "physical": 45,
+      "nonblank": 42
+    },
+    "RelocationBranchFrame": {
+      "file": "eager",
+      "deps": [
+        "RelocationChoice",
+        "RuntimeSymbolBranches"
+      ],
+      "sha256": "d28d4935a2d590b2577d1719c4b5804a064c6e744598c7632c8b57edfaa0571b",
+      "physical": 67,
+      "nonblank": 65
+    },
+    "RelocationDemandFrame": {
+      "file": "eager",
+      "deps": [
+        "RelocationPlan"
+      ],
+      "sha256": "8ac39d5aa433bca89f7e8c1fcfc326adf0e50b62671d0acf5ecbc6fe0b62acc2",
+      "physical": 72,
+      "nonblank": 69
+    },
+    "RelocationObservationFrame": {
+      "file": "eager",
+      "deps": [
+        "RelocationCaptureFrame",
+        "RelocationDemandFrame"
+      ],
+      "sha256": "53f8d6b8d1f3dcb91c99c253fd437c57b955ebbf8ffc438955fdab2d3c8bbfb2",
+      "physical": 68,
+      "nonblank": 65
+    },
+    "RelocationPlanFrame": {
+      "file": "eager",
+      "deps": [
+        "RelocationObservationFrame"
+      ],
+      "sha256": "41a6c980cf5eb07b5b14d5a81bf3bf3ab1dd4e213315b3e5b14267e760db5131",
+      "physical": 73,
+      "nonblank": 71
+    },
+    "RelocationPoolCoordinates": {
+      "file": "eager",
+      "deps": [
+        "RelocationNames"
+      ],
+      "sha256": "4bc214cbb335a25c1206d2675ee3ea183a8e7db6897d5c1a187c8f9d372572cb",
+      "physical": 46,
+      "nonblank": 43
+    },
+    "RelocationChoiceEffect": {
+      "file": "eager",
+      "deps": [
+        "RelocationBranchFrame",
+        "RelocationPlanFrame",
+        "RelocationPoolCoordinates"
+      ],
+      "sha256": "213aebdfc3251513035ed45ee03930b845444d701cd2379cbd75539cd5281d12",
+      "physical": 43,
+      "nonblank": 39
+    },
+    "RelocationPublic": {
+      "file": "eager",
+      "deps": [
+        "RelocationChoiceEffect",
+        "RelocationUseful"
+      ],
+      "sha256": "241d267273fe6adb254690c9e82d760aa0bb8f394df67e449541694230c9d7e8",
+      "physical": 35,
+      "nonblank": 32
+    },
+    "EagerRunpath": {
+      "file": "eager",
+      "deps": [
+        "EagerPlanGeometry",
+        "RelocationPublic"
+      ],
+      "sha256": "2322222092c3e2444b39a46e380547469a9898e107ea84243dab5d2d7730619e",
+      "physical": 66,
+      "nonblank": 56
+    },
+    "VersionWindowReplay": {
+      "file": "useful-public-insertion/sources/VersionWindowReplay.lean",
+      "deps": [
+        "DirectBoundary",
+        "SharedPoolReadback"
+      ],
+      "sha256": "32563a03969ac537066501fc4c5d2d5e93138a2ba9a51d41ab0167caee9b5fe4",
+      "physical": 66,
+      "nonblank": 60
+    },
+    "VersionMeaningReplay": {
+      "file": "useful-public-insertion/sources/VersionMeaningReplay.lean",
+      "deps": [
+        "VersionWindowReplay"
+      ],
+      "sha256": "666aa0e5be4c1f941f372d4667e7c57c4167101736f8163decc3e15a92a3c7b5",
+      "physical": 118,
+      "nonblank": 113
+    },
+    "VersionChainFrame": {
+      "file": "../package-version-requirements/VersionChainFrame.lean",
+      "deps": [
+        "SymbolDataFrame",
+        "VersionMeaningReplay"
+      ],
+      "sha256": "94c5f72acc3ad1722f4f39d0961015f2dfb07f522a5d3b1b0eb38435dee98e11",
+      "physical": 71,
+      "nonblank": 67
+    },
+    "PackageDefinition": {
+      "file": "PackageDefinition.lean",
+      "deps": [
+        "VersionChainFrame"
+      ],
+      "sha256": "495de5fd912654e405c63df044c74d514829595098a4d2f0a43f16c2aff03c8a",
+      "physical": 86,
+      "nonblank": 82
+    },
+    "PackageNeed": {
+      "file": "../package-version-requirements/PackageNeed.lean",
+      "deps": [
+        "VersionChainFrame"
+      ],
+      "sha256": "249b7876cdb527907f2eef53352f4c1ccb71c964d23f1d15f0a63ea820bd2f91",
+      "physical": 106,
+      "nonblank": 101
+    },
+    "PackageVersionElection": {
+      "file": "PackageVersionElection.lean",
+      "deps": [
+        "EagerRunpath",
+        "VersionMeaningReplay"
+      ],
+      "sha256": "7bec82e4ea30fd67318a61a2ab56d424a025b49e28ea04f11835434f5d510a28",
+      "physical": 56,
+      "nonblank": 50
+    },
+    "PackageVersionRead": {
+      "file": "PackageVersionRead.lean",
+      "deps": [
+        "PackageDefinition",
+        "PackageNeed",
+        "PackageVersionElection"
+      ],
+      "sha256": "e9e6787bcdb40e1b98a85c8de16efe1e7a191e99ea1fbe7287ae294f2221aa8d",
+      "physical": 108,
+      "nonblank": 95
+    },
+    "PackageVersionRunpath": {
+      "file": "PackageVersionRunpath.lean",
+      "deps": [
+        "PackageVersionRead"
+      ],
+      "sha256": "166a2d3dca2310146f60208e30c4ec5938c90c8ccf1ee371a82e27bd31a43432",
+      "physical": 80,
+      "nonblank": 72
+    },
+    "QualifyRunpath": {
+      "file": "../package-version-requirements/QualifyRunpath.lean",
+      "deps": [
+        "RelocationUseful"
+      ],
+      "sha256": "021fd534c3de532a385ea9771ff276df4dca7f9bdb767e966f20b362e78f4c33",
+      "physical": 34,
+      "nonblank": 33
+    },
+    "PackageVersionMain": {
+      "file": "../package-version-requirements/PackageVersionMain.lean",
+      "deps": [
+        "PackageVersionRunpath",
+        "QualifyRunpath"
+      ],
+      "sha256": "362dd84afc74371b7f39190b84acdfdcbe5402941368c9c51f3d177102af4217",
+      "physical": 33,
+      "nonblank": 30
+    }
+  }
+}
