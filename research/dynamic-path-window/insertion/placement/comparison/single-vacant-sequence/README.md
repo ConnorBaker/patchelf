@@ -29,3 +29,9 @@ LEAN_PATH="$NEW_OUT:$PARENT/imports" "$LAKE" env lean --run "$PACKET/sources/Pac
 ```
 
 Run the final command from the mathlib project. The comparison proofs live outside the deployed import cone. This is research on the bounded AArch64 profile. Production retirement, full ABI validity, native loader equivalence and whole-port concision remain open. [Parent build and fixture instructions](../adaptive-packaging-runpath/README.md).
+
+### Success and observation equivalence for every input
+
+Subsequent comparison proofs reflect a success of either *actual* public command into its independent source usefulness predicate. Combining those reflections with the source-domain equivalence proves that the old command returns success exactly when the new command returns success, for every input buffer and request. A success of either command also determines the same five-observation tuple on each middle file and each final file: the path/nonpath and declared-symbol interpretation, runtime-selected relocation geometry and rows, ABI name queries, GNU version needs/definitions, and eager version indices. The proof compares each file’s actual byte-rooted reader and uses deterministic source readings to identify retained values. It needs no common physical layout and makes no claim about all failure messages or all output bytes. [Operational equivalence and reader law](comparison/ReflectAppend.lean)
+
+The source-domain bridges take 81 physical Lean lines and this operational/observer comparison adds 181. The exact-error competing implementation adds 116. The timing driver is another 31. These comparison costs are separate from the 245 new public implementation, usefulness and CLI lines. Keeping historical sources and all comparisons enlarges the research collection. The measured 327-line saving applies to the deployed caller’s transitive Lean source cone.

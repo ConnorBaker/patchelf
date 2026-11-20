@@ -12,7 +12,7 @@ env=dict(os.environ, LEAN_PATH=os.pathsep.join([str(out),str(args.imports.resolv
 pins=json.loads((pkg/"verification.json").read_text())
 for directory,names in [
     ("sources",["AppendEager","PackagingAppend","PackagingAppendUseful","PackagingAppendMain"]),
-    ("comparison",["TailAdmission","AppendDomain","SharedAdaptive"])]:
+    ("comparison",["TailAdmission","AppendDomain","ReflectAppend","SharedAdaptive"])]:
     for name in names:
         src=pkg/directory/(name+".lean")
         pin=(pins["new_leaves"] if directory=="sources" else pins["comparison_leaves"])[name]
