@@ -13,6 +13,7 @@ for key in ("fixture","editor","qemu","sysroot"):
     parser.add_argument(key,type=Path)
 parser.add_argument("--short-counts",action="store_true",help="Vary declared DYNSYM and SysV hash extents independently while retaining the JMPREL demand")
 parser.add_argument("--equivalent-versions",action="store_true",help="Give the second requirement the same version hash and name as the first, keeping its distinct index")
+parser.add_argument("--sparse",action="store_true",help="Leave the original mapped bytes at the alternative location")
 args=parser.parse_args()
 sha=lambda data: hashlib.sha256(data).hexdigest()
 def scalar(data,offset):
@@ -52,9 +53,12 @@ with tempfile.TemporaryDirectory() as tmp:
         # Keep aux2's index 58 and its end marker; change only its version identity.
         common[0x55c0:0x55c4]=common[0x55b0:0x55b4]
         common[0x55c8:0x55cc]=common[0x55b8:0x55bc]
-    common[0x55e0:0x55e4]=common[0x55a2:0x55a6]
+    if not args.sparse:
+        common[0x55e0:0x55e4]=common[0x55a2:0x55a6]
     cases={}
     trials=[("disjoint",0x85e0,False,False),("overlap",0x85a2,False,False)]
+    if args.sparse:
+        trials=[("overlap",0x85a2,False,False)]
     if args.short_counts:
         trials=[("full",0x85a2,False,False),("section",0x85a2,True,False),
                 ("hash",0x85a2,False,True),("both",0x85a2,True,True)]
@@ -87,7 +91,7 @@ with tempfile.TemporaryDirectory() as tmp:
             assert target.read_bytes()==b"sentinel"
         else:
             entry["after"]=observe(target)
-            if address==0x85a2:
+            if address==0x85a2 and not args.sparse:
                 alternate=bytearray(target.read_bytes())
                 struct.pack_into("<I",alternate,0x6fd8,0x85e0)
                 witness=work/"separate"
