@@ -131,9 +131,24 @@ def lostMappings (before edited : ElfFile) : Option (Array Bool) :=
         (PoolGrowth.clearProgramTable before old && !PoolGrowth.clearProgramTable edited new))
   if lost.any id then some lost else none
 
+/-- A path edit keeps the runtime's original PLT relocation table. When its
+unique source section moves, transport the pointer by its displacement in
+that section. Program-only tables keep their original virtual address. -/
+def placedAddress (before after : ElfFile) (r : DynEntry) : DynEntry := Id.run do
+  if r.tag != .jmprel then return syncDtAddrEntry after r
+  let addr := r.value.toNat
+  let owners := before.sections.zipIdx.filter fun (s,_) =>
+    s.flags &&& ElfFile.SHF_ALLOC != 0 && s.addr.val ≤ addr && addr < s.addr.val+s.encodedSize &&
+    mapsSection before s
+  let #[(old,i)] := owners | return r
+  let some target := after.sections[i]? | return r
+  if old.addr == target.addr then return r
+  return {r with value := (target.addr.val + (addr-old.addr.val)).toUInt64}
+
 /-- Realize an edit while its source section-to-segment associations are available. -/
 def encodeEditWith (pageSize? : Option Nat) (before edited : ElfFile) : ByteArray :=
   let placed := (PoolGrowth.extend? before edited).getD edited
   encodeWith pageSize? placed (lostMappings before placed)
+    (fun target => syncDtAddrTagsInFile target (placedAddress before target))
 
 end Patchelf.Elf
