@@ -71,7 +71,7 @@ def replaceMultiplePathsBytes (opts : Options) (input : ByteArray) (e : ElfFile)
       if n == i then { tag, value := dest.toUInt64 }
       else if replaceOther && also == some n then { d with value := dest.toUInt64 } else d
     let target := Adapter.applyOpt e e.dynamicIdx (some rows) .dynamic
-    return .bytes (encodePathEditWith opts input e (Adapter.applyOpt target e.dynstrIdx (some pool) .strtab))
+    return .bytes (← (encodePathEditWith opts input e (Adapter.applyOpt target e.dynstrIdx (some pool) .strtab)).mapError fail)
 
 def replaceMultiplePaths (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
     Except CliError RunResult :=

@@ -316,6 +316,11 @@ def pathOpaqueReads (src : ByteArray) (e : ElfFile) : Except String (Array (Byte
       result := result.push (p.write,src.extract p.offset.val (p.offset.val+p.filesz.val))
   return result
 
+/-- This realization uses direct e_shnum encoding, not the extended-count escape. -/
+def pathSectionCount (count : Nat) : Except String UInt16 :=
+  if count < 0xff00 then .ok count.toUInt16
+  else .error "section reservation requires extended numbering"
+
 open Patchelf.Elf in
 /-- Source-backed section reservation for an additional held reader of a
 moved NOTE. Its old coordinates remain authoritative; the placeholder only
@@ -325,6 +330,7 @@ def reservePathTable (pageSize? : Option Nat) (src : ByteArray) (e edited : ElfF
     e.sections.any (fun sec => sec.type == Layout.ShType.SHT_NOTE &&
       sec.offset.val ≤ p.offset.val && p.offset.val+p.filesz.val ≤ sec.offset.val+sec.encodedSize)
   if unknown.isEmpty then throw "no source-bound held NOTE reader"
+  let _ ← pathSectionCount (e.sections.size+unknown.size)
   for (p,_) in unknown do
     unless p.offset.val+p.filesz.val ≤ src.size && p.filesz == p.memsz &&
         p.paddr.val == p.vaddr.val do throw "unbacked held reservation"
@@ -356,8 +362,8 @@ def reservePathTable (pageSize? : Option Nat) (src : ByteArray) (e edited : ElfF
     name := 0, flags := 2, addr := p.vaddr, offset := p.offset, link := 0, info := 0,
     addralign := ⟨1⟩, entsize := ⟨0⟩, content := .raw Layout.ShType.SHT_PROGBITS (by decide)
       (src.extract p.offset.val (p.offset.val+p.filesz.val))}) target.sections
-  unless sections.size < 65536 do throw "too many section reservations"
-  let result := {target with phdrs,sections,header := {target.header with shnum := sections.size.toUInt16}}
+  let count ← pathSectionCount sections.size
+  let result := {target with phdrs,sections,header := {target.header with shnum := count}}
   unless decide result.spliceRegionsDisjoint && decide result.dynStrszCoherent do
     throw "incompatible source reservation geometry"
   return result
@@ -377,37 +383,65 @@ def pathProgramPayloads (src : ByteArray) (e : ElfFile) :
   return values
 
 open Patchelf.Elf in
-/-- Keep an application interval at its original position when the existing
-separate-pool placement can retain it. The ordinary layout remains available
-when neither placement retains the complete interval. -/
+/-- A source NOTE-backed opaque reader needs its own retained file/VA carrier.
+This is a sufficient strip-compatibility policy, not an ELF validity rule. -/
+def pathOpaqueCarrier (sec : Section) (p : ProgramHeader) : Bool :=
+  sec.type != Layout.ShType.SHT_NULL && sec.type != Layout.ShType.SHT_NOBITS &&
+  sec.flags &&& 2 != 0 && sec.offset.val ≤ p.offset.val &&
+  p.offset.val+p.filesz.val ≤ sec.offset.val+sec.encodedSize &&
+  sec.addr.val+p.offset.val == p.vaddr.val+sec.offset.val
+
+open Patchelf.Elf in
+/-- Conservative source-table placement: retain the declared table address,
+permissions and alignment, enlarging only its two extents inside an unchanged LOAD. -/
+def pathOriginalTable (before after : ElfFile) : Bool := Id.run do
+  let #[old] := before.phdrs.filter (·.type == Layout.PhType.PT_PHDR) | return false
+  let n := after.phdrs.size*Layout.phdrSize
+  let expected := {old with filesz := ⟨n⟩,memsz := ⟨n⟩}
+  return after.header.phoff == before.header.phoff &&
+    after.phdrs.filter (·.type == Layout.PhType.PT_PHDR) == #[expected] &&
+    before.phdrs.any (fun q => q.type == Layout.PhType.PT_LOAD && after.phdrs.contains q &&
+      q.offset.val ≤ old.offset.val && old.offset.val+n ≤ q.offset.val+q.filesz.val &&
+      q.vaddr.val ≤ old.vaddr.val && old.vaddr.val+n ≤ q.vaddr.val+q.memsz.val &&
+      q.vaddr.val+old.offset.val == old.vaddr.val+q.offset.val)
+
+open Patchelf.Elf in
+/-- Choose a restored placement retaining original application intervals and enrolled
+program reads; unsupported NOTE-backed opaque carriers decline before publication. -/
 def encodePathEditWith (opts : Options) (input : ByteArray) (before edited : ElfFile)
-    (source : Option ByteArray := none) : ByteArray := Id.run do
+    (source : Option ByteArray := none) : Except String ByteArray := do
   let ordinary := encodeEditWith opts.pageSize before edited source
   let parts := FileTrailer.split input before
   let holes := parts.holes.filter (FileTrailer.hasData input)
-  if holes.isEmpty then return ordinary
-  let .ok payloads := pathProgramPayloads input before | return ordinary
-  let keeps := fun (out : ByteArray) (held : Option (Array (ByteArray × ByteArray))) =>
+  let carriers := before.phdrs.filter fun p => pathOpaqueProgram p &&
+    before.sections.any (fun sec => sec.type == Layout.ShType.SHT_NOTE && pathOpaqueCarrier sec p)
+  if holes.isEmpty && carriers.isEmpty then return ordinary
+  let payloads ← match pathProgramPayloads input before with
+    | .ok views => pure views
+    | .error err => if carriers.isEmpty then return ordinary else throw err
+  let held ← pathOpaqueReads input before
+  let keeps := fun (out : ByteArray) =>
     (FileTrailer.restore input before parts out).toOption.any fun retained =>
       (holes.all fun r => r.stop ≤ retained.size &&
         input.extract r.start r.stop == retained.extract r.start r.stop) &&
       (parse retained).toOption.any fun parsed =>
         (pathProgramPayloads retained parsed.elf).toOption == some payloads &&
-        held.all (fun wanted => (pathOpaqueReads retained parsed.elf).toOption == some wanted)
-  if keeps ordinary none then return ordinary
-  match preparePathTable opts.pageSize before edited with
-  | .ok table =>
+        (pathOpaqueReads retained parsed.elf).toOption == some held &&
+        (carriers.isEmpty || pathOriginalTable before parsed.elf) &&
+        carriers.all (fun p => parsed.elf.sections.any (pathOpaqueCarrier · p))
+  if keeps ordinary then return ordinary
+  if let .ok table := preparePathTable opts.pageSize before edited then
     let out := encodeBody table
-    if keeps out none then return out
-  | .error _ =>
-    if let .ok held := pathOpaqueReads input before then
-      if let .ok table := reservePathTable opts.pageSize input before edited then
-        let out := encodeBody table
-        if keeps out (some held) then return out
+    if keeps out then return out
+  if let .ok table := reservePathTable opts.pageSize input before edited then
+    let out := encodeBody table
+    if keeps out then return out
   let alternative := encodeWithTable opts.pageSize edited
     (some (edited.sections.mapIdx fun i _ => some i == before.dynstrIdx))
     (fun target => syncDtAddrTagsInFile target (placedAddress before target))
-  return if keeps alternative none then alternative else ordinary
+  if keeps alternative then return alternative
+  unless carriers.isEmpty do throw "no path placement retains the source opaque section carrier"
+  return ordinary
 
 /-- Wrap a typed-op that requires `e.dynamic.isSome`.  Routes
     bytes → typed → op → bytes → `encodeWith opts.pageSize`.
@@ -417,7 +451,7 @@ def encodePathEditWith (opts : Options) (input : ByteArray) (before edited : Elf
 def runDynChoice (opts : Options) (opName : String) (e : Patchelf.Elf.ElfFile)
     (f : (v : Patchelf.Elf.ValidElfFile) → v.dynamic.isSome → ByteArray ⊕ Patchelf.Elf.ValidElfFile)
     (source : Option ByteArray := none)
-    (encode? : Option (Patchelf.Elf.ElfFile → Patchelf.Elf.ElfFile → ByteArray) := none) :
+    (encode? : Option (Patchelf.Elf.ElfFile → Patchelf.Elf.ElfFile → Except String ByteArray) := none) :
     Except CliError RunResult :=
   match Patchelf.Elf.Adapter.ofElfFile e with
   | .error err =>
@@ -429,9 +463,10 @@ def runDynChoice (opts : Options) (opName : String) (e : Patchelf.Elf.ElfFile)
           let hSome : v.dynamic.isSome := by rw [h]; rfl
           match f v hSome with
           | .inl bytes => .ok (.bytes bytes)
-          | .inr v' =>
+          | .inr v' => do
             let e' := Patchelf.Elf.Adapter.toElfFile e v'
-            let bytes := encode?.elim (Patchelf.Elf.encodeEditWith opts.pageSize e e' source) (fun encode => encode e e')
+            let bytes ← (encode?.elim (pure (Patchelf.Elf.encodeEditWith opts.pageSize e e' source))
+              (fun encode => encode e e')).mapError (Run.badPrecondition opName)
             if source.any (fun input => !retainsDynamicSizeBytes input bytes e e') then
               .error (Run.badPrecondition opName "dynamic table growth conflicts with a retained header byte")
             else .ok (.bytes bytes)
