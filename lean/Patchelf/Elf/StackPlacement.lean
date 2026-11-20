@@ -223,7 +223,8 @@ def startupTableOrigins (v : View) (bs : ByteArray) : Option (List Nat) := do
 def sharedStartupTable (v : View) (bs : ByteArray) : Bool :=
   (startupTableOrigins v bs).any fun origins =>
     let wanted := bs.toByteSlice v.pht.pos (v.pht.pos+v.pht.len)
-    origins.all fun n => bs.toByteSlice n (n+v.pht.len) == wanted
+    v.pht.len != 0 && v.pht.within bs.size && origins.all fun n =>
+      n+v.pht.len ≤ bs.size && bs.toByteSlice n (n+v.pht.len) == wanted
 
 private def fileByteAt (layers : List LoadPages) (bs : ByteArray) (va : Nat) : Option UInt8 :=
   (initialOffset layers bs.size va).toOption.map fun pos => (pos.bind (bs[·]?)).getD 0
@@ -231,40 +232,52 @@ private def fileByteAt (layers : List LoadPages) (bs : ByteArray) (va : Nat) : O
 /-- Move the file table into a readable affine LOAD's last page. When later
     physical owners start at its end, makeRoom transports those owners first. -/
 def tableInLastPage (v : View) (bs : ByteArray) (base page : Nat) (access : UInt32)
-    (entry : ProgramHeader × Nat) (displacement : Nat) : Except String ByteArray := do
+    (entry : ProgramHeader × Nat) : Except String ByteArray := do
   let (owner,index) := entry
   let f := v.format
   need (owner.type == PhType.PT_LOAD && owner.flags == access && owner.filesz == owner.memsz &&
     owner.vaddr.val == base+owner.offset.val) "incompatible table owner"
   let cut := owner.offset.val+owner.filesz.val
-  let off := roundUp cut 8 + displacement
-  let stop := off+v.pht.len
-  need (stop ≤ roundUp cut 4096) "table exceeds its LOAD page"
-  let (advance,moved) ← makeRoom v bs bs ⟨cut,stop-cut⟩ page
-  let rows := readPrograms v moved
-  let some p := ProgramTablePlacement.proposeTable rows v.pht.len base page access (owner,index) (some displacement)
-    | throw "no compatible program-table interval"
+  let start := roundUp cut 8
+  let endPage := roundUp cut 4096
+  need (start+v.pht.len ≤ endPage) "table exceeds its LOAD page"
   let original := readPrograms v bs
   let #[ph] := original.filter (·.type == PhType.PT_PHDR) | throw "no unique program-table declaration"
   need (ph.offset.val == v.pht.pos && ph.filesz.val == v.pht.len && ph.memsz == ph.filesz)
     "program-table declaration has another byte extent"
+  let (advance,moved) ← makeRoom v bs bs ⟨cut,endPage-cut⟩ page
+  let rows := readPrograms v moved
+  let layers := fun w bytes => (startupLoads (startupRows w bytes)).map (loadPages 4096)
+  let oldLayers := layers v bs
+  let reads := original.filter fun p => p.type != PhType.PT_LOAD && p.type != PhType.PT_PHDR
+  -- Search over small table values. File transport is independent of the
+  -- chosen eight-byte coordinate and happens once for this source LOAD.
+  let mut chosen := none
+  for i in [:(endPage-start-v.pht.len)/8+1] do
+    let some p := ProgramTablePlacement.proposeTable rows v.pht.len base page access (owner,index) (some (8*i)) | continue
+    let mut table := ByteArray.mk (Array.replicate v.pht.len 0)
+    for h : j in [:p.phdrs.size] do table ← putProgram f table (j*f.program.size) p.phdrs[j]
+    let addr := base+p.offset.val
+    if reads.all (fun r => Id.run do
+        let lo := max addr r.vaddr.val
+        let hi := min (addr+v.pht.len) (r.vaddr.val+r.memsz.val)
+        return (List.range (hi-lo)).all fun k =>
+          fileByteAt oldLayers bs (lo+k) == table[lo+k-addr]?) then
+      chosen := some (p.offset.val,table)
+      break
+  let some (off,table) := chosen | throw "no compatible program-table interval"
   let mut out ← f.put moved f.header 0 .phoff off
-  -- Keep the old (now ordinary) physical table bytes where the appended
-  -- LOAD still exposes them. The new declared table is emitted below.
+  -- Keep the old table where its original LOAD still exposes it.
   out := bs.copySlice v.pht.pos out v.pht.pos v.pht.len
   if advance != 0 then
-    -- Preserve both rounded padding regions straddling the file splice.
     let withinPage := cut % page
     let mut inserted := ByteArray.mk (Array.replicate advance 0)
     inserted := bs.copySlice cut inserted 0 (min (page-withinPage) (bs.size-cut))
     inserted := bs.copySlice (cut-withinPage) inserted (advance-withinPage) withinPage
     out := out.extract 0 cut ++ inserted ++ out.extract cut out.size
-  for h : i in [:p.phdrs.size] do
-    out ← putProgram f out (off+i*f.program.size) p.phdrs[i]
+  out := table.copySlice 0 out off table.size
   let target ← view out
   need (sharedStartupTable target out) "edited startup table has conflicting byte origins"
-  let layers := fun w bytes => (startupLoads (startupRows w bytes)).map (loadPages 4096)
-  let oldLayers := layers v bs
   let newLayers := layers target out
   for (ph,i) in original.zipIdx do
     if ph.type == PhType.PT_LOAD || ph.type == PhType.PT_PHDR then continue
@@ -293,14 +306,7 @@ def retainStartupTable (source edited : ByteArray) (page : Option Nat) : Except 
   let some (base,pg,access) := ProgramTablePlacement.sourceCoordinates src rows old.pht.pos (old.pht.pos+old.pht.len) page
     | throw "no shared startup program table"
   for entry in rows.zipIdx do
-    let h := entry.1
-    if h.type != PhType.PT_LOAD || h.vaddr.val != base+h.offset.val || h.flags != access then continue
-    let cut := h.offset.val+h.filesz.val
-    let start := roundUp cut 8
-    let endPage := roundUp cut 4096
-    if start+target.pht.len > endPage then continue
-    for i in [:(endPage-start-target.pht.len)/8+1] do
-      if let .ok bytes := tableInLastPage target edited base pg access entry (8*i) then return bytes
+    if let .ok bytes := tableInLastPage target edited base pg access entry then return bytes
   throw "no shared startup program table"
 
 end Patchelf.Elf.ClassView
