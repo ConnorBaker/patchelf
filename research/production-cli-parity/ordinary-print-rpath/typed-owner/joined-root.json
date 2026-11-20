@@ -1,0 +1,120 @@
+{
+  "source": "4a467e7fd61ac6c7df87a3e1ff39b3d6fb9441c3",
+  "native": "c4eda21558c9ede7a5bb63516b2b2999fa7c0e21a6b807cc9314dbf3370248e6",
+  "rows_opposite_command_order": [
+    "joined --print-rpath",
+    "upstream --print-rpath",
+    "kernel execution --version",
+    "explicit glibc loader --version"
+  ],
+  "section_only_command": "joined --print-rpath",
+  "cases": {
+    "full": {
+      "input_sha256": "db14c450ba8d87937957dc13a7e87fa92f6ee78b86cfbf09fb9228ddcda02796",
+      "outcomes": [
+        [
+          0,
+          "B",
+          ""
+        ],
+        [
+          0,
+          "A",
+          ""
+        ],
+        [
+          0,
+          "apt 8.6.4 (arm64)",
+          ""
+        ],
+        [
+          0,
+          "apt 8.6.4 (arm64)",
+          ""
+        ]
+      ]
+    },
+    "zero-file": {
+      "input_sha256": "e101cfce4b619864a9a3febdee4dda608e6c4c5a1785c6b3b0328d09e971cc96",
+      "outcomes": [
+        [
+          0,
+          "A",
+          ""
+        ],
+        [
+          0,
+          "A",
+          ""
+        ],
+        [
+          0,
+          "apt 8.6.4 (arm64)",
+          ""
+        ],
+        [
+          127,
+          "",
+          "rows-opposite-zero-file: error while loading shared libraries: rows-opposite-zero-file: object file has no dynamic section"
+        ]
+      ]
+    },
+    "zero-both": {
+      "input_sha256": "511e1823f6ecadc2c8f8b671b0d5aad175540cb9fab57127737da31d834b235d",
+      "outcomes": [
+        [
+          0,
+          "A",
+          ""
+        ],
+        [
+          0,
+          "A",
+          ""
+        ],
+        [
+          0,
+          "apt 8.6.4 (arm64)",
+          ""
+        ],
+        [
+          127,
+          "",
+          "rows-opposite-zero-both: error while loading shared libraries: rows-opposite-zero-both: object file has no dynamic section"
+        ]
+      ]
+    },
+    "extra-name": {
+      "input_sha256": "caed3fb1aece236723df2f510c19a6a886747038632bbbed38770f825d2975a8",
+      "outcomes": [
+        0,
+        "B",
+        ""
+      ]
+    },
+    "base": {
+      "input_sha256": "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+      "outcomes": [
+        0,
+        "B",
+        ""
+      ]
+    },
+    "extra-name-ambiguous": {
+      "input_sha256": "e36b74cde2cf06b8c50589847477c2dd8ba6e1435f950c00a47bb658f6d69541",
+      "outcomes": [
+        1,
+        "",
+        "patchelf: expected one section DYNAMIC"
+      ]
+    },
+    "typed-renamed": {
+      "input_sha256": "a49889e43aabeef8ece5c5ae360e305faac0d63d182c0638e65a207488c6c932",
+      "outcomes": [
+        0,
+        "B",
+        ""
+      ]
+    }
+  }
+}
