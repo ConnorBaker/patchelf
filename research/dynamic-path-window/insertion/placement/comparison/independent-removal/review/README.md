@@ -1,0 +1,22 @@
+# Current-file removal, compared with upstream
+
+The public operation derives a result from the one file passed to it. The two constructors of `Plan src` carry successful source reads, row order and source-space clearance facts. The leading branch additionally needs an actual source Boundary and a tight DYNAMIC window. Neither constructor mentions a previous insertion or an output. The source qualifier tries the trailing policy first. On fallback it returns the leading policy's diagnostic. The target projection elects its own runtime string references and symbol table. Its contract requires an empty ordered path list and unchanged ordered nonpath tagged texts and selected semantic symbol names. Symbol bindings, twenty residual bytes per symbol, generic unknown tags, native execution and whole target Boundary success lie beyond this contract. [Plan](../sources/RemovalPlans.lean) · [Realization and useful success](../sources/IndependentRemoval.lean) · [Actual effect](../sources/CommonRemovedObservation.lean) · [Source resources for leading removal](../sources/LeadingRemoval.lean)
+
+On the four pinned inputs, the same executable Lean observer on the upstream and Lean outputs found the requested effect every time. The two apt-derived trailing cases kept six tagged texts and 55 selected symbol names each. The tag-only writer retained the old string offset (1508 or 1691) in the new terminating entry's otherwise unobserved value. Upstream wrote zero there. Both kept the existing 592-byte DYNAMIC window. The two leading cases each kept two tagged texts and nine names, the existing 432-byte window, and yielded byte-identical outputs. Raw counts of the removed path's terminated spelling remained 1, 1, 1 and 4 respectively for both programs. Upstream's remove operation selects both path tags. [Output records](results.json) · [Upstream source](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1798-L1805)
+
+Three mutations of the first apt input distinguish source sufficiency, observability and policy completeness. All three public refusals left a preexisting destination intact. The symbol-alias fixtures exercise the actual common observer and its selected metadata. Their synthetic reserved symbol fails the stronger leading Boundary reader. They provide no native-loader validity evidence. [Generated controls and replays](check.py) · [Actual observer](Review.lean) · [Results](results.json)
+
+| Mutation | Actual result |
+| --- | --- |
+| Place the elected DYNSYM row's name index on the trailing path tag | Erasing the tag in isolation changes the selected name from the suffix `lize` to `noName`. The trailing clearance check refuses. The public diagnostic reports the subsequent leading reader's reserved-symbol error. |
+| Move that same elected row back four bytes | Erasing the tag changes residual bytes, preserves the selected `noName`, and satisfies the entire public effect. The same source clearance still refuses. Protecting every byte of a selected row suffices and is strictly stronger than the name observation on this example. |
+| Append a second live path using the other tag | The public qualifier refuses both placements. Upstream removes both and retains all six other tagged texts and 55 selected names. Single occurrence is a realization restriction for these two policies. |
+
+The six new sources contain 339 physical and 309 nonblank lines. Traversing lexical project imports of the pinned source files reproduced the standalone CLI's 174 modules, 19,162 physical and 17,382 nonblank lines. The narrower runtime-only proof has 38 modules and 5,283 physical lines. The earlier insertion CLI has 315 modules and 28,443 physical lines with a different contract. This experiment adds certified removal coverage. A same-contract production replacement and whole-source reduction remain open. [Source-cost manifest](../source-costs.json) · [Owned declaration audit](../verification.json)
+
+After running the parent package's build and replay, pass the four original inputs, its four emitted outputs, coherent imports, mathlib checkout, SDK lake, and an upstream binary built from commit `2b4b49d36b62690860414dd127f567be4f1f3208`. The output directory must be new. [Parent instructions](../README.md)
+
+```sh
+python3 check.py --inputs "$inputs" --outputs "$outputs" --imports "$imports" \
+  --mathlib "$mathlib" --lake "$lake" --oracle "$upstream" --out "$fresh"
+```
