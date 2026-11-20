@@ -1,0 +1,44 @@
+{
+  "input_sha256": "ca9b2074f072bb9e2bbeef6077e4a880c213b0fa4e1a16bcfaae943d1f420a53",
+  "request_utf8_hex": "244f524947494e2f6c6962",
+  "expected": "accept",
+  "runs": [
+    {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-adaptive-clean-reconstruction/source/AdaptivePackagingMain.lean",
+        "/tmp/patchelf-adaptive-portable-smoke/source",
+        "$ORIGIN/lib",
+        "/tmp/patchelf-adaptive-portable-smoke/middle",
+        "/tmp/patchelf-adaptive-portable-smoke/removed"
+      ],
+      "exit": 0,
+      "stdout": "compatible interior\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-adaptive-clean-reconstruction/source/PackagingObservationMain.lean",
+        "compare",
+        "/tmp/patchelf-adaptive-portable-smoke/source",
+        "/tmp/patchelf-adaptive-portable-smoke/middle",
+        "/tmp/patchelf-adaptive-portable-smoke/removed",
+        "$ORIGIN/lib"
+      ],
+      "exit": 0,
+      "stdout": "actual requested/restored names, role rows, ABI-name queries, GNU requirements and eager indices agree\n",
+      "stderr": ""
+    }
+  ],
+  "outputs": {
+    "middle": "033724230904935689cca999625f947162a5744b72ca418b171c5aa4d0897d2c",
+    "removed": "b27ad3fcd754f14e01831dcdf94faf773c977251c5283c014586827d5bf59cf2"
+  }
+}
