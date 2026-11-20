@@ -123,7 +123,7 @@ def sourceCoordinates (source target : Array ProgramHeader) (oldOff oldEnd : Nat
   return (first.vaddr.val, page, oldOwner.flags)
 
 def findPlacement (before : ElfFile) (pageSize? : Option Nat) (e : ElfFile) : Option { p : Placement // admissible e p } := do
-  guard (e.header.phoff != before.header.phoff)
+  guard (e.header.phoff != before.header.phoff || e.phdrs.size != before.phdrs.size)
   let oldOff := before.header.phoff.val
   let (base, page, access) ← sourceCoordinates before.phdrs e.phdrs oldOff
     (oldOff + before.phdrs.size * phdrSize) pageSize?

@@ -279,6 +279,14 @@ def keptUnnamedSymbol? (input out : ByteArray) : Option Nat := do
 
 def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
+  let out := Id.run do
+    unless (a.pathValue "--set-rpath").isSome && a.replacements.isEmpty && a.renames.isEmpty &&
+        a.flags.all (fun k => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections"].contains k) &&
+        a.values.all (fun (k,_) => ["--set-rpath","--output","--page-size"].contains k) do return out
+    if let some placed := ClassView.lowerExecHeaders input out (opts.pageSize.getD 4096) then
+      if (validateBytes placed).isOk && (ClassView.retainRuntimeRelocations out placed).isOk then
+        return placed
+    return out
   publishFlagFile a opts path input out roleGoal
   if input != out && (a.pathValue "--set-rpath").isSome then
     if let some idx := keptUnnamedSymbol? input out then
