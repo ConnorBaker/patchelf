@@ -1,0 +1,143 @@
+{
+  "native": "0249c776dbc07a971a5906edd7cb4abe7c9d7379e3e0ba70677f999b62332440",
+  "modes": {
+    "source-run": "bbd5b6b09438be7d2f49a77051c663d6f60d5b58e17d08c86be3b15a6fa17d85",
+    "source-force": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+    "canonical-source": {
+      "original": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+      "originalQualification": [
+        "force=false exact=196977",
+        "force=true exact=196977"
+      ]
+    },
+    "split-order-source-run": "618dfa0376b00231b493646d71b66482c3cb1b6f6da00f0b11de7a466f37728f",
+    "split-order-source-force": "26361a3b7ab4f54f8fcb51e2f1ff16e4694f132833ed67f1731add047a74fbab",
+    "permuted-source": {
+      "original": "3a655f092a2b2fe4746af96c062ea3e3c96b7d7fb256c01330d843f11766424d",
+      "originalQualification": [
+        "force=false exact=196977",
+        "force=true exact=196977"
+      ]
+    }
+  },
+  "cache": {
+    "cli": {
+      "original": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "published": "ec09cdeb33e65a1e9f7adc02a499fd29cdccd8d9167d9d077f772a66d799a375",
+      "rows": {
+        "cache": 38,
+        "originalSections": 43,
+        "tables": [
+          {
+            "source": 36,
+            "emitted": 36,
+            "kind": 2,
+            "symbols": 20951,
+            "changed": [
+              [
+                3,
+                40,
+                39
+              ],
+              [
+                4,
+                40,
+                39
+              ],
+              [
+                9,
+                40,
+                39
+              ],
+              [
+                18237,
+                39,
+                38
+              ]
+            ]
+          },
+          {
+            "source": 41,
+            "emitted": 40,
+            "kind": 11,
+            "symbols": 2713,
+            "changed": []
+          }
+        ]
+      },
+      "tests": [
+        "none ok",
+        "(some 820) initial object data changed",
+        "(some 8391468) initial object data changed"
+      ],
+      "privateProvider": true,
+      "guest": {
+        "trusted": true,
+        "url": "dummy://"
+      },
+      "nativeNoteReads": [
+        {
+          "source": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+          "symbolVA": 820,
+          "declaredVA": 4393752,
+          "section": 40,
+          "reads": {
+            "SYMBOL_VALUE": "0000000054000000000000005400000000000000010000000000000004000000",
+            "DECLARED_NOTE": "040000001000000001000000474e550000000000030000000a00000000000000"
+          },
+          "guest": {
+            "trusted": true,
+            "url": "dummy://"
+          }
+        },
+        {
+          "source": "ec09cdeb33e65a1e9f7adc02a499fd29cdccd8d9167d9d077f772a66d799a375",
+          "symbolVA": 820,
+          "declaredVA": 4393752,
+          "section": 39,
+          "reads": {
+            "SYMBOL_VALUE": "0000000054000000000000005400000000000000010000000000000004000000",
+            "DECLARED_NOTE": "040000001000000001000000474e550000000000030000000a00000000000000"
+          },
+          "guest": {
+            "trusted": true,
+            "url": "dummy://"
+          }
+        }
+      ]
+    },
+    "lib": {
+      "original": "36a0ece641ac6dbead2adb0c67937d71c3778aa5bfc2dc74d51f310f6906b7ff",
+      "published": "d18f4755e33ffc106381a874f0403168fd4b5cd74dd898a076c306aa6f7e6000",
+      "rows": {
+        "cache": 38,
+        "originalSections": 41,
+        "tables": [
+          {
+            "source": 36,
+            "emitted": 36,
+            "kind": 2,
+            "symbols": 29842,
+            "changed": []
+          },
+          {
+            "source": 39,
+            "emitted": 38,
+            "kind": 11,
+            "symbols": 4550,
+            "changed": []
+          }
+        ]
+      },
+      "tests": [
+        "none ok",
+        "(some 1806964) initial object data changed"
+      ],
+      "privateProvider": true,
+      "guest": {
+        "trusted": true,
+        "url": "dummy://"
+      }
+    }
+  }
+}
