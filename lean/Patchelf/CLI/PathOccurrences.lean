@@ -52,7 +52,7 @@ def roleGoal (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool)
   let refs := r.strings
   let run := refs.toList.zipIdx.reverse.findSome? fun ((k,_),i) => if k == 29 then some i else none
   let rp := refs.toList.zipIdx.reverse.findSome? fun ((k,_),i) => if k == 15 then some i else none
-  let some i := run.orElse (fun _ => rp) | return if path.isEmpty then refs else refs.push (tag,some path)
+  let some i := run.orElse (fun _ => rp) | return if raw.isEmpty then refs else refs.push (tag,some path)
   let some (_,some old) := refs[i]? | throw "invalid selected path occurrence"
   let converted := refs.set! i (tag,some path)
   if old == raw then return converted
@@ -66,7 +66,9 @@ def roleGoal (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool)
 
 def goal (src : ByteArray) (s : PathNameSource) (raw : ByteArray) (force : Bool) :
     Except String PathNameMeaning := do
-  if !multiple s then return MappedPathSet.setMeaning s.meaning (InterpSection.visible raw) force
+  if !multiple s then
+    let meaning := if raw.data.contains 0 then MappedPathSet.someMeaning else MappedPathSet.setMeaning
+    return meaning s.meaning (InterpSection.visible raw) force
   let linked ← s.linked.mapM fun r => roleGoal src s.view r true raw force
   let worlds ← s.worlds.mapM fun (page,roles) => do
     return (page, ← roles.mapM (fun r => roleGoal src s.view r false raw force))
@@ -74,7 +76,7 @@ def goal (src : ByteArray) (s : PathNameSource) (raw : ByteArray) (force : Bool)
 
 def check (src : ByteArray) (s : PathNameSource) (raw : ByteArray) (force : Bool)
     (out : ByteArray) : Except String ByteArray := do
-  if !multiple s then return ← MappedPathSet.check src s (InterpSection.visible raw) force out
+  if !multiple s then return ← MappedPathSet.check src s (InterpSection.visible raw) force out (raw.data.contains 0)
   let some target ← pathNameSource out | throw "missing emitted path roles"
   need (MappedPathSet.normalize target.meaning == (← goal src s raw force)) "published search-path occurrences differ"
   need (MappedPathSet.policies target == MappedPathSet.policies s) "retained dynamic policy changed"
@@ -85,7 +87,7 @@ def choose (src : ByteArray) (source : Option PathNameSource) (raw : ByteArray) 
     (ordinary : Except String ByteArray) : Except String ByteArray := do
   if let some s := source then
     if multiple s then return ← ordinary >>= check src s raw force
-  MappedPathSet.chooseSet src source (InterpSection.visible raw) force ordinary
+  MappedPathSet.chooseRawSet src source raw force ordinary
 /-- A successful loader-specific observation can justify only an identity.
 Other inputs keep the stricter path/name acquisition and its errors. -/
 inductive Evidence where

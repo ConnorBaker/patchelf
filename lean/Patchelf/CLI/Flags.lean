@@ -160,7 +160,7 @@ def printInterpreterSection (bytes : ByteArray) : IO Unit :=
 def printPathBytes (bytes : ByteArray) : IO Unit := do
   if let some text ← IO.ofExcept (ClassView.PrintPath.read bytes) then flagLine text
 
-def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
+def flagRunActions (a : FlagArgs) (opts : Options) (ordinaryPath : Bool := false) : FlagRun Unit := do
   let e := (← get).parsed.elf
   if a.has "--print-interpreter" then
     let some bytes := e.interp
@@ -238,12 +238,15 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     let convert := if opts.forceRpath then runpath.isSome else rpath.isSome && runpath.isNone
     let original := (← get).bytes
     let someEdit := (a.pathValue "--add-rpath").isNone
-    let basis ← if someEdit then IO.ofExcept (PathOccurrences.evidence original path opts.forceRpath)
+    let basis ← if someEdit && !ordinaryPath then IO.ofExcept (PathOccurrences.evidence original path opts.forceRpath)
       else pure (.registered none)
     if let .registered (some source) := basis then
-      if ClassView.MappedPathSet.normalize source.meaning !=
-          (← IO.ofExcept (PathOccurrences.goal original source path opts.forceRpath)) then
-        flagDropResolutionCache
+      let before := ClassView.MappedPathSet.normalize source.meaning
+      let expected ← IO.ofExcept (PathOccurrences.goal original source path opts.forceRpath)
+      if before != expected || path.data.contains 0 then
+        let searchTexts := ClassView.MappedPathSet.mapStrings fun refs =>
+          (ClassView.MappedPathSet.paths refs).map fun (_,value) => (29,value)
+        if searchTexts before != searchTexts expected then flagDropResolutionCache
         let st ← get
         let currentRoles ← if st.bytes == original then pure (some source) else IO.ofExcept (ClassView.pathNameSource st.bytes)
         let write := fun page => do
@@ -571,6 +574,38 @@ def storedPathValid (input out text : ByteArray) : Bool := Id.run do
   unless (ClassView.StoredRunpath.setWithCapacity v input text).toOption == some out do return false
   return storedPathNative out
 
+def ordinaryPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray)
+    (ordinaryPath : Bool := false) : IO ByteArray := do
+  let pe ← IO.ofExcept <| (parse input).mapError fun err =>
+    match err with
+    | .dynamicMissingNull =>
+      if debugShiftOverrun a input then
+        "DYNAMIC section has no DT_NULL terminator (upstream DT_DEBUG insertion diagnostic: setSubstr: write extends past end of section)"
+      else parseErrorMessage err
+    | other => parseErrorMessage other
+  IO.ofExcept (commandSectionNames pe.elf)
+  if pe.elf.header.objType != 2 && pe.elf.header.objType != 3 then
+    throw <| IO.userError "wrong ELF type"
+  let retained := if a.has "--no-clobber-old-sections" then some [] else none
+  let parts := FileTrailer.split input pe.elf
+  let (_, result) ← (flagRunActions a opts ordinaryPath).run ⟨ProgramEditSource.ofInput parts.body pe, retained, none⟩
+  let out ← IO.ofExcept (FileTrailer.restore input pe.elf parts result.bytes)
+  let out ← if ordinaryPath then do
+    let raw := (a.pathValue "--set-rpath").getD {}
+    if raw.data.contains 0 then pure out else
+      match ← IO.ofExcept (ClassView.pathNameSource input) with
+      | some roles => pure <| if PathOccurrences.multiple roles then out else
+          (ClassView.MappedPathSet.cleanup input roles out).toOption.getD out
+      | none => pure out
+    else pure out
+  if !a.renames.isEmpty && a.has "--remove-rpath" && !a.has "--shrink-rpath" && result.bytes != out then
+    IO.ofExcept ((← IO.ofExcept (removalEvidence result.bytes)).check result.bytes out)
+  if let some expected := result.notes then
+    IO.ofExcept (expected.check out)
+  if out != input then
+    if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
+  return out
+
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
   if a.has "--print-rpath" && a.flags.all (fun k =>
@@ -579,6 +614,17 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     printPathBytes input
     return ← publishFlagFile a opts path input input
   let foreign := input[4]? == some 1 || input[5]? == some 2
+  if !foreign && (a.pathValue "--set-rpath").isSome && a.replacements.isEmpty && a.renames.isEmpty &&
+      a.flags.all (fun key => ["--force-rpath","--no-sort","--no-clobber-old-sections"].contains key) &&
+      a.values.all (fun (key,_) => ["--set-rpath","--output","--page-size"].contains key) then
+    let preferred ← try
+      let out ← ordinaryPathOutput a opts input true
+      if let some source ← IO.ofExcept (ClassView.pathNameSource input) then
+        let _ ← IO.ofExcept (PathOccurrences.check input source ((a.pathValue "--set-rpath").getD {}) opts.forceRpath out)
+      pure (some out)
+    catch _ => pure none
+    if let some out := preferred then
+      return ← publishPathOrNeeded a opts path input out
   -- Numeric AArch64 roots remain usable when the linked string table is
   -- renamed. Keep normal parsing, final validation, cache and relocation gates.
   if a.has "--remove-rpath" && a.replacements.isEmpty && a.renames.isEmpty &&
@@ -780,26 +826,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     if !foreign && out != input then
       if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
     return ← publishFlagFile a opts path input out
-  let pe ← IO.ofExcept <| (parse input).mapError fun err =>
-    match err with
-    | .dynamicMissingNull =>
-      if debugShiftOverrun a input then
-        "DYNAMIC section has no DT_NULL terminator (upstream DT_DEBUG insertion diagnostic: setSubstr: write extends past end of section)"
-      else parseErrorMessage err
-    | other => parseErrorMessage other
-  IO.ofExcept (commandSectionNames pe.elf)
-  if pe.elf.header.objType != 2 && pe.elf.header.objType != 3 then
-    throw <| IO.userError "wrong ELF type"
-  let retained := if a.has "--no-clobber-old-sections" then some [] else none
-  let parts := FileTrailer.split input pe.elf
-  let (_, result) ← (flagRunActions a opts).run ⟨ProgramEditSource.ofInput parts.body pe, retained, none⟩
-  let out ← IO.ofExcept (FileTrailer.restore input pe.elf parts result.bytes)
-  if !a.renames.isEmpty && a.has "--remove-rpath" && !a.has "--shrink-rpath" && result.bytes != out then
-    IO.ofExcept ((← IO.ofExcept (removalEvidence result.bytes)).check result.bytes out)
-  if let some expected := result.notes then
-    IO.ofExcept (expected.check out)
-  if out != input then
-    if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
+  let out ← ordinaryPathOutput a opts input
   publishPathFile a opts path input out
 
 def flagHelp := "syntax: patchelf
