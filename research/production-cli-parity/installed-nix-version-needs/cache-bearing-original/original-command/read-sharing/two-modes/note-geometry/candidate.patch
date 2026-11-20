@@ -1,0 +1,23 @@
+--- CacheModePair.lean
++++ CacheModePair.lean
+@@ -9,2 +9,2 @@
+-    (licensed : Licensed src (q.a.f.plan.words++q.b.x.val) []) (v : View)
+-    (geometry : ResolutionCache.Projection.table src (q.a.f.plan.words++q.b.x.val) = .ok v) :
++    (licensed : Licensed src (q.a.f.plan.words++q.b.x.val) []) (_v : View)
++    (_geometry : ResolutionCache.Projection.table src (q.a.f.plan.words++q.b.x.val) = .ok _v) :
+@@ -17 +16,0 @@
+-  let ⟨keep⟩ ← demand (v=q.b.v) "fitting changed selected table geometry"
+@@ -19 +18 @@
+-    ((ResolutionCache.Projection.view_eq q.b.enough licensed).trans (geometry.trans (congrArg Except.ok keep)))
++    (by simpa only [emit_join] using q.noteWords.values.1)
+--- CacheModeCommand.lean
++++ CacheModeCommand.lean
+@@ -24,3 +24,2 @@
+-  let ⟨v,projected⟩ ← marked (ResolutionCache.Projection.table src ws)
+-  have root := (ResolutionCache.Projection.view_eq q.b.enough valid).trans projected
+-  let ⟨s,t,⟨old,opened,meaning,policy⟩⟩ ← pair q valid v projected
++  have root : view (emit src ws) = .ok q.b.v := by simpa only [emit_join] using q.noteWords.values.1
++  let ⟨s,t,⟨old,opened,meaning,policy⟩⟩ ← pair q valid q.b.v ((ResolutionCache.Projection.view_eq q.b.enough valid).symm.trans root)
+@@ -32 +31 @@
+-  let ⟨obs⟩ ← Relocations.observedPair src ws q.b.old v q.b.source root valid
++  let ⟨obs⟩ ← Relocations.observedPair src ws q.b.old q.b.v q.b.source root valid
