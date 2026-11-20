@@ -1,0 +1,38 @@
+[
+  {
+    "case": "original",
+    "index": 1,
+    "field_offset": 8391504,
+    "exit": 0,
+    "error": "",
+    "destination": "ec09cdeb33e65a1e9f7adc02a499fd29cdccd8d9167d9d077f772a66d799a375",
+    "first_mapped_role": "ok 65536 12007"
+  },
+  {
+    "case": "used_no_name",
+    "index": 0,
+    "field_offset": 8391504,
+    "exit": 1,
+    "error": "patchelf: short spelling requires bounded supported consumers",
+    "destination": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "first_mapped_role": "error missing relocated import name"
+  },
+  {
+    "case": "unused_no_name",
+    "index": 0,
+    "field_offset": 8419464,
+    "exit": 0,
+    "error": "",
+    "destination": "221acbb71ae55c52568839385d1cd69a4b5b122e7a14198f5e6daf9219737c82",
+    "first_mapped_role": "ok 65536 12007"
+  },
+  {
+    "case": "used_present_empty",
+    "index": 6,
+    "field_offset": 8391504,
+    "exit": 0,
+    "error": "",
+    "destination": "be20820a52e37f5253c028a8cc6e539738250314490242402ed1e141ee9e73d3",
+    "first_mapped_role": "ok 65536 12007"
+  }
+]
