@@ -593,7 +593,7 @@ def firstPathMeaning (bs : ByteArray) (requested : Option (Nat × ByteArray)) :
   let dyn ← v.section bs ".dynamic"
   let pool ← v.section bs ".dynstr"
   let sym ← v.section bs ".dynsym"
-  need (dyn.kind == 6 && pool.kind == 3 && sym.kind == 11 &&
+  need (dyn.kind == 6 && pool.kind == 3 && pool.file.within bs.size && sym.kind == 11 &&
     v.sections[dyn.link]? == some pool && dyn.link == sym.link && v.names != dyn.link &&
     v.sections.all (fun s => s.link != dyn.link || s == dyn || s == sym)) "unbound first path section"
   let checkedPool := fun (bytes : ByteArray) => match requested with
