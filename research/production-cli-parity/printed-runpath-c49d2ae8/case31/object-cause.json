@@ -1,0 +1,92 @@
+{
+  "len_operand": 239,
+  "sources": {
+    "original": {
+      "input": "3613a05ebc5faf569896446f319d1b0cbbf7af0b29472e3769d6063fe5de65a5",
+      "previous": {
+        "status": 0,
+        "stderr": "",
+        "native": 42,
+        "exact_path": true,
+        "output": "5390f49096d473411019c0e8e1ef5a246959fdf21766e6b27667561d9f7a2a07",
+        "changed_bytes_by_object": {
+          "__abi_tag": [],
+          "completed.0": [],
+          "reltab": [],
+          "_DYNAMIC": [
+            200,
+            201,
+            360
+          ],
+          "_GLOBAL_OFFSET_TABLE_": [],
+          "_IO_stdin_used": []
+        },
+        "dynamic_rows": [
+          [
+            192,
+            10,
+            228,
+            10,
+            468
+          ],
+          [
+            352,
+            29,
+            181,
+            29,
+            228
+          ]
+        ]
+      },
+      "current": {
+        "status": 1,
+        "stderr": "patchelf: short spelling requires bounded supported non-version consumers\n"
+      }
+    },
+    "rename_only": {
+      "input": "85747d97a75c2f67581ad83cb58b5c8cadf1911eb0ea9c888046d2f518901843",
+      "previous": {
+        "status": 0,
+        "stderr": "",
+        "native": 42,
+        "exact_path": true,
+        "output": "96ce762726e4c31fa6b1d3b6c04fa3361233fc96977e42e1e21e6ebca0302e1c"
+      },
+      "current": {
+        "status": 1,
+        "stderr": "patchelf: short spelling requires bounded supported non-version consumers\n"
+      }
+    },
+    "got_notype": {
+      "input": "80e836e59fb8f65a6266e76f9999e7a02b1b19e37767c0519a982c134910ac88",
+      "previous": {
+        "status": 0,
+        "stderr": "",
+        "native": 42,
+        "exact_path": true,
+        "output": "8c8b0ef3377fe9038a4a3b773dc0bde08f83e55f811ac39ad09c1b0ec6a12972"
+      },
+      "current": {
+        "status": 1,
+        "stderr": "patchelf: short spelling requires bounded supported non-version consumers\n"
+      }
+    },
+    "dynamic_notype": {
+      "input": "6e81864f245380a04cdea0b2e32bb63825a5f5ac3f37939f7e1dc2a04923da51",
+      "previous": {
+        "status": 0,
+        "stderr": "",
+        "native": 42,
+        "exact_path": true,
+        "output": "b2f6971301152056b1c736cba8e136e27f31c7bb789114e6edea67f8260067fb"
+      },
+      "current": {
+        "status": 0,
+        "stderr": "",
+        "native": 42,
+        "exact_path": true,
+        "output": "b2f6971301152056b1c736cba8e136e27f31c7bb789114e6edea67f8260067fb"
+      }
+    }
+  }
+}
