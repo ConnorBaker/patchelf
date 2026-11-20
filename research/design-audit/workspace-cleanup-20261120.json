@@ -314,5 +314,14 @@
     "directoriesRemoved": 3,
     "netBytes": 1087807488,
     "limitation": "The two historical official runs lacked a contemporaneous executable digest and had 63 dangling external fixture links each. The corrected source, executable and evidence are archived."
+  },
+  "sixReleasedParents": {
+    "receipt": "/home/connorbaker/.cache/patchelf-research/retired-experiments/six-parent-20261120/summary.json",
+    "grossBytes": 2958368768,
+    "netOfArchiveAndPortableFixtureBytes": 2877788160,
+    "netScope": "Excludes Git metadata. Six archived native binaries were recovered and ran --version. Full suites were not rerun.",
+    "portableFixture": "production-cli-parity/installed-nix-version-needs/cache-bearing-original/fixture-inputs/recover.py",
+    "fixtureValidation": "Root independently reproduced both original and request pairs via Git objects and via checked patches against the installed originals.",
+    "nativeBaselineGuide": "a12dfe85b49740130ab8482446c573b8f585fa56"
   }
 }
