@@ -1,6 +1,6 @@
 module
 
-public import Patchelf.Elf.ClassPlacement
+public import Patchelf.Elf.StoredNeeded
 public import Patchelf.Elf.Ops.ReplacePath
 
 @[expose] public section
@@ -70,9 +70,32 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) : Except S
   let window : Span := ⟨pool.file.pos+start,old.size+1⟩
   need (!window.overlaps v.ehdr && !window.overlaps v.sht && !window.overlaps v.pht &&
     v.exclusive window (some pool)) "path overlaps retained data"
-  let out := rewritePathRange input window.pos (window.pos+old.size) text
+  let ordinary := rewritePathRange input window.pos (window.pos+old.size) text
+  let (out,pos) ← if !f.wide && !f.msb && machine == 3 then do
+    -- The write support is the old path window. Compare the planned bytes
+    -- only where an elected source addend actually reads that window.
+    let (_,kept) ← observeRelocationSites input fun fmt _ _ sites => sites.all fun site =>
+      !site.overlaps window || fmt.read input site.pos site.len == fmt.read ordinary site.pos site.len
+    if kept.all id then pure (ordinary,window.pos) else
+      -- A path occurrence can itself be a loader's implicit addend. A stored
+      -- spelling, including a suffix, realizes the request by changing only
+      -- the selected DYNAMIC index and leaving the live old bytes intact.
+      let base := dyn.file.pos+i*physical.size
+      let word := physical.locate .value base
+      let site : StoredNeeded.Site := ⟨false,word,⟨strings⟩,⟨strings⟩⟩
+      let some off := site.choose (text,text) | throw "path would overwrite an i386 relative addend"
+      let some pt := v.segments.find? (·.kind == 2) | throw "missing DYNAMIC segment"
+      need (pt.file.pos == dyn.file.pos && word.pos+word.len ≤ pt.file.pos+pt.file.len &&
+        !word.overlaps v.ehdr && !word.overlaps v.pht && !word.overlaps v.sht &&
+        v.sections.all (fun sec => sec == dyn || sec.kind == 8 || !word.overlaps sec.file) &&
+        v.segments.all (fun seg => seg == pt || seg.kind == 1 || seg.kind == 0x6474e552 ||
+          !word.overlaps seg.file)) "path index overlaps retained data"
+      let alternate ← f.put input physical base .value off
+      retainRuntimeRelocations input alternate
+      pure (alternate,pool.file.pos+off)
+    else pure (ordinary,window.pos)
   let target ← view out
-  let value ← requestedCString out window.pos text
+  let value ← requestedCString out pos text
   let expected := refs.map fun (key,val) => (key,if key == oldTag then value else val)
   need ((← target.dynamicStrings out) == expected && (← runtimeStrings target out) == expected)
     "replacement readback differs"

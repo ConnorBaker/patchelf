@@ -58,7 +58,37 @@ structure RelocationTable where
   entrySize : Option Nat
   relativeCount : Option Nat
   records : ByteArray
+  relativeAddends : Array Nat := #[]
   deriving BEq
+
+/-- The initial four-byte little-endian word at an i386 RELATIVE site.
+A unique LOAD supplies its file prefix and any following initialized zeros. -/
+def View.i386InitialSpan (v : View) (bs : ByteArray) (site : Nat) : Except String Span := do
+  let mut value := none
+  for i in [:v.segments.size] do
+    let p := v.format.field bs v.format.program (v.phBase i)
+    if p .kind != 1 || !(Span.mk site 4).overlaps ⟨p .address,p .memorySize⟩ then continue
+    need (value.isNone && p .address ≤ site && site+4 ≤ p .address+p .memorySize &&
+      site+4 ≤ 2^32) "ambiguous or partial i386 relative relocation site"
+    let delta := site-p .address
+    let stored := min 4 (p .fileSize-delta)
+    let pos := p .offset+delta
+    need (stored == 0 || pos+stored ≤ bs.size) "i386 relative addend lies outside the file"
+    value := some ⟨pos,stored⟩
+  let some word := value | throw "unmapped i386 relative relocation site"
+  return word
+
+/-- R_386_RELATIVE computes base plus its initial word at r_offset. RELA has
+an explicit addend; other machines and relocation types use their own rules. -/
+def View.relativeSites (v : View) (bs : ByteArray) (kind : Nat) (records : ByteArray) :
+    Except String (Array Span) := do
+  let f := v.format
+  if kind != 17 || f.wide || f.msb || f.field bs f.header 0 .machine != 3 then return #[]
+  let mut words := #[]
+  for i in [:records.size/8] do
+    if f.read records (8*i+4) 4 % 256 == 8 then
+      words := words.push (← v.i386InitialSpan bs (f.read records (8*i) 4))
+  return words
 
 /-- PT_DYNAMIC bounds the scan. Only complete records through the first
 DT_NULL are interpreted; trailing partial records and padding have no role. -/
@@ -81,7 +111,7 @@ def View.activeRuntimeRows (v : View) (bs : ByteArray) (addr length : Nat) :
 /-- Elect DYNAMIC through the program's virtual mapping. Its file-offset
 column or an SHT name can designate different bytes. Addresses are resources
 for reading the records, independent of their observable contents. -/
-def observeRuntimeRelocations (bs : ByteArray) (observe : Format → Nat → RelocationTable → α) :
+def observeRelocationSites (bs : ByteArray) (observe : Format → Nat → RelocationTable → Array Span → α) :
     Except String (Format × Array α) := do
   let v ← view bs
   let f := v.format
@@ -115,8 +145,13 @@ def observeRuntimeRelocations (bs : ByteArray) (observe : Format → Nat → Rel
       if kind == 36 then
         need (entry == some f.word && (size == 0 || f.read records 0 f.word % 2 == 0))
           "RELR needs a native word entry size and an initial address"
-      result := result.push (observe f addr ⟨tag, kind, entry, count, records⟩)
+      let sites ← v.relativeSites bs kind records
+      let addends := sites.map fun s => f.read bs s.pos s.len
+      result := result.push (observe f addr ⟨tag, kind, entry, count, records, addends⟩ sites)
   return (f,result)
+
+def observeRuntimeRelocations (bs : ByteArray) (observe : Format → Nat → RelocationTable → α) :
+    Except String (Format × Array α) := observeRelocationSites bs fun f a t _ => observe f a t
 
 def runtimeRelocations (bs : ByteArray) : Except String (Format × Array RelocationTable) :=
   observeRuntimeRelocations bs (fun _ _ t => t)
