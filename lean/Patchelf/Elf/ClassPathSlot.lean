@@ -523,4 +523,16 @@ def assignRolePaths (v : View) (input : ByteArray) (goals : List (Option ByteArr
     none tagField frame (goals.filterMap id).toArray (mapped.map Option.isSome).toArray | throw "no compatible per-role path indices"
   return out
 
+/-- Ordered file payloads of OS-specific program records. GNU_STACK
+describes stack permissions and GNU_RELRO describes a protected memory range. -/
+def osPathPayloads (src : ByteArray) : Except String (Array (Nat × ByteSlice)) := do
+  let v ← view src
+  let mut payloads := #[]
+  for p in v.segments do
+    if 0x60000000 ≤ p.kind && p.kind ≤ 0x6fffffff &&
+        p.kind != 0x6474e551 && p.kind != 0x6474e552 then
+      unless p.file.within src.size do throw "OS-specific program payload outside file"
+      payloads := payloads.push (p.kind, src.toByteSlice p.file.pos (p.file.pos + p.file.len))
+  return payloads
+
 end Patchelf.Elf.ClassView

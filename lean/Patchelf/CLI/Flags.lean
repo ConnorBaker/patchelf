@@ -241,6 +241,10 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
   let out ← if (a.bytesValue "--set-interpreter").isSome || a.editsSearchPath then
     IO.ofExcept (ClassView.retainStartupTable input out opts.pageSize) else pure out
+  if a.editsSearchPath && out != input then
+    IO.ofExcept do
+      unless (← ClassView.osPathPayloads input) == (← ClassView.osPathPayloads out) do
+        throw "search-path edit changes an OS-specific program payload"
   if let some interp := a.bytesValue "--set-interpreter" then
     unless interp.isEmpty do
       let v ← IO.ofExcept (ClassView.view out)
