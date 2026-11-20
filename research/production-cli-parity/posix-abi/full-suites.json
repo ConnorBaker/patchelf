@@ -1,0 +1,81 @@
+{
+  "candidate_commit": "57620cac7288d37138683f2260bc787f02be2da1",
+  "candidate_binary": "1ec1f947385715e537feba94829329c6b9c539ff84ee0c3694ea04a5688ef620",
+  "previous_binary": "53803bca7cf2776a038398e6117e916a3ed11839816e37195347d9d381680abd",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "oracle_binary": "8fe26348404fa4c861580c5c1deae7cf6e28b873f126b70a3103c204c1b97c3d",
+  "official": {
+    "cases": 73,
+    "distinct_script_contents": 59,
+    "verdicts": {
+      "0": 64,
+      "77": 9
+    },
+    "skipped": [
+      "verdef-relocate",
+      "set-rpath-rel-map",
+      "remove-rld-map-rel",
+      "large-page-dynamic",
+      "executable-header-rewrite",
+      "executable-page-growth",
+      "header-load-pht-growth",
+      "short-first-segment",
+      "strip-gap-rewrite"
+    ],
+    "failed": [],
+    "case_script_and_status_sha256": "58c41219984bf63864037d6ac0678929197dbc7f95f1864f3f0c4328f2cd23ce",
+    "all_case_identities_script_hashes_and_statuses_equal_to_previous_and_oracle": true,
+    "unchanged_fixture_hashes": 63,
+    "fixture_hash_map_sha256": "13461bdd794eb7c0dbf1ee11e127daf660022bf9e27918fe96c0658321ffca67",
+    "original_fixture_checksums_and_tool_digests_equal_between_three_runs": true,
+    "tools": {
+      "cc": "a20520ee21543f243d40636a9181a142c45ecd989de31ab86b99a8ea5ada870d",
+      "ld": "1e4d3369b76845fa8e099b83513bf28f6f722e046f9b2cde1378c9e27f96d19c",
+      "readelf": "6bca2bbd23b072db9e9a19ae0e65cf7b7c15c08a3c2cf01dd56453e1ac9340b1",
+      "objdump": "f2e917a5d118ebf5679b24740e20d30338308e7f3f0630527c469de452d5a250",
+      "objcopy": "1216ee3b084501a5132643fef4bba7221186f4b7dc99cd46e2bf9e3e7d37c344",
+      "nm": "338d018c73ef394539da2566405a1f2f50a808e3c15ef72e9b48dd2f0b0d262f",
+      "strip": "3a69e3786ea2884baf4d9811e509ba6d16be03d5d6f541103b8de317a2465fca",
+      "strings": "f6b809537477dfed119b80ad8c0da1653a2b9ed0173ebb72ebf236a1c94ce018",
+      "zsh": "3c9befd81a08f4e726d889b8404e73e3f9968b7c606d78a3a992d42bf061e4a9"
+    },
+    "seed": "20261119",
+    "iterations": "25",
+    "timeout_per_case_seconds": 120,
+    "locale": "C",
+    "original_fixture_build_reused_and_staged_executable_and_marker_restored": true,
+    "property_rewrite": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)"
+  },
+  "local": {
+    "cases": 77,
+    "verdicts": {
+      "PASS": 75,
+      "SKIP": 2
+    },
+    "skipped": [
+      "60-cli-mixed-trailer",
+      "version-section-references"
+    ],
+    "failed": [],
+    "case_verdict_map_sha256": "a90383caa4146cca5c0e0a9c7129af1be9ab7b811d8e0a36817f294f74abda67",
+    "verdicts_equal_to_previous_for_every_case": true,
+    "registry_sha256": "abc966b0978d750dbdbb82d138702da2afaefc60d110f68935117a0594216860",
+    "updated_root_fixture_hashes": {
+      "lean/tests/cases/59-cli-resolution-cache.sh": "9d3dd8034211afe6173df11cee01fa070cfd5436abad767031a72671e172affc",
+      "lean/tests/fixtures/cache-bss.c": "40748d8935da82cc432a339287d5eb6a52bbc1abc23de1f2ce19026c367c44e2"
+    },
+    "cache_control_log": "PASS: 47 cache CLI construction/idempotence/stale/edit controls against upstream",
+    "locale": "C",
+    "timeout_whole_suite_seconds": 600
+  },
+  "additional_invalid_elf": {
+    "lean_status": 1,
+    "previous_status": 1,
+    "oracle_status": 0,
+    "script_sha256": "edc92ec3740527786046cf774ed61e0b9cef8daa54508ed5c85c8f60744fe1e3",
+    "lean_diagnostic": "patchelf: parse failed: Patchelf.Elf.ParseError.badShstrndx 65535 38",
+    "identical_to_previous_diagnostic": true,
+    "timeout_seconds": 60,
+    "virtual_memory_limit_KiB": 1500000
+  }
+}
