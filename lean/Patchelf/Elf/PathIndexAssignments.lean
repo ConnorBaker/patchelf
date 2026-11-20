@@ -81,20 +81,30 @@ theorem prepare_of_resources
     · simp [same,permission same,need,ht,Bind.bind,Except.bind,Pure.pure,Except.pure]
 
 end PathIndex
-def assignPathIndices (f : Format) (src text : ByteArray) (sites : Array PathIndex)
-    (linked : Span) (initial : Nat) (allowed : PathIndex → Bool) (fixed : StoredNeeded.Words := []) (frame : List Span := []) (goals : Array ByteArray := #[]) :
-    Except String (Option (ByteArray × Nat)) := do
+def planPathIndices (f : Format) (src text : ByteArray) (sites : Array PathIndex)
+    (allowed : PathIndex → Bool) (fixed : StoredNeeded.Words := []) (frame : List Span := []) (goals : Array ByteArray := #[]) :
+    Except String (Option (List (PathIndex × Nat) × StoredNeeded.Words)) := do
   let some picked ← PathIndex.prepare sites text allowed goals sites.toList | return none
   let ws := PathIndex.words f picked ++ fixed
   need (decide (StoredNeeded.Licensed src ws frame)) "incompatible shared path-index bytes"
+  return some (picked,ws)
+def assignPathIndices (f : Format) (src text : ByteArray) (sites : Array PathIndex)
+    (linked : Span) (initial : Nat) (allowed : PathIndex → Bool) (fixed : StoredNeeded.Words := []) (frame : List Span := []) (goals : Array ByteArray := #[]) :
+    Except String (Option (ByteArray × Nat)) := do
+  let some (picked,ws) ← planPathIndices f src text sites allowed fixed frame goals | return none
   return some (StoredNeeded.emit src ws,PathIndex.linkedIndex linked initial picked)
+theorem planPathIndices_useful
+    (h : PathIndex.Resources f src text sites allowed picked fixed frame goals) :
+    planPathIndices f src text sites allowed fixed frame goals =
+      .ok (some (picked,PathIndex.words f picked ++ fixed)) := by
+  have hp := PathIndex.prepare_of_resources h.1.2
+  rw [h.1.1] at hp
+  simp [planPathIndices,hp,h.2,need,Bind.bind,Except.bind,Pure.pure,Except.pure]
 theorem assignPathIndices_useful
     (h : PathIndex.Resources f src text sites allowed picked fixed frame goals) :
     assignPathIndices f src text sites linked initial allowed fixed frame goals = .ok (some
       (StoredNeeded.emit src (PathIndex.words f picked ++ fixed),PathIndex.linkedIndex linked initial picked)) := by
-  have hp := PathIndex.prepare_of_resources h.1.2
-  rw [h.1.1] at hp
-  simp [assignPathIndices,hp,h.2,need,Bind.bind,Except.bind,Pure.pure,Except.pure]
+  simp [assignPathIndices,planPathIndices_useful h,Bind.bind,Except.bind,Pure.pure,Except.pure]
 theorem assignPathIndices_word (h : PathIndex.Resources f src text sites allowed picked fixed frame goals)
     (member : (site,i) ∈ picked) :
     site.field.bytes (StoredNeeded.emit src (PathIndex.words f picked ++ fixed)) =

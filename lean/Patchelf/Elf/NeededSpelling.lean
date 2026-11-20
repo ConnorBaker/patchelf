@@ -158,12 +158,19 @@ def neededFields (f : Format) (base : Nat) (rows : Array (Nat × Nat)) (pool : S
       choices := choices.push (⟨field,pool,old⟩,(pairs.reverse.lookup name).getD name)
   return choices
 
-def replaceStoredOccurrences (src : ByteArray) (pairs : List Names) : Except String ByteArray := do
+structure OccurrenceMaterials where
+  format : Format
+  sites : Array PathIndex
+  goals : Array ByteArray
+  allowed : PathIndex → Bool
+  frame : List Span
+
+def occurrenceMaterials (src : ByteArray) (pairs : List Names) : Except String OccurrenceMaterials := do
   let v ← view src
   let some layers := v.i386Pages src | throw "mapped dependency fields require i386"
   let origins ← v.i386ProgramRoles src layers
   let (_,notes) ← (noRuntimeCache src.size).run src
-  let (owners,versions) ← interpret src
+  let (((_,canonical),extent),_) ← (StoredNeeded.select src.size).run src
   let dyn ← v.section src ".dynamic"
   let pool ← v.section src ".dynstr"
   need (dyn.kind == 6 && pool.kind == 3 && v.sections[dyn.link]? == some pool)
@@ -171,19 +178,47 @@ def replaceStoredOccurrences (src : ByteArray) (pairs : List Names) : Except Str
   let linked ← neededFields v.format dyn.file.pos (← v.format.rows src dyn.file)
     ⟨pool.file.bytes src⟩ pure pairs
   let mut all := linked
+  for site in canonical do
+    let old := index v.format (site.word.bytes src)
+    for strings in [site.runtime,site.linked] do
+      let some name := strings.lookup old | throw "invalid source dependency index"
+      all := all.push (⟨site.word,strings,old⟩,(pairs.reverse.lookup name).getD name)
   for origin in origins do
     let (base,rows) ← v.mappedDynamic src layers origin
     let (_,bytes) ← v.mappedPool src layers rows
     let mapped ← neededFields v.format base rows ⟨bytes⟩
       (fun span => v.runtimeOrigin (some layers) src span.pos span.len) pairs
     all := all ++ mapped
+    for entry in (← MappedRequirements.atRole v src layers origin) do
+      let site := entry.site
+      let old := index v.format (site.word.bytes src)
+      all := all.push (⟨site.word,site.runtime,old⟩,(pairs.reverse.lookup entry.provider).getD entry.provider)
   let (sites,goals) := all.unzip
-  let some first := sites[0]? | throw "no stored dependency request"
-  let allowed := fun site => v.dynamicFieldAllowed dyn origins
-    (linked.any (fun x => x.1.field == site.field)) site.field
-  let frame := notes ++ (← declaredObjects v src)
-  let some (out,_) ← assignPathIndices v.format src .empty sites first.field first.old allowed [] frame goals |
+  let allowed := fun (site : PathIndex) => Id.run do
+    if v.dynamicFieldAllowed dyn origins (linked.any (fun x => x.1.field == site.field)) site.field then return true
+    let some body := extent | return false
+    let some owner := v.sections.find? (fun s => s.kind == 0x6ffffffe && s.file == body) | return false
+    return canonical.any (fun s => s.version && s.word == site.field) &&
+      v.exclusive site.field (some owner) && ![v.ehdr,v.sht,v.pht].any (·.overlaps site.field) &&
+      origins.all (fun p => !site.field.overlaps ⟨p,v.pht.len⟩)
+  let (_,operands) ← observeRelocationSites src fun _ _ _ reads => reads
+  let frame := (operands.flatten.flatten.filterMap id).toList.map (fun n => (⟨n,1⟩ : Span))
+  return ⟨v.format,sites,goals,allowed,notes ++ frame ++ (← declaredObjects v src)⟩
+
+def occurrencePlan (src : ByteArray) (pairs : List Names) : Except String Words := do
+  let m ← occurrenceMaterials src pairs
+  let some (_,words) ← planPathIndices m.format src .empty m.sites m.allowed [] m.frame m.goals |
     throw "no common stored dependency index"
+  return words
+
+theorem occurrencePlan_useful (hm : occurrenceMaterials src pairs = .ok m)
+    (h : PathIndex.Resources m.format src .empty m.sites m.allowed picked [] m.frame m.goals) :
+    occurrencePlan src pairs = .ok (PathIndex.words m.format picked) := by
+  simp [occurrencePlan,hm,planPathIndices_useful h,Bind.bind,Except.bind,Pure.pure,Except.pure]
+
+def replaceStoredOccurrences (src : ByteArray) (pairs : List Names) : Except String ByteArray := do
+  let out := emit src (← occurrencePlan src pairs)
+  let (owners,versions) ← interpret src
   checkObservation true (owners.map (action pairs),versions) out
   let result ← finishForeign src out pairs
   retainForeignOperands src result
