@@ -12,6 +12,7 @@ import tempfile
 parser = argparse.ArgumentParser(description=__doc__)
 for arg in ("world", "editor", "qemu", "sysroot"):
     parser.add_argument(arg, type=Path)
+parser.add_argument("--compare-only", action="store_true", help="Observe an independent editor without requiring the same file layout")
 args = parser.parse_args()
 sha = lambda data: hashlib.sha256(data).hexdigest()
 with tempfile.TemporaryDirectory() as temporary:
@@ -46,17 +47,32 @@ with tempfile.TemporaryDirectory() as temporary:
                                   capture_output=True, env={"PATH": os.defpath}, timeout=20)
             statuses.append(proc.returncode)
         return statuses
+    def emitted_paths(data):
+        views = []
+        for table, pool in ((0x3f54, 0x1000), (0x6f54, 0x5000)):
+            paths = []
+            for tag, index in struct.iter_unpack("<II", data[table:table + 160]):
+                if tag == 0:
+                    break
+                if tag in (15, 29):
+                    paths.append([tag, data[pool+index:data.index(0,pool+index)].decode()])
+            views.append(paths)
+        return views
     records = []
     for file in (source, witness):
         dest = work / "dest"
         dest.write_bytes(b"sentinel")
+        dest.chmod(0o755)
         proc = subprocess.run([args.editor, "--remove-rpath", "--output", dest, file], capture_output=True)
         data = dest.read_bytes()
-        assert data == (b"sentinel" if proc.returncode else filtered)
+        if not args.compare_only:
+            assert data == (b"sentinel" if proc.returncode else filtered)
         records.append(dict(input=sha(file.read_bytes()), guest=observe(file),
                             path=subprocess.check_output([args.editor,"--print-rpath",file]).decode().strip(),
                             linked_needed=subprocess.check_output([args.editor,"--print-needed",file]).decode().strip(),
-                            status=proc.returncode, error=proc.stderr.decode().strip(),output=sha(data)))
+                            status=proc.returncode, error=proc.stderr.decode().strip(),output=sha(data),
+                            emitted_guest=None if proc.returncode else observe(dest),
+                            emitted_paths=None if proc.returncode else emitted_paths(data)))
     assert records[1]["guest"] == [127,88,35]
     assert records[0]["guest"][0] == 88 and source.read_bytes() == raw
     print(json.dumps(dict(editor=sha(args.editor.read_bytes()), names=names, cases=records),indent=2))
