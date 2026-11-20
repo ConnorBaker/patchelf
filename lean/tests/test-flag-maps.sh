@@ -151,6 +151,34 @@ for index, (names, pairs) in enumerate([
                    env=os.environ | {'LD_LIBRARY_PATH': str(directory), 'LD_BIND_NOW': '1'}, check=True)
     assert read('raw-source.so') == body
 
+# Reuse the same validated subcommand grammar for literal and @file operands.
+# Unicode input/output filenames below can look exactly like the two raw names.
+bad, dest, genuine = b'\xffkey', b'\xfekey', '�key'
+body = source
+for old, raw in [(b'libalpha.so', bad), (b'libbeta.so', genuine.encode())]:
+    body = body.replace(old + b'\0', raw.ljust(len(old)+1,b'\0'))
+baseline = observe(body)
+expected = tuple([os.fsdecode(dest) if os.fsencode(n) == bad else n for n in row] for row in baseline)
+pathlib.Path(genuine).write_bytes(body)
+for prefix in (['-o', 'legacy.so'], ['--output=legacy.so'], ['-olegacy.so']):
+    subprocess.run([sys.argv[1], 'replace-needed', *prefix, '--', bad, dest, genuine], check=True)
+    assert observe(read('legacy.so')) == expected
+pathlib.Path('legacy-source').write_bytes(body)
+subprocess.run([sys.argv[1], 'replace-needed', bad, '-o', genuine, dest, 'legacy-source'], check=True)
+assert observe(read(genuine)) == expected
+# Genuine UTF-8 in a trimmed response file is distinct from FF in its filename.
+pathlib.Path(os.fsdecode(b'response-\xff')).write_bytes(b'  '+genuine.encode()+b'\n')
+pathlib.Path('response-�').write_bytes(b'the wrong response')
+subprocess.run([sys.argv[1], 'replace-needed', b'@response-\xff', dest, '--output', 'legacy.so',
+                'legacy-source'], check=True)
+assert observe(read('legacy.so')) == tuple([os.fsdecode(dest) if n == genuine else n for n in row]
+                                         for row in baseline)
+# An unsupported raw filename must never overwrite the similarly rendered UTF-8 path.
+pathlib.Path('output-�').write_bytes(b'sentinel')
+r = subprocess.run([sys.argv[1], 'replace-needed', bad, dest, '-o', b'output-\xff', 'legacy-source'],
+                   capture_output=True)
+assert r.returncode != 0 and read('output-�') == b'sentinel' and not os.path.exists(b'output-\xff')
+
 # Switch just the version section to a second pool. Give the same offsets
 # different names so accidental lookup in .dynstr changes the result.
 _, _, ds = sections(source)['.dynstr']
