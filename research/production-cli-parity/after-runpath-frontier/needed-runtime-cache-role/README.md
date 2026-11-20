@@ -30,3 +30,5 @@ python3 "$here/cache_roles.py" --lean "$LEAN" --production "$lib/build/bin/patch
 python3 "$old/replay.py" --lean "$LEAN" --production "$work/product" --imports "$work/proof/imports" \
   --fixture "$FIXTURE" --output "$work/ordinary"
 ~~~
+
+The same joined binary was also exercised on the independently observed native Nix requester with its renamed cache section. A DT_NEEDED-only suffix substitution kept the original mapped descriptor. On the hidden version-provider counterpart the historical executable and reference C retained the note, while the joined implementation removed it. This third input records an actual requester outside the historical whole-file witness profile. [Source request flags and paired command outcomes](hidden-3836.json)
