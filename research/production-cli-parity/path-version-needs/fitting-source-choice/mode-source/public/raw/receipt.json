@@ -1,0 +1,77 @@
+{
+  "editor": "2b0b153c0c42256c5b428fd8cd42d9d0eaa9fd9483fc305bf3a7e9275b2afb9b",
+  "scanner": "059d1ed350b1cbd9ac494d9528ad6c9be05c223a1f1b1f73fdf6a3430f6a338e",
+  "build": {
+    "LiveNameInfix": {
+      "source": "ba2cf8780158877a0f4120ca16f3eb712548f8f720c031817f1b570e7361cd47",
+      "artifact": "a6e4753eeea2aafaa60167cdbc9a712f4dcea827ab5eaff5ea9e6ffe4bf1b2bb",
+      "axioms": []
+    },
+    "ReferenceCover": {
+      "source": "ac21bde4b24b69e3b2c46d449e231f1991d8635c43977294f89e4958b640958a",
+      "artifact": "6bdd65a3e67a6acd74bd7185b94a390ad659d8d75fefabc8b5c9742c90466fc9",
+      "axioms": [
+        "'NixReference.absent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'NixReference.retained' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'NixReference.useful_absent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'NixReference.query_iff_infix' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'NixReference.live_query' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'NixReference.planned_query' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ]
+    },
+    "Framing": {
+      "source": "6d16fa03393e10a368b0643321b8f4ad17c89c97131858d6fe28bcc671e1eed3",
+      "artifact": "df7c0ebdd3c73aee938534bd823cbfd1cb2a40861ca3c3da0fd3b8506dc26c9f",
+      "axioms": [
+        "'NarFraming.infix_separator' depends on axioms: [propext, Quot.sound]",
+        "'NarFraming.framed_iff' depends on axioms: [propext, Quot.sound]"
+      ]
+    },
+    "RawBridge": {
+      "source": "aa76dd9b3fc726f9aabdc139f0e21db83c0e5a0de0ce8e9df5e0968fac872b2b",
+      "artifact": "89b89db4bee6d8dcd397ac8cd85e50f8f2a1b5e55acd7b8cdd65cb1f7702afaf",
+      "axioms": [
+        "'raw_query_framing' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ]
+    },
+    "RawMode": {
+      "source": "99465d5c8c70dd8473df70aef1fd1b9c77ac60107de34a4a146765bffab0f2d6",
+      "artifact": "c6f7fe7697d6fb8ecf30fa2bf7ca4a0b3b563e8cef4367359a67682ec3d07159",
+      "axioms": [
+        "'NixReference.resources_iff' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'OriginalComparison.ForceCLI.observedCommand' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'OriginalComparison.ForceCLI.no_queries' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "original": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+      "emitted": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+      "terms": [
+        "boundary: separate 13/19-byte assignments create a new match; two 1-byte assignments destroy it",
+        "([(2629, 87), (131088, 8), (196624, 8)], [2658], [])"
+      ],
+      "before": [
+        "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+      ],
+      "after": [],
+      "bytes": 196977
+    },
+    {
+      "original": "ee51add3cd49544f8b94b6579202460d810aa1d1d02ae976c6eee891e28af497",
+      "emitted": "12891e73cec9980f0b8735d8efe8f6c2831a2618a8e1dc6714165502bef9e947",
+      "terms": [
+        "boundary: separate 13/19-byte assignments create a new match; two 1-byte assignments destroy it",
+        "([(2629, 87), (131088, 8), (196624, 8)], [2658, 150000], [150000])"
+      ],
+      "before": [
+        "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+      ],
+      "after": [
+        "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+      ],
+      "bytes": 196977
+    }
+  ]
+}
