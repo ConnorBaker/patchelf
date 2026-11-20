@@ -1,0 +1,110 @@
+{
+  "binary": "0ee901070dc593fc4643fd123315b88bb20fd49199c515b0d7c405102bbf6c1b",
+  "source": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+  "cases": {
+    "debug-text": {
+      "plain": {
+        "status": 0,
+        "stdout": "",
+        "printed": "2d2d64656275670a",
+        "output": "cf3ae12ebe33c1e00b0d9f321d07dab6f203423a7939a1b446bf5200cb576893",
+        "diagnostic": "",
+        "countedPayload": 0
+      },
+      "twice": {
+        "status": 0,
+        "stdout": "",
+        "printed": "2d2d64656275670a",
+        "output": "cf3ae12ebe33c1e00b0d9f321d07dab6f203423a7939a1b446bf5200cb576893",
+        "diagnostic": "  -> processing SOURCE\n",
+        "countedPayload": 0
+      },
+      "after-file": {
+        "status": 0,
+        "stdout": "",
+        "printed": "2d2d64656275670a",
+        "output": "cf3ae12ebe33c1e00b0d9f321d07dab6f203423a7939a1b446bf5200cb576893",
+        "diagnostic": "  -> processing SOURCE\n",
+        "countedPayload": 0
+      }
+    },
+    "counted": {
+      "plain": {
+        "status": 0,
+        "stdout": "",
+        "printed": "244f524947494e2f70726f7669646572730a",
+        "output": "188133b104d1aff7c2cedbcdbf714099fb0835f1e1e8b25a972ff5b6cc39ed46",
+        "diagnostic": "",
+        "countedPayload": 1
+      },
+      "twice": {
+        "status": 0,
+        "stdout": "",
+        "printed": "244f524947494e2f70726f7669646572730a",
+        "output": "188133b104d1aff7c2cedbcdbf714099fb0835f1e1e8b25a972ff5b6cc39ed46",
+        "diagnostic": "  -> processing SOURCE\n",
+        "countedPayload": 1
+      },
+      "after-file": {
+        "status": 0,
+        "stdout": "",
+        "printed": "244f524947494e2f70726f7669646572730a",
+        "output": "188133b104d1aff7c2cedbcdbf714099fb0835f1e1e8b25a972ff5b6cc39ed46",
+        "diagnostic": "  -> processing SOURCE\n",
+        "countedPayload": 1
+      }
+    },
+    "print-and-set": {
+      "plain": {
+        "status": 0,
+        "stdout": "244f524947494e2f70726f7669646572733a2f6e69782f73746f72652f7364666a6a7361346d356d35706464626737717164377a796d737a66706e6d332d6c6962736563636f6d702d322e362e312d6c69622f6c69620a",
+        "printed": "244f524947494e2f70726f7669646572730a",
+        "output": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+        "diagnostic": "",
+        "countedPayload": 0
+      },
+      "twice": {
+        "status": 0,
+        "stdout": "244f524947494e2f70726f7669646572733a2f6e69782f73746f72652f7364666a6a7361346d356d35706464626737717164377a796d737a66706e6d332d6c6962736563636f6d702d322e362e312d6c69622f6c69620a",
+        "printed": "244f524947494e2f70726f7669646572730a",
+        "output": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+        "diagnostic": "  -> processing SOURCE\n",
+        "countedPayload": 0
+      },
+      "after-file": {
+        "status": 0,
+        "stdout": "244f524947494e2f70726f7669646572733a2f6e69782f73746f72652f7364666a6a7361346d356d35706464626737717164377a796d737a66706e6d332d6c6962736563636f6d702d322e362e312d6c69622f6c69620a",
+        "printed": "244f524947494e2f70726f7669646572730a",
+        "output": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+        "diagnostic": "  -> processing SOURCE\n",
+        "countedPayload": 0
+      }
+    },
+    "no-file": {
+      "plain": {
+        "status": 1,
+        "stdout": "",
+        "printed": "",
+        "output": "b45de755ace38d180304cbb1725d545e24263dbc5af60ee6c832068c4f91efb7",
+        "diagnostic": "patchelf: getting info about 'WORK/missing': No such file or directory\n",
+        "countedPayload": 0
+      },
+      "twice": {
+        "status": 1,
+        "stdout": "",
+        "printed": "",
+        "output": "b45de755ace38d180304cbb1725d545e24263dbc5af60ee6c832068c4f91efb7",
+        "diagnostic": "patchelf: getting info about 'WORK/missing': No such file or directory\n",
+        "countedPayload": 0
+      },
+      "after-file": {
+        "status": 1,
+        "stdout": "",
+        "printed": "",
+        "output": "b45de755ace38d180304cbb1725d545e24263dbc5af60ee6c832068c4f91efb7",
+        "diagnostic": "patchelf: getting info about 'WORK/missing': No such file or directory\n",
+        "countedPayload": 0
+      }
+    }
+  }
+}
