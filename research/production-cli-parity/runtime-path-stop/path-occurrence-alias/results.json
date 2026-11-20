@@ -1,0 +1,358 @@
+{
+  "cpp": {
+    "inactive-disjoint": [
+      {
+        "paths": [
+          [
+            29,
+            "$ORIGIN/one"
+          ],
+          [
+            15,
+            "$ORIGIN/two"
+          ]
+        ],
+        "printed": "$ORIGIN/one",
+        "provider": 35
+      },
+      {
+        "paths": [
+          [
+            29,
+            "$ORIGIN/new"
+          ],
+          [
+            15,
+            "$ORIGIN/two"
+          ]
+        ],
+        "printed": "$ORIGIN/new",
+        "provider": 73
+      },
+      {
+        "paths": [
+          [
+            15,
+            "$ORIGIN/new"
+          ],
+          [
+            15,
+            "$ORIGIN/two"
+          ]
+        ],
+        "printed": "$ORIGIN/two",
+        "provider": 88
+      }
+    ],
+    "inactive-shared": [
+      {
+        "paths": [
+          [
+            29,
+            "$ORIGIN/one"
+          ],
+          [
+            15,
+            "$ORIGIN/two"
+          ]
+        ],
+        "printed": "$ORIGIN/one",
+        "provider": 35
+      },
+      {
+        "paths": [
+          [
+            29,
+            "$ORIGIN/new"
+          ],
+          [
+            15,
+            "$ORIGIN/new"
+          ]
+        ],
+        "printed": "$ORIGIN/new",
+        "provider": 73
+      },
+      {
+        "paths": [
+          [
+            15,
+            "$ORIGIN/new"
+          ],
+          [
+            15,
+            "$ORIGIN/new"
+          ]
+        ],
+        "printed": "$ORIGIN/new",
+        "provider": 73
+      }
+    ],
+    "soname-disjoint": [
+      {
+        "paths": [
+          [
+            29,
+            "$ORIGIN/one"
+          ],
+          [
+            15,
+            "$ORIGIN/two"
+          ]
+        ],
+        "printed": "$ORIGIN/one",
+        "provider": 35
+      },
+      {
+        "paths": [
+          [
+            29,
+            "$ORIGIN/new"
+          ],
+          [
+            15,
+            "$ORIGIN/two"
+          ]
+        ],
+        "printed": "$ORIGIN/new",
+        "provider": 73
+      },
+      {
+        "paths": [
+          [
+            15,
+            "$ORIGIN/new"
+          ],
+          [
+            15,
+            "$ORIGIN/two"
+          ]
+        ],
+        "printed": "$ORIGIN/two",
+        "provider": 88
+      }
+    ],
+    "soname-shared": [
+      {
+        "paths": [
+          [
+            29,
+            "$ORIGIN/one"
+          ],
+          [
+            15,
+            "$ORIGIN/two"
+          ]
+        ],
+        "printed": "$ORIGIN/one",
+        "provider": 35
+      },
+      {
+        "paths": [
+          [
+            29,
+            "$ORIGIN/new"
+          ],
+          [
+            15,
+            "$ORIGIN/new"
+          ]
+        ],
+        "printed": "$ORIGIN/new",
+        "provider": 73
+      },
+      {
+        "paths": [
+          [
+            15,
+            "$ORIGIN/new"
+          ],
+          [
+            15,
+            "$ORIGIN/new"
+          ]
+        ],
+        "printed": "$ORIGIN/new",
+        "provider": 73
+      }
+    ]
+  },
+  "lean": {
+    "inactive-disjoint": [
+      {
+        "paths": [
+          [
+            29,
+            "$ORIGIN/one"
+          ],
+          [
+            15,
+            "$ORIGIN/two"
+          ]
+        ],
+        "printed": "$ORIGIN/one",
+        "provider": 35
+      },
+      {
+        "paths": [
+          [
+            29,
+            "$ORIGIN/new"
+          ],
+          [
+            15,
+            "$ORIGIN/two"
+          ]
+        ],
+        "printed": "$ORIGIN/new",
+        "provider": 73
+      },
+      {
+        "paths": [
+          [
+            15,
+            "$ORIGIN/new"
+          ],
+          [
+            15,
+            "$ORIGIN/two"
+          ]
+        ],
+        "printed": "$ORIGIN/two",
+        "provider": 88
+      }
+    ],
+    "inactive-shared": [
+      {
+        "paths": [
+          [
+            29,
+            "$ORIGIN/one"
+          ],
+          [
+            15,
+            "$ORIGIN/two"
+          ]
+        ],
+        "printed": "$ORIGIN/one",
+        "provider": 35
+      },
+      {
+        "paths": [
+          [
+            29,
+            "$ORIGIN/new"
+          ],
+          [
+            15,
+            "$ORIGIN/new"
+          ]
+        ],
+        "printed": "$ORIGIN/new",
+        "provider": 73
+      },
+      {
+        "paths": [
+          [
+            15,
+            "$ORIGIN/new"
+          ],
+          [
+            15,
+            "$ORIGIN/new"
+          ]
+        ],
+        "printed": "$ORIGIN/new",
+        "provider": 73
+      }
+    ],
+    "soname-disjoint": [
+      {
+        "paths": [
+          [
+            29,
+            "$ORIGIN/one"
+          ],
+          [
+            15,
+            "$ORIGIN/two"
+          ]
+        ],
+        "printed": "$ORIGIN/one",
+        "provider": 35
+      },
+      {
+        "paths": [
+          [
+            29,
+            "$ORIGIN/new"
+          ],
+          [
+            15,
+            "$ORIGIN/two"
+          ]
+        ],
+        "printed": "$ORIGIN/new",
+        "provider": 73
+      },
+      {
+        "paths": [
+          [
+            15,
+            "$ORIGIN/new"
+          ],
+          [
+            15,
+            "$ORIGIN/two"
+          ]
+        ],
+        "printed": "$ORIGIN/two",
+        "provider": 88
+      }
+    ],
+    "soname-shared": [
+      {
+        "paths": [
+          [
+            29,
+            "$ORIGIN/one"
+          ],
+          [
+            15,
+            "$ORIGIN/two"
+          ]
+        ],
+        "printed": "$ORIGIN/one",
+        "provider": 35
+      },
+      {
+        "paths": [
+          [
+            29,
+            "$ORIGIN/new"
+          ],
+          [
+            15,
+            "$ORIGIN/new"
+          ]
+        ],
+        "printed": "$ORIGIN/new",
+        "provider": 73
+      },
+      {
+        "paths": [
+          [
+            15,
+            "$ORIGIN/new"
+          ],
+          [
+            15,
+            "$ORIGIN/new"
+          ]
+        ],
+        "printed": "$ORIGIN/new",
+        "provider": 73
+      }
+    ]
+  }
+}
