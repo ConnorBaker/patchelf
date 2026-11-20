@@ -352,19 +352,15 @@ def dynamicTerminated (e : ElfFile) : Prop :=
 
 instance (e : ElfFile) : Decidable e.dynamicTerminated := by
   unfold dynamicTerminated
-  match hDyn : e.dynamic with
-  | none     => exact .isTrue (fun _ hEq => by cases hEq)
-  | some dyn =>
-    by_cases hSize : 0 < dyn.size
-    · refine decidable_of_iff
-        ((dyn[dyn.size - 1]'(by omega)).tag = DynTag.null ∧
-         (∀ (i : Nat) (h : i < dyn.size),
-           (dyn[i]'h).tag = DynTag.null → i = dyn.size - 1)) ?_
-      refine ⟨fun ⟨h1, h2⟩ dyn' hD' => ?_, fun h => ?_⟩
-      · cases hD'; exact ⟨hSize, h1, h2⟩
-      · obtain ⟨_, h1, h2⟩ := h dyn rfl
-        exact ⟨h1, h2⟩
-    · exact .isFalse fun h => hSize (h dyn rfl).1
+  exact Option.decidableForallMem e.dynamic
+
+/-- Decide a relation on the two elected values while retaining the argument
+order used by the validity proofs. -/
+@[inline] def decideAtBoth {α β : Type} (a : Option α) (b : Option β)
+    (p : α → β → Prop) [∀ x y, Decidable (p x y)] :
+    Decidable (∀ x y, x ∈ a → y ∈ b → p x y) :=
+  decidable_of_iff (∀ x ∈ a, ∀ y ∈ b, p x y)
+    ⟨fun h x y hx hy => h x hx y hy, fun h x hx y hy => h x y hx hy⟩
 
 /-- `.dynamic` (if any) has every stringref entry's value in-bounds of
     `.dynstr`. -/
@@ -373,19 +369,8 @@ def dynamicStringRefsValid (e : ElfFile) (pool : Option StringTable := e.dynstr)
     ∀ (i : Nat) (h : i < dyn.size), (dyn[i]'h).isStringRef = true →
        (dyn[i]'h).value.toNat < ds.bytes.size
 
-instance (e : ElfFile) (pool : Option StringTable) : Decidable (e.dynamicStringRefsValid pool) := by
-  unfold dynamicStringRefsValid
-  match hDyn : e.dynamic with
-  | none     => exact .isTrue (fun _ _ hEq => by cases hEq)
-  | some dyn =>
-    match hDs : pool with
-    | none    => exact .isTrue (fun _ _ _ hEq => by cases hEq)
-    | some ds =>
-        refine decidable_of_iff
-          (∀ (i : Nat) (h : i < dyn.size), (dyn[i]'h).isStringRef = true →
-             (dyn[i]'h).value.toNat < ds.bytes.size) ?_
-        refine ⟨fun h dyn' ds' hD' hS' => ?_, fun h => h dyn ds rfl rfl⟩
-        cases hD'; cases hS'; exact h
+instance (e : ElfFile) (pool : Option StringTable) : Decidable (e.dynamicStringRefsValid pool) :=
+  decideAtBoth e.dynamic pool _
 
 /-- Combined predicate kept for callers; bundles termination and
     stringref validity. -/
@@ -402,18 +387,8 @@ def dynsymNamesInBounds (e : ElfFile) (pool : Option StringTable := e.dynstr) : 
     ∀ (i : Nat) (h : i < syms.size), ((syms[i]'h).st_name.toNat = 0 ∨ (syms[i]'h).st_name.toNat < ds.bytes.size)
 
 
-instance (e : ElfFile) (pool : Option StringTable) : Decidable (e.dynsymNamesInBounds pool) := by
-  unfold dynsymNamesInBounds
-  match hSyms : e.dynsym with
-  | none      => exact .isTrue (fun _ _ hEq => by cases hEq)
-  | some syms =>
-    match hDs : pool with
-    | none    => exact .isTrue (fun _ _ _ hEq => by cases hEq)
-    | some ds =>
-        refine decidable_of_iff
-          (∀ (i : Nat) (h : i < syms.size), ((syms[i]'h).st_name.toNat = 0 ∨ (syms[i]'h).st_name.toNat < ds.bytes.size)) ?_
-        refine ⟨fun h syms' ds' hS' hD' => ?_, fun h => h syms ds rfl rfl⟩
-        cases hS'; cases hD'; exact h
+instance (e : ElfFile) (pool : Option StringTable) : Decidable (e.dynsymNamesInBounds pool) :=
+  decideAtBoth e.dynsym pool _
 
 /-- Predicate: at most one section in `sections` has type `ty`. -/
 def typeUniqueAt (e : ElfFile) (ty : ShType) : Prop :=
