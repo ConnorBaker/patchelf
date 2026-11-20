@@ -181,9 +181,9 @@ def versions (f : Format) (v : Span) (pos : Nat) : Nat → Q (List Span)
     The trace retains just the declared header/table slices; all locations in the view
     and all subsequent payload requests remain absolute file offsets. -/
 def select (size : Nat) : Q ((Format × List Site) × Option Span) := do
-  let hdr ← fetch ⟨0,64⟩
-  guardQ (hdr[4]? == some 2 && hdr[5]? == some 1 && hdr.size == 64) "expected ELF64 LE"
-  let f : Format := ⟨true,false⟩
+  let f ← liftE (identify (← fetch ⟨0,16⟩))
+  let hdr ← fetch ⟨0,f.header.size⟩
+  guardQ (hdr.size == f.header.size) "truncated ELF header"
   let h := f.field hdr f.header 0
   let table := fun (pos len : Nat) => do
     let span := Span.mk pos len

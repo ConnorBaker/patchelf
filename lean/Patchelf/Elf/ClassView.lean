@@ -116,16 +116,19 @@ structure View where
   segments : Array Segment
   deriving BEq, Repr
 
+def identify (hdr : ByteArray) : Except String Format := do
+  unless hdr.extract 0 4 == Layout.magic && hdr[6]? == some 1 do throw "invalid ELF identification"
+  let some cls := hdr[4]? | throw "missing EI_CLASS"
+  let some order := hdr[5]? | throw "missing EI_DATA"
+  unless (cls == 1 || cls == 2) && (order == 1 || order == 2) do throw "unsupported ELF encoding"
+  return Format.mk (cls == 2) (order == 2)
+
 /-- Program and section headers are different wire records in ELF32 and ELF64.
     Sizes and field origins below follow gABI tables 2.1, 3.1 and 7.1. All
     scalar reads are inside a complete header or table checked before use. -/
 def viewTables (hdr : ByteArray) (fileSize : Nat)
     (program sectionRow : Format → Nat → Slot → Nat) : Except String View := do
-  unless hdr.extract 0 4 == Layout.magic && hdr[6]? == some 1 do throw "invalid ELF identification"
-  let some cls := hdr[4]? | throw "missing EI_CLASS"
-  let some order := hdr[5]? | throw "missing EI_DATA"
-  unless (cls == 1 || cls == 2) && (order == 1 || order == 2) do throw "unsupported ELF encoding"
-  let f := Format.mk (cls == 2) (order == 2)
+  let f ← identify hdr
   let header := f.header.size
   unless header ≤ hdr.size do throw "truncated ELF header"
   let read := f.field hdr f.header 0
