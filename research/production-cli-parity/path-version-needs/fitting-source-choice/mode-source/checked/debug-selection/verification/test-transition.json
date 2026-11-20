@@ -1,0 +1,11 @@
+{
+  "test": "lean/tests/cases/60-class-path-placement.sh",
+  "previousSource": "3b200c7e791511b3f1fc46be31d098f521ac789b",
+  "newProduct": "fc6bd7d7971bffb0abd9c5481ff08953eb931cf5",
+  "originalTestOnNewProduct": "failed the assertion that a native path-only command uses the class-indexed writer",
+  "originalEvidenceCommit": "e6143287",
+  "revisedTestSource": "608d6f6dfcf3549ed7ead9c847b8867c65ab319f",
+  "revisedTestSha256": "67b169bd1d03a48f2113e5a0c4081f5612126127f4e54523c4172e1809b94e88",
+  "revisedTestOnPreviousProduct": "failed at quiet and debug output byte equality",
+  "revisedTestOnNewProduct": "passed, including interpreter and RUNPATH re-reads, actual class-indexed marker for grouped operation and native executions"
+}
