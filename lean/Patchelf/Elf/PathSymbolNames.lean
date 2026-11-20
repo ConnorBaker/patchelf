@@ -37,6 +37,7 @@ structure PathNameRole where
   pool : ByteArray
   symbols : DeclaredSymbolNames
   strings : PathStrings
+  uses : Array (Nat × Nat × Nat) := #[]
 
 structure PathNameSource where
   view : View
@@ -76,7 +77,7 @@ def pathNameSource (src : ByteArray) : Except String (Option PathNameSource) := 
         symbols := symbols.push (← StoredRunpath.names f (sec.file.bytes src) bytes)
       else
         let rows ← f.rows src ⟨sec.file.pos,sec.file.len/f.dynamic.size*f.dynamic.size⟩
-        linked := linked.push ⟨sec.file,0,[],rows,bytes,#[],← pathRoleStrings bytes rows⟩
+        linked := linked.push ⟨sec.file,0,[],rows,bytes,#[],← pathRoleStrings bytes rows,#[]⟩
   let mut worlds := []
   if v.segments.any (·.kind == 2) then
     for (page,layers,origins) in
@@ -88,9 +89,11 @@ def pathNameSource (src : ByteArray) : Except String (Option PathNameSource) := 
         let some extent := extents[0]? | throw "missing runtime DYNAMIC extent"
         let (_,pool) ← v.mappedPool src layers rows
         let mut declared := #[]
+        let mut uses := #[]
         if rows.any (fun row => row.1 == 6) then
           let symAddr ← dynamicValue rows 6 "ambiguous runtime symbols" "missing runtime symbols"
           let counts ← v.runtimeNameCounts64 src layers rows
+          uses := counts.uses
           let bounds := [counts.sysvDeclared,counts.sysvExports,counts.gnuExports,some counts.rela,some counts.jmprel]
           if bounds.any (fun n => n.any (· > 0)) then
             need ((← dynamicValue rows 11 "ambiguous runtime symbol stride" "missing runtime symbol stride") == f.symbol.size)
@@ -102,7 +105,7 @@ def pathNameSource (src : ByteArray) : Except String (Option PathNameSource) := 
             if let some n := count then
               declared := declared.push (← StoredRunpath.names f
                 (← v.runtimeBytes (some layers) src symAddr (n*f.symbol.size)) pool)
-        roles := roles ++ [⟨⟨addr,extent.len⟩,origin,layers,rows,pool,declared,← pathRoleStrings pool rows⟩]
+        roles := roles ++ [⟨⟨addr,extent.len⟩,origin,layers,rows,pool,declared,← pathRoleStrings pool rows,uses⟩]
       worlds := worlds ++ [(page,roles)]
   return some ⟨v,symbols,linked,worlds⟩
 

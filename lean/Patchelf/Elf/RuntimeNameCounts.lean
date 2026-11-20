@@ -11,21 +11,27 @@ structure RuntimeNameCounts64 where
   gnuExports : Option Nat
   rela : Nat
   jmprel : Nat
+  uses : Array (Nat × Nat × Nat) := #[]
   deriving Repr, BEq
 
 /-- An ELF64 RELA has three 64-bit words. The upper half of the second is the
 symbol ordinal. NONE (including the LP64 spelling 256), RELATIVE and IRELATIVE
 do not take a named symbol as an input. Other nonzero symbols are included
 conservatively; this acquisition does not evaluate the relocation's result. -/
-def relaNameBound64 (f : Format) (records : ByteArray) : Nat := Id.run do
+def relaNameUses64 (f : Format) (records : ByteArray) (role : Nat) (collect : Bool) := Id.run do
   let mut bound := 0
+  let mut uses := #[]
   for i in [:records.size / 24] do
     let info := f.read records (i*24+8) 8
     let kind := info % 2^32
     let sym := info >>> 32
     if sym != 0 && !([0,256,1027,1032] : List Nat).contains kind then
       bound := max bound (sym+1)
-  return bound
+      if collect then uses := uses.push (role,kind,sym)
+  return (bound,uses)
+
+def relaNameBound64 (f : Format) (records : ByteArray) : Nat :=
+  (relaNameUses64 f records 0 false).1
 
 def View.runtimeNameCounts64 (v : View) (bs : ByteArray) (layers : List LoadPages)
     (rows : Array (Nat × Nat)) : Except String RuntimeNameCounts64 := do
@@ -49,12 +55,13 @@ def View.runtimeNameCounts64 (v : View) (bs : ByteArray) (layers : List LoadPage
     pure (some n)
   else pure none
   if rows.any (·.1 == 23) then need ((← select 20) == 7) "expected AArch64 PLT RELA"
+  let collect := rows.any (·.1 == 0x6ffffff0)
   let tables ← v.observeRelocationRows bs (some layers) rows (fun fmt _ t _ =>
-    (t.role, if t.kind == 7 then relaNameBound64 fmt t.records else 0)) false
-  let bound := fun tag => tables.foldl (fun n t => if t.1 == tag then max n t.2 else n) 0
+    (t.role, if t.kind == 7 then relaNameUses64 fmt t.records t.role collect else (0,#[]))) false
+  let bound := fun tag => tables.foldl (fun n t => if t.1 == tag then max n t.2.1 else n) 0
   let main := bound 7
   let plt := bound 23
   need (max main plt ≤ limit) "invalid relocation symbol ordinal"
-  return ⟨declared,sysv,gnu,main,plt⟩
+  return ⟨declared,sysv,gnu,main,plt,tables.foldl (fun acc t => acc ++ t.2.2) #[]⟩
 
 end Patchelf.Elf.ClassView

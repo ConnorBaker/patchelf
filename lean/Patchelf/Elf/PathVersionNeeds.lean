@@ -42,10 +42,107 @@ def atSource (src : ByteArray) (s : PathNameSource) : Except String Meaning := d
     return (page,← roles.mapM (role src s.view))
   return (linked,worlds)
 
+/-- The symbol kind, binding and visibility are part of the retained import.
+    The requested version's local slot is an encoding chosen by the producer. -/
+structure Import where
+  name : ByteArray
+  info : Nat
+  other : Nat
+  high : Bool
+  binding : VersionReference.Binding
+  deriving BEq
+
+abbrev Imports := Array (Nat × Nat × Nat × Import)
+
+abbrev Use := Nat × Nat × Nat
+abbrev SlotMap := Std.HashMap Nat VersionReference.Request
+
+def slotMap (requirements : List Demand) : SlotMap := Id.run do
+  let mut slots := {}
+  for (provider,_,aux) in requirements do
+    for (hash,_,other,name) in aux do
+      slots := slots.insert (other &&& 0x7fff) ⟨provider,(name,name),hash,other.testBit 15⟩
+  return slots
+
+def imported (f : Format) (names : Array (Option ByteArray)) (slots : SlotMap)
+    (i : Nat) (data : ByteArray) (version : Unit → Except String ByteArray) :
+    Except String (Option (Nat × Import)) := do
+  let field := f.field data f.symbol 0
+  let info := field .info
+  let other := field .flags
+  if field .link != 0 || info % 16 > 2 || !(info / 16 == 1 || info / 16 == 2) then return none
+  let some (some name) := names[i]? | throw "missing relocated import name"
+  let raw := f.read (← version ()) 0 2
+  let index := raw &&& 0x7fff
+  let selected := slots[index]?
+  let binding := match selected with
+    | some req => if index > 1 && other % 4 == 0 && req.hash != 0
+        then VersionReference.Binding.imported req else .exact raw selected
+    | none => .exact raw none
+  return some (index, ⟨name,info,other,raw.testBit 15,binding⟩)
+
+/-- Read each used symbol once, retain occurrences in relocation order. -/
+def collect (uses : Array Use)
+    (read : {u // u ∈ uses} → Except String (Option (Nat × Import)))
+    (definitions : Unit → Except String (List Nat)) : Except String Imports := do
+  let mut used : Std.HashMap Nat Unit := {}
+  let mut cache : Std.HashMap Nat (Option (Nat × Import)) := {}
+  let mut result := #[]
+  for u in uses.attach do
+    let (table,kind,i) := u.val
+    let hit ← match cache[i]? with
+      | some prev => pure prev
+      | none => read u
+    cache := cache.insert i hit
+    if let some (index,item) := hit then
+      used := used.insert index ()
+      result := result.push (table,kind,i,item)
+  if !used.isEmpty then
+    let defs ← definitions ()
+    need (!defs.any used.contains)
+      "relocated import also selects a local version definition"
+  return result
+
+def localIndices (src : ByteArray) (v : View) (r : PathNameRole) : Except String (List Nat) := do
+  let ds ← MappedDefinitions.atRows v src r.layers r.rows r.pool
+  return ds.filterMap fun d =>
+    if d.signature.2.1 &&& 1 == 0 then some d.signature.2.2.1 else none
+
+def roots (r : PathNameRole) :=
+  r.rows.filter fun row => row.1 == 6 || row.1 == 0x6ffffff0
+
+def roleImports (src : ByteArray) (v : View) (r : PathNameRole) (requirements : List Demand) :
+    Except String Imports := do
+  if r.uses.isEmpty then return #[]
+  let select := fun n => dynamicValue (roots r) n "ambiguous import coordinate" "missing import coordinate"
+  let syms ← select 6
+  let vers ← select 0x6ffffff0
+  let f := v.format
+  let read := v.runtimeBytes (some r.layers) src
+  let names := r.symbols.foldl (fun acc ns => if acc.size < ns.size then ns else acc) #[]
+  let slots := slotMap requirements
+  collect r.uses (fun u => do
+    let i := u.val.2.2
+    imported f names slots i (← read (syms+i*f.symbol.size) f.symbol.size)
+      (fun _ => read (vers+i*2) 2))
+    (fun _ => localIndices src v r)
+
+def importsAt (src : ByteArray) (s : PathNameSource) (demands : Meaning) : Except String (List (Nat × List Imports)) := do
+  (s.worlds.zip demands.2).mapM fun ((page,roles),(_,reqs)) => do
+    return (page,← (roles.zip reqs).mapM fun (r,req) => roleImports src s.view r req)
+
+def compareReadings (src : ByteArray) (s : PathNameSource) (expected : Meaning)
+    (out : ByteArray) (target : PathNameSource) (observed : Meaning) (message : String) :
+    Except String Unit := do
+  need (expected == observed) message
+  need ((← importsAt src s expected) == (← importsAt out target observed))
+    "retained relocated import binding changed"
+
 def check (src : ByteArray) (s : PathNameSource) (out : ByteArray) (target : PathNameSource) :
     Except String Unit := do
   if out == src then return
-  need ((← atSource src s) == (← atSource out target)) "retained version requirements changed"
+  compareReadings src s (← atSource src s) out target (← atSource out target)
+    "retained version requirements changed"
 
 /-- Apply a compound command's simultaneous substitution to each original provider.
 All ordered auxiliary requirements and every mapping remain observable. -/
@@ -57,8 +154,10 @@ def checkAfter (src : ByteArray) (s : PathNameSource) (out : ByteArray) (target 
     (pairs : List Names) : Except String Unit := do
   if pairs.all (fun (old,new) => old == new) then return ← check src s out target
   let original ← atSource src s
+  let expected := providers pairs original
   let observed ← if src == out then pure original else atSource out target
-  need (providers pairs original == observed) "published version requirements differ from requested replacements"
+  compareReadings src s expected out target observed
+    "published version requirements differ from requested replacements"
 
 theorem check_identity (src : ByteArray) (s target : PathNameSource) :
     check src s src target = .ok () := by
