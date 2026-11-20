@@ -1,0 +1,1111 @@
+{
+  "baseline_source": "3b5f6f9a8e90e8e9bf6d3dba2d345f8d0210ab2f",
+  "candidate_source": "f185e09c6c9fe9b38c11fc754bbcffb51d90cd84",
+  "candidate_build_scope": "owner frozen binary; independent finite replay and source read, not a source-reverse closure build",
+  "binaries": {
+    "baseline3b-receipted": {
+      "path": "/tmp/patchelf-cache-corrected-final-WXF2zUtQ/patchelf",
+      "sha256": "af8d54db24e33f31064078b4b36f68bcbe9c8b1cef63783164294e8c9813e75b"
+    },
+    "official": {
+      "path": "/tmp/patchelf-upstream-autotools-build/src/patchelf",
+      "sha256": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9"
+    },
+    "candidate-qualified": {
+      "path": "/tmp/patchelf-verdef-v1.W2FjHJ2b/qualified",
+      "sha256": "128fcafcbd21c3307b7ec577a69264238dea50b14470474e3e723791a52f0fa6"
+    }
+  },
+  "cases": [
+    {
+      "source": "normal-parent",
+      "operation": "short",
+      "source_sha256": "acf9b4eada36d8b3896910a2aef85e094cd08ca7882dfd343b4b3a704ac53771",
+      "requested_paths": [
+        "/other"
+      ],
+      "readelf_paths": [
+        "/other"
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "c51836450b28291349d5d6fa5ae165b062555f3e8bdd0846ca93ac01a51a2e2a",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": 42,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "4ca5ee01a12b640b8f5c0082f4629cc21a466034a31a3d4a548239bae01bd98a",
+        "old_nix_hash": false,
+        "same_version_texts": true,
+        "exported": 42,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "4ca5ee01a12b640b8f5c0082f4629cc21a466034a31a3d4a548239bae01bd98a",
+        "old_nix_hash": false,
+        "same_version_texts": true,
+        "exported": 42,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "normal-parent",
+      "operation": "long",
+      "source_sha256": "acf9b4eada36d8b3896910a2aef85e094cd08ca7882dfd343b4b3a704ac53771",
+      "requested_paths": [
+        "/relocated/LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ],
+      "readelf_paths": [
+        "/relocated/LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "2c609d6b5dfd2465a2b25604e35be334450edd84a74a15bbba6b69f3541009a1",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": 42,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "aa5ad822e619ce43707066e2bbc056fdb63c1686cf053014a617e498510b4fa0",
+        "old_nix_hash": false,
+        "same_version_texts": true,
+        "exported": 42,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "92468771667f77295f8bdc224c79d7894026640027206deb988df931c9144421",
+        "old_nix_hash": false,
+        "same_version_texts": true,
+        "exported": 42,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "normal-parent",
+      "operation": "shrink",
+      "source_sha256": "acf9b4eada36d8b3896910a2aef85e094cd08ca7882dfd343b4b3a704ac53771",
+      "requested_paths": [
+        ""
+      ],
+      "readelf_paths": [
+        ""
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "29fb7562c84ec618d69f3fbfc713ec1c6e7e8ce79bf9f312a34bf46ea0733891",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": 42,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "5c0688e49c532115fe1c7ceb74481a3c6287adc76876ea6449516728f922f029",
+        "old_nix_hash": false,
+        "same_version_texts": true,
+        "exported": 42,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "df725fe7440c3c0d7276e1e09a9f55c9b35e861c49673331fcac2ef936a6f8d9",
+        "old_nix_hash": false,
+        "same_version_texts": true,
+        "exported": 42,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "normal-parent",
+      "operation": "remove",
+      "source_sha256": "acf9b4eada36d8b3896910a2aef85e094cd08ca7882dfd343b4b3a704ac53771",
+      "requested_paths": [],
+      "readelf_paths": [],
+      "baseline": {
+        "exit": 0,
+        "sha256": "119f91b2f21e691b91d02c1ac2d42c58492122f3428beabed246bc300a353ae2",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": 42,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "119f91b2f21e691b91d02c1ac2d42c58492122f3428beabed246bc300a353ae2",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": 42,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "119f91b2f21e691b91d02c1ac2d42c58492122f3428beabed246bc300a353ae2",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": 42,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "version-alias",
+      "operation": "short",
+      "source_sha256": "99da7be69b612d0bde078a1dd2c0bf67b69ac3478dfe1a21e7f5f997e658d6a2",
+      "requested_paths": [
+        "/other"
+      ],
+      "readelf_paths": [
+        "/other"
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "b74a566834cd02291ab4b5475655f100857677279bd0265c3af44fdb83da73b0",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "9f9678034b28a9896492dc3e6916eb49d73a77754bf0cd9789157d8a986944a1",
+        "old_nix_hash": false,
+        "same_version_texts": false,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "b74a566834cd02291ab4b5475655f100857677279bd0265c3af44fdb83da73b0",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "version-alias",
+      "operation": "long",
+      "source_sha256": "99da7be69b612d0bde078a1dd2c0bf67b69ac3478dfe1a21e7f5f997e658d6a2",
+      "requested_paths": [
+        "/relocated/LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ],
+      "readelf_paths": [
+        "/relocated/LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "91f136e5f96dbe4619a1d147412003939dbd15f645c51d075cedc9cd5c2d174a",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "117e40a39fa10b45cd464d820f049d035df327a25932a538d75ffbf840056982",
+        "old_nix_hash": false,
+        "same_version_texts": false,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "91f136e5f96dbe4619a1d147412003939dbd15f645c51d075cedc9cd5c2d174a",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "version-alias",
+      "operation": "shrink",
+      "source_sha256": "99da7be69b612d0bde078a1dd2c0bf67b69ac3478dfe1a21e7f5f997e658d6a2",
+      "requested_paths": [
+        ""
+      ],
+      "readelf_paths": [
+        ""
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "1e914748a15761e97f1253d48773ebbb0ab04ee6eef50a9c6b065c1bab029c2c",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "d7db2d54ce3ece2f82b8994bfab436e8e23a724fd353fa801f4fa0e6251b4260",
+        "old_nix_hash": false,
+        "same_version_texts": false,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "1e914748a15761e97f1253d48773ebbb0ab04ee6eef50a9c6b065c1bab029c2c",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "version-alias",
+      "operation": "remove",
+      "source_sha256": "99da7be69b612d0bde078a1dd2c0bf67b69ac3478dfe1a21e7f5f997e658d6a2",
+      "requested_paths": [],
+      "readelf_paths": [],
+      "baseline": {
+        "exit": 0,
+        "sha256": "68de58091a955eac597de7df14e1074e84781f849e0556e46dab7779c8fec52e",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "68de58091a955eac597de7df14e1074e84781f849e0556e46dab7779c8fec52e",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "68de58091a955eac597de7df14e1074e84781f849e0556e46dab7779c8fec52e",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "version-suffix-alias",
+      "operation": "short",
+      "source_sha256": "279ea820d845edae666444328b0277e6e87090f1fa9edf28d093f3cdeab8e331",
+      "requested_paths": [
+        "/other"
+      ],
+      "readelf_paths": [
+        "/other"
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "82f25fa5a0e0f55abe7393d8cb2c6cadf0251ce4ae224d5ea93a037f39fcff88",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "04e9c303888065c9e1ebd4b675925eb386bbbc4355252746df9654c264421a17",
+        "old_nix_hash": false,
+        "same_version_texts": false,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "82f25fa5a0e0f55abe7393d8cb2c6cadf0251ce4ae224d5ea93a037f39fcff88",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "version-suffix-alias",
+      "operation": "long",
+      "source_sha256": "279ea820d845edae666444328b0277e6e87090f1fa9edf28d093f3cdeab8e331",
+      "requested_paths": [
+        "/relocated/LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ],
+      "readelf_paths": [
+        "/relocated/LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "5f45e7865dac449a3493c40e3b7dcf0aa9d97008d849c6a47ad1851ef3cf936c",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "a94253f94e982678d8660da4aa822de98a4a36fa188089d322eabd374c17e468",
+        "old_nix_hash": false,
+        "same_version_texts": false,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "5f45e7865dac449a3493c40e3b7dcf0aa9d97008d849c6a47ad1851ef3cf936c",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "version-suffix-alias",
+      "operation": "shrink",
+      "source_sha256": "279ea820d845edae666444328b0277e6e87090f1fa9edf28d093f3cdeab8e331",
+      "requested_paths": [
+        ""
+      ],
+      "readelf_paths": [
+        ""
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "bf67f4b3988f707d824d91130f08343dc5dcf6e566996b6b2d492b513022067e",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "855eaa67f13e6e5799d3bb67034ea441c09568cc4e7dadb7d5eb919b1cd50892",
+        "old_nix_hash": false,
+        "same_version_texts": false,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "bf67f4b3988f707d824d91130f08343dc5dcf6e566996b6b2d492b513022067e",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "version-suffix-alias",
+      "operation": "remove",
+      "source_sha256": "279ea820d845edae666444328b0277e6e87090f1fa9edf28d093f3cdeab8e331",
+      "requested_paths": [],
+      "readelf_paths": [],
+      "baseline": {
+        "exit": 0,
+        "sha256": "48294b4ee26c49ae634010f60a36e89f3e67a8a2699fc125a0a968b5e045f6a7",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "48294b4ee26c49ae634010f60a36e89f3e67a8a2699fc125a0a968b5e045f6a7",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "48294b4ee26c49ae634010f60a36e89f3e67a8a2699fc125a0a968b5e045f6a7",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "runtime-primary-mismatch",
+      "operation": "short",
+      "source_sha256": "be481d771650a445b5839b21f7de6e4ccae613a45862845d7a2580aff28718f0",
+      "requested_paths": [
+        "/other"
+      ],
+      "readelf_paths": [
+        "/other"
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "175f2550360aa7cccc386dae3fb77d47a83034d8f9a9f91294f3e775037f6f42",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "138b07c1a14800736ed3ed534e738f53188938174e04cfc20d8c2e909b105b70",
+        "old_nix_hash": false,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "175f2550360aa7cccc386dae3fb77d47a83034d8f9a9f91294f3e775037f6f42",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "runtime-primary-mismatch",
+      "operation": "long",
+      "source_sha256": "be481d771650a445b5839b21f7de6e4ccae613a45862845d7a2580aff28718f0",
+      "requested_paths": [
+        "/relocated/LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ],
+      "readelf_paths": [
+        "/relocated/LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "b974bb4e77d707c477e8638831c44be1b4d004f87c400a0a4d731add478ae233",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "aa5ad822e619ce43707066e2bbc056fdb63c1686cf053014a617e498510b4fa0",
+        "old_nix_hash": false,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "b974bb4e77d707c477e8638831c44be1b4d004f87c400a0a4d731add478ae233",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "runtime-primary-mismatch",
+      "operation": "shrink",
+      "source_sha256": "be481d771650a445b5839b21f7de6e4ccae613a45862845d7a2580aff28718f0",
+      "requested_paths": [
+        ""
+      ],
+      "readelf_paths": [
+        ""
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "2b24931193a8f90f632f85bd33c663ccf4e9cfcad2de211a08bf5a62a46fc4c7",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "fd3a52031eb1c401117c317ce8d469bc4921425019934b05788a110c4bb43512",
+        "old_nix_hash": false,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "2b24931193a8f90f632f85bd33c663ccf4e9cfcad2de211a08bf5a62a46fc4c7",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "runtime-primary-mismatch",
+      "operation": "remove",
+      "source_sha256": "be481d771650a445b5839b21f7de6e4ccae613a45862845d7a2580aff28718f0",
+      "requested_paths": [],
+      "readelf_paths": [],
+      "baseline": {
+        "exit": 0,
+        "sha256": "2cf519eb886ba92de400b7231b0c5a8257236e068f85f296a47f426dfcb231ab",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "2cf519eb886ba92de400b7231b0c5a8257236e068f85f296a47f426dfcb231ab",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "2cf519eb886ba92de400b7231b0c5a8257236e068f85f296a47f426dfcb231ab",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "runtime-count-mismatch",
+      "operation": "short",
+      "source_sha256": "611dad0ce54972aefd332229e7b522a612896d955d594b20d11ea811301048ba",
+      "requested_paths": [
+        "/other"
+      ],
+      "readelf_paths": [
+        "/other"
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "d7cbaeef96493f5002bef8c7702cdbf3897ae9224ea6bf4aaa8c6895bf69ad50",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "f0b60fecfefb55ab52145d3964818ddab32acdeaa8bd5cbc537c757d7d64b451",
+        "old_nix_hash": false,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "d7cbaeef96493f5002bef8c7702cdbf3897ae9224ea6bf4aaa8c6895bf69ad50",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "runtime-count-mismatch",
+      "operation": "long",
+      "source_sha256": "611dad0ce54972aefd332229e7b522a612896d955d594b20d11ea811301048ba",
+      "requested_paths": [
+        "/relocated/LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ],
+      "readelf_paths": [
+        "/relocated/LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "a583aec2c1d90b8f0ce570fc80e3af73336a2e67bd769ac3fbe94b9229af115a",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "384f09ddf2427244a5dc91e29daf56db82076bacbe63b4ebbedf798dfe15c215",
+        "old_nix_hash": false,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "a583aec2c1d90b8f0ce570fc80e3af73336a2e67bd769ac3fbe94b9229af115a",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "runtime-count-mismatch",
+      "operation": "shrink",
+      "source_sha256": "611dad0ce54972aefd332229e7b522a612896d955d594b20d11ea811301048ba",
+      "requested_paths": [
+        ""
+      ],
+      "readelf_paths": [
+        ""
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "db10c8cadbf738210388ce450be1386865e37de48bf62bffb0904c64da338bf4",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "41b36ca960a33bb6521f53a27219de6d507e37ab763d19f8d7ebc122b0d87b7c",
+        "old_nix_hash": false,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "db10c8cadbf738210388ce450be1386865e37de48bf62bffb0904c64da338bf4",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "runtime-count-mismatch",
+      "operation": "remove",
+      "source_sha256": "611dad0ce54972aefd332229e7b522a612896d955d594b20d11ea811301048ba",
+      "requested_paths": [],
+      "readelf_paths": [],
+      "baseline": {
+        "exit": 0,
+        "sha256": "149b591bd830d80091a363b4947357ea0b8c00be354661d40e341351d2d01050",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "149b591bd830d80091a363b4947357ea0b8c00be354661d40e341351d2d01050",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "149b591bd830d80091a363b4947357ea0b8c00be354661d40e341351d2d01050",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "malformed-aux",
+      "operation": "short",
+      "source_sha256": "ae599aa56305608841ddd2ba45b77e5b1f788c00bdafaa18314bbda5c5fe9c08",
+      "requested_paths": [
+        "/other"
+      ],
+      "readelf_paths": [
+        "/other"
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "f73679252f3e682d59561491f408eea127d769079bcda37b402ed8dd8b6668b6",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "e1950ae132d62abfab8a65ba418f53894f1e82a1c208ffd49f73365446ee7cb6",
+        "old_nix_hash": false,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "f73679252f3e682d59561491f408eea127d769079bcda37b402ed8dd8b6668b6",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "malformed-aux",
+      "operation": "long",
+      "source_sha256": "ae599aa56305608841ddd2ba45b77e5b1f788c00bdafaa18314bbda5c5fe9c08",
+      "requested_paths": [
+        "/relocated/LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ],
+      "readelf_paths": [
+        "/relocated/LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "08cce8c1c065a990f73c5a52bf8986d8d95a584efb13e4fc3f2a8792212c66ef",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "8bfd8b4a5e34b3ebd7506aeb6eac61f6ce24da09a3d0b4d4cee11e94bc3a0ead",
+        "old_nix_hash": false,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "08cce8c1c065a990f73c5a52bf8986d8d95a584efb13e4fc3f2a8792212c66ef",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "malformed-aux",
+      "operation": "shrink",
+      "source_sha256": "ae599aa56305608841ddd2ba45b77e5b1f788c00bdafaa18314bbda5c5fe9c08",
+      "requested_paths": [
+        ""
+      ],
+      "readelf_paths": [
+        ""
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "aa61896ee73a967ce0c9f1a0393fc55589f5ae756135e6419405bcab8ec5230d",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "8938a283a2f9f5187243700b7f0ddbac0a1c725254e9e763738ab8a79d3e78cd",
+        "old_nix_hash": false,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "aa61896ee73a967ce0c9f1a0393fc55589f5ae756135e6419405bcab8ec5230d",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "malformed-aux",
+      "operation": "remove",
+      "source_sha256": "ae599aa56305608841ddd2ba45b77e5b1f788c00bdafaa18314bbda5c5fe9c08",
+      "requested_paths": [],
+      "readelf_paths": [],
+      "baseline": {
+        "exit": 0,
+        "sha256": "394eb1763fa8ae6d57d3d3e22f99645783f06fb641e6217efa1c47cdb04fa270",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "394eb1763fa8ae6d57d3d3e22f99645783f06fb641e6217efa1c47cdb04fa270",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "394eb1763fa8ae6d57d3d3e22f99645783f06fb641e6217efa1c47cdb04fa270",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "malformed-next",
+      "operation": "short",
+      "source_sha256": "04e092d7e4264c473ec7e45aea096eea2ec3fbf56a17fc1cfc84e969f6fe009c",
+      "requested_paths": [
+        "/other"
+      ],
+      "readelf_paths": [
+        "/other"
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "d877a6f3d07f1083596cad28b291c32909ed5bf55cb6d5cb4fb38a872d43e417",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "2fb7d5b6d7ab23efb2c8b3371607e2fe1c2daa03f420343a73679fa6ff8dface",
+        "old_nix_hash": false,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "d877a6f3d07f1083596cad28b291c32909ed5bf55cb6d5cb4fb38a872d43e417",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "malformed-next",
+      "operation": "long",
+      "source_sha256": "04e092d7e4264c473ec7e45aea096eea2ec3fbf56a17fc1cfc84e969f6fe009c",
+      "requested_paths": [
+        "/relocated/LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ],
+      "readelf_paths": [
+        "/relocated/LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "f9f19a4aa269c172f2b33333d4ed037383c89598bcde4929e86d7f17c67b7eaa",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "02cf95dac5fa87dc91b0b44b1b8dc4b5f2cc969d9dd99283063cbb3ecd4b5301",
+        "old_nix_hash": false,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "f9f19a4aa269c172f2b33333d4ed037383c89598bcde4929e86d7f17c67b7eaa",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "malformed-next",
+      "operation": "shrink",
+      "source_sha256": "04e092d7e4264c473ec7e45aea096eea2ec3fbf56a17fc1cfc84e969f6fe009c",
+      "requested_paths": [
+        ""
+      ],
+      "readelf_paths": [
+        ""
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "123158f150fd980bd425a88c2b7ab67d72579110b859fe59d493fd411ca67a4b",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "0cc5d30c3fedf344244f2e53c83653f5212c0b0c5c8610236a3d22e2493b8a0f",
+        "old_nix_hash": false,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "123158f150fd980bd425a88c2b7ab67d72579110b859fe59d493fd411ca67a4b",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "malformed-next",
+      "operation": "remove",
+      "source_sha256": "04e092d7e4264c473ec7e45aea096eea2ec3fbf56a17fc1cfc84e969f6fe009c",
+      "requested_paths": [],
+      "readelf_paths": [],
+      "baseline": {
+        "exit": 0,
+        "sha256": "72fc781cff60c8aa58796c2dcfa52d5a3d7b883008b012c66e3bce9018e9e379",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "72fc781cff60c8aa58796c2dcfa52d5a3d7b883008b012c66e3bce9018e9e379",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "72fc781cff60c8aa58796c2dcfa52d5a3d7b883008b012c66e3bce9018e9e379",
+        "old_nix_hash": true,
+        "same_version_texts": null,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "unknown-after-null",
+      "operation": "short",
+      "source_sha256": "66dbd7d43e85b13073710cee4cb68baccf065a522e8609fcf50383f20c36f167",
+      "requested_paths": [
+        "/other"
+      ],
+      "readelf_paths": [
+        "/other"
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "c51836450b28291349d5d6fa5ae165b062555f3e8bdd0846ca93ac01a51a2e2a",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "fa1998c28f5774f3cb2458ba428cffac09ae4b5ad78c96a02b80e38d739e1c8f",
+        "old_nix_hash": false,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "c51836450b28291349d5d6fa5ae165b062555f3e8bdd0846ca93ac01a51a2e2a",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "unknown-after-null",
+      "operation": "long",
+      "source_sha256": "66dbd7d43e85b13073710cee4cb68baccf065a522e8609fcf50383f20c36f167",
+      "requested_paths": [
+        "/relocated/LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ],
+      "readelf_paths": [
+        "/relocated/LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "2c609d6b5dfd2465a2b25604e35be334450edd84a74a15bbba6b69f3541009a1",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "cb28712c6caa65530f094ad8f0ebb26e053272a012f5f07f54efd1d461204fe9",
+        "old_nix_hash": false,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "2c609d6b5dfd2465a2b25604e35be334450edd84a74a15bbba6b69f3541009a1",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "unknown-after-null",
+      "operation": "shrink",
+      "source_sha256": "66dbd7d43e85b13073710cee4cb68baccf065a522e8609fcf50383f20c36f167",
+      "requested_paths": [
+        ""
+      ],
+      "readelf_paths": [
+        ""
+      ],
+      "baseline": {
+        "exit": 0,
+        "sha256": "29fb7562c84ec618d69f3fbfc713ec1c6e7e8ce79bf9f312a34bf46ea0733891",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "3bc9fd40339858eb64e003ec14bc701cbe8c402c796cf32bd2db06bbfdcb9599",
+        "old_nix_hash": false,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "29fb7562c84ec618d69f3fbfc713ec1c6e7e8ce79bf9f312a34bf46ea0733891",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    },
+    {
+      "source": "unknown-after-null",
+      "operation": "remove",
+      "source_sha256": "66dbd7d43e85b13073710cee4cb68baccf065a522e8609fcf50383f20c36f167",
+      "requested_paths": [],
+      "readelf_paths": [],
+      "baseline": {
+        "exit": 0,
+        "sha256": "87f4c1f3b86d1ab93fe95ce8b81bd0f3f6a7f254550b1617f4d66fd7d4493641",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "official": {
+        "exit": 0,
+        "sha256": "87f4c1f3b86d1ab93fe95ce8b81bd0f3f6a7f254550b1617f4d66fd7d4493641",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      },
+      "candidate": {
+        "exit": 0,
+        "sha256": "87f4c1f3b86d1ab93fe95ce8b81bd0f3f6a7f254550b1617f4d66fd7d4493641",
+        "old_nix_hash": true,
+        "same_version_texts": true,
+        "exported": null,
+        "input_unchanged": true
+      }
+    }
+  ],
+  "passed": 32,
+  "failed": 0
+}
