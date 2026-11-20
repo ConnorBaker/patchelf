@@ -1,6 +1,6 @@
 module
 
-public import Patchelf.Elf.MappedVersym
+public import Patchelf.Elf.VersionReference
 
 @[expose] public section
 namespace Patchelf.Elf.MappedRequirements
@@ -54,6 +54,20 @@ def meaning (roles : List (List Entry)) (pairs : List Names) :=
   roles.map fun entries => entries.map fun e =>
     ((pairs.reverse.lookup e.provider).getD e.provider, e.requirement)
 
+/-- Re-elect actual reference halfwords and their GNU request records in each runtime role. -/
+def bindings (v : View) (bs : ByteArray) (versions : List (Option MappedVersym.Table))
+    (requirements : List (List Entry)) (renames : List Names) :
+    Except String (List (Option VersionReference.Meaning)) := do
+  let some layers := v.i386Pages bs | return []
+  let origins ← v.i386ProgramRoles bs layers
+  need (versions.length == origins.length && requirements.length == origins.length)
+    "incomplete versioned runtime role pairing"
+  (origins.zip (versions.zip requirements)).mapM fun (origin,table,reqs) => do
+    let (_,rows) ← v.mappedDynamic bs layers origin
+    let allow := !(rows.any (·.1 == 0x6ffffffc))
+    return table.map (VersionReference.meaning v.format
+      (reqs.map fun e => (e.provider,e.requirement.2)) renames allow)
+
 def check (src dst : ByteArray) (pairs : List Names) : Except String Unit := do
   let v ← view src
   let u ← view dst
@@ -61,8 +75,10 @@ def check (src dst : ByteArray) (pairs : List Names) : Except String Unit := do
   let after ← roles u dst
   let sourceVersions ← MappedVersym.roles v src
   let targetVersions ← MappedVersym.roles u dst
-  need (sourceVersions.map (·.map MappedVersym.Table.meaning) ==
-    targetVersions.map (·.map MappedVersym.Table.meaning)) "versioned dynamic symbol bindings changed"
+
+  let oldBindings ← bindings v src sourceVersions before pairs
+  let newBindings ← bindings u dst targetVersions after []
+  need (oldBindings == newBindings) "versioned dynamic symbol bindings changed"
   need (meaning before pairs == meaning after []) "mapped GNU provider or auxiliary requirements differ"
 
 /-- If the original record is shared, elect a stable interpretation of the
@@ -113,6 +129,7 @@ def repair (src dst : ByteArray) (pairs : List Names) : Except String ByteArray 
     !v.pht.overlaps s && origins.all (fun p => !(Span.mk p v.pht.len).overlaps s)
   let result ← if allowed && (roleNotes direct).toOption == some notes then pure direct
     else separateChains v dst layers origins before pairs
+  if (check src result pairs).isOk then return result
   MappedVersym.restore src result
 
 end Patchelf.Elf.MappedRequirements
