@@ -16,3 +16,5 @@ To reproduce, supply the pinned SDK, this revision's completed Lean build, its e
 python3 replay.py --sdk "$SDK" --production "$PRODUCT_LEAN" --tool "$EDITOR" --work "$NEW_WORK" \
   --original-cli "$ORIGINAL_NIX" --original-lib "$ORIGINAL_LIBNIXSTORE"
 ```
+
+The Nix scanner on the stored-spelling experiment distinguishes the normal and recovered files. For both originals the ordinary result drops the replaced provider from the candidate set. Both explicit fallbacks retain it. The one-halfword import corruption keeps the reference absent, and the chooser's repair by fallback restores the import while reintroducing the reference. Packaging and versioned binding must therefore be checked on the same candidate before publication when both are requested. [Read-only regular-file scanner, exact source and target hashes](reference-recovery.json)
