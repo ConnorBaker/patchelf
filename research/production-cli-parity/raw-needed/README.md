@@ -87,3 +87,5 @@ Lean inventory is 105 files / 31,725 physical / 28,584 nonblank; the Patchelf
 subdirectory is 100 files / 31,581 / 28,455. Inventory membership does not imply
 every file is in the actual executable closure. Research Python, receipts and
 this prose are separate from those Lean totals.
+
+Root independently reran the original compiler binding audit against the verified f233 parent. The frozen executable, 33 freshly compiled modules, 67 inherited modules, 688 product facets and 5,256 compiler bindings passed. [Root build receipt](root-bindings.json) · [Package runner](check.py) · [Guest runner](guest.py).
