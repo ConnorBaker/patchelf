@@ -35,14 +35,14 @@ end SourceEquality
     The two emitted validity facts are obtained from the canonical update law. -/
 def validateOriginal (src : ByteArray) (ws : Words) (h : ElfHeader)
     (lic : Licensed src ws []) (head : Parse.parseHeader src = .ok h)
-    (old : StringSection) (pi lo hi : Nat) (text : ByteArray) (force : Bool) :
+    (old : StringSection) (pi lo hi width : Nat) (text : ByteArray) (force : Bool) :
     Except String (Checked src ws h) := do
   let e := original src h
   let facts ← ModeValidity.originalFacts e pi old text lo hi
   match idx : e.dynamicIdx with
   | none => throw "original DYNAMIC section is absent"
   | some di =>
-    let ⟨bridge⟩ ← qualifyCanonical src ws h di pi lo (hi-lo) text force
+    let ⟨bridge⟩ ← qualifyCanonical src ws h di pi lo width (hi-lo) text force
     let d := (rows src h)[di]'bridge.dynBound
     let dyn := Decode.decodeDynamic src d.offset.val (d.size.val/16)
     let ⟨inside⟩ ← ModeValidity.demand (di < e.sections.size) "original DYNAMIC section is out of bounds"

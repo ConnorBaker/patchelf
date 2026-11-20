@@ -1,0 +1,34 @@
+{
+  "inputPins": {
+    "/tmp/patchelf-capped-version-fa5I89qt/tag-license/store.so": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+    "/tmp/patchelf-version-import-split-mfyQhENO/split-order-source.so": "3a655f092a2b2fe4746af96c062ea3e3c96b7d7fb256c01330d843f11766424d",
+    "/tmp/patchelf-version-mode-product-CrWz11F1/objects/tag-high.so": "edd3483538b63f1285bc4936d15527b81258862bc8d868bf183aaf714d06c57f",
+    "/tmp/patchelf-version-mode-product-CrWz11F1/objects/tag.so": "2258dfa1341cba99214590ca444c954af0522bf71bd3f9f22ed487dfa9629924",
+    "/tmp/patchelf-mode-source-validity/domain/interior-stop.so": "7b81151b1ea24aefb011f59128cdac98b757d57ef32163527751fff65fc8c38c",
+    "/tmp/root-path-suffix-reader-UldmeqYz/moved.so": "a3aeb7f1ec3934d1d0c14c94e5f38c5c415734902bd337c88e61b79ccb24b8ba"
+  },
+  "requestHex": "244f524947494e2f70726f766964657273",
+  "sourceModes": [
+    29,
+    15
+  ],
+  "result": "11 qualifier accepts; one ORIGINAL license refusal",
+  "diagnostic": "Added hypothetical one-byte suffix assignment x at source pool120 (not a production writer output); source-only suffix license refuses",
+  "evidence": {
+    "cases.log": "a25e0ef23cb39d9b13df080aaa68bc55db5c389cfd517b0fffc5db8356a85e76",
+    "suffix-conflict.log": "511a3ad600ab3678e5c2f5bd6e023e36fdf6cd065b55b83f298fcf85c0bd6221",
+    "kernel.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "binding-receipt.json": "19311ce8b9a6a8ab6dc4b67ce49e1550bd9f541bc8d9f79b985a330d5f1eccce",
+    "CanonicalCases.lean": "210f1693ee709dcac765777326d44abcf8fa460967190e014e7a20d2099e7e21",
+    "SuffixConflict.lean": "b692592be25c6b599a681361ddf51e1d0375ae3c543b7aa4af7a649eb0d7cbc2",
+    "semantic-checked.log": "fe9e01d6fc7bc5afba04ab4f0e76056043ea27517e0b18352f6fffd0947e81d6"
+  },
+  "scope": "Finite certified-checker executions; no native build/loader executions. Public wrapper independently rebuilt by coordinated path owner.",
+  "semanticChecker": {
+    "authority": "198b29cbe64292a5c16ab964292769cf92a3032d",
+    "freshIndependentRoot": "/tmp/patchelf-mode-checked-review-a0er_tw4/replay/imports",
+    "source": "ModeCases.lean",
+    "outcomeArtifact": "921d499263ceccfab443e5c958f75e5e5c839a4aa71c4358850a384d2f68d0f0",
+    "results": "early-NUL and live-suffix actual source checked both modes; all four qualified"
+  }
+}

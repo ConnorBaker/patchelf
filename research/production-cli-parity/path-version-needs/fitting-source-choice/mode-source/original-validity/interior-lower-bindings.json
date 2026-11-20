@@ -1,0 +1,72 @@
+{
+  "TagMapRead": {
+    "source": "/tmp/patchelf-mode-interior-bridge/source/TagMapRead.lean",
+    "sourceSha": "5d064f1eb5fed7c62573c2e7a2ccd28c4534e0186eb14897f4ebf42d28a3ca80",
+    "artifactSha": "c31129639e707a6c3ad5d5cf3afd4b265076555b370afb9d01e800f0ae886f84",
+    "physical": 31,
+    "nonblank": 30,
+    "imports": {
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/lib/lean/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+      "/tmp/patchelf-mode-interior-bridge/imports/ModeImage.olean": "fd5da82a3d6af2435977e165ddc23a8483b5b03e6ed6751b62e270a5fa28b8bf"
+    }
+  },
+  "TagCellRead": {
+    "source": "/tmp/patchelf-mode-interior-bridge/source/TagCellRead.lean",
+    "sourceSha": "bf69ef92df3ac5a9c6681124c6600ac5a1c4684155569089b1985b9020bf9cd3",
+    "artifactSha": "7d3d94b2c4032e81a003a04e23c2617d734b528a12ec6d8fbd0804b89ac71572",
+    "physical": 42,
+    "nonblank": 38,
+    "imports": {
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/lib/lean/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+      "/tmp/patchelf-mode-interior-bridge/imports/TagMapRead.olean": "c31129639e707a6c3ad5d5cf3afd4b265076555b370afb9d01e800f0ae886f84",
+      "/tmp/patchelf-mode-interior-bridge/imports/RetagValid.olean": "f8bb07108059f450bcf4fea43dcabaca5706d62d572ae0851f08452a6ecd3cd6"
+    }
+  },
+  "CanonicalSections": {
+    "source": "/tmp/patchelf-mode-interior-bridge/source/CanonicalSections.lean",
+    "sourceSha": "b665130a018877226893e428618a8dfea4ef5a658117a34b8561093c4ab4e284",
+    "artifactSha": "f377be69cde507eefdcfa979d961b94a6c352a1ad78fa0e99e69887c70c74373",
+    "physical": 47,
+    "nonblank": 44,
+    "imports": {
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/lib/lean/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+      "/tmp/patchelf-mode-interior-bridge/imports/TagCellRead.olean": "7d3d94b2c4032e81a003a04e23c2617d734b528a12ec6d8fbd0804b89ac71572"
+    }
+  },
+  "PoolSliceRead": {
+    "source": "/tmp/patchelf-mode-interior-bridge/source/PoolSliceRead.lean",
+    "sourceSha": "4d00c3288b472cd9589693765fe6181dd7d06b727aa1ecbe0650b364ab0db2d0",
+    "artifactSha": "dbc10a9659c221d663dfa136e9a16040a0f373df8bab9b580beafad2dddce681",
+    "physical": 33,
+    "nonblank": 32,
+    "imports": {
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/lib/lean/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+      "/tmp/patchelf-mode-interior-bridge/imports/CanonicalSections.olean": "f377be69cde507eefdcfa979d961b94a6c352a1ad78fa0e99e69887c70c74373",
+      "/tmp/patchelf-mode-interior-bridge/imports/RewriteFrame.olean": "4eb55f588e9a7a1260b1182c83af028d16a99efaa0fcb2015b17f9b638db5e76"
+    }
+  },
+  "CanonicalModel": {
+    "source": "/tmp/patchelf-mode-interior-bridge/source/CanonicalModel.lean",
+    "sourceSha": "6fe888a823d2d125d89c6d33037bfcde4fa0fc5a8662fd1066546d04e39ff6dd",
+    "artifactSha": "1e7efe50bb89c047b08628cff87c53edd5252c2bc1dd5769cd41a10aa096726e",
+    "physical": 61,
+    "nonblank": 58,
+    "imports": {
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/lib/lean/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+      "/tmp/patchelf-mode-interior-bridge/imports/CanonicalSections.olean": "f377be69cde507eefdcfa979d961b94a6c352a1ad78fa0e99e69887c70c74373"
+    }
+  },
+  "CanonicalSource": {
+    "source": "/tmp/patchelf-mode-interior-bridge/source/CanonicalSource.lean",
+    "sourceSha": "f49be76675fbaa5c6d24315223fe48bd2ab7553f27296953bb02a967dd5d873e",
+    "artifactSha": "90ab0b33690238d1a9c4a90762b3940be7d9a0ff2156a81aefcb6258251e8202",
+    "physical": 59,
+    "nonblank": 56,
+    "imports": {
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/lib/lean/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+      "/tmp/patchelf-mode-interior-bridge/imports/CanonicalModel.olean": "1e7efe50bb89c047b08628cff87c53edd5252c2bc1dd5769cd41a10aa096726e",
+      "/tmp/patchelf-mode-interior-bridge/imports/PoolSliceRead.olean": "dbc10a9659c221d663dfa136e9a16040a0f373df8bab9b580beafad2dddce681",
+      "/tmp/patchelf-mode-interior-bridge/imports/SonameProjection.olean": "9d9d07596f2481827d69b555e8bc5b8ae5abe9fc272e698f803ea3d36e719650"
+    }
+  }
+}

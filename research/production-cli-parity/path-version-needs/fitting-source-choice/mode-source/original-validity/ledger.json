@@ -1,28 +1,9 @@
 {
+  "scope": [
+    "ModePublication"
+  ],
   "production": "2e1ce7d00a1452e27f7e75867615465af064dd41",
-  "baseline": {
-    "all": [
-      213,
-      40776,
-      36873
-    ],
-    "research": [
-      104,
-      6886,
-      6363
-    ],
-    "product": [
-      107,
-      32112,
-      28906
-    ],
-    "Cli": [
-      2,
-      1778,
-      1604
-    ]
-  },
-  "cost": {
+  "tailBaseline": {
     "all": [
       224,
       41743,
@@ -44,269 +25,49 @@
       1604
     ]
   },
-  "fresh": {
-    "RewriteRange": {
-      "category": "research",
-      "physical": 135,
-      "nonblank": 116,
-      "sourceSha": "2060800f0627ab4bc3e00bef9088afa6d422a1be5b6180bd93f1cd9e93a89e32",
-      "artifactSha": "4ddb6e5657d7e02a74c9aebb9b61839c53bd47d5a56ed5fd5529b137a5f74030",
-      "direct": [
-        "Patchelf.Elf.Ops.ReplacePath"
-      ],
-      "bindings": {
-        "Patchelf.Elf.Ops.ReplacePath": "3b82fec8e3af323874819396cecb6310030a50618b05d5f4297f7dc826eca185"
-      }
-    },
-    "RetagValid": {
-      "category": "research",
-      "physical": 224,
-      "nonblank": 218,
-      "sourceSha": "5598730f238f049215d3f054216ef7b650828db5737f97a530291901a9170db7",
-      "artifactSha": "f8bb07108059f450bcf4fea43dcabaca5706d62d572ae0851f08452a6ecd3cd6",
-      "direct": [
-        "ModeImage",
-        "Patchelf.Elf.GrowEOF"
-      ],
-      "bindings": {
-        "ModeImage": "fd5da82a3d6af2435977e165ddc23a8483b5b03e6ed6751b62e270a5fa28b8bf",
-        "Patchelf.Elf.GrowEOF": "bd26264772e47c88be1e5f0c95e3d33013c4bf4f5bca5aa1515c7345368b408c"
-      }
-    },
-    "RetagGeometry": {
-      "category": "research",
-      "physical": 87,
-      "nonblank": 81,
-      "sourceSha": "4014ffd4f5132fd55624ec2d2bc4fc9ba9d787cdaca5ec20b9ab4d12b02324bc",
-      "artifactSha": "6e0159728ff67e3291c26fcfdc293ed45b558458c96cf8a0bbc37bd0ff854d1d",
-      "direct": [
-        "RetagValid",
-        "Patchelf.CLI.Flags"
-      ],
-      "bindings": {
-        "RetagValid": "f8bb07108059f450bcf4fea43dcabaca5706d62d572ae0851f08452a6ecd3cd6",
-        "Patchelf.CLI.Flags": "07271748c7d58cd1ef9064dec6f4bd0d99f78b392f97361b9e22a456616cc421"
-      }
-    },
-    "PoolSource": {
-      "category": "research",
-      "physical": 240,
-      "nonblank": 222,
-      "sourceSha": "d6160fd38723da2dddd2252ac2ec6a56d3449d7f4fadeb592f6bbb546f7c73a1",
-      "artifactSha": "bcbd37ff36812f11904ca23e215582d5732edcdb1dd16248f151ce50eedff49d",
-      "direct": [
-        "RewriteRange",
-        "ModeImage"
-      ],
-      "bindings": {
-        "RewriteRange": "4ddb6e5657d7e02a74c9aebb9b61839c53bd47d5a56ed5fd5529b137a5f74030",
-        "ModeImage": "fd5da82a3d6af2435977e165ddc23a8483b5b03e6ed6751b62e270a5fa28b8bf"
-      }
-    },
-    "RetagValidation": {
-      "category": "research",
-      "physical": 71,
-      "nonblank": 67,
-      "sourceSha": "7f8fa5ab6d2db130be8f226a4a880a9bd7c2cfdc9fc9b7f5644bde1f0f56d9c1",
-      "artifactSha": "176daca8f817b1c599053861c040c1ca8e9e8089da966539c52384f13439b8c8",
-      "direct": [
-        "RetagGeometry",
-        "PoolSource"
-      ],
-      "bindings": {
-        "RetagGeometry": "6e0159728ff67e3291c26fcfdc293ed45b558458c96cf8a0bbc37bd0ff854d1d",
-        "PoolSource": "bcbd37ff36812f11904ca23e215582d5732edcdb1dd16248f151ce50eedff49d"
-      }
-    },
-    "OriginalFacts": {
-      "category": "research",
-      "physical": 53,
-      "nonblank": 49,
-      "sourceSha": "58eae053d9d404fb0b7e154a1283ed10ad5025d39de2d50ea1b1b4eee4c08078",
-      "artifactSha": "0f846815c473c666e48d22c57061a0b2a36afebf2e68b4ed58bac12067e0bc1a",
-      "direct": [
-        "RetagValidation"
-      ],
-      "bindings": {
-        "RetagValidation": "176daca8f817b1c599053861c040c1ca8e9e8089da966539c52384f13439b8c8"
-      }
-    },
-    "TagMapRead": {
-      "category": "research",
-      "physical": 31,
-      "nonblank": 30,
-      "sourceSha": "5d064f1eb5fed7c62573c2e7a2ccd28c4534e0186eb14897f4ebf42d28a3ca80",
-      "artifactSha": "c31129639e707a6c3ad5d5cf3afd4b265076555b370afb9d01e800f0ae886f84",
-      "direct": [
-        "ModeImage"
-      ],
-      "bindings": {
-        "ModeImage": "fd5da82a3d6af2435977e165ddc23a8483b5b03e6ed6751b62e270a5fa28b8bf"
-      }
-    },
-    "TagCellRead": {
-      "category": "research",
-      "physical": 42,
-      "nonblank": 38,
-      "sourceSha": "bf69ef92df3ac5a9c6681124c6600ac5a1c4684155569089b1985b9020bf9cd3",
-      "artifactSha": "7d3d94b2c4032e81a003a04e23c2617d734b528a12ec6d8fbd0804b89ac71572",
-      "direct": [
-        "TagMapRead",
-        "RetagValid"
-      ],
-      "bindings": {
-        "TagMapRead": "c31129639e707a6c3ad5d5cf3afd4b265076555b370afb9d01e800f0ae886f84",
-        "RetagValid": "f8bb07108059f450bcf4fea43dcabaca5706d62d572ae0851f08452a6ecd3cd6"
-      }
-    },
-    "CanonicalSections": {
-      "category": "research",
-      "physical": 47,
-      "nonblank": 44,
-      "sourceSha": "b665130a018877226893e428618a8dfea4ef5a658117a34b8561093c4ab4e284",
-      "artifactSha": "f377be69cde507eefdcfa979d961b94a6c352a1ad78fa0e99e69887c70c74373",
-      "direct": [
-        "TagCellRead"
-      ],
-      "bindings": {
-        "TagCellRead": "7d3d94b2c4032e81a003a04e23c2617d734b528a12ec6d8fbd0804b89ac71572"
-      }
-    },
-    "PoolTailRead": {
-      "category": "research",
-      "physical": 28,
-      "nonblank": 27,
-      "sourceSha": "cb2cb8ff3dece6ebe2dbd9f7988692021546b565588fb6b93e508f3d32f120f8",
-      "artifactSha": "f5ac908a7cb5c0782c3bc2159f42378c898bafb702a890011faebf1c98c139b2",
-      "direct": [
-        "CanonicalSections",
-        "RewriteFrame"
-      ],
-      "bindings": {
-        "CanonicalSections": "f377be69cde507eefdcfa979d961b94a6c352a1ad78fa0e99e69887c70c74373",
-        "RewriteFrame": "4eb55f588e9a7a1260b1182c83af028d16a99efaa0fcb2015b17f9b638db5e76"
-      }
-    },
-    "CanonicalModel": {
-      "category": "research",
-      "physical": 61,
-      "nonblank": 58,
-      "sourceSha": "ea3acb331d5800d356702fc7398eaa6f5c7d49ef78c43f3d87cdbe87f08b0550",
-      "artifactSha": "169ba0517b21a638bedb253206be3cbb9d5b2fc50fe16c78d01b76ae4a6d933d",
-      "direct": [
-        "PoolTailRead"
-      ],
-      "bindings": {
-        "PoolTailRead": "f5ac908a7cb5c0782c3bc2159f42378c898bafb702a890011faebf1c98c139b2"
-      }
-    },
-    "CanonicalSource": {
-      "category": "research",
-      "physical": 57,
-      "nonblank": 54,
-      "sourceSha": "3769c634acc065f7c42584f24f0ed62717ff5dbee80302d4268d572e979ea496",
-      "artifactSha": "ab7cfd78193e35338703c6a4585e5d9fc7a030fac60a240a20cebc5e6b4ecbf2",
-      "direct": [
-        "CanonicalModel",
-        "SonameProjection"
-      ],
-      "bindings": {
-        "CanonicalModel": "169ba0517b21a638bedb253206be3cbb9d5b2fc50fe16c78d01b76ae4a6d933d",
-        "SonameProjection": "9d9d07596f2481827d69b555e8bc5b8ae5abe9fc272e698f803ea3d36e719650"
-      }
-    },
-    "ModeValidator": {
-      "category": "research",
-      "physical": 72,
-      "nonblank": 67,
-      "sourceSha": "f6fb27e14d259c952b308176f803b3e0a892eef0936b03c27ec4bd1da340c6c5",
-      "artifactSha": "4a6acbe54634d5e8b159a7c56f4afd5a77089ef0880b1744932fffa2f9fd06fd",
-      "direct": [
-        "ModeImage",
-        "OriginalFacts",
-        "CanonicalSource"
-      ],
-      "bindings": {
-        "ModeImage": "fd5da82a3d6af2435977e165ddc23a8483b5b03e6ed6751b62e270a5fa28b8bf",
-        "OriginalFacts": "0f846815c473c666e48d22c57061a0b2a36afebf2e68b4ed58bac12067e0bc1a",
-        "CanonicalSource": "ab7cfd78193e35338703c6a4585e5d9fc7a030fac60a240a20cebc5e6b4ecbf2"
-      }
-    },
-    "PreparedFile": {
-      "category": "research",
-      "physical": 64,
-      "nonblank": 62,
-      "sourceSha": "10c568884b0b560362eeb1026596fe991e74b82d6c86d885780e4ebc7eac2722",
-      "artifactSha": "02d441c23d65c840da14630c35d20a021e6658a04ed3ee75dc661fe19c9adb8a",
-      "direct": [
-        "ModeValidator",
-        "ModeOutcome",
-        "OldFlags",
-        "ForceActionSource",
-        "ForcedRun",
-        "FittingOccurrence",
-        "FittingOS",
-        "PublicationFacts"
-      ],
-      "bindings": {
-        "ModeValidator": "4a6acbe54634d5e8b159a7c56f4afd5a77089ef0880b1744932fffa2f9fd06fd",
-        "ModeOutcome": "921d499263ceccfab443e5c958f75e5e5c839a4aa71c4358850a384d2f68d0f0",
-        "OldFlags": "a2a5dc0cecd6758bf803b25932289f6437176892cae4e50ca4a6a42250b96654",
-        "ForceActionSource": "32f51c49d2ca2365009ee18f1272c5be5b5d262f7d63be3201d554c945453c77",
-        "ForcedRun": "53b23e572321ed1aae6eb6b0009b75bd461c38e48f76232a9b6e5d8d32197b31",
-        "FittingOccurrence": "ff5d65ffadb39cae83068cee8970d0cf32af21be5cbc91e224732c4beabb91fa",
-        "FittingOS": "6691388c154ffa997ed8619a129ef5b1ce375b9bca625a06ad73c5fd1a3980d6",
-        "PublicationFacts": "cc5f57d1eb6989faed6cd819e00efa9559c34e0b25e5e87337e02d446c21390f"
-      }
-    },
-    "FileCommand": {
-      "category": "research",
-      "physical": 71,
-      "nonblank": 69,
-      "sourceSha": "e58f91922dcbc8fbc4ac92d76cdbbf86d6be0a39497c26d52ecf08de53b15101",
-      "artifactSha": "3dd4b058936ffbd35e64550ba98ee5b8999492da65582147bccd22b4100ccbb8",
-      "direct": [
-        "PreparedFile",
-        "OldFrame",
-        "ForcedPublish",
-        "CleanupSource"
-      ],
-      "bindings": {
-        "PreparedFile": "02d441c23d65c840da14630c35d20a021e6658a04ed3ee75dc661fe19c9adb8a",
-        "OldFrame": "425d82e65cc87047978dcbbf3345b6276cc9d120ce32d9aecbe770d246b3ee90",
-        "ForcedPublish": "007a281d1810faec269308f7ef1ec50eef5a9940695505a4e196f9420aa20a27",
-        "CleanupSource": "29a970148f94ba8594bbb114bcfef86d750ee26ad03e913a99db00582533d5b1"
-      }
-    },
-    "LiteralPublication": {
-      "category": "research",
-      "physical": 27,
-      "nonblank": 24,
-      "sourceSha": "3aa2026692b3b5ce4c7a19cb53cb521c84c7903cb6616dcdbacc54e1fbfa7327",
-      "artifactSha": "bb9f6d63706a3494d12cd6fb9fe8c07f8315f02e82fed4464abea544f3826a00",
-      "direct": [
-        "FileCommand"
-      ],
-      "bindings": {
-        "FileCommand": "3dd4b058936ffbd35e64550ba98ee5b8999492da65582147bccd22b4100ccbb8"
-      }
-    },
-    "ModePublication": {
-      "category": "research",
-      "physical": 43,
-      "nonblank": 39,
-      "sourceSha": "f6c2355d9c85abc0654d2bee7500bcc97551a148351829bbae799004c294d016",
-      "artifactSha": "e5eb8fd62aaf8c8bc0132ef975373615403107496f2b5ae084da50a0d927867b",
-      "direct": [
-        "LiteralPublication",
-        "OneHoleSource"
-      ],
-      "bindings": {
-        "LiteralPublication": "bb9f6d63706a3494d12cd6fb9fe8c07f8315f02e82fed4464abea544f3826a00",
-        "OneHoleSource": "392e354465a8acc010f483204d3a14a8feded7a93c3b5f297a104ec39e9208f8"
-      }
-    }
+  "cost": {
+    "all": [
+      224,
+      41750,
+      37792
+    ],
+    "research": [
+      115,
+      7860,
+      7282
+    ],
+    "product": [
+      107,
+      32112,
+      28906
+    ],
+    "Cli": [
+      2,
+      1778,
+      1604
+    ]
   },
+  "rebuilt": [
+    "TagMapRead",
+    "TagCellRead",
+    "CanonicalSections",
+    "PoolSliceRead",
+    "CanonicalModel",
+    "CanonicalSource",
+    "ModeValidator",
+    "PreparedFile",
+    "FileCommand",
+    "LiteralPublication",
+    "ModePublication"
+  ],
+  "unchanged_source_reused_from_verified_tail": [
+    "RewriteRange",
+    "RetagValid",
+    "RetagGeometry",
+    "PoolSource",
+    "RetagValidation",
+    "OriginalFacts"
+  ],
   "modules": {
     "AllocationBacking": {
       "category": "research",
@@ -332,13 +93,13 @@
       "category": "research",
       "physical": 61,
       "nonblank": 58,
-      "sourceSha": "ea3acb331d5800d356702fc7398eaa6f5c7d49ef78c43f3d87cdbe87f08b0550",
-      "artifactSha": "169ba0517b21a638bedb253206be3cbb9d5b2fc50fe16c78d01b76ae4a6d933d",
+      "sourceSha": "6fe888a823d2d125d89c6d33037bfcde4fa0fc5a8662fd1066546d04e39ff6dd",
+      "artifactSha": "1e7efe50bb89c047b08628cff87c53edd5252c2bc1dd5769cd41a10aa096726e",
       "direct": [
-        "PoolTailRead"
+        "CanonicalSections"
       ],
       "bindings": {
-        "PoolTailRead": "f5ac908a7cb5c0782c3bc2159f42378c898bafb702a890011faebf1c98c139b2"
+        "CanonicalSections": "f377be69cde507eefdcfa979d961b94a6c352a1ad78fa0e99e69887c70c74373"
       }
     },
     "CanonicalSections": {
@@ -356,16 +117,18 @@
     },
     "CanonicalSource": {
       "category": "research",
-      "physical": 57,
-      "nonblank": 54,
-      "sourceSha": "3769c634acc065f7c42584f24f0ed62717ff5dbee80302d4268d572e979ea496",
-      "artifactSha": "ab7cfd78193e35338703c6a4585e5d9fc7a030fac60a240a20cebc5e6b4ecbf2",
+      "physical": 59,
+      "nonblank": 56,
+      "sourceSha": "f49be76675fbaa5c6d24315223fe48bd2ab7553f27296953bb02a967dd5d873e",
+      "artifactSha": "90ab0b33690238d1a9c4a90762b3940be7d9a0ff2156a81aefcb6258251e8202",
       "direct": [
         "CanonicalModel",
+        "PoolSliceRead",
         "SonameProjection"
       ],
       "bindings": {
-        "CanonicalModel": "169ba0517b21a638bedb253206be3cbb9d5b2fc50fe16c78d01b76ae4a6d933d",
+        "CanonicalModel": "1e7efe50bb89c047b08628cff87c53edd5252c2bc1dd5769cd41a10aa096726e",
+        "PoolSliceRead": "dbc10a9659c221d663dfa136e9a16040a0f373df8bab9b580beafad2dddce681",
         "SonameProjection": "9d9d07596f2481827d69b555e8bc5b8ae5abe9fc272e698f803ea3d36e719650"
       }
     },
@@ -504,7 +267,7 @@
         "CleanupSource"
       ],
       "bindings": {
-        "PreparedFile": "02d441c23d65c840da14630c35d20a021e6658a04ed3ee75dc661fe19c9adb8a",
+        "PreparedFile": "6ffa17b959d2b30697bc2dab9c5ef6f7c9a0179c66b279ebd4da1f7788b01dc7",
         "OldFrame": "425d82e65cc87047978dcbbf3345b6276cc9d120ce32d9aecbe770d246b3ee90",
         "ForcedPublish": "007a281d1810faec269308f7ef1ec50eef5a9940695505a4e196f9420aa20a27",
         "CleanupSource": "29a970148f94ba8594bbb114bcfef86d750ee26ad03e913a99db00582533d5b1"
@@ -853,8 +616,8 @@
       "category": "research",
       "physical": 72,
       "nonblank": 67,
-      "sourceSha": "f6fb27e14d259c952b308176f803b3e0a892eef0936b03c27ec4bd1da340c6c5",
-      "artifactSha": "4a6acbe54634d5e8b159a7c56f4afd5a77089ef0880b1744932fffa2f9fd06fd",
+      "sourceSha": "70b9d60215990add4e1aa47441df99d27571a6603141e7ff606208d0f116fcb1",
+      "artifactSha": "4372fa27bbde22ccc0201a186309027f12689cec608029cd1c949bdf836e158a",
       "direct": [
         "ModeImage",
         "OriginalFacts",
@@ -863,7 +626,7 @@
       "bindings": {
         "ModeImage": "fd5da82a3d6af2435977e165ddc23a8483b5b03e6ed6751b62e270a5fa28b8bf",
         "OriginalFacts": "0f846815c473c666e48d22c57061a0b2a36afebf2e68b4ed58bac12067e0bc1a",
-        "CanonicalSource": "ab7cfd78193e35338703c6a4585e5d9fc7a030fac60a240a20cebc5e6b4ecbf2"
+        "CanonicalSource": "90ab0b33690238d1a9c4a90762b3940be7d9a0ff2156a81aefcb6258251e8202"
       }
     },
     "NameFrame": {
@@ -2357,6 +2120,21 @@
         "FreshPool"
       ]
     },
+    "PoolSliceRead": {
+      "category": "research",
+      "physical": 33,
+      "nonblank": 32,
+      "sourceSha": "4d00c3288b472cd9589693765fe6181dd7d06b727aa1ecbe0650b364ab0db2d0",
+      "artifactSha": "dbc10a9659c221d663dfa136e9a16040a0f373df8bab9b580beafad2dddce681",
+      "direct": [
+        "CanonicalSections",
+        "RewriteFrame"
+      ],
+      "bindings": {
+        "CanonicalSections": "f377be69cde507eefdcfa979d961b94a6c352a1ad78fa0e99e69887c70c74373",
+        "RewriteFrame": "4eb55f588e9a7a1260b1182c83af028d16a99efaa0fcb2015b17f9b638db5e76"
+      }
+    },
     "PoolSource": {
       "category": "research",
       "physical": 240,
@@ -2372,27 +2150,12 @@
         "ModeImage": "fd5da82a3d6af2435977e165ddc23a8483b5b03e6ed6751b62e270a5fa28b8bf"
       }
     },
-    "PoolTailRead": {
-      "category": "research",
-      "physical": 28,
-      "nonblank": 27,
-      "sourceSha": "cb2cb8ff3dece6ebe2dbd9f7988692021546b565588fb6b93e508f3d32f120f8",
-      "artifactSha": "f5ac908a7cb5c0782c3bc2159f42378c898bafb702a890011faebf1c98c139b2",
-      "direct": [
-        "CanonicalSections",
-        "RewriteFrame"
-      ],
-      "bindings": {
-        "CanonicalSections": "f377be69cde507eefdcfa979d961b94a6c352a1ad78fa0e99e69887c70c74373",
-        "RewriteFrame": "4eb55f588e9a7a1260b1182c83af028d16a99efaa0fcb2015b17f9b638db5e76"
-      }
-    },
     "PreparedFile": {
       "category": "research",
       "physical": 64,
       "nonblank": 62,
-      "sourceSha": "10c568884b0b560362eeb1026596fe991e74b82d6c86d885780e4ebc7eac2722",
-      "artifactSha": "02d441c23d65c840da14630c35d20a021e6658a04ed3ee75dc661fe19c9adb8a",
+      "sourceSha": "7215deed25fc14960beb5273b9db1a97130454b6861b0ccb762c460dd8f7fac8",
+      "artifactSha": "6ffa17b959d2b30697bc2dab9c5ef6f7c9a0179c66b279ebd4da1f7788b01dc7",
       "direct": [
         "ModeValidator",
         "ModeOutcome",
@@ -2404,7 +2167,7 @@
         "PublicationFacts"
       ],
       "bindings": {
-        "ModeValidator": "4a6acbe54634d5e8b159a7c56f4afd5a77089ef0880b1744932fffa2f9fd06fd",
+        "ModeValidator": "4372fa27bbde22ccc0201a186309027f12689cec608029cd1c949bdf836e158a",
         "ModeOutcome": "921d499263ceccfab443e5c958f75e5e5c839a4aa71c4358850a384d2f68d0f0",
         "OldFlags": "a2a5dc0cecd6758bf803b25932289f6437176892cae4e50ca4a6a42250b96654",
         "ForceActionSource": "32f51c49d2ca2365009ee18f1272c5be5b5d262f7d63be3201d554c945453c77",
@@ -2865,9 +2628,5 @@
         "SectionsChanged"
       ]
     }
-  },
-  "parent_source_ledger_sha": "09ca0dfd24a290a74b35923c2d81aa26b4d806aa113b6526f1860a1694000002",
-  "scope": [
-    "ModePublication"
-  ]
+  }
 }

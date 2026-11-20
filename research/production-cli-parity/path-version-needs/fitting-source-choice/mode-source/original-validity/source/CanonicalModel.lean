@@ -1,4 +1,4 @@
-import PoolTailRead
+import CanonicalSections
 open Patchelf Patchelf.Elf ClassView StoredNeeded
 namespace OriginalComparison.ModeImage
 open OriginalComparison.ModeValidity

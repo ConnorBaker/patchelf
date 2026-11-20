@@ -45,7 +45,7 @@ def qualifyFile (src text : ByteArray) (dest : String) : Except String (FileSour
   have parsed : parse src = .ok pe := by
     unfold parse parseImage; rw [header]; change (if v : e.IsValid then _ else _) = _; rw [dif_pos good]; rfl
   let ⟨plan,roles,_,see,checked,changed,versions,_,_⟩ ← OriginalComparison.checked (singleOptions dest false) src text e
-  let validator ← ModeImage.validateOriginal src plan.words h ⟨plan.license.1,by simp⟩ header plan.v.dynstr plan.poolIdx plan.lo plan.hi text true
+  let validator ← ModeImage.validateOriginal src plan.words h ⟨plan.license.1,by simp⟩ header plan.v.dynstr plan.poolIdx plan.lo plan.hi plan.slot.span.len text true
   let ⟨(),names⟩ ← peek "section names" (commandSectionNames e)
   let action ← changedAction src text pe
   let ⟨ready⟩ ← occurrenceReady roles text
