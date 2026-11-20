@@ -43,31 +43,7 @@ theorem spellBytes_useful {src : ByteArray} {writes : Words} {reads : List Span}
   exact ⟨by simp [spellBytes,h],fun _ member => emit_read h member,
     fun (_,_) member => emit_word h member⟩
 
-/-- ELF file inspection of a defined, sized STT_OBJECT uses its symbol value
-    within its allocated, file-backed section. Aliases contribute their own
-    intervals even when their symbol names come from an unrelated string pool. -/
-def declaredObjects (v : View) (src : ByteArray) : Except String (List Span) := do
-  let f := v.format
-  let mut reads := []
-  for (tab,i) in v.sections.zipIdx do
-    if tab.kind != 2 && tab.kind != 11 then continue
-    need (tab.file.within src.size && tab.file.len%f.symbol.size == 0 &&
-      f.field src f.sectionTable (v.shBase i) .entrySize == f.symbol.size)
-      "invalid symbol table in dependency spelling"
-    for j in [:tab.file.len/f.symbol.size] do
-      let sym := f.field src f.symbol (tab.file.pos+j*f.symbol.size)
-      let len := sym .fileSize
-      let index := sym .link
-      if sym .info % 16 != 1 || len == 0 || index == 0 then continue
-      need (index != 0xffff) "extended symbol index requires an additional section binding"
-      if index ≥ 0xff00 then continue
-      let some owner := v.sections[index]? | throw "invalid object section index"
-      if owner.kind == 8 || f.field src f.sectionTable (v.shBase index) .flags &&& 2 == 0 then continue
-      let addr := sym .value
-      need (owner.file.within src.size && owner.addr ≤ addr && addr+len ≤ owner.addr+owner.file.len)
-        "object extends beyond its declared section"
-      reads := ⟨owner.file.pos+(addr-owner.addr),len⟩ :: reads
-  return reads
+abbrev declaredObjects := ClassView.declaredObjectFiles
 
 /-- Elect original roles and storage. Both write demands and retained first-NUL
     intervals can be decided before any destination exists. -/
@@ -95,8 +71,8 @@ def spellingMaterials (src old text : ByteArray) (source : MappedRequirements.So
   let definitions ← if v.sections.any (·.kind == 0x6ffffffd) then
     some <$> v.linkedDefinitionArea src
   else pure none
-  let mut reads ← declaredObjects v src
-  let mut objects : List Span := []
+  let mut reads := source.objects.filterMap (·.file)
+  let mut objects := source.objects.map (·.memory)
   if let some area := definitions then
     let observed ← area.denote v.format src
     reads := area.table :: reads
@@ -140,11 +116,7 @@ def spellingMaterials (src old text : ByteArray) (source : MappedRequirements.So
         need (span.pos ≥ layer.fileBase &&
           reserved.all (fun r => !(Span.mk (layer.fileVA.pos+span.pos-layer.fileBase) span.len).overlaps r))
           "dependency spelling aliases reserved runtime storage"
-        for j in [:span.len] do
-          let off := span.pos+j
-          let va := layer.fileVA.pos+off-layer.fileBase
-          if objects.any (fun r => r.pos ≤ va && va < r.pos+r.len) then
-            if (← initialOffset layers src.size va) == some off then reads := ⟨off,1⟩ :: reads
+  reads := (← mappedObjectReads layers src.size objects (writes.map Prod.fst)) ++ reads
   return (writes,reads)
 
 /-- Interpret each original dependency before solving for shared physical index words. -/
@@ -203,7 +175,9 @@ def occurrenceMaterials (src : ByteArray) (pairs : List Names) (source : MappedR
       origins.all (fun p => !site.field.overlaps ⟨p,v.pht.len⟩)
   let (_,operands) ← observeRelocationSites src fun _ _ _ reads => reads
   let frame := (operands.flatten.flatten.filterMap id).toList.map (fun n => (⟨n,1⟩ : Span))
-  return ⟨v.format,sites,goals,allowed,notes ++ frame ++ (← declaredObjects v src)⟩
+  let objects := source.objects.map (·.memory) ++ source.roles.flatMap (fun r => r.symbols.objects.toList.map Prod.fst)
+  let mapped ← mappedObjectReads layers src.size objects (sites.toList.map (·.field))
+  return ⟨v.format,sites,goals,allowed,notes ++ frame ++ source.objects.filterMap (·.file) ++ mapped⟩
 
 def occurrencePlan (src : ByteArray) (pairs : List Names) (source : MappedRequirements.Source) : Except String Words := do
   let m ← occurrenceMaterials src pairs source

@@ -2,6 +2,7 @@ module
 
 public import Patchelf.Elf.VersionReference
 public import Patchelf.Elf.MappedDefinitions
+public import Patchelf.Elf.ClassObjects
 
 @[expose] public section
 namespace Patchelf.Elf.MappedRequirements
@@ -74,11 +75,15 @@ structure Source where
   layers : List LoadPages
   linked : Array (Nat × ByteArray)
   roles : List Role
+  objects : List ObjectLocation
+  objectData : List ObjectValue
 
 def elect (bs : ByteArray) : Except String (Option Source) := do
   let v ← view bs
   let some layers := v.i386Pages bs | return none
-  return some ⟨v,layers,← v.dynamicStrings bs,← (← v.i386ProgramRoles bs layers).mapM (readRole v bs layers)⟩
+  let objects ← objectLocations v bs
+  return some ⟨v,layers,← v.dynamicStrings bs,← (← v.i386ProgramRoles bs layers).mapM (readRole v bs layers),
+    objects,← objectValues v bs layers objects⟩
 
 def Source.names (s : Source) := s.linked :: s.roles.map (·.strings)
 
@@ -86,7 +91,7 @@ def Source.dependencies (s : Source) :=
   s.names.flatMap fun rows => rows.toList.filterMap fun (t,n) => if t == 1 then some n else none
 
 def Source.meaning (s : Source) (pairs : List Names) :=
-  (s.names.map (Array.map fun (tag,name) => (tag,if tag == 1 then StoredNeeded.rename pairs name else name)),
+  (s.objectData,s.names.map (Array.map fun (tag,name) => (tag,if tag == 1 then StoredNeeded.rename pairs name else name)),
    MappedRequirements.meaning (s.roles.map (·.requirements)) pairs,
    MappedDefinitions.meaning (s.roles.map (·.definitions)), s.roles.map (·.symbols.exports),
    s.roles.map fun r => r.symbols.table?.map (VersionReference.bindings s.view.format
@@ -147,7 +152,12 @@ def repair (src dst : ByteArray) (source : Source) (pairs : List Names) : Except
   let direct := emit dst writes
   let notes ← roleNotes src
   let allowed := writes.all fun (s,_) => MappedVersym.pointerAllowed v origins s
-  let result ← if allowed && (roleNotes direct).toOption == some notes then pure direct
+  let observed := do
+    let seen ← view direct
+    let some pages := seen.i386Pages direct | throw "missing i386 object mappings"
+    objectValues seen direct pages (← objectLocations seen direct)
+  let retainsObjects := observed.toOption == some source.objectData
+  let result ← if allowed && retainsObjects && (roleNotes direct).toOption == some notes then pure direct
     else separateChains v dst layers origins before pairs
   let result ← MappedDefinitions.repair (source.roles.map (·.definitions)) result
   if (checkElected (some source) result pairs).isOk then return result
