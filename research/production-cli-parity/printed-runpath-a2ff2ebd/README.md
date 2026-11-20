@@ -1,0 +1,7 @@
+# a2ff2ebd suite and mixed-command replay
+
+The frozen a2ff2ebd native executable passed 65 of 74 original upstream scripts, with nine platform or linker-layout skips. All 25 exercised property cases passed. The full tracked local suite passed 78 of 79 tests. The version-definition test skipped because its linker layouts kept the definition in place. The script outcomes, fixture digests and tool digests agree with the previous replay. [Per-case receipt (gzip JSON)](receipt.json.gz) · [Prior suite and fixture digests](../printed-runpath-4a467e7f/receipt.json)
+
+The four command forms on each of 13 inputs reproduce the predecessor’s 52 individual outcomes, including stdout, command status, diagnostics and destination contents. Native APT and its ABI-edited result both load the 8.6.4 provider. Plain print, print beside the ABI edit, and reopened print return B. ARM and s390x print the original raw bytes before a subsequent path-set refusal and preserve a fresh destination’s absence. [Prior three-writer comparison](../printed-runpath-8d249626/README.md)
+
+The public native commands are `parse` and `validate`. They accept zero string-table size with zero symbol-name index, size one with index zero and size two with index one. Both refuse a one-byte table with index one, a nonzero first string-table byte, and a missing final NUL. An initial invocation of the handler name `inspect` treated it as a filename. The receipt contains the corrected public-command runs. [String-table boundary semantics](../strtab-abi-boundaries/README.md)
