@@ -30,3 +30,5 @@ python3 replay.py --production "$PRODUCTION" --sdk "$LEAN_SDK" \
 ```
 
 The replay recovers the 48 common sources from the CCE packet and selects the three joined replacements from this directory. It rechecks the actual import graph, each source and object hash, the all-owned axiom audit and, when supplied, the normal command case table. The controls leave broader ELF applicability and external loader observation outside the proved result.
+
+Root independently ran the ten command controls with the 5a binary, rebuilt the fresh proof in a separate directory, and reproduced the full 143-module binding inventory and all ten qualification/readback lines. The earlier cce proof reproduced its 139-module inventory. The ten-line output SHA-256 on both was `d5c0654dddb8cc8038c17aa5563f2bba4e82115c3031914a0349562ed92c8fac`.
