@@ -291,9 +291,10 @@ def pools (src : ByteArray) (source : PathNameSource) : Except String (List (Pat
       out := (role,area)::out
   return out
 
-def objectProtectionAt (src : ByteArray) (source : PathNameSource) (areas : List Span) : Except String (List Span) := do
+def objectProtectionAt (src : ByteArray) (source : PathNameSource) (areas : Except String (List Span)) : Except String (List Span) := do
   let objects := (← objectLocationsWith source.view src (256^source.view.format.word) false (structuredObject src source)).filter (·.file.isSome)
   let mut reads := objects.filterMap (·.file)
+  let areas ← areas
   for (_,roles) in source.worlds do
     for role in roles do
       let actual ← runtimeObjects src source role
@@ -302,7 +303,7 @@ def objectProtectionAt (src : ByteArray) (source : PathNameSource) (areas : List
   return reads
 
 def objectProtection (src : ByteArray) (source : PathNameSource) : Except String (List Span) := do
-  objectProtectionAt src source ((← pools src source).map Prod.snd)
+  objectProtectionAt src source (List.map Prod.snd <$> pools src source)
 
 def relativeReads (area : Span) (reads : List Span) : List Span :=
   reads.filterMap fun r =>
@@ -369,7 +370,7 @@ def versionSlot (src : ByteArray) (area : Span) (index : Nat) (old text : ByteAr
   let span := Span.mk (area.pos+index) (old.size+1)
   let patch := rewritePathRange (span.bytes src) 0 old.size text
   let (_,resources) ← versionResources src s
-  let mut reads := (← prepare src s 29 false).reads ++ resources ++ (← objectProtectionAt src s [span])
+  let mut reads := (← prepare src s 29 false).reads ++ resources ++ (← objectProtectionAt src s (.ok [span]))
   for r in s.linked do reads := r.extent :: reads
   for (_,rs) in s.worlds do
     for r in rs do reads := (← s.view.runtimeOrigin (some r.layers) src r.extent.pos r.extent.len) :: reads
