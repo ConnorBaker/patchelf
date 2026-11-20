@@ -1,0 +1,62 @@
+Probe.lean:4:0: error: failed to synthesize
+  LawfulMonad IO
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+Probe.lean:5:0: error: failed to synthesize
+  WPMonad IO ?m.1
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+Probe.lean:6:0: error: failed to synthesize
+  WPMonad FlagRun ?m.1
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+EStateM.Result.{u} (ε σ α : Type u) : Type u
+Std.Do.PredTrans.apply_Bind_bind.{u} {ps : PostShape} {α β : Type u} (x : PredTrans ps α) (f : α → PredTrans ps β)
+  (Q : PostCond β ps) : (x >>= f).apply Q = x.apply (fun a => (f a).apply Q, Q.snd)
+Std.Do.WPMonad.wp_bind.{u, v} {m : Type u → Type v} {ps : outParam PostShape} {inst✝ : Monad m} [self : WPMonad m ps]
+  {α β : Type u} (x : m α) (f : α → m β) :
+  (wp do
+      let a ← x
+      f a) =
+    do
+    let a ← wp x
+    wp (f a)
+Std.Do.PostCond.{u} (α : Type u) (ps : PostShape) : Type u
+Std.Do.PredTrans.apply.{u} {ps : PostShape} {α : Type u} (t : PredTrans ps α) (Q : PostCond α ps) : Assertion ps
+EStateM.run_bind.{u_1} {ε σ α β : Type u_1} {s : σ} (x : EStateM ε σ α) (f : α → EStateM ε σ β) :
+  (x >>= f).run s =
+    match x.run s with
+    | EStateM.Result.ok x s => (f x).run s
+    | EStateM.Result.error e s => EStateM.Result.error e s
+LawfulMonad.mk'.{u, v} (m : Type u → Type v) [Monad m] (id_map : ∀ {α : Type u} (x : m α), id <$> x = x)
+  (pure_bind : ∀ {α β : Type u} (x : α) (f : α → m β), pure x >>= f = f x)
+  (bind_assoc : ∀ {α β γ : Type u} (x : m α) (f : α → m β) (g : β → m γ), x >>= f >>= g = x >>= fun x => f x >>= g)
+  (map_const : ∀ {α β : Type u} (x : α) (y : m β), Functor.mapConst x y = Function.const β x <$> y := by intros; rfl)
+  (seqLeft_eq :
+    ∀ {α β : Type u} (x : m α) (y : m β),
+      x <* y = do
+        let a ← x
+        let _ ← y
+        pure a := by
+    intros; rfl)
+  (seqRight_eq :
+    ∀ {α β : Type u} (x : m α) (y : m β),
+      x *> y = do
+        let _ ← x
+        y := by
+    intros; rfl)
+  (bind_pure_comp :
+    ∀ {α β : Type u} (f : α → β) (x : m α),
+      (do
+          let y ← x
+          pure (f y)) =
+        f <$> x := by
+    intros; rfl)
+  (bind_map :
+    ∀ {α β : Type u} (f : m (α → β)) (x : m α),
+      (do
+          let x_1 ← f
+          x_1 <$> x) =
+        f <*> x := by
+    intros; rfl) :
+  LawfulMonad m

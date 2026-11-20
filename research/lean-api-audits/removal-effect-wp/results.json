@@ -1,0 +1,584 @@
+{
+  "baseline": {
+    "ledger": "409bab55908898cd496d98a1147522c80c560a3e71297bfb51ebf1ef6524becb",
+    "electedArtifactFacetsRehashed": 437,
+    "boundNodes": 149,
+    "sdk": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b"
+  },
+  "variants": {
+    "original": {
+      "modules": {},
+      "roots": {
+        "StopQualified": {
+          "closureModulesPhysicalNonblank": [
+            147,
+            31739,
+            28478
+          ],
+          "compilerImportedModuleCount": 2195,
+          "sdkStdDoModules": 17
+        },
+        "StopQualifiedMain": {
+          "closureModulesPhysicalNonblank": [
+            149,
+            31812,
+            28543
+          ],
+          "compilerImportedModuleCount": 2197,
+          "sdkStdDoModules": 17
+        }
+      }
+    },
+    "direct": {
+      "modules": {
+        "RemoveFile": {
+          "source": "32c3d63929d38f5fb402f56dc9adb83e8c3de4e08856a4f644d050d14227b0e7",
+          "olean": "4668ff5fe4e8c804c2f9ef6a75807a48e0de3b12d49411c4e6ea6703830821bb",
+          "lines": 25,
+          "imports": [
+            [
+              "Init.olean",
+              "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+            ],
+            [
+              "RemovalInput.olean",
+              "76e32bae32117bd0ae19df8ed21f2550423ab70f410bf324fe6599f4ef4e6515"
+            ]
+          ]
+        },
+        "RemoveCommand": {
+          "source": "5544a6c28c116010f7b1e43c786903cd358d27f3d1f64416b1fc8fe50491ee34",
+          "olean": "172ac3f8d69933aa6a5496124924ccfd06e2ec4e737dab07991a08b846119dc7",
+          "lines": 33,
+          "imports": [
+            [
+              "Init.olean",
+              "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+            ],
+            [
+              "GeneralRemoval.olean",
+              "ea7732eef21f99d4f390e7f9f8dd320a2baac42ba9b33435172de86e7255c72a"
+            ],
+            [
+              "RemoveFile.olean",
+              "4668ff5fe4e8c804c2f9ef6a75807a48e0de3b12d49411c4e6ea6703830821bb"
+            ],
+            [
+              "RemovalOutput.olean",
+              "f409d14565fe671a0349f75cb5563cd276fe86fe52aad0a4289500f8e20219b4"
+            ]
+          ]
+        },
+        "StopQualified": {
+          "source": "aa7f81936e5ca82e7b3a500154fc7f908dabbc0a69ec8649f62a656794d44c6c",
+          "olean": "65cbda4049ad1c74319ff21386823e4ca9a64f54c5f274e750c972a4f325d7cd",
+          "lines": 86,
+          "imports": [
+            [
+              "Init.olean",
+              "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+            ],
+            [
+              "StopStep.olean",
+              "24ab2358882b39e561e56709cf2ab48b46379e01f1cad1137f9ce6bc482c5d7b"
+            ],
+            [
+              "StopTrailer.olean",
+              "1b99608637454d275e2fa8b07d1694589f1627b8acc1bdd3855a6e7f924a6103"
+            ],
+            [
+              "RuntimeStopUseful.olean",
+              "b4dd2db12a2a605c8ff15a49f6a9ee7f55ca5230235a9e296bff5fa53f8b9c3f"
+            ],
+            [
+              "RuntimeStopRelocations.olean",
+              "3abe303cf4b4f107f38c41b79b6695a8e079eaa937e8c2ca22ade8a3a97614fe"
+            ],
+            [
+              "FilterValidation.olean",
+              "5d53c4538df68db061146ef678c9421bedf0a830a38bd6a67063dbe1b47462c2"
+            ],
+            [
+              "StopCache.olean",
+              "24d80dd61d49ec2d9cfb4f9957454f5d9bed22418cc16635d6d24e9a3dd051c3"
+            ],
+            [
+              "RemoveCommand.olean",
+              "172ac3f8d69933aa6a5496124924ccfd06e2ec4e737dab07991a08b846119dc7"
+            ]
+          ]
+        },
+        "StopQualifiedMain": {
+          "source": "6f71b29f150b038e7534d2b3a821b4aa0d0dded0d46bfbd8462c365e67bafd14",
+          "olean": "408cdbd9f381637449f65dd12b26ffe87052b37bb4ec6246dae72f7e9eda5e85",
+          "lines": 57,
+          "imports": [
+            [
+              "Init.olean",
+              "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+            ],
+            [
+              "StopQualified.olean",
+              "65cbda4049ad1c74319ff21386823e4ca9a64f54c5f274e750c972a4f325d7cd"
+            ],
+            [
+              "TrailerAdmission.olean",
+              "581de62575b17bb0f681fd687ae95417d2dd1802c097db3e6c85afbb8d91dbea"
+            ]
+          ]
+        }
+      },
+      "roots": {
+        "StopQualified": {
+          "closureModulesPhysicalNonblank": [
+            147,
+            31730,
+            28469
+          ],
+          "compilerImportedModuleCount": 2195,
+          "sdkStdDoModules": 17
+        },
+        "StopQualifiedMain": {
+          "closureModulesPhysicalNonblank": [
+            149,
+            31803,
+            28534
+          ],
+          "compilerImportedModuleCount": 2197,
+          "sdkStdDoModules": 17
+        }
+      },
+      "sourceClassifications": [
+        {
+          "label": "1540-output-both-links",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-dyn-addr",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-dyn-link",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-pool-restored-dyn-link",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-pool-restored-sym-addr",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-pool-restored-sym-link",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-program-partial",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-section-partial",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-sym-addr",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-sym-link",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "positions",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "positions",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "positions",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-both-short",
+          "outcome": [
+            "refused",
+            "native parse"
+          ]
+        },
+        {
+          "label": "1540-output-duplicate-same",
+          "outcome": [
+            "refused",
+            "native parse"
+          ]
+        },
+        {
+          "label": "1540-output-symbol-outside-pool",
+          "outcome": [
+            "refused",
+            "native parse"
+          ]
+        },
+        {
+          "label": "1540-output-pool-linked-cut",
+          "outcome": [
+            "refused",
+            "native parse"
+          ]
+        },
+        {
+          "label": "1540-input",
+          "outcome": [
+            "refused",
+            "preferred reader succeeded"
+          ]
+        },
+        {
+          "label": "positions",
+          "outcome": [
+            "refused",
+            "no path row"
+          ]
+        }
+      ],
+      "freshPortableReplay": {
+        "sourceAndArtifactHashesMatch": [
+          "RemoveFile",
+          "RemoveCommand",
+          "StopQualified",
+          "StopQualifiedMain"
+        ],
+        "kernel": [
+          "StopQualified",
+          "StopQualifiedMain"
+        ],
+        "classificationsIdentical": 19
+      }
+    },
+    "wp": {
+      "modules": {
+        "RemoveFile": {
+          "source": "8f6591f29b13eddfde453d94944dd10c397c626465388bdbad247081817c22b9",
+          "olean": "f7198b2ac2d00935b82aa9223d22b93f1a3988eed213e731e8113e96cb980df6",
+          "lines": 31,
+          "imports": [
+            [
+              "Init.olean",
+              "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+            ],
+            [
+              "RemovalInput.olean",
+              "76e32bae32117bd0ae19df8ed21f2550423ab70f410bf324fe6599f4ef4e6515"
+            ],
+            [
+              "ReachedWP.olean",
+              "cd8f380be49113d85903ff747a9ad6f171ea8682323a19be0f63a356b5924030"
+            ]
+          ]
+        },
+        "RemoveCommand": {
+          "source": "5544a6c28c116010f7b1e43c786903cd358d27f3d1f64416b1fc8fe50491ee34",
+          "olean": "48aa464bb58d053601b02609e8817d957763a99acdfb012d2afb0063640ad6b8",
+          "lines": 33,
+          "imports": [
+            [
+              "Init.olean",
+              "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+            ],
+            [
+              "GeneralRemoval.olean",
+              "ea7732eef21f99d4f390e7f9f8dd320a2baac42ba9b33435172de86e7255c72a"
+            ],
+            [
+              "RemoveFile.olean",
+              "f7198b2ac2d00935b82aa9223d22b93f1a3988eed213e731e8113e96cb980df6"
+            ],
+            [
+              "RemovalOutput.olean",
+              "f409d14565fe671a0349f75cb5563cd276fe86fe52aad0a4289500f8e20219b4"
+            ]
+          ]
+        },
+        "StopQualified": {
+          "source": "aa7f81936e5ca82e7b3a500154fc7f908dabbc0a69ec8649f62a656794d44c6c",
+          "olean": "eca5f149c211e55b5a2b65ed98290c2fb323fd78bca25706da48cc97c47485ae",
+          "lines": 86,
+          "imports": [
+            [
+              "Init.olean",
+              "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+            ],
+            [
+              "StopStep.olean",
+              "24ab2358882b39e561e56709cf2ab48b46379e01f1cad1137f9ce6bc482c5d7b"
+            ],
+            [
+              "StopTrailer.olean",
+              "1b99608637454d275e2fa8b07d1694589f1627b8acc1bdd3855a6e7f924a6103"
+            ],
+            [
+              "RuntimeStopUseful.olean",
+              "b4dd2db12a2a605c8ff15a49f6a9ee7f55ca5230235a9e296bff5fa53f8b9c3f"
+            ],
+            [
+              "RuntimeStopRelocations.olean",
+              "3abe303cf4b4f107f38c41b79b6695a8e079eaa937e8c2ca22ade8a3a97614fe"
+            ],
+            [
+              "FilterValidation.olean",
+              "5d53c4538df68db061146ef678c9421bedf0a830a38bd6a67063dbe1b47462c2"
+            ],
+            [
+              "StopCache.olean",
+              "24d80dd61d49ec2d9cfb4f9957454f5d9bed22418cc16635d6d24e9a3dd051c3"
+            ],
+            [
+              "RemoveCommand.olean",
+              "48aa464bb58d053601b02609e8817d957763a99acdfb012d2afb0063640ad6b8"
+            ]
+          ]
+        },
+        "StopQualifiedMain": {
+          "source": "6f71b29f150b038e7534d2b3a821b4aa0d0dded0d46bfbd8462c365e67bafd14",
+          "olean": "408cdbd9f381637449f65dd12b26ffe87052b37bb4ec6246dae72f7e9eda5e85",
+          "lines": 57,
+          "imports": [
+            [
+              "Init.olean",
+              "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+            ],
+            [
+              "StopQualified.olean",
+              "eca5f149c211e55b5a2b65ed98290c2fb323fd78bca25706da48cc97c47485ae"
+            ],
+            [
+              "TrailerAdmission.olean",
+              "581de62575b17bb0f681fd687ae95417d2dd1802c097db3e6c85afbb8d91dbea"
+            ]
+          ]
+        },
+        "ReachedWP": {
+          "source": "14bd37c4759609bc2ccdcd55c3b38a2e9dd155aad8dd6f83c1c64da7732d881b",
+          "olean": "cd8f380be49113d85903ff747a9ad6f171ea8682323a19be0f63a356b5924030",
+          "lines": 58,
+          "imports": [
+            [
+              "Init.olean",
+              "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+            ],
+            [
+              "Do.olean",
+              "05215205e27c9ef336ade5f2795be18bf81dad11561be437aeb5a3b3c8ad21cd"
+            ]
+          ]
+        },
+        "Effects": {
+          "source": "52c0ff9e13aad058cc7d72f8d664777f283267cd790c147fe32beea44936c1db",
+          "olean": "922ebdf1a2d9a5c145ba1b90e3ed18902fca701969d0109f4c225a835b422853",
+          "lines": 57,
+          "imports": [
+            [
+              "Init.olean",
+              "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+            ],
+            [
+              "RemoveCommand.olean",
+              "48aa464bb58d053601b02609e8817d957763a99acdfb012d2afb0063640ad6b8"
+            ],
+            [
+              "ReachedWP.olean",
+              "cd8f380be49113d85903ff747a9ad6f171ea8682323a19be0f63a356b5924030"
+            ]
+          ]
+        }
+      },
+      "roots": {
+        "StopQualified": {
+          "closureModulesPhysicalNonblank": [
+            148,
+            31794,
+            28527
+          ],
+          "compilerImportedModuleCount": 2196,
+          "sdkStdDoModules": 17
+        },
+        "StopQualifiedMain": {
+          "closureModulesPhysicalNonblank": [
+            150,
+            31867,
+            28592
+          ],
+          "compilerImportedModuleCount": 2198,
+          "sdkStdDoModules": 17
+        }
+      },
+      "sourceClassifications": [
+        {
+          "label": "1540-output-both-links",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-dyn-addr",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-dyn-link",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-pool-restored-dyn-link",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-pool-restored-sym-addr",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-pool-restored-sym-link",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-program-partial",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-section-partial",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-sym-addr",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-sym-link",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "positions",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "positions",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "positions",
+          "outcome": [
+            "accepted"
+          ]
+        },
+        {
+          "label": "1540-output-both-short",
+          "outcome": [
+            "refused",
+            "native parse"
+          ]
+        },
+        {
+          "label": "1540-output-duplicate-same",
+          "outcome": [
+            "refused",
+            "native parse"
+          ]
+        },
+        {
+          "label": "1540-output-symbol-outside-pool",
+          "outcome": [
+            "refused",
+            "native parse"
+          ]
+        },
+        {
+          "label": "1540-output-pool-linked-cut",
+          "outcome": [
+            "refused",
+            "native parse"
+          ]
+        },
+        {
+          "label": "1540-input",
+          "outcome": [
+            "refused",
+            "preferred reader succeeded"
+          ]
+        },
+        {
+          "label": "positions",
+          "outcome": [
+            "refused",
+            "no path row"
+          ]
+        }
+      ],
+      "freshPortableReplay": {
+        "sourceAndArtifactHashesMatch": [
+          "RemoveFile",
+          "RemoveCommand",
+          "StopQualified",
+          "StopQualifiedMain",
+          "ReachedWP",
+          "Effects"
+        ],
+        "kernel": [
+          "StopQualified",
+          "StopQualifiedMain",
+          "Effects"
+        ],
+        "classificationsIdentical": 19
+      }
+    }
+  }
+}
