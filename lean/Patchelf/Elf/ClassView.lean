@@ -143,7 +143,7 @@ def viewTables (hdr : ByteArray) (fileSize : Nat)
   unless header ≤ hdr.size do throw "truncated ELF header"
   let read := f.field hdr f.header 0
   let obj := read .kind
-  unless (obj == 2 || obj == 3) && read .version == 1 do throw "wrong ELF type or version"
+  unless obj == 2 || obj == 3 do throw "wrong ELF type"
   let po := read .phoff
   let so := read .shoff
   let ps := read .phentsize
@@ -151,8 +151,12 @@ def viewTables (hdr : ByteArray) (fileSize : Nat)
   let ss := read .shentsize
   let sn := read .shnum
   let names := read .shstrndx
-  unless read .ehsize == header && ps == f.program.size && ss == f.sectionTable.size && names < sn &&
-      po + pn*ps ≤ fileSize && so + sn*ss ≤ fileSize do throw "invalid ELF header table bounds"
+  unless po + pn*ps ≤ fileSize do throw "program header table out of bounds"
+  unless so + sn*ss ≤ fileSize do throw "section header table out of bounds"
+  unless ps == f.program.size do throw "program headers have wrong size"
+  unless ss == f.sectionTable.size do throw "section headers have wrong size"
+  unless names < sn do throw "string table index out of bounds"
+  unless read .version == 1 && read .ehsize == header do throw "invalid ELF header version or size"
   let mut segments := #[]
   for i in [:pn] do
     let base := po + i*ps
@@ -165,7 +169,8 @@ def viewTables (hdr : ByteArray) (fileSize : Nat)
     let s := sectionRow f (so+i*ss)
     let file := Span.mk (s .offset) (s .fileSize)
     let kind := s .kind
-    unless kind == 8 || file.within fileSize do throw "section outside file"
+    unless kind == 8 || file.within fileSize do
+      throw (if file.pos > fileSize then "data offset extends past file end" else "data region extends past file end")
     sections := sections.push ⟨s .name,kind,file,s .address,s .link⟩
   checkNameOffsets sections names (·.file.len) (·.name)
   return ⟨f,obj,names,⟨0,header⟩,⟨po,pn*ps⟩,⟨so,sn*ss⟩,sections,segments⟩
@@ -190,17 +195,17 @@ def View.interpreter (v : View) (bs : ByteArray) : Except String ByteArray := do
   let some path := (StringTable.mk (s.file.bytes bs)).lookup 0 | throw "unterminated interpreter"
   return path
 
-def Format.rows (f : Format) (bs : ByteArray) (span : Span) : Except String (Array (Nat × Nat)) := do
+def Format.rows (f : Format) (bs : ByteArray) (span : Span) (requireTerminator := true) : Except String (Array (Nat × Nat)) := do
   let schema := f.dynamic
   let stride := schema.size
   let mut rows := #[]
-  unless span.within bs.size && span.len % stride == 0 do throw "invalid dynamic extent"
+  unless span.within bs.size && (!requireTerminator || span.len % stride == 0) do throw "invalid dynamic extent"
   for i in [:span.len / stride] do
     let row := f.field bs schema (span.pos + i*stride)
     let tag := row .tag
     if tag == 0 then return rows
     rows := rows.push (tag,row .value)
-  throw "unterminated dynamic table"
+  if requireTerminator then throw "unterminated dynamic table" else return rows
 
 def refStrings (pool : ByteArray) (rows : Array (Nat × Nat)) :
     Except String (Array (Nat × ByteArray)) := do
@@ -215,16 +220,30 @@ def refStrings (pool : ByteArray) (rows : Array (Nat × Nat)) :
 /-- The named section consumer uses its linked pool; the runtime consumer
     in ClassPlacement uses PT_DYNAMIC and virtual addresses with these same
     table and string interpretations. -/
-def View.dynamicStrings (v : View) (bs : ByteArray) (requireAligned := false) :
+def View.dynamicStrings (v : View) (bs : ByteArray) :
     Except String (Array (Nat × ByteArray)) := do
   let dyn ← v.section bs ".dynamic"
   if dyn.kind == 8 then return #[]
-  if requireAligned && dyn.file.pos % v.format.word != 0 then
-    throw "section content is not naturally aligned"
   let pool ← v.section bs ".dynstr"
   unless dyn.kind == 6 && pool.kind == 3 && v.sections[dyn.link]? == some pool do
     throw "inconsistent dynamic string-table link"
   refStrings (pool.file.bytes bs) (← v.format.rows bs dyn.file)
+
+/-- The public dependency listing reads physical records by section name.
+    Section type and sh_link do not select the bytes for this command. -/
+def View.printedNeeded (v : View) (bs : ByteArray) : Except String (Array (Except String ByteArray)) := do
+  let dyn ← v.section bs ".dynamic"
+  let strs ← v.section bs ".dynstr"
+  unless strs.file.within bs.size do throw "string table extends past file end"
+  let pool : StringTable := ⟨strs.file.bytes bs⟩
+  unless pool.bytes.data.back? == some 0 do throw "string table is not NUL-terminated"
+  unless dyn.file.within bs.size do throw "dynamic data region extends past file end"
+  unless dyn.file.pos % v.format.word == 0 do throw "section content is not naturally aligned"
+  let rows ← v.format.rows bs dyn.file false
+  let refs := rows.filterMap fun (tag,off) => if tag == 1 then some off else none
+  return refs.map fun off => do
+    let some name := pool.lookup off | throw "string table index out of bounds"
+    return name
 
 def View.stack (v : View) := v.segments.find? (fun s => s.kind == 0x6474e551)
 

@@ -57,12 +57,16 @@ def flagStep (r : Except CliError RunResult) (edit : OldSections.Edit := .other)
         (OldSections.retain history edit prev.bytes next.bytes prev.parsed.elf next.parsed.elf).mapError CliError.message
       if edit == .path && restored != next.bytes then
         IO.ofExcept (ClassView.retainRuntimeRelocations prev.bytes restored)
-      let parsed ← IO.ofExcept <| (parse restored).mapError fun e => s!"parse failed: {repr e}"
+      let parsed ← IO.ofExcept <| (parse restored).mapError parseErrorMessage
       set {prev with toProgramEditSource := {next with bytes := restored, parsed}, retained := some history}
     else set {prev with toProgramEditSource := next}
 
 def flagLine (bytes : ByteArray) : IO Unit := do
   (← IO.getStdout).write (bytes.push 10)
+
+/-- Emit each valid dependency as it is reached, even when a later offset fails. -/
+def printNeededLines (v : ClassView.View) (bytes : ByteArray) : IO Unit := do
+  for row in ← IO.ofExcept (v.printedNeeded bytes) do flagLine (← IO.ofExcept row)
 
 def flagDynStrings (e : ElfFile) (tag : DynTag) : IO (List ByteArray) :=
   IO.ofExcept (Run.dynStrings e tag)
@@ -162,8 +166,7 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
   if a.has "--print-needed" then
     let bytes := (← get).bytes
     let v ← IO.ofExcept (ClassView.view bytes)
-    for (tag,lib) in ← IO.ofExcept (v.dynamicStrings bytes true) do
-      if tag == 1 then flagLine lib
+    printNeededLines v bytes
   let st ← get
   let removal ← IO.ofExcept <| (removeNeededMany st.bytes st.parsed.elf (a.strings "--remove-needed")).mapError CliError.message
   if let .bytes _ := removal then
@@ -233,6 +236,49 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
       let chmod ← IO.Process.output { cmd := "chmod", args := #["+x", "--", dest.toString] }
       if chmod.exitCode != 0 then throw <| IO.userError chmod.stderr
 
+/-- Find a symbol whose record and unnamed section header survived at the
+    same indices on both sides of a path edit. -/
+def keptUnnamedSymbol? (input out : ByteArray) : Option Nat := do
+  let src ← (ClassView.view input).toOption
+  let names ← src.sections[src.names]?
+  let unnamed := fun (bytes : ByteArray) (names s : ClassView.Section) =>
+    s.name == 0 || (s.name < names.file.len && bytes[names.file.pos+s.name]? == some 0)
+  guard (src.sections.toList.drop 1 |>.any (unnamed input names))
+  let dst ← (ClassView.view out).toOption
+  let newNames ← dst.sections[dst.names]?
+  guard (src.format == dst.format)
+  let paths (v : ClassView.View) (b : ByteArray) : Except String (Array (Nat × ByteArray)) := do
+    return (← ClassView.runtimeStrings v b).filter fun (tag,_) => tag == 15 || tag == 29
+  guard ((← (paths src input).toOption) != (← (paths dst out).toOption))
+  let size := src.format.symbol.size
+  for (table,i) in src.sections.toList.zipIdx do
+    if table.kind != 2 && table.kind != 11 then continue
+    let some target := dst.sections[i]? | continue
+    if target.kind != table.kind || target.file.len != table.file.len ||
+        table.file.len % size != 0 ||
+        src.format.field input src.format.sectionTable (src.shBase i) .entrySize != size ||
+        dst.format.field out dst.format.sectionTable (dst.shBase i) .entrySize != size then continue
+    for j in [:table.file.len/size] do
+      let atOld := table.file.pos + j*size
+      let atNew := target.file.pos + j*size
+      let idx := src.format.field input src.format.symbol atOld .link
+      let some owner := src.sections[idx]? | continue
+      let some newOwner := dst.sections[idx]? | continue
+      if idx == 0 || idx ≥ 0xff00 || !unnamed input names owner || !unnamed out newNames newOwner then continue
+      let hsize := src.format.sectionTable.size
+      if input.toByteSlice atOld (atOld+size) == out.toByteSlice atNew (atNew+size) &&
+          input.toByteSlice (src.shBase idx) (src.shBase idx+hsize) ==
+            out.toByteSlice (dst.shBase idx) (dst.shBase idx+hsize) then
+        return idx
+  none
+
+def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+    (input out : ByteArray) : IO Unit := do
+  publishFlagFile a opts path input out
+  if input != out && (a.pathValue "--set-rpath").isSome then
+    if let some idx := keptUnnamedSymbol? input out then
+      IO.eprintln s!"warning: symbol table entry refers to an unnamed section (index {idx}); section reference preserved"
+
 def classFlags (a : FlagArgs) : Bool :=
   a.replacements.isEmpty && a.renames.isEmpty &&
     a.flags.all (fun s => ["--print-interpreter", "--print-os-abi", "--print-soname",
@@ -256,9 +302,9 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
       unless !v.pht.overlaps cell && !v.sht.overlaps cell && v.exclusive cell do
         throw <| IO.userError "EI_OSABI overlaps another ELF record"
       out := out.set! 7 abi.encode
-  let dynamic := a.has "--print-rpath" || a.has "--print-needed" ||
+  let dynamic := a.has "--print-rpath" ||
     (a.has "--print-soname" && v.objType == 3)
-  let refs ← if dynamic then IO.ofExcept (v.dynamicStrings out (a.has "--print-needed")) else pure #[]
+  let refs ← if dynamic then IO.ofExcept (v.dynamicStrings out) else pure #[]
   let strings := fun (tag : Nat) => refs.toList.filterMap fun (kind,s) =>
     if kind == tag then some s else none
   if a.has "--print-soname" && v.objType == 3 then
@@ -276,7 +322,7 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
   else if a.has "--clear-execstack" || a.has "--set-execstack" then
     out ← IO.ofExcept (v.placeStack out (!a.has "--clear-execstack") ((a.value "--page-size").bind String.toNat?))
   if a.has "--print-needed" then
-    for name in strings 1 do flagLine name
+    printNeededLines v out
   if a.has "--no-default-lib" then out ← IO.ofExcept (ClassView.setNoDefaultLib out)
   let _ ← IO.ofExcept (ClassView.view out)
   return out
@@ -295,7 +341,22 @@ def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
   if a.editsSearchPath then
     IO.ofExcept (ClassView.retainRuntimeRelocations input out)
   else if !a.replacements.isEmpty then IO.ofExcept (NeededReplacement.retainForeignOperands input out)
-  publishFlagFile a opts path input out
+  publishPathFile a opts path input out
+
+/-- A bare DT_DEBUG insertion into a complete physical row array with neither a
+    DT_DEBUG nor a DT_NULL would place the new terminator in the one appended row.
+    Shifting that row as well overruns the enlarged array by one record. -/
+def debugShiftOverrun (a : FlagArgs) (input : ByteArray) : Bool := Id.run do
+  unless a.flags == ["--add-debug-tag"] && a.values.all (·.1 == "--output") &&
+      a.replacements.isEmpty && a.renames.isEmpty do return false
+  let .ok v := ClassView.view input | return false
+  let .ok dyn := v.section input ".dynamic" | return false
+  let span := dyn.file
+  let stride := v.format.dynamic.size
+  unless span.pos % v.format.word == 0 && span.len % stride == 0 &&
+      span.len + stride < 2^32 do return false
+  let .ok rows := v.format.rows input span false | return false
+  return rows.size * stride == span.len && !rows.any (·.1 == 21)
 
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
@@ -307,16 +368,15 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
       (!a.replacements.isEmpty || (a.value "--add-needed").isSome || (a.value "--remove-needed").isSome || a.has "--remove-rpath") then
     if a.has "--print-needed" || a.has "--print-rpath" then
       let v ← IO.ofExcept (ClassView.view input)
-      let refs ← IO.ofExcept (v.dynamicStrings input (a.has "--print-needed"))
       if a.has "--print-rpath" then
+        let refs ← IO.ofExcept (v.dynamicStrings input)
         let paths := refs.filterMap fun (tag,text) => if tag == 29 then some text else none
         let paths := if paths.isEmpty then
           refs.filterMap fun (tag,text) => if tag == 15 then some text else none
           else paths
         flagLine (paths.toList.getLast?.getD {})
       if a.has "--print-needed" then
-        for (tag,text) in refs do
-          if tag == 1 then flagLine text
+        printNeededLines v input
     let removed ← if a.replacements.isEmpty || (a.value "--remove-needed").isSome || a.has "--remove-rpath" then
       IO.ofExcept (ClassView.removeDynamicStrings input (a.strings "--remove-needed") (a.has "--remove-rpath"))
       else pure input
@@ -377,13 +437,22 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         | .error why => if foreign then throw <| IO.userError why
   let fixedOnly := (a.value "--set-interpreter").isNone && !a.has "--set-execstack" && !a.has "--clear-execstack"
   if classFlags a && (foreign || (fixedOnly && !a.has "--no-default-lib")) then
-    if !foreign then
-      let _ ← IO.ofExcept <| (parse input).mapError fun e => s!"parse failed: {repr e}"
+    let onlyNeeded := a.has "--print-needed" &&
+      a.flags.all (fun key => key == "--print-needed" || key == "--debug") &&
+      a.values.all (fun (key,_) => key == "--output")
+    if !foreign && !onlyNeeded then
+      let _ ← IO.ofExcept <| (parse input).mapError parseErrorMessage
     let out ← classActions a input
     if !foreign && out != input then
       if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
     return ← publishFlagFile a opts path input out
-  let pe ← IO.ofExcept <| (parse input).mapError fun e => s!"parse failed: {repr e}"
+  let pe ← IO.ofExcept <| (parse input).mapError fun err =>
+    match err with
+    | .dynamicMissingNull =>
+      if debugShiftOverrun a input then
+        "DYNAMIC section has no DT_NULL terminator (upstream DT_DEBUG insertion diagnostic: setSubstr: write extends past end of section)"
+      else parseErrorMessage err
+    | other => parseErrorMessage other
   IO.ofExcept (commandSectionNames pe.elf)
   if pe.elf.header.objType != 2 && pe.elf.header.objType != 3 then
     throw <| IO.userError "wrong ELF type"
@@ -395,7 +464,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     IO.ofExcept (expected.check out)
   if out != input then
     if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
-  publishFlagFile a opts path input out
+  publishPathFile a opts path input out
 
 def flagHelp := "syntax: patchelf
   [--set-interpreter FILENAME]

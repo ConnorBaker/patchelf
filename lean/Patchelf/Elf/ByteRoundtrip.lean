@@ -474,8 +474,6 @@ theorem parseHeader_encode (e : ElfFile)
     have : Layout.ehdrSize = 64 := rfl; omega)]
   -- Header validation.
   obtain ⟨hPhnum, hShnum, hPhentsize, hShentsize, hShstrndx⟩ := hVal.header_counts
-  rw [if_neg (by rw [hPhentsize]; decide)]
-  rw [if_neg (by rw [hShentsize]; decide)]
   have hPhdrFit : e.header.phoff.val + e.header.phnum.toNat
       * e.header.phentsize.toNat ≤ (encode e).size := by
     rw [hPhentsize, hPhnum, hEncSz]
@@ -486,6 +484,8 @@ theorem parseHeader_encode (e : ElfFile)
     exact shdr_end_le_encodedFileSize e
   rw [if_neg (Nat.not_lt.mpr hPhdrFit)]
   rw [if_neg (Nat.not_lt.mpr hShdrFit)]
+  rw [if_neg (by rw [hPhentsize]; decide)]
+  rw [if_neg (by rw [hShentsize]; decide)]
   rw [if_neg (by rw [hShnum]; exact Nat.not_le.mpr hShstrndx)]
 
 /-! ## Phdr region preservation through encode
@@ -2184,12 +2184,6 @@ theorem parseHeader_byte_facts (bs : ByteArray) (h : ElfHeader)
   · rw [if_pos hData] at hParse; cases hParse
   rw [if_neg hData] at hParse
   have hData' := Classical.not_not.mp hData
-  by_cases hPhE : (Decode.decodeHeader bs 0 h64Bound).phentsize.toNat ≠ Layout.phdrSize
-  · rw [if_pos hPhE] at hParse; cases hParse
-  rw [if_neg hPhE] at hParse
-  by_cases hShE : (Decode.decodeHeader bs 0 h64Bound).shentsize.toNat ≠ Layout.shdrSize
-  · rw [if_pos hShE] at hParse; cases hParse
-  rw [if_neg hShE] at hParse
   by_cases hPhO : (Decode.decodeHeader bs 0 h64Bound).phoff.val
                   + (Decode.decodeHeader bs 0 h64Bound).phnum.toNat
                   * (Decode.decodeHeader bs 0 h64Bound).phentsize.toNat > bs.size
@@ -2200,6 +2194,12 @@ theorem parseHeader_byte_facts (bs : ByteArray) (h : ElfHeader)
                   * (Decode.decodeHeader bs 0 h64Bound).shentsize.toNat > bs.size
   · rw [if_pos hShO] at hParse; cases hParse
   rw [if_neg hShO] at hParse
+  by_cases hPhE : (Decode.decodeHeader bs 0 h64Bound).phentsize.toNat ≠ Layout.phdrSize
+  · rw [if_pos hPhE] at hParse; cases hParse
+  rw [if_neg hPhE] at hParse
+  by_cases hShE : (Decode.decodeHeader bs 0 h64Bound).shentsize.toNat ≠ Layout.shdrSize
+  · rw [if_pos hShE] at hParse; cases hParse
+  rw [if_neg hShE] at hParse
   by_cases hShN : (Decode.decodeHeader bs 0 h64Bound).shstrndx.toNat
                   ≥ (Decode.decodeHeader bs 0 h64Bound).shnum.toNat
   · rw [if_pos hShN] at hParse; cases hParse

@@ -56,19 +56,63 @@ def retainedPathStorage (v w : View) (src dst : ByteArray) : Except String Unit 
 string. The extra physical window must belong to no declared section or
 non-LOAD segment, and cannot alias a different virtual mapping. -/
 def mirrorPath (v : View) (source ordinary text pool : ByteArray) (rows : Array (Nat × Nat))
-    (window : Span) (index : Nat) (layers : List LoadPages) (origins : List Nat) : Except String ByteArray := do
+    (window : Span) (index : Nat) (layers : List LoadPages) (origins : List Nat)
+    (needed : Option ByteArray := none) : Except String ByteArray := do
   let mut out := ordinary
   for origin in origins do
     let (active,addr,strings) ← v.mappedStringTable source layers origin
-    need (active == rows && strings == pool) "distinct runtime string ownership requires another placement"
+    need (active == rows) "distinct runtime DYNAMIC rows require another placement"
     let va := addr+index
     let field ← v.runtimeOrigin (some layers) source va window.len
+    if strings != pool then
+      -- The section occurrence may already have the requested spelling while
+      -- a mapped copy at the same index still has the dependency to replace.
+      let some name := needed | throw "distinct runtime string ownership requires another placement"
+      need (name.size == text.size && window.len == name.size+1 &&
+        (StringTable.mk strings).lookup index == some name &&
+        (StringTable.mk pool).lookup index == some text &&
+        rewritePathRange strings index (index+name.size) text == pool)
+        "runtime dependency differs outside its requested spelling"
+      let f := v.format
+      let syms ← v.section source ".dynsym"
+      let hash ← v.runtimeBytes (some layers) source (← versionDefinitionTagValue active 4) 8
+      need ((← versionDefinitionTagValue active 6) == syms.addr &&
+        (← versionDefinitionTagValue active 11) == f.symbol.size &&
+        f.read hash 4 4 * f.symbol.size == syms.file.len &&
+        !active.any (fun (k,_) => verdefTag k || k == 0x6ffffffe))
+        "different runtime symbol or version ownership"
+      for (tag,kind) in [(4,5),(0x6ffffef5,0x6ffffff6),(6,11)] do
+        if active.any (·.1 == tag) then
+          let ptr ← versionDefinitionTagValue active tag
+          let ix ← uniqueIndex v.sections (fun s => s.kind == kind && s.addr == ptr) "runtime lookup table"
+          let some table := v.sections[ix]? | throw "lookup table section"
+          let used ← v.runtimeOrigin (some layers) source ptr table.file.len
+          need (!field.overlaps used && used.bytes source == table.file.bytes source) "runtime lookup table differs"
     if field == window then continue
+    let edited := rewritePathRange out field.pos (field.pos+field.len-1) text
+    if field.bytes out == field.bytes edited then continue
+    let mut owner := none
+    if !v.exclusive field && needed.isSome then
+      let f := v.format
+      let si ← uniqueIndex v.sections (fun s => s.kind == 3 && s.file.overlaps field) "overlapping string table"
+      let some tab := v.sections[si]? | throw "string table section"
+      need (si != v.names && f.field source f.sectionTable (v.shBase si) .flags &&& 2 == 0 &&
+        tab.file.pos ≤ field.pos && field.pos+field.len ≤ tab.file.pos+tab.file.len)
+        "runtime dependency overlaps an allocated or section-name table"
+      let before := StringTable.mk (tab.file.bytes source)
+      let after := StringTable.mk (tab.file.bytes edited)
+      for sym in v.sections.filter (·.link == si) do
+        need (sym.kind == 2 && sym.file.len % f.symbol.size == 0) "unknown linked string-table consumer"
+        for j in [:sym.file.len/f.symbol.size] do
+          let ix := f.field source f.symbol (sym.file.pos+j*f.symbol.size) .name
+          let some old := before.lookup ix | throw "invalid static symbol name"
+          need (after.lookup ix == some old) "runtime dependency overlaps a live static name"
+      owner := some tab
     need (!field.overlaps window && !field.overlaps v.ehdr && !field.overlaps v.sht &&
-      origins.all (fun p => !field.overlaps ⟨p,v.pht.len⟩) && v.exclusive field &&
+      origins.all (fun p => !field.overlaps ⟨p,v.pht.len⟩) && v.exclusive field owner &&
       layers.all (fun l => !field.overlaps ⟨l.fileBase,l.fileVA.len⟩ ||
         l.fileVA.pos+field.pos == va+l.fileBase)) "runtime path overlaps retained data"
-    out := rewritePathRange out field.pos (field.pos+field.len-1) text
+    out := edited
   retainRuntimeRelocations source out
   return out
 
@@ -76,6 +120,16 @@ def stringRow (rows : Array (Nat × Nat)) (pool : StringTable) (needed : Option 
   match needed with
   | none => uniqueIndex rows (fun (k,_) => k == 15 || k == 29) "active search path"
   | some name => uniqueIndex rows (fun (k,ix) => k == 1 && pool.lookup ix == some name) "matching dependency"
+
+/-- A role without the old dependency can already name the replacement. -/
+def replacementRow (rows : Array (Nat × Nat)) (pool : StringTable)
+    (needed : Option ByteArray) (text : ByteArray) : Except String Nat := do
+  match stringRow rows pool needed with
+  | .ok i => return i
+  | .error why =>
+    if needed.isSome then
+      if let .ok i := stringRow rows pool (some text) then return i
+    throw why
 
 def storedPathIndices (v : View) (src text : ByteArray) (tag : Nat) (dyn : Section)
     (linked : PathIndex) (layers : List LoadPages) (origins : List Nat)
@@ -86,7 +140,7 @@ def storedPathIndices (v : View) (src text : ByteArray) (tag : Nat) (dyn : Secti
   for origin in origins do
     let (base,rows) ← v.mappedDynamic src layers origin
     let (_,pool) ← v.mappedPool src layers rows
-    let i ← stringRow rows ⟨pool⟩ needed
+    let i ← replacementRow rows ⟨pool⟩ needed text
     let some (k,old) := rows[i]? | throw "missing runtime path row"
     let row := base+i*f.dynamic.size
     if linkedTag.isSome then
@@ -127,13 +181,13 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
   let row := fun i => f.field input physical (dyn.file.pos+i*physical.size)
   let active ← f.rows input dyn.file
   let strings := pool.file.bytes input
-  let i ← stringRow active ⟨strings⟩ needed
+  let i ← replacementRow active ⟨strings⟩ needed text
   let oldTag := row i .tag
   let tag := if needed.isSome then 1 else if force then 15 else 29
   let start := row i .value
   let some old := (StringTable.mk strings).lookup start | throw "invalid original path"
   if let some name := needed then
-    need (old == name && !f.wide && !f.msb && f.field input f.header 0 .machine == 3)
+    need ((old == name || old == text) && !f.wide && !f.msb && f.field input f.header 0 .machine == 3)
       "fitted dependency replacement requires its source i386 name"
   if old == text && oldTag == tag then
     if needed.isSome then
@@ -230,7 +284,7 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
         need writable "no compatible stored index and path bytes are shared or too short"
         if ordinaryOk then pure (ordinary,window.pos)
         else if kept && !origins.isEmpty then
-          let alt ← mirrorPath v input ordinary text strings active window start layers origins
+          let alt ← mirrorPath v input ordinary text strings active window start layers origins needed
           if oldTag == tag then pure (alt,window.pos) else
             let some (converted,off) ← assign alt | throw "rewritten path has no compatible index"
             retainRuntimeRelocations input converted

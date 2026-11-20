@@ -169,8 +169,12 @@ def parse (bs : ByteArray) : Except Patchelf.Elf.ParseError ParsedElf := do
     -- branch would not have fired, so the fall-through is dead.
     if ¬ elf.headerCountsConsistent then throw .headerCountsMismatch
     else if ¬ elf.sectionsWellFormed then throw .shdr0NotNull
-    else if ¬ elf.strtabsWellFormed then throw .strtabMalformed
-    else if ¬ elf.dynamicWellFormed then throw .dynamicWellFormedFailed
+    else if ¬ elf.strtabsWellFormed then
+      if elf.shstrtab.any (fun st => decide (¬ st.WellFormed)) then throw .shstrtabNotNullTerminated
+      else throw .strtabMalformed
+    else if ¬ elf.dynamicWellFormed then
+      if elf.dynamicTerminated then throw .dynamicOffsetOutOfBounds
+      else throw .dynamicMissingNull
     else if ¬ elf.dynsymNamesInBounds then throw .dynsymOffsetOutOfBounds
     else if ¬ elf.sectionsContentWellFormed then throw .contentWellFormedFailed
     else if ¬ elf.sectionsAtDistinctTypes then throw .typesNotDistinct
