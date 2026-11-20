@@ -1,0 +1,197 @@
+--- LicensedNotes.lean
++++ LicensedNotes.lean
+@@ -1,3 +1,4 @@
++import NoteThroughFitting
+ import NoteEditFrame
+ import PrefixWrites
+ import SecondLicense
+@@ -30,7 +31,14 @@
+   return ⟨⟨valid,by simpa only [emit_size] using a.enough,(view_eq (by simpa only [emit_size] using a.enough) valid).symm.trans image,
+     areas,by rw [emit_size,oldfield]; exact old,
+     by rw [emit_size,newfield,←geom.2]; exact fresh,fun k h => secondLicense unchanged (reads k h)⟩,both⟩
+-def notesFrom (src : ByteArray) (a : Ready src e) (second : Words) :=
+-  (licensedNotes src a second).map Subtype.val
++private theorem step (x : Except ε α) (f : α → Except ε β) (g : α → Except ε γ) (p : β → γ)
++    (each : ∀ a, (f a).map p = g a) : (x >>= f).map p = (x >>= g) := by
++  cases x with | error _ => rfl | ok x => exact each x
++set_option smartUnfolding false in
++theorem licensedNotes_eq (src : ByteArray) (a : Ready src e) (ws : Words) :
++    (licensedNotes src a ws).map Subtype.val = notesFrom src a ws := by
++  unfold licensedNotes notesFrom
++  repeat' (apply step; intro x; cases x)
++  rfl
+ end CacheFitImage
+-#print axioms CacheFitImage.notesFrom
++#print axioms CacheFitImage.licensedNotes_eq
+--- SmallerSuffix.lean
++++ SmallerSuffix.lean
+@@ -1,9 +1,9 @@
+-import FullRetained
++import ValidatedSuffix
+ open Patchelf Patchelf.Elf Patchelf.Elf.ClassView Patchelf.Elf.StoredNeeded Patchelf.CLI
+ namespace Patchelf.Elf.ResolutionCache.Phases
+-deriving instance DecidableEq for ElfIdent,ElfHeader
+ 
+-def validatedSuffix (src body : ByteArray) (ws : Words) (target : ParsedElf)
++
++def smallerSuffix (src body : ByteArray) (ws : Words) (target : ParsedElf)
+     (parsed : parse (emit body ws)=.ok target) (validated : validateElfFile target.elf = .ok ()) :
+     Option (PLift (parse (emit src ws)=.ok target ∧ validateBytes (emit src ws)=.ok ())) := do
+   let some ⟨h,hs⟩ := (projectedHeader body ws).attach | none
+@@ -26,4 +26,20 @@
+         (by simpa only [sections small h se,emit_size] using ranges)
+       exact ⟨fin,by simp [validateBytes,fin,validated]⟩⟩
+   none
++set_option smartUnfolding false in
++theorem smallerSuffix_eq (src body : ByteArray) (ws : Words) (target : ParsedElf) (parsed validated) :
++    smallerSuffix src body ws target parsed validated = validatedSuffix src body ws target parsed validated := by
++  unfold smallerSuffix validatedSuffix
++  rcases (projectedHeader body ws).attach with _ | ⟨h,hs⟩
++  · rfl
++  rcases (projectedHeader src ws).attach with _ | ⟨g,hg⟩
++  · rfl
++  dsimp only
++  split <;> rename_i h
++  · have bound := h.1
++    have small := h.2.2.2.2.1
++    have large : Licensed src ws [] := ⟨fun w hw => ⟨Nat.le_trans (small.1 w hw).1 bound,(small.1 w hw).2⟩,by simp⟩
++    split <;> first | rfl | (rename_i no; exact False.elim (no ⟨h.1,h.2.1,h.2.2.1,h.2.2.2.1,small,large,h.2.2.2.2.2⟩))
++  · split <;> first | rfl | (rename_i yes; exact False.elim (h ⟨yes.1,yes.2.1,yes.2.2.1,yes.2.2.2.1,yes.2.2.2.2.1,yes.2.2.2.2.2.2⟩))
+ end Patchelf.Elf.ResolutionCache.Phases
++#print axioms Patchelf.Elf.ResolutionCache.Phases.smallerSuffix_eq
+--- ExactProducer.lean
++++ ExactProducer.lean
+@@ -1,29 +1,17 @@
+-import CacheModeChoose
+-import CacheModeActions
+-import CacheModeOrdinary
+-import NoteThroughFitting
+-import CacheOutput
++import CacheModePlan
++import LicensedNotes
++import SmallerSuffix
+ open Patchelf Patchelf.Elf ClassView StoredNeeded Patchelf.CLI ResolutionCache.Phases
+ open OriginalComparison.ForceCLI ResolutionCache.Projection
+ namespace CacheFitImage.TwoMode
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+-private def takeResult (x : Except ε α) : Option {v // x=.ok v} :=
++private def keepResult (x : Except ε α) : Option {v // x=.ok v} :=
+   match x with | .ok v => some ⟨v,rfl⟩ | .error _ => none
+-
+-def actionSource (force : Bool) (producer : Phase force) (src text : ByteArray) (pe : ParsedElf) (dest : String) (files : Array String) :
+-    Except String (Actions force src text pe dest files) := do
+-  let some a := sourceReady src pe.elf | throw "missing original cache"
+-  let some ⟨mid,parsed⟩ := typedReadSource src a.x.val a.valid a.enough pe.elf pe.isValid a.n
+-    | throw "missing original cache-erasure type support"
+-  let fit ← stageFrom force src text dest a mid parsed
+-  let ⟨step⟩ ← producer src text dest a mid fit
+-  actionsFrom force src text pe dest files a mid parsed fit step
+-
+ def licensedBuild (force : Bool) (producer : Phase force) (src text : ByteArray) (dest : String) (files : Array String) :
+     Option {p : (pe : ParsedElf) × FullOutput force src text pe dest files // Licensed src (p.2.a.f.plan.words ++ p.2.b.x.val) []} := do
+-  let ⟨pe,orig⟩ ← takeResult (parse src)
+-  let ⟨_,names⟩ ← takeResult (commandSectionNames pe.elf)
+-  let ⟨some roles,source⟩ ← takeResult (pathNameSource src) | none
++  let ⟨pe,orig⟩ ← keepResult (parse src)
++  let ⟨_,names⟩ ← keepResult (commandSectionNames pe.elf)
++  let ⟨some roles,source⟩ ← keepResult (pathNameSource src) | none
+   let parts := FileTrailer.split src pe.elf
+   let a ← (actionSource force producer parts.body text pe dest files).toOption
+   let b ← sourceReady src pe.elf
+@@ -38,7 +26,7 @@
+     have base : parse (emit parts.body ws) = .ok a.f.validation.pe := by
+       rw [← emit_join];exact a.f.validation.result
+     let ⟨restore⟩ ← restoreOriginal src pe ws a.f.validation.pe base
+-    let ⟨pass,valid⟩ ← validatedSuffix src parts.body ws a.f.validation.pe base a.f.validation.validation
++    let ⟨pass,valid⟩ ← smallerSuffix src parts.body ws a.f.validation.pe base a.f.validation.validation
+     have eq : emit clean a.f.plan.words = out := by dsimp [out,ws,clean];rw [emit_join,h.1]
+     have observed : b.v.noteMeanings (emit clean a.f.plan.words)=.ok b.after :=
+       q.values.2.1.trans b.realize.2.2.2
+@@ -50,8 +38,35 @@
+       h.2.2.2.2.1 (by simp [out]) nr valid
+     return ⟨⟨pe,orig,a,b,h.1,q,secondLicense h.2.2.2.2.2.1 h.2.2.2.2.2.2,(fun debug => eq ▸ ordinary debug),eq ▸ pass,eq ▸ valid⟩,cert⟩
+   none
+-def plannedOutput (force : Bool) (producer : Phase force) (src text : ByteArray) (dest : String) (files : Array String) :=
+-  (licensedBuild force producer src text dest files).map Subtype.val
+ end CacheFitImage.TwoMode
+-
+-#print axioms CacheFitImage.TwoMode.plannedOutput
++namespace CacheFitImage.TwoMode
++private theorem mapStep (x : Option α) (f : α → Option β) (g : α → Option γ) (p : β → γ)
++    (each : ∀ a, (f a).map p = g a) : (x >>= f).map p = (x >>= g) := by
++  cases x with | none => rfl | some x => exact each x
++private theorem notesStep {P : α → Prop} (x : Except ε {v // P v}) (f : {v // P v} → Option β) (g : α → Option γ) (p : β → γ)
++    (each : ∀ a h, (f ⟨a,h⟩).map p = g a) : (x.toOption >>= f).map p = ((x.map Subtype.val).toOption >>= g) := by
++  cases x with | error _ => rfl | ok a => exact each a.val a.property
++set_option smartUnfolding false in
++set_option maxHeartbeats 1200000 in
++theorem erase_licensedBuild (force producer src text dest files) :
++    (licensedBuild force producer src text dest files).map Subtype.val =
++      plannedOutput force producer src text dest files := by
++  unfold licensedBuild plannedOutput
++  apply mapStep; rintro ⟨pe,orig⟩
++  apply mapStep; rintro ⟨names,hn⟩
++  apply mapStep; rintro ⟨_ | role,hr⟩
++  · rfl
++  apply mapStep; intro action
++  apply mapStep; intro cache
++  rw [← licensedNotes_eq src cache action.f.plan.words]
++  apply notesStep; intro note hn
++  dsimp only
++  split
++  · 
++    apply mapStep; rintro ⟨restore⟩
++    rw [smallerSuffix_eq]
++    apply mapStep; rintro ⟨pass,valid⟩
++    rfl
++  · rfl
++end CacheFitImage.TwoMode
++#print axioms CacheFitImage.TwoMode.erase_licensedBuild
+--- ExactCarry.lean
++++ ExactCarry.lean
+@@ -1,5 +1,6 @@
+ import CacheModeSinglePass
+-import CacheModePlan
++import ExactProducer
++import CacheModeQualified
+ import CacheModePair
+ import OriginalNoteResult
+ import RelocationOwner
+@@ -8,7 +9,7 @@
+ namespace CacheFitImage.TwoMode
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+ 
+-def withPair (force : Bool) (producer : Phase force) (src : ByteArray) (text dest file : String)
++def carryingPair (force : Bool) (producer : Phase force) (src : ByteArray) (text dest file : String)
+     (pair : {pe : ParsedElf} → (q : FullOutput force src text.toUTF8 pe dest #[file]) →
+       Licensed src (q.a.f.plan.words ++ q.b.x.val) [] → (v : View) →
+       ResolutionCache.Projection.table src (q.a.f.plan.words ++ q.b.x.val)=.ok v → Except String
+@@ -38,7 +39,25 @@
+     have pub := publishPair q ws rfl live old opened ready arch.1 arch.2.1 arch.2.2.1 arch.2.2.2
+       meaning policy versions (tables.trans final.symm) tables seen (by simpa only [seen,Except.map] using objects)
+     exact ⟨pub.1,by simpa only [emit_join] using q.valid,by simpa only [emit_join] using q.note_result live,s,old,pub.2⟩⟩
+-def qualifyCommand (force : Bool) (producer : Phase force) (src : ByteArray) (text dest file : String) :=
+-  withPair force producer src text dest file (fun q valid v h => sourceModePairAt q valid v h)
++def carryingCommand (force : Bool) (producer : Phase force) (src : ByteArray) (text dest file : String) :=
++  carryingPair force producer src text dest file (fun q valid v h => sourceModePairAt q valid v h)
+ end CacheFitImage.TwoMode
+-#print axioms CacheFitImage.TwoMode.withPair
++#print axioms CacheFitImage.TwoMode.carryingPair
++
++namespace CacheFitImage.TwoMode
++set_option smartUnfolding false in
++theorem carryingPair_eq (force producer src) (text dest file : String) (pair) :
++    @carryingPair force producer src text dest file pair = @withPair force producer src text dest file pair := by
++  unfold carryingPair withPair
++  rw [← erase_licensedBuild]
++  cases licensedBuild force producer src text.toUTF8 dest #[file] with
++  | none => rfl
++  | some p =>
++    obtain ⟨⟨pe,q⟩,yes⟩ := p
++    simp only [Option.map_some, Research.Soname.demand, yes, ↓reduceDIte, bind, Except.bind]
++    rfl
++theorem originalSet_carrying_eq (force src text dest file) :
++    carryingCommand force (actualPhase force) src text dest file = originalSet force src text dest file :=
++  carryingPair_eq ..
++end CacheFitImage.TwoMode
++#print axioms CacheFitImage.TwoMode.originalSet_carrying_eq
