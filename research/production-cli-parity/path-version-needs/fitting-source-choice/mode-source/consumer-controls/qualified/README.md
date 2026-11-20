@@ -9,3 +9,5 @@ The original `qualify` reads the typed source section, current path and availabl
 Applicability is sufficient. Source conditions include an existing fitting changed path, the ordinary no-VERDEF-section profile, a unique mapped VERNEED root in each selected role, and unchanged mapped pool coordinates in this placement. Each role compares its own order; the fixture with independently ordered hashes qualifies. Membership in this family does not establish completeness of allocation, publication, or dynamic loading.
 
 The receipt lists exact source, artifact and direct-parent identities of the inspected endpoints. Independent compiler rebuild and full ancestral provenance are tracked separately by the build reviewer.
+
+On the later native 47a03cba, root reran all four normal commands, nine observer comparisons and five native calls with that product’s compiled readers. The four files and complete observer report reproduce 2e1. The formal certificate above is bound to 2e1 and needs its own proof migration to establish the later product’s source-qualified result. [Independent later native receipt](native-47a03cba.json)
