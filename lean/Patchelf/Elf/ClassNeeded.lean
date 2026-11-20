@@ -148,7 +148,6 @@ def addDynamicNeededBytes (input : ByteArray) (libs : List ByteArray) (page : Na
   let stored : Except String ByteArray := do
     let mut out := input
     for lib in names do
-      need ((StringTable.findNullFrom lib 0 0).isNone) "counted NEEDED body requires storage"
       let v ← view out
       out ← storedStringRow v out lib 1 true
     return out

@@ -108,6 +108,15 @@ def sonameRoles (v : View) (input : ByteArray) : Except String (List SonameRole)
   let runtime ← v.directStringRole input "runtime DYNAMIC origin differs" "runtime string coordinate" "missing runtime coordinate"
   return [⟨dyn.file,rows,pool.file⟩,runtime]
 
+/-- Counted NEEDED operands with internal NULs must find their complete original
+    spelling. Ordinary requests keep the existing whole-entry search. -/
+def storedRowOffset (pool : StringTable) (text : ByteArray) (tag : Nat) : Option Nat :=
+  if tag == 1 && (StringTable.findNullFrom text 0 0).isSome then
+    let body := (text.push 0).toByteSlice
+    (0...pool.bytes.size).iter.find? fun i =>
+      pool.bytes.toByteSlice i (i + body.size) == body
+  else pool.findOffsetOf text
+
 /-- Source-only row assignments are licensed against all other owned readers.
     Distinct consumers may select distinct stored occurrences of the same text. -/
 def storedStringPlan (v : View) (input text : ByteArray) (tag : Nat) (prepend : Bool := false) :
@@ -118,7 +127,7 @@ def storedStringPlan (v : View) (input text : ByteArray) (tag : Nat) (prepend : 
   let f := v.format
   let mut words : StoredNeeded.Words := []
   for role in roles do
-    let some dest := (StringTable.mk (role.pool.bytes input)).findOffsetOf text
+    let some dest := storedRowOffset ⟨role.pool.bytes input⟩ text tag
       | throw "SONAME spelling not stored"
     let selected := if prepend then none else lastTag? (Array.range role.rows.size) (fun i => role.rows[i]!.1) tag
     let slot ← if let some i := selected then pure i else do
