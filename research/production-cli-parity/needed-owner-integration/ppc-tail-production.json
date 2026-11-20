@@ -1,0 +1,70 @@
+{
+  "source": "1c9ef56f317126114f98f7d5aa5bc347cca24d6c",
+  "prior": "3f304edfec030caf86d767c143d379577cb118bf",
+  "binary": "6c1d26789c891921d4239fd2125f7f215b00c83795cc08f1bbd945e154a61c1b",
+  "prior_binary": "d43a5eff60df9634104197a28447b25ceb0703ba30a45963156eb5a0deae5948",
+  "original_file": "83e55612f494a552b998add77082021356d48720d9bf517e4d387348c6531e4f",
+  "source_test": "7061b1226f73b534e22efacf8f19e25cec9d1ab86f63dbe00b30744490de805f",
+  "prior_test": "fb533b1e7ba53d268b1e3ad76d1e13be5a47b95b2acb4b452ee48dc3ffd1e86b",
+  "native_build": "4.29.1 normal Lake build, 166 jobs, source-reverse on prior parent",
+  "test_runs": [
+    {
+      "test": "prior",
+      "binary": "prior",
+      "status": 0
+    },
+    {
+      "test": "prior",
+      "binary": "current",
+      "status": 1,
+      "reason": "original assertion requires refusing the now realized request"
+    },
+    {
+      "test": "current",
+      "binary": "current",
+      "status": 0,
+      "controls": [
+        "short seven-byte request",
+        "exact ten-byte request",
+        "11-byte request overlaps .text",
+        "nonzero final byte required",
+        "entry point in tail"
+      ]
+    }
+  ],
+  "placement": {
+    "original": [
+      696,
+      190
+    ],
+    "short": [
+      696,
+      197
+    ],
+    "exact": [
+      696,
+      200
+    ],
+    "retained_post_null_needed_index": 13,
+    "new_path_index": 190,
+    "size": 66920
+  },
+  "target_sha": {
+    "short": "478f001047c2f16f299a59035bab1da1f520d93fd1c6fb130c305ff01474ca4d",
+    "exact": "7c83b8377f60e81ef407f7c21dbc047fb0df60697070e708636f35d5a0be2562"
+  },
+  "independent_target_same_bytes": true,
+  "guest_musl_list": {
+    "loader": "b21a4f86ffd1692706e1a552952b2c9d5fa5c81ae32b6584f3b9f884403e8b61",
+    "qemu": "efb8e968425d72b7114aa85af08a336a3a2bace550f5f30329858ce6ff22ff33",
+    "provider": "20063b172b0f2aec3c02a49e5d9e8b0e65ad28524f74b33ce0d423dc0b64b452",
+    "exact_status": 0,
+    "resolves": "$ORIGIN/a/libtest.so"
+  },
+  "production_delta": {
+    "insertions": 31,
+    "deletions": 7,
+    "net": 24
+  },
+  "scope": "Existing class/endian row writer, physical shared dynamic spelling, original linked pool, bounded mapped zero tail, active and retained path observer; no complete new public source-useful theorem or whole-suite claim."
+}
