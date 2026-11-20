@@ -72,7 +72,8 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) : Except S
     v.exclusive window (some pool)) "path overlaps retained data"
   let out := rewritePathRange input window.pos (window.pos+old.size) text
   let target ← view out
-  let expected := refs.map fun (key,val) => (key,if key == oldTag then text else val)
+  let value ← requestedCString out window.pos text
+  let expected := refs.map fun (key,val) => (key,if key == oldTag then value else val)
   need ((← target.dynamicStrings out) == expected && (← runtimeStrings target out) == expected)
     "replacement readback differs"
   if let some source := defs then

@@ -30,4 +30,4 @@ def main (args : List String) : IO UInt32 := do
   if let head :: _ := args then
     if cmdRoot.applyExtensions.subCmds.any (·.meta.name == head) then
       return ← cmdRoot.validate (← args.mapM resolveArg)
-  runFlags args
+  runFlags args (process := true)

@@ -70,9 +70,6 @@ def flagReplacePathBytes (opts : Options) (path : ByteArray) : FlagRun Unit := d
   else
     flagStep (replacePathRowsBytes opts st.bytes e path) .path
 
-def flagReplacePath (opts : Options) (path : String) : FlagRun Unit :=
-  flagReplacePathBytes opts path.toUTF8
-
 def flagDropResolutionCache : FlagRun Unit := do
   let st ← get
   let (out, indices) ← IO.ofExcept (ResolutionCache.removeWithProgramMap st.bytes st.parsed.elf)
@@ -117,7 +114,7 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
   let noPathData := ((current.findIdxByName ".dynamic".toUTF8).bind (current.sections[·]?)).any
     (·.type == Layout.ShType.SHT_NOBITS)
   let pathRequested := !noPathData && (a.has "--print-rpath" || a.has "--shrink-rpath" || a.has "--remove-rpath"
-    || (a.value "--set-rpath").isSome || (a.value "--add-rpath").isSome)
+    || (a.pathValue "--set-rpath").isSome || (a.pathValue "--add-rpath").isSome)
   let runpath ← if pathRequested then (·.getLast?) <$> flagDynStrings current .runpath else pure none
   let rpath ← if pathRequested then (·.getLast?) <$> flagDynStrings current .rpath else pure none
   let oldPath := runpath.orElse fun _ => rpath
@@ -145,9 +142,8 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     if oldPath.isSome then
       let st ← get
       flagStep (compactDynamicRows st.bytes st.parsed.elf (pure ·.isRpathish)) .path
-  else if let some arg := (a.value "--set-rpath").orElse fun _ => a.value "--add-rpath" then
-    let path := if (a.value "--add-rpath").isSome then appendPathComponent (oldPath.getD {}) arg.toUTF8
-      else arg.toUTF8
+  else if let some arg := (a.pathValue "--set-rpath").orElse fun _ => a.pathValue "--add-rpath" then
+    let path := if (a.pathValue "--add-rpath").isSome then appendPathComponent (oldPath.getD {}) arg else arg
     let convert := if opts.forceRpath then runpath.isSome else rpath.isSome && runpath.isNone
     if oldPath != some path then flagDropResolutionCache
     if convert || (!path.isEmpty || oldPath.isSome) && oldPath != some path then
@@ -300,14 +296,14 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         "--shrink-rpath"].contains key) &&
       a.values.all (fun (key,_) => (foreign && key == "--add-rpath") || ["--set-rpath","--set-interpreter","--output","--page-size",
         "--allowed-rpath-prefixes"].contains key) then
-    let mut request := (a.value "--set-rpath").map String.toUTF8
-    if foreign && (a.has "--shrink-rpath" || (a.value "--add-rpath").isSome) then
+    let mut request := a.pathValue "--set-rpath"
+    if foreign && (a.has "--shrink-rpath" || (a.pathValue "--add-rpath").isSome) then
       let v ← IO.ofExcept (ClassView.view input)
       let refs ← IO.ofExcept (v.dynamicStrings input)
       let last := fun (tag : Nat) => (refs.filter (fun (k,_) => k == tag)).back?.map Prod.snd
       let old := (last 29).orElse (fun _ => last 15)
       if !a.has "--shrink-rpath" then
-        request := (a.value "--add-rpath").map (appendPathComponent (old.getD {}) ∘ String.toUTF8)
+        request := (a.pathValue "--add-rpath").map (appendPathComponent (old.getD {}))
       else if let some old := old then
         let libs := refs.toList.filterMap fun (k,s) => if k == 1 then some s else none
         -- The C++ comparison interprets both e_machine words in the source
@@ -388,10 +384,10 @@ def flagHelp := "syntax: patchelf
 
 def flagVersion := "patchelf " ++ (include_str "../../../version").trimAscii.toString
 
-def runFlags (args : List String) : IO UInt32 := do
+def runFlags (args : List String) (process : Bool := false) : IO UInt32 := do
   try
     if args.isEmpty then IO.eprint flagHelp; return (1 : UInt32)
-    match ← parseFlagArgs args {} with
+    match ← parseFlagArgs args {} process with
     | .help => IO.eprint (flagHelp ++ "\nFor subcommand usage, run `patchelf help`.\n")
     | .version => IO.println flagVersion
     | .files a =>
