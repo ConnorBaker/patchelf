@@ -1,0 +1,345 @@
+{
+  "source": "0051da1f",
+  "parent": "bd6849bf",
+  "raw_library": "1db3b7d3 plus exact8bd7dce7 module header",
+  "sdk": "4.29.1-linux_aarch64",
+  "sdk_sha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "mode": "actual Flags Lean interpreter; no new native executable",
+  "source_reverse": [
+    "lean/Patchelf/Elf/SymbolLookup.lean",
+    "lean/Patchelf/Elf/SymbolQuerySource.lean",
+    "lean/Patchelf/CLI/RenameNames.lean",
+    "lean/Patchelf/CLI/RenameQueries.lean",
+    "lean/Patchelf/CLI/Flags.lean"
+  ],
+  "files": {
+    "lean/Patchelf/Elf/SymbolLookup.lean": {
+      "sha256": "80b0b9cdea54be42a50d000c928be440597200ac41fec5e72e19dfd1c5ba603f",
+      "physical": 81,
+      "nonblank": 67
+    },
+    "lean/Patchelf/Elf/SymbolQuerySource.lean": {
+      "sha256": "3fc3f8a76938365410b57b78b6d2235586b4d6c4c01074753ad2182420417248",
+      "physical": 108,
+      "nonblank": 102
+    },
+    "lean/Patchelf/CLI/RenameNames.lean": {
+      "sha256": "aea9bbdb5b1c91c140ca0f64a8c0e2d3bc9738121c230945b53f27a78a4e77d4",
+      "physical": 131,
+      "nonblank": 126
+    },
+    "lean/Patchelf/CLI/RenameQueries.lean": {
+      "sha256": "7a88f9c503a434cfb9ea35180a111603c24ecf331d13551ebdcd822839c4c487",
+      "physical": 64,
+      "nonblank": 62
+    },
+    "lean/Patchelf/CLI/Flags.lean": {
+      "sha256": "eb7ecc8fa0b2746666aa08d14edb171486702b4649211a3b9cdd566c60cc6e24",
+      "physical": 819,
+      "nonblank": 779
+    }
+  },
+  "ordinary": [
+    {
+      "case": "runtime-live",
+      "source": "3f8391d819a616e112d405b9f331e3002ddf5aaec4ab3f88e577b7fcf68f27c0",
+      "output": "a69b3082ad6058dd54c6ceb1403a8ceadcbd6bc8f640d779ace50a062193a65c",
+      "rc": 0,
+      "diagnostic": ""
+    },
+    {
+      "case": "aligned-shadow",
+      "source": "c03c43792196922755335eee2391e9e01f680f3e6f7ea2b3d0611f2031bd5faa",
+      "output": "d57c6217beebc919e9a82fb3b759a9b9ec44c06d2fda4fb9b275c3f0c411ae18",
+      "rc": 0,
+      "diagnostic": ""
+    },
+    {
+      "case": "designation-shared",
+      "source": "3389b0b35e4169a8e0cf878991fa87118fd72b89626c4c731242c0c633bdde84",
+      "output": "cb5b2fa223d5c9fd9cf37fb7a6e160b69353846487889a1a16593348fe69127c",
+      "rc": 0,
+      "diagnostic": ""
+    },
+    {
+      "case": "designation-copied",
+      "source": "5056b230225c03ba1865f2e916eed74e644842959255c30b7fc5dc059884bdec",
+      "output": "4deae977f6b0bf61422c9124f2099c2f4b1e45380f21b6942767ea85ceb80b42",
+      "rc": 0,
+      "diagnostic": ""
+    },
+    {
+      "case": "whole-sysv",
+      "source": "a333b76e44d6a5ceae20458aee98f3c336e38ec40df75874f9f6ab5cc85d449b",
+      "output": "414f0c5ba0376e1d3a0bf6a84ed5e0783b6ba40fef7635723129b3b80a8b17b1",
+      "rc": 0,
+      "diagnostic": ""
+    },
+    {
+      "case": "whole-gnu",
+      "source": "8324fb49fd02a780d7b28f2e904ec8f6d7cf0a6bf8307d557513b5097862c813",
+      "output": "55770ae4bc67c4c5105cb2551099ca468027211694746c55d5bce0923168bd0e",
+      "rc": 1,
+      "diagnostic": "patchelf: stored rename requires SysV lookup\n"
+    },
+    {
+      "case": "whole-both",
+      "source": "4a7a0e68a6d1f93c264f4bad6916c41cb4cb681aab0a29e10aa10e46fbc1f4da",
+      "output": "55770ae4bc67c4c5105cb2551099ca468027211694746c55d5bce0923168bd0e",
+      "rc": 1,
+      "diagnostic": "patchelf: unsupported stored rename lookup\n"
+    },
+    {
+      "case": "suffix-sysv",
+      "source": "60f2f75685e88895e31cf2e053429b70980d07513d1b070031fa5adcf5cd0e3c",
+      "output": "4cd99bbfd65db90ecd5ffa8f92e9f71cfca48ca1571292963cd215ed6f1ea2cf",
+      "rc": 0,
+      "diagnostic": ""
+    },
+    {
+      "case": "suffix-gnu",
+      "source": "321ac27012c85416f2918073cec87a8dff1f5e6c79c83b26eeb4a3d5f8791ba1",
+      "output": "55770ae4bc67c4c5105cb2551099ca468027211694746c55d5bce0923168bd0e",
+      "rc": 1,
+      "diagnostic": "patchelf: stored rename requires SysV lookup\n"
+    },
+    {
+      "case": "suffix-both",
+      "source": "afef92bf51e7ced488c822f78741fe83205b82b501bb2c653dbb501753a61379",
+      "output": "55770ae4bc67c4c5105cb2551099ca468027211694746c55d5bce0923168bd0e",
+      "rc": 1,
+      "diagnostic": "patchelf: unsupported stored rename lookup\n"
+    },
+    {
+      "case": "gnu-libz",
+      "source": "52a1d5c0cbffb3596c7f0636cb1af8e131e00eb77ff92d1353057d5161d420d3",
+      "output": "0e71ad992b6c2ecb50b54b6539e13e4048ee10a7da062fe060f4998b1c242510",
+      "rc": 0,
+      "diagnostic": ""
+    }
+  ],
+  "no_op": [
+    {
+      "source": "/tmp/patchelf-identity-renames-native-PDc271Mj/noop-alias/2f1540-output-both-exact",
+      "sha256": "aea337f470465b24b680873b8bfad3150eaad0e7baf60bded5061bfceb445160",
+      "identity": true
+    },
+    {
+      "source": "/tmp/patchelf-identity-renames-native-PDc271Mj/noop-alias/2f1540-output-both-spare",
+      "sha256": "0dd65632c3ef537d66a549a12e6127bf4f590e35220ed3159c945031b7d31872",
+      "identity": true
+    },
+    {
+      "source": "/usr/lib/aarch64-linux-gnu/libz.so.1",
+      "sha256": "52a1d5c0cbffb3596c7f0636cb1af8e131e00eb77ff92d1353057d5161d420d3",
+      "identity": true
+    }
+  ],
+  "wrong_and_separated": [
+    {
+      "case": "whole-gnu.so",
+      "rc": 1,
+      "stdout": "renamed query selects a different ABI value\n",
+      "stderr": ""
+    },
+    {
+      "case": "whole-gnu-separated.so",
+      "rc": 0,
+      "stdout": "accepted\n",
+      "stderr": ""
+    },
+    {
+      "case": "whole-both.so",
+      "rc": 1,
+      "stdout": "renamed query selects a different ABI value\n",
+      "stderr": ""
+    },
+    {
+      "case": "whole-both-separated.so",
+      "rc": 0,
+      "stdout": "accepted\n",
+      "stderr": ""
+    },
+    {
+      "case": "suffix-gnu.so",
+      "rc": 1,
+      "stdout": "renamed query selects a different ABI value\n",
+      "stderr": ""
+    },
+    {
+      "case": "suffix-gnu-separated.so",
+      "rc": 0,
+      "stdout": "accepted\n",
+      "stderr": ""
+    },
+    {
+      "case": "suffix-both.so",
+      "rc": 1,
+      "stdout": "renamed query selects a different ABI value\n",
+      "stderr": ""
+    },
+    {
+      "case": "suffix-both-separated.so",
+      "rc": 0,
+      "stdout": "accepted\n",
+      "stderr": ""
+    }
+  ],
+  "common_runtime": [
+    {
+      "case": "gnu",
+      "rc": 0,
+      "stderr": "",
+      "observations": [
+        {
+          "rc": 0,
+          "out": "{\"path\": 42, \"pbSh\": null, \"pati\": null}\n",
+          "err": ""
+        },
+        {
+          "rc": 0,
+          "out": "{\"path\": 42, \"pbSh\": null, \"pati\": null}\n",
+          "err": ""
+        }
+      ]
+    },
+    {
+      "case": "both",
+      "rc": 0,
+      "stderr": "",
+      "observations": [
+        {
+          "rc": 0,
+          "out": "{\"path\": 42, \"pbSh\": null, \"pati\": null}\n",
+          "err": ""
+        },
+        {
+          "rc": 0,
+          "out": "{\"path\": 42, \"pbSh\": null, \"pati\": null}\n",
+          "err": ""
+        }
+      ]
+    }
+  ],
+  "common_linked": [
+    {
+      "case": "gnu",
+      "rc": 0,
+      "stdout": "{\"path\": null, \"pbSh\": null, \"pati\": 42}\n",
+      "stderr": ""
+    },
+    {
+      "case": "both",
+      "rc": 0,
+      "stdout": "{\"path\": null, \"pbSh\": null, \"pati\": 42}\n",
+      "stderr": ""
+    }
+  ],
+  "portable": {
+    "ordinary": 11,
+    "query_pairs": [
+      {
+        "input": "8324fb49fd02a780d7b28f2e904ec8f6d7cf0a6bf8307d557513b5097862c813",
+        "target": "2017ecf36053a8cd2a625bc0b2d3593d59525661caf025a8ced7b739f25daefb",
+        "accepted": false,
+        "text": "renamed query selects a different ABI value\n"
+      },
+      {
+        "input": "8324fb49fd02a780d7b28f2e904ec8f6d7cf0a6bf8307d557513b5097862c813",
+        "target": "ab336a1349737dcf002e6d1369899196d8676f50e14efcaa0318f982af117552",
+        "accepted": true,
+        "text": "accepted\n"
+      },
+      {
+        "input": "4a7a0e68a6d1f93c264f4bad6916c41cb4cb681aab0a29e10aa10e46fbc1f4da",
+        "target": "5a7723d30b3d09c04a24e8197b6d38761d2b2562369a1ac9ddbe8ef476573e67",
+        "accepted": false,
+        "text": "renamed query selects a different ABI value\n"
+      },
+      {
+        "input": "4a7a0e68a6d1f93c264f4bad6916c41cb4cb681aab0a29e10aa10e46fbc1f4da",
+        "target": "a5cfe15054cef2e0a165bdec5eb3f144f4b4d3882594d8ea04224b58d19b6d91",
+        "accepted": true,
+        "text": "accepted\n"
+      },
+      {
+        "input": "321ac27012c85416f2918073cec87a8dff1f5e6c79c83b26eeb4a3d5f8791ba1",
+        "target": "3e01b2a8dbabb300209170246a88f5fcf73610065ef3cbf0710c5eb5d5837a26",
+        "accepted": false,
+        "text": "renamed query selects a different ABI value\n"
+      },
+      {
+        "input": "321ac27012c85416f2918073cec87a8dff1f5e6c79c83b26eeb4a3d5f8791ba1",
+        "target": "ace75177b2a57240f6e98cdc388fedb7647f95fbf02592ca938006abe98bad56",
+        "accepted": true,
+        "text": "accepted\n"
+      },
+      {
+        "input": "afef92bf51e7ced488c822f78741fe83205b82b501bb2c653dbb501753a61379",
+        "target": "024c7055cb6cad367e5667196c6ea705fb9027a95ba42f5ac3007fd0b609de5e",
+        "accepted": false,
+        "text": "renamed query selects a different ABI value\n"
+      },
+      {
+        "input": "afef92bf51e7ced488c822f78741fe83205b82b501bb2c653dbb501753a61379",
+        "target": "56be588cccb9c780be264d6ef4151204b619c7c59b7fbb90b62a3608d407ae3e",
+        "accepted": true,
+        "text": "accepted\n"
+      }
+    ],
+    "common": [
+      {
+        "source": "3a2b8f9911437ed558c532eaf5595a0ae8c94355ff692deca413affdcce2786d",
+        "emitted": "5d61c48057f09d01c9e1af113e758153e37649a1d7e22d5407804e7b25fe65ce",
+        "linked_interpretation": "177fcbc1ac043a4d467a4daf75d73ae134c5761a81c8d00aa6e54d724629d3dd"
+      },
+      {
+        "source": "6d6293b14e5149fcc36be2475880f3713d7f93f20433d392334ac4ec0c5f1300",
+        "emitted": "7ec0580cc0d3183bb7f613f781ce40e1759dcd89b1ef62ccc4b8a1e4001ee429",
+        "linked_interpretation": "79d98315d710ed0454cc25665e02e934fd54dab81b83829dcdfbbd3bd1681021"
+      }
+    ]
+  },
+  "build_log": "Elf/SymbolLookup\nElf/SymbolQuerySource\nCLI/RenameNames\nCLI/RenameQueries\nCLI/Flags\n",
+  "artifact_facets": {
+    "Patchelf/Elf/SymbolLookup.ir": "c3d4dba6ac166bb820b557745bd1d21ea62c2fafb306ca5087d62639aefce7ae",
+    "Patchelf/Elf/SymbolLookup.olean": "27508c7795f6d7dd086a6af623c5b0a423300182c71b37d21045903d773711b7",
+    "Patchelf/Elf/SymbolLookup.olean.private": "410f1a4d22a71741c2a6fab79dba6172c5356c5ed9feced89e50b7dd046489e0",
+    "Patchelf/Elf/SymbolLookup.olean.server": "5210faa2945b3f2e9a2ef29ccaf14f4ed6ca673285a1f2a1706020fdad9e4204",
+    "Patchelf/Elf/SymbolQuerySource.ir": "316ec731a250a0d3324d4e0e8316e6e2520989cbdc0e3e571f45a3042b1ecb66",
+    "Patchelf/Elf/SymbolQuerySource.olean": "ad9295b83dc01e89f7a2a10fa4d8a3120f285c12e3bb9827d289cc48779df5f3",
+    "Patchelf/Elf/SymbolQuerySource.olean.private": "8b2b19765e6f99782ff24390b43ab18c81a173a690a572173683430bb10703f9",
+    "Patchelf/Elf/SymbolQuerySource.olean.server": "2db118d8ad23b1413981deb09200be03b8cd9378a71653541a5aca6ec0546465",
+    "Patchelf/CLI/RenameNames.ir": "db230fc609bacaf724be36803dce288bf16033eeb9a7f95d83e04ea6434bd624",
+    "Patchelf/CLI/RenameNames.olean": "e1866e3d1fb675ba2f45497959e411f06badbdf814ca231fda35b4c597ef96d9",
+    "Patchelf/CLI/RenameNames.olean.private": "5e36e4bce4089537ec98bea617a9ac12b9084813af020f71b61fc0a02df56edb",
+    "Patchelf/CLI/RenameNames.olean.server": "90125e53f44bf0181430d915175c95febe9377fa1d56cc7f9f53a3d74c35a37c",
+    "Patchelf/CLI/RenameQueries.ir": "b9ed794c70f768d6dc468c6456086df7fd06d1934e2bfc4eef39cc8039cd1182",
+    "Patchelf/CLI/RenameQueries.olean": "a84acfd499a1116978a618d0a426383c4b795b67c56296745eb856945f3ba6aa",
+    "Patchelf/CLI/RenameQueries.olean.private": "928bf5d9eb952968f1bc3dcd3aa89998b097dda77e4344ae3f5ca4f6922d7ce5",
+    "Patchelf/CLI/RenameQueries.olean.server": "301b52e2696e93505d9a17416b61274b5c7abc1704381f26e4fabb943f38f033",
+    "Patchelf/CLI/Flags.ilean": "5bb56a8a84d1d78b81bae9041fa5065df12deb367c92d708e30a6812260f6ee5",
+    "Patchelf/CLI/Flags.ilean.hash": "108b511bfac084ad056d017e81344410c619658c62cd530b4477f66b7cee1cdd",
+    "Patchelf/CLI/Flags.ir": "47a10d2044951dabde14e6b4f60c7141bc256c13946dedd85de45014d214d8fa",
+    "Patchelf/CLI/Flags.ir.hash": "b7f74be6493ff71442a9c76da667005c1dc8bb4004986e863b0c28dde72c03f0",
+    "Patchelf/CLI/Flags.olean": "26ef91ba62fc7e3437ef11b6a2492805bb19ff8bb9067ff77e07a62260459ff3",
+    "Patchelf/CLI/Flags.olean.hash": "48eccc097a46d32c153987549fc91939e2b2c5db15685bd010c7801c7fb6004d",
+    "Patchelf/CLI/Flags.olean.private": "986e7e18b3927d4da71d9ac3ffaac786b7f80a9a850203f927d60fd02aeae8a1",
+    "Patchelf/CLI/Flags.olean.private.hash": "39cf23fa9f73a30837e6f29ed08d6de3aa511e23791ed3328551d20eeba20b10",
+    "Patchelf/CLI/Flags.olean.server": "7a0f4ea9dfa129280e61db8bfe89b7e89eac805c25f9062e83b8a0501648c37c",
+    "Patchelf/CLI/Flags.olean.server.hash": "ee047733cc7377e2f37218c9252f3ff5c2161b823192ef5b7729c8300d404e74"
+  },
+  "base_diff": {
+    "physical": 428,
+    "nonblank": 400,
+    "base": "2f7b2b94",
+    "files": [
+      "CLI/Flags",
+      "CLI/Maps",
+      "CLI/RenameNames",
+      "CLI/RenameQueries",
+      "Elf/SymbolLookup",
+      "Elf/SymbolQuerySource"
+    ]
+  }
+}
