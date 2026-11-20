@@ -582,7 +582,7 @@ def requirePathPool (input : ByteArray) (e : ElfFile) : Except CliError Unit := 
   throw (Run.badPrecondition "replace path" "runtime and section string-pool ownership differ")
 
 /-- A pathless DSO can start with a zero-byte pool in either declaration. On
-    this profile the only dynamic symbol is STN_UNDEF, no GNU bucket can reach
+    this profile the only dynamic symbol is STN_UNDEF, no hash bucket can reach
     another symbol, and no other linked or runtime row can acquire a spelling. -/
 def firstPathMeaning (bs : ByteArray) (requested : Option (Nat × ByteArray)) :
     Except String Unit := do
@@ -602,13 +602,14 @@ def firstPathMeaning (bs : ByteArray) (requested : Option (Nat × ByteArray)) :
   let rows ← f.rows bs dyn.file
   let refs ← v.dynamicStrings bs
   need (refs == requested.toList.toArray && checkedPool (pool.file.bytes bs)) "unexpected linked path"
-  need (rows.all (fun row => [5,6,10,11,0x6ffffef5].contains row.1 ||
+  need (rows.all (fun row => [4,5,6,10,11,0x6ffffef5].contains row.1 ||
       requested.any (fun req => row.1 == req.1))) "possible first path consumer"
   let coord := fun tag => Elf.ClassView.dynamicValue rows tag "first path coordinate" "missing first path coordinate"
   need ((← coord 5) == pool.addr && (← coord 6) == sym.addr && (← coord 11) == f.symbol.size &&
     sym.file.len == f.symbol.size && sym.file.within bs.size && (sym.file.bytes bs).data.all (· == 0))
     "unsupported first path symbol table"
-  let hash ← coord 0x6ffffef5
+  let hashes := rows.filter fun row => row.1 == 4 || row.1 == 0x6ffffef5
+  need (!hashes.isEmpty) "missing first path lookup table"
   let program := fun i => f.field bs f.program (v.phBase i)
   for layers in ← Elf.ClassView.checkedPages v program do
     let (_,mapped) ← v.mappedDynamic bs layers v.pht.pos
@@ -617,14 +618,11 @@ def firstPathMeaning (bs : ByteArray) (requested : Option (Nat × ByteArray)) :
     need (checkedPool bytes && (← Elf.ClassView.refStrings bytes mapped) == refs) "unexpected runtime path"
     need (Elf.ClassView.pageOrigin layers ⟨sym.addr,sym.file.len⟩ == some sym.file.pos)
       "first path symbol mapping differs"
-    let h ← v.runtimeBytes (some layers) bs hash 16
-    let n := f.read h 0 4
-    let blooms := f.read h 8 4
-    need (n > 0 && blooms > 0 && (blooms &&& (blooms-1)) == 0 && 4*n ≤ bs.size)
-      "unsupported first path hash extent"
-    let _ ← v.runtimeOrigin (some layers) bs hash (16+f.word*blooms+4*n)
-    let buckets ← v.runtimeBytes (some layers) bs (hash+16+f.word*blooms) (4*n)
-    need (buckets.data.all (· == 0)) "first path hash can reach a symbol"
+    for (tag,hash) in hashes do
+      need ((← coord tag) == hash) "ambiguous first path lookup table"
+      let read := fun n => do return (← v.runtimeOrigin (some layers) bs hash n).bytes bs
+      let header ← read (if tag == 4 then 8 else 16)
+      Elf.ClassView.emptySymbolHash f tag (fun i => f.read header i 4) read
 
 def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (path : ByteArray) :
     Except CliError RunResult := do

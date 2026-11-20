@@ -7,6 +7,16 @@ public import Patchelf.Elf.Ops.ReplacePath
 @[expose] public section
 namespace Patchelf.Elf.ClassView
 
+/-- A one-symbol SysV or GNU hash has no reachable symbol when its declared
+    bucket words are zero. The caller elects and bounds the actual hash bytes. -/
+def emptySymbolHash (f : Format) (tag : Nat) (word : Nat → Nat)
+    (read : Nat → Except String ByteArray) : Except String Unit := do
+  need (word 0 > 0 && word 4 == 1 && (tag == 4 || word 8 > 0)) "unsupported empty hash table"
+  let buckets := if tag == 4 then 8 else 16 + f.word * word 8
+  let extent := buckets + 4*(word 0 + if tag == 4 then 1 else 0)
+  let area ← read extent
+  need ((area.extract buckets extent).data.all (· == 0)) "runtime hash selects a dynamic symbol"
+
 /-- The supported executable has no exported or imported dynamic symbols.
     Establish that both actual hash selectors advertise empty buckets,
     independently of the section extent. Keep other named symbol data. -/
@@ -30,11 +40,7 @@ def retainedPathStorage (v w : View) (src dst : ByteArray) : Except String Unit 
     if tag == 4 || tag == 0x6ffffef5 then
       let hdr ← v.backing src val (if tag == 4 then 8 else 16)
       let get := fun n => f.read src (hdr.pos+n) 4
-      need (get 0 > 0 && get 4 == 1 && (tag == 4 || get 8 > 0)) "unsupported empty hash table"
-      let buckets := if tag == 4 then 8 else 16 + f.word * get 8
-      let extent := buckets + 4*(get 0 + if tag == 4 then 1 else 0)
-      let area ← keep val extent
-      need ((area.extract buckets extent).data.all (· == 0)) "runtime hash selects a dynamic symbol"
+      emptySymbolHash f tag get (keep val)
     else
       need ([1,5,6,10,11,14,15,29,30,0x6ffffffb].contains tag ||
         (tag == 21 && val == 0) ||
