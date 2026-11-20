@@ -1,0 +1,37 @@
+{
+  "cli": {
+    "source": {
+      "hash": "a511d735cf09a0b00d68d384b9a4942264618eda3762f0d88b8afff4399224de",
+      "providerRef": true,
+      "guest": [
+        0,
+        "{\"trusted\":true,\"url\":\"dummy://\"}",
+        false
+      ]
+    },
+    "status": 1,
+    "error": "patchelf: short spelling requires bounded supported consumers\n"
+  },
+  "lib": {
+    "source": {
+      "hash": "e2154d5cfa3b2fe715b3924a946848417202f11e4ebe9624366ff9bbb4f900f0",
+      "providerRef": true,
+      "guest": [
+        0,
+        "{\"trusted\":true,\"url\":\"dummy://\"}",
+        false
+      ]
+    },
+    "status": 0,
+    "error": "",
+    "out": {
+      "hash": "d18f4755e33ffc106381a874f0403168fd4b5cd74dd898a076c306aa6f7e6000",
+      "providerRef": false,
+      "guest": [
+        0,
+        "{\"trusted\":true,\"url\":\"dummy://\"}",
+        true
+      ]
+    }
+  }
+}
