@@ -1,0 +1,155 @@
+{
+  "utc": "2026-11-20T03:22:45.942434+00:00",
+  "status": "PASS independent affected-source build, binding verification and finite same-observer replay",
+  "parent429_sha256": "d1b5aac1951b730e734cb3c2af49ce92f92880c9e590c8f3819f249e2d272eef",
+  "new_runtime_sources": {
+    "AppendEager": {
+      "source": "/tmp/patchelf-single-vacancy-independent-pig0vcdq/AppendEager-kit3avt5/AppendEager.lean",
+      "source_sha256": "824509d8ed54fa4976a45826ee676f2cc71631c02a57afb6f19be41b009f854b",
+      "artifact": "/tmp/patchelf-single-vacancy-independent-pig0vcdq/imports/AppendEager.olean",
+      "artifact_sha256": "5b4447a4adaf43dbde8e48bce4e77d065f9c931c5000b97e94c8bfe51202f30b",
+      "record": "/tmp/patchelf-single-vacancy-independent-pig0vcdq/AppendEager-kit3avt5/record.json",
+      "record_sha256": "0e2354984b80e7e0e7c03abfef82317e72f41c3cf32e704e04bc7cc605f18a7b",
+      "owned": 4,
+      "physical": 46,
+      "nonblank": 43,
+      "dependencies": [
+        "AppendedRoleGeometry",
+        "EagerPlanGeometry"
+      ]
+    },
+    "PackagingAppend": {
+      "source": "/tmp/patchelf-single-vacancy-independent-pig0vcdq/PackagingAppend-w9r476za/PackagingAppend.lean",
+      "source_sha256": "3d72ae3b2bdd2805de4632fa68984f6fdcbda7d39d042023edfdcf15b3c6bf9b",
+      "artifact": "/tmp/patchelf-single-vacancy-independent-pig0vcdq/imports/PackagingAppend.olean",
+      "artifact_sha256": "9ddcfa582d1b96514fe186c17b646d134a691c3e3cb32c483ab8964ab355a94c",
+      "record": "/tmp/patchelf-single-vacancy-independent-pig0vcdq/PackagingAppend-w9r476za/record.json",
+      "record_sha256": "213036c6e8e70f5d88f6370ac9e430fe70a2a2d53de444d2f93a9163961a2e73",
+      "owned": 72,
+      "physical": 131,
+      "nonblank": 122,
+      "dependencies": [
+        "AppendEager",
+        "EagerRehomeSequence",
+        "PackageVersionContraction",
+        "PlacedRemovalDetails"
+      ]
+    },
+    "PackagingAppendUseful": {
+      "source": "/tmp/patchelf-single-vacancy-independent-pig0vcdq/PackagingAppendUseful-6p9dwjka/PackagingAppendUseful.lean",
+      "source_sha256": "eda42112555a8df30d36f88ccb3d39054fdb598c461d3bf9a0f43d130b8adfd0",
+      "artifact": "/tmp/patchelf-single-vacancy-independent-pig0vcdq/imports/PackagingAppendUseful.olean",
+      "artifact_sha256": "91b292ba5e0cd50625404b8024bf1c2c1db3aa85b5a4b30186b8077b3350e338",
+      "record": "/tmp/patchelf-single-vacancy-independent-pig0vcdq/PackagingAppendUseful-6p9dwjka/record.json",
+      "record_sha256": "4db846b1b972858e34380b3fb6f751ec5b653022cff9e1debfc1aef74c0f2a80",
+      "owned": 33,
+      "physical": 53,
+      "nonblank": 48,
+      "dependencies": [
+        "PackagingAppend"
+      ]
+    },
+    "PackagingAppendMain": {
+      "source": "/tmp/patchelf-single-vacancy-independent-pig0vcdq/PackagingAppendMain-ttldlqql/PackagingAppendMain.lean",
+      "source_sha256": "806a27a6f072b253ffc90889f145944e4bef9e4523a2932c6865be8933d3b275",
+      "artifact": "/tmp/patchelf-single-vacancy-independent-pig0vcdq/imports/PackagingAppendMain.olean",
+      "artifact_sha256": "ee977e17f29f3a3bfe1c955398b2f8c507a7cedb7b87d0af433110200638eb24",
+      "record": "/tmp/patchelf-single-vacancy-independent-pig0vcdq/PackagingAppendMain-ttldlqql/record.json",
+      "record_sha256": "a628c21a341894ecc5e967d48a19abe0a2a5c6a72163b585db3833cc95b9d486",
+      "owned": 5,
+      "physical": 15,
+      "nonblank": 14,
+      "dependencies": [
+        "PackagingAppendUseful"
+      ]
+    }
+  },
+  "fresh_runtime_owned_std3": 114,
+  "actual_runtime_fresh_transitive_bindings": 1596,
+  "proof_only_new_owned_std3": 44,
+  "proof_only_actual_transitive_bindings": 1260,
+  "parent_pairs_rehashed_before_and_after": 429,
+  "public_cli_cone": {
+    "modules": 413,
+    "physical": 34687,
+    "nonblank": 31869
+  },
+  "old_public_cli_cone": {
+    "modules": 418,
+    "physical": 35014,
+    "nonblank": 32166,
+    "bytes": 1955467
+  },
+  "public_cone_delta": {
+    "modules": -5,
+    "physical": -327,
+    "nonblank": -297
+  },
+  "separate_migration_evidence": {
+    "status": "PASS strict/warningfree/standard axioms; actualtransitivebindings checked",
+    "module": {
+      "source": "/tmp/patchelf-single-vacancy-independent-pig0vcdq/ReflectAppend-bb8lbapo/ReflectAppend.lean",
+      "source_sha256": "69f1f2c52db79251dcdce4b4f05c774ad5df544cfc109c5f12f9b5944068fde9",
+      "artifact_sha256": "9b2f4d02df5136162b09fb0dd3bf42ebf8130b3c32808ad56e4b6a4458306521",
+      "record": "/tmp/patchelf-single-vacancy-independent-pig0vcdq/ReflectAppend-bb8lbapo/record.json",
+      "record_sha256": "83b51adef5ba7d323db2c8d5b7c3f5c685f99b0b8bfac71fe9c7545d56bef500",
+      "owned": 36,
+      "physical": 181,
+      "nonblank": 163,
+      "dependencies": [
+        "AppendDomain"
+      ]
+    },
+    "actual_transitive_bindings": 422,
+    "complete_reflection_cone": {
+      "modules": 423,
+      "physical": 35491,
+      "nonblank": 32606
+    },
+    "proof_only_three_new_sources": {
+      "physical": 262,
+      "nonblank": 241
+    },
+    "scope": "success_iff equates actual existential .ok domains for ALLsource/request pairs. readings_agree equates per-file product of actual Except observations for result carriers; no rawbytes equality, error-string equality or universally successful geometry observation follows. Finite full rereader binds every observer successfully separately."
+  },
+  "finite_controls": {
+    "tuples": "/tmp/patchelf-single-vacancy-independent-pig0vcdq/exact12-tuples.json",
+    "tuples_sha256": "2ac33b57c06f389a724c9c3e2a496ec46254d282bf348c94bc7e3aa1b8c3e58d",
+    "report": "/tmp/patchelf-single-vacancy-independent-pig0vcdq/controls/report.json",
+    "report_sha256": "f30f6660b90bdf8cc065c631ff92afac6fdbf99cc7fcf80e49ea9318cbde9e29",
+    "previous11": {
+      "accepted": 9,
+      "rejected": 2
+    },
+    "additional_longpool": {
+      "accepted": 1,
+      "pool_size": 65554,
+      "exported_name_characters": 65536,
+      "source_sha256": "01e3493e8613c4dbed338332bdbda71d2029b51c657e9d579b141f41173a0289"
+    },
+    "all10_accepted_full_observer_rereads_ok": true,
+    "all10_accepted_middle_and_fresh_removed_bytes_equal_previous429": true,
+    "both_refused_output_sentinels_unchanged": true,
+    "originals_and_new_source_copies_immutable": true
+  },
+  "scope": [
+    "Fresh all4 public sources and3 proof-only migration sources,158 owned standard-axiom audits,2856 actual original transitive bindings; established parent429 reused after hashcheck, not a cold429build.",
+    "success_iff is universal actual existential .ok domain equivalence for typed source/request calls under current fixed AArch64 query policy, not identical result values or error strings.",
+    "readings_agree preserves five per-file Except observations; geometry equality may preserve an error, whereas finite fullreader success is separately established. No universal rawbyte equality theorem.",
+    "Finite bytes equality here compares previous pinned429 outputs, not a fresh old CLI baseline execution.",
+    "One longpool tail-positive control; no large-pool interior fallback throughput/asymptotic claim. Timings include interpreter elaboration/IO and concurrent verifier load.",
+    "New public-cone shrink327physical is source-specific; complete migration cone423/35491/32606 includes both old/new callers. Whole port concision, production retirement and general ELF/loader validity remain open.",
+    "No target ELF/native execution by independent verifier."
+  ],
+  "pins": {
+    "bootstrap.json": "3d4a0005823a43a8343a35b6db508de589c997f342097afea25d8bbab0676c31",
+    "owner-frozen4.json": "7c3202a663006c670c0a9ee8cf96bbcc872e053b2fcf0887ce250513ad0ab54d",
+    "independent-source-map.json": "ef672d9d4b1fae236530e69cbe13f8baed71780646725f1a180c06a0ccce9e1d",
+    "proof-only-independent.json": "741bff9accf20358720f493b5d733705b988464d7206b997fd771c2c3f963aba",
+    "reflection-independent.json": "c9d47572b76e48227465bf61b9fd05554b1d46e0bb27e0f89f9d369094d31649",
+    "replay.py": "5eaf855f821b7b60934fb947204f0283004bbc84e8d10246443efc269c9c8b6e",
+    "exact12-tuples.json": "2ac33b57c06f389a724c9c3e2a496ec46254d282bf348c94bc7e3aa1b8c3e58d",
+    "build-exits.json": "151ab4a184019cf27492cdc51d7ba61878e86636d47a471ea21ea1e60066c849",
+    "proof-only-build-exits.json": "1e517d796d565ed7d2b4fe490a02989f0062e54c1565bffb6ca6c4a5c92554fd"
+  }
+}
