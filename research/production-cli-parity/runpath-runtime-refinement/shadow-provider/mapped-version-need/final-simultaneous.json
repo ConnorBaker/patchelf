@@ -1,0 +1,362 @@
+{
+  "cases": [
+    {
+      "case": "cycle",
+      "cells": [
+        31,
+        42,
+        0
+      ],
+      "error": "",
+      "guest": 88,
+      "hash": "422dca1a3410f5909ad28731a35da1d1078c269e8e52c7bd1fa77ab9db576513",
+      "sentinel": false,
+      "source": "absent",
+      "source_cells": [
+        8,
+        8,
+        0
+      ],
+      "source_guest": 35,
+      "status": 0,
+      "unchanged": false
+    },
+    {
+      "case": "cycle-reversed",
+      "cells": [
+        31,
+        42,
+        0
+      ],
+      "error": "",
+      "guest": 88,
+      "hash": "422dca1a3410f5909ad28731a35da1d1078c269e8e52c7bd1fa77ab9db576513",
+      "sentinel": false,
+      "source": "absent",
+      "source_cells": [
+        8,
+        8,
+        0
+      ],
+      "source_guest": 35,
+      "status": 0,
+      "unchanged": false
+    },
+    {
+      "case": "last-wins",
+      "cells": [
+        31,
+        42,
+        0
+      ],
+      "error": "",
+      "guest": 88,
+      "hash": "422dca1a3410f5909ad28731a35da1d1078c269e8e52c7bd1fa77ab9db576513",
+      "sentinel": false,
+      "source": "absent",
+      "source_cells": [
+        8,
+        8,
+        0
+      ],
+      "source_guest": 35,
+      "status": 0,
+      "unchanged": false
+    },
+    {
+      "case": "last-identity",
+      "cells": [
+        8,
+        8,
+        0
+      ],
+      "error": "",
+      "guest": 35,
+      "hash": "160e00e5ff07de2b5fd331c6846a84280e62c03bcdbffd9156ff96100984d005",
+      "sentinel": false,
+      "source": "absent",
+      "source_cells": [
+        8,
+        8,
+        0
+      ],
+      "source_guest": 35,
+      "status": 0,
+      "unchanged": true
+    },
+    {
+      "case": "irrelevant-bytes",
+      "cells": [
+        31,
+        42,
+        0
+      ],
+      "error": "",
+      "guest": 88,
+      "hash": "422dca1a3410f5909ad28731a35da1d1078c269e8e52c7bd1fa77ab9db576513",
+      "sentinel": false,
+      "source": "absent",
+      "source_cells": [
+        8,
+        8,
+        0
+      ],
+      "source_guest": 35,
+      "status": 0,
+      "unchanged": false
+    },
+    {
+      "case": "cycle",
+      "cells": [
+        31,
+        42,
+        42
+      ],
+      "error": "",
+      "guest": 88,
+      "hash": "01b49465ec10891c7e5c1e7865032224b20085d24dc1db3bae150cc0eed02957",
+      "sentinel": false,
+      "source": "count-one",
+      "source_cells": [
+        8,
+        8,
+        8
+      ],
+      "source_guest": 35,
+      "status": 0,
+      "unchanged": false
+    },
+    {
+      "case": "cycle-reversed",
+      "cells": [
+        31,
+        42,
+        42
+      ],
+      "error": "",
+      "guest": 88,
+      "hash": "01b49465ec10891c7e5c1e7865032224b20085d24dc1db3bae150cc0eed02957",
+      "sentinel": false,
+      "source": "count-one",
+      "source_cells": [
+        8,
+        8,
+        8
+      ],
+      "source_guest": 35,
+      "status": 0,
+      "unchanged": false
+    },
+    {
+      "case": "last-wins",
+      "cells": [
+        31,
+        42,
+        42
+      ],
+      "error": "",
+      "guest": 88,
+      "hash": "01b49465ec10891c7e5c1e7865032224b20085d24dc1db3bae150cc0eed02957",
+      "sentinel": false,
+      "source": "count-one",
+      "source_cells": [
+        8,
+        8,
+        8
+      ],
+      "source_guest": 35,
+      "status": 0,
+      "unchanged": false
+    },
+    {
+      "case": "last-identity",
+      "cells": [
+        8,
+        8,
+        8
+      ],
+      "error": "",
+      "guest": 35,
+      "hash": "7bf3b27d2a055e11924bfaa19464ce1e25d27a96c094db690d151e8463b2e38d",
+      "sentinel": false,
+      "source": "count-one",
+      "source_cells": [
+        8,
+        8,
+        8
+      ],
+      "source_guest": 35,
+      "status": 0,
+      "unchanged": true
+    },
+    {
+      "case": "irrelevant-bytes",
+      "cells": [
+        31,
+        42,
+        42
+      ],
+      "error": "",
+      "guest": 88,
+      "hash": "01b49465ec10891c7e5c1e7865032224b20085d24dc1db3bae150cc0eed02957",
+      "sentinel": false,
+      "source": "count-one",
+      "source_cells": [
+        8,
+        8,
+        8
+      ],
+      "source_guest": 35,
+      "status": 0,
+      "unchanged": false
+    },
+    {
+      "case": "cycle",
+      "cells": [
+        31,
+        42,
+        42
+      ],
+      "error": "",
+      "guest": 88,
+      "hash": "19529ecf60f0a316d03989d18b522b56f7dd5cb99743ce081aa7be3d796a7695",
+      "sentinel": false,
+      "source": "count-zero",
+      "source_cells": [
+        8,
+        8,
+        8
+      ],
+      "source_guest": 35,
+      "status": 0,
+      "unchanged": false
+    },
+    {
+      "case": "cycle-reversed",
+      "cells": [
+        31,
+        42,
+        42
+      ],
+      "error": "",
+      "guest": 88,
+      "hash": "19529ecf60f0a316d03989d18b522b56f7dd5cb99743ce081aa7be3d796a7695",
+      "sentinel": false,
+      "source": "count-zero",
+      "source_cells": [
+        8,
+        8,
+        8
+      ],
+      "source_guest": 35,
+      "status": 0,
+      "unchanged": false
+    },
+    {
+      "case": "last-wins",
+      "cells": [
+        31,
+        42,
+        42
+      ],
+      "error": "",
+      "guest": 88,
+      "hash": "19529ecf60f0a316d03989d18b522b56f7dd5cb99743ce081aa7be3d796a7695",
+      "sentinel": false,
+      "source": "count-zero",
+      "source_cells": [
+        8,
+        8,
+        8
+      ],
+      "source_guest": 35,
+      "status": 0,
+      "unchanged": false
+    },
+    {
+      "case": "last-identity",
+      "cells": [
+        8,
+        8,
+        8
+      ],
+      "error": "",
+      "guest": 35,
+      "hash": "b00535babb504e0c455f247a291cd76b5ad88ec90cab62e3ec22dfaf1ffd2a89",
+      "sentinel": false,
+      "source": "count-zero",
+      "source_cells": [
+        8,
+        8,
+        8
+      ],
+      "source_guest": 35,
+      "status": 0,
+      "unchanged": true
+    },
+    {
+      "case": "irrelevant-bytes",
+      "cells": [
+        31,
+        42,
+        42
+      ],
+      "error": "",
+      "guest": 88,
+      "hash": "19529ecf60f0a316d03989d18b522b56f7dd5cb99743ce081aa7be3d796a7695",
+      "sentinel": false,
+      "source": "count-zero",
+      "source_cells": [
+        8,
+        8,
+        8
+      ],
+      "source_guest": 35,
+      "status": 0,
+      "unchanged": false
+    },
+    {
+      "case": "provider-only",
+      "cells": [
+        8,
+        8,
+        8
+      ],
+      "error": "",
+      "guest": 88,
+      "hash": "7bf3b27d2a055e11924bfaa19464ce1e25d27a96c094db690d151e8463b2e38d",
+      "sentinel": false,
+      "source": "provider-only",
+      "source_cells": [
+        8,
+        8,
+        42
+      ],
+      "source_guest": 88,
+      "status": 0,
+      "unchanged": false
+    },
+    {
+      "case": "two-consumers",
+      "cells": [
+        31,
+        42,
+        8
+      ],
+      "error": "",
+      "guest": 88,
+      "hash": "69b307c112851346243c9db56ddd412a117ebda3970a2cb966ba3e098a44997d",
+      "sentinel": false,
+      "source": "provider-only",
+      "source_cells": [
+        8,
+        8,
+        42
+      ],
+      "source_guest": 88,
+      "status": 0,
+      "unchanged": false
+    }
+  ],
+  "editor": "88888bfb8b77cc9da4bfefcc93d753d9ddbe0bfa8898989a2fca28937b1fc33c"
+}
