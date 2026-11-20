@@ -4,7 +4,9 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 04:28 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 04:32 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+
+The integrated b83 implementation has a known incorrect success on versioned i386 NEEDED replacement. Independently elect the runtime version-need and version-symbol tables even when the named DYNAMIC omits them. The guest exits 127 after b83 changes NEEDED alone, and 88 after updating its actual vn_file index. Test both genuinely versioned providers. [Exact counterexample](research/production-cli-parity/runpath-runtime-refinement/shadow-provider/loaded-version-need-b83.json).
 
 For new library reuse, write the equivalence at the consumer and test where the library's hypotheses matter. For LOAD containment, positive width permits Mathlib's half-open interval equivalence. An empty query still checks its address, and unique owners count occurrences even for duplicate headers. The [compiled interval and finite-index proof](research/dynamic-path-window/insertion/placement/comparison/library-semantics/MathlibMappingProbe.lean) and [WP reader comparison](research/lean-api-audits/release-branch-wp-20261119/README.md) give two reproducible comparisons. The production partial word-assignment and byte-frame comparisons remain under review.
 
