@@ -1,0 +1,21 @@
+--- 8d/PathScalarRecords.lean
++++ a2ff/PathScalarRecords.lean
+@@ -31,7 +31,8 @@
+         (And.intro (value i.val (by omega) .tag (Or.inl rfl)) (value i.val (by omega) .value (Or.inr rfl)))
+     · simpa [rows] using (value n (by omega) .tag (Or.inl rfl)).trans stop⟩
+ 
+-def qualifyObserved (v : View) (src : ByteArray) (ws : Words) (header : view src = .ok v) :
++def qualifyObserved (v : View) (src : ByteArray) (ws : Words) (header : view src = .ok v)
++    (predictedCount : Option Nat := none) :
+     Except String (PLift (retainRuntimeRelocations src (emit src ws) = .ok () ∧
+       retainRuntimeRelocations (emit src ws) src = .ok () ∧ view (emit src ws) = .ok v)) := do
+   let ⟨f,hf⟩ ← marked (identify src)
+@@ -44,7 +45,7 @@
+   let ⟨ext⟩ ← demand (extents = #[e] ∧ e.len ≠ 0) "requires one nonempty direct DYNAMIC"
+   let ⟨area,ha⟩ ← marked (v.backing src e.pos (e.len/v.format.dynamic.size*v.format.dynamic.size))
+   let ⟨rows,old⟩ ← marked (v.format.rows src area)
+-  let ⟨projected,newRows⟩ ← qualifyFields v.format src ws area (rows.size+1)
++  let ⟨projected,newRows⟩ ← qualifyFields v.format src ws area (predictedCount.getD (rows.size+1))
+   let ⟨kept⟩ ← demand ((tags.all fun k =>
+     rows.filter (·.1 == k) == projected.filter (·.1 == k)) = true) "changed relocation coordinates"
+   have same (k) (mem : k ∈ tags) : coord rows k = coord projected k := by
