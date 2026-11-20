@@ -13,9 +13,8 @@ def demand (provider : ByteArray) (req : Nat × List Auxiliary) : Demand :=
 /-- Each section uses its own declared parent count and numerically linked pool. -/
 def sections (src : ByteArray) (v : View) : Except String (List (List Demand)) := do
   let f := v.format
-  let mut result := []
-  for (sec,i) in v.sections.zipIdx do
-    if sec.kind != 0x6ffffffe then continue
+  Array.toList <$> v.sections.zipIdx.filterMapM fun (sec,i) => do
+    if sec.kind != 0x6ffffffe then return none
     let some pool := v.sections[sec.link]? | throw "missing section VERNEED pool"
     need (sec.file.within src.size && pool.kind == 3 && pool.file.within src.size)
       "invalid section VERNEED extent or pool"
@@ -28,8 +27,7 @@ def sections (src : ByteArray) (v : View) : Except String (List (List Demand)) :
         | throw "invalid section VERNEED provider"
       let (req,_) ← (StoredNeeded.requirement f sec.file ⟨true,word,strings,strings⟩).run src
       pure (demand provider req)
-    result := result ++ [demands]
-  return result
+    return some demands
 
 /-- Runtime parent chains follow actual vn_next even when DT_VERNEEDNUM is zero,
 matching the existing foreign-NEEDED reader. Aux count/link agreement is checked. -/
