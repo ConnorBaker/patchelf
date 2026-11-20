@@ -1,0 +1,85 @@
+[
+  [
+    "1540-output-program-short",
+    "ae089157e3de4f5d69ca31ae919d99068bd08475a961d4ce05f8769748157bd2",
+    "Except.ok () Except.ok \"unchanged\"",
+    0,
+    "",
+    true,
+    0,
+    "apt 9.7.6 (arm64)\n",
+    [
+      0,
+      "apt 9.7.6 (arm64)\n"
+    ]
+  ],
+  [
+    "1540-output-pool-runtime-cut",
+    "2e52876407852cabb7a01862442a02564565b6dcacc8a748b781fd83f0c8afc5",
+    "Except.ok () Except.ok \"unchanged\"",
+    0,
+    "",
+    true,
+    0,
+    "apt 9.7.6 (arm64)\n",
+    [
+      0,
+      "apt 9.7.6 (arm64)\n"
+    ]
+  ],
+  [
+    "nonnull-outside",
+    "0d02e8c7dc0f679d597f10b83bf82286636f3cc5bae12e64a21932d9253c4e7e",
+    "Except.error \"different linked path\" Except.ok \"registered\"",
+    1,
+    "patchelf: short spelling requires supported non-version consumers\n",
+    false,
+    1,
+    "",
+    null
+  ],
+  [
+    "body-crosses-end",
+    "004806e52435031dcf8f1e3aaa99b3b9a5bbee1332f9b83fbb02cf37d6e92242",
+    "Except.error \"path body exceeds declared runtime string pool\" Except.ok \"registered\"",
+    1,
+    "patchelf: short spelling requires supported non-version consumers\n",
+    false,
+    0,
+    "apt 9.7.6 (arm64)\n",
+    null
+  ],
+  [
+    "different-mode",
+    "0dd7e505fc0e3e9a43318d7ea6aec752cd5da671f63e6cb8fb7824cf9c0c467e",
+    "Except.error \"different path mode\" Except.ok \"registered\"",
+    1,
+    "patchelf: short spelling requires supported non-version consumers\n",
+    false,
+    0,
+    "apt 9.7.6 (arm64)\n",
+    null
+  ],
+  [
+    "different-index",
+    "0d99915dcef2cfb13df25721d1560f73038ff5e2e0df24181a98a5fbc3ddcce6",
+    "Except.error \"different linked path\" Except.ok \"registered\"",
+    1,
+    "patchelf: short spelling requires supported non-version consumers\n",
+    false,
+    0,
+    "apt 2.8.4 (arm64)\n",
+    null
+  ],
+  [
+    "linked-nul-outside",
+    "7b869dcc311acf7b636c3931a386ebc72f9e24bfd6a7b9e08bfe69764b6b2cae",
+    "Except.error \"different linked path\" Except.ok \"registered\"",
+    1,
+    "patchelf: string table is not NUL-terminated\n",
+    false,
+    0,
+    "apt 9.7.6 (arm64)\n",
+    null
+  ]
+]
