@@ -1,0 +1,1774 @@
+{
+  "source": "8d249626d14930a1ebecb24fc5f202076a2e6d31",
+  "exe": "499889bd2d000a01705cbb89fb8c66d6054fa4597dc456502951e57474cc690e",
+  "reference": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "tool_and_fixture_digests_ref": "../printed-runpath-4a467e7f/receipt.json",
+  "official_counts": {
+    "0": 65,
+    "77": 9
+  },
+  "official": [
+    [
+      "plain-run",
+      0
+    ],
+    [
+      "shrink-rpath",
+      0
+    ],
+    [
+      "set-interpreter-short",
+      0
+    ],
+    [
+      "set-interpreter-long",
+      0
+    ],
+    [
+      "set-rpath",
+      0
+    ],
+    [
+      "add-rpath",
+      0
+    ],
+    [
+      "no-rpath",
+      0
+    ],
+    [
+      "big-dynstr",
+      0
+    ],
+    [
+      "set-rpath-library",
+      0
+    ],
+    [
+      "soname",
+      0
+    ],
+    [
+      "shrink-rpath-with-allowed-prefixes",
+      0
+    ],
+    [
+      "force-rpath",
+      0
+    ],
+    [
+      "plain-needed",
+      0
+    ],
+    [
+      "output-flag",
+      0
+    ],
+    [
+      "build-id",
+      0
+    ],
+    [
+      "change-abi",
+      0
+    ],
+    [
+      "grow-file",
+      0
+    ],
+    [
+      "args-from-file",
+      0
+    ],
+    [
+      "basic-flags",
+      0
+    ],
+    [
+      "set-empty-rpath",
+      0
+    ],
+    [
+      "replace-needed",
+      0
+    ],
+    [
+      "replace-add-needed",
+      0
+    ],
+    [
+      "add-debug-tag",
+      0
+    ],
+    [
+      "build-resolution-cache",
+      0
+    ],
+    [
+      "build-resolution-cache-stale",
+      0
+    ],
+    [
+      "build-resolution-cache-edits",
+      0
+    ],
+    [
+      "build-resolution-cache-no-pie",
+      0
+    ],
+    [
+      "build-resolution-cache-symtab",
+      0
+    ],
+    [
+      "build-resolution-cache-search-hint",
+      0
+    ],
+    [
+      "repeated-updates",
+      0
+    ],
+    [
+      "print-execstack",
+      0
+    ],
+    [
+      "modify-execstack",
+      0
+    ],
+    [
+      "rename-dynamic-symbols",
+      0
+    ],
+    [
+      "shared-rpath",
+      0
+    ],
+    [
+      "set-interpreter-same",
+      0
+    ],
+    [
+      "verdef-relocate",
+      77
+    ],
+    [
+      "plain-fail",
+      0
+    ],
+    [
+      "set-rpath-rel-map",
+      77
+    ],
+    [
+      "remove-rld-map-rel",
+      77
+    ],
+    [
+      "no-rpath-pie-powerpc",
+      0
+    ],
+    [
+      "too-many-strtab",
+      0
+    ],
+    [
+      "endianness",
+      0
+    ],
+    [
+      "contiguous-note-sections",
+      0
+    ],
+    [
+      "no-gnu-hash",
+      0
+    ],
+    [
+      "no-dynamic-section",
+      0
+    ],
+    [
+      "preserve-init",
+      0
+    ],
+    [
+      "large-page-dynamic",
+      77
+    ],
+    [
+      "zsh-completion",
+      0
+    ],
+    [
+      "no-rpath-alpha",
+      0
+    ],
+    [
+      "no-rpath-amd64",
+      0
+    ],
+    [
+      "no-rpath-armel",
+      0
+    ],
+    [
+      "no-rpath-armhf",
+      0
+    ],
+    [
+      "no-rpath-hurd-i386",
+      0
+    ],
+    [
+      "no-rpath-i386",
+      0
+    ],
+    [
+      "no-rpath-ia64",
+      0
+    ],
+    [
+      "no-rpath-kfreebsd-amd64",
+      0
+    ],
+    [
+      "no-rpath-kfreebsd-i386",
+      0
+    ],
+    [
+      "no-rpath-mips",
+      0
+    ],
+    [
+      "no-rpath-mipsel",
+      0
+    ],
+    [
+      "no-rpath-powerpc",
+      0
+    ],
+    [
+      "no-rpath-s390",
+      0
+    ],
+    [
+      "no-rpath-sh4",
+      0
+    ],
+    [
+      "no-rpath-sparc",
+      0
+    ],
+    [
+      "empty-note",
+      0
+    ],
+    [
+      "executable-header-rewrite",
+      77
+    ],
+    [
+      "executable-page-growth",
+      77
+    ],
+    [
+      "header-load-pht-growth",
+      77
+    ],
+    [
+      "overlapping-segments-after-rounding",
+      0
+    ],
+    [
+      "phdr-corruption",
+      0
+    ],
+    [
+      "pht-collision",
+      0
+    ],
+    [
+      "property-rewrite",
+      0
+    ],
+    [
+      "short-first-segment",
+      77
+    ],
+    [
+      "strip-gap-rewrite",
+      77
+    ],
+    [
+      "invalid-elf",
+      0
+    ]
+  ],
+  "local_counts": {
+    "PASS": 78,
+    "SKIP": 1
+  },
+  "local": {
+    "00-parse-encode-identity": "PASS",
+    "02-cli-set-os-abi": "PASS",
+    "03-cli-print-os-abi": "PASS",
+    "04-cli-remove-needed": "PASS",
+    "05-cli-set-interpreter": "PASS",
+    "06-cli-add-debug-tag": "PASS",
+    "07-cli-no-default-lib": "PASS",
+    "08-cli-add-debug-tag-noop": "PASS",
+    "09-cli-no-default-lib-set": "PASS",
+    "10-cli-replace-needed-reuse": "PASS",
+    "11-cli-add-needed": "PASS",
+    "12-cli-set-soname": "PASS",
+    "13-cli-set-rpath": "PASS",
+    "14-cli-rename-dynamic-symbol": "PASS",
+    "15-cli-rename-dynamic-symbols-mapfile": "PASS",
+    "16-cli-replace-needed-grow": "PASS",
+    "17-cli-add-debug-tag-insert": "PASS",
+    "18-cli-no-default-lib-insert": "PASS",
+    "19-cli-set-interpreter-grow": "PASS",
+    "20-cli-version": "PASS",
+    "21-cli-help": "PASS",
+    "22-cli-output": "PASS",
+    "23-cli-page-size": "PASS",
+    "24-cli-print-execstack": "PASS",
+    "25-cli-multi-op": "PASS",
+    "26-cli-force-rpath": "PASS",
+    "27-cli-add-rpath": "PASS",
+    "28-cli-shrink-rpath": "PASS",
+    "29-cli-at-file": "PASS",
+    "30-cli-clear-symbol-version": "PASS",
+    "31-cli-layout-flags-noop": "PASS",
+    "32-cli-set-rpath-strsz-sync": "PASS",
+    "33-cli-set-interpreter-pt-sync": "PASS",
+    "34-cli-set-rpath-no-entry-inserts": "PASS",
+    "35-cli-add-needed-strsz-sync": "PASS",
+    "36-cli-set-soname-strsz-sync": "PASS",
+    "37-cli-add-needed-pt-dynamic-sync": "PASS",
+    "38-cli-set-rpath-no-entry-force-rpath": "PASS",
+    "39-cli-add-rpath-no-entry-inserts": "PASS",
+    "40-cli-set-rpath-then-set-rpath": "PASS",
+    "41-cli-clear-symbol-version-with-other-op": "PASS",
+    "42-cli-remove-rpath": "PASS",
+    "43-cli-remove-soname": "PASS",
+    "44-cli-replace-needed-multi-order": "PASS",
+    "45-cli-remove-needed-multi": "PASS",
+    "46-cli-replace-needed-grow-multi": "PASS",
+    "47-cli-add-needed-empty-dynamic": "PASS",
+    "48-cli-remove-needed-no-match-noop": "PASS",
+    "49-cli-remove-rpath-no-rpath-noop": "PASS",
+    "50-cli-replace-needed-rewrites-vn-file": "PASS",
+    "51-cli-rename-symbol-with-gnu-hash": "PASS",
+    "52-cli-rename-with-reloc-remap": "PASS",
+    "53-cli-set-rpath-bss-heavy": "PASS",
+    "54-cli-set-rpath-relocate-pht": "PASS",
+    "55-cli-obsolete-path": "PASS",
+    "56-cli-flag-driver": "PASS",
+    "57-cli-old-sections": "PASS",
+    "58-cli-flag-maps": "PASS",
+    "59-class-endian": "PASS",
+    "59-cli-file-trailer": "PASS",
+    "59-cli-resolution-cache": "PASS",
+    "59-program-path-bytes": "PASS",
+    "60-class-path-placement": "PASS",
+    "60-cli-cache-legacy": "PASS",
+    "60-cli-interpreter-views": "PASS",
+    "60-cli-mixed-trailer": "PASS",
+    "60-cli-path-occurrences": "PASS",
+    "61-class-path-slot": "PASS",
+    "61-cli-cache-index-guards": "PASS",
+    "61-cli-pool-load-tail": "PASS",
+    "61-cli-program-roles": "PASS",
+    "62-strip-growing-pool": "PASS",
+    "63-cli-shrink-raw-paths": "PASS",
+    "64-cli-add-raw-path": "PASS",
+    "65-cli-runpath-operands": "PASS",
+    "class-no-default-lib": "PASS",
+    "stack-program-table": "PASS",
+    "version-path-cleanup": "PASS",
+    "version-section-references": "SKIP"
+  },
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "abi": [
+    "/tmp/root-noname-0824/0-0.o parse OK",
+    "  validate Except.ok ()",
+    "/tmp/root-noname-0824/1-0.o parse OK",
+    "  validate Except.ok ()",
+    "/tmp/root-noname-0824/1-1.o parse Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds",
+    "  validate Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds))",
+    "/tmp/root-noname-0824/2-1.o parse OK",
+    "  validate Except.ok ()"
+  ],
+  "composition_by_writer": {
+    "r-only.elf": {
+      "input": "236d961b0c47cacbe436e63619037f8514c388722a3e1944fdfc18ae44f2cbf6",
+      "successor": {
+        "plain": [
+          0,
+          "410a",
+          "",
+          "236d961b0c47cacbe436e63619037f8514c388722a3e1944fdfc18ae44f2cbf6",
+          0
+        ],
+        "print-write": [
+          0,
+          "410a",
+          "",
+          "63ae46677cfa5b54ce7e38bf850b32f634e64bc55e74dcf6e36817cf5ba5a895",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "181c9c43a15daf12a0a55903c11012bf881fb5028666d50998a169319f689632",
+          0
+        ],
+        "print-set": [
+          0,
+          "410a",
+          "",
+          "181c9c43a15daf12a0a55903c11012bf881fb5028666d50998a169319f689632",
+          0
+        ]
+      },
+      "joined": {
+        "plain": [
+          0,
+          "410a",
+          "",
+          "236d961b0c47cacbe436e63619037f8514c388722a3e1944fdfc18ae44f2cbf6",
+          0
+        ],
+        "print-write": [
+          0,
+          "410a",
+          "",
+          "63ae46677cfa5b54ce7e38bf850b32f634e64bc55e74dcf6e36817cf5ba5a895",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "181c9c43a15daf12a0a55903c11012bf881fb5028666d50998a169319f689632",
+          0
+        ],
+        "print-set": [
+          0,
+          "410a",
+          "",
+          "181c9c43a15daf12a0a55903c11012bf881fb5028666d50998a169319f689632",
+          0
+        ]
+      },
+      "upstream": {
+        "plain": [
+          0,
+          "410a",
+          "",
+          "236d961b0c47cacbe436e63619037f8514c388722a3e1944fdfc18ae44f2cbf6",
+          0
+        ],
+        "print-write": [
+          0,
+          "410a",
+          "",
+          "63ae46677cfa5b54ce7e38bf850b32f634e64bc55e74dcf6e36817cf5ba5a895",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "779c61148ff91c924162f368ffbd7f790f18b2d19662f2d16c86fb37647fbda9",
+          0
+        ],
+        "print-set": [
+          0,
+          "410a",
+          "",
+          "779c61148ff91c924162f368ffbd7f790f18b2d19662f2d16c86fb37647fbda9",
+          0
+        ]
+      }
+    },
+    "raw-ff.elf": {
+      "input": "14f77b45dadb6c528344f000f987ec25065275cee349c92f63352567e9c26c3e",
+      "successor": {
+        "plain": [
+          0,
+          "ff0a",
+          "",
+          "14f77b45dadb6c528344f000f987ec25065275cee349c92f63352567e9c26c3e",
+          0
+        ],
+        "print-write": [
+          0,
+          "ff0a",
+          "",
+          "4100f8475cf6acc0c20a305ac4f69e02218415686b5f5f4ea485b924aa69016f",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "10196e9bb136f7ea6346669858ad9301b2b12aa618d3a996e6f3397797866984",
+          0
+        ],
+        "print-set": [
+          0,
+          "ff0a",
+          "",
+          "10196e9bb136f7ea6346669858ad9301b2b12aa618d3a996e6f3397797866984",
+          0
+        ]
+      },
+      "joined": {
+        "plain": [
+          0,
+          "ff0a",
+          "",
+          "14f77b45dadb6c528344f000f987ec25065275cee349c92f63352567e9c26c3e",
+          0
+        ],
+        "print-write": [
+          0,
+          "ff0a",
+          "",
+          "4100f8475cf6acc0c20a305ac4f69e02218415686b5f5f4ea485b924aa69016f",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "10196e9bb136f7ea6346669858ad9301b2b12aa618d3a996e6f3397797866984",
+          0
+        ],
+        "print-set": [
+          0,
+          "ff0a",
+          "",
+          "10196e9bb136f7ea6346669858ad9301b2b12aa618d3a996e6f3397797866984",
+          0
+        ]
+      },
+      "upstream": {
+        "plain": [
+          0,
+          "ff0a",
+          "",
+          "14f77b45dadb6c528344f000f987ec25065275cee349c92f63352567e9c26c3e",
+          0
+        ],
+        "print-write": [
+          0,
+          "ff0a",
+          "",
+          "4100f8475cf6acc0c20a305ac4f69e02218415686b5f5f4ea485b924aa69016f",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "0b3af76a7a9cb37cc631c283edfe2a591653ad2f2ad262763d81b0526e965e0e",
+          0
+        ],
+        "print-set": [
+          0,
+          "ff0a",
+          "",
+          "0b3af76a7a9cb37cc631c283edfe2a591653ad2f2ad262763d81b0526e965e0e",
+          0
+        ]
+      }
+    },
+    "rows-opposite.elf": {
+      "input": "db14c450ba8d87937957dc13a7e87fa92f6ee78b86cfbf09fb9228ddcda02796",
+      "successor": {
+        "plain": [
+          0,
+          "420a",
+          "",
+          "db14c450ba8d87937957dc13a7e87fa92f6ee78b86cfbf09fb9228ddcda02796",
+          0
+        ],
+        "print-write": [
+          1,
+          "420a",
+          "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section",
+          "sentinel",
+          null
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "420a",
+          "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+          "sentinel",
+          null
+        ]
+      },
+      "joined": {
+        "plain": [
+          0,
+          "420a",
+          "",
+          "db14c450ba8d87937957dc13a7e87fa92f6ee78b86cfbf09fb9228ddcda02796",
+          0
+        ],
+        "print-write": [
+          1,
+          "410a",
+          "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section",
+          "sentinel",
+          null
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "410a",
+          "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+          "sentinel",
+          null
+        ]
+      },
+      "upstream": {
+        "plain": [
+          0,
+          "410a",
+          "",
+          "db14c450ba8d87937957dc13a7e87fa92f6ee78b86cfbf09fb9228ddcda02796",
+          0
+        ],
+        "print-write": [
+          0,
+          "410a",
+          "",
+          "cbb79f70ff4a31da068b4ea0571dd4b4af2858e3c88448f422bada29c9c0dd1e",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "485c550aeb64ec239f8df4140f7a01779110375f89ddb13652601d7cb860cbb7",
+          0
+        ],
+        "print-set": [
+          0,
+          "410a",
+          "",
+          "485c550aeb64ec239f8df4140f7a01779110375f89ddb13652601d7cb860cbb7",
+          0
+        ]
+      }
+    },
+    "rows-runtime-only.elf": {
+      "input": "3c5d2600f78febe5dd793f31fc98ab5f02354cc4a5e291e5254405be508ce339",
+      "successor": {
+        "plain": [
+          0,
+          "410a",
+          "",
+          "3c5d2600f78febe5dd793f31fc98ab5f02354cc4a5e291e5254405be508ce339",
+          0
+        ],
+        "print-write": [
+          1,
+          "410a",
+          "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section",
+          "sentinel",
+          null
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "410a",
+          "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+          "sentinel",
+          null
+        ]
+      },
+      "joined": {
+        "plain": [
+          0,
+          "410a",
+          "",
+          "3c5d2600f78febe5dd793f31fc98ab5f02354cc4a5e291e5254405be508ce339",
+          0
+        ],
+        "print-write": [
+          1,
+          "0a",
+          "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section",
+          "sentinel",
+          null
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "0a",
+          "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+          "sentinel",
+          null
+        ]
+      },
+      "upstream": {
+        "plain": [
+          0,
+          "0a",
+          "",
+          "3c5d2600f78febe5dd793f31fc98ab5f02354cc4a5e291e5254405be508ce339",
+          0
+        ],
+        "print-write": [
+          0,
+          "0a",
+          "",
+          "6f5a84a8833136883c4ba9c1e837b612faaac5c403b2eb14fb5cd689283cecf8",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "d13e62994525fe9d022c011dc6de4be4a8fdaf799ffe28562eada7b868956238",
+          0
+        ],
+        "print-set": [
+          0,
+          "0a",
+          "",
+          "d13e62994525fe9d022c011dc6de4be4a8fdaf799ffe28562eada7b868956238",
+          0
+        ]
+      }
+    },
+    "pool-runtime-only.elf": {
+      "input": "70d027bcca2e340ef943aa01c42a4ad0ffff8aa9465917800f03fe7588d21a94",
+      "successor": {
+        "plain": [
+          0,
+          "420a",
+          "",
+          "70d027bcca2e340ef943aa01c42a4ad0ffff8aa9465917800f03fe7588d21a94",
+          0
+        ],
+        "print-write": [
+          0,
+          "420a",
+          "",
+          "e136144dadd74a35b5c3b62338b056ba89379b1df5fd4680d637a17120c6fdce",
+          3
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "420a",
+          "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+          "sentinel",
+          null
+        ]
+      },
+      "joined": {
+        "plain": [
+          0,
+          "420a",
+          "",
+          "70d027bcca2e340ef943aa01c42a4ad0ffff8aa9465917800f03fe7588d21a94",
+          0
+        ],
+        "print-write": [
+          0,
+          "410a",
+          "",
+          "e136144dadd74a35b5c3b62338b056ba89379b1df5fd4680d637a17120c6fdce",
+          3
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "410a",
+          "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+          "sentinel",
+          null
+        ]
+      },
+      "upstream": {
+        "plain": [
+          0,
+          "410a",
+          "",
+          "70d027bcca2e340ef943aa01c42a4ad0ffff8aa9465917800f03fe7588d21a94",
+          0
+        ],
+        "print-write": [
+          0,
+          "410a",
+          "",
+          "e136144dadd74a35b5c3b62338b056ba89379b1df5fd4680d637a17120c6fdce",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "c0cefdbae0e90e21bf5dc50ad6cf8178fa57a7ea27cb607211f44f8412e115e7",
+          0
+        ],
+        "print-set": [
+          0,
+          "410a",
+          "",
+          "c0cefdbae0e90e21bf5dc50ad6cf8178fa57a7ea27cb607211f44f8412e115e7",
+          0
+        ]
+      }
+    },
+    "pool-linked-only.elf": {
+      "input": "104cb640f25c7bf9d853f27c21f64ead27da4a7af111207e5ce007dfa8c4ac9b",
+      "successor": {
+        "plain": [
+          0,
+          "410a",
+          "",
+          "104cb640f25c7bf9d853f27c21f64ead27da4a7af111207e5ce007dfa8c4ac9b",
+          0
+        ],
+        "print-write": [
+          0,
+          "410a",
+          "",
+          "44ee3b94ee6269ddbb1a626fdea53ed210e69d56cb141ea2145a2041017d2d3b",
+          3
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "410a",
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+          "sentinel",
+          null
+        ]
+      },
+      "joined": {
+        "plain": [
+          0,
+          "410a",
+          "",
+          "104cb640f25c7bf9d853f27c21f64ead27da4a7af111207e5ce007dfa8c4ac9b",
+          0
+        ],
+        "print-write": [
+          1,
+          "",
+          "patchelf: inconsistent dynamic string-table link",
+          "sentinel",
+          null
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "410a",
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+          "sentinel",
+          null
+        ]
+      },
+      "upstream": {
+        "plain": [
+          0,
+          "410a",
+          "",
+          "104cb640f25c7bf9d853f27c21f64ead27da4a7af111207e5ce007dfa8c4ac9b",
+          0
+        ],
+        "print-write": [
+          0,
+          "410a",
+          "",
+          "44ee3b94ee6269ddbb1a626fdea53ed210e69d56cb141ea2145a2041017d2d3b",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "87dd27208922c050fab5530d91a872ef2bcd64923dc52d00bd9eafab4024d24f",
+          0
+        ],
+        "print-set": [
+          0,
+          "410a",
+          "",
+          "87dd27208922c050fab5530d91a872ef2bcd64923dc52d00bd9eafab4024d24f",
+          0
+        ]
+      }
+    },
+    "1541-first.elf": {
+      "input": "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+      "successor": {
+        "plain": [
+          0,
+          "474c49424358585f332e342e33320a",
+          "",
+          "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+          0
+        ],
+        "print-write": [
+          0,
+          "474c49424358585f332e342e33320a",
+          "",
+          "d88239c7fadda2a864a3bdbcd91a0bf1497531e71b165244a3f6c64693248f01",
+          3
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "474c49424358585f332e342e33320a",
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+          "sentinel",
+          null
+        ]
+      },
+      "joined": {
+        "plain": [
+          0,
+          "474c49424358585f332e342e33320a",
+          "",
+          "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+          0
+        ],
+        "print-write": [
+          1,
+          "",
+          "patchelf: inconsistent dynamic string-table link",
+          "sentinel",
+          null
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "0a",
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+          "sentinel",
+          null
+        ]
+      },
+      "upstream": {
+        "plain": [
+          0,
+          "0a",
+          "",
+          "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+          0
+        ],
+        "print-write": [
+          0,
+          "0a",
+          "",
+          "d88239c7fadda2a864a3bdbcd91a0bf1497531e71b165244a3f6c64693248f01",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "79598ffa40bddcea17599162aa30769fae90001ba7ba17082c179ad717f650eb",
+          0
+        ],
+        "print-set": [
+          0,
+          "0a",
+          "",
+          "79598ffa40bddcea17599162aa30769fae90001ba7ba17082c179ad717f650eb",
+          0
+        ]
+      }
+    },
+    "linked-A": {
+      "input": "88c1c9eeba8414e99a8b1e9c6e44b6103cd99c6c42123d1681e3c86ec7b60a9f",
+      "successor": {
+        "plain": [
+          0,
+          "410a",
+          "",
+          "88c1c9eeba8414e99a8b1e9c6e44b6103cd99c6c42123d1681e3c86ec7b60a9f",
+          0
+        ],
+        "print-write": [
+          0,
+          "410a",
+          "",
+          "1a1683ad41c4d2c68c572addcdb5714eab297b14a8f121d895a0ecb0b6cc6db1",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "6b705283e5e3cd15fda954f08f316efb5486bd7ffb498f67bf94a275d9e4dda4",
+          0
+        ],
+        "print-set": [
+          0,
+          "410a",
+          "",
+          "6b705283e5e3cd15fda954f08f316efb5486bd7ffb498f67bf94a275d9e4dda4",
+          0
+        ]
+      },
+      "joined": {
+        "plain": [
+          0,
+          "410a",
+          "",
+          "88c1c9eeba8414e99a8b1e9c6e44b6103cd99c6c42123d1681e3c86ec7b60a9f",
+          0
+        ],
+        "print-write": [
+          0,
+          "410a",
+          "",
+          "1a1683ad41c4d2c68c572addcdb5714eab297b14a8f121d895a0ecb0b6cc6db1",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "6b705283e5e3cd15fda954f08f316efb5486bd7ffb498f67bf94a275d9e4dda4",
+          0
+        ],
+        "print-set": [
+          0,
+          "410a",
+          "",
+          "6b705283e5e3cd15fda954f08f316efb5486bd7ffb498f67bf94a275d9e4dda4",
+          0
+        ]
+      },
+      "upstream": {
+        "plain": [
+          0,
+          "410a",
+          "",
+          "88c1c9eeba8414e99a8b1e9c6e44b6103cd99c6c42123d1681e3c86ec7b60a9f",
+          0
+        ],
+        "print-write": [
+          0,
+          "410a",
+          "",
+          "1a1683ad41c4d2c68c572addcdb5714eab297b14a8f121d895a0ecb0b6cc6db1",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "ea6566bc4a8f6c8d13617cac439be5f497cfc254ce00943b0472fbf112239c8c",
+          0
+        ],
+        "print-set": [
+          0,
+          "410a",
+          "",
+          "ea6566bc4a8f6c8d13617cac439be5f497cfc254ce00943b0472fbf112239c8c",
+          0
+        ]
+      }
+    },
+    "linked-B": {
+      "input": "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+      "successor": {
+        "plain": [
+          0,
+          "420a",
+          "",
+          "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+          0
+        ],
+        "print-write": [
+          0,
+          "420a",
+          "",
+          "72d71b8bb228de1664a8a501e486b04c6ba4d87f85e8d5c3ad5ca5759222c626",
+          3
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "420a",
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+          "sentinel",
+          null
+        ]
+      },
+      "joined": {
+        "plain": [
+          0,
+          "420a",
+          "",
+          "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+          0
+        ],
+        "print-write": [
+          1,
+          "",
+          "patchelf: inconsistent dynamic string-table link",
+          "sentinel",
+          null
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "410a",
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+          "sentinel",
+          null
+        ]
+      },
+      "upstream": {
+        "plain": [
+          0,
+          "410a",
+          "",
+          "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+          0
+        ],
+        "print-write": [
+          0,
+          "410a",
+          "",
+          "72d71b8bb228de1664a8a501e486b04c6ba4d87f85e8d5c3ad5ca5759222c626",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "77a9912562d2c74fad37fc58a7019ddf6fbed89c6b1fabc788b3aeee599230e8",
+          0
+        ],
+        "print-set": [
+          0,
+          "410a",
+          "",
+          "77a9912562d2c74fad37fc58a7019ddf6fbed89c6b1fabc788b3aeee599230e8",
+          0
+        ]
+      }
+    },
+    "linked-FF": {
+      "input": "e51aa4fac4b7c6178a912cdd9c43b6e148926ebf56b6a9013dd11e6a0ab9c3b4",
+      "successor": {
+        "plain": [
+          0,
+          "ff0a",
+          "",
+          "e51aa4fac4b7c6178a912cdd9c43b6e148926ebf56b6a9013dd11e6a0ab9c3b4",
+          0
+        ],
+        "print-write": [
+          0,
+          "ff0a",
+          "",
+          "889907f6a01088e448f3fcd9b7a0a6445eb34d4c66772fb3a312aba511cb5d65",
+          3
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "ff0a",
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+          "sentinel",
+          null
+        ]
+      },
+      "joined": {
+        "plain": [
+          0,
+          "ff0a",
+          "",
+          "e51aa4fac4b7c6178a912cdd9c43b6e148926ebf56b6a9013dd11e6a0ab9c3b4",
+          0
+        ],
+        "print-write": [
+          1,
+          "",
+          "patchelf: inconsistent dynamic string-table link",
+          "sentinel",
+          null
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "410a",
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+          "sentinel",
+          null
+        ]
+      },
+      "upstream": {
+        "plain": [
+          0,
+          "410a",
+          "",
+          "e51aa4fac4b7c6178a912cdd9c43b6e148926ebf56b6a9013dd11e6a0ab9c3b4",
+          0
+        ],
+        "print-write": [
+          0,
+          "410a",
+          "",
+          "889907f6a01088e448f3fcd9b7a0a6445eb34d4c66772fb3a312aba511cb5d65",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "9e78fc82574f670469833bda08f07ffeec81ddbb668780378ca45d437f7e198a",
+          0
+        ],
+        "print-set": [
+          0,
+          "410a",
+          "",
+          "9e78fc82574f670469833bda08f07ffeec81ddbb668780378ca45d437f7e198a",
+          0
+        ]
+      }
+    },
+    "apt.debug": {
+      "input": "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+      "successor": {
+        "plain": [
+          0,
+          "",
+          "",
+          "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+          0
+        ],
+        "print-write": [
+          0,
+          "",
+          "",
+          "0869ea7576506cb81c35d73ce8188a6515603ecc299ad1fb61bb0d5e90db1c2f",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+          0
+        ],
+        "print-set": [
+          0,
+          "",
+          "",
+          "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+          0
+        ]
+      },
+      "joined": {
+        "plain": [
+          0,
+          "",
+          "",
+          "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+          0
+        ],
+        "print-write": [
+          0,
+          "",
+          "",
+          "0869ea7576506cb81c35d73ce8188a6515603ecc299ad1fb61bb0d5e90db1c2f",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+          0
+        ],
+        "print-set": [
+          0,
+          "",
+          "",
+          "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+          0
+        ]
+      },
+      "upstream": {
+        "plain": [
+          0,
+          "",
+          "",
+          "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+          0
+        ],
+        "print-write": [
+          0,
+          "",
+          "",
+          "0869ea7576506cb81c35d73ce8188a6515603ecc299ad1fb61bb0d5e90db1c2f",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+          0
+        ],
+        "print-set": [
+          0,
+          "",
+          "",
+          "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+          0
+        ]
+      }
+    },
+    "arm-rpath.so": {
+      "input": "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+      "successor": {
+        "plain": [
+          0,
+          "524157ff0a",
+          "",
+          "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+          0
+        ],
+        "print-write": [
+          0,
+          "524157ff0a",
+          "",
+          "dd128752081bd12ba0ec82c489faaaff0197d23ce5f9a48534ad32660331d301",
+          3
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: version-table observers require allocating writer",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "524157ff0a",
+          "patchelf: version-table observers require allocating writer",
+          "sentinel",
+          null
+        ]
+      },
+      "joined": {
+        "plain": [
+          0,
+          "524157ff0a",
+          "",
+          "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+          0
+        ],
+        "print-write": [
+          0,
+          "524157ff0a",
+          "",
+          "dd128752081bd12ba0ec82c489faaaff0197d23ce5f9a48534ad32660331d301",
+          3
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: version-table observers require allocating writer",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "",
+          "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit",
+          "sentinel",
+          null
+        ]
+      },
+      "upstream": {
+        "plain": [
+          0,
+          "524157ff0a",
+          "",
+          "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+          0
+        ],
+        "print-write": [
+          0,
+          "524157ff0a",
+          "",
+          "dd128752081bd12ba0ec82c489faaaff0197d23ce5f9a48534ad32660331d301",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "597725a8972c86a6c825b894ecf7123f07736f5cd7fd24f0f3a8a5790a6bc8b2",
+          0
+        ],
+        "print-set": [
+          0,
+          "524157ff0a",
+          "",
+          "597725a8972c86a6c825b894ecf7123f07736f5cd7fd24f0f3a8a5790a6bc8b2",
+          0
+        ]
+      }
+    },
+    "s390x-rpath.so": {
+      "input": "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+      "successor": {
+        "plain": [
+          0,
+          "524157ff0a",
+          "",
+          "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+          0
+        ],
+        "print-write": [
+          0,
+          "524157ff0a",
+          "",
+          "59d0ee0cc7cf845c0d1e7db4e1e4b00bba9e8398e6fa21af4ac54eba716182db",
+          3
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: version-table observers require allocating writer",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "524157ff0a",
+          "patchelf: version-table observers require allocating writer",
+          "sentinel",
+          null
+        ]
+      },
+      "joined": {
+        "plain": [
+          0,
+          "524157ff0a",
+          "",
+          "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+          0
+        ],
+        "print-write": [
+          0,
+          "524157ff0a",
+          "",
+          "59d0ee0cc7cf845c0d1e7db4e1e4b00bba9e8398e6fa21af4ac54eba716182db",
+          3
+        ],
+        "write": [
+          1,
+          "",
+          "patchelf: version-table observers require allocating writer",
+          "sentinel",
+          null
+        ],
+        "print-set": [
+          1,
+          "",
+          "patchelf: parse failed: Patchelf.Elf.ParseError.notLittleEndian",
+          "sentinel",
+          null
+        ]
+      },
+      "upstream": {
+        "plain": [
+          0,
+          "524157ff0a",
+          "",
+          "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+          0
+        ],
+        "print-write": [
+          0,
+          "524157ff0a",
+          "",
+          "59d0ee0cc7cf845c0d1e7db4e1e4b00bba9e8398e6fa21af4ac54eba716182db",
+          3
+        ],
+        "write": [
+          0,
+          "",
+          "",
+          "eb192bfddb4137d766ed710657fd8bfeb641c1053bf15bb310ebe4539b16cc2b",
+          0
+        ],
+        "print-set": [
+          0,
+          "524157ff0a",
+          "",
+          "eb192bfddb4137d766ed710657fd8bfeb641c1053bf15bb310ebe4539b16cc2b",
+          0
+        ]
+      }
+    }
+  },
+  "supplement": {
+    "arm-plain": {
+      "rc": 0,
+      "stdout": "524157ff0a",
+      "stderr": "",
+      "input": "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+      "output": "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+      "reopened": {
+        "rc": 0,
+        "stdout": "524157ff0a",
+        "stderr": ""
+      }
+    },
+    "arm-mixed": {
+      "rc": 0,
+      "stdout": "524157ff0a",
+      "stderr": "",
+      "input": "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+      "output": "dd128752081bd12ba0ec82c489faaaff0197d23ce5f9a48534ad32660331d301",
+      "reopened": {
+        "rc": 0,
+        "stdout": "524157ff0a",
+        "stderr": ""
+      }
+    },
+    "arm-path": {
+      "rc": 1,
+      "stdout": "524157ff0a",
+      "stderr": "7061746368656c663a2076657273696f6e2d7461626c65206f6273657276657273207265717569726520616c6c6f636174696e67207772697465720a",
+      "input": "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+      "output": null
+    },
+    "s390x-plain": {
+      "rc": 0,
+      "stdout": "524157ff0a",
+      "stderr": "",
+      "input": "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+      "output": "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+      "reopened": {
+        "rc": 0,
+        "stdout": "524157ff0a",
+        "stderr": ""
+      }
+    },
+    "s390x-mixed": {
+      "rc": 0,
+      "stdout": "524157ff0a",
+      "stderr": "",
+      "input": "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+      "output": "59d0ee0cc7cf845c0d1e7db4e1e4b00bba9e8398e6fa21af4ac54eba716182db",
+      "reopened": {
+        "rc": 0,
+        "stdout": "524157ff0a",
+        "stderr": ""
+      }
+    },
+    "s390x-path": {
+      "rc": 1,
+      "stdout": "524157ff0a",
+      "stderr": "7061746368656c663a2076657273696f6e2d7461626c65206f6273657276657273207265717569726520616c6c6f636174696e67207772697465720a",
+      "input": "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+      "output": null
+    },
+    "apt": {
+      "src": "70d027bcca2e340ef943aa01c42a4ad0ffff8aa9465917800f03fe7588d21a94",
+      "source_guest": {
+        "rc": 0,
+        "stdout": "61707420382e362e34202861726d3634290a",
+        "stderr": ""
+      },
+      "mixed": {
+        "rc": 0,
+        "stdout": "420a",
+        "stderr": ""
+      },
+      "output": "e136144dadd74a35b5c3b62338b056ba89379b1df5fd4680d637a17120c6fdce",
+      "reopen": {
+        "rc": 0,
+        "stdout": "420a",
+        "stderr": ""
+      },
+      "output_guest": {
+        "rc": 0,
+        "stdout": "61707420382e362e34202861726d3634290a",
+        "stderr": ""
+      },
+      "differing_offsets": [
+        7
+      ]
+    }
+  },
+  "isolated_os_abi": {
+    "rows-opposite": {
+      "source": [
+        0,
+        "61707420382e362e34202861726d3634290a",
+        ""
+      ],
+      "8d": [
+        1,
+        "",
+        "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section\n"
+      ],
+      "8d-exec": null,
+      "4a": [
+        1,
+        "",
+        "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section\n"
+      ],
+      "4a-exec": null,
+      "C": [
+        0,
+        "",
+        ""
+      ],
+      "C-exec": [
+        0,
+        "61707420382e362e34202861726d3634290a",
+        ""
+      ]
+    },
+    "rows-runtime-only": {
+      "source": [
+        0,
+        "61707420392e372e36202861726d3634290a",
+        ""
+      ],
+      "8d": [
+        1,
+        "",
+        "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section\n"
+      ],
+      "8d-exec": null,
+      "4a": [
+        1,
+        "",
+        "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section\n"
+      ],
+      "4a-exec": null,
+      "C": [
+        0,
+        "",
+        ""
+      ],
+      "C-exec": [
+        0,
+        "61707420392e372e36202861726d3634290a",
+        ""
+      ]
+    }
+  },
+  "raw_sha256": {
+    "results.json": "fa111f87cab3608280a9f3feba7a18681087100faa18b68df3cc8b76438450c7",
+    "local.log": "0052ccd21bd722d7726aa84ab9f4526ec81403bba6357a4e18841f153027f4d1",
+    "invalid.log": "9d7b80601e56d45c27ac21055e738b3e96469fc29eef87e94dfc12b3c553486e",
+    "composition.json": "b0080625474be19cde4721d1e730942931b8ff6824275ef33c85a82bbe437588",
+    "supp.json": "57c2ef94326c70004ffa31e5682a2712472aeff5c30d55fb4762cfe4e06db7b8",
+    "abi.log": "6e411d2822f57fde2e81f88aea7d92b1b61606811f6a316cb706f75954641e7f"
+  }
+}
