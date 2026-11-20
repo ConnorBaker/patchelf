@@ -1,0 +1,250 @@
+diff --git a/lean/Patchelf/Elf/ClassPathSlot.lean b/lean/Patchelf/Elf/ClassPathSlot.lean
+index f07115bf..ac6f7471 100644
+--- a/lean/Patchelf/Elf/ClassPathSlot.lean
++++ b/lean/Patchelf/Elf/ClassPathSlot.lean
+@@ -338,7 +338,7 @@ def makePlan (src : ByteArray) (r : Read) (ss : List Span) : Plan :=
+   let reads := ss ++ h.prefixSpans n ++ [h.field (n+1) .tag] ++
+     (h.v.sections.toList.filterMap fun s => if s != h.dyn && s.kind != 8 then some s.file else none) ++
+     (h.v.segments.toList.filterMap fun p => if [1,2,0x6474e552].contains p.kind then none else some p.file)
+-  ⟨⟨h.field n .value,⟨h.pool.file.bytes src⟩,0⟩,[(tag,StoredNeeded.encode h.v.format tag.len 29)],r.sym.file,h.pool.file,reads⟩
++  ⟨⟨h.field n .value,⟨(h.commonPool r.rows).bytes src⟩,0⟩,[(tag,StoredNeeded.encode h.v.format tag.len 29)],r.sym.file,h.commonPool r.rows,reads⟩
+ 
+ def prepare (v : View) (src text : ByteArray) : Except String Plan := do
+   let (r,ss) ← read src
+@@ -346,8 +346,8 @@ def prepare (v : View) (src text : ByteArray) : Except String Plan := do
+   let n := r.rows.length
+   need (v.format == h.v.format && !text.isEmpty && !text.data.contains 0 &&
+     !r.rows.any (fun (t,_) => t == 15 || t == 29)) "expected an absent path"
+-  let _ ← refStrings (h.pool.file.bytes src) r.rows.toArray
+-  need (n+1 < h.dyn.file.len/h.v.format.dynamic.size && (h.row src (n+1)).1 == 0)
++  let _ ← refStrings ((h.commonPool r.rows).bytes src) r.rows.toArray
++  need (n+1 < h.capacity && (h.row src (n+1)).1 == 0)
+     "missing following DYNAMIC terminator"
+   return makePlan src r ss
+ 
+@@ -400,7 +400,7 @@ namespace StoredRunpath
+ entire fresh scan. The writer only needs original observations and capacity. -/
+ theorem appended_prefix (r : Read) (ss : List Span)
+     (sourceRows : r.head.rows src = .ok r.rows)
+-    (room : r.rows.length+1 < r.head.dyn.file.len/r.head.v.format.dynamic.size)
++    (room : r.rows.length+1 < r.head.capacity)
+     (following : (r.head.row src (r.rows.length+1)).1 = 0)
+     (tagFit : 29 < 256^(r.head.field r.rows.length .tag).len)
+     (indexFit : index < 256^(r.head.field r.rows.length .value).len) :
+@@ -455,20 +455,20 @@ structure Source (v : View) (src text : ByteArray) (r : Read) (ss : List Span) (
+   headerSource : (header src.size).run src = .ok (r.head,ss)
+   rowsSource : r.head.rows src = .ok r.rows
+   symbolSource : r.head.symbol src.size r.rows = .ok r.sym
+-  namesSource : names r.head.v.format (r.sym.file.bytes src) (r.head.pool.file.bytes src) = .ok r.names
++  namesSource : names r.head.v.format (r.sym.file.bytes src) ((r.head.commonPool r.rows).bytes src) = .ok r.names
+   preparation : prepare v src text = .ok (makePlan src r ss)
+-  room : r.rows.length+1 < r.head.dyn.file.len/r.head.v.format.dynamic.size
++  room : r.rows.length+1 < r.head.capacity
+   following : (r.head.row src (r.rows.length+1)).1 = 0
+   tagBound : 29 < 256^(r.head.field r.rows.length .tag).len
+   indexBound : i < 256^(r.head.field r.rows.length .value).len
+-  denotes : (StringTable.mk (r.head.pool.file.bytes src)).lookup i = some text
++  denotes : (StringTable.mk ((r.head.commonPool r.rows).bytes src)).lookup i = some text
+   allocation : let p := makePlan src r ss
+                PathIndex.Resources v.format src text #[p.site] (fun _ => true) [(p.site,i)] p.fixed p.frame
+ 
+ theorem set_fresh (source : Source v src text r ss i) :
+     ∃ out, setClassPath src text false none page keepOld = .ok out ∧
+       read out = .ok (⟨r.head,r.rows ++ [(29,i)],r.sym,r.names⟩,ss) ∧
+-      (StringTable.mk (r.head.pool.file.bytes out)).lookup i = some text := by
++      (StringTable.mk ((r.head.commonPool r.rows).bytes out)).lookup i = some text := by
+   let p := makePlan src r ss
+   let ws := PathIndex.words v.format [(p.site,i)] ++ p.fixed
+   have assigned := source.allocation
+@@ -479,11 +479,11 @@ theorem set_fresh (source : Source v src text r ss i) :
+       exact appended_prefix r ss source.rowsSource source.room source.following source.tagBound source.indexBound
+     · simpa [Header.symbol_append] using source.symbolSource
+     · simp [p,makePlan,Plan.frame]
+-    · simp [p,makePlan,Plan.frame]
+-    · exact source.namesSource
++    · simp [p,makePlan,Plan.frame,Header.commonPool_append]
++    · simpa only [Header.commonPool_append] using source.namesSource
+     · intro s member
+       simp [p,makePlan,Plan.frame,member]
+-  · rw [StoredNeeded.emit_read licence (by simp [p,makePlan,Plan.frame] : r.head.pool.file ∈ p.frame)]
++  · rw [StoredNeeded.emit_read licence (by simp [p,makePlan,Plan.frame] : r.head.commonPool r.rows ∈ p.frame)]
+     exact source.denotes
+ 
+ end StoredRunpath
+diff --git a/lean/Patchelf/Elf/StoredRunpathReader.lean b/lean/Patchelf/Elf/StoredRunpathReader.lean
+index e826684e..8f6f641a 100644
+--- a/lean/Patchelf/Elf/StoredRunpathReader.lean
++++ b/lean/Patchelf/Elf/StoredRunpathReader.lean
+@@ -9,6 +9,10 @@ structure Header where
+   sectionRow : Nat → Slot → Nat
+   dyn : Section
+   pool : Section
++  runtime : Span
++
++def Header.capacity (h : Header) : Nat :=
++  min (h.runtime.len / h.v.format.dynamic.size) (h.dyn.file.len / h.v.format.dynamic.size)
+ 
+ /-- The trace determines both indexed header accessors and the selected roots. -/
+ def header (size : Nat) : Q Header := do
+@@ -21,10 +25,15 @@ def header (size : Nat) : Q Header := do
+   let table ← liftE (v.backingWith size program (p .address) (p .fileSize))
+   guardQ (table.pos == p .offset) "DYNAMIC file origin differs"
+   guardQ (table.len % f.dynamic.size == 0) "partial DYNAMIC record"
+-  let di ← liftE (uniqueIndex v.sections (fun s => s.kind == 6 && s.addr == p .address && s.file == table) "linked DYNAMIC")
++  let di ← liftE <| match uniqueIndex v.sections (fun s => s.kind == 6 && s.addr == p .address && s.file == table)
++    "linked DYNAMIC" with
++    | .ok i => .ok i
++    | .error _ => uniqueIndex v.sections
++      (fun s => s.kind == 6 && s.addr == p .address && s.file.pos == table.pos) "linked DYNAMIC"
+   let some dyn := v.sections[di]? | fail "missing linked DYNAMIC"
++  guardQ (dyn.file.len % f.dynamic.size == 0 && dyn.file.pos + dyn.file.len ≤ size) "invalid linked DYNAMIC extent"
+   let some pool := v.sections[dyn.link]? | fail "missing linked STRTAB"
+-  return ⟨v,program,sectionRow,dyn,pool⟩
++  return ⟨v,program,sectionRow,dyn,pool,table⟩
+ 
+ abbrev Row := Nat × Nat
+ def active (atRow : Nat → Row) (atIndex : Nat) : Nat → Except String (List Row)
+@@ -87,7 +96,7 @@ def Header.field (h : Header) (i : Nat) (key : Slot) :=
+ def Header.row (h : Header) (src : ByteArray) (i : Nat) : Row :=
+   (scalarAt h.v.format src (h.field i .tag),scalarAt h.v.format src (h.field i .value))
+ def Header.rows (h : Header) (src : ByteArray) :=
+-  active (h.row src) 0 (h.dyn.file.len/h.v.format.dynamic.size)
++  active (h.row src) 0 h.capacity
+ 
+ def uniqueValue (rows : List Row) (tag : Nat) : Except String Nat :=
+   match rows.filter (fun r => r.1 == tag) with
+@@ -98,11 +107,19 @@ theorem uniqueValue_append (ne : t ≠ tag) :
+     uniqueValue (rs ++ [(t,i)]) tag = uniqueValue rs tag := by
+   simp [uniqueValue,List.filter_append,ne]
+ 
++/-- A name must terminate in both independently declared string tables. -/
++def Header.commonPool (h : Header) (rows : List Row) : Span :=
++  { h.pool.file with len := min h.pool.file.len ((uniqueValue rows 10).toOption.getD 0) }
++
++@[simp] theorem Header.commonPool_append (h : Header) :
++    h.commonPool (rs ++ [(29,i)]) = h.commonPool rs := by
++  simp only [Header.commonPool,uniqueValue_append (by decide : 29 ≠ 10)]
++
+ def Header.symbol (h : Header) (size : Nat) (rows : List Row) : Except String Section := do
+   let f := h.v.format
+   let addr ← uniqueValue rows 5
+   let strings ← h.v.backingWith size h.program addr (← uniqueValue rows 10)
+-  need (h.pool.kind == 3 && h.pool.addr == addr && h.pool.file == strings) "inconsistent linked STRTAB"
++  need (h.pool.kind == 3 && h.pool.addr == addr && h.pool.file.pos == strings.pos && h.pool.file.pos + h.pool.file.len ≤ size) "inconsistent linked STRTAB"
+   let syms ← uniqueValue rows 6
+   let si ← uniqueIndex h.v.sections (fun s => s.kind == 11 && s.addr == syms) "runtime DYNSYM"
+   let some sym := h.v.sections[si]? | throw "missing DYNSYM"
+@@ -136,12 +153,12 @@ def read (src : ByteArray) : Except String (Read × List Span) := do
+   let (h,ss) ← (header src.size).run src
+   let rows ← h.rows src
+   let sym ← h.symbol src.size rows
+-  let n ← names h.v.format (sym.file.bytes src) (h.pool.file.bytes src)
++  let n ← names h.v.format (sym.file.bytes src) ((h.commonPool rows).bytes src)
+   return (⟨h,rows,sym,n⟩,ss)
+ 
+ def observe (src : ByteArray) := do
+   let (r,_) ← read src
+-  let refs ← refStrings (r.head.pool.file.bytes src) r.rows.toArray
++  let refs ← refStrings ((r.head.commonPool r.rows).bytes src) r.rows.toArray
+   return (refs,r.names)
+ 
+ /-- Projection of a whole-record assignment onto an enclosed scalar field. -/
+@@ -202,7 +219,7 @@ def cell? (src : ByteArray) (f : Format) (ws : Words) (frame : List Span) (s : S
+ /-- A finite certificate of exactly the live rows and their terminator. Its
+ equations concern source bytes and proposed word assignments only. -/
+ structure Prefix (src : ByteArray) (ws : Words) (frame : List Span) (h : Header) (rows : List Row) : Prop where
+-  room : rows.length < h.dyn.file.len/h.v.format.dynamic.size
++  room : rows.length < h.capacity
+   live : ∀ r ∈ rows, r.1 ≠ 0
+   tags : ∀ i : Fin rows.length, Cell src h.v.format ws frame (h.field i .tag) rows[i].1
+   values : ∀ i : Fin rows.length, Cell src h.v.format ws frame (h.field i .value) rows[i].2
+@@ -212,7 +229,7 @@ structure Prefix (src : ByteArray) (ws : Words) (frame : List Span) (h : Header)
+ terminator tag. The residual VALUE is not constrained. -/
+ def prefix? (src : ByteArray) (ws : Words) (frame : List Span) (h : Header) (rows : List Row) :
+     Option (PLift (Prefix src ws frame h rows)) :=
+-  if room : rows.length < h.dyn.file.len/h.v.format.dynamic.size then
++  if room : rows.length < h.capacity then
+     if live : ∀ i : Fin rows.length, rows[i].1 ≠ 0 then
+       if tags : ∀ i : Fin rows.length, (cell? src h.v.format ws frame (h.field i .tag) rows[i].1).isSome then
+         if values : ∀ i : Fin rows.length, (cell? src h.v.format ws frame (h.field i .value) rows[i].2).isSome then
+@@ -244,8 +261,8 @@ the actual reader from the emitted file, including the changed DYNAMIC scan. -/
+ theorem read_emit (roots : (header src.size).run src = .ok (h,ss))
+     (headerFrame : ∀ s ∈ ss, s ∈ frame) (license : Licensed src ws frame)
+     (rows : Prefix src ws frame h expected) (elect : h.symbol src.size expected = .ok sym)
+-    (symbolFrame : sym.file ∈ frame) (stringsFrame : h.pool.file ∈ frame)
+-    (oldNames : names h.v.format (sym.file.bytes src) (h.pool.file.bytes src) = .ok ns) :
++    (symbolFrame : sym.file ∈ frame) (stringsFrame : h.commonPool expected ∈ frame)
++    (oldNames : names h.v.format (sym.file.bytes src) ((h.commonPool expected).bytes src) = .ok ns) :
+     read (emit src ws) = .ok (⟨h,expected,sym,ns⟩,ss) := by
+   have replay := (header src.size).replay roots (fun s hs => emit_read license (headerFrame s hs))
+   simp [read,emit_size,replay,rows.decode license,elect,emit_read license symbolFrame,
+@@ -256,8 +273,8 @@ theorem read_emit_inside (roots : (header src.size).run src = .ok (h,ss))
+     (headerFrame : ∀ s ∈ ss, ∃ outer ∈ frame, outer.pos ≤ s.pos ∧ s.pos+s.len ≤ outer.pos+outer.len)
+     (license : Licensed src ws frame) (rows : Prefix src ws frame h expected)
+     (elect : h.symbol src.size expected = .ok sym)
+-    (symbolFrame : sym.file ∈ frame) (stringsFrame : h.pool.file ∈ frame)
+-    (oldNames : names h.v.format (sym.file.bytes src) (h.pool.file.bytes src) = .ok ns) :
++    (symbolFrame : sym.file ∈ frame) (stringsFrame : h.commonPool expected ∈ frame)
++    (oldNames : names h.v.format (sym.file.bytes src) ((h.commonPool expected).bytes src) = .ok ns) :
+     read (emit src ws) = .ok (⟨h,expected,sym,ns⟩,ss) := by
+   have replay := (header src.size).replay roots (by
+     intro s mem
+diff --git a/lean/Patchelf/Elf/StoredRunpathRemoval.lean b/lean/Patchelf/Elf/StoredRunpathRemoval.lean
+index 757821af..f1d082f3 100644
+--- a/lean/Patchelf/Elf/StoredRunpathRemoval.lean
++++ b/lean/Patchelf/Elf/StoredRunpathRemoval.lean
+@@ -8,7 +8,7 @@ open StoredNeeded
+ theorem read_parts (reading : read src = .ok (r,ss)) :
+     (header src.size).run src = .ok (r.head,ss) ∧
+     r.head.rows src = .ok r.rows ∧ r.head.symbol src.size r.rows = .ok r.sym ∧
+-    names r.head.v.format (r.sym.file.bytes src) (r.head.pool.file.bytes src) = .ok r.names := by
++    names r.head.v.format (r.sym.file.bytes src) ((r.head.commonPool r.rows).bytes src) = .ok r.names := by
+   simp only [read,Bind.bind,Except.bind,Pure.pure,Except.pure] at reading
+   repeat' split at reading
+   all_goals first | contradiction | (cases reading; exact ⟨by assumption,by assumption,by assumption,by assumption⟩)
+@@ -24,6 +24,10 @@ theorem uniqueValue_filter_paths (a : tag ≠ 15) (b : tag ≠ 29) :
+     · simp [eq]
+   rw [same]
+ 
++@[simp] theorem Header.commonPool_filter_paths (h : Header) :
++    h.commonPool (rs.filter DynamicRows.retained) = h.commonPool rs := by
++  simp only [Header.commonPool,uniqueValue_filter_paths (by decide : 10 ≠ 15) (by decide : 10 ≠ 29)]
++
+ theorem Header.symbol_filter_paths (h : Header) :
+     h.symbol size (rs.filter DynamicRows.retained) = h.symbol size rs := by
+   simp only [Header.symbol,uniqueValue_filter_paths (by decide : 5 ≠ 15) (by decide : 5 ≠ 29),
+@@ -35,7 +39,7 @@ def Read.removalSource (r : Read) : RemovalSource :=
+   ⟨r.head.v,r.head.dyn,#[⟨r.head.dyn.file,r.rows.toArray⟩],#[]⟩
+ 
+ def Read.removalFrame (r : Read) (ss : List Span) :=
+-  ss ++ [r.sym.file,r.head.pool.file] ++ r.removalSource.protected
++  ss ++ [r.sym.file,r.head.commonPool r.rows] ++ r.removalSource.protected
+ 
+ /-- Source-only evidence for the existing whole-record compactor. No emitted
+ file is read by this predicate. -/
+@@ -104,8 +108,8 @@ theorem RemovalPlan.fresh (p : RemovalPlan src) :
+   apply read_emit roots (fun s mem => by simp [Read.removalFrame,mem]) p.licensed p.scan
+   · simpa [Header.symbol_filter_paths] using sym
+   · simp [Read.removalFrame]
+-  · simp [Read.removalFrame]
+-  · exact ns
++  · simp [Read.removalFrame,Header.commonPool_filter_paths]
++  · simpa only [Header.commonPool_filter_paths] using ns
+ 
+ theorem RemovalPlan.compact (p : RemovalPlan src) :
+     DynamicRows.write src p.words (p.source.removalFrame p.trace) = .ok p.output :=
+diff --git a/lean/Patchelf/Elf/StoredRunpathStop.lean b/lean/Patchelf/Elf/StoredRunpathStop.lean
+index 5fedd735..5c23385d 100644
+--- a/lean/Patchelf/Elf/StoredRunpathStop.lean
++++ b/lean/Patchelf/Elf/StoredRunpathStop.lean
+@@ -49,8 +49,8 @@ theorem StopPlan.fresh (p : StopPlan src) :
+   apply read_emit roots (fun s mem => by simp [Read.stopFrame,Read.removalFrame,mem]) p.licensed p.scan
+   · simpa [Header.symbol_filter_paths] using sym
+   · simp [Read.stopFrame,Read.removalFrame]
+-  · simp [Read.stopFrame,Read.removalFrame]
+-  · exact ns
++  · simp [Read.stopFrame,Read.removalFrame,Header.commonPool_filter_paths]
++  · simpa only [Header.commonPool_filter_paths] using ns
+ 
+ theorem StopPlan.frame (p : StopPlan src) (mem : s ∈ p.source.stopFrame p.trace) :
+     s.bytes p.output = s.bytes src := emit_read p.licensed mem

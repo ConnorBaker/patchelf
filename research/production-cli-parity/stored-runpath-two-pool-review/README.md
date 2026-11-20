@@ -1,0 +1,32 @@
+# Independent review of the common-origin two-pool reader
+
+The bounded B construction is coherent: its minimum lengths describe the **intersection at an already checked common origin**, and the complete successful string lookup—including the first NUL—agrees with both independently declared extents. This does not justify a common pool for different origins or establish all ELF consumers' validity. The existing repeat-set route remains a concrete limitation.
+
+Product changes are `bc43eaad` and `3d4db3fd` on immutable `9796eb3d`. Canonical source/artifact reconstruction and proof evidence are committed in `c0a3beffe1a87c669ebb59a3457c7c207c6ba774`, under `foreign-soname/fresh-allocation-closure/reader-sharing/joined-5df/generic-role-projection/joined-9796/bounded-roles`. The final B manifest digest is `382db767de4fec62a477d5e9b4fea309fa72e5c2deedf864d57ae289cdac9642`. This review reused that closure; it did not build another production executable or run a production suite.
+
+`header` requires the selected runtime and linked DYNAMIC to have the same virtual address and physical start. It prefers an exact extent match, then a unique same-start match. Both lengths are integral record counts; scanning uses their minimum. `Header.symbol` requires the runtime STRTAB mapping and linked STRTAB to have the same start and virtual address, with both ranges backed/bounded. `commonPool` takes their minimum length. A successful `CommonPool.Support.lookup`, `.names`, or `.refs` relates this actual lookup to both original pools. The proof consumes `StringTable.lookup` success, rather than checking only an index. `SourceBoth.original_both` composes this with the actual setter, actual reopened remover, relocation qualifier and repeated-absence identity. Its prerequisites concern original source reads/planned licensed assignments, not future target qualification.
+
+Independent checks rehashed all 77 selected source/artifact pairs and line totals, recomputed the 1,168 project transitive pairs, and kernel-checked `SourceBoth` and `CommonObserved`. The captured source-reverse provenance remains the canonical owner's authority. Targeted execution found:
+
+- Both original 1540/1541 cases set the stored text successfully. Freshly reading each output gives the requested RUNPATH and unchanged declared symbol names in both registered views. Fresh standalone removal succeeds and restores the registered observations. Sixteen native default/eager runs across original, first-set, absence-removal and reopened-removal files succeed; first-set selects the supplied 9.7.6 provider, originals/removals report 2.8.4.
+- Repeating **the same actual `setClassPath` call** on either first output refuses `inconsistent dynamic string-table link`. The pathless stored branch is bypassed by the existing-path replacement route. This is not a failure of `original_both`, but it prevents calling B a complete repeat-set/public-command repair.
+- On independently supplied runtime capacities 1554/1555/1556 with linked capacity 1703, requested text starts at 1540 and ends at its NUL at 1554. Capacity 1554 refuses the actual set; 1555 and 1556 admit it. `prepare` alone can succeed before allocation fails, so it is not the entire useful source condition.
+- Equal bytes at distinct DYNAMIC origins still refuse. A pool ending before the path NUL refuses; including that NUL succeeds. A nonzero empty symbol name is accepted and distinguished from NoName; an out-of-pool symbol name refuses.
+
+The retained names are **declared DYNSYM names and registered dynamic string tags**. GNU version/provider records are separate consumers. The asymmetric 1555 source has live VERNEED auxiliary names beyond runtime STRSZ, although all declared symbol names fit. This review records their original indices/terminators in `asymmetric-reads.json.gz`; it does not label that source ABI-valid or claim preservation of every version consumer. The independent raw scanner is supporting evidence, not a replacement certified reader. Symbol ordinal uses beyond the declared table require their separate observer/qualifier.
+
+The wider reader affects the existing stored-first attempt in `setClassPath` when `!force && interp.isNone`, and the existing `removePreferred` family. The latter feeds only the narrow remove-rpath flag fast path, which still checks parsing, cache absence, validation and publication. NEEDED replacement has no direct call to these functions. Thus widened bounded acceptance is intentional; no all-input equivalence or wider normal flag theorem follows. Source/API changes to `Header`, `Source`, and their pool/frame projections must be rebound consistently, as in the canonical closure.
+
+The same five public roots change from 69 project modules / 11,984 physical / 10,660 nonblank lines to 68 / 11,977 / 10,649. Production grows 21/17; research shrinks 28/28. The 51/50-line `StockBound` leaves that public cone but remains in the additional two-pool proof. Full B is 77 / 12,367 / 11,008, including nine auxiliary research modules / 390 physical / 359 nonblank beyond the five-root cone. These are different coverage scopes, so the seven-line reduction is not whole-package retirement or whole-port concision. External SDK source, replay/native controls and this review support are separate; `costs.json` records exact source deltas.
+
+Reconstruct B from its canonical packet, and regenerate the exact fixtures using the source-bound GNU controls `c38de388`/`d0328c3f`. The reused `Writer.lean` and `Probe.lean` import the actual production functions. Run this review without rebuilding ancestors:
+
+```sh
+python3 replay.py --lean "$SDK/bin/lean" --imports "$B_OLEAN" \
+  --fixtures "$FULL_CASES" --caps "$SOURCE_CAP_CASES" \
+  --reference "$DECOYS/decoy-1541/output" --provider-cwd "$PROVIDER_CWD" \
+  --out "$NEW_OUTPUT_DIRECTORY"
+python3 read_strings.py --out raw-reads.json "$SOURCE_CAP_CASES/1555/input"
+```
+
+The optional native step requires the matching AArch64 host/provider directory. Source bytes are hashed before/after replay, output directories are distinct, and repeated-set refusal is an expected checked result. No private absolute path is required by these scripts. Original logs, compact receipts and exact digests distinguish the actual first set, repeat refusal, and reopened removal. The raw scanner's corrected syntax attempt is noted in the receipt; no product source or immutable fixture bytes changed.

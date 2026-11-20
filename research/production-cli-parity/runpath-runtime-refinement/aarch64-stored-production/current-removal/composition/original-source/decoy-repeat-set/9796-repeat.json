@@ -1,0 +1,327 @@
+{
+  "cli": "28cb0ca5fd6a68f67b38cd331443615b4d7b774a1bdf6afa513061404d9a5fb4",
+  "provider": "2b7844823f2efd1e4bac6fe66d009bd6ecd1b0046b3278ad4ce41938dc28cea2",
+  "rows": {
+    "1540": {
+      "original": {
+        "sha": "19c133500354c7302365cee7f963626b33d498d6074a7ce351e67d7236d3dc5c",
+        "native": [
+          0,
+          "apt 2.8.4 (arm64)",
+          [
+            "/lib/aarch64-linux-gnu/libapt-private.so.0.0"
+          ]
+        ],
+        "printed": [
+          1,
+          "",
+          "patchelf: inconsistent dynamic string-table link"
+        ],
+        "readelf": [
+          "0x000000000000000a (STRSZ)              1703 (bytes)"
+        ],
+        "registeredLinkedRuntime": [
+          "#[]; names=55; equalNames=true; equalRefs=false",
+          "#[]",
+          "#[]"
+        ],
+        "symbolRoles": [
+          "count=55 equalAll=true changedOrdinals=#[]",
+          "count=55 equalAll=true changedOrdinals=#[]"
+        ]
+      },
+      "first": {
+        "command": [
+          0,
+          "",
+          ""
+        ],
+        "sha": "bbd9810afe097ad078df2ed66a43247e8ed5d15193f1ec92e555e08f3d4d520a",
+        "native": [
+          0,
+          "apt 9.7.6 (arm64)",
+          [
+            "GLIBCXX_3.4.32/libapt-private.so.0.0"
+          ]
+        ],
+        "printed": [
+          1,
+          "",
+          "patchelf: inconsistent dynamic string-table link"
+        ],
+        "readelf": [
+          "0x000000000000000a (STRSZ)              1555 (bytes)",
+          "0x000000000000001d (RUNPATH)            Library runpath: [GLIBCXX_3.4.32]"
+        ],
+        "registeredLinkedRuntime": [
+          "error expected one linked DYNAMIC",
+          "#[(29, \"GLIBCXX_3.4.32\")]",
+          "#[(29, \"GLIBCXX_3.4.32\")]"
+        ],
+        "symbolRoles": [
+          "count=55 equalAll=true changedOrdinals=#[]",
+          "count=55 equalAll=true changedOrdinals=#[]"
+        ]
+      },
+      "second": {
+        "command": [
+          0,
+          "",
+          ""
+        ],
+        "sha": "bbd9810afe097ad078df2ed66a43247e8ed5d15193f1ec92e555e08f3d4d520a",
+        "native": [
+          0,
+          "apt 9.7.6 (arm64)",
+          [
+            "GLIBCXX_3.4.32/libapt-private.so.0.0"
+          ]
+        ],
+        "printed": [
+          1,
+          "",
+          "patchelf: inconsistent dynamic string-table link"
+        ],
+        "readelf": [
+          "0x000000000000000a (STRSZ)              1555 (bytes)",
+          "0x000000000000001d (RUNPATH)            Library runpath: [GLIBCXX_3.4.32]"
+        ],
+        "registeredLinkedRuntime": [
+          "error expected one linked DYNAMIC",
+          "#[(29, \"GLIBCXX_3.4.32\")]",
+          "#[(29, \"GLIBCXX_3.4.32\")]"
+        ],
+        "symbolRoles": [
+          "count=55 equalAll=true changedOrdinals=#[]",
+          "count=55 equalAll=true changedOrdinals=#[]"
+        ]
+      }
+    },
+    "1541": {
+      "original": {
+        "sha": "dcfc793f4638d33940258b2de02777bc231b33cb6befafa0e12dbeb09333f8ac",
+        "native": [
+          0,
+          "apt 2.8.4 (arm64)",
+          [
+            "/lib/aarch64-linux-gnu/libapt-private.so.0.0"
+          ]
+        ],
+        "printed": [
+          1,
+          "",
+          "patchelf: inconsistent dynamic string-table link"
+        ],
+        "readelf": [
+          "0x000000000000000a (STRSZ)              1703 (bytes)"
+        ],
+        "registeredLinkedRuntime": [
+          "#[]; names=55; equalNames=true; equalRefs=false",
+          "#[]",
+          "#[]"
+        ],
+        "symbolRoles": [
+          "count=55 equalAll=true changedOrdinals=#[]",
+          "count=55 equalAll=true changedOrdinals=#[]"
+        ]
+      },
+      "first": {
+        "command": [
+          0,
+          "",
+          ""
+        ],
+        "sha": "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+        "native": [
+          0,
+          "apt 9.7.6 (arm64)",
+          [
+            "GLIBCXX_3.4.32/libapt-private.so.0.0"
+          ]
+        ],
+        "printed": [
+          1,
+          "",
+          "patchelf: inconsistent dynamic string-table link"
+        ],
+        "readelf": [
+          "0x000000000000000a (STRSZ)              1703 (bytes)",
+          "0x000000000000001d (RUNPATH)            Library runpath: []"
+        ],
+        "registeredLinkedRuntime": [
+          "#[(29, \"GLIBCXX_3.4.32\")]; names=55; equalNames=true; equalRefs=true",
+          "#[(29, \"GLIBCXX_3.4.32\")]",
+          "#[(29, \"GLIBCXX_3.4.32\")]"
+        ],
+        "symbolRoles": [
+          "count=55 equalAll=true changedOrdinals=#[]",
+          "count=55 equalAll=true changedOrdinals=#[]"
+        ]
+      },
+      "second": {
+        "command": [
+          0,
+          "",
+          ""
+        ],
+        "sha": "58658f0e7f62ad3a67249d00b2b4e710b3076906b60310e44e78ccc96f1614ce",
+        "native": [
+          0,
+          "apt 2.8.4 (arm64)",
+          [
+            "/lib/aarch64-linux-gnu/libapt-private.so.0.0"
+          ]
+        ],
+        "printed": [
+          1,
+          "",
+          "patchelf: inconsistent dynamic string-table link"
+        ],
+        "readelf": [
+          "0x000000000000000a (STRSZ)              1556 (bytes)",
+          "0x000000000000001d (RUNPATH)            Library runpath: [GLIBCXX_3.4.32]"
+        ],
+        "registeredLinkedRuntime": [
+          "error expected one linked DYNAMIC",
+          "#[(29, \"LIBCXX_3.4.32\")]",
+          "#[(29, \"LIBCXX_3.4.32\")]"
+        ],
+        "symbolRoles": [
+          "count=55 equalAll=true changedOrdinals=#[]",
+          "count=55 equalAll=true changedOrdinals=#[]"
+        ]
+      }
+    },
+    "baseline": {
+      "original": {
+        "sha": "c50dec1436b83858fdeb8522652a4c075c9480864b77238bf7b0aa83b8ec9aaa",
+        "native": [
+          0,
+          "apt 2.8.4 (arm64)",
+          [
+            "/lib/aarch64-linux-gnu/libapt-private.so.0.0"
+          ]
+        ],
+        "printed": [
+          1,
+          "",
+          "patchelf: cannot find section '.dynstr'"
+        ],
+        "readelf": [
+          "0x000000000000000a (STRSZ)              1703 (bytes)"
+        ],
+        "registeredLinkedRuntime": [
+          "#[]; names=55; equalNames=true; equalRefs=false",
+          "#[]",
+          "#[]"
+        ],
+        "symbolRoles": [
+          "count=55 equalAll=true changedOrdinals=#[]",
+          "count=55 equalAll=true changedOrdinals=#[]"
+        ]
+      },
+      "first": {
+        "command": [
+          1,
+          "",
+          "patchelf: cannot find section '.dynstr'"
+        ]
+      }
+    },
+    "package": {
+      "original": {
+        "sha": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+        "native": [
+          0,
+          "apt 2.8.4 (arm64)",
+          [
+            "/lib/aarch64-linux-gnu/libapt-private.so.0.0"
+          ]
+        ],
+        "printed": [
+          0,
+          "",
+          ""
+        ],
+        "readelf": [
+          "0x000000000000000a (STRSZ)              1703 (bytes)"
+        ],
+        "registeredLinkedRuntime": [
+          "#[]; names=55; equalNames=true; equalRefs=false",
+          "#[]",
+          "#[]"
+        ],
+        "symbolRoles": [
+          "count=55 equalAll=true changedOrdinals=#[]",
+          "count=55 equalAll=true changedOrdinals=#[]"
+        ]
+      },
+      "first": {
+        "command": [
+          0,
+          "",
+          ""
+        ],
+        "sha": "a0c493e661adfc0a101d2f09d30bada827a4504028f9d0697d35061b5e1e94bb",
+        "native": [
+          0,
+          "apt 9.7.6 (arm64)",
+          [
+            "GLIBCXX_3.4.32/libapt-private.so.0.0"
+          ]
+        ],
+        "printed": [
+          0,
+          "GLIBCXX_3.4.32",
+          ""
+        ],
+        "readelf": [
+          "0x000000000000000a (STRSZ)              1703 (bytes)",
+          "0x000000000000001d (RUNPATH)            Library runpath: [GLIBCXX_3.4.32]"
+        ],
+        "registeredLinkedRuntime": [
+          "#[(29, \"GLIBCXX_3.4.32\")]; names=55; equalNames=true; equalRefs=true",
+          "#[(29, \"GLIBCXX_3.4.32\")]",
+          "#[(29, \"GLIBCXX_3.4.32\")]"
+        ],
+        "symbolRoles": [
+          "count=55 equalAll=true changedOrdinals=#[]",
+          "count=55 equalAll=true changedOrdinals=#[]"
+        ]
+      },
+      "second": {
+        "command": [
+          0,
+          "",
+          ""
+        ],
+        "sha": "a0c493e661adfc0a101d2f09d30bada827a4504028f9d0697d35061b5e1e94bb",
+        "native": [
+          0,
+          "apt 9.7.6 (arm64)",
+          [
+            "GLIBCXX_3.4.32/libapt-private.so.0.0"
+          ]
+        ],
+        "printed": [
+          0,
+          "GLIBCXX_3.4.32",
+          ""
+        ],
+        "readelf": [
+          "0x000000000000000a (STRSZ)              1703 (bytes)",
+          "0x000000000000001d (RUNPATH)            Library runpath: [GLIBCXX_3.4.32]"
+        ],
+        "registeredLinkedRuntime": [
+          "#[(29, \"GLIBCXX_3.4.32\")]; names=55; equalNames=true; equalRefs=true",
+          "#[(29, \"GLIBCXX_3.4.32\")]",
+          "#[(29, \"GLIBCXX_3.4.32\")]"
+        ],
+        "symbolRoles": [
+          "count=55 equalAll=true changedOrdinals=#[]",
+          "count=55 equalAll=true changedOrdinals=#[]"
+        ]
+      }
+    }
+  }
+}

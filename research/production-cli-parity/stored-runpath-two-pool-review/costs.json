@@ -1,0 +1,133 @@
+{
+  "matched_public_old": {
+    "Cli": [
+      0,
+      0,
+      0
+    ],
+    "production": [
+      37,
+      10218,
+      9031
+    ],
+    "research": [
+      32,
+      1766,
+      1629
+    ]
+  },
+  "matched_public_B": {
+    "Cli": [
+      0,
+      0,
+      0
+    ],
+    "production": [
+      37,
+      10239,
+      9048
+    ],
+    "research": [
+      31,
+      1738,
+      1601
+    ]
+  },
+  "full_selected_B": {
+    "Cli": [
+      0,
+      0,
+      0
+    ],
+    "production": [
+      37,
+      10239,
+      9048
+    ],
+    "research": [
+      40,
+      2128,
+      1960
+    ]
+  },
+  "extra_coverage_proofs": [
+    9,
+    390,
+    359
+  ],
+  "changed_files": {
+    "Compose": {
+      "source": "86ac7aa8c7ed36cd23a9279ab6592472a55f0f8e3716d733e6205a7138dba8f2",
+      "old_source": "5c755288b7be9bdeaa85ee056130f02c50d8649d32408485aab00fc29e22fdf9",
+      "physical_delta": 0,
+      "nonblank_delta": 0
+    },
+    "FreshObservation": {
+      "source": "03e08832b6401b7c814eac07d68db19b09196d75b8fce3c8d020e05595004f2c",
+      "old_source": "892244c1c6a55765712c32e2a9d405a61128b078317ebfd4a97bba0534a12569",
+      "physical_delta": 0,
+      "nonblank_delta": 0
+    },
+    "HeaderGeometry": {
+      "source": "fba1062ab35acfb5160ac0b2413aac25acccd6988217ae51ef280c6585dda62a",
+      "old_source": "ab10d9429c04ac1cdbadd4651835419b57daf6ea0270d2801f725c7046107f1f",
+      "physical_delta": 23,
+      "nonblank_delta": 22
+    },
+    "OriginalWitness": {
+      "source": "9e6cf03b1fcf2a7d2b21aafdede0eaa9334d5ec64a8bc2519496ac7ae3995837",
+      "old_source": "ccd7ca8741be7b1e39fc3581541fddfe5799ef5cfea7372ab37a5249409aa306",
+      "physical_delta": 0,
+      "nonblank_delta": 0
+    },
+    "Patchelf/Elf/ClassPathSlot": {
+      "source": "11454b483cdf2679e79f2892e6f4b8658dbb37f0e22498b1a8632b710276e8db",
+      "old_source": "2999c2541eb2b88437ea22cbeb131d859e19cb8759b42b66fb2131cf695bf632",
+      "physical_delta": 0,
+      "nonblank_delta": 0
+    },
+    "Patchelf/Elf/StoredRunpathReader": {
+      "source": "f21bc94402717e50b66bd4def6554ecd5d17893f51dca05d221ecb728d1a4a56",
+      "old_source": "0fb7d4d07a9f0e3ad298c8856acd9029b51babdac13c326c0820a53cc7c51689",
+      "physical_delta": 17,
+      "nonblank_delta": 14
+    },
+    "Patchelf/Elf/StoredRunpathRemoval": {
+      "source": "de2d25aecb5438cf0bd3ea695e53eb26223221cd59e71da2b2a4a73f28feb45e",
+      "old_source": "f93192accf11cb2e89ca54d431dc36e811e7359f8fc3f2e37e312f57569d2c6b",
+      "physical_delta": 4,
+      "nonblank_delta": 3
+    },
+    "Patchelf/Elf/StoredRunpathStop": {
+      "source": "23965a131b66e01bab3f24eef721195b9cb103c57bd7a0fa05044dd430ea1379",
+      "old_source": "4c2b5f0288c4915b70c3142d52b8e3740fc73838b96570bb490a5c103f4edc40",
+      "physical_delta": 0,
+      "nonblank_delta": 0
+    },
+    "Public": {
+      "source": "ad4d6a179e361e3ecf1bf939b8cfa93dc8bfd063736db3de6ed5afabe4b63a61",
+      "old_source": "4dc717f803d319f4867fd2c23b278e7f8914a6137ad69312e302c895649e524c",
+      "physical_delta": 0,
+      "nonblank_delta": 0
+    },
+    "RoleWitness": {
+      "source": "c6ef5672631472d2b947b7d8e5028484cfb3b69a8d27b9b99df6bad2d394ab9f",
+      "old_source": "677587e0c38677e09d3f6cc1dc1df6cd02b9fc769ff5f936fa55151d0ede2849",
+      "physical_delta": 0,
+      "nonblank_delta": 0
+    },
+    "Sequence": {
+      "source": "0206e047fa064bd49523733e283443854e8de49dd4c6bde911fca07cd12a1489",
+      "old_source": "0d4f86acba881e16303f70a15ebe7bbcd361292545e1379b6531d26f2daf89df",
+      "physical_delta": 0,
+      "nonblank_delta": 0
+    },
+    "Structural": {
+      "source": "52704d97bc7a101d1865f01bb636ad9affe74d676eaf2bd67053a131b4b41d9f",
+      "old_source": "d31a4aa8b29a663140b60da8a8496b89302cd47b8bb5380679713a29dc5003a6",
+      "physical_delta": 0,
+      "nonblank_delta": 0
+    }
+  },
+  "scope": "Public union five roots; all77 includes additional two-pool equivalence/SourceBoth coverage. StockBound51/50 leaves public cone but remains in full selected proof. SDK/stdlib source excluded; fixed artifacts bound by canonical manifest. Reused diagnostics and this review support separate."
+}

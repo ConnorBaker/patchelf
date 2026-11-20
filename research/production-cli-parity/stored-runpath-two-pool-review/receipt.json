@@ -1,0 +1,67 @@
+{
+  "candidate_commits": [
+    "bc43eaad4715f79e70e550ec1177975a50984b1c",
+    "3d4db3fdf833948d67990bb34694b3db8aaaab46"
+  ],
+  "product_parent": "9796eb3df7ea874e93b056363d0a923040bc7790",
+  "canonical_evidence_commit": "c0a3beffe1a87c669ebb59a3457c7c207c6ba774",
+  "canonical_B_manifest_sha256": "382db767de4fec62a477d5e9b4fea309fa72e5c2deedf864d57ae289cdac9642",
+  "checks": {
+    "selected_source_artifact_pairs_and_linecounts": 77,
+    "transitive_project_pairs_recomputed": 1168,
+    "independent_kernel_roots": [
+      "SourceBoth",
+      "CommonObserved"
+    ],
+    "symmetric_firstset_controls": 2,
+    "actual_firstset_repeated_same_request_refusals": 2,
+    "asymmetric_pool_boundaries": [
+      1554,
+      1555,
+      1556,
+      1703
+    ],
+    "native_runs": 16,
+    "native_firstset_output": "apt 9.7.6 (arm64)",
+    "native_source_removed_output": "apt 2.8.4 (arm64)"
+  },
+  "source_scope": [
+    "AArch64 ELF64LE ET_DYN; linked/runtime DYNAMIC same VA and physical origin, widths may differ",
+    "linked/runtime STRTAB same VA and physical origin, lengths may differ",
+    "all counted declared DYNSYM names incl nonzero empty; nine dynamic string tags",
+    "only selected original-prefix constructor plus source-licensed write permissions and source relocation qualifier"
+  ],
+  "residual_exclusions": [
+    "distinct-origin byte-equivalent tables",
+    "full GNU Need/Def/provider validity or preservation",
+    "arbitrary beyond-declared-count relocation symbol semantics unless separately qualified",
+    "repeat-set replacement path",
+    "whole ordinary flag publication usefulness and whole candidate native executable build"
+  ],
+  "consumer_audit": "Changed prepare is attempted only when !force and interp.isNone. Broadened removePreferred can feed the narrow pure removal flag fast path; parse/cache/validate/publication checks still run. No direct calls from NEEDED replacement. This is deliberate wider bounded source applicability, not all-input equivalence.",
+  "reused_support": {
+    "Writer.lean": {
+      "sha256": "9d072e40200de136f7f24262ffae1a1e8e1aefb6e94209504659b4f3f1fe10aa",
+      "physical": 26,
+      "nonblank": 24
+    },
+    "Probe.lean": {
+      "sha256": "4c1de4e77bcd6dac7a5fb282c63c76ff31cb77c363af414be728bc5827b7186b",
+      "physical": 25,
+      "nonblank": 23
+    }
+  },
+  "incident": "Raw-support script first had a bracket typo, corrected privately; final executed script and summaries retained. No Lean/product source or immutable fixture byte changed.",
+  "review_support": {
+    "read_strings.py": {
+      "sha256": "06e69a82f349e57b4a8b6c80d504d7f6e4556368acd9db61eab421f35663d4f1",
+      "physical": 38,
+      "nonblank": 38
+    },
+    "replay.py": {
+      "sha256": "840153bc0081da9771c753a30c53c4983fde5f2c10aaa7ecec754455a357af6f",
+      "physical": 53,
+      "nonblank": 50
+    }
+  }
+}

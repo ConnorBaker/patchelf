@@ -1,0 +1,24 @@
+1541-control	prepare=Except.ok ()	pure==B=true
+1541-mixed	prepare=Except.error "inconsistent linked STRTAB"	error inconsistent dynamic string-table link
+1541-pool-program	prepare=Except.error "inconsistent linked STRTAB"	error inconsistent dynamic string-table link
+1541-pool-same	prepare=Except.ok ()	pure==B=true
+1541-pool-section	prepare=Except.error "inconsistent linked STRTAB"	error inconsistent dynamic string-table link
+1541-program	prepare=Except.ok ()	pure==B=true
+1541-same	prepare=Except.ok ()	pure==B=true
+1541-section	prepare=Except.ok ()	pure==B=true
+renamed-control	prepare=Except.ok ()	pure==B=true
+renamed-mixed	prepare=Except.error "inconsistent linked STRTAB"	error cannot find section '.dynstr'
+renamed-pool-program	prepare=Except.error "inconsistent linked STRTAB"	error cannot find section '.dynstr'
+renamed-pool-same	prepare=Except.ok ()	pure==B=true
+renamed-pool-section	prepare=Except.error "inconsistent linked STRTAB"	error cannot find section '.dynstr'
+renamed-program	prepare=Except.ok ()	pure==B=true
+renamed-same	prepare=Except.ok ()	pure==B=true
+renamed-section	prepare=Except.ok ()	pure==B=true
+package-control	prepare=Except.ok ()	pure==B=true
+package-mixed	prepare=Except.error "inconsistent linked STRTAB"	error runtime and section DYNAMIC differ
+package-pool-program	prepare=Except.error "inconsistent linked STRTAB"	error dynamic string extent disagrees with section
+package-pool-same	prepare=Except.ok ()	pure==B=true
+package-pool-section	prepare=Except.error "inconsistent linked STRTAB"	error dynamic string extent disagrees with section
+package-program	prepare=Except.ok ()	pure==B=true
+package-same	prepare=Except.ok ()	pure==B=true
+package-section	prepare=Except.ok ()	pure==B=true

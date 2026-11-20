@@ -1,0 +1,29 @@
+--- a/SonameRelocations.lean
++++ b/SonameRelocations.lean
+@@ -14,2 +14,4 @@
+-def qualifyRelocations (v : View) (src : ByteArray) (ws : Words) (header : view src = .ok v)
+-    (r : RoleProjection v src ws (sonameRequest · text)) :
++def qualifyTables (v : View) (src : ByteArray) (ws : Words) (header : view src = .ok v)
++    (nextView : view (emit src ws) = .ok v) (oldPages : v.i386Pages src = none)
++    (newPages : v.i386Pages (emit src ws) = none) (frame : Licensed src ws (MappedElection.support src v))
++    (project : (a : Span) → Nat → Except String {rs // v.format.rows (emit src ws) a = .ok rs}) :
+@@ -22 +24 @@
+-  let ⟨projected,newRows⟩ ← qualifyRows v.format src ws area rows.size
++  let ⟨projected,newRows⟩ ← project area rows.size
+@@ -35 +37 @@
+-    simp [View.activeRuntimeRows,View.runtimeOrigin,backing v src ws r.frame,ha,newRows,
++    simp [View.activeRuntimeRows,View.runtimeOrigin,backing v src ws frame,ha,newRows,
+@@ -38 +40 @@
+-    (framed_bytes v src ws rows live (backing v src ws r.frame))
++    (framed_bytes v src ws rows live (backing v src ws frame))
+@@ -40,3 +42,7 @@
+-    (direct v src e rows header r.sourceDirect ext.1 ext.2 active seen)
+-    (direct v (emit src ws) e projected r.targetView r.direct
+-      ((extents_frame v src ws r.frame).trans ext.1) ext.2 activeOut (obs.symm.trans seen))⟩
++    (direct v src e rows header oldPages ext.1 ext.2 active seen)
++    (direct v (emit src ws) e projected nextView newPages
++      ((extents_frame v src ws frame).trans ext.1) ext.2 activeOut (obs.symm.trans seen))⟩
++def qualifyRelocations (v : View) (src : ByteArray) (ws : Words) (header : view src = .ok v)
++    (r : RoleProjection v src ws (sonameRequest · text)) :=
++  qualifyTables v src ws header r.targetView r.sourceDirect r.direct r.frame (qualifyRows v.format src ws)
++
