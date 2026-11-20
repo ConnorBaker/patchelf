@@ -1,0 +1,23 @@
+{
+  "binary": "2f4e92eaf3f69bce1dd7e23d4b67f88c9383147f874ac99eb50c750c25eaa9ba",
+  "cases": {
+    "section-short": {
+      "source_sha256": "b34b54df31fc7ae0bb9f21d391ad7736ea8d8dc8041db2742c58856dd09c038b",
+      "destination_before_after": "8150c367b89ae393bde2940bc570f9bf0adc292fa5fa75683afcd8e2e60be34c",
+      "code": 1,
+      "stderr": "patchelf: DYNAMIC section has no DT_NULL terminator\n"
+    },
+    "pool-linked-cut": {
+      "source_sha256": "a9eb9782c0a2af49e7096862509e4c9e22a1e8b5632a58777d11b548cf32feb9",
+      "destination_before_after": "a3097c6de0d2b3f836ea6a5985c9e6561b53139317b9cd295bae2cdef50335c8",
+      "code": 1,
+      "stderr": "patchelf: string table is not NUL-terminated\n"
+    },
+    "symbol-outside-pool": {
+      "source_sha256": "059ed6e91056878c64c886aa3f6a3feed500c1b1441f0bb33a8383947d03aa24",
+      "destination_before_after": "b1882ed15b8c3c23379b667c5abea238317f89feb4aacd45d0c2a5656653ab33",
+      "code": 1,
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds\n"
+    }
+  }
+}
