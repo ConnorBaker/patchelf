@@ -6,6 +6,7 @@ public import Patchelf.Elf.ClassCacheNotes
 public import Patchelf.Elf.ProgramReadRole
 public import Patchelf.Elf.ProgramTablePlacement
 public import Patchelf.Elf.Parser
+public import Patchelf.Elf.StoredNeeded
 public import Patchelf.Elf.Splice
 public import Patchelf.Elf.Writer
 
@@ -18,19 +19,29 @@ open Patchelf.Elf.Reader Patchelf.Elf.Writer Patchelf.Elf.Encoder
 def sectionName : String := ".note.nixos.ldcache"
 def noteType : UInt32 := ClassView.nixCacheNoteType
 
-/-- Read the descriptor of the named cache section. Upstream's idempotence
-    check accepts any bounded note header/name when its descriptor agrees. -/
-def descriptor (input : ByteArray) (e : ElfFile) : Option ByteArray := do
-  let i ← e.findIdxByName sectionName.toUTF8
-  let noteSection ← e.sections[i]?
-  let off := noteSection.offset.val
-  let size := noteSection.encodedSize
-  if off + size > input.size || size < 12 then none else do
-    let namesz := (readU32 input off).toNat
-    let descsz := (readU32 input (off + 4)).toNat
-    let paddedName := ((namesz + 3) / 4) * 4
-    if 12 + paddedName + descsz > size then none
-    else some (input.extract (off + 12 + paddedName) (off + 12 + paddedName + descsz))
+def runtimeOwner (v : ClassView.View) (e : ElfFile) (named : Option Nat)
+    (n : ClassView.RuntimeCacheNote) : Except String Nat := do
+  let unsupported := "cache invalidation requires a single separately owned runtime note"
+  if n.area != n.record || n.record.overlaps v.ehdr || n.record.overlaps v.pht ||
+      n.record.overlaps v.sht then throw unsupported
+  let mut owner := none
+  for (s,i) in e.sections.zipIdx do
+    if s.type == Layout.ShType.SHT_NOBITS then continue
+    let span : ClassView.Span := ⟨s.offset.val,s.encodedSize⟩
+    if span.overlaps n.record then
+      if owner.isSome || s.type != Layout.ShType.SHT_NOTE || span != n.record then throw unsupported
+      owner := some i
+  let some i := owner | throw unsupported
+  if named.any (· != i) then throw unsupported
+  let some note := e.phdrs[n.segment]? | throw unsupported
+  for (p,j) in e.phdrs.zipIdx do
+    let span : ClassView.Span := ⟨p.offset.val,p.filesz.val⟩
+    if j != n.segment && span.overlaps n.area then
+      if p.type != Layout.PhType.PT_LOAD || p.offset.val > n.area.pos ||
+          n.area.pos+n.area.len > p.offset.val+p.filesz.val ||
+          p.vaddr.val+n.area.pos != note.vaddr.val+p.offset.val ||
+          (span == n.area && p.memsz != p.filesz) then throw unsupported
+  return i
 
 /-- A loader-visible note can be removed with its section only when these
     really are the same record. Packed notes and overlapping consumers must
@@ -42,28 +53,39 @@ def cacheOwner (input : ByteArray) (e : ElfFile) :
   match ← v.runtimeCacheNotes input with
   | [] => return named.map (·, none)
   | [n] =>
-    let unsupported := "cache invalidation requires a single separately owned runtime note"
-    if n.area != n.record || n.record.overlaps v.ehdr || n.record.overlaps v.pht ||
-        n.record.overlaps v.sht then throw unsupported
-    let mut owner := none
-    for (s,i) in e.sections.zipIdx do
-      if s.type == Layout.ShType.SHT_NOBITS then continue
-      let span : ClassView.Span := ⟨s.offset.val,s.encodedSize⟩
-      if span.overlaps n.record then
-        if owner.isSome || s.type != Layout.ShType.SHT_NOTE || span != n.record then throw unsupported
-        owner := some i
-    let some i := owner | throw unsupported
-    if named.any (· != i) then throw unsupported
-    let some note := e.phdrs[n.segment]? | throw unsupported
-    for (p,j) in e.phdrs.zipIdx do
-      let span : ClassView.Span := ⟨p.offset.val,p.filesz.val⟩
-      if j != n.segment && span.overlaps n.area then
-        if p.type != Layout.PhType.PT_LOAD || p.offset.val > n.area.pos ||
-            n.area.pos+n.area.len > p.offset.val+p.filesz.val ||
-            p.vaddr.val+n.area.pos != note.vaddr.val+p.offset.val ||
-            (span == n.area && p.memsz != p.filesz) then throw unsupported
-    return some (i, some n)
+    return some (← runtimeOwner v e named n, some n)
   | _ => throw "cache invalidation requires a single runtime cache note"
+
+/-- Restore a dormant extent from its coextensive section. Elect the requested
+    record in the source page maps with just this program role activated. -/
+def reactivate (input : ByteArray) (e : ElfFile) (idx : Nat) (desc : ByteArray) :
+    Except String ByteArray := do
+  let unsupported := "cannot activate dormant cache: missing unique owned descriptor"
+  let some sec := e.sections[idx]? | throw unsupported
+  let v ← ClassView.view input
+  if v.format != ⟨true,false⟩ || sec.type != Layout.ShType.SHT_NOTE then throw unsupported
+  let size := sec.encodedSize
+  let [(p,i)] := e.phdrs.toList.zipIdx.filter (fun (p,_) =>
+    p.type == Layout.PhType.PT_NOTE && p.offset == sec.offset &&
+    p.vaddr == sec.addr && p.filesz.val == size && p.memsz.val == 0) | throw unsupported
+  let word := v.format.program.locate .memorySize (v.phBase i)
+  if !word.within input.size || word.overlaps v.ehdr || word.overlaps v.sht ||
+      e.sections.any (fun s => s.type != Layout.ShType.SHT_NOBITS &&
+        word.overlaps ⟨s.offset.val,s.encodedSize⟩) || e.phdrs.any (fun h =>
+        h.type != Layout.PhType.PT_LOAD && h.type != Layout.PhType.PT_PHDR &&
+        word.overlaps ⟨h.offset.val,h.filesz.val⟩) then throw unsupported
+  let program := fun j slot =>
+    if j == i && slot == .memorySize then size else v.format.field input v.format.program (v.phBase j) slot
+  let areas ← ClassView.runtimeNoteAreas v input.size program
+  if areas.any (fun a => word.overlaps a.area) then throw unsupported
+  let [n] ← v.notesWith input program | throw unsupported
+  if n.segment != i || n.area != ⟨p.offset.val,size⟩ || n.descriptor.bytes input != desc ||
+      (← runtimeOwner v e (some idx) n) != idx then throw unsupported
+  let out := StoredNeeded.emit input [(word,StoredNeeded.encode v.format word.len size)]
+  let target ← ClassView.view out
+  let [visible] ← target.runtimeCacheNotes out | throw unsupported
+  if visible != n || visible.descriptor.bytes out != desc then throw unsupported
+  return out
 
 def removalIndex (input : ByteArray) (e : ElfFile) : Except String (Option Nat) := do
   return (← cacheOwner input e).map Prod.fst

@@ -74,12 +74,11 @@ def build (input : ByteArray) (e : ElfFile) (pageSize : Nat) : IO (Except String
       return skip "no DT_NEEDED entries or run path to resolve"
     let desc ← resolveDescriptor needed components
     if desc.isEmpty then return skip "no libraries resolved against the run path"
-    if let some (_, runtime) := existing then
-      let stored := match runtime with
-        | some note => some (note.descriptor.bytes input)
-        | none => descriptor input e
-      if stored == some desc then return .ok (input, none)
-      else return .error stale
+    if let some (idx, runtime) := existing then
+      if let some note := runtime then
+        if note.descriptor.bytes input == desc then return .ok (input, none)
+        else return .error stale
+      return (reactivate input e idx desc).map (fun out => (out, none))
     return (construct input e desc pageSize).map (fun output => (output, none))
   catch err => return .error err.toString
 
