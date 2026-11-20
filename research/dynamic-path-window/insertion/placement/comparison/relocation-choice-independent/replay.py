@@ -75,9 +75,9 @@ assert reads['apt']==reads['site-type-addend'] and records(apt)!=records(inputs[
 assert reads['duplicate'][1][0]==reads['duplicate'][1][1] and reads['swap'][1][:2]==reads['apt'][1][:2][::-1]
 nativeDir=Path(subprocess.check_output([sys.executable,here/'native_control.py','--out',out],text=True).strip())
 native=json.loads((nativeDir/'native.json').read_text())
-for name in ['original','relative','relative-unmapped','jump']:
+for name in ['original','relative','relative-unmapped','jump','uncounted-original','uncounted-other','uncounted-unmapped']:
     val=read(str((nativeDir/name).relative_to(out)))
-    if name=='relative-unmapped':assert isinstance(val,str)
+    if name.endswith('-unmapped'):assert isinstance(val,str)
     else:assert val==[[r['name'] for r in role] for role in records((nativeDir/name).read_bytes())]
     native[name]['actual_lean']=val
 report=dict(cases=result,lean_reads=reads,native=native)
