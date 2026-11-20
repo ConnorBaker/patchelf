@@ -120,12 +120,12 @@ def foreignReplaceWithSpelling (src : ByteArray) (pairs : List Names) (page : Na
   match foreignReplace src pairs page with
   | .ok out => return out
   | .error previous =>
-    let spelling := do
+    let spelling : Except String ByteArray := do
       let v ← view src
       unless v.linuxI386 src do throw previous
       let (owners,versions) ← StoredNeeded.interpret src
       let versioned := (← MappedRequirements.roles v src).flatMap (List.map MappedRequirements.Entry.provider)
-      let linked := owners.flatMap fun (_,a,b) => [a,b]
+      let linked := owners.flatMap fun (entry : StoredNeeded.Value) => [entry.2.1,entry.2.2]
       let active := effectivePairs pairs ((← originalNeededNames v src) ++ linked ++ versioned)
       let [(old,text)] := active | throw previous
       let out ← spellNeeded src old text
