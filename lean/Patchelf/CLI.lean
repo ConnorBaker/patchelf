@@ -166,39 +166,68 @@ end Run
 section
 open Patchelf.Elf
 
-/-- Other program payloads and file sections can observe the size fields that a
-    growing DYNAMIC shares with its section and program declarations. Elect
-    these file-coordinate reads on the original, including partial overlaps. -/
-def retainedDynamicSizeBytes (input : ByteArray) (e : ElfFile) (i j : Nat) : List Nat := Id.run do
+/-- Observe a declared payload at the same displacement after its owning
+    table is re-elected. A segment is selected by its ordinal within its type,
+    and a section by its original byte name, type and ordinal within that group. -/
+inductive SizeReader where
+  | file (pos : Nat)
+  | segment (kind : Layout.PhType) (ordinal relative : Nat)
+  | sectionData (kind : Layout.ShType) (name : Option ByteArray) (ordinal relative : Nat)
+
+def SizeReader.read (r : SizeReader) (e : ElfFile) (bs : ByteArray) : Option UInt8 := do
+  match r with
+  | .file pos => bs[pos]?
+  | .segment kind ordinal relative =>
+    let ph ← (e.phdrs.filter (·.type == kind))[ordinal]?
+    guard (relative < ph.filesz.val)
+    bs[ph.offset.val + relative]?
+  | .sectionData kind name ordinal relative =>
+    let sections := Decode.decodeShdrs bs e.header.shoff.val e.header.shnum.toNat
+    let sh ← (sections.filter fun s => s.type == kind &&
+      (e.shstrtab.bind (·.lookup s.name.toNat)) == name)[ordinal]?
+    guard (relative < sh.size.val)
+    bs[sh.offset.val + relative]?
+
+def dynamicSizeReaders (input : ByteArray) (e : ElfFile) (i j : Nat) :
+    List (Nat × SizeReader) := Id.run do
   let ph := e.header.phoff.val
   let sh := e.header.shoff.val
   let ps := ph + j * Layout.phdrSize + 32
   let ss := sh + i * Layout.shdrSize + 32
   let contains (start size pos : Nat) := start ≤ pos && pos < start + size
   let sections := Decode.decodeShdrs input sh e.header.shnum.toNat
-  let borrowed (pos : Nat) :=
-    contains 0 Layout.ehdrSize pos ||
-    (contains ph (e.phdrs.size * Layout.phdrSize) pos && !contains ps 16 pos) ||
-    (contains sh (sections.size * Layout.shdrSize) pos && !contains ss 8 pos) ||
-    e.phdrs.zipIdx.any (fun (p,k) => k != j && hasProgramPayload p &&
-      !(p.type == Layout.PhType.PT_PHDR && p.offset.val == ph &&
-        p.filesz.val == e.phdrs.size * Layout.phdrSize) && contains p.offset.val p.filesz.val pos) ||
-    sections.zipIdx.any (fun (s,k) => k != i && s.type != Layout.ShType.SHT_NOBITS &&
-      s.type != Layout.ShType.SHT_NULL && contains s.offset.val s.size.val pos)
-  return ((List.range' ps 16) ++ (List.range' ss 8)).filter borrowed
+  let mut reads := []
+  for pos in List.range' ps 16 ++ List.range' ss 8 do
+    if contains 0 Layout.ehdrSize pos ||
+        (contains ph (e.phdrs.size * Layout.phdrSize) pos && !contains ps 16 pos) ||
+        (contains sh (sections.size * Layout.shdrSize) pos && !contains ss 8 pos) then
+      reads := (pos, .file pos) :: reads
+    for (p,k) in e.phdrs.zipIdx do
+      if k != j && hasProgramPayload p && contains p.offset.val p.filesz.val pos &&
+          !(p.type == Layout.PhType.PT_PHDR && p.offset.val == ph &&
+            p.filesz.val == e.phdrs.size * Layout.phdrSize) then
+        let n := (e.phdrs.extract 0 k).countP (·.type == p.type)
+        reads := (pos, .segment p.type n (pos-p.offset.val)) :: reads
+    for (s,k) in sections.zipIdx do
+      if k != i && s.type != Layout.ShType.SHT_NOBITS && s.type != Layout.ShType.SHT_NULL &&
+          contains s.offset.val s.size.val pos then
+        let name := e.shstrtab.bind (·.lookup s.name.toNat)
+        let n := (sections.extract 0 k).countP fun t =>
+          t.type == s.type && (e.shstrtab.bind (·.lookup t.name.toNat)) == name
+        reads := (pos, .sectionData s.type name n (pos-s.offset.val)) :: reads
+  return reads
 
-/-- Check the actual encoded byte at each original read, including output
-    obtained through a different layout policy. -/
 def retainsDynamicSizeBytes (src out : ByteArray) (before edited : ElfFile) : Bool := Id.run do
   let some i := before.dynamicIdx | return true
   let some old := before.sections[i]? | return true
   let some new := edited.sections[i]? | return true
   if new.encodedSize ≤ old.encodedSize then return true
-  for (p,j) in before.phdrs.zipIdx do
+  let reads := before.phdrs.zipIdx.toList.flatMap fun (p,j) =>
     if p.type == Layout.PhType.PT_DYNAMIC && p.offset == old.offset && p.vaddr == old.addr then
-      unless (retainedDynamicSizeBytes src before i j).all (fun pos =>
-        src[pos]?.isSome && src[pos]? == out[pos]?) do return false
-  return true
+      dynamicSizeReaders src before i j else []
+  if reads.isEmpty then return true
+  let .ok parsed := parse out | return false
+  return reads.all fun (pos,r) => src[pos]?.isSome && src[pos]? == r.read parsed.elf out
 
 end
 
