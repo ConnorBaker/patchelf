@@ -1,0 +1,513 @@
+{
+  "utc": "2026-11-20T03:38:01.686101+00:00",
+  "status": "PASS discriminating same-provider retention control; no Lean replacement regression on tested admitted stored case",
+  "scope": "Actual normal --replace-needed via POSIX bytes argv, old/new ASCII-valued byte names. i386 ELF32LE/EM_386/R_386_RELATIVE; not RELR or raw-nonUTF8 argument coverage. QEMU user runs actual guest GNU loader/application; no fullABI certification.",
+  "requested": {
+    "old_hex": "78782f616161",
+    "new_hex": "78782f626262",
+    "command": "--replace-needed xx/aaa xx/bbb --output OUT IN"
+  },
+  "tools": {
+    "lean41834d6": {
+      "path": "/tmp/patchelf-page-site-pht-aSAqldoF/repo/lean/.lake/build/bin/patchelf",
+      "sha256": "b19e134714fd98775802a21abea841d1b62e786ddbae1769d9d4d284bfe1aacc"
+    },
+    "lean71a": {
+      "path": "/tmp/patchelf-rel-addend-pool-xQWLlSWg/patchelf-phase",
+      "sha256": "8862094f226da1cf567f1b9aaf2a7adca0b68440354ed37740c26018ba0b6528"
+    },
+    "upstream": {
+      "path": "/tmp/patchelf-production-suite-mo5suxcq/direct/reference-patchelf",
+      "sha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261"
+    },
+    "qemu": {
+      "path": "/tmp/patchelf-production-suite-mo5suxcq/usr/bin/qemu-i386-static",
+      "sha256": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483"
+    },
+    "as": {
+      "path": "/tmp/patchelf-production-suite-mo5suxcq/cross-i386/prefix/usr/bin/i686-linux-gnu-as",
+      "sha256": "775c4482ec65f242e8c5e38f69cb6f134926054e94a9691aa2a214bbaef5a4e3"
+    },
+    "ld": {
+      "path": "/tmp/patchelf-production-suite-mo5suxcq/cross-i386/prefix/usr/bin/i686-linux-gnu-ld",
+      "sha256": "2561e767483ede30571b33fbd04ce1f2aff05bd727da14edebd4cc9044a466d2"
+    },
+    "lean754": {
+      "path": "/tmp/patchelf-relocation-align-9dnCwfku/patchelf-7542460",
+      "sha256": "b78bc315b10e6023318cb83bf2d8fd9f194f26318669579f7d6602b26b0e2b92"
+    }
+  },
+  "source_production_pins": {
+    "NeededReplacement": {
+      "commit": "41834d6",
+      "sha256": "ed0115466d3a5c42382770bbcd30cf7b599e9f799d67965468d6ddb8878885bb"
+    },
+    "StoredNeeded": {
+      "commit": "41834d6",
+      "sha256": "86e1c2613bebeabc217f0c0bb1d03595be975d92bf7fcbd67ce0ba8b4407f234"
+    },
+    "ClassView": {
+      "commit": "41834d6",
+      "sha256": "6f9dd6470632b72ae3aad6b391783b2c66ae851bddc8f389bce56ac79dc77572"
+    }
+  },
+  "original_template_pins": {
+    "/tmp/patchelf-implicit-site-sMYdpnot/base-alias": "500d50e4498151a4a746fd76cfb7f5d3e7ccaf2b88982604628c25e8478247ad",
+    "/tmp/patchelf-implicit-site-sMYdpnot/base-disjoint": "cb6becd37b60de37d4e6210882f304381b9d8f4c89d61ad381fc97b517180cae",
+    "/tmp/patchelf-implicit-site-sMYdpnot/spare-alias": "283e0463b0bade54117239f31be3ef608e82328ec1a6be524051f38269e2159f",
+    "/tmp/patchelf-implicit-site-sMYdpnot/robust.s": "e2bf0b03de0bc16b8f9c30a9d431ed32fe69f3ea80949121179074c8fbe4df49",
+    "/tmp/patchelf-implicit-site-sMYdpnot/robust.py": "b1b7a5a1f80343910553a691474c50ad426f0bad19399a10052e0c6ed23b4f8b"
+  },
+  "provider": {
+    "assembly_sha256": "5bf31ce37ba2c8e21e552e400b1a12f786741b6b2bf1ebc77ce9f0e63a564ffa",
+    "ELF_sha256": "d59eb33f6cee3e3cc9938bae1fe6d9cc07fafca0654b4f6b98b20fb5b0249890",
+    "both_names_same_inode": true,
+    "files": [
+      "xx/aaa",
+      "xx/bbb"
+    ],
+    "same_process_cwd": "/tmp/patchelf-needed-rel-independent-kldqjezb"
+  },
+  "cases": [
+    {
+      "case": "base-alias",
+      "source": "/tmp/patchelf-needed-rel-independent-kldqjezb/base-alias.source",
+      "source_sha256": "f6738523623ca23125a569dd99e7dd0777642c5c7d96cb35911b9789288f2116",
+      "source_native": 35,
+      "source_view": {
+        "dynamic_offset": 12144,
+        "dynamic_size": 144,
+        "needed_value_offset": 12148,
+        "pool_offset": 480,
+        "pool_size": 8,
+        "name_index": 1,
+        "name_hex": "78782f616161",
+        "REL_va": 488,
+        "REL_file": 488,
+        "REL_row_hex": "e401000008000000",
+        "site_va": 484,
+        "site_file": 484,
+        "addend": 6381921,
+        "section_dynamic_link": 7,
+        "section_dynamic_size": 144,
+        "linked_pool_offset": 480,
+        "linked_pool_size": 8
+      },
+      "outputs": {
+        "lean41834d6": {
+          "exit": 1,
+          "output_exists": false
+        },
+        "lean71a": {
+          "exit": 1,
+          "output_exists": false
+        },
+        "upstream": {
+          "exit": 0,
+          "output_exists": true,
+          "sha256": "3823daacacdda4c04508280ef295589586c76f5d18bf09cc14d53661b194a85f",
+          "view": {
+            "dynamic_offset": 12144,
+            "dynamic_size": 144,
+            "needed_value_offset": 12148,
+            "pool_offset": 17060,
+            "pool_size": 15,
+            "name_index": 8,
+            "name_hex": "78782f626262",
+            "REL_va": 488,
+            "REL_file": 488,
+            "REL_row_hex": "e401000008000000",
+            "site_va": 484,
+            "site_file": 484,
+            "addend": 1515870810,
+            "section_dynamic_link": 15,
+            "section_dynamic_size": 144,
+            "linked_pool_offset": 17060,
+            "linked_pool_size": 15
+          },
+          "native": -11
+        }
+      }
+    },
+    {
+      "case": "base-disjoint",
+      "source": "/tmp/patchelf-needed-rel-independent-kldqjezb/base-disjoint.source",
+      "source_sha256": "39ca37f3591a408b27ddea4ef58c92127795da4de6d3368beb180d6c0dde701c",
+      "source_native": 35,
+      "source_view": {
+        "dynamic_offset": 12144,
+        "dynamic_size": 144,
+        "needed_value_offset": 12148,
+        "pool_offset": 480,
+        "pool_size": 8,
+        "name_index": 1,
+        "name_hex": "78782f616161",
+        "REL_va": 488,
+        "REL_file": 488,
+        "REL_row_hex": "0030000008000000",
+        "site_va": 12288,
+        "site_file": 12288,
+        "addend": 6381921,
+        "section_dynamic_link": 7,
+        "section_dynamic_size": 144,
+        "linked_pool_offset": 480,
+        "linked_pool_size": 8
+      },
+      "outputs": {
+        "lean41834d6": {
+          "exit": 1,
+          "output_exists": false
+        },
+        "lean71a": {
+          "exit": 1,
+          "output_exists": false
+        },
+        "upstream": {
+          "exit": 0,
+          "output_exists": true,
+          "sha256": "29945e87b95293d2fd33737e633df2abddf93880c099b20fd837989862d2cfed",
+          "view": {
+            "dynamic_offset": 12144,
+            "dynamic_size": 144,
+            "needed_value_offset": 12148,
+            "pool_offset": 17060,
+            "pool_size": 15,
+            "name_index": 8,
+            "name_hex": "78782f626262",
+            "REL_va": 488,
+            "REL_file": 488,
+            "REL_row_hex": "0030000008000000",
+            "site_va": 12288,
+            "site_file": 12288,
+            "addend": 6381921,
+            "section_dynamic_link": 15,
+            "section_dynamic_size": 144,
+            "linked_pool_offset": 17060,
+            "linked_pool_size": 15
+          },
+          "native": 35
+        }
+      }
+    },
+    {
+      "case": "spare-alias",
+      "source": "/tmp/patchelf-needed-rel-independent-kldqjezb/spare-alias.source",
+      "source_sha256": "1c7b31c3a7225c4dc35287f3569275b3136cb11b96b5889c028bd386bcf8619d",
+      "source_native": 35,
+      "source_view": {
+        "dynamic_offset": 12136,
+        "dynamic_size": 152,
+        "needed_value_offset": 12148,
+        "pool_offset": 480,
+        "pool_size": 16,
+        "name_index": 9,
+        "name_hex": "78782f616161",
+        "REL_va": 496,
+        "REL_file": 496,
+        "REL_row_hex": "ec01000008000000",
+        "site_va": 492,
+        "site_file": 492,
+        "addend": 6381921,
+        "section_dynamic_link": 7,
+        "section_dynamic_size": 152,
+        "linked_pool_offset": 480,
+        "linked_pool_size": 16
+      },
+      "outputs": {
+        "lean41834d6": {
+          "exit": 0,
+          "output_exists": true,
+          "sha256": "5ca5633ef33cedd93c00feaae04e1d114951dc5bd3affc6bc0c66110b7a30565",
+          "view": {
+            "dynamic_offset": 12136,
+            "dynamic_size": 152,
+            "needed_value_offset": 12148,
+            "pool_offset": 480,
+            "pool_size": 16,
+            "name_index": 2,
+            "name_hex": "78782f626262",
+            "REL_va": 496,
+            "REL_file": 496,
+            "REL_row_hex": "ec01000008000000",
+            "site_va": 492,
+            "site_file": 492,
+            "addend": 6381921,
+            "section_dynamic_link": 7,
+            "section_dynamic_size": 152,
+            "linked_pool_offset": 480,
+            "linked_pool_size": 16
+          },
+          "native": 35
+        },
+        "lean71a": {
+          "exit": 0,
+          "output_exists": true,
+          "sha256": "5ca5633ef33cedd93c00feaae04e1d114951dc5bd3affc6bc0c66110b7a30565",
+          "view": {
+            "dynamic_offset": 12136,
+            "dynamic_size": 152,
+            "needed_value_offset": 12148,
+            "pool_offset": 480,
+            "pool_size": 16,
+            "name_index": 2,
+            "name_hex": "78782f626262",
+            "REL_va": 496,
+            "REL_file": 496,
+            "REL_row_hex": "ec01000008000000",
+            "site_va": 492,
+            "site_file": 492,
+            "addend": 6381921,
+            "section_dynamic_link": 7,
+            "section_dynamic_size": 152,
+            "linked_pool_offset": 480,
+            "linked_pool_size": 16
+          },
+          "native": 35
+        },
+        "upstream": {
+          "exit": 0,
+          "output_exists": true,
+          "sha256": "9004fd62ae833621a40660111f2ea9b7a3fcf9f5954038dfa6faf9c6f9181e39",
+          "view": {
+            "dynamic_offset": 12136,
+            "dynamic_size": 152,
+            "needed_value_offset": 12148,
+            "pool_offset": 17060,
+            "pool_size": 23,
+            "name_index": 16,
+            "name_hex": "78782f626262",
+            "REL_va": 496,
+            "REL_file": 496,
+            "REL_row_hex": "ec01000008000000",
+            "site_va": 492,
+            "site_file": 492,
+            "addend": 1515870810,
+            "section_dynamic_link": 15,
+            "section_dynamic_size": 152,
+            "linked_pool_offset": 17060,
+            "linked_pool_size": 23
+          },
+          "native": -11
+        }
+      }
+    }
+  ],
+  "constructive_comparator": {
+    "source_sha256": "f6738523623ca23125a569dd99e7dd0777642c5c7d96cb35911b9789288f2116",
+    "upstream_target_sha256": "3823daacacdda4c04508280ef295589586c76f5d18bf09cc14d53661b194a85f",
+    "target_sha256": "674442f5ae7c40f6848d37ef7b92d8587ef32c80357b9d54489b514f86d646ff",
+    "target_bytes": 17077,
+    "delta_from_upstream": [
+      484,
+      485,
+      486,
+      487
+    ],
+    "restored_source_bytes_hex": "61616100",
+    "source_view": {
+      "dynamic_offset": 12144,
+      "dynamic_size": 144,
+      "needed_value_offset": 12148,
+      "pool_offset": 480,
+      "pool_size": 8,
+      "name_index": 1,
+      "name_hex": "78782f616161",
+      "REL_va": 488,
+      "REL_file": 488,
+      "REL_row_hex": "e401000008000000",
+      "site_va": 484,
+      "site_file": 484,
+      "addend": 6381921,
+      "section_dynamic_link": 7,
+      "section_dynamic_size": 144,
+      "linked_pool_offset": 480,
+      "linked_pool_size": 8
+    },
+    "upstream_view": {
+      "dynamic_offset": 12144,
+      "dynamic_size": 144,
+      "needed_value_offset": 12148,
+      "pool_offset": 17060,
+      "pool_size": 15,
+      "name_index": 8,
+      "name_hex": "78782f626262",
+      "REL_va": 488,
+      "REL_file": 488,
+      "REL_row_hex": "e401000008000000",
+      "site_va": 484,
+      "site_file": 484,
+      "addend": 1515870810,
+      "section_dynamic_link": 15,
+      "section_dynamic_size": 144,
+      "linked_pool_offset": 17060,
+      "linked_pool_size": 15
+    },
+    "retained_view": {
+      "dynamic_offset": 12144,
+      "dynamic_size": 144,
+      "needed_value_offset": 12148,
+      "pool_offset": 17060,
+      "pool_size": 15,
+      "name_index": 8,
+      "name_hex": "78782f626262",
+      "REL_va": 488,
+      "REL_file": 488,
+      "REL_row_hex": "e401000008000000",
+      "site_va": 484,
+      "site_file": 484,
+      "addend": 6381921,
+      "section_dynamic_link": 15,
+      "section_dynamic_size": 144,
+      "linked_pool_offset": 17060,
+      "linked_pool_size": 15
+    },
+    "command": [
+      "/tmp/patchelf-production-suite-mo5suxcq/usr/bin/qemu-i386-static",
+      "-L",
+      "/tmp/patchelf-production-suite-mo5suxcq/cross-i386/prefix/usr/i686-linux-gnu",
+      "/tmp/patchelf-needed-rel-independent-kldqjezb/base-alias.pool-extension-retained"
+    ],
+    "native_exit": 35,
+    "provider_aliases_same_inode": true,
+    "scope": "Diagnostic constructive comparator from actual upstream pool-extension output, restoring only source-mapped live implicit-addend bytes. No new writer backend, semantic proof, ABI certification or production fix."
+  },
+  "pre71a": [
+    {
+      "case": "base-alias",
+      "argv_hex": [
+        "2f746d702f7061746368656c662d72656c6f636174696f6e2d616c69676e2d39646e4377666b752f7061746368656c662d37353432343630",
+        "2d2d7265706c6163652d6e6565646564",
+        "78782f616161",
+        "78782f626262",
+        "2d2d6f7574707574",
+        "2f746d702f7061746368656c662d6e65656465642d72656c2d696e646570656e64656e742d6b6c64716a657a622f626173652d616c6961732e6c65616e373534",
+        "2f746d702f7061746368656c662d6e65656465642d72656c2d696e646570656e64656e742d6b6c64716a657a622f626173652d616c6961732e736f75726365"
+      ],
+      "exit": 1,
+      "stdout_hex": "",
+      "stderr_hex": "7061746368656c663a206e6f20636f6d6d6f6e2073746f72656420696e64657820666f722072756e74696d6520616e642073656374696f6e206e616d65730a",
+      "output_exists": false
+    },
+    {
+      "case": "spare-alias",
+      "argv_hex": [
+        "2f746d702f7061746368656c662d72656c6f636174696f6e2d616c69676e2d39646e4377666b752f7061746368656c662d37353432343630",
+        "2d2d7265706c6163652d6e6565646564",
+        "78782f616161",
+        "78782f626262",
+        "2d2d6f7574707574",
+        "2f746d702f7061746368656c662d6e65656465642d72656c2d696e646570656e64656e742d6b6c64716a657a622f73706172652d616c6961732e6c65616e373534",
+        "2f746d702f7061746368656c662d6e65656465642d72656c2d696e646570656e64656e742d6b6c64716a657a622f73706172652d616c6961732e736f75726365"
+      ],
+      "exit": 0,
+      "stdout_hex": "",
+      "stderr_hex": "",
+      "output_exists": true,
+      "output_sha256": "5ca5633ef33cedd93c00feaae04e1d114951dc5bd3affc6bc0c66110b7a30565",
+      "native_exit": 35,
+      "native_command": [
+        "/tmp/patchelf-production-suite-mo5suxcq/usr/bin/qemu-i386-static",
+        "-L",
+        "/tmp/patchelf-production-suite-mo5suxcq/cross-i386/prefix/usr/i686-linux-gnu",
+        "/tmp/patchelf-needed-rel-independent-kldqjezb/spare-alias.lean754"
+      ],
+      "native_stderr_hex": ""
+    }
+  ],
+  "compound": {
+    "same_source_sha256": "1c7b31c3a7225c4dc35287f3569275b3136cb11b96b5889c028bd386bcf8619d",
+    "actual_results": [
+      {
+        "writer": "lean754",
+        "order": "needed-path",
+        "exit": 1,
+        "stderr": "patchelf: string-pool LOAD has writable or zero-fill extent\n",
+        "output_exists": false
+      },
+      {
+        "writer": "lean754",
+        "order": "path-needed",
+        "exit": 1,
+        "stderr": "patchelf: string-pool LOAD has writable or zero-fill extent\n",
+        "output_exists": false
+      },
+      {
+        "writer": "lean71a",
+        "order": "needed-path",
+        "exit": 1,
+        "stderr": "patchelf: string-pool LOAD has writable or zero-fill extent\n",
+        "output_exists": false
+      },
+      {
+        "writer": "lean71a",
+        "order": "path-needed",
+        "exit": 1,
+        "stderr": "patchelf: string-pool LOAD has writable or zero-fill extent\n",
+        "output_exists": false
+      },
+      {
+        "writer": "lean41834d6",
+        "order": "needed-path",
+        "exit": 1,
+        "stderr": "patchelf: string-pool LOAD has writable or zero-fill extent\n",
+        "output_exists": false
+      },
+      {
+        "writer": "lean41834d6",
+        "order": "path-needed",
+        "exit": 1,
+        "stderr": "patchelf: string-pool LOAD has writable or zero-fill extent\n",
+        "output_exists": false
+      }
+    ],
+    "meaning": "Both argvorders refused in754/71a/418 before output: string-pool LOAD has writable or zero-fill extent. This sourceprofileblock does not establish admitted compound preservation or canonical operation order."
+  },
+  "causal_control": "Base alias source f673\u2026 native35; upstream moves pool480/8\u219217060/15 and changes old site484..487 from61616100 to5a5a5a5a, nativeSIGSEGV. Same RELtable VA488,rowe401000008000000 and targetsite484. Disjoint source39ca\u2026 uses independent data site12288, same provider alias replacement, upstreamnative35. Restoring only those4 source bytes in actual upstream output674442\u2026 restoresnative35, with requested newname and all other output bytes unchanged.",
+  "upstream": {
+    "commit": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "src_patchelf_cc_sha256": "295861910f6e306d245558dd6a2da91418746b2e7e9e77debfc0df6ab054f9b4",
+    "source_snapshot_matches_git_show": true,
+    "replacement_source": "src/patchelf.cc:2000-2057",
+    "overwrite_source": "src/patchelf.cc:716-724",
+    "description": "replaceNeeded appends replacement names into replaced .dynstr; rewriteSections explicitly fills the old nonNOBITS section with Z before writing its replacement. This concrete old pool also stores a live implicit addend.",
+    "official_git_transport": {
+      "argv": [
+        "git",
+        "ls-remote",
+        "https://github.com/NixOS/patchelf.git",
+        "refs/heads/master"
+      ],
+      "exit": 0,
+      "stdout": "2b4b49d36b62690860414dd127f567be4f1f3208\trefs/heads/master\n",
+      "stderr": "",
+      "stable_reference": "2b4b49d36b62690860414dd127f567be4f1f3208",
+      "source_sha256": "295861910f6e306d245558dd6a2da91418746b2e7e9e77debfc0df6ab054f9b4"
+    }
+  },
+  "observer_limit": "NeededReplacement.Request.check checks elected dependency and version names; this control concerns additional retained loaded relocation behavior. Tested Lean stored rewrite happens to preserve it; no general replacement-retention theorem or fix is claimed. Allocating ELF32 cases refuse in both Lean versions rather than emit bad bytes.",
+  "source_only_safe_realization_limit": "Four-byte retention is a diagnostic realization using actual upstream pool-extension output, not an added producer/backend or a proved useful operation.",
+  "evidence_incident": {
+    "incident": "The compound helper reused the preliminary commands.json filename and overwrote the initial command list.",
+    "scope": "Original results.json plus per-command original stdout/stderr logs and all source/target files remain intact. Compound list preserved separately. No immutable/final manifest existed yet. Initial command metadata is reconstructed separately from exact source argv, preserved raw logs and original results; not claimed original serialized bytes.",
+    "response": "Subsequent controls use unique receipt names; package preserves this incident and original log bytes."
+  },
+  "evidence": {
+    "commands.json": "2b09a5a50b05a87e652fd42042cc93e09a56ce9f91c5abb0c07389fe4d68cea2",
+    "commands-compound-preserved.json": "2b09a5a50b05a87e652fd42042cc93e09a56ce9f91c5abb0c07389fe4d68cea2",
+    "constructive-control.py": "4ddffad8eafaff8bfaeb27b6c7569306869dc39176337a2a2f76b5f8e4809c44",
+    "tool-pins.json": "0ef766bb155251e1df8a98dde428e37937955ea42f3693d627baab9531970e72",
+    "official-upstream-transport.json": "467542223307897170126b1911caae361d1f1606b7f3085342da5e80f17e3241",
+    "section-rel-binding.json": "10d508b6a38fce9b1a1a34162409c5f6dca7c7bf1c36ce82f6dde682c19ea063",
+    "results.json": "c8c346d83a9ed4ff3569425ca61694cae40c758a68442dc384525f95c2e822f6",
+    "constructive-control.json": "c10e4bafe57c927536c3515d0ca0abf21622598ba731a6605113be24be2917a8",
+    "pre71a-single-results.json": "0df111d808a4c1f21599c9e46d088a2b23c19cc3ade570e8ffd9e6a5dbe05877",
+    "probe.py": "81f986e7faa912dbed118bf58d7fd70f68f28c7dfe96dbc6219154ff48044e34",
+    "native-loader-traces.json": "ebe0b312d6cb2606b80164ae2965a9a1f73570e8ff40869bb2776dfa280bffdf",
+    "compound-results.json": "b520c5a16649e617e1709ff0d1064ece1ace6dd0710fcd6b621834a447abca4e",
+    "compound.py": "4c43fb7bd69fef58c1aa18ef1cb536f12ea98b280d4f4e710641896402c62c52",
+    "commands-initial-reconstructed.json": "ce7a2c2e74eb5afc230f20b8476fc875d672a35f7e3ee20bcd7d4b7f6ff0f15d",
+    "readelf-receipts.json": "b9a36bd9ab45e9ff5c164257248b8ccfd4d591fbfe7d9c1dd305228aca687be5",
+    "tool-pins-with754.json": "49bd0a0a9b22f54d2343f22668ae3c5df92efa8ad8242768abf452239e55b990",
+    "command-metadata-incident.json": "dacb91e41a08dff45e50faf0a5c03269621041d43a3f5ce8192e21f6ebfd3f3a"
+  }
+}
