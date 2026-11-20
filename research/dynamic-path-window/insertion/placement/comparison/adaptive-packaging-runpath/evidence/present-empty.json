@@ -1,0 +1,44 @@
+{
+  "input_sha256": "ca9b2074f072bb9e2bbeef6077e4a880c213b0fa4e1a16bcfaae943d1f420a53",
+  "request_utf8_hex": "",
+  "expected": "accept",
+  "runs": [
+    {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-adaptive-clean-reconstruction/source/AdaptivePackagingMain.lean",
+        "/tmp/patchelf-adaptive-empty-control/source",
+        "",
+        "/tmp/patchelf-adaptive-empty-control/middle",
+        "/tmp/patchelf-adaptive-empty-control/removed"
+      ],
+      "exit": 0,
+      "stdout": "stored/fixed-tail\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-adaptive-clean-reconstruction/source/PackagingObservationMain.lean",
+        "compare",
+        "/tmp/patchelf-adaptive-empty-control/source",
+        "/tmp/patchelf-adaptive-empty-control/middle",
+        "/tmp/patchelf-adaptive-empty-control/removed",
+        ""
+      ],
+      "exit": 0,
+      "stdout": "actual requested/restored names, role rows, ABI-name queries, GNU requirements and eager indices agree\n",
+      "stderr": ""
+    }
+  ],
+  "outputs": {
+    "middle": "b06f7b68c00f5a95ecac7713c5ab0c0fc353264688be991015441f929254999e",
+    "removed": "ca9b2074f072bb9e2bbeef6077e4a880c213b0fa4e1a16bcfaae943d1f420a53"
+  }
+}
