@@ -57,7 +57,7 @@ with tempfile.TemporaryDirectory(prefix='elf-linked-projection-') as tmp:
     for name in ['CacheModeUseful','CacheModeWitness']:
         run('leanchecker',name)
     if args.cases:
-        fixtures = json.loads((packet/'fixture-inputs/inputs.json').read_bytes())
+        fixtures = json.loads((here/'fixture-pins.json').read_bytes())
         for case in json.loads((published/'public-cases.json').read_bytes()):
             key=case['case']; meta=fixtures[key]
             for field in ['request','cached']:
