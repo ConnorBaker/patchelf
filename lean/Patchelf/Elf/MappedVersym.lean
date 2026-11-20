@@ -97,8 +97,22 @@ def gnuExportCount (f : Format) (read : Nat → Nat → Except String ByteArray)
 def sysvExportCount (f : Format) (read : Nat → Nat → Except String ByteArray)
     (addr buckets limit : Nat) := Prod.fst <$> sysvLookup f read addr buckets limit
 
+/-- Ordered lookup, symbol identity and version binding are distinct observations.
+    An unversioned shared object still exports named symbols through its hash. -/
+structure Role where
+  lookup : Lookup
+  symbols : ByteArray
+  names : Array (Option ByteArray)
+  objects : Array (Span × ByteArray)
+  version : Option (Span × ByteArray)
+
+def Role.table? (r : Role) : Option Table :=
+  r.version.map fun (word, indices) => ⟨word, r.symbols, r.names, indices⟩
+
+def Role.exports (r : Role) := (r.lookup, r.symbols, r.names, r.objects)
+
 def observeRows (v : View) (bs : ByteArray) (layers : List LoadPages) (dyn : Nat)
-    (rows : Array (Nat × Nat)) (poolBytes : ByteArray) : Except String (Lookup × Option Table) := do
+    (rows : Array (Nat × Nat)) (poolBytes : ByteArray) : Except String Role := do
   let tag := 0x6ffffff0
   let select := fun (k : Nat) => do
     let j ← uniqueIndex rows (·.1 == k) "versioned symbol table coordinate"
@@ -118,37 +132,53 @@ def observeRows (v : View) (bs : ByteArray) (layers : List LoadPages) (dyn : Nat
     declared := f.read header 4 4
     unless hasGNU do exports ← sysvLookup f read addr (f.read header 0 4) limit
   if hasGNU then exports ← gnuLookup f read (← select 0x6ffffef5) limit
-  unless hasVersions do return (exports.2, none)
-  let ix ← uniqueIndex rows (·.1 == tag) "DT_VERSYM"
+  let demands ← v.observeRelocationRows bs (some layers) rows fun fmt _ t _ => demandedCount fmt t
+  let mut count := demands.foldl max exports.1
+  if !hasVersions && count == 0 then return ⟨exports.2, .empty, #[], #[], none⟩
   let syms ← select 6
   let stride ← select 11
   need (stride == f.symbol.size) "invalid runtime symbol stride"
-  let demands ← v.observeRelocationRows bs (some layers) rows fun fmt _ t _ => demandedCount fmt t
-  let mut count := demands.foldl max (max declared exports.1)
-  let associated := v.sections.zipIdx.filter fun (s,_) => s.kind == 11 && s.addr == syms
-  need (hasSysV || hasGNU || !associated.isEmpty) "no declared symbol count for VERSYM"
-  for (sym,si) in associated do
-    need (sym.file.within bs.size && sym.file.len%stride == 0 &&
-      f.field bs f.sectionTable (v.shBase si) .entrySize == stride) "invalid declared symbol extent"
-    count := max count (sym.file.len/stride)
+  if hasVersions then
+    count := max count declared
+    let associated := v.sections.zipIdx.filter fun (s,_) => s.kind == 11 && s.addr == syms
+    need (hasSysV || hasGNU || !associated.isEmpty) "no declared symbol count for VERSYM"
+    for (sym,si) in associated do
+      need (sym.file.within bs.size && sym.file.len%stride == 0 &&
+        f.field bs f.sectionTable (v.shBase si) .entrySize == stride) "invalid declared symbol extent"
+      count := max count (sym.file.len/stride)
   need (count*stride ≤ bs.size) "invalid versioned symbol count"
   let data ← read syms (count*stride)
   let pool := StringTable.mk poolBytes
-  let names ← (Array.range count).mapM fun i => do
-    let off := f.field data f.symbol (i*stride) .name
-    if off == 0 then return none
-    let some name := pool.lookup off | throw "invalid versioned dynamic symbol name"
-    return some name
+  let mut names := #[]
+  let mut objects := #[]
+  let mut visited : Std.HashMap (Nat × Nat) Unit := {}
+  let mut budget := bs.size
+  for i in [:count] do
+    let field := f.field data f.symbol (i*stride)
+    let off := field .name
+    let some name := pool.lookup off | throw "invalid dynamic symbol name"
+    names := names.push (if off == 0 && name.isEmpty then none else some name)
+    let size := field .fileSize
+    if field .info % 16 == 1 && field .link != 0 && size != 0 then
+      let va := field .value
+      need (field .link < 0xff00 && va+size ≤ 2^32) "unsupported mapped dynamic object extent"
+      unless visited.contains (va,size) do
+        need (size ≤ budget) "mapped dynamic object reads exceed file-size budget"
+        objects := objects.push (⟨va,size⟩, ← read va size)
+        visited := visited.insert (va,size) ()
+        budget := budget-size
+  unless hasVersions do return ⟨exports.2, data, names, objects, none⟩
+  let ix ← uniqueIndex rows (·.1 == tag) "DT_VERSYM"
   let ptr := f.dynamic.locate .value (dyn + ix*f.dynamic.size)
   let word ← v.runtimeOrigin (some layers) bs ptr.pos ptr.len
   let addr ← select tag
   need (addr%2 == 0) "unaligned runtime VERSYM"
-  return (exports.2, some ⟨word,data,names,← read addr (count*2)⟩)
+  return ⟨exports.2, data, names, objects, some (word, ← read addr (count*2))⟩
 
 def atRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) := do
   let (dyn,rows) ← v.mappedDynamic bs layers origin
   let (_,pool) ← v.mappedPool bs layers rows
-  Prod.snd <$> observeRows v bs layers dyn rows pool
+  Role.table? <$> observeRows v bs layers dyn rows pool
 
 /-- Extra placement in a read-only page excludes loader-patched dynamic entries,
     reserved GOT words and the sites of the supported i386 relocation forms.

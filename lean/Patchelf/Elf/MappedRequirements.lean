@@ -60,7 +60,7 @@ structure Role where
   pool : Nat × ByteArray
   strings : Array (Nat × ByteArray)
   requirements : List Entry
-  symbols : MappedVersym.Lookup × Option MappedVersym.Table
+  symbols : MappedVersym.Role
   definitions : List MappedDefinitions.Entry
 
 def readRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) : Except String Role := do
@@ -88,8 +88,8 @@ def Source.dependencies (s : Source) :=
 def Source.meaning (s : Source) (pairs : List Names) :=
   (s.names.map (Array.map fun (tag,name) => (tag,if tag == 1 then StoredNeeded.rename pairs name else name)),
    MappedRequirements.meaning (s.roles.map (·.requirements)) pairs,
-   MappedDefinitions.meaning (s.roles.map (·.definitions)), s.roles.map (·.symbols.1),
-   s.roles.map fun r => r.symbols.2.map (VersionReference.meaning s.view.format
+   MappedDefinitions.meaning (s.roles.map (·.definitions)), s.roles.map (·.symbols.exports),
+   s.roles.map fun r => r.symbols.table?.map (VersionReference.bindings s.view.format
      (r.requirements.map fun e => (e.provider,e.requirement.2)) pairs (!(r.dynamic.2.any (·.1 == 0x6ffffffc)))))
 
 def checkElected (source : Option Source) (dst : ByteArray) (pairs : List Names) : Except String Unit := do
@@ -151,6 +151,6 @@ def repair (src dst : ByteArray) (source : Source) (pairs : List Names) : Except
     else separateChains v dst layers origins before pairs
   let result ← MappedDefinitions.repair (source.roles.map (·.definitions)) result
   if (checkElected (some source) result pairs).isOk then return result
-  MappedVersym.restore (source.roles.map (·.symbols.2)) result
+  MappedVersym.restore (source.roles.map (·.symbols.table?)) result
 
 end Patchelf.Elf.MappedRequirements

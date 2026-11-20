@@ -93,9 +93,10 @@ def spellingMaterials (src old text : ByteArray) (source : MappedRequirements.So
       let page := loadPages 4096 p
       protectedFiles := ⟨page.fileBase,page.fileVA.len⟩ :: protectedFiles
   let definitions ← if v.sections.any (·.kind == 0x6ffffffd) then
-    some <$> v.definitionArea src
+    some <$> v.linkedDefinitionArea src
   else pure none
   let mut reads ← declaredObjects v src
+  let mut objects : List Span := []
   if let some area := definitions then
     let observed ← area.denote v.format src
     reads := area.table :: reads
@@ -104,11 +105,20 @@ def spellingMaterials (src old text : ByteArray) (source : MappedRequirements.So
   for role in source.roles do
     let active := role.dynamic.2
     let (addr,pool) := role.pool
-    need (active.any (·.1 == 0x6ffffff0)) "dependency spelling requires versioned symbol observations"
+    let live := role.symbols
+    objects := live.objects.toList.map Prod.fst ++ objects
+    if !live.symbols.isEmpty then
+      let sym ← versionDefinitionTagValue active 6
+      reads := (← v.runtimeOrigin (some layers) src sym live.symbols.size) :: reads
+      for i in [:live.names.size] do
+        let off := v.format.field live.symbols v.format.symbol (i*v.format.symbol.size) .name
+        let len := (live.names[i]?.join.map ByteArray.size).getD 0 + 1
+        reads := (← v.runtimeOrigin (some layers) src (addr+off) len) :: reads
     need (active.all fun (t,_) => [1,2,3,4,5,6,7,8,9,10,11,14,15,17,18,19,20,21,23,24,29,30,35,36,37,
       0x6ffffef5,0x6ffffff0,0x6ffffff9,0x6ffffffa,0x6ffffffb,0x6ffffffe,0x6fffffff].contains t || (verdefTag t && definitions.isSome))
       "unsupported role in dependency spelling"
-    if let some area := definitions then
+    if active.any (fun (t,_) => verdefTag t) then
+      let some area := definitions | throw "missing linked version definitions"
       let ptr ← versionDefinitionTagValue active 0x6ffffffc
       need ((← versionDefinitionTagValue active 0x6ffffffd) == area.count &&
         (← v.runtimeOrigin (some layers) src ptr area.table.len) == area.table &&
@@ -130,6 +140,11 @@ def spellingMaterials (src old text : ByteArray) (source : MappedRequirements.So
         need (span.pos ≥ layer.fileBase &&
           reserved.all (fun r => !(Span.mk (layer.fileVA.pos+span.pos-layer.fileBase) span.len).overlaps r))
           "dependency spelling aliases reserved runtime storage"
+        for j in [:span.len] do
+          let off := span.pos+j
+          let va := layer.fileVA.pos+off-layer.fileBase
+          if objects.any (fun r => r.pos ≤ va && va < r.pos+r.len) then
+            if (← initialOffset layers src.size va) == some off then reads := ⟨off,1⟩ :: reads
   return (writes,reads)
 
 /-- Interpret each original dependency before solving for shared physical index words. -/
