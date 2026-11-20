@@ -1,0 +1,854 @@
+{
+  "primaryDigests": [
+    [
+      "runtime-live",
+      "same",
+      "/independent/sufficiently/long/lookup/path",
+      "3f8391d819a616e112d405b9f331e3002ddf5aaec4ab3f88e577b7fcf68f27c0",
+      0,
+      "3f8391d819a616e112d405b9f331e3002ddf5aaec4ab3f88e577b7fcf68f27c0"
+    ],
+    [
+      "runtime-live",
+      "stored",
+      "libactual-observed-version.so.1",
+      "3f8391d819a616e112d405b9f331e3002ddf5aaec4ab3f88e577b7fcf68f27c0",
+      0,
+      "cffdaf239a967374787991e194146b937d4c0ae76c58f23bc99bb7d5b30859ed"
+    ],
+    [
+      "runtime-live",
+      "fresh",
+      "/new",
+      "3f8391d819a616e112d405b9f331e3002ddf5aaec4ab3f88e577b7fcf68f27c0",
+      0,
+      "4082317490236481b51d8d32d415a064e03c9bf4cd6a0c63e70767acd40d234f"
+    ],
+    [
+      "runtime-live",
+      "add",
+      "/new",
+      "3f8391d819a616e112d405b9f331e3002ddf5aaec4ab3f88e577b7fcf68f27c0",
+      0,
+      "a3a8b3bd6bf02898c4f6e6ca22628936a8a33122e8dfb141b032cf137111a13d"
+    ],
+    [
+      "runtime-live",
+      "force-same",
+      "/independent/sufficiently/long/lookup/path",
+      "3f8391d819a616e112d405b9f331e3002ddf5aaec4ab3f88e577b7fcf68f27c0",
+      0,
+      "aee36ead487a60a879c2aaa71ea315c3028f5c081a86740b91727c60693cb7f4"
+    ],
+    [
+      "runtime-live",
+      "force-fresh",
+      "/new",
+      "3f8391d819a616e112d405b9f331e3002ddf5aaec4ab3f88e577b7fcf68f27c0",
+      0,
+      "b445ef033e89ae9e733080ec41400afc1dcebf77a8eae57d09d9148fd590fd2a"
+    ],
+    [
+      "page-shadow",
+      "same",
+      "/independent/sufficiently/long/lookup/path",
+      "74b3ab6111d0bee2c0601422a41bc5a551d4aaf0a8a34a203c860cb6ea72494a",
+      0,
+      "74b3ab6111d0bee2c0601422a41bc5a551d4aaf0a8a34a203c860cb6ea72494a"
+    ],
+    [
+      "page-shadow",
+      "stored",
+      "libactual-observed-version.so.1",
+      "74b3ab6111d0bee2c0601422a41bc5a551d4aaf0a8a34a203c860cb6ea72494a",
+      0,
+      "619927e074ce0db5ddf915a8df83661014abe22b9641a669e9f1d3a619dedbff"
+    ],
+    [
+      "page-shadow",
+      "fresh",
+      "/new",
+      "74b3ab6111d0bee2c0601422a41bc5a551d4aaf0a8a34a203c860cb6ea72494a",
+      0,
+      "d89ca9669899eb46345d8be078020688fc0978f55de83229b2e5266134a7222d"
+    ],
+    [
+      "page-shadow",
+      "add",
+      "/new",
+      "74b3ab6111d0bee2c0601422a41bc5a551d4aaf0a8a34a203c860cb6ea72494a",
+      0,
+      "34f53bfa1e43288ce21d88c05e833c1a7aae899eb32ec3c26183f2f07b61d7b1"
+    ],
+    [
+      "page-shadow",
+      "force-same",
+      "/independent/sufficiently/long/lookup/path",
+      "74b3ab6111d0bee2c0601422a41bc5a551d4aaf0a8a34a203c860cb6ea72494a",
+      0,
+      "9bb66d7c2598aca399dfc7f0b1df0c4604304f87603c6f953be738872e7d0e7e"
+    ],
+    [
+      "page-shadow",
+      "force-fresh",
+      "/new",
+      "74b3ab6111d0bee2c0601422a41bc5a551d4aaf0a8a34a203c860cb6ea72494a",
+      0,
+      "5ebb30908b00d2b601ce7eb5419cdffdaf503f72c97365d01b650b57717c52ff"
+    ],
+    [
+      "aligned-shadow",
+      "same",
+      "/independent/sufficiently/long/lookup/path",
+      "c03c43792196922755335eee2391e9e01f680f3e6f7ea2b3d0611f2031bd5faa",
+      0,
+      "c03c43792196922755335eee2391e9e01f680f3e6f7ea2b3d0611f2031bd5faa"
+    ],
+    [
+      "aligned-shadow",
+      "stored",
+      "libactual-observed-version.so.1",
+      "c03c43792196922755335eee2391e9e01f680f3e6f7ea2b3d0611f2031bd5faa",
+      0,
+      "44dec1f10b021b9dcd32f1b6afc8526ed55fb670a490ccbeaaaf5e0072e0825d"
+    ],
+    [
+      "aligned-shadow",
+      "fresh",
+      "/new",
+      "c03c43792196922755335eee2391e9e01f680f3e6f7ea2b3d0611f2031bd5faa",
+      0,
+      "a3a361dbb54c7df24a3f0b1497d3e3cedc1d4307a8d1b308f82a9c992a3b6ac8"
+    ],
+    [
+      "aligned-shadow",
+      "add",
+      "/new",
+      "c03c43792196922755335eee2391e9e01f680f3e6f7ea2b3d0611f2031bd5faa",
+      0,
+      "1284b5e22e9709cb5f4a964012ea98bf4b794c2b651a2d23179095f94ff0e957"
+    ],
+    [
+      "aligned-shadow",
+      "force-same",
+      "/independent/sufficiently/long/lookup/path",
+      "c03c43792196922755335eee2391e9e01f680f3e6f7ea2b3d0611f2031bd5faa",
+      0,
+      "90e5ba3a1230fae60160cf8c5bfb09644b8cbc22f46d70707e90a5a741a1eeda"
+    ],
+    [
+      "aligned-shadow",
+      "force-fresh",
+      "/new",
+      "c03c43792196922755335eee2391e9e01f680f3e6f7ea2b3d0611f2031bd5faa",
+      0,
+      "701ead62448587a24410eb5c8d931d95d9f939e22b0560f14f9cf024dd5deb56"
+    ],
+    [
+      "disjoint",
+      "same",
+      "/independent/sufficiently/long/lookup/path",
+      "396ea601bbc169a5793c37afbcece9d58359137f9d6a3702a5489cc8ec6351f8",
+      0,
+      "396ea601bbc169a5793c37afbcece9d58359137f9d6a3702a5489cc8ec6351f8"
+    ],
+    [
+      "disjoint",
+      "stored",
+      "libactual-observed-version.so.1",
+      "396ea601bbc169a5793c37afbcece9d58359137f9d6a3702a5489cc8ec6351f8",
+      0,
+      "4b8c24a38c382143668904ef195f1649f752d6e696a5a3d639f652863f3494f8"
+    ],
+    [
+      "disjoint",
+      "fresh",
+      "/new",
+      "396ea601bbc169a5793c37afbcece9d58359137f9d6a3702a5489cc8ec6351f8",
+      0,
+      "8ca399ec7abf48be1ba27988f9069da138d313ad14f1ac25068f6945ce70fca2"
+    ],
+    [
+      "disjoint",
+      "add",
+      "/new",
+      "396ea601bbc169a5793c37afbcece9d58359137f9d6a3702a5489cc8ec6351f8",
+      0,
+      "971d8ac31e78d40a5d8def8f12d362838ab656554631892e9a46d15b5e4a0245"
+    ],
+    [
+      "disjoint",
+      "force-same",
+      "/independent/sufficiently/long/lookup/path",
+      "396ea601bbc169a5793c37afbcece9d58359137f9d6a3702a5489cc8ec6351f8",
+      0,
+      "a9c9cac76ad2a9e961cb25aa1706d8d4fb400702e123d769b960bb039c02be78"
+    ],
+    [
+      "disjoint",
+      "force-fresh",
+      "/new",
+      "396ea601bbc169a5793c37afbcece9d58359137f9d6a3702a5489cc8ec6351f8",
+      0,
+      "f25565ddb7ff537cc5a62a238627aac6af2ada6be1c24f00984d705a7be130ef"
+    ],
+    [
+      "page-same",
+      "same",
+      "/independent/sufficiently/long/lookup/path",
+      "e6dffe05b9d562716d8c5ddbbec1e21a8632312ac4a933a830b57e141f64ea25",
+      0,
+      "e6dffe05b9d562716d8c5ddbbec1e21a8632312ac4a933a830b57e141f64ea25"
+    ],
+    [
+      "page-same",
+      "stored",
+      "libactual-observed-version.so.1",
+      "e6dffe05b9d562716d8c5ddbbec1e21a8632312ac4a933a830b57e141f64ea25",
+      0,
+      "7203bdde2e64421773c04d20975f0f6be7bc106287e7ce4778a6c6f1d4b0d692"
+    ],
+    [
+      "page-same",
+      "fresh",
+      "/new",
+      "e6dffe05b9d562716d8c5ddbbec1e21a8632312ac4a933a830b57e141f64ea25",
+      0,
+      "e0980cba3d5e9d4cd962524e996d6e2a1b6755e85b761f15ea1436b1765061d2"
+    ],
+    [
+      "page-same",
+      "add",
+      "/new",
+      "e6dffe05b9d562716d8c5ddbbec1e21a8632312ac4a933a830b57e141f64ea25",
+      1,
+      null
+    ],
+    [
+      "page-same",
+      "force-same",
+      "/independent/sufficiently/long/lookup/path",
+      "e6dffe05b9d562716d8c5ddbbec1e21a8632312ac4a933a830b57e141f64ea25",
+      1,
+      null
+    ],
+    [
+      "page-same",
+      "force-fresh",
+      "/new",
+      "e6dffe05b9d562716d8c5ddbbec1e21a8632312ac4a933a830b57e141f64ea25",
+      1,
+      null
+    ],
+    [
+      "same-spelling",
+      "same",
+      "/independent/sufficiently/long/lookup/path",
+      "29e0b8797ceb1dfdfed87c889dc244347e9dcfb6c629dc10b7a5f10108211231",
+      0,
+      "29e0b8797ceb1dfdfed87c889dc244347e9dcfb6c629dc10b7a5f10108211231"
+    ],
+    [
+      "same-spelling",
+      "stored",
+      "libactual-observed-version.so.1",
+      "29e0b8797ceb1dfdfed87c889dc244347e9dcfb6c629dc10b7a5f10108211231",
+      0,
+      "e1633092e01294554d6dfcc47b03de869d822cf56985124d391fa08f1ed935c5"
+    ],
+    [
+      "same-spelling",
+      "fresh",
+      "/new",
+      "29e0b8797ceb1dfdfed87c889dc244347e9dcfb6c629dc10b7a5f10108211231",
+      0,
+      "d8edac78af6f9996a206d0ed8cf556f271d74d6b4094a87a6eab1da4d21ef9ab"
+    ],
+    [
+      "same-spelling",
+      "add",
+      "/new",
+      "29e0b8797ceb1dfdfed87c889dc244347e9dcfb6c629dc10b7a5f10108211231",
+      0,
+      "22f65331c81e5402dda74ab72c696c118fd03d85cb16cd7a41d609961b88ccf8"
+    ],
+    [
+      "same-spelling",
+      "force-same",
+      "/independent/sufficiently/long/lookup/path",
+      "29e0b8797ceb1dfdfed87c889dc244347e9dcfb6c629dc10b7a5f10108211231",
+      0,
+      "dd4d8f8d8169244fd9012a0646f8d9aa43e0669d2dcbfc1439f9f18fd0a2d56c"
+    ],
+    [
+      "same-spelling",
+      "force-fresh",
+      "/new",
+      "29e0b8797ceb1dfdfed87c889dc244347e9dcfb6c629dc10b7a5f10108211231",
+      0,
+      "3e33c89e7ceb6802cc030b42154de299a5359ab9ce2e5cbbba9c1cfa603c9072"
+    ],
+    [
+      "same-empty",
+      "same",
+      "/independent/sufficiently/long/lookup/path",
+      "b65ef51893b5d7aece6fb0a9eab00a1b6ae093353f9de57b9feaf2716903a896",
+      0,
+      "b65ef51893b5d7aece6fb0a9eab00a1b6ae093353f9de57b9feaf2716903a896"
+    ],
+    [
+      "same-empty",
+      "stored",
+      "libactual-observed-version.so.1",
+      "b65ef51893b5d7aece6fb0a9eab00a1b6ae093353f9de57b9feaf2716903a896",
+      0,
+      "64c50016c0d4a2ae2dc78fa4c9ff9e15db5e30849a39abeda460d23cf6c4556f"
+    ],
+    [
+      "same-empty",
+      "fresh",
+      "/new",
+      "b65ef51893b5d7aece6fb0a9eab00a1b6ae093353f9de57b9feaf2716903a896",
+      0,
+      "e2560c2b5a649a31810cbc719ab445c7767c3ea3b891a3d04c6c4d596ecf8fb0"
+    ],
+    [
+      "same-empty",
+      "add",
+      "/new",
+      "b65ef51893b5d7aece6fb0a9eab00a1b6ae093353f9de57b9feaf2716903a896",
+      0,
+      "0637122483aaf1cb00af7133b9d068f923caca7ed4f3058511a239e00c10bc68"
+    ],
+    [
+      "same-empty",
+      "force-same",
+      "/independent/sufficiently/long/lookup/path",
+      "b65ef51893b5d7aece6fb0a9eab00a1b6ae093353f9de57b9feaf2716903a896",
+      0,
+      "184dce78d66f781f3d6c09bc5c0fb07a96d52a87b712fc53b08b674d2a5b3d9c"
+    ],
+    [
+      "same-empty",
+      "force-fresh",
+      "/new",
+      "b65ef51893b5d7aece6fb0a9eab00a1b6ae093353f9de57b9feaf2716903a896",
+      0,
+      "fbe3218a56f7db2bd346e4edab3bf927705b239f5f1a06caef5d493cbe53e3c6"
+    ],
+    [
+      "owners",
+      "same",
+      "/independent/sufficiently/long/lookup/path",
+      "baeee3f49737421b69e2605479ac9bd9dd978b888ff8458ec084a56db7e1d655",
+      0,
+      "cd7fee03b37665562d638a886279398218ffe448b5206901ebe3a93fcda68d91"
+    ],
+    [
+      "owners",
+      "stored",
+      "libactual-observed-version.so.1",
+      "baeee3f49737421b69e2605479ac9bd9dd978b888ff8458ec084a56db7e1d655",
+      0,
+      "fa5058af2b58b72fa69aa6168f6dad542aef3e4d64e601a0a0d10283f6fa791d"
+    ],
+    [
+      "owners",
+      "fresh",
+      "/new",
+      "baeee3f49737421b69e2605479ac9bd9dd978b888ff8458ec084a56db7e1d655",
+      0,
+      "458708e097641ab1ce20f723291391ad909dd07b6c818bb04beea613221636a1"
+    ]
+  ],
+  "reverseDigests": [
+    [
+      "806e433a549f2174cfd6b6bd964699c06f0d14715a173d0eb7d291b3d666d397",
+      "ef228537e13cf90b8cee9512e44c506c4a0a80d78bdbf4f701eafb3cc51ebde6"
+    ],
+    [
+      "806e433a549f2174cfd6b6bd964699c06f0d14715a173d0eb7d291b3d666d397",
+      "ea71b17497916ec575518b36cf80c2a460f1507d28e3a355160d454323ccd585"
+    ]
+  ],
+  "mappedDigests": [
+    [
+      "lean878",
+      "p0m0.so",
+      "remove",
+      "1a5eb4ac28acefca455befaee6c12c7c0e6ac0b0e464b5803ec34ad0f6286d61",
+      "1a5eb4ac28acefca455befaee6c12c7c0e6ac0b0e464b5803ec34ad0f6286d61"
+    ],
+    [
+      "lean878",
+      "p0m0.so",
+      "set",
+      "1a5eb4ac28acefca455befaee6c12c7c0e6ac0b0e464b5803ec34ad0f6286d61",
+      "a2a9ae2b1aff23c7522582999837e212987c28172158525fd77de0e09cad8153"
+    ],
+    [
+      "lean878",
+      "p0m1.so",
+      "remove",
+      "6b498fa1c4d275cbf158db3c4d70556b29c90184b0f1b6fcea6dce300ecf8756",
+      "6b498fa1c4d275cbf158db3c4d70556b29c90184b0f1b6fcea6dce300ecf8756"
+    ],
+    [
+      "lean878",
+      "p0m1.so",
+      "set",
+      "6b498fa1c4d275cbf158db3c4d70556b29c90184b0f1b6fcea6dce300ecf8756",
+      "5d6d72a7271d312abde603084848374efe287cbb05a73514b74c8397a2007775"
+    ],
+    [
+      "lean878",
+      "p1m0.so",
+      "remove",
+      "9ddf300795a2abf0b8c55cfe423de6e7aa141f3397b0b0cf9366347096ae4781",
+      "1a5eb4ac28acefca455befaee6c12c7c0e6ac0b0e464b5803ec34ad0f6286d61"
+    ],
+    [
+      "lean878",
+      "p1m0.so",
+      "set",
+      "9ddf300795a2abf0b8c55cfe423de6e7aa141f3397b0b0cf9366347096ae4781",
+      "dac619abc53a2c2cc44a79fef5ac75223fc434d60ca43c7407521d2f6714e0dc"
+    ],
+    [
+      "lean878",
+      "p1m1.so",
+      "remove",
+      "9e090fe33b102e3543023ce005f9e7b97921c9b57bf5be9d6085ed862196dc64",
+      "6b498fa1c4d275cbf158db3c4d70556b29c90184b0f1b6fcea6dce300ecf8756"
+    ],
+    [
+      "lean878",
+      "p1m1.so",
+      "set",
+      "9e090fe33b102e3543023ce005f9e7b97921c9b57bf5be9d6085ed862196dc64",
+      "ef573c762b05de0407bd3d0ea8b3b961ed4ed3e21a79caef62607fcbebda9c01"
+    ],
+    [
+      "upstream",
+      "p0m0.so",
+      "remove",
+      "1a5eb4ac28acefca455befaee6c12c7c0e6ac0b0e464b5803ec34ad0f6286d61",
+      "1a5eb4ac28acefca455befaee6c12c7c0e6ac0b0e464b5803ec34ad0f6286d61"
+    ],
+    [
+      "upstream",
+      "p0m0.so",
+      "set",
+      "1a5eb4ac28acefca455befaee6c12c7c0e6ac0b0e464b5803ec34ad0f6286d61",
+      "9c5c530d385089c11957ea7ae405dca9ccec8a8dac7f096c14ad058f65b5d426"
+    ],
+    [
+      "upstream",
+      "p0m1.so",
+      "remove",
+      "6b498fa1c4d275cbf158db3c4d70556b29c90184b0f1b6fcea6dce300ecf8756",
+      "6b498fa1c4d275cbf158db3c4d70556b29c90184b0f1b6fcea6dce300ecf8756"
+    ],
+    [
+      "upstream",
+      "p0m1.so",
+      "set",
+      "6b498fa1c4d275cbf158db3c4d70556b29c90184b0f1b6fcea6dce300ecf8756",
+      "3dfa345789a629f68c03c89a059b62a36c9d95d3d4fd38b165be9fecac76d457"
+    ],
+    [
+      "upstream",
+      "p1m0.so",
+      "remove",
+      "9ddf300795a2abf0b8c55cfe423de6e7aa141f3397b0b0cf9366347096ae4781",
+      "1a5eb4ac28acefca455befaee6c12c7c0e6ac0b0e464b5803ec34ad0f6286d61"
+    ],
+    [
+      "upstream",
+      "p1m0.so",
+      "set",
+      "9ddf300795a2abf0b8c55cfe423de6e7aa141f3397b0b0cf9366347096ae4781",
+      "dac619abc53a2c2cc44a79fef5ac75223fc434d60ca43c7407521d2f6714e0dc"
+    ],
+    [
+      "upstream",
+      "p1m1.so",
+      "remove",
+      "9e090fe33b102e3543023ce005f9e7b97921c9b57bf5be9d6085ed862196dc64",
+      "6b498fa1c4d275cbf158db3c4d70556b29c90184b0f1b6fcea6dce300ecf8756"
+    ],
+    [
+      "upstream",
+      "p1m1.so",
+      "set",
+      "9e090fe33b102e3543023ce005f9e7b97921c9b57bf5be9d6085ed862196dc64",
+      "ef573c762b05de0407bd3d0ea8b3b961ed4ed3e21a79caef62607fcbebda9c01"
+    ]
+  ],
+  "pageReader": {
+    "exit": 0,
+    "stdout": "WORK/sources/aligned-shadow.so\t4096\t64\t65272\t#[none, some \"ion.so.1\"]\nWORK/sources/aligned-shadow.so\t8192\t64\t65272\t#[none, some \"ion.so.1\"]\nWORK/sources/aligned-shadow.so\t16384\t64\t65272\t#[none, some \"ion.so.1\"]\nWORK/sources/aligned-shadow.so\t32768\t64\t65272\t#[none, some \"ion.so.1\"]\nWORK/sources/aligned-shadow.so\t65536\t64\t65272\t#[none, some \"ion.so.1\"]\nWORK/aligned-shadow-force-same.so\t4096\t64\t65272\t#[none, some \"l-observed-version.so.1\"]\nWORK/aligned-shadow-force-same.so\t8192\t64\t65272\t#[none, some \"l-observed-version.so.1\"]\nWORK/aligned-shadow-force-same.so\t16384\t64\t65272\t#[none, some \"l-observed-version.so.1\"]\nWORK/aligned-shadow-force-same.so\t32768\t64\t65272\t#[none, some \"l-observed-version.so.1\"]\nWORK/aligned-shadow-force-same.so\t65536\t64\t65272\t#[none, some \"l-observed-version.so.1\"]\nWORK/aligned-shadow-force-fresh.so\t4096\t64\t65272\t#[none, some \"l-observed-version.so.1\"]\nWORK/aligned-shadow-force-fresh.so\t8192\t64\t65272\t#[none, some \"l-observed-version.so.1\"]\nWORK/aligned-shadow-force-fresh.so\t16384\t64\t65272\t#[none, some \"l-observed-version.so.1\"]\nWORK/aligned-shadow-force-fresh.so\t32768\t64\t65272\t#[none, some \"l-observed-version.so.1\"]\nWORK/aligned-shadow-force-fresh.so\t65536\t64\t65272\t#[none, some \"l-observed-version.so.1\"]\nWORK/advance/owners\t4096\t64\t65272\t#[none, some \"ion.so.1\"]\nWORK/advance/owners\t8192\t64\t65272\t#[none, some \"ion.so.1\"]\nWORK/advance/owners\t16384\t64\t65272\t#[none, some \"ion.so.1\"]\nWORK/advance/owners\t32768\t64\t65272\t#[none, some \"ion.so.1\"]\nWORK/advance/owners\t65536\t64\t65272\t#[none, some \"ion.so.1\"]\nWORK/owners-fresh.so\t4096\t64\t65272\t#[none, some \"ion.so.1\"]\nWORK/owners-fresh.so\t8192\t64\t65272\t#[none, some \"ion.so.1\"]\nWORK/owners-fresh.so\t16384\t64\t65272\t#[none, some \"ion.so.1\"]\nWORK/owners-fresh.so\t32768\t64\t65272\t#[none, some \"ion.so.1\"]\nWORK/owners-fresh.so\t65536\t64\t65272\t#[none, some \"ion.so.1\"]\n",
+    "stderr": ""
+  },
+  "root16Sha": "3934f980ee17e3caec78878076c1e2a338cc9e6fefbfa1163b74671aaf833e3e",
+  "root16Normalized": [
+    {
+      "original": [
+        0,
+        "",
+        ""
+      ],
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "mapped": [
+        0,
+        "",
+        ""
+      ],
+      "printed": [
+        0,
+        "",
+        ""
+      ]
+    },
+    {
+      "original": [
+        0,
+        "",
+        ""
+      ],
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "mapped": [
+        0,
+        "",
+        ""
+      ],
+      "printed": [
+        0,
+        "/new",
+        ""
+      ]
+    },
+    {
+      "original": [
+        0,
+        "29 /independent/sufficiently/long/lookup/path",
+        ""
+      ],
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "mapped": [
+        0,
+        "29 /independent/sufficiently/long/lookup/path",
+        ""
+      ],
+      "printed": [
+        0,
+        "",
+        ""
+      ]
+    },
+    {
+      "original": [
+        0,
+        "29 /independent/sufficiently/long/lookup/path",
+        ""
+      ],
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "mapped": [
+        0,
+        "29 /independent/sufficiently/long/lookup/path",
+        ""
+      ],
+      "printed": [
+        0,
+        "/new",
+        ""
+      ]
+    },
+    {
+      "original": [
+        0,
+        "",
+        ""
+      ],
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "mapped": [
+        0,
+        "",
+        ""
+      ],
+      "printed": [
+        0,
+        "",
+        ""
+      ]
+    },
+    {
+      "original": [
+        0,
+        "",
+        ""
+      ],
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "mapped": [
+        0,
+        "",
+        ""
+      ],
+      "printed": [
+        0,
+        "/new",
+        ""
+      ]
+    },
+    {
+      "original": [
+        0,
+        "29 /independent/sufficiently/long/lookup/path",
+        ""
+      ],
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "mapped": [
+        0,
+        "29 /independent/sufficiently/long/lookup/path",
+        ""
+      ],
+      "printed": [
+        0,
+        "",
+        ""
+      ]
+    },
+    {
+      "original": [
+        0,
+        "29 /independent/sufficiently/long/lookup/path",
+        ""
+      ],
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "mapped": [
+        0,
+        "29 /new",
+        ""
+      ],
+      "printed": [
+        0,
+        "/new",
+        ""
+      ]
+    },
+    {
+      "original": [
+        0,
+        "",
+        ""
+      ],
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "mapped": [
+        0,
+        "",
+        ""
+      ],
+      "printed": [
+        0,
+        "",
+        ""
+      ]
+    },
+    {
+      "original": [
+        0,
+        "",
+        ""
+      ],
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "mapped": [
+        0,
+        "29 /new",
+        ""
+      ],
+      "printed": [
+        0,
+        "/new",
+        ""
+      ]
+    },
+    {
+      "original": [
+        0,
+        "29 /independent/sufficiently/long/lookup/path",
+        ""
+      ],
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "mapped": [
+        0,
+        "29 /independent/sufficiently/long/lookup/path",
+        ""
+      ],
+      "printed": [
+        0,
+        "",
+        ""
+      ]
+    },
+    {
+      "original": [
+        0,
+        "29 /independent/sufficiently/long/lookup/path",
+        ""
+      ],
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "mapped": [
+        0,
+        "29 /new",
+        ""
+      ],
+      "printed": [
+        0,
+        "/new",
+        ""
+      ]
+    },
+    {
+      "original": [
+        0,
+        "",
+        ""
+      ],
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "mapped": [
+        0,
+        "",
+        ""
+      ],
+      "printed": [
+        0,
+        "",
+        ""
+      ]
+    },
+    {
+      "original": [
+        0,
+        "",
+        ""
+      ],
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "mapped": [
+        0,
+        "",
+        ""
+      ],
+      "printed": [
+        0,
+        "/new",
+        ""
+      ]
+    },
+    {
+      "original": [
+        0,
+        "29 /independent/sufficiently/long/lookup/path",
+        ""
+      ],
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "mapped": [
+        0,
+        "29 /independent/sufficiently/long/lookup/path",
+        ""
+      ],
+      "printed": [
+        0,
+        "",
+        ""
+      ]
+    },
+    {
+      "original": [
+        0,
+        "29 /independent/sufficiently/long/lookup/path",
+        ""
+      ],
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "mapped": [
+        0,
+        "29 /new",
+        ""
+      ],
+      "printed": [
+        0,
+        "/new",
+        ""
+      ]
+    }
+  ],
+  "mappedClientSha": "7c1d71570f1a3ecc6177b2ef3a49816e189694bf89d78f211962b33d39cedd99",
+  "toolPins": {
+    "editor": "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04",
+    "upstream": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+    "lean": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b"
+  }
+}
