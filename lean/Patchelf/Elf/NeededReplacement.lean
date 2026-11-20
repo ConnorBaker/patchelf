@@ -120,20 +120,21 @@ def request (src : ByteArray) (e : ElfFile) (pairs : List StoredNeeded.Names) : 
     owner != next && (owner.1 || !isSuffix owner.2.1 next.2.1 || !isSuffix owner.2.2 next.2.2)
   return some ⟨pairs,hasRuntime,(names,versions),invalidate⟩
 
-/-- The foreign stored realization leaves the file length and unassigned bytes alone.
-    Cache-bearing sources require an explicit invalidation policy. -/
+/-- Derive the additional read footprint from the source. The stored assignments
+    must retain both program-table election and the mapped NOTE bytes it reads. -/
 def foreignStored (src : ByteArray) (pairs : List StoredNeeded.Names) : Except String ByteArray := do
-  let v ← ClassView.view src
-  if (v.section src ".note.nixos.ldcache").isOk then throw "cached foreign replacement requires cache policy"
-  return (← StoredNeeded.set src pairs).val
+  let (_,frame) ← (StoredNeeded.noRuntimeCache src.size).run src
+  return (← StoredNeeded.setFramed src pairs frame).val
 
-theorem foreignStored_useful (view : ClassView.view src = .ok v)
-    (uncached : (v.section src ".note.nixos.ldcache").isOk = false)
-    (resources : StoredNeeded.Useful src pairs) :
-    ∃ dst, foreignStored src pairs = .ok dst ∧ StoredNeeded.Effect src dst pairs := by
-  obtain ⟨cert,run⟩ := StoredNeeded.useful resources
-  exact ⟨cert.val,by simp [foreignStored,view,uncached,run,Bind.bind,Except.bind,pure,Except.pure],
-    cert.property.2⟩
+theorem foreignStored_useful
+    (absent : (StoredNeeded.noRuntimeCache src.size).run src = .ok ((),frame))
+    (resources : StoredNeeded.Useful src pairs frame) :
+    ∃ dst, foreignStored src pairs = .ok dst ∧ StoredNeeded.Effect src dst pairs ∧
+      (StoredNeeded.noRuntimeCache dst.size).run dst = .ok ((),frame) := by
+  obtain ⟨cert,run⟩ := StoredNeeded.framed_useful resources
+  have framed := (StoredNeeded.noRuntimeCache src.size).replay (dst := cert.val) absent cert.property.2.1
+  exact ⟨cert.val,by simp [foreignStored,absent,run,Bind.bind,Except.bind,pure,Except.pure],
+    cert.property.1.2,by rwa [cert.property.2.2]⟩
 
 /-- Check the actual interpreted result, including after cache removal and retained-section edits. -/
 def Request.check (r : Request) (out : ByteArray) : Except String Unit := do
