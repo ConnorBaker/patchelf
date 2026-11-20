@@ -226,22 +226,27 @@ def View.stringRoles (v : View) (bs : ByteArray) : Except String (List (Array (N
 
 def pathTag (tag : Nat) := tag == 15 || tag == 29
 
-/-- A set consumes the requested spelling and mode. Existing dependency
-names remain local to their original role, including simultaneous replacements. -/
-def checkSetStringRoles (src dst : ByteArray) (text : ByteArray) (tag : Nat)
+/-- Set or remove the path while retaining each role’s ordered nonpath names,
+including simultaneous dependency replacements. -/
+def checkPathStringRoles (src dst : ByteArray) (requested : Option (Nat × ByteArray))
     (names : List (ByteArray × ByteArray)) : Except String Unit := do
   if src[4]? != some 1 || src[5]? != some 1 then return
   let v ← view src
   unless (v.i386Pages src).isSome do return
   let before ← v.stringRoles src
   let after ← (← view dst).stringRoles dst
-  let value := (StringTable.findNullFrom text 0 0).getD text
   let kept := fun (rows : Array (Nat × ByteArray)) => rows.filter (fun (k,_) => !pathTag k)
   let paths := fun (rows : Array (Nat × ByteArray)) => rows.filter (fun (k,_) => pathTag k)
   need (before.length == after.length && (before.zip after).all fun (old,new) =>
     let expected := (kept old).map fun (k,name) => (k, if k == 1 then (names.reverse.lookup name).getD name else name)
-    let wanted := if text.isEmpty && (paths old).isEmpty then #[] else #[(tag,value)]
+    let wanted := match requested with
+      | none => #[]
+      | some (tag,text) => if text.isEmpty && (paths old).isEmpty then #[]
+        else #[(tag,(StringTable.findNullFrom text 0 0).getD text)]
     kept new == expected && paths new == wanted) "published dynamic strings differ from their role requests"
+
+def checkSetStringRoles (src dst text : ByteArray) (tag : Nat) (names : List (ByteArray × ByteArray)) :=
+  checkPathStringRoles src dst (some (tag,text)) names
 
 /-- A path edit has both a linked-section consumer and runtime consumers. -/
 def agreeI386Projection (bs : ByteArray) (project : Array (Nat × ByteArray) → Array (Nat × ByteArray)) :
