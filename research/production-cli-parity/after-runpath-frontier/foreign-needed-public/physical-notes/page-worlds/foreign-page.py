@@ -4,6 +4,7 @@ import argparse,hashlib,json,os,subprocess,struct,tempfile
 p=argparse.ArgumentParser()
 for arg in ('hidden','canonical','candidate','previous','lean','imports','runner','qemu','loader','provider','output'):
     p.add_argument('--'+arg,required=True,type=Path if arg!='imports' else str)
+p.add_argument("--segment-stop",action="store_true",help="also exercise malformed NOTE segment termination")
 a=p.parse_args()
 digest=lambda b:hashlib.sha256(b).hexdigest()
 result={}
@@ -24,7 +25,13 @@ with tempfile.TemporaryDirectory(prefix='foreign-source-review-') as tmp:
   ps=ps[:3]+ps[4:9]+[extra]+ps[9:]
   for i,header in enumerate(ps):struct.pack_into('>II6Q',b,ph+i*stride,*header)
   return bytes(b)
- for label,b,success in [('canonical',a.canonical.read_bytes(),False),('hidden',data,False),
+ cases=[('canonical',a.canonical.read_bytes(),False),('hidden',data,False)]
+ if a.segment_stop:
+  from runpy import run_path
+  malformed=run_path(str(Path(__file__).resolve().parents[1]/'segment-stop/malformed.py'))['malformed']
+  cases=[(when+'-'+field,malformed(data,when,field),when=='only')
+         for when in ('only','before','after') for field in ('name','descriptor')]
+ for label,b,success in cases+[
      ('same-affine',fixture(False,256,1,1),True),('different-origin',fixture(True,256,1,1),False),
      ('worlds-disagree',fixture(True,4096,1,1),False),('zero-length',fixture(False,256,0,0),True),
      ('pure-bss-one-byte',fixture(False,256,0,1),False)]:
