@@ -1,0 +1,5 @@
+# A version requirement above 4 GiB
+
+Both AArch64 shared objects use the same versioned provider, string pool, dynamic symbol table and code. The final read-only LOAD contains the same version requirements at the same file offset. Only its virtual/physical base, the version section's virtual address and DT_VERNEED vary. The normal dd6a856f setter changes both RUNPATHs to `$ORIGIN/new`. Glibc calls the versioned function and returns 73 before and after each edit. A generic ELF64 version reader must admit an otherwise supported address of 0x100000000 here. The original foreign-replacement reader imposed a 32-bit ceiling on its mapped root. This fixture separates that limit from a uniformly high image and from loader constraints on the rest of the file. [Source generator and real client](replay.py) · [Original and output hashes](dd6a856f.json).
+
+Run `python3 replay.py EDITOR NEW_DIRECTORY` on AArch64 GNU/Linux with GCC and GNU ld. The provider in the new directory resolves to the original linked library.
