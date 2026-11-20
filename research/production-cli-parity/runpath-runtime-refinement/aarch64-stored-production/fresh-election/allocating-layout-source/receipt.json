@@ -1,0 +1,37 @@
+{
+  "audit_all_owned": 8,
+  "build": "strict warningAsError; exit0",
+  "compiler_sha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "files": {
+    "Audit.lean": "0afa4af61604c42073d3d793d80b8edfbe66067f72f291be145b0262bfd59ec3",
+    "CLI-inputs.json.gz": "c22c17c6eda3b0a6c9e568bfc634e2491d3c57c0c5dfb77a537f3c733a6cdff5",
+    "GeometryProbe.lean": "16cbe2fcee9d779fc426c0d2968d20bfd5ebb10c419414bc3210d4dfdab32952",
+    "PoolGrowth-inputs.json.gz": "3b5e841b3f14d601a791fb10e7ba8eaa8e8ba02bdb2fd187610a10a4dde9c84f",
+    "README.md": "aa2d979d63491eb7dcdcb3bcb7c05f2007f94d4f45e33bfa7fa9afb1fc395c19",
+    "SyncLayout.lean": "8240c55885a1501bc532c015b8129f13f4d6edf6f9fc4db02da33358bb9caeb1",
+    "audit-final.log": "5c59c4f400877c764e44b4f50bf0d93d3e04a216f6134cb17bcc3c28fe93cc77",
+    "geometry-final.log": "97a81aeadf87e1dfc588549e4598f57d3897f0ce102b0759cee91d0fb5d3e133",
+    "portable-replay.log": "c3239269f02baf459a8e1e6de84e49b0212138332e12ef496a6de2389ba780c5",
+    "prior-attempts.tar.gz": "978582d73b294a5c1ddd50dd0b65882af92e318124bcc0bb5b3f253f33a8d7f8",
+    "replay.py": "d5b352ab974c8ef69d46c0c1670b15df968ed74575d9971349470f83b284e6e4",
+    "sync-layout6.log": "34bebdcf8a41f42c8c7391301b8c145964010e48016e1708e6a17937ce1aebf4"
+  },
+  "finite_execution": "source-computed typed edit; proof-bearing pre-layout applicability; exit0",
+  "input": {
+    "path": "/tmp/root-fresh-apt-public-J5YYwN6A/original",
+    "sha256": "4ba7da03ea279cbad9e1b623e2944076ca5713bf3e1deaa9a6fe6b874ecae98b"
+  },
+  "own_fresh_source_module": {
+    "olean_sha256": "c09a5ac44991fa4b384a0789a8aa8ada8d9a3c605a49bd1733e51333735b3575",
+    "sha256": "8240c55885a1501bc532c015b8129f13f4d6edf6f9fc4db02da33358bb9caeb1"
+  },
+  "parent_scope": "warm f233 production artifacts rehashed, no independent cold build or fresh whole-parent ancestry audit",
+  "portable_replay": {
+    "exit": 0,
+    "path": "/tmp/patchelf-alloc-layout-replay-5ajxh750"
+  },
+  "production_binding_receipt": "b9af76b966bc5b3853942b2f1c64c1979c00e85617541a77b8822c457f89daf9",
+  "production_git": "f233c0b6b995fbfb63b0361d1814db236a038550",
+  "request": "$ORIGIN/../lib/pkgs",
+  "status": "layout component only; actual fresh-reader producer theorem remains open"
+}
