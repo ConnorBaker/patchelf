@@ -1,0 +1,220 @@
+{
+  "original-no-spare xxxxxxxx": {
+    "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "request": "xxxxxxxx",
+    "capacity": [
+      25,
+      26,
+      26
+    ],
+    "qualifier": "ok watch=130944/64",
+    "fallback_disabled": "unavailable by construction",
+    "output_sha256": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653",
+    "old": [
+      [],
+      [
+        [
+          1,
+          "736861726564"
+        ],
+        [
+          14,
+          "736861726564"
+        ]
+      ],
+      [
+        null,
+        null,
+        null,
+        "5f5f6378615f66696e616c697a65",
+        "5f49544d5f7265676973746572544d436c6f6e655461626c65",
+        "5f49544d5f64657265676973746572544d436c6f6e655461626c65",
+        "646570",
+        "5f5f676d6f6e5f73746172745f5f",
+        "736861726564"
+      ]
+    ],
+    "new": [
+      [
+        [
+          29,
+          "7878787878787878"
+        ]
+      ],
+      [
+        [
+          1,
+          "736861726564"
+        ],
+        [
+          14,
+          "736861726564"
+        ]
+      ],
+      [
+        null,
+        null,
+        null,
+        "5f5f6378615f66696e616c697a65",
+        "5f49544d5f7265676973746572544d436c6f6e655461626c65",
+        "5f49544d5f64657265676973746572544d436c6f6e655461626c65",
+        "646570",
+        "5f5f676d6f6e5f73746172745f5f",
+        "736861726564"
+      ]
+    ],
+    "raw_order": [
+      [
+        29,
+        "7878787878787878"
+      ],
+      [
+        1,
+        "736861726564"
+      ],
+      [
+        14,
+        "736861726564"
+      ]
+    ],
+    "watch_sha256": "597f734bc7a4c9e06b578d869747e61914af71d151283e40556b5fe25dc9465e",
+    "refused_stored": "uncaught exception: insufficient PT_DYNAMIC capacity",
+    "refused_fresh": "uncaught exception: source outside new-text runtime profile",
+    "remove_with_new_watch": "uncaught exception: unique adjacent allocated PROGBITS watch required",
+    "roundtrip_sha256": "06bbb70c58e1436d78e19ddab5a80535c452d9de36216df8fe24b4134b37d171",
+    "roundtrip_restored_bytes": false
+  },
+  "original-no-spare shared": {
+    "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "request": "shared",
+    "capacity": [
+      25,
+      26,
+      26
+    ],
+    "qualifier": "ok watch=130944/64",
+    "fallback_disabled": "unavailable by construction",
+    "output_sha256": "92e89542b0aed9cd2b74f48fcc56fc869f3bff84ee2f5eddcf4fed5e025c1795",
+    "old": [
+      [],
+      [
+        [
+          1,
+          "736861726564"
+        ],
+        [
+          14,
+          "736861726564"
+        ]
+      ],
+      [
+        null,
+        null,
+        null,
+        "5f5f6378615f66696e616c697a65",
+        "5f49544d5f7265676973746572544d436c6f6e655461626c65",
+        "5f49544d5f64657265676973746572544d436c6f6e655461626c65",
+        "646570",
+        "5f5f676d6f6e5f73746172745f5f",
+        "736861726564"
+      ]
+    ],
+    "new": [
+      [
+        [
+          29,
+          "736861726564"
+        ]
+      ],
+      [
+        [
+          1,
+          "736861726564"
+        ],
+        [
+          14,
+          "736861726564"
+        ]
+      ],
+      [
+        null,
+        null,
+        null,
+        "5f5f6378615f66696e616c697a65",
+        "5f49544d5f7265676973746572544d436c6f6e655461626c65",
+        "5f49544d5f64657265676973746572544d436c6f6e655461626c65",
+        "646570",
+        "5f5f676d6f6e5f73746172745f5f",
+        "736861726564"
+      ]
+    ],
+    "raw_order": [
+      [
+        29,
+        "736861726564"
+      ],
+      [
+        1,
+        "736861726564"
+      ],
+      [
+        14,
+        "736861726564"
+      ]
+    ],
+    "watch_sha256": "597f734bc7a4c9e06b578d869747e61914af71d151283e40556b5fe25dc9465e",
+    "refused_stored": "uncaught exception: insufficient PT_DYNAMIC capacity",
+    "refused_fresh": "uncaught exception: source outside new-text runtime profile",
+    "remove_with_new_watch": "uncaught exception: unique adjacent allocated PROGBITS watch required",
+    "roundtrip_sha256": "78930226fba048446d7fc970d068a516cd6c48b671d76e023afe62e1977e70a4",
+    "roundtrip_restored_bytes": false
+  },
+  "threshold-fail xxxxxxxx": {
+    "source_sha256": "1e5bd916c0e280720e542cb17bcc32e94c29f27080b242ee5c7b608346681655",
+    "request": "xxxxxxxx",
+    "capacity": [
+      25,
+      26,
+      26
+    ],
+    "qualifier": "error RELRO budget",
+    "fallback_disabled": "unavailable by construction",
+    "refusal": "uncaught exception: RELRO budget"
+  },
+  "occupied xxxxxxxx": {
+    "source_sha256": "a51a232b400cd6e96171b87580fe2b4b0d6ab5588eb13c871c8e9e6666d18a49",
+    "request": "xxxxxxxx",
+    "capacity": [
+      25,
+      26,
+      26
+    ],
+    "qualifier": "error source placement",
+    "fallback_disabled": "unavailable by construction",
+    "refusal": "uncaught exception: source placement"
+  },
+  "watch-is-got xxxxxxxx": {
+    "source_sha256": "25d251b318e806f769fa4e9c9a1d3dacf9ef8f9f02df2d9ff60e8b99cc06f09f",
+    "request": "xxxxxxxx",
+    "capacity": [
+      25,
+      26,
+      26
+    ],
+    "qualifier": "error mapped retained windows",
+    "fallback_disabled": "unavailable by construction",
+    "refusal": "uncaught exception: mapped retained windows"
+  },
+  "bad-pool-declaration xxxxxxxx": {
+    "source_sha256": "b31fd0c07ab79d31725588a2e5ec5a7e810dd8e30bb4a8fb72b4a2a2a9f11cf5",
+    "request": "xxxxxxxx",
+    "capacity": [
+      25,
+      26,
+      26
+    ],
+    "qualifier": "error source alignment",
+    "fallback_disabled": "unavailable by construction",
+    "refusal": "uncaught exception: source alignment"
+  }
+}
