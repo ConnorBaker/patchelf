@@ -1,6 +1,6 @@
 module
 
-public import Patchelf.Elf.ClassPlacement
+public import Patchelf.Elf.ClassCacheNotes
 public import Std.Data.ByteSlice
 import all Std.Data.ByteSlice
 
@@ -252,7 +252,7 @@ def versions (f : Format) (v : Span) (pos : Nat) : Nat → Q (List Span)
 /-- Elect metadata from the same header and table interpretations as a full file view.
     The trace retains just the declared header/table slices; all locations in the view
     and all subsequent payload requests remain absolute file offsets. -/
-def select (size : Nat) : Q ((Format × List Site) × Option Span) := do
+def tables (size : Nat) : Q (View × (Nat → Slot → Nat) × (Nat → Slot → Nat)) := do
   let f ← liftE (identify (← fetch ⟨0,16⟩))
   let hdr ← fetch ⟨0,f.header.size⟩
   guardQ (hdr.size == f.header.size) "truncated ELF header"
@@ -268,9 +268,26 @@ def select (size : Nat) : Q ((Format × List Site) × Option Span) := do
   let program := fun (fmt : Format) base => fmt.field programs fmt.program (base-po)
   let sectionRow := fun (fmt : Format) base => fmt.field sections fmt.sectionTable (base-so)
   let v ← liftE (viewTables hdr size program sectionRow)
+  return (v,fun i => program f (v.phBase i),fun i => sectionRow f (v.shBase i))
+
+def noRuntimeCache (size : Nat) : Q Unit := do
+  let (v,program,_) ← tables size
+  let some strings := v.sections[v.names]? | fail "invalid section name table"
+  guardQ (strings.kind == 3) "invalid section name table"
+  let table : StringTable := ⟨← fetch strings.file⟩
+  guardQ (!(v.sections.any fun sec => table.lookup sec.name == some ".note.nixos.ldcache".toUTF8))
+    "cached foreign replacement requires cache policy"
+  let areas ← liftE (runtimeNoteAreas v size program)
+  for a in areas do
+    let notes ← liftE (cacheNotesIn v.format a (← fetch a.area))
+    guardQ notes.isEmpty "foreign dependency edit requires absence of a mapped NixOS resolution note"
+
+def select (size : Nat) : Q ((Format × List Site) × Option Span) := do
+  let (v,program,sectionRow) ← tables size
+  let f := v.format
   let di ← liftE (uniqueIndex v.segments (·.kind == 2) "PT_DYNAMIC")
-  let ph := program f (v.phBase di)
-  let backing := fun va n => liftE (v.backingWith size (fun i => program f (v.phBase i)) va n)
+  let ph := program di
+  let backing := fun va n => liftE (v.backingWith size program va n)
   let dyn ← backing (ph .address) (ph .fileSize)
   guardQ (dyn.pos == ph .offset && dyn.len%f.dynamic.size == 0) "invalid PT_DYNAMIC file backing"
   let rows ← dynamicRows f dyn.pos (dyn.len/f.dynamic.size)
@@ -300,7 +317,7 @@ def select (size : Nat) : Q ((Format × List Site) × Option Span) := do
     let vi ← liftE (uniqueIndex v.sections (fun s => s.kind == 0x6ffffffe && s.addr == va) "runtime-associated VERNEED")
     let some ver := v.sections[vi]? | fail "missing version table"
     guardQ (ver.file == (← backing va ver.file.len) && count > 0 && count ≤ ver.file.len/16 &&
-      count == sectionRow f (v.shBase vi) .info) "inconsistent version need extent"
+      count == sectionRow vi .info) "inconsistent version need extent"
     let vs ← linked vi
     let files ← versions f ver.file ver.file.pos count
     return ((f,needed ++ files.map (fun s => ⟨true,s,rt,vs⟩)),some ver.file)
@@ -429,9 +446,9 @@ inductive Aligned (r : α → β → Prop) : List α → List β → Prop
 def writes (sites : List Site) (assignments : List Assignment) : Words :=
   List.zipWith (fun (s : Site) (a : Assignment) => (s.word,a.2)) sites assignments
 
-def Useful (src : ByteArray) (opts : List Names) : Prop :=
+def Useful (src : ByteArray) (opts : List Names) (frame : List Span := []) : Prop :=
   ∃ f sites aux ss assignments, (requirements src.size).run src = .ok (((f,sites),aux),ss) ∧
-    Aligned (Claimed src opts f) sites assignments ∧ Licensed src (writes sites assignments) ss
+    Aligned (Claimed src opts f) sites assignments ∧ Licensed src (writes sites assignments) (frame ++ ss)
 
 def assign (src : ByteArray) (opts : List Names) (f : Format) :
     (ss : List Site) → Except String {a // Aligned (Claimed src opts f) ss a}
@@ -464,22 +481,32 @@ def interpret (file : ByteArray) : Except String (List Value × VersionRequireme
 def Effect (src dst : ByteArray) (opts : List Names) : Prop :=
   ∃ old aux, interpret src = .ok (old,aux) ∧ interpret dst = .ok (old.map (action opts),aux)
 
-def set (src : ByteArray) (opts : List Names) : Except String {dst // Useful src opts ∧ Effect src dst opts} := do
+def setFramed (src : ByteArray) (opts : List Names) (frame : List Span) :
+    Except String {dst // (Useful src opts frame ∧ Effect src dst opts) ∧
+      (∀ s ∈ frame, s.bytes dst = s.bytes src) ∧ dst.size = src.size} := do
   let ⟨(((f,sites),aux),ss),shapeSrc⟩ ← marked ((requirements src.size).run src)
   let ⟨a,hs⟩ ← assign src opts f sites
   let ws := writes sites a
-  if lic : Licensed src ws ss then
+  if lic : Licensed src ws (frame ++ ss) then
     let out := emit src ws
-    have shapeDst := (requirements src.size).replay (dst := out) shapeSrc (fun _ h => emit_read lic h)
+    have shapeDst := (requirements src.size).replay (dst := out) shapeSrc (fun _ h => emit_read lic (List.mem_append_right _ h))
     have reads := decoded (src := src) hs (dst := out) (fun _ h => emit_word lic h)
-    return ⟨out,⟨f,sites,aux,ss,a,shapeSrc,hs,lic⟩,a.map Prod.fst,aux,by
+    return ⟨out,⟨⟨f,sites,aux,ss,a,shapeSrc,hs,lic⟩,a.map Prod.fst,aux,by
       simp [interpret,shapeSrc,reads.1,Bind.bind,Except.bind,pure,Except.pure],by
-      simp [interpret,out,shapeDst,reads.2,Bind.bind,Except.bind,pure,Except.pure]⟩
+      simp [interpret,out,shapeDst,reads.2,Bind.bind,Except.bind,pure,Except.pure]⟩,fun _ h => emit_read lic (List.mem_append_left _ h),emit_size⟩
   else throw "conflicting byte assignments or protected source reads"
 
-theorem useful (h : Useful src opts) : ∃ r, set src opts = .ok r := by
+theorem framed_useful (h : Useful src opts frame) : ∃ r, setFramed src opts frame = .ok r := by
   obtain ⟨f,sites,aux,ss,a,shapeSrc,hs,lic⟩ := h
-  simp [set,marked_ok shapeSrc,assign_claim hs,lic,Bind.bind,Except.bind,pure,Except.pure]
+  simp [setFramed,marked_ok shapeSrc,assign_claim hs,lic,Bind.bind,Except.bind,pure,Except.pure]
+
+def set (src : ByteArray) (opts : List Names) : Except String {dst // Useful src opts ∧ Effect src dst opts} := do
+  let r ← setFramed src opts []
+  return ⟨r.val,r.property.1⟩
+
+theorem useful (h : Useful src opts) : ∃ r, set src opts = .ok r := by
+  obtain ⟨r,run⟩ := framed_useful h
+  simp [set,run,Bind.bind,Except.bind,pure,Except.pure]
 
 theorem accepts_iff : (set src opts).isOk ↔ Useful src opts := by
   constructor

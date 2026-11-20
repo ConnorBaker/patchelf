@@ -255,6 +255,15 @@ def replaceForeignNeeded (a : FlagArgs) (src : ByteArray) : IO ByteArray :=
   if a.replacements.isEmpty then pure src
   else IO.ofExcept (NeededReplacement.foreignStored src a.replacements)
 
+/-- The path and dependency stages can each change the mapped NOTE context.
+    Check both endpoints before the existing single publication. -/
+def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
+    (input out : ByteArray) : IO Unit := do
+  if (input[4]? == some 1 || input[5]? == some 2) && input != out then
+    for bytes in [input,out] do
+      let _ ← IO.ofExcept ((StoredNeeded.noRuntimeCache bytes.size).run bytes)
+  publishFlagFile a opts path input out
+
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
   let foreign := input[4]? == some 1 || input[5]? == some 2
@@ -281,7 +290,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     let replaced ← replaceForeignNeeded a removed
     let out ← IO.ofExcept (ClassView.addDynamicNeeded replaced (a.strings "--add-needed")
       (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections"))
-    return ← publishFlagFile a opts path input out
+    return ← publishPathOrNeeded a opts path input out
   -- These controls have no further target writes. The selected realization
   -- preserves every unrelated header and observes all file-backed payloads.
   if let some requested := a.value "--set-interpreter" then
@@ -320,7 +329,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
           throw <| IO.userError "cache invalidation required"
         let ip := (a.value "--set-interpreter").getD ""
         let out ← if ip.isEmpty then pure input else IO.ofExcept (v.setInterpreter input ip.toUTF8)
-        return ← publishFlagFile a opts path input (← replaceForeignNeeded a out)
+        return ← publishPathOrNeeded a opts path input (← replaceForeignNeeded a out)
     if let some requested := request then
       if foreign || !a.has "--shrink-rpath" then
         let result := ClassView.setClassPath input requested opts.forceRpath
@@ -330,7 +339,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         | .ok out =>
           if foreign || ((parse input).isOk && (validateBytes out).isOk) then
             Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
-            return ← publishFlagFile a opts path input (← replaceForeignNeeded a out)
+            return ← publishPathOrNeeded a opts path input (← replaceForeignNeeded a out)
         | .error why => if foreign then throw <| IO.userError why
   let fixedOnly := (a.value "--set-interpreter").isNone && !a.has "--set-execstack" && !a.has "--clear-execstack"
   if classFlags a && (foreign || (fixedOnly && !a.has "--no-default-lib")) then
