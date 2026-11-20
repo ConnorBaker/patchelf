@@ -1,0 +1,236 @@
+{
+  "comparisonOriginalArtifact": "c34ae2bf037615b64f55a46a8827baeb6b4330830a8120a4e5ed216f61ce2285",
+  "comparisonSource": "e9b17ccc38c6e9f1c4c15844d15925d5a7218047acf6b3eb1eca6b8b45452199",
+  "comparisonSuccessorArtifact": "7cbc0d662dd06b774bcade7e9a93989ab091af9625221edcd8abf347935c1409",
+  "costRows": [
+    "patchelf-fit-d18-independent-SxnjAR ('D18FittingRun',) 225 43229 39098 2148649",
+    "patchelf-fit-d18-independent-SxnjAR ('D18PublicCases', 'ValidSlot', 'ParseSlot') 229 43361 39220 2156551",
+    "patchelf-fit-validator-independent-F7JvB2 ('D18FittingRun',) 220 42834 38729 2127952",
+    "patchelf-fit-validator-independent-F7JvB2 ('D18PublicCases', 'ValidSlot', 'ParseSlot') 231 43371 39231 2156883",
+    "patchelf-fit-final-validator-lkVJDA ('D18FittingRun',) 218 42830 38722 2128242",
+    "patchelf-fit-final-validator-lkVJDA ('D18PublicCases', 'ValidSlot', 'ParseSlot') 229 43359 39217 2156785"
+  ],
+  "finalBindings": {
+    "modes": {
+      "9e-retained": 5,
+      "bound-d18": 10,
+      "fresh": 103,
+      "product": 112
+    },
+    "verifiedDirect": 498,
+    "verifiedTransitive": 8485
+  },
+  "firstBindings": {
+    "modes": {
+      "9e-retained": 5,
+      "bound-d18": 10,
+      "fresh": 105,
+      "product": 112
+    },
+    "verifiedDirect": 503,
+    "verifiedTransitive": 8623
+  },
+  "freshFinal": {
+    "D18FittingPublic": {
+      "artifact": "9439d9650d7f2bef3dbb77391d18e80906045e887be324b7a17c1f6595c017c4",
+      "output": "'Patchelf.Research.FittingCommand.direct' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "source": "d901d8c1ac6e040c20b0ce1b26b5771af24ad17cc7e911e86b2d8896c07dab86"
+    },
+    "D18FittingRun": {
+      "artifact": "feb65e0b8430c01ed68dcf113801c25f77492762a226cf7d30ef1aa55aab03a4",
+      "output": "'Patchelf.Research.FittingCommand.directRun' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "source": "fc14f955787636391206dc4eb9bae90b950102be1db92572bfbef6107644a13f"
+    },
+    "D18PublicCases": {
+      "artifact": "4b72c4cac5bb3c96067132bdc73dce9774164efd2bf49e4022249c3f8e3d66ea",
+      "output": "",
+      "source": "49c1ab54c1ba3e518af800276b2dbc0db720445bd8a59f1e06a1b4deb2c832d4"
+    },
+    "DirectValidation": {
+      "artifact": "aa9d36c9f6386f1fa596779c4daed1010e0b5e65788e9d47ec492f0a0982a9d9",
+      "output": "'DirectParser.Coordinates.validated' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "source": "a0ba065fd1bffb7140273fce7457c2961f3f9f39e3fad6457d81dcc8acb9070f"
+    },
+    "Enroll": {
+      "artifact": "c6aebaaeaacdf0c9775f0f9b07029569c627d1353fce45b8e1a9009f9e7c493f",
+      "output": "",
+      "source": "3277284aed564648602f114f614e2308722f9834d0a8aa034433fef5509abc60"
+    },
+    "LayoutSlot": {
+      "artifact": "131a01bdd2f9b991155db8e5256a1249e05a4a887b939c30ea9c3482e80ba3d3",
+      "output": "",
+      "source": "7affabdefa49cd5db2e7bfdb165f5a213b4401b15eccdc04b722176416f5784f"
+    },
+    "ParseSlot": {
+      "artifact": "69b51e0912ebbdf39cd01607bc42d18e610ecd827314dc56af0a8cd1c02c5927",
+      "output": "'Patchelf.Research.FittingSlot.Wire.parse_valid' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "source": "d03e6eb3718c2114c5537159f35eaafd6e6a80f0f97e3ed65d2a63302d537965"
+    },
+    "TypedFrame": {
+      "artifact": "e5e77ade512652578adbcb4bc6cad0ea495c723afea81ee17066e6dbe179f943",
+      "output": "",
+      "source": "9c733a7ba94942a8473303bb6d9f676db16af9f20d4db21c554585ea30fc3ce6"
+    },
+    "ValidSlot": {
+      "artifact": "d12f1d683b403df48734d4a59522347b2b3f6867a4b13994ecb44635a983fae5",
+      "output": "'Patchelf.Research.FittingSlot.Accepted.valid_fit' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "source": "a55fed360ccf900c8db2bce66b5069a49668ca50ac3119e02b79016f6985f5a2"
+    },
+    "ValidatorComparison": {
+      "artifact": "7cbc0d662dd06b774bcade7e9a93989ab091af9625221edcd8abf347935c1409",
+      "output": "'Patchelf.Research.FittingCommand.same_run' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "source": "e9b17ccc38c6e9f1c4c15844d15925d5a7218047acf6b3eb1eca6b8b45452199"
+    }
+  },
+  "freshFirst": {
+    "D18FittingPublic": {
+      "artifact": "9439d9650d7f2bef3dbb77391d18e80906045e887be324b7a17c1f6595c017c4",
+      "output": "'Patchelf.Research.FittingCommand.direct' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "source": "d901d8c1ac6e040c20b0ce1b26b5771af24ad17cc7e911e86b2d8896c07dab86"
+    },
+    "D18FittingRun": {
+      "artifact": "feb65e0b8430c01ed68dcf113801c25f77492762a226cf7d30ef1aa55aab03a4",
+      "output": "'Patchelf.Research.FittingCommand.directRun' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "source": "fc14f955787636391206dc4eb9bae90b950102be1db92572bfbef6107644a13f"
+    },
+    "D18PublicCases": {
+      "artifact": "4b72c4cac5bb3c96067132bdc73dce9774164efd2bf49e4022249c3f8e3d66ea",
+      "output": "",
+      "source": "49c1ab54c1ba3e518af800276b2dbc0db720445bd8a59f1e06a1b4deb2c832d4"
+    },
+    "DirectValidation": {
+      "artifact": "486b52b2b544d908f28eff74223be939af8d9130a202a755a61cbd902f5abe94",
+      "output": "'DirectParser.Coordinates.validated' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "source": "51a337b19869103366fde328e4c60a9999b03d7109a4cbed00949d7e1f6ed87d"
+    },
+    "ParseSlot": {
+      "artifact": "449d01a8b6a08352a001f531a5fdfb9fce1c394bc2acf5348cbd3cedd88fa617",
+      "output": "'Patchelf.Research.FittingSlot.Wire.parse_valid' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "source": "d03e6eb3718c2114c5537159f35eaafd6e6a80f0f97e3ed65d2a63302d537965"
+    },
+    "SourceChecks": {
+      "artifact": "b72908d6fb8c4f0a4049c3284da7bb4ef98be7f5277b2a110db3e09a4526c26b",
+      "output": "",
+      "source": "ff1bcce224f12829dbb9582b075d74d9000890d57d3ae04f050043b1161a0f34"
+    },
+    "SourceValidation": {
+      "artifact": "a3e16d50f52285d0606c299a178effa4dccaf2102dfd0a0dcf8cefaf48daad7b",
+      "output": "",
+      "source": "055375175f8b39d703c4a187ed6c5bcc53aea3b4605b49972c139ce515e08a60"
+    },
+    "ValidSlot": {
+      "artifact": "effd77f3f4829bd9223ac6ddfb4291fe9ff4ba980440d0dfea69a9bb84f5d968",
+      "output": "'Patchelf.Research.FittingSlot.Accepted.valid_fit' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "source": "ae741cd08e6c875ac7d94fbec8fae2d92ab7ac30392aa6e5d7489e432ffc7eb0"
+    },
+    "ValidatorComparison": {
+      "artifact": "bad815120c19306e8f30a894aa3b5cb0cceffd6e8a8db690dd53b2f383afed2e",
+      "output": "'Patchelf.Research.FittingCommand.same_run' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "source": "648f1853ab1c133311101671ddf6dfa03440c636dd01191f770356edec441ec2"
+    }
+  },
+  "kernelAxiomsOriginal": "'Patchelf.Research.FittingCommand.same_run' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "kernelFinalModules": [
+    "D18FittingPublic",
+    "D18FittingRun",
+    "D18PublicCases",
+    "DirectValidation",
+    "Enroll",
+    "LayoutSlot",
+    "ParseSlot",
+    "TypedFrame",
+    "ValidSlot",
+    "ValidatorComparison"
+  ],
+  "kernelFirstModules": [
+    "D18FittingPublic",
+    "D18FittingRun",
+    "D18PublicCases",
+    "DirectValidation",
+    "ParseSlot",
+    "SourceChecks",
+    "SourceValidation",
+    "ValidSlot",
+    "ValidatorComparison"
+  ],
+  "markedNativeMatch": {
+    "carriedFileByte": [
+      852,
+      165,
+      165
+    ],
+    "expected": "43609232cc1f6142175e1e31e01c2efdc60c06eb5f80177b258ab76d1ed5637e",
+    "rc": 0,
+    "request": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32",
+    "source": "ff9cde2ff9980be7844f22b3b864e3315ead0c75932e1a2a6715fb5e94c6d4f1",
+    "stderr": "",
+    "stdout": "admitted exact bytes=8288104 references=0\n"
+  },
+  "proofTrace": {
+    "bodyOrReferenceChange": {
+      "DirectParser.Coordinates.validated": {
+        "from": [
+          "DirectValidation",
+          "2097119638",
+          "(some 3772948361)"
+        ],
+        "newRefs": [
+          "And.casesOn",
+          "Decidable",
+          "Except.error",
+          "Except.map.match_1",
+          "Patchelf.Research.FittingSlot.SourceSize.rewrite_valid"
+        ],
+        "oldRefs": [
+          "Bind.bind",
+          "Monad.toBind",
+          "Or",
+          "Or.inl",
+          "Or.inr",
+          "Patchelf.Elf.StringTable.AbiWellFormed",
+          "Patchelf.Elf.StringTable.bytes",
+          "Patchelf.Research.FittingSlot.OriginalValidation.valid",
+          "Patchelf.Research.FittingSlot.SourceSize.valid",
+          "Patchelf.Research.FittingSlot.SourceSize.validator",
+          "Patchelf.Research.FittingSlot.pool_wf",
+          "Patchelf.Research.VerdefPath.rewrite_outside",
+          "Patchelf.Research.VerdefPath.rewrite_size"
+        ],
+        "to": [
+          "DirectValidation",
+          "2097119638",
+          "(some 838497371)"
+        ]
+      },
+      "Patchelf.Research.FittingSlot.covered": {
+        "from": [
+          "ValidSlot",
+          "3098682077",
+          "(some 1380227905)"
+        ],
+        "newRefs": [
+          "_private.LayoutSlot.0.Patchelf.Research.FittingSlot.fold_fixed"
+        ],
+        "oldRefs": [
+          "_private.ValidSlot.0.Patchelf.Research.FittingSlot.fold_fixed"
+        ],
+        "to": [
+          "LayoutSlot",
+          "3098682077",
+          "(some 106456183)"
+        ]
+      }
+    },
+    "final": 120,
+    "newOnly": [
+      "Patchelf.Research.FittingSlot.SourceSize.rewrite_valid",
+      "_private.LayoutSlot.0.Patchelf.Research.FittingSlot.fold_fixed",
+      "_private.LayoutSlot.0.Patchelf.Research.FittingSlot.fold_fixed._proof_1_1"
+    ],
+    "oldOnly": [
+      "_private.ValidSlot.0.Patchelf.Research.FittingSlot.fold_fixed",
+      "_private.ValidSlot.0.Patchelf.Research.FittingSlot.fold_fixed._proof_1_1"
+    ],
+    "original": 119
+  }
+}
