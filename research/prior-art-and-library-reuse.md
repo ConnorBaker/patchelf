@@ -1,5 +1,14 @@
 # Prior art and library reuse in the Lean ELF design
 
+For the four uses of `ForceRole.filterCongr`, the functions need agree only on elements of the original array. Lean 4.29.1's similarly named `Array.filterMap_congr` requires global function equality. Instead, `Array.map_congr_left` supplies exactly the needed array equality. Apply `Array.filterMap id` to both sides and simplify by fusion. This proof compiled against `import Init` with the production SDK and the exact type of the helper. The full caller comparison belongs to the successor build. Mathlib also proves the list form; this array proof requires no added import. [Actual four uses](production-cli-parity/installed-nix-version-needs/cache-bearing-original/original-mode-resources/src/ForceRole.lean) · [Pinned core map congruence and fusion](https://github.com/leanprover/lean4/blob/v4.29.1/src/Init/Data/Array/Lemmas.lean#L1270) · [Mathlib list lemma](https://github.com/leanprover-community/mathlib4/blob/25af27fb7047bced697eba2c9c7932584be12c21/Mathlib/Data/List/Basic.lean#L923)
+
+```lean
+example (xs : Array α) (f g : α → Option β) (h : ∀ x ∈ xs, f x = g x) :
+    xs.filterMap f = xs.filterMap g := by
+  simpa only [Array.filterMap_map, Function.id_comp] using
+    congrArg (Array.filterMap id) (Array.map_congr_left h)
+```
+
 Lean's existing list infix relation also gives a placement-independent obstruction. If a caller retains a contiguous file-backed window containing an old spelling, the output still contains that spelling at some file offset. The 64 KiB rounded-load control makes the conflict concrete: restoring four bytes of the selected page prefix brings the otherwise removed spelling back. [Lean theorem and ELF control](production-cli-parity/nix-occupied-version-slot/interior-application/table-placement/overlapping-notes/opaque.md#an-incompatible-pair-of-requested-observations)
 
 A dependent version-slot result now carries the role reader equation and the original ordered write schedule. The fitted setter and its retained-effects proof consume those same values. Projecting the richer result recovers the former selector for every input, including errors and all conversion modes. On f8 this removes 245 lines from the complete shared-effects caller and 247 from the matched literal publication caller; the production module gains 12. The integrator checked all 227 and 289 source/import bindings and the respective proof roots. [Source, counterexamples and costs](production-cli-parity/installed-nix-version-needs/cache-bearing-original/fitting-source-schedule/README.md) · [Independent replay](production-cli-parity/installed-nix-version-needs/cache-bearing-original/fitting-source-schedule/root-binding-replay.json)
