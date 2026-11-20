@@ -1,6 +1,6 @@
 module
 
-public import Patchelf.Elf.StoredNeeded
+public import Patchelf.Elf.MappedVersym
 
 @[expose] public section
 namespace Patchelf.Elf.MappedRequirements
@@ -50,8 +50,14 @@ def meaning (roles : List (List Entry)) (pairs : List Names) :=
     ((pairs.reverse.lookup e.provider).getD e.provider, e.requirement)
 
 def check (src dst : ByteArray) (pairs : List Names) : Except String Unit := do
-  let before ← roles (← view src) src
-  let after ← roles (← view dst) dst
+  let v ← view src
+  let u ← view dst
+  let before ← roles v src
+  let after ← roles u dst
+  let sourceVersions ← MappedVersym.roles v src
+  let targetVersions ← MappedVersym.roles u dst
+  need (sourceVersions.map (·.map MappedVersym.Table.meaning) ==
+    targetVersions.map (·.map MappedVersym.Table.meaning)) "versioned dynamic symbol bindings changed"
   need (meaning before pairs == meaning after []) "mapped GNU provider or auxiliary requirements differ"
 
 /-- Complete a candidate by retargeting the individually elected 32-bit
@@ -76,6 +82,6 @@ def repair (src dst : ByteArray) (pairs : List Names) : Except String ByteArray 
         "mapped version provider word overlaps another file owner"
       let some code := b.site.choose (wanted,wanted) | throw "replacement unavailable in mapped version pool"
       writes := (s,encode v.format 4 code) :: writes
-  return emit dst writes
+  MappedVersym.restore src (emit dst writes)
 
 end Patchelf.Elf.MappedRequirements
