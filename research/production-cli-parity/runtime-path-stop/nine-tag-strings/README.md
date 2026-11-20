@@ -1,0 +1,9 @@
+# Nine registered dynamic string tags
+
+Production change `3a9ad1d0` extends the SAME actual `pathNameSource` role traversal from NEEDED/SONAME/RPATH/RUNPATH to CONFIG, DEPAUDIT, AUDIT, AUXILIARY and FILTER. Original selection, page worlds, symbol interpretation, order and duplicates remain part of that reader. `withoutPaths` removes only RPATH/RUNPATH. Unreadable removed path text remains optional; invalid retained names fail acquisition. Addresses, sizes, flags, counts and unknown tags are not presumed strings.
+
+`Classify.lean` has five small kernel examples and one computed positive check. `Compare.lean SOURCE TARGET true|false` checks the real independently reopened role meanings, retaining all nonpath strings while allowing the requested path change. Compile/run both with Lean 4.29.1, an explicit LEAN_PATH containing the coherent production build and its Cli package, and warnings as errors. These leaves do not establish that the imported production closure was rebuilt correctly; use the source-bound integration build receipt for that separate requirement.
+
+On the native GNU linker FILTER witness, the original libactual.so name becomes twelve X bytes in upstream's set output. The requested $ORIGIN path and old four-tag check agree, while this nine-tag comparison correctly returns false. The earlier Lean set output returns true. AUXILIARY has the analogous retained-name failure. These are stronger retained-observation checks, not an assertion of upstream byte identity. Native provider observations belong to the separately recorded source fixture campaign.
+
+The older four-tag source-usefulness theorem does not transfer automatically. A nine-tag source witness must protect each newly elected first-NUL string support and derive its emitted interpretation. That proof migration is open; the runtime comparison and finite checks are not such a theorem. This change also makes no promise about arbitrary unknown tags or GNU version consumers.
