@@ -14,6 +14,8 @@ A fresh empty object directory rebuilt all 56 non-SDK modules. The endpoint impo
 
 The complete theorem here is bound to the production donor's pure chooser. The normal file command and a subsequently strengthened writer's nominal and mapped object observations require their respective additional arguments. The integrated successor adds an existing-scalar candidate before the raw-spelling pass, which can simplify the source qualifier. See the tracked plan for the selected revision.
 
+The integrating reviewer replayed the proof in an empty build directory from freshly extracted sources. The complete 56-module manifest, including every recorded artifact digest, matched. The two accepted result hashes also matched the normal c49d2ae8 native CLI on the same original operand. Opening those two normal outputs with glibc returned paths `29 stub` and `15 stub` and resolved the symbol `stub`. This establishes actual output agreement on this source. The universal theorem is still about the donor chooser. [Compiled scope and source-level contracts](source/Public.lean) · [Source and output digests](results.json).
+
 ## Reproduce
 
 Use Lean 4.29.1 on AArch64 Linux, a clean donor checkout at the SHA above, Python 3 and a fresh output directory. The archive contains the imported pre-existing research modules. The script compiles every imported production and research source using the SDK, checks compiler-reported dependencies, rejects warnings and runs the original qualification and emitted-byte readback.
