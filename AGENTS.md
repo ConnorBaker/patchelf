@@ -4,7 +4,9 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 12:29 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 12:37 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+
+The ordinary successor `research/relocated-version-placement` at `2cc6c1bb` repairs the TLS failure below. Root reproduced 6,612 compilation bindings, all four TLS controls and eight installed Nix compound results. Three further object-owning sources have a realizable answer but the ordinary caller discards the shortened candidate before its repair continuation. Verify where actual bytes pass to each checker, and require an original-source path to successful ordinary selection. [Observed object conflicts and failed stage](research/production-cli-parity/runtime-path-stop/version-symbol-association/object-owned-tail/README.md).
 
 **Hold ffeeac40 for TLS.** Its ordinary RUNPATH command can return success and redirect a TLS import from 35 to 88. Enumerating the relocation ordinal is insufficient if the subsequent observation silently drops its symbol type. Record which source symbol, binding and relocation each check actually consumes. [Native four-case discriminator](research/production-cli-parity/runtime-path-stop/version-symbol-association/tls/README.md).
 
