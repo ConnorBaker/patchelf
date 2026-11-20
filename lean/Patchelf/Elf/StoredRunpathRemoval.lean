@@ -9,24 +9,9 @@ theorem read_parts (reading : read src = .ok (r,ss)) :
     (header src.size).run src = .ok (r.head,ss) ∧
     r.head.rows src = .ok r.rows ∧ r.head.symbol src.size r.rows = .ok r.sym ∧
     names r.head.v.format (r.sym.file.bytes src) (r.head.pool.file.bytes src) = .ok r.names := by
-  unfold read at reading
-  cases roots : (header src.size).run src with
-  | error e => simp [roots,Bind.bind,Except.bind] at reading
-  | ok pair =>
-    obtain ⟨h,spans⟩ := pair
-    cases rows : h.rows src with
-    | error e => simp [roots,rows,Bind.bind,Except.bind] at reading
-    | ok rs =>
-      cases sym : h.symbol src.size rs with
-      | error e => simp [roots,rows,sym,Bind.bind,Except.bind] at reading
-      | ok sy =>
-        cases ns : names h.v.format (sy.file.bytes src) (h.pool.file.bytes src) with
-        | error e => simp [roots,rows,sym,ns,Bind.bind,Except.bind] at reading
-        | ok n =>
-          simp [roots,rows,sym,ns,Bind.bind,Except.bind,Pure.pure,Except.pure] at reading
-          cases reading.1
-          cases reading.2
-          exact ⟨rfl,rows,sym,ns⟩
+  simp only [read,Bind.bind,Except.bind,Pure.pure,Except.pure] at reading
+  repeat' split at reading
+  all_goals first | contradiction | (cases reading; exact ⟨by assumption,by assumption,by assumption,by assumption⟩)
 
 theorem uniqueValue_filter_paths (a : tag ≠ 15) (b : tag ≠ 29) :
     uniqueValue (rs.filter DynamicRows.retained) tag = uniqueValue rs tag := by
@@ -63,18 +48,34 @@ structure RemovalPlan (src : ByteArray) where
   licensed : Licensed src words (source.removalFrame trace)
   scan : Prefix src words (source.removalFrame trace) source.head (source.rows.filter DynamicRows.retained)
 
-def removalPlan (src : ByteArray) : Except String (RemovalPlan src) := do
-  match reading : read src with
-  | .error e => throw e
-  | .ok (r,ss) =>
-    match assigned : DynamicRows.assignments src r.head.v.format ⟨r.head.dyn.file,r.rows.toArray⟩ with
-    | .error e => throw e
-    | .ok ws =>
-      if licensed : Licensed src ws (r.removalFrame ss) then
-        let some scan := prefix? src ws (r.removalFrame ss) r.head (r.rows.filter DynamicRows.retained)
-          | throw "source copies do not license stable path removal"
-        return ⟨r,ss,reading,ws,assigned,licensed,scan.down⟩
-      else throw "path removal conflicts with an elected source read"
+abbrev Election (src : ByteArray) := {rs : Read × List Span // read src = .ok rs}
+
+/-- Either removal policy must license its words and prove precisely the retained scan. -/
+def checkRemoved (src : ByteArray) (r : Read) (ws : Words) (frame : List Span)
+    (conflict unlicensedScan : String) :
+    Except String (PLift (Licensed src ws frame ∧ Prefix src ws frame r.head (r.rows.filter DynamicRows.retained))) := do
+  if h : Licensed src ws frame then
+    let some scan := prefix? src ws frame r.head (r.rows.filter DynamicRows.retained) | throw unlicensedScan
+    return ⟨h,scan.down⟩
+  else throw conflict
+
+theorem checkRemoved_ok (h : Licensed src ws frame)
+    (copied : (prefix? src ws frame r.head (r.rows.filter DynamicRows.retained)).isSome) :
+    ∃ p, checkRemoved src r ws frame e₁ e₂ = .ok p := by
+  obtain ⟨proof,ok⟩ := Option.isSome_iff_exists.mp copied
+  exact ⟨⟨h,proof.down⟩,by simp [checkRemoved,h,ok,Pure.pure,Except.pure]⟩
+
+def compactAt (src : ByteArray) (e : Election src) : Except String (RemovalPlan src) := do
+  let r := e.val.1
+  let ss := e.val.2
+  let ⟨ws,assigned⟩ ← marked (DynamicRows.assignments src r.head.v.format ⟨r.head.dyn.file,r.rows.toArray⟩)
+  let h ← checkRemoved src r ws (r.removalFrame ss) "path removal conflicts with an elected source read"
+    "source copies do not license stable path removal"
+  return ⟨r,ss,e.property,ws,assigned,h.down.1,h.down.2⟩
+
+def removalPlan (src : ByteArray) := marked (read src) >>= compactAt src
+
+theorem marked_success (ok : (x : Except String α) = .ok a) : marked x = .ok ⟨a,ok⟩ := by cases ok; rfl
 
 /-- Independently stated source conditions for the finite compaction family. -/
 structure RemovalAvailable (src : ByteArray) where
@@ -88,25 +89,10 @@ structure RemovalAvailable (src : ByteArray) where
 
 theorem removalPlan_useful (a : RemovalAvailable src) : ∃ p, removalPlan src = .ok p := by
   obtain ⟨r,ss,reading,ws,assigned,licensed,copied⟩ := a
-  cases checked : prefix? src ws (r.removalFrame ss) r.head (r.rows.filter DynamicRows.retained) with
-  | none => simp [checked] at copied
-  | some proof =>
-    unfold removalPlan
-    split
-    · rename_i e bad
-      simp [reading] at bad
-    · rename_i pair got
-      have eq := Except.ok.inj (got.symm.trans reading)
-      cases eq
-      split
-      · rename_i e bad
-        simp [assigned] at bad
-      · rename_i w gotWords
-        have eqw := Except.ok.inj (gotWords.symm.trans assigned)
-        cases eqw
-        rw [dif_pos licensed]
-        simp only [checked]
-        exact ⟨_,rfl⟩
+  obtain ⟨_,ok⟩ := checkRemoved_ok (r := r) (e₁ := "path removal conflicts with an elected source read")
+    (e₂ := "source copies do not license stable path removal") licensed copied
+  simp [removalPlan,compactAt,marked_success reading,marked_success assigned,ok,
+    Bind.bind,Except.bind,Pure.pure,Except.pure]
 
 def RemovalPlan.output (p : RemovalPlan src) := emit src p.words
 
