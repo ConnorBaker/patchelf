@@ -20,7 +20,7 @@ The selected 21 sources total 1,480 physical / 1,350 nonblank lines, including c
 | Public useful theorem | 20,187 / 18,304 | 20,273 / 18,386 | +86 / +82 |
 | Theorem and setter CLI | 20,200 / 18,317 | 20,287 / 18,400 | +87 / +83 |
 
-Each pair is physical/nonblank. These are different observation/admission profiles, not a matched reduction claim, executable size or timing. [Cost and membership](evidence/cost.json) · [Compiler-derived imports](evidence/compiler-dependencies.json.gz). `RelocationRowsControl` and Python support are separate diagnostics. Sources are owner-compiled warning-free with standard axioms/default recursion/200,000 heartbeats; independent verification of this successor is pending and is not implied by the earlier base's independent seal.
+Each pair is physical/nonblank. These are different observation/admission profiles, not a matched reduction claim, executable size or timing. [Cost and membership](evidence/cost.json) · [Compiler-derived imports](evidence/compiler-dependencies.json.gz). `RelocationRowsControl` and Python support are separate diagnostics. Sources are owner-compiled warning-free with standard axioms/default recursion/200,000 heartbeats; independent successor verification is committed as `ee7a28d`: 17 fresh modules plus four exact codec ancestors, 502 total audited declarations, 2,868 actual transitive bindings with zero mismatches, and 20 matched CLI controls. Its actual-source hashes and independently derived costs match this cut. [Independent receipt](../relocation-policy-independent/README.md).
 
 ## Source reconstruction and replay
 
