@@ -186,6 +186,10 @@ def effectivePairs (pairs : List StoredNeeded.Names) (names : List ByteArray) :=
     guard (old != wanted)
     return (old,wanted)
 
+def originalNeededNames (v : ClassView.View) (src : ByteArray) : Except String (List ByteArray) := do
+  return (← v.stringRoles src).flatMap fun rows =>
+    rows.toList.filterMap fun (tag,name) => if tag == 1 then some name else none
+
 /-- A uniquely selected i386 dependency without a stored target can share the
     fitting string writer and its operand-preserving pool placement. -/
 def foreignReplace (src : ByteArray) (pairs : List StoredNeeded.Names) (page : Nat) : Except String ByteArray := do
@@ -202,15 +206,14 @@ def foreignReplace (src : ByteArray) (pairs : List StoredNeeded.Names) (page : N
     let (owners, versions) ← StoredNeeded.interpret src
     -- The fitting-string writer owns NEEDED rows. GNU provider-only changes
     -- remain in the original request consumed by the GNU interpreter below.
-    let direct := (← v.stringRoles src).flatMap fun rows =>
-      rows.toList.filterMap fun (tag,name) => if tag == 1 then some name else none
-    let out ← match effectivePairs pairs direct with
+    let out ← match effectivePairs pairs (← originalNeededNames v src) with
       | [] => pure src
       | [(old,name)] => ClassView.replaceSlot src name false page (some old)
       | _ => throw reason
     checkObservation true (owners.map (StoredNeeded.action pairs), versions) out
-    ClassView.retainRuntimeRelocations src out
-    finishForeign src out pairs
+    let realized ← finishForeign src out pairs
+    retainForeignOperands src realized
+    return realized
 
 /-- A stored realization retains priority whenever its elected operands are unchanged. -/
 theorem foreignReplace_stored (h : foreignStored src pairs = .ok out)

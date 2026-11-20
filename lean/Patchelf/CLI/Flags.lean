@@ -8,6 +8,7 @@ public import Patchelf.CLI.PathRows
 public import Patchelf.Elf.ClassDynamicFlags
 public import Patchelf.Elf.ClassInterpRepair
 public import Patchelf.Elf.ClassPathSlot
+public import Patchelf.Elf.NeededSpelling
 public import Patchelf.Elf.ClassNeeded
 
 @[expose] public section
@@ -278,7 +279,16 @@ def keptUnnamedSymbol? (input out : ByteArray) : Option Nat := do
 
 def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
-  publishFlagFile a opts path input out roleGoal
+  let published := Id.run do
+    unless (a.pathValue "--set-rpath").isSome && a.replacements.isEmpty && a.renames.isEmpty &&
+        a.flags.all (fun k => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections"].contains k) &&
+        a.values.all (fun (k,_) => ["--set-rpath","--output","--page-size"].contains k) do return out
+    if let some placed := ClassView.lowerExecHeaders input out (opts.pageSize.getD 4096) then
+      if (validateBytes placed).isOk && (ClassView.retainRuntimeRelocations out placed).isOk then
+        if let .ok groups := ClassView.roleNotes out then
+          if ((ClassView.NoteFrame.byUse groups).check placed).isOk then return placed
+    return out
+  publishFlagFile a opts path input published roleGoal
   if input != out && (a.pathValue "--set-rpath").isSome then
     if let some idx := keptUnnamedSymbol? input out then
       IO.eprintln s!"warning: symbol table entry refers to an unnamed section (index {idx}); section reference preserved"
@@ -333,7 +343,7 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
 
 def replaceForeignNeeded (a : FlagArgs) (src : ByteArray) : IO ByteArray :=
   if a.replacements.isEmpty then pure src
-  else IO.ofExcept (NeededReplacement.foreignReplace src a.replacements ((a.value "--page-size").bind String.toNat? |>.getD 4096))
+  else IO.ofExcept (NeededReplacement.foreignReplaceWithSpelling src a.replacements ((a.value "--page-size").bind String.toNat? |>.getD 4096))
 
 /-- The path and dependency stages can each change the mapped NOTE context.
     Check both endpoints before the existing single publication. -/
@@ -342,9 +352,8 @@ def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
   if (input[4]? == some 1 || input[5]? == some 2) && input != out then
     for bytes in [input,out] do
       let _ ← IO.ofExcept ((StoredNeeded.noRuntimeCache bytes.size).run bytes)
-  if a.editsSearchPath then
-    IO.ofExcept (ClassView.retainRuntimeRelocations input out)
-  else if !a.replacements.isEmpty then IO.ofExcept (NeededReplacement.retainForeignOperands input out)
+  if a.editsSearchPath then IO.ofExcept (ClassView.retainRuntimeRelocations input out)
+  if !a.replacements.isEmpty then IO.ofExcept (NeededReplacement.retainForeignOperands input out)
   publishPathFile a opts path input out roleGoal
 
 /-- A bare DT_DEBUG insertion into a complete physical row array with neither a

@@ -116,4 +116,79 @@ def View.placeStack (v : View) (input : ByteArray) (enable : Bool) (pageSize? : 
     throw "enlarged program table failed stack or readable LOAD interpretation"
   return out
 
+/-- A growing fixed-address executable can gain a lower read-only header page.
+Only the two tables in the new prefix use shifted file coordinates. Appending
+the entire edited image keeps every original LOAD byte at its old VA, including
+the writable DYNAMIC and its protection by GNU_RELRO. -/
+def lowerExecHeaders (source edited : ByteArray) (page : Nat) : Option ByteArray := do
+  guard (source[16]? == some 2 && source[18]? == some 62)
+  let old ← (view source).toOption
+  let v ← (view edited).toOption
+  let f := v.format
+  guard (f == ⟨true,false⟩ && old.format == f && v.objType == 2 &&
+    f.field edited f.header 0 .machine == 62 && page ≥ 4096 && page &&& (page-1) == 0)
+  let linkedPool (w : View) (bs : ByteArray) := do
+    let dyn ← (w.section bs ".dynamic").toOption
+    let pool ← w.sections[dyn.link]?
+    guard (pool.kind == 3)
+    return pool
+  let pool ← linkedPool v edited
+  let oldFirst ← old.segments.find? (·.kind == 1)
+  guard ((← linkedPool old source).file.len < pool.file.len && oldFirst.file.pos == 0 &&
+    oldFirst.file.len < pool.file.pos + pool.file.len)
+  let rows := readPrograms v edited
+  let i ← rows.findIdx? (·.type == PhType.PT_LOAD)
+  let first ← rows[i]?
+  let base := first.vaddr.val
+  guard (pool.addr == base + pool.file.pos && pool.file.pos + pool.file.len ≤ first.filesz.val)
+  guard (first.offset.val == 0 && first.flags == 4 && base % page == 0 &&
+    base ≥ 65536 + page && v.pht.pos == f.header.size && rows.size+1 < 0xffff &&
+    f.header.size+v.pht.len ≤ first.filesz.val && rows.all (fun p =>
+      p.type != PhType.PT_LOAD || base ≤ p.vaddr.val))
+  let #[ph] := rows.filter (·.type == PhType.PT_PHDR) | none
+  guard (ph.offset.val == v.pht.pos && ph.vaddr.val == base+v.pht.pos &&
+    ph.filesz.val == v.pht.len && ph.memsz == ph.filesz)
+  let len := v.pht.len + f.program.size
+  let shoff := f.header.size + len
+  guard (shoff ≤ page)
+  let alignment := rows.foldl (fun n p => n.lcm (max 1 p.align.val)) 4096
+  let step := (List.range v.sections.size).foldl (fun n j =>
+    n.lcm (max 1 (f.field edited f.sectionTable (v.sht.pos+j*f.sectionTable.size) .alignment))) alignment
+  let shift := roundUp (shoff+v.sht.len) step
+  guard (shift ≤ max (2*1024*1024) edited.size)
+  let low := base-page
+  -- An old declaration may have pointed outside the original image. The
+  -- newly readable *page*, including its trailing bytes, must not activate it.
+  let window : Span := ⟨low,page⟩
+  let clear := fun addr size => !window.overlaps ⟨addr,max 1 size⟩
+  guard (clear (f.field edited f.header 0 .entry) 1 &&
+    rows.all (fun p => clear p.vaddr.val p.memsz.val) &&
+    v.sections.zipIdx.all (fun (s,j) =>
+      f.field edited f.sectionTable (v.sht.pos+j*f.sectionTable.size) .flags &&& 2 == 0 ||
+        clear s.addr s.file.len))
+  let #[dyn] := rows.filter (·.type == PhType.PT_DYNAMIC) | none
+  let named ← (v.section edited ".dynamic").toOption
+  guard (named.file.pos == dyn.offset.val && named.addr == dyn.vaddr.val &&
+    named.file.len ≤ dyn.filesz.val)
+  -- A numeric value in the reserved page is conservatively left to the
+  -- existing placement, including machine-specific DYNAMIC tags.
+  guard ((← (f.rows edited named.file).toOption).all (fun (_,addr) => clear addr 1))
+  let hdr : ProgramHeader := ⟨PhType.PT_LOAD,4,⟨0⟩,⟨low⟩,⟨low⟩,⟨shoff⟩,⟨shoff⟩,⟨page⟩⟩
+  let kept := rows.map fun p => if p.type == PhType.PT_PHDR then
+    {p with vaddr := ⟨low+v.pht.pos⟩, paddr := ⟨low+v.pht.pos⟩, filesz := ⟨len⟩, memsz := ⟨len⟩}
+    else if p.offset.val == 0 && p.filesz.val == 0 && p.memsz.val == 0 then p
+    else {p with offset := ⟨p.offset.val+shift⟩}
+  let placed := kept.extract 0 i ++ #[hdr] ++ kept.extract i kept.size
+  let mut headerBytes := (v.ehdr.bytes edited) ++ ⟨Array.replicate (shift-v.ehdr.len) 0⟩
+  headerBytes ← (f.put headerBytes f.header 0 .shoff shoff).toOption
+  headerBytes ← (f.put headerBytes f.header 0 .phnum placed.size).toOption
+  for h : j in [:placed.size] do
+    headerBytes ← (putProgram f headerBytes (v.pht.pos+j*f.program.size) placed[j]).toOption
+  headerBytes := edited.copySlice v.sht.pos headerBytes shoff v.sht.len
+  for h : j in [:v.sections.size] do
+    let pos := v.sections[j].file.pos
+    if pos != 0 || (v.sections[j].kind != 0 && v.sections[j].file.len != 0) then
+      headerBytes ← (f.put headerBytes f.sectionTable (shoff+j*f.sectionTable.size) .offset (pos+shift)).toOption
+  return headerBytes ++ edited
+
 end Patchelf.Elf.ClassView

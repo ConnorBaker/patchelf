@@ -6,7 +6,6 @@
 module
 
 public import Patchelf.Elf.ObservableCombinators
-meta import Std.Tactic.BVDecide
 
 @[expose] public section
 
@@ -20,7 +19,9 @@ def noDefaultLib (e : ValidElfFile) (_h : e.dynamic.isSome) : ValidElfFile :=
 
 /-- OR-idempotence on the masked bit: `(x ||| y) &&& y = y`. -/
 private theorem or_and_same (x y : UInt64) : (x ||| y) &&& y = y := by
-  bv_decide
+  apply UInt64.toBitVec_inj.mp
+  apply BitVec.eq_of_getElem_eq
+  simp +contextual
 
 /-- Main observable: DT_FLAGS_1 is present with DF_1_NODEFLIB bit set. -/
 theorem noDefaultLib_observable (e : ValidElfFile) (h : e.dynamic.isSome) :
