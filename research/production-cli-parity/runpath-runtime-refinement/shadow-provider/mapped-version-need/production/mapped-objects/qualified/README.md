@@ -68,3 +68,5 @@ directory, recompiles both public proof entry points against the replacement
 producer, and verifies the ordinary editor and guests on six new inputs.
 
 Use the parent replay’s `absent/input.elf` and `count-one/input.elf` as the respective files `--swaps/absent` and `--swaps/count-one`, with the matching libraries under `--swaps/a`. The ordinary single-provider fixtures also use those directory names. Root’s first replay used those inputs and correctly failed at the generated fixture digest. The runner now verifies both original digests before compiling.
+
+[Source-qualified interpretation of both changed string pools](projected-pools/README.md).

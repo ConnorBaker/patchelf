@@ -1,0 +1,26 @@
+--- NeededRoleChange.lean
++++ NeededRoleChange.lean
+@@ -14,2 +14,2 @@
+-def atPool (pool : ByteArray) (before after : Array (Nat × Nat)) (pairs : List Names) :
+-    Except String (Compared (refStrings pool before) (refStrings pool after) pairs) := do
++def atPools (pool newPool : ByteArray) (before after : Array (Nat × Nat)) (pairs : List Names) :
++    Except String (Compared (refStrings pool before) (refStrings newPool after) pairs) := do
+@@ -17 +17 @@
+-  let ⟨new,nb⟩ ← record (refStrings pool after)
++  let ⟨new,nb⟩ ← record (refStrings newPool after)
+@@ -26,2 +26,5 @@
+-  let l ← atPool (s.pool.file.bytes src) rows new pairs
+-  let ⟨lic⟩ ← needProof (Licensed src ws [s.names.file,s.pool.file]) "changed section-name or linked string pool"
++  let ⟨lic⟩ ← needProof (Licensed src ws [s.names.file]) "changed section-name table"
++  let ⟨fit⟩ ← needProof (s.pool.file.pos+s.pool.file.len ≤ src.size) "linked pool exceeds source"
++  have valid : Licensed src ws [] := ⟨lic.1,by simp⟩
++  have pool := NeededReplacement.poolCells_emitted valid fit
++  let l ← atPools (s.pool.file.bytes src) (NeededReplacement.poolCells src ws s.pool.file) rows new pairs
+@@ -37 +40 @@
+-      emit_read lic (s := s.pool.file) (by simp),Bool.false_eq_true,if_false,if_true,Bind.bind,Except.bind,pure,Except.pure] using l.after⟩
++      pool,Bool.false_eq_true,if_false,if_true,Bind.bind,Except.bind,pure,Except.pure] using l.after⟩
+@@ -81,2 +84,2 @@
+-  let a ← atPool m.pool m.oldRows m.rows pairs
+-  let b ← atPool o.pool o.oldRows o.rows pairs
++  let a ← atPools m.oldPool m.pool m.oldRows m.rows pairs
++  let b ← atPools o.oldPool o.pool o.oldRows o.rows pairs
