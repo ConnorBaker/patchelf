@@ -1,3 +1,4 @@
+import HandlerOutput
 import CheckStatic
 import OriginalFree
 open Patchelf.Elf Patchelf.Elf.ClassView Patchelf.Elf.Adapter Patchelf.CLI
@@ -12,9 +13,19 @@ def Claimed (opts : Options) (src path : ByteArray) : Prop :=
     firstPathMeaning out (some (pathCode opts.forceRpath,path)) = .ok (false,#[]) ∧
     (do let w ← view out; w.dynamicStrings out) = .ok #[(pathCode opts.forceRpath,path)]
 
+structure Qualified (opts : Options) (src path : ByteArray) where
+  parsed : ParsedElf
+  original : parse src = .ok parsed
+  edit : ElfFile
+  ready : Direct src parsed.elf edit
+  result : let out := encodeEditWith opts.pageSize parsed.elf edit (some src)
+           replacePathRowsBytes opts src parsed.elf path = .ok (.bytes out) ∧
+           firstPathMeaning out (some (pathCode opts.forceRpath,path)) = .ok (false,#[]) ∧
+           (do let w ← view out; w.dynamicStrings out) = .ok #[(pathCode opts.forceRpath,path)]
+
 /-- The executable decision only consumes the original bytes, requested spelling
     and the allocator's structured resources. All final reads occur in its proof. -/
-def certificate (opts : Options) (src path : ByteArray) : Except String (PLift (Claimed opts src path)) := do
+def prepareCertificate (opts : Options) (src path : ByteArray) : Except String (Qualified opts src path) := do
   match hp : parse src with
   | .error _ => throw "source parser"
   | .ok parsed =>
@@ -44,11 +55,19 @@ def certificate (opts : Options) (src path : ByteArray) : Except String (PLift (
       let has : v.dynamic.isSome := by simp [dyn]
       let edit := toElfFile e (replacePathBytes src e v opts.forceRpath path has none)
       let ⟨r,g⟩ ← static? src e edit ix 5 p.value s.value
-      return ⟨by
+      return ⟨parsed,hp,edit,r.direct,by
         obtain ⟨out,actual,meaning,text⟩ := sectionPublic opts src e v path h.value p.value s.value last.value
           original hv ((checkFree src e).mp free) dyn small raw.1 raw.2 ix index fit kind
           (Option.isNone_iff_eq_none.mp ni) sym first nd srcOK r g
-        exact ⟨parsed,out,hp,actual,meaning,text⟩⟩
+        have noPaths : (e.dynamic.getD #[]).filter DynEntry.isRpathish = #[] := by
+          rw [original]; simp [five,DynEntry.isRpathish]
+        have eq := handlerOutput opts src e path first noPaths nd srcOK hv has ((checkFree _ _).mp free) out actual
+        rw [←show out = encodeEditWith opts.pageSize e edit (some src) from eq]
+        exact ⟨actual,meaning,text⟩⟩
+
+def certificate (opts : Options) (src path : ByteArray) : Except String (PLift (Claimed opts src path)) := do
+  let q ← prepareCertificate opts src path
+  return ⟨⟨q.parsed,_,q.original,q.result⟩⟩
 
 end FirstStage
 #print axioms FirstStage.certificate
