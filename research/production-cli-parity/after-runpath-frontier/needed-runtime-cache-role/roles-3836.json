@@ -1,0 +1,151 @@
+{
+  "tool": "a15c7ba72f355f911615fe82384e6322a7efa3514ac8a8a95718a162a7bc557f",
+  "runner": "869a7dbf57f86a43cb538fe0456fcc58ad8ae9029c13cefede5d138eb9515231",
+  "reader_source": "2f9ac97b4017d82475432c2bded1e4236b48adf316c691cfdff3f002c712c54f",
+  "cases": {
+    "unversioned/canonical": {
+      "input": "d90236567cab52ad3bd8bc31ffc15b6c87133670e6230fc6be737741e51a5f4e",
+      "old_notes": [
+        {
+          "offset": 131072,
+          "address": 196608,
+          "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+        }
+      ],
+      "version_owner": false,
+      "historical": {
+        "status": 1,
+        "sentinel": true,
+        "diagnostic": "$HELPERS/WitnessRun.lean:5:0: error: source requires cache, retained program or trailer transport"
+      },
+      "successor": {
+        "status": 0,
+        "output": "1c9b90b821b27dcce5a867849fce3243d9c3a9ba86f1003110ca24ffda837dc5",
+        "notes": [
+          {
+            "offset": 131072,
+            "address": 196608,
+            "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+          }
+        ],
+        "native_exit": 0
+      },
+      "actual": {
+        "output": "1c9b90b821b27dcce5a867849fce3243d9c3a9ba86f1003110ca24ffda837dc5",
+        "notes": [
+          {
+            "offset": 131072,
+            "address": 196608,
+            "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+          }
+        ],
+        "native_exit": 0
+      }
+    },
+    "unversioned/hidden": {
+      "input": "c9a2944c31157863c5a2c97b52d7c263138de3f9195a6ac406fec78b0da1c661",
+      "old_notes": [
+        {
+          "offset": 131072,
+          "address": 196608,
+          "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+        }
+      ],
+      "version_owner": false,
+      "historical": {
+        "status": 0,
+        "output": "3043cb2cee23530484b8374a0858dbfa1af9f40d92b5707e6513000fa49ed312",
+        "notes": [
+          {
+            "offset": 131072,
+            "address": 196608,
+            "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+          }
+        ],
+        "native_exit": 0
+      },
+      "successor": {
+        "status": 0,
+        "output": "3043cb2cee23530484b8374a0858dbfa1af9f40d92b5707e6513000fa49ed312",
+        "notes": [
+          {
+            "offset": 131072,
+            "address": 196608,
+            "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+          }
+        ],
+        "native_exit": 0
+      },
+      "actual": {
+        "output": "3043cb2cee23530484b8374a0858dbfa1af9f40d92b5707e6513000fa49ed312",
+        "notes": [
+          {
+            "offset": 131072,
+            "address": 196608,
+            "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+          }
+        ],
+        "native_exit": 0
+      }
+    },
+    "versioned/canonical": {
+      "input": "27277eca7584fd7834df7e7e4d77d6cba59f63929ac7d6334a2aaac17b42bd81",
+      "old_notes": [
+        {
+          "offset": 131072,
+          "address": 196608,
+          "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+        }
+      ],
+      "version_owner": true,
+      "historical": {
+        "status": 1,
+        "sentinel": true,
+        "diagnostic": "$HELPERS/WitnessRun.lean:5:0: error: source requires cache, retained program or trailer transport"
+      },
+      "successor": {
+        "status": 1,
+        "sentinel": true,
+        "diagnostic": "$HELPERS/WitnessRun.lean:5:0: error: source replacement requires cache removal"
+      },
+      "actual": {
+        "output": "4332132b6bfdb53f45ca425cbffa47a1ddf7109bb8e68da904c9bb66e0ed9296",
+        "notes": [],
+        "native_exit": 0
+      }
+    },
+    "versioned/hidden": {
+      "input": "1126945d90ae6c982dd6d6c68bdf254b246424080a645365e84b27cda5d33bb2",
+      "old_notes": [
+        {
+          "offset": 131072,
+          "address": 196608,
+          "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+        }
+      ],
+      "version_owner": true,
+      "historical": {
+        "status": 0,
+        "output": "d2839564fec9d1e5e5d78856216014e9fda392056617b711ef79cdfb283546b1",
+        "notes": [
+          {
+            "offset": 131072,
+            "address": 196608,
+            "descriptor": "b4098c740401920bc1cc83aec132d023a7fabb5b4b93246d93b3657c26c72ed7"
+          }
+        ],
+        "native_exit": 0
+      },
+      "successor": {
+        "status": 1,
+        "sentinel": true,
+        "diagnostic": "$HELPERS/WitnessRun.lean:5:0: error: source replacement requires cache removal"
+      },
+      "actual": {
+        "output": "3f0c89040836155f3e7a85523e8616189570d98304deedbf010c12a82652183d",
+        "notes": [],
+        "native_exit": 0
+      }
+    }
+  }
+}
