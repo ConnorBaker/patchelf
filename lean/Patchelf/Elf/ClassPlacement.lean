@@ -255,15 +255,9 @@ def View.stringRoles (v : View) (bs : ByteArray) : Except String (List (Array (N
 
 def pathTag (tag : Nat) := tag == 15 || tag == 29
 
-/-- Set or remove the path while retaining each role’s ordered nonpath names,
-including simultaneous dependency replacements. -/
-def checkPathStringRoles (src dst : ByteArray) (requested : Option (Nat × ByteArray))
-    (names : List (ByteArray × ByteArray)) : Except String Unit := do
-  if src[4]? != some 1 || src[5]? != some 1 then return
-  let v ← view src
-  unless (v.i386Pages src).isSome do return
-  let before ← v.stringRoles src
-  let after ← (← view dst).stringRoles dst
+/-- Compare each source role with its own resulting search path and retained names. -/
+def checkPathRoleRequest (before after : List (Array (Nat × ByteArray)))
+    (requested : Option (Nat × ByteArray)) (names : List (ByteArray × ByteArray)) : Except String Unit := do
   let kept := fun (rows : Array (Nat × ByteArray)) => rows.filter (fun (k,_) => !pathTag k)
   let paths := fun (rows : Array (Nat × ByteArray)) => rows.filter (fun (k,_) => pathTag k)
   need (before.length == after.length && (before.zip after).all fun (old,new) =>
@@ -273,6 +267,17 @@ def checkPathStringRoles (src dst : ByteArray) (requested : Option (Nat × ByteA
       | some (tag,text) => if text.isEmpty && (paths old).isEmpty then #[]
         else #[(tag,(StringTable.findNullFrom text 0 0).getD text)]
     kept new == expected && paths new == wanted) "published dynamic strings differ from their role requests"
+
+/-- Set or remove the path while retaining each role’s ordered nonpath names,
+including simultaneous dependency replacements. -/
+def checkPathStringRoles (src dst : ByteArray) (requested : Option (Nat × ByteArray))
+    (names : List (ByteArray × ByteArray)) : Except String Unit := do
+  if src[4]? != some 1 || src[5]? != some 1 then return
+  let v ← view src
+  unless (v.i386Pages src).isSome do return
+  let before ← v.stringRoles src
+  let after ← (← view dst).stringRoles dst
+  checkPathRoleRequest before after requested names
 
 def checkSetStringRoles (src dst text : ByteArray) (tag : Nat) (names : List (ByteArray × ByteArray)) :=
   checkPathStringRoles src dst (some (tag,text)) names

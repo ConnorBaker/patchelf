@@ -530,6 +530,15 @@ def foreignPathFlags (a : FlagArgs) (src : ByteArray) : IO ByteArray := do
   let out ← replaceForeignNeeded a src
   if a.has "--no-default-lib" then IO.ofExcept (ClassView.setNoDefaultLib out) else pure out
 
+/-- Reserve the following NEEDED spellings in the pool already being grown for a
+    missing path. The embedded terminator keeps the requested path unchanged. -/
+def pathWithNeededStorage (input path : ByteArray) (names : List ByteArray)
+    (force : Bool) (page : Nat) (keep : Bool) : Except String ByteArray := do
+  unless path.isEmpty do
+    let reserve := (ClassView.nameSet names).foldl (fun pool name => pool ++ name.push 0) (path.push 0)
+    if let .ok middle := ClassView.insertPath input reserve force none page keep then return middle
+  ClassView.setClassPath input path force none page keep
+
 /-- Choose a publication from the supplied candidate and an optional additional
     source realization. A candidate which passes the original cache query retains priority. -/
 def cachePublication (src out : ByteArray) (alternative : Unit → Except String ByteArray) : Except String ByteArray := do
@@ -752,7 +761,12 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
             if let .error e := validateElfFile target.elf (preservedEmptySegments := true) then
               throw <| IO.userError s!"validate: {e.message}"
           return ← publishFlagFile a opts path input bytes
-  if (a.replacements.isEmpty || foreign) && a.renames.isEmpty &&
+  let addAfterSet := foreign && (a.pathValue "--set-rpath").isSome && (a.bytesValue "--add-needed").isSome &&
+    a.replacements.isEmpty && a.renames.isEmpty &&
+    a.flags.all (fun k => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections",
+      "--print-rpath","--print-needed"].contains k) &&
+    a.values.all (fun (k,_) => ["--set-rpath","--add-needed","--output","--page-size"].contains k)
+  if addAfterSet || (a.replacements.isEmpty || foreign) && a.renames.isEmpty &&
       a.flags.all (fun key => (foreign && (key == "--no-default-lib" || key == "--print-rpath")) || ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections",
         "--shrink-rpath"].contains key) &&
       a.values.all (fun (key,_) => (foreign && key == "--add-rpath") || ["--set-rpath","--set-interpreter","--output","--page-size",
@@ -817,7 +831,10 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         let result := do
           let write := fun (page : Option Nat) => ClassView.setClassPath pathInput requested opts.forceRpath
             stageInterpreter (page.getD 4096) (a.has "--no-clobber-old-sections")
-          if foreign || stageInterpreter.isSome then write opts.pageSize
+          if addAfterSet then
+            pathWithNeededStorage pathInput requested (a.byteStrings "--add-needed")
+              opts.forceRpath (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections")
+          else if foreign || stageInterpreter.isSome then write opts.pageSize
           else
             (← PathOccurrences.evidence pathInput requested opts.forceRpath).place pathInput requested opts.forceRpath opts.pageSize write
         match result with
@@ -828,6 +845,17 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
               (out == pathInput || (ClassView.view pathInput >>= (·.runtimeCacheNotes pathInput)).toOption.any List.isEmpty))
           if accepted then
             Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
+            if addAfterSet then
+              let v ← IO.ofExcept (ClassView.view out)
+              let mid ← IO.ofExcept (v.stringRoles out)
+              let before ← IO.ofExcept ((← IO.ofExcept (ClassView.view input)).stringRoles input)
+              IO.ofExcept (ClassView.checkPathRoleRequest before mid
+                (some (if opts.forceRpath then 15 else 29, requested)) [])
+              if a.has "--print-needed" then printNeededLines v out
+              let names := a.byteStrings "--add-needed"
+              let final ← IO.ofExcept (ClassView.addDynamicNeededBytes out names (opts.pageSize.getD 4096)
+                (a.has "--no-clobber-old-sections"))
+              return ← publishPathOrNeeded a opts path input final (some (mid.map (ClassView.addedDynamicStrings names)))
             return ← publishPathOrNeeded a opts path input (← foreignPathFlags a out)
         | .error why => if foreign then throw <| IO.userError why
   let fixedOnly := (a.bytesValue "--set-interpreter").isNone && !a.has "--set-execstack" && !a.has "--clear-execstack"
