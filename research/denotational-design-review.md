@@ -1,5 +1,7 @@
 # Reviewing an ELF transformation
 
+A version requirement names a provider; a relocation selects a symbol whose VERSYM entry indexes a requirement. Retaining every provider and version name separately can still change the required symbol version. On the i386 alias control the original consumers both read 8. Writing 58 for the new provider made choice request VER_2 instead of VER_1. The repaired consumer with separate mapped VERSYM storage runs against the same replacement, as does the disjoint control. [Two matched layouts and executable comparison](production-cli-parity/runpath-runtime-refinement/shadow-provider/mapped-version-need/independent/README.md#the-version-a-relocation-actually-requests)
+
 A shrink request further depends on the package environment. Holding even the complete ELF file fixed, change which libraries exist in one absolute directory. The section and runtime roles refer to different dependencies; each can require keeping the directory when the other requires dropping it. Compute the desired path by applying the same component selection to each role's dependencies in that environment. Encoding two equal source paths at the same text does not imply their desired results agree. [Fixed-source controls](production-cli-parity/runpath-runtime-refinement/shadow-provider/shrink-providers-b83.json)
 
 
