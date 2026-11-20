@@ -1,0 +1,165 @@
+{
+  "binary_sha256": {
+    "lean": "e151fcde5403a2356209884c4f212bf0e0ef0aba7ca01c0e2a3610e866344dd1",
+    "upstream": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9"
+  },
+  "cases": {
+    "ordinary": {
+      "name_hex": "6c696273686164655f612e736f",
+      "original_path": [
+        "/proc/self/cwd/a",
+        "/proc/self/cwd/b"
+      ],
+      "source_sha256": "4366c1951ef5cca8d9fac5355f3e750a10a678a71fd0c9e0e96071d85c8003a8",
+      "provider_sha256": "e022dcf92ecdd312c141fa273cd417b88be7561fa4e5817b7b5cc30260c52526",
+      "prefixes": [],
+      "lean": {
+        "--shrink-rpath": {
+          "RUNPATH": [
+            "/proc/self/cwd/b"
+          ],
+          "dlopen_client_status": 0,
+          "output_sha256": "c4ab7fc050356ba76ef72902cead19bf10bb6b8f11877bc47095f8f4bfca39a5"
+        },
+        "--remove-rpath": {
+          "RUNPATH": [],
+          "dlopen_client_status": 3,
+          "output_sha256": "2699c7b3d2b1aec9bc8fa2a53b69cb196e55b939e6f713b18532ae6075ffb25c"
+        }
+      },
+      "upstream": {
+        "--shrink-rpath": {
+          "RUNPATH": [
+            "/proc/self/cwd/b"
+          ],
+          "dlopen_client_status": 0,
+          "output_sha256": "9d2e184b88b83e31a3b7a909650e95dbf84ce2b3bc9e6ca9a129ecca4db8545a"
+        },
+        "--remove-rpath": {
+          "RUNPATH": [],
+          "dlopen_client_status": 3,
+          "output_sha256": "2699c7b3d2b1aec9bc8fa2a53b69cb196e55b939e6f713b18532ae6075ffb25c"
+        }
+      }
+    },
+    "absent-prefix": {
+      "name_hex": "6c696273686164655f622e736f",
+      "original_path": [
+        "/proc/self/cwd/a",
+        "/proc/self/cwd/b"
+      ],
+      "source_sha256": "c684ee706ab0cb47bb1ed5e74eb96bbe58f780f91ebd33295a6838a724979ddd",
+      "provider_sha256": "beb2a685381447671bd55512eaa90985f1bcdea45950cc7e72caf40fad8d5d38",
+      "prefixes": [
+        "/absent"
+      ],
+      "lean": {
+        "--shrink-rpath": {
+          "RUNPATH": [
+            ""
+          ],
+          "dlopen_client_status": 3,
+          "output_sha256": "db0f9c9f2eab21a965c76ff6e4bcb01f26cd1882ee650669c1b8ac9ae74bc5ae"
+        },
+        "--remove-rpath": {
+          "RUNPATH": [],
+          "dlopen_client_status": 3,
+          "output_sha256": "6807d89d4acc97508b9ca7d91b216ded79cf9868988e4786ec206344bc8c6cf8"
+        }
+      },
+      "upstream": {
+        "--shrink-rpath": {
+          "RUNPATH": [
+            ""
+          ],
+          "dlopen_client_status": 3,
+          "output_sha256": "6d89b25c841a1e9162be8eb32049c5b6cdd7bc4d66b11e2b525d22e523f32269"
+        },
+        "--remove-rpath": {
+          "RUNPATH": [],
+          "dlopen_client_status": 3,
+          "output_sha256": "6807d89d4acc97508b9ca7d91b216ded79cf9868988e4786ec206344bc8c6cf8"
+        }
+      }
+    },
+    "relative": {
+      "name_hex": "6c696273686164655f632e736f",
+      "original_path": [
+        "$ORIGIN/b",
+        "/proc/self/cwd/a",
+        "/proc/self/cwd/b"
+      ],
+      "source_sha256": "175220e789296c79c5e814a9448b9554d2243100549e8271e0dcb022257360af",
+      "provider_sha256": "679c738677e9c655230c07dc79ce67681e80f5fc564dd869df6e56f1903d7288",
+      "prefixes": [
+        "/absent"
+      ],
+      "lean": {
+        "--shrink-rpath": {
+          "RUNPATH": [
+            "$ORIGIN/b"
+          ],
+          "dlopen_client_status": 0,
+          "output_sha256": "aed071a38fd70d11e960e5695e8cc29474afc1c59187c4af4cf86347310ff5a7"
+        },
+        "--remove-rpath": {
+          "RUNPATH": [],
+          "dlopen_client_status": 3,
+          "output_sha256": "04b0b1fe155a1852cbff15f081762ce7a784d5af55834d4fab853dc5aa1bc87d"
+        }
+      },
+      "upstream": {
+        "--shrink-rpath": {
+          "RUNPATH": [
+            "$ORIGIN/b"
+          ],
+          "dlopen_client_status": 0,
+          "output_sha256": "8fba9df37d574eb8be5c425a20d5b8cfeb848cca1559687d33ef688b2dc135a1"
+        },
+        "--remove-rpath": {
+          "RUNPATH": [],
+          "dlopen_client_status": 3,
+          "output_sha256": "04b0b1fe155a1852cbff15f081762ce7a784d5af55834d4fab853dc5aa1bc87d"
+        }
+      }
+    },
+    "byte-name": {
+      "name_hex": "6c696273686164655fff2e736f",
+      "original_path": [
+        "/proc/self/cwd/a",
+        "/proc/self/cwd/b"
+      ],
+      "source_sha256": "d92b4d70bb5117ff45b20478825bab916bdae8c8879112d05619029a4749d1b4",
+      "provider_sha256": "9f6cf861efd2c7f6ab309010d786cbda584ab55c2a9a2f2a88a83feda6723387",
+      "prefixes": [],
+      "lean": {
+        "--shrink-rpath": {
+          "RUNPATH": [
+            ""
+          ],
+          "dlopen_client_status": 3,
+          "output_sha256": "6c6a0bb2bcca375f7b5d23c68bcb5850d5bf238041e32d45386de20da424bf45"
+        },
+        "--remove-rpath": {
+          "RUNPATH": [],
+          "dlopen_client_status": 3,
+          "output_sha256": "d47a88bd7e3be5b53510097cc145aa1742322c1f3d54e91680a98a58f47b6314"
+        }
+      },
+      "upstream": {
+        "--shrink-rpath": {
+          "RUNPATH": [
+            "/proc/self/cwd/b"
+          ],
+          "dlopen_client_status": 0,
+          "output_sha256": "d4029eca012d00f9d22088300c721ac32e07cce9deb8dc5871da2047f3e4c38b"
+        },
+        "--remove-rpath": {
+          "RUNPATH": [],
+          "dlopen_client_status": 3,
+          "output_sha256": "d47a88bd7e3be5b53510097cc145aa1742322c1f3d54e91680a98a58f47b6314"
+        }
+      }
+    }
+  }
+}

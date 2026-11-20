@@ -1,0 +1,75 @@
+"""Compare both public shrink commands and the native DSO consumer on Linux."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+parser = argparse.ArgumentParser()
+parser.add_argument("lean_binary", type=Path)
+parser.add_argument("upstream_binary", type=Path)
+args = parser.parse_args()
+tools = {"lean": args.lean_binary.resolve(), "upstream": args.upstream_binary.resolve()}
+digest = lambda path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+with tempfile.TemporaryDirectory(prefix="patchelf-shrink-") as work:
+    root = Path(work)
+    def run(argv, *, check=True):
+        return subprocess.run(argv, cwd=root, check=check, capture_output=True,
+                              env={"PATH": os.defpath, "LC_ALL": "C"})
+    def path_text(file):
+        lines = run(["readelf", "-dW", file]).stdout.splitlines()
+        return [line.split(b"[", 1)[1].rstrip(b"]").decode() for line in lines if b"(RUNPATH)" in line]
+    (root/"p.c").write_text("int shade(void) { return 17; }\n")
+    (root/"c.c").write_text("extern int shade(void); int query(void) { return shade(); }\n")
+    (root/"loader.c").write_text("""
+#include <dlfcn.h>
+int main(int argc, char **argv) {
+    if (argc != 2) return 2;
+    void *dso = dlopen(argv[1], RTLD_NOW);
+    if (!dso) return 3;
+    int (*query)(void) = (int (*)(void))dlsym(dso, "query");
+    return !query || query() != 17;
+}
+""")
+    run(["cc", "loader.c", "-o", "loader", "-ldl"])
+    for directory in ["a", "b"]:
+        (root/directory).mkdir()
+    a, b = "/proc/self/cwd/a", "/proc/self/cwd/b"
+    record = {"binary_sha256": {k: digest(v) for k, v in tools.items()}, "cases": {}}
+    for case, name, dirs, prefixes in [
+        ("ordinary", b"libshade_a.so", [a,b], []),
+        ("absent-prefix", b"libshade_b.so", [a,b], ["/absent"]),
+        ("relative", b"libshade_c.so", ["$ORIGIN/b",a,b], ["/absent"]),
+        ("byte-name", b"libshade_\xff.so", [a,b], []),
+    ]:
+        provider = b"b/" + name
+        run([b"cc", b"-fPIC", b"-shared", b"-nostdlib", b"p.c", b"-Wl,-soname,"+name,
+             b"-o", provider])
+        source = case + ".so"
+        run([b"cc", b"-fPIC", b"-shared", b"-nostdlib", b"c.c", b"-Lb", b"-l:"+name,
+             b"-Wl,--enable-new-dtags,-rpath," + ":".join(dirs).encode(), b"-o", source.encode()])
+        assert run(["./loader", "./"+source]).returncode == 0
+        original = digest(root/source)
+        row = {"name_hex": name.hex(), "original_path": dirs, "source_sha256": original,
+               "provider_sha256": digest(root/os.fsdecode(provider)), "prefixes": prefixes}
+        for label, binary in tools.items():
+            row[label] = {}
+            for mode in ["--shrink-rpath", "--remove-rpath"]:
+                output = case + label + mode + ".so"
+                extra = ["--allowed-rpath-prefixes", ":".join(prefixes)] if prefixes and mode == "--shrink-rpath" else []
+                run([binary, mode, *extra, "--output", output, source])
+                rows = path_text(output)
+                loaded = run(["./loader", "./"+output], check=False).returncode
+                if mode == "--remove-rpath":
+                    assert rows == [] and loaded == 3, (case,label,rows,loaded)
+                else:
+                    expect = "" if case == "absent-prefix" or case == "byte-name" and label == "lean" else "$ORIGIN/b" if case == "relative" else b
+                    assert rows == [expect] and loaded == (0 if expect else 3), (case,label,rows,loaded)
+                row[label][mode] = {"RUNPATH": rows, "dlopen_client_status": loaded,
+                                    "output_sha256": digest(root/output)}
+                assert digest(root/source) == original
+        record["cases"][case] = row
+    print(json.dumps(record, indent=2))
