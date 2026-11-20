@@ -153,18 +153,30 @@ abbrev RetainedNotes := List (List NoteMeaning)
     content differs from the file table which supplies the original LOAD maps. -/
 abbrev RoleNotes := List (Nat × List RetainedNotes)
 
-def roleNotes (src : ByteArray) (use : ProgramTableUse := .both) : Except String RoleNotes := do
+def visitNoteRoles (src : ByteArray) (use : ProgramTableUse)
+    (visit : Format → Span → List RuntimeNoteArea → Except String α) :
+    Except String (List (Nat × List α)) := do
   let v ← view src
   let f := v.format
   let program := fun i => f.field src f.program (v.phBase i)
   let worlds ← phtWorlds v program use
   worlds.mapM fun (page,layers,origins) => do
-    let meanings ← origins.mapM fun origin => do
-      need (origin+v.pht.len ≤ src.size) "elected runtime program table outside file"
+    let observed ← origins.mapM fun origin => do
+      let table : Span := ⟨origin,v.pht.len⟩
+      need (table.within src.size) "elected runtime program table outside file"
       let row := fun i => f.field src f.program (origin+i*f.program.size)
-      let areas ← noteAreasIn v src.size row [layers]
-      return (← areas.mapM (·.meanings f src)).filter (!·.isEmpty)
-    return (page,meanings)
+      visit f table (← noteAreasIn v src.size row [layers])
+    return (page,observed)
+
+def roleNotes (src : ByteArray) (use : ProgramTableUse := .both) : Except String RoleNotes :=
+  visitNoteRoles src use fun f _ areas => do
+    return (← areas.mapM (·.meanings f src)).filter (!·.isEmpty)
+
+/-- End of the physical table and NOTE windows actually read by those roles. -/
+def noteReadEnd (src : ByteArray) : Except String Nat := do
+  let worlds ← visitNoteRoles src .both fun _ table areas => pure <|
+    areas.foldl (fun last a => max last (a.area.pos+a.area.len)) (table.pos+table.len)
+  return worlds.foldl (fun last (_,ends) => ends.foldl max last) 0
 
 def roleNotesCacheFree (value : RoleNotes) : Bool :=
   value.all fun (_,roles) => roles.all fun groups => groups.all fun rows =>

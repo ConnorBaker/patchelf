@@ -3,6 +3,7 @@ module
 import all Std.Data.ByteSlice
 
 public import Patchelf.Elf.Parser
+public import Patchelf.Elf.ClassCacheNotes
 
 @[expose] public section
 
@@ -60,7 +61,12 @@ def split (source : ByteArray) (elf : ElfFile) : Input := Id.run do
   for r in own.ranges.qsort (fun a b => a.start < b.start) do
     if last < min r.start source.size then holes := holes.push ⟨last, min r.start source.size⟩
     last := max last r.stop
-  return ⟨if own.stop < source.size then source.extract 0 own.stop else source, holes⟩
+  if own.stop ≥ source.size then return ⟨source,holes⟩
+  -- A later LOAD can map a page beyond its nominal file extent. Keep observed
+  -- bytes available to readers and use the existing hole-restoration policy.
+  let stop := max own.stop ((ClassView.noteReadEnd source).toOption.getD 0)
+  if own.stop < stop then holes := holes.push ⟨own.stop,stop⟩
+  return ⟨source.extract 0 stop,holes⟩
 
 def hasData (bytes : ByteArray) (r : Interval) : Bool := Id.run do
   for i in [r.start:r.stop] do
