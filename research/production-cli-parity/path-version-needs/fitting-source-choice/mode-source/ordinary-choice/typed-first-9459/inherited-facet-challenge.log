@@ -1,0 +1,8 @@
+'OriginalComparison.ForceCLI.run_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OriginalComparison.ForceCLI.publish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VersionSupport.ModeChecked.checkedFromPlan' depends on axioms: [propext, Classical.choice, Quot.sound]
+Traceback (most recent call last):
+  File "/tmp/patchelf-first-policies-aMeGaSpz/repo/research/production-cli-parity/path-version-needs/fitting-source-choice/mode-source/ordinary-choice/typed-first-9459/replay.py", line 63, in <module>
+    assert sha(Path(str(output)+ext)) == digest, (k, ext)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('TagMapRead', '.olean')

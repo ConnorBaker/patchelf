@@ -1,0 +1,49 @@
+{
+  "native": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+  "upstreamSource": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "sourceComparisons": {
+    "patchelf.cc": true,
+    "elf.h": true,
+    "patchelf.h": true
+  },
+  "upstreamExit": 0,
+  "source": "d1d12cae3ab9316c87e2236e8b4057f298bac709622ca90deaa934e7460d5c8b",
+  "cases": {
+    "mixed-608-False": {
+      "sha256": "671a06ddadec1d50189f96aea7592337dae35ce4b7b09d475564bb6dec588174",
+      "exit": 0,
+      "stdout": "71 99",
+      "stderr": ""
+    },
+    "mixed-608-True": {
+      "sha256": "671a06ddadec1d50189f96aea7592337dae35ce4b7b09d475564bb6dec588174",
+      "exit": 0,
+      "stdout": "71 99",
+      "stderr": ""
+    },
+    "mixed-9459-False": {
+      "sha256": "ccec6856fdbd3969a6e5bd493066226e4a44bb75729961c2b4e0a8874a062004",
+      "exit": 0,
+      "stdout": "71 99",
+      "stderr": ""
+    },
+    "mixed-9459-True": {
+      "sha256": "671a06ddadec1d50189f96aea7592337dae35ce4b7b09d475564bb6dec588174",
+      "exit": 0,
+      "stdout": "71 99",
+      "stderr": ""
+    },
+    "mixed-original": {
+      "sha256": "d1d12cae3ab9316c87e2236e8b4057f298bac709622ca90deaa934e7460d5c8b",
+      "exit": 0,
+      "stdout": "35 99",
+      "stderr": ""
+    },
+    "mixed-upstream": {
+      "sha256": "4607aa542d52bdbbb1b6204e5175c00d590e1536da4f03a04a152795d57f06ec",
+      "exit": 0,
+      "stdout": "71 99",
+      "stderr": ""
+    }
+  }
+}
