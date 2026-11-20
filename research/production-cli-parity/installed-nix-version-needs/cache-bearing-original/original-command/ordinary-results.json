@@ -1,0 +1,92 @@
+{
+  "source": "1a06502adfef1fb484b7c8cc9a19dbe920098c4d",
+  "modeSource": "f8c13ab7b196468f222faa743781530464d8708d",
+  "modeReverse": "1744cf8386824a5e012e8fa630dbece8470479a4",
+  "product": "f8fa943310f877a8752c96dbe7a520b27d9ce32e",
+  "compiler": "Lean 4.29.1 linux-aarch64",
+  "strict": true,
+  "kernel": "OriginalResourceCommand",
+  "cost": {
+    "SourceModePair": {
+      "modules": 329,
+      "physical": 47708,
+      "nonblank": 43362
+    },
+    "PairPublication": {
+      "modules": 329,
+      "physical": 47623,
+      "nonblank": 43277
+    },
+    "OriginalResourceCommand": {
+      "modules": 354,
+      "physical": 48853,
+      "nonblank": 44436
+    },
+    "OriginalResourceCase": {
+      "modules": 355,
+      "physical": 48863,
+      "nonblank": 44446
+    }
+  },
+  "cleanReplay": [
+    "'CacheFitImage.withPair' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CacheFitImage.literal_of_source' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "verified 355 modules and rebuilt 3 public proof modules"
+  ],
+  "supersededRuns": "Superseded validation import binding; these partial runs carry no final release admission. 1879357,1879358,2496053,2496054,2496078,2496079,2496095,2496100",
+  "scope": "Source qualifier evaluated by the Lean interpreter, compared with the complete preexisting ordinary native output. Literal IO publication derived by the kernel-checked theorem.",
+  "cases": [
+    {
+      "case": "cli",
+      "sourceSha256": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "requestSha256": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32",
+      "requestBytes": 703,
+      "expectedNativeSha256": "e7ebbbc0c46167f1c5ad1ae04d55eb006973c1b941ee9fbceeab94d2b2438293",
+      "expectedNativeBytes": 8456969,
+      "originalAssignments": 65,
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "<UTF-8 request-file contents>",
+        "--output",
+        "out",
+        "<source pathname>"
+      ],
+      "completeByteAgreement": true,
+      "exitStatus": 0,
+      "elapsedSeconds": 855.34,
+      "userSeconds": 409.58,
+      "peakKiB": 1079248,
+      "log": [
+        "source resources admitted; actual literal publication, validation, NOTE and path contract proved; 8456969 native bytes matched",
+        "855.34 real 409.58 user 1079248 KiB"
+      ]
+    },
+    {
+      "case": "lib",
+      "sourceSha256": "36a0ece641ac6dbead2adb0c67937d71c3778aa5bfc2dc74d51f310f6906b7ff",
+      "requestSha256": "80a2e3a0e3685f3c699302260f7baf87d91af574e8dbb4cea106c4b699dd7374",
+      "requestBytes": 537,
+      "expectedNativeSha256": "c19fc4a5ed487939b88b968794f7cf3121106b0484eddba1aeb53e487c8e5df3",
+      "expectedNativeBytes": 11122225,
+      "originalAssignments": 57,
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "<UTF-8 request-file contents>",
+        "--output",
+        "out",
+        "<source pathname>"
+      ],
+      "completeByteAgreement": true,
+      "exitStatus": 0,
+      "elapsedSeconds": 1022.96,
+      "userSeconds": 525.99,
+      "peakKiB": 1141168,
+      "log": [
+        "source resources admitted; actual literal publication, validation, NOTE and path contract proved; 11122225 native bytes matched",
+        "1022.96 real 525.99 user 1141168 KiB"
+      ]
+    }
+  ]
+}
