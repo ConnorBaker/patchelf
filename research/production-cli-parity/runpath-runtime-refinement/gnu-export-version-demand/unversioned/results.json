@@ -1,0 +1,508 @@
+{
+  "binaries": {
+    "original": "06db2ba6d9c5b17206b9e7e4585e4a57a1d422330e58d60d17e2dae77f2ed88f",
+    "routes": "ed7e4744eb3f578c923e6bb271a923ede9077c93869d8f3454ccdaaf1209b6ad",
+    "optional": "84b2f8d8d25878d03a30d14a1a9c6d6c0b9bc6bf7a6e2f146ac80acdcbe63f1d"
+  },
+  "cases": [
+    {
+      "case": "ordered",
+      "request": "V2",
+      "edit": "original",
+      "source": "d02a7eba2ec1db346e54922c989489ce19de554ddc9b721567bcbb82a8984fcd",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        null
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "bb90324301e45e3403c4e631e382c96d963fc7b94e2e0e3fc5d17eee87895095",
+      "observed": [
+        [
+          88,
+          ""
+        ],
+        null
+      ]
+    },
+    {
+      "case": "ordered",
+      "request": "V2",
+      "edit": "routes",
+      "source": "d02a7eba2ec1db346e54922c989489ce19de554ddc9b721567bcbb82a8984fcd",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        null
+      ],
+      "rc": 1,
+      "diagnostic": "patchelf: runtime symbol owner differs",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "case": "ordered",
+      "request": "V2",
+      "edit": "optional",
+      "source": "d02a7eba2ec1db346e54922c989489ce19de554ddc9b721567bcbb82a8984fcd",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        null
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "32c5bbe8f31c7d984a15564d1602c2ff1d4e14fdfbdcf19a315f7f3d1811cccd",
+      "observed": [
+        [
+          35,
+          ""
+        ],
+        null
+      ]
+    },
+    {
+      "case": "stale",
+      "request": "V2",
+      "edit": "original",
+      "source": "68199e39c73c5657a7c96bcc160513ba02287b5d3adc8f3f0032a66cf23dcbdc",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        null
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "a5029b6faf11bf8e770f3d5ae806a4c7ba98140f133ba370019a52de414cc82a",
+      "observed": [
+        [
+          88,
+          ""
+        ],
+        null
+      ]
+    },
+    {
+      "case": "stale",
+      "request": "V2",
+      "edit": "routes",
+      "source": "68199e39c73c5657a7c96bcc160513ba02287b5d3adc8f3f0032a66cf23dcbdc",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        null
+      ],
+      "rc": 1,
+      "diagnostic": "patchelf: expected one version-definition coordinate",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "case": "stale",
+      "request": "V2",
+      "edit": "optional",
+      "source": "68199e39c73c5657a7c96bcc160513ba02287b5d3adc8f3f0032a66cf23dcbdc",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        null
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "0f00165628f87d4bc3a775649db19fad4294ce42419f0e96be7f30635cb1b20b",
+      "observed": [
+        [
+          35,
+          ""
+        ],
+        null
+      ]
+    },
+    {
+      "case": "live-name",
+      "request": "V2",
+      "edit": "original",
+      "source": "8d28b149acb3b5a8a3baba15aa803c8479e5b802d5f54fed1712b873c1762be3",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        [
+          88,
+          ""
+        ]
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "7a2de94c2029812c96e0a892c4d6a55f92bb221e430a63cc8ce786fac88d2091",
+      "observed": [
+        [
+          35,
+          ""
+        ],
+        [
+          88,
+          ""
+        ]
+      ]
+    },
+    {
+      "case": "live-name",
+      "request": "V2",
+      "edit": "routes",
+      "source": "8d28b149acb3b5a8a3baba15aa803c8479e5b802d5f54fed1712b873c1762be3",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        [
+          88,
+          ""
+        ]
+      ],
+      "rc": 1,
+      "diagnostic": "patchelf: runtime symbol owner differs",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "case": "live-name",
+      "request": "V2",
+      "edit": "optional",
+      "source": "8d28b149acb3b5a8a3baba15aa803c8479e5b802d5f54fed1712b873c1762be3",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        [
+          88,
+          ""
+        ]
+      ],
+      "rc": 1,
+      "diagnostic": "patchelf: runtime symbol owner differs",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "case": "live-name-stored",
+      "request": "V2",
+      "edit": "original",
+      "source": "fd6a5dd0fa67d51e30188d56a5ba55908d21c790cdcd9fa534a8809680ba3661",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        [
+          88,
+          ""
+        ]
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "7d8b3242fbc3f42c3a125f29625e12e726881350924a2e86a7a0bc87d753450c",
+      "observed": [
+        [
+          35,
+          ""
+        ],
+        [
+          88,
+          ""
+        ]
+      ]
+    },
+    {
+      "case": "live-name-stored",
+      "request": "V2",
+      "edit": "routes",
+      "source": "fd6a5dd0fa67d51e30188d56a5ba55908d21c790cdcd9fa534a8809680ba3661",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        [
+          88,
+          ""
+        ]
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "7d8b3242fbc3f42c3a125f29625e12e726881350924a2e86a7a0bc87d753450c",
+      "observed": [
+        [
+          35,
+          ""
+        ],
+        [
+          88,
+          ""
+        ]
+      ]
+    },
+    {
+      "case": "live-name-stored",
+      "request": "V2",
+      "edit": "optional",
+      "source": "fd6a5dd0fa67d51e30188d56a5ba55908d21c790cdcd9fa534a8809680ba3661",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        [
+          88,
+          ""
+        ]
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "7d8b3242fbc3f42c3a125f29625e12e726881350924a2e86a7a0bc87d753450c",
+      "observed": [
+        [
+          35,
+          ""
+        ],
+        [
+          88,
+          ""
+        ]
+      ]
+    },
+    {
+      "case": "object",
+      "request": "V2",
+      "edit": "original",
+      "source": "58d24d715263582554ed651cceef0984e3576be79c505a987d6061a41ef27984",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        [
+          0,
+          "6f6c64"
+        ]
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "2e4094e6f7cafea7f77f46f3c00ef0db4ee36bcd7a85c201e10d341f40e4cc1f",
+      "observed": [
+        [
+          88,
+          ""
+        ],
+        [
+          0,
+          "6f6c64"
+        ]
+      ]
+    },
+    {
+      "case": "object",
+      "request": "V2",
+      "edit": "routes",
+      "source": "58d24d715263582554ed651cceef0984e3576be79c505a987d6061a41ef27984",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        [
+          0,
+          "6f6c64"
+        ]
+      ],
+      "rc": 1,
+      "diagnostic": "patchelf: runtime symbol owner differs",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "case": "object",
+      "request": "V2",
+      "edit": "optional",
+      "source": "58d24d715263582554ed651cceef0984e3576be79c505a987d6061a41ef27984",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        [
+          0,
+          "6f6c64"
+        ]
+      ],
+      "rc": 1,
+      "diagnostic": "patchelf: runtime symbol owner differs",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "case": "object",
+      "request": "old",
+      "edit": "original",
+      "source": "58d24d715263582554ed651cceef0984e3576be79c505a987d6061a41ef27984",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        [
+          0,
+          "6f6c64"
+        ]
+      ],
+      "rc": 1,
+      "diagnostic": "patchelf: runtime symbol owner differs",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "case": "object",
+      "request": "old",
+      "edit": "routes",
+      "source": "58d24d715263582554ed651cceef0984e3576be79c505a987d6061a41ef27984",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        [
+          0,
+          "6f6c64"
+        ]
+      ],
+      "rc": 1,
+      "diagnostic": "patchelf: runtime symbol owner differs",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "case": "object",
+      "request": "old",
+      "edit": "optional",
+      "source": "58d24d715263582554ed651cceef0984e3576be79c505a987d6061a41ef27984",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        [
+          0,
+          "6f6c64"
+        ]
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "9f0cc2127e2117bc89a86f50078c3fe94fd97ee16fd5025681082d4a50bb9164",
+      "observed": [
+        [
+          35,
+          ""
+        ],
+        [
+          0,
+          "6f6c64"
+        ]
+      ]
+    },
+    {
+      "case": "index-object",
+      "request": "V2",
+      "edit": "original",
+      "source": "004f0944036ec2ac6a8ec3c71e24d433a1a13f2f59d52d2a8b9ebfe2cc937e24",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        [
+          0,
+          "110000"
+        ]
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "7f9a9512bc1d07c4b6c2252020590258fd9ba5c0be7f1e6b71683b6c45928200",
+      "observed": [
+        [
+          35,
+          ""
+        ],
+        [
+          0,
+          "0e0000"
+        ]
+      ]
+    },
+    {
+      "case": "index-object",
+      "request": "V2",
+      "edit": "routes",
+      "source": "004f0944036ec2ac6a8ec3c71e24d433a1a13f2f59d52d2a8b9ebfe2cc937e24",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        [
+          0,
+          "110000"
+        ]
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "7f9a9512bc1d07c4b6c2252020590258fd9ba5c0be7f1e6b71683b6c45928200",
+      "observed": [
+        [
+          35,
+          ""
+        ],
+        [
+          0,
+          "0e0000"
+        ]
+      ]
+    },
+    {
+      "case": "index-object",
+      "request": "V2",
+      "edit": "optional",
+      "source": "004f0944036ec2ac6a8ec3c71e24d433a1a13f2f59d52d2a8b9ebfe2cc937e24",
+      "initial": [
+        [
+          35,
+          ""
+        ],
+        [
+          0,
+          "110000"
+        ]
+      ],
+      "rc": 0,
+      "diagnostic": "",
+      "output": "85eb9e6b9d9f1c88ef1eb6e8c9fa2231521f33b1f00456e79f2755b9589d6c34",
+      "observed": [
+        [
+          35,
+          ""
+        ],
+        [
+          0,
+          "110000"
+        ]
+      ]
+    }
+  ]
+}
