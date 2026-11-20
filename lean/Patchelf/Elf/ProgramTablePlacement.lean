@@ -154,7 +154,9 @@ theorem cases_chosen (before : ElfFile) (pageSize? : Option Nat) (e : ElfFile) :
 
 theorem valid (h : e.IsValid) : (place before pageSize? e).IsValid := by
   rcases cases_chosen before pageSize? e with eq | ok
-  · simpa only [place,eq,realize] using h
+  · unfold place
+    rw [eq]
+    exact h
   · have counts := h.header_counts
     refine ⟨?_,h.sections_wf,h.strtabs_wf,h.dynamic_wf,h.dynsym_wf,h.content_wf,h.types_distinct,h.names_unique⟩
     exact ⟨counts.1.trans ok.1.symm,counts.2⟩

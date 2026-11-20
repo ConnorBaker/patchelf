@@ -29,41 +29,43 @@ conversion elects the last RUNPATH if present. A growing replacement can also
 update the last RPATH. A short exclusive overwrite preserves its previous
 meaning when it refers to a different string. -/
 def replaceMultiplePathsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (data : ByteArray) :
-    Except CliError RunResult := withVersionPath input e fun definitions => do
-  let fail := fun s => Run.badPrecondition "replace path" s
-  let some rows := e.dynamic | throw (fail "missing DYNAMIC")
-  let some pool := e.dynstr | throw (fail "missing string pool")
-  let rp := finalTagIndex rows .rpath
-  let run := finalTagIndex rows .runpath
-  let some i := run.orElse fun _ => rp | throw (fail "missing source path")
-  let some src := rows[i]? | throw (fail "missing source path")
-  let some old := pool.lookup src.value.toNat | throw (fail "invalid source path")
-  let tag := if opts.forceRpath then DynTag.rpath else .runpath
-  let start := src.value.toNat
-  let some dyn := e.dynamicIdx.bind (e.sections[·]?) | throw (fail "missing DYNAMIC")
-  let some strings := e.dynstrIdx.bind (e.sections[·]?) | throw (fail "missing string pool")
-  let converted := if src.tag == tag then input else
-    Encoder.splice input (dyn.offset.val + i * Layout.dynEntrySize) (Writer.writeU64 tag.encodeU64)
-  if old == data then return .bytes converted
-  let v ← (Adapter.ofElfFile e).mapError fun err => fail (reprStr err)
-  let exclusive := exclusivePathAt? input e v src definitions
-  if let some (lo, hi) := exclusive then
-    if data.size ≤ hi - lo then
-      return .bytes (rewritePathRange converted (strings.offset.val + lo) (strings.offset.val + hi) data)
-  let also := if !opts.forceRpath && run.isSome then rp else none
-  -- Upstream's choice of secondary reference is independent of whether
-  -- our writer may safely reuse the source bytes (e.g. a program-only NOTE).
-  let replaceOther ← if also.isSome && data.size ≤ old.size then
-    upstreamPathShared input e pool (start + old.size)
-  else pure (decide (data.size > old.size))
-  let initialBytes := exclusive.elim pool.bytes fun (lo, hi) => rewritePathRange pool.bytes lo hi data
-  let dest := initialBytes.size
-  let pool := ((StringTable.mk initialBytes).appendPathBytes data).toTable
-  let rows := rows.mapIdx fun n d =>
-    if n == i then { tag, value := dest.toUInt64 }
-    else if replaceOther && also == some n then { d with value := dest.toUInt64 } else d
-  let target := Adapter.applyOpt e e.dynamicIdx (some rows) .dynamic
-  return .bytes (encodeEditWith opts.pageSize e (Adapter.applyOpt target e.dynstrIdx (some pool) .strtab))
+    Except CliError RunResult := do
+  requirePathPool input e
+  withVersionPath input e fun definitions => do
+    let fail := fun s => Run.badPrecondition "replace path" s
+    let some rows := e.dynamic | throw (fail "missing DYNAMIC")
+    let some pool := e.dynstr | throw (fail "missing string pool")
+    let rp := finalTagIndex rows .rpath
+    let run := finalTagIndex rows .runpath
+    let some i := run.orElse fun _ => rp | throw (fail "missing source path")
+    let some src := rows[i]? | throw (fail "missing source path")
+    let some old := pool.lookup src.value.toNat | throw (fail "invalid source path")
+    let tag := if opts.forceRpath then DynTag.rpath else .runpath
+    let start := src.value.toNat
+    let some dyn := e.dynamicIdx.bind (e.sections[·]?) | throw (fail "missing DYNAMIC")
+    let some strings := e.dynstrIdx.bind (e.sections[·]?) | throw (fail "missing string pool")
+    let converted := if src.tag == tag then input else
+      Encoder.splice input (dyn.offset.val + i * Layout.dynEntrySize) (Writer.writeU64 tag.encodeU64)
+    if old == data then return .bytes converted
+    let v ← (Adapter.ofElfFile e).mapError fun err => fail (reprStr err)
+    let exclusive := exclusivePathAt? input e v src definitions
+    if let some (lo, hi) := exclusive then
+      if data.size ≤ hi - lo then
+        return .bytes (rewritePathRange converted (strings.offset.val + lo) (strings.offset.val + hi) data)
+    let also := if !opts.forceRpath && run.isSome then rp else none
+    -- Upstream's choice of secondary reference is independent of whether
+    -- our writer may safely reuse the source bytes (e.g. a program-only NOTE).
+    let replaceOther ← if also.isSome && data.size ≤ old.size then
+      upstreamPathShared input e pool (start + old.size)
+    else pure (decide (data.size > old.size))
+    let initialBytes := exclusive.elim pool.bytes fun (lo, hi) => rewritePathRange pool.bytes lo hi data
+    let dest := initialBytes.size
+    let pool := ((StringTable.mk initialBytes).appendPathBytes data).toTable
+    let rows := rows.mapIdx fun n d =>
+      if n == i then { tag, value := dest.toUInt64 }
+      else if replaceOther && also == some n then { d with value := dest.toUInt64 } else d
+    let target := Adapter.applyOpt e e.dynamicIdx (some rows) .dynamic
+    return .bytes (encodeEditWith opts.pageSize e (Adapter.applyOpt target e.dynstrIdx (some pool) .strtab))
 
 def replaceMultiplePaths (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
     Except CliError RunResult :=

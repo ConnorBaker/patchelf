@@ -1902,7 +1902,7 @@ theorem sectionsFromShdrs_eq (e : ElfFile)
     original `ParsedElf`. -/
 theorem parse_encode_roundtrip (e : ParsedElf) (hPre : EncodePreconditions e.elf) :
     parse (encode e.elf) = .ok e := by
-  unfold parse
+  unfold parse parseImage
   rw [parseHeader_encode e.elf hPre.syncOk hPre.layoutOk hPre.spliceDisjoint
         e.isValid hPre.identValid
         hPre.headerFit_entry hPre.headerFit_phoff hPre.headerFit_shoff]
@@ -1913,7 +1913,7 @@ theorem parse_encode_roundtrip (e : ParsedElf) (hPre : EncodePreconditions e.elf
         hPre.sizeFit hPre.shdrFit]
   have hSecs := sectionsFromShdrs_eq e.elf hPre.syncOk hPre.layoutOk hPre.spliceDisjoint
                   e.isValid hPre.nullEmpty
-  simp only [hSecs]
+  rw [hSecs]
   have hElfEq :
       ({ header := e.elf.header, phdrs := e.elf.phdrs,
          sections := e.elf.sections } : ElfFile) = e.elf := by
@@ -1926,7 +1926,7 @@ theorem parse_encode_roundtrip (e : ParsedElf) (hPre : EncodePreconditions e.elf
 theorem parse_encode_roundtrip_witness (e : ParsedElf)
     (hDRW : DecodeRoundtripWitness e.elf) :
     parse (encode e.elf) = .ok e := by
-  unfold parse
+  unfold parse parseImage
   rw [hDRW.parseHeader_ok]
   simp only [bind, Except.bind, pure, Except.pure]
   rw [hDRW.phdrs_decode, hDRW.shdrs_decode]
@@ -1951,7 +1951,7 @@ theorem parse_encode_roundtrip_witness (e : ParsedElf)
       have hi' : i < e.elf.sections.size := by
         rw [Array.size_map] at hi; exact hi
       rw [hDRW.section_decode i hi']
-  simp only [hSecs]
+  rw [hSecs]
   have hElfEq :
       ({ header := e.elf.header, phdrs := e.elf.phdrs,
          sections := e.elf.sections } : ElfFile) = e.elf := by

@@ -360,17 +360,17 @@ instance (e : ElfFile) : Decidable e.dynamicTerminated := by
 
 /-- `.dynamic` (if any) has every stringref entry's value in-bounds of
     `.dynstr`. -/
-def dynamicStringRefsValid (e : ElfFile) : Prop :=
-  ∀ dyn ds, e.dynamic = some dyn → e.dynstr = some ds →
+def dynamicStringRefsValid (e : ElfFile) (pool : Option StringTable := e.dynstr) : Prop :=
+  ∀ dyn ds, e.dynamic = some dyn → pool = some ds →
     ∀ (i : Nat) (h : i < dyn.size), (dyn[i]'h).isStringRef = true →
        (dyn[i]'h).value.toNat < ds.bytes.size
 
-instance (e : ElfFile) : Decidable e.dynamicStringRefsValid := by
+instance (e : ElfFile) (pool : Option StringTable) : Decidable (e.dynamicStringRefsValid pool) := by
   unfold dynamicStringRefsValid
   match hDyn : e.dynamic with
   | none     => exact .isTrue (fun _ _ hEq => by cases hEq)
   | some dyn =>
-    match hDs : e.dynstr with
+    match hDs : pool with
     | none    => exact .isTrue (fun _ _ _ hEq => by cases hEq)
     | some ds =>
         refine decidable_of_iff
@@ -381,23 +381,23 @@ instance (e : ElfFile) : Decidable e.dynamicStringRefsValid := by
 
 /-- Combined predicate kept for callers; bundles termination and
     stringref validity. -/
-def dynamicWellFormed (e : ElfFile) : Prop :=
-  e.dynamicTerminated ∧ e.dynamicStringRefsValid
+def dynamicWellFormed (e : ElfFile) (pool : Option StringTable := e.dynstr) : Prop :=
+  e.dynamicTerminated ∧ e.dynamicStringRefsValid pool
 
-instance (e : ElfFile) : Decidable e.dynamicWellFormed := by
+instance (e : ElfFile) (pool : Option StringTable) : Decidable (e.dynamicWellFormed pool) := by
   unfold dynamicWellFormed; exact inferInstance
 
 /-- Every `.dynsym` entry's `st_name` offset is in-bounds of `.dynstr`. -/
-def dynsymNamesInBounds (e : ElfFile) : Prop :=
-  ∀ syms ds, e.dynsym = some syms → e.dynstr = some ds →
+def dynsymNamesInBounds (e : ElfFile) (pool : Option StringTable := e.dynstr) : Prop :=
+  ∀ syms ds, e.dynsym = some syms → pool = some ds →
     ∀ (i : Nat) (h : i < syms.size), (syms[i]'h).st_name.toNat < ds.bytes.size
 
-instance (e : ElfFile) : Decidable e.dynsymNamesInBounds := by
+instance (e : ElfFile) (pool : Option StringTable) : Decidable (e.dynsymNamesInBounds pool) := by
   unfold dynsymNamesInBounds
   match hSyms : e.dynsym with
   | none      => exact .isTrue (fun _ _ hEq => by cases hEq)
   | some syms =>
-    match hDs : e.dynstr with
+    match hDs : pool with
     | none    => exact .isTrue (fun _ _ _ hEq => by cases hEq)
     | some ds =>
         refine decidable_of_iff
@@ -468,21 +468,23 @@ instance (e : ElfFile) : Decidable e.namedSectionsUnique := by
 
 /-- Eight named fields, none referencing `bytes` (raw bytes only
     exist at the parse/encode boundary). -/
-structure IsValid (e : ElfFile) : Prop where
+structure IsValid (e : ElfFile) (dynamicPool : Option StringTable := e.dynstr)
+    (symbolPool : Option StringTable := e.dynstr) : Prop where
   header_counts   : headerCountsConsistent e
   sections_wf     : sectionsWellFormed e
   strtabs_wf      : strtabsWellFormed e
-  dynamic_wf      : dynamicWellFormed e
-  dynsym_wf       : dynsymNamesInBounds e
+  dynamic_wf      : dynamicWellFormed e dynamicPool
+  dynsym_wf       : dynsymNamesInBounds e symbolPool
   content_wf      : sectionsContentWellFormed e
   types_distinct  : sectionsAtDistinctTypes e
   names_unique    : namedSectionsUnique e
 
-instance (e : ElfFile) : Decidable e.IsValid :=
+instance (e : ElfFile) (dynamicPool symbolPool : Option StringTable) :
+    Decidable (e.IsValid dynamicPool symbolPool) :=
   decidable_of_iff
     (headerCountsConsistent e ∧ sectionsWellFormed e ∧
-     strtabsWellFormed e ∧ dynamicWellFormed e ∧
-     dynsymNamesInBounds e ∧ sectionsContentWellFormed e ∧
+     strtabsWellFormed e ∧ dynamicWellFormed e dynamicPool ∧
+     dynsymNamesInBounds e symbolPool ∧ sectionsContentWellFormed e ∧
      sectionsAtDistinctTypes e ∧ namedSectionsUnique e)
     ⟨fun ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ =>
         { header_counts := h1, sections_wf := h2, strtabs_wf := h3,

@@ -351,6 +351,9 @@ def prepare (v : View) (src text : ByteArray) : Except String Plan := do
     "missing following DYNAMIC terminator"
   return makePlan src r ss
 
+def samePath (src text : ByteArray) : Bool :=
+  (observe src).toOption.any fun (refs,_) => refs.filter (fun r => pathTag r.1) == #[(29,text)]
+
 def set (v : View) (src text : ByteArray) : Except String ByteArray := do
   let p ← prepare v src text
   let some (out,_) ← assignPathIndices v.format src text #[p.site] p.site.field p.site.old
@@ -364,6 +367,7 @@ def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
   let v ← view input
   if !force && interp.isNone then
     if let .ok target := StoredRunpath.set v input text then return target
+    if StoredRunpath.samePath input text then return input
   let refs ← v.dynamicStrings input
   if refs.any (fun (t,_) => t == 15 || t == 29) then
     let source ← match interp with

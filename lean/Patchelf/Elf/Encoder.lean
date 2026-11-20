@@ -719,8 +719,8 @@ theorem prepLayoutForEncode_preserves_valid (e : ElfFile)
     (prepLayoutForEncode e).IsValid := by
   unfold prepLayoutForEncode prepLayoutForEncodeWith
   by_cases hLay : layoutAlreadyValid e = true
-  · simp only [hLay, ↓reduceIte]; exact hVal
-  · simp only [hLay, Bool.false_eq_true, ↓reduceIte]
+  · rw [if_pos hLay]; exact hVal
+  · rw [if_neg hLay]
     have hGrow : (growEOFWith none e).IsValid := growEOFWith_preserves_valid none e hVal hPhdrFit
     have hGrowDs : (growEOFWith none e).dynstr = some ds := by rw [growEOFWith_dynstr]; exact hDs
     exact RelocateSymbols.valid (ProgramTablePlacement.valid (syncDtAddrTagsInFile_preserves_valid _ hGrow hGrowDs))

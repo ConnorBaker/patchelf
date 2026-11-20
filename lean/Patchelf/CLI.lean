@@ -566,14 +566,24 @@ def withVersionPath (input : ByteArray) (e : ElfFile)
           if source.retained target then return .bytes out
   realize none
 
+/-- The typed writer uses one elected pool. Corroborate its linked owner,
+and its runtime owner when present, before changing any reference into it. -/
+def requirePathPool (input : ByteArray) (e : ElfFile) : Except CliError Unit := do
+  unless (e.dynamicIdx.bind (e.sections[·]?)).any (fun dyn => e.dynstrIdx == some dyn.link.toNat) do
+    throw (Run.badPrecondition "replace path" "linked string-pool ownership differs")
+  unless e.phdrs.all (fun p => p.type != .PT_DYNAMIC ||
+      Patchelf.Elf.programReadRole input e p == .dynamic) do
+    throw (Run.badPrecondition "replace path" "runtime and section string-pool ownership differ")
+
 def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (path : ByteArray) :
-    Except CliError RunResult :=
+    Except CliError RunResult := do
+  requirePathPool input e
   let paths := (e.dynamic.getD #[]).filter (·.isRpathish)
   let already := paths.size == 1 && paths[0]?.any fun row =>
     row.tag == (if opts.forceRpath then .rpath else .runpath) &&
       (e.dynstr.bind (·.lookup row.value.toNat)) == some path
-  if already then .ok (.bytes input)
-  else withVersionPath input e fun definitions =>
+  if already then return .bytes input
+  withVersionPath input e fun definitions =>
     runDynOp (source := some input) opts "setRpath" e fun tv h =>
       Patchelf.Elf.replacePathBytes input e tv opts.forceRpath path h definitions
 

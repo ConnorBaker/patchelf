@@ -69,12 +69,13 @@ def firstOutOfLoadSection (e : ElfFile) : Option Nat :=
     all other program rows may disregard the coordinates of a zero-memory,
     zero-file LOAD or a wholly inactive DYNAMIC. Ordinary validation checks
     congruence and section agreement on the complete original program table. -/
-def validateElfFile (e : ElfFile) (preservedEmptySegments := false) : Except ValidateFailure Unit :=
+def validateElfFile (e : ElfFile) (preservedEmptySegments := false)
+    (dynamicPool symbolPool : Option StringTable := e.dynstr) : Except ValidateFailure Unit :=
   let active := if preservedEmptySegments then { e with phdrs := e.phdrs.filter fun p =>
     !(p.filesz.val == 0 && p.memsz.val == 0 &&
       (p.type == Layout.PhType.PT_LOAD || (p.type == Layout.PhType.PT_DYNAMIC &&
         p.offset.val == 0 && p.vaddr.val == 0 && p.paddr.val == 0))) } else e
-  if !decide e.IsValid then .error .isValidFailed
+  if !decide (e.IsValid dynamicPool symbolPool) then .error .isValidFailed
   else if !decide e.sectionsNonOverlapping then .error .sectionsOverlapping
   else if !decide e.shdrSectionDisjoint then .error .sectionsOverlapping
   else if !decide e.ptInterpAgreement then .error .ptInterpAgreementFailed
@@ -90,6 +91,14 @@ def validateBytes (bs : ByteArray) : Except ValidateFailure Unit :=
   match parse bs with
   | .error e => .error (.parseFailed e)
   | .ok pe   => validateElfFile pe.elf
+
+/-- Validate the actual target with independently elected DYNAMIC and DYNSYM
+pools. Every other predicate uses the unchanged target interpretation. -/
+def validateBytesAtPools (bs : ByteArray) (dynamicIndex symbolIndex : Nat) : Except ValidateFailure Unit := do
+  let e ← (parseImage bs).mapError ValidateFailure.parseFailed
+  let some (.strtab dynamicPool) := e.contentAt (some dynamicIndex) | throw .isValidFailed
+  let some (.strtab symbolPool) := e.contentAt (some symbolIndex) | throw .isValidFailed
+  validateElfFile e (dynamicPool := some dynamicPool) (symbolPool := some symbolPool)
 
 /-- Decidable predicate: output bytes are loadable.  This is the
     Prop-level statement of "this won't SIGSEGV at exec."

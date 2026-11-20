@@ -145,20 +145,17 @@ structure ParsedElf where
   elf : ElfFile
   isValid : elf.IsValid
 
-/-- Parse a byte array into a validated pure-IR ElfFile.
-
-    Reuses `Parse.parseHeader` (from `Elf/ParseHeader.lean`) for the
-    fixed-layout header validation. Once header and shdrs are in hand,
-    builds `sections` via `sectionsFromShdrs` and runs the decidable
-    `IsValid` check; on failure dispatches the failure to the
-    matching per-clause `ParseError` variant via the if-then-else
-    cascade below. -/
-def parse (bs : ByteArray) : Except Patchelf.Elf.ParseError ParsedElf := do
+/-- Decode the checked header and its declared tables. Section validity is
+checked by the caller with its elected string-table interpretation. -/
+def parseImage (bs : ByteArray) : Except Patchelf.Elf.ParseError ElfFile := do
   let h ← Patchelf.Elf.Parse.parseHeader bs
   let phdrs := Patchelf.Elf.Decode.decodePhdrs bs h.phoff.val h.phnum.toNat
   let shdrs := Patchelf.Elf.Decode.decodeShdrs bs h.shoff.val h.shnum.toNat
-  let sections := sectionsFromShdrs bs shdrs
-  let elf : ElfFile := { header := h, phdrs := phdrs, sections := sections }
+  return { header := h, phdrs, sections := sectionsFromShdrs bs shdrs }
+
+/-- Parse using the ordinary named string-table interpretation. -/
+def parse (bs : ByteArray) : Except Patchelf.Elf.ParseError ParsedElf := do
+  let elf ← parseImage bs
   if hVal : elf.IsValid then
     return ⟨elf, hVal⟩
   else

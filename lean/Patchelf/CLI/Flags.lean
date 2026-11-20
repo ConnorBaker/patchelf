@@ -427,6 +427,22 @@ def debugShiftOverrun (a : FlagArgs) (input : ByteArray) : Bool := Id.run do
   let .ok rows := v.format.rows input span false | return false
   return rows.size * stride == span.len && !rows.any (·.1 == 21)
 
+/-- Both string-dependent fields use their elected owner. All remaining
+validity and placement predicates read the actual unchanged file. -/
+def storedPathNative (input : ByteArray) : Bool :=
+  match ClassView.StoredRunpath.read input with
+  | .error _ => false
+  | .ok (r,_) => (validateBytesAtPools input r.head.dyn.link r.sym.link).isOk
+
+/-- Only the existing source-licensed stored constructor and its actual
+reader identity may use validation independent of the `.dynstr` name. -/
+def storedPathValid (input out text : ByteArray) : Bool := Id.run do
+  unless storedPathNative input do return false
+  if out == input then return ClassView.StoredRunpath.samePath input text
+  let .ok v := ClassView.view input | return false
+  unless (ClassView.StoredRunpath.set v input text).toOption == some out do return false
+  return storedPathNative out
+
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
   let foreign := input[4]? == some 1 || input[5]? == some 2
@@ -436,10 +452,11 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
       a.flags.all (fun k => ["--remove-rpath","--debug","--no-sort","--no-clobber-old-sections"].contains k) &&
       a.values.all (fun (k,_) => k == "--output") then
     if let .ok out := ClassView.StoredRunpath.removePreferred input then
-      if let .ok parsed := parse input then
-        if (ResolutionCache.cacheOwner input parsed.elf).toOption == some none &&
-            (validateBytes out).isOk then
-          return ← publishPathOrNeeded a opts path input out
+      let ordinary := (parse input).toOption.any fun parsed =>
+        (ResolutionCache.cacheOwner input parsed.elf).toOption == some none && (validateBytes out).isOk
+      if ordinary || (storedPathNative input && storedPathNative out &&
+          ((StoredNeeded.noRuntimeCache input.size).run input).isOk) then
+        return ← publishPathOrNeeded a opts path input out
   if foreign && (a.bytesValue "--set-soname").isSome && a.renames.isEmpty &&
       a.flags.all (fun key => ["--debug","--no-sort","--no-clobber-old-sections",
         "--force-rpath","--print-soname","--print-rpath","--print-needed","--remove-rpath"].contains key) &&
@@ -607,8 +624,11 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
           (a.has "--no-clobber-old-sections")
         match result with
         | .ok out =>
-          if foreign || ((parse input).isOk && (validateBytes out).isOk &&
-              (out == input || (ClassView.view input >>= (·.runtimeCacheNotes input)).toOption.any List.isEmpty)) then
+          let accepted := foreign ||
+            ((((parse input).isOk && (validateBytes out).isOk) ||
+              (!opts.forceRpath && (a.bytesValue "--set-interpreter").isNone && storedPathValid input out requested)) &&
+              (out == input || (ClassView.view input >>= (·.runtimeCacheNotes input)).toOption.any List.isEmpty))
+          if accepted then
             Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
             return ← publishPathOrNeeded a opts path input (← foreignPathFlags a out)
         | .error why => if foreign then throw <| IO.userError why
