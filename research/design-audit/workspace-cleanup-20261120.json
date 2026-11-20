@@ -344,5 +344,10 @@
     "rootIndependentCheck": "The exact set of fifteen physically remaining project-prefixed directories equals the surviving paths in the original 475-directory ledger. External fixture absent.",
     "remainingScope": "Seven local or user document/patch histories, a foreign sysroot, three unrelated repository groups, restricted quarantine, one permissions fixture, and two SDK compatibility aliases.",
     "linkAudit": "25,302 observed edges, 219 surviving links to already-missing targets, zero unexplained new breaks."
+  },
+  "historical_tmpfs_final": {
+    "receipt": "2bd2ccfe4ec0d5673ca82979a73ca27dafcdb567",
+    "entry": "../lean-api-audits/generated-output-retirement-20261120/residual-shm.json",
+    "result": "Removed seven historical directories and one marker in /dev/shm. Verified recovery of 96 files. 9,056,256 net allocated bytes reclaimed. Root independently verified the recovery archive SHA and absence of /dev/shm/patchelf*."
   }
 }
