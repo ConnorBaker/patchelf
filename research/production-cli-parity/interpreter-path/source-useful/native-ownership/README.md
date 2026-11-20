@@ -21,3 +21,5 @@ python3 replay.py --sdk "$sdk" --production "$production" --out "$proof"
 python3 compact.py --editor "$editor" --out "$compact"
 python3 validity.py --source "$source" --editor "$editor" --out "$validity"
 ```
+
+Root independently rebuilt all ten modules against the exact 4632802d production imports and replayed Publish, Placement and Necessary with the kernel. The ordinary foreign source qualification admitted the i386 input at offset 404, extent 19, with a visible pathname ending in byte FF.
