@@ -1,0 +1,42 @@
+{
+  "production_source": "7086083c",
+  "parent": "c49d2ae8",
+  "runtime_change": "Adapter.writeVerneedInto, applyVerneed",
+  "sdk": "4.29.1",
+  "sdk_lean_sha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "adapter_source_sha256": "ed26624630b3fe687ed66949f54f801799f14fb3a8d316213d2cf8cbf3d184ed",
+  "scoped_artifacts": {
+    "Adapter.olean.server": "48f56e6c02de9d2b2a1fc4f8b09d07b64d2ca5439ca90a6f3da68188063ba13d",
+    "Adapter.ir": "2965dd9841f32b9f39ca409134f973f904b167945d8112a0255478a474bdbef3",
+    "Adapter.olean.private": "2b4724750bf206a64b83acf5a0097af3ed9e03fcfeba70ccbf90d49a25b11327",
+    "Adapter.olean": "10a2366be3b5817982806dc591e40e9960a728db68a81377dc8e89b231b8e654"
+  },
+  "direct_cases": {
+    "cli": {
+      "input_sha256": "acff6d70159c8b7ab0de48e82b631843f0895ccaef4ed81999cb11de34e4a561",
+      "size": 448,
+      "identity": true,
+      "all_provider_indices_incremented_redecode": true,
+      "only_original_filename_bytes_changed": true
+    },
+    "lib": {
+      "input_sha256": "57fa500066e8c1d620e18704bee2a6795d8c0e134e572a02724f46bb22f922e8",
+      "size": 560,
+      "identity": true,
+      "all_provider_indices_incremented_redecode": true,
+      "only_original_filename_bytes_changed": true
+    }
+  },
+  "public_regression": {
+    "script": "lean/tests/cases/67-cli-verneed-layout.sh",
+    "cpp": "PASS fit/grow + changed provider native42",
+    "c49d2ae8": "FAIL version table changed on fitting RUNPATH",
+    "new_native": "pending sole integrated builder"
+  },
+  "failed_development": {
+    "first_compile": "method namespace mismatch, corrected",
+    "first_interpreter_overlay": "exit139: copied only .olean while retaining old ir/private/server; no acceptance credit",
+    "repair": "all four new Adapter facets replaced; direct Check passed"
+  },
+  "scope": "scoped Adapter/Check only; old downstream objects in private overlay are NOT source-reverse certified and were not imported by Check; joint native acceptance remains pending"
+}
