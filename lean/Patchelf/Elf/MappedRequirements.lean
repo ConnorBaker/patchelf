@@ -1,6 +1,7 @@
 module
 
 public import Patchelf.Elf.VersionReference
+public import Patchelf.Elf.MappedDefinitions
 
 @[expose] public section
 namespace Patchelf.Elf.MappedRequirements
@@ -69,6 +70,7 @@ def bindings (v : View) (bs : ByteArray) (versions : List (Option MappedVersym.T
       (reqs.map fun e => (e.provider,e.requirement.2)) renames allow)
 
 def check (src dst : ByteArray) (pairs : List Names) : Except String Unit := do
+  MappedDefinitions.check src dst
   let v ← view src
   let u ← view dst
   let before ← roles v src
@@ -135,6 +137,7 @@ def repair (src dst : ByteArray) (pairs : List Names) : Except String ByteArray 
     !v.pht.overlaps s && origins.all (fun p => !(Span.mk p v.pht.len).overlaps s)
   let result ← if allowed && (roleNotes direct).toOption == some notes then pure direct
     else separateChains v dst layers origins before pairs
+  let result ← MappedDefinitions.repair src result
   if (check src result pairs).isOk then return result
   MappedVersym.restore src result
 
