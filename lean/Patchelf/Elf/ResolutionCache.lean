@@ -38,7 +38,6 @@ def descriptor (input : ByteArray) (e : ElfFile) : Option ByteArray := do
 def cacheOwner (input : ByteArray) (e : ElfFile) :
     Except String (Option (Nat × Option ClassView.Span)) := do
   let named := e.findIdxByName sectionName.toUTF8
-  if !e.phdrs.any (·.type == Layout.PhType.PT_NOTE) then return named.map (·, none)
   let v ← ClassView.view input
   match ← v.runtimeCacheNotes input with
   | [] => return named.map (·, none)
