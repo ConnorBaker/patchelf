@@ -1,0 +1,21 @@
+{
+  "source_sha256": "c61e551c92d4657feb67a556fe1f9c74593702b174b695c41ca11de225709bd3",
+  "converted_sha256": "220f2b45019562c50e08be3a06e5e9927474451762652becd8f6e9e3cbe5155b",
+  "conversion": "ELF64 header/PHT/SHT/DYNAMIC/VERDEF scalar endian conversion; payload unchanged; no native execution",
+  "results": {
+    "original": {
+      "binary_sha256": "08539ca464aacf35003927577cf6defc141af08de4a06ddaa04c8c000ee37afa",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: invalid Verdaux name\n",
+      "output_exists": false
+    },
+    "ordered": {
+      "binary_sha256": "cfd1f2e4e3c45095f2418999fdfbbf3551fed778b9320b0b45bf01ed6b430f76",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: invalid VERDEF next link\n",
+      "output_exists": false
+    }
+  }
+}
