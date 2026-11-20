@@ -1,0 +1,82 @@
+{
+  "product": "5ca0542cf06615a42166a5d6e8d94be7c1f3f940",
+  "binary": "ba62cf003991d0a23e081fba803db27f3c58c5dc17165ae6d966bc73a867fcb9",
+  "items": {
+    "z": {
+      "source": "/usr/lib/aarch64-linux-gnu/libz.so.1",
+      "request": "libz.so.1",
+      "hashes": {
+        "source": "52a1d5c0cbffb3596c7f0636cb1af8e131e00eb77ff92d1353057d5161d420d3",
+        "stored": "1d89f1254c876e2be3173dc2badc9426951b322f1f61e71f37fd480f8758a2e2",
+        "ordinary": "eca5516d18e5824f6d4a436d26b99e7879c5330d82b81eec8d4d6d8f214bfde6"
+      },
+      "sourceCertificate": "(10, 140, 240, 330, true, true, true)",
+      "ordinaryReopened": "Except.ok \"same requirements; complete check accepted\"",
+      "section": 20,
+      "observedDifference": "SHT_DYNAMIC.sh_size",
+      "offsets": [
+        132856,
+        132857
+      ],
+      "sizes": [
+        512,
+        512,
+        464
+      ],
+      "native": "1.3"
+    },
+    "high": {
+      "source": "mixed-high.so",
+      "request": "libz.so.1",
+      "hashes": {
+        "source": "36d0343a87fc75cd2ee41d70de328863f314e7f51412a997ac77e7c95a415140",
+        "stored": "ba6f44f971869ed13574c8ce364d919db2c20d7f461ccf83aa64d666d13cf1ba",
+        "ordinary": "5c79284ee32ec462077cf246b5cc82c654bc8f4f578b8bddfd0f4001d90fc619"
+      },
+      "sourceCertificate": "(10, 140, 240, 330, true, true, true)",
+      "ordinaryReopened": "Except.ok \"same requirements; complete check accepted\"",
+      "section": 20,
+      "observedDifference": "SHT_DYNAMIC.sh_size",
+      "offsets": [
+        132856,
+        132857
+      ],
+      "sizes": [
+        512,
+        512,
+        464
+      ],
+      "native": "1.3"
+    },
+    "stdc": {
+      "source": "/usr/lib/aarch64-linux-gnu/libstdc++.so.6",
+      "request": "libstdc++.so.6",
+      "hashes": {
+        "source": "6e3112d35cfc86db7ee85b27e1746f67408e2837ff8628b46386c3eabd5682a4",
+        "stored": "313abfca861773440e66a92cb6f16ab629121faae3198dd9e0406085432f240d",
+        "ordinary": "d16693f555646a488e235116fb41effdebcf4fb1212197215319b56085a1e2cc"
+      },
+      "sourceCertificate": "(10, 510, 43660, 374, true, true, true)",
+      "ordinaryReopened": "Except.ok \"same requirements; complete check accepted\"",
+      "section": 24,
+      "observedDifference": "SHT_DYNAMIC.sh_size",
+      "offsets": [
+        2632744
+      ],
+      "sizes": [
+        576,
+        576,
+        528
+      ],
+      "native": "foo()"
+    }
+  },
+  "failedDifferentRequest": "patchelf: short spelling requires bounded supported consumers",
+  "highFrameControls": [
+    "(\"equal-index\", true, true)",
+    "(\"changed-index\", false, false)",
+    "(\"changed-hash\", false, true)",
+    "(\"changed-aux\", true, true)"
+  ],
+  "tlsSource": "Except.ok (10, 20, 209, true, true)"
+}
