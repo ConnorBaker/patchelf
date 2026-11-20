@@ -1,6 +1,7 @@
 module
 
-public import Patchelf.Elf.ClassView
+public import Patchelf.Elf.ClassPages
+public import Patchelf.Elf.PathBytes
 
 @[expose] public section
 namespace Patchelf.Elf.ClassView
@@ -61,48 +62,96 @@ structure RelocationTable where
   relativeAddends : Array Nat := #[]
   deriving BEq
 
-/-- The initial four-byte little-endian word at an i386 RELATIVE site.
-A unique LOAD supplies its file prefix and any following initialized zeros. -/
-def View.i386InitialSpan (v : View) (bs : ByteArray) (site : Nat) : Except String Span := do
-  let mut value := none
-  for i in [:v.segments.size] do
-    let p := v.format.field bs v.format.program (v.phBase i)
-    if p .kind != 1 || !(Span.mk site 4).overlaps ⟨p .address,p .memorySize⟩ then continue
-    need (value.isNone && p .address ≤ site && site+4 ≤ p .address+p .memorySize &&
-      site+4 ≤ 2^32) "ambiguous or partial i386 relative relocation site"
-    let delta := site-p .address
-    let stored := min 4 (p .fileSize-delta)
-    let pos := p .offset+delta
-    need (stored == 0 || pos+stored ≤ bs.size) "i386 relative addend lies outside the file"
-    value := some ⟨pos,stored⟩
-  let some word := value | throw "unmapped i386 relative relocation site"
-  return word
-
-/-- R_386_RELATIVE computes base plus its initial word at r_offset. RELA has
-an explicit addend; other machines and relocation types use their own rules. -/
-def View.relativeSites (v : View) (bs : ByteArray) (kind : Nat) (records : ByteArray) :
-    Except String (Array Span) := do
+/-- The Linux i386 loader maps ELF segment pages in 4 KiB units. This
+machine/OS profile is independent of a requested layout alignment. -/
+def View.i386Pages (v : View) (bs : ByteArray) : Option (List LoadPages) := do
   let f := v.format
-  if kind != 17 || f.wide || f.msb || f.field bs f.header 0 .machine != 3 then return #[]
-  let mut words := #[]
-  for i in [:records.size/8] do
-    if f.read records (8*i+4) 4 % 256 == 8 then
-      words := words.push (← v.i386InitialSpan bs (f.read records (8*i) 4))
-  return words
+  guard (!f.wide && !f.msb && f.field bs f.header 0 .machine == 3 &&
+    (bs[7]? == some 0 || bs[7]? == some 3))
+  let p := fun i => f.field bs f.program (v.phBase i)
+  return ((List.range v.segments.size).filter fun i => p i .kind == 1).map fun i => loadPages 4096 (p i)
+
+/-- Offsets of the actual file bytes in a runtime word. A missing offset
+denotes a zero-initialized byte in memory. -/
+abbrev InitialWord := Array (Option Nat)
+
+def InitialWord.read (word : InitialWord) (bs : ByteArray) : Nat :=
+  word.foldr (init := 0) fun off high => high*256 + ((off.bind (bs[·]?)).getD 0).toNat
+
+def initialOffset (layers : List LoadPages) (size addr : Nat) : Except String (Option Nat) := do
+  match initialByte layers addr with
+  | .missing => throw "inaccessible i386 relocation memory"
+  | .zero => return none
+  | .file pos =>
+    if pos < size then return some pos
+    -- The partial last file page is zero-filled; subsequent pages fault.
+    need (pos < Layout.roundUp size 4096) "i386 mapping extends past its backing file"
+    return none
+
+def relativeOffsets (f : Format) (kind : Nat) (records : ByteArray) : Array Nat := Id.run do
+  let mut sites := #[]
+  if kind == 17 then
+    for i in [:records.size/8] do
+      if f.read records (8*i+4) 4 % 256 == 8 then sites := sites.push (f.read records (8*i) 4)
+  else if kind == 36 then
+    let mut base := 0
+    let w := f.word
+    for i in [:records.size/w] do
+      let entry := f.read records (i*w) w
+      if entry%2 == 0 then
+        sites := sites.push entry
+        base := entry+w
+      else
+        for bit in [1:8*w] do
+          if entry.testBit bit then sites := sites.push (base+(bit-1)*w)
+        base := base+(8*w-1)*w
+  return sites
+
+def relativeSites (f : Format) (world : Option (List LoadPages)) (bs : ByteArray)
+    (kind : Nat) (records : ByteArray) : Except String (Array InitialWord) := do
+  let some layers := world | return #[]
+  (relativeOffsets f kind records).mapM fun addr => do
+    need (addr+4 ≤ 2^32) "overflowing i386 relative relocation site"
+    (Array.range 4).mapM fun i => initialOffset layers bs.size (addr+i)
+
+/-- An affine, wholly file-backed interval can be sliced directly. The
+i386 fallback interprets each selected byte in the same ordered page image
+as the relocation site, including zero-fill and distinct mappings. -/
+def View.runtimeOrigin (v : View) (world : Option (List LoadPages)) (bs : ByteArray)
+    (addr size : Nat) : Except String Span := do
+  if let some layers := world then
+    let some off := pageOrigin layers ⟨addr,size⟩ | throw "no single runtime file origin"
+    need (off+size ≤ bs.size) "runtime file extent exceeds file size"
+    return ⟨off,size⟩
+  v.backing bs addr size
+
+def View.runtimeBytes (v : View) (world : Option (List LoadPages)) (bs : ByteArray)
+    (addr size : Nat) : Except String ByteArray := do
+  match v.runtimeOrigin world bs addr size with
+  | .ok area => return area.bytes bs
+  | .error why =>
+    let some layers := world | throw why
+    need (addr+size ≤ 2^32 && size ≤ bs.size) "unsupported i386 runtime extent"
+    let mut out := ByteArray.empty
+    for i in [:size] do
+      let origin ← initialOffset layers bs.size (addr+i)
+      out := out.push ((origin.bind (bs[·]?)).getD 0)
+    return out
 
 /-- PT_DYNAMIC bounds the scan. Only complete records through the first
 DT_NULL are interpreted; trailing partial records and padding have no role. -/
-def View.activeRuntimeRows (v : View) (bs : ByteArray) (addr length : Nat) :
+def View.activeRuntimeRows (v : View) (bs : ByteArray) (addr length : Nat)
+    (world : Option (List LoadPages) := none) :
     Except String (Array (Nat × Nat)) := do
   let f := v.format
   let stride := f.dynamic.size
   let count := length / stride
   -- The usual single mapping permits the existing dense record interpreter.
-  if let .ok area := v.backing bs addr (count*stride) then return ← f.rows bs area
+  if let .ok area := v.runtimeOrigin world bs addr (count*stride) then return ← f.rows bs area
   let mut rows := #[]
   for i in [:count] do
-    let cell ← v.backing bs (addr+i*stride) stride
-    let row := f.field bs f.dynamic cell.pos
+    let cell ← v.runtimeBytes world bs (addr+i*stride) stride
+    let row := f.field cell f.dynamic 0
     let tag := row .tag
     if tag == 0 then return rows
     rows := rows.push (tag,row .value)
@@ -111,16 +160,17 @@ def View.activeRuntimeRows (v : View) (bs : ByteArray) (addr length : Nat) :
 /-- Elect DYNAMIC through the program's virtual mapping. Its file-offset
 column or an SHT name can designate different bytes. Addresses are resources
 for reading the records, independent of their observable contents. -/
-def observeRelocationSites (bs : ByteArray) (observe : Format → Nat → RelocationTable → Array Span → α) :
+def observeRelocationSites (bs : ByteArray) (observe : Format → Nat → RelocationTable → Array InitialWord → α) :
     Except String (Format × Array α) := do
   let v ← view bs
   let f := v.format
+  let world := v.i386Pages bs
   let mut result := #[]
   for (seg,i) in v.segments.zipIdx do
     if seg.kind != 2 || seg.file.len == 0 then continue
     need (v.segments.countP (·.kind == 2) == 1) "ambiguous runtime DYNAMIC"
     let p := f.field bs f.program (v.phBase i)
-    let rows ← v.activeRuntimeRows bs (p .address) seg.file.len
+    let rows ← v.activeRuntimeRows bs (p .address) seg.file.len world
     let field := fun tag => do
       match rows.filter (·.1 == tag) with
       | #[] => pure none
@@ -141,12 +191,12 @@ def observeRelocationSites (bs : ByteArray) (observe : Format → Nat → Reloca
       let count ← if tag == 23 || tag == 36 then pure none else field (if kind == 7 then 0x6ffffff9 else 0x6ffffffa)
       need (entry.all (· == stride) && size % stride == 0 && count.all (· ≤ size/stride))
         "invalid runtime relocation extent"
-      let records ← if size == 0 then pure ByteArray.empty else pure ((← v.backing bs addr size).bytes bs)
+      let records ← if size == 0 then pure ByteArray.empty else v.runtimeBytes world bs addr size
       if kind == 36 then
         need (entry == some f.word && (size == 0 || f.read records 0 f.word % 2 == 0))
           "RELR needs a native word entry size and an initial address"
-      let sites ← v.relativeSites bs kind records
-      let addends := sites.map fun s => f.read bs s.pos s.len
+      let sites ← relativeSites f world bs kind records
+      let addends := sites.map (·.read bs)
       result := result.push (observe f addr ⟨tag, kind, entry, count, records, addends⟩ sites)
   return (f,result)
 
@@ -309,15 +359,19 @@ def appendedPath (refs : Array (Nat × ByteArray)) (tag : Nat) (text : ByteArray
     contents survive, including suffix aliases. Rehomed section symbols
     follow their owning section. An interpreter may share this allocation. -/
 def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prepend : Bool)
-    (interpreter : Option ByteArray) (pageSize : Nat) (keepOld : Bool) (replacePath : Bool := false) : Except String ByteArray := do
+    (interpreter : Option ByteArray) (pageSize : Nat) (keepOld : Bool) (replacePath : Bool := false)
+    (fitted : Option Nat := none) : Except String ByteArray := do
   let v ← view input
   let f := v.format
   let dyn ← v.section input ".dynamic"
   let pool ← v.section input ".dynstr"
   let ds ← uniqueIndex v.sections (· == pool) "dynamic string pool"
   let refs ← v.dynamicStrings input
+  if fitted.isSome then
+    need (replacePath && !f.wide && !f.msb && f.field input f.header 0 .machine == 3 &&
+      interpreter.isNone) "fitted pool replacement requires an i386 path"
   if replacePath then
-    need (!prepend && appendedPath refs tag text) "allocating replacement requires an appended path component"
+    need (!prepend && (fitted.isSome || appendedPath refs tag text)) "allocating replacement requires an appended path component"
   else if tag != 1 then
     need (!refs.any (fun (key,_) => key == 15 || key == 29)) "search path already present"
   need (!(v.section input ".note.nixos.ldcache").isOk) "cached input requires cache invalidation"
@@ -343,7 +397,7 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
         p.file.pos + pool.addr == pool.file.pos + prog i .address then some i else none
   let #[load] := indices | throw "ambiguous mapping of dynamic string pool"
   let owner := prog load
-  need (owner .fileSize == owner .memorySize && owner .flags &&& 6 == 4)
+  need (owner .fileSize == owner .memorySize && (owner .flags &&& 6 == 4 || (fitted.isSome && owner .flags == 6)))
     "string-pool LOAD has writable or zero-fill extent"
   let cut := owner .offset + owner .fileSize
   let virt := owner .address + owner .fileSize
@@ -380,7 +434,13 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   let align := max 1 (f.field input f.sectionTable (v.shBase ds) .alignment)
   let pos := Layout.roundUp cursor align
   let addr := virt+pos-cut
-  let payload := pool.file.bytes input ++ text.push 0
+  let strings := pool.file.bytes input
+  let (pathIndex,payload) ← match fitted with
+    | none => pure (pool.file.len,strings ++ text.push 0)
+    | some ix => do
+      let some old := (StringTable.mk strings).lookup ix | throw "invalid fitted pool index"
+      need (text.size ≤ old.size) "replacement exceeds its fitted slot"
+      pure (ix,rewritePathRange strings ix (ix+old.size) text)
   need (addr%align == 0) "string-pool alignment"
   moves := moves.push ⟨ds,pool,⟨pos,payload.size⟩,addr,payload⟩
   let newEnd := pos+payload.size
@@ -415,6 +475,7 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   else do
     f.checkSpare input dyn.file stop
     pure (if prepend then 0 else stop)
+  if fitted.isSome then need (row insertionRow .value == pathIndex) "fitted row references another string"
   let strtab ← uniqueIndex ids (fun i => row i .tag == 5) "DT_STRTAB"
   let strsz ← uniqueIndex ids (fun i => row i .tag == 10) "DT_STRSZ"
   need (row strtab .value == pool.addr && row strsz .value == pool.file.len)
@@ -440,7 +501,7 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   target ← f.put target f.dynamic (moved strtab) .value addr
   target ← f.put target f.dynamic (moved strsz) .value payload.size
   target ← f.put target f.dynamic (base insertionRow) .tag tag
-  target ← f.put target f.dynamic (base insertionRow) .value pool.file.len
+  target ← f.put target f.dynamic (base insertionRow) .value pathIndex
   target ← transportOwners v input target moves
   if advance != 0 then
     target := target.extract 0 cut ++ ByteArray.mk (Array.replicate advance 0) ++ target.extract cut target.size
@@ -448,7 +509,7 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   let checked ← view target
   target ← repairMipsRldMap v input checked target
   let fresh ← checked.dynamicStrings target
-  let value ← requestedCString target (pos + pool.file.len) text
+  let value ← requestedCString target (pos + pathIndex) text
   let expected := if replacePath then refs.map (fun (t,b) => (t,if t == tag then value else b))
                   else if prepend then #[(tag,value)] ++ refs else refs.push (tag,value)
   need (fresh == expected && (← runtimeStrings checked target) == fresh)

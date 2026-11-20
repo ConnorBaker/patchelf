@@ -6,10 +6,56 @@ public import Patchelf.Elf.Ops.ReplacePath
 @[expose] public section
 namespace Patchelf.Elf.ClassView
 
+/-- The supported executable has no exported or imported dynamic symbols.
+    Establish that both actual hash selectors advertise empty buckets,
+    independently of the section extent. Keep other named symbol data. -/
+def retainedPathStorage (v w : View) (src dst : ByteArray) : Except String Unit := do
+  let f := v.format
+  let dyn ← v.section src ".dynamic"
+  let active ← f.rows src dyn.file
+  let keep := fun (addr len : Nat) => do
+    let old ← v.backing src addr len
+    let new ← w.backing dst addr len
+    need (old.bytes src == new.bytes dst) "retained mapped bytes changed"
+    return old.bytes src
+  let syms ← versionDefinitionTagValue active 6
+  let ix ← uniqueIndex v.sections (·.kind == 11) "dynamic symbol table"
+  let some table := v.sections[ix]? | throw "missing dynamic symbol table"
+  need (table.link == dyn.link && table.addr == syms && table.file.len == f.symbol.size &&
+    (← versionDefinitionTagValue active 11) == f.symbol.size &&
+    (← v.backing src syms f.symbol.size) == table.file &&
+    (← keep syms f.symbol.size).data.all (· == 0)) "path growth requires only the null dynamic symbol"
+  for (tag,val) in active do
+    if tag == 4 || tag == 0x6ffffef5 then
+      let hdr ← v.backing src val (if tag == 4 then 8 else 16)
+      let get := fun n => f.read src (hdr.pos+n) 4
+      need (get 0 > 0 && get 4 == 1 && (tag == 4 || get 8 > 0)) "unsupported empty hash table"
+      let buckets := if tag == 4 then 8 else 16 + f.word * get 8
+      let extent := buckets + 4*(get 0 + if tag == 4 then 1 else 0)
+      let area ← keep val extent
+      need ((area.extract buckets extent).data.all (· == 0)) "runtime hash selects a dynamic symbol"
+    else
+      need ([1,5,6,10,11,14,15,29,30,0x6ffffffb].contains tag ||
+        (tag == 21 && val == 0) ||
+        (!f.wide && !f.msb && f.field src f.header 0 .machine == 3 &&
+          [17,18,19,35,36,37,0x6ffffffa].contains tag) ||
+        (tag == 0x70000003 && f.field src f.header 0 .machine == 21))
+        "uninterpreted source dynamic role in path growth"
+  for s in v.sections do
+    if s.kind == 2 || s.kind == 11 then
+      for i in [:s.file.len/f.symbol.size] do
+        let sym := f.field src f.symbol (s.file.pos+i*f.symbol.size)
+        let kind := sym .info % 16
+        if sym .link != 0 && kind != 3 && kind != 4 && kind != 6 then
+          let addr := sym .value
+          let len := max 1 (sym .fileSize)
+          if sym .fileSize > 0 || (v.backing src addr len).isOk then
+            discard <| keep addr len
+
 /-- The fitting replacement profile checks every physical DYNAMIC string owner
     and every linked symbol name. Unknown linked users
     require the allocating writer or another interpretation of their references. -/
-def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) : Except String ByteArray := do
+def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Nat := 4096) : Except String ByteArray := do
   let v ← view input
   let f := v.format
   let dyn ← v.section input ".dynamic"
@@ -74,8 +120,8 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) : Except S
   let (out,pos) ← if !f.wide && !f.msb && machine == 3 then do
     -- The write support is the old path window. Compare the planned bytes
     -- only where an elected source addend actually reads that window.
-    let (_,kept) ← observeRelocationSites input fun fmt _ _ sites => sites.all fun site =>
-      !site.overlaps window || fmt.read input site.pos site.len == fmt.read ordinary site.pos site.len
+    let (_,kept) ← observeRelocationSites input fun _ _ _ sites => sites.all fun site =>
+      site.read input == site.read ordinary
     if kept.all id then pure (ordinary,window.pos) else
       -- A path occurrence can itself be a loader's implicit addend. A stored
       -- spelling, including a suffix, realizes the request by changing only
@@ -83,7 +129,16 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) : Except S
       let base := dyn.file.pos+i*physical.size
       let word := physical.locate .value base
       let site : StoredNeeded.Site := ⟨false,word,⟨strings⟩,⟨strings⟩⟩
-      let some off := site.choose (text,text) | throw "path would overwrite an i386 relative addend"
+      let some off := site.choose (text,text) | do
+        -- Keep the original aliased allocation live. Only the new pool
+        -- contains the fitted spelling, at the same string-table index.
+        let alt ← insertDynamicString input text tag false none page true true (some start)
+        let checked ← view alt
+        retainedPathStorage v checked input alt
+        retainRuntimeRelocations input alt
+        if let some before := defs then
+          need (before.retained (← checked.versionDefinitions alt)) "version-definition readback differs"
+        return alt
       let some pt := v.segments.find? (·.kind == 2) | throw "missing DYNAMIC segment"
       need (pt.file.pos == dyn.file.pos && word.pos+word.len ≤ pt.file.pos+pt.file.len &&
         !word.overlaps v.ehdr && !word.overlaps v.pht && !word.overlaps v.sht &&
@@ -103,50 +158,6 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) : Except S
     need (source.retained (← target.versionDefinitions out)) "version-definition readback differs"
   return out
 
-/-- The supported executable has no exported or imported dynamic symbols.
-    Establish that both actual hash selectors advertise empty buckets,
-    independently of the section extent. Keep other named symbol data. -/
-def retainedPathStorage (v w : View) (src dst : ByteArray) : Except String Unit := do
-  let f := v.format
-  let dyn ← v.section src ".dynamic"
-  let active ← f.rows src dyn.file
-  let keep := fun (addr len : Nat) => do
-    let old ← v.backing src addr len
-    let new ← w.backing dst addr len
-    need (old.bytes src == new.bytes dst) "retained mapped bytes changed"
-    return old.bytes src
-  let syms ← versionDefinitionTagValue active 6
-  let ix ← uniqueIndex v.sections (·.kind == 11) "dynamic symbol table"
-  let some table := v.sections[ix]? | throw "missing dynamic symbol table"
-  need (table.link == dyn.link && table.addr == syms && table.file.len == f.symbol.size &&
-    (← versionDefinitionTagValue active 11) == f.symbol.size &&
-    (← v.backing src syms f.symbol.size) == table.file &&
-    (← keep syms f.symbol.size).data.all (· == 0)) "path growth requires only the null dynamic symbol"
-  for (tag,val) in active do
-    if tag == 4 || tag == 0x6ffffef5 then
-      let hdr ← v.backing src val (if tag == 4 then 8 else 16)
-      let get := fun n => f.read src (hdr.pos+n) 4
-      need (get 0 > 0 && get 4 == 1 && (tag == 4 || get 8 > 0)) "unsupported empty hash table"
-      let buckets := if tag == 4 then 8 else 16 + f.word * get 8
-      let extent := buckets + 4*(get 0 + if tag == 4 then 1 else 0)
-      let area ← keep val extent
-      need ((area.extract buckets extent).data.all (· == 0)) "runtime hash selects a dynamic symbol"
-    else
-      need ([1,5,6,10,11,14,15,29,30,0x6ffffffb].contains tag ||
-        (tag == 21 && val == 0) ||
-        (tag == 0x70000003 && f.field src f.header 0 .machine == 21))
-        "uninterpreted source dynamic role in path growth"
-  for s in v.sections do
-    if s.kind == 2 || s.kind == 11 then
-      for i in [:s.file.len/f.symbol.size] do
-        let sym := f.field src f.symbol (s.file.pos+i*f.symbol.size)
-        let kind := sym .info % 16
-        if sym .link != 0 && kind != 3 && kind != 4 && kind != 6 then
-          let addr := sym .value
-          let len := max 1 (sym .fileSize)
-          if sym .fileSize > 0 || (v.backing src addr len).isOk then
-            discard <| keep addr len
-
 def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
     (interp : Option ByteArray) (page : Nat) (keepOld : Bool) : Except String ByteArray := do
   let v ← view input
@@ -156,7 +167,7 @@ def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
       | some ip => if ip.isEmpty then pure input else v.setInterpreter input ip
       | none => pure input
     let tag := if force then 15 else 29
-    match replaceSlot source text force with
+    match replaceSlot source text force page with
     | .ok out => return out
     | .error why => unless appendedPath refs tag text do throw why
     let out ← insertDynamicString source text tag false none page keepOld true
