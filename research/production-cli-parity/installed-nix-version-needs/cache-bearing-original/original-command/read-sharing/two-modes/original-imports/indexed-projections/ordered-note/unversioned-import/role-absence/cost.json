@@ -1,0 +1,27 @@
+{
+  "modules": 43,
+  "physical": 17494,
+  "added": {
+    "NoVersym": {
+      "physical": 108,
+      "source": "159b14e664a1814e967588d563e61efda4dd00101c9c99ecb0adeb7a8a42bbc3",
+      "olean": "b7dca7cac48b8d5d918dfdfda73be42210fce848f05d87eb7f4474a21d87402c",
+      "direct": "Patchelf.Elf.MappedPathSet"
+    },
+    "NoVersionRoles": {
+      "physical": 82,
+      "source": "310b655a1ed3c4c335a567dd4587346cae22e1c07d706a7cbbf6f57ca9e2556b",
+      "olean": "517fb9895f75fddf685e3aefba13bed33fdf69d9ffe760a5c1e5125292e031db",
+      "direct": "NoVersym"
+    },
+    "PolicyAbsent": {
+      "physical": 65,
+      "source": "37c5aee8dd5812bd571abc7ccecd33d1ca4a7a7e67a9c7b9ea717448d3064bdf",
+      "olean": "8fe700047660cb8f850142d16cce867f8c5c0b7c87f3b7afef41d6e0f2f30c01",
+      "direct": "NoVersionRoles"
+    }
+  },
+  "baselineRoot": "Patchelf.Elf.MappedPathSet",
+  "verifiedProductArtifacts": 40,
+  "productManifest": "full-fitting/mapped-demand-source/bindings.json.gz"
+}

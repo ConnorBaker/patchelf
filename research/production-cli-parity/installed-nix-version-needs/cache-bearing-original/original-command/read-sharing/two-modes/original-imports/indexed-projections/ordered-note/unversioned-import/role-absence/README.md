@@ -1,0 +1,13 @@
+# Elected roles without DT_VERSYM
+
+`AbsentVersym.both` derives empty `uses` arrays for every runtime role in two actual successful `pathNameSource` readings. Its premises are the absence of `DT_VERSYM` in every original role and equality of the existing publication `policies` observations. The theorem imposes no constraint on the relocation bound. The source and emitted files can have different lengths, section counts, and page mappings.
+
+Three steps use the production reader. `noCollect` proves that disabling collection preserves the empty array through each RELA iteration. `observeMembers` then proves every returned relocation-table observation has the property established by its callback, across every supported encoding and the four role selections. `counts` instantiates it at the real unversioned callback. Successful runtime role election installs those counts when it finds a symbol table; otherwise the empty default already applies.
+
+The same election proves every returned string reference has a tag satisfying `pathStringTag`. For any other tag except `DT_STRTAB` and `DT_STRSZ`, the numeric policy projection retains the tag even when it normalizes its value to zero. `transfer` consequently transports absence of either `DT_VERSYM` or `DT_VERNEED`. It uses all ordered policy occurrences and preserves the existing handling of duplicates; it does not establish equality of pointer values.
+
+On the generated cached DSO, the ordinary and forced outputs each have the same independent PLT relocation observation as the original. The JMPREL bound is 2, and explicitly enabling collection on that table selects `(23,1026,1)`, a JUMP_SLOT for symbol ordinal 1. The elected version-use list is empty in all 30 observed roles. These controls exercise version-use selection and the positive relocation bound. [Exact results](cases.log) · [Fixture and native reference](../README.md)
+
+The proof adds 255 physical lines across three research modules. Their full transitive project source contains 43 modules / 17,494 physical lines, including 40 inherited product artifacts verified against the parent inventory. There are no production edits. The upper command that imports these proofs needs its own combined-cone accounting. [Source and artifact hashes](cost.json)
+
+With the pinned Lean 4.29.1 SDK on PATH, its matching production library in LEAN_PATH and the parent fixture directory available, run `python3 replay.py /path/to/unversioned-fixture`. It compiles and kernel-checks the three modules, runs all three inputs through the actual readers, and compares the resulting observations.
