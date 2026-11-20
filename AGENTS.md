@@ -4,7 +4,9 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 06:04 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 06:13 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+
+Test the same path writer with an elected relocation overlapping its write and with that relocation shifted away. Both pure outputs can pass validation while one ordinary command refuses. Derive retained relocation values from original resources before extending a pure setter theorem to normal publication. [Actual discriminator](research/production-cli-parity/runpath-runtime-refinement/aarch64-stored-production/fresh-election/relocation.json).
 
 Check simultaneous observations on the same guest. A named object and selected provider agreed under each of three placements, while an additional literal read at the old spelling or either rehomed record distinguished every pair. Compare existing source-authorized rewrites before adding a storage search. Derive each retained read at its stated phase and record the allowed write footprint. [Crossed guest results](research/production-cli-parity/runpath-runtime-refinement/shadow-provider/mapped-version-need/object-provider-addresses.json).
 
