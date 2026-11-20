@@ -7,7 +7,7 @@ The source is `1714cbc2` plus the split-safe version-demand reader
 Flags executable, complete source-reverse verification and broader suites.
 
 The two original versioned-provider DSOs and portable generator are the
-[`version-aux-backing` controls](../../runtime-path-stop/ordinary-some/version-aux-backing/README.md)
+[`version-aux-backing` controls](../../runtime-path-stop/public-symbol-choice/ordinary-some/version-aux-backing/README.md)
 (first unowned-header discriminator `05643a0a`). The historical ordinary editor
 returned success but produced glibc's unsupported-version-zero error. Pinned
 C++ and this actual pure `chooseSet` produce native 88 from original 35. This
