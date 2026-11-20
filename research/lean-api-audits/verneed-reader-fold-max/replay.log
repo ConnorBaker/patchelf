@@ -1,0 +1,11 @@
+Patchelf.Elf.Adapter
+Patchelf.CLI
+Patchelf.CLI.PathSharing
+Patchelf.Elf.MappedPathSet
+Patchelf.CLI.PathOccurrences
+'Patchelf.Elf.MappedRequirements.demandRowsFolded_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.CLI.PathOccurrences.checkFast_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+(1, [1024])
+(1, [1024])
+(1, [65535])
+deep recursion was detected at 'interpreter' (potential solution: increase elaboration stack size using the `lean --tstack` flag). This flag can be set in the `weakLeanArgs` field of the Lake configuration. Further details are available in the Lean reference manual at https://lean-lang.org/doc/reference/4.29.1/find/?domain=Verso.Genre.Manual.section&name=lake-config-toml
