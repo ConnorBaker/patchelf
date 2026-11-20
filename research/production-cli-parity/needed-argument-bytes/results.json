@@ -1,0 +1,652 @@
+{
+  "binaries": {
+    "candidate": "5812aec5a5bbcefe82e95e7c51d991b3d48db98e188448b90d8eb0e0cdbec9bd",
+    "parent": "bad32d0342284861a7c35d949e7344fe83d74368e92bed554865040e8ddd5cac",
+    "upstream": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261"
+  },
+  "cases": {
+    "genuine-vs-invalid": {
+      "source_sha256": "2e37c3e22e3c73abe807fc621ae420e7113284e02fe86e2d8bfdf81ea8126deb",
+      "source": [
+        [
+          "40ff",
+          "40efbfbd"
+        ],
+        [
+          "40ff",
+          "40efbfbd"
+        ],
+        [
+          "40ff",
+          "40efbfbd"
+        ],
+        [
+          "40ff",
+          "40efbfbd"
+        ]
+      ],
+      "expected": [
+        [
+          "40616c6c6f63617465642dff",
+          "40efbfbd"
+        ],
+        [
+          "40616c6c6f63617465642dff",
+          "40efbfbd"
+        ],
+        [
+          "40616c6c6f63617465642dff",
+          "40efbfbd"
+        ],
+        [
+          "40616c6c6f63617465642dff",
+          "40efbfbd"
+        ]
+      ],
+      "arguments": [
+        [
+          "40ff",
+          "40616c6c6f63617465642dff"
+        ]
+      ],
+      "runs": {
+        "candidate": {
+          "exit": 0,
+          "source_unchanged": true,
+          "output_sha256": "59f796c7b1d1291e5a499c266ec9a06585d64f8f16a7bb7ead54b195ee7ec9ea",
+          "sentinel": false,
+          "stderr": "",
+          "names": [
+            [
+              "40616c6c6f63617465642dff",
+              "40efbfbd"
+            ],
+            [
+              "40616c6c6f63617465642dff",
+              "40efbfbd"
+            ],
+            [
+              "40616c6c6f63617465642dff",
+              "40efbfbd"
+            ],
+            [
+              "40616c6c6f63617465642dff",
+              "40efbfbd"
+            ]
+          ],
+          "native_exit": 0
+        },
+        "parent": {
+          "exit": 0,
+          "source_unchanged": true,
+          "output_sha256": "f9630d2ad4e3bd39ab89a3ba066157460ece3bfd6c09c72ba9cbe1845bf439bd",
+          "sentinel": false,
+          "stderr": "",
+          "names": [
+            [
+              "40ff",
+              "40616c6c6f63617465642defbfbd"
+            ],
+            [
+              "40ff",
+              "40616c6c6f63617465642defbfbd"
+            ],
+            [
+              "40ff",
+              "40616c6c6f63617465642defbfbd"
+            ],
+            [
+              "40ff",
+              "40616c6c6f63617465642defbfbd"
+            ]
+          ],
+          "native_exit": 1
+        },
+        "upstream": {
+          "exit": 0,
+          "source_unchanged": true,
+          "output_sha256": "89272fe8d9d7c8eb84a700725aae06ac8643057216b9e42867fa12c9275521d2",
+          "sentinel": false,
+          "stderr": "",
+          "names": [
+            [
+              "40616c6c6f63617465642dff",
+              "40efbfbd"
+            ],
+            [
+              "40616c6c6f63617465642dff",
+              "40efbfbd"
+            ],
+            [
+              "40616c6c6f63617465642dff",
+              "40efbfbd"
+            ],
+            [
+              "40616c6c6f63617465642dff",
+              "40efbfbd"
+            ]
+          ],
+          "native_exit": 0
+        }
+      }
+    },
+    "absent-invalid-key": {
+      "source_sha256": "05be496088aa1a7fcf88226bda336f0156fbfe11e74b9d88ab89867454858465",
+      "source": [
+        [
+          "40efbfbd",
+          "7365636f6e64"
+        ],
+        [
+          "40efbfbd",
+          "7365636f6e64"
+        ],
+        [
+          "40efbfbd",
+          "7365636f6e64"
+        ],
+        [
+          "40efbfbd",
+          "7365636f6e64"
+        ]
+      ],
+      "expected": [
+        [
+          "40efbfbd",
+          "7365636f6e64"
+        ],
+        [
+          "40efbfbd",
+          "7365636f6e64"
+        ],
+        [
+          "40efbfbd",
+          "7365636f6e64"
+        ],
+        [
+          "40efbfbd",
+          "7365636f6e64"
+        ]
+      ],
+      "arguments": [
+        [
+          "40ff",
+          "40616c6c6f63617465642dff"
+        ]
+      ],
+      "runs": {
+        "candidate": {
+          "exit": 0,
+          "source_unchanged": true,
+          "output_sha256": "05be496088aa1a7fcf88226bda336f0156fbfe11e74b9d88ab89867454858465",
+          "sentinel": false,
+          "stderr": "",
+          "names": [
+            [
+              "40efbfbd",
+              "7365636f6e64"
+            ],
+            [
+              "40efbfbd",
+              "7365636f6e64"
+            ],
+            [
+              "40efbfbd",
+              "7365636f6e64"
+            ],
+            [
+              "40efbfbd",
+              "7365636f6e64"
+            ]
+          ],
+          "native_exit": 0
+        },
+        "parent": {
+          "exit": 0,
+          "source_unchanged": true,
+          "output_sha256": "b737adb4e7042cbfed3cee656c66960d4edc88292bb1cf315c1456e43be8beda",
+          "sentinel": false,
+          "stderr": "",
+          "names": [
+            [
+              "40616c6c6f63617465642defbfbd",
+              "7365636f6e64"
+            ],
+            [
+              "40616c6c6f63617465642defbfbd",
+              "7365636f6e64"
+            ],
+            [
+              "40616c6c6f63617465642defbfbd",
+              "7365636f6e64"
+            ],
+            [
+              "40616c6c6f63617465642defbfbd",
+              "7365636f6e64"
+            ]
+          ],
+          "native_exit": 1
+        },
+        "upstream": {
+          "exit": 0,
+          "source_unchanged": true,
+          "output_sha256": "05be496088aa1a7fcf88226bda336f0156fbfe11e74b9d88ab89867454858465",
+          "sentinel": false,
+          "stderr": "",
+          "names": [
+            [
+              "40efbfbd",
+              "7365636f6e64"
+            ],
+            [
+              "40efbfbd",
+              "7365636f6e64"
+            ],
+            [
+              "40efbfbd",
+              "7365636f6e64"
+            ],
+            [
+              "40efbfbd",
+              "7365636f6e64"
+            ]
+          ],
+          "native_exit": 0
+        }
+      }
+    },
+    "raw-duplicate-cycle": {
+      "source_sha256": "ef96535c95e6fae99400363830efdf25c51884ea00a25600ea5032f7258c1ce7",
+      "source": [
+        [
+          "40ff",
+          "40fe"
+        ],
+        [
+          "40ff",
+          "40fe"
+        ],
+        [
+          "40ff",
+          "40fe"
+        ],
+        [
+          "40ff",
+          "40fe"
+        ]
+      ],
+      "expected": [
+        [
+          "40fe",
+          "40ff"
+        ],
+        [
+          "40fe",
+          "40ff"
+        ],
+        [
+          "40fe",
+          "40ff"
+        ],
+        [
+          "40fe",
+          "40ff"
+        ]
+      ],
+      "arguments": [
+        [
+          "40ff",
+          "69676e6f726564"
+        ],
+        [
+          "40fe",
+          "40ff"
+        ],
+        [
+          "40ff",
+          "40fe"
+        ]
+      ],
+      "runs": {
+        "candidate": {
+          "exit": 0,
+          "source_unchanged": true,
+          "output_sha256": "6fed3a6133a76784cc4cdfc3eadf479781c2fdfebea22157185db37eaa20abca",
+          "sentinel": false,
+          "stderr": "",
+          "names": [
+            [
+              "40fe",
+              "40ff"
+            ],
+            [
+              "40fe",
+              "40ff"
+            ],
+            [
+              "40fe",
+              "40ff"
+            ],
+            [
+              "40fe",
+              "40ff"
+            ]
+          ],
+          "native_exit": 0
+        },
+        "parent": {
+          "exit": 0,
+          "source_unchanged": true,
+          "output_sha256": "ef96535c95e6fae99400363830efdf25c51884ea00a25600ea5032f7258c1ce7",
+          "sentinel": false,
+          "stderr": "",
+          "names": [
+            [
+              "40ff",
+              "40fe"
+            ],
+            [
+              "40ff",
+              "40fe"
+            ],
+            [
+              "40ff",
+              "40fe"
+            ],
+            [
+              "40ff",
+              "40fe"
+            ]
+          ],
+          "native_exit": 1
+        },
+        "upstream": {
+          "exit": 0,
+          "source_unchanged": true,
+          "output_sha256": "9b82d5e28c5264acb10aecb9150d821d2c09389fea3a0a6c0da882db463d5ec5",
+          "sentinel": false,
+          "stderr": "",
+          "names": [
+            [
+              "40fe",
+              "40ff"
+            ],
+            [
+              "40fe",
+              "40ff"
+            ],
+            [
+              "40fe",
+              "40ff"
+            ],
+            [
+              "40fe",
+              "40ff"
+            ]
+          ],
+          "native_exit": 0
+        }
+      }
+    },
+    "raw-suffix": {
+      "source_sha256": "ef96535c95e6fae99400363830efdf25c51884ea00a25600ea5032f7258c1ce7",
+      "source": [
+        [
+          "40ff",
+          "40fe"
+        ],
+        [
+          "40ff",
+          "40fe"
+        ],
+        [
+          "40ff",
+          "40fe"
+        ],
+        [
+          "40ff",
+          "40fe"
+        ]
+      ],
+      "expected": [
+        [
+          "ff",
+          "fe"
+        ],
+        [
+          "ff",
+          "fe"
+        ],
+        [
+          "ff",
+          "fe"
+        ],
+        [
+          "ff",
+          "fe"
+        ]
+      ],
+      "arguments": [
+        [
+          "40ff",
+          "ff"
+        ],
+        [
+          "40fe",
+          "fe"
+        ]
+      ],
+      "runs": {
+        "candidate": {
+          "exit": 0,
+          "source_unchanged": true,
+          "output_sha256": "356a4f4ccc498a050c18f5d8a1d8da1a914c7db89ff7763e63e6a9860682e370",
+          "sentinel": false,
+          "stderr": "",
+          "names": [
+            [
+              "ff",
+              "fe"
+            ],
+            [
+              "ff",
+              "fe"
+            ],
+            [
+              "ff",
+              "fe"
+            ],
+            [
+              "ff",
+              "fe"
+            ]
+          ],
+          "native_exit": 0
+        },
+        "parent": {
+          "exit": 0,
+          "source_unchanged": true,
+          "output_sha256": "ef96535c95e6fae99400363830efdf25c51884ea00a25600ea5032f7258c1ce7",
+          "sentinel": false,
+          "stderr": "",
+          "names": [
+            [
+              "40ff",
+              "40fe"
+            ],
+            [
+              "40ff",
+              "40fe"
+            ],
+            [
+              "40ff",
+              "40fe"
+            ],
+            [
+              "40ff",
+              "40fe"
+            ]
+          ],
+          "native_exit": 1
+        },
+        "upstream": {
+          "exit": 0,
+          "source_unchanged": true,
+          "output_sha256": "4be2126b291454ba2f9c7647226926160504bca39987301a16bec4a2d29479e3",
+          "sentinel": false,
+          "stderr": "",
+          "names": [
+            [
+              "ff",
+              "fe"
+            ],
+            [
+              "ff",
+              "fe"
+            ],
+            [
+              "ff",
+              "fe"
+            ],
+            [
+              "ff",
+              "fe"
+            ]
+          ],
+          "native_exit": 0
+        }
+      }
+    },
+    "overlapping-version-hash": {
+      "source_sha256": "0d05c5ac604ca166b6f949bf436c5e7a934602965815e2f6c9135f2796235966",
+      "source": [
+        [
+          "40ff",
+          "40fe"
+        ],
+        [
+          "40ff",
+          "40fe"
+        ],
+        [
+          "40ff",
+          "40fe"
+        ],
+        [
+          "40ff",
+          "40fe"
+        ]
+      ],
+      "expected": [
+        [
+          "ff",
+          "fe"
+        ],
+        [
+          "ff",
+          "fe"
+        ],
+        [
+          "ff",
+          "fe"
+        ],
+        [
+          "ff",
+          "fe"
+        ]
+      ],
+      "arguments": [
+        [
+          "40ff",
+          "ff"
+        ],
+        [
+          "40fe",
+          "fe"
+        ]
+      ],
+      "runs": {
+        "candidate": {
+          "exit": 1,
+          "source_unchanged": true,
+          "output_sha256": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de",
+          "sentinel": true,
+          "stderr": "7061746368656c663a207265706c6163656d656e74206368616e67657320616e20656c656374656420646570656e64656e6379206f722076657273696f6e20726571756972656d656e740a"
+        },
+        "parent": {
+          "exit": 0,
+          "source_unchanged": true,
+          "output_sha256": "0d05c5ac604ca166b6f949bf436c5e7a934602965815e2f6c9135f2796235966",
+          "sentinel": false,
+          "stderr": "",
+          "first_aux_hash": 89,
+          "names": [
+            [
+              "40ff",
+              "40fe"
+            ],
+            [
+              "40ff",
+              "40fe"
+            ],
+            [
+              "40ff",
+              "40fe"
+            ],
+            [
+              "40ff",
+              "40fe"
+            ]
+          ]
+        },
+        "upstream": {
+          "exit": 0,
+          "source_unchanged": true,
+          "output_sha256": "b40bf9aeba2f8f47454a104fbdc6a56ec1546b1a3953de83c8bbce39a3378803",
+          "sentinel": false,
+          "stderr": "",
+          "first_aux_hash": 127,
+          "names": [
+            [
+              "ff",
+              "fe"
+            ],
+            [
+              "ff",
+              "fe"
+            ],
+            [
+              "ff",
+              "fe"
+            ],
+            [
+              "ff",
+              "fe"
+            ]
+          ]
+        }
+      },
+      "source_first_aux_hash": 89
+    },
+    "true": {
+      "source_sha256": "f0d151ad69e0090e4389567f11da7f435029781870846ed5b133e23f76a04128",
+      "runs": {
+        "candidate": {
+          "needed": "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+          "native_exit": 0,
+          "output_sha256": "8acd4250dc99a3ff04e7a44f1d6f7fb8106b1b79e4c41078da9d940185ba9f81"
+        },
+        "parent": {
+          "needed": "ff6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+          "native_exit": 127,
+          "output_sha256": "f0d151ad69e0090e4389567f11da7f435029781870846ed5b133e23f76a04128"
+        },
+        "upstream": {
+          "needed": "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+          "native_exit": 0,
+          "output_sha256": "4414cb9d79fd0dd1f20a72ee583a496bddbc8d7aa945e9bffaaa1833bb34d18d"
+        }
+      }
+    }
+  }
+}
