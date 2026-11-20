@@ -1,0 +1,5 @@
+# Full bytes observed by an i386 COPY importer
+
+The importer writes all four bytes of oldcell to standard output. Its linker-generated R_386_COPY relocation copies from the provider built by the [parent replay](../README.md). Running candidate 9ab1690c succeeds on all seven tested placements of the provider symbol. At offsets −3, −2, −1 and 0 relative to the terminator tag, the new value 21 appears respectively in the fourth, third, second and first copied byte. The adjacent offsets −4, +1 and +4 give unchanged bytes in this DSO client. The parent experiment separately witnesses the loader's later change to the value word in a main executable. [Raw readouts](observations.json).
+
+Assemble main.S with the i386 assembler, link its object with `-dynamic-linker /lib/ld-linux.so.2 -L BUILD -lprobe` against the parent provider, and check the resulting relocation with `readelf -rW`. Run offsets.py with --main pointing to the newly linked importer, --base to the parent provider whose oldcell begins at the terminator tag, --qemu, --sysroot, --cli and --out NEW_DIRECTORY. The script checks both provider symbol-table entries.
