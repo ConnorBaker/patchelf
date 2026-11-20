@@ -1,0 +1,109 @@
+{
+  "overlap.so": {
+    "sha256": "9e158e843c56c9b71bc9c2f5f3ee0b1331122b5f60779e04215259f0042f6a31",
+    "firstRole": [
+      "(65536, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_1\")])",
+      "(65536, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_1\")])",
+      "(32768, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_1\")])",
+      "(32768, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_1\")])",
+      "(16384, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_1\")])",
+      "(16384, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_1\")])"
+    ],
+    "worlds": 10
+  },
+  "overlappriorFalse.so": {
+    "sha256": "b42c816ce0f4538c628d4354ba4b6b5402f66efbddf1669c74865119f720e25e",
+    "firstRole": [
+      "(65536, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_2\")])",
+      "(65536, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_2\")])",
+      "(32768, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_2\")])",
+      "(32768, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_2\")])",
+      "(16384, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_2\")])",
+      "(16384, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_2\")])"
+    ],
+    "worlds": 10
+  },
+  "fixed.so": {
+    "sha256": "9e158e843c56c9b71bc9c2f5f3ee0b1331122b5f60779e04215259f0042f6a31",
+    "firstRole": [
+      "(65536, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_1\")])",
+      "(65536, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_1\")])",
+      "(32768, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_1\")])",
+      "(32768, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_1\")])",
+      "(16384, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_1\")])",
+      "(16384, false, 2, 2, #[(23, 1026, 1, \"anchor\", \"exact\"), (23, 1026, 2, \"api\", \"libhiapi.so@VERS_1\")])"
+    ],
+    "worlds": 10
+  },
+  "libz": {
+    "sha256": "580b98edbce849ff31f5f10d644aee1a668e6befa0517c3828db827bad3443da",
+    "firstRole": [
+      "(65536,",
+      " true,",
+      " 24,",
+      " 24,",
+      " #[(7, 1025, 6, \"_ITM_deregisterTMCloneTable\", \"exact\"), (7, 1025, 7, \"__cxa_finalize\", \"libc.so.6@GLIBC_2.17\")])",
+      "(65536,"
+    ],
+    "worlds": 10
+  },
+  "mixed-high": {
+    "sha256": "a4b28ca79c5ab0cd04d830fd0cbb667661f393907499bb6cad73561688537dba",
+    "firstRole": [
+      "uncaught exception: invalid mapped VERDEF address"
+    ],
+    "worlds": 0
+  },
+  "mixed-high-corrected": {
+    "sha256": "580b98edbce849ff31f5f10d644aee1a668e6befa0517c3828db827bad3443da",
+    "firstRole": [
+      "(65536,",
+      " true,",
+      " 24,",
+      " 24,",
+      " #[(7, 1025, 6, \"_ITM_deregisterTMCloneTable\", \"exact\"), (7, 1025, 7, \"__cxa_finalize\", \"libc.so.6@GLIBC_2.17\")])",
+      "(65536,"
+    ],
+    "worlds": 10
+  },
+  "mixed-conflict-corrected": {
+    "sha256": "ddbf16aee17e008030933715eebb9ebb33b54b9938721bd2bec0b822535b6a1b",
+    "firstRole": [
+      "uncaught exception: relocated import also selects a local version definition"
+    ],
+    "worlds": 0
+  },
+  "stripped-provider": {
+    "sha256": "eebaaa0339ec3bcca47682839dae1471dc2afd3ecd791a3f5712af184dce2064",
+    "firstRole": [
+      "uncaught exception: section headers have wrong size"
+    ],
+    "worlds": 0
+  },
+  "stripped-requester": {
+    "sha256": "eebaaa0339ec3bcca47682839dae1471dc2afd3ecd791a3f5712af184dce2064",
+    "firstRole": [
+      "uncaught exception: section headers have wrong size"
+    ],
+    "worlds": 0
+  },
+  "stripped-provider-entsize": {
+    "sha256": "b20095aa4978003dc5747decbf47591b3ef109bd4c00e201bea262e45192fbb7",
+    "firstRole": [
+      "uncaught exception: string table index out of bounds"
+    ],
+    "worlds": 0
+  },
+  "stripped-requester-entsize": {
+    "sha256": "b20095aa4978003dc5747decbf47591b3ef109bd4c00e201bea262e45192fbb7",
+    "firstRole": [
+      "uncaught exception: string table index out of bounds"
+    ],
+    "worlds": 0
+  },
+  "fullCheck": [
+    "Except.ok \"same requirements; complete check accepted\"",
+    "Except.error \"retained relocated import binding changed\"",
+    "Except.error \"retained version requirements changed\""
+  ]
+}
