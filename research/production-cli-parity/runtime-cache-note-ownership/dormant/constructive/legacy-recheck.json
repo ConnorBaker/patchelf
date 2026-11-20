@@ -1,0 +1,42 @@
+{
+  "equal-ended": {
+    "source": "dea9bc8d906b4041c0af95c4fca5f184ba78fa0ef4e6167d387b57f6d2d051c1",
+    "covered": [
+      4642,
+      4676
+    ],
+    "vn_file": 4676,
+    "tools": {
+      "baf2a5d4c785e3b8124f3b0394f52aafb8ea0b3bdcc11f029f9ed691c2428810": {
+        "status": 0,
+        "diagnostic": "",
+        "destination": "776ddc7768bd70de82eec862161bbc737a98ba67374dfde27873b3775be4fcac"
+      },
+      "6f3c85637d1bce58817fa3e52ca84d3238cec294e594ac383b741c15ecd174db": {
+        "status": 0,
+        "diagnostic": "",
+        "destination": "776ddc7768bd70de82eec862161bbc737a98ba67374dfde27873b3775be4fcac"
+      }
+    }
+  },
+  "conflicts-with-version": {
+    "source": "78b9ee9fba2c22b274904a54af13df2780008e1f525411ab23c22810830c62e6",
+    "covered": [
+      4642,
+      4680
+    ],
+    "vn_file": 4676,
+    "tools": {
+      "baf2a5d4c785e3b8124f3b0394f52aafb8ea0b3bdcc11f029f9ed691c2428810": {
+        "status": 3,
+        "diagnostic": "op precondition failed: retained program payload conflicts with an emitted ELF field",
+        "destination": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "6f3c85637d1bce58817fa3e52ca84d3238cec294e594ac383b741c15ecd174db": {
+        "status": 3,
+        "diagnostic": "op precondition failed: retained program payload conflicts with an emitted ELF field",
+        "destination": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    }
+  }
+}

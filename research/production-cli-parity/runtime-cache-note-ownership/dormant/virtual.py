@@ -4,6 +4,7 @@ from pathlib import Path
 p=argparse.ArgumentParser()
 for name in ('cli','cached','app','loader','libc-dir','newpath'):p.add_argument('--'+name,required=True,type=Path)
 p.add_argument("--retained",action="store_true",help="require complete retained NOTE publication")
+p.add_argument("--save-fixtures",type=Path,help="write reproducible dormant and hypothetical active inputs")
 a=p.parse_args()
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def table(b):
@@ -61,6 +62,10 @@ with tempfile.TemporaryDirectory() as name:
         n=note(b)[1]; sp=next(r for i,r in table(b) if i==second)
         src=d/'source';src.write_bytes(b);target=d/'out';target.write_bytes(b'sentinel')
         hypothetical=bytearray(b);put(hypothetical,w,n[5]); before=observe(b,sp[3],sp[6]); after=observe(hypothetical,sp[3],sp[6])
+        if a.save_fixtures:
+            a.save_fixtures.mkdir(parents=True,exist_ok=True)
+            (a.save_fixtures/(kind+'-dormant.so')).write_bytes(b)
+            (a.save_fixtures/(kind+'-active.so')).write_bytes(hypothetical)
         r=subprocess.run([a.cli,'--build-resolution-cache','--output',target,src],capture_output=True)
         row=dict(input=sha(b),nominal=sp[2],mapped=mapped,p_memsz_offset=w,alias_before=before,alias_after_single_word=after,status=r.returncode,diagnostic=r.stderr.decode().strip(),before=run(b,d))
         results[kind]=row
