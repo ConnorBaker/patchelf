@@ -1,0 +1,995 @@
+--- /dev/null
++++ b/ExecutableSections.lean
+@@ -0,0 +1,31 @@
++import DirectBoundary
++namespace ElfDenotation.InsertionViews
++open Growth Growth.FormatSpec NameOnly.RuntimeCore SectionVersions
++
++/-- Selected allocated PROGBITS code sections. Both the section and its unique
++file-backed executable LOAD must read the same bytes. Addresses and extent
++boundaries are observable, and the header order is free. -/
++structure CodeRange where
++  address : Nat
++  bytes : ByteArray
++  deriving DecidableEq
++
++def code (file : Buffer) (image : SharedDocument.Image) : Except String (List CodeRange) := do
++  let selected := image.sections.rows.filter fun row =>
++    field row .kind == 1 && (field row .flags).testBit 1 && (field row .flags).testBit 2
++  let ranges ← selected.mapM fun row => do
++    let address := field row .address
++    let size := field row .fileSize
++    let offset := field row .offset
++    let runtime ← mapExtent file image.programs address size
++    let [owner] := image.programs.filter (fun p => p.kind.val == 1 && p.address.val ≤ address &&
++        address+size ≤ p.address.val+p.fileSize.val) | throw "ambiguous executable section mapping"
++    require (owner.flags.val.testBit 0) "code section LOAD lacks execute permission"
++    require (offset+size ≤ file.size) "code section exceeds file"
++    let bytes := extentBytes runtime
++    require (bytes == ByteArray.mk (Array.ofFn fun j : Fin size => file.byte (offset+j.val)))
++      "code section and LOAD disagree"
++    return (⟨address,bytes⟩ : CodeRange)
++  return ranges.mergeSort (fun a b => a.address ≤ b.address)
++
++end ElfDenotation.InsertionViews
+--- a/GapInsertionSuccess.lean
++++ b/GapInsertionSuccess.lean
+@@ -5,7 +5,7 @@
+ import InteriorSupport
+ namespace ElfDenotation.GapInsertion
+ open Growth Growth.FormatSpec ScalarDescriptionProbe LocalRoles RoleCore SharedFormat SharedDocument
+-open NameOnly.RuntimeCore ScheduleAudit ScheduleMaterialization DirectMetadata SharedDefinitionProbe UsefulConstruction
++open NameOnly.RuntimeCore ScheduleAudit ScheduleMaterialization SharedDefinitionProbe UsefulConstruction
+ 
+ theorem prepare_absent (before : DirectBoundary.Boundary source)
+     (mode : RequestedEffects.PathMode) (path : Text)
+--- a/IndependentRemoval.lean
++++ b/IndependentRemoval.lean
+@@ -7,13 +7,13 @@
+     (de : decode owners src c.runtime.order c.runtime.programs = .ok p)
+     (g : Resources src c.runtime.header c.runtime.owner p kept last)
+     (clear : SymbolRunpathChoice.clear c (lastWrites c kept) = true) :
+-    ∃ dst, RuntimeTrailingRemoval.remove src = .ok dst ∧ Effect src dst := by
++    Effect src (emit src c.runtime.order (c.runtime.owner.offset.val+kept.length*16) last g.rowFits) := by
+   obtain ⟨head,ps,chosen,dy⟩ := stages c.inputRead
+-  obtain ⟨dst,output,sz,old,new,frame⟩ := remove_useful head ps de chosen g
++  obtain ⟨_,sz,old,new,frame⟩ := emit_useful head ps de chosen g
+   obtain ⟨hd,pr⟩ := headerTables c.inputRead sz g.headerFits g.header g.pht frame
+   have rows := Except.ok.inj ((decode_sound owners de).1.symm.trans dy)
+-  exact ⟨dst,output,finish c clear ⟨sz,fun i outside => frame i (outside _ (List.mem_singleton_self _))⟩
+-    (input_of_runtime c.inputRead hd pr rows new) old new⟩
++  exact finish c clear ⟨sz,fun i outside => frame i (outside _ (List.mem_singleton_self _))⟩
++    (input_of_runtime c.inputRead hd pr rows new) old new
+ 
+ inductive Policy | trailing | leading deriving Repr
+ structure Result (src : Buffer) where
+@@ -22,13 +22,9 @@
+   effect : Effect src target
+ 
+ def realize {src : Buffer} : Plan src → Result src
+-  | .trailing c _ _ _ de g clear =>
+-    match output : RuntimeTrailingRemoval.remove src with
+-    | .error _ => False.elim (by obtain ⟨_,eq,_⟩ := trailing_effect c de g clear; simp [output] at eq)
+-    | .ok dst => ⟨dst,.trailing,by
+-      obtain ⟨_,eq,eff⟩ := trailing_effect c de g clear
+-      cases eq.symm.trans output
+-      exact eff⟩
++  | .trailing c _ kept last de g clear =>
++    ⟨emit src c.runtime.order (c.runtime.owner.offset.val+kept.length*16) last g.rowFits,
++      .trailing,trailing_effect c de g clear⟩
+   | .leading c b _ _ _ g clear => ⟨leadOutput b g,.leading,by
+     obtain ⟨input,fresh,old,new,frame⟩ := lead_reads b g
+     have coords := Except.ok.inj (c.inputRead.symm.trans input)
+--- a/InsertionContext.lean
++++ b/InsertionContext.lean
+@@ -1,9 +1,9 @@
+-import InsertionViews
++import ExecutableSections
++import RXWindow
+ import PathWindowEdit
+ 
+ namespace ElfDenotation.InsertionContext
+ open Growth Growth.FormatSpec DirectBoundary NameOnly.RuntimeCore SectionVersions SharedDocument
+-open ObservedRemoval
+ 
+ structure Watch where
+   address : Nat
+@@ -94,7 +94,7 @@
+     let start := lo/page*page
+     let stop := hi/page*page
+     require (start ≤ address && address+size ≤ stop) "DYNAMIC outside rounded RELRO"
+-    let (pht,_,coherent) ← InsertionViews.pageView file image page image.programs.length
++    let (pht,coherent) ← ProjectedObservation.pageView file image page image.programs.length
+     require coherent "PHT bytes disagree with selected RX memory"
+     return (page,pht,start,stop)
+   return ⟨extentBytes watched,code,pages⟩
+--- a/InsertionPayload.lean
++++ b/InsertionPayload.lean
+@@ -2,7 +2,7 @@
+ import SharedDemandAgreement
+ namespace ElfDenotation.GapInsertion
+ open Growth Growth.FormatSpec ScalarDescriptionProbe LocalRoles RoleCore SharedFormat SharedDocument
+-open NameOnly.RuntimeCore ScheduleAudit ScheduleMaterialization DirectMetadata SharedDefinitionProbe UsefulConstruction
++open NameOnly.RuntimeCore ScheduleAudit ScheduleMaterialization SharedDefinitionProbe UsefulConstruction
+ 
+ /-- Only the later payload writes govern payload readback. Earlier scalar writes
+ may assign a different value at the same byte. -/
+--- a/InsertionViews.lean
++++ b/InsertionViews.lean
+@@ -1,4 +1,5 @@
+ import ObservedRemoval
++import ExecutableSections
+ 
+ namespace ElfDenotation.InsertionViews
+ open Growth Growth.FormatSpec DirectBoundary NameOnly.RuntimeCore SectionVersions
+@@ -18,32 +19,6 @@
+   simp only [coherent,Bool.and_eq_true,List.all_eq_true,beq_iff_eq] at oldOk newOk
+   exact (oldOk.2 j (List.mem_range.mpr hj)).trans (newOk.2 j (List.mem_range.mpr hj)).symm
+ 
+-/-- Selected allocated PROGBITS code sections. Both the section and its unique
+-file-backed executable LOAD must read the same bytes. Addresses and extent
+-boundaries are observable, and the header order is free. -/
+-structure CodeRange where
+-  address : Nat
+-  bytes : ByteArray
+-  deriving DecidableEq
+-
+-def code (file : Buffer) (image : SharedDocument.Image) : Except String (List CodeRange) := do
+-  let selected := image.sections.rows.filter fun row =>
+-    field row .kind == 1 && (field row .flags).testBit 1 && (field row .flags).testBit 2
+-  let ranges ← selected.mapM fun row => do
+-    let address := field row .address
+-    let size := field row .fileSize
+-    let offset := field row .offset
+-    let runtime ← mapExtent file image.programs address size
+-    let [owner] := image.programs.filter (fun p => p.kind.val == 1 && p.address.val ≤ address &&
+-        address+size ≤ p.address.val+p.fileSize.val) | throw "ambiguous executable section mapping"
+-    require (owner.flags.val.testBit 0) "code section LOAD lacks execute permission"
+-    require (offset+size ≤ file.size) "code section exceeds file"
+-    let bytes := extentBytes runtime
+-    require (bytes == ByteArray.mk (Array.ofFn fun j : Fin size => file.byte (offset+j.val)))
+-      "code section and LOAD disagree"
+-    return (⟨address,bytes⟩ : CodeRange)
+-  return ranges.mergeSort (fun a b => a.address ≤ b.address)
+-
+ def pageView (file : Buffer) (im : SharedDocument.Image) (page rows : Nat) := do
+   let rx ← projection file im page
+   let address ← GlibcPHTObserver.image page 0 im
+--- /dev/null
++++ b/NeededDeclarations.lean
+@@ -0,0 +1,24 @@
++import RoleCore
++namespace ElfDenotation.NeededMeaning
++open LocalRoles.RoleCore
++abbrev Decl := Nat × Option Text
++def declarations (key : Key) : List Decl := key.entries.map (fun (e : Entry) => (e.row.1.val,e.text))
++end ElfDenotation.NeededMeaning
++
++namespace ElfDenotation.LocalRoles.SimultaneousNeeded
++open RoleCore
++/-- A finite function; repeated request keys are rejected, not silently sequenced. -/
++structure Replacements where
++  entries : List (Text × Text)
++  unique : (entries.map Prod.fst).Nodup
++
++def checked (entries : List (Text × Text)) : Option Replacements :=
++  if unique : (entries.map Prod.fst).Nodup then some ⟨entries,unique⟩ else none
++
++def Replacements.replace (request : Replacements) (original : Text) : Text :=
++  (request.entries.lookup original).getD original
++
++def Replacements.applyNeeded (request : Replacements) (original : List Text) : List Text :=
++  original.map request.replace
++
++end ElfDenotation.LocalRoles.SimultaneousNeeded
+--- a/NeededMeaning.lean
++++ b/NeededMeaning.lean
+@@ -1,16 +1,14 @@
+-import RoleCore
++import NeededDeclarations
+ import FiniteNeed
+ import PairedNeed
+ import PairedRegistration
+ namespace ElfDenotation.NeededMeaning
+ open Growth LocalRoles LocalRoles.RoleCore
+ abbrev Meaning := FiniteNeed.Local Text
+-abbrev Decl := Nat × Option Text
+ 
+ def replaceText (old new text : Text) : Text := if text = old then new else text
+ def replaceNeeded (old new : Text) (meaning : Meaning) : Meaning :=
+   {meaning with needed := meaning.needed.map (replaceText old new)}
+-def declarations (key : Key) : List Decl := key.entries.map (fun (e : Entry) => (e.row.1.val,e.text))
+ def rebindDecl (old new : Text) (decl : Decl) : Decl :=
+   (decl.1,if decl.1 == 1 then decl.2.map (replaceText old new) else decl.2)
+ def neededDecls (decls : List Decl) : List Text :=
+--- a/PageContextReadback.lean
++++ b/PageContextReadback.lean
+@@ -12,7 +12,7 @@
+     let start := lo/page*page
+     let stop := hi/page*page
+     require (start ≤ d.address.val && d.address.val+d.memorySize.val ≤ stop) "DYNAMIC outside rounded RELRO"
+-    let (pht,_,coherent) ← InsertionViews.pageView file im page im.programs.length
++    let (pht,coherent) ← ProjectedObservation.pageView file im page im.programs.length
+     require coherent "PHT bytes disagree with selected RX memory"
+     return (page,pht,start,stop)
+ 
+@@ -28,10 +28,10 @@
+   exact returned
+ 
+ set_option experimental.vcgen true in
+-private theorem read_address (observed : InsertionViews.pageView file im page rows = .ok value) :
++private theorem read_address (observed : ProjectedObservation.pageView file im page rows = .ok value) :
+     value.1 = scan page im.header.phoff.val im.header.phnum.val im.programs := by
+   apply Triple.post_of_ok (E := fun _ => True) _ trivial observed
+-  vcgen [InsertionViews.pageView,GlibcPHTObserver.image,GlibcPHTObserver.observe]
++  vcgen [ProjectedObservation.pageView,GlibcPHTObserver.image,GlibcPHTObserver.observe]
+   simp
+ 
+ /-- The final registered page list returned by the executable retained observer.
+@@ -41,9 +41,9 @@
+     (oldR : before.image.programs.filter (fun p => p.kind.val == 0x6474e552) = [relro])
+     (newR : im.programs.filter (fun p => p.kind.val == 0x6474e552) = [current])
+     (prot : GapInsertion.protectionReadback im.programs relro)
+-    (views : ∀ page ∈ [4096,16384,65536], ∃ newRX,
+-      InsertionViews.pageView target im page im.programs.length = .ok
+-        (scan page before.image.header.phoff.val before.image.header.phnum.val before.image.programs,newRX,true)) :
++    (views : ∀ page ∈ [4096,16384,65536], 
++      ProjectedObservation.pageView target im page im.programs.length = .ok
++        (scan page before.image.header.phoff.val before.image.header.phnum.val before.image.programs,true)) :
+     contextPages target im current = .ok old.pages := by
+   obtain ⟨d,r,ds,rs,_,_,_,_,_,coords⟩ := prot
+   have ed := (List.cons.inj (ds.symm.trans im.layout.programSelected)).1
+@@ -57,7 +57,7 @@
+   refine ⟨oldReads.length_eq,?_⟩
+   intro i hi hj
+   have member := List.getElem_mem hi
+-  obtain ⟨newRX,readNew⟩ := views _ member
++  have readNew := views _ member
+   obtain ⟨covered,coordinates⟩ := coords _ member
+   have lc := congrArg Prod.fst coordinates
+   have hc := congrArg Prod.snd coordinates
+@@ -66,13 +66,13 @@
+   have eq := oldReads.get hi hj
+   simp only [List.get_eq_getElem] at eq ⊢
+   let page := [4096,16384,65536][i]
+-  cases readOld : InsertionViews.pageView source before.image page before.image.programs.length with
++  cases readOld : ProjectedObservation.pageView source before.image page before.image.programs.length with
+   | error msg =>
+     simp only [page] at readOld
+     simp only [readOld,require,Bind.bind,Except.bind] at eq
+     split at eq <;> contradiction
+   | ok value =>
+-    obtain ⟨a,oldRX,coherent⟩ := value
++    obtain ⟨a,coherent⟩ := value
+     have chosen := read_address readOld
+     simp only [page] at readOld chosen
+     simp only [readOld,require,Bind.bind,Except.bind,Pure.pure,Except.pure] at eq
+--- a/PageWindowResources.lean
++++ b/PageWindowResources.lean
+@@ -1,4 +1,4 @@
+-import ProjectedObservation
++import RXWindow
+ namespace ElfDenotation.PageWindowResources
+ open Growth Growth.FormatSpec NameOnly.RuntimeCore GlibcPHTObserver ProjectedObservation
+ 
+@@ -53,7 +53,7 @@
+ theorem observe_of_resources (file : Buffer) (im : SharedDocument.Image) (page address : Nat)
+     (admitted : resources im.header file.size page address
+       (im.programs.map (row im.header file.size page address)) = true) :
+-    ∃ rx, InsertionViews.pageView file im page im.programs.length = .ok (address,rx,true) := by
++    pageView file im page im.programs.length = .ok (address,true) := by
+   have filterEq : (im.programs.map (row im.header file.size page address)).filter Row.rx =
+       (im.programs.filter isRX).map (row im.header file.size page address) := by
+     rw [List.filter_map]
+@@ -70,7 +70,7 @@
+       cases ps with
+       | nil => exact ⟨p,rfl,by simpa [e] using selected⟩
+       | cons q qs => simp [e] at selected
+-  have member : p ∈ im.programs := List.mem_of_mem_filter (p:=isRX) (a:=p) (by rw [rxList]; simp)
++  have member : p ∈ im.programs := (List.mem_filter.mp (show p ∈ im.programs.filter isRX by rw [rxList]; simp)).1
+   simp only [row,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq] at first
+   obtain ⟨⟨⟨rx,cover⟩,link⟩,off,windowFits,width⟩ := first
+   have fitsAt (q) (member : q ∈ im.programs) := Bool.and_eq_true_iff.mp (List.all_eq_true.mp allFits q member)
+@@ -111,13 +111,5 @@
+     intro j _
+     congr 1
+     omega
+-  have h := ProjectedObservation.pageView_fusion (file:=file) (image:=im) (page:=page) (rows:=im.programs.length)
+-  rw [ProjectedObservation.pageView] at h
+-  simp only [windowEq,glibc,coherent,Bind.bind,Except.bind,Pure.pure,Except.pure] at h
+-  cases e : InsertionViews.pageView file im page im.programs.length with
+-  | error msg => simp [e,Except.map] at h
+-  | ok triple =>
+-    rcases triple with ⟨a,r,b⟩
+-    simp [e,Except.map] at h
+-    exact ⟨r, by rw [h.1,h.2]⟩
++  simp only [pageView,windowEq,glibc,coherent,Bind.bind,Except.bind,Pure.pure,Except.pure]
+ end ElfDenotation.PageWindowResources
+--- /dev/null
++++ b/PathChangedColumns.lean
+@@ -0,0 +1,18 @@
++import DirectBoundary
++import SharedEdit
++namespace ElfDenotation.UsefulConstruction
++open Growth Growth.FormatSpec ScalarDescriptionProbe LocalRoles RoleCore SharedDocument
++
++/-- Only actually changed columns are excluded in this initial Path profile.
++Same-mode replacement TAG bytes and retained literal/tag bytes admit equal aliases. -/
++def pathChangedColumns (before : DirectBoundary.Boundary source)
++    (desired : Option (RequestedEffects.PathMode × Text)) (oldIndex : Nat) : List Slot :=
++  match before.image.dynamic.rows[oldIndex]? with
++  | none => [.tag,.value]
++  | some row =>
++    if pathTag row.1.val then match desired with
++      | none => []
++      | some (mode,_) => if row.1.val == mode.tag then [.value] else [.tag,.value]
++    else if row.1.val == 5 || (desired.isSome && row.1.val == 10) then [.value] else []
++
++end ElfDenotation.UsefulConstruction
+--- a/PathDynamicLaws.lean
++++ b/PathDynamicLaws.lean
+@@ -1,5 +1,5 @@
+ import SharedRealization
+-import UsefulExistingPath
++import PathChangedColumns
+ import DynamicEntryLaws
+ import NeededSourceSelection
+ import PathPreparation
+--- a/ProjectedObservation.lean
++++ b/ProjectedObservation.lean
+@@ -1,25 +1,11 @@
+ import InsertionViews
++import RXWindow
+ namespace ElfDenotation.ProjectedObservation
+ open Growth Growth.FormatSpec NameOnly.RuntimeCore ObservedRemoval IsolatedLoad
+-
+-structure Window where
+-  address : Nat
+-  width : Nat
+-  offset : Nat
+ 
+ def materialize (file : Buffer) (w : Window) : RXProjection :=
+   ⟨w.address,w.width,ByteArray.mk (Array.ofFn fun i : Fin w.width =>
+     file.byte (w.offset+i.val)),by simp [ByteArray.size]⟩
+-
+-/-- Exactly the existing projection's selection, congruence, and backing checks. -/
+-def window (file : Buffer) (image : SharedDocument.Image) (page : Nat) : Except String Window := do
+-  let [rx] := image.programs.filter (fun p : Program => p.kind.val == 1 && p.flags.val == 5)
+-    | throw "expected one exact flags5 LOAD"
+-  require (page > 0 && rx.address.val % page == rx.offset.val % page) "RX page congruence"
+-  let start := GlibcPHTObserver.mapStart page rx
+-  let width := GlibcPHTObserver.mapEnd page rx-start
+-  require (width > 0 && GlibcPHTObserver.mapOff page rx+width ≤ file.size) "RX window not fully file-backed"
+-  return ⟨start,width,GlibcPHTObserver.mapOff page rx⟩
+ 
+ theorem projection_factor : projection file image page =
+     (window file image page).map (materialize file) := by
+@@ -37,12 +23,6 @@
+   dsimp only [select,window]
+   split <;> simp_all [require,Except.map]
+   all_goals first | rfl | (split <;> first | rfl | (split <;> rfl))
+-
+-def coherentAt (file : Buffer) (phoff address rows : Nat) (w : Window) : Bool :=
+-  decide (w.address ≤ address ∧ address+56*rows ≤ w.address+w.width ∧
+-    phoff+56*rows ≤ file.size) &&
+-  (List.range (56*rows)).all fun j =>
+-    file.byte (phoff+j) == file.byte (w.offset+(address-w.address+j))
+ 
+ theorem coherent_fusion : InsertionViews.coherent file phoff address rows (materialize file w) =
+     coherentAt file phoff address rows w := by
+@@ -65,12 +45,6 @@
+       simpa only [atByte] using h
+   · simp [bounds]
+ 
+-/-- The projected page observation needs no rounded-window allocation. -/
+-def pageView (file : Buffer) (image : SharedDocument.Image) (page rows : Nat) := do
+-  let w ← window file image page
+-  let address ← GlibcPHTObserver.image page 0 image
+-  return (address,coherentAt file image.header.phoff.val address rows w)
+-
+ theorem pageView_fusion :
+     (InsertionViews.pageView file image page rows).map (fun result => (result.1,result.2.2)) =
+       pageView file image page rows := by
+--- /dev/null
++++ b/RXWindow.lean
+@@ -0,0 +1,32 @@
++import GlibcPHTObserver
++namespace ElfDenotation.ProjectedObservation
++open Growth Growth.FormatSpec NameOnly.RuntimeCore
++
++structure Window where
++  address : Nat
++  width : Nat
++  offset : Nat
++
++/-- Exactly the existing projection's selection, congruence, and backing checks. -/
++def window (file : Buffer) (image : SharedDocument.Image) (page : Nat) : Except String Window := do
++  let [rx] := image.programs.filter (fun p : Program => p.kind.val == 1 && p.flags.val == 5)
++    | throw "expected one exact flags5 LOAD"
++  require (page > 0 && rx.address.val % page == rx.offset.val % page) "RX page congruence"
++  let start := GlibcPHTObserver.mapStart page rx
++  let width := GlibcPHTObserver.mapEnd page rx-start
++  require (width > 0 && GlibcPHTObserver.mapOff page rx+width ≤ file.size) "RX window not fully file-backed"
++  return ⟨start,width,GlibcPHTObserver.mapOff page rx⟩
++
++def coherentAt (file : Buffer) (phoff address rows : Nat) (w : Window) : Bool :=
++  decide (w.address ≤ address ∧ address+56*rows ≤ w.address+w.width ∧
++    phoff+56*rows ≤ file.size) &&
++  (List.range (56*rows)).all fun j =>
++    file.byte (phoff+j) == file.byte (w.offset+(address-w.address+j))
++
++/-- The projected page observation needs no rounded-window allocation. -/
++def pageView (file : Buffer) (image : SharedDocument.Image) (page rows : Nat) := do
++  let w ← window file image page
++  let address ← GlibcPHTObserver.image page 0 image
++  return (address,coherentAt file image.header.phoff.val address rows w)
++
++end ElfDenotation.ProjectedObservation
+--- a/RehomeChoice.lean
++++ b/RehomeChoice.lean
+@@ -17,7 +17,29 @@
+   | [x] => Except.ok x
+   | _ => .error label
+ 
+-def qualifyFor (policy : InsertionContext.WatchPolicy) (src : Buffer) (text : Text) : Except String (QualificationFor policy src text) := do
++/-- The selected source roles and their checked placement, shared by the rehome callers. -/
++structure PlacementFor (policy : InsertionContext.WatchPolicy) (src : Buffer) (text : Text) where
++  before : Boundary src
++  rx : Program
++  rw : Program
++  relro : Program
++  dyn : Program
++  ri : Nat
++  wi : Nat
++  li : Nat
++  di : Nat
++  sym : Nat
++  got : Nat
++  ss : Nat
++  ps : Nat
++  watch : InsertionContext.Watch
++  placement : sourcePlacement? true src before .runpath text rx rw relro dyn ri wi li di sym got ss ps = true
++  useful : UsefulInsertion (sourcePlacement_iff.mp placement) watch policy
++
++def PlacementFor.qualification (p : PlacementFor policy src text) : QualificationFor policy src text :=
++  ⟨p.watch,p.before,p.rx,p.rw,p.relro,p.dyn,p.ri,p.wi,p.li,p.di,p.sym,p.got,p.ss,p.ps,p.placement,p.useful⟩
++
++def readPlacement (policy : InsertionContext.WatchPolicy) (src : Buffer) (text : Text) : Except String (PlacementFor policy src text) := do
+   let b ← readBoundary src
+   let ps := b.image.programs
+   let (rx,ri) ← uniqueProgram ps (fun p => p.kind.val == 1 && p.flags.val == 5) "RX selection"
+@@ -28,8 +50,11 @@
+   let poolSite ← PathWindowEdit.poolSectionSite src b
+   if h : sourcePlacement? true src b .runpath text rx rw relro dyn ri wi li di sym got ss poolSite = true then
+     let u ← qualifyUseful h policy
+-    return ⟨u.1,b,rx,rw,relro,dyn,ri,wi,li,di,sym,got,ss,poolSite,h,u.2.down⟩
++    return ⟨b,rx,rw,relro,dyn,ri,wi,li,di,sym,got,ss,poolSite,u.1,h,u.2.down⟩
+   else throw "source placement"
++
++def qualifyFor (policy : InsertionContext.WatchPolicy) (src : Buffer) (text : Text) :=
++  (readPlacement policy src text).map PlacementFor.qualification
+ 
+ inductive PolicyFor (policy : InsertionContext.WatchPolicy) (src dst : Buffer) (text : Text) where
+   | pool (policy : RunpathChoice.Policy)
+--- a/RehomeQualifiedEvidence.lean
++++ b/RehomeQualifiedEvidence.lean
+@@ -1,24 +1,15 @@
+ import RehomeQueryAdmission
+ namespace ElfDenotation.RelocationNames
+ open Growth LocalRoles RoleCore DirectBoundary GapInsertion TypedGapInsertion NameOnly.RuntimeCore
+-open private uniqueProgram in RehomeChoice.qualifyFor
+ set_option linter.concreteInstances false
+ variable [QueryPolicy]
+ variable {policy : InsertionContext.WatchPolicy}
+ 
+ theorem original_qualified (successful : qualifyRehomeFor policy check src text = .ok evidence) :
+     ∃ q, RehomeChoice.qualifyFor policy src text = .ok q := by
+-  unfold qualifyRehomeFor at successful
+-  unfold RehomeChoice.qualifyFor
+-  cases b : readBoundary src with
+-  | error e => simp [b,Bind.bind,Except.bind] at successful
+-  | ok before =>
+-    simp only [b,Bind.bind,Except.bind] at successful ⊢
+-    repeat' first
+-      | split at successful <;> rename_i eqn <;> simp_all only [reduceCtorEq,Pure.pure,Except.pure]
+-      | split <;> rename_i eqn <;> simp_all only [reduceCtorEq]
+-
+-    simp
++  cases h : RehomeChoice.readPlacement policy src text with
++  | error e => simp [qualifyRehomeFor,h,Bind.bind,Except.bind] at successful
++  | ok p => exact ⟨p.qualification,by simp [RehomeChoice.qualifyFor,h,Except.map]⟩
+ 
+ theorem strong_of_qualified (successful : qualifyRehomeFor policy check src text = .ok evidence)
+     (run : TypedGapInsertion.realizeFor src (some (.runpath,text)) policy = .ok r) :
+--- a/RehomeQueryAdmission.lean
++++ b/RehomeQueryAdmission.lean
+@@ -2,7 +2,6 @@
+ import RehomeChoice
+ namespace ElfDenotation.RelocationNames
+ open Growth LocalRoles RoleCore DirectBoundary GapInsertion TypedGapInsertion TypedRelocations NameOnly.RuntimeCore
+-open private uniqueProgram in RehomeChoice.qualifyFor
+ def admitsRole
+     (c : PlacementConditions true src before mode path rx rw relro dyn ri wi li di sym got ss ps)
+     (r : Option (RuntimeRoles.Range src before.image.order before.image.programs role)) : Bool :=
+@@ -46,44 +45,34 @@
+ def qualifyRehomeFor (policy : InsertionContext.WatchPolicy) (checkNames : Bool) (src : Buffer) (text : Text) :
+     Except String (PLift (∃ result, TypedGapInsertion.realizeFor src (some (.runpath,text)) policy = .ok result ∧
+       geometry result.val = geometry src ∧ (checkNames = true → ∃ value, observe src = .ok value ∧ observe result.val = .ok value))) := do
+-  let b ← readBoundary src
+-  let programs := b.image.programs
+-  let (rx,ri) ← uniqueProgram programs (fun p => p.kind.val == 1 && p.flags.val == 5) "RX selection"
+-  let (rw,wi) ← uniqueProgram programs (fun p => p.kind.val == 1 && p.flags.val == 6) "RW selection"
+-  let (relro,li) ← uniqueProgram programs (fun p => p.kind.val == 0x6474e552) "RELRO selection"
+-  let (dyn,di) ← uniqueProgram programs (fun p => p.kind.val == 2) "DYNAMIC selection"
+-  let (sym,got,ss) ← PathWindowEdit.qualifiedSites src b
+-  let ps ← PathWindowEdit.poolSectionSite src b
+-  if h : sourcePlacement? true src b .runpath text rx rw relro dyn ri wi li di sym got ss ps = true then
+-    let u ← qualifyUseful h policy
+-    let v ← MonadAttach.attach (RuntimeRoles.discover src b.image.order programs b.image.dynamic.rows)
+-    let c := sourcePlacement_iff.mp h
+-    if yes : admitsRole c v.val.1 && admitsRole c v.val.2 then
+-      have mr := range_of_admits c (Bool.and_eq_true_iff.mp yes).1
+-      have pr := range_of_admits c (Bool.and_eq_true_iff.mp yes).2
+-      if want : checkNames = true then
+-        let rs := b.image.dynamic.rows
+-        let address ← MonadAttach.attach (RoleCore.required rs 6)
+-        if ent : selector rs 11 = .ok (some 24) then
+-          let groups := [optionRows v.val.1,optionRows v.val.2]
+-          if accepted : supported rs && groups.all (fun rows =>
+-              rows.all QueryPolicy.supported && (ordinals rows).all (demandOK c address.val)) then
+-            return ⟨by
+-              obtain ⟨profile,each⟩ := Bool.and_eq_true_iff.mp accepted
+-              obtain ⟨result,run,geo,names⟩ := public_queries h u.2.down v.property mr pr profile ent
+-                (required_selected address.property) (by
+-                  intro rows member
+-                  obtain ⟨types,ids⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp each rows member)
+-                  exact ⟨types,fun n hn => demand_of_ok c (List.all_eq_true.mp ids n hn)⟩)
+-              exact ⟨result,run,geo,fun _ => names⟩⟩
+-          else throw "unsupported relocation or consulted ordinal unavailable"
+-        else throw "DT_SYMENT must uniquely select 24"
+-      else
+-        return ⟨by
+-          obtain ⟨result,run,_,geo⟩ := public_role_geometry h u.2.down v.property mr pr
+-          exact ⟨result,run,geo,fun eq => (want eq).elim⟩⟩
+-    else throw "elected relocation range overlaps rehome writes or lacks unique planned LOAD"
+-  else throw "source placement"
++  let p ← RehomeChoice.readPlacement policy src text
++  let v ← MonadAttach.attach (RuntimeRoles.discover src p.before.image.order p.before.image.programs p.before.image.dynamic.rows)
++  let c := sourcePlacement_iff.mp p.placement
++  if yes : admitsRole c v.val.1 && admitsRole c v.val.2 then
++    have mr := range_of_admits c (Bool.and_eq_true_iff.mp yes).1
++    have pr := range_of_admits c (Bool.and_eq_true_iff.mp yes).2
++    if want : checkNames = true then
++      let rs := p.before.image.dynamic.rows
++      let address ← MonadAttach.attach (RoleCore.required rs 6)
++      if ent : selector rs 11 = .ok (some 24) then
++        let groups := [optionRows v.val.1,optionRows v.val.2]
++        if accepted : supported rs && groups.all (fun rows =>
++            rows.all QueryPolicy.supported && (ordinals rows).all (demandOK c address.val)) then
++          return ⟨by
++            obtain ⟨profile,each⟩ := Bool.and_eq_true_iff.mp accepted
++            obtain ⟨result,run,geo,names⟩ := public_queries p.placement p.useful v.property mr pr profile ent
++              (required_selected address.property) (by
++                intro rows member
++                obtain ⟨types,ids⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp each rows member)
++                exact ⟨types,fun n hn => demand_of_ok c (List.all_eq_true.mp ids n hn)⟩)
++            exact ⟨result,run,geo,fun _ => names⟩⟩
++        else throw "unsupported relocation or consulted ordinal unavailable"
++      else throw "DT_SYMENT must uniquely select 24"
++    else
++      return ⟨by
++        obtain ⟨result,run,_,geo⟩ := public_role_geometry p.placement p.useful v.property mr pr
++        exact ⟨result,run,geo,fun eq => (want eq).elim⟩⟩
++  else throw "elected relocation range overlaps rehome writes or lacks unique planned LOAD"
+ -- Historical adjacent-watch API specializes the same generalized bodies.
+ abbrev qualifyRehome := qualifyRehomeFor .adjacent
+ 
+--- a/RehomeSequence.lean
++++ b/RehomeSequence.lean
+@@ -30,21 +30,16 @@
+ def runPreparedFor (policy : InsertionContext.WatchPolicy) (src : Buffer) (text : Text) (h : RehomeAndRemoveFor policy src text) : Except String (SequenceFor policy src text) := do
+   let r ← MonadAttach.attach (TypedGapInsertion.realizeFor src (some (.runpath,text)) policy)
+   let d ← MonadAttach.attach (RolePlacementOperations.remove r.val.val)
+-  return ⟨r.val.val,d.val.val.target,⟨r.val,r.property,rfl⟩,⟨d.val,d.property,rfl⟩,by
+-    obtain ⟨_,s,ok,eff,_⟩ := sequence_effect h
+-    cases Except.ok.inj (ok.symm.trans r.property)
+-    exact eff,by
+-    obtain ⟨_,s,ok,eff,_⟩ := sequence_effect h
+-    cases Except.ok.inj (ok.symm.trans r.property)
+-    exact RehomeRemoval.restoration eff d.val.val.effect,by
+-    obtain ⟨_,s,ok,_,obs,_⟩ := sequence_effect h
+-    cases Except.ok.inj (ok.symm.trans r.property)
+-    exact obs,by
+-    obtain ⟨_,s,ok,_,⟨g,x,a,b⟩,_⟩ := sequence_effect h
+-    cases Except.ok.inj (ok.symm.trans r.property)
+-    obtain ⟨k,y,u,v⟩ := d.val.property
+-    cases Except.ok.inj (b.symm.trans u)
+-    exact ⟨k.trans g,_,a,v⟩⟩
++  have established : SymbolRunpathChoice.Effect src r.val.val text ∧
++      RolePlacementOperations.Preserved src r.val.val := by
++    obtain ⟨_,s,ok,effect,roles,_⟩ := sequence_effect h
++    exact Except.ok.inj (ok.symm.trans r.property) ▸ ⟨effect,roles⟩
++  return ⟨r.val.val,d.val.val.target,⟨r.val,r.property,rfl⟩,⟨d.val,d.property,rfl⟩,
++    established.1,RehomeRemoval.restoration established.1 d.val.val.effect,established.2,by
++      obtain ⟨geo,x,srcRead,midRead⟩ := established.2
++      obtain ⟨next,y,midAgain,finalRead⟩ := d.val.property
++      cases Except.ok.inj (midRead.symm.trans midAgain)
++      exact ⟨next.trans geo,_,srcRead,finalRead⟩⟩
+ 
+ def runSequenceFor (policy : InsertionContext.WatchPolicy) (src : Buffer) (text : Text) : Except String (SequenceFor policy src text) := do
+   let h ← qualifySequenceFor policy src text
+--- a/RehomeSequenceAdmission.lean
++++ b/RehomeSequenceAdmission.lean
+@@ -2,7 +2,6 @@
+ namespace ElfDenotation.RelocationNames
+ open Growth LocalRoles RoleCore SharedDocument DirectBoundary GapInsertion TypedGapInsertion
+ open TypedRelocations NameOnly.RuntimeCore
+-open private uniqueProgram in RehomeChoice.qualifyFor
+ set_option linter.concreteInstances false
+ variable [QueryPolicy]
+ variable {policy : InsertionContext.WatchPolicy}
+@@ -13,90 +12,52 @@
+       ∃ ready, qualifyRemove result.val = .ok ready
+ 
+ /-- Source data and proofs available at the successful continuation. -/
+-structure SequencePlacementFor (policy : InsertionContext.WatchPolicy) (src : Buffer) (text : Text) where
+-  before : Boundary src
+-  rx : Program
+-  rw : Program
+-  relro : Program
+-  dyn : Program
+-  ri : Nat
+-  wi : Nat
+-  li : Nat
+-  di : Nat
+-  sym : Nat
+-  got : Nat
+-  ss : Nat
+-  ps : Nat
+-  watch : InsertionContext.Watch
+-  placement : sourcePlacement? true src before .runpath text rx rw relro dyn ri wi li di sym got ss ps = true
+-  useful : UsefulInsertion (sourcePlacement_iff.mp placement) watch policy
++structure SequencePlacementFor (policy : InsertionContext.WatchPolicy) (src : Buffer) (text : Text) extends RehomeChoice.PlacementFor policy src text where
+   geometry : RehomeRemoval.Geometry (sourcePlacement_iff.mp placement)
+   symbols : RehomeReferences.SymbolClear before (versionLocations (sourcePlacement_iff.mp placement)).1
+     (versionLocations (sourcePlacement_iff.mp placement)).2 (requestedDynamicSize before .runpath text-16) = true
+ 
+ /-- One source traversal elects placement, legacy resources and future relocation read budgets. -/
+ def prepareSequenceFor (policy : InsertionContext.WatchPolicy) (src : Buffer) (text : Text) : Except String (SequencePlacementFor policy src text × PLift (RehomeAndRemoveFor policy src text)) := do
+-  let ⟨b,br⟩ ← MonadAttach.attach (readBoundary src)
++  let ⟨p,found⟩ ← MonadAttach.attach (RehomeChoice.readPlacement policy src text)
++  let b := p.before
+   let programs := b.image.programs
+-  let ⟨(rx,ri),hr⟩ ← MonadAttach.attach (uniqueProgram programs (fun p => p.kind.val == 1 && p.flags.val == 5) "RX selection")
+-  let ⟨(rw,wi),hw⟩ ← MonadAttach.attach (uniqueProgram programs (fun p => p.kind.val == 1 && p.flags.val == 6) "RW selection")
+-  let ⟨(relro,li),hl⟩ ← MonadAttach.attach (uniqueProgram programs (fun p => p.kind.val == 0x6474e552) "RELRO selection")
+-  let ⟨(dyn,di),hd⟩ ← MonadAttach.attach (uniqueProgram programs (fun p => p.kind.val == 2) "DYNAMIC selection")
+-  let ⟨(sym,got,ss),hs⟩ ← MonadAttach.attach (PathWindowEdit.qualifiedSites src b)
+-  let ⟨ps,hp⟩ ← MonadAttach.attach (PathWindowEdit.poolSectionSite src b)
+-  if h : sourcePlacement? true src b .runpath text rx rw relro dyn ri wi li di sym got ss ps = true then
+-    let ⟨u,hu⟩ ← MonadAttach.attach (qualifyUseful h policy)
+-    let c := sourcePlacement_iff.mp h
+-    if extra : RehomeRemoval.Geometry c ∧ RehomeReferences.SymbolClear b (versionLocations c).1 (versionLocations c).2 (requestedDynamicSize b .runpath text-16) = true then
+-      let v ← MonadAttach.attach (RuntimeRoles.discover src b.image.order programs b.image.dynamic.rows)
+-      if ranges : admitsRole c v.val.1 && admitsRole c v.val.2 then
+-        let rs := b.image.dynamic.rows
+-        let address ← MonadAttach.attach (RoleCore.required rs 6)
+-        if entry : selector rs 11 = .ok (some 24) then
+-          let batches := [optionRows v.val.1,optionRows v.val.2]
+-          if query : supported rs && batches.all (fun rows =>
+-              rows.all QueryPolicy.supported && (ordinals rows).all (demandOK c address.val)) then
+-            let budget := groupBudget (ContextReads.sourcePrograms c) address.val
+-              (versionLocations c).1.offset (requestedDynamicSize b .runpath text-16)
+-            if groups : [roleGeometry v.val.1,roleGeometry v.val.2].all budget then
+-              return (⟨b,rx,rw,relro,dyn,ri,wi,li,di,sym,got,ss,ps,u.1,h,u.2.down,extra.1,extra.2⟩,⟨by
+-                change readBoundary src = .ok b at br
+-                change uniqueProgram programs _ _ = .ok (rx,ri) at hr
+-                change uniqueProgram programs _ _ = .ok (rw,wi) at hw
+-                change uniqueProgram programs _ _ = .ok (relro,li) at hl
+-                change uniqueProgram programs _ _ = .ok (dyn,di) at hd
+-                change PathWindowEdit.qualifiedSites src b = .ok (sym,got,ss) at hs
+-                change PathWindowEdit.poolSectionSite src b = .ok ps at hp
+-                change qualifyUseful h policy = .ok u at hu
+-                dsimp only [programs] at hr hw hl hd
+-                have hv := v.property
+-                dsimp only [programs] at hv
+-                have ha := address.property
+-                dsimp only [rs] at ha entry
+-                dsimp only [rs,batches,c] at ranges query
+-                have core : ∃ evidence, qualifyRehomeFor policy true src text = .ok evidence := by
+-                  refine ⟨⟨?_⟩,?_⟩
+-                  · obtain ⟨yes,shapes⟩ := Bool.and_eq_true_iff.mp query
+-                    obtain ⟨r,run,geo,observed⟩ := public_queries h u.2.down v.property
+-                      (range_of_admits c (Bool.and_eq_true_iff.mp ranges).1)
+-                      (range_of_admits c (Bool.and_eq_true_iff.mp ranges).2) yes entry
+-                      (required_selected address.property) (by
+-                        intro rows mem
+-                        obtain ⟨types,ds⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp shapes rows mem)
+-                        exact ⟨types,fun n hn => demand_of_ok c (List.all_eq_true.mp ds n hn)⟩)
+-                    exact ⟨_,run,geo,fun _ => observed⟩
+-                  · simp only [qualifyRehomeFor,br,hr,hw,hl,hd,hs,hp,h,hu,Bind.bind,Except.bind,
++  let c := sourcePlacement_iff.mp p.placement
++  if extra : RehomeRemoval.Geometry c ∧ RehomeReferences.SymbolClear b (versionLocations c).1 (versionLocations c).2 (requestedDynamicSize b .runpath text-16) = true then
++    let v ← MonadAttach.attach (RuntimeRoles.discover src b.image.order programs b.image.dynamic.rows)
++    if ranges : admitsRole c v.val.1 && admitsRole c v.val.2 then
++      let rs := b.image.dynamic.rows
++      let address ← MonadAttach.attach (RoleCore.required rs 6)
++      if entry : selector rs 11 = .ok (some 24) then
++        let batches := [optionRows v.val.1,optionRows v.val.2]
++        if query : supported rs && batches.all (fun rows =>
++            rows.all QueryPolicy.supported && (ordinals rows).all (demandOK c address.val)) then
++          let budget := groupBudget (ContextReads.sourcePrograms c) address.val
++            (versionLocations c).1.offset (requestedDynamicSize b .runpath text-16)
++          if groups : [roleGeometry v.val.1,roleGeometry v.val.2].all budget then
++            return (⟨p,extra.1,extra.2⟩,⟨by
++              change RehomeChoice.readPlacement policy src text = .ok p at found
++              have hv := v.property
++              dsimp only [programs,b] at hv
++              have ha := address.property
++              dsimp only [rs,b] at ha entry
++              dsimp only [rs,batches,c,b] at ranges query
++              have core : ∃ evidence, qualifyRehomeFor policy true src text = .ok evidence := by
++                cases run : qualifyRehomeFor policy true src text with
++                | ok proof => exact ⟨proof,rfl⟩
++                | error err =>
++                  simp only [qualifyRehomeFor,found,Bind.bind,Except.bind,
+                     SharedLoadGeometry.attach_ok _ hv,ranges,↓reduceDIte,
+-                    SharedLoadGeometry.attach_ok _ ha,entry,query,Pure.pure,Except.pure]
+-                obtain ⟨evidence,core⟩ := core
+-                exact ⟨evidence,core,rehome_remove_admission h u.2.down extra.1 extra.2 v.property entry
+-                  (required_selected address.property) (List.all_eq_true.mp groups) core⟩⟩)
+-            else throw "consulted table or symbol span overlaps future DYNAMIC removal"
+-          else throw "unsupported relocation or consulted ordinal unavailable"
+-        else throw "DT_SYMENT must uniquely select 24"
+-      else throw "relocation range unavailable"
+-    else throw "current-file removal geometry or symbol clearance"
+-  else throw "source placement"
++                    SharedLoadGeometry.attach_ok _ ha,entry,query,Pure.pure,Except.pure] at run
++                  cases run
++              obtain ⟨evidence,core⟩ := core
++              exact ⟨evidence,core,rehome_remove_admission p.placement p.useful extra.1 extra.2 v.property entry
++                (required_selected address.property) (List.all_eq_true.mp groups) core⟩⟩)
++          else throw "consulted table or symbol span overlaps future DYNAMIC removal"
++        else throw "unsupported relocation or consulted ordinal unavailable"
++      else throw "DT_SYMENT must uniquely select 24"
++    else throw "relocation range unavailable"
++  else throw "current-file removal geometry or symbol clearance"
+ def qualifySequenceFor (policy : InsertionContext.WatchPolicy) (src : Buffer) (text : Text) : Except String (PLift (RehomeAndRemoveFor policy src text)) :=
+   (prepareSequenceFor policy src text).map Prod.snd
+ -- Historical adjacent-watch API specializes the same generalized bodies.
+--- a/RehomeVersionSequence.lean
++++ b/RehomeVersionSequence.lean
+@@ -20,13 +20,8 @@
+   have common : CommonRemoval.remove mid = .ok (CommonRemoval.realize p) := by
+     simp [CommonRemoval.remove,hp]
+   have stable := StableRemoval.changed common seen
+-  unfold RolePlacementOperations.remove at run
+-  cases q : qualifyRemove mid with
+-  | error e => simp [q,Bind.bind,Except.bind] at run
+-  | ok ev =>
+-    simp only [q,SharedLoadGeometry.attach_ok _ stable,Bind.bind,Except.bind,Pure.pure,Except.pure,Except.ok.injEq] at run
+-    cases run
+-    exact ⟨p,rfl⟩
++  have same := Except.ok.inj ((RolePlacementOperations.remove_actual run).symm.trans stable)
++  exact ⟨p,congrArg StableRemoval.Result.target same⟩
+ 
+ theorem sequence_versions
+     (h : sourcePlacement? true src before .runpath text rx rw relro dyn ri wi li di sym got ss ps = true)
+--- a/RemovalObservationPlan.lean
++++ b/RemovalObservationPlan.lean
+@@ -29,7 +29,7 @@
+     (clearance : ∀ chosen : CommonRemoval.Plan src, clear p chosen.writes = true) :
+     ∃ evidence, qualifyRemove src = .ok evidence := by
+   obtain ⟨chosen,ok⟩ := CommonRemoval.qualify_of_plan physical
+-  simp only [qualifyRemove,prepare_plan p,Bind.bind,Except.bind,SharedLoadGeometry.attach_ok _ view,
++  simp only [qualifyRemove,selectRemove,Except.map,prepare_plan p,Bind.bind,Except.bind,SharedLoadGeometry.attach_ok _ view,
+     SharedLoadGeometry.attach_ok _ ok,clearance chosen,↓reduceDIte,Pure.pure,Except.pure]
+   exact ⟨⟨remove_of_plans p chosen ok view (clearance chosen)⟩,trivial⟩
+ end ElfDenotation.RelocationNames
+--- a/RemovalPlanFrame.lean
++++ b/RemovalPlanFrame.lean
+@@ -18,13 +18,7 @@
+   | trailing c p kept last de g clear =>
+     cases Except.ok.inj (c.inputRead.symm.trans read)
+     obtain ⟨head,ps,chosen,dy⟩ := stages c.inputRead
+-    obtain ⟨dst,output,sz,_,new,frame⟩ := remove_useful head ps de chosen g
+-    have out : (realize (.trailing c p kept last de g clear)).target = dst := by
+-      simp only [realize]
+-      split <;> rename_i h
+-      · simp [h] at output
+-      · exact Except.ok.inj (h.symm.trans output)
+-    rw [out]
++    obtain ⟨_,sz,_,new,frame⟩ := emit_useful head ps de chosen g
+     obtain ⟨hd,pr⟩ := headerTables c.inputRead sz g.headerFits g.header g.pht frame
+     have rows := Except.ok.inj ((decode_sound owners de).1.symm.trans dy)
+     exact ⟨input_of_runtime c.inputRead hd pr rows new,sz,fun i outside => frame i (outside _ (List.mem_singleton_self _))⟩
+--- a/RemoveQueryAdmission.lean
++++ b/RemoveQueryAdmission.lean
+@@ -38,20 +38,33 @@
+   cases Except.ok.inj (run.symm.trans again)
+   exact ⟨_,run,rows,_,original,target⟩
+ 
+-def qualifyRemove (src : Buffer) : Except String (PLift (RemovalSuccess src)) := do
++abbrev CertifiedRemoval (src : Buffer) := {r : StableRemoval.Result src //
++  StableRemoval.remove src = .ok r ∧ geometry r.target = geometry src ∧
++  ∃ value, observe src = .ok value ∧ observe r.target = .ok value}
++
++def selectRemove (src : Buffer) : Except String (CertifiedRemoval src) := do
+   let p ← prepare src
+   let view ← MonadAttach.attach (SymbolRunpathChoice.observe src)
+   match h : view.val with
+   | (([],others),declared) =>
+-    return ⟨by
+-      have read := view.property.trans (congrArg Except.ok h)
++    have read := view.property.trans (congrArg Except.ok h)
++    return ⟨⟨src,.identity,StableRemoval.unchanged read⟩,by
+       have old : observe src = .ok (names p.main,names p.plt) := by
+         simp only [observe,capture_view p.roles,p.profile,p.inputRead,p.symbolsRead,p.mainRead,p.pltRead,
+           require,↓reduceIte,Bind.bind,Except.bind,Pure.pure,Except.pure]
+-      exact ⟨_,StableRemoval.empty read,rfl,_,old,old⟩⟩
++      exact ⟨StableRemoval.empty read,rfl,_,old,old⟩⟩
+   | ((_::_,_),_) =>
+     let physical ← MonadAttach.attach (CommonRemoval.qualify src)
+     if holds : clear p physical.val.writes then
+-      return ⟨remove_of_plans p physical.val physical.property (view.property.trans (congrArg Except.ok h)) holds⟩
++      let changed := CommonRemoval.realize physical.val
++      let r : StableRemoval.Result src := ⟨changed.target,.changed changed.policy,changed.effect⟩
++      have seen := view.property.trans (congrArg Except.ok h)
++      have actual : StableRemoval.remove src = .ok r :=
++        StableRemoval.changed (by simp only [CommonRemoval.remove,Functor.map,Except.map]; rw [show CommonRemoval.qualify src = .ok physical.val from physical.property]) seen
++      return ⟨r,actual,by
++        obtain ⟨s,run,kept⟩ := remove_of_plans p physical.val physical.property seen holds
++        exact Except.ok.inj (run.symm.trans actual) ▸ kept⟩
+     else throw "removal write overlaps elected RELA or queried name resources"
++def qualifyRemove (src : Buffer) : Except String (PLift (RemovalSuccess src)) :=
++  (selectRemove src).map fun r => ⟨r.val,r.property⟩
+ end ElfDenotation.RelocationNames
+--- a/RolePlacementOperations.lean
++++ b/RolePlacementOperations.lean
+@@ -22,13 +22,15 @@
+     exact ⟨_,result.property,rfl,geo,names rfl⟩⟩
+ 
+ def remove (src : Buffer) :
+-    Except String {r : StableRemoval.Result src // Preserved src r.target} := do
+-  let h ← qualifyRemove src
+-  let result ← MonadAttach.attach (StableRemoval.remove src)
+-  return ⟨result.val,by
+-    obtain ⟨r,run,geo,names⟩ := h.down
+-    cases Except.ok.inj (run.symm.trans result.property)
+-    exact ⟨geo,names⟩⟩
++    Except String {r : StableRemoval.Result src // Preserved src r.target} :=
++  (selectRemove src).map fun r => ⟨r.val,r.property.2⟩
++
++theorem remove_actual (run : remove src = .ok result) : StableRemoval.remove src = .ok result.val := by
++  cases h : selectRemove src with
++  | error e => simp [remove,h,Except.map] at run
++  | ok r =>
++    cases Except.ok.inj (by simpa only [remove,h,Except.map] using run)
++    exact r.property.1
+ theorem rehome_admitted (accepted : qualifyRehomeFor policy true src text = .ok evidence) :
+     (rehomeFor policy src text).isOk = true := by
+   obtain ⟨result,run,_,_⟩ := evidence.down
+@@ -37,9 +39,9 @@
+ 
+ theorem remove_admitted (accepted : qualifyRemove src = .ok evidence) :
+     (remove src).isOk = true := by
+-  obtain ⟨result,run,_⟩ := evidence.down
+-  simp only [remove,accepted,SharedLoadGeometry.attach_ok _ run,Bind.bind,Except.bind,Pure.pure,Except.pure]
+-  rfl
++  cases h : selectRemove src with
++  | error e => simp [qualifyRemove,h,Except.map] at accepted
++  | ok r => simp [remove,h,Except.map,Except.isOk,Except.toBool]
+ -- Historical adjacent-watch API specializes the same generalized bodies.
+ abbrev rehome := rehomeFor .adjacent
+ 
+--- a/RuntimeRemovalProof.lean
++++ b/RuntimeRemovalProof.lean
+@@ -238,12 +238,13 @@
+ 
+ /-- Useful source conditions are actual source-runtime reads and finite source
+ geometry, never the future target decoder or the constructor's postcondition. -/
+-theorem remove_useful (head : runtimeHeader source = .ok (order,h))
++theorem emit_useful (head : runtimeHeader source = .ok (order,h))
+     (ps : readPrograms source order h = .ok programs)
+     (decoded : SharedDynamicFormat.decode owners source order programs = .ok payload)
+     (selected : programs.filter (fun p => p.kind.val == 2) = [owner])
+     (g : Resources source h owner payload kept last) :
+-    ∃ target, remove source = .ok target ∧ target.size=source.size ∧ runtime source=.ok payload ∧
++    let target := emit source order (owner.offset.val+kept.length*16) last g.rowFits
++    remove source = .ok target ∧ target.size=source.size ∧ runtime source=.ok payload ∧
+       runtime target=.ok ⟨payload.rows.filter retained,payload.pool,payload.entries.filter (retained ·.row)⟩ ∧
+       ∀ i, i < owner.offset.val+kept.length*16 ∨ owner.offset.val+kept.length*16+8 ≤ i →
+         target.byte i=source.byte i := by
+@@ -316,7 +317,8 @@
+   have all : kept.reverse.all retained = true := by simpa only [List.all_eq_true,List.mem_reverse] using g.unique
+   have layout : 64 ≤ off ∧ Apart h.phoff.val (h.phnum.val*56) off 8 ∧ Apart payload.pool.offset payload.pool.size off 8 :=
+     ⟨g.header,g.pht,g.pool⟩
+-  refine ⟨target,?_,sz,?_,?_,frame⟩
++  change remove source = .ok target ∧ _ ∧ _ ∧ runtime target = _ ∧ _
++  refine ⟨?_,sz,?_,?_,frame⟩
+   · simp only [remove,head,Bind.bind,Except.bind,ps,decoded,selected,g.rows,List.reverse_append,List.reverse_cons,List.reverse_nil,
+       List.nil_append,List.singleton_append,List.length_reverse,all]
+     rcases g.path with path|path <;>
+@@ -324,4 +326,14 @@
+   · simp [runtime,head,ps,decoded,Bind.bind,Except.bind]
+   · simp only [runtime,targetHead,targetPrograms,SharedDynamicFormat.decode,targetDynamic,targetPool,targetEntries,
+       keptRows,Bind.bind,Except.bind,Pure.pure,Except.pure]
++theorem remove_useful (head : runtimeHeader source = .ok (order,h))
++    (ps : readPrograms source order h = .ok programs)
++    (decoded : SharedDynamicFormat.decode owners source order programs = .ok payload)
++    (selected : programs.filter (fun p => p.kind.val == 2) = [owner])
++    (g : Resources source h owner payload kept last) :
++    ∃ target, remove source = .ok target ∧ target.size=source.size ∧ runtime source=.ok payload ∧
++      runtime target=.ok ⟨payload.rows.filter retained,payload.pool,payload.entries.filter (retained ·.row)⟩ ∧
++      ∀ i, i < owner.offset.val+kept.length*16 ∨ owner.offset.val+kept.length*16+8 ≤ i →
++        target.byte i=source.byte i :=
++  ⟨_,emit_useful head ps decoded selected g⟩
+ end ElfDenotation.RuntimeTrailingRemoval
+--- a/SimultaneousNeeded.lean
++++ b/SimultaneousNeeded.lean
+@@ -1,20 +1,6 @@
+ import NeededMeaning
+ namespace ElfDenotation.LocalRoles.SimultaneousNeeded
+ open RoleCore
+-
+-/-- A finite function; repeated request keys are rejected, not silently sequenced. -/
+-structure Replacements where
+-  entries : List (Text × Text)
+-  unique : (entries.map Prod.fst).Nodup
+-
+-def checked (entries : List (Text × Text)) : Option Replacements :=
+-  if unique : (entries.map Prod.fst).Nodup then some ⟨entries,unique⟩ else none
+-
+-def Replacements.replace (request : Replacements) (original : Text) : Text :=
+-  (request.entries.lookup original).getD original
+-
+-def Replacements.applyNeeded (request : Replacements) (original : List Text) : List Text :=
+-  original.map request.replace
+ 
+ def Replacements.applyLocal (request : Replacements) (original : NeededMeaning.Meaning) : NeededMeaning.Meaning :=
+   {original with needed := request.applyNeeded original.needed}
+--- a/TypedPageReadback.lean
++++ b/TypedPageReadback.lean
+@@ -73,7 +73,7 @@
+       before.image.programs = true)
+     (out : Buffer) (im : Image) (hdr : HeaderAgreement im.header before.image.header) (ph : im.programs = programs)
+     (size : out.size = source.size) :
+-    ∃ newRX, InsertionViews.pageView out im page im.programs.length = .ok (address,newRX,true) := by
++    ProjectedObservation.pageView out im page im.programs.length = .ok (address,true) := by
+   apply observe_of_resources
+   rw [resources_header hdr,ph,size]
+   let backing := sourceBacking true source before mode path rw relro wi li
+--- a/UsefulExistingPath.lean
++++ b/UsefulExistingPath.lean
+@@ -1,3 +1,4 @@
++import PathChangedColumns
+ import DirectOperation
+ import SourceConditions
+ namespace ElfDenotation.UsefulConstruction
+@@ -14,18 +15,6 @@
+   match pathProtectedRanges source before with
+   | .ok ranges => ranges.any fun r => PathStorage.contains r point
+   | .error _ => false
+-
+-/-- Only actually changed columns are excluded in this initial Path profile.
+-Same-mode replacement TAG bytes and retained literal/tag bytes admit equal aliases. -/
+-def pathChangedColumns (before : DirectBoundary.Boundary source)
+-    (desired : Option (RequestedEffects.PathMode × Text)) (oldIndex : Nat) : List Slot :=
+-  match before.image.dynamic.rows[oldIndex]? with
+-  | none => [.tag,.value]
+-  | some row =>
+-    if pathTag row.1.val then match desired with
+-      | none => []
+-      | some (mode,_) => if row.1.val == mode.tag then [.value] else [.tag,.value]
+-    else if row.1.val == 5 || (desired.isSome && row.1.val == 10) then [.value] else []
+ 
+ /-- The header and selected pool section retain the old conservative changed-field profile. -/
+ def pathAdministrativeCells (before : DirectBoundary.Boundary source) : Except String (List R) := do
+--- a/VersionNeedMeaning.lean
++++ b/VersionNeedMeaning.lean
+@@ -1,4 +1,4 @@
+-import SimultaneousNeeded
++import NeededDeclarations
+ namespace ElfDenotation.LocalRoles.VersionNeed
+ open RoleCore SimultaneousNeeded
+ 
