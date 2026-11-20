@@ -1,5 +1,9 @@
 # Production NEEDED integration comparisons
 
+## Mode-sensitive path edits on dd99d71
+
+Source `dd99d710ae813d62373c5b63e9d93a4ebf01c737`, executable SHA-256 `321308857cdcf51fee88b9f1d620e21dd5eada19d541a61f3bfc1d4626a8bed1`, restores the specific shared-string refusal on the PPC64 suffix case. The original repository case 61 now passes, with the input unchanged and no output created. Its adjacent empty-reference control succeeds. The full test trees are unchanged. The repository returned **78 passes, zero failures and one skip**. Upstream returned **64 passes, one failure and nine skips**. Each verdict agrees with 9fe57dca, d748161, the selected dab383e tree and historical 7542460. The unresolved upstream invalid-ELF diagnostic and two separate x86 layout assertions persist. All 13 supplementary runners completed, and the six constructive, 21 combined, nine dormant-cache and independent vendor/provider comparisons match 8101cd11. [Discrete case comparisons, inputs, tool hashes and observed suffix](path-mode-dd99d71.json.gz).
+
 ## Shared index assignments and dependency replacement on 8101cd1
 
 The normal executable from source `8101cd114e531b410dc2737e61dfe89b7420d137` has SHA-256 `eeda1f1b36d149da297ff45358a1dba6f3e901e07bdf5aff3f7db4ad4fee2173`. The repository records **77 passes, one failure and one skip**. The sole newly failing case is `61-class-path-slot`. Upstream records **64 passes, one failure and nine skips**, identical case by case to 9fe57dca, d748161, selected dab383e and historical 7542460. All 18 malformed fixture success/refusal classifications agree with C, and six meet the literal script assertions. Two x86 layout assertions remain red, and all seven strip-related guest launches still return 46. [Frozen suite, case differences and build provenance](dual-needed-8101cd1.json.gz).
