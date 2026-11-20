@@ -4,10 +4,11 @@ The planned research recommendation is complete. The whole executable ELF port, 
 
 ## Current state
 
-Reconciled 2026-11-20 13:25 UTC. Selected production dc6fa644 has the same Lean tree as the tested native build 5bcfa3e0. The preceding whole suites used 744d274a and the revised local expectations at 94db2f4f. [Selection and remaining work](current-plan.json)
+Reconciled 2026-11-20 13:31 UTC. Selected production dc6fa644 has the same Lean tree as the tested native build 5bcfa3e0. The preceding whole suites used 744d274a and the revised local expectations at 94db2f4f. [Selection and remaining work](current-plan.json)
 
 | Track | Verified result and boundary |
 | --- | --- |
+| Source-local fitting edit | On a marked installed Nix executable, the fitting 9e encoder resets a read-only LOAD byte from 165 to zero. A source-local ordinary candidate and upstream retain 165. All three execute the request. Two normal suites on the exact name-origin 5abd reader still match 9e. [Startup byte and file reads](production-cli-parity/installed-nix-version-needs/new-spelling/loaded-gap/README.md) · [5abd suites](production-cli-parity/nix-occupied-version-slot/whole-5abd88f9/README.md) |
 | Source-qualified path-slot candidate | On 9e, twenty installed Nix commands match the upstream mode, path, provider and scanner membership. The ordinary caller grows thirty lines and the forced RPATH ordinal differs. All 155 suite verdicts agree with 8d. [Whole suites](production-cli-parity/nix-occupied-version-slot/whole-9e5495de/README.md) The useful-source public theorem for the new spelling remains open. [Measured outcomes and costs](production-cli-parity/installed-nix-version-needs/new-spelling/version-slot/README.md) |
 | Genuinely new installed Nix path | Ten ordinary 8d commands load the elected provider. Eight retain an obsolete scanned Nix dependency that upstream eliminates. The other two requests explicitly retain it. [Widths, offsets, native controls and real scanner](production-cli-parity/installed-nix-version-needs/new-spelling/README.md) |
 | Ordinary SET with versioned imports | The 5ca0542c source theorem reaches actual placement and final check on both installed Nix sources and a prepared mixed zlib. With the requested spelling already stored, a failed or wrong preferred result can be recovered. Fresh elected import and requirement observations agree propositionally. [Theorem, full costs and single-halfword ablation](production-cli-parity/path-version-needs/installed-source-frame/ordinary5ca/README.md) |
