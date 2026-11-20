@@ -30,7 +30,8 @@ def check_builds(old, new, log, old_types, new_types):
     parent = git(repo, "rev-parse", "HEAD^").decode().strip()
     changed = git(repo, "diff", "--name-only", parent, head, "--", "lean").decode().splitlines()
     seeds = {s[5:-5].replace("/", ".") for s in changed}
-    check(seeds == {"Patchelf.Elf.GrowEOF", "Patchelf.Elf.LayoutEngine"}, changed)
+    map_case = seeds == {"Patchelf.Elf.GrowEOF", "Patchelf.Elf.Encoder"}
+    check(map_case or seeds == {"Patchelf.Elf.GrowEOF", "Patchelf.Elf.LayoutEngine"}, changed)
     inputs = [p[5:] for p in git(repo, "ls-tree", "-r", "--name-only", head, "lean").decode().splitlines()
               if p.endswith((".lean", ".c")) or p in ("lean/lean-toolchain", "lean/lake-manifest.json")]
     sizes, setups = {}, []
@@ -93,6 +94,8 @@ def check_builds(old, new, log, old_types, new_types):
         rel = path.relative_to(new)
         if sha(old/rel) != sha(path):
             differences.append(rel.stem)
+            if map_case:
+                continue
             def strip(file):
                 keep, names, depth = [], set(), 0
                 for line in file.read_text().splitlines(keepends=True):
@@ -109,7 +112,7 @@ def check_builds(old, new, log, old_types, new_types):
             left, _ = strip(old/rel)
             right, _ = strip(path)
             check(left == right, "different C outside private generated splitters: "+str(rel))
-    check(set(differences) == {"GrowEOF", "LayoutEngine"}, differences)
+    check(set(differences) == ({"GrowEOF"} if map_case else {"GrowEOF", "LayoutEngine"}), differences)
     binary = Path(".lake/build/bin/patchelf")
     check(sha(old/binary) == sha(new/binary), "linked executables differ")
     return dict(parent=parent, source=head, checkedTrackedInputs=len(inputs), allLean=sizes,

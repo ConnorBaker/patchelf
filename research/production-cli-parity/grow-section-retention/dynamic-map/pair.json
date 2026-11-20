@@ -1,0 +1,80 @@
+{
+  "parent": "287bdfe1eea5e24cb4c6e42ce162e19c2a4d9d30",
+  "source": "f6397988052ef05b5e5611fce0e4010a429f235a",
+  "checkedTrackedInputs": 96,
+  "allLean": {
+    "287bdfe1eea5e24cb4c6e42ce162e19c2a4d9d30": {
+      "files": 91,
+      "physical": 28883,
+      "nonblank": 26070
+    },
+    "f6397988052ef05b5e5611fce0e4010a429f235a": {
+      "files": 91,
+      "physical": 28559,
+      "nonblank": 25751
+    }
+  },
+  "setups": 87,
+  "reverse": [
+    "Patchelf",
+    "Patchelf.CLI",
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Flags",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.PathSharing",
+    "Patchelf.Elf.ByteRoundtrip",
+    "Patchelf.Elf.Encoder",
+    "Patchelf.Elf.GrowEOF",
+    "Patchelf.Elf.GrowEOFDisjointOfBase",
+    "Patchelf.Elf.NeededReplacement",
+    "Patchelf.Elf.OpAdapterPreservation",
+    "Patchelf.Elf.OpToElfFactor",
+    "Patchelf.Elf.OpToElfFactorGrow",
+    "Patchelf.Elf.OpToElfFactorGrowDynstr",
+    "Patchelf.Elf.PoolGrowth",
+    "Patchelf.Elf.ProgramTablePlacement",
+    "Patchelf.Elf.ResolutionCache",
+    "Patchelf.Elf.ResolutionCacheIO",
+    "Patchelf.Elf.StackPlacement",
+    "Patchelf.Elf.Tactic.SpliceSimproc",
+    "Patchelf.Elf.Tactic.SpliceSimprocTest",
+    "Patchelf.Main"
+  ],
+  "extraSourceCallers": [
+    "AxiomCheck",
+    "tests.GrowEOFStale"
+  ],
+  "actualBindings": {
+    "parent": {
+      "project": 4383,
+      "reverseImporter": 3060,
+      "Cli": 48,
+      "unaffectedImporter": 1371
+    },
+    "successor": {
+      "project": 4383,
+      "reverseImporter": 3060,
+      "Cli": 48,
+      "unaffectedImporter": 1371
+    }
+  },
+  "exportedTypesUnchanged": 319,
+  "allOriginal": 415,
+  "allSuccessor": 420,
+  "removedPrivate": [
+    "_private.Patchelf.Elf.Encoder.0.Patchelf.Elf.syncDtStrszInFile_aux_preserves_valid.match_1_2",
+    "_private.Patchelf.Elf.Encoder.0.Patchelf.Elf.syncDtStrsz_back_null",
+    "_private.Patchelf.Elf.Encoder.0.Patchelf.Elf.syncDtStrsz_content_wf",
+    "_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.syncDtAddrTagsInFile_aux_preserves_valid.match_1_10"
+  ],
+  "typeInventorySha256": [
+    "b5892fb92ddb9fbacc9a2733495e254989f5f695114954a77c3d8cd6c262c520",
+    "c5e7d8b72d535578e4a152106e535ae0df6af66d0dc523790f2952ace519ffe4"
+  ],
+  "generatedCChanged": [
+    "GrowEOF"
+  ],
+  "executableSha256": "ca34474b5bc005830a940f0a134d581befbb3e4fc772e7c6a1af70361c8401f0"
+}
