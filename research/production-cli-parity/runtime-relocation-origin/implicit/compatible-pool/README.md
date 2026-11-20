@@ -1,0 +1,13 @@
+# Choosing storage while preserving an implicit relocation addend
+
+In the i386 RUNPATH fixture one initial relocation word includes path bytes. The baseline keeps that word when it can reuse an already stored suffix or move the string pool. A nonzero, unowned byte at its proposed destination prevents the fixed move. The speculative production comparison `ad8fe819`, based on `71a41046`, scans aligned starts in the existing final LOAD page. Only the payload needs writable bytes. The full extension must remain physically unowned. A source-elected relocation operand can overlap the write when its original and proposed byte agree. The ordinary section-based writer and the existing final relocation checks remain in the actual CLI. [Source of the original experiment](../cut-gap.py) · [Native source/result pairs](cases.json).
+
+The dirty byte at 496 leads to a pool at 497. Eight dirty bytes require 504. Adding a second runtime RELATIVE record with a live word beginning at 496 changes the chosen start to 499; byte 499 can be shared because the moved pool begins with NUL. A later same-page LOAD at nominal address 1024 can read the same file origin at 497. A later LOAD with a declared byte at 496 still prevents occupation of the whole growth interval. A second backing page containing either identical or different relocation operands makes the baseline PHT-resource gate refuse the file. These cases receive separate QEMU/glibc executions. [Actual independent inputs and writer arguments](replay.py).
+
+The attached Lean file proves exact source feasibility for the finite vacancy selector and preservation of an elected InitialWord by its actual ByteArray.copySlice. Another law quantifies all source byte addresses, for arbitrary earlier and later LOAD layers, when a nonempty file-backed LOAD grows within the same rounded end and its flags, origin and lack of zero fill are preserved. The proofs concern the source selector, copy, and page interpretation. Full metadata edits, later target admission and the public path result require more. Production increased by 22 physical lines across two existing files. The later separate role-elected RUNPATH defect refutes interpreting all of these confirmations as a complete loaded-file readback. [Lean source](PoolReference.lean) · [Independent provider discriminator](../mapped-runpath/README.md).
+
+Build each production revision with its pinned SDK and use the generated base-alias and spare-alias executables from the original fixture generator. The runner requires the immutable old/new builds; its expected result includes all input/output hashes.
+
+```sh
+python3 replay.py --old "$LEAN_71A" --new "$LEAN_AD8" --qemu "$QEMU_I386" --sysroot "$I386_SYSROOT" --fixtures "$ALIAS_FIXTURES" --out results
+```
