@@ -1,0 +1,239 @@
+{
+  "product": "8d12764b3c2f11716b91f5e4a33b1c18f4c1d934",
+  "executable": "1bce22c4d5e7ed72e59e8cc82ac6f450555e4c94a4df354e981285f5e2f4c8e9",
+  "buildBindingSHA256": "325e1d7be8eadb6270fed19a481da0668d820a0147ba15d0b53657469fc39d7a",
+  "theoremModules": [
+    {
+      "name": "NoteMemoryView",
+      "source": "2f8bf4163b3a64d1f1c757e5386f54ca13926d7d48647e2a9aa67ab6548c6068",
+      "olean": "11d42a17666861e1b533ca96bea96b8e79b1a00b1abf79dd50ac2a2d1cf74d63"
+    },
+    {
+      "name": "Patchelf/Elf/ClassViewFrame",
+      "source": "159bdd917e2b16f9ec0a9821cb5b81dd3a4f6b18f9a81ef4c695a483b5823be0",
+      "olean": "ad657f2018d237775cd57d1b283e34227287008eba6dfeb333b5aa9c34df9f45"
+    },
+    {
+      "name": "Patchelf/Elf/ClassDynamicReadback",
+      "source": "7c1b05fffc5b17502f4cf6b5e8d2434bb0962143c6063d8b2cb12986386c4eaf",
+      "olean": "1d8f4c9ce912daf8f26f3c200be9e53b0503a9cc513175e9a9054554be68eea1"
+    },
+    {
+      "name": "MappedElection",
+      "source": "3485bed4ff626398fde8cdae7fb743126a257e82e867082d17ec1f61b9122f5f",
+      "olean": "37799f72f5c59c14f5597f1e8c3bd5a9316d59dcb6a08f5f3c4abb2a739bc888"
+    },
+    {
+      "name": "SonameProjection",
+      "source": "acc0911274ea5b9f262c9c8bab37d05e0760f1581cf93bb6b51879cb235ebffc",
+      "olean": "88f7e6c65c47cf6851f07c7fb62e51c50a7ca8af62d994c3d5d812fcefb8c03a"
+    },
+    {
+      "name": "StoredPair",
+      "source": "885f491621876afb187f19e6261ff5d9c1e55cbe82208d3664fc60cddd856aae",
+      "olean": "9d5b163b4cb2d964f5f51ece9dcd262af8b9afdcc302e977bf7006a074a4c20e"
+    },
+    {
+      "name": "NeededAction",
+      "source": "0a3c720fd4e2818410dbbe7d127a55db5f68966f2148f7d5552ea9a0ac74658f",
+      "olean": "a745963c1f7a211c65c7bc90d4d23e36e59edcbad5edd91884758e99fa92673b"
+    },
+    {
+      "name": "EqualPath",
+      "source": "22f0766e77077dbb63910b32e1afa23bc73076a7d7e71056b15ed49cc9be5466",
+      "olean": "82376b821fc9de016488ca2fd3bb04def46e482d4b2955500b9f9a755d77d39d"
+    },
+    {
+      "name": "Retained",
+      "source": "434a256d8361add6f059aeb2a925d37fd32eb8b242b29c4263f1c202184aa584",
+      "olean": "91a5a59b0d3f6084e94c25621dfdbfb010ac73b337efb521fb10bc820d545493"
+    },
+    {
+      "name": "PresentReached",
+      "source": "e71071540d079560474c024a3283089962ac8722d6fc8efe693b5bd476ecb479",
+      "olean": "6d4e8927922a85f50aab321de6c3ae9dcaee556c57ae6a45ff26fca7e18adf3d"
+    }
+  ],
+  "selectorModules": [
+    {
+      "name": "Storage",
+      "source": "846dfbc32e23dca9eb7d996e408f9da1897a55007ce599b58cf12fc4de1a5d8f",
+      "olean": "5089d13a4f68080669848dc33ff24c189ba79c7778518729623a169049246108"
+    },
+    {
+      "name": "Counted",
+      "source": "21ac2ef4b30696f36bf458aa791abc27a123913177988b989d5b30a87d57b79b",
+      "olean": "fdb0649af75634aad12a26e36c6e0fe8072dfc07996084d08a86ecbf4940ade8"
+    },
+    {
+      "name": "CountedSelector",
+      "source": "bc5ff6ca517ed9550b99ee2455d9c3630d6cec2e2540a04cc810ddf8f56ea625",
+      "olean": "b743f8f8e832dcdd9b6a9979eb0635c41c8e81e7f699bbd0530f22cfec48c6af"
+    },
+    {
+      "name": "CountedControls",
+      "source": "c876ca74ad1972b98ad587398586d79dc90c12f6c69681fab700d2aee1ed3218",
+      "olean": "28632acda037932e91b00db2142a8b5b33f8ce049516395423f0394144828fbd"
+    }
+  ],
+  "axiomAudit": [
+    "'Patchelf.Elf.ClassView.DormantFrame.view_emit_footprint' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.Elf.ClassView.MappedElection.selectors' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.Research.Soname.qualifyAction' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.ForeignPair.useful' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.ForeignPair.reached' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.ForeignPair.finalReads' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.Research.RawNeeded.useful_add' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.ForeignCompound.currentAdd' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.ForeignCompound.reached' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "identicalPriorReports": {
+    "raw": {
+      "cases": 40,
+      "jsonSHA256": "3aa0b246b4bf303951a929a058f2fb92285a116453e656ce75b4b0f4d652f5e3"
+    },
+    "phase": {
+      "cases": 8,
+      "jsonSHA256": "14e767faf9388b6d0eecac11d9d5420579b7362956bb5176ef7eb7b39c49fd16"
+    },
+    "present": {
+      "cases": 2,
+      "jsonSHA256": "e667a42402098710ce616d2b480eba936f29d975252272db47b8668e0d3cad8d"
+    }
+  },
+  "changedProfileReadbackMatches": "18f5-results.json (every field except newly populated native command results)",
+  "nativeCommands": [
+    {
+      "abi": "armhf",
+      "preparer": "cpp",
+      "rpath": "1693318a1ff9302903f074c70473f207ec7b984de327776abe47845f59adab37",
+      "runpath": "43d772d690498bd589112467eaa5809ef693e1b0c357f688401e41ae9c2662d6",
+      "statuses": {
+        "True": 0,
+        "False": 0
+      }
+    },
+    {
+      "abi": "armhf",
+      "preparer": "prior",
+      "rpath": "a7fdfb0244c2c461fd79470451ff254e26bd0a6214c06a4e99671364f99221ce",
+      "runpath": "03d7857d6397f75d0bfa490781435fb17ba5b266bfa41ac4a78c4a18481bca9f",
+      "statuses": {
+        "True": 0,
+        "False": 0
+      }
+    },
+    {
+      "abi": "s390x",
+      "preparer": "cpp",
+      "rpath": "166c59c6ed5edda005d964d1f72c51dccb388b6b32beb57414b1a1b47f9ae155",
+      "runpath": "8a584b36608d808803a13dffd3de075b5d91d4170e24630fa59964e698a77f9d",
+      "statuses": {
+        "True": 0,
+        "False": 0
+      }
+    },
+    {
+      "abi": "s390x",
+      "preparer": "prior",
+      "rpath": "dcf220ffd74b8ce117983181356f1ce1dfe7ff194590b82cc4f107d47789e17e",
+      "runpath": "a55d20e8d588c3b2ca514caded3aa4e22af5f66632eea52aa7abb38f1d054fe8",
+      "statuses": {
+        "True": 0,
+        "False": 0
+      }
+    }
+  ],
+  "actualNativeGuestControls": [
+    [
+      "armhf",
+      "cpp",
+      "force",
+      "1693318a1ff9302903f074c70473f207ec7b984de327776abe47845f59adab37",
+      0,
+      21
+    ],
+    [
+      "armhf",
+      "cpp",
+      "default",
+      "43d772d690498bd589112467eaa5809ef693e1b0c357f688401e41ae9c2662d6",
+      0,
+      21
+    ],
+    [
+      "armhf",
+      "prior",
+      "force",
+      "a7fdfb0244c2c461fd79470451ff254e26bd0a6214c06a4e99671364f99221ce",
+      0,
+      21
+    ],
+    [
+      "armhf",
+      "prior",
+      "default",
+      "03d7857d6397f75d0bfa490781435fb17ba5b266bfa41ac4a78c4a18481bca9f",
+      0,
+      21
+    ],
+    [
+      "s390x",
+      "cpp",
+      "force",
+      "166c59c6ed5edda005d964d1f72c51dccb388b6b32beb57414b1a1b47f9ae155",
+      0,
+      127
+    ],
+    [
+      "s390x",
+      "cpp",
+      "default",
+      "8a584b36608d808803a13dffd3de075b5d91d4170e24630fa59964e698a77f9d",
+      0,
+      127
+    ],
+    [
+      "s390x",
+      "prior",
+      "force",
+      "dcf220ffd74b8ce117983181356f1ce1dfe7ff194590b82cc4f107d47789e17e",
+      0,
+      127
+    ],
+    [
+      "s390x",
+      "prior",
+      "default",
+      "a55d20e8d588c3b2ca514caded3aa4e22af5f66632eea52aa7abb38f1d054fe8",
+      0,
+      127
+    ]
+  ],
+  "actualNativePrintBeforeAdd": [
+    [
+      "armhf",
+      "cpp",
+      "libc.so.6\nld-linux-armhf.so.3\n",
+      "1693318a1ff9302903f074c70473f207ec7b984de327776abe47845f59adab37"
+    ],
+    [
+      "armhf",
+      "prior",
+      "libc.so.6\nld-linux-armhf.so.3\n",
+      "a7fdfb0244c2c461fd79470451ff254e26bd0a6214c06a4e99671364f99221ce"
+    ],
+    [
+      "s390x",
+      "cpp",
+      "libc.so.6\n",
+      "166c59c6ed5edda005d964d1f72c51dccb388b6b32beb57414b1a1b47f9ae155"
+    ],
+    [
+      "s390x",
+      "prior",
+      "libc.so.6\n",
+      "dcf220ffd74b8ce117983181356f1ce1dfe7ff194590b82cc4f107d47789e17e"
+    ]
+  ]
+}
