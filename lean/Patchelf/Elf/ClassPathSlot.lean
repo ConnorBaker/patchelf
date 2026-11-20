@@ -131,6 +131,14 @@ def replacementRow (rows : Array (Nat × Nat)) (pool : StringTable)
       if let .ok i := stringRow rows pool (some text) then return i
     throw why
 
+def View.dynamicFieldAllowed (v : View) (dyn : Section) (origins : List Nat)
+    (nominal : Bool) (s : Span) : Bool :=
+  !s.overlaps v.ehdr && !s.overlaps v.pht && !s.overlaps v.sht &&
+      origins.all (fun p => !s.overlaps ⟨p,v.pht.len⟩) &&
+      v.sections.all (fun sec => (nominal && sec == dyn) || sec.kind == 8 || !s.overlaps sec.file) &&
+      v.segments.all (fun p => p.kind == 1 || p.kind == 0x6474e552 || !s.overlaps p.file ||
+        (nominal && p.kind == 2 && p.file.pos == dyn.file.pos && s.pos+s.len ≤ p.file.pos+p.file.len))
+
 def storedPathIndices (v : View) (src text : ByteArray) (tag : Nat) (dyn : Section)
     (linked : Option PathIndex) (layers : List LoadPages) (origins : List Nat)
     (needed : Option ByteArray := none) (linkedTag : Option Span := none) (frame : List Span := []) (goals : Array ByteArray := #[]) (enabled : Array Bool := #[]) : Except String (Option (ByteArray × Nat)) := do
@@ -151,13 +159,8 @@ def storedPathIndices (v : View) (src text : ByteArray) (tag : Nat) (dyn : Secti
     let cell := f.dynamic.locate .value row
     let field ← v.runtimeOrigin (some layers) src cell.pos cell.len
     sites := sites.push ⟨field,⟨pool⟩,old⟩
-  let allowed := fun (s : Span) => Id.run do
-    let nominal := linked.any (·.field == s) || linkedTag == some s
-    return !s.overlaps v.ehdr && !s.overlaps v.pht && !s.overlaps v.sht &&
-      origins.all (fun p => !s.overlaps ⟨p,v.pht.len⟩) &&
-      v.sections.all (fun sec => (nominal && sec == dyn) || sec.kind == 8 || !s.overlaps sec.file) &&
-      v.segments.all (fun p => p.kind == 1 || p.kind == 0x6474e552 || !s.overlaps p.file ||
-        (nominal && p.kind == 2 && p.file.pos == dyn.file.pos && s.pos+s.len ≤ p.file.pos+p.file.len))
+  let allowed := fun s => v.dynamicFieldAllowed dyn origins
+    (linked.any (·.field == s) || linkedTag == some s) s
   for (field,oldTag) in tags do
     if oldTag != tag then need (allowed field) "path mode overlaps retained data"
   let fixed := tags.map fun (s,_) => (s,StoredNeeded.encode f s.len tag)

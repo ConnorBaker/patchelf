@@ -2,6 +2,7 @@ module
 
 public import Patchelf.Elf.NeededReplacement
 public import Patchelf.Elf.ClassCacheNotes
+public import Patchelf.Elf.ClassPathSlot
 
 @[expose] public section
 namespace Patchelf.Elf.NeededReplacement
@@ -146,12 +147,55 @@ def spellNeeded (src old text : ByteArray) : Except String ByteArray := do
   (NoteFrame.byUse notes).check out
   return out
 
+/-- Interpret each original dependency before solving for shared physical index words. -/
+def neededFields (f : Format) (base : Nat) (rows : Array (Nat × Nat)) (pool : StringTable)
+    (physical : Span → Except String Span) (pairs : List Names) : Except String (Array (PathIndex × ByteArray)) := do
+  let mut choices := #[]
+  for ((tag,old),i) in rows.zipIdx do
+    if tag == 1 then
+      let some name := pool.lookup old | throw "invalid dependency index"
+      let field ← physical (f.dynamic.locate .value (base+i*f.dynamic.size))
+      choices := choices.push (⟨field,pool,old⟩,(pairs.reverse.lookup name).getD name)
+  return choices
+
+def replaceStoredOccurrences (src : ByteArray) (pairs : List Names) : Except String ByteArray := do
+  let v ← view src
+  let some layers := v.i386Pages src | throw "mapped dependency fields require i386"
+  let origins ← v.i386ProgramRoles src layers
+  let (_,notes) ← (noRuntimeCache src.size).run src
+  let (owners,versions) ← interpret src
+  let dyn ← v.section src ".dynamic"
+  let pool ← v.section src ".dynstr"
+  need (dyn.kind == 6 && pool.kind == 3 && v.sections[dyn.link]? == some pool)
+    "inconsistent dependency pool"
+  let linked ← neededFields v.format dyn.file.pos (← v.format.rows src dyn.file)
+    ⟨pool.file.bytes src⟩ pure pairs
+  let mut all := linked
+  for origin in origins do
+    let (base,rows) ← v.mappedDynamic src layers origin
+    let (_,bytes) ← v.mappedPool src layers rows
+    let mapped ← neededFields v.format base rows ⟨bytes⟩
+      (fun span => v.runtimeOrigin (some layers) src span.pos span.len) pairs
+    all := all ++ mapped
+  let (sites,goals) := all.unzip
+  let some first := sites[0]? | throw "no stored dependency request"
+  let allowed := fun site => v.dynamicFieldAllowed dyn origins
+    (linked.any (fun x => x.1.field == site.field)) site.field
+  let frame := notes ++ (← declaredObjects v src)
+  let some (out,_) ← assignPathIndices v.format src .empty sites first.field first.old allowed [] frame goals |
+    throw "no common stored dependency index"
+  checkObservation true (owners.map (action pairs),versions) out
+  let result ← finishForeign src out pairs
+  retainForeignOperands src result
+  return result
+
 /-- Existing indexed realizations retain priority; spelling is independently
     interpreted on the original source, including after an indexed conflict. -/
 def foreignReplaceWithSpelling (src : ByteArray) (pairs : List Names) (page : Nat) : Except String ByteArray := do
   match foreignReplace src pairs page with
   | .ok out => return out
   | .error previous =>
+    if let .ok out := replaceStoredOccurrences src pairs then return out
     let spelling : Except String ByteArray := do
       let v ← view src
       unless v.linuxI386 src do throw previous
