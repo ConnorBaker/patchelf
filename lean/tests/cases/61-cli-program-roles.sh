@@ -109,12 +109,14 @@ with tempfile.TemporaryDirectory() as tmp:
     for tail in (-1,0,1,15,16):
         changed=bytearray(b)
         struct.pack_into('<QQ',changed,e.po+56*dynph+32,stop+tail,stop+tail)
-        src.write_bytes(changed); out.write_bytes(b'sentinel')
-        result=subprocess.run([tool,'--set-rpath','/x','--output',out,src],capture_output=True)
-        if tail<0:
-            assert result.returncode!=0 and b'unterminated' in result.stderr and out.read_bytes()==b'sentinel'
-        else:
-            assert result.returncode==0 and live(out)==[47,[[29,'/x']]]
+        src.write_bytes(changed)
+        for query,stdout in (([],b''),(['--print-rpath'],b'/old\n')):
+            out.write_bytes(b'sentinel')
+            result=subprocess.run([tool,*query,'--set-rpath','/x','--output',out,src],capture_output=True)
+            if tail<0:
+                assert result.returncode!=0 and result.stdout==b'' and b'unterminated' in result.stderr and out.read_bytes()==b'sentinel'
+            else:
+                assert result.returncode==0 and result.stdout==stdout and live(out)==[47,[[29,'/x']]]
         assert src.read_bytes()==changed
     src.write_bytes(b)
     for args,expected in [
