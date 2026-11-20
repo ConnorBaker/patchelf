@@ -64,3 +64,24 @@ closure. The archived `rebuild.py` and command records are the exact local run,
 with historical absolute parent paths; they are not advertised as a turnkey
 portable runner. No C/native rebuild, ELF execution or full suite is needed for
 this proof-only comparison.
+
+## Combined source rebind
+
+The separate [joint receipt](joint-receipt.json) rechecks the actual
+`5bcfa3e0` candidate, whose frozen native build and 5,430 original compilation
+bindings are owned/verified separately. This work did not build another native
+executable. All twenty original interpreter research sources were recompiled
+unchanged against that exact production artifact parent, with all 354 owned
+declarations standard-only. Its actual `ByteRoundtrip` has the same 122 public
+types and 259 standard-owned declarations. The public command, concrete source
+witness and own-file kernel interpreter theorem all pass together.
+
+The actual compiler source cones are now 112/30,265/27,218 for the public
+interpreter and 121/32,947/29,655 for the full library/interpreter union. Against
+the matched 744d cones this is −200 physical / −203 nonblank: −119/−122 from this
+`ByteRoundtrip` change and a separately owned −81/−81 from the other combined
+change. These are scoped source-union counts, not whole-repository retirement.
+The six stronger normal-flag/native-file proof modules were subsequently built
+by the interpreter owner on this same coherent inner cut; their receipt is
+separate and they are excluded from these twenty-module/census counts.
+[Joint source snapshots, bindings and logs](joint-evidence.tar.gz).

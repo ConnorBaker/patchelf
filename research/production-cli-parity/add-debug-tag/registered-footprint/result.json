@@ -1,0 +1,733 @@
+{
+  "writer": "d65b9359029f8e2cac8f26040b4f48bebf31da94b3ac5c34fd5250f0b4952df9",
+  "cases": {
+    "dso-cases/next-tag": {
+      "source": "b85493a9f681fb5d6d73dbe04e738fcc441b7b041e300b3bfaeec58f28eaecef",
+      "admitted": true,
+      "output": "3e13e6768ae6218c836242f5e98798177e68dc2ab7c9bf369610e85b6ec0ce16",
+      "ordinary_exit": 0,
+      "ordinary_output": "3e13e6768ae6218c836242f5e98798177e68dc2ab7c9bf369610e85b6ec0ce16",
+      "guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "dso-cases/normal": {
+      "source": "a97471f27d4e1894aefc42b911f331f7b1fb390dfc6ea3f798fa26d55709a3f0",
+      "admitted": true,
+      "output": "93bffaa7752fca0fa0a3ba6cda04392ba2814938bcb942992f455203710a42f6",
+      "ordinary_exit": 0,
+      "ordinary_output": "93bffaa7752fca0fa0a3ba6cda04392ba2814938bcb942992f455203710a42f6",
+      "guest": {
+        "exit": 51,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 51,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "dso-cases/tag": {
+      "source": "1c7a0964db0c50102f0ed6fc5b71c466acc82b5d76081c267f8af546d9aba162",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 1,
+      "ordinary_output": null,
+      "guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ordinary_guest": null
+    },
+    "dso-cases/tag-runtime": {
+      "source": "d3c01930aac26684b1f6deb538bd13cfeb59619a4ffcdf792b9551c05ec50697",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 1,
+      "ordinary_output": null,
+      "guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ordinary_guest": null
+    },
+    "dso-cases/value": {
+      "source": "f63069cfd1f95d6ea859317c6b26f9c72d6eb18324316da10fa3578521a0486c",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 1,
+      "ordinary_output": null,
+      "guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ordinary_guest": null
+    },
+    "dso-cases/value-runtime": {
+      "source": "fb3eb8605a04ff2a3000e6f5e1f26b81b58aebf513bb6e33c03a5bb4c2906755",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 1,
+      "ordinary_output": null,
+      "guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ordinary_guest": null
+    },
+    "main-cases/next-tag": {
+      "source": "e21325ac9bf8b56d1e6a13b76c7a881ebe14a27d1cdeaf9de35080b611e1a979",
+      "admitted": true,
+      "output": "f7be4b75f5e445a4090212575e7cfda38918aba5850444433b91962b3654e59e",
+      "ordinary_exit": 0,
+      "ordinary_output": "f7be4b75f5e445a4090212575e7cfda38918aba5850444433b91962b3654e59e",
+      "guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "main-cases/normal": {
+      "source": "980350b95437d0905416c26ac333c50b2e7af611aec7681ed8d4c6cc41de652e",
+      "admitted": true,
+      "output": "d6978887c81dd4687cd68b69f96e08d21e82bc528a18f2b2376645f7704ca389",
+      "ordinary_exit": 0,
+      "ordinary_output": "d6978887c81dd4687cd68b69f96e08d21e82bc528a18f2b2376645f7704ca389",
+      "guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "main-cases/tag": {
+      "source": "f7c3d11605698f8ef85e50f5be52d7fdd714ace73394327f50fd9fc585d07028",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 1,
+      "ordinary_output": null,
+      "guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ordinary_guest": null
+    },
+    "main-cases/tag-runtime": {
+      "source": "c70f39ebf607b25c0dd196c35b5e9bda49b70f7a74dd1cad65e789666e7ce1a0",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 1,
+      "ordinary_output": null,
+      "guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ordinary_guest": null
+    },
+    "main-cases/value": {
+      "source": "520522d51b89a95624b4878a10ce82d7bd2949e77ed17621880a08f3bdbb25b9",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 1,
+      "ordinary_output": null,
+      "guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ordinary_guest": null
+    },
+    "main-cases/value-runtime": {
+      "source": "0f4e87a379160611a07d5f26fde4669a9bd0433f75e65dd6bae7d3a02da98443",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 1,
+      "ordinary_output": null,
+      "guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ordinary_guest": null
+    },
+    "rel/tag": {
+      "source": "87e8d063444f8cf76808a06e64f261083cbe997043d9592d7d669b43af115152",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 0,
+      "ordinary_output": "8bf921e6f81f4c8dc39281437a0bc1320b686fd987b94861eaee81c99aabffe4",
+      "guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 63,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "rel/next": {
+      "source": "dea93bd11eb4b9c795646bc743f48120042f28af165cc82217fe47c58d187290",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 0,
+      "ordinary_output": "121f0f0a09edcaeaca5a438136e7bd72c5b4996fc125f6e5052aca158461ce5b",
+      "guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "rel/not-relocated": {
+      "source": "fadd31c82aa40a776629c573bbaf9c1af9a2bdf6234ee7ceda6f037c32939973",
+      "admitted": true,
+      "output": "ec46e63379ca02a62957107b99e5b8ae44f673f904afdd7c5ab5a5347c518d2e",
+      "ordinary_exit": 0,
+      "ordinary_output": "ec46e63379ca02a62957107b99e5b8ae44f673f904afdd7c5ab5a5347c518d2e",
+      "guest": {
+        "exit": 141,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 141,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "rel/tag-hidden": {
+      "source": "3dd312c273f4ca04a58435c2f9229267553e084db0a415956eb34c79f14d8e07",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 0,
+      "ordinary_output": "b4295d290a2824b9c42dd0acfa479b2de0422090d78333ff8d48ea656132b14c",
+      "guest": {
+        "exit": 42,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 63,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "width/1-0": {
+      "source": "c66ab1a650e609ac1d3204518d7f432f427d50614dac2d21e5647e47eccc3d9e",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 1,
+      "ordinary_output": null,
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": null
+    },
+    "width/1-1": {
+      "source": "a4f592fe4df26720175a0208c318c88f683bc269f782091f654fbdf18952946f",
+      "admitted": true,
+      "output": "244f855597d834461b0bcf0198b6f027a4c155bd85a8ad6b99c543e6a2e8b923",
+      "ordinary_exit": 0,
+      "ordinary_output": "244f855597d834461b0bcf0198b6f027a4c155bd85a8ad6b99c543e6a2e8b923",
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      }
+    },
+    "width/1-3": {
+      "source": "589a49b1325a07cb449cefc645c5975a11a9584f652f39c70ca87e67bf4e7099",
+      "admitted": true,
+      "output": "acf8c9715269e3c164135ca55211377dca6694fbfc910ae04a8b6fbf1cf9dbf3",
+      "ordinary_exit": 0,
+      "ordinary_output": "acf8c9715269e3c164135ca55211377dca6694fbfc910ae04a8b6fbf1cf9dbf3",
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      }
+    },
+    "width/1-4": {
+      "source": "f30148b1c97b5ecb58a7df5f4185ef20d2866527f6c631fede40cb455ac6ebce",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 1,
+      "ordinary_output": null,
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": null
+    },
+    "width/1-8": {
+      "source": "0355499e2aed601c6aa6d15d40d333a2dd050e441184878ad0ac167f7c693e94",
+      "admitted": true,
+      "output": "cc85eb370e11e926cf0697cfdf460cacbb81f1c469b9862aa85334227f87d9a7",
+      "ordinary_exit": 0,
+      "ordinary_output": "cc85eb370e11e926cf0697cfdf460cacbb81f1c469b9862aa85334227f87d9a7",
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      }
+    },
+    "width/4--1": {
+      "source": "8b28c180ba53df122256b1e07186d99beef977a26198bd31085c6c118989d3d8",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 1,
+      "ordinary_output": null,
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": null
+    },
+    "width/4--2": {
+      "source": "54a087a580ae491bcace5af6de8ba487a3f43a05920661c15431c8e981e17079",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 1,
+      "ordinary_output": null,
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": null
+    },
+    "width/4--3": {
+      "source": "ec14826b88b86984c4232e2b4bbeb48e004ae3885d517a2d9165b05049457468",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 1,
+      "ordinary_output": null,
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": null
+    },
+    "width/4--4": {
+      "source": "9cace0c29d0df0bb7787b56d5d1a670b0547f978148aefb2a5ec023c1bafa23c",
+      "admitted": true,
+      "output": "8b8b22b03f59f8bf3228156007f0e45ef673ec3dc32514608682dc1ddf539d32",
+      "ordinary_exit": 0,
+      "ordinary_output": "8b8b22b03f59f8bf3228156007f0e45ef673ec3dc32514608682dc1ddf539d32",
+      "guest": {
+        "exit": 0,
+        "stdout": "10000000",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "10000000",
+        "stderr": ""
+      }
+    },
+    "width/4-0": {
+      "source": "1c7a0964db0c50102f0ed6fc5b71c466acc82b5d76081c267f8af546d9aba162",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 1,
+      "ordinary_output": null,
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": null
+    },
+    "width/4-1": {
+      "source": "b68639d10f9d0cec0ee9b136721710d867f300a48ea2a76dd833767ca6d44a35",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 1,
+      "ordinary_output": null,
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": null
+    },
+    "width/4-4": {
+      "source": "f63069cfd1f95d6ea859317c6b26f9c72d6eb18324316da10fa3578521a0486c",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 1,
+      "ordinary_output": null,
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": null
+    },
+    "typed/absolute": {
+      "source": "e3c96de74109148f04a6d21d8e6c49c6830e7172f7bc4a41ad2990998796d63e",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 0,
+      "ordinary_output": "fda64271814e99cbdd8c289c88aa07b8ccf2df7fe1ca650251409b4e630ae0a9",
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "15000000",
+        "stderr": ""
+      }
+    },
+    "typed/hidden": {
+      "source": "894c443901a93f66f8a2a448a095cf487d25b73fb516cfaa78ca24509609abe5",
+      "admitted": true,
+      "output": "79c19d2c69e068eed81b69eb734ca7b58217734bce87e4968d4c9a4a6eec0a00",
+      "ordinary_exit": 0,
+      "ordinary_output": "79c19d2c69e068eed81b69eb734ca7b58217734bce87e4968d4c9a4a6eec0a00",
+      "guest": {
+        "exit": 127,
+        "stdout": "",
+        "stderr": "<sandbox>/main: symbol lookup error: <sandbox>/main: undefined symbol: oldcell\n"
+      },
+      "ordinary_guest": {
+        "exit": 127,
+        "stdout": "",
+        "stderr": "<sandbox>/main: symbol lookup error: <sandbox>/main: undefined symbol: oldcell\n"
+      }
+    },
+    "typed/ifunc": {
+      "source": "4471f82dac3123a1b708d5ff14a1c4b1f57f1e809eeaf3d223f388a9540349ba",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 0,
+      "ordinary_output": "5a1794ca0619d60f7f0f0fa287b58c791851de543a1ed4bb17c4d10e50a6e168",
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "15000000",
+        "stderr": ""
+      }
+    },
+    "typed/local": {
+      "source": "2f5a0b9c84cbc72cb7e6e1596b24323995b1d521db28698d9481084f30ff28b2",
+      "admitted": true,
+      "output": "dc50f9a9e0b2fffe42020c21d2a6d380cd7b9263bebc7a8194514ca6c09b0e43",
+      "ordinary_exit": 0,
+      "ordinary_output": "dc50f9a9e0b2fffe42020c21d2a6d380cd7b9263bebc7a8194514ca6c09b0e43",
+      "guest": {
+        "exit": 127,
+        "stdout": "",
+        "stderr": "<sandbox>/main: symbol lookup error: <sandbox>/main: undefined symbol: oldcell\n"
+      },
+      "ordinary_guest": {
+        "exit": 127,
+        "stdout": "",
+        "stderr": "<sandbox>/main: symbol lookup error: <sandbox>/main: undefined symbol: oldcell\n"
+      }
+    },
+    "typed/notype": {
+      "source": "9eff5b05cc972492fb00b2337d85df8faa087d63aa8921a4119010f4b02717ac",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 0,
+      "ordinary_output": "2e0fdb8f3aa3f91dab1741760162aa25fb2aa9eafab24b52e297b401f960c74d",
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "15000000",
+        "stderr": ""
+      }
+    },
+    "typed/section": {
+      "source": "426ea0445dee7f8274a323ae5d6bc0e1d8b935ba5b67529e4f88e8734be7e09a",
+      "admitted": true,
+      "output": "1b35bda8993dc9f4f970d08f0b94bdd0641f8d701854afe305cb05a443accf19",
+      "ordinary_exit": 0,
+      "ordinary_output": "1b35bda8993dc9f4f970d08f0b94bdd0641f8d701854afe305cb05a443accf19",
+      "guest": {
+        "exit": 127,
+        "stdout": "",
+        "stderr": "<sandbox>/main: symbol lookup error: <sandbox>/main: undefined symbol: oldcell\n"
+      },
+      "ordinary_guest": {
+        "exit": 127,
+        "stdout": "",
+        "stderr": "<sandbox>/main: symbol lookup error: <sandbox>/main: undefined symbol: oldcell\n"
+      }
+    },
+    "typed/source-zero": {
+      "source": "31a450b37d3e23a268f16c575eff33d4d76f800ca1be26141928a0d759a864d4",
+      "admitted": true,
+      "output": "28c39c740967c088458cf7ff36037c57ede55d986b3c806ffca42297c3e91910",
+      "ordinary_exit": 0,
+      "ordinary_output": "28c39c740967c088458cf7ff36037c57ede55d986b3c806ffca42297c3e91910",
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      }
+    },
+    "typed/tls": {
+      "source": "5e4adf2d81e77ece39fd4293f39a166f4265e24fbfc3541801eb425ec174f0e2",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 0,
+      "ordinary_output": "01bd3b4884b5a346e3901eeacc699b481da87740144383c0a18239de7e0de4f0",
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "15000000",
+        "stderr": ""
+      }
+    },
+    "typed/tls-zero": {
+      "source": "d58240cfae4644daaa2cbc93b32f1614f6c8e277fac61250269fddcda299b07f",
+      "admitted": true,
+      "output": "0dd22df9ac1632f5819354ddb8208c41892bb42d42cb978394985a01adb03a9b",
+      "ordinary_exit": 0,
+      "ordinary_output": "0dd22df9ac1632f5819354ddb8208c41892bb42d42cb978394985a01adb03a9b",
+      "guest": {
+        "exit": 0,
+        "stdout": "7f454c46",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "7f454c46",
+        "stderr": ""
+      }
+    },
+    "typed/undef-func": {
+      "source": "956b656cba707bad0562f22083581dd00dc67bb3a59c6e604ba5e9e86551270a",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 0,
+      "ordinary_output": "b6c83e5b2c69f49db3dbf776a5d5b2ae1833a8da0c31a0394346bdfc4cbebcb9",
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "15000000",
+        "stderr": ""
+      }
+    },
+    "typed/undef-notype": {
+      "source": "7fe35aa8c1059ea057a94e10916699bc6b9cdc5cf7e6ea1a5dd4a489b4c7a542",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 0,
+      "ordinary_output": "dfba58bd1f9e8990a3a60f812563e13f9da124f9f9c36a5a55b2dc263d552483",
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "15000000",
+        "stderr": ""
+      }
+    },
+    "typed/weak": {
+      "source": "94cf5f4b4f41cc87b9abb29e6b6383e08934722a601c4b4bc0ff901611594c11",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 0,
+      "ordinary_output": "68ff77a1d5c1abd2d3dac6f0a3f0a67d77080293c56ae5885f92ed1646b76b0f",
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "15000000",
+        "stderr": ""
+      }
+    },
+    "typed/width-0-4": {
+      "source": "893404d7c53304c80432511af10004e7ccf91722ebe4399884e7bb0442b8d684",
+      "admitted": true,
+      "output": "4ec8e6ef2e49449fe375290f7f915005ce1a5d0e33425c633472b09f2fdfe91c",
+      "ordinary_exit": 0,
+      "ordinary_output": "4ec8e6ef2e49449fe375290f7f915005ce1a5d0e33425c633472b09f2fdfe91c",
+      "guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "00000000",
+        "stderr": ""
+      }
+    },
+    "typed/width-1-4": {
+      "source": "92ba9ffac5b57a716bb7bde54f27153f0a21a29d05b02e816faba0bbebd207cc",
+      "admitted": true,
+      "output": "31008a91a129e01baa4a6f468c645dcf7223b507272b7d41681de8c16a10a69d",
+      "ordinary_exit": 0,
+      "ordinary_output": "31008a91a129e01baa4a6f468c645dcf7223b507272b7d41681de8c16a10a69d",
+      "guest": {
+        "exit": 0,
+        "stdout": "f5000000",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "f5000000",
+        "stderr": ""
+      }
+    },
+    "typed/width-3-1": {
+      "source": "65d55a9ab9921d316e95cb22d39681dea5051f6dde354270d95919d09310cfbb",
+      "admitted": true,
+      "output": "7f03ca9eb1d2c36c49d8fe5e035cec9fe3fb38786a3013432fa72f4ba002ea9b",
+      "ordinary_exit": 0,
+      "ordinary_output": "7f03ca9eb1d2c36c49d8fe5e035cec9fe3fb38786a3013432fa72f4ba002ea9b",
+      "guest": {
+        "exit": 0,
+        "stdout": "f5000000",
+        "stderr": "<sandbox>/main: Symbol `oldcell' has different size in shared object, consider re-linking\n"
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "f5000000",
+        "stderr": "<sandbox>/main: Symbol `oldcell' has different size in shared object, consider re-linking\n"
+      }
+    },
+    "typed/width-4-2": {
+      "source": "4d6f5f99e0f315b1a39eef7ddc41986b4a5150b530991252a4999f0488aeb417",
+      "admitted": true,
+      "output": "4e0a1bec1228aa37e8897667cbbc65c0ca7f944afccc2d9f60f071b432a9893f",
+      "ordinary_exit": 0,
+      "ordinary_output": "4e0a1bec1228aa37e8897667cbbc65c0ca7f944afccc2d9f60f071b432a9893f",
+      "guest": {
+        "exit": 0,
+        "stdout": "f5fe0000",
+        "stderr": "<sandbox>/main: Symbol `oldcell' has different size in shared object, consider re-linking\n"
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "f5fe0000",
+        "stderr": "<sandbox>/main: Symbol `oldcell' has different size in shared object, consider re-linking\n"
+      }
+    },
+    "typed/width-4-4": {
+      "source": "4d6f5f99e0f315b1a39eef7ddc41986b4a5150b530991252a4999f0488aeb417",
+      "admitted": true,
+      "output": "4e0a1bec1228aa37e8897667cbbc65c0ca7f944afccc2d9f60f071b432a9893f",
+      "ordinary_exit": 0,
+      "ordinary_output": "4e0a1bec1228aa37e8897667cbbc65c0ca7f944afccc2d9f60f071b432a9893f",
+      "guest": {
+        "exit": 0,
+        "stdout": "f5feff6f",
+        "stderr": ""
+      },
+      "ordinary_guest": {
+        "exit": 0,
+        "stdout": "f5feff6f",
+        "stderr": ""
+      }
+    },
+    "hash/hash-at-tag": {
+      "source": "73718298f6c58dce9ac55398fd51a87cbfef05d5ac6fcc8b5d507b95326e3bea",
+      "admitted": false,
+      "output": null,
+      "ordinary_exit": 0,
+      "ordinary_output": "172dd3e10d429fc744e9ea8aaa45b2a6ab6ce421cda4d00793a8b437735807c4",
+      "guest": null,
+      "ordinary_guest": null
+    },
+    "hash/short": {
+      "source": "cf06986a86fbe20dd4ba24c800b7a928efe79ec0122c093796952cf73d136dbe",
+      "admitted": true,
+      "output": "6958e115d55c0c84d7d50e07fae1a438b3643a1a45b00faac67cd404e6e1d88c",
+      "ordinary_exit": 0,
+      "ordinary_output": "6958e115d55c0c84d7d50e07fae1a438b3643a1a45b00faac67cd404e6e1d88c",
+      "guest": null,
+      "ordinary_guest": null
+    },
+    "hash/retyped": {
+      "source": "b99aeac793f739f4748b0d08c0cd6d1bde2f3b975e373cee27840180beccf8ea",
+      "admitted": true,
+      "output": "fe43846f1ec6aa2ed1f73a9bc003e75886df31130305f6fb8077edc480c41b24",
+      "ordinary_exit": 0,
+      "ordinary_output": "fe43846f1ec6aa2ed1f73a9bc003e75886df31130305f6fb8077edc480c41b24",
+      "guest": null,
+      "ordinary_guest": null
+    }
+  }
+}
