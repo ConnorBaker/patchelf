@@ -39,7 +39,7 @@ def build(name):
         assert sha(obj) == info["facets"][".olean"], name
     seen.add(name)
 
-for root in ("PhysicalOwners","OwnedDispatch","ProjectedImage"):
+for root in ("PhysicalOwners","OwnedDispatch","ProjectedImage","DropOriginal"):
     build(root)
 if args.sources:
     subprocess.run([args.lean.resolve(),"-DwarningAsError=true","--run","Certified.lean",
