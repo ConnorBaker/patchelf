@@ -1,0 +1,42 @@
+# Requirement retention does not retain symbol-version selection
+
+This is a scoped observer regression on the `cb0cfbd6` split-safe GNU requirement reader. It is **not** a claim that the ordinary setter changes VERSYM by itself, or a general ELF/loader refinement theorem.
+
+A compiler-produced AArch64 DSO imports `api@VERS_1` and `anchor@VERS_2`. One provider exports `api@VERS_1` returning35 and `api@@VERS_2` returning88. The `old` and `new` directories contain byte-identical copies of that provider. The actual frozen1714 ordinary command sets RUNPATH to `$ORIGIN/new` successfully and preserves35.
+
+The diagnostic changes exactly byte770 in that actual emitted file: symbol ordinal2's VERSYM halfword changes3→2, selecting `VERS_2` instead of `VERS_1`. Both requirements remain present and valid; the target loads successfully and returns88. Neither a changed provider implementation nor a path-dependent provider choice explains the difference.
+
+| File | Native `answer()` | Per-role requirement equality | Complete `PathOccurrences.check` |
+| --- | ---: | --- | --- |
+| actual normal output | 35 | same as original | accepted from original |
+| diagnostic one-byte mutant | 88 | same as original and normal output | accepted from original and normal output |
+
+The last column executes the actual complete pure `Patchelf.CLI.PathOccurrences.check`, including requested path/name meaning, policies, relocation/initial-object retention and version-requirement checks. It is more than a direct `PathVersionNeeds` comparison. It remains a pure publication guard; we do not call it a new ordinary CLI execution or prove all later IO publication obligations. The separately recorded ordinary CLI command emits the correct35 target.
+
+## Why the observation misses it
+
+`PathVersionNeeds.Demand` retains provider, record version, and ordered auxiliary hash/flags/index/name. It never reads the symbol's VERSYM halfword or exported VERDEF meaning. The new `MappedRequirements.demandRows` reads each virtual record through `runtimeBytes`, supporting independent/noncontiguous backing. That fixes acquisition geometry and still leaves this distinct semantic omission.
+
+The active path is `PathOccurrences.check → MappedPathSet.checkElected → PathVersionNeeds.check` (the multiple-path case calls the version check directly). `PathNameMeaning` carries decoded symbol names, not version associations. The DYNAMIC policy normalizes the VERSYM pointer. Initial-object reads do not observe these FUNC symbols. Thus the changed association can pass the complete guard.
+
+`VersionReference.bindings` already resolves a symbol halfword against provider/name/hash/hidden requirements, including last-slot overwrite semantics. Its existing public consumer is `MappedRequirements.Source.meaning`, reached by the i386 NEEDED-replacement reader. `MappedRequirements.elect` requires `i386Pages`, and the RUNPATH caller above does not call that meaning. An import of the module therefore supplies no AArch64 path protection. Moreover, `VersionReference.ordinary` currently hardcodes ELF32 stride16 and offsets12/13/14; it cannot be reused unchanged as an ELF64 classification. This packet does not propose raw ordinal equality as the semantic specification: consistent renumbering can preserve the resolved request, whereas this intervention changes it.
+
+## Portable replay
+
+Provide a native AArch64 C compiler, the frozen editor, pinned Lean SDK, and a source-consistent `cb0cfbd6` import tree with its matching Cli dependency. No product build or Nix-store change is performed.
+
+```sh
+python3 replay.py \
+  --editor /path/to/frozen-editor \
+  --lean /path/to/lean \
+  --imports /path/to/coherent/project/imports \
+  --cli-imports /path/to/Cli/build/lib/lean \
+  --source-root /path/to/observer/lean \
+  --cc cc --out /new/temporary/output
+```
+
+The output directory must not exist. The runner compiles only the small provider/consumer fixture, runs the real command, derives symbol/count/halfword coordinates from the target's own DYNAMIC, changes one byte, and checks native results and actual Lean observations. It uses SysV `nchain`, not a guessed symbol bound. `commands.json` preserves argv/status/stdout/stderr, including failures; `report.json` binds executable/SDK/source/artifact and generated file hashes. Different compilers may produce different ELF bytes; the recorded replay used the tool versions in its receipt. `recorded-files.tar.gz` includes the actual original, normal output, changed target and provider.
+
+Two clean replay directories reproduced the same five ELF hashes (source/output/mutant and both providers). Recorded historical work and the earlier insensitive one-version control are separate in `historical.json.gz`; they are not passed off as the clean replay. In that earlier control, removing an explicit version still returned35, so a single-version world would have masked the missing association.
+
+`receipts.json.gz` contains both clean runs and source/artefact pins. These executions reuse the owner's31-module coherent source-reverse; this is not an independent cold build. No production source or shared branch was changed. Fixture, replay and probe source counts are in `cost.json`; no proof or runtime-concision saving is claimed.
