@@ -1,0 +1,35 @@
+{
+  "editor": "321308857cdcf51fee88b9f1d620e21dd5eada19d541a61f3bfc1d4626a8bed1",
+  "names": [
+    "libchoice.so",
+    "libsecond.so"
+  ],
+  "cases": [
+    {
+      "input": "69f8cd1e0d751499e3cdd9e363308adc99ea373be68cf1530b1a10b597f67736",
+      "guest": [
+        88,
+        88,
+        35
+      ],
+      "path": "$ORIGIN/a",
+      "linked_needed": "libchoice.so",
+      "status": 1,
+      "error": "patchelf: section and mapped dynamic strings differ",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "input": "54092ea3b048192d8e0d2c33a6e87b98e2940b0c457a06c7a0f6526a83d3af2a",
+      "guest": [
+        127,
+        88,
+        35
+      ],
+      "path": "",
+      "linked_needed": "libchoice.so",
+      "status": 1,
+      "error": "patchelf: section and mapped dynamic strings differ",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    }
+  ]
+}
