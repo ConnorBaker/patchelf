@@ -1,0 +1,7 @@
+# Separate the physical spelling proof from the comparisons
+
+SpellingBytes contains the public physical-byte predicate and its lookup theorem. The single-span comparator and symbol-specific theorem remain available to their respective proof clients. The ordinary public graph now costs 356 modules, 49,028 physical and 44,595 nonblank lines. The corresponding f213 baseline costs 354 modules, 48,853 physical and 44,436 nonblank lines. Splitting the source reduces the previous derived implementation by 97 physical lines at the public caller.
+
+The verified split rebuilt 12 affected modules and reused 351 bound parents for the ordinary caller and all separately requested proof controls. TermCompare loads the original and split public declarations in distinct environments. It first verifies the historical comparator is present only in the former. It follows both the actual qualifier and publication theorem through the types and bodies of their reachable constants, recursively. All 15,309 reachable constant types, available values and universe parameter lists agree. This structural measurement excludes compiler environment metadata, machine code and any native loader execution.
+
+For a fresh build apply the four supplied patches and add SpellingBytes.lean in the extracted derived source tree, then run the same rebuild.py with the authenticated f213 source/library and a new output directory. Rebuild ScalarShape.lean and run its kernel check using the derived replay script. TermCompare.lean accepts DERIVED_IMPORTS SPLIT_IMPORTS COMMON_F213_IMPORTS.

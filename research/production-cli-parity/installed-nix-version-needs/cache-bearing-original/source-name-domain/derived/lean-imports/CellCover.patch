@@ -1,0 +1,9 @@
+--- CellCover.lean
++++ CellCover.lean
+@@ -1,4 +1,5 @@
+-import NameCells
++import SpellingBytes
++import ForceRole
+ open Patchelf.Elf Patchelf.Elf.ClassView Patchelf.Elf.StoredNeeded Patchelf.Elf.NeededReplacement
+ namespace Patchelf.Research.ForceRole
+ 

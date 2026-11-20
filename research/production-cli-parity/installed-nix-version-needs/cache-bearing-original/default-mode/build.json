@@ -2,36 +2,109 @@
   "BothArgs": {
     "sha256": "06fcaf39a48fc9dbd9b7a8970d56d4d31c4d0eb19c37a9c3c30aee45e4f7c339",
     "olean_sha256": "f22c500c6fc51813688639de3c74c529bbe57e76b00070f9a1682f727bea339b",
-    "physical_lines": 42
+    "physical_lines": 42,
+    "direct": {
+      "Patchelf.CLI.FlagArgs": "4511bd8df8524d6596fa134d46c2db22b50414dccf0163c4ed73ef30adce1554"
+    }
   },
   "SameSlot": {
     "sha256": "8cfb0c0e44edf67018ca9c337a13b745a66391b4ee394e29103fc25faaa3e22e",
     "olean_sha256": "9e52ffd739ad9157ceeaa6f654a6d5ebd61ae9893b78f8bb10ad57ccd491f3c5",
-    "physical_lines": 72
+    "physical_lines": 72,
+    "direct": {
+      "OldFlags": "a2a5dc0cecd6758bf803b25932289f6437176892cae4e50ca4a6a42250b96654"
+    }
   },
   "SameSlotSource": {
     "sha256": "e7e3505c50441e998eafadc497a0eebb7e400d12e554690e33764ae6ebaf3dfb",
     "olean_sha256": "e87c43651ca734802dc060262a8baef52ecb2ed31d705b18e6dcd618e5dcf24f",
-    "physical_lines": 51
+    "physical_lines": 51,
+    "direct": {
+      "SameSlot": "9e52ffd739ad9157ceeaa6f654a6d5ebd61ae9893b78f8bb10ad57ccd491f3c5",
+      "ModeOutcome": "7803ec2528c1e00790a63fa95f8564e2e1c4742ebb7afa02a1a9143631606aad"
+    }
   },
   "SearchRole": {
     "sha256": "164deb1e0321bea687dbf98e70bbbded29f4381813df3c8e3cde53b7da5c22f7",
     "olean_sha256": "c74ccfc556c556c8b4891ba8b8f21488cad954aff5ee43e913d44932960edf14",
-    "physical_lines": 140
+    "physical_lines": 140,
+    "direct": {
+      "RoleOutcome": "fbbfd8916b4a72be529c6bad6ef9e58104416ed33c0795307ec68363a7404946"
+    }
   },
   "EarlyDefault": {
     "sha256": "be40d5094ef9c824cc371be4748159e59580b23e5fe1ac4cbb2450995516f789",
     "olean_sha256": "1d2ebe0d01ed9b7183b18aab1b8ea98e60f63d2dc5b84f6345b1b7368e6812b3",
-    "physical_lines": 19
+    "physical_lines": 19,
+    "direct": {
+      "FirstChooser": "4dad5605515d115bf98511a08b48d86e87148b2b8ee518749f33ef11b960c34d"
+    }
   },
   "ClassDecline": {
     "sha256": "edd26e2dced1ceb4f43e648275744dbb03442a47fba2e7b6b18966de9cca39e6",
     "olean_sha256": "a06e9ebb8e0551ab8b77c6325fab2d8088451afc98db2ea1b4350881858ce838",
-    "physical_lines": 88
+    "physical_lines": 88,
+    "direct": {
+      "FirstChooser": "4dad5605515d115bf98511a08b48d86e87148b2b8ee518749f33ef11b960c34d"
+    }
   },
   "CachedSame": {
     "sha256": "f278483acec5a40dc3d4701543f79d87326e1e0bc785c15d43a3a09b2c3312fe",
     "olean_sha256": "c54bdaae0fd3cf0db603176e4de1c7c99d454702d9248d6152e0c49ef8e28fc0",
-    "physical_lines": 56
+    "physical_lines": 56,
+    "direct": {
+      "ClassDecline": "a06e9ebb8e0551ab8b77c6325fab2d8088451afc98db2ea1b4350881858ce838",
+      "EarlyDefault": "1d2ebe0d01ed9b7183b18aab1b8ea98e60f63d2dc5b84f6345b1b7368e6812b3",
+      "SameSlotSource": "e87c43651ca734802dc060262a8baef52ecb2ed31d705b18e6dcd618e5dcf24f",
+      "PathAfterDrop": "bd8398c6b195d64bf60abe6a8907c9a5a4f4372713ea4917ae41b6cf2dc09f0b"
+    }
+  },
+  "ProjectedRead": {
+    "sha256": "458ac3525fb51c0cf92df90b59b58a26317c43335a1b181fa18d73c63b14391c",
+    "olean_sha256": "15484f3d81db171d34919defe4097c72221fc5b9275c814b9d155a3ed61e48b0",
+    "physical_lines": 106,
+    "direct": {
+      "FittingConversion": "0cb9beb17c5a1d0d35fa28683484491558f30c24fcbf6c1f1f54f073e0bb4a36",
+      "EarlyDefault": "1d2ebe0d01ed9b7183b18aab1b8ea98e60f63d2dc5b84f6345b1b7368e6812b3"
+    }
+  },
+  "ProjectedStored": {
+    "sha256": "5b38aa207c98446cbd414351eb222b62586481b1f5cac831e29b69cee8dae2f6",
+    "olean_sha256": "cca3a220eacb2b04db9e06b48545fa23dd7937681fd94350d466eb5cd5c349a9",
+    "physical_lines": 56,
+    "direct": {
+      "ProjectedRead": "15484f3d81db171d34919defe4097c72221fc5b9275c814b9d155a3ed61e48b0"
+    }
+  },
+  "ProjectedClass": {
+    "sha256": "ccf96af9496167e7f80cf4f879eb06e137fa9ae6db3a82209aeedde57f98ec16",
+    "olean_sha256": "3eac889b8a71b5c7a0465c0a4e197d37dd5cf82161b3c39a76f4d9ffacad47b5",
+    "physical_lines": 72,
+    "direct": {
+      "ClassDecline": "a06e9ebb8e0551ab8b77c6325fab2d8088451afc98db2ea1b4350881858ce838",
+      "RelocationOwner": "c573f4a8a17c15e7bb1b8a27a5883019870f7e7522e2f34b4e0a890a91fa131a",
+      "FittingConversion": "0cb9beb17c5a1d0d35fa28683484491558f30c24fcbf6c1f1f54f073e0bb4a36"
+    }
+  },
+  "ProjectedSame": {
+    "sha256": "2b2fc6bd17f99bdba8588fc87f58bf8c889a40b8a05e260ac87877e7aacc60a3",
+    "olean_sha256": "1688c947c568e9dd4837e7cc8b7edd9b929aca53d71b0a2c18b065c9fc11534b",
+    "physical_lines": 34,
+    "direct": {
+      "SameSlotSource": "e87c43651ca734802dc060262a8baef52ecb2ed31d705b18e6dcd618e5dcf24f",
+      "FittingConversion": "0cb9beb17c5a1d0d35fa28683484491558f30c24fcbf6c1f1f54f073e0bb4a36"
+    }
+  },
+  "DefaultPhase": {
+    "sha256": "e3b1de25e78523feb84b7cb5dbefe66bf88ca74a242d411f5b01a34e63364bef",
+    "olean_sha256": "4ea8f61abf4e654386c2e934643853732a507ab1b83f7b88a27161b73984831e",
+    "physical_lines": 38,
+    "direct": {
+      "ProjectedStored": "cca3a220eacb2b04db9e06b48545fa23dd7937681fd94350d466eb5cd5c349a9",
+      "ProjectedClass": "3eac889b8a71b5c7a0465c0a4e197d37dd5cf82161b3c39a76f4d9ffacad47b5",
+      "ProjectedSame": "1688c947c568e9dd4837e7cc8b7edd9b929aca53d71b0a2c18b065c9fc11534b",
+      "SourceAcquisition": "b10121f61f0c21af927f20d815237366e9bf40ec665e0f8b84d4d6bd350002a1",
+      "PathAfterDrop": "bd8398c6b195d64bf60abe6a8907c9a5a4f4372713ea4917ae41b6cf2dc09f0b"
+    }
   }
 }
