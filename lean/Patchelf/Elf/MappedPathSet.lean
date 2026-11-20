@@ -132,10 +132,11 @@ def hasRequestRole (source : PathNameSource) (text : ByteArray) : Bool :=
   text.isEmpty || !source.linked.isEmpty || source.worlds.any (fun (_,rs) => !rs.isEmpty)
 
 def check (src : ByteArray) (source : PathNameSource) (text : ByteArray) (force : Bool)
-    (out : ByteArray) : Except String ByteArray := do
+    (out : ByteArray) (presentEmpty : Bool := false) : Except String ByteArray := do
   need (hasRequestRole source text) "no acquired DYNAMIC for requested path"
   let some target ← pathNameSource out | throw "missing emitted path/name roles"
-  need (normalize target.meaning == setMeaning source.meaning text force)
+  need (normalize target.meaning == (if presentEmpty then someMeaning source.meaning text force
+    else setMeaning source.meaning text force))
     "requested path or retained symbol/string meaning changed"
   need (policies target == policies source) "retained dynamic policy changed"
   retainChanged src out
@@ -219,12 +220,13 @@ def pools (src : ByteArray) (source : PathNameSource) : Except String (List (Pat
 
 /-- Permission is sourced from the current file's independent table/payload
 reads and inclusive first-NUL support. Only designated old path bytes are scrubbed. -/
-def cleanup (original : ByteArray) (before : PathNameSource) (current : ByteArray) :
+def cleanup (original : ByteArray) (before : PathNameSource) (current : ByteArray)
+    (external : List Span := []) :
     Except String ByteArray := do
   let some target ← pathNameSource current | throw "missing cleanup roles"
   if !(supported before && supported target && bounded before && bounded target) then return current
   let p ← prepare current target 29 false
-  let mut reads := p.reads
+  let mut reads := p.reads ++ external
   for (role,area) in ← pools current target do
     for span in spellingReads role.pool (roleNames target role true) do
       reads := ⟨area.pos+span.pos,span.len⟩::reads
@@ -234,23 +236,37 @@ def cleanup (original : ByteArray) (before : PathNameSource) (current : ByteArra
       for i in [:role.rows.size+1] do
         reads := (← target.view.runtimeOrigin (some role.layers) current
           (role.extent.pos+i*target.view.format.dynamic.size) target.view.format.dynamic.size)::reads
-  let mut words := []
-  for (role,area) in ← pools original before do
+  let oldPools ← pools original before
+  let newPools ← pools current target
+  let mut occurrences : List (ByteArray × Span) := []
+  for (role,area) in oldPools do
     for (tag,index) in role.rows do
       if !pathTag tag then continue
       let some old := (StringTable.mk role.pool).lookup index | continue
-      let mut start := none
-      for i in [:old.size+1] do
-        let pos := area.pos+index+i
-        let clear := i < old.size && pos < current.size && current[pos]? == original[pos]? &&
-          !reads.any (fun r => r.pos ≤ pos && pos < r.pos+r.len)
-        if clear then start := some (start.getD pos)
-        else if let some lo := start then
-          let span := Span.mk lo (pos-lo)
-          let bytes := rewritePathRange (span.bytes current) 0 span.len
-            (ByteArray.mk (Array.replicate (span.len+1) 0))
-          words := (span,bytes)::words
-          start := none
+      occurrences := (old,⟨area.pos+index,old.size⟩)::occurrences
+  -- A corresponding elected pool may copy the old prefix to another location.
+  -- Enroll only its source-indexed, byte-equal complete old occurrence.
+  if oldPools.length == newPools.length then
+    for ((oldRole,_),(newRole,area)) in oldPools.zip newPools do
+      for (tag,index) in oldRole.rows do
+        if !pathTag tag then continue
+        let some old := (StringTable.mk oldRole.pool).lookup index | continue
+        if newRole.pool.extract index (index+old.size+1) == old.push 0 then
+          occurrences := (old,⟨area.pos+index,old.size⟩)::occurrences
+  let mut words := []
+  for (old,area) in occurrences do
+    let mut start := none
+    for i in [:old.size+1] do
+      let pos := area.pos+i
+      let clear := i < old.size && pos < current.size && current[pos]? == old[i]? &&
+        !reads.any (fun r => r.pos ≤ pos && pos < r.pos+r.len)
+      if clear then start := some (start.getD pos)
+      else if let some lo := start then
+        let span := Span.mk lo (pos-lo)
+        let bytes := rewritePathRange (span.bytes current) 0 span.len
+          (ByteArray.mk (Array.replicate (span.len+1) 0))
+        words := (span,bytes)::words
+        start := none
   DynamicRows.write current words reads
 
 def finish (src : ByteArray) (source : PathNameSource) (text : ByteArray) (force : Bool)
@@ -279,7 +295,10 @@ def chooseRawSet (src : ByteArray) (source : Option PathNameSource) (raw : ByteA
     let visible := raw.extract 0 (raw.data.findIdx (· == 0))
     match source with
     | none => ordinary
-    | some source => ordinary >>= check src source visible force
+    | some source => do
+      need (!source.linked.isEmpty || source.worlds.any (fun (_,rs) => !rs.isEmpty))
+        "no acquired DYNAMIC for counted path"
+      ordinary >>= fun out => check src source visible force out true
   else chooseSet src source raw force ordinary
 
 end Patchelf.Elf.ClassView.MappedPathSet
