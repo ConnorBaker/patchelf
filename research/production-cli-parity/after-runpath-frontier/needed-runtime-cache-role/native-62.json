@@ -1,0 +1,43 @@
+{
+  "executable": "e5a778b8cbc1ca3fd96b975bb760114a2ac3632c83e0d38135f5b66c96964972",
+  "cases": {
+    "split": {
+      "source": "345d785492630460430b0d23e023ef6c83540c7a02347bd78c0e8cddcbe9bd35",
+      "old": "6c6962616c7068612e736f",
+      "new": "616c7068612e736f",
+      "witness_exit": 0,
+      "public_exit": 0,
+      "public_diagnostic": "",
+      "output": "2f31794016931831b08f68f181dd96132056e3b866f64aeadc7e5d705889ab51",
+      "native_exit": 0
+    },
+    "invalid-argv": {
+      "source": "51c58267de5e684284ee7c1223e2df6214cad6d6e952a5216181a7e3d8d31098",
+      "old": "ff6962616c7068612e736f",
+      "new": "616c7068612e736f",
+      "witness_exit": 0,
+      "public_exit": 0,
+      "public_diagnostic": "",
+      "output": "d7518859307718a26f2f43b57edb8c01c28a39a2e07c1275ca55ae2b21248e6e",
+      "native_exit": 0
+    },
+    "missing-common-index": {
+      "source": "ff4965e129daca70ee0dbeeeda4f61879ada588d341bf824622a2689c094d684",
+      "old": "6c6962616c7068612e736f",
+      "new": "616c7068612e736f",
+      "witness_exit": 1,
+      "public_exit": 1,
+      "public_diagnostic": "patchelf: replacement changes an elected dependency or version requirement",
+      "preserved_destination": true
+    },
+    "typed-named-pool": {
+      "source": "3814f529a6cf84c7a8d75afbed93fdbc922331cf8217d6a01e2b365aa328b5ea",
+      "old": "6c6962616c7068612e736f",
+      "new": "322e3334",
+      "witness_exit": 1,
+      "public_exit": 1,
+      "public_diagnostic": "patchelf: parse failed: Patchelf.Elf.ParseError.dynamicWellFormedFailed",
+      "preserved_destination": true
+    }
+  }
+}
