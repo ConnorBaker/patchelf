@@ -138,5 +138,20 @@
       "correctiveArchive": "40e173746030c916983da80af2d3bacccc7d6b81:borrowed-proof-donor"
     },
     "lease": "Restored facets remain leased to the growing proof; see borrowed-proof-donor/LEASE.md in the corrective archive."
+  },
+  "subsequentRegisteredSweep": {
+    "checkedUTC": "2026-11-20T19:09:25+00:00",
+    "startTemporaryWorktrees": 129,
+    "removedOwnedWorktrees": 101,
+    "measuredSingleLinkAndDirectoryBytes": 14388400128,
+    "independentlyCheckedWorkingPathBindings": 1131,
+    "recoveryCommit": "c4b619d2ed00704b3904c582cfed136a75a6e07b",
+    "recovery": "101 physical paths absent. For each checkout root verified original, staged and working commit ancestry and each recorded changed path against the recovered Git tree.",
+    "remainingOfInitial": {
+      "releasedByNativeSuiteOwner": 1,
+      "otherTemporaryCheckouts": 27
+    },
+    "receiptDirectory": "/home/connorbaker/.cache/patchelf-research/registry-final-20261120",
+    "note": "Measured allocated blocks for these 101 removals. Separate production-suite teardown involved shared links and is outside this subtotal."
   }
 }
