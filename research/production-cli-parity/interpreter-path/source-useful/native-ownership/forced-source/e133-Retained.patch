@@ -1,0 +1,11 @@
+--- Retained.lean
++++ Retained.lean
+@@ -18,7 +18,7 @@
+ set_option linter.unusedSimpArgs false in
+ set_option maxRecDepth 8192 in
+ theorem retained (src : ByteArray) (old : (src.toByteSlice 291 292).toByteArray = ⟨#[0]⟩) :
+-    restorePathProgramReadsIn #[watched src] proposed output false ".interp" = .ok output := by
++    restorePathProgramReadsIn #[watched src] proposed output false = .ok output := by
+   have unchanged : (output.toByteSlice 291 292 != (watched src).bytes) = false := by
+     change (!( ((output.toByteSlice 291 292).toByteArray) == (src.toByteSlice 291 292).toByteArray)) = false
+     rw [gapSlice,old]; rfl
