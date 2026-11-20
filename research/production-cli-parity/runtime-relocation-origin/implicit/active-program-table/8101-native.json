@@ -1,0 +1,45 @@
+{
+  "editor": "eeda1f1b36d149da297ff45358a1dba6f3e901e07bdf5aff3f7db4ad4fee2173",
+  "cases": {
+    "real-live": {
+      "source": "68e31504faba5807b9644d0102c2519e2c8a185c950e948b99a8b537e5e1367a",
+      "intervention": "1d2d47795412b6dbf194413273218a5ccbc157b4965c59212443d39717028ccb",
+      "guest": [
+        35,
+        88
+      ],
+      "command": 1,
+      "error": "patchelf: runtime program table has conflicting page backing"
+    },
+    "nominal-live": {
+      "source": "1e0812b703719987ff4accd7eae6198d94a1f55d60488f4d85a3be959a32a0f3",
+      "intervention": "d7c56ea556202bf943af9ca21202428f751a10e7f93d2e8ac23dd0ab3c30f83e",
+      "guest": [
+        -11,
+        -11
+      ],
+      "command": 1,
+      "error": "patchelf: source PHT must precede insertion"
+    },
+    "both": {
+      "source": "5de0851dc07544e3e5315e8cda55d9368a64ac38857e65eb39bb592f59dff5e9",
+      "intervention": "d1efb47af6f3da07ecfd8f66b94cea7c9ea47b79a3700577942c30031fdc1b9c",
+      "guest": [
+        35,
+        88
+      ],
+      "command": 1,
+      "error": "patchelf: source PHT must precede insertion"
+    },
+    "neither": {
+      "source": "ab4d62c8769c947141974df59b8b1a1ce6aa7a594d5f1f3bd485d97c32703f23",
+      "intervention": "61fdfabe64fa6a41f23138aaf814fd991b6b06962a5d18eb559d947cd050d4fc",
+      "guest": [
+        -11,
+        -11
+      ],
+      "command": 1,
+      "error": "patchelf: runtime program table has conflicting page backing"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+(some real-live) Except.ok ()
+(some nominal-live) Except.error "path edit changes runtime relocations"
+(some both) Except.error "path edit changes runtime relocations"
+(some neither) Except.ok ()
+real-live intervened guest=88
+both intervened guest=88
