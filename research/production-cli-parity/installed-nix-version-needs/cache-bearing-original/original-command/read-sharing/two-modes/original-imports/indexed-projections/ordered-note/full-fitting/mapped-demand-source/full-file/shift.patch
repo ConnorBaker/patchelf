@@ -1,0 +1,20 @@
+--- a/ShiftedRole.lean
++++ b/ShiftedRole.lean
+@@ -2,7 +2,7 @@
+ open Patchelf.Elf ClassView StoredNeeded MappedRequirements NeededReplacement CacheFitImage CacheRoles
+ open Patchelf.Research.Soname VersionSupport VersionSupport.PoolRecords
+ namespace FitRights
+-private def record (src : ByteArray) (ws : Words) (v new : View) (r t : PathNameRole)
++def record (src : ByteArray) (ws : Words) (v new : View) (r t : PathNameRole)
+     (base next pos : Nat) : Except String (PLift (RecordAt src ws v new r t base next pos)) := do
+   let va := next+(pos-base)
+   let ⟨ok⟩ ← demand (base≤pos ∧ va%4=0 ∧ va+16≤256^new.format.word) "version address bounds"
+@@ -12,7 +12,7 @@
+   let ⟨frame⟩ ← virtualFrame src ws new t.layers va 16
+   return ⟨⟨ok.1,ok.2.1,ok.2.2,by rw [read]; exact picked.trans (congrArg Except.ok (ByteArray.ext same).symm),frame⟩⟩
+ 
+-private def names (src : ByteArray) (ws : Words) (v : View) (r : PathNameRole)
++def names (src : ByteArray) (ws : Words) (v : View) (r : PathNameRole)
+     (pool : Span) (pos field : Nat) : Except String (PLift (NameCell src ws v r pool pos field)) := do
+   let ⟨raw,atPos⟩ ← marked (v.runtimeBytes (some r.layers) src pos 16)
+   let i := v.format.read raw field 4
