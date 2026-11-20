@@ -1,0 +1,131 @@
+{
+  "status": "pass",
+  "source": "cce725c43eee49df94334af6e4cbfd08a6ac00fe",
+  "parent_reconstructed756_seal_sha256": "e7f42e382edb3be975b8726d69a6018babfd4e615122f39d6fd253a5a0ddb606",
+  "sdk_sha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "binary_sha256": "6bac92f88244089447f354a1f4961ef95422b62010c07eb073695879becfa685",
+  "default_modules": 98,
+  "fresh_complete_reverse": [
+    "Patchelf.CLI",
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Flags",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.PathSharing",
+    "Patchelf.Elf.ClassCacheNotes",
+    "Patchelf.Elf.ClassDynamicFlags",
+    "Patchelf.Elf.ClassDynamicRows",
+    "Patchelf.Elf.ClassNeeded",
+    "Patchelf.Elf.ClassObjects",
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.ClassPlacement",
+    "Patchelf.Elf.ClassSoname",
+    "Patchelf.Elf.FileTrailer",
+    "Patchelf.Elf.MappedDefinitions",
+    "Patchelf.Elf.MappedRequirements",
+    "Patchelf.Elf.MappedVersym",
+    "Patchelf.Elf.NeededReplacement",
+    "Patchelf.Elf.NeededSpelling",
+    "Patchelf.Elf.Ops.ReplacePath",
+    "Patchelf.Elf.PathIndexAssignments",
+    "Patchelf.Elf.PathProgramReads",
+    "Patchelf.Elf.ResolutionCache",
+    "Patchelf.Elf.ResolutionCacheIO",
+    "Patchelf.Elf.SectionNeeded",
+    "Patchelf.Elf.StoredNeeded",
+    "Patchelf.Elf.VersionDefinitions",
+    "Patchelf.Elf.VersionReference",
+    "Patchelf.Main"
+  ],
+  "source_roots": [
+    "Patchelf.CLI",
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Flags",
+    "Patchelf.Elf.ClassPlacement",
+    "Patchelf.Elf.ClassSoname",
+    "Patchelf.Elf.MappedVersym",
+    "Patchelf.Elf.VersionDefinitions"
+  ],
+  "retained_trace_and_facet_matches": 67,
+  "actual_import_facet_bindings": 5160,
+  "output_facets": 674,
+  "unique_Cli_facets_compared": 10,
+  "CLI_project_modules": 86,
+  "counts": {
+    "base136": {
+      "whole_tracked_Lean": {
+        "files": 102,
+        "physical": 30898,
+        "nonblank": 27836
+      },
+      "Patchelf_tree": {
+        "files": 98,
+        "physical": 30834,
+        "nonblank": 27778
+      },
+      "actual_Main_closure": {
+        "files": 85,
+        "physical": 25132,
+        "nonblank": 22505
+      },
+      "default_current_module_set": {
+        "files": 97,
+        "physical": 30743,
+        "nonblank": 27700
+      }
+    },
+    "held756": {
+      "whole_tracked_Lean": {
+        "files": 103,
+        "physical": 31044,
+        "nonblank": 27976
+      },
+      "Patchelf_tree": {
+        "files": 99,
+        "physical": 30980,
+        "nonblank": 27918
+      },
+      "actual_Main_closure": {
+        "files": 86,
+        "physical": 25278,
+        "nonblank": 22645
+      },
+      "default_current_module_set": {
+        "files": 98,
+        "physical": 30889,
+        "nonblank": 27840
+      }
+    },
+    "cce": {
+      "whole_tracked_Lean": {
+        "files": 103,
+        "physical": 31101,
+        "nonblank": 28025
+      },
+      "Patchelf_tree": {
+        "files": 99,
+        "physical": 31037,
+        "nonblank": 27967
+      },
+      "actual_Main_closure": {
+        "files": 86,
+        "physical": 25335,
+        "nonblank": 22694
+      },
+      "default_current_module_set": {
+        "files": 98,
+        "physical": 30946,
+        "nonblank": 27889
+      }
+    }
+  },
+  "tracked_source_checks": 199,
+  "build_log_sha256": "d0d0fca32c16e28ab8827ab4504120a991f1b36664c9f9582c248499d9080b6b",
+  "mandatory_sha256": "87d7d6aa3621c0ecf74285f16490aaf9e933c41f9a063468d75bd8c77850f1c3",
+  "notes": [
+    "No cold build by reviewer; verified31fresh+67retained coherent source closure.",
+    "Inherited parent is reconstructed756, not an original fully frozen compiler setup archive.",
+    "No runtime semantic acceptance or full upstream parity follows."
+  ]
+}
