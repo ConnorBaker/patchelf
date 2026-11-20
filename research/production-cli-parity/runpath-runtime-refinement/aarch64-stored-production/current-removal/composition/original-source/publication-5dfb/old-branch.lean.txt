@@ -1,0 +1,6 @@
+namespace Patchelf.Research.Soname
+open Patchelf.Elf ClassView StoredNeeded
+theorem old_branch (v : View) (src : ByteArray) (ws : Words) (header : view src = .ok v) :
+    qualifyRelocations v src ws header = priorQualifier v src ws header := rfl
+end Patchelf.Research.Soname
+#print axioms Patchelf.Research.Soname.old_branch

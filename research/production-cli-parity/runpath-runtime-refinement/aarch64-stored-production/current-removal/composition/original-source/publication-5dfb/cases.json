@@ -1,0 +1,267 @@
+{
+  "baseline": {
+    "source": "c50dec1436b83858fdeb8522652a4c075c9480864b77238bf7b0aa83b8ec9aaa",
+    "before": "fe29867d6ceacf49089080974885ae2151aeaa84bda0c2396904aecf42a1cf75",
+    "sourceWitness": {
+      "status": 0,
+      "stdout": "'Patchelf.Elf.ClassView.StoredRunpath.original_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves actual set and separately reopened removal at stored index 1508",
+      "stderr": ""
+    },
+    "recordWitness": {
+      "status": 0,
+      "stdout": "'Patchelf.Elf.ClassView.StoredRunpath.source_records' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the split path, retained names, and actual relocation publication gate at stored index 1508",
+      "stderr": ""
+    },
+    "gate": {
+      "status": 0,
+      "stdout": "original: parsed and validated\npure-target: parsed and validated\neffective relocations retained",
+      "stderr": ""
+    },
+    "normal": {
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": "882e6f8dbf056f18bc55af8ccf817fbe7f716583c701f95d15f3ee6827456ec8",
+    "kernelOriginal": {
+      "status": 0,
+      "stdout": "apt 2.8.4 (arm64)",
+      "stderr": ""
+    },
+    "kernelTarget": {
+      "status": 0,
+      "stdout": "apt 2.8.4 (arm64)",
+      "stderr": ""
+    }
+  },
+  "duplicate-interp": {
+    "source": "3858450692c6b826c7c6f696a7a899cffb3f620f5c07a7f7de2aef669c0fe58b",
+    "before": "fe29867d6ceacf49089080974885ae2151aeaa84bda0c2396904aecf42a1cf75",
+    "sourceWitness": {
+      "status": 0,
+      "stdout": "'Patchelf.Elf.ClassView.StoredRunpath.original_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves actual set and separately reopened removal at stored index 1508",
+      "stderr": ""
+    },
+    "recordWitness": {
+      "status": 0,
+      "stdout": "'Patchelf.Elf.ClassView.StoredRunpath.source_records' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the split path, retained names, and actual relocation publication gate at stored index 1508",
+      "stderr": ""
+    },
+    "gate": {
+      "status": 0,
+      "stdout": "original: parse Patchelf.Elf.ParseError.namesNotUnique\npure-target: parse Patchelf.Elf.ParseError.namesNotUnique\neffective relocations retained",
+      "stderr": ""
+    },
+    "normal": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.namesNotUnique"
+    },
+    "after": "fe29867d6ceacf49089080974885ae2151aeaa84bda0c2396904aecf42a1cf75",
+    "kernelOriginal": {
+      "status": 0,
+      "stdout": "apt 2.8.4 (arm64)",
+      "stderr": ""
+    }
+  },
+  "empty-load": {
+    "source": "185fb14f8330dde5f7d62ca4ec03bcb23c3f253b44eb6f0c73dcf1e243fac405",
+    "before": "fe29867d6ceacf49089080974885ae2151aeaa84bda0c2396904aecf42a1cf75",
+    "sourceWitness": {
+      "status": 0,
+      "stdout": "'Patchelf.Elf.ClassView.StoredRunpath.original_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves actual set and separately reopened removal at stored index 1508",
+      "stderr": ""
+    },
+    "recordWitness": {
+      "status": 0,
+      "stdout": "'Patchelf.Elf.ClassView.StoredRunpath.source_records' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the split path, retained names, and actual relocation publication gate at stored index 1508",
+      "stderr": ""
+    },
+    "gate": {
+      "status": 0,
+      "stdout": "original: validation Patchelf.Elf.ValidateFailure.segmentCongruenceFailed\npure-target: validation Patchelf.Elf.ValidateFailure.segmentCongruenceFailed\neffective relocations retained",
+      "stderr": ""
+    },
+    "normal": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: cannot find section '.dynstr'"
+    },
+    "after": "fe29867d6ceacf49089080974885ae2151aeaa84bda0c2396904aecf42a1cf75",
+    "kernelOriginal": {
+      "status": 0,
+      "stdout": "apt 2.8.4 (arm64)",
+      "stderr": ""
+    }
+  },
+  "growth-15": {
+    "source": "06045cbe2ecbaff9fbfac2b6c4ed531f6cb7b5960c579bb835f6df533af770a5",
+    "before": "fe29867d6ceacf49089080974885ae2151aeaa84bda0c2396904aecf42a1cf75",
+    "sourceWitness": {
+      "status": 0,
+      "stdout": "'Patchelf.Elf.ClassView.StoredRunpath.original_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves actual set and separately reopened removal at stored index 1508",
+      "stderr": ""
+    },
+    "recordWitness": {
+      "status": 0,
+      "stdout": "'Patchelf.Elf.ClassView.StoredRunpath.source_records' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the split path, retained names, and actual relocation publication gate at stored index 1508",
+      "stderr": ""
+    },
+    "gate": {
+      "status": 0,
+      "stdout": "original: parsed and validated\npure-target: validation Patchelf.Elf.ValidateFailure.sectionsOverlapping\neffective relocations retained",
+      "stderr": ""
+    },
+    "capacity": {
+      "status": 0,
+      "stdout": "predicted DYNAMIC exclusive end 65008; section spans disjoint false",
+      "stderr": ""
+    },
+    "normal": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: cannot find section '.dynstr'"
+    },
+    "after": "fe29867d6ceacf49089080974885ae2151aeaa84bda0c2396904aecf42a1cf75",
+    "kernelOriginal": {
+      "status": 0,
+      "stdout": "apt 2.8.4 (arm64)",
+      "stderr": ""
+    }
+  },
+  "growth-16": {
+    "source": "0d979e1057a6d4af909d578e7885395bbd01c574846c9642b64bd6a6ce6ff879",
+    "before": "fe29867d6ceacf49089080974885ae2151aeaa84bda0c2396904aecf42a1cf75",
+    "sourceWitness": {
+      "status": 0,
+      "stdout": "'Patchelf.Elf.ClassView.StoredRunpath.original_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves actual set and separately reopened removal at stored index 1508",
+      "stderr": ""
+    },
+    "recordWitness": {
+      "status": 0,
+      "stdout": "'Patchelf.Elf.ClassView.StoredRunpath.source_records' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the split path, retained names, and actual relocation publication gate at stored index 1508",
+      "stderr": ""
+    },
+    "gate": {
+      "status": 0,
+      "stdout": "original: parsed and validated\npure-target: parsed and validated\neffective relocations retained",
+      "stderr": ""
+    },
+    "capacity": {
+      "status": 0,
+      "stdout": "predicted DYNAMIC exclusive end 65008; section spans disjoint true",
+      "stderr": ""
+    },
+    "normal": {
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": "6266f4da6227b8041ee8961e2ee18e7c36ba31dbd14b8ab124e50be8201ae36c",
+    "kernelOriginal": {
+      "status": 0,
+      "stdout": "apt 2.8.4 (arm64)",
+      "stderr": ""
+    },
+    "kernelTarget": {
+      "status": 0,
+      "stdout": "apt 2.8.4 (arm64)",
+      "stderr": ""
+    }
+  },
+  "overlap": {
+    "source": "1baa86f4c134f22b77848e32d70c6939afcb243ac7898e17fb5e62ff88fbd16a",
+    "before": "fe29867d6ceacf49089080974885ae2151aeaa84bda0c2396904aecf42a1cf75",
+    "sourceWitness": {
+      "status": 0,
+      "stdout": "'Patchelf.Elf.ClassView.StoredRunpath.original_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves actual set and separately reopened removal at stored index 1508",
+      "stderr": ""
+    },
+    "recordWitness": {
+      "status": 0,
+      "stdout": "'Patchelf.Elf.ClassView.StoredRunpath.source_records' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the split path, retained names, and actual relocation publication gate at stored index 1508",
+      "stderr": ""
+    },
+    "gate": {
+      "status": 0,
+      "stdout": "original: validation Patchelf.Elf.ValidateFailure.sectionsOverlapping\npure-target: validation Patchelf.Elf.ValidateFailure.sectionsOverlapping\neffective relocations retained",
+      "stderr": ""
+    },
+    "normal": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: cannot find section '.dynstr'"
+    },
+    "after": "fe29867d6ceacf49089080974885ae2151aeaa84bda0c2396904aecf42a1cf75",
+    "kernelOriginal": {
+      "status": 0,
+      "stdout": "apt 2.8.4 (arm64)",
+      "stderr": ""
+    }
+  },
+  "reloc-separated": {
+    "source": "8c7d038de098c7271ce5429f90e28f0ce1073de7052fac6ac962f3413ca3183f",
+    "before": "fe29867d6ceacf49089080974885ae2151aeaa84bda0c2396904aecf42a1cf75",
+    "sourceWitness": {
+      "status": 0,
+      "stdout": "'Patchelf.Elf.ClassView.StoredRunpath.original_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves actual set and separately reopened removal at stored index 1508",
+      "stderr": ""
+    },
+    "recordWitness": {
+      "status": 0,
+      "stdout": "'Patchelf.Elf.ClassView.StoredRunpath.source_records' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the split path, retained names, and actual relocation publication gate at stored index 1508",
+      "stderr": ""
+    },
+    "gate": {
+      "status": 0,
+      "stdout": "original: parsed and validated\npure-target: parsed and validated\neffective relocations retained",
+      "stderr": ""
+    },
+    "normal": {
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": "eefec35ea1b2f628962b5a3b9c758ad0c7b695de626a26cb252a0af4aa892a03",
+    "kernelOriginal": {
+      "status": -11,
+      "stdout": "",
+      "stderr": ""
+    },
+    "kernelTarget": {
+      "status": -11,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "reloc-shared": {
+    "source": "69e0b05d7ec717bad49c8034432202a7ccde6c5cd933f7be325cc98107bc09b5",
+    "before": "fe29867d6ceacf49089080974885ae2151aeaa84bda0c2396904aecf42a1cf75",
+    "sourceWitness": {
+      "status": 0,
+      "stdout": "'Patchelf.Elf.ClassView.StoredRunpath.original_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves actual set and separately reopened removal at stored index 1508",
+      "stderr": ""
+    },
+    "recordWitness": {
+      "status": 1,
+      "stdout": "'Patchelf.Elf.ClassView.StoredRunpath.source_records' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "stderr": "uncaught exception: changed runtime relocation record"
+    },
+    "gate": {
+      "status": 0,
+      "stdout": "original: parsed and validated\npure-target: parsed and validated\neffective relocations: path edit changes runtime relocations",
+      "stderr": ""
+    },
+    "normal": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: path edit changes runtime relocations"
+    },
+    "after": "fe29867d6ceacf49089080974885ae2151aeaa84bda0c2396904aecf42a1cf75",
+    "kernelOriginal": {
+      "status": -11,
+      "stdout": "",
+      "stderr": ""
+    }
+  }
+}
