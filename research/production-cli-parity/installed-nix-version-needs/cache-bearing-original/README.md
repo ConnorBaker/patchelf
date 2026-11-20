@@ -10,6 +10,8 @@ The source proof ends at cache removal. The native comparisons establish the sub
 
 For a strict proof replay pass the Lean 4.29.1 executable, the f8 frozen product and lower proof library, a fresh working directory and optionally the three original input paths to `replay.py`. The library is the union used by the f8 forced-path public proof. The script checks source and inherited object hashes before compiling. `cost.json` lists module, physical-line and nonblank-line counts by source category. The cache-removal theorem alone uses 15 new research modules and 1120 physical lines. Production sources are unchanged in this comparison.
 
+To restore both original cache-bearing files and their counted requests, run `python3 fixture-inputs/recover.py INPUT_DIR` from this directory with a new destination. Use that same directory for both `INPUT_DIR` and `REQUEST_DIR` below. The command verifies all four SHA-256 digests before writing. It can recover the two ELF files from existing Git objects or apply the included patches to the pinned installed Nix originals. Use `--from-store` to select the patch route and `--cli-base FILE --lib-base FILE` to supply the originals from another location. See [input hashes and store paths](fixture-inputs/inputs.json).
+
 For the ordinary comparison run `python3 plan.py INPUT_DIR EDITOR NEW_OUTPUT_DIR REQUEST_DIR`. The two source names are `cli-cached` and `lib-cached` and the counted files are `REQUEST_DIR/cli/request` and `REQUEST_DIR/lib/request`. Create the empty output directory first. Run `python3 object-negative.py OUTPUT_DIR INPUT_DIR` to generate the two single-byte controls.
 
 ## Reaching the ordinary cache-removal action
