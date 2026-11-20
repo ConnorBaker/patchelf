@@ -1,0 +1,40 @@
+{
+  "source": "6536fc3952cbd35ce4d1e7808da8a5d245900739",
+  "cliCommit": "7802da01beb530bf051ab657443f9cd9bc3e1a29",
+  "cliSourcesClean": true,
+  "leanToolchain": "leanprover/lean4:v4.29.1",
+  "selectedProduct": "Patchelf.Main",
+  "base7b": {
+    "physical": 23038,
+    "nonblank": 20598,
+    "projectModules": 75
+  },
+  "target": {
+    "physical": 23207,
+    "nonblank": 20749,
+    "projectModules": 77
+  },
+  "projectSourcesChanged": [
+    "Patchelf/Elf/ClassCacheNotes.lean",
+    "Patchelf/Elf/ClassPages.lean",
+    "Patchelf/Elf/ClassPathSlot.lean",
+    "Patchelf/Elf/ClassPlacement.lean",
+    "Patchelf/Elf/Ops/ReplacePath.lean",
+    "Patchelf/Elf/PathBytes.lean",
+    "Patchelf/Elf/ResolutionCacheIO.lean"
+  ],
+  "sourcePins": {
+    "Patchelf/Elf/ClassCacheNotes.lean": "689b5a9c76c4e77f9f7a52919607ec90569811a60649a0961e527162476567b1",
+    "Patchelf/Elf/ClassPages.lean": "3d4f9bd199b0f20f8ab56e46ec1e5525e406faa078e5eec0e3e0e22258de7041",
+    "Patchelf/Elf/ClassPathSlot.lean": "267a0df5abd95403846b490502216237aad716beb7f8cf2c7fe28da75d212563",
+    "Patchelf/Elf/ClassPlacement.lean": "efead64ae1ea74c527c6c3e75bb33d283bf7c863b5efeec3e08c48bcf28cb5e3",
+    "Patchelf/Elf/Ops/ReplacePath.lean": "11d0f2a378e01d09c10971157f1c0660f86f2af9774af51967fc2cfa11ac70f2",
+    "Patchelf/Elf/PathBytes.lean": "58b3ab0cf236d2e65251fdb5ca40cf83c0157f50531ef7669f59a8a316cbef4d",
+    "Patchelf/Elf/ResolutionCacheIO.lean": "a1f0817d5c2f3605a83ecc97f5674bdc3f90d23a499473e1d85af8870e61e8f2"
+  },
+  "baseSource": "7b0834bf16993f8a118b43296b572c376a078750",
+  "newProjectImports": [
+    "Patchelf.Elf.ClassPages",
+    "Patchelf.Elf.PathBytes"
+  ]
+}
