@@ -1,0 +1,56 @@
+{
+  "rows-opposite-full": {
+    "sha256": "db14c450ba8d87937957dc13a7e87fa92f6ee78b86cfbf09fb9228ddcda02796",
+    "exec": {
+      "status": 0,
+      "stdout": "apt 8.6.4 (arm64)",
+      "stderr": ""
+    },
+    "explicit": {
+      "status": 0,
+      "stdout": "apt 8.6.4 (arm64)",
+      "stderr": ""
+    },
+    "dlopen": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: rows-opposite-full: cannot dynamically load position-independent executable"
+    }
+  },
+  "rows-opposite-zero-both": {
+    "sha256": "511e1823f6ecadc2c8f8b671b0d5aad175540cb9fab57127737da31d834b235d",
+    "exec": {
+      "status": 0,
+      "stdout": "apt 8.6.4 (arm64)",
+      "stderr": ""
+    },
+    "explicit": {
+      "status": 127,
+      "stdout": "",
+      "stderr": "rows-opposite-zero-both: error while loading shared libraries: rows-opposite-zero-both: object file has no dynamic section"
+    },
+    "dlopen": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: rows-opposite-zero-both: object file has no dynamic section"
+    }
+  },
+  "rows-opposite-zero-file": {
+    "sha256": "e101cfce4b619864a9a3febdee4dda608e6c4c5a1785c6b3b0328d09e971cc96",
+    "exec": {
+      "status": 0,
+      "stdout": "apt 8.6.4 (arm64)",
+      "stderr": ""
+    },
+    "explicit": {
+      "status": 127,
+      "stdout": "",
+      "stderr": "rows-opposite-zero-file: error while loading shared libraries: rows-opposite-zero-file: object file has no dynamic section"
+    },
+    "dlopen": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: rows-opposite-zero-file: object file has no dynamic section"
+    }
+  }
+}
