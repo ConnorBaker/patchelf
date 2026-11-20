@@ -1,0 +1,37 @@
+{
+  "False": {
+    "sha256": "789fe635784e14b304bb987faf3b261a5e450bf96a8bde5d7852fe455329e2f7",
+    "native": {
+      "alpha": 17,
+      "beta": 29,
+      "dual": 42,
+      "dual@V1": 41,
+      "dual@V2": 42,
+      "missing": false
+    },
+    "queries": [
+      "uncaught exception: missing or duplicate dynamic tag 29"
+    ]
+  },
+  "True": {
+    "sha256": "8abef8544aea995cc313d18aeb71ef51db15c5bb56f9c81c6c94607395f5ae96",
+    "native": {
+      "alpha": 17,
+      "beta": 29,
+      "dual": 42,
+      "dual@V1": 41,
+      "dual@V2": 42,
+      "missing": false
+    },
+    "queries": [
+      "alpha any [2] [2]",
+      "alpha default [2] [2]",
+      "beta any [1] [1]",
+      "beta default [1] [1]",
+      "dual any [5, 4] [4, 5]",
+      "dual default [5] [5]",
+      "absent any [] []",
+      "absent default [] []"
+    ]
+  }
+}
