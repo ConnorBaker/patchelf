@@ -154,11 +154,11 @@ def runtimeObjects (src : ByteArray) (source : PathNameSource) (role : PathNameR
   return (← objectRows v src (256^f.word) false 0 count
     (fun j => f.field bytes f.symbol (j*f.symbol.size))).filter (·.file.isSome)
 
-def readOnlyObjectsAt (src : ByteArray) (source : PathNameSource) : Except String
+def initialObjectsAt (src : ByteArray) (source : PathNameSource) : Except String
     (List (Nat × Nat × Option ByteArray) × List (Nat × List (List ObjectValue))) := do
   let objects := (← objectLocationsWith source.view src (256^source.view.format.word) false).filter (·.file.isSome)
   for obj in objects do
-    need (obj.file.all (·.within src.size)) "read-only object outside source file"
+    need (obj.file.all (·.within src.size)) "object outside source file"
   let linked := objects.map fun obj => (obj.table,obj.symbol,obj.file.map (·.bytes src))
   let worlds ← source.worlds.mapM fun (page,roles) => do
     let values ← roles.mapM fun role => do
@@ -167,15 +167,15 @@ def readOnlyObjectsAt (src : ByteArray) (source : PathNameSource) : Except Strin
     pure (page,values)
   return (linked,worlds)
 
-def readOnlyObjects (src : ByteArray) : Except String
+def initialObjects (src : ByteArray) : Except String
     (List (Nat × Nat × Option ByteArray) × List (Nat × List (List ObjectValue))) := do
   let some source ← pathNameSource src | return ([],[])
-  readOnlyObjectsAt src source
+  initialObjectsAt src source
 
 def retainChanged (src out : ByteArray) : Except String Unit :=
   if out == src then pure () else do
     retainRuntimeRelocations src out
-    need ((← readOnlyObjects src) == (← readOnlyObjects out)) "declared read-only object data changed"
+    need ((← initialObjects src) == (← initialObjects out)) "initial object data changed"
 
 def hasRequestRole (source : PathNameSource) (text : ByteArray) : Bool :=
   text.isEmpty || !source.linked.isEmpty || source.worlds.any (fun (_,rs) => !rs.isEmpty)

@@ -368,9 +368,9 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
         IO.ofExcept (PathOccurrences.checkCounted input source emitted path opts.forceRpath)
         if out != input then
           IO.ofExcept do
-            let before ← ClassView.MappedPathSet.readOnlyObjectsAt input source
-            let after ← ClassView.MappedPathSet.readOnlyObjectsAt out emitted
-            ClassView.need (before == after) "declared read-only object data changed"
+            let before ← ClassView.MappedPathSet.initialObjectsAt input source
+            let after ← ClassView.MappedPathSet.initialObjectsAt out emitted
+            ClassView.need (before == after) "initial object data changed"
         let target := emitted.meaning
         let mut expected ← IO.ofExcept (PathOccurrences.goal input source path opts.forceRpath)
         if !a.renames.isEmpty then
