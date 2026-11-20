@@ -1,0 +1,168 @@
+{
+  "source": "f8fa943310f877a8752c96dbe7a520b27d9ce32e",
+  "binary": "01658aed2b0877ba9d62a23e91e7a640658e6791e0a65ad7f8f37405d2e8d4db",
+  "bindings": 7083,
+  "fresh": 50,
+  "inherited": 67,
+  "counts": {
+    "Patchelf.CLI": {
+      "product": [
+        81,
+        26026,
+        23279
+      ],
+      "cli": [
+        2,
+        1778,
+        1604
+      ]
+    },
+    "Patchelf.Main": {
+      "product": [
+        105,
+        29436,
+        26390
+      ],
+      "cli": [
+        2,
+        1778,
+        1604
+      ]
+    }
+  },
+  "flaggedAndOpaque": {
+    "declared": {
+      "original": {
+        "type": 2147483714,
+        "flags": 64,
+        "info": 39,
+        "selected": ".dynsym",
+        "dynsym": 39
+      },
+      "source": "f123a3df69d8eed3badce12fd13ac16be699a720dd93a0eaa93360f05f1a9201",
+      "edits": {
+        "candidate": {
+          "status": 0,
+          "diagnostic": "",
+          "output": "222db82995b5dcc5f6b05d8e17ef489fd0711086114a98c34395c3fa5eb71bb0",
+          "observed": {
+            "type": 2147483714,
+            "flags": 64,
+            "info": 38,
+            "selected": ".dynsym",
+            "dynsym": 38
+          },
+          "requestedPath": true,
+          "differentBytesComparedToUpstream": [
+            [
+              11012076,
+              39,
+              38
+            ]
+          ],
+          "obsoleteReference": false,
+          "process": [
+            0,
+            "{\"trusted\":true,\"url\":\"dummy://\"}",
+            true
+          ]
+        },
+        "upstream": {
+          "status": 0,
+          "diagnostic": "",
+          "output": "47f7f7828261e7410170cc2a2453264918dc322767a74c658efa9e595494bc3e",
+          "observed": {
+            "type": 2147483714,
+            "flags": 64,
+            "info": 39,
+            "selected": ".shstrtab",
+            "dynsym": 38
+          },
+          "requestedPath": true
+        }
+      }
+    },
+    "opaque": {
+      "original": {
+        "type": 2147483714,
+        "flags": 0,
+        "info": 39,
+        "selected": null,
+        "dynsym": 39
+      },
+      "source": "07c4c5700602d57807bb221493649d3c85dfb1ce6817331a056d480399f74f12",
+      "edits": {
+        "candidate": {
+          "status": 0,
+          "diagnostic": "",
+          "output": "22c47262061794ffb71b9e43136f5fbe445f4d7e5b796ba350dbe86fa6431ba2",
+          "observed": {
+            "type": 2147483714,
+            "flags": 0,
+            "info": 39,
+            "selected": null,
+            "dynsym": 38
+          },
+          "requestedPath": true,
+          "differentBytesComparedToUpstream": [],
+          "obsoleteReference": false,
+          "process": [
+            0,
+            "{\"trusted\":true,\"url\":\"dummy://\"}",
+            true
+          ]
+        },
+        "upstream": {
+          "status": 0,
+          "diagnostic": "",
+          "output": "22c47262061794ffb71b9e43136f5fbe445f4d7e5b796ba350dbe86fa6431ba2",
+          "observed": {
+            "type": 2147483714,
+            "flags": 0,
+            "info": 39,
+            "selected": null,
+            "dynsym": 38
+          },
+          "requestedPath": true
+        }
+      }
+    }
+  },
+  "fiveAliasControls": {
+    "os-equal": {
+      "status": 0,
+      "sha": "9683fb4a45fe06606dfba7399c492ea54a64c05d6997bd2e77116f538f0d563c"
+    },
+    "os-conflict": {
+      "status": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "symbol-index": {
+      "status": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "prog-equal": {
+      "status": 0,
+      "sha": "af1bfaa4f33187da9d57fba199c979cb34b5331eb98fcff7e743d55dd4cfebc2"
+    },
+    "prog-conflict": {
+      "status": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    }
+  },
+  "fourModeFiles": {
+    "source-run": "bbd5b6b09438be7d2f49a77051c663d6f60d5b58e17d08c86be3b15a6fa17d85",
+    "source-force": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+    "split-order-source-run": "618dfa0376b00231b493646d71b66482c3cb1b6f6da00f0b11de7a466f37728f",
+    "split-order-source-force": "26361a3b7ab4f54f8fcb51e2f1ff16e4694f132833ed67f1731add047a74fbab"
+  },
+  "completeModeReport": "07dfd1e2258a610b64b9b5ad31b095ee80e7e24f132388030c9a8d59a1c943d0",
+  "modeGuests": {
+    "source": "71 99",
+    "correct": "35 99",
+    "wrong-versym": "88 99",
+    "split-order-source": "71 99",
+    "split-order-output": "35 99"
+  },
+  "cachedOriginals": "26d5b112bb4293af636f04c6c4173d3f28096d8056c4c787925372ff8aa69ba4"
+}
