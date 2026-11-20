@@ -569,11 +569,17 @@ def withVersionPath (input : ByteArray) (e : ElfFile)
 /-- The typed writer uses one elected pool. Corroborate its linked owner,
 and its runtime owner when present, before changing any reference into it. -/
 def requirePathPool (input : ByteArray) (e : ElfFile) : Except CliError Unit := do
-  unless (e.dynamicIdx.bind (e.sections[·]?)).any (fun dyn => e.dynstrIdx == some dyn.link.toNat) do
-    throw (Run.badPrecondition "replace path" "linked string-pool ownership differs")
-  unless e.phdrs.all (fun p => p.type != .PT_DYNAMIC ||
-      Patchelf.Elf.programReadRole input e p == .dynamic) do
-    throw (Run.badPrecondition "replace path" "runtime and section string-pool ownership differ")
+  let linked := (e.dynamicIdx.bind (e.sections[·]?)).any (fun dyn => e.dynstrIdx == some dyn.link.toNat)
+  if linked && e.phdrs.all (fun p => p.type != .PT_DYNAMIC ||
+      Patchelf.Elf.programReadRole input e p == .dynamic) then return ()
+  -- Diagnose the complete records available in a file-backed PT_DYNAMIC.
+  -- Its section may have a later terminator outside this program extent.
+  if e.phdrs.any (fun p => p.type == .PT_DYNAMIC && p.offset.val + p.filesz.val ≤ input.size &&
+      !((Patchelf.Elf.Decode.decodeDynamic input p.offset.val (p.filesz.val / Patchelf.Elf.Layout.dynEntrySize)).back?.any
+        (·.tag == .null))) then
+    throw (Run.badPrecondition "replace path" "unterminated runtime DYNAMIC")
+  unless linked do throw (Run.badPrecondition "replace path" "linked string-pool ownership differs")
+  throw (Run.badPrecondition "replace path" "runtime and section string-pool ownership differ")
 
 def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (path : ByteArray) :
     Except CliError RunResult := do
