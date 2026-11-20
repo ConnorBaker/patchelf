@@ -14,7 +14,7 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def layout(data):
+def layout(data, tag):
     phoff, shoff = struct.unpack_from('<QQ', data, 32)
     phent, phnum, shent, shnum, shstr = struct.unpack_from('<HHHHH', data, 54)
     programs = [struct.unpack_from('<IIQQQQQQ', data, phoff + i * phent) for i in range(phnum)]
@@ -23,18 +23,19 @@ def layout(data):
     byname = {data[strings + s[0]:].split(b'\0', 1)[0]: s for s in sections}
     dynamic, = [ph for ph in programs if ph[0] == 2]
     pos, = [p + 8 for p in range(dynamic[2], dynamic[2] + dynamic[5], 16)
-            if struct.unpack_from('<q', data, p)[0] == 23]
+            if struct.unpack_from('<q', data, p)[0] == tag]
     return pos, strings, byname
 
 
-def patch_address(file, target):
+def patch_address(file, tag, target):
     data = bytearray(file.read_bytes())
-    pos, _, _ = layout(bytes(data))
+    pos, _, _ = layout(bytes(data), tag)
     struct.pack_into('<Q', data, pos, target)
     file.write_bytes(data)
 
 
-def run(tool, source, library):
+def run(tool, source, library, role):
+    tag, section_name = {'plt': (23, b'.rela.plt'), 'main': (7, b'.rela.dyn')}[role]
     rows = []
     with tempfile.TemporaryDirectory(prefix='plt-election-') as tmp:
         directory = Path(tmp)
@@ -45,9 +46,9 @@ def run(tool, source, library):
             original = directory / 'source'
             shutil.copy2(source, original)
             data = original.read_bytes()
-            pos, strings, names = layout(data)
+            pos, strings, names = layout(data, tag)
             alt = struct.unpack_from('<Q', data, pos)[0]
-            sec = names[b'.rela.plt']
+            sec = names[section_name]
             assert sec[3] != alt
             if hide_section:
                 offset = strings + sec[0]
@@ -61,11 +62,11 @@ def run(tool, source, library):
             subprocess.run([tool, '--remove-rpath', '--output', removed, middle], check=True)
             for stage, file in [('source', original), ('set', middle), ('remove', removed)]:
                 initial = file.read_bytes()
-                before = struct.unpack_from('<Q', initial, layout(initial)[0])[0]
+                before = struct.unpack_from('<Q', initial, layout(initial, tag)[0])[0]
                 for intervention, address in [('as-written', before), ('source-selected', alt), ('section-selected', sec[3])]:
                     probe = directory / 'probe'
                     shutil.copy2(file, probe)
-                    patch_address(probe, address)
+                    patch_address(probe, tag, address)
                     codes = []
                     for now in (False, True):
                         env = {'LD_LIBRARY_PATH': os.fspath(libs)}
@@ -82,5 +83,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('tool', 'source', 'library'):
         parser.add_argument(name, type=Path)
+    parser.add_argument('--role', choices=('plt', 'main'), default='plt')
     args = parser.parse_args()
-    print(json.dumps(run(args.tool.resolve(), args.source.resolve(), args.library.resolve()), indent=2))
+    print(json.dumps(run(args.tool.resolve(), args.source.resolve(), args.library.resolve(), args.role), indent=2))
