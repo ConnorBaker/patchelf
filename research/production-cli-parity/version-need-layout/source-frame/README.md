@@ -1,0 +1,15 @@
+# Original version-need section bytes
+
+The production adapter at `7086083c` writes each typed header and auxiliary at its declared section-relative position. The proofs here use that writer, the native little-endian ELF decoders and the existing typed provider-name edit. They cover the `.gnu.version_r` section payload. The sibling public command regression covers CLI publication and native loading.
+
+* `NeedStable.decoded_identity` starts with an arbitrary original byte array and decoder fuel. Its sole premise requires every 16-byte header and auxiliary reached by the two actual decoders to fit. The adapter uses fuel `src.size / 16`. Writing those decoded entries returns the entire original byte array, including gaps, unvisited bytes and the section trailer. This includes overlapping unchanged records.
+* `NeedStable.rewrite_provider_bytes` composes the real `VerneedSection.rewriteVnFile` with `Adapter.writeVerneedInto`. The first original header resolves the requested old name in the supplied source string table and no later header resolves that name. The new index is an arbitrary UInt32. Each original window fits. The first auxiliary begins at offset 8 or later when present, and the next header begins at offset 8 or later when present. Subsequent relative offsets are nonnegative. These sufficient source conditions keep later record copies clear of the four edited bytes.
+* The resulting bytes are exactly `src.extract 0 4 ++ writeU32 newFile ++ src.extract 8 src.size`. The complete section length and every other byte are preserved. `NeedStable.provider_readback` decodes the new provider index from those bytes. Resolution of that index in the edited string table belongs to the calling transformation.
+
+The changed-provider proof covers a single matched first header. A later match, multiple matching headers, conflicting overlaps, changed record geometry and newly constructed typed chains are outside its scope. The conditional identity applies to every original decoder fuel, including zero and exhausted fuel.
+
+The four Lean files contain 268 physical lines. They add no production code. The identity uses 69 lines in `WireFrame` and 50 in `SourceIdentity`. The first-provider byte frame and the typed-name composition use 99 and 50 more. The files import the production adapter and the original typed replacement implementation.
+
+Run `./verify LEAN_SDK PRODUCT_LEAN_DIRECTORY` with the built production checkout. An optional third argument selects a coherent production olean directory. The script checks the adapter source digest, compiles each file with warnings treated as errors and replays each module through the kernel. The original run used Lean 4.29.1.
+
+The scoped `7086083c` run used Adapter.olean SHA-256 `10a2366be3b5817982806dc591e40e9960a728db68a81377dc8e89b231b8e654`. A second compilation and replay on the independent `dd6a856f` native build used Adapter.olean `038a08f7f587264c1a9792f1ef174e255126b28b70a000148482e1965b53afdd`. Both use the Adapter.lean source digest in the verifier and report only `propext`, `Classical.choice` and `Quot.sound` on the public endpoints. Their kernel replay logs agreed line for line.

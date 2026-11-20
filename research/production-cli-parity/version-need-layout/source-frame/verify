@@ -1,0 +1,19 @@
+#!/bin/sh
+# verify LEAN_SDK PRODUCT_LEAN_DIRECTORY [COHERENT_OLEAN_DIRECTORY]
+set -eu
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+sdk=$(realpath "$1")
+product=$(realpath "$2")
+objects=$(realpath "${3:-$product/.lake/build/lib/lean}")
+adapter="$product/Patchelf/Elf/Adapter.lean"
+test "$(sha256sum "$adapter" | cut -d' ' -f1)" = ed26624630b3fe687ed66949f54f801799f14fb3a8d316213d2cf8cbf3d184ed
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+export PATH="$sdk/bin:$PATH"
+export LEAN_PATH="$out:$objects:$product/.lake/packages/Cli/.lake/build/lib/lean"
+cd "$out"
+for mod in WireFrame SourceIdentity ProviderFrame ProviderEdit; do
+  cp "$here/$mod.lean" .
+  lean -j1 -DwarningAsError=true -o "$mod.olean" "$mod.lean"
+done
+leanchecker --verbose WireFrame SourceIdentity ProviderFrame ProviderEdit
