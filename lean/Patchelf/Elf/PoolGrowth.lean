@@ -165,14 +165,11 @@ def placedAddress (before after : ElfFile) (r : DynEntry) : DynEntry := Id.run d
   if old.addr == target.addr then return r
   return {r with value := (target.addr.val + (addr-old.addr.val)).toUInt64}
 
-/-- Realize an edit while its source section-to-segment associations are available. -/
-def encodeEditWith (pageSize? : Option Nat) (before edited : ElfFile) (source : Option ByteArray := none) : ByteArray :=
-  let placed := (PoolGrowth.extend? before edited).getD edited
-  let placed := (source.bind (coverDynamicGrowth? · before placed)).getD placed
-  let growth := lostMappings before placed
-  let input := syncDtStrszInFile placed
-  let prepare := fun shared => prepLayoutForEncodeWith pageSize? input growth
-    (fun target => syncDtAddrTagsInFile target (placedAddress before target)) shared
+/-- Choose a readable program table for an edit with a known section-growth mask. -/
+def encodeWithTable (pageSize? : Option Nat) (e : ElfFile) (growth : Option (Array Bool))
+    (sync : ElfFile → ElfFile := fun f => syncDtAddrTagsInFile f) : ByteArray :=
+  let input := syncDtStrszInFile e
+  let prepare := fun shared => prepLayoutForEncodeWith pageSize? input growth sync shared
   let compact := prepare false
   -- Retain a successful compact table and its permissions before considering
   -- additional physical padding to accommodate an image-base loader.
@@ -187,5 +184,12 @@ def encodeEditWith (pageSize? : Option Nat) (before edited : ElfFile) (source : 
       then return compact
     return prepare true
   encodeBody table
+
+/-- Realize a dynamic-string edit with the original section-to-segment associations. -/
+def encodeEditWith (pageSize? : Option Nat) (before edited : ElfFile) (source : Option ByteArray := none) : ByteArray :=
+  let placed := (PoolGrowth.extend? before edited).getD edited
+  let placed := (source.bind (coverDynamicGrowth? · before placed)).getD placed
+  encodeWithTable pageSize? placed (lostMappings before placed)
+    (fun target => syncDtAddrTagsInFile target (placedAddress before target))
 
 end Patchelf.Elf

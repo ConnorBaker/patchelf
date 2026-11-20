@@ -740,7 +740,7 @@ def interpreterBytes (opts : Options) (input : ByteArray) (e : ElfFile) (path : 
   let tv ← (Patchelf.Elf.Adapter.ofElfFile e).mapError fun err => Run.badPrecondition "setInterpreter" (reprStr err)
   let target := Patchelf.Elf.Adapter.applyInterp e (Patchelf.Elf.setInterpreterBytes tv path).interp
   let phdrs := Patchelf.Elf.updatePhdrsAfterMove target.phdrs none 0 0 target.interpIdx none target.sections
-  return Patchelf.Elf.encodeWith opts.pageSize {target with phdrs} (Patchelf.Elf.interpreterMove input e path)
+  return Patchelf.Elf.encodeWithTable opts.pageSize {target with phdrs} (Patchelf.Elf.interpreterMove input e path)
 
 def runSetInterpreter (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure do
