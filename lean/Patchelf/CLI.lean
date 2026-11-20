@@ -383,7 +383,7 @@ def pathProgramPayloads (src : ByteArray) (e : ElfFile) :
   return values
 
 open Patchelf.Elf in
-/-- A source NOTE-backed opaque reader needs its own retained file/VA carrier.
+/-- A source section-backed opaque reader needs its own retained file/VA carrier.
 This is a sufficient strip-compatibility policy, not an ELF validity rule. -/
 def pathOpaqueCarrier (sec : Section) (p : ProgramHeader) : Bool :=
   sec.type != Layout.ShType.SHT_NULL && sec.type != Layout.ShType.SHT_NOBITS &&
@@ -397,6 +397,8 @@ permissions and alignment, enlarging only its two extents inside an unchanged LO
 def pathOriginalTable (before after : ElfFile) : Bool := Id.run do
   let #[old] := before.phdrs.filter (·.type == Layout.PhType.PT_PHDR) | return false
   let n := after.phdrs.size*Layout.phdrSize
+  let oldSize := before.phdrs.size*Layout.phdrSize
+  if old.offset != before.header.phoff || old.filesz.val != oldSize || old.memsz.val != oldSize then return false
   let expected := {old with filesz := ⟨n⟩,memsz := ⟨n⟩}
   return after.header.phoff == before.header.phoff &&
     after.phdrs.filter (·.type == Layout.PhType.PT_PHDR) == #[expected] &&
@@ -414,7 +416,7 @@ def encodePathEditWith (opts : Options) (input : ByteArray) (before edited : Elf
   let parts := FileTrailer.split input before
   let holes := parts.holes.filter (FileTrailer.hasData input)
   let carriers := before.phdrs.filter fun p => pathOpaqueProgram p &&
-    before.sections.any (fun sec => sec.type == Layout.ShType.SHT_NOTE && pathOpaqueCarrier sec p)
+    before.sections.any (pathOpaqueCarrier · p)
   if holes.isEmpty && carriers.isEmpty then return ordinary
   let payloads ← match pathProgramPayloads input before with
     | .ok views => pure views
