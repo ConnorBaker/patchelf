@@ -89,6 +89,8 @@ structure RemovalAvailable (src : ByteArray) where
 
 theorem removalPlan_useful (a : RemovalAvailable src) : ∃ p, removalPlan src = .ok p := by
   obtain ⟨r,ss,reading,ws,assigned,licensed,copied⟩ := a
+  change DynamicRows.assignments src r.head.v.format ⟨r.head.dyn.file,r.rows.toArray⟩
+    (fun row => Except.ok (DynamicRows.retained row)) = .ok ws at assigned
   obtain ⟨_,ok⟩ := checkRemoved_ok (r := r) (e₁ := "path removal conflicts with an elected source read")
     (e₂ := "source copies do not license stable path removal") licensed copied
   simp [removalPlan,compactAt,marked_success reading,marked_success assigned,ok,
