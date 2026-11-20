@@ -1,0 +1,72 @@
+{
+  "parent_observer_commit": "2aa4df6",
+  "source_to_caller": {
+    "EmptyGNUUseful": {
+      "source_sha256": "916c991ac4275ca725697ef521b70779b4411d5a65b98427f651bc40e1c86b50",
+      "physical": 45,
+      "owned": 6
+    },
+    "OrdinaryEmptyGNUWatchMain": {
+      "source_sha256": "9782d600eb1c05b70f6f7fa6e23bd2494f7663bdbcb7a248131478b3cac3915f",
+      "physical": 42,
+      "owned": 14
+    }
+  },
+  "actual_lower": {
+    "roots": {
+      "OrdinaryEmptyGNUWatchMain": {
+        "modules": 279,
+        "physical": 25747,
+        "nonblank": 23641
+      }
+    },
+    "union": {
+      "modules": 279,
+      "physical": 25747,
+      "nonblank": 23641
+    },
+    "changed": 26,
+    "source_reverse": 137,
+    "inherited": 142,
+    "owned": 2205,
+    "actual_transitive_bindings": 19088,
+    "source_manifest_sha256": "a04cc5858bd033985281e1c73e84106dffab65f1827f37e827957f800ae8f609",
+    "parent": "package-version-sequence/verification.json",
+    "sdk": "b35cb10 Lean 4.36.0-rc2",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "independent_binding_audit": {
+    "selected": 279,
+    "sources_checked": 279,
+    "owner_records": 137,
+    "binding_checks": 19088,
+    "mismatches": [],
+    "actual_selected": 279,
+    "source_manifest_sha256": "a04cc5858bd033985281e1c73e84106dffab65f1827f37e827957f800ae8f609",
+    "bindings_sha256": "08633bfe93d2682ed1e2cb418d8edc01f47896b32dbde5e2c92a87e4acbbce05",
+    "grade": "two fresh leaves and original407 snapshot; owner137 source-reverse records and142 inherited source-identical; no cold279 claim",
+    "source_mismatches": [],
+    "inherited_independent_fixed420": {
+      "modules": 142,
+      "source_artifact_transitive_identical": true,
+      "mismatches": [],
+      "receipt_commit": "dace7a6"
+    }
+  },
+  "controls": {
+    "count": 6,
+    "source_public_positive": 4,
+    "adjacent_source_refusal": 2,
+    "native_exit": 22
+  },
+  "limits": [
+    "explicit JMPREL watch differs from historical adjacent watch",
+    "empty raw lookup is not successful legacy completeness validation",
+    "chain acquisition still overreads unused chain words",
+    "no whole ELF/loader adequacy or concision/retirement claim"
+  ]
+}

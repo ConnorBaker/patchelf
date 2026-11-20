@@ -33,4 +33,13 @@ theorem complete_useful (present : obs.gnu = some payload)
     have eq : p = payload := Option.some.inj (hp.symm.trans present)
     cases eq
     simp only [valid,↓reduceDIte]
+/-- Every source-empty bucket array is admitted, including either legacy status. -/
+theorem zero_buckets_useful (present : obs.gnu = some payload)
+    (clear : emptyBuckets (gnuTable obs.symbols.length payload) = true) :
+    ∃ out, observe obs selectedRoles = .ok out := by
+  by_cases valid : SymbolHash.SourceGNUValid (gnuTable obs.symbols.length payload) (names obs.symbols)
+  · obtain ⟨out,read,_⟩ := complete_useful (selectedRoles:=selectedRoles) present valid
+    exact ⟨out,read⟩
+  · obtain ⟨out,read,_⟩ := empty_useful (selectedRoles:=selectedRoles) present valid clear
+    exact ⟨out,read⟩
 end ElfDenotation.GNURoleQuery
