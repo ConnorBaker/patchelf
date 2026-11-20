@@ -13,7 +13,7 @@ def main (args : List String) : IO Unit := do
     let (pool,span)::_ ← IO.ofExcept (MappedPathSet.pools src source) | throw (IO.userError "pools")
     let i := path.value.toNat
     let some old := (StringTable.mk pool.pool).lookup i | throw (IO.userError "old")
-    let (_,spans) ← IO.ofExcept (MappedPathSet.versionResources src source)
+    let spans ← IO.ofExcept (MappedPathSet.versionResources src source)
     let raw := text.toUTF8
     let selected := exclusivePathAt? src e v path none (some raw)
     let slot := MappedPathSet.versionSlot src span i old raw
