@@ -1,0 +1,118 @@
+{
+  "parent_sha256": "d1b5aac1951b730e734cb3c2af49ce92f92880c9e590c8f3819f249e2d272eef",
+  "removed": [
+    "AdaptivePackagingMain",
+    "AdaptivePackagingRunpath",
+    "NormalPoolEager",
+    "NormalPoolFrames",
+    "NormalPoolVersions",
+    "NormalRunpathSequence",
+    "PackageVersionRunpath",
+    "PackagingRunpath",
+    "PlacedSequenceCore"
+  ],
+  "added": [
+    "AppendEager",
+    "PackagingAppend",
+    "PackagingAppendMain",
+    "PackagingAppendUseful"
+  ],
+  "old": {
+    "modules": 418,
+    "physical": 35014
+  },
+  "new": {
+    "modules": 413,
+    "physical": 34687
+  },
+  "new_leaves": {
+    "AppendEager": {
+      "source_sha256": "824509d8ed54fa4976a45826ee676f2cc71631c02a57afb6f19be41b009f854b",
+      "artifact_sha256": "5b4447a4adaf43dbde8e48bce4e77d065f9c931c5000b97e94c8bfe51202f30b",
+      "dependencies": [
+        "AppendedRoleGeometry",
+        "EagerPlanGeometry"
+      ],
+      "physical": 46,
+      "nonblank": 43,
+      "owned": 4,
+      "original_transitive_bindings": 363,
+      "cone_modules": 364,
+      "cone_physical": 31653
+    },
+    "PackagingAppend": {
+      "source_sha256": "3d72ae3b2bdd2805de4632fa68984f6fdcbda7d39d042023edfdcf15b3c6bf9b",
+      "artifact_sha256": "9ddcfa582d1b96514fe186c17b646d134a691c3e3cb32c483ab8964ab355a94c",
+      "dependencies": [
+        "AppendEager",
+        "EagerRehomeSequence",
+        "PackageVersionContraction",
+        "PlacedRemovalDetails"
+      ],
+      "physical": 131,
+      "nonblank": 122,
+      "owned": 72,
+      "original_transitive_bindings": 410,
+      "cone_modules": 411,
+      "cone_physical": 34619
+    },
+    "PackagingAppendUseful": {
+      "source_sha256": "eda42112555a8df30d36f88ccb3d39054fdb598c461d3bf9a0f43d130b8adfd0",
+      "artifact_sha256": "91b292ba5e0cd50625404b8024bf1c2c1db3aa85b5a4b30186b8077b3350e338",
+      "dependencies": [
+        "PackagingAppend"
+      ],
+      "physical": 53,
+      "nonblank": 48,
+      "owned": 33,
+      "original_transitive_bindings": 411,
+      "cone_modules": 412,
+      "cone_physical": 34672
+    },
+    "PackagingAppendMain": {
+      "source_sha256": "806a27a6f072b253ffc90889f145944e4bef9e4523a2932c6865be8933d3b275",
+      "artifact_sha256": "ee977e17f29f3a3bfe1c955398b2f8c507a7cedb7b87d0af433110200638eb24",
+      "dependencies": [
+        "PackagingAppendUseful"
+      ],
+      "physical": 15,
+      "nonblank": 14,
+      "owned": 5,
+      "original_transitive_bindings": 412,
+      "cone_modules": 413,
+      "cone_physical": 34687
+    }
+  },
+  "comparison_leaves": {
+    "TailAdmission": {
+      "source_sha256": "62f4497b725e647d08e241d75777a531ddd53649a91ff59cf7724b9e05f39e72",
+      "artifact_sha256": "beab2d11988373f01642781126bdc9e617a931b965a6086df3840877666d1d2f",
+      "owned_declarations": 3,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "AppendDomain": {
+      "source_sha256": "b88426f50f8afd0de0652a24f947879703a995fa8e7bd1fc25357519477321af",
+      "artifact_sha256": "ab56a82fe9480d1c45ced5e31ce293154caef69a0b97b2915805480e4be8b22c",
+      "owned_declarations": 5,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "SharedAdaptive": {
+      "source_sha256": "cc74558a63e7b53fd4a63231c7b41e20d776fb60157a19b72a66d8c7ff1fdf7e",
+      "artifact_sha256": "aac5f9712a0c1aadd09535a3d24f2093b5ebc75352e119268cc0544d1681ad83",
+      "owned_declarations": 60,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  }
+}
