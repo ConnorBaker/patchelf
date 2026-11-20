@@ -37,3 +37,24 @@ A malformed descriptor **after owner recognition** disables hints for this looku
 On the original single hidden note, both the host correction e2e4a323 and combined successor 3836c527 accepted all three edits. The loader selected B/alias (88) on a path change, A/mark (37) on a genuine NEEDED replacement, and B/mark (91) on both together. No exact hint hit remained in any of these worlds. The two binaries produced identical accepted outputs and diagnostics throughout the table. [Host correction](malformed-e2e4.json), [combined successor](malformed-combined.json).
 
 To replay, use the uncorrected candidate and pinned upstream with replay.py to generate the two-note fixture and result.json. Run malformed.py with --fixture pointing to that generated cache-worlds directory, --editor pointing to the corrected candidate and the same --loader and --libc as before. Supply a new scratch --out directory. The replay operates only on copies. It checks mapped ELF64LE notes with unique file-backed LOAD mappings, the elected two keys and the listed loader environments.
+
+## Native selection and a Nix package closure
+
+The page-backed cache correction selected provider B and returned 88, but the resulting Nix output still depended on A. The combined editor 1d99b899 performed a genuine RUNPATH change from A to B on each source. For each observation, a Nix derivation copied the resulting ELF or a controlled variant into its sole, regular output file. We queried the derivation's inputs, compared the built output byte-for-byte with the input, and queried both its direct references and its closure. We then loaded a copy of that exact store output under the proposed loader. Every row below called B's libalias.so, returned 88, and had no provider-cache hit. [Derivation](closure.nix), [measurement and assertions](closure.py), [store paths, SHA-256 and registered results](nix-closure.json).
+
+| ELF presented to the builder | Enrolled providers | Direct provider references |
+|---|---|---|
+| Page-selected cache removed, two old A strings in the file | A, B | A, B |
+| Same edited ELF, unchanged bytes | B only | B |
+| Change one hash digit in each of those two old strings | A, B | B |
+| Add an unrelated application trailer containing A's full path to the preceding control | A, B | A, B |
+| Instead add a trailer containing just A's 32-character store hash | A, B | A, B |
+| Alternate page layout with an additional unused named note | A, B | A, B |
+| Alternate layout, change only the two original-copy hash digits | A, B | A, B |
+| Alternate layout, also change the two hash digits in the unused named copy | A, B | B |
+
+In the first layout, the original-copy strings start at 0x20021 and 0x20080. The alternate layout also contains old strings at 0x26021 and 0x26080. The single-digit edits are experimental controls that identify which bytes influence the Nix observation. Changing an unrelated application's trailer can change its data even though the native library lookup is unaffected. A request to remove package A from an output closure therefore needs a build context and a statement of which bytes the transformation owns. An editor can eliminate references in obsolete storage it owns, report a remaining unowned reference, or decline a stronger requested closure guarantee. A file-wide hash replacement would also modify the unrelated trailer. [Recorded offsets and observations](nix-closure.json).
+
+The tested Nix build registers output references by scanning the file serialization for the hash parts of candidate store paths. The candidate set makes the byte-identical ELF control distinguishable. The stores A and B also occurred in exactly the listed output closures. [Output registration](https://github.com/ConnorBaker/nix/blob/602cd88e213913f64ce1183db959f55630db971d/src/libstore/build/derivation-builder-impl.cc#L224), [candidate paths and serialization](https://github.com/ConnorBaker/nix/blob/602cd88e213913f64ce1183db959f55630db971d/src/libstore/path-references.cc#L20-L56), [hash scanning](https://github.com/ConnorBaker/nix/blob/602cd88e213913f64ce1183db959f55630db971d/src/libstore/references.cc#L19-L55).
+
+For replay, supply closure.py with the earlier replay.py --world result directory, --fixture pointing to the [page fixture generator](../after-runpath-frontier/page-mapped-cache/page.py), --busybox pointing to a native statically linked BusyBox, --loader and --libc as above, the corrected --editor, and a scratch --out directory. Use a writable Nix daemon store on AArch64 Linux. The reference query covers these enrolled input store paths and the native observation covers this loader, fixture and environment. [Source and exact tool hashes](nix-closure.json).

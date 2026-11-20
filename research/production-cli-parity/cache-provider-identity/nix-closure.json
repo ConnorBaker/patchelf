@@ -1,0 +1,213 @@
+{
+  "nix": "nix-store (Nix) 2.36.0pre20261113_602cd88",
+  "editor": "8792d153ffa14dabe705bf63e637a6fbb5ea2d5ac6f4526f6b212f35ed773dd6",
+  "fixture": "a02f8cd731fb1b77f2dfb0f3e4e68e55d1441c9ae5f17d6a1d1ed0e2e7325ace",
+  "loader": "de9177a7935109a62b06b68eb678ec949a99065b59033f5a9f2515d3f34cfdd1",
+  "libc": "0b09df160294fbd511394f9fd98e97417e1543479bc1adcebbe66050718574cb",
+  "nix_expression": "b6072485f983c0d2524d951702c3f3c7ef4c98551a43bb807ee942b1d11af8ed",
+  "sources": {
+    "all-alias": {
+      "source": "580fcd8fa1390aae7e6940b0e39fbc38b9a17a1447cf5b0ffa74797c9013fcae",
+      "edited": "233992830fcd80b946fe2c88ad713aaedd385eebfafac43cecfb06fe9aebaec2"
+    },
+    "all-agree": {
+      "source": "7ff7464d462941a9f44d0ca7150f2b5ebf41a0277302781513c34344468ca149",
+      "edited": "dd5867165efdcc6965f24221963390d349cb0f450695cc667a2e88044ecd1c47"
+    }
+  },
+  "cases": [
+    {
+      "case": "all-alias",
+      "elf": "233992830fcd80b946fe2c88ad713aaedd385eebfafac43cecfb06fe9aebaec2",
+      "old_path_offsets": [
+        131105,
+        131200
+      ],
+      "derivation": "/nix/store/a22yp5w3bns0gvzmy8p2zspfrm2mqiyg-patchelf-reference-observer.drv",
+      "derivation_references": [
+        "/nix/store/75v7l3l3i9x1wsmfs812kcv05xhcvf8l-input.elf",
+        "/nix/store/7qchmvw60kyy1h712pn9ghfzsx2gcrpf-nix-tool",
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "output": "/nix/store/zpyx2ayxpgyggdbxvz8kfdjsf8ril2s2-patchelf-reference-observer",
+      "output_references": [
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "provider_closure": [
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "native_value": 88,
+      "native_provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so"
+    },
+    {
+      "case": "all-alias-alter-orphan-hashes",
+      "elf": "4d2ca4809600422b6d0a659f4cfb5d65f8bae1e636ab55f6c09b0ed4dafb3a86",
+      "old_path_offsets": [],
+      "derivation": "/nix/store/xh1g74fdymm9qlh0nfwdilh8znl61ck3-patchelf-reference-observer.drv",
+      "derivation_references": [
+        "/nix/store/7qchmvw60kyy1h712pn9ghfzsx2gcrpf-nix-tool",
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B",
+        "/nix/store/lrqima4336sdh2m6y9488y9gj4gydpmf-input.elf"
+      ],
+      "output": "/nix/store/dxnzk05ks7zj41zd9cj7l5c58lahzix7-patchelf-reference-observer",
+      "output_references": [
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "provider_closure": [
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "native_value": 88,
+      "native_provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so"
+    },
+    {
+      "case": "all-alias-same-file-omit-A-input",
+      "elf": "233992830fcd80b946fe2c88ad713aaedd385eebfafac43cecfb06fe9aebaec2",
+      "old_path_offsets": [
+        131105,
+        131200
+      ],
+      "derivation": "/nix/store/lqgs15d65aqph0c8cdqw4ir3znawwl6c-patchelf-reference-observer.drv",
+      "derivation_references": [
+        "/nix/store/75v7l3l3i9x1wsmfs812kcv05xhcvf8l-input.elf",
+        "/nix/store/7qchmvw60kyy1h712pn9ghfzsx2gcrpf-nix-tool",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "output": "/nix/store/a485rcjqsa9ash8bng4cwcdf1nx6hzfw-patchelf-reference-observer",
+      "output_references": [
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "provider_closure": [
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "native_value": 88,
+      "native_provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so"
+    },
+    {
+      "case": "unrelated-application-trailer-with-A",
+      "elf": "17894d1f7a11eef58835e40b9f8c2c5c908515d36514fba32992cf2d9187b286",
+      "old_path_offsets": [
+        198370
+      ],
+      "derivation": "/nix/store/sz0991z9mc5gwyxxwckawngbga030bvb-patchelf-reference-observer.drv",
+      "derivation_references": [
+        "/nix/store/7qchmvw60kyy1h712pn9ghfzsx2gcrpf-nix-tool",
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B",
+        "/nix/store/zcbc5wy5wyqzzikyr1npfmp79821r8d7-input.elf"
+      ],
+      "output": "/nix/store/yi5knan5vnd89fk9gllarfw41wc7gvir-patchelf-reference-observer",
+      "output_references": [
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "provider_closure": [
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "native_value": 88,
+      "native_provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so"
+    },
+    {
+      "case": "unrelated-application-trailer-bare-hash",
+      "elf": "1674d6ecde82b3fbed3d60eb472a69bb009de10f79abf6f05a4bb374c032f94a",
+      "old_path_offsets": [],
+      "derivation": "/nix/store/8s3nk3wz7dmlclx6f4119vx609xzya7g-patchelf-reference-observer.drv",
+      "derivation_references": [
+        "/nix/store/7qchmvw60kyy1h712pn9ghfzsx2gcrpf-nix-tool",
+        "/nix/store/cq4q882pcr5hgc4s9w8x0gbzf54h86mq-input.elf",
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "output": "/nix/store/hbhyl1a18yiyyhnniy4scyfd6cvln4h6-patchelf-reference-observer",
+      "output_references": [
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "provider_closure": [
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "native_value": 88,
+      "native_provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so"
+    },
+    {
+      "case": "all-agree",
+      "elf": "dd5867165efdcc6965f24221963390d349cb0f450695cc667a2e88044ecd1c47",
+      "old_path_offsets": [
+        131105,
+        131200,
+        155681,
+        155776
+      ],
+      "derivation": "/nix/store/mbpm2as3q5p5b59ggd0valms5bgk2fbi-patchelf-reference-observer.drv",
+      "derivation_references": [
+        "/nix/store/7f2ghzz3fzh7lp47w6xin1nvfr0cyh7g-input.elf",
+        "/nix/store/7qchmvw60kyy1h712pn9ghfzsx2gcrpf-nix-tool",
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "output": "/nix/store/rx1c5xh7n8xfl9jfab062i8zr8kw5aak-patchelf-reference-observer",
+      "output_references": [
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "provider_closure": [
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "native_value": 88,
+      "native_provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so"
+    },
+    {
+      "case": "all-agree-alter-orphan-hashes",
+      "elf": "40fdf455819783768d7b7aa8c6086aa5133de427c7c8cb3233017f932fce864a",
+      "old_path_offsets": [
+        155681,
+        155776
+      ],
+      "derivation": "/nix/store/n35jslgb8xd4gkwn2fwlg7ssxwx52b32-patchelf-reference-observer.drv",
+      "derivation_references": [
+        "/nix/store/1ac5fpqviswr43rmj6w26avc63f0xsxx-input.elf",
+        "/nix/store/7qchmvw60kyy1h712pn9ghfzsx2gcrpf-nix-tool",
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "output": "/nix/store/ljj3vngf255h1z933jsl5k3yfzywf1sa-patchelf-reference-observer",
+      "output_references": [
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "provider_closure": [
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "native_value": 88,
+      "native_provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so"
+    },
+    {
+      "case": "all-agree-alter-both-copies",
+      "elf": "aa34a781536c2da49fc4e98cebccf59498f937a1f11e1c63f7b64894d3a955ea",
+      "old_path_offsets": [],
+      "derivation": "/nix/store/38694bidndv3kf6qhc0bvb8yh6k9z62k-patchelf-reference-observer.drv",
+      "derivation_references": [
+        "/nix/store/7qchmvw60kyy1h712pn9ghfzsx2gcrpf-nix-tool",
+        "/nix/store/90a4kikx2w704m4qh2a9vfm8apbgb71f-input.elf",
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "output": "/nix/store/9wa57m5jnws9f3h0f0k2fzqg6p0kk453-patchelf-reference-observer",
+      "output_references": [
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "provider_closure": [
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "native_value": 88,
+      "native_provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so"
+    }
+  ]
+}
