@@ -1147,19 +1147,8 @@ def addrTagTarget (e : ElfFile) (tag : DynTag) : Option Nat :=
       let [target] := e.sections.toList.filter (fun sec => sec.type == ty && sec.flags &&& ElfFile.SHF_ALLOC != 0)
         | none
       return target.addr.val
-  -- A PLT relocation table is elected by PT_DYNAMIC. Its name, section
-  -- type and even existence as a section are independent of this pointer.
-  | DynTag.rel =>
-      match findSectionByName e ".rel.dyn" with
-      | some i => sectionAddr? e (some i)
-      | none =>
-        match findSectionByName e ".rel.got" with
-        | some i => sectionAddr? e (some i)
-        | none   => none
-  | DynTag.rela =>
-      match findSectionByName e ".rela.dyn" with
-      | some i => sectionAddr? e (some i)
-      | none   => none
+  -- Runtime relocation pointers require their source bindings. An address
+  -- in the output section table alone does not establish those bindings.
   | _ => none
 
 /-- Rewrite a single dynamic entry's `value` if its tag is an address tag
