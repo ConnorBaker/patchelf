@@ -1,6 +1,7 @@
 module
 
 public import Patchelf.Elf.StoredNeeded
+public import Std.Data.HashMap.Basic
 
 @[expose] public section
 namespace Patchelf.Elf.MappedVersym
@@ -26,6 +27,55 @@ def demandedCount (f : Format) (t : RelocationTable) : Nat := Id.run do
     count := max count ((f.read t.records (i*stride+4) 4 >>> 8)+1)
   return count
 
+/-- Earlier GNU buckets either stop before the largest bucket's first symbol or
+    reach it and share its terminator. Buckets of zero consult no chain. -/
+def gnuExportCount (f : Format) (read : Nat → Nat → Except String ByteArray)
+    (addr limit : Nat) : Except String Nat := do
+  let header ← read addr 16
+  let buckets := f.read header 0 4
+  let first := f.read header 4 4
+  let blooms := f.read header 8 4
+  if buckets == 0 then return 0
+  need (blooms > 0 && (blooms &&& (blooms-1)) == 0) "invalid GNU hash bloom extent"
+  let bloom ← read (addr+16) (4*blooms)
+  if bloom.data.all (· == 0) then return 0
+  let start := addr+16+4*blooms
+  let heads ← read start (4*buckets)
+  let mut last := 0
+  for i in [:buckets] do
+    let head := f.read heads (4*i) 4
+    need (head == 0 || (first ≤ head && head < limit)) "invalid GNU hash bucket ordinal"
+    last := max last head
+  if last == 0 then return 0
+  let chains := start+4*buckets
+  for i in [last:limit] do
+    let word ← read (chains+4*(i-first)) 4
+    if (f.read word 0 4).testBit 0 then return i+1
+  throw "unterminated mapped GNU hash chain"
+
+/-- SysV chains carry absolute symbol ordinals. A previous bucket's completed
+    path can be reused; revisiting a cell in the current path is a cycle.
+    The declared nchain does not bound the loader's linked traversal. -/
+def sysvExportCount (f : Format) (read : Nat → Nat → Except String ByteArray)
+    (addr buckets limit : Nat) : Except String Nat := do
+  let heads ← read (addr+8) (4*buckets)
+  let chains := addr+8+4*buckets
+  let mut visited : Std.HashMap Nat Nat := {}
+  let mut count := 0
+  for i in [:buckets] do
+    let mut symbol := f.read heads (4*i) 4
+    for _ in [:limit+1] do
+      if symbol == 0 then break
+      need (symbol < limit) "invalid SysV hash chain ordinal"
+      if let some prior := visited[symbol]? then
+        need (prior != i) "cyclic mapped SysV hash chain"
+        break
+      visited := visited.insert symbol i
+      count := max count (symbol+1)
+      let word ← read (chains+4*symbol) 4
+      symbol := f.read word 0 4
+  return count
+
 def atRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) :
     Except String (Option Table) := do
   let (dyn,rows) ← v.mappedDynamic bs layers origin
@@ -44,11 +94,17 @@ def atRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) 
   let demands ← v.observeRelocationRows bs (some layers) rows fun fmt _ t _ => demandedCount fmt t
   let mut count := demands.foldl max 0
   let associated := v.sections.zipIdx.filter fun (s,_) => s.kind == 11 && s.addr == syms
+  let limit := bs.size / stride
+  let gnu := rows.any (·.1 == 0x6ffffef5)
   if rows.any (·.1 == 4) then
-    let header ← read (← select 4) 8
+    let addr ← select 4
+    let header ← read addr 8
     count := max count (f.read header 4 4)
+    unless gnu do
+      count := max count (← sysvExportCount f read addr (f.read header 0 4) limit)
   else
-    need (!associated.isEmpty) "no declared symbol count for VERSYM"
+    need (gnu || !associated.isEmpty) "no declared symbol count for VERSYM"
+  if gnu then count := max count (← gnuExportCount f read (← select 0x6ffffef5) limit)
   for (sym,si) in associated do
     need (sym.file.within bs.size && sym.file.len%stride == 0 &&
       f.field bs f.sectionTable (v.shBase si) .entrySize == stride) "invalid declared symbol extent"
