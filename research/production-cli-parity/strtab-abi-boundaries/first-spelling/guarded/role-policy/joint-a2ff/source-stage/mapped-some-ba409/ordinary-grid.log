@@ -1,0 +1,162 @@
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/absent false #[47] original=yes chosen=Except.ok (true, some #[#[(29, some { data := #[47] })]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/absent false #[255] original=yes chosen=Except.ok (true, some #[#[(29, some { data := #[255] })]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/absent false #[64] original=yes chosen=Except.ok (true, some #[#[(29, some { data := #[64] })]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/absent false #[0] original=empty or NUL spelling chosen=Except.error "no reusable linked spelling"
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/absent false #[] original=empty or NUL spelling chosen=Except.ok (false, some #[#[]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/absent false #[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] original=relocated pool chosen=Except.ok (true,
+ some #[#[(29, some { data := #[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] })]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/absent true #[47] original=yes chosen=Except.ok (true, some #[#[(15, some { data := #[47] })]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/absent true #[255] original=yes chosen=Except.ok (true, some #[#[(15, some { data := #[255] })]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/absent true #[64] original=yes chosen=Except.ok (true, some #[#[(15, some { data := #[64] })]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/absent true #[0] original=empty or NUL spelling chosen=Except.error "no reusable linked spelling"
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/absent true #[] original=empty or NUL spelling chosen=Except.ok (false, some #[#[]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/absent true #[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] original=relocated pool chosen=Except.ok (true,
+ some #[#[(15, some { data := #[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] })]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/present false #[47] original=source meaning chosen=Except.ok (true, some #[#[(29, some { data := #[47] })]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/present false #[255] original=source meaning chosen=Except.ok (true, some #[#[(29, some { data := #[255] })]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/present false #[64] original=source meaning chosen=Except.ok (true, some #[#[(29, some { data := #[64] })]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/present false #[0] original=empty or NUL spelling chosen=Except.error "no single runtime file origin"
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/present false #[] original=empty or NUL spelling chosen=Except.ok (false, some #[#[]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/present false #[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] original=source meaning chosen=Except.ok (true,
+ some #[#[(29, some { data := #[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] })]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/present true #[47] original=source meaning chosen=Except.ok (true, some #[#[(15, some { data := #[47] })]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/present true #[255] original=source meaning chosen=Except.ok (true, some #[#[(15, some { data := #[255] })]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/present true #[64] original=source meaning chosen=Except.ok (true, some #[#[(15, some { data := #[64] })]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/present true #[0] original=empty or NUL spelling chosen=Except.error "no single runtime file origin"
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/present true #[] original=empty or NUL spelling chosen=Except.ok (false, some #[#[]])
+/tmp/patchelf-first-policies-aMeGaSpz/joint/section/present true #[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] original=source meaning chosen=Except.ok (true,
+ some #[#[(15, some { data := #[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] })]])
+../tiny.so false #[47] original=source DYNAMIC shape chosen=Except.ok (true, some #[#[(29, some { data := #[47] })]])
+../tiny.so false #[255] original=source DYNAMIC shape chosen=Except.ok (true, some #[#[(29, some { data := #[255] })]])
+../tiny.so false #[64] original=source DYNAMIC shape chosen=Except.ok (true, some #[#[(29, some { data := #[64] })]])
+../tiny.so false #[0] original=source DYNAMIC shape chosen=Except.error "requested path absent from an elected pool"
+../tiny.so false #[] original=source DYNAMIC shape chosen=Except.ok (true, some #[#[(29, some { data := #[] })]])
+../tiny.so false #[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] original=source DYNAMIC shape chosen=Except.ok (true,
+ some #[#[(29, some { data := #[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] })]])
+../tiny.so true #[47] original=source DYNAMIC shape chosen=Except.ok (true, some #[#[(15, some { data := #[47] })]])
+../tiny.so true #[255] original=source DYNAMIC shape chosen=Except.ok (true, some #[#[(15, some { data := #[255] })]])
+../tiny.so true #[64] original=source DYNAMIC shape chosen=Except.ok (true, some #[#[(15, some { data := #[64] })]])
+../tiny.so true #[0] original=source DYNAMIC shape chosen=Except.error "requested path absent from an elected pool"
+../tiny.so true #[] original=source DYNAMIC shape chosen=Except.ok (true, some #[#[(15, some { data := #[] })]])
+../tiny.so true #[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] original=source DYNAMIC shape chosen=Except.ok (true,
+ some #[#[(15, some { data := #[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] })]])
+/usr/bin/apt false #[47] original=source DYNAMIC shape chosen=Except.ok (true,
+ some #[#[(1,
+      some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 114, 105, 118, 97, 116, 101, 46, 115, 111, 46, 48, 46,
+                  48] }),
+     (1, some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 107, 103, 46, 115, 111, 46, 54, 46, 48] }),
+     (1, some { data := #[108, 105, 98, 115, 116, 100, 99, 43, 43, 46, 115, 111, 46, 54] }),
+     (1, some { data := #[108, 105, 98, 103, 99, 99, 95, 115, 46, 115, 111, 46, 49] }),
+     (1, some { data := #[108, 105, 98, 99, 46, 115, 111, 46, 54] }),
+     (1,
+      some { data := #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46,
+                  49] }),
+     (29, some { data := #[47] })]])
+/usr/bin/apt false #[255] original=source DYNAMIC shape chosen=Except.ok (true,
+ some #[#[(1,
+      some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 114, 105, 118, 97, 116, 101, 46, 115, 111, 46, 48, 46,
+                  48] }),
+     (1, some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 107, 103, 46, 115, 111, 46, 54, 46, 48] }),
+     (1, some { data := #[108, 105, 98, 115, 116, 100, 99, 43, 43, 46, 115, 111, 46, 54] }),
+     (1, some { data := #[108, 105, 98, 103, 99, 99, 95, 115, 46, 115, 111, 46, 49] }),
+     (1, some { data := #[108, 105, 98, 99, 46, 115, 111, 46, 54] }),
+     (1,
+      some { data := #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46,
+                  49] }),
+     (29, some { data := #[255] })]])
+/usr/bin/apt false #[64] original=source DYNAMIC shape chosen=Except.ok (true,
+ some #[#[(1,
+      some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 114, 105, 118, 97, 116, 101, 46, 115, 111, 46, 48, 46,
+                  48] }),
+     (1, some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 107, 103, 46, 115, 111, 46, 54, 46, 48] }),
+     (1, some { data := #[108, 105, 98, 115, 116, 100, 99, 43, 43, 46, 115, 111, 46, 54] }),
+     (1, some { data := #[108, 105, 98, 103, 99, 99, 95, 115, 46, 115, 111, 46, 49] }),
+     (1, some { data := #[108, 105, 98, 99, 46, 115, 111, 46, 54] }),
+     (1,
+      some { data := #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46,
+                  49] }),
+     (29, some { data := #[64] })]])
+/usr/bin/apt false #[0] original=source DYNAMIC shape chosen=Except.error "short spelling requires bounded supported non-version consumers"
+/usr/bin/apt false #[] original=source DYNAMIC shape chosen=Except.ok (false,
+ some #[#[(1,
+      some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 114, 105, 118, 97, 116, 101, 46, 115, 111, 46, 48, 46,
+                  48] }),
+     (1, some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 107, 103, 46, 115, 111, 46, 54, 46, 48] }),
+     (1, some { data := #[108, 105, 98, 115, 116, 100, 99, 43, 43, 46, 115, 111, 46, 54] }),
+     (1, some { data := #[108, 105, 98, 103, 99, 99, 95, 115, 46, 115, 111, 46, 49] }),
+     (1, some { data := #[108, 105, 98, 99, 46, 115, 111, 46, 54] }),
+     (1,
+      some { data := #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46,
+                  49] })]])
+/usr/bin/apt false #[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] original=source DYNAMIC shape chosen=Except.ok (true,
+ some #[#[(1,
+      some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 114, 105, 118, 97, 116, 101, 46, 115, 111, 46, 48, 46,
+                  48] }),
+     (1, some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 107, 103, 46, 115, 111, 46, 54, 46, 48] }),
+     (1, some { data := #[108, 105, 98, 115, 116, 100, 99, 43, 43, 46, 115, 111, 46, 54] }),
+     (1, some { data := #[108, 105, 98, 103, 99, 99, 95, 115, 46, 115, 111, 46, 49] }),
+     (1, some { data := #[108, 105, 98, 99, 46, 115, 111, 46, 54] }),
+     (1,
+      some { data := #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46,
+                  49] }),
+     (29, some { data := #[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] })]])
+/usr/bin/apt true #[47] original=source DYNAMIC shape chosen=Except.ok (true,
+ some #[#[(1,
+      some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 114, 105, 118, 97, 116, 101, 46, 115, 111, 46, 48, 46,
+                  48] }),
+     (1, some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 107, 103, 46, 115, 111, 46, 54, 46, 48] }),
+     (1, some { data := #[108, 105, 98, 115, 116, 100, 99, 43, 43, 46, 115, 111, 46, 54] }),
+     (1, some { data := #[108, 105, 98, 103, 99, 99, 95, 115, 46, 115, 111, 46, 49] }),
+     (1, some { data := #[108, 105, 98, 99, 46, 115, 111, 46, 54] }),
+     (1,
+      some { data := #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46,
+                  49] }),
+     (15, some { data := #[47] })]])
+/usr/bin/apt true #[255] original=source DYNAMIC shape chosen=Except.ok (true,
+ some #[#[(1,
+      some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 114, 105, 118, 97, 116, 101, 46, 115, 111, 46, 48, 46,
+                  48] }),
+     (1, some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 107, 103, 46, 115, 111, 46, 54, 46, 48] }),
+     (1, some { data := #[108, 105, 98, 115, 116, 100, 99, 43, 43, 46, 115, 111, 46, 54] }),
+     (1, some { data := #[108, 105, 98, 103, 99, 99, 95, 115, 46, 115, 111, 46, 49] }),
+     (1, some { data := #[108, 105, 98, 99, 46, 115, 111, 46, 54] }),
+     (1,
+      some { data := #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46,
+                  49] }),
+     (15, some { data := #[255] })]])
+/usr/bin/apt true #[64] original=source DYNAMIC shape chosen=Except.ok (true,
+ some #[#[(1,
+      some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 114, 105, 118, 97, 116, 101, 46, 115, 111, 46, 48, 46,
+                  48] }),
+     (1, some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 107, 103, 46, 115, 111, 46, 54, 46, 48] }),
+     (1, some { data := #[108, 105, 98, 115, 116, 100, 99, 43, 43, 46, 115, 111, 46, 54] }),
+     (1, some { data := #[108, 105, 98, 103, 99, 99, 95, 115, 46, 115, 111, 46, 49] }),
+     (1, some { data := #[108, 105, 98, 99, 46, 115, 111, 46, 54] }),
+     (1,
+      some { data := #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46,
+                  49] }),
+     (15, some { data := #[64] })]])
+/usr/bin/apt true #[0] original=source DYNAMIC shape chosen=Except.error "short spelling requires bounded supported non-version consumers"
+/usr/bin/apt true #[] original=source DYNAMIC shape chosen=Except.ok (false,
+ some #[#[(1,
+      some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 114, 105, 118, 97, 116, 101, 46, 115, 111, 46, 48, 46,
+                  48] }),
+     (1, some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 107, 103, 46, 115, 111, 46, 54, 46, 48] }),
+     (1, some { data := #[108, 105, 98, 115, 116, 100, 99, 43, 43, 46, 115, 111, 46, 54] }),
+     (1, some { data := #[108, 105, 98, 103, 99, 99, 95, 115, 46, 115, 111, 46, 49] }),
+     (1, some { data := #[108, 105, 98, 99, 46, 115, 111, 46, 54] }),
+     (1,
+      some { data := #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46,
+                  49] })]])
+/usr/bin/apt true #[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] original=source DYNAMIC shape chosen=Except.ok (true,
+ some #[#[(1,
+      some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 114, 105, 118, 97, 116, 101, 46, 115, 111, 46, 48, 46,
+                  48] }),
+     (1, some { data := #[108, 105, 98, 97, 112, 116, 45, 112, 107, 103, 46, 115, 111, 46, 54, 46, 48] }),
+     (1, some { data := #[108, 105, 98, 115, 116, 100, 99, 43, 43, 46, 115, 111, 46, 54] }),
+     (1, some { data := #[108, 105, 98, 103, 99, 99, 95, 115, 46, 115, 111, 46, 49] }),
+     (1, some { data := #[108, 105, 98, 99, 46, 115, 111, 46, 54] }),
+     (1,
+      some { data := #[108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46,
+                  49] }),
+     (15, some { data := #[120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120] })]])
