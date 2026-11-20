@@ -15,3 +15,5 @@ For a replay, use the pinned Git source history, the built f676 product and the 
 ```sh
 python3 verification/replay.py --sdk "$SDK" --product "$PRODUCT/lean" --out "$NEW_DIRECTORY"
 ```
+
+The two previously qualified pre-cached installed Nix files also passed the revised qualifier with the same raw requests. Their complete stationary fitting outputs matched f8 exactly, including the retained cache reference. The pure qualification and ordinary cache-erasing publication remain separate observations. [Input, request and output hashes](verification/cached-regression.json)
