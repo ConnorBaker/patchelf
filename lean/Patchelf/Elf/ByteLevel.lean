@@ -263,70 +263,45 @@ theorem writeU64_readU64_extract (bs : ByteArray) (off : Nat)
               rw [this]
               exact readU64_byte_7 bs off h0 h1 h2 h3 h4 h5 h6 h7
 
-/-! ## Forward primitive roundtrips: `readU{N} (writeU{N} v) 0 = v`.
+/-! ## Forward primitive roundtrips
 
-    These close the OTHER direction of the byte codec: writing a value
-    and immediately reading it back recovers the value.  The reverse
-    direction (`writeU{N} ∘ readU{N} = extract`) is above; the forward
-    direction is what `DecodeRoundtripWitness` (in `ByteRoundtrip.lean`)
-    needs to discharge per-struct.
+The generated writer law identifies the byte at each literal read offset.
+Extensionality reduces reassembly to an arbitrary source bit; the mask and
+shift equations determine which byte carries that bit. -/
 
-    Each proof follows the same template:
-      1. Unfold `readU{N}` (and its sub-readers for N≥32).
-      2. Take all `dif_pos` branches via in-bounds proofs from
-         `writeU{N}_size`.
-      3. Reduce each `(writeU{N} v)[k]` index by `rfl` (the writer
-         outputs a literal-shaped ByteArray, so direct getElem reduces).
-      4. Close the bitvector identity by `bv_decide`. -/
+private theorem byteMaskBit (w i : Nat) : (BitVec.ofNat w 255).getLsbD i =
+    (decide (i < w) && decide (i < 8)) := by
+  rw [BitVec.getLsbD_ofNat, show 255 = 2 ^ 8 - 1 by decide, Nat.testBit_two_pow_sub_one]
+
+local macro "reassemble_bits" toBits:Lean.Parser.Tactic.simpLemma : tactic => `(tactic|
+  (simp only [$toBits, int_toBitVec]
+   apply BitVec.eq_of_getLsbD_eq_iff.mpr
+   intro i hi
+   simp only [BitVec.getLsbD_or, BitVec.getLsbD_and, BitVec.getLsbD_setWidth,
+     BitVec.shiftLeft_eq', BitVec.ushiftRight_eq', BitVec.getLsbD_shiftLeft,
+     BitVec.getLsbD_ushiftRight, byteMaskBit]
+   simp (disch := omega) [hi, decide_eq_true]
+   grind))
 
 theorem readU8_writeU8 (v : UInt8) : readU8 (writeU8 v) 0 = v := rfl
 
 theorem readU16_writeU16 (v : UInt16) : readU16 (writeU16 v) 0 = v := by
-  unfold readU16 readU8
-  have h0 : (0 : Nat)     < (writeU16 v).size := by simp
-  have h1 : (0 + 1 : Nat) < (writeU16 v).size := by simp
-  rw [dif_pos h0, dif_pos h1]
-  have e0 : (writeU16 v)[0]'h0     = (v &&& 0xff).toUInt8        := rfl
-  have e1 : (writeU16 v)[0 + 1]'h1 = ((v >>> 8) &&& 0xff).toUInt8 := rfl
-  rw [e0, e1]
-  bv_decide
+  have byte (i : Nat) (hi : i < 2) :=
+    (readU8_eq_getElem (writeU16 v) i hi).trans (writeU16_getElem v ⟨i, hi⟩)
+  simp (disch := decide) only [readU16, byte]
+  reassemble_bits UInt16.eq_iff_toBitVec_eq
 
 theorem readU32_writeU32 (v : UInt32) : readU32 (writeU32 v) 0 = v := by
-  unfold readU32 readU8
-  have h0 : (0 : Nat)     < (writeU32 v).size := by simp
-  have h1 : (0 + 1 : Nat) < (writeU32 v).size := by simp
-  have h2 : (0 + 2 : Nat) < (writeU32 v).size := by simp
-  have h3 : (0 + 3 : Nat) < (writeU32 v).size := by simp
-  rw [dif_pos h0, dif_pos h1, dif_pos h2, dif_pos h3]
-  have e0 : (writeU32 v)[0]'h0     = (v &&& 0xff).toUInt8         := rfl
-  have e1 : (writeU32 v)[0 + 1]'h1 = ((v >>> 8) &&& 0xff).toUInt8  := rfl
-  have e2 : (writeU32 v)[0 + 2]'h2 = ((v >>> 16) &&& 0xff).toUInt8 := rfl
-  have e3 : (writeU32 v)[0 + 3]'h3 = ((v >>> 24) &&& 0xff).toUInt8 := rfl
-  rw [e0, e1, e2, e3]
-  bv_decide
+  have byte (i : Nat) (hi : i < 4) :=
+    (readU8_eq_getElem (writeU32 v) i hi).trans (writeU32_getElem v ⟨i, hi⟩)
+  simp (disch := decide) only [readU32, byte]
+  reassemble_bits UInt32.eq_iff_toBitVec_eq
 
 theorem readU64_writeU64 (v : UInt64) : readU64 (writeU64 v) 0 = v := by
-  unfold readU64 readU32 readU8
-  have h0 : (0 : Nat)         < (writeU64 v).size := by simp
-  have h1 : (0 + 1 : Nat)     < (writeU64 v).size := by simp
-  have h2 : (0 + 2 : Nat)     < (writeU64 v).size := by simp
-  have h3 : (0 + 3 : Nat)     < (writeU64 v).size := by simp
-  have h4 : (0 + 4 : Nat)     < (writeU64 v).size := by simp
-  have h5 : (0 + 4 + 1 : Nat) < (writeU64 v).size := by simp
-  have h6 : (0 + 4 + 2 : Nat) < (writeU64 v).size := by simp
-  have h7 : (0 + 4 + 3 : Nat) < (writeU64 v).size := by simp
-  rw [dif_pos h0, dif_pos h1, dif_pos h2, dif_pos h3,
-      dif_pos h4, dif_pos h5, dif_pos h6, dif_pos h7]
-  have e0 : (writeU64 v)[0]'h0         = (v &&& 0xff).toUInt8         := rfl
-  have e1 : (writeU64 v)[0 + 1]'h1     = ((v >>> 8)  &&& 0xff).toUInt8 := rfl
-  have e2 : (writeU64 v)[0 + 2]'h2     = ((v >>> 16) &&& 0xff).toUInt8 := rfl
-  have e3 : (writeU64 v)[0 + 3]'h3     = ((v >>> 24) &&& 0xff).toUInt8 := rfl
-  have e4 : (writeU64 v)[0 + 4]'h4     = ((v >>> 32) &&& 0xff).toUInt8 := rfl
-  have e5 : (writeU64 v)[0 + 4 + 1]'h5 = ((v >>> 40) &&& 0xff).toUInt8 := rfl
-  have e6 : (writeU64 v)[0 + 4 + 2]'h6 = ((v >>> 48) &&& 0xff).toUInt8 := rfl
-  have e7 : (writeU64 v)[0 + 4 + 3]'h7 = ((v >>> 56) &&& 0xff).toUInt8 := rfl
-  rw [e0, e1, e2, e3, e4, e5, e6, e7]
-  bv_decide
+  have byte (i : Nat) (hi : i < 8) :=
+    (readU8_eq_getElem (writeU64 v) i hi).trans (writeU64_getElem v ⟨i, hi⟩)
+  simp (disch := decide) only [readU64, readU32, byte]
+  reassemble_bits UInt64.eq_iff_toBitVec_eq
 
 /-! ## Thin aliases (`_decodeU{N}_extract`).  Kept for caller-
     compatibility; trivial renames. -/
