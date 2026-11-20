@@ -149,7 +149,9 @@ def Request.check (r : Request) (out : ByteArray) := checkObservation r.hasRunti
 def retainForeignOperands (src dst : ByteArray) : Except String Unit := do
   if src == dst then return
   let v ← ClassView.view src
-  if v.linuxI386 src then ClassView.retainRuntimeRelocations src dst
+  if v.linuxI386 src then
+    ClassView.retainRuntimeRelocations src dst
+    (ClassView.NoteFrame.byUse (← ClassView.roleNotes src)).check dst
 
 /-- Interpret the requested names in the source loader view too: a later LOAD can
     supply the string bytes from a different file page than the linked section. -/

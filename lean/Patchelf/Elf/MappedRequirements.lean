@@ -9,6 +9,7 @@ open ClassView StoredNeeded
 structure Entry where
   site : Site
   provider : ByteArray
+  stop : Nat
   requirement : Nat × List Auxiliary
 
 /-- Read each GNU requirement selected by the active runtime table. Glibc
@@ -34,7 +35,8 @@ def atRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) 
       need (slice.pos ≥ pos &&
         (v.runtimeOrigin (some layers) bs (va+(slice.pos-pos)) slice.len).toOption == some slice)
         "unsupported mapped VERNEED auxiliary backing"
-    pending := ⟨site,name,req⟩ :: pending
+    let stop := reads.foldl (fun last r => max last (r.pos+r.len)) (pos+16)
+    pending := ⟨site,name,stop,req⟩ :: pending
     let next := v.format.read bs (pos+12) 4
     if next == 0 then return pending.reverse
     need (next ≥ 16 && next%4 == 0) "invalid mapped VERNEED next link"
@@ -60,6 +62,31 @@ def check (src dst : ByteArray) (pairs : List Names) : Except String Unit := do
     targetVersions.map (·.map MappedVersym.Table.meaning)) "versioned dynamic symbol bindings changed"
   need (meaning before pairs == meaning after []) "mapped GNU provider or auxiliary requirements differ"
 
+/-- Repoint the complete original relative chain when another registered reader
+    requires the bytes of its provider word. The alternative changes only an
+    elected pointer and requires the entire desired chain to exist already. -/
+def separateChains (v : View) (dst direct : ByteArray) (layers : List LoadPages)
+    (origins : List Nat) (original : List (List Entry)) (pairs : List Names) : Except String ByteArray := do
+  let f := v.format
+  let mut out := dst
+  for (origin,before) in origins.zip original do
+    let current ← atRole v out layers origin
+    if meaning [before] pairs == meaning [current] [] then continue
+    let (dyn,rows) ← v.mappedDynamic dst layers origin
+    let some i := rows.findIdx? (fun r => r.1 == 0x6ffffffe) | throw "missing mapped GNU version pointer"
+    let some (_,address) := rows[i]? | throw "missing mapped GNU version address"
+    let old ← atRole v dst layers origin
+    let some first := old.head? | throw "missing mapped GNU version record"
+    let start := first.site.word.pos-4
+    let stop := old.foldl (fun last e => max last e.stop) start
+    let extent : Span := ⟨start,stop-start⟩
+    let ptrVA := f.dynamic.locate .value (dyn+i*f.dynamic.size)
+    let ptr ← v.runtimeOrigin (some layers) out ptrVA.pos ptrVA.len
+    need ((← v.runtimeOrigin (some layers) dst address extent.len) == extent)
+      "discontiguous mapped GNU version chain"
+    out ← MappedVersym.separate out v layers origins ptr (extent.bytes direct) 4
+  return out
+
 /-- Complete a candidate by retargeting the individually elected 32-bit
     provider words. Full checked callers reopen every role after the writes. -/
 def repair (src dst : ByteArray) (pairs : List Names) : Except String ByteArray := do
@@ -77,11 +104,14 @@ def repair (src dst : ByteArray) (pairs : List Names) : Except String ByteArray 
       let wanted := (pairs.reverse.lookup a.provider).getD a.provider
       if wanted == b.provider then continue
       let s := b.site.word
-      need (v.exclusive s && !v.ehdr.overlaps s && !v.sht.overlaps s &&
-        !v.pht.overlaps s && origins.all (fun p => !(Span.mk p v.pht.len).overlaps s))
-        "mapped version provider word overlaps another file owner"
       let some code := b.site.choose (wanted,wanted) | throw "replacement unavailable in mapped version pool"
       writes := (s,encode v.format 4 code) :: writes
-  MappedVersym.restore src (emit dst writes)
+  let direct := emit dst writes
+  let notes ← roleNotes src
+  let allowed := writes.all fun (s,_) => v.exclusive s && !v.ehdr.overlaps s && !v.sht.overlaps s &&
+    !v.pht.overlaps s && origins.all (fun p => !(Span.mk p v.pht.len).overlaps s)
+  let result ← if allowed && (roleNotes direct).toOption == some notes then pure direct
+    else separateChains v dst direct layers origins before pairs
+  MappedVersym.restore src result
 
 end Patchelf.Elf.MappedRequirements

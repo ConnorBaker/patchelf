@@ -101,25 +101,25 @@ def phaseExclusions (v : View) (bs : ByteArray) (layers : List LoadPages)
           if typ != 0 then areas := ⟨f.read t.records (j*stride) 4,4⟩ :: areas
   return areas
 
-/-- Elect an existing read-only mapping of the complete retained version sequence. -/
+/-- Elect an existing read-only mapping of the complete version metadata. -/
 def separate (bs : ByteArray) (v : View) (layers : List LoadPages) (origins : List Nat)
-    (ptr : Span) (indices : ByteArray) : Except String ByteArray := do
+    (ptr : Span) (data : ByteArray) (alignment : Nat := 2) : Except String ByteArray := do
   need (v.exclusive ptr && !v.ehdr.overlaps ptr && !v.sht.overlaps ptr &&
     !v.pht.overlaps ptr && origins.all (fun p => !(Span.mk p v.pht.len).overlaps ptr))
-    "mapped VERSYM pointer overlaps another file owner"
+    "mapped version pointer overlaps another file owner"
   let excluded ← phaseExclusions v bs layers origins
-  let available := fun addr => excluded.all fun area => !(Span.mk addr indices.size).overlaps area
+  let available := fun addr => excluded.all fun area => !(Span.mk addr data.size).overlaps area
   -- Prefer an already mapped spelling of the entire version sequence.
   for layer in layers do
     let limit := min bs.size (layer.fileBase+layer.fileVA.len)
     for pos in [layer.fileBase:limit:2] do
       let addr := layer.fileVA.pos+(pos-layer.fileBase)
-      if pos+indices.size ≤ limit && addr+indices.size ≤ 2^32 && available addr &&
-          bs[pos]? == indices[0]? &&
-          (bs.toByteSlice pos (pos+indices.size) == indices.toByteSlice) &&
-          (v.runtimeOrigin (some layers) bs addr indices.size).toOption == some ⟨pos,indices.size⟩ then
+      if addr % alignment == 0 && pos+data.size ≤ limit && addr+data.size ≤ 2^32 && available addr &&
+          bs[pos]? == data[0]? &&
+          (bs.toByteSlice pos (pos+data.size) == data.toByteSlice) &&
+          (v.runtimeOrigin (some layers) bs addr data.size).toOption == some ⟨pos,data.size⟩ then
         return emit bs [(ptr,encode v.format 4 addr)]
-  throw "no stable stored mapping for retained VERSYM indices"
+  throw "no stable stored mapping for version metadata"
 
 def restore (src candidate : ByteArray) : Except String ByteArray := do
   let before ← roles (← view src) src
