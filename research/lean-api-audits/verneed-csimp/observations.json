@@ -1,0 +1,59 @@
+{
+  "baseline": "13f4d27b",
+  "compiler": "f72c35b3f637c8c6571d353742168ab66cc22c00",
+  "native_donor": "f27b60dfbd91c8516903de06f1b4a325c50b12a4",
+  "native_dependencies": 14,
+  "native_objects": {
+    "MappedRequirements.o": {
+      "bytes": 291600,
+      "sha256": "e9ec6469b23f9bbfcad37614a553db1544d1211539f066fb6fc839e0feb351c6"
+    },
+    "Old.o": {
+      "bytes": 262976,
+      "sha256": "4d105417df2ed812138ed610e38a5de3fadf20adcd60ba5bb3de742b8105ba03"
+    },
+    "Selected.o": {
+      "bytes": 268464,
+      "sha256": "7d72a7eccfee28fca7a351b9d51b9da4f611ea00e300ff8f106ebefd01237ed9"
+    },
+    "new": {
+      "bytes": 5379104,
+      "sha256": "ac7b844571390a196b8c22df03b2bef46a9695af87042ed1a59c39672dc6b3c1"
+    },
+    "old": {
+      "bytes": 5373216,
+      "sha256": "eec588232ce4cf6b99e72d80e6f3905f7cf16d9e3bbaf9fdbc8e5f4cf8941416"
+    },
+    "selected": {
+      "bytes": 5375456,
+      "sha256": "1d20a1ba49a168bacde4db812b933beb99921e87415249922e73a4038512aec5"
+    }
+  },
+  "native_results": [
+    "(1, [1024])",
+    "(1, [65535])",
+    "old status=0",
+    "(1, [1024])",
+    "(1, [65535])",
+    "selected status=0",
+    "(1, [1024])",
+    "(1, [65535])",
+    "new status=0"
+  ],
+  "interpreter_csimp": "(1, [65535])",
+  "upper": {
+    "csimp": {
+      "cli": "source useful stored plus fresh path policy and version success; changed=true; parents=[4]; reopened=true; check=Except.ok ()",
+      "lib": "source useful stored plus fresh path policy and version success; changed=true; parents=[5]; reopened=true; check=Except.ok ()"
+    },
+    "direct": {
+      "cli": "source useful stored plus fresh path policy and version success; changed=true; parents=[4]; reopened=true; check=Except.ok ()",
+      "lib": "source useful stored plus fresh path policy and version success; changed=true; parents=[5]; reopened=true; check=Except.ok ()"
+    }
+  },
+  "actual_source_files": {
+    "original-nix": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+    "original-libnixstore.so.2.36.0": "e27c051675a415c142ea2fe83153350691d41c45a8dd17a8663da5b44341e690"
+  },
+  "source_request": "/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib"
+}

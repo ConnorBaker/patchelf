@@ -1,0 +1,22 @@
+--- a/RuntimeSupport.lean
++++ b/RuntimeSupport.lean
+@@ -1,5 +1,4 @@
+ import VirtualRecord
+-import AuxiliaryFoldEq
+ open Patchelf.Elf Patchelf.Elf.ClassView StoredNeeded
+ namespace VersionSupport
+ set_option maxHeartbeats 50000
+@@ -32,10 +31,11 @@
+ theorem aux_eq (h : AuxFrame v src ws ls pool va n) :
+     auxiliaryValues v (emit src ws) ls pool va n = auxiliaryValues v src ls pool va n := by
+   induction n generalizing va with
+-  | zero => simp only [MappedRequirements.CountedTraversal.auxiliaryValues_eq_reference,MappedRequirements.CountedTraversal.reference]
++  | zero => rfl
+   | succ n ih =>
+     obtain ⟨frame,raw,e,next,source,read,rest⟩ := h
+-    simp only [MappedRequirements.CountedTraversal.auxiliaryValues_succ,virtual_eq frame,source,read,bind,Except.bind,ih rest]
++    simp only [auxiliaryValues,auxiliaryStep,bind_assoc]
++    simp only [virtual_eq frame,source,read,bind,Except.bind,ih rest]
+ 
+ structure StepData (v : View) (src : ByteArray) (ws : Words) (ls : List LoadPages) (pool : StringTable) (domain : List Nat) (va : Nat) where
+   raw : ByteArray

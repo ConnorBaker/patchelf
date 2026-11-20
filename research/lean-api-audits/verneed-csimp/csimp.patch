@@ -1,0 +1,59 @@
+--- a/lean/Patchelf/Elf/MappedRequirements.lean
++++ b/lean/Patchelf/Elf/MappedRequirements.lean
+@@ -22,15 +22,49 @@
+   requirement : Nat × List Auxiliary
+   reads : List Span
+ 
++def auxiliaryStep (v : View) (bs : ByteArray) (layers : List LoadPages) (pool : StringTable)
++    (va rem : Nat) : Except String (Auxiliary × Nat) := do
++  need (va%4 == 0 && va+16 ≤ 256^v.format.word) "invalid mapped VERNEED auxiliary address"
++  let raw ← v.runtimeBytes (some layers) bs va 16
++  StoredNeeded.auxiliary v.format ⟨true,⟨0,4⟩,pool,pool⟩ raw (rem == 0)
+ def auxiliaryValues (v : View) (bs : ByteArray) (layers : List LoadPages)
+-    (pool : StringTable) (va n : Nat) : Except String (List Auxiliary × List Span) := do
+-  let (_,as,rs) ← forIn [:n] (va,[],[]) fun i (va,as,rs) => do
+-    need (va%4 == 0 && va+16 ≤ 256^v.format.word) "invalid mapped VERNEED auxiliary address"
+-    let raw ← v.runtimeBytes (some layers) bs va 16
+-    let (a,next) ← StoredNeeded.auxiliary v.format ⟨true,⟨0,4⟩,pool,pool⟩ raw (n-1-i == 0)
+-    return .yield (va+next,a::as,⟨va,16⟩::rs)
+-  return (as.reverse,rs.reverse)
++    (pool : StringTable) (va : Nat) : Nat → Except String (List Auxiliary × List Span)
++  | 0 => pure ([],[])
++  | n+1 => do
++    let (aux,next) ← auxiliaryStep v bs layers pool va n
++    let (tail,reads) ← auxiliaryValues v bs layers pool (va+next) n
++    return (aux::tail,⟨va,16⟩::reads)
+ 
++abbrev AuxiliaryCursor := Nat × List Auxiliary × List Span
++def auxiliaryAdvance (v : View) (bs : ByteArray) (layers : List LoadPages) (pool : StringTable)
++    (n i : Nat) (s : AuxiliaryCursor) : Except String (ForInStep AuxiliaryCursor) := do
++  let (a,next) ← auxiliaryStep v bs layers pool s.1 (n-1-i)
++  return .yield (s.1+next, a::s.2.1, ⟨s.1,16⟩::s.2.2)
++def auxiliaryFinish (s : AuxiliaryCursor) := (s.2.1.reverse,s.2.2.reverse)
++def auxiliaryValuesIter (v : View) (bs : ByteArray) (layers : List LoadPages)
++    (pool : StringTable) (start n : Nat) : Except String (List Auxiliary × List Span) :=
++  auxiliaryFinish <$> forIn [:n] (start,[],[]) (auxiliaryAdvance v bs layers pool n)
++private theorem walk (v bs ls pool n) (k i va : Nat) (as : List Auxiliary) (rs : List Span) (len : n=i+k) :
++    (auxiliaryFinish <$> forIn (List.range' i k) (va,as,rs) (auxiliaryAdvance v bs ls pool n)) =
++    ((fun (a,r) => (as.reverse ++ a, rs.reverse ++ r)) <$> auxiliaryValues v bs ls pool va k) := by
++  induction k generalizing i va as rs with
++  | zero => simp [auxiliaryValues,auxiliaryFinish]
++  | succ k ih =>
++    have h : n-1-i=k := by omega
++    simp only [List.range'_succ,List.forIn_cons,auxiliaryValues,auxiliaryAdvance,h]
++    cases e : auxiliaryStep v bs ls pool va k with
++    | error msg => rfl
++    | ok p =>
++      obtain ⟨a,next⟩ := p
++      change (auxiliaryFinish <$> forIn (List.range' (i+1) k) (va+next, a::as, ⟨va,16⟩::rs) _) = _
++      rw [ih (i+1) (va+next) (a::as) (⟨va,16⟩::rs) (by omega)]
++      cases tail : auxiliaryValues v bs ls pool (va+next) k <;> simp [List.append_assoc, Bind.bind, Except.bind, Functor.map, Except.map, tail, Pure.pure, Except.pure]
++@[csimp] theorem auxiliaryValues_eq_iter : auxiliaryValues = auxiliaryValuesIter := by
++  symm
++  funext v bs ls pool va n
++  unfold auxiliaryValuesIter
++  rw [Std.Legacy.Range.forIn_eq_forIn_range']
++  simpa [Std.Legacy.Range.size] using walk v bs ls pool n n 0 va [] [] (by omega)
+ /-- Follow each virtual record and its real backing, including split records.
+ Parent termination follows vn_next; auxiliary count/next agreement is shared
+ with the existing traced section reader. -/
