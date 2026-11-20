@@ -1,0 +1,29 @@
+("one row, different byte orders", false, 24, 24)
+("original",
+ Except.ok (some (1184, 192, 192), some (2072, 144, 144)),
+ Except.ok true,
+ Except.ok true)
+("shift",
+ Except.ok (some (1184, 192, 192), some (2264, 144, 144)),
+ Except.ok true,
+ Except.ok false)
+("absent",
+ Except.ok (some (1184, 192, 192), none),
+ Except.ok false,
+ Except.ok false)
+("empty",
+ Except.ok (some (1184, 192, 192), some (2072, 0, 0)),
+ Except.ok false,
+ Except.ok false)
+("incomplete",
+ Except.error "incomplete PLT relocation role",
+ Except.error "incomplete PLT relocation role",
+ Except.error "incomplete PLT relocation role")
+("partial",
+ Except.error "runtime RELA extent has a partial row",
+ Except.error "runtime RELA extent has a partial row",
+ Except.error "runtime RELA extent has a partial row")
+("coincident",
+ Except.ok (some (1184, 192, 192), some (1184, 192, 192)),
+ Except.ok false,
+ Except.ok false)
