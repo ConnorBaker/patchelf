@@ -3,7 +3,7 @@ public import Patchelf.CLI.PathSharing
 public import Patchelf.Elf.MappedPathSet
 public import Patchelf.Elf.Validate
 public import Patchelf.Elf.PathlessMemory
-public import Patchelf.Elf.PathVersionNeeds
+public import Patchelf.Elf.PathVersionPlacement
 @[expose] public section
 namespace Patchelf.CLI.PathOccurrences
 open Patchelf.Elf ClassView
@@ -147,8 +147,10 @@ def Evidence.place (resource : Evidence) (src raw : ByteArray) (force : Bool)
   | .ok bytes => return bytes
   | .error first =>
     let .registered (some roles) := resource | throw first
-    if explicit.isSome then throw first
     let .ok previous := ordinary | throw first
+    if let .ok fixed := PathVersionPlacement.repair src roles previous (check src roles raw force) then
+      return fixed
+    if explicit.isSome then throw first
     let .ok (some placed) := pathNameSource previous | throw first
     if placed.worlds.map Prod.fst == roles.worlds.map Prod.fst then throw first
     for page in (roles.worlds.map Prod.fst).mergeSort do
