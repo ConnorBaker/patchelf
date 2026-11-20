@@ -1,0 +1,482 @@
+{
+  "sysv": {
+    "source": {
+      "linked": {
+        "size": 1,
+        "hex": "00",
+        "refs": []
+      },
+      "runtime": {
+        "size": 0,
+        "hex": "",
+        "refs": []
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "sha256": "7d4c3293d2561ada0308cf122d35357c74f7e48ae106bc1655c18c0ba97c145a",
+    "candidate": {
+      "set": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "observations": {
+        "linked": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      },
+      "provider": {
+        "rc": 0,
+        "stdout": "73",
+        "stderr": ""
+      },
+      "without_path": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: libpatchelf-first-spelling.so: cannot open shared object file: No such file or directory"
+      }
+    },
+    "3813": {
+      "set": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "patchelf: op precondition failed: possible first path consumer"
+      }
+    },
+    "upstream": {
+      "set": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "observations": {
+        "linked": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      },
+      "provider": {
+        "rc": 0,
+        "stdout": "73",
+        "stderr": ""
+      },
+      "without_path": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: libpatchelf-first-spelling.so: cannot open shared object file: No such file or directory"
+      }
+    }
+  },
+  "gnu": {
+    "source": {
+      "linked": {
+        "size": 1,
+        "hex": "00",
+        "refs": []
+      },
+      "runtime": {
+        "size": 0,
+        "hex": "",
+        "refs": []
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "sha256": "5a0a1d1582a0c05829fc47663d0b8717b74914c4e05ab8240c250e8984cb5dfe",
+    "candidate": {
+      "set": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "observations": {
+        "linked": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      },
+      "provider": {
+        "rc": 0,
+        "stdout": "73",
+        "stderr": ""
+      },
+      "without_path": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: libpatchelf-first-spelling.so: cannot open shared object file: No such file or directory"
+      }
+    },
+    "3813": {
+      "set": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "observations": {
+        "linked": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      },
+      "provider": {
+        "rc": 0,
+        "stdout": "73",
+        "stderr": ""
+      },
+      "without_path": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: libpatchelf-first-spelling.so: cannot open shared object file: No such file or directory"
+      }
+    },
+    "upstream": {
+      "set": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "observations": {
+        "linked": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      },
+      "provider": {
+        "rc": 0,
+        "stdout": "73",
+        "stderr": ""
+      },
+      "without_path": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: libpatchelf-first-spelling.so: cannot open shared object file: No such file or directory"
+      }
+    }
+  },
+  "both": {
+    "source": {
+      "linked": {
+        "size": 1,
+        "hex": "00",
+        "refs": []
+      },
+      "runtime": {
+        "size": 0,
+        "hex": "",
+        "refs": []
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "sha256": "3d8f05e034a84cca22d764477db0a7fd1f1d8173a93aeecc8542f840eeaa8b1a",
+    "candidate": {
+      "set": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "observations": {
+        "linked": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      },
+      "provider": {
+        "rc": 0,
+        "stdout": "73",
+        "stderr": ""
+      },
+      "without_path": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: libpatchelf-first-spelling.so: cannot open shared object file: No such file or directory"
+      }
+    },
+    "3813": {
+      "set": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "patchelf: op precondition failed: possible first path consumer"
+      }
+    },
+    "upstream": {
+      "set": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "observations": {
+        "linked": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      },
+      "provider": {
+        "rc": 0,
+        "stdout": "73",
+        "stderr": ""
+      },
+      "without_path": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: libpatchelf-first-spelling.so: cannot open shared object file: No such file or directory"
+      }
+    }
+  },
+  "reachable-4": {
+    "rc": 1,
+    "stdout": "",
+    "stderr": "patchelf: op precondition failed: runtime hash selects a dynamic symbol"
+  },
+  "reachable-6ffffef5": {
+    "rc": 1,
+    "stdout": "",
+    "stderr": "patchelf: op precondition failed: runtime hash selects a dynamic symbol"
+  },
+  "compiler-default": {
+    "linked": {
+      "size": 85,
+      "hex": "005f5f676d6f6e5f73746172745f5f005f49544d5f64657265676973746572544d436c6f6e655461626c65005f49544d5f7265676973746572544d436c6f6e655461626c65005f5f6378615f66696e616c697a6500",
+      "refs": []
+    },
+    "runtime": {
+      "size": 85,
+      "hex": "005f5f676d6f6e5f73746172745f5f005f49544d5f64657265676973746572544d436c6f6e655461626c65005f49544d5f7265676973746572544d436c6f6e655461626c65005f5f6378615f66696e616c697a6500",
+      "refs": []
+    },
+    "symbols": [
+      {
+        "index": 0,
+        "name": null
+      },
+      {
+        "index": 0,
+        "name": null
+      },
+      {
+        "index": 0,
+        "name": null
+      },
+      {
+        "index": 70,
+        "name": "5f5f6378615f66696e616c697a65"
+      },
+      {
+        "index": 44,
+        "name": "5f49544d5f7265676973746572544d436c6f6e655461626c65"
+      },
+      {
+        "index": 16,
+        "name": "5f49544d5f64657265676973746572544d436c6f6e655461626c65"
+      },
+      {
+        "index": 1,
+        "name": "5f5f676d6f6e5f73746172745f5f"
+      }
+    ]
+  },
+  "initializer": {
+    "original": {
+      "rc": 0,
+      "stdout": "PACKAGE_INIT",
+      "stderr": ""
+    },
+    "upstream": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "upstream_loaded": {
+      "rc": 0,
+      "stdout": "PACKAGE_INIT",
+      "stderr": ""
+    },
+    "candidate": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: op precondition failed: possible first path consumer"
+    }
+  }
+}
