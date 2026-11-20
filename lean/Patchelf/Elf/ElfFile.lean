@@ -163,14 +163,7 @@ namespace ElfFile
     Takes the section array directly so rewrites on `e.sections`
     transparently propagate. -/
 def firstIdxWhereIn (sections : Array Section) (p : Section → Bool) :
-    Option Nat :=
-  go 0
-where go (i : Nat) : Option Nat :=
-  if h : i < sections.size then
-    if p (sections[i]'h) then some i
-    else go (i + 1)
-  else none
-  decreasing_by exact Nat.sub_lt_sub_left h (Nat.lt_succ_self i)
+    Option Nat := sections.findIdx? p
 
 /-- ElfFile convenience: first section index matching predicate. -/
 def firstIdxWhere (e : ElfFile) (p : Section → Bool) : Option Nat :=
@@ -430,39 +423,11 @@ theorem findUniqueTypeIdx_eq_some (e : ElfFile) (ty : ShType)
     (hType : (e.sections[i]'hi).type = ty)
     (hUnique : e.typeUniqueAt ty) :
     e.findUniqueTypeIdx ty = some i := by
-  unfold findUniqueTypeIdx firstIdxWhereIn
-  -- firstIdxWhereIn.go starts at 0; walk to i, all earlier indices
-  -- fail the predicate (uniqueness), index i succeeds.
-  suffices h : ∀ (k : Nat) (hk : k ≤ i),
-      firstIdxWhereIn.go e.sections (fun s => decide (s.type = ty)) k = some i by
-    exact h 0 (Nat.zero_le _)
-  intro k hk
-  -- Induction on `i - k`.
-  let n := i - k
-  have hn : i - k = n := rfl
-  clear_value n
-  induction n generalizing k with
-  | zero =>
-    have hkEq : k = i := by omega
-    rw [hkEq]
-    unfold firstIdxWhereIn.go
-    rw [dif_pos hi]
-    rw [if_pos (by show decide ((e.sections[i]'hi).type = ty) = true; rw [hType, decide_eq_true_eq])]
-  | succ m ih =>
-    have hkLt : k < i := by omega
-    have hkBound : k < e.sections.size := by omega
-    unfold firstIdxWhereIn.go
-    rw [dif_pos hkBound]
-    have hKType : (e.sections[k]'hkBound).type ≠ ty := by
-      intro hEq
-      have := hUnique k hkBound i hi hEq hType
-      omega
-    rw [if_neg]
-    · have hnNext : i - (k + 1) = m := by omega
-      have hkNext : k + 1 ≤ i := by omega
-      exact ih (k + 1) hkNext hnNext
-    · show ¬ decide ((e.sections[k]'hkBound).type = ty) = true
-      simp [hKType]
+  rw [findUniqueTypeIdx,firstIdxWhereIn,Array.findIdx?_eq_some_iff_getElem]
+  refine ⟨hi,by simp [hType],?_⟩
+  intro j hji hit
+  have eq := hUnique j (by omega) i hi (of_decide_eq_true hit) hType
+  omega
 
 /-- The structural types we rely on being unique actually are. -/
 def sectionsAtDistinctTypes (e : ElfFile) : Prop :=

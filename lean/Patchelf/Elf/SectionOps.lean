@@ -58,34 +58,8 @@ theorem ElfFile.firstIdxWhereIn_some_implies
     (a : Array Section) (p : Section → Bool) (i : Nat)
     (h : firstIdxWhereIn a p = some i) :
     ∃ hi : i < a.size, p (a[i]'hi) = true := by
-  unfold firstIdxWhereIn at h
-  -- Walk the recursion: at each k, if go k = some i, either p (a[k])
-  -- and i = k, or recurse to k+1.
-  suffices hh : ∀ (n k : Nat) (_ : k + n ≥ a.size),
-      firstIdxWhereIn.go a p k = some i →
-      ∃ hi : i < a.size, p (a[i]'hi) = true by
-    exact hh a.size 0 (by omega) h
-  intro n
-  induction n with
-  | zero =>
-    intros k hge hgo
-    unfold firstIdxWhereIn.go at hgo
-    have hk : ¬ k < a.size := by omega
-    rw [dif_neg hk] at hgo
-    cases hgo
-  | succ m ih =>
-    intros k _hge hgo
-    unfold firstIdxWhereIn.go at hgo
-    by_cases hk : k < a.size
-    · rw [dif_pos hk] at hgo
-      by_cases hP : p (a[k]'hk) = true
-      · rw [if_pos hP] at hgo
-        cases hgo
-        exact ⟨hk, hP⟩
-      · rw [if_neg hP] at hgo
-        exact ih (k + 1) (by omega) hgo
-    · rw [dif_neg hk] at hgo
-      cases hgo
+  obtain ⟨hi,hit,_⟩ := Array.findIdx?_eq_some_iff_getElem.mp h
+  exact ⟨hi,hit⟩
 
 /-- A section returned by `findUniqueTypeIdx ty` has type `ty`. -/
 theorem ElfFile.findUniqueTypeIdx_section_type (e : ElfFile) (ty : Layout.ShType)
@@ -109,34 +83,14 @@ theorem ElfFile.firstIdxWhereIn_congr
     (hPred : ∀ (k : Nat) (ha : k < a.size) (hb : k < b.size),
       p (a[k]'ha) = p (b[k]'hb)) :
     firstIdxWhereIn a p = firstIdxWhereIn b p := by
-  unfold firstIdxWhereIn
-  -- Walk by induction on `a.size - k`.  At each `k`:
-  --   * out-of-bounds → both sides return `none`;
-  --   * in-bounds → `p (a[k]) = p (b[k])`, so the if-branch picks the
-  --     same disjunct, and recursive calls match by the IH.
-  suffices h : ∀ (n k : Nat) (_ : k + n ≥ a.size),
-      firstIdxWhereIn.go a p k = firstIdxWhereIn.go b p k by
-    exact h a.size 0 (by omega)
-  intro n
-  induction n with
-  | zero =>
-    intros k hge
-    unfold firstIdxWhereIn.go
-    have hka : ¬ k < a.size := by omega
-    have hkb : ¬ k < b.size := by rw [← hSize]; exact hka
-    rw [dif_neg hka, dif_neg hkb]
-  | succ m ih =>
-    intros k _hge
-    unfold firstIdxWhereIn.go
-    by_cases hka : k < a.size
-    · have hkb : k < b.size := by rw [← hSize]; exact hka
-      rw [dif_pos hka, dif_pos hkb, hPred k hka hkb]
-      by_cases hP : p (b[k]'hkb) = true
-      · rw [if_pos hP, if_pos hP]
-      · rw [if_neg hP, if_neg hP]
-        exact ih (k + 1) (by omega)
-    · have hkb : ¬ k < b.size := by rw [← hSize]; exact hka
-      rw [dif_neg hka, dif_neg hkb]
+  have same : a.map p = b.map p := by
+    apply Array.ext
+    · simpa using hSize
+    · intro i ha hb
+      simp only [Array.getElem_map]
+      exact hPred i (by simpa using ha) (by simpa using hb)
+  simpa only [Array.findIdx?_map,Function.comp_def,id_eq] using
+    congrArg (fun xs : Array Bool => xs.findIdx? id) same
 
 /-- `firstIdxWhereIn` is preserved when updating array `a` at index `i`
     with `v`, given `p v = false` AND `p (a[i]) = false`.  The update at
