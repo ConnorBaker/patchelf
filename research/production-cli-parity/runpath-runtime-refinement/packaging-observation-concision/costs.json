@@ -1,0 +1,111 @@
+{
+  "prior": {
+    "PackagingAppendMain": {
+      "modules": 415,
+      "physical": 35176,
+      "nonblank": 32312
+    },
+    "PackagingAppendUseful": {
+      "modules": 414,
+      "physical": 35157,
+      "nonblank": 32294
+    },
+    "RehomeSequenceAdmission": {
+      "modules": 373,
+      "physical": 32488,
+      "nonblank": 29840
+    },
+    "InsertionContext": {
+      "modules": 99,
+      "physical": 12002,
+      "nonblank": 10726
+    },
+    "VersionNeedReader": {
+      "modules": 24,
+      "physical": 3143,
+      "nonblank": 2722
+    },
+    "full_catalogue": {
+      "modules": 416,
+      "physical": 35191,
+      "nonblank": 32325
+    }
+  },
+  "candidate": {
+    "PackagingAppendMain": {
+      "modules": 401,
+      "physical": 33613,
+      "nonblank": 30906
+    },
+    "PackagingAppendUseful": {
+      "modules": 400,
+      "physical": 33594,
+      "nonblank": 30888
+    },
+    "RehomeSequenceAdmission": {
+      "modules": 359,
+      "physical": 30933,
+      "nonblank": 28443
+    },
+    "InsertionContext": {
+      "modules": 88,
+      "physical": 10919,
+      "nonblank": 9764
+    },
+    "VersionNeedReader": {
+      "modules": 20,
+      "physical": 2472,
+      "nonblank": 2117
+    },
+    "full_catalogue": {
+      "modules": 420,
+      "physical": 35183,
+      "nonblank": 32309
+    }
+  },
+  "removed_from_command": [
+    "AfterHeaderPage",
+    "BackingPlan",
+    "DirectOperation",
+    "FiniteNeed",
+    "InsertionViews",
+    "IsolatedLoad",
+    "NeededApplicability",
+    "NeededMeaning",
+    "ObservedRemoval",
+    "PairedNeed",
+    "PairedRegistration",
+    "PreparedRemoval",
+    "ProjectedObservation",
+    "ScopedBackingRemoval",
+    "SeparatedBacking",
+    "SimultaneousNeeded",
+    "SourceConditions",
+    "UsefulExistingPath"
+  ],
+  "added_to_command": [
+    "ExecutableSections",
+    "NeededDeclarations",
+    "PathChangedColumns",
+    "RXWindow"
+  ],
+  "reference_checks": {
+    "PageConsumerEq": 57,
+    "RemovalConsumerEq": 50,
+    "PlacementConsumerEq": 28
+  },
+  "kernel_walk": {
+    "edges": 51598,
+    "distinct_declarations": 4547,
+    "sha256": "ee08d113bb6acc94438be98135a320e9562694a43617baf03eaf674343b52a72",
+    "roots": [
+      "main",
+      "ElfDenotation.PackagingAppend.usefulFor",
+      "ElfDenotation.PackagingAppend.useful",
+      "ElfDenotation.PackagingAppend.useful_runtime",
+      "ElfDenotation.PackagingAppend.runFor",
+      "ElfDenotation.PackagingAppend.Result",
+      "ElfDenotation.PackagingAppend.Useful"
+    ]
+  }
+}

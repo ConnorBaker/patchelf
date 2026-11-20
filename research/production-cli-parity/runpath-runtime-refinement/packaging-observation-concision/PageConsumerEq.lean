@@ -50,7 +50,7 @@ def priorObserve (file : Buffer) (doc : Boundary file) (elected : Watch) : Excep
 
 
 private theorem map_then (x : Except ε α) (f : α → β) (g : β → Except ε γ) :
-    (x.map f >>= g) = (x >>= fun y => g (f y)) := by cases x <;> rfl
+    (x.map f >>= g) = (x >>= fun y => g (f y)) := bind_map_left f x g
 theorem same_page_consumer (file : Buffer) (doc : Boundary file) (elected : Watch) :
     priorObserve file doc elected = observe file doc elected := by
   simp only [priorObserve,observe,←ProjectedObservation.pageView_fusion,map_then]; rfl

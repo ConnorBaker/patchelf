@@ -18,7 +18,7 @@ def priorQualification (policy : InsertionContext.WatchPolicy) (src : Buffer) (t
 
 
 private theorem map_bind' (x : Except ε α) (f : α → Except ε β) (g : β → γ) :
-    (x >>= f).map g = (x >>= fun a => (f a).map g) := by cases x <;> rfl
+    (x >>= f).map g = (x >>= fun a => (f a).map g) := map_bind g x f
 private theorem map_if' (p : Prop) [Decidable p] (f : p → Except ε α) (g : ¬p → Except ε α) (j : α → β) :
     (dite p f g).map j = dite p (fun h => (f h).map j) (fun h => (g h).map j) := by split <;> rfl
 theorem placement_projection (policy : InsertionContext.WatchPolicy) (src : Buffer) (text : Text) :
