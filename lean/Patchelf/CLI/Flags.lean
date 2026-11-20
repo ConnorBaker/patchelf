@@ -246,11 +246,11 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
         flagDropResolutionCache
         let st ← get
         let currentRoles ← if st.bytes == original then pure (some source) else IO.ofExcept (ClassView.pathNameSource st.bytes)
-        let ordinary := do
-          match ← (flagPathResult opts st path).mapError CliError.message with
+        let write := fun page => do
+          match ← (flagPathResult {opts with pageSize := page} st path).mapError CliError.message with
           | .bytes bytes => return bytes
           | _ => throw "expected search-path bytes"
-        let out ← IO.ofExcept (PathOccurrences.choose st.bytes currentRoles path opts.forceRpath ordinary)
+        let out ← IO.ofExcept ((PathOccurrences.Evidence.registered currentRoles).place st.bytes path opts.forceRpath opts.pageSize write)
         flagStep (.ok (.bytes out)) .path
       let _ ← IO.ofExcept (PathOccurrences.check original source path opts.forceRpath (← get).bytes)
     else if let .registered none := basis then
@@ -754,11 +754,11 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     if let some requested := request then
       if foreign || !a.has "--shrink-rpath" then
         let result := do
-          let ordinary := ClassView.setClassPath pathInput requested opts.forceRpath
-            stageInterpreter (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections")
-          if foreign || stageInterpreter.isSome then ordinary
+          let write := fun (page : Option Nat) => ClassView.setClassPath pathInput requested opts.forceRpath
+            stageInterpreter (page.getD 4096) (a.has "--no-clobber-old-sections")
+          if foreign || stageInterpreter.isSome then write opts.pageSize
           else
-            (← PathOccurrences.evidence pathInput requested opts.forceRpath).choose pathInput requested opts.forceRpath ordinary
+            (← PathOccurrences.evidence pathInput requested opts.forceRpath).place pathInput requested opts.forceRpath opts.pageSize write
         match result with
         | .ok out =>
           let accepted := foreign ||

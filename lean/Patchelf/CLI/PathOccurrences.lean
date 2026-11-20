@@ -109,4 +109,23 @@ def Evidence.choose (resource : Evidence) (src raw : ByteArray) (force : Bool)
   | .memoryIdentity => .ok src
   | .registered roles => PathOccurrences.choose src roles raw force ordinary
 
+/-- Retry the same writer at an originally observed page size when its default
+placement drops a loader world. An explicit placement size is authoritative. -/
+def Evidence.place (resource : Evidence) (src raw : ByteArray) (force : Bool)
+    (explicit : Option Nat) (writer : Option Nat → Except String ByteArray) :
+    Except String ByteArray := do
+  let ordinary := writer explicit
+  match resource.choose src raw force ordinary with
+  | .ok bytes => return bytes
+  | .error first =>
+    let .registered (some roles) := resource | throw first
+    if explicit.isSome then throw first
+    let .ok previous := ordinary | throw first
+    let .ok (some placed) := pathNameSource previous | throw first
+    if placed.worlds.map Prod.fst == roles.worlds.map Prod.fst then throw first
+    for (page,_) in roles.worlds do
+      if page > 4096 then
+        if let .ok bytes := writer (some page) >>= check src roles raw force then return bytes
+    throw first
+
 end Patchelf.CLI.PathOccurrences
