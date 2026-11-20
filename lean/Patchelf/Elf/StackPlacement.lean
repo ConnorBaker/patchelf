@@ -237,9 +237,41 @@ def sharedStartupTable (v : View) (bs : ByteArray) : Bool :=
 private def fileByteAt (layers : List LoadPages) (bs : ByteArray) (va : Nat) : Option UInt8 :=
   (initialOffset layers bs.size va).toOption.map fun pos => (pos.bind (bs[·]?)).getD 0
 
-/-- Retain the bytes requested by each original ancillary client at the
-    proposed e_phoff field. The file and memory readings of one program
-    can have different byte origins. Repeated claims must agree. -/
+/-- A file client observes a relative payload byte; a mapped client observes a VA. -/
+private abbrev OffsetClient := Sum Nat Nat
+
+private def offsetClients (layers : List LoadPages) (size : Nat) (word : Span)
+    (p : ProgramHeader) : List (Nat × OffsetClient) := Id.run do
+  if [PhType.PT_NULL,.PT_LOAD,.PT_PHDR,.PT_DYNAMIC,.PT_INTERP,.PT_GNU_STACK,.PT_GNU_RELRO].contains p.type then return []
+  let mut result := []
+  for i in [:word.len] do
+    let pos := word.pos+i
+    if p.offset.val ≤ pos && pos < p.offset.val+p.filesz.val then
+      result := (i,.inl (pos-p.offset.val)) :: result
+    for l in layers do
+      if !l.hasFile || pos < l.fileBase then continue
+      let va := l.fileVA.pos+(pos-l.fileBase)
+      if l.fileVA.overlaps ⟨va,1⟩ && p.vaddr.val ≤ va && va < p.vaddr.val+p.memsz.val &&
+          (initialOffset layers size va).toOption == some (some pos) then result := (i,.inr va) :: result
+  return result
+
+private def clientByte (bs : ByteArray) (layers : List LoadPages) (p : ProgramHeader) :
+    OffsetClient → Option UInt8
+  | .inl k => bs[p.offset.val+k]?
+  | .inr va => fileByteAt layers bs va
+
+/-- Match the existing ordinal or a uniquely identifiable transported role. -/
+private def findClient (rows : Array ProgramHeader) (pos : Nat) (p : ProgramHeader) :
+    Except String ProgramHeader := do
+  let same := fun (q : ProgramHeader) => p.type == q.type && p.vaddr == q.vaddr &&
+    p.filesz == q.filesz && p.memsz == q.memsz
+  if let some q := rows[pos]? then
+    if same q then return q
+  let #[q] := rows.filter same | throw "missing or ambiguous retained program-table reader"
+  return q
+
+/-- Elect both original and proposed header aliases. Original clients outside the
+    proposed field must already retain their value; every client inside constrains its bytes. -/
 private def phoffReads (old v : View) (input bs : ByteArray) : Except String (List (Nat × UInt8)) := do
   let oldRows := readPrograms old input
   let rows := readPrograms v bs
@@ -247,26 +279,24 @@ private def phoffReads (old v : View) (input bs : ByteArray) : Except String (Li
   let layers := (startupLoads (startupRows v bs)).map (loadPages 4096)
   let word := v.format.header.locate .phoff 0
   let mut result : List (Nat × UInt8) := []
-  for (r,index) in rows.zipIdx do
-    if [PhType.PT_NULL,.PT_LOAD,.PT_PHDR,.PT_DYNAMIC,.PT_INTERP,.PT_GNU_STACK,.PT_GNU_RELRO].contains r.type then continue
-    let some prior := oldRows[index]? | continue
-    if prior.type != r.type || prior.vaddr != r.vaddr || prior.filesz != r.filesz || prior.memsz != r.memsz then continue
-    for i in [:word.len] do
-      let pos := word.pos+i
-      let mut wanted := []
-      if r.offset.val ≤ pos && pos < r.offset.val+r.filesz.val then
-        wanted := [input[prior.offset.val+(pos-r.offset.val)]?]
-      for l in layers do
-        if !l.hasFile || pos < l.fileBase then continue
-        let va := l.fileVA.pos+(pos-l.fileBase)
-        if !l.fileVA.overlaps ⟨va,1⟩ || va < r.vaddr.val || r.vaddr.val+r.memsz.val ≤ va then continue
-        if (initialOffset layers bs.size va).toOption == some (some pos) then
-          wanted := fileByteAt oldLayers input va :: wanted
-      for value? in wanted do
-        let some value := value? | throw "original program-table offset byte is inaccessible"
-        if let some prev := result.lookup i then
+  for (p,i) in oldRows.zipIdx do
+    let reads := offsetClients oldLayers input.size word p
+    unless reads.isEmpty do
+      let q ← findClient rows i p
+      let next := offsetClients layers bs.size word q
+      for (_,read) in reads do
+        unless next.any (·.2 == read) do
+          let some value := clientByte input oldLayers p read | throw "inaccessible retained program-table byte"
+          need (clientByte bs layers q read == some value) "transported program-table reader changed"
+  for (q,i) in rows.zipIdx do
+    let reads := offsetClients layers bs.size word q
+    unless reads.isEmpty do
+      let p ← findClient oldRows i q
+      for (n,read) in reads do
+        let some value := clientByte input oldLayers p read | throw "inaccessible retained program-table byte"
+        if let some prev := result.lookup n then
           need (prev == value) "incompatible original program-table offset readings"
-        else result := (i,value)::result
+        else result := (n,value)::result
   return result
 
 def acceptsStartupOffset (reads : List (Nat × UInt8)) (offset : Nat) : Bool :=
