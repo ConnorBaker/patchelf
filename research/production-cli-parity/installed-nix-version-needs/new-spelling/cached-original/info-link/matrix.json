@@ -1,0 +1,76 @@
+{
+  "above": {
+    "source": "d36f7c4e04c15f83cfbb3be3de549916a30cab36d4d86b74e3d96371a3985bb1",
+    "sourceRead": "flags=0x40 info=39 first=0 owner=.dynsym type=11",
+    "cacheRemoval": "flags=0x40 info=38 first=0 owner=.dynsym type=11",
+    "status": 0,
+    "public": "flags=0x40 info=38 first=0 owner=.dynsym type=11",
+    "sentinel": false,
+    "diagnostic": ""
+  },
+  "absent": {
+    "source": "5deb3a0f1f82068085a0157e647f30ec1e07570adbdf4cd86b53b5e6eafd9ecc",
+    "sourceRead": "flags=0x40 info=0 first=0 absent",
+    "cacheRemoval": "flags=0x40 info=0 first=0 absent"
+  },
+  "below": {
+    "source": "05ab68fdeb0d28ea7ec431559dff8e69fe194c877bcd3e1ab77d92ca74ae18c4",
+    "sourceRead": "flags=0x40 info=36 first=0 owner=.symtab type=2",
+    "cacheRemoval": "flags=0x40 info=36 first=0 owner=.symtab type=2"
+  },
+  "conflict": {
+    "source": "04e2c470fbc78afd6fcf14d2d7ebfcfec54a7738587131b02036574dd746bb99",
+    "sourceRead": "flags=0x40 info=39 first=39 owner=.dynsym type=11",
+    "status": 1,
+    "public": null,
+    "sentinel": true,
+    "diagnostic": "uncaught exception: cache sh_info transport conflicts with an independently declared payload"
+  },
+  "equal": {
+    "source": "7d6144f077e2938e81ab7678de75fa28c88066e7d0c45f484724b659bad6c6e0",
+    "sourceRead": "flags=0x40 info=39 first=0 owner=.dynsym type=11",
+    "cacheRemoval": "flags=0x40 info=38 first=0 owner=.dynsym type=11",
+    "status": 1,
+    "public": null,
+    "sentinel": true,
+    "diagnostic": "uncaught exception: validate: output sections overlap each other or the section header table"
+  },
+  "erased": {
+    "source": "21dc1056e868ad0866ff15b90ebcfeb6fa824ee45992626a587e0dadcc7fb0c2",
+    "sourceRead": "flags=0x40 info=38 first=0 owner=.note.nixos.ldcache type=7",
+    "status": 1,
+    "public": null,
+    "sentinel": true,
+    "diagnostic": "uncaught exception: cache removal conflicts with a declared sh_info section reference"
+  },
+  "invalid": {
+    "source": "0c8d9c24e35b1cae3d6b54cc7c16d0ecce3154a40385dd481ee941180575acaf",
+    "sourceRead": "flags=0x40 info=41 first=0 invalid"
+  },
+  "opaque": {
+    "source": "9e7d5f7ba3f6263b739c921f2e5c8c3e9ac24d883dc80a00a720205d572da753",
+    "sourceRead": "flags=0x0 info=39 first=0",
+    "cacheRemoval": "flags=0x0 info=39 first=0",
+    "status": 0,
+    "public": "flags=0x0 info=39 first=0",
+    "sentinel": false,
+    "diagnostic": ""
+  },
+  "prog-conflict": {
+    "source": "138414ae40d941caebfbfa360236cfa4113c8b941b6f5a918b2d02e9de9c6f3b",
+    "sourceRead": "flags=0x40 info=39 first=0 owner=.dynsym type=11 program-byte=39",
+    "status": 1,
+    "public": null,
+    "sentinel": true,
+    "diagnostic": "uncaught exception: cache sh_info transport conflicts with an independently declared payload"
+  },
+  "prog-equal": {
+    "source": "2b105f8cba1296c608072f6d76223d3735e317bca380689ee9b8aefedc1f042b",
+    "sourceRead": "flags=0x40 info=39 first=0 owner=.dynsym type=11 program-byte=0",
+    "cacheRemoval": "flags=0x40 info=38 first=0 owner=.dynsym type=11 program-byte=0",
+    "status": 0,
+    "public": "flags=0x40 info=38 first=0 owner=.dynsym type=11 program-byte=0",
+    "sentinel": false,
+    "diagnostic": ""
+  }
+}
