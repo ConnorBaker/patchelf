@@ -112,3 +112,25 @@ not authorize ignoring the retained-object counters or treating these native
 library calls as whole ABI/loader equivalence. The earlier failed draft runner
 misclassified the native split-table refusal; its record is retained outside
 the successful corpus. No timing conclusion is drawn.
+
+## Final checked-caller rebind
+
+The exact joined native `8d12764b3c2f11716b91f5e4a33b1c18f4c1d934`
+(SHA-256 `1bce22c4d5e7ed72e59e8cc82ac6f450555e4c94a4df354e981285f5e2f4c8e9`)
+repeats all **84 ordinary commands and 12 loaded clients** successfully.
+All84 original fixture hashes, statuses and output hashes match the22b corpus;
+the later retained-object counters remain separate cases rather than silently
+changing this corpus. Its pure version core is exactly f753. The caller adds
+the original/fresh elected runtime-object and import checks; its independent
+object/compound controls belong to the join owner's receipt. See
+[joined-8d.json](joined-8d.json) and
+[original observed commands](joined-8d-observations.json.gz).
+
+The [source law](../foreign-clear-version/source-law/README.md) separately proves
+useful pure computation from original named-table acquisition, original
+resources and their license: actual selected Format.read=1, all unselected
+halfwords and every registered object file span retained, and absent/empty
+identities. It does not assume a target read/check. Its exact8d artifact rebind
+is owned by the same proof team. A whole normal-command source-useful theorem
+for every later runtime gate is not supplied by these pure laws or native
+controls.
