@@ -1,0 +1,196 @@
+{
+  "decoy-original": {
+    "input": "0381b7429cb97428c64f8401a0757a10bee934d58574f7ccfe09cf57b8aaadb3",
+    "before": [
+      0,
+      "apt 2.8.4 (arm64)",
+      ""
+    ],
+    "set": [
+      0,
+      "",
+      ""
+    ],
+    "output": "805bdf6780d19588114017920f4ec69fc352af7beecb9feb81822bb46e5fccee",
+    "watch": null,
+    "after": [
+      0,
+      "apt 9.7.6 (arm64)",
+      ""
+    ]
+  },
+  "decoy-size": {
+    "input": "628263ecff18dd8048370c0c1dace9abb2a9c0036ae8d2a2a52a20a3c5d4316f",
+    "before": [
+      0,
+      "apt 2.8.4 (arm64)",
+      ""
+    ],
+    "set": [
+      1,
+      "",
+      "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)"
+    ]
+  },
+  "decoy-size-high": {
+    "input": "393ce3321383448fe64ab48268844a8da0f1f13ac58023965593f1af71f0e501",
+    "before": [
+      0,
+      "apt 2.8.4 (arm64)",
+      ""
+    ],
+    "set": [
+      0,
+      "",
+      ""
+    ],
+    "output": "231b9acff48780c3f9e9586372aebbd230055e34306eb6a8e11d88ae7db09c22",
+    "watch": [
+      2,
+      2
+    ],
+    "after": [
+      0,
+      "apt 9.7.6 (arm64)",
+      ""
+    ]
+  },
+  "decoy-tag": {
+    "input": "38d93de3ae8d2d2e145d7a3fb9bcde052c8661f515e1e33a395a579bac8692c2",
+    "before": [
+      0,
+      "apt 2.8.4 (arm64)",
+      ""
+    ],
+    "set": [
+      1,
+      "",
+      "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)"
+    ]
+  },
+  "decoy-tag-high": {
+    "input": "d7a3b262c92a9f9e77f156f8d0d0d1eb4499e60269e0730ac89125fa865dd433",
+    "before": [
+      0,
+      "apt 2.8.4 (arm64)",
+      ""
+    ],
+    "set": [
+      0,
+      "",
+      ""
+    ],
+    "output": "086e2f4f41d377b2ad24407a3094ebd62faa7238de626ebb4384cea6638d6272",
+    "watch": [
+      0,
+      0
+    ],
+    "after": [
+      0,
+      "apt 9.7.6 (arm64)",
+      ""
+    ]
+  },
+  "conventional-original": {
+    "input": "5a7aa870897ba4ffe400769c934a52ad6445a65fad8a721e4ca3d13438f3b399",
+    "before": [
+      0,
+      "apt 2.8.4 (arm64)",
+      ""
+    ],
+    "set": [
+      0,
+      "",
+      ""
+    ],
+    "output": "d33ca6c723fd17f1a90ec2473008949d58017b15757ae39c06b106e62c70577c",
+    "watch": null,
+    "after": [
+      0,
+      "apt 9.7.6 (arm64)",
+      ""
+    ]
+  },
+  "conventional-size": {
+    "input": "eeaeb18fe096e0088c2ad3a29b6a7d9089014e7f817b08d49f2d383faa81acd5",
+    "before": [
+      0,
+      "apt 2.8.4 (arm64)",
+      ""
+    ],
+    "set": [
+      1,
+      "",
+      "patchelf: op precondition failed: setRpath: bad precondition (dynamic table growth conflicts with a retained header byte)"
+    ]
+  },
+  "conventional-size-high": {
+    "input": "1b4cd4d51ee8552c564baf6c5e59f44bd0b7718b286730cccc777b950f5878e5",
+    "before": [
+      0,
+      "apt 2.8.4 (arm64)",
+      ""
+    ],
+    "set": [
+      0,
+      "",
+      ""
+    ],
+    "output": "89d2e0abed28597ff6bab33a82e31493e922b2476b9af89d1941f8b5a252df8d",
+    "watch": [
+      2,
+      2
+    ],
+    "after": [
+      0,
+      "apt 9.7.6 (arm64)",
+      ""
+    ]
+  },
+  "conventional-tag": {
+    "input": "dda5179659515bb86dfa9e31cb05d9f7003ac03b0979dcde98a5f230b0f83378",
+    "before": [
+      0,
+      "apt 2.8.4 (arm64)",
+      ""
+    ],
+    "set": [
+      0,
+      "",
+      ""
+    ],
+    "output": "09e472d3ab545765d0c071ceb866a38e173a4f209e18c5ebcc8b66f32abbcf07",
+    "watch": [
+      0,
+      29
+    ],
+    "after": [
+      0,
+      "apt 9.7.6 (arm64)",
+      ""
+    ]
+  },
+  "conventional-tag-high": {
+    "input": "95d94a902faf6e374493d1869712da8a50ef3ba48a7ecfd3cd0bea0257146d16",
+    "before": [
+      0,
+      "apt 2.8.4 (arm64)",
+      ""
+    ],
+    "set": [
+      0,
+      "",
+      ""
+    ],
+    "output": "741d0fff3ce43d14719baf60f46112a75d03db3ec9e5162a566063c277d6903f",
+    "watch": [
+      0,
+      0
+    ],
+    "after": [
+      0,
+      "apt 9.7.6 (arm64)",
+      ""
+    ]
+  }
+}
