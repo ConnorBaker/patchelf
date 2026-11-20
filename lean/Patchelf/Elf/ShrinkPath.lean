@@ -33,17 +33,16 @@ def select [Monad m] (probe : ByteArray → m Bool) (dirs prefixes needed : List
   return result
 
 /-- POSIX path bytes are explicitly NUL-terminated by the caller. This narrow
-    bridge reads at most one Elf32_Ehdr when the pathname is not UTF-8. -/
+    bridge reads at most one Elf32_Ehdr and leaves the original bytes intact. -/
 @[extern "patchelf_posix_read_elf_header"]
 opaque readRawHeader (terminated : @& ByteArray) (label : @& String) : IO ByteArray
 
 def libraryMachine (path : ByteArray) : IO (Option UInt16) := do
   try
-    let (label, bytes) ← match String.fromUTF8? path with
-      | some name => do pure (name, ← (← IO.FS.Handle.mk ⟨name⟩ .read).read 52)
-      | none => do
-        let label := reprStr path.data
-        pure (label, ← readRawHeader (path.push 0) label)
+    let label := match String.fromUTF8? path with
+      | some name => name
+      | none => reprStr path.data
+    let bytes ← readRawHeader (path.push 0) label
     if bytes.size < 52 then throw <| IO.userError s!"{label}: missing ELF header"
     if Reader.readU32 bytes 0 != 0x464c457f then throw <| IO.userError s!"{label}: not an ELF executable"
     if Reader.readU8 bytes 6 != 1 then throw <| IO.userError s!"{label}: unsupported ELF version"

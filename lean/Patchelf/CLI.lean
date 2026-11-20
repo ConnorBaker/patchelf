@@ -5,6 +5,7 @@ The Lean subcommand interface and its shared ELF operations.
 module
 
 public import Patchelf.Log
+public import Patchelf.Elf.ShrinkPath
 public import Patchelf.Elf.StackPlacement
 public import Patchelf.Elf.FileTrailer
 public import Patchelf.Elf.PoolGrowth
@@ -98,6 +99,18 @@ inductive RunResult
 
 namespace Run
 
+def dynStrings (e : ElfFile) (tag : DynTag) : Except String (List ByteArray) := do
+  let some rows := e.dynamic | throw "cannot find section '.dynamic'"
+  let some ds := e.dynstr | throw "cannot find section '.dynstr'"
+  (rows.toList.filter (·.tag == tag)).mapM fun row => do
+    let some name := ds.lookup row.value.toNat | throw "string table index out of bounds"
+    return name
+
+def lastDynString (e : ElfFile) (tag : DynTag) : Option ByteArray := do
+  let rows ← e.dynamic
+  let row ← rows.toList.reverse.find? (·.tag == tag)
+  (← e.dynstr).lookup row.value.toNat
+
 def resolveDynstrName (e : ElfFile) (off : UInt64) : Option String :=
   match e.dynstr with
   | some ds => ds.lookup off.toNat |>.bind String.fromUTF8?
@@ -109,9 +122,7 @@ def neededLibs (e : ElfFile) : List String :=
     |>.getD []
 
 def findDynstrByTag (e : ElfFile) (tag : DynTag) : Option String :=
-  e.dynamic.bind (fun dyn =>
-    dyn.toList.reverse.find? (fun d => d.tag = tag)
-      |>.bind (fun d => resolveDynstrName e d.value))
+  (lastDynString e tag).bind String.fromUTF8?
 
 def rpathValue (e : ElfFile) : Option String :=
   findDynstrByTag e DynTag.runpath |>.orElse fun _ => findDynstrByTag e DynTag.rpath
@@ -504,58 +515,31 @@ def splitColonDelimited (s : String) : List String :=
   else if s.endsWith ":" then (s.splitOn ":").dropLast
   else s.splitOn ":"
 
-/-- Probe only the ELF header, as upstream does. Production input is ELF64 LE;
-    upstream compares candidate machine bytes using the input's endianness,
-    ignoring the candidate's EI_DATA (its getElfType has an explicit FIXME). -/
-def shrinkLibraryMachine (path : String) : IO (Option UInt16) := do
-  try
-    let file ← IO.FS.Handle.mk ⟨path⟩ .read
-    let bytes ← file.read 52
-    if bytes.size < 52 then throw <| IO.userError s!"{path}: missing ELF header"
-    if Patchelf.Elf.Reader.readU32 bytes 0 != 0x464c457f then
-      throw <| IO.userError s!"{path}: not an ELF executable"
-    if Patchelf.Elf.Reader.readU8 bytes 6 != 1 then
-      throw <| IO.userError s!"{path}: unsupported ELF version"
-    let cls := Patchelf.Elf.Reader.readU8 bytes 4
-    if cls != 1 && cls != 2 then
-      throw <| IO.userError s!"{path}: ELF executable is not 32 or 64 bit"
-    return some (Patchelf.Elf.Reader.readU16 bytes 18)
-  catch
-    | .noFileOrDirectory .. => return none
-    | err => throw err
+/-- Compatibility wrappers for callers supplying ordinary text. -/
+def shrinkLibraryMachine (path : String) : IO (Option UInt16) :=
+  Patchelf.Elf.ShrinkPath.libraryMachine path.toUTF8
 
-/-- Preserve relative entries (including $ORIGIN) without resolving them.
-    Absolute directories survive only when they supply a still-unresolved
-    DT_NEEDED occurrence with matching machine bytes. Prefixes restrict only
-    those absolute-directory probes, not the relative entries. -/
 def shrinkRpath (old : String) (needed : List String) (machine : UInt16)
-    (allowedPrefixes : List String) : IO String := do
-  let mut found := Array.replicate needed.length false
-  let mut result := ""
-  for entry in splitColonDelimited old do
-    if !entry.isEmpty && !entry.startsWith "/" then
-      result := if result.isEmpty then entry else result ++ ":" ++ entry
-      continue
-    if !allowedPrefixes.isEmpty && !allowedPrefixes.any (fun pfx => entry.startsWith pfx) then continue
-    let mut useful := false
-    for (lib, i) in needed.zipIdx do
-      if found[i]! then continue
-      if (← shrinkLibraryMachine (entry ++ "/" ++ lib)) == some machine then
-        found := found.set! i true
-        useful := true
-    if useful then
-      result := if result.isEmpty then entry else result ++ ":" ++ entry
-  return result
+    (prefixes : List String) : IO String := do
+  let result ← Patchelf.Elf.ShrinkPath.shrink old.toUTF8 (needed.map String.toUTF8) machine
+    (prefixes.map String.toUTF8)
+  return String.fromUTF8! result
 
 def shrinkRpathResult (opts : Options) (input : ByteArray) (pe : ParsedElf)
     (prefixes : Option String) : IO (Except CliError RunResult) := do
-  match Run.rpathValue pe.elf with
+  let run := Run.lastDynString pe.elf .runpath
+  let rp := Run.lastDynString pe.elf .rpath
+  match run.orElse (fun _ => rp) with
   | none => pure <| legacyCacheEdit true false input pe fun bytes _ => .ok (.bytes bytes)
   | some old =>
-    let allowedPrefixes := prefixes.map splitColonDelimited |>.getD []
     try
-      let path ← shrinkRpath old (Run.neededLibs pe.elf) pe.elf.header.machine allowedPrefixes
-      pure <| legacyPathResult opts input pe path
+      let needed ← IO.ofExcept (Run.dynStrings pe.elf .needed)
+      let allowed := prefixes.map (Patchelf.Elf.ShrinkPath.components ∘ String.toUTF8) |>.getD []
+      let path ← Patchelf.Elf.ShrinkPath.shrink old needed pe.elf.header.machine allowed
+      let convert := if opts.forceRpath then run.isSome else rp.isSome && run.isNone
+      pure <| if old == path && !convert then .ok (.bytes input)
+        else legacyCacheEdit (old != path) true input pe fun bytes parsed =>
+          replacePathRowsBytes opts bytes parsed.elf path
     catch err => pure (.error (.ioError err.toString))
 
 def runShrinkRpath (p : Parsed) : IO UInt32 :=

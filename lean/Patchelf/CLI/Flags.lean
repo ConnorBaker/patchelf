@@ -59,20 +59,19 @@ def flagStep (r : Except CliError RunResult) (edit : OldSections.Edit := .other)
 def flagLine (bytes : ByteArray) : IO Unit := do
   (← IO.getStdout).write (bytes.push 10)
 
-def flagDynStrings (e : ElfFile) (tag : DynTag) : IO (List ByteArray) := do
-  let some rows := e.dynamic | throw <| IO.userError "cannot find section '.dynamic'"
-  let some ds := e.dynstr | throw <| IO.userError "cannot find section '.dynstr'"
-  (rows.toList.filter (·.tag == tag)).mapM fun row => do
-    let some name := ds.lookup row.value.toNat | throw <| IO.userError "string table index out of bounds"
-    return name
+def flagDynStrings (e : ElfFile) (tag : DynTag) : IO (List ByteArray) :=
+  IO.ofExcept (Run.dynStrings e tag)
 
-def flagReplacePath (opts : Options) (path : String) : FlagRun Unit := do
+def flagReplacePathBytes (opts : Options) (path : ByteArray) : FlagRun Unit := do
   let st ← get
   let e := st.parsed.elf
   if (e.dynamic.getD #[]).countP (·.isRpathish) > 1 then
-    flagStep (replaceMultiplePaths opts st.bytes e path) .path
+    flagStep (replaceMultiplePathsBytes opts st.bytes e path) .path
   else
-    flagStep (replacePathRows opts st.bytes e path) .path
+    flagStep (replacePathRowsBytes opts st.bytes e path) .path
+
+def flagReplacePath (opts : Options) (path : String) : FlagRun Unit :=
+  flagReplacePathBytes opts path.toUTF8
 
 def flagDropResolutionCache : FlagRun Unit := do
   let st ← get
@@ -137,11 +136,10 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     match oldPath with
     | none => flagDropResolutionCache
     | some bytes =>
-      let some old := String.fromUTF8? bytes | throw <| IO.userError "non-UTF-8 path cannot be shrunk"
-      let prefixes := (a.value "--allowed-rpath-prefixes").map splitColonDelimited |>.getD []
-      let path ← shrinkRpath old (Run.neededLibs current) current.header.machine prefixes
-      if bytes != path.toUTF8 then flagDropResolutionCache
-      flagReplacePath opts path
+      let prefixes := (a.value "--allowed-rpath-prefixes").map (ShrinkPath.components ∘ String.toUTF8) |>.getD []
+      let path ← ShrinkPath.shrink bytes (← flagDynStrings current .needed) current.header.machine prefixes
+      if bytes != path then flagDropResolutionCache
+      flagReplacePathBytes opts path
   else if a.has "--remove-rpath" then
     flagDropResolutionCache
     if oldPath.isSome then
@@ -304,21 +302,18 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         "--shrink-rpath"].contains key) &&
       a.values.all (fun (key,_) => ["--set-rpath","--set-interpreter","--output","--page-size",
         "--allowed-rpath-prefixes"].contains key) then
-    let mut request := a.value "--set-rpath"
+    let mut request := (a.value "--set-rpath").map String.toUTF8
     if a.has "--shrink-rpath" && foreign then
       let v ← IO.ofExcept (ClassView.view input)
       let refs ← IO.ofExcept (v.dynamicStrings input)
-      let utf8 : ByteArray → IO String := fun s => match String.fromUTF8? s with
-        | some str => pure str
-        | none => throw <| IO.userError "invalid path UTF-8"
       let last := fun (tag : Nat) => (refs.filter (fun (k,_) => k == tag)).back?.map Prod.snd
       if let some old := (last 29).orElse (fun _ => last 15) then
-        let libs ← (refs.toList.filterMap (fun (k,s) => if k == 1 then some s else none)).mapM utf8
+        let libs := refs.toList.filterMap fun (k,s) => if k == 1 then some s else none
         -- The C++ comparison interprets both e_machine words in the source
         -- byte order. Comparing the same raw little-endian view of both words
         -- gives this equality even when the two EI_DATA values differ.
-        request := some (← shrinkRpath (← utf8 old) libs (Reader.readU16 input 18)
-          ((a.value "--allowed-rpath-prefixes").map splitColonDelimited |>.getD []))
+        request := some (← ShrinkPath.shrink old libs (Reader.readU16 input 18)
+          ((a.value "--allowed-rpath-prefixes").map (ShrinkPath.components ∘ String.toUTF8) |>.getD []))
       else
         if (v.section input ".note.nixos.ldcache").isOk then
           throw <| IO.userError "cache invalidation required"
@@ -327,7 +322,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         return ← publishFlagFile a opts path input out
     if let some requested := request then
       if foreign || !a.has "--shrink-rpath" then
-        let result := ClassView.setClassPath input requested.toUTF8 opts.forceRpath
+        let result := ClassView.setClassPath input requested opts.forceRpath
           ((a.value "--set-interpreter").map String.toUTF8) (opts.pageSize.getD 4096)
           (a.has "--no-clobber-old-sections")
         match result with
