@@ -29,6 +29,7 @@ def run(exe, *args, env=None):
     return subprocess.run([exe,*args], capture_output=True, env=env, timeout=60)
 cases = [
     ("original", "original-consumer", [("libalpha.so","libbeta.so"),("libbeta.so","libalpha.so")], "exchanged"),
+    ("unknown-tag", "opaque-tag", [("libalpha.so","libbeta.so"),("libbeta.so","libalpha.so")], "exchanged"),
     ("separate-pools", "split-consumer", [("libalpha.so","alpha.so")], "suffix"),
     ("different-meanings", "divergent-consumer", [("libalpha.so","alpha.so"),("libzebra.so","zebra.so")], "suffix"),
 ]
@@ -37,6 +38,8 @@ for label, src_name, pairs, world in cases:
     src = root / src_name
     original = src.read_bytes()
     before = observe(original)
+    if label == "unknown-tag":
+        assert before["unknown"], "the retained numeric observation needs an actual source row"
     for mode, opts in [("replace", []), ("set-path-and-replace", ["--set-rpath", "$ORIGIN/candidate"]), ("osabi-and-replace", ["--set-os-abi","FreeBSD"])]:
         out = a.out / (label + "-" + mode)
         sentinel = b"unwritten destination"
