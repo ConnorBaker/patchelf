@@ -220,16 +220,21 @@ def retainChanged (src out : ByteArray) : Except String Unit :=
 def hasRequestRole (source : PathNameSource) (text : ByteArray) : Bool :=
   text.isEmpty || !source.linked.isEmpty || source.worlds.any (fun (_,rs) => !rs.isEmpty)
 
-def check (src : ByteArray) (source : PathNameSource) (text : ByteArray) (force : Bool)
+def checkElected (src : ByteArray) (source target : PathNameSource) (text : ByteArray) (force : Bool)
     (out : ByteArray) (presentEmpty : Bool := false) : Except String ByteArray := do
   need (hasRequestRole source text) "no acquired DYNAMIC for requested path"
-  let some target ← pathNameSource out | throw "missing emitted path/name roles"
   need (normalize target.meaning == (if presentEmpty then someMeaning source.meaning text force
     else setMeaning source.meaning text force))
     "requested path or retained symbol/string meaning changed"
   need (policies target == policies source) "retained dynamic policy changed"
   retainChanged src out
   return out
+
+def check (src : ByteArray) (source : PathNameSource) (text : ByteArray) (force : Bool)
+    (out : ByteArray) (presentEmpty : Bool := false) : Except String ByteArray := do
+  need (hasRequestRole source text) "no acquired DYNAMIC for requested path"
+  let some target ← pathNameSource out | throw "missing emitted path/name roles"
+  checkElected src source target text force out presentEmpty
 
 /-- The finite source demand set reserves every occurrence of each elected
 retained spelling, including nonzero empty names. This is conservative when

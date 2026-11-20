@@ -3,6 +3,7 @@ public import Patchelf.CLI.PathSharing
 public import Patchelf.Elf.MappedPathSet
 public import Patchelf.Elf.Validate
 public import Patchelf.Elf.PathlessMemory
+public import Patchelf.Elf.PathVersionNeeds
 @[expose] public section
 namespace Patchelf.CLI.PathOccurrences
 open Patchelf.Elf ClassView
@@ -94,14 +95,16 @@ def checkCounted (src : ByteArray) (s target : PathNameSource) (raw : ByteArray)
 
 def check (src : ByteArray) (s : PathNameSource) (raw : ByteArray) (force : Bool)
     (out : ByteArray) : Except String ByteArray := do
-  if !multiple s then
-    if raw.data.contains 0 then return ← MappedPathSet.checkRaw src s raw force out
-    return ← MappedPathSet.check src s raw force out
   let some target ← pathNameSource out | throw "missing emitted path roles"
-  checkCounted src s target raw force
-  need (MappedPathSet.normalize target.meaning == (← goal src s raw force)) "published search-path occurrences differ"
-  need (MappedPathSet.policies target == MappedPathSet.policies s) "retained dynamic policy changed"
-  MappedPathSet.retainChanged src out
+  if !multiple s then
+    let _ ← MappedPathSet.checkElected src s target (InterpSection.visible raw) force out (raw.data.contains 0)
+    checkCounted src s target raw force
+  else
+    checkCounted src s target raw force
+    need (MappedPathSet.normalize target.meaning == (← goal src s raw force)) "published search-path occurrences differ"
+    need (MappedPathSet.policies target == MappedPathSet.policies s) "retained dynamic policy changed"
+    MappedPathSet.retainChanged src out
+  PathVersionNeeds.check src s out target
   return out
 
 def choose (src : ByteArray) (source : Option PathNameSource) (raw : ByteArray) (force : Bool)
