@@ -16,20 +16,25 @@ def need (ok : Bool) (why : String) : Except String Unit :=
 def View.shBase (v : View) (i : Nat) := v.sht.pos + i*v.format.sectionTable.size
 def View.phBase (v : View) (i : Nat) := v.pht.pos + i*v.format.program.size
 
-def View.backing (v : View) (bs : ByteArray) (va size : Nat) : Except String Span := do
+/-- Resolve a virtual span using indexed fields of the elected program table. -/
+def View.backingWith (v : View) (fileSize : Nat) (program : Nat → Slot → Nat)
+    (va size : Nat) : Except String Span := do
   let mut origins := #[]
   for i in [:v.segments.size] do
-    let p := v.format.field bs v.format.program (v.phBase i)
+    let p := program i
     if p .kind != 1 then continue
     let covered := va ≥ p .address && va+size ≤ p .address+min (p .fileSize) (p .memorySize)
     if (Span.mk va size).overlaps ⟨p .address,p .memorySize⟩ then
       need covered "partial or zero-fill LOAD backing"
     if covered then
       let file : Span := ⟨p .offset+va-p .address,size⟩
-      need (file.within bs.size) "LOAD file backing ends outside the file"
+      need (file.within fileSize) "LOAD file backing ends outside the file"
       origins := origins.push file
   let #[origin] := origins | throw "ambiguous or missing LOAD backing"
   return origin
+
+def View.backing (v : View) (bs : ByteArray) (va size : Nat) : Except String Span :=
+  v.backingWith bs.size (fun i => v.format.field bs v.format.program (v.phBase i)) va size
 
 def runtimeStrings (v : View) (bs : ByteArray) : Except String (Array (Nat × ByteArray)) := do
   let i ← uniqueIndex v.segments (·.kind == 2) "runtime DYNAMIC"

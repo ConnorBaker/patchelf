@@ -119,15 +119,16 @@ structure View where
 /-- Program and section headers are different wire records in ELF32 and ELF64.
     Sizes and field origins below follow gABI tables 2.1, 3.1 and 7.1. All
     scalar reads are inside a complete header or table checked before use. -/
-def view (bs : ByteArray) : Except String View := do
-  unless bs.extract 0 4 == Layout.magic && bs[6]? == some 1 do throw "invalid ELF identification"
-  let some cls := bs[4]? | throw "missing EI_CLASS"
-  let some order := bs[5]? | throw "missing EI_DATA"
+def viewTables (hdr : ByteArray) (fileSize : Nat)
+    (program sectionRow : Format → Nat → Slot → Nat) : Except String View := do
+  unless hdr.extract 0 4 == Layout.magic && hdr[6]? == some 1 do throw "invalid ELF identification"
+  let some cls := hdr[4]? | throw "missing EI_CLASS"
+  let some order := hdr[5]? | throw "missing EI_DATA"
   unless (cls == 1 || cls == 2) && (order == 1 || order == 2) do throw "unsupported ELF encoding"
   let f := Format.mk (cls == 2) (order == 2)
   let header := f.header.size
-  unless header ≤ bs.size do throw "truncated ELF header"
-  let read := f.field bs f.header 0
+  unless header ≤ hdr.size do throw "truncated ELF header"
+  let read := f.field hdr f.header 0
   let obj := read .kind
   unless (obj == 2 || obj == 3) && read .version == 1 do throw "wrong ELF type or version"
   let po := read .phoff
@@ -138,22 +139,27 @@ def view (bs : ByteArray) : Except String View := do
   let sn := read .shnum
   let names := read .shstrndx
   unless read .ehsize == header && ps == f.program.size && ss == f.sectionTable.size && names < sn &&
-      po + pn*ps ≤ bs.size && so + sn*ss ≤ bs.size do throw "invalid ELF header table bounds"
+      po + pn*ps ≤ fileSize && so + sn*ss ≤ fileSize do throw "invalid ELF header table bounds"
   let mut segments := #[]
   for i in [:pn] do
     let base := po + i*ps
-    let p := f.field bs f.program base
+    let p := program f base
     let flags := f.program.locate .flags base
     segments := segments.push ⟨p .kind, ⟨p .offset,p .fileSize⟩,
       p .flags, flags.pos + f.digit flags.len 0⟩
   let mut sections := #[]
   for i in [:sn] do
-    let s := f.field bs f.sectionTable (so+i*ss)
+    let s := sectionRow f (so+i*ss)
     let file := Span.mk (s .offset) (s .fileSize)
     let kind := s .kind
-    unless kind == 8 || file.within bs.size do throw "section outside file"
+    unless kind == 8 || file.within fileSize do throw "section outside file"
     sections := sections.push ⟨s .name,kind,file,s .address,s .link⟩
   return ⟨f,obj,names,⟨0,header⟩,⟨po,pn*ps⟩,⟨so,sn*ss⟩,sections,segments⟩
+
+/-- Interpret a complete file with the same header and table consumer used by traced readers.
+    Field origins and the resulting ranges are absolute file offsets. -/
+def view (bs : ByteArray) : Except String View :=
+  viewTables bs bs.size (fun f => f.field bs f.program) (fun f => f.field bs f.sectionTable)
 
 def Span.bytes (s : Span) (bs : ByteArray) := bs.extract s.pos (s.pos + s.len)
 
