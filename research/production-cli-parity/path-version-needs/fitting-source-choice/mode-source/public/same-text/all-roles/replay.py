@@ -30,6 +30,8 @@ def check(m):
     f=out/(m+'.olean');r=subprocess.run([a.lean.resolve(),'-j1','-DwarningAsError=true','-o',f,m+'.lean'],cwd=src,env=env,text=True,capture_output=True)
     (w/(m+'.log')).write_text(r.stdout+r.stderr)
     r.check_returncode()
+    if m in index:
+        assert hashlib.sha256(f.read_bytes()).hexdigest()==index[m]["facets"][".olean"],m
 done=set()
 while done!=todo:
     wave=sorted(n for n in todo-done if deps[n]<=done)
