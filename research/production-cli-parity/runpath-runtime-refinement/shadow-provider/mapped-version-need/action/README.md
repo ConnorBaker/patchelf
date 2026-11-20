@@ -1,0 +1,13 @@
+# Simultaneous substitution is an operation on the decoded value
+
+The production source `245578b13867e32bfdc0295c10b1672f38c318f6` elects the linked and mapped string rows, ordered GNU provider/auxiliary requirements, exported version definitions, hash and symbol evidence, and imported version bindings. For this declared interpretation, the effect of a request is determined entirely by the decoded value. The theorem `source_action` proves the equation for every source value and request, including empty and conflicting option lists.
+
+```lean
+s.meaning pairs = applyRename pairs (s.meaning [])
+```
+
+The right side takes no header, offset, virtual address or source byte array as an argument. Some components of the *value* retain low-level evidence, including symbol-row bytes, object spans and hash routes. The theorem does not make layouts that differ in those observations equivalent. For any two source values with the same denotation, `source_ext` proves equality after the requested action. The last applicable option selects a new spelling once from the original name. The provider field of an imported version request changes while the version names, hash, hidden bit and ordinary/exact classification remain. Repeated GNU auxiliary slots retain last-assignment priority. `check_action` connects this result to the Boolean comparison performed by the actual production checker after it elects the destination. [Strict source proofs](FactorAction.lean)
+
+A genuine i386 input has a mapped GNU requirement chain at VA 0x85a0. Copying the 32-byte group to 0x8600 and changing the elected pointer preserves the source and requested values, even though the request itself has a nontrivial effect. Changing one selected auxiliary hash byte in the relocated group falsifies both equalities, and the production checker refuses the claimed source identity. The equations concern the decoded request and checker. Establishing that a realized edit can always be chosen under useful source conditions is a separate obligation. [Actual reader controls](ReadAction.lean)
+
+Run the replay with a built Lean project at the exact source revision, the `count-one` source produced by the parent comparison generator, the pinned Lake executable, and a fresh directory. The replay explicitly compiles the proof file with warnings promoted to errors, prints the three public axiom sets, and checks all control results. All three depend only on `propext` and `Quot.sound`. No mathematical library dependency was added. The proof is a separate research artifact and contributes no reduction in the production source count. [Replay](replay.py)
