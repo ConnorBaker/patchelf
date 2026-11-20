@@ -1,0 +1,39 @@
+{
+  "writer": "fa7a9e25cc9204d6859fd378ec6414e7b3f777f12db2361b4f41c08a7964fb0b",
+  "cases": {
+    "count-one": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "other.so",
+        "--replace-needed",
+        "other.so",
+        "libchoice.so",
+        "--output",
+        "published.elf",
+        "input.elf"
+      ],
+      "source": "341663d11f49f6d04c666c654cbe01345e6b7cdcf3ffdda4724baca569bd26a9",
+      "witness_and_output": "64180b4a7edf5d5caa335880b486972df2445b3ec75f3c7a309470b47b6141e3",
+      "exit": 0,
+      "new_file_executable": true
+    },
+    "absent": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "other.so",
+        "--replace-needed",
+        "other.so",
+        "libchoice.so",
+        "--output",
+        "published.elf",
+        "input.elf"
+      ],
+      "source": "e073eb4331e67b44620ce3c4d80c2e4fbcb113afcdc2b940f6aa130bca49dddb",
+      "witness_and_output": "85a0ebc2a9233e6ea2db6f0d3fc16854b1f460210bcae04d20457c48aaf5e599",
+      "exit": 0,
+      "new_file_executable": true
+    }
+  }
+}
