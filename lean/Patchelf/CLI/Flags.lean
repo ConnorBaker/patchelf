@@ -9,6 +9,7 @@ public import Patchelf.Elf.ClassDynamicFlags
 public import Patchelf.Elf.ClassInterpRepair
 public import Patchelf.Elf.ClassPathSlot
 public import Patchelf.Elf.NeededSpelling
+public import Patchelf.Elf.ClassSoname
 public import Patchelf.Elf.ClassNeeded
 
 @[expose] public section
@@ -374,6 +375,51 @@ def debugShiftOverrun (a : FlagArgs) (input : ByteArray) : Bool := Id.run do
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
   let foreign := input[4]? == some 1 || input[5]? == some 2
+  if foreign && (a.value "--set-soname").isSome && a.replacements.isEmpty && a.renames.isEmpty &&
+      a.flags.all (fun key => ["--debug","--no-sort","--no-clobber-old-sections",
+        "--force-rpath","--print-soname","--print-rpath","--print-needed"].contains key) &&
+      a.values.all (fun (key,_) => ["--set-soname","--set-rpath","--set-interpreter",
+        "--output","--page-size"].contains key) then
+    let v ← IO.ofExcept (ClassView.view input)
+    if a.has "--print-soname" && v.objType == 3 then
+      let refs ← IO.ofExcept (v.dynamicStrings input)
+      if let some name := ClassView.sonameMeaning refs then
+        unless name.isEmpty do flagLine name
+    let refs ← IO.ofExcept (v.dynamicStrings input)
+    let reserve := if !refs.any (fun r => r.1 == 15 || r.1 == 29) then
+      (a.pathValue "--set-rpath").getD {} else {}
+    let named ← IO.ofExcept (ClassView.setClassSoname input
+      ((a.value "--set-soname").getD "").toUTF8 (opts.pageSize.getD 4096)
+      (a.has "--no-clobber-old-sections") reserve)
+    if a.has "--print-rpath" then
+      let refs ← IO.ofExcept ((← IO.ofExcept (ClassView.view named)).dynamicStrings named)
+      let last := fun tag => ((refs.filter (fun r => r.1 == tag)).back?).map Prod.snd
+      flagLine (((last 29).orElse fun _ => last 15).getD {})
+    let out ← if let some requested := a.pathValue "--set-rpath" then
+      let nv ← IO.ofExcept (ClassView.view named)
+      let source ← if let some ip := a.value "--set-interpreter" then
+        if ip.isEmpty then pure named else IO.ofExcept (nv.setInterpreter named ip.toUTF8)
+        else pure named
+      let sv ← IO.ofExcept (ClassView.view source)
+      let stored := if !refs.any (fun r => r.1 == 15 || r.1 == 29) && !requested.isEmpty then
+        ClassView.storedStringRow sv source requested
+          (if opts.forceRpath then 15 else 29)
+        else .error "use path command"
+      match stored with
+      | .ok out =>
+        let before ← IO.ofExcept ((← IO.ofExcept (ClassView.view source)).stringRoles source)
+        let after ← IO.ofExcept ((← IO.ofExcept (ClassView.view out)).stringRoles out)
+        unless after == before.map (fun rows => #[(if opts.forceRpath then 15 else 29,requested)] ++ rows) do
+          throw <| IO.userError "joint SONAME/path role readback differs"
+        pure out
+      | .error _ => IO.ofExcept (ClassView.setClassPath source requested opts.forceRpath
+          none (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections"))
+      else if let some ip := a.value "--set-interpreter" then
+        if ip.isEmpty then pure named
+        else IO.ofExcept ((← IO.ofExcept (ClassView.view named)).setInterpreter named ip.toUTF8)
+      else pure named
+    if a.has "--print-needed" then printNeededLines (← IO.ofExcept (ClassView.view out)) out
+    return ← publishPathOrNeeded a opts path input out
   if foreign && a.renames.isEmpty &&
       a.flags.all (fun k => ["--debug","--no-sort","--no-clobber-old-sections","--remove-rpath",
         "--print-needed","--print-rpath"].contains k) &&

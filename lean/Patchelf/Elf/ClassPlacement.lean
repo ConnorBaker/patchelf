@@ -501,13 +501,15 @@ def replacedStrings (refs : Array (Nat × ByteArray)) (tag : Nat) (old : Option 
     follow their owning section. An interpreter may share this allocation. -/
 def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prepend : Bool)
     (interpreter : Option ByteArray) (pageSize : Nat) (keepOld : Bool) (replacePath : Bool := false)
-    (fitted : Option Nat := none) (extendPool : Bool := false) : Except String ByteArray := do
+    (fitted : Option Nat := none) (extendPool : Bool := false) (replaceSoname : Bool := false) : Except String ByteArray := do
   let v ← view input
   let f := v.format
   let dyn ← v.section input ".dynamic"
   let pool ← v.section input ".dynstr"
   let ds ← uniqueIndex v.sections (· == pool) "dynamic string pool"
   let refs ← v.dynamicStrings input
+  if replaceSoname then
+    need (tag == 14 && !prepend && !replacePath && fitted.isNone && !extendPool) "invalid SONAME replacement mode"
   if extendPool then
     need (replacePath && (tag == 15 || tag == 29) && !text.isEmpty && interpreter.isNone && fitted.isNone)
       "in-place pool extension requires an existing path"
@@ -516,10 +518,10 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
       interpreter.isNone) "fitted pool replacement requires an i386 path"
   if replacePath then
     need (!prepend && (extendPool || fitted.isSome || appendedPath refs tag text)) "allocating replacement requires an appended path component"
-  else if tag != 1 then
+  else if tag != 1 && tag != 14 then
     need (!refs.any (fun (key,_) => key == 15 || key == 29)) "search path already present"
   need (!(v.section input ".note.nixos.ldcache").isOk) "cached input requires cache invalidation"
-  if text.isEmpty && tag != 1 then
+  if text.isEmpty && tag != 1 && tag != 14 then
     if let some ip := interpreter then
       if !ip.isEmpty then return ← v.setInterpreter input ip
     return input
@@ -624,7 +626,10 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   let row := fun i => f.field input f.dynamic (base i)
   let ids := (Array.range count).takeWhile (fun i => row i .tag != 0)
   let stop := ids.size
-  let insertionRow ← if replacePath then
+  let insertionRow ← if replaceSoname then
+    let some i := (ids.filter (fun i => row i .tag == 14)).back? | throw "missing source SONAME"
+    pure i
+  else if replacePath then
     uniqueIndex ids (fun i => row i .tag == tag && fitted.all (· == row i .value)) "source string row"
   else do
     f.checkSpare input dyn.file stop
@@ -665,7 +670,9 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   let fresh ← checked.dynamicStrings target
   let value ← requestedCString target (pos + pathIndex) text
   let old := if tag == 1 then fitted.bind (StringTable.mk strings).lookup else none
-  let expected := if replacePath then replacedStrings refs tag old value
+  let expected := if replaceSoname then
+                    refs.mapIdx fun i r => if (refs.extract (i+1) refs.size).all (fun r => r.1 != 14) && r.1 == 14 then (14,value) else r
+                  else if replacePath then replacedStrings refs tag old value
                   else if prepend then #[(tag,value)] ++ refs else refs.push (tag,value)
   need (fresh == expected && (← runtimeStrings checked target) == fresh)
     "dynamic readback differs"
