@@ -1,0 +1,110 @@
+{
+  "cli": {
+    "coordinates": {
+      "file": "nix",
+      "source_sha": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+      "fit_sha": "095569833aedc36ec7618f3d009738fecb8468355f41574f65086b219ab730a4",
+      "normal_sha": "a9ddb97faf0d8dfca585628f57fe3e98627c392089b311e21d73855aec00a3c6",
+      "normalbytes": 8524056,
+      "originalbytes": 8288104,
+      "oldlen": 757,
+      "newlen": 703,
+      "pool": [
+        83692,
+        196855
+      ],
+      "index": 195403,
+      "lo": 279095,
+      "changed": 673,
+      "public": 0,
+      "prints": true
+    },
+    "normal9eSHA": "095569833aedc36ec7618f3d009738fecb8468355f41574f65086b219ab730a4",
+    "sameAsDirect": true,
+    "client": [
+      "direct",
+      0,
+      "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      [
+        "/tmp/patchelf-nix-inplace-qkRAWaZN/cli/providers/libnixstore.so.2.36.0"
+      ],
+      ""
+    ]
+  },
+  "lib": {
+    "coordinates": {
+      "file": "libnixstore.so.2.36.0",
+      "source_sha": "e27c051675a415c142ea2fe83153350691d41c45a8dd17a8663da5b44341e690",
+      "fit_sha": "65c1a17cbd2b32b83dfa6e5f80db8714164cdad1f3020aec2930dae48835dbe0",
+      "normal_sha": "ee577b04e18d0276a440870c61672f72bfde0db36547cf3ff96379edd58b6cf0",
+      "normalbytes": 11354912,
+      "originalbytes": 10939616,
+      "oldlen": 588,
+      "newlen": 537,
+      "pool": [
+        145944,
+        406684
+      ],
+      "index": 404880,
+      "lo": 550824,
+      "changed": 458,
+      "public": 0,
+      "prints": true
+    },
+    "normal9eSHA": "65c1a17cbd2b32b83dfa6e5f80db8714164cdad1f3020aec2930dae48835dbe0",
+    "sameAsDirect": true,
+    "client": [
+      "direct",
+      0,
+      "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      [
+        "/tmp/patchelf-nix-inplace-qkRAWaZN/lib/providers/libseccomp.so.2"
+      ],
+      ""
+    ]
+  },
+  "objectControls": {
+    "equal-before": {
+      "i": 124,
+      "original": "58",
+      "naive": "58",
+      "reserved": "58",
+      "normal": "58",
+      "outputSize": 10939616,
+      "outputSHA": "5f42c149294c8be12669e5ce0228df387911a9697d022c160ec6a7d49e352873"
+    },
+    "changed": {
+      "i": 125,
+      "original": "47",
+      "naive": "36",
+      "reserved": "36",
+      "normal": "47",
+      "outputSize": 11354912,
+      "outputSHA": "d55565872ecb333b6ec5316ed4eba31b625e3537cf2c0616beae3fd742235ade"
+    },
+    "gap": {
+      "i": 587,
+      "original": "98",
+      "naive": "88",
+      "reserved": "98",
+      "normal": "98",
+      "outputSize": 11354912,
+      "outputSHA": "362b05536e673db88e0b6afb6e7763c5437127b26705f7ee837ad66bf975fbc7"
+    },
+    "nul": {
+      "i": 588,
+      "original": "0",
+      "naive": "0",
+      "reserved": "0",
+      "normal": "0",
+      "outputSize": 10939616,
+      "outputSHA": "a86ba48f025e7df21810054baed672e4a540aefdbe4ed096acf3670de1117ecd"
+    }
+  },
+  "errorOrder": {
+    "sourceSHA": "46fa07e565174381ee87457661ece23535e925fd4e8d0fea6b45a8c1d7f71eb4",
+    "corrected": "acquired=[65536, 32768, 16384, 8192, 4096] result=Except.error \"invalid symbol table in dependency spelling\"",
+    "old": "invalid symbol table in dependency spelling",
+    "initial": "no single runtime file origin"
+  }
+}
