@@ -360,7 +360,7 @@ def versionResources (src : ByteArray) (source : PathNameSource) :
 
 /-- Authority to overwrite one original spelling in noncanonical versioned files.
     Each source role supplies its pool, references, table reads and object payloads. -/
-def versionSlot (src : ByteArray) (area : Span) (index : Nat) (old text : ByteArray) : Except String Unit := do
+def versionSlot (src : ByteArray) (area : Span) (index : Nat) (old text : ByteArray) : Except String Nat := do
   let some s ← pathNameSource src | throw "unsupported versioned path source"
   need (supported s true && index > 0) "uninterpreted versioned path consumer"
   let roles ← pools src s
@@ -368,7 +368,6 @@ def versionSlot (src : ByteArray) (area : Span) (index : Nat) (old text : ByteAr
     (r.rows.filter (fun row => pathTag row.1)).map Prod.snd == #[index] &&
     (StringTable.mk r.pool).lookup index == some old)) "versioned path coordinates differ"
   let span := Span.mk (area.pos+index) (old.size+1)
-  let patch := rewritePathRange (span.bytes src) 0 old.size text
   let (_,resources) ← versionResources src s
   let mut reads := (← prepare src s 29 false).reads ++ resources ++ (← objectProtectionAt src s (.ok [span]))
   for r in s.linked do reads := r.extent :: reads
@@ -378,8 +377,21 @@ def versionSlot (src : ByteArray) (area : Span) (index : Nat) (old text : ByteAr
     for name in roleNames s r false do
       if name.size ≤ old.size && old.extract (old.size-name.size) old.size == name then
         reads := ⟨span.pos+old.size-name.size,name.size+1⟩ :: reads
-  need (reads.all (fun r => r.within src.size) &&
-    decide (StoredNeeded.Licensed src [(span,patch)] (reads.filter (·.overlaps span)))) "versioned spelling shares changed bytes"
+  need (reads.all (fun r => r.within src.size)) "versioned read exceeds source"
+  let required := reads.filter (·.overlaps span)
+  let before := span.bytes src
+  -- Preserve the tail from the first observable byte that clearing would change.
+  -- Bytes inside the requested spelling and terminator must still satisfy every read.
+  let stop := if text.size ≤ old.size then Id.run do
+    for i in [text.size+1:old.size] do
+      let pos := span.pos+i
+      if before[i]? != some 88 && required.any (fun r => r.pos ≤ pos && pos < r.pos+r.len) then
+        return i
+    return old.size
+    else old.size
+  let patch := rewritePathRange before 0 stop text
+  need (decide (StoredNeeded.Licensed src [(span,patch)] required)) "versioned spelling shares changed bytes"
+  return stop
 
 /-- Reuse source pool space outside all elected string/name demands. -/
 def spellingPlan (src : ByteArray) (source : PathNameSource) (text : ByteArray)

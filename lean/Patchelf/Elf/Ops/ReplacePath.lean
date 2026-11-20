@@ -54,6 +54,7 @@ def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
     input.extract sourcePool.offset.val poolEnd == v.dynstr.bytes &&
     e.dynstr.map (·.bytes) == some v.dynstr.bytes)
   let endOff := start + old.size
+  let mut writableEnd := endOff
   let disjoint := fun off size =>
     decide (IntervalDisjoint (pool.offset.val + start) (pool.offset.val + endOff) off (off + size))
   guard (disjoint 0 Layout.ehdrSize &&
@@ -89,6 +90,7 @@ def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
       guard (definitions.isSome && i < rows.size)
     else guard (knownPathConsumerFor e.header.machine.toNat row.tag)
   guard (pathCount == 1)
+  let mut splitVersionRoot := false
   for d in rows do
     match d.tag with
     | .strtab => guard (d.value.toNat == pool.addr.val)
@@ -96,7 +98,10 @@ def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
     | .symtab | .verneed =>
       let idx ← if d.tag == .symtab then e.dynsymIdx else e.verneedIdx
       let s ← e.sections[idx]?
-      guard (s.addr.val == d.value.toNat && s.link.toNat == pi && hasSectionMapping e s)
+      guard (s.link.toNat == pi && hasSectionMapping e s)
+      if s.addr.val != d.value.toNat then
+        guard (d.tag == .verneed)
+        splitVersionRoot := true
     | _ => pure ()
   for i in [:e.sections.size] do
     let s ← e.sections[i]?
@@ -128,11 +133,15 @@ def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
           guard (size == s.encodedSize)
         if canonical.isNone then
           let requested ← request
-          (ClassView.MappedPathSet.versionSlot input ⟨pool.offset.val,pool.encodedSize⟩ start old requested).toOption
-        guard (!vn.entries.any (fun n =>
-          hits n.vn_file.toNat || n.aux.any (fun a => hits a.vna_name.toNat)))
+          let length ← (ClassView.MappedPathSet.versionSlot input ⟨pool.offset.val,pool.encodedSize⟩ start old requested).toOption
+          writableEnd := start + length
+          splitVersionRoot := false
+        else
+          guard (!vn.entries.any (fun n =>
+            hits n.vn_file.toNat || n.aux.any (fun a => hits a.vna_name.toNat)))
       | _ => none
-  return (start, endOff)
+  guard (!splitVersionRoot)
+  return (start, writableEnd)
 
 /-- Select the single path for the typed subcommand operation. -/
 def exclusivePath? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (definitions : Option (ClassView.SourceDefinitions input) := none) (request : Option ByteArray := none) :
