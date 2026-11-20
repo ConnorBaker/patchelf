@@ -4,7 +4,9 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 03:36 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 03:45 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+
+Elect the requested search string from both the named file view and the runtime image. Vary their origins independently and execute the guest against distinguishable providers. Sort LOAD headers and check nominal extents before attributing the behavior to a malformed input. All four tools printed the requested path while the i386 guest still selected the old provider. [Source-specific review](research/production-cli-parity/runpath-runtime-refinement/shadow-provider/README.md).
 
 Selected production `c4641b02` has the exact `dab383e` Lean tree. The shared section-name reader rejects the two former malformed-file successes. Local suites 78/0/1, upstream 64/1/9. All 18 expanded requests match upstream success/refusal; six meet the literal diagnostic assertions. Joined cache and i386 work remains source-specific. [Suite and native controls](research/production-cli-parity/needed-owner-integration/README.md).
 

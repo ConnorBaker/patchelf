@@ -4,7 +4,9 @@ The planned research recommendation is complete. The whole executable ELF port, 
 
 ## Current state
 
-Reconciled 2026-11-20 03:25 UTC. Production `c4641b02` selects the exact `dab383e` Lean tree. [Selected suites](production-cli-parity/needed-owner-integration/README.md) report 78 passes and one skip locally, and 64 passes, one failure and nine skips across all 74 upstream host scripts.
+Reconciled 2026-11-20 03:45 UTC. Production `c4641b02` selects the exact `dab383e` Lean tree. [Selected suites](production-cli-parity/needed-owner-integration/README.md) report 78 passes and one skip locally, and 64 passes, one failure and nine skips across all 74 upstream host scripts.
+
+The current RUNPATH discriminator is a sorted i386 executable where all four tested editors return success and print the requested path, yet glibc still loads the old provider. The production comparison d748 has completed its suites with 78/0/1 locally and 64/1/9 upstream. [Provider evidence](production-cli-parity/runpath-runtime-refinement/shadow-provider/README.md).
 
 | Track | Verified result and boundary |
 | --- | --- |
