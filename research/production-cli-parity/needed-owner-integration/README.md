@@ -152,3 +152,9 @@ For the guest comparison, first run the existing x86 harness with the pinned ups
 python3 guest-tail.py --run "$GUEST_OUTPUT" --fixtures "$X86_FIXTURES" \
   --sysroot "$X86_SYSROOT" --qemu "$QEMU_X86_64"
 ```
+
+## Preserving the PPC64 residual suffix at the original pool address
+
+Case 61 gives a source with a RUNPATH at index 12 and a residual NEEDED row at index 13 after the first DT_NULL. Overwriting that string would change the residual reading. Ten mapped bytes between the old pool and .text suffice for a different construction. Append the requested text there, enlarge both string-size declarations, and change the active path index to 190. The independently constructed /other and $ORIGIN/a outputs keep all program headers, file length and the complete previous suffix. The latter uses the last available byte and the PPC64 musl loader resolves a/libtest.so. Adding one more character would intersect .text under this policy. Upstream also preserves the suffix, using a moved pool. [Executable construction](ppc-pool-tail.py) · [Independent readings and tool hashes](ppc-pool-tail.json)
+
+Replay with Python 3, passing tests/endianness/ppc64/main and libtest.so from upstream, qemu-ppc64-static, the Adélie PPC64 musl loader, the 8101 editor, and a new output directory as positional arguments. The runner generates the post-NULL row from the original fixture. This control tests loader dependency listing on one ELF64 big-endian file.

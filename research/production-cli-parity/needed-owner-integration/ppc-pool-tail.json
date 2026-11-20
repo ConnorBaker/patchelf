@@ -1,0 +1,83 @@
+{
+  "fixture": "306b413d09dbdc99e2b86e1d6b0f0b0e5492a3a762a2b90739cc1b77c66eef74",
+  "source": {
+    "file": "83e55612f494a552b998add77082021356d48720d9bf517e4d387348c6531e4f",
+    "size": 66920,
+    "pool": [
+      696,
+      696,
+      190
+    ],
+    "path": "/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib",
+    "index": 12,
+    "residual": "nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib",
+    "guest_list": 127,
+    "resolved_local": false,
+    "headers": "b6f0630e435942695811352a8431a5efb598bceecb3566739d4ae911156416c5"
+  },
+  "guest_loader": "b21a4f86ffd1692706e1a552952b2c9d5fa5c81ae32b6584f3b9f884403e8b61",
+  "qemu": "efb8e968425d72b7114aa85af08a336a3a2bace550f5f30329858ce6ff22ff33",
+  "provider": "20063b172b0f2aec3c02a49e5d9e8b0e65ad28524f74b33ce0d423dc0b64b452",
+  "reader": "eeda1f1b36d149da297ff45358a1dba6f3e901e07bdf5aff3f7db4ad4fee2173",
+  "cases": {
+    "short": {
+      "file": "478f001047c2f16f299a59035bab1da1f520d93fd1c6fb130c305ff01474ca4d",
+      "size": 66920,
+      "pool": [
+        696,
+        696,
+        197
+      ],
+      "path": "/other",
+      "index": 190,
+      "residual": "nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib",
+      "guest_list": 127,
+      "resolved_local": false,
+      "headers": "b6f0630e435942695811352a8431a5efb598bceecb3566739d4ae911156416c5",
+      "changed_offsets": [
+        886,
+        887,
+        888,
+        889,
+        890,
+        891,
+        65023,
+        65103,
+        66319
+      ]
+    },
+    "exact": {
+      "file": "7c83b8377f60e81ef407f7c21dbc047fb0df60697070e708636f35d5a0be2562",
+      "size": 66920,
+      "pool": [
+        696,
+        696,
+        200
+      ],
+      "path": "$ORIGIN/a",
+      "index": 190,
+      "residual": "nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib",
+      "guest_list": 0,
+      "resolved_local": true,
+      "headers": "b6f0630e435942695811352a8431a5efb598bceecb3566739d4ae911156416c5",
+      "changed_offsets": [
+        886,
+        887,
+        888,
+        889,
+        890,
+        891,
+        892,
+        893,
+        894,
+        65023,
+        65103,
+        66319
+      ]
+    },
+    "over": {
+      "bytes_required": 11,
+      "gap": 10
+    }
+  }
+}
