@@ -1,0 +1,314 @@
+[
+  {
+    "case": "old-apt",
+    "request": "$ORIGIN/lib",
+    "policy": "adjacent",
+    "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+    "exit": 0,
+    "stdout": "stored/fixed-tail\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886",
+      "removed": "c8907c4c2e382e76a6c10fd8c0da48829540adc26879c14d988e450f2ddca134"
+    }
+  },
+  {
+    "case": "old-bluetooth",
+    "request": "libc.so.6",
+    "policy": "adjacent",
+    "source_sha256": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+    "exit": 0,
+    "stdout": "stored/fixed-tail\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "ca3599af789a557effc4517268108c7437d438ed51dd4c24ba2e44909e2a8d62",
+      "removed": "13580acc59f3c1b036e40296fec26322f5d31d579b6d50e49f551b6ffb8087d6"
+    }
+  },
+  {
+    "case": "old-glibc-alias-fresh",
+    "request": "$ORIGIN/lib",
+    "policy": "adjacent",
+    "source_sha256": "ca9b2074f072bb9e2bbeef6077e4a880c213b0fa4e1a16bcfaae943d1f420a53",
+    "exit": 0,
+    "stdout": "compatible interior\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "033724230904935689cca999625f947162a5744b72ca418b171c5aa4d0897d2c",
+      "removed": "b27ad3fcd754f14e01831dcdf94faf773c977251c5283c014586827d5bf59cf2"
+    }
+  },
+  {
+    "case": "old-glibc-alias-stored",
+    "request": "libc.so.6",
+    "policy": "adjacent",
+    "source_sha256": "ca9b2074f072bb9e2bbeef6077e4a880c213b0fa4e1a16bcfaae943d1f420a53",
+    "exit": 0,
+    "stdout": "stored/fixed-tail\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "9f0aec46f8be672177f9e2e6bb7e5acd0dcb36388971a03ff9b955a22b30716c",
+      "removed": "e8c0e0d65ac279381627634a78f6b4afe6f08e52e5263b796ba58928dd269f9b"
+    }
+  },
+  {
+    "case": "old-short-fresh",
+    "request": "$ORIGIN/lib",
+    "policy": "adjacent",
+    "source_sha256": "f27aab4b66335c707284acec8bdccfc59b9a8a0e90467d7c981e8023032f21c1",
+    "exit": 0,
+    "stdout": "compatible interior\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "a09f5cbf913f80e7a255a6cc83aad99906cee3b4b2606378efa3b788373ad4c0",
+      "removed": "7653e5edae8e74129d700681bec423a9f5e966e74f4586bd0e67152ccbb56d5e"
+    }
+  },
+  {
+    "case": "old-short-stored",
+    "request": "libc.so.6",
+    "policy": "adjacent",
+    "source_sha256": "3e684aa86fe1e01f948d653fb701cd0cab125bf2f3ed9ba19676e35dc31dff76",
+    "exit": 0,
+    "stdout": "stored/fixed-tail\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "d808edbca22f95c74bbbe3aeb833691214ce19f62dd6866b95967b77cec9ec00",
+      "removed": "237a12454df817aa89a2e271b81f2b3aa80d0e27304160ded2590b005c471251"
+    }
+  },
+  {
+    "case": "old-relative-large",
+    "request": "$ORIGIN/lib",
+    "policy": "adjacent",
+    "source_sha256": "b3a4ef5fcc6eacf6e223255f1c74f36981d52cbdebe15001e52fdc4877b4679c",
+    "exit": 0,
+    "stdout": "stored/fixed-tail\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "06396b75cec1f2fcfdd58e61afcecc7da655e5a4a8072fac1e8a6aecc2656b7e",
+      "removed": "a62356770383e853c3f77d6035de65d4578e113f51101c876e7c719b1b804cc4"
+    }
+  },
+  {
+    "case": "old-jump-large",
+    "request": "$ORIGIN/lib",
+    "policy": "adjacent",
+    "source_sha256": "e76737c547acaf4de039be6cb2b877b552e840fc3cd84a47716c054772fab65b",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: stored/vacant: virtual range has no unique file-backed LOAD mapping; rehome: unique SYMTAB missing\n",
+    "outputs": {
+      "middle": "c9d9f4cad903d082176c88fad942eafd945bf15f302442b404cc49df789b8424",
+      "removed": "c9d9f4cad903d082176c88fad942eafd945bf15f302442b404cc49df789b8424"
+    }
+  },
+  {
+    "case": "old-unknown",
+    "request": "$ORIGIN/lib",
+    "policy": "adjacent",
+    "source_sha256": "9fbc65879a6133abe923f21113932518204042d1410da3bdc084ad3d51fe3dc6",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: stored/vacant: unsupported AArch64 relocation type in symbol-query profile; rehome: unique SYMTAB missing\n",
+    "outputs": {
+      "middle": "c9d9f4cad903d082176c88fad942eafd945bf15f302442b404cc49df789b8424",
+      "removed": "c9d9f4cad903d082176c88fad942eafd945bf15f302442b404cc49df789b8424"
+    }
+  },
+  {
+    "case": "old-no-spare",
+    "request": "shared",
+    "policy": "adjacent",
+    "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "exit": 0,
+    "stdout": "rehome\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "92e89542b0aed9cd2b74f48fcc56fc869f3bff84ee2f5eddcf4fed5e025c1795",
+      "removed": "e4feaf595d18a2e4c2af294effdea173d04bfd4d243e0303294a025bd33954dd"
+    }
+  },
+  {
+    "case": "old-outside",
+    "request": "shared",
+    "policy": "adjacent",
+    "source_sha256": "48ddbfa3a04911b0025dbbea9241002b880ffe13aa1b0a4aae0121fe14286ca1",
+    "exit": 0,
+    "stdout": "rehome\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "1cf295c99a1fa5d07de24f6d28249a2b243f9fc1763a86062301d64cf8ae32b4",
+      "removed": "d60295fb1f1398b0b6bbcee62d6859c3d6eb6c965b4e050f3cc7132dd72bdbde"
+    }
+  },
+  {
+    "case": "old-long-tail",
+    "request": "$ORIGIN/lib",
+    "policy": "adjacent",
+    "source_sha256": "01e3493e8613c4dbed338332bdbda71d2029b51c657e9d579b141f41173a0289",
+    "exit": 0,
+    "stdout": "stored/fixed-tail\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "be9b02881f438c99bceb07bd9489cc622102b5bdd55db6ccbfeb17760c61ee2d",
+      "removed": "89ce18afdd58f36ba76f31f6e4e35deef733476cec162824198eb9ae8c372193"
+    }
+  },
+  {
+    "case": "nospace-interior-adjacent",
+    "request": "$ORIGIN/lib",
+    "policy": "adjacent",
+    "source_sha256": "250b05b89e9e36d90af043a7e7c4d4a1d797ddba5bb1b594ed94e0936546deb4",
+    "exit": 0,
+    "stdout": "rehome\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "789edac347cd983e0f47c9fe51d858caa44c55d78aa27057f78777c00aeae510",
+      "removed": "9171989362c781bdccf30bb0a9b61c2ed95b0bd0d0f8c9bafb91b9dc9d98139e"
+    }
+  },
+  {
+    "case": "nospace-interior-jmprel",
+    "request": "$ORIGIN/lib",
+    "policy": "jmprel",
+    "source_sha256": "250b05b89e9e36d90af043a7e7c4d4a1d797ddba5bb1b594ed94e0936546deb4",
+    "exit": 0,
+    "stdout": "rehome\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "789edac347cd983e0f47c9fe51d858caa44c55d78aa27057f78777c00aeae510",
+      "removed": "9171989362c781bdccf30bb0a9b61c2ed95b0bd0d0f8c9bafb91b9dc9d98139e"
+    }
+  },
+  {
+    "case": "nospace-absent-adjacent",
+    "request": "$ORIGIN/lib",
+    "policy": "adjacent",
+    "source_sha256": "ddfe452db040744e1702a5940f37314d563924b3c4606a90335520cc87067e9e",
+    "exit": 0,
+    "stdout": "rehome\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "89ad8344d251366f5b49e8bcfd58f2922a2c11395abbe6904b6e44531c9f908c",
+      "removed": "9715fa6df0b560e1624602b38ded18d7098f1b5dfd6bf61708186286392f2304"
+    }
+  },
+  {
+    "case": "nospace-absent-jmprel",
+    "request": "$ORIGIN/lib",
+    "policy": "jmprel",
+    "source_sha256": "ddfe452db040744e1702a5940f37314d563924b3c4606a90335520cc87067e9e",
+    "exit": 0,
+    "stdout": "rehome\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "89ad8344d251366f5b49e8bcfd58f2922a2c11395abbe6904b6e44531c9f908c",
+      "removed": "9715fa6df0b560e1624602b38ded18d7098f1b5dfd6bf61708186286392f2304"
+    }
+  },
+  {
+    "case": "nospace-empty-adjacent",
+    "request": "$ORIGIN/lib",
+    "policy": "adjacent",
+    "source_sha256": "66a8bfbe71ab94d46d0ac685f1fceaab2ca0eae294608a0a74455e6436f7fb3e",
+    "exit": 0,
+    "stdout": "rehome\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "8a2a810372045f9ee22199d6f335d012544b117c29de696432e6753c75c9b67a",
+      "removed": "3e45cae5d6b1c54936bcf33a65becd6fe205f4cada4fb115c7220723bf550f81"
+    }
+  },
+  {
+    "case": "nospace-empty-jmprel",
+    "request": "$ORIGIN/lib",
+    "policy": "jmprel",
+    "source_sha256": "66a8bfbe71ab94d46d0ac685f1fceaab2ca0eae294608a0a74455e6436f7fb3e",
+    "exit": 0,
+    "stdout": "rehome\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "8a2a810372045f9ee22199d6f335d012544b117c29de696432e6753c75c9b67a",
+      "removed": "3e45cae5d6b1c54936bcf33a65becd6fe205f4cada4fb115c7220723bf550f81"
+    }
+  },
+  {
+    "case": "optional-absent-adjacent",
+    "request": "$ORIGIN/lib",
+    "policy": "adjacent",
+    "source_sha256": "55dd280af1fcf99e8a11e0d1cdf66b06bee184dc02c4a47ffa45f475fef374a3",
+    "exit": 0,
+    "stdout": "stored/fixed-tail\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "3f74f90d09f003f24c326aef359195011564f9cdd4683ac130f39b3510d26482",
+      "removed": "8123e97d1c594a5a4902baf91dde9d664df5a1ffb60167b06bde3ca5aaad4b0f"
+    }
+  },
+  {
+    "case": "optional-absent-jmprel",
+    "request": "$ORIGIN/lib",
+    "policy": "jmprel",
+    "source_sha256": "55dd280af1fcf99e8a11e0d1cdf66b06bee184dc02c4a47ffa45f475fef374a3",
+    "exit": 0,
+    "stdout": "stored/fixed-tail\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "3f74f90d09f003f24c326aef359195011564f9cdd4683ac130f39b3510d26482",
+      "removed": "8123e97d1c594a5a4902baf91dde9d664df5a1ffb60167b06bde3ca5aaad4b0f"
+    }
+  },
+  {
+    "case": "optional-empty-adjacent",
+    "request": "$ORIGIN/lib",
+    "policy": "adjacent",
+    "source_sha256": "378e6165982fc22794fe45e8cec31dac456bdf24864643dcb7f0f0af20eeec43",
+    "exit": 0,
+    "stdout": "stored/fixed-tail\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "e0664e0161fb497afda3e93e06e4df352254c843dba3b3cbdd638ebf2978dad9",
+      "removed": "daeba1c95bdf4793305b98a30abbf2403417673897f2c95e6425a8d53db73332"
+    }
+  },
+  {
+    "case": "optional-empty-jmprel",
+    "request": "$ORIGIN/lib",
+    "policy": "jmprel",
+    "source_sha256": "378e6165982fc22794fe45e8cec31dac456bdf24864643dcb7f0f0af20eeec43",
+    "exit": 0,
+    "stdout": "stored/fixed-tail\n",
+    "stderr": "",
+    "outputs": {
+      "middle": "e0664e0161fb497afda3e93e06e4df352254c843dba3b3cbdd638ebf2978dad9",
+      "removed": "daeba1c95bdf4793305b98a30abbf2403417673897f2c95e6425a8d53db73332"
+    }
+  },
+  {
+    "case": "optional-missing-kind-adjacent",
+    "request": "$ORIGIN/lib",
+    "policy": "adjacent",
+    "source_sha256": "3d71087a09022cffe71006784454bcd49767a1cadd1f21267f03c3848ccffab4",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: stored/vacant: incomplete PLT relocation role; rehome: unique SYMTAB missing\n",
+    "outputs": {
+      "middle": "c9d9f4cad903d082176c88fad942eafd945bf15f302442b404cc49df789b8424",
+      "removed": "c9d9f4cad903d082176c88fad942eafd945bf15f302442b404cc49df789b8424"
+    }
+  },
+  {
+    "case": "optional-missing-kind-jmprel",
+    "request": "$ORIGIN/lib",
+    "policy": "jmprel",
+    "source_sha256": "3d71087a09022cffe71006784454bcd49767a1cadd1f21267f03c3848ccffab4",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: stored/vacant: incomplete PLT relocation role; rehome: unique SYMTAB missing\n",
+    "outputs": {
+      "middle": "c9d9f4cad903d082176c88fad942eafd945bf15f302442b404cc49df789b8424",
+      "removed": "c9d9f4cad903d082176c88fad942eafd945bf15f302442b404cc49df789b8424"
+    }
+  }
+]

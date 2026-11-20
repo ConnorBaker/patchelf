@@ -1,0 +1,80 @@
+{
+  "fresh": 5,
+  "owned": 191,
+  "all_standard_axioms": true,
+  "records": [
+    {
+      "module": "PackageSequence",
+      "record": "/tmp/patchelf-optional-independent-6p_ha17a/upper-build/PackageSequence-68wngqhn/record.json",
+      "source": "4abb8aa93c1c596e4a5af4669c638f135b083405d0098df039c0ae0ea262c795",
+      "artifact": "3c93d25a860c6526f9f6534a6d894c9d50a1a5bbc13c93b30f7b6b73a83bae2f",
+      "artifact_equals_owner": true,
+      "owned": 55,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "EagerRehomeSequence",
+      "record": "/tmp/patchelf-optional-independent-6p_ha17a/upper-build/EagerRehomeSequence-ci81lua3/record.json",
+      "source": "e7d2c5fe794e79120eac5ea94a6eb2e5be48e3fa00cca7a882eff8a31cec728d",
+      "artifact": "bcd516bb3fe139c5d2d1e42e75f079064d6570562e424f0b0a4484aa026c3a39",
+      "artifact_equals_owner": true,
+      "owned": 13,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PackagingAppend",
+      "record": "/tmp/patchelf-optional-independent-6p_ha17a/upper-build/PackagingAppend-eunzkwgi/record.json",
+      "source": "59babc269b5724a166776cb764119ace0291700a061b1715866d99bde78aa280",
+      "artifact": "59835083e8f5284d7974de9416ab0b4acc7c3f9f5a93d16f74b87d3bf34dcb09",
+      "artifact_equals_owner": true,
+      "owned": 79,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PackagingAppendUseful",
+      "record": "/tmp/patchelf-optional-independent-6p_ha17a/upper-build/PackagingAppendUseful-9s_awb1h/record.json",
+      "source": "e22abfa85a7f7dff9205d1f448d6f702f0cd8936fa4898b8240baa36bbae5e85",
+      "artifact": "d43591ae9b502f350d19a93839b3e05a33cb78c053bafc78d5cc09cbbae10bc0",
+      "artifact_equals_owner": true,
+      "owned": 38,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "PackagingAppendMain",
+      "record": "/tmp/patchelf-optional-independent-6p_ha17a/upper-build/PackagingAppendMain-wdyi_c1k/record.json",
+      "source": "f24c32e6f556f33539e4a228c2786a0a1b01a163d33c04c29043b6fde05d38f5",
+      "artifact": "826d81a629fbe5515ba9bd01e9ed7111546a960138901b994858d6fd12c02b62",
+      "artifact_equals_owner": true,
+      "owned": 6,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ],
+  "base_commit": "5554105d",
+  "selected_roster_sha256": "87d6daa45a2b6fd15edadd79bbdc637b98247e848d077ec9f47c78edb05d4ab5",
+  "independent_changes": {
+    "producer_sources": 0,
+    "new_Lean_readers_or_CLIs": 0,
+    "review_support": "replay.py and immutable receipts only"
+  },
+  "rebuild_scope": "entire five-module source-reverse cone of PackageSequence within selected415"
+}
