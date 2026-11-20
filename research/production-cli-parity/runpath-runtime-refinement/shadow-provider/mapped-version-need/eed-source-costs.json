@@ -1,0 +1,206 @@
+{
+  "method": {
+    "authority": "exact git ls-tree/show blobs, no worktree source counts",
+    "physical": "bytes.splitlines()",
+    "nonblank": "nonempty strip() byte lines",
+    "production_scope": "lean/Patchelf.lean + lean/Patchelf/**/*.lean, excluding named SpliceSimprocTest; proofs mixed in library counted fully",
+    "main_closure": "actual comment-stripped import commands, public/private/meta modifiers tolerated; project modules resolved from all lean/**/*.lean, transitive from Patchelf.Main",
+    "limits": "source sizes, not runtime/binary size or declaration-level proof erasure; imported external Lean/Cli/SDK source excluded, imports listed; no build or theorem-coverage claim"
+  },
+  "revisions": {
+    "c7e8e234": {
+      "commit": "c7e8e2344a0999bea525afee678aff1b0bfcfadd",
+      "categories": {
+        "configuration": {
+          "files": 4,
+          "physical": 37,
+          "nonblank": 33,
+          "bytes": 1131
+        },
+        "documentation": {
+          "files": 3,
+          "physical": 2693,
+          "nonblank": 2385,
+          "bytes": 166973
+        },
+        "ffi": {
+          "files": 1,
+          "physical": 80,
+          "nonblank": 73,
+          "bytes": 3495
+        },
+        "production_lean_library_executable_mixed_proofs": {
+          "files": 95,
+          "physical": 30395,
+          "nonblank": 27392,
+          "bytes": 1495120
+        },
+        "tests_and_fixtures": {
+          "files": 92,
+          "physical": 7180,
+          "nonblank": 6315,
+          "bytes": 300662
+        },
+        "verification_driver": {
+          "files": 1,
+          "physical": 2,
+          "nonblank": 2,
+          "bytes": 84
+        }
+      },
+      "main": {
+        "files": 83,
+        "physical": 24784,
+        "nonblank": 22197,
+        "bytes": 1166929
+      }
+    },
+    "6ee83523": {
+      "commit": "6ee835239f1b916cd8643f5d5b97a0c75531eb5e",
+      "categories": {
+        "configuration": {
+          "files": 4,
+          "physical": 37,
+          "nonblank": 33,
+          "bytes": 1131
+        },
+        "documentation": {
+          "files": 3,
+          "physical": 2693,
+          "nonblank": 2385,
+          "bytes": 166973
+        },
+        "ffi": {
+          "files": 1,
+          "physical": 80,
+          "nonblank": 73,
+          "bytes": 3495
+        },
+        "production_lean_library_executable_mixed_proofs": {
+          "files": 95,
+          "physical": 30491,
+          "nonblank": 27481,
+          "bytes": 1500552
+        },
+        "tests_and_fixtures": {
+          "files": 92,
+          "physical": 7180,
+          "nonblank": 6315,
+          "bytes": 300662
+        },
+        "verification_driver": {
+          "files": 1,
+          "physical": 2,
+          "nonblank": 2,
+          "bytes": 84
+        }
+      },
+      "main": {
+        "files": 83,
+        "physical": 24880,
+        "nonblank": 22286,
+        "bytes": 1172361
+      }
+    },
+    "eed16cfa": {
+      "commit": "eed16cfa19699af010f55ccafcdfa1b830ea576c",
+      "categories": {
+        "configuration": {
+          "files": 4,
+          "physical": 37,
+          "nonblank": 33,
+          "bytes": 1131
+        },
+        "documentation": {
+          "files": 3,
+          "physical": 2693,
+          "nonblank": 2385,
+          "bytes": 166973
+        },
+        "ffi": {
+          "files": 1,
+          "physical": 80,
+          "nonblank": 73,
+          "bytes": 3495
+        },
+        "production_lean_library_executable_mixed_proofs": {
+          "files": 96,
+          "physical": 30655,
+          "nonblank": 27628,
+          "bytes": 1508806
+        },
+        "tests_and_fixtures": {
+          "files": 92,
+          "physical": 7180,
+          "nonblank": 6315,
+          "bytes": 300662
+        },
+        "verification_driver": {
+          "files": 1,
+          "physical": 2,
+          "nonblank": 2,
+          "bytes": 84
+        }
+      },
+      "main": {
+        "files": 84,
+        "physical": 25044,
+        "nonblank": 22433,
+        "bytes": 1180615
+      }
+    }
+  },
+  "changed_lean_tree_blobs": {
+    "6ee83523..eed16cfa": {
+      "lean/Patchelf/CLI/Flags.lean": {
+        "before": "45a0754c09d45546a0bc10e936b75797f3130f39",
+        "after": "b5854a9a97ad5d4b5c4d9b4657f0f878bbf0b9f0",
+        "category": "production_lean_library_executable_mixed_proofs",
+        "physical_delta": 1,
+        "nonblank_delta": 1
+      },
+      "lean/Patchelf/Elf/MappedDefinitions.lean": {
+        "before": null,
+        "after": "82e6c11757177ffa8a03ab24d5832b151951801d",
+        "category": "production_lean_library_executable_mixed_proofs",
+        "physical_delta": 117,
+        "nonblank_delta": 105
+      },
+      "lean/Patchelf/Elf/MappedRequirements.lean": {
+        "before": "acbafcdf1ff74547a43d61697b0c6170b5eae253",
+        "after": "62b53eb020959d81e3c2b3491dfb7551d297d596",
+        "category": "production_lean_library_executable_mixed_proofs",
+        "physical_delta": 4,
+        "nonblank_delta": 4
+      },
+      "lean/Patchelf/Elf/MappedVersym.lean": {
+        "before": "5bccf6a8a3fe8fdbfa71db0c539563c0841dbf78",
+        "after": "5d0eb2e89036576ad1448511000ded816b59661c",
+        "category": "production_lean_library_executable_mixed_proofs",
+        "physical_delta": 29,
+        "nonblank_delta": 24
+      },
+      "lean/Patchelf/Elf/NeededSpelling.lean": {
+        "before": "512af491798203546ee50049337beaa53e5f0ace",
+        "after": "964e6c538189a07d6cf76396421d88eab6d6bfa2",
+        "category": "production_lean_library_executable_mixed_proofs",
+        "physical_delta": 0,
+        "nonblank_delta": 0
+      },
+      "lean/Patchelf/Elf/Ops/NoDefaultLib.lean": {
+        "before": "1ef026f45da2acf7eeef6f590806c8913266b412",
+        "after": "07975de42f6eb300b4fa1d06c1c43dfd046afd85",
+        "category": "production_lean_library_executable_mixed_proofs",
+        "physical_delta": -3,
+        "nonblank_delta": -3
+      },
+      "lean/Patchelf/Elf/StackPlacement.lean": {
+        "before": "35593629a4a3b9abd9bf672fd01bc66429ec5c3b",
+        "after": "ceacb7698bac65087dfbdd925f4216ae88556fba",
+        "category": "production_lean_library_executable_mixed_proofs",
+        "physical_delta": 16,
+        "nonblank_delta": 16
+      }
+    }
+  }
+}

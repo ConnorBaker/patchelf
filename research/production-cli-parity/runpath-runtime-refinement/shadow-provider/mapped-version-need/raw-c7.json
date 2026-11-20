@@ -1,0 +1,213 @@
+{
+  "editor": "06db2ba6d9c5b17206b9e7e4585e4a57a1d422330e58d60d17e2dae77f2ed88f",
+  "cases": [
+    {
+      "version": "absent",
+      "case": "swap",
+      "source_guest": 35,
+      "status": 1,
+      "guest": null,
+      "error": "patchelf: mapped dependency names differ after replacement\n",
+      "exact": false,
+      "sentinel": true,
+      "options": [
+        [
+          "6c6962ff2e736f",
+          "6c6962fe2e736f"
+        ],
+        [
+          "6c6962fe2e736f",
+          "6c6962ff2e736f"
+        ]
+      ]
+    },
+    {
+      "version": "absent",
+      "case": "reverse",
+      "source_guest": 35,
+      "status": 1,
+      "guest": null,
+      "error": "patchelf: mapped dependency names differ after replacement\n",
+      "exact": false,
+      "sentinel": true,
+      "options": [
+        [
+          "6c6962fe2e736f",
+          "6c6962ff2e736f"
+        ],
+        [
+          "6c6962ff2e736f",
+          "6c6962fe2e736f"
+        ]
+      ]
+    },
+    {
+      "version": "absent",
+      "case": "duplicate",
+      "source_guest": 35,
+      "status": 1,
+      "guest": null,
+      "error": "patchelf: mapped dependency names differ after replacement\n",
+      "exact": false,
+      "sentinel": true,
+      "options": [
+        [
+          "6c6962ff2e736f",
+          "6c6962ff2e736f"
+        ],
+        [
+          "6c6962fe2e736f",
+          "6c6962ff2e736f"
+        ],
+        [
+          "6c6962ff2e736f",
+          "6c6962fe2e736f"
+        ]
+      ]
+    },
+    {
+      "version": "absent",
+      "case": "inactive-replacement-character",
+      "source_guest": 35,
+      "status": 0,
+      "guest": 35,
+      "error": "",
+      "exact": true,
+      "sentinel": false,
+      "options": [
+        [
+          "6c6962efbfbd2e736f",
+          "6c6962ff2e736f"
+        ]
+      ]
+    },
+    {
+      "version": "absent",
+      "case": "misleading-print",
+      "source_guest": 35,
+      "status": 1,
+      "guest": null,
+      "error": "patchelf: mapped dependency names differ after replacement\n",
+      "exact": false,
+      "sentinel": true,
+      "options": [
+        [
+          "6c6962efbfbd2e736f",
+          "6c6962ff2e736f"
+        ],
+        [
+          "6c6962ff2e736f",
+          "6c6962fe2e736f"
+        ],
+        [
+          "6c6962fe2e736f",
+          "6c6962ff2e736f"
+        ]
+      ]
+    },
+    {
+      "version": "count-one",
+      "case": "swap",
+      "source_guest": 35,
+      "status": 1,
+      "guest": null,
+      "error": "patchelf: mapped dependency names differ after replacement\n",
+      "exact": false,
+      "sentinel": true,
+      "options": [
+        [
+          "6c6962ff2e736f",
+          "6c6962fe2e736f"
+        ],
+        [
+          "6c6962fe2e736f",
+          "6c6962ff2e736f"
+        ]
+      ]
+    },
+    {
+      "version": "count-one",
+      "case": "reverse",
+      "source_guest": 35,
+      "status": 1,
+      "guest": null,
+      "error": "patchelf: mapped dependency names differ after replacement\n",
+      "exact": false,
+      "sentinel": true,
+      "options": [
+        [
+          "6c6962fe2e736f",
+          "6c6962ff2e736f"
+        ],
+        [
+          "6c6962ff2e736f",
+          "6c6962fe2e736f"
+        ]
+      ]
+    },
+    {
+      "version": "count-one",
+      "case": "duplicate",
+      "source_guest": 35,
+      "status": 1,
+      "guest": null,
+      "error": "patchelf: mapped dependency names differ after replacement\n",
+      "exact": false,
+      "sentinel": true,
+      "options": [
+        [
+          "6c6962ff2e736f",
+          "6c6962ff2e736f"
+        ],
+        [
+          "6c6962fe2e736f",
+          "6c6962ff2e736f"
+        ],
+        [
+          "6c6962ff2e736f",
+          "6c6962fe2e736f"
+        ]
+      ]
+    },
+    {
+      "version": "count-one",
+      "case": "inactive-replacement-character",
+      "source_guest": 35,
+      "status": 0,
+      "guest": 35,
+      "error": "",
+      "exact": true,
+      "sentinel": false,
+      "options": [
+        [
+          "6c6962efbfbd2e736f",
+          "6c6962ff2e736f"
+        ]
+      ]
+    },
+    {
+      "version": "count-one",
+      "case": "misleading-print",
+      "source_guest": 35,
+      "status": 1,
+      "guest": null,
+      "error": "patchelf: mapped dependency names differ after replacement\n",
+      "exact": false,
+      "sentinel": true,
+      "options": [
+        [
+          "6c6962efbfbd2e736f",
+          "6c6962ff2e736f"
+        ],
+        [
+          "6c6962ff2e736f",
+          "6c6962fe2e736f"
+        ],
+        [
+          "6c6962fe2e736f",
+          "6c6962ff2e736f"
+        ]
+      ]
+    }
+  ]
+}
