@@ -1,0 +1,52 @@
+{
+  "product": "8a124fbf4248b07b9377bc7ff2659c7ce9c703f7",
+  "lean": "4.29.1",
+  "modules": {
+    "Audit.lean": {
+      "source": "a53c281157ab1690874d491fb940545f73146332e9bf0efd35e490e704846449",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "RelocationRoles.olean": "18604593bd22c03dc65d40ad1aa11eb708577b76e62a2e5be57a107d7cf47f8d"
+      }
+    },
+    "OneAudit.lean": {
+      "source": "f359ba6f99cb3d87a4f1a048d4760dfe693ae3b4a6282bc98862ac7812181b4e",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "OneRelMain.olean": "d5607a0e4a6100781c10894e212aa65a3b1f4a353677c90cc3bfcbcf1c8ae67f"
+      }
+    },
+    "OneRel.lean": {
+      "source": "94e29b0b2834fa2525d3fab077868622bf76f20c311f84658a91f69a764585e4",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "RelocationRoles.olean": "18604593bd22c03dc65d40ad1aa11eb708577b76e62a2e5be57a107d7cf47f8d"
+      },
+      "olean": "0867ff1f2f27abe48b78c9110662fd2b5f89c45cb734fa4eaea6adf965156c60"
+    },
+    "OneRelMain.lean": {
+      "source": "ba4b8f9eb1df33cf8fd48360047d38d5d61a70fb81ac96dd7bbf6898b799a1de",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "OneRel.olean": "0867ff1f2f27abe48b78c9110662fd2b5f89c45cb734fa4eaea6adf965156c60"
+      },
+      "olean": "d5607a0e4a6100781c10894e212aa65a3b1f4a353677c90cc3bfcbcf1c8ae67f"
+    },
+    "RelocationRoles.lean": {
+      "source": "8dc29dad7e1fba0c7b0c5cfc7420b7675379cac1d9a241e9a1f461a1ec2ce97b",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "RoleSource.olean": "e6366ad57c6daff350e90daecc3dbfe9536e6491beff513fa0ab3949d60201db"
+      },
+      "olean": "18604593bd22c03dc65d40ad1aa11eb708577b76e62a2e5be57a107d7cf47f8d"
+    },
+    "RoleSource.lean": {
+      "source": "f8df9279148ee3de5d5be1350d2a75b2a06cf971093d2613124382fd00ce052d",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "ClassPlacement.olean": "42d0369eb729639075a71bd031e3295e8f0f1ded68dfb0e9515775603567060e"
+      },
+      "olean": "e6366ad57c6daff350e90daecc3dbfe9536e6491beff513fa0ab3949d60201db"
+    }
+  }
+}

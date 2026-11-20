@@ -1,0 +1,83 @@
+{
+  "exe": "eeda1f1b36d149da297ff45358a1dba6f3e901e07bdf5aff3f7db4ad4fee2173",
+  "project": "8101cd114e531b410dc2737e61dfe89b7420d137",
+  "reader": "46e288c3e9d5038756bbe25e9a6afb48b1f03c09a2324a5049517a5c661678ca",
+  "observations": "(some real-live) Except.ok ([(24628, 11520, some 488)], #[(11424, #[6381921])])\n(some nominal-live) Except.ok ([(24628, 11520, some 11424)], #[(488, #[6381921])])\n(some both) Except.ok ([(24628, 11520, some 488)], #[(488, #[6381921])])\n(some neither) Except.ok ([(24628, 11520, some 11424)], #[(11424, #[6381921])])\n",
+  "retain": "(some real-live) Except.ok ()\n(some nominal-live) Except.error \"path edit changes runtime relocations\"\n(some both) Except.error \"path edit changes runtime relocations\"\n(some neither) Except.ok ()\n",
+  "cases": {
+    "real-live": {
+      "source": "68e31504faba5807b9644d0102c2519e2c8a185c950e948b99a8b537e5e1367a",
+      "guest": 35,
+      "public_exit": 1,
+      "diagnostic": "patchelf: runtime program table has conflicting page backing",
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "intervened": "1d2d47795412b6dbf194413273218a5ccbc157b4965c59212443d39717028ccb",
+      "intervened_guest": 88,
+      "changed": [
+        484,
+        485,
+        486
+      ]
+    },
+    "nominal-live": {
+      "source": "1e0812b703719987ff4accd7eae6198d94a1f55d60488f4d85a3be959a32a0f3",
+      "guest": -11,
+      "public_exit": 1,
+      "diagnostic": "patchelf: source PHT must precede insertion",
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "intervened": "d7c56ea556202bf943af9ca21202428f751a10e7f93d2e8ac23dd0ab3c30f83e",
+      "intervened_guest": -11,
+      "changed": [
+        484,
+        485,
+        486
+      ]
+    },
+    "both": {
+      "source": "5de0851dc07544e3e5315e8cda55d9368a64ac38857e65eb39bb592f59dff5e9",
+      "guest": 35,
+      "public_exit": 1,
+      "diagnostic": "patchelf: source PHT must precede insertion",
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "intervened": "d1efb47af6f3da07ecfd8f66b94cea7c9ea47b79a3700577942c30031fdc1b9c",
+      "intervened_guest": 88,
+      "changed": [
+        484,
+        485,
+        486
+      ]
+    },
+    "neither": {
+      "source": "ab4d62c8769c947141974df59b8b1a1ce6aa7a594d5f1f3bd485d97c32703f23",
+      "guest": -11,
+      "public_exit": 1,
+      "diagnostic": "patchelf: runtime program table has conflicting page backing",
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "intervened": "61fdfabe64fa6a41f23138aaf814fd991b6b06962a5d18eb559d947cd050d4fc",
+      "intervened_guest": -11,
+      "changed": [
+        484,
+        485,
+        486
+      ]
+    },
+    "base-disjoint-yy": {
+      "source": "52f827d6bad6bdbd9de0935560f5f1831e14472a10e8d6e652be9fd587cbcea3",
+      "guest": 35,
+      "public_exit": 0,
+      "diagnostic": "",
+      "dest": "1d1fc8e0fb1624045f9bd7ec08bd2c08c2058560bd2cfba9e7d2cd6086e19fb7",
+      "edited_guest": 35,
+      "edited_path": "yy/bbb"
+    },
+    "spare-alias-yy": {
+      "source": "980abba3675327802149803fd22922f2100dedbebc1c6b31568348c372377f56",
+      "guest": 35,
+      "public_exit": 0,
+      "diagnostic": "",
+      "dest": "d62fa988131fca20df4776ef4cb85afb7125004c54b02ee1f053863215bbecd8",
+      "edited_guest": 35,
+      "edited_path": "yy/bbb"
+    }
+  }
+}
