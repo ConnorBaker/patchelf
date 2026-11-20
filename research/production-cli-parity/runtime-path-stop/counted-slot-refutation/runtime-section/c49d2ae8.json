@@ -1,0 +1,93 @@
+{
+  "editor": "f9b957202bd4153eeee0aa0262b16a6928a8021a1122dee6dbe39876d2f59090",
+  "results": [
+    {
+      "source": "original",
+      "input_sha": "f73f969f9e33890d92177f37ac4b3a6ff4e3c8eaa5dea30017a61c6a9cdefd82",
+      "force": false,
+      "old": "39 105",
+      "status": 0,
+      "stderr": "",
+      "new": "39 105",
+      "output_sha": "367b9a105bab59d04694bd09bbaee8f350acba7f55edb935c1798d29eda463b5"
+    },
+    {
+      "source": "original",
+      "input_sha": "f73f969f9e33890d92177f37ac4b3a6ff4e3c8eaa5dea30017a61c6a9cdefd82",
+      "force": true,
+      "old": "39 105",
+      "status": 0,
+      "stderr": "",
+      "new": "39 105",
+      "output_sha": "78a1ca2c7d6fe6afe1b2f78ce774f779bd39d3eac349559baf84c39ee1bfbabd"
+    },
+    {
+      "source": "backed",
+      "input_sha": "0870a7bf65f45dc7e5727093e455a285a1557a21c171fe6c5dd6340b56c6d7ee",
+      "force": false,
+      "old": "39 105",
+      "status": 1,
+      "stderr": "patchelf: validate: output sections overlap each other or the section header table\n"
+    },
+    {
+      "source": "backed",
+      "input_sha": "0870a7bf65f45dc7e5727093e455a285a1557a21c171fe6c5dd6340b56c6d7ee",
+      "force": true,
+      "old": "39 105",
+      "status": 1,
+      "stderr": "patchelf: validate: output sections overlap each other or the section header table\n"
+    },
+    {
+      "source": "nobits",
+      "input_sha": "2a4dcbb275fa36979d979115cb187906344162d920809c9f52a20ee7b7b632db",
+      "force": false,
+      "old": "39 105",
+      "status": 0,
+      "stderr": "",
+      "new": "39 112",
+      "output_sha": "97e80cb018f53c995a19ea447109c4dd697f3e6b80bde8b8289c6a09ee8af870",
+      "alternative": {
+        "sha": "e2c636e65e7f26d0232b2d7c508e2252655604bf465584c5754e2c9521cae49d",
+        "path": "29 /p",
+        "object": "39 105",
+        "repeated_identically": true
+      }
+    },
+    {
+      "source": "nobits",
+      "input_sha": "2a4dcbb275fa36979d979115cb187906344162d920809c9f52a20ee7b7b632db",
+      "force": true,
+      "old": "39 105",
+      "status": 0,
+      "stderr": "",
+      "new": "39 112",
+      "output_sha": "533a097aaab1b22582f43ef936bf757acedd3835d10b5710cab8b2ae5c49f5c9",
+      "alternative": {
+        "sha": "390289bd79a4bfcefb179dac75e45f55fea434ac324ff228dbd154ec8f72eeec",
+        "path": "15 /p",
+        "object": "39 105",
+        "repeated_identically": true
+      }
+    },
+    {
+      "source": "nonalloc",
+      "input_sha": "538f9a666c258447ed9820bee73d53097c87c74bca6f702acb7110037572c445",
+      "force": false,
+      "old": "39 105",
+      "status": 0,
+      "stderr": "",
+      "new": "-97 105",
+      "output_sha": "bce4cffa405d333d6de0b9315454931dc6e9835219a0feefdcddd806083696ef"
+    },
+    {
+      "source": "nonalloc",
+      "input_sha": "538f9a666c258447ed9820bee73d53097c87c74bca6f702acb7110037572c445",
+      "force": true,
+      "old": "39 105",
+      "status": 0,
+      "stderr": "",
+      "new": "-97 105",
+      "output_sha": "2b1c12a832b39e0883af0c81e02a63ad036411abc81efc3c07e46a2e370d4c91"
+    }
+  ]
+}
