@@ -20,11 +20,8 @@ def noDefaultLib (e : ValidElfFile) (_h : e.dynamic.isSome) : ValidElfFile :=
 /-- OR-idempotence on the masked bit: `(x ||| y) &&& y = y`. -/
 private theorem or_and_same (x y : UInt64) : (x ||| y) &&& y = y := by
   apply UInt64.toBitVec_inj.mp
-  simp only [UInt64.toBitVec_and, UInt64.toBitVec_or]
   apply BitVec.eq_of_getElem_eq
-  intro i h
-  simp only [BitVec.getElem_and, BitVec.getElem_or]
-  cases x.toBitVec[i] <;> cases y.toBitVec[i] <;> rfl
+  simp +contextual
 
 /-- Main observable: DT_FLAGS_1 is present with DF_1_NODEFLIB bit set. -/
 theorem noDefaultLib_observable (e : ValidElfFile) (h : e.dynamic.isSome) :
