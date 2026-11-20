@@ -91,8 +91,8 @@ def validateBytes (bs : ByteArray) : Except ValidateFailure Unit :=
   | .error e => .error (.parseFailed e)
   | .ok pe   => validateElfFile pe.elf
 
-/-- Decidable predicate: output bytes are loadable.  This is the
-    Prop-level statement of "this won't SIGSEGV at exec."
+/-- Decidable checks on parsed ELF structure, segment agreement, and section backing.
+    Executing the entry point requires additional properties.
 
     Equivalent to `parseLoadable bs = .ok _`, but stated in terms of
     `parse` for backwards compatibility.  See `LoadableElfFile` for
