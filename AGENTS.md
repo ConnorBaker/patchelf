@@ -4,7 +4,9 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 06:43 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 06:50 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+
+5a9d5f6e is under selection review. The full 313 suite had only been requested from a completed reviewer and never started (F7). Verify the actual process or its completed result. For edits with several consumers, apply the operation independently to the original value of each and read it back from the emitted file. The three MIPS removal controls distinguish a genuine identity, a required runtime edit and a section-only edit. [Comparison and costs](research/production-cli-parity/ordered-dynamic-strings/joined-soname-runpath/5a/README.md) · [Reciprocal controls](research/production-cli-parity/mips-runtime-debug/referent-selection/root-three-removals.json).
 
 When connecting a typed DYNAMIC edit to the loader, read each physical declaration before the publication guard. The section may grow past PT_DYNAMIC while every native version probe succeeds. Check the new header words against separately elected program payloads. An eight-byte read at p_filesz changes from 528 to 544 in the first fix; a neighboring p_vaddr read stays equal. [Exact control and scope](research/production-cli-parity/runpath-runtime-refinement/aarch64-stored-production/compound-table-extent/README.md).
 
