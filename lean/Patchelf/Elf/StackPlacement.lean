@@ -127,16 +127,20 @@ def lowerExecHeaders (source edited : ByteArray) (page : Nat) : Option ByteArray
   let f := v.format
   guard (f == ⟨true,false⟩ && old.format == f && v.objType == 2 &&
     f.field edited f.header 0 .machine == 62 && page ≥ 4096 && page &&& (page-1) == 0)
-  let poolSize (w : View) (bs : ByteArray) := do
+  let linkedPool (w : View) (bs : ByteArray) := do
     let dyn ← (w.section bs ".dynamic").toOption
     let pool ← w.sections[dyn.link]?
     guard (pool.kind == 3)
-    return pool.file.len
-  guard ((← poolSize old source) < (← poolSize v edited))
+    return pool
+  let pool ← linkedPool v edited
+  let oldFirst ← old.segments.find? (·.kind == 1)
+  guard ((← linkedPool old source).file.len < pool.file.len && oldFirst.file.pos == 0 &&
+    oldFirst.file.len < pool.file.pos + pool.file.len)
   let rows := readPrograms v edited
   let i ← rows.findIdx? (·.type == PhType.PT_LOAD)
   let first ← rows[i]?
   let base := first.vaddr.val
+  guard (pool.addr == base + pool.file.pos && pool.file.pos + pool.file.len ≤ first.filesz.val)
   guard (first.offset.val == 0 && first.flags == 4 && base % page == 0 &&
     base ≥ 65536 + page && v.pht.pos == f.header.size && rows.size+1 < 0xffff &&
     f.header.size+v.pht.len ≤ first.filesz.val && rows.all (fun p =>
