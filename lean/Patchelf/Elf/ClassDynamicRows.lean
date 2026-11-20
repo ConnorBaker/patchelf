@@ -117,13 +117,16 @@ def storedRowOffset (pool : StringTable) (text : ByteArray) (tag : Nat) : Option
       pool.bytes.toByteSlice i (i + body.size) == body
   else pool.findOffsetOf text
 
-/-- Source-only row assignments are licensed against all other owned readers.
-    Distinct consumers may select distinct stored occurrences of the same text. -/
-def storedStringPlan (v : View) (input text : ByteArray) (tag : Nat) (prepend : Bool := false) :
+def Format.stringWord (f : Format) (src : ByteArray) (pos tag index : Nat) :
+    Except String (Span × ByteArray) := do
+  let word : Span := ⟨pos,f.dynamic.size⟩
+  let bytes ← f.put (word.bytes src) f.dynamic 0 .tag tag
+  return (word, ← f.put bytes f.dynamic 0 .value index)
+
+/-- The same source-elected roles can supply rows for multiple requested strings. -/
+def storedRolePlan (v : View) (input text : ByteArray) (tag : Nat) (prepend : Bool)
+    (roles : List SonameRole) (dyn : Section) :
     Except String (StoredNeeded.Words × List Span) := do
-  need ([1,14,15,29].contains tag && (tag != 1 || prepend)) "unsupported stored string role"
-  let roles ← sonameRoles v input
-  let dyn ← v.section input ".dynamic"
   let f := v.format
   let mut words : StoredNeeded.Words := []
   for role in roles do
@@ -139,13 +142,44 @@ def storedStringPlan (v : View) (input text : ByteArray) (tag : Nat) (prepend : 
         words := (⟨role.table.pos+(i+1)*f.dynamic.size,f.dynamic.size⟩,bytes)::words
       pure 0
     let pos := role.table.pos+slot*f.dynamic.size
-    let bytes ← f.put ((Span.mk pos f.dynamic.size).bytes input) f.dynamic 0 .tag tag
-    let bytes ← f.put bytes f.dynamic 0 .value dest
-    words := (⟨pos,f.dynamic.size⟩,bytes)::words
+    words := (← f.stringWord input pos tag dest)::words
   let reads := [v.ehdr,v.pht,v.sht] ++ roles.map (·.pool) ++
     (v.sections.toList.filter (fun s => s.kind != 8 && s != dyn)).map (·.file) ++
     (v.segments.toList.filter (fun p => p.kind != 1 && p.kind != 2 && p.kind != 0x6474e552)).map (·.file)
   return (words,reads)
+
+def storedStringPlan (v : View) (input text : ByteArray) (tag : Nat) (prepend : Bool := false) :
+    Except String (StoredNeeded.Words × List Span) := do
+  need ([1,14,15,29].contains tag && (tag != 1 || prepend)) "unsupported stored string role"
+  let roles ← sonameRoles v input
+  let dyn ← v.section input ".dynamic"
+  storedRolePlan v input text tag prepend roles dyn
+
+/-- Append the absent path at the original NULL. Prepending one dependency
+    shifts that same path word one row forward without changing its value. -/
+def storedPathAddPlan (input path name : ByteArray) (force : Bool) :
+    Except String (StoredNeeded.Words × StoredNeeded.Words × List Span) := do
+  need (!path.isEmpty) "empty path has no insertion"
+  let v ← view input
+  let roles ← sonameRoles v input
+  let (deps,reads) ← storedRolePlan v input name 1 true roles (← v.section input ".dynamic")
+  let mut first := []
+  let mut last := deps
+  for r in roles do
+    need (!r.rows.any (fun row => row.1 == 15 || row.1 == 29)) "search path already present"
+    let some index := (StringTable.mk (r.pool.bytes input)).findOffsetOf path | throw "path not stored"
+    v.format.checkSpare input r.table (r.rows.size+1)
+    let pos := r.table.pos + r.rows.size*v.format.dynamic.size
+    let (span,bytes) ← v.format.stringWord input pos (if force then 15 else 29) index
+    first := (span,bytes)::first
+    last := (⟨pos+span.len,span.len⟩,bytes)::last
+  return (first,last,reads)
+
+def storedPathAddition (input path : ByteArray) (names : List ByteArray) (force : Bool) :
+    Except String (ByteArray × ByteArray) := do
+  let [name] := names | throw "expected one added dependency"
+  let (first,last,reads) ← storedPathAddPlan input path name force
+  return (← DynamicRows.write input first reads, ← DynamicRows.write input last reads)
 
 /-- The source plan is shared with the source-only success qualifier. -/
 def storedStringRow (v : View) (input text : ByteArray) (tag : Nat) (prepend : Bool := false) : Except String ByteArray := do

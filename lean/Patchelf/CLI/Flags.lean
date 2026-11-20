@@ -839,7 +839,11 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         return ← publishPathOrNeeded a opts path input (← foreignPathFlags a out)
     if let some requested := request then
       if foreign || !a.has "--shrink-rpath" then
+        let stored := if addAfterSet then
+          (ClassView.storedPathAddition pathInput requested (a.byteStrings "--add-needed") opts.forceRpath).toOption
+          else none
         let result := do
+          if let some (middle,_) := stored then return middle
           let write := fun (page : Option Nat) => ClassView.setClassPath pathInput requested opts.forceRpath
             stageInterpreter (page.getD 4096) (a.has "--no-clobber-old-sections")
           if addAfterSet then
@@ -864,8 +868,10 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
                 (some (if opts.forceRpath then 15 else 29, requested)) [])
               if a.has "--print-needed" then printNeededLines v out
               let names := a.byteStrings "--add-needed"
-              let final ← IO.ofExcept (ClassView.addDynamicNeededBytes out names (opts.pageSize.getD 4096)
-                (a.has "--no-clobber-old-sections"))
+              let final ← match stored with
+                | some (_,final) => pure final
+                | none => IO.ofExcept (ClassView.addDynamicNeededBytes out names (opts.pageSize.getD 4096)
+                    (a.has "--no-clobber-old-sections"))
               return ← publishPathOrNeeded a opts path input final (some (mid.map (ClassView.addedDynamicStrings names)))
             return ← publishPathOrNeeded a opts path input (← foreignPathFlags a out)
         | .error why => if foreign then throw <| IO.userError why
