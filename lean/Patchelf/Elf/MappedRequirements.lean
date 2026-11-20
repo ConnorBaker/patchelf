@@ -81,6 +81,14 @@ def check (src dst : ByteArray) (pairs : List Names) : Except String Unit := do
   need (oldBindings == newBindings) "versioned dynamic symbol bindings changed"
   need (meaning before pairs == meaning after []) "mapped GNU provider or auxiliary requirements differ"
 
+def acceptsChain (v : View) (source : ByteArray) (layers : List LoadPages) (pool : ByteArray)
+    (expected : List (List (ByteArray × Nat × List Auxiliary))) (pos addr : Nat) :
+    Option (List Span) := do
+  guard ((v.runtimeOrigin (some layers) source addr 16).toOption == some ⟨pos,16⟩)
+  let entries ← (readChain v source layers ⟨pool⟩ addr).toOption
+  guard (meaning [entries] [] == expected)
+  return entries.flatMap (·.reads)
+
 /-- If the original record is shared, elect a stable interpretation of the
     requested chain. Record offsets and padding are placement choices. -/
 def separateChains (v : View) (dst : ByteArray) (layers : List LoadPages)
@@ -97,11 +105,8 @@ def separateChains (v : View) (dst : ByteArray) (layers : List LoadPages)
     let ptr ← v.runtimeOrigin (some layers) out ptrVA.pos ptrVA.len
     let expected := meaning [before] pairs
     let source := out
-    out ← MappedVersym.storedPointer source v layers origins ptr 4 (some 1) fun pos addr => do
-      guard ((v.runtimeOrigin (some layers) source addr 16).toOption == some ⟨pos,16⟩)
-      let entries ← (readChain v source layers ⟨pool⟩ addr).toOption
-      guard (meaning [entries] [] == expected)
-      return entries.flatMap (·.reads)
+    out ← MappedVersym.storedPointer source v layers origins ptr 4 (some 1)
+      (acceptsChain v source layers pool expected)
   return out
 
 /-- Complete a candidate by retargeting the individually elected 32-bit
