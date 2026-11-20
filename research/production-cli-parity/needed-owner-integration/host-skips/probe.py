@@ -28,8 +28,9 @@ size, count = struct.unpack_from("<HH", image, 54)
 assert size == 56
 rows = list(struct.iter_unpack("<IIQQQQQQ", image[offset:offset + count * size]))
 header, = [p for p in rows if p[0] == 6]
-first = next(p for p in rows if p[0] == 1)
-destination = header[3] - (first[3] - first[2])
+page_size = 4096  # The guest and frozen image use 4 KiB pages.
+image_base = min(p[3] // page_size * page_size for p in rows if p[0] == 1)
+destination = header[3] - image_base
 if destination > offset:
     assert header[2] == offset
     owner, = [p for p in rows if p[0] == 1 and p[2] == offset and p[3] == header[3]]
