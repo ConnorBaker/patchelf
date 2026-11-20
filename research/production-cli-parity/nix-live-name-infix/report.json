@@ -1,0 +1,116 @@
+{
+  "production_commit": "eff4ee601cc6a07895a93efd795f04cc97bc2799",
+  "hash": "wqgd8pbgnxrvjqhrywaqfvm0n4l08kp7",
+  "hash_bytes": 32,
+  "inputs": {
+    "whole.so": {
+      "sha256": "d7012bbee8cbbf6221f1e5f70c69cc76f4edccab988aac3ea2f01bdad970de96",
+      "bytes": 66256
+    },
+    "suffix.so": {
+      "sha256": "f2148bbc0d4db923b3245c03955ad31a4c2fe2c7a3ba719647a0595b2d9f5dc3",
+      "bytes": 66256
+    },
+    "whole-stage.so": {
+      "sha256": "38a188b1ee3c2f331f51824b59d45cee09d3243aff4fe01f0e0048a4a7459691",
+      "bytes": 66256
+    },
+    "suffix-stage.so": {
+      "sha256": "8f5809a24504d31299abdc46307c229480807e642e554322c137403d8f6507a4",
+      "bytes": 66256
+    },
+    "whole-eff4.so": {
+      "sha256": "d83d69a6edbe129aa876fa205334df2bd722cb351ed8ded87edba526d7aced4f",
+      "bytes": 66256
+    },
+    "suffix-eff4.so": {
+      "sha256": "fc2e05c33b88d408904642f862172f894ca7fa964e95b68a1f5bce0dca844bb2",
+      "bytes": 66256
+    }
+  },
+  "one_byte_controls": {
+    "whole": {
+      "sha256": "423d6eeddf394b899d259534e7a390f397b32a36a28b6eb825de066d47fd02d8",
+      "offset": 444,
+      "old_byte": 119,
+      "new_byte": 120,
+      "registered_observation_equal": false,
+      "raw_hash_remains": false
+    },
+    "suffix": {
+      "sha256": "87df7b0ebc25fde23c759e6105c2799d2d9086334e4f1b5b5c07141ddf37bafe",
+      "offset": 456,
+      "old_byte": 119,
+      "new_byte": 120,
+      "registered_observation_equal": true,
+      "raw_hash_remains": false
+    }
+  },
+  "source_costs": {
+    "LiveNameInfix": {
+      "physical": 64,
+      "nonblank": 56
+    },
+    "LinkedNames": {
+      "physical": 40,
+      "nonblank": 37
+    },
+    "Outside": {
+      "physical": 13,
+      "nonblank": 12
+    },
+    "Audit": {
+      "physical": 6,
+      "nonblank": 6
+    }
+  },
+  "support_cost": {
+    "physical": 33,
+    "nonblank": 33
+  },
+  "cones": {
+    "LiveNameInfix": {
+      "modules": 5,
+      "physical": 1646,
+      "nonblank": 1442
+    },
+    "LinkedNames": {
+      "modules": 9,
+      "physical": 2507,
+      "nonblank": 2224
+    },
+    "Outside": {
+      "modules": 14,
+      "physical": 3870,
+      "nonblank": 3422
+    },
+    "Audit": {
+      "modules": 6,
+      "physical": 1652,
+      "nonblank": 1448
+    }
+  },
+  "union": {
+    "modules": 17,
+    "physical": 3980,
+    "nonblank": 3521
+  },
+  "external_including_meta": [
+    "Init.Data.Array.Lemmas",
+    "Init.Data.ByteArray.Lemmas",
+    "Init.Data.List.Sublist",
+    "Std.Data.ByteSlice",
+    "Std.Data.HashMap.Basic",
+    "Std.Data.Iterators.Lemmas.Producers.Range",
+    "Std.Tactic.BVDecide"
+  ],
+  "axioms": [
+    "'LiveNameInfix.extract_infix' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LiveNameInfix.found_slice' depends on axioms: [propext, Quot.sound]",
+    "'LiveNameInfix.lookup_infix' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LiveNameInfix.file_contains' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LiveNameInfix.retained_contains' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "parent_binding_receipt_sha256": "5b99472032254a7d1076bf214512917a039288890c0b1dea271ae95c0cfa3edd",
+  "scope": "Universal actual lookup consequence; finite actual linked-source observations; no emitted writer admission or global Nix guarantee"
+}
