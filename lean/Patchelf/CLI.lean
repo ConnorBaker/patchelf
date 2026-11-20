@@ -494,20 +494,19 @@ def replacePathRows (opts : Options) (input : ByteArray) (e : ElfFile) (path : S
     Except CliError RunResult :=
   replacePathRowsBytes opts input e path.toUTF8
 
-/-- Apply the ordinary class-indexed path interpretation to the actual cache-free
-    image. The caller carries the original retained notes through later edits. -/
+/-- Apply the ordinary path interpretation to the cache-free image, using the
+    same retained loader observations that will be checked after later edits. -/
 def cacheFreePath? (opts : Options) (input path : ByteArray) (keepOld : Bool)
-    (expected : Elf.ClassView.RetainedNotes) : Option ByteArray := do
+    (expected : Elf.ClassView.NoteFrame) : Option ByteArray := do
   let out ← (Elf.ClassView.setClassPath input path opts.forceRpath none
     (opts.pageSize.getD 4096) keepOld).toOption
-  guard ((validateBytes out).isOk && (Elf.ClassView.checkRetainedNotes expected out).isOk)
+  guard ((validateBytes out).isOk && (expected.check out).isOk)
   return out
 
-def legacyReplaceCleanPath (opts : Options) (original input : ByteArray) (e : ElfFile) (path : ByteArray) :
-    Except CliError RunResult := do
-  if input != original then
-    if let .ok expected := Elf.ClassView.retainedNotes input then
-      if let some out := cacheFreePath? opts input path false expected then return .bytes out
+def legacyReplaceCleanPath (opts : Options) (input : ByteArray) (e : ElfFile) (path : ByteArray)
+    (frame : Option Elf.ClassView.NoteFrame) : Except CliError RunResult := do
+  if let some expected := frame then
+    if let some out := cacheFreePath? opts input path false expected then return .bytes out
   replacePathRowsBytes opts input e path
 
 def ProgramEditSource.dropCache (src : ProgramEditSource) :
@@ -525,10 +524,10 @@ def ProgramEditSource.dropCache (src : ProgramEditSource) :
 /-- Cache removal and the subsequent legacy operation both retain the original
     source observations. Each stage's operation sees its actual predecessor. -/
 def legacyCacheEdit (invalidate pathEdit : Bool) (input : ByteArray) (pe : ParsedElf)
-    (edit : ByteArray → ParsedElf → Except CliError RunResult) : Except CliError RunResult := do
+    (edit : ByteArray → ParsedElf → Option Elf.ClassView.NoteFrame → Except CliError RunResult) : Except CliError RunResult := do
   let src := ProgramEditSource.ofInput input pe
   let (src,frame) ← if invalidate then src.dropCache else pure (src,none)
-  let result ← src.finish (← edit src.bytes src.parsed) pathEdit
+  let result ← src.finish (← edit src.bytes src.parsed frame) pathEdit
   if let some retained := frame then
     if let .bytes out := result then return .cacheEdited out retained
   return result
@@ -543,8 +542,8 @@ def legacyPathResultBytes (opts : Options) (input : ByteArray) (pe : ParsedElf) 
   let old := run.orElse fun _ => rp
   let convert := if opts.forceRpath then run.isSome else rp.isSome && run.isNone
   if old == some path && !convert then return .bytes input
-  legacyCacheEdit (old != some path) true input pe fun bytes parsed =>
-    legacyReplaceCleanPath opts input bytes parsed.elf path
+  legacyCacheEdit (old != some path) true input pe fun bytes parsed frame =>
+    legacyReplaceCleanPath opts bytes parsed.elf path frame
 
 def legacyPathResult (opts : Options) (input : ByteArray) (pe : ParsedElf) (path : String) :
     Except CliError RunResult :=
@@ -557,7 +556,7 @@ def appendPathComponent (old component : ByteArray) : ByteArray :=
 def runRemoveRpath (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure do
     if pe.elf.dynamic.isNone then throw (Run.badPrecondition "removeRpath" "no dynamic section")
-    legacyCacheEdit true true input pe fun bytes parsed => do
+    legacyCacheEdit true true input pe fun bytes parsed _ => do
       if (Run.rpathValue parsed.elf).isNone then return .bytes bytes
       runDynOp opts "removeRpath" parsed.elf Patchelf.Elf.removeRpath
 
@@ -593,7 +592,7 @@ def shrinkRpathResult (opts : Options) (input : ByteArray) (pe : ParsedElf)
   let run := Run.lastDynString pe.elf .runpath
   let rp := Run.lastDynString pe.elf .rpath
   match run.orElse (fun _ => rp) with
-  | none => pure <| legacyCacheEdit true false input pe fun bytes _ => .ok (.bytes bytes)
+  | none => pure <| legacyCacheEdit true false input pe fun bytes _ _ => .ok (.bytes bytes)
   | some old =>
     try
       let needed ← IO.ofExcept (Run.dynStrings pe.elf .needed)
@@ -601,8 +600,8 @@ def shrinkRpathResult (opts : Options) (input : ByteArray) (pe : ParsedElf)
       let path ← Patchelf.Elf.ShrinkPath.shrink old needed pe.elf.header.machine allowed
       let convert := if opts.forceRpath then run.isSome else rp.isSome && run.isNone
       pure <| if old == path && !convert then .ok (.bytes input)
-        else legacyCacheEdit (old != path) true input pe fun bytes parsed =>
-          legacyReplaceCleanPath opts input bytes parsed.elf path
+        else legacyCacheEdit (old != path) true input pe fun bytes parsed frame =>
+          legacyReplaceCleanPath opts bytes parsed.elf path frame
     catch err => pure (.error (.ioError err.toString))
 
 def runShrinkRpath (p : Parsed) : IO UInt32 :=
@@ -614,7 +613,7 @@ def runShrinkRpath (p : Parsed) : IO UInt32 :=
 
 def runAddNeeded (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure do
-    legacyCacheEdit true false input pe fun _ parsed =>
+    legacyCacheEdit true false input pe fun _ parsed _ =>
       runDynOp opts "addNeeded" parsed.elf fun tv h =>
         Patchelf.Elf.addNeeded tv (p.positionalArg! "lib" |>.as! String) h
 
@@ -623,7 +622,7 @@ def runRemoveNeeded (p : Parsed) : IO UInt32 :=
     let lib := p.positionalArg! "lib" |>.as! String
     if pe.elf.dynamic.isNone then throw (Run.badPrecondition "removeNeeded" "no dynamic section")
     if !(Run.neededLibs pe.elf).contains lib then return .bytes input
-    legacyCacheEdit true false input pe fun _ parsed =>
+    legacyCacheEdit true false input pe fun _ parsed _ =>
       runDynOp opts "removeNeeded" parsed.elf fun tv h => Patchelf.Elf.removeNeeded tv lib h
 
 def runReplaceNeededBytes (p : Parsed) (old newName : ByteArray) : IO UInt32 :=
@@ -631,7 +630,7 @@ def runReplaceNeededBytes (p : Parsed) (old newName : ByteArray) : IO UInt32 :=
     let pairs := [(old,newName)]
     let onError := Run.badPrecondition "replace-needed"
     let some request ← (Patchelf.Elf.NeededReplacement.request input pe.elf pairs).mapError onError | return .bytes input
-    let result ← legacyCacheEdit request.invalidate false input pe fun cleaned parsed => do
+    let result ← legacyCacheEdit request.invalidate false input pe fun cleaned parsed _ => do
       return .bytes (← (request.apply cleaned parsed.elf opts.pageSize true).mapError onError)
     match result with
     | .bytes out | .cacheEdited out _ => (request.check out).mapError onError

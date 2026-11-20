@@ -69,7 +69,7 @@ def flagDynStrings (e : ElfFile) (tag : DynTag) : IO (List ByteArray) :=
 
 def flagReplacePathBytes (opts : Options) (path : ByteArray) : FlagRun Unit := do
   let st ← get
-  if let some (.common expected) := st.notes then
+  if let some expected := st.notes then
     if let some out := cacheFreePath? opts st.bytes path st.retained.isSome expected then
       return ← flagStep (.ok (.bytes out)) .path
   let e := st.parsed.elf
