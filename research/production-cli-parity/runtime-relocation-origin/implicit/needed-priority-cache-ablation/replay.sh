@@ -13,6 +13,8 @@ python3 "$pkg/make.py" count-one
 export LEAN_PATH="$up:$repo/lean/.lake/build/lib/lean:$repo/lean/.lake/packages/Cli/.lake/build/lib/lean"
 cp "$pkg/StoredCache.lean" .
 "$lean" -j1 -DwarningAsError=true -o StoredCache.olean StoredCache.lean
+cp "$pkg/NoteSelection.lean" .
+"$lean" -j1 -DwarningAsError=true -o NoteSelection.olean NoteSelection.lean
 cases=(verneed-pointer versym-pointer slack-5a0 slack-5b8 slack-5d0)
 "$lean" -j1 -DwarningAsError=true --run "$pkg/FrameAblation.lean" "${cases[@]}" > geometry
 diff -u "$pkg/geometry.txt" geometry
