@@ -1,5 +1,7 @@
 # Prior art and library reuse in the Lean ELF design
 
+The ordinary version-table writer provided a new comparison on Lean 4.29.1. Root independently compiled the two unchanged section-update laws with direct array assignment and with list modification after conversion. The direct proof uses only `propext` and removes 61 lines in the comparison tree. The list formulation removes 51. Preserving the old version-table payload still needs an ELF-specific fact about which section each write selects. [Alternatives, public callers and measured costs](lean-api-audits/section-update-algebra/README.md).
+
 For a counted path operand, exact bounded storage at the selected offset implies the ordinary first-NUL lookup. Core byte-array slice and push lemmas connect the production scans. Root recompiled four leaves on ba409658 and checked the five axiom reports. This puts a precise bound on what visible path equality can certify. [Proof and negative controls](lean-api-audits/counted-path-projection/README.md).
 
 The ordinary duplicate-path reader and writer can share the election of the last RUNPATH or RPATH using Lean’s `Array.findSomeRev?` and `Option.filterM`. Root recompiled the six generic laws on the candidate. Two-step provider controls preserve the registered public observations, but a pure malformed-input diagnostic changes when growth skips the sharing read. The comparison adds six physical CLI lines. [Matched callers, source costs and counterexample](production-cli-parity/runtime-path-stop/path-occurrence-alias/shared-request/README.md).
