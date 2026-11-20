@@ -1,0 +1,89 @@
+{
+  "baseline_command": {
+    "modules": 354,
+    "physical": 49051
+  },
+  "candidate_command": {
+    "modules": 338,
+    "physical": 48297
+  },
+  "candidate_plus_history_bridge": {
+    "modules": 359,
+    "physical": 49213
+  },
+  "sole_use_dropped": [
+    "CrossAcquire",
+    "CrossActive",
+    "CrossCounts",
+    "CrossHash",
+    "CrossLinked",
+    "CrossLinkedLists",
+    "CrossNames",
+    "CrossResource",
+    "CrossRole",
+    "CrossRoleList",
+    "CrossRows",
+    "CrossSemantics",
+    "CrossStrings",
+    "CrossSymbolSource",
+    "CrossSymbols",
+    "CrossWorlds"
+  ],
+  "dropped_cost": {
+    "modules": 16,
+    "physical": 746
+  },
+  "local": {
+    "PairInclusion": {
+      "physical": 26,
+      "bytes": 1186
+    },
+    "OldPair": {
+      "physical": 19,
+      "bytes": 1217
+    },
+    "BeforeInclusion": {
+      "physical": 61,
+      "bytes": 3109
+    },
+    "OldBefore": {
+      "physical": 25,
+      "bytes": 1193
+    },
+    "BeforeKeys": {
+      "physical": 39,
+      "bytes": 1667
+    },
+    "CacheModePair": {
+      "physical": 33,
+      "bytes": 2004
+    }
+  },
+  "baseline_identity_checks": {
+    "BaselinePair.lean": {
+      "physical": 9,
+      "bytes": 533,
+      "source": "614a593bd447403de38935766ef6584a9c5418261ca0e71fe43c1e3c972017fa",
+      "olean": "a4437cc73456a3bc5decab1a231aa5887a3478df7b8b2a3eff5e69c194eaa1ea"
+    },
+    "BaselineBefore.lean": {
+      "physical": 6,
+      "bytes": 315,
+      "source": "27f5159a590a812a046c9cce0c978782efac374b6e46c70578e76050b3827379",
+      "olean": "d3d66f19dcd400c9de157e56821b0e13bf1f8602da97b4b6acd0e49202efa445"
+    }
+  },
+  "actual_public_old": {
+    "modules": 377,
+    "physical": 50274
+  },
+  "actual_public_pair_only": {
+    "modules": 361,
+    "physical": 49520
+  },
+  "actual_public_plus_history_bridge": {
+    "modules": 382,
+    "physical": 50436
+  },
+  "comparison_identity_sources_extra": 15
+}
