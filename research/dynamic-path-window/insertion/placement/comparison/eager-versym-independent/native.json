@@ -1,0 +1,52 @@
+{
+  "apt": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+  "alias": "ca9b2074f072bb9e2bbeef6077e4a880c213b0fa4e1a16bcfaae943d1f420a53",
+  "native_source": [
+    0,
+    "apt 2.8.4 (arm64)",
+    ""
+  ],
+  "copy_at": 3697,
+  "sources": {
+    "fresh": {
+      "target": "6fbfed57a022c7499388ea20a00b7443159b92306c8f1f13a1428bcbe88c777b",
+      "ready": "source Ready",
+      "edited": "ElfDenotation.RunpathChoice.Policy.fresh",
+      "row": "0x00f0:   Name: GLIBC_2.34$ORIGIN/lib  Flags: none  Version: 7",
+      "masked_counts": [
+        29,
+        25
+      ],
+      "native": [
+        1,
+        "",
+        "OBJECT: /lib/aarch64-linux-gnu/libc.so.6: version `GLIBC_2.34$ORIGIN/lib' not found (required by OBJECT)"
+      ]
+    },
+    "stored": {
+      "target": "9f0aec46f8be672177f9e2e6bb7e5acd0dcb36388971a03ff9b955a22b30716c",
+      "ready": "source Ready",
+      "edited": "ElfDenotation.RunpathChoice.Policy.stored",
+      "row": "0x00f0:   Name: GLIBC_2.34  Flags: none  Version: 7",
+      "masked_counts": [
+        29,
+        25
+      ],
+      "native": [
+        0,
+        "apt 2.8.4 (arm64)",
+        ""
+      ]
+    }
+  },
+  "one_byte_clear": {
+    "source": "a8d69a063c570d6a992440c4fd38875cb43eb05ea8fb9112b3cfe94cddd99d16",
+    "target": "5f2bf1670077d20126c28b2640d162d6f27fc96719743d50e142e5d87aff2f11",
+    "native": [
+      0,
+      "apt 2.8.4 (arm64)",
+      ""
+    ],
+    "terminator": 3706
+  }
+}
