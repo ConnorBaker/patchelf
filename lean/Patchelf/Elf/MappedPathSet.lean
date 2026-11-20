@@ -371,6 +371,10 @@ def moveRawPool (src : ByteArray) (source : PathNameSource) (raw : ByteArray)
   let some fresh ← pathNameSource out | throw "missing fresh counted pool roles"
   rawSpelling out fresh raw force
 
+def retainsCounted (target : PathNameSource) (raw : ByteArray) : Bool :=
+  target.linked.all fun role => role.rows.all fun (tag,index) =>
+    !pathTag tag || role.pool.extract index (index+raw.size+1) == raw.push 0
+
 /-- The counted storage contract concerns each elected section pool. Runtime
 interpretation remains only the C-string prefix. -/
 def checkRaw (src : ByteArray) (source : PathNameSource) (raw : ByteArray) (force : Bool)
@@ -378,8 +382,8 @@ def checkRaw (src : ByteArray) (source : PathNameSource) (raw : ByteArray) (forc
   let visible := raw.extract 0 (raw.data.findIdx (· == 0))
   let out ← check src source visible force out true
   let some target ← pathNameSource out | throw "missing counted target"
-  need (target.linked.all fun role => role.rows.all fun (tag,index) =>
-    !pathTag tag || role.pool.extract index (index+raw.size+1) == raw.push 0)
+  need (hasRequestRole source raw) "no acquired DYNAMIC for counted path"
+  need (retainsCounted target raw)
     "section path does not retain full counted operand"
   return out
 
@@ -392,8 +396,7 @@ def chooseRawSet (src : ByteArray) (source : Option PathNameSource) (raw : ByteA
     match source with
     | none => ordinary
     | some source => do
-      need (!source.linked.isEmpty || source.worlds.any (fun (_,rs) => !rs.isEmpty))
-        "no acquired DYNAMIC for counted path"
+      need (hasRequestRole source raw) "no acquired DYNAMIC for counted path"
       if let .ok same := checkRaw src source raw force src then return same
       match ordinary >>= checkRaw src source raw force with
       | .ok out => return out

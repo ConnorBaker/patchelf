@@ -362,9 +362,11 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
       else if let .separateDebug := basis then
         IO.ofExcept (ClassView.separateDebugPath out)
       else if let .registered (some source) := basis then
-        unless ClassView.MappedPathSet.hasRequestRole source (InterpSection.visible path) do
+        unless ClassView.MappedPathSet.hasRequestRole source path do
           throw <| IO.userError "no acquired DYNAMIC for requested path"
-        let some target ← IO.ofExcept (ClassView.pathNameRoles out) | throw <| IO.userError "missing published path roles"
+        let some emitted ← IO.ofExcept (ClassView.pathNameSource out) | throw <| IO.userError "missing published path roles"
+        IO.ofExcept (PathOccurrences.checkCounted input source emitted path opts.forceRpath)
+        let target := emitted.meaning
         let mut expected ← IO.ofExcept (PathOccurrences.goal input source path opts.forceRpath)
         if !a.renames.isEmpty then
           let parsed ← IO.ofExcept ((parse input).mapError parseErrorMessage)
