@@ -1,0 +1,184 @@
+[
+  {
+    "file": "1540-output-both-links",
+    "source": "acf55e6d71158723b4b637d469ab08f0c5b7f7f623c8bff48f05dc4f28a13464",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "d968529ed082f9de976a3614e3a7ba40e09292987ffee4d8e9b30223bf040c17"
+  },
+  {
+    "file": "1540-output-dyn-addr",
+    "source": "e30c830c3eb09c7b7f5a4b9236541d2fa604a882ba844f0746ccaf0f89ac4d5d",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "2da3e22d2470818be300c9952159d6d1a63f8b36fb8459d60cfc83440303e721"
+  },
+  {
+    "file": "1540-output-dyn-link",
+    "source": "b9e8ec25f47b0a03d682366e61ec3d19dbefd405089870535980faf010059c40",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "e5331f062e0e386b6b7c6980186d48b5ea617eaa01d9b2f09fdde9b804bc9fde"
+  },
+  {
+    "file": "1540-output-pool-restored-dyn-link",
+    "source": "02f755ffc6b94566c9b80643b765ac14b517964919dd2c88c14c905f8a77096a",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "c809aed9291b2ae4d9321e36bf2c99e37e7d8dd24452cac45c7f43cf0ce6dca2"
+  },
+  {
+    "file": "1540-output-pool-restored-sym-addr",
+    "source": "a046716e2d6e64d0edb10d7566392b1e8801a1361f24681ac1f673531ee89b2b",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "1f05e037f5ce332d335b631658034062abc5a6b650ad09cd30125efc5e429701"
+  },
+  {
+    "file": "1540-output-pool-restored-sym-link",
+    "source": "c758cbaef27e46916f74eb95a39fa9c816c3e058e820777ac47dfa338eebb382",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "77cac9ae2ce5e3185fcc8ea82077497e40c2e5b4073cacf6feea89ad10a19050"
+  },
+  {
+    "file": "1540-output-program-partial",
+    "source": "859434c04cf8bd3c4dcb1893a94b00f9ca8be82bb1886249f0313b8bad794613",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "251049c1c07bab703eb156402ee071b8b8b0ec11329c9c12f7673197e0c03ee4"
+  },
+  {
+    "file": "1540-output-section-partial",
+    "source": "47bc69cf6723bac4c683c43325896263df2aab7712e32c123b8d329267fe3d6f",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "a9fac10616f0fd0078510ddb8014b5f31742a6f59d972a9b2b9bc6e79505932c"
+  },
+  {
+    "file": "1540-output-sym-addr",
+    "source": "f3793bb9d3dad7bfda73c927a06b21996c159e3aeb3a6bc12da623aede80e556",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "b875b49ea53a67396cb842cc027dfa2b7a8d8b879b4d9c1c6c3059dbbb33c768"
+  },
+  {
+    "file": "1540-output-sym-link",
+    "source": "4556fbcabb64a97ae8ff4a8b349863f5bc9d6ffcc1d6eb1e1a989e09f76aeadc",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "7383283d7788be913159d083052f3ee0f13c6dca14f95b59e474b35efc20c848"
+  },
+  {
+    "file": "aligned-same.so",
+    "source": "e16a2ed2e655ad67273868410d64e2c5a94fdc49a3894297b149e774eea2f76c",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "a4eb808129907fe6c2c535a4ef1c52051cdb7464cf8ddafbbd235b7172555f50"
+  },
+  {
+    "file": "aligned-shadow.so",
+    "source": "c03c43792196922755335eee2391e9e01f680f3e6f7ea2b3d0611f2031bd5faa",
+    "sourceDecision": "rejected symbol name changed",
+    "fixedReader": "changed",
+    "emitted": "784d536b8d7bef6a8805aa02dc3bfa392199aff82b637139aa1a2b77fbb75109"
+  },
+  {
+    "file": "disjoint.so",
+    "source": "396ea601bbc169a5793c37afbcece9d58359137f9d6a3702a5489cc8ec6351f8",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "40f1c0dbab0ec97a4a8d4b4cea2f036943a40d244cfd5364f3f8170a4ec2b54e"
+  },
+  {
+    "file": "runtime-live.so",
+    "source": "3f8391d819a616e112d405b9f331e3002ddf5aaec4ab3f88e577b7fcf68f27c0",
+    "sourceDecision": "rejected symbol name changed",
+    "fixedReader": "changed",
+    "emitted": "dcfe080e68f0c801b809876e9714189ee0a8a2d1cc5e3c5f336c59e64b0cf9c3"
+  },
+  {
+    "file": "same-empty.so",
+    "source": "b65ef51893b5d7aece6fb0a9eab00a1b6ae093353f9de57b9feaf2716903a896",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "d031f36809eec0da9f7edd6312577d18181e1710589cda7b511885d7209bdf70"
+  },
+  {
+    "file": "same-spelling.so",
+    "source": "29e0b8797ceb1dfdfed87c889dc244347e9dcfb6c629dc10b7a5f10108211231",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "dd33e1eb1788a33c5e9d88e08b9960f80ecdb37f27cb995605560325d2d1589e"
+  },
+  {
+    "file": "imports-gnu.so",
+    "source": "b006045c70994f1552cad58165320d133bde5bee0c3fa0bcd19e504fe5605a4e",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "d39ac5c3b1998c67cbc6113f4b80e41cad93ce051885559f9e4521872e902208"
+  },
+  {
+    "file": "exports-both.so",
+    "source": "e97a6a505663f31a384138b5710d9af4963b2419bb5b464a3be33aca14eab75b",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "f4111a7af0b25e3dbf79b158b678d752ded09cb74c9b2ee88bd2624cde34aedd"
+  },
+  {
+    "file": "exports-sysv-under.so",
+    "source": "8a3ae799ff1908fc4138d741c35afe5fbbfb9351896c8c8cbaa3c2cd684b42ea",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "6341d3f893c136fd9e7630cff3205051c620af42efc7fe941fb725844fc2dd7e"
+  },
+  {
+    "file": "hash-split.so",
+    "source": "5b70831aa67ccfef02676d61cf767614de68fea0f84df4a7f8139126cb7e5cf2",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "ed07173d4a6f52830af1f92912c2026835389e8976ced0c85c273a5d937b3d9b"
+  },
+  {
+    "file": "aliased-0",
+    "source": "175a4e63c65bef90c21cb31e8d60df64c0823a27d497b182bfe4d307424a0857",
+    "sourceDecision": "rejected symbol name changed",
+    "fixedReader": "source error invalid dynamic symbol name, output error invalid dynamic symbol name",
+    "emitted": "ca8839c8d0ae9a937851b4735e8153d5ced78d85b6abba5ca95b8b8e9af50ac8"
+  },
+  {
+    "file": "aliased-4",
+    "source": "bf5a2dd4c28e8fb62837d3b1300e7cdaf63593d0af181e6c86eacd788711f952",
+    "sourceDecision": "rejected no single runtime file origin",
+    "fixedReader": "equal",
+    "emitted": "711d69a3b1fff5229297e5bcb5c13ee380365e9179d71a7cb175d12ec6a83c88"
+  },
+  {
+    "file": "aliased-8",
+    "source": "b4941bd673b81c239aa8d61e4751bb16e53634a6e7d82616424c8bc8b5625055",
+    "sourceDecision": "rejected invalid dynamic symbol name",
+    "fixedReader": "source error invalid dynamic symbol name, output error invalid dynamic symbol name",
+    "emitted": "129f4ca779a7bb3ab81b25cec7da6ff2ae1405789801c7bfa63d6603e13371e7"
+  },
+  {
+    "file": "runtime-equal.so",
+    "source": "e3eb467ee8e1287a89df7e15f929292dcdbb811cea71078516ebe091f71adf09",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "3887de45bcf053b2de6b614ce7ccb04bc9ca7a6bc72e63714ee1aa14ae8d5e8b"
+  },
+  {
+    "file": "page-shadow.so",
+    "source": "74b3ab6111d0bee2c0601422a41bc5a551d4aaf0a8a34a203c860cb6ea72494a",
+    "sourceDecision": "rejected symbol name changed",
+    "fixedReader": "changed",
+    "emitted": "8828e7c3458e30b44f7f7a6e1e015631108baaa8550f5c7356485f1214fe74c6"
+  },
+  {
+    "file": "page-same.so",
+    "source": "e6dffe05b9d562716d8c5ddbbec1e21a8632312ac4a933a830b57e141f64ea25",
+    "sourceDecision": "admitted",
+    "fixedReader": "equal",
+    "emitted": "e3d509541b1c059af3d3013af0503638d37f6c12e7bebab87a0f8a889cc83b72"
+  }
+]
