@@ -103,10 +103,25 @@ def collect (uses : Array Use)
       "relocated import also selects a local version definition"
   return result
 
+/-- The import-slot collision query reads vd_flags, vd_ndx and vd_next in the
+    original virtual image. Local version spelling and writable origins are separate observers. -/
 def localIndices (src : ByteArray) (v : View) (r : PathNameRole) : Except String (List Nat) := do
-  let ds ← MappedDefinitions.atRows v src r.layers r.rows r.pool
-  return ds.filterMap fun d =>
-    if d.signature.2.1 &&& 1 == 0 then some d.signature.2.2.1 else none
+  let tags := r.rows.filter (·.1 == 0x6ffffffc)
+  if tags.isEmpty then return []
+  let #[(_,start)] := tags | throw "duplicate runtime VERDEF"
+  let f := v.format
+  let mut va := start
+  let mut indices := []
+  for _ in [:src.size/20+1] do
+    need (va%4 == 0 && va+20 ≤ 256^f.word) "invalid mapped VERDEF address"
+    let header ← v.runtimeBytes (some r.layers) src va 20
+    need (f.read header 0 2 == 1) "invalid mapped VERDEF revision"
+    if f.read header 2 2 &&& 1 == 0 then indices := (f.read header 4 2 &&& 0x7fff)::indices
+    let next := f.read header 16 4
+    if next == 0 then return indices
+    need (next ≥ 20 && next%4 == 0) "invalid mapped VERDEF next link"
+    va := va+next
+  throw "unterminated mapped VERDEF chain"
 
 def roots (r : PathNameRole) :=
   r.rows.filter fun row => row.1 == 6 || row.1 == 0x6ffffff0
