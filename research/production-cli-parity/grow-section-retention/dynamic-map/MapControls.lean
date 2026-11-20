@@ -20,5 +20,13 @@ def main (args : List String) : IO Unit := do
       decide badStop.IsValid, decide altIndex.IsValid]
     unless rows == [true,true,true,true,false,false,false,true,false,true] do
       throw <| IO.userError s!"unexpected {rows}"
-    unless dyn.any (fun d => d.isStringRef && d.value != 0) do throw <| IO.userError "vacuous string control"
+    let readNames (file : ElfFile) : Option (Array (Option ByteArray)) := do
+      let entries ← file.dynamic
+      let table ← file.dynstr
+      return (entries.filter (·.isStringRef)).map fun d => table.lookup d.value.toNat
+    let some oldNames := readNames e | throw <| IO.userError "unreadable source names"
+    let some newNames := readNames altIndex | throw <| IO.userError "unreadable changed names"
+    unless oldNames != newNames && oldNames.all Option.isSome &&
+        newNames.all (· == some ByteArray.empty) do throw <| IO.userError "vacuous name control"
+    IO.println s!"selected string-name count={oldNames.size}, all changed targets read as empty"
     IO.println s!"{path} entries={dyn.size} pool={ds.bytes.size} results={rows}"
