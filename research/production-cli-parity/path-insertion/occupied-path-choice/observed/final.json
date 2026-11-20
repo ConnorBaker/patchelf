@@ -1,0 +1,134 @@
+{
+  "complete-terminator": {
+    "source": "fd4b7cdea01e261e3626512cac123b372534ec6d1afa41e4669fe3ba0c46d8cf",
+    "accepted": true,
+    "output": "09a7a5fa9c146cccbcbdf680fd7ac20fa8f7c76a6adeedcc0e3beaac34385642",
+    "size": 67792,
+    "native_exit": 0,
+    "source_extent": 448,
+    "output_extent": 512
+  },
+  "partial-padding": {
+    "source": "29d8e8fea081748cdb50f93c2284dc11e10d8a9dd447ec5e9fc1e61bdbbd7c80",
+    "accepted": true,
+    "output": "09a7a5fa9c146cccbcbdf680fd7ac20fa8f7c76a6adeedcc0e3beaac34385642",
+    "size": 67792,
+    "native_exit": 0,
+    "source_extent": 449,
+    "output_extent": 512
+  },
+  "split-padding": {
+    "source": "5a53c19cea584ea90ccf61ee9166d581fc5f85ec60cb3e633cdaf01b25f14bc3",
+    "accepted": true,
+    "output": "09a7a5fa9c146cccbcbdf680fd7ac20fa8f7c76a6adeedcc0e3beaac34385642",
+    "size": 67792,
+    "native_exit": 0,
+    "source_extent": 1088,
+    "output_extent": 512
+  },
+  "both-short": {
+    "source": "a0e59a2af73913d059df7c5066aeac975548235a05db309463ba22facd9c31d2",
+    "accepted": false,
+    "public_error": "uncaught exception: missing spare dynamic row",
+    "source_error": "OccupiedCheck.lean:18:0: error: spare dynamic slot"
+  },
+  "both-spare": {
+    "source": "d2d7b4f73753a4612c9afd615bd670587d3b8429c89960bb4e321cb991d8175b",
+    "accepted": true,
+    "output": "97b4f7c99ee8366f54bd610c6e8711cae23b6f1a76076377f25be0ba3c4b42d5",
+    "size": 67792,
+    "native_exit": 0,
+    "source_extent": 464,
+    "output_extent": 464
+  },
+  "unequal-spare": {
+    "source": "cf13a9730fe5bfbc861a18e4c7cd15a1138fb7081c228fa625e6c23e339f40cf",
+    "accepted": true,
+    "output": "09a7a5fa9c146cccbcbdf680fd7ac20fa8f7c76a6adeedcc0e3beaac34385642",
+    "size": 67792,
+    "native_exit": 0,
+    "source_extent": 464,
+    "output_extent": 512
+  },
+  "original": {
+    "source": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+    "accepted": true,
+    "output": "09a7a5fa9c146cccbcbdf680fd7ac20fa8f7c76a6adeedcc0e3beaac34385642",
+    "size": 67792,
+    "native_exit": 0,
+    "source_extent": 512,
+    "output_extent": 512
+  },
+  "records": {
+    "source": "cc1bc3390fd207a986a6b408b25a6040f872718e2f5319f9db7d2e949c59121a",
+    "accepted": false,
+    "public_error": "uncaught exception: source relocation sample changed under normalization",
+    "source_error": "OccupiedCheck.lean:18:0: error: source relocation sample changed under normalization"
+  },
+  "opaque": {
+    "source": "d616a07ea69e166475a95c653ddd9d03adccc02378ddb5f04852b16c6f329480",
+    "accepted": false,
+    "public_error": "uncaught exception: overlapping ELF metadata",
+    "source_error": "OccupiedCheck.lean:18:0: error: zero allocation room"
+  },
+  "callback": {
+    "source": "14fe7ed64f1c2dbb44e6e667c8f1723ae752bc75e4d43a35aa96d6d6ef3cdcfd",
+    "accepted": true,
+    "output": "5e01b6a30ea98f410fb8a9b21445ca1fa99fe71c029a933a72512cc52c86f007",
+    "size": 67792,
+    "native_exit": 2,
+    "source_extent": 449,
+    "output_extent": 512
+  },
+  "callback-1": {
+    "source": "14fe7ed64f1c2dbb44e6e667c8f1723ae752bc75e4d43a35aa96d6d6ef3cdcfd",
+    "accepted": true,
+    "output": "7d5fb0f02f065f99cc9843d91f783561eb7c7d993997dc8094de970704bf6320",
+    "size": 67792,
+    "native_exit": 1,
+    "source_extent": 449,
+    "output_extent": 464
+  },
+  "callback-0": {
+    "source": "14fe7ed64f1c2dbb44e6e667c8f1723ae752bc75e4d43a35aa96d6d6ef3cdcfd",
+    "accepted": false,
+    "public_error": "uncaught exception: chosen DYNAMIC extent changes elected byte",
+    "source_error": "OccupiedCheck.lean:18:0: error: chosen DYNAMIC extent changes elected byte"
+  },
+  "unequal-spare-0": {
+    "source": "cf13a9730fe5bfbc861a18e4c7cd15a1138fb7081c228fa625e6c23e339f40cf",
+    "accepted": true,
+    "output": "97b4f7c99ee8366f54bd610c6e8711cae23b6f1a76076377f25be0ba3c4b42d5",
+    "size": 67792,
+    "native_exit": 0,
+    "source_extent": 464,
+    "output_extent": 464
+  },
+  "partial-padding-1": {
+    "source": "29d8e8fea081748cdb50f93c2284dc11e10d8a9dd447ec5e9fc1e61bdbbd7c80",
+    "accepted": true,
+    "output": "97b4f7c99ee8366f54bd610c6e8711cae23b6f1a76076377f25be0ba3c4b42d5",
+    "size": 67792,
+    "native_exit": 0,
+    "source_extent": 449,
+    "output_extent": 464
+  },
+  "records464": {
+    "source": "7cef216db5e7df44d99434940fa88c2e85fd32842b163a6813cf97e92af89818",
+    "accepted": true,
+    "output": "1cfbbfec29775fb7a052938e1b7028696fa1d908173476467fc9633152fa47b1",
+    "size": 67792,
+    "native_exit": null,
+    "source_extent": 464,
+    "output_extent": 464
+  },
+  "records464-1": {
+    "source": "7cef216db5e7df44d99434940fa88c2e85fd32842b163a6813cf97e92af89818",
+    "accepted": true,
+    "output": "1cfbbfec29775fb7a052938e1b7028696fa1d908173476467fc9633152fa47b1",
+    "size": 67792,
+    "native_exit": null,
+    "source_extent": 464,
+    "output_extent": 464
+  }
+}

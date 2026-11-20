@@ -1,0 +1,217 @@
+{
+  "source": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+  "PT_header": 288,
+  "SHT_header": 67344,
+  "dyn_offset": 64608,
+  "dyn_va": 130144,
+  "stop_offset": 65040,
+  "two_rows_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+  "LOADs": [
+    [
+      1,
+      5,
+      0,
+      0,
+      0,
+      17148,
+      17148,
+      65536
+    ],
+    [
+      1,
+      6,
+      64592,
+      130128,
+      130128,
+      1080,
+      1096,
+      65536
+    ]
+  ],
+  "selected": "b78bc315b10e6023318cb83bf2d8fd9f194f26318669579f7d6602b26b0e2b92",
+  "upstream": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+  "cases": {
+    "complete-terminator": {
+      "input": "fd4b7cdea01e261e3626512cac123b372534ec6d1afa41e4669fe3ba0c46d8cf",
+      "pt": 448,
+      "sht": 512,
+      "native_before": 0,
+      "writers": {
+        "selected": {
+          "output": "c120e5292ea181ff1dc161016a65abf642ac99251c90ec4e8115bedeb05ae252",
+          "size": 133416,
+          "class_debug": false,
+          "native_after": 0
+        },
+        "upstream": {
+          "output": "060cac3db2306a9e18e661f6a8b4308b2d2ebd0104a4917b33a976c0c8080d6d",
+          "size": 135281,
+          "class_debug": false,
+          "native_after": 0
+        }
+      },
+      "actual_source_probes": [
+        "(64608, 448, 64608, 512, 27)",
+        "(Except.error \"missing spare dynamic row\", Except.ok ())",
+        "(Except.ok 2, Except.ok 2, Except.ok 2)",
+        "Except.error \"runtime and section DYNAMIC differ\""
+      ]
+    },
+    "partial-padding": {
+      "input": "29d8e8fea081748cdb50f93c2284dc11e10d8a9dd447ec5e9fc1e61bdbbd7c80",
+      "pt": 449,
+      "sht": 512,
+      "native_before": 0,
+      "writers": {
+        "selected": {
+          "output": "c120e5292ea181ff1dc161016a65abf642ac99251c90ec4e8115bedeb05ae252",
+          "size": 133416,
+          "class_debug": false,
+          "native_after": 0
+        },
+        "upstream": {
+          "output": "060cac3db2306a9e18e661f6a8b4308b2d2ebd0104a4917b33a976c0c8080d6d",
+          "size": 135281,
+          "class_debug": false,
+          "native_after": 0
+        }
+      },
+      "actual_source_probes": [
+        "(64608, 449, 64608, 512, 27)",
+        "(Except.error \"missing spare dynamic row\", Except.ok ())",
+        "(Except.error \"invalid dynamic extent\", Except.ok 2, Except.ok 2)",
+        "Except.error \"invalid dynamic extent\""
+      ]
+    },
+    "split-padding": {
+      "input": "5a53c19cea584ea90ccf61ee9166d581fc5f85ec60cb3e633cdaf01b25f14bc3",
+      "pt": 1088,
+      "sht": 512,
+      "native_before": 0,
+      "writers": {
+        "selected": {
+          "output": "c120e5292ea181ff1dc161016a65abf642ac99251c90ec4e8115bedeb05ae252",
+          "size": 133416,
+          "class_debug": false,
+          "native_after": 0
+        },
+        "upstream": {
+          "output": "060cac3db2306a9e18e661f6a8b4308b2d2ebd0104a4917b33a976c0c8080d6d",
+          "size": 135281,
+          "class_debug": false,
+          "native_after": 0
+        }
+      },
+      "actual_source_probes": [
+        "(64608, 1088, 64608, 512, 27)",
+        "(Except.ok (), Except.ok ())",
+        "(Except.error \"partial or zero-fill LOAD backing\", Except.ok 2, Except.ok 2)",
+        "Except.error \"partial or zero-fill LOAD backing\""
+      ]
+    },
+    "both-short": {
+      "input": "a0e59a2af73913d059df7c5066aeac975548235a05db309463ba22facd9c31d2",
+      "pt": 448,
+      "sht": 448,
+      "native_before": 0,
+      "writers": {
+        "selected": {
+          "output": "c120e5292ea181ff1dc161016a65abf642ac99251c90ec4e8115bedeb05ae252",
+          "size": 133416,
+          "class_debug": false,
+          "native_after": 0
+        },
+        "upstream": {
+          "output": "96eceeb0065b046a4df11130290f8b5e87f0a5fc6cccd08d06226b0fb9cb4637",
+          "size": 135217,
+          "class_debug": false,
+          "native_after": 0
+        }
+      },
+      "actual_source_probes": [
+        "(64608, 448, 64608, 448, 27)",
+        "(Except.error \"missing spare dynamic row\", Except.error \"missing spare dynamic row\")",
+        "(Except.ok 2, Except.ok 2, Except.ok 2)",
+        "Except.error \"missing spare dynamic row\""
+      ]
+    },
+    "both-spare": {
+      "input": "d2d7b4f73753a4612c9afd615bd670587d3b8429c89960bb4e321cb991d8175b",
+      "pt": 464,
+      "sht": 464,
+      "native_before": 0,
+      "writers": {
+        "selected": {
+          "output": "97b4f7c99ee8366f54bd610c6e8711cae23b6f1a76076377f25be0ba3c4b42d5",
+          "size": 67792,
+          "class_debug": true,
+          "native_after": 0
+        },
+        "upstream": {
+          "output": "9e61169ba88e029eed043c1d9c1b1132e6f18cd222db13317c0147f326de462b",
+          "size": 135233,
+          "class_debug": false,
+          "native_after": 0
+        }
+      },
+      "actual_source_probes": [
+        "(64608, 464, 64608, 464, 27)",
+        "(Except.ok (), Except.ok ())",
+        "(Except.ok 2, Except.ok 2, Except.ok 2)",
+        "Except.ok 67792"
+      ]
+    },
+    "unequal-spare": {
+      "input": "cf13a9730fe5bfbc861a18e4c7cd15a1138fb7081c228fa625e6c23e339f40cf",
+      "pt": 464,
+      "sht": 512,
+      "native_before": 0,
+      "writers": {
+        "selected": {
+          "output": "c120e5292ea181ff1dc161016a65abf642ac99251c90ec4e8115bedeb05ae252",
+          "size": 133416,
+          "class_debug": false,
+          "native_after": 0
+        },
+        "upstream": {
+          "output": "060cac3db2306a9e18e661f6a8b4308b2d2ebd0104a4917b33a976c0c8080d6d",
+          "size": 135281,
+          "class_debug": false,
+          "native_after": 0
+        }
+      },
+      "actual_source_probes": [
+        "(64608, 464, 64608, 512, 27)",
+        "(Except.ok (), Except.ok ())",
+        "(Except.ok 2, Except.ok 2, Except.ok 2)",
+        "Except.error \"runtime and section DYNAMIC differ\""
+      ]
+    },
+    "original": {
+      "input": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "pt": 512,
+      "sht": 512,
+      "native_before": 0,
+      "writers": {
+        "selected": {
+          "output": "09a7a5fa9c146cccbcbdf680fd7ac20fa8f7c76a6adeedcc0e3beaac34385642",
+          "size": 67792,
+          "class_debug": true,
+          "native_after": 0
+        },
+        "upstream": {
+          "output": "060cac3db2306a9e18e661f6a8b4308b2d2ebd0104a4917b33a976c0c8080d6d",
+          "size": 135281,
+          "class_debug": false,
+          "native_after": 0
+        }
+      },
+      "actual_source_probes": [
+        "(64608, 512, 64608, 512, 27)",
+        "(Except.ok (), Except.ok ())",
+        "(Except.ok 2, Except.ok 2, Except.ok 2)",
+        "Except.ok 67792"
+      ]
+    }
+  }
+}

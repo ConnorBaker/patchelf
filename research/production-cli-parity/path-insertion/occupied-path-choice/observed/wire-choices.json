@@ -1,0 +1,122 @@
+{
+  "api": {
+    "OccupiedPath.olean": "1e068390b2de5e7873cc17ccc976bc97ab13d6be97e13406991ee917de6d0c80",
+    "OccupiedMain.lean": "168d4972496487304728d71f82b4f2be35daef08174f86f09b40c3f205907acb",
+    "OccupiedPath.lean": "11f1be22a21b2093b2f24be528fbbb578e3ddcb0f1860262c000eb3b10feb715",
+    "OccupiedMain.olean": "4fd293d405f477282799ac2ebbbde914606527790d9de161788ed5d044c7ec0d"
+  },
+  "prod": "b78bc315b10e6023318cb83bf2d8fd9f194f26318669579f7d6602b26b0e2b92",
+  "cases": {
+    "callback-none": {
+      "source": "14fe7ed64f1c2dbb44e6e667c8f1723ae752bc75e4d43a35aa96d6d6ef3cdcfd",
+      "source_lanes": [
+        193,
+        1
+      ],
+      "rc": 0,
+      "stderr": "",
+      "output": "5e01b6a30ea98f410fb8a9b21445ca1fa99fe71c029a933a72512cc52c86f007",
+      "lanes": [
+        0,
+        2
+      ],
+      "native": 2,
+      "remove_exit": 0,
+      "removed_sha": "da1631aa43759dd788fab153e34874c53d67b4aafd79bfab7885cd60d2ef3baf",
+      "removed_lanes": [
+        0,
+        2
+      ],
+      "removed_native": 2,
+      "removed_path": "0a",
+      "restored_original": false
+    },
+    "callback-1": {
+      "source": "14fe7ed64f1c2dbb44e6e667c8f1723ae752bc75e4d43a35aa96d6d6ef3cdcfd",
+      "source_lanes": [
+        193,
+        1
+      ],
+      "rc": 0,
+      "stderr": "",
+      "output": "7d5fb0f02f065f99cc9843d91f783561eb7c7d993997dc8094de970704bf6320",
+      "lanes": [
+        208,
+        1
+      ],
+      "native": 1,
+      "remove_exit": 0,
+      "removed_sha": "1fcff279ee66dc483c4baf96822433c5d28f44f252d82496f90f2a10ada85269",
+      "removed_lanes": [
+        208,
+        1
+      ],
+      "removed_native": 1,
+      "removed_path": "0a",
+      "restored_original": false
+    },
+    "callback-0": {
+      "source": "14fe7ed64f1c2dbb44e6e667c8f1723ae752bc75e4d43a35aa96d6d6ef3cdcfd",
+      "source_lanes": [
+        193,
+        1
+      ],
+      "rc": 1,
+      "stderr": "uncaught exception: chosen DYNAMIC extent changes elected byte"
+    },
+    "records-none": {
+      "source": "cc1bc3390fd207a986a6b408b25a6040f872718e2f5319f9db7d2e949c59121a",
+      "source_lanes": [
+        193,
+        1
+      ],
+      "rc": 1,
+      "stderr": "uncaught exception: source relocation sample changed under normalization"
+    },
+    "records-1": {
+      "source": "cc1bc3390fd207a986a6b408b25a6040f872718e2f5319f9db7d2e949c59121a",
+      "source_lanes": [
+        193,
+        1
+      ],
+      "rc": 1,
+      "stderr": "uncaught exception: source relocation sample changed under normalization"
+    },
+    "records-0": {
+      "source": "cc1bc3390fd207a986a6b408b25a6040f872718e2f5319f9db7d2e949c59121a",
+      "source_lanes": [
+        193,
+        1
+      ],
+      "rc": 1,
+      "stderr": "uncaught exception: chosen DYNAMIC extent changes elected byte"
+    },
+    "both-short-none": {
+      "source": "a0e59a2af73913d059df7c5066aeac975548235a05db309463ba22facd9c31d2",
+      "source_lanes": [
+        192,
+        1
+      ],
+      "rc": 1,
+      "stderr": "uncaught exception: missing spare dynamic row"
+    },
+    "both-short-1": {
+      "source": "a0e59a2af73913d059df7c5066aeac975548235a05db309463ba22facd9c31d2",
+      "source_lanes": [
+        192,
+        1
+      ],
+      "rc": 1,
+      "stderr": "uncaught exception: missing spare dynamic row"
+    },
+    "both-short-0": {
+      "source": "a0e59a2af73913d059df7c5066aeac975548235a05db309463ba22facd9c31d2",
+      "source_lanes": [
+        192,
+        1
+      ],
+      "rc": 1,
+      "stderr": "uncaught exception: missing spare dynamic row"
+    }
+  }
+}

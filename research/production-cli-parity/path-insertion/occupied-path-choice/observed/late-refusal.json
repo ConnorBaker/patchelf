@@ -1,0 +1,19 @@
+{
+  "parent": "29d8e8fea081748cdb50f93c2284dc11e10d8a9dd447ec5e9fc1e61bdbbd7c80",
+  "source": "64bfee96431063e274bfd953ba3f1929e43dff3b3f79f9c33ce97d6667995d25",
+  "patch": {
+    "offset": 67376,
+    "u64le": 1088
+  },
+  "runtime_source": "6fca3f6c55ae2ece484119dea9ab3cb5c202009df6a0d9f76b902f1538933a2b",
+  "request_bytes_hex": "ff",
+  "without_watch": {
+    "exit": 1,
+    "error": "partial or zero-fill LOAD backing"
+  },
+  "watch_one": {
+    "exit": 0,
+    "output": "97b4f7c99ee8366f54bd610c6e8711cae23b6f1a76076377f25be0ba3c4b42d5"
+  },
+  "scope": "Overextended SHT_DYNAMIC overlaps ordinary later sections; no claim of truthful linking extent."
+}
