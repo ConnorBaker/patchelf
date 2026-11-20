@@ -1,0 +1,14 @@
+--- previous
++++ current
+@@ -9,6 +9,10 @@
+     let roles ← IO.ofExcept (v.i386ProgramRoles bs ls)
+     for origin in roles do
+       let q ← IO.ofExcept (qualifyAt v bs ls origin)
+-      IO.println s!"file={file} origin={origin} exportBound={q.bound} symbols={q.count} names={q.table.names.size} indices={q.table.indices.data}"
++      let lookup := match q.lookup with
++        | .empty => "empty"
++        | .gnu shift low bloom heads chains => s!"gnu shift={shift} low={low} bloom={bloom.size} heads={heads.size} chains={chains.size}"
++        | .sysv heads edges => s!"sysv heads={heads.size} edges={edges}"
++      IO.println s!"file={file} origin={origin} lookup={lookup} exportBound={q.bound} symbols={q.count} names={q.table.names.size} indices={q.table.indices.data}"
+ 
+ #print axioms qualifyAt

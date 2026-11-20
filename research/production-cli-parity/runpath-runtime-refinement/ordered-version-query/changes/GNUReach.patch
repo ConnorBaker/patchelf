@@ -1,0 +1,192 @@
+--- previous
++++ current
+@@ -4,10 +4,10 @@
+ namespace Patchelf.Research.HashReach
+ open Patchelf.Elf ClassView MappedVersym
+ 
+-private theorem fold_heads (xs : List Nat) (initial : Nat) (value : Nat → Nat)
+-    (step : Nat → Nat → Except String (ForInStep Nat))
+-    (ok : ∀ i ∈ xs, ∀ n, step i n = .ok (.yield (max n (value i)))) :
+-    forIn xs initial step = .ok (xs.foldl (fun n i => max n (value i)) initial) := by
++private theorem fold_heads {α : Type} (xs : List Nat) (initial : α) (advance : α → Nat → α)
++    (step : Nat → α → Except String (ForInStep α))
++    (ok : ∀ i ∈ xs, ∀ n, step i n = .ok (.yield (advance n i))) :
++    forIn xs initial step = .ok (xs.foldl advance initial) := by
+   induction xs generalizing initial with
+   | nil => rfl
+   | cons x xs ih =>
+@@ -28,17 +28,23 @@
+     · rw [advance start (by omega) (by omega)]
+       exact ih _ (by omega) (fun i lo => advance i (by omega))
+ 
+-private theorem fold_bound (xs : List Nat) (v : Nat → Nat) (s : Nat) :
+-    s ≤ xs.foldl (fun n i => max n (v i)) s ∧
+-    ∀ i ∈ xs, v i ≤ xs.foldl (fun n j => max n (v j)) s := by
++def advanceHead (head : Nat → Nat) (state : MProd Nat Nat) (i : Nat) : MProd Nat Nat :=
++  ⟨max state.1 (head i), if head i = 0 then state.2 else min state.2 (head i)⟩
++
++private theorem fold_bound (xs : List Nat) (v : Nat → Nat) (s : MProd Nat Nat) :
++    let result := xs.foldl (advanceHead v) s
++    s.1 ≤ result.1 ∧ result.2 ≤ s.2 ∧
++    ∀ i ∈ xs, v i ≤ result.1 ∧ (v i ≠ 0 → result.2 ≤ v i) := by
+   induction xs generalizing s with
+   | nil => simp
+   | cons x xs ih =>
+-    obtain ⟨h,hs⟩ := ih (max s (v x))
+-    exact ⟨Nat.le_trans (Nat.le_max_left ..) h,fun i hi => by
+-      rcases List.mem_cons.mp hi with rfl|hi
+-      · exact Nat.le_trans (Nat.le_max_right ..) h
+-      · exact hs i hi⟩
++    obtain ⟨up,lo,rest⟩ := ih (advanceHead v s x)
++
++    simp only [List.foldl_cons]
++    refine ⟨Nat.le_trans (Nat.le_max_left ..) up, Nat.le_trans lo (by simp only [advanceHead]; split <;> omega), fun i hi => ?_⟩
++    rcases List.mem_cons.mp hi with rfl|hi
++    · exact ⟨Nat.le_trans (Nat.le_max_right ..) up,fun nz => Nat.le_trans lo (by simp only [advanceHead,if_neg nz]; omega)⟩
++    · exact rest i hi
+ 
+ abbrev Reader := Nat → Nat → Except String ByteArray
+ 
+@@ -48,7 +54,7 @@
+     ∃ word, read (chains+4*(i-first)) 4 = .ok word ∧ (f.read word 0 4).testBit 0 = false
+ 
+ theorem gnu_reaches (f : Format) (read : Reader) (addr limit : Nat)
+-    (header bloom heads : ByteArray) (stop : Nat)
++    (header bloom heads data : ByteArray) (stop : Nat)
+     (hHeader : read addr 16 = .ok header)
+     :
+     let buckets := f.read header 0 4
+@@ -57,7 +63,9 @@
+     let start := addr+16+4*blooms
+     let chains := start+4*buckets
+     let head := fun i => f.read heads (4*i) 4
+-    let last := (List.range' 0 buckets).foldl (fun n i => max n (head i)) 0
++    let ext := (List.range' 0 buckets).foldl (advanceHead head) ⟨0,limit⟩
++    let last := ext.1
++    let low := ext.2
+     buckets ≠ 0 → (decide (blooms > 0) && (blooms &&& (blooms-1) == 0)) = true →
+     read (addr+16) (4*blooms) = .ok bloom → bloom.data.all (· == 0) = false →
+     read start (4*buckets) = .ok heads →
+@@ -66,12 +74,13 @@
+     (∀ i, last ≤ i → i < stop → ∃ w, read (chains+4*(i-first)) 4 = .ok w ∧
+        (f.read w 0 4).testBit 0 = false) →
+     (∃ w, read (chains+4*(stop-first)) 4 = .ok w ∧ (f.read w 0 4).testBit 0 = true) →
+-    gnuExportCount f read addr limit = .ok (stop+1) ∧
+-    ∀ i < buckets, ∀ k, GNUReached f read chains first (head i) k → k < stop+1 := by
+-  intro buckets first blooms start chains head last hBuckets hBloomSize hBloom live hHeads valid nonempty inside before endBit
+-  obtain ⟨word,hword,low⟩ := endBit
++    read (chains+4*(low-first)) (4*(stop+1-low)) = .ok data →
++    gnuLookup f read addr limit = .ok (stop+1, .gnu (f.read header 12 4) low bloom heads data) ∧
++    ∀ i < buckets, ∀ k, GNUReached f read chains first (head i) k → low ≤ k ∧ k < stop+1 := by
++  intro buckets first blooms start chains head ext last low hBuckets hBloomSize hBloom live hHeads valid nonempty inside before endBit span
++  obtain ⟨word,hword,term⟩ := endBit
+   constructor
+-  · simp only [gnuExportCount,hHeader,Bind.bind,Except.bind,Pure.pure,Except.pure]
++  · simp only [gnuLookup,hHeader,Bind.bind,Except.bind,Pure.pure,Except.pure]
+     change (if (buckets == 0) = true then _ else _) = _
+     simp only [beq_iff_eq,hBuckets,if_false]
+     simp only [blooms] at hBloomSize hBloom
+@@ -81,47 +90,53 @@
+     simp only [Bind.bind,Except.bind]
+     rw [Std.Legacy.Range.forIn_eq_forIn_range']
+     simp only [Std.Legacy.Range.size,Nat.sub_zero,Nat.add_sub_cancel,Nat.div_one]
+-    rw [fold_heads (List.range' 0 buckets) 0 head _]
++    rw [fold_heads (List.range' 0 buckets) ⟨0,limit⟩ (advanceHead head) _]
+     · change (if last = 0 then _ else _) = _
+       rw [if_neg nonempty,Std.Legacy.Range.forIn_eq_forIn_range']
+       simp only [Std.Legacy.Range.size,Nat.add_sub_cancel,Nat.div_one]
+-      rw [until_terminal last (limit-last) stop _ ⟨some (stop+1),PUnit.unit⟩ _]
++      rw [until_terminal last (limit-last) stop _
++        ⟨some (stop+1, Lookup.gnu (f.read header 12 4) low bloom heads data),PUnit.unit⟩ _]
+       · omega
+       · intro i hi h
+         obtain ⟨w,hw,hb⟩ := before i hi h
+         simp only [chains,start,buckets,blooms,first] at hw
+         simp only [hw,hb,Bool.false_eq_true,ite_false]
+-      · simp only [chains,start,buckets,blooms,first] at hword
+-        simp only [hword,low,ite_true]
++      · simp only [chains,start,buckets,blooms,first] at hword span
++        simp only [hword,term,ite_true]
++        simp only [low,ext] at span
++        rw [span]
+     · intro i hi n
+       have bound : i < buckets := by simpa using hi
+       rcases valid i bound with hz|⟨lo,up⟩
+-      · have original := hz
+-        simp [head] at hz
+-        simp [hz,original]
+-      · simp [head,first] at lo up
+-        simp [lo,up,head]
++      · simp only [head] at hz
++        simp [advanceHead,head,hz]
++      · simp only [head,first] at lo up
++        by_cases hz : f.read heads (4*i) 4 = 0 <;> simp [advanceHead,head,hz,lo,up]
+   · intro i hi k hk
++    have mem : i ∈ List.range' 0 buckets := by simpa using hi
++    obtain ⟨upper,lower⟩ := (fold_bound _ head ⟨0,limit⟩).2.2 i mem
++    change head i ≤ last at upper
++    have lower' : low ≤ head i := lower hk.1
++    refine ⟨Nat.le_trans lower' hk.2.1, ?_⟩
+     by_cases small : k < stop+1
+     · exact small
+     exfalso
+-    have mem : i ∈ List.range' 0 buckets := by simpa using hi
+-    have le := (fold_bound (List.range' 0 buckets) head 0).2 i mem
+-    obtain ⟨other,found,otherBit⟩ := hk.2.2 stop (by change head i ≤ last at le; omega) (by omega)
++    obtain ⟨other,found,otherBit⟩ := hk.2.2 stop (by omega) (by omega)
+     cases Except.ok.inj (hword.symm.trans found)
+-    simp [low] at otherBit
++    simp [term] at otherBit
++
+ /-- Empty buckets and an all-zero Bloom filter each stop the actual reader before chains. -/
+ theorem zero_buckets {f : Format} {read : Reader} (hh : read addr 16 = .ok h) (zero : f.read h 0 4 = 0) :
+-    gnuExportCount f read addr limit = .ok 0 := by
+-  simp [gnuExportCount,hh,zero,Bind.bind,Except.bind,Pure.pure,Except.pure]
++    gnuLookup f read addr limit = .ok (0, .empty) := by
++  simp [gnuLookup,hh,zero,Bind.bind,Except.bind,Pure.pure,Except.pure]
+ 
+ theorem zero_bloom {f : Format} {read : Reader} (hh : read addr 16 = .ok h)
+     (shape : (decide (f.read h 8 4 > 0) && (f.read h 8 4 &&& (f.read h 8 4-1) == 0))=true)
+     (hb : read (addr+16) (4*f.read h 8 4) = .ok b) (empty : b.data.all (· == 0)=true) :
+-    gnuExportCount f read addr limit = .ok 0 := by
++    gnuLookup f read addr limit = .ok (0, .empty) := by
+   by_cases z : f.read h 0 4 = 0
+   · exact zero_buckets hh z
+-  · simp only [gnuExportCount,hh,Bind.bind,Except.bind,Pure.pure,Except.pure,beq_iff_eq,z,if_false]
++  · simp only [gnuLookup,hh,Bind.bind,Except.bind,Pure.pure,Except.pure,beq_iff_eq,z,if_false]
+     simp only [ClassView.need,shape,ite_true,hb,empty,Pure.pure,Except.pure]
+ 
+ theorem zero_heads {f : Format} {read : Reader} (hh : read addr 16 = .ok h)
+@@ -129,22 +144,24 @@
+     (hb : read (addr+16) (4*f.read h 8 4) = .ok b)
+     (hs : read (addr+16+4*f.read h 8 4) (4*f.read h 0 4) = .ok heads)
+     (zero : ∀ i < f.read h 0 4, f.read heads (4*i) 4 = 0) :
+-    gnuExportCount f read addr limit = .ok 0 := by
++    gnuLookup f read addr limit = .ok (0, .empty) := by
+   by_cases z : f.read h 0 4 = 0
+   · exact zero_buckets hh z
+   cases live : b.data.all (· == 0) with
+   | true => exact zero_bloom hh shape hb live
+   | false =>
+-    simp only [gnuExportCount,hh,Bind.bind,Except.bind,Pure.pure,Except.pure,beq_iff_eq,z,if_false]
++    simp only [gnuLookup,hh,Bind.bind,Except.bind,Pure.pure,Except.pure,beq_iff_eq,z,if_false]
+     simp only [ClassView.need,shape,ite_true,hb,live,Bool.false_eq_true,if_false,hs,
+       Pure.pure,Except.pure,Std.Legacy.Range.forIn_eq_forIn_range',
+       Std.Legacy.Range.size,Nat.sub_zero,Nat.add_sub_cancel,Nat.div_one]
+-    rw [fold_heads _ 0 (fun _ => 0) _]
+-    · have nochange (xs : List Nat) (n : Nat) : xs.foldl (fun a _ => max a 0) n = n := by
+-        induction xs generalizing n with
++    rw [fold_heads _ (MProd.mk 0 limit) (fun n _ => n) _]
++    · have unchanged (xs : List Nat) (s : MProd Nat Nat) : xs.foldl (fun n _ => n) s = s := by
++        induction xs with
+         | nil => rfl
+-        | cons _ _ ih => simpa using ih n
+-      rw [nochange]; rfl
+-    · intro i hi n; have bound : i < f.read h 0 4 := by simpa using hi
++        | cons _ _ ih => exact ih
++      rw [unchanged]; rfl
++    · intro i hi n
++      have bound : i < f.read h 0 4 := by simpa using hi
+       simp [zero i bound]
++
+ end Patchelf.Research.HashReach

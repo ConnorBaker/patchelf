@@ -1,0 +1,260 @@
+{
+  "ordered": [
+    {
+      "case": "ordered-sysv",
+      "writer": "old",
+      "name": "answer",
+      "index": 14,
+      "source": "5590bb3ce9a82273184d4cec4dd8e39b8a34f6ed83fd73a81b2f4403aea67f06",
+      "target": "d4a72994b846d8caac6229cb034d6dc187e406aa95f1fa1331808abcf8f0a388",
+      "observations": [
+        "source=Except.ok [some (some (14, 4096)), some (some (14, 4096))]",
+        "target=Except.ok [some (some (31, 4102)), some (some (31, 4102))]",
+        "check=error runtime symbol lookup routes changed"
+      ]
+    },
+    {
+      "case": "ordered-sysv",
+      "writer": "old",
+      "name": "answer",
+      "index": 31,
+      "source": "5590bb3ce9a82273184d4cec4dd8e39b8a34f6ed83fd73a81b2f4403aea67f06",
+      "target": "d4a72994b846d8caac6229cb034d6dc187e406aa95f1fa1331808abcf8f0a388",
+      "observations": [
+        "source=Except.ok [some none, some none]",
+        "target=Except.ok [some none, some none]",
+        "check=error runtime symbol lookup routes changed"
+      ]
+    },
+    {
+      "case": "ordered-sysv",
+      "writer": "candidate",
+      "name": "answer",
+      "index": 14,
+      "source": "5590bb3ce9a82273184d4cec4dd8e39b8a34f6ed83fd73a81b2f4403aea67f06",
+      "target": "d2cad0258d72cb4a8c107a28cb5f975f722a0a7413e293c327b044052db2a976",
+      "observations": [
+        "source=Except.ok [some (some (14, 4096)), some (some (14, 4096))]",
+        "target=Except.ok [some (some (14, 4096)), some (some (14, 4096))]",
+        "check=ok"
+      ]
+    },
+    {
+      "case": "ordered-sysv",
+      "writer": "candidate",
+      "name": "answer",
+      "index": 31,
+      "source": "5590bb3ce9a82273184d4cec4dd8e39b8a34f6ed83fd73a81b2f4403aea67f06",
+      "target": "d2cad0258d72cb4a8c107a28cb5f975f722a0a7413e293c327b044052db2a976",
+      "observations": [
+        "source=Except.ok [some none, some none]",
+        "target=Except.ok [some none, some none]",
+        "check=ok"
+      ]
+    },
+    {
+      "case": "same-implementation",
+      "writer": "old",
+      "name": "answer",
+      "index": 14,
+      "source": "bc6c6f11d13bbc73eba55117d27ae72d9c94011562c2bebdcf06aa65130810b7",
+      "target": "e6258ce460c003914753edef5f2acbe97d9f8bda5a9942e270131740aa16bd11",
+      "observations": [
+        "source=Except.ok [some (some (14, 4096)), some (some (14, 4096))]",
+        "target=Except.ok [some (some (31, 4096)), some (some (31, 4096))]",
+        "check=error runtime symbol lookup routes changed"
+      ]
+    },
+    {
+      "case": "same-implementation",
+      "writer": "old",
+      "name": "answer",
+      "index": 31,
+      "source": "bc6c6f11d13bbc73eba55117d27ae72d9c94011562c2bebdcf06aa65130810b7",
+      "target": "e6258ce460c003914753edef5f2acbe97d9f8bda5a9942e270131740aa16bd11",
+      "observations": [
+        "source=Except.ok [some none, some none]",
+        "target=Except.ok [some none, some none]",
+        "check=error runtime symbol lookup routes changed"
+      ]
+    },
+    {
+      "case": "same-implementation",
+      "writer": "candidate",
+      "name": "answer",
+      "index": 14,
+      "source": "bc6c6f11d13bbc73eba55117d27ae72d9c94011562c2bebdcf06aa65130810b7",
+      "target": "7ed44d9918dcdb974e1b04ad7c957a7cb65e76d70c98a0b9d8415a3db59b0183",
+      "observations": [
+        "source=Except.ok [some (some (14, 4096)), some (some (14, 4096))]",
+        "target=Except.ok [some (some (14, 4096)), some (some (14, 4096))]",
+        "check=ok"
+      ]
+    },
+    {
+      "case": "same-implementation",
+      "writer": "candidate",
+      "name": "answer",
+      "index": 31,
+      "source": "bc6c6f11d13bbc73eba55117d27ae72d9c94011562c2bebdcf06aa65130810b7",
+      "target": "7ed44d9918dcdb974e1b04ad7c957a7cb65e76d70c98a0b9d8415a3db59b0183",
+      "observations": [
+        "source=Except.ok [some none, some none]",
+        "target=Except.ok [some none, some none]",
+        "check=ok"
+      ]
+    },
+    {
+      "case": "sysv-select",
+      "writer": "old",
+      "name": "answer",
+      "index": 14,
+      "source": "342d20345ab9c251efb2ad8108b00e6eade4f8d66cbf6e1f7f2c6ce74d2822b3",
+      "target": "8b3d3216f41f18d238ef7f46c0f70240759a2c5dfccc90a0cd75ecbb6f9c6058",
+      "observations": [
+        "source=Except.ok [some (some (14, 4096)), some (some (14, 4096))]",
+        "target=Except.ok [some none, some none]",
+        "check=error runtime symbol lookup routes changed"
+      ]
+    },
+    {
+      "case": "sysv-select",
+      "writer": "old",
+      "name": "answer",
+      "index": 31,
+      "source": "342d20345ab9c251efb2ad8108b00e6eade4f8d66cbf6e1f7f2c6ce74d2822b3",
+      "target": "8b3d3216f41f18d238ef7f46c0f70240759a2c5dfccc90a0cd75ecbb6f9c6058",
+      "observations": [
+        "source=Except.ok [some none, some none]",
+        "target=Except.ok [some none, some none]",
+        "check=error runtime symbol lookup routes changed"
+      ]
+    },
+    {
+      "case": "sysv-select",
+      "writer": "candidate",
+      "name": "answer",
+      "index": 14,
+      "source": "342d20345ab9c251efb2ad8108b00e6eade4f8d66cbf6e1f7f2c6ce74d2822b3",
+      "target": "c5fbe7cd2600080247033049f471c1dd97d8a7e418a05641e930dc5939f55af9",
+      "observations": [
+        "source=Except.ok [some (some (14, 4096)), some (some (14, 4096))]",
+        "target=Except.ok [some (some (14, 4096)), some (some (14, 4096))]",
+        "check=ok"
+      ]
+    },
+    {
+      "case": "sysv-select",
+      "writer": "candidate",
+      "name": "answer",
+      "index": 31,
+      "source": "342d20345ab9c251efb2ad8108b00e6eade4f8d66cbf6e1f7f2c6ce74d2822b3",
+      "target": "c5fbe7cd2600080247033049f471c1dd97d8a7e418a05641e930dc5939f55af9",
+      "observations": [
+        "source=Except.ok [some none, some none]",
+        "target=Except.ok [some none, some none]",
+        "check=ok"
+      ]
+    },
+    {
+      "case": "gnu-select",
+      "writer": "old",
+      "name": "agmuAVEC",
+      "index": 14,
+      "source": "e18a8f772d83544239cc5f4e6dc41cdfaa33f0cb956edc459b08c3240be1756f",
+      "target": "0ed6976a767348263e381ad3526651f5132f3ba2da1c0743c14a9d0744119018",
+      "observations": [
+        "source=Except.ok [some (some (40, 4096)), some (some (40, 4096))]",
+        "target=Except.ok [some none, some none]",
+        "check=error runtime symbol lookup routes changed"
+      ]
+    },
+    {
+      "case": "gnu-select",
+      "writer": "old",
+      "name": "agmuAVEC",
+      "index": 31,
+      "source": "e18a8f772d83544239cc5f4e6dc41cdfaa33f0cb956edc459b08c3240be1756f",
+      "target": "0ed6976a767348263e381ad3526651f5132f3ba2da1c0743c14a9d0744119018",
+      "observations": [
+        "source=Except.ok [some none, some none]",
+        "target=Except.ok [some none, some none]",
+        "check=error runtime symbol lookup routes changed"
+      ]
+    },
+    {
+      "case": "gnu-select",
+      "writer": "candidate",
+      "name": "agmuAVEC",
+      "index": 14,
+      "source": "e18a8f772d83544239cc5f4e6dc41cdfaa33f0cb956edc459b08c3240be1756f",
+      "target": "dfa895002d1a7459d0b0171bfb6e6234029de843f5f770f6a49181a92d2591f8",
+      "observations": [
+        "source=Except.ok [some (some (40, 4096)), some (some (40, 4096))]",
+        "target=Except.ok [some (some (40, 4096)), some (some (40, 4096))]",
+        "check=ok"
+      ]
+    },
+    {
+      "case": "gnu-select",
+      "writer": "candidate",
+      "name": "agmuAVEC",
+      "index": 31,
+      "source": "e18a8f772d83544239cc5f4e6dc41cdfaa33f0cb956edc459b08c3240be1756f",
+      "target": "dfa895002d1a7459d0b0171bfb6e6234029de843f5f770f6a49181a92d2591f8",
+      "observations": [
+        "source=Except.ok [some none, some none]",
+        "target=Except.ok [some none, some none]",
+        "check=ok"
+      ]
+    },
+    {
+      "case": "unversioned-sysv",
+      "writer": "old",
+      "name": "answer",
+      "index": 14,
+      "source": "68199e39c73c5657a7c96bcc160513ba02287b5d3adc8f3f0032a66cf23dcbdc",
+      "target": "a5029b6faf11bf8e770f3d5ae806a4c7ba98140f133ba370019a52de414cc82a",
+      "observations": [
+        "source=Except.ok [none, none]",
+        "target=Except.ok [none, none]",
+        "check=error runtime symbol lookup routes changed"
+      ]
+    },
+    {
+      "case": "unversioned-sysv",
+      "writer": "old",
+      "name": "answer",
+      "index": 31,
+      "source": "68199e39c73c5657a7c96bcc160513ba02287b5d3adc8f3f0032a66cf23dcbdc",
+      "target": "a5029b6faf11bf8e770f3d5ae806a4c7ba98140f133ba370019a52de414cc82a",
+      "observations": [
+        "source=Except.ok [none, none]",
+        "target=Except.ok [none, none]",
+        "check=error runtime symbol lookup routes changed"
+      ]
+    }
+  ],
+  "counterexample": {
+    "source": "5590bb3ce9a82273184d4cec4dd8e39b8a34f6ed83fd73a81b2f4403aea67f06",
+    "target": "6d7ef328a293f937e9f56899560b966aad0a4e7a139c024a6e8ec2021754b3de",
+    "offset": 492,
+    "original_hash": 1425,
+    "modified_hash": 1424,
+    "projected": [
+      "source=Except.ok [some (some (14, 4096)), some (some (14, 4096))]",
+      "target=Except.ok [some (some (14, 4096)), some (some (14, 4096))]",
+      "check=ok"
+    ],
+    "guest_V1_V2": [
+      [
+        35,
+        92
+      ],
+      [
+        92,
+        92
+      ]
+    ]
+  }
+}

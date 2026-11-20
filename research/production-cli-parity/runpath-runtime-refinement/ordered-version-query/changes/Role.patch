@@ -1,0 +1,130 @@
+--- previous
++++ current
+@@ -108,18 +108,18 @@
+       Except.bind, bind] <;> rfl
+ 
+ inductive HashBound (rows : Rows) (f : Format) (read : Nat → Nat → Except String ByteArray)
+-    (limit base : Nat) : Nat → Nat → Prop where
++    (limit : Nat) : Nat → Nat → Lookup → Prop where
+   | both {addr header g bound} (s : present rows 4 = true) (p : present rows 0x6ffffef5 = true)
+       (a : select rows 4 = .ok addr) (h : read addr 8 = .ok header)
+-      (ga : select rows 0x6ffffef5 = .ok g) (ge : gnuExportCount f read g limit = .ok bound) :
+-      HashBound rows f read limit base bound (max (max base (f.read header 4 4)) bound)
++      (ga : select rows 0x6ffffef5 = .ok g) (ge : gnuLookup f read g limit = .ok (bound,lookup)) :
++      HashBound rows f read limit bound (f.read header 4 4) lookup
+   | gnu {g bound} (s : present rows 4 = false) (p : present rows 0x6ffffef5 = true)
+-      (ga : select rows 0x6ffffef5 = .ok g) (ge : gnuExportCount f read g limit = .ok bound) :
+-      HashBound rows f read limit base bound (max base bound)
++      (ga : select rows 0x6ffffef5 = .ok g) (ge : gnuLookup f read g limit = .ok (bound,lookup)) :
++      HashBound rows f read limit bound 0 lookup
+   | sysv {addr header bound} (s : present rows 4 = true) (p : present rows 0x6ffffef5 = false)
+       (a : select rows 4 = .ok addr) (h : read addr 8 = .ok header)
+-      (se : sysvExportCount f read addr (f.read header 0 4) limit = .ok bound) :
+-      HashBound rows f read limit base bound (max (max base (f.read header 4 4)) bound)
++      (se : sysvLookup f read addr (f.read header 0 4) limit = .ok (bound,lookup)) :
++      HashBound rows f read limit bound (f.read header 4 4) lookup
+ 
+ private theorem ok_bind (x : α) (k : α → Except String β) :
+     Except.ok x >>= k = k x := rfl
+@@ -140,8 +140,17 @@
+       cases Except.ok.inj h
+       exact ⟨j,tag,rfl,h2⟩
+ 
+-theorem atRole_observes (v : View) (bs : ByteArray) (ls : List LoadPages) (origin dyn : Nat)
+-    (rows : Rows) (ix syms stride bound base addr poolAddr : Nat) (demands : Array Nat)
++private theorem demand_le (ds : Array Nat) (declared bound : Nat) :
++    bound ≤ ds.foldl max (max declared bound) := by
++  rcases ds with ⟨xs⟩
++  rw [List.foldl_toArray]
++  suffices ∀ start, start ≤ xs.foldl max start from Nat.le_trans (Nat.le_max_right ..) (this _)
++  induction xs with
++  | nil => intro x; exact Nat.le_refl _
++  | cons x xs ih => intro start; exact Nat.le_trans (Nat.le_max_left ..) (ih _)
++
++theorem observeRole_observes (v : View) (bs : ByteArray) (ls : List LoadPages) (origin dyn : Nat)
++    (rows : Rows) (ix syms stride bound declared addr poolAddr : Nat) (lookup : Lookup) (demands : Array Nat)
+     (data pool raw : ByteArray) (word : Span) (value : Nat → Option ByteArray)
+     (hd : v.mappedDynamic bs ls origin = .ok (dyn,rows))
+     (hp : present rows 0x6ffffff0 = true)
+@@ -149,10 +158,10 @@
+     (hs : select rows 6 = .ok syms) (hz : select rows 11 = .ok stride)
+     (hf : stride = v.format.symbol.size)
+     (hr : v.observeRelocationRows bs (some ls) rows (fun fmt _ t _ => demandedCount fmt t) = .ok demands)
+-    (hb : HashBound rows v.format (v.runtimeBytes (some ls) bs) (bs.size/stride)
+-      (demands.foldl max 0) bound base)
++    (hb : HashBound rows v.format (v.runtimeBytes (some ls) bs) (bs.size/v.format.symbol.size)
++      bound declared lookup)
+     (hv : ∀ e ∈ associated v syms, valid v bs stride e = true)
+-    (n : Nat) (hn : n = countFrom (associated v syms).toList stride base)
++    (n : Nat) (hn : n = countFrom (associated v syms).toList stride (demands.foldl max (max declared bound)))
+     (hfit : n*stride ≤ bs.size)
+     (hdata : v.runtimeBytes (some ls) bs syms (n*stride) = .ok data)
+     (hpool : v.mappedPool bs ls rows = .ok (poolAddr,pool))
+@@ -161,13 +170,13 @@
+              v.runtimeOrigin (some ls) bs ptr.pos ptr.len = .ok word)
+     (ha : select rows 0x6ffffff0 = .ok addr) (halign : addr % 2 = 0)
+     (hraw : v.runtimeBytes (some ls) bs addr (n*2) = .ok raw) :
+-    ∃ t, atRole v bs ls origin = .ok (some t) ∧
++    ∃ t, observeRole v bs ls origin = .ok (lookup,some t) ∧
+       t.pointer = word ∧ t.symbols = data ∧ t.names = (Array.range n).map value ∧
+       t.names.size = n ∧ bound ≤ t.names.size ∧ t.indices = raw ∧
+       t.indices.size = n*2 ∧ t.symbols.size = n*stride ∧
+       (∀ i < bound, 2*i+1 < t.indices.size ∧ i < t.names.size) := by
+   refine ⟨⟨word,data,(Array.range n).map value,raw⟩, ?_,rfl,rfl,rfl,by simp,?_,rfl,read_width _ _ _ _ _ _ hraw,read_width _ _ _ _ _ _ hdata,?_⟩
+-  · have hc := sectionCount v bs stride (associated v syms) hv base
++  · have hc := sectionCount v bs stride (associated v syms) hv (demands.foldl max (max declared bound))
+     rw [← hn] at hc
+     have hm := mapReads (Array.range n) _ value hnames
+     have st : (stride == v.format.symbol.size) = true := beq_iff_eq.mpr hf
+@@ -182,7 +191,7 @@
+     case' sysv s p a h se => obtain ⟨_,_,_,_⟩ := selected a
+     case' gnu s p ga ge => obtain ⟨_,_,_,_⟩ := selected ga
+     all_goals
+-      simp only [atRole, ok_bind, *, if_true, pure_bind, Bool.true_or, Bool.false_eq_true,
++      simp only [observeRole, ok_bind, *, Bool.or_true, Bool.and_true, Bool.not_true, Bool.not_false, if_true, pure_bind, Bool.true_or, Bool.false_eq_true,
+         if_false, need, beq_self_eq_true]
+       simp only [associated, valid, need, pure_bind] at hc
+       rw [hc]
+@@ -193,15 +202,38 @@
+   · simp only [Array.size_map, Array.size_range]
+     rw [hn]
+     apply Nat.le_trans _ (base_le ..)
+-    cases hb <;> exact Nat.le_max_right ..
++    exact demand_le ..
+   · intro i hi
+-    have hle : bound ≤ base := by cases hb <;> exact Nat.le_max_right ..
+-    have hcn := base_le (associated v syms).toList stride base
++    have hle := demand_le demands declared bound
++    have hcn := base_le (associated v syms).toList stride (demands.foldl max (max declared bound))
+     rw [← hn] at hcn
+     change 2*i+1 < raw.size ∧ i < ((Array.range n).map value).size
+     simp only [Array.size_map, Array.size_range]
+     rw [read_width _ _ _ _ _ _ hraw]
+     omega
+ 
+-#print axioms atRole_observes
++/-- Without VERSYM the selected hash is still read. GNU suppresses even the SysV
++    header read; neither path reads symbol records or resolves their names. -/
++theorem observeRole_unversioned (v : View) (bs : ByteArray) (ls : List LoadPages) (origin dyn : Nat)
++    (rows : Rows) (hd : v.mappedDynamic bs ls origin = .ok (dyn,rows))
++    (hv : present rows 0x6ffffff0 = false) :
++    observeRole v bs ls origin = (do
++      let read := v.runtimeBytes (some ls) bs
++      let limit := bs.size / v.format.symbol.size
++      if present rows 0x6ffffef5 then
++        let (_,lookup) ← gnuLookup v.format read (← select rows 0x6ffffef5) limit
++        return (lookup,none)
++      if present rows 4 then
++        let addr ← select rows 4
++        let header ← read addr 8
++        let (_,lookup) ← sysvLookup v.format read addr (v.format.read header 0 4) limit
++        return (lookup,none)
++      return (.empty,none)) := by
++  cases hg : present rows 0x6ffffef5 <;> cases hs : present rows 4 <;>
++    simp only [observeRole, hd, ok_bind, hv, hg, hs, Bool.not_true, Bool.not_false,
++      Bool.false_or, Bool.and_false, Bool.and_true, Bool.true_or, Bool.false_eq_true,
++      if_true, if_false, pure_bind] <;> rfl
++
++#print axioms observeRole_unversioned
++#print axioms observeRole_observes
+ end SourceRole

@@ -1,0 +1,280 @@
+--- previous
++++ current
+@@ -14,115 +14,140 @@
+   valid : ∀ s, path s ≠ [] → s < limit ∧ (path s).Nodup
+ 
+ abbrev Seen := Std.HashMap Nat Nat
+-abbrev Cursor := MProd Nat (MProd Nat Seen)
++abbrev Edges := Array (Nat × Nat)
++abbrev Cursor := MProd Nat (MProd Edges (MProd Nat Seen))
+ 
+ private def step (f : Format) (read : Nat → Nat → Except String ByteArray) (base limit i : Nat)
+     (_ : Nat) (st : Cursor) : Except String (ForInStep Cursor) := do
+-  let ⟨count,s,m⟩ := st
+-  if s == 0 then return .done ⟨count,s,m⟩
++  let ⟨count,e,s,m⟩ := st
++  if s == 0 then return .done ⟨count,e,s,m⟩
+   need (s < limit) "invalid SysV hash chain ordinal"
+   if let some prior := m[s]? then
+     need (prior != i) "cyclic mapped SysV hash chain"
+-    return .done ⟨count,s,m⟩
++    return .done ⟨count,e,s,m⟩
+   let w ← read (base+4*s) 4
+-  return .yield ⟨max count (s+1), f.read w 0 4, m.insert s i⟩
+-
+-private def Covered (path : Nat → List Nat) (s count : Nat) := ∀ k ∈ path s, k < count
++  let t := f.read w 0 4
++  return .yield ⟨max count (s+1), e.push (s,t), t, m.insert s i⟩
++
++private def Synced (e : Edges) (m : Seen) := ∀ k, m[k]? = none → e.toList.lookup k = none
++private def Grows (e e' : Edges) := ∀ k t, e.toList.lookup k = some t → e'.toList.lookup k = some t
++private theorem growsPush (e : Edges) (entry : Nat × Nat) : Grows e (e.push entry) := by
++  intro k t h; simp [List.lookup_append,h]
++private theorem syncPush {e m} (sync : Synced e m) (s t i : Nat) :
++    Synced (e.push (s,t)) (m.insert s i) := by
++  intro k hk
++  by_cases eq : s = k
++  · subst k; simp at hk
++  · simp [Std.HashMap.getElem?_insert,eq] at hk
++    simp [List.lookup_append,sync k (by simpa using hk),List.lookup_cons,show (k == s) = false from beq_eq_false_iff_ne.mpr (Ne.symm eq)]
++
++/-- First matching edge in storage order gives the successor of the actual raw word. -/
++def Recorded (f : Format) (read : Nat → Nat → Except String ByteArray) (base : Nat)
++    (e : Edges) (k : Nat) := ∃ w, read (base+4*k) 4 = .ok w ∧ e.toList.lookup k = some (f.read w 0 4)
++private def Covered {f read base limit} (g : Graph f read base limit) (s c : Nat) (e : Edges) :=
++  ∀ k ∈ g.path s, k < c ∧ Recorded f read base e k
++private theorem liftCovered {f read base limit} {g : Graph f read base limit} {s c d e e'}
++    (cv : Covered g s c e) (le : c ≤ d) (gr : Grows e e') : Covered g s d e' := by
++  intro k hk
++  obtain ⟨lt,w,r,l⟩ := cv k hk
++  exact ⟨Nat.lt_of_lt_of_le lt le,w,r,gr _ _ l⟩
+ 
+ private theorem walk {f read base limit} (g : Graph f read base limit)
+-    (i : Nat) (fuel : List Nat) (s count : Nat) (m : Seen)
++    (i : Nat) (fuel : List Nat) (s count : Nat) (e : Edges) (m : Seen)
+     (active : s ≠ 0 → g.path s ≠ [])
+     (enough : (g.path s).length < fuel.length)
+     (fresh : ∀ k ∈ g.path s, m[k]? ≠ some i)
+-    (past : ∀ k j, m[k]? = some j → j ≠ i → Covered g.path k count) :
+-    ∃ (c z : Nat) (out : Seen),
+-      forIn fuel (MProd.mk count (MProd.mk s m)) (step f read base limit i) = .ok ⟨c,z,out⟩ ∧
+-      count ≤ c ∧ Covered g.path s c ∧ ∀ k j, out[k]? = some j →
+-        m[k]? = some j ∨ (j = i ∧ Covered g.path k c) := by
+-  induction fuel generalizing s count m with
++    (past : ∀ k j, m[k]? = some j → j ≠ i → Covered g k count e) (sync : Synced e m) :
++    ∃ (c z : Nat) (e' : Edges) (out : Seen),
++      forIn fuel (MProd.mk count ⟨e,s,m⟩) (step f read base limit i) = .ok ⟨c,e',z,out⟩ ∧
++      count ≤ c ∧ Grows e e' ∧ Synced e' out ∧ Covered g s c e' ∧ ∀ k j, out[k]? = some j →
++        m[k]? = some j ∨ (j = i ∧ Covered g k c e') := by
++  induction fuel generalizing s count e m with
+   | nil => simp at enough
+   | cons x xs ih =>
+     by_cases zero : s = 0
+     · subst s
+-      exact ⟨count,0,m,by simp [List.forIn_cons,step,bind,Except.bind,pure,Except.pure],
+-        Nat.le_refl _,by simp [Covered,g.nil],fun k j h => Or.inl h⟩
++      exact ⟨count,0,e,m,by simp [List.forIn_cons,step,bind,Except.bind,pure,Except.pure],
++        Nat.le_refl _,fun _ _ h => h,sync,by simp [Covered,g.nil],fun _ _ h => Or.inl h⟩
+     have nonempty := active zero
+     obtain ⟨w,rd,eqp,next⟩ := g.edge s nonempty
+     obtain ⟨lt,nd⟩ := g.valid s nonempty
+     have f₀ := fresh s (by simp [eqp])
+     cases hm : m[s]? with
+     | some j =>
+-      have ne : j ≠ i := fun e => f₀ (e ▸ hm)
+-      exact ⟨count,s,m,by simp [List.forIn_cons,step,zero,need,lt,hm,ne,bind,Except.bind,pure,Except.pure],
+-        Nat.le_refl _,past s j hm ne,fun k j h => Or.inl h⟩
++      have ne : j ≠ i := fun eq => f₀ (eq ▸ hm)
++      exact ⟨count,s,e,m,by simp [List.forIn_cons,step,zero,need,lt,hm,ne,bind,Except.bind,pure,Except.pure],
++        Nat.le_refl _,fun _ _ h => h,sync,past s j hm ne,fun _ _ h => Or.inl h⟩
+     | none =>
+       rw [eqp,List.nodup_cons] at nd
+       have shorter : (g.path (f.read w 0 4)).length < xs.length := by simpa [eqp] using enough
+       have subfresh : ∀ k ∈ g.path (f.read w 0 4), (m.insert s i)[k]? ≠ some i := by
+         intro k hk
+-        have neq : s ≠ k := fun e => nd.1 (e ▸ hk)
++        have neq : s ≠ k := fun eq => nd.1 (eq ▸ hk)
+         simpa [Std.HashMap.getElem?_insert,neq] using fresh k (by simp [eqp,hk])
++      let pushed := e.push (s,f.read w 0 4)
++      have gp : Grows e pushed := growsPush _ _
+       have subpast : ∀ k j, (m.insert s i)[k]? = some j → j ≠ i →
+-          Covered g.path k (max count (s+1)) := by
+-        intro k j h ne u hu
+-        by_cases e : s = k
++          Covered g k (max count (s+1)) pushed := by
++        intro k j h ne
++        by_cases eq : s = k
+         · subst k; simp at h; exact (ne h.symm).elim
+-        · simp [Std.HashMap.getElem?_insert,e] at h
+-          exact Nat.lt_of_lt_of_le (past k j h ne u hu) (Nat.le_max_left ..)
+-      obtain ⟨c,z,out,run,inc,cov,entries⟩ := ih _ _ _ next shorter subfresh subpast
+-      have cs : s < c := by omega
+-      have full : Covered g.path s c := by
++        · simp [Std.HashMap.getElem?_insert,eq] at h
++          exact liftCovered (past k j h ne) (Nat.le_max_left ..) gp
++      obtain ⟨c,z,e',out,run,inc,gr,sc,cov,entries⟩ := ih _ _ _ _ next shorter subfresh subpast (syncPush sync _ _ _)
++      have full : Covered g s c e' := by
+         intro k hk
+         rw [eqp,List.mem_cons] at hk
+-        exact hk.elim (fun e => e ▸ cs) (cov k)
+-      refine ⟨c,z,out,?_,by omega,full,?_⟩
+-      · simpa [List.forIn_cons,step,zero,need,lt,hm,rd,bind,Except.bind,pure,Except.pure] using run
++        rcases hk with rfl | hk
++        · exact ⟨by omega,w,rd,gr _ _ (by simp [pushed,List.lookup_append,sync _ hm])⟩
++        · exact cov k hk
++      refine ⟨c,z,e',out,?_,by omega,fun k t h => gr _ _ (gp k t h),sc,full,?_⟩
++      · simpa [List.forIn_cons,step,zero,need,lt,hm,rd,pushed,bind,Except.bind,pure,Except.pure] using run
+       · intro k j h
+         rcases entries k j h with inserted | covered
+-        · by_cases e : s = k
++        · by_cases eq : s = k
+           · subst k; simp at inserted; exact Or.inr ⟨inserted.symm,full⟩
+-          · exact Or.inl (by simpa [Std.HashMap.getElem?_insert,e] using inserted)
++          · exact Or.inl (by simpa [Std.HashMap.getElem?_insert,eq] using inserted)
+         · exact Or.inr covered
+ 
+ private def bucket (f : Format) (read : Nat → Nat → Except String ByteArray)
+-    (base limit : Nat) (heads : ByteArray) (i : Nat) (st : MProd Nat Seen) :
+-    Except String (ForInStep (MProd Nat Seen)) := do
+-  let ⟨c,_,m⟩ ← forIn (List.range' 0 (limit+1)) ⟨st.fst,f.read heads (4*i) 4,st.snd⟩
++    (base limit : Nat) (heads : ByteArray) (i : Nat) (st : MProd Nat (MProd Edges Seen)) :
++    Except String (ForInStep (MProd Nat (MProd Edges Seen))) := do
++  let ⟨c,e,_,m⟩ ← forIn (List.range' 0 (limit+1)) ⟨st.fst,st.snd.fst,f.read heads (4*i) 4,st.snd.snd⟩
+     (step f read base limit i)
+-  return .yield ⟨c,m⟩
++  return .yield ⟨c,e,m⟩
+ 
+ private theorem buckets {f read base limit} (g : Graph f read base limit) (heads : ByteArray)
+-    (n i c : Nat) (m : Seen)
++    (n i c : Nat) (e : Edges) (m : Seen)
+     (headActive : ∀ j, i ≤ j → j < i+n → let s := f.read heads (4*j) 4
+       (s ≠ 0 → g.path s ≠ []) ∧ (g.path s).length ≤ limit)
+-    (old : ∀ k j, m[k]? = some j → j < i ∧ Covered g.path k c) :
+-    ∃ (d : Nat) (out : Seen), forIn (List.range' i n) (MProd.mk c m)
+-      (bucket f read base limit heads) = .ok ⟨d,out⟩ ∧ c ≤ d ∧
+-      ∀ j, i ≤ j → j < i+n → Covered g.path (f.read heads (4*j) 4) d := by
+-  induction n generalizing i c m with
++    (old : ∀ k j, m[k]? = some j → j < i ∧ Covered g k c e) (sync : Synced e m) :
++    ∃ (d : Nat) (e' : Edges) (out : Seen), forIn (List.range' i n) (MProd.mk c ⟨e,m⟩)
++      (bucket f read base limit heads) = .ok ⟨d,e',out⟩ ∧ c ≤ d ∧ Grows e e' ∧
++      ∀ j, i ≤ j → j < i+n → Covered g (f.read heads (4*j) 4) d e' := by
++  induction n generalizing i c e m with
+   | zero =>
+-    exact ⟨c,m,rfl,Nat.le_refl _,by omega⟩
++    exact ⟨c,e,m,rfl,Nat.le_refl _,fun _ _ h => h,by omega⟩
+   | succ n ih =>
+     obtain ⟨active,len⟩ := headActive i (by omega) (by omega)
+-    obtain ⟨c₁,z,m₁,run,inc,cov,entries⟩ := walk g i (List.range' 0 (limit+1)) _ c m active
++    obtain ⟨c₁,z,e₁,m₁,run,inc,gr,sc,cov,entries⟩ := walk g i (List.range' 0 (limit+1)) _ c e m active
+       (by simpa using Nat.lt_succ_of_le len)
+       (fun k _ h => (Nat.lt_irrefl i) (old k i h).1)
+-      (fun k j h _ => (old k j h).2)
+-    obtain ⟨d,out,tail,mor,rest⟩ := ih (i+1) c₁ m₁
++      (fun k j h _ => (old k j h).2) sync
++    obtain ⟨d,e',out,tail,mor,gr',rest⟩ := ih (i+1) c₁ e₁ m₁
+       (fun j hj hj' => headActive j (by omega) (by omega)) (by
+         intro k j h
+         rcases entries k j h with prev | ⟨rfl,hcov⟩
+         · obtain ⟨early,seen⟩ := old k j prev
+-          exact ⟨by omega,fun u hu => Nat.lt_of_lt_of_le (seen u hu) inc⟩
+-        · exact ⟨by omega,hcov⟩)
+-    refine ⟨d,out,?_,by omega,?_⟩
++          exact ⟨by omega,liftCovered seen inc gr⟩
++        · exact ⟨by omega,hcov⟩) sc
++    refine ⟨d,e',out,?_,by omega,fun k t h => gr' _ _ (gr k t h),?_⟩
+     · rw [List.range'_succ,List.forIn_cons]
+       simpa [bucket,run,bind,Except.bind,pure,Except.pure] using tail
+     · intro j lo hi
+       by_cases eq : j = i
+-      · subst j; exact fun k hk => Nat.lt_of_lt_of_le (cov k hk) mor
++      · subst j; exact liftCovered cov mor gr'
+       · exact rest j (by omega) (by omega)
+-
+ private theorem pathBound {f read base limit} (g : Graph f read base limit) (s : Nat) :
+     ∀ k ∈ g.path s, k < limit := by
+   by_cases empty : g.path s = []
+@@ -136,7 +161,7 @@
+ termination_by (g.path s).length
+ decreasing_by simp [eqp]
+ 
+-private theorem length_le_of_nodup_subset {xs ys : List Nat}
++theorem length_le_of_nodup_subset {xs ys : List Nat}
+     (nd : xs.Nodup) (sub : xs ⊆ ys) : xs.length ≤ ys.length := by
+   induction xs generalizing ys with
+   | nil => simp
+@@ -159,26 +184,6 @@
+   have sub : g.path s ⊆ List.range limit := fun _ h => List.mem_range.mpr (pathBound g s _ h)
+   simpa using length_le_of_nodup_subset (g.valid s empty).2 sub
+ 
+-/-- Every symbol along any source-selected bucket path lies inside the returned count. -/
+-theorem sysvExportCount_covers {f read addr bucketCount limit} {heads : ByteArray}
+-    (rh : read (addr+8) (4*bucketCount) = .ok heads)
+-    (g : Graph f read (addr+8+4*bucketCount) limit)
+-    (roots : ∀ j < bucketCount, let s := f.read heads (4*j) 4
+-      s ≠ 0 → g.path s ≠ []) :
+-    ∃ count, sysvExportCount f read addr bucketCount limit = .ok count ∧
+-      ∀ j < bucketCount, ∀ k ∈ g.path (f.read heads (4*j) 4), k < count := by
+-  obtain ⟨d,m,run,_,cov⟩ := buckets g heads bucketCount 0 0 {}
+-    (fun j _ hj => ⟨roots j (by simpa using hj),pathLength g _⟩)
+-    (by simp)
+-  refine ⟨d,?_,fun j hj => cov j (by omega) (by simpa using hj)⟩
+-  simp only [sysvExportCount,rh,Std.Legacy.Range.forIn_eq_forIn_range',Std.Legacy.Range.size,
+-    Nat.sub_zero,Nat.add_one_sub_one,Nat.div_one]
+-  change (do let st ← forIn (List.range' 0 bucketCount) (MProd.mk 0 (∅ : Seen))
+-               (bucket f read (addr+8+4*bucketCount) limit heads)
+-             return st.fst) = _
+-  rw [run]
+-  rfl
+-
+ /-- Actual nonzero linked ordinals, directly from the decoded head and chain words. -/
+ inductive Reach (f : Format) (read : Nat → Nat → Except String ByteArray) (base head : Nat) :
+     Nat → Prop where
+@@ -197,6 +202,31 @@
+     subst other
+     exact ⟨next nz,fun k hk => ih.2 (by simp [eqp,hk])⟩
+ 
++theorem sysvLookup_reachable {f read addr bucketCount limit} {heads : ByteArray}
++    (rh : read (addr+8) (4*bucketCount) = .ok heads)
++    (g : Graph f read (addr+8+4*bucketCount) limit)
++    (roots : ∀ j < bucketCount, let s := f.read heads (4*j) 4
++      s ≠ 0 → g.path s ≠ []) :
++    ∃ (count : Nat) (e : Edges), sysvLookup f read addr bucketCount limit =
++      .ok (count, if e.isEmpty then .empty else .sysv heads e) ∧
++      ∀ j < bucketCount, ∀ s, Reach f read (addr+8+4*bucketCount) (f.read heads (4*j) 4) s →
++        s < count ∧ Recorded f read (addr+8+4*bucketCount) e s := by
++  obtain ⟨d,e,m,run,_,_,cov⟩ := buckets g heads bucketCount 0 0 #[] {}
++    (fun j _ hj => ⟨roots j (by simpa using hj),pathLength g _⟩)
++    (by simp) (by simp [Synced])
++  refine ⟨d,e,?_,?_⟩
++  · simp only [sysvLookup,rh,Std.Legacy.Range.forIn_eq_forIn_range',Std.Legacy.Range.size,
++      Nat.sub_zero,Nat.add_one_sub_one,Nat.div_one]
++    change (do let st ← forIn (List.range' 0 bucketCount) (MProd.mk 0 (MProd.mk (#[] : Edges) (∅ : Seen)))
++                 (bucket f read (addr+8+4*bucketCount) limit heads)
++               return (st.fst,if st.snd.fst.isEmpty then Lookup.empty else Lookup.sysv heads st.snd.fst)) = _
++    rw [run]
++    rfl
++  · intro j hj s reach
++    obtain ⟨active,sub⟩ := reachPath g (roots j hj) reach
++    obtain ⟨w,_,eqp,_⟩ := g.edge s active
++    exact cov j (by omega) (by simpa using hj) s (sub (by simp [eqp]))
++
+ theorem sysvExportCount_reachable {f read addr bucketCount limit} {heads : ByteArray}
+     (rh : read (addr+8) (4*bucketCount) = .ok heads)
+     (g : Graph f read (addr+8+4*bucketCount) limit)
+@@ -205,13 +235,9 @@
+     ∃ count, sysvExportCount f read addr bucketCount limit = .ok count ∧
+       ∀ j < bucketCount, ∀ s, Reach f read (addr+8+4*bucketCount) (f.read heads (4*j) 4) s →
+         s < count := by
+-  obtain ⟨n,run,covers⟩ := sysvExportCount_covers rh g roots
+-  refine ⟨n,run,?_⟩
+-  intro j hj s reach
+-  obtain ⟨active,sub⟩ := reachPath g (roots j hj) reach
+-  obtain ⟨w,_,eqp,_⟩ := g.edge s active
+-  exact covers j hj s (sub (by simp [eqp]))
++  obtain ⟨n,e,run,cov⟩ := sysvLookup_reachable rh g roots
++  exact ⟨n,by rw [sysvExportCount,run]; rfl,fun j hj s reach => (cov j hj s reach).1⟩
+ 
+ end Patchelf.Elf.MappedVersym.SysV
+ 
+-#print axioms Patchelf.Elf.MappedVersym.SysV.sysvExportCount_reachable
++#print axioms Patchelf.Elf.MappedVersym.SysV.sysvLookup_reachable
