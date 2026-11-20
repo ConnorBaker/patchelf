@@ -1,0 +1,29 @@
+--- FreshStored.lean
++++ FreshStored.lean
+@@ -4,6 +4,7 @@
+ import CountsForRows
+ import RoleOutcome
+ import ImportJoin
++import NumericFrame
+ open Patchelf.Elf ClassView StoredNeeded MappedPathSet VersionSupport
+ open Patchelf.Research Soname PathPublication RuntimePathStop NameWalk
+ namespace VersionSupport
+@@ -54,12 +55,14 @@
+   have lookup : (StringTable.mk pool).lookup index = some text := by simpa only [index,table] using name
+   have path : pathTag tag = true := by cases force <;> rfl
+   have equation := PlanName.atIndex lookup path oldPath valid (original ▸ read) (samePool ▸ replacement ▸ get)
+-  let ⟨metaSame⟩ ← demand ((RoleOutcome.policy rs old,rs.filter (·.1 == 0x6ffffffe),dynamicValue rs 6 "ambiguous object symbols" "missing object symbols",rs.filter (fun r => !pathTag r.1),rs.filter (fun row => row.1 == 6 || row.1 == 0x6ffffff0),rs.filter (·.1 == 0x6ffffffc)) =
+-    (RoleOutcome.policy next new,next.filter (·.1 == 0x6ffffffe),dynamicValue next 6 "ambiguous object symbols" "missing object symbols",next.filter (fun r => !pathTag r.1),next.filter (fun row => row.1 == 6 || row.1 == 0x6ffffff0),next.filter (·.1 == 0x6ffffffc))) "changed retained numeric metadata"
++  let ⟨metaSame⟩ ← demand ((RoleOutcome.policy rs old,dynamicValue rs 6 "ambiguous object symbols" "missing object symbols") =
++    (RoleOutcome.policy next new,dynamicValue next 6 "ambiguous object symbols" "missing object symbols")) "changed policy or object coordinate"
++  have frames := PlanName.pathFrames (pre := pre) (post := post) (old := j) (newIndex := index) oldPath path
+   return ⟨by
++    simp only [← original,← replacement,Prod.mk.injEq] at frames
+     simp only [capture,RoleOutcome.left,RoleOutcome.right,notEmpty,Bool.false_and,Bool.false_eq_true,if_false,equation.1,equation.2]
+-    obtain ⟨policy,rest⟩ := Prod.mk.inj metaSame
+-    rw [policy,rest]⟩
++    obtain ⟨policy,coordinate⟩ := Prod.mk.inj metaSame
++    rw [policy,coordinate,frames.1,frames.2.1,frames.2.2.1,frames.2.2.2]⟩
+ 
+ def fresh (src text : ByteArray) (force : Bool) :
+     Except String {rec : PathNameSource × Words × PathVersionNeeds.Meaning //
