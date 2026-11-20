@@ -840,9 +840,24 @@ def applyGnuHash (e : ElfFile) (gnuHash? : Option GnuHashSection) : ElfFile :=
   applyOpt e e.gnuHashIdx gnuHash? fun ghs =>
     .raw Layout.ShType.SHT_GNU_HASH (by decide) (GnuHashTable.write ghs.table)
 
+/-- Re-encode a version-need chain at its declared relative offsets.  Parents
+    and auxiliaries need not be interleaved; untouched padding is retained. -/
+def writeVerneedInto (vn : VerneedSection) (source : ByteArray) : ByteArray := Id.run do
+  let mut out := source
+  let mut pos := 0
+  for v in vn.entries do
+    out := v.writeHeader.copySlice 0 out pos 16
+    let mut auxPos := pos + v.vn_aux.toNat
+    for a in v.aux do
+      out := a.write.copySlice 0 out auxPos 16
+      auxPos := auxPos + a.vna_next.toNat
+    pos := pos + v.vn_next.toNat
+  return out
+
 def applyVerneed (e : ElfFile) (verneed? : Option VerneedSection) : ElfFile :=
   applyOpt e e.verneedIdx verneed? fun vn =>
-    .raw Layout.ShType.SHT_GNU_VERNEED (by decide) (writeArray Verneed.write vn.entries)
+    .raw Layout.ShType.SHT_GNU_VERNEED (by decide)
+      (writeVerneedInto vn (e.verneedRaw.getD ByteArray.empty))
 
 def applyInterp (e : ElfFile) (interp? : Option InterpSection) : ElfFile :=
   applyOpt e e.interpIdx interp? fun ip =>
