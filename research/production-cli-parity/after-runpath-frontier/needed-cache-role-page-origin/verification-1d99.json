@@ -1,0 +1,297 @@
+{
+  "version": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "production": "1d99b89",
+  "research": {
+    "DecodedFrame": {
+      "source": "8955a6653d255e8d0cf075ab5206d50264b0451abb24df7a513be56183f234a3",
+      "artifact": "5400a12535d90ae69ed46d145fe86928929219892bb035a1f3f113887d246b7d",
+      "physical": 61,
+      "nonblank": 56,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "production/Patchelf/Elf/ByteRoundtrip.olean": "86a8591433ca374b13475ba8edc69781221a58ca98d96097314cb32a0dc9b23b"
+      },
+      "owned": 49
+    },
+    "FiniteValidation": {
+      "source": "369d88b46a585c2457fddb6806efdb5703706b369f775c47fd50c20606130543",
+      "artifact": "632345f6d644d37eb31d81c6405f7a373f8756e9d9f7bb89b5f5f0a722fc2c43",
+      "physical": 78,
+      "nonblank": 71,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "production/Patchelf/Elf/Validate.olean": "0b262b0c5626d57fbac78b62fdc25110da343eaaa702170334b6b8da4140a1fe"
+      },
+      "owned": 20
+    },
+    "TypedDynamic": {
+      "source": "82626cc76d5d1cdef832cdc4180a039c150d2cc25befd3c69aa120e0d9f522fa",
+      "artifact": "01eda82f9fe242d0207705d4940e53fe954b4d00120a85b8efc05c42320a27e9",
+      "physical": 165,
+      "nonblank": 152,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "production/Patchelf/Elf/ElfFile.olean": "0c08dfb7e12c0f4acde5301c4e6a993fa7d0a18998029536cf1add7884afa737",
+        "production/Patchelf/Elf/Schemas.olean": "0d500cb933d8f9602153b07acffc7d71ec73dd59f7f73ee2d3b8190b39b94dcc"
+      },
+      "owned": 35
+    },
+    "Reparse": {
+      "source": "72f6182f1bb954258af436274bdc04ea8188480dc54567ca67aaea9b774b056f",
+      "artifact": "c706c35a00e415436500fe8c304e7070c3b3d924372eccb0ce69b05493358b6a",
+      "physical": 92,
+      "nonblank": 83,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "production/Patchelf/CLI/Flags.olean": "4997961ac413284c55b5c91af51fac2280c40736843f8770bbf208355e2b55ef"
+      },
+      "owned": 30
+    },
+    "NeededHeaders": {
+      "source": "7d2f86106d0a1cc4acee680d9d3110d8d98224cef1fa1cc1504f3cbb1d9cbb5c",
+      "artifact": "afb462f6464d554364108680bbfadd48b3b1db5340b09ef9ab9224da0f3a1e68",
+      "physical": 64,
+      "nonblank": 58,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "research/DecodedFrame.olean": "5400a12535d90ae69ed46d145fe86928929219892bb035a1f3f113887d246b7d",
+        "research/Reparse.olean": "c706c35a00e415436500fe8c304e7070c3b3d924372eccb0ce69b05493358b6a",
+        "production/Patchelf/Elf/StoredNeeded.olean": "bec696301dc7bfb92a15fb96635557d16e70df6ca35352ad217f2747c9019bf4"
+      },
+      "owned": 129
+    },
+    "NeededDynamicPlan": {
+      "source": "fa3fb23b3b9cd6db6da2612a75e3b2e16ad55a7954cb0b6013373d9ff3c5b7aa",
+      "artifact": "c804e1eb56d5f629580588eccfb3a7f130e8053757429093d698e7e2d81974b1",
+      "physical": 91,
+      "nonblank": 80,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "production/Patchelf/Elf/StoredNeeded.olean": "bec696301dc7bfb92a15fb96635557d16e70df6ca35352ad217f2747c9019bf4",
+        "research/TypedDynamic.olean": "01eda82f9fe242d0207705d4940e53fe954b4d00120a85b8efc05c42320a27e9"
+      },
+      "owned": 20
+    },
+    "NeededQuality": {
+      "source": "6797484f3ff7fbf2c62ac52c4b0964ce6c05e9e3305155df5a719d5d51b446a0",
+      "artifact": "ee2876c4c1242eec9638b0cb2fd7d5d6c5044809106b28ecf6e20f1207353ee2",
+      "physical": 219,
+      "nonblank": 207,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "research/FiniteValidation.olean": "632345f6d644d37eb31d81c6405f7a373f8756e9d9f7bb89b5f5f0a722fc2c43",
+        "production/Patchelf/Elf/SectionOps.olean": "1097935f3ce688867cee966e08f1a9d6df84bc4f7afbafa91d7e78df2b9d70f5"
+      },
+      "owned": 75
+    },
+    "NeededAdmission": {
+      "source": "a178c770055997ef20e220e9923ad2e5f22ac4e0e651c20f7d5ae1f68bd52987",
+      "artifact": "1291c245c2f3e44f26c8d04123a79a3fcd0547032d60c228deb962a6c42a044e",
+      "physical": 90,
+      "nonblank": 77,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "research/NeededHeaders.olean": "afb462f6464d554364108680bbfadd48b3b1db5340b09ef9ab9224da0f3a1e68",
+        "research/NeededDynamicPlan.olean": "c804e1eb56d5f629580588eccfb3a7f130e8053757429093d698e7e2d81974b1",
+        "research/NeededQuality.olean": "ee2876c4c1242eec9638b0cb2fd7d5d6c5044809106b28ecf6e20f1207353ee2"
+      },
+      "owned": 18
+    },
+    "NeededAdmissionWitness": {
+      "source": "fd5f2a98f26b88bf874cfb0baafe4745b025cfb1c8948f188182a37e6a70f21a",
+      "artifact": "d4dd9d4c3ceb21c9110d13438bbaa0ec58d96500ef5b5a1875f220c59e6bf2b2",
+      "physical": 28,
+      "nonblank": 25,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "research/NeededAdmission.olean": "1291c245c2f3e44f26c8d04123a79a3fcd0547032d60c228deb962a6c42a044e"
+      },
+      "owned": 7
+    },
+    "Output": {
+      "source": "c61cdd3b958153f70b70d6d77c771611130aaff557b65e13c7c573c2eea2755f",
+      "artifact": "4bdfc6407198aadca7ef1eb7402a1bc3782e5730fa0488aa9b7b50003cd4d25e",
+      "physical": 79,
+      "nonblank": 70,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "production/Patchelf/CLI/Flags.olean": "4997961ac413284c55b5c91af51fac2280c40736843f8770bbf208355e2b55ef"
+      },
+      "owned": 55
+    },
+    "NeededDash": {
+      "source": "388135185a938d5df2f6345196e076b3e1c32cc02ff53ff79a1fad70c7f041ed",
+      "artifact": "02d51b974387b1903e19923c66cb8ab30bf39c10b6b26268c20c704262ff6140",
+      "physical": 8,
+      "nonblank": 8,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "SDK/Init/Data/String/TakeDrop.olean": "663f8f7cb180db9d9abea1bb6fb7cbd484d6d746065450bbac4a1ba78f41d554",
+        "SDK/Init/Data/String/Slice.olean": "fa2792bb27739fdd8ee92edf54ee691279e2cefbf27e4a58b8e48cb3e6de596e",
+        "SDK/Init/Data/String/Lemmas/Pattern/String/ForwardPattern.olean": "7cb0eaacaedaeacc1d5110ae4ad44d141d9c74d8428893b2f98d966c87ec4acc"
+      },
+      "owned": 1
+    },
+    "NeededPublic": {
+      "source": "b434a7264e30cd0a2fb8ee7730c92a276335232099104a746b888040caa2d57f",
+      "artifact": "cb1e95baaa007e3f970f5d650140218fd5be863ddb911484c1f1ba4dc83b766e",
+      "physical": 80,
+      "nonblank": 71,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "research/Output.olean": "4bdfc6407198aadca7ef1eb7402a1bc3782e5730fa0488aa9b7b50003cd4d25e"
+      },
+      "owned": 45
+    },
+    "NeededIngress": {
+      "source": "4bc7245c66f94e8dc43dd117d95327a252cfc2096e5c512809d8593dab1fd098",
+      "artifact": "8ac1ef8682ec964cbd9caffdba5ac55243ed9ba7765013683f7584493ff7877d",
+      "physical": 114,
+      "nonblank": 104,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "research/NeededPublic.olean": "cb1e95baaa007e3f970f5d650140218fd5be863ddb911484c1f1ba4dc83b766e",
+        "research/NeededDash.olean": "02d51b974387b1903e19923c66cb8ab30bf39c10b6b26268c20c704262ff6140",
+        "production/Patchelf/Main.olean": "e114276f066a94ffa85d8df36611589f3b70c8c88032de8ecef55cee96f6ab6b"
+      },
+      "owned": 22
+    },
+    "NeededActions": {
+      "source": "5fea15e300a446b34dc3c83644868d8b4c6e3810f60022ca301fe8491ca89e86",
+      "artifact": "47ee5609b46b90917c16810f15b4c54a26aba8e0b58ecd5965f54f0ec42320bf",
+      "physical": 107,
+      "nonblank": 96,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "production/Patchelf/CLI/Flags.olean": "4997961ac413284c55b5c91af51fac2280c40736843f8770bbf208355e2b55ef"
+      },
+      "owned": 81
+    },
+    "NeededSourcePlan": {
+      "source": "6e293dda30a512428336702e319910284cd0e0c382ae15747bd8004eccaac769",
+      "artifact": "175723231e1eb529a3247ac1f1e2521ac08944bbcf857f69cdb1b086939c1d51",
+      "physical": 58,
+      "nonblank": 50,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "production/Patchelf/Elf/NeededReplacement.olean": "bd211ac939037fdac03ce672156de5068e060f29c1b67e89865c8c98c14c4a63"
+      },
+      "owned": 35
+    },
+    "NeededFileResources": {
+      "source": "e1923cd562f240e0785331b350f791ab4e8268fb54c20693b64ed1fd99013759",
+      "artifact": "49e1dae2da0a0da821c7ed81875232c7d8400bd5af68f312da9a5125291b5d23",
+      "physical": 46,
+      "nonblank": 41,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "research/NeededSourcePlan.olean": "175723231e1eb529a3247ac1f1e2521ac08944bbcf857f69cdb1b086939c1d51",
+        "production/Patchelf/CLI/Flags.olean": "4997961ac413284c55b5c91af51fac2280c40736843f8770bbf208355e2b55ef"
+      },
+      "owned": 16
+    },
+    "NeededReached": {
+      "source": "6dddf262ce7e6e55ecbb1cc3bb2be44c53372699fbb3c975f579eee36ea72498",
+      "artifact": "d939d2df2d57a97132a6560ad990f290c4157d0f3cd6099e496f1d399babc7e1",
+      "physical": 29,
+      "nonblank": 26,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "research/NeededFileResources.olean": "49e1dae2da0a0da821c7ed81875232c7d8400bd5af68f312da9a5125291b5d23",
+        "research/NeededActions.olean": "47ee5609b46b90917c16810f15b4c54a26aba8e0b58ecd5965f54f0ec42320bf",
+        "research/NeededPublic.olean": "cb1e95baaa007e3f970f5d650140218fd5be863ddb911484c1f1ba4dc83b766e"
+      },
+      "owned": 3
+    },
+    "NeededCommand": {
+      "source": "23a9151a173ace1c8d968426e4369771563e08911910eb655bf5728c93dd4f86",
+      "artifact": "96e616c899fc5cf974938d03e33acf36274ca6e19b32b1090ab3679563ce7ed4",
+      "physical": 47,
+      "nonblank": 42,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "research/NeededReached.olean": "d939d2df2d57a97132a6560ad990f290c4157d0f3cd6099e496f1d399babc7e1",
+        "research/NeededIngress.olean": "8ac1ef8682ec964cbd9caffdba5ac55243ed9ba7765013683f7584493ff7877d",
+        "research/NeededAdmission.olean": "1291c245c2f3e44f26c8d04123a79a3fcd0547032d60c228deb962a6c42a044e"
+      },
+      "owned": 24
+    },
+    "NeededWitness": {
+      "source": "539af9480f55265973c98cc34fd8491423de9a5b2948c03cb49f3b60d15caf8b",
+      "artifact": "e20a73c477aa36a453efadda1972d7955427dfadca5947e87c3f67f42552baf2",
+      "physical": 34,
+      "nonblank": 29,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "research/NeededCommand.olean": "96e616c899fc5cf974938d03e33acf36274ca6e19b32b1090ab3679563ce7ed4",
+        "research/NeededAdmissionWitness.olean": "d4dd9d4c3ceb21c9110d13438bbaa0ec58d96500ef5b5a1875f220c59e6bf2b2"
+      },
+      "owned": 7
+    },
+    "CachedFlag": {
+      "source": "395f1d24b3329210b737cfc36d9ab0d3b157a1bf5be5b8ad13d08943ed7525dc",
+      "artifact": "74c78cdc6f2793a169a0500a8196a8181bc16df16509c69d9dd73f091ba4d881",
+      "physical": 38,
+      "nonblank": 34,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "production/Patchelf/CLI/Flags.olean": "4997961ac413284c55b5c91af51fac2280c40736843f8770bbf208355e2b55ef"
+      },
+      "owned": 22
+    },
+    "Elected": {
+      "source": "54f95aff6deba8216e78ab6c1ef3a1f03acfcaa00f12a99bcc31687002ab4d23",
+      "artifact": "00f74282bfdaeaf5811bbb8a53a8b327eb47b451bd06347a890b69b321fbde56",
+      "physical": 75,
+      "nonblank": 68,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "research/CachedFlag.olean": "74c78cdc6f2793a169a0500a8196a8181bc16df16509c69d9dd73f091ba4d881"
+      },
+      "owned": 41
+    },
+    "CheckedCache": {
+      "source": "7b5b950a24efd132836cf509e331cf0713f8aa71b24e0dca50206e7694f1a242",
+      "artifact": "fbfd1640c8848a2c46c0ecec03ba01ac9b562ce19211cbb5ac71007852f0b9a6",
+      "physical": 81,
+      "nonblank": 75,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "research/Elected.olean": "00f74282bfdaeaf5811bbb8a53a8b327eb47b451bd06347a890b69b321fbde56",
+        "research/NeededActions.olean": "47ee5609b46b90917c16810f15b4c54a26aba8e0b58ecd5965f54f0ec42320bf",
+        "research/NeededIngress.olean": "8ac1ef8682ec964cbd9caffdba5ac55243ed9ba7765013683f7584493ff7877d",
+        "research/NeededFileResources.olean": "49e1dae2da0a0da821c7ed81875232c7d8400bd5af68f312da9a5125291b5d23",
+        "research/NeededAdmissionWitness.olean": "d4dd9d4c3ceb21c9110d13438bbaa0ec58d96500ef5b5a1875f220c59e6bf2b2"
+      },
+      "owned": 41
+    },
+    "CachedWitness": {
+      "source": "729d2690d56b500619f521caf5643342f83ba457686806c0029d7ed19f1b7fb0",
+      "artifact": "e84f94cac11ee822b4a8f050081ec6e7284f9b87de2ea98b1bcd5c55dec2afa4",
+      "physical": 51,
+      "nonblank": 44,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "research/CheckedCache.olean": "fbfd1640c8848a2c46c0ecec03ba01ac9b562ce19211cbb5ac71007852f0b9a6"
+      },
+      "owned": 26
+    },
+    "NeededCacheChoice": {
+      "source": "b694bb53604acead9f4d8f9d00bdb445fe5e2f8f95e1b17e0f8e45e2c6218e3c",
+      "artifact": "8620783f5ce21532142efbab7fb7f2466e730bd8699b1d95868c6b7b4331696a",
+      "physical": 20,
+      "nonblank": 15,
+      "direct_imports": {
+        "SDK/Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "research/NeededWitness.olean": "e20a73c477aa36a453efadda1972d7955427dfadca5947e87c3f67f42552baf2",
+        "research/CachedWitness.olean": "e84f94cac11ee822b4a8f050081ec6e7284f9b87de2ea98b1bcd5c55dec2afa4"
+      },
+      "owned": 3
+    }
+  },
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ]
+}
