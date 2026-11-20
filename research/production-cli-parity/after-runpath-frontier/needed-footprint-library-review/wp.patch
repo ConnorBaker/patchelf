@@ -1,0 +1,47 @@
+--- a/NeededFootprint.lean
++++ b/NeededFootprint.lean
+@@ -1,0 +2 @@
++import Std.Do.Triple.Basic
+@@ -14,0 +16,17 @@
++open Std.Do
++variable {ε α β : Type}
++
++@[spec] private theorem observedExcept (m : Except ε α) :
++    ⦃⌜True⌝⦄ m ⦃post⟨fun a => ⌜m = .ok a⌝,fun e => ⌜m = .error e⌝⟩⦄ := by
++  cases m <;> exact fun _ => rfl
++
++private theorem bind_ok {m : Except ε α} {k : α → Except ε β} (h : (m >>= k) = .ok x) :
++    ∃ a, m = .ok a ∧ k a = .ok x := by
++  apply Except.of_wp_eq h (fun y => y = .ok x → ∃ a, m = .ok a ∧ k a = .ok x) ?_ rfl
++  apply Triple.bind (Q := fun a => ⌜m = .ok a⌝)
++  · apply Triple.entails_wp_of_post (observedExcept m)
++    exact ⟨fun _ h => h, fun _ _ _ => by contradiction, trivial⟩
++  · intro a ha
++    apply (Triple.entails_wp_of_post (observedExcept (k a)) ?_) True.intro
++    exact ⟨fun b hk eq => ⟨a,ha,Except.ok.inj eq ▸ hk⟩, (fun _ _ eq => nomatch eq), trivial⟩
++
+@@ -22,13 +40,6 @@
+-    cases hq : q.run src with
+-    | error e => simp [hq,Bind.bind,Except.bind] at h
+-    | ok a =>
+-      obtain ⟨a,ls⟩ := a
+-      cases hk : (k a).run src with
+-      | error e => simp [hq,hk,Bind.bind,Except.bind] at h
+-      | ok b =>
+-        obtain ⟨b,rt⟩ := b
+-        simp [hq,hk,Bind.bind,Except.bind,pure,Except.pure] at h
+-        obtain ⟨rfl,rfl⟩ := h
+-        rw [q.replay hq (fun s hs => frame s (List.mem_append_left _ hs))]
+-        simp [Bind.bind,Except.bind,(k a).replay hk (fun s hs => frame s (List.mem_append_right _ hs)),
+-          pure,Except.pure]
++    obtain ⟨⟨a,ls⟩, ha, h⟩ := bind_ok h
++    obtain ⟨⟨b,rs⟩, hb, h⟩ := bind_ok h
++    cases h
++    rw [q.replay ha (fun s hs => frame s (List.mem_append_left _ hs))]
++    simp [Bind.bind, Except.bind,
++      (k a).replay hb (fun s hs => frame s (List.mem_append_right _ hs)), pure, Except.pure]
+--- a/NeededUseful.lean
++++ b/NeededUseful.lean
+@@ -41 +41 @@
+-  match r with | .ok a => .ok ⟨a,rfl⟩ | .error e => .error e
++  MonadAttach.attach (m := ExceptT String Id) r

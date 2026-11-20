@@ -1,0 +1,87 @@
+{
+  "closure": {
+    "parent": {
+      "physical": 2484,
+      "nonblank": 2198
+    },
+    "direct": {
+      "physical": 2481,
+      "nonblank": 2194
+    },
+    "wp": {
+      "physical": 2495,
+      "nonblank": 2206
+    }
+  },
+  "compiler": {
+    "baseline": {
+      "modules": 825,
+      "extra_sdk_lines": 0,
+      "extra_sdk_nonblank": 0,
+      "extra": []
+    },
+    "direct": {
+      "modules": 825,
+      "extra_sdk_lines": 0,
+      "extra_sdk_nonblank": 0,
+      "extra": []
+    },
+    "wp": {
+      "modules": 845,
+      "extra_sdk_lines": 5300,
+      "extra_sdk_nonblank": 4466,
+      "extra": [
+        "Std.Do",
+        "Std.Do.PostCond",
+        "Std.Do.PredTrans",
+        "Std.Do.SPred",
+        "Std.Do.SPred.DerivedLaws",
+        "Std.Do.SPred.Laws",
+        "Std.Do.SPred.Notation",
+        "Std.Do.SPred.Notation.Basic",
+        "Std.Do.SPred.SPred",
+        "Std.Do.SPred.SVal",
+        "Std.Do.Triple",
+        "Std.Do.Triple.Basic",
+        "Std.Do.Triple.SpecLemmas",
+        "Std.Do.WP",
+        "Std.Do.WP.Basic",
+        "Std.Do.WP.Monad",
+        "Std.Do.WP.SimpLemmas",
+        "Std.Tactic.Do",
+        "Std.Tactic.Do.ProofMode",
+        "Std.Tactic.Do.Syntax"
+      ]
+    },
+    "wp-min": {
+      "modules": 839,
+      "extra_sdk_lines": 2696,
+      "extra_sdk_nonblank": 2188,
+      "extra": [
+        "Std.Do.PostCond",
+        "Std.Do.PredTrans",
+        "Std.Do.SPred",
+        "Std.Do.SPred.DerivedLaws",
+        "Std.Do.SPred.Laws",
+        "Std.Do.SPred.Notation",
+        "Std.Do.SPred.Notation.Basic",
+        "Std.Do.SPred.SPred",
+        "Std.Do.SPred.SVal",
+        "Std.Do.Triple.Basic",
+        "Std.Do.WP",
+        "Std.Do.WP.Basic",
+        "Std.Do.WP.Monad",
+        "Std.Do.WP.SimpLemmas"
+      ]
+    }
+  },
+  "matched_public_controls": 16,
+  "wp_owned": 1972,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "writer_rc_modules": 1502,
+  "writer_rc_mathlib": 101
+}
