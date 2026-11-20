@@ -1,0 +1,189 @@
+{
+  "one": {
+    "joined": {
+      "set": [
+        0,
+        "",
+        ""
+      ],
+      "add": [
+        0,
+        "",
+        ""
+      ],
+      "reopened_path": [
+        0,
+        "$ORIGIN/pkg",
+        ""
+      ],
+      "provider": [
+        0,
+        "73",
+        ""
+      ],
+      "after_remove": {
+        "exit": 1,
+        "provider_missing": true
+      }
+    },
+    "selected": {
+      "set": [
+        0,
+        "",
+        ""
+      ],
+      "add": [
+        0,
+        "",
+        ""
+      ],
+      "reopened_path": [
+        0,
+        "$ORIGIN/pkg",
+        ""
+      ],
+      "provider": [
+        0,
+        "73",
+        ""
+      ],
+      "after_remove": {
+        "exit": 1,
+        "provider_missing": true
+      }
+    },
+    "cpp": {
+      "set": [
+        0,
+        "",
+        ""
+      ],
+      "add": [
+        0,
+        "",
+        ""
+      ],
+      "reopened_path": [
+        0,
+        "$ORIGIN/pkg",
+        ""
+      ],
+      "provider": [
+        0,
+        "73",
+        ""
+      ],
+      "after_remove": {
+        "exit": 1,
+        "provider_missing": true
+      }
+    }
+  },
+  "section-zero": {
+    "joined": {
+      "set": [
+        1,
+        "",
+        "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)"
+      ]
+    },
+    "selected": {
+      "set": [
+        1,
+        "",
+        "patchelf: parse failed: Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds"
+      ]
+    },
+    "cpp": {
+      "set": [
+        1,
+        "",
+        "patchelf: string table is not NUL-terminated"
+      ]
+    }
+  },
+  "runtime-zero": {
+    "joined": {
+      "set": [
+        1,
+        "",
+        "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)"
+      ]
+    },
+    "selected": {
+      "set": [
+        0,
+        "",
+        ""
+      ],
+      "add": [
+        0,
+        "",
+        ""
+      ],
+      "reopened_path": [
+        0,
+        "$ORIGIN/pkg",
+        ""
+      ],
+      "provider": [
+        0,
+        "73",
+        ""
+      ],
+      "after_remove": {
+        "exit": 1,
+        "provider_missing": true
+      }
+    },
+    "cpp": {
+      "set": [
+        0,
+        "",
+        ""
+      ],
+      "add": [
+        0,
+        "",
+        ""
+      ],
+      "reopened_path": [
+        0,
+        "$ORIGIN/pkg",
+        ""
+      ],
+      "provider": [
+        0,
+        "73",
+        ""
+      ],
+      "after_remove": {
+        "exit": 1,
+        "provider_missing": true
+      }
+    }
+  },
+  "both-zero": {
+    "joined": {
+      "set": [
+        1,
+        "",
+        "patchelf: op precondition failed: setRpath: bad precondition (adapter failed: Patchelf.Elf.AdapterError.symbolNameOutOfBounds 0 0 0)"
+      ]
+    },
+    "selected": {
+      "set": [
+        1,
+        "",
+        "patchelf: parse failed: Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds"
+      ]
+    },
+    "cpp": {
+      "set": [
+        1,
+        "",
+        "patchelf: string table is not NUL-terminated"
+      ]
+    }
+  }
+}
