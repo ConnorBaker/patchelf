@@ -36,8 +36,16 @@ def glibcPhtAddress (pht : Span) (rows : List (Slot → Nat)) (layers : List Loa
     let va := l.fileVA.pos+(pht.pos-l.fileBase)
     if l.fileBase ≤ pht.pos && pht.pos+pht.len ≤ l.fileBase+l.fileVA.len && va != 0 then some va else none
 
-/-- Verify each elected program table through the final ordered LOAD maps. -/
-def checkedPages (v : View) (program : Nat → Slot → Nat) : Except String (List (List LoadPages)) := do
+/-- A file can be executed by Linux or opened by glibc. Without a supplied
+    launch context, the common resource checks both program-table consumers. -/
+inductive ProgramTableUse where
+  | linuxMain | glibcOpened | both
+
+/-- Choose addresses in each supported mapping world from the file table
+    actually used by Linux or glibc to map the original object. A glibc
+    heap copy has the original file table as its physical origin. -/
+def phtWorlds (v : View) (program : Nat → Slot → Nat) (use : ProgramTableUse) :
+    Except String (List (Nat × List LoadPages × List Nat)) := do
   let rows := (List.range v.segments.size).map program
   let loads := rows.filter (fun p => p .kind == 1)
   let main := mainPhtAddress v.pht loads
@@ -45,21 +53,33 @@ def checkedPages (v : View) (program : Nat → Slot → Nat) : Except String (Li
   for page in [4096,8192,16384,32768,65536] do
     if !(loads.all fun p => p .address%page == p .offset%page) then continue
     let layers := loads.map (loadPages page)
-    let targets := main :: (glibcPhtAddress v.pht rows layers).toList
-    for addr in targets do
-      need (pageOrigin layers ⟨addr,v.pht.len⟩ == some v.pht.pos)
-        "runtime program table has conflicting page backing"
-    worlds := layers :: worlds
+    let dso := glibcPhtAddress v.pht rows layers
+    let targets : List (Option Nat) := match use with
+      | .linuxMain => [some main]
+      | .glibcOpened => [dso]
+      | .both => [some main,dso]
+    let origins ← targets.mapM fun addr => match addr with
+      | none => pure v.pht.pos
+      | some va => do
+        let some atFile := pageOrigin layers ⟨va,v.pht.len⟩ | throw "runtime program table has conflicting page backing"
+        pure atFile
+    worlds := (page,layers,origins) :: worlds
   need (!worlds.isEmpty) "no supported page size for LOAD offsets"
   return worlds
 
+/-- The shared structural interpretation requires each elected table to have
+    the canonical file origin. Observation-only clients can interpret each origin. -/
+def checkedPages (v : View) (program : Nat → Slot → Nat) (use : ProgramTableUse := .both) :
+    Except String (List (List LoadPages)) := do
+  let worlds ← phtWorlds v program use
+  worlds.mapM fun (_,layers,origins) => do
+    need (origins.all (· == v.pht.pos)) "runtime program table has conflicting page backing"
+    return layers
+
 /-- The proposed loader walks a PT_NOTE's memory extent at its virtual address.
     Keep every compatible page-world origin until the bytes are interpreted. -/
-def runtimeNoteAreas (v : View) (size : Nat) (program : Nat → Slot → Nat) :
+def noteAreasIn (v : View) (size : Nat) (program : Nat → Slot → Nat) (worlds : List (List LoadPages)) :
     Except String (List RuntimeNoteArea) := do
-  -- The proposed loader needs a NOTE and a covering LOAD in this same table.
-  if v.segments.size < 2 then return []
-  let worlds ← checkedPages v program
   let mut areas := []
   for i in [:v.segments.size] do
     let p := program i
@@ -81,6 +101,12 @@ def runtimeNoteAreas (v : View) (size : Nat) (program : Nat → Slot → Nat) :
         need (area.within size) "mapped NOTE file origin outside the file"
         areas := ⟨i,area,align,distinct.length == 1⟩ :: areas
   return areas.reverse
+
+def runtimeNoteAreas (v : View) (size : Nat) (program : Nat → Slot → Nat)
+    (use : ProgramTableUse := .both) : Except String (List RuntimeNoteArea) := do
+  -- The proposed loader needs a NOTE and a covering LOAD in this same table.
+  if v.segments.size < 2 then return []
+  noteAreasIn v size program (← checkedPages v program use)
 
 /-- Decode complete NOTE records using segment-relative alignment. The projection
     receives the record, name and descriptor spans relative to the supplied window. -/
@@ -119,6 +145,11 @@ def cacheNotesIn (f : Format) (a : RuntimeNoteArea) (bytes : ByteArray) :
 
 abbrev NoteMeaning := Nat × ByteArray × ByteArray
 
+def RuntimeNoteArea.meanings (a : RuntimeNoteArea) (f : Format) (src : ByteArray) :
+    Except String (List NoteMeaning) := do
+  let bytes := a.area.bytes src
+  recordsIn f a bytes fun kind _ name desc => some (kind,name.bytes bytes,desc.bytes bytes)
+
 /-- Ordered note type, name and descriptor for each program row. Padding and
     placement are erased. All supported page worlds must agree on the result. -/
 def View.noteMeanings (v : View) (src : ByteArray) : Except String (Array (List NoteMeaning)) := do
@@ -126,9 +157,7 @@ def View.noteMeanings (v : View) (src : ByteArray) : Except String (Array (List 
   let areas ← runtimeNoteAreas v src.size program
   let mut observed : Array (Option (List NoteMeaning)) := Array.replicate v.segments.size none
   for a in areas do
-    let bytes := a.area.bytes src
-    let notes ← recordsIn v.format a bytes fun kind _ name desc =>
-      some (kind,name.bytes bytes,desc.bytes bytes)
+    let notes ← a.meanings v.format src
     if let some previous := observed[a.segment]! then
       need (previous == notes) "retained NOTE meanings depend on the loader page size"
     observed := observed.set! a.segment (some notes)
@@ -137,6 +166,28 @@ def View.noteMeanings (v : View) (src : ByteArray) : Except String (Array (List 
 /-- The requested cache may be removed or rebuilt. Other nonempty NOTE groups
     are observed in program-table order, independently of their numeric indices. -/
 abbrev RetainedNotes := List (List NoteMeaning)
+
+/-- Ordered nonempty NOTE groups separately for the requested loader roles in
+    each supported page-size world. Read the elected PHT itself, even when its
+    content differs from the file table which supplies the original LOAD maps. -/
+abbrev RoleNotes := List (Nat × List RetainedNotes)
+
+def roleNotes (src : ByteArray) (use : ProgramTableUse := .both) : Except String RoleNotes := do
+  let v ← view src
+  let f := v.format
+  let program := fun i => f.field src f.program (v.phBase i)
+  let worlds ← phtWorlds v program use
+  worlds.mapM fun (page,layers,origins) => do
+    let meanings ← origins.mapM fun origin => do
+      need (origin+v.pht.len ≤ src.size) "elected runtime program table outside file"
+      let row := fun i => f.field src f.program (origin+i*f.program.size)
+      let areas ← noteAreasIn v src.size row [layers]
+      return (← areas.mapM (·.meanings f src)).filter (!·.isEmpty)
+    return (page,meanings)
+
+def roleNotesCacheFree (value : RoleNotes) : Bool :=
+  value.all fun (_,roles) => roles.all fun groups => groups.all fun rows =>
+    rows.all fun (kind,name,_) => !(kind == nixCacheNoteType.toNat && name == nixCacheOwner)
 
 def retainedNotes (src : ByteArray) : Except String RetainedNotes := do
   let v ← view src
@@ -150,16 +201,27 @@ def checkRetainedNotes (expected : RetainedNotes) (out : ByteArray) : Except Str
   unless (← retainedNotes out) == expected do
     throw "cache edit changes another mapped NOTE"
 
+inductive NoteFrame where
+  | common (value : RetainedNotes)
+  | byUse (value : RoleNotes)
+
+def NoteFrame.check (frame : NoteFrame) (out : ByteArray) : Except String Unit := do
+  match frame with
+  | .common value => checkRetainedNotes value out
+  | .byUse value =>
+    unless (← roleNotes out) == value do throw "cache edit changes a loader's mapped NOTE meaning"
+
 def RuntimeNoteArea.readAll (f : Format) (src : ByteArray) (areas : List RuntimeNoteArea) :
     Except String (List RuntimeCacheNote) := do
   return (← areas.mapM (fun a => cacheNotesIn f a (a.area.bytes src))).flatten
 
-def View.notesWith (v : View) (src : ByteArray) (program : Nat → Slot → Nat) :
+def View.notesWith (v : View) (src : ByteArray) (program : Nat → Slot → Nat)
+    (use : ProgramTableUse := .both) :
     Except String (List RuntimeCacheNote) := do
-  let areas ← runtimeNoteAreas v src.size program
+  let areas ← runtimeNoteAreas v src.size program use
   RuntimeNoteArea.readAll v.format src areas
 
-def View.runtimeCacheNotes (v : View) (src : ByteArray) : Except String (List RuntimeCacheNote) :=
-  v.notesWith src (fun i => v.format.field src v.format.program (v.phBase i))
+def View.runtimeCacheNotes (v : View) (src : ByteArray) (use : ProgramTableUse := .both) : Except String (List RuntimeCacheNote) :=
+  v.notesWith src (fun i => v.format.field src v.format.program (v.phBase i)) use
 
 end Patchelf.Elf.ClassView

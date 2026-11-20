@@ -93,7 +93,7 @@ def CliError.message : CliError → String
     absent — match C++ patchelf print-soname). -/
 inductive RunResult
   | bytes (bs : ByteArray)
-  | cacheEdited (bs : ByteArray) (retain : Elf.ClassView.RetainedNotes)
+  | cacheEdited (bs : ByteArray) (retain : Elf.ClassView.NoteFrame)
   | print (s : String)
   | silent
 
@@ -264,7 +264,7 @@ def runResultToIO (opts : Options) (file : System.FilePath)
     (origBytes : ByteArray) (r : RunResult) :
     IO UInt32 := do
   if let .cacheEdited out expected := r then
-    if let .error why := Elf.ClassView.checkRetainedNotes expected out then
+    if let .error why := expected.check out then
       IO.eprintln why
       return 5
   match r with
@@ -510,25 +510,27 @@ def legacyReplaceCleanPath (opts : Options) (original input : ByteArray) (e : El
       if let some out := cacheFreePath? opts input path false expected then return .bytes out
   replacePathRowsBytes opts input e path
 
-def ProgramEditSource.dropCache (src : ProgramEditSource) : Except CliError ProgramEditSource := do
-  let (out, indices) ← (Patchelf.Elf.ResolutionCache.removeWithProgramMap src.bytes src.parsed.elf).mapError
+def ProgramEditSource.dropCache (src : ProgramEditSource) :
+    Except CliError (ProgramEditSource × Option Elf.ClassView.NoteFrame) := do
+  let (out,indices,frame) ← (Patchelf.Elf.ResolutionCache.prepareEdit src.bytes src.parsed.elf).mapError
     .opPreconditionFailed
   let cleaned ← src.step out false (some indices)
   if cleaned.bytes != out then
-    let expected ← (Elf.ClassView.retainedNotes out).mapError .opPreconditionFailed
-    (Elf.ClassView.checkRetainedNotes expected cleaned.bytes).mapError .opPreconditionFailed
-  return cleaned
+    let retained ← match frame with
+      | some existing => pure existing
+      | none => Elf.ClassView.NoteFrame.common <$> (Elf.ClassView.retainedNotes out).mapError .opPreconditionFailed
+    (retained.check cleaned.bytes).mapError .opPreconditionFailed
+  return (cleaned,frame)
 
 /-- Cache removal and the subsequent legacy operation both retain the original
     source observations. Each stage's operation sees its actual predecessor. -/
 def legacyCacheEdit (invalidate pathEdit : Bool) (input : ByteArray) (pe : ParsedElf)
     (edit : ByteArray → ParsedElf → Except CliError RunResult) : Except CliError RunResult := do
   let src := ProgramEditSource.ofInput input pe
-  let src ← if invalidate then src.dropCache else pure src
+  let (src,frame) ← if invalidate then src.dropCache else pure (src,none)
   let result ← src.finish (← edit src.bytes src.parsed) pathEdit
-  if src.bytes != input then
-    if let .bytes out := result then
-      return .cacheEdited out (← (Elf.ClassView.retainedNotes src.bytes).mapError .opPreconditionFailed)
+  if let some retained := frame then
+    if let .bytes out := result then return .cacheEdited out retained
   return result
 
 /-- Equal text can still request a path-tag conversion, while an absent path

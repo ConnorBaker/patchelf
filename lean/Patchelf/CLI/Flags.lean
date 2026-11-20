@@ -36,7 +36,7 @@ def flagAbi (s : String) : IO OsAbi := do
 /-- Each consecutive action reads the preceding result. No partially updated file is published. -/
 structure FlagFileState extends ProgramEditSource where
   retained : Option OldSections.History
-  notes : Option ClassView.RetainedNotes := none
+  notes : Option ClassView.NoteFrame := none
 
 abbrev FlagRun := StateT FlagFileState IO
 
@@ -69,7 +69,7 @@ def flagDynStrings (e : ElfFile) (tag : DynTag) : IO (List ByteArray) :=
 
 def flagReplacePathBytes (opts : Options) (path : ByteArray) : FlagRun Unit := do
   let st ← get
-  if let some expected := st.notes then
+  if let some (.common expected) := st.notes then
     if let some out := cacheFreePath? opts st.bytes path st.retained.isSome expected then
       return ← flagStep (.ok (.bytes out)) .path
   let e := st.parsed.elf
@@ -80,10 +80,10 @@ def flagReplacePathBytes (opts : Options) (path : ByteArray) : FlagRun Unit := d
 
 def flagDropResolutionCache : FlagRun Unit := do
   let st ← get
-  let (out, indices) ← IO.ofExcept (ResolutionCache.removeWithProgramMap st.bytes st.parsed.elf)
-  let action ← if out != st.bytes && st.notes.isNone then
-    pure (RunResult.cacheEdited out (← IO.ofExcept (ClassView.retainedNotes out)))
-    else pure (.bytes out)
+  let (out,indices,frame) ← IO.ofExcept (ResolutionCache.prepareEdit st.bytes st.parsed.elf)
+  let action := match frame with
+    | some retained => RunResult.cacheEdited out retained
+    | none => .bytes out
   flagStep (.ok action) .other (some indices)
 
 def resolutionCachePageSize (opts : Options) (e : ElfFile) : Nat :=
@@ -376,7 +376,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
   let (_, result) ← (flagRunActions a opts).run ⟨ProgramEditSource.ofInput parts.body pe, retained, none⟩
   let out ← IO.ofExcept (FileTrailer.restore input pe.elf parts result.bytes)
   if let some expected := result.notes then
-    IO.ofExcept (ClassView.checkRetainedNotes expected out)
+    IO.ofExcept (expected.check out)
   if out != input then
     if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
   publishFlagFile a opts path input out

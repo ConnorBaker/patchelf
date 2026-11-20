@@ -229,6 +229,21 @@ def removeWithProgramMap (input : ByteArray) (e : ElfFile) :
     let some index := idx | throw "cache invalidation conflicts with a retained program payload"
     return index)
 
+/-- Retain the loader observation that justified editing this source. If the
+    consumers elect different tables, a cache-free edit can use their actual
+    meanings separately. Destructive cache removal still needs a single owner. -/
+def prepareEdit (input : ByteArray) (e : ElfFile) :
+    Except String (ByteArray × (Nat → Except String Nat) × Option ClassView.NoteFrame) := do
+  match removeWithProgramMap input e with
+  | .ok (out,indices) =>
+    if out == input then return (out,indices,none)
+    return (out,indices,some (.common (← ClassView.retainedNotes out)))
+  | .error why =>
+    if (e.findIdxByName sectionName.toUTF8).isSome then throw why
+    let .ok meaning := ClassView.roleNotes input | throw why
+    if !ClassView.roleNotesCacheFree meaning then throw why
+    return (input,pure,some (.byUse meaning))
+
 def remove (input : ByteArray) (e : ElfFile) : Except String ByteArray :=
   Prod.fst <$> removeWithProgramMap input e
 
