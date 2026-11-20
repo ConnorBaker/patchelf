@@ -34,9 +34,10 @@ def knownPathConsumerFor (machine : Nat) (tag : DynTag) : Bool :=
 /-- Eligibility for editing one occupied string in the source pool. The fallback
     leaves the whole occurrence available to every string consumer. A newly eligible GNU
     definition table must be corroborated with its runtime owner. -/
-def exclusiveSlotAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path : DynEntry)
+def exclusiveSlotFrom? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path : DynEntry)
     (definitions : Option (ClassView.SourceDefinitions input) := none) (request : Option ByteArray := none) :
-    Option ((Nat × Nat) × Option (ClassView.MappedPathSet.VersionSlot input)) := do
+    Option ((Nat × Nat) × Option { slot : ClassView.MappedPathSet.VersionSlot input //
+      ∃ area index old, ClassView.MappedPathSet.SlotFrom area index old (request.getD .empty) slot }) := do
   let pi ← e.dynstrIdx
   let di ← e.dynamicIdx
   let pool ← e.sections[pi]?
@@ -133,10 +134,10 @@ def exclusiveSlotAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
             size := size + length
           guard (size == s.encodedSize)
         if canonical.isNone then
-          let requested ← request
-          let slot ← (ClassView.MappedPathSet.versionSlot input ⟨pool.offset.val,pool.encodedSize⟩ start old requested).toOption
-          certified := some slot
-          writableEnd := start + slot.stop
+          guard request.isSome
+          let slot ← (ClassView.MappedPathSet.versionSlotFrom input ⟨pool.offset.val,pool.encodedSize⟩ start old (request.getD .empty)).toOption
+          certified := some ⟨slot.val, _, _, _, slot.property⟩
+          writableEnd := start + slot.val.stop
           splitVersionRoot := false
         else
           guard (!vn.entries.any (fun n =>
@@ -144,6 +145,10 @@ def exclusiveSlotAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
       | _ => none
   guard (!splitVersionRoot)
   return ((start, writableEnd),certified)
+
+def exclusiveSlotAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path : DynEntry)
+    (definitions : Option (ClassView.SourceDefinitions input) := none) (request : Option ByteArray := none) :=
+  (exclusiveSlotFrom? input e v path definitions request).map fun (bounds,slot) => (bounds,slot.map Subtype.val)
 
 def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path : DynEntry)
     (definitions : Option (ClassView.SourceDefinitions input) := none) (request : Option ByteArray := none) :=
