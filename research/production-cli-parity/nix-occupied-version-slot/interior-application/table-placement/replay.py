@@ -25,6 +25,16 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 def run(*argv, cwd=work):
     return subprocess.check_output(argv, cwd=cwd, env=env, text=True).strip()
+fixtures = json.loads(args.cases.read_text())
+previous = json.loads((here/"final.json").read_text())
+known = {row["fixture"]: row for row in previous["cases"] if row["layout"] == "original" and not row["stripped"]}
+for fixture in fixtures:
+    if fixture["label"] in known:
+        for role in ("original", "ordinary"):
+            actual = digest(fixture[role])
+            expected = known[fixture["label"]][role]
+            if actual != expected:
+                parser.error(f'{fixture["label"]} {role} SHA-256 {actual} differs from enrolled {expected}')
 result = {"compiler":digest(sdk/"lean"), "upstream": digest(upstream),
           "strip":run("strip","--version").splitlines()[0], "modules":{}, "cases":[]}
 for name in ["TableRoom", "FixedOrigin"]:
@@ -36,7 +46,7 @@ for name in ["TableRoom", "FixedOrigin"]:
 run("leanchecker","FixedOrigin")
 preload = work/"program_table.so"
 run("cc","-Wall","-Wextra","-Werror","-fPIC","-shared",here/"program_table.c","-o",preload)
-for fixture in json.loads(args.cases.read_text()):
+for fixture in fixtures:
     src = Path(fixture["original"]).resolve()
     ordinary = Path(fixture["ordinary"]).resolve()
     request = run(upstream,"--print-rpath",ordinary)
