@@ -1,0 +1,58 @@
+{
+  "production": "9e5495de182db9f7df58538016358a496d88cf9d",
+  "sdk": "4.29.1",
+  "new": [
+    "Factor.lean",
+    "Bridge.lean"
+  ],
+  "reused": [
+    "RewriteFrame.lean",
+    "RewriteSpan.lean"
+  ],
+  "sources": {
+    "Factor.lean": {
+      "sha256": "93a6c420f3de15c235cb2165fa706301151b235a7d2d0e4c2f647fa952e658ce",
+      "physical": 188,
+      "nonblank": 177
+    },
+    "Bridge.lean": {
+      "sha256": "80c1081d88edfc0a95d89908e91d08715fe45dfb280eacfb16af31a42c222533",
+      "physical": 47,
+      "nonblank": 46
+    },
+    "RewriteFrame.lean": {
+      "sha256": "be576d2b41693433a0fc72743e593be192c2372dfa8b693886f69e69b3c5cd27",
+      "physical": 83,
+      "nonblank": 72
+    },
+    "RewriteSpan.lean": {
+      "sha256": "c005b57db6c85b2b5124b1416114ab37d23534fd7c17561de5fa05165ccbd292",
+      "physical": 42,
+      "nonblank": 39
+    },
+    "Audit.lean": {
+      "sha256": "c8f0f9b1eb1e68502737443f1abc3999413228168c8ccfade06809d145288cff",
+      "physical": 4,
+      "nonblank": 4
+    },
+    "Controls.lean": {
+      "sha256": "93f0c8c34b423a6cb26cb2cb879638af13cc00ab612b0b1416b8cd70e5115a28",
+      "physical": 14,
+      "nonblank": 14
+    }
+  },
+  "claims": [
+    "Actual encodeBody and updateSectionContent, bounded singleton StoredNeeded.emit equality",
+    "Source-only encoder baseline, pool bytes, range and later section separation premises",
+    "All four proof modules freshly compiled over established coherent production imports, not fresh production closure",
+    "No product/native build; adapter and encodeEditWith normalization belong to separate caller join"
+  ],
+  "audits": "'Patchelf.Research.PoolFactor.encode_pool_word' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Patchelf.Research.PoolFactor.encode_strtab' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Patchelf.Research.PoolFactor.encode_replace' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+  "controls": "",
+  "not_claimed": [
+    "Full useful normal flag success",
+    "All original ELF encoders preserve parser source bytes",
+    "Necessary interval separation",
+    "Whole production rebuild or full binding ancestry verification"
+  ]
+}
