@@ -1,0 +1,21 @@
+INPUT ['Patchelf/CLI', 'Patchelf/CLI/FlagArgs', 'Patchelf/CLI/Flags', 'Patchelf/CLI/PathRows', 'Patchelf/Elf/ClassPathSlot', 'Patchelf/Elf/ElfFile', 'Patchelf/Elf/Encoder', 'Patchelf/Elf/FileTrailer', 'Patchelf/Elf/GrowEOF', 'Patchelf/Elf/LayoutEngine', 'Patchelf/Elf/Parser', 'Patchelf/Elf/ProgramTablePlacement', 'Patchelf/Elf/RelocateSymbolsProofs', 'Patchelf/Elf/SectionOps', 'Patchelf/Elf/Validate'] REVERSE ['Compose', 'FreshCommon', 'FreshObservation', 'Intrinsic', 'NativeBoth', 'NativeContent', 'NativeDynamic', 'NativeExtents', 'NativeFile', 'NativeImage', 'NativeSetFile', 'NativeValidation', 'OriginalMeaning', 'OriginalNativeSet', 'PathSequenceRecords', 'PrintedPathIO', 'PrintedPublication', 'PrintedWitness', 'Public', 'PublicWitness', 'Sequence', 'SequenceMeaning', 'SourceBoth', 'StoredPathRole', 'Structural']
+PASS FreshObservation
+PASS FreshCommon
+PASS Compose
+PASS PrintedPathIO
+PASS NativeSetFile
+PASS Public
+PASS Sequence
+PASS SequenceMeaning
+PASS StoredPathRole
+PASS Intrinsic
+PASS NativeExtents
+PASS Structural
+PASS OriginalMeaning
+PASS NativeImage
+PASS NativeContent
+PASS PathSequenceRecords
+PASS NativeDynamic
+PASS SourceBoth
+PASS NativeFile
+FAILED NativeValidation ('NativeValidation', "/tmp/patchelf-joint-printed-reverse-qPEJhWBV/src/NativeValidation.lean:13:2: error: 'change' tactic failed, pattern\n  (if hv : (reopened file h).IsValid then ?m.18 hv else ?m.21 hv) = ?m.23\nis not definitionally equal to target\n  (match parseImage file with\n    | Except.error err => Except.error err\n    | Except.ok v =>\n      if hVal : v.IsValid then pure { elf := v, isValid := hVal }\n      else\n        if ¬v.headerCountsConsistent then throw ParseError.headerCountsMismatch\n        else\n          if ¬v.sectionsWellFormed then throw ParseError.shdr0NotNull\n          else\n            if ¬v.strtabsWellFormed then\n              if Option.any (fun st => decide ¬st.WellFormed) v.shstrtab = true then\n                throw ParseError.shstrtabNotNullTerminated\n              else throw ParseError.strtabMalformed\n            else\n              if ¬v.dynamicWellFormed then\n                if v.dynamicTerminated then throw ParseError.dynamicOffsetOutOfBounds\n                else throw ParseError.dynamicMissingNull\n              else\n                if ¬v.dynsymNamesInBounds then throw ParseError.dynsymOffsetOutOfBounds\n                else\n          

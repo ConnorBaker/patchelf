@@ -1,0 +1,20 @@
+# Cost and provenance of the elected-pools command proof
+
+Ready.commands starts from the executable original-file qualification. It derives successful publication of the stored path, successful reopening and printing, and the independently invoked removal and print. The ordinary native command is still the frozen 4a467e7f executable. ElectedCommandsMain is a research diagnostic that evaluates the original-source qualification. The theorem's stronger obligations concern both elected string pools and the actual validators for the operation; they do not establish universal upstream or loader equivalence. [Public proof](../source/ElectedCommands.lean) · [Source-only executable](../source/ElectedCommandsMain.lean) · [Actual command measurements](../)
+
+| Compiler-selected root or union | Modules | Physical | Nonblank |
+|---|---:|---:|---:|
+| Normal production Main | 93 | 28,532 | 25,544 |
+| ElectedCommands | 151 | 31,781 | 28,524 |
+| ElectedCommandsMain | 152 | 31,793 | 28,536 |
+| All ten registered roots | 155 | 31,990 | 28,718 |
+
+The earlier eight-root 4a467e7f union had 146 modules and 31,400 lines. The same eight roots now take 31,415 lines. The 15 additional lines implement the two directions of the scalar record law in the existing PathScalarRecords module. The nine additional source modules in the larger union contribute another 575 lines. Across the final ten roots, Lean reported 335 direct project imports and 4,441 transitive project pairs. Each row counts the external Cli dependency once. [Complete graph and owner counts](cost.json) · [Initial 4a467e7f comparison](../../typed-owner/joined-4a467/verification/)
+
+The initial joint rebind rebuilt 25 research modules against 4a467e7f. Its first attempt exposed the change to parseImage in NativeValidation. After incorporating that repair, the earlier set/print/removal source proof compiled, with the exact four successes and one refusal retained. For the stronger proof, a separate stage copied the frozen joint source and compiler facets. Replacing PathScalarRecords required rebuilding 20 affected lower modules, followed by ElectedCommands and its IO caller. NativeArchRead and NativeElectedFlags already had compiled against the correct production source and have no dependency on PathScalarRecords. The records describe the 20 replacement builds and the two additional lower/two public upper leaves separately. The other 38 research modules match the joint baseline transitively. [Twenty builds and their actual imported facets](fresh-lower.json.gz) · [Two retained and two new endpoint sets of inputs](other-leaves.json.gz) · [All sources and facets](whole.json.gz)
+
+Both public proof roots passed a separate Lean kernel replay. The initial invocation could not locate the SDK's lean subprocess; the successful run adds its bin directory to PATH. Ready.commands uses propext, Classical.choice and Quot.sound. The archived 1541-index family also passed through the earlier PrintedWitness on this exact strengthened proof graph. All five classifications and all twenty ordinary successful subprocess observations agree with the prior graph, including all eight file digests. [Kernel replay](kernel.log) · [Axiom report](axioms.txt) · [Compatibility replay](compatibility-five.json)
+
+The separate all-input comparison of the old qualifier, the axiom-only audit, the copied historical module and the unused source-probe executable have individual source counts. The imported PathScalarRecords and CacheRemoval are charged in the graph. [Comparison-only inventory](comparison-cost.json)
+
+To replay from the verified eight-root 4a467e7f stage, pass replay.py the SDK directory, baseline proofs.json.gz, parent stage, expected whole.json.gz, the package's source directory and a fresh output directory. The replay validates inherited source/artifact ancestry, selects the required source by digest, compiles each affected actual consumer under 200,000 heartbeats with warnings as errors, then verifies its emitted olean. census.py accepts repeated --root arguments and regenerates the graph from the compiler's dependency output.
