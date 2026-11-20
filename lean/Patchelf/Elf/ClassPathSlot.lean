@@ -154,14 +154,14 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
   let refs ← v.dynamicStrings input
   if (v.i386Pages input).isSome then agreeI386RetainedStrings input
   else need ((← runtimeStrings v input) == refs) "source dynamic meanings differ"
-  need (start > 0 && text.size ≤ old.size) "path replacement requires allocation"
+  let mut writable := start > 0 && text.size ≤ old.size
   let stop := start+old.size
   let lo := occurrenceStart strings start
   let hits := fun n => lo ≤ n && n ≤ stop
   let machine := f.field input f.header 0 .machine
   let defs ← if v.sections.any (·.kind == 0x6ffffffd) then do
     let observed ← v.versionDefinitions input
-    need (!observed.names.any fun (off,_) => hits off) "shared version-definition name"
+    writable := writable && !observed.names.any fun (off,_) => hits off
     pure (some observed)
   else pure none
   for (code,value) in active do
@@ -175,7 +175,7 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
     if j != i then
       let code := row j .tag
       if code == 1 || code == 14 || code == 15 || code == 29 then
-        need (!hits (row j .value)) "shared dynamic string"
+        writable := writable && !hits (row j .value)
       else
         need (knownPathConsumerFor machine (DynTag.decodeU64 code.toUInt64) ||
           (verdefTag code && defs.isSome && j < active.size)) "unknown dynamic consumer"
@@ -187,11 +187,11 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
       let schema := f.symbol
       need (s.file.len % schema.size == 0) "partial symbol table"
       for k in [:s.file.len/schema.size] do
-        need (!hits (f.field input schema (s.file.pos+k*schema.size) .name)) "shared symbol name"
+        writable := writable && !hits (f.field input schema (s.file.pos+k*schema.size) .name)
   let window : Span := ⟨pool.file.pos+start,old.size+1⟩
-  need (!window.overlaps v.ehdr && !window.overlaps v.sht && !window.overlaps v.pht &&
-    v.exclusive window (some pool)) "path overlaps retained data"
-  let ordinary := rewritePathRange input window.pos (window.pos+old.size) text
+  writable := writable && !window.overlaps v.ehdr && !window.overlaps v.sht &&
+    !window.overlaps v.pht && v.exclusive window (some pool)
+  let ordinary := if writable then rewritePathRange input window.pos (window.pos+old.size) text else input
   let (out,pos) ← if !f.wide && !f.msb && machine == 3 then do
     -- The write support is the old path window. Compare the planned bytes
     -- only where an elected source addend actually reads that window.
@@ -199,9 +199,11 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
       site.read input == site.read ordinary
     let layers := (v.i386Pages input).getD []
     let origins ← if layers.isEmpty then pure [] else v.i386ProgramOrigins input layers
-    let visible ← requestedCString ordinary window.pos text
-    let expected := replacedStrings refs oldTag needed visible
-    let ordinaryOk := kept.all id && (runtimeStrings v ordinary).toOption == some expected
+    let ordinaryOk ← if writable && kept.all id then do
+      let visible ← requestedCString ordinary window.pos text
+      let expected := replacedStrings refs oldTag needed visible
+      pure ((runtimeStrings v ordinary).toOption == some expected)
+    else pure false
     if ordinaryOk && (runtimeStrings v input).toOption == some refs then pure (ordinary,window.pos) else
       -- A path occurrence can itself be a loader's implicit addend. A stored
       -- spelling, including a suffix, realizes the request by changing only
@@ -209,6 +211,7 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
       let base := dyn.file.pos+i*physical.size
       let word := physical.locate .value base
       let some (out,off) ← storedPathIndices v input text tag dyn ⟨word,⟨strings⟩,start⟩ layers origins needed | do
+        need writable "no compatible stored index and path bytes are shared or too short"
         if ordinaryOk then pure (ordinary,window.pos)
         else if kept.all id && !origins.isEmpty then
           let alt ← mirrorPath v input ordinary text strings active window start layers origins
@@ -223,7 +226,9 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
             need (before.retained (← checked.versionDefinitions alt)) "version-definition readback differs"
           return alt
       pure (out,pool.file.pos+off)
-    else pure (ordinary,window.pos)
+    else do
+      need writable "path bytes are shared or too short"
+      pure (ordinary,window.pos)
   let target ← view out
   let value ← requestedCString out pos text
   let expected := replacedStrings refs oldTag needed value
