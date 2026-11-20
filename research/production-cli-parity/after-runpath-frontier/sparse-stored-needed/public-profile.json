@@ -1,0 +1,84 @@
+[
+  {
+    "source_name": "apt",
+    "sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+    "size": 67752,
+    "old_read": {
+      "exit": 0,
+      "elapsed_s": 0.22,
+      "peak_kib": 496336,
+      "diagnostic": ""
+    },
+    "new_read": {
+      "exit": 0,
+      "elapsed_s": 0.21,
+      "peak_kib": 498780,
+      "diagnostic": ""
+    },
+    "trace_entries": 48,
+    "trace_sum": 7781,
+    "trace_union": 4375,
+    "word_count": 12,
+    "word_bytes": 72,
+    "swap": [
+      "libapt-private.so.0.0",
+      "libapt-pkg.so.6.0",
+      "libapt-pkg.so.6.0",
+      "libapt-private.so.0.0"
+    ],
+    "old_set": {
+      "exit": 0,
+      "elapsed_s": 0.29,
+      "peak_kib": 487916,
+      "diagnostic": ""
+    },
+    "new_set": {
+      "exit": 0,
+      "elapsed_s": 0.25,
+      "peak_kib": 498864,
+      "diagnostic": ""
+    },
+    "identical_output_sha256": "c639abaa76299ff12bd5b7b86e914921ab0d6655a82b83bf1c36c1382ed7840a"
+  },
+  {
+    "source_name": "python3.12",
+    "sha256": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960",
+    "size": 7845048,
+    "old_read": {
+      "exit": 0,
+      "elapsed_s": 0.24,
+      "peak_kib": 506536,
+      "diagnostic": ""
+    },
+    "new_read": {
+      "exit": 0,
+      "elapsed_s": 0.21,
+      "peak_kib": 574960,
+      "diagnostic": ""
+    },
+    "trace_entries": 42,
+    "trace_sum": 127976,
+    "trace_union": 44664,
+    "word_count": 9,
+    "word_bytes": 56,
+    "swap": [
+      "libm.so.6",
+      "libz.so.1",
+      "libz.so.1",
+      "libm.so.6"
+    ],
+    "old_set": {
+      "exit": 0,
+      "elapsed_s": 0.3,
+      "peak_kib": 502440,
+      "diagnostic": ""
+    },
+    "new_set": {
+      "exit": 0,
+      "elapsed_s": 0.32,
+      "peak_kib": 572820,
+      "diagnostic": ""
+    },
+    "identical_output_sha256": "33a50f5e1aea9bd40cc1c0578470372c746e791c24411544e3f4da5a5eb6350c"
+  }
+]
