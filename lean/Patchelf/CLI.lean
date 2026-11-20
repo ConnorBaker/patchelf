@@ -395,6 +395,19 @@ open Patchelf.Elf in
 /-- Conservative source-table placement: retain the declared table address,
 permissions and alignment, enlarging only its two extents inside an unchanged LOAD. -/
 def pathOriginalTable (before after : ElfFile) : Bool := Id.run do
+  -- Stationary tables need no PT_PHDR declaration.  Retain every program row,
+  -- and require one readable backing with no competing LOAD page through 64KiB.
+  let size := before.phdrs.size*Layout.phdrSize
+  if after.header.phoff == before.header.phoff && after.phdrs == before.phdrs &&
+      before.phdrs.any (fun q => q.type == Layout.PhType.PT_LOAD && q.flags &&& 4 != 0 &&
+        q.offset.val ≤ before.header.phoff.val &&
+        before.header.phoff.val+size ≤ q.offset.val+q.filesz.val &&
+        before.header.phoff.val+size ≤ q.offset.val+q.memsz.val &&
+        before.phdrs.all (fun r => r == q || r.type != Layout.PhType.PT_LOAD ||
+          (r.vaddr.val+max r.filesz.val r.memsz.val+65535)/65536*65536 ≤
+            q.vaddr.val+(before.header.phoff.val-q.offset.val) ||
+          q.vaddr.val+(before.header.phoff.val-q.offset.val)+size ≤
+            r.vaddr.val/65536*65536)) then return true
   let #[old] := before.phdrs.filter (·.type == Layout.PhType.PT_PHDR) | return false
   let n := after.phdrs.size*Layout.phdrSize
   let oldSize := before.phdrs.size*Layout.phdrSize
