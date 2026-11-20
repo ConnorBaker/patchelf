@@ -40,10 +40,10 @@ def resolveDescriptor (needed runPath : List String) : IO ByteArray := do
     The pure constructor's finite placement profile remains explicit. -/
 def build (input : ByteArray) (e : ElfFile) (pageSize : Nat) : IO (Except String (ByteArray × Option String)) := do
   try
-    let present := (e.findIdxByName sectionName.toUTF8).isSome
+    let existing ← IO.ofExcept (cacheOwner input e)
     let stale := "--build-resolution-cache: a resolution cache note is already present; rebuild from an unpatched binary"
     let skip (reason : String) : Except String (ByteArray × Option String) :=
-      if present then .error stale else .ok (input, some ("warning: --build-resolution-cache: " ++ reason ++ "; no cache written"))
+      if existing.isSome then .error stale else .ok (input, some ("warning: --build-resolution-cache: " ++ reason ++ "; no cache written"))
     let some dynamicIdx := e.findIdxByName ".dynamic".toUTF8
       | return skip "no dynamic section (statically linked?)"
     let some stringsIdx := e.findIdxByName ".dynstr".toUTF8
@@ -69,8 +69,11 @@ def build (input : ByteArray) (e : ElfFile) (pageSize : Nat) : IO (Except String
       return skip "no DT_NEEDED entries or run path to resolve"
     let desc ← resolveDescriptor needed components
     if desc.isEmpty then return skip "no libraries resolved against the run path"
-    if present then
-      if descriptor input e == some desc then return .ok (input, none)
+    if let some (_, span?) := existing then
+      let stored := match span? with
+        | some span => some (input.extract span.pos (span.pos + span.len))
+        | none => descriptor input e
+      if stored == some desc then return .ok (input, none)
       else return .error stale
     return (construct input e desc pageSize).map (fun output => (output, none))
   catch err => return .error err.toString

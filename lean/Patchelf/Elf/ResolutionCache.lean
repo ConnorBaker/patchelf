@@ -35,12 +35,13 @@ def descriptor (input : ByteArray) (e : ElfFile) : Option ByteArray := do
 /-- A loader-visible note can be removed with its section only when these
     really are the same record. Packed notes and overlapping consumers must
     survive intact, so this section-removal policy refuses such inputs. -/
-def removalIndex (input : ByteArray) (e : ElfFile) : Except String (Option Nat) := do
+def cacheOwner (input : ByteArray) (e : ElfFile) :
+    Except String (Option (Nat × Option ClassView.Span)) := do
   let named := e.findIdxByName sectionName.toUTF8
-  if !e.phdrs.any (·.type == Layout.PhType.PT_NOTE) then return named
+  if !e.phdrs.any (·.type == Layout.PhType.PT_NOTE) then return named.map (·, none)
   let v ← ClassView.view input
   match ← v.runtimeCacheNotes input with
-  | [] => return named
+  | [] => return named.map (·, none)
   | [n] =>
     let unsupported := "cache invalidation requires a single separately owned runtime note"
     if n.area != n.record || n.record.overlaps v.ehdr || n.record.overlaps v.pht ||
@@ -63,8 +64,11 @@ def removalIndex (input : ByteArray) (e : ElfFile) : Except String (Option Nat) 
             n.area.pos+n.area.len > p.offset.val+p.filesz.val ||
             p.vaddr.val+n.area.pos != note.vaddr.val+p.offset.val ||
             (span == n.area && p.memsz != p.filesz) then throw unsupported
-    return some i
+    return some (i, some n.descriptor)
   | _ => throw "cache invalidation requires a single runtime cache note"
+
+def removalIndex (input : ByteArray) (e : ElfFile) : Except String (Option Nat) := do
+  return (← cacheOwner input e).map Prod.fst
 
 /-- Remove the persistent cache and scrub its old note bytes. Work from raw
     table rows so unrelated fields, including bytes after DT_NULL, survive.
@@ -216,7 +220,7 @@ def construct (input : ByteArray) (e : ElfFile) (desc : ByteArray)
     (pageSize : Nat) : Except String ByteArray := do
   if pageSize < 4 || pageSize &&& (pageSize - 1) != 0 then
     throw "cache construction requires a power-of-two page size of at least four"
-  if (e.findIdxByName sectionName.toUTF8).isSome then throw "resolution cache already present"
+  if (← removalIndex input e).isSome then throw "resolution cache already present"
   let some firstLoad := e.phdrs.find? (fun p => p.type == Layout.PhType.PT_LOAD)
     | throw "cache construction requires a LOAD segment"
   if firstLoad.vaddr.val < firstLoad.offset.val then throw "cache construction requires nonnegative first-LOAD bias"
