@@ -1,0 +1,200 @@
+{
+  "product": "6e exact frozen-note-facets; Lean4.29.1",
+  "baseline_commit": "b8d9abc646703b23dff72c11720cfaa066df4d39",
+  "scope": "original section-copy/affine-backing resource derives actual object guard on raw and restored forms; not entire ordinary action",
+  "sources": [
+    {
+      "module": "SectionCopy",
+      "source_sha256": "488cc0f1de7823c3c6a220b14c0f6d5acbfdefed2f254fbad77ef0df48c41927",
+      "olean_sha256": "3d3c52789efdaa15f5cdd23c2f21e947d033f7bfcd7b286e2b46b54470d2770c",
+      "physical_lines": 59,
+      "nonblank_lines": 51,
+      "imports": [
+        {
+          "path": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "resolved": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "sha256": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+        },
+        {
+          "path": "/dev/shm/patchelf-interp-cleanup/live/objects/ObjectPairs.olean",
+          "resolved": "/dev/shm/patchelf-interp-cleanup/live/objects/ObjectPairs.olean",
+          "sha256": "ef9ab1ffa8b194a65a66a0040f0c7498f932d2ae5bbbbe89c654e13e94f4bc4d"
+        },
+        {
+          "path": "/dev/shm/patchelf-interp-cleanup/live/roles/runtime/lib/RestoredRuntime.olean",
+          "resolved": "/dev/shm/patchelf-interp-cleanup/live/roles/runtime/lib/RestoredRuntime.olean",
+          "sha256": "1b7ffd63e53b9d0b376c5d1b63fbff988769b05edf6648ae80fb8e6c8d10e5de"
+        }
+      ]
+    },
+    {
+      "module": "BackedObject",
+      "source_sha256": "3b21428519b24718bb2781fef1db40a3b5c5e01f2f2f2998d0c6d925d3096653",
+      "olean_sha256": "52d75935a5b53c4043b4efe012ad25aa7cbcb4dfacb9ea854bfba75812f9cffd",
+      "physical_lines": 63,
+      "nonblank_lines": 58,
+      "imports": [
+        {
+          "path": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "resolved": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "sha256": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+        },
+        {
+          "path": "/dev/shm/patchelf-interp-cleanup/live/objects/independent/SectionCopy.olean",
+          "resolved": "/dev/shm/patchelf-interp-cleanup/live/objects/independent/SectionCopy.olean",
+          "sha256": "3d3c52789efdaa15f5cdd23c2f21e947d033f7bfcd7b286e2b46b54470d2770c"
+        }
+      ]
+    },
+    {
+      "module": "BackedPairs",
+      "source_sha256": "25130669f8de473cfaaf99a8fd19aacf797157d8463cfb1b895c811b472b9599",
+      "olean_sha256": "006923740ed72e99f62437ea8bc433b4232c01b59c6381696a7892d4b01e9ade",
+      "physical_lines": 63,
+      "nonblank_lines": 59,
+      "imports": [
+        {
+          "path": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "resolved": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "sha256": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+        },
+        {
+          "path": "/dev/shm/patchelf-interp-cleanup/live/objects/independent/BackedObject.olean",
+          "resolved": "/dev/shm/patchelf-interp-cleanup/live/objects/independent/BackedObject.olean",
+          "sha256": "52d75935a5b53c4043b4efe012ad25aa7cbcb4dfacb9ea854bfba75812f9cffd"
+        },
+        {
+          "path": "/dev/shm/patchelf-interp-cleanup/live/objects/ObjectCertify.olean",
+          "resolved": "/dev/shm/patchelf-interp-cleanup/live/objects/ObjectCertify.olean",
+          "sha256": "58d2476941b1289ba043b9b433d1355a8082d6ff9eefcfc69fc9873e935af6fb"
+        }
+      ]
+    },
+    {
+      "module": "BackedRuntime",
+      "source_sha256": "3e711ab8cb56f7903b5b92b1287baff125e5f7905ac9b71b6d59c649db91940d",
+      "olean_sha256": "0f819caed3bac86cd39c0272886d1d53c4d1701580d8405d159e0948c1f34bb7",
+      "physical_lines": 64,
+      "nonblank_lines": 60,
+      "imports": [
+        {
+          "path": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "resolved": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "sha256": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+        },
+        {
+          "path": "/dev/shm/patchelf-interp-cleanup/live/objects/independent/BackedPairs.olean",
+          "resolved": "/dev/shm/patchelf-interp-cleanup/live/objects/independent/BackedPairs.olean",
+          "sha256": "006923740ed72e99f62437ea8bc433b4232c01b59c6381696a7892d4b01e9ade"
+        }
+      ]
+    },
+    {
+      "module": "BackedRetention",
+      "source_sha256": "069fe97d1f0af6c6ff8a7edc1e44b6232ed96173727b7363f864ff6b8bc566a5",
+      "olean_sha256": "13fd25a775cb2f69c3c78c9c5f57c2c9f14a6fba589264c36db9f58d2599dfc9",
+      "physical_lines": 64,
+      "nonblank_lines": 58,
+      "imports": [
+        {
+          "path": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "resolved": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "sha256": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+        },
+        {
+          "path": "/dev/shm/patchelf-interp-cleanup/live/objects/independent/BackedRuntime.olean",
+          "resolved": "/dev/shm/patchelf-interp-cleanup/live/objects/independent/BackedRuntime.olean",
+          "sha256": "0f819caed3bac86cd39c0272886d1d53c4d1701580d8405d159e0948c1f34bb7"
+        }
+      ]
+    },
+    {
+      "module": "BackedCases",
+      "source_sha256": "9242d0dcbd533a9913c209c9df1f1e65eda960423c3282f8fbd806be03e7dbdd",
+      "olean_sha256": "3806f89d93979dd75264040b973757c2b8edfb9c5014f0b35486253a6c5f5375",
+      "physical_lines": 48,
+      "nonblank_lines": 46,
+      "imports": [
+        {
+          "path": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "resolved": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "sha256": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+        },
+        {
+          "path": "/dev/shm/patchelf-interp-cleanup/live/objects/independent/BackedRetention.olean",
+          "resolved": "/dev/shm/patchelf-interp-cleanup/live/objects/independent/BackedRetention.olean",
+          "sha256": "13fd25a775cb2f69c3c78c9c5f57c2c9f14a6fba589264c36db9f58d2599dfc9"
+        },
+        {
+          "path": "/dev/shm/patchelf-interp-cleanup/live/roles/lib/GrowingPathSource.olean",
+          "resolved": "/dev/shm/patchelf-interp-cleanup/live/roles/lib/GrowingPathSource.olean",
+          "sha256": "b88b793195144fd6cd136d15a9bc274982a3f19fd02bc07923bb0e266e397298"
+        },
+        {
+          "path": "/dev/shm/patchelf-interp-cleanup/live/roles/runtime/lib/OriginalGap.olean",
+          "resolved": "/dev/shm/patchelf-interp-cleanup/live/roles/runtime/lib/OriginalGap.olean",
+          "sha256": "9306d4f40deb67041ea5bfce3d78932f4f0aec154cda45eb61a100d72ebab68d"
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "path": "/dev/shm/patchelf-interp-cleanup/live/replay-final/input-0.elf",
+      "sha256": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+      "bytes": 70800
+    },
+    {
+      "path": "/dev/shm/patchelf-interp-cleanup/live/replay-final/input-1.elf",
+      "sha256": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+      "bytes": 70800
+    },
+    {
+      "path": "/dev/shm/patchelf-interp-cleanup/live/replay-final/input-2.elf",
+      "sha256": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4",
+      "bytes": 70504
+    },
+    {
+      "path": "/dev/shm/patchelf-interp-cleanup/live/replay-final/input-3.elf",
+      "sha256": "5a44da92456ff60ef0c4f5c3f2f4478be77a32faed36f8630a90ab099d2f3055",
+      "bytes": 70800
+    },
+    {
+      "path": "/dev/shm/patchelf-interp-cleanup/live/replay-final/input-4.elf",
+      "sha256": "edc6c25a6f9a218faefc04834948f9de49a52cfd9671c69cec9cda6ee433706a",
+      "bytes": 68864
+    },
+    {
+      "path": "/dev/shm/patchelf-interp-cleanup/live/replay-final/input-5.elf",
+      "sha256": "0741fb7c6bc851ae4557728930c36ff7ebd15aabd42332fbffd5241baf9fb45b",
+      "bytes": 70800
+    },
+    {
+      "path": "/dev/shm/patchelf-interp-cleanup/live/replay-final/input-6.elf",
+      "sha256": "10d684895f13bb9b14545ef9c2c890282edf67cd3790a310c7aa2b16b98d8cae",
+      "bytes": 70800
+    },
+    {
+      "path": "/dev/shm/patchelf-interp-cleanup/live/replay-final/input-7.elf",
+      "sha256": "848356e63566759f2b05aa271737249804b4c06d7d7f87b05118480574670bc7",
+      "bytes": 70800
+    }
+  ],
+  "new_physical": 361,
+  "new_nonblank": 332,
+  "matched_driver_delta_physical": 316,
+  "baseline_guards_retired_runtime": [
+    "whole ObjectValue equality",
+    "whole linked fileValue equality",
+    "planned runtime symbol-byte equality"
+  ],
+  "baseline_sources_retired_imports": [
+    "ObjectCases"
+  ],
+  "not_claimed": [
+    "whole source-domain inclusion",
+    "production reduction",
+    "future target validation",
+    "ordinary public IO alone"
+  ]
+}

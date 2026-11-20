@@ -1,0 +1,36 @@
+{
+  "scope": "source-only research reverse, not cold production/native",
+  "runs": [
+    {
+      "mode": "normal",
+      "inputs": [
+        "/dev/shm/patchelf-interp-cleanup/live/replay-final/input-0.elf",
+        "/dev/shm/patchelf-interp-cleanup/live/replay-final/input-1.elf",
+        "/dev/shm/patchelf-interp-cleanup/live/replay-final/input-2.elf"
+      ],
+      "status": "pass"
+    },
+    {
+      "mode": "note",
+      "inputs": [
+        "/dev/shm/patchelf-interp-cleanup/live/replay-final/input-0.elf"
+      ],
+      "status": "pass"
+    },
+    {
+      "mode": "versym",
+      "inputs": [
+        "/dev/shm/patchelf-interp-cleanup/live/replay-final/input-0.elf"
+      ],
+      "status": "pass"
+    },
+    {
+      "mode": "rela",
+      "inputs": [
+        "/dev/shm/patchelf-interp-cleanup/live/replay-final/input-0.elf"
+      ],
+      "status": "pass"
+    }
+  ],
+  "kernel_exit": 0
+}
