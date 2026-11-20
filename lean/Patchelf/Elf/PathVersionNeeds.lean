@@ -11,7 +11,8 @@ def demand (provider : ByteArray) (req : Nat × List Auxiliary) : Demand :=
   (provider,req.1,req.2.map fun (hash,flags,index,names) => (hash,flags,index,names.1))
 
 /-- Each section uses its own declared parent count and numerically linked pool. -/
-def sections (src : ByteArray) (v : View) : Except String (List (List Demand)) := do
+def sectionsWith (observe : Nat → Auxiliary → α)
+    (project : Span → Nat → ByteArray → (Nat × List α) → β) (src : ByteArray) (v : View) : Except String (List (List β)) := do
   let f := v.format
   Array.toList <$> v.sections.zipIdx.filterMapM fun (sec,i) => do
     if sec.kind != 0x6ffffffe then return none
@@ -23,11 +24,14 @@ def sections (src : ByteArray) (v : View) : Except String (List (List Demand)) :
     let (words,_) ← (StoredNeeded.versions f sec.file sec.file.pos count).run src
     let strings : StringTable := ⟨pool.file.bytes src⟩
     let demands ← words.mapM fun word => do
-      let some provider := strings.lookup (f.read src word.pos word.len)
+      let index := f.read src word.pos word.len
+      let some provider := strings.lookup index
         | throw "invalid section VERNEED provider"
-      let (req,_) ← (StoredNeeded.requirement f sec.file ⟨true,word,strings,strings⟩).run src
-      pure (demand provider req)
+      let (req,_) ← (StoredNeeded.requirementWith observe f sec.file ⟨true,word,strings,strings⟩).run src
+      pure (project pool.file index provider req)
     return some demands
+
+def sections := @sectionsWith Auxiliary Demand (fun _ a => a) (fun _ _ provider req => demand provider req)
 
 /-- Runtime parent chains follow actual vn_next even when DT_VERNEEDNUM is zero,
 matching the existing foreign-NEEDED reader. Aux count/link agreement is checked. -/

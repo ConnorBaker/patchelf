@@ -355,12 +355,15 @@ abbrev Auxiliary := Nat × Nat × Nat × Names
 abbrev VersionRequirements := List (Nat × List Auxiliary)
 
 /-- Shared logical auxiliary decoder, independent of byte acquisition. -/
-def auxiliary (f : Format) (s : Site) (raw : ByteArray) (last : Bool) :
-    Except String (Auxiliary × Nat) := do
-  let some names := s.names (f.read raw 8 4) | throw "invalid version auxiliary string reference"
+def auxiliaryWith (observe : Nat → Auxiliary → α) (f : Format) (s : Site) (raw : ByteArray) (last : Bool) :
+    Except String (α × Nat) := do
+  let index := f.read raw 8 4
+  let some names := s.names index | throw "invalid version auxiliary string reference"
   let stride := f.read raw 12 4
   need (if last then stride == 0 else stride ≥ 16 && stride%4 == 0) "auxiliary count or link differs"
-  return ((f.read raw 0 4,f.read raw 4 2,f.read raw 6 2,names),stride)
+  return (observe index (f.read raw 0 4,f.read raw 4 2,f.read raw 6 2,names),stride)
+
+abbrev auxiliary := @auxiliaryWith Auxiliary (fun _ a => a)
 
 def descriptor (f : Format) (first : ByteArray) (off extent : Nat) : Except String (Nat × Nat) := do
   let rev := f.read first 0 2
@@ -369,21 +372,25 @@ def descriptor (f : Format) (first : ByteArray) (off extent : Nat) : Except Stri
     "invalid version auxiliary descriptor"
   return (rev,count)
 
-def chain (f : Format) (extent : Span) (s : Site) (pos : Nat) :
-    Nat → Q (List Auxiliary)
+def chainWith (observe : Nat → Auxiliary → α) (f : Format) (extent : Span) (s : Site) (pos : Nat) :
+    Nat → Q (List α)
   | 0 => pure []
   | n+1 => do
     guardQ (extent.pos ≤ pos && pos+16 ≤ extent.pos+extent.len) "version auxiliary outside elected extent"
     let raw ← fetch ⟨pos,16⟩
-    let (aux,stride) ← liftE (auxiliary f s raw (n == 0))
-    return aux :: (← chain f extent s (pos+stride) n)
+    let (aux,stride) ← liftE (auxiliaryWith observe f s raw (n == 0))
+    return aux :: (← chainWith observe f extent s (pos+stride) n)
 
-def requirement (f : Format) (extent : Span) (s : Site) : Q (Nat × List Auxiliary) := do
+abbrev chain := @chainWith Auxiliary (fun _ a => a)
+
+def requirementWith (observe : Nat → Auxiliary → α) (f : Format) (extent : Span) (s : Site) : Q (Nat × List α) := do
   let base := s.word.pos-4
   let first ← fetch ⟨base,4⟩
   let off ← scalar f ⟨base+8,4⟩
   let (rev,count) ← liftE (descriptor f first off extent.len)
-  return (rev,← chain f extent s (base+off) count)
+  return (rev,← chainWith observe f extent s (base+off) count)
+
+abbrev requirement := @requirementWith Auxiliary (fun _ a => a)
 
 def requirements (size : Nat) : Q ((Format × List Site) × VersionRequirements) := do
   let ((f,ss),extent) ← select size

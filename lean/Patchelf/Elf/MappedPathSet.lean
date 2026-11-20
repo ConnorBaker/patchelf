@@ -311,22 +311,41 @@ def relativeReads (area : Span) (reads : List Span) : List Span :=
       some ⟨lo-area.pos,min (area.pos+area.len) (r.pos+r.len)-lo⟩
     else none
 
+/-- A resolved GNU version reference designates one spelling through its first NUL. -/
+def versionNameSpan (pool : Span) (index : Nat) (name : ByteArray) : Span :=
+  ⟨pool.pos+index,name.size+1⟩
+
+def auxiliaryName (index : Nat) (a : StoredNeeded.Auxiliary) : Nat × ByteArray :=
+  (index,a.2.2.2.1)
+
 /-- Original version records and their resolved names constrain fitted pool writes.
     Each runtime byte keeps its own elected page origin, including split records. -/
 def versionResources (src : ByteArray) (source : PathNameSource) :
     Except String (List ByteArray × List Span) := do
+  let designate := fun (pool : Span) (ref : Nat × ByteArray) =>
+    (ref.2,versionNameSpan pool ref.1 ref.2)
   let mut names := []
-  for demands in ← PathVersionNeeds.sections src source.view do
-    for (provider,_,aux) in demands do
-      names := provider :: aux.map (fun (_,_,_,name) => name) ++ names
   let mut reads := []
+  let linked ← PathVersionNeeds.sectionsWith auxiliaryName (fun pool i name aux =>
+    ((i,name)::aux.2).map (designate pool)) src source.view
+  for groups in linked do
+    for group in groups do
+      for (name,span) in group do
+        names := name::names
+        reads := span::reads
   for (_,roles) in source.worlds do
     for role in roles do
-      let entries ← MappedRequirements.demandRows source.view src role.layers role.rows role.pool
+      let entries ← MappedRequirements.demandRowsWith auxiliaryName source.view src role.layers role.rows role.pool
       let mut spans := []
-      for e in entries do
-        names := e.provider :: e.requirement.2.map (fun (_,_,_,pair) => pair.1) ++ names
-        spans := e.reads ++ spans
+      if !entries.isEmpty then
+        let addr ← dynamicValue role.rows 5 "ambiguous pool" "missing pool"
+        let pool ← source.view.runtimeOrigin (some role.layers) src addr role.pool.size
+        for e in entries do
+          for ref in (e.providerIndex,e.provider)::e.requirement.2 do
+            let (name,span) := designate pool ref
+            names := name::names
+            reads := span::reads
+          spans := e.reads ++ spans
       if role.rows.any (·.1 == 0x6ffffff0) then
         let addr ← dynamicValue role.rows 0x6ffffff0 "ambiguous VERSYM" "missing VERSYM"
         let count := role.symbols.foldl (fun n syms => max n syms.size) 0
@@ -349,13 +368,13 @@ def versionSlot (src : ByteArray) (area : Span) (index : Nat) (old text : ByteAr
     (StringTable.mk r.pool).lookup index == some old)) "versioned path coordinates differ"
   let span := Span.mk (area.pos+index) (old.size+1)
   let patch := rewritePathRange (span.bytes src) 0 old.size text
-  let (versions,resources) ← versionResources src s
+  let (_,resources) ← versionResources src s
   let mut reads := (← prepare src s 29 false).reads ++ resources ++ (← objectProtectionAt src s [span])
   for r in s.linked do reads := r.extent :: reads
   for (_,rs) in s.worlds do
     for r in rs do reads := (← s.view.runtimeOrigin (some r.layers) src r.extent.pos r.extent.len) :: reads
   for (r,_) in roles do
-    for name in versions ++ roleNames s r false do
+    for name in roleNames s r false do
       if name.size ≤ old.size && old.extract (old.size-name.size) old.size == name then
         reads := ⟨span.pos+old.size-name.size,name.size+1⟩ :: reads
   need (reads.all (fun r => r.within src.size) &&
@@ -374,13 +393,13 @@ def spellingPlan (src : ByteArray) (source : PathNameSource) (text : ByteArray)
     for role in roles do
       let addr ← dynamicValue role.rows 5 "ambiguous pool" "missing pool"
       let pool ← v.runtimeOrigin (some role.layers) src addr role.pool.size
-      let some index := spellingIndex role.pool text (versionNames ++ roleNames source role false) (relativeReads pool objectReads) | throw "no reusable runtime spelling"
+      let some index := spellingIndex role.pool text (roleNames source role false) (relativeReads pool objectReads) | throw "no reusable runtime spelling"
       words := (⟨pool.pos+index,text.size+1⟩,text.push 0)::words
   for role in source.linked do
     for dyn in v.sections do
       if dyn.kind == 6 && dyn.file == role.extent then
         let some pool := v.sections[dyn.link]? | throw "invalid linked string pool"
-        let some index := spellingIndex role.pool text (versionNames ++ roleNames source role false) (relativeReads pool.file objectReads) | throw "no reusable linked spelling"
+        let some index := spellingIndex role.pool text (roleNames source role false) (relativeReads pool.file objectReads) | throw "no reusable linked spelling"
         words := (⟨pool.file.pos+index,text.size+1⟩,text.push 0)::words
   need (!words.isEmpty) "no reusable spelling"
   let p ← prepare src source (if force then 15 else 29) false
