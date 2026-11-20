@@ -1,0 +1,80 @@
+{
+  "cli": "e5a778b8cbc1ca3fd96b975bb760114a2ac3632c83e0d38135f5b66c96964972",
+  "source": "2947465482486f5269812262fbaddeb5c80163fc2a3641235eb94218a76c6d89",
+  "oracle": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "loader": "de9177a7935109a62b06b68eb678ec949a99065b59033f5a9f2515d3f34cfdd1",
+  "cases": {
+    "canonical-set": {
+      "input": "2947465482486f5269812262fbaddeb5c80163fc2a3641235eb94218a76c6d89",
+      "status": 0,
+      "diagnostic": "",
+      "target": "473d1d8b8be2cdd87b14cfbda54f4ad53d287453d2cdeda6a4d22c6d5fa57a3a",
+      "exit": 127,
+      "scrubbed": 104,
+      "newpath": "/nix/store/linhs507yd8g96sxp5n0lg8x211xxn18-xz-5.8.4/lib"
+    },
+    "canonical-set+identity-replacement": {
+      "input": "2947465482486f5269812262fbaddeb5c80163fc2a3641235eb94218a76c6d89",
+      "status": 0,
+      "diagnostic": "",
+      "target": "473d1d8b8be2cdd87b14cfbda54f4ad53d287453d2cdeda6a4d22c6d5fa57a3a",
+      "exit": 127,
+      "scrubbed": 104,
+      "newpath": "/nix/store/linhs507yd8g96sxp5n0lg8x211xxn18-xz-5.8.4/lib"
+    },
+    "hidden-set": {
+      "input": "a180937327e0149a80a0fedc3ff6f32d8c7bb4c9d2d2ca45d2a5f1015d084e58",
+      "status": 0,
+      "diagnostic": "",
+      "target": "47d64cb546cd5e72a3159619f603fef389d67416d1b4bb79636e412953183cd5",
+      "exit": 127,
+      "scrubbed": 104,
+      "newpath": "/nix/store/linhs507yd8g96sxp5n0lg8x211xxn18-xz-5.8.4/lib"
+    },
+    "hidden-set+identity-replacement": {
+      "input": "a180937327e0149a80a0fedc3ff6f32d8c7bb4c9d2d2ca45d2a5f1015d084e58",
+      "status": 0,
+      "diagnostic": "",
+      "target": "47d64cb546cd5e72a3159619f603fef389d67416d1b4bb79636e412953183cd5",
+      "exit": 127,
+      "scrubbed": 104,
+      "newpath": "/nix/store/linhs507yd8g96sxp5n0lg8x211xxn18-xz-5.8.4/lib"
+    },
+    "duplicate-segments-set": {
+      "input": "7e82a3c3b278c6ee0dc5fac7804c6b2c8cd58bf7af2a125adc316dc92305d22c",
+      "status": 1,
+      "diagnostic": "patchelf: cache invalidation requires a single runtime cache note",
+      "destination_preserved": true
+    },
+    "duplicate-segments-set+identity-replacement": {
+      "input": "7e82a3c3b278c6ee0dc5fac7804c6b2c8cd58bf7af2a125adc316dc92305d22c",
+      "status": 1,
+      "diagnostic": "patchelf: cache invalidation requires a single runtime cache note",
+      "destination_preserved": true
+    },
+    "two-records-set": {
+      "input": "d4e8adc48371c536458bbdee85873c1b24dadeaca553d782fc0575b2a1ad5163",
+      "status": 1,
+      "diagnostic": "patchelf: cache invalidation requires a single runtime cache note",
+      "destination_preserved": true
+    },
+    "two-records-set+identity-replacement": {
+      "input": "d4e8adc48371c536458bbdee85873c1b24dadeaca553d782fc0575b2a1ad5163",
+      "status": 1,
+      "diagnostic": "patchelf: cache invalidation requires a single runtime cache note",
+      "destination_preserved": true
+    },
+    "borrowed-set": {
+      "input": "d309be735706b0cd6528c47dc28aa27251e29d7361548b4327e69eea116d8be8",
+      "status": 1,
+      "diagnostic": "patchelf: cache invalidation requires a single separately owned runtime note",
+      "destination_preserved": true
+    },
+    "borrowed-set+identity-replacement": {
+      "input": "d309be735706b0cd6528c47dc28aa27251e29d7361548b4327e69eea116d8be8",
+      "status": 1,
+      "diagnostic": "patchelf: cache invalidation requires a single separately owned runtime note",
+      "destination_preserved": true
+    }
+  }
+}

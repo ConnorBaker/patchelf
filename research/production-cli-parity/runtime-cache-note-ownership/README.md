@@ -1,0 +1,30 @@
+# Loader-visible resolution notes
+
+The proposed Nix glibc consumes an ordered set of mapped PT_NOTE records. The bytes naming the corresponding section do not participate in its choice. A RUNPATH change can therefore select an obsolete provider even when the editor reports success and another provider exists at the requested location. The selected provider and its returned value are external observations. The continued physical presence of obsolete descriptor bytes is a separate package-closure observation. [Proposed reader](https://github.com/NixOS/nixpkgs/blob/77d4a63b9e7da072f348d1fdf10e76178f5e4317/pkgs/development/libraries/glibc/ldcache.patch), [distinct actual providers](../cache-provider-identity/README.md).
+
+| Actual operation | Source and result |
+| --- | --- |
+| Native AArch64 path edit with a canonical or renamed cache | At 68befb1, removing the sole directory containing libz from RUNPATH still loads zlib 1.3.2 when the cache section has a different name. At 62f0da2 both outputs scrub all 104 bytes of the consumed note, and the same patched loader fails to resolve libz in each. An absent provider is the intended result here. [Earlier cases](role-68befb1.json), [joined run](role-62f0da2.json), [physical scrubbing and refusal controls](host-62f0da2.json). |
+| Native cache invalidation with overlapping ownership | The supported writer removes a single cache with a coextensive, independently owned section and segment. Two records, duplicate segments or a non-owner borrowing one byte refuse before changing the supplied destination. These are conservative removal resources. An actual no-op can preserve an already stale file. [Input mutations and sentinel assertions](owned-notes.py), [independent provider worlds](../cache-provider-identity/README.md). |
+| PPC64 big-endian replacement | A C-produced serialized note survives changing only its section-name bytes. At 68befb1 the renamed case published a replacement. From 94d1443 the bounded foreign route refuses both canonical and hidden recognized notes. In cache-free worlds a changed dependency and added search path are independently exercised under QEMU and musl. These guest launches establish dependency resolution for those files. The Nix cache consumer tested above is native AArch64 glibc. [Role controls](role-94d1443.json), [combined guest exits and bytes](guest-62f0da2.json). |
+| Standalone cache building | At 62f0da2 and upstream, building again on a hidden existing note appends a second one. For a source now requesting B with an earlier note for A, the proposed loader still calls A and returns 35. At 3836c52, a fresh cache has one mapped descriptor. Its ordinary and renamed matching forms rebuild to identical bytes. Stale canonical, stale hidden and already double-noted inputs refuse and preserve a pre-existing destination. Upstream's documented policy requires an unpatched input to rebuild stale data. [62f0da2](standalone-62f0da2.json), [upstream](standalone-upstream.json), [3836c52](standalone-3836c52.json), [upstream builder](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L2373). |
+
+The AArch64 standalone fixture starts with libalias returning 35 in store A. The already double-noted source instead requests two copies of libmark and returns 37 on the earlier builders. At 3836c52 the common election supplies the descriptor span actually read by the loader for the independently owned case. A canonical section with no recognized mapped record retains the earlier section-based policy. Fresh standalone construction currently scans for ownership twice, once in the IO decision and once in the independently callable pure constructor. These bounded controls do not establish acceptance on arbitrary mapped or malformed ELF notes. [Inputs, selected descriptors and process results](standalone-3836c52.json), [generator](standalone.py).
+
+The builder at 3836c52 still requires UTF-8 names and paths. The raw control generates two Nix store providers whose path components and library names distinguish byte FF from UTF-8 EF BF BD. A duplicate dependency and a repeated search directory both affect the serialized descriptor. C generates both keys in unsigned-byte order, with two exact path occurrences for each. The native proposed loader traces both cached files and obtains 17 and 83. C's second build preserves the entire file, and changing the stored descriptor causes a refusal. The candidate rejects the original input with the destination preserved. [Generator](raw-descriptor.py), [exact bytes and observed provider output](raw-descriptor-3836c52.json).
+
+The Python runners accept external inputs on their command line. On AArch64, build the pinned loader, use its matching libc directory, and create the native exact requester and two-store provider worlds with the linked fixture builders. The basic PPC64BE program and guest loader come from the existing foreign controls. Use fresh input and destination paths. The raw descriptor generator needs GCC and a writable local Nix store. [Loader build and source inputs](../../denotation/cache/proposed-native-loader/README.md), [provider-world generator](../cache-provider-identity/replay.py), [PPC64 inputs](../foreign-stored-needed/README.md).
+
+```sh
+python3 cache-role.py --cli "$CLI62" --upstream "$ORACLE" --ppc "$PPC_MAIN" \
+  --cached-requester "$CACHED_DSO" --app "$EXACT_APP" --patched-loader "$LOADER" \
+  --libc-dir "$LIBC_DIR" --foreign-refuses-hidden --host-invalidates-hidden
+python3 owned-notes.py --cli "$CLI62" --oracle "$ORACLE" --requester "$CACHED_DSO" \
+  --app "$EXACT_APP" --loader "$LOADER" --libc-dir "$LIBC_DIR"
+python3 guest.py --exe "$CLI62" --fixture "$PPC_MAIN" --provider "$PPC_LIBTEST" \
+  --loader "$PPC_MUSL" --qemu "$QEMU_PPC64" --oracle "$ORACLE"
+python3 standalone.py --cli "$CLI3836" --world "$TWO_PROVIDER_WORLD" \
+  --loader "$LOADER" --libc-dir "$LIBC_DIR" --provider-b "$STORE_B" --fixed
+python3 raw-descriptor.py --candidate "$CLI3836" --oracle "$ORACLE" \
+  --loader "$LOADER" --libc-dir "$LIBC_DIR" --work "$FRESH_RAW_DIRECTORY"
+```

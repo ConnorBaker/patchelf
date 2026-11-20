@@ -1,0 +1,103 @@
+{
+  "cli": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "app": "3bdbeb0cf5d40708874f50358e3d37b3c21a52c8291650805fcf9d9bf0eab80e",
+  "loader": "de9177a7935109a62b06b68eb678ec949a99065b59033f5a9f2515d3f34cfdd1",
+  "rows": {
+    "fresh": {
+      "input": "8f8dad5263434763467e69d928d17bec7b794743338f2f46686d9dcf6c72e15a",
+      "before_notes": [],
+      "status": 0,
+      "stderr": "",
+      "output": "dd00b65dcf3805468552300c7e43c9c4841a4365bf2baac8a010c1c255ec3dc0",
+      "same": false,
+      "after_notes": [
+        "87a122ec9072e3c27c126085f574744046d8a0a06621b1bc489fb2f2e2359e06"
+      ],
+      "provider": [
+        "35",
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so"
+      ]
+    },
+    "canonical": {
+      "input": "dd00b65dcf3805468552300c7e43c9c4841a4365bf2baac8a010c1c255ec3dc0",
+      "before_notes": [
+        "87a122ec9072e3c27c126085f574744046d8a0a06621b1bc489fb2f2e2359e06"
+      ],
+      "status": 0,
+      "stderr": "",
+      "output": "dd00b65dcf3805468552300c7e43c9c4841a4365bf2baac8a010c1c255ec3dc0",
+      "same": true,
+      "after_notes": [
+        "87a122ec9072e3c27c126085f574744046d8a0a06621b1bc489fb2f2e2359e06"
+      ],
+      "provider": [
+        "35",
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so"
+      ]
+    },
+    "hidden": {
+      "input": "aa06e3b462890647f945c8f411d0e4b37e8b69b1237ef2ba9b2f4f44eee093ae",
+      "before_notes": [
+        "87a122ec9072e3c27c126085f574744046d8a0a06621b1bc489fb2f2e2359e06"
+      ],
+      "status": 0,
+      "stderr": "",
+      "output": "38b034048153ca2b0a338ef563e42efef4f4a697c7102bbafc8d7e093a814f1b",
+      "same": false,
+      "after_notes": [
+        "87a122ec9072e3c27c126085f574744046d8a0a06621b1bc489fb2f2e2359e06",
+        "87a122ec9072e3c27c126085f574744046d8a0a06621b1bc489fb2f2e2359e06"
+      ],
+      "provider": [
+        "35",
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so"
+      ]
+    },
+    "canonical-stale": {
+      "input": "61d8e0b1949a7b660beb34ab4b91967e323f829b55f46182298d465679c336e7",
+      "before_notes": [
+        "87a122ec9072e3c27c126085f574744046d8a0a06621b1bc489fb2f2e2359e06"
+      ],
+      "status": 1,
+      "stderr": "patchelf: --build-resolution-cache: a resolution cache note is already present; rebuild from an unpatched binary",
+      "destination_preserved": true
+    },
+    "hidden-stale": {
+      "input": "0ca448fd622c29282611880b43327d9fe9ca5bfbee4916a2a51ce0ffd78d9c66",
+      "before_notes": [
+        "87a122ec9072e3c27c126085f574744046d8a0a06621b1bc489fb2f2e2359e06"
+      ],
+      "status": 0,
+      "stderr": "",
+      "output": "317f3b7bd77e969f59c93f8a308ccfdb70346ff819ebc9e5b2f7f2125af4b5e2",
+      "same": false,
+      "after_notes": [
+        "87a122ec9072e3c27c126085f574744046d8a0a06621b1bc489fb2f2e2359e06",
+        "961bd3053c43f6a15b65f480e72701411b0cafab093257c086680754a34ad19f"
+      ],
+      "provider": [
+        "35",
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so"
+      ]
+    },
+    "two-notes": {
+      "input": "5063fd2c01b56f51f863c58028f2edfd1b9cc37657d08546e556b3ea54716aff",
+      "before_notes": [
+        "87a122ec9072e3c27c126085f574744046d8a0a06621b1bc489fb2f2e2359e06",
+        "48663d8e75e56d3d7823b390be5c41500c03003e802c9837c720469813829ffb"
+      ],
+      "status": 0,
+      "stderr": "",
+      "output": "5063fd2c01b56f51f863c58028f2edfd1b9cc37657d08546e556b3ea54716aff",
+      "same": true,
+      "after_notes": [
+        "87a122ec9072e3c27c126085f574744046d8a0a06621b1bc489fb2f2e2359e06",
+        "48663d8e75e56d3d7823b390be5c41500c03003e802c9837c720469813829ffb"
+      ],
+      "provider": [
+        "37",
+        "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libmark.so"
+      ]
+    }
+  }
+}

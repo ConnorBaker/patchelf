@@ -1,0 +1,126 @@
+{
+  "inputs": {
+    "cli": "e5a778b8cbc1ca3fd96b975bb760114a2ac3632c83e0d38135f5b66c96964972",
+    "upstream": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+    "ppc": "306b413d09dbdc99e2b86e1d6b0f0b0e5492a3a762a2b90739cc1b77c66eef74",
+    "cached_requester": "2947465482486f5269812262fbaddeb5c80163fc2a3641235eb94218a76c6d89",
+    "app": "e07936c728a5d1295d2719ab8c14a7862660de24a50c36e4157b0218e9812cd8",
+    "patched_loader": "de9177a7935109a62b06b68eb678ec949a99065b59033f5a9f2515d3f34cfdd1"
+  },
+  "ppc": {
+    "canonical-lean": {
+      "source": "ce320039198ac89175fb7ad7786c74f8797e24716fa2bd5ebd2dd3c89ebddfd7",
+      "source_notes": [
+        {
+          "file": 131072,
+          "address": 131072,
+          "segment_size": 212,
+          "descriptor_sha256": "7b2ec41eaca51c310f331940a495e42edc5784061ba3a3817eef326238a3f76f",
+          "pairs": [
+            "libtest.so",
+            "?/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:?/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib"
+          ]
+        }
+      ],
+      "status": 1,
+      "error": "patchelf: cached foreign replacement requires cache policy"
+    },
+    "canonical-C": {
+      "source": "ce320039198ac89175fb7ad7786c74f8797e24716fa2bd5ebd2dd3c89ebddfd7",
+      "source_notes": [
+        {
+          "file": 131072,
+          "address": 131072,
+          "segment_size": 212,
+          "descriptor_sha256": "7b2ec41eaca51c310f331940a495e42edc5784061ba3a3817eef326238a3f76f",
+          "pairs": [
+            "libtest.so",
+            "?/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:?/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib"
+          ]
+        }
+      ],
+      "status": 0,
+      "error": "",
+      "output": "b22cd557fa756cf02617b9d612956782cadd2f153f74c762132c383e6b8e462d",
+      "target_notes": [
+        {
+          "file": 131072,
+          "address": 131072,
+          "segment_size": 212,
+          "descriptor_sha256": "7b2ec41eaca51c310f331940a495e42edc5784061ba3a3817eef326238a3f76f",
+          "pairs": [
+            "libtest.so",
+            "?/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:?/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib"
+          ]
+        }
+      ]
+    },
+    "renamed-lean": {
+      "source": "c283f3e8b53467e2f1e9aa728ff3989c7ce3d813140a67f31677472ae6f90a15",
+      "source_notes": [
+        {
+          "file": 131072,
+          "address": 131072,
+          "segment_size": 212,
+          "descriptor_sha256": "7b2ec41eaca51c310f331940a495e42edc5784061ba3a3817eef326238a3f76f",
+          "pairs": [
+            "libtest.so",
+            "?/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:?/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib"
+          ]
+        }
+      ],
+      "status": 1,
+      "error": "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note"
+    },
+    "renamed-C": {
+      "source": "c283f3e8b53467e2f1e9aa728ff3989c7ce3d813140a67f31677472ae6f90a15",
+      "source_notes": [
+        {
+          "file": 131072,
+          "address": 131072,
+          "segment_size": 212,
+          "descriptor_sha256": "7b2ec41eaca51c310f331940a495e42edc5784061ba3a3817eef326238a3f76f",
+          "pairs": [
+            "libtest.so",
+            "?/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:?/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib"
+          ]
+        }
+      ],
+      "status": 0,
+      "error": "",
+      "output": "3c46c51fb31e41593df772fd6366fa66e926f7fec0aa754b03cd64431540bfa5",
+      "target_notes": [
+        {
+          "file": 131072,
+          "address": 131072,
+          "segment_size": 212,
+          "descriptor_sha256": "7b2ec41eaca51c310f331940a495e42edc5784061ba3a3817eef326238a3f76f",
+          "pairs": [
+            "libtest.so",
+            "?/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:?/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib"
+          ]
+        }
+      ]
+    }
+  },
+  "native": {
+    "canonical": {
+      "source": "2947465482486f5269812262fbaddeb5c80163fc2a3641235eb94218a76c6d89",
+      "output": "473d1d8b8be2cdd87b14cfbda54f4ad53d287453d2cdeda6a4d22c6d5fa57a3a",
+      "new_runpath": "/nix/store/linhs507yd8g96sxp5n0lg8x211xxn18-xz-5.8.4/lib",
+      "notes": [],
+      "exit": 127,
+      "observations": [],
+      "cache_hits": []
+    },
+    "renamed": {
+      "source": "a180937327e0149a80a0fedc3ff6f32d8c7bb4c9d2d2ca45d2a5f1015d084e58",
+      "output": "47d64cb546cd5e72a3159619f603fef389d67416d1b4bb79636e412953183cd5",
+      "new_runpath": "/nix/store/linhs507yd8g96sxp5n0lg8x211xxn18-xz-5.8.4/lib",
+      "notes": [],
+      "exit": 127,
+      "observations": [],
+      "cache_hits": []
+    }
+  }
+}
