@@ -1,0 +1,485 @@
+{
+  "binarySha": "0ee901070dc593fc4643fd123315b88bb20fd49199c515b0d7c405102bbf6c1b",
+  "cases": [
+    {
+      "sourceMode": "forced",
+      "sourceTag": 29,
+      "requestedMode": "ordinary",
+      "cache": "absent",
+      "spelling": "equal",
+      "text": "$ORIGIN/providers:/nix/store/sdf",
+      "input": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/forced/source.so",
+      "inputSha": "a3aeb7f1ec3934d1d0c14c94e5f38c5c415734902bd337c88e61b79ccb24b8ba",
+      "sourcePaths": [
+        {
+          "ordinal": 1,
+          "tag": 29,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ],
+      "qualifier": "declined",
+      "qualificationLog": "(\"declined\", \"nominal row takes early return\")\n",
+      "nativeExit": 0,
+      "nativeError": "",
+      "output": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/forced/absent-ordinary-equal.so",
+      "outputSha": "a3aeb7f1ec3934d1d0c14c94e5f38c5c415734902bd337c88e61b79ccb24b8ba",
+      "outputPaths": [
+        {
+          "ordinal": 1,
+          "tag": 29,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ]
+    },
+    {
+      "sourceMode": "forced",
+      "sourceTag": 29,
+      "requestedMode": "ordinary",
+      "cache": "absent",
+      "spelling": "changed",
+      "text": "$ORIGIN/alternate",
+      "input": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/forced/source.so",
+      "inputSha": "a3aeb7f1ec3934d1d0c14c94e5f38c5c415734902bd337c88e61b79ccb24b8ba",
+      "sourcePaths": [
+        {
+          "ordinal": 1,
+          "tag": 29,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ],
+      "qualifier": "declined",
+      "qualificationLog": "(\"declined\", \"alternate setter\")\n",
+      "nativeExit": 0,
+      "nativeError": "",
+      "output": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/forced/absent-ordinary-changed.so",
+      "outputSha": "811564d04d0dd69c7b2310a8abb7e54b967b69308baac66296ab40fd8a996b1f",
+      "outputPaths": [
+        {
+          "ordinal": 1,
+          "tag": 29,
+          "text": "$ORIGIN/alternate"
+        }
+      ]
+    },
+    {
+      "sourceMode": "forced",
+      "sourceTag": 29,
+      "requestedMode": "forced",
+      "cache": "absent",
+      "spelling": "equal",
+      "text": "$ORIGIN/providers:/nix/store/sdf",
+      "input": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/forced/source.so",
+      "inputSha": "a3aeb7f1ec3934d1d0c14c94e5f38c5c415734902bd337c88e61b79ccb24b8ba",
+      "sourcePaths": [
+        {
+          "ordinal": 1,
+          "tag": 29,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ],
+      "qualifier": "qualified",
+      "qualificationLog": "(\"qualified\", 3)\n",
+      "nativeExit": 0,
+      "nativeError": "",
+      "output": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/forced/absent-forced-equal.so",
+      "outputSha": "6613881f5c5a4068512994a155891a3024312856ec0e9c07073dd842578ce64f",
+      "outputPaths": [
+        {
+          "ordinal": 1,
+          "tag": 15,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ]
+    },
+    {
+      "sourceMode": "forced",
+      "sourceTag": 29,
+      "requestedMode": "forced",
+      "cache": "absent",
+      "spelling": "changed",
+      "text": "$ORIGIN/alternate",
+      "input": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/forced/source.so",
+      "inputSha": "a3aeb7f1ec3934d1d0c14c94e5f38c5c415734902bd337c88e61b79ccb24b8ba",
+      "sourcePaths": [
+        {
+          "ordinal": 1,
+          "tag": 29,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ],
+      "qualifier": "qualified",
+      "qualificationLog": "(\"qualified\", 3)\n",
+      "nativeExit": 0,
+      "nativeError": "",
+      "output": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/forced/absent-forced-changed.so",
+      "outputSha": "ccec6856fdbd3969a6e5bd493066226e4a44bb75729961c2b4e0a8874a062004",
+      "outputPaths": [
+        {
+          "ordinal": 1,
+          "tag": 15,
+          "text": "$ORIGIN/alternate"
+        }
+      ]
+    },
+    {
+      "sourceMode": "forced",
+      "sourceTag": 29,
+      "requestedMode": "ordinary",
+      "cache": "present",
+      "spelling": "equal",
+      "text": "$ORIGIN/providers:/nix/store/sdf",
+      "input": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/forced/cached.so",
+      "inputSha": "d5d000acabc0a8e6cea65ab773447e7b0f2177debd707863ef385804c8597329",
+      "sourcePaths": [
+        {
+          "ordinal": 1,
+          "tag": 29,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ],
+      "qualifier": "declined",
+      "qualificationLog": "(\"declined\", \"nominal row takes early return\")\n",
+      "nativeExit": 0,
+      "nativeError": "",
+      "output": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/forced/present-ordinary-equal.so",
+      "outputSha": "d5d000acabc0a8e6cea65ab773447e7b0f2177debd707863ef385804c8597329",
+      "outputPaths": [
+        {
+          "ordinal": 1,
+          "tag": 29,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ]
+    },
+    {
+      "sourceMode": "forced",
+      "sourceTag": 29,
+      "requestedMode": "ordinary",
+      "cache": "present",
+      "spelling": "changed",
+      "text": "$ORIGIN/alternate",
+      "input": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/forced/cached.so",
+      "inputSha": "d5d000acabc0a8e6cea65ab773447e7b0f2177debd707863ef385804c8597329",
+      "sourcePaths": [
+        {
+          "ordinal": 1,
+          "tag": 29,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ],
+      "qualifier": "declined",
+      "qualificationLog": "(\"declined\", \"changed spelling requires a cache-free source\")\n",
+      "nativeExit": 0,
+      "nativeError": "",
+      "output": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/forced/present-ordinary-changed.so",
+      "outputSha": "a1be75f62730bfe92d34714a2c6064ba019eb1daa55ff08d4853c8c1facf4495",
+      "outputPaths": [
+        {
+          "ordinal": 1,
+          "tag": 29,
+          "text": "$ORIGIN/alternate"
+        }
+      ]
+    },
+    {
+      "sourceMode": "forced",
+      "sourceTag": 29,
+      "requestedMode": "forced",
+      "cache": "present",
+      "spelling": "equal",
+      "text": "$ORIGIN/providers:/nix/store/sdf",
+      "input": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/forced/cached.so",
+      "inputSha": "d5d000acabc0a8e6cea65ab773447e7b0f2177debd707863ef385804c8597329",
+      "sourcePaths": [
+        {
+          "ordinal": 1,
+          "tag": 29,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ],
+      "qualifier": "declined",
+      "qualificationLog": "(\"declined\", \"original nonzero trailer hole has no retained-byte witness\")\n",
+      "nativeExit": 0,
+      "nativeError": "",
+      "output": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/forced/present-forced-equal.so",
+      "outputSha": "db433a6f4145b5d6f1eb6df658db5a775cc099f9425c08880a6c6bd336aede53",
+      "outputPaths": [
+        {
+          "ordinal": 1,
+          "tag": 15,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ]
+    },
+    {
+      "sourceMode": "forced",
+      "sourceTag": 29,
+      "requestedMode": "forced",
+      "cache": "present",
+      "spelling": "changed",
+      "text": "$ORIGIN/alternate",
+      "input": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/forced/cached.so",
+      "inputSha": "d5d000acabc0a8e6cea65ab773447e7b0f2177debd707863ef385804c8597329",
+      "sourcePaths": [
+        {
+          "ordinal": 1,
+          "tag": 29,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ],
+      "qualifier": "declined",
+      "qualificationLog": "(\"declined\", \"changed spelling requires a cache-free source\")\n",
+      "nativeExit": 0,
+      "nativeError": "",
+      "output": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/forced/present-forced-changed.so",
+      "outputSha": "5df825db555c186eebb0749ff5cb0ac27598ac5b4e244a0868145de11102a926",
+      "outputPaths": [
+        {
+          "ordinal": 1,
+          "tag": 15,
+          "text": "$ORIGIN/alternate"
+        }
+      ]
+    },
+    {
+      "sourceMode": "ordinary",
+      "sourceTag": 15,
+      "requestedMode": "ordinary",
+      "cache": "absent",
+      "spelling": "equal",
+      "text": "$ORIGIN/providers:/nix/store/sdf",
+      "input": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/ordinary/source.so",
+      "inputSha": "6613881f5c5a4068512994a155891a3024312856ec0e9c07073dd842578ce64f",
+      "sourcePaths": [
+        {
+          "ordinal": 1,
+          "tag": 15,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ],
+      "qualifier": "qualified",
+      "qualificationLog": "(\"qualified\", 3)\n",
+      "nativeExit": 0,
+      "nativeError": "",
+      "output": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/ordinary/absent-ordinary-equal.so",
+      "outputSha": "a3aeb7f1ec3934d1d0c14c94e5f38c5c415734902bd337c88e61b79ccb24b8ba",
+      "outputPaths": [
+        {
+          "ordinal": 1,
+          "tag": 29,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ]
+    },
+    {
+      "sourceMode": "ordinary",
+      "sourceTag": 15,
+      "requestedMode": "ordinary",
+      "cache": "absent",
+      "spelling": "changed",
+      "text": "$ORIGIN/alternate",
+      "input": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/ordinary/source.so",
+      "inputSha": "6613881f5c5a4068512994a155891a3024312856ec0e9c07073dd842578ce64f",
+      "sourcePaths": [
+        {
+          "ordinal": 1,
+          "tag": 15,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ],
+      "qualifier": "qualified",
+      "qualificationLog": "(\"qualified\", 3)\n",
+      "nativeExit": 0,
+      "nativeError": "",
+      "output": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/ordinary/absent-ordinary-changed.so",
+      "outputSha": "811564d04d0dd69c7b2310a8abb7e54b967b69308baac66296ab40fd8a996b1f",
+      "outputPaths": [
+        {
+          "ordinal": 1,
+          "tag": 29,
+          "text": "$ORIGIN/alternate"
+        }
+      ]
+    },
+    {
+      "sourceMode": "ordinary",
+      "sourceTag": 15,
+      "requestedMode": "forced",
+      "cache": "absent",
+      "spelling": "equal",
+      "text": "$ORIGIN/providers:/nix/store/sdf",
+      "input": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/ordinary/source.so",
+      "inputSha": "6613881f5c5a4068512994a155891a3024312856ec0e9c07073dd842578ce64f",
+      "sourcePaths": [
+        {
+          "ordinal": 1,
+          "tag": 15,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ],
+      "qualifier": "declined",
+      "qualificationLog": "(\"declined\", \"nominal row takes early return\")\n",
+      "nativeExit": 0,
+      "nativeError": "",
+      "output": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/ordinary/absent-forced-equal.so",
+      "outputSha": "6613881f5c5a4068512994a155891a3024312856ec0e9c07073dd842578ce64f",
+      "outputPaths": [
+        {
+          "ordinal": 1,
+          "tag": 15,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ]
+    },
+    {
+      "sourceMode": "ordinary",
+      "sourceTag": 15,
+      "requestedMode": "forced",
+      "cache": "absent",
+      "spelling": "changed",
+      "text": "$ORIGIN/alternate",
+      "input": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/ordinary/source.so",
+      "inputSha": "6613881f5c5a4068512994a155891a3024312856ec0e9c07073dd842578ce64f",
+      "sourcePaths": [
+        {
+          "ordinal": 1,
+          "tag": 15,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ],
+      "qualifier": "declined",
+      "qualificationLog": "(\"declined\", \"alternate setter\")\n",
+      "nativeExit": 0,
+      "nativeError": "",
+      "output": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/ordinary/absent-forced-changed.so",
+      "outputSha": "ccec6856fdbd3969a6e5bd493066226e4a44bb75729961c2b4e0a8874a062004",
+      "outputPaths": [
+        {
+          "ordinal": 1,
+          "tag": 15,
+          "text": "$ORIGIN/alternate"
+        }
+      ]
+    },
+    {
+      "sourceMode": "ordinary",
+      "sourceTag": 15,
+      "requestedMode": "ordinary",
+      "cache": "present",
+      "spelling": "equal",
+      "text": "$ORIGIN/providers:/nix/store/sdf",
+      "input": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/ordinary/cached.so",
+      "inputSha": "db433a6f4145b5d6f1eb6df658db5a775cc099f9425c08880a6c6bd336aede53",
+      "sourcePaths": [
+        {
+          "ordinal": 1,
+          "tag": 15,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ],
+      "qualifier": "declined",
+      "qualificationLog": "(\"declined\", \"original nonzero trailer hole has no retained-byte witness\")\n",
+      "nativeExit": 0,
+      "nativeError": "",
+      "output": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/ordinary/present-ordinary-equal.so",
+      "outputSha": "d5d000acabc0a8e6cea65ab773447e7b0f2177debd707863ef385804c8597329",
+      "outputPaths": [
+        {
+          "ordinal": 1,
+          "tag": 29,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ]
+    },
+    {
+      "sourceMode": "ordinary",
+      "sourceTag": 15,
+      "requestedMode": "ordinary",
+      "cache": "present",
+      "spelling": "changed",
+      "text": "$ORIGIN/alternate",
+      "input": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/ordinary/cached.so",
+      "inputSha": "db433a6f4145b5d6f1eb6df658db5a775cc099f9425c08880a6c6bd336aede53",
+      "sourcePaths": [
+        {
+          "ordinal": 1,
+          "tag": 15,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ],
+      "qualifier": "declined",
+      "qualificationLog": "(\"declined\", \"changed spelling requires a cache-free source\")\n",
+      "nativeExit": 0,
+      "nativeError": "",
+      "output": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/ordinary/present-ordinary-changed.so",
+      "outputSha": "56e211b8a695c52e5131eca4d313092233070c2a9695af44b1d565da1a032079",
+      "outputPaths": [
+        {
+          "ordinal": 1,
+          "tag": 29,
+          "text": "$ORIGIN/alternate"
+        }
+      ]
+    },
+    {
+      "sourceMode": "ordinary",
+      "sourceTag": 15,
+      "requestedMode": "forced",
+      "cache": "present",
+      "spelling": "equal",
+      "text": "$ORIGIN/providers:/nix/store/sdf",
+      "input": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/ordinary/cached.so",
+      "inputSha": "db433a6f4145b5d6f1eb6df658db5a775cc099f9425c08880a6c6bd336aede53",
+      "sourcePaths": [
+        {
+          "ordinal": 1,
+          "tag": 15,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ],
+      "qualifier": "declined",
+      "qualificationLog": "(\"declined\", \"nominal row takes early return\")\n",
+      "nativeExit": 0,
+      "nativeError": "",
+      "output": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/ordinary/present-forced-equal.so",
+      "outputSha": "db433a6f4145b5d6f1eb6df658db5a775cc099f9425c08880a6c6bd336aede53",
+      "outputPaths": [
+        {
+          "ordinal": 1,
+          "tag": 15,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ]
+    },
+    {
+      "sourceMode": "ordinary",
+      "sourceTag": 15,
+      "requestedMode": "forced",
+      "cache": "present",
+      "spelling": "changed",
+      "text": "$ORIGIN/alternate",
+      "input": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/ordinary/cached.so",
+      "inputSha": "db433a6f4145b5d6f1eb6df658db5a775cc099f9425c08880a6c6bd336aede53",
+      "sourcePaths": [
+        {
+          "ordinal": 1,
+          "tag": 15,
+          "text": "$ORIGIN/providers:/nix/store/sdf"
+        }
+      ],
+      "qualifier": "declined",
+      "qualificationLog": "(\"declined\", \"changed spelling requires a cache-free source\")\n",
+      "nativeExit": 0,
+      "nativeError": "",
+      "output": "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/cross-shared/ordinary/present-forced-changed.so",
+      "outputSha": "14dc2fc76db0f4f575c4228cc43913e63e8e089c24421153c92e2829760f63b0",
+      "outputPaths": [
+        {
+          "ordinal": 1,
+          "tag": 15,
+          "text": "$ORIGIN/alternate"
+        }
+      ]
+    }
+  ]
+}

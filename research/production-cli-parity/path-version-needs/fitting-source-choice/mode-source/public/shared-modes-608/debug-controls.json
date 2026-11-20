@@ -1,0 +1,66 @@
+[
+  {
+    "mode": "forced",
+    "debug": "flag",
+    "args": [
+      "--debug",
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/alternate",
+      "--output",
+      "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/provider-forced/debug-flag.so",
+      "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/provider-forced/source.so"
+    ],
+    "inputSha": "a3aeb7f1ec3934d1d0c14c94e5f38c5c415734902bd337c88e61b79ccb24b8ba",
+    "outputSha": "ccec6856fdbd3969a6e5bd493066226e4a44bb75729961c2b4e0a8874a062004",
+    "proofExact": true,
+    "stderr": "  -> processing /tmp/patchelf-literal-mode-608-regjw_gt/native-controls/provider-forced/source.so\n"
+  },
+  {
+    "mode": "forced",
+    "debug": "environment",
+    "args": [
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/alternate",
+      "--output",
+      "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/provider-forced/debug-environment.so",
+      "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/provider-forced/source.so"
+    ],
+    "inputSha": "a3aeb7f1ec3934d1d0c14c94e5f38c5c415734902bd337c88e61b79ccb24b8ba",
+    "outputSha": "ccec6856fdbd3969a6e5bd493066226e4a44bb75729961c2b4e0a8874a062004",
+    "proofExact": true,
+    "stderr": "  -> processing /tmp/patchelf-literal-mode-608-regjw_gt/native-controls/provider-forced/source.so\n"
+  },
+  {
+    "mode": "ordinary",
+    "debug": "flag",
+    "args": [
+      "--debug",
+      "--set-rpath",
+      "$ORIGIN/alternate",
+      "--output",
+      "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/provider-ordinary/debug-flag.so",
+      "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/provider-ordinary/source.so"
+    ],
+    "inputSha": "d1d12cae3ab9316c87e2236e8b4057f298bac709622ca90deaa934e7460d5c8b",
+    "outputSha": "811564d04d0dd69c7b2310a8abb7e54b967b69308baac66296ab40fd8a996b1f",
+    "proofExact": true,
+    "stderr": "  -> processing /tmp/patchelf-literal-mode-608-regjw_gt/native-controls/provider-ordinary/source.so\n"
+  },
+  {
+    "mode": "ordinary",
+    "debug": "environment",
+    "args": [
+      "--set-rpath",
+      "$ORIGIN/alternate",
+      "--output",
+      "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/provider-ordinary/debug-environment.so",
+      "/tmp/patchelf-literal-mode-608-regjw_gt/native-controls/provider-ordinary/source.so"
+    ],
+    "inputSha": "d1d12cae3ab9316c87e2236e8b4057f298bac709622ca90deaa934e7460d5c8b",
+    "outputSha": "811564d04d0dd69c7b2310a8abb7e54b967b69308baac66296ab40fd8a996b1f",
+    "proofExact": true,
+    "stderr": "  -> processing /tmp/patchelf-literal-mode-608-regjw_gt/native-controls/provider-ordinary/source.so\n"
+  }
+]
