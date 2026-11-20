@@ -1,0 +1,46 @@
+{
+  "production": "0dd2f5e4d5f06ba429ee18e688f6c75e61127023",
+  "commands": [
+    {
+      "args": [
+        "Action.lean",
+        "-o",
+        "Action.olean"
+      ],
+      "status": 0,
+      "log_sha256": "84c9897362ea2b9c019cc7bbe56a8a714440c3ce1cfabb2d3c2e57f800083878"
+    },
+    {
+      "args": [
+        "Laws.lean"
+      ],
+      "status": 0,
+      "log_sha256": "9c3ac5c535c078e222a03d6af75dd91e1c117995894a14ab72301500001aecb3"
+    },
+    {
+      "args": [
+        "--run",
+        "Cases.lean"
+      ],
+      "status": 0,
+      "log_sha256": "b0b9a455f112a445ac1907138413286b0ebe034856ad9255712127044dff341c"
+    },
+    {
+      "args": [
+        "--run",
+        "Controls.lean"
+      ],
+      "status": 0,
+      "log_sha256": "a43b180da829f9491b4c15155328deb041d5a10633ba309c516afd10c6f4802b"
+    },
+    {
+      "args": [
+        "--run",
+        "Multi.lean"
+      ],
+      "status": 0,
+      "log_sha256": "7f0becb9f33c0450f4cd2f45a79feb29f8b53b5170146a31050c546b1835eb6b"
+    }
+  ],
+  "scope": "five additive research compilations/runs, inherited coherent product graph"
+}
