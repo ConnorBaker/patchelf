@@ -15,8 +15,9 @@ def digest(data):
 parser = argparse.ArgumentParser(description=__doc__)
 for name in ("candidate", "previous", "oracle", "production", "fixture"):
     parser.add_argument("--" + name, type=Path, required=True)
+parser.add_argument("--stop-segment", action="store_true", help="bounded malformed records end this segment")
 args = parser.parse_args()
-exe, prev, oracle, production, fixture = (p.resolve() for p in vars(args).values())
+exe, prev, oracle, production, fixture = (p.resolve() for p in (args.candidate,args.previous,args.oracle,args.production,args.fixture))
 probe = Path(__file__).resolve().with_name("Probe.lean")
 old, new = ".note.nixos.ldcache", ".note.nixos.hidden0"
 
@@ -143,7 +144,7 @@ with tempfile.TemporaryDirectory(prefix="mapped-notes-") as tmp:
         ("invalid_alignment",note_fields(hidden,align=6),0,0),
         ("note_aliases",bytes(alias),2,1),("double_record",doubled,2,1),
         ("first_invalid_then_valid",badfirst,2,1),
-        ("malformed_unrelated_then_valid",edit(doubled,[(origins[0][0],"I",0xffffffff)]),None,1),
+        ("malformed_unrelated_then_valid",edit(doubled,[(origins[0][0],"I",0xffffffff)]),1 if args.stop_segment else None,1),
         ("licensed_overlap",bytes(relevant),0,1),
     ]
     inputs=[]
@@ -182,6 +183,9 @@ with tempfile.TemporaryDirectory(prefix="mapped-notes-") as tmp:
             assert len(fields)==8,line
             res["cases"][label]["rows"].append([*map(int,fields[:-1]),fields[-1]=="true"])
     both=res["cases"]["double_record"]["rows"]
+    if args.stop_segment:
+        later = res["cases"]["malformed_unrelated_then_valid"]["rows"]
+        assert [n[3] for n in later] == [origins[1][0]]
     assert [n[3] for n in both]==[n[0] for n in origins]
     assert [n[-1] for n in res["cases"]["first_invalid_then_valid"]["rows"]]==[False,True]
     assert [n[3] for n in res["cases"]["note_aliases"]["rows"]]==[note[2],note[2]]
