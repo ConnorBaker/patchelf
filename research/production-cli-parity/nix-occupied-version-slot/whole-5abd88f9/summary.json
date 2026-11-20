@@ -1,0 +1,44 @@
+{
+  "source": "5abd88f915f3e2af92e8c5039f95c8223c186e6c",
+  "exe": "5ff63e2efe0eca0c72a20b4d0d5673794f78bbb51c083afda28e13a11f370b08",
+  "baseline_source": "9e5495de182db9f7df58538016358a496d88cf9d",
+  "baseline_exe": "76c10cf5219a1c637aa82ff7b430f189650d4949c71b882e60269f628d86167e",
+  "official_counts": {
+    "0": 65,
+    "77": 9
+  },
+  "local_counts": {
+    "PASS": 80,
+    "SKIP": 1
+  },
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "deltas": {
+    "official": {},
+    "local": {},
+    "property_equal": true,
+    "abi_equal": true,
+    "composition_by_writer_equal": true,
+    "supplement_equal": true
+  },
+  "official_fixture_tools_scripts_and_seed_identical": true,
+  "all_81_local_scripts_identical": true,
+  "upstream_skips": [
+    "verdef-relocate",
+    "set-rpath-rel-map",
+    "remove-rld-map-rel",
+    "large-page-dynamic",
+    "executable-header-rewrite",
+    "executable-page-growth",
+    "header-load-pht-growth",
+    "short-first-segment",
+    "strip-gap-rewrite"
+  ],
+  "local_skips": [
+    "version-section-references"
+  ],
+  "results_sha256": "2b69f5950ed92ec442a71d9fe1c7588ff236c828de64ffd488fee45f826d0332",
+  "suite_receipt_sha256": "eb6f3bf9e9950bb2ffb68abbf582f5494970f4e64f4cbf589608900783076230",
+  "baseline_receipt_sha256": "282f6c4bce652d20a4701d32df13e97d6776706c62d0fcb18222b99aba6c8b78",
+  "binding_receipt_sha256": "be9b0aa0ac2381a8ef74bb1a8c402d4e339050c8d62d0e1d809762417740acfe",
+  "suite_log_sha256": "c63859f967d38ab13e6f9b0c22740fcec92a6324c4dff3f16bab136102af2638"
+}
