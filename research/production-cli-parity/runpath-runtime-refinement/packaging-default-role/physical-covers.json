@@ -1,0 +1,101 @@
+[
+  {
+    "case": "now-2072",
+    "cover": "old-normal",
+    "source": "1e4aa55f66d8df5e95a192e303f9ece7f045964c91cac6b36e5f775041c3f24b",
+    "request": "$ORIGIN/lib",
+    "accepted": false,
+    "stderr": "uncaught exception: stored/vacant: no compatible vacant runtime string span; rehome: mapped retained windows",
+    "stdout": "",
+    "middle": "78fb9ab6f08a83e5503b4434ab873ecefa863a33400400aa664b539d97e939f6",
+    "removed": "78fb9ab6f08a83e5503b4434ab873ecefa863a33400400aa664b539d97e939f6"
+  },
+  {
+    "case": "now-2072",
+    "cover": "adjacent",
+    "source": "1e4aa55f66d8df5e95a192e303f9ece7f045964c91cac6b36e5f775041c3f24b",
+    "request": "$ORIGIN/lib",
+    "accepted": false,
+    "stderr": "uncaught exception: mapped retained windows",
+    "stdout": "",
+    "middle": "78fb9ab6f08a83e5503b4434ab873ecefa863a33400400aa664b539d97e939f6",
+    "removed": "78fb9ab6f08a83e5503b4434ab873ecefa863a33400400aa664b539d97e939f6"
+  },
+  {
+    "case": "now-2072",
+    "cover": "jmprel",
+    "source": "1e4aa55f66d8df5e95a192e303f9ece7f045964c91cac6b36e5f775041c3f24b",
+    "request": "$ORIGIN/lib",
+    "accepted": true,
+    "stderr": "",
+    "stdout": "",
+    "middle": "73fd3baa3a574ecfb7df21a2f6a1fea65bda7a7346424540b1bdc968c0566217",
+    "removed": "b0b5d7a0a89484a2f68df995ba723cfb8779ff936ef82a2c04136ea4f5b3ba56"
+  },
+  {
+    "case": "lazy-2072",
+    "cover": "old-normal",
+    "source": "b1cce7492eb792a947b1c47dee8b951e225dab9a8ac7a6d59ff705b3428be95e",
+    "request": "$ORIGIN/lib",
+    "accepted": false,
+    "stderr": "uncaught exception: stored/vacant: no compatible vacant runtime string span; rehome: mapped retained windows",
+    "stdout": "",
+    "middle": "78fb9ab6f08a83e5503b4434ab873ecefa863a33400400aa664b539d97e939f6",
+    "removed": "78fb9ab6f08a83e5503b4434ab873ecefa863a33400400aa664b539d97e939f6"
+  },
+  {
+    "case": "lazy-2072",
+    "cover": "adjacent",
+    "source": "b1cce7492eb792a947b1c47dee8b951e225dab9a8ac7a6d59ff705b3428be95e",
+    "request": "$ORIGIN/lib",
+    "accepted": false,
+    "stderr": "uncaught exception: mapped retained windows",
+    "stdout": "",
+    "middle": "78fb9ab6f08a83e5503b4434ab873ecefa863a33400400aa664b539d97e939f6",
+    "removed": "78fb9ab6f08a83e5503b4434ab873ecefa863a33400400aa664b539d97e939f6"
+  },
+  {
+    "case": "lazy-2072",
+    "cover": "jmprel",
+    "source": "b1cce7492eb792a947b1c47dee8b951e225dab9a8ac7a6d59ff705b3428be95e",
+    "request": "$ORIGIN/lib",
+    "accepted": true,
+    "stderr": "",
+    "stdout": "",
+    "middle": "d08aece45f67b6cb54b5c5dbcd0ad7eab63e4d94adda67e938836ed6ccd8272a",
+    "removed": "034154152a396a41cfb46441f5d5725d643a9187569b4be523d144fdcfae789f"
+  },
+  {
+    "case": "interior-plt-root",
+    "cover": "old-normal",
+    "source": "250b05b89e9e36d90af043a7e7c4d4a1d797ddba5bb1b594ed94e0936546deb4",
+    "request": "shared",
+    "accepted": true,
+    "stderr": "",
+    "stdout": "rehome",
+    "middle": "17264ae5e8cca3a1ddaca34ff4f57101661f53e27173ced0f5b1e511afd095a8",
+    "removed": "fbc11cfd4f92df21e8a4c875ad52a80dc28d013d1355f56db225f4186f7e9af2"
+  },
+  {
+    "case": "interior-plt-root",
+    "cover": "adjacent",
+    "source": "250b05b89e9e36d90af043a7e7c4d4a1d797ddba5bb1b594ed94e0936546deb4",
+    "request": "shared",
+    "accepted": true,
+    "stderr": "",
+    "stdout": "",
+    "middle": "17264ae5e8cca3a1ddaca34ff4f57101661f53e27173ced0f5b1e511afd095a8",
+    "removed": "fbc11cfd4f92df21e8a4c875ad52a80dc28d013d1355f56db225f4186f7e9af2"
+  },
+  {
+    "case": "interior-plt-root",
+    "cover": "jmprel",
+    "source": "250b05b89e9e36d90af043a7e7c4d4a1d797ddba5bb1b594ed94e0936546deb4",
+    "request": "shared",
+    "accepted": false,
+    "stderr": "uncaught exception: elected allocated PROGBITS watch missing or ambiguous",
+    "stdout": "",
+    "middle": "78fb9ab6f08a83e5503b4434ab873ecefa863a33400400aa664b539d97e939f6",
+    "removed": "78fb9ab6f08a83e5503b4434ab873ecefa863a33400400aa664b539d97e939f6"
+  }
+]

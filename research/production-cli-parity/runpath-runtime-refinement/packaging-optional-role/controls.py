@@ -4,6 +4,7 @@ P=pathlib.Path
 p=argparse.ArgumentParser(description=__doc__)
 for key in ("lake","mathlib","imports","sources","previous-cases","original-sequence-cases","out"):
     p.add_argument("--"+key,type=P,required=True)
+p.add_argument("--ordinary", action="store_true", help="Exercise the normal four-argument packaging command.")
 a=p.parse_args()
 out=a.out.resolve();out.mkdir(parents=True,exist_ok=False)
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -57,7 +58,8 @@ def run(kv):
     src.write_bytes(original)
     sentinel=b"existing-output"
     for q in (mid,end):q.write_bytes(sentinel)
-    cmd=call("PackagingAppendMain","--runtime-relocations",src,req,mid,end)
+    args = [] if a.ordinary else ["--runtime-relocations"]
+    cmd=call("PackagingAppendMain",*args,src,req,mid,end)
     assert src.read_bytes()==original and (cmd.returncode==0)==accept,(key,cmd.stdout,cmd.stderr)
     r=dict(source=sha(original),text=req,accepted=accept,policy=cmd.stdout.strip(),diagnostic=cmd.stderr.strip())
     if not accept:
