@@ -1,0 +1,264 @@
+{
+  "binary": "c3b60166ac8355f37362cb14e80ca07177cbd8cfc0a2267baf90def042acd9d3",
+  "cases": {
+    "linked-static-symbol": {
+      "before": {
+        "sha": "795b0d4ee38c2df5447cb10084cc84a548a966fc9bb0272c5d43c1a1a50bb46d",
+        "printed": "$ORIGIN/a",
+        "symbols": [
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ],
+          [
+            21,
+            "$ORIGIN/a"
+          ]
+        ],
+        "readelf": "91a25b69d664d3aba9814184cb4c2101bd85b91b05738b0a935f1574458ef845",
+        "guest": 35
+      },
+      "index": {
+        "sha": "b708651bbbe57c2d8e2b5a2909879058a6109703a8b98cfcf776907b343e6272",
+        "printed": "$ORIGIN/b",
+        "symbols": [
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ],
+          [
+            21,
+            "$ORIGIN/a"
+          ]
+        ],
+        "readelf": "91a25b69d664d3aba9814184cb4c2101bd85b91b05738b0a935f1574458ef845",
+        "guest": 88
+      },
+      "changed": [
+        16224
+      ],
+      "exit": 1,
+      "message": "patchelf: shared symbol name",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "longer-stored": {
+      "before": {
+        "sha": "64754ae14d09edda4954b31067cecb9794407c2766af2ca7a5bb798d72c6c9f1",
+        "printed": "$ORIGIN/a",
+        "symbols": [
+          [
+            0,
+            ""
+          ],
+          [
+            513,
+            "_DYNAMIC"
+          ],
+          [
+            522,
+            "_GLOBAL_OFFSET_TABLE_"
+          ],
+          [
+            556,
+            "_start"
+          ],
+          [
+            544,
+            "choice"
+          ],
+          [
+            551,
+            "__bss_start"
+          ],
+          [
+            563,
+            "_edata"
+          ],
+          [
+            513,
+            "_DYNAMIC"
+          ]
+        ],
+        "readelf": "df42a66429ca6a6bbc11b30b09634e1e87fd30d31f7fe91b2e142dd01c5561fb",
+        "guest": 35
+      },
+      "index": {
+        "sha": "639965c79ec9fdd7c7e711aab9afc44a0ae897eac3ae10e6ecf9c8f1df1e7711",
+        "printed": "$ORIGIN/b/",
+        "symbols": [
+          [
+            0,
+            ""
+          ],
+          [
+            513,
+            "_DYNAMIC"
+          ],
+          [
+            522,
+            "_GLOBAL_OFFSET_TABLE_"
+          ],
+          [
+            556,
+            "_start"
+          ],
+          [
+            544,
+            "choice"
+          ],
+          [
+            551,
+            "__bss_start"
+          ],
+          [
+            563,
+            "_edata"
+          ],
+          [
+            513,
+            "_DYNAMIC"
+          ]
+        ],
+        "readelf": "df42a66429ca6a6bbc11b30b09634e1e87fd30d31f7fe91b2e142dd01c5561fb",
+        "guest": 88
+      },
+      "changed": [
+        16224
+      ],
+      "exit": 1,
+      "message": "patchelf: path replacement requires allocation",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    }
+  },
+  "print_shadow": {
+    "source": {
+      "sha": "28a08c63705b9bf0822bb13523b0d05a47eb5a2f0e1a593524009cdfe580c41f",
+      "printed": "$ORIGIN/a",
+      "symbols": [
+        [
+          0,
+          ""
+        ],
+        [
+          513,
+          "_DYNAMIC"
+        ],
+        [
+          522,
+          "_GLOBAL_OFFSET_TABLE_"
+        ],
+        [
+          556,
+          "_start"
+        ],
+        [
+          544,
+          "choice"
+        ],
+        [
+          551,
+          "__bss_start"
+        ],
+        [
+          563,
+          "_edata"
+        ],
+        [
+          29,
+          "a"
+        ]
+      ],
+      "readelf": "42ff3cfba259f9b6c0e92fb85c0d22e12ff9cc24455260ca9537c61115a26748",
+      "guest": 35
+    },
+    "shadow": {
+      "sha": "202909eef7014a1bed64bc09d717505ad2d8ac9d538695c76d1d6a01dd9b8d49",
+      "printed": "$ORIGIN/a",
+      "symbols": [
+        [
+          0,
+          ""
+        ],
+        [
+          513,
+          "_DYNAMIC"
+        ],
+        [
+          522,
+          "_GLOBAL_OFFSET_TABLE_"
+        ],
+        [
+          556,
+          "_start"
+        ],
+        [
+          544,
+          "choice"
+        ],
+        [
+          551,
+          "__bss_start"
+        ],
+        [
+          563,
+          "_edata"
+        ],
+        [
+          29,
+          "b"
+        ]
+      ],
+      "readelf": "a19838cc84a0932d715849a7d25ebad44b7baea018db92459d9c8432633cfd05",
+      "guest": 88
+    },
+    "changed": 20509
+  }
+}
