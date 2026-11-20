@@ -1,0 +1,22 @@
+# Original version-demand support on two installed Nix objects
+
+At e24c66fc the physical scalar plan for setting the ordinary RUNPATH to its last existing directory qualifies on the unmodified Nix executable and libnixstore. The source qualifier reads the originals only. The emitted files carry the requested path and the complete reopened provider, revision, ordered hash, flags, raw version index and spelling per auxiliary. The file-section reading and ten mapped-role readings agree with their originals separately. This is a stored-placement result. The normal dd6a856f executable prefers a different representation.
+
+| Original | Parents / auxiliaries | Allocated, positive-sized DYNSYM OBJECTs | Original path / new suffix | Stored index |
+|---|---:|---:|---:|---:|
+| Nix CLI | 4 / 24 | 950 | 757 / 62 bytes | 196098 |
+| libnixstore | 5 / 30 | 1330 | 588 / 62 bytes | 405406 |
+
+Every parent is present in both 4/8/16/32/64 KiB page interpretations (two roles at each size). The original qualifier preserves the section header count, effective pool, parent and auxiliary record reads. It verifies each mapped read along the original chain, including the source next pointer. It licenses overlapping writes only when they agree with the original read. The linked section supplies candidate parent addresses in this historical profile. Duplicate or differently placed runtime tables can require different candidate addresses.
+
+The theorem `source_projected` derives the full demands on the emitted bytes with the original acquisition coordinates. The compositional theorem `reopened` accepts a newly elected source record with the same view and per-role layer, VERNEED pointer and pool projections. That geometry equality is an interface assumption in the theorem. It is observed separately in both stored outputs. The actual `MappedPathSet.stored` and `chooseSet` with unavailable ordinary candidate each returned exactly those bytes. This is a replay of those two computations, not a general proof of chooser success. The runner deliberately retains positive-sized objects in its inputs. The version theorem concerns their version demands and does not prove all object bytes invariant.
+
+The two genuine packaging requests from the earlier Nix workload are absent as complete C spellings in each original pool. Their byte lengths are 703 and 775 for the executable and 537 and 606 for the library. They cannot be constructed by a stored-index choice alone. The counted p1m0 proof also requires an embedded NUL and excludes these positive-sized objects.
+
+The normal writer on the changed last-directory request grows each pool by 63 bytes and selects a different file. The version tables remain at their original virtual and physical addresses. The original demands and exact requested path reopen in each normal result. With the omitted original provider directories supplied through LD_LIBRARY_PATH both changed files run the Nix dummy-store client successfully. Without that environment both exit 127 because the requested path omits required providers. These controls distinguish version retention from availability of the requested environment.
+
+Lean core provides `Array.forIn'_congr`, `List.forIn_cons` and `List.mapM_map`. The proof reuses the production `StoredNeeded.Q.replay`, `Licensed` and `emit_read`. The 99-line scalar field proof is the existing source shared with the BBA counted cohort, copied here to make this replay independent of a mutable working directory. No Mathlib import is needed for these equations. The checked cone for both proof and scripts is 7 research modules / 409 physical lines plus 23 production modules / 5366 lines. It excludes the separate historical normal CLI cone.
+
+[Original qualifier and readback](source/Certify.lean) · [Section proof](source/SectionSupport.lean) · [Mapped proof](source/RuntimeSupport.lean) · [Version guard](source/DemandSupport.lean) · [Independent source inspection](observations/inputs.json) · [CLI](observations/cli.log) · [libnixstore](observations/lib.log) · [Ordinary control](observations/ordinary.json) · [Per-module source pins](sources.json)
+
+Run `replay.py --sdk SDK --production E24/lean --imports COMPILED_LIB --work NEW_DIRECTORY` against the pinned Lean 4.29.1 distribution and a matching e24c66fc build. Supply `--original-cli` and `--original-lib` for the two optional source-hash-checked application replays. The header-domain restriction and single-file-origin runtime interpreter are superseded by the subsequent virtual-record research.
