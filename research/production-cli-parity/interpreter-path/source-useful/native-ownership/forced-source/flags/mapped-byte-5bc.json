@@ -1,0 +1,47 @@
+{
+  "editor": "af5f527145725561e26a1b577b4cefde8945f903dcf3fe0240548af7e6d42016",
+  "canonical": "6f19dda8a3838ba37b4303e520183982d72230fdffa359671b8c356889f45405",
+  "cases": [
+    {
+      "enrolled": false,
+      "byte": 0,
+      "input": "890f72b2e5900044fc4b9d6bd9f8706de4dafacba7fad0bcb8ccd5a114d18873",
+      "exit": 0,
+      "stderr": "",
+      "destination": "936203a5eb52fb3c660420ec78f17818401f429a6e8772c6daf4c7a318930f3d",
+      "mappedByte": 0,
+      "registeredByte": 0,
+      "size": 712
+    },
+    {
+      "enrolled": false,
+      "byte": 90,
+      "input": "387b8811e691a9f4bef2b3de86b6b6f770c980d4d984d05af77f8c0c6fa8cfc7",
+      "exit": 0,
+      "stderr": "",
+      "destination": "936203a5eb52fb3c660420ec78f17818401f429a6e8772c6daf4c7a318930f3d",
+      "mappedByte": 0,
+      "registeredByte": 0,
+      "size": 712
+    },
+    {
+      "enrolled": true,
+      "byte": 0,
+      "input": "8873a92e5ad9e4c814d2a9fcb402732dc7c432f0cda316d3ac4c180f4f5debc7",
+      "exit": 0,
+      "stderr": "",
+      "destination": "f1ff58ab334588a98aee07f167abb6e58e28c0d70594251c80b9ba4557eda55e",
+      "mappedByte": 0,
+      "registeredByte": 0,
+      "size": 712
+    },
+    {
+      "enrolled": true,
+      "byte": 90,
+      "input": "1a274f69a2e18965bdae45795032ce98bc306022da9f3b81806f70b5e21dfb71",
+      "exit": 1,
+      "stderr": "patchelf: op precondition failed: retained program payload conflicts with an emitted ELF field",
+      "destination": "4e2b783e67306fd390eca6a3cdf4c42f8ba58b09168143ec3e465efef9c0dad8"
+    }
+  ]
+}
