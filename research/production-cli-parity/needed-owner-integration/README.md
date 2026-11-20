@@ -1,5 +1,11 @@
 # Production NEEDED integration comparisons
 
+## Shared object observations on 136f2c8
+
+The Lean 4.29.1 executable from `136f2c8e461b22a8275034195a53af0cce08396a`, SHA-256 `69b12a85ca93e1a69559013083feb36cf7dfe6b715b31391da7eec7e47ade673`, gives **65 upstream passes, zero failures and nine skips**, and **78 repository passes, zero failures and one skip** on the original host suites. Each verdict agrees with eed16cfa. All four original x86 layout assertions pass on the guest adapter and all seven strip-related launches return 46. All 18 malformed-ELF literal expectations pass. Thirteen supplemental runners complete, and the two ordered and three version-definition external-lookup case records agree with eed16cfa on the same i386 sources and emitted files. [Full original and guest observations](observed-objects-136f2c8.json.gz).
+
+The same i386 guest also printed four object bytes while returning the selected provider’s result. Both same-origin and split-origin inputs initially returned 35 and printed `08000000`. Both builds changed the provider result to 88. On the split-origin file, eed16cfa changed those object bytes to `2a000000`; 136f2c8 preserved `08000000`. The same-origin control preserves the bytes on both builds. Each observation was repeated under lazy and eager binding on the actual emitted executables. [Guest producer](../runpath-runtime-refinement/shadow-provider/mapped-version-need/object-provider.py), [paired results and file hashes](observed-objects-136f2c8.json.gz).
+
 ## Joined effects and version selectors on eed16cf
 
 Source `eed16cfa19699af010f55ccafcdfa1b830ea576c` on Lean 4.29.1 produces SHA-256 `fa7a9e25cc9204d6859fd378ec6414e7b3f777f12db2361b4f41c08a7964fb0b`. Its original AArch64 host suites record **65 upstream passes, zero failures and nine skips**, and **78 repository passes, zero failures and one skip**. Every verdict agrees with c7e8e234. Independently on x86, all four cross-host layout scripts pass and all seven strip-related guest launches return 46. The malformed-ELF script meets all 18 literal expectations. Six constructive cache edits, 21 combined routes, nine dormant-cache cases, and the retained vendor note and provider observations retain the previous verdicts. [Source-specific comparison and complete outputs](combined-effects-eed16cf.json.gz).
