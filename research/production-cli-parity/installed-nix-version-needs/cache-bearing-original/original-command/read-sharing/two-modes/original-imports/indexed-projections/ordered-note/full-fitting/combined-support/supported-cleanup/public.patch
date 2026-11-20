@@ -1,0 +1,49 @@
+--- a/CacheModeOrdinary.lean
++++ b/CacheModeOrdinary.lean
+@@ -14,14 +14,13 @@
+     (opened : parse src = .ok pe) (names : commandSectionNames pe.elf = .ok ())
+     (kind : (pe.elf.header.objType != 2 && pe.elf.header.objType != 3) = false)
+     (source : pathNameSource src = .ok (some roles))
+-    (skip : MappedPathSet.supported roles = false ∨ MappedPathSet.bounded roles = false)
++    (clean : (MappedPathSet.cleanup src roles out).toOption.getD out = out)
+     (restore : FileTrailer.restore src pe.elf (FileTrailer.split src pe.elf)
+       (emit (emit (FileTrailer.split src pe.elf).body a.a.x.val) a.f.words) = .ok out)
+     (small : (FileTrailer.split src pe.elf).body.size ≤ src.size) (size : out.size = src.size)
+     (notes : (NoteFrame.common (ResolutionCache.Projection.kept a.a.after)).check out = .ok ())
+     (valid : validateBytes out = .ok ()) :
+     ordinaryPathOutput (args text dest files force) (options dest debug force) src true = pure out := by
+-  have clean := Research.Fitting.ordinary_cleanup src out roles skip
+   have clobber : (args text dest files force).has "--no-clobber-old-sections" = false := by cases force <;> rfl
+   have renames : (args text dest files force).renames.isEmpty = true := by cases force <;> rfl
+   have paths : (args text dest files force).pathValue "--set-rpath" = some text := by cases force <;> rfl
+--- a/CacheModePlan.lean
++++ b/CacheModePlan.lean
+@@ -1,3 +1,4 @@
++import CleanupPlanned
+ import CacheModeChoose
+ import CacheModeActions
+ import CacheModeOrdinary
+@@ -32,7 +33,6 @@
+   let ⟨q,cert⟩ ← (licensedNotes src b a.f.words).toOption
+   if h : b.x.val = a.a.x.val ∧ kept b.after = kept a.a.after ∧
+     (pe.elf.header.objType != 2 && pe.elf.header.objType != 3)=false ∧
+-    (MappedPathSet.supported roles=false ∨ MappedPathSet.bounded roles=false) ∧
+     parts.body.size ≤ src.size ∧ Licensed src b.x.val (a.f.words.map Prod.fst) ∧ Licensed src a.f.words [b.v.sht] then
+     have base : parse (emit parts.body ws) = .ok a.f.validation.pe := by
+       rw [← emit_join];exact a.f.validation.result
+@@ -45,9 +45,12 @@
+     have nr : (NoteFrame.common (kept a.a.after)).check out = .ok () := by rw [← eq,← h.2.1];exact note
+     have rr : FileTrailer.restore src pe.elf parts (emit (emit parts.body a.a.x.val) a.f.words) = .ok out := by
+       rw [emit_join];exact restore
+-    have ordinary := fun debug => ordinary_cache debug src text out dest files pe a roles orig names h.2.2.1 source h.2.2.2.1 rr
+-      h.2.2.2.2.1 (by simp [out]) nr valid
+-    return ⟨⟨pe,orig,a,b,h.1,q,secondLicense h.2.2.2.2.2.1 h.2.2.2.2.2.2,(fun debug => eq ▸ ordinary debug),eq ▸ pass,eq ▸ valid⟩,cert⟩
++    have fullLicense : Licensed src ws [] := by simpa only [ws,← h.1] using cert
++    have targetView : view out = .ok b.v := eq ▸ q.values.1
++    let ⟨cleaned⟩ ← (CleanupProof.cleanupAt src roles ws fullLicense b.v targetView).toOption
++    have ordinary := fun debug => ordinary_cache debug src text out dest files pe a roles orig names h.2.2.1 source cleaned rr
++      h.2.2.2.1 (by simp [out]) nr valid
++    return ⟨⟨pe,orig,a,b,h.1,q,secondLicense h.2.2.2.2.1 h.2.2.2.2.2,(fun debug => eq ▸ ordinary debug),eq ▸ pass,eq ▸ valid⟩,cert⟩
+   none
+ def plannedOutput (force : Bool) (producer : Phase force) (src text : ByteArray) (dest : String) (files : Array String) :=
+   (licensedBuild force producer src text dest files).map Subtype.val
