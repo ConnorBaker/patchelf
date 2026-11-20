@@ -1,0 +1,33 @@
+{
+  "parent": "34c0d7c8fa5f3a738a2b011a3bbff39125b68ee5",
+  "method": "recursive lean --deps on frozen parent source; includes meta import declarations; source inventory, not new compilation-binding audit",
+  "baseline_roots": [
+    "Patchelf/Main.lean",
+    "Patchelf/Elf/NeededSpelling.lean"
+  ],
+  "external": [
+    "Cli/Basic.lean",
+    "Cli/Extensions.lean"
+  ],
+  "baseline_project_modules": 84,
+  "baseline_physical": 25096,
+  "baseline_nonblank": 22473,
+  "candidate_additive_modules": 1,
+  "candidate_additive_physical": 111,
+  "candidate_additive_nonblank": 96,
+  "retired_modules": 0,
+  "new_project_dependencies_beyond_candidate": 0,
+  "mathlib_dependency_added": false,
+  "measured_performance_claim": false,
+  "concrete_maps_physical": 5,
+  "concrete_map_id_comp_proofs_physical": 14,
+  "manual_generic_functor_lawful_instances_physical": 18,
+  "tagged_fixed_subject_representation_operations_physical": 19,
+  "compatibility_adapters_physical": 10,
+  "all_kept_union_modules": 85,
+  "all_kept_union_physical": 25207,
+  "all_kept_union_nonblank": 22569,
+  "external_cli_files": 2,
+  "external_cli_physical": 1778,
+  "production_source_change": 0
+}

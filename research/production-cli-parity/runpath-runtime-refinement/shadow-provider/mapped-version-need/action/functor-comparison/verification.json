@@ -1,0 +1,48 @@
+{
+  "compile": [
+    {
+      "module": "Trial",
+      "exit": 0
+    },
+    {
+      "module": "Audit",
+      "exit": 0
+    }
+  ],
+  "controls": "meaning=true; checker=true; roles=2\nmeaning=true; checker=true; roles=2\nmeaning=true; checker=true; roles=2\nfixed/subject/version/hash/hidden=true\n",
+  "inputs": [
+    {
+      "sha256": "654a6800286f303707c1319dacb1080dcd1a35090020a286aa6a270ed8a2dba3",
+      "size": 28676
+    },
+    {
+      "sha256": "ea7075239c9910ccacb42cf67a4c62507d843f811c6c0e6f0daa9b63015baf5c",
+      "size": 13128
+    },
+    {
+      "sha256": "2e9ae7291d3742994233359f4bf430624297fd2b298509303ce37c2bfb767e6d",
+      "size": 13128
+    }
+  ],
+  "parent_source": "34c0d7c8fa5f3a738a2b011a3bbff39125b68ee5",
+  "donor": "245578b13867e32bfdc0295c10b1672f38c318f6",
+  "parent_build_attribution": "Owner built Patchelf.Main from donor copy, 88 total Lake tasks passed including changed VersionReference/MappedRequirements and reverse caller; not a cold full build or independently concatenated binding audit.",
+  "new_proof_axioms": "propext, Quot.sound only; generic lawful instances have no axioms",
+  "map_reads_removed": 0,
+  "source_family_changed": false,
+  "disposition": "retain current concrete action; no demonstrated whole-caller concision benefit",
+  "mathlib_source_reference": {
+    "commit": "5e932f97dd25535344f80f9dd8da3aab83df0fe6",
+    "path": "Mathlib/Tactic/DeriveTraversable.lean",
+    "functor_handler_line": 278,
+    "lawful_handler_line": 317,
+    "compiled_for_this_comparison": false
+  },
+  "sdk_api_reference": "Lean4.29.1 Init/Control/Lawful/Basic.lean:29 (LawfulFunctor), :49 (Functor.map_map)",
+  "known_failed_attempts": [
+    "Core deriving probe correctly rejects missing deriving handler; not a failure of the Functor classes.",
+    "Initial candidate proof used incomplete simp steps; final immutable Trial strict-compiles.",
+    "Initial controls requested nonexistent BEq/Decidable equality on Except; final controls compare rendered full results while check_exact proves exact equality.",
+    "First source counter used wrong Main.lean root, then omitted external Cli search path; neither attempt emitted a cost ledger. Final recursive compiler source inventory uses actual Patchelf/Main.lean and Cli imports."
+  ]
+}
