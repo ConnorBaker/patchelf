@@ -1,0 +1,411 @@
+{
+  "git_source": "d53197a7ed6bf015e7990c9715de2b172ac89cce",
+  "source_sha256": "cae77cabcea0a7a6d1b1e81ebc98c8517ad57c2a5538e05ed367a48bf79a88c3",
+  "source_bytes": 4182,
+  "final_newline": true,
+  "before_source_commit": "e399c7705e09b1c5e084fa7c75ee8d7a4c203a20",
+  "before_physical": 98,
+  "after_physical": 95,
+  "owned_declarations_per_SDK": 6,
+  "actual_project_import_modules": 10,
+  "fresh_project_modules_per_SDK": 1,
+  "retained_project_modules_per_SDK": 9,
+  "native_cli_built_or_replayed": false,
+  "full_reverse_callers_rebuilt": false,
+  "source_mutated": false,
+  "optional_without_contextual": {
+    "429_exit": 1,
+    "436_exit": 1
+  },
+  "portable_replay": {
+    "429": {
+      "compiler_version": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+      "compiler_sha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+      "source": "cae77cabcea0a7a6d1b1e81ebc98c8517ad57c2a5538e05ed367a48bf79a88c3",
+      "final_newline": true,
+      "compile_exit": 0,
+      "audit_exit": 0,
+      "without_contextual_exit": 1,
+      "parents": {
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.olean.server": "00461b00e15851377573aba04f1adecab9782d9707642159eb9f69c3f98b15a1",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.ilean": "f8f9b2b3477b9deb5775ef70c40893bd35f840b2e99261b56dc50cd38667ad0f",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.olean.hash": "cdee0f93e043714d7b0de05c52003938316d6180fc4dc37476577ba20ed4b763",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.ir.hash": "8ba1357a3279d22fbcecae85a0274025bc41dfd189fd90dac034d591b1de5650",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.olean.server.hash": "938dd7f193f38bbbf772fec958fec1d05f6e5910bcd69ab3b59d733112b0fc15",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.olean.private.hash": "0eab35bb8ff6d3bc1cfbec88667efaa7a1d7f51825e6ad0a61abab29a5510da2",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.ilean.hash": "a2d40743a99f80b3a3fcbf3d8e00f41cde159b84b2bd2ac19eaa078e6f0572d8",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.trace": "510489ca8f7b940f4c24609f3eea17c81ae26e5e3c1027e49f1edcba8b0c8f45",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.olean.private": "c7e38f920e3680cdbcfedcbad47948a3293ee965cf86eaed8fea571cd8b7c7c5",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.ir": "60b7e7748b067801dd3d12941010d87dfbc298260878d792eb96cc59e8c12099",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.olean": "1bf8817f49b8eeeaa06213c19eb975859d9452b4f651aeaf5c39a2c9d301f9d0",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.olean": "6f8464200ac6c311a0af3833f6619e03ba40cf66703959f026fe93122ba2a2f9",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.ilean": "af77d06b878f6f11dd0ae831a6c80d45517ca5c477d11344a483b0fb1532e78a",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.olean.server": "3b0f3a291ee59f3fca29a9fd974268f7998829a696e7bdd2aedaf8c26cf15226",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.olean.server.hash": "df7d8cec41d7bb979ae60c595f474f093990b6c1d7687f149ffc7c7e2d0a8f13",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.trace": "42b40164d7b062b0e7a582fff20baa207acdcf450d4c6990158e973e86789a76",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.olean.private": "791e6815f063b35d6a287875c91a3cfa148b09f4237097c0b56dbfe288ef3f74",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.olean.private.hash": "69d6b4d019eee79c11da955ec2436f978062367a2f65ed989da3deb9d8ba6777",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.ilean.hash": "e439402a21e6ef05f6248c543a3c65f7631feee04c9ba050a5d2485c92973fcf",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.olean.hash": "c49310c78da72bd803252ad4e11f9d35f635cad3f79c4e402d3c8ef70bb06e98",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.ir": "5cd009721ad296b91e37062fc3110a1632a361174cfd4a83fd2ec5af3faab373",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.ir.hash": "d3c0da0d15db3aa99eabd2130a1c29c0dfb32f7fbed03f9c45885d79db63a2a1",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.ilean.hash": "1d623af56b6a2b145b7f0e1ff4e62f5a582630efcdfbb626447b70ec73dc1a35",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.ir": "e16aacf081f56614661943967eae8cc21ddd8823bacca275dba088a5ca415322",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.olean.server.hash": "cb17d41488d4dec3de6ec958bc64ea90f800b37324e9912ba98bf3434cd8d88c",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.olean.server": "618aeafe6e42e8e4728b30bf77b10dfe11c28256196b812d31d8622cfdfb5544",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.ir.hash": "01b6e7e223be50d3dcf1f768ebf46ec4b97db04ba6132f3b1e06ccc95fcd8e51",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.trace": "b6701617cf752023aa1af426582cf21590b310f0bec90a694ea932e6567eba57",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.olean.private": "6d81df69944814be9a0ce09f5292b8d717f3011edae0fa0e9304c1cdf1638914",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.ilean": "1112faa0c8a17113536dc52a952816c2c38cdeadea0692a02a5efe48f1b870b1",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.olean.hash": "ab99748273f46974011b0cd2200fb222479917017151bde25909c276cc44a073",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.olean": "53c5f165042c11eafa9bd3ae71e3691b9164f069bf8ea605937f9e57536fedea",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.olean.private.hash": "56576f1bc96ea506df95ffc24b97190e54178a6881147334caac5a6ec4ee906a",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.ilean": "232396393255ea247e8e288ae3f54eeb64945ff00ca67e614516d938851e050d",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.olean.server.hash": "8e9aaeb4e6f9baab353459f34294a4733dcb6d6ca4f63d691c93755a2847cb6a",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.olean": "64976521f89e700445f2f72ff4d7e82b99457db11ecdae1a8067d29abb9740bd",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.ir.hash": "09f1e7a6e8d2d9de70557372e331241c40708acfd9184e1e5c384dd650a1b000",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.olean.server": "16ba4b1fe452bc93d2b469ece290be9103d0aa37d0ddb796d5d3f52f906a2d63",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.ilean.hash": "bb1633c89f9046af590a0d9f67ba043a7a83a26895be077f97ac6f5d26b830b8",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.ir": "ee133381bbeafaeb4b209d7c0a8fd921a0a720e9fff11f4659a73c4880943ace",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.olean.hash": "2f6db90608381572f3d137d1610d2735bbb28d53bc875a41f8e3bd5eed39d61a",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.olean.private": "87fcb0eb091244a9b3d0874ec5bab19a55f8d4339297bbd50abe84e40cf1a6e2",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.trace": "9753da1f5f3baeee9cdf23c6ceeb6e4fba5fea4524dff9b21cdb35a26c119440",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.olean.private.hash": "a761140bff05db9b5a5c2056a17ebe6f6e7ac2829a08855f00edeb6dc227a3eb",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.olean": "7484572d030801ec55e1bbdb89675e11dd08d0a7968d5050dc042c749ed4c110",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.olean.private.hash": "6fd9bcd57cc3db5f0bf61b9b0f165500b64adf9351dd3ffdfe4df16578516bb4",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.olean.server": "de88ec1f75019c3cdfe10ef80aa4d1e5505239d5ed40e5641c10f7f703403a77",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.ir.hash": "bf881ccc7f32032cdb44a3184476f47bb5f8e99f76137445622fc18d778798ce",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.trace": "b9182c0c371497c1c188223944a6b694db1fc574fd65e6c81e8b8dd9967f3573",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.olean.private": "bde4f750775f854fcf75790d5df59b8e4fbd1a4038e81b479189ebe3d6502d0a",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.ir": "ad386559ba69d5fe9254f18c7f394446ea6550670e50d25b66877f90d1b57e6e",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.ilean": "9c2f77d4da6a7c188548e7fd81e8c1ac314f1a750e8a0959fb7b34990376e64f",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.ilean.hash": "a0a9f016796a3082a5cfa3b7769ed57c524467b7db168ba1188660b3259ffdcd",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.olean.hash": "aa6240525302a2cf832aefec557319fc4419cc3f334740e548a176d05fcf14c4",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.olean.server.hash": "3abcb4149cf0e041b960f00677d63c5ab4625c6f1e51c8b5e3c6bf1f9b15894f",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.ilean.hash": "6c660bfb58c15ddbba02a4143b404356782c749dc7ace4bfe221c2d0120b537f",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.olean.hash": "4f40cb200da195126bc1809270e2dc4b851bfed2bb85e57bf5fcec48f39243ec",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.trace": "01fd6d76c0a47b9c09232c58155432d785c0d447ceeb435f0e4ee0aafc566c1f",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.olean.private": "cf86c0f0fd8913abe644c88bd5ec34b2e9481985415eb8939456ebd1a9c563f0",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.olean": "6ad3b6487cdb482179dc80ba2548464c45536e4886b903cbdd00c4461a18d81f",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.olean.private.hash": "29909a0aa0891e549315b91948e22192ebb09b5fe6744a133bc80cfc4b99d305",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.ilean": "18e52bd95eddbb96cb7d17960af48fe7577aa5da9dec147ca255e6637de84672",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.olean.server.hash": "b8163731572d97177ab756066945cf0eae84bd98b0defae63059d6012143cf44",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.ir.hash": "e5792081951a1a2b708c6665736adb05a0a1a6bce02efd980243d49b5b546994",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.olean.server": "49299f1b958eff334b20410f0bf2ad111a137fa6365ae7da3bbecc3f0670b25d",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.ir": "2120e9044b72e4509a66c2aaf52dbd088cd42a6c4ed46cff2f36026362c78982",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.olean.private.hash": "dad911f23b428ebade2f971ee4dab4cae2e153ac3c3227b77bce7cf772a4f094",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.olean": "23bb03be6b4543fa941cd3d1ebb52b60f35e9c41efdee4341eaacc1a25f7a2c7",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.ir.hash": "0771ae5ac15ccb5b241de4bc4097266e89a13f6b1a55a7a5b30e074c68b3db2b",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.olean.server": "323a9e5e1979e65e866600fd41b78accd4d66f36343c745f8093168065944041",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.ir": "af7d343999213c1047e6aafc593bb323261fd1cd600dbb69b8ba235974a7c6c6",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.olean.server.hash": "b2ab0596a0a8e55871554f56d890bc0f0ecd0a3cd3c279a7259671493d301925",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.ilean": "cf139e207b80a7ce2b83b4b5b0b23190558f8e945f1bc919b45bd80de77ae85a",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.ilean.hash": "cca8951fa2c80f5a3678197f45a86fa262065dad7ac79f1c959b78a34e9a2d49",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.olean.private": "06303eb8370915d908994b1024d9056a4df3aeb1331a069037913061ee48495e",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.trace": "5afa0bca29adc0cd84429f3ad683c82b0f5ebe7a7ab304bb7075ffbbbc8ac26a",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.olean.hash": "29638528f61c832c56ae63370bf7fa99097a8b9ec0eddaf8b2d95a9b81c3cc03",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.ir": "647c3ab8a6fccade71db8c096f687fa9ccfecf38d478e1d86ff949fc6dd3b7f7",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.olean.server.hash": "c625ca9935aed5e51bb324d52017c7f49565460f85e0aa8ec027502614c3f081",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.ilean.hash": "327da68bdf29d8a129f1e579a65bfeccb5443b2a84ada6a89f4c059437f20cde",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.olean.server": "3bb5340e1c9729f4ec0e751e69737f4b41c84f6b0f663c4932b846a6e9bbd88b",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.trace": "ab76794ea6996da3be12865429cddc9f9f4d4aad389afc667a7e2ffe09c31f9d",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.olean.private": "08c247db787bec6ad30f7f78d77d638662ed775481801033d2c92ff53d59c616",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.olean": "6362448ffd4cf0157b6d1ca2d566a6f6defd3c4fa041f5a9b673535b62e17923",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.ilean": "c4bddeef8c8a0aa678c54edcdaef6170c3ea044892f002f9e58581d496d915de",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.olean.hash": "bac2a45d916c32e4cde21af19736d16f028d78fe975cd41c44a8afa034bba68c",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.ir.hash": "0e8d5ce3e0b1f5f81e80e4dcdfb8acd791d1eb8f597abef54a5860db66db9ba7",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.olean.private.hash": "2b91f975a492b0ef0d8c9095ad0afe2a46761aec165676ecf0ce977248c6470f",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.ir.hash": "b874ef73c5380a7d11d940598aed88baf3cfbd00c7791596bf39e67e643246c6",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.olean": "4c71726d04577d91240ff479af73d807b409277592e7ea0cc49bdd256f507ce3",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.olean.server.hash": "af29a9c7c5ff699dc682e4f09fe7ee9e6e2b91f9fefe0452ed7517f0a1043a1b",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.trace": "3f9c9ff578bb82ff9a3014f3b5321d52531d3145b20e1bfa848f32b36636e4ba",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.ilean.hash": "a4169ae0af444edb38d110b0b44f8ed50a103b464c776da9d71d3c88c3cd2116",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.ilean": "9e21bcab6b5f4478d34b21a8ae147883bacf05c6c22713e159fc25f0d3a21f88",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.ir": "a93097318de409f26bbdd4bb164b8914021b13b83982d07dccd5db75e870fbb5",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.olean.private.hash": "1014d02353703c473343a187173141f2a0eb9bb8e82b6f27d73d4707116d78f3",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.olean.private": "fd2efc8c9732e396bb2c0a9028d1e56594d904234ebc5f2c37a6961ba3ae98a3",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.olean.server": "d118af222b59bcc475e1821984909cdd3cc3203b76188018a9974b88cce84841",
+        "/tmp/patchelf-semantic-chain-e1GWbCvO/repo/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.olean.hash": "42450793095a993647b78861b75f7e6affce1e77de6993ce177c7f7eec49c36a"
+      },
+      "six_line_artifacts": {
+        "NoDefaultLib.olean": "325da5e84bd516db7dc62f5bda8cd11dace6a657b950087046954d0072a63694",
+        "NoDefaultLib.ir": "a7d4b420b15f41badfdbe35672f21d4d0bc41574a22596e38bf46f3d242f151c",
+        "NoDefaultLib.olean.private": "f5ed31b371db2fde0b2ea8146a417e06521d68fc764ef97cd3869c8e537f1aa7",
+        "NoDefaultLib.olean.server": "c36d9ce1d62e3407477d2680e8035a7b718fa919d301a3c56f745eeee517b30e"
+      },
+      "artifacts": {
+        "NoDefaultLib.olean": "325da5e84bd516db7dc62f5bda8cd11dace6a657b950087046954d0072a63694",
+        "NoDefaultLib.ir": "a7d4b420b15f41badfdbe35672f21d4d0bc41574a22596e38bf46f3d242f151c",
+        "NoDefaultLib.olean.private": "de78e01152ba6ca0dd5f490b6efbe8114135c2637a8588fdfe17ec784a89814b",
+        "NoDefaultLib.olean.server": "95be32736b0e8521e5f7f944fead79f71d0543e69ce400c93bd65fe930d66904"
+      }
+    },
+    "436": {
+      "compiler_version": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
+      "compiler_sha256": "7b4cb514b778abaf46e1b79f2514754e45b0d9afa31af9ed87aa9865d3dc9219",
+      "source": "cae77cabcea0a7a6d1b1e81ebc98c8517ad57c2a5538e05ed367a48bf79a88c3",
+      "final_newline": true,
+      "compile_exit": 0,
+      "audit_exit": 0,
+      "without_contextual_exit": 1,
+      "parents": {
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.olean.server": "66a6697e21a6e7a27b6c551ed392da66c989c7376cc2c5028101936e124fae34",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.ilean": "b307ddcbd002bacb10ee04669a2eaad9610c4b465b72f794e8b708889cb608ca",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.olean.hash": "225d4f1a46e2656d5d5b6dba2b794fcf8cec450caa648d954b0ec86cdfd4e46e",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.ir.hash": "4c6739f4db6288b1af1f09611aaebde7ec55b90887e66055c3a04c05274d50ea",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.olean.server.hash": "9d05b32a7ca2f166ea71ec10cf241da1055d626aeb3be3c14b2d771a95a82b9e",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.olean.private.hash": "c667246a5306f1b341496312dce8baf71a63814db994e5e3f024a5a3342b72f8",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.ir.sig.hash": "b04ee3acb072c1fe951872d9c16489096e4da9cdc59e4d306d7093aca093f200",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.ir.sig": "162f47ce1b9807554c529646e0810f2a57e0ab7c0e356782ef021181c434fc7c",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.ilean.hash": "55287b1624166b4c4f23f43c21cd08e62aac63720142631ec3f05e028231697b",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.trace": "78134c7eed13fea203fdf8e50aa6ac515e7609afaf8be17ca4b558bb6737d8a9",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.olean.private": "d94fba065b7abe4e285269908f2899cf2ba0a552efb57f3d7c4511a445df038e",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.ir": "7efb237c37bcc20aef86540bb985ab0a9daf09bdd5263fa27f54a9ff6962c93b",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Layout.olean": "29d491881bfab87eac6df343408bc84262354a6598eaeb6abf9f8b5c26b3041e",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.olean": "566a99db54e0c9f50aa4a301736ee5fdfdb54555e1f8a02527ff04e2cd635339",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.ilean": "638787ab5b792d112e99cecf749d74ed821d7f9451d91cf0f3f2a167b50e09ca",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.olean.server": "a7153dc468740c706c6a6a8aa7106592658cc378f47017ff50b5e40a772f3c2e",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.olean.server.hash": "092224ca1e655449d6effcf327be2adc6414c4fc4b54a86b2e7a392068c63b28",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.trace": "bf54a3f274f9f62c4d69ffd0731793caa4d8cde1576518e41c3d95bab6fca9c7",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.olean.private": "3e56ad6264f38fd6476b11048d9e9593a7a7c9b485f5865e062fc794fccedd0b",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.olean.private.hash": "40c4191fee7ded742812e4c03118659d014c0e990dfa0bb110b7253cac176c68",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.ir.sig": "5320ad6fac00b9ee9fa8780b528383662471dd986ccfc914e8ef53d43d8f2a54",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.ir.sig.hash": "5038e6086a925f0a968e274d89218db48811121894f7654badbe5beb06fc16d1",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.ilean.hash": "5e234143ce5bbabd877e33c7600337f0c58aca4df67b4b5b014cecd1248f1591",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.olean.hash": "0ae70eb6b60fde52382e2c3a37cb32d627aacad3af34b96a710847dc994731ec",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.ir": "113bafe2f7eebc010e71d8e66c5ab910d782ffd51871c65db7378c2f16b5c4c3",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/Basic.ir.hash": "56f72d9411b93fd2891d6257878d2abcaa53a5d75427036224dd3cdeadd39d2c",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.ir.sig.hash": "ee8d6bb2723464d9adb3fa240edfe25fa9a42069d8e1d899beb83943083d23da",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.ilean.hash": "4bac2dc2cf417e429e4a03af0ffe22ae18d6f105da2b6d2078cbbc6ff309450c",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.ir": "d75a51ebf5657c5c378e5111913da0350f63caf1d7ee044ed1c4851360b372e4",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.olean.server.hash": "475b4352fb490c7af8ff9e7f71bfe6e849c5ec169dc4ec23830ba9fe3a9e6a0c",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.olean.server": "6e0bff351f9fe1210c1faaa4b766281977f2328308a7603a0c24b2c6ea2a1c62",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.ir.hash": "f0b425f91e096e0b017b62f8a928843b5b3c0691b138c1a67748a236130d651e",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.trace": "87c94199c8cec17f5c73fb1c3e327d3e9a495ebcfeebe299f494bdf4b1a375ce",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.olean.private": "3741b90ca45b2917fd011bc4cc22f4a4c2062876f2c8d90f480312fbfd76b953",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.ilean": "0eedf56dbac08f9a2364393b062c0e5e3561de63c47a4a4c9fc6a9105260f852",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.olean.hash": "2e34a65c27e8ebb600dc7d700bc75dc7e580546da23f4fa4be9627e9f2e8dce6",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.olean": "6f0ec0309b8c122401621de25e4c6dc34a059949c1fe196a7933ea2ccde7120d",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.olean.private.hash": "7cc84201bf201d8b39cd00ffca9d3557e829ac11d2dc3c32f01e563cf9f435dc",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/StringSection.ir.sig": "9d486e38622192bfbb0a2aed69e01f08a7e7f686e4fc1314348cb520806e2ec8",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.ilean": "bf75b611e83812914c94a624becbf6b75dc00ac52d6ce9f25784db54888006cd",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.olean.server.hash": "ed58e6599ca6bd49a33b0b5bff15eb91e0bffdc4ca94e577ab59fd9e798d8475",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.olean": "c9209b94b789cc8ab843c367243142f74cc671b12f569ba97bebb644cfabfe2e",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.ir.hash": "a55a8e74d9f02b90733d213bbf2b5436f62d46bf489790dbbc861ca003a2eafe",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.olean.server": "647bded09397e4102f84cb36bb533df8c0bb5ba5f2dcd9d2d504e65755352134",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.ilean.hash": "a03682e0a32e42d20683dd56ac5aa3066a230624b616ecf373690ab8cf299720",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.ir.sig": "e682d066faa77ddae87142adb89496aa94aa1cc2fee19fe477aa5e96181442d9",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.ir": "055f208f99a0e84e360fb09beb1e125572097727ec104c2be0d811a65d4f9721",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.olean.hash": "51151b9a8a63eecfb2f51a59266ad9daf252eca8c99285dc3b2ed334cb019ad1",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.ir.sig.hash": "6edf6e0654b82bdfa6f5a609e17af70af9d345d649e454b6433f9a8ed539cd65",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.olean.private": "04ff98b60fd4381e11961992361360952bf7ad7b919ea921dbfdf5b2ae2e861e",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.trace": "fc027fb15cd6414982cf14172493fcef45faddc1d0db6c32a1472150c8620414",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/DynamicSection.olean.private.hash": "35dab908c16dca6bf8dc589b6b10fc9df3299d014cdf76fd073ad2d7b2d66557",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.olean": "f559325bc6f5861d000896c17675c30dd30b17e7754b1ce0e5a5aa960e54bdc8",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.olean.private.hash": "7eb3f53d9eb27e4a595c8028e78ac4d723638379e637ecf2734d8441cb3f41b8",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.olean.server": "f666bb0947b06ede53b7a0903289bb081feee149e29367e22385de61c8aa7f66",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.ir.hash": "56fe7f0a2f8a6b8990d8d633af23249494ef5b17f9bdbb9015f6c14092d7f642",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.trace": "115f86a888ae8f062436f25fcc6312aff1c9607442ea992c4b3311d93088cf9f",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.olean.private": "56c36ef4d521b4022efd2a0bf24e66d6127651bcd5e707820c47c027219070c0",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.ir": "20d86e1aa9591aad1ecb6ff93b4cc568867962c48e97f142813d75b9818cc034",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.ilean": "d3fe1c31b805cb0c13b8e3c8272334ff80247107e074a6b0170f90853389e766",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.ir.sig": "2ea0763fee51dea88f230e2c44bcd3a78ad5d10f139356e950029b8c0908a3dc",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.ilean.hash": "80b78951bca65e83e24688ef0cc7f9cca099a899a9d3a2686c2848a1e3634d06",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.olean.hash": "4c4de0e3cbac1bbb9ff2dbdb4e634c297386247c908e1bc4bb0b93bb5f305dd1",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.olean.server.hash": "ef158fc708a2e7b52179d3f1999563de7ff1d6ce52716683edde72c6ccef5dae",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/SymbolSection.ir.sig.hash": "613bfc39e5caa197474b57ed08a44c9082044e50e4eeb6dec3c73504f4c18a87",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.ilean.hash": "2719515a2e407a8c34a631a58165c88a95459afca13f6efcb03b68bb781c5701",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.olean.hash": "7165b25c2dde486628021190073876f4a4a57b9b3e5dbb1f5758c8313eff035d",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.trace": "4e92f0228854bdcf27c5e6d8394af068a678527fc7b29b8fc0bde8bbcc410bda",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.ir.sig": "767cf69cfceb988c8b953f92dffaaad1b42d0f65e2a5ee3a33e5d0cf1bd1a23c",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.olean.private": "d735b7ab609b82aa56044905b7b99a91dd277cb1acd2e26310735cca99264d4d",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.olean": "a4528db9a677e90ef16176dde204535c618b67a5d6ef4d0e60c9798c48e5134c",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.olean.private.hash": "8387dd630d7df485b501d37e473a2e6f27876ffe1a2cf40266d7dcb877915ee3",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.ilean": "0d6266385c1930db4461748574e48ddfc410e5617efff49b828c90a2ba71c748",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.ir.sig.hash": "665523b87ba74a8b88d0cb60325118a358eb128e9bcb66a34cbcfc09d0f8d0f2",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.olean.server.hash": "37132650b9e45d787197687c8300591aa46c648caf2949df9dd026ac97aee0d6",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.ir.hash": "b7f553ce4e574f1379ee8acd252c4c6ff84f16219f08b5eedd3ed31f5779157f",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.olean.server": "eddb7d2cd08dbbd932fb66bd9ba399e055c04826e3e875b98bf43921637ae74b",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/AuxSections.ir": "6d8b775a033433adc0edc67056536cca1c28c9a6f7ceab0fb232b5d3d2a836d4",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.olean.private.hash": "63b667c5a1be43ef74f146ca7e6681e1f4067dc4fbd74267aab17f7b885ce363",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.ir.sig": "d0933137a4d4ff7411b1d82ff1ae7f21118a9dba1a7706c3d78dfac0c740fa9a",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.olean": "f502e73941d5efe2cb692192d6a7a512e945fdf916ffb1ad91678c81f46af594",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.ir.hash": "6410ac6e7f131bbde4173a0c7606ba01303077137f65fdeddc56c5cbc6693bb0",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.olean.server": "2f4bea3f3349ad7404be170068e90dee89950b4f4fb62f833fc2a32fdc572953",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.ir": "8503d9ee7db54d51e7195156a461c33804b4297ed3835ee3d4b0d7530d439bfc",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.olean.server.hash": "b320df35b3bc192214a8c649459f745906e1b3cb81dfa8f3ced5a7b699483e39",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.ilean": "4875a496dd13391679c77e95c9d442d1439f4a31fb3870ab09113da6fe8ae23a",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.ilean.hash": "6b53233f88bc712c2304e423a30a6a5b71ddbbb65492ca27c6ebbef1ed7e8716",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.olean.private": "2cd83ff38a66227002c3896701aeeb331ba6472c4a906e540c30f7a2859a1725",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.trace": "dfc0bfc1498301ed75698990899fe5e4c2b43eb2bdc98ce0d3d6041ec8db37aa",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.olean.hash": "272f4a3ba52fd792ee40794bb6b0e1c660ca44776cd90f84a6df21eff9269f18",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/InterpSection.ir.sig.hash": "36ab008b3c4748f210dbd92bcbe912b3f8b4853cabbd0625be4cd91eaf98f44e",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.ir": "6f2c73ab8ede4afc7f20e720fe034cfec8ca5d17f9233b7e6c4115edc4dbefb3",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.olean.server.hash": "926925b7e8ce3a6d75110fc0438790cada8861d0b0e633496e63669526be85da",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.ilean.hash": "c1fa8156e29e27dda24bacfd36d0f42c760268b473e42a560b765c636ba0cf57",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.olean.server": "b439f470a8e5a31ab7fc529f3aaafc2038506555834c9d4929858c76c7c9dc78",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.trace": "42330c680e4cf6b3252f5892c8a43b9e7ed6a81c3cce9606ce10049877b74acb",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.ir.sig.hash": "d60dd8d1274bfbaee7d93c33146690cffe958b70a06a1b65f4dcee92224a8cc0",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.ir.sig": "0b881afbedba0643fb85903092799404cf928e545af6e8f62e4d52d6ca2643fc",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.olean.private": "8bed1f19124e5f689f165d886087a3bbdad0716b9d4285e8eefaff0d7dde4d95",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.olean": "e9b5e8f8ca8477bd642a53d4acebe1278a0b8b9052dbc885b675ab3ac5189daf",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.ilean": "f02b7d3424efd52001c4d848e54d030189bdd885e5b366ad9be5aec2998e65ab",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.olean.hash": "e648e16efc0ade84f56923f2939c21b85cf77b9a8a93da50d9748af0c5d58321",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.ir.hash": "fdfb243d15ad370c848864ee3683385007b1da0b62d4f253c2eff751eeaacf6d",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ValidElfFile.olean.private.hash": "85c651007fcb0a4fe14c87cd96cab4ea2c1ad340a8943fadc25debbdbf2b22b4",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.ir.hash": "3e957093d41abec21130f8b786bbe1e9b6414c3b26e96fbd742d19568e1f14fb",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.olean": "23c00870dd612a682a7a2c6283afd9b68b48d6ad3982dd5727782a07686fc683",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.ir.sig": "509e45a3761b4c6961c48dc3e45473fe648e0b8e42508143ede44a327557ccb0",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.olean.server.hash": "c674bbeba0cbe1bb34af5ba9da3e315acb457235991e89ed8a0514a91f04713a",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.trace": "b0f0a7ad635b7500a721b35390f4e6feb374cd53cc314eb4e981a01d4a08dc17",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.ilean.hash": "998b9e1a24305bf3aff020ab519cc6d3b07ec912f49850a52e1f16edcea1b6bf",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.ilean": "165f5d5612029b3fe86357e21f299be878adadff8b02c337feb5dee3f5e784d2",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.ir": "c02174c3edf0c4b1d2796192008aedf352e2b8f8053634721ab5e815ea082c2f",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.ir.sig.hash": "9eff8d9b4fb510175d6e09685f95d6ab634191f7671ef47cf395bf6e1bc8b81e",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.olean.private.hash": "1a56681e2bfd9754367abae0a44fbe5fdce2b9e16e09f6190a837ef8b7eba157",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.olean.private": "c6eb4527b262ca3ab1bd7421334285448d007d3e9f09f699877db5717a6426e2",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.olean.server": "b9d3a20e7f246cb3c350a2fb5e3dbd5e19cd2039720fc57ffdd027b8941911fc",
+        "/tmp/patchelf-current-production-sdk436/lean/.lake/build/lib/lean/Patchelf/Elf/ObservableCombinators.olean.hash": "93dac0db963b54c826f620194a3a69f897afc3e1bff78643488031bda1e74389"
+      },
+      "six_line_artifacts": {
+        "NoDefaultLib.olean": "468f5ffacd4e736039c1b82babafd73f8a267cffe17ff7a0e424a5d397d17cde",
+        "NoDefaultLib.ir.sig": "7e09a7c3ad53b41d00847a5a76d42aa2b9c55d5cf551eb0f86ae2039db7e8c6b",
+        "NoDefaultLib.ir": "623f9b68e72423f11f6995f243701cd0edb44c8cbf9f6982c8e4e06b8d2c0e71",
+        "NoDefaultLib.olean.private": "1a9bfa28b81bc8a7548c4ddd738c1df26168d25d7728363cdb88dfd9b9d5dc3a",
+        "NoDefaultLib.olean.server": "99b6a0f7353e2a7625819b76a4fd05f367e4cf53990753aada998a3cdc3df960"
+      },
+      "artifacts": {
+        "NoDefaultLib.olean": "468f5ffacd4e736039c1b82babafd73f8a267cffe17ff7a0e424a5d397d17cde",
+        "NoDefaultLib.ir.sig": "7e09a7c3ad53b41d00847a5a76d42aa2b9c55d5cf551eb0f86ae2039db7e8c6b",
+        "NoDefaultLib.ir": "623f9b68e72423f11f6995f243701cd0edb44c8cbf9f6982c8e4e06b8d2c0e71",
+        "NoDefaultLib.olean.private": "7e606db003c8325bacff21fdb4bbb94c15bece42d622efa2876af6eb174c54ab",
+        "NoDefaultLib.olean.server": "dcde1ca65d48f43fb57ff1c1979a1133180cb8a49796cccdac070ba0f99f0077"
+      }
+    }
+  },
+  "historical_different_invocation_facets": {
+    "429": {
+      ".olean": {
+        "before": "325da5e84bd516db7dc62f5bda8cd11dace6a657b950087046954d0072a63694",
+        "after": "325da5e84bd516db7dc62f5bda8cd11dace6a657b950087046954d0072a63694",
+        "equal": true
+      },
+      ".olean.private": {
+        "before": "f5ed31b371db2fde0b2ea8146a417e06521d68fc764ef97cd3869c8e537f1aa7",
+        "after": "de78e01152ba6ca0dd5f490b6efbe8114135c2637a8588fdfe17ec784a89814b",
+        "equal": false
+      },
+      ".olean.server": {
+        "before": "c36d9ce1d62e3407477d2680e8035a7b718fa919d301a3c56f745eeee517b30e",
+        "after": "95be32736b0e8521e5f7f944fead79f71d0543e69ce400c93bd65fe930d66904",
+        "equal": false
+      },
+      ".ir": {
+        "before": "a7d4b420b15f41badfdbe35672f21d4d0bc41574a22596e38bf46f3d242f151c",
+        "after": "a7d4b420b15f41badfdbe35672f21d4d0bc41574a22596e38bf46f3d242f151c",
+        "equal": true
+      }
+    },
+    "436": {
+      ".olean": {
+        "before": "16aedaab60296f11952fe09fa9f75fb7cab856c430d2e1c8c1b4eb20773e3984",
+        "after": "468f5ffacd4e736039c1b82babafd73f8a267cffe17ff7a0e424a5d397d17cde",
+        "equal": false
+      },
+      ".olean.private": {
+        "before": "3876b99018290c5dc72c931018008cd6e53b03462754bc53f7e16b2b530be031",
+        "after": "7e606db003c8325bacff21fdb4bbb94c15bece42d622efa2876af6eb174c54ab",
+        "equal": false
+      },
+      ".olean.server": {
+        "before": "af84435e350a3c1020ce770e350163ecd5b906bdf7305219cac4f2cde2a14f29",
+        "after": "dcde1ca65d48f43fb57ff1c1979a1133180cb8a49796cccdac070ba0f99f0077",
+        "equal": false
+      },
+      ".ir": {
+        "before": "8cdffd2b20856e34d66f17f28c8e6d6538f5d6f5e8aa11c098480230f8f3f72c",
+        "after": "623f9b68e72423f11f6995f243701cd0edb44c8cbf9f6982c8e4e06b8d2c0e71",
+        "equal": false
+      }
+    }
+  },
+  "historical_different_invocation_facets_note": "Not a controlled proof-only comparison; current436 Lake build uses different compiler invocation. See controlled_comparison instead.",
+  "controlled_comparison": {
+    "six_line_source": "696350d55328ecfa02d7482bf72fd92580d2817ffd8d24f48ae86b90dbd78d53",
+    "comparison": "same SDK, same lower import facets, same compiler options, canonical module name; source proof/locations differ",
+    "facets": {
+      "429": {
+        "NoDefaultLib.olean": {
+          "six_line": "325da5e84bd516db7dc62f5bda8cd11dace6a657b950087046954d0072a63694",
+          "contextual": "325da5e84bd516db7dc62f5bda8cd11dace6a657b950087046954d0072a63694",
+          "equal": true
+        },
+        "NoDefaultLib.ir": {
+          "six_line": "a7d4b420b15f41badfdbe35672f21d4d0bc41574a22596e38bf46f3d242f151c",
+          "contextual": "a7d4b420b15f41badfdbe35672f21d4d0bc41574a22596e38bf46f3d242f151c",
+          "equal": true
+        },
+        "NoDefaultLib.olean.private": {
+          "six_line": "f5ed31b371db2fde0b2ea8146a417e06521d68fc764ef97cd3869c8e537f1aa7",
+          "contextual": "de78e01152ba6ca0dd5f490b6efbe8114135c2637a8588fdfe17ec784a89814b",
+          "equal": false
+        },
+        "NoDefaultLib.olean.server": {
+          "six_line": "c36d9ce1d62e3407477d2680e8035a7b718fa919d301a3c56f745eeee517b30e",
+          "contextual": "95be32736b0e8521e5f7f944fead79f71d0543e69ce400c93bd65fe930d66904",
+          "equal": false
+        }
+      },
+      "436": {
+        "NoDefaultLib.olean": {
+          "six_line": "468f5ffacd4e736039c1b82babafd73f8a267cffe17ff7a0e424a5d397d17cde",
+          "contextual": "468f5ffacd4e736039c1b82babafd73f8a267cffe17ff7a0e424a5d397d17cde",
+          "equal": true
+        },
+        "NoDefaultLib.ir.sig": {
+          "six_line": "7e09a7c3ad53b41d00847a5a76d42aa2b9c55d5cf551eb0f86ae2039db7e8c6b",
+          "contextual": "7e09a7c3ad53b41d00847a5a76d42aa2b9c55d5cf551eb0f86ae2039db7e8c6b",
+          "equal": true
+        },
+        "NoDefaultLib.ir": {
+          "six_line": "623f9b68e72423f11f6995f243701cd0edb44c8cbf9f6982c8e4e06b8d2c0e71",
+          "contextual": "623f9b68e72423f11f6995f243701cd0edb44c8cbf9f6982c8e4e06b8d2c0e71",
+          "equal": true
+        },
+        "NoDefaultLib.olean.private": {
+          "six_line": "1a9bfa28b81bc8a7548c4ddd738c1df26168d25d7728363cdb88dfd9b9d5dc3a",
+          "contextual": "7e606db003c8325bacff21fdb4bbb94c15bece42d622efa2876af6eb174c54ab",
+          "equal": false
+        },
+        "NoDefaultLib.olean.server": {
+          "six_line": "99b6a0f7353e2a7625819b76a4fd05f367e4cf53990753aada998a3cdc3df960",
+          "contextual": "dcde1ca65d48f43fb57ff1c1979a1133180cb8a49796cccdac070ba0f99f0077",
+          "equal": false
+        }
+      }
+    }
+  },
+  "support_source_counts": {
+    "replay.py": {
+      "physical": 54,
+      "nonblank": 54
+    },
+    "AuditModule.lean": {
+      "physical": 19,
+      "nonblank": 19
+    },
+    "exact-source.lean": {
+      "physical": 95,
+      "nonblank": 83
+    }
+  },
+  "snapshots": {
+    "AuditModule.lean": "7a6d92565dd9dce35fd65aeb1c2c7386d57c2c48854147534035d23a62e40541",
+    "README.md": "036ee2b3fcf9a7f4ded21d58247aaab0a5ef9f6f340f4480a025e58d25f29bf2",
+    "evidence.tar.gz": "1af604077abb8d5246bf6479b8bf19e35ee5db1d5d92cb8c82318e617144382b",
+    "exact-source.lean": "cae77cabcea0a7a6d1b1e81ebc98c8517ad57c2a5538e05ed367a48bf79a88c3",
+    "fresh-facets.json": "8cee2606540a3b7750f1fd8cfd204ec3dce9c39fc854c37232923e0ea1830083",
+    "replay.py": "46162ea6e94d5f11f41dacf718ebefe92ed5fb230ff2581cd70484becd08303d",
+    "source.json": "dfbb3e3315d81bd52f160a4847dfab68f9020bc017645554506474a47e67bf0b"
+  }
+}
