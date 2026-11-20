@@ -1,0 +1,49 @@
+Patchelf.Elf.Reader
+Patchelf.Elf.Tactic.SpliceSimprocAttr
+Patchelf.Elf.Writer
+Patchelf.Elf.Layout
+Patchelf.Elf.Splice
+Patchelf.Elf.Basic
+Patchelf.Elf.Serialize
+Patchelf.Elf.DynamicLemmas
+Patchelf.Elf.Decode
+Patchelf.Elf.ByteLevel
+Patchelf.Elf.SchemaDSL
+Patchelf.Elf.Schemas
+Patchelf.Elf.ParseHeader
+Patchelf.Elf.ElfFile
+Patchelf.Elf.RelocateSymbols
+Patchelf.Elf.SectionOps
+Patchelf.Elf.Parser
+Patchelf.Elf.Validate
+Patchelf.Elf.RelocateSymbolsProofs
+Patchelf.Elf.LayoutEngine
+Patchelf.Elf.GrowEOF
+Patchelf.Elf.ProgramTablePlacement
+Patchelf.Elf.Encoder
+Patchelf.Elf.Tactic.SpliceSimproc
+Patchelf.Elf.ByteRoundtrip
+'Patchelf.Elf.validatePoolsPrevious' depends on axioms: [propext, Quot.sound]
+{
+  "Patchelf.Elf.Validate": {
+    "modules": 13,
+    "lines": 5611
+  },
+  "Patchelf.Elf.LayoutEngine": {
+    "modules": 12,
+    "lines": 7346
+  },
+  "Patchelf.Elf.GrowEOF": {
+    "modules": 13,
+    "lines": 11322
+  },
+  "Patchelf.Elf.RelocateSymbolsProofs": {
+    "modules": 13,
+    "lines": 5964
+  },
+  "Patchelf.Elf.ByteRoundtrip": {
+    "modules": 24,
+    "lines": 16672
+  }
+}
+Fresh modules: 25

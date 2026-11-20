@@ -1,0 +1,53 @@
+{
+  "/usr/bin/true": {
+    "sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+    "callsPerRun": 200,
+    "okPerRun": 172,
+    "milliseconds": {
+      "old": [
+        1553.44,
+        1716.42,
+        2463.82
+      ],
+      "new": [
+        1740.7,
+        1818.13,
+        4789.4
+      ]
+    }
+  },
+  "/usr/bin/apt": {
+    "sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+    "callsPerRun": 200,
+    "okPerRun": 172,
+    "milliseconds": {
+      "old": [
+        2470.87,
+        4302.03,
+        1606.29
+      ],
+      "new": [
+        1625.84,
+        1782.8,
+        2485.47
+      ]
+    }
+  },
+  "/usr/bin/python3.12": {
+    "sha256": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960",
+    "callsPerRun": 8,
+    "okPerRun": 7,
+    "milliseconds": {
+      "old": [
+        421.37,
+        872.32,
+        399.64
+      ],
+      "new": [
+        288.28,
+        417.85,
+        349.11
+      ]
+    }
+  }
+}
