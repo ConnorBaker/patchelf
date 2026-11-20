@@ -1,0 +1,10 @@
+{
+  "phase_source": "0e9bcedaa86b5c73415a83bfb7fd80f727ffea43",
+  "tests": {
+    "cli": "2 fitting writes + 63 original cache writes; native 8456969 bytes equal",
+    "lib": "2 fitting writes + 55 original cache writes; native 11122225 bytes equal"
+  },
+  "inputs": "Original cache-bearing src and request only, native output opened once for the final byte comparison",
+  "native": "d08b074f, see native.json",
+  "source_index_alternative": "14450d430d62a8fd4061642ff7842a647c1f216c, all-input header equivalence and generated-C evidence distinct"
+}
