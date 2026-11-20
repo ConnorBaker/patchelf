@@ -23,8 +23,8 @@ structure DemandEntry where
   reads : List Span
 
 def auxiliaryValues (v : View) (bs : ByteArray) (layers : List LoadPages)
-    (pool : StringTable) (start n : Nat) : Except String (List Auxiliary × List Span) := do
-  let (_,as,rs) ← forIn [:n] (start,[],[]) fun i (va,as,rs) => do
+    (pool : StringTable) (va n : Nat) : Except String (List Auxiliary × List Span) := do
+  let (_,as,rs) ← forIn [:n] (va,[],[]) fun i (va,as,rs) => do
     need (va%4 == 0 && va+16 ≤ 256^v.format.word) "invalid mapped VERNEED auxiliary address"
     let raw ← v.runtimeBytes (some layers) bs va 16
     let (a,next) ← StoredNeeded.auxiliary v.format ⟨true,⟨0,4⟩,pool,pool⟩ raw (n-1-i == 0)
