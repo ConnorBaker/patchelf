@@ -1,0 +1,44 @@
+{
+  "verified_parent_sources": 387,
+  "selection_sha256": "bbeef0c68a5f470d591e6e1818e1d240f316d759799eba57021e4fcf897d9a6d",
+  "artifact_map_sha256": "1cc5186f519a9ca5f9fb25464905757325dc6e0df64f940aad278673d8e0c63b",
+  "fresh": {
+    "RunpathChoice": {
+      "source_sha256": "b98d8cee0f87b8c359301c0ae699f8c33e05ec3f02aa7ffd042296939150f6a9",
+      "artifact_sha256": "7764370c7b8ccfa8afb75f5d44c2c8945ab29e8317beef14d27a06d2dcd36673",
+      "direct": [
+        "PoolSlotEffect",
+        "SingleSourceNewText"
+      ],
+      "available": 387,
+      "actual_transitive": 157,
+      "owned": 62,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "binding_map_sha256": "755ef414aa645f6611d6a3dca3ef56447875e37cefd32fa9553ec23be27c75d5",
+      "audit_sha256": "114382901eb0f97fcab3464f77cafe053522da996c4f087267c12c46c836334e",
+      "compile_log_empty": true
+    },
+    "RunpathChoiceMain": {
+      "source_sha256": "0200439e6e2076509ad9c2592ffab8d36e0232797109048e73e20af5c0db076c",
+      "artifact_sha256": "208bc85739630d30bd253b3ea0019cf44ab1e0f6445c0be8344b891469c6a772",
+      "direct": [
+        "RunpathChoice"
+      ],
+      "available": 388,
+      "actual_transitive": 158,
+      "owned": 7,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "binding_map_sha256": "742a4c87214fd6b8d4533996adfdd30e8cd10beb876503fc4e90274f339ae752",
+      "audit_sha256": "df97d48543fb814916c1f6f6f64fd335ab8703155cf8f728df7517387c9d8cef",
+      "compile_log_empty": true
+    }
+  }
+}
