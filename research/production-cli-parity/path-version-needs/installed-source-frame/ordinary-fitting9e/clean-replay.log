@@ -1,0 +1,140 @@
+compile AuxiliaryFoldEq
+'Patchelf.Elf.MappedRequirements.CountedTraversal.auxiliaryValues_succ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+compile FreshPool
+'Patchelf.Research.FreshPath.append_new' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.FreshPath.append_old' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile PoolRecords
+'VersionSupport.PoolRecords.aux_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile ParentFold
+'VersionSupport.PoolRecords.parent_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile ParentTransport
+'VersionSupport.PoolRecords.chain_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile RolePool
+'VersionSupport.PoolRecords.role_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile RewriteRange
+compile StringReads
+compile SlotName
+'Patchelf.Research.FreshPath.rewrite_keeps_name_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile SlotVersion
+'VersionSupport.PoolRecords.Slot.role' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile SlotEmit
+'VersionSupport.PoolRecords.Slot.role_emit' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile RewriteFrame
+compile RewriteSpan
+compile RewriteEmit
+compile SlotMapped
+'VersionSupport.PoolRecords.mapped_demands_emit' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile Patchelf.Elf.ClassViewFrame
+compile SectionSupport
+'VersionSupport.sections_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile LinkedSlot
+'VersionSupport.Fitting.qrequirement' depends on axioms: [propext, Quot.sound]
+compile VirtualRecord
+'VersionSupport.virtual_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile RuntimeSupport
+'VersionSupport.chain_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile DemandSupport
+'VersionSupport.reopened' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile Certify
+'VersionSupport.qualify' depends on axioms: [propext, Quot.sound]
+compile NoteMemoryView
+'Patchelf.Elf.ClassView.DormantFrame.view_emit_footprint' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile ProjectedSpellingPool
+compile NameFrame
+'names_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'names_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile Patchelf.Elf.ClassDynamicReadback
+compile MappedElection
+'Patchelf.Elf.ClassView.MappedElection.selectors' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile ProgramBacking
+compile SonameProjection
+'Patchelf.Research.Soname.qualifyAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile SourceNameCells
+'Patchelf.Elf.ClassView.RuntimePathStop.sourceNames' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile MappedNameCells
+'Patchelf.Elf.ClassView.RuntimePathStop.mappedNames' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile Relocations
+compile AllocationBacking
+compile PathScalarRecords
+compile SelectedElection
+'Patchelf.Elf.ClassView.RuntimePathStop.electRows' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile SelectedWorld
+'Patchelf.Elf.ClassView.RuntimePathStop.inputWorld' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.RuntimePathStop.namePair' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile SelectedCollect
+compile RoleEvidence
+compile SectionsChanged
+'VersionSupport.Fitting.changedWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile PlanName
+'VersionSupport.PlanName.refs' depends on axioms: [propext, Quot.sound]
+'VersionSupport.PlanName.chosen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VersionSupport.PlanName.atIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VersionSupport.PlanName.plannedName' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile RoleOutcome
+compile FittingNames
+'VersionSupport.PlanName.fittingRole' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile NameWalkDefs
+compile RoleWalk
+'Patchelf.Elf.ClassView.RoleWalk.reads_of_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile SelectedSections
+'Patchelf.Elf.ClassView.RuntimePathStop.fixedPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.RuntimePathStop.qualifySectionsText' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile SelectedRole
+'Patchelf.Elf.ClassView.RuntimePathStop.rolePairText' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile HashFrame
+'HashFrame.sysv_frame' depends on axioms: [propext, Quot.sound]
+'HashFrame.gnu_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HashFrame.counts_congr' depends on axioms: [propext, Quot.sound]
+compile HashReplay
+compile HashSource
+'Patchelf.Elf.ClassView.RuntimePathStop.stableGNU' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.RuntimePathStop.stableSysV' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile CountSupports
+compile RolesLight
+compile CountsForRows
+'Patchelf.Elf.ClassView.RuntimePathStop.countsForRows' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile FitJoin
+'VersionSupport.Fitting.election' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile ImportFrame
+compile Dirty
+compile ImportResource
+compile DefinitionFrame
+compile MixedImports
+'VersionSupport.mixed_imports_reopened' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VersionSupport.source_imports' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile ObjectSupport
+compile ObjectPayloadSupport
+'VersionSupport.objectPayload_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VersionSupport.objectValues_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile ObjectJoin
+compile ImportJoin
+'VersionSupport.importsTransport' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile WholeVersion
+'VersionSupport.Fitting.versionAtRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile ObjectPayloadCertify
+'VersionSupport.payloadFrameSource' depends on axioms: [propext, Quot.sound]
+'VersionSupport.payloadResource' depends on axioms: [propext, Quot.sound]
+compile ObjectResource
+compile CountedProof
+'Patchelf.Elf.ClassView.MappedPathSet.checked_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.MappedPathSet.identity_useful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.MappedPathSet.chooseSet_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.MappedPathSet.raw_identity_useful' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile VersionEffects
+'VersionSupport.versionReads_of_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile TypedSlot
+compile TypedRows
+compile TypedFrame
+compile LayoutSlot
+compile TypedCommand
+compile Enroll
+compile OriginalInputs
+compile Factor
+compile Bridge
+compile PhysicalSlot
+compile FitCheck
+'VersionSupport.Fitting.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+compile FitPublic
+'VersionSupport.Fitting.ordinaryPlace' depends on axioms: [propext, Classical.choice, Quot.sound]
