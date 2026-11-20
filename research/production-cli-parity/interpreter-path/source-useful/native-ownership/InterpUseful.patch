@@ -1,0 +1,44 @@
+--- InterpUseful.lean
++++ InterpUseful.lean
+@@ -19,6 +19,7 @@
+   safe : (!v.ehdr.overlaps s.file && !v.pht.overlaps s.file && !v.sht.overlaps s.file &&
+       v.exclusive s.file (some s) (some p)) = true
+   license : Licensed src (words s.file path) (names.file :: DormantFrame.footprint src v.format)
++  programLicense : Licensed src (words s.file path) ((v.segments.toList.filter (fun q => q.kind == 6 && q.file != v.pht)).map Segment.file)
+   length : 2 ≤ s.file.len ∧ s.file.len ≤ 4096
+   terminal : (payload s.file path)[s.file.len - 1]? = some 0
+   visible : (StringTable.mk (payload s.file path)).lookup 0 = some (InterpSection.visible path)
+@@ -28,6 +29,7 @@
+ 
+ private theorem bind_ok (x : α) (k : α → Except String β) : (Except.ok x >>= k) = k x := rfl
+ private theorem ok_pure (x : α) : (pure x : Except String α) = .ok x := rfl
++set_option linter.unusedSimpArgs false in
+ theorem useful (h : Source src path v s names p) :
+     ∃ out, v.setInterpreter src path = .ok out ∧ view out = .ok v ∧
+       (view out >>= (·.kernelInterpreter out)) = .ok (InterpSection.visible path) ∧
+@@ -67,13 +69,24 @@
+     simp [oneCopy,Nat.min_eq_left (show text.size ≤ src.size-s.file.pos by omega)]
+   have wrote : (path ++ ByteArray.mk (Array.replicate (s.file.len-path.size) 0)).copySlice 0 src s.file.pos
+       (path ++ ByteArray.mk (Array.replicate (s.file.len-path.size) 0)).size = out := output
++  have faithful : v.segments.all (fun q => q.kind != 6 || q.file == v.pht ||
++      q.file.bytes src == q.file.bytes out) = true := by
++    apply Array.all_eq_true'.mpr
++    intro q mem
++    cases k : (q.kind == 6) <;> cases c : (q.file == v.pht)
++    all_goals try simp [bne,k,c]
++    have member : q.file ∈ (v.segments.toList.filter (fun q => q.kind == 6 && q.file != v.pht)).map Segment.file := by
++      exact List.mem_map.mpr ⟨q, List.mem_filter.mpr ⟨by simpa using mem, by simp [bne,k,c]⟩, rfl⟩
++    have eq : q.file.bytes src = q.file.bytes out := (emit_read h.programLicense member).symm
++    rw [eq]
++    cases q.file.bytes out with | mk a => exact beq_self_eq_true a
+   have self : (InterpSection.visible path == InterpSection.visible path) = true := by
+     cases InterpSection.visible path with | mk a => exact beq_self_eq_true a
+   refine ⟨out,?_,viewed,?_,?_⟩
+   · delta View.setInterpreter
+     rw [h.named,h.unique]
+     simp (config := { iota := false }) only [↓singletonCase,↓bind_ok,ok_pure, h.changed,Bool.false_and,
+-      Bool.false_eq_true,if_false,if_true,h.storage,h.safe,wrote,viewed,sect,kernel,self,Bool.true_and]
++      Bool.false_eq_true,if_false,if_true,h.storage,h.safe,wrote,faithful,viewed,sect,kernel,self,Bool.true_and]
+   · simp [viewed,kernel,Bind.bind,Except.bind]
+   · simp [viewed,sect,Bind.bind,Except.bind]
+ 

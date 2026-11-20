@@ -1,5 +1,7 @@
 # Ordinary foreign SONAME packaging
 
+Historical 756 evidence, held after a raw-operand defect. The [corrected cce and joined source controls](successors/README.md) supersede its candidacy; original receipts remain intact.
+
 Candidate `756c02e7a3f731677b7adf4a710ee98da733fc23`, on source-bound parent
 `136f2c8e`, changes the real ELF32 ARMhf and big-endian ELF64 s390x SONAME
 through the shared class-selected interpretation and allocator. Its Lean tree is

@@ -1,0 +1,8 @@
+--- NeededRoleChange.lean
++++ NeededRoleChange.lean
+@@ -90 +90 @@
+-    simp only [View.stringRoles,l.before,hl,sel,List.mapM_cons,List.mapM_nil,m.oldRead,o.oldRead,
++    simp only [View.stringRoles,View.mappedRefs,l.before,hl,sel,List.mapM_cons,List.mapM_nil,m.oldRead,o.oldRead,
+@@ -92 +92 @@
+-    simp only [View.stringRoles,l.after,result.2.1,hl,result.2.2,sel,List.mapM_cons,List.mapM_nil,m.read,o.read,
++    simp only [View.stringRoles,View.mappedRefs,l.after,result.2.1,hl,result.2.2,sel,List.mapM_cons,List.mapM_nil,m.read,o.read,

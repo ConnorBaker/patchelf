@@ -1,0 +1,342 @@
+{
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "product": "41e772d7032ab17a9ea5848acd1f99a145dd55f7",
+  "native": "271bb4c604b8a56657854eaf95a55240ff824a89463b437f6b7fef9b1df40071",
+  "research": {
+    "Certify": {
+      "source": "e85c8db771ef5cfa1cbcd1fb20d930df668f73b883b83ef5e7247893ee5d86c8",
+      "requires": [
+        "Join"
+      ],
+      "artifact": "020fcaf6c02e2aa366746a4c2cd331c36da5c00383924a40e011d2bcf9ac7184",
+      "transitive": {
+        "Join": "fdbf20f7b58c3bd921e0d466f6e52e8385e1ba725f6266c58056ff173c9423e1",
+        "MipsGates": "86021f068d5357c833bc47c656bad10e94f3337a1b8e23ec4d6ee257ea77cc02",
+        "MipsGeometry": "870599bfd65450773b5f2767dcb1483e5079e3d19497307e20559775162ce683",
+        "MipsLinked": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+        "MipsNominal": "2f57b45144cf4c77adcf714a9bab317dbbed33ec28f79bae94d4f2f96e6257c4",
+        "MipsNormal": "906f72ad2ec2e171ffa6f7372864d80c66f75833ff2aa507691d39569ec466a3",
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "MipsPublication": "45e1c5f7551d27f1801e09b9281ed9568ec7d780548d862bbfd309698489c830",
+        "MipsRoleAction": "532755a483ef6f92486ab8ce4c450bb93ab0109f0957c6e37194e54c38210ad5",
+        "MipsRowField": "632abbd120b24d05b346b52f6d7b2734a1da501c352d6ef8a5243c6230853d46",
+        "MipsRowPrefix": "2aa170329a16a0abba43053dde0e68e1a4bb3572c870e27fcb17eee0f6cca7c4",
+        "MipsRowScan": "ae80a08c1208d6b3efa5eca88635b3c7b52b9aa1115457276326d517a2eff63b",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff",
+        "PrimaryIdentity": "d8b9efcf7b527450fd2b5bab50d636f2a261402755309f4c88077d9a43fba5f2",
+        "Relocations": "641c8adb508dc80abb0f71c5a502943f5a7cef6f28aae1c56b4e1c67203eb513",
+        "Role": "f9efcc980e14db2a773d519d69e3a0f499cc981938a59b19d54a2e3f4f057031",
+        "SourceRoleCapture": "e6a992af3625b00aca9cfc5894fdf33a32992e0a704046bafc1a6a099ab27624"
+      }
+    },
+    "Join": {
+      "source": "449a644ee15c28c3bb59362c55bfc0e7c165ce72e2d8a35a667a5cfd547d138b",
+      "requires": [
+        "MipsGates",
+        "MipsNormal",
+        "PrimaryIdentity",
+        "SourceRoleCapture"
+      ],
+      "artifact": "fdbf20f7b58c3bd921e0d466f6e52e8385e1ba725f6266c58056ff173c9423e1",
+      "transitive": {
+        "MipsGates": "86021f068d5357c833bc47c656bad10e94f3337a1b8e23ec4d6ee257ea77cc02",
+        "MipsGeometry": "870599bfd65450773b5f2767dcb1483e5079e3d19497307e20559775162ce683",
+        "MipsLinked": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+        "MipsNominal": "2f57b45144cf4c77adcf714a9bab317dbbed33ec28f79bae94d4f2f96e6257c4",
+        "MipsNormal": "906f72ad2ec2e171ffa6f7372864d80c66f75833ff2aa507691d39569ec466a3",
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "MipsPublication": "45e1c5f7551d27f1801e09b9281ed9568ec7d780548d862bbfd309698489c830",
+        "MipsRoleAction": "532755a483ef6f92486ab8ce4c450bb93ab0109f0957c6e37194e54c38210ad5",
+        "MipsRowField": "632abbd120b24d05b346b52f6d7b2734a1da501c352d6ef8a5243c6230853d46",
+        "MipsRowPrefix": "2aa170329a16a0abba43053dde0e68e1a4bb3572c870e27fcb17eee0f6cca7c4",
+        "MipsRowScan": "ae80a08c1208d6b3efa5eca88635b3c7b52b9aa1115457276326d517a2eff63b",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff",
+        "PrimaryIdentity": "d8b9efcf7b527450fd2b5bab50d636f2a261402755309f4c88077d9a43fba5f2",
+        "Relocations": "641c8adb508dc80abb0f71c5a502943f5a7cef6f28aae1c56b4e1c67203eb513",
+        "Role": "f9efcc980e14db2a773d519d69e3a0f499cc981938a59b19d54a2e3f4f057031",
+        "SourceRoleCapture": "e6a992af3625b00aca9cfc5894fdf33a32992e0a704046bafc1a6a099ab27624"
+      }
+    },
+    "MipsGates": {
+      "source": "8eda875469a79416e92488cac9ae8c78e1bab85ac30ea324d488919afea6128a",
+      "requires": [
+        "MipsNominal",
+        "MipsPublication"
+      ],
+      "artifact": "86021f068d5357c833bc47c656bad10e94f3337a1b8e23ec4d6ee257ea77cc02",
+      "transitive": {
+        "MipsLinked": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+        "MipsNominal": "2f57b45144cf4c77adcf714a9bab317dbbed33ec28f79bae94d4f2f96e6257c4",
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "MipsPublication": "45e1c5f7551d27f1801e09b9281ed9568ec7d780548d862bbfd309698489c830",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff",
+        "Relocations": "641c8adb508dc80abb0f71c5a502943f5a7cef6f28aae1c56b4e1c67203eb513"
+      }
+    },
+    "MipsNominal": {
+      "source": "43079eb9668e9cccaaf008a803f96bfccee6ae8af114f32a7691eb2d6286a48b",
+      "requires": [
+        "MipsLinked",
+        "Relocations"
+      ],
+      "artifact": "2f57b45144cf4c77adcf714a9bab317dbbed33ec28f79bae94d4f2f96e6257c4",
+      "transitive": {
+        "MipsLinked": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff",
+        "Relocations": "641c8adb508dc80abb0f71c5a502943f5a7cef6f28aae1c56b4e1c67203eb513"
+      }
+    },
+    "MipsLinked": {
+      "source": "0e0f5840dcfe3e8ee5867a85badfe305d78d19dbafce014d009e8ad3560161d3",
+      "requires": [
+        "MipsPrelude"
+      ],
+      "artifact": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+      "transitive": {
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff"
+      }
+    },
+    "MipsPrelude": {
+      "source": "8e7408ec3200bf4e680d17444598c189f1877757ebd6010f8b6d274deea97dfd",
+      "requires": [
+        "NoteMemoryView"
+      ],
+      "artifact": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+      "transitive": {
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff"
+      }
+    },
+    "NoteMemoryView": {
+      "source": "2f8bf4163b3a64d1f1c757e5386f54ca13926d7d48647e2a9aa67ab6548c6068",
+      "requires": [],
+      "artifact": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff",
+      "transitive": {}
+    },
+    "Relocations": {
+      "source": "879003d28ca67bc9f2af758bca4355b7761f787a7a79dd3db04f921eccbcedb7",
+      "requires": [],
+      "artifact": "641c8adb508dc80abb0f71c5a502943f5a7cef6f28aae1c56b4e1c67203eb513",
+      "transitive": {}
+    },
+    "MipsPublication": {
+      "source": "afeefe879fe6b7d66f5d57312c80f1ef1bef3f7cb6088c0f9988c4a219faa88e",
+      "requires": [],
+      "artifact": "45e1c5f7551d27f1801e09b9281ed9568ec7d780548d862bbfd309698489c830",
+      "transitive": {}
+    },
+    "MipsNormal": {
+      "source": "b8424561adbc918de50c90554834bd6523903f6a232a56ad104f6228a0adbf28",
+      "requires": [
+        "MipsPublication"
+      ],
+      "artifact": "906f72ad2ec2e171ffa6f7372864d80c66f75833ff2aa507691d39569ec466a3",
+      "transitive": {
+        "MipsPublication": "45e1c5f7551d27f1801e09b9281ed9568ec7d780548d862bbfd309698489c830"
+      }
+    },
+    "PrimaryIdentity": {
+      "source": "cce1d32fc0cffc02f83f72ff49330ac1e192110eb3fbd6bcc462176ccff68096",
+      "requires": [],
+      "artifact": "d8b9efcf7b527450fd2b5bab50d636f2a261402755309f4c88077d9a43fba5f2",
+      "transitive": {}
+    },
+    "SourceRoleCapture": {
+      "source": "06ceaf506b89750d8f341b9879e97b65f18185392db4a5525c9957a2fe7500c6",
+      "requires": [
+        "Role"
+      ],
+      "artifact": "e6a992af3625b00aca9cfc5894fdf33a32992e0a704046bafc1a6a099ab27624",
+      "transitive": {
+        "MipsGeometry": "870599bfd65450773b5f2767dcb1483e5079e3d19497307e20559775162ce683",
+        "MipsLinked": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "MipsRoleAction": "532755a483ef6f92486ab8ce4c450bb93ab0109f0957c6e37194e54c38210ad5",
+        "MipsRowField": "632abbd120b24d05b346b52f6d7b2734a1da501c352d6ef8a5243c6230853d46",
+        "MipsRowPrefix": "2aa170329a16a0abba43053dde0e68e1a4bb3572c870e27fcb17eee0f6cca7c4",
+        "MipsRowScan": "ae80a08c1208d6b3efa5eca88635b3c7b52b9aa1115457276326d517a2eff63b",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff",
+        "Role": "f9efcc980e14db2a773d519d69e3a0f499cc981938a59b19d54a2e3f4f057031"
+      }
+    },
+    "Role": {
+      "source": "6161b6de65957defeb04ab5954218e81795a6acb7ca9c0caffcaff084339c80f",
+      "requires": [
+        "MipsRoleAction",
+        "MipsRowPrefix"
+      ],
+      "artifact": "f9efcc980e14db2a773d519d69e3a0f499cc981938a59b19d54a2e3f4f057031",
+      "transitive": {
+        "MipsGeometry": "870599bfd65450773b5f2767dcb1483e5079e3d19497307e20559775162ce683",
+        "MipsLinked": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "MipsRoleAction": "532755a483ef6f92486ab8ce4c450bb93ab0109f0957c6e37194e54c38210ad5",
+        "MipsRowField": "632abbd120b24d05b346b52f6d7b2734a1da501c352d6ef8a5243c6230853d46",
+        "MipsRowPrefix": "2aa170329a16a0abba43053dde0e68e1a4bb3572c870e27fcb17eee0f6cca7c4",
+        "MipsRowScan": "ae80a08c1208d6b3efa5eca88635b3c7b52b9aa1115457276326d517a2eff63b",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff"
+      }
+    },
+    "MipsRoleAction": {
+      "source": "c748edeb01f080f937fde7e6c644dea6e1d349afd17ca06e01145428470f0d7c",
+      "requires": [
+        "MipsGeometry"
+      ],
+      "artifact": "532755a483ef6f92486ab8ce4c450bb93ab0109f0957c6e37194e54c38210ad5",
+      "transitive": {
+        "MipsGeometry": "870599bfd65450773b5f2767dcb1483e5079e3d19497307e20559775162ce683",
+        "MipsLinked": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff"
+      }
+    },
+    "MipsGeometry": {
+      "source": "b451701d25e10cb9853ed2527ae55606a163129dfed4ec4760ae9ce9f70bb44e",
+      "requires": [
+        "MipsLinked"
+      ],
+      "artifact": "870599bfd65450773b5f2767dcb1483e5079e3d19497307e20559775162ce683",
+      "transitive": {
+        "MipsLinked": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff"
+      }
+    },
+    "MipsRowPrefix": {
+      "source": "634b7becfd03396358ac4fd450d37bd3dcd8a855d9892337dabe58a051d18213",
+      "requires": [
+        "MipsRowField",
+        "MipsRowScan"
+      ],
+      "artifact": "2aa170329a16a0abba43053dde0e68e1a4bb3572c870e27fcb17eee0f6cca7c4",
+      "transitive": {
+        "MipsRowField": "632abbd120b24d05b346b52f6d7b2734a1da501c352d6ef8a5243c6230853d46",
+        "MipsRowScan": "ae80a08c1208d6b3efa5eca88635b3c7b52b9aa1115457276326d517a2eff63b"
+      }
+    },
+    "MipsRowField": {
+      "source": "5a56343cebe44ebc9f21cb40d341eb4b148ffd14ae44fbd7fac745203995f641",
+      "requires": [],
+      "artifact": "632abbd120b24d05b346b52f6d7b2734a1da501c352d6ef8a5243c6230853d46",
+      "transitive": {}
+    },
+    "MipsRowScan": {
+      "source": "8e0e7ccd5692c631e97cfc7aeba9a3c2e87dd5758febb1e8a6486bad632075c4",
+      "requires": [],
+      "artifact": "ae80a08c1208d6b3efa5eca88635b3c7b52b9aa1115457276326d517a2eff63b",
+      "transitive": {}
+    }
+  },
+  "owned": {
+    "Certify": 40,
+    "Join": 44,
+    "Role": 48,
+    "MipsRowPrefix": 48,
+    "MipsRowField": 19,
+    "MipsRowScan": 14,
+    "NoteMemoryView": 50,
+    "MipsPrelude": 14,
+    "MipsLinked": 17,
+    "MipsGeometry": 31,
+    "MipsRoleAction": 47,
+    "SourceRoleCapture": 42,
+    "PrimaryIdentity": 31,
+    "MipsNormal": 74,
+    "MipsGates": 46,
+    "MipsNominal": 6,
+    "MipsPublication": 60,
+    "Relocations": 78
+  },
+  "ownedCount": 709,
+  "transitiveResearchBindings": 73,
+  "productBinding": {
+    "modules": 102,
+    "setupArtifactBindings": 5364,
+    "sha256": "2d5490321193fad92c260b482615c432a8a8a2353809f6a04b73911e8dbc1697"
+  },
+  "kernel": [
+    "replaying Join",
+    "replaying Certify"
+  ],
+  "sourceCacheControls": [
+    "also-suffix.in: 58 words, 5 cache windows, byte 69407 conflict: changed cache support",
+    "required.in: 57 words, 5 cache windows, byte 69407 conflict: changed cache support"
+  ],
+  "controls": {
+    "also-suffix": {
+      "native_status": 0,
+      "cert_status": 0,
+      "native_message": "",
+      "cert_message": "",
+      "source": "37ee5b470ee375f3f569fa9bac50a9a5de7fb86ac5afd6f7be6eca37dea39f24",
+      "historical_layout": {
+        "sha256": "e1fe1f82955ca6740ff18c3586d28e079ab5c0a609848b5440b829750c007f27",
+        "byte_changes": [
+          196828
+        ]
+      },
+      "native_dest": "fa6cb4d2ba26e14c41bba883ba2b29c4102e001b8e75003d5eed47154de7a144",
+      "cert_dest": "fa6cb4d2ba26e14c41bba883ba2b29c4102e001b8e75003d5eed47154de7a144"
+    },
+    "required": {
+      "native_status": 0,
+      "cert_status": 0,
+      "native_message": "",
+      "cert_message": "",
+      "source": "f446e33d804171761ff087788c5df5a61d58ec4d10b0359f65c487b1a5d68daf",
+      "historical_layout": {
+        "sha256": "f0cd9a8c3aa57adab6e2f2b498fa7870c7a1fc2d73ff1583509d30d916a6c8a1",
+        "byte_changes": [
+          196820,
+          196821,
+          196822
+        ]
+      },
+      "native_dest": "d7aa0f0dff75da8b378d6191299def2ab91f8bd10ce0b27b39fe37eb09e88081",
+      "cert_dest": "d7aa0f0dff75da8b378d6191299def2ab91f8bd10ce0b27b39fe37eb09e88081"
+    },
+    "reopened": {
+      "native_status": 0,
+      "cert_status": 1,
+      "native_message": "",
+      "cert_message": "Probe.lean:2:0: error: no mapped-only removal required",
+      "source": "fa6cb4d2ba26e14c41bba883ba2b29c4102e001b8e75003d5eed47154de7a144",
+      "native_dest": "fa6cb4d2ba26e14c41bba883ba2b29c4102e001b8e75003d5eed47154de7a144",
+      "cert_dest": "238e89cd262105bf4dfea8717c77e2dec8325f4c56e066b1d764fdfe44db988e"
+    },
+    "plain": {
+      "native_status": 0,
+      "cert_status": 1,
+      "native_message": "",
+      "cert_message": "Probe.lean:2:0: error: no mapped-only removal required",
+      "source": "8091c8a78bc8fc9f5a7897af12091d971ee30f6292eb89ce6c1d3e97db8c87f7",
+      "native_dest": "8091c8a78bc8fc9f5a7897af12091d971ee30f6292eb89ce6c1d3e97db8c87f7",
+      "cert_dest": "238e89cd262105bf4dfea8717c77e2dec8325f4c56e066b1d764fdfe44db988e"
+    },
+    "malformed": {
+      "native_status": 1,
+      "cert_status": 1,
+      "native_message": "patchelf: parse failed: Patchelf.Elf.ParseError.tooShort 64 4",
+      "cert_message": "Probe.lean:2:0: error: invalid ELF identification",
+      "source": "3bdbb4fe8397cd2b842430b39ccff01a8663c751945ef5e9a09e267fb8b1d359",
+      "native_dest": "238e89cd262105bf4dfea8717c77e2dec8325f4c56e066b1d764fdfe44db988e",
+      "cert_dest": "238e89cd262105bf4dfea8717c77e2dec8325f4c56e066b1d764fdfe44db988e"
+    },
+    "writefailure": {
+      "native_status": 1,
+      "cert_status": 1,
+      "native_message": "patchelf: inappropriate type (error code: 21, is a directory)\n  file: OUT",
+      "cert_message": "Probe.lean:2:0: error: inappropriate type (error code: 21, is a directory)\n  file: CERT",
+      "source": "37ee5b470ee375f3f569fa9bac50a9a5de7fb86ac5afd6f7be6eca37dea39f24"
+    },
+    "missing": {
+      "native_status": 1,
+      "cert_status": 1,
+      "native_message": "patchelf: no such file or directory (error code: 4294967294)\n  file: INPUT",
+      "cert_message": "Probe.lean:2:0: error: no such file or directory (error code: 4294967294)\n  file: INPUT",
+      "native_dest": "238e89cd262105bf4dfea8717c77e2dec8325f4c56e066b1d764fdfe44db988e",
+      "cert_dest": "238e89cd262105bf4dfea8717c77e2dec8325f4c56e066b1d764fdfe44db988e"
+    }
+  }
+}

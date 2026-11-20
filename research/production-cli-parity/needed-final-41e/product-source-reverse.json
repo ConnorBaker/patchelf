@@ -1,0 +1,29 @@
+{
+  "product": "41e772d7032ab17a9ea5848acd1f99a145dd55f7",
+  "established_parent": "5dfb78bf446ad9af39fbd4bf287079a4358551de",
+  "modules": 102,
+  "changed_source_seeds": [
+    "Patchelf.CLI.Flags",
+    "Patchelf.Elf.ClassNeeded",
+    "Patchelf.Elf.MipsRuntime"
+  ],
+  "required_source_reverse": [
+    "Patchelf.CLI.Flags",
+    "Patchelf.Elf.ClassNeeded",
+    "Patchelf.Elf.MipsRuntime",
+    "Patchelf.Elf.StoredRunpathRemoval",
+    "Patchelf.Elf.StoredRunpathStop",
+    "Patchelf.Main"
+  ],
+  "actual_monotone_build_order": [
+    "Patchelf.Elf.ClassNeeded",
+    "Patchelf.Elf.MipsRuntime",
+    "Patchelf.Elf.StoredRunpathRemoval",
+    "Patchelf.Elf.StoredRunpathStop",
+    "Patchelf.CLI.Flags",
+    "Patchelf.Main"
+  ],
+  "source_and_build_order_mismatches": 0,
+  "provenance": "product import contexts reconstructed from immutable5df parent, one monotone isolated Lake reverse build and final102-module/5364-facet independent check; not new pre-call digest captures",
+  "build_log_sha256": "7815592f450c79d101ae163476d83f4fe57fcd82af1df493f31fc07bd98f27f3"
+}

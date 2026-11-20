@@ -20,8 +20,8 @@ namespace Patchelf.Elf
 open Patchelf.Elf.Layout (PhType ByteSize)
 
 /-- Overwrite `.interp` and update every PT_INTERP phdr's filesz/memsz. -/
-def setInterpreter (e : ValidElfFile) (newPath : String) : ValidElfFile :=
-  let newInterp := InterpSection.ofString newPath
+def setInterpreterBytes (e : ValidElfFile) (path : ByteArray) : ValidElfFile :=
+  let newInterp : InterpSection := ⟨path⟩
   let newFilesz : ByteSize := ⟨newInterp.toBytes.size⟩
   { e with
       interp := some newInterp
@@ -29,6 +29,9 @@ def setInterpreter (e : ValidElfFile) (newPath : String) : ValidElfFile :=
         if ph.type = PhType.PT_INTERP then
           { ph with filesz := newFilesz, memsz := newFilesz }
         else ph }
+
+abbrev setInterpreter (e : ValidElfFile) (newPath : String) :=
+  setInterpreterBytes e newPath.toUTF8
 
 /-! ## Observables -/
 
@@ -57,7 +60,6 @@ theorem setInterpreter_pt_interp_filesz
          ((e.phdrs.map _)[i]'_)).val = _
   rw [Array.getElem_map]
   simp only [hType, if_true]
-  unfold InterpSection.ofString
   show (Patchelf.Elf.Layout.ByteSize.val
          (⟨((⟨path.toUTF8⟩ : InterpSection).toBytes.size)⟩ :
            Patchelf.Elf.Layout.ByteSize)) = _

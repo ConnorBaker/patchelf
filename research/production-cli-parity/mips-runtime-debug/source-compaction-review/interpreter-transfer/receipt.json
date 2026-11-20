@@ -1,0 +1,532 @@
+{
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "product": "4632802d23449d8d78ab61face66d1e077da5ae4",
+  "native": "98c2d0f659673e6ff2ea27cebec81a0c01bbe8447a93db51bee85a1c4e0b3fef",
+  "research": {
+    "Certify": {
+      "source": "e85c8db771ef5cfa1cbcd1fb20d930df668f73b883b83ef5e7247893ee5d86c8",
+      "requires": [
+        "Join"
+      ],
+      "artifact": "020fcaf6c02e2aa366746a4c2cd331c36da5c00383924a40e011d2bcf9ac7184",
+      "transitive": {
+        "Join": "fdbf20f7b58c3bd921e0d466f6e52e8385e1ba725f6266c58056ff173c9423e1",
+        "MipsGates": "86021f068d5357c833bc47c656bad10e94f3337a1b8e23ec4d6ee257ea77cc02",
+        "MipsGeometry": "870599bfd65450773b5f2767dcb1483e5079e3d19497307e20559775162ce683",
+        "MipsLinked": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+        "MipsNominal": "2f57b45144cf4c77adcf714a9bab317dbbed33ec28f79bae94d4f2f96e6257c4",
+        "MipsNormal": "906f72ad2ec2e171ffa6f7372864d80c66f75833ff2aa507691d39569ec466a3",
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "MipsPublication": "45e1c5f7551d27f1801e09b9281ed9568ec7d780548d862bbfd309698489c830",
+        "MipsRoleAction": "532755a483ef6f92486ab8ce4c450bb93ab0109f0957c6e37194e54c38210ad5",
+        "MipsRowField": "632abbd120b24d05b346b52f6d7b2734a1da501c352d6ef8a5243c6230853d46",
+        "MipsRowPrefix": "2aa170329a16a0abba43053dde0e68e1a4bb3572c870e27fcb17eee0f6cca7c4",
+        "MipsRowScan": "ae80a08c1208d6b3efa5eca88635b3c7b52b9aa1115457276326d517a2eff63b",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff",
+        "PrimaryIdentity": "d8b9efcf7b527450fd2b5bab50d636f2a261402755309f4c88077d9a43fba5f2",
+        "Relocations": "641c8adb508dc80abb0f71c5a502943f5a7cef6f28aae1c56b4e1c67203eb513",
+        "Role": "f9efcc980e14db2a773d519d69e3a0f499cc981938a59b19d54a2e3f4f057031",
+        "SourceRoleCapture": "e6a992af3625b00aca9cfc5894fdf33a32992e0a704046bafc1a6a099ab27624"
+      }
+    },
+    "Join": {
+      "source": "449a644ee15c28c3bb59362c55bfc0e7c165ce72e2d8a35a667a5cfd547d138b",
+      "requires": [
+        "MipsGates",
+        "MipsNormal",
+        "PrimaryIdentity",
+        "SourceRoleCapture"
+      ],
+      "artifact": "fdbf20f7b58c3bd921e0d466f6e52e8385e1ba725f6266c58056ff173c9423e1",
+      "transitive": {
+        "MipsGates": "86021f068d5357c833bc47c656bad10e94f3337a1b8e23ec4d6ee257ea77cc02",
+        "MipsGeometry": "870599bfd65450773b5f2767dcb1483e5079e3d19497307e20559775162ce683",
+        "MipsLinked": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+        "MipsNominal": "2f57b45144cf4c77adcf714a9bab317dbbed33ec28f79bae94d4f2f96e6257c4",
+        "MipsNormal": "906f72ad2ec2e171ffa6f7372864d80c66f75833ff2aa507691d39569ec466a3",
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "MipsPublication": "45e1c5f7551d27f1801e09b9281ed9568ec7d780548d862bbfd309698489c830",
+        "MipsRoleAction": "532755a483ef6f92486ab8ce4c450bb93ab0109f0957c6e37194e54c38210ad5",
+        "MipsRowField": "632abbd120b24d05b346b52f6d7b2734a1da501c352d6ef8a5243c6230853d46",
+        "MipsRowPrefix": "2aa170329a16a0abba43053dde0e68e1a4bb3572c870e27fcb17eee0f6cca7c4",
+        "MipsRowScan": "ae80a08c1208d6b3efa5eca88635b3c7b52b9aa1115457276326d517a2eff63b",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff",
+        "PrimaryIdentity": "d8b9efcf7b527450fd2b5bab50d636f2a261402755309f4c88077d9a43fba5f2",
+        "Relocations": "641c8adb508dc80abb0f71c5a502943f5a7cef6f28aae1c56b4e1c67203eb513",
+        "Role": "f9efcc980e14db2a773d519d69e3a0f499cc981938a59b19d54a2e3f4f057031",
+        "SourceRoleCapture": "e6a992af3625b00aca9cfc5894fdf33a32992e0a704046bafc1a6a099ab27624"
+      }
+    },
+    "MipsGates": {
+      "source": "8eda875469a79416e92488cac9ae8c78e1bab85ac30ea324d488919afea6128a",
+      "requires": [
+        "MipsNominal",
+        "MipsPublication"
+      ],
+      "artifact": "86021f068d5357c833bc47c656bad10e94f3337a1b8e23ec4d6ee257ea77cc02",
+      "transitive": {
+        "MipsLinked": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+        "MipsNominal": "2f57b45144cf4c77adcf714a9bab317dbbed33ec28f79bae94d4f2f96e6257c4",
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "MipsPublication": "45e1c5f7551d27f1801e09b9281ed9568ec7d780548d862bbfd309698489c830",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff",
+        "Relocations": "641c8adb508dc80abb0f71c5a502943f5a7cef6f28aae1c56b4e1c67203eb513"
+      }
+    },
+    "MipsNominal": {
+      "source": "43079eb9668e9cccaaf008a803f96bfccee6ae8af114f32a7691eb2d6286a48b",
+      "requires": [
+        "MipsLinked",
+        "Relocations"
+      ],
+      "artifact": "2f57b45144cf4c77adcf714a9bab317dbbed33ec28f79bae94d4f2f96e6257c4",
+      "transitive": {
+        "MipsLinked": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff",
+        "Relocations": "641c8adb508dc80abb0f71c5a502943f5a7cef6f28aae1c56b4e1c67203eb513"
+      }
+    },
+    "MipsLinked": {
+      "source": "0e0f5840dcfe3e8ee5867a85badfe305d78d19dbafce014d009e8ad3560161d3",
+      "requires": [
+        "MipsPrelude"
+      ],
+      "artifact": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+      "transitive": {
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff"
+      }
+    },
+    "MipsPrelude": {
+      "source": "8e7408ec3200bf4e680d17444598c189f1877757ebd6010f8b6d274deea97dfd",
+      "requires": [
+        "NoteMemoryView"
+      ],
+      "artifact": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+      "transitive": {
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff"
+      }
+    },
+    "NoteMemoryView": {
+      "source": "2f8bf4163b3a64d1f1c757e5386f54ca13926d7d48647e2a9aa67ab6548c6068",
+      "requires": [],
+      "artifact": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff",
+      "transitive": {}
+    },
+    "Relocations": {
+      "source": "879003d28ca67bc9f2af758bca4355b7761f787a7a79dd3db04f921eccbcedb7",
+      "requires": [],
+      "artifact": "641c8adb508dc80abb0f71c5a502943f5a7cef6f28aae1c56b4e1c67203eb513",
+      "transitive": {}
+    },
+    "MipsPublication": {
+      "source": "afeefe879fe6b7d66f5d57312c80f1ef1bef3f7cb6088c0f9988c4a219faa88e",
+      "requires": [],
+      "artifact": "45e1c5f7551d27f1801e09b9281ed9568ec7d780548d862bbfd309698489c830",
+      "transitive": {}
+    },
+    "MipsNormal": {
+      "source": "b8424561adbc918de50c90554834bd6523903f6a232a56ad104f6228a0adbf28",
+      "requires": [
+        "MipsPublication"
+      ],
+      "artifact": "906f72ad2ec2e171ffa6f7372864d80c66f75833ff2aa507691d39569ec466a3",
+      "transitive": {
+        "MipsPublication": "45e1c5f7551d27f1801e09b9281ed9568ec7d780548d862bbfd309698489c830"
+      }
+    },
+    "PrimaryIdentity": {
+      "source": "cce1d32fc0cffc02f83f72ff49330ac1e192110eb3fbd6bcc462176ccff68096",
+      "requires": [],
+      "artifact": "d8b9efcf7b527450fd2b5bab50d636f2a261402755309f4c88077d9a43fba5f2",
+      "transitive": {}
+    },
+    "SourceRoleCapture": {
+      "source": "06ceaf506b89750d8f341b9879e97b65f18185392db4a5525c9957a2fe7500c6",
+      "requires": [
+        "Role"
+      ],
+      "artifact": "e6a992af3625b00aca9cfc5894fdf33a32992e0a704046bafc1a6a099ab27624",
+      "transitive": {
+        "MipsGeometry": "870599bfd65450773b5f2767dcb1483e5079e3d19497307e20559775162ce683",
+        "MipsLinked": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "MipsRoleAction": "532755a483ef6f92486ab8ce4c450bb93ab0109f0957c6e37194e54c38210ad5",
+        "MipsRowField": "632abbd120b24d05b346b52f6d7b2734a1da501c352d6ef8a5243c6230853d46",
+        "MipsRowPrefix": "2aa170329a16a0abba43053dde0e68e1a4bb3572c870e27fcb17eee0f6cca7c4",
+        "MipsRowScan": "ae80a08c1208d6b3efa5eca88635b3c7b52b9aa1115457276326d517a2eff63b",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff",
+        "Role": "f9efcc980e14db2a773d519d69e3a0f499cc981938a59b19d54a2e3f4f057031"
+      }
+    },
+    "Role": {
+      "source": "6161b6de65957defeb04ab5954218e81795a6acb7ca9c0caffcaff084339c80f",
+      "requires": [
+        "MipsRoleAction",
+        "MipsRowPrefix"
+      ],
+      "artifact": "f9efcc980e14db2a773d519d69e3a0f499cc981938a59b19d54a2e3f4f057031",
+      "transitive": {
+        "MipsGeometry": "870599bfd65450773b5f2767dcb1483e5079e3d19497307e20559775162ce683",
+        "MipsLinked": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "MipsRoleAction": "532755a483ef6f92486ab8ce4c450bb93ab0109f0957c6e37194e54c38210ad5",
+        "MipsRowField": "632abbd120b24d05b346b52f6d7b2734a1da501c352d6ef8a5243c6230853d46",
+        "MipsRowPrefix": "2aa170329a16a0abba43053dde0e68e1a4bb3572c870e27fcb17eee0f6cca7c4",
+        "MipsRowScan": "ae80a08c1208d6b3efa5eca88635b3c7b52b9aa1115457276326d517a2eff63b",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff"
+      }
+    },
+    "MipsRoleAction": {
+      "source": "c748edeb01f080f937fde7e6c644dea6e1d349afd17ca06e01145428470f0d7c",
+      "requires": [
+        "MipsGeometry"
+      ],
+      "artifact": "532755a483ef6f92486ab8ce4c450bb93ab0109f0957c6e37194e54c38210ad5",
+      "transitive": {
+        "MipsGeometry": "870599bfd65450773b5f2767dcb1483e5079e3d19497307e20559775162ce683",
+        "MipsLinked": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff"
+      }
+    },
+    "MipsGeometry": {
+      "source": "b451701d25e10cb9853ed2527ae55606a163129dfed4ec4760ae9ce9f70bb44e",
+      "requires": [
+        "MipsLinked"
+      ],
+      "artifact": "870599bfd65450773b5f2767dcb1483e5079e3d19497307e20559775162ce683",
+      "transitive": {
+        "MipsLinked": "85295ca17473e78e90d5e124749eb7a9d3456d745ca1004df72aaf34cd2fc624",
+        "MipsPrelude": "1681cb218e393f44cee424a9e8260a3aa77b956908153c16807bcd56fb3fba4d",
+        "NoteMemoryView": "2a6a3fee7c0fa78abbcce7c41de44b169031d50a3f5ce4f53fe1fff5f8002bff"
+      }
+    },
+    "MipsRowPrefix": {
+      "source": "634b7becfd03396358ac4fd450d37bd3dcd8a855d9892337dabe58a051d18213",
+      "requires": [
+        "MipsRowField",
+        "MipsRowScan"
+      ],
+      "artifact": "2aa170329a16a0abba43053dde0e68e1a4bb3572c870e27fcb17eee0f6cca7c4",
+      "transitive": {
+        "MipsRowField": "632abbd120b24d05b346b52f6d7b2734a1da501c352d6ef8a5243c6230853d46",
+        "MipsRowScan": "ae80a08c1208d6b3efa5eca88635b3c7b52b9aa1115457276326d517a2eff63b"
+      }
+    },
+    "MipsRowField": {
+      "source": "5a56343cebe44ebc9f21cb40d341eb4b148ffd14ae44fbd7fac745203995f641",
+      "requires": [],
+      "artifact": "632abbd120b24d05b346b52f6d7b2734a1da501c352d6ef8a5243c6230853d46",
+      "transitive": {}
+    },
+    "MipsRowScan": {
+      "source": "8e0e7ccd5692c631e97cfc7aeba9a3c2e87dd5758febb1e8a6486bad632075c4",
+      "requires": [],
+      "artifact": "ae80a08c1208d6b3efa5eca88635b3c7b52b9aa1115457276326d517a2eff63b",
+      "transitive": {}
+    }
+  },
+  "reverse": {
+    "changedProduction": [
+      "Patchelf.CLI",
+      "Patchelf.CLI.Flags",
+      "Patchelf.Elf.ClassView",
+      "Patchelf.Elf.Encoder",
+      "Patchelf.Elf.GrowEOF",
+      "Patchelf.Elf.PathProgramReads",
+      "Patchelf.Elf.PoolGrowth",
+      "Patchelf.Elf.ProgramTablePlacement"
+    ],
+    "research": {
+      "Certify": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.CLI.Flags",
+          "Patchelf.Elf.ClassNeeded",
+          "Patchelf.Elf.ClassSoname",
+          "Patchelf.Elf.MipsRuntime",
+          "Patchelf.Elf.StoredNeeded",
+          "Patchelf.Main"
+        ],
+        "changedAncestors": [
+          "Patchelf.CLI",
+          "Patchelf.CLI.Flags",
+          "Patchelf.Elf.ClassView",
+          "Patchelf.Elf.Encoder",
+          "Patchelf.Elf.GrowEOF",
+          "Patchelf.Elf.PathProgramReads",
+          "Patchelf.Elf.PoolGrowth",
+          "Patchelf.Elf.ProgramTablePlacement"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "Join": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.CLI.Flags",
+          "Patchelf.Elf.ClassNeeded",
+          "Patchelf.Elf.ClassSoname",
+          "Patchelf.Elf.MipsRuntime",
+          "Patchelf.Elf.StoredNeeded",
+          "Patchelf.Main"
+        ],
+        "changedAncestors": [
+          "Patchelf.CLI",
+          "Patchelf.CLI.Flags",
+          "Patchelf.Elf.ClassView",
+          "Patchelf.Elf.Encoder",
+          "Patchelf.Elf.GrowEOF",
+          "Patchelf.Elf.PathProgramReads",
+          "Patchelf.Elf.PoolGrowth",
+          "Patchelf.Elf.ProgramTablePlacement"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "MipsGates": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.CLI.Flags",
+          "Patchelf.Elf.ClassSoname",
+          "Patchelf.Elf.MipsRuntime",
+          "Patchelf.Elf.StoredNeeded"
+        ],
+        "changedAncestors": [
+          "Patchelf.CLI",
+          "Patchelf.CLI.Flags",
+          "Patchelf.Elf.ClassView",
+          "Patchelf.Elf.Encoder",
+          "Patchelf.Elf.GrowEOF",
+          "Patchelf.Elf.PathProgramReads",
+          "Patchelf.Elf.PoolGrowth",
+          "Patchelf.Elf.ProgramTablePlacement"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "MipsNominal": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.Elf.ClassSoname",
+          "Patchelf.Elf.MipsRuntime",
+          "Patchelf.Elf.StoredNeeded"
+        ],
+        "changedAncestors": [
+          "Patchelf.Elf.ClassView"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "MipsLinked": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.Elf.MipsRuntime",
+          "Patchelf.Elf.StoredNeeded"
+        ],
+        "changedAncestors": [
+          "Patchelf.Elf.ClassView"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "MipsPrelude": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.Elf.MipsRuntime",
+          "Patchelf.Elf.StoredNeeded"
+        ],
+        "changedAncestors": [
+          "Patchelf.Elf.ClassView"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "NoteMemoryView": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.Elf.StoredNeeded"
+        ],
+        "changedAncestors": [
+          "Patchelf.Elf.ClassView"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "Relocations": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.Elf.ClassSoname"
+        ],
+        "changedAncestors": [
+          "Patchelf.Elf.ClassView"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "MipsPublication": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.CLI.Flags"
+        ],
+        "changedAncestors": [
+          "Patchelf.CLI",
+          "Patchelf.CLI.Flags",
+          "Patchelf.Elf.ClassView",
+          "Patchelf.Elf.Encoder",
+          "Patchelf.Elf.GrowEOF",
+          "Patchelf.Elf.PathProgramReads",
+          "Patchelf.Elf.PoolGrowth",
+          "Patchelf.Elf.ProgramTablePlacement"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "MipsNormal": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.CLI.Flags",
+          "Patchelf.Main"
+        ],
+        "changedAncestors": [
+          "Patchelf.CLI",
+          "Patchelf.CLI.Flags",
+          "Patchelf.Elf.ClassView",
+          "Patchelf.Elf.Encoder",
+          "Patchelf.Elf.GrowEOF",
+          "Patchelf.Elf.PathProgramReads",
+          "Patchelf.Elf.PoolGrowth",
+          "Patchelf.Elf.ProgramTablePlacement"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "PrimaryIdentity": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.Elf.ClassNeeded"
+        ],
+        "changedAncestors": [
+          "Patchelf.Elf.ClassView"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "SourceRoleCapture": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.Elf.MipsRuntime",
+          "Patchelf.Elf.StoredNeeded"
+        ],
+        "changedAncestors": [
+          "Patchelf.Elf.ClassView"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "Role": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.Elf.MipsRuntime",
+          "Patchelf.Elf.StoredNeeded"
+        ],
+        "changedAncestors": [
+          "Patchelf.Elf.ClassView"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "MipsRoleAction": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.Elf.MipsRuntime",
+          "Patchelf.Elf.StoredNeeded"
+        ],
+        "changedAncestors": [
+          "Patchelf.Elf.ClassView"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "MipsGeometry": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.Elf.MipsRuntime",
+          "Patchelf.Elf.StoredNeeded"
+        ],
+        "changedAncestors": [
+          "Patchelf.Elf.ClassView"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "MipsRowPrefix": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.Elf.MipsRuntime"
+        ],
+        "changedAncestors": [
+          "Patchelf.Elf.ClassView"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "MipsRowField": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.Elf.MipsRuntime"
+        ],
+        "changedAncestors": [
+          "Patchelf.Elf.ClassView"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      },
+      "MipsRowScan": {
+        "directOrInheritedResearchProductionRoots": [
+          "Patchelf.Elf.MipsRuntime"
+        ],
+        "changedAncestors": [
+          "Patchelf.Elf.ClassView"
+        ],
+        "addedAncestors": [],
+        "removedAncestors": []
+      }
+    }
+  },
+  "unchangedRebuiltArtifacts": [
+    "Certify",
+    "Join",
+    "MipsGates",
+    "MipsGeometry",
+    "MipsLinked",
+    "MipsNominal",
+    "MipsNormal",
+    "MipsPrelude",
+    "MipsPublication",
+    "MipsRoleAction",
+    "MipsRowField",
+    "MipsRowPrefix",
+    "MipsRowScan",
+    "NoteMemoryView",
+    "PrimaryIdentity",
+    "Relocations",
+    "Role",
+    "SourceRoleCapture"
+  ],
+  "productBindings": {
+    "modules": 102,
+    "setupArtifactBindings": 5364,
+    "sha256": "9a864cd3597340f7c691794f6734f3f144a33d5b0f3882a2b933cc23cfc1a2b0"
+  },
+  "kernel": [
+    "replaying Certify",
+    "replaying Join"
+  ],
+  "standardAxiomAudit": [
+    "AUDIT Certify 40",
+    "AUDIT Join 44",
+    "AUDIT Role 48",
+    "AUDIT MipsRowPrefix 48",
+    "AUDIT MipsRowField 19",
+    "AUDIT MipsRowScan 14",
+    "AUDIT NoteMemoryView 50",
+    "AUDIT MipsPrelude 14",
+    "AUDIT MipsLinked 17",
+    "AUDIT MipsGeometry 31",
+    "AUDIT MipsRoleAction 47",
+    "AUDIT SourceRoleCapture 42",
+    "AUDIT PrimaryIdentity 31",
+    "AUDIT MipsNormal 74",
+    "AUDIT MipsGates 46",
+    "AUDIT MipsNominal 6",
+    "AUDIT MipsPublication 60",
+    "AUDIT Relocations 78"
+  ],
+  "owned": 709
+}

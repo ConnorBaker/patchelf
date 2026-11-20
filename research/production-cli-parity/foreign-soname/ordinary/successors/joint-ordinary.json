@@ -1,0 +1,1407 @@
+{
+  "editor_sha256": "0cc7c95433e01cdbc5a50990e5a7af2adec57e1b79cf78fac3f42440dd6f4827",
+  "upstream_sha256": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+  "inputs": {
+    "arm": "3be252240c726af7af9a54e385e660c6302e0d31610231340fa0da118efa252b",
+    "s390x": "fa0716c8ae604688134746e733229bfda395f48acab5c3b831fb13544396f8c2"
+  },
+  "cases": [
+    {
+      "arch": "arm",
+      "label": "identity",
+      "source": "3be252240c726af7af9a54e385e660c6302e0d31610231340fa0da118efa252b",
+      "args": [
+        "--set-soname",
+        "libz.so.1"
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "3be252240c726af7af9a54e385e660c6302e0d31610231340fa0da118efa252b",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libz.so.1"
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libz.so.1"
+              ]
+            ]
+          ],
+          "downstream_needed": [
+            "libz.so.1"
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "3be252240c726af7af9a54e385e660c6302e0d31610231340fa0da118efa252b",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libz.so.1"
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libz.so.1"
+              ]
+            ]
+          ],
+          "downstream_needed": [
+            "libz.so.1"
+          ]
+        }
+      }
+    },
+    {
+      "arch": "arm",
+      "label": "short",
+      "source": "3be252240c726af7af9a54e385e660c6302e0d31610231340fa0da118efa252b",
+      "args": [
+        "--set-soname",
+        "z.so"
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "517a156f3cd7725ea30646cc13facdca066fc1040834e730503f3d6869fb57ab",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "z.so"
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "z.so"
+              ]
+            ]
+          ],
+          "downstream_needed": [
+            "z.so"
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "6b9e0528fb65e81b0783c3cb61ea233e241906db6dd6912e7e04898cdcf136d8",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "z.so"
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "z.so"
+              ]
+            ]
+          ],
+          "downstream_needed": [
+            "z.so"
+          ]
+        }
+      }
+    },
+    {
+      "arch": "arm",
+      "label": "long",
+      "source": "3be252240c726af7af9a54e385e660c6302e0d31610231340fa0da118efa252b",
+      "args": [
+        "--set-soname",
+        "libz-0123456789abcdef.so.1"
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "e2b8e986637b20cde12f4d5b79ff2ffa72de22948aceeeec9ac3a37b8e4d1bbf",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ]
+          ],
+          "downstream_needed": [
+            "libz-0123456789abcdef.so.1"
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "b8e0a6f99fb03354b37ce86436fea73fc6252cad1ed8aacb13758ea8f23427ad",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ]
+          ],
+          "downstream_needed": [
+            "libz-0123456789abcdef.so.1"
+          ]
+        }
+      }
+    },
+    {
+      "arch": "arm",
+      "label": "empty",
+      "source": "3be252240c726af7af9a54e385e660c6302e0d31610231340fa0da118efa252b",
+      "args": [
+        "--set-soname",
+        ""
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "82d1b0ca64fe2a90018bb4689dc886894c440856cb308385f2752a8e3387647a",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                ""
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                ""
+              ]
+            ]
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "8f51fcb02ecf4cd0701b3c5a91ed5299838c579919d8ac7f23e2e368c7efa8be",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                ""
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                ""
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "arch": "arm",
+      "label": "stored",
+      "source": "3be252240c726af7af9a54e385e660c6302e0d31610231340fa0da118efa252b",
+      "args": [
+        "--set-soname",
+        "libc.so.6"
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "abff7b4da8979428d1ee2e55076e974ae1704fa4f31a80935d0c66c8a97a52e7",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libc.so.6"
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libc.so.6"
+              ]
+            ]
+          ],
+          "downstream_needed": [
+            "libc.so.6"
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "a50e039063b404fac404ecb6c1bdd6f8f65d854587f020b7192a191bfd7a0974",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libc.so.6"
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libc.so.6"
+              ]
+            ]
+          ],
+          "downstream_needed": [
+            "libc.so.6"
+          ]
+        }
+      }
+    },
+    {
+      "arch": "arm",
+      "label": "absent",
+      "source": "322d84b6f7f23dc7aa1928027f7178c137922bb284ef2af41b2b51ff8f47cc88",
+      "args": [
+        "--set-soname",
+        "z.so"
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "52baf89baa56a323f738f6befcf39d3233f9ff83c9a6a3af74a3bcd06b135761",
+          "roles": [
+            [
+              [
+                14,
+                "z.so"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ]
+            ],
+            [
+              [
+                14,
+                "z.so"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ]
+            ]
+          ],
+          "downstream_needed": [
+            "z.so"
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "e802afd11720fee530be657e79315f51243f7db75bd9e5d33a648bfc7bb9ce68",
+          "roles": [
+            [
+              [
+                14,
+                "z.so"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ]
+            ],
+            [
+              [
+                14,
+                "z.so"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ]
+            ]
+          ],
+          "downstream_needed": [
+            "z.so"
+          ]
+        }
+      }
+    },
+    {
+      "arch": "arm",
+      "label": "absent-empty",
+      "source": "322d84b6f7f23dc7aa1928027f7178c137922bb284ef2af41b2b51ff8f47cc88",
+      "args": [
+        "--set-soname",
+        ""
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "2d12c7bc5cd8333d1bea7f40d359c49706930aee1e6dc4cc154af7a82157e6fe",
+          "roles": [
+            [
+              [
+                14,
+                ""
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ]
+            ],
+            [
+              [
+                14,
+                ""
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ]
+            ]
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "3d9cb8590c1d97c69115067f9aef0d4f8c6ffcde5abed8d8ba7ef524674055fd",
+          "roles": [
+            [
+              [
+                14,
+                ""
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ]
+            ],
+            [
+              [
+                14,
+                ""
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "arch": "arm",
+      "label": "combined",
+      "source": "3be252240c726af7af9a54e385e660c6302e0d31610231340fa0da118efa252b",
+      "args": [
+        "--set-soname",
+        "libz-0123456789abcdef.so.1",
+        "--set-rpath",
+        "$ORIGIN/../lib"
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "0c60b8feeaa5ac50408fac697caec21b1bc4e5d9899a70ee02ee36192a4f57f3",
+          "roles": [
+            [
+              [
+                29,
+                "$ORIGIN/../lib"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ],
+            [
+              [
+                29,
+                "$ORIGIN/../lib"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ]
+          ],
+          "downstream_needed": [
+            "libz-0123456789abcdef.so.1"
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "f172b7ed514708ec2fea790e0ad35c22913095e77f015960bf0e12b2121ef874",
+          "roles": [
+            [
+              [
+                29,
+                "$ORIGIN/../lib"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ],
+            [
+              [
+                29,
+                "$ORIGIN/../lib"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ]
+          ],
+          "downstream_needed": [
+            "libz-0123456789abcdef.so.1"
+          ]
+        }
+      }
+    },
+    {
+      "arch": "arm",
+      "label": "combined-force",
+      "source": "3be252240c726af7af9a54e385e660c6302e0d31610231340fa0da118efa252b",
+      "args": [
+        "--set-soname",
+        "libz-0123456789abcdef.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib"
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "55019229734486dfb9a06b6d4a0ed66e9c755cc3388cdd4ae70623292fa14c3f",
+          "roles": [
+            [
+              [
+                15,
+                "$ORIGIN/../lib"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ],
+            [
+              [
+                15,
+                "$ORIGIN/../lib"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ]
+          ],
+          "downstream_needed": [
+            "libz-0123456789abcdef.so.1"
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "5272723c19bf89974dc3d49002681c5b3b20555c35cdb4a9cae0a8b97d639379",
+          "roles": [
+            [
+              [
+                15,
+                "$ORIGIN/../lib"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ],
+            [
+              [
+                15,
+                "$ORIGIN/../lib"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                1,
+                "ld-linux-armhf.so.3"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ]
+          ],
+          "downstream_needed": [
+            "libz-0123456789abcdef.so.1"
+          ]
+        }
+      }
+    },
+    {
+      "arch": "s390x",
+      "label": "identity",
+      "source": "fa0716c8ae604688134746e733229bfda395f48acab5c3b831fb13544396f8c2",
+      "args": [
+        "--set-soname",
+        "libz.so.1"
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "fa0716c8ae604688134746e733229bfda395f48acab5c3b831fb13544396f8c2",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libz.so.1"
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libz.so.1"
+              ]
+            ]
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "fa0716c8ae604688134746e733229bfda395f48acab5c3b831fb13544396f8c2",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libz.so.1"
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libz.so.1"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "arch": "s390x",
+      "label": "short",
+      "source": "fa0716c8ae604688134746e733229bfda395f48acab5c3b831fb13544396f8c2",
+      "args": [
+        "--set-soname",
+        "z.so"
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "711a7117fa8c8fb4d1415aa7e34266abdd37ccac887c7cdb13b51c2f78a4c7c5",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "z.so"
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "z.so"
+              ]
+            ]
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "073e886b7d7859fcbd79b57c99b780153300b17504cb5bd522c33d4cdd33e39b",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "z.so"
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "z.so"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "arch": "s390x",
+      "label": "long",
+      "source": "fa0716c8ae604688134746e733229bfda395f48acab5c3b831fb13544396f8c2",
+      "args": [
+        "--set-soname",
+        "libz-0123456789abcdef.so.1"
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "c3ea7bed66284aad61506bf74d6a33f2c96088aeddb99ccdabfae840627ae5bb",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ]
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "12843a532704cc8352ae5562fe920f3141d5c15b99350e322c44f4fd186741ae",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "arch": "s390x",
+      "label": "empty",
+      "source": "fa0716c8ae604688134746e733229bfda395f48acab5c3b831fb13544396f8c2",
+      "args": [
+        "--set-soname",
+        ""
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "fc0234ecca3f1a6887ae0e0c82e70b987363adf8466e9a1f64f4133f74d513b0",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                ""
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                ""
+              ]
+            ]
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "a768cafc935a099347b9a0777ffeaa1684f18466d08a8d2fa46879fc42bd768a",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                ""
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                ""
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "arch": "s390x",
+      "label": "stored",
+      "source": "fa0716c8ae604688134746e733229bfda395f48acab5c3b831fb13544396f8c2",
+      "args": [
+        "--set-soname",
+        "libc.so.6"
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "2db1ff9bad8c8df6929dcc25836824870d53c4bc896056ddc72541e318cbcfdc",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libc.so.6"
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libc.so.6"
+              ]
+            ]
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "356a81aa0b3f6b367d0320727dd4f96a7530c0e4eb377b9c63b894b37163601a",
+          "roles": [
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libc.so.6"
+              ]
+            ],
+            [
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libc.so.6"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "arch": "s390x",
+      "label": "absent",
+      "source": "e2349ea385d3bead2055d3f26d491236387c31c23ee20a273cb3902df84657de",
+      "args": [
+        "--set-soname",
+        "z.so"
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "1d6979f4c8c6d5e8bbee29d770a89c3e87bf8feaecd9b03fab8390ea157c39b5",
+          "roles": [
+            [
+              [
+                14,
+                "z.so"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ]
+            ],
+            [
+              [
+                14,
+                "z.so"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ]
+            ]
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "39225c4264d1468cc87cfc0f9e4108bb1d13aefd6c6a7f23e71692f6016a21ae",
+          "roles": [
+            [
+              [
+                14,
+                "z.so"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ]
+            ],
+            [
+              [
+                14,
+                "z.so"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "arch": "s390x",
+      "label": "absent-empty",
+      "source": "e2349ea385d3bead2055d3f26d491236387c31c23ee20a273cb3902df84657de",
+      "args": [
+        "--set-soname",
+        ""
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "cf7a1993078e3ce09076ef78fbf76795b7f540a550fa1cb55d014a8e0e2acb9b",
+          "roles": [
+            [
+              [
+                14,
+                ""
+              ],
+              [
+                1,
+                "libc.so.6"
+              ]
+            ],
+            [
+              [
+                14,
+                ""
+              ],
+              [
+                1,
+                "libc.so.6"
+              ]
+            ]
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "b3cf5f1b877b75f6d55fa7350de1044f0caf918ecad1d9998eaa69def6ab7835",
+          "roles": [
+            [
+              [
+                14,
+                ""
+              ],
+              [
+                1,
+                "libc.so.6"
+              ]
+            ],
+            [
+              [
+                14,
+                ""
+              ],
+              [
+                1,
+                "libc.so.6"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "arch": "s390x",
+      "label": "combined",
+      "source": "fa0716c8ae604688134746e733229bfda395f48acab5c3b831fb13544396f8c2",
+      "args": [
+        "--set-soname",
+        "libz-0123456789abcdef.so.1",
+        "--set-rpath",
+        "$ORIGIN/../lib"
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "07fe5cb05a524af220937a156c53af4afb8e8dcf9d6e4d637cf97502982712e8",
+          "roles": [
+            [
+              [
+                29,
+                "$ORIGIN/../lib"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ],
+            [
+              [
+                29,
+                "$ORIGIN/../lib"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ]
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "5c0941814d504435b79cabb8c20ce211fa711865751cc24e111d89ba7069110c",
+          "roles": [
+            [
+              [
+                29,
+                "$ORIGIN/../lib"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ],
+            [
+              [
+                29,
+                "$ORIGIN/../lib"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "arch": "s390x",
+      "label": "combined-force",
+      "source": "fa0716c8ae604688134746e733229bfda395f48acab5c3b831fb13544396f8c2",
+      "args": [
+        "--set-soname",
+        "libz-0123456789abcdef.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib"
+      ],
+      "tools": {
+        "upstream": {
+          "status": 0,
+          "sha256": "cf82d5248198c110d048f8a6b151c34ce256ea109eb57cb702e5c63d8c614972",
+          "roles": [
+            [
+              [
+                15,
+                "$ORIGIN/../lib"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ],
+            [
+              [
+                15,
+                "$ORIGIN/../lib"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ]
+          ]
+        },
+        "lean": {
+          "status": 0,
+          "sha256": "4477c8db8e43cb7a540c977d6372dd2f75fc1e1e62260848a56021e5e11890f5",
+          "roles": [
+            [
+              [
+                15,
+                "$ORIGIN/../lib"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ],
+            [
+              [
+                15,
+                "$ORIGIN/../lib"
+              ],
+              [
+                1,
+                "libc.so.6"
+              ],
+              [
+                14,
+                "libz-0123456789abcdef.so.1"
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "cases_passed": 18,
+  "tool_invocations": 36,
+  "foreign_execution": "not attempted; ARM GNU ld link is a distinct external observation"
+}

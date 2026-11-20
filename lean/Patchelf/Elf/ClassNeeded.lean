@@ -36,11 +36,12 @@ def RemovalSource.assignments (source : RemovalSource) (input : ByteArray) : Exc
   for t in source.tables do words := words ++ (← DynamicRows.assignments input source.view.format t)
   return words
 
-def RemovalSource.protected (source : RemovalSource) : List Span :=
-  let v := source.view
+def View.compactionReads (v : View) (dyn : Section) : List Span :=
   [v.ehdr,v.pht,v.sht] ++
-    (v.sections.toList.filter (fun s => s != source.linked && s.kind != 8)).map (·.file) ++
+    (v.sections.toList.filter (fun s => s != dyn && s.kind != 8)).map (·.file) ++
     (v.segments.toList.filter (fun p => p.kind != 1 && p.kind != 2 && p.kind != 0x6474e552)).map (·.file)
+
+def RemovalSource.protected (source : RemovalSource) := source.view.compactionReads source.linked
 
 def RemovalSource.compact (source : RemovalSource) (input : ByteArray) : Except String ByteArray := do
   let words ← source.assignments input
@@ -89,56 +90,92 @@ theorem removePaths_absent (sourceRead : removalSource input = .ok source)
     removePaths input = .ok input := by
   simp [removePaths,sourceRead,absent,Bind.bind,Except.bind,pure,Except.pure]
 
-/-- Stable source-row compaction. MIPS_RLD_MAP_REL denotes a displacement
-    from its own runtime slot; moving that slot preserves its referent. -/
-def removeDynamicStrings (input : ByteArray) (libs : List String) (paths : Bool := false) :
-    Except String ByteArray := do
-  if paths && libs.isEmpty then return ← removePaths input
-  let v ← view input
-  let f := v.format
+/-- Ordered dynamic string observations after removing the selected names and path tags. -/
+def keptDynamicStrings (names : List ByteArray) (paths : Bool) (refs : Array (Nat × ByteArray)) :=
+  refs.filter fun (tag,text) => !(tag == 1 && names.contains text || paths && (tag == 15 || tag == 29))
+
+/-- Interpret each row against the consuming role's original string pool. -/
+def neededAssignments (input : ByteArray) (f : Format) (role : DynamicStringRole)
+    (names : List ByteArray) (paths : Bool) : Except String StoredNeeded.Words := do
+  let table : StringTable := ⟨role.pool.bytes input⟩
+  DynamicRows.assignments input f ⟨role.table,role.rows⟩ fun (tag,value) => do
+    if tag == 1 then
+      let some name := table.lookup value | throw "invalid NEEDED name"
+      return !names.contains name
+    return !(paths && (tag == 15 || tag == 29))
+
+structure NeededRemovalPlan (input : ByteArray) where
+  source : View
+  selected : view input = .ok source
+  before : Array (Nat × ByteArray)
+  words : StoredNeeded.Words
+
+/-- The shared row constructor computes only original-source assignments. -/
+def planNeededRemoval (input : ByteArray) (names : List ByteArray) (paths : Bool) :
+    Except String (NeededRemovalPlan input) := do
+  let ⟨v,selected⟩ ← StoredNeeded.marked (view input)
   let dyn ← v.section input ".dynamic"
   let pool ← v.section input ".dynstr"
   let refs ← v.dynamicStrings input
   need ((← runtimeStrings v input) == refs) "source runtime string meanings differ"
-  let rows ← f.rows input dyn.file
-  let table : StringTable := ⟨pool.file.bytes input⟩
-  let names := libs.map String.toUTF8
-  let mut out := input
-  let mut keep := 0
-  for i in [:rows.size] do
-    let some (tag,value) := rows[i]? | throw "dynamic row index"
-    let drop ← if tag == 1 then do
-      let some name := table.lookup value | throw "invalid NEEDED name"
-      pure (names.contains name)
-    else pure (paths && (tag == 15 || tag == 29))
-    if drop then continue
-    let src := dyn.file.pos + i*f.dynamic.size
-    let dst := dyn.file.pos + keep*f.dynamic.size
-    if keep != i then
-      out := input.copySlice src out dst f.dynamic.size
-      if tag == 0x70000035 then
-        out ← f.put out f.dynamic dst .value ((value+(i-keep)*f.dynamic.size) % 256^f.word)
-    keep := keep+1
-  if keep == rows.size then return input
-  let terminal := dyn.file.pos+rows.size*f.dynamic.size
-  out := input.copySlice terminal out (dyn.file.pos+keep*f.dynamic.size) f.dynamic.size
-  let tail := ByteArray.mk (Array.replicate ((rows.size-keep)*f.dynamic.size) 0)
-  out := tail.copySlice 0 out (dyn.file.pos+(keep+1)*f.dynamic.size) tail.size
+  let rows ← v.format.rows input dyn.file
+  let words ← neededAssignments input v.format ⟨dyn.file,rows,pool.file⟩ names paths
+  return ⟨v,selected,refs,words⟩
+
+/-- Stable compaction uses the same source-copy rows and residual NULL as path removal. -/
+def removeDynamicStringsBytes (input : ByteArray) (libs : List ByteArray) (paths : Bool := false) :
+    Except String ByteArray := do
+  if !paths && libs.isEmpty then return input
+  if paths && libs.isEmpty then return ← removePaths input
+  let plan ← planNeededRemoval input libs paths
+  let expected := keptDynamicStrings libs paths plan.before
+  if expected == plan.before then return input
+  let out := StoredNeeded.emit input plan.words
   let target ← view out
-  let expected := refs.filter fun (tag,text) =>
-    !(tag == 1 && names.contains text || paths && (tag == 15 || tag == 29))
   need ((← target.dynamicStrings out) == expected && (← runtimeStrings target out) == expected)
     "NEEDED removal readback differs"
   return out
 
+def removeDynamicStrings (input : ByteArray) (libs : List String) (paths : Bool := false) : Except String ByteArray :=
+  removeDynamicStringsBytes input (libs.map String.toUTF8) paths
+
+/-- Counted requests are normalized before their first-NUL ELF observations. -/
+def addedDynamicStrings (names : List ByteArray) (refs : Array (Nat × ByteArray)) :=
+  (nameSet names).toArray.map (fun name =>
+    (1,(StringTable.findNullFrom name 0 0).getD name)) ++ refs
+
 /-- Match the existing command semantics: sorted distinct additions precede
     the retained dependency sequence, including its original duplicates. -/
-def addDynamicNeeded (input : ByteArray) (libs : List String) (page : Nat)
+def addDynamicNeededBytes (input : ByteArray) (libs : List ByteArray) (page : Nat)
     (keepOld : Bool) : Except String ByteArray := do
-  let mut out := input
-  for lib in libs.eraseDups.mergeSort.reverse do
-    out ← insertDynamicString out lib.toUTF8 1 true none page keepOld
+  let names := (nameSet libs).reverse
+  let first :: rest := names | return input
+  let stored : Except String ByteArray := do
+    let mut out := input
+    for lib in names do
+      need ((StringTable.findNullFrom lib 0 0).isNone) "counted NEEDED body requires storage"
+      let v ← view out
+      out ← storedStringRow v out lib 1 true
+    return out
+  let out ← match stored with
+    | .ok out => pure out
+    | .error _ => do
+      let payload := if rest.isEmpty then first else
+        rest.foldl (fun bytes name => bytes ++ name.push 0) (first.push 0)
+      let out ← insertDynamicString input payload 1 true none page keepOld
+      let mut out := out
+      for lib in rest do
+        let v ← view out
+        match storedStringRow v out ((StringTable.findNullFrom lib 0 0).getD lib) 1 true with
+        | .ok next => out := next
+        | .error _ => out ← insertDynamicString out lib 1 true none page keepOld
+      return out
+  let target ← view out
+  let before ← (← view input).stringRoles input
+  need ((← target.stringRoles out) == before.map (addedDynamicStrings libs)) "NEEDED additions readback differs"
   return out
+def addDynamicNeeded (input : ByteArray) (libs : List String) (page : Nat) (keepOld : Bool) : Except String ByteArray :=
+  addDynamicNeededBytes input (libs.map String.toUTF8) page keepOld
 end Patchelf.Elf.ClassView
 
 namespace Patchelf.Elf.ClassView
@@ -146,5 +183,5 @@ namespace Patchelf.Elf.ClassView
 theorem removeDynamicStrings_absent (sourceRead : removalSource input = .ok source)
     (absent : source.tables.all (fun t => t.rows.all DynamicRows.retained) = true) :
     removeDynamicStrings input [] true = .ok input := by
-  simp [removeDynamicStrings,removePaths_absent sourceRead absent,Bind.bind,Except.bind,pure,Except.pure]
+  simp [removeDynamicStrings,removeDynamicStringsBytes,removePaths_absent sourceRead absent,Bind.bind,Except.bind,pure,Except.pure]
 end Patchelf.Elf.ClassView

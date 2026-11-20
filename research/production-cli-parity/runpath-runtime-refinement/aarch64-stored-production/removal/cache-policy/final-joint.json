@@ -1,0 +1,96 @@
+{
+  "source": "5a9d5f6e8eea925ddaced6549e7dd75f4f1e4821",
+  "binary_sha256": "3bb4f2819259d680c313e4486d2014541bc13b4913d07c26ca72233356f962de",
+  "scope": "Matched slices on final normal executable and actual inherited same reader imports; not full suites or source-transitive binding audit. No synthetic malformed file was loader-executed.",
+  "cache": {
+    "commands": 9,
+    "fresh_observations": 12,
+    "all_command_records_equal_prior_0017089a": true,
+    "all_source_and_output_cache_observations_equal_prior": true
+  },
+  "identity": {
+    "commands": 12,
+    "all_byte_identity": true
+  },
+  "stop_pure": [
+    {
+      "case": "0-37-8",
+      "exit": 0,
+      "stdout": "copyResidual=true; rows 32->31; names=55; equal=true; repeat=identity\n",
+      "stderr": "",
+      "source_sha256": "30719bbd5e4319427c237fa2a70f21376a4f44c889201f4be24f515f5c68d817",
+      "output_sha256": "21cd017f0442bb720bf3d50816334d02f7ea4e9f242cfa91a05e190f60df27ab",
+      "independent_realization_match": true
+    },
+    {
+      "case": "1508-37-24",
+      "exit": 0,
+      "stdout": "copyResidual=false; rows 32->31; names=55; equal=true; repeat=identity\n",
+      "stderr": "",
+      "source_sha256": "882e6f8dbf056f18bc55af8ccf817fbe7f716583c701f95d15f3ee6827456ec8",
+      "output_sha256": "c50dec1436b83858fdeb8522652a4c075c9480864b77238bf7b0aa83b8ec9aaa",
+      "independent_realization_match": true
+    },
+    {
+      "case": "1508-1508-24",
+      "exit": 0,
+      "stdout": "copyResidual=true; rows 32->31; names=55; equal=true; repeat=identity\n",
+      "stderr": "",
+      "source_sha256": "e2deb9325c00801dba36b38e143dae5da3e0ae13de6b96bfcf18d5994439e00a",
+      "output_sha256": "ed4cfe895dc076fc72bf71e521d59f4d1cd967c4563596946b1087efee2009db",
+      "independent_realization_match": true
+    }
+  ],
+  "stop_normal": {
+    "source": "5a9d5f6e8eea925ddaced6549e7dd75f4f1e4821",
+    "executable_sha256": "3bb4f2819259d680c313e4486d2014541bc13b4913d07c26ca72233356f962de",
+    "controls": [
+      {
+        "case": "0-37-8",
+        "exit": 0,
+        "repeat_exit": 0,
+        "output_sha256": "21cd017f0442bb720bf3d50816334d02f7ea4e9f242cfa91a05e190f60df27ab",
+        "expected_match": true,
+        "repeat_identity": true
+      },
+      {
+        "case": "1508-37-24",
+        "exit": 0,
+        "repeat_exit": 0,
+        "output_sha256": "c50dec1436b83858fdeb8522652a4c075c9480864b77238bf7b0aa83b8ec9aaa",
+        "expected_match": true,
+        "repeat_identity": true
+      },
+      {
+        "case": "1508-1508-24",
+        "exit": 0,
+        "repeat_exit": 0,
+        "output_sha256": "ed4cfe895dc076fc72bf71e521d59f4d1cd967c4563596946b1087efee2009db",
+        "expected_match": true,
+        "repeat_identity": true
+      }
+    ]
+  },
+  "proofs": [
+    {
+      "source": "CachePolicy",
+      "sha256": "687cefbb861f894aa9ddd71201e15985ac045f7d4c9abd8fc4eeb35e7b6daaac",
+      "exit": 0,
+      "stdout": "'CachePolicy.remove_cache_absent' depends on axioms: [propext, Quot.sound]\n'CachePolicy.prepare_cache_absent' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "stderr": ""
+    },
+    {
+      "source": "IdentityPublication",
+      "sha256": "fd0c4ad82f4a1ca47352d2a52998606d5b8830569f78b2988146e625156983e3",
+      "exit": 0,
+      "stdout": "'retain_identity' depends on axioms: [propext, Classical.choice, Quot.sound]\n'publish_removal_identity' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "stderr": ""
+    }
+  ],
+  "raw_report_sha256": {
+    "cache": "13387583c05f992fe6097d237381ffb0bcea6929769527f0a03459011c57f377",
+    "identity": "84635419a17b23e4a4f1b401fec178402a8748ac2a86506f2593e0bd53e24886",
+    "stop_pure": "33b50ab45d27705158e6197533af2e89aa5263311b92632345c50f45fc1773b5",
+    "stop_normal": "beb69b003586660d22fb2b69eb0aa68c9a0e5a806ff14c204dec8caa22db3117"
+  }
+}

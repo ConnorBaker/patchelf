@@ -54,3 +54,5 @@ python3 replay.py --production "$prod" --shared-stage "$stage" --sdk "$sdk" \
 ```
 
 The replay rebuilds 20 overlay modules, kernel-replays each, checks the compiler ledger and reconstructs the ten original inputs. It invokes separate ordinary processes, examines successful returned files, and runs the marked and unmarked provider comparisons. Two independent output directories reproduced the same 69 source/artifact/import records, all ten case receipts and both provider worlds. [Kernel replay](evidence/kernel.log)
+
+On the independent header-ident alias source (SHA-256 `542314488f43901342c49281f2381297cf829ed63296c0653f24141811100423`), root issued the three ordinary edit commands in separate 9796eb3d processes, then ran the four resulting stages in both provider worlds. Only the inserted file selected the relative provider. Both removals restored the original byte digest. [Eight independent native observations](evidence/root-header-ident-provider.json).

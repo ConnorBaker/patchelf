@@ -1,0 +1,15 @@
+--- LayoutParsed.lean
++++ LayoutParsed.lean
+@@ -36,7 +36,11 @@
+   | error e => simp [srcA,Bind.bind,Except.bind] at chosen
+   | ok tv =>
+     simp only [srcA,Bind.bind,Except.bind,Pure.pure,Except.pure,Except.ok.injEq] at chosen
+-    simp [encodeWith,chosen,Except.mapError,Bind.bind,Except.bind,Pure.pure,Except.pure]
++    have sameHeader : ∀ x : Option InterpSection, (Adapter.applyInterp original x).header = original.header := by
++      intro x
++      cases x <;> with_unfolding_all rfl
++    simp [encodeWithTable,chosen,Except.mapError,Bind.bind,Except.bind,Pure.pure,Except.pure]
++    rw [sameHeader _, if_pos (show proposed.header.phoff = original.header.phoff from rfl)]
+ 
+ theorem reopened : parse (encode proposed) = .ok moved := parse_encode_roundtrip moved ready
+ set_option maxRecDepth 8192 in

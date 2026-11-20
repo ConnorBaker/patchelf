@@ -1,0 +1,223 @@
+{
+  "named": 4325392,
+  "alternate": 4329472,
+  "tools": {
+    "f233": "0cc7c95433e01cdbc5a50990e5a7af2adec57e1b79cf78fac3f42440dd6f4827",
+    "upstream": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+    "corrected": "1e1e64f967bb25a65761c4cea8c51b661f66dc24f8f465e580dd64c4be72a239"
+  },
+  "emulator": "f12958461342bba8257f476d80cae63bb30fdff88ccc571bef9226f03202ad93",
+  "loader": "150c564e5da9dc64da09342c59bf955643953695e03dde132de4cc850f005110",
+  "cases": {
+    "original": {
+      "source": {
+        "sha": "648648375badfc80db5b5699ad8f50152666523405ad1674194f16ac8946e833",
+        "ABS": 4325392,
+        "REL": 4325392,
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "debugger": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x2b2f0e30",
+          "alternate": "0x0",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          }
+        }
+      },
+      "f233": {
+        "sha": "a1605b4f5d83d3613c8ca7aa74225c61e6f48375d37556ed2b172017aadd400c",
+        "ABS": 4325392,
+        "REL": 4325392,
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "debugger": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x2b2f0e30",
+          "alternate": "0x0",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          }
+        }
+      },
+      "upstream": {
+        "sha": "883987cad33444b3ab7325be006a5db64b871ae0666f2d134d05e617c937262f",
+        "ABS": 4325392,
+        "REL": 4325392,
+        "guest": [
+          1,
+          "",
+          "qemu-mips-static: {file}: requires more than reserved virtual address space (0xf6034051 > 0x7fffffff)\n"
+        ],
+        "debugger": null
+      },
+      "corrected": {
+        "sha": "a1605b4f5d83d3613c8ca7aa74225c61e6f48375d37556ed2b172017aadd400c",
+        "ABS": 4325392,
+        "REL": 4325392,
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "debugger": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x2b2f0e30",
+          "alternate": "0x0",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          }
+        }
+      }
+    },
+    "both-alternate": {
+      "source": {
+        "sha": "dc7438a5c1d61addf051fe5a44cd380c5b3cbc798e84e34cabb204cdd9262ce9",
+        "ABS": 4329472,
+        "REL": 4329472,
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "debugger": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x0",
+          "alternate": "0x2b2f0e30",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          }
+        }
+      },
+      "f233": {
+        "sha": "5dcf6f2c9d81a7d480a0ba2200d4bf295d4dd759826ebdef3ea5223826190855",
+        "ABS": 4329472,
+        "REL": 4325392,
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "debugger": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x2b2f0e30",
+          "alternate": "0x0",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          }
+        }
+      },
+      "upstream": {
+        "sha": "0009b4e7ef9f165b481f06cbbffcaa9aa33d53198fe9e5354132747b8e59cbb3",
+        "ABS": 4329472,
+        "REL": 4325392,
+        "guest": [
+          1,
+          "",
+          "qemu-mips-static: {file}: requires more than reserved virtual address space (0xf6034051 > 0x7fffffff)\n"
+        ],
+        "debugger": null
+      },
+      "corrected": {
+        "sha": "824e0866edbaf8199130f8783e14c233476d53338f962de0842bc451752521ea",
+        "ABS": 4329472,
+        "REL": 4329472,
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "debugger": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x0",
+          "alternate": "0x2b2f0e30",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          }
+        }
+      }
+    },
+    "relative-alternate": {
+      "source": {
+        "sha": "4fd3def27d5a393fbcd8cbc2213699717cebfcdd7586a9ab4dcd9239be78df49",
+        "ABS": 4325392,
+        "REL": 4329472,
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "debugger": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x0",
+          "alternate": "0x2b2f0e30",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          }
+        }
+      },
+      "f233": {
+        "sha": "a1605b4f5d83d3613c8ca7aa74225c61e6f48375d37556ed2b172017aadd400c",
+        "ABS": 4325392,
+        "REL": 4325392,
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "debugger": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x2b2f0e30",
+          "alternate": "0x0",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          }
+        }
+      },
+      "upstream": {
+        "sha": "883987cad33444b3ab7325be006a5db64b871ae0666f2d134d05e617c937262f",
+        "ABS": 4325392,
+        "REL": 4325392,
+        "guest": [
+          1,
+          "",
+          "qemu-mips-static: {file}: requires more than reserved virtual address space (0xf6034051 > 0x7fffffff)\n"
+        ],
+        "debugger": null
+      },
+      "corrected": {
+        "sha": "f1992473248f169a541918427c8f0db3a15cd3fdf4670ee9bce5ed78cc49ab27",
+        "ABS": 4325392,
+        "REL": 4329472,
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "debugger": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x0",
+          "alternate": "0x2b2f0e30",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          }
+        }
+      }
+    }
+  }
+}

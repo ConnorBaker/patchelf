@@ -1,0 +1,41 @@
+{
+  "executable": "0cc7c95433e01cdbc5a50990e5a7af2adec57e1b79cf78fac3f42440dd6f4827",
+  "cases": [
+    {
+      "source": "same-object",
+      "sourceHash": "a26fbe0dcb7e613b60b81f6bd538acd78a5fc5ff9d9d7596b6be94c1eab3cf29",
+      "outputHash": "5e71bc488f932b71fe1e0b20c7e63d024c9dbe4a097bae5440e94aec49027e38",
+      "guestExit": [
+        8,
+        8
+      ]
+    },
+    {
+      "source": "same-provider",
+      "sourceHash": "1ea67335bc7b421a2749492ade53ecb3dd37fe31adc232e23fa8fc771986f480",
+      "outputHash": "6b13656eea834d6e04ee5fb93345d5adc2efbfd2cfde1be48ae19ade686ed172",
+      "guestExit": [
+        35,
+        88
+      ]
+    },
+    {
+      "source": "shadow-object",
+      "sourceHash": "c9edc2b14a3cfaed1b68b0dc2e15f53bd4662d11d3e5ed40cf80fea19353c607",
+      "outputHash": "f28c37f34801fd7253bb24e1479b9e630fd3c9098f29f08814eedb2402070844",
+      "guestExit": [
+        8,
+        8
+      ]
+    },
+    {
+      "source": "shadow-provider",
+      "sourceHash": "caf7e2ee512b77091c5deca6ad233127a918f4eab34d6afacde05bcd4423f0b9",
+      "outputHash": "742af2b0fbeabc3f1e35a707170ca10375797ae09816cdb495b60abcba89d3f1",
+      "guestExit": [
+        35,
+        88
+      ]
+    }
+  ]
+}

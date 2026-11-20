@@ -1,0 +1,205 @@
+{
+  "status": "bounded shared-schema experiment, not selected production or source_common completion",
+  "source_commit": "b922e39f2fb1aa880dcb4f12059bc63877c87410",
+  "parent": "f233c0b6",
+  "sdk": {
+    "lean": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/bin/lean",
+    "sha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+    "version": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)"
+  },
+  "files": [
+    {
+      "path": "repo/lean/Patchelf/Elf/SharedProgramSchema.lean",
+      "sha256": "a955e91fb9d00afcf1be7cf131d4010292203ca1482f088480ce940abb395d80",
+      "physical": 28,
+      "nonblank": 25
+    },
+    {
+      "path": "repo/lean/Patchelf/Elf/Encoder.lean",
+      "sha256": "1172fdfef5ce4aa4965d76410dd607a5bdd3c33cc0dcdbf92b66ff00c8913715",
+      "physical": 1343,
+      "nonblank": 1228
+    },
+    {
+      "path": "repo/lean/Patchelf/Elf/ByteRoundtrip.lean",
+      "sha256": "bbadae221d6eec2dec807845b5124dcc8ef13641b8c3c6b3c21b6334f4d354c3",
+      "physical": 2811,
+      "nonblank": 2657
+    },
+    {
+      "path": "SharedProgramCodec.lean",
+      "sha256": "1962e2f0d9df4098187dcc3398bdf91b44ecee89ae836605ca1c0f5f8e1741ce",
+      "physical": 87,
+      "nonblank": 81,
+      "olean_sha256": "9159d395344fb1c5abd3093eb27dfda311383d57679040ecb14c49ee21cee860"
+    },
+    {
+      "path": "SharedSchemaLaw.lean",
+      "sha256": "7a590bffdf342ac7e03308bad4e356aa20c9936cdcad34e82bb73b9914eee101",
+      "physical": 47,
+      "nonblank": 47,
+      "olean_sha256": "112cde051235847cc5e8694f44adc98a17d449a50d9bb6c7f7c16c71ccef00d5"
+    },
+    {
+      "path": "SharedEmittedProgram.lean",
+      "sha256": "2f4f3c4e2e4ae606887b294dba5f5472fbc57b8281c01d82d599fef95d19e292",
+      "physical": 24,
+      "nonblank": 23,
+      "olean_sha256": "a5cfdb19b6b1fbd89263fc2175a7fe609ab0de2777aca4aa25bbbc6f197a8e62"
+    },
+    {
+      "path": "proof/SyncLayout.lean",
+      "sha256": "8240c55885a1501bc532c015b8129f13f4d6edf6f9fc4db02da33358bb9caeb1",
+      "physical": 64,
+      "nonblank": 60,
+      "olean_sha256": "c09a5ac44991fa4b384a0789a8aa8ada8d9a3c605a49bd1733e51333735b3575"
+    },
+    {
+      "path": "proof/ActualEncodedPHT.lean",
+      "sha256": "7cbadd0b3a5511ad341054785b0f4b2cdce31ada4946631de1d79f462d33e037",
+      "physical": 72,
+      "nonblank": 68,
+      "olean_sha256": "67b67ea405da43a00a1613f3f456cc3139cfca6052ef8ce744b9971277f570bf"
+    },
+    {
+      "path": "FormatControls.lean",
+      "sha256": "3318aa6a9c8b7c4f15b69fe3715158a50edeef48501461ecb5a91aca505bf030",
+      "physical": 16,
+      "nonblank": 16
+    },
+    {
+      "path": "ActualHeaderCountControl.lean",
+      "sha256": "2d064a5eea468684b9d1db132482154ff979f3b4c20c195f8d3f5e7229607895",
+      "physical": 15,
+      "nonblank": 15
+    },
+    {
+      "path": "HeaderElectionControl.lean",
+      "sha256": "42b095e243efc3a63b70343865faf0ef5128689ef4d74acc9e92cfbb8ae5779b",
+      "physical": 32,
+      "nonblank": 32
+    },
+    {
+      "path": "AuditFinal.lean",
+      "sha256": "6423088fae8430f6d64ce07c3ee7b11d95081ce3ae7bc775bcbd15de425e8b96",
+      "physical": 17,
+      "nonblank": 17
+    },
+    {
+      "path": "replay-portable.py",
+      "sha256": "591121ac23cb31f0e6c5174dfd7ed9532a609e04a74cd6c99b459cb5c555c981",
+      "physical": 23,
+      "nonblank": 23
+    },
+    {
+      "path": "review-bindings.py",
+      "sha256": "352cea64bdf20d65c293b1c2ee9d5857c494e87fa661aec93bbf706b9e946c0f",
+      "physical": 46,
+      "nonblank": 46
+    }
+  ],
+  "normal_binary_sha256": "a4022c745feb873e8f0d117b6336e9761bec76d783941de6153aa3be995d5409",
+  "compiler_binding_review": {
+    "status": "pass",
+    "parent": "f233c0b6",
+    "parent_receipt_sha256": "b9af76b966bc5b3853942b2f1c64c1979c00e85617541a77b8822c457f89daf9",
+    "default_modules": 101,
+    "fresh": [
+      "Patchelf",
+      "Patchelf.CLI",
+      "Patchelf.CLI.FlagArgs",
+      "Patchelf.CLI.Flags",
+      "Patchelf.CLI.Maps",
+      "Patchelf.CLI.OldSections",
+      "Patchelf.CLI.PathRows",
+      "Patchelf.CLI.PathSharing",
+      "Patchelf.Elf.ByteRoundtrip",
+      "Patchelf.Elf.Encoder",
+      "Patchelf.Elf.GrowEOFDisjointOfBase",
+      "Patchelf.Elf.NeededReplacement",
+      "Patchelf.Elf.NeededSpelling",
+      "Patchelf.Elf.OpAdapterPreservation",
+      "Patchelf.Elf.OpToElfFactor",
+      "Patchelf.Elf.OpToElfFactorGrow",
+      "Patchelf.Elf.OpToElfFactorGrowDynstr",
+      "Patchelf.Elf.PoolGrowth",
+      "Patchelf.Elf.SharedProgramSchema",
+      "Patchelf.Elf.Tactic.SpliceSimproc",
+      "Patchelf.Main"
+    ],
+    "retained": 80,
+    "bindings": 5376,
+    "facets": 695,
+    "binary_sha256": "a4022c745feb873e8f0d117b6336e9761bec76d783941de6153aa3be995d5409",
+    "counts": {
+      "parent": {
+        "whole_source": {
+          "modules": 105,
+          "physical": 31673,
+          "nonblank": 28540
+        },
+        "default_module_set": {
+          "modules": 100,
+          "physical": 31518,
+          "nonblank": 28404
+        },
+        "actual_Main": {
+          "modules": 88,
+          "physical": 25907,
+          "nonblank": 23209
+        }
+      },
+      "shared": {
+        "whole_source": {
+          "modules": 106,
+          "physical": 31704,
+          "nonblank": 28568
+        },
+        "default_module_set": {
+          "modules": 101,
+          "physical": 31549,
+          "nonblank": 28432
+        },
+        "actual_Main": {
+          "modules": 89,
+          "physical": 25937,
+          "nonblank": 23236
+        }
+      }
+    },
+    "prebuild_census_correction": "static glob omitted umbrella Patchelf and included non-default SpliceSimprocTest; actual compiler imports/logs verify full selected reverse fresh",
+    "scope": "source-reverse warm build; not independent cold baseline"
+  },
+  "all_owned_standard_axiom_audits": 486,
+  "finite_cli_pairs": 12,
+  "format_component_checks": 108,
+  "runtime_source_census": {
+    "whole_tracked": [
+      106,
+      31704,
+      28568
+    ],
+    "default": [
+      101,
+      31549,
+      28432
+    ],
+    "main": [
+      89,
+      25937,
+      23236
+    ],
+    "main_delta": [
+      1,
+      30,
+      27
+    ]
+  },
+  "scope": [
+    "universal actual shared programWrite equals legacy writer, preserving UInt word truncation",
+    "generic actual field read of same schema, both class sizes/endians, first matching label/absent default",
+    "source splice separation derives class field value of actual encodeBody row",
+    "no source-qualified own-header table election, linked pool uniqueness, full new-text public source_common, or whole ELF parity proved"
+  ],
+  "failures_preserved": "attempts archive; first normal build failed ByteRoundtrip; five actual proof adapters required; first static census corrected umbrella/default-test mismatch; raw-body vs public assertion corrected by actual trailer restoration"
+}

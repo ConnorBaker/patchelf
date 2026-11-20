@@ -1,0 +1,48 @@
+{
+  "prior": "41e772d7",
+  "current": "4632802d23449d8d78ab61face66d1e077da5ae4",
+  "changed_production_sources": [
+    {
+      "path": "lean/Patchelf/CLI.lean",
+      "prior_sha256": "3e84478267b9a28bc70b5796eb1f759e32afb01d8ef22977af961e2ce82ffad0",
+      "current_sha256": "93584ce72fea5de47f133bbc183907ce95f6a5e901d775e61aa9ebec74aff83d"
+    },
+    {
+      "path": "lean/Patchelf/CLI/Flags.lean",
+      "prior_sha256": "b8789dfa04975312c200b7dd14cf3fc6d9e0d06b54367d998f94b37d4e5a3dbe",
+      "current_sha256": "b3c2f45acf3226e3a6c20a126509d5e227a7615b0dbe5516fc4930d0ace02e86"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ClassView.lean",
+      "prior_sha256": "8b0dfcbcd25ff1bedaf7636b7e4a6a0983e4d96f643964ef482714ba59e8dc4c",
+      "current_sha256": "0032cf6cdb2cdd9fdfb2386a47da6984984a2214ac409088af787ed0259aef18"
+    },
+    {
+      "path": "lean/Patchelf/Elf/Encoder.lean",
+      "prior_sha256": "3487a316d408dbf468df69b8e5e54b577a0922dce1fb89af0ba4ff0fdac369f5",
+      "current_sha256": "e78e89a405eaddc07f80de45cbc905d935385e549abdb3b7d018e8b850339a25"
+    },
+    {
+      "path": "lean/Patchelf/Elf/GrowEOF.lean",
+      "prior_sha256": "ab660bec07f31f782ebdc973dc992765a586d6b636d5da84bb078693a1f286f0",
+      "current_sha256": "599fdc72118b6f0b95d31480c74e969c8b4cb103dfd835839849cfe985e660bd"
+    },
+    {
+      "path": "lean/Patchelf/Elf/PathProgramReads.lean",
+      "prior_sha256": "572f5862b9e4f0099d8ebaea0a90429e67eabf42b4ffe4b38c99161965487e6f",
+      "current_sha256": "618d49dadc25db47d27b316696a98d272eb1fcdab5aa48a313d89aa3ead6af95"
+    },
+    {
+      "path": "lean/Patchelf/Elf/PoolGrowth.lean",
+      "prior_sha256": "ebbd721258d94a2a7e4ad77b3bf250760e0694e3866ff183d0229d9285043d77",
+      "current_sha256": "fb2f3f6b03ce5e1099ea6d8110b6c7e484fd60936149ba8456e20c17ade02656"
+    },
+    {
+      "path": "lean/Patchelf/Elf/ProgramTablePlacement.lean",
+      "prior_sha256": "9f3abfc7a1b5dfa6dc0b7c7d05cd1b611cfe6dce5fe9a196b9c2781069205b89",
+      "current_sha256": "8d0983ae9b2c99cf7f25b15f957717c724b6fb504ecd413fd7c1c4914786cbc1"
+    }
+  ],
+  "ClassNeeded_and_ClassDynamicRows_unchanged": true,
+  "inspection": "New guard lies inside View.setInterpreter. Solitary add/remove-needed requests carry no interpreter operand; formal rebind still required."
+}

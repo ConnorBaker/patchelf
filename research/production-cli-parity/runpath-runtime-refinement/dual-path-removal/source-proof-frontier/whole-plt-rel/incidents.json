@@ -1,0 +1,11 @@
+{
+  "guest_harness": {
+    "initial": "IO-created output lacked executable mode; first guest harness returned1 with empty diagnostics",
+    "correction": "chmod0755 on staged outputs only; unchanged byte hashes; twelve corrected guest runs pass",
+    "not_claimed": "IO publication permission correctness"
+  },
+  "build_setup": {
+    "initial": "early build attempted during copied lake-directory setup and wrong working directory",
+    "correction": "accepted source-reverse build ran after setup completed in isolated correct lean directory; failed setup records retained privately"
+  }
+}

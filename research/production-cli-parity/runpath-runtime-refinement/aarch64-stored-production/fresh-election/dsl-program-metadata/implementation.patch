@@ -1,0 +1,46 @@
+--- a/lean/Patchelf/Elf/SchemaDSL.lean
++++ b/lean/Patchelf/Elf/SchemaDSL.lean
+@@ -1212,6 +1212,11 @@
+           unfold $qArrId
+           exact $buildArrGetElId n _ i (by rw [$qArrId:ident] at hi; exact hi))
+       cmds := cmds.push arrGetElemCmd
++    let metadataId := mkIdent (rootElfNs ++ baseName ++ `wireFields)
++    let metadata ← fields.mapM fun f =>
++      `(term| ($(quote f.name.toString), $(quote f.offset), $(quote f.byteSize)))
++    cmds := cmds.push (← `(command|
++      def $metadataId : List (String × Nat × Nat) := [$metadata,*]))
+     cmds.forM elabCommand
+   | _ => throwUnsupportedSyntax
+ 
+--- a/lean/Patchelf/Elf/ClassView.lean
++++ b/lean/Patchelf/Elf/ClassView.lean
+@@ -1,6 +1,6 @@
+ module
+ 
+-public import Patchelf.Elf.Basic
++public import Patchelf.Elf.Schemas
+ 
+ @[expose] public section
+ namespace Patchelf.Elf.ClassView
+@@ -59,13 +59,14 @@
+    (.flags,4),(.ehsize,2),(.phentsize,2),(.phnum,2),(.shentsize,2),(.shnum,2),(.shstrndx,2)]
+ 
+ def Format.program (f : Format) : Schema :=
+-  let w := f.word
+-  if f.wide then
+-    [(.kind,4),(.flags,4),(.offset,w),(.address,w),(.physicalAddress,w),
+-     (.fileSize,w),(.memorySize,w),(.alignment,w)]
+-  else
+-    [(.kind,4),(.offset,w),(.address,w),(.physicalAddress,w),
+-     (.fileSize,w),(.memorySize,w),(.flags,4),(.alignment,w)]
++  let fields := ProgramHeader.wireFields.map fun (name,_,width) =>
++    (match name with
++      | "type" => Slot.kind | "flags" => .flags | "offset" => .offset
++      | "vaddr" => .address | "paddr" => .physicalAddress | "filesz" => .fileSize
++      | "memsz" => .memorySize | "align" => .alignment | _ => .ident,
++     min width f.word)
++  if f.wide then fields
++  else (fields.filter (fun e => e.1 != .flags)).take 6 ++ [(.flags,4),(.alignment,4)]
+ 
+ def Format.sectionTable (f : Format) : Schema :=
+   let w := f.word

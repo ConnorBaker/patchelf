@@ -1,0 +1,6 @@
+normal.sectionPool=262144/196608/1738
+normal.backing=Except.ok { pos := 196608, len := 1738 }
+normal.freshRead.ok=55symbols/32rows pool=196608
+duplicate.sectionPool=262144/196608/1738
+duplicate.backing=Except.error "ambiguous or missing LOAD backing"
+duplicate.freshRead.error=ambiguous or missing LOAD backing

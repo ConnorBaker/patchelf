@@ -1,0 +1,126 @@
+{
+  "production": "41e772d7032ab17a9ea5848acd1f99a145dd55f7",
+  "binary": "271bb4c604b8a56657854eaf95a55240ff824a89463b437f6b7fef9b1df40071",
+  "toolchain": "Lean 4.29.1",
+  "sources": {
+    "NoteMemoryView": {
+      "path": "../sources/NoteMemoryView.lean",
+      "sha256": "2f8bf4163b3a64d1f1c757e5386f54ca13926d7d48647e2a9aa67ab6548c6068",
+      "physical": 186,
+      "nonblank": 176
+    },
+    "Relocations": {
+      "path": "../../../foreign-soname/stored-source-law/sources/Relocations.lean",
+      "sha256": "879003d28ca67bc9f2af758bca4355b7761f787a7a79dd3db04f921eccbcedb7",
+      "physical": 167,
+      "nonblank": 154
+    },
+    "MipsRowScan": {
+      "path": "../../source-compaction-rows/MipsRowScan.lean",
+      "sha256": "8e0e7ccd5692c631e97cfc7aeba9a3c2e87dd5758febb1e8a6486bad632075c4",
+      "physical": 49,
+      "nonblank": 47
+    },
+    "MipsRowField": {
+      "path": "../../source-compaction-rows/MipsRowField.lean",
+      "sha256": "5a56343cebe44ebc9f21cb40d341eb4b148ffd14ae44fbd7fac745203995f641",
+      "physical": 78,
+      "nonblank": 71
+    },
+    "MipsRowPrefix": {
+      "path": "../../source-compaction-rows/MipsRowPrefix.lean",
+      "sha256": "634b7becfd03396358ac4fd450d37bd3dcd8a855d9892337dabe58a051d18213",
+      "physical": 82,
+      "nonblank": 70
+    },
+    "PrimaryIdentity": {
+      "path": "sources/PrimaryIdentity.lean",
+      "sha256": "cce1d32fc0cffc02f83f72ff49330ac1e192110eb3fbd6bcc462176ccff68096",
+      "physical": 37,
+      "nonblank": 30
+    },
+    "MipsPrelude": {
+      "path": "../sources/MipsPrelude.lean",
+      "sha256": "8e7408ec3200bf4e680d17444598c189f1877757ebd6010f8b6d274deea97dfd",
+      "physical": 61,
+      "nonblank": 60
+    },
+    "MipsLinked": {
+      "path": "../sources/MipsLinked.lean",
+      "sha256": "0e0f5840dcfe3e8ee5867a85badfe305d78d19dbafce014d009e8ad3560161d3",
+      "physical": 40,
+      "nonblank": 36
+    },
+    "MipsGeometry": {
+      "path": "../sources/MipsGeometry.lean",
+      "sha256": "b451701d25e10cb9853ed2527ae55606a163129dfed4ec4760ae9ce9f70bb44e",
+      "physical": 38,
+      "nonblank": 35
+    },
+    "MipsRoleAction": {
+      "path": "../sources/MipsRoleAction.lean",
+      "sha256": "c748edeb01f080f937fde7e6c644dea6e1d349afd17ca06e01145428470f0d7c",
+      "physical": 86,
+      "nonblank": 82
+    },
+    "Role": {
+      "path": "sources/Role.lean",
+      "sha256": "6161b6de65957defeb04ab5954218e81795a6acb7ca9c0caffcaff084339c80f",
+      "physical": 60,
+      "nonblank": 55
+    },
+    "SourceRoleCapture": {
+      "path": "../sources/SourceRoleCapture.lean",
+      "sha256": "06ceaf506b89750d8f341b9879e97b65f18185392db4a5525c9957a2fe7500c6",
+      "physical": 50,
+      "nonblank": 47
+    },
+    "MipsPublication": {
+      "path": "sources/MipsPublication.lean",
+      "sha256": "afeefe879fe6b7d66f5d57312c80f1ef1bef3f7cb6088c0f9988c4a219faa88e",
+      "physical": 83,
+      "nonblank": 79
+    },
+    "MipsNominal": {
+      "path": "../sources/MipsNominal.lean",
+      "sha256": "43079eb9668e9cccaaf008a803f96bfccee6ae8af114f32a7691eb2d6286a48b",
+      "physical": 54,
+      "nonblank": 51
+    },
+    "MipsNormal": {
+      "path": "../sources/MipsNormal.lean",
+      "sha256": "b8424561adbc918de50c90554834bd6523903f6a232a56ad104f6228a0adbf28",
+      "physical": 98,
+      "nonblank": 92
+    },
+    "MipsGates": {
+      "path": "../sources/MipsGates.lean",
+      "sha256": "8eda875469a79416e92488cac9ae8c78e1bab85ac30ea324d488919afea6128a",
+      "physical": 39,
+      "nonblank": 36
+    },
+    "Join": {
+      "path": "sources/Join.lean",
+      "sha256": "449a644ee15c28c3bb59362c55bfc0e7c165ce72e2d8a35a667a5cfd547d138b",
+      "physical": 83,
+      "nonblank": 77
+    },
+    "Certify": {
+      "path": "../sources/Certify.lean",
+      "sha256": "e85c8db771ef5cfa1cbcd1fb20d930df668f73b883b83ef5e7247893ee5d86c8",
+      "physical": 46,
+      "nonblank": 41
+    }
+  },
+  "fixtures": {
+    "also-suffix": {
+      "input": "37ee5b470ee375f3f569fa9bac50a9a5de7fb86ac5afd6f7be6eca37dea39f24",
+      "output": "fa6cb4d2ba26e14c41bba883ba2b29c4102e001b8e75003d5eed47154de7a144"
+    },
+    "required": {
+      "input": "f446e33d804171761ff087788c5df5a61d58ec4d10b0359f65c487b1a5d68daf",
+      "output": "d7aa0f0dff75da8b378d6191299def2ab91f8bd10ce0b27b39fe37eb09e88081"
+    }
+  },
+  "fixtures_root": "../fixtures"
+}

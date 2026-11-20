@@ -1,0 +1,91 @@
+{
+  "sha256": {
+    "library": "3be252240c726af7af9a54e385e660c6302e0d31610231340fa0da118efa252b",
+    "editor": "6bac92f88244089447f354a1f4961ef95422b62010c07eb073695879becfa685",
+    "upstream": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+    "loader": "91c054573d3755f9f53ca77145d5414b8198726dfc99ea92b5801f9c86812d00",
+    "guest": "1f15fe6e96eba58ed7377b120d91625e7873e1785d0730985eab3476a27b8088",
+    "qemu": "3997fb761bf0144da85837af5f2d590adc4140cf09eab8f97cd6f06f7b2294da"
+  },
+  "dynamic_offsets": [
+    130832,
+    131032
+  ],
+  "pool_size": 1506,
+  "results": {
+    "two-readable": {
+      "source": "057dd5eb9e35b38c717f06c173086cc05484b079cb9bf1e4a4c4e041b9dfee8e",
+      "original_lookup": [
+        0,
+        "1.3.1",
+        ""
+      ],
+      "candidate": {
+        "print": [
+          0,
+          "ZLIB_1.2.0",
+          ""
+        ],
+        "set": [
+          0,
+          "",
+          ""
+        ],
+        "lookup": [
+          0,
+          "1.3.1",
+          ""
+        ]
+      },
+      "upstream": {
+        "print": [
+          0,
+          "ZLIB_1.2.0",
+          ""
+        ],
+        "set": [
+          0,
+          "",
+          ""
+        ],
+        "lookup": [
+          0,
+          "1.3.1",
+          ""
+        ]
+      }
+    },
+    "earlier-outside-pool": {
+      "source": "113686300d68d9ec1122ad3e006223bc7d5b8d5d87d53dcf1396ca351e9401b9",
+      "original_lookup": [
+        0,
+        "1.3.1",
+        ""
+      ],
+      "candidate": {
+        "print": [
+          1,
+          "",
+          "patchelf: invalid dynamic string"
+        ],
+        "set": [
+          1,
+          "",
+          "patchelf: invalid dynamic string"
+        ]
+      },
+      "upstream": {
+        "print": [
+          1,
+          "",
+          "patchelf: string table index out of bounds"
+        ],
+        "set": [
+          1,
+          "",
+          "patchelf: string table index out of bounds"
+        ]
+      }
+    }
+  }
+}

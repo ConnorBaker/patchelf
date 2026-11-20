@@ -1,0 +1,110 @@
+{
+  "product": "5dfb78bf446ad9af39fbd4bf287079a4358551de",
+  "parent": "9746b7b2",
+  "research": {
+    "SourceSpellingRole": {
+      "source": "097e3523f829f6a524047f77a3bc983c103577594ea4714bc4080377e4c6e7e1",
+      "compiled": "2b2cf6314539839eb4ace8376be233bf017ba720de8212c02bf710b0d2f8f5fe",
+      "axiomCheck": "'VersionWord.Joint.qualifySpelling' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "dependencies": {
+        "ProjectFile.olean": "a8959fe01648f490d8bfe810c9970e9d06e4c22bd42fed6af131b35c09c87be7"
+      }
+    },
+    "NominalSpelling": {
+      "source": "fd2adcc00b1e2a84bb44687f7282844832355c1c8591858ea4c3a4f0ffef9aba",
+      "compiled": "fee82e56d4fac837acfda6944912e80013d96730d91a82bbb33d4ac76d96bc41",
+      "axiomCheck": "",
+      "dependencies": {
+        "SourceSpellingRole.olean": "2b2cf6314539839eb4ace8376be233bf017ba720de8212c02bf710b0d2f8f5fe"
+      }
+    },
+    "NominalSource": {
+      "source": "e4d7e26a0f9e7ff7c2aab40cf400c251d9a6ae7b71674b79919650b860d7ab23",
+      "compiled": "f59016ceb1cac754b968788776cf559593fa67c1d4ddafe1fe7711527e258ef6",
+      "axiomCheck": "",
+      "dependencies": {
+        "NominalSpelling.olean": "fee82e56d4fac837acfda6944912e80013d96730d91a82bbb33d4ac76d96bc41"
+      }
+    },
+    "NominalSpellingEffect": {
+      "source": "40d1f97d51395eb95cec7005e632d4547107a3859b407aa9bafc452700c58413",
+      "compiled": "6c283e01ff091118c119c99bf9acf0ac45c1f3626df28b96c6a26a5ac638a6c0",
+      "axiomCheck": "'VersionWord.Joint.nominalEffect' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "dependencies": {
+        "NominalSource.olean": "f59016ceb1cac754b968788776cf559593fa67c1d4ddafe1fe7711527e258ef6"
+      }
+    },
+    "PrioritySpelling": {
+      "source": "96d0babd98244370229c389ba499a68206db990bdbcd6702274d7df7145ee1e9",
+      "compiled": "63bd6a48135509a66d21a0a1393a6fee8a4262ee4d8b4cf27c21f0b813a036e7",
+      "axiomCheck": "'Patchelf.Elf.NeededReplacement.choose_spelling' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "dependencies": {
+        "PrioritySelection.olean": "d75c750d6875cf7b62bc0f1f2f1de3e3ac70d5270590e9c0d9a821559924a2d4",
+        "NominalSpellingEffect.olean": "6c283e01ff091118c119c99bf9acf0ac45c1f3626df28b96c6a26a5ac638a6c0",
+        "NoteByUse.olean": "cd74a66c2fbb70dc371c19a87d7d62dce69475bfdfb2eea1eed18a22bbd59564"
+      }
+    },
+    "SourceOne": {
+      "source": "6c03293dc6f2a281e51ffaf25b912c4827f39062815879a0768221830b47dcc1",
+      "compiled": "ac41c46c0239573fde91b7071f7e59436efd044c991d21cf896799730721e577",
+      "axiomCheck": "'VersionWord.Joint.oneKey' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "dependencies": {
+        "PrioritySpelling.olean": "63bd6a48135509a66d21a0a1393a6fee8a4262ee4d8b4cf27c21f0b813a036e7"
+      }
+    },
+    "OnePublication": {
+      "source": "b709bcb37bea69ea18df46d3cb46b889c76c18b5a41a188e3473fd2f54d46da9",
+      "compiled": "464c0743181730c8276085fca99336bf0a69ddfbe06afb5c63087582408c36ac",
+      "axiomCheck": "'Patchelf.Research.NeededPublic.publicOne' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "dependencies": {
+        "SourceOne.olean": "ac41c46c0239573fde91b7071f7e59436efd044c991d21cf896799730721e577",
+        "ForeignFile.olean": "774010fdec57562a3c7b949b04eb563535135b5df94ca5ff97c805f8447c5745",
+        "ForeignIngress.olean": "f45de7e6eac5a3b68861c22e22d0bc03fd7fd38d1294924d6876085f2bba1076"
+      }
+    },
+    "OneObjects": {
+      "source": "f6ed76d34db22dd279d7eea41fb02533e548e0a30d67240c5ddfc7371455b6b6",
+      "compiled": "f5edfc36dd5c2c85664fd3cecbcac4be85cd65a1bb259c308ef81a6a5098675d",
+      "axiomCheck": "'VersionWord.Joint.oneKey_objects' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "dependencies": {
+        "SourceOne.olean": "ac41c46c0239573fde91b7071f7e59436efd044c991d21cf896799730721e577",
+        "PublicObjects.olean": "e12d0d23f6b730d3cf92753530c4788520db5c70703fa32aa798460a3bd291d7"
+      }
+    }
+  },
+  "originalSourceQualification": [
+    "/tmp/patchelf-semantic-chain-e1GWbCvO/virt-object/same-object certified-one realized-spelling=true",
+    "/tmp/patchelf-semantic-chain-e1GWbCvO/virt-object/same-provider certified-one realized-spelling=true",
+    "/tmp/patchelf-semantic-chain-e1GWbCvO/virt-object/shadow-object certified-one realized-spelling=true",
+    "/tmp/patchelf-semantic-chain-e1GWbCvO/virt-object/shadow-provider certified-one realized-spelling=true"
+  ],
+  "native": {
+    "exe": "994dbd18289414d727358fc4f0a424856b73848888d55f6941d02ffa358ea7c0",
+    "cases": [
+      [
+        "same-object",
+        0,
+        8,
+        "5e71bc488f932b71fe1e0b20c7e63d024c9dbe4a097bae5440e94aec49027e38"
+      ],
+      [
+        "same-provider",
+        0,
+        88,
+        "6b13656eea834d6e04ee5fb93345d5adc2efbfd2cfde1be48ae19ade686ed172"
+      ],
+      [
+        "shadow-object",
+        0,
+        8,
+        "f28c37f34801fd7253bb24e1479b9e630fd3c9098f29f08814eedb2402070844"
+      ],
+      [
+        "shadow-provider",
+        0,
+        88,
+        "742af2b0fbeabc3f1e35a707170ca10375797ae09816cdb495b60abcba89d3f1"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "inputs": {
+    "library": "fa0716c8ae604688134746e733229bfda395f48acab5c3b831fb13544396f8c2",
+    "editor": "0cc7c95433e01cdbc5a50990e5a7af2adec57e1b79cf78fac3f42440dd6f4827",
+    "upstream": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+    "assembler": "d464619cfbad6b04dac54455de6ad5d84efd7efc2825307c22b7f892ac199a03",
+    "linker": "1585430f90ed9dc26b6aa18ca82d9622cee1da7c1e86385884b1b7d091afe0f7",
+    "qemu": "6e12a68a48307e21cfe6ed87555172d4d6aca55f2d71f7c7336ccd3a3e5b018a",
+    "loader": "0831b152a3c153f903c4950338d3caf3cbc86a6aaf66be123c5b37c55f1b0c7e"
+  },
+  "glibc_libc_sha256": "dfd094c95c8eb42b9db7e2f31daa9648f1568b9b85dfb2f92883707c8ed61f71",
+  "assembly_sha256": "8c3f498ac26cc8fe10f8433d592ae9cd4a00ec9c0006c696137c512536c7269e",
+  "cases": [
+    {
+      "label": "identity",
+      "tool": "upstream",
+      "edit_status": 0,
+      "library_sha256": "fa0716c8ae604688134746e733229bfda395f48acab5c3b831fb13544396f8c2",
+      "client_sha256": "046a4de205716935cc85f3f04aff14e53d93fc1797066ea379fa41495791538a",
+      "needed": [
+        "libz.so.1"
+      ],
+      "loader_list": "\tlinux-vdso64.so.1 (0x0000020000801000)\n\tlibz.so.1 => /tmp/patchelf-soname-joint-s390/identity-upstream/libz.so.1 (0x0000020000804000)\n\tlibc.so.6 => /tmp/root-foreign-guests-HlnqFKUF/s390x/usr/lib/s390x-linux-gnu/libc.so.6 (0x0000020000824000)\n\t/lib/ld64.so.1 => /tmp/root-foreign-guests-HlnqFKUF/s390x/usr/lib/s390x-linux-gnu/ld64.so.1 (0x000002aa00000000)\n",
+      "call_status": 0
+    },
+    {
+      "label": "identity",
+      "tool": "lean",
+      "edit_status": 0,
+      "library_sha256": "fa0716c8ae604688134746e733229bfda395f48acab5c3b831fb13544396f8c2",
+      "client_sha256": "046a4de205716935cc85f3f04aff14e53d93fc1797066ea379fa41495791538a",
+      "needed": [
+        "libz.so.1"
+      ],
+      "loader_list": "\tlinux-vdso64.so.1 (0x0000020000801000)\n\tlibz.so.1 => /tmp/patchelf-soname-joint-s390/identity-lean/libz.so.1 (0x0000020000804000)\n\tlibc.so.6 => /tmp/root-foreign-guests-HlnqFKUF/s390x/usr/lib/s390x-linux-gnu/libc.so.6 (0x0000020000824000)\n\t/lib/ld64.so.1 => /tmp/root-foreign-guests-HlnqFKUF/s390x/usr/lib/s390x-linux-gnu/ld64.so.1 (0x000002aa00000000)\n",
+      "call_status": 0
+    },
+    {
+      "label": "short",
+      "tool": "upstream",
+      "edit_status": 0,
+      "library_sha256": "711a7117fa8c8fb4d1415aa7e34266abdd37ccac887c7cdb13b51c2f78a4c7c5",
+      "client_sha256": "432f774a2510073dafe4f0ca980882ce4f1d824341aba979a6c60cab77b9ba41",
+      "needed": [
+        "z.so"
+      ],
+      "loader_list": "\tlinux-vdso64.so.1 (0x0000020000801000)\n\tz.so => /tmp/patchelf-soname-joint-s390/short-upstream/z.so (0x0000020000804000)\n\tlibc.so.6 => /tmp/root-foreign-guests-HlnqFKUF/s390x/usr/lib/s390x-linux-gnu/libc.so.6 (0x0000020000826000)\n\t/lib/ld64.so.1 => /tmp/root-foreign-guests-HlnqFKUF/s390x/usr/lib/s390x-linux-gnu/ld64.so.1 (0x000002aa00000000)\n",
+      "call_status": 0
+    },
+    {
+      "label": "short",
+      "tool": "lean",
+      "edit_status": 0,
+      "library_sha256": "073e886b7d7859fcbd79b57c99b780153300b17504cb5bd522c33d4cdd33e39b",
+      "client_sha256": "432f774a2510073dafe4f0ca980882ce4f1d824341aba979a6c60cab77b9ba41",
+      "needed": [
+        "z.so"
+      ],
+      "loader_list": "\tlinux-vdso64.so.1 (0x0000020000801000)\n\tz.so => /tmp/patchelf-soname-joint-s390/short-lean/z.so (0x0000020000804000)\n\tlibc.so.6 => /tmp/root-foreign-guests-HlnqFKUF/s390x/usr/lib/s390x-linux-gnu/libc.so.6 (0x0000020000824000)\n\t/lib/ld64.so.1 => /tmp/root-foreign-guests-HlnqFKUF/s390x/usr/lib/s390x-linux-gnu/ld64.so.1 (0x000002aa00000000)\n",
+      "call_status": 0
+    },
+    {
+      "label": "long",
+      "tool": "upstream",
+      "edit_status": 0,
+      "library_sha256": "c3ea7bed66284aad61506bf74d6a33f2c96088aeddb99ccdabfae840627ae5bb",
+      "client_sha256": "8b4a922673d20e86808dd856db303b52eaf32c5880aa0afed36bac1a9166f427",
+      "needed": [
+        "libz-0123456789abcdef.so.1"
+      ],
+      "loader_list": "\tlinux-vdso64.so.1 (0x0000020000801000)\n\tlibz-0123456789abcdef.so.1 => /tmp/patchelf-soname-joint-s390/long-upstream/libz-0123456789abcdef.so.1 (0x0000020000804000)\n\tlibc.so.6 => /tmp/root-foreign-guests-HlnqFKUF/s390x/usr/lib/s390x-linux-gnu/libc.so.6 (0x0000020000826000)\n\t/lib/ld64.so.1 => /tmp/root-foreign-guests-HlnqFKUF/s390x/usr/lib/s390x-linux-gnu/ld64.so.1 (0x000002aa00000000)\n",
+      "call_status": 0
+    },
+    {
+      "label": "long",
+      "tool": "lean",
+      "edit_status": 0,
+      "library_sha256": "12843a532704cc8352ae5562fe920f3141d5c15b99350e322c44f4fd186741ae",
+      "client_sha256": "8b4a922673d20e86808dd856db303b52eaf32c5880aa0afed36bac1a9166f427",
+      "needed": [
+        "libz-0123456789abcdef.so.1"
+      ],
+      "loader_list": "\tlinux-vdso64.so.1 (0x0000020000801000)\n\tlibz-0123456789abcdef.so.1 => /tmp/patchelf-soname-joint-s390/long-lean/libz-0123456789abcdef.so.1 (0x0000020000804000)\n\tlibc.so.6 => /tmp/root-foreign-guests-HlnqFKUF/s390x/usr/lib/s390x-linux-gnu/libc.so.6 (0x0000020000824000)\n\t/lib/ld64.so.1 => /tmp/root-foreign-guests-HlnqFKUF/s390x/usr/lib/s390x-linux-gnu/ld64.so.1 (0x000002aa00000000)\n",
+      "call_status": 0
+    },
+    {
+      "label": "combined",
+      "tool": "upstream",
+      "edit_status": 0,
+      "library_sha256": "07fe5cb05a524af220937a156c53af4afb8e8dcf9d6e4d637cf97502982712e8",
+      "client_sha256": "8b4a922673d20e86808dd856db303b52eaf32c5880aa0afed36bac1a9166f427",
+      "needed": [
+        "libz-0123456789abcdef.so.1"
+      ],
+      "loader_list": "\tlinux-vdso64.so.1 (0x0000020000801000)\n\tlibz-0123456789abcdef.so.1 => /tmp/patchelf-soname-joint-s390/combined-upstream/libz-0123456789abcdef.so.1 (0x0000020000804000)\n\tlibc.so.6 => /tmp/root-foreign-guests-HlnqFKUF/s390x/usr/lib/s390x-linux-gnu/libc.so.6 (0x0000020000827000)\n\t/lib/ld64.so.1 => /tmp/root-foreign-guests-HlnqFKUF/s390x/usr/lib/s390x-linux-gnu/ld64.so.1 (0x000002aa00000000)\n",
+      "call_status": 0
+    },
+    {
+      "label": "combined",
+      "tool": "lean",
+      "edit_status": 0,
+      "library_sha256": "5c0941814d504435b79cabb8c20ce211fa711865751cc24e111d89ba7069110c",
+      "client_sha256": "8b4a922673d20e86808dd856db303b52eaf32c5880aa0afed36bac1a9166f427",
+      "needed": [
+        "libz-0123456789abcdef.so.1"
+      ],
+      "loader_list": "\tlinux-vdso64.so.1 (0x0000020000801000)\n\tlibz-0123456789abcdef.so.1 => /tmp/patchelf-soname-joint-s390/combined-lean/libz-0123456789abcdef.so.1 (0x0000020000804000)\n\tlibc.so.6 => /tmp/root-foreign-guests-HlnqFKUF/s390x/usr/lib/s390x-linux-gnu/libc.so.6 (0x0000020000824000)\n\t/lib/ld64.so.1 => /tmp/root-foreign-guests-HlnqFKUF/s390x/usr/lib/s390x-linux-gnu/ld64.so.1 (0x000002aa00000000)\n",
+      "call_status": 0
+    }
+  ],
+  "calls_passed": 8,
+  "expected_call": "zlibVersion() returns exactly 1.3.1 including NUL"
+}

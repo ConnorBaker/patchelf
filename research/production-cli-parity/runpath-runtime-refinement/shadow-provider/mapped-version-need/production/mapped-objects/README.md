@@ -43,3 +43,5 @@ The same build checked the existing first-NUL lookup, requested spelling and
 fixed-read laws. Which original files admit a public replacement preserving
 both object views remains a separate applicability question.
 [Wrapper and lookup theorems](SpellingNames.lean) · [Six compiled sources and artifacts](proof-rebind.json).
+
+[Source-qualified object projection and public swap proof](qualified/README.md).

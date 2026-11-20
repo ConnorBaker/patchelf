@@ -1,0 +1,28 @@
+diff --git a/lean/Patchelf/Elf/ClassView.lean b/lean/Patchelf/Elf/ClassView.lean
+index 149ef2ad..e38cfe19 100644
+--- a/lean/Patchelf/Elf/ClassView.lean
++++ b/lean/Patchelf/Elf/ClassView.lean
+@@ -207,15 +207,14 @@ def Format.rows (f : Format) (bs : ByteArray) (span : Span) (requireTerminator :
+     rows := rows.push (tag,row .value)
+   if requireTerminator then throw "unterminated dynamic table" else return rows
+ 
+-def refStrings (pool : ByteArray) (rows : Array (Nat × Nat)) :
+-    Except String (Array (Nat × ByteArray)) := do
+-  let table : StringTable := ⟨pool⟩
+-  let mut refs := #[]
+-  for (tag,value) in rows do
+-    if tag == 1 || tag == 14 || tag == 15 || tag == 29 then
+-      let some str := table.lookup value | throw "invalid dynamic string"
+-      refs := refs.push (tag,str)
+-  return refs
++def stringRefTag (tag : Nat) := tag == 1 || tag == 14 || tag == 15 || tag == 29
++
++def readRef (pool : ByteArray) (row : Nat × Nat) : Except String (Nat × ByteArray) := do
++  let some name := (StringTable.mk pool).lookup row.2 | throw "invalid dynamic string"
++  return (row.1,name)
++
++def refStrings (pool : ByteArray) (rows : Array (Nat × Nat)) :=
++  rows.filterMapM fun row => if stringRefTag row.1 then some <$> readRef pool row else pure none
+ 
+ /-- The named section consumer uses its linked pool; the runtime consumer
+     in ClassPlacement uses PT_DYNAMIC and virtual addresses with these same

@@ -1,0 +1,286 @@
+{
+  "decoy-1540": {
+    "input": {
+      "sha256": "19c133500354c7302365cee7f963626b33d498d6074a7ce351e67d7236d3dc5c",
+      "headerRuntimePath": [],
+      "loaderPaths": [],
+      "loaderStatus": 0,
+      "version": "apt 2.8.4 (arm64)",
+      "loaderFailure": null,
+      "dynamicDeclarations": {
+        "program": [
+          64480,
+          130016,
+          592
+        ],
+        "section": [
+          64480,
+          130016,
+          592
+        ]
+      },
+      "declaredRead": {
+        "code": 0,
+        "stdout": "sameBytes=false\nsameBytes=false sameRegisteredRead=false names=55",
+        "stderr": ""
+      },
+      "leanPrint": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "patchelf: inconsistent dynamic string-table link"
+      },
+      "cppPrint": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "readelf": []
+    },
+    "cpp": {
+      "command": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "output": {
+        "sha256": "c4a32fa03a7a82e9e0cb67d1d80bb90cf47279c4027af572282f85f74e240b33",
+        "headerRuntimePath": [
+          [
+            29,
+            1540,
+            "GLIBCXX_3.4.32"
+          ]
+        ],
+        "loaderPaths": [],
+        "loaderStatus": 127,
+        "version": "",
+        "loaderFailure": "INPUT: symbol lookup error: INPUT: undefined symbol: , version",
+        "dynamicDeclarations": {
+          "program": [
+            134320,
+            199856,
+            608
+          ],
+          "section": [
+            134320,
+            199856,
+            608
+          ]
+        },
+        "declaredRead": {
+          "code": 1,
+          "stdout": "sameBytes=false",
+          "stderr": "uncaught exception: inconsistent linked STRTAB"
+        },
+        "leanPrint": {
+          "code": 1,
+          "stdout": "",
+          "stderr": "patchelf: inconsistent dynamic string-table link"
+        },
+        "cppPrint": {
+          "code": 0,
+          "stdout": "GLIBCXX_3.4.32",
+          "stderr": ""
+        },
+        "readelf": [
+          "0x000000000000001d (RUNPATH)            Library runpath: [GLIBCXX_3.4.32]"
+        ]
+      }
+    },
+    "lean": {
+      "command": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "output": {
+        "sha256": "bbd9810afe097ad078df2ed66a43247e8ed5d15193f1ec92e555e08f3d4d520a",
+        "headerRuntimePath": [
+          [
+            29,
+            1540,
+            "GLIBCXX_3.4.32"
+          ]
+        ],
+        "loaderPaths": [
+          "GLIBCXX_3.4.32"
+        ],
+        "loaderStatus": 0,
+        "version": "apt 2.8.4 (arm64)",
+        "loaderFailure": null,
+        "dynamicDeclarations": {
+          "program": [
+            64480,
+            130016,
+            592
+          ],
+          "section": [
+            64480,
+            130016,
+            528
+          ]
+        },
+        "declaredRead": {
+          "code": 1,
+          "stdout": "sameBytes=false",
+          "stderr": "uncaught exception: expected one linked DYNAMIC"
+        },
+        "leanPrint": {
+          "code": 1,
+          "stdout": "",
+          "stderr": "patchelf: inconsistent dynamic string-table link"
+        },
+        "cppPrint": {
+          "code": 0,
+          "stdout": "GLIBCXX_3.4.32",
+          "stderr": ""
+        },
+        "readelf": [
+          "0x000000000000001d (RUNPATH)            Library runpath: [GLIBCXX_3.4.32]"
+        ]
+      }
+    }
+  },
+  "decoy-1541": {
+    "input": {
+      "sha256": "dcfc793f4638d33940258b2de02777bc231b33cb6befafa0e12dbeb09333f8ac",
+      "headerRuntimePath": [],
+      "loaderPaths": [],
+      "loaderStatus": 0,
+      "version": "apt 2.8.4 (arm64)",
+      "loaderFailure": null,
+      "dynamicDeclarations": {
+        "program": [
+          64480,
+          130016,
+          592
+        ],
+        "section": [
+          64480,
+          130016,
+          592
+        ]
+      },
+      "declaredRead": {
+        "code": 0,
+        "stdout": "sameBytes=false\nsameBytes=false sameRegisteredRead=false names=55",
+        "stderr": ""
+      },
+      "leanPrint": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "patchelf: inconsistent dynamic string-table link"
+      },
+      "cppPrint": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "readelf": []
+    },
+    "cpp": {
+      "command": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "output": {
+        "sha256": "61d7df22e1f0543ec65d0bf69b0f9cc4a47525acc53a8b2c43c9e43d790257c0",
+        "headerRuntimePath": [
+          [
+            29,
+            1541,
+            "GLIBCXX_3.4.32"
+          ]
+        ],
+        "loaderPaths": [],
+        "loaderStatus": 127,
+        "version": "",
+        "loaderFailure": "INPUT: symbol lookup error: INPUT: undefined symbol: , version",
+        "dynamicDeclarations": {
+          "program": [
+            134320,
+            199856,
+            608
+          ],
+          "section": [
+            134320,
+            199856,
+            608
+          ]
+        },
+        "declaredRead": {
+          "code": 1,
+          "stdout": "sameBytes=false",
+          "stderr": "uncaught exception: inconsistent linked STRTAB"
+        },
+        "leanPrint": {
+          "code": 1,
+          "stdout": "",
+          "stderr": "patchelf: inconsistent dynamic string-table link"
+        },
+        "cppPrint": {
+          "code": 0,
+          "stdout": "GLIBCXX_3.4.32",
+          "stderr": ""
+        },
+        "readelf": [
+          "0x000000000000001d (RUNPATH)            Library runpath: [GLIBCXX_3.4.32]"
+        ]
+      }
+    },
+    "lean": {
+      "command": {
+        "code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "output": {
+        "sha256": "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+        "headerRuntimePath": [
+          [
+            29,
+            1540,
+            "GLIBCXX_3.4.32"
+          ]
+        ],
+        "loaderPaths": [
+          "GLIBCXX_3.4.32"
+        ],
+        "loaderStatus": 0,
+        "version": "apt 2.8.4 (arm64)",
+        "loaderFailure": null,
+        "dynamicDeclarations": {
+          "program": [
+            64480,
+            130016,
+            592
+          ],
+          "section": [
+            64480,
+            130016,
+            592
+          ]
+        },
+        "declaredRead": {
+          "code": 0,
+          "stdout": "sameBytes=true\nsameBytes=true sameRegisteredRead=true names=55",
+          "stderr": ""
+        },
+        "leanPrint": {
+          "code": 1,
+          "stdout": "",
+          "stderr": "patchelf: inconsistent dynamic string-table link"
+        },
+        "cppPrint": {
+          "code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "readelf": [
+          "0x000000000000001d (RUNPATH)            Library runpath: []"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "source": "4ba7da03ea279cbad9e1b623e2944076ca5713bf3e1deaa9a6fe6b874ecae98b",
+  "editor": "0cc7c95433e01cdbc5a50990e5a7af2adec57e1b79cf78fac3f42440dd6f4827",
+  "loader": "390027e5f45f236bd1838bc54bf464c5ff01d260ab9f8b415ea8276641bce505",
+  "middle": {
+    "program": [
+      136040,
+      528,
+      528
+    ],
+    "section": [
+      136040,
+      528
+    ],
+    "program_nulls": [
+      32
+    ],
+    "section_nulls": [
+      32
+    ]
+  },
+  "intermediate": "844e5b78b12ea554a65f127a3203cfa0f4d5007dc881ae82b5bfe9c039cdf3c7",
+  "raw": "19e7811c0f2a212978e188d1d2a828cffb9772807984ce7ae13e024049f810cf",
+  "raw_layout": {
+    "program": [
+      136040,
+      528,
+      528
+    ],
+    "section": [
+      136040,
+      544
+    ],
+    "program_nulls": [],
+    "section_nulls": [
+      33
+    ]
+  },
+  "cases": {
+    "528-528": {
+      "sha256": "19e7811c0f2a212978e188d1d2a828cffb9772807984ce7ae13e024049f810cf",
+      "loader": "apt 2.8.4 (arm64)",
+      "production_readers": "valid; observer=expected one linked DYNAMIC"
+    },
+    "528-544": {
+      "sha256": "4dc93fc8b2cfcfe3d9f6a0b4705bebd776f923610aaea363b6c17c4d55e444b9",
+      "loader": "apt 2.8.4 (arm64)",
+      "production_readers": "valid; observer=expected one linked DYNAMIC"
+    },
+    "543-544": {
+      "sha256": "0ef0ed6a89c09132e8031d3646ca7063c0ae8d4fe13724baf6cc35dff0e13cda",
+      "loader": "apt 2.8.4 (arm64)",
+      "production_readers": "valid; observer=partial DYNAMIC record"
+    },
+    "544-543": {
+      "sha256": "fa689c518fbf417333c86858a974137b7cec625b4406985d0cdace24ded9f145",
+      "loader": "apt 2.8.4 (arm64)",
+      "production_readers": "valid; paths=#[(29, { data := #[108, 105, 98, 99, 46, 115, 111, 46, 54] })]; names=55; sameNames=true"
+    },
+    "544-544": {
+      "sha256": "8eb4b1a85737dd94e38e8d5943012a322cb8b51caeafd54b59254215ecffc044",
+      "loader": "apt 2.8.4 (arm64)",
+      "production_readers": "valid; paths=#[(29, { data := #[108, 105, 98, 99, 46, 115, 111, 46, 54] })]; names=55; sameNames=true"
+    },
+    "545-545": {
+      "sha256": "d1d54eeb9fb60df6027126fc50b6508296b42787801ca72d26eeba021d80febe",
+      "loader": "apt 2.8.4 (arm64)",
+      "production_readers": "valid; observer=partial DYNAMIC record"
+    }
+  }
+}

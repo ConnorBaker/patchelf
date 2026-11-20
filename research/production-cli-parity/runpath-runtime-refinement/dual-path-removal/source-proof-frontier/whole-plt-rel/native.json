@@ -1,0 +1,171 @@
+{
+  "cases": [
+    {
+      "case": "aa",
+      "input_sha256": "d4830d6eb4ef744d26f31b9b8bcffec9b71a4df56dcad6f20df0ccc3131c9655",
+      "output_sha256": "e30f39de0c80537b9f752afd936ac5e00df857a4c0819fe413f51a75c96d3868",
+      "observations": [
+        {
+          "reader": "readelf -sW",
+          "equal": true,
+          "stdout_sha256": "42ff3cfba259f9b6c0e92fb85c0d22e12ff9cc24455260ca9537c61115a26748"
+        },
+        {
+          "reader": "readelf -rW",
+          "equal": true,
+          "stdout_sha256": "a00860d15ffccd49db508c7632c0bc593bcc1ad0d91364844f696b173b9dec69"
+        }
+      ],
+      "guest": [
+        {
+          "provider": "none",
+          "exit": 127,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "3107bd122c8840408ef1a45acf0af6e683afe46b6f123db5a1f4637703d83d47"
+        },
+        {
+          "provider": "a",
+          "exit": 35,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "provider": "b",
+          "exit": 88,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "case": "ab",
+      "input_sha256": "dc105f106af2620a8f647c6e161eebf072fbabdb770ad9523980d562b989c021",
+      "output_sha256": "e30f39de0c80537b9f752afd936ac5e00df857a4c0819fe413f51a75c96d3868",
+      "observations": [
+        {
+          "reader": "readelf -sW",
+          "equal": true,
+          "stdout_sha256": "42ff3cfba259f9b6c0e92fb85c0d22e12ff9cc24455260ca9537c61115a26748"
+        },
+        {
+          "reader": "readelf -rW",
+          "equal": true,
+          "stdout_sha256": "a00860d15ffccd49db508c7632c0bc593bcc1ad0d91364844f696b173b9dec69"
+        }
+      ],
+      "guest": [
+        {
+          "provider": "none",
+          "exit": 127,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "cd8c762528940be59a6933aee5a840c4efaaf37c3574b1d00d05edded4686bdc"
+        },
+        {
+          "provider": "a",
+          "exit": 35,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "provider": "b",
+          "exit": 88,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "case": "ba",
+      "input_sha256": "b09af64da6e7808cb001d213b2d20262e17e8c9a67675d1865a1d71fd4bb74ce",
+      "output_sha256": "e30f39de0c80537b9f752afd936ac5e00df857a4c0819fe413f51a75c96d3868",
+      "observations": [
+        {
+          "reader": "readelf -sW",
+          "equal": true,
+          "stdout_sha256": "42ff3cfba259f9b6c0e92fb85c0d22e12ff9cc24455260ca9537c61115a26748"
+        },
+        {
+          "reader": "readelf -rW",
+          "equal": true,
+          "stdout_sha256": "a00860d15ffccd49db508c7632c0bc593bcc1ad0d91364844f696b173b9dec69"
+        }
+      ],
+      "guest": [
+        {
+          "provider": "none",
+          "exit": 127,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "a537499b87cc9533456c09ff239a31e7d2c04086479461d7e35a7a93002e6050"
+        },
+        {
+          "provider": "a",
+          "exit": 35,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "provider": "b",
+          "exit": 88,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "case": "bb",
+      "input_sha256": "6f3ad45f615f80834bf2d84397d0e199271fee3d478abcc456fd12ad80efe350",
+      "output_sha256": "e30f39de0c80537b9f752afd936ac5e00df857a4c0819fe413f51a75c96d3868",
+      "observations": [
+        {
+          "reader": "readelf -sW",
+          "equal": true,
+          "stdout_sha256": "42ff3cfba259f9b6c0e92fb85c0d22e12ff9cc24455260ca9537c61115a26748"
+        },
+        {
+          "reader": "readelf -rW",
+          "equal": true,
+          "stdout_sha256": "a00860d15ffccd49db508c7632c0bc593bcc1ad0d91364844f696b173b9dec69"
+        }
+      ],
+      "guest": [
+        {
+          "provider": "none",
+          "exit": 127,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "8053d92e75098ff3fe38c04e50847e23e3b89bb7bb97b9d00c0b90b54b5e1ec5"
+        },
+        {
+          "provider": "a",
+          "exit": 35,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "provider": "b",
+          "exit": 88,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "case": "distinct",
+      "input_sha256": "69f8cd1e0d751499e3cdd9e363308adc99ea373be68cf1530b1a10b597f67736",
+      "output_sha256": "54092ea3b048192d8e0d2c33a6e87b98e2940b0c457a06c7a0f6526a83d3af2a",
+      "observations": [
+        {
+          "reader": "readelf -sW",
+          "equal": true,
+          "stdout_sha256": "42ff3cfba259f9b6c0e92fb85c0d22e12ff9cc24455260ca9537c61115a26748"
+        },
+        {
+          "reader": "readelf -rW",
+          "equal": true,
+          "stdout_sha256": "a00860d15ffccd49db508c7632c0bc593bcc1ad0d91364844f696b173b9dec69"
+        }
+      ]
+    }
+  ],
+  "qemu_sha256": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483",
+  "scope": "Finite guest controls and independent section-selected symbol/relocation observations; no general loader theorem"
+}

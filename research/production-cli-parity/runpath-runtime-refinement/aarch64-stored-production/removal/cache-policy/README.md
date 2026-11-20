@@ -1,0 +1,31 @@
+# Cache policy before numeric removal
+
+The initial normal numeric-removal branch incorrectly bypassed the existing cache action when pure removal returned identical bytes. Real source reads expose the difference on a pathless ELF64 AArch64 cached library. The correction in `69cec7bd` requires the actual source `ResolutionCache.cacheOwner` to return `.ok none`; otherwise the command falls through to its existing cache-removal implementation. This is a conservative fast-route eligibility condition, not ELF validity or a proposed universal cache policy.
+
+| Pathless source | Old normal command | Initial numeric branch | Upstream C++ |
+| --- | --- | --- | --- |
+| Named and runtime cache | Removes cache | Keeps cache | Removes cache |
+| Named-only cache | Removes cache | Keeps cache | Removes cache |
+| Runtime-only cache | Removes cache | Keeps cache | Keeps cache |
+
+All nine commands return success. `observations-before.json` records the same actual numeric path reader, named section selector and runtime note reader on every original and output. Every original is pathless. The first two cases are concrete regressions against the prior command and upstream. The third records a pre-existing production/upstream policy difference; this patch preserves prior production behavior rather than silently adopting a new policy.
+
+The original `actual-cache.so` has SHA256 `24cb0536588abe3419cfff2feba56ca233de5c9ffb1ffc093a426dd4a19eee5f`. The actual certified whole-record pure remover first makes the pathless cached source. One variant changes only `.note.nixos.ldcache` to `.NOTE.nixos.ldcache`; another changes only the cache program header's type from PT_NOTE to PT_NULL. Neither variant is claimed to be a generally valid or loadable installation. These controls test actual source interpretation and normal file operations, not provider behavior.
+
+`CachePolicy.lean` derives `removeWithProgramMap = .ok (src,pure)` and `prepareEdit = .ok (src,pure,none)` from the same source selector returning no owner. Both proofs use only standard axioms. The Flags leaf strictly compiled against coordinated source `5e3ad79f`. The fixed joint source `0017089aec5a9dd994cf53973b781f93da991687` and actual native executable SHA256 `665bd4b2f57c4dcef0a0331be957cd12a2f5260c7588805380865ee6e0d29765` then passed all nine cache-policy commands. Each fixed candidate output is byte-identical to the prior normal output. Twelve fresh actual file observations check the cache owners on sources and outputs. `fixed.json` and the three `*-observations-fixed.json` records preserve these results. No claim rests on the initial failing proof attempt (which omitted explicit Except bind/pure reduction).
+
+The pure repeated-removal identity law is unchanged. A whole command can still remove an independently observed cache, so it need not be byte identity on a pathless file. Publication identity is conditional on reaching publication with unchanged bytes after that independent action. Cache-free pathless inputs with malformed relocation metadata remain exact identities; `../identity-final.json` records twelve base/candidate commands, without native execution of malformed files.
+
+Run `run.py --cached CACHED_SOURCE --lean LEAN --imports IMPORTS --base OLD_NORMAL --candidate FIXED_NORMAL --upstream UPSTREAM --out FRESH_DIR`. The runner invokes the same certified pure remover, constructs the two one-field variants, runs all three actual executables, checks fixed output equality with the prior normal operation, and independently reopens all sources/outputs. The original cached source and established imports are explicit caller inputs; no private path is embedded in the runner.
+
+`identity-fixed.json` separately reruns twelve cache-free unchanged-file commands on that executable; `productive-fixed.json` reruns the three protected residual alternatives and three exact repeat identities. The first identity-grid invocation incorrectly supplied the renamed source to the old base, which correctly refused missing `.dynstr`; the failed invocation produced no successful comparison. The corrected run uses the pinned ordinary pathless source, verifies its hash and passes. This is a fixture-selection harness error, not a product failure.
+
+The final joint `5a9d5f6e` / native `3bb4f281` repeats every requested slice: nine cache commands and twelve fresh cache observations, twelve pathless identity commands, three pure Stop controls, three normal productive removals and three repeat identities. Every cache command/observation record matches the preceding verified joint. Both proof-only consumers also strictly recompile against the final joint imports. `final-joint.json` records this bounded final rebind; full-suite and transitive-build verification remain separately attributed.
+
+## Independent runtime and package observations
+
+With the experimental Nix loader, a pathless requester with a renamed cache section still resolves zlib 1.3.2 from the cached store path. Upstream removal leaves that file byte-identical. The 5a command clears the mapped note and the isolated loader then exits 127 for missing libz. When the section retains its recognized name, both editors clear the cache and both edited runs exit 127. These checks used the same loader, libc directory and request executable in six isolated invocations. [Requester hashes and provider output](consumer/root-loader.json).
+
+Nix scans the output bytes for store references. On the first pathless fixture the old path string still refers to zlib even after 5a invalidates the cache. On a second fixture the preceding empty-path replacement had scrubbed that string. Removal with upstream leaves the cached provider active and a direct Nix reference to zlib. With 5a, the isolated loader reports the missing provider and Nix reports no direct references and only the output itself in its closure. The recorded references and requisites were independently queried from each of the five built store outputs. This deliberate difference from upstream is confined to a renamed cache recognized by the loader. [Store outputs, direct references, closures and paired executions](consumer/root-closure.json).
+
+The [portable application replay](application/README.md) reconstructs both requester families and scans newly built Nix outputs.

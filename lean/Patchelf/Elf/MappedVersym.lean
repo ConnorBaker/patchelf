@@ -114,10 +114,7 @@ def Role.exports (r : Role) := (r.lookup, r.symbols, r.names, r.objects)
 def observeRows (v : View) (bs : ByteArray) (layers : List LoadPages) (dyn : Nat)
     (rows : Array (Nat × Nat)) (poolBytes : ByteArray) : Except String Role := do
   let tag := 0x6ffffff0
-  let select := fun (k : Nat) => do
-    let j ← uniqueIndex rows (·.1 == k) "versioned symbol table coordinate"
-    let some (_,address) := rows[j]? | throw "missing versioned symbol coordinate"
-    return address
+  let select := fun tag => dynamicValue rows tag "versioned symbol table coordinate" "missing versioned symbol coordinate"
   let f := v.format
   let read := v.runtimeBytes (some layers) bs
   let hasVersions := rows.any (·.1 == tag)

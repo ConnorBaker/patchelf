@@ -1,0 +1,115 @@
+diff --git a/lean/Patchelf/Elf/ByteRoundtrip.lean b/lean/Patchelf/Elf/ByteRoundtrip.lean
+index 069700c0..1a1a48e2 100644
+--- a/lean/Patchelf/Elf/ByteRoundtrip.lean
++++ b/lean/Patchelf/Elf/ByteRoundtrip.lean
+@@ -87,7 +87,8 @@ open Patchelf.Elf.Encoder
+ theorem encode_size_eq (e : ElfFile) :
+     (encode e).size = encodedFileSize
+       (prepLayoutForEncode (syncDtStrszInFile e)) := by
+-  unfold encode encodeBody
++  unfold encode
++  rw [encodeBody_eq]
+   -- After the three header-class splices, the running buffer has size
+   -- `encodedFileSize e` (by `zeroBytes_size` + three `splice_size`).
+   -- The per-section foldl preserves this.
+@@ -137,7 +138,7 @@ theorem readU8_encode_in_header (e : ElfFile)
+   have hEnc : encode e = encodeBody e := by
+     unfold encode; rw [hSync]; simp [hLay]
+   rw [hEnc]
+-  unfold encodeBody
++  rw [encodeBody_eq]
+   -- Encoder bounds the simproc's omega-discharger needs in scope.
+   have hPhdrEnd : e.header.phoff.val + e.phdrs.size * Layout.phdrSize
+                   ≤ encodedFileSize e := phdr_end_le_encodedFileSize e
+@@ -516,7 +517,7 @@ theorem readU8_encode_in_phdr (e : ElfFile)
+   have hEnc : encode e = encodeBody e := by
+     unfold encode; rw [hSync]; simp [hLay]
+   rw [hEnc]
+-  unfold encodeBody
++  rw [encodeBody_eq]
+   -- Step 1: section foldl preserves byte at `phoff + k`.  The fold
+   -- input has size `encodedFileSize e` (3 splices + zeroBytes; size
+   -- chain via `splice_size`/`zeroBytes_size`).
+@@ -745,7 +746,7 @@ theorem readU8_encode_in_shdr (e : ElfFile)
+   have hEnc : encode e = encodeBody e := by
+     unfold encode; rw [hSync]; simp [hLay]
+   rw [hEnc]
+-  unfold encodeBody
++  rw [encodeBody_eq]
+   have hShdrEnd : e.header.shoff.val + e.sections.size * Layout.shdrSize
+                   ≤ encodedFileSize e := shdr_end_le_encodedFileSize e
+   -- Step 1: section foldl preserves byte at `shoff + k`.
+@@ -927,7 +928,7 @@ theorem readU8_encode_in_section (e : ElfFile)
+   have hEnc : encode e = encodeBody e := by
+     unfold encode; rw [hSync]; simp [hLay]
+   rw [hEnc]
+-  unfold encodeBody
++  rw [encodeBody_eq]
+   -- Section i fits in the encoder buffer.
+   have hSectionFit : (e.sections[i]'hi).offset.val
+                   + (e.sections[i]'hi).encodedSize
+diff --git a/lean/Patchelf/Elf/Encoder.lean b/lean/Patchelf/Elf/Encoder.lean
+index 671ff37d..93dc269f 100644
+--- a/lean/Patchelf/Elf/Encoder.lean
++++ b/lean/Patchelf/Elf/Encoder.lean
+@@ -32,6 +32,7 @@ public import Patchelf.Elf.Writer
+ public import Patchelf.Elf.Splice
+ public import Patchelf.Elf.Serialize
+ public import Patchelf.Elf.Schemas
++public import Patchelf.Elf.SharedProgramSchema
+ public import Patchelf.Elf.DynamicLemmas
+ public import Patchelf.Elf.SectionOps
+ public import Patchelf.Elf.LayoutEngine
+@@ -451,7 +452,7 @@ def sectionFoldStep (buf : ByteArray) (s : Section) : ByteArray :=
+   let buf0 := zeroBytes total
+   let buf1 := splice buf0 0 (Patchelf.Elf.ElfHeader.write e.header)
+   let buf2 := splice buf1 e.header.phoff.val
+-    (writeArray Patchelf.Elf.ProgramHeader.write e.phdrs)
++    (writeArray Patchelf.Elf.ClassView.programWrite e.phdrs)
+   let buf3 := splice buf2 e.header.shoff.val
+     (writeArray Patchelf.Elf.SectionHeader.write (e.sections.map toShdr))
+   e.sections.foldl (init := buf3) sectionFoldStep
+@@ -469,7 +470,8 @@ theorem encodeBody_eq (e : ElfFile) :
+       let buf3 := splice buf2 e.header.shoff.val
+         (writeArray Patchelf.Elf.SectionHeader.write (e.sections.map toShdr))
+       e.sections.foldl (init := buf3) sectionFoldStep := by
+-  unfold encodeBody; rfl
++  unfold encodeBody
++  rw [show ClassView.programWrite = ProgramHeader.write from funext ClassView.programWrite_eq]
+ 
+ /-- Layout pre-pass for the encoder.  When the input is already laid out
+     (`layoutAlreadyValid e = true`), this is the identity — preserving
+diff --git a/lean/Patchelf/Elf/SharedProgramSchema.lean b/lean/Patchelf/Elf/SharedProgramSchema.lean
+new file mode 100644
+index 00000000..5c0b2288
+--- /dev/null
++++ b/lean/Patchelf/Elf/SharedProgramSchema.lean
+@@ -0,0 +1,28 @@
++module
++public import Patchelf.Elf.ClassView
++public import Patchelf.Elf.Schemas
++@[expose] public section
++namespace Patchelf.Elf.ClassView
++/-- Widths used by both ELF program-header classes. Values wrap to the wire word. -/
++def Format.programScalar (f : Format) (width value : Nat) : ByteArray :=
++  let le := if width == 4 then Writer.writeU32 value.toUInt32 else Writer.writeU64 value.toUInt64
++  if f.msb then ⟨le.data.reverse⟩ else le
++/-- Construction consumes the SAME ordered field declaration as observation. -/
++def Format.encodeProgramSchema (f : Format) (values : Slot → Nat) : Schema → ByteArray
++  | [] => ByteArray.empty
++  | (slot,width)::rest => f.programScalar width (values slot) ++ f.encodeProgramSchema values rest
++
++def programValues (p : ProgramHeader) : Slot → Nat
++  | .kind => p.type.raw.toNat | .flags => p.flags.toNat
++  | .offset => p.offset.val | .address => p.vaddr.val
++  | .physicalAddress => p.paddr.val | .fileSize => p.filesz.val
++  | .memorySize => p.memsz.val | .alignment => p.align.val
++  | _ => 0
++
++def programWrite (p : ProgramHeader) : ByteArray :=
++  Format.encodeProgramSchema ⟨true,false⟩ (programValues p) (Format.program ⟨true,false⟩)
++
++theorem programWrite_eq (p : ProgramHeader) : programWrite p = p.write := by
++  simp [programWrite,Format.encodeProgramSchema,Format.program,Format.word,
++    Format.programScalar,programValues,ProgramHeader.write,ByteArray.append_assoc]
++end Patchelf.Elf.ClassView

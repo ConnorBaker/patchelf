@@ -1,0 +1,97 @@
+{
+  "editor": "fbc2b436fc3f2ee53642be79a54f0e130dedf94dc88b78c8643f696f5137151a",
+  "seed": "543b3f9c9d60d21aacfdeff48723b838e51744b0dd2308fc02f7e632cda3e84e",
+  "cases": {
+    "single-source": {
+      "edit": null,
+      "source_unchanged": true,
+      "printed": "$ORIGIN/lib",
+      "observed": [
+        "$ORIGIN/lib"
+      ],
+      "guest": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "sha256": "b97351ecb5913b40c184b76f1cda294c5503284fdaf5a9199cbd2076b092c018"
+    },
+    "single-remove": {
+      "edit": [
+        0,
+        ""
+      ],
+      "source_unchanged": false,
+      "printed": "",
+      "observed": [],
+      "guest": [
+        127,
+        "",
+        "{file}: error while loading shared libraries: libfoo.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "sha256": "aef6edca1863b38022ea52d1742885cb847d869fce96d38f57308061fbec6ca2"
+    },
+    "same-source": {
+      "edit": null,
+      "source_unchanged": true,
+      "printed": "$ORIGIN/lib",
+      "observed": [
+        "$ORIGIN/lib"
+      ],
+      "guest": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "sha256": "c5d2d7004d1addf826e1b2668ffa7adee80c40011c8edb46aa994729ac694a2d"
+    },
+    "same-remove": {
+      "edit": [
+        0,
+        ""
+      ],
+      "source_unchanged": false,
+      "printed": "",
+      "observed": [
+        "$ORIGIN/lib"
+      ],
+      "guest": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "sha256": "3af110299981abc709a57195e1607defb57b3753be7c17c2c22df3922d686335"
+    },
+    "different-source": {
+      "edit": null,
+      "source_unchanged": true,
+      "printed": "$ORIGIN/lib",
+      "observed": [
+        "$ORIGIN/lib"
+      ],
+      "guest": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "sha256": "1f601e0cf7724bcfcf23c650748375e8d78230f083e2ba3a0ebd8729cc8ffdc1"
+    },
+    "different-remove": {
+      "edit": [
+        0,
+        ""
+      ],
+      "source_unchanged": false,
+      "printed": "",
+      "observed": [
+        "$ORIGIN/lib"
+      ],
+      "guest": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "sha256": "404dcf308dc17d8d018b3791dd45d66918c928aff0071d560b2425142265f634"
+    }
+  }
+}

@@ -1,0 +1,371 @@
+{
+  "binary": "69b12a85ca93e1a69559013083feb36cf7dfe6b715b31391da7eec7e47ade673",
+  "sources": {
+    "mapped": "5a8ad92b024691d92729c4c432596111792674087b485214dd3183590a796f35",
+    "ordinary": "7bf3b27d2a055e11924bfaa19464ce1e25d27a96c094db690d151e8463b2e38d",
+    "cached": "72e398bc272d1b086ad5451f1382847611df003f92c57d4e0cfe4af68ad69ae0",
+    "malformed": "953f2eef1037c57d44a710168e73eb66f29bf93cecf818f57b6bb18ff4649ee6",
+    "both": "249be7af07c7801210f5d8b0b09447a83e20c9ed817f40dc7bd6c762106ddd44",
+    "short": "734834fc6acf0ffed12f6c52fbdf86699ef61c92f7343080ec73e24de0bbe4c2"
+  },
+  "cases": [
+    [
+      "mapped",
+      "print-only",
+      0,
+      "libchoice.so\n",
+      "",
+      "source"
+    ],
+    [
+      "mapped",
+      "empty-replacement-list",
+      0,
+      "",
+      "",
+      "source"
+    ],
+    [
+      "mapped",
+      "change",
+      1,
+      "",
+      "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note\n",
+      "sentinel"
+    ],
+    [
+      "mapped",
+      "identity",
+      1,
+      "",
+      "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note\n",
+      "sentinel"
+    ],
+    [
+      "mapped",
+      "absent",
+      1,
+      "",
+      "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note\n",
+      "sentinel"
+    ],
+    [
+      "mapped",
+      "empty-name",
+      1,
+      "",
+      "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note\n",
+      "sentinel"
+    ],
+    [
+      "ordinary",
+      "print-only",
+      0,
+      "libchoice.so\n",
+      "",
+      "source"
+    ],
+    [
+      "ordinary",
+      "empty-replacement-list",
+      0,
+      "",
+      "",
+      "source"
+    ],
+    [
+      "ordinary",
+      "change",
+      0,
+      "",
+      "",
+      "01b49465ec10891c7e5c1e7865032224b20085d24dc1db3bae150cc0eed02957"
+    ],
+    [
+      "ordinary",
+      "identity",
+      0,
+      "",
+      "",
+      "source"
+    ],
+    [
+      "ordinary",
+      "absent",
+      0,
+      "",
+      "",
+      "source"
+    ],
+    [
+      "ordinary",
+      "empty-name",
+      0,
+      "",
+      "",
+      "550cda2bc2fbeecaf4d4cd68a76d6472cbbd889f74bb266244e13cdf5d13360c"
+    ],
+    [
+      "cached",
+      "print-only",
+      0,
+      "libchoice.so\n",
+      "",
+      "source"
+    ],
+    [
+      "cached",
+      "empty-replacement-list",
+      0,
+      "",
+      "",
+      "source"
+    ],
+    [
+      "cached",
+      "change",
+      1,
+      "",
+      "patchelf: cached foreign replacement requires cache policy\n",
+      "sentinel"
+    ],
+    [
+      "cached",
+      "identity",
+      1,
+      "",
+      "patchelf: cached foreign replacement requires cache policy\n",
+      "sentinel"
+    ],
+    [
+      "cached",
+      "absent",
+      1,
+      "",
+      "patchelf: cached foreign replacement requires cache policy\n",
+      "sentinel"
+    ],
+    [
+      "cached",
+      "empty-name",
+      1,
+      "",
+      "patchelf: cached foreign replacement requires cache policy\n",
+      "sentinel"
+    ],
+    [
+      "malformed",
+      "print-only",
+      0,
+      "libchoice.so\n",
+      "",
+      "source"
+    ],
+    [
+      "malformed",
+      "empty-replacement-list",
+      0,
+      "",
+      "",
+      "source"
+    ],
+    [
+      "malformed",
+      "change",
+      1,
+      "",
+      "patchelf: inaccessible i386 relocation memory\n",
+      "sentinel"
+    ],
+    [
+      "malformed",
+      "identity",
+      1,
+      "",
+      "patchelf: inaccessible i386 relocation memory\n",
+      "sentinel"
+    ],
+    [
+      "malformed",
+      "absent",
+      1,
+      "",
+      "patchelf: inaccessible i386 relocation memory\n",
+      "sentinel"
+    ],
+    [
+      "malformed",
+      "empty-name",
+      1,
+      "",
+      "patchelf: inaccessible i386 relocation memory\n",
+      "sentinel"
+    ],
+    [
+      "both",
+      "print-only",
+      0,
+      "libchoice.so\n",
+      "",
+      "source"
+    ],
+    [
+      "both",
+      "empty-replacement-list",
+      0,
+      "",
+      "",
+      "source"
+    ],
+    [
+      "both",
+      "change",
+      1,
+      "",
+      "patchelf: inaccessible i386 relocation memory\n",
+      "sentinel"
+    ],
+    [
+      "both",
+      "identity",
+      1,
+      "",
+      "patchelf: inaccessible i386 relocation memory\n",
+      "sentinel"
+    ],
+    [
+      "both",
+      "absent",
+      1,
+      "",
+      "patchelf: inaccessible i386 relocation memory\n",
+      "sentinel"
+    ],
+    [
+      "both",
+      "empty-name",
+      1,
+      "",
+      "patchelf: inaccessible i386 relocation memory\n",
+      "sentinel"
+    ],
+    [
+      "short",
+      "print-only",
+      1,
+      "",
+      "patchelf: invalid ELF identification\n",
+      "sentinel"
+    ],
+    [
+      "short",
+      "empty-replacement-list",
+      1,
+      "",
+      "patchelf: invalid ELF identification\n",
+      "sentinel"
+    ],
+    [
+      "short",
+      "change",
+      1,
+      "",
+      "patchelf: invalid ELF identification\n",
+      "sentinel"
+    ],
+    [
+      "short",
+      "identity",
+      1,
+      "",
+      "patchelf: invalid ELF identification\n",
+      "sentinel"
+    ],
+    [
+      "short",
+      "absent",
+      1,
+      "",
+      "patchelf: invalid ELF identification\n",
+      "sentinel"
+    ],
+    [
+      "short",
+      "empty-name",
+      1,
+      "",
+      "patchelf: invalid ELF identification\n",
+      "sentinel"
+    ]
+  ],
+  "stages": [
+    "(\"mapped\",",
+    " \"error foreign dependency edit requires absence of a mapped NixOS resolution note\",",
+    " \"ok\",",
+    " [\"error foreign dependency edit requires absence of a mapped NixOS resolution note\",",
+    "  \"error foreign dependency edit requires absence of a mapped NixOS resolution note\",",
+    "  \"error foreign dependency edit requires absence of a mapped NixOS resolution note\",",
+    "  \"error foreign dependency edit requires absence of a mapped NixOS resolution note\",",
+    "  \"error foreign dependency edit requires absence of a mapped NixOS resolution note\"])",
+    "(\"ordinary\", \"ok\", \"ok\", [\"ok\", \"ok\", \"ok\", \"ok\", \"ok\"])",
+    "(\"cached\",",
+    " \"error cached foreign replacement requires cache policy\",",
+    " \"ok\",",
+    " [\"error cached foreign replacement requires cache policy\", \"error cached foreign replacement requires cache policy\",",
+    "  \"error cached foreign replacement requires cache policy\", \"error cached foreign replacement requires cache policy\",",
+    "  \"error cached foreign replacement requires cache policy\"])",
+    "(\"malformed\",",
+    " \"ok\",",
+    " \"error inaccessible i386 relocation memory\",",
+    " [\"error inaccessible i386 relocation memory\", \"error inaccessible i386 relocation memory\",",
+    "  \"error inaccessible i386 relocation memory\", \"error inaccessible i386 relocation memory\",",
+    "  \"error inaccessible i386 relocation memory\"])",
+    "(\"both\",",
+    " \"error cached foreign replacement requires cache policy\",",
+    " \"error inaccessible i386 relocation memory\",",
+    " [\"error inaccessible i386 relocation memory\", \"error inaccessible i386 relocation memory\",",
+    "  \"error inaccessible i386 relocation memory\", \"error inaccessible i386 relocation memory\",",
+    "  \"error inaccessible i386 relocation memory\"])",
+    "(\"short\",",
+    " \"error invalid ELF identification\",",
+    " \"error invalid ELF identification\",",
+    " [\"error invalid ELF identification\", \"error invalid ELF identification\", \"error invalid ELF identification\",",
+    "  \"error invalid ELF identification\", \"error invalid ELF identification\"])",
+    "(\"mapped\", \"mapped\", \"ok\", \"target\")",
+    "(\"mapped\", \"ordinary\", \"error foreign dependency edit requires absence of a mapped NixOS resolution note\", \"sentinel\")",
+    "(\"mapped\", \"cached\", \"error foreign dependency edit requires absence of a mapped NixOS resolution note\", \"sentinel\")",
+    "(\"mapped\", \"malformed\", \"error foreign dependency edit requires absence of a mapped NixOS resolution note\", \"sentinel\")",
+    "(\"mapped\", \"both\", \"error foreign dependency edit requires absence of a mapped NixOS resolution note\", \"sentinel\")",
+    "(\"mapped\", \"short\", \"error foreign dependency edit requires absence of a mapped NixOS resolution note\", \"sentinel\")",
+    "(\"ordinary\", \"mapped\", \"error foreign dependency edit requires absence of a mapped NixOS resolution note\", \"sentinel\")",
+    "(\"ordinary\", \"ordinary\", \"ok\", \"target\")",
+    "(\"ordinary\", \"cached\", \"error cached foreign replacement requires cache policy\", \"sentinel\")",
+    "(\"ordinary\", \"malformed\", \"ok\", \"target\")",
+    "(\"ordinary\", \"both\", \"error cached foreign replacement requires cache policy\", \"sentinel\")",
+    "(\"ordinary\", \"short\", \"error invalid ELF identification\", \"sentinel\")",
+    "(\"cached\", \"mapped\", \"error cached foreign replacement requires cache policy\", \"sentinel\")",
+    "(\"cached\", \"ordinary\", \"error cached foreign replacement requires cache policy\", \"sentinel\")",
+    "(\"cached\", \"cached\", \"ok\", \"target\")",
+    "(\"cached\", \"malformed\", \"error cached foreign replacement requires cache policy\", \"sentinel\")",
+    "(\"cached\", \"both\", \"error cached foreign replacement requires cache policy\", \"sentinel\")",
+    "(\"cached\", \"short\", \"error cached foreign replacement requires cache policy\", \"sentinel\")",
+    "(\"malformed\", \"mapped\", \"error foreign dependency edit requires absence of a mapped NixOS resolution note\", \"sentinel\")",
+    "(\"malformed\", \"ordinary\", \"ok\", \"target\")",
+    "(\"malformed\", \"cached\", \"error cached foreign replacement requires cache policy\", \"sentinel\")",
+    "(\"malformed\", \"malformed\", \"ok\", \"target\")",
+    "(\"malformed\", \"both\", \"error cached foreign replacement requires cache policy\", \"sentinel\")",
+    "(\"malformed\", \"short\", \"error invalid ELF identification\", \"sentinel\")",
+    "(\"both\", \"mapped\", \"error cached foreign replacement requires cache policy\", \"sentinel\")",
+    "(\"both\", \"ordinary\", \"error cached foreign replacement requires cache policy\", \"sentinel\")",
+    "(\"both\", \"cached\", \"error cached foreign replacement requires cache policy\", \"sentinel\")",
+    "(\"both\", \"malformed\", \"error cached foreign replacement requires cache policy\", \"sentinel\")",
+    "(\"both\", \"both\", \"ok\", \"target\")",
+    "(\"both\", \"short\", \"error cached foreign replacement requires cache policy\", \"sentinel\")",
+    "(\"short\", \"mapped\", \"error invalid ELF identification\", \"sentinel\")",
+    "(\"short\", \"ordinary\", \"error invalid ELF identification\", \"sentinel\")",
+    "(\"short\", \"cached\", \"error invalid ELF identification\", \"sentinel\")",
+    "(\"short\", \"malformed\", \"error invalid ELF identification\", \"sentinel\")",
+    "(\"short\", \"both\", \"error invalid ELF identification\", \"sentinel\")",
+    "(\"short\", \"short\", \"ok\", \"target\")"
+  ]
+}

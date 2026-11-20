@@ -1,0 +1,313 @@
+{
+  "binary": "0cc7c95433e01cdbc5a50990e5a7af2adec57e1b79cf78fac3f42440dd6f4827",
+  "cases": {
+    "named-agree": {
+      "source": "48f49dc6153c4ac721d9cf2982d2534c4a9e37b9f9bc60882e0c7710ea1e6a9f",
+      "before": [
+        [
+          1879048214,
+          4341760
+        ],
+        [
+          1879048245,
+          4341760
+        ]
+      ],
+      "guest_before": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "start": {
+        "stop": "T05",
+        "entry": "0x400600",
+        "named": "0x0",
+        "alternate": "0x2b2f0e30",
+        "pointed_r_version": {
+          "0x2b2f0e30": 1
+        }
+      },
+      "rc": 0,
+      "stderr": "",
+      "output": "2df00b9f577897b8b1502393dd8a73d241e603215a0bd7e5ac9682476b6ab79e",
+      "after": [
+        [
+          1879048214,
+          4341760
+        ],
+        [
+          1879048245,
+          4325392
+        ]
+      ],
+      "guest_after": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "initialized": {
+        "stop": "T05",
+        "entry": "0x400600",
+        "named": "0x2b2f0e30",
+        "alternate": "0x0",
+        "pointed_r_version": {
+          "0x2b2f0e30": 1
+        }
+      }
+    },
+    "named-different-absolute": {
+      "source": "d054d42d065b08d65d2d5e03ded4b5a96b59c929b61d38240bbf0ad251231370",
+      "before": [
+        [
+          1879048214,
+          4325392
+        ],
+        [
+          1879048245,
+          4341760
+        ]
+      ],
+      "guest_before": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "start": {
+        "stop": "T05",
+        "entry": "0x400600",
+        "named": "0x0",
+        "alternate": "0x2b2f0e30",
+        "pointed_r_version": {
+          "0x2b2f0e30": 1
+        }
+      },
+      "rc": 0,
+      "stderr": "",
+      "output": "5ed7ca0f7c6ecb6bd5554f01176498543952a7e468a4d40ea920e811851d134a",
+      "after": [
+        [
+          1879048214,
+          4325392
+        ],
+        [
+          1879048245,
+          4325392
+        ]
+      ],
+      "guest_after": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "initialized": {
+        "stop": "T05",
+        "entry": "0x400600",
+        "named": "0x2b2f0e30",
+        "alternate": "0x0",
+        "pointed_r_version": {
+          "0x2b2f0e30": 1
+        }
+      }
+    },
+    "named-relative-only": {
+      "source": "b6a8c05298714e78c3d3842f1201bd4ee7a41c467a5adde86d4cbbb80c9e5148",
+      "before": [
+        [
+          1879048245,
+          4341760
+        ]
+      ],
+      "guest_before": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "start": {
+        "stop": "T05",
+        "entry": "0x400600",
+        "named": "0x0",
+        "alternate": "0x2b2f0e30",
+        "pointed_r_version": {
+          "0x2b2f0e30": 1
+        }
+      },
+      "rc": 0,
+      "stderr": "",
+      "output": "11011dee5bbe524238b78b1f25a4b044c454a34acd87035181825eb35dec6dfb",
+      "after": [
+        [
+          1879048245,
+          4325392
+        ]
+      ],
+      "guest_after": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "initialized": {
+        "stop": "T05",
+        "entry": "0x400600",
+        "named": "0x2b2f0e30",
+        "alternate": "0x0",
+        "pointed_r_version": {
+          "0x2b2f0e30": 1
+        }
+      }
+    },
+    "missing-agree": {
+      "source": "2ea547e31f0f730e836a1c351c362742769f0ee1a7dae402a28be927a1dfd669",
+      "before": [
+        [
+          1879048214,
+          4341760
+        ],
+        [
+          1879048245,
+          4341760
+        ]
+      ],
+      "guest_before": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "start": {
+        "stop": "T05",
+        "entry": "0x400600",
+        "named": "0x0",
+        "alternate": "0x2b2f0e30",
+        "pointed_r_version": {
+          "0x2b2f0e30": 1
+        }
+      },
+      "rc": 0,
+      "stderr": "",
+      "output": "39d4fac8684817b7ff6e181ba058f1aac80d0e9280af4e47177ae6fe00fa5936",
+      "after": [
+        [
+          1879048214,
+          4341760
+        ],
+        [
+          1879048245,
+          4341760
+        ]
+      ],
+      "guest_after": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "initialized": {
+        "stop": "T05",
+        "entry": "0x400600",
+        "named": "0x0",
+        "alternate": "0x2b2f0e30",
+        "pointed_r_version": {
+          "0x2b2f0e30": 1
+        }
+      }
+    },
+    "missing-different-absolute": {
+      "source": "b49785df5a27261c7940971b5986d7c1f35f64f1dec372caa3eb5a8dfa7c4044",
+      "before": [
+        [
+          1879048214,
+          4325392
+        ],
+        [
+          1879048245,
+          4341760
+        ]
+      ],
+      "guest_before": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "start": {
+        "stop": "T05",
+        "entry": "0x400600",
+        "named": "0x0",
+        "alternate": "0x2b2f0e30",
+        "pointed_r_version": {
+          "0x2b2f0e30": 1
+        }
+      },
+      "rc": 1,
+      "stderr": "patchelf: MIPS debug pointer referents disagree\n",
+      "output": "b49785df5a27261c7940971b5986d7c1f35f64f1dec372caa3eb5a8dfa7c4044",
+      "after": [
+        [
+          1879048214,
+          4325392
+        ],
+        [
+          1879048245,
+          4341760
+        ]
+      ],
+      "guest_after": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "initialized": {
+        "stop": "T05",
+        "entry": "0x400600",
+        "named": "0x0",
+        "alternate": "0x2b2f0e30",
+        "pointed_r_version": {
+          "0x2b2f0e30": 1
+        }
+      }
+    },
+    "missing-relative-only": {
+      "source": "41267a5bc245b65cb746914d20e5b89a94a57c23e441df935ef81a4a7b2b7589",
+      "before": [
+        [
+          1879048245,
+          4341760
+        ]
+      ],
+      "guest_before": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "start": {
+        "stop": "T05",
+        "entry": "0x400600",
+        "named": "0x0",
+        "alternate": "0x2b2f0e30",
+        "pointed_r_version": {
+          "0x2b2f0e30": 1
+        }
+      },
+      "rc": 0,
+      "stderr": "",
+      "output": "d5bcd13730e4e68bb415e4a7707731b685db8febcf7d7f9ff60adad508dcf93b",
+      "after": [
+        [
+          1879048245,
+          4341760
+        ]
+      ],
+      "guest_after": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "initialized": {
+        "stop": "T05",
+        "entry": "0x400600",
+        "named": "0x0",
+        "alternate": "0x2b2f0e30",
+        "pointed_r_version": {
+          "0x2b2f0e30": 1
+        }
+      }
+    }
+  }
+}
