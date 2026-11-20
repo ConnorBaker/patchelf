@@ -1,0 +1,347 @@
+{
+  "builds": [
+    {
+      "module": "SelectedHash",
+      "source_sha256": "5dd6555361297c855706e78ff40947c0f4fa59db1bf8fa40287b5186431fd217",
+      "artifact_sha256": "31df7c2bfc9933641cd6785ca5a8e36dfd9b8977588db738a3c8b285089278d4",
+      "owned": 194,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "GNURoleQuery",
+      "source_sha256": "2056cd4d6f65411ffc9ca6349ed143b66c47f20a5aa093cc7c525af4503cb958",
+      "artifact_sha256": "c762ebc4d4092979e8e609bf46c843c6e28077274b625602a057b66710dc5d13",
+      "owned": 70,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "EmptyGNUUseful",
+      "source_sha256": "916c991ac4275ca725697ef521b70779b4411d5a65b98427f651bc40e1c86b50",
+      "artifact_sha256": "465076ae360cf2d6dfffd685a684e261c11437088bb1d2a6e884878629aa39bf",
+      "owned": 6,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "GNUEmptyAcquisition",
+      "source_sha256": "679976fb3a860346b31f41aa388b6d2872c1be5f56fb34f6b5caba174f8a7704",
+      "artifact_sha256": "1cfb2b8e1dd48e3dc4fa28680941a848126a7b636f2025bde4d3a62af8f31d1c",
+      "owned": 12,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "GNUEmptyMain",
+      "source_sha256": "7f1735d3f25efe9d81dd685220331c2b721f2e270a9f2002497a38f31381215a",
+      "artifact_sha256": "e799f336316885de5162c17d6d087c6d7ff431b0e0399c9710e555c99f26a01d",
+      "owned": 4,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "mode": "old",
+      "case": "boundary",
+      "source_sha256": "751a888bc97111bf78c408076c2617df151f91e4c7eca129df75cc3b4687f7e4",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: virtual range has no unique file-backed LOAD mapping\n"
+    },
+    {
+      "mode": "old",
+      "case": "neighbor-zero",
+      "source_sha256": "edd5f0c8169f476e6701146d3b11f16f2fd15ade2b68e46de56883850886c66d",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: virtual range has no unique file-backed LOAD mapping\n"
+    },
+    {
+      "mode": "old",
+      "case": "neighbor-marker",
+      "source_sha256": "3869f7c771fff05b497e6637db3c8c5b239bc91219cd108b764dd20473fce4e7",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: virtual range has no unique file-backed LOAD mapping\n"
+    },
+    {
+      "mode": "old",
+      "case": "wide-marker",
+      "source_sha256": "b9a5c75a7a22166c6e7ee1a2711b45066effd8976c4768ab1ef9a2bb628fae67",
+      "exit": 0,
+      "stdout": "named accepted;empty=true;symbols=11\ncount=11;first=1;buckets=1;bloomWords=1;shift=0\nbloom=#[0];buckets=#[0];chains=#[1515870810, 1515870810, 1515870810, 1515870810, 1515870810, 1515870810, 1515870810, 1515870810, 1515870810,\n  1515870810]\ndimensions=true;ordered=true;valid=false\nbloomFails=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\nbucket=0;actual=0;expected=1;nodes=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10];block=false\nquery=first_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=second_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=__libc_start_main;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\n",
+      "stderr": ""
+    },
+    {
+      "mode": "old",
+      "case": "nonzero-bucket",
+      "source_sha256": "88f05b67387bc1c9731a519e0701510c76d18b19afdcec294254f0cc2af22d14",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: virtual range has no unique file-backed LOAD mapping\n"
+    },
+    {
+      "mode": "old",
+      "case": "nonzero-bloom",
+      "source_sha256": "8f36c4e79fb631fe6c37bc7d8d67bf12245da3ac5aac46449c36ef3331e510dc",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: virtual range has no unique file-backed LOAD mapping\n"
+    },
+    {
+      "mode": "old",
+      "case": "canonical-libz",
+      "source_sha256": "52a1d5c0cbffb3596c7f0636cb1af8e131e00eb77ff92d1353057d5161d420d3",
+      "exit": 0,
+      "stdout": "named accepted;empty=false;symbols=127\ncount=127;first=25;buckets=97;bloomWords=16;shift=10\nbloom=#[566301676282368, 1298448501063024709, 2259496470839556, 581641820307716, 578858257070702848, 9260720385601596416,\n  9251783457048342528, 1154047404522488322, 565149314318592, 4037204395813961736, 9007207308066828,\n  10491167570542460960, 576467354510241536, 721175723972231172, 72135796936671872, 142945101571153];buckets=#[0, 25, 28, 30, 0, 32, 35, 37, 38, 42, 0, 43, 44, 46, 47, 0, 0, 48, 50, 54, 55, 0, 57, 0, 58, 0, 59, 0, 0, 0, 0, 60, 0,\n  0, 0, 0, 0, 61, 63, 0, 0, 65, 66, 67, 0, 0, 68, 0, 71, 72, 74, 75, 76, 79, 81, 0, 0, 83, 0, 0, 84, 86, 87, 89, 90, 91,\n  0, 94, 95, 96, 99, 100, 0, 101, 104, 107, 0, 109, 110, 0, 111, 112, 113, 114, 0, 115, 0, 0, 116, 0, 118, 0, 119, 120,\n  123, 124, 125];chains=#[1321904070, 1912110366, 485339501, 1185258230, 3649930843, 143329434, 4058109367, 768766326, 543657360, 3539131723,\n  739487460, 16999159, 544631049, 2970373874, 36525454, 1321904076, 3427856139, 584219951, 2256026593, 739487466,\n  3528771451, 2164782673, 646533921, 3488765552, 531637715, 16962990, 544828648, 739492904, 2785332515, 739492905,\n  255764770, 697660201, 805882327, 296218237, 16926915, 4057491989, 2810825296, 16873091, 16532232, 564994289,\n  4033977647, 770681629, 260800161, 2657920520, 1149335586, 827229917, 1310480137, 760321356, 3291149037, 711003745,\n  739489639, 3615766910, 3459728830, 739489641, 1292828760, 16873107, 16532248, 2693883473, 1808017783, 2689676296,\n  3874602399, 73651871, 2254702690, 739495083, 2969978073, 1190988665, 739666290, 3168290986, 3537216421, 3592809743,\n  1254339951, 541066748, 811172268, 542361117, 910455069, 586654423, 3811004652, 739490728, 4149571513, 1075198416,\n  811172274, 739490729, 739490730, 16831225, 752068723, 1121809443, 1332216801, 3764236693, 1137519373, 2288437373,\n  2970029699, 673161366, 545563785, 1164160625, 2288697439, 2233673606, 4167066646, 1381840269, 3960726599, 3382455279,\n  1321904068, 2970615493]\ndimensions=true;ordered=true;valid=true\nbloomFails=[]\nbucket=0;actual=0;expected=0;nodes=[];block=false\nbucket=1;actual=25;expected=25;nodes=[25, 26, 27];block=true\nbucket=2;actual=28;expected=28;nodes=[28, 29];block=true\nbucket=3;actual=30;expected=30;nodes=[30, 31];block=true\nbucket=4;actual=0;expected=0;nodes=[];block=false\nbucket=5;actual=32;expected=32;nodes=[32, 33, 34];block=true\nbucket=6;actual=35;expected=35;nodes=[35, 36];block=true\nbucket=7;actual=37;expected=37;nodes=[37];block=true\nbucket=8;actual=38;expected=38;nodes=[38, 39, 40, 41];block=true\nbucket=9;actual=42;expected=42;nodes=[42];block=true\nbucket=10;actual=0;expected=0;nodes=[];block=false\nbucket=11;actual=43;expected=43;nodes=[43];block=true\nbucket=12;actual=44;expected=44;nodes=[44, 45];block=true\nbucket=13;actual=46;expected=46;nodes=[46];block=true\nbucket=14;actual=47;expected=47;nodes=[47];block=true\nbucket=15;actual=0;expected=0;nodes=[];block=false\nbucket=16;actual=0;expected=0;nodes=[];block=false\nbucket=17;actual=48;expected=48;nodes=[48, 49];block=true\nbucket=18;actual=50;expected=50;nodes=[50, 51, 52, 53];block=true\nbucket=19;actual=54;expected=54;nodes=[54];block=true\nbucket=20;actual=55;expected=55;nodes=[55, 56];block=true\nbucket=21;actual=0;expected=0;nodes=[];block=false\nbucket=22;actual=57;expected=57;nodes=[57];block=true\nbucket=23;actual=0;expected=0;nodes=[];block=false\nbucket=24;actual=58;expected=58;nodes=[58];block=true\nbucket=25;actual=0;expected=0;nodes=[];block=false\nbucket=26;actual=59;expected=59;nodes=[59];block=true\nbucket=27;actual=0;expected=0;nodes=[];block=false\nbucket=28;actual=0;expected=0;nodes=[];block=false\nbucket=29;actual=0;expected=0;nodes=[];block=false\nbucket=30;actual=0;expected=0;nodes=[];block=false\nbucket=31;actual=60;expected=60;nodes=[60];block=true\nbucket=32;actual=0;expected=0;nodes=[];block=false\nbucket=33;actual=0;expected=0;nodes=[];block=false\nbucket=34;actual=0;expected=0;nodes=[];block=false\nbucket=35;actual=0;expected=0;nodes=[];block=false\nbucket=36;actual=0;expected=0;nodes=[];block=false\nbucket=37;actual=61;expected=61;nodes=[61, 62];block=true\nbucket=38;actual=63;expected=63;nodes=[63, 64];block=true\nbucket=39;actual=0;expected=0;nodes=[];block=false\nbucket=40;actual=0;expected=0;nodes=[];block=false\nbucket=41;actual=65;expected=65;nodes=[65];block=true\nbucket=42;actual=66;expected=66;nodes=[66];block=true\nbucket=43;actual=67;expected=67;nodes=[67];block=true\nbucket=44;actual=0;expected=0;nodes=[];block=false\nbucket=45;actual=0;expected=0;nodes=[];block=false\nbucket=46;actual=68;expected=68;nodes=[68, 69, 70];block=true\nbucket=47;actual=0;expected=0;nodes=[];block=false\nbucket=48;actual=71;expected=71;nodes=[71];block=true\nbucket=49;actual=72;expected=72;nodes=[72, 73];block=true\nbucket=50;actual=74;expected=74;nodes=[74];block=true\nbucket=51;actual=75;expected=75;nodes=[75];block=true\nbucket=52;actual=76;expected=76;nodes=[76, 77, 78];block=true\nbucket=53;actual=79;expected=79;nodes=[79, 80];block=true\nbucket=54;actual=81;expected=81;nodes=[81, 82];block=true\nbucket=55;actual=0;expected=0;nodes=[];block=false\nbucket=56;actual=0;expected=0;nodes=[];block=false\nbucket=57;actual=83;expected=83;nodes=[83];block=true\nbucket=58;actual=0;expected=0;nodes=[];block=false\nbucket=59;actual=0;expected=0;nodes=[];block=false\nbucket=60;actual=84;expected=84;nodes=[84, 85];block=true\nbucket=61;actual=86;expected=86;nodes=[86];block=true\nbucket=62;actual=87;expected=87;nodes=[87, 88];block=true\nbucket=63;actual=89;expected=89;nodes=[89];block=true\nbucket=64;actual=90;expected=90;nodes=[90];block=true\nbucket=65;actual=91;expected=91;nodes=[91, 92, 93];block=true\nbucket=66;actual=0;expected=0;nodes=[];block=false\nbucket=67;actual=94;expected=94;nodes=[94];block=true\nbucket=68;actual=95;expected=95;nodes=[95];block=true\nbucket=69;actual=96;expected=96;nodes=[96, 97, 98];block=true\nbucket=70;actual=99;expected=99;nodes=[99];block=true\nbucket=71;actual=100;expected=100;nodes=[100];block=true\nbucket=72;actual=0;expected=0;nodes=[];block=false\nbucket=73;actual=101;expected=101;nodes=[101, 102, 103];block=true\nbucket=74;actual=104;expected=104;nodes=[104, 105, 106];block=true\nbucket=75;actual=107;expected=107;nodes=[107, 108];block=true\nbucket=76;actual=0;expected=0;nodes=[];block=false\nbucket=77;actual=109;expected=109;nodes=[109];block=true\nbucket=78;actual=110;expected=110;nodes=[110];block=true\nbucket=79;actual=0;expected=0;nodes=[];block=false\nbucket=80;actual=111;expected=111;nodes=[111];block=true\nbucket=81;actual=112;expected=112;nodes=[112];block=true\nbucket=82;actual=113;expected=113;nodes=[113];block=true\nbucket=83;actual=114;expected=114;nodes=[114];block=true\nbucket=84;actual=0;expected=0;nodes=[];block=false\nbucket=85;actual=115;expected=115;nodes=[115];block=true\nbucket=86;actual=0;expected=0;nodes=[];block=false\nbucket=87;actual=0;expected=0;nodes=[];block=false\nbucket=88;actual=116;expected=116;nodes=[116, 117];block=true\nbucket=89;actual=0;expected=0;nodes=[];block=false\nbucket=90;actual=118;expected=118;nodes=[118];block=true\nbucket=91;actual=0;expected=0;nodes=[];block=false\nbucket=92;actual=119;expected=119;nodes=[119];block=true\nbucket=93;actual=120;expected=120;nodes=[120, 121, 122];block=true\nbucket=94;actual=123;expected=123;nodes=[123];block=true\nbucket=95;actual=124;expected=124;nodes=[124];block=true\nbucket=96;actual=125;expected=125;nodes=[125, 126];block=true\nquery=first_provider;raw=some (Except.ok []);checked=Except.ok (some [])\nquery=second_provider;raw=some (Except.ok []);checked=Except.ok (some [])\nquery=__libc_start_main;raw=some (Except.ok []);checked=Except.ok (some [])\nquery=;raw=some (Except.ok []);checked=Except.ok (some [])\n",
+      "stderr": ""
+    },
+    {
+      "mode": "old",
+      "case": "ordinary-no-spare",
+      "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "exit": 0,
+      "stdout": "named accepted;empty=false;symbols=9\ncount=9;first=8;buckets=2;bloomWords=1;shift=6\nbloom=#[1125900175278080];buckets=#[8, 0];chains=#[464608413]\ndimensions=true;ordered=true;valid=true\nbloomFails=[]\nbucket=0;actual=8;expected=8;nodes=[8];block=true\nbucket=1;actual=0;expected=0;nodes=[];block=false\nquery=first_provider;raw=some (Except.ok []);checked=Except.ok (some [])\nquery=second_provider;raw=some (Except.ok []);checked=Except.ok (some [])\nquery=__libc_start_main;raw=some (Except.ok []);checked=Except.ok (some [])\nquery=;raw=some (Except.ok []);checked=Except.ok (some [])\n",
+      "stderr": ""
+    },
+    {
+      "mode": "early",
+      "case": "boundary",
+      "source_sha256": "751a888bc97111bf78c408076c2617df151f91e4c7eca129df75cc3b4687f7e4",
+      "exit": 0,
+      "stdout": "named accepted;empty=true;symbols=11\ncount=11;first=1;buckets=1;bloomWords=1;shift=0\nbloom=#[0];buckets=#[0];chains=#[]\ndimensions=true;ordered=true;valid=false\nbloomFails=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\nbucket=0;actual=0;expected=1;nodes=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10];block=false\nquery=first_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=second_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=__libc_start_main;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\n",
+      "stderr": ""
+    },
+    {
+      "mode": "early",
+      "case": "neighbor-zero",
+      "source_sha256": "edd5f0c8169f476e6701146d3b11f16f2fd15ade2b68e46de56883850886c66d",
+      "exit": 0,
+      "stdout": "named accepted;empty=true;symbols=11\ncount=11;first=1;buckets=1;bloomWords=1;shift=0\nbloom=#[0];buckets=#[0];chains=#[]\ndimensions=true;ordered=true;valid=false\nbloomFails=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\nbucket=0;actual=0;expected=1;nodes=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10];block=false\nquery=first_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=second_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=__libc_start_main;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\n",
+      "stderr": ""
+    },
+    {
+      "mode": "early",
+      "case": "neighbor-marker",
+      "source_sha256": "3869f7c771fff05b497e6637db3c8c5b239bc91219cd108b764dd20473fce4e7",
+      "exit": 0,
+      "stdout": "named accepted;empty=true;symbols=11\ncount=11;first=1;buckets=1;bloomWords=1;shift=0\nbloom=#[0];buckets=#[0];chains=#[]\ndimensions=true;ordered=true;valid=false\nbloomFails=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\nbucket=0;actual=0;expected=1;nodes=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10];block=false\nquery=first_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=second_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=__libc_start_main;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\n",
+      "stderr": ""
+    },
+    {
+      "mode": "early",
+      "case": "wide-marker",
+      "source_sha256": "b9a5c75a7a22166c6e7ee1a2711b45066effd8976c4768ab1ef9a2bb628fae67",
+      "exit": 0,
+      "stdout": "named accepted;empty=true;symbols=11\ncount=11;first=1;buckets=1;bloomWords=1;shift=0\nbloom=#[0];buckets=#[0];chains=#[]\ndimensions=true;ordered=true;valid=false\nbloomFails=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\nbucket=0;actual=0;expected=1;nodes=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10];block=false\nquery=first_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=second_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=__libc_start_main;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\n",
+      "stderr": ""
+    },
+    {
+      "mode": "early",
+      "case": "nonzero-bucket",
+      "source_sha256": "88f05b67387bc1c9731a519e0701510c76d18b19afdcec294254f0cc2af22d14",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: virtual range has no unique file-backed LOAD mapping\n"
+    },
+    {
+      "mode": "early",
+      "case": "nonzero-bloom",
+      "source_sha256": "8f36c4e79fb631fe6c37bc7d8d67bf12245da3ac5aac46449c36ef3331e510dc",
+      "exit": 0,
+      "stdout": "named accepted;empty=true;symbols=11\ncount=11;first=1;buckets=1;bloomWords=1;shift=0\nbloom=#[18446744073709551615];buckets=#[0];chains=#[]\ndimensions=true;ordered=true;valid=false\nbloomFails=[]\nbucket=0;actual=0;expected=1;nodes=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10];block=false\nquery=first_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=second_provider;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=__libc_start_main;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\nquery=;raw=some (Except.ok []);checked=Except.error \"source GNU bloom/bucket/chain coverage is invalid\"\n",
+      "stderr": ""
+    },
+    {
+      "mode": "early",
+      "case": "canonical-libz",
+      "source_sha256": "52a1d5c0cbffb3596c7f0636cb1af8e131e00eb77ff92d1353057d5161d420d3",
+      "exit": 0,
+      "stdout": "named accepted;empty=false;symbols=127\ncount=127;first=25;buckets=97;bloomWords=16;shift=10\nbloom=#[566301676282368, 1298448501063024709, 2259496470839556, 581641820307716, 578858257070702848, 9260720385601596416,\n  9251783457048342528, 1154047404522488322, 565149314318592, 4037204395813961736, 9007207308066828,\n  10491167570542460960, 576467354510241536, 721175723972231172, 72135796936671872, 142945101571153];buckets=#[0, 25, 28, 30, 0, 32, 35, 37, 38, 42, 0, 43, 44, 46, 47, 0, 0, 48, 50, 54, 55, 0, 57, 0, 58, 0, 59, 0, 0, 0, 0, 60, 0,\n  0, 0, 0, 0, 61, 63, 0, 0, 65, 66, 67, 0, 0, 68, 0, 71, 72, 74, 75, 76, 79, 81, 0, 0, 83, 0, 0, 84, 86, 87, 89, 90, 91,\n  0, 94, 95, 96, 99, 100, 0, 101, 104, 107, 0, 109, 110, 0, 111, 112, 113, 114, 0, 115, 0, 0, 116, 0, 118, 0, 119, 120,\n  123, 124, 125];chains=#[1321904070, 1912110366, 485339501, 1185258230, 3649930843, 143329434, 4058109367, 768766326, 543657360, 3539131723,\n  739487460, 16999159, 544631049, 2970373874, 36525454, 1321904076, 3427856139, 584219951, 2256026593, 739487466,\n  3528771451, 2164782673, 646533921, 3488765552, 531637715, 16962990, 544828648, 739492904, 2785332515, 739492905,\n  255764770, 697660201, 805882327, 296218237, 16926915, 4057491989, 2810825296, 16873091, 16532232, 564994289,\n  4033977647, 770681629, 260800161, 2657920520, 1149335586, 827229917, 1310480137, 760321356, 3291149037, 711003745,\n  739489639, 3615766910, 3459728830, 739489641, 1292828760, 16873107, 16532248, 2693883473, 1808017783, 2689676296,\n  3874602399, 73651871, 2254702690, 739495083, 2969978073, 1190988665, 739666290, 3168290986, 3537216421, 3592809743,\n  1254339951, 541066748, 811172268, 542361117, 910455069, 586654423, 3811004652, 739490728, 4149571513, 1075198416,\n  811172274, 739490729, 739490730, 16831225, 752068723, 1121809443, 1332216801, 3764236693, 1137519373, 2288437373,\n  2970029699, 673161366, 545563785, 1164160625, 2288697439, 2233673606, 4167066646, 1381840269, 3960726599, 3382455279,\n  1321904068, 2970615493]\ndimensions=true;ordered=true;valid=true\nbloomFails=[]\nbucket=0;actual=0;expected=0;nodes=[];block=false\nbucket=1;actual=25;expected=25;nodes=[25, 26, 27];block=true\nbucket=2;actual=28;expected=28;nodes=[28, 29];block=true\nbucket=3;actual=30;expected=30;nodes=[30, 31];block=true\nbucket=4;actual=0;expected=0;nodes=[];block=false\nbucket=5;actual=32;expected=32;nodes=[32, 33, 34];block=true\nbucket=6;actual=35;expected=35;nodes=[35, 36];block=true\nbucket=7;actual=37;expected=37;nodes=[37];block=true\nbucket=8;actual=38;expected=38;nodes=[38, 39, 40, 41];block=true\nbucket=9;actual=42;expected=42;nodes=[42];block=true\nbucket=10;actual=0;expected=0;nodes=[];block=false\nbucket=11;actual=43;expected=43;nodes=[43];block=true\nbucket=12;actual=44;expected=44;nodes=[44, 45];block=true\nbucket=13;actual=46;expected=46;nodes=[46];block=true\nbucket=14;actual=47;expected=47;nodes=[47];block=true\nbucket=15;actual=0;expected=0;nodes=[];block=false\nbucket=16;actual=0;expected=0;nodes=[];block=false\nbucket=17;actual=48;expected=48;nodes=[48, 49];block=true\nbucket=18;actual=50;expected=50;nodes=[50, 51, 52, 53];block=true\nbucket=19;actual=54;expected=54;nodes=[54];block=true\nbucket=20;actual=55;expected=55;nodes=[55, 56];block=true\nbucket=21;actual=0;expected=0;nodes=[];block=false\nbucket=22;actual=57;expected=57;nodes=[57];block=true\nbucket=23;actual=0;expected=0;nodes=[];block=false\nbucket=24;actual=58;expected=58;nodes=[58];block=true\nbucket=25;actual=0;expected=0;nodes=[];block=false\nbucket=26;actual=59;expected=59;nodes=[59];block=true\nbucket=27;actual=0;expected=0;nodes=[];block=false\nbucket=28;actual=0;expected=0;nodes=[];block=false\nbucket=29;actual=0;expected=0;nodes=[];block=false\nbucket=30;actual=0;expected=0;nodes=[];block=false\nbucket=31;actual=60;expected=60;nodes=[60];block=true\nbucket=32;actual=0;expected=0;nodes=[];block=false\nbucket=33;actual=0;expected=0;nodes=[];block=false\nbucket=34;actual=0;expected=0;nodes=[];block=false\nbucket=35;actual=0;expected=0;nodes=[];block=false\nbucket=36;actual=0;expected=0;nodes=[];block=false\nbucket=37;actual=61;expected=61;nodes=[61, 62];block=true\nbucket=38;actual=63;expected=63;nodes=[63, 64];block=true\nbucket=39;actual=0;expected=0;nodes=[];block=false\nbucket=40;actual=0;expected=0;nodes=[];block=false\nbucket=41;actual=65;expected=65;nodes=[65];block=true\nbucket=42;actual=66;expected=66;nodes=[66];block=true\nbucket=43;actual=67;expected=67;nodes=[67];block=true\nbucket=44;actual=0;expected=0;nodes=[];block=false\nbucket=45;actual=0;expected=0;nodes=[];block=false\nbucket=46;actual=68;expected=68;nodes=[68, 69, 70];block=true\nbucket=47;actual=0;expected=0;nodes=[];block=false\nbucket=48;actual=71;expected=71;nodes=[71];block=true\nbucket=49;actual=72;expected=72;nodes=[72, 73];block=true\nbucket=50;actual=74;expected=74;nodes=[74];block=true\nbucket=51;actual=75;expected=75;nodes=[75];block=true\nbucket=52;actual=76;expected=76;nodes=[76, 77, 78];block=true\nbucket=53;actual=79;expected=79;nodes=[79, 80];block=true\nbucket=54;actual=81;expected=81;nodes=[81, 82];block=true\nbucket=55;actual=0;expected=0;nodes=[];block=false\nbucket=56;actual=0;expected=0;nodes=[];block=false\nbucket=57;actual=83;expected=83;nodes=[83];block=true\nbucket=58;actual=0;expected=0;nodes=[];block=false\nbucket=59;actual=0;expected=0;nodes=[];block=false\nbucket=60;actual=84;expected=84;nodes=[84, 85];block=true\nbucket=61;actual=86;expected=86;nodes=[86];block=true\nbucket=62;actual=87;expected=87;nodes=[87, 88];block=true\nbucket=63;actual=89;expected=89;nodes=[89];block=true\nbucket=64;actual=90;expected=90;nodes=[90];block=true\nbucket=65;actual=91;expected=91;nodes=[91, 92, 93];block=true\nbucket=66;actual=0;expected=0;nodes=[];block=false\nbucket=67;actual=94;expected=94;nodes=[94];block=true\nbucket=68;actual=95;expected=95;nodes=[95];block=true\nbucket=69;actual=96;expected=96;nodes=[96, 97, 98];block=true\nbucket=70;actual=99;expected=99;nodes=[99];block=true\nbucket=71;actual=100;expected=100;nodes=[100];block=true\nbucket=72;actual=0;expected=0;nodes=[];block=false\nbucket=73;actual=101;expected=101;nodes=[101, 102, 103];block=true\nbucket=74;actual=104;expected=104;nodes=[104, 105, 106];block=true\nbucket=75;actual=107;expected=107;nodes=[107, 108];block=true\nbucket=76;actual=0;expected=0;nodes=[];block=false\nbucket=77;actual=109;expected=109;nodes=[109];block=true\nbucket=78;actual=110;expected=110;nodes=[110];block=true\nbucket=79;actual=0;expected=0;nodes=[];block=false\nbucket=80;actual=111;expected=111;nodes=[111];block=true\nbucket=81;actual=112;expected=112;nodes=[112];block=true\nbucket=82;actual=113;expected=113;nodes=[113];block=true\nbucket=83;actual=114;expected=114;nodes=[114];block=true\nbucket=84;actual=0;expected=0;nodes=[];block=false\nbucket=85;actual=115;expected=115;nodes=[115];block=true\nbucket=86;actual=0;expected=0;nodes=[];block=false\nbucket=87;actual=0;expected=0;nodes=[];block=false\nbucket=88;actual=116;expected=116;nodes=[116, 117];block=true\nbucket=89;actual=0;expected=0;nodes=[];block=false\nbucket=90;actual=118;expected=118;nodes=[118];block=true\nbucket=91;actual=0;expected=0;nodes=[];block=false\nbucket=92;actual=119;expected=119;nodes=[119];block=true\nbucket=93;actual=120;expected=120;nodes=[120, 121, 122];block=true\nbucket=94;actual=123;expected=123;nodes=[123];block=true\nbucket=95;actual=124;expected=124;nodes=[124];block=true\nbucket=96;actual=125;expected=125;nodes=[125, 126];block=true\nquery=first_provider;raw=some (Except.ok []);checked=Except.ok (some [])\nquery=second_provider;raw=some (Except.ok []);checked=Except.ok (some [])\nquery=__libc_start_main;raw=some (Except.ok []);checked=Except.ok (some [])\nquery=;raw=some (Except.ok []);checked=Except.ok (some [])\n",
+      "stderr": ""
+    },
+    {
+      "mode": "early",
+      "case": "ordinary-no-spare",
+      "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "exit": 0,
+      "stdout": "named accepted;empty=false;symbols=9\ncount=9;first=8;buckets=2;bloomWords=1;shift=6\nbloom=#[1125900175278080];buckets=#[8, 0];chains=#[464608413]\ndimensions=true;ordered=true;valid=true\nbloomFails=[]\nbucket=0;actual=8;expected=8;nodes=[8];block=true\nbucket=1;actual=0;expected=0;nodes=[];block=false\nquery=first_provider;raw=some (Except.ok []);checked=Except.ok (some [])\nquery=second_provider;raw=some (Except.ok []);checked=Except.ok (some [])\nquery=__libc_start_main;raw=some (Except.ok []);checked=Except.ok (some [])\nquery=;raw=some (Except.ok []);checked=Except.ok (some [])\n",
+      "stderr": ""
+    }
+  ],
+  "native": [
+    {
+      "case": "boundary",
+      "source_sha256": "751a888bc97111bf78c408076c2617df151f91e4c7eca129df75cc3b4687f7e4",
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "case": "neighbor-zero",
+      "source_sha256": "edd5f0c8169f476e6701146d3b11f16f2fd15ade2b68e46de56883850886c66d",
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "case": "neighbor-marker",
+      "source_sha256": "3869f7c771fff05b497e6637db3c8c5b239bc91219cd108b764dd20473fce4e7",
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "case": "wide-marker",
+      "source_sha256": "b9a5c75a7a22166c6e7ee1a2711b45066effd8976c4768ab1ef9a2bb628fae67",
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "case": "nonzero-bucket",
+      "source_sha256": "88f05b67387bc1c9731a519e0701510c76d18b19afdcec294254f0cc2af22d14",
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "case": "nonzero-bloom",
+      "source_sha256": "8f36c4e79fb631fe6c37bc7d8d67bf12245da3ac5aac46449c36ef3331e510dc",
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "padded": [
+    {
+      "mode": "old",
+      "case": "524288-backing",
+      "source_sha256": "98d52ba1c620a0bb15a21b2c86c5ca46cbaa92ead4dbb6cf4ddf8c05988f62fb",
+      "stdout": "error=virtual range has no unique file-backed LOAD mapping\nmilliseconds=22\n",
+      "stderr": ""
+    },
+    {
+      "mode": "old",
+      "case": "524288-first",
+      "source_sha256": "f82547345dca6950bb747fc2eff30c4394dc3df0eec2a9a224ba68c220a1b86e",
+      "stdout": "error=GNU first exceeds symbol count\nmilliseconds=0\n",
+      "stderr": ""
+    },
+    {
+      "mode": "old",
+      "case": "524288-power",
+      "source_sha256": "83d3bbb8aefe8486610b5e9e6830ad3a6a44e92fb938ecd92dadb81053dd552b",
+      "stdout": "error=GNU bloom count is not zero or power of two\nmilliseconds=0\n",
+      "stderr": ""
+    },
+    {
+      "mode": "old",
+      "case": "524288-shift",
+      "source_sha256": "367e3bd2ca0f41515024d4b360a72aa289edd3c19ab6bfabe96aa4f7e7990200",
+      "stdout": "error=GNU bloom shift outside bounded profile\nmilliseconds=1\n",
+      "stderr": ""
+    },
+    {
+      "mode": "old",
+      "case": "65536-backing",
+      "source_sha256": "c4a1f353294b8e7b673d75a497b2bcb937c2cd2a17f47d5ddf638a6f707908bc",
+      "stdout": "error=virtual range has no unique file-backed LOAD mapping\nmilliseconds=14\n",
+      "stderr": ""
+    },
+    {
+      "mode": "old",
+      "case": "65536-first",
+      "source_sha256": "91d8bab373340706cb59b9d0a4f2a62e1ece978c7b5482f702ddfeb1d972ee98",
+      "stdout": "error=GNU first exceeds symbol count\nmilliseconds=1\n",
+      "stderr": ""
+    },
+    {
+      "mode": "old",
+      "case": "65536-power",
+      "source_sha256": "431dd6d658c06c991cbe27aaf7b41105ce471c7829d489e9dd826521c2ebac99",
+      "stdout": "error=GNU bloom count is not zero or power of two\nmilliseconds=9\n",
+      "stderr": ""
+    },
+    {
+      "mode": "old",
+      "case": "65536-shift",
+      "source_sha256": "66dc2bb64ec1c014d752c7ca9f89562190c350f6a13165d3856cf40170533705",
+      "stdout": "error=GNU bloom shift outside bounded profile\nmilliseconds=0\n",
+      "stderr": ""
+    },
+    {
+      "mode": "early",
+      "case": "524288-backing",
+      "source_sha256": "98d52ba1c620a0bb15a21b2c86c5ca46cbaa92ead4dbb6cf4ddf8c05988f62fb",
+      "stdout": "error=virtual range has no unique file-backed LOAD mapping\nmilliseconds=0\n",
+      "stderr": ""
+    },
+    {
+      "mode": "early",
+      "case": "524288-first",
+      "source_sha256": "f82547345dca6950bb747fc2eff30c4394dc3df0eec2a9a224ba68c220a1b86e",
+      "stdout": "error=GNU first exceeds symbol count\nmilliseconds=1\n",
+      "stderr": ""
+    },
+    {
+      "mode": "early",
+      "case": "524288-power",
+      "source_sha256": "83d3bbb8aefe8486610b5e9e6830ad3a6a44e92fb938ecd92dadb81053dd552b",
+      "stdout": "error=GNU bloom count is not zero or power of two\nmilliseconds=8\n",
+      "stderr": ""
+    },
+    {
+      "mode": "early",
+      "case": "524288-shift",
+      "source_sha256": "367e3bd2ca0f41515024d4b360a72aa289edd3c19ab6bfabe96aa4f7e7990200",
+      "stdout": "error=GNU bloom shift outside bounded profile\nmilliseconds=0\n",
+      "stderr": ""
+    },
+    {
+      "mode": "early",
+      "case": "65536-backing",
+      "source_sha256": "c4a1f353294b8e7b673d75a497b2bcb937c2cd2a17f47d5ddf638a6f707908bc",
+      "stdout": "error=virtual range has no unique file-backed LOAD mapping\nmilliseconds=23\n",
+      "stderr": ""
+    },
+    {
+      "mode": "early",
+      "case": "65536-first",
+      "source_sha256": "91d8bab373340706cb59b9d0a4f2a62e1ece978c7b5482f702ddfeb1d972ee98",
+      "stdout": "error=GNU first exceeds symbol count\nmilliseconds=4\n",
+      "stderr": ""
+    },
+    {
+      "mode": "early",
+      "case": "65536-power",
+      "source_sha256": "431dd6d658c06c991cbe27aaf7b41105ce471c7829d489e9dd826521c2ebac99",
+      "stdout": "error=GNU bloom count is not zero or power of two\nmilliseconds=0\n",
+      "stderr": ""
+    },
+    {
+      "mode": "early",
+      "case": "65536-shift",
+      "source_sha256": "66dc2bb64ec1c014d752c7ca9f89562190c350f6a13165d3856cf40170533705",
+      "stdout": "error=GNU bloom shift outside bounded profile\nmilliseconds=1\n",
+      "stderr": ""
+    }
+  ]
+}

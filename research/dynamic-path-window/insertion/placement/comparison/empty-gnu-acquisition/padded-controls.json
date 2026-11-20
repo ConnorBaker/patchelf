@@ -1,0 +1,170 @@
+[
+  {
+    "mode": "old",
+    "case": "524288-backing",
+    "source_sha256": "98d52ba1c620a0bb15a21b2c86c5ca46cbaa92ead4dbb6cf4ddf8c05988f62fb",
+    "stdout": "error=virtual range has no unique file-backed LOAD mapping\nmilliseconds=0\n",
+    "stderr": ""
+  },
+  {
+    "mode": "old",
+    "case": "524288-first",
+    "source_sha256": "f82547345dca6950bb747fc2eff30c4394dc3df0eec2a9a224ba68c220a1b86e",
+    "stdout": "error=GNU first exceeds symbol count\nmilliseconds=0\n",
+    "stderr": ""
+  },
+  {
+    "mode": "old",
+    "case": "524288-power",
+    "source_sha256": "83d3bbb8aefe8486610b5e9e6830ad3a6a44e92fb938ecd92dadb81053dd552b",
+    "stdout": "error=GNU bloom count is not zero or power of two\nmilliseconds=1\n",
+    "stderr": ""
+  },
+  {
+    "mode": "old",
+    "case": "524288-shift",
+    "source_sha256": "367e3bd2ca0f41515024d4b360a72aa289edd3c19ab6bfabe96aa4f7e7990200",
+    "stdout": "error=GNU bloom shift outside bounded profile\nmilliseconds=0\n",
+    "stderr": ""
+  },
+  {
+    "mode": "old",
+    "case": "65536-backing",
+    "source_sha256": "c4a1f353294b8e7b673d75a497b2bcb937c2cd2a17f47d5ddf638a6f707908bc",
+    "stdout": "error=virtual range has no unique file-backed LOAD mapping\nmilliseconds=1\n",
+    "stderr": ""
+  },
+  {
+    "mode": "old",
+    "case": "65536-first",
+    "source_sha256": "91d8bab373340706cb59b9d0a4f2a62e1ece978c7b5482f702ddfeb1d972ee98",
+    "stdout": "error=GNU first exceeds symbol count\nmilliseconds=0\n",
+    "stderr": ""
+  },
+  {
+    "mode": "old",
+    "case": "65536-power",
+    "source_sha256": "431dd6d658c06c991cbe27aaf7b41105ce471c7829d489e9dd826521c2ebac99",
+    "stdout": "error=GNU bloom count is not zero or power of two\nmilliseconds=1\n",
+    "stderr": ""
+  },
+  {
+    "mode": "old",
+    "case": "65536-shift",
+    "source_sha256": "66dc2bb64ec1c014d752c7ca9f89562190c350f6a13165d3856cf40170533705",
+    "stdout": "error=GNU bloom shift outside bounded profile\nmilliseconds=4\n",
+    "stderr": ""
+  },
+  {
+    "mode": "initial",
+    "case": "524288-backing",
+    "source_sha256": "98d52ba1c620a0bb15a21b2c86c5ca46cbaa92ead4dbb6cf4ddf8c05988f62fb",
+    "stdout": "error=virtual range has no unique file-backed LOAD mapping\nmilliseconds=18609\n",
+    "stderr": ""
+  },
+  {
+    "mode": "initial",
+    "case": "524288-first",
+    "source_sha256": "f82547345dca6950bb747fc2eff30c4394dc3df0eec2a9a224ba68c220a1b86e",
+    "stdout": "error=GNU first exceeds symbol count\nmilliseconds=17754\n",
+    "stderr": ""
+  },
+  {
+    "mode": "initial",
+    "case": "524288-power",
+    "source_sha256": "83d3bbb8aefe8486610b5e9e6830ad3a6a44e92fb938ecd92dadb81053dd552b",
+    "stdout": "error=GNU bloom count is not zero or power of two\nmilliseconds=16172\n",
+    "stderr": ""
+  },
+  {
+    "mode": "initial",
+    "case": "524288-shift",
+    "source_sha256": "367e3bd2ca0f41515024d4b360a72aa289edd3c19ab6bfabe96aa4f7e7990200",
+    "stdout": "error=GNU bloom shift outside bounded profile\nmilliseconds=16460\n",
+    "stderr": ""
+  },
+  {
+    "mode": "initial",
+    "case": "65536-backing",
+    "source_sha256": "c4a1f353294b8e7b673d75a497b2bcb937c2cd2a17f47d5ddf638a6f707908bc",
+    "stdout": "error=virtual range has no unique file-backed LOAD mapping\nmilliseconds=2015\n",
+    "stderr": ""
+  },
+  {
+    "mode": "initial",
+    "case": "65536-first",
+    "source_sha256": "91d8bab373340706cb59b9d0a4f2a62e1ece978c7b5482f702ddfeb1d972ee98",
+    "stdout": "error=GNU first exceeds symbol count\nmilliseconds=969\n",
+    "stderr": ""
+  },
+  {
+    "mode": "initial",
+    "case": "65536-power",
+    "source_sha256": "431dd6d658c06c991cbe27aaf7b41105ce471c7829d489e9dd826521c2ebac99",
+    "stdout": "error=GNU bloom count is not zero or power of two\nmilliseconds=1683\n",
+    "stderr": ""
+  },
+  {
+    "mode": "initial",
+    "case": "65536-shift",
+    "source_sha256": "66dc2bb64ec1c014d752c7ca9f89562190c350f6a13165d3856cf40170533705",
+    "stdout": "error=GNU bloom shift outside bounded profile\nmilliseconds=926\n",
+    "stderr": ""
+  },
+  {
+    "mode": "early",
+    "case": "524288-backing",
+    "source_sha256": "98d52ba1c620a0bb15a21b2c86c5ca46cbaa92ead4dbb6cf4ddf8c05988f62fb",
+    "stdout": "error=virtual range has no unique file-backed LOAD mapping\nmilliseconds=1\n",
+    "stderr": ""
+  },
+  {
+    "mode": "early",
+    "case": "524288-first",
+    "source_sha256": "f82547345dca6950bb747fc2eff30c4394dc3df0eec2a9a224ba68c220a1b86e",
+    "stdout": "error=GNU first exceeds symbol count\nmilliseconds=6\n",
+    "stderr": ""
+  },
+  {
+    "mode": "early",
+    "case": "524288-power",
+    "source_sha256": "83d3bbb8aefe8486610b5e9e6830ad3a6a44e92fb938ecd92dadb81053dd552b",
+    "stdout": "error=GNU bloom count is not zero or power of two\nmilliseconds=0\n",
+    "stderr": ""
+  },
+  {
+    "mode": "early",
+    "case": "524288-shift",
+    "source_sha256": "367e3bd2ca0f41515024d4b360a72aa289edd3c19ab6bfabe96aa4f7e7990200",
+    "stdout": "error=GNU bloom shift outside bounded profile\nmilliseconds=0\n",
+    "stderr": ""
+  },
+  {
+    "mode": "early",
+    "case": "65536-backing",
+    "source_sha256": "c4a1f353294b8e7b673d75a497b2bcb937c2cd2a17f47d5ddf638a6f707908bc",
+    "stdout": "error=virtual range has no unique file-backed LOAD mapping\nmilliseconds=1\n",
+    "stderr": ""
+  },
+  {
+    "mode": "early",
+    "case": "65536-first",
+    "source_sha256": "91d8bab373340706cb59b9d0a4f2a62e1ece978c7b5482f702ddfeb1d972ee98",
+    "stdout": "error=GNU first exceeds symbol count\nmilliseconds=5\n",
+    "stderr": ""
+  },
+  {
+    "mode": "early",
+    "case": "65536-power",
+    "source_sha256": "431dd6d658c06c991cbe27aaf7b41105ce471c7829d489e9dd826521c2ebac99",
+    "stdout": "error=GNU bloom count is not zero or power of two\nmilliseconds=1\n",
+    "stderr": ""
+  },
+  {
+    "mode": "early",
+    "case": "65536-shift",
+    "source_sha256": "66dc2bb64ec1c014d752c7ca9f89562190c350f6a13165d3856cf40170533705",
+    "stdout": "error=GNU bloom shift outside bounded profile\nmilliseconds=3\n",
+    "stderr": ""
+  }
+]
