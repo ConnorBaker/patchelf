@@ -1,0 +1,76 @@
+{
+  "request": "$ORIGIN/providers",
+  "mode": "RPATH",
+  "cases": {
+    "original": {
+      "sha256": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+      "offsets": [
+        2658
+      ],
+      "scanner": [
+        "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+      ],
+      "dynamicPath": [
+        "0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN/providers:/nix/store/sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib/lib]"
+      ]
+    },
+    "shortened": {
+      "sha256": "0aed478118316b267bc9b73c22fde3cb8e465dcca5c64243eff8dafeb177a917",
+      "offsets": [
+        2658
+      ],
+      "scanner": [
+        "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+      ],
+      "dynamicPath": [
+        "0x000000000000000f (RPATH)              Library rpath: [$ORIGIN/providers]"
+      ]
+    },
+    "ordinary": {
+      "sha256": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+      "offsets": [],
+      "scanner": [],
+      "dynamicPath": [
+        "0x000000000000000f (RPATH)              Library rpath: [$ORIGIN/providers]"
+      ]
+    },
+    "duplicateOriginal": {
+      "sha256": "ee51add3cd49544f8b94b6579202460d810aa1d1d02ae976c6eee891e28af497",
+      "offsets": [
+        2658,
+        150000
+      ],
+      "scanner": [
+        "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+      ],
+      "dynamicPath": [
+        "0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN/providers:/nix/store/sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib/lib]"
+      ]
+    },
+    "duplicateShortened": {
+      "sha256": "0e8f79efcaa973f343b70e8d99c1c126bd1285162bb9aaf3f7876c1899dcb822",
+      "offsets": [
+        2658,
+        150000
+      ],
+      "scanner": [
+        "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+      ],
+      "dynamicPath": [
+        "0x000000000000000f (RPATH)              Library rpath: [$ORIGIN/providers]"
+      ]
+    },
+    "duplicateOrdinary": {
+      "sha256": "12891e73cec9980f0b8735d8efe8f6c2831a2618a8e1dc6714165502bef9e947",
+      "offsets": [
+        150000
+      ],
+      "scanner": [
+        "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+      ],
+      "dynamicPath": [
+        "0x000000000000000f (RPATH)              Library rpath: [$ORIGIN/providers]"
+      ]
+    }
+  }
+}
