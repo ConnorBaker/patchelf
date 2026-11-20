@@ -1,0 +1,105 @@
+{
+  "editor": "9e19de0c068b15bd3c2a8038321e8c37caacbe81c32a39167317f4abe4eff68b",
+  "upstream": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+  "gap": [
+    3612,
+    64792
+  ],
+  "offset": 3612,
+  "marker": "application-owned-bytes-read-by-the-running-ELF",
+  "source": {
+    "guest": 0,
+    "countAndPosition": "1 3612",
+    "sha256": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d",
+    "size": 70800
+  },
+  "cases": [
+    {
+      "guest": 0,
+      "countAndPosition": "1 3612",
+      "sha256": "fdd6b71607750f0b177f4371139b275956cb6e6f263ec2007b8ee04708a7ed5a",
+      "size": 70800,
+      "editor": "candidate",
+      "mode": "ordinary",
+      "request": "/n",
+      "pathMatches": true
+    },
+    {
+      "guest": 3,
+      "countAndPosition": "0 -1",
+      "sha256": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "size": 70800,
+      "editor": "candidate",
+      "mode": "ordinary",
+      "request": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "pathMatches": true
+    },
+    {
+      "guest": 0,
+      "countAndPosition": "1 3612",
+      "sha256": "2cdc00ebd54351788923ac34f5f3d605747f1e581c3e162b7715642ea4036392",
+      "size": 70800,
+      "editor": "candidate",
+      "mode": "printAndSet",
+      "request": "/n",
+      "pathMatches": true
+    },
+    {
+      "guest": 2,
+      "countAndPosition": "1 70800",
+      "sha256": "1c790dbe132d231cf13c0b8329701b335ac5434a63e62c538d71022fa7e0645f",
+      "size": 131980,
+      "editor": "candidate",
+      "mode": "printAndSet",
+      "request": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "pathMatches": true
+    },
+    {
+      "guest": 0,
+      "countAndPosition": "1 3612",
+      "sha256": "fdd6b71607750f0b177f4371139b275956cb6e6f263ec2007b8ee04708a7ed5a",
+      "size": 70800,
+      "editor": "upstream",
+      "mode": "ordinary",
+      "request": "/n",
+      "pathMatches": true
+    },
+    {
+      "guest": 0,
+      "countAndPosition": "1 3612",
+      "sha256": "c8b77ca8bbdd3c6d4fdd533e7249b8369c10df83893f32b5ec65f84e7d08ec66",
+      "size": 133993,
+      "editor": "upstream",
+      "mode": "ordinary",
+      "request": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "pathMatches": true
+    },
+    {
+      "guest": 0,
+      "countAndPosition": "1 3612",
+      "sha256": "fdd6b71607750f0b177f4371139b275956cb6e6f263ec2007b8ee04708a7ed5a",
+      "size": 70800,
+      "editor": "upstream",
+      "mode": "printAndSet",
+      "request": "/n",
+      "pathMatches": true
+    },
+    {
+      "guest": 0,
+      "countAndPosition": "1 3612",
+      "sha256": "c8b77ca8bbdd3c6d4fdd533e7249b8369c10df83893f32b5ec65f84e7d08ec66",
+      "size": 133993,
+      "editor": "upstream",
+      "mode": "printAndSet",
+      "request": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "pathMatches": true
+    }
+  ],
+  "counterfactual": {
+    "previousBytesHex": "005f5f737461636b5f63686b5f6661696c006672656500737472746f6c007374726c656e006f70656e006d616c6c6f",
+    "guest": 127,
+    "stdout": "",
+    "stderr": "OUTPUT: symbol lookup error: OUTPUT: undefined symbol: y-the-running-ELFc, version GLIBC_2.17",
+    "pathMatches": true
+  }
+}

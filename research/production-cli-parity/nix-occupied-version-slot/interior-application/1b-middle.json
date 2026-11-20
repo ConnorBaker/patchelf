@@ -1,0 +1,105 @@
+{
+  "editor": "9e19de0c068b15bd3c2a8038321e8c37caacbe81c32a39167317f4abe4eff68b",
+  "upstream": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+  "gap": [
+    3612,
+    64792
+  ],
+  "offset": 34178,
+  "marker": "application-owned-bytes-read-by-the-running-ELF",
+  "source": {
+    "guest": 0,
+    "countAndPosition": "1 34178",
+    "sha256": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d",
+    "size": 70800
+  },
+  "cases": [
+    {
+      "guest": 0,
+      "countAndPosition": "1 34178",
+      "sha256": "bd61e9ce972b5d8d2347e754f5390bd71edb51b2d3627ace1351f339c062d0e3",
+      "size": 70800,
+      "editor": "candidate",
+      "mode": "ordinary",
+      "request": "/n",
+      "pathMatches": true
+    },
+    {
+      "guest": 3,
+      "countAndPosition": "0 -1",
+      "sha256": "7968df80b875e7f24817eeaa0e96c3936347e5e8ec1d6430b8ddae62fe982d90",
+      "size": 70800,
+      "editor": "candidate",
+      "mode": "ordinary",
+      "request": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "pathMatches": true
+    },
+    {
+      "guest": 0,
+      "countAndPosition": "1 34178",
+      "sha256": "aba8786cc625cc93019954077ae1086427a32a5d98a54dae6c2c77dcb6b537b4",
+      "size": 70800,
+      "editor": "candidate",
+      "mode": "printAndSet",
+      "request": "/n",
+      "pathMatches": true
+    },
+    {
+      "guest": 2,
+      "countAndPosition": "1 101366",
+      "sha256": "47b6c8b2d4604b3082b119d45e2cfdbe21d795d74b665dba39c4408ed2433e65",
+      "size": 131980,
+      "editor": "candidate",
+      "mode": "printAndSet",
+      "request": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "pathMatches": true
+    },
+    {
+      "guest": 0,
+      "countAndPosition": "1 34178",
+      "sha256": "bd61e9ce972b5d8d2347e754f5390bd71edb51b2d3627ace1351f339c062d0e3",
+      "size": 70800,
+      "editor": "upstream",
+      "mode": "ordinary",
+      "request": "/n",
+      "pathMatches": true
+    },
+    {
+      "guest": 0,
+      "countAndPosition": "1 34178",
+      "sha256": "2afca2ff72f0cfd39c697a471fa8323a7fd9c82bae85733fb51dd833d236d607",
+      "size": 133993,
+      "editor": "upstream",
+      "mode": "ordinary",
+      "request": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "pathMatches": true
+    },
+    {
+      "guest": 0,
+      "countAndPosition": "1 34178",
+      "sha256": "bd61e9ce972b5d8d2347e754f5390bd71edb51b2d3627ace1351f339c062d0e3",
+      "size": 70800,
+      "editor": "upstream",
+      "mode": "printAndSet",
+      "request": "/n",
+      "pathMatches": true
+    },
+    {
+      "guest": 0,
+      "countAndPosition": "1 34178",
+      "sha256": "2afca2ff72f0cfd39c697a471fa8323a7fd9c82bae85733fb51dd833d236d607",
+      "size": 133993,
+      "editor": "upstream",
+      "mode": "printAndSet",
+      "request": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+      "pathMatches": true
+    }
+  ],
+  "counterfactual": {
+    "previousBytesHex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "guest": 0,
+    "stdout": "1 34178",
+    "stderr": "",
+    "pathMatches": true
+  }
+}
