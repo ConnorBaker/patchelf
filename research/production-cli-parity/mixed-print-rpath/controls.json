@@ -1,0 +1,539 @@
+[
+  {
+    "case": "r-only.elf",
+    "mode": "plain",
+    "rc": 0,
+    "stdout": "410a",
+    "stderr": "",
+    "dst": "236d961b0c47cacbe436e63619037f8514c388722a3e1944fdfc18ae44f2cbf6",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "410a",
+      "",
+      "236d961b0c47cacbe436e63619037f8514c388722a3e1944fdfc18ae44f2cbf6",
+      0
+    ]
+  },
+  {
+    "case": "r-only.elf",
+    "mode": "print-write",
+    "rc": 0,
+    "stdout": "410a",
+    "stderr": "",
+    "dst": "63ae46677cfa5b54ce7e38bf850b32f634e64bc55e74dcf6e36817cf5ba5a895",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "410a",
+      "",
+      "63ae46677cfa5b54ce7e38bf850b32f634e64bc55e74dcf6e36817cf5ba5a895",
+      3
+    ],
+    "only_osabi": true
+  },
+  {
+    "case": "r-only.elf",
+    "mode": "print-set",
+    "rc": 0,
+    "stdout": "410a",
+    "stderr": "",
+    "dst": "181c9c43a15daf12a0a55903c11012bf881fb5028666d50998a169319f689632",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "410a",
+      "",
+      "181c9c43a15daf12a0a55903c11012bf881fb5028666d50998a169319f689632",
+      0
+    ]
+  },
+  {
+    "case": "raw-ff.elf",
+    "mode": "plain",
+    "rc": 0,
+    "stdout": "ff0a",
+    "stderr": "",
+    "dst": "14f77b45dadb6c528344f000f987ec25065275cee349c92f63352567e9c26c3e",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "ff0a",
+      "",
+      "14f77b45dadb6c528344f000f987ec25065275cee349c92f63352567e9c26c3e",
+      0
+    ]
+  },
+  {
+    "case": "raw-ff.elf",
+    "mode": "print-write",
+    "rc": 0,
+    "stdout": "ff0a",
+    "stderr": "",
+    "dst": "4100f8475cf6acc0c20a305ac4f69e02218415686b5f5f4ea485b924aa69016f",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "ff0a",
+      "",
+      "4100f8475cf6acc0c20a305ac4f69e02218415686b5f5f4ea485b924aa69016f",
+      3
+    ],
+    "only_osabi": true
+  },
+  {
+    "case": "raw-ff.elf",
+    "mode": "print-set",
+    "rc": 0,
+    "stdout": "ff0a",
+    "stderr": "",
+    "dst": "10196e9bb136f7ea6346669858ad9301b2b12aa618d3a996e6f3397797866984",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "ff0a",
+      "",
+      "10196e9bb136f7ea6346669858ad9301b2b12aa618d3a996e6f3397797866984",
+      0
+    ]
+  },
+  {
+    "case": "rows-opposite.elf",
+    "mode": "plain",
+    "rc": 0,
+    "stdout": "420a",
+    "stderr": "",
+    "dst": "db14c450ba8d87937957dc13a7e87fa92f6ee78b86cfbf09fb9228ddcda02796",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "420a",
+      "",
+      "db14c450ba8d87937957dc13a7e87fa92f6ee78b86cfbf09fb9228ddcda02796",
+      0
+    ]
+  },
+  {
+    "case": "rows-opposite.elf",
+    "mode": "print-write",
+    "rc": 1,
+    "stdout": "420a",
+    "stderr": "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section",
+    "dst": "sentinel",
+    "source_unchanged": true,
+    "old": [
+      1,
+      "410a",
+      "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section",
+      "sentinel",
+      null
+    ]
+  },
+  {
+    "case": "rows-opposite.elf",
+    "mode": "print-set",
+    "rc": 1,
+    "stdout": "420a",
+    "stderr": "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+    "dst": "sentinel",
+    "source_unchanged": true,
+    "old": [
+      1,
+      "410a",
+      "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+      "sentinel",
+      null
+    ]
+  },
+  {
+    "case": "rows-runtime-only.elf",
+    "mode": "plain",
+    "rc": 0,
+    "stdout": "410a",
+    "stderr": "",
+    "dst": "3c5d2600f78febe5dd793f31fc98ab5f02354cc4a5e291e5254405be508ce339",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "410a",
+      "",
+      "3c5d2600f78febe5dd793f31fc98ab5f02354cc4a5e291e5254405be508ce339",
+      0
+    ]
+  },
+  {
+    "case": "rows-runtime-only.elf",
+    "mode": "print-write",
+    "rc": 1,
+    "stdout": "410a",
+    "stderr": "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section",
+    "dst": "sentinel",
+    "source_unchanged": true,
+    "old": [
+      1,
+      "0a",
+      "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section",
+      "sentinel",
+      null
+    ]
+  },
+  {
+    "case": "rows-runtime-only.elf",
+    "mode": "print-set",
+    "rc": 1,
+    "stdout": "410a",
+    "stderr": "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+    "dst": "sentinel",
+    "source_unchanged": true,
+    "old": [
+      1,
+      "0a",
+      "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+      "sentinel",
+      null
+    ]
+  },
+  {
+    "case": "pool-runtime-only.elf",
+    "mode": "plain",
+    "rc": 0,
+    "stdout": "420a",
+    "stderr": "",
+    "dst": "70d027bcca2e340ef943aa01c42a4ad0ffff8aa9465917800f03fe7588d21a94",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "420a",
+      "",
+      "70d027bcca2e340ef943aa01c42a4ad0ffff8aa9465917800f03fe7588d21a94",
+      0
+    ]
+  },
+  {
+    "case": "pool-runtime-only.elf",
+    "mode": "print-write",
+    "rc": 0,
+    "stdout": "420a",
+    "stderr": "",
+    "dst": "e136144dadd74a35b5c3b62338b056ba89379b1df5fd4680d637a17120c6fdce",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "410a",
+      "",
+      "e136144dadd74a35b5c3b62338b056ba89379b1df5fd4680d637a17120c6fdce",
+      3
+    ],
+    "only_osabi": true
+  },
+  {
+    "case": "pool-runtime-only.elf",
+    "mode": "print-set",
+    "rc": 1,
+    "stdout": "420a",
+    "stderr": "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+    "dst": "sentinel",
+    "source_unchanged": true,
+    "old": [
+      1,
+      "410a",
+      "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+      "sentinel",
+      null
+    ]
+  },
+  {
+    "case": "pool-linked-only.elf",
+    "mode": "plain",
+    "rc": 0,
+    "stdout": "410a",
+    "stderr": "",
+    "dst": "104cb640f25c7bf9d853f27c21f64ead27da4a7af111207e5ce007dfa8c4ac9b",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "410a",
+      "",
+      "104cb640f25c7bf9d853f27c21f64ead27da4a7af111207e5ce007dfa8c4ac9b",
+      0
+    ]
+  },
+  {
+    "case": "pool-linked-only.elf",
+    "mode": "print-write",
+    "rc": 0,
+    "stdout": "410a",
+    "stderr": "",
+    "dst": "44ee3b94ee6269ddbb1a626fdea53ed210e69d56cb141ea2145a2041017d2d3b",
+    "source_unchanged": true,
+    "old": [
+      1,
+      "",
+      "patchelf: inconsistent dynamic string-table link",
+      "sentinel",
+      null
+    ],
+    "only_osabi": true
+  },
+  {
+    "case": "pool-linked-only.elf",
+    "mode": "print-set",
+    "rc": 1,
+    "stdout": "410a",
+    "stderr": "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+    "dst": "sentinel",
+    "source_unchanged": true,
+    "old": [
+      1,
+      "410a",
+      "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+      "sentinel",
+      null
+    ]
+  },
+  {
+    "case": "1541-first.elf",
+    "mode": "plain",
+    "rc": 0,
+    "stdout": "474c49424358585f332e342e33320a",
+    "stderr": "",
+    "dst": "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "474c49424358585f332e342e33320a",
+      "",
+      "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+      0
+    ]
+  },
+  {
+    "case": "1541-first.elf",
+    "mode": "print-write",
+    "rc": 0,
+    "stdout": "474c49424358585f332e342e33320a",
+    "stderr": "",
+    "dst": "d88239c7fadda2a864a3bdbcd91a0bf1497531e71b165244a3f6c64693248f01",
+    "source_unchanged": true,
+    "old": [
+      1,
+      "",
+      "patchelf: inconsistent dynamic string-table link",
+      "sentinel",
+      null
+    ],
+    "only_osabi": true
+  },
+  {
+    "case": "1541-first.elf",
+    "mode": "print-set",
+    "rc": 1,
+    "stdout": "474c49424358585f332e342e33320a",
+    "stderr": "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+    "dst": "sentinel",
+    "source_unchanged": true,
+    "old": [
+      1,
+      "0a",
+      "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+      "sentinel",
+      null
+    ]
+  },
+  {
+    "case": "linked-A",
+    "mode": "plain",
+    "rc": 0,
+    "stdout": "410a",
+    "stderr": "",
+    "dst": "88c1c9eeba8414e99a8b1e9c6e44b6103cd99c6c42123d1681e3c86ec7b60a9f",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "410a",
+      "",
+      "88c1c9eeba8414e99a8b1e9c6e44b6103cd99c6c42123d1681e3c86ec7b60a9f",
+      0
+    ]
+  },
+  {
+    "case": "linked-A",
+    "mode": "print-write",
+    "rc": 0,
+    "stdout": "410a",
+    "stderr": "",
+    "dst": "1a1683ad41c4d2c68c572addcdb5714eab297b14a8f121d895a0ecb0b6cc6db1",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "410a",
+      "",
+      "1a1683ad41c4d2c68c572addcdb5714eab297b14a8f121d895a0ecb0b6cc6db1",
+      3
+    ],
+    "only_osabi": true
+  },
+  {
+    "case": "linked-A",
+    "mode": "print-set",
+    "rc": 0,
+    "stdout": "410a",
+    "stderr": "",
+    "dst": "6b705283e5e3cd15fda954f08f316efb5486bd7ffb498f67bf94a275d9e4dda4",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "410a",
+      "",
+      "6b705283e5e3cd15fda954f08f316efb5486bd7ffb498f67bf94a275d9e4dda4",
+      0
+    ]
+  },
+  {
+    "case": "linked-B",
+    "mode": "plain",
+    "rc": 0,
+    "stdout": "420a",
+    "stderr": "",
+    "dst": "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "420a",
+      "",
+      "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+      0
+    ]
+  },
+  {
+    "case": "linked-B",
+    "mode": "print-write",
+    "rc": 0,
+    "stdout": "420a",
+    "stderr": "",
+    "dst": "72d71b8bb228de1664a8a501e486b04c6ba4d87f85e8d5c3ad5ca5759222c626",
+    "source_unchanged": true,
+    "old": [
+      1,
+      "",
+      "patchelf: inconsistent dynamic string-table link",
+      "sentinel",
+      null
+    ],
+    "only_osabi": true
+  },
+  {
+    "case": "linked-B",
+    "mode": "print-set",
+    "rc": 1,
+    "stdout": "420a",
+    "stderr": "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+    "dst": "sentinel",
+    "source_unchanged": true,
+    "old": [
+      1,
+      "410a",
+      "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+      "sentinel",
+      null
+    ]
+  },
+  {
+    "case": "linked-FF",
+    "mode": "plain",
+    "rc": 0,
+    "stdout": "ff0a",
+    "stderr": "",
+    "dst": "e51aa4fac4b7c6178a912cdd9c43b6e148926ebf56b6a9013dd11e6a0ab9c3b4",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "ff0a",
+      "",
+      "e51aa4fac4b7c6178a912cdd9c43b6e148926ebf56b6a9013dd11e6a0ab9c3b4",
+      0
+    ]
+  },
+  {
+    "case": "linked-FF",
+    "mode": "print-write",
+    "rc": 0,
+    "stdout": "ff0a",
+    "stderr": "",
+    "dst": "889907f6a01088e448f3fcd9b7a0a6445eb34d4c66772fb3a312aba511cb5d65",
+    "source_unchanged": true,
+    "old": [
+      1,
+      "",
+      "patchelf: inconsistent dynamic string-table link",
+      "sentinel",
+      null
+    ],
+    "only_osabi": true
+  },
+  {
+    "case": "linked-FF",
+    "mode": "print-set",
+    "rc": 1,
+    "stdout": "ff0a",
+    "stderr": "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+    "dst": "sentinel",
+    "source_unchanged": true,
+    "old": [
+      1,
+      "410a",
+      "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)",
+      "sentinel",
+      null
+    ]
+  },
+  {
+    "case": "apt.debug",
+    "mode": "plain",
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "dst": "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "",
+      "",
+      "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+      0
+    ]
+  },
+  {
+    "case": "apt.debug",
+    "mode": "print-write",
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "dst": "0869ea7576506cb81c35d73ce8188a6515603ecc299ad1fb61bb0d5e90db1c2f",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "",
+      "",
+      "0869ea7576506cb81c35d73ce8188a6515603ecc299ad1fb61bb0d5e90db1c2f",
+      3
+    ],
+    "only_osabi": true
+  },
+  {
+    "case": "apt.debug",
+    "mode": "print-set",
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "dst": "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+    "source_unchanged": true,
+    "old": [
+      0,
+      "",
+      "",
+      "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+      0
+    ]
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "source": "8b3bbb7c",
+  "parent": "4a467e7fd61ac6c7df87a3e1ff39b3d6fb9441c3",
+  "verification": "Flags and Main source-reverse rebuilt; no new native link; 33 retained runFlags interpreted cases plus 6 ARM/s390x raw-byte cases; strict 3-theorem leaf",
+  "production_delta": {
+    "physical": 0,
+    "nonblank": -1,
+    "files": 1
+  },
+  "inputs": {
+    "final46/pool-linked-only.elf": "104cb640f25c7bf9d853f27c21f64ead27da4a7af111207e5ce007dfa8c4ac9b",
+    "final46/r-only.elf": "236d961b0c47cacbe436e63619037f8514c388722a3e1944fdfc18ae44f2cbf6",
+    "final46/pool-runtime-only.elf": "70d027bcca2e340ef943aa01c42a4ad0ffff8aa9465917800f03fe7588d21a94",
+    "final46/rows-opposite.elf": "db14c450ba8d87937957dc13a7e87fa92f6ee78b86cfbf09fb9228ddcda02796",
+    "final46/1541-first.elf": "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+    "final46/rows-runtime-only.elf": "3c5d2600f78febe5dd793f31fc98ab5f02354cc4a5e291e5254405be508ce339",
+    "final46/raw-ff.elf": "14f77b45dadb6c528344f000f987ec25065275cee349c92f63352567e9c26c3e",
+    "final-special/linked-A": "88c1c9eeba8414e99a8b1e9c6e44b6103cd99c6c42123d1681e3c86ec7b60a9f",
+    "final-special/linked-B": "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+    "final-special/linked-FF": "e51aa4fac4b7c6178a912cdd9c43b6e148926ebf56b6a9013dd11e6a0ab9c3b4",
+    "final-special/apt.debug": "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae"
+  },
+  "earlier_stage": {
+    "input": "dd90466c4316c03af27b1b4ef5befd2481a4bb77087815cb14293f14034ffad4",
+    "output": "8bf065d20ea6d399535d6236ae154169e02483b3956990b2603ed71dc45377d0",
+    "before_stdout_hex": "0a",
+    "mixed_stdout_hex": "030a",
+    "only_change": "EI_OSABI byte7 from0 to3",
+    "scope": "synthetic bounded query and order discriminator; no native loader-validity claim"
+  },
+  "foreign_scope": "Plain and OSABI succeed; path writes print first then retain allocating version-writer refusal. These are not successful foreign allocation controls.",
+  "proof_assumptions": "Source view, independently parsed requested ABI, source header geometry, and actual query on the explicitly source-computed single-byte OSABI stage. No future writer success, final validation, or publication success premise.",
+  "proof_sha256": "8fb6ec607e6d2f36d2c37cfff1ddf14a5738df80c3e5147df9de900863c336e0",
+  "flags_sha256": "1954254da59add8a94cc0b6c210b222e5261ceffa92d06132f042ac9b9322acd",
+  "portable_replays": {
+    "retained": "33 command cases passed; /tmp/mixed print portable replay/results.json",
+    "foreign": "6 command cases passed; /tmp/mixed foreign portable replay/foreign.json"
+  },
+  "proof_cost": {
+    "physical": 61,
+    "nonblank": 56,
+    "imports": [
+      "Patchelf.CLI.Flags"
+    ],
+    "no_added_production_imports": true
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "original": {
+    "sha256": "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+    "cli": [
+      0,
+      "474c49424358585f332e342e33320a",
+      ""
+    ],
+    "old": "Except.ok (Except.ok (some { data := #[71, 76, 73, 66, 67, 88, 88, 95, 51, 46, 52, 46, 51, 50] }), Except.ok 32, Except.ok 32, Except.ok 32)",
+    "candidate": "Except.ok (Except.ok (some { data := #[71, 76, 73, 66, 67, 88, 88, 95, 51, 46, 52, 46, 51, 50] }), Except.ok 32, Except.ok 32, Except.ok 32)"
+  },
+  "after-null": {
+    "sha256": "76ec17beb155fdeb998f3c236899110da018f388885e05d1b84fe9ac3dabfa87",
+    "cli": [
+      0,
+      "474c49424358585f332e342e33320a",
+      ""
+    ],
+    "old": "Except.ok (Except.ok (some { data := #[71, 76, 73, 66, 67, 88, 88, 95, 51, 46, 52, 46, 51, 50] }), Except.ok 32, Except.ok 32, Except.ok 32)",
+    "candidate": "Except.ok (Except.ok (some { data := #[71, 76, 73, 66, 67, 88, 88, 95, 51, 46, 52, 46, 51, 50] }), Except.ok 32, Except.ok 32, Except.ok 32)"
+  },
+  "partial-after-stop": {
+    "sha256": "f6de5882958356fb125e7e530a14dc231d42496a627d9217d49d0c1fb296c0d9",
+    "cli": [
+      1,
+      "",
+      "patchelf: partial DYNAMIC record\n"
+    ],
+    "old": "Except.ok (Except.error \"partial DYNAMIC record\", Except.ok 32, Except.error \"invalid dynamic extent\", Except.ok 32)",
+    "candidate": "Except.ok (Except.error \"partial DYNAMIC record\", Except.ok 32, Except.error \"invalid dynamic extent\", Except.ok 32)"
+  },
+  "missing-stop": {
+    "sha256": "b2c0bfa4e8455aa99b65ca044db14827fb4703554ed2e26b81e67ccf36e19f6c",
+    "cli": [
+      1,
+      "",
+      "patchelf: unterminated DYNAMIC\n"
+    ],
+    "old": "Except.ok (Except.error \"unterminated DYNAMIC\", Except.error \"unterminated dynamic table\", Except.error \"unterminated dynamic table\", Except.ok 32)",
+    "candidate": "Except.ok (Except.error \"unterminated DYNAMIC\", Except.error \"unterminated dynamic table\", Except.error \"unterminated dynamic table\", Except.ok 32)"
+  },
+  "outside": {
+    "sha256": "925d00de169edd20b900221512041e757e122cc68d226b0f14cec1587a72f332",
+    "cli": [
+      1,
+      "",
+      "patchelf: partial or zero-fill LOAD backing\n"
+    ],
+    "old": "Except.ok (Except.error \"partial or zero-fill LOAD backing\", Except.ok 32, Except.error \"invalid dynamic extent\", Except.error \"invalid dynamic extent\")",
+    "candidate": "Except.ok (Except.error \"partial or zero-fill LOAD backing\", Except.ok 32, Except.error \"invalid dynamic extent\", Except.error \"invalid dynamic extent\")"
+  }
+}

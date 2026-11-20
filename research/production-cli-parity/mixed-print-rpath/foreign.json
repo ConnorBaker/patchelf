@@ -1,0 +1,62 @@
+[
+  {
+    "case": "arm",
+    "mode": "plain",
+    "rc": 0,
+    "stdout": "524157ff0a",
+    "stderr": "",
+    "input": "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+    "output": "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+    "unchanged": true
+  },
+  {
+    "case": "arm",
+    "mode": "mixed",
+    "rc": 0,
+    "stdout": "524157ff0a",
+    "stderr": "",
+    "input": "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+    "output": "dd128752081bd12ba0ec82c489faaaff0197d23ce5f9a48534ad32660331d301",
+    "unchanged": true
+  },
+  {
+    "case": "arm",
+    "mode": "path",
+    "rc": 1,
+    "stdout": "524157ff0a",
+    "stderr": "patchelf: version-table observers require allocating writer\n",
+    "input": "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+    "output": null,
+    "unchanged": true
+  },
+  {
+    "case": "s390x",
+    "mode": "plain",
+    "rc": 0,
+    "stdout": "524157ff0a",
+    "stderr": "",
+    "input": "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+    "output": "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+    "unchanged": true
+  },
+  {
+    "case": "s390x",
+    "mode": "mixed",
+    "rc": 0,
+    "stdout": "524157ff0a",
+    "stderr": "",
+    "input": "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+    "output": "59d0ee0cc7cf845c0d1e7db4e1e4b00bba9e8398e6fa21af4ac54eba716182db",
+    "unchanged": true
+  },
+  {
+    "case": "s390x",
+    "mode": "path",
+    "rc": 1,
+    "stdout": "524157ff0a",
+    "stderr": "patchelf: version-table observers require allocating writer\n",
+    "input": "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+    "output": null,
+    "unchanged": true
+  }
+]
