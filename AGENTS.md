@@ -4,7 +4,9 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 10:58 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 11:04 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+
+F2/F3 recurred on 39bf98fa: all 24 path and export controls pass, yet seven moved pools leave their actual local section symbol behind. Raising the original pool alignment to 32 also yields an accepted, misaligned result. Elect all symbol owners and declared alignment before choosing a target. Include these reads in the integrated caller. [Counterexamples](research/production-cli-parity/runtime-path-stop/counted-slot-refutation/README.md).
 
 Test counted operands at the selected string-table slot, including bytes after the first NUL. Reopen runtime paths independently at their own bounds. Run the command on original sources with distinct mapped and linked path occurrences. Previously edited path-removed copies can collapse these source cases. The named comparison 3f7656bc has the exact ba409658 tree. The complete upstream and local suites recover all five d8 failures. [Native suite, debug companion and live NOBITS controls](research/production-cli-parity/printed-runpath-ba409658/README.md).
 
