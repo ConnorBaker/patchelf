@@ -1,0 +1,38 @@
+--- a/StringReads.lean
++++ b/StringReads.lean
+@@ -23,2 +23,9 @@
+ termination_by b.size-i
++
++theorem no_stop (safe : StringTable.NoNullBytes text) : StringTable.findNullFrom text 0 0 = none := by
++  cases h : StringTable.findNullFrom text 0 0 with
++  | none => rfl
++  | some x =>
++    obtain ⟨i,_,hi,z,_,_⟩ := scan_end _ _ _ _ (by omega) h
++    exact False.elim ((safe ⟨i,hi⟩) (by simpa [hi] using z))
+ 
+--- a/VerdefSlot.lean
++++ b/VerdefSlot.lean
+@@ -84,3 +84,4 @@
+   let target ← view out
+-  let expected := a.refs.map fun (key,val) => (key,if key == a.oldTag src then text else val)
++  let value ← requestedCString out (a.window src).pos text
++  let expected := a.refs.map fun (key,val) => (key,if key == a.oldTag src then value else val)
+   need ((← target.dynamicStrings out) == expected && (← runtimeStrings target out) == expected)
+--- a/Dispatch.lean
++++ b/Dispatch.lean
+@@ -7,3 +7,3 @@
+ 
+-theorem checked_reads (a : Input) (src text : ByteArray)
++theorem checked_reads (a : Input) (src text : ByteArray) (safe : StringTable.NoNullBytes text)
+     (parsed : view (a.output src text) = .ok a.v)
+@@ -17,2 +17,3 @@
+   dsimp only [bind,Except.bind]
++  simp only [requestedCString,no_stop safe,pure,Except.pure]
+   rw [named]
+--- a/UsefulCleanup.lean
++++ b/UsefulCleanup.lean
+@@ -45,3 +45,3 @@
+   have version : a.v.versionDefinitions dst = .ok a.defs := ver
+-  have step := checked_reads a src text parsed named runtime version
++  have step := checked_reads a src text r.safe parsed named runtime version
+   have success := ((path_dispatch a src text page force g present).trans (equation a src text force g)).trans step

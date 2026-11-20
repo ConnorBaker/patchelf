@@ -1,0 +1,275 @@
+{
+  "baseline": "87ac76c27af90f35abd81297d87b2564424bb240",
+  "source_change": {
+    "file": "lean/Patchelf/Elf/VersionDefinitions.lean",
+    "sha256": "1ede355f2fa8270958be70d131cbe50760252ca8f5ebd02e2ec6d20591e2db8e"
+  },
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "build_jobs": 167,
+  "product_binary": "cfd1f2e4e3c45095f2418999fdfbbf3551fed778b9320b0b45bf01ed6b430f76",
+  "provider": "AArch64 GNU/Linux",
+  "adequacy_source": {
+    "Equivalence.lean": {
+      "sha256": "5c43c2c544b63569cc89f01b7fddda23a2f1b72af31f83b31fb71d2fb89a3135",
+      "physical": 160
+    },
+    "Audit.lean": {
+      "sha256": "37c46fbf9ed5ae7aa76760559b560135135964e18eec8b2eb8a9433f88446d3f",
+      "physical": 24
+    },
+    "Caller.lean": {
+      "sha256": "353a045748dc9e338423e2efa7b2bf9ad3c988f79c7873e3b6dfd43914ea0395",
+      "physical": 47
+    },
+    "Snapshot.lean": {
+      "sha256": "db1d1ba3b3f8dd0084212f7f2e9aa3ec062c8ef100282040f0f50b2da7b8f51f",
+      "physical": 62
+    }
+  },
+  "adequacy_audit": {
+    "owned": 100,
+    "by_module": {
+      "Caller": 34,
+      "Equivalence": 59,
+      "Snapshot": 7
+    },
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "native_public": {
+    "shared": [
+      "DecodedFrame",
+      "FiniteValidation",
+      "Intervals",
+      "LiteralDash",
+      "Ordered",
+      "OriginalFields",
+      "Owners",
+      "OwnersWitness",
+      "Room",
+      "TypedDynamic",
+      "ZeroGeometry"
+    ],
+    "rebuilt": [
+      "Assembly",
+      "Bound",
+      "CertifiedWitness",
+      "Compact",
+      "DynamicInput",
+      "DynamicRows",
+      "DynamicWitness",
+      "FinalClass",
+      "Insertion",
+      "InsertionOutput",
+      "JointOrdinarySource",
+      "LiteralOutput",
+      "MaterialAdmission",
+      "NativePublic",
+      "NativeWord",
+      "NativeWord64",
+      "Operational",
+      "OrdinaryInput",
+      "Output",
+      "PerRunOutput",
+      "PoolRead",
+      "ProgramPlan",
+      "Publication",
+      "Reparse",
+      "RetainedAtResult",
+      "RetainedSegmentCheck",
+      "RetainedSegments",
+      "RowPayload",
+      "SectionBounds",
+      "Singleton",
+      "SourceEntries",
+      "SourceStage",
+      "Spare",
+      "StageAcceptance",
+      "StagedBindings",
+      "StagedQualification",
+      "StagedTables",
+      "StagedView",
+      "TableAdmission",
+      "TypedDynamicStage",
+      "TypedPayload",
+      "TypedPlacement",
+      "TypedPublication",
+      "TypedSuccess",
+      "TypedTables",
+      "TypedWitness"
+    ],
+    "audit": {
+      "owned": 1881,
+      "by_module": {
+        "Assembly": 63,
+        "Bound": 52,
+        "CertifiedWitness": 7,
+        "Compact": 42,
+        "DecodedFrame": 50,
+        "DynamicInput": 14,
+        "DynamicRows": 77,
+        "DynamicWitness": 2,
+        "FinalClass": 17,
+        "FiniteValidation": 20,
+        "Insertion": 72,
+        "InsertionOutput": 11,
+        "Intervals": 32,
+        "JointOrdinarySource": 32,
+        "LiteralDash": 1,
+        "LiteralOutput": 15,
+        "MaterialAdmission": 89,
+        "NativePublic": 4,
+        "NativeWord": 11,
+        "NativeWord64": 5,
+        "Operational": 104,
+        "Ordered": 77,
+        "OrdinaryInput": 3,
+        "OriginalFields": 2,
+        "Output": 48,
+        "Owners": 8,
+        "OwnersWitness": 12,
+        "PerRunOutput": 17,
+        "PoolRead": 109,
+        "ProgramPlan": 30,
+        "Publication": 25,
+        "Reparse": 34,
+        "RetainedAtResult": 2,
+        "RetainedSegmentCheck": 2,
+        "RetainedSegments": 35,
+        "Room": 12,
+        "RowPayload": 31,
+        "SectionBounds": 1,
+        "Singleton": 9,
+        "SourceEntries": 17,
+        "SourceStage": 63,
+        "Spare": 2,
+        "StageAcceptance": 48,
+        "StagedBindings": 35,
+        "StagedQualification": 24,
+        "StagedTables": 15,
+        "StagedView": 74,
+        "TableAdmission": 15,
+        "TypedDynamic": 36,
+        "TypedDynamicStage": 26,
+        "TypedPayload": 60,
+        "TypedPlacement": 4,
+        "TypedPublication": 24,
+        "TypedSuccess": 4,
+        "TypedTables": 51,
+        "TypedWitness": 107,
+        "ZeroGeometry": 99
+      },
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "checksums": {
+      "Insertion": "d048551e0691f21f039cf515e258cdda18f2432ceda6edfe3a128864d93494ad",
+      "NativeWord": "abe5d9f334a4b409bbdcfdefa535f009fc5d8348ff4e0d05235dd2f5e0292c91",
+      "Output": "d75eed25042f0b259c526a59248e8d1c0356ebd1279a834470efab05484d74ad",
+      "PoolRead": "dd2fe9e28c3306f2abf8790bfc5614a7c5f1835b2c22f5ac8a7f9f96fa13b0df",
+      "Publication": "6fbba697185ff3a5e4ba0f7231417d6a84020550883c0e8dba7b67fd6030a8cb",
+      "NativeWord64": "27b570ff586aad7a6520b10362258576be2ff7859ae66507d1667814d4dfd317",
+      "InsertionOutput": "d507a6cc875649aab44e00ed734782690be46c6a299c502f50e5b3d28f18c2ca",
+      "Reparse": "5fa1209128dafb42b01ae20511148358d68233e8c5398c8addcdbc4e9ca1ccba",
+      "TypedPayload": "bf0ecb77b0205ac182862a78ac972c08542a19aafe082772155b6440ddbb8410",
+      "Compact": "41f7f0251c831b320a989f2e18754dbe60ab8d0264fa1674ae31f5bb00650596",
+      "LiteralOutput": "525effa42ff11b11052cb34ef6357d66f9faad8c5b98ff341aac81025b43313f",
+      "SourceStage": "ce3d09f9ca24c61ba7fd9b35723024d539ec1feba0a8be3486313fdf55b5ef5e",
+      "SourceEntries": "45a75471b3d68a1f2a09a67d94a2907f50660a9d8dafd04916a46c5837df8d71",
+      "PerRunOutput": "ead991da2c4f97b87874adefaa4111d6a02bb3374b1b575389c205defd6df8ad",
+      "Bound": "3fd6a236d9f00295de29612d2fdfdbc51ac73499b935b8ffc16a43eefe74c03c",
+      "TypedTables": "628031b7de70927448a0ec8ac3241f7ce62012ed8f9a9704ca59b2b4acf74a9c",
+      "Singleton": "ab6a8e9b4543470d85e2a41926340a1377db85dc3d052ecf69b099690e28ea52",
+      "StagedView": "cae6842c6e5a7370680a3af768a0ecb1287a0b9619143094a029523072ce1328",
+      "DynamicRows": "beee976949537b62cae2320eda65bf2b0fc46076fed6c67c7e127d64cff39238",
+      "RetainedSegments": "757140a3c5e6ab6a719876eaa09e234b09270bebd7b3648d8bda336096e87bd0",
+      "TypedPublication": "03198ff0db7e6b2a0d383d47b434461e7137b107e9d678f16cf23953f80850a2",
+      "RowPayload": "6d8a1a72632129d8eda820511cf39b4d0f90216dca581ca91e252c42bcfceb0c",
+      "TableAdmission": "348c0e7933cca21c8505edefa1b76e2d40d645aff0724e29870d8ba15e0492e3",
+      "ProgramPlan": "40ae4a26f7dbcc5bff050e215f12e26d5cd55d3dd07430267db6efdfa4eaedb5",
+      "Spare": "e933dce440ab1bbae393b3ec29af75d0e12ab3158288c73b3ea2953bd819f2b4",
+      "StagedTables": "47c9ff7428f47f20ff26046b196910dfd8ba4ba5ca324203db0dfa649cac715e",
+      "TypedDynamicStage": "342169f395078d0428bc82c4b80943458b680156eead7d40400827a316452a98",
+      "TypedPlacement": "a9f1776d3fc78569886950ce354a52cca57c904d0e70f046357f16330c234853",
+      "RetainedSegmentCheck": "3687c0b7be7dd244d48ff0dddc267d586abc83801b54631fcab7ecb97b98792a",
+      "Operational": "1ec65f02b7103812ad61f3708663adc89a9b1fe202b5f4122bdfc1cf4976501e",
+      "StagedBindings": "655eb4907e9d117d9b74db7aea27881e3f5ea4732e726e1b6c98fa30d3c5b5c9",
+      "OrdinaryInput": "e6b85d7db859a19a631ab827af8ec9c4fcb70b82c40b6da707ef07dda4220f24",
+      "StageAcceptance": "51759aa75af8d3237dc81dca6985d5cd33dd0cbf0e91df4dfa593340a73f6a21",
+      "SectionBounds": "7b736c0b27f41a8ef86cd687dd69436776b21ff616554e94079843f7729db615",
+      "DynamicInput": "b24bed07aea6294fdd410f7af55ef166a473835f59829ea27e62f2a04a99c9af",
+      "Assembly": "520647094771a6fbd3eb41297c6c3efd10d00721ec4999ef006b02187d1a86c0",
+      "TypedSuccess": "598750839cad344beb5d5d64c898e7ef439f4ea31081ed29ceb78120e9007153",
+      "StagedQualification": "d2d57326e1b710b5edf148026099912340598aff8fa38cf7b85cc7f163fa4485",
+      "MaterialAdmission": "a7a86c0aa75f7ea9c1e4b040365c8b2dc17578af887d08c4efa5873a98865621",
+      "FinalClass": "d85d4950836eba03e3caa5da1663412d0b8b7ae373a2a3480b6d425a5049d16a",
+      "RetainedAtResult": "ea8d3e52341668879a295a6dd92e4e693b10a95735d458cf71da1b688d84f994",
+      "TypedWitness": "fe15b0c687ae4407df9eb60c5c68bef9025f69b531f3210293e3ac3e399ed77e",
+      "DynamicWitness": "4d963bb39c2a295f5d3bc39f6e83dcd197a65dec1c8ffa3a3f814f5bc6134689",
+      "JointOrdinarySource": "67f2aa9c974dc2ab52a168bac360a438736f00de803c91e49a675e54323d36e4",
+      "NativePublic": "94afbb04c21b4d05aa5363abc2fadf7e31718389ded7831e25e92297cd4d52c2",
+      "CertifiedWitness": "e5783b75a8200632cda42075fe63c9e9dd64c67b651a5c132cfd11ca748ab776"
+    }
+  },
+  "current_cleanup": {
+    "proof_sources": {
+      "StringReads": "72b68df3bd0026bd1adb512e585ea0383b9e104e916289e02d90bb2f834a4046",
+      "Occurrences": "04db8510368e1568540e3b3ab98bccd944080c9933a8fb4217823b486825504e",
+      "PathStrings": "48a81961f6f76d78afa429c4ed1b4fdf2c55e529ce66c298e74a4db71c719dfe",
+      "RewriteRange": "2060800f0627ab4bc3e00bef9088afa6d422a1be5b6180bd93f1cd9e93a89e32",
+      "VerdefNames": "3d736788491ec3282d00ded3b9eff8fc73654e9d1c50f5edcd1f610353f87bc8",
+      "VerdefSlot": "8ff8510f365838f535249b059252a8ec754b3f2289c5b9668c64be53ee74dbcb",
+      "RangeReads": "add8966a17d9edf58aa6f0ff83349b3dc7823c93fb5f3145999540bf804894f8",
+      "Dispatch": "fa7846f6418e1950a6764c341d2b2848cfb5e51755c3c5d4056e20d3fca44c36",
+      "Obsolete": "7029126225170cfeebefebf68831dd95f99eed5c613ebff8f0a1f401939e5d8d",
+      "VerdefSelect": "13486595bfb9c6e17148b19c03734729c2100d54192fbf7b4e917546eb2f60c7",
+      "SelectionResources": "1418607cea7012599e996179b24448f8e8a762d785b9bbc2260c3a50e3f95b18",
+      "UsefulCleanup": "7afb3f0e0812947f0725455a7519dc7ea3606c1a059f0b7b7075b71baf179361",
+      "QualifyVerdefSlot": "3d81147fa6e2b50aa54ebfa8c6ec6de0bda21472ba2609a35e8ef6ea79a5788b",
+      "QualifyReadResources": "36737aeaff40f4532002ab972fc187e8c4f0b501d6a1abcccdd31bfef477cd32",
+      "QualifySelection": "2ed8611ce0c59016d3d4b3ed14840d43812f95e0028de5e98130975338bd68bf",
+      "QualifiedCleanup": "262bf4729534c9cfc867e366394d6968dc25a6316df62e8f430e0b780a1ec518",
+      "QualifyControls": "7f001dd80ef4626a26ce7c2b9bf86e42216e6d4abbf5b7c0df0121d2b0bb8b39",
+      "Audit": "1d7ac4fb68c7ab0cea08ea93d930383e602bf8033a62a727ba5c96f3ba440f79"
+    },
+    "owned": 625
+  },
+  "cost": {
+    "original": {
+      "QualifyControls": {
+        "modules": 43,
+        "physical": 9394,
+        "nonblank": 8389
+      },
+      "Patchelf.Main": {
+        "modules": 72,
+        "physical": 22892,
+        "nonblank": 20620
+      }
+    },
+    "candidate": {
+      "QualifyControls": {
+        "modules": 43,
+        "physical": 9349,
+        "nonblank": 8348
+      },
+      "Patchelf.Main": {
+        "modules": 72,
+        "physical": 22913,
+        "nonblank": 20636
+      }
+    }
+  },
+  "hashes": {
+    "cli.json": "e427085a41fbf2aad2e61fd6b9705e1cc194b136ebef1f4d87900a95f26c5465",
+    "current-cleanup.json": "c6cf55cee7fecfbf2f25e037ba9129ae57fd5ab5592e8dc4d7977708a19a5b01",
+    "native-controls.json": "6552d560faf6165e73888753a963a8d0f1e6b0bd43b7803ebc7b8e2ea4b6f9a5",
+    "current-caller.patch": "3f14cc693845fd686662ed1311cec1311b02779f58d04afff6ceb6e5a4e88a30"
+  }
+}
