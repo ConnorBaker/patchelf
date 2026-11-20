@@ -8,6 +8,7 @@ public import Patchelf.CLI.PathRows
 public import Patchelf.Elf.ClassDynamicFlags
 public import Patchelf.Elf.ClassInterpRepair
 public import Patchelf.Elf.MipsRuntime
+public import Patchelf.Elf.PrintedRunpath
 public import Patchelf.Elf.ClassPathSlot
 public import Patchelf.Elf.NeededSpelling
 public import Patchelf.Elf.ClassSoname
@@ -445,6 +446,10 @@ def storedPathValid (input out text : ByteArray) : Bool := Id.run do
 
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
+  if a.has "--print-rpath" && a.flags.all (fun k => k == "--print-rpath" || k == "--debug") &&
+      a.values.all (fun (k,_) => k == "--output") && a.replacements.isEmpty && a.renames.isEmpty then
+    if let some text ← IO.ofExcept (ClassView.PrintPath.read input) then flagLine text
+    return ← publishFlagFile a opts path input input
   let foreign := input[4]? == some 1 || input[5]? == some 2
   -- Numeric AArch64 roots remain usable when the linked string table is
   -- renamed. Keep normal parsing, final validation, cache and relocation gates.
