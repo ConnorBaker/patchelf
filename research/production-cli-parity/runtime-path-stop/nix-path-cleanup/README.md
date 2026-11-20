@@ -22,3 +22,5 @@ Run `python3 replay.py UPSTREAM_EDITOR EFF4_EDITOR D8A8_EDITOR NIX_SCANNER OLD_S
 The source-backed string necessity result generalizes the full-hash examples to every infix of an actually decoded linked name. The scanner package pins the real Nix library and independently checks 28 emitted or original files plus five controls. [Lean theorem](../../nix-live-name-infix/README.md) · [Scanner and build instructions](scanner/README.md).
 
 The 80713912 chooser corrected the short request on all six cases in both tag modes. Root rechecked each of the twelve outputs with Nix and the actual function. Growth exposed a moved copy missed by the same cleanup. A directly addressed application read exposed a limit of the declared name set. [Short outputs](short-successor.json) · [Moved pool](growing/README.md) · [Executing code observer](code-read/README.md).
+
+A declared data export can also own the hash bytes. The normal joint comparator preserves the full exported interval in both path modes and removes the reference precisely on the tested last-31 source. [Native data and Nix controls](declared-data/README.md).
