@@ -14,6 +14,8 @@ parser = argparse.ArgumentParser(description=__doc__)
 for key in ['sdk', 'product', 'out']:
     parser.add_argument('--'+key, type=Path, required=True)
 parser.add_argument('--reuse',type=Path,help="Reuse strictly matching previously checked research leaves")
+parser.add_argument('--elected',action='store_true',help='Include the mapped DYNAMIC/version-demand successor')
+parser.add_argument('--election-cache',type=Path,help='Source/ and lib siblings from the pinned 9e election proof stage')
 args = parser.parse_args()
 product, sdk, out = (p.resolve() for p in (args.product, args.sdk, args.out))
 out.mkdir(exist_ok=False, parents=True)
@@ -47,6 +49,17 @@ assert authority == '9e5495de182db9f7df58538016358a496d88cf9d'
 version = command(['lean','--version']).decode().strip()
 assert 'version 4.29.1' in version
 catalog = json.loads((packet/'sources.json').read_text())
+election = {}
+if args.elected:
+    election = json.loads((packet/'elected/sources.json').read_text())
+    catalog.update(election)
+    catalog.update({'SlotElection':None,'InspectElection':None})
+    # Bind the complete namespace before installing the two research Patchelf.Elf leaves.
+    for f in (lib/'Patchelf').rglob('*'):
+        if f.is_file() and not any(str(f.relative_to(lib)).startswith(str(mod(n,''))+'.') for n in election):
+            dst=build/f.relative_to(lib)
+            dst.parent.mkdir(parents=True,exist_ok=True)
+            dst.symlink_to(f)
 fresh, prod, cones, extern = {}, {}, {}, {}
 def bind(name):
     if name in prod:
@@ -82,13 +95,15 @@ if args.reuse:
 
 for name, fund in catalog.items():
     src = build/mod(name,'.lean')
-    src.write_bytes(blob(repo,*fund) if fund else (packet/src.name).read_bytes())
+    src.parent.mkdir(parents=True,exist_ok=True)
+    local = packet/('elected' if name in ('SlotElection','InspectElection') else '')/src.name
+    src.write_bytes(blob(repo,*fund) if fund else local.read_bytes())
     cone = set()
     direct = {}
-    for raw in command(['lean','--deps',src.name]).decode().splitlines():
+    for raw in command(['lean','--deps',str(src.relative_to(build))]).decode().splitlines():
         f = Path(raw).resolve()
         if f.is_relative_to(build):
-            n = f.stem
+            n = '.'.join(f.relative_to(build).with_suffix('').parts)
             cone.update({n,*cones[n]})
         elif f.is_relative_to(lib):
             n = '.'.join(f.relative_to(lib).with_suffix('').parts)
@@ -103,7 +118,7 @@ for name, fund in catalog.items():
     if (name in previous and previous[name]['source'] == sha(src)
             and previous[name]['imports'] == direct):
         saved = previous[name]
-        prior_file = args.reuse/'build'/obj.name
+        prior_file = args.reuse/'build'/obj.relative_to(build)
         assert sha(prior_file) == saved['olean']
         for ext in ['.olean','.ir','.olean.private','.olean.server']:
             old = prior_file.with_suffix(ext)
@@ -111,13 +126,24 @@ for name, fund in catalog.items():
                 shutil.copyfile(old,src.with_suffix(ext))
         fresh[name] = {**saved,'reused':True}
         continue
-    compiler = command(['lean','-j1','-DwarningAsError=true','-DmaxHeartbeats=200000','-o',obj.name,src.name])
+    if args.election_cache and name in election:
+        donor = args.election_cache.resolve()
+        assert sha(donor/src.relative_to(build)) == sha(src)
+        assert all(sha(donor/'lib'/mod(n,'.olean')) == h for n,h in direct.items())
+        for ext in ['.olean','.ir','.olean.private','.olean.server']:
+            old = donor/'lib'/mod(name,ext)
+            if old.is_file(): shutil.copyfile(old,src.with_suffix(ext))
+        assert sha(obj) == sha(donor/'lib'/mod(name,'.olean'))
+        compiler = b'Original 9e election artifact, source and imported modules rebound by digest.'
+    else:
+        compiler = command(['lean','-j1','-DwarningAsError=true','-DmaxHeartbeats=200000','-o',
+                            str(obj.relative_to(build)),str(src.relative_to(build))])
     kernel = subprocess.run(['leanchecker','--verbose',name],env=env,cwd=build,check=True,capture_output=True)
     fresh[name] = dict(source=sha(src),olean=sha(obj),lines=lines(src),imports=direct,
                        compiler=compiler.decode(),kernel=(kernel.stdout+kernel.stderr).decode())
     print(name,flush=True)
 cost = {}
-for n in ('SlotVersion','TypedSlot','TypedVersions','SlotEmit','SlotMapped'):
+for n in ['SlotVersion','TypedSlot','TypedVersions','SlotEmit','SlotMapped'] + (['SlotElection','InspectElection'] if args.elected else []):
     cost[n] = {}
     for k,registry in [('research',fresh),('product',prod)]:
         sizes = [registry[m]['lines'] for m in [n,*cones[n]] if m in registry]
