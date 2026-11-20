@@ -2,6 +2,7 @@ module
 
 public import Patchelf.Elf.Ops.Rpath
 public import Patchelf.Elf.ProgramReadRole
+public import Patchelf.Elf.VersionDefinitions
 
 @[expose] public section
 namespace Patchelf.Elf
@@ -29,9 +30,10 @@ def knownPathConsumerFor (machine : Nat) (tag : DynTag) : Bool :=
   knownPathConsumer tag || (machine == 21 && tag.encodeU64 == 0x70000003)
 
 /-- Eligibility for editing one occupied string in the source pool. The fallback
-    leaves the whole occurrence available to every string consumer. Unrecognized
-    linked sections and version definitions currently require that fallback. -/
-def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path : DynEntry) :
+    leaves the whole occurrence available to every string consumer. A newly eligible GNU
+    definition table must be corroborated with its runtime owner. -/
+def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path : DynEntry)
+    (definitions : Option (ClassView.SourceDefinitions input) := none) :
     Option (Nat × Nat) := do
   let pi ← e.dynstrIdx
   let di ← e.dynamicIdx
@@ -73,6 +75,7 @@ def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
   -- observation includes the remaining physical slots of the linked section.
   guard (e.phdrs.all (fun p => p.type != Layout.PhType.PT_DYNAMIC ||
     (p.vaddr == dyn.addr && p.filesz.val ≥ rows.size * Layout.dynEntrySize)))
+  guard (!definitions.any fun observed => observed.val.names.any fun (off,_) => hits off)
   let mut pathCount := 0
   for i in [:sh.size.val / Layout.dynEntrySize] do
     let row := Decode.decodeDynEntry input (sh.offset.val + i * Layout.dynEntrySize)
@@ -80,6 +83,8 @@ def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
       pathCount := pathCount + 1
     else if row.tag == .needed || row.tag == .soname || row.tag == .rpath || row.tag == .runpath then
       guard (!hits row.value.toNat)
+    else if ClassView.verdefTag row.tag.encodeU64.toNat then
+      guard (definitions.isSome && i < rows.size)
     else guard (knownPathConsumerFor e.header.machine.toNat row.tag)
   guard (pathCount == 1)
   for d in rows do
@@ -100,6 +105,7 @@ def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
       match s.content with
       | .dynsym symbols => guard (!symbols.any (fun sym => hits sym.st_name.toNat))
       | .raw ty _ _ =>
+        if ty == Layout.ShType.SHT_GNU_VERDEF && definitions.any (·.val.index == i) then continue
         guard (ty == Layout.ShType.SHT_GNU_VERNEED && e.verneedIdx == some i)
         let vn ← v.verneed
         -- Bound the adapter's chain decoder to the canonical, fully consumed
@@ -123,11 +129,11 @@ def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
   return (start, endOff)
 
 /-- Select the single path for the typed subcommand operation. -/
-def exclusivePath? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) :
+def exclusivePath? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (definitions : Option (ClassView.SourceDefinitions input) := none) :
     Option (Nat × Nat) := do
   let rows ← e.dynamic
   let #[path] := rows.filter (·.isRpathish) | none
-  exclusivePathAt? input e v path
+  exclusivePathAt? input e v path definitions
 
 /-- Replace or scrub an exclusive source range. A longer replacement receives
 a separately allocated string and leaves only the scrubbed old range here. -/
@@ -156,7 +162,8 @@ def setPathInPool (e : ValidElfFile) (forceRpath : Bool) (pool : StringSection)
 /-- Use the selected range for a fitting replacement, or append the original
     path bytes to the pool. Existing offsets are rebased by the size proof. -/
 def replacePathBytes (input : ByteArray) (template : ElfFile) (e : ValidElfFile)
-    (forceRpath : Bool) (path : ByteArray) (_h : e.dynamic.isSome) : ValidElfFile := Id.run do
+    (forceRpath : Bool) (path : ByteArray) (_h : e.dynamic.isSome)
+    (definitions : Option (ClassView.SourceDefinitions input) := none) : ValidElfFile := Id.run do
   let append := fun (base : StringSection) (bound : e.dynstr.size ≤ base.size) =>
     let pool := base.toTable.appendPathBytes path
     have length : pool.size = base.size + path.size + 1 := by
@@ -166,7 +173,7 @@ def replacePathBytes (input : ByteArray) (template : ElfFile) (e : ValidElfFile)
     match e.dynstr.findOffsetOf path with
     | some off => { e with dynamic := e.dynamic.map (fun d => d.setRpathTag forceRpath off) }
     | none => append e.dynstr (Nat.le_refl _)
-  let some (start, stop) := exclusivePath? input template e | return fallback ()
+  let some (start, stop) := exclusivePath? input template e definitions | return fallback ()
   let bytes := rewritePathRange e.dynstr.bytes start stop path
   if wf : (⟨bytes⟩ : StringTable).WellFormed then
     let pool : StringSection := ⟨bytes, wf⟩
@@ -177,7 +184,8 @@ def replacePathBytes (input : ByteArray) (template : ElfFile) (e : ValidElfFile)
   return fallback ()
 
 def replacePath (input : ByteArray) (template : ElfFile) (e : ValidElfFile)
-    (forceRpath : Bool) (path : String) (h : e.dynamic.isSome) : ValidElfFile :=
-  replacePathBytes input template e forceRpath path.toUTF8 h
+    (forceRpath : Bool) (path : String) (h : e.dynamic.isSome)
+    (definitions : Option (ClassView.SourceDefinitions input) := none) : ValidElfFile :=
+  replacePathBytes input template e forceRpath path.toUTF8 h definitions
 
 end Patchelf.Elf

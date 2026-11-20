@@ -450,6 +450,20 @@ def runSetExecstack := runStack true
 
 def runClearExecstack := runStack false
 
+/-- Qualify the additional cleanup on this input and corroborate the realized
+    target before accepting it. A malformed or changed definition family uses
+    the existing allocation/sharing behavior. -/
+def withVersionPath (input : ByteArray) (e : ElfFile)
+    (realize : Option (Elf.ClassView.SourceDefinitions input) → Except CliError RunResult) : Except CliError RunResult := do
+  if e.sections.any (·.type == Elf.Layout.ShType.SHT_GNU_VERDEF) then
+    match h : Elf.ClassView.readVersionDefinitions input with
+    | .error _ => pure ()
+    | .ok source =>
+      if let .ok (.bytes out) := realize (some ⟨source,h⟩) then
+        if let .ok target := Elf.ClassView.readVersionDefinitions out then
+          if source.retained target then return .bytes out
+  realize none
+
 def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (path : ByteArray) :
     Except CliError RunResult :=
   let paths := (e.dynamic.getD #[]).filter (·.isRpathish)
@@ -457,8 +471,9 @@ def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (pat
     row.tag == (if opts.forceRpath then .rpath else .runpath) &&
       (e.dynstr.bind (·.lookup row.value.toNat)) == some path
   if already then .ok (.bytes input)
-  else runDynOp opts "setRpath" e fun tv h =>
-    Patchelf.Elf.replacePathBytes input e tv opts.forceRpath path h
+  else withVersionPath input e fun definitions =>
+    runDynOp opts "setRpath" e fun tv h =>
+      Patchelf.Elf.replacePathBytes input e tv opts.forceRpath path h definitions
 
 def replacePathRows (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
     Except CliError RunResult :=

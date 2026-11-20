@@ -29,7 +29,7 @@ conversion elects the last RUNPATH if present. A growing replacement can also
 update the last RPATH. A short exclusive overwrite preserves its previous
 meaning when it refers to a different string. -/
 def replaceMultiplePathsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (data : ByteArray) :
-    Except CliError RunResult := do
+    Except CliError RunResult := withVersionPath input e fun definitions => do
   let fail := fun s => Run.badPrecondition "replace path" s
   let some rows := e.dynamic | throw (fail "missing DYNAMIC")
   let some pool := e.dynstr | throw (fail "missing string pool")
@@ -46,7 +46,7 @@ def replaceMultiplePathsBytes (opts : Options) (input : ByteArray) (e : ElfFile)
     Encoder.splice input (dyn.offset.val + i * Layout.dynEntrySize) (Writer.writeU64 tag.encodeU64)
   if old == data then return .bytes converted
   let v ← (Adapter.ofElfFile e).mapError fun err => fail (reprStr err)
-  let exclusive := exclusivePathAt? input e v src
+  let exclusive := exclusivePathAt? input e v src definitions
   if let some (lo, hi) := exclusive then
     if data.size ≤ hi - lo then
       return .bytes (rewritePathRange converted (strings.offset.val + lo) (strings.offset.val + hi) data)
