@@ -1,0 +1,25 @@
+# Fresh program and section election in the production stored setter
+
+`8af6e72a` proves that the actual AArch64 reader starts again from the emitted file, obtains the same PT/SHT elections, selects the complete original list of live dynamic rows followed by `(DT_RUNPATH,i)`, and resolves exactly the same ordered dynamic symbol names. At the elected string-table address the index resolves to the requested bytes. The source witness implies that the existing public `setClassPath` computation returns those bytes. The [preceding result](../README.md) only established name equality at previously selected ranges.
+
+The production definitions are `StoredRunpath.header`, `read`, `Prefix`, `read_emit` and `set_fresh` in `Patchelf/Elf/StoredRunpathReader.lean` and `Patchelf/Elf/ClassPathSlot.lean` at `8af6e72a` (on `3ab2c35f` and `be22952e`). The setter itself uses the same fresh `read`. The original decoder calls the existing `StoredNeeded.tables` and its registered replay theorem. This recovers the program and section accessors from the target ELF. Each scalar in the dynamic scan follows either a preserved input span or an encoded assignment in the original byte licence. A single scan-prefix theorem handles the changed first terminator and the preserved subsequent terminator. The PT/SHT-backed symbol selector depends on four coordinate tags. Appending a RUNPATH preserves all four selectors. The established licence then supplies the target symbol and string bytes to the same name decoder.
+
+The `Source` record contains several redundant original-read equations so that the public theorem refers directly to the original witnesses, plus two slot capacities, first-NUL meaning, numeric fit, and the actual finite proposals for the stored allocator. The existing source `prepare` is pure qualification over original bytes. All row instruction and range licences precede emission. There is no assumed target election, validator result or writer WP. The executable qualifier independently constructs the public witness on originals without constructing an output, using the production toolbox's existing `marked` to recover the source read equations. On three renamed, nonvacuous inputs the stored offsets are 2566 (bluetooth-sendto), 1508 (apt), and 2568 (interior suffix). [Executable source witness](Original.lean) · [Results and axioms](original-witnesses.txt)
+
+The complete normal flag IO entry includes additional publication observations, relocation retention, source cache handling and validation. Its universal success from this source predicate is still open. The seven original public pairs and three additional stored sets were separately rerun against the final binary, together with fresh re-election on 46 file comparisons. The synthetic DYNSYM collision also distinguishes an unchecked three-byte write from the actual rejecting edit. Independent reopened removal on the renamed successes still rejects on this cut. [Public results](results.json) · [Aliased read](alias.json)
+
+## Boundary of the source profile
+
+The first working fresh reader at `3ab2c35f` let a capacity with one trailing partial record reach the active scan. Changing both DYNAMIC declarations (PT file/memory and SHT) by minus one or plus one byte makes this difference observable. The preceding writer rejects both cases; the interim proof and binary accepted both. `8af6e72a` restores the prior complete-record guard, both refusals and the exact destination sentinel. The unmodified capacity succeeds on all three binaries. This is a supported-profile restriction and a concrete detection of a compatibility change during proof refactoring. The seven ordinary controls alone miss it. Universal acceptance-domain equivalence to the previous code has not been proved. [Reproduction](partial.py) · [Nine public calls](partial.json)
+
+The full Main source cone grows from 84 files / 25,134 physical / 22,514 nonblank at `be22952e` to 85 / 25,386 / 22,738. The additional 252 lines buy stronger coverage; they increase the implementation's size. The linked binary at `8af6e72a` has SHA-256 `b3a9f508ffed279a81cfa11fa611dc7170f81da7f51384e475ec8be7c2f7dd60`. Twelve reverse-affected module setups were rebuilt and 86 inherited; all 5,196 original module bindings were rehashed. No complete suite was rerun for this narrow comparison. [Source/binary bindings](bindings.json)
+
+Use the [parent replay](../README.md) with the final binary and run the source witnesses against the resulting stored inputs. For the alias discriminator, use the parent's alias.py together with this directory's Names.lean at the same location. Independently build the three source commits using pinned Lean 4.29.1.
+
+```sh
+(cd "$fixed_tree/lean" && "$lake" env lean --run "$packet/Original.lean" "$bluetooth_renamed" libc.so.6)
+(cd "$fixed_tree/lean" && "$lake" env lean --run "$packet/Original.lean" "$apt_renamed" libc.so.6)
+(cd "$fixed_tree/lean" && "$lake" env lean --run "$packet/Original.lean" "$bluetooth_renamed" bc.so.6)
+python3 "$packet/partial.py" --source "$bluetooth_renamed" --stored "$be229" \
+  --trial "$three_ab" --fixed "$eight_af" --out "$new_out"
+```
