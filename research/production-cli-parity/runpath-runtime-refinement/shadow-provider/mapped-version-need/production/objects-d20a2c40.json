@@ -1,0 +1,64 @@
+{
+  "editor": "e712aa179740ccb17b9eae3b2b3b2ccfe468c7e1afa99197a548cf42d3ab669b",
+  "gdb": "GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1",
+  "cases": {
+    "overlap": {
+      "source": {
+        "gdb": "0x8008 <a>:\t0x6c\t0x69\t0x62\t0x63\t0x68\t0x6f",
+        "object_bytes": "6c696263686f",
+        "guest": 35,
+        "sha256": "42758cb20b5b7938dc044c083afdb33e9599d928058b53eef4ae0467209357a6"
+      },
+      "returncode": 1,
+      "diagnostic": "patchelf: no stable stored mapping for version metadata",
+      "destination_untouched": true
+    },
+    "adjacent": {
+      "source": {
+        "gdb": "0x800e <a>:\t0x69\t0x63",
+        "object_bytes": "6963",
+        "guest": 35,
+        "sha256": "cfdc120e14bbef0fc9e187af318ded715af9ccd372b093bbd2ccb4fc6077c6ee"
+      },
+      "returncode": 0,
+      "diagnostic": "",
+      "destination_untouched": false,
+      "target": {
+        "gdb": "0x800e <a>:\t0x69\t0x63",
+        "object_bytes": "6963",
+        "guest": 88,
+        "sha256": "918a477303b42c6e3c7ac4f994952ecf0c62ddedcecc33c4866029ae23e3406c"
+      },
+      "same_object": true
+    },
+    "identical-bytes": {
+      "source": {
+        "gdb": "0x8008 <a>:\t0x6c\t0x69",
+        "object_bytes": "6c69",
+        "guest": 35,
+        "sha256": "a5b01e08d1242fbd24e5ef6eebb4eec19ef08f73173ef02b9d64570236eadb45"
+      },
+      "returncode": 0,
+      "diagnostic": "",
+      "destination_untouched": false,
+      "target": {
+        "gdb": "0x8008 <a>:\t0x6c\t0x69",
+        "object_bytes": "6c69",
+        "guest": 88,
+        "sha256": "ed7437f9a6d0a9694e00cb8c7737682349cc0e37b32bfa5f187c7b8f886a94fe"
+      },
+      "same_object": true
+    },
+    "one-more-byte": {
+      "source": {
+        "gdb": "0x8008 <a>:\t0x6c\t0x69\t0x62",
+        "object_bytes": "6c6962",
+        "guest": 35,
+        "sha256": "c5f396c1628689ed0a1658d6cdc493305439794f7f69ab9f9d0408a4f3192d9d"
+      },
+      "returncode": 1,
+      "diagnostic": "patchelf: distinct runtime DYNAMIC rows require another placement",
+      "destination_untouched": true
+    }
+  }
+}
