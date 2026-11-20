@@ -162,16 +162,20 @@ def View.i386ProgramRoles (v : View) (bs : ByteArray) (layers : List LoadPages) 
 def View.i386ProgramOrigins (v : View) (bs : ByteArray) (layers : List LoadPages) :=
   List.eraseDups <$> v.i386ProgramRoles bs layers
 
-/-- Each PHT independently elects the DYNAMIC address and its string pool.
-The original LOADs, including later page shadows, supply the runtime bytes. -/
-def View.mappedDynamic (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) :
-    Except String (Nat × Array (Nat × Nat)) := do
-  let f := v.format
-  let prog := fun i => f.field bs f.program (origin+i*f.program.size)
-  let #[i] := (Array.range v.segments.size).filter (fun i => prog i .kind == 2)
-    | throw "expected one runtime DYNAMIC"
-  let addr := prog i .address
-  return (addr,← v.activeRuntimeRows bs addr (prog i .fileSize) (some layers))
+/-- PT_DYNAMIC declarations in the selected program table, in table order. -/
+def View.dynamicExtents (v : View) (bs : ByteArray) (origin : Nat) : Array Span :=
+  (Array.range v.segments.size).filterMap fun i =>
+    let row := v.format.field bs v.format.program (origin+i*v.format.program.size)
+    if row .kind == 2 then some ⟨row .address,row .fileSize⟩ else none
+
+def View.readDynamicExtent (v : View) (bs : ByteArray) (world : Option (List LoadPages))
+    (extents : Array Span) (ambiguous : String) : Except String (Nat × Array (Nat × Nat)) := do
+  let #[d] := extents | throw ambiguous
+  return (d.pos,← v.activeRuntimeRows bs d.pos d.len world)
+
+/-- Interpret the selected program table through the actual page map. -/
+def View.mappedDynamic (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) :=
+  v.readDynamicExtent bs (some layers) (v.dynamicExtents bs origin) "expected one runtime DYNAMIC"
 
 def View.mappedPool (v : View) (bs : ByteArray) (layers : List LoadPages) (rows : Array (Nat × Nat)) :
     Except String (Nat × ByteArray) := do
@@ -257,48 +261,62 @@ reference meanings for other enrolled dynamic tags. -/
 def agreeI386RetainedStrings (bs : ByteArray) := agreeI386Projection bs fun rows =>
   rows.filter fun (k,_) => k != 15 && k != 29
 
-/-- Elect DYNAMIC through the program's virtual mapping. Its file-offset
-column or an SHT name can designate different bytes. Addresses are resources
-for reading the records, independent of their observable contents. -/
+/-- A role decodes relocation records and operands through its elected DYNAMIC. -/
+def View.observeRelocationRows (v : View) (bs : ByteArray) (world : Option (List LoadPages))
+    (rows : Array (Nat × Nat)) (observe : Format → Nat → RelocationTable → Array InitialWord → α) :
+    Except String (Array α) := do
+  let f := v.format
+  let mut result := #[]
+  let field := fun tag => do
+    match rows.filter (·.1 == tag) with
+    | #[] => pure none
+    | #[(_,x)] => pure (some x)
+    | _ => throw "ambiguous runtime relocation coordinate"
+  let required := fun tag => do
+    let some x ← field tag | throw "missing runtime relocation coordinate"
+    return x
+  for (tag,lenTag) in [(7,8),(17,18),(23,2),(36,35)] do
+    let some addr ← field tag | continue
+    let size ← required lenTag
+    let kind ← if tag == 23 then required 20 else pure tag
+    need (tag != 23 || kind == 7 || kind == 17) "unknown PLT relocation encoding"
+    -- RELR packs an address or a bitmap into one word. REL has two words
+    -- and RELA also carries its explicit addend.
+    let stride := f.word * (if kind == 36 then 1 else if kind == 7 then 3 else 2)
+    let entry ← field (if kind == 36 then 37 else if kind == 7 then 9 else 19)
+    let count ← if tag == 23 || tag == 36 then pure none else field (if kind == 7 then 0x6ffffff9 else 0x6ffffffa)
+    need (entry.all (· == stride) && size % stride == 0 && count.all (· ≤ size/stride))
+      "invalid runtime relocation extent"
+    let records ← if size == 0 then pure ByteArray.empty else v.runtimeBytes world bs addr size
+    if kind == 36 then
+      need (entry == some f.word && (size == 0 || f.read records 0 f.word % 2 == 0))
+        "RELR needs a native word entry size and an initial address"
+    let sites ← relativeSites f world bs kind records
+    let addends := sites.map (·.read bs)
+    result := result.push (observe f addr ⟨tag, kind, entry, count, records, addends⟩ sites)
+  return result
+
+/-- The main executable and the opened-object loader keep their own relocation
+    observations even when their program tables currently occupy the same bytes. -/
+def relocationViews (bs : ByteArray) (programs : View → ByteArray → List LoadPages → Except String (List Nat))
+    (observe : Format → Nat → RelocationTable → Array InitialWord → α) :
+    Except String (Format × List (Array α)) := do
+  let v ← view bs
+  let world := v.i386Pages bs
+  let origins ← match world with
+    | none => pure [v.pht.pos]
+    | some layers => programs v bs layers
+  let groups ← origins.mapM fun origin => do
+    let extents := v.dynamicExtents bs origin
+    if extents.all (·.len == 0) then return #[]
+    let (_,rows) ← v.readDynamicExtent bs world extents "ambiguous runtime DYNAMIC"
+    v.observeRelocationRows bs world rows observe
+  return (v.format,groups)
+
 def observeRelocationSites (bs : ByteArray) (observe : Format → Nat → RelocationTable → Array InitialWord → α) :
     Except String (Format × Array α) := do
-  let v ← view bs
-  let f := v.format
-  let world := v.i386Pages bs
-  let mut result := #[]
-  for (seg,i) in v.segments.zipIdx do
-    if seg.kind != 2 || seg.file.len == 0 then continue
-    need (v.segments.countP (·.kind == 2) == 1) "ambiguous runtime DYNAMIC"
-    let p := f.field bs f.program (v.phBase i)
-    let rows ← v.activeRuntimeRows bs (p .address) seg.file.len world
-    let field := fun tag => do
-      match rows.filter (·.1 == tag) with
-      | #[] => pure none
-      | #[(_,x)] => pure (some x)
-      | _ => throw "ambiguous runtime relocation coordinate"
-    let required := fun tag => do
-      let some x ← field tag | throw "missing runtime relocation coordinate"
-      return x
-    for (tag,lenTag) in [(7,8),(17,18),(23,2),(36,35)] do
-      let some addr ← field tag | continue
-      let size ← required lenTag
-      let kind ← if tag == 23 then required 20 else pure tag
-      need (tag != 23 || kind == 7 || kind == 17) "unknown PLT relocation encoding"
-      -- RELR packs an address or a bitmap into one word. REL has two words
-      -- and RELA also carries its explicit addend.
-      let stride := f.word * (if kind == 36 then 1 else if kind == 7 then 3 else 2)
-      let entry ← field (if kind == 36 then 37 else if kind == 7 then 9 else 19)
-      let count ← if tag == 23 || tag == 36 then pure none else field (if kind == 7 then 0x6ffffff9 else 0x6ffffffa)
-      need (entry.all (· == stride) && size % stride == 0 && count.all (· ≤ size/stride))
-        "invalid runtime relocation extent"
-      let records ← if size == 0 then pure ByteArray.empty else v.runtimeBytes world bs addr size
-      if kind == 36 then
-        need (entry == some f.word && (size == 0 || f.read records 0 f.word % 2 == 0))
-          "RELR needs a native word entry size and an initial address"
-      let sites ← relativeSites f world bs kind records
-      let addends := sites.map (·.read bs)
-      result := result.push (observe f addr ⟨tag, kind, entry, count, records, addends⟩ sites)
-  return (f,result)
+  let (f,groups) ← relocationViews bs View.i386ProgramOrigins observe
+  return (f,groups.toArray.flatten)
 
 def observeRuntimeRelocations (bs : ByteArray) (observe : Format → Nat → RelocationTable → α) :
     Except String (Format × Array α) := observeRelocationSites bs fun f a t _ => observe f a t
@@ -308,12 +326,14 @@ def runtimeRelocations (bs : ByteArray) : Except String (Format × Array Relocat
 
 def retainRuntimeRelocations (src dst : ByteArray) : Except String Unit := do
   if src == dst then return
-  let sample := fun bs => observeRuntimeRelocations bs fun f addr table =>
+  let sample := fun bs => relocationViews bs View.i386ProgramRoles fun f addr table _ =>
     (table, table.records.isEmpty || addr % f.word == 0)
   let (sf,old) ← sample src
   let (tf,new) ← sample dst
-  need (sf == tf && old.map Prod.fst == new.map Prod.fst) "path edit changes runtime relocations"
-  need ((old.zip new).all (fun (s,t) => !s.2 || t.2)) "path edit misaligns a runtime relocation table"
+  let tables := fun (roles : List (Array (RelocationTable × Bool))) => roles.map (·.map Prod.fst)
+  need (sf == tf && tables old == tables new) "path edit changes runtime relocations"
+  need ((old.zip new).all fun (xs,ys) => (xs.zip ys).all fun (s,t) => !s.2 || t.2)
+    "path edit misaligns a runtime relocation table"
 
 /-- A pointer-sized loader write needs one complete writable memory owner;
     its destination may be zero-fill storage. -/
