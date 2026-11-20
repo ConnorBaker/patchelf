@@ -1,0 +1,96 @@
+{
+  "production": "7542460b78d13a292866e8bec077e867fa9baf2f",
+  "binary": "b78bc315b10e6023318cb83bf2d8fd9f194f26318669579f7d6602b26b0e2b92",
+  "seed": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+  "guard": [
+    "absent-both: Except.ok ({ wide := true, msb := false }, #[])",
+    "no-pt-dynamic: Except.ok ({ wide := true, msb := false }, #[])",
+    "zero-dynamic-extent: Except.ok ({ wide := true, msb := false }, #[])",
+    "empty-plt: Except.ok ({ wide := true, msb := false }, #[(7, 7, 600, 2688, true), (23, 7, 0, 18446744073709551615, true)])",
+    "unaligned-plt: Except.ok ({ wide := true, msb := false }, #[(7, 7, 600, 2688, true), (23, 7, 24, 3289, false)])",
+    "dangling-plt: Except.error \"missing runtime relocation coordinate\"",
+    "partial-terminator: Except.error \"unterminated dynamic table\"",
+    "complete-terminator: Except.ok ({ wide := true, msb := false }, #[(7, 7, 600, 2688, true), (23, 7, 912, 3288, true)])",
+    "partial-padding: Except.ok ({ wide := true, msb := false }, #[(7, 7, 600, 2688, true), (23, 7, 912, 3288, true)])",
+    "split-padding: Except.ok ({ wide := true, msb := false }, #[(7, 7, 600, 2688, true), (23, 7, 912, 3288, true)])",
+    "aligned-clone -> unaligned-identical: successfulPayloadEquality=some true; guard=Except.error \"path edit misaligns a runtime relocation table\"",
+    "unaligned-identical -> aligned-clone: successfulPayloadEquality=some true; guard=Except.ok ()",
+    "absent-both -> no-pt-dynamic: successfulPayloadEquality=some true; guard=Except.ok ()",
+    "dangling-plt -> dangling-plt: successfulPayloadEquality=none; guard=Except.ok ()"
+  ],
+  "cases": {
+    "absent-both": {
+      "input": "33c938d2747400576e1ac43e37a5eca6f4468dfe1cd746584065997b42a43322",
+      "qualification": "published 0 retained roles",
+      "native_exit": 0,
+      "native_stderr": "",
+      "native_output": "a82831ddf7423712ae1e62f63d3c47ee4360ebc6f1c4c459b90342097a520ba3",
+      "certified": "a82831ddf7423712ae1e62f63d3c47ee4360ebc6f1c4c459b90342097a520ba3"
+    },
+    "no-pt-dynamic": {
+      "input": "a457e9091089195c5234b6bdedc7cf469671968b5783a64e72bcffc2a7dba745",
+      "qualification": "refused expected one runtime DYNAMIC",
+      "native_exit": 0,
+      "native_stderr": "",
+      "native_output": "a37dfa717781e5ee3af7286eb87d51d7fd23d3f1ca2a31ea251f234e0db78aa3"
+    },
+    "zero-dynamic-extent": {
+      "input": "1f2d419c5fbd475a64bbff1f69070d6df1af19dce160564c968c09389d1b90d0",
+      "qualification": "refused DYNAMIC extent",
+      "native_exit": 1,
+      "native_stderr": "patchelf: op precondition failed: path edit changes runtime relocations\n",
+      "native_output": null
+    },
+    "empty-plt": {
+      "input": "49405f6694a4778bce4644ecfaf324530f188cc8ce0a491d3fff80c3831e7dc5",
+      "qualification": "published 2 retained roles",
+      "native_exit": 0,
+      "native_stderr": "",
+      "native_output": "610340f2dc95265f0ecd9ad9bfc42016f32603023e6cb7499728e2f0ae484203",
+      "certified": "610340f2dc95265f0ecd9ad9bfc42016f32603023e6cb7499728e2f0ae484203"
+    },
+    "unaligned-plt": {
+      "input": "cdc4b261c7ecd2e886115f2205aebbcd938b1bff9ddc654fad33ebaf871d60fe",
+      "qualification": "published 2 retained roles",
+      "native_exit": 0,
+      "native_stderr": "",
+      "native_output": "219474fae339cdbfa212aac15dbd7af235f50b3880339f78f6ba124ec7408361",
+      "certified": "219474fae339cdbfa212aac15dbd7af235f50b3880339f78f6ba124ec7408361"
+    },
+    "dangling-plt": {
+      "input": "097b3aeaf5a400a92d35dd03c4cf3cde0ab7a2bd7e7c446c02466b48532b037f",
+      "qualification": "refused source runtime relocation reader",
+      "native_exit": 1,
+      "native_stderr": "patchelf: missing runtime relocation coordinate\n",
+      "native_output": null
+    },
+    "partial-terminator": {
+      "input": "bb7bb1fa0e8ed7f38e807a298fc9477e8ab6344afd34ae3ad0b2fe5d1fe13621",
+      "qualification": "refused DYNAMIC extent",
+      "native_exit": 1,
+      "native_stderr": "patchelf: op precondition failed: unterminated dynamic table\n",
+      "native_output": null
+    },
+    "complete-terminator": {
+      "input": "fd4b7cdea01e261e3626512cac123b372534ec6d1afa41e4669fe3ba0c46d8cf",
+      "qualification": "refused DYNAMIC extent",
+      "native_exit": 0,
+      "native_stderr": "",
+      "native_output": "c120e5292ea181ff1dc161016a65abf642ac99251c90ec4e8115bedeb05ae252"
+    },
+    "partial-padding": {
+      "input": "29d8e8fea081748cdb50f93c2284dc11e10d8a9dd447ec5e9fc1e61bdbbd7c80",
+      "qualification": "refused DYNAMIC extent",
+      "native_exit": 0,
+      "native_stderr": "",
+      "native_output": "c120e5292ea181ff1dc161016a65abf642ac99251c90ec4e8115bedeb05ae252"
+    },
+    "split-padding": {
+      "input": "5a53c19cea584ea90ccf61ee9166d581fc5f85ec60cb3e633cdaf01b25f14bc3",
+      "qualification": "refused DYNAMIC extent",
+      "native_exit": 0,
+      "native_stderr": "",
+      "native_output": "c120e5292ea181ff1dc161016a65abf642ac99251c90ec4e8115bedeb05ae252"
+    }
+  }
+}
