@@ -1,6 +1,6 @@
 # Stored AArch64 RUNPATH on the production setter
 
-Compare the ordinary four-argument research command at `c34688d3` (independent source rebind `592a9e5d`) with production `eed16cfa`, the bounded production successor `be22952e`, and reference C++ `2b4e543`. The seven original sources already succeed under both production executables, for set and separately reopened removal. Three additional stored requests succeed in the successor after changing the section-name spelling. Production `eed16cfa` and the reference C++ command refuse those requests.
+Compare the ordinary four-argument research command at `c34688d3` (independent source rebind `592a9e5d`) with production `eed16cfa`, the bounded production successor `be22952e`, and reference C++ `2b4b49d3`. The seven original sources already succeed under both production executables, for set and separately reopened removal. Three additional stored requests succeed in the successor after changing the section-name spelling. Production `eed16cfa` and the reference C++ command refuse those requests.
 
 ## The consumer and the placement
 
@@ -28,7 +28,7 @@ On a separate source, re-elect one singleton runtime DYNSYM over the would-be RU
 
 Production Main’s complete project Lean source cone stays at 84 files and grows from 25,044 to 25,134 physical lines (22,433 to 22,514 nonblank). Only ClassPathSlot changes. The 97 compiled setups used 11 rebuilt and 86 inherited artifacts. All 5,139 recorded module bindings rehashed consistently. The native hash is `2ce746c888eff05e926778adbfa983822f697eb1e1e70c37b3e31274431980f9`. This is a coverage increase of 90 physical lines. No complete suite or full architecture simplification is claimed. [Bindings](bindings.json)
 
-Compile each production executable on its indicated commit under the production toolchain. Use the independent research source, imports and seven binary triples from the source-election replay at `592a9e5d`. The authority argument is the independent work directory containing `literal-source.json`, `ordinary.json`, `ordinary controls/`, `imports/` and `repo/`. Separate public invocations are made for set and remove. Case names, exact text and source digests are checked from that authority.
+Compile each production executable on its indicated commit under the production toolchain. Use the independent research source, imports and seven binary triples from the [source-election replay](../packaging-source-election/independent/README.md) at `592a9e5d`. The authority argument is the independent work directory containing `literal-source.json`, `ordinary.json`, `ordinary controls/`, `imports/` and `repo/`. Separate public invocations are made for set and remove. Case names, exact text and source digests are checked from that authority.
 
 ```sh
 python3 replay.py --authority "$research_replay" --baseline "$eed_binary" \
