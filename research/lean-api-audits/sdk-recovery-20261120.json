@@ -1,0 +1,19 @@
+{
+  "date_utc": "2026-11-20",
+  "incident": "Both shared temporary SDKs lost lib/lean/Init.olean during active compilations. The deletion mechanism was not established. Failed pre-recovery checks remain distinct.",
+  "recovery": "Each original archive was extracted once to ~/.cache/patchelf-research/sdk-recovery-20261120. No earlier build record was changed.",
+  "sdks": [
+    {
+      "name": "lean-4.29.1-linux_aarch64",
+      "archive_sha256": "1ccdfb7f924901f4b73a4b4eb169e5b3dc74f6836521b47e733ea25f2abfc0dc",
+      "init_olean_sha256": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+      "compiler_version": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)"
+    },
+    {
+      "name": "lean-4.36.0-rc2-linux_aarch64",
+      "archive_sha256": "7ac84c80ddd19dfbe4277bc50ee916fca0fec36500d30dadaae9c5e904ec618d",
+      "init_olean_sha256": "dba3252a05f3fdf148c88f9775ff5a32175adbf7815e62da728c8d36d187699b",
+      "compiler_version": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)"
+    }
+  ]
+}
