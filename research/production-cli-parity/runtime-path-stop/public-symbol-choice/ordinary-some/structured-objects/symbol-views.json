@@ -1,0 +1,74 @@
+[
+  {
+    "src": "runtime-data-only.so",
+    "force": false,
+    "old": "39 105",
+    "new": "39 105",
+    "status": 0,
+    "error": "",
+    "sha": "367b9a105bab59d04694bd09bbaee8f350acba7f55edb935c1798d29eda463b5"
+  },
+  {
+    "src": "runtime-data-only.so",
+    "force": true,
+    "old": "39 105",
+    "new": "39 105",
+    "status": 0,
+    "error": "",
+    "sha": "78a1ca2c7d6fe6afe1b2f78ce774f779bd39d3eac349559baf84c39ee1bfbabd"
+  },
+  {
+    "src": "backed.so",
+    "force": false,
+    "old": "39 105",
+    "new": null,
+    "status": 1,
+    "error": "patchelf: validate: output sections overlap each other or the section header table\n",
+    "sha": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3"
+  },
+  {
+    "src": "backed.so",
+    "force": true,
+    "old": "39 105",
+    "new": null,
+    "status": 1,
+    "error": "patchelf: validate: output sections overlap each other or the section header table\n",
+    "sha": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3"
+  },
+  {
+    "src": "nobits.so",
+    "force": false,
+    "old": "39 105",
+    "new": "39 105",
+    "status": 0,
+    "error": "",
+    "sha": "e2c636e65e7f26d0232b2d7c508e2252655604bf465584c5754e2c9521cae49d"
+  },
+  {
+    "src": "nobits.so",
+    "force": true,
+    "old": "39 105",
+    "new": "39 105",
+    "status": 0,
+    "error": "",
+    "sha": "390289bd79a4bfcefb179dac75e45f55fea434ac324ff228dbd154ec8f72eeec"
+  },
+  {
+    "src": "nonalloc.so",
+    "force": false,
+    "old": "39 105",
+    "new": null,
+    "status": 1,
+    "error": "patchelf: validate: output sections overlap each other or the section header table\n",
+    "sha": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3"
+  },
+  {
+    "src": "nonalloc.so",
+    "force": true,
+    "old": "39 105",
+    "new": null,
+    "status": 1,
+    "error": "patchelf: validate: output sections overlap each other or the section header table\n",
+    "sha": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3"
+  }
+]

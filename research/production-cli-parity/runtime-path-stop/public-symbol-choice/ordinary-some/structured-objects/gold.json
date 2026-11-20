@@ -1,0 +1,380 @@
+[
+  {
+    "case": "original",
+    "editor": "previous",
+    "status": 0,
+    "stderr": "",
+    "source": "3613a05ebc5faf569896446f319d1b0cbbf7af0b29472e3769d6063fe5de65a5",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": [
+      0,
+      "42"
+    ],
+    "changed": [
+      200,
+      201,
+      360
+    ],
+    "sentinel": false
+  },
+  {
+    "case": "original",
+    "editor": "current",
+    "status": 0,
+    "stderr": "",
+    "source": "3613a05ebc5faf569896446f319d1b0cbbf7af0b29472e3769d6063fe5de65a5",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": [
+      0,
+      "42"
+    ],
+    "changed": [
+      200,
+      201,
+      360
+    ],
+    "sentinel": false
+  },
+  {
+    "case": "rename",
+    "editor": "previous",
+    "status": 0,
+    "stderr": "",
+    "source": "df0c1392fdd9701b7a68b8827bc6db9d1587aa3117754132ee69bdee9be3bf9c",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": [
+      0,
+      "42"
+    ],
+    "changed": [
+      200,
+      201,
+      360
+    ],
+    "sentinel": false
+  },
+  {
+    "case": "rename",
+    "editor": "current",
+    "status": 0,
+    "stderr": "",
+    "source": "df0c1392fdd9701b7a68b8827bc6db9d1587aa3117754132ee69bdee9be3bf9c",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": [
+      0,
+      "42"
+    ],
+    "changed": [
+      200,
+      201,
+      360
+    ],
+    "sentinel": false
+  },
+  {
+    "case": "size-minus-one",
+    "editor": "previous",
+    "status": 0,
+    "stderr": "",
+    "source": "65e85da683f0d4f1866a46d5fdd22a40895350fc90c8e18dabe8c1a5ebe96d38",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": [
+      0,
+      "42"
+    ],
+    "changed": [
+      200,
+      201,
+      360
+    ],
+    "sentinel": false
+  },
+  {
+    "case": "size-minus-one",
+    "editor": "current",
+    "status": 1,
+    "stderr": "patchelf: short spelling requires bounded supported non-version consumers\n",
+    "source": "65e85da683f0d4f1866a46d5fdd22a40895350fc90c8e18dabe8c1a5ebe96d38",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": null,
+    "changed": null,
+    "sentinel": true
+  },
+  {
+    "case": "section-extent",
+    "editor": "previous",
+    "status": 0,
+    "stderr": "",
+    "source": "a5d6f712c48c5b64dfb1465dbf28083f4088a02db287b26567e282250236fb15",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": [
+      0,
+      "42"
+    ],
+    "changed": [
+      200,
+      201,
+      360
+    ],
+    "sentinel": false
+  },
+  {
+    "case": "section-extent",
+    "editor": "current",
+    "status": 1,
+    "stderr": "patchelf: short spelling requires bounded supported non-version consumers\n",
+    "source": "a5d6f712c48c5b64dfb1465dbf28083f4088a02db287b26567e282250236fb15",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": null,
+    "changed": null,
+    "sentinel": true
+  },
+  {
+    "case": "global",
+    "editor": "previous",
+    "status": 0,
+    "stderr": "",
+    "source": "ac320497338de084c290770af50a8d7cb6ecd3430c621139a997e74098ec66ac",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": [
+      0,
+      "42"
+    ],
+    "changed": [
+      200,
+      201,
+      360
+    ],
+    "sentinel": false
+  },
+  {
+    "case": "global",
+    "editor": "current",
+    "status": 1,
+    "stderr": "patchelf: short spelling requires bounded supported non-version consumers\n",
+    "source": "ac320497338de084c290770af50a8d7cb6ecd3430c621139a997e74098ec66ac",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": null,
+    "changed": null,
+    "sentinel": true
+  },
+  {
+    "case": "default-visible",
+    "editor": "previous",
+    "status": 0,
+    "stderr": "",
+    "source": "a953290c486a34184c4083aa10e39ff846b66c5e89a78e033957ec3fb7ceaeae",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": [
+      0,
+      "42"
+    ],
+    "changed": [
+      200,
+      201,
+      360
+    ],
+    "sentinel": false
+  },
+  {
+    "case": "default-visible",
+    "editor": "current",
+    "status": 1,
+    "stderr": "patchelf: short spelling requires bounded supported non-version consumers\n",
+    "source": "a953290c486a34184c4083aa10e39ff846b66c5e89a78e033957ec3fb7ceaeae",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": null,
+    "changed": null,
+    "sentinel": true
+  },
+  {
+    "case": "independent-size-lo",
+    "editor": "previous",
+    "status": 0,
+    "stderr": "",
+    "source": "c8af0e2056e10ef86e4d6f6a5c0fc819db9f6e3391f347aeb7bbf9d075ee8840",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": [
+      0,
+      "42"
+    ],
+    "changed": [
+      200,
+      201,
+      360
+    ],
+    "sentinel": false
+  },
+  {
+    "case": "independent-size-lo",
+    "editor": "current",
+    "status": 1,
+    "stderr": "patchelf: short spelling requires bounded supported non-version consumers\n",
+    "source": "c8af0e2056e10ef86e4d6f6a5c0fc819db9f6e3391f347aeb7bbf9d075ee8840",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": null,
+    "changed": null,
+    "sentinel": true
+  },
+  {
+    "case": "independent-size-hi",
+    "editor": "previous",
+    "status": 0,
+    "stderr": "",
+    "source": "9dd505a3aa3df6230d3935f10983d49f974f389dc50294fcb10d001999bada00",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": [
+      0,
+      "42"
+    ],
+    "changed": [
+      200,
+      201,
+      360
+    ],
+    "sentinel": false
+  },
+  {
+    "case": "independent-size-hi",
+    "editor": "current",
+    "status": 0,
+    "stderr": "",
+    "source": "9dd505a3aa3df6230d3935f10983d49f974f389dc50294fcb10d001999bada00",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": [
+      0,
+      "42"
+    ],
+    "changed": [
+      200,
+      201,
+      360
+    ],
+    "sentinel": false
+  },
+  {
+    "case": "independent-tag",
+    "editor": "previous",
+    "status": 0,
+    "stderr": "",
+    "source": "22dab6db928b251c082cd3095142d68121daf52d903495d27170b6cb54809113",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": [
+      0,
+      "42"
+    ],
+    "changed": [
+      200,
+      201,
+      360
+    ],
+    "sentinel": false
+  },
+  {
+    "case": "independent-tag",
+    "editor": "current",
+    "status": 0,
+    "stderr": "",
+    "source": "22dab6db928b251c082cd3095142d68121daf52d903495d27170b6cb54809113",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": [
+      0,
+      "42"
+    ],
+    "changed": [
+      200,
+      201,
+      360
+    ],
+    "sentinel": false
+  },
+  {
+    "case": "foreign-owner",
+    "editor": "previous",
+    "status": 0,
+    "stderr": "",
+    "source": "a1bad7bb9964c43bbdbbbd5600310c053b979a63d777dd290eaa414ba20ad813",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": [
+      0,
+      "42"
+    ],
+    "changed": [
+      200,
+      201,
+      360
+    ],
+    "sentinel": false
+  },
+  {
+    "case": "foreign-owner",
+    "editor": "current",
+    "status": 1,
+    "stderr": "patchelf: short spelling requires bounded supported non-version consumers\n",
+    "source": "a1bad7bb9964c43bbdbbbd5600310c053b979a63d777dd290eaa414ba20ad813",
+    "original": [
+      0,
+      "42"
+    ],
+    "guest": null,
+    "changed": null,
+    "sentinel": true
+  }
+]
