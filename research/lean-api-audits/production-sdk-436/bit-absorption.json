@@ -1,0 +1,18 @@
+{
+  "source": "lean/Patchelf/Elf/Ops/NoDefaultLib.lean",
+  "candidate": "d53197a7ed6bf015e7990c9715de2b172ac89cce",
+  "parent": "e399c7705e09b1c5e084fa7c75ee8d7a4c203a20",
+  "before_physical": 98,
+  "after_physical": 95,
+  "source_sha256": "cae77cabcea0a7a6d1b1e81ebc98c8517ad57c2a5538e05ed367a48bf79a88c3",
+  "audits": {
+    "4.29.1": {
+      "olean_sha256": "325da5e84bd516db7dc62f5bda8cd11dace6a657b950087046954d0072a63694",
+      "public_axioms": "'Patchelf.Elf.noDefaultLib_observable' depends on axioms: [propext, Quot.sound]"
+    },
+    "4.36.0-rc2": {
+      "olean_sha256": "468f5ffacd4e736039c1b82babafd73f8a267cffe17ff7a0e424a5d397d17cde",
+      "public_axioms": "'Patchelf.Elf.noDefaultLib_observable' depends on axioms: [propext, Quot.sound]"
+    }
+  }
+}

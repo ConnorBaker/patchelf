@@ -42,3 +42,15 @@ The paired harness accepts explicit fixture roots; fixture generators/provenance
 Original compiler failures, default-budget timeouts, malformed local-option/parser attempts, an explicitly terminated obsolete compile, failed diagnostic elaboration and the first comparison attempt are preserved. Intermediate patch/limit files are historical attempts, not final authority. In particular, the planned800k option never yielded a valid accepted build and is absent from the final patch. Repeated working-directory mistakes were corrected with absolute paths and frozen build-input hashes. None of this evidence establishes whole ELF validity, loader adequacy, arbitrary argument compatibility, whole upstream parity, or concision acceptance.
 
 The portable patch is gzip-compressed to avoid treating unified-diff context markers as source whitespace errors; its decompressed SHA is separately pinned.
+
+### A core simplifier rule also shortens the kernel proof
+
+The NODEFLIB observer needs `(x ||| y) &&& y = y`. On both Lean 4.29.1 and 4.36.0-rc2 the actual module compiles with its original ordinary imports and this proof body:
+
+```lean
+  apply UInt64.toBitVec_inj.mp
+  apply BitVec.eq_of_getElem_eq
+  simp +contextual
+```
+
+Plain `simp` leaves an implication in which the hypothesis already supplies the right disjunct. Contextual simplification uses that hypothesis at each bit. Compared with the kernel proof at e399c770, this removes three physical lines and the explicit case split over both bits. Root compiled the complete actual module with warnings as errors against both SDKs and independently imported its object to audit the public observable. Both report only `propext` and `Quot.sound`. The first audit attempt used an inline `#print axioms`, which 4.29.1 rejects in an explicit module; the successful check uses a separate importing file. The compiled proof feeds the ordinary observer; it changes no runtime definition. [Actual source and two-SDK results](bit-absorption.json)
