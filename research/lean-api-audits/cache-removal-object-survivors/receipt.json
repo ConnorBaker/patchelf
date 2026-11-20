@@ -236,7 +236,9 @@
     "twins-output directEq=false current=Except.ok () projected=Except.ok ()",
     "twins-swapped directEq=false current=Except.error \"initial object data changed\" projected=Except.ok ()",
     "group-correct directEq=false current=Except.error \"initial object data changed\" projected=Except.ok ()",
-    "group-stale directEq=false current=Except.error \"initial object data changed\" projected=Except.ok ()"
+    "group-stale directEq=false current=Except.error \"initial object data changed\" projected=Except.ok ()",
+    "generated/infolink-correct directEq=false current=Except.error \"initial object data changed\" projected=Except.ok ()",
+    "generated/infolink-stale directEq=false current=Except.ok () projected=Except.ok ()"
   ],
   "underlyingGroupError": "cache removal requires GROUP or extended symbol section-index transport",
   "strictEqualities": [
@@ -330,6 +332,18 @@
     "swapped-output": "706f1dac69c9032ac2492e47e6e00d5e52cc2dd61a1503fbad41a68b97b1a562",
     "twins-output": "42716f7b986210a5e4b8b2241eb335ea16d2a2990eaa57866f79cd208ddee7ae",
     "twins-source": "355115e7f72e395116a88b65dcac6ee785d003886ae7c716e4e6eb4ae837c7bd",
-    "twins-swapped": "27eec67959c72a905377d00956df59bb0b41f6455f8c2c663b1177ceff1492c4"
+    "twins-swapped": "27eec67959c72a905377d00956df59bb0b41f6455f8c2c663b1177ceff1492c4",
+    "infolink-correct": "43e956ff41177a5d6475a1404eba18a526c36b2b144e14dab21f772547a8cb6c",
+    "infolink-source": "ee5bcd255da470ab638da1024cc6157232825f6657b7a790e943f8d0e332bcc4",
+    "infolink-stale": "4ea2cee6a50a54dbbb97e64dbeb80589b930604a491427c4676031f57b2e66da"
+  },
+  "normalInfolink": {
+    "cli": "892e8a4672c21fc27e049203328926bb3134aa04416a983b805d928ac444fcc7",
+    "request": "/nix/store/1mnvivn2faj7yk6pff7zw2qagzr7a86m-boost-pgo-1.89.0/lib:/nix/store/r5w60683qmv7p1lzdj6xd9i0lms8b42i-curl-8.22.0/lib:$ORIGIN/providers:/nix/store/5rfadjrak7ii0iv86l443w5r3w8r3zbk-aws-c-auth-1.0.0/lib:/nix/store/z22nj7ihb3ziabqs4asd9qa1whxwnsgr-aws-c-common-1.0.0/lib:/nix/store/ggwniaafi9na0gr9bxfl3m0cyisldw0q-aws-crt-cpp-0.43.6/lib:/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+    "status": 0,
+    "stderr": "",
+    "stdout": "",
+    "output": "4ea2cee6a50a54dbbb97e64dbeb80589b930604a491427c4676031f57b2e66da",
+    "matchesStale": true
   }
 }

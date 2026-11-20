@@ -65,3 +65,13 @@ for short, path in (("source", args.source), ("output", args.edited)):
         data.extend(struct.pack("<II", 1, member))
         save(case, data)
 save("damaged", args.damaged.read_bytes())
+for label, path, reference in (("infolink-source", args.source, 39),
+                               ("infolink-correct", args.edited, 38),
+                               ("infolink-stale", args.edited, 39)):
+    data = bytearray(path.read_bytes())
+    row = entry(data, 31)
+    assert row[1] == 1
+    row[2] |= 0x40
+    row[7] = reference
+    put(data, 31, row)
+    save(label, data)
