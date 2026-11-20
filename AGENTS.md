@@ -4,7 +4,9 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 09:48 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 09:59 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+
+A GNU linker script can put an application literal equal to the DYNAMIC address immediately before the designated GOT pointer, within the same section. On d025618e the normal remover corrupts one or both observed values on three of four protected inputs. Hold promotion. Derive the owner from source evidence or preserve its virtual address. Check the ordinary caller, stripped input and an intentionally wrong supplied anchor. [Actual commands, native functions and witnesses](research/production-cli-parity/runtime-path-stop/literal-got/README.md).
 
 Observe the requested path in the actual loaded DYNAMIC, including after an identity return. Four independently loadable files vary the linked and mapped path separately. Section-only print and a zero exit status missed two surviving mapped paths in both editors. Verify all contributing symbol counts and distinguish a GOT address selected by a source symbol from a coincidentally equal word. [Four-way mapped challenge](research/production-cli-parity/runtime-path-stop/public-symbol-choice/mapped-paths/README.md) · [Runtime symbol sources](research/production-cli-parity/linked-path-extent-recovery/a2/runtime-name-counts/README.md).
 

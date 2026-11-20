@@ -1,0 +1,121 @@
+{
+  "upstream": {
+    "binary": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+    "cases": {
+      "adjacent-stripped.guarded.so": {
+        "exit": 0,
+        "stderr": "",
+        "watched": 4,
+        "observed": [
+          130841,
+          130840,
+          130840,
+          0
+        ]
+      },
+      "adjacent-symbols.guarded.so": {
+        "exit": 0,
+        "stderr": "",
+        "watched": 4,
+        "observed": [
+          130841,
+          130840,
+          130840,
+          0
+        ]
+      },
+      "match-stripped.guarded.so": {
+        "exit": 0,
+        "stderr": "",
+        "watched": 4,
+        "observed": [
+          130840,
+          130840,
+          130840,
+          0
+        ]
+      },
+      "match-symbols.guarded.so": {
+        "exit": 0,
+        "stderr": "",
+        "watched": 4,
+        "observed": [
+          130840,
+          130840,
+          130840,
+          0
+        ]
+      }
+    }
+  },
+  "878d": {
+    "binary": "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04",
+    "cases": {
+      "adjacent-stripped.guarded.so": {
+        "exit": 1,
+        "stderr": "patchelf: search-path edit changes an OS-specific program payload"
+      },
+      "adjacent-symbols.guarded.so": {
+        "exit": 1,
+        "stderr": "patchelf: search-path edit changes an OS-specific program payload"
+      },
+      "match-stripped.guarded.so": {
+        "exit": 1,
+        "stderr": "patchelf: search-path edit changes an OS-specific program payload"
+      },
+      "match-symbols.guarded.so": {
+        "exit": 1,
+        "stderr": "patchelf: search-path edit changes an OS-specific program payload"
+      }
+    }
+  },
+  "d025": {
+    "binary": "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61",
+    "cases": {
+      "adjacent-stripped.guarded.so": {
+        "exit": 0,
+        "stderr": "",
+        "watched": 29,
+        "observed": [
+          130841,
+          130840,
+          130856,
+          0
+        ]
+      },
+      "adjacent-symbols.guarded.so": {
+        "exit": 0,
+        "stderr": "",
+        "watched": 29,
+        "observed": [
+          130841,
+          130856,
+          130856,
+          0
+        ]
+      },
+      "match-stripped.guarded.so": {
+        "exit": 0,
+        "stderr": "",
+        "watched": 29,
+        "observed": [
+          130856,
+          130840,
+          130856,
+          0
+        ]
+      },
+      "match-symbols.guarded.so": {
+        "exit": 0,
+        "stderr": "",
+        "watched": 29,
+        "observed": [
+          130856,
+          130856,
+          130856,
+          0
+        ]
+      }
+    }
+  }
+}

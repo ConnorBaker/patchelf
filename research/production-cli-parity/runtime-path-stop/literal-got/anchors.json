@@ -1,0 +1,51 @@
+{
+  "match-symbols.guarded/automatic": {
+    "observed": [
+      130840,
+      130856,
+      130856,
+      0
+    ]
+  },
+  "match-stripped.guarded/automatic": {
+    "error": "uncaught exception: expected one declared GOT anchor or supplied link-map address"
+  },
+  "match-stripped.guarded/marker": {
+    "observed": [
+      130856,
+      130840,
+      130856,
+      0
+    ]
+  },
+  "match-stripped.guarded/_GLOBAL_OFFSET_TABLE_": {
+    "observed": [
+      130840,
+      130856,
+      130856,
+      0
+    ]
+  },
+  "adjacent-symbols.guarded/automatic": {
+    "observed": [
+      130841,
+      130856,
+      130856,
+      0
+    ]
+  },
+  "adjacent-stripped.guarded/automatic": {
+    "error": "uncaught exception: expected one declared GOT anchor or supplied link-map address"
+  },
+  "adjacent-stripped.guarded/marker": {
+    "error": "uncaught exception: declared GOT anchor does not identify DYNAMIC"
+  },
+  "adjacent-stripped.guarded/_GLOBAL_OFFSET_TABLE_": {
+    "observed": [
+      130841,
+      130856,
+      130856,
+      0
+    ]
+  }
+}
