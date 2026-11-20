@@ -1,0 +1,96 @@
+{
+  "cases": {
+    "tag": {
+      "source": {
+        "file": "87e8d063444f8cf76808a06e64f261083cbe997043d9592d7d669b43af115152",
+        "guest_exit": 42,
+        "guest_stderr": ""
+      },
+      "candidate": {
+        "editor_exit": 0,
+        "editor_stderr": "",
+        "file": "8bf921e6f81f4c8dc39281437a0bc1320b686fd987b94861eaee81c99aabffe4",
+        "guest_exit": 63,
+        "guest_stderr": ""
+      },
+      "prior": {
+        "editor_exit": 0,
+        "editor_stderr": "",
+        "file": "8bf921e6f81f4c8dc39281437a0bc1320b686fd987b94861eaee81c99aabffe4",
+        "guest_exit": 63,
+        "guest_stderr": ""
+      }
+    },
+    "next": {
+      "source": {
+        "file": "dea93bd11eb4b9c795646bc743f48120042f28af165cc82217fe47c58d187290",
+        "guest_exit": 42,
+        "guest_stderr": ""
+      },
+      "candidate": {
+        "editor_exit": 0,
+        "editor_stderr": "",
+        "file": "121f0f0a09edcaeaca5a438136e7bd72c5b4996fc125f6e5052aca158461ce5b",
+        "guest_exit": 42,
+        "guest_stderr": ""
+      },
+      "prior": {
+        "editor_exit": 0,
+        "editor_stderr": "",
+        "file": "121f0f0a09edcaeaca5a438136e7bd72c5b4996fc125f6e5052aca158461ce5b",
+        "guest_exit": 42,
+        "guest_stderr": ""
+      }
+    },
+    "not-relocated": {
+      "source": {
+        "file": "fadd31c82aa40a776629c573bbaf9c1af9a2bdf6234ee7ceda6f037c32939973",
+        "guest_exit": 141,
+        "guest_stderr": ""
+      },
+      "candidate": {
+        "editor_exit": 0,
+        "editor_stderr": "",
+        "file": "ec46e63379ca02a62957107b99e5b8ae44f673f904afdd7c5ab5a5347c518d2e",
+        "guest_exit": 141,
+        "guest_stderr": ""
+      },
+      "prior": {
+        "editor_exit": 0,
+        "editor_stderr": "",
+        "file": "ec46e63379ca02a62957107b99e5b8ae44f673f904afdd7c5ab5a5347c518d2e",
+        "guest_exit": 141,
+        "guest_stderr": ""
+      }
+    },
+    "tag-hidden": {
+      "source": {
+        "file": "3dd312c273f4ca04a58435c2f9229267553e084db0a415956eb34c79f14d8e07",
+        "guest_exit": 42,
+        "guest_stderr": ""
+      },
+      "candidate": {
+        "editor_exit": 0,
+        "editor_stderr": "",
+        "file": "b4295d290a2824b9c42dd0acfa479b2de0422090d78333ff8d48ea656132b14c",
+        "guest_exit": 63,
+        "guest_stderr": ""
+      },
+      "prior": {
+        "editor_exit": 0,
+        "editor_stderr": "",
+        "file": "b4295d290a2824b9c42dd0acfa479b2de0422090d78333ff8d48ea656132b14c",
+        "guest_exit": 63,
+        "guest_stderr": ""
+      }
+    }
+  },
+  "tools": {
+    "assembler": "775c4482ec65f242e8c5e38f69cb6f134926054e94a9691aa2a214bbaef5a4e3",
+    "linker": "2561e767483ede30571b33fbd04ce1f2aff05bd727da14edebd4cc9044a466d2",
+    "candidate": "d65b9359029f8e2cac8f26040b4f48bebf31da94b3ac5c34fd5250f0b4952df9",
+    "prior": "94c1c9f5c6b09ef3c4d702ee9352b00989ca30e45bf3c66a2b4ee1c5ce883369",
+    "qemu": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483"
+  },
+  "loader": "2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc"
+}
