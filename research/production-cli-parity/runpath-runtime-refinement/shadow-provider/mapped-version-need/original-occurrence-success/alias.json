@@ -1,0 +1,34 @@
+{
+  "editor_base": "797e1886e7a5f4d254c157b99df0e12155d9fa75",
+  "qemu": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483",
+  "loader": "2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc",
+  "providers": {
+    "libchoice.so": "511ababdd8f420c4167912e00082193a5121a19dc0ad749d354f7531d667a976",
+    "other.so": "2b6ecf8a257122a98cbb68ecb8ba33aa30123d5ea7fe532d8d9e1d616a2ab030",
+    "old.so": "ccaa039dadfb29e6b8b2a0483eb052ff27d919e1cddc0a16979d2f57cddc45f7",
+    "both.so": "bc98b59c8f96191eab13e4373404155c5ae4b83b0cbbd53b1dccf21b7227e1e1"
+  },
+  "discriminating_two_versions": {
+    "source": "0e2a379578c5bf11e3e51693561629e1b4c33cb90f1a65c2bed8fb3e978a9d9b",
+    "unguarded": "844cac09f6c5425378d13db82983f27ca0dca8663dd939bb1a5ce1955e698614",
+    "versions": [
+      8,
+      42
+    ],
+    "before": [
+      35,
+      ""
+    ],
+    "after": [
+      127,
+      "$WORK/versioned-unguarded: symbol lookup error: $WORK/versioned-unguarded: undefined symbol: choice, version VER_2\n"
+    ],
+    "separated": {
+      "output": "8d3ecbd11d42e435455c427d5160878b15902302555840c89fe0866df0174dea",
+      "guest": [
+        88,
+        ""
+      ]
+    }
+  }
+}

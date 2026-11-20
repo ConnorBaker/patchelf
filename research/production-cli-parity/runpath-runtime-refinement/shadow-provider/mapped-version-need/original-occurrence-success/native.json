@@ -1,0 +1,126 @@
+{
+  "editor": "fa7a9e25cc9204d6859fd378ec6414e7b3f777f12db2361b4f41c08a7964fb0b",
+  "qemu": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483",
+  "loader": "2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc",
+  "providers": {
+    "libchoice.so": "511ababdd8f420c4167912e00082193a5121a19dc0ad749d354f7531d667a976",
+    "other.so": "2b6ecf8a257122a98cbb68ecb8ba33aa30123d5ea7fe532d8d9e1d616a2ab030"
+  },
+  "cases": {
+    "operative": {
+      "source": "7bf3b27d2a055e11924bfaa19464ce1e25d27a96c094db690d151e8463b2e38d",
+      "public": "01b49465ec10891c7e5c1e7865032224b20085d24dc1db3bae150cc0eed02957",
+      "difference": [
+        [
+          16216,
+          8,
+          31
+        ],
+        [
+          21924,
+          8,
+          42
+        ],
+        [
+          28504,
+          8,
+          42
+        ]
+      ],
+      "guest": [
+        35,
+        88
+      ]
+    },
+    "zero": {
+      "source": "b00535babb504e0c455f247a291cd76b5ad88ec90cab62e3ec22dfaf1ffd2a89",
+      "public": "19529ecf60f0a316d03989d18b522b56f7dd5cb99743ce081aa7be3d796a7695",
+      "difference": [
+        [
+          16216,
+          8,
+          31
+        ],
+        [
+          21924,
+          8,
+          42
+        ],
+        [
+          28504,
+          8,
+          42
+        ]
+      ],
+      "guest": [
+        35,
+        88
+      ]
+    },
+    "count-one": {
+      "source": "341663d11f49f6d04c666c654cbe01345e6b7cdcf3ffdda4724baca569bd26a9",
+      "public": "64180b4a7edf5d5caa335880b486972df2445b3ec75f3c7a309470b47b6141e3",
+      "difference": [
+        [
+          16216,
+          8,
+          31
+        ],
+        [
+          16280,
+          31,
+          8
+        ],
+        [
+          21924,
+          8,
+          42
+        ],
+        [
+          28504,
+          8,
+          42
+        ],
+        [
+          28568,
+          42,
+          8
+        ]
+      ],
+      "guest": [
+        35,
+        88
+      ]
+    },
+    "absent": {
+      "source": "e073eb4331e67b44620ce3c4d80c2e4fbcb113afcdc2b940f6aa130bca49dddb",
+      "public": "85a0ebc2a9233e6ea2db6f0d3fc16854b1f460210bcae04d20457c48aaf5e599",
+      "difference": [
+        [
+          16216,
+          8,
+          31
+        ],
+        [
+          16280,
+          31,
+          8
+        ],
+        [
+          28504,
+          8,
+          42
+        ],
+        [
+          28568,
+          42,
+          8
+        ]
+      ],
+      "guest": [
+        35,
+        88
+      ]
+    }
+  }
+}
