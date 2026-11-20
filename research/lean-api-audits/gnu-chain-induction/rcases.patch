@@ -1,0 +1,52 @@
+--- VersionChainFrame.lean
++++ VersionChainFrame.lean
+@@ -11,3 +11,12 @@
+-  induction room using Nat.strong_induction_on generalizing offset rows with
+-  | ind room ih =>
+-    rw [SharedRelativeChain.walk] at hit ⊢
++  induction offset, room using SharedRelativeChain.walk.induct (α := α) minimum generalizing rows with
++  | case2 offset room short => simp [SharedRelativeChain.walk, short] at hit
++  | case1 offset room enough ih =>
++    rw [SharedRelativeChain.walk, dite_eq_left enough] at hit ⊢
++    rcases h : step offset room with e | ⟨item,n⟩
++    · simp [h, Bind.bind, Except.bind] at hit
++    simp only [h, Bind.bind, Except.bind] at hit
++    by_cases zero : n = 0
++    · simp [zero, Pure.pure, Except.pure] at hit
++      subst rows
++      simp [keep _ _ _ _ (by simp) h, zero, Bind.bind, Except.bind, Pure.pure, Except.pure]
++    simp only [dite_eq_right zero] at hit
+@@ -15,25 +24,8 @@
+-    · next enough =>
+-      rw [dite_eq_left enough]
+-      cases h : step offset room with
+-      | error e => simp [h,Bind.bind,Except.bind] at hit
+-      | ok x =>
+-        obtain ⟨item,n⟩ := x
+-        simp only [h,Bind.bind,Except.bind] at hit
+-        by_cases zero : n = 0
+-        · simp [zero,Pure.pure,Except.pure] at hit
+-          subst rows
+-          rw [keep offset room item n (by simp) h]
+-          simp [zero,Bind.bind,Except.bind,Pure.pure,Except.pure]
+-        · simp only [dite_eq_right zero] at hit
+-          split at hit
+-          · next forwards =>
+-            cases tail : SharedRelativeChain.walk minimum step (offset+n) (room-n) with
+-            | error e => simp [tail] at hit
+-            | ok xs =>
+-              simp [tail,Pure.pure,Except.pure] at hit
+-              subst rows
+-              rw [keep offset room item n (by simp) h]
+-              simp only [Bind.bind,Except.bind,dite_eq_right zero,dite_eq_left forwards]
+-              rw [ih (room-n) (by omega) tail (fun p r a k m => keep p r a k (List.mem_cons_of_mem _ m))]
+-              rfl
+-          · cases hit
++    · next forward =>
++      rcases tail : SharedRelativeChain.walk minimum step (offset+n) (room-n) with e | xs
++      · simp [tail] at hit
++      simp [tail, Pure.pure, Except.pure] at hit
++      subst rows
++      have rest := ih (item,n) zero forward tail
++        (fun p r a k m => keep p r a k (List.mem_cons_of_mem _ m))
++      simp [keep _ _ _ _ (by simp) h, zero, forward, rest, Bind.bind, Except.bind, Pure.pure, Except.pure]
