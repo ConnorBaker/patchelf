@@ -143,7 +143,7 @@ def viewTables (hdr : ByteArray) (fileSize : Nat)
   unless header ≤ hdr.size do throw "truncated ELF header"
   let read := f.field hdr f.header 0
   let obj := read .kind
-  unless (obj == 2 || obj == 3) && read .version == 1 do throw "wrong ELF type or version"
+  unless obj == 2 || obj == 3 do throw "wrong ELF type"
   let po := read .phoff
   let so := read .shoff
   let ps := read .phentsize
@@ -151,8 +151,12 @@ def viewTables (hdr : ByteArray) (fileSize : Nat)
   let ss := read .shentsize
   let sn := read .shnum
   let names := read .shstrndx
-  unless read .ehsize == header && ps == f.program.size && ss == f.sectionTable.size && names < sn &&
-      po + pn*ps ≤ fileSize && so + sn*ss ≤ fileSize do throw "invalid ELF header table bounds"
+  unless po + pn*ps ≤ fileSize do throw "program header table out of bounds"
+  unless so + sn*ss ≤ fileSize do throw "section header table out of bounds"
+  unless ps == f.program.size do throw "program headers have wrong size"
+  unless ss == f.sectionTable.size do throw "section headers have wrong size"
+  unless names < sn do throw "string table index out of bounds"
+  unless read .version == 1 && read .ehsize == header do throw "invalid ELF header version or size"
   let mut segments := #[]
   for i in [:pn] do
     let base := po + i*ps
@@ -165,7 +169,8 @@ def viewTables (hdr : ByteArray) (fileSize : Nat)
     let s := sectionRow f (so+i*ss)
     let file := Span.mk (s .offset) (s .fileSize)
     let kind := s .kind
-    unless kind == 8 || file.within fileSize do throw "section outside file"
+    unless kind == 8 || file.within fileSize do
+      throw (if file.pos > fileSize then "data offset extends past file end" else "data region extends past file end")
     sections := sections.push ⟨s .name,kind,file,s .address,s .link⟩
   checkNameOffsets sections names (·.file.len) (·.name)
   return ⟨f,obj,names,⟨0,header⟩,⟨po,pn*ps⟩,⟨so,sn*ss⟩,sections,segments⟩

@@ -98,14 +98,14 @@ def parseHeader (bs : ByteArray) : Except ParseError ElfHeader :=
     else if di.dataByte ≠ Layout.ElfData.lsb.encode then .error .notLittleEndian
     else
       let h := Decode.decodeHeader bs 0 hDec
-      if h.phentsize.toNat ≠ Layout.phdrSize then
-        .error (.badPhentsize (got := h.phentsize))
-      else if h.shentsize.toNat ≠ Layout.shdrSize then
-        .error (.badShentsize (got := h.shentsize))
-      else if h.phoff.val + h.phnum.toNat * h.phentsize.toNat > bs.size then
+      if h.phoff.val + h.phnum.toNat * h.phentsize.toNat > bs.size then
         .error .phdrsOutOfBounds
       else if h.shoff.val + h.shnum.toNat * h.shentsize.toNat > bs.size then
         .error .shdrsOutOfBounds
+      else if h.phentsize.toNat ≠ Layout.phdrSize then
+        .error (.badPhentsize (got := h.phentsize))
+      else if h.shentsize.toNat ≠ Layout.shdrSize then
+        .error (.badShentsize (got := h.shentsize))
       else if h.shstrndx.toNat ≥ h.shnum.toNat then
         .error (.badShstrndx (idx := h.shstrndx) (sectionCount := h.shnum))
       else

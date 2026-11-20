@@ -236,6 +236,49 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
       let chmod ← IO.Process.output { cmd := "chmod", args := #["+x", "--", dest.toString] }
       if chmod.exitCode != 0 then throw <| IO.userError chmod.stderr
 
+/-- Find a symbol whose record and unnamed section header survived at the
+    same indices on both sides of a path edit. -/
+def keptUnnamedSymbol? (input out : ByteArray) : Option Nat := do
+  let src ← (ClassView.view input).toOption
+  let names ← src.sections[src.names]?
+  let unnamed := fun (bytes : ByteArray) (names s : ClassView.Section) =>
+    s.name == 0 || (s.name < names.file.len && bytes[names.file.pos+s.name]? == some 0)
+  guard (src.sections.toList.drop 1 |>.any (unnamed input names))
+  let dst ← (ClassView.view out).toOption
+  let newNames ← dst.sections[dst.names]?
+  guard (src.format == dst.format)
+  let paths (v : ClassView.View) (b : ByteArray) : Except String (Array (Nat × ByteArray)) := do
+    return (← ClassView.runtimeStrings v b).filter fun (tag,_) => tag == 15 || tag == 29
+  guard ((← (paths src input).toOption) != (← (paths dst out).toOption))
+  let size := src.format.symbol.size
+  for (table,i) in src.sections.toList.zipIdx do
+    if table.kind != 2 && table.kind != 11 then continue
+    let some target := dst.sections[i]? | continue
+    if target.kind != table.kind || target.file.len != table.file.len ||
+        table.file.len % size != 0 ||
+        src.format.field input src.format.sectionTable (src.shBase i) .entrySize != size ||
+        dst.format.field out dst.format.sectionTable (dst.shBase i) .entrySize != size then continue
+    for j in [:table.file.len/size] do
+      let atOld := table.file.pos + j*size
+      let atNew := target.file.pos + j*size
+      let idx := src.format.field input src.format.symbol atOld .link
+      let some owner := src.sections[idx]? | continue
+      let some newOwner := dst.sections[idx]? | continue
+      if idx == 0 || idx ≥ 0xff00 || !unnamed input names owner || !unnamed out newNames newOwner then continue
+      let hsize := src.format.sectionTable.size
+      if input.toByteSlice atOld (atOld+size) == out.toByteSlice atNew (atNew+size) &&
+          input.toByteSlice (src.shBase idx) (src.shBase idx+hsize) ==
+            out.toByteSlice (dst.shBase idx) (dst.shBase idx+hsize) then
+        return idx
+  none
+
+def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+    (input out : ByteArray) : IO Unit := do
+  publishFlagFile a opts path input out
+  if input != out && (a.pathValue "--set-rpath").isSome then
+    if let some idx := keptUnnamedSymbol? input out then
+      IO.eprintln s!"warning: symbol table entry refers to an unnamed section (index {idx}); section reference preserved"
+
 def classFlags (a : FlagArgs) : Bool :=
   a.replacements.isEmpty && a.renames.isEmpty &&
     a.flags.all (fun s => ["--print-interpreter", "--print-os-abi", "--print-soname",
@@ -298,7 +341,7 @@ def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
   if a.editsSearchPath then
     IO.ofExcept (ClassView.retainRuntimeRelocations input out)
   else if !a.replacements.isEmpty then IO.ofExcept (NeededReplacement.retainForeignOperands input out)
-  publishFlagFile a opts path input out
+  publishPathFile a opts path input out
 
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
@@ -406,7 +449,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     IO.ofExcept (expected.check out)
   if out != input then
     if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
-  publishFlagFile a opts path input out
+  publishPathFile a opts path input out
 
 def flagHelp := "syntax: patchelf
   [--set-interpreter FILENAME]
