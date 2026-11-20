@@ -70,6 +70,10 @@ for covered, nominal, stored in cases:
                sentinel=out.read_bytes() == sentinel, witness=guest(alternative), witness_notes=observe(src, alternative))
     if result.returncode == 0:
         row.update(edited=guest(out), output_notes=observe(src, out))
+    if a.with_storage and result.returncode == 0:
+        emitted = out.read_bytes()
+        row.update(version_pointer=struct.unpack_from("<I", emitted, 0x6fc8)[0],
+                   matches_witness=emitted == alternative.read_bytes())
     if a.chain_gap:
         for target in ([alternative, out] if result.returncode == 0 else [alternative]):
             subprocess.run([a.lake, "env", "lean", "--run", Path(__file__).with_name("ChainBinding.lean"),
