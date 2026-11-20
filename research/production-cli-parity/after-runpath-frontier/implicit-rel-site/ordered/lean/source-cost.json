@@ -1,0 +1,205 @@
+{
+  "scope": "Compiler --deps recursive project source cones including meta imports; imported production source is frozen71a41046 ordered Linux4K page source reader; counted i386 RELATIVE only. External Init SDK dependencies separate. No runtime size or retirement claim.",
+  "rows": {
+    "OrderedRelative": {
+      "module": "OrderedRelative",
+      "source_sha256": "a03cdd1469d52f427dbf2598150a0a9e20456d94a3bcb7bc1fd35156c3f6d733",
+      "physical": 149,
+      "nonblank": 135,
+      "dependencies": [],
+      "artifact_sha256": "b34f50e717bd2506d0659247b3ed4ac3d1a45204279de2d84e6610f47944d57a"
+    },
+    "SourcePhase": {
+      "module": "SourcePhase",
+      "source_sha256": "f2db7854e9e369be687939004b3950893018951ce8cbe9c295ca52fc2b9d0e45",
+      "physical": 39,
+      "nonblank": 35,
+      "dependencies": [
+        "Patchelf.Elf.ClassPlacement",
+        "OrderedRelative"
+      ],
+      "artifact_sha256": "2b7235338565ba1edada0a30fa3538b1c4680bcbbf79ec4a7aae428f57e6823e"
+    },
+    "Patchelf.Elf.ClassPlacement": {
+      "module": "Patchelf.Elf.ClassPlacement",
+      "source_sha256": "efead64ae1ea74c527c6c3e75bb33d283bf7c863b5efeec3e08c48bcf28cb5e3",
+      "physical": 537,
+      "nonblank": 503,
+      "dependencies": [
+        "Patchelf.Elf.ClassPages",
+        "Patchelf.Elf.PathBytes"
+      ],
+      "artifact_sha256": "2750a5e10aafadb097ce6505c92cc20e65f090f2df121c280229e8d1fd03288e"
+    },
+    "Patchelf.Elf.ClassPages": {
+      "module": "Patchelf.Elf.ClassPages",
+      "source_sha256": "3d4f9bd199b0f20f8ab56e46ec1e5525e406faa078e5eec0e3e0e22258de7041",
+      "physical": 56,
+      "nonblank": 48,
+      "dependencies": [
+        "Patchelf.Elf.ClassView"
+      ],
+      "artifact_sha256": "85a386798eb229b92dde429b480adc1be6cdc9f13871e257bb2db25468ce4659"
+    },
+    "Patchelf.Elf.ClassView": {
+      "module": "Patchelf.Elf.ClassView",
+      "source_sha256": "6f9dd6470632b72ae3aad6b391783b2c66ae851bddc8f389bce56ac79dc77572",
+      "physical": 257,
+      "nonblank": 221,
+      "dependencies": [
+        "Patchelf.Elf.Basic"
+      ],
+      "artifact_sha256": "2f570feeac8cca4ec827cb2cf8ffc16d7cc0d0970de652c77940dce30ed55ad4"
+    },
+    "Patchelf.Elf.Basic": {
+      "module": "Patchelf.Elf.Basic",
+      "source_sha256": "361432e1f75d6a8e9fd3c595ae63a4f061f2d6d3762bc8d3a1aa5d05d1fa30a0",
+      "physical": 945,
+      "nonblank": 851,
+      "dependencies": [
+        "Patchelf.Elf.Layout"
+      ],
+      "artifact_sha256": "42496abea167acbe4352532f71bdfa5d959ecad59f915cd5aadaa20cf1c10d19"
+    },
+    "Patchelf.Elf.Layout": {
+      "module": "Patchelf.Elf.Layout",
+      "source_sha256": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+      "physical": 290,
+      "nonblank": 240,
+      "dependencies": [],
+      "artifact_sha256": "1127121882941a99172576534fde1120b027f13255140b79971338eaa8947fe0"
+    },
+    "Patchelf.Elf.PathBytes": {
+      "module": "Patchelf.Elf.PathBytes",
+      "source_sha256": "58b3ab0cf236d2e65251fdb5ca40cf83c0157f50531ef7669f59a8a316cbef4d",
+      "physical": 16,
+      "nonblank": 13,
+      "dependencies": [],
+      "artifact_sha256": "c7365cce59f4e646f22c7c944b5cc03c4a5fa47d5995829be536f1ee34d4262d"
+    },
+    "PhaseLaw": {
+      "module": "PhaseLaw",
+      "source_sha256": "c8a1f900070bfad71186102b8b323048038edd6ace62e3ea3782c3a7a0853566",
+      "physical": 23,
+      "nonblank": 22,
+      "dependencies": [
+        "SourcePhase"
+      ],
+      "artifact_sha256": "92906f9fc6d9d39a01582ab06ff96033ff33c894828fc8018d79f3fad804f001"
+    },
+    "ObserveMain": {
+      "module": "ObserveMain",
+      "source_sha256": "8b9a49ad844442a3be95d87373f1798c2253a19f7f5785ce29fd77f3403e6b90",
+      "physical": 9,
+      "nonblank": 8,
+      "dependencies": [
+        "SourcePhase"
+      ]
+    }
+  },
+  "cones": {
+    "OrderedRelative": {
+      "modules": 1,
+      "physical": 149,
+      "nonblank": 135,
+      "members": [
+        "OrderedRelative"
+      ]
+    },
+    "SourcePhase": {
+      "modules": 8,
+      "physical": 2289,
+      "nonblank": 2046,
+      "members": [
+        "OrderedRelative",
+        "Patchelf.Elf.Basic",
+        "Patchelf.Elf.ClassPages",
+        "Patchelf.Elf.ClassPlacement",
+        "Patchelf.Elf.ClassView",
+        "Patchelf.Elf.Layout",
+        "Patchelf.Elf.PathBytes",
+        "SourcePhase"
+      ]
+    },
+    "PhaseLaw": {
+      "modules": 9,
+      "physical": 2312,
+      "nonblank": 2068,
+      "members": [
+        "OrderedRelative",
+        "Patchelf.Elf.Basic",
+        "Patchelf.Elf.ClassPages",
+        "Patchelf.Elf.ClassPlacement",
+        "Patchelf.Elf.ClassView",
+        "Patchelf.Elf.Layout",
+        "Patchelf.Elf.PathBytes",
+        "PhaseLaw",
+        "SourcePhase"
+      ]
+    },
+    "ObserveMain": {
+      "modules": 9,
+      "physical": 2298,
+      "nonblank": 2054,
+      "members": [
+        "ObserveMain",
+        "OrderedRelative",
+        "Patchelf.Elf.Basic",
+        "Patchelf.Elf.ClassPages",
+        "Patchelf.Elf.ClassPlacement",
+        "Patchelf.Elf.ClassView",
+        "Patchelf.Elf.Layout",
+        "Patchelf.Elf.PathBytes",
+        "SourcePhase"
+      ]
+    }
+  },
+  "external_direct_dependencies": [
+    "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+    "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/lib/lean/Std/Tactic/BVDecide.olean"
+  ],
+  "compilation_provenance": "All six actual imported production sources and five research/audit sources compiled fresh from source capsule in clean portable replay; driver separately elaborated/executed. No project artifact reuse.",
+  "new_file_inventory": {
+    "OrderedRelative": {
+      "physical": 149,
+      "nonblank": 135,
+      "sha256": "a03cdd1469d52f427dbf2598150a0a9e20456d94a3bcb7bc1fd35156c3f6d733"
+    },
+    "SourcePhase": {
+      "physical": 39,
+      "nonblank": 35,
+      "sha256": "f2db7854e9e369be687939004b3950893018951ce8cbe9c295ca52fc2b9d0e45"
+    },
+    "PhaseLaw": {
+      "physical": 23,
+      "nonblank": 22,
+      "sha256": "c8a1f900070bfad71186102b8b323048038edd6ace62e3ea3782c3a7a0853566"
+    },
+    "ObserveMain": {
+      "physical": 9,
+      "nonblank": 8,
+      "sha256": "8b9a49ad844442a3be95d87373f1798c2253a19f7f5785ce29fd77f3403e6b90"
+    },
+    "Controls": {
+      "physical": 112,
+      "nonblank": 112,
+      "sha256": "3c70cfb9be0f6772b9cf7c8c29b88bef337dec6e47b7183b331ecc7d4cc15a73"
+    },
+    "Audit": {
+      "physical": 10,
+      "nonblank": 10,
+      "sha256": "260b04b32a420a17eb517c36b1f4820a02ad14f6c5e8c2ced9395d4e0c8fcbe6"
+    }
+  },
+  "support_inventory": {
+    "replay.py": {
+      "physical": 48,
+      "sha256": "52bf466fc9abb9124cb73da4f3997be51eb225fab556c567e5e72ef5233fc299"
+    },
+    "reader_source_capsule": {
+      "source_files": 6,
+      "physical": 2101,
+      "bytes": 24880
+    }
+  }
+}
