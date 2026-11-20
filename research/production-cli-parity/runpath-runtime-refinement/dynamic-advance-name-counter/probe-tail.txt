@@ -1,0 +1,12 @@
+  let targetNames := pathSymbolNames out
+  let nameOk := targetNames.toOption == some (some originalNames)
+  let wantWorlds := worlds.map (fun (page,roles) => (page,roles.map (fun _ => kept)))
+  let actualWorlds := (view out >>= fun fresh => runtimeRowMeanings fresh out)
+  return s!"fields={fields.length} words={words.length} readSpans={reads.length} names={nameOk} worldRows={actualWorlds.toOption == some wantWorlds} sectionRows={(f.rows out ⟨dyn.file.pos+delta,dyn.file.len-delta⟩).toOption == some kept} exact={repr ((advancePathAt src steps).map (fun _ => ()))} oldNames={repr originalNames} newNames={repr targetNames}"
+end Patchelf.Elf.ClassView
+
+def main (args : List String) : IO Unit := do
+  for file in args do
+    let src ← IO.FS.readBinFile file
+    for k in [1:8] do
+      IO.println s!"{file} k={k} {repr (Patchelf.Elf.ClassView.probed src k)}"

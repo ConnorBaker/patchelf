@@ -1,0 +1,32 @@
+[
+  {
+    "file": "control.so",
+    "sha256": "ab07329a5d76c94d7900a260ca74ff23900ea5a1d2d77b89eaee9958b0c1542d",
+    "at_one": "control.so k=1 Except.ok \"fields=24 words=13 readSpans=26 names=true worldRows=true sectionRows=true exact=Except.ok ()",
+    "outer": "Except.ok ()",
+    "names": [
+      [
+        "stub"
+      ],
+      [
+        "stub"
+      ]
+    ]
+  },
+  {
+    "file": "counter.so",
+    "sha256": "05f77cbb23d0856c65621e6b539e3c37b224f9e1967dff4c3402cae4ef3c0262",
+    "at_one": "counter.so k=1 Except.ok \"fields=24 words=13 readSpans=26 names=false worldRows=true sectionRows=true exact=Except.error \"advanced symbol names differ\"",
+    "outer": "Except.error \"no compatible in-backing DYNAMIC advance\"",
+    "names": [
+      [
+        "ion.so.1",
+        "stub"
+      ],
+      [
+        "l-observed-version.so.1",
+        "stub"
+      ]
+    ]
+  }
+]
