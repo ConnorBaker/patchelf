@@ -1,0 +1,400 @@
+{
+  "equal": {
+    "editor": "c3b60166ac8355f37362cb14e80ca07177cbd8cfc0a2267baf90def042acd9d3",
+    "input": "28a08c63705b9bf0822bb13523b0d05a47eb5a2f0e1a593524009cdfe580c41f",
+    "load_rows": [
+      [
+        1,
+        0,
+        0,
+        0,
+        468,
+        468,
+        4,
+        4096
+      ],
+      [
+        1,
+        4096,
+        32768,
+        32768,
+        72,
+        72,
+        4,
+        4096
+      ],
+      [
+        1,
+        22528,
+        34816,
+        34816,
+        1,
+        1,
+        4,
+        4096
+      ],
+      [
+        1,
+        8192,
+        36864,
+        36864,
+        58,
+        58,
+        5,
+        4096
+      ],
+      [
+        1,
+        16212,
+        44884,
+        44884,
+        160,
+        160,
+        6,
+        4096
+      ],
+      [
+        1,
+        28660,
+        45044,
+        45044,
+        16,
+        16,
+        6,
+        4096
+      ]
+    ],
+    "nominal": 16224,
+    "loaded": 28512,
+    "cases": {
+      "aa": {
+        "original": {
+          "sha256": "d4830d6eb4ef744d26f31b9b8bcffec9b71a4df56dcad6f20df0ccc3131c9655",
+          "static_name": "a",
+          "section": "$ORIGIN/a",
+          "runtime": "$ORIGIN/a",
+          "query": {
+            "status": 0,
+            "stdout": "$ORIGIN/a",
+            "stderr": ""
+          },
+          "guest": 35
+        },
+        "requests": {
+          "a": {
+            "edit": {
+              "status": 0,
+              "stdout": "",
+              "stderr": ""
+            },
+            "output": {
+              "sha256": "d4830d6eb4ef744d26f31b9b8bcffec9b71a4df56dcad6f20df0ccc3131c9655",
+              "static_name": "a",
+              "section": "$ORIGIN/a",
+              "runtime": "$ORIGIN/a",
+              "query": {
+                "status": 0,
+                "stdout": "$ORIGIN/a",
+                "stderr": ""
+              },
+              "guest": 35
+            }
+          },
+          "b": {
+            "edit": {
+              "status": 0,
+              "stdout": "",
+              "stderr": ""
+            },
+            "output": {
+              "sha256": "6f3ad45f615f80834bf2d84397d0e199271fee3d478abcc456fd12ad80efe350",
+              "static_name": "a",
+              "section": "$ORIGIN/b",
+              "runtime": "$ORIGIN/b",
+              "query": {
+                "status": 0,
+                "stdout": "$ORIGIN/b",
+                "stderr": ""
+              },
+              "guest": 88
+            }
+          }
+        }
+      },
+      "ab": {
+        "original": {
+          "sha256": "dc105f106af2620a8f647c6e161eebf072fbabdb770ad9523980d562b989c021",
+          "static_name": "a",
+          "section": "$ORIGIN/a",
+          "runtime": "$ORIGIN/b",
+          "query": {
+            "status": 0,
+            "stdout": "$ORIGIN/a",
+            "stderr": ""
+          },
+          "guest": 88
+        },
+        "requests": {
+          "a": {
+            "edit": {
+              "status": 0,
+              "stdout": "",
+              "stderr": ""
+            },
+            "output": {
+              "sha256": "d4830d6eb4ef744d26f31b9b8bcffec9b71a4df56dcad6f20df0ccc3131c9655",
+              "static_name": "a",
+              "section": "$ORIGIN/a",
+              "runtime": "$ORIGIN/a",
+              "query": {
+                "status": 0,
+                "stdout": "$ORIGIN/a",
+                "stderr": ""
+              },
+              "guest": 35
+            }
+          },
+          "b": {
+            "edit": {
+              "status": 0,
+              "stdout": "",
+              "stderr": ""
+            },
+            "output": {
+              "sha256": "a5916faf79b340d407c0cf46bc41b183bca3c73bb5fdd98efb12e989a39b3b65",
+              "static_name": "a",
+              "section": "$ORIGIN/b",
+              "runtime": "$ORIGIN/b",
+              "query": {
+                "status": 0,
+                "stdout": "$ORIGIN/b",
+                "stderr": ""
+              },
+              "guest": 88
+            }
+          }
+        }
+      },
+      "ba": {
+        "original": {
+          "sha256": "b09af64da6e7808cb001d213b2d20262e17e8c9a67675d1865a1d71fd4bb74ce",
+          "static_name": "a",
+          "section": "$ORIGIN/b",
+          "runtime": "$ORIGIN/a",
+          "query": {
+            "status": 0,
+            "stdout": "$ORIGIN/b",
+            "stderr": ""
+          },
+          "guest": 35
+        },
+        "requests": {
+          "a": {
+            "edit": {
+              "status": 0,
+              "stdout": "",
+              "stderr": ""
+            },
+            "output": {
+              "sha256": "f81e8f981171438cd6ccdcc93faf7f76b81b51c53fa4f1a2cf39c1fa90438932",
+              "static_name": "a",
+              "section": "$ORIGIN/a",
+              "runtime": "$ORIGIN/a",
+              "query": {
+                "status": 0,
+                "stdout": "$ORIGIN/a",
+                "stderr": ""
+              },
+              "guest": 35
+            }
+          },
+          "b": {
+            "edit": {
+              "status": 0,
+              "stdout": "",
+              "stderr": ""
+            },
+            "output": {
+              "sha256": "6f3ad45f615f80834bf2d84397d0e199271fee3d478abcc456fd12ad80efe350",
+              "static_name": "a",
+              "section": "$ORIGIN/b",
+              "runtime": "$ORIGIN/b",
+              "query": {
+                "status": 0,
+                "stdout": "$ORIGIN/b",
+                "stderr": ""
+              },
+              "guest": 88
+            }
+          }
+        }
+      },
+      "bb": {
+        "original": {
+          "sha256": "6f3ad45f615f80834bf2d84397d0e199271fee3d478abcc456fd12ad80efe350",
+          "static_name": "a",
+          "section": "$ORIGIN/b",
+          "runtime": "$ORIGIN/b",
+          "query": {
+            "status": 0,
+            "stdout": "$ORIGIN/b",
+            "stderr": ""
+          },
+          "guest": 88
+        },
+        "requests": {
+          "a": {
+            "edit": {
+              "status": 0,
+              "stdout": "",
+              "stderr": ""
+            },
+            "output": {
+              "sha256": "d4830d6eb4ef744d26f31b9b8bcffec9b71a4df56dcad6f20df0ccc3131c9655",
+              "static_name": "a",
+              "section": "$ORIGIN/a",
+              "runtime": "$ORIGIN/a",
+              "query": {
+                "status": 0,
+                "stdout": "$ORIGIN/a",
+                "stderr": ""
+              },
+              "guest": 35
+            }
+          },
+          "b": {
+            "edit": {
+              "status": 0,
+              "stdout": "",
+              "stderr": ""
+            },
+            "output": {
+              "sha256": "6f3ad45f615f80834bf2d84397d0e199271fee3d478abcc456fd12ad80efe350",
+              "static_name": "a",
+              "section": "$ORIGIN/b",
+              "runtime": "$ORIGIN/b",
+              "query": {
+                "status": 0,
+                "stdout": "$ORIGIN/b",
+                "stderr": ""
+              },
+              "guest": 88
+            }
+          }
+        }
+      }
+    }
+  },
+  "distinct": {
+    "editor": "c3b60166ac8355f37362cb14e80ca07177cbd8cfc0a2267baf90def042acd9d3",
+    "nominal": [
+      31
+    ],
+    "mapped": [
+      42
+    ],
+    "source": {
+      "sha256": "b1c244c1d6d055619cb68c19ccae87e7c2c501fb127183c9934ceb9fe86114b9",
+      "reads": {
+        "section_offset": 4117,
+        "section_text": "$ORIGIN/a",
+        "runtime_offsets": [
+          20501,
+          20502,
+          20503,
+          20504,
+          20505,
+          20506,
+          20507,
+          20508,
+          20509,
+          20510
+        ],
+        "runtime_text": "$ORIGIN/a"
+      },
+      "symbol": "a",
+      "public": "$ORIGIN/a",
+      "guest": 35
+    },
+    "cases": {
+      "same31": {
+        "sha256": "158e48afc431e5bb9697c873d280b7d6f7e1bbc90c964e2e06249090d9d776be",
+        "reads": {
+          "section_offset": 4127,
+          "section_text": "$ORIGIN/b",
+          "runtime_offsets": [
+            20511,
+            20512,
+            20513,
+            20514,
+            20515,
+            20516,
+            20517,
+            20518,
+            20519,
+            20520
+          ],
+          "runtime_text": "XXXXXXXXX"
+        },
+        "symbol": "a",
+        "public": "$ORIGIN/b",
+        "guest": 127
+      },
+      "same42": {
+        "query_exit": 1,
+        "stdout": "",
+        "guest": 88
+      },
+      "distinct": {
+        "sha256": "5bea3e112842b5d39409cbb5213f68bc0a722b2f9aa03cad38b956197283eae9",
+        "reads": {
+          "section_offset": 4127,
+          "section_text": "$ORIGIN/b",
+          "runtime_offsets": [
+            20522,
+            20523,
+            20524,
+            20525,
+            20526,
+            20527,
+            20528,
+            20529,
+            20530,
+            20531
+          ],
+          "runtime_text": "$ORIGIN/b"
+        },
+        "symbol": "a",
+        "public": "$ORIGIN/b",
+        "guest": 88
+      },
+      "command": {
+        "status": 0,
+        "stderr": "",
+        "output": {
+          "sha256": "5bea3e112842b5d39409cbb5213f68bc0a722b2f9aa03cad38b956197283eae9",
+          "reads": {
+            "section_offset": 4127,
+            "section_text": "$ORIGIN/b",
+            "runtime_offsets": [
+              20522,
+              20523,
+              20524,
+              20525,
+              20526,
+              20527,
+              20528,
+              20529,
+              20530,
+              20531
+            ],
+            "runtime_text": "$ORIGIN/b"
+          },
+          "symbol": "a",
+          "public": "$ORIGIN/b",
+          "guest": 88
+        }
+      }
+    }
+  }
+}
