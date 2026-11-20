@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shlex
+import shutil
 import subprocess
 import sys
 
@@ -12,13 +13,17 @@ here = Path(__file__).resolve().parent
 args = argparse.ArgumentParser(description=__doc__)
 for flag in ("research", "production", "sdk", "cli", "output"):
     args.add_argument("--" + flag, type=Path, required=True)
+args.add_argument("--verified-objects", type=Path, help="Rebind and hash these already verified research objects")
 a = args.parse_args()
 research, production, sdk, cli, output = (p.resolve() for p in (a.research, a.production, a.sdk, a.cli, a.output))
 output.mkdir(exist_ok=False)
 def git(repo, *cmd):
     return subprocess.check_output(["git", "-C", repo, *cmd])
-expected = json.loads((here / "receipt.json").read_text())
-assert git(production, "rev-parse", "HEAD").decode().strip() == expected["production"]
+revision = git(production, "rev-parse", "HEAD").decode().strip()
+receipts = [json.loads(p.read_text()) for p in (here / "receipt.json", here / "proof-successor.json")]
+expected = next(r for r in receipts if r["production"] == revision)
+assert hashlib.sha256(cli.read_bytes()).hexdigest() == expected["cli_sha256"]
+assert hashlib.sha256((here / "proof-transport.patch").read_bytes()).hexdigest() == expected["proof_patch_sha256"]
 catalogue = json.loads(git(research, "show", expected["research"] +
     ":research/production-cli-parity/path-insertion/comparison/public/verified-imports.json"))
 src, obj = output / "src", output / "olean"
@@ -52,7 +57,23 @@ for name in order:
     data = (output / modules[name]["file"]).read_bytes()
     assert hashlib.sha256(data).hexdigest() == expected["bindings"][name]["source"]
     (src / (name + ".lean")).write_bytes(data)
-    subprocess.run(lean + ["-o", obj / (name + ".olean"), name + ".lean"], env=env, cwd=src, check=True)
+    dependencies = subprocess.check_output(lean + ["--deps", name + ".lean"], env=env, cwd=src, text=True)
+    roots = {"research": obj, "Cli": prod / ".lake/packages/Cli/.lake/build/lib/lean",
+             "production": prod / ".lake/build/lib/lean", "sdk": sdk / "lib/lean"}
+    bound = {}
+    for line in dependencies.splitlines():
+        artifact = Path(line).resolve()
+        group, base = next((g, b) for g, b in roots.items() if artifact.is_relative_to(b))
+        local = artifact.relative_to(base)
+        key = local.stem if group == "research" else local.as_posix()
+        bound[group + ":" + key] = hashlib.sha256(artifact.read_bytes()).hexdigest()
+    assert bound == expected["bindings"][name]["imports"], name
+    artifact = obj / (name + ".olean")
+    if a.verified_objects:
+        shutil.copyfile(a.verified_objects / artifact.name, artifact)
+    else:
+        subprocess.run(lean + ["-o", artifact, name + ".lean"], env=env, cwd=src, check=True)
+    assert hashlib.sha256(artifact.read_bytes()).hexdigest() == expected["bindings"][name]["olean"], name
 wrapper = output / "lean"
 wrapper.write_text("#!/bin/sh\nexport LEAN_PATH=" + shlex.quote(lp) + "\nexec " + shlex.join(lean) + ' "$@"\n')
 wrapper.chmod(0o755)
