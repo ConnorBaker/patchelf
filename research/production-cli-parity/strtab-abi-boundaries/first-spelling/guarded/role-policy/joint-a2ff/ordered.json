@@ -1,0 +1,245 @@
+{
+  "flags-duplicates": {
+    "set": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "original": [
+      [
+        [
+          30,
+          8
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          30,
+          1
+        ]
+      ],
+      [
+        [
+          30,
+          8
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          30,
+          1
+        ]
+      ]
+    ],
+    "emitted": [
+      [
+        [
+          30,
+          8
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          30,
+          1
+        ]
+      ],
+      [
+        [
+          30,
+          8
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          30,
+          1
+        ]
+      ]
+    ]
+  },
+  "flags1-duplicates": {
+    "set": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: op precondition failed: first path changed runtime presence or retained dynamic policy"
+    },
+    "original": [
+      [
+        [
+          1879048187,
+          8
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          1879048187,
+          1
+        ]
+      ],
+      [
+        [
+          1879048187,
+          8
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          1879048187,
+          1
+        ]
+      ]
+    ],
+    "emitted": null
+  },
+  "markers": {
+    "set": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "original": [
+      [
+        [
+          24,
+          13
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          22,
+          19
+        ]
+      ],
+      [
+        [
+          24,
+          13
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          22,
+          19
+        ]
+      ]
+    ],
+    "emitted": [
+      [
+        [
+          24,
+          13
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          22,
+          19
+        ]
+      ],
+      [
+        [
+          24,
+          13
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          22,
+          19
+        ]
+      ]
+    ]
+  },
+  "opaque": {
+    "set": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: op precondition failed: possible first path consumer"
+    },
+    "original": [
+      [],
+      []
+    ],
+    "emitted": null
+  },
+  "unknown-bit": {
+    "set": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "original": [
+      [
+        [
+          30,
+          1073741824
+        ]
+      ],
+      [
+        [
+          30,
+          1073741824
+        ]
+      ]
+    ],
+    "emitted": [
+      [
+        [
+          30,
+          1073741824
+        ]
+      ],
+      [
+        [
+          30,
+          1073741824
+        ]
+      ]
+    ]
+  },
+  "gnu-bloom3": {
+    "glibc": {
+      "rc": 127,
+      "stdout": "",
+      "stderr": "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!"
+    },
+    "set": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: op precondition failed: invalid GNU hash bloom count"
+    }
+  },
+  "both-bloom3": {
+    "glibc": {
+      "rc": 127,
+      "stdout": "",
+      "stderr": "Inconsistency detected by ld.so: dl-setup_hash.c: 36: _dl_setup_hash: Assertion `(bitmask_nwords & (bitmask_nwords - 1)) == 0' failed!"
+    },
+    "set": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: op precondition failed: invalid GNU hash bloom count"
+    }
+  }
+}

@@ -1,0 +1,1893 @@
+{
+  "both-zero": {
+    "original": {
+      "linked": {
+        "size": 0,
+        "hex": "",
+        "refs": []
+      },
+      "runtime": {
+        "size": 0,
+        "hex": "",
+        "refs": []
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "remove": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "both-zero-remove",
+      "digest": "4182d61d0807972fc5f19082408a5b75c58c402c314545f606938caabd98aba1",
+      "observations": {
+        "linked": {
+          "size": 0,
+          "hex": "",
+          "refs": []
+        },
+        "runtime": {
+          "size": 0,
+          "hex": "",
+          "refs": []
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "set-empty": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "both-zero-set-empty",
+      "digest": "4182d61d0807972fc5f19082408a5b75c58c402c314545f606938caabd98aba1",
+      "observations": {
+        "linked": {
+          "size": 0,
+          "hex": "",
+          "refs": []
+        },
+        "runtime": {
+          "size": 0,
+          "hex": "",
+          "refs": []
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "add-empty": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "both-zero-add-empty",
+      "digest": "4182d61d0807972fc5f19082408a5b75c58c402c314545f606938caabd98aba1",
+      "observations": {
+        "linked": {
+          "size": 0,
+          "hex": "",
+          "refs": []
+        },
+        "runtime": {
+          "size": 0,
+          "hex": "",
+          "refs": []
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "set": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "both-zero-set",
+      "digest": "81fca4969d1c24172d60e1623ff58fb5ce5cd8e9333f4112192449d8273087f9",
+      "observations": {
+        "linked": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "provider": {
+      "link": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "value": {
+        "rc": 0,
+        "stdout": "73",
+        "stderr": ""
+      },
+      "remove": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "after": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: libpatchelf-first-spelling.so: cannot open shared object file: No such file or directory"
+      }
+    },
+    "force": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "both-zero-force",
+      "digest": "d79f2731e750a535c9f8ef602f4886e639c304e12523e0ccb477851ee9255ba7",
+      "observations": {
+        "linked": {
+          "size": 10,
+          "hex": "002f6578616d706c6500",
+          "refs": [
+            [
+              "0xf",
+              1,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 10,
+          "hex": "002f6578616d706c6500",
+          "refs": [
+            [
+              "0xf",
+              1,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "add": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "both-zero-add",
+      "digest": "18d0678379a97fc8bd8cd9a6c9e0db2ec6834119b26d2e9aa385349642a36fdc",
+      "observations": {
+        "linked": {
+          "size": 10,
+          "hex": "002f6578616d706c6500",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 10,
+          "hex": "002f6578616d706c6500",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "raw": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "both-zero-raw",
+      "digest": "8e6474f49a0cc3f5b8dd6c464700a848bf99a4a028936ab3c7343aa913868f19",
+      "observations": {
+        "linked": {
+          "size": 9,
+          "hex": "002e2f706b672dff00",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "2e2f706b672dff"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 9,
+          "hex": "002e2f706b672dff00",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "2e2f706b672dff"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    }
+  },
+  "one": {
+    "original": {
+      "linked": {
+        "size": 1,
+        "hex": "00",
+        "refs": []
+      },
+      "runtime": {
+        "size": 1,
+        "hex": "00",
+        "refs": []
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "remove": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "one-remove",
+      "digest": "0c6c8c13854963d464071571205b1b382f6aa206d8e51b62cd5af8e645eadd41",
+      "observations": {
+        "linked": {
+          "size": 1,
+          "hex": "00",
+          "refs": []
+        },
+        "runtime": {
+          "size": 1,
+          "hex": "00",
+          "refs": []
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "set-empty": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "one-set-empty",
+      "digest": "0c6c8c13854963d464071571205b1b382f6aa206d8e51b62cd5af8e645eadd41",
+      "observations": {
+        "linked": {
+          "size": 1,
+          "hex": "00",
+          "refs": []
+        },
+        "runtime": {
+          "size": 1,
+          "hex": "00",
+          "refs": []
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "add-empty": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "one-add-empty",
+      "digest": "0c6c8c13854963d464071571205b1b382f6aa206d8e51b62cd5af8e645eadd41",
+      "observations": {
+        "linked": {
+          "size": 1,
+          "hex": "00",
+          "refs": []
+        },
+        "runtime": {
+          "size": 1,
+          "hex": "00",
+          "refs": []
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "set": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "one-set",
+      "digest": "3995a916582b2a3a9cd27f96eaacf655672b76d66b095cc99db05b1c4fdf767a",
+      "observations": {
+        "linked": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "provider": {
+      "link": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "value": {
+        "rc": 0,
+        "stdout": "73",
+        "stderr": ""
+      },
+      "remove": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "after": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: libpatchelf-first-spelling.so: cannot open shared object file: No such file or directory"
+      }
+    },
+    "force": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "one-force",
+      "digest": "3f61d3181c0491079e7589341533ac0f981552fd3f9e25cab41bde7a6cd1c00d",
+      "observations": {
+        "linked": {
+          "size": 10,
+          "hex": "002f6578616d706c6500",
+          "refs": [
+            [
+              "0xf",
+              1,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 10,
+          "hex": "002f6578616d706c6500",
+          "refs": [
+            [
+              "0xf",
+              1,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "add": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "one-add",
+      "digest": "401bbd7b2cfc96001458f6186ba6a0e4d0150c6e13478d9222f790f95b4930fd",
+      "observations": {
+        "linked": {
+          "size": 10,
+          "hex": "002f6578616d706c6500",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 10,
+          "hex": "002f6578616d706c6500",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "raw": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "one-raw",
+      "digest": "b83fe234590573090c36033070726612710ade38391873d5eee54f1d6565f6f9",
+      "observations": {
+        "linked": {
+          "size": 9,
+          "hex": "002e2f706b672dff00",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "2e2f706b672dff"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 9,
+          "hex": "002e2f706b672dff00",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "2e2f706b672dff"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    }
+  },
+  "section-zero": {
+    "original": {
+      "linked": {
+        "size": 0,
+        "hex": "",
+        "refs": []
+      },
+      "runtime": {
+        "size": 1,
+        "hex": "00",
+        "refs": []
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "remove": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "section-zero-remove",
+      "digest": "4cfadfc566cc0ec268ca1121a880dd4fa370a2590eb00c9a19fbfccf225cd4c6",
+      "observations": {
+        "linked": {
+          "size": 0,
+          "hex": "",
+          "refs": []
+        },
+        "runtime": {
+          "size": 1,
+          "hex": "00",
+          "refs": []
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "set-empty": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "section-zero-set-empty",
+      "digest": "4cfadfc566cc0ec268ca1121a880dd4fa370a2590eb00c9a19fbfccf225cd4c6",
+      "observations": {
+        "linked": {
+          "size": 0,
+          "hex": "",
+          "refs": []
+        },
+        "runtime": {
+          "size": 1,
+          "hex": "00",
+          "refs": []
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "add-empty": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "section-zero-add-empty",
+      "digest": "4cfadfc566cc0ec268ca1121a880dd4fa370a2590eb00c9a19fbfccf225cd4c6",
+      "observations": {
+        "linked": {
+          "size": 0,
+          "hex": "",
+          "refs": []
+        },
+        "runtime": {
+          "size": 1,
+          "hex": "00",
+          "refs": []
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "set": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "section-zero-set",
+      "digest": "81fca4969d1c24172d60e1623ff58fb5ce5cd8e9333f4112192449d8273087f9",
+      "observations": {
+        "linked": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "provider": {
+      "link": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "value": {
+        "rc": 0,
+        "stdout": "73",
+        "stderr": ""
+      },
+      "remove": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "after": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: libpatchelf-first-spelling.so: cannot open shared object file: No such file or directory"
+      }
+    },
+    "force": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "section-zero-force",
+      "digest": "d79f2731e750a535c9f8ef602f4886e639c304e12523e0ccb477851ee9255ba7",
+      "observations": {
+        "linked": {
+          "size": 10,
+          "hex": "002f6578616d706c6500",
+          "refs": [
+            [
+              "0xf",
+              1,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 10,
+          "hex": "002f6578616d706c6500",
+          "refs": [
+            [
+              "0xf",
+              1,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "add": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "section-zero-add",
+      "digest": "18d0678379a97fc8bd8cd9a6c9e0db2ec6834119b26d2e9aa385349642a36fdc",
+      "observations": {
+        "linked": {
+          "size": 10,
+          "hex": "002f6578616d706c6500",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 10,
+          "hex": "002f6578616d706c6500",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "raw": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "section-zero-raw",
+      "digest": "8e6474f49a0cc3f5b8dd6c464700a848bf99a4a028936ab3c7343aa913868f19",
+      "observations": {
+        "linked": {
+          "size": 9,
+          "hex": "002e2f706b672dff00",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "2e2f706b672dff"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 9,
+          "hex": "002e2f706b672dff00",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "2e2f706b672dff"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    }
+  },
+  "runtime-zero": {
+    "original": {
+      "linked": {
+        "size": 1,
+        "hex": "00",
+        "refs": []
+      },
+      "runtime": {
+        "size": 0,
+        "hex": "",
+        "refs": []
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "remove": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "runtime-zero-remove",
+      "digest": "5a0a1d1582a0c05829fc47663d0b8717b74914c4e05ab8240c250e8984cb5dfe",
+      "observations": {
+        "linked": {
+          "size": 1,
+          "hex": "00",
+          "refs": []
+        },
+        "runtime": {
+          "size": 0,
+          "hex": "",
+          "refs": []
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "set-empty": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "runtime-zero-set-empty",
+      "digest": "5a0a1d1582a0c05829fc47663d0b8717b74914c4e05ab8240c250e8984cb5dfe",
+      "observations": {
+        "linked": {
+          "size": 1,
+          "hex": "00",
+          "refs": []
+        },
+        "runtime": {
+          "size": 0,
+          "hex": "",
+          "refs": []
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "add-empty": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "runtime-zero-add-empty",
+      "digest": "5a0a1d1582a0c05829fc47663d0b8717b74914c4e05ab8240c250e8984cb5dfe",
+      "observations": {
+        "linked": {
+          "size": 1,
+          "hex": "00",
+          "refs": []
+        },
+        "runtime": {
+          "size": 0,
+          "hex": "",
+          "refs": []
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "set": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "runtime-zero-set",
+      "digest": "4eb6693758bb055c700b2e41ef95299ff6b200c6566cf41623372812c31cae4b",
+      "observations": {
+        "linked": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 13,
+          "hex": "00244f524947494e2f706b6700",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "244f524947494e2f706b67"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "provider": {
+      "link": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "value": {
+        "rc": 0,
+        "stdout": "73",
+        "stderr": ""
+      },
+      "remove": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "after": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: libpatchelf-first-spelling.so: cannot open shared object file: No such file or directory"
+      }
+    },
+    "force": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "runtime-zero-force",
+      "digest": "b9466737549e11f4376b5ad6e1516012e7581cc7346c9ba0fba838c104b1aa3c",
+      "observations": {
+        "linked": {
+          "size": 10,
+          "hex": "002f6578616d706c6500",
+          "refs": [
+            [
+              "0xf",
+              1,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 10,
+          "hex": "002f6578616d706c6500",
+          "refs": [
+            [
+              "0xf",
+              1,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "add": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "runtime-zero-add",
+      "digest": "401bbd7b2cfc96001458f6186ba6a0e4d0150c6e13478d9222f790f95b4930fd",
+      "observations": {
+        "linked": {
+          "size": 10,
+          "hex": "002f6578616d706c6500",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 10,
+          "hex": "002f6578616d706c6500",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    },
+    "raw": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "runtime-zero-raw",
+      "digest": "699e072cbef15d0b2140f26af1c44c012617c5b1c4fa99638ca19f9d5476ac03",
+      "observations": {
+        "linked": {
+          "size": 9,
+          "hex": "002e2f706b672dff00",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "2e2f706b672dff"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 9,
+          "hex": "002e2f706b672dff00",
+          "refs": [
+            [
+              "0x1d",
+              1,
+              "2e2f706b672dff"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    }
+  },
+  "hidden-1": {
+    "input": {
+      "linked": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0x1",
+            1,
+            null
+          ]
+        ]
+      },
+      "runtime": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0x1",
+            1,
+            null
+          ]
+        ]
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "attempt": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: dynamic string table index out of bounds",
+      "file": "bad-1",
+      "digest": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "observations": null
+    }
+  },
+  "hidden-e": {
+    "input": {
+      "linked": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0xe",
+            1,
+            null
+          ]
+        ]
+      },
+      "runtime": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0xe",
+            1,
+            null
+          ]
+        ]
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "attempt": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: dynamic string table index out of bounds",
+      "file": "bad-e",
+      "digest": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "observations": null
+    }
+  },
+  "hidden-f": {
+    "input": {
+      "linked": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0xf",
+            1,
+            null
+          ]
+        ]
+      },
+      "runtime": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0xf",
+            1,
+            null
+          ]
+        ]
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "attempt": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: dynamic string table index out of bounds",
+      "file": "bad-f",
+      "digest": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "observations": null
+    }
+  },
+  "hidden-1d": {
+    "input": {
+      "linked": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0x1d",
+            1,
+            null
+          ]
+        ]
+      },
+      "runtime": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0x1d",
+            1,
+            null
+          ]
+        ]
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "attempt": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: dynamic string table index out of bounds",
+      "file": "bad-1d",
+      "digest": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "observations": null
+    }
+  },
+  "hidden-6ffffefa": {
+    "input": {
+      "linked": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0x6ffffefa",
+            1,
+            null
+          ]
+        ]
+      },
+      "runtime": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0x6ffffefa",
+            1,
+            null
+          ]
+        ]
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "attempt": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: op precondition failed: possible first path consumer",
+      "file": "bad-6ffffefa",
+      "digest": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "observations": null
+    }
+  },
+  "hidden-6ffffefb": {
+    "input": {
+      "linked": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0x6ffffefb",
+            1,
+            null
+          ]
+        ]
+      },
+      "runtime": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0x6ffffefb",
+            1,
+            null
+          ]
+        ]
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "attempt": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: op precondition failed: possible first path consumer",
+      "file": "bad-6ffffefb",
+      "digest": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "observations": null
+    }
+  },
+  "hidden-6ffffefc": {
+    "input": {
+      "linked": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0x6ffffefc",
+            1,
+            null
+          ]
+        ]
+      },
+      "runtime": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0x6ffffefc",
+            1,
+            null
+          ]
+        ]
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "attempt": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: op precondition failed: possible first path consumer",
+      "file": "bad-6ffffefc",
+      "digest": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "observations": null
+    }
+  },
+  "hidden-7ffffffd": {
+    "input": {
+      "linked": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0x7ffffffd",
+            1,
+            null
+          ]
+        ]
+      },
+      "runtime": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0x7ffffffd",
+            1,
+            null
+          ]
+        ]
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "attempt": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: op precondition failed: possible first path consumer",
+      "file": "bad-7ffffffd",
+      "digest": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "observations": null
+    }
+  },
+  "hidden-7fffffff": {
+    "input": {
+      "linked": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0x7fffffff",
+            1,
+            null
+          ]
+        ]
+      },
+      "runtime": {
+        "size": 0,
+        "hex": "",
+        "refs": [
+          [
+            "0x7fffffff",
+            1,
+            null
+          ]
+        ]
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "attempt": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: op precondition failed: possible first path consumer",
+      "file": "bad-7fffffff",
+      "digest": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "observations": null
+    }
+  },
+  "unprotected-filter": {
+    "source": {
+      "rc": 0,
+      "stdout": "False",
+      "stderr": ""
+    },
+    "emitted": {
+      "rc": 0,
+      "stdout": "True",
+      "stderr": ""
+    },
+    "read": {
+      "linked": {
+        "size": 88,
+        "hex": "002f746d702f7061746368656c662d66697273742d706f6c69636965732d614d65476153707a2f6a6f696e742f696e697469616c732f706b672f6c69627061746368656c662d66697273742d7370656c6c696e672e736f00",
+        "refs": [
+          [
+            "0x7fffffff",
+            1,
+            "2f746d702f7061746368656c662d66697273742d706f6c69636965732d614d65476153707a2f6a6f696e742f696e697469616c732f706b672f6c69627061746368656c662d66697273742d7370656c6c696e672e736f"
+          ],
+          [
+            "0x1d",
+            1,
+            "2f746d702f7061746368656c662d66697273742d706f6c69636965732d614d65476153707a2f6a6f696e742f696e697469616c732f706b672f6c69627061746368656c662d66697273742d7370656c6c696e672e736f"
+          ]
+        ]
+      },
+      "runtime": {
+        "size": 88,
+        "hex": "002f746d702f7061746368656c662d66697273742d706f6c69636965732d614d65476153707a2f6a6f696e742f696e697469616c732f706b672f6c69627061746368656c662d66697273742d7370656c6c696e672e736f00",
+        "refs": [
+          [
+            "0x7fffffff",
+            1,
+            "2f746d702f7061746368656c662d66697273742d706f6c69636965732d614d65476153707a2f6a6f696e742f696e697469616c732f706b672f6c69627061746368656c662d66697273742d7370656c6c696e672e736f"
+          ],
+          [
+            "0x1d",
+            1,
+            "2f746d702f7061746368656c662d66697273742d706f6c69636965732d614d65476153707a2f6a6f696e742f696e697469616c732f706b672f6c69627061746368656c662d66697273742d7370656c6c696e672e736f"
+          ]
+        ]
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    }
+  },
+  "hidden-6000abcd": {
+    "input": {
+      "linked": {
+        "size": 0,
+        "hex": "",
+        "refs": []
+      },
+      "runtime": {
+        "size": 0,
+        "hex": "",
+        "refs": []
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "attempt": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: op precondition failed: possible first path consumer",
+      "file": "bad-6000abcd",
+      "digest": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "observations": null
+    }
+  },
+  "symbol-none": {
+    "input": {
+      "linked": {
+        "size": 31,
+        "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c756500",
+        "refs": []
+      },
+      "runtime": {
+        "size": 31,
+        "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c756500",
+        "refs": []
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        },
+        {
+          "index": 0,
+          "name": null
+        }
+      ]
+    },
+    "result": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "sym-none-out",
+      "digest": "05fff8779286403d8ee1e9e50191e9213dfee6772a182bab3178dce8e7218d17",
+      "observations": {
+        "linked": {
+          "size": 40,
+          "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c7565002f6578616d706c6500",
+          "refs": [
+            [
+              "0x1d",
+              31,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 40,
+          "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c7565002f6578616d706c6500",
+          "refs": [
+            [
+              "0x1d",
+              31,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          },
+          {
+            "index": 0,
+            "name": null
+          }
+        ]
+      }
+    }
+  },
+  "symbol-positive-empty": {
+    "input": {
+      "linked": {
+        "size": 31,
+        "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c756500",
+        "refs": []
+      },
+      "runtime": {
+        "size": 31,
+        "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c756500",
+        "refs": []
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        },
+        {
+          "index": 30,
+          "name": ""
+        }
+      ]
+    },
+    "result": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "sym-positive-empty-out",
+      "digest": "aabd280c4bd92707522925c95ae0b1273f06365293a0f4f0fea638d8ee77d436",
+      "observations": {
+        "linked": {
+          "size": 40,
+          "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c7565002f6578616d706c6500",
+          "refs": [
+            [
+              "0x1d",
+              31,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 40,
+          "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c7565002f6578616d706c6500",
+          "refs": [
+            [
+              "0x1d",
+              31,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          },
+          {
+            "index": 30,
+            "name": ""
+          }
+        ]
+      }
+    }
+  },
+  "filter-offset-0": {
+    "input": {
+      "linked": {
+        "size": 31,
+        "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c756500",
+        "refs": [
+          [
+            "0x7fffffff",
+            0,
+            ""
+          ]
+        ]
+      },
+      "runtime": {
+        "size": 31,
+        "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c756500",
+        "refs": [
+          [
+            "0x7fffffff",
+            0,
+            ""
+          ]
+        ]
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        },
+        {
+          "index": 1,
+          "name": "7061746368656c665f66697273745f7370656c6c696e675f76616c7565"
+        }
+      ]
+    },
+    "result": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "filter-offset-0-out",
+      "digest": "86340d3c8d08df9ee241b79e2f274bd9e423c318e5da92b52ff016d7650d805b",
+      "observations": {
+        "linked": {
+          "size": 40,
+          "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c7565002f6578616d706c6500",
+          "refs": [
+            [
+              "0x7fffffff",
+              0,
+              ""
+            ],
+            [
+              "0x1d",
+              31,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 40,
+          "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c7565002f6578616d706c6500",
+          "refs": [
+            [
+              "0x7fffffff",
+              0,
+              ""
+            ],
+            [
+              "0x1d",
+              31,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          },
+          {
+            "index": 1,
+            "name": "7061746368656c665f66697273745f7370656c6c696e675f76616c7565"
+          }
+        ]
+      }
+    }
+  },
+  "filter-offset-30": {
+    "input": {
+      "linked": {
+        "size": 31,
+        "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c756500",
+        "refs": [
+          [
+            "0x7fffffff",
+            30,
+            ""
+          ]
+        ]
+      },
+      "runtime": {
+        "size": 31,
+        "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c756500",
+        "refs": [
+          [
+            "0x7fffffff",
+            30,
+            ""
+          ]
+        ]
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        },
+        {
+          "index": 1,
+          "name": "7061746368656c665f66697273745f7370656c6c696e675f76616c7565"
+        }
+      ]
+    },
+    "result": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "filter-offset-30-out",
+      "digest": "e3bbda5f61d2e0798b7819772df963ba2961e1386e6056b3b02eee64e8cfaee1",
+      "observations": {
+        "linked": {
+          "size": 40,
+          "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c7565002f6578616d706c6500",
+          "refs": [
+            [
+              "0x7fffffff",
+              30,
+              ""
+            ],
+            [
+              "0x1d",
+              31,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 40,
+          "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c7565002f6578616d706c6500",
+          "refs": [
+            [
+              "0x7fffffff",
+              30,
+              ""
+            ],
+            [
+              "0x1d",
+              31,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          },
+          {
+            "index": 1,
+            "name": "7061746368656c665f66697273745f7370656c6c696e675f76616c7565"
+          }
+        ]
+      }
+    }
+  },
+  "filter-offset-31": {
+    "input": {
+      "linked": {
+        "size": 31,
+        "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c756500",
+        "refs": [
+          [
+            "0x7fffffff",
+            31,
+            null
+          ]
+        ]
+      },
+      "runtime": {
+        "size": 31,
+        "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c756500",
+        "refs": [
+          [
+            "0x7fffffff",
+            31,
+            null
+          ]
+        ]
+      },
+      "symbols": [
+        {
+          "index": 0,
+          "name": null
+        },
+        {
+          "index": 1,
+          "name": "7061746368656c665f66697273745f7370656c6c696e675f76616c7565"
+        }
+      ]
+    },
+    "result": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "file": "filter-offset-31-out",
+      "digest": "f11d76d98f10c971ac372177d68119ebcbcc4799e8492c84711bb1ae012b3af2",
+      "observations": {
+        "linked": {
+          "size": 40,
+          "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c7565002f6578616d706c6500",
+          "refs": [
+            [
+              "0x7fffffff",
+              31,
+              "2f6578616d706c65"
+            ],
+            [
+              "0x1d",
+              31,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "runtime": {
+          "size": 40,
+          "hex": "007061746368656c665f66697273745f7370656c6c696e675f76616c7565002f6578616d706c6500",
+          "refs": [
+            [
+              "0x7fffffff",
+              31,
+              "2f6578616d706c65"
+            ],
+            [
+              "0x1d",
+              31,
+              "2f6578616d706c65"
+            ]
+          ]
+        },
+        "symbols": [
+          {
+            "index": 0,
+            "name": null
+          },
+          {
+            "index": 1,
+            "name": "7061746368656c665f66697273745f7370656c6c696e675f76616c7565"
+          }
+        ]
+      }
+    }
+  }
+}

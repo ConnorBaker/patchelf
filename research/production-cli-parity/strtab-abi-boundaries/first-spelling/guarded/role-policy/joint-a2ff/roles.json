@@ -1,0 +1,344 @@
+{
+  "absent": {
+    "source": {
+      "runtime": false,
+      "linked": []
+    },
+    "original_exec": [
+      37,
+      "",
+      ""
+    ],
+    "current": {
+      "cmd": [
+        0,
+        "",
+        ""
+      ],
+      "view": {
+        "runtime": false,
+        "linked": [
+          [
+            29,
+            1,
+            "244f524947494e2f706b67"
+          ]
+        ]
+      },
+      "read": [
+        0,
+        "$ORIGIN/pkg",
+        ""
+      ],
+      "guest": [
+        37,
+        "",
+        ""
+      ]
+    },
+    "c79": {
+      "cmd": [
+        1,
+        "",
+        "patchelf: op precondition failed: expected one runtime DYNAMIC"
+      ]
+    },
+    "upstream": {
+      "cmd": [
+        0,
+        "",
+        ""
+      ],
+      "view": {
+        "runtime": false,
+        "linked": [
+          [
+            29,
+            1,
+            "244f524947494e2f706b67"
+          ]
+        ]
+      },
+      "read": [
+        0,
+        "$ORIGIN/pkg",
+        ""
+      ],
+      "guest": [
+        37,
+        "",
+        ""
+      ]
+    }
+  },
+  "present": {
+    "source": {
+      "runtime": true,
+      "linked": []
+    },
+    "original_exec": [
+      37,
+      "",
+      ""
+    ],
+    "current": {
+      "cmd": [
+        0,
+        "",
+        ""
+      ],
+      "view": {
+        "runtime": true,
+        "linked": [
+          [
+            29,
+            1,
+            "244f524947494e2f706b67"
+          ]
+        ]
+      },
+      "read": [
+        0,
+        "$ORIGIN/pkg",
+        ""
+      ],
+      "guest": [
+        37,
+        "",
+        ""
+      ]
+    },
+    "c79": {
+      "cmd": [
+        0,
+        "",
+        ""
+      ],
+      "view": {
+        "runtime": true,
+        "linked": [
+          [
+            29,
+            1,
+            "244f524947494e2f706b67"
+          ]
+        ]
+      },
+      "read": [
+        0,
+        "$ORIGIN/pkg",
+        ""
+      ],
+      "guest": [
+        37,
+        "",
+        ""
+      ]
+    },
+    "upstream": {
+      "cmd": [
+        0,
+        "",
+        ""
+      ],
+      "view": {
+        "runtime": true,
+        "linked": [
+          [
+            29,
+            1,
+            "244f524947494e2f706b67"
+          ]
+        ]
+      },
+      "read": [
+        0,
+        "$ORIGIN/pkg",
+        ""
+      ],
+      "guest": [
+        37,
+        "",
+        ""
+      ]
+    }
+  },
+  "truncated": {
+    "source": {
+      "runtime": true,
+      "linked": []
+    },
+    "original_exec": [
+      37,
+      "",
+      ""
+    ],
+    "current": {
+      "cmd": [
+        1,
+        "",
+        "patchelf: op precondition failed: unterminated dynamic table"
+      ]
+    },
+    "c79": {
+      "cmd": [
+        1,
+        "",
+        "patchelf: op precondition failed: unterminated dynamic table"
+      ]
+    },
+    "upstream": {
+      "cmd": [
+        0,
+        "",
+        ""
+      ],
+      "view": {
+        "runtime": true,
+        "linked": [
+          [
+            29,
+            1,
+            "244f524947494e2f706b67"
+          ]
+        ]
+      },
+      "read": [
+        0,
+        "$ORIGIN/pkg",
+        ""
+      ],
+      "guest": [
+        37,
+        "",
+        ""
+      ]
+    }
+  },
+  "absent-filter": {
+    "source": {
+      "runtime": false,
+      "linked": [
+        [
+          2147483647,
+          1,
+          null
+        ]
+      ]
+    },
+    "original_exec": [
+      37,
+      "",
+      ""
+    ],
+    "current": {
+      "cmd": [
+        1,
+        "",
+        "patchelf: op precondition failed: possible first path consumer"
+      ]
+    },
+    "c79": {
+      "cmd": [
+        1,
+        "",
+        "patchelf: op precondition failed: possible first path consumer"
+      ]
+    },
+    "upstream": {
+      "cmd": [
+        0,
+        "",
+        ""
+      ],
+      "view": {
+        "runtime": false,
+        "linked": [
+          [
+            29,
+            1,
+            "244f524947494e2f706b67"
+          ],
+          [
+            2147483647,
+            1,
+            "244f524947494e2f706b67"
+          ]
+        ]
+      },
+      "read": [
+        0,
+        "$ORIGIN/pkg",
+        ""
+      ],
+      "guest": [
+        37,
+        "",
+        ""
+      ]
+    }
+  },
+  "present-filter": {
+    "source": {
+      "runtime": true,
+      "linked": [
+        [
+          2147483647,
+          1,
+          null
+        ]
+      ]
+    },
+    "original_exec": [
+      37,
+      "",
+      ""
+    ],
+    "current": {
+      "cmd": [
+        1,
+        "",
+        "patchelf: op precondition failed: possible first path consumer"
+      ]
+    },
+    "c79": {
+      "cmd": [
+        1,
+        "",
+        "patchelf: op precondition failed: possible first path consumer"
+      ]
+    },
+    "upstream": {
+      "cmd": [
+        0,
+        "",
+        ""
+      ],
+      "view": {
+        "runtime": true,
+        "linked": [
+          [
+            29,
+            1,
+            "244f524947494e2f706b67"
+          ],
+          [
+            2147483647,
+            1,
+            "244f524947494e2f706b67"
+          ]
+        ]
+      },
+      "read": [
+        0,
+        "$ORIGIN/pkg",
+        ""
+      ],
+      "guest": [
+        37,
+        "",
+        ""
+      ]
+    }
+  }
+}
