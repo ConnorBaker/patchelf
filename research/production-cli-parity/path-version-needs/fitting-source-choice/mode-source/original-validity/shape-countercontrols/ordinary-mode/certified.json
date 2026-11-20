@@ -1,0 +1,83 @@
+{
+  "product": "f676598b1381966e1690b7afd70e0c537dabd680",
+  "candidateSourceSHA256": "e8deb2a05758eaca0006edc6996756c5190a62d2555824c7d244b8ac827c41ee",
+  "candidateOleanSHA256": "6e86963057f0437bb69fb0a0a964e7f4c29d3ba6026df6ad2f73f35456a422f0",
+  "matchedMatrix": [
+    "alias-debug",
+    "alias-env",
+    "alias-plain",
+    "alias/original-spelling",
+    "all15-cache/debug",
+    "all15-cache/env",
+    "all15-cache/plain",
+    "all15-debug",
+    "all15-env",
+    "all15-plain",
+    "all29-different-debug",
+    "all29-different-env",
+    "all29-different-plain",
+    "all29-same-debug",
+    "all29-same-env",
+    "all29-same-plain",
+    "equal-debug",
+    "equal-env",
+    "equal-plain",
+    "mixed-cache/debug",
+    "mixed-cache/env",
+    "mixed-cache/plain",
+    "mixed-debug",
+    "mixed-different/debug",
+    "mixed-different/env",
+    "mixed-different/plain",
+    "mixed-duplicate/debug",
+    "mixed-duplicate/env",
+    "mixed-duplicate/plain",
+    "mixed-env",
+    "mixed-plain",
+    "tag-high/original-spelling",
+    "unequal-debug",
+    "unequal-env",
+    "unequal-plain"
+  ],
+  "matchedFileEffects": [
+    "in-place-alias",
+    "in-place-mixed",
+    "inverse-mixed",
+    "missing-parent",
+    "missing-source",
+    "unforced"
+  ],
+  "matchedRoleDirections": [
+    "different",
+    "reverse",
+    "two29"
+  ],
+  "additional": {
+    "self": {
+      "rc": "0",
+      "stdout": "",
+      "stderr": "",
+      "sha": "6b4dd5849b30f180127f176f640c3388ca9e0768ec741c2c3bfd42d0d76e3970",
+      "helper": "selected []"
+    },
+    "distinct": {
+      "rc": "0",
+      "stdout": "",
+      "stderr": "",
+      "sha": "f0f69910fca862d2e0c8cad9796129a906ce489b4c637913937faf99a33285c1",
+      "helper": "selected []"
+    },
+    "covered": {
+      "rc": "1",
+      "stdout": "",
+      "stderr": "patchelf: incompatible shared path-index bytes",
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "nominal-bad": {
+      "rc": "1",
+      "stdout": "",
+      "stderr": "patchelf: validate: PT_LOAD offset/vaddr congruence failed (kernel will reject this binary)",
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    }
+  }
+}

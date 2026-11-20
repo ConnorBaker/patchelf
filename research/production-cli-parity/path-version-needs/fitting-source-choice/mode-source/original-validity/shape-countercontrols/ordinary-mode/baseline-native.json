@@ -1,0 +1,100 @@
+{
+  "cache-renamed-debug": {
+    "src": "0d34b17e0ebabd1cfa822a1a29690cee69d2d7a9a0bd3d21875acb71fd5793f4",
+    "out": "bbc0c86bbf98dcb54887195791df2e10413674b26e6087e0d8fa6c9bef69aae2",
+    "rc": 0,
+    "err": "  -> processing source.so\n",
+    "scanner": []
+  },
+  "cache-retyped-debug": {
+    "src": "68501a4575510b7a1482188be577e36db2e6b35d07f1a027e6aacb5bbd0cd72e",
+    "out": "b5f7e7d285029324d9b3acae19cc05099271454ac98bfc059a92b0581625cd51",
+    "rc": 1,
+    "err": "  -> processing source.so\npatchelf: cache invalidation changes another mapped NOTE\n",
+    "scanner": []
+  },
+  "cache-opaque-debug": {
+    "src": "4a0a71c853209bf0d7a03d319b377c64092de2320c292a2a4afc6fe320591d4f",
+    "out": "e3d51a611fe95602928a8ac3103b9624521703a9ae05d4a89f942122db6f2a23",
+    "rc": 0,
+    "err": "  -> processing source.so\n",
+    "scanner": []
+  },
+  "mixed-cache-debug": {
+    "src": "420043f7600091600c43dd82978151ecbf8f082c0e5c88d8bdf65d772eb0a21c",
+    "out": "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e",
+    "rc": 0,
+    "err": "  -> processing source.so\n",
+    "scanner": [
+      "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+    ]
+  },
+  "mixed-cache-plain": {
+    "src": "420043f7600091600c43dd82978151ecbf8f082c0e5c88d8bdf65d772eb0a21c",
+    "out": "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e",
+    "rc": 0,
+    "err": "",
+    "scanner": [
+      "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+    ]
+  },
+  "mixed-cache-env": {
+    "src": "420043f7600091600c43dd82978151ecbf8f082c0e5c88d8bdf65d772eb0a21c",
+    "out": "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e",
+    "rc": 0,
+    "err": "  -> processing source.so\n",
+    "scanner": [
+      "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+    ]
+  },
+  "all15-cache-debug": {
+    "src": "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e",
+    "out": "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e",
+    "rc": 0,
+    "err": "  -> processing source.so\n  -> using class-indexed DYNAMIC path realization\n",
+    "scanner": [
+      "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+    ]
+  },
+  "all15-cache-plain": {
+    "src": "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e",
+    "out": "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e",
+    "rc": 0,
+    "err": "",
+    "scanner": [
+      "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+    ]
+  },
+  "all15-cache-env": {
+    "src": "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e",
+    "out": "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e",
+    "rc": 0,
+    "err": "  -> processing source.so\n",
+    "scanner": [
+      "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+    ]
+  },
+  "all29-different-debug": {
+    "src": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+    "out": "0aed478118316b267bc9b73c22fde3cb8e465dcca5c64243eff8dafeb177a917",
+    "rc": 0,
+    "err": "  -> processing source.so\n  -> using class-indexed DYNAMIC path realization\n",
+    "scanner": [
+      "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+    ]
+  },
+  "all29-different-plain": {
+    "src": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+    "out": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+    "rc": 0,
+    "err": "",
+    "scanner": []
+  },
+  "all29-different-env": {
+    "src": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+    "out": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+    "rc": 0,
+    "err": "  -> processing source.so\n",
+    "scanner": []
+  }
+}

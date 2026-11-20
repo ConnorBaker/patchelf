@@ -1,0 +1,445 @@
+{
+  "all29-different-debug": {
+    "input": "all29-different",
+    "request": "$ORIGIN/providers",
+    "mode": "debug",
+    "source": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n  -> using class-indexed DYNAMIC path realization\n",
+      "0aed478118316b267bc9b73c22fde3cb8e465dcca5c64243eff8dafeb177a917"
+    ],
+    "modeBits": 384
+  },
+  "all29-same-debug": {
+    "input": "all29-same",
+    "request": "$ORIGIN/providers",
+    "mode": "debug",
+    "source": "418b37966a89c3368de8e402983a5961b62722db7d3554e6dbd28769adef4222",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n  -> using class-indexed DYNAMIC path realization\n",
+      "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212"
+    ],
+    "modeBits": 384
+  },
+  "mixed-plain": {
+    "input": "mixed",
+    "request": "$ORIGIN/providers",
+    "mode": "plain",
+    "source": "5dcdc330bf399f0fe36b8076d4843a9563fbda3544c523c30aa89f42b1926f46",
+    "result": [
+      0,
+      "",
+      "",
+      "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212"
+    ],
+    "modeBits": 384
+  },
+  "mixed-debug": {
+    "input": "mixed",
+    "request": "$ORIGIN/providers",
+    "mode": "debug",
+    "source": "5dcdc330bf399f0fe36b8076d4843a9563fbda3544c523c30aa89f42b1926f46",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n  -> using class-indexed DYNAMIC path realization\n",
+      "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212"
+    ],
+    "modeBits": 384
+  },
+  "all15-plain": {
+    "input": "all15",
+    "request": "$ORIGIN/providers",
+    "mode": "plain",
+    "source": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212",
+    "result": [
+      0,
+      "",
+      "",
+      "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212"
+    ],
+    "modeBits": 384
+  },
+  "all15-debug": {
+    "input": "all15",
+    "request": "$ORIGIN/providers",
+    "mode": "debug",
+    "source": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n  -> using class-indexed DYNAMIC path realization\n",
+      "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212"
+    ],
+    "modeBits": 384
+  },
+  "alias-plain": {
+    "input": "alias",
+    "request": "$ORIGIN/providers",
+    "mode": "plain",
+    "source": "2258dfa1341cba99214590ca444c954af0522bf71bd3f9f22ed487dfa9629924",
+    "result": [
+      1,
+      "",
+      "patchelf: initial object data changed\n",
+      "b5f7e7d285029324d9b3acae19cc05099271454ac98bfc059a92b0581625cd51"
+    ],
+    "modeBits": 384
+  },
+  "alias-debug": {
+    "input": "alias",
+    "request": "$ORIGIN/providers",
+    "mode": "debug",
+    "source": "2258dfa1341cba99214590ca444c954af0522bf71bd3f9f22ed487dfa9629924",
+    "result": [
+      1,
+      "",
+      "  -> processing source.so\npatchelf: initial object data changed\n",
+      "b5f7e7d285029324d9b3acae19cc05099271454ac98bfc059a92b0581625cd51"
+    ],
+    "modeBits": 384
+  },
+  "equal-debug": {
+    "input": "equal",
+    "request": "$ORIGIN/providers",
+    "mode": "debug",
+    "source": "7547bdf7756f38370801a13edbd12109f2b29af8a4627a4d4c8896fa65e6a1be",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n  -> using class-indexed DYNAMIC path realization\n",
+      "7547bdf7756f38370801a13edbd12109f2b29af8a4627a4d4c8896fa65e6a1be"
+    ],
+    "modeBits": 384
+  },
+  "unequal-plain": {
+    "input": "unequal",
+    "request": "$ORIGIN/providers",
+    "mode": "plain",
+    "source": "441bf884a24039245ed0122aeda0b0815d253e4e3b508d8ab940ae9c5493d1ee",
+    "result": [
+      0,
+      "",
+      "",
+      "7a10227f667ddfd340a35a23faf1a99eb3eebc8ce7494042af31fa181d2ce4e3"
+    ],
+    "modeBits": 384
+  },
+  "unequal-debug": {
+    "input": "unequal",
+    "request": "$ORIGIN/providers",
+    "mode": "debug",
+    "source": "441bf884a24039245ed0122aeda0b0815d253e4e3b508d8ab940ae9c5493d1ee",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n  -> using class-indexed DYNAMIC path realization\n",
+      "7a10227f667ddfd340a35a23faf1a99eb3eebc8ce7494042af31fa181d2ce4e3"
+    ],
+    "modeBits": 384
+  },
+  "all29-different-plain": {
+    "input": "all29-different",
+    "request": "$ORIGIN/providers",
+    "mode": "plain",
+    "source": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+    "result": [
+      0,
+      "",
+      "",
+      "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd"
+    ],
+    "modeBits": 384
+  },
+  "all29-different-env": {
+    "input": "all29-different",
+    "request": "$ORIGIN/providers",
+    "mode": "env",
+    "source": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n",
+      "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd"
+    ],
+    "modeBits": 384
+  },
+  "all29-same-plain": {
+    "input": "all29-same",
+    "request": "$ORIGIN/providers",
+    "mode": "plain",
+    "source": "418b37966a89c3368de8e402983a5961b62722db7d3554e6dbd28769adef4222",
+    "result": [
+      0,
+      "",
+      "",
+      "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212"
+    ],
+    "modeBits": 384
+  },
+  "all29-same-env": {
+    "input": "all29-same",
+    "request": "$ORIGIN/providers",
+    "mode": "env",
+    "source": "418b37966a89c3368de8e402983a5961b62722db7d3554e6dbd28769adef4222",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n",
+      "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212"
+    ],
+    "modeBits": 384
+  },
+  "mixed-env": {
+    "input": "mixed",
+    "request": "$ORIGIN/providers",
+    "mode": "env",
+    "source": "5dcdc330bf399f0fe36b8076d4843a9563fbda3544c523c30aa89f42b1926f46",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n  -> using class-indexed DYNAMIC path realization\n",
+      "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212"
+    ],
+    "modeBits": 384
+  },
+  "all15-env": {
+    "input": "all15",
+    "request": "$ORIGIN/providers",
+    "mode": "env",
+    "source": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n",
+      "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212"
+    ],
+    "modeBits": 384
+  },
+  "alias-env": {
+    "input": "alias",
+    "request": "$ORIGIN/providers",
+    "mode": "env",
+    "source": "2258dfa1341cba99214590ca444c954af0522bf71bd3f9f22ed487dfa9629924",
+    "result": [
+      1,
+      "",
+      "  -> processing source.so\npatchelf: initial object data changed\n",
+      "b5f7e7d285029324d9b3acae19cc05099271454ac98bfc059a92b0581625cd51"
+    ],
+    "modeBits": 384
+  },
+  "equal-plain": {
+    "input": "equal",
+    "request": "$ORIGIN/providers",
+    "mode": "plain",
+    "source": "7547bdf7756f38370801a13edbd12109f2b29af8a4627a4d4c8896fa65e6a1be",
+    "result": [
+      0,
+      "",
+      "",
+      "7547bdf7756f38370801a13edbd12109f2b29af8a4627a4d4c8896fa65e6a1be"
+    ],
+    "modeBits": 384
+  },
+  "equal-env": {
+    "input": "equal",
+    "request": "$ORIGIN/providers",
+    "mode": "env",
+    "source": "7547bdf7756f38370801a13edbd12109f2b29af8a4627a4d4c8896fa65e6a1be",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n",
+      "7547bdf7756f38370801a13edbd12109f2b29af8a4627a4d4c8896fa65e6a1be"
+    ],
+    "modeBits": 384
+  },
+  "unequal-env": {
+    "input": "unequal",
+    "request": "$ORIGIN/providers",
+    "mode": "env",
+    "source": "441bf884a24039245ed0122aeda0b0815d253e4e3b508d8ab940ae9c5493d1ee",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n  -> using class-indexed DYNAMIC path realization\n",
+      "7a10227f667ddfd340a35a23faf1a99eb3eebc8ce7494042af31fa181d2ce4e3"
+    ],
+    "modeBits": 384
+  },
+  "mixed-duplicate/plain": {
+    "input": "mixed-duplicate",
+    "request": "$ORIGIN/providers",
+    "mode": "plain",
+    "source": "62cde24b0b6134203cd61883a7e5b9ee61e9592f875ed5224388fb8d496a3c04",
+    "result": [
+      0,
+      "",
+      "",
+      "7547bdf7756f38370801a13edbd12109f2b29af8a4627a4d4c8896fa65e6a1be"
+    ]
+  },
+  "mixed-duplicate/env": {
+    "input": "mixed-duplicate",
+    "request": "$ORIGIN/providers",
+    "mode": "env",
+    "source": "62cde24b0b6134203cd61883a7e5b9ee61e9592f875ed5224388fb8d496a3c04",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n  -> using class-indexed DYNAMIC path realization\n",
+      "7547bdf7756f38370801a13edbd12109f2b29af8a4627a4d4c8896fa65e6a1be"
+    ]
+  },
+  "mixed-duplicate/debug": {
+    "input": "mixed-duplicate",
+    "request": "$ORIGIN/providers",
+    "mode": "debug",
+    "source": "62cde24b0b6134203cd61883a7e5b9ee61e9592f875ed5224388fb8d496a3c04",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n  -> using class-indexed DYNAMIC path realization\n",
+      "7547bdf7756f38370801a13edbd12109f2b29af8a4627a4d4c8896fa65e6a1be"
+    ]
+  },
+  "mixed-different/plain": {
+    "input": "mixed-different",
+    "request": "$ORIGIN/providers",
+    "mode": "plain",
+    "source": "6c992461c5aa54e90b6bc8a669dbd0882289a406352001f512ac8d0cf6276439",
+    "result": [
+      0,
+      "",
+      "",
+      "7a10227f667ddfd340a35a23faf1a99eb3eebc8ce7494042af31fa181d2ce4e3"
+    ]
+  },
+  "mixed-different/env": {
+    "input": "mixed-different",
+    "request": "$ORIGIN/providers",
+    "mode": "env",
+    "source": "6c992461c5aa54e90b6bc8a669dbd0882289a406352001f512ac8d0cf6276439",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n  -> using class-indexed DYNAMIC path realization\n",
+      "7a10227f667ddfd340a35a23faf1a99eb3eebc8ce7494042af31fa181d2ce4e3"
+    ]
+  },
+  "mixed-different/debug": {
+    "input": "mixed-different",
+    "request": "$ORIGIN/providers",
+    "mode": "debug",
+    "source": "6c992461c5aa54e90b6bc8a669dbd0882289a406352001f512ac8d0cf6276439",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n  -> using class-indexed DYNAMIC path realization\n",
+      "7a10227f667ddfd340a35a23faf1a99eb3eebc8ce7494042af31fa181d2ce4e3"
+    ]
+  },
+  "mixed-cache/plain": {
+    "input": "mixed-cache",
+    "request": "$ORIGIN/providers",
+    "mode": "plain",
+    "source": "420043f7600091600c43dd82978151ecbf8f082c0e5c88d8bdf65d772eb0a21c",
+    "result": [
+      0,
+      "",
+      "",
+      "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e"
+    ]
+  },
+  "mixed-cache/env": {
+    "input": "mixed-cache",
+    "request": "$ORIGIN/providers",
+    "mode": "env",
+    "source": "420043f7600091600c43dd82978151ecbf8f082c0e5c88d8bdf65d772eb0a21c",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n",
+      "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e"
+    ]
+  },
+  "mixed-cache/debug": {
+    "input": "mixed-cache",
+    "request": "$ORIGIN/providers",
+    "mode": "debug",
+    "source": "420043f7600091600c43dd82978151ecbf8f082c0e5c88d8bdf65d772eb0a21c",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n",
+      "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e"
+    ]
+  },
+  "all15-cache/plain": {
+    "input": "all15-cache",
+    "request": "$ORIGIN/providers",
+    "mode": "plain",
+    "source": "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e",
+    "result": [
+      0,
+      "",
+      "",
+      "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e"
+    ]
+  },
+  "all15-cache/env": {
+    "input": "all15-cache",
+    "request": "$ORIGIN/providers",
+    "mode": "env",
+    "source": "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n",
+      "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e"
+    ]
+  },
+  "all15-cache/debug": {
+    "input": "all15-cache",
+    "request": "$ORIGIN/providers",
+    "mode": "debug",
+    "source": "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e",
+    "result": [
+      0,
+      "",
+      "  -> processing source.so\n  -> using class-indexed DYNAMIC path realization\n",
+      "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e"
+    ]
+  },
+  "alias/original-spelling": {
+    "input": "alias",
+    "request": "$ORIGIN/old:zzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "mode": "plain",
+    "sentinel": "sentinel",
+    "source": "2258dfa1341cba99214590ca444c954af0522bf71bd3f9f22ed487dfa9629924",
+    "result": [
+      1,
+      "",
+      "patchelf: initial object data changed\n",
+      "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    ]
+  },
+  "tag-high/original-spelling": {
+    "input": "tag-high",
+    "request": "$ORIGIN/old:zzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "mode": "plain",
+    "sentinel": "sentinel",
+    "source": "edd3483538b63f1285bc4936d15527b81258862bc8d868bf183aaf714d06c57f",
+    "result": [
+      0,
+      "",
+      "",
+      "6acca232d696b087388caaf368d5904d2bc6f0b1e51f2bc3a9844ad722195068"
+    ]
+  }
+}
