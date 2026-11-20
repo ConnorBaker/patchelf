@@ -1,0 +1,659 @@
+{
+  "status": "pass",
+  "production_commit": "3b5f6f9a8e90e8e9bf6d3dba2d345f8d0210ab2f",
+  "Cli_commit": "7802da01beb530bf051ab657443f9cd9bc3e1a29",
+  "compiler_records": 84,
+  "source_files_checked": 177,
+  "actual_setup_artifact_comparisons": 7713,
+  "actual_deps_artifact_comparisons": 360,
+  "project_modules": [
+    "Patchelf",
+    "Patchelf.CLI",
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Flags",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.PathSharing",
+    "Patchelf.Elf.Adapter",
+    "Patchelf.Elf.AdapterRoundtrip",
+    "Patchelf.Elf.AuxSections",
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ByteLevel",
+    "Patchelf.Elf.ByteRoundtrip",
+    "Patchelf.Elf.ClassDynamicFlags",
+    "Patchelf.Elf.ClassInterpRepair",
+    "Patchelf.Elf.ClassNeeded",
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.ClassPlacement",
+    "Patchelf.Elf.ClassView",
+    "Patchelf.Elf.Decode",
+    "Patchelf.Elf.DynamicEncode",
+    "Patchelf.Elf.DynamicLemmas",
+    "Patchelf.Elf.DynamicParse",
+    "Patchelf.Elf.DynamicSection",
+    "Patchelf.Elf.ElfFile",
+    "Patchelf.Elf.Encoder",
+    "Patchelf.Elf.FileTrailer",
+    "Patchelf.Elf.GnuHashRebuild",
+    "Patchelf.Elf.GrowEOF",
+    "Patchelf.Elf.GrowEOFDisjointOfBase",
+    "Patchelf.Elf.InterpSection",
+    "Patchelf.Elf.Layout",
+    "Patchelf.Elf.LayoutEngine",
+    "Patchelf.Elf.NeededReplacement",
+    "Patchelf.Elf.ObservableCombinators",
+    "Patchelf.Elf.OpAdapterPreservation",
+    "Patchelf.Elf.OpToElfFactor",
+    "Patchelf.Elf.OpToElfFactorGrow",
+    "Patchelf.Elf.OpToElfFactorGrowDynstr",
+    "Patchelf.Elf.Ops.AddDebugTag",
+    "Patchelf.Elf.Ops.AddNeeded",
+    "Patchelf.Elf.Ops.AddRpathEntry",
+    "Patchelf.Elf.Ops.ClearSymbolVersion",
+    "Patchelf.Elf.Ops.Execstack",
+    "Patchelf.Elf.Ops.Interpreter",
+    "Patchelf.Elf.Ops.NoDefaultLib",
+    "Patchelf.Elf.Ops.OsAbi",
+    "Patchelf.Elf.Ops.RemoveNeeded",
+    "Patchelf.Elf.Ops.RemoveRPath",
+    "Patchelf.Elf.Ops.RenameDynamicSymbols",
+    "Patchelf.Elf.Ops.ReplaceNeeded",
+    "Patchelf.Elf.Ops.ReplacePath",
+    "Patchelf.Elf.Ops.Rpath",
+    "Patchelf.Elf.Ops.Soname",
+    "Patchelf.Elf.ParseHeader",
+    "Patchelf.Elf.Parser",
+    "Patchelf.Elf.PathProgramReads",
+    "Patchelf.Elf.PoolGrowth",
+    "Patchelf.Elf.ProgramReadRole",
+    "Patchelf.Elf.ProgramTablePlacement",
+    "Patchelf.Elf.Reader",
+    "Patchelf.Elf.RelocRemap",
+    "Patchelf.Elf.RelocateSymbols",
+    "Patchelf.Elf.RelocateSymbolsProofs",
+    "Patchelf.Elf.ResolutionCache",
+    "Patchelf.Elf.ResolutionCacheIO",
+    "Patchelf.Elf.SchemaDSL",
+    "Patchelf.Elf.Schemas",
+    "Patchelf.Elf.SectionOps",
+    "Patchelf.Elf.Serialize",
+    "Patchelf.Elf.Splice",
+    "Patchelf.Elf.StackPlacement",
+    "Patchelf.Elf.StringSection",
+    "Patchelf.Elf.SymbolSection",
+    "Patchelf.Elf.Tactic.SpliceSimproc",
+    "Patchelf.Elf.Tactic.SpliceSimprocAttr",
+    "Patchelf.Elf.ValidElfFile",
+    "Patchelf.Elf.Validate",
+    "Patchelf.Elf.Writer",
+    "Patchelf.Log",
+    "Patchelf.Main"
+  ],
+  "Cli_modules": [
+    "Cli.Basic",
+    "Cli.Extensions"
+  ],
+  "recovered_setup_documents": 26,
+  "setup_recovery_scope": "The first logger epoch captured actual command --setup paths and all available olean/ir/server bytes before compilation; setup JSON itself was copied after whole frozen-source fresh build. Exact original available bindings checked. No stale artifact reuse.",
+  "artifact_manifest_sha256": "3a9caac389efebb3bd16e01abe8e44fcf3e673aa5a28e61d083da369a03cefd9",
+  "records": [
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Soname-fbf7vobk/record.json",
+      "sha256": "cf6388adb48bb56401989651a5a695e18278cc0b9732aba9c35d6089ac0a33a1",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Ops/Soname.lean",
+      "module": "Patchelf.Elf.Ops.Soname"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/OpAdapterPreservation-j7w5r915/record.json",
+      "sha256": "d6ccde2e2088458754a3937061c9aa7f454c55a7925cb496c271ea3b08fd79bf",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/OpAdapterPreservation.lean",
+      "module": "Patchelf.Elf.OpAdapterPreservation"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Adapter-kc06hhl8/record.json",
+      "sha256": "ddf72bfa009a08b674f1bca99178f7efd539606222a9cef30bcc2abe059ab845",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Adapter.lean",
+      "module": "Patchelf.Elf.Adapter"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Splice-e1125kg5/record.json",
+      "sha256": "4e3fa70a4c76bc34c1dc104b36746f043886bf8d4511a498c2f0530fffa8a832",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Splice.lean",
+      "module": "Patchelf.Elf.Splice"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Basic-6zch5ox2/record.json",
+      "sha256": "f685d757b1a27cbc0ceb8fea47087a0e1a3f57aef9a76aa19cca9cd736cf6314",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/.lake/packages/Cli/Cli/Basic.lean",
+      "module": "Cli.Basic"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ClearSymbolVersion-_97_n9v_/record.json",
+      "sha256": "1f0b401e0918b5e7ab87259c01c3d87861f0e378b3db0fa83928e0b98513125a",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Ops/ClearSymbolVersion.lean",
+      "module": "Patchelf.Elf.Ops.ClearSymbolVersion"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/RelocateSymbols-9tksaoqq/record.json",
+      "sha256": "8440ea197b3cb14415b45be3c04816744af91ddf62ff57e2e9dc2752f4da856c",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/RelocateSymbols.lean",
+      "module": "Patchelf.Elf.RelocateSymbols"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Rpath-c_yehtpj/record.json",
+      "sha256": "8e59c7a9f0ecaff84ca0e2c057e4cf2b9fcbc39f5038336ca66abf08c7fa6aa2",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Ops/Rpath.lean",
+      "module": "Patchelf.Elf.Ops.Rpath"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/AddNeeded-9k6n6xzh/record.json",
+      "sha256": "794abc6545eb91848c57177cb3b485339482de65307f6b1a3ff3fa5c1858eb9f",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Ops/AddNeeded.lean",
+      "module": "Patchelf.Elf.Ops.AddNeeded"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Interpreter-7jul5wq_/record.json",
+      "sha256": "612067a5ab63a3096affa05239e676da3b242ae8d11945c072423e7a15a3e9a0",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Ops/Interpreter.lean",
+      "module": "Patchelf.Elf.Ops.Interpreter"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Extensions-jwfvlm6k/record.json",
+      "sha256": "350be194bf55089958f567f2254e766c62b4fbe044fbbdc3d6ce3fcecdd07f5b",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/.lake/packages/Cli/Cli/Extensions.lean",
+      "module": "Cli.Extensions"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ResolutionCache-wvfllo7z/record.json",
+      "sha256": "0ea23242e6a1bdf36f38235ae65e2cf12812035ca834b05ab9a7d03f0ce87fde",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/ResolutionCache.lean",
+      "module": "Patchelf.Elf.ResolutionCache"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Parser-pl0sqlv0/record.json",
+      "sha256": "1b1f037b3f955398a14a8282ff318347a75e3e336cf6c2d389a24437288cfe53",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Parser.lean",
+      "module": "Patchelf.Elf.Parser"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/AddRpathEntry-jaun5_qd/record.json",
+      "sha256": "009f0b8972c7ae22399de497cf8f15a1ea78f1bc52e0a6d2e49f46ab805d7774",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Ops/AddRpathEntry.lean",
+      "module": "Patchelf.Elf.Ops.AddRpathEntry"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/GnuHashRebuild-2s4dmau4/record.json",
+      "sha256": "94095e99309ce63143523749d29a83e25c5d894b21b7b3676ba4ea1f3a8af80e",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/GnuHashRebuild.lean",
+      "module": "Patchelf.Elf.GnuHashRebuild"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ResolutionCacheIO-0ragm4xj/record.json",
+      "sha256": "fb7acae646dc2531730e8e01e29d1524f323a1c9b3c18e7b6c770e4b3cedea61",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/ResolutionCacheIO.lean",
+      "module": "Patchelf.Elf.ResolutionCacheIO"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ClassInterpRepair-9ds2uezk/record.json",
+      "sha256": "a78c532a63a14474fb7c5c3ca97d968dc83390d8fe071ea204ffb2c7fe6608f2",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/ClassInterpRepair.lean",
+      "module": "Patchelf.Elf.ClassInterpRepair"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/SectionOps-vrwcl225/record.json",
+      "sha256": "c1751f03261fccba37b51e72138fa7eee35c64ca1cbfc8ad8d911e5853897465",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/SectionOps.lean",
+      "module": "Patchelf.Elf.SectionOps"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/AddDebugTag-itfl0mdo/record.json",
+      "sha256": "ebd25956b40a8c1d8858e3c4d4c7ff85a5ed1ca55d17897d77f805b0828d80f7",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Ops/AddDebugTag.lean",
+      "module": "Patchelf.Elf.Ops.AddDebugTag"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Basic-uz4lun3f/record.json",
+      "sha256": "170a4541bfc4104189b3058b75796e4e3ce96ed28a72a885d98bcdc603fb8b06",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Basic.lean",
+      "module": "Patchelf.Elf.Basic"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ProgramReadRole-vd88i1_x/record.json",
+      "sha256": "39bdee828f0971437a124d4d3882d9cf32f1a67e561021f82ac2cf55ee23490d",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/ProgramReadRole.lean",
+      "module": "Patchelf.Elf.ProgramReadRole"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/PathRows-cr5ou5rs/record.json",
+      "sha256": "9bd0697e80a6c52013b9fc9b7c54004161794ce4ec5d3920fc7139d42282ecba",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/CLI/PathRows.lean",
+      "module": "Patchelf.CLI.PathRows"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Decode-2fnjbnmn/record.json",
+      "sha256": "3c854f1b72f8493f4ba52c2de48ea69c84518e0c4e5faa3d4c784c7f6e132655",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Decode.lean",
+      "module": "Patchelf.Elf.Decode"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/StackPlacement-056q3jgs/record.json",
+      "sha256": "2b4e3982018c458d09a9fdc92ec3d51d9513a7dbdcb7c212a0f35c2ad3dd4469",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/StackPlacement.lean",
+      "module": "Patchelf.Elf.StackPlacement"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/OldSections-zdt_5suc/record.json",
+      "sha256": "19edb89d023bfab73b2af2aa7c29446470edada4615d38f25c8051576a469b99",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/CLI/OldSections.lean",
+      "module": "Patchelf.CLI.OldSections"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/AuxSections-1ueacjgs/record.json",
+      "sha256": "230f9b8084d8ff8012ac75ee6485b2894966c88fe389e01bd5f6d4f8421b25dd",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/AuxSections.lean",
+      "module": "Patchelf.Elf.AuxSections"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ReplaceNeeded-81j92o3m/record.json",
+      "sha256": "2c7c1a1fdcf1214a0d8edf3455b653879eab4c42cb007879001b4c3c057c844a",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Ops/ReplaceNeeded.lean",
+      "module": "Patchelf.Elf.Ops.ReplaceNeeded"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Encoder-19qbxekg/record.json",
+      "sha256": "d61506137446beffcba7c8b41bb2ef11a31ba848686689ba1add72efe3ffd69a",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Encoder.lean",
+      "module": "Patchelf.Elf.Encoder"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Writer-phrzwdep/record.json",
+      "sha256": "caa610784f58d65d527be4388e40019a274fb85bd20589e188e3c47441ed6dd9",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Writer.lean",
+      "module": "Patchelf.Elf.Writer"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ProgramTablePlacement-47pinx5u/record.json",
+      "sha256": "85f2ebe7a8fc32b38f405d27f14655df3b84b908f84a990cecf26bf7a0ab25c2",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/ProgramTablePlacement.lean",
+      "module": "Patchelf.Elf.ProgramTablePlacement"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/NoDefaultLib-pob5t0go/record.json",
+      "sha256": "fbbf4137698972b70abe5a12ab2da2e090e75433350beacceb9b12c411e7f797",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Ops/NoDefaultLib.lean",
+      "module": "Patchelf.Elf.Ops.NoDefaultLib"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/PoolGrowth-b47y56he/record.json",
+      "sha256": "973698f69d286237d833e3514733f01a64444fbe3448743ba202c10f7c124c72",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/PoolGrowth.lean",
+      "module": "Patchelf.Elf.PoolGrowth"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ByteRoundtrip-r5n6gk1v/record.json",
+      "sha256": "b6508a9449da7cdd3897853bceea54140b20fa33e817c7457e2c0d1245f2dd0d",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/ByteRoundtrip.lean",
+      "module": "Patchelf.Elf.ByteRoundtrip"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/OsAbi-2y1_k_ye/record.json",
+      "sha256": "143afc0b928cc5acd9e5d499d2bf06010ceb09bd452f9ce6e524f29df68390a9",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Ops/OsAbi.lean",
+      "module": "Patchelf.Elf.Ops.OsAbi"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/RenameDynamicSymbols-pn5e7mrm/record.json",
+      "sha256": "cf3aedb0ef5140a046268f051eb384b045b61fc0f7ea0253778dcdc9aa040286",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Ops/RenameDynamicSymbols.lean",
+      "module": "Patchelf.Elf.Ops.RenameDynamicSymbols"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/StringSection-1dk4tszz/record.json",
+      "sha256": "dc755d559c7e819637d77ede0039bb68101715ee4ade9c00865013051283245e",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/StringSection.lean",
+      "module": "Patchelf.Elf.StringSection"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ValidElfFile-sy02aqkc/record.json",
+      "sha256": "ec4078c1dd22572a5187e12d7bd4bdb6f4c7efd047ab19a9b2cd6ef28818112c",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/ValidElfFile.lean",
+      "module": "Patchelf.Elf.ValidElfFile"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/DynamicSection-qezsu0rc/record.json",
+      "sha256": "571ac7726cb20df1d25f5fdbf55e318d115aae8d6738033d2ddad07018ad645c",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/DynamicSection.lean",
+      "module": "Patchelf.Elf.DynamicSection"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/SymbolSection-p7_xjrrj/record.json",
+      "sha256": "ef5d4b9b48877feb5c0d7410986215abdc8ca5e5789f7ee50eb1541e371dc8b4",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/SymbolSection.lean",
+      "module": "Patchelf.Elf.SymbolSection"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Log-ub63v13c/record.json",
+      "sha256": "576112c851ae136de9744b92f9796345b4200d3d6a2052250072ef85abce5433",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Log.lean",
+      "module": "Patchelf.Log"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/SchemaDSL-a1jekz4e/record.json",
+      "sha256": "9fac56a9fc7b9aedc2e3c0634f5482c30ea5292f2c60f8e03b8a68c1ee3c1cac",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/SchemaDSL.lean",
+      "module": "Patchelf.Elf.SchemaDSL"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ClassView-0h8ums55/record.json",
+      "sha256": "1abe62fb71acf233768b1b54d42c91bad618e7f11f5b91638b8aa37b463418df",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/ClassView.lean",
+      "module": "Patchelf.Elf.ClassView"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/CLI-2t7td5i4/record.json",
+      "sha256": "2c15bdc7fb943ba595af5e8584d22ab401bfbd27a710cf48ce0a864da6326cb2",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/CLI.lean",
+      "module": "Patchelf.CLI"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/SpliceSimprocAttr-1zag_idj/record.json",
+      "sha256": "41fe21e9a06891e325f9aa91652615410db78d61dfa741ebf7489d2718c9ed92",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Tactic/SpliceSimprocAttr.lean",
+      "module": "Patchelf.Elf.Tactic.SpliceSimprocAttr"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/PathSharing-i5eqzjdl/record.json",
+      "sha256": "046c1d48f4146389327fc140a74c764148343dc96f4198dba69027f5f9254c28",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/CLI/PathSharing.lean",
+      "module": "Patchelf.CLI.PathSharing"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/DynamicLemmas-78oaznbq/record.json",
+      "sha256": "dbeeded1340a9a44e5778d1f95a533420b7bc3d17069dc2c2403f21e618af4f9",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/DynamicLemmas.lean",
+      "module": "Patchelf.Elf.DynamicLemmas"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ClassPlacement-qkbi1i7w/record.json",
+      "sha256": "83b4265fe4b972ba8aab2fed542fe2836b52c44e2cb9f1c578147840a2d250ba",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/ClassPlacement.lean",
+      "module": "Patchelf.Elf.ClassPlacement"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/FileTrailer-yr0m6ung/record.json",
+      "sha256": "cc77a561d3944def3af26ef14cc0262f11664036d0fa3adbbe0de4dba2245638",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/FileTrailer.lean",
+      "module": "Patchelf.Elf.FileTrailer"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/PathProgramReads-5imlxahv/record.json",
+      "sha256": "aceedb3e01a842af8be5258a4272e519a2189a7d2a2e0d28a72badd20805771f",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/PathProgramReads.lean",
+      "module": "Patchelf.Elf.PathProgramReads"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/GrowEOFDisjointOfBase-8qbbgost/record.json",
+      "sha256": "d9981067eb3e94f943903d260b519827d0d16eb90cee97dc0871a790a532e144",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/GrowEOFDisjointOfBase.lean",
+      "module": "Patchelf.Elf.GrowEOFDisjointOfBase"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/OpToElfFactorGrowDynstr-te50i4_8/record.json",
+      "sha256": "7541478fd9efaad2021ff82cae6c5fb741aad4b8778dd1d2f5ff4d3aa72a392c",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/OpToElfFactorGrowDynstr.lean",
+      "module": "Patchelf.Elf.OpToElfFactorGrowDynstr"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/RemoveRPath-xhc62xj7/record.json",
+      "sha256": "6dcd5a2a20171863f74ae6d96148e36f73ed58a69aa1919207e1a643bf6dce12",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Ops/RemoveRPath.lean",
+      "module": "Patchelf.Elf.Ops.RemoveRPath"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/OpToElfFactor-ghv8nk66/record.json",
+      "sha256": "d247f4b60b7a7fc5658a9e1fb847117ff2db098daa562894dd25e33b634b0b88",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/OpToElfFactor.lean",
+      "module": "Patchelf.Elf.OpToElfFactor"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/FlagArgs-lhwbu15j/record.json",
+      "sha256": "b22004da65df9cb2768dfc941f928e86512521d9fb7d7927bd12952aaf564fd7",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/CLI/FlagArgs.lean",
+      "module": "Patchelf.CLI.FlagArgs"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/RelocateSymbolsProofs-ja61k61h/record.json",
+      "sha256": "bfb67fea5959ce77787e7c79d75363433fdbc79db9897ad7a4ee091b439931eb",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/RelocateSymbolsProofs.lean",
+      "module": "Patchelf.Elf.RelocateSymbolsProofs"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Execstack-oopt72xp/record.json",
+      "sha256": "0c4abf56ecb75f194c5d30db52695840c984397c9b279e234afe1808baaddc13",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Ops/Execstack.lean",
+      "module": "Patchelf.Elf.Ops.Execstack"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ClassDynamicFlags-3uk51qv7/record.json",
+      "sha256": "3d0c51bc05cc5144dd22bdd6b9de90031e6b05a5a2f1e04cbe81e5fa085fc568",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/ClassDynamicFlags.lean",
+      "module": "Patchelf.Elf.ClassDynamicFlags"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ReplacePath-wubugz0s/record.json",
+      "sha256": "d30c2126969121c26609b2d65f183f5325857845f595d682eedcafb46c4579fe",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Ops/ReplacePath.lean",
+      "module": "Patchelf.Elf.Ops.ReplacePath"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Patchelf-_eu14h0t/record.json",
+      "sha256": "cfc146ea00c3b364ae0994cdf88ce491129125e79bfc92f4249ff4319a284393",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf.lean",
+      "module": "Patchelf"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Maps-x34rvks8/record.json",
+      "sha256": "a81b85a69781cb610195abdafea1b5090fcc82a0623c819a7386394c0b07a8a4",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/CLI/Maps.lean",
+      "module": "Patchelf.CLI.Maps"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/LayoutEngine-ycfrhp8o/record.json",
+      "sha256": "97d274258c3f8dd3a846d682c8922a1579f44a6e2e0aebd2fc7673799d304833",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/LayoutEngine.lean",
+      "module": "Patchelf.Elf.LayoutEngine"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ParseHeader-1me76mhm/record.json",
+      "sha256": "41862f19e8008656a0f5ee9bf62a2c28616bb4795b73eac1d75fdd4d2791a903",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/ParseHeader.lean",
+      "module": "Patchelf.Elf.ParseHeader"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ByteLevel-rfjuxs9v/record.json",
+      "sha256": "e6099965c5cfb3b90ba9d5981593c46769ca2b7c31326cadb41cd365a7078e4a",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/ByteLevel.lean",
+      "module": "Patchelf.Elf.ByteLevel"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Flags-vvip8dx8/record.json",
+      "sha256": "7cabc0707cd7684b49ea20ebce4ef3d651f7634253b5c70250bd7d0ac5d6fd49",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/CLI/Flags.lean",
+      "module": "Patchelf.CLI.Flags"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/RemoveNeeded-ybsqdyzz/record.json",
+      "sha256": "40f871b471bfe07bf05ffbf106f781db6b3cb8c8d851cbbe2461092316641936",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Ops/RemoveNeeded.lean",
+      "module": "Patchelf.Elf.Ops.RemoveNeeded"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ClassNeeded-q56cah6z/record.json",
+      "sha256": "3ab52dab6cb5cf42464492e8ab630de8946f2e099a0e39a4b45c840c937d71a1",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/ClassNeeded.lean",
+      "module": "Patchelf.Elf.ClassNeeded"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/InterpSection-labls8fl/record.json",
+      "sha256": "8381d62a76ac3180340d6825e2937680344097968d47d0d6887ce01a419d2e2f",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/InterpSection.lean",
+      "module": "Patchelf.Elf.InterpSection"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/NeededReplacement-8r8wfvxj/record.json",
+      "sha256": "0652803221b577b1bec49bfb979ce802907f4fc37a9bf5059c91dbf9225726a4",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/NeededReplacement.lean",
+      "module": "Patchelf.Elf.NeededReplacement"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/DynamicEncode-0llzyg17/record.json",
+      "sha256": "dbdd3248eaef7142ed4959e65222f4c687e497f00c2b7a3e69fb302296c3bb8a",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/DynamicEncode.lean",
+      "module": "Patchelf.Elf.DynamicEncode"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/SpliceSimproc-p97_0_3j/record.json",
+      "sha256": "7faf5b8e12648ef43ebfeb39b1e1d711f2ec46222d21076028b27d61a766d0b7",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Tactic/SpliceSimproc.lean",
+      "module": "Patchelf.Elf.Tactic.SpliceSimproc"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/OpToElfFactorGrow-ru90cezt/record.json",
+      "sha256": "81627237313dfc1d0a2aa600dbe279051afae725cb34d7dbc7c2b818d18123fd",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/OpToElfFactorGrow.lean",
+      "module": "Patchelf.Elf.OpToElfFactorGrow"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ClassPathSlot-xd1eqgqr/record.json",
+      "sha256": "0444e2e91bd27a7ed187e07295052ac32f31d7afc07d2f3e3b1d5de5ee59c2c3",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/ClassPathSlot.lean",
+      "module": "Patchelf.Elf.ClassPathSlot"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/RelocRemap-2g_bj0gx/record.json",
+      "sha256": "03d69931a382c4925112d3e772cd491a4404cb821ec192a1dc00b0291b14c720",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/RelocRemap.lean",
+      "module": "Patchelf.Elf.RelocRemap"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Main-q9_wufqj/record.json",
+      "sha256": "6dfe466c7318aa61c84c967ff3875dd749bffe8535a68cb6fef802262b83e52d",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Main.lean",
+      "module": "Patchelf.Main"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/GrowEOF-hki8dzdp/record.json",
+      "sha256": "c68c1deb93405105b574f942bc82318a48608dcf9b844f92cd6a6ca5fe3bae0e",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/GrowEOF.lean",
+      "module": "Patchelf.Elf.GrowEOF"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/AdapterRoundtrip-2t8dtaij/record.json",
+      "sha256": "4071e6a1b7421442c356581475e2cc8f8ff510a42127d1681aa49fdbc5ca94b5",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/AdapterRoundtrip.lean",
+      "module": "Patchelf.Elf.AdapterRoundtrip"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ElfFile-px63css4/record.json",
+      "sha256": "5817cfcad1c6051c9a7b0c963295dbbc9831fa0a21fe02897291311f33829e26",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/ElfFile.lean",
+      "module": "Patchelf.Elf.ElfFile"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Validate-tf3ygtub/record.json",
+      "sha256": "6ec6400bc406af4435b14001d27d9e33b51301012d7a6d9b772be830b5865a52",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Validate.lean",
+      "module": "Patchelf.Elf.Validate"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/ObservableCombinators-du8urp73/record.json",
+      "sha256": "bbeef15ac2ec3d5ba19a9af3928941c678797dd3d92086b76456f44af1c29dce",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/ObservableCombinators.lean",
+      "module": "Patchelf.Elf.ObservableCombinators"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Reader-zsmc7ywi/record.json",
+      "sha256": "8c28eaaaa9372668718283c9bcd848bf2af9a13bebd2c93ebe53a52d9de565ff",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Reader.lean",
+      "module": "Patchelf.Elf.Reader"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Schemas-znjje92y/record.json",
+      "sha256": "100932b6305f7b8358479c0d2f1b36721ebca1adf62435e955ddd82d5adcc20f",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Schemas.lean",
+      "module": "Patchelf.Elf.Schemas"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Serialize-owr4xyfj/record.json",
+      "sha256": "232acb43f8a15a981832c7edad428f2b5075631414066eea81a6309a466ec606",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Serialize.lean",
+      "module": "Patchelf.Elf.Serialize"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/DynamicParse-1q_aq3e6/record.json",
+      "sha256": "270bfedb288b1eb462715fae21eec09796028570ba6f28009b5b42cf9758c34e",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/DynamicParse.lean",
+      "module": "Patchelf.Elf.DynamicParse"
+    },
+    {
+      "record": "/tmp/patchelf-production-parent-independent-uqwbe2k_/records/Layout-802uchta/record.json",
+      "sha256": "fcc3d1daa8ff45eb426ed1530b2b4892f150f97f12083abce4cf4b1a49981c6e",
+      "source": "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/Patchelf/Elf/Layout.lean",
+      "module": "Patchelf.Elf.Layout"
+    }
+  ],
+  "inherited_heartbeat_overrides": [
+    {
+      "file": "lean/Patchelf/Elf/ByteRoundtrip.lean",
+      "lines": [
+        [
+          237,
+          "set_option maxHeartbeats 4000000 in"
+        ],
+        [
+          293,
+          "set_option maxHeartbeats 4000000 in"
+        ],
+        [
+          354,
+          "set_option maxHeartbeats 800000 in"
+        ],
+        [
+          407,
+          "set_option maxHeartbeats 800000 in"
+        ],
+        [
+          638,
+          "set_option maxHeartbeats 800000 in"
+        ],
+        [
+          826,
+          "set_option maxHeartbeats 800000 in"
+        ],
+        [
+          1705,
+          "set_option maxHeartbeats 1600000 in"
+        ]
+      ]
+    },
+    {
+      "file": "lean/Patchelf/Elf/SchemaDSL.lean",
+      "lines": [
+        [
+          1131,
+          "        set_option maxHeartbeats 8000000 in"
+        ]
+      ]
+    },
+    {
+      "file": "lean/Patchelf/Elf/Schemas.lean",
+      "lines": [
+        [
+          463,
+          "set_option maxHeartbeats 8000000 in"
+        ]
+      ]
+    }
+  ]
+}

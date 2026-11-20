@@ -1,0 +1,300 @@
+{
+  "status": "independently verified",
+  "production_commit": "3b5f6f9a8e90e8e9bf6d3dba2d345f8d0210ab2f",
+  "research_commit": "c4ea4e6",
+  "toolchain": "Lean4.29.1 pinned binaries in production/source-manifest.json",
+  "parent": "All production/Cli compilation fresh from bare source; zero initial project/Cli artifacts.",
+  "research": "All57 selected research/diagnostic sources fresh; three independent audit modules.",
+  "owned_standard_axioms": 1868,
+  "all_own_audits": {
+    "IndependentAudit": {
+      "owned": 1854,
+      "log": "/tmp/patchelf-production-research-independent-5hz3tpds/records/IndependentAudit-27f2_28s/stdout.log",
+      "sha256": "2eb3a3a7d94e5eda6f33467c09e37fa79a373063c010f5837f2df021dcb5c73f"
+    },
+    "IndependentRetainedWitnessAudit": {
+      "owned": 9,
+      "log": "/tmp/patchelf-production-research-independent-5hz3tpds/records/IndependentRetainedWitnessAudit-78bp3yg1/stdout.log",
+      "sha256": "09d51223f734c7290d355f6310aaa35a282770816c245ed1703bbc12b4982b27"
+    },
+    "IndependentOwnerDiagnosticAudit": {
+      "owned": 5,
+      "log": "/tmp/patchelf-production-research-independent-5hz3tpds/records/IndependentOwnerDiagnosticAudit-9iy1dyqy/stdout.log",
+      "sha256": "e8209c5b583154ace5029b20cb20e717637efa208c71291cc82204b87d73bdff"
+    }
+  },
+  "binding_audit": {
+    "status": "pass",
+    "parent_audit_sha256": "4f7a7402b9d3e3b330300cd512217262d61bfa725f395f5ac33ba7f3dd9dfe24",
+    "compiled_research_modules": 60,
+    "actual_import_artifact_comparisons": 226,
+    "recorded_available_project_artifact_comparisons": 37050,
+    "final_git_source_checks": 57,
+    "built_manifest_sha256": "e9a07e713f80988b37d239a5813cfb6ce6d8365a112ec97a56a2b0f4aad9fa68",
+    "source_selection_sha256": "e9f8acce319f8e7c06702bc1a7ce34a6294166d6d83122f8f97e48130c03be37"
+  },
+  "cost_by_module": {
+    "OriginalFields": {
+      "physical": 8,
+      "nonblank": 7
+    },
+    "Ordered": {
+      "physical": 284,
+      "nonblank": 259
+    },
+    "Insertion": {
+      "physical": 247,
+      "nonblank": 234
+    },
+    "PoolRead": {
+      "physical": 442,
+      "nonblank": 416
+    },
+    "Owners": {
+      "physical": 42,
+      "nonblank": 39
+    },
+    "SourceStage": {
+      "physical": 124,
+      "nonblank": 111
+    },
+    "Singleton": {
+      "physical": 37,
+      "nonblank": 36
+    },
+    "Room": {
+      "physical": 62,
+      "nonblank": 54
+    },
+    "Operational": {
+      "physical": 263,
+      "nonblank": 247
+    },
+    "RetainedSegments": {
+      "physical": 138,
+      "nonblank": 126
+    },
+    "StagedView": {
+      "physical": 174,
+      "nonblank": 159
+    },
+    "StagedTables": {
+      "physical": 82,
+      "nonblank": 73
+    },
+    "RetainedSegmentCheck": {
+      "physical": 44,
+      "nonblank": 43
+    },
+    "OrdinaryInput": {
+      "physical": 25,
+      "nonblank": 24
+    },
+    "StagedBindings": {
+      "physical": 144,
+      "nonblank": 135
+    },
+    "ProgramPlan": {
+      "physical": 144,
+      "nonblank": 131
+    },
+    "DynamicRows": {
+      "physical": 242,
+      "nonblank": 223
+    },
+    "Assembly": {
+      "physical": 222,
+      "nonblank": 211
+    },
+    "OwnersWitness": {
+      "physical": 24,
+      "nonblank": 18
+    },
+    "SectionBounds": {
+      "physical": 33,
+      "nonblank": 31
+    },
+    "StagedQualification": {
+      "physical": 45,
+      "nonblank": 41
+    },
+    "MaterialAdmission": {
+      "physical": 90,
+      "nonblank": 78
+    },
+    "FiniteValidation": {
+      "physical": 78,
+      "nonblank": 71
+    },
+    "ZeroGeometry": {
+      "physical": 109,
+      "nonblank": 99
+    },
+    "Intervals": {
+      "physical": 122,
+      "nonblank": 108
+    },
+    "Publication": {
+      "physical": 46,
+      "nonblank": 41
+    },
+    "TypedPayload": {
+      "physical": 186,
+      "nonblank": 172
+    },
+    "TypedDynamic": {
+      "physical": 165,
+      "nonblank": 152
+    },
+    "SourceEntries": {
+      "physical": 41,
+      "nonblank": 39
+    },
+    "Compact": {
+      "physical": 171,
+      "nonblank": 159
+    },
+    "Bound": {
+      "physical": 167,
+      "nonblank": 155
+    },
+    "NativeWord": {
+      "physical": 33,
+      "nonblank": 30
+    },
+    "NativeWord64": {
+      "physical": 21,
+      "nonblank": 20
+    },
+    "Reparse": {
+      "physical": 92,
+      "nonblank": 83
+    },
+    "TypedTables": {
+      "physical": 198,
+      "nonblank": 178
+    },
+    "DecodedFrame": {
+      "physical": 61,
+      "nonblank": 56
+    },
+    "RowPayload": {
+      "physical": 190,
+      "nonblank": 176
+    },
+    "TypedPublication": {
+      "physical": 66,
+      "nonblank": 61
+    },
+    "TypedPlacement": {
+      "physical": 44,
+      "nonblank": 40
+    },
+    "StageAcceptance": {
+      "physical": 106,
+      "nonblank": 100
+    },
+    "TableAdmission": {
+      "physical": 44,
+      "nonblank": 41
+    },
+    "TypedWitness": {
+      "physical": 135,
+      "nonblank": 122
+    },
+    "DynamicInput": {
+      "physical": 19,
+      "nonblank": 17
+    },
+    "DynamicWitness": {
+      "physical": 30,
+      "nonblank": 26
+    },
+    "JointOrdinarySource": {
+      "physical": 46,
+      "nonblank": 40
+    },
+    "FinalClass": {
+      "physical": 136,
+      "nonblank": 126
+    },
+    "TypedDynamicStage": {
+      "physical": 189,
+      "nonblank": 180
+    },
+    "Spare": {
+      "physical": 30,
+      "nonblank": 28
+    },
+    "TypedSuccess": {
+      "physical": 53,
+      "nonblank": 47
+    },
+    "Output": {
+      "physical": 58,
+      "nonblank": 50
+    },
+    "InsertionOutput": {
+      "physical": 34,
+      "nonblank": 29
+    },
+    "LiteralOutput": {
+      "physical": 93,
+      "nonblank": 85
+    },
+    "PerRunOutput": {
+      "physical": 79,
+      "nonblank": 74
+    },
+    "NativePublic": {
+      "physical": 56,
+      "nonblank": 52
+    },
+    "IndependentAudit": {
+      "physical": 74,
+      "nonblank": 74
+    },
+    "RetainedAtResult": {
+      "physical": 46,
+      "nonblank": 44
+    },
+    "OwnersMain": {
+      "physical": 22,
+      "nonblank": 21
+    },
+    "CertifiedWitness": {
+      "physical": 34,
+      "nonblank": 28
+    },
+    "IndependentRetainedWitnessAudit": {
+      "physical": 22,
+      "nonblank": 22
+    },
+    "IndependentOwnerDiagnosticAudit": {
+      "physical": 21,
+      "nonblank": 21
+    }
+  },
+  "controls": {
+    "normal_production_cli": 4,
+    "published_certified_replay": 3,
+    "source_owner_scanner": 8
+  },
+  "scope": [
+    "Actual existing original class writer; zero-advance, absent-path, nonempty RUNPATH family.",
+    "Source-only literal Admission returns actual proof; same setClassPath emits value; both section/runtime DYNAMIC string views and validateBytes derived.",
+    "RetainedAtResult covers selected foreign segment rows and bytes.",
+    "Per-execution reached input supplies bytes; actual CLI equals literal filesystem publication action, preserving possible IO failures."
+  ],
+  "limitations": [
+    "Not old whole CheckedGapInsertion.Effect, complete GNU/Need/Def/loader equivalence or arbitrary ELF support.",
+    "Conservative FreeOwners excludes source symbol references to moved dynstr; numeric source compatibility and zero gap are sufficient realization policies.",
+    "FS action may fail and is not atomic; edited files were not natively executed by this reviewer.",
+    "Inherited production sources contain explicit local heartbeat overrides; research sources have none.",
+    "First parent logger epoch recovered setup JSON post-build; contemporaneous before-import hashes were retained and independently checked."
+  ],
+  "incidents": [
+    "Pre-final owner Operational.olean reportedly lacked Gates.pathTag. No owner research artifacts used; final6dcc source freshly compiled.",
+    "Failed mixed-main audit imported OwnersMain with production Patchelf.Main. Preserved; separate legal audit groups pass."
+  ]
+}

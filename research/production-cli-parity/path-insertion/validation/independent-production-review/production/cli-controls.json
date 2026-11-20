@@ -1,0 +1,83 @@
+{
+  "status": "pass",
+  "binary_sha256": "e151fcde5403a2356209884c4f212bf0e0ef0aba7ca01c0e2a3610e866344dd1",
+  "scope": "Normal production CLI only; no edited ELF execution; no filesystem atomicity claim.",
+  "cases": [
+    {
+      "input": "/usr/bin/true",
+      "source_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "request": "$ORIGIN/lib",
+      "args": [
+        "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/.lake/build/bin/patchelf",
+        "--set-rpath",
+        "$ORIGIN/lib",
+        "--output",
+        "/tmp/patchelf-production-parent-independent-uqwbe2k_/cli-controls/true.elf",
+        "/usr/bin/true"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_exists": true,
+      "output_sha256": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178",
+      "source_unchanged": true
+    },
+    {
+      "input": "/usr/bin/true",
+      "source_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "request": "$ORIGIN/lib",
+      "args": [
+        "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/.lake/build/bin/patchelf",
+        "--set-rpath",
+        "$ORIGIN/lib",
+        "--output",
+        "/tmp/patchelf-production-parent-independent-uqwbe2k_/cli-controls/missing-parent/true",
+        "/usr/bin/true"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: no such file or directory (error code: 2)\n  file: /tmp/patchelf-production-parent-independent-uqwbe2k_/cli-controls/missing-parent/true\n",
+      "output_exists": false,
+      "output_sha256": null,
+      "source_unchanged": true
+    },
+    {
+      "input": "/usr/bin/apt",
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request": "$ORIGIN/lib",
+      "args": [
+        "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/.lake/build/bin/patchelf",
+        "--set-rpath",
+        "$ORIGIN/lib",
+        "--output",
+        "/tmp/patchelf-production-parent-independent-uqwbe2k_/cli-controls/apt.elf",
+        "/usr/bin/apt"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "output_exists": true,
+      "output_sha256": "72b3b8da052e5b595f34a478d185f534caa3d2d4e222f129d6d63857fb8bcadb",
+      "source_unchanged": true
+    },
+    {
+      "input": "/usr/bin/apt",
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request": "$ORIGIN/lib",
+      "args": [
+        "/tmp/patchelf-production-parent-independent-uqwbe2k_/source/lean/.lake/build/bin/patchelf",
+        "--set-rpath",
+        "$ORIGIN/lib",
+        "--output",
+        "/tmp/patchelf-production-parent-independent-uqwbe2k_/cli-controls/missing-parent/apt",
+        "/usr/bin/apt"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: no such file or directory (error code: 2)\n  file: /tmp/patchelf-production-parent-independent-uqwbe2k_/cli-controls/missing-parent/apt\n",
+      "output_exists": false,
+      "output_sha256": null,
+      "source_unchanged": true
+    }
+  ]
+}

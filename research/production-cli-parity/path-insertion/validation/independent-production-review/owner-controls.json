@@ -1,0 +1,150 @@
+{
+  "status": "pass",
+  "scope": "Actual source owner-scanner/profile discriminator; no whole-public applicability or ELF/loader-validity claim for mutated symbol0.",
+  "cases": [
+    {
+      "fixture": "/usr/bin/true",
+      "source_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "mutant": false,
+      "mode": "admit",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.29.1-linux_aarch64/bin/lean",
+        "-DwarningAsError=true",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-production-research-independent-5hz3tpds/sources/OwnersMain.lean",
+        "admit",
+        "/usr/bin/true"
+      ],
+      "exit": 0,
+      "stdout": "ds=6 staged size=67793 unchanged\n",
+      "stderr": ""
+    },
+    {
+      "fixture": "/usr/bin/true",
+      "source_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "mutant": false,
+      "mode": "transport",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.29.1-linux_aarch64/bin/lean",
+        "-DwarningAsError=true",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-production-research-independent-5hz3tpds/sources/OwnersMain.lean",
+        "transport",
+        "/usr/bin/true"
+      ],
+      "exit": 0,
+      "stdout": "ds=6 changed bytes=[]\n",
+      "stderr": ""
+    },
+    {
+      "fixture": "/tmp/patchelf-production-source-adversarial-4pmdfcy8/true-owned-pool.elf",
+      "source_sha256": "0d8cce2abab9a3e93257d5ba0d1edb2eb13001034ece6bb74760a7597ca75192",
+      "mutant": true,
+      "mode": "admit",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.29.1-linux_aarch64/bin/lean",
+        "-DwarningAsError=true",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-production-research-independent-5hz3tpds/sources/OwnersMain.lean",
+        "admit",
+        "/tmp/patchelf-production-source-adversarial-4pmdfcy8/true-owned-pool.elf"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: source symbol table is partial or refers to moved pool\n"
+    },
+    {
+      "fixture": "/tmp/patchelf-production-source-adversarial-4pmdfcy8/true-owned-pool.elf",
+      "source_sha256": "0d8cce2abab9a3e93257d5ba0d1edb2eb13001034ece6bb74760a7597ca75192",
+      "mutant": true,
+      "mode": "transport",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.29.1-linux_aarch64/bin/lean",
+        "-DwarningAsError=true",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-production-research-independent-5hz3tpds/sources/OwnersMain.lean",
+        "transport",
+        "/tmp/patchelf-production-source-adversarial-4pmdfcy8/true-owned-pool.elf"
+      ],
+      "exit": 0,
+      "stdout": "ds=6 changed bytes=[705]\n",
+      "stderr": ""
+    },
+    {
+      "fixture": "/usr/bin/apt",
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "mutant": false,
+      "mode": "admit",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.29.1-linux_aarch64/bin/lean",
+        "-DwarningAsError=true",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-production-research-independent-5hz3tpds/sources/OwnersMain.lean",
+        "admit",
+        "/usr/bin/apt"
+      ],
+      "exit": 0,
+      "stdout": "ds=6 staged size=67753 unchanged\n",
+      "stderr": ""
+    },
+    {
+      "fixture": "/usr/bin/apt",
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "mutant": false,
+      "mode": "transport",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.29.1-linux_aarch64/bin/lean",
+        "-DwarningAsError=true",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-production-research-independent-5hz3tpds/sources/OwnersMain.lean",
+        "transport",
+        "/usr/bin/apt"
+      ],
+      "exit": 0,
+      "stdout": "ds=6 changed bytes=[]\n",
+      "stderr": ""
+    },
+    {
+      "fixture": "/tmp/patchelf-production-source-adversarial-4pmdfcy8/apt-owned-pool.elf",
+      "source_sha256": "494a0f3d81082f61bee2e0587242f8346409e0b127549a9e0544812c3caf64f4",
+      "mutant": true,
+      "mode": "admit",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.29.1-linux_aarch64/bin/lean",
+        "-DwarningAsError=true",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-production-research-independent-5hz3tpds/sources/OwnersMain.lean",
+        "admit",
+        "/tmp/patchelf-production-source-adversarial-4pmdfcy8/apt-owned-pool.elf"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: source symbol table is partial or refers to moved pool\n"
+    },
+    {
+      "fixture": "/tmp/patchelf-production-source-adversarial-4pmdfcy8/apt-owned-pool.elf",
+      "source_sha256": "494a0f3d81082f61bee2e0587242f8346409e0b127549a9e0544812c3caf64f4",
+      "mutant": true,
+      "mode": "transport",
+      "command": [
+        "/tmp/patchelf-lean-toolchains/lean-4.29.1-linux_aarch64/bin/lean",
+        "-DwarningAsError=true",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-production-research-independent-5hz3tpds/sources/OwnersMain.lean",
+        "transport",
+        "/tmp/patchelf-production-source-adversarial-4pmdfcy8/apt-owned-pool.elf"
+      ],
+      "exit": 0,
+      "stdout": "ds=6 changed bytes=[705]\n",
+      "stderr": ""
+    }
+  ]
+}
