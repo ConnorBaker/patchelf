@@ -1,0 +1,96 @@
+{
+  "old": "994dbd18289414d727358fc4f0a424856b73848888d55f6941d02ffa358ea7c0",
+  "new": "271bb4c604b8a56657854eaf95a55240ff824a89463b437f6b7fef9b1df40071",
+  "cases": {
+    "also-suffix": {
+      "source": "37ee5b470ee375f3f569fa9bac50a9a5de7fb86ac5afd6f7be6eca37dea39f24",
+      "guest_before": 46,
+      "old": {
+        "exit": 1,
+        "digest": "bfc4668bda0fa79af37afecbd00615118d71004f462fd761e0ee581c279785c0",
+        "diagnostic": "patchelf: MIPS mapped removal or debugger operand differs"
+      },
+      "new": {
+        "exit": 0,
+        "digest": "fa6cb4d2ba26e14c41bba883ba2b29c4102e001b8e75003d5eed47154de7a144",
+        "diagnostic": "",
+        "guest_after": 46
+      }
+    },
+    "required": {
+      "source": "f446e33d804171761ff087788c5df5a61d58ec4d10b0359f65c487b1a5d68daf",
+      "guest_before": 46,
+      "old": {
+        "exit": 1,
+        "digest": "bfc4668bda0fa79af37afecbd00615118d71004f462fd761e0ee581c279785c0",
+        "diagnostic": "patchelf: MIPS mapped removal or debugger operand differs"
+      },
+      "new": {
+        "exit": 0,
+        "digest": "d7aa0f0dff75da8b378d6191299def2ab91f8bd10ce0b27b39fe37eb09e88081",
+        "diagnostic": "",
+        "guest_after": 127
+      }
+    },
+    "foo.so": {
+      "source": "a4811948df728b3c817cc13b6bf3968eb0dae6a6b9e62f812d873ba768c4e653",
+      "guest_before": 46,
+      "old": {
+        "exit": 0,
+        "digest": "4faddc1dc13fff4fdbb32f5157277914204e4b3ef03b829469dce9c33c7956ac",
+        "diagnostic": "",
+        "guest_after": 46
+      },
+      "new": {
+        "exit": 0,
+        "digest": "4faddc1dc13fff4fdbb32f5157277914204e4b3ef03b829469dce9c33c7956ac",
+        "diagnostic": "",
+        "guest_after": 46
+      }
+    },
+    "absent.so": {
+      "source": "a4811948df728b3c817cc13b6bf3968eb0dae6a6b9e62f812d873ba768c4e653",
+      "guest_before": 46,
+      "old": {
+        "exit": 0,
+        "digest": "a4811948df728b3c817cc13b6bf3968eb0dae6a6b9e62f812d873ba768c4e653",
+        "diagnostic": "",
+        "guest_after": 46
+      },
+      "new": {
+        "exit": 0,
+        "digest": "a4811948df728b3c817cc13b6bf3968eb0dae6a6b9e62f812d873ba768c4e653",
+        "diagnostic": "",
+        "guest_after": 46
+      }
+    },
+    "libfoo.so": {
+      "source": "a4811948df728b3c817cc13b6bf3968eb0dae6a6b9e62f812d873ba768c4e653",
+      "guest_before": 46,
+      "old": {
+        "exit": 1,
+        "digest": "bfc4668bda0fa79af37afecbd00615118d71004f462fd761e0ee581c279785c0",
+        "diagnostic": "patchelf: MIPS mapped removal or debugger operand differs"
+      },
+      "new": {
+        "exit": 1,
+        "digest": "bfc4668bda0fa79af37afecbd00615118d71004f462fd761e0ee581c279785c0",
+        "diagnostic": "patchelf: dynamic compaction conflicts with an elected source read"
+      }
+    },
+    "altfoo.so": {
+      "source": "a4811948df728b3c817cc13b6bf3968eb0dae6a6b9e62f812d873ba768c4e653",
+      "guest_before": 46,
+      "old": {
+        "exit": 1,
+        "digest": "bfc4668bda0fa79af37afecbd00615118d71004f462fd761e0ee581c279785c0",
+        "diagnostic": "patchelf: MIPS mapped removal or debugger operand differs"
+      },
+      "new": {
+        "exit": 1,
+        "digest": "bfc4668bda0fa79af37afecbd00615118d71004f462fd761e0ee581c279785c0",
+        "diagnostic": "patchelf: dynamic compaction conflicts with an elected source read"
+      }
+    }
+  }
+}
