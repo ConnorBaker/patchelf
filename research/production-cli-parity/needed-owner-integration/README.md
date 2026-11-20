@@ -1,5 +1,11 @@
 # Production NEEDED integration comparisons
 
+## Shared native and class name admission on dab383e
+
+The executable from `dab383e81ba68c9562885866b0170854a7502c02`, SHA-256 `b2ff13100a0c570045a3a5583e597fb4e516fb618bbc67bfba51c3bfe7361fbf`, preserves all local and upstream verdicts of f4028b3 (78/0/1 local, 64/1/9 upstream). Both malformed section-name inputs refuse before publication or output across nine command routes apiece. The 18-case, 36-geometry, 48 section-query and eight malformed compound checks are bound to this executable. Its own x86 guest geometry results retain two passing and two failing assertions. [Full native comparisons](shared-name-dab383e.json.gz).
+
+The separate retained-note measurement still fails on this source. Editing the searched path changes provider resolution to 88 as requested, but a separately elected mapped note with payload `41424344` disappears. Adding the dependency replacement in the same command does not establish retention either. This named-table feature and the existing note behavior were measured on the same executable before joining cache changes. [Original source, two ELF readings, and native results](shared-name-dab383e.json.gz).
+
 ## Source section-name bounds on f4028b3
 
 Source `f4028b3d676f5a699569895644cbc8f5caa7bd6b`, binary SHA-256 `c2d10cd0fa90f71f0b4341571fc9fd10d5b7834f6b216ea43fcb7e4640a03d63`, retains all 78 local passes and the one skip, and all 64 passes, one failure and nine skips across upstream’s 74 distinct scripts. Within the failing script all 18 exit statuses now agree with C. Six cases meet the exact upstream expectation, including both formerly copied malformed inputs. Eleven refusals differ in their diagnostic text. One successful edit lacks C’s warning. These are results for the checked commands. The native fallback and legacy entry points receive separate review. [Detailed source-bound receipt](section-name-domain-f4028b3.json.gz).
