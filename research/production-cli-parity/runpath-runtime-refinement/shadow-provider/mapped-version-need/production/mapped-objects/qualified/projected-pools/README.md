@@ -33,3 +33,5 @@ To replay, run `python3 replay.py --help`. Use the enclosing packet's fresh
 the built production Cli dependency directory, the four fixtures and a
 fresh output path. The replay source-rebinds the affected reader and
 publication modules before running the single-key qualifier.
+
+The [single-key ordinary operation](one-key/README.md) now derives success of the actual priority choice and independently reopens the returned object values on the four retained-word sources.

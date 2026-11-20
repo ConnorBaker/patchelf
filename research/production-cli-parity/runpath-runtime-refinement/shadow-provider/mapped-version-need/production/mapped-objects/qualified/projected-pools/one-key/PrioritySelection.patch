@@ -1,0 +1,14 @@
+--- PrioritySelection.lean
++++ PrioritySelection.lean
+@@ -6 +6 @@
+-private theorem getBind {x : Except String α} {k : α → Except String β}
++theorem getBind {x : Except String α} {k : α → Except String β}
+@@ -14 +14 @@
+-private theorem joint_result (h : replaceStoredOccurrences src pairs before obs = .ok out) :
++theorem joint_result (h : replaceStoredOccurrences src pairs before obs = .ok out) :
+@@ -39 +39 @@
+-private theorem okBind {α β : Type} (a : α) (k : α → Except String β) : (Except.ok a >>= k) = k a := rfl
++theorem okBind {α β : Type} (a : α) (k : α → Except String β) : (Except.ok a >>= k) = k a := rfl
+@@ -46 +46 @@
+-private theorem nominal_result (original : interpret src = .ok obs) (h : nominal src pairs before = .ok out) :
++theorem nominal_result (original : interpret src = .ok obs) (h : nominal src pairs before = .ok out) :
