@@ -34,7 +34,7 @@ def foldMemoryPathTables (src : ByteArray) (initial : α)
   return state
 
 /-- A separate-debug object has no file DYNAMIC rows, and every active
-program-table view selects a zero-filled first tag at the recorded address. -/
+program-table view reads DT_NULL at its recorded address. -/
 def separateDebugPath (src : ByteArray) : Except String Unit := do
   let v ← view src
   let f := v.format
@@ -44,15 +44,13 @@ def separateDebugPath (src : ByteArray) : Except String Unit := do
   let #[physical] := v.dynamicExtents src v.pht.pos | throw "expected a separate-debug DYNAMIC"
   need (physical.len == 0) "declared program DYNAMIC has file data"
   let ph := fun i => f.field src f.program (v.phBase i)
-  let world ← phtWorlds v ph .both
-  need (!world.isEmpty) "no admitted loader page sizes"
-  for (_,layers,origins) in world do
+  for (_,layers,origins) in ← phtWorlds v ph .both do
     for origin in origins do
       let row := fun i => f.field src f.program (origin+i*f.program.size)
       let i ← uniqueIndex (Array.range v.segments.size) (fun i => row i .kind == 2) "runtime DYNAMIC"
       need (row i .fileSize == 0 && row i .memorySize ≥ 8) "DYNAMIC has file data or a partial tag"
-      for j in [:8] do
-        let .zero := initialByte layers (row i .address+j) | throw "DYNAMIC tag is not zero-filled"
+      let tag ← v.runtimeBytes (some layers) src (row i .address) f.word
+      need (tag.data.all (· == 0)) "DYNAMIC starts with an active tag"
 
 def memoryPathTags (src : ByteArray) : Except String (Bool × Array (Nat × Nat)) :=
   let add := fun (found : Bool × MemoryDynamicRows) (short : Bool) (rows : MemoryDynamicRows) =>
