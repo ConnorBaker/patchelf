@@ -1,0 +1,490 @@
+{
+  "baseline": "f8fa943310f877a8752c96dbe7a520b27d9ce32e",
+  "candidate": "70db4de81f1ef672719a91f114f2e53281012eb6",
+  "collector": "b533901c97f824c4c08ef8189c777c2e3004b50b",
+  "graphs": {
+    "b533": {
+      "roots": {
+        "SharedEffects": [
+          182,
+          36678,
+          33046
+        ],
+        "EffectsAgreement": [
+          216,
+          38886,
+          35070
+        ],
+        "SharedCase": [
+          183,
+          36687,
+          33055
+        ]
+      },
+      "reverse": [
+        "CacheIndexedObjects",
+        "CacheObjectAcquire",
+        "CacheObjectFinish",
+        "CacheObjectMemory",
+        "CacheObjectRoles",
+        "CacheObjectTables",
+        "CacheObjectWorlds",
+        "CountedProof",
+        "EffectsAgreement",
+        "FitJoin",
+        "FitRows",
+        "FitSelectors",
+        "ForcedArgs",
+        "ForcedRun",
+        "FreshPool",
+        "ImportJoin",
+        "LinkedAcquisition",
+        "LinkedSlot",
+        "ModeChecked",
+        "ModeOutcome",
+        "ObjectJoin",
+        "ObjectResource",
+        "ObjectSupport",
+        "OldQualify",
+        "OldSource",
+        "OriginalEffects",
+        "ParentFold",
+        "ParentTransport",
+        "Patchelf.CLI",
+        "Patchelf.CLI.FlagArgs",
+        "Patchelf.CLI.Flags",
+        "Patchelf.CLI.Maps",
+        "Patchelf.CLI.OldSections",
+        "Patchelf.CLI.PathOccurrences",
+        "Patchelf.CLI.PathRows",
+        "Patchelf.CLI.PathSharing",
+        "Patchelf.CLI.RenameNames",
+        "Patchelf.Elf.ClassPathSlot",
+        "Patchelf.Elf.MappedPathSet",
+        "Patchelf.Elf.NeededReplacement",
+        "Patchelf.Elf.NeededSpelling",
+        "Patchelf.Elf.Ops.ReplacePath",
+        "Patchelf.Elf.PathProgramReads",
+        "Patchelf.Elf.PathVersionPlacement",
+        "PoolRecords",
+        "Reached",
+        "ReadSource",
+        "RewriteRange",
+        "RoleOutcome",
+        "RolePool",
+        "RoleWalk",
+        "SectionsChanged",
+        "SelectedRole",
+        "SelectedSections",
+        "SharedCase",
+        "SharedEffects",
+        "SlotEmit",
+        "SlotMapped",
+        "SlotName",
+        "SlotVersion",
+        "SourceAcquisition",
+        "SourcePlanImage",
+        "StringReads",
+        "VersionEffects",
+        "WholeVersion"
+      ],
+      "retired": [
+        "Capture",
+        "Joined",
+        "OldOrigin",
+        "Orig",
+        "Upper"
+      ],
+      "baseline": {
+        "SharedEffects": [
+          187,
+          36923,
+          33285
+        ],
+        "EffectsAgreement": [
+          221,
+          39131,
+          35309
+        ],
+        "SharedCase": [
+          188,
+          36932,
+          33294
+        ]
+      }
+    },
+    "f918": {
+      "roots": {
+        "CacheOriginalCommand": [
+          288,
+          45631,
+          41380
+        ],
+        "OriginalCommandCase": [
+          289,
+          45641,
+          41390
+        ]
+      },
+      "reverse": [
+        "CacheDrop",
+        "CacheEnrollment",
+        "CacheHeader",
+        "CacheIndexedObjects",
+        "CacheLiteral",
+        "CacheNeed",
+        "CacheOS",
+        "CacheObjectAcquire",
+        "CacheObjectCheck",
+        "CacheObjectFinish",
+        "CacheObjectMemory",
+        "CacheObjectRoles",
+        "CacheObjectTables",
+        "CacheObjectWorlds",
+        "CacheOriginalCommand",
+        "CacheOutput",
+        "CacheResume",
+        "CachedActions",
+        "CanonicalModel",
+        "CanonicalSections",
+        "CanonicalSource",
+        "CleanupSource",
+        "ConversionSource",
+        "CountedProof",
+        "CrossRead",
+        "FileCommand",
+        "FirstChooser",
+        "FitJoin",
+        "FitRows",
+        "FitSelectors",
+        "FittingOS",
+        "FittingOccurrence",
+        "FittingStage",
+        "FlagPathStep",
+        "ForceActionSource",
+        "ForceActions",
+        "ForceDispatch",
+        "ForcedArgs",
+        "ForcedPublish",
+        "ForcedRun",
+        "FreshPool",
+        "FullFit",
+        "FullRetained",
+        "ImportJoin",
+        "LinkedAcquisition",
+        "LinkedSlot",
+        "LiteralPublication",
+        "ModeChecked",
+        "ModeImage",
+        "ModeOutcome",
+        "ModeValidator",
+        "OSPathFrame",
+        "ObjectJoin",
+        "ObjectResource",
+        "ObjectSupport",
+        "OldFlags",
+        "OldFrame",
+        "OldQualify",
+        "OldSource",
+        "OrdinaryCache",
+        "OriginalCommandCase",
+        "OriginalFacts",
+        "OriginalNoteResult",
+        "OriginalPublish",
+        "OwnedDispatch",
+        "OwnedRanges",
+        "ParentFold",
+        "ParentTransport",
+        "Patchelf.CLI",
+        "Patchelf.CLI.FlagArgs",
+        "Patchelf.CLI.Flags",
+        "Patchelf.CLI.Maps",
+        "Patchelf.CLI.OldSections",
+        "Patchelf.CLI.PathOccurrences",
+        "Patchelf.CLI.PathRows",
+        "Patchelf.CLI.PathSharing",
+        "Patchelf.CLI.RenameNames",
+        "Patchelf.Elf.ClassPathSlot",
+        "Patchelf.Elf.MappedPathSet",
+        "Patchelf.Elf.NeededReplacement",
+        "Patchelf.Elf.NeededSpelling",
+        "Patchelf.Elf.Ops.ReplacePath",
+        "Patchelf.Elf.PathProgramReads",
+        "Patchelf.Elf.PathVersionPlacement",
+        "PathAfterDrop",
+        "PoolRecords",
+        "PoolSliceRead",
+        "PoolSource",
+        "PrefixParser",
+        "PreparedFile",
+        "ProjectedImage",
+        "PublicationFacts",
+        "Reached",
+        "ReadSource",
+        "RelocationOwner",
+        "RestoreOriginal",
+        "RetagGeometry",
+        "RetagValid",
+        "RetagValidation",
+        "RewriteRange",
+        "RoleOutcome",
+        "RolePool",
+        "RoleWalk",
+        "SectionsChanged",
+        "SelectedRole",
+        "SelectedSections",
+        "ShiftedRelocations",
+        "SlotEmit",
+        "SlotMapped",
+        "SlotName",
+        "SlotVersion",
+        "SourceAcquisition",
+        "SourceResume",
+        "SourceRows",
+        "StopStep",
+        "StringReads",
+        "TagCellRead",
+        "TagMapRead",
+        "ValidatedSuffix",
+        "ValidityTransfer",
+        "VersionEffects",
+        "VersionEnrollment",
+        "WholeVersion"
+      ],
+      "retired": [
+        "Capture",
+        "Joined",
+        "OldOrigin",
+        "Orig",
+        "Upper"
+      ],
+      "baseline": {
+        "CacheOriginalCommand": [
+          293,
+          45878,
+          41621
+        ],
+        "OriginalCommandCase": [
+          294,
+          45888,
+          41631
+        ]
+      }
+    }
+  },
+  "cases": {
+    "cli": {
+      "source": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "request": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32",
+      "expected": "e7ebbbc0c46167f1c5ad1ae04d55eb006973c1b941ee9fbceeab94d2b2438293",
+      "bytes": 8456969,
+      "mode": "rpath",
+      "returnedSourceTags": [
+        29
+      ],
+      "bounds": [
+        195403,
+        196160
+      ],
+      "wordCount": 2,
+      "readCount": 0,
+      "scheduleSha": "901e383648b8aade49a15b9295b421b758188eaebe92bd4c8024e0565de9872c",
+      "timing": {
+        "baseline": {
+          "userSeconds": 15.78,
+          "systemSeconds": 0.5,
+          "elapsedSeconds": 27.02,
+          "maxResidentKiB": 1216488
+        },
+        "captured": {
+          "userSeconds": 11.95,
+          "systemSeconds": 0.41,
+          "elapsedSeconds": 20.56,
+          "maxResidentKiB": 1206040
+        }
+      },
+      "shared": "65 original words; registered object values/relocations across both actions; 5 worlds; native bytes match",
+      "public": "original input enrolled: runFlags, full validation, runtime cache absent, registered path+retained checks; 8456969 bytes match native"
+    },
+    "lib": {
+      "source": "36a0ece641ac6dbead2adb0c67937d71c3778aa5bfc2dc74d51f310f6906b7ff",
+      "request": "80a2e3a0e3685f3c699302260f7baf87d91af574e8dbb4cea106c4b699dd7374",
+      "expected": "c19fc4a5ed487939b88b968794f7cf3121106b0484eddba1aeb53e487c8e5df3",
+      "bytes": 11122225,
+      "mode": "runpath",
+      "returnedSourceTags": [
+        29
+      ],
+      "bounds": [
+        404880,
+        405468
+      ],
+      "wordCount": 2,
+      "readCount": 0,
+      "scheduleSha": "c5ceda2c772566230b5479d2650432f5c6f64f13548fe61c9dc872904fe4935f",
+      "timing": {
+        "baseline": {
+          "userSeconds": 21.2,
+          "systemSeconds": 0.38,
+          "elapsedSeconds": 32.51,
+          "maxResidentKiB": 1239512
+        },
+        "captured": {
+          "userSeconds": 16.29,
+          "systemSeconds": 0.41,
+          "elapsedSeconds": 29.69,
+          "maxResidentKiB": 1225484
+        }
+      },
+      "shared": "57 original words; registered object values/relocations across both actions; 5 worlds; native bytes match",
+      "public": "original input enrolled: runFlags, full validation, runtime cache absent, registered path+retained checks; 11122225 bytes match native"
+    }
+  },
+  "refusals": {
+    "identical": {
+      "requestSha": "822da743109c7d39e97986f34550ddd7e10520ea9595e12c8deaa5df83980fbb",
+      "requestSize": 757,
+      "diagnostic": "refused unchanged spelling"
+    },
+    "long": {
+      "requestSha": "1d449b72b7ac00c6e9216dbe864b74df78120af186f6f2097cc29f9ee5198a3f",
+      "requestSize": 1100,
+      "diagnostic": "refused insufficient fitting range"
+    }
+  },
+  "measurement": "Single interpreted OldQualify run per input/variant, on shared machine. Mode in cases applies to the schedule. Full b533 and f918 publication examples request forced RPATH for both inputs.",
+  "versionSuffixControls": [
+    {
+      "source": "agreed-11.so",
+      "sourceSha": "85cb5dc03e49fbe7b8a11ca0078ad8202cc92ebc0fcc28bab89a8b291a1dff2b",
+      "requestSha": "e53b7027e717b35f7470869d8c1073ff04973bc5973cdc1937204f95a0438d2c",
+      "mode": "rpath",
+      "observationSha": "0ea1030e96ceb6087fe6e3d55da5b1ebd54d64e78336b9728b67e8a6ae1b7cf4",
+      "oldTags": [
+        15
+      ],
+      "bounds": [
+        69,
+        104
+      ],
+      "words": [
+        [
+          2629,
+          42
+        ],
+        [
+          65184,
+          8
+        ]
+      ],
+      "reads": [
+        [
+          2664,
+          7
+        ]
+      ]
+    },
+    {
+      "source": "distinct-10.so",
+      "sourceSha": "cf03eae4fdbc9389e4bcb4212b2b9ef40555b40d49d6552db269d3b22af58451",
+      "requestSha": "e53b7027e717b35f7470869d8c1073ff04973bc5973cdc1937204f95a0438d2c",
+      "mode": "rpath",
+      "observationSha": "0ea1030e96ceb6087fe6e3d55da5b1ebd54d64e78336b9728b67e8a6ae1b7cf4",
+      "oldTags": [
+        15
+      ],
+      "bounds": [
+        69,
+        104
+      ],
+      "words": [
+        [
+          2629,
+          42
+        ],
+        [
+          65184,
+          8
+        ]
+      ],
+      "reads": [
+        [
+          2664,
+          7
+        ]
+      ]
+    },
+    {
+      "source": "page-01.so",
+      "sourceSha": "7a2dbba9befbcefe5a86dc43a32b20c119613b7a03ee2645d2c43d419715c794",
+      "requestSha": "e53b7027e717b35f7470869d8c1073ff04973bc5973cdc1937204f95a0438d2c",
+      "mode": "rpath",
+      "observationSha": "0ea1030e96ceb6087fe6e3d55da5b1ebd54d64e78336b9728b67e8a6ae1b7cf4",
+      "oldTags": [
+        15
+      ],
+      "bounds": [
+        69,
+        104
+      ],
+      "words": [
+        [
+          2629,
+          42
+        ],
+        [
+          65184,
+          8
+        ]
+      ],
+      "reads": [
+        [
+          2664,
+          7
+        ]
+      ]
+    },
+    {
+      "source": "agreed-11.so",
+      "sourceSha": "85cb5dc03e49fbe7b8a11ca0078ad8202cc92ebc0fcc28bab89a8b291a1dff2b",
+      "requestSha": "e53b7027e717b35f7470869d8c1073ff04973bc5973cdc1937204f95a0438d2c",
+      "mode": "runpath",
+      "observationSha": "a605764d5590f17f5a1dd8b8f7589b0aea621bd76aa29db62473b2573641b1f1",
+      "oldTags": [
+        15
+      ],
+      "bounds": [
+        69,
+        104
+      ],
+      "words": [
+        [
+          2629,
+          42
+        ],
+        [
+          65184,
+          8
+        ]
+      ],
+      "reads": [
+        [
+          2664,
+          7
+        ]
+      ]
+    },
+    {
+      "source": "agreed-11.so",
+      "sourceSha": "85cb5dc03e49fbe7b8a11ca0078ad8202cc92ebc0fcc28bab89a8b291a1dff2b",
+      "requestSha": "7f8440b713ad5ffdcac93339b206d28fb9ce09e75a0823996f840291b86a01d8",
+      "mode": "runpath",
+      "observationSha": "5043416a2160384d368d97c1083591c37310545b98261898ded904b15113e226",
+      "diagnostic": "refused no selected mode assignments"
+    }
+  ],
+  "bindingReplay": {
+    "b533": "b533: 227 source/import bindings verified",
+    "f918": "f918: 289 source/import bindings verified"
+  }
+}
