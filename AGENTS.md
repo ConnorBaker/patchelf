@@ -16,6 +16,8 @@ Use the SAME actual executable interpretation for observation and certified cons
 
 The controlling result is: independently useful source/request/resource conditions imply actual computation success AND actual emitted-byte interpretation establishes requested effects, declared validity and retained observations. Successful-result soundness, examples and supplied-context readback alone do not close it. Runtime validation is allowed; its useful acceptance needs proof. Future target/check success or the writer's WP must not define source applicability.
 
+The November 20 GNU rehome review caught a draft `PkgRehomeReady` that combined successful source qualification with a premise requiring version observations to agree on every successful future middle and output. The second conjunct assumed the property the new theorem needed to establish. For each proposed source predicate, unfold its fields and check which files every reader consumes. Put original version roots, string support, planned write bounds and ownership in the qualifier. Derive middle and output readings in the conclusion. The rejected draft received no acceptance credit.
+
 Requested meaning must be independent of append placement, raw indices, copied prefixes, packing, cache layout and a chosen LOAD arrangement. Classify every restriction as sourced validity, requested observation, retained observation, supported-profile restriction or realization policy. Do not equate those categories.
 
 ## How to review a design change
