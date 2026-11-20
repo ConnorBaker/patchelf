@@ -44,8 +44,8 @@
     "compile_warning_free": true
   },
   "VersionChainFrame": {
-    "source_sha256": "94c5f72acc3ad1722f4f39d0961015f2dfb07f522a5d3b1b0eb38435dee98e11",
-    "artifact_sha256": "2129557db20f9b175f2f746ebb84afd5d9fc181da0d3afd4ff98a46ec7917996",
+    "source_sha256": "1fe5f8186e97a702f7a7fb5e704bde7839bda40740aa92b01aeabde3201110f4",
+    "artifact_sha256": "67842c2af55251837d7a0f8226d274ff1974e1f8fe52ad519599f87610f45e7d",
     "owned_declarations": 13,
     "axioms": [
       "Classical.choice",
@@ -80,6 +80,28 @@
     "source_sha256": "362dd84afc74371b7f39190b84acdfdcbe5402941368c9c51f3d177102af4217",
     "artifact_sha256": "290f90d127bfb64b00abb9becc1b3b8dc26083aafc2fce423bdc3319c38d163d",
     "owned_declarations": 9,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "compile_warning_free": true
+  },
+  "PackageVersionRemoval": {
+    "source_sha256": "77a8f3280b00a098f20e39f977ec16d6fc6ab00e61fec808e14f5ce648846928",
+    "artifact_sha256": "12a12158c116fa3d5fce75b941bfc5386edc9a3f981d2197461fbf50ddd9224c",
+    "owned_declarations": 2,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "compile_warning_free": true
+  },
+  "PackageVersionContraction": {
+    "source_sha256": "720bcbcad09a4ff3c8bb7ea290210c674c9ff783b6cfbaec57ee753257bbb32f",
+    "artifact_sha256": "d6ea674b4dfa0d78953f698b5bae08d4f449bb111166118b92d0f256b4f42ec6",
+    "owned_declarations": 18,
     "axioms": [
       "Classical.choice",
       "Quot.sound",
