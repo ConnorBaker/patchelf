@@ -1,0 +1,368 @@
+{
+  "registered": [
+    "print-os-abi",
+    "set-os-abi",
+    "set-execstack",
+    "clear-execstack",
+    "print-execstack",
+    "remove-rpath",
+    "print-rpath",
+    "set-rpath",
+    "add-rpath",
+    "shrink-rpath",
+    "print-needed",
+    "add-needed",
+    "remove-needed",
+    "replace-needed",
+    "print-soname",
+    "set-soname",
+    "remove-soname",
+    "print-interpreter",
+    "set-interpreter",
+    "add-debug-tag",
+    "no-default-lib",
+    "clear-symbol-version",
+    "rename-dynamic-symbol",
+    "rename-dynamic-symbols",
+    "validate",
+    "roundtrip",
+    "parse",
+    "version",
+    "help"
+  ],
+  "calls": [
+    {
+      "argv": [
+        "print-os-abi",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "91e471df8ba7740ec164e7e4bb5763828391156e65449175b739a41ecad79b52",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "set-os-abi",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "76873c874da3fbaee6a55ecde1c63fc0d91be5af019a98416bcec663d5f91abe",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "set-execstack",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "0c57b22a1ca758a7394c9e3e2337e86669784c0b395b99366e753fbbbbcce497",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "clear-execstack",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "075c32e26c6e65246b2a05152c9d352c9e8779d8144600d604e8ad44846ef115",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "print-execstack",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "6db3efdf9cdd739aa2cc83ea77b980f004835c81ea2bf4b93099f98c88c1a6c9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "remove-rpath",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "01827e0340b3598c66c1057ac74d76f7db4d198056eaaa969bcaa53d17eb83e0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "print-rpath",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "14234b27baa2bb47c22d9813ccb640dd55998b03edf10303691eef5ab6c08d73",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "set-rpath",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "ef3a6a1f18a1efecdc78f24cfcb59d0596642729a205cfc80a4bf93041957d39",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "add-rpath",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "fae01a4ddfd77b468bdf274cefee2b0cce9ea880c0c8a5a05d180a3d9a67b064",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "shrink-rpath",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "4a3ff54603b1d5ede5075bd6b7acad5f540f88748e3f97b36df2a06d5d8e7b01",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "print-needed",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "1a0106afd6ebbe60e8fe7309194f4d2e0c3465b581a43fd75b6c5c2bbb33cd1b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "add-needed",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "1cb35a182f9f23e8927ec3a4a4fe8a7185ec96557d438bb052ab9f5dba271818",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "remove-needed",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "22b0f8dfd479ce3694942de525691adffc81a7e3c641aff26242cf2a5d21c95a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "replace-needed",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "54de55ab8201d3645c52fc3170f401129bae17e6a415773556a356672bb729b2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "print-soname",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "41cc63be0d9a4cad92c54c33f9be636eec20e6dec7490d46d635aa5ea043a025",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "set-soname",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "757c918aae473b79d375902e00ac5c51129a10a7859909df4e37ef35392dd851",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "remove-soname",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "b67ec8c8169634b6c3d61eb3ca1023f82845a87ad95a2a3719138ee886076b77",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "print-interpreter",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "53d7636c0397ff18fca6d82b9bb70879947de05d06dbb311540eb05aa7dadacf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "set-interpreter",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "a3a18fa52a1560dd1e1cbf0fe4f36a8bebf1f00d4a7c53dd82eaa418ab6bc8fa",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "add-debug-tag",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "c495117a3782bcdad2145bf70bc6f449f8db61ffbc8dbd996b8c2b063ee97998",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "no-default-lib",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "8c2827a1966c181a586dd9a8b7334b396ea7c4c1ce967680f40b563a6e5421a9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "clear-symbol-version",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "a6fa72fdea2120c17497d93fc90f7f2d9673eb12c95bd9e9dececd358542c666",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "rename-dynamic-symbol",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "ec6bedd4f5fd6b46cacce55a501391f2cc7fa5d3e67589ecd68701f513ce4916",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "rename-dynamic-symbols",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "5f19e221ec9076c798aa031111e1fc015d2cbf8d207812920fc6f9cf023da088",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "validate",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "90513c3e1c02cdfc6cf5275161b3dc4221ea0418466d482f3dd82638585529d5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "roundtrip",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "88fa0bab367cdde105b6e89456539710c6892754055432d2ee747d674b51480e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "parse",
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "2d838a0e724772c422d4bbf9cdcc62a3119ff08f268c3768bf7308410ac63a7b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "version",
+        "--help"
+      ],
+      "status": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "734e5623da72aebb3e2d6f55b5a7537f650a058130840221772a13a720ea73e8"
+    },
+    {
+      "argv": [
+        "help",
+        "--help"
+      ],
+      "status": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "44e351ab3659a1d4ec3d72a16887cff7272b27bbe619b9c6d0dc6d0b69540ff7"
+    },
+    {
+      "argv": [],
+      "status": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "cc6eb937d58f7143630324722736a8655c21c3e16fda2404316f0527cd37c353"
+    },
+    {
+      "argv": [
+        "--help"
+      ],
+      "status": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "25e9d661608655b407f1fd9e31405b04ee0abec75d2e66e8aac83a299bbbc84e"
+    },
+    {
+      "argv": [
+        "-h"
+      ],
+      "status": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "25e9d661608655b407f1fd9e31405b04ee0abec75d2e66e8aac83a299bbbc84e"
+    },
+    {
+      "argv": [
+        "--version"
+      ],
+      "status": 0,
+      "stdout_sha256": "2b082467f7fcd7a39652203dd915b1a83d67937dc491eff0f0af7242461d9b9c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "--unknown-option"
+      ],
+      "status": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "605eb1f37ac8cb066e751d1bc2be5dfa01393c9ff45dfb34b9e30965dcf3d924"
+    },
+    {
+      "argv": [
+        "unknown-subcommand"
+      ],
+      "status": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "2beb312261e19a182c07a2eb95f9c316c1e3f00b8c6a5f8119b4fba29caf5bba"
+    },
+    {
+      "argv": [
+        "help",
+        "set-rpath"
+      ],
+      "status": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "b673ac1d7700394ef7d942e1521f31b3996a566ece25ba1a903e1d74b22fa1f2"
+    },
+    {
+      "argv": [
+        "version"
+      ],
+      "status": 0,
+      "stdout_sha256": "cfbce964ad3655dba42ccf35603a40be62bb8cd79047c8ea740e95cab74aea4e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "--print-rpath",
+        "/usr/bin/true"
+      ],
+      "status": 0,
+      "stdout_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

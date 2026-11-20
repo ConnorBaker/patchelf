@@ -1,0 +1,778 @@
+{
+  "toolchain": "Lean 4.29.1 f72c35b3f637c8c6571d353742168ab66cc22c00 AArch64 Linux",
+  "production": "87ac76c27af90f35abd81297d87b2564424bb240",
+  "parent_of_join": "57620cac7288d37138683f2260bc787f02be2da1",
+  "join": "73741d2bb0b19dce6a31c93ad361830990d90092",
+  "production_binary_sha256": "08539ca464aacf35003927577cf6defc141af08de4a06ddaa04c8c000ee37afa",
+  "join_binary_sha256": "357e9a88396302a662656c5c8052398d32758f6484944b0247aa555eaace968e",
+  "upstream": {
+    "commit": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "src/patchelf.cc": "295861910f6e306d245558dd6a2da91418746b2e7e9e77debfc0df6ab054f9b4",
+    "binary": "8fe26348404fa4c861580c5c1deae7cf6e28b873f126b70a3103c204c1b97c3d"
+  },
+  "build": [
+    {
+      "from": "57620cac7288d37138683f2260bc787f02be2da1",
+      "to": "73741d2bb0b19dce6a31c93ad361830990d90092",
+      "fresh": 15,
+      "removed_artifacts": 264
+    },
+    {
+      "from": "73741d2bb0b19dce6a31c93ad361830990d90092",
+      "to": "87ac76c27af90f35abd81297d87b2564424bb240",
+      "fresh": 1,
+      "removed_artifacts": 20
+    }
+  ],
+  "project_module_columns": [
+    "source_sha256_73741d2",
+    "source_sha256_87ac76c",
+    "olean_sha256_87ac76c",
+    "rebuilt_to_73741d2",
+    "rebuilt_to_87ac76c"
+  ],
+  "project_modules": {
+    "Patchelf": [
+      "773cb87d6434b8e10c0a3b24c013edc4447139a7f1ba28a74ebe34691cd54316",
+      "773cb87d6434b8e10c0a3b24c013edc4447139a7f1ba28a74ebe34691cd54316",
+      "fea8b4266f876a3355cedf2bb1733ae697163941afb3f0fb6e1446d3fe1c9131",
+      false,
+      false
+    ],
+    "Patchelf.CLI": [
+      "76089ada3a537e8e2f541693d4d11064526302e50f5f25f785cf219199a69de7",
+      "76089ada3a537e8e2f541693d4d11064526302e50f5f25f785cf219199a69de7",
+      "fb51f1761abb905b7b7515ee1e09c83168be37c237532a8655ba4c8b82562abd",
+      true,
+      false
+    ],
+    "Patchelf.CLI.FlagArgs": [
+      "ecfa43c37f9843e02f7d2e43e7ea1a0577287514e7936585b96b7048a6b976f4",
+      "ecfa43c37f9843e02f7d2e43e7ea1a0577287514e7936585b96b7048a6b976f4",
+      "ecf2629d3852889658f3154267e639c206cf510ac48d17604f0b4e7ce4772ce1",
+      true,
+      false
+    ],
+    "Patchelf.CLI.Flags": [
+      "5bca240cfb38906a774f187ee1450bdfccc62a39952da299a1d69d872d2d1781",
+      "5bca240cfb38906a774f187ee1450bdfccc62a39952da299a1d69d872d2d1781",
+      "7255235d69e768bd03e9c587179d40777026356f43990565d35c3ae98b812ef0",
+      true,
+      false
+    ],
+    "Patchelf.CLI.Maps": [
+      "117ab9ee49134bea588b1b0c38875474e8fa659d1b584863139164fc44d5c18f",
+      "117ab9ee49134bea588b1b0c38875474e8fa659d1b584863139164fc44d5c18f",
+      "f29e7f657b49cc3b341bb6fc2cd3b8722be1365e919b2aa25755227c43fcece5",
+      true,
+      false
+    ],
+    "Patchelf.CLI.OldSections": [
+      "34676ba04f78589a887e7ea964e0411ed9178b09421e73765be4445c51ce9569",
+      "34676ba04f78589a887e7ea964e0411ed9178b09421e73765be4445c51ce9569",
+      "eb966ee439c11120bccd8e49a19b7a203c35fa8684cab4387cef5d2c753ed257",
+      true,
+      false
+    ],
+    "Patchelf.CLI.PathRows": [
+      "cb5ec80ae7dc77908ce08dc64b6b5dbabfe370d4abf71e253798273e87358981",
+      "cb5ec80ae7dc77908ce08dc64b6b5dbabfe370d4abf71e253798273e87358981",
+      "14f39053ff8a0f1c26258f03ab9648c470ffd42872ce5324fb687124f2ae1b4a",
+      true,
+      false
+    ],
+    "Patchelf.CLI.PathSharing": [
+      "2f3f1c74506a04bd9863088b7060c1b232a231964370f5651fa12fa51e5e70b4",
+      "2f3f1c74506a04bd9863088b7060c1b232a231964370f5651fa12fa51e5e70b4",
+      "e4b3589c9c20ffc22dff9e07b0482df67363716ce0c2c474a322f20a0c681484",
+      true,
+      false
+    ],
+    "Patchelf.Elf.Adapter": [
+      "1e6a44146e3993c325bb9254b0abab3dc5d072a8e9af266e806f10ca969aa4ac",
+      "1e6a44146e3993c325bb9254b0abab3dc5d072a8e9af266e806f10ca969aa4ac",
+      "8adfdf8fb0fde8605647b361ebac38c5f04a044765bb372d0110448707054338",
+      false,
+      false
+    ],
+    "Patchelf.Elf.AdapterRoundtrip": [
+      "9ffa382cca9071acb1ff7415e59c2b2c55399f8ed0286bcb0f60dd740271b0d0",
+      "9ffa382cca9071acb1ff7415e59c2b2c55399f8ed0286bcb0f60dd740271b0d0",
+      "522adb66826a7f342e05384e1896c91c44100a22348453c7d4186b63ab7a1a76",
+      false,
+      false
+    ],
+    "Patchelf.Elf.AuxSections": [
+      "ef227f335d482b7b94aa1d3992e33c06dcdb1c670643d45f51a6eca880e78e0f",
+      "ef227f335d482b7b94aa1d3992e33c06dcdb1c670643d45f51a6eca880e78e0f",
+      "6ad3b6487cdb482179dc80ba2548464c45536e4886b903cbdd00c4461a18d81f",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Basic": [
+      "da883d9a2f651c09e7f65af2725c2a3fe854d3a5789decebb632e1d3c9f937f0",
+      "da883d9a2f651c09e7f65af2725c2a3fe854d3a5789decebb632e1d3c9f937f0",
+      "98eb2ba0f0cd897cd5b5ffaf52d16ff4ac0e68ffead42c5e75e734764d2e57bf",
+      false,
+      false
+    ],
+    "Patchelf.Elf.ByteLevel": [
+      "6a5a71b1985193aacaca3751338c33714ae1493ca500765c7fb2b99b2a9035ea",
+      "6a5a71b1985193aacaca3751338c33714ae1493ca500765c7fb2b99b2a9035ea",
+      "ad690b9c0f9fff86b1502efe1c63ad34519f264113c4ca926c24b73b43633c0e",
+      false,
+      false
+    ],
+    "Patchelf.Elf.ByteRoundtrip": [
+      "fe993d61a0bac5a81cb4d9200f17fa4a26e664e883ece2d5e031c60dd6ac04e4",
+      "fe993d61a0bac5a81cb4d9200f17fa4a26e664e883ece2d5e031c60dd6ac04e4",
+      "940cfce19b0ec37ed4fc519100923db26c5559c22931c31adcd7a124b6662a22",
+      false,
+      false
+    ],
+    "Patchelf.Elf.ClassDynamicFlags": [
+      "14261c018e9b42243b5012dd54a4eeb9ff20ebc6653adc27692cc39203433a09",
+      "14261c018e9b42243b5012dd54a4eeb9ff20ebc6653adc27692cc39203433a09",
+      "864e22037fe629ca659ba36fd1ea88a2b850dba5d21a528d8028c169170c7711",
+      true,
+      false
+    ],
+    "Patchelf.Elf.ClassInterpRepair": [
+      "d71f9725895e827e67bea84174fb472382148f86a8ab880b09ed6dde27e4af83",
+      "d71f9725895e827e67bea84174fb472382148f86a8ab880b09ed6dde27e4af83",
+      "b75ae3682e1884600657d6a01c16d9f410f00be9eb57ebb135ac156d94e120fa",
+      false,
+      false
+    ],
+    "Patchelf.Elf.ClassNeeded": [
+      "9e687a0cf71b79070994c3baf2235770788780654f6cf0861f8195efa01f21e8",
+      "9e687a0cf71b79070994c3baf2235770788780654f6cf0861f8195efa01f21e8",
+      "4287432f88b5f4f3f5fb5214baf503c5a215b096b4077ba25a0e150be23108fd",
+      true,
+      false
+    ],
+    "Patchelf.Elf.ClassPathSlot": [
+      "562267fad1042512e09090e79535397076f6c4715509901e0c3677d2f9814692",
+      "562267fad1042512e09090e79535397076f6c4715509901e0c3677d2f9814692",
+      "035b6113d37f3288bc67dfcc1d6caa9fbfdff5038546a3a72351f7ad9e4b55b6",
+      true,
+      false
+    ],
+    "Patchelf.Elf.ClassPlacement": [
+      "07c16c663390dd3a29f5eaf657d81a5dab06074a145c3494dfe20d2b988587d7",
+      "07c16c663390dd3a29f5eaf657d81a5dab06074a145c3494dfe20d2b988587d7",
+      "17fa7923a7f4f7cbb640655e4deac23db3d1a382e46cb36b9806fc97ebb9b72e",
+      true,
+      false
+    ],
+    "Patchelf.Elf.ClassView": [
+      "84b07ec613db3997d6827494d2348577e252f22fdcac5a1afb58b303af218a49",
+      "84b07ec613db3997d6827494d2348577e252f22fdcac5a1afb58b303af218a49",
+      "524974ecb8540071cbcae47717d3b85b4d7659a5812a64fba4b085d556f3a807",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Decode": [
+      "a0180f681e8281913c2f798cd4d75382b6e237a492c7f011c46e38d2dbc63d1a",
+      "a0180f681e8281913c2f798cd4d75382b6e237a492c7f011c46e38d2dbc63d1a",
+      "e8b2b866df2b9f7bc5c0596be85196066d7a6cf79308bc7f0ab70b09a02ddc06",
+      false,
+      false
+    ],
+    "Patchelf.Elf.DynamicEncode": [
+      "dbb8ac0302d432dd17c1e6dbce27c30b20a1c3062249c9c8687265307511be4d",
+      "dbb8ac0302d432dd17c1e6dbce27c30b20a1c3062249c9c8687265307511be4d",
+      "0196eefa711e4e506fe493e7dbf02c0bee06dd5d8beee442f4e701ba4378d7d0",
+      false,
+      false
+    ],
+    "Patchelf.Elf.DynamicLemmas": [
+      "a719a0060937c16c8a877477540406f589f15c9de5f26707771e8a22d4f8131a",
+      "a719a0060937c16c8a877477540406f589f15c9de5f26707771e8a22d4f8131a",
+      "baa4fae73109928b214b11deac58748817f42854a651ac95255c659ee41177e5",
+      false,
+      false
+    ],
+    "Patchelf.Elf.DynamicParse": [
+      "b2c2e03c30b6162e0a5654abd34b34540c1febe2fe6ec9a8023ff2230a099dc3",
+      "b2c2e03c30b6162e0a5654abd34b34540c1febe2fe6ec9a8023ff2230a099dc3",
+      "6eb1cad7ff55d3805920174ba84ba8a89be7e20414f261763788b790046659fc",
+      false,
+      false
+    ],
+    "Patchelf.Elf.DynamicSection": [
+      "a2ef9ae13151c9f2cf345ac0540a7ba03b69d2adbf8cc04929dc7f9ab6b8a742",
+      "a2ef9ae13151c9f2cf345ac0540a7ba03b69d2adbf8cc04929dc7f9ab6b8a742",
+      "64976521f89e700445f2f72ff4d7e82b99457db11ecdae1a8067d29abb9740bd",
+      false,
+      false
+    ],
+    "Patchelf.Elf.ElfFile": [
+      "a6eb14a767b21fca59dbc78bdcfcc87db37b6f008b3ddea8637a6c9e1c6a44a0",
+      "a6eb14a767b21fca59dbc78bdcfcc87db37b6f008b3ddea8637a6c9e1c6a44a0",
+      "0c08dfb7e12c0f4acde5301c4e6a993fa7d0a18998029536cf1add7884afa737",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Encoder": [
+      "837d33aaacd44f30fa1db65dfd308f3279a6d18c39fddbb4f7143b8d1b410ddd",
+      "837d33aaacd44f30fa1db65dfd308f3279a6d18c39fddbb4f7143b8d1b410ddd",
+      "e62fe7213674ebfc43242da24bf722e634519a5aaadbcd59e30002a1562f342b",
+      false,
+      false
+    ],
+    "Patchelf.Elf.FileTrailer": [
+      "ad20f7e62bcc8a3deb98af874dd7bb70b5f9368d19a486baa89917bcfadf6beb",
+      "ad20f7e62bcc8a3deb98af874dd7bb70b5f9368d19a486baa89917bcfadf6beb",
+      "f3036b1afb6f8d4028d35fb0d6e2d3ac7b181afddd265a13106b813aed6d93ac",
+      false,
+      false
+    ],
+    "Patchelf.Elf.GnuHashRebuild": [
+      "8d1713c4993015014dd7528ff18ce9018f46b8e67e6cbdbb4353807e9b9d2673",
+      "8d1713c4993015014dd7528ff18ce9018f46b8e67e6cbdbb4353807e9b9d2673",
+      "0dd8cfe66a2bc4fbc07ff4ed5513bf78873abe3a414bf51ced5738b37eaf8a9b",
+      false,
+      false
+    ],
+    "Patchelf.Elf.GrowEOF": [
+      "3f34a4edc1a2b77749e29a5891dae2f39e43a4041d6341c1e6ae9360cb8607f0",
+      "3f34a4edc1a2b77749e29a5891dae2f39e43a4041d6341c1e6ae9360cb8607f0",
+      "faebb333f8f0ff176fbe1e918f31274bee20b21a3bc38066154619343a545ad7",
+      false,
+      false
+    ],
+    "Patchelf.Elf.GrowEOFDisjointOfBase": [
+      "7dddcd7c2d74b3f535c06023faf63f5f58f2f81561e6d66271ae8d79eb49dcca",
+      "7dddcd7c2d74b3f535c06023faf63f5f58f2f81561e6d66271ae8d79eb49dcca",
+      "b85dad59cae3cf52285321cceb52d0bc34ca8373da00f9b8f52e932faa002112",
+      false,
+      false
+    ],
+    "Patchelf.Elf.InterpSection": [
+      "a40ceb201949f4889ce7d2c4b8f1351a24ffe99a5ead63e583a3fad0a1afe8b7",
+      "a40ceb201949f4889ce7d2c4b8f1351a24ffe99a5ead63e583a3fad0a1afe8b7",
+      "23bb03be6b4543fa941cd3d1ebb52b60f35e9c41efdee4341eaacc1a25f7a2c7",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Layout": [
+      "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+      "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+      "1bf8817f49b8eeeaa06213c19eb975859d9452b4f651aeaf5c39a2c9d301f9d0",
+      false,
+      false
+    ],
+    "Patchelf.Elf.LayoutEngine": [
+      "c4054ea995d3313316d72ce1775db3746fa63f6826db74c18133c160b77d0e91",
+      "c4054ea995d3313316d72ce1775db3746fa63f6826db74c18133c160b77d0e91",
+      "03842d30575c7c1627b877f37c78cccb7680eb125c6d5242bee353be414485e1",
+      false,
+      false
+    ],
+    "Patchelf.Elf.NeededReplacement": [
+      "755b8d7a0c53d726840816aadf5e1eaa795a0817c266ef0b63750419dcb1509c",
+      "755b8d7a0c53d726840816aadf5e1eaa795a0817c266ef0b63750419dcb1509c",
+      "94a5cd9c9dcdd0137a76a765269da5c717863411db5771ec89a87d643ce4f261",
+      false,
+      false
+    ],
+    "Patchelf.Elf.ObservableCombinators": [
+      "8fcf606d999abdedf7c7a36698810beeccc1d5d36e8f075f9aa56d5da0d5057d",
+      "8fcf606d999abdedf7c7a36698810beeccc1d5d36e8f075f9aa56d5da0d5057d",
+      "4c71726d04577d91240ff479af73d807b409277592e7ea0cc49bdd256f507ce3",
+      false,
+      false
+    ],
+    "Patchelf.Elf.OpAdapterPreservation": [
+      "571d904a9f7f8fe562edbd36ae7c7b7dc3426b0a07220e42fe2ae5e79dabb744",
+      "571d904a9f7f8fe562edbd36ae7c7b7dc3426b0a07220e42fe2ae5e79dabb744",
+      "265618e6b1a4c3f3b44f5cbfa5230c4c3cff37c72759ee507bf161516ce6388f",
+      false,
+      false
+    ],
+    "Patchelf.Elf.OpToElfFactor": [
+      "f892d34952a8929b70d0decaa07903022d5dfba479ab96c5a506e82db6768b17",
+      "f892d34952a8929b70d0decaa07903022d5dfba479ab96c5a506e82db6768b17",
+      "1587745c10632eecc2105c60abd4ffce1626882cce75f9f82b8606c54a2bd18b",
+      false,
+      false
+    ],
+    "Patchelf.Elf.OpToElfFactorGrow": [
+      "8eca8855e08969443ee7bd403aaa38926b9ad2d9bbb9696a7d3de91176e3e268",
+      "8eca8855e08969443ee7bd403aaa38926b9ad2d9bbb9696a7d3de91176e3e268",
+      "6e4446fde02b69baf88ad5a6f4b84cc32b94873399d587c3f268f19bd858fa3f",
+      false,
+      false
+    ],
+    "Patchelf.Elf.OpToElfFactorGrowDynstr": [
+      "b25f0c46e0dde62732ea650909293a7c087fcb50959d2b0f897c70dd81baf6b5",
+      "b25f0c46e0dde62732ea650909293a7c087fcb50959d2b0f897c70dd81baf6b5",
+      "8c2373817b7a55698d5ca617184676ca904028b8cdfa438a708232dcfc6679df",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Ops.AddDebugTag": [
+      "c2bb0acb3d502f5bb4b7ed366bd2aab34518ba5f30e6e13e40e7822c2a54a961",
+      "c2bb0acb3d502f5bb4b7ed366bd2aab34518ba5f30e6e13e40e7822c2a54a961",
+      "429244eec65beca76c8dd382ec1bd9424419b1663ad4b746d272bbc42c74295c",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Ops.AddNeeded": [
+      "b1b7106af264ebb3ec58f81716abad2ce8cc8392288abae90e4eea5ad42205f2",
+      "b1b7106af264ebb3ec58f81716abad2ce8cc8392288abae90e4eea5ad42205f2",
+      "81c42b18df67b0cc13bd359551b09b4663ab16bfc49e80c7499a356498ac28b5",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Ops.AddRpathEntry": [
+      "f1e24deb615e64d10a95b7888338781cab47315e3d6a690275261ea0ccb036ae",
+      "f1e24deb615e64d10a95b7888338781cab47315e3d6a690275261ea0ccb036ae",
+      "fc216ababe10eb625c0089d282d2eaba2c87587503521c47b9b55230b8142540",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Ops.ClearSymbolVersion": [
+      "72ecf616e6d3f37a14e29bd7e80dec54e0c745f52cc6bf24920e0da47dfd61f4",
+      "72ecf616e6d3f37a14e29bd7e80dec54e0c745f52cc6bf24920e0da47dfd61f4",
+      "c7eec3cc604393dad9c000ace8ca7b708e8ea68636406b88bf4194927e32f6d9",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Ops.Execstack": [
+      "2d60f7e7d88e2d85b9bb8427ed1d723bdbae980ef47e8aa4233613f8fce4864d",
+      "2d60f7e7d88e2d85b9bb8427ed1d723bdbae980ef47e8aa4233613f8fce4864d",
+      "295a3ebdc3988859b8ad36240b3ef16a1a35b5e1a5c6f6d8e7efea8f89e366fa",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Ops.Interpreter": [
+      "69039b20c631ef563665498ade1755333ebb5c83cdae73e40ebb7f1647204fcc",
+      "69039b20c631ef563665498ade1755333ebb5c83cdae73e40ebb7f1647204fcc",
+      "608a59a385b9175c30c17352b46c121b2408eb2918942facafe820ea485c8eb6",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Ops.NoDefaultLib": [
+      "79b75da7693940cb244014f46b7850f66309815c43a8c65efde9da380d950750",
+      "79b75da7693940cb244014f46b7850f66309815c43a8c65efde9da380d950750",
+      "363b8c34b86ade25f11e11275de201121b994a42001f12483db0d9dc4f4998d7",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Ops.OsAbi": [
+      "43676752caf50413d59ac2037e564e3095878397025b3085f0a059e3512e08eb",
+      "43676752caf50413d59ac2037e564e3095878397025b3085f0a059e3512e08eb",
+      "c38f0296590353e5d52fe995912841e3937eabae7adc61b556147facf76503df",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Ops.RemoveNeeded": [
+      "6752ced604addd4396b7484fe47de478f0e2e168ad277a630dfd9a7913f1539a",
+      "6752ced604addd4396b7484fe47de478f0e2e168ad277a630dfd9a7913f1539a",
+      "26648a03c895691beee629f50b6a95937de73364a6cdcfa4b98a1c68d3f2b974",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Ops.RemoveRPath": [
+      "8a373644ec7a69fd17246f4169c2087e934e46a64a2ea0d43b7360ada76d132c",
+      "8a373644ec7a69fd17246f4169c2087e934e46a64a2ea0d43b7360ada76d132c",
+      "2afb2e93b6627407732ac0d05bd5a25c533fa7c3eb4f5e708486f28df81676d6",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Ops.RenameDynamicSymbols": [
+      "cb2cec1ca68d1f66bab08c79ae5d73a87aa73e10084a79020f148d4b4e332fc3",
+      "cb2cec1ca68d1f66bab08c79ae5d73a87aa73e10084a79020f148d4b4e332fc3",
+      "970888b4f3d8c41db684c1e40b7c9dd32adb7f3766fe5cbc73758756145a8f85",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Ops.ReplaceNeeded": [
+      "669482762aeb1a29ab65d3bb747fcd33f14bde64f05d1453186326b9c43909d0",
+      "669482762aeb1a29ab65d3bb747fcd33f14bde64f05d1453186326b9c43909d0",
+      "708b9916549b4990d8c9f9a3ea260a9c9a6cdead5d7a72ddc5fc9437827d825c",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Ops.ReplacePath": [
+      "1e55bd7ca6c244a92d58c7044a1f903b2193b15ed8920d88e09c6987cbc6435c",
+      "1e55bd7ca6c244a92d58c7044a1f903b2193b15ed8920d88e09c6987cbc6435c",
+      "3ffc359c3cdd592b7ce37f92819ce4ec11362b24b314a6ad5fdb79857a18cbee",
+      true,
+      false
+    ],
+    "Patchelf.Elf.Ops.Rpath": [
+      "ace0eaee46b744a5f4ac70db6e75e76c7cc8f67ad71dd076ed133eaea0f79917",
+      "ace0eaee46b744a5f4ac70db6e75e76c7cc8f67ad71dd076ed133eaea0f79917",
+      "1bbb9e60eb0ed8414dda860df6b116f1515bac93405d572dd350f79f0f51302a",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Ops.Soname": [
+      "7eb3d2dbbbcb686b2930f073d383b4ef061545e70accb4b41775973385dfdfd8",
+      "7eb3d2dbbbcb686b2930f073d383b4ef061545e70accb4b41775973385dfdfd8",
+      "47da071fb4145bdf772ca2d274dda64a6203e414bb290dbfedee4cfdd8ea3b02",
+      false,
+      false
+    ],
+    "Patchelf.Elf.ParseHeader": [
+      "8388788385ae04ab641aaae0e03f9457914846362a20c1b07dfd03e318825ad2",
+      "8388788385ae04ab641aaae0e03f9457914846362a20c1b07dfd03e318825ad2",
+      "44a78a3d022b770069c71b1874c510ba2876df8b997ed34ecd18fdb386ddbb64",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Parser": [
+      "e4735ebf371658fc826dcd38e8f627b7976e1ea8518e15be5a8b237c51161ff4",
+      "e4735ebf371658fc826dcd38e8f627b7976e1ea8518e15be5a8b237c51161ff4",
+      "63eb7b91139931a203b9434a528421695ae9b1b0f5d58d504b2a89e594fd619f",
+      false,
+      false
+    ],
+    "Patchelf.Elf.PathProgramReads": [
+      "572f5862b9e4f0099d8ebaea0a90429e67eabf42b4ffe4b38c99161965487e6f",
+      "572f5862b9e4f0099d8ebaea0a90429e67eabf42b4ffe4b38c99161965487e6f",
+      "aebf044b8c8287673a3fa6c950554b9bf7d2b5e3edbd45b6eda6266786415990",
+      true,
+      false
+    ],
+    "Patchelf.Elf.PoolGrowth": [
+      "2fd2a802469246c2aefc45e7c85b714234eefe820c23ac80a73a5fc0ca2fa956",
+      "2fd2a802469246c2aefc45e7c85b714234eefe820c23ac80a73a5fc0ca2fa956",
+      "377f97992e81b02ba46c1584a99be9436477fbf74cbca1583df9db649556a2f5",
+      false,
+      false
+    ],
+    "Patchelf.Elf.ProgramReadRole": [
+      "dd2b39b1cff8e8f9a49b62112553aaa58c4ef3feaa857d29b82bfadbecb2b1a4",
+      "dd2b39b1cff8e8f9a49b62112553aaa58c4ef3feaa857d29b82bfadbecb2b1a4",
+      "4262e85b6b02e1ed73ca2992022a7817f6932e591448965fdb27004c2d646c83",
+      false,
+      false
+    ],
+    "Patchelf.Elf.ProgramTablePlacement": [
+      "0f3810425ab7739d2f02a95603d6d33f1277177b9c2dee000e3495d40a8f6b70",
+      "0f3810425ab7739d2f02a95603d6d33f1277177b9c2dee000e3495d40a8f6b70",
+      "7f7cd761d3f722d4a802a7dae563a847c06b3e6be6efc3c8aea4ed0893b46b92",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Reader": [
+      "962c1b4df3fb35c807f5bf2e962648042c990f5129a86d209c78ab109e7391ec",
+      "962c1b4df3fb35c807f5bf2e962648042c990f5129a86d209c78ab109e7391ec",
+      "2e9ddf1a74a6e223b23c37baaed5fea3df8f5f380f8ea42664fc3e61f1c24b65",
+      false,
+      false
+    ],
+    "Patchelf.Elf.RelocRemap": [
+      "9a340d0cb1fb0efbe24e61d81b40c371e2b6235d7c6166acc62b2fbf4901ade6",
+      "9a340d0cb1fb0efbe24e61d81b40c371e2b6235d7c6166acc62b2fbf4901ade6",
+      "3eca11c3d020553e3bc8caf1c1ec3da642bf2699223aa61a96213735ac38935e",
+      false,
+      false
+    ],
+    "Patchelf.Elf.RelocateSymbols": [
+      "f8ef5e327165615fc136e000bec75257a21e8b35e7892d9e08366780da7612f5",
+      "f8ef5e327165615fc136e000bec75257a21e8b35e7892d9e08366780da7612f5",
+      "1c61b9f6a262f48eeccaa5fae2ed55b9849c6dd9ac7c6230c3a3554f20383586",
+      false,
+      false
+    ],
+    "Patchelf.Elf.RelocateSymbolsProofs": [
+      "c765760d1a2f17caff55036755721220644fb608977ca18b3367f73d9aa74b80",
+      "c765760d1a2f17caff55036755721220644fb608977ca18b3367f73d9aa74b80",
+      "14d18eaf0f1de1279915e0a8c969851de55d0f57548ab3d30318688561aaefdb",
+      false,
+      false
+    ],
+    "Patchelf.Elf.ResolutionCache": [
+      "5178a9e0fb4b783d1c1490c76dad17b8840ef6cf2dc10eda5855be99959a7ec6",
+      "5178a9e0fb4b783d1c1490c76dad17b8840ef6cf2dc10eda5855be99959a7ec6",
+      "5be96b4e6db88fb510527d69e41f36e24006a79793f040bfc4f4154fa2c8d2d0",
+      false,
+      false
+    ],
+    "Patchelf.Elf.ResolutionCacheIO": [
+      "7f9174e9ac02b162810a098be393dd2f368d679ea39e2cdeace4740ad2fbfbfa",
+      "7f9174e9ac02b162810a098be393dd2f368d679ea39e2cdeace4740ad2fbfbfa",
+      "e5ac990e1fec4ed6d2a713a4cee04603d5788a94cd7547780e4fd43bbe470fc1",
+      false,
+      false
+    ],
+    "Patchelf.Elf.SchemaDSL": [
+      "532c659b72a883c32846fe556cb4d3816f70371d629bb994756fa274dbb1033b",
+      "532c659b72a883c32846fe556cb4d3816f70371d629bb994756fa274dbb1033b",
+      "aa03bdd05b1ad47618e6637cc2a7a72a6c4a5d48fe57fc4f632cba0bb4272c5a",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Schemas": [
+      "555f31ef5b8919acd0f9a8755d2b0e16cd900af9132c3bc15200236f9ad1f180",
+      "555f31ef5b8919acd0f9a8755d2b0e16cd900af9132c3bc15200236f9ad1f180",
+      "0d500cb933d8f9602153b07acffc7d71ec73dd59f7f73ee2d3b8190b39b94dcc",
+      false,
+      false
+    ],
+    "Patchelf.Elf.SectionOps": [
+      "da7cbb65943052c44b29e9241065b40a064a8679740f63f553c860196e8df01e",
+      "da7cbb65943052c44b29e9241065b40a064a8679740f63f553c860196e8df01e",
+      "1097935f3ce688867cee966e08f1a9d6df84bc4f7afbafa91d7e78df2b9d70f5",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Serialize": [
+      "fcce08ca8d6e9c5a5d040876b530e717ec5b19e304b20fbec467149986b015ff",
+      "fcce08ca8d6e9c5a5d040876b530e717ec5b19e304b20fbec467149986b015ff",
+      "d18c71a831dd8ab749ec7e89eec34211a158e2962d1bc6c565ba9059c8978744",
+      false,
+      false
+    ],
+    "Patchelf.Elf.ShrinkPath": [
+      "32b5cae2084f33cbc91d60fa2031584f5216561394aba3794ea99ddb1f3fde43",
+      "32b5cae2084f33cbc91d60fa2031584f5216561394aba3794ea99ddb1f3fde43",
+      "f7f09dbda13952eb1e4e87c3e500a9fb10635a5710aa0dc0a2a21d5e351e0406",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Splice": [
+      "0cd765c2ad9b24710165e02b52277d0759e18a7aa39c1236e06e30389e0b55a3",
+      "0cd765c2ad9b24710165e02b52277d0759e18a7aa39c1236e06e30389e0b55a3",
+      "56ae7b73b68bbd8b71782488a944bcac7b409d3917fa9c840089bc15072f15ef",
+      false,
+      false
+    ],
+    "Patchelf.Elf.StackPlacement": [
+      "4df6e0ea336980096e2c37ec51af2c1344aee9eaf36a0066a1e0b7627673b05b",
+      "4df6e0ea336980096e2c37ec51af2c1344aee9eaf36a0066a1e0b7627673b05b",
+      "0ef9b1327cc5a20c8e35c658f4e4e568c684348bfbbaef6dcc2f853ffa911acc",
+      false,
+      false
+    ],
+    "Patchelf.Elf.StringSection": [
+      "4f20377671c82d9ef14bc4aad4b76c79e9ad2fb97cc7af1051592fd6648fba5c",
+      "4f20377671c82d9ef14bc4aad4b76c79e9ad2fb97cc7af1051592fd6648fba5c",
+      "53c5f165042c11eafa9bd3ae71e3691b9164f069bf8ea605937f9e57536fedea",
+      false,
+      false
+    ],
+    "Patchelf.Elf.SymbolSection": [
+      "3ce817f9e0e2686bd6240a0744cf2a27d1a60b4c214d5509a3a07c6f7f4db289",
+      "3ce817f9e0e2686bd6240a0744cf2a27d1a60b4c214d5509a3a07c6f7f4db289",
+      "7484572d030801ec55e1bbdb89675e11dd08d0a7968d5050dc042c749ed4c110",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Tactic.SpliceSimproc": [
+      "6d02f49585a8a4fbb8608a7101dc80fa6041250c79e63a59794095f7cdc5073c",
+      "6d02f49585a8a4fbb8608a7101dc80fa6041250c79e63a59794095f7cdc5073c",
+      "c4f98f558f30029cf4abcdc868280f046a8ed8ecb5d23fe605a488360bbbfe66",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Tactic.SpliceSimprocAttr": [
+      "281e059f4b01d685f3e18e99a117152e4cd9c68ae88070ca1c2e87315d317a87",
+      "281e059f4b01d685f3e18e99a117152e4cd9c68ae88070ca1c2e87315d317a87",
+      "1e4c0b65594f12d956e5ad5f0ba1526667f01f77dfca80a0d29971064f145a96",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Tactic.SpliceSimprocTest": [
+      "a2a52d1d91ff26729bd86855c3db5cbcc6f3df2230bd67023a92ed79d66207f2",
+      "a2a52d1d91ff26729bd86855c3db5cbcc6f3df2230bd67023a92ed79d66207f2",
+      "ece1d9932e5220a9800d7b2cf7f329f5e06236d5e85d7996168f53909ffbf242",
+      false,
+      false
+    ],
+    "Patchelf.Elf.ValidElfFile": [
+      "320fada1650151fe610d26c9bc785a3bb593df1dcb3472c37a0e971f5435ab5a",
+      "320fada1650151fe610d26c9bc785a3bb593df1dcb3472c37a0e971f5435ab5a",
+      "6362448ffd4cf0157b6d1ca2d566a6f6defd3c4fa041f5a9b673535b62e17923",
+      false,
+      false
+    ],
+    "Patchelf.Elf.Validate": [
+      "0c56cd5395e702ba81f77f40cee228818a4c0a4e087320ca0279d6a2b9688219",
+      "0c56cd5395e702ba81f77f40cee228818a4c0a4e087320ca0279d6a2b9688219",
+      "0b262b0c5626d57fbac78b62fdc25110da343eaaa702170334b6b8da4140a1fe",
+      false,
+      false
+    ],
+    "Patchelf.Elf.VersionDefinitions": [
+      "60eb8254f4c0354c1bad579904d0859d8530c9b0472f57988355fb93c268d325",
+      "60eb8254f4c0354c1bad579904d0859d8530c9b0472f57988355fb93c268d325",
+      "ce42f4a5cdc5de6c990f20be879851ce13fabef47d1a829cedafaeb66bafaf7e",
+      true,
+      false
+    ],
+    "Patchelf.Elf.Writer": [
+      "3d827980dc85d8f71b2b2769456984d8569f461817266a7e6e86bf596afe700b",
+      "3d827980dc85d8f71b2b2769456984d8569f461817266a7e6e86bf596afe700b",
+      "f2c258f792db961609bc8a529d7c43d72d74b522f1db7263eb8107b1f4ac818a",
+      false,
+      false
+    ],
+    "Patchelf.Log": [
+      "6d5a5ebfba7c69ca3493cdbe959ad1b4713ab40227be13e5eb0c7359bb7771f8",
+      "6d5a5ebfba7c69ca3493cdbe959ad1b4713ab40227be13e5eb0c7359bb7771f8",
+      "46577b1472926d55c0938e8857ef3ca0c7c0fc7c680f512d5e65af1d0188def5",
+      false,
+      false
+    ],
+    "Patchelf.Main": [
+      "ca8e5ad0f03542f7610e34a29cb240ba5664ba071b9245f4abf1e46f6c683870",
+      "fe3893aa73012a7a32e43de9eb63a59865f1d8929f811683a40ebb6dcc825538",
+      "04ab067a23a6c649b6ef76f4f6b9215487e1fc475d925246a186da84a5f605f6",
+      true,
+      true
+    ]
+  },
+  "local_suite_first_summary": {
+    "pass": 76,
+    "fail": 0,
+    "skip": 3
+  },
+  "local_suite_fully_configured": {
+    "00-parse-encode-identity": "pass",
+    "02-cli-set-os-abi": "pass",
+    "03-cli-print-os-abi": "pass",
+    "04-cli-remove-needed": "pass",
+    "05-cli-set-interpreter": "pass",
+    "06-cli-add-debug-tag": "pass",
+    "07-cli-no-default-lib": "pass",
+    "08-cli-add-debug-tag-noop": "pass",
+    "09-cli-no-default-lib-set": "pass",
+    "10-cli-replace-needed-reuse": "pass",
+    "11-cli-add-needed": "pass",
+    "12-cli-set-soname": "pass",
+    "13-cli-set-rpath": "pass",
+    "14-cli-rename-dynamic-symbol": "pass",
+    "15-cli-rename-dynamic-symbols-mapfile": "pass",
+    "16-cli-replace-needed-grow": "pass",
+    "17-cli-add-debug-tag-insert": "pass",
+    "18-cli-no-default-lib-insert": "pass",
+    "19-cli-set-interpreter-grow": "pass",
+    "20-cli-version": "pass",
+    "21-cli-help": "pass",
+    "22-cli-output": "pass",
+    "23-cli-page-size": "pass",
+    "24-cli-print-execstack": "pass",
+    "25-cli-multi-op": "pass",
+    "26-cli-force-rpath": "pass",
+    "27-cli-add-rpath": "pass",
+    "28-cli-shrink-rpath": "pass",
+    "29-cli-at-file": "pass",
+    "30-cli-clear-symbol-version": "pass",
+    "31-cli-layout-flags-noop": "pass",
+    "32-cli-set-rpath-strsz-sync": "pass",
+    "33-cli-set-interpreter-pt-sync": "pass",
+    "34-cli-set-rpath-no-entry-inserts": "pass",
+    "35-cli-add-needed-strsz-sync": "pass",
+    "36-cli-set-soname-strsz-sync": "pass",
+    "37-cli-add-needed-pt-dynamic-sync": "pass",
+    "38-cli-set-rpath-no-entry-force-rpath": "pass",
+    "39-cli-add-rpath-no-entry-inserts": "pass",
+    "40-cli-set-rpath-then-set-rpath": "pass",
+    "41-cli-clear-symbol-version-with-other-op": "pass",
+    "42-cli-remove-rpath": "pass",
+    "43-cli-remove-soname": "pass",
+    "44-cli-replace-needed-multi-order": "pass",
+    "45-cli-remove-needed-multi": "pass",
+    "46-cli-replace-needed-grow-multi": "pass",
+    "47-cli-add-needed-empty-dynamic": "pass",
+    "48-cli-remove-needed-no-match-noop": "pass",
+    "49-cli-remove-rpath-no-rpath-noop": "pass",
+    "50-cli-replace-needed-rewrites-vn-file": "pass",
+    "51-cli-rename-symbol-with-gnu-hash": "pass",
+    "52-cli-rename-with-reloc-remap": "pass",
+    "53-cli-set-rpath-bss-heavy": "pass",
+    "54-cli-set-rpath-relocate-pht": "pass",
+    "55-cli-obsolete-path": "pass",
+    "56-cli-flag-driver": "pass",
+    "57-cli-old-sections": "pass",
+    "58-cli-flag-maps": "pass",
+    "59-class-endian": "pass",
+    "59-cli-file-trailer": "pass",
+    "59-cli-resolution-cache": "pass",
+    "59-program-path-bytes": "pass",
+    "60-class-path-placement": "pass",
+    "60-cli-cache-legacy": "pass",
+    "60-cli-interpreter-views": "pass",
+    "60-cli-mixed-trailer": "pass",
+    "60-cli-path-occurrences": "pass",
+    "61-class-path-slot": "pass",
+    "61-cli-cache-index-guards": "pass",
+    "61-cli-pool-load-tail": "pass",
+    "61-cli-program-roles": "pass",
+    "62-strip-growing-pool": "pass",
+    "63-cli-shrink-raw-paths": "pass",
+    "64-cli-add-raw-path": "pass",
+    "65-cli-runpath-operands": "pass",
+    "class-no-default-lib": "pass",
+    "stack-program-table": "pass",
+    "version-path-cleanup": "pass",
+    "version-section-references": "skip"
+  },
+  "local_suite_log_sha256": "837c8ad373c2dbb5430b26d346f385e7a86f84f4b45fecd50fe2ffdb9f33f7a3",
+  "version_relocation_skip": "linker layout did not relocate the version definitions",
+  "local_fixture_sha256": {
+    "Nix coreutils 9.11 x86-64 ls": "06c69c98d4e2110863b2ce7fcfa15c3ca4f9e9f28a1bf4b137f610d28ba3fefb",
+    "qemu-x86_64-static": "de72ec1143909f0f495a53c36d9215cb86e2952517aad87044c741a1088dc60f"
+  },
+  "ffi": {
+    "check": "Combined four generated extern C prototypes and main setup prototype with C definitions under -Werror; nm found an unresolved patchelf_setup_args in Main.o as intended",
+    "signatures": [
+      "char ** lean_setup_args(int argc, char ** argv);",
+      "char ** patchelf_setup_args(int argc, char ** argv);",
+      "lean_object* patchelf_posix_access(lean_object*, uint32_t);",
+      "lean_object* patchelf_posix_argv_at(size_t, lean_object*);",
+      "lean_object* patchelf_posix_read_argument_file(lean_object*, lean_object*);",
+      "lean_object* patchelf_posix_read_elf_header(lean_object*, lean_object*);"
+    ]
+  },
+  "legacy_ablation": {
+    "source_rows": [
+      "RUNPATH rel(ff):tail(fe)",
+      "RPATH other"
+    ],
+    "append": "x",
+    "040cd58_result": "RUNPATH other:x",
+    "1855ece_result": "RUNPATH rel(ff):tail(fe):x",
+    "ascii_control": "040cd58 and 1855ece both canonicalize to the same single RUNPATH"
+  },
+  "root_separate_73741d2_controls": {
+    "binary": "357e9a88396302a662656c5c8052398d32758f6484944b0247aa555eaace968e",
+    "source": "691ccaa83f55e2e9c3ba5c2ebbc2a9e6d015beaec9203ae386891ac93367819f",
+    "results": [
+      [
+        "literal",
+        "2f78ff0a"
+      ],
+      [
+        "overlong",
+        "2fc080fe0a"
+      ],
+      [
+        "unicode",
+        "2f78efbfbd0a"
+      ],
+      [
+        "duplicates",
+        "2f78fe0a"
+      ],
+      [
+        "file",
+        "2f7afb0a"
+      ],
+      [
+        "add-to-raw",
+        "2f6f6c645ffe3a2f6e65770a"
+      ],
+      [
+        "add-both",
+        "2f6f6c645ffe3a2f6e65775ffc0a"
+      ]
+    ]
+  }
+}
