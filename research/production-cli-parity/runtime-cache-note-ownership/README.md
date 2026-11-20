@@ -30,3 +30,9 @@ python3 standalone.py --cli "$CLI3836" --world "$TWO_PROVIDER_WORLD" \
 python3 raw-descriptor.py --candidate "$CLI3836" --oracle "$ORACLE" \
   --loader "$LOADER" --libc-dir "$LIBC_DIR" --work "$FRESH_RAW_DIRECTORY"
 ```
+
+### Construction from POSIX path bytes
+
+On 63b0c61, the section-bound DYNAMIC string reader supplies bytes directly to cache construction. The shared component scanner keeps a trailing empty component for cache search hints and keeps the existing shrink behavior for its other callers. Cache construction preserves every NEEDED occurrence and run-path position before sorting keys by unsigned-byte lexicographic order. Its native bridge receives terminated bytes, checks directory kind with stat and permissions with real-identity access. The existing physical-note idempotence and stale comparison use those descriptor bytes. The production delta is +5 Lean and +9 C physical lines across three files relative to 3836c52. The raw-byte behavior has finite loader and filesystem evidence. There is no general formal refinement of POSIX or the loader here.
+
+The six upstream build-resolution-cache scripts and both shrink scripts passed on the matching executable. The cache search-hint script exercises trailing empty components, non-directories, directory search permissions, dynamic tokens and glibc-hwcaps. The generated C declaration agrees with the bridge definition; the ABI probe also rejected an added IO-world argument. An initial isolated no-PIE harness invocation lacked the pad-to-page helper. The recorded replay supplies the original helper and completes the unchanged test. [Scoped scripts and ABI](raw-cache-host-63b0c61.json), [portable replay](raw-source-review.py), [source and compilation binding receipt](raw-cache-build-63b0c61.json).

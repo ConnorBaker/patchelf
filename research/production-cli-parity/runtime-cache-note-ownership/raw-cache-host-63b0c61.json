@@ -1,0 +1,43 @@
+{
+  "source": "63b0c610b120dfc42b7b5524b3fd185b94b7081c",
+  "exe_sha256": "5ee85d922fdac145079fab1a1262ee447e2a48788fe9a109817edae99f91f007",
+  "host_tests": {
+    "build-resolution-cache": {
+      "script_sha256": "044fa348670cc387d071be9c527e150659769a68a042d8cd1df2ba9facf1736f",
+      "exit": 0
+    },
+    "build-resolution-cache-edits": {
+      "script_sha256": "bdfb3506e34b5c9e6325d327955002170e97f1b3f09014938bc4fe11e9e510d4",
+      "exit": 0
+    },
+    "build-resolution-cache-no-pie": {
+      "script_sha256": "efffeea0e676f583fa73ff897f44deb408815264692a945bafe8992b56ca3ce0",
+      "exit": 0
+    },
+    "build-resolution-cache-search-hint": {
+      "script_sha256": "b3768a9eb6e4e1111cf960adbae5142f5b8f6ec31cdfc96dc299f7504549aa68",
+      "exit": 0
+    },
+    "build-resolution-cache-stale": {
+      "script_sha256": "85dd49818e003ccd0760923663ff4bd271835487f0306e5ce223862a6c5a0ef2",
+      "exit": 0
+    },
+    "build-resolution-cache-symtab": {
+      "script_sha256": "d062d439fdd9f2fab07d8d3aabcee50139b812880601cef56090ec6d25d693bd",
+      "exit": 0
+    },
+    "shrink-rpath": {
+      "script_sha256": "8463ff63805adcdf878476a0b3ff94b870f5086ad8a9c89a7908459dec0d0e22",
+      "exit": 0
+    },
+    "shrink-rpath-with-allowed-prefixes": {
+      "script_sha256": "b2bfa773646ae05257d820c2d7d0ad3234fa216327d553634ff009660b07baee",
+      "exit": 0
+    }
+  },
+  "generated_declaration": "lean_object* patchelf_posix_access_bytes(lean_object*, uint32_t, uint8_t);",
+  "abi": {
+    "actual": "pass",
+    "extra_io_world": "rejected"
+  }
+}
