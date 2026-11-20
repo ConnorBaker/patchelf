@@ -4,6 +4,7 @@ public import Patchelf.Elf.PathIndexAssignments
 public import Patchelf.Elf.ClassDynamicRows
 public import Patchelf.Elf.PathDynamicAdvance
 public import Patchelf.Elf.SectionDisplacement
+public import Patchelf.Elf.ClassObjects
 @[expose] public section
 namespace Patchelf.Elf.ClassView.MappedPathSet
 open StoredNeeded
@@ -139,8 +140,26 @@ def policies (s : PathNameSource) :=
       0x6ffffef5,0x6ffffff0,0x6ffffffc,0x6ffffffe].contains tag then 0 else value)
   (s.linked.map retain, s.worlds.map fun (page,roles) => (page,roles.map retain))
 
+def readOnlyObjectsAt (src : ByteArray) (source : PathNameSource) : Except String
+    (List (Nat × Nat × Option ByteArray) × List (Nat × List (List ObjectValue))) := do
+  let objects := (← objectLocationsWith source.view src (256^source.view.format.word) true).filter (·.file.isSome)
+  for obj in objects do
+    need (obj.file.all (·.within src.size)) "read-only object outside source file"
+  let linked := objects.map fun obj => (obj.table,obj.symbol,obj.file.map (·.bytes src))
+  let worlds ← source.worlds.mapM fun (page,roles) => do
+    let values ← roles.mapM fun role => objectValues source.view src role.layers objects
+    pure (page,values)
+  return (linked,worlds)
+
+def readOnlyObjects (src : ByteArray) : Except String
+    (List (Nat × Nat × Option ByteArray) × List (Nat × List (List ObjectValue))) := do
+  let some source ← pathNameSource src | return ([],[])
+  readOnlyObjectsAt src source
+
 def retainChanged (src out : ByteArray) : Except String Unit :=
-  if out == src then pure () else retainRuntimeRelocations src out
+  if out == src then pure () else do
+    retainRuntimeRelocations src out
+    need ((← readOnlyObjects src) == (← readOnlyObjects out)) "declared read-only object data changed"
 
 def hasRequestRole (source : PathNameSource) (text : ByteArray) : Bool :=
   text.isEmpty || !source.linked.isEmpty || source.worlds.any (fun (_,rs) => !rs.isEmpty)
@@ -167,8 +186,8 @@ def spellingReads (pool : ByteArray) (names : List ByteArray) : List Span := Id.
       if pool.extract i (i+bytes.size) == bytes then reserved := ⟨i,bytes.size⟩::reserved
   return reserved
 
-def spellingIndex (pool text : ByteArray) (names : List ByteArray) : Option Nat :=
-  let reserved := spellingReads pool names
+def spellingIndex (pool text : ByteArray) (names : List ByteArray) (extra : List Span := []) : Option Nat :=
+  let reserved := spellingReads pool names ++ extra
   (List.range (pool.size+1)).find? fun i =>
     i+text.size+1 ≤ pool.size && reserved.all (fun span =>
       !(Span.mk i (text.size+1)).overlaps span ||
@@ -190,30 +209,6 @@ def bounded (source : PathNameSource) : Bool :=
   let role := fun r : PathNameRole => r.pool.size ≤ 512 && (roleNames source r true).length ≤ 128
   source.linked.all role && source.worlds.all (fun (_,rs) => rs.all role)
 
-/-- Reuse source pool space outside all elected string/name demands. -/
-def shortened (src : ByteArray) (source : PathNameSource) (text : ByteArray)
-    (force : Bool) : Except String ByteArray := do
-  need (supported source && bounded source) "short spelling requires bounded supported non-version consumers"
-  let v := source.view
-  let mut words := []
-  for (_,roles) in source.worlds do
-    for role in roles do
-      let addr ← dynamicValue role.rows 5 "ambiguous pool" "missing pool"
-      let pool ← v.runtimeOrigin (some role.layers) src addr role.pool.size
-      let some index := spellingIndex role.pool text (roleNames source role false) | throw "no reusable runtime spelling"
-      words := (⟨pool.pos+index,text.size+1⟩,text.push 0)::words
-  for role in source.linked do
-    for dyn in v.sections do
-      if dyn.kind == 6 && dyn.file == role.extent then
-        let some pool := v.sections[dyn.link]? | throw "invalid linked string pool"
-        let some index := spellingIndex role.pool text (roleNames source role false) | throw "no reusable linked spelling"
-        words := (⟨pool.file.pos+index,text.size+1⟩,text.push 0)::words
-  need (!words.isEmpty) "no reusable spelling"
-  let p ← prepare src source (if force then 15 else 29) false
-  let out ← DynamicRows.write src words p.reads
-  let some fresh ← pathNameSource out | throw "missing rewritten roles"
-  stored out fresh (if force then 15 else 29) text
-
 /-- Enumerate actual pool occurrences; coincident section coordinates never
 identify their numeric owners. Each elected pool is checked independently. -/
 def pools (src : ByteArray) (source : PathNameSource) : Except String (List (PathNameRole × Span)) := do
@@ -231,6 +226,47 @@ def pools (src : ByteArray) (source : PathNameSource) : Except String (List (Pat
       need (area.bytes src == role.pool) "cleanup pool origin differs"
       out := (role,area)::out
   return out
+
+def objectProtection (src : ByteArray) (source : PathNameSource) : Except String (List Span) := do
+  let objects := (← objectLocationsWith source.view src (256^source.view.format.word) true).filter (·.file.isSome)
+  let mut reads := objects.filterMap (·.file)
+  let areas := (← pools src source).map Prod.snd
+  for (_,roles) in source.worlds do
+    for role in roles do
+      reads := (← mappedObjectReads role.layers src.size (objects.map (·.memory)) areas) ++ reads
+  return reads
+
+def relativeReads (area : Span) (reads : List Span) : List Span :=
+  reads.filterMap fun r =>
+    if area.overlaps r then
+      let lo := max area.pos r.pos
+      some ⟨lo-area.pos,min (area.pos+area.len) (r.pos+r.len)-lo⟩
+    else none
+
+/-- Reuse source pool space outside all elected string/name demands. -/
+def shortened (src : ByteArray) (source : PathNameSource) (text : ByteArray)
+    (force : Bool) : Except String ByteArray := do
+  need (supported source && bounded source) "short spelling requires bounded supported non-version consumers"
+  let v := source.view
+  let objectReads ← objectProtection src source
+  let mut words := []
+  for (_,roles) in source.worlds do
+    for role in roles do
+      let addr ← dynamicValue role.rows 5 "ambiguous pool" "missing pool"
+      let pool ← v.runtimeOrigin (some role.layers) src addr role.pool.size
+      let some index := spellingIndex role.pool text (roleNames source role false) (relativeReads pool objectReads) | throw "no reusable runtime spelling"
+      words := (⟨pool.pos+index,text.size+1⟩,text.push 0)::words
+  for role in source.linked do
+    for dyn in v.sections do
+      if dyn.kind == 6 && dyn.file == role.extent then
+        let some pool := v.sections[dyn.link]? | throw "invalid linked string pool"
+        let some index := spellingIndex role.pool text (roleNames source role false) (relativeReads pool.file objectReads) | throw "no reusable linked spelling"
+        words := (⟨pool.file.pos+index,text.size+1⟩,text.push 0)::words
+  need (!words.isEmpty) "no reusable spelling"
+  let p ← prepare src source (if force then 15 else 29) false
+  let out ← DynamicRows.write src words (p.reads ++ objectReads)
+  let some fresh ← pathNameSource out | throw "missing rewritten roles"
+  stored out fresh (if force then 15 else 29) text
 
 /-- Permission is sourced from the current file's independent table/payload
 reads and inclusive first-NUL support. Only designated old path bytes are scrubbed. -/
@@ -307,13 +343,14 @@ def rawSpelling (src : ByteArray) (source : PathNameSource) (raw : ByteArray)
     (force : Bool) : Except String ByteArray := do
   need (supported source && bounded source) "raw spelling requires bounded supported consumers"
   let visible := raw.extract 0 (raw.data.findIdx (· == 0))
+  let objectReads ← objectProtection src source
   let mut words := []
   for (role,area) in ← pools src source do
-    let some index := spellingIndex role.pool raw (roleNames source role false) |
+    let some index := spellingIndex role.pool raw (roleNames source role false) (relativeReads area objectReads) |
       throw "no safe counted spelling"
     words := (⟨area.pos+index,raw.size+1⟩,raw.push 0)::words
   let p ← prepare src source (if force then 15 else 29) false
-  let out ← DynamicRows.write src words p.reads
+  let out ← DynamicRows.write src words (p.reads ++ objectReads)
   let some fresh ← pathNameSource out | throw "missing counted spelling roles"
   let p ← prepare out fresh (if force then 15 else 29) true false
   let sites ← p.sites.mapM fun site => do
@@ -428,7 +465,12 @@ def moveRawPool (src : ByteArray) (source : PathNameSource) (raw : ByteArray)
   let out ← DynamicRows.write src words reads
   need (originalOwners == (← ownedSectionSymbols out)) "allocated section symbol meaning changed"
   let some fresh ← pathNameSource out | throw "missing fresh counted pool roles"
-  let result ← rawSpelling out fresh raw force
+  let p ← prepare out fresh (if force then 15 else 29) true false
+  let sites := p.sites.map fun site => {site with old := base.pool.size}
+  let some first := sites[0]? | throw "missing appended counted index"
+  let visible := raw.extract 0 (raw.data.findIdx (· == 0))
+  let some (result,_) ← assignPathIndices p.format out visible sites first.field first.old
+    (fun _ => true) p.fixed p.reads | throw "appended counted index unavailable"
   need (originalOwners == (← ownedSectionSymbols result)) "final allocated symbol meaning changed"
   return result
 

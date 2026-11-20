@@ -13,7 +13,7 @@ structure ObjectLocation where
 
 /-- Elect each ordinary sized, defined STT_OBJECT in an allocated section.
     A NOBITS owner contributes a memory interval and no file interval. -/
-def objectLocations (v : View) (src : ByteArray) : Except String (List ObjectLocation) := do
+def objectLocationsWith (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool) : Except String (List ObjectLocation) := do
   let f := v.format
   let mut reads := []
   for (tab,i) in v.sections.zipIdx do
@@ -30,12 +30,16 @@ def objectLocations (v : View) (src : ByteArray) : Except String (List ObjectLoc
       if index ≥ 0xff00 then continue
       let some owner := v.sections[index]? | throw "invalid object section index"
       if f.field src f.sectionTable (v.shBase index) .flags &&& 2 == 0 then continue
+      if readOnly && f.field src f.sectionTable (v.shBase index) .flags &&& 1 != 0 then continue
       let addr := sym .value
-      need (owner.addr ≤ addr && addr+len ≤ owner.addr+owner.file.len && addr+len ≤ 2^32)
+      need (owner.addr ≤ addr && addr+len ≤ owner.addr+owner.file.len && addr+len ≤ limit)
         "object extends beyond its declared section"
       let file := if owner.kind == 8 then none else some ⟨owner.file.pos+(addr-owner.addr),len⟩
       reads := ⟨i,j,file,⟨addr,len⟩⟩ :: reads
   return reads
+
+def objectLocations (v : View) (src : ByteArray) : Except String (List ObjectLocation) :=
+  objectLocationsWith v src (2^32) false
 
 def declaredObjectFiles (v : View) (src : ByteArray) : Except String (List Span) := do
   return (← objectLocations v src).filterMap (·.file)
