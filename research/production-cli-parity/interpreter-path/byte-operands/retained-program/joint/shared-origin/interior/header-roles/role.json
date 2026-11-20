@@ -1,0 +1,153 @@
+{
+  "reordered": {
+    "original": [
+      35,
+      "62/62\nf8/40\n",
+      ""
+    ],
+    "compact": [
+      35,
+      "f8/00\n62/62\n",
+      ""
+    ],
+    "result": [
+      35,
+      "f8/40\n62/62\n",
+      ""
+    ],
+    "status": 0,
+    "stderr": ""
+  },
+  "unobserved-neighbor": {
+    "original": [
+      35,
+      "62/62\nf8/40\n",
+      ""
+    ],
+    "compact": [
+      35,
+      "62/62\nf8/00\n",
+      ""
+    ],
+    "result": [
+      35,
+      "62/62\nf8/40\n",
+      ""
+    ],
+    "status": 0,
+    "stderr": ""
+  },
+  "two-clients": {
+    "original": [
+      35,
+      "40/62\nf8/40\n",
+      ""
+    ],
+    "compact": [
+      35,
+      "00/62\nf8/00\n",
+      ""
+    ],
+    "result": [
+      35,
+      "40/62\nf8/40\n",
+      ""
+    ],
+    "status": 0,
+    "stderr": ""
+  },
+  "miss-type": {
+    "original": [
+      35,
+      "62/62\nf8/40\n",
+      ""
+    ],
+    "compact": [
+      35,
+      "62/62\n",
+      ""
+    ],
+    "result": null,
+    "status": 1,
+    "stderr": "uncaught exception: missing or ambiguous retained program-table reader\n"
+  },
+  "miss-VA": {
+    "original": [
+      35,
+      "62/62\nf8/40\n",
+      ""
+    ],
+    "compact": [
+      35,
+      "62/62\nf8/40\n",
+      ""
+    ],
+    "result": null,
+    "status": 1,
+    "stderr": "uncaught exception: missing or ambiguous retained program-table reader\n"
+  },
+  "miss-filesz": {
+    "original": [
+      35,
+      "62/62\nf8/40\n",
+      ""
+    ],
+    "compact": [
+      5,
+      "62/62\n",
+      ""
+    ],
+    "result": null,
+    "status": 1,
+    "stderr": "uncaught exception: missing or ambiguous retained program-table reader\n"
+  },
+  "conflicting-clients": {
+    "original": [
+      35,
+      "62/62\nf8/40\n",
+      ""
+    ],
+    "compact": [
+      35,
+      "62/62\n00/00\n",
+      ""
+    ],
+    "result": null,
+    "status": 1,
+    "stderr": "uncaught exception: incompatible original program-table offset readings\n"
+  },
+  "retargeted-file": {
+    "original": [
+      35,
+      "62/62\n40/40\n",
+      ""
+    ],
+    "compact": [
+      35,
+      "62/62\nf8/00\n",
+      ""
+    ],
+    "result": null,
+    "status": 1,
+    "stderr": "uncaught exception: transported program-table reader changed\n"
+  },
+  "retargeted-live-equal": {
+    "original": [
+      35,
+      "62/62\n40/40\n",
+      ""
+    ],
+    "compact": [
+      35,
+      "62/62\n40/00\n",
+      ""
+    ],
+    "result": [
+      35,
+      "62/62\n40/40\n",
+      ""
+    ],
+    "status": 0,
+    "stderr": ""
+  }
+}
