@@ -1,0 +1,11 @@
+# Two-key public preservation on joined 224
+
+Independent kernels for `Public136` and `PublicObjects`, a freshly compiled original six-case source diagnostic, and all six actual native commands/guest controls pass on `224fda7e14e4d94fc156c44cebd0eac51e7bad95`. Four accepted outputs remain byte-identical to 527e/9796/f233 and execute with result 88 (sources 35); both refusals preserve the destination sentinel. No production rebuild or full suite was repeated.
+
+All 70 selected research sources are byte-identical to 527e. The owner performed the sole source-reverse build: 55 fresh, 15 whole-source-transitive-identical retained. This review independently checked 160 selected project source/artifact pairs and line counts, all 1,828 captured facet incidences (1,112 project, 708 SDK, eight Cli), and eight endpoint closure sums. The compressed owner ledger remains the authority for captured compilation and retained lineage; this review does not mislabel the rehash as another captured build.
+
+The new `publishFlagFile` startup-table branch is inactive for the original replacement-only arguments: neither interpreter replacement nor search-path editing is requested. New no-default-lib and typed interpreter actions are likewise inactive. Thus the existing source qualifier and public theorem transfer without source changes or an added target premise. This result does not establish effects of those other flag combinations. The retry-law limitation in [the 527e review](../spelling-527e/README.md) still applies.
+
+The actual public `source_public` cone is 145 project modules / 29,924 physical / 26,840 nonblank lines (+139/+127 versus 527e). `PublicObjects` is 97 / 22,860 / 20,560 (+4/+3). These are source totals including proofs, excluding external SDK/Cli source, not binary size or a concision acceptance. The reused fresh diagnostic is charged in the 527e receipt.
+
+Use the [same replay procedure](../spelling-527e/README.md) with the joined 224 product and its matching proof imports. Canonical sources and reconstruction belong to the coordinated shared-spelling publication; this compact sibling contributes independent receipts and no duplicate source archive. `native-results.json`, `literal-six.log`, kernel logs and `cost-index.json.gz` bind the exact outcomes.
