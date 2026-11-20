@@ -1,0 +1,112 @@
+{
+  "editor": "96367d61dcd89226d9b52fea1cf42aeb8c504141a4485284993b53ca745382c3",
+  "nominal": [
+    31
+  ],
+  "mapped": [
+    42
+  ],
+  "source": {
+    "sha256": "b1c244c1d6d055619cb68c19ccae87e7c2c501fb127183c9934ceb9fe86114b9",
+    "reads": {
+      "section_offset": 4117,
+      "section_text": "$ORIGIN/a",
+      "runtime_offsets": [
+        20501,
+        20502,
+        20503,
+        20504,
+        20505,
+        20506,
+        20507,
+        20508,
+        20509,
+        20510
+      ],
+      "runtime_text": "$ORIGIN/a"
+    },
+    "symbol": "a",
+    "public": "$ORIGIN/a",
+    "guest": 35
+  },
+  "cases": {
+    "same31": {
+      "sha256": "158e48afc431e5bb9697c873d280b7d6f7e1bbc90c964e2e06249090d9d776be",
+      "reads": {
+        "section_offset": 4127,
+        "section_text": "$ORIGIN/b",
+        "runtime_offsets": [
+          20511,
+          20512,
+          20513,
+          20514,
+          20515,
+          20516,
+          20517,
+          20518,
+          20519,
+          20520
+        ],
+        "runtime_text": "XXXXXXXXX"
+      },
+      "symbol": "a",
+      "public": "$ORIGIN/b",
+      "guest": 127
+    },
+    "same42": {
+      "query_exit": 1,
+      "stdout": "",
+      "guest": 88
+    },
+    "distinct": {
+      "sha256": "5bea3e112842b5d39409cbb5213f68bc0a722b2f9aa03cad38b956197283eae9",
+      "reads": {
+        "section_offset": 4127,
+        "section_text": "$ORIGIN/b",
+        "runtime_offsets": [
+          20522,
+          20523,
+          20524,
+          20525,
+          20526,
+          20527,
+          20528,
+          20529,
+          20530,
+          20531
+        ],
+        "runtime_text": "$ORIGIN/b"
+      },
+      "symbol": "a",
+      "public": "$ORIGIN/b",
+      "guest": 88
+    },
+    "command": {
+      "status": 0,
+      "stderr": "",
+      "output": {
+        "sha256": "5bea3e112842b5d39409cbb5213f68bc0a722b2f9aa03cad38b956197283eae9",
+        "reads": {
+          "section_offset": 4127,
+          "section_text": "$ORIGIN/b",
+          "runtime_offsets": [
+            20522,
+            20523,
+            20524,
+            20525,
+            20526,
+            20527,
+            20528,
+            20529,
+            20530,
+            20531
+          ],
+          "runtime_text": "$ORIGIN/b"
+        },
+        "symbol": "a",
+        "public": "$ORIGIN/b",
+        "guest": 88
+      }
+    }
+  }
+}
