@@ -1,0 +1,88 @@
+{
+  "production_commit": "eff4ee601cc6a07895a93efd795f04cc97bc2799",
+  "scope": "Three universal laws plus finite executable actual-source counterexample; no native/product rebuild or full new parent ancestry audit",
+  "inputs": {
+    "shared": {
+      "sha256": "3389b0b35e4169a8e0cf878991fa87118fd72b89626c4c731242c0c633bdde84",
+      "bytes": 196608
+    },
+    "copied": {
+      "sha256": "5056b230225c03ba1865f2e916eed74e644842959255c30b7fc5dc059884bdec",
+      "bytes": 196608
+    }
+  },
+  "request": [
+    [
+      "stub",
+      "swap"
+    ]
+  ],
+  "result": [
+    "full_name_roles_equal=true",
+    "source_names_equal=true",
+    "source_names_success=true",
+    "goals_success=true",
+    "goals_equal=false",
+    "shared_goal_equals_uniform=true",
+    "copied_goal_equals_uniform=false",
+    "declared_goals_equal=true",
+    "runtime_goals_equal=false"
+  ],
+  "parent_project_cone": {
+    "modules": 80,
+    "physical": 25064,
+    "nonblank": 22412,
+    "all_sources_match_git": true
+  },
+  "actual_diagnostic_project_cone": {
+    "modules": 81,
+    "physical": 25134,
+    "nonblank": 22471
+  },
+  "additional_sources": {
+    "Audit.lean": {
+      "physical": 4,
+      "nonblank": 4
+    },
+    "Designation.lean": {
+      "physical": 70,
+      "nonblank": 59
+    },
+    "replay.py": {
+      "physical": 28,
+      "nonblank": 28
+    }
+  },
+  "all_added_source_lines": {
+    "physical": 102,
+    "nonblank": 91
+  },
+  "external_dependencies": [
+    "Cli.Basic",
+    "Cli.Extensions",
+    "Lean",
+    "Std.Data.ByteSlice",
+    "Std.Data.HashMap.Basic",
+    "Std.Data.HashSet.Basic",
+    "Std.Data.Iterators.Lemmas.Producers.Range",
+    "Std.Data.Iterators.Producers.Range",
+    "Std.Tactic.BVDecide"
+  ],
+  "mathlib_reference": {
+    "commit": "25af27fb7047bced697eba2c9c7932584be12c21",
+    "file": "Mathlib/Logic/Function/Basic.lean",
+    "sha256": "2b729a3dad901e1de549e9e092bcc0bfb33f732f8c5f8a01c6501bf22ffd790f",
+    "compiled": false,
+    "reason": "installed reference uses4.36; exact core definition compiled against4.29.1 instead"
+  },
+  "parent_binding_receipt_sha256": "5b99472032254a7d1076bf214512917a039288890c0b1dea271ae95c0cfa3edd",
+  "new_artifacts": {
+    "Audit.olean": "d8b9f38209c996abe9c44afff11d12c19dcafa0f0ad14ffdaee2a108310a256d",
+    "Designation.olean": "7b17a7045bff56395a9f4f858dab5533840cbef107cf64312fd73586a30f56af"
+  },
+  "axioms": [
+    "'RenameDesignation.composition' does not depend on any axioms",
+    "'RenameDesignation.uniform_names' depends on axioms: [propext, Quot.sound]",
+    "'RenameDesignation.obstructed' does not depend on any axioms"
+  ]
+}
