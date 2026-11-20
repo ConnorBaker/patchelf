@@ -1,0 +1,88 @@
+module
+public import Patchelf.CLI.PathSharing
+public import Patchelf.Elf.MappedPathSet
+@[expose] public section
+namespace Patchelf.CLI.PathOccurrences
+open Patchelf.Elf ClassView
+
+def multiple (source : PathNameSource) : Bool :=
+  let many := fun (r : PathNameRole) => (MappedPathSet.paths r.strings).size > 1
+  source.linked.any many || source.worlds.any (fun (_,rs) => rs.any many)
+
+/-- The secondary RPATH consults physical suffix sharing, even across the old
+terminator. A runtime table uses that role's own page images for both tables. -/
+def shared (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool)
+    (stop : Nat) : Except String Bool := do
+  let f := v.format
+  let start := occurrenceStart r.pool stop
+  let hit := fun i => start ≤ i && i ≤ stop
+  need (r.extent.len ≤ src.size) "path sharing table exceeds backing limit"
+  let dyn ← if linked then pure (r.extent.bytes src)
+    else v.runtimeBytes (some r.layers) src r.extent.pos r.extent.len
+  let mut refs := 0
+  for i in [:dyn.size/f.dynamic.size] do
+    let at_ := i*f.dynamic.size
+    if [1,14,15,29].contains (f.field dyn f.dynamic at_ .tag) &&
+        hit (f.field dyn f.dynamic at_ .value) then
+      refs := refs+1
+      if refs > 1 then return true
+  let mut tables := #[]
+  if linked then
+    let #[owner] := v.sections.filter (fun s => s.kind == 6 && s.file == r.extent)
+      | throw "ambiguous linked path table"
+    for tab in v.sections do
+      if tab.kind == 11 && tab.link == owner.link then tables := tables.push (tab.file.bytes src)
+  else
+    let count := r.symbols.foldl (fun n ns => max n ns.size) 0
+    if count > 0 then
+      let addr ← dynamicValue r.rows 6 "ambiguous runtime symbols" "missing runtime symbols"
+      tables := #[← v.runtimeBytes (some r.layers) src addr (count*f.symbol.size)]
+  for symbols in tables do
+    for i in [:symbols.size/f.symbol.size] do
+      if hit (f.field symbols f.symbol (i*f.symbol.size) .name) then
+        refs := refs+1
+        if refs > 1 then return true
+  return false
+
+def roleGoal (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool)
+    (raw : ByteArray) (force : Bool) : Except String PathStrings := do
+  let path := InterpSection.visible raw
+  let tag := if force then 15 else 29
+  let refs := r.strings
+  let run := refs.toList.zipIdx.reverse.findSome? fun ((k,_),i) => if k == 29 then some i else none
+  let rp := refs.toList.zipIdx.reverse.findSome? fun ((k,_),i) => if k == 15 then some i else none
+  let some i := run.orElse (fun _ => rp) | return if path.isEmpty then refs else refs.push (tag,some path)
+  let some (_,some old) := refs[i]? | throw "invalid selected path occurrence"
+  let converted := refs.set! i (tag,some path)
+  if old == raw then return converted
+  if !force && run.isSome then
+    if let some other := rp then
+      let some (_,index) := (r.rows.filter (fun row => pathStringTag row.1))[i]?
+        | throw "missing selected path index"
+      if raw.size > old.size || (← shared src v r linked (index+old.size)) then
+        return converted.set! other (15,some path)
+  return converted
+
+def goal (src : ByteArray) (s : PathNameSource) (raw : ByteArray) (force : Bool) :
+    Except String PathNameMeaning := do
+  if !multiple s then return MappedPathSet.setMeaning s.meaning (InterpSection.visible raw) force
+  let linked ← s.linked.mapM fun r => roleGoal src s.view r true raw force
+  let worlds ← s.worlds.mapM fun (page,roles) => do
+    return (page, ← roles.mapM (fun r => roleGoal src s.view r false raw force))
+  return MappedPathSet.normalize {s.meaning with linked,worlds}
+
+def check (src : ByteArray) (s : PathNameSource) (raw : ByteArray) (force : Bool)
+    (out : ByteArray) : Except String ByteArray := do
+  if !multiple s then return ← MappedPathSet.check src s (InterpSection.visible raw) force out
+  let some target ← pathNameSource out | throw "missing emitted path roles"
+  need (MappedPathSet.normalize target.meaning == (← goal src s raw force)) "published search-path occurrences differ"
+  need (MappedPathSet.policies target == MappedPathSet.policies s) "retained dynamic policy changed"
+  MappedPathSet.retainChanged src out
+  return out
+
+def choose (src : ByteArray) (source : Option PathNameSource) (raw : ByteArray) (force : Bool)
+    (ordinary : Except String ByteArray) : Except String ByteArray := do
+  if let some s := source then
+    if multiple s then return ← ordinary >>= check src s raw force
+  MappedPathSet.chooseSet src source (InterpSection.visible raw) force ordinary
+end Patchelf.CLI.PathOccurrences

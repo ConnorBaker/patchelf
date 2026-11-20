@@ -17,6 +17,7 @@ public import Patchelf.Elf.ClassNeeded
 public import Patchelf.Elf.StoredRunpathStop
 public import Patchelf.Elf.RuntimePathStop
 public import Patchelf.Elf.MappedPathStop
+public import Patchelf.CLI.PathOccurrences
 public import Patchelf.Elf.PathDynamicAdvance
 public import Patchelf.Elf.PathlessMemory
 
@@ -81,16 +82,18 @@ def printNeededLines (v : ClassView.View) (bytes : ByteArray) : IO Unit := do
 def flagDynStrings (e : ElfFile) (tag : DynTag) : IO (List ByteArray) :=
   IO.ofExcept (Run.dynStrings e tag)
 
-def flagReplacePathBytes (opts : Options) (path : ByteArray) : FlagRun Unit := do
-  let st ← get
+def flagPathResult (opts : Options) (st : FlagFileState) (path : ByteArray) :
+    Except CliError RunResult := do
   if let some expected := st.notes then
     if let some out := cacheFreePath? opts st.bytes path st.retained.isSome expected then
-      return ← flagStep (.ok (.bytes out)) .path
+      return .bytes out
   let e := st.parsed.elf
   if (e.dynamic.getD #[]).countP (·.isRpathish) > 1 then
-    flagStep (replaceMultiplePathsBytes opts st.bytes e path) .path
-  else
-    flagStep (replacePathRowsBytes opts st.bytes e path) .path
+    replaceMultiplePathsBytes opts st.bytes e path
+  else replacePathRowsBytes opts st.bytes e path
+
+def flagReplacePathBytes (opts : Options) (path : ByteArray) : FlagRun Unit := do
+  flagStep (flagPathResult opts (← get) path) .path
 
 def flagDropResolutionCache : FlagRun Unit := do
   let st ← get
@@ -233,9 +236,26 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
   else if let some arg := (a.pathValue "--set-rpath").orElse fun _ => a.pathValue "--add-rpath" then
     let path := if (a.pathValue "--add-rpath").isSome then appendPathComponent (oldPath.getD {}) arg else arg
     let convert := if opts.forceRpath then runpath.isSome else rpath.isSome && runpath.isNone
-    if oldPath != some path then flagDropResolutionCache
-    if convert || (!path.isEmpty || oldPath.isSome) && oldPath != some path then
-      flagReplacePathBytes opts path
+    let original := (← get).bytes
+    let someEdit := (a.pathValue "--add-rpath").isNone
+    let roles ← if someEdit then IO.ofExcept (ClassView.pathNameSource original) else pure none
+    if let some source := roles then
+      if ClassView.MappedPathSet.normalize source.meaning !=
+          (← IO.ofExcept (PathOccurrences.goal original source path opts.forceRpath)) then
+        flagDropResolutionCache
+        let st ← get
+        let currentRoles ← if st.bytes == original then pure roles else IO.ofExcept (ClassView.pathNameSource st.bytes)
+        let ordinary := do
+          match ← (flagPathResult opts st path).mapError CliError.message with
+          | .bytes bytes => return bytes
+          | _ => throw "expected search-path bytes"
+        let out ← IO.ofExcept (PathOccurrences.choose st.bytes currentRoles path opts.forceRpath ordinary)
+        flagStep (.ok (.bytes out)) .path
+      let _ ← IO.ofExcept (PathOccurrences.check original source path opts.forceRpath (← get).bytes)
+    else
+      if oldPath != some path then flagDropResolutionCache
+      if convert || (!path.isEmpty || oldPath.isSome) && oldPath != some path then
+        flagReplacePathBytes opts path
   if a.has "--print-needed" then
     let bytes := (← get).bytes
     let v ← IO.ofExcept (ClassView.view bytes)
@@ -325,6 +345,24 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
       unless target.any (fun m => m == m.withoutPaths && m.symbols == expected) do
         throw <| IO.userError "published path or symbol names differ after compound removal"
     else IO.ofExcept (observed.check input out)
+  if let some path := a.pathValue "--set-rpath" then
+    if !a.has "--remove-rpath" && !a.has "--shrink-rpath" && (a.pathValue "--add-rpath").isNone then
+      if let some source ← IO.ofExcept (ClassView.pathNameSource input) then
+        unless ClassView.MappedPathSet.hasRequestRole source (InterpSection.visible path) do
+          throw <| IO.userError "no acquired DYNAMIC for requested path"
+        let some target ← IO.ofExcept (ClassView.pathNameRoles out) | throw <| IO.userError "missing published path roles"
+        let mut expected ← IO.ofExcept (PathOccurrences.goal input source path opts.forceRpath)
+        if !a.renames.isEmpty then
+          let parsed ← IO.ofExcept ((parse input).mapError parseErrorMessage)
+          if let some renamed ← IO.ofExcept ((renamedSymbols parsed.elf a.renames).mapError CliError.message) then
+            let goal ← IO.ofExcept (renameNamesGoal input parsed.elf renamed)
+            expected := {expected with symbols := goal.getD expected.symbols}
+        let kept := fun (refs : ClassView.PathStrings) => refs.filter fun (tag,_) =>
+          !(tag == 1 && (!a.replacements.isEmpty || (a.bytesValue "--add-needed").isSome ||
+            (a.bytesValue "--remove-needed").isSome)) && !(tag == 14 && (a.bytesValue "--set-soname").isSome)
+        unless ClassView.MappedPathSet.mapStrings kept (ClassView.MappedPathSet.normalize target) ==
+            ClassView.MappedPathSet.mapStrings kept expected do
+          throw <| IO.userError "published search path or retained names differ from the request"
   if let some interp := a.bytesValue "--set-interpreter" then
     unless interp.isEmpty do
       let v ← IO.ofExcept (ClassView.view out)
@@ -711,9 +749,13 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         return ← publishPathOrNeeded a opts path input (← foreignPathFlags a out)
     if let some requested := request then
       if foreign || !a.has "--shrink-rpath" then
-        let result := ClassView.setClassPath pathInput requested opts.forceRpath
-          stageInterpreter (opts.pageSize.getD 4096)
-          (a.has "--no-clobber-old-sections")
+        let result := do
+          let ordinary := ClassView.setClassPath pathInput requested opts.forceRpath
+            stageInterpreter (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections")
+          if foreign || stageInterpreter.isSome then ordinary
+          else
+            PathOccurrences.choose pathInput (← ClassView.pathNameSource pathInput)
+              requested opts.forceRpath ordinary
         match result with
         | .ok out =>
           let accepted := foreign ||
