@@ -1,0 +1,354 @@
+{
+  "directBindings": 471,
+  "failedJoint": "FittingPublic.lean:1:0: error: import FitJoin failed, environment already contains 'VersionSupport.Fitting.sourceRole.match_3' from FitElection",
+  "fresh": [
+    {
+      "artifact": "3dad8e592ebec1c5b78b23d376ea9c22088faa8466899bba135c9df866475afa",
+      "direct": {
+        "FittingActionSource": "815caf58b0a6968b9fb5fe4435cebe0b5c0cfdf352b0582aeea1c42cec933ceb",
+        "FittingOuter": "832bd388394e6f9001943580f34d294350d2c3fc6f2e97ac0e57af6f7fc17287",
+        "FittingResume": "20bb87f639890ed6db6f8f7572ffb80e6bba5232c10836d8a79b24312bb352a1"
+      },
+      "matchesOwner": true,
+      "module": "FittingAtState"
+    },
+    {
+      "artifact": "d0450a279f0babedb374aa1548a80b24bf7b868f59ed7488c48a2e2a28c19143",
+      "direct": {
+        "RoleEvidence": "d24c8fcf92c734c1c50fd9f4d9cab9564124245aac5d11215cf114461263c112",
+        "RoleWalk": "3f771225b70b55fb5c9f7c336f3721196724aa9401a2c7c3e9ff3c4fb26c0cc9"
+      },
+      "matchesOwner": true,
+      "module": "SelectedSections"
+    },
+    {
+      "artifact": "d0c54fe823f0b6929ff3ab64dd860574598bc2b0f5d8983dae0548424afd6fd0",
+      "direct": {
+        "CountsForRows": "d481bda92f80d2f6386f57bd0fe6be9785da45f76607b5923331e0bf314a9cc5",
+        "FittingNames": "87253c01b6da4acee462cb2c255d903388c0854afca8864dbd0348a1d7403eda",
+        "PathScalarRecords": "aca7db03497027e802146a58f4d689df7261b0dfe45c8cc3cef5ebce839fc676",
+        "SelectedRole": "81fed665b055c2967e51b0cbc1df69ed71aa19b9262448e9ffddd0530b7c13b1",
+        "SelectedSections": "d0450a279f0babedb374aa1548a80b24bf7b868f59ed7488c48a2e2a28c19143"
+      },
+      "matchesOwner": true,
+      "module": "FitJoin"
+    },
+    {
+      "artifact": "aafa95194c9263534e536eda300e8526f37f300498c96d416b4ec7edc77315b6",
+      "direct": {
+        "FitJoin": "d0c54fe823f0b6929ff3ab64dd860574598bc2b0f5d8983dae0548424afd6fd0",
+        "ImportJoin": "45cf9ba3e4c88748ab25e14e3e404127d956f3add7a8167053e45244d7a8cc51",
+        "SectionsChanged": "5e7c337d1ad35d2c1247e0dbc0034c8a337f767a18ea3197916003b946a6a6ad"
+      },
+      "matchesOwner": true,
+      "module": "WholeVersion"
+    },
+    {
+      "artifact": "8e68b666ac16e59159d5ef3a4ed37a59b4e969885bae9cbc5d83f7341ccba0a2",
+      "direct": {
+        "ObjectResource": "62b66537cda879639ad5185ad19366212141c097e316b79b6567c41c2d008c76",
+        "PhysicalSlot": "de161565c561d85ead76c8ca303303eb1c2392ee31733c63b1ea0ed7eda8f46b",
+        "VersionEffects": "6fe1ef71a1aad8943579ee5ace61b8941a16ba3ab1d9b37d43ffee6381070500",
+        "WholeVersion": "aafa95194c9263534e536eda300e8526f37f300498c96d416b4ec7edc77315b6"
+      },
+      "matchesOwner": true,
+      "module": "FitCheck"
+    },
+    {
+      "artifact": "5db29e4a42f65c187294fd7a686269c88c346856960b5d5b96468c457b77cc60",
+      "direct": {
+        "FitCheck": "8e68b666ac16e59159d5ef3a4ed37a59b4e969885bae9cbc5d83f7341ccba0a2",
+        "FittingAtState": "3dad8e592ebec1c5b78b23d376ea9c22088faa8466899bba135c9df866475afa",
+        "FittingOS": "6691388c154ffa997ed8619a129ef5b1ce375b9bca625a06ad73c5fd1a3980d6",
+        "FittingOccurrence": "ff5d65ffadb39cae83068cee8970d0cf32af21be5cbc91e224732c4beabb91fa",
+        "FittingPublish": "f45ddd5de1bffbcc8ed92128fc1c0340f97439fbb5e468e73aabe2f8fbe41347",
+        "PublicationFacts": "cc5f57d1eb6989faed6cd819e00efa9559c34e0b25e5e87337e02d446c21390f",
+        "ValidSlot": "bde5631ad978ccdbf1b0172347faa3feb56a3e684af781407b5bc1ed99a8f191"
+      },
+      "matchesOwner": true,
+      "module": "FittingPublic"
+    },
+    {
+      "artifact": "dee8800eace376cd4686adfc1d858159e7f287219cbefc3dc26645fd21ca6bc3",
+      "direct": {
+        "FittingPublic": "5db29e4a42f65c187294fd7a686269c88c346856960b5d5b96468c457b77cc60",
+        "FittingRunFlags": "e54bddc86f27b3b94d148122ff102d28b421172b28bb491951c4dc857952bcb0",
+        "ParsedFittingArgs": "2c2b8dc3bef9a7be99cceda0a468d432369f1fc8afc7a16e4de3d7602b02fe9d"
+      },
+      "matchesOwner": true,
+      "module": "FittingLiteral"
+    },
+    {
+      "artifact": "3bbdb203f36aafe104500d86fb06851732a8a4408d34c0d1cd06ccc21f6fb151",
+      "direct": {
+        "FittingPublic": "5db29e4a42f65c187294fd7a686269c88c346856960b5d5b96468c457b77cc60",
+        "ParseSlot": "3bce3074670a72dd43cf7bc63a96edcb7ca9b9bce886552111c68046fa685eea"
+      },
+      "matchesOwner": true,
+      "module": "FittingUniform"
+    },
+    {
+      "artifact": "9049bc338ee2191d8aadee0bf7808bbcbc4b3637207784a86d17b9b72177d811",
+      "direct": {
+        "FittingLiteral": "dee8800eace376cd4686adfc1d858159e7f287219cbefc3dc26645fd21ca6bc3",
+        "FittingUniform": "3bbdb203f36aafe104500d86fb06851732a8a4408d34c0d1cd06ccc21f6fb151"
+      },
+      "matchesOwner": true,
+      "module": "FittingQualifiedRun"
+    }
+  ],
+  "kernel": "Lean 4.29.1",
+  "old49Matching": [
+    "AllocationBacking",
+    "Bridge",
+    "CountSupports",
+    "CountsForRows",
+    "Enroll",
+    "Factor",
+    "FittingNames",
+    "FlagPathStep",
+    "HashFrame",
+    "HashReplay",
+    "HashSource",
+    "LayoutSlot",
+    "MappedElection",
+    "MappedNameCells",
+    "MovedParse",
+    "NameFrame",
+    "NameWalkDefs",
+    "NoteMemoryView",
+    "OriginalInputs",
+    "Patchelf.Elf.ClassDynamicReadback",
+    "Patchelf.Elf.ClassViewFrame",
+    "PathScalarRecords",
+    "PhysicalSlot",
+    "PlanName",
+    "ProgramBacking",
+    "ProjectedSpellingPool",
+    "Relocations",
+    "RewriteFrame",
+    "RewriteRange",
+    "RewriteSpan",
+    "RoleEvidence",
+    "RoleOutcome",
+    "RolesLight",
+    "SelectedCollect",
+    "SelectedElection",
+    "SelectedSections",
+    "SelectedWorld",
+    "SonameProjection",
+    "SourceNameCells",
+    "StopStep",
+    "TypedCommand",
+    "TypedFrame",
+    "TypedRows",
+    "TypedSlot"
+  ],
+  "old49SupersededBindings": [
+    [
+      "SelectedSections",
+      "RoleWalk"
+    ]
+  ],
+  "productFacetsComparedAcrossTwo9eRoots": 448,
+  "researchKernelChecks": [
+    "AllocationBacking",
+    "AuxiliaryFoldEq",
+    "Bridge",
+    "Certify",
+    "CleanupSource",
+    "CountSupports",
+    "CountedProof",
+    "CountsForRows",
+    "DefinitionFrame",
+    "DemandSupport",
+    "Dirty",
+    "Enroll",
+    "Factor",
+    "FitCheck",
+    "FitJoin",
+    "FittingActionSource",
+    "FittingActions",
+    "FittingAtState",
+    "FittingDispatch",
+    "FittingLiteral",
+    "FittingNames",
+    "FittingOS",
+    "FittingOccurrence",
+    "FittingOuter",
+    "FittingPublic",
+    "FittingPublish",
+    "FittingQualifiedRun",
+    "FittingRequest",
+    "FittingResume",
+    "FittingRunFlags",
+    "FittingUniform",
+    "FlagPathStep",
+    "FreshPool",
+    "HashFrame",
+    "HashReplay",
+    "HashSource",
+    "ImportFrame",
+    "ImportJoin",
+    "ImportResource",
+    "LayoutSlot",
+    "LinkedSlot",
+    "MappedElection",
+    "MappedNameCells",
+    "MixedImports",
+    "MovedParse",
+    "NameFrame",
+    "NameWalkDefs",
+    "NoteMemoryView",
+    "OSPathFrame",
+    "ObjectJoin",
+    "ObjectPayloadCertify",
+    "ObjectPayloadSupport",
+    "ObjectResource",
+    "ObjectSupport",
+    "OriginalInputs",
+    "ParentFold",
+    "ParentTransport",
+    "ParseSlot",
+    "ParsedFittingArgs",
+    "Patchelf.Elf.ClassDynamicReadback",
+    "Patchelf.Elf.ClassViewFrame",
+    "PathScalarRecords",
+    "PhysicalSlot",
+    "PlanName",
+    "PoolModel",
+    "PoolRecords",
+    "ProgramBacking",
+    "ProjectedSpellingPool",
+    "PublicationFacts",
+    "Relocations",
+    "RewriteEmit",
+    "RewriteFrame",
+    "RewriteRange",
+    "RewriteSpan",
+    "RoleEvidence",
+    "RoleOutcome",
+    "RolePool",
+    "RoleWalk",
+    "RolesLight",
+    "RuntimeSupport",
+    "SectionSupport",
+    "SectionsChanged",
+    "SelectedCollect",
+    "SelectedElection",
+    "SelectedRole",
+    "SelectedSections",
+    "SelectedWorld",
+    "SlotEmit",
+    "SlotMapped",
+    "SlotName",
+    "SlotVersion",
+    "SonameProjection",
+    "SourceNameCells",
+    "StopStep",
+    "StringReads",
+    "TypedCommand",
+    "TypedFrame",
+    "TypedRows",
+    "TypedSlot",
+    "ValidSlot",
+    "VersionEffects",
+    "VirtualRecord",
+    "WholeVersion"
+  ],
+  "roots": {
+    "FittingLiteral": {
+      "Cli": {
+        "modules": 2,
+        "nonblank": 1604,
+        "physical": 1778
+      },
+      "production": {
+        "modules": 110,
+        "nonblank": 30161,
+        "physical": 33490
+      },
+      "research": {
+        "modules": 99,
+        "nonblank": 6594,
+        "physical": 7149
+      }
+    },
+    "FittingPublic": {
+      "Cli": {
+        "modules": 2,
+        "nonblank": 1604,
+        "physical": 1778
+      },
+      "production": {
+        "modules": 110,
+        "nonblank": 30161,
+        "physical": 33490
+      },
+      "research": {
+        "modules": 96,
+        "nonblank": 6473,
+        "physical": 7015
+      }
+    },
+    "FittingQualifiedRun": {
+      "Cli": {
+        "modules": 2,
+        "nonblank": 1604,
+        "physical": 1778
+      },
+      "production": {
+        "modules": 110,
+        "nonblank": 30161,
+        "physical": 33490
+      },
+      "research": {
+        "modules": 103,
+        "nonblank": 6761,
+        "physical": 7324
+      }
+    },
+    "FittingUniform": {
+      "Cli": {
+        "modules": 2,
+        "nonblank": 1604,
+        "physical": 1778
+      },
+      "production": {
+        "modules": 110,
+        "nonblank": 30161,
+        "physical": 33490
+      },
+      "research": {
+        "modules": 99,
+        "nonblank": 6616,
+        "physical": 7163
+      }
+    }
+  },
+  "sdkFrontier": 13,
+  "sourceFallback": [
+    "ParseSlot",
+    "PoolModel",
+    "ValidSlot"
+  ],
+  "transitiveBindings": 7733,
+  "union": {
+    "Cli": {
+      "modules": 2,
+      "nonblank": 1604,
+      "physical": 1778
+    },
+    "production": {
+      "modules": 110,
+      "nonblank": 30161,
+      "physical": 33490
+    },
+    "research": {
+      "modules": 103,
+      "nonblank": 6761,
+      "physical": 7324
+    }
+  },
+  "wrapperDirectCount": 182
+}
