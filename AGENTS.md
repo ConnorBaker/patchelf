@@ -4,7 +4,9 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 11:12 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 11:20 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+
+The f646ffeb comparator passes the full native suites and repairs owner displacement. A read-only data export can still return a different byte after successful SET. At pool+39, the actual native value changes from 105 to 112; at +38 the overlap is equal. Test both the address and the bytes through it, with file-backed initial values distinguished from relocations and runtime writes. The counted wire is already present in a fresh pool; its index can satisfy both the original program and path reader. [Actual native cases and alternative](research/production-cli-parity/runtime-path-stop/counted-slot-refutation/README.md).
 
 F2/F3 recurred on 39bf98fa: all 24 path and export controls pass, yet seven moved pools leave their actual local section symbol behind. Raising the original pool alignment to 32 also yields an accepted, misaligned result. A loaded data export still returned byte 105 while its address relative to DT_STRTAB changed from +7 to −81. Elect all symbol owners and declared alignment before choosing a target. Include these reads in the integrated caller. [Counterexamples](research/production-cli-parity/runtime-path-stop/counted-slot-refutation/README.md).
 
