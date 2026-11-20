@@ -1,0 +1,390 @@
+[
+  {
+    "arch": "armhf",
+    "kind": "normal",
+    "source": "3be252240c726af7af9a54e385e660c6302e0d31610231340fa0da118efa252b",
+    "original": [
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "NEEDED",
+        "ld-linux-armhf.so.3"
+      ],
+      [
+        "SONAME",
+        "libz.so.1"
+      ]
+    ],
+    "stage": 0,
+    "command": [
+      0,
+      "",
+      ""
+    ],
+    "sentinel": false,
+    "middle": [
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "NEEDED",
+        "ld-linux-armhf.so.3"
+      ],
+      [
+        "SONAME",
+        "libz.so.1"
+      ],
+      [
+        "RUNPATH",
+        "$ORIGIN/providers"
+      ]
+    ],
+    "target": [
+      [
+        "NEEDED",
+        "libnix-probe.so"
+      ],
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "NEEDED",
+        "ld-linux-armhf.so.3"
+      ],
+      [
+        "SONAME",
+        "libz.so.1"
+      ],
+      [
+        "RUNPATH",
+        "$ORIGIN/providers"
+      ]
+    ],
+    "file": "7a8214129150061a40dd00190c04a898fb757bb700ebe9907b9d4e186dbd19bf",
+    "guest": [
+      0,
+      "1.3.1",
+      ""
+    ],
+    "missing": [
+      21,
+      "",
+      ""
+    ]
+  },
+  {
+    "arch": "armhf",
+    "kind": "nameless",
+    "source": "d1c989facb5e805c158ed3886926be2606bec8a35ad81c96d3927a826bae9cbd",
+    "original": [
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "NEEDED",
+        "ld-linux-armhf.so.3"
+      ]
+    ],
+    "stage": 0,
+    "command": [
+      0,
+      "",
+      ""
+    ],
+    "sentinel": false,
+    "middle": [
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "NEEDED",
+        "ld-linux-armhf.so.3"
+      ],
+      [
+        "RUNPATH",
+        "$ORIGIN/providers"
+      ]
+    ],
+    "target": [
+      [
+        "NEEDED",
+        "libnix-probe.so"
+      ],
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "NEEDED",
+        "ld-linux-armhf.so.3"
+      ],
+      [
+        "RUNPATH",
+        "$ORIGIN/providers"
+      ]
+    ],
+    "file": "f3a02abc4ed52c8240d4882d8544fe211a44ad980c4f87968ae8d116030fdabf",
+    "guest": [
+      0,
+      "1.3.1",
+      ""
+    ],
+    "missing": [
+      21,
+      "",
+      ""
+    ]
+  },
+  {
+    "arch": "armhf",
+    "kind": "one-spare",
+    "source": "2f68689d98e1e95a228e158edb66043532f1fcb58802454d31e8f762af9338a5",
+    "original": [
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "NEEDED",
+        "ld-linux-armhf.so.3"
+      ],
+      [
+        "SONAME",
+        "libz.so.1"
+      ]
+    ],
+    "stage": 0,
+    "command": [
+      1,
+      "",
+      "patchelf: extension crosses a protection page\n"
+    ],
+    "sentinel": true,
+    "middle": [
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "NEEDED",
+        "ld-linux-armhf.so.3"
+      ],
+      [
+        "SONAME",
+        "libz.so.1"
+      ],
+      [
+        "RUNPATH",
+        "$ORIGIN/providers"
+      ]
+    ]
+  },
+  {
+    "arch": "armhf",
+    "kind": "no-spare",
+    "source": "ab69e4b53630b9ae1f8828d80d2b14d6b29c652b1fa8d2b3fb17b9a5302cae0b",
+    "original": [
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "NEEDED",
+        "ld-linux-armhf.so.3"
+      ],
+      [
+        "SONAME",
+        "libz.so.1"
+      ]
+    ],
+    "stage": 1,
+    "command": [
+      1,
+      "",
+      "patchelf: missing spare dynamic row\n"
+    ],
+    "sentinel": true
+  },
+  {
+    "arch": "s390x",
+    "kind": "normal",
+    "source": "fa0716c8ae604688134746e733229bfda395f48acab5c3b831fb13544396f8c2",
+    "original": [
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "SONAME",
+        "libz.so.1"
+      ]
+    ],
+    "stage": 0,
+    "command": [
+      0,
+      "",
+      ""
+    ],
+    "sentinel": false,
+    "middle": [
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "SONAME",
+        "libz.so.1"
+      ],
+      [
+        "RUNPATH",
+        "$ORIGIN/providers"
+      ]
+    ],
+    "target": [
+      [
+        "NEEDED",
+        "libnix-probe.so"
+      ],
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "SONAME",
+        "libz.so.1"
+      ],
+      [
+        "RUNPATH",
+        "$ORIGIN/providers"
+      ]
+    ],
+    "file": "e18cd60275150d8ea60134bb5fbf2aafb65e5240b571da0527b1ff2a4ea5e218",
+    "guest": [
+      0,
+      "",
+      ""
+    ],
+    "missing": [
+      127,
+      "",
+      "/tmp/patchelf-nodeflib-guest-rwa6zojh/client: error while loading shared libraries: libnix-probe.so: cannot open shared object file: No such file or directory\n"
+    ]
+  },
+  {
+    "arch": "s390x",
+    "kind": "nameless",
+    "source": "72deaa69656e14f82d9ded69a4b3240a523b18b96629e7c846b75a54feb1d48d",
+    "original": [
+      [
+        "NEEDED",
+        "libc.so.6"
+      ]
+    ],
+    "stage": 0,
+    "command": [
+      0,
+      "",
+      ""
+    ],
+    "sentinel": false,
+    "middle": [
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "RUNPATH",
+        "$ORIGIN/providers"
+      ]
+    ],
+    "target": [
+      [
+        "NEEDED",
+        "libnix-probe.so"
+      ],
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "RUNPATH",
+        "$ORIGIN/providers"
+      ]
+    ],
+    "file": "9f49f5ba8d2b839a72b2a752cf91bcb62ab27a8c26514aaab869b06f61180cf9",
+    "guest": [
+      0,
+      "",
+      ""
+    ],
+    "missing": [
+      127,
+      "",
+      "/tmp/patchelf-nodeflib-guest-rwa6zojh/client: error while loading shared libraries: libnix-probe.so: cannot open shared object file: No such file or directory\n"
+    ]
+  },
+  {
+    "arch": "s390x",
+    "kind": "one-spare",
+    "source": "646d27f1d1150fe0dee571095651bdb57c0d987b18af8b3fdc4b3bba00edf072",
+    "original": [
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "SONAME",
+        "libz.so.1"
+      ]
+    ],
+    "stage": 0,
+    "command": [
+      1,
+      "",
+      "patchelf: missing spare dynamic row\n"
+    ],
+    "sentinel": true,
+    "middle": [
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "SONAME",
+        "libz.so.1"
+      ],
+      [
+        "RUNPATH",
+        "$ORIGIN/providers"
+      ]
+    ]
+  },
+  {
+    "arch": "s390x",
+    "kind": "no-spare",
+    "source": "301159c5e99d95e3ebcb2134dbca957a118c495ea7997c656acc009add151d4f",
+    "original": [
+      [
+        "NEEDED",
+        "libc.so.6"
+      ],
+      [
+        "SONAME",
+        "libz.so.1"
+      ]
+    ],
+    "stage": 1,
+    "command": [
+      1,
+      "",
+      "patchelf: missing spare dynamic row\n"
+    ],
+    "sentinel": true
+  }
+]
