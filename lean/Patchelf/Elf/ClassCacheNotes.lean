@@ -105,13 +105,13 @@ def runtimeNoteAreas (v : View) (size : Nat) (program : Nat → Slot → Nat) :
         areas := ⟨i,area,align,distinct.length == 1⟩ :: areas
   return areas.reverse
 
-/-- Walk relative to the segment origin, using its own alignment. A matching
-    physical record is retained even if its descriptor is unusable for lookup. -/
-def cacheNotesIn (f : Format) (a : RuntimeNoteArea) (bytes : ByteArray) :
-    Except String (List RuntimeCacheNote) := do
+/-- Decode complete NOTE records using segment-relative alignment. The projection
+    receives the record, name and descriptor spans relative to the supplied window. -/
+def recordsIn (f : Format) (a : RuntimeNoteArea) (bytes : ByteArray)
+    (select : Nat → Span → Span → Span → Option α) : Except String (List α) := do
   need (bytes.size == a.area.len && a.alignment ≥ 4) "invalid runtime NOTE window"
   let align := fun n => (n+a.alignment-1)/a.alignment*a.alignment
-  let rec walk (pos : Nat) (acc : List RuntimeCacheNote) : Nat → Except String (List RuntimeCacheNote)
+  let rec walk (pos : Nat) (acc : List α) : Nat → Except String (List α)
     | 0 => pure acc.reverse
     | fuel+1 => do
       if bytes.size < pos+12 then return acc.reverse
@@ -125,13 +125,37 @@ def cacheNotesIn (f : Format) (a : RuntimeNoteArea) (bytes : ByteArray) :
       -- name or descriptor. Earlier records and the next PT_NOTE still count.
       if name+nameSize > bytes.size || after > bytes.size then return acc.reverse
       let next := min bytes.size (pos+align (after-pos))
-      let acc := if kind == nixCacheNoteType.toNat && nameSize == nixCacheOwner.size &&
-          bytes.extract name (name+nameSize) == nixCacheOwner then
-        ⟨a.segment,a.area,⟨a.area.pos+pos,next-pos⟩,⟨a.area.pos+desc,descSize⟩⟩ :: acc else acc
+      let selected := select kind ⟨pos,next-pos⟩ ⟨name,nameSize⟩ ⟨desc,descSize⟩
+      let acc := match selected with | some value => value :: acc | none => acc
       walk next acc fuel
-  let notes ← walk 0 [] (bytes.size/12+1)
+  walk 0 [] (bytes.size/12+1)
+
+def cacheNotesIn (f : Format) (a : RuntimeNoteArea) (bytes : ByteArray) :
+    Except String (List RuntimeCacheNote) := do
+  let absolute := fun (s : Span) => Span.mk (a.area.pos+s.pos) s.len
+  let notes ← recordsIn f a bytes fun kind record name desc =>
+    if kind == nixCacheNoteType.toNat && name.bytes bytes == nixCacheOwner then
+      some ⟨a.segment,a.area,absolute record,absolute desc⟩
+    else none
   need (a.sharedOrigin || notes.isEmpty) "mapped cache location depends on the loader page size"
   return notes
+
+abbrev NoteMeaning := Nat × ByteArray × ByteArray
+
+/-- Ordered note type, name and descriptor for each program row. Padding and
+    placement are erased. All supported page worlds must agree on the result. -/
+def View.noteMeanings (v : View) (src : ByteArray) : Except String (Array (List NoteMeaning)) := do
+  let program := fun i => v.format.field src v.format.program (v.phBase i)
+  let areas ← runtimeNoteAreas v src.size program
+  let mut observed : Array (Option (List NoteMeaning)) := Array.replicate v.segments.size none
+  for a in areas do
+    let bytes := a.area.bytes src
+    let notes ← recordsIn v.format a bytes fun kind _ name desc =>
+      some (kind,name.bytes bytes,desc.bytes bytes)
+    if let some previous := observed[a.segment]! then
+      need (previous == notes) "retained NOTE meanings depend on the loader page size"
+    observed := observed.set! a.segment (some notes)
+  return observed.map (·.getD [])
 
 def RuntimeNoteArea.readAll (f : Format) (src : ByteArray) (areas : List RuntimeNoteArea) :
     Except String (List RuntimeCacheNote) := do

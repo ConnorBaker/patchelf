@@ -84,14 +84,21 @@ def dormant (input : ByteArray) (e : ElfFile) (idx : Nat) (desc : ByteArray) :
     p.type == Layout.PhType.PT_NOTE && p.offset == sec.offset &&
     p.vaddr == sec.addr && p.filesz.val == size && p.memsz.val == 0) | throw unsupported
   let word := v.format.program.locate .memorySize (v.phBase i)
-  if !word.within input.size || word.overlaps v.ehdr || word.overlaps v.sht ||
-      e.sections.any (fun s => s.type != Layout.ShType.SHT_NOBITS &&
-        word.overlaps ⟨s.offset.val,s.encodedSize⟩) || e.phdrs.any (fun h =>
-        h.type != Layout.PhType.PT_LOAD && h.type != Layout.PhType.PT_PHDR &&
-        word.overlaps ⟨h.offset.val,h.filesz.val⟩) then throw unsupported
   let program := activatedProgram v input i size
   let areas ← ClassView.runtimeNoteAreas v input.size program
-  if areas.any (fun a => word.overlaps a.area) then throw unsupported
+  let sections := e.sections.toList.filterMap fun s =>
+    if s.type == Layout.ShType.SHT_NOBITS then none
+    else some (ClassView.Span.mk s.offset.val s.encodedSize)
+  let programs := e.phdrs.toList.filterMap fun h =>
+    if h.type == Layout.PhType.PT_LOAD || h.type == Layout.PhType.PT_PHDR then none
+    else some (ClassView.Span.mk h.offset.val h.filesz.val)
+  let readers := [v.ehdr,v.sht] ++ sections ++ programs ++ areas.map (·.area)
+  let shared := readers.filterMap fun s =>
+    let lo := max s.pos word.pos
+    let hi := min (s.pos+s.len) (word.pos+word.len)
+    if lo < hi then some (ClassView.Span.mk lo (hi-lo)) else none
+  let ws := [(word,StoredNeeded.encode v.format word.len size)]
+  if !decide (StoredNeeded.Licensed input ws shared) then throw unsupported
   let [n] ← ClassView.RuntimeNoteArea.readAll v.format input areas | throw unsupported
   if n.segment != i || n.area != ⟨p.offset.val,size⟩ || n.descriptor.bytes input != desc ||
       (← runtimeOwner v e (some idx) n) != idx then throw unsupported
@@ -200,8 +207,17 @@ def removeWithProgramMap (input : ByteArray) (e : ElfFile) :
         if old == noteIdx && readU8 output (pos + 4) &&& 15 == 3 then
           output := splice output (pos + 8) (writeU64 0)
   let target ← ClassView.view output
-  unless (← target.runtimeCacheNotes output).isEmpty do
+  let source ← ClassView.view input
+  let before ← source.noteMeanings input
+  let after ← target.noteMeanings output
+  if after.any (fun rows => rows.any fun (kind,name,_) =>
+      kind == ClassView.nixCacheNoteType.toNat && name == ClassView.nixCacheOwner) then
     throw "cache invalidation leaves a loader-visible note"
+  for (notes,i) in before.toList.zipIdx do
+    if runtime.any (·.segment == i) then continue
+    let retained := indices[i]?.join.bind (fun j => after[j]?)
+    unless retained.getD [] == notes do
+      throw "cache invalidation changes another mapped NOTE"
   return (output, fun i => do
     let some idx := indices[i]? | throw "retained program record index out of bounds"
     let some index := idx | throw "cache invalidation conflicts with a retained program payload"
