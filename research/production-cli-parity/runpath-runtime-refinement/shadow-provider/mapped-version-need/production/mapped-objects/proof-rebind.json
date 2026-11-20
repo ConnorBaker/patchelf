@@ -1,0 +1,57 @@
+{
+  "production": "136f2c8e461b22a8275034195a53af0cce08396a",
+  "sdk": "4.29.1",
+  "modules": [
+    {
+      "module": "StringReads",
+      "path": "research/production-cli-parity/verdef-cleanup/StringReads.lean",
+      "sha256": "9bb1c2be33f8b4d34c28efdfeecd94522dcdf752ce8e240f7ea76739cd08ac73",
+      "artifact_sha256": "f9fd94773d638f3067771f5dee7003edc3f733de8def62169f701df09d110ab1",
+      "diagnostics": []
+    },
+    {
+      "module": "Occurrences",
+      "path": "research/production-cli-parity/verdef-cleanup/Occurrences.lean",
+      "sha256": "04db8510368e1568540e3b3ab98bccd944080c9933a8fb4217823b486825504e",
+      "artifact_sha256": "cf0aba2d1bae8ea6db3a92b540c333da118a6eb245054261e5129c6373dde552",
+      "diagnostics": []
+    },
+    {
+      "module": "PathStrings",
+      "path": "research/production-cli-parity/verdef-cleanup/PathStrings.lean",
+      "sha256": "48a81961f6f76d78afa429c4ed1b4fdf2c55e529ce66c298e74a4db71c719dfe",
+      "artifact_sha256": "22a362314e2ae26daf83f5838765d96d976004a39539cd3c0494c7ad798fb0dd",
+      "diagnostics": []
+    },
+    {
+      "module": "FixedRead",
+      "path": "research/production-cli-parity/runpath-runtime-refinement/shadow-provider/mapped-version-need/production/FixedRead.lean",
+      "sha256": "7a33ef87fead3c7586fa1bb2baff8861ae3e1cd2e93d59e994ba48fa76041c5c",
+      "artifact_sha256": "7abf25c4cc8a3c82e9a4b7682f9680b556efd66502f85b9fa3b843e1dee63ce0",
+      "diagnostics": [
+        "'Patchelf.Elf.NeededReplacement.fixed_read_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ]
+    },
+    {
+      "module": "SpellingNames",
+      "path": "research/production-cli-parity/runpath-runtime-refinement/shadow-provider/mapped-version-need/production/mapped-objects/SpellingNames.lean",
+      "sha256": "0e269091aecdd156323e0fdac216af774a9b89f64a1ee3635b718363d0eb0bef",
+      "artifact_sha256": "f2bff19dade0105e192bfdde669c453a59115f390162734cb3ebe20f76c3b009",
+      "diagnostics": [
+        "'Patchelf.Elf.NeededReplacement.spellBytes_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'Patchelf.Elf.NeededReplacement.foreignReplaceWithSpelling_primary' depends on axioms: [propext,",
+        " Classical.choice,",
+        " Quot.sound]"
+      ]
+    },
+    {
+      "module": "SpellingRequests",
+      "path": "research/production-cli-parity/runpath-runtime-refinement/shadow-provider/mapped-version-need/production/SpellingRequests.lean",
+      "sha256": "f34833c98b661fb874f0ef5d73703cc7d118ebd8f38117c08732b6d12b4a2cc9",
+      "artifact_sha256": "8026745d9a66ac8d8820ca7b8bab5f01bb3453f8ac9d00ee209a64e6dcd67cf8",
+      "diagnostics": [
+        "'Patchelf.Elf.NeededReplacement.spellBytes_requested' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ]
+    }
+  ]
+}

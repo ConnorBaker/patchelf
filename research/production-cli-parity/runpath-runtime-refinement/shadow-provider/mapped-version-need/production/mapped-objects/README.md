@@ -32,3 +32,14 @@ The source licence proves the simultaneous fixed writes and protected first-NUL 
 The 136f2c8e public Main cone grows by 59 physical lines against its own parent. The source spans and checked meanings are shared with existing writers. Ten paired ordinary cold-process runs per binary after three warmup pairs on the same-origin provider input produced identical bytes, with median wall time 117.4 ms at eed and 118.0 ms at 136f2c8e. The shadowed input changed output bytes as required; medians were 98.5 and 109.4 ms. These include process startup and do not isolate proof or algorithm costs. [Git source inventory](costs.json) · [Samples and peak RSS](timing.json) · [Measurement script](timing.py)
 
 To reproduce the nine controls, generate the sibling occurrence fixtures, then run `python3 initial-objects.py OCCURRENCES EDITOR QEMU SYSROOT REPORT.json`. For the donor and PHT probes use the same first four inputs with `alternative.py`. Each runner uses fresh output files. [Native control script](initial-objects.py)
+
+### Source proof on joined production 136f2c8e
+
+The new wrapper preserves every successful output of the actual joined
+`foreignReplace`. Its fallback callback runs only after the original choices
+fail. The proof follows the shared `foreignWith` control flow, including
+source role election, instead of running the constructors a second time.
+The same build checked the existing first-NUL lookup, requested spelling and
+fixed-read laws. Which original files admit a public replacement preserving
+both object views remains a separate applicability question.
+[Wrapper and lookup theorems](SpellingNames.lean) · [Six compiled sources and artifacts](proof-rebind.json).
