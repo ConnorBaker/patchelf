@@ -122,7 +122,8 @@ def View.placeStack (v : View) (input : ByteArray) (enable : Bool) (pageSize? : 
     starts ensure that previously visited ranges stay above the new page. -/
 def freeHeaderPage? (base page : Nat) (claims : Array Span) : Option Nat := do
   guard (page != 0 && base % page == 0)
-  let top := (claims.qsort (fun left right => right.pos < left.pos)).foldl (init := base) fun top claim =>
+  let sorted := claims.toList.mergeSort (fun left right => decide (right.pos ≤ left.pos))
+  let top := sorted.foldl (init := base) fun top claim =>
     if claim.overlaps ⟨top-page,page⟩ then claim.pos / page * page else top
   guard (65536 + page ≤ top)
   return top-page
