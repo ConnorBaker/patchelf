@@ -1,0 +1,78 @@
+{
+  "source": "d18b3f3f00c960ecee78f79ac7eb52c58e5f1681",
+  "exe": "e1d4274c441769fadd547ce42a2f606bfb522b82380b3e8dfb856adc6c695efa",
+  "baseline_source": "5abd88f915f3e2af92e8c5039f95c8223c186e6c",
+  "baseline_exe": "5ff63e2efe0eca0c72a20b4d0d5673794f78bbb51c083afda28e13a11f370b08",
+  "official_counts": {
+    "0": 65,
+    "77": 9
+  },
+  "local_counts": {
+    "PASS": 80,
+    "SKIP": 1
+  },
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "deltas": {
+    "official": {},
+    "local": {},
+    "property_equal": true,
+    "abi_equal": true,
+    "composition_by_writer_equal": false,
+    "supplement_equal": true,
+    "composition_changes": {
+      "r-only.elf/write": {
+        "before": [
+          0,
+          "",
+          "",
+          "181c9c43a15daf12a0a55903c11012bf881fb5028666d50998a169319f689632",
+          0
+        ],
+        "after": [
+          0,
+          "",
+          "",
+          "779c61148ff91c924162f368ffbd7f790f18b2d19662f2d16c86fb37647fbda9",
+          0
+        ]
+      },
+      "r-only.elf/print-set": {
+        "before": [
+          0,
+          "410a",
+          "",
+          "181c9c43a15daf12a0a55903c11012bf881fb5028666d50998a169319f689632",
+          0
+        ],
+        "after": [
+          0,
+          "410a",
+          "",
+          "779c61148ff91c924162f368ffbd7f790f18b2d19662f2d16c86fb37647fbda9",
+          0
+        ]
+      }
+    }
+  },
+  "official_fixture_tools_scripts_and_seed_identical": true,
+  "all_81_local_scripts_identical": true,
+  "upstream_skips": [
+    "verdef-relocate",
+    "set-rpath-rel-map",
+    "remove-rld-map-rel",
+    "large-page-dynamic",
+    "executable-header-rewrite",
+    "executable-page-growth",
+    "header-load-pht-growth",
+    "short-first-segment",
+    "strip-gap-rewrite"
+  ],
+  "local_skips": [
+    "version-section-references"
+  ],
+  "results_sha256": "b07d6ea174a44c87259bbd8b8ab61421bf76374a77dece666912378818bbdb29",
+  "suite_receipt_sha256": "6e112962dae20e9b9c3f02926937d8747be8a9938bfc2916bd92a7e1014176e9",
+  "baseline_receipt_sha256": "eb6f3bf9e9950bb2ffb68abbf582f5494970f4e64f4cbf589608900783076230",
+  "binding_receipt_sha256": "38df3622c91ca955625262d50eee36bc60e422191b5e80419e3a0cc6d67764f5",
+  "suite_log_sha256": "2b7cd51cc0755b317296c413278f0d4bd5ed179e67aec0b499332098c404d68a"
+}
