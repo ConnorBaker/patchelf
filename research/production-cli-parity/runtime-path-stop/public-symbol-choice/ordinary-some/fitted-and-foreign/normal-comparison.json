@@ -1,0 +1,124 @@
+{
+  "accepted": 95,
+  "refused": 33,
+  "commandDifferences": {
+    "normalB-1540-input-program-exact-set": [
+      [
+        1,
+        "",
+        "patchelf: short spelling requires bounded supported non-version consumers"
+      ],
+      [
+        1,
+        "",
+        "patchelf: short spelling requires bounded supported consumers"
+      ]
+    ],
+    "normalB-1540-input-both-exact-set": [
+      [
+        1,
+        "",
+        "patchelf: short spelling requires bounded supported non-version consumers"
+      ],
+      [
+        1,
+        "",
+        "patchelf: short spelling requires bounded supported consumers"
+      ]
+    ],
+    "normalB-1540-output-split-different-set": [
+      [
+        1,
+        "",
+        "patchelf: short spelling requires bounded supported non-version consumers"
+      ],
+      [
+        1,
+        "",
+        "patchelf: short spelling requires bounded supported consumers"
+      ]
+    ]
+  },
+  "covered": [
+    {
+      "name": "linear",
+      "src": [
+        0,
+        "35\n",
+        ""
+      ],
+      "command": [
+        0,
+        ""
+      ],
+      "target": [
+        0,
+        "88\n",
+        ""
+      ]
+    },
+    {
+      "name": "split",
+      "src": [
+        0,
+        "35\n",
+        ""
+      ],
+      "command": [
+        0,
+        ""
+      ],
+      "target": [
+        0,
+        "88\n",
+        ""
+      ]
+    }
+  ],
+  "unowned": [
+    {
+      "name": "linear",
+      "src": [
+        0,
+        "35\n",
+        ""
+      ],
+      "command": [
+        0,
+        ""
+      ],
+      "target": [
+        0,
+        "88\n",
+        ""
+      ],
+      "manual": [
+        0,
+        "88\n",
+        ""
+      ]
+    },
+    {
+      "name": "split",
+      "src": [
+        0,
+        "35\n",
+        ""
+      ],
+      "command": [
+        0,
+        ""
+      ],
+      "target": [
+        0,
+        "88\n",
+        ""
+      ],
+      "manual": [
+        0,
+        "88\n",
+        ""
+      ]
+    }
+  ]
+}
