@@ -1,0 +1,52 @@
+--- ForeignIngress.lean
++++ ForeignIngress.lean
+@@ -8 +8 @@
+-def readOutput (dest : String) (out : ByteArray) : IO Unit := do
++def readAction (action : IO Unit) : IO Unit := do
+@@ -10 +10 @@
+-  writeOutput ⟨dest⟩ out
++  action
+@@ -12 +12 @@
+-def command (dest : String) (out : ByteArray) : IO UInt32 := do
++def commandAction (action : IO Unit) : IO UInt32 := do
+@@ -18 +18 @@
+-      readOutput dest out
++      readAction action
+@@ -23,0 +24,3 @@
++abbrev readOutput (dest : String) (out : ByteArray) := readAction (writeOutput ⟨dest⟩ out)
++abbrev command (dest : String) (out : ByteArray) := commandAction (writeOutput ⟨dest⟩ out)
++
+@@ -49 +52,2 @@
+-theorem command_at (old new c d dest : String) (x y u v src out : ByteArray)
++theorem parsed_action_at (physical : List String) (nonempty : physical.isEmpty = false) (dest : String)
++    (x y u v src : ByteArray) (action : IO Unit)
+@@ -51 +55 @@
+-    (parsedAt : parseFlagArgs (argv old new c d dest) {} true initial =
++    (parsedAt : parseFlagArgs physical {} true initial =
+@@ -55,2 +59,2 @@
+-      flagFile (args x y u v dest) (options dest dbg) "input.elf" w = writeOutput ⟨dest⟩ out w') :
+-    runFlags (argv old new c d dest) true initial = command dest out entered := by
++      flagFile (args x y u v dest) (options dest dbg) "input.elf" w = action w') :
++    runFlags physical true initial = commandAction action entered := by
+@@ -58,2 +62,2 @@
+-  rw [run_parsed_at _ a dest initial entered rfl parsedAt rfl named]
+-  unfold parsedCommand command
++  rw [run_parsed_at _ a dest initial entered nonempty parsedAt rfl named]
++  unfold parsedCommand commandAction
+@@ -76 +80 @@
+-    unfold flagFile readOutput
++    unfold flagFile readAction
+@@ -84 +88 @@
+-    unfold readOutput
++    unfold readAction
+@@ -86,0 +91,10 @@
++
++theorem command_at (old new c d dest : String) (x y u v src out : ByteArray)
++    (initial entered : Void IO.RealWorld)
++    (parsedAt : parseFlagArgs (argv old new c d dest) {} true initial =
++      .ok (.files (args x y u v dest)) entered)
++    (named : dest ≠ "") (reached : Reached src entered)
++    (file : ∀ dbg w w', IO.FS.readBinFile "input.elf" w = .ok src w' →
++      flagFile (args x y u v dest) (options dest dbg) "input.elf" w = writeOutput ⟨dest⟩ out w') :
++    runFlags (argv old new c d dest) true initial = command dest out entered :=
++  parsed_action_at _ rfl _ _ _ _ _ _ _ _ _ parsedAt named reached file
