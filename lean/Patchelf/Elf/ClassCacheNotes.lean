@@ -11,6 +11,7 @@ structure RuntimeNoteArea where
   segment : Nat
   area : Span
   alignment : Nat
+  sharedOrigin : Bool
   deriving Repr, BEq
 
 structure RuntimeCacheNote where
@@ -77,7 +78,7 @@ def checkedPages (v : View) (program : Nat → Slot → Nat) : Except String (Li
   return worlds
 
 /-- The proposed loader walks a PT_NOTE's memory extent at its virtual address.
-    Require one file origin for the whole interval in every compatible page world. -/
+    Keep every compatible page-world origin until the bytes are interpreted. -/
 def runtimeNoteAreas (v : View) (size : Nat) (program : Nat → Slot → Nat) :
     Except String (List RuntimeNoteArea) := do
   let worlds ← checkedPages v program
@@ -93,12 +94,14 @@ def runtimeNoteAreas (v : View) (size : Nat) (program : Nat → Slot → Nat) :
         p .address+p .memorySize ≤ load .address+load .memorySize
     if covered then
       let window := Span.mk (p .address) (p .memorySize)
-      let origins := worlds.map (fun layers => pageOrigin layers window)
-      let some (some first) := origins.head? | throw "mapped NOTE lacks a complete file origin"
-      need (origins.all (· == some first)) "mapped NOTE origin differs by page size"
-      let area := Span.mk first window.len
-      need (area.within size) "mapped NOTE file origin outside the file"
-      areas := ⟨i,area,align⟩ :: areas
+      let origins ← worlds.mapM fun layers => do
+        let some origin := pageOrigin layers window | throw "mapped NOTE lacks a complete file origin"
+        return origin
+      let distinct := origins.eraseDups
+      for origin in distinct do
+        let area := Span.mk origin window.len
+        need (area.within size) "mapped NOTE file origin outside the file"
+        areas := ⟨i,area,align,distinct.length == 1⟩ :: areas
   return areas.reverse
 
 /-- Walk relative to the segment origin, using its own alignment. A matching
@@ -123,7 +126,9 @@ def cacheNotesIn (f : Format) (a : RuntimeNoteArea) (bytes : ByteArray) :
           bytes.extract name (name+nameSize) == nixCacheOwner then
         ⟨a.segment,a.area,⟨a.area.pos+pos,next-pos⟩,⟨a.area.pos+desc,descSize⟩⟩ :: acc else acc
       walk next acc fuel
-  walk 0 [] (bytes.size/12+1)
+  let notes ← walk 0 [] (bytes.size/12+1)
+  need (a.sharedOrigin || notes.isEmpty) "mapped cache location depends on the loader page size"
+  return notes
 
 def View.runtimeCacheNotes (v : View) (src : ByteArray) : Except String (List RuntimeCacheNote) := do
   let program := fun i => v.format.field src v.format.program (v.phBase i)
