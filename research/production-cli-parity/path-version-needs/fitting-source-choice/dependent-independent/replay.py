@@ -45,6 +45,8 @@ for name, lib in [('old', a.before), ('new', a.after)]:
     results.append(trace)
     outputs.append({f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in folder.iterdir()})
 assert results[0] == results[1] and outputs[0] == outputs[1]
+for name in outputs[0]:
+    assert (work / 'old' / name).read_bytes() == (work / 'new' / name).read_bytes()
 path_free = results[0].replace(str(work).encode(), b'<work>')
 out = {'input': hashlib.sha256(data).hexdigest(), 'pairs': 32, 'proof': audit,
        'normalized_trace': hashlib.sha256(path_free).hexdigest(), 'emitted_files': outputs[0]}
