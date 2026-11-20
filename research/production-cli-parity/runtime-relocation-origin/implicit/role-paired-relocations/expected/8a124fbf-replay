@@ -1,0 +1,13 @@
+dual dualSwap Except.error "path edit changes runtime relocations"
+firstOnly secondOnly Except.error "path edit changes runtime relocations"
+sameOrigin splitSame Except.ok ()
+dual dualMainChanged Except.error "path edit changes runtime relocations"
+dualKinds dualKindsSwap Except.error "path edit changes runtime relocations"
+twozero unique0 Except.ok ()
+twozero mixed Except.error "ambiguous runtime DYNAMIC"
+mixed mixed Except.ok ()
+dual firstAddend Except.error "path edit changes runtime relocations"
+relentAbsent relentPresent Except.error "path edit changes runtime relocations"
+relentPresent count0 Except.error "path edit changes runtime relocations"
+staticUnmapped staticChanged Except.ok ()
+shadowOnly shadowAddend Except.error "path edit changes runtime relocations"
