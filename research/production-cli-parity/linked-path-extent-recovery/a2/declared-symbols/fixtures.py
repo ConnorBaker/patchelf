@@ -6,9 +6,9 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 
-def build(out):
+def build(out, *, stripped=False):
     subprocess.run(["as", "-o", "min.o", HERE / "min.s"], cwd=out, check=True)
-    subprocess.run(["ld", "-shared", "--hash-style=sysv", "--enable-new-dtags",
+    subprocess.run(["ld", *(["-s"] if stripped else []), "-shared", "--hash-style=sysv", "--enable-new-dtags",
                     "-soname", "libactual-observed-version.so.1", "-rpath",
                     "/independent/sufficiently/long/lookup/path", "-o", "base.so", "min.o"],
                    cwd=out, check=True)
@@ -61,4 +61,9 @@ def build(out):
     return sources.keys()
 
 if __name__ == "__main__":
-    build(Path(sys.argv[1]))
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--stripped", action="store_true")
+    args = parser.parse_args()
+    build(args.out, stripped=args.stripped)

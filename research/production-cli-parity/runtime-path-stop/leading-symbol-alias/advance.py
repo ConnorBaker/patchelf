@@ -24,20 +24,20 @@ shdr = struct.unpack_from(sh_fmt, b, sh)
 assert va == pa == shdr[3] and off == shdr[4] and seglen == memlen == shdr[5]
 assert struct.unpack_from("<Q", b, off)[0] == 29
 assert va % 16 == 0 and seglen > 32
-[syms] = [struct.unpack_from(sh_fmt, b, i) for i in sections if struct.unpack_from(sh_fmt, b, i)[1] == 2]
+symtabs = [struct.unpack_from(sh_fmt, b, i) for i in sections if struct.unpack_from(sh_fmt, b, i)[1] == 2]
 shstr = struct.unpack_from(sh_fmt, b, sections[struct.unpack_from("<H", b, 62)[0]])
 def string(data, at):
     return data[at:data.index(0, at)]
 [got] = [s for i in sections if string(b, shstr[4]+(s:=struct.unpack_from(sh_fmt,b,i))[0]) == b".got"]
 assert struct.unpack_from("<Q", b, got[4])[0] == va
-symnames = struct.unpack_from(sh_fmt, b, sections[syms[6]])
 owned = []
-for i in range(syms[4], syms[4]+syms[5], syms[9]):
-    n, info, _, idx, value, size = struct.unpack_from("<IBBHQQ", b, i)
-    if (idx == sections.index(sh) and info & 15 == 3) or string(b, symnames[4]+n) == b"_DYNAMIC":
-        assert value == va
-        owned.append(i+8)
-assert len(owned) == 2
+for syms in symtabs:
+    symnames = struct.unpack_from(sh_fmt, b, sections[syms[6]])
+    for i in range(syms[4], syms[4]+syms[5], syms[9]):
+        n, info, _, idx, value, size = struct.unpack_from("<IBBHQQ", b, i)
+        if (idx == sections.index(sh) and info & 15 == 3) or string(b, symnames[4]+n) == b"_DYNAMIC":
+            assert value == va
+            owned.append(i+8)
 
 
 def run(*args):
@@ -113,7 +113,7 @@ if grid:
             names=observed["mapped_name"] == result["source"]["mapped_name"],
             watched_original=b[start:end].hex(), watched_target=generated[start:end].hex(),
             opaque=b[start:end] == generated[start:end],
-            owners=[observed["got_dynamic"],*observed["symbol_dynamic"]] == [observed["dynamic_address"]]*3))
+            owners=[observed["got_dynamic"],*observed["symbol_dynamic"]] == [observed["dynamic_address"]]*(1+len(owned))))
     dest = work / "native"
     dest.write_bytes(b"SENTINEL")
     result["normal"] = run(editor,"--remove-rpath","--output",dest,source)
