@@ -44,3 +44,5 @@ python3 grid.py --decoy --inputs "$INPUTS" --out "$DECOYS" --cli "$PATCHELF" \
 python3 oracle.py --cases "$DECOYS" --out "$ORACLES" --cli "$PATCHELF" \
   --cpp "$UPSTREAM" --lean "$LEAN" --comparison PublicComparison.lean
 ```
+
+On joint candidate 224fda7e the integrator applied the identical ordinary command three consecutive times to each of these sources and to unmodified apt. The 1,541-byte case publishes the requested path on the first call. The second publishes `LIBCXX_3.4.32` and loads the system provider again. The third preserves that erroneous result. The 1,540-byte and package controls preserve the first publication byte for byte on both subsequent calls. These observations follow PT_DYNAMIC, DT_STRTAB and the containing PT_LOAD independently of section names. [Original and emitted hashes, bounded path and provider](repeat-224.json).
