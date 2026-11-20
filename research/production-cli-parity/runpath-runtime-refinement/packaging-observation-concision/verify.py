@@ -40,4 +40,9 @@ assert set(owned)==set(modules)|set(roots['comparison_sources']), set(modules)-s
 assert all(r['owned']>0 and set(r['axioms'])<={'propext','Quot.sound','Classical.choice'} for r in owned.values())
 for name,sha in roots['comparison_sources'].items():
     assert sha==hashlib.sha256((here/(name+'.lean')).read_bytes()).hexdigest()
-print(len(modules), 'project modules;', sum(r['owned'] for r in owned.values()), 'owned declarations;', '29 command cases')
+strict = read(here/'sequence-comparison.json')
+assert strict['source']==hashlib.sha256((here/'SequenceSourceEq.lean').read_bytes()).hexdigest()
+assert strict['direct']=={'RehomeSequenceAdmission':modules['RehomeSequenceAdmission']['artifact']}
+assert strict['owned']==17 and set(strict['axioms'])=={'propext','Quot.sound','Classical.choice'}
+assert sum(costs['reference_checks'].values())==213
+print(len(modules), 'project modules;', sum(r['owned'] for r in owned.values())+strict['owned'], 'owned declarations;', '29 command cases')

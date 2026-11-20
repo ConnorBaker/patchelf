@@ -76,7 +76,7 @@ with ThreadPoolExecutor(args.jobs) as workers:
             name = running.pop(task)
             records[name] = task.result()
             graph.done(name)
-for name in ('PageConsumerEq','RemovalConsumerEq','PlacementConsumerEq'):
+for name in ('PageConsumerEq','RemovalConsumerEq','PlacementConsumerEq','SequenceSourceEq'):
     subprocess.run([args.lake.resolve(),'env','lean','-DwarningAsError=true','-R',here,
                     '-o',imports/(name+'.olean'),here/(name+'.lean')],cwd=args.mathlib.resolve(),env=env,check=True)
 (out/'compiled.json.gz').write_bytes(gzip.compress(json.dumps(records,sort_keys=True).encode(),mtime=0))
