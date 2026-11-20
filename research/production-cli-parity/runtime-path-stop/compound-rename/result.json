@@ -1,0 +1,100 @@
+{
+  "runtime-live": {
+    "original": {
+      "linked": "stub",
+      "mapped": "count=2 ordinal=1 nameIndex=29 name=ion.so.1",
+      "loadedPath": "29 /independent/sufficiently/long/lookup/path",
+      "printed": "/independent/sufficiently/long/lookup/path",
+      "sha256": "3f8391d819a616e112d405b9f331e3002ddf5aaec4ab3f88e577b7fcf68f27c0"
+    },
+    "remove": {
+      "linked": "stub",
+      "mapped": "count=2 ordinal=1 nameIndex=29 name=ion.so.1",
+      "loadedPath": "",
+      "printed": "",
+      "sha256": "2b30b49787b9cacb9a37dbb5617ef316c313a5d13ed0d1aa5aab2ee1cb7c8dd8"
+    },
+    "rename": {
+      "linked": "changed",
+      "mapped": "count=2 ordinal=1 nameIndex=29 name=ion.so.1",
+      "loadedPath": "29 /independent/sufficiently/long/lookup/path",
+      "printed": "/independent/sufficiently/long/lookup/path",
+      "sha256": "d80e6923d61622b3ff5c62438fa377e83aa2ef76fac44112da667aed96cf1b0d"
+    },
+    "joint": {
+      "linked": "changed",
+      "mapped": "count=2 ordinal=1 nameIndex=0 name=<NoName>",
+      "loadedPath": "",
+      "printed": "",
+      "sha256": "f42e796af1cb0bac20cdbafac33638ea24689e18906ee587f5904a9d7a93656a"
+    },
+    "removeThenRename": {
+      "linked": "changed",
+      "mapped": "count=2 ordinal=1 nameIndex=0 name=<NoName>",
+      "loadedPath": "",
+      "printed": "",
+      "sha256": "f42e796af1cb0bac20cdbafac33638ea24689e18906ee587f5904a9d7a93656a"
+    },
+    "renameThenRemove": {
+      "returncode": 1,
+      "diagnostic": "patchelf: path removal differs in an elected dynamic role"
+    },
+    "witness": {
+      "linked": "changed",
+      "mapped": "count=2 ordinal=1 nameIndex=29 name=ion.so.1",
+      "loadedPath": "",
+      "printed": "",
+      "sha256": "a69b3082ad6058dd54c6ceb1403a8ceadcbd6bc8f640d779ace50a062193a65c"
+    },
+    "changedBytes": 9
+  },
+  "aligned-shadow": {
+    "original": {
+      "linked": "stub",
+      "mapped": "count=2 ordinal=1 nameIndex=29 name=ion.so.1",
+      "loadedPath": "29 /independent/sufficiently/long/lookup/path",
+      "printed": "/independent/sufficiently/long/lookup/path",
+      "sha256": "c03c43792196922755335eee2391e9e01f680f3e6f7ea2b3d0611f2031bd5faa"
+    },
+    "remove": {
+      "linked": "stub",
+      "mapped": "count=2 ordinal=1 nameIndex=29 name=ion.so.1",
+      "loadedPath": "",
+      "printed": "",
+      "sha256": "baeee3f49737421b69e2605479ac9bd9dd978b888ff8458ec084a56db7e1d655"
+    },
+    "rename": {
+      "linked": "changed",
+      "mapped": "count=2 ordinal=1 nameIndex=29 name=ion.so.1",
+      "loadedPath": "29 /independent/sufficiently/long/lookup/path",
+      "printed": "/independent/sufficiently/long/lookup/path",
+      "sha256": "cd4bf709ed8a606cf5376471e87d209eaf12f940e34c53ce8cc0e603a8369030"
+    },
+    "joint": {
+      "linked": "changed",
+      "mapped": "count=2 ordinal=1 nameIndex=0 name=<NoName>",
+      "loadedPath": "",
+      "printed": "",
+      "sha256": "baa036ab716d0d918969458f3f9abc4dd430c3262d3c0d765081426c76df6858"
+    },
+    "removeThenRename": {
+      "linked": "changed",
+      "mapped": "count=2 ordinal=1 nameIndex=0 name=<NoName>",
+      "loadedPath": "",
+      "printed": "",
+      "sha256": "baa036ab716d0d918969458f3f9abc4dd430c3262d3c0d765081426c76df6858"
+    },
+    "renameThenRemove": {
+      "returncode": 1,
+      "diagnostic": "patchelf: path removal differs in an elected dynamic role"
+    },
+    "witness": {
+      "linked": "changed",
+      "mapped": "count=2 ordinal=1 nameIndex=29 name=ion.so.1",
+      "loadedPath": "",
+      "printed": "",
+      "sha256": "d57c6217beebc919e9a82fb3b759a9b9ec44c06d2fda4fb9b275c3f0c411ae18"
+    },
+    "changedBytes": 9
+  }
+}

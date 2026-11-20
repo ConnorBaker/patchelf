@@ -4,7 +4,9 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 09:59 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 10:04 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+
+For compound edits, carry the original decoded values through the requested actions. In 2f7b2b94, using the emitted file as its own symbol-name baseline masked loss of a live unrelated symbol during explicit renaming. Exercise each command alone, both orders, and actual final loader observations. [Two sources and constructive alternatives](research/production-cli-parity/runtime-path-stop/compound-rename/README.md).
 
 A GNU linker script can put an application literal equal to the DYNAMIC address immediately before the designated GOT pointer, within the same section. On d025618e the normal remover corrupts one or both observed values on three of four protected inputs. Hold promotion. Derive the owner from source evidence or preserve its virtual address. Check the ordinary caller, stripped input and an intentionally wrong supplied anchor. [Actual commands, native functions and witnesses](research/production-cli-parity/runtime-path-stop/literal-got/README.md).
 
