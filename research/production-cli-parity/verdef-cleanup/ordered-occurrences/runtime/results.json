@@ -1,0 +1,889 @@
+{
+  "cpu": 18,
+  "fixtures": {
+    "chain-1.so": {
+      "version_nodes": 2,
+      "ordered_occurrences": 2,
+      "sha256": "0a235f594c84e0fac653b4d26b8a2c17877a0fac99b1199af8cc0692085f3946",
+      "bytes": 67472,
+      "cc": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-nostdlib",
+        "-Wl,-soname,chain-1.so",
+        "-Wl,--version-script=versions.map",
+        "-Wl,-rpath,/nix/store/00000000000000000000000000000000-versioned-runpath/lib",
+        "fixture.c",
+        "-o",
+        "chain-1.so"
+      ]
+    },
+    "chain-128.so": {
+      "version_nodes": 129,
+      "ordered_occurrences": 256,
+      "sha256": "202f55eb55a63d02ea8a9fac08f5a86fab1a24736712048a6223e1c3a206b829",
+      "bytes": 71792,
+      "cc": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-nostdlib",
+        "-Wl,-soname,chain-128.so",
+        "-Wl,--version-script=versions.map",
+        "-Wl,-rpath,/nix/store/00000000000000000000000000000000-versioned-runpath/lib",
+        "fixture.c",
+        "-o",
+        "chain-128.so"
+      ]
+    },
+    "chain-1024.so": {
+      "version_nodes": 1025,
+      "ordered_occurrences": 2048,
+      "sha256": "1a04fa40e64e7da6f57f45758e03c3057a20fa4c7111d2a8c31fc64799a1b5a3",
+      "bytes": 167792,
+      "cc": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-nostdlib",
+        "-Wl,-soname,chain-1024.so",
+        "-Wl,--version-script=versions.map",
+        "-Wl,-rpath,/nix/store/00000000000000000000000000000000-versioned-runpath/lib",
+        "fixture.c",
+        "-o",
+        "chain-1024.so"
+      ]
+    }
+  },
+  "binary_sha256": {
+    "original": {
+      "time": "359a6cb8bcc856ffc58412726ee875064f827720bd7246b8974169e419659da5",
+      "alloc": "5907c1e0ec48b43db463313824759eeb3232bee20ebf152b20a0e8e8d8617360",
+      "cli": "53803bca7cf2776a038398e6117e916a3ed11839816e37195347d9d381680abd"
+    },
+    "ordered": {
+      "time": "80951dcd304810dbb71f90c0e85ca77072746098ff98f735ab61a31088ebd2a7",
+      "alloc": "df8da9aec7d2eb835f1fb3ac03f0bc65829aacbba0d35d57736f80b1342c2d38",
+      "cli": "1ce419a51c9de84d38ea3b210e48749edbff03b6552dbea924c7dcd4924430a4"
+    }
+  },
+  "trials": {
+    "ordinary.so": {
+      "source": "3e9f0494700d424b739b07d3920686c145c6b9df54a10894c07f0b15743c15ad",
+      "repetitions": 2400,
+      "pairs": [
+        {
+          "trial": 0,
+          "role": "original",
+          "reader_ns": 55802589,
+          "checksum": 86400,
+          "allocation": {
+            "mi_malloc_calls": 266400,
+            "mi_malloc_bytes": 17892000,
+            "mi_malloc_small_calls": 4946403,
+            "mi_malloc_small_bytes": 123667264
+          },
+          "cli_wall_ns": 22930793,
+          "cli_peak_kib": 72140,
+          "target": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        {
+          "trial": 0,
+          "role": "ordered",
+          "reader_ns": 56063904,
+          "checksum": 86400,
+          "allocation": {
+            "mi_malloc_calls": 266400,
+            "mi_malloc_bytes": 17892000,
+            "mi_malloc_small_calls": 4953603,
+            "mi_malloc_small_bytes": 123840064
+          },
+          "cli_wall_ns": 23660019,
+          "cli_peak_kib": 73568,
+          "target": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        {
+          "trial": 1,
+          "role": "ordered",
+          "reader_ns": 55436665,
+          "checksum": 86400,
+          "allocation": {
+            "mi_malloc_calls": 266400,
+            "mi_malloc_bytes": 17892000,
+            "mi_malloc_small_calls": 4953603,
+            "mi_malloc_small_bytes": 123840064
+          },
+          "cli_wall_ns": 23542337,
+          "cli_peak_kib": 73560,
+          "target": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        {
+          "trial": 1,
+          "role": "original",
+          "reader_ns": 56362532,
+          "checksum": 86400,
+          "allocation": {
+            "mi_malloc_calls": 266400,
+            "mi_malloc_bytes": 17892000,
+            "mi_malloc_small_calls": 4946403,
+            "mi_malloc_small_bytes": 123667264
+          },
+          "cli_wall_ns": 22588582,
+          "cli_peak_kib": 72136,
+          "target": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        {
+          "trial": 2,
+          "role": "original",
+          "reader_ns": 56220578,
+          "checksum": 86400,
+          "allocation": {
+            "mi_malloc_calls": 266400,
+            "mi_malloc_bytes": 17892000,
+            "mi_malloc_small_calls": 4946403,
+            "mi_malloc_small_bytes": 123667264
+          },
+          "cli_wall_ns": 23241933,
+          "cli_peak_kib": 72156,
+          "target": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        {
+          "trial": 2,
+          "role": "ordered",
+          "reader_ns": 55814781,
+          "checksum": 86400,
+          "allocation": {
+            "mi_malloc_calls": 266400,
+            "mi_malloc_bytes": 17892000,
+            "mi_malloc_small_calls": 4953603,
+            "mi_malloc_small_bytes": 123840064
+          },
+          "cli_wall_ns": 23552753,
+          "cli_peak_kib": 73568,
+          "target": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        {
+          "trial": 3,
+          "role": "ordered",
+          "reader_ns": 55849182,
+          "checksum": 86400,
+          "allocation": {
+            "mi_malloc_calls": 266400,
+            "mi_malloc_bytes": 17892000,
+            "mi_malloc_small_calls": 4953603,
+            "mi_malloc_small_bytes": 123840064
+          },
+          "cli_wall_ns": 23551153,
+          "cli_peak_kib": 73572,
+          "target": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        {
+          "trial": 3,
+          "role": "original",
+          "reader_ns": 56018543,
+          "checksum": 86400,
+          "allocation": {
+            "mi_malloc_calls": 266400,
+            "mi_malloc_bytes": 17892000,
+            "mi_malloc_small_calls": 4946403,
+            "mi_malloc_small_bytes": 123667264
+          },
+          "cli_wall_ns": 22020030,
+          "cli_peak_kib": 72156,
+          "target": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        {
+          "trial": 4,
+          "role": "original",
+          "reader_ns": 55982399,
+          "checksum": 86400,
+          "allocation": {
+            "mi_malloc_calls": 266400,
+            "mi_malloc_bytes": 17892000,
+            "mi_malloc_small_calls": 4946403,
+            "mi_malloc_small_bytes": 123667264
+          },
+          "cli_wall_ns": 22343859,
+          "cli_peak_kib": 72024,
+          "target": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        {
+          "trial": 4,
+          "role": "ordered",
+          "reader_ns": 55433977,
+          "checksum": 86400,
+          "allocation": {
+            "mi_malloc_calls": 266400,
+            "mi_malloc_bytes": 17892000,
+            "mi_malloc_small_calls": 4953603,
+            "mi_malloc_small_bytes": 123840064
+          },
+          "cli_wall_ns": 23685938,
+          "cli_peak_kib": 73508,
+          "target": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        {
+          "trial": 5,
+          "role": "ordered",
+          "reader_ns": 55761373,
+          "checksum": 86400,
+          "allocation": {
+            "mi_malloc_calls": 266400,
+            "mi_malloc_bytes": 17892000,
+            "mi_malloc_small_calls": 4953603,
+            "mi_malloc_small_bytes": 123840064
+          },
+          "cli_wall_ns": 22821689,
+          "cli_peak_kib": 73572,
+          "target": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        {
+          "trial": 5,
+          "role": "original",
+          "reader_ns": 56326963,
+          "checksum": 86400,
+          "allocation": {
+            "mi_malloc_calls": 266400,
+            "mi_malloc_bytes": 17892000,
+            "mi_malloc_small_calls": 4946403,
+            "mi_malloc_small_bytes": 123667264
+          },
+          "cli_wall_ns": 22258337,
+          "cli_peak_kib": 72024,
+          "target": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        {
+          "trial": 6,
+          "role": "original",
+          "reader_ns": 55899199,
+          "checksum": 86400,
+          "allocation": {
+            "mi_malloc_calls": 266400,
+            "mi_malloc_bytes": 17892000,
+            "mi_malloc_small_calls": 4946403,
+            "mi_malloc_small_bytes": 123667264
+          },
+          "cli_wall_ns": 22549428,
+          "cli_peak_kib": 72152,
+          "target": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        {
+          "trial": 6,
+          "role": "ordered",
+          "reader_ns": 56423124,
+          "checksum": 86400,
+          "allocation": {
+            "mi_malloc_calls": 266400,
+            "mi_malloc_bytes": 17892000,
+            "mi_malloc_small_calls": 4953603,
+            "mi_malloc_small_bytes": 123840064
+          },
+          "cli_wall_ns": 23924342,
+          "cli_peak_kib": 73444,
+          "target": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        {
+          "trial": 7,
+          "role": "ordered",
+          "reader_ns": 55555498,
+          "checksum": 86400,
+          "allocation": {
+            "mi_malloc_calls": 266400,
+            "mi_malloc_bytes": 17892000,
+            "mi_malloc_small_calls": 4953603,
+            "mi_malloc_small_bytes": 123840064
+          },
+          "cli_wall_ns": 23663059,
+          "cli_peak_kib": 73568,
+          "target": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        {
+          "trial": 7,
+          "role": "original",
+          "reader_ns": 56162577,
+          "checksum": 86400,
+          "allocation": {
+            "mi_malloc_calls": 266400,
+            "mi_malloc_bytes": 17892000,
+            "mi_malloc_small_calls": 4946403,
+            "mi_malloc_small_bytes": 123667264
+          },
+          "cli_wall_ns": 22127023,
+          "cli_peak_kib": 72156,
+          "target": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        }
+      ],
+      "allocation_delta_per_reader": {
+        "mi_malloc_calls": 0.0,
+        "mi_malloc_bytes": 0.0,
+        "mi_malloc_small_calls": 3.0,
+        "mi_malloc_small_bytes": 72.0
+      },
+      "summary": {
+        "reader_ns": {
+          "median_pct_paired": -0.8507136655993952,
+          "min_pct": -1.6426994443755616,
+          "max_pct": 0.9372674552993177,
+          "median_by_role": {
+            "original": 56090560.0,
+            "ordered": 55788077.0
+          }
+        },
+        "cli_wall_ns": {
+          "median_pct_paired": 5.114383083957453,
+          "min_pct": 1.337324223419789,
+          "max_pct": 6.9533193188201725,
+          "median_by_role": {
+            "original": 22446643.5,
+            "ordered": 23606386.0
+          }
+        }
+      }
+    },
+    "chain-128.so": {
+      "source": "202f55eb55a63d02ea8a9fac08f5a86fab1a24736712048a6223e1c3a206b829",
+      "repetitions": 1400,
+      "pairs": [
+        {
+          "trial": 0,
+          "role": "original",
+          "reader_ns": 69569014,
+          "checksum": 2165800,
+          "allocation": {
+            "mi_malloc_calls": 520800,
+            "mi_malloc_bytes": 41799800,
+            "mi_malloc_small_calls": 5374603,
+            "mi_malloc_small_bytes": 140414464
+          },
+          "cli_wall_ns": 22538532,
+          "cli_peak_kib": 72140,
+          "target": "4e26a98ee885e593a9d7fac45582706d6c0ec53d545a6598e501ba9d2eb6b212"
+        },
+        {
+          "trial": 0,
+          "role": "ordered",
+          "reader_ns": 70298719,
+          "checksum": 2165800,
+          "allocation": {
+            "mi_malloc_calls": 520800,
+            "mi_malloc_bytes": 41799800,
+            "mi_malloc_small_calls": 5378803,
+            "mi_malloc_small_bytes": 140515264
+          },
+          "cli_wall_ns": 24211882,
+          "cli_peak_kib": 73376,
+          "target": "4e26a98ee885e593a9d7fac45582706d6c0ec53d545a6598e501ba9d2eb6b212"
+        },
+        {
+          "trial": 1,
+          "role": "ordered",
+          "reader_ns": 69750952,
+          "checksum": 2165800,
+          "allocation": {
+            "mi_malloc_calls": 520800,
+            "mi_malloc_bytes": 41799800,
+            "mi_malloc_small_calls": 5378803,
+            "mi_malloc_small_bytes": 140515264
+          },
+          "cli_wall_ns": 23752980,
+          "cli_peak_kib": 73564,
+          "target": "4e26a98ee885e593a9d7fac45582706d6c0ec53d545a6598e501ba9d2eb6b212"
+        },
+        {
+          "trial": 1,
+          "role": "original",
+          "reader_ns": 69184337,
+          "checksum": 2165800,
+          "allocation": {
+            "mi_malloc_calls": 520800,
+            "mi_malloc_bytes": 41799800,
+            "mi_malloc_small_calls": 5374603,
+            "mi_malloc_small_bytes": 140414464
+          },
+          "cli_wall_ns": 22720487,
+          "cli_peak_kib": 72028,
+          "target": "4e26a98ee885e593a9d7fac45582706d6c0ec53d545a6598e501ba9d2eb6b212"
+        },
+        {
+          "trial": 2,
+          "role": "original",
+          "reader_ns": 69629894,
+          "checksum": 2165800,
+          "allocation": {
+            "mi_malloc_calls": 520800,
+            "mi_malloc_bytes": 41799800,
+            "mi_malloc_small_calls": 5374603,
+            "mi_malloc_small_bytes": 140414464
+          },
+          "cli_wall_ns": 22678695,
+          "cli_peak_kib": 72156,
+          "target": "4e26a98ee885e593a9d7fac45582706d6c0ec53d545a6598e501ba9d2eb6b212"
+        },
+        {
+          "trial": 2,
+          "role": "ordered",
+          "reader_ns": 69976539,
+          "checksum": 2165800,
+          "allocation": {
+            "mi_malloc_calls": 520800,
+            "mi_malloc_bytes": 41799800,
+            "mi_malloc_small_calls": 5378803,
+            "mi_malloc_small_bytes": 140515264
+          },
+          "cli_wall_ns": 23471328,
+          "cli_peak_kib": 73572,
+          "target": "4e26a98ee885e593a9d7fac45582706d6c0ec53d545a6598e501ba9d2eb6b212"
+        },
+        {
+          "trial": 3,
+          "role": "ordered",
+          "reader_ns": 70736069,
+          "checksum": 2165800,
+          "allocation": {
+            "mi_malloc_calls": 520800,
+            "mi_malloc_bytes": 41799800,
+            "mi_malloc_small_calls": 5378803,
+            "mi_malloc_small_bytes": 140515264
+          },
+          "cli_wall_ns": 23441968,
+          "cli_peak_kib": 73504,
+          "target": "4e26a98ee885e593a9d7fac45582706d6c0ec53d545a6598e501ba9d2eb6b212"
+        },
+        {
+          "trial": 3,
+          "role": "original",
+          "reader_ns": 69496741,
+          "checksum": 2165800,
+          "allocation": {
+            "mi_malloc_calls": 520800,
+            "mi_malloc_bytes": 41799800,
+            "mi_malloc_small_calls": 5374603,
+            "mi_malloc_small_bytes": 140414464
+          },
+          "cli_wall_ns": 22685366,
+          "cli_peak_kib": 72152,
+          "target": "4e26a98ee885e593a9d7fac45582706d6c0ec53d545a6598e501ba9d2eb6b212"
+        },
+        {
+          "trial": 4,
+          "role": "original",
+          "reader_ns": 69514069,
+          "checksum": 2165800,
+          "allocation": {
+            "mi_malloc_calls": 520800,
+            "mi_malloc_bytes": 41799800,
+            "mi_malloc_small_calls": 5374603,
+            "mi_malloc_small_bytes": 140414464
+          },
+          "cli_wall_ns": 22345410,
+          "cli_peak_kib": 72152,
+          "target": "4e26a98ee885e593a9d7fac45582706d6c0ec53d545a6598e501ba9d2eb6b212"
+        },
+        {
+          "trial": 4,
+          "role": "ordered",
+          "reader_ns": 69867545,
+          "checksum": 2165800,
+          "allocation": {
+            "mi_malloc_calls": 520800,
+            "mi_malloc_bytes": 41799800,
+            "mi_malloc_small_calls": 5378803,
+            "mi_malloc_small_bytes": 140515264
+          },
+          "cli_wall_ns": 24357915,
+          "cli_peak_kib": 73316,
+          "target": "4e26a98ee885e593a9d7fac45582706d6c0ec53d545a6598e501ba9d2eb6b212"
+        },
+        {
+          "trial": 5,
+          "role": "ordered",
+          "reader_ns": 69804425,
+          "checksum": 2165800,
+          "allocation": {
+            "mi_malloc_calls": 520800,
+            "mi_malloc_bytes": 41799800,
+            "mi_malloc_small_calls": 5378803,
+            "mi_malloc_small_bytes": 140515264
+          },
+          "cli_wall_ns": 23718915,
+          "cli_peak_kib": 73568,
+          "target": "4e26a98ee885e593a9d7fac45582706d6c0ec53d545a6598e501ba9d2eb6b212"
+        },
+        {
+          "trial": 5,
+          "role": "original",
+          "reader_ns": 69386180,
+          "checksum": 2165800,
+          "allocation": {
+            "mi_malloc_calls": 520800,
+            "mi_malloc_bytes": 41799800,
+            "mi_malloc_small_calls": 5374603,
+            "mi_malloc_small_bytes": 140414464
+          },
+          "cli_wall_ns": 22557797,
+          "cli_peak_kib": 72024,
+          "target": "4e26a98ee885e593a9d7fac45582706d6c0ec53d545a6598e501ba9d2eb6b212"
+        },
+        {
+          "trial": 6,
+          "role": "original",
+          "reader_ns": 69476084,
+          "checksum": 2165800,
+          "allocation": {
+            "mi_malloc_calls": 520800,
+            "mi_malloc_bytes": 41799800,
+            "mi_malloc_small_calls": 5374603,
+            "mi_malloc_small_bytes": 140414464
+          },
+          "cli_wall_ns": 22536868,
+          "cli_peak_kib": 72156,
+          "target": "4e26a98ee885e593a9d7fac45582706d6c0ec53d545a6598e501ba9d2eb6b212"
+        },
+        {
+          "trial": 6,
+          "role": "ordered",
+          "reader_ns": 69790393,
+          "checksum": 2165800,
+          "allocation": {
+            "mi_malloc_calls": 520800,
+            "mi_malloc_bytes": 41799800,
+            "mi_malloc_small_calls": 5378803,
+            "mi_malloc_small_bytes": 140515264
+          },
+          "cli_wall_ns": 23851061,
+          "cli_peak_kib": 73572,
+          "target": "4e26a98ee885e593a9d7fac45582706d6c0ec53d545a6598e501ba9d2eb6b212"
+        },
+        {
+          "trial": 7,
+          "role": "ordered",
+          "reader_ns": 69835945,
+          "checksum": 2165800,
+          "allocation": {
+            "mi_malloc_calls": 520800,
+            "mi_malloc_bytes": 41799800,
+            "mi_malloc_small_calls": 5378803,
+            "mi_malloc_small_bytes": 140515264
+          },
+          "cli_wall_ns": 23430688,
+          "cli_peak_kib": 73568,
+          "target": "4e26a98ee885e593a9d7fac45582706d6c0ec53d545a6598e501ba9d2eb6b212"
+        },
+        {
+          "trial": 7,
+          "role": "original",
+          "reader_ns": 69249410,
+          "checksum": 2165800,
+          "allocation": {
+            "mi_malloc_calls": 520800,
+            "mi_malloc_bytes": 41799800,
+            "mi_malloc_small_calls": 5374603,
+            "mi_malloc_small_bytes": 140414464
+          },
+          "cli_wall_ns": 22787432,
+          "cli_peak_kib": 72028,
+          "target": "4e26a98ee885e593a9d7fac45582706d6c0ec53d545a6598e501ba9d2eb6b212"
+        }
+      ],
+      "allocation_delta_per_reader": {
+        "mi_malloc_calls": 0.0,
+        "mi_malloc_bytes": 0.0,
+        "mi_malloc_small_calls": 3.0,
+        "mi_malloc_small_bytes": 72.0
+      },
+      "summary": {
+        "reader_ns": {
+          "median_pct_paired": 0.710885856808563,
+          "min_pct": 0.45239884274421716,
+          "max_pct": 1.7832893775551195,
+          "median_by_role": {
+            "original": 69486412.5,
+            "ordered": 69851745.0
+          }
+        },
+        "cli_wall_ns": {
+          "median_pct_paired": 4.845814145806793,
+          "min_pct": 2.822854282132359,
+          "max_pct": 9.006346269770837,
+          "median_by_role": {
+            "original": 22618246.0,
+            "ordered": 23735947.5
+          }
+        }
+      }
+    },
+    "chain-1024.so": {
+      "source": "1a04fa40e64e7da6f57f45758e03c3057a20fa4c7111d2a8c31fc64799a1b5a3",
+      "repetitions": 300,
+      "pairs": [
+        {
+          "trial": 0,
+          "role": "original",
+          "reader_ns": 71701840,
+          "checksum": 3690000,
+          "allocation": {
+            "mi_malloc_calls": 650100,
+            "mi_malloc_bytes": 56273700,
+            "mi_malloc_small_calls": 4914903,
+            "mi_malloc_small_bytes": 133308064
+          },
+          "cli_wall_ns": 30083298,
+          "cli_peak_kib": 74344,
+          "target": "f28910db3b04c85059c79f9f83dccc9d9b4e4ff944de5d8983c4cfbe53d4f263"
+        },
+        {
+          "trial": 0,
+          "role": "ordered",
+          "reader_ns": 71503373,
+          "checksum": 3690000,
+          "allocation": {
+            "mi_malloc_calls": 650100,
+            "mi_malloc_bytes": 56273700,
+            "mi_malloc_small_calls": 4915803,
+            "mi_malloc_small_bytes": 133329664
+          },
+          "cli_wall_ns": 30671880,
+          "cli_peak_kib": 75760,
+          "target": "f28910db3b04c85059c79f9f83dccc9d9b4e4ff944de5d8983c4cfbe53d4f263"
+        },
+        {
+          "trial": 1,
+          "role": "ordered",
+          "reader_ns": 71237162,
+          "checksum": 3690000,
+          "allocation": {
+            "mi_malloc_calls": 650100,
+            "mi_malloc_bytes": 56273700,
+            "mi_malloc_small_calls": 4915803,
+            "mi_malloc_small_bytes": 133329664
+          },
+          "cli_wall_ns": 30610023,
+          "cli_peak_kib": 75684,
+          "target": "f28910db3b04c85059c79f9f83dccc9d9b4e4ff944de5d8983c4cfbe53d4f263"
+        },
+        {
+          "trial": 1,
+          "role": "original",
+          "reader_ns": 71723984,
+          "checksum": 3690000,
+          "allocation": {
+            "mi_malloc_calls": 650100,
+            "mi_malloc_bytes": 56273700,
+            "mi_malloc_small_calls": 4914903,
+            "mi_malloc_small_bytes": 133308064
+          },
+          "cli_wall_ns": 30187442,
+          "cli_peak_kib": 74216,
+          "target": "f28910db3b04c85059c79f9f83dccc9d9b4e4ff944de5d8983c4cfbe53d4f263"
+        },
+        {
+          "trial": 2,
+          "role": "original",
+          "reader_ns": 71584655,
+          "checksum": 3690000,
+          "allocation": {
+            "mi_malloc_calls": 650100,
+            "mi_malloc_bytes": 56273700,
+            "mi_malloc_small_calls": 4914903,
+            "mi_malloc_small_bytes": 133308064
+          },
+          "cli_wall_ns": 29984544,
+          "cli_peak_kib": 74216,
+          "target": "f28910db3b04c85059c79f9f83dccc9d9b4e4ff944de5d8983c4cfbe53d4f263"
+        },
+        {
+          "trial": 2,
+          "role": "ordered",
+          "reader_ns": 71553102,
+          "checksum": 3690000,
+          "allocation": {
+            "mi_malloc_calls": 650100,
+            "mi_malloc_bytes": 56273700,
+            "mi_malloc_small_calls": 4915803,
+            "mi_malloc_small_bytes": 133329664
+          },
+          "cli_wall_ns": 30988492,
+          "cli_peak_kib": 75756,
+          "target": "f28910db3b04c85059c79f9f83dccc9d9b4e4ff944de5d8983c4cfbe53d4f263"
+        },
+        {
+          "trial": 3,
+          "role": "ordered",
+          "reader_ns": 71321547,
+          "checksum": 3690000,
+          "allocation": {
+            "mi_malloc_calls": 650100,
+            "mi_malloc_bytes": 56273700,
+            "mi_malloc_small_calls": 4915803,
+            "mi_malloc_small_bytes": 133329664
+          },
+          "cli_wall_ns": 30424550,
+          "cli_peak_kib": 75760,
+          "target": "f28910db3b04c85059c79f9f83dccc9d9b4e4ff944de5d8983c4cfbe53d4f263"
+        },
+        {
+          "trial": 3,
+          "role": "original",
+          "reader_ns": 71511469,
+          "checksum": 3690000,
+          "allocation": {
+            "mi_malloc_calls": 650100,
+            "mi_malloc_bytes": 56273700,
+            "mi_malloc_small_calls": 4914903,
+            "mi_malloc_small_bytes": 133308064
+          },
+          "cli_wall_ns": 29781102,
+          "cli_peak_kib": 74344,
+          "target": "f28910db3b04c85059c79f9f83dccc9d9b4e4ff944de5d8983c4cfbe53d4f263"
+        },
+        {
+          "trial": 4,
+          "role": "original",
+          "reader_ns": 71610271,
+          "checksum": 3690000,
+          "allocation": {
+            "mi_malloc_calls": 650100,
+            "mi_malloc_bytes": 56273700,
+            "mi_malloc_small_calls": 4914903,
+            "mi_malloc_small_bytes": 133308064
+          },
+          "cli_wall_ns": 29910335,
+          "cli_peak_kib": 74340,
+          "target": "f28910db3b04c85059c79f9f83dccc9d9b4e4ff944de5d8983c4cfbe53d4f263"
+        },
+        {
+          "trial": 4,
+          "role": "ordered",
+          "reader_ns": 71257802,
+          "checksum": 3690000,
+          "allocation": {
+            "mi_malloc_calls": 650100,
+            "mi_malloc_bytes": 56273700,
+            "mi_malloc_small_calls": 4915803,
+            "mi_malloc_small_bytes": 133329664
+          },
+          "cli_wall_ns": 31356369,
+          "cli_peak_kib": 75760,
+          "target": "f28910db3b04c85059c79f9f83dccc9d9b4e4ff944de5d8983c4cfbe53d4f263"
+        },
+        {
+          "trial": 5,
+          "role": "ordered",
+          "reader_ns": 71640479,
+          "checksum": 3690000,
+          "allocation": {
+            "mi_malloc_calls": 650100,
+            "mi_malloc_bytes": 56273700,
+            "mi_malloc_small_calls": 4915803,
+            "mi_malloc_small_bytes": 133329664
+          },
+          "cli_wall_ns": 30675017,
+          "cli_peak_kib": 75632,
+          "target": "f28910db3b04c85059c79f9f83dccc9d9b4e4ff944de5d8983c4cfbe53d4f263"
+        },
+        {
+          "trial": 5,
+          "role": "original",
+          "reader_ns": 71710864,
+          "checksum": 3690000,
+          "allocation": {
+            "mi_malloc_calls": 650100,
+            "mi_malloc_bytes": 56273700,
+            "mi_malloc_small_calls": 4914903,
+            "mi_malloc_small_bytes": 133308064
+          },
+          "cli_wall_ns": 29766413,
+          "cli_peak_kib": 74344,
+          "target": "f28910db3b04c85059c79f9f83dccc9d9b4e4ff944de5d8983c4cfbe53d4f263"
+        },
+        {
+          "trial": 6,
+          "role": "original",
+          "reader_ns": 71692992,
+          "checksum": 3690000,
+          "allocation": {
+            "mi_malloc_calls": 650100,
+            "mi_malloc_bytes": 56273700,
+            "mi_malloc_small_calls": 4914903,
+            "mi_malloc_small_bytes": 133308064
+          },
+          "cli_wall_ns": 29824142,
+          "cli_peak_kib": 74344,
+          "target": "f28910db3b04c85059c79f9f83dccc9d9b4e4ff944de5d8983c4cfbe53d4f263"
+        },
+        {
+          "trial": 6,
+          "role": "ordered",
+          "reader_ns": 71543229,
+          "checksum": 3690000,
+          "allocation": {
+            "mi_malloc_calls": 650100,
+            "mi_malloc_bytes": 56273700,
+            "mi_malloc_small_calls": 4915803,
+            "mi_malloc_small_bytes": 133329664
+          },
+          "cli_wall_ns": 31398865,
+          "cli_peak_kib": 75760,
+          "target": "f28910db3b04c85059c79f9f83dccc9d9b4e4ff944de5d8983c4cfbe53d4f263"
+        },
+        {
+          "trial": 7,
+          "role": "ordered",
+          "reader_ns": 71639407,
+          "checksum": 3690000,
+          "allocation": {
+            "mi_malloc_calls": 650100,
+            "mi_malloc_bytes": 56273700,
+            "mi_malloc_small_calls": 4915803,
+            "mi_malloc_small_bytes": 133329664
+          },
+          "cli_wall_ns": 31600212,
+          "cli_peak_kib": 75760,
+          "target": "f28910db3b04c85059c79f9f83dccc9d9b4e4ff944de5d8983c4cfbe53d4f263"
+        },
+        {
+          "trial": 7,
+          "role": "original",
+          "reader_ns": 71505246,
+          "checksum": 3690000,
+          "allocation": {
+            "mi_malloc_calls": 650100,
+            "mi_malloc_bytes": 56273700,
+            "mi_malloc_small_calls": 4914903,
+            "mi_malloc_small_bytes": 133308064
+          },
+          "cli_wall_ns": 30363316,
+          "cli_peak_kib": 74344,
+          "target": "f28910db3b04c85059c79f9f83dccc9d9b4e4ff944de5d8983c4cfbe53d4f263"
+        }
+      ],
+      "allocation_delta_per_reader": {
+        "mi_malloc_calls": 0.0,
+        "mi_malloc_bytes": 0.0,
+        "mi_malloc_small_calls": 3.0,
+        "mi_malloc_small_bytes": 72.0
+      },
+      "summary": {
+        "reader_ns": {
+          "median_pct_paired": -0.23723873419567165,
+          "min_pct": -0.6787436682268,
+          "max_pct": 0.18762399614709047,
+          "median_by_role": {
+            "original": 71651631.5,
+            "ordered": 71523301.0
+          }
+        },
+        "cli_wall_ns": {
+          "median_pct_paired": 3.2003327002530724,
+          "min_pct": 1.399856933886623,
+          "max_pct": 5.280027837850287,
+          "median_by_role": {
+            "original": 29947439.5,
+            "ordered": 30831754.5
+          }
+        }
+      }
+    }
+  }
+}
