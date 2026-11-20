@@ -102,8 +102,9 @@ def prepare (src : ByteArray) (source : PathNameSource) (tag : Nat)
   need (!sites.isEmpty) "no elected dynamic table"
   return ⟨v.format,sites,fixed,reads⟩
 
-def stored (src : ByteArray) (source : PathNameSource) (tag : Nat) (text : ByteArray) (presentEmpty : Bool := false) : Except String ByteArray := do
-  let p ← prepare src source tag true (text.isEmpty && !presentEmpty)
+def stored (src : ByteArray) (source : PathNameSource) (tag : Nat) (text : ByteArray)
+    (presentEmpty : Bool := false) (counted : Option ByteArray := none) : Except String ByteArray := do
+  let p ← prepare src source tag true (text.isEmpty && !presentEmpty) (counted := counted)
   let some first := p.sites[0]? | throw "missing path index"
   let some (out,_) ← assignPathIndices p.format src text p.sites first.field first.old
     (fun _ => true) p.fixed p.reads | throw "requested path absent from an elected pool"
@@ -514,12 +515,13 @@ def chooseRawSet (src : ByteArray) (source : Option PathNameSource) (raw : ByteA
     | some source => do
       need (hasRequestRole source raw) "no acquired DYNAMIC for counted path"
       if let .ok same := checkRaw src source raw force src then return same
-      match ordinary >>= checkRaw src source raw force with
-      | .ok out => return out
-      | .error _ =>
-        match rawSpelling src source raw force >>= checkRaw src source raw force with
-        | .ok out => return out
-        | .error _ => moveRawPool src source raw force >>= checkRaw src source raw force
+      let checked := fun candidate => candidate >>= checkRaw src source raw force
+      if let .ok out := checked ordinary then return out
+      let text := raw.extract 0 (raw.data.findIdx (· == 0))
+      if let .ok out := checked (stored src source (if force then 15 else 29) text true (some raw)) then
+        return out
+      if let .ok out := checked (rawSpelling src source raw force) then return out
+      checked (moveRawPool src source raw force)
   else chooseSet src source raw force ordinary
 
 end Patchelf.Elf.ClassView.MappedPathSet
