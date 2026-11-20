@@ -50,6 +50,7 @@ structure Import where
   other : Nat
   high : Bool
   binding : VersionReference.Binding
+  retainedCell : Option ByteArray := none
   deriving BEq
 
 abbrev Imports := Array (Nat × Nat × Nat × Import)
@@ -66,27 +67,29 @@ def slotMap (requirements : List Demand) : SlotMap := Id.run do
 
 def imported (f : Format) (names : Array (Option ByteArray)) (slots : SlotMap)
     (i : Nat) (data : ByteArray) (version : Unit → Except String ByteArray) :
-    Except String (Option (Nat × Import)) := do
+    Except String (Option Nat × Import) := do
   let field := f.field data f.symbol 0
   let info := field .info
   let other := field .flags
-  if field .link != 0 || info % 16 > 2 || !(info / 16 == 1 || info / 16 == 2) then return none
   let some (some name) := names[i]? | throw "missing relocated import name"
   let raw := f.read (← version ()) 0 2
   let index := raw &&& 0x7fff
+  let typ := info % 16
+  if field .link != 0 || !(typ ≤ 2 || typ == 6 || typ == 10) || !(info / 16 == 1 || info / 16 == 2) then
+    return (none, ⟨name, info, other, raw.testBit 15, .exact raw none, some data⟩)
   let selected := slots[index]?
   let binding := match selected with
     | some req => if index > 1 && other % 4 == 0 && req.hash != 0
         then VersionReference.Binding.imported req else .exact raw selected
     | none => .exact raw none
-  return some (index, ⟨name,info,other,raw.testBit 15,binding⟩)
+  return (some index, ⟨name,info,other,raw.testBit 15,binding,none⟩)
 
 /-- Read each used symbol once, retain occurrences in relocation order. -/
 def collect (uses : Array Use)
-    (read : {u // u ∈ uses} → Except String (Option (Nat × Import)))
+    (read : {u // u ∈ uses} → Except String (Option Nat × Import))
     (definitions : Unit → Except String (List Nat)) : Except String Imports := do
   let mut used : Std.HashMap Nat Unit := {}
-  let mut cache : Std.HashMap Nat (Option (Nat × Import)) := {}
+  let mut cache : Std.HashMap Nat (Option Nat × Import) := {}
   let mut result := #[]
   for u in uses.attach do
     let (table,kind,i) := u.val
@@ -94,9 +97,8 @@ def collect (uses : Array Use)
       | some prev => pure prev
       | none => read u
     cache := cache.insert i hit
-    if let some (index,item) := hit then
-      used := used.insert index ()
-      result := result.push (table,kind,i,item)
+    if let some index := hit.1 then used := used.insert index ()
+    result := result.push (table,kind,i,hit.2)
   if !used.isEmpty then
     let defs ← definitions ()
     need (!defs.any used.contains)
