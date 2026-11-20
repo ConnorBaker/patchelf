@@ -1,5 +1,6 @@
 module
 public import Patchelf.Elf.StoredNeeded
+public import Patchelf.Elf.ClassObjects
 @[expose] public section
 namespace Patchelf.Elf.ClassView
 
@@ -41,6 +42,13 @@ def SymbolVersionSource.reads (s : SymbolVersionSource) (wanted : List ByteArray
   (s.view.segments.toList.filter (fun seg => seg.kind != 1 && seg.kind != 0x6474e552)).map (·.file) ++
   s.names.toList.zipIdx.filterMap fun (name,i) => if wanted.contains name then none else some (s.cell i)
 
+/-- Sized object declarations retain their own file bytes even inside the
+    selected version section. An absent request does not acquire these roles. -/
+def SymbolVersionSource.resources (s : SymbolVersionSource) (src : ByteArray)
+    (wanted : List ByteArray) : Except String (List Span) := do
+  let objects ← objectLocationsWith s.view src (256^s.view.format.word) false
+  return s.reads wanted ++ objects.filterMap (·.file)
+
 /-- One source-selected write; bounds, aliases and equal-value overlaps use
     the same byte equations as the other class-independent stored writers. -/
 def clearSymbolVersionsBytes (src : ByteArray) (wanted : List ByteArray) : Except String ByteArray := do
@@ -48,7 +56,8 @@ def clearSymbolVersionsBytes (src : ByteArray) (wanted : List ByteArray) : Excep
   let source ← symbolVersionSource src
   let words := source.words wanted
   if words.isEmpty then return src
-  if _ : StoredNeeded.Licensed src words (source.reads wanted) then
+  let reads ← source.resources src wanted
+  if _ : StoredNeeded.Licensed src words reads then
     return StoredNeeded.emit src words
   else throw "symbol version edit conflicts with an elected source read"
 
