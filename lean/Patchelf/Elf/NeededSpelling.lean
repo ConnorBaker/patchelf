@@ -41,6 +41,32 @@ theorem spellBytes_useful {src : ByteArray} {writes : Words} {reads : List Span}
   exact ⟨by simp [spellBytes,h],fun _ member => emit_read h member,
     fun (_,_) member => emit_word h member⟩
 
+/-- ELF file inspection of a defined, sized STT_OBJECT uses its symbol value
+    within its allocated, file-backed section. Aliases contribute their own
+    intervals even when their symbol names come from an unrelated string pool. -/
+def declaredObjects (v : View) (src : ByteArray) : Except String (List Span) := do
+  let f := v.format
+  let mut reads := []
+  for (tab,i) in v.sections.zipIdx do
+    if tab.kind != 2 && tab.kind != 11 then continue
+    need (tab.file.within src.size && tab.file.len%f.symbol.size == 0 &&
+      f.field src f.sectionTable (v.shBase i) .entrySize == f.symbol.size)
+      "invalid symbol table in dependency spelling"
+    for j in [:tab.file.len/f.symbol.size] do
+      let sym := f.field src f.symbol (tab.file.pos+j*f.symbol.size)
+      let len := sym .fileSize
+      let index := sym .link
+      if sym .info % 16 != 1 || len == 0 || index == 0 then continue
+      need (index != 0xffff) "extended symbol index requires an additional section binding"
+      if index ≥ 0xff00 then continue
+      let some owner := v.sections[index]? | throw "invalid object section index"
+      if owner.kind == 8 || f.field src f.sectionTable (v.shBase index) .flags &&& 2 == 0 then continue
+      let addr := sym .value
+      need (owner.file.within src.size && owner.addr ≤ addr && addr+len ≤ owner.addr+owner.file.len)
+        "object extends beyond its declared section"
+      reads := ⟨owner.file.pos+(addr-owner.addr),len⟩ :: reads
+  return reads
+
 /-- Elect original roles and storage. Both write demands and retained first-NUL
     intervals can be decided before any destination exists. -/
 def spellingMaterials (src old text : ByteArray) : Except String (View × Words × List Span) := do
@@ -95,7 +121,7 @@ def spellingMaterials (src old text : ByteArray) : Except String (View × Words 
       let w ← v.runtimeOrigin (some layers) src va encoded.size
       writes := (w,encoded)::writes
   need (!writes.isEmpty) "no active source spelling"
-  let mut reads := []
+  let mut reads ← declaredObjects v src
   for (span,_) in writes do
     reads := (← spellingWindow v src origins span) ++ reads
     need (!(protectedFiles.any (·.overlaps span))) "dependency spelling changes executable or hash storage"
