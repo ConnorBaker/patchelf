@@ -1,0 +1,110 @@
+[
+  {
+    "source": "store.so",
+    "input": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+    "command": [
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/providers",
+      "--output",
+      "upper-native/store.so",
+      "/tmp/patchelf-capped-version-fa5I89qt/tag-license/store.so"
+    ],
+    "exit": 0,
+    "stderr": "",
+    "output": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+    "source_unchanged": true,
+    "model_equal": true,
+    "retained_sentinel": false
+  },
+  {
+    "source": "nominal-agrees.so",
+    "input": "dffb4759e65d0e018263a524a366097af2a3288cfa61cdffc276c0052114e288",
+    "command": [
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/providers",
+      "--output",
+      "upper-native/nominal-agrees.so",
+      "/tmp/patchelf-capped-version-fa5I89qt/tag-license/nominal-agrees.so"
+    ],
+    "exit": 0,
+    "stderr": "",
+    "output": "c40702ba6761fd4ce01e29cbc11f07454ae4b33718d2c8a5e2a54eaa366a5e0d",
+    "source_unchanged": true,
+    "model_equal": true,
+    "retained_sentinel": false
+  },
+  {
+    "source": "split.so",
+    "input": "5ee653d8b32c50ff681875c55c46047b889956bbe28f6e296065c6350e70dc58",
+    "command": [
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/providers",
+      "--output",
+      "upper-native/split.so",
+      "/tmp/patchelf-capped-version-fa5I89qt/tag-license/split.so"
+    ],
+    "exit": 1,
+    "stderr": "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section\n",
+    "output": "405656ae0d1b1e8d27e4bfce29fcc7fead14d8d44d0f4bb99072cd5ae53ef63c",
+    "source_unchanged": true,
+    "model_equal": null,
+    "retained_sentinel": true
+  },
+  {
+    "source": "split-order-source.so",
+    "input": "3a655f092a2b2fe4746af96c062ea3e3c96b7d7fb256c01330d843f11766424d",
+    "command": [
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/providers",
+      "--output",
+      "upper-native/split-order-source.so",
+      "/tmp/patchelf-version-import-split-mfyQhENO/split-order-source.so"
+    ],
+    "exit": 0,
+    "stderr": "",
+    "output": "26361a3b7ab4f54f8fcb51e2f1ff16e4694f132833ed67f1731add047a74fbab",
+    "source_unchanged": true,
+    "model_equal": true,
+    "retained_sentinel": false
+  },
+  {
+    "source": "tag.so",
+    "input": "2258dfa1341cba99214590ca444c954af0522bf71bd3f9f22ed487dfa9629924",
+    "command": [
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/providers",
+      "--output",
+      "upper-native/tag.so",
+      "/tmp/patchelf-version-mode-product-CrWz11F1/objects/tag.so"
+    ],
+    "exit": 1,
+    "stderr": "patchelf: initial object data changed\n",
+    "output": "405656ae0d1b1e8d27e4bfce29fcc7fead14d8d44d0f4bb99072cd5ae53ef63c",
+    "source_unchanged": true,
+    "model_equal": null,
+    "retained_sentinel": true
+  },
+  {
+    "source": "tag-high.so",
+    "input": "edd3483538b63f1285bc4936d15527b81258862bc8d868bf183aaf714d06c57f",
+    "command": [
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/providers",
+      "--output",
+      "upper-native/tag-high.so",
+      "/tmp/patchelf-version-mode-product-CrWz11F1/objects/tag-high.so"
+    ],
+    "exit": 0,
+    "stderr": "",
+    "output": "962011db2784d766fe0635befc9d4d05b9ab47dcfdd5e7c6900cb6a6e5ed6d66",
+    "source_unchanged": true,
+    "model_equal": true,
+    "retained_sentinel": false
+  }
+]
