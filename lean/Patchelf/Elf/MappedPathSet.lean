@@ -278,7 +278,7 @@ def cleanup (original : ByteArray) (before : PathNameSource) (current : ByteArra
   let some target ← pathNameSource current | throw "missing cleanup roles"
   if !(supported before && supported target && bounded before && bounded target) then return current
   let p ← prepare current target 29 false
-  let mut reads := p.reads ++ external
+  let mut reads := p.reads ++ external ++ (← objectProtection current target)
   for (role,area) in ← pools current target do
     for span in spellingReads role.pool (roleNames target role true) do
       reads := ⟨area.pos+span.pos,span.len⟩::reads
