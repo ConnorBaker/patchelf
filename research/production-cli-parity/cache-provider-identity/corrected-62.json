@@ -1,0 +1,73 @@
+{
+  "tool": "e5a778b8cbc1ca3fd96b975bb760114a2ac3632c83e0d38135f5b66c96964972",
+  "loader": "de9177a7935109a62b06b68eb678ec949a99065b59033f5a9f2515d3f34cfdd1",
+  "results": [
+    {
+      "source": "aa06e3b462890647f945c8f411d0e4b37e8b69b1237ef2ba9b2f4f44eee093ae",
+      "arguments": [
+        "--set-rpath",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "exit": 0,
+      "output": "5ce8078917a37e0c250508728c46a3034bc5813415d4a0afb8a3d8beb9934915",
+      "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so",
+      "marker": 88,
+      "mapped_notes": 0
+    },
+    {
+      "source": "aa06e3b462890647f945c8f411d0e4b37e8b69b1237ef2ba9b2f4f44eee093ae",
+      "arguments": [
+        "--set-rpath",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B",
+        "--replace-needed",
+        "libalias.so",
+        "libmark.so"
+      ],
+      "exit": 0,
+      "output": "442f43d80aff71159744efefd1917c944363483e4af62a8a08d2b3298a9713a0",
+      "provider": "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libmark.so",
+      "marker": 91,
+      "mapped_notes": 0
+    },
+    {
+      "source": "aa06e3b462890647f945c8f411d0e4b37e8b69b1237ef2ba9b2f4f44eee093ae",
+      "arguments": [
+        "--replace-needed",
+        "libalias.so",
+        "libmark.so"
+      ],
+      "exit": 0,
+      "output": "3167d0b0754cd6a9074084d78be0e503ee8635557047da4627f533290ebfbd9c",
+      "provider": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libmark.so",
+      "marker": 37,
+      "mapped_notes": 0
+    },
+    {
+      "source": "5063fd2c01b56f51f863c58028f2edfd1b9cc37657d08546e556b3ea54716aff",
+      "arguments": [
+        "--set-rpath",
+        "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B:/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B"
+      ],
+      "exit": 1,
+      "sentinel_preserved": true
+    },
+    {
+      "source": "5063fd2c01b56f51f863c58028f2edfd1b9cc37657d08546e556b3ea54716aff",
+      "arguments": [
+        "--replace-needed",
+        "libmark.so",
+        "libalias.so"
+      ],
+      "exit": 1,
+      "sentinel_preserved": true
+    },
+    {
+      "source": "5063fd2c01b56f51f863c58028f2edfd1b9cc37657d08546e556b3ea54716aff",
+      "arguments": [
+        "--remove-rpath"
+      ],
+      "exit": 1,
+      "sentinel_preserved": true
+    }
+  ]
+}
