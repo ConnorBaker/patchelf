@@ -55,7 +55,7 @@ def interpreterMove (input : ByteArray) (e : ElfFile) (path : ByteArray) : Optio
 /-- Reuse the original program bytes where a moved pool left them without a
     section. A current owner of the same byte must request the same value. -/
 def restorePathProgramReadsIn (reads : Array PathProgramRead) (dst : ElfFile) (out : ByteArray)
-    (requireUsable : Bool := true) : Except String ByteArray := do
+    (requireUsable : Bool := true) (storage : String := ".dynstr") : Except String ByteArray := do
   if reads.isEmpty then return out
   let h := dst.header
   let mut owned := #[(0, h.ehsize.toNat), (h.phoff.val, h.phnum.toNat * Layout.phdrSize),
@@ -85,8 +85,8 @@ def restorePathProgramReadsIn (reads : Array PathProgramRead) (dst : ElfFile) (o
     let changed := out.toByteSlice start stop != read.bytes
     let mapping := read.mapping.get
     if requireUsable || changed then
-      if read.bytes.size != p.filesz.val then throw "program payload overlapping .dynstr is truncated"
-      if let .ambiguous _ := mapping then throw "ambiguous LOAD mapping of program payload overlapping .dynstr"
+      if read.bytes.size != p.filesz.val then throw s!"program payload overlapping {storage} is truncated"
+      if let .ambiguous _ := mapping then throw s!"ambiguous LOAD mapping of program payload overlapping {storage}"
       if stop > result.size then throw "retained program payload exceeds output"
     if payloadMapping dst actual != mapping then throw "retained program LOAD mapping changed"
     if !changed then continue

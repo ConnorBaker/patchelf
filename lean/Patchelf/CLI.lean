@@ -446,7 +446,8 @@ def ProgramEditSource.step (src : ProgramEditSource) (out : ByteArray) (pathEdit
       return {read with index := ← (index read.index).mapError .opPreconditionFailed}
   let target ← (parse out).mapError .parseFailed
   let requireUsable := pathEdit || poolView src.parsed.elf != poolView target.elf
-  let bytes ← (restorePathProgramReadsIn reads target.elf out requireUsable).mapError .opPreconditionFailed
+  let storage := if setInterp.isSome || src.interpreter.isSome then ".interp or .dynstr" else ".dynstr"
+  let bytes ← (restorePathProgramReadsIn reads target.elf out requireUsable storage).mapError .opPreconditionFailed
   if pathEdit then
     (Patchelf.Elf.ClassView.retainRuntimeRelocations src.bytes bytes).mapError .opPreconditionFailed
   let parsed ← if bytes == out then pure target else (parse bytes).mapError .parseFailed
