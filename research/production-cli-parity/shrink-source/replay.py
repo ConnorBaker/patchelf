@@ -10,6 +10,8 @@ import tempfile
 parser = argparse.ArgumentParser()
 parser.add_argument("lean_binary", type=Path)
 parser.add_argument("upstream_binary", type=Path)
+parser.add_argument("--fixed", action="store_true",
+                    help="expect byte-name dependency preservation after production adbb3b3")
 args = parser.parse_args()
 tools = {"lean": args.lean_binary.resolve(), "upstream": args.upstream_binary.resolve()}
 digest = lambda path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -66,10 +68,31 @@ int main(int argc, char **argv) {
                 if mode == "--remove-rpath":
                     assert rows == [] and loaded == 3, (case,label,rows,loaded)
                 else:
-                    expect = "" if case == "absent-prefix" or case == "byte-name" and label == "lean" else "$ORIGIN/b" if case == "relative" else b
+                    expect = "" if case == "absent-prefix" or case == "byte-name" and label == "lean" and not args.fixed else "$ORIGIN/b" if case == "relative" else b
                     assert rows == [expect] and loaded == (0 if expect else 3), (case,label,rows,loaded)
                 row[label][mode] = {"RUNPATH": rows, "dlopen_client_status": loaded,
                                     "output_sha256": digest(root/output)}
                 assert digest(root/source) == original
         record["cases"][case] = row
+    # Upstream checks ambient errno when diagnosing an invalid ELF. A preceding
+    # missing probe can therefore swallow an unrelated format error on Linux.
+    provider = root/"b"/"libmalformed.so"
+    run(["cc", "-shared", "-fPIC", "-nostdlib", "p.c", "-Wl,-soname,libmalformed.so",
+         "-o", provider])
+    for label,dirs in [("short-first", [b,a]), ("absent-first", [a,b])]:
+        run(["cc", "-shared", "-fPIC", "-nostdlib", "c.c", "-Lb", "-l:libmalformed.so",
+             "-Wl,-rpath,"+":".join(dirs), "-o", label+".so"])
+    provider.write_bytes(provider.read_bytes()[:51])
+    record["malformed_order"] = {}
+    for case in ["short-first", "absent-first"]:
+        source = root/(case+".so")
+        record["malformed_order"][case] = {"source_sha256": digest(source)}
+        for label,binary in tools.items():
+            output = root/(case+label+".so")
+            attempt = run([binary,"--shrink-rpath","--output",output,source], check=False)
+            success = case == "absent-first" and label == "upstream"
+            assert (attempt.returncode == 0) == output.exists() == success, (case,label,attempt.stderr)
+            assert record["malformed_order"][case]["source_sha256"] == digest(source)
+            record["malformed_order"][case][label] = dict(status=attempt.returncode, published=output.exists(),
+                path=path_text(output) if success else None, diagnostic=attempt.stderr.decode().strip())
     print(json.dumps(record, indent=2))
