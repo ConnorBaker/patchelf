@@ -1,0 +1,50 @@
+{
+  "gnu": {
+    "result": "2090608115 32 bytes; both elected tables and all queries agree",
+    "native": [
+      {
+        "sha256": "3429edfadd1c3cab4b2df73c790103738b22a72f5f3782da30e1deb85bcb5ae3",
+        "hits": {
+          "path": 468,
+          "pati": null
+        }
+      },
+      {
+        "sha256": "68f0eb6f2882b7b80459086c7ac65c6ec58b9e47377ccd31795eb8e34b459051",
+        "hits": {
+          "path": null,
+          "pati": 468
+        }
+      }
+    ],
+    "incompatible": "changed",
+    "rejects": [
+      "two buckets with equal lookup",
+      "same table with wrong symbol role"
+    ]
+  },
+  "both": {
+    "result": "2090608115 32 bytes; both elected tables and all queries agree",
+    "native": [
+      {
+        "sha256": "4d194168bc6ad20e94465c05bfc830797e4377ca696e8315ba1a0e5e7f5c317a",
+        "hits": {
+          "path": 492,
+          "pati": null
+        }
+      },
+      {
+        "sha256": "bacf000180fb5c63f022b071ac91c7f9ad846e5d19c107e4872acc8af207d226",
+        "hits": {
+          "path": null,
+          "pati": 492
+        }
+      }
+    ],
+    "incompatible": "changed",
+    "rejects": [
+      "two buckets with equal lookup",
+      "same table with wrong symbol role"
+    ]
+  }
+}
