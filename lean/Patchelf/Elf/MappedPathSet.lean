@@ -151,6 +151,7 @@ def structuredObject (src : ByteArray) (source : PathNameSource) (table row : Na
   let some tab := v.sections[table]? | return false
   let sym := f.field src f.symbol (tab.file.pos+row*f.symbol.size)
   if sym .info % 16 != 1 || sym .info / 16 != 0 || sym .flags % 4 != 2 then return false
+  if sym .link == 0 || sym .link ≥ 0xff00 || sym .fileSize == 0 then return false
   let some owner := v.sections[sym .link]? | return false
   if owner.kind != 6 || owner.addr != sym .value || !source.linked.any (fun role => role.extent == owner.file) then return false
   let area := Span.mk (sym .value) (sym .fileSize)
@@ -547,7 +548,8 @@ def checkRaw (src : ByteArray) (source : PathNameSource) (raw : ByteArray) (forc
 /-- Counted bytes after the first NUL are storage, not C-string meaning. The
 ordinary full-payload realization is preferred; the bounded fallback keeps them. -/
 def chooseRawSet (src : ByteArray) (source : Option PathNameSource) (raw : ByteArray)
-    (force : Bool) (ordinary : Except String ByteArray) : Except String ByteArray :=
+    (force : Bool) (ordinary : Except String ByteArray)
+    (preferred : ByteArray → Bool := fun _ => true) : Except String ByteArray :=
   if raw.data.contains 0 then do
     match source with
     | none => ordinary
@@ -559,8 +561,13 @@ def chooseRawSet (src : ByteArray) (source : Option PathNameSource) (raw : ByteA
       let text := raw.extract 0 (raw.data.findIdx (· == 0))
       if let .ok out := checked (stored src source (if force then 15 else 29) text true (some raw)) then
         return out
-      if let .ok out := checked (rawSpelling src source raw force) then return out
-      checked (moveRawPool src source raw force)
+      let moved := fun _ : Unit => checked (moveRawPool src source raw force)
+      if let .ok out := checked (rawSpelling src source raw force) then
+        if !preferred out then
+          if let .ok other := moved () then
+            if preferred other then return other
+        return out
+      moved ()
   else chooseSet src source raw force ordinary
 
 end Patchelf.Elf.ClassView.MappedPathSet

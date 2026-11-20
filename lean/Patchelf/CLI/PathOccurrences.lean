@@ -1,6 +1,7 @@
 module
 public import Patchelf.CLI.PathSharing
 public import Patchelf.Elf.MappedPathSet
+public import Patchelf.Elf.Validate
 public import Patchelf.Elf.PathlessMemory
 @[expose] public section
 namespace Patchelf.CLI.PathOccurrences
@@ -107,7 +108,7 @@ def choose (src : ByteArray) (source : Option PathNameSource) (raw : ByteArray) 
     (ordinary : Except String ByteArray) : Except String ByteArray := do
   if let some s := source then
     if multiple s then return ← ordinary >>= check src s raw force
-  MappedPathSet.chooseRawSet src source raw force ordinary
+  MappedPathSet.chooseRawSet src source raw force ordinary (fun out => (validateBytes out).isOk)
 /-- A successful loader-specific observation can justify only an identity.
 Other inputs keep the stricter path/name acquisition and its errors. -/
 inductive Evidence where
