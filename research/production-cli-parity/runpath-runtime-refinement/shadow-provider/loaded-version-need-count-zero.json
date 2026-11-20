@@ -1,0 +1,60 @@
+{
+  "source": {
+    "file": "b00535babb504e0c455f247a291cd76b5ad88ec90cab62e3ec22dfaf1ffd2a89",
+    "needed": "libchoice.so",
+    "index": 8,
+    "version_file": "libchoice.so",
+    "version_index": 8,
+    "version": "VER_1",
+    "version_word": 21924,
+    "declared_groups": 0,
+    "guest": 35,
+    "diagnostic": ""
+  },
+  "candidate": {
+    "editor": "333bba8a281bedc61af8cf65b8eda98b73777d05cdc04143bbbb98396f6523c2",
+    "status": 0,
+    "diagnostic": "",
+    "emitted": {
+      "file": "e67561308c224e3874e086b52b7831b534e4ae037580f995c18b394853c10474",
+      "needed": "other.so",
+      "index": 42,
+      "version_file": "libchoice.so",
+      "version_index": 8,
+      "version": "VER_1",
+      "version_word": 21924,
+      "declared_groups": 0,
+      "guest": 127,
+      "diagnostic": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!"
+    },
+    "retarget": {
+      "file": "19529ecf60f0a316d03989d18b522b56f7dd5cb99743ce081aa7be3d796a7695",
+      "needed": "other.so",
+      "index": 42,
+      "version_file": "other.so",
+      "version_index": 42,
+      "version": "VER_1",
+      "version_word": 21924,
+      "declared_groups": 0,
+      "guest": 88,
+      "diagnostic": ""
+    }
+  },
+  "upstream": {
+    "editor": "8fe26348404fa4c861580c5c1deae7cf6e28b873f126b70a3103c204c1b97c3d",
+    "status": 0,
+    "diagnostic": "",
+    "emitted": {
+      "file": "801b5b255f2109390a4e350f02eeda73ac5f56aea93838b3d8b4a5f9c80b821a",
+      "needed": "libchoice.so",
+      "index": 8,
+      "version_file": "libchoice.so",
+      "version_index": 8,
+      "version": "VER_1",
+      "version_word": 21924,
+      "declared_groups": 0,
+      "guest": 35,
+      "diagnostic": ""
+    }
+  }
+}
