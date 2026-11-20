@@ -1,0 +1,37 @@
+{
+  "implementation": "2e1ce7d00a1452e27f7e75867615465af064dd41",
+  "inputs": [
+    {
+      "path": "/tmp/patchelf-capped-version-fa5I89qt/tag-license/nominal-agrees.so",
+      "sourceSha": "dffb4759e65d0e018263a524a366097af2a3288cfa61cdffc276c0052114e288",
+      "outputSha": "c40702ba6761fd4ce01e29cbc11f07454ae4b33718d2c8a5e2a54eaa366a5e0d"
+    },
+    {
+      "path": "/tmp/patchelf-capped-version-fa5I89qt/tag-license/store.so",
+      "sourceSha": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+      "outputSha": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd"
+    },
+    {
+      "path": "/tmp/patchelf-version-import-split-mfyQhENO/split-order-source.so",
+      "sourceSha": "3a655f092a2b2fe4746af96c062ea3e3c96b7d7fb256c01330d843f11766424d",
+      "outputSha": "26361a3b7ab4f54f8fcb51e2f1ff16e4694f132833ed67f1731add047a74fbab"
+    },
+    {
+      "path": "/tmp/patchelf-version-mode-product-CrWz11F1/objects/tag-high.so",
+      "sourceSha": "edd3483538b63f1285bc4936d15527b81258862bc8d868bf183aaf714d06c57f",
+      "outputSha": "962011db2784d766fe0635befc9d4d05b9ab47dcfdd5e7c6900cb6a6e5ed6d66"
+    }
+  ],
+  "interior_control": {
+    "parent": "/tmp/patchelf-capped-version-fa5I89qt/tag-license/store.so",
+    "mutation": {
+      "offset": 2661,
+      "byte": 0
+    },
+    "sourceSha": "7b81151b1ea24aefb011f59128cdac98b757d57ef32163527751fff65fc8c38c",
+    "request": "$ORIGIN/providers",
+    "old": "accepts",
+    "new": "missing source tail assignment"
+  },
+  "nativeBuildPerformed": false
+}
