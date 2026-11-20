@@ -4,10 +4,11 @@ The planned research recommendation is complete. The whole executable ELF port, 
 
 ## Current state
 
-Reconciled 2026-11-20 14:17 UTC. Selected production dc6fa644 has the same Lean tree as the tested native build 5bcfa3e0. The preceding whole suites used 744d274a and the revised local expectations at 94db2f4f. [Selection and remaining work](current-plan.json)
+Reconciled 2026-11-20 14:22 UTC. Selected production dc6fa644 has the same Lean tree as the tested native build 5bcfa3e0. The preceding whole suites used 744d274a and the revised local expectations at 94db2f4f. [Selection and remaining work](current-plan.json)
 
 | Track | Verified result and boundary |
 | --- | --- |
+| Library reuse on real indices | The same-version Mathlib equivalence computes both installed files’ surviving symbol-table indices. Actual final symbol rows and names were independently read. [Compiled caller](production-cli-parity/installed-nix-version-needs/new-spelling/cached-original/paired-object-transport/README.md) · [Wire comparisons](production-cli-parity/installed-nix-version-needs/new-spelling/cached-original/paired-object-transport/../joint/README.md) |
 | Cached installed Nix files | Both ordinary cached-source edits now match upstream byte-for-byte, preserve the two independently observed NOTE/symbol readings, and remove the obsolete reference. All 155 suite verdicts match the preceding writer. The normal caller grows by 39 physical lines. [Verification and limitations](production-cli-parity/installed-nix-version-needs/new-spelling/cached-original/joint/README.md) |
 | Joined native forced mode | On 2e1ce7d0 the ordinary CLI selects both actual tag cells. All five tested flag combinations load the expected provider and eliminate the obsolete Nix reference. All 155 suite verdicts match d18. The full caller adds 84 physical lines. [Exact source, outputs and remaining source-proof obligations](production-cli-parity/installed-nix-version-needs/new-spelling/source-local/joint-mode/README.md) |
 | Same-mode source to package command | On d18 one source-selected write feeds the actual parser, verifier, retained name/object/version interpretations and literal file command. Elected obsolete/live hashes now have original and emitted observations. [Proof and complete compiler census](production-cli-parity/installed-nix-version-needs/new-spelling/direct-ordinary-d18/README.md) |

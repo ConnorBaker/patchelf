@@ -1,0 +1,26 @@
+{
+  "source": "d08b074f4215fade2aac7170cfb4334980a8b6e3",
+  "mathlib": "5e932f97dd25535344f80f9dd8da3aab83df0fe6",
+  "sdk": "4.29.1",
+  "sources": {
+    "Survivors": "f8f6ba719403a6ec41089d0a370af8c81f57d705fe9457c537edf5f1d37b6be1",
+    "TableIdentity": "63264a728f11cf5ce6b368d972e6b226b441055177957feca1e06121d92a73dd",
+    "FiniteTables": "2e64726bdcea4a47fdae40790c4330b4f7fcaa198f409322b92a214a76ee34d7",
+    "RunFinite": "e13353f1d6a35341211a187bfa370dacd39d34e32d1afcad5d922376e5d4a466"
+  },
+  "strictRecompiled": [
+    "Survivors",
+    "TableIdentity",
+    "FiniteTables"
+  ],
+  "kernelChecked": "FiniteTables",
+  "checkerExit": 0,
+  "axioms": [
+    "'CacheErase.finite' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'retainedTableIndex' depends on axioms: [propext, Quot.sound]"
+  ],
+  "sourceRuns": [
+    "source table count 43, cache 38, acquired and computed table coordinates [(41, 40), (36, 36)]",
+    "source table count 41, cache 38, acquired and computed table coordinates [(39, 38), (36, 36)]"
+  ]
+}
