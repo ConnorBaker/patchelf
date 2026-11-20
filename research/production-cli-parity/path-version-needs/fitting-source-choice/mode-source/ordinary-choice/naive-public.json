@@ -1,0 +1,302 @@
+[
+  {
+    "name": "forced-0-nominal-agrees.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "05b57e96dd85b3096c594fb8d78b2ee0a5c0a6c59526603005e725d89d834071",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "forced-1-store.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "0aed478118316b267bc9b73c22fde3cb8e465dcca5c64243eff8dafeb177a917",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "forced-2-split-order-source.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "87b25d146172b8e0111de0351415dc92bb30da2e32406829d72e9c25ae5391d9",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "forced-3-tag-high.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "fb92b7ca96584f2335f3d19ddafca7f67f52947fdb2badba14747b80b76e848d",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "forced-4-interior-stop.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "9d328c0e0d6352e5d3a0771d7fb24c09e6b5785e9ee4690897b7be73bba1c2b1",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "forced-5-moved.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "0dd95ddb8622761281027f3cb14c91acd22cb145c88b58b76c88e2c60e14e523",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "forced-6-near-end.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": true,
+    "after": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "forced-7-split.so",
+    "old": 1,
+    "new": 1,
+    "sameExpected": true,
+    "after": "0cef7646267b2b54e3912fcc5d9649d12afadee65be81bd3f64f6c68988c7bb0",
+    "stderr": "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section\n",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "forced-8-tag.so",
+    "old": 1,
+    "new": 1,
+    "sameExpected": true,
+    "after": "0cef7646267b2b54e3912fcc5d9649d12afadee65be81bd3f64f6c68988c7bb0",
+    "stderr": "patchelf: initial object data changed\n",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "forced-9-near-end-changed.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "e1878da825db5c823eb264b50437355e630c835386a689fbbe2587fdef54b8ba",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "forced-10-two.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "a82f8aa2b03cb3b2d33788297579bdfba3765ec55de1282351da21c868d2b4ac",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "forced-11-link-6ffffffe-otherstr.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "e79f3653c5d890cd8ff0760bec538ac4d743c17e1ef8447a0bb6bb21b7b15b93",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "forced-12-link-6ffffffe-self.so",
+    "old": 1,
+    "new": 1,
+    "sameExpected": true,
+    "after": "0cef7646267b2b54e3912fcc5d9649d12afadee65be81bd3f64f6c68988c7bb0",
+    "stderr": "patchelf: invalid section VERNEED extent or pool\n",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "forced-13-link-b-otherstr.so",
+    "old": 1,
+    "new": 1,
+    "sameExpected": true,
+    "after": "0cef7646267b2b54e3912fcc5d9649d12afadee65be81bd3f64f6c68988c7bb0",
+    "stderr": "patchelf: requested path or retained symbol/string meaning changed\n",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "forced-14-source.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "0aed478118316b267bc9b73c22fde3cb8e465dcca5c64243eff8dafeb177a917",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "ordinary-0-nominal-agrees.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "23b5057a47072db620cc8e52b550906509c365def5b3de7e6b86e13b90b331b1",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "ordinary-1-store.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "5682811760dc43cbee2cf732fe96a2aca371aad1aa5ce09d889257976cc5c9fb",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "ordinary-2-split-order-source.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "ad50c1d163b41824991d5a3e4443ad38757222cea5870f114f4238ac87ca6b69",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "ordinary-3-tag-high.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "7b2f5864ce5c92f2a808bec0a8ec8a0f5c638289ed9c9728335ad63c1cbb72b5",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "ordinary-4-interior-stop.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "00911923d1ae7505126f1098ebb33c17f331ca357871439071493b9f82e275e9",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "ordinary-5-moved.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "44884b45133f010ed0029b535242797903c163742fae59fb2edf529899b65b47",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "ordinary-6-near-end.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": true,
+    "after": "418b37966a89c3368de8e402983a5961b62722db7d3554e6dbd28769adef4222",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "ordinary-7-split.so",
+    "old": 1,
+    "new": 1,
+    "sameExpected": true,
+    "after": "0cef7646267b2b54e3912fcc5d9649d12afadee65be81bd3f64f6c68988c7bb0",
+    "stderr": "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section\n",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "ordinary-8-tag.so",
+    "old": 1,
+    "new": 1,
+    "sameExpected": true,
+    "after": "0cef7646267b2b54e3912fcc5d9649d12afadee65be81bd3f64f6c68988c7bb0",
+    "stderr": "patchelf: initial object data changed\n",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "ordinary-9-near-end-changed.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "4901f2f338986d00f3fc2ed387ffee1459e06749a234e2f0b709c7b408e64530",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "ordinary-10-two.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "bf1aee1c2cd89ed64c4a76794f7287fb600e59396770ffa4e355bbfac5335805",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "ordinary-11-link-6ffffffe-otherstr.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "c605c70191a9beb3b8d76c029b65c17ab9ffd26a6f186ce33e17ebffdb83c420",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "ordinary-12-link-6ffffffe-self.so",
+    "old": 1,
+    "new": 1,
+    "sameExpected": true,
+    "after": "0cef7646267b2b54e3912fcc5d9649d12afadee65be81bd3f64f6c68988c7bb0",
+    "stderr": "patchelf: invalid section VERNEED extent or pool\n",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "ordinary-13-link-b-otherstr.so",
+    "old": 1,
+    "new": 1,
+    "sameExpected": true,
+    "after": "0cef7646267b2b54e3912fcc5d9649d12afadee65be81bd3f64f6c68988c7bb0",
+    "stderr": "patchelf: requested path or retained symbol/string meaning changed\n",
+    "stdout": "",
+    "inputIntact": true
+  },
+  {
+    "name": "ordinary-14-source.so",
+    "old": 0,
+    "new": 0,
+    "sameExpected": false,
+    "after": "5682811760dc43cbee2cf732fe96a2aca371aad1aa5ce09d889257976cc5c9fb",
+    "stderr": "",
+    "stdout": "",
+    "inputIntact": true
+  }
+]

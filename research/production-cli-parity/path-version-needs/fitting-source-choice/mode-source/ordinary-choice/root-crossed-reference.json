@@ -1,0 +1,36 @@
+{
+  "naive": [
+    {
+      "source": "forced-1-store.so",
+      "expected": "shortened",
+      "sha256": "0aed478118316b267bc9b73c22fde3cb8e465dcca5c64243eff8dafeb177a917",
+      "scanner": [
+        "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+      ]
+    },
+    {
+      "source": "other.so",
+      "expected": "duplicateShortened",
+      "sha256": "0e8f79efcaa973f343b70e8d99c1c126bd1285162bb9aaf3f7876c1899dcb822",
+      "scanner": [
+        "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+      ]
+    }
+  ],
+  "strength": [
+    {
+      "source": "forced-1-store.so",
+      "expected": "ordinary",
+      "sha256": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+      "scanner": []
+    },
+    {
+      "source": "other.so",
+      "expected": "duplicateOrdinary",
+      "sha256": "12891e73cec9980f0b8735d8efe8f6c2831a2618a8e1dc6714165502bef9e947",
+      "scanner": [
+        "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib"
+      ]
+    }
+  ]
+}

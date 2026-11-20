@@ -1,0 +1,27 @@
+# One source decision for ordinary path setting
+
+The independently elected path meaning can decide a fixed point and validate a retag. It does not determine which obsolete bytes must disappear from an installed package. Two comparison revisions change only the existing preferred ordinary SET function in acf1bb01. Both use Lean's Option and Except operations and the existing path chooser. Both execute the normal file caller through final publication.
+
+| Normal caller | Product source | Output digests on 22 previously certified sources | Eight prior refusals | Full CLI physical lines |
+|---|---|---:|---:|---:|
+| Existing direct equal-spelling choice | acf1bb01 | comparison parent | comparison parent | 31,245 |
+| Prefer unchanged, stored, then shortened | b78800b2 | 2 exact, 20 different | all preserved sentinels | 31,236 |
+| Prefer unchanged, designated typed edit, stored, then shortened | d61aca40 | 22 exact | all preserved sentinels | 31,240 |
+
+The 30 expected output digests and original admissions come from the 3b native executable and its two-mode source-qualified public theorem at 88cdd4c3. Each comparison invokes production runFlags in the Lean interpreter. Five further f8 controls cover a fixed RPATH, a nominal RPATH with a loaded RUNPATH, distinct physical coordinates with equal strings, unequal strings with identical tags, and equal strings requiring conversion. Both candidates matched the actual acf1 public caller on all five. [Registered-first results](naive-public.json) · [Designated-first results](strength-public.json) · [Crossed same-spelling sources](extra.json)
+
+## The distinguishing consumer
+
+On forced-1-store.so the named section and independently acquired runtime roles elect only libhiapi.so as NEEDED. Their RUNPATH contains the single obsolete store key sdfjjsa4m5m5pddbg7qqd7zymszfpnm3. The literal request is --force-rpath --set-rpath '$ORIGIN/providers'. The registered-first realization cannot find this as an existing complete spelling. It shortens a different available location and retargets the rows. Every registered path check accepts the emitted bytes. The earlier typed operation overwrites the original licensed slot. Nix scanForReferences finds the old reference on the original and registered-first result. It loses it on the earlier certified result and designated-first result. The actual shortened publication SHA-256 is 0aed478118316b267bc9b73c22fde3cb8e465dcca5c64243eff8dafeb177a917. [Elected rows](roles.log) · [Scanner results](scanner.log) · [Scanner source and provenance](../../../../runtime-path-stop/nix-path-cleanup/scanner/README.md)
+
+The native AArch64 guest returned 35/99 on all four files with the private provider. With the alternate LD_LIBRARY_PATH the source returned 71/99 and all three edited files returned 35/99. The shorter output thus changes the loader search as requested while retaining an obsolete package closure edge. A separate live reference in the same file would require retaining its key. [Eight guest results](guest.json)
+
+## Strengthening and scope
+
+Trying the existing typed writer's original designated placement first changes four lines of the first trial. It restores the selected bytes and reference scan in this grid. Its fallback still allows shortening. There is no general theorem that the fallback preserves the package reference or that the complete earlier source certificate domain is included. The earlier FileSource includes the chosen slot, retained bytes and a file-trailer restoration. A successful registered interpretation alone does not derive those obligations. A 66-byte opaque trailer survived a fitting shared-table edit and three sizes on /usr/bin/ls. Both callers refused two overlong split-table requests. A 65,536-byte page-size option on /usr/bin/ls yielded the same bytes. These controls exercise specific inputs. [Split table](trailer.json) · [Host ELF](ls-trailer.json) · [Page-size intervention](page64.json)
+
+The product imports are unchanged. The 769713ac CLI cost manifest includes 105 project modules and two Cli modules. Both changed Flags sources compiled strictly against the exact acf1 imports. The earlier equal-spelling public proof costs 218 modules and 41,481 physical lines. The shared-mode 3b public proof costs 225 and 41,494. Neither public proof has been re-established on these trials. No reduction of the fully certified caller follows. The separate 608 debug successor retains the 3b source family at 41,495. [Full counts and source and artifact hashes](cost.json)
+
+For replay, provide Lean 4.29.1, coherent compiled imports at the trial revision, the shared-mode controls.json and fixtures from 88cdd4c3, and a new output directory. Invoke python3 replay.py LEAN IMPORTS controls.json FIXTURES NEW_DIRECTORY. The runner verifies each original digest before and after the command. Run the existing Nix scanner on each generated forced-1-store.so with candidate sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib. [Normal flag runner](Run.lean) · [Original role reader](Roles.lean) · [Replay](replay.py)
+
+Root independently ran both modified flag handlers on the sole-key and duplicate-key originals. The designated-first result matched the original ordinary bytes in both cases. Shortening first retained the old-slot hash in both cases. With a second occurrence at 150000, Nix membership was positive even after the designated edit. [Four normal command results](root-crossed-reference.json) · [Offsets and scanner observations](../public/raw/shortened-recheck.json)
