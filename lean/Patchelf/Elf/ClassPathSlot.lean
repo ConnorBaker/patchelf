@@ -7,7 +7,7 @@ public import Patchelf.Elf.Ops.ReplacePath
 namespace Patchelf.Elf.ClassView
 
 /-- The fitting replacement profile checks every physical DYNAMIC string owner
-    and every linked symbol name. Unknown linked users (including version tables)
+    and every linked symbol name. Unknown linked users
     require the allocating writer or another interpretation of their references. -/
 def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) : Except String ByteArray := do
   let v ← view input
@@ -38,23 +38,30 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) : Except S
   let lo := occurrenceStart strings start
   let hits := fun n => lo ≤ n && n ≤ stop
   let machine := f.field input f.header 0 .machine
+  let defs ← if v.sections.any (·.kind == 0x6ffffffd) then do
+    let observed ← v.versionDefinitions input
+    need (!observed.names.any fun (off,_) => hits off) "shared version-definition name"
+    pure (some observed)
+  else pure none
   for (code,value) in active do
     if code == 6 then
       let ix ← uniqueIndex v.sections (fun s => s.kind == 11) "dynamic symbol table"
       let some syms := v.sections[ix]? | throw "symbol section index"
       need (syms.link == ds && syms.addr == value && (← v.backing input value syms.file.len) == syms.file)
         "runtime symbol owner differs"
-    need (code != 0x6ffffffe && code != 0x6ffffffc) "version-table observers require allocating writer"
+    need (code != 0x6ffffffe && (!verdefTag code || defs.isSome)) "version-table observers require allocating writer"
   for j in [:count] do
     if j != i then
       let code := row j .tag
       if code == 1 || code == 14 || code == 15 || code == 29 then
         need (!hits (row j .value)) "shared dynamic string"
       else
-        need (knownPathConsumerFor machine (DynTag.decodeU64 code.toUInt64)) "unknown dynamic consumer"
+        need (knownPathConsumerFor machine (DynTag.decodeU64 code.toUInt64) ||
+          (verdefTag code && defs.isSome && j < active.size)) "unknown dynamic consumer"
   for j in [:v.sections.size] do
     let some s := v.sections[j]? | throw "section index"
     if s.link == ds && j != dy then
+      if defs.any (·.index == j) then continue
       need (s.kind == 2 || s.kind == 11) "uninterpreted linked string consumer"
       let schema := f.symbol
       need (s.file.len % schema.size == 0) "partial symbol table"
@@ -68,6 +75,8 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) : Except S
   let expected := refs.map fun (key,val) => (key,if key == oldTag then text else val)
   need ((← target.dynamicStrings out) == expected && (← runtimeStrings target out) == expected)
     "replacement readback differs"
+  if let some source := defs then
+    need (source.retained (← target.versionDefinitions out)) "version-definition readback differs"
   return out
 
 def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
