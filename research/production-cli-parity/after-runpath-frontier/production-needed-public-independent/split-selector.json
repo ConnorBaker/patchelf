@@ -1,0 +1,979 @@
+{
+  "exe": "5812aec5a5bbcefe82e95e7c51d991b3d48db98e188448b90d8eb0e0cdbec9bd",
+  "readelf": "6bca2bbd23b072db9e9a19ae0e65cf7b7c15c08a3c2cf01dd56453e1ac9340b1",
+  "source": "345d785492630460430b0d23e023ef6c83540c7a02347bd78c0e8cddcbe9bd35",
+  "cases": {
+    "split": {
+      "source": "345d785492630460430b0d23e023ef6c83540c7a02347bd78c0e8cddcbe9bd35",
+      "cli_print": 0,
+      "print_diagnostic": "",
+      "cli_replace": 0,
+      "diagnostic": "",
+      "published": true,
+      "source_readelf": {
+        "needed": [
+          "libalpha.so",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "filenames": [
+          "libalpha.so",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "auxiliary": [
+          [
+            "V_alpha",
+            "none",
+            "5"
+          ],
+          [
+            "V_beta",
+            "none",
+            "4"
+          ],
+          [
+            "GLIBC_2.17",
+            "none",
+            "3"
+          ],
+          [
+            "GLIBC_2.34",
+            "none",
+            "2"
+          ]
+        ]
+      },
+      "source_numeric": {
+        "needed": [
+          "libalpha.so",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "runtime": [
+          {
+            "filename": "libalpha.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_alpha",
+                207107761,
+                0,
+                5
+              ]
+            ],
+            "index": 109
+          },
+          {
+            "filename": "libbeta.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_beta",
+                96832673,
+                0,
+                4
+              ]
+            ],
+            "index": 121
+          },
+          {
+            "filename": "libc.so.6",
+            "revision": 1,
+            "aux": [
+              [
+                "GLIBC_2.17",
+                110530967,
+                0,
+                3
+              ],
+              [
+                "GLIBC_2.34",
+                110530996,
+                0,
+                2
+              ]
+            ],
+            "index": 132
+          }
+        ],
+        "section": [
+          {
+            "filename": "libalpha.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_alpha",
+                207107761,
+                0,
+                5
+              ]
+            ],
+            "index": 109
+          },
+          {
+            "filename": "libbeta.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_beta",
+                96832673,
+                0,
+                4
+              ]
+            ],
+            "index": 121
+          },
+          {
+            "filename": "libc.so.6",
+            "revision": 1,
+            "aux": [
+              [
+                "GLIBC_2.17",
+                110530967,
+                0,
+                3
+              ],
+              [
+                "GLIBC_2.34",
+                110530996,
+                0,
+                2
+              ]
+            ],
+            "index": 132
+          }
+        ]
+      },
+      "source_native_original": 0,
+      "output": "2f31794016931831b08f68f181dd96132056e3b866f64aeadc7e5d705889ab51",
+      "target_readelf": {
+        "needed": [
+          "alpha.so",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "filenames": [
+          "alpha.so",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "auxiliary": [
+          [
+            "V_alpha",
+            "none",
+            "5"
+          ],
+          [
+            "V_beta",
+            "none",
+            "4"
+          ],
+          [
+            "GLIBC_2.17",
+            "none",
+            "3"
+          ],
+          [
+            "GLIBC_2.34",
+            "none",
+            "2"
+          ]
+        ]
+      },
+      "target_numeric": {
+        "needed": [
+          "alpha.so",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "runtime": [
+          {
+            "filename": "alpha.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_alpha",
+                207107761,
+                0,
+                5
+              ]
+            ],
+            "index": 112
+          },
+          {
+            "filename": "libbeta.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_beta",
+                96832673,
+                0,
+                4
+              ]
+            ],
+            "index": 121
+          },
+          {
+            "filename": "libc.so.6",
+            "revision": 1,
+            "aux": [
+              [
+                "GLIBC_2.17",
+                110530967,
+                0,
+                3
+              ],
+              [
+                "GLIBC_2.34",
+                110530996,
+                0,
+                2
+              ]
+            ],
+            "index": 132
+          }
+        ],
+        "section": [
+          {
+            "filename": "alpha.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_alpha",
+                207107761,
+                0,
+                5
+              ]
+            ],
+            "index": 112
+          },
+          {
+            "filename": "libbeta.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_beta",
+                96832673,
+                0,
+                4
+              ]
+            ],
+            "index": 121
+          },
+          {
+            "filename": "libc.so.6",
+            "revision": 1,
+            "aux": [
+              [
+                "GLIBC_2.17",
+                110530967,
+                0,
+                3
+              ],
+              [
+                "GLIBC_2.34",
+                110530996,
+                0,
+                2
+              ]
+            ],
+            "index": 132
+          }
+        ]
+      },
+      "native_before_newworld": 127,
+      "native_after_oldworld": 127,
+      "native_after_newworld": 0
+    },
+    "duplicate": {
+      "source": "3a118e421e94b416de2de03fcb30817e8eff46c11b74930d8702817fe8ac426f",
+      "cli_print": 1,
+      "print_diagnostic": "patchelf: parse failed: Patchelf.Elf.ParseError.namesNotUnique",
+      "cli_replace": 1,
+      "diagnostic": "patchelf: parse failed: Patchelf.Elf.ParseError.namesNotUnique",
+      "published": false,
+      "source_readelf": {
+        "needed": [
+          "libalpha.so",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "filenames": [
+          "libalpha.so",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "auxiliary": [
+          [
+            "V_alpha",
+            "none",
+            "5"
+          ],
+          [
+            "V_beta",
+            "none",
+            "4"
+          ],
+          [
+            "GLIBC_2.17",
+            "none",
+            "3"
+          ],
+          [
+            "GLIBC_2.34",
+            "none",
+            "2"
+          ]
+        ]
+      },
+      "source_numeric": {
+        "needed": [
+          "libalpha.so",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "runtime": [
+          {
+            "filename": "libalpha.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_alpha",
+                207107761,
+                0,
+                5
+              ]
+            ],
+            "index": 109
+          },
+          {
+            "filename": "libbeta.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_beta",
+                96832673,
+                0,
+                4
+              ]
+            ],
+            "index": 121
+          },
+          {
+            "filename": "libc.so.6",
+            "revision": 1,
+            "aux": [
+              [
+                "GLIBC_2.17",
+                110530967,
+                0,
+                3
+              ],
+              [
+                "GLIBC_2.34",
+                110530996,
+                0,
+                2
+              ]
+            ],
+            "index": 132
+          }
+        ],
+        "section": [
+          {
+            "filename": "libalpha.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_alpha",
+                207107761,
+                0,
+                5
+              ]
+            ],
+            "index": 109
+          },
+          {
+            "filename": "libbeta.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_beta",
+                96832673,
+                0,
+                4
+              ]
+            ],
+            "index": 121
+          },
+          {
+            "filename": "libc.so.6",
+            "revision": 1,
+            "aux": [
+              [
+                "GLIBC_2.17",
+                110530967,
+                0,
+                3
+              ],
+              [
+                "GLIBC_2.34",
+                110530996,
+                0,
+                2
+              ]
+            ],
+            "index": 132
+          }
+        ]
+      },
+      "source_native_original": 0
+    },
+    "exchanged-names": {
+      "source": "e72962fe61f31f115db298179bd2bdf327c2d894eef6f223309dd57f5c949f38",
+      "cli_print": 1,
+      "print_diagnostic": "patchelf: inconsistent dynamic string-table link",
+      "cli_replace": 0,
+      "diagnostic": "",
+      "published": true,
+      "source_readelf": {
+        "needed": [
+          "libalpha.so",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "filenames": [
+          "libalpha.so",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "auxiliary": [
+          [
+            "V_alpha",
+            "none",
+            "5"
+          ],
+          [
+            "V_beta",
+            "none",
+            "4"
+          ],
+          [
+            "GLIBC_2.17",
+            "none",
+            "3"
+          ],
+          [
+            "GLIBC_2.34",
+            "none",
+            "2"
+          ]
+        ]
+      },
+      "source_numeric": {
+        "needed": [
+          "libalpha.so",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "runtime": [
+          {
+            "filename": "libalpha.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_alpha",
+                207107761,
+                0,
+                5
+              ]
+            ],
+            "index": 109
+          },
+          {
+            "filename": "libbeta.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_beta",
+                96832673,
+                0,
+                4
+              ]
+            ],
+            "index": 121
+          },
+          {
+            "filename": "libc.so.6",
+            "revision": 1,
+            "aux": [
+              [
+                "GLIBC_2.17",
+                110530967,
+                0,
+                3
+              ],
+              [
+                "GLIBC_2.34",
+                110530996,
+                0,
+                2
+              ]
+            ],
+            "index": 132
+          }
+        ],
+        "section": [
+          {
+            "filename": "libalpha.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_alpha",
+                207107761,
+                0,
+                5
+              ]
+            ],
+            "index": 109
+          },
+          {
+            "filename": "libbeta.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_beta",
+                96832673,
+                0,
+                4
+              ]
+            ],
+            "index": 121
+          },
+          {
+            "filename": "libc.so.6",
+            "revision": 1,
+            "aux": [
+              [
+                "GLIBC_2.17",
+                110530967,
+                0,
+                3
+              ],
+              [
+                "GLIBC_2.34",
+                110530996,
+                0,
+                2
+              ]
+            ],
+            "index": 132
+          }
+        ]
+      },
+      "source_native_original": 0,
+      "output": "0e877c689df891001b2e74604216845829e7b2cff043c24098005b83abc606e1",
+      "target_readelf": {
+        "needed": [
+          "alpha.so",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "filenames": [
+          "alpha.so",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "auxiliary": [
+          [
+            "V_alpha",
+            "none",
+            "5"
+          ],
+          [
+            "V_beta",
+            "none",
+            "4"
+          ],
+          [
+            "GLIBC_2.17",
+            "none",
+            "3"
+          ],
+          [
+            "GLIBC_2.34",
+            "none",
+            "2"
+          ]
+        ]
+      },
+      "target_numeric": {
+        "needed": [
+          "alpha.so",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "runtime": [
+          {
+            "filename": "alpha.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_alpha",
+                207107761,
+                0,
+                5
+              ]
+            ],
+            "index": 112
+          },
+          {
+            "filename": "libbeta.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_beta",
+                96832673,
+                0,
+                4
+              ]
+            ],
+            "index": 121
+          },
+          {
+            "filename": "libc.so.6",
+            "revision": 1,
+            "aux": [
+              [
+                "GLIBC_2.17",
+                110530967,
+                0,
+                3
+              ],
+              [
+                "GLIBC_2.34",
+                110530996,
+                0,
+                2
+              ]
+            ],
+            "index": 132
+          }
+        ],
+        "section": [
+          {
+            "filename": "alpha.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_alpha",
+                207107761,
+                0,
+                5
+              ]
+            ],
+            "index": 112
+          },
+          {
+            "filename": "libbeta.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_beta",
+                96832673,
+                0,
+                4
+              ]
+            ],
+            "index": 121
+          },
+          {
+            "filename": "libc.so.6",
+            "revision": 1,
+            "aux": [
+              [
+                "GLIBC_2.17",
+                110530967,
+                0,
+                3
+              ],
+              [
+                "GLIBC_2.34",
+                110530996,
+                0,
+                2
+              ]
+            ],
+            "index": 132
+          }
+        ]
+      },
+      "native_before_newworld": 127,
+      "native_after_oldworld": 127,
+      "native_after_newworld": 0
+    },
+    "small-named-pool": {
+      "source": "3814f529a6cf84c7a8d75afbed93fdbc922331cf8217d6a01e2b365aa328b5ea",
+      "cli_print": 1,
+      "print_diagnostic": "patchelf: inconsistent dynamic string-table link",
+      "cli_replace": 1,
+      "diagnostic": "patchelf: parse failed: Patchelf.Elf.ParseError.dynamicWellFormedFailed",
+      "published": false,
+      "source_readelf": {
+        "needed": [
+          "pleted.0",
+          "o_global_dtors_aux_fini_array_entry",
+          "ors_aux_fini_array_entry"
+        ],
+        "filenames": [
+          "pleted.0",
+          "o_global_dtors_aux_fini_array_entry",
+          "ors_aux_fini_array_entry"
+        ],
+        "auxiliary": [
+          [
+            "ni_array_entry",
+            "none",
+            "5"
+          ],
+          [
+            "_entry",
+            "none",
+            "4"
+          ]
+        ]
+      },
+      "source_numeric": {
+        "needed": [
+          "libalpha.so",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "runtime": [
+          {
+            "filename": "libalpha.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_alpha",
+                207107761,
+                0,
+                5
+              ]
+            ],
+            "index": 109
+          },
+          {
+            "filename": "libbeta.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_beta",
+                96832673,
+                0,
+                4
+              ]
+            ],
+            "index": 121
+          },
+          {
+            "filename": "libc.so.6",
+            "revision": 1,
+            "aux": [
+              [
+                "GLIBC_2.17",
+                110530967,
+                0,
+                3
+              ],
+              [
+                "GLIBC_2.34",
+                110530996,
+                0,
+                2
+              ]
+            ],
+            "index": 132
+          }
+        ],
+        "section": [
+          {
+            "filename": "libalpha.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_alpha",
+                207107761,
+                0,
+                5
+              ]
+            ],
+            "index": 109
+          },
+          {
+            "filename": "libbeta.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_beta",
+                96832673,
+                0,
+                4
+              ]
+            ],
+            "index": 121
+          },
+          {
+            "filename": "libc.so.6",
+            "revision": 1,
+            "aux": [
+              [
+                "GLIBC_2.17",
+                110530967,
+                0,
+                3
+              ],
+              [
+                "GLIBC_2.34",
+                110530996,
+                0,
+                2
+              ]
+            ],
+            "index": 132
+          }
+        ]
+      },
+      "source_native_original": 0,
+      "output": "a6ff5a6e0e9a30bd703378af759dd91fd2b2de569ebe58fe50a95d962cdd0e00",
+      "target_readelf": {
+        "needed": [
+          "o_global_dtors_aux_fini_array_entry",
+          "ors_aux_fini_array_entry"
+        ],
+        "filenames": [
+          "ae",
+          "o_global_dtors_aux_fini_array_entry",
+          "ors_aux_fini_array_entry"
+        ],
+        "auxiliary": [
+          [
+            "ni_array_entry",
+            "none",
+            "5"
+          ],
+          [
+            "_entry",
+            "none",
+            "4"
+          ]
+        ]
+      },
+      "target_numeric": {
+        "needed": [
+          "2.34",
+          "libbeta.so",
+          "libc.so.6"
+        ],
+        "runtime": [
+          {
+            "filename": "2.34",
+            "revision": 1,
+            "aux": [
+              [
+                "V_alpha",
+                207107761,
+                0,
+                5
+              ]
+            ],
+            "index": 174
+          },
+          {
+            "filename": "libbeta.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_beta",
+                96832673,
+                0,
+                4
+              ]
+            ],
+            "index": 121
+          },
+          {
+            "filename": "libc.so.6",
+            "revision": 1,
+            "aux": [
+              [
+                "GLIBC_2.17",
+                110530967,
+                0,
+                3
+              ],
+              [
+                "GLIBC_2.34",
+                110530996,
+                0,
+                2
+              ]
+            ],
+            "index": 132
+          }
+        ],
+        "section": [
+          {
+            "filename": "2.34",
+            "revision": 1,
+            "aux": [
+              [
+                "V_alpha",
+                207107761,
+                0,
+                5
+              ]
+            ],
+            "index": 174
+          },
+          {
+            "filename": "libbeta.so",
+            "revision": 1,
+            "aux": [
+              [
+                "V_beta",
+                96832673,
+                0,
+                4
+              ]
+            ],
+            "index": 121
+          },
+          {
+            "filename": "libc.so.6",
+            "revision": 1,
+            "aux": [
+              [
+                "GLIBC_2.17",
+                110530967,
+                0,
+                3
+              ],
+              [
+                "GLIBC_2.34",
+                110530996,
+                0,
+                2
+              ]
+            ],
+            "index": 132
+          }
+        ]
+      },
+      "native_before_newworld": 127,
+      "native_after_oldworld": 127,
+      "native_after_newworld": 0
+    }
+  }
+}
