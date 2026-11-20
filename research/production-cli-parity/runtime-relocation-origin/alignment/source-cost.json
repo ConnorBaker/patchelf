@@ -1,0 +1,80 @@
+{
+  "base": "74ceefd79c8c81e2f95967e37b4f64eca188db3d",
+  "candidate": "7542460b78d13a292866e8bec077e867fa9baf2f",
+  "scope": "Patchelf.Main plus transitive project imports from fresh setup; Cli, SDK, C and tests excluded",
+  "units": [
+    "physical",
+    "nonblank"
+  ],
+  "projectModules": 75,
+  "baseTotals": [
+    22731,
+    20316
+  ],
+  "targetTotals": [
+    22838,
+    20416
+  ],
+  "changed": {
+    "lean/Patchelf/CLI.lean": {
+      "base": [
+        1076,
+        940
+      ],
+      "candidate": [
+        1078,
+        942
+      ]
+    },
+    "lean/Patchelf/CLI/Flags.lean": {
+      "base": [
+        423,
+        397
+      ],
+      "candidate": [
+        428,
+        402
+      ]
+    },
+    "lean/Patchelf/Elf/ClassPlacement.lean": {
+      "base": [
+        360,
+        340
+      ],
+      "candidate": [
+        441,
+        416
+      ]
+    },
+    "lean/Patchelf/Elf/Encoder.lean": {
+      "base": [
+        1339,
+        1224
+      ],
+      "candidate": [
+        1341,
+        1226
+      ]
+    },
+    "lean/Patchelf/Elf/GrowEOF.lean": {
+      "base": [
+        3974,
+        3658
+      ],
+      "candidate": [
+        3976,
+        3659
+      ]
+    },
+    "lean/Patchelf/Elf/PoolGrowth.lean": {
+      "base": [
+        139,
+        124
+      ],
+      "candidate": [
+        154,
+        138
+      ]
+    }
+  }
+}
