@@ -151,7 +151,10 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     if convert || (!path.isEmpty || oldPath.isSome) && oldPath != some path then
       flagReplacePathBytes opts path
   if a.has "--print-needed" then
-    for lib in ← flagDynStrings (← get).parsed.elf .needed do flagLine lib
+    let bytes := (← get).bytes
+    let v ← IO.ofExcept (ClassView.view bytes)
+    for (tag,lib) in ← IO.ofExcept (v.dynamicStrings bytes true) do
+      if tag == 1 then flagLine lib
   let st ← get
   let removal ← IO.ofExcept <| (removeNeededMany st.bytes st.parsed.elf (a.strings "--remove-needed")).mapError CliError.message
   if let .bytes _ := removal then
@@ -230,7 +233,7 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
       out := out.set! 7 abi.encode
   let dynamic := a.has "--print-rpath" || a.has "--print-needed" ||
     (a.has "--print-soname" && v.objType == 3)
-  let refs ← if dynamic then IO.ofExcept (v.dynamicStrings out) else pure #[]
+  let refs ← if dynamic then IO.ofExcept (v.dynamicStrings out (a.has "--print-needed")) else pure #[]
   let strings := fun (tag : Nat) => refs.toList.filterMap fun (kind,s) =>
     if kind == tag then some s else none
   if a.has "--print-soname" && v.objType == 3 then
@@ -279,7 +282,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
       (!a.replacements.isEmpty || (a.value "--add-needed").isSome || (a.value "--remove-needed").isSome || a.has "--remove-rpath") then
     if a.has "--print-needed" || a.has "--print-rpath" then
       let v ← IO.ofExcept (ClassView.view input)
-      let refs ← IO.ofExcept (v.dynamicStrings input)
+      let refs ← IO.ofExcept (v.dynamicStrings input (a.has "--print-needed"))
       if a.has "--print-rpath" then
         let paths := refs.filterMap fun (tag,text) => if tag == 29 then some text else none
         let paths := if paths.isEmpty then
