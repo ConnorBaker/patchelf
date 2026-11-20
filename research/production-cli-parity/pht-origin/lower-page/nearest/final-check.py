@@ -103,6 +103,14 @@ for key,size,pointer,extent in [('budget1',0x3fdf29,None,0),('large_bss',12*1024
         struct.pack_into('<Q',b,ph+stack*56+16,pointer)
         struct.pack_into('<Q',b,ph+stack*56+40,extent)
     results[key]=execute(bytes(b),key)
+dy=next(r for r in rows if r[0]==2)
+debug=next(i for i in range(dy[2],dy[2]+dy[5],16) if struct.unpack_from('<Q',base,i)[0]==21)
+for name,stackAddress,debugAddress in [('stackLower',0x1fe000,0x1ff000),('debugLower',0x1ff000,0x1fe000)]:
+    b=bytearray(base)
+    struct.pack_into('<Q',b,ph+last*56+40,0x3fdf29)
+    struct.pack_into('<Q',b,ph+stack*56+16,stackAddress)
+    struct.pack_into('<Q',b,debug+8,debugAddress)
+    results[name]=execute(bytes(b),name)
 assert all(r['source']['guest']==0 and r['source']['stdout']=='42' for r in results.values())
 assert all(r['before']['guest']==127 and not r['before']['complete'] for r in results.values())
 for key in ['budget1','large_bss','adjacent_claim']:
@@ -114,5 +122,9 @@ assert r['after']['supplied']==0x1fe040
 r=results['crossing_claim']; assert r['after']['guest']==0 and r['after']['complete']
 assert r['after']['supplied']==0x1fd040 and r['after']['lowRead']==-14
 r=results['full_claim']; assert r['before']==r['after']
+for key in ['stackLower','debugLower']:
+    r=results[key]
+    assert r['after']['guest']==0 and r['after']['complete']
+    assert r['after']['supplied']==0x1fd040 and r['after']['lowRead']==-14
 
 (a.out/'result.json').write_text(json.dumps(results,indent=2)+'\n')
