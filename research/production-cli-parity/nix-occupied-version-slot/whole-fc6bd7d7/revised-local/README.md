@@ -1,0 +1,7 @@
+# Revised local case 60 on the frozen fc6bd7d7 binary
+
+All 81 local scripts were replayed from test source 608d6f6d. The run recorded 80 passes, zero failures and one skip. The only verdict change was case 60, previously a failure on the same executable. The original 79/1/1 result remains separately reproducible. The version-section-references skip is unchanged. [Per-script digests and counts](summary.json) · [Per-script results, logs and test diff](results.json.gz)
+
+The prior case required a class-specific debug message from a path-only edit. The revised case exercises two observable behaviors on the compiler-generated ELF. Ordinary and explicit-debug SET must return the requested path, execute the guest and emit equal bytes. Grouping a request for the original interpreter with SET must also use the class-specific route, emit its diagnostic, expose both requested values, and execute the result. This changes the test’s expectation and the second command it runs. All other local scripts have identical source hashes. [Original failure and three-editor control](../README.md)
+
+Both runs used candidate SHA-256 0ee901070dc593fc4643fd123315b88bb20fd49199c515b0d7c405102bbf6c1b and reference SHA-256 48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261. The revised local-only pass uses the existing binary and the same fixture environment. The previous upstream and supplemental results remain attached to the run in which they were measured.
