@@ -1,0 +1,66 @@
+{
+  "RuntimePrefix": {
+    "source": "6b287cf5c4f96caef0a5a09238ae5d888e498d4a8864f634697237729e193dc0",
+    "olean": "26743885cca4c807834456f82dc57ab6c8a55009e96717b1206335400e379e31",
+    "direct": {
+      "VirtualRecord": "83fa3d7344591f424822701200459a4c09bd647ddcf129d23830cdacf0bf1b67"
+    },
+    "physical": 109,
+    "nonblank": 99,
+    "bytes": 5760
+  },
+  "RuntimeWindow": {
+    "source": "a93769cc5c200a69f28e8c377140852842a2ba4d3fe4e47d21b4f8cfe4a96eb8",
+    "olean": "f36fc3f1f8f5ae8d4404d0a41207bfaccc2dd1c873d3656178702209b3664cc6",
+    "direct": {
+      "RuntimePrefix": "26743885cca4c807834456f82dc57ab6c8a55009e96717b1206335400e379e31"
+    },
+    "physical": 35,
+    "nonblank": 32,
+    "bytes": 1679
+  },
+  "RuntimeRolePrefix": {
+    "source": "9b5f69df9569f0717158529520887f9cdd57d9f343b778002c1e8ad0b516bb14",
+    "olean": "302d9bacbce4a5f0ebb7ad50c6d719f6cc4823608e09fd78502c21c2d04c407b",
+    "direct": {
+      "RuntimePrefix": "26743885cca4c807834456f82dc57ab6c8a55009e96717b1206335400e379e31",
+      "RolePool": "a9bd3708fc93c27f639c52e4c0dbcba8edb8fa0c93e654b82d9a9fd0b1223b51"
+    },
+    "physical": 31,
+    "nonblank": 30,
+    "bytes": 1345
+  },
+  "RuntimeBody": {
+    "source": "651260f5508de2a3b28f0cd155078a0984745f0ba29b2e45c509c987a5ec119c",
+    "olean": "d660696d6610463306fdb772dafe1d6805d2173101e635fd73adf9998c349ce5",
+    "direct": {
+      "RuntimePrefix": "26743885cca4c807834456f82dc57ab6c8a55009e96717b1206335400e379e31",
+      "SplitBodyBytes": "c36298698e008c679cbd70be00f71501934704b4770e6a19b4ad4d7d5d5a9081"
+    },
+    "physical": 10,
+    "nonblank": 10,
+    "bytes": 414
+  },
+  "RuntimeCases": {
+    "source": "424391afd957bb234c7c7a56b8a41577e048ac2a20460a659a40887d73da9cbc",
+    "olean": "f20defec7b8667833f20dba039b989d3020358267a6505cd07a85c446f1c78c4",
+    "direct": {
+      "RuntimeWindow": "f36fc3f1f8f5ae8d4404d0a41207bfaccc2dd1c873d3656178702209b3664cc6",
+      "RuntimeRolePrefix": "302d9bacbce4a5f0ebb7ad50c6d719f6cc4823608e09fd78502c21c2d04c407b",
+      "Patchelf.Elf.FileTrailer": "e6c601b54be77430af039bdc941aad6c818363def78718b553e3b464828946a5"
+    },
+    "physical": 51,
+    "nonblank": 47,
+    "bytes": 2408
+  },
+  "SplitBodyBytes": {
+    "source": "d5d3edf3b236cdbe80a7f0cc4a8868243664ebbdc2effbde0d4fd266ec01c742",
+    "olean": "c36298698e008c679cbd70be00f71501934704b4770e6a19b4ad4d7d5d5a9081",
+    "direct": {
+      "Patchelf.Elf.FileTrailer": "e6c601b54be77430af039bdc941aad6c818363def78718b553e3b464828946a5"
+    },
+    "physical": 16,
+    "nonblank": 16,
+    "bytes": 754
+  }
+}
