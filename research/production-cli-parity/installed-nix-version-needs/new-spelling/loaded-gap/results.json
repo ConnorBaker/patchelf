@@ -1,0 +1,66 @@
+{
+  "pos": 852,
+  "original_byte": 0,
+  "source_byte": 165,
+  "source_digest": "ff9cde2ff9980be7844f22b3b864e3315ead0c75932e1a2a6715fb5e94c6d4f1",
+  "rows": [
+    {
+      "editor": "ordinary",
+      "status": 0,
+      "stderr": "",
+      "length": 8288104,
+      "byte": 0,
+      "digest": "095569833aedc36ec7618f3d009738fecb8468355f41574f65086b219ab730a4",
+      "native": [
+        0,
+        "{\"trusted\":true,\"url\":\"dummy://\"}",
+        true
+      ]
+    },
+    {
+      "editor": "upstream",
+      "status": 0,
+      "stderr": "",
+      "length": 8288104,
+      "byte": 165,
+      "digest": "43609232cc1f6142175e1e31e01c2efdc60c06eb5f80177b258ab76d1ed5637e",
+      "native": [
+        0,
+        "{\"trusted\":true,\"url\":\"dummy://\"}",
+        true
+      ]
+    }
+  ],
+  "runtime": [
+    {
+      "file": "marked",
+      "observed": [
+        165
+      ],
+      "store": {
+        "trusted": true,
+        "url": "dummy://"
+      }
+    },
+    {
+      "file": "ordinary/nix",
+      "observed": [
+        0
+      ],
+      "store": {
+        "trusted": true,
+        "url": "dummy://"
+      }
+    },
+    {
+      "file": "upstream/nix",
+      "observed": [
+        165
+      ],
+      "store": {
+        "trusted": true,
+        "url": "dummy://"
+      }
+    }
+  ]
+}
