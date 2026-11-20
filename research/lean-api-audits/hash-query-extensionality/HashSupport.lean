@@ -26,6 +26,27 @@ private theorem gnu_miss (t : GNU) (names : Nat → Name) (eligible : Nat → Bo
       simp [gnuWalk,b,n,ih]
     · simp [gnuWalk,b]
 
+/-- Without a structural certificate, an absent name preserves the exact error or miss
+of the same lookup with no eligible symbols. -/
+theorem SysV.miss_unchecked (t : SysV) (names : Nat → Name) (eligible : Nat → Bool) (q : Name)
+    (absent : ∀ i < t.count, names i ≠ q) :
+    t.lookup names eligible q = t.lookup names (fun _ => false) q := by
+  unfold SysV.lookup
+  split
+  · rfl
+  · simp only [Bool.and_false]
+    apply pointer_miss
+    intro i hi
+    simp [absent i hi]
+
+theorem GNU.miss_unchecked (t : GNU) (names : Nat → Name) (eligible : Nat → Bool) (q : Name)
+    (absent : ∀ i < t.count, names i ≠ q) :
+    t.lookup names eligible q = t.lookup names (fun _ => false) q := by
+  unfold GNU.lookup
+  dsimp only
+  repeat' first | split | rfl
+  exact (gnu_miss _ _ _ _ _ absent _ _).trans (gnu_miss _ _ _ _ _ absent _ _).symm
+
 /-- All buckets terminate independently of the labels and eligibility of their slots.
 This permits false negatives from bloom words and unreachable symbol declarations. -/
 def SysV.bucketMisses (t : SysV) : Bool :=
