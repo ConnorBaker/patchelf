@@ -1,0 +1,386 @@
+{
+  "binaries": {
+    "d025": "b5076511a12d6f4cc54b04c7793cbf14bf3ede9523dcee42d8e77218cc171e61",
+    "2f7b": "6c513a698ceea53d63872cee1f8a095fc6c0c5ad62fb58ceaa8f3b0b750f8606"
+  },
+  "cases": [
+    {
+      "name": "adjacent-stripped.so",
+      "source": "42fba31405ac6719fd5729c3103388862efe254ed7b3630f44747a164d6a9bcf",
+      "before": [
+        130841,
+        130840,
+        130840,
+        1
+      ],
+      "d025": {
+        "exit": 0,
+        "error": "",
+        "output": "f3d998944bcc2d24c64c6ab0e649ae7eeddd0681a04df7012ca372cd9c59f0d5",
+        "after": [
+          130841,
+          130840,
+          130840,
+          0
+        ],
+        "printRpath": "\n"
+      },
+      "2f7b": {
+        "exit": 0,
+        "error": "",
+        "output": "f3d998944bcc2d24c64c6ab0e649ae7eeddd0681a04df7012ca372cd9c59f0d5",
+        "after": [
+          130841,
+          130840,
+          130840,
+          0
+        ],
+        "printRpath": "\n"
+      }
+    },
+    {
+      "name": "adjacent-symbols.so",
+      "source": "cdace7ccba858966bd0db420f684a795b357e7a7cc12c4a43923ed3dc8e7ecb8",
+      "before": [
+        130841,
+        130840,
+        130840,
+        1
+      ],
+      "d025": {
+        "exit": 0,
+        "error": "",
+        "output": "48531b5e76b1c7452d9c0d2c9176d2ea5bce232ec1677948d7eab665cd7b475d",
+        "after": [
+          130841,
+          130840,
+          130840,
+          0
+        ],
+        "printRpath": "\n"
+      },
+      "2f7b": {
+        "exit": 0,
+        "error": "",
+        "output": "48531b5e76b1c7452d9c0d2c9176d2ea5bce232ec1677948d7eab665cd7b475d",
+        "after": [
+          130841,
+          130840,
+          130840,
+          0
+        ],
+        "printRpath": "\n"
+      }
+    },
+    {
+      "name": "match-stripped.so",
+      "source": "0f7fae73f9ec0b918d0c8500d50dce34ddbe8f8cf97480fe682f0188c243b93b",
+      "before": [
+        130840,
+        130840,
+        130840,
+        1
+      ],
+      "d025": {
+        "exit": 0,
+        "error": "",
+        "output": "9f44434c4af8aa77dce49367f558f2f7b5028ffdb8b63d5c3d89a8326cea2ec5",
+        "after": [
+          130840,
+          130840,
+          130840,
+          0
+        ],
+        "printRpath": "\n"
+      },
+      "2f7b": {
+        "exit": 0,
+        "error": "",
+        "output": "9f44434c4af8aa77dce49367f558f2f7b5028ffdb8b63d5c3d89a8326cea2ec5",
+        "after": [
+          130840,
+          130840,
+          130840,
+          0
+        ],
+        "printRpath": "\n"
+      }
+    },
+    {
+      "name": "match-symbols.so",
+      "source": "b8339a83004a01c4e5e35ef305be8bda0ce2cbce88f2c4d53ad2279431f8157a",
+      "before": [
+        130840,
+        130840,
+        130840,
+        1
+      ],
+      "d025": {
+        "exit": 0,
+        "error": "",
+        "output": "0d1c4f6a29f4b0e18c47f9ebd804af9f0bcdf9f75ed58e6dfa7cc073e9d661b2",
+        "after": [
+          130840,
+          130840,
+          130840,
+          0
+        ],
+        "printRpath": "\n"
+      },
+      "2f7b": {
+        "exit": 0,
+        "error": "",
+        "output": "0d1c4f6a29f4b0e18c47f9ebd804af9f0bcdf9f75ed58e6dfa7cc073e9d661b2",
+        "after": [
+          130840,
+          130840,
+          130840,
+          0
+        ],
+        "printRpath": "\n"
+      }
+    },
+    {
+      "name": "adjacent-stripped.guarded.so",
+      "source": "22903bd3009ee358ed0d83b97ceea07f5a85e593016c24bb2c4291d47d5bb5bb",
+      "before": [
+        130841,
+        130840,
+        130840,
+        1,
+        29
+      ],
+      "d025": {
+        "exit": 0,
+        "error": "",
+        "output": "9942c55b5dd4657bc919d4018d10356547739d330ec1ae7ee4447dadfdecb485",
+        "after": [
+          130841,
+          130840,
+          130856,
+          0,
+          29
+        ],
+        "printRpath": "\n"
+      },
+      "2f7b": {
+        "exit": 1,
+        "error": "patchelf: search-path edit changes an OS-specific program payload"
+      }
+    },
+    {
+      "name": "adjacent-symbols.guarded.so",
+      "source": "c99cf632e66590234bd9bb83ab35880b428735aee076b7d6a28b54aef75f723b",
+      "before": [
+        130841,
+        130840,
+        130840,
+        1,
+        29
+      ],
+      "d025": {
+        "exit": 0,
+        "error": "",
+        "output": "3222797f09aa997e841215ddfa61510e4bc4d34d0027165e020c9e916822900e",
+        "after": [
+          130841,
+          130856,
+          130856,
+          0,
+          29
+        ],
+        "printRpath": "\n"
+      },
+      "2f7b": {
+        "exit": 0,
+        "error": "",
+        "output": "3222797f09aa997e841215ddfa61510e4bc4d34d0027165e020c9e916822900e",
+        "after": [
+          130841,
+          130856,
+          130856,
+          0,
+          29
+        ],
+        "printRpath": "\n"
+      }
+    },
+    {
+      "name": "match-stripped.guarded.so",
+      "source": "984e48ccb6ceb30cdc1a289dda6d2c5e7b9073fcbe711e2d407e8d031eb18abb",
+      "before": [
+        130840,
+        130840,
+        130840,
+        1,
+        29
+      ],
+      "d025": {
+        "exit": 0,
+        "error": "",
+        "output": "ef30d8337ab0801ec65c3e07b247f3cb23ce831c4e0f3e235c17790990f99d2f",
+        "after": [
+          130856,
+          130840,
+          130856,
+          0,
+          29
+        ],
+        "printRpath": "\n"
+      },
+      "2f7b": {
+        "exit": 1,
+        "error": "patchelf: search-path edit changes an OS-specific program payload"
+      }
+    },
+    {
+      "name": "match-symbols.guarded.so",
+      "source": "bfafa2e228b8e550b1ab56ade40adec822c805bb9b1797f39b9dc2dc39912b53",
+      "before": [
+        130840,
+        130840,
+        130840,
+        1,
+        29
+      ],
+      "d025": {
+        "exit": 0,
+        "error": "",
+        "output": "fd46aa8d46d7f93fffe61b9da390a3ef6d70ef7a4cbfa2e952ec67bbc5226481",
+        "after": [
+          130856,
+          130856,
+          130856,
+          0,
+          29
+        ],
+        "printRpath": "\n"
+      },
+      "2f7b": {
+        "exit": 0,
+        "error": "",
+        "output": "f6951e6cf2c324c6a5485c5cb0c3092e20bcc87a238af2bd5854850f1a7c35ea",
+        "after": [
+          130840,
+          130856,
+          130856,
+          0,
+          29
+        ],
+        "printRpath": "\n"
+      }
+    },
+    {
+      "name": "lld-stripped.so",
+      "source": "6b51599dfff37943d9dfceb72762cb0b09deb3a0910669d9a08e3ce20e6fcc55",
+      "before": {
+        "provider": 73,
+        "paths": 1
+      },
+      "d025": {
+        "exit": 0,
+        "error": "",
+        "output": "9ab3903428a29d007ad7de6d98d4417118708e60348079a877d8ac83e1425d42",
+        "after": {
+          "provider": 73,
+          "paths": 0
+        },
+        "printRpath": "\n"
+      },
+      "2f7b": {
+        "exit": 0,
+        "error": "",
+        "output": "9ab3903428a29d007ad7de6d98d4417118708e60348079a877d8ac83e1425d42",
+        "after": {
+          "provider": 73,
+          "paths": 0
+        },
+        "printRpath": "\n"
+      }
+    },
+    {
+      "name": "lld-unstripped.so",
+      "source": "5dea28cbc0d1951ef9c7d0c159ba1bca5c9cd5ca029d9890006a399196e2ef06",
+      "before": {
+        "provider": 73,
+        "paths": 1
+      },
+      "d025": {
+        "exit": 0,
+        "error": "",
+        "output": "a98481192bcf5075b95b15059f1547045535ca5579ba1d008899bab96c570f46",
+        "after": {
+          "provider": 73,
+          "paths": 0
+        },
+        "printRpath": "\n"
+      },
+      "2f7b": {
+        "exit": 0,
+        "error": "",
+        "output": "a98481192bcf5075b95b15059f1547045535ca5579ba1d008899bab96c570f46",
+        "after": {
+          "provider": 73,
+          "paths": 0
+        },
+        "printRpath": "\n"
+      }
+    },
+    {
+      "name": "bfd-stripped.so",
+      "source": "f8fc1130fd93ded4dc06ba3a512ad9607831f766230e59fe1e0908fc4e86577a",
+      "before": {
+        "provider": 73,
+        "paths": 1
+      },
+      "d025": {
+        "exit": 0,
+        "error": "",
+        "output": "4d2dc8826a67319528c27504b1600fc8ebd414c20efac1dedce64085bdddc7c0",
+        "after": {
+          "provider": 73,
+          "paths": 0
+        },
+        "printRpath": "\n"
+      },
+      "2f7b": {
+        "exit": 0,
+        "error": "",
+        "output": "4d2dc8826a67319528c27504b1600fc8ebd414c20efac1dedce64085bdddc7c0",
+        "after": {
+          "provider": 73,
+          "paths": 0
+        },
+        "printRpath": "\n"
+      }
+    },
+    {
+      "name": "bfd-unstripped.so",
+      "source": "1938dde75ee2102b0ca1269a5d8d8f6d9e8528afe41a3cfa0a454ed8893df84d",
+      "before": {
+        "provider": 73,
+        "paths": 1
+      },
+      "d025": {
+        "exit": 0,
+        "error": "",
+        "output": "029b4c6664283d2d35bd9db8d6c4bef9526dbe85f1bc3c9af22dc7130eeced3d",
+        "after": {
+          "provider": 73,
+          "paths": 0
+        },
+        "printRpath": "\n"
+      },
+      "2f7b": {
+        "exit": 0,
+        "error": "",
+        "output": "029b4c6664283d2d35bd9db8d6c4bef9526dbe85f1bc3c9af22dc7130eeced3d",
+        "after": {
+          "provider": 73,
+          "paths": 0
+        },
+        "printRpath": "\n"
+      }
+    }
+  ]
+}
