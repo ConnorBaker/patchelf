@@ -1,0 +1,48 @@
+{
+  "sources": {
+    "replay.py": {
+      "physical": 64,
+      "nonblank": 63,
+      "sha256": "de9adcb4ea30db516ced9eac2eb178bde8d2bad8a96968bd8b27eb1a020ea84f",
+      "role": "diagnostic runner/assertions"
+    },
+    "compare.py": {
+      "physical": 20,
+      "nonblank": 20,
+      "sha256": "6f9a404181cee1e4ac1e6dcce2b6d63af1ba450793823d068815773dfb3781a2",
+      "role": "diagnostic runner/assertions"
+    },
+    "roles.py": {
+      "physical": 42,
+      "nonblank": 42,
+      "sha256": "93227626ce2e9738247fb83d849f879f5a509fabb7b6526654bb68a9324efc43",
+      "role": "reused reader"
+    },
+    "bounded-versions.py": {
+      "physical": 37,
+      "nonblank": 37,
+      "sha256": "172c742637d48780b5808fbd5d772a5ae95bf53185b041ff72b380f2c73adbe6",
+      "role": "reused reader"
+    },
+    "Probe.lean": {
+      "physical": 25,
+      "nonblank": 23,
+      "sha256": "4c1de4e77bcd6dac7a5fb282c63c76ff31cb77c363af414be728bc5827b7186b",
+      "role": "reused reader"
+    },
+    "RoleNames.lean": {
+      "physical": 25,
+      "nonblank": 22,
+      "sha256": "0340c1fcc5da8855d86d3933275ac9250398b71efa4fd84ff6906ac0e1d61c8d",
+      "role": "reused reader"
+    }
+  },
+  "productionDelta": 0,
+  "newLean": 0,
+  "nativeBuilds": 0,
+  "elfSizeCost": {
+    "growth": 0,
+    "relay": 1792
+  },
+  "scope": "No whole-caller simplification/proof-retirement claim; existing CLI required unchanged."
+}
