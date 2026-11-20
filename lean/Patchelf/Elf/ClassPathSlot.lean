@@ -347,7 +347,7 @@ def prepare (v : View) (src text : ByteArray) : Except String Plan := do
   need (v.format == h.v.format && !text.isEmpty && !text.data.contains 0 &&
     !r.rows.any (fun (t,_) => t == 15 || t == 29)) "expected an absent path"
   let _ ← refStrings (h.pool.file.bytes src) r.rows.toArray
-  need (n+1 < h.dyn.file.len/h.v.format.dynamic.size && (h.row src (n+1)).1 == 0)
+  need (n+1 < h.capacity && (h.row src (n+1)).1 == 0)
     "missing following DYNAMIC terminator"
   return makePlan src r ss
 
@@ -400,7 +400,7 @@ namespace StoredRunpath
 entire fresh scan. The writer only needs original observations and capacity. -/
 theorem appended_prefix (r : Read) (ss : List Span)
     (sourceRows : r.head.rows src = .ok r.rows)
-    (room : r.rows.length+1 < r.head.dyn.file.len/r.head.v.format.dynamic.size)
+    (room : r.rows.length+1 < r.head.capacity)
     (following : (r.head.row src (r.rows.length+1)).1 = 0)
     (tagFit : 29 < 256^(r.head.field r.rows.length .tag).len)
     (indexFit : index < 256^(r.head.field r.rows.length .value).len) :
@@ -457,7 +457,7 @@ structure Source (v : View) (src text : ByteArray) (r : Read) (ss : List Span) (
   symbolSource : r.head.symbol src.size r.rows = .ok r.sym
   namesSource : names r.head.v.format (r.sym.file.bytes src) (r.head.pool.file.bytes src) = .ok r.names
   preparation : prepare v src text = .ok (makePlan src r ss)
-  room : r.rows.length+1 < r.head.dyn.file.len/r.head.v.format.dynamic.size
+  room : r.rows.length+1 < r.head.capacity
   following : (r.head.row src (r.rows.length+1)).1 = 0
   tagBound : 29 < 256^(r.head.field r.rows.length .tag).len
   indexBound : i < 256^(r.head.field r.rows.length .value).len
