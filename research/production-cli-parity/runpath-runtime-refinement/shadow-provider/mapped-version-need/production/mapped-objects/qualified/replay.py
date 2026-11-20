@@ -21,6 +21,12 @@ if sha(args.editor) != rec["binary"]:
     raise ValueError("different production executable")
 if subprocess.check_output(["git", "-C", args.product, "rev-parse", "HEAD:lean"], text=True).strip() != "18775413dd27d6cbd7b61105ac24f62d44ae6fca":
     raise ValueError("different production Lean tree")
+for name, digest in {
+    "absent": "e073eb4331e67b44620ce3c4d80c2e4fbcb113afcdc2b940f6aa130bca49dddb",
+    "count-one": "341663d11f49f6d04c666c654cbe01345e6b7cdcf3ffdda4724baca569bd26a9",
+}.items():
+    if sha(args.swaps / name) != digest:
+        parser.error(f"--swaps/{name} must be the two-name input.elf from the parent replay (SHA-256 {digest})")
 args.out.mkdir(exist_ok=False)
 build = args.out / "build"
 build.mkdir()
