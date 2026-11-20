@@ -1,0 +1,50 @@
+{
+  "production": "136f2c8e461b22a8275034195a53af0cce08396a",
+  "mathlib": "5e932f97dd25535344f80f9dd8da3aab83df0fe6",
+  "lean": "f72c35b3f637c8c6571d353742168ab66cc22c00",
+  "proofs": {
+    "FactorAction": {
+      "source": "4f9262a43414125116671e29738e36213cd7ab8cb786f04eb0e2558b943eab28",
+      "artifact": "b8f3c2c7ff8e6ac3afd95d7f95b7ad00c97e887f3739dc3cfd183ff1302ab00e",
+      "physical": 120,
+      "nonblank": 96,
+      "modules": 2062,
+      "closureDigest": "0a96883f7f01b3fb0269bb0ebafb319bd09c3202a46c42c42bfbdcf228862fe8"
+    },
+    "SwapCore": {
+      "source": "5efd706011576a713486c827f912920f3b4a90bcfeacaa01fd5ff60645bce2df",
+      "artifact": "139161082adfb2e887376b3f4eb1d954c36fc7e09999f30ff4b03651b65ec63c",
+      "physical": 21,
+      "nonblank": 15,
+      "modules": 2063,
+      "closureDigest": "d97cf50c511d9bcee02a565393d80cffb3286f2af5c74f08d1df3f39d5a9af49"
+    },
+    "SwapMathlib": {
+      "source": "4354ab19eb9b7f37b5f31c1c72d7da4b10ee9a01c0f073a9d26fc6bbc5244901",
+      "artifact": "05e4f24e418494ef5a120a206030aee8fc9402fcb1da34d56feb40f683b86432",
+      "physical": 21,
+      "nonblank": 16,
+      "modules": 2365,
+      "closureDigest": "67e1ee706de5a9e03bc8147536e56f195ea91fc24489e3ceb74792fa924c0c38"
+    },
+    "SwapRead": {
+      "source": "32d8b3edf235f434737ca1cdb0a6ef4fdcc5342ba03685b61354e472c7e892eb",
+      "artifact": "cada8ed3f631865eff1027e9c0d29cd80c90dbb78a6471804b3b2248cc6d8194",
+      "physical": 35,
+      "nonblank": 31,
+      "modules": 2099,
+      "closureDigest": "e0fe975e0712c6dee8de05b06c9160b087139ef2675d84b599eb52e948b3a01d"
+    }
+  },
+  "combined": [
+    "'Patchelf.Elf.MappedRequirements.double_swap_file_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.Elf.MappedRequirements.rename_eq_equiv_swap' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "mathlibAxioms": [
+    "'Patchelf.Elf.MappedRequirements.rename_eq_equiv_swap' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.Elf.MappedRequirements.value_swap_mathlib' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "readAxioms": [
+    "'Patchelf.Elf.MappedRequirements.double_swap_file_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ]
+}
