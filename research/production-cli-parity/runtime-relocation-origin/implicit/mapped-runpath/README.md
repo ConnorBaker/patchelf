@@ -11,3 +11,9 @@ python3 generate.py --as "$I386_AS" --ld "$I386_LD" --host-libs "$BINUTILS_HOST_
 python3 replay.py --writer "$LEAN_PATCHELF" --cpp "$UPSTREAM_PATCHELF" --qemu "$QEMU_I386" \
   --guest "$I386_SYSROOT" --fixtures fixture --out defect --expect defect
 ```
+
+## Page-elected realization
+
+Production comparison `94732b57` separately reads each elected i386 PHT, the active PT_DYNAMIC rows and the mapped string pool. The active LOADs originate in the file table, while Linux main-executable and glibc-opened-object interpretations can consume different mapped PHTs. Their results must meet the consumer's common expectation. A layout that maps two physical copies of the same spelling can use a stored reference or change the two elected string windows under ownership checks. On this two-provider fixture the actual repaired CLI yields 88 on both files. The direct source-reverse build checked 4,662 original dependency bindings against the established d748161 parent. Later independent DYNAMIC index origins require a further placement choice. [Exact production comparison](94732b57.json) · [Compiler bindings](bind947.json) · [Independent index and alias controls](../../../runpath-runtime-refinement/shadow-string-support/README.md).
+
+The i386 reader only models the 4 KiB Linux page world. The linked-section query stays section-based. The eight independently mutable DYNAMIC index/source cases, broader NEEDED operations, cache restoration and public no-op qualification have separate source-bound evidence.
