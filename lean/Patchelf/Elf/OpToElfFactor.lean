@@ -43,52 +43,13 @@ public import Patchelf.Elf.Ops.Soname
 namespace Patchelf.Elf
 open Patchelf.Elf.Layout (ShType)
 
--- Sections of a double update, via getElem characterization (no rw under dep bound).
+-- Disjoint section updates commute, including out-of-bounds no-ops.
 theorem ElfFile.updateSectionContent_comm (e : ElfFile) (i j : Nat) (ci cj : SectionContent)
     (hij : i ≠ j) :
     (e.updateSectionContent i ci).updateSectionContent j cj
       = (e.updateSectionContent j cj).updateSectionContent i ci := by
-  have key : ∀ (a b : ElfFile), a.header = b.header → a.phdrs = b.phdrs →
-      a.sections = b.sections → a = b := by
-    intro a b h1 h2 h3; cases a; cases b; simp_all
-  apply key _ _ (by simp) (by simp)
-  apply Array.ext
-  · simp [ElfFile.updateSectionContent_sections_size]
-  · intro k hk1 _hk2
-    -- characterize each side's k-th section
-    have hkLeft : k < ((e.updateSectionContent i ci).updateSectionContent j cj).sections.size := hk1
-    by_cases hki : k = i <;> by_cases hkj : k = j
-    · exact absurd (hki.symm.trans hkj) hij
-    · -- k = i ≠ j : left = {orig_i with ci}, right = {orig_i with ci}
-      subst hki
-      have hbi : k < e.sections.size := by
-        rwa [ElfFile.updateSectionContent_sections_size, ElfFile.updateSectionContent_sections_size] at hk1
-      have hbi1 : k < (e.updateSectionContent k ci).sections.size := by
-        rwa [ElfFile.updateSectionContent_sections_size]
-      have hbi2 : k < (e.updateSectionContent j cj).sections.size := by
-        rwa [ElfFile.updateSectionContent_sections_size]
-      rw [ElfFile.updateSectionContent_getElem_ne _ j cj k hbi1 hkj,
-          ElfFile.updateSectionContent_getElem_self _ k ci hbi hbi1,
-          ElfFile.updateSectionContent_getElem_self _ k ci hbi2 (by rwa [ElfFile.updateSectionContent_sections_size]),
-          ElfFile.updateSectionContent_getElem_ne _ j cj k hbi hkj hbi2]
-    · subst hkj
-      have hbj : k < e.sections.size := by
-        rwa [ElfFile.updateSectionContent_sections_size, ElfFile.updateSectionContent_sections_size] at hk1
-      have hbj1 : k < (e.updateSectionContent i ci).sections.size := by rwa [ElfFile.updateSectionContent_sections_size]
-      have hbj2 : k < (e.updateSectionContent k cj).sections.size := by rwa [ElfFile.updateSectionContent_sections_size]
-      rw [ElfFile.updateSectionContent_getElem_self _ k cj hbj1 hk1,
-          ElfFile.updateSectionContent_getElem_ne _ i ci k hbj hki hbj1,
-          ElfFile.updateSectionContent_getElem_ne _ i ci k hbj2 hki (by rwa [ElfFile.updateSectionContent_sections_size]),
-          ElfFile.updateSectionContent_getElem_self _ k cj hbj hbj2]
-    · -- k ≠ i, k ≠ j
-      have hb : k < e.sections.size := by
-        rwa [ElfFile.updateSectionContent_sections_size, ElfFile.updateSectionContent_sections_size] at hk1
-      have hb1 : k < (e.updateSectionContent i ci).sections.size := by rwa [ElfFile.updateSectionContent_sections_size]
-      have hb2 : k < (e.updateSectionContent j cj).sections.size := by rwa [ElfFile.updateSectionContent_sections_size]
-      rw [ElfFile.updateSectionContent_getElem_ne _ j cj k hb1 hkj,
-          ElfFile.updateSectionContent_getElem_ne _ i ci k hb hki hb1,
-          ElfFile.updateSectionContent_getElem_ne _ i ci k hb2 hki,
-          ElfFile.updateSectionContent_getElem_ne _ j cj k hb hkj hb2]
+  by_cases hi : i < e.sections.size <;> by_cases hj : j < e.sections.size <;>
+    simp [ElfFile.updateSectionContent, hi, hj, hij, Ne.symm hij, Array.set_comm _ _ hij]
 
 -- Content at i after updating i with c is c.content-of (bound-free conclusion).
 theorem ElfFile.getElem_content_congr_sections (a b : ElfFile) (i : Nat)
@@ -119,29 +80,7 @@ theorem ElfFile.updateSectionContent_content_self (e : ElfFile) (i : Nat) (c : S
 -- set-set at same index: last wins.
 theorem ElfFile.updateSectionContent_set_set (e : ElfFile) (i : Nat) (a b : SectionContent) :
     (e.updateSectionContent i a).updateSectionContent i b = e.updateSectionContent i b := by
-  have key : ∀ (x y : ElfFile), x.header = y.header → x.phdrs = y.phdrs →
-      x.sections = y.sections → x = y := by
-    intro x y h1 h2 h3; cases x; cases y; simp_all
-  apply key _ _ (by simp) (by simp)
-  by_cases hi : i < e.sections.size
-  · apply Array.ext
-    · simp [ElfFile.updateSectionContent_sections_size]
-    · intro k hk1 _
-      have hb : k < e.sections.size := by
-        rwa [ElfFile.updateSectionContent_sections_size, ElfFile.updateSectionContent_sections_size] at hk1
-      have hbb : k < (e.updateSectionContent i b).sections.size := by
-        rwa [ElfFile.updateSectionContent_sections_size]
-      have hba : k < (e.updateSectionContent i a).sections.size := by
-        rwa [ElfFile.updateSectionContent_sections_size]
-      by_cases hki : k = i
-      · subst hki
-        rw [ElfFile.updateSectionContent_getElem_self _ k b hba hk1,
-            ElfFile.updateSectionContent_getElem_self _ k a hb hba,
-            ElfFile.updateSectionContent_getElem_self _ k b hb hbb]
-      · rw [ElfFile.updateSectionContent_getElem_ne _ i b k hba hki hk1,
-            ElfFile.updateSectionContent_getElem_ne _ i a k hb hki hba,
-            ElfFile.updateSectionContent_getElem_ne _ i b k hb hki hbb]
-  · simp only [ElfFile.updateSectionContent, dif_neg hi]
+  by_cases hi : i < e.sections.size <;> simp [ElfFile.updateSectionContent, hi]
 
 -- If iDyn is the dynamic index, the section there has type SHT_DYNAMIC.
 theorem ElfFile.type_at_dynamicIdx (e : ElfFile) (iDyn : Nat) (h : e.dynamicIdx = some iDyn) :
