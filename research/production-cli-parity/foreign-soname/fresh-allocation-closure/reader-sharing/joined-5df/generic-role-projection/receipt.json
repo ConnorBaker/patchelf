@@ -1,0 +1,50 @@
+{
+  "base_research": "33aac01f13a33536939b28f92ee824333fd3b22c",
+  "production": "5dfb78bf446ad9af39fbd4bf287079a4358551de",
+  "sdk": "4.29.1",
+  "needed_lower_fixture_packet": "05ca5ff1436266ed3225994b3d46a8d2f5e3ed59",
+  "production_cli_nodes_unchanged": 92,
+  "production_cli_physical": 28062,
+  "final_research_compiled": 25,
+  "final_research_reused": 48,
+  "expanded_union_declarations_audited": 2125,
+  "six_root_declarations_audited": 1888,
+  "three_allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "tree": {
+    "source_facets": 165,
+    "import_facets": 456
+  },
+  "native_cases": {
+    "ordinary_stored_soname": 10,
+    "ordinary_fresh_soname": 10,
+    "source_identity_qualification": 4,
+    "path_source_and_ordinary_positive_negative": 2,
+    "needed_stored_core_qualification": 16,
+    "needed_ordinary_qualification": 16,
+    "actual_needed_raw_and_response_file_commands": 24
+  },
+  "controls_sha256": {
+    "Audit": "06cffb43ee86a3bee1dc4d3c3fc89f9b8889942285caa6806fab75d57f129c9f",
+    "fresh-controls": "d5c0654dddb8cc8038c17aa5563f2bba4e82115c3031914a0349562ed92c8fac",
+    "stored-controls": "39b75872a111bed98d3d8c6003ff59ffbc4396a64d88f166cbb332f242266761",
+    "normal-source-controls": "cc0cf5b71351ec2d3f6362716dace6e8726320ac3dcda16fe01862d01ab83ba2",
+    "core-Qualify": "59c3058ade4b3c59010f370de8d094ec6aeece798a2163594bf78971ee9f0949",
+    "core-QualifyRemoval": "edb978f379bf4737b523178aa40c3d6347da5cbf9dfcf9b79308bd774e09061d",
+    "core-QualifyNoop": "23db437f2c2a419c38666d8e942fd8422d2a214e414127a8c27d8adc333520cd",
+    "path-positive": "5f2e88915041f57ffd08804549be5f331d871adb5a132b9478b9cb8955d760e7",
+    "path-negative": "2adff7710aff7fa3641cddfadd00600f1e25818d0d94bcff9ab78c0608c2a071"
+  },
+  "needed_native_report_sha256": "3241a0c91da622af4c0bc1f00da4ac6e48258a3b77640b2648c84b3df7142665",
+  "compiler_bindings_sha256": "e270c0bd3a3303c81eb14b1662e9b15e69e48624e818c7f2f2a59895ae986a56",
+  "original_bindings_sha256": "5e281c5fcb76dbbd6f1d5b585df2c7d38b29de929d7ca28adbb62f4ea31eb8eb",
+  "normal_sources_archive_sha256": "953856ac4ee923705ad93339f3366aa7be352f9e32d8bd9da351400f7672ed72",
+  "initial_trial_observations": [
+    "The first enriched record did not coerce automatically to the retained old readback structure. The actual stored source and ordinary command proofs both require explicit projection to that structure.",
+    "Initial qualifier proof had two unused simp lemmas under warning-as-error. Final source has neither warning."
+  ],
+  "measurement": "Physical lines count complete compiler-selected modules, once per union. Separate roots and dependency pairs are in the attached compiler inventories. The expanded baseline merges 33aac01f and the matching 5df actual raw-needed MainNeeded graph after checking every common source, object and direct dependency identity."
+}
