@@ -15,17 +15,15 @@
   — N per-byte theorems per width + the N-case `writeU{N}_getElem`
   Fin-match — with one declarative invocation per width.
 
-  The roundtrip theorems (`writeU{N}_readU{N}_extract`) remain
-  hand-written because each has a different match shape: the U64
-  variant handles the nested `readU32 (off + 4 + k)` form, which
-  doesn't fit a uniform template.
+  The reverse roundtrips project each lane of the actual reader and writer.
+  The shared slice proof requires a complete source window; the per-lane
+  reader laws also cover the reader's zero-padded out-of-bounds case.
 -/
 module
 
 public import Patchelf.Elf.Writer
 public import Patchelf.Elf.Reader
 public import Patchelf.Elf.Serialize
-public meta import Std.Tactic.BVDecide
 public meta import Lean
 
 @[expose] public section
@@ -42,72 +40,53 @@ open Lean Elab Command
 @[simp] theorem writeU32_size (v : UInt32) : (writeU32 v).size = 4 := rfl
 @[simp] theorem writeU64_size (v : UInt64) : (writeU64 v).size = 8 := rfl
 
-/-! ## Code-generating elaborator: byte_codec_gen <width>
+/-! ## Little-endian byte lanes -/
 
-    Emits, for a given bit-width `bw ∈ {16, 32, 64}`:
+private theorem byteMaskBit (w i : Nat) : (BitVec.ofNat w 255).getLsbD i =
+    (decide (i < w) && decide (i < 8)) := by
+  rw [BitVec.getLsbD_ofNat, show 255 = 2 ^ 8 - 1 by decide, Nat.testBit_two_pow_sub_one]
 
-      * `readU{bw}_byte_k` for `k ∈ [0 .. bw/8)` — each byte of a
-        `readU{bw}` result equals the corresponding raw `bs[...]`
-        byte.  Proved via `bv_decide` after unfolding.
-      * `writeU{bw}_getElem` — the i-th byte of `writeU{bw} v` equals
-        the corresponding LE-shift of `v`.  Proved via term-level
-        `match` + `rfl` per concrete `Fin bw/8` value.
+local macro "observe_bits " toBits:Lean.Parser.Tactic.simpLemma : tactic => `(tactic|
+  (simp only [$toBits, int_toBitVec]
+   apply BitVec.eq_of_getLsbD_eq_iff.mpr
+   intro i hi
+   simp only [BitVec.getLsbD_or, BitVec.getLsbD_and, BitVec.getLsbD_setWidth,
+     BitVec.shiftLeft_eq', BitVec.ushiftRight_eq', BitVec.getLsbD_shiftLeft,
+     BitVec.getLsbD_ushiftRight, byteMaskBit]
+   simp (disch := omega) [hi]
+   all_goals grind))
 
-    Writes the U64 byte lemmas for bytes 5-7 in `bs[off + 4 + (k-4)]`
-    form (matching the nested `readU32` structure from `readU64`'s
-    definition); the U64 roundtrip theorem below uses those forms
-    directly, bridging via `have : off + k = off + 4 + (k-4)` in
-    the per-case branches that need it. -/
-private meta def buildReadByteLemma (bw : Nat) (k : Nat) :
-    CommandElabM (TSyntax `command) := do
-  let shift := k * 8
-  let shiftLit : TSyntax `num := Syntax.mkNumLit (toString shift)
-  let readUId := mkIdent (.mkSimple s!"readU{bw}")
-  let thmName := mkIdent (.mkSimple s!"readU{bw}_byte_{k}")
-  -- Offset form of the RHS byte.
-  let rhs : TSyntax `term ←
-    if k = 0 then
-      `(bs[off]'h0)
-    else if bw = 64 && k ≥ 5 then
-      -- Bytes 5-7 of U64 use off+4+(k-4) to match the nested readU32
-      -- structure — bv_decide can't bridge off+k with off+4+(k-4)
-      -- through the dependent-access proof, so we keep them distinct.
-      let kSub : TSyntax `num := Syntax.mkNumLit (toString (k - 4))
-      `(bs[off + 4 + $kSub]'(by omega))
-    else
-      let kLit : TSyntax `num := Syntax.mkNumLit (toString k)
-      `(bs[off + $kLit]'(by omega))
-  if bw = 64 then
-    `(command|
-      theorem $thmName (bs : ByteArray) (off : Nat)
-          (h0 : off < bs.size) (h1 : off + 1 < bs.size)
-          (h2 : off + 2 < bs.size) (h3 : off + 3 < bs.size)
-          (h4 : off + 4 < bs.size)
-          (h5 : off + 4 + 1 < bs.size)
-          (h6 : off + 4 + 2 < bs.size)
-          (h7 : off + 4 + 3 < bs.size) :
-          (($readUId bs off >>> $shiftLit) &&& 0xff).toUInt8 = $rhs := by
-        unfold $readUId readU32 readU8
-        rw [dif_pos h0, dif_pos h1, dif_pos h2, dif_pos h3,
-            dif_pos h4, dif_pos h5, dif_pos h6, dif_pos h7]
-        bv_decide)
-  else if bw = 32 then
-    `(command|
-      theorem $thmName (bs : ByteArray) (off : Nat)
-          (h0 : off < bs.size) (h1 : off + 1 < bs.size)
-          (h2 : off + 2 < bs.size) (h3 : off + 3 < bs.size) :
-          (($readUId bs off >>> $shiftLit) &&& 0xff).toUInt8 = $rhs := by
-        unfold $readUId readU8
-        rw [dif_pos h0, dif_pos h1, dif_pos h2, dif_pos h3]
-        bv_decide)
-  else -- bw = 16
-    `(command|
-      theorem $thmName (bs : ByteArray) (off : Nat)
-          (h0 : off < bs.size) (h1 : off + 1 < bs.size) :
-          (($readUId bs off >>> $shiftLit) &&& 0xff).toUInt8 = $rhs := by
-        unfold $readUId readU8
-        rw [dif_pos h0, dif_pos h1]
-        bv_decide)
+/-- Each lane reads its original byte, including the reader's zero padding past EOF. -/
+theorem readU16_lane (bs : ByteArray) (off : Nat) (i : Fin 2) :
+    ((readU16 bs off >>> (8 * i.val.toUInt16)) &&& 255).toUInt8 = readU8 bs (off+i.val) := by
+  rcases i with ⟨i,hi⟩
+  have cases : i=0 ∨ i=1 := by omega
+  rcases cases with rfl|rfl <;> unfold readU16 <;> observe_bits UInt8.eq_iff_toBitVec_eq
+
+theorem readU32_lane (bs : ByteArray) (off : Nat) (i : Fin 4) :
+    ((readU32 bs off >>> (8 * i.val.toUInt32)) &&& 255).toUInt8 = readU8 bs (off+i.val) := by
+  rcases i with ⟨i,hi⟩
+  have cases : i=0 ∨ i=1 ∨ i=2 ∨ i=3 := by omega
+  rcases cases with rfl|rfl|rfl|rfl <;> unfold readU32 <;> observe_bits UInt8.eq_iff_toBitVec_eq
+
+theorem readU64_lane (bs : ByteArray) (off : Nat) (i : Fin 8) :
+    ((readU64 bs off >>> (8 * i.val.toUInt64)) &&& 255).toUInt8 = readU8 bs (off+i.val) := by
+  rcases i with ⟨i,hi⟩
+  have cases : i=0 ∨ i=1 ∨ i=2 ∨ i=3 ∨ i=4 ∨ i=5 ∨ i=6 ∨ i=7 := by omega
+  rcases cases with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> unfold readU64 readU32 <;> observe_bits UInt8.eq_iff_toBitVec_eq
+
+/-- Preserve the signatures of the public fixed-lane lemmas, including the
+nested offsets for bytes 5–7 of a U64. The actual byte law is uniform. -/
+private meta def buildReadByteLemma (bw k : Nat) : CommandElabM (TSyntax `command) := do
+  let offset (j : Nat) := if j == 0 then "off" else if bw == 64 && j >= 5 then
+    s!"off + 4 + {j-4}" else s!"off + {j}"
+  let bounds := (List.range (bw/8)).map fun j => s!"(h{j} : {offset j} < bs.size)"
+  let stmt := s!"theorem readU{bw}_byte_{k} (bs : ByteArray) (off : Nat) {String.intercalate " " bounds} :\n" ++
+    s!"    ((readU{bw} bs off >>> {8*k}) &&& 0xff).toUInt8 = bs[{offset k}]'h{k} :=\n" ++
+    s!"  (readU{bw}_lane bs off ⟨{k}, by decide⟩).trans (readU8_eq_getElem _ _ h{k})"
+  match Parser.runParserCategory (← getEnv) `command stmt with
+  | .ok cmd => pure ⟨cmd⟩
+  | .error err => throwError "buildReadByteLemma: {err}"
 
 /-- Build `writeU{bw}_getElem` via term-level `match` + per-case `rfl`.
     The match body is constructed by parsing a generated string (the
@@ -146,12 +125,7 @@ byte_codec_gen 16
 byte_codec_gen 32
 byte_codec_gen 64
 
-/-! ## Byte-level roundtrips: writeU{N} ∘ readU{N} = extract.
-
-    Each theorem does an `ext_getElem` split on `Fin bw/8`, rewriting
-    each byte via the corresponding `readU{bw}_byte_k` lemma.  The
-    per-case body handles the `off + 0` / `off + 4 + k` normalization
-    that's needed before `bv_decide` can close. -/
+/-! ## Writing a complete read recovers its source slice. -/
 
 /-- U8 roundtrip: a 1-byte window is verbatim preserved. -/
 theorem writeU8_readU8_extract (bs : ByteArray) (off : Nat)
@@ -172,96 +146,26 @@ theorem writeU8_readU8_extract (bs : ByteArray) (off : Nat)
       have : off + 0 = off := by omega
       simp [this]
 
-theorem writeU16_readU16_extract (bs : ByteArray) (off : Nat)
-    (h : off + 2 ≤ bs.size) :
-    writeU16 (readU16 bs off) = bs.extract off (off + 2) := by
-  have h0 : off < bs.size := by omega
-  have h1 : off + 1 < bs.size := by omega
+private theorem writeRead_extract (bs out : ByteArray) (off width : Nat)
+    (fits : off+width ≤ bs.size) (size : out.size=width)
+    (lane : ∀ i : Fin width, out[i.val]'(size ▸ i.isLt) = readU8 bs (off+i.val)) :
+    out = bs.extract off (off+width) := by
   apply ByteArray.ext_getElem
-  · rw [writeU16_size, ByteArray.size_extract]; omega
-  · intro i hi _hi'
-    have hi2 : i < 2 := by rw [writeU16_size] at hi; exact hi
-    rw [ByteArray.getElem_extract]
-    rw [writeU16_getElem _ ⟨i, hi2⟩]
-    match i, hi2 with
-    | 0, _ => show _ = bs[off + 0]
-              have heq : bs[off + 0]'(by omega) = bs[off]'h0 := by
-                have : off + 0 = off := by omega
-                simp [this]
-              rw [heq]
-              exact readU16_byte_0 bs off h0 h1
-    | 1, _ => exact readU16_byte_1 bs off h0 h1
+  · rw [size, ByteArray.size_extract]; omega
+  · intro i hi _
+    rw [ByteArray.getElem_extract, lane ⟨i,size ▸ hi⟩, readU8_eq_getElem _ _ (by omega)]
 
-theorem writeU32_readU32_extract (bs : ByteArray) (off : Nat)
-    (h : off + 4 ≤ bs.size) :
-    writeU32 (readU32 bs off) = bs.extract off (off + 4) := by
-  have h0 : off < bs.size := by omega
-  have h1 : off + 1 < bs.size := by omega
-  have h2 : off + 2 < bs.size := by omega
-  have h3 : off + 3 < bs.size := by omega
-  apply ByteArray.ext_getElem
-  · rw [writeU32_size, ByteArray.size_extract]; omega
-  · intro i hi _hi'
-    have hi4 : i < 4 := by rw [writeU32_size] at hi; exact hi
-    rw [ByteArray.getElem_extract]
-    rw [writeU32_getElem _ ⟨i, hi4⟩]
-    match i, hi4 with
-    | 0, _ => show _ = bs[off + 0]
-              have heq : bs[off + 0]'(by omega) = bs[off]'h0 := by
-                have : off + 0 = off := by omega
-                simp [this]
-              rw [heq]
-              exact readU32_byte_0 bs off h0 h1 h2 h3
-    | 1, _ => exact readU32_byte_1 bs off h0 h1 h2 h3
-    | 2, _ => exact readU32_byte_2 bs off h0 h1 h2 h3
-    | 3, _ => exact readU32_byte_3 bs off h0 h1 h2 h3
+theorem writeU16_readU16_extract (bs : ByteArray) (off : Nat) (h : off + 2 ≤ bs.size) :
+    writeU16 (readU16 bs off) = bs.extract off (off + 2) :=
+  writeRead_extract bs _ off 2 h rfl fun i => (writeU16_getElem _ i).trans (readU16_lane bs off i)
 
-theorem writeU64_readU64_extract (bs : ByteArray) (off : Nat)
-    (h : off + 8 ≤ bs.size) :
-    writeU64 (readU64 bs off) = bs.extract off (off + 8) := by
-  have h0 : off < bs.size := by omega
-  have h1 : off + 1 < bs.size := by omega
-  have h2 : off + 2 < bs.size := by omega
-  have h3 : off + 3 < bs.size := by omega
-  have h4 : off + 4 < bs.size := by omega
-  have h5 : off + 4 + 1 < bs.size := by omega
-  have h6 : off + 4 + 2 < bs.size := by omega
-  have h7 : off + 4 + 3 < bs.size := by omega
-  apply ByteArray.ext_getElem
-  · rw [writeU64_size, ByteArray.size_extract]; omega
-  · intro i hi hi'
-    have hi8 : i < 8 := by rw [writeU64_size] at hi; exact hi
-    rw [ByteArray.getElem_extract]
-    rw [writeU64_getElem _ ⟨i, hi8⟩]
-    match i, hi8 with
-    | 0, _ => show _ = bs[off + 0]
-              have : bs[off + 0]'(by omega) = bs[off]'h0 := by
-                have : off + 0 = off := by omega
-                simp [this]
-              rw [this]
-              exact readU64_byte_0 bs off h0 h1 h2 h3 h4 h5 h6 h7
-    | 1, _ => exact readU64_byte_1 bs off h0 h1 h2 h3 h4 h5 h6 h7
-    | 2, _ => exact readU64_byte_2 bs off h0 h1 h2 h3 h4 h5 h6 h7
-    | 3, _ => exact readU64_byte_3 bs off h0 h1 h2 h3 h4 h5 h6 h7
-    | 4, _ => exact readU64_byte_4 bs off h0 h1 h2 h3 h4 h5 h6 h7
-    | 5, _ => show _ = bs[off + 5]
-              have : bs[off + 5]'(by omega) = bs[off + 4 + 1]'h5 := by
-                have : off + 5 = off + 4 + 1 := by omega
-                simp [this]
-              rw [this]
-              exact readU64_byte_5 bs off h0 h1 h2 h3 h4 h5 h6 h7
-    | 6, _ => show _ = bs[off + 6]
-              have : bs[off + 6]'(by omega) = bs[off + 4 + 2]'h6 := by
-                have : off + 6 = off + 4 + 2 := by omega
-                simp [this]
-              rw [this]
-              exact readU64_byte_6 bs off h0 h1 h2 h3 h4 h5 h6 h7
-    | 7, _ => show _ = bs[off + 7]
-              have : bs[off + 7]'(by omega) = bs[off + 4 + 3]'h7 := by
-                have : off + 7 = off + 4 + 3 := by omega
-                simp [this]
-              rw [this]
-              exact readU64_byte_7 bs off h0 h1 h2 h3 h4 h5 h6 h7
+theorem writeU32_readU32_extract (bs : ByteArray) (off : Nat) (h : off + 4 ≤ bs.size) :
+    writeU32 (readU32 bs off) = bs.extract off (off + 4) :=
+  writeRead_extract bs _ off 4 h rfl fun i => (writeU32_getElem _ i).trans (readU32_lane bs off i)
+
+theorem writeU64_readU64_extract (bs : ByteArray) (off : Nat) (h : off + 8 ≤ bs.size) :
+    writeU64 (readU64 bs off) = bs.extract off (off + 8) :=
+  writeRead_extract bs _ off 8 h rfl fun i => (writeU64_getElem _ i).trans (readU64_lane bs off i)
 
 /-! ## Forward primitive roundtrips
 
@@ -269,39 +173,25 @@ The generated writer law identifies the byte at each literal read offset.
 Extensionality reduces reassembly to an arbitrary source bit; the mask and
 shift equations determine which byte carries that bit. -/
 
-private theorem byteMaskBit (w i : Nat) : (BitVec.ofNat w 255).getLsbD i =
-    (decide (i < w) && decide (i < 8)) := by
-  rw [BitVec.getLsbD_ofNat, show 255 = 2 ^ 8 - 1 by decide, Nat.testBit_two_pow_sub_one]
-
-local macro "reassemble_bits" toBits:Lean.Parser.Tactic.simpLemma : tactic => `(tactic|
-  (simp only [$toBits, int_toBitVec]
-   apply BitVec.eq_of_getLsbD_eq_iff.mpr
-   intro i hi
-   simp only [BitVec.getLsbD_or, BitVec.getLsbD_and, BitVec.getLsbD_setWidth,
-     BitVec.shiftLeft_eq', BitVec.ushiftRight_eq', BitVec.getLsbD_shiftLeft,
-     BitVec.getLsbD_ushiftRight, byteMaskBit]
-   simp (disch := omega) [hi, decide_eq_true]
-   grind))
-
 theorem readU8_writeU8 (v : UInt8) : readU8 (writeU8 v) 0 = v := rfl
 
 theorem readU16_writeU16 (v : UInt16) : readU16 (writeU16 v) 0 = v := by
   have byte (i : Nat) (hi : i < 2) :=
     (readU8_eq_getElem (writeU16 v) i hi).trans (writeU16_getElem v ⟨i, hi⟩)
   simp (disch := decide) only [readU16, byte]
-  reassemble_bits UInt16.eq_iff_toBitVec_eq
+  observe_bits UInt16.eq_iff_toBitVec_eq
 
 theorem readU32_writeU32 (v : UInt32) : readU32 (writeU32 v) 0 = v := by
   have byte (i : Nat) (hi : i < 4) :=
     (readU8_eq_getElem (writeU32 v) i hi).trans (writeU32_getElem v ⟨i, hi⟩)
   simp (disch := decide) only [readU32, byte]
-  reassemble_bits UInt32.eq_iff_toBitVec_eq
+  observe_bits UInt32.eq_iff_toBitVec_eq
 
 theorem readU64_writeU64 (v : UInt64) : readU64 (writeU64 v) 0 = v := by
   have byte (i : Nat) (hi : i < 8) :=
     (readU8_eq_getElem (writeU64 v) i hi).trans (writeU64_getElem v ⟨i, hi⟩)
   simp (disch := decide) only [readU64, readU32, byte]
-  reassemble_bits UInt64.eq_iff_toBitVec_eq
+  observe_bits UInt64.eq_iff_toBitVec_eq
 
 /-! ## Thin aliases (`_decodeU{N}_extract`).  Kept for caller-
     compatibility; trivial renames. -/
