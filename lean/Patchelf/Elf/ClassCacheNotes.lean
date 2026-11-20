@@ -121,7 +121,9 @@ def cacheNotesIn (f : Format) (a : RuntimeNoteArea) (bytes : ByteArray) :
       let name := pos+12
       let desc := pos+align (12+nameSize)
       let after := desc+descSize
-      need (name+nameSize ≤ bytes.size && after ≤ bytes.size) "malformed mapped NOTE extent"
+      -- The loader stops this segment before inspecting an out-of-bounds
+      -- name or descriptor. Earlier records and the next PT_NOTE still count.
+      if name+nameSize > bytes.size || after > bytes.size then return acc.reverse
       let next := min bytes.size (pos+align (after-pos))
       let acc := if kind == nixCacheNoteType.toNat && nameSize == nixCacheOwner.size &&
           bytes.extract name (name+nameSize) == nixCacheOwner then
