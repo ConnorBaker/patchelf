@@ -1,0 +1,16 @@
+{
+  "source": "c5b4d8526d60b5daff65d7e33980df8fb196beba78f1b93f106fbeebab21bb4b",
+  "object": "df91c2f2cbaa3934767f2a936db3e26bdbcaf3fb676ee55d1e22851bac0cff9b",
+  "kernel": "FixedOrigin checked",
+  "initialForceBti": {
+    "source": "a1bee7e11db5c9353229ac4af56518a62b0024f57f7b0f998c0ead312843ebb5",
+    "signal": 4,
+    "linkerWarnings": [
+      "/usr/bin/ld: /usr/lib/gcc/aarch64-linux-gnu/13/../../../aarch64-linux-gnu/Scrt1.o: warning: BTI turned on by -z force-bti when all inputs do not have BTI in NOTE section.",
+      "/usr/bin/ld: /usr/lib/gcc/aarch64-linux-gnu/13/../../../aarch64-linux-gnu/crti.o: warning: BTI turned on by -z force-bti when all inputs do not have BTI in NOTE section.",
+      "/usr/bin/ld: /usr/lib/gcc/aarch64-linux-gnu/13/../../../aarch64-linux-gnu/crtn.o: warning: BTI turned on by -z force-bti when all inputs do not have BTI in NOTE section."
+    ]
+  },
+  "oldRefusal": "uncaught exception: additional program owner of a moved section",
+  "linkedSource": "edc6c25a6f9a218faefc04834948f9de49a52cfd9671c69cec9cda6ee433706a"
+}

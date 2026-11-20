@@ -1,0 +1,83 @@
+[
+  {
+    "label": "bti",
+    "file": "original",
+    "sha": "edc6c25a6f9a218faefc04834948f9de49a52cfd9671c69cec9cda6ee433706a",
+    "guest": 0,
+    "stdout": "1 2680",
+    "loader": "file=64 mapped=64 length=616",
+    "notes": "\nDisplaying notes found in: .note.gnu.property\n  Owner                Data size \tDescription\n  GNU                  0x00000010\tNT_GNU_PROPERTY_TYPE_0\t      Properties: AArch64 feature: BTI\n\nDisplaying notes found in: .note.gnu.build-id\n  Owner                Data size \tDescription\n  GNU                  0x00000014\tNT_GNU_BUILD_ID (unique build ID bitstring)\t    Build ID: 2e239e81c1ebc177a1d1f7bc321821e38ecde93f\n",
+    "programs": [
+      "NOTE           0x0002c8 0x00000000000002c8 0x00000000000002c8 0x000020 0x000020 R   0x8",
+      "NOTE           0x0002e8 0x00000000000002e8 0x00000000000002e8 0x000024 0x000024 R   0x4",
+      "GNU_PROPERTY   0x0002c8 0x00000000000002c8 0x00000000000002c8 0x000020 0x000020 R   0x8"
+    ]
+  },
+  {
+    "label": "bti",
+    "file": "bti.elf",
+    "sha": "cd0b5ea978a60d444d4c8c06933228e16785fdcfd7f5115c5caf725c2f0bdde5",
+    "guest": 0,
+    "stdout": "1 2680",
+    "loader": "file=64 mapped=64 length=672",
+    "notes": "\nDisplaying notes found in: .note.gnu.property\n  Owner                Data size \tDescription\n  GNU                  0x00000010\tNT_GNU_PROPERTY_TYPE_0\t      Properties: AArch64 feature: BTI\n\nDisplaying notes found in: .note.gnu.build-id\n  Owner                Data size \tDescription\n  GNU                  0x00000014\tNT_GNU_BUILD_ID (unique build ID bitstring)\t    Build ID: 2e239e81c1ebc177a1d1f7bc321821e38ecde93f\n",
+    "programs": [
+      "NOTE           0x0202c0 0x00000000000202c0 0x00000000000202c0 0x000020 0x000020 R   0x8",
+      "NOTE           0x0002e8 0x00000000000002e8 0x00000000000002e8 0x000024 0x000024 R   0x4",
+      "GNU_PROPERTY   0x0202c0 0x00000000000202c0 0x00000000000202c0 0x000020 0x000020 R   0x8"
+    ]
+  },
+  {
+    "label": "bti",
+    "file": "bti.stripped",
+    "sha": "26267b162d595d35df64bb09b99359c75e3fcc4c561d03e1d563d76ca3605c44",
+    "guest": 3,
+    "stdout": "0 -1",
+    "loader": "file=64 mapped=64 length=672",
+    "notes": "\nDisplaying notes found in: .note.gnu.property\n  Owner                Data size \tDescription\n  GNU                  0x00000010\tNT_GNU_PROPERTY_TYPE_0\t      Properties: AArch64 feature: BTI\n\nDisplaying notes found in: .note.gnu.build-id\n  Owner                Data size \tDescription\n  GNU                  0x00000014\tNT_GNU_BUILD_ID (unique build ID bitstring)\t    Build ID: 2e239e81c1ebc177a1d1f7bc321821e38ecde93f\n",
+    "programs": [
+      "NOTE           0x0102c0 0x00000000000202c0 0x00000000000202c0 0x000020 0x000020 R   0x8",
+      "NOTE           0x0002e8 0x00000000000002e8 0x00000000000002e8 0x000024 0x000024 R   0x4",
+      "GNU_PROPERTY   0x0102c0 0x00000000000202c0 0x00000000000202c0 0x000020 0x000020 R   0x8"
+    ]
+  },
+  {
+    "label": "two-notes",
+    "file": "two-owners",
+    "sha": "5a44da92456ff60ef0c4f5c3f2f4478be77a32faed36f8630a90ab099d2f3055",
+    "guest": 0,
+    "stdout": "1 3612",
+    "loader": "file=64 mapped=64 length=504",
+    "notes": "\nDisplaying notes found in: .note.gnu.build-id\n  Owner                Data size \tDescription\n  GNU                  0x00000014\tNT_GNU_BUILD_ID (unique build ID bitstring)\t    Build ID: 4c13eeb356ad0284a452331e774271bb45e1d774\n\nDisplaying notes found in: .note.ABI-tag\n  Owner                Data size \tDescription\n  GNU                  0x00000010\tNT_GNU_ABI_TAG (ABI version tag)\t    OS: Linux, ABI: 3.7.0\n",
+    "programs": [
+      "NOTE           0x000254 0x0000000000000254 0x0000000000000254 0x000044 0x000044 R   0x4",
+      "NOTE           0x000278 0x0000000000000278 0x0000000000000278 0x000020 0x000020 R   0x4"
+    ]
+  },
+  {
+    "label": "two-notes",
+    "file": "two-notes.elf",
+    "sha": "24343ac245307304708861760dd5c3e228617836f3f4741a69d9b60431bc5900",
+    "guest": 0,
+    "stdout": "1 3612",
+    "loader": "file=64 mapped=64 length=560",
+    "notes": "\nDisplaying notes found in: .note.gnu.build-id\n  Owner                Data size \tDescription\n  GNU                  0x00000014\tNT_GNU_BUILD_ID (unique build ID bitstring)\t    Build ID: 4c13eeb356ad0284a452331e774271bb45e1d774\n\nDisplaying notes found in: .note.ABI-tag\n  Owner                Data size \tDescription\n  GNU                  0x00000010\tNT_GNU_ABI_TAG (ABI version tag)\t    OS: Linux, ABI: 3.7.0\n",
+    "programs": [
+      "NOTE           0x03024c 0x000000000003024c 0x000000000003024c 0x000044 0x000044 R   0x4",
+      "NOTE           0x030270 0x0000000000030270 0x0000000000030270 0x000020 0x000020 R   0x4"
+    ]
+  },
+  {
+    "label": "two-notes",
+    "file": "two-notes.stripped",
+    "sha": "a4c7d590b2ec619830d76bbad6024226d0ff77133fc711fa466f81359e889b8e",
+    "guest": 3,
+    "stdout": "0 -1",
+    "loader": "file=64 mapped=64 length=560",
+    "notes": "\nDisplaying notes found in: .note.gnu.build-id\n  Owner                Data size \tDescription\n  GNU                  0x00000014\tNT_GNU_BUILD_ID (unique build ID bitstring)\t    Build ID: 4c13eeb356ad0284a452331e774271bb45e1d774\n\nDisplaying notes found in: .note.ABI-tag\n  Owner                Data size \tDescription\n  GNU                  0x00000010\tNT_GNU_ABI_TAG (ABI version tag)\t    OS: Linux, ABI: 3.7.0\n",
+    "programs": [
+      "NOTE           0x02024c 0x000000000003024c 0x000000000003024c 0x000044 0x000044 R   0x4",
+      "NOTE           0x020270 0x0000000000030270 0x0000000000030270 0x000020 0x000020 R   0x4"
+    ]
+  }
+]

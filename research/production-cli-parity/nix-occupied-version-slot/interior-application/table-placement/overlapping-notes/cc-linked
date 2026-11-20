@@ -1,0 +1,2 @@
+#!/bin/sh
+exec cc -nostartfiles -Wl,-e,_start -mbranch-protection=standard "$(dirname "$0")/start.S" "$@"
