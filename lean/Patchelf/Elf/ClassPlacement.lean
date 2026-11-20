@@ -372,10 +372,8 @@ def View.writablePointer (v : View) (bs : ByteArray) (address : Nat) : Bool := I
       owners := owners+1
   return owners == 1
 
-/-- Preserve the source-elected MIPS debug-pointer referent on table rewrite.
-    Without a named section, a consistent absolute entry witnesses the numeric
-    referent. Upstream's zero fallback would write at the slot itself, unsafe
-    when this writer keeps DYNAMIC in a read-only LOAD. -/
+/-- The MIPS loader writes the debugger pointer at the source slot's VA plus
+    its relative value. Re-encode that destination at the emitted slot. -/
 def repairMipsRldMap (before : View) (source : ByteArray) (v : View)
     (input : ByteArray) : Except String ByteArray := do
   let f := v.format
@@ -386,20 +384,12 @@ def repairMipsRldMap (before : View) (source : ByteArray) (v : View)
   let oldIndex ← uniqueIndex oldRows (fun (tag,_) => tag == 0x70000035) "MIPS relative debug pointer"
   let some (_,relative) := oldRows[oldIndex]? | throw "dynamic row index"
   let referent := (oldDyn.addr+oldIndex*f.dynamic.size+relative) % 256^f.word
-  let elected ← match (before.section source ".rld_map").toOption with
-    | some s => pure s.addr
-    | none => do
-      let absolute := oldRows.filter (fun (tag,_) => tag == 0x70000016)
-      if !absolute.isEmpty then
-        let #[(_,address)] := absolute | throw "ambiguous absolute MIPS debug pointer"
-        need (address == referent) "MIPS debug pointer referents disagree"
-      pure referent
-  need (before.writablePointer source elected && v.writablePointer input elected)
+  need (before.writablePointer source referent && v.writablePointer input referent)
     "MIPS debug pointer lacks a unique writable memory owner"
   let dyn ← v.section input ".dynamic"
   let rows ← f.rows input dyn.file
   let i ← uniqueIndex rows (fun (tag,_) => tag == 0x70000035) "MIPS relative debug pointer"
-  let value := (elected+256^f.word-(dyn.addr+i*f.dynamic.size)%256^f.word) % 256^f.word
+  let value := (referent+256^f.word-(dyn.addr+i*f.dynamic.size)%256^f.word) % 256^f.word
   f.put input f.dynamic (dyn.file.pos+i*f.dynamic.size) .value value
 
 structure Move where
