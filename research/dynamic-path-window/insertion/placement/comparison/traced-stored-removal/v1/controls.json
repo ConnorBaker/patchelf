@@ -1,0 +1,488 @@
+{
+  "selection": "exact stored input, actual setter, independently re-elected standalone removal; interpreter only",
+  "sdk": "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64",
+  "imports": "/tmp/patchelf-traced-stored-pilot-2todj1zg/imports",
+  "cases": [
+    {
+      "label": "libc",
+      "input": "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/runtime-newtext/fixtures/apt.elf",
+      "input_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request": "libc.so.6",
+      "both_accept": true,
+      "set_bytes_equal": true,
+      "removed_bytes_equal": true
+    },
+    {
+      "label": "suffix",
+      "input": "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/runtime-newtext/fixtures/apt.elf",
+      "input_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request": "so.6",
+      "both_accept": true,
+      "set_bytes_equal": true,
+      "removed_bytes_equal": true
+    },
+    {
+      "label": "empty",
+      "input": "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/runtime-newtext/fixtures/apt.elf",
+      "input_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request": "",
+      "both_accept": true,
+      "set_bytes_equal": true,
+      "removed_bytes_equal": true
+    },
+    {
+      "label": "null-residual",
+      "input": "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/null-residual.elf",
+      "input_sha256": "dd6cb986f4900e4427e0284bf0f09c5038f08a14bc2dd7e62223d4efe1a6d9b4",
+      "request": "libc.so.6",
+      "both_accept": true,
+      "set_bytes_equal": true,
+      "removed_bytes_equal": true
+    },
+    {
+      "label": "null-tag",
+      "input": "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/null-tag.elf",
+      "input_sha256": "f437b32df4e8561a19a86361a4ca4a3421be77030d6bb08a5023ab890b2168c7",
+      "request": "libc.so.6",
+      "both_accept": true,
+      "set_bytes_equal": true,
+      "removed_bytes_equal": true
+    }
+  ],
+  "mutations": [
+    {
+      "name": "null-residual",
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "mutant_sha256": "dd6cb986f4900e4427e0284bf0f09c5038f08a14bc2dd7e62223d4efe1a6d9b4",
+      "offset": 64984,
+      "before_hex": "0000000000000000",
+      "after_hex": "f0debc9a78563412",
+      "changed_positions": [
+        64984,
+        64985,
+        64986,
+        64987,
+        64988,
+        64989,
+        64990,
+        64991
+      ],
+      "scope": "controlled byte ablation, no whole ABI/native validity claim"
+    },
+    {
+      "name": "null-tag",
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "mutant_sha256": "f437b32df4e8561a19a86361a4ca4a3421be77030d6bb08a5023ab890b2168c7",
+      "offset": 64976,
+      "before_hex": "0000000000000000",
+      "after_hex": "1500000000000000",
+      "changed_positions": [
+        64976
+      ],
+      "scope": "controlled byte ablation, no whole ABI/native validity claim"
+    },
+    {
+      "name": "foreign-linked-pool",
+      "source_sha256": "1b8bd6dd0910e630c355ab5125dbda987917decc40e411be2e36c0d2a211f1bf",
+      "mutant_sha256": "cb8fba1f8173e9d857335ebac017466430fc26231ce5503b6a5deac162d0cdee",
+      "offset": 66320,
+      "before_hex": "06000000",
+      "after_hex": "1b000000",
+      "changed_positions": [
+        66320
+      ],
+      "scope": "intentional target-role interference, not claimed valid ABI source"
+    },
+    {
+      "name": "changed-symbol-owner",
+      "source_sha256": "1b8bd6dd0910e630c355ab5125dbda987917decc40e411be2e36c0d2a211f1bf",
+      "mutant_sha256": "22a66da161f68594772d61a6350e3c14c31bcd101c5e35f7ebcba849738892cb",
+      "offset": 66296,
+      "before_hex": "b802000000000000",
+      "after_hex": "c002000000000000",
+      "changed_positions": [
+        66296
+      ],
+      "scope": "intentional target-role interference, not claimed valid ABI source"
+    }
+  ],
+  "records": [
+    {
+      "label": "libc",
+      "variant": "traced",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/source/TracedStoredRemovalMain.lean",
+        "compose",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/runtime-newtext/fixtures/apt.elf",
+        "libc.so.6",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/libc-traced-set.elf",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/libc-traced-removed.elf"
+      ],
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "source_sha256_after": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "driver_sha256": "369f78981181d8af52564d317eb50926a6844da906b075b8b1f355015a744f9d",
+      "seconds": 3.057764093973674,
+      "exit": 0,
+      "stdout": "sourceUseful=true restored=true\n",
+      "stderr": "",
+      "outputs": {
+        "libc-traced-set.elf": "1b8bd6dd0910e630c355ab5125dbda987917decc40e411be2e36c0d2a211f1bf",
+        "libc-traced-removed.elf": "8131e32f665b9392d7de36d2f784d06d113051e2919cc1dfca201ad0b0406e5f"
+      }
+    },
+    {
+      "label": "libc",
+      "variant": "baseline",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/source/StoredBaselineMain.lean",
+        "compose",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/runtime-newtext/fixtures/apt.elf",
+        "libc.so.6",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/libc-baseline-set.elf",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/libc-baseline-removed.elf"
+      ],
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "source_sha256_after": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "driver_sha256": "031d0d7a25f1a84aca3373acdf5f4c057ef000094c2128a8c08365522bf3ebdd",
+      "seconds": 3.0750167600344867,
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputs": {
+        "libc-baseline-set.elf": "1b8bd6dd0910e630c355ab5125dbda987917decc40e411be2e36c0d2a211f1bf",
+        "libc-baseline-removed.elf": "8131e32f665b9392d7de36d2f784d06d113051e2919cc1dfca201ad0b0406e5f"
+      }
+    },
+    {
+      "label": "suffix",
+      "variant": "baseline",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/source/StoredBaselineMain.lean",
+        "compose",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/runtime-newtext/fixtures/apt.elf",
+        "so.6",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/suffix-baseline-set.elf",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/suffix-baseline-removed.elf"
+      ],
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "source_sha256_after": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "driver_sha256": "031d0d7a25f1a84aca3373acdf5f4c057ef000094c2128a8c08365522bf3ebdd",
+      "seconds": 3.4574590530246496,
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputs": {
+        "suffix-baseline-set.elf": "3017da1fa8700ef1ed6339b6698c07c417caa80a7ccb8e11e9a7b7543852c251",
+        "suffix-baseline-removed.elf": "6524f94e49def6f7bb7de56cfbafabe15a3cceb9c33a1a6c2367e393aac378ae"
+      }
+    },
+    {
+      "label": "suffix",
+      "variant": "traced",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/source/TracedStoredRemovalMain.lean",
+        "compose",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/runtime-newtext/fixtures/apt.elf",
+        "so.6",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/suffix-traced-set.elf",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/suffix-traced-removed.elf"
+      ],
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "source_sha256_after": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "driver_sha256": "369f78981181d8af52564d317eb50926a6844da906b075b8b1f355015a744f9d",
+      "seconds": 3.9059770660242066,
+      "exit": 0,
+      "stdout": "sourceUseful=true restored=true\n",
+      "stderr": "",
+      "outputs": {
+        "suffix-traced-set.elf": "3017da1fa8700ef1ed6339b6698c07c417caa80a7ccb8e11e9a7b7543852c251",
+        "suffix-traced-removed.elf": "6524f94e49def6f7bb7de56cfbafabe15a3cceb9c33a1a6c2367e393aac378ae"
+      }
+    },
+    {
+      "label": "empty",
+      "variant": "baseline",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/source/StoredBaselineMain.lean",
+        "compose",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/runtime-newtext/fixtures/apt.elf",
+        "",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/empty-baseline-set.elf",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/empty-baseline-removed.elf"
+      ],
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "source_sha256_after": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "driver_sha256": "031d0d7a25f1a84aca3373acdf5f4c057ef000094c2128a8c08365522bf3ebdd",
+      "seconds": 2.9654867839999497,
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputs": {
+        "empty-baseline-set.elf": "4162f5f5bc461a405901c3cc4155b1fa141711da11d7661cfda3078942ae6901",
+        "empty-baseline-removed.elf": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01"
+      }
+    },
+    {
+      "label": "empty",
+      "variant": "traced",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/source/TracedStoredRemovalMain.lean",
+        "compose",
+        "/home/connorbaker/Packages/patchelf-lean-rebased/research/dynamic-path-window/insertion/placement/comparison/runtime-newtext/fixtures/apt.elf",
+        "",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/empty-traced-set.elf",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/empty-traced-removed.elf"
+      ],
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "source_sha256_after": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "driver_sha256": "369f78981181d8af52564d317eb50926a6844da906b075b8b1f355015a744f9d",
+      "seconds": 2.914475279976614,
+      "exit": 0,
+      "stdout": "sourceUseful=true restored=true\n",
+      "stderr": "",
+      "outputs": {
+        "empty-traced-set.elf": "4162f5f5bc461a405901c3cc4155b1fa141711da11d7661cfda3078942ae6901",
+        "empty-traced-removed.elf": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01"
+      }
+    },
+    {
+      "label": "null-residual",
+      "variant": "baseline",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/source/StoredBaselineMain.lean",
+        "compose",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/null-residual.elf",
+        "libc.so.6",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/null-residual-baseline-set.elf",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/null-residual-baseline-removed.elf"
+      ],
+      "source_sha256": "dd6cb986f4900e4427e0284bf0f09c5038f08a14bc2dd7e62223d4efe1a6d9b4",
+      "source_sha256_after": "dd6cb986f4900e4427e0284bf0f09c5038f08a14bc2dd7e62223d4efe1a6d9b4",
+      "driver_sha256": "031d0d7a25f1a84aca3373acdf5f4c057ef000094c2128a8c08365522bf3ebdd",
+      "seconds": 3.0593901339452714,
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputs": {
+        "null-residual-baseline-set.elf": "1b8bd6dd0910e630c355ab5125dbda987917decc40e411be2e36c0d2a211f1bf",
+        "null-residual-baseline-removed.elf": "8131e32f665b9392d7de36d2f784d06d113051e2919cc1dfca201ad0b0406e5f"
+      }
+    },
+    {
+      "label": "null-residual",
+      "variant": "traced",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/source/TracedStoredRemovalMain.lean",
+        "compose",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/null-residual.elf",
+        "libc.so.6",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/null-residual-traced-set.elf",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/null-residual-traced-removed.elf"
+      ],
+      "source_sha256": "dd6cb986f4900e4427e0284bf0f09c5038f08a14bc2dd7e62223d4efe1a6d9b4",
+      "source_sha256_after": "dd6cb986f4900e4427e0284bf0f09c5038f08a14bc2dd7e62223d4efe1a6d9b4",
+      "driver_sha256": "369f78981181d8af52564d317eb50926a6844da906b075b8b1f355015a744f9d",
+      "seconds": 3.159788910066709,
+      "exit": 0,
+      "stdout": "sourceUseful=true restored=true\n",
+      "stderr": "",
+      "outputs": {
+        "null-residual-traced-set.elf": "1b8bd6dd0910e630c355ab5125dbda987917decc40e411be2e36c0d2a211f1bf",
+        "null-residual-traced-removed.elf": "8131e32f665b9392d7de36d2f784d06d113051e2919cc1dfca201ad0b0406e5f"
+      }
+    },
+    {
+      "label": "null-tag",
+      "variant": "baseline",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/source/StoredBaselineMain.lean",
+        "compose",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/null-tag.elf",
+        "libc.so.6",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/null-tag-baseline-set.elf",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/null-tag-baseline-removed.elf"
+      ],
+      "source_sha256": "f437b32df4e8561a19a86361a4ca4a3421be77030d6bb08a5023ab890b2168c7",
+      "source_sha256_after": "f437b32df4e8561a19a86361a4ca4a3421be77030d6bb08a5023ab890b2168c7",
+      "driver_sha256": "031d0d7a25f1a84aca3373acdf5f4c057ef000094c2128a8c08365522bf3ebdd",
+      "seconds": 3.2328406339511275,
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputs": {
+        "null-tag-baseline-set.elf": "7b29f2433a7fe28d56ace47d365fb5d22d1dbce72ed6e858046510da7a280637",
+        "null-tag-baseline-removed.elf": "a2ca82d3aa6a6f2aeb8dff8208e6a6821152b28c8634cc92c267b485589ac108"
+      }
+    },
+    {
+      "label": "null-tag",
+      "variant": "traced",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/source/TracedStoredRemovalMain.lean",
+        "compose",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/null-tag.elf",
+        "libc.so.6",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/null-tag-traced-set.elf",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/null-tag-traced-removed.elf"
+      ],
+      "source_sha256": "f437b32df4e8561a19a86361a4ca4a3421be77030d6bb08a5023ab890b2168c7",
+      "source_sha256_after": "f437b32df4e8561a19a86361a4ca4a3421be77030d6bb08a5023ab890b2168c7",
+      "driver_sha256": "369f78981181d8af52564d317eb50926a6844da906b075b8b1f355015a744f9d",
+      "seconds": 3.4265304260188714,
+      "exit": 0,
+      "stdout": "sourceUseful=true restored=true\n",
+      "stderr": "",
+      "outputs": {
+        "null-tag-traced-set.elf": "7b29f2433a7fe28d56ace47d365fb5d22d1dbce72ed6e858046510da7a280637",
+        "null-tag-traced-removed.elf": "a2ca82d3aa6a6f2aeb8dff8208e6a6821152b28c8634cc92c267b485589ac108"
+      }
+    },
+    {
+      "label": "foreign-linked-pool",
+      "variant": "baseline",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/source/StoredBaselineMain.lean",
+        "remove",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/foreign-linked-pool.elf",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/foreign-linked-pool-baseline-removed.elf"
+      ],
+      "source_sha256": "cb8fba1f8173e9d857335ebac017466430fc26231ce5503b6a5deac162d0cdee",
+      "source_sha256_after": "cb8fba1f8173e9d857335ebac017466430fc26231ce5503b6a5deac162d0cdee",
+      "driver_sha256": "031d0d7a25f1a84aca3373acdf5f4c057ef000094c2128a8c08365522bf3ebdd",
+      "seconds": 2.764991721021943,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: runtime string pool disagrees with linked STRTAB\n",
+      "outputs": {}
+    },
+    {
+      "label": "foreign-linked-pool",
+      "variant": "traced",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/source/TracedStoredRemovalMain.lean",
+        "remove",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/foreign-linked-pool.elf",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/foreign-linked-pool-traced-removed.elf"
+      ],
+      "source_sha256": "cb8fba1f8173e9d857335ebac017466430fc26231ce5503b6a5deac162d0cdee",
+      "source_sha256_after": "cb8fba1f8173e9d857335ebac017466430fc26231ce5503b6a5deac162d0cdee",
+      "driver_sha256": "369f78981181d8af52564d317eb50926a6844da906b075b8b1f355015a744f9d",
+      "seconds": 2.480557810049504,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: string reference outside DT_STRSZ\n",
+      "outputs": {}
+    },
+    {
+      "label": "changed-symbol-owner",
+      "variant": "baseline",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/source/StoredBaselineMain.lean",
+        "remove",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/changed-symbol-owner.elf",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/changed-symbol-owner-baseline-removed.elf"
+      ],
+      "source_sha256": "22a66da161f68594772d61a6350e3c14c31bcd101c5e35f7ebcba849738892cb",
+      "source_sha256_after": "22a66da161f68594772d61a6350e3c14c31bcd101c5e35f7ebcba849738892cb",
+      "driver_sha256": "031d0d7a25f1a84aca3373acdf5f4c057ef000094c2128a8c08365522bf3ebdd",
+      "seconds": 1.585354190086946,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: requires unique DYNSYM section\n",
+      "outputs": {}
+    },
+    {
+      "label": "changed-symbol-owner",
+      "variant": "traced",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "-DmaxHeartbeats=200000",
+        "--run",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/source/TracedStoredRemovalMain.lean",
+        "remove",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/changed-symbol-owner.elf",
+        "/tmp/patchelf-traced-stored-pilot-2todj1zg/controls-final/changed-symbol-owner-traced-removed.elf"
+      ],
+      "source_sha256": "22a66da161f68594772d61a6350e3c14c31bcd101c5e35f7ebcba849738892cb",
+      "source_sha256_after": "22a66da161f68594772d61a6350e3c14c31bcd101c5e35f7ebcba849738892cb",
+      "driver_sha256": "369f78981181d8af52564d317eb50926a6844da906b075b8b1f355015a744f9d",
+      "seconds": 1.944822030956857,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: requires unique DYNSYM section\n",
+      "outputs": {}
+    }
+  ],
+  "limitations": [
+    "No universal equality between old manual clear and new traced family is proved.",
+    "Trailing-only remover excludes leading and absent-path cases.",
+    "Finite typed useful evidence is IO-loaded execution plus source theorem, not closed kernel evaluation of file bytes."
+  ]
+}
