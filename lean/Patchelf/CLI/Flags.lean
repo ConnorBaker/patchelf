@@ -11,7 +11,7 @@ public import Patchelf.Elf.ClassPathSlot
 public import Patchelf.Elf.NeededSpelling
 public import Patchelf.Elf.ClassSoname
 public import Patchelf.Elf.ClassNeeded
-public import Patchelf.Elf.StoredRunpathRemoval
+public import Patchelf.Elf.StoredRunpathStop
 
 @[expose] public section
 
@@ -383,7 +383,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
   if a.has "--remove-rpath" && a.replacements.isEmpty && a.renames.isEmpty &&
       a.flags.all (fun k => ["--remove-rpath","--debug","--no-sort","--no-clobber-old-sections"].contains k) &&
       a.values.all (fun (k,_) => k == "--output") then
-    if let .ok out := ClassView.StoredRunpath.remove input then
+    if let .ok out := ClassView.StoredRunpath.removePreferred input then
       if (parse input).isOk && (validateBytes out).isOk &&
           (out == input || (ClassView.view input >>= (·.runtimeCacheNotes input)).toOption.any List.isEmpty) then
         return ← publishPathOrNeeded a opts path input out
