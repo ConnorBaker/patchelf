@@ -39,3 +39,7 @@ python3 controls.py --lake "$LAKE" --mathlib "$MATHLIB" \
 ```
 
 The builder also supports `--prepare-only` to reconstitute and validate all selected source files, and `--parent compact|rehome --parent-imports DIR` to reuse a verified build. A differing transitive source disables that reuse.
+
+## Ordinary command applicability
+
+On the original AArch64 provider-22 executable, running the actual four-argument command on this source revision refused and left both destination sentinels intact. Supplying the same file, same text and two fresh destinations with `--runtime-relocations` succeeded and produced the independently verified provider-22 outputs. Both paths have the same successful-result contents contract. Choosing a physical rehome certificate through the normal public command therefore restricts source usefulness. The next comparison places both sufficient certificates behind the ordinary command, retaining the separate lower request for a literal adjacent window. [Same-source replay](root-default-choice.json) · [Independently executed outputs](../ordinary-source-rehome/root-upper-native.json).
