@@ -1,0 +1,112 @@
+{
+  "sdk": "Lean4.29.1",
+  "product": "exact6e frozen-note-facets; source-only extra proof",
+  "baseline_source_packet": "7c8b0b18b8c0e3214d3c69dbd43e0496b1783ca8",
+  "leaves": [
+    {
+      "module": "MaskedContent",
+      "source_sha256": "2a81781d3d21e897e0ad8812ead1d22a16a7017b54a1e11b667b5065fca823f2",
+      "olean_sha256": "643849db3de34cbe12e5d9d24805343190f9e5da58e6c4c27d92aaf5a07ae480",
+      "physical_lines": 68,
+      "nonblank_lines": 64,
+      "imports": [
+        {
+          "path": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "resolved": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "sha256": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+          "module": null
+        },
+        {
+          "path": "/dev/shm/patchelf-interp-cleanup/live/roles/runtime/lib/TableInputs.olean",
+          "resolved": "/dev/shm/patchelf-interp-cleanup/live/roles/runtime/lib/TableInputs.olean",
+          "sha256": "5d2c3335735953113bc5f0c90616711dff2ae9a27e87c3baaf6815ba33e7c9ca",
+          "module": "TableInputs"
+        }
+      ]
+    },
+    {
+      "module": "PlacedDynamic",
+      "source_sha256": "383a8159b7157402859911c22f7393030a673a9d0b2685b85f378749cad90234",
+      "olean_sha256": "264fed4f388572e7b13f53fbb36ff3c162c553c52beba2e3f735d14a37d90659",
+      "physical_lines": 76,
+      "nonblank_lines": 71,
+      "imports": [
+        {
+          "path": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "resolved": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "sha256": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+          "module": null
+        },
+        {
+          "path": "/dev/shm/patchelf-interp-cleanup/live/relocs/independent/MaskedContent.olean",
+          "resolved": "/dev/shm/patchelf-interp-cleanup/live/relocs/independent/MaskedContent.olean",
+          "sha256": "643849db3de34cbe12e5d9d24805343190f9e5da58e6c4c27d92aaf5a07ae480",
+          "module": "MaskedContent"
+        }
+      ]
+    },
+    {
+      "module": "PlacedIndex",
+      "source_sha256": "b65347469b8e8d97b5aed9cfbd8209b76ee27a1a317f835d4d0b4547ebeff878",
+      "olean_sha256": "144a0f30aad9d526b19f0655104a8d68a74bb803044a14b4c568cceacce809da",
+      "physical_lines": 36,
+      "nonblank_lines": 33,
+      "imports": [
+        {
+          "path": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "resolved": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "sha256": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+          "module": null
+        },
+        {
+          "path": "/dev/shm/patchelf-interp-cleanup/live/objects/dynamic/PlacedDynamic.olean",
+          "resolved": "/dev/shm/patchelf-interp-cleanup/live/objects/dynamic/PlacedDynamic.olean",
+          "sha256": "264fed4f388572e7b13f53fbb36ff3c162c553c52beba2e3f735d14a37d90659",
+          "module": "PlacedDynamic"
+        }
+      ]
+    },
+    {
+      "module": "DynamicCases",
+      "source_sha256": "f74d31f3cb144b41ddfeebd1c31ca53e46cf147a2a0ce2f86a8234aba1994537",
+      "olean_sha256": "b1a3b95ae4bd302d5ba4e21f95bebec762c45fe5b48cb5399c1ff3f49338ade5",
+      "physical_lines": 27,
+      "nonblank_lines": 25,
+      "imports": [
+        {
+          "path": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "resolved": "/tmp/patchelf-shrink-private-sdk/lean-4.29.1-linux_aarch64/lib/lean/Init.olean",
+          "sha256": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+          "module": null
+        },
+        {
+          "path": "/dev/shm/patchelf-interp-cleanup/live/objects/dynamic/PlacedDynamic.olean",
+          "resolved": "/dev/shm/patchelf-interp-cleanup/live/objects/dynamic/PlacedDynamic.olean",
+          "sha256": "264fed4f388572e7b13f53fbb36ff3c162c553c52beba2e3f735d14a37d90659",
+          "module": "PlacedDynamic"
+        },
+        {
+          "path": "/dev/shm/patchelf-interp-cleanup/live/roles/runtime/lib/OriginalGap.olean",
+          "resolved": "/dev/shm/patchelf-interp-cleanup/live/roles/runtime/lib/OriginalGap.olean",
+          "sha256": "9306d4f40deb67041ea5bfce3d78932f4f0aec154cda45eb61a100d72ebab68d",
+          "module": "OriginalGap"
+        }
+      ]
+    }
+  ],
+  "authored_physical": 207,
+  "authored_nonblank": 193,
+  "cost": {
+    "PlacedIndex": {
+      "modules": 87,
+      "physical": 28181,
+      "nonblank": 25234
+    },
+    "DynamicCases": {
+      "modules": 114,
+      "physical": 32284,
+      "nonblank": 29055
+    }
+  },
+  "scope": "actual all-input conditional typed placement law; source edited dynamic/pool selectors and existing TableResources. No target observation/check premise; no public native claim."
+}

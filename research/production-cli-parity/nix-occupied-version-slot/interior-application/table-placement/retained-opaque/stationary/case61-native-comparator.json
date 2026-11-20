@@ -1,0 +1,303 @@
+{
+  "opaque": {
+    "original": [
+      47,
+      [
+        [
+          29,
+          "/old"
+        ]
+      ]
+    ],
+    "sha": "17618498a47ed522fbb6772487d75fde5f3063dfc97f6956737a7e7b6b1a46d9",
+    "programs": [
+      [
+        1,
+        5,
+        0,
+        0,
+        0,
+        672,
+        672,
+        65536
+      ],
+      [
+        1,
+        6,
+        65312,
+        130848,
+        130848,
+        2445,
+        2445,
+        65536
+      ],
+      [
+        2,
+        6,
+        65312,
+        130848,
+        130848,
+        1933,
+        1933,
+        8
+      ],
+      [
+        4,
+        4,
+        456,
+        456,
+        456,
+        36,
+        36,
+        4
+      ],
+      [
+        1879048112,
+        4,
+        67240,
+        132776,
+        132776,
+        5,
+        5,
+        1
+      ],
+      [
+        1685382481,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        16
+      ],
+      [
+        1685382482,
+        4,
+        65312,
+        130848,
+        130848,
+        224,
+        224,
+        1
+      ]
+    ],
+    "writers": {
+      "6e": {
+        "command": [
+          "/tmp/patchelf-chooser-retained-data-evzw7vv1/frozen",
+          "--set-rpath",
+          "/x",
+          "--output",
+          "/tmp/patchelf-production-recheck-6e-successor/case61/opaque-6e.so",
+          "/tmp/patchelf-production-recheck-6e-successor/case61/opaque.so"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "stderr": "",
+        "keepsSentinel": false,
+        "mode": 416,
+        "publishedSHA": "5d3eb208876e686869cd993ad0ac547db448d19e7c14304808aa2e0c80019464",
+        "sourceSHAAfter": "17618498a47ed522fbb6772487d75fde5f3063dfc97f6956737a7e7b6b1a46d9",
+        "loaded": {
+          "rc": 0,
+          "stdout": "[47, [[29, \"/x\"]]]\n",
+          "stderr": ""
+        },
+        "opaqueBytes": "2f6f6c6400"
+      },
+      "successor": {
+        "command": [
+          "/tmp/patchelf-production-recheck-6e-successor/frozen",
+          "--set-rpath",
+          "/x",
+          "--output",
+          "/tmp/patchelf-production-recheck-6e-successor/case61/opaque-successor.so",
+          "/tmp/patchelf-production-recheck-6e-successor/case61/opaque.so"
+        ],
+        "rc": 1,
+        "stdout": "",
+        "stderr": "patchelf: incomplete path table\n",
+        "keepsSentinel": true,
+        "mode": 416,
+        "publishedSHA": "3e3688e08676d39a361316e081a3ed3b36019f7bcfb3120925295b87073259f8",
+        "sourceSHAAfter": "17618498a47ed522fbb6772487d75fde5f3063dfc97f6956737a7e7b6b1a46d9"
+      },
+      "upstream": {
+        "command": [
+          "/tmp/patchelf-production-recheck-6e-successor/suite/reference",
+          "--set-rpath",
+          "/x",
+          "--output",
+          "/tmp/patchelf-production-recheck-6e-successor/case61/opaque-upstream.so",
+          "/tmp/patchelf-production-recheck-6e-successor/case61/opaque.so"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "stderr": "",
+        "keepsSentinel": false,
+        "mode": 416,
+        "publishedSHA": "97fd6ee67d0e49b44668a5f508af651bbb86e588b7a2bec8434f936bfaee3cd7",
+        "sourceSHAAfter": "17618498a47ed522fbb6772487d75fde5f3063dfc97f6956737a7e7b6b1a46d9",
+        "loaded": {
+          "rc": 0,
+          "stdout": "[47, [[29, \"/x\"]]]\n",
+          "stderr": ""
+        },
+        "opaqueBytes": "2f78005800"
+      }
+    }
+  },
+  "baseline": {
+    "original": [
+      47,
+      [
+        [
+          29,
+          "/old"
+        ]
+      ]
+    ],
+    "sha": "d20449905b04b382150bf2295539d9d2069c854cd7fe275b9fbcab91a20e208e",
+    "programs": [
+      [
+        1,
+        5,
+        0,
+        0,
+        0,
+        672,
+        672,
+        65536
+      ],
+      [
+        1,
+        6,
+        65312,
+        130848,
+        130848,
+        2445,
+        2445,
+        65536
+      ],
+      [
+        2,
+        6,
+        65312,
+        130848,
+        130848,
+        1933,
+        1933,
+        8
+      ],
+      [
+        4,
+        4,
+        456,
+        456,
+        456,
+        36,
+        36,
+        4
+      ],
+      [
+        1685382480,
+        4,
+        608,
+        608,
+        608,
+        20,
+        20,
+        4
+      ],
+      [
+        1685382481,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        16
+      ],
+      [
+        1685382482,
+        4,
+        65312,
+        130848,
+        130848,
+        224,
+        224,
+        1
+      ]
+    ],
+    "writers": {
+      "6e": {
+        "command": [
+          "/tmp/patchelf-chooser-retained-data-evzw7vv1/frozen",
+          "--set-rpath",
+          "/x",
+          "--output",
+          "/tmp/patchelf-production-recheck-6e-successor/case61/baseline-6e.so",
+          "/tmp/patchelf-production-recheck-6e-successor/case61/baseline.so"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "stderr": "",
+        "keepsSentinel": false,
+        "mode": 416,
+        "publishedSHA": "b5c5f57c38ca21655a4594236b0d247114123b8e0ea37bb81bb807dd85f9355b",
+        "sourceSHAAfter": "d20449905b04b382150bf2295539d9d2069c854cd7fe275b9fbcab91a20e208e",
+        "loaded": {
+          "rc": 0,
+          "stdout": "[47, [[29, \"/x\"]]]\n",
+          "stderr": ""
+        }
+      },
+      "successor": {
+        "command": [
+          "/tmp/patchelf-production-recheck-6e-successor/frozen",
+          "--set-rpath",
+          "/x",
+          "--output",
+          "/tmp/patchelf-production-recheck-6e-successor/case61/baseline-successor.so",
+          "/tmp/patchelf-production-recheck-6e-successor/case61/baseline.so"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "stderr": "",
+        "keepsSentinel": false,
+        "mode": 416,
+        "publishedSHA": "b5c5f57c38ca21655a4594236b0d247114123b8e0ea37bb81bb807dd85f9355b",
+        "sourceSHAAfter": "d20449905b04b382150bf2295539d9d2069c854cd7fe275b9fbcab91a20e208e",
+        "loaded": {
+          "rc": 0,
+          "stdout": "[47, [[29, \"/x\"]]]\n",
+          "stderr": ""
+        }
+      },
+      "upstream": {
+        "command": [
+          "/tmp/patchelf-production-recheck-6e-successor/suite/reference",
+          "--set-rpath",
+          "/x",
+          "--output",
+          "/tmp/patchelf-production-recheck-6e-successor/case61/baseline-upstream.so",
+          "/tmp/patchelf-production-recheck-6e-successor/case61/baseline.so"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "stderr": "",
+        "keepsSentinel": false,
+        "mode": 416,
+        "publishedSHA": "dfdd5edb34d4d0a7400be37bbd3b66f77f05945cde26bcab798a9bf28b9b17f4",
+        "sourceSHAAfter": "d20449905b04b382150bf2295539d9d2069c854cd7fe275b9fbcab91a20e208e",
+        "loaded": {
+          "rc": 0,
+          "stdout": "[47, [[29, \"/x\"]]]\n",
+          "stderr": ""
+        }
+      }
+    }
+  }
+}

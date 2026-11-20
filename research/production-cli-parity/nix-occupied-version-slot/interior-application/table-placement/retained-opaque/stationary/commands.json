@@ -1,0 +1,26 @@
+{
+  "compile": [
+    "lean",
+    "-j1",
+    "-DwarningAsError=true",
+    "-DmaxHeartbeats=1600000",
+    "--root=SOURCE",
+    "-o",
+    "LIB/MODULE.olean",
+    "SOURCE/MODULE.lean"
+  ],
+  "kernel": [
+    [
+      "leanchecker",
+      "ModePublication"
+    ],
+    [
+      "leanchecker",
+      "RawMode"
+    ]
+  ],
+  "leanPath": "LIB:ACTUAL_PRODUCT_LIB:CLI_LIB",
+  "publicProofSourceArchive": "d4f7f1dc (unchanged123 research modules)",
+  "rebuild": "every research reverse dependent of the changed production CLI and PathRows, then audit complete232 graph",
+  "nativeOwner": "production_suite"
+}

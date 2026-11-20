@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/dev/shm/patchelf-interp-cleanup/live/join/independent/packet/replay.py", line 70, in <module>
+    with cf.ThreadPoolExecutor(3) as ex:list(ex.map(build,ready))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/patchelf-interp-cleanup/live/join/independent/packet/replay.py", line 64, in build
+    assert digest(out)==m['facets'][out.name],(n,digest(out),m['facets'][out.name])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('BackedRetention', 'ec37353cc1a91ae5984244723c8a5c6bd4a3f9d4f1ce6a5eaa5cc15a660ed839', '13fd25a775cb2f69c3c78c9c5f57c2c9f14a6fba589264c36db9f58d2599dfc9')

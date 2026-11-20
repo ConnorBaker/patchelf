@@ -1,0 +1,21 @@
+opaque plain 1 None None None None
+opaque debug 1 None None None None
+opaque env 1 None None None None
+opaque forced 1 None None None None
+opaque compound 1 None None None None
+opaque page4k 1 None None None None
+opaque page64k 1 None None None None
+opaque page128k 1 None None None None
+baseline plain 1 None None None None
+baseline debug 1 None None None None
+baseline env 1 None None None None
+baseline forced 1 None None None None
+baseline compound 1 None None None None
+baseline page4k 1 None None None None
+baseline page64k 1 None None None None
+baseline page128k 1 None None None None
+Traceback (most recent call last):
+  File "/tmp/patchelf-opaque-reserved-stage-1/research/production-cli-parity/nix-occupied-version-slot/interior-application/table-placement/retained-opaque/stationary/replay.py", line 28, in <module>
+    else:assert x['exit']==0 and x['phtExact']and x['opaque']and x['nonpathEqual']and x['guest']['exit']==0 and x['strippedGuest']['exit']==0 and x['strippedOpaque']
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

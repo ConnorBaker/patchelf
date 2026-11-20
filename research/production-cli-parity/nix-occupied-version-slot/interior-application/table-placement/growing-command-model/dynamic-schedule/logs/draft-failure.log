@@ -1,0 +1,11 @@
+'FixedOrigin.PlacedDynamic.dynamic_contents' depends on axioms: [propext, Quot.sound]
+'FixedOrigin.PlacedDynamic.masked_dynamic' depends on axioms: [propext, Quot.sound]
+'FixedOrigin.PlacedDynamic.custom_dynamic' depends on axioms: [propext, Quot.sound]
+PlacedDynamic.lean:62:68: error: unexpected identifier; expected '}'
+PlacedDynamic.lean:68:2: error: 'change' tactic failed, pattern
+  (RelocateSymbols.apply (syncDtStrszInFile edited)
+        (syncDtAddrTagsInFile (backing r) (placedAddress e (backing r)))).dynamic =
+    ?m.26
+is not definitionally equal to target
+  r.placed.dynamic = some (Array.map (placedAddress e (backing r)) (syncDtStrsz rows ds.bytes.size.toUInt64))
+'FixedOrigin.PlacedDynamic.placed_rows' depends on axioms: [propext, sorryAx, Quot.sound]

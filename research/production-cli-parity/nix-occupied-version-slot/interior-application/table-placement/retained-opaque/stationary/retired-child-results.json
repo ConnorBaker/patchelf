@@ -1,0 +1,260 @@
+[
+  {
+    "source": "opaque",
+    "mode": "plain",
+    "args": [
+      "--set-rpath",
+      "/x",
+      "--output",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/stationary/opaque-plain.so",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/case61/opaque.so"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "sentinel": true,
+    "sentinelMode": 416
+  },
+  {
+    "source": "opaque",
+    "mode": "debug",
+    "args": [
+      "--debug",
+      "--set-rpath",
+      "/x",
+      "--output",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/stationary/opaque-debug.so",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/case61/opaque.so"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "sentinel": true,
+    "sentinelMode": 416
+  },
+  {
+    "source": "opaque",
+    "mode": "env",
+    "args": [
+      "--set-rpath",
+      "/x",
+      "--output",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/stationary/opaque-env.so",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/case61/opaque.so"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "sentinel": true,
+    "sentinelMode": 416
+  },
+  {
+    "source": "opaque",
+    "mode": "forced",
+    "args": [
+      "--force-rpath",
+      "--set-rpath",
+      "/x",
+      "--output",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/stationary/opaque-forced.so",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/case61/opaque.so"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "sentinel": true,
+    "sentinelMode": 416
+  },
+  {
+    "source": "opaque",
+    "mode": "compound",
+    "args": [
+      "--print-rpath",
+      "--set-rpath",
+      "/x",
+      "--output",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/stationary/opaque-compound.so",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/case61/opaque.so"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "sentinel": true,
+    "sentinelMode": 416
+  },
+  {
+    "source": "opaque",
+    "mode": "page4k",
+    "args": [
+      "--page-size",
+      "4096",
+      "--set-rpath",
+      "/x",
+      "--output",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/stationary/opaque-page4k.so",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/case61/opaque.so"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "sentinel": true,
+    "sentinelMode": 416
+  },
+  {
+    "source": "opaque",
+    "mode": "page64k",
+    "args": [
+      "--page-size",
+      "65536",
+      "--set-rpath",
+      "/x",
+      "--output",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/stationary/opaque-page64k.so",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/case61/opaque.so"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "sentinel": true,
+    "sentinelMode": 416
+  },
+  {
+    "source": "opaque",
+    "mode": "page128k",
+    "args": [
+      "--page-size",
+      "131072",
+      "--set-rpath",
+      "/x",
+      "--output",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/stationary/opaque-page128k.so",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/case61/opaque.so"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "sentinel": true,
+    "sentinelMode": 416
+  },
+  {
+    "source": "baseline",
+    "mode": "plain",
+    "args": [
+      "--set-rpath",
+      "/x",
+      "--output",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/stationary/baseline-plain.so",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/case61/baseline.so"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "sentinel": true,
+    "sentinelMode": 416
+  },
+  {
+    "source": "baseline",
+    "mode": "debug",
+    "args": [
+      "--debug",
+      "--set-rpath",
+      "/x",
+      "--output",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/stationary/baseline-debug.so",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/case61/baseline.so"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "sentinel": true,
+    "sentinelMode": 416
+  },
+  {
+    "source": "baseline",
+    "mode": "env",
+    "args": [
+      "--set-rpath",
+      "/x",
+      "--output",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/stationary/baseline-env.so",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/case61/baseline.so"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "sentinel": true,
+    "sentinelMode": 416
+  },
+  {
+    "source": "baseline",
+    "mode": "forced",
+    "args": [
+      "--force-rpath",
+      "--set-rpath",
+      "/x",
+      "--output",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/stationary/baseline-forced.so",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/case61/baseline.so"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "sentinel": true,
+    "sentinelMode": 416
+  },
+  {
+    "source": "baseline",
+    "mode": "compound",
+    "args": [
+      "--print-rpath",
+      "--set-rpath",
+      "/x",
+      "--output",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/stationary/baseline-compound.so",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/case61/baseline.so"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "sentinel": true,
+    "sentinelMode": 416
+  },
+  {
+    "source": "baseline",
+    "mode": "page4k",
+    "args": [
+      "--page-size",
+      "4096",
+      "--set-rpath",
+      "/x",
+      "--output",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/stationary/baseline-page4k.so",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/case61/baseline.so"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "sentinel": true,
+    "sentinelMode": 416
+  },
+  {
+    "source": "baseline",
+    "mode": "page64k",
+    "args": [
+      "--page-size",
+      "65536",
+      "--set-rpath",
+      "/x",
+      "--output",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/stationary/baseline-page64k.so",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/case61/baseline.so"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "sentinel": true,
+    "sentinelMode": 416
+  },
+  {
+    "source": "baseline",
+    "mode": "page128k",
+    "args": [
+      "--page-size",
+      "131072",
+      "--set-rpath",
+      "/x",
+      "--output",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/stationary/baseline-page128k.so",
+      "/tmp/patchelf-opaque-reserved-stage-1/resume/portable-stationary-native/case61/baseline.so"
+    ],
+    "exit": 1,
+    "stderr": "",
+    "sentinel": true,
+    "sentinelMode": 416
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "scope": "four source-only research compiles; no native/product build",
+  "kernel_exit": 0,
+  "source_cases": 3,
+  "inputs": [
+    {
+      "sha256": "e29a119890689f8bd1a18b80c52528849844987d852dd4b979e4dc9cd409672d"
+    },
+    {
+      "sha256": "7c690cf29b871c15d24fdf5ce67b4cdffff864e6b8d802a94c117d9ba98ea14d"
+    },
+    {
+      "sha256": "ef5dcf1d96f0daba1c33e18bfc2eca10f0957229bf569082223e7716461408a4"
+    }
+  ],
+  "actual_rows": 29,
+  "actual_custom_default_equal": true,
+  "helper_only_probe": {
+    "custom": 197232,
+    "default": 632,
+    "scope": "synthetic RELA row at actual moved ABI-note address; not loader control"
+  }
+}
