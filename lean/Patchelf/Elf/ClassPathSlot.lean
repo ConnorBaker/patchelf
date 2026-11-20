@@ -139,14 +139,18 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
   let roleEffect := fun (visible : ByteArray) => roles.map fun rows => replacedStrings rows oldTag needed visible
   if (v.i386Pages input).isNone then
     need (roles.all (· == refs)) "source dynamic meanings differ"
-  let mut writable := start > 0 && text.size ≤ old.size
+  let machine := f.field input f.header 0 .machine
+  let alternatives := !f.wide && !f.msb && machine == 3
+  let clearance := fun (previous valid : Bool) (reason : String) => do
+    need (alternatives || valid) reason
+    return previous && valid
+  let mut writable ← clearance true (start > 0 && text.size ≤ old.size) "path replacement requires allocation"
   let stop := start+old.size
   let lo := occurrenceStart strings start
   let hits := fun n => lo ≤ n && n ≤ stop
-  let machine := f.field input f.header 0 .machine
   let defs ← if v.sections.any (·.kind == 0x6ffffffd) then do
     let observed ← v.versionDefinitions input
-    writable := writable && !observed.names.any fun (off,_) => hits off
+    writable ← clearance writable (!observed.names.any fun (off,_) => hits off) "shared version-definition name"
     pure (some observed)
   else pure none
   for (code,value) in active do
@@ -160,7 +164,7 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
     if j != i then
       let code := row j .tag
       if code == 1 || code == 14 || code == 15 || code == 29 then
-        writable := writable && !hits (row j .value)
+        writable ← clearance writable (!hits (row j .value)) "shared dynamic string"
       else
         need (knownPathConsumerFor machine (DynTag.decodeU64 code.toUInt64) ||
           (verdefTag code && defs.isSome && j < active.size)) "unknown dynamic consumer"
@@ -172,12 +176,12 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
       let schema := f.symbol
       need (s.file.len % schema.size == 0) "partial symbol table"
       for k in [:s.file.len/schema.size] do
-        writable := writable && !hits (f.field input schema (s.file.pos+k*schema.size) .name)
+        writable ← clearance writable (!hits (f.field input schema (s.file.pos+k*schema.size) .name)) "shared symbol name"
   let window : Span := ⟨pool.file.pos+start,old.size+1⟩
-  writable := writable && !window.overlaps v.ehdr && !window.overlaps v.sht &&
-    !window.overlaps v.pht && v.exclusive window (some pool)
+  writable ← clearance writable (!window.overlaps v.ehdr && !window.overlaps v.sht &&
+    !window.overlaps v.pht && v.exclusive window (some pool)) "path overlaps retained data"
   let ordinary := if writable then rewritePathRange input window.pos (window.pos+old.size) text else input
-  let (out,pos) ← if !f.wide && !f.msb && machine == 3 then do
+  let (out,pos) ← if alternatives then do
     -- The write support is the old path window. Compare the planned bytes
     -- only where an elected source addend actually reads that window.
     let (_,kept) ← observeRelocationSites input fun _ _ _ sites => sites.all fun site =>
