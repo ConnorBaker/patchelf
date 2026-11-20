@@ -7,6 +7,7 @@ public import Patchelf.Elf.ResolutionCacheIO
 public import Patchelf.CLI.PathRows
 public import Patchelf.Elf.ClassDynamicFlags
 public import Patchelf.Elf.ClassInterpRepair
+public import Patchelf.Elf.MipsRuntime
 public import Patchelf.Elf.ClassPathSlot
 public import Patchelf.Elf.NeededSpelling
 public import Patchelf.Elf.ClassSoname
@@ -292,6 +293,7 @@ def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
         if let .ok groups := ClassView.roleNotes out then
           if ((ClassView.NoteFrame.byUse groups).check placed).isOk then return placed
     return out
+  IO.ofExcept (ClassView.retainMipsRoles input published)
   publishFlagFile a opts path input published roleGoal
   if input != out && (a.pathValue "--set-rpath").isSome then
     if let some idx := keptUnnamedSymbol? input out then
