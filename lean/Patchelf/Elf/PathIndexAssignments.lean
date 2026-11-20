@@ -59,11 +59,11 @@ def linkedIndex (linked : Span) (initial : Nat) (picked : List (PathIndex × Nat
 /-- Original source strings, permitted changed spans and finite proposed bytes;
     no target reader, future writer result or writer WP occurs here. -/
 def Resources (f : Format) (src text : ByteArray) (sites : Array PathIndex)
-    (allowed : PathIndex → Bool) (picked : List (PathIndex × Nat)) : Prop :=
+    (allowed : PathIndex → Bool) (picked : List (PathIndex × Nat)) (fixed : StoredNeeded.Words := []) (frame : List Span := []) : Prop :=
   (picked.map Prod.fst = sites.toList ∧
     ∀ site i, (site,i) ∈ picked → Candidate sites text site i ∧
       (site.old ≠ i → allowed site = true)) ∧
-  StoredNeeded.Licensed src (words f picked) []
+  StoredNeeded.Licensed src (words f picked ++ fixed) frame
 theorem prepare_of_resources
     (h : ∀ site i, (site,i) ∈ picked → Candidate sites text site i ∧
       (site.old ≠ i → allowed site = true)) :
@@ -81,24 +81,33 @@ theorem prepare_of_resources
 
 end PathIndex
 def assignPathIndices (f : Format) (src text : ByteArray) (sites : Array PathIndex)
-    (linked : Span) (initial : Nat) (allowed : PathIndex → Bool) :
+    (linked : Span) (initial : Nat) (allowed : PathIndex → Bool) (fixed : StoredNeeded.Words := []) (frame : List Span := []) :
     Except String (Option (ByteArray × Nat)) := do
   let some picked ← PathIndex.prepare sites text allowed sites.toList | return none
-  let ws := PathIndex.words f picked
-  need (decide (StoredNeeded.Licensed src ws [])) "incompatible shared path-index bytes"
+  let ws := PathIndex.words f picked ++ fixed
+  need (decide (StoredNeeded.Licensed src ws frame)) "incompatible shared path-index bytes"
   return some (StoredNeeded.emit src ws,PathIndex.linkedIndex linked initial picked)
 theorem assignPathIndices_useful
-    (h : PathIndex.Resources f src text sites allowed picked) :
-    assignPathIndices f src text sites linked initial allowed = .ok (some
-      (StoredNeeded.emit src (PathIndex.words f picked),PathIndex.linkedIndex linked initial picked)) := by
+    (h : PathIndex.Resources f src text sites allowed picked fixed frame) :
+    assignPathIndices f src text sites linked initial allowed fixed frame = .ok (some
+      (StoredNeeded.emit src (PathIndex.words f picked ++ fixed),PathIndex.linkedIndex linked initial picked)) := by
   have hp := PathIndex.prepare_of_resources h.1.2
   rw [h.1.1] at hp
   simp [assignPathIndices,hp,h.2,need,Bind.bind,Except.bind,Pure.pure,Except.pure]
-theorem assignPathIndices_word (h : PathIndex.Resources f src text sites allowed picked)
+theorem assignPathIndices_word (h : PathIndex.Resources f src text sites allowed picked fixed frame)
     (member : (site,i) ∈ picked) :
-    site.field.bytes (StoredNeeded.emit src (PathIndex.words f picked)) =
+    site.field.bytes (StoredNeeded.emit src (PathIndex.words f picked ++ fixed)) =
       StoredNeeded.encode f site.field.len i := by
   apply StoredNeeded.emit_word h.2
+  apply List.mem_append_left
   simp only [PathIndex.words,List.mem_reverse,List.mem_map]
   exact ⟨(site,i),member,rfl⟩
+theorem assignPathIndices_fixed (h : PathIndex.Resources f src text sites allowed picked fixed frame)
+    (member : (span,bytes) ∈ fixed) :
+    span.bytes (StoredNeeded.emit src (PathIndex.words f picked ++ fixed)) = bytes :=
+  StoredNeeded.emit_word h.2 (List.mem_append_right _ member)
+theorem assignPathIndices_frame (h : PathIndex.Resources f src text sites allowed picked fixed frame)
+    (member : span ∈ frame) :
+    span.bytes (StoredNeeded.emit src (PathIndex.words f picked ++ fixed)) = span.bytes src :=
+  StoredNeeded.emit_read h.2 member
 end Patchelf.Elf.ClassView

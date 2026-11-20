@@ -78,27 +78,36 @@ def stringRow (rows : Array (Nat × Nat)) (pool : StringTable) (needed : Option 
   | some name => uniqueIndex rows (fun (k,ix) => k == 1 && pool.lookup ix == some name) "matching dependency"
 
 def storedPathIndices (v : View) (src text : ByteArray) (tag : Nat) (dyn : Section)
-    (linked : PathIndex) (layers : List LoadPages) (origins : List Nat) (needed : Option ByteArray := none) :
-    Except String (Option (ByteArray × Nat)) := do
+    (linked : PathIndex) (layers : List LoadPages) (origins : List Nat)
+    (needed : Option ByteArray := none) (linkedTag : Option Span := none) (frame : List Span := []) : Except String (Option (ByteArray × Nat)) := do
   let f := v.format
   let mut sites := #[linked]
+  let mut tags := linkedTag.toList.map fun s => (s,f.read src s.pos s.len)
   for origin in origins do
     let (base,rows) ← v.mappedDynamic src layers origin
     let (_,pool) ← v.mappedPool src layers rows
     let i ← stringRow rows ⟨pool⟩ needed
     let some (k,old) := rows[i]? | throw "missing runtime path row"
-    need (k == tag) "runtime path mode differs"
-    let cell := f.dynamic.locate .value (base+i*f.dynamic.size)
+    let row := base+i*f.dynamic.size
+    if linkedTag.isSome then
+      let t := f.dynamic.locate .tag row
+      tags := (← v.runtimeOrigin (some layers) src t.pos t.len,k)::tags
+    else need (k == tag) "runtime path mode differs"
+    let cell := f.dynamic.locate .value row
     let field ← v.runtimeOrigin (some layers) src cell.pos cell.len
     sites := sites.push ⟨field,⟨pool⟩,old⟩
-  let allowed := fun (site : PathIndex) => Id.run do
-    let s := site.field
+  let allowed := fun (s : Span) => Id.run do
+    let nominal := s == linked.field || linkedTag == some s
     return !s.overlaps v.ehdr && !s.overlaps v.pht && !s.overlaps v.sht &&
       origins.all (fun p => !s.overlaps ⟨p,v.pht.len⟩) &&
-      v.sections.all (fun sec => (s == linked.field && sec == dyn) || sec.kind == 8 || !s.overlaps sec.file) &&
+      v.sections.all (fun sec => (nominal && sec == dyn) || sec.kind == 8 || !s.overlaps sec.file) &&
       v.segments.all (fun p => p.kind == 1 || p.kind == 0x6474e552 || !s.overlaps p.file ||
-        (s == linked.field && p.kind == 2 && p.file.pos == dyn.file.pos && s.pos+s.len ≤ p.file.pos+p.file.len))
-  let some (out,linkedIndex) ← assignPathIndices f src text sites linked.field linked.old allowed | return none
+        (nominal && p.kind == 2 && p.file.pos == dyn.file.pos && s.pos+s.len ≤ p.file.pos+p.file.len))
+  for (field,oldTag) in tags do
+    if oldTag != tag then need (allowed field) "path mode overlaps retained data"
+  let fixed := tags.map fun (s,_) => (s,StoredNeeded.encode f s.len tag)
+  let some (out,linkedIndex) ← assignPathIndices f src text sites linked.field linked.old
+    (fun site => allowed site.field) fixed frame | return none
   retainRuntimeRelocations src out
   return some (out,linkedIndex)
 
@@ -130,13 +139,16 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
     if needed.isSome then
       if (agreeI386Strings input).isOk then return input
     else if (checkSetStringRoles input input text tag []).isOk then return input
-  need (oldTag == tag) "path-tag conversion requires the dynamic table writer"
+  need (oldTag == tag || (v.i386Pages input).isSome) "path-tag conversion requires the dynamic table writer"
   need (!(v.section input ".note.nixos.ldcache").isOk) "cache invalidation required"
   need (dyn.link == ds && ds != v.names && (← v.backing input pool.addr pool.file.len) == pool.file)
     "string pool ownership differs"
   let refs ← v.dynamicStrings input
   let roles ← v.stringRoles input
-  let roleEffect := fun (visible : ByteArray) => roles.map fun rows => replacedStrings rows oldTag needed visible
+  let roleEffect := fun (visible : ByteArray) => roles.map fun rows =>
+    match needed with
+    | some name => replacedStrings rows 1 (some name) visible
+    | none => rows.map fun (k,val) => if pathTag k then (tag,visible) else (k,val)
   if (v.i386Pages input).isNone then
     need (roles.all (· == refs)) "source dynamic meanings differ"
   let machine := f.field input f.header 0 .machine
@@ -184,11 +196,13 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
   let (out,pos) ← if alternatives then do
     -- The write support is the old path window. Compare the planned bytes
     -- only where an elected source addend actually reads that window.
-    let (_,kept) ← observeRelocationSites input fun _ _ _ sites => sites.all fun site =>
-      site.read input == site.read ordinary
+    let (_,tables) ← observeRelocationSites input fun _ _ _ sites => sites
+    let sites := tables.flatten
+    let kept := sites.all fun site => site.read input == site.read ordinary
+    let frame := (sites.flatten.filterMap id).toList.map fun off => (⟨off,1⟩ : Span)
     let layers := (v.i386Pages input).getD []
     let origins ← if layers.isEmpty then pure [] else v.i386ProgramOrigins input layers
-    let ordinaryOk ← if writable && kept.all id then do
+    let ordinaryOk ← if oldTag == tag && writable && kept then do
       let visible ← requestedCString ordinary window.pos text
       pure ((v.stringRoles ordinary).toOption == some (roleEffect visible))
     else pure false
@@ -198,10 +212,12 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
       -- the selected DYNAMIC index and leaving the live old bytes intact.
       let base := dyn.file.pos+i*physical.size
       let word := physical.locate .value base
-      let some (out,off) ← storedPathIndices v input text tag dyn ⟨word,⟨strings⟩,start⟩ layers origins needed | do
+      let tagField := if layers.isEmpty || needed.isSome then none else some (physical.locate .tag base)
+      let some (out,off) ← storedPathIndices v input text tag dyn ⟨word,⟨strings⟩,start⟩ layers origins needed tagField frame | do
+        need (oldTag == tag) "mode conversion needs a stored spelling"
         need writable "no compatible stored index and path bytes are shared or too short"
         if ordinaryOk then pure (ordinary,window.pos)
-        else if kept.all id && !origins.isEmpty then
+        else if kept && !origins.isEmpty then
           let alt ← mirrorPath v input ordinary text strings active window start layers origins
           pure (alt,window.pos)
         else
