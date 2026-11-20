@@ -26,3 +26,5 @@ The matched controls invoke the actual checker and setter with relative filename
 python3 public-cases.py --lake "$LAKE" --mathlib "$MATHLIB" --imports "$IMPORTS" \
   --source PackageVersionMain.lean --out "$SCRATCH"
 ```
+
+The public effect retains the pair even when the input views already disagree. In the additional split-pool source, version index 7 names GLIBC_2.34 in the runtime pool and GLIBC_2.35 in the linked pool. The source qualifies for fresh placement, and independent reads of the output return the same two names. String/hash consistency, agreement of the two views, and satisfaction by installed providers are distinct source properties. [Executable distinction](divergent.py) · [Matched ordinary caller outcomes](public-controls.json)
