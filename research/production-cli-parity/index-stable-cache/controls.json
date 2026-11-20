@@ -1,0 +1,74 @@
+[
+  {
+    "name": "dedicated",
+    "expected": true,
+    "accepted": true,
+    "source_sha256": "f123a3df69d8eed3badce12fd13ac16be699a720dd93a0eaa93360f05f1a9201",
+    "output_sha256": "515555a6534bcf4c2cdabf617a577eaace36672f0d598e146a063adf446dbea4",
+    "stdout": "qualified, cache absent, other NOTE meanings/counts retained, 11122225\u219211122225\n",
+    "stderr": ""
+  },
+  {
+    "name": "edge-info-erased",
+    "expected": false,
+    "accepted": false,
+    "source_sha256": "4f225071c9f4dc078b6ca749702e506ad6e38d586c3df5e6e0d0a160a0081a2f",
+    "output_sha256": null,
+    "stdout": "",
+    "stderr": "uncaught exception: source qualification refused\n"
+  },
+  {
+    "name": "edge-link-erased",
+    "expected": false,
+    "accepted": false,
+    "source_sha256": "89f0278c8c0b0b926951a9709819c17cbde26c9c6c7ccc0286de94dac77e9f67",
+    "output_sha256": null,
+    "stdout": "",
+    "stderr": "uncaught exception: source qualification refused\n"
+  },
+  {
+    "name": "edge-info-survivor",
+    "expected": true,
+    "accepted": true,
+    "source_sha256": "f123a3df69d8eed3badce12fd13ac16be699a720dd93a0eaa93360f05f1a9201",
+    "output_sha256": "515555a6534bcf4c2cdabf617a577eaace36672f0d598e146a063adf446dbea4",
+    "stdout": "qualified, cache absent, other NOTE meanings/counts retained, 11122225\u219211122225\n",
+    "stderr": ""
+  },
+  {
+    "name": "equal-header-overlap",
+    "expected": true,
+    "accepted": true,
+    "source_sha256": "f6227a379e4e13680c939d25dd14cbc58ab0a859e0be83abee1b5d53afb41b2c",
+    "output_sha256": "da68ad8d56787b146e87f680f218c29605d2e56d69fe7def1b169fe61ed88723",
+    "stdout": "qualified, cache absent, other NOTE meanings/counts retained, 11122225\u219211122225\n",
+    "stderr": ""
+  },
+  {
+    "name": "changed-header-overlap",
+    "expected": false,
+    "accepted": false,
+    "source_sha256": "e57e09a70cae0f3fd5a1a87614fcc42854bc0cb03714c694870ce0d5600af72d",
+    "output_sha256": null,
+    "stdout": "",
+    "stderr": "uncaught exception: source qualification refused\n"
+  },
+  {
+    "name": "symbol-edge-erased",
+    "expected": false,
+    "accepted": false,
+    "source_sha256": "f1a9d438d3a7173c2c6df65aa43c0723f2b1185de5112f217b1c9602a64829f7",
+    "output_sha256": null,
+    "stdout": "",
+    "stderr": "uncaught exception: source qualification refused\n"
+  },
+  {
+    "name": "shared-note",
+    "expected": false,
+    "accepted": false,
+    "source_sha256": "d5370de5c61f47b5ab15891c917df840f0a3b6ebec0b6a8abf7f9c062ec990f4",
+    "output_sha256": null,
+    "stdout": "",
+    "stderr": "uncaught exception: source qualification refused\n"
+  }
+]
