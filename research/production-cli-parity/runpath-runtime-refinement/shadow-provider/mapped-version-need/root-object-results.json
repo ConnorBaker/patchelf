@@ -1,0 +1,82 @@
+{
+  "same-object": {
+    "source": "a26fbe0dcb7e613b60b81f6bd538acd78a5fc5ff9d9d7596b6be94c1eab3cf29",
+    "guest": 8,
+    "edits": [
+      {
+        "binary": "ab5db736f50532d9d31b8a82b9f1a62a839f3283a033dc1911b39ff87f50aa2d",
+        "status": 1,
+        "guest": null,
+        "error": "patchelf: no stable stored mapping for version metadata",
+        "emitted": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      {
+        "binary": "fa7a9e25cc9204d6859fd378ec6414e7b3f777f12db2361b4f41c08a7964fb0b",
+        "status": 0,
+        "guest": 8,
+        "error": "",
+        "emitted": "5e71bc488f932b71fe1e0b20c7e63d024c9dbe4a097bae5440e94aec49027e38"
+      }
+    ]
+  },
+  "same-provider": {
+    "source": "1ea67335bc7b421a2749492ade53ecb3dd37fe31adc232e23fa8fc771986f480",
+    "guest": 35,
+    "edits": [
+      {
+        "binary": "ab5db736f50532d9d31b8a82b9f1a62a839f3283a033dc1911b39ff87f50aa2d",
+        "status": 1,
+        "guest": null,
+        "error": "patchelf: no stable stored mapping for version metadata",
+        "emitted": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      {
+        "binary": "fa7a9e25cc9204d6859fd378ec6414e7b3f777f12db2361b4f41c08a7964fb0b",
+        "status": 0,
+        "guest": 88,
+        "error": "",
+        "emitted": "6b13656eea834d6e04ee5fb93345d5adc2efbfd2cfde1be48ae19ade686ed172"
+      }
+    ]
+  },
+  "shadow-object": {
+    "source": "c9edc2b14a3cfaed1b68b0dc2e15f53bd4662d11d3e5ed40cf80fea19353c607",
+    "guest": 8,
+    "edits": [
+      {
+        "binary": "ab5db736f50532d9d31b8a82b9f1a62a839f3283a033dc1911b39ff87f50aa2d",
+        "status": 0,
+        "guest": 42,
+        "error": "",
+        "emitted": "8b0b92b32c25c7da1501514d2ebcfb81a011e5217c04ad124d072d30f57c8461"
+      },
+      {
+        "binary": "fa7a9e25cc9204d6859fd378ec6414e7b3f777f12db2361b4f41c08a7964fb0b",
+        "status": 0,
+        "guest": 42,
+        "error": "",
+        "emitted": "8b0b92b32c25c7da1501514d2ebcfb81a011e5217c04ad124d072d30f57c8461"
+      }
+    ]
+  },
+  "shadow-provider": {
+    "source": "caf7e2ee512b77091c5deca6ad233127a918f4eab34d6afacde05bcd4423f0b9",
+    "guest": 35,
+    "edits": [
+      {
+        "binary": "ab5db736f50532d9d31b8a82b9f1a62a839f3283a033dc1911b39ff87f50aa2d",
+        "status": 0,
+        "guest": 88,
+        "error": "",
+        "emitted": "9c02dbf4144923c781837dc3e897a80f6ffc517bd7a0d959da7308fb3d0b80cc"
+      },
+      {
+        "binary": "fa7a9e25cc9204d6859fd378ec6414e7b3f777f12db2361b4f41c08a7964fb0b",
+        "status": 0,
+        "guest": 88,
+        "error": "",
+        "emitted": "9c02dbf4144923c781837dc3e897a80f6ffc517bd7a0d959da7308fb3d0b80cc"
+      }
+    ]
+  }
+}

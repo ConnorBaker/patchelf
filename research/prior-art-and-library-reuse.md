@@ -2,6 +2,8 @@
 
 The [reproduction archive](dynamic-path-window/insertion/reproduction.tar.gz) contains the selected Lean sources and fixtures, including Rows and ScalarDescription. The numbered research assessments linked below are also available in the research worktree.
 
+The [shared role-input trial](production-cli-parity/runpath-runtime-refinement/shadow-provider/mapped-version-need/shared-role-input/README.md) uses core List.mapM and Option.map to interpret two loader roles from their elected DYNAMIC and string-pool inputs. It saved 18 production lines in that comparison. Its behavior on malformed inputs and its source revision delimit the result. The [bitwise comparison](lean-api-audits/production-sdk-436/README.md) uses core BitVec extensionality and contextual simplification on the actual flag update.
+
 ## Current release/branch and applied WP check — 2026-11-19
 
 The [portable historical content companion](lean-api-audits/release-content-ledger-20261119/README.md) retains project-authored per-release findings and exact capture identities without copying full third-party release bodies. Its lossless gzip and all 138 companion pins were checked; historical reviewer statements remain attributed rather than newly endorsed.
