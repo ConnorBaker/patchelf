@@ -126,6 +126,17 @@
     "archive": "18ca7272bfd5bf376926060e31acb52306dafe91",
     "ledger": "bbf22f3849fe6aee7ee09d2eb3a908136a72a770:recent-roots.json",
     "discoveredUTC": "2026-11-20 18:39 UTC",
-    "status": "Growth proof imports still needed this donor. Initial audit found 86 dangling bindings in its 6e proof prefix and eight edges in live tmpfs. Recovering exact selected facets and auditing imports before accepting a new proof."
+    "status": "All 94 links resolve to 86 exact-digest restored files. Root independently read and hashed the complete source and facet roster, checked every recorded direct project and SDK edge and ran leanchecker FileCommand successfully.",
+    "cause": "A later deletion selection treated a retired protection inventory as the empty set. The older retained-root list explicitly contained the parent.",
+    "rootVerification": {
+      "sources": 232,
+      "facets": 565,
+      "directProjectEdges": 497,
+      "sdkEdges": 257,
+      "distinctSDKFiles": 16,
+      "strictKernel": "FileCommand",
+      "correctiveArchive": "40e173746030c916983da80af2d3bacccc7d6b81:borrowed-proof-donor"
+    },
+    "lease": "Restored facets remain leased to the growing proof; see borrowed-proof-donor/LEASE.md in the corrective archive."
   }
 }
