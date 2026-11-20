@@ -35,8 +35,9 @@ def loadPages (page : Nat) (p : Slot → Nat) : LoadPages :=
   let dataEnd := va+p .fileSize
   let memEnd := va+p .memorySize
   let start := down va
+  let zeroStart := if p .fileSize == 0 then start else dataEnd
   ⟨⟨start,up dataEnd-start⟩,down (p .offset),
-    ⟨dataEnd,if memEnd > dataEnd then up memEnd-dataEnd else 0⟩,
+    ⟨zeroStart,if memEnd > dataEnd then up memEnd-zeroStart else 0⟩,
     p .flags &&& 4 != 0,p .fileSize != 0⟩
 
 /-- Evaluate an ordered page mapping on an interval. A full file-backed map
