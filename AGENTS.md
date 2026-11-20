@@ -4,7 +4,9 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 10:52 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 10:58 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+
+Test counted operands at the selected string-table slot, including bytes after the first NUL. Reopen runtime paths independently at their own bounds. Run the command on original sources with distinct mapped and linked path occurrences. Previously edited path-removed copies can collapse these source cases. The named comparison 3f7656bc has the exact ba409658 tree. The complete upstream and local suites recover all five d8 failures. [Native suite, debug companion and live NOBITS controls](research/production-cli-parity/printed-runpath-ba409658/README.md).
 
 Re-run cleanup when the pool moves and when an actual exported function reads the old hash bytes directly. Passing all symbol-name observations alone permits both a retained obsolete dependency and a changed application read. [Moved pool](research/production-cli-parity/runtime-path-stop/nix-path-cleanup/growing/README.md) · [Direct read](research/production-cli-parity/runtime-path-stop/nix-path-cleanup/code-read/README.md).
 
