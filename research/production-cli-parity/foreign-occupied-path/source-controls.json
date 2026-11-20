@@ -1,0 +1,68 @@
+[
+  {
+    "case": "original byte fixture",
+    "source": "045951fd5e87fd81087bad1cd6b4f956e8784273eb07f4b0136555966992f138",
+    "status": 0,
+    "stderr": "",
+    "output": "9b097198d585f1dd050a5aabed60a68cefe41b92d5f5fa2682246388ee6c7938",
+    "old_terminator_byte": 0
+  },
+  {
+    "case": "static symbol final-NUL name",
+    "source": "00ee3995a8f066aa369e8f2ea6d4d9ee03a260f44462b1cb551457ac760701ac",
+    "status": 0,
+    "stderr": "",
+    "output": "91956d6013a548dc2c7a9da12751c3e094d1fa23cf27567f20d25578035f65f1",
+    "old_terminator_byte": 0
+  },
+  {
+    "case": "needed final-NUL name",
+    "source": "c5df816ef1c1a243ba037f5d1d0d5b9d2ecc4c7fe399dd833aef0d19e3638fdd",
+    "status": 0,
+    "stderr": "",
+    "output": "ae271e2d5973858212e5a2b373a26d537ef3fb93cef845eb690c8851aa3e5825",
+    "old_terminator_byte": 0
+  },
+  {
+    "case": "symbol value at old terminator",
+    "source": "0dcdaea3bf8ff042e5929c1ab73e414254d9c68ee9eb0c1797d5d4226a97fc38",
+    "status": 1,
+    "stderr": "patchelf: unhandled symbolic reference to moved storage"
+  },
+  {
+    "case": "GNU aux name at old terminator",
+    "source": "b770fd53268b4123cd836c029a865f60fd41bb25d4c6931339d6503a4565f3e7",
+    "status": 1,
+    "stderr": "patchelf: uninterpreted source dynamic role in path growth"
+  },
+  {
+    "case": "relative relocation addend at old terminator",
+    "source": "3fa37809cbe704a94217068fd8385ae01a6cd6fe48b8c9818c244a0d666b557b",
+    "status": 1,
+    "stderr": "patchelf: uninterpreted source dynamic role in path growth"
+  },
+  {
+    "case": "incompatible SHT size alias",
+    "source": "e1854d99876836f7ac7b962455a26e1be0bfdef867c62d504455cac210bff586",
+    "status": 1,
+    "stderr": "patchelf: overlapping ELF metadata"
+  },
+  {
+    "case": "incompatible dynamic size alias",
+    "source": "b5b2b5ebb022e27d621d3a2754814cf17e12170a121f4b22e17a234b4eaa38f0",
+    "status": 1,
+    "stderr": "patchelf: overlapping sections"
+  },
+  {
+    "case": "split runtime DYNAMIC",
+    "source": "fa614be961f9efa6a017d67153a8da48d37d3e1f47656ae508978b85ac06e02f",
+    "status": 1,
+    "stderr": "patchelf: runtime and section DYNAMIC differ"
+  },
+  {
+    "case": "wrong runtime pool extent",
+    "source": "58c61bedd5186185308d09d6b85653029c55cbbe18b6403da1649be4d3a5dc46",
+    "status": 1,
+    "stderr": "patchelf: dynamic string extent disagrees with section"
+  }
+]
