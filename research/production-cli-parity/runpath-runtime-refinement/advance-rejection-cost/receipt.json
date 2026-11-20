@@ -1,0 +1,33 @@
+{
+  "machine": "aarch64",
+  "gnu_ld": "GNU ld (GNU Binutils for Ubuntu) 2.42",
+  "input_sha256": "b3f813bbbfeda71060d9131b5d092949494befa2ddc7d30f62b5199401ed0b06",
+  "input_bytes": 132344,
+  "source_native_return": 42,
+  "sources": {
+    "legacy": "a6cbf93175dd5fba83d67a4461c5c9747daf2344c2c060bd77f8cf07fec2080e",
+    "selected": "e9b22a17273ec56b35c25a408274a62b3861640834cfd8996c8fa0d1f9d4a482"
+  },
+  "eligibility": "73 starts, 0 aligned, 0 plans",
+  "refused": "no compatible in-backing DYNAMIC advance",
+  "samples_ns": {
+    "factored": [
+      8371128,
+      13337392,
+      13665668,
+      31580885,
+      15054328
+    ],
+    "prior": [
+      689274968,
+      1188056321,
+      835773644,
+      522451914,
+      1333201274
+    ]
+  },
+  "median_ns": {
+    "factored": 13665668,
+    "prior": 835773644
+  }
+}
