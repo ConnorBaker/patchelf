@@ -1,0 +1,10 @@
+Std.Do.Except.instWPMonad
+Std.Do.EStateM.instWPMonad
+Std.Iter.find?_toList.{w} {α β : Type w} [Std.Iterator α Id β] [Std.IteratorLoop α Id Id] [Std.Iterators.Finite α Id]
+  [Std.LawfulIteratorLoop α Id Id] {it : Std.Iter β} {f : β → Bool} : List.find? f it.toList = it.find? f
+Std.Rco.toList_iter.{u_1} {α : Type u_1} [LT α] [DecidableLT α] [Std.PRange.UpwardEnumerable α]
+  [Std.PRange.LawfulUpwardEnumerableLT α] [Std.Rxo.IsAlwaysFinite α] [Std.PRange.LawfulUpwardEnumerable α]
+  {r : Std.Rco α} : r.iter.toList = r.toList
+List.range_eq_toList_rco {n : Nat} : List.range n = (0...n).toList
+'Patchelf.Elf.StoredNeeded.Site.choose_eq_chooseImpl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.NeededPublic.foreign_public' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -14,7 +14,7 @@ repo,prod,lean,work = (getattr(args,key).resolve() for key in ("repo","product",
 this = Path(__file__).resolve().parent
 base = "2394406b67bda2553ca4ba28c6ac8e6e78e08282"
 commit = args.revision
-assert commit in {"94d144362dd163668e358f4791457dc56f87eb81","62f0da282372962b18095adc438382505736a81f"}
+assert commit in {"94d144362dd163668e358f4791457dc56f87eb81","62f0da282372962b18095adc438382505736a81f","edf21a184ed8a642fd61429deb932266e04d1b83"}
 old = "research/production-cli-parity/after-runpath-frontier/production-needed-public/"
 def git(path,*args):
     return subprocess.check_output(["git","-C",path,*args])

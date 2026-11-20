@@ -1,0 +1,6 @@
+import ForeignCommand
+import Std.Do
+#synth LawfulMonad IO
+-- failed to synthesize LawfulMonad IO
+#synth Std.Do.WPMonad IO _
+-- failed to synthesize Std.Do.WPMonad IO ?m.1

@@ -1,0 +1,119 @@
+{
+  "candidate": "2e9fcef8fa88ff19ebe1cb14837c9167205886af4df7c35ab2d5e977e00a1d8c",
+  "previous": "e5a778b8cbc1ca3fd96b975bb760114a2ac3632c83e0d38135f5b66c96964972",
+  "cases": {
+    "canonical": {
+      "source": "ce320039198ac89175fb7ad7786c74f8797e24716fa2bd5ebd2dd3c89ebddfd7",
+      "previous": {
+        "exit": 1,
+        "stderr": "patchelf: cached foreign replacement requires cache policy",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "candidate": {
+        "exit": 1,
+        "stderr": "patchelf: cached foreign replacement requires cache policy",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "witness_exit": 1,
+      "witness_diagnostic": "cached foreign replacement requires cache policy"
+    },
+    "hidden": {
+      "source": "c283f3e8b53467e2f1e9aa728ff3989c7ce3d813140a67f31677472ae6f90a15",
+      "previous": {
+        "exit": 1,
+        "stderr": "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "candidate": {
+        "exit": 1,
+        "stderr": "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "witness_exit": 1,
+      "witness_diagnostic": "foreign dependency edit requires absence of a mapped NixOS resolution note"
+    },
+    "same-affine": {
+      "source": "0ddd366826445fb9777f9f0b2f907bd8829f5e11d9680d4e0ff87d69f84ccabd",
+      "previous": {
+        "exit": 0,
+        "stderr": "",
+        "output": "b1bd23e5c158b7b28a1c38688ff27b359c7019506031b2b87ceac42e4c23614f"
+      },
+      "candidate": {
+        "exit": 0,
+        "stderr": "",
+        "output": "b1bd23e5c158b7b28a1c38688ff27b359c7019506031b2b87ceac42e4c23614f"
+      },
+      "witness_exit": 0,
+      "musl_guest": {
+        "exit": 0,
+        "selected_provider": "test.so",
+        "mode": "list"
+      }
+    },
+    "different-origin": {
+      "source": "b5b0758bd6508c57739148989137e910fc75a50560af2574e4023af4cc778933",
+      "previous": {
+        "exit": 0,
+        "stderr": "",
+        "output": "24c46669693ea01d91e4c969f301671298dff7e541406e55d5f88ea31b82e5dd"
+      },
+      "candidate": {
+        "exit": 1,
+        "stderr": "patchelf: foreign dependency edit requires absence of a mapped NixOS resolution note",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "witness_exit": 1,
+      "witness_diagnostic": "foreign dependency edit requires absence of a mapped NixOS resolution note"
+    },
+    "worlds-disagree": {
+      "source": "02430b6f3913c77dd1166bc3aeca0f76787c82c748bdd7eadfde6bceaa2bedd3",
+      "previous": {
+        "exit": 0,
+        "stderr": "",
+        "output": "e123704337575f6530f0db9b5fc7a0a9d2c81cae0a05ef5a1b3e5dd9e53b17cf"
+      },
+      "candidate": {
+        "exit": 1,
+        "stderr": "patchelf: mapped cache location depends on the loader page size",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "witness_exit": 1,
+      "witness_diagnostic": "mapped cache location depends on the loader page size"
+    },
+    "zero-length": {
+      "source": "e4cb5e7113dd4f1aab5653f63b582293f0fc3c23f7a3018c2062e26721d7c630",
+      "previous": {
+        "exit": 0,
+        "stderr": "",
+        "output": "9b86d9a7287fd48d86f8bc8ea876844541c1fd2fc4138b4fdd396793b58b1510"
+      },
+      "candidate": {
+        "exit": 0,
+        "stderr": "",
+        "output": "9b86d9a7287fd48d86f8bc8ea876844541c1fd2fc4138b4fdd396793b58b1510"
+      },
+      "witness_exit": 0,
+      "musl_guest": {
+        "exit": 0,
+        "selected_provider": "test.so",
+        "mode": "list"
+      }
+    },
+    "pure-bss-one-byte": {
+      "source": "37a48e568fd6b40a58d1289d35ed23e612b85a665082057b1230a7f64b644fc5",
+      "previous": {
+        "exit": 0,
+        "stderr": "",
+        "output": "2bf4bece2f161794fe14c8fcfbdb3476f3882d095b185d76b07feb8a74828bc9"
+      },
+      "candidate": {
+        "exit": 1,
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "witness_exit": 1,
+      "witness_diagnostic": "mapped NOTE lacks a complete file origin"
+    }
+  }
+}
