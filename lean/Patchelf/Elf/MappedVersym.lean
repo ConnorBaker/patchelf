@@ -101,24 +101,35 @@ def phaseExclusions (v : View) (bs : ByteArray) (layers : List LoadPages)
           if typ != 0 then areas := ⟨f.read t.records (j*stride) 4,4⟩ :: areas
   return areas
 
+def scan (layers : List LoadPages) (count : LoadPages → Nat) (test : LoadPages → Nat → Bool) : Option Nat :=
+  layers.findSome? fun layer =>
+    ((0...count layer).iter.find? (test layer)).map (fun i => layer.fileVA.pos+2*i)
+
+def slotCount (size : Nat) (layer : LoadPages) :=
+  (min size (layer.fileBase+layer.fileVA.len)-layer.fileBase+1)/2
+
+def selected (bs : ByteArray) (excluded : List Span) (alignment : Nat) (first : Option UInt8)
+    (accept : Nat → Nat → Option (List Span)) (layer : LoadPages) (i : Nat) : Bool :=
+  let addr := layer.fileVA.pos+2*i
+  let pos := layer.fileBase+2*i
+  addr%alignment == 0 && addr < 2^32 && bs[pos]? == first &&
+    (accept pos addr).any (fun reads => reads.all fun r =>
+      r.pos+r.len ≤ 2^32 && excluded.all fun x => !r.overlaps x)
+
+def pointerAllowed (v : View) (origins : List Nat) (ptr : Span) :=
+  v.exclusive ptr && !v.ehdr.overlaps ptr && !v.sht.overlaps ptr &&
+    !v.pht.overlaps ptr && origins.all (fun p => !(Span.mk p v.pht.len).overlaps ptr)
+
 /-- Elect a stable mapped address by interpreting the consumer at that address.
     The consumer returns the virtual spans on which its observation depends. -/
 def storedPointer (bs : ByteArray) (v : View) (layers : List LoadPages) (origins : List Nat)
     (ptr : Span) (alignment : Nat) (first : Option UInt8)
     (accept : Nat → Nat → Option (List Span)) : Except String ByteArray := do
-  need (v.exclusive ptr && !v.ehdr.overlaps ptr && !v.sht.overlaps ptr &&
-    !v.pht.overlaps ptr && origins.all (fun p => !(Span.mk p v.pht.len).overlaps ptr))
-    "mapped version pointer overlaps another file owner"
+  need (pointerAllowed v origins ptr) "mapped version pointer overlaps another file owner"
   let excluded ← phaseExclusions v bs layers origins
-  for layer in layers do
-    let limit := min bs.size (layer.fileBase+layer.fileVA.len)
-    for pos in [layer.fileBase:limit:2] do
-      let addr := layer.fileVA.pos+(pos-layer.fileBase)
-      if addr%alignment == 0 && addr < 2^32 && bs[pos]? == first then
-        if let some reads := accept pos addr then
-          if reads.all (fun r => r.pos+r.len ≤ 2^32 && excluded.all (fun x => !r.overlaps x)) then
-            return emit bs [(ptr,encode v.format 4 addr)]
-  throw "no stable stored mapping for version metadata"
+  let some addr := scan layers (slotCount bs.size) (selected bs excluded alignment first accept) |
+    throw "no stable stored mapping for version metadata"
+  return emit bs [(ptr,encode v.format 4 addr)]
 
 def separate (bs : ByteArray) (v : View) (layers : List LoadPages) (origins : List Nat)
     (ptr : Span) (indices : ByteArray) : Except String ByteArray :=
