@@ -1,6 +1,7 @@
 module
 public import Patchelf.CLI.PathSharing
 public import Patchelf.Elf.MappedPathSet
+public import Patchelf.Elf.PathlessMemory
 @[expose] public section
 namespace Patchelf.CLI.PathOccurrences
 open Patchelf.Elf ClassView
@@ -85,4 +86,27 @@ def choose (src : ByteArray) (source : Option PathNameSource) (raw : ByteArray) 
   if let some s := source then
     if multiple s then return ← ordinary >>= check src s raw force
   MappedPathSet.chooseSet src source (InterpSection.visible raw) force ordinary
+/-- A successful loader-specific observation can justify only an identity.
+Other inputs keep the stricter path/name acquisition and its errors. -/
+inductive Evidence where
+  | registered (roles : Option PathNameSource)
+  | memoryIdentity
+
+def evidence (src raw : ByteArray) (force : Bool) : Except String Evidence := do
+  let same := fun _ : Unit => (memorySamePath src raw force).isOk
+  match pathNameSource src with
+  | .error message =>
+    if message == "unterminated dynamic table" && same () then return .memoryIdentity
+    throw message
+  | .ok roles =>
+    let unread := fun (role : PathNameRole) => role.strings.any fun (tag,text) => pathTag tag && text.isNone
+    if roles.any (fun s => s.worlds.any fun (_,rs) => rs.any unread) && same () then return .memoryIdentity
+    return .registered roles
+
+def Evidence.choose (resource : Evidence) (src raw : ByteArray) (force : Bool)
+    (ordinary : Except String ByteArray) : Except String ByteArray :=
+  match resource with
+  | .memoryIdentity => .ok src
+  | .registered roles => PathOccurrences.choose src roles raw force ordinary
+
 end Patchelf.CLI.PathOccurrences

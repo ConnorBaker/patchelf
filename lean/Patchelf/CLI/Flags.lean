@@ -238,13 +238,14 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     let convert := if opts.forceRpath then runpath.isSome else rpath.isSome && runpath.isNone
     let original := (← get).bytes
     let someEdit := (a.pathValue "--add-rpath").isNone
-    let roles ← if someEdit then IO.ofExcept (ClassView.pathNameSource original) else pure none
-    if let some source := roles then
+    let basis ← if someEdit then IO.ofExcept (PathOccurrences.evidence original path opts.forceRpath)
+      else pure (.registered none)
+    if let .registered (some source) := basis then
       if ClassView.MappedPathSet.normalize source.meaning !=
           (← IO.ofExcept (PathOccurrences.goal original source path opts.forceRpath)) then
         flagDropResolutionCache
         let st ← get
-        let currentRoles ← if st.bytes == original then pure roles else IO.ofExcept (ClassView.pathNameSource st.bytes)
+        let currentRoles ← if st.bytes == original then pure (some source) else IO.ofExcept (ClassView.pathNameSource st.bytes)
         let ordinary := do
           match ← (flagPathResult opts st path).mapError CliError.message with
           | .bytes bytes => return bytes
@@ -252,7 +253,7 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
         let out ← IO.ofExcept (PathOccurrences.choose st.bytes currentRoles path opts.forceRpath ordinary)
         flagStep (.ok (.bytes out)) .path
       let _ ← IO.ofExcept (PathOccurrences.check original source path opts.forceRpath (← get).bytes)
-    else
+    else if let .registered none := basis then
       if oldPath != some path then flagDropResolutionCache
       if convert || (!path.isEmpty || oldPath.isSome) && oldPath != some path then
         flagReplacePathBytes opts path
@@ -347,7 +348,10 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     else IO.ofExcept (observed.check input out)
   if let some path := a.pathValue "--set-rpath" then
     if !a.has "--remove-rpath" && !a.has "--shrink-rpath" && (a.pathValue "--add-rpath").isNone then
-      if let some source ← IO.ofExcept (ClassView.pathNameSource input) then
+      let basis ← IO.ofExcept (PathOccurrences.evidence input path opts.forceRpath)
+      if let .memoryIdentity := basis then
+        unless input == out do throw <| IO.userError "extended path observation permits only unchanged bytes"
+      else if let .registered (some source) := basis then
         unless ClassView.MappedPathSet.hasRequestRole source (InterpSection.visible path) do
           throw <| IO.userError "no acquired DYNAMIC for requested path"
         let some target ← IO.ofExcept (ClassView.pathNameRoles out) | throw <| IO.userError "missing published path roles"
@@ -754,8 +758,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
             stageInterpreter (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections")
           if foreign || stageInterpreter.isSome then ordinary
           else
-            PathOccurrences.choose pathInput (← ClassView.pathNameSource pathInput)
-              requested opts.forceRpath ordinary
+            (← PathOccurrences.evidence pathInput requested opts.forceRpath).choose pathInput requested opts.forceRpath ordinary
         match result with
         | .ok out =>
           let accepted := foreign ||
