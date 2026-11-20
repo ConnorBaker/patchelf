@@ -1,6 +1,6 @@
 module
 
-public import Patchelf.Elf.StoredNeeded
+public import Patchelf.Elf.PathIndexAssignments
 public import Patchelf.Elf.Ops.ReplacePath
 
 @[expose] public section
@@ -72,13 +72,6 @@ def mirrorPath (v : View) (source ordinary text pool : ByteArray) (rows : Array 
   retainRuntimeRelocations source out
   return out
 
-/-- The same physical DYNAMIC word may feed several pools. Distinct words
-can independently choose different indices for the same requested spelling. -/
-structure PathIndex where
-  field : Span
-  pool : StringTable
-  old : Nat
-
 def stringRow (rows : Array (Nat × Nat)) (pool : StringTable) (needed : Option ByteArray) :=
   match needed with
   | none => uniqueIndex rows (fun (k,_) => k == 15 || k == 29) "active search path"
@@ -98,27 +91,14 @@ def storedPathIndices (v : View) (src text : ByteArray) (tag : Nat) (dyn : Secti
     let cell := f.dynamic.locate .value (base+i*f.dynamic.size)
     let field ← v.runtimeOrigin (some layers) src cell.pos cell.len
     sites := sites.push ⟨field,⟨pool⟩,old⟩
-  let mut words : StoredNeeded.Words := []
-  let mut linkedIndex := linked.old
-  for site in sites do
+  let allowed := fun (site : PathIndex) => Id.run do
     let s := site.field
-    let shared := sites.filter (·.field == s)
-    let fits := fun i => shared.all fun r => (StoredNeeded.Site.mk false s r.pool r.pool).matchesWindows i (text,text)
-    let idx ← if fits site.old then pure site.old else
-      match (0...(min site.pool.bytes.size (256^s.len))).iter.find? fits with
-      | some idx => pure idx
-      | none => return none
-    if s == linked.field then linkedIndex := idx
-    if site.old != idx then
-      need (!s.overlaps v.ehdr && !s.overlaps v.pht && !s.overlaps v.sht &&
-        origins.all (fun p => !s.overlaps ⟨p,v.pht.len⟩) &&
-        v.sections.all (fun sec => (s == linked.field && sec == dyn) || sec.kind == 8 || !s.overlaps sec.file) &&
-        v.segments.all (fun p => p.kind == 1 || p.kind == 0x6474e552 || !s.overlaps p.file ||
-          (s == linked.field && p.kind == 2 && p.file.pos == dyn.file.pos && s.pos+s.len ≤ p.file.pos+p.file.len)))
-        "path index overlaps retained data"
-    words := (s,StoredNeeded.encode f s.len idx)::words
-  need (decide (StoredNeeded.Licensed src words [])) "incompatible shared path-index bytes"
-  let out := StoredNeeded.emit src words
+    return !s.overlaps v.ehdr && !s.overlaps v.pht && !s.overlaps v.sht &&
+      origins.all (fun p => !s.overlaps ⟨p,v.pht.len⟩) &&
+      v.sections.all (fun sec => (s == linked.field && sec == dyn) || sec.kind == 8 || !s.overlaps sec.file) &&
+      v.segments.all (fun p => p.kind == 1 || p.kind == 0x6474e552 || !s.overlaps p.file ||
+        (s == linked.field && p.kind == 2 && p.file.pos == dyn.file.pos && s.pos+s.len ≤ p.file.pos+p.file.len))
+  let some (out,linkedIndex) ← assignPathIndices f src text sites linked.field linked.old allowed | return none
   retainRuntimeRelocations src out
   return some (out,linkedIndex)
 
