@@ -29,8 +29,8 @@ def build(name):
     info = index[name]
     for dep in info["direct"]:
         build(dep)
-    if info["category"] in ["new", "previous"]:
-        root = here if info["category"] == "new" else here.parent
+    if info["category"] in ["new", "previous", "validity", "indexed"]:
+        root = {"new": here, "previous": here.parent, "validity": here.parent/"source-validity"/"source", "indexed": here.parent/"indexed-objects"}[info["category"]]
         src = root / (name + ".lean")
         assert sha(src) == info["sourceSha"], name
         subprocess.run([args.lean.resolve(),"-DwarningAsError=true","-o",work/(name+".olean"),src.name],
@@ -40,12 +40,12 @@ def build(name):
         assert sha(obj) == info["facets"][".olean"], name
     seen.add(name)
 
-for name in ("CachedActions", "NoteEditFrame", "OwnedRanges", "TrailerTransport", "OrdinaryCache", "CacheObjectCheck", "CacheOS"):
+for name in ("CachedActions", "NoteEditFrame", "OwnedRanges", "TrailerTransport", "OrdinaryCache", "CacheObjectCheck", "CacheOS", "CacheLiteral", "PublishedCase"):
     build(name)
 if args.sources:
     assert len(args.sources) == 4, "supply original, raw request, known publication, stage destination"
     subprocess.run([args.lean.resolve(), "-DwarningAsError=true", "--run", "Reached.lean",
                     *(p.resolve() for p in args.sources)], cwd=here, env=env, check=True)
 
-    subprocess.run([args.lean.resolve(), "-DwarningAsError=true", "--run", "CachePackage.lean",
+    subprocess.run([args.lean.resolve(), "-DwarningAsError=true", "--run", "BoundLiteral.lean",
                     *(p.resolve() for p in args.sources[:3])], cwd=here, env=env, check=True)

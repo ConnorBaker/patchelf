@@ -8,7 +8,7 @@ section
 attribute [local irreducible] flagRunActions FileTrailer.split FileTrailer.restore MappedPathSet.cleanup parse
   pathNameSource validateBytes ProgramEditSource.ofInput commandSectionNames NoteFrame.check
 set_option linter.unusedSimpArgs false in
-theorem ordinary_cache (src text out : ByteArray) (dest : String) (files : Array String) (pe : ParsedElf)
+theorem ordinary_cache (debug : Bool) (src text out : ByteArray) (dest : String) (files : Array String) (pe : ParsedElf)
     (a : Actions (FileTrailer.split src pe.elf).body text pe dest files) (roles : PathNameSource)
     (opened : parse src = .ok pe) (names : commandSectionNames pe.elf = .ok ())
     (kind : (pe.elf.header.objType != 2 && pe.elf.header.objType != 3) = false)
@@ -19,12 +19,12 @@ theorem ordinary_cache (src text out : ByteArray) (dest : String) (files : Array
     (small : (FileTrailer.split src pe.elf).body.size ≤ src.size) (size : out.size = src.size)
     (notes : (NoteFrame.common (ResolutionCache.Projection.kept a.a.after)).check out = .ok ())
     (valid : validateBytes out = .ok ()) :
-    ordinaryPathOutput (args text dest files) (singleOptions dest false) src true = pure out := by
+    ordinaryPathOutput (args text dest files) (singleOptions dest debug) src true = pure out := by
   have clean := Research.Fitting.ordinary_cleanup src out roles skip
   have clobber : (args text dest files).has "--no-clobber-old-sections" = false := rfl
   have renames : (args text dest files).renames.isEmpty = true := rfl
   have paths : (args text dest files).pathValue "--set-rpath" = some text := rfl
-  have acted := a.result
+  have acted := a.result debug
   unfold initialPathState at acted
   have noGrow : ¬ out.size > (FileTrailer.split src pe.elf).body.size + (src.size-(FileTrailer.split src pe.elf).body.size) := by omega
   rw [ordinaryPathOutput]

@@ -13,12 +13,13 @@ theorem commonNotes (header : view dst = .ok v) (observed : v.noteMeanings dst =
   simp [NoteFrame.check,checkRetainedNotes,result,bind,Except.bind,pure,Except.pure]
 
 structure FullOutput (src text : ByteArray) (pe : ParsedElf) (dest : String) (files : Array String) where
+  parseOriginal : parse src = .ok pe
   a : Actions (FileTrailer.split src pe.elf).body text pe dest files
   b : Ready src pe.elf
   words : b.x.val = a.a.x.val
   noteWords : NoteEdit (emit src b.x.val) a.f.plan.words b.v
   shtFrame : Licensed (emit src b.x.val) a.f.plan.words [b.v.sht]
-  requested : ordinaryPathOutput (args text dest files) (singleOptions dest false) src true =
+  requested : ∀ debug, ordinaryPathOutput (args text dest files) (singleOptions dest debug) src true =
     pure (emit (emit src b.x.val) a.f.plan.words)
   parsed : parse (emit (emit src b.x.val) a.f.plan.words) = .ok a.f.validation.pe
   valid : validateBytes (emit (emit src b.x.val) a.f.plan.words) = .ok ()
@@ -53,8 +54,8 @@ def fullOutput (src text : ByteArray) (dest : String) (files : Array String) :
     have nr : (NoteFrame.common (kept a.a.after)).check out = .ok () := by rw [← eq,← h.2.1];exact note
     have rr : FileTrailer.restore src pe.elf parts (emit (emit parts.body a.a.x.val) a.f.plan.words) = .ok out := by
       rw [emit_join];exact restore
-    have ordinary := ordinary_cache src text out dest files pe a roles orig names h.2.2.1 source h.2.2.2.1 rr
+    have ordinary := fun debug => ordinary_cache debug src text out dest files pe a roles orig names h.2.2.1 source h.2.2.2.1 rr
       h.2.2.2.2.1 (by simp [out]) nr valid
-    return ⟨pe,a,b,h.1,q,h.2.2.2.2.2,eq ▸ ordinary,eq ▸ pass,eq ▸ valid⟩
+    return ⟨pe,orig,a,b,h.1,q,h.2.2.2.2.2,(fun debug => eq ▸ ordinary debug),eq ▸ pass,eq ▸ valid⟩
   none
 end Patchelf.Elf.ResolutionCache.Phases
