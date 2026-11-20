@@ -128,23 +128,26 @@ def chooseRemoval (src : ByteArray) (roles : Option ClassView.PathNameSource)
 inductive RemovalEvidence where
   | registered (roles : Option ClassView.PathNameSource)
   | pathlessMemory
+  | separateDebug
 
 def removalEvidence (src : ByteArray) : Except String RemovalEvidence :=
   match ClassView.pathNameSource src with
   | .ok roles => .ok (.registered roles)
   | .error why =>
     if why == "unterminated dynamic table" && (ClassView.pathlessMemory src).isOk then .ok .pathlessMemory
+    else if (ClassView.separateDebugPath src).isOk then .ok .separateDebug
     else .error why
 
 def RemovalEvidence.check (e : RemovalEvidence) (src out : ByteArray) : Except String Unit :=
   match e with
+  | .separateDebug => ClassView.separateDebugPath out
   | .registered roles => checkRemoval src out roles
   | .pathlessMemory => ClassView.need (src == out) "memory-bounded path absence licenses only identity"
 
 def RemovalEvidence.choose (e : RemovalEvidence) (src : ByteArray) (preferred : Except String ByteArray) :=
   match e with
   | .registered roles => chooseRemoval src roles preferred
-  | .pathlessMemory => .ok src
+  | .pathlessMemory | .separateDebug => .ok src
 
 def resolutionCachePageSize (opts : Options) (e : ElfFile) : Nat :=
   opts.pageSize.getD <|
@@ -196,8 +199,10 @@ def flagRunActions (a : FlagArgs) (opts : Options) (ordinaryPath : Bool := false
   let current := (← get).parsed.elf
   -- objcopy --only-keep-debug keeps the name and replaces the section's type
   -- with SHT_NOBITS. Upstream returns before printing even an empty line.
-  let noPathData := ((current.findIdxByName ".dynamic".toUTF8).bind (current.sections[·]?)).any
+  let namedNoPathData := ((current.findIdxByName ".dynamic".toUTF8).bind (current.sections[·]?)).any
     (·.type == Layout.ShType.SHT_NOBITS)
+  let noPathData := namedNoPathData && (current.header.machine != 183 ||
+    (ClassView.separateDebugPath (← get).bytes).isOk)
   if a.has "--print-rpath" then
     printPathBytes (← get).bytes
   let pathRequested := !noPathData && (a.has "--shrink-rpath" || a.has "--remove-rpath"
@@ -354,6 +359,8 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
       let basis ← IO.ofExcept (PathOccurrences.evidence input path opts.forceRpath)
       if let .memoryIdentity := basis then
         unless input == out do throw <| IO.userError "extended path observation permits only unchanged bytes"
+      else if let .separateDebug := basis then
+        IO.ofExcept (ClassView.separateDebugPath out)
       else if let .registered (some source) := basis then
         unless ClassView.MappedPathSet.hasRequestRole source (InterpSection.visible path) do
           throw <| IO.userError "no acquired DYNAMIC for requested path"

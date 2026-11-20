@@ -27,8 +27,11 @@ def direct (src : ByteArray) (v : View) (program : Nat → Slot → Nat) (i : Na
   let pool ← v.backingWith src.size program (← uniqueValue rows 5) (← uniqueValue rows 10)
   fromPool (pool.bytes src) rows.toArray
 
+def noLinkedData (src : ByteArray) (v : View) : Bool :=
+  !(v.sections.any (·.kind == 6)) && (v.section src ".dynamic").toOption.any (·.kind == 8)
+
 def linked (src : ByteArray) (v : View) : Except String (Option ByteArray) := do
-  if !(v.sections.any (·.kind == 6)) && (v.section src ".dynamic").toOption.any (·.kind == 8) then return none
+  if noLinkedData src v then return none
   let i ← uniqueIndex v.sections (·.kind == 6) "section DYNAMIC"
   let some dyn := v.sections[i]? | throw "missing section DYNAMIC"
   let some pool := v.sections[dyn.link]? | throw "missing linked STRTAB"

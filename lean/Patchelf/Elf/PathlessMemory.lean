@@ -1,5 +1,6 @@
 module
 public import Patchelf.Elf.PathSymbolNames
+public import Patchelf.Elf.PrintedRunpath
 
 @[expose] public section
 namespace Patchelf.Elf.ClassView
@@ -31,6 +32,27 @@ def foldMemoryPathTables (src : ByteArray) (initial : α)
       let rows ← v.activeRuntimeRows src (row i .address) memorySize (some layers)
       state ← mapped state v layers (fileSize/f.dynamic.size ≤ rows.size) rows
   return state
+
+/-- A separate-debug object has no file DYNAMIC rows, and every active
+program-table view selects a zero-filled first tag at the recorded address. -/
+def separateDebugPath (src : ByteArray) : Except String Unit := do
+  let v ← view src
+  let f := v.format
+  need (f.wide && !f.msb && f.field src f.header 0 .machine == 183) "not native ELF64 AArch64"
+  need (PrintPath.noLinkedData src v && !(v.sections.any (·.kind == 11)))
+    "file has declared dynamic data"
+  let #[physical] := v.dynamicExtents src v.pht.pos | throw "expected a separate-debug DYNAMIC"
+  need (physical.len == 0) "declared program DYNAMIC has file data"
+  let ph := fun i => f.field src f.program (v.phBase i)
+  let world ← phtWorlds v ph .both
+  need (!world.isEmpty) "no admitted loader page sizes"
+  for (_,layers,origins) in world do
+    for origin in origins do
+      let row := fun i => f.field src f.program (origin+i*f.program.size)
+      let i ← uniqueIndex (Array.range v.segments.size) (fun i => row i .kind == 2) "runtime DYNAMIC"
+      need (row i .fileSize == 0 && row i .memorySize ≥ 8) "DYNAMIC has file data or a partial tag"
+      for j in [:8] do
+        let .zero := initialByte layers (row i .address+j) | throw "DYNAMIC tag is not zero-filled"
 
 def memoryPathTags (src : ByteArray) : Except String (Bool × Array (Nat × Nat)) :=
   let add := fun (found : Bool × MemoryDynamicRows) (short : Bool) (rows : MemoryDynamicRows) =>

@@ -93,12 +93,14 @@ Other inputs keep the stricter path/name acquisition and its errors. -/
 inductive Evidence where
   | registered (roles : Option PathNameSource)
   | memoryIdentity
+  | separateDebug
 
 def evidence (src raw : ByteArray) (force : Bool) : Except String Evidence := do
   let same := fun _ : Unit => (memorySamePath src raw force).isOk
   match pathNameSource src with
   | .error message =>
     if message == "unterminated dynamic table" && same () then return .memoryIdentity
+    if (separateDebugPath src).isOk then return .separateDebug
     throw message
   | .ok roles =>
     let unread := fun (role : PathNameRole) => role.strings.any fun (tag,text) => pathTag tag && text.isNone
@@ -108,7 +110,7 @@ def evidence (src raw : ByteArray) (force : Bool) : Except String Evidence := do
 def Evidence.choose (resource : Evidence) (src raw : ByteArray) (force : Bool)
     (ordinary : Except String ByteArray) : Except String ByteArray :=
   match resource with
-  | .memoryIdentity => .ok src
+  | .memoryIdentity | .separateDebug => .ok src
   | .registered roles => PathOccurrences.choose src roles raw force ordinary
 
 /-- Retry the same writer at an originally observed page size when its default
