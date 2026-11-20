@@ -1,0 +1,130 @@
+{
+  "production": {
+    "62f0da282372962b18095adc438382505736a81f": {
+      "inputs": 97,
+      "wholeTrackedLean": {
+        "files": 92,
+        "physical": 28633,
+        "nonblank": 25788
+      },
+      "modules": 88,
+      "bindings": {
+        "project": 4446,
+        "Cli": 48
+      },
+      "sortedBindingsSha256": "a8d2d763ffd24e77983d5302ceaa2656d6e42d8a7b894e7f439a4093ecb26222",
+      "executableSha": "e5a778b8cbc1ca3fd96b975bb760114a2ac3632c83e0d38135f5b66c96964972",
+      "executableBytes": 157114384
+    },
+    "ad5709eb00625ea708d7bff21acf084006f9d54e": {
+      "inputs": 97,
+      "wholeTrackedLean": {
+        "files": 92,
+        "physical": 28498,
+        "nonblank": 25651
+      },
+      "modules": 88,
+      "bindings": {
+        "project": 4446,
+        "Cli": 48
+      },
+      "sortedBindingsSha256": "a05bae3d014891d2f30f242751853c3739ee7d1fd543358a46b6ff48a8242cff",
+      "executableSha": "caf2247716a43de152b4b93f9224e5cf9afcc56525bf5da349d193bf4cfd9e01",
+      "executableBytes": 157107304
+    }
+  },
+  "reverse": [
+    "Patchelf",
+    "Patchelf.CLI",
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Flags",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.PathSharing",
+    "Patchelf.Elf.Adapter",
+    "Patchelf.Elf.AdapterRoundtrip",
+    "Patchelf.Elf.ByteLevel",
+    "Patchelf.Elf.ByteRoundtrip",
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.ElfFile",
+    "Patchelf.Elf.Encoder",
+    "Patchelf.Elf.FileTrailer",
+    "Patchelf.Elf.GrowEOF",
+    "Patchelf.Elf.GrowEOFDisjointOfBase",
+    "Patchelf.Elf.LayoutEngine",
+    "Patchelf.Elf.NeededReplacement",
+    "Patchelf.Elf.OpAdapterPreservation",
+    "Patchelf.Elf.OpToElfFactor",
+    "Patchelf.Elf.OpToElfFactorGrow",
+    "Patchelf.Elf.OpToElfFactorGrowDynstr",
+    "Patchelf.Elf.Ops.ReplacePath",
+    "Patchelf.Elf.ParseHeader",
+    "Patchelf.Elf.Parser",
+    "Patchelf.Elf.PathProgramReads",
+    "Patchelf.Elf.PoolGrowth",
+    "Patchelf.Elf.ProgramReadRole",
+    "Patchelf.Elf.ProgramTablePlacement",
+    "Patchelf.Elf.RelocRemap",
+    "Patchelf.Elf.RelocateSymbols",
+    "Patchelf.Elf.RelocateSymbolsProofs",
+    "Patchelf.Elf.ResolutionCache",
+    "Patchelf.Elf.ResolutionCacheIO",
+    "Patchelf.Elf.SchemaDSL",
+    "Patchelf.Elf.Schemas",
+    "Patchelf.Elf.SectionOps",
+    "Patchelf.Elf.StackPlacement",
+    "Patchelf.Elf.Tactic.SpliceSimproc",
+    "Patchelf.Elf.Tactic.SpliceSimprocTest",
+    "Patchelf.Elf.Validate",
+    "Patchelf.Main"
+  ],
+  "publicOldTypes": 217,
+  "literalTypes": 203,
+  "kernelAcceptedPreviousTypes": [
+    "Patchelf.Elf.readU16_byte_0",
+    "Patchelf.Elf.readU16_byte_1",
+    "Patchelf.Elf.readU32_byte_0",
+    "Patchelf.Elf.readU32_byte_1",
+    "Patchelf.Elf.readU32_byte_2",
+    "Patchelf.Elf.readU32_byte_3",
+    "Patchelf.Elf.readU64_byte_0",
+    "Patchelf.Elf.readU64_byte_1",
+    "Patchelf.Elf.readU64_byte_2",
+    "Patchelf.Elf.readU64_byte_3",
+    "Patchelf.Elf.readU64_byte_4",
+    "Patchelf.Elf.readU64_byte_5",
+    "Patchelf.Elf.readU64_byte_6",
+    "Patchelf.Elf.readU64_byte_7"
+  ],
+  "publicDefinitionsWithIdenticalBodies": 28,
+  "owned": [
+    518,
+    644
+  ],
+  "nonstandard": [
+    [
+      "_private.Patchelf.Elf.ByteLevel.0.Patchelf.Elf.readU16_byte_1._native.bv_decide.ax_1_5",
+      "_private.Patchelf.Elf.ByteLevel.0.Patchelf.Elf.readU16_writeU16._native.bv_decide.ax_1_5",
+      "_private.Patchelf.Elf.ByteLevel.0.Patchelf.Elf.readU32_byte_1._native.bv_decide.ax_1_5",
+      "_private.Patchelf.Elf.ByteLevel.0.Patchelf.Elf.readU32_byte_2._native.bv_decide.ax_1_5",
+      "_private.Patchelf.Elf.ByteLevel.0.Patchelf.Elf.readU32_byte_3._native.bv_decide.ax_1_5",
+      "_private.Patchelf.Elf.ByteLevel.0.Patchelf.Elf.readU32_writeU32._native.bv_decide.ax_1_5",
+      "_private.Patchelf.Elf.ByteLevel.0.Patchelf.Elf.readU64_byte_1._native.bv_decide.ax_1_5",
+      "_private.Patchelf.Elf.ByteLevel.0.Patchelf.Elf.readU64_byte_2._native.bv_decide.ax_1_5",
+      "_private.Patchelf.Elf.ByteLevel.0.Patchelf.Elf.readU64_byte_3._native.bv_decide.ax_1_5",
+      "_private.Patchelf.Elf.ByteLevel.0.Patchelf.Elf.readU64_byte_4._native.bv_decide.ax_1_5",
+      "_private.Patchelf.Elf.ByteLevel.0.Patchelf.Elf.readU64_byte_5._native.bv_decide.ax_1_5",
+      "_private.Patchelf.Elf.ByteLevel.0.Patchelf.Elf.readU64_byte_6._native.bv_decide.ax_1_5",
+      "_private.Patchelf.Elf.ByteLevel.0.Patchelf.Elf.readU64_byte_7._native.bv_decide.ax_1_5",
+      "_private.Patchelf.Elf.ByteLevel.0.Patchelf.Elf.readU64_writeU64._native.bv_decide.ax_1_5"
+    ],
+    []
+  ],
+  "changedGeneratedC": {
+    ".lake/build/ir/Patchelf/Elf/ByteLevel.c": [
+      572837,
+      435317
+    ]
+  }
+}

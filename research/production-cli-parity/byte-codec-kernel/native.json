@@ -1,0 +1,64 @@
+[
+  {
+    "executable": "e5a778b8cbc1ca3fd96b975bb760114a2ac3632c83e0d38135f5b66c96964972",
+    "checks": {
+      "00-parse-encode-identity": {
+        "output": "PASS: parse+encode is byte-identity on a well-laid-out fixture\n",
+        "files": {
+          "backup.elf": "b8dc757324623fdf9ad6b01e713862f34802b0a91e52defb6638e1e66f9da398",
+          "output.elf": "b8dc757324623fdf9ad6b01e713862f34802b0a91e52defb6638e1e66f9da398",
+          "input.elf": "b8dc757324623fdf9ad6b01e713862f34802b0a91e52defb6638e1e66f9da398"
+        },
+        "scriptSha256": "2f4be356e6d4e22c2e706f01a14844dfe302bbfff054982fc56c99ef949d3c78"
+      },
+      "13-cli-set-rpath": {
+        "output": "PASS: --set-rpath grew dynstr + retagged DT_RUNPATH\n",
+        "files": {
+          "input.elf": "72a170fa489614be458e4fb58006f9ece6d89973174c7794551f24fc03c2facd"
+        },
+        "scriptSha256": "a9b46f9bb2e0b65a4dc91ade497008c08b3fc62350cb2b36065466832afe8215"
+      },
+      "true": {
+        "source": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+        "output": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178",
+        "native": ""
+      },
+      "apt": {
+        "source": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+        "output": "72b3b8da052e5b595f34a478d185f534caa3d2d4e222f129d6d63857fb8bcadb",
+        "native": "apt 2.8.4 (arm64)\n"
+      }
+    }
+  },
+  {
+    "executable": "caf2247716a43de152b4b93f9224e5cf9afcc56525bf5da349d193bf4cfd9e01",
+    "checks": {
+      "00-parse-encode-identity": {
+        "output": "PASS: parse+encode is byte-identity on a well-laid-out fixture\n",
+        "files": {
+          "backup.elf": "b8dc757324623fdf9ad6b01e713862f34802b0a91e52defb6638e1e66f9da398",
+          "output.elf": "b8dc757324623fdf9ad6b01e713862f34802b0a91e52defb6638e1e66f9da398",
+          "input.elf": "b8dc757324623fdf9ad6b01e713862f34802b0a91e52defb6638e1e66f9da398"
+        },
+        "scriptSha256": "2f4be356e6d4e22c2e706f01a14844dfe302bbfff054982fc56c99ef949d3c78"
+      },
+      "13-cli-set-rpath": {
+        "output": "PASS: --set-rpath grew dynstr + retagged DT_RUNPATH\n",
+        "files": {
+          "input.elf": "72a170fa489614be458e4fb58006f9ece6d89973174c7794551f24fc03c2facd"
+        },
+        "scriptSha256": "a9b46f9bb2e0b65a4dc91ade497008c08b3fc62350cb2b36065466832afe8215"
+      },
+      "true": {
+        "source": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+        "output": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178",
+        "native": ""
+      },
+      "apt": {
+        "source": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+        "output": "72b3b8da052e5b595f34a478d185f534caa3d2d4e222f129d6d63857fb8bcadb",
+        "native": "apt 2.8.4 (arm64)\n"
+      }
+    }
+  }
+]

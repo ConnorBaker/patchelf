@@ -1,0 +1,29 @@
+'Patchelf.Elf.readU64_byte_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.readU16_lane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.readU32_lane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.readU64_lane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.writeU16_readU16_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.writeU32_readU32_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.writeU64_readU64_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+(0, (2, ([17, 34], [17, 34])))
+(0, (4, ([17, 34, 51, 68], [17, 34, 51, 68])))
+(0, (8, ([17, 34, 51, 68, 85, 102, 119, 136], [17, 34, 51, 68, 85, 102, 119, 136])))
+(1, (2, ([34, 51], [34, 51])))
+(1, (4, ([34, 51, 68, 85], [34, 51, 68, 85])))
+(1, (8, ([34, 51, 68, 85, 102, 119, 136, 153], [34, 51, 68, 85, 102, 119, 136, 153])))
+(2, (2, ([51, 68], [51, 68])))
+(2, (4, ([51, 68, 85, 102], [51, 68, 85, 102])))
+(2, (8, ([51, 68, 85, 102, 119, 136, 153, 0], [51, 68, 85, 102, 119, 136, 153])))
+(7, (2, ([136, 153], [136, 153])))
+(7, (4, ([136, 153, 0, 0], [136, 153])))
+(7, (8, ([136, 153, 0, 0, 0, 0, 0, 0], [136, 153])))
+(8, (2, ([153, 0], [153])))
+(8, (4, ([153, 0, 0, 0], [153])))
+(8, (8, ([153, 0, 0, 0, 0, 0, 0, 0], [153])))
+(9, (2, ([0, 0], [])))
+(9, (4, ([0, 0, 0, 0], [])))
+(9, (8, ([0, 0, 0, 0, 0, 0, 0, 0], [])))
+(10, (2, ([0, 0], [])))
+(10, (4, ([0, 0, 0, 0], [])))
+(10, (8, ([0, 0, 0, 0, 0, 0, 0, 0], [])))
+'exact64' depends on axioms: [propext, Classical.choice, Quot.sound]
