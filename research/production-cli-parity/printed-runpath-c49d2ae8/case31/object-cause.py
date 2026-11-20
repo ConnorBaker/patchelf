@@ -11,6 +11,7 @@ import subprocess
 parser = ArgumentParser(description=__doc__)
 for arg in ("older","current","dest"):
     parser.add_argument(arg,type=Path)
+parser.add_argument("--lean",type=Path,help="Lean with c49d2ae8 modules on LEAN_PATH")
 a = parser.parse_args()
 a.dest.mkdir(exist_ok=False)
 here = Path(__file__).resolve().parent
@@ -37,16 +38,21 @@ def objects(buf):
 
 observed = objects(source)
 report = {"len_operand":len(arg.encode()),"sources":{}}
-for label in ("original","rename_only","got_notype","dynamic_notype"):
+for label in ("original","rename_only","got_notype","dynamic_notype","size-200","size-201","size-464","size-465"):
     buf = bytearray(source)
     if label=="rename_only":
         buf[observed["_DYNAMIC"][1]] = ord("X")
     if label.endswith("_notype"):
         name = "_DYNAMIC" if label=="dynamic_notype" else "_GLOBAL_OFFSET_TABLE_"
         buf[observed[name][0]] &= 0xf0
+    if label.startswith("size-"):
+        struct.pack_into("<Q",buf,observed["_DYNAMIC"][0]+12,int(label[5:]))
     src = a.dest/(label+".elf")
     src.write_bytes(buf)
     record = {"input":sha256(buf).hexdigest()}
+    if a.lean:
+        stage = subprocess.check_output([a.lean,"--run",here/"Stage.lean",src],text=True)
+        record["initialObjects"] = stage.rstrip().split(": ",1)[1]
     for mode,editor in (("previous",a.older),("current",a.current)):
         out = a.dest/(label+"-"+mode)
         p = subprocess.run([editor,"--set-rpath",arg,"--output",out,src],capture_output=True)

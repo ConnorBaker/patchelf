@@ -3,6 +3,7 @@
   "sources": {
     "original": {
       "input": "3613a05ebc5faf569896446f319d1b0cbbf7af0b29472e3769d6063fe5de65a5",
+      "initialObjects": "object extends beyond its declared section",
       "previous": {
         "status": 0,
         "stderr": "",
@@ -45,6 +46,7 @@
     },
     "rename_only": {
       "input": "85747d97a75c2f67581ad83cb58b5c8cadf1911eb0ea9c888046d2f518901843",
+      "initialObjects": "object extends beyond its declared section",
       "previous": {
         "status": 0,
         "stderr": "",
@@ -59,6 +61,7 @@
     },
     "got_notype": {
       "input": "80e836e59fb8f65a6266e76f9999e7a02b1b19e37767c0519a982c134910ac88",
+      "initialObjects": "object extends beyond its declared section",
       "previous": {
         "status": 0,
         "stderr": "",
@@ -73,6 +76,7 @@
     },
     "dynamic_notype": {
       "input": "6e81864f245380a04cdea0b2e32bb63825a5f5ac3f37939f7e1dc2a04923da51",
+      "initialObjects": "acquired",
       "previous": {
         "status": 0,
         "stderr": "",
@@ -86,6 +90,69 @@
         "native": 42,
         "exact_path": true,
         "output": "b2f6971301152056b1c736cba8e136e27f31c7bb789114e6edea67f8260067fb"
+      }
+    },
+    "size-200": {
+      "input": "08e39191aff6bbb88f1e9755a7881f2a4512ff79394ae9251f997310109e8244",
+      "initialObjects": "acquired",
+      "previous": {
+        "status": 0,
+        "stderr": "",
+        "native": 42,
+        "exact_path": true,
+        "output": "2a8e86ac0199aa21762e4107da58a53cf81c27b7e2ef2becacc1b37902a60c56"
+      },
+      "current": {
+        "status": 0,
+        "stderr": "",
+        "native": 42,
+        "exact_path": true,
+        "output": "2a8e86ac0199aa21762e4107da58a53cf81c27b7e2ef2becacc1b37902a60c56"
+      }
+    },
+    "size-201": {
+      "input": "dbce9210f3b7ab5c56fcb055fc25c9ab297caa8224a306e3c8979cf188fc9408",
+      "initialObjects": "acquired",
+      "previous": {
+        "status": 0,
+        "stderr": "",
+        "native": 42,
+        "exact_path": true,
+        "output": "ff1312cf17072f769311ec5b1a0897141c78061044c723441b05597fb2135924"
+      },
+      "current": {
+        "status": 1,
+        "stderr": "patchelf: short spelling requires bounded supported non-version consumers\n"
+      }
+    },
+    "size-464": {
+      "input": "a5d6f712c48c5b64dfb1465dbf28083f4088a02db287b26567e282250236fb15",
+      "initialObjects": "acquired",
+      "previous": {
+        "status": 0,
+        "stderr": "",
+        "native": 42,
+        "exact_path": true,
+        "output": "f88c7c68e044afcb2bf6e273a38c7cce663b27b2336fd6d3ac3dd47334b47329"
+      },
+      "current": {
+        "status": 1,
+        "stderr": "patchelf: short spelling requires bounded supported non-version consumers\n"
+      }
+    },
+    "size-465": {
+      "input": "016b0293e90edb6a465914384d897e25d21bcc2e7744a0bfe721a21bb96692bc",
+      "initialObjects": "object extends beyond its declared section",
+      "previous": {
+        "status": 0,
+        "stderr": "",
+        "native": 42,
+        "exact_path": true,
+        "output": "afc61007bc4b68b7fe5dcb3325b3ac92ca5f371fc85c6f04961cd2cc43254afa"
+      },
+      "current": {
+        "status": 1,
+        "stderr": "patchelf: short spelling requires bounded supported non-version consumers\n"
       }
     }
   }
