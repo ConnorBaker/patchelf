@@ -1,0 +1,73 @@
+{
+  "entry": "PolicyPackageMain.lean",
+  "entry_sha256": "a436082c58ff8a1627e8f869757517524f5dbb981086647f5f996d47fc1c0633",
+  "request": "$ORIGIN/lib",
+  "watch": "jmprel",
+  "files": [
+    "source",
+    "set",
+    "reopened removal"
+  ],
+  "execution_matrix": "outer rows search through RUNPATH only, then explicit provider directory; inner pair default, then LD_BIND_NOW=1",
+  "provider_sha256": "b4966caadc2dc146fb5189beb560aec09f3a418030cc897857048e2077b98e89",
+  "observed": [
+    {
+      "sha256": "1e4aa55f66d8df5e95a192e303f9ece7f045964c91cac6b36e5f775041c3f24b",
+      "JMPREL": 2072,
+      "PLTRELSZ": 144,
+      "runtime_table_sha256": "ea58922c45a3f06eea250e8b0f98faf1ea7d6ea792b6265fa64bf8bc38ada6bd",
+      "runs": [
+        [
+          127,
+          127
+        ],
+        [
+          22,
+          22
+        ]
+      ],
+      "RUNPATH": []
+    },
+    {
+      "sha256": "73fd3baa3a574ecfb7df21a2f6a1fea65bda7a7346424540b1bdc968c0566217",
+      "JMPREL": 2072,
+      "PLTRELSZ": 144,
+      "runtime_table_sha256": "ea58922c45a3f06eea250e8b0f98faf1ea7d6ea792b6265fa64bf8bc38ada6bd",
+      "runs": [
+        [
+          22,
+          22
+        ],
+        [
+          22,
+          22
+        ]
+      ],
+      "RUNPATH": [
+        183
+      ]
+    },
+    {
+      "sha256": "b0b5d7a0a89484a2f68df995ba723cfb8779ff936ef82a2c04136ea4f5b3ba56",
+      "JMPREL": 2072,
+      "PLTRELSZ": 144,
+      "runtime_table_sha256": "ea58922c45a3f06eea250e8b0f98faf1ea7d6ea792b6265fa64bf8bc38ada6bd",
+      "runs": [
+        [
+          127,
+          127
+        ],
+        [
+          22,
+          22
+        ]
+      ],
+      "RUNPATH": []
+    }
+  ],
+  "adjacent_same_source": {
+    "status": 1,
+    "diagnostic": "uncaught exception: mapped retained windows",
+    "both_preexisting_destinations_unchanged": true
+  }
+}

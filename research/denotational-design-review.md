@@ -6,6 +6,9 @@ The counted i386 relative-relocation prefix acts on memory in row order. Two par
 
 For this Linux ELF32 profile, elect each initial byte from the ordered LOAD page mappings. A unique nominal segment covering the whole word can select a different file offset than the mapping the guest actually reads. Four crossed tests distinguished the two selectors. The relocation encoding independently determines which sites to consult: a packed address and a set bitmap bit each reproduced the changed callback. The phase theorem needs both the correct site list and the correct initial byte interpretation. [Actual page mappings](production-cli-parity/after-runpath-frontier/implicit-rel-site/pages/README.md) · [Packed controls](production-cli-parity/after-runpath-frontier/implicit-rel-site/README.md).
 
+On the AArch64 executable with distinct callable PLT tables, the full typed set-and-reopen-remove operation admits a request to retain the runtime-selected table. All three files independently select VA 2072 and the same 144 bytes. In an environment with the provider already available, all three exit 22. When only the requested RUNPATH can locate the provider, the exits are 127, 22 and 127. Requesting the adjacent GOT section's original bytes on that same source instead refuses before writing either file. The two different loader results are consistent with one meaning: the request changes where the provider can be found, and retains what function the program calls when it can be found. [Independent observations](production-cli-parity/runpath-runtime-refinement/ordinary-source-rehome/root-upper-native.json) · [Source-qualified definitions](production-cli-parity/runpath-runtime-refinement/ordinary-source-rehome/README.md).
+
+
 
 
 
