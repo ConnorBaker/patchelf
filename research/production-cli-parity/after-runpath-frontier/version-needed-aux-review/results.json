@@ -1,0 +1,54 @@
+{
+  "first-revision": {
+    "source": "3de2f74d6d0df5352e3ed9bb242dd73c221be104e73ead218ae744e8dc1af03c",
+    "native_source": [
+      127,
+      "first-revision: error while loading shared libraries: first-revision: unsupported version 2 of Verneed record"
+    ],
+    "refusal": "uncaught exception: invalid version auxiliary descriptor",
+    "destination_preserved": true
+  },
+  "second-revision": {
+    "source": "454365f97ce23987c75463cd16cf82b69bcf848b23387b9294ee3d68267f23c0",
+    "native_source": [
+      0,
+      ""
+    ],
+    "refusal": "uncaught exception: invalid version auxiliary descriptor",
+    "destination_preserved": true
+  },
+  "hidden": {
+    "source": "acbebf0072db56fd8e44cd1fbe5ca59a19c625d4bdf7f500e05dfc99c80d1ab6",
+    "native_source": [
+      0,
+      ""
+    ],
+    "output": "cdd3655c16871e603c8a6fb7d772b5e5cf64d46c6f62e1b6eb4370df71ba8f38",
+    "native_target": [
+      0,
+      ""
+    ],
+    "auxiliary": [
+      207107761,
+      0,
+      32773
+    ]
+  },
+  "shared-aux": {
+    "source": "79c64c1a87a41921cef608b41d5c590ded8b505c8c9b8dbff44e3f189328a6c7",
+    "native_source": [
+      1,
+      "shared-aux: original/libalpha.so: version `V_beta' not found (required by shared-aux)"
+    ],
+    "output": "1386e87642ae9362e4bd384c251ac841e03b62fa19260ce4438d0410769ff079",
+    "native_target": [
+      1,
+      "shared-aux.out: exchanged/libbeta.so: version `V_beta' not found (required by shared-aux.out)"
+    ],
+    "auxiliary": [
+      96832673,
+      0,
+      4
+    ]
+  }
+}

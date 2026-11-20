@@ -1,0 +1,120 @@
+{
+  "source": "14b66160c290d161fb9ce55280ae1a48cee02b9e",
+  "production_import": "3b5f6f9a8e90e8e9bf6d3dba2d345f8d0210ab2f",
+  "lean": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "closure": {
+    "physical": 2484,
+    "nonblank": 2198
+  },
+  "host_glibc": "glibc 2.39",
+  "declared_cases": 16,
+  "capacity_controls": 8,
+  "per_module_owned": {
+    "NeededAuxiliary": 12,
+    "NeededFootprint": 29,
+    "NeededStructure": 51,
+    "NeededUseful": 71,
+    "NeededUsefulMain": 13,
+    "NeededWords": 44,
+    "Patchelf.Elf.Basic": 832,
+    "Patchelf.Elf.ClassPlacement": 52,
+    "Patchelf.Elf.ClassView": 252,
+    "Patchelf.Elf.Layout": 566,
+    "StoredNeeded": 49
+  },
+  "total_owned": 1971,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "modules": {
+    "NeededAuxiliary": {
+      "source": "c786e637284c7947b95b3031f3cab837f6eda2511e7d94cc07e1b4ba5fc0a579",
+      "object": "6ec82dc604a71ec5b1e01f7bb09366f218137583b8b213fe63401d50394c82da",
+      "dependencies": {
+        "NeededStructure": "9fdf9fc34e31d28151824031243640b46b765346c0c00540f97cd2587c13ed83"
+      },
+      "physical": 36
+    },
+    "NeededFootprint": {
+      "source": "f4dc43b0a97366da610a1d8fe82a03dcf93009afd569d9a40438fa71b1e8041c",
+      "object": "1d73f6034f685259d060d9798a683180df026563751bfa76af10cc3ec9c00db2",
+      "dependencies": {
+        "StoredNeeded": "34b75dc4c7ffaba387181a1e2d5020b7b240079d340979f5bc93ea0049e4fc76"
+      },
+      "physical": 48
+    },
+    "NeededStructure": {
+      "source": "5a7d6cae344ca5fec54bec6760441713c3ce6f9b9bd7ac2878c5571a8352f961",
+      "object": "9fdf9fc34e31d28151824031243640b46b765346c0c00540f97cd2587c13ed83",
+      "dependencies": {
+        "NeededFootprint": "1d73f6034f685259d060d9798a683180df026563751bfa76af10cc3ec9c00db2"
+      },
+      "physical": 118
+    },
+    "NeededUseful": {
+      "source": "9794b65a098012f3c7e197d9d185e53a6aee0412cd49346a465f438224ad5c3e",
+      "object": "7289327ec44700d7c57d0a38da1126c1dfc3080a4d5b7b887cee196bb9f793e1",
+      "dependencies": {
+        "NeededAuxiliary": "6ec82dc604a71ec5b1e01f7bb09366f218137583b8b213fe63401d50394c82da",
+        "NeededWords": "c63d9cb9ed8b4185d39bd064ca4bcfd5a040854fa4bdda20f4add069bd3afc66"
+      },
+      "physical": 130
+    },
+    "NeededUsefulMain": {
+      "source": "4a22136822dd38c64ed3680e53b4dcf52fc94668be367f9f378b4d6043173ced",
+      "object": "41c2733ff03259db6ae632c9e46197014ebdc3e0cd367d304c68ebaa65d34ed3",
+      "dependencies": {
+        "NeededUseful": "7289327ec44700d7c57d0a38da1126c1dfc3080a4d5b7b887cee196bb9f793e1"
+      },
+      "physical": 22
+    },
+    "NeededWords": {
+      "source": "1deec205fb81c846670f024d9d871a0ebb698ecdcdd6699ddb7fbc92e3b68a20",
+      "object": "c63d9cb9ed8b4185d39bd064ca4bcfd5a040854fa4bdda20f4add069bd3afc66",
+      "dependencies": {
+        "NeededFootprint": "1d73f6034f685259d060d9798a683180df026563751bfa76af10cc3ec9c00db2"
+      },
+      "physical": 127
+    },
+    "Patchelf.Elf.Basic": {
+      "source": "da883d9a2f651c09e7f65af2725c2a3fe854d3a5789decebb632e1d3c9f937f0",
+      "object": "a296fd7eb0fab48e7a7afc6b9877266eb91679d7b93f339f22cdbd152e03ccc4",
+      "dependencies": {
+        "Patchelf.Elf.Layout": "1127121882941a99172576534fde1120b027f13255140b79971338eaa8947fe0"
+      },
+      "physical": 1029
+    },
+    "Patchelf.Elf.ClassPlacement": {
+      "source": "22c4b2dde32ebc17f506f9dca72eec718137ae2fb5d93a7b08cb17e2d9611c6f",
+      "object": "cdd710d8dc52a77dc3e79cc5494c52e4470ead670f4513897b8704443a5b1d45",
+      "dependencies": {
+        "Patchelf.Elf.ClassView": "793767e23f142c6d2f1057511a82388b52b11d7ba418b92feacb883d6202e5e0"
+      },
+      "physical": 331
+    },
+    "Patchelf.Elf.ClassView": {
+      "source": "84b07ec613db3997d6827494d2348577e252f22fdcac5a1afb58b303af218a49",
+      "object": "793767e23f142c6d2f1057511a82388b52b11d7ba418b92feacb883d6202e5e0",
+      "dependencies": {
+        "Patchelf.Elf.Basic": "a296fd7eb0fab48e7a7afc6b9877266eb91679d7b93f339f22cdbd152e03ccc4"
+      },
+      "physical": 248
+    },
+    "Patchelf.Elf.Layout": {
+      "source": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+      "object": "1127121882941a99172576534fde1120b027f13255140b79971338eaa8947fe0",
+      "dependencies": {},
+      "physical": 290
+    },
+    "StoredNeeded": {
+      "source": "e0c601c81781fac9da52222d36a143d53d0e9c2983fc1b2dca289b3aec84e910",
+      "object": "34b75dc4c7ffaba387181a1e2d5020b7b240079d340979f5bc93ea0049e4fc76",
+      "dependencies": {
+        "Patchelf.Elf.ClassPlacement": "cdd710d8dc52a77dc3e79cc5494c52e4470ead670f4513897b8704443a5b1d45"
+      },
+      "physical": 105
+    }
+  }
+}
