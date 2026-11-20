@@ -1,0 +1,92 @@
+[
+  {
+    "case": "original",
+    "text": "shared",
+    "source": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "middle": "92e89542b0aed9cd2b74f48fcc56fc869f3bff84ee2f5eddcf4fed5e025c1795",
+    "end": "e4feaf595d18a2e4c2af294effdea173d04bfd4d243e0303294a025bd33954dd",
+    "exit": 0,
+    "message": "",
+    "checked": true
+  },
+  {
+    "case": "larger",
+    "text": "shared",
+    "source": "5d7becc8a81d4b16f7c150ff18b03133e917433ea737437c2fd108684293fba2",
+    "middle": "e653b683f89005b9b9d0781c7c749a325ef48665e30e5efc371f006deb3aed81",
+    "end": "59f39e977ce7744bf1814acc4616f0cafe7ba6d80f26ff952641862e06d84dae",
+    "exit": 0,
+    "message": "",
+    "checked": true
+  },
+  {
+    "case": "outside",
+    "text": "shared",
+    "source": "48ddbfa3a04911b0025dbbea9241002b880ffe13aa1b0a4aae0121fe14286ca1",
+    "middle": "1cf295c99a1fa5d07de24f6d28249a2b243f9fc1763a86062301d64cf8ae32b4",
+    "end": "d60295fb1f1398b0b6bbcee62d6859c3d6eb6c965b4e050f3cc7132dd72bdbde",
+    "exit": 0,
+    "message": "",
+    "checked": true
+  },
+  {
+    "case": "relative",
+    "text": "shared",
+    "source": "a23369a370cc37fd4c20f02b45b181a337318af1b41054f969bb68da576c52e1",
+    "middle": "a6541dd55b2fd1a0ae227496efc659e6dfacd4e0a7c93ea62c5b17e683e73da5",
+    "end": "3e4552a00009fd99f167947d415cceccd37dc5c5c42ee56ae529c6cf6969d82b",
+    "exit": 0,
+    "message": "",
+    "checked": true
+  },
+  {
+    "case": "extreme",
+    "text": "shared",
+    "source": "273c899edc340686a8ab0905933eb10434a064199ee3a3b3c5d23de29133bd59",
+    "middle": "0c165d1a13c371f3bc0860035b1e932422d2a8db9fbf5de51f02495d2f49e9ca",
+    "end": "0c165d1a13c371f3bc0860035b1e932422d2a8db9fbf5de51f02495d2f49e9ca",
+    "exit": 1,
+    "message": "uncaught exception: unsupported relocation or consulted ordinal unavailable",
+    "checked": true
+  },
+  {
+    "case": "got",
+    "text": "shared",
+    "source": "96278faf377413a9a4657fdde3c6f92dc16e5782d62c47863db93b7eca589a49",
+    "middle": "0c165d1a13c371f3bc0860035b1e932422d2a8db9fbf5de51f02495d2f49e9ca",
+    "end": "0c165d1a13c371f3bc0860035b1e932422d2a8db9fbf5de51f02495d2f49e9ca",
+    "exit": 1,
+    "message": "uncaught exception: relocation range unavailable",
+    "checked": true
+  },
+  {
+    "case": "pht",
+    "text": "shared",
+    "source": "dcbe287d7b9a82e9618c30034148da01ab101880cff2c036be18a9e409520523",
+    "middle": "0c165d1a13c371f3bc0860035b1e932422d2a8db9fbf5de51f02495d2f49e9ca",
+    "end": "0c165d1a13c371f3bc0860035b1e932422d2a8db9fbf5de51f02495d2f49e9ca",
+    "exit": 1,
+    "message": "uncaught exception: relocation range unavailable",
+    "checked": true
+  },
+  {
+    "case": "got-abs",
+    "text": "shared",
+    "source": "0c8027abcc244acad4aeaeefd9674f20e181154c0d067898e9c0fe7b50b10673",
+    "middle": "0c165d1a13c371f3bc0860035b1e932422d2a8db9fbf5de51f02495d2f49e9ca",
+    "end": "0c165d1a13c371f3bc0860035b1e932422d2a8db9fbf5de51f02495d2f49e9ca",
+    "exit": 1,
+    "message": "uncaught exception: relocation range unavailable",
+    "checked": true
+  },
+  {
+    "case": "pht-abs",
+    "text": "shared",
+    "source": "d93f8525bceb6156447d2f7072722c65b30753d443d26877ff321346d9869339",
+    "middle": "0c165d1a13c371f3bc0860035b1e932422d2a8db9fbf5de51f02495d2f49e9ca",
+    "end": "0c165d1a13c371f3bc0860035b1e932422d2a8db9fbf5de51f02495d2f49e9ca",
+    "exit": 1,
+    "message": "uncaught exception: relocation range unavailable",
+    "checked": true
+  }
+]
