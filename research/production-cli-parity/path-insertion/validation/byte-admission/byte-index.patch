@@ -1,0 +1,904 @@
+--- a/Assembly.lean
++++ b/Assembly.lean
+@@ -93,7 +93,7 @@
+     The immutable PHT description is revised numerically at its elected owner.
+     File and VA coordinates remain separate throughout. -/
+ structure Materials (v : View) (src : ByteArray) (p : PathPlacement)
+-    (pool dyn ns : ClassView.Section) (s : String) (force : Bool) (old : Array (Nat × Nat))
++    (pool dyn ns : ClassView.Section) (s : ByteArray) (force : Bool) (old : Array (Nat × Nat))
+     (refs : Array (Nat × ByteArray)) (di poolOwner dynOwner : Fin v.segments.size) : Prop where
+   free : FreeOwners v src p.ds
+   fits : ∀ a ∈ p.assignments v, Fits a.schema a.base src.size a.slot a.value
+@@ -113,10 +113,10 @@
+   dynamicKind : dyn.kind = 6
+   poolKind : pool.kind = 3
+   rawRefs : refStrings (pool.file.bytes src) old = .ok refs
+-  safe : StringTable.NoNullBytes s.toUTF8
++  safe : StringTable.NoNullBytes s
+   tag : p.tag = if force then 15 else 29
+   previousSize : p.oldSize = (pool.file.bytes src).size
+-  payloadSize : p.poolSize = (pool.file.bytes src ++ s.toUTF8.push 0).size
++  payloadSize : p.poolSize = (pool.file.bytes src ++ s.push 0).size
+   file : p.dynamic = dyn.file
+   rowSource : RowSource v src p old
+   strtabIndex : uniqueIndex old (fun(k,_) => k == 5) "runtime string-table coordinate" = .ok p.strtab
+@@ -150,14 +150,14 @@
+   exact ⟨congrArg Except.ok (congrArg Prod.fst (Except.ok.inj pair)),congrArg Except.ok (congrArg Prod.snd (Except.ok.inj pair))⟩
+ 
+ theorem assembled (v : View) (src : ByteArray) (p : PathPlacement)
+-    (pool dyn ns : ClassView.Section) (s : String) (force : Bool) (old : Array (Nat × Nat))
++    (pool dyn ns : ClassView.Section) (s : ByteArray) (force : Bool) (old : Array (Nat × Nat))
+     (refs : Array (Nat × ByteArray)) (di poolOwner dynOwner : Fin v.segments.size)
+     (m : Materials v src p pool dyn ns s force old refs di poolOwner dynOwner) :
+-    let payload := pool.file.bytes src ++ s.toUTF8.push 0
++    let payload := pool.file.bytes src ++ s.push 0
+     let w := stagedView v src p
+     ∃ mid, originalStage v src p pool payload = .ok mid ∧
+       let out := copyPool payload mid p.off
+-      let expected := refs.push ((if force then 15 else 29),s.toUTF8)
++      let expected := refs.push ((if force then 15 else 29),s)
+       view out = .ok w ∧ w.dynamicStrings out = .ok expected ∧ runtimeStrings w out = .ok expected := by
+   intro payload w
+   obtain ⟨mid,stage,r,names,dynamic,string,link⟩ := staged_bindings v src p pool dyn ns payload
+@@ -193,10 +193,10 @@
+   let newId (i : Fin v.segments.size) : Fin w.segments.size := ⟨i.val,by rw [shape.2.2.1]; exact i.isLt⟩
+   have sameFormat : w.format = v.format := shape.1
+   have rowResult := read_rows v src mid p old m.rowSource r.size scalars
+-  have rowSize : p.poolSize = (pool.file.bytes src).size+s.toUTF8.size+1 := by
++  have rowSize : p.poolSize = (pool.file.bytes src).size+s.size+1 := by
+     simp [ps,payload,ByteArray.size_append,Nat.add_assoc]
+   have update : updatedRows p old =
+-      (old.map (movePool p.addr ((pool.file.bytes src).size+s.toUTF8.size+1))).push
++      (old.map (movePool p.addr ((pool.file.bytes src).size+s.size+1))).push
+         ((if force then 15 else 29),(pool.file.bytes src).size) := by
+     simp [updatedRows,m.tag,m.previousSize,rowSize]
+   have pMapping := mapping_on_stage v src mid p sm m.geometry.headerFits projected r p.addr _ poolOwner m.mappedPool
+--- a/CertifiedWitness.lean
++++ b/CertifiedWitness.lean
+@@ -12,7 +12,7 @@
+   | .error _ => False.elim (by simp at h)
+ 
+ def emit (j : Admission src s) :=
+-  witnessed (setClassPath src s.toUTF8 false none 4096 false) (native_public j)
++  witnessed (setClassPath src s false none 4096 false) (native_public_bytes j)
+ 
+ theorem emit_retained (j : Admission src s) :
+     ∃ w, view (emit j).val = .ok w ∧ ∀ i (hi : i < j.a.v.segments.size),
+@@ -28,7 +28,7 @@
+ 
+ def writeExample (source destination text : String) : IO Unit := do
+   let src ← IO.FS.readBinFile source
+-  let packet ← IO.ofExcept (read src text)
++  let packet ← IO.ofExcept (read src text.toUTF8)
+   IO.FS.writeBinFile destination (emit packet).val
+ 
+ end Patchelf.Research.SourceStage.JointOrdinary
+--- a/DynamicWitness.lean
++++ b/DynamicWitness.lean
+@@ -7,7 +7,7 @@
+ 
+ /-- The typed reader and class reader select the same original table. Full
+     physical spare validation is supplied by the ordinary allocation gate. -/
+-theorem SelectedInput.dynamic_of_spare {src : ByteArray} {s : String} {a : Input}
++theorem SelectedInput.dynamic_of_spare {src : ByteArray} {s : ByteArray} {a : Input}
+     (i : SelectedInput src s a 29) (m : MaterialAdmission.Packet src s a)
+     (spare : a.v.format.checkSpare src a.dyn.file (a.ids src).size = .ok ()) :
+     DynamicInput i.toTypedInput false m.old := by
+@@ -22,9 +22,9 @@
+   · rw [i.placement]
+     rfl
+ 
+-theorem SelectedInput.dynamic_of_gates {src : ByteArray} {s : String} {a : Input}
++theorem SelectedInput.dynamic_of_gates {src : ByteArray} {s : ByteArray} {a : Input}
+     (i : SelectedInput src s a 29) (m : MaterialAdmission.Packet src s a)
+-    (g : Gates a src s.toUTF8 29 pageSize) : DynamicInput i.toTypedInput false m.old :=
++    (g : Gates a src s 29 pageSize) : DynamicInput i.toTypedInput false m.old :=
+   i.dynamic_of_spare m g.spare
+ 
+ end Patchelf.Research.ProductionInsertion
+--- a/FinalClass.lean
++++ b/FinalClass.lean
+@@ -58,20 +58,20 @@
+   | error err => cases retained
+   | ok u => rfl
+ 
+-theorem stage_checked (a : Input) (src : ByteArray) (s : String) (ns : ClassView.Section)
++theorem stage_checked (a : Input) (src : ByteArray) (s : ByteArray) (ns : ClassView.Section)
+     (old : Array (Nat × Nat)) (di po dynOwner : Fin a.v.segments.size)
+-    (m : Materials a.v src (a.placement src s.toUTF8 29) a.pool a.dyn ns s false old a.refs di po dynOwner)
++    (m : Materials a.v src (a.placement src s 29) a.pool a.dyn ns s false old a.refs di po dynOwner)
+     (machine : sourceHeader src .machine ≠ 8)
+     (loadKind : ∀ prior, a.v.segments[a.load]? = some prior → prior.kind = 1)
+-    (resources : RetainedSegments.Resources a.v src (a.placement src s.toUTF8 29) (a.payload src s.toUTF8)) :
+-    let p := a.placement src s.toUTF8 29
+-    let payload := a.payload src s.toUTF8
++    (resources : RetainedSegments.Resources a.v src (a.placement src s 29) (a.payload src s)) :
++    let p := a.placement src s 29
++    let payload := a.payload src s
+     let w := stagedView a.v src p
+     ∃ mid, originalStage a.v src p a.pool payload = .ok mid ∧
+       let out := copyPool payload mid p.off
+-      checkedOutput a src s.toUTF8 29 mid = .ok out ∧ view out = .ok w ∧
+-      w.dynamicStrings out = .ok (a.refs.push (29,s.toUTF8)) ∧
+-      runtimeStrings w out = .ok (a.refs.push (29,s.toUTF8)) := by
++      checkedOutput a src s 29 mid = .ok out ∧ view out = .ok w ∧
++      w.dynamicStrings out = .ok (a.refs.push (29,s)) ∧
++      runtimeStrings w out = .ok (a.refs.push (29,s)) := by
+   intro p payload w
+   obtain ⟨mid,built,parsed,named,runtime⟩ := assembled a.v src p a.pool a.dyn ns s false old a.refs di po dynOwner m
+   have sm := source_metadata _ _ _ m.geometry m.seen m.bounds
+@@ -99,7 +99,7 @@
+     change le64.field (copyPool payload mid p.off) le64.header 0 .machine ≠ 8
+     rw [field_after_copy le64 le64.header mid payload p.off 0 (r.size ▸ fit) (Or.inl m.afterHeader),r.header]
+     exact machine
+-  exact ⟨mid,built,checked a src s.toUTF8 mid 29 w m.safe parsed word named runtime kept,parsed,named,runtime⟩
++  exact ⟨mid,built,checked a src s mid 29 w m.safe parsed word named runtime kept,parsed,named,runtime⟩
+ 
+ 
+ private theorem dispatch (a : Input) (src text out : ByteArray) (page : Nat) (g : Gates a src text 29 page)
+@@ -127,23 +127,23 @@
+ 
+ /-- The normal class dispatcher returns the byte array whose two fresh interpretations
+     the source-qualified construction established. -/
+-theorem original_insert (a : Input) (src : ByteArray) (s : String) (ns : ClassView.Section)
++theorem original_insert (a : Input) (src : ByteArray) (s : ByteArray) (ns : ClassView.Section)
+     (old : Array (Nat × Nat)) (di po dynOwner : Fin a.v.segments.size) (page : Nat)
+-    (g : Gates a src s.toUTF8 29 page)
+-    (m : Materials a.v src (a.placement src s.toUTF8 29) a.pool a.dyn ns s false old a.refs di po dynOwner)
++    (g : Gates a src s 29 page)
++    (m : Materials a.v src (a.placement src s 29) a.pool a.dyn ns s false old a.refs di po dynOwner)
+     (machine : sourceHeader src .machine ≠ 8)
+     (loadKind : ∀ prior, a.v.segments[a.load]? = some prior → prior.kind = 1)
+-    (resources : RetainedSegments.Resources a.v src (a.placement src s.toUTF8 29) (a.payload src s.toUTF8)) :
+-    let p := a.placement src s.toUTF8 29
+-    let payload := a.payload src s.toUTF8
++    (resources : RetainedSegments.Resources a.v src (a.placement src s 29) (a.payload src s)) :
++    let p := a.placement src s 29
++    let payload := a.payload src s
+     let w := stagedView a.v src p
+     ∃ mid, originalStage a.v src p a.pool payload = .ok mid ∧
+       let out := copyPool payload mid p.off
+-      setClassPath src s.toUTF8 false none page false = .ok out ∧ view out = .ok w ∧
+-      w.dynamicStrings out = .ok (a.refs.push (29,s.toUTF8)) ∧
+-      runtimeStrings w out = .ok (a.refs.push (29,s.toUTF8)) := by
++      setClassPath src s false none page false = .ok out ∧ view out = .ok w ∧
++      w.dynamicStrings out = .ok (a.refs.push (29,s)) ∧
++      runtimeStrings w out = .ok (a.refs.push (29,s)) := by
+   intro p payload w
+   obtain ⟨mid,built,post,parsed,named,runtime⟩ := stage_checked a src s ns old di po dynOwner m machine loadKind resources
+-  exact ⟨mid,built,from_stage a src s.toUTF8 mid _ page g built post,parsed,named,runtime⟩
++  exact ⟨mid,built,from_stage a src s mid _ page g built post,parsed,named,runtime⟩
+ 
+ end Patchelf.Research.SourceStage
+--- a/Insertion.lean
++++ b/Insertion.lean
+@@ -1,33 +1,38 @@
+ import Patchelf.CLI.Flags
++import RawPool
+ 
+ namespace Patchelf.Research.ProductionInsertion
+ open Elf CLI
+-abbrev request (s : String) (dest : Option String := none) (files : Array String := #[]) : FlagArgs :=
+-  {files, values := (dest.map (fun d => ("--output", Sum.inl d))).toList ++ [("--set-rpath",Sum.inr s.toUTF8)]}
+-
+-theorem publish_insertion (src dst : ByteArray) (s : String) (dest : Option String) (files : Array String) (opts : Options) (path : System.FilePath)
++abbrev requestBytes (s : ByteArray) (dest : Option String := none) (files : Array String := #[]) : FlagArgs :=
++  {files, values := (dest.map (fun d => ("--output", Sum.inl d))).toList ++ [("--set-rpath",Sum.inr s)]}
++
++theorem publish_insertion_bytes (src dst : ByteArray) (s : ByteArray) (dest : Option String) (files : Array String) (opts : Options) (path : System.FilePath)
+     (w₀ w₁ : Void IO.RealWorld)
+     (read : IO.FS.readBinFile path w₀ = .ok src w₁)
+     (source : (parse src).isOk = true)
+     (target : (validateBytes dst).isOk = true)
+-    (candidate : ClassView.setClassPath src s.toUTF8 opts.forceRpath none (opts.pageSize.getD 4096) false = .ok dst) :
+-    flagFile (request s dest files) opts path w₀ =
++    (candidate : ClassView.setClassPath src s opts.forceRpath none (opts.pageSize.getD 4096) false = .ok dst) :
++    flagFile (requestBytes s dest files) opts path w₀ =
+       (do Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
+-          publishFlagFile (request s dest files) opts path src dst) w₁ := by
++          publishFlagFile (requestBytes s dest files) opts path src dst) w₁ := by
+   have bind_read (k : ByteArray → IO Unit) :
+       (IO.FS.readBinFile path >>= k) w₀ = k src w₁ := by
+     change EST.bind _ _ _ = _
+     simp [EST.bind,read]
+   unfold flagFile
+   rw [bind_read]
+-  change ClassView.setClassPath src s.toByteArray opts.forceRpath none (opts.pageSize.getD 4096) false = .ok dst at candidate
+   have left {α β : Type} (x : α) (f : α → IO β) : (pure x >>= f : IO β) = f x := rfl
+   have right (act : IO Unit) : (act >>= fun x => pure x) = act := by
+     funext w
+     change EST.bind _ _ _ = _
+     unfold EST.bind
+     cases act w <;> rfl
+-  cases dest <;> simp [request, FlagArgs.value, FlagArgs.pathValue, FlagArgs.has, List.lookup, candidate, source, target, left,right]
++  cases dest <;> simp [requestBytes, FlagArgs.value, FlagArgs.pathValue, FlagArgs.has, List.lookup, candidate, source, target, left,right]
++
++abbrev request (s : String) (dest : Option String := none) (files : Array String := #[]) := requestBytes s.toUTF8 dest files
++
++abbrev publish_insertion (src dst : ByteArray) (s : String) (dest : Option String) (files : Array String) :=
++  @publish_insertion_bytes src dst s.toUTF8 dest files
+ 
+ /-- An ordered source pool contains the request at an entry boundary.
+     Offsets can also name suffixes in ELF. That larger domain is distinct
+@@ -91,13 +96,7 @@
+ 
+ /-- The allocating writer's actual appended payload supports the request
+     at its original pool length, independently of its destination address. -/
+-theorem appended_path (pool : ByteArray) (s : String) (safe : StringTable.NoNullBytes s.toUTF8) :
+-    (StringTable.mk (pool ++ s.toUTF8.push 0)).lookup pool.size = some s.toUTF8 := by
+-  have push (b : ByteArray) : b.push 0 = b ++ ⟨#[0]⟩ := by
+-    apply ByteArray.ext
+-    simp only [ByteArray.data_push, ByteArray.data_append, Array.push_eq_append]
+-  simpa [StringTable.append, push, ByteArray.append_assoc] using
+-    StringTable.append_lookup ⟨pool⟩ s safe
++abbrev appended_path (pool : ByteArray) (s : String) := raw_appended_path pool s.toUTF8
+ 
+ /-- Retain any already terminated string, including a suffix or repeated
+     reference, when the class writer places further bytes after the pool. -/
+@@ -203,12 +202,12 @@
+ /-- Both the section and runtime interpretations invoke this identical
+     reference reader. Existing successful lookups retain their occurrence
+     order and suffix meanings; the newly appended row selects the new text. -/
+-theorem insertion_references (pool : ByteArray) (rows : Array (Nat × Nat)) (addr : Nat) (s : String)
++theorem insertion_references (pool : ByteArray) (rows : Array (Nat × Nat)) (addr : Nat) (s : ByteArray)
+     (refs : Array (Nat × ByteArray)) (source : ClassView.refStrings pool rows = .ok refs)
+-    (force : Bool) (safe : StringTable.NoNullBytes s.toUTF8) :
++    (force : Bool) (safe : StringTable.NoNullBytes s) :
+     let tag := if force then 15 else 29
+-    ClassView.refStrings (pool ++ s.toUTF8.push 0) ((rows.map (movePool addr (pool.size + s.toUTF8.size + 1))).push (tag,pool.size)) =
+-      .ok (refs.push (tag,s.toUTF8)) := by
++    ClassView.refStrings (pool ++ s.push 0) ((rows.map (movePool addr (pool.size + s.size + 1))).push (tag,pool.size)) =
++      .ok (refs.push (tag,s)) := by
+   dsimp only
+   unfold ClassView.refStrings at source ⊢
+   simp only [bind_pure] at source ⊢
+@@ -236,8 +235,8 @@
+     · intro eq; cases eq
+   · intro x
+     dsimp
+-    have add := appended_path pool s safe
+-    change (StringTable.mk (pool ++ s.toByteArray.push 0)).lookup pool.size = some s.toByteArray at add
++    have add := raw_appended_path pool s safe
++    change (StringTable.mk (pool ++ s.push 0)).lookup pool.size = some s at add
+     cases force <;> simp [add] <;> rfl
+ 
+ /-- Insertion is selected by the section reader on the original file.
+--- a/InsertionOutput.lean
++++ b/InsertionOutput.lean
+@@ -19,6 +19,20 @@
+       pure (.files (request s (some dest) #["input.elf"])) :=
+   parse_one_file _ _ process literal literalDest direct
+ 
++theorem parsed_raw_at (s dest : String) (ambiguous : s.contains '�' = true)
++    (literal : s.startsWith "@" = false) (literalDest : dest.startsWith "@" = false)
++    (w w' : Void IO.RealWorld) (bytes : ByteArray) (read : processOperand 2 s w = .ok bytes w') :
++    parseFlagArgs ["--set-rpath",s,"--output",dest,"input.elf"] {} true w =
++      .ok (.files (requestBytes bytes (some dest) #["input.elf"])) w' := by
++  rw [parse_operand s dest true literalDest]
++  have step {α β : Type} (x : IO α) (k : α → IO β) (b : α)
++      (h : x w = .ok b w') : (x >>= k) w = k b w' := by
++    change EST.bind _ _ _ = _
++    simp only [EST.bind,h]
++  apply step
++  simp only [resolvePathValue,ambiguous,Bool.true_and,if_true,literal]
++  exact step (processOperand 2 s) pure bytes read
++
+ theorem insert_to_destination (src dst : ByteArray) (s dest : String) (files : Array String)
+     (opts : Options) (path : System.FilePath) (w₀ w₁ : Void IO.RealWorld)
+     (read : IO.FS.readBinFile path w₀ = .ok src w₁) (chosen : opts.outputPath = some ⟨dest⟩)
+--- a/JointOrdinarySource.lean
++++ b/JointOrdinarySource.lean
+@@ -8,8 +8,8 @@
+ private def verify (label : String) {P : Prop} [Decidable P] : Except String (PLift P) :=
+   if h : P then .ok ⟨h⟩ else .error label
+ 
+-def gates (src : ByteArray) (s : String) (a : Input) (m : Packet src s a) :
+-    Except String (PLift (Gates a src s.toUTF8 29 4096)) := do
++def gates (src : ByteArray) (s : ByteArray) (a : Input) (m : Packet src s a) :
++    Except String (PLift (Gates a src s 29 4096)) := do
+   let g := m.materials
+   return ⟨⟨g.seen,g.dynamic,g.str,(←verify "pool identity").down,(←verify "source strings").down,
+     .inr rfl,(←verify "source already has path").down,(←verify "existing cache").down,
+@@ -20,21 +20,21 @@
+     (←verify "other loaded page ranges").down,(←verify "page crossing").down,(←verify "spare row").down,
+     (←verify "DT_STRTAB").down,(←verify "DT_STRSZ").down,(←verify "source pool coordinates").down⟩⟩
+ 
+-structure Admission (src : ByteArray) (s : String) where
++structure Admission (src : ByteArray) (s : ByteArray) where
+   a : Input
+   material : Packet src s a
+-  operation : Gates a src s.toUTF8 29 4096
++  operation : Gates a src s 29 4096
+   typed : SelectedInput src s a 29
+-  retained : RetainedSegments.Resources a.v src (a.placement src s.toUTF8 29) (a.payload src s.toUTF8)
++  retained : RetainedSegments.Resources a.v src (a.placement src s 29) (a.payload src s)
+   machine : a.v.format.field src a.v.format.header 0 .machine ≠ 8
+   loadType : ∀ old, a.v.segments[a.load]? = some old → old.kind = 1
+ 
+-def read (src : ByteArray) (s : String) : Except String (Admission src s) := do
++def read (src : ByteArray) (s : ByteArray) : Except String (Admission src s) := do
+   let a ← readOrdinary src
+   let m ← qualify src s a
+   let g ← gates src s a m
+   let i ← typedWitness src s a 29
+-  let ok ← verify (P := RetainedSegments.admitted a.v src (a.placement src s.toUTF8 29) (a.payload src s.toUTF8) = true)
++  let ok ← verify (P := RetainedSegments.admitted a.v src (a.placement src s 29) (a.payload src s) = true)
+     "retained segment intersects writes"
+   let machine ← verify (P := a.v.format.field src a.v.format.header 0 .machine ≠ 8) "MIPS"
+   let some old := a.v.segments[a.load]? | throw "pool LOAD absent"
+--- a/LiteralOutput.lean
++++ b/LiteralOutput.lean
+@@ -68,7 +68,7 @@
+     (parse_insertion_output s dest false lit litDest rfl) rfl named
+   rw [run]
+   have file := fun dbg => file_eq s dest src out dbg only (publish dbg)
+-  unfold literalCommand
++  unfold literalCommand parsedCommand
+   simp only [show (parsedArgs s dest).has "--debug" = false from rfl,
+     show (parsedArgs s dest).has "--force-rpath" = false from rfl,
+     show (parsedArgs s dest).value "--page-size" = none from rfl, Option.bind_none, Bool.false_or,
+--- a/MaterialAdmission.lean
++++ b/MaterialAdmission.lean
+@@ -27,17 +27,17 @@
+     (←proofOf "mapping start").down,(←proofOf "mapping end").down,(←proofOf "mapping origin").down,
+     (←proofOf "other LOAD coverage").down⟩⟩
+ 
+-structure Packet (src : ByteArray) (s : String) (a : Input) where
++structure Packet (src : ByteArray) (s : ByteArray) (a : Input) where
+   ns : ClassView.Section
+   old : Array (Nat × Nat)
+   di : Fin a.v.segments.size
+   po : Fin a.v.segments.size
+   dynOwner : Fin a.v.segments.size
+-  materials : Materials a.v src (a.placement src s.toUTF8 29) a.pool a.dyn ns s false old a.refs di po dynOwner
++  materials : Materials a.v src (a.placement src s 29) a.pool a.dyn ns s false old a.refs di po dynOwner
+ 
+-def qualify (src : ByteArray) (s : String) (a : Input) : Except String (Packet src s a) := do
++def qualify (src : ByteArray) (s : ByteArray) (a : Input) : Except String (Packet src s a) := do
+   let v := a.v
+-  let p := a.placement src s.toUTF8 29
++  let p := a.placement src s 29
+   let some ns := v.sections[v.names]? | throw "section name owner"
+   let old ← v.format.rows src a.dyn.file
+   if hd : a.di < v.segments.size then
+@@ -72,17 +72,17 @@
+ 
+ /-- Source packet directly yields realization and both fresh observations of the requested path. -/
+ theorem Packet.realizes (w : Packet src text a) :
+-    let p := a.placement src text.toUTF8 29
+-    let payload := a.pool.file.bytes src ++ text.toUTF8.push 0
++    let p := a.placement src text 29
++    let payload := a.pool.file.bytes src ++ text.push 0
+     ∃ mid, originalStage a.v src p a.pool payload = .ok mid ∧
+       let out := copyPool payload mid p.off
+-      let expected := a.refs.push (29,text.toUTF8)
++      let expected := a.refs.push (29,text)
+       view out = .ok (stagedView a.v src p) ∧
+         (stagedView a.v src p).dynamicStrings out = .ok expected ∧
+         runtimeStrings (stagedView a.v src p) out = .ok expected :=
+   assembled _ _ _ _ _ _ _ false _ _ _ _ _ w.materials
+ 
+-def readMaterials (src : ByteArray) (s : String) : Except String ((a : Input) × Packet src s a) := do
++def readMaterials (src : ByteArray) (s : ByteArray) : Except String ((a : Input) × Packet src s a) := do
+   let a ← readOrdinary src
+   return ⟨a, ← qualify src s a⟩
+ 
+--- a/NativePublic.lean
++++ b/NativePublic.lean
+@@ -17,10 +17,51 @@
+   simp only [stringViews,header,bind,Except.bind,sections,program]
+   rfl
+ 
++/-- The source and target each select and read their own section and runtime string tables. -/
++structure InsertionMeaning (src raw out : ByteArray) (refs : Array (Nat × ByteArray)) : Prop where
++  sourceParsed : (parse src).isOk = true
++  valid : validateBytes out = .ok ()
++  old : stringViews src = .ok (refs,refs)
++  new : stringViews out = .ok (refs.push (29,raw),refs.push (29,raw))
++
++theorem native_bytes {src raw : ByteArray} (j : JointOrdinary.Admission src raw) :
++    ∃ out, setClassPath src raw false none 4096 false = .ok out ∧ InsertionMeaning src raw out j.a.refs := by
++  let a := j.a
++  let m := j.material
++  let i := j.typed
++  have machine : sourceHeader src .machine ≠ 8 := by
++    simpa only [m.materials.geometry.format,sourceHeader] using j.machine
++  obtain ⟨mid,stage,written,viewOut,sectionStrings,runtime⟩ := original_insert
++    a src raw m.ns m.old m.di m.po m.dynOwner 4096 j.operation m.materials machine j.loadType j.retained
++  let out := copyPool (a.payload src raw) mid (a.placement src raw 29).off
++  have stageTyped : i.before = .ok mid := by
++    change originalStage i.v src i.p i.pool i.payload = _
++    rw [i.view,i.placement,i.sourcePool,show i.payload = _ from i.sourcePayload.symm]
++    exact stage
++  have valid := (i.dynamic_of_gates m j.operation).valid_after stageTyped
++  change validateBytes (copyPool i.payload mid i.p.off) = .ok () at valid
++  rw [show i.payload = _ from i.sourcePayload.symm,i.placement] at valid
++  have parsed : (parse src).isOk = true := by
++    rw [parsed_source src i.h i.tables.header i.resources.loadable.toIsValid]; rfl
++  exact ⟨out,written,parsed,valid,
++    read_views src _ _ j.operation.parsed j.operation.strings j.operation.runtime,
++    read_views out _ _ viewOut sectionStrings runtime⟩
++
++/-- Each ambiguous Lean text uses precisely the bytes supplied by the reached process operand read. -/
++theorem native_public_bytes {src raw : ByteArray} (j : JointOrdinary.Admission src raw) :
++    ∃ out, setClassPath src raw false none 4096 false = .ok out ∧ InsertionMeaning src raw out j.a.refs ∧
++      ∀ (s dest : String) (first afterArg : Void IO.RealWorld), s.contains '�' = true →
++        CLI.processOperand 2 s first = .ok raw afterArg → s.startsWith "@" = false →
++        dest.startsWith "@" = false → dest ≠ "" → ReachedSource src afterArg →
++        main ["--set-rpath",s,"--output",dest,"input.elf"] first = literalCommand dest out afterArg := by
++  obtain ⟨out,written,meaning⟩ := native_bytes j
++  exact ⟨out,written,meaning,fun s dest wi wa amb arg lit ld nd reached =>
++    raw_publication_at s dest src raw out wi wa amb arg lit ld nd reached meaning.sourceParsed meaning.valid written⟩
++
+ /-- Source-only public success for native nonempty RUNPATH insertion in the
+ selected zero-advance family. Produces bytes, their actual meaning, finite
+ validation and the effect of the real literal CLI on a reached input read. -/
+-theorem native_public {src : ByteArray} {s : String} (j : JointOrdinary.Admission src s) :
++theorem native_public {src : ByteArray} {s : String} (j : JointOrdinary.Admission src s.toUTF8) :
+     ∃ out, setClassPath src s.toUTF8 false none 4096 false = .ok out ∧
+       validateBytes out = .ok () ∧
+       stringViews src = .ok (j.a.refs,j.a.refs) ∧
+@@ -32,31 +73,13 @@
+         (CLI.runFlags ["--set-rpath",s,"--output",dest,"input.elf"] false initial = literalCommand dest out initial) ∧
+         (s.contains '�' = false →
+           main ["--set-rpath",s,"--output",dest,"input.elf"] initial = literalCommand dest out initial) := by
+-  let a := j.a
+-  let m := j.material
+-  let i := j.typed
+-  have machine : sourceHeader src .machine ≠ 8 := by
+-    simpa only [m.materials.geometry.format,sourceHeader] using j.machine
+-  obtain ⟨mid,stage,written,viewOut,sectionStrings,runtime⟩ := original_insert
+-    a src s m.ns m.old m.di m.po m.dynOwner 4096 j.operation m.materials machine j.loadType j.retained
+-  let out := copyPool (a.payload src s.toUTF8) mid (a.placement src s.toUTF8 29).off
+-  have stageTyped : i.before = .ok mid := by
+-    change originalStage i.v src i.p i.pool i.payload = _
+-    rw [i.view,i.placement,i.sourcePool,show i.payload = _ from i.sourcePayload.symm]
+-    exact stage
+-  have valid := (i.dynamic_of_gates m j.operation).valid_after stageTyped
+-  change validateBytes (copyPool i.payload mid i.p.off) = .ok () at valid
+-  rw [show i.payload = _ from i.sourcePayload.symm,i.placement] at valid
+-  have parsed : (parse src).isOk = true := by
+-    rw [parsed_source src i.h i.tables.header i.resources.loadable.toIsValid]; rfl
+-  refine ⟨out,written,valid,?_,?_,?_⟩
+-  · exact read_views src j.a.v j.a.refs j.operation.parsed j.operation.strings j.operation.runtime
+-  · exact read_views out _ _ viewOut sectionStrings runtime
+-  · intro dest initial literal literalDest named reached
+-    constructor
+-    · exact literal_publication_at s dest src out initial false rfl literal literalDest named reached parsed valid written
+-    · intro direct
+-      rw [OutputAction.dispatch]
+-      exact literal_publication_at s dest src out initial true (by simpa using direct) literal literalDest named reached parsed valid written
++  obtain ⟨out,written,meaning⟩ := native_bytes j
++  refine ⟨out,written,meaning.valid,meaning.old,meaning.new,?_⟩
++  intro dest initial literal literalDest named reached
++  constructor
++  · exact literal_publication_at s dest src out initial false rfl literal literalDest named reached meaning.sourceParsed meaning.valid written
++  · intro direct
++    rw [OutputAction.dispatch]
++    exact literal_publication_at s dest src out initial true (by simpa using direct) literal literalDest named reached meaning.sourceParsed meaning.valid written
+ 
+ end Patchelf.Research.ProductionInsertion
+--- a/Output.lean
++++ b/Output.lean
+@@ -17,36 +17,63 @@
+     publishFlagFile a opts inputPath input out = writeOutput ⟨dest⟩ out := by
+   simp [publishFlagFile, chosen, target, writeOutput]
+ 
++theorem parse_operand (s dest : String) (process : Bool) (literalDest : dest.startsWith "@" = false) :
++    parseFlagArgs ["--set-rpath",s,"--output",dest,"input.elf"] {} process =
++      (do let bytes ← resolvePathValue s 2 process
++          return .files { values := [("--output",.inl dest),("--set-rpath",.inr bytes)], files := #["input.elf"] }) := by
++  have left {α β : Type} (x : α) (k : α → IO β) : (pure x >>= k : IO β) = k x := rfl
++  simp [parseFlagArgs,parseFlagArgs.go,switches,operands,resolveValue,literalDest,
++    FlagArgs.value,FlagArgs.pathValue,FlagArgs.has,List.lookup,left]
++
+ theorem parse_one_file (path dest : String) (process : Bool)
+     (pathLiteral : path.startsWith "@" = false) (destLiteral : dest.startsWith "@" = false)
+     (direct : (process && path.contains '�') = false) :
+     parseFlagArgs ["--set-rpath",path,"--output",dest,"input.elf"] {} process =
+       pure (.files { values := [("--output",.inl dest),("--set-rpath",.inr path.toUTF8)], files := #["input.elf"] }) := by
+-  simp [parseFlagArgs,parseFlagArgs.go,switches,operands,resolvePathValue,resolveValue,
+-    pathLiteral,destLiteral,direct,FlagArgs.value,FlagArgs.pathValue,FlagArgs.has,List.lookup]
++  rw [parse_operand _ _ _ destLiteral]
++  simp [resolvePathValue,pathLiteral,direct]
+   rfl
+ 
+-private theorem io_pure_bind (x : α) (f : α → IO β) : (pure x >>= f) = f x := rfl
++def parsedCommand (a : FlagArgs) (dest : String) : IO UInt32 := do
++  try
++    let debug := a.has "--debug" || (← IO.getEnv "PATCHELF_DEBUG").isSome
++    Patchelf.Log.setEnabled debug
++    let opts : Options := {
++      debug
++      pageSize := (a.value "--page-size").bind String.toNat?
++      outputPath := some ⟨dest⟩
++      forceRpath := a.has "--force-rpath" }
++    for file in a.files do
++      Patchelf.Log.debug s!"processing {file}"
++      flagFile a opts file
++    return (0 : UInt32)
++  catch e =>
++    IO.eprintln s!"patchelf: {e}"
++    return (1 : UInt32)
++
++theorem run_parsed_at {process : Bool} (args : List String) (a : FlagArgs) (dest : String)
++    (wi wp : Void IO.RealWorld) (nonempty : args.isEmpty = false) (parsed : parseFlagArgs args {} process wi = .ok (.files a) wp)
++    (chosen : a.value "--output" = some dest) (named : dest ≠ "") :
++    runFlags args process wi = parsedCommand a dest wp := by
++  have left {α β : Type} (x : α) (k : α → IO β) : (pure x >>= k : IO β) = k x := rfl
++  have bound {α β : Type} {x y : IO α} (k : α → IO β) (eq : x wi = y wp) : (x >>= k) wi = (y >>= k) wp := by
++    change EST.bind _ _ _ = EST.bind _ _ _
++    simp only [EST.bind,eq]
++  have caught {x y : IO UInt32} (k : IO.Error → IO UInt32) (eq : x wi = y wp) :
++      (tryCatch x k) wi = (tryCatch y k) wp := by
++    change EST.tryCatch _ _ _ = EST.tryCatch _ _ _
++    simp only [EST.tryCatch,eq]
++  simp [runFlags,parsedCommand,nonempty,left]
++  apply bound
++  apply caught
++  change EST.bind (parseFlagArgs args {} process) _ wi = _
++  simp [EST.bind,parsed,chosen,Option.filter,named]
+ 
+ theorem run_parsed_output {process : Bool} (args : List String) (a : FlagArgs) (dest : String)
+     (nonempty : args.isEmpty = false) (parsed : parseFlagArgs args {} process = pure (.files a))
+     (chosen : a.value "--output" = some dest) (named : dest ≠ "") :
+-    runFlags args process = (do
+-      try
+-        let debug := a.has "--debug" || (← IO.getEnv "PATCHELF_DEBUG").isSome
+-        Patchelf.Log.setEnabled debug
+-        let opts : Options := {
+-          debug
+-          pageSize := (a.value "--page-size").bind String.toNat?
+-          outputPath := some ⟨dest⟩
+-          forceRpath := a.has "--force-rpath" }
+-        for file in a.files do
+-          Patchelf.Log.debug s!"processing {file}"
+-          flagFile a opts file
+-        return (0 : UInt32)
+-      catch e =>
+-        IO.eprintln s!"patchelf: {e}"
+-        return (1 : UInt32)) := by
+-  simp [runFlags, nonempty, parsed, io_pure_bind, chosen, Option.filter, named]
++    runFlags args process = parsedCommand a dest := by
++  funext w
++  exact run_parsed_at args a dest w w nonempty (by rw [parsed]; rfl) chosen named
+ 
+ end Patchelf.Research.OutputAction
+--- a/PerRunOutput.lean
++++ b/PerRunOutput.lean
+@@ -35,16 +35,17 @@
+   change EST.tryCatch _ _ _ = EST.tryCatch _ _ _
+   simp only [EST.tryCatch,eq]
+ 
+-theorem literal_publication_at (s dest : String) (src out : ByteArray) (initial : Void IO.RealWorld)
+-    (process : Bool) (direct : (process && s.contains '�') = false)
+-    (lit : s.startsWith "@" = false) (litDest : dest.startsWith "@" = false) (named : dest ≠ "")
+-    (reached : ReachedSource src initial) (source : (parse src).isOk = true)
++private theorem parsed_publication_at (s dest : String) (src raw out : ByteArray)
++    (first initial : Void IO.RealWorld) (process : Bool)
++    (parsed : parseFlagArgs ["--set-rpath",s,"--output",dest,"input.elf"] {} process first =
++      .ok (.files (requestBytes raw (some dest) #["input.elf"])) initial)
++    (named : dest ≠ "") (reached : ReachedSource src initial) (source : (parse src).isOk = true)
+     (validation : validateBytes out = .ok ())
+-    (written : ClassView.setClassPath src s.toUTF8 false none 4096 false = .ok out) :
+-    runFlags ["--set-rpath",s,"--output",dest,"input.elf"] process initial = literalCommand dest out initial := by
+-  let a := request s (some dest) #["input.elf"]
+-  rw [run_parsed_output _ a dest rfl (parse_insertion_output s dest process lit litDest direct) rfl named]
+-  unfold literalCommand
++    (written : ClassView.setClassPath src raw false none 4096 false = .ok out) :
++    runFlags ["--set-rpath",s,"--output",dest,"input.elf"] process first = literalCommand dest out initial := by
++  let a := requestBytes raw (some dest) #["input.elf"]
++  rw [run_parsed_at _ a dest first initial rfl parsed rfl named]
++  unfold literalCommand parsedCommand
+   simp only [show a.has "--debug" = false from rfl, show a.has "--force-rpath" = false from rfl,
+     show a.value "--page-size" = none from rfl,Option.bind_none,Bool.false_or,
+     show a.files = #["input.elf"] from rfl,←Array.forIn_toList,List.forIn_cons,List.forIn_nil]
+@@ -70,11 +71,33 @@
+       simpa only [ReachedSource,env,enabled,logged,read] using reached
+     subst bytes
+     let opts : Options := {debug := setting.isSome,outputPath := some ⟨dest⟩}
+-    have p := publish_insertion src out s (some dest) #["input.elf"] opts "input.elf"
++    have p := publish_insertion_bytes src out raw (some dest) #["input.elf"] opts "input.elf"
+       w₃ w₄ read source (by rw [validation]; rfl) written
+     rw [OutputAction.publish_explicit _ opts "input.elf" src out (dest := dest) rfl rfl] at p
+     rw [p]
+     unfold literalFile
+     change _ = EST.bind (IO.FS.readBinFile "input.elf") _ w₃
+     simp only [EST.bind,read]
++
++theorem literal_publication_at (s dest : String) (src out : ByteArray) (initial : Void IO.RealWorld)
++    (process : Bool) (direct : (process && s.contains '�') = false)
++    (lit : s.startsWith "@" = false) (litDest : dest.startsWith "@" = false) (named : dest ≠ "")
++    (reached : ReachedSource src initial) (source : (parse src).isOk = true)
++    (validation : validateBytes out = .ok ())
++    (written : ClassView.setClassPath src s.toUTF8 false none 4096 false = .ok out) :
++    runFlags ["--set-rpath",s,"--output",dest,"input.elf"] process initial = literalCommand dest out initial := by
++  apply parsed_publication_at s dest src s.toUTF8 out initial initial process _ named reached source validation written
++  rw [parse_insertion_output s dest process lit litDest direct]
++  rfl
++
++theorem raw_publication_at (s dest : String) (src raw out : ByteArray) (first initial : Void IO.RealWorld)
++    (ambiguous : s.contains '�' = true) (arg : processOperand 2 s first = .ok raw initial)
++    (lit : s.startsWith "@" = false) (litDest : dest.startsWith "@" = false) (named : dest ≠ "")
++    (reached : ReachedSource src initial) (source : (parse src).isOk = true)
++    (validation : validateBytes out = .ok ())
++    (written : ClassView.setClassPath src raw false none 4096 false = .ok out) :
++    main ["--set-rpath",s,"--output",dest,"input.elf"] first = literalCommand dest out initial := by
++  rw [dispatch]
++  exact parsed_publication_at s dest src raw out first initial true
++    (parsed_raw_at s dest ambiguous lit litDest first initial raw arg) named reached source validation written
+ end Patchelf.Research.ProductionInsertion
+--- a/PoolRead.lean
++++ b/PoolRead.lean
+@@ -262,11 +262,11 @@
+     follows from LOAD geometry, the physical copy and the old reference meaning.
+     No target pool lookup, backing success or returned string vector is assumed. -/
+ theorem runtime_after_copy (v : View) (staged pool : ByteArray) (off va : Nat)
+-    (s : String) (force : Bool) (oldRows : Array (Nat × Nat)) (refs : Array (Nat × ByteArray))
++    (s : ByteArray) (force : Bool) (oldRows : Array (Nat × Nat)) (refs : Array (Nat × ByteArray))
+     (id owner : Fin v.segments.size) (dyn : Span)
+-    (old : refStrings pool oldRows = .ok refs) (safe : StringTable.NoNullBytes s.toUTF8)
+-    : let letPayload := pool ++ s.toUTF8.push 0
+-      let letRows := (oldRows.map (movePool va (pool.size+s.toUTF8.size+1))).push
++    (old : refStrings pool oldRows = .ok refs) (safe : StringTable.NoNullBytes s)
++    : let letPayload := pool ++ s.push 0
++      let letRows := (oldRows.map (movePool va (pool.size+s.size+1))).push
+         ((if force then 15 else 29),pool.size)
+       let letOut := copyPool letPayload staged off
+       ∀ (_fit : off+letPayload.size ≤ staged.size)
+@@ -281,7 +281,7 @@
+     (_priorRows : v.format.rows staged dyn = .ok letRows)
+     (_strtab : coordinate letRows 5 = .ok va)
+     (_strsz : coordinate letRows 10 = .ok letPayload.size),
+-    runtimeStrings v letOut = .ok (refs.push ((if force then 15 else 29),s.toUTF8)) := by
++    runtimeStrings v letOut = .ok (refs.push ((if force then 15 else 29),s)) := by
+   intro letPayload letRows letOut fit before mapping elect table origin apart priorRows strtab strsz
+   dsimp only [letOut] at ⊢
+   unfold runtimeStrings
+@@ -382,18 +382,18 @@
+ 
+ /-- Read the output anew from byte zero and execute both production consumers. -/
+ theorem fresh_strings_after_copy (stage pool : ByteArray) (off va : Nat)
+-    (s : String) (force : Bool) (oldRows : Array (Nat × Nat)) (refs : Array (Nat × ByteArray))
++    (s : ByteArray) (force : Bool) (oldRows : Array (Nat × Nat)) (refs : Array (Nat × ByteArray))
+     (v : View) (id owner : Fin v.segments.size) (dyn str ns : ClassView.Section)
+-    (old : refStrings pool oldRows = .ok refs) (safe : StringTable.NoNullBytes s.toUTF8)
++    (old : refStrings pool oldRows = .ok refs) (safe : StringTable.NoNullBytes s)
+     (parsed : view stage = .ok v) (ident : stage.extract 0 4 = Layout.magic)
+     (cls : stage[4]? = some 2) (ord : stage[5]? = some 1) (ver : stage[6]? = some 1) :
+     let f := Format.mk true false
+     let h := f.field stage f.header 0
+-    let payload := pool ++ s.toUTF8.push 0
+-    let rows := (oldRows.map (movePool va (pool.size+s.toUTF8.size+1))).push
++    let payload := pool ++ s.push 0
++    let rows := (oldRows.map (movePool va (pool.size+s.size+1))).push
+       ((if force then 15 else 29),pool.size)
+     let output := copyPool payload stage off
+-    let expected := refs.push ((if force then 15 else 29),s.toUTF8)
++    let expected := refs.push ((if force then 15 else 29),s)
+     ∀ (_fit : off+payload.size ≤ stage.size) (_eh : f.header.size ≤ off)
+     (_ph : ∀ i < h .phnum, h .phoff+i*h .phentsize+f.program.size ≤ off)
+     (_sh : ∀ i < h .shnum, off+payload.size ≤ h .shoff+i*h .shentsize)
+--- a/RetainedAtResult.lean
++++ b/RetainedAtResult.lean
+@@ -10,21 +10,21 @@
+ 
+ /-- The returned object, parsed afresh, preserves the selected foreign program-header
+     observations and every byte of each of their actual source file spans. -/
+-theorem retained_at_result (a : Input) (src : ByteArray) (s : String) (ns : ClassView.Section)
++theorem retained_at_result (a : Input) (src : ByteArray) (s : ByteArray) (ns : ClassView.Section)
+     (old : Array (Nat × Nat)) (di po dynOwner : Fin a.v.segments.size) (page : Nat)
+-    (g : Gates a src s.toUTF8 29 page)
+-    (m : Materials a.v src (a.placement src s.toUTF8 29) a.pool a.dyn ns s false old a.refs di po dynOwner)
++    (g : Gates a src s 29 page)
++    (m : Materials a.v src (a.placement src s 29) a.pool a.dyn ns s false old a.refs di po dynOwner)
+     (machine : sourceHeader src .machine ≠ 8)
+     (loadKind : ∀ prior, a.v.segments[a.load]? = some prior → prior.kind = 1)
+-    (resources : RetainedSegments.Resources a.v src (a.placement src s.toUTF8 29) (a.payload src s.toUTF8)) :
+-    ∃ out w, setClassPath src s.toUTF8 false none page false = .ok out ∧ view out = .ok w ∧
+-      w.dynamicStrings out = .ok (a.refs.push (29,s.toUTF8)) ∧
+-      runtimeStrings w out = .ok (a.refs.push (29,s.toUTF8)) ∧
++    (resources : RetainedSegments.Resources a.v src (a.placement src s 29) (a.payload src s)) :
++    ∃ out w, setClassPath src s false none page false = .ok out ∧ view out = .ok w ∧
++      w.dynamicStrings out = .ok (a.refs.push (29,s)) ∧
++      runtimeStrings w out = .ok (a.refs.push (29,s)) ∧
+       ∀ i (hi : i < a.v.segments.size), let old := a.v.segments[i]
+         RetainedSegments.foreign old = true →
+           w.segments[i]? = some old ∧ old.file.bytes src = old.file.bytes out := by
+-  let p := a.placement src s.toUTF8 29
+-  let payload := a.payload src s.toUTF8
++  let p := a.placement src s 29
++  let payload := a.payload src s
+   obtain ⟨mid,built,run,parsed,named,runtime⟩ := original_insert a src s ns old di po dynOwner page g m machine loadKind resources
+   have fit : p.off+payload.size ≤ src.size := by
+     have same : p.poolSize = payload.size := m.payloadSize
+--- a/RowPayload.lean
++++ b/RowPayload.lean
+@@ -106,9 +106,9 @@
+     string-table operation, from the source pool's declared file binding. -/
+ theorem class_payload_eq {src : ByteArray} {h : ElfHeader} {g : Growth (sourceFile src h)}
+     {str : StringTable} {old : Array DynEntry} (roles : Roles (sourceFile src h) g str old)
+-    (pool : ClassView.Section) (s : String)
++    (pool : ClassView.Section) (s : ByteArray)
+     (binding : pool.file = ⟨(wireSection src h g.pool).offset.val,(wireSection src h g.pool).size.val⟩) :
+-    pool.file.bytes src ++ s.toUTF8.push 0 = (str.append s).1.bytes := by
++    pool.file.bytes src ++ s.push 0 = (str.appendPathBytes s).toTable.bytes := by
+   have rk : (wireSection src h g.pool).type = ShType.SHT_STRTAB := roleKind g.pool roles.poolContent
+   have r := roles.poolContent
+   simp only [Fin.getElem_fin,actual_row src h g.pool,sectionFromShdr] at r
+@@ -116,7 +116,7 @@
+   cases SectionContent.strtab.inj r
+   rw [binding]
+   apply ByteArray.ext
+-  simp only [Span.bytes,Reader.readBytes,StringTable.append, ByteArray.data_append, ByteArray.data_push, Array.push_eq_append,Array.append_assoc]
++  simp only [Span.bytes,Reader.readBytes,StringTable.appendPathBytes,StringSection.toTable, ByteArray.data_append, ByteArray.data_push, Array.push_eq_append,Array.append_assoc]
+ 
+ /-- Produce the content relation on the ordinary parser's real sections. The
+     scalar buffer is determined by originalStage and its source resources.
+@@ -124,21 +124,21 @@
+     changed DYNAMIC rows require a separate decoder proof. -/
+ def original_payload_rows (src staged : ByteArray) (h : ElfHeader)
+     (g : Growth (sourceFile src h)) (v : View) (p : PathPlacement) (pool : ClassView.Section)
+-    (str : StringTable) (s : String) (old rows : Array DynEntry)
++    (str : StringTable) (s : ByteArray) (old rows : Array DynEntry)
+     (roles : Roles (sourceFile src h) g str old)
+     (free : FreeOwners v src p.ds)
+     (fit : ∀ a ∈ p.assignments v, Fits a.schema a.base src.size a.slot a.value)
+-    (inside : p.off+(str.append s).1.bytes.size ≤ src.size)
+-    (room : sectionPayloadRoom src h g v p (str.append s).1.bytes)
+-    (stage : originalStage v src p pool (str.append s).1.bytes = .ok staged)
+-    (headers : PayloadHeaders src (copyPool (str.append s).1.bytes staged p.off)
+-      h g p.off (str.append s).1.bytes.size)
+-    (dynamic : let dst := copyPool (str.append s).1.bytes staged p.off
++    (inside : p.off+(str.appendPathBytes s).toTable.bytes.size ≤ src.size)
++    (room : sectionPayloadRoom src h g v p (str.appendPathBytes s).toTable.bytes)
++    (stage : originalStage v src p pool (str.appendPathBytes s).toTable.bytes = .ok staged)
++    (headers : PayloadHeaders src (copyPool (str.appendPathBytes s).toTable.bytes staged p.off)
++      h g p.off (str.appendPathBytes s).toTable.bytes.size)
++    (dynamic : let dst := copyPool (str.appendPathBytes s).toTable.bytes staged p.off
+                let sh := wireSection dst h g.dynamic
+                Decode.decodeDynamic dst sh.offset.val (sh.size.val / Layout.dynEntrySize) = rows) :
+-    PayloadRows (sourceFile src h) (sourceFile (copyPool (str.append s).1.bytes staged p.off) h)
+-      g (str.append s).1 rows := by
+-  let payload := (str.append s).1.bytes
++    PayloadRows (sourceFile src h) (sourceFile (copyPool (str.appendPathBytes s).toTable.bytes staged p.off) h)
++      g (str.appendPathBytes s).toTable rows := by
++  let payload := (str.appendPathBytes s).toTable.bytes
+   let dst := copyPool payload staged p.off
+   have frame : staged.size = src.size ∧ ∀ j,
+       (∀ a ∈ p.assignments v, j < a.span.pos ∨ a.span.pos+a.span.len ≤ j) → staged[j]? = src[j]? := by
+--- a/SourceEntries.lean
++++ b/SourceEntries.lean
+@@ -1,3 +1,4 @@
++import RawPool
+ import TypedPayload
+ import TypedDynamic
+ namespace Patchelf.Research.ProductionInsertion
+@@ -7,9 +8,9 @@
+ terminal tag. Physical spare-row availability is a separate source resource. -/
+ theorem entries_from_source {e : ElfFile} {g : Growth e} {p : StringTable} {pre : Array DynEntry}
+     {stop : DynEntry} (r : Roles e g p (pre.push stop)) (valid : e.IsValid)
+-    (s : String) (addr : UInt64) (force : Bool) (fit : p.bytes.size < 2^64) :
+-    PayloadRows.Entries (TypedDynamic.insert pre addr (UInt64.ofNat (p.append s).1.bytes.size)
+-      (if force then .rpath else .runpath) (UInt64.ofNat p.bytes.size) stop) (p.append s).1 := by
++    (s : ByteArray) (addr : UInt64) (force : Bool) (fit : p.bytes.size < 2^64) :
++    PayloadRows.Entries (TypedDynamic.insert pre addr (UInt64.ofNat (p.appendPathBytes s).toTable.bytes.size)
++      (if force then .rpath else .runpath) (UInt64.ofNat p.bytes.size) stop) (p.appendPathBytes s).toTable := by
+   have sourcePool : e.dynstr = some p := by
+     unfold ElfFile.dynstr
+     rw [r.str]
+@@ -34,7 +35,7 @@
+     have h : i < (pre.push stop).size := by simp; omega
+     have v := valid.dynamic_wf.2 _ _ sourceRows sourcePool i h (by simpa only [Array.getElem_push_lt hi] using str)
+     simpa only [Array.getElem_push_lt hi] using v
+-  have room := StringTable.append_size p s
++  have room := raw_append_size p s
+   exact ⟨TypedDynamic.terminated active (by cases force <;> decide) ended,TypedDynamic.back_null ended,
+     TypedDynamic.stringRefs bounds (by omega) (by rw [UInt64.toNat_ofNat_of_lt' fit]; omega) ended⟩
+ 
+--- a/StageAcceptance.lean
++++ b/StageAcceptance.lean
+@@ -6,7 +6,7 @@
+ 
+ /-- Data selected on the original input by the two parsers. All typed
+ source resources are attached to those selections. -/
+-structure TypedInput (src : ByteArray) (s : String) where
++structure TypedInput (src : ByteArray) (s : ByteArray) where
+   h : ElfHeader
+   g : Growth (sourceFile src h)
+   v : View
+@@ -19,20 +19,20 @@
+   resources : SourceGeometry (sourceFile src h) g
+   free : FreeOwners v src p.ds
+   fit : ∀ a ∈ p.assignments v, Fits a.schema a.base src.size a.slot a.value
+-  tables : TypedTables.SourceTables v p src (str.append s).1.bytes h
+-  present : sectionPayloadRoom src h g v p (str.append s).1.bytes
++  tables : TypedTables.SourceTables v p src (str.appendPathBytes s).toTable.bytes h
++  present : sectionPayloadRoom src h g v p (str.appendPathBytes s).toTable.bytes
+   ds : p.ds = g.pool.val
+   pos : p.off = g.pos
+   load : p.load = g.owner.val
+   ownerSize : p.loadSize = (sourceFile src h).phdrs[g.owner].filesz.val + g.extra
+   backed : (sourceFile src h).phdrs[g.owner].memsz = (sourceFile src h).phdrs[g.owner].filesz
+-  poolSize : p.poolSize = (str.append s).1.bytes.size
+-  request : g.requestBytes = s.toUTF8.size
++  poolSize : p.poolSize = (str.appendPathBytes s).toTable.bytes.size
++  request : g.requestBytes = s.size
+   fitsWord : str.bytes.size < 2^64
+ 
+ namespace TypedInput
+-variable {src : ByteArray} {s : String}
+-abbrev payload (i : TypedInput src s) := (i.str.append s).1.bytes
++variable {src : ByteArray} {s : ByteArray}
++abbrev payload (i : TypedInput src s) := (i.str.appendPathBytes s).toTable.bytes
+ abbrev before (i : TypedInput src s) := originalStage i.v src i.p i.pool i.payload
+ abbrev after (i : TypedInput src s) (mid : ByteArray) := copyPool i.payload mid i.p.off
+ abbrev rows (i : TypedInput src s) (force : Bool) := TypedDynamic.insert i.pre
+@@ -93,8 +93,8 @@
+   have place := t.placement i.g w i.ds i.pos i.load i.ownerSize i.backed
+   have own := entries_from_source i.roles i.resources.loadable.toIsValid s (UInt64.ofNat i.p.addr) force i.fitsWord
+   have count : (i.rows force).size = (i.pre.push i.stop).size + 1 := by simp [rows]
+-  have bytes := StringTable.append_size i.str s
+-  have valid := PayloadRows.valid i.roles w i.resources.loadable.toIsValid own (StringTable.append_wellFormed i.str s) (by omega)
++  have bytes := raw_append_size i.str s
++  have valid := PayloadRows.valid i.roles w i.resources.loadable.toIsValid own (raw_append_wellFormed i.str s) (by omega)
+   have parsed := parsed_source out i.h t.header valid
+   apply (validateBytes_iff _).mpr
+   unfold IsLoadableBytes
+--- a/TypedSuccess.lean
++++ b/TypedSuccess.lean
+@@ -5,7 +5,7 @@
+ open Elf Elf.ClassView SourceStage ProductionRemoval
+ 
+ namespace DynamicInput
+-variable {src : ByteArray} {s : String} {i : TypedInput src s} {force : Bool} {old : Array (Nat × Nat)}
++variable {src : ByteArray} {s : ByteArray} {i : TypedInput src s} {force : Bool} {old : Array (Nat × Nat)}
+ 
+ theorem sameStop (d : DynamicInput i force old) :
+     Decode.decodeDynEntry src (i.p.dynamic.pos+(old.size+1)*16) = i.stop := by
+--- a/TypedWitness.lean
++++ b/TypedWitness.lean
+@@ -76,12 +76,12 @@
+ 
+ /-- The witnessed typed interpretation is tied to the same elected operational
+     input, declared DYNAMIC extent and payload passed to the ordinary writer. -/
+-structure SelectedInput (src : ByteArray) (s : String) (a : Input) (tag : Nat)
++structure SelectedInput (src : ByteArray) (s : ByteArray) (a : Input) (tag : Nat)
+     extends TypedInput src s where
+   view : v = a.v
+-  placement : p = a.placement src s.toUTF8 tag
++  placement : p = a.placement src s tag
+   sourcePool : pool = a.pool
+-  sourcePayload : a.payload src s.toUTF8 = (str.append s).1.bytes
++  sourcePayload : a.payload src s = (str.appendPathBytes s).toTable.bytes
+   dynPos : p.dynamic.pos = (wireSection src h g.dynamic).offset.val
+   dynLen : p.dynamic.len = (wireSection src h g.dynamic).size.val
+   stopIndex : p.stop = pre.size
+@@ -89,15 +89,15 @@
+ 
+ /-- Admit the actual ordinary source placement against typed source interpretation.
+     Every computational guard reads only the original input, the request or its proposed coordinates. -/
+-def typedWitness (src : ByteArray) (s : String) (a : Input) (tag : Nat) :
++def typedWitness (src : ByteArray) (s : ByteArray) (a : Input) (tag : Nat) :
+     Except String (SelectedInput src s a tag) := do
+   let ⟨h,header⟩ ← success (Parse.parseHeader src) "original header"
+   let e := sourceFile src h
+-  let p := a.placement src s.toUTF8 tag
++  let p := a.placement src s tag
+   let ⟨di,dyn⟩ ← presentValue e.dynamicIdx "no typed DYNAMIC"
+   let ⟨bounds⟩ ← check (a.ds < e.sections.size ∧ di < e.sections.size ∧ a.load < e.phdrs.size)
+     "original role index out of bounds"
+-  let g : Growth e := ⟨⟨a.ds,bounds.1⟩,⟨di,bounds.2.1⟩,⟨a.load,bounds.2.2⟩,p.off,s.toUTF8.size⟩
++  let g : Growth e := ⟨⟨a.ds,bounds.1⟩,⟨di,bounds.2.1⟩,⟨a.load,bounds.2.2⟩,p.off,s.size⟩
+   let ⟨str,poolContent⟩ ← asPool e.sections[g.pool].content
+   let ⟨entries,dynContent⟩ ← asDynamic e.sections[g.dynamic].content
+   let ⟨stop,last⟩ ← presentValue entries.back? "empty typed DYNAMIC"
+@@ -107,7 +107,7 @@
+     simp [pre,eq]
+   let ⟨roles⟩ ← check (e.dynstrIdx = some g.pool.val ∧ g.pool ≠ g.dynamic ∧
+     e.header.shstrndx.toNat ≠ g.pool.val ∧ e.header.shstrndx.toNat ≠ g.dynamic.val) "typed owner binding"
+-  let payload := (str.append s).1.bytes
++  let payload := (str.appendPathBytes s).toTable.bytes
+   let ⟨resources⟩ ← geometry e g
+   let ⟨free⟩ ← SourceStage.admit a.v src p.ds
+   let ⟨fit⟩ ← check (∀ edit ∈ p.assignments a.v, Fits edit.schema edit.base src.size edit.slot edit.value)
