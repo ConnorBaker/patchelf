@@ -163,6 +163,45 @@ end Run
 
 /-! ## Op dispatch helpers (shared across subcommands) -/
 
+section
+open Patchelf.Elf
+
+/-- Other program payloads and file sections can observe the size fields that a
+    growing DYNAMIC shares with its section and program declarations. Elect
+    these file-coordinate reads on the original, including partial overlaps. -/
+def retainedDynamicSizeBytes (input : ByteArray) (e : ElfFile) (i j : Nat) : List Nat := Id.run do
+  let ph := e.header.phoff.val
+  let sh := e.header.shoff.val
+  let ps := ph + j * Layout.phdrSize + 32
+  let ss := sh + i * Layout.shdrSize + 32
+  let contains (start size pos : Nat) := start ≤ pos && pos < start + size
+  let sections := Decode.decodeShdrs input sh e.header.shnum.toNat
+  let borrowed (pos : Nat) :=
+    contains 0 Layout.ehdrSize pos ||
+    (contains ph (e.phdrs.size * Layout.phdrSize) pos && !contains ps 16 pos) ||
+    (contains sh (sections.size * Layout.shdrSize) pos && !contains ss 8 pos) ||
+    e.phdrs.zipIdx.any (fun (p,k) => k != j && hasProgramPayload p &&
+      !(p.type == Layout.PhType.PT_PHDR && p.offset.val == ph &&
+        p.filesz.val == e.phdrs.size * Layout.phdrSize) && contains p.offset.val p.filesz.val pos) ||
+    sections.zipIdx.any (fun (s,k) => k != i && s.type != Layout.ShType.SHT_NOBITS &&
+      s.type != Layout.ShType.SHT_NULL && contains s.offset.val s.size.val pos)
+  return ((List.range' ps 16) ++ (List.range' ss 8)).filter borrowed
+
+/-- Check the actual encoded byte at each original read, including output
+    obtained through a different layout policy. -/
+def retainsDynamicSizeBytes (src out : ByteArray) (before edited : ElfFile) : Bool := Id.run do
+  let some i := before.dynamicIdx | return true
+  let some old := before.sections[i]? | return true
+  let some new := edited.sections[i]? | return true
+  if new.encodedSize ≤ old.encodedSize then return true
+  for (p,j) in before.phdrs.zipIdx do
+    if p.type == Layout.PhType.PT_DYNAMIC && p.offset == old.offset && p.vaddr == old.addr then
+      unless (retainedDynamicSizeBytes src before i j).all (fun pos =>
+        src[pos]?.isSome && src[pos]? == out[pos]?) do return false
+  return true
+
+end
+
 /-- Wrap a typed-op that requires `e.dynamic.isSome`.  Routes
     bytes → typed → op → bytes → `encodeWith opts.pageSize`.
 
@@ -182,7 +221,10 @@ def runDynOp (opts : Options) (opName : String) (e : Patchelf.Elf.ElfFile)
           let hSome : v.dynamic.isSome := by rw [h]; rfl
           let v' := f v hSome
           let e' := Patchelf.Elf.Adapter.toElfFile e v'
-          .ok (.bytes (Patchelf.Elf.encodeEditWith opts.pageSize e e' source))
+          let bytes := Patchelf.Elf.encodeEditWith opts.pageSize e e' source
+          if source.any (fun input => !retainsDynamicSizeBytes input bytes e e') then
+            .error (Run.badPrecondition opName "dynamic table growth conflicts with a retained header byte")
+          else .ok (.bytes bytes)
 
 /-- No-precondition wrapper.  See `runDynOp` for the page-size note. -/
 def runOpNoPre (opts : Options) (e : Patchelf.Elf.ElfFile)
