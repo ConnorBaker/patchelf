@@ -1,0 +1,50 @@
+✔ [195/227] Built Patchelf.Elf.MappedPathSet (2.4s)
+✔ [196/227] Built Patchelf.Elf.Adapter (3.3s)
+✔ [197/227] Built Patchelf.Elf.Adapter:c.o (1.0s)
+✔ [198/227] Built Patchelf.Elf.AdapterRoundtrip (1.1s)
+✔ [199/227] Built Patchelf.Elf.OpAdapterPreservation (2.0s)
+✔ [200/227] Built Patchelf.CLI (3.2s)
+✔ [201/227] Built Patchelf.Elf.MappedPathSet:c.o (4.3s)
+✔ [202/227] Built Patchelf.CLI.PathSharing (1.5s)
+✔ [203/227] Built Patchelf.CLI.FlagArgs (1.8s)
+✔ [204/227] Built Patchelf.CLI.PathSharing:c.o (403ms)
+✔ [205/227] Built Patchelf.CLI.Maps (1.0s)
+✔ [206/227] Built Patchelf.CLI.OldSections (2.2s)
+✔ [207/227] Built Patchelf.CLI.FlagArgs:c.o (965ms)
+✔ [208/227] Built Patchelf.CLI.PathOccurrences (1.5s)
+✔ [209/227] Built Patchelf.CLI.PathRows (1.7s)
+✔ [210/227] Built Patchelf.CLI.Maps:c.o (1.4s)
+✔ [211/227] Built Patchelf.CLI.OldSections:c.o (1.2s)
+✔ [212/227] Built Patchelf.CLI.RenameNames (1.5s)
+✔ [213/227] Built Patchelf.CLI.PathRows:c.o (435ms)
+✔ [214/227] Built Patchelf.CLI.PathOccurrences:c.o (1.3s)
+✔ [215/227] Built Patchelf.CLI.RenameNames:c.o (1.0s)
+✔ [216/227] Built Patchelf.CLI:c.o (6.4s)
+✔ [217/227] Built Patchelf.CLI.Flags (5.5s)
+✔ [218/227] Built Patchelf.Main (1.6s)
+✔ [219/227] Built Patchelf.Main:c.o (527ms)
+✔ [220/227] Built Patchelf.CLI.Flags:c.o (3.9s)
+✔ [221/227] Built patchelf:exe (2.7s)
+✖ [222/227] Building Patchelf.Elf.OpToElfFactor (68s)
+trace: .> LEAN_PATH=/tmp/patchelf-nix-verneed-native-Yl0TdWRP/repo/lean/.lake/packages/Cli/.lake/build/lib/lean:/tmp/patchelf-nix-verneed-native-Yl0TdWRP/repo/lean/.lake/build/lib/lean /home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean /tmp/patchelf-nix-verneed-native-Yl0TdWRP/repo/lean/Patchelf/Elf/OpToElfFactor.lean -o /tmp/patchelf-nix-verneed-native-Yl0TdWRP/repo/lean/.lake/build/lib/lean/Patchelf/Elf/OpToElfFactor.olean -i /tmp/patchelf-nix-verneed-native-Yl0TdWRP/repo/lean/.lake/build/lib/lean/Patchelf/Elf/OpToElfFactor.ilean -c /tmp/patchelf-nix-verneed-native-Yl0TdWRP/repo/lean/.lake/build/ir/Patchelf/Elf/OpToElfFactor.c --setup /tmp/patchelf-nix-verneed-native-Yl0TdWRP/repo/lean/.lake/build/ir/Patchelf/Elf/OpToElfFactor.setup.json --json
+error: Patchelf/Elf/OpToElfFactor.lean:277:2: Type mismatch
+  applyTypeOpt_dynamic_comm e iDyn d ShType.SHT_GNU_VERNEED (of_decide_eq_true (id (Eq.refl true))) x? ?m.9 hIdx
+has type
+  applyOpt (e.updateSectionContent iDyn (SectionContent.dynamic d))
+      ((e.updateSectionContent iDyn (SectionContent.dynamic d)).findUniqueTypeIdx ShType.SHT_GNU_VERNEED) x? ?m.9 =
+    (applyOpt e (e.findUniqueTypeIdx ShType.SHT_GNU_VERNEED) x? ?m.9).updateSectionContent iDyn
+      (SectionContent.dynamic d)
+but is expected to have type
+  (applyOpt (e.updateSectionContent iDyn (SectionContent.dynamic d))
+      ((e.updateSectionContent iDyn (SectionContent.dynamic d)).findUniqueTypeIdx ShType.SHT_GNU_VERNEED) x? fun vn =>
+      SectionContent.raw ShType.SHT_GNU_VERNEED applyVerneed._proof_1
+        (writeVerneedInto vn
+          ((e.updateSectionContent iDyn (SectionContent.dynamic d)).verneedRaw.getD ByteArray.empty))) =
+    (applyOpt e (e.findUniqueTypeIdx ShType.SHT_GNU_VERNEED) x? fun vn =>
+          SectionContent.raw ShType.SHT_GNU_VERNEED applyVerneed._proof_1
+            (writeVerneedInto vn (e.verneedRaw.getD ByteArray.empty))).updateSectionContent
+      iDyn (SectionContent.dynamic d)
+error: Lean exited with code 1
+Some required targets logged failures:
+- Patchelf.Elf.OpToElfFactor
+error: build failed
