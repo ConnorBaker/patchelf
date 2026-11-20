@@ -494,16 +494,24 @@ def legacyCacheEdit (invalidate pathEdit : Bool) (input : ByteArray) (pe : Parse
 
 /-- Equal text can still request a path-tag conversion, while an absent path
     and an empty request still invalidate an existing cache. -/
-def legacyPathResult (opts : Options) (input : ByteArray) (pe : ParsedElf) (path : String) :
+def legacyPathResultBytes (opts : Options) (input : ByteArray) (pe : ParsedElf) (path : ByteArray) :
     Except CliError RunResult := do
   let e := pe.elf
-  let old := Run.rpathValue e
-  let run := Run.findDynstrByTag e .runpath
-  let rp := Run.findDynstrByTag e .rpath
+  let run := Run.lastDynString e .runpath
+  let rp := Run.lastDynString e .rpath
+  let old := run.orElse fun _ => rp
   let convert := if opts.forceRpath then run.isSome else rp.isSome && run.isNone
   if old == some path && !convert then return .bytes input
   legacyCacheEdit (old != some path) true input pe fun bytes parsed =>
-    replacePathRows opts bytes parsed.elf path
+    replacePathRowsBytes opts bytes parsed.elf path
+
+def legacyPathResult (opts : Options) (input : ByteArray) (pe : ParsedElf) (path : String) :
+    Except CliError RunResult :=
+  legacyPathResultBytes opts input pe path.toUTF8
+
+/-- Upstream inserts the separator exactly when the existing path is nonempty. -/
+def appendPathComponent (old component : ByteArray) : ByteArray :=
+  if old.isEmpty then component else old.push 58 ++ component
 
 def runRemoveRpath (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure do
@@ -520,9 +528,8 @@ def runAddRpath (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure do
     let newPath := p.positionalArg! "path" |>.as! String
     if pe.elf.dynamic.isNone then throw (Run.badPrecondition "addRpath" "no dynamic section")
-    let old := (Run.rpathValue pe.elf).getD ""
-    let path := if old.isEmpty then newPath else old ++ ":" ++ newPath
-    legacyPathResult opts input pe path
+    let old := (Run.lastDynString pe.elf .runpath).orElse fun _ => Run.lastDynString pe.elf .rpath
+    legacyPathResultBytes opts input pe (appendPathComponent (old.getD {}) newPath.toUTF8)
 
 /-- Upstream keeps leading/interior empty components, but not the final empty one. -/
 def splitColonDelimited (s : String) : List String :=
