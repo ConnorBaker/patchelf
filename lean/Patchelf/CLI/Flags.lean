@@ -366,7 +366,7 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
           throw <| IO.userError "no acquired DYNAMIC for requested path"
         let some emitted ← IO.ofExcept (ClassView.pathNameSource out) | throw <| IO.userError "missing published path roles"
         IO.ofExcept (PathOccurrences.checkCounted input source emitted path opts.forceRpath)
-        IO.ofExcept (ClassView.PathVersionNeeds.check input source out emitted)
+        IO.ofExcept (ClassView.PathVersionNeeds.checkAfter input source out emitted a.replacements)
         if out != input then
           IO.ofExcept do
             let before ← ClassView.MappedPathSet.initialObjectsAt input source

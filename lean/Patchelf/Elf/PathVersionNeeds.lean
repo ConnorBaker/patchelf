@@ -48,6 +48,20 @@ def check (src : ByteArray) (s : PathNameSource) (out : ByteArray) (target : Pat
     Except String Unit := do
   if out == src then return
   need ((← atSource src s) == (← atSource out target)) "retained version requirements changed"
+
+/-- Apply a compound command's simultaneous substitution to each original provider.
+All ordered auxiliary requirements and every mapping remain observable. -/
+def providers (pairs : List Names) (source : Meaning) : Meaning :=
+  let entries := List.map fun (d : Demand) => (StoredNeeded.rename pairs d.1, d.2)
+  (source.1.map entries, source.2.map fun (page,roles) => (page, roles.map entries))
+
+def checkAfter (src : ByteArray) (s : PathNameSource) (out : ByteArray) (target : PathNameSource)
+    (pairs : List Names) : Except String Unit := do
+  if pairs.all (fun (old,new) => old == new) then return ← check src s out target
+  let original ← atSource src s
+  let observed ← if src == out then pure original else atSource out target
+  need (providers pairs original == observed) "published version requirements differ from requested replacements"
+
 theorem check_identity (src : ByteArray) (s target : PathNameSource) :
     check src s src target = .ok () := by
   have same : (src == src) = true := by
