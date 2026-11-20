@@ -1,0 +1,132 @@
+{
+  "source": {
+    "file": "7bf3b27d2a055e11924bfaa19464ce1e25d27a96c094db690d151e8463b2e38d",
+    "needed": "libchoice.so",
+    "index": 8,
+    "version_file": "libchoice.so",
+    "version_index": 8,
+    "version": "VER_1",
+    "version_word": 21924,
+    "declared_groups": 1,
+    "guest": 35,
+    "diagnostic": "",
+    "preload": {
+      "libchoice.so/basename": {
+        "status": 35,
+        "error": ""
+      },
+      "libchoice.so/absolute": {
+        "status": 35,
+        "error": ""
+      },
+      "other.so/basename": {
+        "status": 88,
+        "error": ""
+      },
+      "other.so/absolute": {
+        "status": 88,
+        "error": ""
+      }
+    }
+  },
+  "candidate": {
+    "editor": "333bba8a281bedc61af8cf65b8eda98b73777d05cdc04143bbbb98396f6523c2",
+    "status": 0,
+    "diagnostic": "",
+    "emitted": {
+      "file": "69b307c112851346243c9db56ddd412a117ebda3970a2cb966ba3e098a44997d",
+      "needed": "other.so",
+      "index": 42,
+      "version_file": "libchoice.so",
+      "version_index": 8,
+      "version": "VER_1",
+      "version_word": 21924,
+      "declared_groups": 1,
+      "guest": 127,
+      "diagnostic": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!",
+      "preload": {
+        "libchoice.so/basename": {
+          "status": 35,
+          "error": ""
+        },
+        "libchoice.so/absolute": {
+          "status": 127,
+          "error": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!"
+        },
+        "other.so/basename": {
+          "status": 127,
+          "error": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!"
+        },
+        "other.so/absolute": {
+          "status": 127,
+          "error": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!"
+        }
+      }
+    },
+    "retarget": {
+      "file": "01b49465ec10891c7e5c1e7865032224b20085d24dc1db3bae150cc0eed02957",
+      "needed": "other.so",
+      "index": 42,
+      "version_file": "other.so",
+      "version_index": 42,
+      "version": "VER_1",
+      "version_word": 21924,
+      "declared_groups": 1,
+      "guest": 88,
+      "diagnostic": "",
+      "preload": {
+        "libchoice.so/basename": {
+          "status": 35,
+          "error": ""
+        },
+        "libchoice.so/absolute": {
+          "status": 35,
+          "error": ""
+        },
+        "other.so/basename": {
+          "status": 88,
+          "error": ""
+        },
+        "other.so/absolute": {
+          "status": 88,
+          "error": ""
+        }
+      }
+    }
+  },
+  "upstream": {
+    "editor": "8fe26348404fa4c861580c5c1deae7cf6e28b873f126b70a3103c204c1b97c3d",
+    "status": 0,
+    "diagnostic": "",
+    "emitted": {
+      "file": "69db8fb823f8158daa59a13267fbdb2dd7edd3e4d3ba0a002daf158bc306cfd6",
+      "needed": "libchoice.so",
+      "index": 8,
+      "version_file": "libchoice.so",
+      "version_index": 8,
+      "version": "VER_1",
+      "version_word": 21924,
+      "declared_groups": 1,
+      "guest": 35,
+      "diagnostic": "",
+      "preload": {
+        "libchoice.so/basename": {
+          "status": 35,
+          "error": ""
+        },
+        "libchoice.so/absolute": {
+          "status": 35,
+          "error": ""
+        },
+        "other.so/basename": {
+          "status": 88,
+          "error": ""
+        },
+        "other.so/absolute": {
+          "status": 88,
+          "error": ""
+        }
+      }
+    }
+  }
+}

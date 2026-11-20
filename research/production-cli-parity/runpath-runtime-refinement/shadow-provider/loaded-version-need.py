@@ -11,6 +11,7 @@ import tempfile
 p = argparse.ArgumentParser(description=__doc__)
 for arg in ("world", "editor", "reference", "qemu", "sysroot"):
     p.add_argument(arg,type=Path)
+p.add_argument("--preload-controls",action="store_true",help="Run the same image with each versioned provider preloaded")
 p.add_argument("--zero-count",action="store_true",help="Zero the elected VERNEEDNUM while preserving the actual chain")
 a=p.parse_args()
 def inspect(path):
@@ -40,9 +41,19 @@ def inspect(path):
     _,_,_,version,nxt=struct.unpack("<IHHII",bytes(data[mapped(need+aux+i)] for i in range(16)))
     assert nxt==0
     run=subprocess.run([a.qemu,"-L",a.sysroot,path],capture_output=True,env={"PATH":"/usr/bin:/bin"},timeout=20)
-    return dict(file=hashlib.sha256(data).hexdigest(),needed=name(rows[1]),index=rows[1],version_file=name(filename),
+    result=dict(file=hashlib.sha256(data).hexdigest(),needed=name(rows[1]),index=rows[1],version_file=name(filename),
                 version_index=filename,version=name(version),version_word=mapped(need+4),declared_groups=rows[0x6fffffff],guest=run.returncode,
                 diagnostic=run.stderr.decode().strip())
+    if a.preload_controls:
+        result["preload"]={}
+        for name in ("libchoice.so","other.so"):
+            provider=path.parent/"a"/name
+            for key,spelling in (("basename",name),("absolute",str(provider))):
+                env_run=subprocess.run([a.qemu,"-L",a.sysroot,"-E","LD_LIBRARY_PATH="+str(provider.parent),
+                                        "-E","LD_PRELOAD="+spelling,path],capture_output=True,
+                                       env={"PATH":"/usr/bin:/bin"},timeout=20)
+                result["preload"][name+"/"+key]=dict(status=env_run.returncode,error=env_run.stderr.decode().strip())
+    return result
 with tempfile.TemporaryDirectory() as tmp:
     work=Path(tmp)
     shutil.copytree(a.world/"a",work/"a")
