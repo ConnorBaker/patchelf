@@ -10,6 +10,7 @@ a.add_argument('--out', type=pathlib.Path)
 a.add_argument('--cli', type=pathlib.Path)
 a.add_argument('--lib', type=pathlib.Path)
 a.add_argument('--order', type=pathlib.Path, help='Original CLI input for projected-order negatives')
+a.add_argument('--full-case', nargs=4, action='append', default=[], metavar=('NAME','INPUT','REQUEST','EXPECTED'))
 a = a.parse_args()
 out = a.out or pathlib.Path(tempfile.mkdtemp(prefix='source-acquisition-'))
 out.mkdir(parents=True, exist_ok=True)
@@ -52,5 +53,19 @@ if a.order:
     assert sha(a.order) == expected['inputSha256'], 'order input differs'
     text = run([a.sdk/'bin/lean', '--run', 'CrossOrderMain.lean', a.order], 'order')
     assert text == expected['stdout'], 'ordered occurrence negatives differ'
-(out/'result.json').write_text(json.dumps({'scope':r['scope'],'freshModules':len(r['sources']),'kernelExit':0,'controls':controls},indent=2)+'\n')
+full = []
+if a.full_case:
+    ref = r['fullCommand']['sourceGit']
+    data = subprocess.check_output(['git', '-C', str(P), 'show', ref['commit']+':'+ref['path']])
+    assert hashlib.sha256(data).hexdigest() == r['fullCommand']['sourceSha256']
+    (out/'OriginalCommandCase.lean').write_bytes(data)
+    run([a.sdk/'bin/lean', '-DwarningAsError=true', '-o', 'OriginalCommandCase.olean', 'OriginalCommandCase.lean'], 'full-compile')
+    for name,src,request,expected in a.full_case:
+        c = next(c for c in r['fullCommand']['controls'] if c['name'] == name)
+        files = [pathlib.Path(x).resolve() for x in (src,request,expected)]
+        assert [sha(x) for x in files] == [c[k] for k in ('inputSha256','requestSha256','outputSha256')]
+        text = run([a.sdk/'bin/lean', '--run', 'OriginalCommandCase.lean', *files], 'full-'+name)
+        assert text == c['stdout'], 'complete command or native byte comparison differs'
+        full.append({'name':name,'stdout':text})
+(out/'result.json').write_text(json.dumps({'scope':r['scope'],'freshModules':len(r['sources']),'kernelExit':0,'controls':controls,'fullCommand':full},indent=2)+'\n')
 print(out/'result.json')

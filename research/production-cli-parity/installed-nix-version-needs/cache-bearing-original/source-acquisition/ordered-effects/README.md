@@ -31,9 +31,11 @@ they do not determine admission. No output bytes are read as a qualifier oracle.
 The actual original `CacheEnrollment` and `CacheOriginalCommand` proof bodies are
 adapted, not duplicated under a second publication API. Their existing object,
 version, relocation, note and subsequent fitting resources remain required.
-This packet proves the callback-to-publication composition; it does not newly
-run native publication, settle full-file/body/trailer transport, or claim
-whole-file equality.
+This packet proves the callback-to-publication composition. Complete Lean VM
+executions of the actual command now also admit both originals and compare the
+entire computed bytes with the prior native publication. It does not newly run
+native publication, settle generic full-file/body/trailer transport, or assert
+source-to-output whole-file equality.
 
 ## Verification and cost
 
@@ -71,3 +73,27 @@ artifact roots, in that order. They are caller-supplied; recorded temporary path
 in the receipt are forensic provenance, not required filesystem locations.
 `ReadSource` reuses the canonical tracked source. Both SDK and input hashes are
 checked. The driver never writes the source or any ELF destination.
+
+## Complete ordinary command controls
+
+The unchanged source-pinned `OriginalCommandCase` driver is reused from
+`f9181564e5ec2133748f4ccda09b601b1a84f057`. With the new callback, both complete
+proof-carrying command computations succeed: the 703-byte CLI request yields
+8,456,969 bytes (`e7ebbbc0…`), and the 537-byte DSO request yields 11,122,225 bytes
+(`c19fc4a5…`). Exact full SHA256 values and raw request digests are in the receipt.
+The driver computes the ordinary forced-mode output and compares its whole
+ByteArray with independently frozen native output; it performs no publication.
+Measured shared-host wall times were 251.34s and 221.12s. All source, request and
+expected file digests were checked again after execution. This confirms the
+complete caller's admission for these two cases, not all previous sources.
+
+Append either or both optional controls to the replay command:
+
+```sh
+--full-case cli "$ORIGINAL_NIX_CLI" "$CLI_RAW_REQUEST_FILE" "$CLI_NATIVE_OUTPUT" \
+--full-case lib "$ORIGINAL_NIX_DSO" "$DSO_RAW_REQUEST_FILE" "$DSO_NATIVE_OUTPUT"
+```
+
+The extra driver is outside the public declaration's counted import cone, is
+reused without source changes, and recompiles to the same artifact on the clean
+portable 12-module prefix. This adds no production source or native build.
