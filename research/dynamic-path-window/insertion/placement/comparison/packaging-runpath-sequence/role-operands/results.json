@@ -1,0 +1,84 @@
+{
+  "caller": "3c374a99c754c3d0e3e986bbd7fb35cbab4bd473efdd340fb1b5c8e919ec6adc",
+  "provider": "b4966caadc2dc146fb5189beb560aec09f3a418030cc897857048e2077b98e89",
+  "requests": "$ORIGIN/lib",
+  "addresses": [
+    1376,
+    2072
+  ],
+  "table_bytes": 144,
+  "symbol_ordinals": [
+    6,
+    9
+  ],
+  "counterexamples": {
+    "identical": "JMPREL=some 1376,some 2072 geometry=false rows=true names=true eager=true projection=true",
+    "swapped": "JMPREL=some 2072,some 2072 geometry=false rows=false names=false eager=false projection=false",
+    "addend": "JMPREL=some 2072,some 2072 geometry=false rows=false names=true eager=true projection=false"
+  },
+  "alternate_tables": {
+    "original": {
+      "sha256": "a9955001912a13ed42b23f465f30db01fc137baf6e0ba76c7f7c0f3b7b4c5157",
+      "run": "uncaught exception: stored/fresh: fresh RUNPATH violates elected observation profile; rehome: stale source GOT0",
+      "native": {
+        "default": 11,
+        "immediate": 11
+      }
+    },
+    "identical": {
+      "sha256": "2262b4b9d183776a7b1644dc3cb2010af54186063bff2ec5babfd5a1086281db",
+      "run": "uncaught exception: stored/fresh: fresh RUNPATH violates elected observation profile; rehome: stale source GOT0",
+      "native": {
+        "default": 11,
+        "immediate": 11
+      }
+    },
+    "swapped": {
+      "sha256": "1e4aa55f66d8df5e95a192e303f9ece7f045964c91cac6b36e5f775041c3f24b",
+      "run": "uncaught exception: stored/fresh: fresh RUNPATH violates elected observation profile; rehome: stale source GOT0",
+      "native": {
+        "default": 22,
+        "immediate": 22
+      }
+    }
+  },
+  "public_sequences": {
+    "apt": {
+      "request": "$ORIGIN/lib",
+      "sha256": [
+        "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+        "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886",
+        "c8907c4c2e382e76a6c10fd8c0da48829540adc26879c14d988e450f2ddca134"
+      ],
+      "readback": [
+        "JMPREL=some 4896,some 4896 geometry=true rows=true names=true eager=true projection=true",
+        "JMPREL=some 4896,some 4896 geometry=true rows=true names=true eager=true projection=true"
+      ]
+    },
+    "bluetooth": {
+      "request": "libc.so.6",
+      "sha256": [
+        "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+        "ca3599af789a557effc4517268108c7437d438ed51dd4c24ba2e44909e2a8d62",
+        "13580acc59f3c1b036e40296fec26322f5d31d579b6d50e49f551b6ffb8087d6"
+      ],
+      "readback": [
+        "JMPREL=some 7296,some 7296 geometry=true rows=true names=true eager=true projection=true",
+        "JMPREL=some 7296,some 7296 geometry=true rows=true names=true eager=true projection=true"
+      ]
+    },
+    "no-spare": {
+      "request": "shared",
+      "sha256": [
+        "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+        "92e89542b0aed9cd2b74f48fcc56fc869f3bff84ee2f5eddcf4fed5e025c1795",
+        "e4feaf595d18a2e4c2af294effdea173d04bfd4d243e0303294a025bd33954dd"
+      ],
+      "readback": [
+        "JMPREL=some 1080,some 1080 geometry=true rows=true names=true eager=true projection=true",
+        "JMPREL=some 1080,some 1080 geometry=true rows=true names=true eager=true projection=true"
+      ]
+    }
+  },
+  "addend_sha256": "8653a1ec87243f603246b555df5049a82ebf831ced8e72b3348d553dcdf094e4"
+}

@@ -1,0 +1,163 @@
+{
+  "parent_source": "286e286ed1de5755063a06d508372e3224038ddb",
+  "parent_cone": {
+    "modules": 410,
+    "physical": 34514,
+    "nonblank": 31709,
+    "bytes": 1928620
+  },
+  "research": {
+    "RoleOperands": {
+      "source": "a5d77f5381b988eb2ac56bd4dcc9f25730d26f64ab2604f1972df588ccbd8d72",
+      "olean": "039d99e0bf263fc1b1b71cb91e634a178ae39bf0bd5a65b00d42956e6777ff98",
+      "imports": {
+        "PackagingRunpath": "003961fe63ff1333670ed7637a359e375e87264e42a87eaee639d94c4d84a44a"
+      },
+      "own_lines": 38,
+      "own_declarations": 8,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "cone_modules": 411,
+      "cone_lines": 34552
+    },
+    "RoleWire": {
+      "source": "230e01bdcb78e696116282f094fc69ca2248ee794e0714c36188d8db6d401a13",
+      "olean": "c2e6a6afeb80f9644971c08ec3fff2ba8c65e937f5e8b792a889fd3d52524282",
+      "imports": {
+        "RoleOperands": "039d99e0bf263fc1b1b71cb91e634a178ae39bf0bd5a65b00d42956e6777ff98"
+      },
+      "own_lines": 27,
+      "own_declarations": 8,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "cone_modules": 412,
+      "cone_lines": 34579
+    },
+    "CompareRoleOperands": {
+      "source": "a7b6ae37f75cce51f96582312ab35821544a1b22c05e66b0443c0f5fe6c2f549",
+      "olean": "243c2265f6c1896691465f63dda379cfa92e6e65c2ccdc907d72f8970581e7f6",
+      "imports": {
+        "RoleOperands": "039d99e0bf263fc1b1b71cb91e634a178ae39bf0bd5a65b00d42956e6777ff98"
+      },
+      "own_lines": 15,
+      "own_declarations": 7,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "cone_modules": 412,
+      "cone_lines": 34567
+    },
+    "ResearchRoleBytes": {
+      "source": "ab0144e267c424e96e175f7819e40815ba39e52cccb1a84ea6e89439ea46450f",
+      "olean": "8a06c19c6d9c240a9108a1d54e6c1600c69e81ef49a64aa8e5b56a2d70fad7cd",
+      "imports": {
+        "RoleWire": "c2e6a6afeb80f9644971c08ec3fff2ba8c65e937f5e8b792a889fd3d52524282"
+      },
+      "own_lines": 9,
+      "own_declarations": 7,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "cone_modules": 413,
+      "cone_lines": 34588
+    }
+  },
+  "production_git": "091820adeda7f4e1a5459ed698f1f4784e39a041",
+  "production": {
+    "ProductionRoleCheck": {
+      "modules": 5,
+      "physical": 1925,
+      "details": {
+        "Layout": {
+          "source": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+          "physical": 290,
+          "project_imports": {}
+        },
+        "Basic": {
+          "source": "361432e1f75d6a8e9fd3c595ae63a4f061f2d6d3762bc8d3a1aa5d05d1fa30a0",
+          "physical": 945,
+          "project_imports": {
+            "Patchelf/Elf/Layout.olean": "1bf8817f49b8eeeaa06213c19eb975859d9452b4f651aeaf5c39a2c9d301f9d0"
+          }
+        },
+        "ClassView": {
+          "source": "6f9dd6470632b72ae3aad6b391783b2c66ae851bddc8f389bce56ac79dc77572",
+          "physical": 257,
+          "project_imports": {
+            "Patchelf/Elf/Basic.olean": "6f8464200ac6c311a0af3833f6619e03ba40cf66703959f026fe93122ba2a2f9"
+          }
+        },
+        "ClassPlacement": {
+          "source": "5164616c0d7545f3c13601a2f23afd172ad79e8bb6d36ec5737da20d7518f3a5",
+          "physical": 414,
+          "project_imports": {
+            "Patchelf/Elf/ClassView.olean": "92be0fb0b40dcbd72dcfc47fc77a0dc21f58a7b105ea1f808a412be9b74183a0"
+          }
+        },
+        "ProductionRoleCheck": {
+          "source": "e8919378dc06beadd6f8168ad54b9c214caaaacf046f618f946ff63663502329",
+          "physical": 19,
+          "project_imports": {
+            "Patchelf/Elf/ClassPlacement.olean": "3b10a4c52bfb73661d49a641744f6760403b085eda5aa845f5b08fc284e7b805"
+          }
+        }
+      },
+      "sdk": "lean-4.29.1-linux_aarch64"
+    },
+    "ProductionRoleBytes": {
+      "modules": 5,
+      "physical": 1916,
+      "details": {
+        "Layout": {
+          "source": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+          "physical": 290,
+          "project_imports": {}
+        },
+        "Basic": {
+          "source": "361432e1f75d6a8e9fd3c595ae63a4f061f2d6d3762bc8d3a1aa5d05d1fa30a0",
+          "physical": 945,
+          "project_imports": {
+            "Patchelf/Elf/Layout.olean": "1bf8817f49b8eeeaa06213c19eb975859d9452b4f651aeaf5c39a2c9d301f9d0"
+          }
+        },
+        "ClassView": {
+          "source": "6f9dd6470632b72ae3aad6b391783b2c66ae851bddc8f389bce56ac79dc77572",
+          "physical": 257,
+          "project_imports": {
+            "Patchelf/Elf/Basic.olean": "6f8464200ac6c311a0af3833f6619e03ba40cf66703959f026fe93122ba2a2f9"
+          }
+        },
+        "ClassPlacement": {
+          "source": "5164616c0d7545f3c13601a2f23afd172ad79e8bb6d36ec5737da20d7518f3a5",
+          "physical": 414,
+          "project_imports": {
+            "Patchelf/Elf/ClassView.olean": "92be0fb0b40dcbd72dcfc47fc77a0dc21f58a7b105ea1f808a412be9b74183a0"
+          }
+        },
+        "ProductionRoleBytes": {
+          "source": "f9294156561cb1eb025a10187acdb0c320950c2148ea7c27f7d845c6f6e066c3",
+          "physical": 10,
+          "project_imports": {
+            "Patchelf/Elf/ClassPlacement.olean": "3b10a4c52bfb73661d49a641744f6760403b085eda5aa845f5b08fc284e7b805"
+          }
+        }
+      },
+      "sdk": "lean-4.29.1-linux_aarch64"
+    }
+  },
+  "fixed_control_sha256": "3b5985e014d2807d2fe91e9167ef79dce85e9a36e2919ee961a2f5e21ee33e52",
+  "cross_reader_sha256": "42a4384c88ab943a3d3ba857b6b2a9d3dc05954e3fba274ab94b2383b230eac9",
+  "diagnostics": {
+    "early_reader_only_public_premise": "The switched provider caller refuses at fresh clearance then stale source GOT0. Reissued the original exact source classes and retained the refusal."
+  }
+}
