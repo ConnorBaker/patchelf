@@ -1002,11 +1002,11 @@ def relocatedTableBase? (e : ElfFile) (align file image : Nat) : Option Nat := d
 /-- File and address lower bounds for an appended program table. Both
     AT_PHDR interpretations select the same address after rounding at a
     supported image base. The file bound is also used by the splice proof. -/
-def relocatedTableFloors (e : ElfFile) (align : Nat) :
+def relocatedTableFloors (e : ElfFile) (align : Nat) (shared : Bool) :
     {bounds : Nat × Nat // currentFileEnd e ≤ bounds.1} :=
   let file := currentFileEnd e
   let image := maxPtLoadVaddrEnd e.phdrs
-  match relocatedTableBase? e align file image with
+  match (if shared then relocatedTableBase? e align file image else none) with
   | none => ⟨(file,image),Nat.le_refl _⟩
   | some base =>
     let off := max file (image - base)
@@ -1032,7 +1032,8 @@ def relocatedTableFloors (e : ElfFile) (align : Nat) :
     would break the `p_offset ≡ p_vaddr (mod p_align)` congruence).
     Use `some 0x10000` for AArch64 (64KB pages); `none` falls back to
     auto-detection from the binary's PT_LOAD entries. -/
-def growEOFWith (pageSize? : Option Nat) (e : ElfFile) (loadGrowth : Option (Array Bool) := none) : ElfFile :=
+def growEOFWith (pageSize? : Option Nat) (e : ElfFile) (loadGrowth : Option (Array Bool) := none)
+    (sharedTable : Bool := false) : ElfFile :=
   -- Fast path: layout is already valid → nothing to do.
   if (match loadGrowth with | none => layoutAlreadyValid e | some _ => false) then e
   else
@@ -1096,7 +1097,7 @@ def growEOFWith (pageSize? : Option Nat) (e : ElfFile) (loadGrowth : Option (Arr
         else
           -- relocatePht sub-case: inline body of
           -- `growEOFWithFreshPtLoadReloc pageSize? e`.
-          let floors := relocatedTableFloors e alignStartPage
+          let floors := relocatedTableFloors e alignStartPage sharedTable
           let startOffset := roundUp floors.val.1 alignStartPage
           let startPage := roundUp floors.val.2 alignStartPage
           let phtSize := (e.phdrs.size + 1) * Layout.phdrSize
@@ -2089,13 +2090,13 @@ def growEOFWithFreshPtLoad (pageSize? : Option Nat) (e : ElfFile) : ElfFile :=
     kernels (post-2022) accept arbitrary phoff; older kernels had
     a bug requiring phoff near the file start.  C++ patchelf accepts
     the older-kernel breakage as the price of generality. -/
-def growEOFWithFreshPtLoadReloc (pageSize? : Option Nat) (e : ElfFile) : ElfFile :=
+def growEOFWithFreshPtLoadReloc (pageSize? : Option Nat) (e : ElfFile) (sharedTable : Bool := false) : ElfFile :=
   let detectedAlign := maxPtLoadAlign e.phdrs
   let alignStartPage :=
     match pageSize? with
     | some n => max n detectedAlign
     | none   => detectedAlign
-  let floors := relocatedTableFloors e alignStartPage
+  let floors := relocatedTableFloors e alignStartPage sharedTable
   let startOffset := roundUp floors.val.1 alignStartPage
   let startPage := roundUp floors.val.2 alignStartPage
   let phtSize := (e.phdrs.size + 1) * Layout.phdrSize
@@ -3096,15 +3097,15 @@ theorem growEOFWithFreshPtLoad_preserves_loadable
     `headerSectionDisjoint`, independent of the layout strategy). -/
 theorem growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint
     (pageSize? : Option Nat) (e : ElfFile)
-    (hHeaderSec  : e.headerSectionDisjoint) :
-    (growEOFWithFreshPtLoadReloc pageSize? e).spliceRegionsDisjoint := by
+    (hHeaderSec  : e.headerSectionDisjoint) (sharedTable : Bool := false) :
+    (growEOFWithFreshPtLoadReloc pageSize? e sharedTable).spliceRegionsDisjoint := by
   unfold growEOFWithFreshPtLoadReloc
   let detectedAlign := maxPtLoadAlign e.phdrs
   let alignStartPage :=
     match pageSize? with
     | some n => max n detectedAlign
     | none   => detectedAlign
-  let floors := relocatedTableFloors e alignStartPage
+  let floors := relocatedTableFloors e alignStartPage sharedTable
   let startOffset := roundUp floors.val.1 alignStartPage
   let startPage := roundUp floors.val.2 alignStartPage
   let phtSize := (e.phdrs.size + 1) * Layout.phdrSize

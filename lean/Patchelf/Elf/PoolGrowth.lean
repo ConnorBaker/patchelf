@@ -169,7 +169,23 @@ def placedAddress (before after : ElfFile) (r : DynEntry) : DynEntry := Id.run d
 def encodeEditWith (pageSize? : Option Nat) (before edited : ElfFile) (source : Option ByteArray := none) : ByteArray :=
   let placed := (PoolGrowth.extend? before edited).getD edited
   let placed := (source.bind (coverDynamicGrowth? · before placed)).getD placed
-  encodeWith pageSize? placed (lostMappings before placed)
-    (fun target => syncDtAddrTagsInFile target (placedAddress before target))
+  let growth := lostMappings before placed
+  let input := syncDtStrszInFile placed
+  let prepare := fun shared => prepLayoutForEncodeWith pageSize? input growth
+    (fun target => syncDtAddrTagsInFile target (placedAddress before target)) shared
+  let compact := prepare false
+  -- Retain a successful compact table and its permissions before considering
+  -- additional physical padding to accommodate an image-base loader.
+  let table := if compact.header.phoff == input.header.phoff then compact else Id.run do
+    let align := max (pageSize?.getD 0) (maxPtLoadAlign input.phdrs)
+    let some base := relocatedTableBase? input align (currentFileEnd input) (maxPtLoadVaddrEnd input.phdrs)
+      | return compact
+    let pos := compact.header.phoff.val
+    let stop := pos + compact.phdrs.size * Layout.phdrSize
+    if compact.phdrs.any (fun h => h.type == Layout.PhType.PT_LOAD && h.flags &&& 4 != 0 &&
+        h.vaddr.val == base + h.offset.val && h.offset.val ≤ pos && stop ≤ h.offset.val + h.filesz.val)
+      then return compact
+    return prepare true
+  encodeBody table
 
 end Patchelf.Elf
