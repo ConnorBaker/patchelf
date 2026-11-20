@@ -1,0 +1,20 @@
+# Ordinary AArch64 path removal after source election
+
+Production commit `a2ff2ebdb2e676b61f7d80b1e6110f426af00e17` was exercised through the actual CLI (SHA-256 `2f4e92eaf3f69bce1dd7e23d4b67f88c9383147f874ac99eb50c750c25eaa9ba`). Across 17 sources and two forms of removal, 31 edits succeeded. Removing in place changed the provider used by the real APT executable from 9.7.6 to 2.8.4. Each successful result retained both string pools, both independently elected ordered DYNAMIC sequences after filtering path tags, and the elected OS program payloads. A repeated standalone removal produced identical bytes. Each of the three expected refusals preserved an existing destination. [Actual results](production.json) · [Same calls on 8d249626](predecessor.json)
+
+The ten previously refused removal sources all pass the existing ordinary typed parser and validator both before and after the requested edit. They fail the stronger stored-path source reader. The new reader elects the original linked and runtime roots, observes each set of retained DYNAMIC string references through its own pool, and computes the stable survivor sequence. Changed scalar columns and the residual terminator tag specify the writes. The original reads license the writes. In the general action interpreter the actual cache operation precedes removal. Ordinary file validation and publication then inspect the emitted file. A separate already-qualified path handles a bare remove with an optional preceding print when section naming prevents the general entry point. [Real reader and validation probes](ordinary-stages.tsv) · [Probe source](RemovalStages.lean)
+
+The two consecutive trailing path entries can both be dropped by changing a single tag. An interposed path followed by a required NEEDED entry requires moving that entry into the surviving prefix. The latter result changes four bytes and independently matches SHA-256 `2d29a198e28f91c36d434f4f1499a484ce47b5ee803c95887b2e492818075970`. A source-owned byte overlapping the changed low tag prevents both ordinary forms. Shifting that same owned byte by one, seven or eight bytes permits both. A partial runtime extent after an intact NULL permits removal, while the existing preceding print still refuses on that input. The printer and removal have different supported domains. [Inputs and results](production.json)
+
+Two further decoy-string-pool sources previously failed ordinary compound print/remove despite both operations succeeding separately. The combined command now prints the original `GLIBCXX_3.4.32` before removal. Both guest executions return to APT 2.8.4. A separate ELF with no PT_DYNAMIC retained its direct-entry exit code 37 and reported the requested first RUNPATH through its section. [Actual runs](decoys-and-section-only.json)
+
+The normal CLI increased from 92 project sources and 26,843 physical lines to 93 and 27,018. The whole repository Lean inventory increased by 175 physical lines as well. This is an expansion in admitted behavior. The first-path proof `firstPublished` consumes successful internal construction to derive final policy retention. It does not establish that every old admitted source reaches the ordinary command. [Cone measurement](cost.json)
+
+To repeat the 34 comparisons, populate the original parameterized APT cases and guest provider world from the 8d source packet (`8cacac22`, with `positions.py` in `5cc80ca9`). The script creates further source-overlap controls itself. Specify a fresh output directory and absolute paths.
+
+```sh
+python3 remove-public.py --editor "$PATCHELF" --originals "$APT_CASES" \
+  --positions "$POSITIONS" --world "$PROVIDER_WORLD" --out "$FRESH" --expect-joined
+```
+
+A development replay initially imported a trailing-only object from the producer's top-level working directory. That preliminary run rejected the interposed case. The final source is frozen at `1a0053f2`, with donor 8d-parent object SHA-256 `0023236101303f40b29870c05243e3e8e02a0aa302d3739146ab401116ba2958`. All selected results above were run with the fresh, source-bound native binary. Absolute paths in the historical stage TSV identify checked files.
