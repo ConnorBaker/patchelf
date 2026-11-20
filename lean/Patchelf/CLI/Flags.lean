@@ -207,8 +207,15 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     flagStep (.ok (.bytes output)) .other (some fun i => .ok (i + if hasPhdr then 0 else 1))
   if a.has "--rename-dynamic-symbols" then flagStep (renameMany opts (← get).parsed.elf a.renames) .rename
 
+def FlagArgs.editsSearchPath (a : FlagArgs) : Bool :=
+  a.has "--remove-rpath" || a.has "--shrink-rpath" ||
+    (a.pathValue "--set-rpath").isSome || (a.pathValue "--add-rpath").isSome
+
 def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     (input out : ByteArray) : IO Unit := do
+  if a.editsSearchPath then
+    IO.ofExcept (ClassView.agreeI386Strings input)
+    if out != input then IO.ofExcept (ClassView.agreeI386Strings out)
   if out != input || (a.value "--output").isSome then
     let dest := opts.outputPath.getD path
     let newFile := !(← dest.pathExists)
@@ -276,8 +283,7 @@ def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
   if (input[4]? == some 1 || input[5]? == some 2) && input != out then
     for bytes in [input,out] do
       let _ ← IO.ofExcept ((StoredNeeded.noRuntimeCache bytes.size).run bytes)
-  if a.has "--remove-rpath" || a.has "--shrink-rpath" ||
-      (a.pathValue "--set-rpath").isSome || (a.pathValue "--add-rpath").isSome then
+  if a.editsSearchPath then
     IO.ofExcept (ClassView.retainRuntimeRelocations input out)
   publishFlagFile a opts path input out
 
