@@ -12,6 +12,7 @@ parser=argparse.ArgumentParser(description=__doc__)
 for key in ("fixture","editor","qemu","sysroot"):
     parser.add_argument(key,type=Path)
 parser.add_argument("--short-counts",action="store_true",help="Vary declared DYNSYM and SysV hash extents independently while retaining the JMPREL demand")
+parser.add_argument("--equivalent-versions",action="store_true",help="Give the second requirement the same version hash and name as the first, keeping its distinct index")
 args=parser.parse_args()
 sha=lambda data: hashlib.sha256(data).hexdigest()
 def scalar(data,offset):
@@ -47,6 +48,10 @@ with tempfile.TemporaryDirectory() as tmp:
     common=bytearray(original)
     struct.pack_into("<H",common,0x55b6,8)
     struct.pack_into("<H",common,0x55c6,58)
+    if args.equivalent_versions:
+        # Keep aux2's index 58 and its end marker; change only its version identity.
+        common[0x55c0:0x55c4]=common[0x55b0:0x55b4]
+        common[0x55c8:0x55cc]=common[0x55b8:0x55bc]
     common[0x55e0:0x55e4]=common[0x55a2:0x55a6]
     cases={}
     trials=[("disjoint",0x85e0,False,False),("overlap",0x85a2,False,False)]

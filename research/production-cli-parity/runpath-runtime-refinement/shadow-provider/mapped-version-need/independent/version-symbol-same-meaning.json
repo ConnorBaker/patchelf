@@ -1,0 +1,129 @@
+{
+  "editor": "acc344c739fb226a6fbcf31521e7ebc29d1cb45de030cb0c57724fe3ef709241",
+  "fixture": "654a6800286f303707c1319dacb1080dcd1a35090020a286aa6a270ed8a2dba3",
+  "cases": {
+    "disjoint": {
+      "before": {
+        "file": "07b619c6587afc2f4e42a1dc511c591faaa0f1550cb20c4ea862c47e1add2fe9",
+        "needed": "libchoice.so",
+        "vn_file": "libchoice.so",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 8,
+        "symbol1_version": "VER_1",
+        "guest": 35,
+        "diagnostic": ""
+      },
+      "status": 0,
+      "diagnostic": "",
+      "after": {
+        "file": "62de7ed684a406500a68773682c8728c32039825270b58afdffcd657b3a6d23c",
+        "needed": "VER_2",
+        "vn_file": "VER_2",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 8,
+        "symbol1_version": "VER_1",
+        "guest": 88,
+        "diagnostic": ""
+      }
+    },
+    "overlap": {
+      "before": {
+        "file": "495a582472051a410fe6fb9d3db74276b87a4ca00122fc6d900ff0b0580bb84a",
+        "needed": "libchoice.so",
+        "vn_file": "libchoice.so",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 8,
+        "symbol1_version": "VER_1",
+        "guest": 35,
+        "diagnostic": ""
+      },
+      "status": 0,
+      "diagnostic": "",
+      "after": {
+        "file": "1bbb981fbe140eb8762b248bdca24cc09e7332b7bf9c2362b785ab2b0cfbd520",
+        "needed": "VER_2",
+        "vn_file": "VER_2",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 58,
+        "symbol1_version": "VER_1",
+        "guest": 88,
+        "diagnostic": ""
+      },
+      "separate": {
+        "file": "62de7ed684a406500a68773682c8728c32039825270b58afdffcd657b3a6d23c",
+        "needed": "VER_2",
+        "vn_file": "VER_2",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 8,
+        "symbol1_version": "VER_1",
+        "guest": 88,
+        "diagnostic": ""
+      }
+    }
+  }
+}
