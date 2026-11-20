@@ -1,10 +1,15 @@
 from pathlib import Path
 import contextlib, json, os, socket, struct, subprocess, sys,time
 def probe(suite,p):
-    entry=struct.unpack_from('<I',p.read_bytes(),24)[0]
+    return inspect(p,suite/'usr/bin/qemu-mipsel-static',suite/'cross-mips/prefix/usr/mipsel-linux-gnu',
+                   suite/'cross-mips/automake/tests',0x420010,0x424000)
+def inspect(p,qemu,sysroot,libs,named_address,alternate_address):
+    header=p.read_bytes()[:52]
+    endian={1:'little',2:'big'}[header[5]]
+    entry=int.from_bytes(header[24:28],endian)
     with socket.socket() as port:
         port.bind(('127.0.0.1',0)); num=port.getsockname()[1]
-    cmd=[suite/'usr/bin/qemu-mipsel-static','-g',str(num),'-L',suite/'cross-mips/prefix/usr/mipsel-linux-gnu','-E',f'LD_LIBRARY_PATH={suite}/cross-mips/automake/tests',p]
+    cmd=[qemu,'-g',str(num),'-L',sysroot,'-E',f'LD_LIBRARY_PATH={libs}',p]
     proc=subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     try:
         for _ in range(75):
@@ -26,8 +31,8 @@ def probe(suite,p):
             assert query(f'Z0,{entry:x},4')=='OK'
             result=query('c')
             if not result.startswith(('T05','S05')):return {'stop':result}
-            def word(a):return int.from_bytes(bytes.fromhex(query(f'm{a:x},4')),'little')
-            named,alternate=word(0x420010),word(0x424000)
+            def word(a):return int.from_bytes(bytes.fromhex(query(f'm{a:x},4')),endian)
+            named,alternate=word(named_address),word(alternate_address)
             return {'stop':result[:3],'entry':hex(entry),'named':hex(named),'alternate':hex(alternate),'pointed_r_version':{hex(a):word(a) for a in {named,alternate} if a}}
     finally:
         proc.terminate()
