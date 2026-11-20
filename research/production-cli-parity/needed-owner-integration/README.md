@@ -1,5 +1,13 @@
 # Production NEEDED integration comparisons
 
+## Raw NEEDED operands on ef5177a9
+
+The executable for `ef5177a98a165472045bd28f92055765b7e7c6b8`, SHA-256 `9eae6cb185e5f561bb902768fa217dafdad08332999833362c62359e77bf3655`, recorded **65 upstream passes, zero failures and nine host skips**, and **78 repository passes, zero failures and one skip**. Every disposition matches f233c0b6. All four supplemental x86 layout scripts passed and seven guests returned 46. All 45 SONAME comparisons on ARM, s390x and AArch64 reproduced the preceding candidate’s role rows and emitted-file hashes. [Frozen output, fixture and script identities](raw-needed-ef5177a9.json.gz).
+
+We ran 48 NEEDED source/request combinations through both the candidate and pinned C, plus 14 s390x guest executions. On an input with distinct dependencies spelled as a literal FF and the UTF-8 encoding EF BF BD, we issued `--print-needed --remove-needed` with the FF spelling and reopened the output using upstream C. The previous executable reported success but removed the UTF-8 name on all three architectures. The candidate removes FF and retains UTF-8. When both removal and re-addition of FF are requested, C moves FF ahead of UTF-8 in dependency order. The candidate now matches this readback on AArch64. [Compared commands, exact argv bytes, guest results and readbacks](raw-needed-ef5177a9.json.gz).
+
+Six of our twelve additional print/edit commands still refuse on the two foreign inputs prepared by C. The corresponding C commands succeed. Four refusals cite the writable or zero-fill extent of the string-pool LOAD, including the re-addition of an already stored FF name. Two cite the absence of a common stored string index during a combined replacement. Both Lean builds preserve the destination sentinel and match the pre-edit printed dependencies on all six. [Independent original/output reader](printed-needed.py), [all twelve comparisons](raw-needed-ef5177a9.json.gz).
+
 ## AArch64 stored RUNPATH on f233c0b6
 
 Source `f233c0b6b995fbfb63b0361d1814db236a038550` produced SHA-256 `0cc7c95433e01cdbc5a50990e5a7af2adec57e1b79cf78fac3f42440dd6f4827`. The AArch64 run recorded **65 upstream passes, zero failures and nine skips** and **78 repository passes, zero failures and one skip**. The attached upstream entries identify all nine host skips. The four supplemental x86 layout scripts passed and seven strip-related guest runs returned 46. All 45 raw and compound SONAME cases reproduced cce725c4, including identical output hashes and ARM link-client dependency rows. Seven independent i386 definition-choice, object and provider observations agree with that executable. [Source-bound whole suite, files, guest results and command outputs](aarch64-runpath-f233c0b6.json.gz).
