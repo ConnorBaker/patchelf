@@ -204,9 +204,12 @@ def refStrings (pool : ByteArray) (rows : Array (Nat × Nat)) :
 /-- The named section consumer uses its linked pool; the runtime consumer
     in ClassPlacement uses PT_DYNAMIC and virtual addresses with these same
     table and string interpretations. -/
-def View.dynamicStrings (v : View) (bs : ByteArray) : Except String (Array (Nat × ByteArray)) := do
+def View.dynamicStrings (v : View) (bs : ByteArray) (requireAligned := false) :
+    Except String (Array (Nat × ByteArray)) := do
   let dyn ← v.section bs ".dynamic"
   if dyn.kind == 8 then return #[]
+  if requireAligned && dyn.file.pos % v.format.word != 0 then
+    throw "section content is not naturally aligned"
   let pool ← v.section bs ".dynstr"
   unless dyn.kind == 6 && pool.kind == 3 && v.sections[dyn.link]? == some pool do
     throw "inconsistent dynamic string-table link"
