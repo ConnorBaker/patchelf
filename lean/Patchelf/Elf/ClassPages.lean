@@ -68,4 +68,14 @@ def glibcPhtAddress (pht : Span) (rows : List (Slot → Nat)) (layers : List Loa
     let va := l.fileVA.pos+(pht.pos-l.fileBase)
     if l.fileBase ≤ pht.pos && pht.pos+pht.len ≤ l.fileBase+l.fileVA.len && va != 0 then some va else none
 
+/-- Resolve addresses selected from the active PHT. A heap copy has the
+file table's origin; a mapped table must have one complete file backing. -/
+def phtOrigins (pht : Span) (layers : List LoadPages) (targets : List (Option Nat)) :
+    Except String (List Nat) :=
+  targets.mapM fun addr => match addr with
+    | none => pure pht.pos
+    | some va => do
+      let some atFile := pageOrigin layers ⟨va,pht.len⟩ | throw "runtime program table has conflicting page backing"
+      pure atFile
+
 end Patchelf.Elf.ClassView

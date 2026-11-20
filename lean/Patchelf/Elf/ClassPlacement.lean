@@ -149,13 +149,12 @@ and for a glibc-opened object. Both are interpreted in the actual i386 map. -/
 def View.i386ProgramOrigins (v : View) (bs : ByteArray) (layers : List LoadPages) :
     Except String (List Nat) := do
   let rows := (List.range v.segments.size).map fun i => v.format.field bs v.format.program (v.phBase i)
-  let main := mainPhtAddress v.pht (rows.filter fun p => p .kind == 1)
-  let adr := [some main,glibcPhtAddress v.pht rows layers]
-  return (← adr.mapM fun addr => do
-    let some va := addr | return v.pht.pos
-    let some pos := pageOrigin layers ⟨va,v.pht.len⟩ | throw "runtime program table has conflicting page backing"
-    need (pos+v.pht.len ≤ bs.size) "elected runtime program table outside file"
-    return pos).eraseDups
+  let loads := rows.filter fun p => p .kind == 1
+  need (loads.all fun p => p .address%4096 == p .offset%4096) "incongruent i386 LOAD pages"
+  let main := mainPhtAddress v.pht loads
+  let origins ← phtOrigins v.pht layers [some main,glibcPhtAddress v.pht rows layers]
+  need (origins.all (fun pos => pos+v.pht.len ≤ bs.size)) "elected runtime program table outside file"
+  return origins.eraseDups
 
 /-- Each PHT independently elects the DYNAMIC address and its string pool.
 The original LOADs, including later page shadows, supply the runtime bytes. -/

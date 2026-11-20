@@ -43,11 +43,7 @@ def phtWorlds (v : View) (program : Nat → Slot → Nat) (use : ProgramTableUse
       | .linuxMain => [some main]
       | .glibcOpened => [dso]
       | .both => [some main,dso]
-    let origins ← targets.mapM fun addr => match addr with
-      | none => pure v.pht.pos
-      | some va => do
-        let some atFile := pageOrigin layers ⟨va,v.pht.len⟩ | throw "runtime program table has conflicting page backing"
-        pure atFile
+    let origins ← phtOrigins v.pht layers targets
     worlds := (page,layers,origins) :: worlds
   need (!worlds.isEmpty) "no supported page size for LOAD offsets"
   return worlds
