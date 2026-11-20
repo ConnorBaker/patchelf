@@ -88,7 +88,11 @@ def flagPathResult (opts : Options) (st : FlagFileState) (path : ByteArray) :
     if let some out := cacheFreePath? opts st.bytes path st.retained.isSome expected then
       return .bytes out
   let e := st.parsed.elf
-  if (e.dynamic.getD #[]).countP (·.isRpathish) > 1 then
+  let paths := (e.dynamic.getD #[]).filter (·.isRpathish)
+  let tag := if opts.forceRpath then DynTag.rpath else .runpath
+  let fittingConversion := paths.any fun row => row.tag != tag &&
+    (e.dynstr.bind (·.lookup row.value.toNat)).any (fun old => path.size ≤ old.size)
+  if paths.size > 1 || fittingConversion then
     replaceMultiplePathsBytes opts st.bytes e path
   else replacePathRowsBytes opts st.bytes e path
 

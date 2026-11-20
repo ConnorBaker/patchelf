@@ -48,7 +48,7 @@ def replaceMultiplePathsBytes (opts : Options) (input : ByteArray) (e : ElfFile)
       Encoder.splice input (dyn.offset.val + i * Layout.dynEntrySize) (Writer.writeU64 tag.encodeU64)
     if old == data then return .bytes converted
     let v ← (Adapter.ofElfFile e).mapError fun err => fail (reprStr err)
-    let exclusive := exclusivePathAt? input e v src definitions
+    let exclusive := exclusivePathAt? input e v src definitions (some data)
     if let some (lo, hi) := exclusive then
       if data.size ≤ hi - lo then
         return .bytes (rewritePathRange converted (strings.offset.val + lo) (strings.offset.val + hi) data)
