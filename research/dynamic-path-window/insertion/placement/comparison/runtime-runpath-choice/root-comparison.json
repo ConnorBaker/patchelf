@@ -1,0 +1,61 @@
+{
+  "source": {
+    "RunpathChoice.lean": "b98d8cee0f87b8c359301c0ae699f8c33e05ec3f02aa7ffd042296939150f6a9",
+    "RunpathChoiceMain.lean": "0200439e6e2076509ad9c2592ffab8d36e0232797109048e73e20af5c0db076c"
+  },
+  "case": "apt libc.so.6",
+  "result": "ElfDenotation.RunpathChoice.Policy.stored",
+  "sha256": "1b8bd6dd0910e630c355ab5125dbda987917decc40e411be2e36c0d2a211f1bf",
+  "read": "([(29, [108, 105, 98, 99, 46, 115, 111, 46, 54])],\n [(1, [108, 105, 98, 97, 112, 116, 45, 112, 114, 105, 118, 97, 116, 101, 46, 115, 111, 46, 48, 46, 48]),\n  (1, [108, 105, 98, 97, 112, 116, 45, 112, 107, 103, 46, 115, 111, 46, 54, 46, 48]),\n  (1, [108, 105, 98, 115, 116, 100, 99, 43, 43, 46, 115, 111, 46, 54]),\n  (1, [108, 105, 98, 103, 99, 99, 95, 115, 46, 115, 111, 46, 49]),\n  (1, [108, 105, 98, 99, 46, 115, 111, 46, 54]),\n  (1, [108, 100, 45, 108, 105, 110, 117, 120, 45, 97, 97, 114, 99, 104, 54, 52, 46, 115, 111, 46, 49])])",
+  "git_source": "4c1a1046693f69f4c7a104a148bb38f9e826a646",
+  "git_catalogue_check": "All 159 project sources were independently read from committed blobs or archived members and compared with the catalogue source hashes.",
+  "root_compilation": "Two fresh leaves over the independently established 387-module research parent.",
+  "both_placements": {
+    "stored.elf": "1b8bd6dd0910e630c355ab5125dbda987917decc40e411be2e36c0d2a211f1bf",
+    "tail.elf": "b70d711102afbff89897fc82571673aee3325df14aa8d41d0835f4850f828f56"
+  },
+  "readelf_needed_and_path": [
+    [
+      "NEEDED",
+      "libapt-private.so.0.0"
+    ],
+    [
+      "NEEDED",
+      "libapt-pkg.so.6.0"
+    ],
+    [
+      "NEEDED",
+      "libstdc++.so.6"
+    ],
+    [
+      "NEEDED",
+      "libgcc_s.so.1"
+    ],
+    [
+      "NEEDED",
+      "libc.so.6"
+    ],
+    [
+      "NEEDED",
+      "ld-linux-aarch64.so.1"
+    ],
+    [
+      "RUNPATH",
+      "libc.so.6"
+    ]
+  ],
+  "observer_counterexample": {
+    "apt-both-alias.elf": {
+      "sha256": "a14f8a0f2fbefdd48a3fc4469a0bf2cb17f6ce3eb9a1291d6e9cf4fb53145622",
+      "symbol3": "3: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND @GLIBC_2.17 (2)"
+    },
+    "apt-both-alias-stored.elf": {
+      "sha256": "80fe7c0e6f7c29fa33ebf2e6386b26903bdfc99c24c4e72328486a4651d3c269",
+      "symbol3": "3: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND @GLIBC_2.17 (2)"
+    },
+    "apt-both-alias-fresh.elf": {
+      "sha256": "2ae3375a0a172d3f17f485d075cfce9c5d80b3ccc9a8732ec026b85200b1b531",
+      "symbol3": "3: 0000000000000000     0 FUNC    GLOBAL DEFAULT  UND libc.so.6@GLIBC_2.17 (2)"
+    }
+  }
+}
