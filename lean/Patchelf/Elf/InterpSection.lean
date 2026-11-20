@@ -1,7 +1,7 @@
 /-
   InterpSection — the `.interp` section (typed).
 
-  Stored as a UTF8 ByteArray path with the implicit trailing NUL added
+  Stored as a POSIX byte path with the implicit trailing NUL added
   at encode time.  The path is the WHOLE section content; no internal
   structure.  Ops treat it as a single-field overwrite.
 -/
@@ -30,6 +30,11 @@ def toBytes (s : InterpSection) : ByteArray := s.path ++ (⟨#[0]⟩ : ByteArray
   unfold toBytes
   rw [ByteArray.size_append]
   rfl
+
+/-- The pathname passed to the kernel ends at the first NUL, including for
+    a counted response-file operand containing an embedded NUL. -/
+def visible (path : ByteArray) : ByteArray :=
+  (StringTable.findNullFrom path 0 0).getD path
 
 /-- Construct from a Lean String. -/
 def ofString (s : String) : InterpSection := ⟨s.toUTF8⟩

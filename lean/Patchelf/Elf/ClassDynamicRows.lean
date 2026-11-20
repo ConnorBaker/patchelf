@@ -12,11 +12,13 @@ def retained (r : Nat × Nat) : Bool := r.1 != 15 && r.1 != 29
 
 /-- The original stable compaction policy, including slot-relative MIPS values.
 Every copied record and the residual NULL comes from this table's source. -/
-def assignments (src : ByteArray) (f : Format) (table : Table) : Except String StoredNeeded.Words := do
+def assignments (src : ByteArray) (f : Format) (table : Table)
+    (keepRow : Nat × Nat → Except String Bool := fun row => pure (retained row)) :
+    Except String StoredNeeded.Words := do
   let mut words := []
   let mut keep := 0
   for (row,i) in table.rows.zipIdx do
-    if !retained row then continue
+    if !(← keepRow row) then continue
     let origin :=  table.span.pos+i*f.dynamic.size
     let into := table.span.pos+keep*f.dynamic.size
     let mut bytes := (Span.mk origin f.dynamic.size).bytes src
@@ -64,7 +66,8 @@ def sonameRoles (v : View) (input : ByteArray) : Except String (List SonameRole)
 
 /-- Source-only row assignments are licensed against all other owned readers.
     Distinct consumers may select distinct stored occurrences of the same text. -/
-def storedStringRow (v : View) (input text : ByteArray) (tag : Nat) (prepend : Bool := false) : Except String ByteArray := do
+def storedStringPlan (v : View) (input text : ByteArray) (tag : Nat) (prepend : Bool := false) :
+    Except String (StoredNeeded.Words × List Span) := do
   need ([1,14,15,29].contains tag && (tag != 1 || prepend)) "unsupported stored string role"
   let roles ← sonameRoles v input
   let dyn ← v.section input ".dynamic"
@@ -89,6 +92,11 @@ def storedStringRow (v : View) (input text : ByteArray) (tag : Nat) (prepend : B
   let reads := [v.ehdr,v.pht,v.sht] ++ roles.map (·.pool) ++
     (v.sections.toList.filter (fun s => s.kind != 8 && s != dyn)).map (·.file) ++
     (v.segments.toList.filter (fun p => p.kind != 1 && p.kind != 2 && p.kind != 0x6474e552)).map (·.file)
+  return (words,reads)
+
+/-- The source plan is shared with the source-only success qualifier. -/
+def storedStringRow (v : View) (input text : ByteArray) (tag : Nat) (prepend : Bool := false) : Except String ByteArray := do
+  let (words,reads) ← storedStringPlan v input text tag prepend
   DynamicRows.write input words reads
 
 end Patchelf.Elf.ClassView

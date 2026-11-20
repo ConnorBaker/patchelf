@@ -709,8 +709,9 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
       let i ← uniqueIndex checked.segments (·.kind == 3) "emitted interpreter"
       let p := f.field target f.program (checked.phBase i)
       let actual ← checked.backing target (p .address) (p .fileSize)
-      need (actual.pos == p .offset && (StringTable.mk (actual.bytes target)).lookup 0 == some path &&
-        (← checked.interpreter target) == path) "interpreter readback differs"
+      let wanted := InterpSection.visible path
+      need (actual.pos == p .offset && (← checked.kernelInterpreter target) == wanted &&
+        (← checked.interpreter target) == wanted) "interpreter readback differs"
   return target
 
 /-- The existing path entrypoint specializes the shared string-row insertion. -/

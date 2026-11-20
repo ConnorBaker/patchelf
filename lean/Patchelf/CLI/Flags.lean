@@ -45,7 +45,7 @@ structure FlagFileState extends ProgramEditSource where
 abbrev FlagRun := StateT FlagFileState IO
 
 def flagStep (r : Except CliError RunResult) (edit : OldSections.Edit := .other)
-    (nextIndex : Option (Nat → Except String Nat) := none) (setInterp : Option String := none) : FlagRun Unit := do
+    (nextIndex : Option (Nat → Except String Nat) := none) (setInterp : Option ByteArray := none) : FlagRun Unit := do
   if let .ok (.cacheEdited _ expected) := r then
     modify fun st => {st with notes := st.notes.orElse (fun _ => some expected)}
   match r with
@@ -124,8 +124,12 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
         let i := finalTagIndex (e.dynamic.getD #[]) .soname
         let st ← get
         flagStep (putDynamicRow opts st.bytes st.parsed.elf i ⟨.soname, dest.toUInt64⟩ (some pool))
-  if let some path := a.value "--set-interpreter" then
-    if !path.isEmpty && (e.interp.bind Run.readInterpPath != some path.toUTF8) then
+  if let some path := a.bytesValue "--set-interpreter" then
+    let current := ← get
+    let already := current.parsed.elf.interp == some (path.push 0) &&
+      current.parsed.elf.phdrs.all fun ph => ph.type != Patchelf.Elf.Layout.PhType.PT_INTERP ||
+        Patchelf.Elf.programInterpreterDesignates current.bytes ph (Patchelf.Elf.InterpSection.visible path)
+    if !path.isEmpty && !already then
       if e.interp.isNone then throw <| IO.userError "cannot find section '.interp'"
       flagStep (RunResult.bytes <$> interpreterBytes opts (← get).parsed.elf path) (setInterp := some path)
   let current := (← get).parsed.elf
@@ -221,6 +225,12 @@ def FlagArgs.editsSearchPath (a : FlagArgs) : Bool :=
 
 def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
+  if let some interp := a.bytesValue "--set-interpreter" then
+    unless interp.isEmpty do
+      let v ← IO.ofExcept (ClassView.view out)
+      let actual ← IO.ofExcept (v.kernelInterpreter out)
+      unless actual == Patchelf.Elf.InterpSection.visible interp do
+        throw <| IO.userError "PT_INTERP does not designate the requested interpreter path"
   let requested := a.pathValue "--set-rpath"
   if let some expected := roleGoal then
     IO.ofExcept do
@@ -335,8 +345,8 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
   if a.has "--print-soname" && v.objType == 3 then
     if let some s := (strings 14).getLast? then
       unless s.isEmpty do flagLine s
-  if let some text := a.value "--set-interpreter" then
-    unless text.isEmpty do out ← IO.ofExcept (v.setInterpreter out text.toUTF8)
+  if let some text := a.bytesValue "--set-interpreter" then
+    unless text.isEmpty do out ← IO.ofExcept (v.setInterpreter out text)
   if a.has "--print-rpath" then
     let dyn ← IO.ofExcept (v.section out ".dynamic")
     if dyn.kind != 8 then flagLine (((strings 29).getLast?.orElse fun _ => (strings 15).getLast?).getD {})
@@ -425,8 +435,8 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
       flagLine (((last 29).orElse fun _ => last 15).getD {})
     let out ← if let some requested := if a.has "--remove-rpath" then none else a.pathValue "--set-rpath" then
       let nv ← IO.ofExcept (ClassView.view named)
-      let source ← if let some ip := a.value "--set-interpreter" then
-        if ip.isEmpty then pure named else IO.ofExcept (nv.setInterpreter named ip.toUTF8)
+      let source ← if let some ip := a.bytesValue "--set-interpreter" then
+        if ip.isEmpty then pure named else IO.ofExcept (nv.setInterpreter named ip)
         else pure named
       let sv ← IO.ofExcept (ClassView.view source)
       let stored := if !refs.any (fun r => r.1 == 15 || r.1 == 29) && !requested.isEmpty then
@@ -442,9 +452,9 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         pure out
       | .error _ => IO.ofExcept (ClassView.setClassPath source requested opts.forceRpath
           none (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections"))
-      else if let some ip := a.value "--set-interpreter" then
+      else if let some ip := a.bytesValue "--set-interpreter" then
         if ip.isEmpty then pure named
-        else IO.ofExcept ((← IO.ofExcept (ClassView.view named)).setInterpreter named ip.toUTF8)
+        else IO.ofExcept ((← IO.ofExcept (ClassView.view named)).setInterpreter named ip)
       else pure named
     if a.has "--print-needed" then printNeededLines (← IO.ofExcept (ClassView.view out)) out
     let removed ← if (a.bytesValue "--remove-needed").isSome || a.has "--remove-rpath" then
@@ -490,12 +500,12 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     return ← publishPathOrNeeded a opts path input out
   -- These controls have no further target writes. The selected realization
   -- preserves every unrelated header and observes all file-backed payloads.
-  if let some requested := a.value "--set-interpreter" then
+  if let some requested := a.bytesValue "--set-interpreter" then
     if a.flags.all (fun k => ["--debug", "--no-sort", "--no-clobber-old-sections"].contains k) &&
         a.values.all (fun (k, _) => ["--set-interpreter", "--output", "--page-size"].contains k) &&
         a.renames.isEmpty && a.replacements.isEmpty then
       if let .ok v := ClassView.view input then
-        if let some bytes ← IO.ofExcept (v.rebindInterpreter? input requested.toUTF8) then
+        if let some bytes ← IO.ofExcept (v.rebindInterpreter? input requested) then
           if !foreign && bytes != input then
             let target ← IO.ofExcept <| (parse bytes).mapError reprStr
             if let .error e := validateElfFile target.elf (preservedEmptySegments := true) then
@@ -517,8 +527,8 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
           let tag := if opts.forceRpath then 15 else 29
           let expected := before.zipWith (fun rows goal => rows.map fun (k,val) =>
             if ClassView.pathTag k then (tag,goal.getD val) else (k,val)) goals
-          let source ← match a.value "--set-interpreter" with
-            | some ip => if ip.isEmpty then pure input else IO.ofExcept (v.setInterpreter input ip.toUTF8)
+          let source ← match a.bytesValue "--set-interpreter" with
+            | some ip => if ip.isEmpty then pure input else IO.ofExcept (v.setInterpreter input ip)
             | none => pure input
           if goals.all Option.isNone && (v.section input ".note.nixos.ldcache").isOk then
             throw <| IO.userError "cache invalidation required"
@@ -548,13 +558,13 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
       else
         if (v.section input ".note.nixos.ldcache").isOk then
           throw <| IO.userError "cache invalidation required"
-        let ip := (a.value "--set-interpreter").getD ""
-        let out ← if ip.isEmpty then pure input else IO.ofExcept (v.setInterpreter input ip.toUTF8)
+        let ip := (a.bytesValue "--set-interpreter").getD ByteArray.empty
+        let out ← if ip.isEmpty then pure input else IO.ofExcept (v.setInterpreter input ip)
         return ← publishPathOrNeeded a opts path input (← replaceForeignNeeded a out)
     if let some requested := request then
       if foreign || !a.has "--shrink-rpath" then
         let result := ClassView.setClassPath input requested opts.forceRpath
-          ((a.value "--set-interpreter").map String.toUTF8) (opts.pageSize.getD 4096)
+          (a.bytesValue "--set-interpreter") (opts.pageSize.getD 4096)
           (a.has "--no-clobber-old-sections")
         match result with
         | .ok out =>
@@ -563,7 +573,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
             Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
             return ← publishPathOrNeeded a opts path input (← replaceForeignNeeded a out)
         | .error why => if foreign then throw <| IO.userError why
-  let fixedOnly := (a.value "--set-interpreter").isNone && !a.has "--set-execstack" && !a.has "--clear-execstack"
+  let fixedOnly := (a.bytesValue "--set-interpreter").isNone && !a.has "--set-execstack" && !a.has "--clear-execstack"
   if classFlags a && (foreign || (fixedOnly && !a.has "--no-default-lib")) then
     let onlyNeeded := a.has "--print-needed" &&
       a.flags.all (fun key => key == "--print-needed" || key == "--debug") &&
