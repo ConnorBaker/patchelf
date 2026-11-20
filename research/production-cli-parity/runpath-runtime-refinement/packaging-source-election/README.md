@@ -1,0 +1,28 @@
+# Sharing the elected AArch64 source in the ordinary RUNPATH command
+
+The ordinary package command first asks which relocation tables and symbol references the runtime declares. Its stored and vacant placements also consult every declared symbol name. Those two observations use the same ELF header, program table and active DYNAMIC rows. The source now computes those values once across this part of the command. The observations still elect their own additional data, including each runtime-mapped relocation table and the numerically associated section-symbol table. [Implementation patch](changes.patch) · [Independently reviewed predecessor](../packaging-observation-concision/independent/README.md)
+
+| Source cone including proofs | Prior modules / physical / nonblank | Shared election |
+|---|---:|---:|
+| Ordinary four-argument command | 401 / 33,613 / 30,906 | 401 / 33,477 / 30,779 |
+| Source-useful public theorem | 400 / 33,594 / 30,888 | 400 / 33,458 / 30,761 |
+| Rehome sequence admission | 359 / 30,933 / 28,443 | 359 / 30,810 / 28,328 |
+| Relocation plan | 163 / 18,297 / 16,575 | 163 / 18,235 / 16,521 |
+| Standalone declared-symbol context | 154 / 17,494 / 15,876 | 154 / 17,504 / 15,883 |
+| Whole reconstructed project catalogue | 420 / 35,183 / 32,309 | 420 / 35,047 / 32,182 |
+
+The change removes 136 physical and 127 nonblank implementation lines across both the command and the whole catalogue. The new 87-line comparison outside the command brings incremental physical savings to 49 when charged. Relative to the earlier 415-module bounded GNU baseline, the command is 1,699 physical lines shorter. Across the full catalogue, charging all five old/new comparison modules leaves 156 more physical lines than the bounded GNU baseline. These measurements cover Lean source, including erased proofs. [Inventory](costs.json) · [Earlier comparison costs](../packaging-observation-concision/costs.json)
+
+## Denotation and public operation
+
+The runtime-role module already imported an operation-neutral module containing literally the same runtime header, program-table, DYNAMIC-prefix, mapping, extent and selector definitions. Lean's namespace export now exposes the original declarations to both consumers. The recursive proof comparing the two prefix readers becomes reflexivity. The existing extent-field and extent-readback theorems apply directly to eager version cells and relocation ranges. Three prior reader inversions become projections from one source theorem giving the elected header, program list, unique DYNAMIC owner and active rows. [Exact change](changes.patch) · [Source digests](edits.json)
+
+The relocation reader still elects the runtime roles first. Its declared-role profile check precedes symbol metadata. The certified role view already contains the order, header, programs and active rows. Reconstructing the historical symbol input from these values retains the same singleton DYNAMIC check and error. The stored/vacant command and the relocation-aware setter pass that input and its proof of selection to the declared-symbol reader. A standalone caller can still obtain the context directly from a file. This shares an immutable result, uses both accepted-source proofs, and keeps the later section-table association and name reads in their original order. The constructor still tests singleton ownership in the program list. Other operations, including the separate removal, can perform fresh reads of their own files. [Reader and caller changes](changes.patch)
+
+The comparison instantiates the previous preparation, parameterized setter and stored/vacant function bodies on the shared low-level definitions. It compares the full `Except` results on every source, request and applicable query policy. The normal-command corollary uses the same rehome fallback on each side. Thus a fallback result cannot conceal a changed first-branch diagnostic. The qualified lower reader equalities and preserved public useful theorem address different questions. [Comparison code](SourceElectionEq.lean) · [Prior applicability contract](../packaging-observation-concision/README.md)
+
+Six competing-error inputs derive from the source-hashed apt executable. For example, an invalid LOAD plus a duplicate DYNAMIC reports the LOAD extent failure, while the duplicate alone reports the runtime role reader's singleton diagnostic. An invalid section table plus a bad symbol width reports the width first on the pool route. Reversing the stage order would change these results. All six calls preserved both existing destination files. [Paired error results](error-order.json) · [Fixture mutations and command](error_order.py)
+
+The namespace export preserves the API exercised by the reconstructed callers. Explicit old qualifications of automatically generated declarations such as `RuntimeRoles.Extent.mk`, `.rec`, `.address` and `RuntimeRoles.dynamicPrefix.eq_1` now require the canonical `NameOnly.RuntimeCore` qualification. No occurrence of those qualified or shortened spellings appeared in the 420 reconstructed project sources or in the 1,457 distinct tracked Lean blobs from 125 local and remote refs at 122 distinct commits. The branch scan is textual and covers tracked Lean source files. [Inventory of branch tips](branch-consumers.json.gz)
+
+Rebuild with `python3 build.py --repo REPO --out NEW_PATH --lake LAKE --mathlib MATHLIB --parent-imports REVIEWED_IMPORTS`. Omit the parent imports for a cold build. The builder reconstructs and checks every parent source, applies the patch without fuzz, and reuses parent objects only for a completely unchanged source ancestry. [Builder](build.py) · [Source and artifact bindings](source-bindings.json.gz)

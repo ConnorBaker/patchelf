@@ -1,0 +1,425 @@
+--- a/EagerVersionCells.lean
++++ b/EagerVersionCells.lean
+@@ -27,19 +27,6 @@
+       dite_eq_left (show offset+i.val<src.size by omega)] using h
+   simp only [Field.read,eq]
+ 
+-private theorem fields {width : Nat} (h : RuntimeRoles.mapExtent src ps addr width = .ok e) :
+-    e.address = addr ∧ e.size = width := by
+-  unfold RuntimeRoles.mapExtent at h
+-  split at h
+-  · cases attached : MonadAttach.attach (ElfDenotation.mapped (segments ps) addr width) with
+-    | error err => simp [attached,Bind.bind,Except.bind] at h
+-    | ok m =>
+-      simp only [attached,Bind.bind,Except.bind] at h
+-      split at h
+-      · cases h; exact ⟨rfl,rfl⟩
+-      · contradiction
+-  · contradiction
+-
+ theorem versionAt_frame (v : View src) (v' : View dst) (order : v'.order=v.order)
+     (programs : v'.programs=v.programs) (read : cellClear v base r writes = true)
+     (frame : SymbolRunpathChoice.Framed src dst writes) :
+@@ -49,7 +36,7 @@
+   | error err => simp [hm] at read
+   | ok e =>
+     simp only [hm] at read
+-    obtain ⟨ha,hw⟩ := fields hm
++    obtain ⟨ha,hw⟩ := LocalRoles.RoleCore.mapExtent_fields hm
+     let dest : RuntimeRoles.Extent dst v.programs :=
+       ⟨e.address,e.offset,e.size,e.noWrap,e.mapping,by rw [frame.1];exact e.fits⟩
+     have mapped := RelocationNames.map_complete dest
+@@ -77,7 +64,7 @@
+   cases hm : RuntimeRoles.mapExtent src v.programs (base + 2 * r.rawSymbol.toNat) 2 with
+   | error err => simp [hm] at h
+   | ok e =>
+-    have fit : (⟨e.offset⟩ : Span 2).Fits src := (fields hm).2 ▸ e.fits
++    have fit : (⟨e.offset⟩ : Span 2).Fits src := (LocalRoles.RoleCore.mapExtent_fields hm).2 ▸ e.fits
+     simp [versionAt,readVersion,hm,readNatural_field _ _ _ _ fit,Bind.bind,Except.bind,
+       Pure.pure,Except.pure]
+ end ElfDenotation.EagerVersym
+--- a/PackagingAppend.lean
++++ b/PackagingAppend.lean
+@@ -110,7 +110,7 @@
+ 
+ def pool (src : Buffer) (text : Text) : Except String (Result src text) := do
+   let p ← RelocationNames.prepare src
+-  let c ← SymbolRunpathChoice.capture src
++  let c ← SymbolRunpathChoice.captureAt src p.input p.inputRead
+   let data ← MonadAttach.attach (PackageVersions.captureAt src p.input)
+   let r ← choose p c data.val text
+   let d ← MonadAttach.attach (StableRemoval.remove r.target)
+--- a/PackagingAppendUseful.lean
++++ b/PackagingAppendUseful.lean
+@@ -37,7 +37,7 @@
+ theorem pool_ok (a : Ready src text) : ∃ result,pool src text=.ok result := by
+   obtain ⟨i,good⟩ := choose_ok a
+   obtain ⟨d,removed,_⟩ := sequenceRead a.queries a.symbols a.captured i
+-  simp only [pool,prepare_plan a.queries,SymbolRunpathChoice.capture_source a.symbols,
++  simp only [pool,prepare_plan a.queries,SymbolRunpathChoice.captureAt_eq,SymbolRunpathChoice.capture_source a.symbols,
+     SharedLoadGeometry.attach_ok _ a.captured,good,SharedLoadGeometry.attach_ok _ removed,
+     Bind.bind,Except.bind,Pure.pure,Except.pure]
+   exact ⟨_,rfl⟩
+--- a/RelocationChoice.lean
++++ b/RelocationChoice.lean
+@@ -14,7 +14,7 @@
+ the existing writers. Its full retention proof is the separate integration seam. -/
+ def setWith (src : Buffer) (text : Text) (extra : Plan src → List (Nat × Nat) → Bool) : Except String (SymbolRunpathChoice.Result src text) := do
+   let p ← prepare src
+-  let c ← SymbolRunpathChoice.capture src
++  let c ← SymbolRunpathChoice.captureAt src p.input p.inputRead
+   let stored := if extra p (storedRanges p) && clear p (storedRanges p) then SymbolRunpathChoice.stored c text
+     else .error "stored RUNPATH overlaps relocation/name observation"
+   match stored with
+@@ -36,10 +36,11 @@
+   cases hp : prepare src with
+   | error err => simp [hp,Bind.bind,Except.bind] at hit
+   | ok p =>
++    simp only [hp,Bind.bind,Except.bind,SymbolRunpathChoice.captureAt_eq] at hit
+     cases hc : SymbolRunpathChoice.capture src with
+-    | error err => simp [hp,hc,Bind.bind,Except.bind] at hit
++    | error err => simp [hc] at hit
+     | ok c =>
+-      simp only [hp,hc,Bind.bind,Except.bind] at hit
++      simp only [hc] at hit
+       refine ⟨p,c,?_⟩
+       split at hit
+       · rename_i r hs
+--- a/RelocationFrame.lean
++++ b/RelocationFrame.lean
+@@ -6,31 +6,11 @@
+ example : @RuntimeRoles.runtimeHeader = @NameOnly.RuntimeCore.runtimeHeader := rfl
+ example : @RuntimeRoles.readPrograms = @NameOnly.RuntimeCore.readPrograms := rfl
+ theorem prefix_eq (file : Buffer) (o : ByteOrder) (offset fuel : Nat) :
+-    RuntimeRoles.dynamicPrefix file o offset fuel = NameOnly.RuntimeCore.dynamicPrefix file o offset fuel := by
+-  induction fuel generalizing offset with
+-  | zero => rfl
+-  | succ fuel ih => simp only [RuntimeRoles.dynamicPrefix,NameOnly.RuntimeCore.dynamicPrefix,ih]
++    RuntimeRoles.dynamicPrefix file o offset fuel = NameOnly.RuntimeCore.dynamicPrefix file o offset fuel := rfl
+ 
+ theorem dynamic_eq (file : Buffer) (o : ByteOrder) (ps : List RuntimeRoles.Program)
+-    (owner : RuntimeRoles.Program) (selected : ps.filter (fun p => p.kind.val == 2) = [owner]) :
+-    RuntimeRoles.readDynamic file o ps = NameOnly.RuntimeCore.readDynamic file o ps := by
+-  simp only [RuntimeRoles.readDynamic,NameOnly.RuntimeCore.readDynamic,selected,pure_bind]
+-  congr 1
+-  funext _
+-  congr 1
+-  funext _
+-  simp only [RuntimeRoles.mapExtent,NameOnly.RuntimeCore.mapExtent,
+-    RuntimeRoles.segments,NameOnly.RuntimeCore.segments]
+-  split
+-  · simp only [bind_assoc]
+-    congr 1
+-    funext offset
+-    split <;> (try simp only [pure_bind])
+-    · congr 1
+-      funext _
+-      exact prefix_eq ..
+-    · rfl
+-  · rfl
++    (owner : RuntimeRoles.Program) (_selected : ps.filter (fun p => p.kind.val == 2) = [owner]) :
++    RuntimeRoles.readDynamic file o ps = NameOnly.RuntimeCore.readDynamic file o ps := rfl
+ 
+ /-- Runtime role capture consumes exactly the same source header/PHT/DYNAMIC
+ as the existing symbol/path caller, then discovers actual mapped relocation bytes. -/
+@@ -38,30 +18,11 @@
+     RuntimeRoles.runtimeHeader file = .ok (input.order,input.header) ∧
+     RuntimeRoles.readPrograms file input.order input.header = .ok input.programs ∧
+     RuntimeRoles.readDynamic file input.order input.programs = .ok input.rows := by
+-  unfold readInput at hit
+-  cases hh : NameOnly.RuntimeCore.runtimeHeader file with
+-  | error err => simp [hh,Bind.bind,Except.bind] at hit
+-  | ok pair =>
+-    rcases pair with ⟨o,h⟩
+-    cases hp : NameOnly.RuntimeCore.readPrograms file o h with
+-    | error err => simp [hh,hp,Bind.bind,Except.bind] at hit
+-    | ok programs =>
+-      simp only [hh,hp,Bind.bind,Except.bind] at hit
+-      split at hit
+-      · rename_i owner selected
+-        cases hd : NameOnly.RuntimeCore.readDynamic file o programs with
+-        | error err => simp [hd] at hit
+-        | ok rows =>
+-          simp only [hd] at hit
+-          cases hit
+-          exact ⟨hh,hp,(dynamic_eq file o programs owner selected).trans hd⟩
+-      · contradiction
++  obtain ⟨header,programs,_,rows⟩ := RuntimeSymbolBindings.input_reads hit
++  exact ⟨header,programs,rows⟩
+ 
+  theorem map_complete (e : RuntimeRoles.Extent file programs) :
+-    RuntimeRoles.mapExtent file programs e.address e.size = .ok e := by
+-  simp only [RuntimeRoles.mapExtent,dite_eq_left e.noWrap,
+-    SharedLoadGeometry.attach_ok _ e.mapping,Bind.bind,Except.bind]
+-  simp only [dite_eq_left e.fits,Pure.pure,Except.pure]
++    RuntimeRoles.mapExtent file programs e.address e.size = .ok e := SharedLoadGeometry.mapExtent_complete e
+ 
+  theorem readRange_frame (r : RuntimeRoles.Range src order programs role)
+     (sameSize : dst.size=src.size)
+@@ -139,16 +100,7 @@
+     split at hit
+     · contradiction
+     · cases hit
+-      unfold RuntimeRoles.mapExtent at mapped
+-      split at mapped
+-      · cases attached : MonadAttach.attach (ElfDenotation.mapped (RuntimeRoles.segments programs) addr width) with
+-        | error err => simp [attached,Bind.bind,Except.bind] at mapped
+-        | ok offset =>
+-          simp only [attached,Bind.bind,Except.bind] at mapped
+-          split at mapped
+-          · cases mapped;exact ⟨rfl,rfl⟩
+-          · contradiction
+-      · contradiction
++      exact LocalRoles.RoleCore.mapExtent_fields mapped
+ 
+ def roleGeometry (rs : Option (RuntimeRoles.Range src order ps role)) :=
+   rs.map fun r => (r.extent.address,r.extent.size,r.rows)
+--- a/RelocationPlan.lean
++++ b/RelocationPlan.lean
+@@ -17,14 +17,25 @@
+   mainRead : readDemands src input sym (mainRows roles) = .ok main
+   pltRead : readDemands src input sym (pltRows roles) = .ok plt
+ 
++/-- Runtime role election has already read the header, program rows and active dynamic prefix. -/
++def inputFromRoles (v : RuntimeRoles.View src) : Except String Input := do
++  let [owner] := v.programs.filter (fun p => p.kind.val == 2) | throw "requires one PT_DYNAMIC"
++  return ⟨v.order,v.header,v.programs,owner,v.entries⟩
++
++omit [QueryPolicy] in
++theorem inputFromRoles_eq (v : RuntimeRoles.View src) : inputFromRoles v = readInput src := by
++  simp only [inputFromRoles,readInput,v.headerObserved,v.programsObserved,v.dynamicObserved,
++    Bind.bind,Except.bind,Pure.pure,Except.pure]
++  split <;> split <;> simp_all
++
+ def prepare (src : Buffer) : Except String (Plan src) := do
+   let roles ← RuntimeRoles.capture src
+   if good : supported roles.entries then
+-    let ⟨input,hi⟩ ← MonadAttach.attach (readInput src)
++    let ⟨input,hi⟩ ← MonadAttach.attach (inputFromRoles roles)
+     let ⟨sym,hs⟩ ← MonadAttach.attach (symbols src input)
+     let ⟨main,hm⟩ ← MonadAttach.attach (readDemands src input sym (mainRows roles))
+     let ⟨plt,hp⟩ ← MonadAttach.attach (readDemands src input sym (pltRows roles))
+-    return @Plan.mk _ src roles input sym main plt good hi hs hm hp
++    return @Plan.mk _ src roles input sym main plt good ((inputFromRoles_eq roles).symm.trans hi) hs hm hp
+   else throw "REL/RELR/packed relocations outside supported profile"
+ 
+ def rangeClear (r : RuntimeRoles.Range src order programs role) (writes : List (Nat × Nat)) : Bool :=
+--- a/RelocationUseful.lean
++++ b/RelocationUseful.lean
+@@ -16,7 +16,7 @@
+ 
+ theorem prepare_plan (p : Plan src) : prepare src = .ok p := by
+   simp only [prepare,capture_view p.roles,Bind.bind,Except.bind,dite_eq_left p.profile,
+-    SharedLoadGeometry.attach_ok _ p.inputRead,SharedLoadGeometry.attach_ok _ p.symbolsRead,
++    SharedLoadGeometry.attach_ok _ ((inputFromRoles_eq p.roles).trans p.inputRead),SharedLoadGeometry.attach_ok _ p.symbolsRead,
+     SharedLoadGeometry.attach_ok _ p.mainRead,SharedLoadGeometry.attach_ok _ p.pltRead,
+     Pure.pure,Except.pure]
+ 
+@@ -51,7 +51,7 @@
+ theorem setWith_success (ready : Ready src text extra) :
+     ∃ r, setWith src text extra = .ok r := by
+   rcases ready with ⟨p,c,alternatives⟩
+-  simp only [setWith,prepare_plan p,SymbolRunpathChoice.capture_source c,Bind.bind,Except.bind]
++  simp only [setWith,prepare_plan p,SymbolRunpathChoice.captureAt_eq p.inputRead,SymbolRunpathChoice.capture_source c,Bind.bind,Except.bind]
+   cases st : (if extra p (storedRanges p) && clear p (storedRanges p) then SymbolRunpathChoice.stored c text
+       else .error "stored RUNPATH overlaps relocation/name observation") with
+   | ok r => exact ⟨r,rfl⟩
+--- a/RemovalSourceFacts.lean
++++ b/RemovalSourceFacts.lean
+@@ -13,21 +13,7 @@
+ theorem stages (success : readInput src = .ok s) :
+     runtimeHeader src = .ok (s.order,s.header) ∧ readPrograms src s.order s.header = .ok s.programs ∧
+     s.programs.filter (fun p => p.kind.val == 2) = [s.owner] ∧
+-    readDynamic src s.order s.programs = .ok s.rows := by
+-  unfold readInput at success
+-  cases hd : runtimeHeader src with
+-  | error => simp [hd,Bind.bind,Except.bind] at success
+-  | ok pair =>
+-    obtain ⟨o,h⟩ := pair
+-    cases ps : readPrograms src o h with
+-    | error => simp [hd,ps,Bind.bind,Except.bind] at success
+-    | ok programs =>
+-      simp only [hd,ps,Bind.bind,Except.bind] at success
+-      split at success <;> try contradiction
+-      rename_i own chosen
+-      cases dyn : readDynamic src o programs <;> simp_all [Pure.pure,Except.pure]
+-      cases success
+-      exact ⟨⟨rfl,rfl⟩,ps,chosen,dyn⟩
++    readDynamic src s.order s.programs = .ok s.rows := input_reads success
+ 
+ theorem headerTables (input : readInput src = .ok s)
+     (sz : dst.size = src.size) (headerFits : 64 ≤ src.size) (start : 64 ≤ off)
+--- a/RuntimeSymbolBindings.lean
++++ b/RuntimeSymbolBindings.lean
+@@ -23,23 +23,27 @@
+     readInput file = .ok ⟨o,h,ps,owner,rows⟩ := by
+   simp [readInput,hh,hp,ho,hd,Bind.bind,Except.bind,Pure.pure,Except.pure]
+ 
++theorem input_reads (success : readInput src = .ok s) :
++    runtimeHeader src = .ok (s.order,s.header) ∧ readPrograms src s.order s.header = .ok s.programs ∧
++    s.programs.filter (fun p => p.kind.val == 2) = [s.owner] ∧
++    readDynamic src s.order s.programs = .ok s.rows := by
++  unfold readInput at success
++  cases hd : runtimeHeader src with
++  | error => simp [hd,Bind.bind,Except.bind] at success
++  | ok pair =>
++    obtain ⟨o,h⟩ := pair
++    cases ps : readPrograms src o h with
++    | error => simp [hd,ps,Bind.bind,Except.bind] at success
++    | ok programs =>
++      simp only [hd,ps,Bind.bind,Except.bind] at success
++      split at success <;> try contradiction
++      rename_i own chosen
++      cases dyn : readDynamic src o programs <;> simp_all [Pure.pure,Except.pure]
++      cases success
++      exact ⟨⟨rfl,rfl⟩,ps,chosen,dyn⟩
++
+ theorem head_of_input (got : readInput file = .ok s) :
+-    runtimeHeader file = .ok (s.order,s.header) := by
+-  unfold readInput at got
+-  cases h : runtimeHeader file with
+-  | error err => simp [h,Bind.bind,Except.bind] at got
+-  | ok pair =>
+-    obtain ⟨o,eh⟩ := pair
+-    cases ps : readPrograms file o eh with
+-    | error err => simp [h,ps,Bind.bind,Except.bind] at got
+-    | ok programs =>
+-      simp only [h,ps,Bind.bind,Except.bind] at got
+-      split at got
+-      · rename_i owner eqn
+-        cases rd : readDynamic file o programs <;> simp_all [Except.pure,Pure.pure]
+-        cases got
+-        exact ⟨rfl,rfl⟩
+-      · contradiction
++    runtimeHeader file = .ok (s.order,s.header) := (input_reads got).1
+ 
+ def append (s : Input) (idx : Fin (256^8)) : Input :=
+   {s with rows := s.rows ++ [RuntimeSlot.pathRow idx]}
+--- a/SymbolChoiceSource.lean
++++ b/SymbolChoiceSource.lean
+@@ -17,18 +17,24 @@
+   associated : RuntimeSymbolSelection.check src.size runtime layout = .ok ()
+   cellsRead : SectionSymbolNames.read src layout = .ok cells
+ 
+-def capture (src : Buffer) : Except String (Context src) := do
+-  let ⟨s,sr⟩ ← MonadAttach.attach (readInput src)
++def captureAt (src : Buffer) (s : Input) (sr : readInput src = .ok s) : Except String (Context src) := do
+   let ⟨addr,ar⟩ ← MonadAttach.attach (RuntimeSymbolSelection.address s)
+   let ⟨l,lr⟩ ← MonadAttach.attach (SectionSymbolNames.selectAt src addr)
+   let ⟨(),c⟩ ← MonadAttach.attach (RuntimeSymbolSelection.check src.size s l)
+   let ⟨cells,cr⟩ ← MonadAttach.attach (SectionSymbolNames.read src l)
+   return ⟨s,addr,l,cells,sr,ar,lr,c,cr⟩
+ 
++def capture (src : Buffer) : Except String (Context src) := do
++  let ⟨s,sr⟩ ← MonadAttach.attach (readInput src)
++  captureAt src s sr
++
++theorem captureAt_eq (h : readInput src = .ok s) : captureAt src s h = capture src := by
++  simp only [capture,SharedLoadGeometry.attach_ok _ h,Bind.bind,Except.bind]
++
+ theorem capture_source (c : Context src) : capture src = .ok c := by
+   cases c with
+   | mk s a l cells sr ar lr eq cr =>
+-    simp only [capture,SharedLoadGeometry.attach_ok _ sr,SharedLoadGeometry.attach_ok _ ar,
++    simp only [capture,captureAt,SharedLoadGeometry.attach_ok _ sr,SharedLoadGeometry.attach_ok _ ar,
+       SharedLoadGeometry.attach_ok _ lr,SharedLoadGeometry.attach_ok _ eq,
+       SharedLoadGeometry.attach_ok _ cr,Bind.bind,Except.bind,Pure.pure,Except.pure]
+ 
+--- a/TypedRuntimeRoles.lean
++++ b/TypedRuntimeRoles.lean
+@@ -12,92 +12,9 @@
+ namespace ElfDenotation.TypedRelocations.RuntimeRoles
+ open Growth Growth.FormatSpec ScalarDescriptionProbe
+ 
+-abbrev Program := ProgramFields .elf64
+-abbrev Dynamic := Schema.Values (dynamic .elf64)
+-
+-def segments (programs : List Program) : Array Segment :=
+-  (programs.map fun row => ⟨row.kind.val,row.flags.val,row.offset.val,row.address.val,
+-    row.fileSize.val,row.memorySize.val⟩).toArray
+-
+-def headerProfile (size : Nat) (h : HeaderValues .elf64) : Bool :=
+-  (h.kind.val == 2 || h.kind.val == 3) && h.machine.val == 183 && h.version.val == 1 &&
+-    h.ehsize.val == rowSize (header .elf64) && 0 < h.phnum.val && h.phnum.val < 65535 &&
+-    h.phentsize.val == rowSize (program .elf64) &&
+-    h.phoff.val+h.phnum.val*rowSize (program .elf64) ≤ size
+-
+-def runtimeHeader (source : Buffer) : Except String (ByteOrder × HeaderValues .elf64) := do
+-  let format ← (readFormat.run source).value
+-  require (format.cls == .elf64) "runtime roles require ELF64"
+-  let h ← ((readHeader ⟨.elf64,format.order⟩).run source).value
+-  require (headerProfile source.size h) "runtime header outside ordinary AArch64 EXEC/DYN profile"
+-  return (format.order,h)
+-
+-def readPrograms (source : Buffer) (order : ByteOrder) (h : HeaderValues .elf64) :
+-    Except String (List Program) :=
+-  (List.range h.phnum.val).mapM fun i =>
+-    ((readProgram ⟨.elf64,order⟩ (h.phoff.val+i*rowSize (program .elf64))).run source).value
+-
+--- These equalities concern the actual header/PHT functions, not a byte-support
+--- frame theorem: the shared header reader still reads the whole fixed header.
+-theorem header_section_independent (h : HeaderValues .elf64) (shoff shentsize shnum shstrndx) :
+-    headerProfile size {h with shoff := shoff,shentsize := shentsize,shnum := shnum,shstrndx := shstrndx} =
+-      headerProfile size h := rfl
+-
+-theorem programs_section_independent (h : HeaderValues .elf64) (shoff shentsize shnum shstrndx) :
+-    readPrograms source order {h with shoff := shoff,shentsize := shentsize,shnum := shnum,shstrndx := shstrndx} =
+-      readPrograms source order h := rfl
+-
+-structure Extent (source : Buffer) (programs : List Program) where
+-  address : Nat
+-  offset : Nat
+-  size : Nat
+-  noWrap : address+size ≤ 2^64
+-  mapping : mapped (segments programs) address size = .ok offset
+-  fits : offset+size ≤ source.size
+-
+-def mapExtent (source : Buffer) (programs : List Program) (address size : Nat) :
+-    Except String (Extent source programs) := do
+-  if noWrap : address+size ≤ 2^64 then
+-    let offset ← MonadAttach.attach (mapped (segments programs) address size)
+-    if fits : offset.val+size ≤ source.size then
+-      return ⟨address,offset.val,size,noWrap,offset.property,fits⟩
+-    else throw "runtime role extends past file"
+-  else throw "runtime virtual range exceeds ELF64 address space"
+-
+-def extentBytes (extent : Extent source programs) : ByteArray :=
+-  toByteArray ((⟨extent.offset,extent.fits⟩ : Field source.size extent.size).getBytes source.bytes)
+-
+-theorem extentBytes_size (extent : Extent source programs) : (extentBytes extent).size = extent.size :=
+-  toByteArray_size _
+-
+--- Fuel counts complete entries in the mapped PT_DYNAMIC extent. No byte after
+--- the first DT_NULL is decoded; a trailing fragment cannot supply a terminator.
+-def dynamicPrefix (source : Buffer) (order : ByteOrder) (offset : Nat) :
+-    Nat → Except String (List Dynamic)
+-  | 0 => .error "PT_DYNAMIC has no bounded DT_NULL"
+-  | fuel+1 => do
+-    let row ← ((Schema.readRow order (dynamic .elf64) offset).run source).value
+-    if row.1.val == 0 then return []
+-    else return row :: (← dynamicPrefix source order (offset+rowSize (dynamic .elf64)) fuel)
+-
+-def readDynamic (source : Buffer) (order : ByteOrder) (programs : List Program) :
+-    Except String (List Dynamic) := do
+-  require (programs.all fun row => row.kind.val != 1 ||
+-    (row.fileSize.val ≤ row.memorySize.val && row.offset.val+row.fileSize.val ≤ source.size &&
+-      row.address.val+row.memorySize.val ≤ 2^64)) "invalid LOAD extent in runtime profile"
+-  let selected ← match programs.filter (fun row => row.kind.val == 2) with
+-    | [row] => pure row
+-    | _ => throw "runtime profile requires one PT_DYNAMIC"
+-  require (selected.fileSize.val ≤ selected.memorySize.val) "PT_DYNAMIC filesz exceeds memsz"
+-  let extent ← mapExtent source programs selected.address.val selected.fileSize.val
+-  require (extent.offset == selected.offset.val) "PT_DYNAMIC virtual/file extent disagreement"
+-  dynamicPrefix source order extent.offset (extent.size/rowSize (dynamic .elf64))
+-
+-def selector (entries : List Dynamic) (wanted : Nat) : Except String (Option Nat) :=
+-  match entries.filter (fun row => row.1.val == wanted) with
+-  | [] => .ok none
+-  | [row] => .ok (some row.2.1.val)
+-  | _ => .error "ambiguous runtime dynamic selector"
++export NameOnly.RuntimeCore (Program Dynamic segments headerProfile runtimeHeader readPrograms
++  header_section_independent programs_section_independent Extent mapExtent extentBytes extentBytes_size
++  dynamicPrefix readDynamic selector)
+ 
+ inductive Role where | main | plt deriving Repr, DecidableEq
+ 
