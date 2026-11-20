@@ -310,7 +310,17 @@ def relocationViews (bs : ByteArray) (programs : View → ByteArray → List Loa
   let world := v.i386Pages bs
   let origins ← match world with
     | none => pure [v.pht.pos]
-    | some layers => programs v bs layers
+    | some layers =>
+      match programs v bs layers with
+      | .ok origins => pure origins
+      | .error why =>
+        -- Without an interpreter, PT_DYNAMIC or PT_PHDR, a fixed executable
+        -- can put every LOAD after the header table. The main PHT address is
+        -- then unmapped zero and the opened-object selector uses the file copy.
+        let static := v.format.field bs v.format.header 0 .kind == 2 &&
+          v.segments.all (fun p => p.kind != 2 && p.kind != 3 && p.kind != 6) &&
+          layers.all (fun l => v.pht.pos+v.pht.len ≤ l.fileBase && l.fileVA.pos != 0)
+        if static then pure [v.pht.pos,v.pht.pos] else throw why
   let groups ← origins.mapM fun origin => do
     let extents := v.dynamicExtents bs origin
     if extents.all (·.len == 0) then return #[]
