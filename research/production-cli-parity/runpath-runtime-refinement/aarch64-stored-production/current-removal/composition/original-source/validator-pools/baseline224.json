@@ -1,0 +1,1395 @@
+{
+  "decoy1518": {
+    "source": "077a8ab2a11f6a5cb38f269e63e3360a2c1521ef08b57f0c65e49ac11b7d070e",
+    "sourceExec": [
+      0,
+      [
+        "apt 2.8.4 (arm64)"
+      ],
+      []
+    ],
+    "set": {
+      "command": [
+        1,
+        [],
+        [
+          "patchelf: dynamic string table index out of bounds"
+        ]
+      ],
+      "sha": "75e0f15f7c51d59986449a32b444dbfa58105cc6fe8b4b4becfda0c2aef28d0b",
+      "unchanged": false
+    }
+  },
+  "decoy1519": {
+    "source": "6beef06608099ad2873502a4c49352f65f51b59e0d2024814bdce9e26c716755",
+    "sourceExec": [
+      0,
+      [
+        "apt 2.8.4 (arm64)"
+      ],
+      []
+    ],
+    "set": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "b25188535716a6d3d0b7df0ce737f427bb795fe5a5ebb67eef0cdade69c16160",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [
+        [
+          29,
+          "d-linux-aarch64.so.1"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          null
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": false
+    },
+    "repeat": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "b25188535716a6d3d0b7df0ce737f427bb795fe5a5ebb67eef0cdade69c16160",
+      "unchanged": true,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [
+        [
+          29,
+          "d-linux-aarch64.so.1"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          null
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": false
+    },
+    "remove": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "9c0a3989ff2fcb1be7431a662aa0c5ae11235ac5db899071aadd84ce02aa5327",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [],
+      "named": [],
+      "runtime": [],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": false
+    }
+  },
+  "decoy1540": {
+    "source": "19c133500354c7302365cee7f963626b33d498d6074a7ce351e67d7236d3dc5c",
+    "sourceExec": [
+      0,
+      [
+        "apt 2.8.4 (arm64)"
+      ],
+      []
+    ],
+    "set": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "bbd9810afe097ad078df2ed66a43247e8ed5d15193f1ec92e555e08f3d4d520a",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    },
+    "repeat": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "bbd9810afe097ad078df2ed66a43247e8ed5d15193f1ec92e555e08f3d4d520a",
+      "unchanged": true,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    },
+    "remove": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "f6e3bca3d3a9b8db7664da6bf833c7db6494386902c2ed9ebf6c0ae1b2ddccea",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [],
+      "named": [],
+      "runtime": [],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    }
+  },
+  "decoy1541": {
+    "source": "dcfc793f4638d33940258b2de02777bc231b33cb6befafa0e12dbeb09333f8ac",
+    "sourceExec": [
+      0,
+      [
+        "apt 2.8.4 (arm64)"
+      ],
+      []
+    ],
+    "set": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          ""
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    },
+    "repeat": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "58658f0e7f62ad3a67249d00b2b4e710b3076906b60310e44e78ccc96f1614ce",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    },
+    "remove": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "dcfc793f4638d33940258b2de02777bc231b33cb6befafa0e12dbeb09333f8ac",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [],
+      "named": [],
+      "runtime": [],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    }
+  },
+  "point65007": {
+    "source": "523a61683097f1b79bde49f681aa0f063ee5cd7efc06cc1d8477daf1360cb750",
+    "sourceExec": [
+      0,
+      [
+        "apt 2.8.4 (arm64)"
+      ],
+      []
+    ],
+    "set": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "c36b05d401d80f8697110a70d29d90f8371b8f5066027eba3f8de23100204eca",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        127,
+        [],
+        [
+          "/tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/set: /tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/set: no version information available (required by /tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/set)",
+          "/tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/set: /tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/set: no version information available (required by /tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/set)"
+        ]
+      ],
+      "linked": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          ""
+        ]
+      ],
+      "symNamesUnchanged": false,
+      "nonpathRefsUnchanged": false
+    },
+    "repeat": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "c36b05d401d80f8697110a70d29d90f8371b8f5066027eba3f8de23100204eca",
+      "unchanged": true,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        127,
+        [],
+        [
+          "/tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/repeat: /tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/repeat: no version information available (required by /tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/repeat)",
+          "/tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/repeat: /tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/repeat: no version information available (required by /tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/repeat)"
+        ]
+      ],
+      "linked": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          ""
+        ]
+      ],
+      "symNamesUnchanged": false,
+      "nonpathRefsUnchanged": false
+    },
+    "remove": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "e893b4d83fd4af80cf76d2cdf504e0fff175b4f34f3f195dabac8de77a787d82",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        127,
+        [],
+        [
+          "/tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/remove: /tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/remove: no version information available (required by /tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/remove)",
+          "/tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/remove: /tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/remove: no version information available (required by /tmp/patchelf-native-validator-review-nGDib61a/baseline224/point65007/remove)"
+        ]
+      ],
+      "linked": [],
+      "named": [],
+      "runtime": [],
+      "symNamesUnchanged": false,
+      "nonpathRefsUnchanged": false
+    }
+  },
+  "point65008": {
+    "source": "55ebfcf6a68210153dd46d12f15324db95c0156230a60699b97e4443b9e1d2f4",
+    "sourceExec": [
+      0,
+      [
+        "apt 2.8.4 (arm64)"
+      ],
+      []
+    ],
+    "set": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "dee83d506ce91f4b4f04b1453ff0d5e5e4948b6e929579ac1a163619b8b7c54d",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          ""
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    },
+    "repeat": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "355a236c52147a614a083974c67f82d8b1fa385094d29bcd9147525fc6eaedc3",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    },
+    "remove": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "55ebfcf6a68210153dd46d12f15324db95c0156230a60699b97e4443b9e1d2f4",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [],
+      "named": [],
+      "runtime": [],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    }
+  },
+  "duplicateDYNAMIC": {
+    "source": "2adbbae001524c1334062b43f44150bfc3a937272812a7d4f93d5672873adcb6",
+    "sourceExec": [
+      0,
+      [
+        "apt 2.8.4 (arm64)"
+      ],
+      []
+    ],
+    "set": {
+      "command": [
+        1,
+        [],
+        [
+          "patchelf: parse failed: Patchelf.Elf.ParseError.typesNotDistinct"
+        ]
+      ],
+      "sha": "75e0f15f7c51d59986449a32b444dbfa58105cc6fe8b4b4becfda0c2aef28d0b",
+      "unchanged": false
+    }
+  },
+  "duplicateDYNSYM": {
+    "source": "d87687be7889abe06389d5595032b5dabf138146971a71efe72ea7079b607bcf",
+    "sourceExec": [
+      0,
+      [
+        "apt 2.8.4 (arm64)"
+      ],
+      []
+    ],
+    "set": {
+      "command": [
+        1,
+        [],
+        [
+          "patchelf: parse failed: Patchelf.Elf.ParseError.typesNotDistinct"
+        ]
+      ],
+      "sha": "75e0f15f7c51d59986449a32b444dbfa58105cc6fe8b4b4becfda0c2aef28d0b",
+      "unchanged": false
+    }
+  },
+  "linkDYNAMIC": {
+    "source": "4aa531b589b43eb86359d37ccb9b6eb859d54a7b1735d7cdbfa2f3688ca094f0",
+    "sourceExec": [
+      0,
+      [
+        "apt 2.8.4 (arm64)"
+      ],
+      []
+    ],
+    "set": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "6de1f8253864382adb910ec5aa1d9c536ee60bba43bd3a9ed05278ab39747171",
+      "unchanged": false,
+      "print": [
+        0,
+        [
+          "GLIBCXX_3.4.32"
+        ],
+        []
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    },
+    "repeat": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "6de1f8253864382adb910ec5aa1d9c536ee60bba43bd3a9ed05278ab39747171",
+      "unchanged": true,
+      "print": [
+        0,
+        [
+          "GLIBCXX_3.4.32"
+        ],
+        []
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    },
+    "remove": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "82908bd675fe0b5a8739cd075d46cada51d70036bcd8e03e87a1c490f87eb94b",
+      "unchanged": false,
+      "print": [
+        0,
+        [
+          ""
+        ],
+        []
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [],
+      "named": [],
+      "runtime": [],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    }
+  },
+  "linkDYNSYM": {
+    "source": "28bd23ab410cdaf5b1b0e89e0a43c9dcc05a4e52288bb26d368fe19e9c0616ae",
+    "sourceExec": [
+      0,
+      [
+        "apt 2.8.4 (arm64)"
+      ],
+      []
+    ],
+    "set": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "54fbf7252d3cfb4d71a1ce84b232382935364eb47f997d7ec0d55335ed0a8f95",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    },
+    "repeat": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "54fbf7252d3cfb4d71a1ce84b232382935364eb47f997d7ec0d55335ed0a8f95",
+      "unchanged": true,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    },
+    "remove": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "2265508bf114e2e2e7f1421bf11542611e24fcb41a0275cdb0d2adadb37162e7",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [],
+      "named": [],
+      "runtime": [],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    }
+  },
+  "extent1554": {
+    "source": "4b17c1411e37f246b99d02db5f68fcdac08a11dc9773e1a094f35b62b93b01f2",
+    "sourceExec": [
+      0,
+      [
+        "apt 2.8.4 (arm64)"
+      ],
+      []
+    ],
+    "set": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "6664dfe798801d5c955fff8d5f362ff141978becfe47ad948436e15a3f0086ee",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    },
+    "repeat": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "6664dfe798801d5c955fff8d5f362ff141978becfe47ad948436e15a3f0086ee",
+      "unchanged": true,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    },
+    "remove": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "6e7cb999dd3bee44f95cf8dd6d5459e307e24f7d41a15e09ff43081366028c28",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [],
+      "named": [],
+      "runtime": [],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    }
+  },
+  "extent1555": {
+    "source": "800d4f5be23b3c2e2bb0139df63575523e679277a0d1e1c86259cb7c91e4771d",
+    "sourceExec": [
+      0,
+      [
+        "apt 2.8.4 (arm64)"
+      ],
+      []
+    ],
+    "set": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "6664dfe798801d5c955fff8d5f362ff141978becfe47ad948436e15a3f0086ee",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    },
+    "repeat": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "6664dfe798801d5c955fff8d5f362ff141978becfe47ad948436e15a3f0086ee",
+      "unchanged": true,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    },
+    "remove": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "6e7cb999dd3bee44f95cf8dd6d5459e307e24f7d41a15e09ff43081366028c28",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        0,
+        [
+          "apt 2.8.4 (arm64)"
+        ],
+        []
+      ],
+      "linked": [],
+      "named": [],
+      "runtime": [],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": true
+    }
+  },
+  "sectionOnly": {
+    "source": "9b68a5e9a8dee41b58acf0ecab093102deae6765f4891e4a36d08f79b180d6a5",
+    "sourceExec": null,
+    "set": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "c61cf1570c4ebd2aafb070539c881e5f61d4f529cebb8fb6d3438577fb6b0419",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "linked": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [],
+      "symNamesUnchanged": null,
+      "nonpathRefsUnchanged": null
+    },
+    "repeat": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "c61cf1570c4ebd2aafb070539c881e5f61d4f529cebb8fb6d3438577fb6b0419",
+      "unchanged": true,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "linked": [
+        [
+          29,
+          "LIBCXX_3.4.32"
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [],
+      "symNamesUnchanged": null,
+      "nonpathRefsUnchanged": null
+    },
+    "remove": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "df673ae0c0aa2162b5b6a83bb37a4942e460cb5189d02aa0ac192afcc2882f47",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "linked": [],
+      "named": [],
+      "runtime": [],
+      "symNamesUnchanged": null,
+      "nonpathRefsUnchanged": null
+    }
+  },
+  "needed1703": {
+    "source": "45b6601e488966568aeca24d3c8567753adaf1e39c7b3a8134445f5be521af48",
+    "sourceExec": [
+      127,
+      [],
+      [
+        "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!"
+      ]
+    ],
+    "set": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "f85e4d338a93a1ab3a0fff66e270487c37053faf17342e0282b591d32d9bf7e4",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        127,
+        [],
+        [
+          "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!"
+        ]
+      ],
+      "linked": [
+        [
+          29,
+          null
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          "\\xe0\u0002@\\xf9\\x93\\xff\\xff\\x97\u001f\b"
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": false
+    },
+    "repeat": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "f85e4d338a93a1ab3a0fff66e270487c37053faf17342e0282b591d32d9bf7e4",
+      "unchanged": true,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        127,
+        [],
+        [
+          "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!"
+        ]
+      ],
+      "linked": [
+        [
+          29,
+          null
+        ]
+      ],
+      "named": [
+        [
+          29,
+          "GLIBCXX_3.4.32"
+        ]
+      ],
+      "runtime": [
+        [
+          29,
+          "\\xe0\u0002@\\xf9\\x93\\xff\\xff\\x97\u001f\b"
+        ]
+      ],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": false
+    },
+    "remove": {
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "sha": "9f11a2983151572bf9bab850ca779dd26d66a269fefe581c14521a38dc11dcf3",
+      "unchanged": false,
+      "print": [
+        1,
+        [],
+        [
+          "patchelf: inconsistent dynamic string-table link"
+        ]
+      ],
+      "exec": [
+        127,
+        [],
+        [
+          "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!"
+        ]
+      ],
+      "linked": [],
+      "named": [],
+      "runtime": [],
+      "symNamesUnchanged": true,
+      "nonpathRefsUnchanged": false
+    }
+  }
+}
