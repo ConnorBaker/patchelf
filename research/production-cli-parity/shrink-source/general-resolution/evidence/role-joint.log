@@ -1,0 +1,14 @@
+Patchelf.Elf.ShrinkPath.selectRole.{u_1} {m : Type → Type u_1} [Monad m] (probe : ByteArray → m Bool)
+  (prefixes : List ByteArray) (rows : Array (Nat × ByteArray)) : m (Option ByteArray)
+Patchelf.Research.Shrink.selectRole_useful.{u_1} {ε : Type u_1} (probe : ByteArray → Except ε Bool)
+  (answer : ByteArray → Bool) (prefixes : List ByteArray) (rows : Array (Nat × ByteArray)) (old : ByteArray)
+  (elected : Patchelf.Research.Shrink.activePath rows = some old)
+  (accepted :
+    Patchelf.Research.Shrink.admissible probe answer (Patchelf.Elf.ShrinkPath.components old) prefixes
+        (Patchelf.Research.Shrink.dependencies rows) =
+      true) :
+  Patchelf.Elf.ShrinkPath.selectRole probe prefixes rows =
+    Except.ok
+      (some
+        (Patchelf.Research.Shrink.resolution answer prefixes (Patchelf.Elf.ShrinkPath.components old)
+          (Patchelf.Research.Shrink.dependencies rows)))
