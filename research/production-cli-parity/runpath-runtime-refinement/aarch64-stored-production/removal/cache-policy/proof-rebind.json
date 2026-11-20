@@ -1,0 +1,20 @@
+{
+  "source": "0017089aec5a9dd994cf53973b781f93da991687",
+  "scope": "Two standalone proof-only consumers compiled on established exact joint imports; no full closure or independent binding audit claimed.",
+  "results": [
+    {
+      "name": "CachePolicy",
+      "sha256": "687cefbb861f894aa9ddd71201e15985ac045f7d4c9abd8fc4eeb35e7b6daaac",
+      "exit": 0,
+      "stdout": "'CachePolicy.remove_cache_absent' depends on axioms: [propext, Quot.sound]\n'CachePolicy.prepare_cache_absent' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "stderr": ""
+    },
+    {
+      "name": "IdentityPublication",
+      "sha256": "fd0c4ad82f4a1ca47352d2a52998606d5b8830569f78b2988146e625156983e3",
+      "exit": 0,
+      "stdout": "'retain_identity' depends on axioms: [propext, Classical.choice, Quot.sound]\n'publish_removal_identity' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "stderr": ""
+    }
+  ]
+}

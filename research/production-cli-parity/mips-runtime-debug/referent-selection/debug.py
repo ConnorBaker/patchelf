@@ -3,7 +3,7 @@ import contextlib, json, os, socket, struct, subprocess, sys,time
 def probe(suite,p):
     return inspect(p,suite/'usr/bin/qemu-mipsel-static',suite/'cross-mips/prefix/usr/mipsel-linux-gnu',
                    suite/'cross-mips/automake/tests',0x420010,0x424000)
-def inspect(p,qemu,sysroot,libs,named_address,alternate_address):
+def inspect(p,qemu,sysroot,libs,named_address,alternate_address,observation=None):
     header=p.read_bytes()[:52]
     endian={1:'little',2:'big'}[header[5]]
     entry=int.from_bytes(header[24:28],endian)
@@ -33,7 +33,10 @@ def inspect(p,qemu,sysroot,libs,named_address,alternate_address):
             if not result.startswith(('T05','S05')):return {'stop':result}
             def word(a):return int.from_bytes(bytes.fromhex(query(f'm{a:x},4')),endian)
             named,alternate=word(named_address),word(alternate_address)
-            return {'stop':result[:3],'entry':hex(entry),'named':hex(named),'alternate':hex(alternate),'pointed_r_version':{hex(a):word(a) for a in {named,alternate} if a}}
+            data={'stop':result[:3],'entry':hex(entry),'named':hex(named),'alternate':hex(alternate),'pointed_r_version':{hex(a):word(a) for a in {named,alternate} if a}}
+            if observation:
+                data['observation']=observation(lambda address,n:bytes.fromhex(query(f'm{address:x},{n:x}')))
+            return data
     finally:
         proc.terminate()
         try:proc.wait(timeout=1)
