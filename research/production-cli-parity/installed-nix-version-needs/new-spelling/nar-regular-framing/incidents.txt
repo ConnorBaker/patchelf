@@ -1,0 +1,41 @@
+Original failed framing proof attempt:
+Framing.lean:16:86: error: Application type mismatch: The argument
+  h
+has type
+  b :: query <+: b :: left ++ d :: right
+but is expected to have type
+  query <+: left ++ d :: right
+in the application
+  ih query (fun hm => absent ?m.143) h
+Framing.lean:25:42: error: unexpected token 'prefix'; expected rcasesPat
+Framing.lean:25:6: error: Unexpected syntax
+  failed to pretty print term (use 'set_option pp.rawOnError true' for raw representation)
+Framing.lean:23:4: error: Alternative `cons` has not been provided
+Framing.lean:20:74: error: unsolved goals
+case mpr
+α : Type
+d : α
+left right query : List α
+absent : ¬d ∈ query
+⊢ query <:+: left ∨ query <:+: right → query <:+: left ++ d :: right
+Framing.lean:25:49: error: unexpected token '|'; expected ':'
+Framing.lean:26:96: error: unexpected token ')'; expected ':'
+Framing.lean:30:49: error: unexpected token '|'; expected ':'
+Framing.lean:31:83: error: unexpected token ')'; expected ':'
+'NarFraming.infix_separator' depends on axioms: [sorryAx]
+
+Original portable argument-shadow failure:
+Traceback (most recent call last):
+  File "/tmp/patchelf-nar-framing-review/compare.py", line 30, in <module>
+    original=subprocess.run([str(a.scanner.resolve()),str(f),*refs],capture_output=True,text=True,check=True).stdout.splitlines()
+                                 ^^^^^^^^^
+AttributeError: 'str' object has no attribute 'scanner'
+
+Original synthetic literal length failure:
+Traceback (most recent call last):
+  File "/tmp/patchelf-nar-framing-review/stream.py", line 4, in <module>
+    H=b'0123456789abcdfghijklmnpqrsvwxyz01'; assert len(H)==32
+                                                    ^^^^^^^^^^
+AssertionError
+
+The first extracted candidate list used different basenames sharing a single hash. PathRefScanSink::fromPaths asserts unique hashes; the command aborted before a result. Corrected controls use one valid candidate basename per unique hash. The first regular-file model comparison failed because the source entry was a symlink, which revealed the real scope counterexample retained separately. No claim rests on a failed attempt.
