@@ -1,0 +1,170 @@
+{
+  "one": {
+    "joined-remove": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "joined-set-empty": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "joined-add-empty": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "joined-add-new": {
+      "status": 0,
+      "error": "",
+      "output": "401bbd7b2cfc96001458f6186ba6a0e4d0150c6e13478d9222f790f95b4930fd"
+    },
+    "cpp-remove": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "cpp-set-empty": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "cpp-add-empty": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "cpp-add-new": {
+      "status": 0,
+      "error": "",
+      "output": "e8b01d2b6b28dd53e43bb622afc4d13c1549ca18a7c371ed9d29385bc2f4dd17"
+    }
+  },
+  "runtime-zero": {
+    "joined-remove": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "joined-set-empty": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "joined-add-empty": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "joined-add-new": {
+      "status": 1,
+      "error": "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+      "output": "sentinel"
+    },
+    "cpp-remove": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "cpp-set-empty": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "cpp-add-empty": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "cpp-add-new": {
+      "status": 0,
+      "error": "",
+      "output": "e8b01d2b6b28dd53e43bb622afc4d13c1549ca18a7c371ed9d29385bc2f4dd17"
+    }
+  },
+  "both-zero": {
+    "joined-remove": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "joined-set-empty": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "joined-add-empty": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "joined-add-new": {
+      "status": 1,
+      "error": "patchelf: op precondition failed: setRpath: bad precondition (adapter failed: Patchelf.Elf.AdapterError.symbolNameOutOfBounds 0 0 0)",
+      "output": "sentinel"
+    },
+    "cpp-remove": {
+      "status": 1,
+      "error": "patchelf: string table is not NUL-terminated",
+      "output": "sentinel"
+    },
+    "cpp-set-empty": {
+      "status": 1,
+      "error": "patchelf: string table is not NUL-terminated",
+      "output": "sentinel"
+    },
+    "cpp-add-empty": {
+      "status": 1,
+      "error": "patchelf: string table is not NUL-terminated",
+      "output": "sentinel"
+    },
+    "cpp-add-new": {
+      "status": 1,
+      "error": "patchelf: string table is not NUL-terminated",
+      "output": "sentinel"
+    }
+  },
+  "section-zero": {
+    "joined-remove": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "joined-set-empty": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "joined-add-empty": {
+      "status": 0,
+      "error": "",
+      "output": "source"
+    },
+    "joined-add-new": {
+      "status": 1,
+      "error": "patchelf: op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)",
+      "output": "sentinel"
+    },
+    "cpp-remove": {
+      "status": 1,
+      "error": "patchelf: string table is not NUL-terminated",
+      "output": "sentinel"
+    },
+    "cpp-set-empty": {
+      "status": 1,
+      "error": "patchelf: string table is not NUL-terminated",
+      "output": "sentinel"
+    },
+    "cpp-add-empty": {
+      "status": 1,
+      "error": "patchelf: string table is not NUL-terminated",
+      "output": "sentinel"
+    },
+    "cpp-add-new": {
+      "status": 1,
+      "error": "patchelf: string table is not NUL-terminated",
+      "output": "sentinel"
+    }
+  }
+}
