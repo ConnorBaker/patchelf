@@ -979,6 +979,39 @@ theorem freshPtLoad_roundUp_congruence (a b appendedBytes align : Nat) :
   · left; omega
   · right; rw [roundUp_mod_self a align h, roundUp_mod_self b align h]
 
+/-- The offset-zero LOAD also supplies the lowest mapped image address. -/
+def programImageBase? (rows : Array ProgramHeader) : Option Nat := do
+  let first ← rows.find? (fun h => h.type == PhType.PT_LOAD)
+  guard (first.offset.val == 0 && rows.all fun h =>
+    h.type != PhType.PT_LOAD || first.vaddr.val ≤ h.vaddr.val)
+  return first.vaddr.val
+
+/-- A main executable whose original table is accessible at base + e_phoff.
+    Bound the additional physical padding for the in-memory writer. -/
+def relocatedTableBase? (e : ElfFile) (align file image : Nat) : Option Nat := do
+  let base ← programImageBase? e.phdrs
+  let pos := e.header.phoff.val
+  let stop := pos + e.phdrs.size * phdrSize
+  guard (4096 ≤ align && align % 4096 == 0 && base % align == 0 &&
+    e.phdrs.any (fun h => h.type == PhType.PT_INTERP) &&
+    e.phdrs.any (fun h => h.type == PhType.PT_LOAD && h.flags &&& 4 != 0 && h.offset.val ≤ pos &&
+      stop ≤ h.offset.val + h.filesz.val && h.vaddr.val == base + h.offset.val) &&
+    image - base - file ≤ max (4 * 1024 * 1024) file)
+  return base
+
+/-- File and address lower bounds for an appended program table. Both
+    AT_PHDR interpretations select the same address after rounding at a
+    supported image base. The file bound is also used by the splice proof. -/
+def relocatedTableFloors (e : ElfFile) (align : Nat) :
+    {bounds : Nat × Nat // currentFileEnd e ≤ bounds.1} :=
+  let file := currentFileEnd e
+  let image := maxPtLoadVaddrEnd e.phdrs
+  match relocatedTableBase? e align file image with
+  | none => ⟨(file,image),Nat.le_refl _⟩
+  | some base =>
+    let off := max file (image - base)
+    ⟨(off,base + off),Nat.le_max_left _ _⟩
+
 /-- Append-at-end layout strategy: when sections overflow their original
     slots, move them to a new region at file end, extend the last PT_LOAD
     to cover it, and update PT_INTERP / PT_DYNAMIC / shoff to match.
@@ -1063,6 +1096,9 @@ def growEOFWith (pageSize? : Option Nat) (e : ElfFile) (loadGrowth : Option (Arr
         else
           -- relocatePht sub-case: inline body of
           -- `growEOFWithFreshPtLoadReloc pageSize? e`.
+          let floors := relocatedTableFloors e alignStartPage
+          let startOffset := roundUp floors.val.1 alignStartPage
+          let startPage := roundUp floors.val.2 alignStartPage
           let phtSize := (e.phdrs.size + 1) * Layout.phdrSize
           let secStartOffset := startOffset + phtSize
           let secStartPage := startPage + phtSize
@@ -2059,8 +2095,9 @@ def growEOFWithFreshPtLoadReloc (pageSize? : Option Nat) (e : ElfFile) : ElfFile
     match pageSize? with
     | some n => max n detectedAlign
     | none   => detectedAlign
-  let startPage := roundUp (maxPtLoadVaddrEnd e.phdrs) alignStartPage
-  let startOffset := roundUp (currentFileEnd e) alignStartPage
+  let floors := relocatedTableFloors e alignStartPage
+  let startOffset := roundUp floors.val.1 alignStartPage
+  let startPage := roundUp floors.val.2 alignStartPage
   let phtSize := (e.phdrs.size + 1) * Layout.phdrSize
   -- Place stale sections starting AFTER the relocated phdr table.
   let secStartOffset := startOffset + phtSize
@@ -3067,8 +3104,9 @@ theorem growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint
     match pageSize? with
     | some n => max n detectedAlign
     | none   => detectedAlign
-  let startPage := roundUp (maxPtLoadVaddrEnd e.phdrs) alignStartPage
-  let startOffset := roundUp (currentFileEnd e) alignStartPage
+  let floors := relocatedTableFloors e alignStartPage
+  let startOffset := roundUp floors.val.1 alignStartPage
+  let startPage := roundUp floors.val.2 alignStartPage
   let phtSize := (e.phdrs.size + 1) * Layout.phdrSize
   let secStartOffset := startOffset + phtSize
   let secStartPage := startPage + phtSize
@@ -3083,7 +3121,7 @@ theorem growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint
   have hSpec : PlaceFold.TransformSpec
       (appendTransform secStartOffset secStartPage) secStartOffset :=
     appendTransform_transformSpec _ _
-  have hCurrLeStart : currentFileEnd e ≤ startOffset := le_roundUp _ _
+  have hCurrLeStart : currentFileEnd e ≤ startOffset := Nat.le_trans floors.property (le_roundUp _ _)
   have hCurrLeSecStart : currentFileEnd e ≤ secStartOffset :=
     Nat.le_trans hCurrLeStart (Nat.le_add_right _ _)
   have hStaleEq : ∀ (i : Nat) (hi : i < e.sections.size),
