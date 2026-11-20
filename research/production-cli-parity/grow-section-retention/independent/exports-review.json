@@ -1,0 +1,29 @@
+{
+  "candidate": "998693acb83077a205102f2e49dab3a27f9e321a",
+  "old_owned": 439,
+  "new_owned": 491,
+  "retained_public_types_exact": 368,
+  "retained_public_definition_bodies_exact": 68,
+  "removed_private": [
+    "_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.findIdxByName.match_1.eq_1",
+    "_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.findIdxByName.match_1.eq_2",
+    "_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.ElfFile.findIdxByName.match_1.splitter"
+  ],
+  "all_new_owned_standard_axioms": true,
+  "counts": {
+    "parent": {
+      "LayoutEngine": 1706,
+      "GrowEOF": 4497
+    },
+    "candidate": {
+      "LayoutEngine": 1689,
+      "GrowEOF": 4085
+    }
+  },
+  "source_changes_only": [
+    "lean/Patchelf/Elf/LayoutEngine.lean",
+    "lean/Patchelf/Elf/GrowEOF.lean"
+  ],
+  "proof_reduction_physical": 429,
+  "fresh_scope_probe_theorems": 11
+}

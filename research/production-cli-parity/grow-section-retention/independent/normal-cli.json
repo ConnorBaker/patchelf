@@ -1,0 +1,80 @@
+[
+  {
+    "source": "/usr/bin/true",
+    "source_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+    "source_unchanged": true,
+    "outputs": [
+      {
+        "label": "parent",
+        "command": [
+          "/tmp/patchelf-needed-argv-fBR3vtIi/repo/lean/.lake/build/bin/patchelf",
+          "--set-rpath",
+          "$ORIGIN/lib",
+          "--output",
+          "/tmp/patchelf-grow-independent-bx7bq4ky/normal-cli/true-parent",
+          "/usr/bin/true"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "sha256": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178",
+        "native_exit": 0,
+        "native_stdout_sha256": "c4b8e7bc2def797895ba09c5ecb6ec6503a49d0e208485c1abb832f1615254a8"
+      },
+      {
+        "label": "candidate",
+        "command": [
+          "/tmp/patchelf-grow-section-retention-xfXx4MJg/repo/lean/.lake/build/bin/patchelf",
+          "--set-rpath",
+          "$ORIGIN/lib",
+          "--output",
+          "/tmp/patchelf-grow-independent-bx7bq4ky/normal-cli/true-candidate",
+          "/usr/bin/true"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "sha256": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178",
+        "native_exit": 0,
+        "native_stdout_sha256": "c4b8e7bc2def797895ba09c5ecb6ec6503a49d0e208485c1abb832f1615254a8"
+      }
+    ]
+  },
+  {
+    "source": "/usr/bin/apt",
+    "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+    "source_unchanged": true,
+    "outputs": [
+      {
+        "label": "parent",
+        "command": [
+          "/tmp/patchelf-needed-argv-fBR3vtIi/repo/lean/.lake/build/bin/patchelf",
+          "--set-rpath",
+          "$ORIGIN/lib",
+          "--output",
+          "/tmp/patchelf-grow-independent-bx7bq4ky/normal-cli/apt-parent",
+          "/usr/bin/apt"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "sha256": "72b3b8da052e5b595f34a478d185f534caa3d2d4e222f129d6d63857fb8bcadb",
+        "native_exit": 0,
+        "native_stdout_sha256": "ad77968b86ad4d898dbbdc8b26d8970a460edc84168ba1bb600d4ea64be7608b"
+      },
+      {
+        "label": "candidate",
+        "command": [
+          "/tmp/patchelf-grow-section-retention-xfXx4MJg/repo/lean/.lake/build/bin/patchelf",
+          "--set-rpath",
+          "$ORIGIN/lib",
+          "--output",
+          "/tmp/patchelf-grow-independent-bx7bq4ky/normal-cli/apt-candidate",
+          "/usr/bin/apt"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "sha256": "72b3b8da052e5b595f34a478d185f534caa3d2d4e222f129d6d63857fb8bcadb",
+        "native_exit": 0,
+        "native_stdout_sha256": "ad77968b86ad4d898dbbdc8b26d8970a460edc84168ba1bb600d4ea64be7608b"
+      }
+    ]
+  }
+]

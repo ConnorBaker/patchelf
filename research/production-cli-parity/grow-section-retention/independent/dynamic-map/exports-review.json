@@ -1,0 +1,28 @@
+{
+  "candidate": "f6397988052ef05b5e5611fce0e4010a429f235a",
+  "old_owned": 415,
+  "new_owned": 420,
+  "retained_public_types_exact": 319,
+  "retained_public_definition_bodies_exact": 53,
+  "removed_private": [
+    "_private.Patchelf.Elf.Encoder.0.Patchelf.Elf.syncDtStrszInFile_aux_preserves_valid.match_1_2",
+    "_private.Patchelf.Elf.Encoder.0.Patchelf.Elf.syncDtStrsz_back_null",
+    "_private.Patchelf.Elf.Encoder.0.Patchelf.Elf.syncDtStrsz_content_wf",
+    "_private.Patchelf.Elf.GrowEOF.0.Patchelf.Elf.syncDtAddrTagsInFile_aux_preserves_valid.match_1_10"
+  ],
+  "all_new_owned_standard_axioms": true,
+  "counts": {
+    "/tmp/patchelf-grow-section-retention-joint-nE9vIpI6/repo/lean": {
+      "Encoder": 1718,
+      "GrowEOF": 4085
+    },
+    "/tmp/patchelf-dynamic-map-valid-pwa11sj3/repo/lean": {
+      "Encoder": 1429,
+      "GrowEOF": 4050
+    }
+  },
+  "source_changes_only": [
+    "lean/Patchelf/Elf/Encoder.lean",
+    "lean/Patchelf/Elf/GrowEOF.lean"
+  ]
+}
