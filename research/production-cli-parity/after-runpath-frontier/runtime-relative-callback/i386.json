@@ -1,0 +1,350 @@
+{
+  "tools": {
+    "qemu": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483",
+    "as": "775c4482ec65f242e8c5e38f69cb6f134926054e94a9691aa2a214bbaef5a4e3",
+    "ld": "2561e767483ede30571b33fbd04ce1f2aff05bd727da14edebd4cc9044a466d2",
+    "fixed": "6ce3ad223ec64f1410c461bb4e2443c91ccb5bba6587bda019154e8a3f9e8118",
+    "upstream": "8fe26348404fa4c861580c5c1deae7cf6e28b873f126b70a3103c204c1b97c3d"
+  },
+  "loader": "2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc",
+  "cases": [
+    {
+      "source": "7f9ec0872240287a72c3ea365d7b476fc2de2283f615d9cbc2ea2f49d2d290d7",
+      "source_elected": {
+        "va": 8192,
+        "site": 16384,
+        "info": 8,
+        "implicit": 4135
+      },
+      "source_guest": 35,
+      "case": "equal",
+      "tool": "fixed",
+      "edit": "identity",
+      "exit": 0,
+      "target": "7f9ec0872240287a72c3ea365d7b476fc2de2283f615d9cbc2ea2f49d2d290d7",
+      "target_elected": {
+        "va": 8192,
+        "site": 16384,
+        "info": 8,
+        "implicit": 4135
+      },
+      "target_guest": 35
+    },
+    {
+      "source": "7f9ec0872240287a72c3ea365d7b476fc2de2283f615d9cbc2ea2f49d2d290d7",
+      "source_elected": {
+        "va": 8192,
+        "site": 16384,
+        "info": 8,
+        "implicit": 4135
+      },
+      "source_guest": 35,
+      "case": "equal",
+      "tool": "fixed",
+      "edit": "short",
+      "exit": 0,
+      "target": "3fbc576bdf6e9fb3924807b031e4e86cd4272040b8f491d48bcae16e4bb5b427",
+      "target_elected": {
+        "va": 8192,
+        "site": 16384,
+        "info": 8,
+        "implicit": 4135
+      },
+      "target_guest": 35
+    },
+    {
+      "source": "7f9ec0872240287a72c3ea365d7b476fc2de2283f615d9cbc2ea2f49d2d290d7",
+      "source_elected": {
+        "va": 8192,
+        "site": 16384,
+        "info": 8,
+        "implicit": 4135
+      },
+      "source_guest": 35,
+      "case": "equal",
+      "tool": "fixed",
+      "edit": "long",
+      "exit": 1,
+      "error": "patchelf: path replacement requires allocation"
+    },
+    {
+      "source": "7f9ec0872240287a72c3ea365d7b476fc2de2283f615d9cbc2ea2f49d2d290d7",
+      "source_elected": {
+        "va": 8192,
+        "site": 16384,
+        "info": 8,
+        "implicit": 4135
+      },
+      "source_guest": 35,
+      "case": "equal",
+      "tool": "fixed",
+      "edit": "remove",
+      "exit": 0,
+      "target": "7f90a8b4329b9a36c437467c8fa620aac3b782d5dc152d79db6241876ac96068",
+      "target_elected": {
+        "va": 8192,
+        "site": 16384,
+        "info": 8,
+        "implicit": 4135
+      },
+      "target_guest": 35
+    },
+    {
+      "source": "7f9ec0872240287a72c3ea365d7b476fc2de2283f615d9cbc2ea2f49d2d290d7",
+      "source_elected": {
+        "va": 8192,
+        "site": 16384,
+        "info": 8,
+        "implicit": 4135
+      },
+      "source_guest": 35,
+      "case": "equal",
+      "tool": "upstream",
+      "edit": "identity",
+      "exit": 0,
+      "target": "7f9ec0872240287a72c3ea365d7b476fc2de2283f615d9cbc2ea2f49d2d290d7",
+      "target_elected": {
+        "va": 8192,
+        "site": 16384,
+        "info": 8,
+        "implicit": 4135
+      },
+      "target_guest": 35
+    },
+    {
+      "source": "7f9ec0872240287a72c3ea365d7b476fc2de2283f615d9cbc2ea2f49d2d290d7",
+      "source_elected": {
+        "va": 8192,
+        "site": 16384,
+        "info": 8,
+        "implicit": 4135
+      },
+      "source_guest": 35,
+      "case": "equal",
+      "tool": "upstream",
+      "edit": "short",
+      "exit": 0,
+      "target": "3fbc576bdf6e9fb3924807b031e4e86cd4272040b8f491d48bcae16e4bb5b427",
+      "target_elected": {
+        "va": 8192,
+        "site": 16384,
+        "info": 8,
+        "implicit": 4135
+      },
+      "target_guest": 35
+    },
+    {
+      "source": "7f9ec0872240287a72c3ea365d7b476fc2de2283f615d9cbc2ea2f49d2d290d7",
+      "source_elected": {
+        "va": 8192,
+        "site": 16384,
+        "info": 8,
+        "implicit": 4135
+      },
+      "source_guest": 35,
+      "case": "equal",
+      "tool": "upstream",
+      "edit": "long",
+      "exit": 0,
+      "target": "6a49287dd56c6bc8936bd6f4721cf16a14a4541e36cb9fbd4fd4c7df85c39153",
+      "target_elected": {
+        "va": 428,
+        "site": 16384,
+        "info": 8,
+        "implicit": 4135
+      },
+      "target_guest": 35
+    },
+    {
+      "source": "7f9ec0872240287a72c3ea365d7b476fc2de2283f615d9cbc2ea2f49d2d290d7",
+      "source_elected": {
+        "va": 8192,
+        "site": 16384,
+        "info": 8,
+        "implicit": 4135
+      },
+      "source_guest": 35,
+      "case": "equal",
+      "tool": "upstream",
+      "edit": "remove",
+      "exit": 0,
+      "target": "7f90a8b4329b9a36c437467c8fa620aac3b782d5dc152d79db6241876ac96068",
+      "target_elected": {
+        "va": 8192,
+        "site": 16384,
+        "info": 8,
+        "implicit": 4135
+      },
+      "target_guest": 35
+    },
+    {
+      "source": "cc7e7d2fd1e41c6a573d0cce61ba600c3690c4774a0bfb6162dc36b991756a73",
+      "source_elected": {
+        "va": 8192,
+        "site": 16388,
+        "info": 8,
+        "implicit": 4141
+      },
+      "source_guest": 88,
+      "case": "unequal",
+      "tool": "fixed",
+      "edit": "identity",
+      "exit": 0,
+      "target": "cc7e7d2fd1e41c6a573d0cce61ba600c3690c4774a0bfb6162dc36b991756a73",
+      "target_elected": {
+        "va": 8192,
+        "site": 16388,
+        "info": 8,
+        "implicit": 4141
+      },
+      "target_guest": 88
+    },
+    {
+      "source": "cc7e7d2fd1e41c6a573d0cce61ba600c3690c4774a0bfb6162dc36b991756a73",
+      "source_elected": {
+        "va": 8192,
+        "site": 16388,
+        "info": 8,
+        "implicit": 4141
+      },
+      "source_guest": 88,
+      "case": "unequal",
+      "tool": "fixed",
+      "edit": "short",
+      "exit": 0,
+      "target": "80b8fc7366a26a8203f9a292508a1d3d8eaaeedca5a05f97df66032c19371025",
+      "target_elected": {
+        "va": 8192,
+        "site": 16388,
+        "info": 8,
+        "implicit": 4141
+      },
+      "target_guest": 88
+    },
+    {
+      "source": "cc7e7d2fd1e41c6a573d0cce61ba600c3690c4774a0bfb6162dc36b991756a73",
+      "source_elected": {
+        "va": 8192,
+        "site": 16388,
+        "info": 8,
+        "implicit": 4141
+      },
+      "source_guest": 88,
+      "case": "unequal",
+      "tool": "fixed",
+      "edit": "long",
+      "exit": 1,
+      "error": "patchelf: path replacement requires allocation"
+    },
+    {
+      "source": "cc7e7d2fd1e41c6a573d0cce61ba600c3690c4774a0bfb6162dc36b991756a73",
+      "source_elected": {
+        "va": 8192,
+        "site": 16388,
+        "info": 8,
+        "implicit": 4141
+      },
+      "source_guest": 88,
+      "case": "unequal",
+      "tool": "fixed",
+      "edit": "remove",
+      "exit": 0,
+      "target": "f2944c70c612236a3d6de5c99e860729d58d4a3e8e27f94c8796465ffd99d2e0",
+      "target_elected": {
+        "va": 8192,
+        "site": 16388,
+        "info": 8,
+        "implicit": 4141
+      },
+      "target_guest": 88
+    },
+    {
+      "source": "cc7e7d2fd1e41c6a573d0cce61ba600c3690c4774a0bfb6162dc36b991756a73",
+      "source_elected": {
+        "va": 8192,
+        "site": 16388,
+        "info": 8,
+        "implicit": 4141
+      },
+      "source_guest": 88,
+      "case": "unequal",
+      "tool": "upstream",
+      "edit": "identity",
+      "exit": 0,
+      "target": "cc7e7d2fd1e41c6a573d0cce61ba600c3690c4774a0bfb6162dc36b991756a73",
+      "target_elected": {
+        "va": 8192,
+        "site": 16388,
+        "info": 8,
+        "implicit": 4141
+      },
+      "target_guest": 88
+    },
+    {
+      "source": "cc7e7d2fd1e41c6a573d0cce61ba600c3690c4774a0bfb6162dc36b991756a73",
+      "source_elected": {
+        "va": 8192,
+        "site": 16388,
+        "info": 8,
+        "implicit": 4141
+      },
+      "source_guest": 88,
+      "case": "unequal",
+      "tool": "upstream",
+      "edit": "short",
+      "exit": 0,
+      "target": "80b8fc7366a26a8203f9a292508a1d3d8eaaeedca5a05f97df66032c19371025",
+      "target_elected": {
+        "va": 8192,
+        "site": 16388,
+        "info": 8,
+        "implicit": 4141
+      },
+      "target_guest": 88
+    },
+    {
+      "source": "cc7e7d2fd1e41c6a573d0cce61ba600c3690c4774a0bfb6162dc36b991756a73",
+      "source_elected": {
+        "va": 8192,
+        "site": 16388,
+        "info": 8,
+        "implicit": 4141
+      },
+      "source_guest": 88,
+      "case": "unequal",
+      "tool": "upstream",
+      "edit": "long",
+      "exit": 0,
+      "target": "379ed3bf706d086a9856fe74758a11fefce4d64486caa1da18bb3a6fefd3cb80",
+      "target_elected": {
+        "va": 428,
+        "site": 16384,
+        "info": 8,
+        "implicit": 4135
+      },
+      "target_guest": 35
+    },
+    {
+      "source": "cc7e7d2fd1e41c6a573d0cce61ba600c3690c4774a0bfb6162dc36b991756a73",
+      "source_elected": {
+        "va": 8192,
+        "site": 16388,
+        "info": 8,
+        "implicit": 4141
+      },
+      "source_guest": 88,
+      "case": "unequal",
+      "tool": "upstream",
+      "edit": "remove",
+      "exit": 0,
+      "target": "f2944c70c612236a3d6de5c99e860729d58d4a3e8e27f94c8796465ffd99d2e0",
+      "target_elected": {
+        "va": 8192,
+        "site": 16388,
+        "info": 8,
+        "implicit": 4141
+      },
+      "target_guest": 88
+    }
+  ]
+}
