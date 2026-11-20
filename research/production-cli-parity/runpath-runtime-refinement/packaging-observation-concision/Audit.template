@@ -1,0 +1,22 @@
+import Lean
+-- ROOTS
+open Lean Elab Command
+run_cmd do
+  let env ← getEnv
+  let modules := (← IO.FS.readFile (← IO.getEnv "ELF_PROJECT_MODULES").get!).splitOn "\n"
+  let mut seen := 0
+  for h : i in [:env.header.moduleNames.size] do
+    let module := env.header.moduleNames[i]
+    if !modules.contains module.toString then continue
+    let mut count := 0
+    let mut used : NameHashSet := {}
+    for name in env.header.moduleData[i]!.constNames do
+      for ax in ← collectAxioms name do
+        unless [`propext,`Quot.sound,`Classical.choice].contains ax do
+          throwError "unexpected axiom {ax} in {name}"
+        used := used.insert ax
+      count := count+1
+    if count == 0 then throwError "empty source audit {module}"
+    IO.println s!"ELF_AUDIT {module} {count} {used.toList}"
+    seen := seen+count
+  if seen == 0 then throwError "empty project audit"
