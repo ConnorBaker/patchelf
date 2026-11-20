@@ -2,6 +2,9 @@
 
 For an i386 `R_386_RELATIVE` relocation, the loader takes the implicit addend from the initial word at the relocation site. In the independently rerun ELF32 control, keeping the relocation row fixed while replacing `xx/aaa` with `xx/bbb` changed that word from `0x616161` to `0x626262`. The loader consequently selected a different local callback and the guest exited 88 instead of 35. Moving only the relocation site to a separate word preserved 35. On the source with SONAME `axx/bbb`, selecting the existing suffix by changing the RUNPATH string index produced the requested text and preserved 35. Thus the path and relocation equations admit a joint solution even when overwriting the old path bytes violates the relocation equation. The actual edit still needs to compute such a solution from the source. [Independent source and output readings](production-cli-parity/runtime-relocation-origin/alignment/implicit-site-root.json).
 
+The counted i386 relative-relocation prefix acts on memory in row order. Two partially overlapping writes can give different final bytes when exchanged, even with identical initial memory and load bias. Equal initial bytes on the union of elected sites are sufficient for this phase because the same ordered read/add/write operation preserves agreement through each transition. The initial bytes themselves may include BSS zeros even at offsets where the physical file has nonzero data. [Measured prefix states and guest outputs](production-cli-parity/after-runpath-frontier/implicit-rel-site/ordered/README.md).
+
+
 
 The [current-state table](README.md#current-state) and [tracked plan](current-plan.json) control the selected product, verified research contracts and single next action. Historical decision sections retain their source-specific evidence.
 
