@@ -1,0 +1,142 @@
+{
+  "status": "PASS",
+  "fresh_proof_modules": 2,
+  "fresh_audit": 1,
+  "owned_declarations": 91,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "parent_artifacts_rehashed": 630,
+  "parent_facets_sha256": "640c9aa56d644e8ebf305f3dc03de1b14f214f2c91a5549a12f5b7db948eddb8",
+  "controls": {
+    "Controls32": 22,
+    "Controls64": 13
+  },
+  "commands": [
+    {
+      "source": "PathIndexAssignments.lean",
+      "source_sha256": "fcbb0865b4bac50c1d21354f6e94b1570384f83fabf9c305a6354a0749441847",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+        "-DwarningAsError=true",
+        "-DmaxHeartbeats=200000",
+        "-R",
+        "/tmp/patchelf-mode-read-frame-ozcMWNEV/repo/lean",
+        "-o",
+        "/tmp/patchelf-dual-index-fab139-0414/imports/Patchelf/Elf/PathIndexAssignments.olean",
+        "/tmp/patchelf-mode-read-frame-ozcMWNEV/repo/lean/Patchelf/Elf/PathIndexAssignments.lean"
+      ],
+      "exit": 0
+    },
+    {
+      "source": "PathIndexReadback.lean",
+      "source_sha256": "e9457010a66577ee3344dcc9ef721b630ca4a42d0ea261c7edebec451ecf6e57",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+        "-DwarningAsError=true",
+        "-DmaxHeartbeats=200000",
+        "-R",
+        "/tmp/patchelf-dual-index-proof-publication/research/production-cli-parity/runpath-runtime-refinement/dual-index-source-law",
+        "-o",
+        "/tmp/patchelf-dual-index-fab139-0414/imports/PathIndexReadback.olean",
+        "/tmp/patchelf-dual-index-proof-publication/research/production-cli-parity/runpath-runtime-refinement/dual-index-source-law/PathIndexReadback.lean"
+      ],
+      "exit": 0
+    },
+    {
+      "source": "Audit.lean",
+      "source_sha256": "322e80be6bb47a30360c460d64aacc225da858199be13e1f67a9009c9ab85013",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+        "-DwarningAsError=true",
+        "-DmaxHeartbeats=200000",
+        "-R",
+        "/tmp/patchelf-dual-index-proof-publication/research/production-cli-parity/runpath-runtime-refinement/dual-index-source-law",
+        "/tmp/patchelf-dual-index-proof-publication/research/production-cli-parity/runpath-runtime-refinement/dual-index-source-law/Audit.lean"
+      ],
+      "exit": 0
+    },
+    {
+      "source": "Controls32.lean",
+      "source_sha256": "42e24d8e6b8384d3f7837d53894dc62847cce2cd12f8feef508554bdac204fe2",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+        "-DwarningAsError=true",
+        "-DmaxHeartbeats=200000",
+        "-R",
+        "/tmp/patchelf-dual-index-proof-publication/research/production-cli-parity/runpath-runtime-refinement/dual-index-source-law",
+        "--run",
+        "/tmp/patchelf-dual-index-proof-publication/research/production-cli-parity/runpath-runtime-refinement/dual-index-source-law/Controls32.lean"
+      ],
+      "exit": 0
+    },
+    {
+      "source": "Controls64.lean",
+      "source_sha256": "06963482a99aa8b3f1e3727f60cf308fc38373c3a6c693aeb98e6df3baf1dfee",
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+        "-DwarningAsError=true",
+        "-DmaxHeartbeats=200000",
+        "-R",
+        "/tmp/patchelf-dual-index-proof-publication/research/production-cli-parity/runpath-runtime-refinement/dual-index-source-law",
+        "--run",
+        "/tmp/patchelf-dual-index-proof-publication/research/production-cli-parity/runpath-runtime-refinement/dual-index-source-law/Controls64.lean"
+      ],
+      "exit": 0
+    }
+  ],
+  "utc": "2026-11-20T04:15:04.172111+00:00",
+  "production_source": "fab139c675ce7f8ca5c050f0db138fa64b94a077",
+  "production_helper_sha256": "fcbb0865b4bac50c1d21354f6e94b1570384f83fabf9c305a6354a0749441847",
+  "owner_binding_receipt": {
+    "evidence_commit": "596caa22",
+    "path": "research/production-cli-parity/runtime-relocation-origin/implicit/mapped-runpath/assignments/fab139c6-bindings.json",
+    "bindings": 4713,
+    "bindingDigest": "5f8786c37aa4ed8ae93fc56ddf8c08f78edbb2cd7b6828e03cb91f946af2a419"
+  },
+  "independently_hashed_native": "f2f9f05f8d286040c32453d5ae395dc8a4a2945278f8bb1ca79017f030de5e94",
+  "native_scope": "This proof replay does not run native ELF loaders. Native source-specific comparisons belong to the owner binding/control packet.",
+  "source_counts": {
+    "PathIndexAssignments.frozen.lean": {
+      "physical": 113,
+      "nonblank": 112,
+      "sha256": "fcbb0865b4bac50c1d21354f6e94b1570384f83fabf9c305a6354a0749441847"
+    },
+    "PathIndexReadback.lean": {
+      "physical": 147,
+      "nonblank": 143,
+      "sha256": "e9457010a66577ee3344dcc9ef721b630ca4a42d0ea261c7edebec451ecf6e57"
+    },
+    "Controls32.lean": {
+      "physical": 61,
+      "nonblank": 61,
+      "sha256": "42e24d8e6b8384d3f7837d53894dc62847cce2cd12f8feef508554bdac204fe2"
+    },
+    "Controls64.lean": {
+      "physical": 45,
+      "nonblank": 45,
+      "sha256": "06963482a99aa8b3f1e3727f60cf308fc38373c3a6c693aeb98e6df3baf1dfee"
+    },
+    "Audit.lean": {
+      "physical": 11,
+      "nonblank": 11,
+      "sha256": "322e80be6bb47a30360c460d64aacc225da858199be13e1f67a9009c9ab85013"
+    },
+    "reproduce.py": {
+      "physical": 29,
+      "nonblank": 29,
+      "sha256": "a58bff131847c092a6c095f3c8af672431b25df23713b312175b99ac2e12cc80"
+    }
+  },
+  "retired_source_lines": 0,
+  "failed_attempts": [
+    "First exec used a not-yet-created working directory; no command ran.",
+    "Proof drafts corrected reserved identifiers, source selection lemma shape and finite-source relation unavailable from Init.",
+    "Initial scalar controls tried kernel decide across opaque imported executable definitions; no theorem was accepted. Replaced by explicitly labelled executable controls.",
+    "First interpreter driver lacked import-all ClassPlacement and could not load need; corrected driver passed.",
+    "A control-copy invocation used the wrong working directory; no successor controls existed until the corrected invocation."
+  ],
+  "attribution_correction": "An interim message incorrectly associated mode helper4d4b with index-only native8101. Corrected before publication; this receipt recompiles exact framed helperfcbb on actual fab139 source. No native outcome was transferred."
+}
