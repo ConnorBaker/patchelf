@@ -9,7 +9,7 @@ namespace Patchelf.CLI
 /-- Upstream options accumulate across filenames. Singular options use the last supplied value. -/
 structure FlagArgs where
   flags : List String := []
-  values : List (String × String) := []
+  values : List (String × (String ⊕ ByteArray)) := []
   files : Array String := #[]
   replacements : List (String × String) := []
   renames : List (String × String) := []
@@ -17,10 +17,13 @@ structure FlagArgs where
 
 def FlagArgs.has (a : FlagArgs) (key : String) := a.flags.contains key
 
-def FlagArgs.value (a : FlagArgs) (key : String) : Option String := a.values.lookup key
+def FlagArgs.value (a : FlagArgs) (key : String) : Option String := (a.values.lookup key).bind Sum.getLeft?
+
+def FlagArgs.pathValue (a : FlagArgs) (key : String) : Option ByteArray :=
+  (a.values.lookup key).bind Sum.getRight?
 
 def FlagArgs.strings (a : FlagArgs) (key : String) : List String :=
-  ((a.values.filterMap fun (k, v) => if k == key then some v else none).eraseDups).mergeSort
+  ((a.values.filterMap fun (k, v) => if k == key then v.getLeft? else none).eraseDups).mergeSort
 
 def switches := ["--print-interpreter", "--print-os-abi", "--print-soname", "--print-rpath",
   "--remove-rpath", "--shrink-rpath", "--force-rpath", "--print-needed", "--no-sort",
@@ -38,6 +41,24 @@ def resolveValue (s : String) : IO String :=
       throw <| IO.userError s!"getting info about '{path}': No such file or directory"
     IO.FS.readFile path
   else pure s
+
+@[extern "patchelf_posix_argv_at"]
+opaque processOperand (index : USize) (fallback : @& String) : IO ByteArray
+
+@[extern "patchelf_posix_read_argument_file"]
+opaque readArgumentFile (terminated : @& ByteArray) (label : @& String) : IO ByteArray
+
+def resolvePathValue (value : String) (index : Nat) (process : Bool) : IO ByteArray := do
+  let bytes ← if process && value.contains '�' then processOperand index.toUSize value
+    else pure value.toUTF8
+  if !value.startsWith "@" then return bytes
+  let path := bytes.extract 1 bytes.size
+  let label := (value.drop 1).toString
+  try readArgumentFile (path.push 0) label
+  catch
+    | .noFileOrDirectory .. =>
+      throw <| IO.userError s!"getting info about '{label}': No such file or directory"
+    | err => throw err
 
 def readMap (path : String) (initial : List (String × String)) :
     IO (List (String × String)) := do
@@ -71,37 +92,42 @@ inductive FlagCommand where
   | version
   | files (args : FlagArgs)
 
-def parseFlagArgs : List String → FlagArgs → IO FlagCommand
-  | [], a => do
+def parseFlagArgs (args : List String) (initial : FlagArgs) (process : Bool := false) : IO FlagCommand :=
+  go args initial 1
+where go : List String → FlagArgs → Nat → IO FlagCommand
+  | [], a, _ => do
     if a.files.isEmpty then throw <| IO.userError "missing filename"
     if a.has "--force-rpath" && a.has "--build-resolution-cache" then
       throw <| IO.userError "--build-resolution-cache cannot be combined with --force-rpath"
     if (a.value "--output").getD "" != "" && a.files.size != 1 then
       throw <| IO.userError "--output option only allowed with single input file"
-    if (a.value "--set-rpath").isSome && (a.value "--add-rpath").isSome then
+    if (a.pathValue "--set-rpath").isSome && (a.pathValue "--add-rpath").isSome then
       throw <| IO.userError "--set-rpath option not allowed with --add-rpath"
     return .files a
-  | "--help" :: _, _ | "-h" :: _, _ => pure .help
-  | "--version" :: _, _ => pure .version
-  | "--replace-needed" :: src :: dst :: rest, a =>
-    parseFlagArgs rest { a with replacements := (src, dst) :: a.replacements.filter (·.1 != src) }
-  | "--replace-needed" :: _, _ => throw <| IO.userError "missing argument(s)"
-  | arg :: rest, a => do
+  | "--help" :: _, _, _ | "-h" :: _, _, _ => pure .help
+  | "--version" :: _, _, _ => pure .version
+  | "--replace-needed" :: src :: dst :: rest, a, index =>
+    go rest { a with replacements := (src, dst) :: a.replacements.filter (·.1 != src) } (index + 3)
+  | "--replace-needed" :: _, _, _ => throw <| IO.userError "missing argument(s)"
+  | arg :: rest, a, index => do
     if switches.contains arg then
-      parseFlagArgs rest { a with flags := arg :: a.flags }
+      go rest { a with flags := arg :: a.flags } (index + 1)
     else if operands.contains arg then
       match rest with
       | [] => throw <| IO.userError "missing argument"
       | v :: tail =>
-        if arg == "--rename-dynamic-symbols" then
+        if arg == "--set-rpath" || arg == "--add-rpath" then
+          let bytes ← resolvePathValue v (index + 1) process
+          go tail { a with values := (arg, .inr bytes) :: a.values } (index + 2)
+        else if arg == "--rename-dynamic-symbols" then
           let renames ← readMap v a.renames
-          parseFlagArgs tail { a with renames, flags := arg :: a.flags }
+          go tail { a with renames, flags := arg :: a.flags } (index + 2)
         else
           let value ← if arg == "--allowed-rpath-prefixes" then pure v
             else if arg == "--page-size" then pageSizeArg v else resolveValue v
           let key := if arg == "--interpreter" then "--set-interpreter" else arg
-          parseFlagArgs tail { a with values := (key, value) :: a.values }
+          go tail { a with values := (key, .inl value) :: a.values } (index + 2)
     else
-      parseFlagArgs rest { a with files := a.files.push arg }
+      go rest { a with files := a.files.push arg } (index + 1)
 
 end Patchelf.CLI

@@ -95,6 +95,13 @@ structure Move where
   addr : Nat
   payload : ByteArray
 
+/-- A counted argument file may include bytes beyond the first NUL. The
+    command copies the full payload; an ELF string reference observes its prefix. -/
+def requestedCString (target : ByteArray) (offset : Nat) (text : ByteArray) : Except String ByteArray := do
+  let some visible := StringTable.findNullFrom text 0 0 | return text
+  need (target.extract offset (offset + text.size + 1) == text.push 0) "counted string payload differs"
+  return visible
+
 /-- The same ELF32/64 symbol record order supplies the owner, value, kind
     and size for transporting symbolic references to moved sections. -/
 def Format.symbol (f : Format) : Schema :=
@@ -306,7 +313,8 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   let checked ← view target
   target ← repairMipsRldMap v input checked target
   let fresh ← checked.dynamicStrings target
-  need (fresh == (if prepend then #[(tag,text)] ++ refs else refs.push (tag,text)) && (← runtimeStrings checked target) == fresh)
+  let value ← requestedCString target (pos + pool.file.len) text
+  need (fresh == (if prepend then #[(tag,value)] ++ refs else refs.push (tag,value)) && (← runtimeStrings checked target) == fresh)
     "dynamic readback differs"
   for i in [:v.segments.size] do
     let some old := v.segments[i]? | throw "source segment"

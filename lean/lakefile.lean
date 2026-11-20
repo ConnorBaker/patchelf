@@ -7,6 +7,7 @@ require Cli from git "https://github.com/leanprover/lean4-cli.git" @ "7802da0"
 @[default_target] lean_lib Patchelf
 @[default_target] lean_exe patchelf where
   root := `Patchelf.Main
+  moreLeancArgs := #["-Dlean_setup_args=patchelf_setup_args"]
 
 target posix.o pkg : FilePath := do
   let source ← inputTextFile (pkg.dir / "ffi" / "posix.c")
