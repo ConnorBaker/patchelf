@@ -1,0 +1,123 @@
+{
+  "hostPageSize": 4096,
+  "cases": {
+    "tag": {
+      "sha256": "2258dfa1341cba99214590ca444c954af0522bf71bd3f9f22ed487dfa9629924",
+      "guest": 35,
+      "exported": 29,
+      "exportedVA": 130720,
+      "linkMapDynamic": 130704,
+      "declaredDynamic": 130704,
+      "gotVA": 131040,
+      "liveGot0": 130704,
+      "nominallyProtected": true,
+      "observedPermissions": {
+        "dynamic": "r--p",
+        "got": "r--p",
+        "object": "r--p"
+      }
+    },
+    "tag-low": {
+      "sha256": "6c6374c21df5ddc8e0e7c0f34dc2b8fc7225b4c8f0621ec185b663335f3d5035",
+      "guest": 35,
+      "exported": 15,
+      "exportedVA": 130720,
+      "linkMapDynamic": 130704,
+      "declaredDynamic": 130704,
+      "gotVA": 131040,
+      "liveGot0": 130704,
+      "nominallyProtected": true,
+      "observedPermissions": {
+        "dynamic": "r--p",
+        "got": "r--p",
+        "object": "r--p"
+      },
+      "productionCheck": "initial object data changed"
+    },
+    "object": {
+      "sha256": "f628ec1bab03ea7cbc59fc9f5d458e8421691425edb434e11fef303b17438b48",
+      "guest": 35,
+      "exported": 29,
+      "exportedVA": 130952,
+      "linkMapDynamic": 130704,
+      "declaredDynamic": 130704,
+      "gotVA": 131040,
+      "liveGot0": 130704,
+      "nominallyProtected": true,
+      "observedPermissions": {
+        "dynamic": "r--p",
+        "got": "r--p",
+        "object": "r--p"
+      },
+      "productionCheck": "checked"
+    },
+    "relocated": {
+      "sha256": "c0602a4c9eb2ffe2f974d5dcfb564af8bcada514a2a8a9820fc56c0822ca323c",
+      "guest": 35,
+      "exported": 29,
+      "exportedVA": 130720,
+      "linkMapDynamic": 130048,
+      "declaredDynamic": 130048,
+      "gotVA": 131040,
+      "liveGot0": 130704,
+      "nominallyProtected": false,
+      "observedPermissions": {
+        "dynamic": "r--p",
+        "got": "r--p",
+        "object": "r--p"
+      },
+      "productionCheck": "checked"
+    },
+    "only-got": {
+      "sha256": "45f75ad6d0d9e64973c85f3534b9948cd88e2d3ecb9065bd6c6deae985fe1897",
+      "guest": 35,
+      "exported": 29,
+      "exportedVA": 130720,
+      "linkMapDynamic": 130048,
+      "declaredDynamic": 130048,
+      "gotVA": 131040,
+      "liveGot0": 130048,
+      "nominallyProtected": false,
+      "observedPermissions": {
+        "dynamic": "r--p",
+        "got": "r--p",
+        "object": "r--p"
+      },
+      "productionCheck": "checked"
+    },
+    "only-relro": {
+      "sha256": "ffd2d3adc9405276ab443b124f5dffdac7d9500371b4d931c141f30a897e64be",
+      "guest": 35,
+      "exported": 29,
+      "exportedVA": 130720,
+      "linkMapDynamic": 130048,
+      "declaredDynamic": 130048,
+      "gotVA": 131040,
+      "liveGot0": 130704,
+      "nominallyProtected": true,
+      "observedPermissions": {
+        "dynamic": "r--p",
+        "got": "r--p",
+        "object": "r--p"
+      },
+      "productionCheck": "checked"
+    },
+    "table": {
+      "sha256": "38fe44b62ff5b0600551efdbc99f20e40bf77b5fbdf13be76f7042a4d2cba898",
+      "guest": 35,
+      "exported": 29,
+      "exportedVA": 130720,
+      "linkMapDynamic": 130048,
+      "declaredDynamic": 130048,
+      "gotVA": 131040,
+      "liveGot0": 130048,
+      "nominallyProtected": true,
+      "observedPermissions": {
+        "dynamic": "r--p",
+        "got": "r--p",
+        "object": "r--p"
+      },
+      "productionCheck": "checked"
+    }
+  }
+}
