@@ -9,5 +9,42 @@
     "SourceDrop"
   ],
   "kernel": "SourceDrop",
-  "kernelExit": 0
+  "kernelExit": 0,
+  "controls": [
+    {
+      "input": "cli-cached",
+      "sha256": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "survivor": true,
+      "originalDerivedTypedRead": true,
+      "originalTypedRead": true
+    },
+    {
+      "input": "lib-cached",
+      "sha256": "36a0ece641ac6dbead2adb0c67937d71c3778aa5bfc2dc74d51f310f6906b7ff",
+      "survivor": true,
+      "originalDerivedTypedRead": true,
+      "originalTypedRead": true
+    },
+    {
+      "input": "header-terminator.so",
+      "sha256": "41bfb0f45ed9357ecf3776a64532aece8b4382548a798c0770dab107733f62e8",
+      "survivor": false,
+      "originalDerivedTypedRead": false,
+      "originalTypedRead": false
+    },
+    {
+      "input": "header-equal.so",
+      "sha256": "dddc0356501fe9c0feb54e620b6b727d60f0ebd2927b73ca5ea8546affd914e3",
+      "survivor": true,
+      "originalDerivedTypedRead": true,
+      "originalTypedRead": true
+    },
+    {
+      "input": "header-interior-change.so",
+      "sha256": "357e1b6f4624d390104a80b92e2e94c063f8331cfe9fde1cf2fbaf72ed379f59",
+      "survivor": false,
+      "originalDerivedTypedRead": false,
+      "originalTypedRead": true
+    }
+  ]
 }
