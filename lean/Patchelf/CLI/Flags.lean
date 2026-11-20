@@ -230,6 +230,8 @@ def FlagArgs.editsSearchPath (a : FlagArgs) : Bool :=
 
 def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
+  let out ← if (a.bytesValue "--set-interpreter").isSome || a.editsSearchPath then
+    IO.ofExcept (ClassView.retainStartupTable input out opts.pageSize) else pure out
   if let some interp := a.bytesValue "--set-interpreter" then
     unless interp.isEmpty do
       let v ← IO.ofExcept (ClassView.view out)

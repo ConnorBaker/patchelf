@@ -30,13 +30,14 @@ def accessStable (rows : Array ProgramHeader) (access : UInt32) (page lo hi : Na
 
 /-- The proposal extends a readable LOAD into unclaimed space in the last
     page it already maps. The old table elects the required permissions.
-    The owner has no zero-filled tail and keeps its original flags. -/
-def proposeTable (rows : Array ProgramHeader) (len base page : Nat) (access : UInt32) (entry : ProgramHeader × Nat) : Option Placement := do
+    The owner has no zero-filled tail and keeps its original flags. A supplied
+    in-page displacement delegates ancillary byte agreement to the caller. -/
+def proposeTable (rows : Array ProgramHeader) (len base page : Nat) (access : UInt32) (entry : ProgramHeader × Nat) (displacement : Option Nat := none) : Option Placement := do
   let (owner,index) := entry
   guard (owner.type == PhType.PT_LOAD && owner.flags == access && owner.filesz.val != 0 &&
     owner.filesz == owner.memsz && owner.vaddr.val == base + owner.offset.val)
   let endOff := owner.offset.val + owner.filesz.val
-  let off := roundUp endOff 8
+  let off := roundUp endOff 8 + displacement.getD 0
   let addr := base + off
   let stop := off + len
   let mappedEnd := owner.vaddr.val + owner.memsz.val
@@ -45,7 +46,9 @@ def proposeTable (rows : Array ProgramHeader) (len base page : Nat) (access : UI
   guard (addr + len ≤ roundUp mappedEnd 4096 && addr + len ≤ 2^64 && stop ≤ 2^64 &&
     stop - owner.offset.val < 2^64 && owner.paddr.val + (off - owner.offset.val) + len ≤ 2^64)
   guard (rows.zipIdx.all fun (h,i) =>
-    clear endOff stop h.offset.val h.filesz.val && clear mappedEnd (addr+len) h.vaddr.val h.memsz.val &&
+    clear endOff stop h.offset.val h.filesz.val &&
+    (if displacement.isSome && h.type != PhType.PT_LOAD then true
+     else clear mappedEnd (addr+len) h.vaddr.val h.memsz.val) &&
     (i == index || pageDisjoint page addr (addr+len) h ||
       -- A later readable LOAD may map the same file bytes in its page prefix.
       -- A suffix can be zero-filled, and a different displacement maps other bytes.
