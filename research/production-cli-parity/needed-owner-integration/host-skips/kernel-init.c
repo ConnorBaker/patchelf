@@ -22,14 +22,18 @@ static void run(const char *path, int probe) {
         _exit(126);
     }
     close(fd[1]);
-    unsigned char buf[256] = {0};
+    /* One ELF program table (at most 64 KiB) plus auxiliary scalars. */
+    unsigned char buf[65536 + 64] = {0};
     ssize_t n = 0, bytes;
     while ((bytes = read(fd[0], buf+n, sizeof(buf)-n)) > 0) n += bytes;
     close(fd[0]);
     if (waitpid(child, &status, 0) < 0) exit(3);
     printf("RESULT %s %s status=%d bytes=%d", probe ? "aux" : "glibc",
            path, status, (int)n);
-    if (probe && n >= 16) {
+    if (probe && n != 128) {
+        printf(" raw=");
+        for (ssize_t i = 0; i < n; ++i) printf("%02x", buf[i]);
+    } else if (probe && n == 128) {
         uint64_t addr;
         uint32_t first;
         __builtin_memcpy(&addr, buf, sizeof(addr));

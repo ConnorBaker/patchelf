@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-20 07:46 UTC",
+  "updated_utc": "2026-11-20 07:48 UTC",
   "objective": "One concise executable ELF denotation from which safe upstream-style transformations are computed and proved; actual source usefulness, emitted interpretation and retained observations.",
   "whole_goal_complete": false,
   "current_gate": {
@@ -474,7 +474,7 @@
       "9796eb3d": {
         "source": "9796eb3df7ea874e93b056363d0a923040bc7790",
         "binary": "28cb0ca5fd6a68f67b38cd331443615b4d7b774a1bdf6afa513061404d9a5fb4",
-        "status": "Joint candidate; full suite ongoing. Root independently reproduced its full binary binding chain from 5df. Redundant FLAGS_1 and the occupied lower PHT page are distinct effective-loader gaps.",
+        "status": "Whole suite complete; matched s390x package and raw interpreter controls pass. Effective duplicate flags, occupied lower page, and large-BSS PIE interpreter placement remain open.",
         "codesign": "Combines existing section/program reads for byte pathname with compact-first shared PHT selection, bounded lower page placement, mapped-MIPS NEEDED removal and class-aware NODEFLIB/path composition.",
         "independent_ledger": {
           "fresh": 9,
@@ -485,7 +485,8 @@
         "interventions": [
           "production-cli-parity/cli-completeness-5df/root-duplicate-9796.json",
           "production-cli-parity/pht-origin/lower-page/README.md"
-        ]
+        ],
+        "suite": "production-cli-parity/needed-owner-integration/interpreter-low-9796eb3d.json.gz"
       }
     },
     "aarch_stored_meaning": {
@@ -509,7 +510,13 @@
     "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "production_head_at_capture": "5dfb78bf446ad9af39fbd4bf287079a4358551de",
     "later_production_commits_do_not_inherit_earlier_suite_results": true,
-    "upstream_ref_check": "2026-11-20 04:11 UTC git ls-remote upstream HEAD refs/heads/master refs/heads/unstable: HEAD and master 2b4b49d36b62690860414dd127f567be4f1f3208, no refs/heads/unstable returned."
+    "upstream_ref_check": {
+      "at": "2026-11-20 07:45 UTC",
+      "command": "git ls-remote https://github.com/NixOS/patchelf.git HEAD refs/heads/master refs/heads/unstable",
+      "head": "2b4b49d36b62690860414dd127f567be4f1f3208",
+      "master": "2b4b49d36b62690860414dd127f567be4f1f3208",
+      "unstable_branch_advertised": false
+    }
   },
   "progress": [
     {
