@@ -1,0 +1,45 @@
+{
+  "source": "1d99b8990b2fb62e7c05a9aa04acde4df3e61340",
+  "sdk": "4.29.1",
+  "method": "Three missing proof modules compiled on the independently fresh native parent. No native rebuild or relink.",
+  "commands": [
+    "lake build +Patchelf.Elf.ByteRoundtrip",
+    "lean -DwarningAsError=true Reach.lean"
+  ],
+  "supplementaryBindings": 129,
+  "bindingListSha256": "eed7d01b8c6de8f1383cd4c34a1118fd751ae2231ddff7e290df5aa54598c090",
+  "executableSha256": "8792d153ffa14dabe705bf63e637a6fbb5ea2d5ac6f4526f6b212f35ed773dd6",
+  "artifacts": {
+    "Patchelf.Elf.ByteLevel": {
+      "source": "0350b12a3e3e54e6d44da76e8731d10b0167bbf62a34b3e8f240da817b5be2ac",
+      "olean": "b9bfc9511036b208a8ff4c253daefc8af85e8c2e185132159053d0c7ab3ca86e",
+      "setup": "64d403ded95b15458e432b1918c9f7f319aed5adb8ba0526b7a8fd7f8a93aaea"
+    },
+    "Patchelf.Elf.Tactic.SpliceSimprocAttr": {
+      "source": "281e059f4b01d685f3e18e99a117152e4cd9c68ae88070ca1c2e87315d317a87",
+      "olean": "1e4c0b65594f12d956e5ad5f0ba1526667f01f77dfca80a0d29971064f145a96",
+      "setup": "09392560e309bc8b8dd042ba4eb5cabb5bf16b0a2db2a38b16e2fc356367d5dc"
+    },
+    "Patchelf.Elf.Tactic.SpliceSimproc": {
+      "source": "6d02f49585a8a4fbb8608a7101dc80fa6041250c79e63a59794095f7cdc5073c",
+      "olean": "c4f98f558f30029cf4abcdc868280f046a8ed8ecb5d23fe605a488360bbbfe66",
+      "setup": "b538af6f20083917efd6c759a90d330e3551eb6ed9126c9f2e8583b34016c7f9"
+    },
+    "Patchelf.Elf.ByteRoundtrip": {
+      "source": "fe993d61a0bac5a81cb4d9200f17fa4a26e664e883ece2d5e031c60dd6ac04e4",
+      "olean": "86a8591433ca374b13475ba8edc69781221a58ca98d96097314cb32a0dc9b23b",
+      "setup": "e1ec73802fe7387c14a1ad2fa63df5341753acc2aa6dda26d7fccee2ed2fe22c"
+    }
+  },
+  "publicAxioms": [
+    "'Patchelf.Elf.readU16_writeU16' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.Elf.readU32_writeU32' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.Elf.readU64_writeU64' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.Elf.parse_encode_roundtrip' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.Elf.writeU64_readU64_extract' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.Elf.DynEntry_write_decodeDynEntry_extract' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.Elf.Symbol_write_decodeSymbol_extract' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.Elf.ProgramHeader_write_decodePhdr_extract' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.Elf.SectionHeader_write_decodeShdr_extract' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ]
+}
