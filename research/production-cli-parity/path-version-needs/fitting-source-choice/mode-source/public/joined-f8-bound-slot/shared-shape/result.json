@@ -1,0 +1,89 @@
+{
+  "changed": [
+    "CanonicalModel",
+    "CanonicalSource",
+    "ModeValidator",
+    "PoolSliceRead",
+    "PoolSource",
+    "PreparedFile",
+    "RetagGeometry",
+    "ShapeUpdate"
+  ],
+  "recompiled": [
+    "CanonicalModel",
+    "CanonicalSource",
+    "FileCommand",
+    "LiteralPublication",
+    "ModePublication",
+    "ModeValidator",
+    "OriginalFacts",
+    "PoolSliceRead",
+    "PoolSource",
+    "PreparedFile",
+    "PublishedCases",
+    "RawMode",
+    "RetagGeometry",
+    "RetagValidation",
+    "ShapeUpdate"
+  ],
+  "edges": {
+    "RewriteRange": [],
+    "RetagValid": [],
+    "RetagGeometry": [
+      "RetagValid",
+      "ShapeUpdate"
+    ],
+    "PoolSource": [
+      "RewriteRange",
+      "ShapeUpdate"
+    ],
+    "RetagValidation": [
+      "PoolSource",
+      "RetagGeometry"
+    ],
+    "OriginalFacts": [
+      "RetagValidation"
+    ],
+    "TagMapRead": [],
+    "TagCellRead": [
+      "RetagValid",
+      "TagMapRead"
+    ],
+    "CanonicalSections": [
+      "TagCellRead"
+    ],
+    "PoolSliceRead": [
+      "CanonicalSections"
+    ],
+    "CanonicalModel": [
+      "CanonicalSections"
+    ],
+    "CanonicalSource": [
+      "CanonicalModel",
+      "PoolSliceRead"
+    ],
+    "ModeValidator": [
+      "CanonicalSource",
+      "OriginalFacts"
+    ],
+    "PreparedFile": [
+      "ModeValidator"
+    ],
+    "FileCommand": [
+      "PreparedFile"
+    ],
+    "LiteralPublication": [
+      "FileCommand"
+    ],
+    "ModePublication": [
+      "LiteralPublication"
+    ],
+    "ShapeUpdate": [],
+    "RawMode": [
+      "ModePublication"
+    ],
+    "PublishedCases": [
+      "ModePublication"
+    ]
+  }
+}
