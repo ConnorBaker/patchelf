@@ -1,0 +1,86 @@
+[
+  {
+    "sdk": "lean-4.29.1-linux_aarch64",
+    "version": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+    "lean_sha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+    "sources": {
+      "Lean/Data/PrefixTree.lean": "64f07da69565de901bbbd7ff07568f8f5904a83de4b19477af6bac553a127ff4",
+      "Std/Do/PredTrans.lean": "e04032798a6f13bc3f4d1374bde74df5e7fe68fa426fdb03da64c98dac2ebbce",
+      "Std/Do/WP/Basic.lean": "41ce98885a0bf84e2cc5e23ef782590dbbc26daacd391db9670a58f398ace22b",
+      "Std/Do/Triple/Basic.lean": "9217bb6c9fc74bb8e96dd40d5a22626eb211bdc66bc39118482b2f3dd794e301",
+      "Init/Data/Range/Polymorphic/NatLemmas.lean": "8d185b168dce99695d82a5356c148218962c0b5efe8db292dc0e78af71aefdac",
+      "Init/Data/Iterators/Lemmas/Consumers/Loop.lean": "e7d219b19b082c771df3aa6319565f5f2acd79c68b7aee23975a87be8ccd3f8e",
+      "Std/Data/Iterators/Lemmas/Producers/Range.lean": "a7499b0376275631ab374cad4d02d0fd4ac3490c2a6c106cf70d78176d57896f"
+    },
+    "probe_sources": {
+      "Consumers.lean": "30e39a8b9e7315a2aae264667582bca49e4f210b3e522a0998f3661b57b9df47",
+      "existing Lookup.lean": "b78b84ff91be1ed4419469d57c7ca734c3e45a62038e83bf01246bfa270b0033"
+    },
+    "prefix": {
+      "rc": 0,
+      "stdout": "[255]: lookup=some 1, declared=some 1\n[255, 2]: lookup=some 1, declared=some 1\n[255, 2, 3]: lookup=some 3, declared=some 3\n[255, 2, 4]: lookup=none, declared=some 1\n",
+      "stderr": ""
+    },
+    "consumer": {
+      "rc": 0,
+      "stdout": "'CurrentCaller.first_index' depends on axioms: [propext, Classical.choice, Quot.sound]\n'CurrentCaller.useful_except' depends on axioms: [propext, Quot.sound]\n",
+      "stderr": ""
+    }
+  },
+  {
+    "sdk": "lean-4.36.0-linux_aarch64",
+    "version": "Lean (version 4.36.0, aarch64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "lean_sha256": "7b4cb514b778abaf46e1b79f2514754e45b0d9afa31af9ed87aa9865d3dc9219",
+    "sources": {
+      "Lean/Data/PrefixTree.lean": "a838f6093da9df1b3d08bdf9db331eb0a0d5d418d3455fb4b32788ab86fd9559",
+      "Std/Do/PredTrans.lean": "f85424f0a6eb31a008e71b3686ffc69454ca5e0582aaec6832c76f0c3d77f8e9",
+      "Std/Do/WP/Basic.lean": "b03fef034fa636650188a5fcd38fe18826fe461e74546b1a312f2f1688239176",
+      "Std/Do/Triple/Basic.lean": "6f90b2a7e5ed8720a9728688acbb5be65318fbff4bb730e0c0694162c96facc0",
+      "Init/Data/Range/Polymorphic/NatLemmas.lean": "3fdfcaf40e07fb9375d62dcdd52a2ff9064848f0fe16b427d6528d74e814ec7e",
+      "Init/Data/Iterators/Lemmas/Consumers/Loop.lean": "e254a5e32862a12d0ba8d7bb0635b7bd2d477beddf68bc3ef6fc91a75cac2bc1",
+      "Std/Data/Iterators/Lemmas/Producers/Range.lean": "2047f135bf785e19f07637d52d401f95c30ecedc22c14db0052cd44f4738b9c9"
+    },
+    "probe_sources": {
+      "Consumers.lean": "30e39a8b9e7315a2aae264667582bca49e4f210b3e522a0998f3661b57b9df47",
+      "existing Lookup.lean": "b78b84ff91be1ed4419469d57c7ca734c3e45a62038e83bf01246bfa270b0033"
+    },
+    "prefix": {
+      "rc": 0,
+      "stdout": "[255]: lookup=some 1, declared=some 1\n[255, 2]: lookup=some 1, declared=some 1\n[255, 2, 3]: lookup=some 3, declared=some 3\n[255, 2, 4]: lookup=none, declared=some 1\n",
+      "stderr": ""
+    },
+    "consumer": {
+      "rc": 0,
+      "stdout": "'CurrentCaller.first_index' depends on axioms: [propext, Classical.choice, Quot.sound]\n'CurrentCaller.useful_except' depends on axioms: [propext, Quot.sound]\n",
+      "stderr": ""
+    }
+  },
+  {
+    "sdk": "lean-4.37.0-rc1-linux_aarch64",
+    "version": "Lean (version 4.37.0-rc1, aarch64-unknown-linux-gnu, commit 0b77e12952ad39077d80d8bd6b66d601f225c321, Release)",
+    "lean_sha256": "0575085986a3f5e80231fe297f710449847b31248919325df4af334b8cd33735",
+    "sources": {
+      "Lean/Data/PrefixTree.lean": "a838f6093da9df1b3d08bdf9db331eb0a0d5d418d3455fb4b32788ab86fd9559",
+      "Std/Do/PredTrans.lean": "f85424f0a6eb31a008e71b3686ffc69454ca5e0582aaec6832c76f0c3d77f8e9",
+      "Std/Do/WP/Basic.lean": "b03fef034fa636650188a5fcd38fe18826fe461e74546b1a312f2f1688239176",
+      "Std/Do/Triple/Basic.lean": "6f90b2a7e5ed8720a9728688acbb5be65318fbff4bb730e0c0694162c96facc0",
+      "Init/Data/Range/Polymorphic/NatLemmas.lean": "3fdfcaf40e07fb9375d62dcdd52a2ff9064848f0fe16b427d6528d74e814ec7e",
+      "Init/Data/Iterators/Lemmas/Consumers/Loop.lean": "e254a5e32862a12d0ba8d7bb0635b7bd2d477beddf68bc3ef6fc91a75cac2bc1",
+      "Std/Data/Iterators/Lemmas/Producers/Range.lean": "2047f135bf785e19f07637d52d401f95c30ecedc22c14db0052cd44f4738b9c9"
+    },
+    "probe_sources": {
+      "Consumers.lean": "30e39a8b9e7315a2aae264667582bca49e4f210b3e522a0998f3661b57b9df47",
+      "existing Lookup.lean": "b78b84ff91be1ed4419469d57c7ca734c3e45a62038e83bf01246bfa270b0033"
+    },
+    "prefix": {
+      "rc": 0,
+      "stdout": "[255]: lookup=some 1, declared=some 1\n[255, 2]: lookup=some 1, declared=some 1\n[255, 2, 3]: lookup=some 3, declared=some 3\n[255, 2, 4]: lookup=none, declared=some 1\n",
+      "stderr": ""
+    },
+    "consumer": {
+      "rc": 0,
+      "stdout": "'CurrentCaller.first_index' depends on axioms: [propext, Classical.choice, Quot.sound]\n'CurrentCaller.useful_except' depends on axioms: [propext, Quot.sound]\n",
+      "stderr": ""
+    }
+  }
+]
