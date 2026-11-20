@@ -18,3 +18,9 @@ Run `python3 -B compare_cache.py --repo PATCHELF_CHECKOUT --lean-editor PINNED_N
 The original `$ORIGIN` appears at offsets 684 and 131108 in the Lean-cached DSO. With the request `.`, each non-NUL byte at the first location changes. With the request `$`, the first byte is both an old byte and the complete new search path. The loader finds the provider in a directory literally named `$`. The former cache payload reads as zeros in each output. Both requests pass in ordinary and forced modes and return 42. These observations concern final files. They do not attribute an individual byte to a particular intermediate write.
 
 Run `python3 cleanup_prefix.py FIXTURE_DIRECTORY PINNED_LEAN_EDITOR` using the five fixtures exported by compare_cache.py. [Replay code](cleanup_prefix.py) · [Four output hashes and byte windows](cleanup-prefix.txt)
+
+## What retains an unversioned import
+
+Two independently compiled consumers load the same provider, list the same dynamic symbol names and publish the same search path. Their tables of function pointers intentionally select the two imported functions in opposite orders. Calling the two entries gives 41 then 42 on one file and 42 then 41 on the other. The real version guard accepts this pair. The relocation reader distinguishes them, and the complete elected path check rejects the pair at that reader. This identifies a separate necessary observation for this example. Removing an unneeded VERSYM lookup from version processing still requires keeping the relocation check in the caller. The pair comes from compiling two C programs and is outside the demonstrated output family of the fitting writer.
+
+Run `python3 import_order.py LEAN_BINARY COMPILED_LIBRARY_DIRECTORY` on the reference host. [Source and native calls](import_order.py) · [Actual Lean observers](ImportOrder.lean)
