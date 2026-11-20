@@ -36,3 +36,5 @@ python3 verify.py --lean /path/to/sdk/bin/lean --project /path/to/ba409658/lean 
 ```
 
 The native matrix takes the actual Lean executable, built WatchMain source, inputs, registered Nix scanner and ordinary printer. Its earlier result and the ba409 supplemental receipt are intentionally separate. [Native commands](native/README.md) · [Verifier](verify.py).
+
+The [source-qualified research successor](source-qualified/README.md) closes the nonidentity full-chooser success obligation for the bounded stored and protected-scrub family. It checks original resources, performs the licensed edit, and proves the final mapped-path and application observations. The preceding chooser remains the exact comparator for the measurements above.
