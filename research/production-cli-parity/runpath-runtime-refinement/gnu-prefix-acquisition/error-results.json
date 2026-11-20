@@ -1,0 +1,22 @@
+{
+  "old": [
+    "invalid-first: GNU first exceeds symbol count; readerMs=0",
+    "invalid-first-huge-bloom: GNU first exceeds symbol count; readerMs=1",
+    "shift-huge-buckets: GNU bloom shift outside bounded profile; readerMs=0",
+    "huge-buckets: virtual range has no unique file-backed LOAD mapping; readerMs=0",
+    "huge-bloom: GNU bloom count is not zero or power of two; readerMs=0",
+    "available-64KiB: GNU first exceeds symbol count; readerMs=1",
+    "available-512KiB: GNU first exceeds symbol count; readerMs=0",
+    "available-valid-header-64KiB: virtual range has no unique file-backed LOAD mapping; readerMs=1"
+  ],
+  "new": [
+    "invalid-first: GNU first exceeds symbol count; readerMs=0",
+    "invalid-first-huge-bloom: span exceeds file; readerMs=0",
+    "shift-huge-buckets: span exceeds file; readerMs=2",
+    "huge-buckets: span exceeds file; readerMs=0",
+    "huge-bloom: span exceeds file; readerMs=0",
+    "available-64KiB: GNU first exceeds symbol count; readerMs=1425",
+    "available-512KiB: GNU first exceeds symbol count; readerMs=7305",
+    "available-valid-header-64KiB: virtual range has no unique file-backed LOAD mapping; readerMs=966"
+  ]
+}
