@@ -33,7 +33,7 @@ def imported(root, module, path):
     return home/Path(*module.split(".")[:-1])/path.name
 base_receipt=json.loads(a.base_receipt.read_bytes())
 old, priors=stage(base,base_receipt["source"])
-assert sha(base/".lake/build/bin/patchelf")==base_receipt["binary"]
+assert sha(base/".lake/build/bin/patchelf")==base_receipt.get("native",base_receipt.get("binary"))
 cur,setups=stage(final,a.expected)
 assert set(priors) <= set(setups)
 seeds={name[:-5].replace("/",".") for name in cur if name.endswith(".lean") and cur[name]!=old.get(name)}
