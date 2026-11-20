@@ -1,0 +1,26 @@
+# Reflect existing interval guards in GrowEOF
+
+This proof-only production change replaces two hand-expanded Boolean guard arguments with existing Lean4.29.1 reflection laws. `rangeOverlapsSection_false_disjoint` still derives the same positional interval relation; `canAddFreshPtLoad_pair_disjoint` still extracts the same per-section constraint from the actual existing fold. It reuses the existing `nat_fold_and_true_iff`, `Bool.not_eq_false'`, `Bool.and_eq_true_iff`, and Boolean/decidable disjunction laws. No helper, runtime definition, source profile, theorem statement or import is added or changed.
+
+ByteRoundtrip's repeated read/getElem origins were inspected first. They support the encode/parse roundtrip proof tower rather than the executing growth implementation, so this trial takes the requested GrowEOF fallback. The prior207-line output-dispatch reduction is already present in the parent and receives no new retirement credit.
+
+Parent is immutable `dd99d710ae813d62373c5b63e9d93a4ebf01c737`; the selected shipping tree is `c4641b02`. Their GrowEOF blob is identical (`6c85c1deb5737af5b0706ef00c932eaa0480d3ff`), supporting this source-level transfer; the compiled caller evidence belongs to the dd99 parent pair. The supplied parent is never modified. One warm source-reverse rebuild passes24 affected default modules and the optional SpliceSimprocTest. The optional test retains four pre-existing unused-variable warnings, independently reproduced on the parent. Changed production source, normal caller build, both owned audits, explicit overlap controls and unchanged GrowEOFStale compile without warnings at the default200k limit. No heartbeat limit is raised.
+
+| Complete selected source scope | Before physical/nonblank | After physical/nonblank |
+| --- | --- | --- |
+| GrowEOF module |3976/3659|3937/3620|
+| GrowEOF imports,13 files |11416/10297|11377/10258|
+| Actual Main caller,81 files |25599/22913|25560/22874|
+| Library umbrella,58 files |23167/20880|23128/20841|
+
+The compiler setup's actual transitive source catalogue includes meta imports, including SchemaDSL, and Cli sources. SDK sources are external. Module-name sets agree; no dependency is hidden by a line reduction. Generated owned declaration counts increase336→339: two compiler-generated unfolding equations and one private simp proof. All before/after owned declarations use only propext, Classical.choice and Quot.sound. The original public theorem interfaces remain unchanged. Complete generated GrowEOF C and the linked patchelf executable are byte-identical; the executable SHA256 is `321308857cdcf51fee88b9f1d620e21dd5eada19d541a61f3bfc1d4626a8bed1`. This establishes a scoped39-line source reduction, not whole-port concision or new semantic coverage.
+
+Eight actual guard controls distinguish touching endpoints, one-byte overlap, empty intervals, a zero-size raw section and NOBITS. A generic set-disjointness replacement would be unsound: this positional predicate returns true for an empty interval strictly inside another interval, and for a zero-size raw section strictly inside the requested interval. Both deliberately remain true. The existing equal-offset and forward-growth stale-section controls also pass unchanged. Complete executable identity supplies all-input runtime preservation; no new native-suite pass is claimed.
+
+`verification.json.gz` checks4773 actual recorded project/Cli facet bindings against the selected source/artifact world; every original compilation source is also compared, and25 affected modules have fresh source-reverse imports. The first local provenance checker dropped the `.olean` portion of `.olean.server` and reported false mismatches; the corrected checker passes. Default build does not include the optional SpliceSimprocTest, so it was explicitly rebuilt before sealing. The first standalone compile used the wrong root, and a later portable-check argument shadowing error was corrected and replayed. Original failed trials/checker sources are retained in the history archive. No failed checker result is reported as a passing verification.
+
+## Reproduce
+
+Use Lean4.29.1 and the exact Cli revision in the committed Lake manifest. In separate parent and successor worktrees, run `lake build Patchelf patchelf +Patchelf.Elf.Tactic.SpliceSimprocTest` from `lean/`. Compile `Audit.lean` with each world, save as `audit-before.log` and `audit-after.log`, and compile `Overlap.lean` plus the unchanged `tests/GrowEOFStale.lean` on the successor. `verify.py --parent-lean P --successor-lean S --evidence E --out NEW.json` then rechecks compiler setup bindings, source origins, all-owned audit results and complete source costs. The archived receipt uses an established consistent parent plus its complete source-reverse closure; this is not a second cold production build. The checker expects recorded compilation paths to remain available. A fresh pair works when both worktrees' compiler records point to those fresh sources.
+
+Supporting nonshipping verification Lean sources are charged separately: Audit.lean 10physical, Overlap.lean 18physical. They are not imported by the production caller. Failed exploratory sources are archived, not claimed as retired live code.
