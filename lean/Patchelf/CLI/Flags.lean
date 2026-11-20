@@ -530,12 +530,16 @@ def foreignPathFlags (a : FlagArgs) (src : ByteArray) : IO ByteArray := do
   let out ← replaceForeignNeeded a src
   if a.has "--no-default-lib" then IO.ofExcept (ClassView.setNoDefaultLib out) else pure out
 
+/-- Append complete dependency operands after the preceding string reservation. -/
+def reserveNeededNames (seed : ByteArray) (names : List ByteArray) : ByteArray :=
+  names.foldl (fun bytes name => bytes ++ name.push 0) seed
+
 /-- Reserve the following NEEDED spellings in the pool already being grown for a
     missing path. The embedded terminator keeps the requested path unchanged. -/
 def pathWithNeededStorage (input path : ByteArray) (names : List ByteArray)
     (force : Bool) (page : Nat) (keep : Bool) : Except String ByteArray := do
   unless path.isEmpty do
-    let reserve := (ClassView.nameSet names).foldl (fun pool name => pool ++ name.push 0) (path.push 0)
+    let reserve := reserveNeededNames (path.push 0) (ClassView.nameSet names)
     if let .ok middle := ClassView.insertPath input reserve force none page keep then return middle
   ClassView.setClassPath input path force none page keep
 
@@ -682,7 +686,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     let neededReserve := a.replacements.foldl (fun bytes (old,name) =>
       if old != name && sourceNames.contains old then bytes ++ name.push 0 else bytes) pathReserve
     let additions := ClassView.nameSet (a.byteStrings "--add-needed")
-    let reserve := additions.foldl (fun bytes name => bytes ++ name.push 0) neededReserve
+    let reserve := reserveNeededNames neededReserve additions
     let named ← IO.ofExcept (ClassView.setClassSoname input
       ((a.bytesValue "--set-soname").getD {}) (opts.pageSize.getD 4096)
       (a.has "--no-clobber-old-sections") reserve)
