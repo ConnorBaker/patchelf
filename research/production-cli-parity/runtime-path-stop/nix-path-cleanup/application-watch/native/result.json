@@ -1,0 +1,336 @@
+{
+  "gnu_ld": "GNU ld (GNU Binutils for Ubuntu) 2.42",
+  "libc": "glibc 2.39",
+  "machine": "aarch64",
+  "host_page": 4096,
+  "qualifiers": "real native dlopen/dlinfo/dlsym read_hash(0..31); RTLD_LAZY and RTLD_NOW; real Nix scanForReferences",
+  "origin": "3bc1e03b code-read; GNU-linked ADR/LDRB plus dynamic RUNPATH index independently derived",
+  "src": {
+    "pool": {
+      "accessor": 552,
+      "watch_va": 466,
+      "watch_file": 466,
+      "width": 32,
+      "code": "41fdff5020486038c0035fd6",
+      "path_va": 455,
+      "path_index": 23,
+      "pool_va": 432,
+      "img_sha256": "80f54a2fa48d3e82b4ef93416231721cdf0b329dc0227715792acd14ba8521fb"
+    },
+    "independent": {
+      "accessor": 552,
+      "watch_va": 564,
+      "watch_file": 564,
+      "width": 32,
+      "code": "6100001020486038c0035fd6",
+      "path_va": 455,
+      "path_index": 23,
+      "pool_va": 432,
+      "img_sha256": "5602e2a5adcd21ba8b9ae4acbd647b5c981232ba7401aa3e8282a03f9024a322"
+    }
+  },
+  "scanner": "059d1ed350b1cbd9ac494d9528ad6c9be05c223a1f1b1f73fdf6a3430f6a338e",
+  "printer": "2c1bc074f5a42535007862270d03004920923d7bdfbda0275a727c8df9273df6",
+  "result": [
+    {
+      "kind": "pool",
+      "case": "none",
+      "watch": [],
+      "original": "80f54a2fa48d3e82b4ef93416231721cdf0b329dc0227715792acd14ba8521fb",
+      "rc": 0,
+      "output": "760dacbed33dfb502d1cf36d62c601f91ccc38b0544e801fde4deb61e8f1729a",
+      "watch_va": 466,
+      "accessor_32": "0058585858585858585858585858585858585858585858585858585858585858",
+      "original_path_hash_address_32": "0058585858585858585858585858585858585858585858585858585858585858",
+      "nix": false,
+      "print": "244f524947494e2f6e65770a"
+    },
+    {
+      "kind": "pool",
+      "case": "accessor",
+      "watch": [
+        [
+          466,
+          32
+        ]
+      ],
+      "original": "80f54a2fa48d3e82b4ef93416231721cdf0b329dc0227715792acd14ba8521fb",
+      "rc": 0,
+      "output": "86b58f5278b68b6232645747c4246819af7e61932e4fe99626528afe9ba35453",
+      "watch_va": 466,
+      "accessor_32": "77716764387062676e7872766a7168727977617166766d306e346c30386b7037",
+      "original_path_hash_address_32": "77716764387062676e7872766a7168727977617166766d306e346c30386b7037",
+      "nix": true,
+      "print": "244f524947494e2f6e65770a"
+    },
+    {
+      "kind": "pool",
+      "case": "code-and-data",
+      "watch": [
+        [
+          552,
+          12
+        ],
+        [
+          466,
+          32
+        ]
+      ],
+      "original": "80f54a2fa48d3e82b4ef93416231721cdf0b329dc0227715792acd14ba8521fb",
+      "rc": 0,
+      "output": "86b58f5278b68b6232645747c4246819af7e61932e4fe99626528afe9ba35453",
+      "watch_va": 466,
+      "accessor_32": "77716764387062676e7872766a7168727977617166766d306e346c30386b7037",
+      "original_path_hash_address_32": "77716764387062676e7872766a7168727977617166766d306e346c30386b7037",
+      "nix": true,
+      "print": "244f524947494e2f6e65770a"
+    },
+    {
+      "kind": "pool",
+      "case": "first",
+      "watch": [
+        [
+          466,
+          1
+        ]
+      ],
+      "original": "80f54a2fa48d3e82b4ef93416231721cdf0b329dc0227715792acd14ba8521fb",
+      "rc": 0,
+      "output": "ee29b5ef40cf78443399ab419f926dbb7418ce8e5fe2c240efe81b525b1a76fc",
+      "watch_va": 466,
+      "accessor_32": "7758585858585858585858585858585858585858585858585858585858585858",
+      "original_path_hash_address_32": "7758585858585858585858585858585858585858585858585858585858585858",
+      "nix": false,
+      "print": "244f524947494e2f6e65770a"
+    },
+    {
+      "kind": "pool",
+      "case": "last31",
+      "watch": [
+        [
+          467,
+          31
+        ]
+      ],
+      "original": "80f54a2fa48d3e82b4ef93416231721cdf0b329dc0227715792acd14ba8521fb",
+      "rc": 0,
+      "output": "81594b6c0372a79406d45dd7dbb814a2fa7fa1235bd746206aaebbce0bd74bff",
+      "watch_va": 466,
+      "accessor_32": "58716764387062676e7872766a7168727977617166766d306e346c30386b7037",
+      "original_path_hash_address_32": "58716764387062676e7872766a7168727977617166766d306e346c30386b7037",
+      "nix": false,
+      "print": "244f524947494e2f6e65770a"
+    },
+    {
+      "kind": "pool",
+      "case": "index",
+      "watch": [
+        [
+          130856,
+          8
+        ]
+      ],
+      "original": "80f54a2fa48d3e82b4ef93416231721cdf0b329dc0227715792acd14ba8521fb",
+      "rc": 0,
+      "output": "760dacbed33dfb502d1cf36d62c601f91ccc38b0544e801fde4deb61e8f1729a",
+      "watch_va": 466,
+      "accessor_32": "0058585858585858585858585858585858585858585858585858585858585858",
+      "original_path_hash_address_32": "0058585858585858585858585858585858585858585858585858585858585858",
+      "nix": false,
+      "print": "244f524947494e2f6e65770a"
+    },
+    {
+      "kind": "pool",
+      "case": "unmapped",
+      "watch": [
+        [
+          18446744073709547520,
+          1
+        ]
+      ],
+      "original": "80f54a2fa48d3e82b4ef93416231721cdf0b329dc0227715792acd14ba8521fb",
+      "rc": 1,
+      "why": "no single runtime file origin",
+      "previous_destination_preserved": true
+    },
+    {
+      "kind": "pool",
+      "case": "index-and-path-hash",
+      "watch": [
+        [
+          130856,
+          8
+        ],
+        [
+          466,
+          32
+        ]
+      ],
+      "original": "80f54a2fa48d3e82b4ef93416231721cdf0b329dc0227715792acd14ba8521fb",
+      "rc": 1,
+      "why": "requested mapped application bytes changed",
+      "previous_destination_preserved": true
+    },
+    {
+      "kind": "independent",
+      "case": "none",
+      "watch": [],
+      "original": "5602e2a5adcd21ba8b9ae4acbd647b5c981232ba7401aa3e8282a03f9024a322",
+      "rc": 0,
+      "output": "9711f84e7327af28d6b259adc75ad033fc847fa2db543c4f2fd078a84dd6b9db",
+      "watch_va": 564,
+      "accessor_32": "77716764387062676e7872766a7168727977617166766d306e346c30386b7037",
+      "original_path_hash_address_32": "0058585858585858585858585858585858585858585858585858585858585858",
+      "nix": true,
+      "print": "244f524947494e2f6e65770a"
+    },
+    {
+      "kind": "independent",
+      "case": "accessor",
+      "watch": [
+        [
+          564,
+          32
+        ]
+      ],
+      "original": "5602e2a5adcd21ba8b9ae4acbd647b5c981232ba7401aa3e8282a03f9024a322",
+      "rc": 0,
+      "output": "9711f84e7327af28d6b259adc75ad033fc847fa2db543c4f2fd078a84dd6b9db",
+      "watch_va": 564,
+      "accessor_32": "77716764387062676e7872766a7168727977617166766d306e346c30386b7037",
+      "original_path_hash_address_32": "0058585858585858585858585858585858585858585858585858585858585858",
+      "nix": true,
+      "print": "244f524947494e2f6e65770a"
+    },
+    {
+      "kind": "independent",
+      "case": "code-and-data",
+      "watch": [
+        [
+          552,
+          12
+        ],
+        [
+          564,
+          32
+        ]
+      ],
+      "original": "5602e2a5adcd21ba8b9ae4acbd647b5c981232ba7401aa3e8282a03f9024a322",
+      "rc": 0,
+      "output": "9711f84e7327af28d6b259adc75ad033fc847fa2db543c4f2fd078a84dd6b9db",
+      "watch_va": 564,
+      "accessor_32": "77716764387062676e7872766a7168727977617166766d306e346c30386b7037",
+      "original_path_hash_address_32": "0058585858585858585858585858585858585858585858585858585858585858",
+      "nix": true,
+      "print": "244f524947494e2f6e65770a"
+    },
+    {
+      "kind": "independent",
+      "case": "first",
+      "watch": [
+        [
+          564,
+          1
+        ]
+      ],
+      "original": "5602e2a5adcd21ba8b9ae4acbd647b5c981232ba7401aa3e8282a03f9024a322",
+      "rc": 0,
+      "output": "9711f84e7327af28d6b259adc75ad033fc847fa2db543c4f2fd078a84dd6b9db",
+      "watch_va": 564,
+      "accessor_32": "77716764387062676e7872766a7168727977617166766d306e346c30386b7037",
+      "original_path_hash_address_32": "0058585858585858585858585858585858585858585858585858585858585858",
+      "nix": true,
+      "print": "244f524947494e2f6e65770a"
+    },
+    {
+      "kind": "independent",
+      "case": "last31",
+      "watch": [
+        [
+          565,
+          31
+        ]
+      ],
+      "original": "5602e2a5adcd21ba8b9ae4acbd647b5c981232ba7401aa3e8282a03f9024a322",
+      "rc": 0,
+      "output": "9711f84e7327af28d6b259adc75ad033fc847fa2db543c4f2fd078a84dd6b9db",
+      "watch_va": 564,
+      "accessor_32": "77716764387062676e7872766a7168727977617166766d306e346c30386b7037",
+      "original_path_hash_address_32": "0058585858585858585858585858585858585858585858585858585858585858",
+      "nix": true,
+      "print": "244f524947494e2f6e65770a"
+    },
+    {
+      "kind": "independent",
+      "case": "index",
+      "watch": [
+        [
+          130856,
+          8
+        ]
+      ],
+      "original": "5602e2a5adcd21ba8b9ae4acbd647b5c981232ba7401aa3e8282a03f9024a322",
+      "rc": 0,
+      "output": "9711f84e7327af28d6b259adc75ad033fc847fa2db543c4f2fd078a84dd6b9db",
+      "watch_va": 564,
+      "accessor_32": "77716764387062676e7872766a7168727977617166766d306e346c30386b7037",
+      "original_path_hash_address_32": "0058585858585858585858585858585858585858585858585858585858585858",
+      "nix": true,
+      "print": "244f524947494e2f6e65770a"
+    },
+    {
+      "kind": "independent",
+      "case": "unmapped",
+      "watch": [
+        [
+          18446744073709547520,
+          1
+        ]
+      ],
+      "original": "5602e2a5adcd21ba8b9ae4acbd647b5c981232ba7401aa3e8282a03f9024a322",
+      "rc": 1,
+      "why": "no single runtime file origin",
+      "previous_destination_preserved": true
+    },
+    {
+      "kind": "independent",
+      "case": "index-and-path-hash",
+      "watch": [
+        [
+          130856,
+          8
+        ],
+        [
+          466,
+          32
+        ]
+      ],
+      "original": "5602e2a5adcd21ba8b9ae4acbd647b5c981232ba7401aa3e8282a03f9024a322",
+      "rc": 1,
+      "why": "requested mapped application bytes changed",
+      "previous_destination_preserved": true
+    },
+    {
+      "kind": "independent",
+      "case": "independent-and-path-hash",
+      "watch": [
+        [
+          564,
+          32
+        ],
+        [
+          466,
+          32
+        ]
+      ],
+      "original": "5602e2a5adcd21ba8b9ae4acbd647b5c981232ba7401aa3e8282a03f9024a322",
+      "rc": 0,
+      "output": "5485b8dca00a70873bd85b31fa5421462cb4b56bd493e3c040b163f91ce629f6",
+      "watch_va": 564,
+      "accessor_32": "77716764387062676e7872766a7168727977617166766d306e346c30386b7037",
+      "original_path_hash_address_32": "77716764387062676e7872766a7168727977617166766d306e346c30386b7037",
+      "nix": true,
+      "print": "244f524947494e2f6e65770a"
+    }
+  ]
+}
