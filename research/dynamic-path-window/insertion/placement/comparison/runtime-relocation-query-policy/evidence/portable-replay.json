@@ -1,0 +1,223 @@
+{
+  "fixture_helper_sha256": "435279d7a0a4a3a2fb290a43d83439f3cd0601f2a1ff338656fb59ccc7774113",
+  "cases": [
+    {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-relocation-query-reconstructed/RelocationChoiceMain.lean",
+        "/tmp/patchelf-relocation-query-portable/apt.elf",
+        "/tmp/patchelf-relocation-query-portable/apt.out",
+        "$ORIGIN/lib"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 1.6742985539603978,
+      "stdout": "ElfDenotation.RunpathChoice.Policy.fresh\n",
+      "case": "apt",
+      "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request_utf8_hex": "244f524947494e2f6c6962",
+      "expected_accept": true,
+      "output": true,
+      "target_sha256": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886",
+      "compare": {
+        "command": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-relocation-query-reconstructed/RelocationCompareMain.lean",
+          "/tmp/patchelf-relocation-query-portable/apt.elf",
+          "/tmp/patchelf-relocation-query-portable/apt.out"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "seconds": 1.6491381289670244,
+        "stdout": "MAIN=29;PLT=25;same=true\n"
+      },
+      "pass": true
+    },
+    {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-relocation-query-reconstructed/RelocationChoiceMain.lean",
+        "/tmp/patchelf-relocation-query-portable/bluetooth-stored.elf",
+        "/tmp/patchelf-relocation-query-portable/bluetooth-stored.out",
+        "libc.so.6"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 2.0237216900568455,
+      "stdout": "ElfDenotation.RunpathChoice.Policy.stored\n",
+      "case": "bluetooth-stored",
+      "source_sha256": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+      "request_utf8_hex": "6c6962632e736f2e36",
+      "expected_accept": true,
+      "output": true,
+      "target_sha256": "ca3599af789a557effc4517268108c7437d438ed51dd4c24ba2e44909e2a8d62",
+      "compare": {
+        "command": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-relocation-query-reconstructed/RelocationCompareMain.lean",
+          "/tmp/patchelf-relocation-query-portable/bluetooth-stored.elf",
+          "/tmp/patchelf-relocation-query-portable/bluetooth-stored.out"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "seconds": 1.8007351669948548,
+        "stdout": "MAIN=5;PLT=121;same=true\n"
+      },
+      "pass": true
+    },
+    {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-relocation-query-reconstructed/RelocationChoiceMain.lean",
+        "/tmp/patchelf-relocation-query-portable/short-fresh.elf",
+        "/tmp/patchelf-relocation-query-portable/short-fresh.out",
+        "$ORIGIN/lib"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "seconds": 1.7546024929033592,
+      "stdout": "uncaught exception: fresh RUNPATH overlaps relocation/name observation\n",
+      "case": "short-fresh",
+      "source_sha256": "f27aab4b66335c707284acec8bdccfc59b9a8a0e90467d7c981e8023032f21c1",
+      "request_utf8_hex": "244f524947494e2f6c6962",
+      "expected_accept": false,
+      "output": false,
+      "pass": true
+    },
+    {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-relocation-query-reconstructed/RelocationChoiceMain.lean",
+        "/tmp/patchelf-relocation-query-portable/short-stored.elf",
+        "/tmp/patchelf-relocation-query-portable/short-stored.out",
+        "libc.so.6"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 2.3103492360096425,
+      "stdout": "ElfDenotation.RunpathChoice.Policy.stored\n",
+      "case": "short-stored",
+      "source_sha256": "3e684aa86fe1e01f948d653fb701cd0cab125bf2f3ed9ba19676e35dc31dff76",
+      "request_utf8_hex": "6c6962632e736f2e36",
+      "expected_accept": true,
+      "output": true,
+      "target_sha256": "d808edbca22f95c74bbbe3aeb833691214ce19f62dd6866b95967b77cec9ec00",
+      "compare": {
+        "command": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-relocation-query-reconstructed/RelocationCompareMain.lean",
+          "/tmp/patchelf-relocation-query-portable/short-stored.elf",
+          "/tmp/patchelf-relocation-query-portable/short-stored.out"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "seconds": 1.6305655549513176,
+        "stdout": "MAIN=29;PLT=25;same=true\n"
+      },
+      "pass": true
+    },
+    {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-relocation-query-reconstructed/RelocationChoiceMain.lean",
+        "/tmp/patchelf-relocation-query-portable/relative-large.elf",
+        "/tmp/patchelf-relocation-query-portable/relative-large.out",
+        "$ORIGIN/lib"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 2.6814123549265787,
+      "stdout": "ElfDenotation.RunpathChoice.Policy.fresh\n",
+      "case": "relative-large",
+      "source_sha256": "b3a4ef5fcc6eacf6e223255f1c74f36981d52cbdebe15001e52fdc4877b4679c",
+      "request_utf8_hex": "244f524947494e2f6c6962",
+      "expected_accept": true,
+      "output": true,
+      "target_sha256": "06396b75cec1f2fcfdd58e61afcecc7da655e5a4a8072fac1e8a6aecc2656b7e",
+      "compare": {
+        "command": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+          "env",
+          "lean",
+          "--run",
+          "/tmp/patchelf-relocation-query-reconstructed/RelocationCompareMain.lean",
+          "/tmp/patchelf-relocation-query-portable/relative-large.elf",
+          "/tmp/patchelf-relocation-query-portable/relative-large.out"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "seconds": 2.7484785550041124,
+        "stdout": "MAIN=29;PLT=25;same=true\n"
+      },
+      "pass": true
+    },
+    {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-relocation-query-reconstructed/RelocationChoiceMain.lean",
+        "/tmp/patchelf-relocation-query-portable/jump-large.elf",
+        "/tmp/patchelf-relocation-query-portable/jump-large.out",
+        "$ORIGIN/lib"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "seconds": 2.817610683036037,
+      "stdout": "uncaught exception: virtual range has no unique file-backed LOAD mapping\n",
+      "case": "jump-large",
+      "source_sha256": "e76737c547acaf4de039be6cb2b877b552e840fc3cd84a47716c054772fab65b",
+      "request_utf8_hex": "244f524947494e2f6c6962",
+      "expected_accept": false,
+      "output": false,
+      "pass": true
+    },
+    {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-relocation-query-reconstructed/RelocationChoiceMain.lean",
+        "/tmp/patchelf-relocation-query-portable/unknown.elf",
+        "/tmp/patchelf-relocation-query-portable/unknown.out",
+        "$ORIGIN/lib"
+      ],
+      "exit": 1,
+      "timeout": false,
+      "seconds": 2.175367286079563,
+      "stdout": "uncaught exception: unsupported AArch64 relocation type in symbol-query profile\n",
+      "case": "unknown",
+      "source_sha256": "9fbc65879a6133abe923f21113932518204042d1410da3bdc084ad3d51fe3dc6",
+      "request_utf8_hex": "244f524947494e2f6c6962",
+      "expected_accept": false,
+      "output": false,
+      "pass": true
+    }
+  ]
+}

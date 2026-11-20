@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Reconstruct exact project sources only; requires the repository's Git objects."""
 import argparse,hashlib,io,json,pathlib,subprocess,tarfile
-p=argparse.ArgumentParser();p.add_argument('--repo',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();here=pathlib.Path(__file__).resolve().parent
-parent=json.loads((here/'parent-sources.json').read_text());selected=json.loads((here/'sources.json').read_text())['modules'];a.out.mkdir(parents=True,exist_ok=False);archives={}
+p=argparse.ArgumentParser();p.add_argument('--repo',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--catalogue',type=pathlib.Path);a=p.parse_args();here=pathlib.Path(__file__).resolve().parent
+catalogue=a.catalogue or here/'sources.json';here=catalogue.resolve().parent;selection=json.loads(catalogue.read_text());parent=json.loads((here/selection['parent']).read_text());selected=selection['modules'];a.out.mkdir(parents=True,exist_ok=False);archives={}
 for name,e in (parent['modules']|selected).items():
  if name in selected:b=(here/e['file']).read_bytes();wanted=e['sha256']
  elif 'file' in e:b=subprocess.check_output(['git','show',parent['commit']+':'+e['file']],cwd=a.repo);wanted=e['source']
