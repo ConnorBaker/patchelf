@@ -1,0 +1,130 @@
+{
+  "parent": "47fdbcc474594be95bf0b9b787d3faf182bfb72f",
+  "production": "9796eb3df7ea874e93b056363d0a923040bc7790",
+  "previous_source": "5dfb78bf446ad9af39fbd4bf287079a4358551de",
+  "raw_normal_sources": "a1ba387ba7bdd927bc379d1308ce10aba96770ca",
+  "canonical_ingress": {
+    "source_sha256": "6a6ffd3820094942bdc45522958be244f7e68fdd6603f37bb0c4108f874e446d",
+    "olean_sha256": "c1f7ccd0660748565c1f0adcdd59fc7b93d0d41abdcd1ee6de944990ad9b819d",
+    "canonical_matching_source_and_olean": [
+      "ForeignOutput",
+      "ForeignArgs",
+      "ForeignIngress",
+      "NeededDash"
+    ]
+  },
+  "native_sha256": "28cb0ca5fd6a68f67b38cd331443615b4d7b774a1bdf6afa513061404d9a5fb4",
+  "production_binding_receipt": "2b86f5c0de07dd4ad798beb5880231f0a721df29001c816d1b4373dcc5ade364",
+  "prior_production_transitive_bindings": 5412,
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "expanded_research_fresh_final": 68,
+  "expanded_research_reused": 5,
+  "expanded_research_audited_declarations": 2126,
+  "comparison_only_modules": 10,
+  "compiler_selected_nodes": 165,
+  "selected_facets": 456,
+  "native_case_counts": {
+    "normal_soname": 20,
+    "identity": 4,
+    "path_positive_and_negative": 2,
+    "core_needed_qualifiers": 16,
+    "normal_needed_qualifiers": 16,
+    "ordinary_raw_and_response_needed": 24
+  },
+  "logs_sha256": {
+    "Audit": "ec3558faad399fb73429e8d8ac4192abaed564f0e17f4748eef0a515950b4817",
+    "fresh-controls": "d5c0654dddb8cc8038c17aa5563f2bba4e82115c3031914a0349562ed92c8fac",
+    "stored-controls": "39b75872a111bed98d3d8c6003ff59ffbc4396a64d88f166cbb332f242266761",
+    "normal-source-controls": "cc0cf5b71351ec2d3f6362716dace6e8726320ac3dcda16fe01862d01ab83ba2",
+    "core-Qualify": "59c3058ade4b3c59010f370de8d094ec6aeece798a2163594bf78971ee9f0949",
+    "core-QualifyRemoval": "edb978f379bf4737b523178aa40c3d6347da5cbf9dfcf9b79308bd774e09061d",
+    "core-QualifyNoop": "23db437f2c2a419c38666d8e942fd8422d2a214e414127a8c27d8adc333520cd",
+    "path-positive": "5f2e88915041f57ffd08804549be5f331d871adb5a132b9478b9cb8955d760e7",
+    "path-negative": "2adff7710aff7fa3641cddfadd00600f1e25818d0d94bcff9ab78c0608c2a071"
+  },
+  "ordinary_needed_report_sha256": "119e6237dd86ff00a4a40b04a1434876e52bcc063004e60d2b09c85ff45fd5b1",
+  "compiler_census_sha256": "7e5d4c706eef73237e8a4af4144135f5cae515856faf7309e68f1fb1c1656303",
+  "prior_census_sha256": "e270c0bd3a3303c81eb14b1662e9b15e69e48624e818c7f2f2a59895ae986a56",
+  "facets_sha256": "9a410d1be8777ee659d4634875e6714ade00c6f7fbfaf3147c56737f8857bb7c",
+  "four_root_union": {
+    "Cli": [
+      2,
+      1778,
+      1604
+    ],
+    "production": [
+      90,
+      26458,
+      23686
+    ],
+    "research": [
+      64,
+      4433,
+      4042
+    ]
+  },
+  "six_root_union": {
+    "Cli": [
+      2,
+      1778,
+      1604
+    ],
+    "production": [
+      90,
+      26458,
+      23686
+    ],
+    "research": [
+      66,
+      4593,
+      4177
+    ]
+  },
+  "with_ordinary_main_union": {
+    "Cli": [
+      2,
+      1778,
+      1604
+    ],
+    "production": [
+      90,
+      26458,
+      23686
+    ],
+    "research": [
+      73,
+      5068,
+      4607
+    ]
+  },
+  "with_stronger_path_union": {
+    "Cli": [
+      2,
+      1778,
+      1604
+    ],
+    "production": [
+      90,
+      26458,
+      23686
+    ],
+    "research": [
+      90,
+      5796,
+      5288
+    ]
+  },
+  "prior_canonical_research_source_files": 73,
+  "research_source_delta": [
+    "CacheFrame",
+    "CommandSource",
+    "ForeignIngress",
+    "NormalFlags",
+    "SonamePublication"
+  ],
+  "recoverable_failures": [
+    "The 5df publication proof unfolded the old MIPS guard. The selected current proof derives the skip from the actual linuxMips32 guard; two intermediate simplification attempts failed.",
+    "A first compatible ForeignIngress elaboration used the prior specialized module. The final stage replaced it by the byte-identical source/object used in the current independent versioned command closure and rebuilt the dependent publication endpoint."
+  ],
+  "scope": "The ten migration comparisons are rebound statements on one interpretation (9796); they do not assert universal equivalence between different production versions."
+}
