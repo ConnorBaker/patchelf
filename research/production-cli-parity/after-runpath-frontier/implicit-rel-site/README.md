@@ -19,3 +19,7 @@ Sixteen real commands, four source executions and the one-byte constructive alte
 ```sh
 python3 replay.py --as "$I386_AS" --ld "$I386_LD" --host-libs "$HOST_TOOL_LIBS" --guest "$I386_PREFIX" --qemu "$QEMU_I386" --lean "$LEAN_PATCHELF" --upstream "$C_PATCHELF" --out "$OUT"
 ```
+
+On the aligned `base-alias` source, the requested text has no existing occurrence in the declared string pool. The frozen production trial `5fc065b` refuses this case and preserves the destination. It admits all four unchanged-path requests, both disjoint edits and the stored-suffix alias edit, each with guest exit 35. In the last case its output equals the one-byte independent intervention exactly.
+
+A separate fixture-specific construction realizes `base-alias` too. Place the eight-byte edited pool at file offset and VA 0x1f0, directly after the selected LOAD. Extend both LOAD bounds by eight and update the runtime and linked section pool origins. The old word at 0x1e4 remains in mapped memory. The produced SHA-256 is `8a212f324bb9a941852a38381b72cc6223a1e8205946b0349609a4c8731ee2ea`; the real guest returns 35 and the joined CLI reads `xx/bbb`. This example licenses neither arbitrary zero-filled gaps nor scrubbing the original pool. Replay on the source hash enforced by the script with `python3 relocate-fixture-pool.py SOURCE NEW_OUTPUT PATCHELF QEMU_I386 SYSROOT`. [Fixture construction](relocate-fixture-pool.py).
