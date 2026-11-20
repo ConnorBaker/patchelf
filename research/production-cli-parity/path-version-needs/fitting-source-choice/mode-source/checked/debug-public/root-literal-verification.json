@@ -1,0 +1,27 @@
+{
+  "binary": "0ee901070dc593fc4643fd123315b88bb20fd49199c515b0d7c405102bbf6c1b",
+  "qualifierArtifact": "5973344506e91aba5a628dd9dd6c8b9e1cdd6262e37c6489aea64b8469fcc6f8",
+  "request": "$ORIGIN/providers",
+  "cases": [
+    {
+      "input": "two.so",
+      "source": "2c20e0a7b66c209e4e8e533618e8d9afb3f569218c8122a23cf1c765bf4f39e8",
+      "classification": "accepted",
+      "output": "b3ee970703cce408e498e5c424c5d489e23808f11ddcfb32aeb92ce6ef494ac2",
+      "sameAsPrediction": true,
+      "debugProcessing": true
+    },
+    {
+      "input": "store.so",
+      "source": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+      "classification": "accepted",
+      "output": "f57f75d52996298070888b5dee8200652ab8e8f168b471fd5ee1484bfec6e7bd",
+      "sameAsPrediction": true,
+      "debugProcessing": true
+    }
+  ],
+  "qualifierRefusal": {
+    "source": "7547bdf7756f38370801a13edbd12109f2b29af8a4627a4d4c8896fa65e6a1be",
+    "reason": "nominal row takes early return"
+  }
+}
