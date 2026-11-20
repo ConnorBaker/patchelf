@@ -3,7 +3,9 @@ import argparse,hashlib,json,subprocess
 from pathlib import Path
 p=argparse.ArgumentParser()
 for k in ("repo","leaves","fixtures"):p.add_argument("--"+k,type=Path,required=True)
-a=p.parse_args(); commit="313be1f31aa5cbd9b889585994e48b54673d4660"
+p.add_argument("--commit",default="313be1f31aa5cbd9b889585994e48b54673d4660")
+a=p.parse_args(); commit=a.commit
+assert subprocess.check_output(["git","-C",a.repo,"rev-parse","HEAD"],text=True).strip()==commit
 lean=a.repo/"lean";lib=lean/".lake/build/lib/lean";ir=lean/".lake/build/ir"
 sha=lambda b:hashlib.sha256(b).hexdigest()
 root="Patchelf.Elf.ClassPathSlot"

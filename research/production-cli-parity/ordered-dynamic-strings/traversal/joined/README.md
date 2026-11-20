@@ -3,3 +3,5 @@ At production lower source 313be1f31aa5cbd9b889585994e48b54673d4660, seven exter
 The [literal witness](SourceWitness.lean) computes the original source qualification, applies the new split-effect theorem, and succeeds on three actual package sources with indices 1508, 2568 and 2566. [Exact runs](witnesses.log). This proves the pure stored application, fresh source/output path references, and declared symbol names on this source-qualified family. Public IO, new allocation and full upstream parity remain separate.
 
 [record.py](record.py) accepts the joint worktree, compiled external proof leaf directory, and original AArch64 fixture directory. The [parent traversal audit](../README.md) gives the sources and proof build order.
+
+The same seven proof sources on 5a9d5f6e compile with warnings as errors and the same six audited theorem statements. All three original witnesses produce the same indices and diagnostics. The independent [5a source and import record](5a.json) covers 32 source/artifact pairs and 205 production imports for the reader and stored path operation. Use `record.py --commit 5a9d5f6e8eea925ddaced6549e7dd75f4f1e4821` for this build.
