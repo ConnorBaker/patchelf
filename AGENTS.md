@@ -6,6 +6,8 @@ Build a concise executable denotation of ELF from which safe transformations of 
 
 **Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 10:30 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
 
+For Nix retention, run its actual reference scanner on the emitted file. Hold the path edit and exported function fixed while moving the start of its name across the first character of the old 32-character store hash. Distinguish a designated obsolete occurrence from an independently retained copy. [Six source controls](research/production-cli-parity/runtime-path-stop/nix-path-cleanup/README.md).
+
 On duplicate path tags, compare the second ordinary SET and the provider it actually loads. An ignored row after NULL can influence upstream's legacy sharing decision. Record that explicit command observation separately from canonical effective-path semantics. [Equal-meaning source pairs](research/production-cli-parity/runtime-path-stop/path-occurrence-alias/README.md).
 
 Check actual lookup on each side of a rename. Different declared spellings can both resolve through one GNU table. Vary equality of the complete hash, equality after masking its terminal bit, and a mismatch above that bit. Reopen the emitted file and call the function. [Native collision and separate-table controls](research/production-cli-parity/runtime-path-stop/compound-rename/separate-hash/README.md).
