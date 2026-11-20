@@ -82,5 +82,59 @@
       "cleanup": 18
     },
     "gnu_audited": 628
+  },
+  "foreign": {
+    "source": "68befb1f18e04c57b844505266ea8b462ee48a22",
+    "binary": "dd271f1daf940b34c3b6cb111fee1b4d51c20dca524b3b341b248fab165f9998",
+    "production_and_migrated_proof_seeds": [
+      "Insertion",
+      "Patchelf.CLI.Flags",
+      "Patchelf.Elf.ClassView",
+      "Patchelf.Elf.NeededReplacement",
+      "Patchelf.Elf.StoredNeeded",
+      "PoolRead",
+      "StagedView"
+    ],
+    "owned": 1913,
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "research_rebuilt": 52,
+    "research_shared": 6,
+    "gnu_rebuilt": {
+      "equivalence": [
+        "Snapshot",
+        "Equivalence",
+        "Caller",
+        "Audit"
+      ],
+      "cleanup": [
+        "StringReads",
+        "Occurrences",
+        "PathStrings",
+        "RewriteRange",
+        "VerdefNames",
+        "VerdefSlot",
+        "RangeReads",
+        "Dispatch",
+        "Obsolete",
+        "VerdefSelect",
+        "SelectionResources",
+        "UsefulCleanup",
+        "QualifyVerdefSlot",
+        "QualifyReadResources",
+        "QualifySelection",
+        "QualifiedCleanup",
+        "QualifyControls",
+        "Audit"
+      ]
+    },
+    "gnu_modules": {
+      "equivalence": 4,
+      "cleanup": 18
+    },
+    "gnu_audited": 628
   }
 }
