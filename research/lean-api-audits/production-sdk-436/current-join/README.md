@@ -24,7 +24,13 @@ The mapped requirement source now gives sourceguest35→edited88 with NEEDED and
 
 The legitimate known **definition** negatives remain: the shared and independently mapped shared-word cases return command0 but change the elected version name from `old.so` to `V2` while leaving its hash unchanged, losing actual `answer@old.so` lookup35→92. The disjoint control retains35. Both compilers emit identical respective files and diagnostics. The SysV-empty source already fails lookup before editing; it is an absence/control branch, not a successful source observation or ABI-validity claim. No historical0fc result is substituted for these fresh c7 executions.
 
-These **40 finite cases** demonstrate migration fidelity, including known semantic failures. They do not establish whole upstream parity, full ELF/ABI validity, universal runtime equivalence, source-useful operation correctness, or whole-port concision. No official/local whole suite is rerun or transferred.
+These **40 finite cases** demonstrate migration fidelity, including known semantic failures. They do not establish whole upstream parity, full ELF/ABI validity, universal runtime equivalence, source-useful operation correctness, or whole-port concision. The subsequent independent whole-suite comparison below uses both frozen executables.
+
+## Whole host and guest suites on the migrated executable
+
+The normal executable built on Lean 4.36.0-rc2 passed **78 repository cases, with zero failures and one skip**. Across the original 74 upstream host cases it passed **65, with zero failures and nine skips**. Every individual verdict agrees with the earlier c7 build on Lean 4.29.1. All 18 malformed-ELF comparisons meet upstream’s tested diagnostic expectations; twelve stderr strings match C verbatim. The independently run x86 guest scripts also pass four out of four. All seven strip-related guest runs return 46, with identical output-file hashes at the corresponding stages. Both additional same-working-directory rewrites produce byte-identical files. Thirteen supplemental runners completed, including PPC64 with two musl loaders. The six constructive cache edits, 21 compound routes, nine dormant-cache cases and native retained-note/provider comparisons give the same recorded observations. [Immutable case, fixture and executable comparison](host-guest-rc2.json.gz).
+
+This verifies the migration as a pair of changes: the newer SDK and the production source patch. The trial checkout’s underlying Lean tree matches c7; all 196 original build input hashes and the exact archived patch bytes were independently rechecked. The patch changes 16 Lean modules and the toolchain file. A successful trial adds evidence for upgrading on this operation set. The known version-definition and dormant-NOTE correctness issues of c7 remain separate from compatibility with this SDK. [Exact patched source](migration.patch.gz), [native build and costs](verification.json).
 
 ## Reproduction
 
