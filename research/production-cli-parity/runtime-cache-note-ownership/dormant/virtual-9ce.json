@@ -1,0 +1,105 @@
+{
+  "cli": "01f948a2892ec18da6be35063da6a1155cb901c50b3ddfa61b45e4b039fdf3a1",
+  "source": "dd00b65dcf3805468552300c7e43c9c4841a4365bf2baac8a010c1c255ec3dc0",
+  "cases": {
+    "body": {
+      "input": "823689bb9915c66d885fc673132214ce2e1b27b6519d93cec2883402c1123eb3",
+      "nominal": 197824,
+      "mapped": 131280,
+      "p_memsz_offset": 496,
+      "alias_before": {
+        "kind": 1729246294,
+        "namesz": 111,
+        "descsz": 4,
+        "name": "152d5e9373ffd1e06a85d8eca04dbea2f4c980d5cbd3a270274b853b99446892",
+        "descriptor": "e12e115acf4552b2568b55e93cbd39394c4ef81c82447fafc997882a02d23677"
+      },
+      "alias_after_single_word": {
+        "kind": 1729246294,
+        "namesz": 111,
+        "descsz": 4,
+        "name": "152d5e9373ffd1e06a85d8eca04dbea2f4c980d5cbd3a270274b853b99446892",
+        "descriptor": "e12e115acf4552b2568b55e93cbd39394c4ef81c82447fafc997882a02d23677"
+      },
+      "status": 0,
+      "diagnostic": "",
+      "before": {
+        "status": 0,
+        "stdout": [
+          "35",
+          "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so"
+        ],
+        "hits": []
+      },
+      "output": "2d1120416812e64b16db0dcb9334b488be4d118080bd5bea59ba6cd08dbb9119",
+      "after": {
+        "status": 0,
+        "stdout": [
+          "35",
+          "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so"
+        ],
+        "hits": [
+          "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+          "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libmark.so"
+        ]
+      },
+      "follow_on_status": 0,
+      "follow_on_segment": [
+        4,
+        4,
+        197824,
+        196816,
+        196816,
+        128,
+        128,
+        4
+      ],
+      "follow_on_note": {
+        "kind": 0,
+        "namesz": 0,
+        "descsz": 0,
+        "name": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "descriptor": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "follow_on_native": {
+        "status": 0,
+        "stdout": [
+          "88",
+          "/nix/store/j96px0z230wbfj9gfvdx9d0iaqvb3p6f-patchelf-cache-providers-B/libalias.so"
+        ],
+        "hits": []
+      }
+    },
+    "word": {
+      "input": "46d94291c3bb3354fc36085a48d93c46c6f74e909c83c3d2eef15c76953b8446",
+      "nominal": 197824,
+      "mapped": 484,
+      "p_memsz_offset": 496,
+      "alias_before": {
+        "kind": 0,
+        "namesz": 0,
+        "descsz": 212,
+        "name": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "descriptor": "8a9899b41121d8dec3e5f4ec41deb7c0be2caedc708768a4295cba1ca89273a9"
+      },
+      "alias_after_single_word": {
+        "kind": 0,
+        "namesz": 0,
+        "descsz": 212,
+        "name": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "descriptor": "bf17c3e9d49bfa82a5cfcd7911a21ebe187c6d1e79b2338bca6ed840db37a50d"
+      },
+      "status": 1,
+      "diagnostic": "patchelf: cannot activate dormant cache: missing unique owned descriptor",
+      "before": {
+        "status": 0,
+        "stdout": [
+          "35",
+          "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so"
+        ],
+        "hits": []
+      },
+      "preserved": true
+    }
+  }
+}

@@ -12,3 +12,9 @@ Run on AArch64 with the source cache from case 59, and the cached requester and 
 python3 replay.py --cli "$CLI" --seed "$CASE59_CACHE" --cached "$WORLD/cached" \
   --app "$WORLD/app" --loader "$LOADER" --libc-dir "$LIBC_DIR" --fixed
 ```
+
+### Virtual aliases on 9ce3c97
+
+The nine controls were repeated on 9ce3c97. Two further non-Nix NOTE records separate the file offset in the program header from what its virtual address causes the loader to read. The first overlaps four bytes at the end of the cache body. Activating the cache preserves that NOTE's 111-byte vendor name, type and four-byte descriptor. The second maps its descriptor over the memory-size field the writer proposes to change. In this world changing the single field changes an elected descriptor, and the builder refuses with the destination intact. [Nine-case replay](9ce3c97.json), [source geometry and checks](virtual.py), [both virtual aliases](virtual-9ce.json).
+
+An actual subsequent RUNPATH edit on the first output exposes a separate removal failure. Native code correctly reports provider B and returns 88. Re-electing the surviving PT_NOTE from the output's own program table and mapping its virtual address through its own PT_LOAD reveals a zero header. Before that edit the same observer returned type 0x67123456, 111 name bytes and a four-byte descriptor. Successful activation and correct provider selection therefore leave an independent retained-note obligation on removal. [Target program row, independent NOTE interpretation, and native observation](virtual-9ce.json).
