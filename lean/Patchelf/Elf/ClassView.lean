@@ -123,6 +123,16 @@ def identify (hdr : ByteArray) : Except String Format := do
   unless (cls == 1 || cls == 2) && (order == 1 || order == 2) do throw "unsupported ELF encoding"
   return Format.mk (cls == 2) (order == 2)
 
+/-- SHN_UNDEF or an empty name table permits unnamed sections. Each nonzero
+    sh_name of an actual section designates a byte in the elected table. -/
+def checkNameOffsets (sections : Array α) (names : Nat) (size name : α → Nat) :
+    Except String Unit := do
+  let extent := if names == 0 then 0 else ((sections[names]?).map size).getD 0
+  for h : i in [1:sections.size] do
+    let off := name sections[i]
+    if off != 0 && off >= extent then
+      throw (if extent == 0 then "string table size is zero" else "section name offset out of bounds")
+
 /-- Program and section headers are different wire records in ELF32 and ELF64.
     Sizes and field origins below follow gABI tables 2.1, 3.1 and 7.1. All
     scalar reads are inside a complete header or table checked before use. -/
@@ -150,19 +160,14 @@ def viewTables (hdr : ByteArray) (fileSize : Nat)
     let flags := f.program.locate .flags base
     segments := segments.push ⟨p .kind, ⟨p .offset,p .fileSize⟩,
       p .flags, flags.pos + f.digit flags.len 0⟩
-  -- SHN_UNDEF and an empty name table allow unnamed sections. Every
-  -- nonzero sh_name of an actual section must select a byte in the table.
-  let nameSize := if names == 0 then 0 else sectionRow f (so+names*ss) .fileSize
   let mut sections := #[]
   for i in [:sn] do
     let s := sectionRow f (so+i*ss)
     let file := Span.mk (s .offset) (s .fileSize)
     let kind := s .kind
     unless kind == 8 || file.within fileSize do throw "section outside file"
-    let name := s .name
-    if i != 0 && name != 0 && name >= nameSize then
-      throw (if nameSize == 0 then "string table size is zero" else "section name offset out of bounds")
-    sections := sections.push ⟨name,kind,file,s .address,s .link⟩
+    sections := sections.push ⟨s .name,kind,file,s .address,s .link⟩
+  checkNameOffsets sections names (·.file.len) (·.name)
   return ⟨f,obj,names,⟨0,header⟩,⟨po,pn*ps⟩,⟨so,sn*ss⟩,sections,segments⟩
 
 /-- Interpret a complete file with the same header and table consumer used by traced readers.

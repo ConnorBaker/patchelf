@@ -359,6 +359,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
       if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
     return ← publishFlagFile a opts path input out
   let pe ← IO.ofExcept <| (parse input).mapError fun e => s!"parse failed: {repr e}"
+  IO.ofExcept (commandSectionNames pe.elf)
   if pe.elf.header.objType != 2 && pe.elf.header.objType != 3 then
     throw <| IO.userError "wrong ELF type"
   let retained := if a.has "--no-clobber-old-sections" then some [] else none
