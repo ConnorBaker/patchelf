@@ -155,6 +155,8 @@ Continue immediately after each bounded checkpoint; do not request another Conti
 
 ## Verification protocol and evidence incidents
 
+F5/F9, 2026-11-20 08:15 UTC. During evidence import a missing README match passed to dirname yielded the repository root. Commit 198ba516 imported an unintended tree and overwrote two unstaged documentation edits. Revert cb90a9b7 exactly restores the preceding commit. Import 6d926b5e adds only the 51 intended files. The prior saved zero-context patch of both local edits was reapplied to the identical document bases and its regenerated SHA-256 matched `53c88146f52362e5194c30f84190da7a68226afba4655847a6f69dab679e9532`. Before staging an evidence import, require one exact nonempty path within the intended subtree and inspect every staged status against the expected file list.
+
 Current F5/F7 recurrences remain open: a changed candidate was replayed again from its frozen hash snapshot; an inline log made a required-empty pool-verification directory correctly refuse, then a separate-log apt rerun passed; 28 identical untracked staging files blocked integration until root compared every blob and preserved originals before cherry-picking. Failed attempts remain evidence and support no acceptance claim. Strong baseline results were unaffected.
 
 
