@@ -11,7 +11,7 @@ Phase measurements on the two installed-source swaps separated source structure 
 
 These wall times include launching Lean, file IO and public interpretation. They are individual measurements. All three callers produced identical per-file hashes. The large-input sparse public CLI still peaked at 572,820 KiB in this run, compared with 502,440 KiB for the paired earlier readback-only caller. The structural reader still allocates a file-size metadata buffer, and the whole-pool support restriction still refuses a previously admitted case. The scope, candidate election, source predicate, error behavior and retained-name theorem carry over from the pointwise useful caller. Eight original cases, enlarged-pool refusal and malformed auxiliary overlap were replayed. [Original measurements](../useful-stored-needed/profile.json), [paired sparse public measurements](public-profile.json), [complete control replay](controls.json.gz).
 
-Only `NeededWords` changes among the ten public CLI modules. The sparse proof brings the source closure to 2,428 physical / 2,151 nonblank lines, up 62 / 55. No production code is retired. [Cold build and audits](build.json).
+Only `NeededWords` changes among the ten public CLI modules. Reusing Lean core’s indexed array equations brings the sparse closure to 2,408 physical / 2,132 nonblank lines, up 42 / 36 from the pointwise writer and down 20 / 19 from the first sparse proof. The complete emitter module produces identical C. These counts concern the research CLI. [Cold build and audits](build.json), [law, alternatives and controls](array-laws/README.md).
 
 ### Replay
 

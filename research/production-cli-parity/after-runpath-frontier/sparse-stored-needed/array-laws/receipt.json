@@ -1,0 +1,215 @@
+{
+  "lean": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "production": "3b5f6f9a8e90e8e9bf6d3dba2d345f8d0210ab2f",
+  "baseline_sparse": "074c01618fd1c77f82184c4831ea57e1b456fb04",
+  "baseline_auxiliary": "0cb3f12adc47b2188808e6a8ffcb74cdd76857b5",
+  "kernel_options": {
+    "warningAsError": true,
+    "maxHeartbeats": 200000,
+    "maxRecDepth": "default"
+  },
+  "names_only": {
+    "before": {
+      "modules": 10,
+      "physical": 2428,
+      "nonblank": 2151,
+      "audited_research_declarations": 251,
+      "changed_module": {
+        "source_sha256": "1deec205fb81c846670f024d9d871a0ebb698ecdcdd6699ddb7fbc92e3b68a20",
+        "artifact_sha256": "c63d9cb9ed8b4185d39bd064ca4bcfd5a040854fa4bdda20f4add069bd3afc66",
+        "physical": 127,
+        "nonblank": 109,
+        "owned": 44,
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    "after": {
+      "modules": 10,
+      "physical": 2408,
+      "nonblank": 2132,
+      "audited_research_declarations": 249,
+      "changed_module": {
+        "source_sha256": "37d19f47132d18f38771ba09ac7c7bf8f4cf014f1e2ee50887d5815a8f87544f",
+        "artifact_sha256": "d9af7fa42e440dfdf4ad605787e3002549bc0b1a354686fa9fd5ea204fcc8b61",
+        "physical": 107,
+        "nonblank": 90,
+        "owned": 42,
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    }
+  },
+  "retained_version_requirements": {
+    "before": {
+      "modules": 11,
+      "physical": 2484,
+      "nonblank": 2198,
+      "audited_research_declarations": 269,
+      "changed_module": {
+        "source_sha256": "1deec205fb81c846670f024d9d871a0ebb698ecdcdd6699ddb7fbc92e3b68a20",
+        "artifact_sha256": "c63d9cb9ed8b4185d39bd064ca4bcfd5a040854fa4bdda20f4add069bd3afc66",
+        "physical": 127,
+        "nonblank": 109,
+        "owned": 44,
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    },
+    "after": {
+      "modules": 11,
+      "physical": 2464,
+      "nonblank": 2179,
+      "audited_research_declarations": 267,
+      "changed_module": {
+        "source_sha256": "37d19f47132d18f38771ba09ac7c7bf8f4cf014f1e2ee50887d5815a8f87544f",
+        "artifact_sha256": "d9af7fa42e440dfdf4ad605787e3002549bc0b1a354686fa9fd5ea204fcc8b61",
+        "physical": 107,
+        "nonblank": 90,
+        "owned": 42,
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ]
+      }
+    }
+  },
+  "identical_generated_c": {
+    "module": "NeededWords",
+    "bytes": 21390,
+    "sha256": "6762d199970f37cafee48e84e092dc7e72eaf3d113593659a775d34a8b6b01b6"
+  },
+  "module_elaboration_and_c_generation": [
+    {
+      "proof": "baseline",
+      "user_cpu_s": 4.47,
+      "wall_s": 11.5,
+      "peak_kib": 511656
+    },
+    {
+      "proof": "SelectedGrind",
+      "user_cpu_s": 1.41,
+      "wall_s": 4.47,
+      "peak_kib": 527116
+    },
+    {
+      "proof": "SelectedOmega",
+      "user_cpu_s": 1.73,
+      "wall_s": 5.36,
+      "peak_kib": 532416
+    },
+    {
+      "proof": "SelectedOmega",
+      "user_cpu_s": 2.07,
+      "wall_s": 5.32,
+      "peak_kib": 537188
+    },
+    {
+      "proof": "SelectedGrind",
+      "user_cpu_s": 1.47,
+      "wall_s": 2.43,
+      "peak_kib": 536172
+    },
+    {
+      "proof": "baseline",
+      "user_cpu_s": 3.94,
+      "wall_s": 4.9,
+      "peak_kib": 539416
+    }
+  ],
+  "grid_cases": 39200,
+  "names_control_cases": [
+    "swap",
+    "chain",
+    "repeat-key",
+    "duplicate-occurrence",
+    "unknown",
+    "split-suffix",
+    "split-different",
+    "zero-count"
+  ],
+  "names_extra_control_keys": [
+    "oversized_linked_pool",
+    "baseline_receipt_sha256",
+    "native_provider_sha256"
+  ],
+  "aux_control_cases": [
+    "swap",
+    "chain",
+    "repeat-key",
+    "duplicate-occurrence",
+    "unknown",
+    "split-suffix",
+    "split-different",
+    "zero-count",
+    "count-zero",
+    "aux-header-overlap",
+    "overlap-no-change",
+    "terminating-overlap",
+    "distinct-auxiliary-names",
+    "production-output-reentry",
+    "installed-apt",
+    "installed-python3.12"
+  ],
+  "aux_controls_sha256": "3cb27f9e2fbfcf9a8a0b21ba06bc45bc2750836f3ebaa8d1020c6afa5295bc81",
+  "prefix_controls": {
+    "cases": 8,
+    "sha256": "5c694fa506fb88d4d31c0a691531033b9b45fee974ba43851f8686163cbc8ef9",
+    "byte_identical_to_frozen": true
+  },
+  "installed_swaps": [
+    {
+      "source_name": "apt",
+      "sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "size": 67752,
+      "swap": [
+        "libapt-private.so.0.0",
+        "libapt-pkg.so.6.0",
+        "libapt-pkg.so.6.0",
+        "libapt-private.so.0.0"
+      ],
+      "identical_output_sha256": "c639abaa76299ff12bd5b7b86e914921ab0d6655a82b83bf1c36c1382ed7840a"
+    },
+    {
+      "source_name": "python3.12",
+      "sha256": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960",
+      "size": 7845048,
+      "swap": [
+        "libm.so.6",
+        "libz.so.1",
+        "libz.so.1",
+        "libm.so.6"
+      ],
+      "identical_output_sha256": "33a50f5e1aea9bd40cc1c0578470372c746e791c24411544e3f4da5a5eb6350c"
+    }
+  ],
+  "isolated_sdk_trials": {
+    "4.29.1": {
+      "success": true,
+      "input_sha256": "8410224fdac8e6958560aa1d88c86ce5523ca0fc0908a670f40bb641bdbeec72"
+    },
+    "4.36.0-rc2": {
+      "success": true,
+      "input_sha256": "8410224fdac8e6958560aa1d88c86ce5523ca0fc0908a670f40bb641bdbeec72"
+    }
+  },
+  "rc_closure": {
+    "success": false,
+    "first_error": "Patchelf/Elf/Basic.lean:85:8: error: `dif_pos` has been deprecated: Use `dite_eq_left` instead"
+  },
+  "matched_batteries_commit": "756e3321fd3b02a85ffda19fef789916223e578c",
+  "batteries_alternative_compiled": true,
+  "matched_batteries_added_source_lines": 143,
+  "names_only_auxiliary_alias_matches_frozen_result": true,
+  "all_sixteen_auxiliary_control_records_byte_identical": true
+}

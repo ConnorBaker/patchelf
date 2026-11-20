@@ -22,39 +22,19 @@ private theorem ref_at {i : Nat} (h : i < src.size) :
 private def oneCopy (dest : ByteArray) (pos : Nat) (b : ByteArray) : ByteArray :=
   b.copySlice 0 dest pos (min b.size (dest.size-pos))
 
-private theorem parts (dest b : ByteArray) (pos : Nat) :
-    oneCopy dest pos b = dest.extract 0 pos ++ b.extract 0 (min b.size (dest.size-pos)) ++
-      dest.extract (pos+min b.size (dest.size-pos)) dest.size := by
-  simp only [oneCopy,ByteArray.copySlice_eq_append,Nat.zero_add,Nat.sub_zero,ByteArray.size_data]
-  rw [Nat.min_eq_left (Nat.min_le_left _ _)]
-
 @[simp] private theorem one_size : (oneCopy dest pos b).size = dest.size := by
-  rw [parts]
-  simp only [ByteArray.size_append,ByteArray.size_extract,Nat.sub_zero]
+  simp only [oneCopy, ByteArray.copySlice_eq_append, ByteArray.size_data, Nat.zero_add,
+    ByteArray.size_append, ByteArray.size_extract, Nat.sub_zero]
   omega
 
 private theorem one_at (h : i < dest.size) :
     (oneCopy dest pos b)[i]'(by simpa using h) =
       (if pos ≤ i then b[i-pos]? else none).getD dest[i] := by
-  simp only [parts]
-  have left : (dest.extract 0 pos).size = min pos dest.size := by simp
-  have mid : (b.extract 0 (min b.size (dest.size-pos))).size = min b.size (dest.size-pos) := by
-    simp only [ByteArray.size_extract,Nat.min_eq_left (Nat.min_le_left _ _),Nat.sub_zero]
-  have pre := ByteArray.size_append (a:=dest.extract 0 pos) (b:=b.extract 0 (min b.size (dest.size-pos)))
-  by_cases lo : i < pos
-  · rw [ByteArray.getElem_append_left (by omega),ByteArray.getElem_append_left (by omega),
-      ByteArray.getElem_extract,if_neg (by omega)]
-    simp
-  · have start : min pos dest.size = pos := by omega
-    rw [if_pos (by omega)]
-    by_cases inside : i-pos < b.size
-    · rw [ByteArray.getElem_append_left (by omega),ByteArray.getElem_append_right (by omega),
-        ByteArray.getElem_extract,getElem?_pos b _ inside]
-      simp [left,start]
-    · rw [ByteArray.getElem_append_right (by omega),ByteArray.getElem_extract,getElem?_neg b _ inside]
-      simp only [Option.getD_none]
-      congr 1
-      omega
+  simp only [oneCopy, ByteArray.copySlice_eq_append, ByteArray.getElem_eq_getElem_data,
+    ByteArray.data_append, ByteArray.data_extract, Array.getElem_append, Array.getElem_extract,
+    Array.size_append, Array.size_extract, ByteArray.size_data, Nat.zero_add, Nat.sub_zero,
+    getElem?_def]
+  grind
 
 /-- Reverse-order copies implement the first assignment at each byte. -/
 def emit (src : ByteArray) (ws : Words) : ByteArray :=
