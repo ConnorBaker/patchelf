@@ -8,11 +8,13 @@ import subprocess
 p = argparse.ArgumentParser(description=__doc__)
 for param in ("repo","product","lean","work"):
     p.add_argument("--"+param,type=Path,required=True)
+p.add_argument("--revision",default="94d144362dd163668e358f4791457dc56f87eb81")
 args = p.parse_args()
-repo,prod,lean,work = (x.resolve() for x in vars(args).values())
+repo,prod,lean,work = (getattr(args,key).resolve() for key in ("repo","product","lean","work"))
 this = Path(__file__).resolve().parent
 base = "2394406b67bda2553ca4ba28c6ac8e6e78e08282"
-commit = "94d144362dd163668e358f4791457dc56f87eb81"
+commit = args.revision
+assert commit in {"94d144362dd163668e358f4791457dc56f87eb81","62f0da282372962b18095adc438382505736a81f"}
 old = "research/production-cli-parity/after-runpath-frontier/production-needed-public/"
 def git(path,*args):
     return subprocess.check_output(["git","-C",path,*args])

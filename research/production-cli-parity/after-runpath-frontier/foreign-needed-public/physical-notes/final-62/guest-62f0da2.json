@@ -1,0 +1,183 @@
+{
+  "inputs": {
+    "exe": "e5a778b8cbc1ca3fd96b975bb760114a2ac3632c83e0d38135f5b66c96964972",
+    "fixture": "306b413d09dbdc99e2b86e1d6b0f0b0e5492a3a762a2b90739cc1b77c66eef74",
+    "provider": "20063b172b0f2aec3c02a49e5d9e8b0e65ad28524f74b33ce0d423dc0b64b452",
+    "loader": "b21a4f86ffd1692706e1a552952b2c9d5fa5c81ae32b6584f3b9f884403e8b61",
+    "qemu": "efb8e968425d72b7114aa85af08a336a3a2bace550f5f30329858ce6ff22ff33",
+    "oracle": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261"
+  },
+  "operations": {
+    "before": {
+      "code": 127,
+      "out": "",
+      "err": "Error loading shared library libtest.so: No such file or directory (needed by $WORK/entry42)\n"
+    },
+    "path-only": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "path-only-launch": {
+      "code": 127,
+      "out": "",
+      "err": "Error loading shared library libtest.so: No such file or directory (needed by $WORK/path-only)\n"
+    },
+    "provider-only": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "provider-only-launch": {
+      "code": 127,
+      "out": "",
+      "err": "Error loading shared library test.so: No such file or directory (needed by $WORK/provider-only)\n"
+    },
+    "original-entry-candidate-edit": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "original-entry-candidate-path": {
+      "code": 0,
+      "out": "\udcffnix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib:tail\n",
+      "err": ""
+    },
+    "original-entry-candidate-needed": {
+      "code": 0,
+      "out": "test.so\n",
+      "err": ""
+    },
+    "original-entry-candidate-lookup": {
+      "code": 0,
+      "out": "\t/nix/store/l264bxpmcw13ghgzxgrnjb2rwx5r07xs-musl-powerpc64-unknown-linux-musl-1.2.2/lib/ld-musl-powerpc64.so.1 (0x100000000)\n\ttest.so => tail/test.so (0x100000832000)\n",
+      "err": ""
+    },
+    "original-entry-upstream-edit": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "original-entry-upstream-path": {
+      "code": 0,
+      "out": "\udcffnix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib:tail\n",
+      "err": ""
+    },
+    "original-entry-upstream-needed": {
+      "code": 0,
+      "out": "test.so\n",
+      "err": ""
+    },
+    "original-entry-upstream-lookup": {
+      "code": 0,
+      "out": "\t/nix/store/l264bxpmcw13ghgzxgrnjb2rwx5r07xs-musl-powerpc64-unknown-linux-musl-1.2.2/lib/ld-musl-powerpc64.so.1 (0x100000000)\n\ttest.so => tail/test.so (0x100000833000)\n",
+      "err": ""
+    },
+    "exit42-candidate-edit": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "exit42-candidate-path": {
+      "code": 0,
+      "out": "\udcffnix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib:tail\n",
+      "err": ""
+    },
+    "exit42-candidate-needed": {
+      "code": 0,
+      "out": "test.so\n",
+      "err": ""
+    },
+    "exit42-candidate-lookup": {
+      "code": 0,
+      "out": "\t/nix/store/l264bxpmcw13ghgzxgrnjb2rwx5r07xs-musl-powerpc64-unknown-linux-musl-1.2.2/lib/ld-musl-powerpc64.so.1 (0x100000000)\n\ttest.so => tail/test.so (0x100000832000)\n",
+      "err": ""
+    },
+    "exit42-candidate-launch": {
+      "code": 42,
+      "out": "",
+      "err": ""
+    },
+    "exit42-upstream-edit": {
+      "code": 0,
+      "out": "",
+      "err": ""
+    },
+    "exit42-upstream-path": {
+      "code": 0,
+      "out": "\udcffnix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib64:/nix/store/sbi4hl6a8hjlfzsrj3yjjcrg6p4rv0wd-hello-powerpc64-unknown-linux-musl-2.10/lib:tail\n",
+      "err": ""
+    },
+    "exit42-upstream-needed": {
+      "code": 0,
+      "out": "test.so\n",
+      "err": ""
+    },
+    "exit42-upstream-lookup": {
+      "code": 0,
+      "out": "\t/nix/store/l264bxpmcw13ghgzxgrnjb2rwx5r07xs-musl-powerpc64-unknown-linux-musl-1.2.2/lib/ld-musl-powerpc64.so.1 (0x100000000)\n\ttest.so => tail/test.so (0x100000833000)\n",
+      "err": ""
+    },
+    "exit42-upstream-launch": {
+      "code": 42,
+      "out": "",
+      "err": ""
+    },
+    "unavailable-absent": {
+      "code": 1,
+      "out": "",
+      "err": "patchelf: no common stored index for runtime and section names\n"
+    },
+    "unavailable-existing": {
+      "code": 1,
+      "out": "",
+      "err": "patchelf: no common stored index for runtime and section names\n"
+    },
+    "literal-at-absent": {
+      "code": 1,
+      "out": "",
+      "err": "patchelf: no common stored index for runtime and section names\n"
+    },
+    "literal-at-existing": {
+      "code": 1,
+      "out": "",
+      "err": "patchelf: no common stored index for runtime and section names\n"
+    },
+    "missing-rpath-response-absent": {
+      "code": 1,
+      "out": "",
+      "err": "patchelf: getting info about 'absent-response': No such file or directory\n"
+    },
+    "missing-rpath-response-existing": {
+      "code": 1,
+      "out": "",
+      "err": "patchelf: getting info about 'absent-response': No such file or directory\n"
+    },
+    "missing-replacement-operand-absent": {
+      "code": 1,
+      "out": "",
+      "err": "patchelf: missing argument(s)\n"
+    },
+    "missing-replacement-operand-existing": {
+      "code": 1,
+      "out": "",
+      "err": "patchelf: missing argument(s)\n"
+    },
+    "malformed-ELF-absent": {
+      "code": 1,
+      "out": "",
+      "err": "patchelf: invalid ELF header table bounds\n"
+    },
+    "malformed-ELF-existing": {
+      "code": 1,
+      "out": "",
+      "err": "patchelf: invalid ELF header table bounds\n"
+    }
+  },
+  "outputs": {
+    "original-entry-candidate": "c30b26ebeb90f3c6292688d9f7df808153066ccb2d334a10a76d3b56de9ac713",
+    "original-entry-upstream": "321dd554f3a798e65aee6f4a34637af824adf0981dbf231695a077d9414011eb",
+    "exit42-candidate": "d3cf1fdcd697d5d36e3c979af1e5a2b7f4c27bf9c983f2dcb99760b97bb1a449",
+    "exit42-upstream": "3eae51779c35949283c9f00d4a3d594d8b6452a546d3a1a15e55c6681265ab83"
+  }
+}
