@@ -1,0 +1,15 @@
+seed=20261119 iters=25 linkers='default bfd gold' work=/tmp/patchelf-property.m6ZRZn
+FAIL case 31: patchelf failed: --set-rpath /lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr:/tmp/patchelf-property.m6ZRZn/c31
+  comp=cc ld=gold pie=-pie -fPIE layout='-Wl,--build-id=sha1 -Wl,--hash-style=gnu'
+  op sequence:
+    --replace-needed libdep.so.0 renamed.so.0
+      -> processing /tmp/patchelf-property.m6ZRZn/c31/app
+    --set-interpreter /lib/ld-linux-aarch64.so.1
+      -> processing /tmp/patchelf-property.m6ZRZn/c31/app
+    --shrink-rpath
+      -> processing /tmp/patchelf-property.m6ZRZn/c31/app
+    --set-rpath /lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr:/tmp/patchelf-property.m6ZRZn/c31
+      -> processing /tmp/patchelf-property.m6ZRZn/c31/app
+    patchelf: short spelling requires bounded supported non-version consumers
+  artifacts: property-fail-20261119-31
+done: 24 passed, 1 failed, 6 skipped, 31 attempts (seed=20261119)
