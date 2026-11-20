@@ -1,0 +1,80 @@
+{
+  "dormant-note": {
+    "input": "e268ec1533c475e217eef3a7a4182913b92ad317e92e5816873ab4da81ccb363",
+    "outcomes": {
+      "elected-patchelf": {
+        "outSHA": "8820c1c24d5856a318af28670b49a13d56ef443c5c7a973bfab5c73db2c08d70",
+        "guestStdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "commandStderr": ""
+      },
+      "candidate3": {
+        "outSHA": "246191e711105a26afd5045dbf62a7008778fc0223151460fd88f933118b5e4b",
+        "guestStdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "commandStderr": ""
+      },
+      "candidate-final": {
+        "outSHA": "8820c1c24d5856a318af28670b49a13d56ef443c5c7a973bfab5c73db2c08d70",
+        "guestStdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "commandStderr": ""
+      }
+    }
+  },
+  "padding-ref": {
+    "input": "855511afab630a65e345aa3be5c60eb692942e9f0779f200af7a8c2d25bb39cd",
+    "outcomes": {
+      "elected-patchelf": {
+        "outSHA": "76332e2f2befd3a16ef82e19ba5971d822349c217625c1c28ea1c5c25d61d0e2",
+        "guestStdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "commandStderr": ""
+      },
+      "candidate3": {
+        "outSHA": "8047d260309281efb584beb18d577044c00bdcb6057e66e2e2a1aa61b1a57efb",
+        "guestStdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "commandStderr": ""
+      },
+      "candidate-final": {
+        "outSHA": "76332e2f2befd3a16ef82e19ba5971d822349c217625c1c28ea1c5c25d61d0e2",
+        "guestStdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "commandStderr": ""
+      }
+    }
+  },
+  "unnamed-src": {
+    "input": "fe765d1230ea737c175bd773c45e0475d59e8dfb629ceaf42a81c26967439948",
+    "outcomes": {
+      "elected-patchelf": {
+        "outSHA": "fa255f8d3392f0da8e5b61a49d0afc11ff979812f2b079c9d841d161d7b54065",
+        "guestStdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "commandStderr": "warning: symbol table entry refers to an unnamed section (index 15); section reference preserved\n"
+      },
+      "candidate3": {
+        "outSHA": "2546a5fd47d15d6683eb59c1172d4403266859fde9558f3c7abe26f3e874d242",
+        "guestStdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "commandStderr": ""
+      },
+      "candidate-final": {
+        "outSHA": "2546a5fd47d15d6683eb59c1172d4403266859fde9558f3c7abe26f3e874d242",
+        "guestStdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "commandStderr": "warning: symbol table entry refers to an unnamed section (index 15); section reference preserved\n"
+      }
+    }
+  },
+  "sources": {
+    "initial": "a4b61dfce7ee139edeb4f5f7ccd80b6d701224b0",
+    "isolated_preceding": "05042f3fc2f572545c048ac79e1d8feb75ec7a78",
+    "combined_preceding": "c7e8e2344a0999bea525afee678aff1b0bfcfadd",
+    "isolated_corrected": "33b813ba104c3fe741405f63d16cd0ca49365e7c",
+    "corrected_executable": "f73dab33bcf2d3c629bd568369b04260b11d2a11cc00e14cf0c3daf47f37bb3f"
+  },
+  "fixed_literal": {
+    "source": "b04ae4a560f0119eabe9641f6f6345dd51aef306fcb7c5cf31c79ed215fbb3e4",
+    "target": "bc536547c40c27d68b9165087c34c7760fae1855511d9c8f00337c3748f6f318",
+    "before": "unmapped",
+    "after": "mapped first byte 127"
+  },
+  "delta": [
+    "10\t1\tlean/Patchelf/CLI/Flags.lean",
+    "1\t1\tlean/Patchelf/Elf/ProgramTablePlacement.lean",
+    "75\t0\tlean/Patchelf/Elf/StackPlacement.lean"
+  ]
+}
