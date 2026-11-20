@@ -367,10 +367,10 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
         let some emitted ← IO.ofExcept (ClassView.pathNameSource out) | throw <| IO.userError "missing published path roles"
         IO.ofExcept (PathOccurrences.checkCounted input source emitted path opts.forceRpath)
         let wanted := a.byteStrings "--clear-symbol-version"
-        let clear ← if wanted.isEmpty then pure [] else do
+        let words ← if wanted.isEmpty then pure [] else do
           let original ← IO.ofExcept (ClassView.symbolVersionSource input)
           pure (original.words wanted)
-        IO.ofExcept (ClassView.PathVersionNeeds.checkAfter input source out emitted a.replacements clear)
+        IO.ofExcept (ClassView.PathVersionNeeds.checkAfter input source out emitted a.replacements ⟨wanted,words⟩)
         if out != input then
           IO.ofExcept do
             let before ← ClassView.MappedPathSet.initialObjectsAt input source
@@ -521,7 +521,7 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
     out ← IO.ofExcept (v.placeStack out (!a.has "--clear-execstack") ((a.value "--page-size").bind String.toNat?))
   if a.has "--print-needed" then
     printNeededLines v out
-  out ← IO.ofExcept (ClassView.clearSymbolVersionsBytes out (a.byteStrings "--clear-symbol-version"))
+  out ← IO.ofExcept (ClassView.PathVersionPlacement.clearVersions out (a.byteStrings "--clear-symbol-version"))
   if a.has "--no-default-lib" then out ← IO.ofExcept (ClassView.setNoDefaultLib out)
   let _ ← IO.ofExcept (ClassView.view out)
   return out

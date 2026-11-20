@@ -128,20 +128,25 @@ def localIndices (src : ByteArray) (v : View) (r : PathNameRole) : Except String
 def roots (r : PathNameRole) :=
   r.rows.filter fun row => row.1 == 6 || row.1 == 0x6ffffff0
 
-/-- A named clear affects just those loaded halfword bytes whose original
-    file origins are selected. Zero-fill and other origins retain their value. -/
-def versionBytes (src : ByteArray) (v : View) (r : PathNameRole) (addr : Nat) (clear : Words) :
+structure Clear where
+  names : List ByteArray := []
+  words : Words := []
+
+/-- An unrequested name retains its original binding. For a requested name,
+    an effective change at an original named-table byte requires a complete
+    global-version halfword; a disjoint loaded table retains its value. -/
+def versionBytes (src : ByteArray) (v : View) (r : PathNameRole) (addr : Nat) (name : Option ByteArray) (clear : Clear) :
     Except String ByteArray := do
   let bytes ← v.runtimeBytes (some r.layers) src addr 2
-  if clear.isEmpty then return bytes
+  if clear.words.isEmpty || !name.any clear.names.contains then return bytes
   let mut result := bytes
   for i in [:2] do
     if let some off ← initialOffset r.layers src.size (addr+i) then
-      if let some byte := assigned clear off then result := result.set! i byte
-  return result
+      if let some byte := assigned clear.words off then result := result.set! i byte
+  return if result == bytes then bytes else encode v.format 2 1
 
 def roleImports (src : ByteArray) (v : View) (r : PathNameRole) (requirements : List Demand)
-    (clear : Words := []) : Except String Imports := do
+    (clear : Clear := {}) : Except String Imports := do
   if r.uses.isEmpty then return #[]
   let select := fun n => dynamicValue (roots r) n "ambiguous import coordinate" "missing import coordinate"
   let syms ← select 6
@@ -153,15 +158,15 @@ def roleImports (src : ByteArray) (v : View) (r : PathNameRole) (requirements : 
   collect r.uses (fun u => do
     let i := u.val.2.2
     imported f names slots i (← read (syms+i*f.symbol.size) f.symbol.size)
-      (fun _ => versionBytes src v r (vers+i*2) clear))
+      (fun _ => versionBytes src v r (vers+i*2) (names[i]?.join) clear))
     (fun _ => localIndices src v r)
 
-def importsAt (src : ByteArray) (s : PathNameSource) (demands : Meaning) (clear : Words := []) : Except String (List (Nat × List Imports)) := do
+def importsAt (src : ByteArray) (s : PathNameSource) (demands : Meaning) (clear : Clear := {}) : Except String (List (Nat × List Imports)) := do
   (s.worlds.zip demands.2).mapM fun ((page,roles),(_,reqs)) => do
     return (page,← (roles.zip reqs).mapM fun (r,req) => roleImports src s.view r req clear)
 
 def compareReadings (src : ByteArray) (s : PathNameSource) (expected : Meaning)
-    (out : ByteArray) (target : PathNameSource) (observed : Meaning) (message : String) (clear : Words := []) :
+    (out : ByteArray) (target : PathNameSource) (observed : Meaning) (message : String) (clear : Clear := {}) :
     Except String Unit := do
   need (expected == observed) message
   need ((← importsAt src s expected clear) == (← importsAt out target observed))
@@ -180,8 +185,8 @@ def providers (pairs : List Names) (source : Meaning) : Meaning :=
   (source.1.map entries, source.2.map fun (page,roles) => (page, roles.map entries))
 
 def checkAfter (src : ByteArray) (s : PathNameSource) (out : ByteArray) (target : PathNameSource)
-    (pairs : List Names) (clear : Words := []) : Except String Unit := do
-  if clear.isEmpty && pairs.all (fun (old,new) => old == new) then return ← check src s out target
+    (pairs : List Names) (clear : Clear := {}) : Except String Unit := do
+  if clear.words.isEmpty && pairs.all (fun (old,new) => old == new) then return ← check src s out target
   let original ← atSource src s
   let expected := providers pairs original
   let observed ← if src == out then pure original else atSource out target

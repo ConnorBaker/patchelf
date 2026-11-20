@@ -2,7 +2,7 @@ module
 
 public import Patchelf.CLI
 public import Patchelf.Elf.NeededReplacement
-public import Patchelf.Elf.ClassSymbolVersions
+public import Patchelf.Elf.PathVersionPlacement
 import Std.Data.HashSet.Basic
 
 public section
@@ -77,7 +77,7 @@ def removeNeededMany (input : ByteArray) (e : ElfFile) (libs : List String) : Ex
 def clearVersionsManyBytes (input : ByteArray) (_e : ElfFile) (names : List ByteArray) :
     Except CliError RunResult :=
   if names.isEmpty then .ok .silent else
-    (RunResult.bytes <$> ClassView.clearSymbolVersionsBytes input names).mapError .opPreconditionFailed
+    (RunResult.bytes <$> ClassView.PathVersionPlacement.clearVersions input names).mapError .opPreconditionFailed
 
 def clearVersionsMany (input : ByteArray) (e : ElfFile) (names : List String) : Except CliError RunResult :=
   clearVersionsManyBytes input e (names.map String.toUTF8)
