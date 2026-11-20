@@ -4,7 +4,7 @@ from hashlib import sha256
 from pathlib import Path
 import json,subprocess,sys
 root=Path(sys.argv[1]).resolve();buildlog=Path(sys.argv[2])
-pin='091820adeda7f4e1a5459ed698f1f4784e39a041'
+pin=sys.argv[3] if len(sys.argv)>3 else '091820adeda7f4e1a5459ed698f1f4784e39a041'
 git=lambda *opts:subprocess.check_output(['git','-C',root,*opts])
 sha=lambda p:sha256(p.read_bytes()).hexdigest()
 names=git('ls-tree','-r','--name-only',pin,'--','../lean').decode().splitlines()
