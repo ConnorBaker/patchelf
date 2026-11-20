@@ -1,0 +1,43 @@
+{
+  "source": "e77f5b8629d539279fd87f29c2faf537e812ca31",
+  "native": "0504004d1c78ab556135465eed3b9347d1a53a1cf2787e9210c8de76e62992a6",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "referenceSHA256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "receiptSha256": "df6d3f9891a377c7108f81d40b72a9d15af6bd799f69170fcecd5aa6c5ed6f87",
+  "buildReceiptSha256": "821e0abf9381500009320b5619ef56521f741790c7b39b63e7c0f4b6c2b5b259",
+  "resultsSha256": "4acf7cd65bc5b400c15c5a2558ca11489df2c2b899f00d43c4e6ec4fb0ba9f3d",
+  "fresh": 19,
+  "inherited": 98,
+  "setups": 117,
+  "bindings": 7083,
+  "sourceLauncherSha256": "eee1f3dfbab9b410dbd9335d14550516557f4527361c018f7a3ee9aee02ef5cb",
+  "official": {
+    "0": 65,
+    "77": 9
+  },
+  "local": {
+    "PASS": 80,
+    "SKIP": 1
+  },
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "normalizedFullPropertyLogSame": true,
+  "comparison": {
+    "oldSource": "47a03cba0698b986c536a289b91a6d678bc16b06",
+    "newSource": "e77f5b8629d539279fd87f29c2faf537e812ca31",
+    "differences": []
+  },
+  "officialSkips": [
+    "verdef-relocate",
+    "set-rpath-rel-map",
+    "remove-rld-map-rel",
+    "large-page-dynamic",
+    "executable-header-rewrite",
+    "executable-page-growth",
+    "header-load-pht-growth",
+    "short-first-segment",
+    "strip-gap-rewrite"
+  ],
+  "localSkips": [
+    "version-section-references"
+  ]
+}
