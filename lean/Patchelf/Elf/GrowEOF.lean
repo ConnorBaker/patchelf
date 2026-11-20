@@ -1548,23 +1548,132 @@ theorem syncDtAddrTagsInFile_preserves_valid (e : ElfFile) (hVal : e.IsValid)
       rw [hContent]
     exact syncDtAddrTagsInFile_aux_preserves_valid e hVal ds dyn iDyn hDs hDyn hIdx hLt
 
+/-- Section readings shared by a fixed-width rewrite of DYNAMIC entries. -/
+structure Section.SameDynamicLayout (src dst : Section) : Prop where
+  kind : dst.type = src.type
+  offset : dst.offset = src.offset
+  encoded : dst.encodedSize = src.encodedSize
+  declared : dst.shdrSize = src.shdrSize
+  other : (∀ entries, src.content ≠ .dynamic entries) → dst.content = src.content
+
+/-- File and role readings retained by fixed-length maps of DYNAMIC entries.
+    The section-name and dynamic string pools must be distinct from the edited
+    section for the name-based selections, as witnessed by a source dynstr. -/
+structure ElfFile.DynamicLayout (src dst : ElfFile) : Prop where
+  header : dst.header = src.header
+  programs : dst.phdrs = src.phdrs
+  count : dst.sections.size = src.sections.size
+  row (i : Nat) (hd : i < dst.sections.size) (hs : i < src.sections.size) :
+    Section.SameDynamicLayout (src.sections[i]'hs) (dst.sections[i]'hd)
+  dynamic : dst.dynamicIdx = src.dynamicIdx
+  interp {ds : StringTable} : src.dynstr = some ds → dst.interpIdx = src.interpIdx
+  pool {ds : StringTable} : src.dynstr = some ds → dst.dynstr = src.dynstr
+
+theorem ElfFile.DynamicLayout.of_cases {e out : ElfFile}
+    (cases : out = e ∨ ∃ (i : Nat) (hi : i < e.sections.size) (dyn : Array DynEntry) (f : DynEntry → DynEntry),
+      (e.sections[i]'hi).content = .dynamic dyn ∧
+      out = e.updateSectionContent i (.dynamic (dyn.map f))) : e.DynamicLayout out := by
+  rcases cases with rfl | ⟨i, hi, dyn, f, content, rfl⟩
+  · exact ⟨rfl, rfl, rfl, fun _ _ _ => ⟨rfl, rfl, rfl, rfl, fun _ => rfl⟩,
+      rfl, fun _ => rfl, fun _ => rfl⟩
+  · refine ⟨by simp, by simp, by simp, ?_, ?_, ?_, ?_⟩
+    · intro j hj hs
+      by_cases eq : j = i
+      · subst j
+        rw [ElfFile.updateSectionContent_getElem_self _ _ _ hi hj]
+        constructor
+        · simp [Section.type, content, SectionContent.type]
+        · rfl
+        · simp [Section.encodedSize, content]
+        · simp [Section.shdrSize, Section.encodedSize, content]
+        · intro other; exact (other dyn content).elim
+      · rw [ElfFile.updateSectionContent_getElem_ne _ _ _ _ hs eq hj]
+        exact ⟨rfl, rfl, rfl, rfl, fun _ => rfl⟩
+    · exact ElfFile.updateSectionContent_dynamicIdx e i _ (by
+        intro _; simp [Section.type, content, SectionContent.type])
+    · intro ds hds
+      exact ElfFile.updateSectionContent_findIdxByName e i _ _
+        (ElfFile.shstrndx_ne_of_content_dynamic_of_dynstr e hi content hds)
+    · intro ds hds
+      apply ElfFile.updateSectionContent_dynstr_eq _ _ _
+        (ElfFile.shstrndx_ne_of_content_dynamic_of_dynstr e hi content hds)
+      intro j hj
+      exact (ElfFile.dynstrIdx_target_ne_of_content_dynamic e hi content hds hj).symm
+
+namespace ElfFile.DynamicLayout
+variable {src dst : ElfFile} (h : DynamicLayout src dst)
+include h
+
+theorem nonoverlap (old : src.sectionsNonOverlapping) : dst.sectionsNonOverlapping := by
+  intro i hi j hj ne
+  have ri := h.row i hi (h.count ▸ hi)
+  have rj := h.row j hj (h.count ▸ hj)
+  simpa only [ri.kind, ri.offset, ri.encoded, rj.kind, rj.offset, rj.encoded] using
+    (show _ from old i (h.count ▸ hi) j (h.count ▸ hj) ne)
+
+theorem loadable {ds : StringTable} (seen : src.dynstr = some ds)
+    (valid : dst.IsValid) (old : src.IsLoadable) : dst.IsLoadable := by
+  refine ⟨valid, h.nonoverlap old.sections_nonoverlapping, ?_, ?_, ?_⟩
+  · unfold ptInterpAgreement
+    rw [h.interp seen]
+    cases sel : src.interpIdx with
+    | none => trivial
+    | some i =>
+      intro hi j hj tag
+      rw [(h.row i hi (h.count ▸ hi)).offset]
+      simp only [h.programs] at hj tag ⊢
+      have original := old.pt_interp_agrees
+      simp only [ptInterpAgreement, sel] at original
+      exact original (h.count ▸ hi) j hj tag
+  · unfold ptDynamicAgreement
+    rw [h.dynamic]
+    cases sel : src.dynamicIdx with
+    | none => trivial
+    | some i =>
+      intro hi j hj tag
+      rw [(h.row i hi (h.count ▸ hi)).offset]
+      simp only [h.programs] at hj tag ⊢
+      have original := old.pt_dynamic_agrees
+      simp only [ptDynamicAgreement, sel] at original
+      exact original (h.count ▸ hi) j hj tag
+  · simpa only [segmentCongruence, h.programs] using old.segment_congruent
+
+theorem splice (old : src.spliceRegionsDisjoint) : dst.spliceRegionsDisjoint := by
+  refine ⟨h.nonoverlap old.sections_disjoint, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simpa only [headerPhdrDisjoint, h.header, h.programs] using old.hdr_phdr_disjoint
+  · simpa only [headerShdrDisjoint, h.header, h.count] using old.hdr_shdr_disjoint
+  · simpa only [phdrShdrDisjoint, h.header, h.count, h.programs] using old.phdr_shdr_disjoint
+  · intro i hi
+    have r := h.row i hi (h.count ▸ hi)
+    simpa only [r.kind, r.offset, r.encoded] using old.hdr_sec_disjoint i (h.count ▸ hi)
+  · intro i hi
+    have r := h.row i hi (h.count ▸ hi)
+    simpa only [h.header, h.programs, r.kind, r.offset, r.encoded] using
+      old.phdr_sec_disjoint i (h.count ▸ hi)
+  · intro i hi
+    have r := h.row i hi (h.count ▸ hi)
+    simpa only [h.header, h.count, r.kind, r.offset, r.encoded] using
+      old.shdr_sec_disjoint i (h.count ▸ hi)
+
+end ElfFile.DynamicLayout
+
+private theorem syncDtAddrTagsInFile_layout (e : ElfFile) : e.DynamicLayout (syncDtAddrTagsInFile e) := by
+  apply ElfFile.DynamicLayout.of_cases
+  rcases syncDtAddrTagsInFile_cases e with same | ⟨i, hi, dyn, content, result⟩
+  · exact Or.inl same
+  · exact Or.inr ⟨i, hi, dyn, syncDtAddrEntry e, content, result⟩
+
 @[simp] theorem syncDtAddrTagsInFile_header (e : ElfFile) :
-    (syncDtAddrTagsInFile e).header = e.header := by
-  rcases syncDtAddrTagsInFile_cases e with hEq | ⟨iDyn, hLt, dyn, hContent, hEq⟩
-  · rw [hEq]
-  · rw [hEq]; simp
+    (syncDtAddrTagsInFile e).header = e.header :=
+  (syncDtAddrTagsInFile_layout e).header
 
 @[simp] theorem syncDtAddrTagsInFile_phdrs (e : ElfFile) :
-    (syncDtAddrTagsInFile e).phdrs = e.phdrs := by
-  rcases syncDtAddrTagsInFile_cases e with hEq | ⟨iDyn, hLt, dyn, hContent, hEq⟩
-  · rw [hEq]
-  · rw [hEq]; simp
+    (syncDtAddrTagsInFile e).phdrs = e.phdrs :=
+  (syncDtAddrTagsInFile_layout e).programs
 
 @[simp] theorem syncDtAddrTagsInFile_sections_size (e : ElfFile) :
-    (syncDtAddrTagsInFile e).sections.size = e.sections.size := by
-  rcases syncDtAddrTagsInFile_cases e with hEq | ⟨iDyn, hLt, dyn, hContent, hEq⟩
-  · rw [hEq]
-  · rw [hEq]; simp
+    (syncDtAddrTagsInFile e).sections.size = e.sections.size :=
+  (syncDtAddrTagsInFile_layout e).count
 
 /-- Field preservation under `e.updateSectionContent iDyn (.dynamic _)`
     when the original section had `.dynamic dyn` content with same size:
@@ -1620,105 +1729,8 @@ theorem updateSectionContent_dynamic_map_shdrSize_eq
     `encodedSize` is preserved by `Array.size_map`. -/
 theorem syncDtAddrTagsInFile_preserves_spliceRegionsDisjoint
     (e : ElfFile) (h : e.spliceRegionsDisjoint) :
-    (syncDtAddrTagsInFile e).spliceRegionsDisjoint := by
-  rcases syncDtAddrTagsInFile_cases e with hEq | ⟨iDyn, hLt, dyn, hContent, hEq⟩
-  · -- No-op case: result is e, inherit invariants directly.
-    rw [hEq]; exact h
-  · -- Active case: result = e.updateSectionContent iDyn (.dynamic (dyn.map _)).
-    rw [hEq]
-    -- Local abbreviations for readability.
-    let e' := e.updateSectionContent iDyn (.dynamic (dyn.map (syncDtAddrEntry e)))
-    show e'.spliceRegionsDisjoint
-    have hSizeEq : e'.sections.size = e.sections.size :=
-      ElfFile.updateSectionContent_sections_size _ _ _
-    have hHdrEq : e'.header = e.header :=
-      ElfFile.updateSectionContent_header _ _ _
-    have hPhdrsEq : e'.phdrs = e.phdrs :=
-      ElfFile.updateSectionContent_phdrs _ _ _
-    have hPhoffEq : e'.header.phoff = e.header.phoff := by rw [hHdrEq]
-    have hShoffEq : e'.header.shoff = e.header.shoff := by rw [hHdrEq]
-    have hPhdrSizeEq : e'.phdrs.size = e.phdrs.size := by rw [hPhdrsEq]
-    -- Per-section: type, offset, encodedSize preserved at every j.
-    -- At j = iDyn: original had .dynamic dyn (type SHT_DYNAMIC); update also
-    -- .dynamic (dyn.map f) (type SHT_DYNAMIC). Type unchanged.
-    -- At j ≠ iDyn: content unchanged, type unchanged.
-    have hType : ∀ (j : Nat) (hj : j < e.sections.size)
-        (hj' : j < e'.sections.size),
-        (e'.sections[j]'hj').type = (e.sections[j]'hj).type := by
-      intros j hj hj'
-      by_cases hji : j = iDyn
-      · subst hji
-        rw [ElfFile.updateSectionContent_type_self _ _ _ hj hj']
-        -- c = .dynamic (dyn.map f) → c.type = SHT_DYNAMIC
-        -- original = .dynamic dyn → original.type = SHT_DYNAMIC
-        simp only [SectionContent.type, Section.type, hContent]
-      · exact ElfFile.updateSectionContent_type _ _ _ _ hj hji hj'
-    have hOffset : ∀ (j : Nat) (hj : j < e.sections.size)
-        (hj' : j < e'.sections.size),
-        (e'.sections[j]'hj').offset = (e.sections[j]'hj).offset := by
-      intros j hj hj'
-      exact ElfFile.updateSectionContent_offset _ _ _ _ hj hj'
-    have hSize : ∀ (j : Nat) (hj : j < e.sections.size)
-        (hj' : j < e'.sections.size),
-        (e'.sections[j]'hj').encodedSize = (e.sections[j]'hj).encodedSize := by
-      intros j hj hj'
-      exact updateSectionContent_dynamic_map_encodedSize_eq e iDyn hLt dyn hContent _ j hj hj'
-    -- Build the 7 clauses.
-    refine
-      { sections_disjoint := ?_
-        hdr_phdr_disjoint := ?_
-        hdr_shdr_disjoint := ?_
-        phdr_shdr_disjoint := ?_
-        hdr_sec_disjoint := ?_
-        phdr_sec_disjoint := ?_
-        shdr_sec_disjoint := ?_ }
-    · -- sections_disjoint
-      intros j hj j' hj' hNe
-      have hjE : j < e.sections.size := hSizeEq ▸ hj
-      have hj'E : j' < e.sections.size := hSizeEq ▸ hj'
-      have hSectionsOrig := h.sections_disjoint j hjE j' hj'E hNe
-      show (e'.sections[j]'hj).type = _ ∨ (e'.sections[j']'hj').type = _ ∨
-           (e'.sections[j]'hj).type = _ ∨ (e'.sections[j']'hj').type = _ ∨
-           IntervalDisjoint _ _ _ _
-      rw [hType _ hjE hj, hType _ hj'E hj', hOffset _ hjE hj, hOffset _ hj'E hj',
-          hSize _ hjE hj, hSize _ hj'E hj']
-      exact hSectionsOrig
-    · -- hdr_phdr_disjoint
-      show IntervalDisjoint 0 _ e'.header.phoff.val (_ + e'.phdrs.size * _)
-      rw [hPhoffEq, hPhdrSizeEq]
-      exact h.hdr_phdr_disjoint
-    · -- hdr_shdr_disjoint
-      show IntervalDisjoint 0 _ e'.header.shoff.val (_ + e'.sections.size * _)
-      rw [hShoffEq, hSizeEq]
-      exact h.hdr_shdr_disjoint
-    · -- phdr_shdr_disjoint
-      show IntervalDisjoint e'.header.phoff.val (_ + e'.phdrs.size * _) e'.header.shoff.val (_ + e'.sections.size * _)
-      rw [hPhoffEq, hShoffEq, hPhdrSizeEq, hSizeEq]
-      exact h.phdr_shdr_disjoint
-    · -- hdr_sec_disjoint
-      intros j hj
-      have hjE : j < e.sections.size := hSizeEq ▸ hj
-      have hOrig := h.hdr_sec_disjoint j hjE
-      show (e'.sections[j]'hj).type = _ ∨ (e'.sections[j]'hj).type = _ ∨
-           IntervalDisjoint _ _ _ _
-      rw [hType _ hjE hj, hOffset _ hjE hj, hSize _ hjE hj]
-      exact hOrig
-    · -- phdr_sec_disjoint
-      intros j hj
-      have hjE : j < e.sections.size := hSizeEq ▸ hj
-      have hOrig := h.phdr_sec_disjoint j hjE
-      show ((e'.sections[j]'hj).type = _ ∨ _)
-      rw [hPhoffEq, hPhdrSizeEq]
-      rw [hType _ hjE hj, hOffset _ hjE hj, hSize _ hjE hj]
-      exact hOrig
-    · -- shdr_sec_disjoint
-      intros j hj
-      have hjE : j < e.sections.size := hSizeEq ▸ hj
-      have hOrig := h.shdr_sec_disjoint j hjE
-      show ((e'.sections[j]'hj).type = _ ∨ _)
-      rw [hShoffEq, hSizeEq]
-      rw [hType _ hjE hj, hOffset _ hjE hj, hSize _ hjE hj]
-      exact hOrig
+    (syncDtAddrTagsInFile e).spliceRegionsDisjoint :=
+  (syncDtAddrTagsInFile_layout e).splice h
 
 /-! ## `syncDtAddrTagsInFile` preserves `IsLoadable`
 
@@ -1736,35 +1748,21 @@ theorem syncDtAddrTagsInFile_preserves_spliceRegionsDisjoint
 /-- Per-section `offset` preserved (every index: `{ s with content }`). -/
 theorem syncDtAddrTagsInFile_sections_offset (e : ElfFile) (j : Nat)
     (hj : j < (syncDtAddrTagsInFile e).sections.size) (hjE : j < e.sections.size) :
-    ((syncDtAddrTagsInFile e).sections[j]'hj).offset = (e.sections[j]'hjE).offset := by
-  rcases syncDtAddrTagsInFile_cases e with hEq | ⟨iDyn, hLt, dyn, hContent, hEq⟩
-  · simp only [hEq]
-  · simp only [hEq] at hj ⊢
-    exact ElfFile.updateSectionContent_offset e iDyn _ j hjE hj
+    ((syncDtAddrTagsInFile e).sections[j]'hj).offset = (e.sections[j]'hjE).offset :=
+  ((syncDtAddrTagsInFile_layout e).row j hj hjE).offset
 
 /-- Per-section `type` preserved (the `Array.map` keeps `.dynamic`, so even
     at `iDyn` the type is unchanged). -/
 theorem syncDtAddrTagsInFile_sections_type (e : ElfFile) (j : Nat)
     (hj : j < (syncDtAddrTagsInFile e).sections.size) (hjE : j < e.sections.size) :
-    ((syncDtAddrTagsInFile e).sections[j]'hj).type = (e.sections[j]'hjE).type := by
-  rcases syncDtAddrTagsInFile_cases e with hEq | ⟨iDyn, hLt, dyn, hContent, hEq⟩
-  · simp only [hEq]
-  · simp only [hEq] at hj ⊢
-    by_cases hji : j = iDyn
-    · subst hji
-      rw [ElfFile.updateSectionContent_type_self e j _ hjE hj]
-      simp [SectionContent.type, Section.type, hContent]
-    · exact ElfFile.updateSectionContent_type e iDyn _ j hjE hji hj
+    ((syncDtAddrTagsInFile e).sections[j]'hj).type = (e.sections[j]'hjE).type :=
+  ((syncDtAddrTagsInFile_layout e).row j hj hjE).kind
 
 /-- Per-section `encodedSize` preserved (same-size `Array.map`). -/
 theorem syncDtAddrTagsInFile_sections_encodedSize (e : ElfFile) (j : Nat)
     (hj : j < (syncDtAddrTagsInFile e).sections.size) (hjE : j < e.sections.size) :
-    ((syncDtAddrTagsInFile e).sections[j]'hj).encodedSize = (e.sections[j]'hjE).encodedSize := by
-  rcases syncDtAddrTagsInFile_cases e with hEq | ⟨iDyn, hLt, dyn, hContent, hEq⟩
-  · simp only [hEq]
-  · simp only [hEq] at hj ⊢
-    exact updateSectionContent_dynamic_map_encodedSize_eq e iDyn hLt dyn hContent
-      (syncDtAddrEntry e) j hjE hj
+    ((syncDtAddrTagsInFile e).sections[j]'hj).encodedSize = (e.sections[j]'hjE).encodedSize :=
+  ((syncDtAddrTagsInFile_layout e).row j hj hjE).encoded
 
 /-- Content preserved at any index whose section content is not `.dynamic`
     (the only place `syncDtAddrTagsInFile` edits).  Companion to the
@@ -1773,100 +1771,33 @@ theorem syncDtAddrTagsInFile_sections_encodedSize (e : ElfFile) (j : Nat)
 theorem syncDtAddrTagsInFile_sections_content_of_not_dynamic (e : ElfFile) (j : Nat)
     (hj : j < (syncDtAddrTagsInFile e).sections.size) (hjE : j < e.sections.size)
     (hnd : ∀ dyn, (e.sections[j]'hjE).content ≠ .dynamic dyn) :
-    ((syncDtAddrTagsInFile e).sections[j]'hj).content = (e.sections[j]'hjE).content := by
-  rcases syncDtAddrTagsInFile_cases e with hEq | ⟨iDyn, hLt, dyn, hContent, hEq⟩
-  · simp only [hEq]
-  · simp only [hEq] at hj ⊢
-    by_cases hji : j = iDyn
-    · subst hji; exact absurd hContent (hnd dyn)
-    · rw [ElfFile.updateSectionContent_getElem_ne e iDyn _ j hjE hji hj]
+    ((syncDtAddrTagsInFile e).sections[j]'hj).content = (e.sections[j]'hjE).content :=
+  ((syncDtAddrTagsInFile_layout e).row j hj hjE).other hnd
 
 /-- Per-section `shdrSize` preserved (the dyn-map keeps `.dynamic`, non-NOBITS,
     so `shdrSize = encodedSize`, and `Array.map` preserves `.size`). -/
 theorem syncDtAddrTagsInFile_sections_shdrSize (e : ElfFile) (j : Nat)
     (hj : j < (syncDtAddrTagsInFile e).sections.size) (hjE : j < e.sections.size) :
-    ((syncDtAddrTagsInFile e).sections[j]'hj).shdrSize = (e.sections[j]'hjE).shdrSize := by
-  rcases syncDtAddrTagsInFile_cases e with hEq | ⟨iDyn, hLt, dyn, hContent, hEq⟩
-  · simp only [hEq]
-  · simp only [hEq] at hj ⊢
-    exact updateSectionContent_dynamic_map_shdrSize_eq e iDyn hLt dyn hContent
-      (syncDtAddrEntry e) j hjE hj
+    ((syncDtAddrTagsInFile e).sections[j]'hj).shdrSize = (e.sections[j]'hjE).shdrSize :=
+  ((syncDtAddrTagsInFile_layout e).row j hj hjE).declared
 
 /-- `interpIdx` preserved (needs `iDyn ≠ shstrndx` from the dynstr witness). -/
 theorem syncDtAddrTagsInFile_interpIdx (e : ElfFile)
     {ds : StringTable} (hDs : e.dynstr = some ds) :
-    (syncDtAddrTagsInFile e).interpIdx = e.interpIdx := by
-  rcases syncDtAddrTagsInFile_cases e with hEq | ⟨iDyn, hLt, dyn, hContent, hEq⟩
-  · rw [hEq]
-  · rw [hEq]
-    have hShstrNe : iDyn ≠ e.header.shstrndx.toNat :=
-      ElfFile.shstrndx_ne_of_content_dynamic_of_dynstr e hLt hContent hDs
-    exact ElfFile.updateSectionContent_findIdxByName e iDyn _ _ hShstrNe
+    (syncDtAddrTagsInFile e).interpIdx = e.interpIdx :=
+  (syncDtAddrTagsInFile_layout e).interp hDs
 
 /-- `dynamicIdx` preserved (the updated content is still `.dynamic`). -/
 theorem syncDtAddrTagsInFile_dynamicIdx (e : ElfFile) :
-    (syncDtAddrTagsInFile e).dynamicIdx = e.dynamicIdx := by
-  rcases syncDtAddrTagsInFile_cases e with hEq | ⟨iDyn, hLt, dyn, hContent, hEq⟩
-  · rw [hEq]
-  · rw [hEq]
-    exact ElfFile.updateSectionContent_dynamicIdx e iDyn _ (by
-      intro hi; simp [SectionContent.type, Section.type, hContent])
+    (syncDtAddrTagsInFile e).dynamicIdx = e.dynamicIdx :=
+  (syncDtAddrTagsInFile_layout e).dynamic
 
 /-- `syncDtAddrTagsInFile` preserves `IsLoadable`.  Same `dynstr`
     precondition as `_preserves_valid` (yields `iDyn ≠ shstrndx`). -/
 theorem syncDtAddrTagsInFile_preserves_loadable (e : ElfFile) (hLoad : e.IsLoadable)
     {ds : StringTable} (hDs : e.dynstr = some ds) :
-    (syncDtAddrTagsInFile e).IsLoadable := by
-  have hPhdrs := syncDtAddrTagsInFile_phdrs e
-  have hSecSz := syncDtAddrTagsInFile_sections_size e
-  refine
-    { toIsValid := syncDtAddrTagsInFile_preserves_valid e hLoad.toIsValid hDs
-      sections_nonoverlapping := ?_
-      pt_interp_agrees := ?_
-      pt_dynamic_agrees := ?_
-      segment_congruent := ?_ }
-  · intro i hi j hj hNe
-    have hiE : i < e.sections.size := by rw [hSecSz] at hi; exact hi
-    have hjE : j < e.sections.size := by rw [hSecSz] at hj; exact hj
-    have hTi := syncDtAddrTagsInFile_sections_type e i hi hiE
-    have hTj := syncDtAddrTagsInFile_sections_type e j hj hjE
-    have hOi := syncDtAddrTagsInFile_sections_offset e i hi hiE
-    have hOj := syncDtAddrTagsInFile_sections_offset e j hj hjE
-    have hSi := syncDtAddrTagsInFile_sections_encodedSize e i hi hiE
-    have hSj := syncDtAddrTagsInFile_sections_encodedSize e j hj hjE
-    have hBase := hLoad.sections_nonoverlapping i hiE j hjE hNe
-    simp only [hTi, hTj, hOi, hOj, hSi, hSj]
-    exact hBase
-  · unfold ElfFile.ptInterpAgreement
-    rw [syncDtAddrTagsInFile_interpIdx e hDs]
-    cases hI : e.interpIdx with
-    | none => trivial
-    | some iS =>
-      intro hLt iPh hPh hPhT
-      simp only [hPhdrs] at hPh hPhT ⊢
-      have hSecLtE : iS < e.sections.size := by rw [hSecSz] at hLt; exact hLt
-      rw [syncDtAddrTagsInFile_sections_offset e iS hLt hSecLtE]
-      have hBase := hLoad.pt_interp_agrees
-      unfold ElfFile.ptInterpAgreement at hBase
-      rw [hI] at hBase
-      exact hBase hSecLtE iPh hPh hPhT
-  · unfold ElfFile.ptDynamicAgreement
-    rw [syncDtAddrTagsInFile_dynamicIdx e]
-    cases hD : e.dynamicIdx with
-    | none => trivial
-    | some iS =>
-      intro hLt iPh hPh hPhT
-      simp only [hPhdrs] at hPh hPhT ⊢
-      have hSecLtE : iS < e.sections.size := by rw [hSecSz] at hLt; exact hLt
-      rw [syncDtAddrTagsInFile_sections_offset e iS hLt hSecLtE]
-      have hBase := hLoad.pt_dynamic_agrees
-      unfold ElfFile.ptDynamicAgreement at hBase
-      rw [hD] at hBase
-      exact hBase hSecLtE iPh hPh hPhT
-  · unfold ElfFile.segmentCongruence
-    intro iPh hPh hPhT
-    simp only [hPhdrs] at hPh hPhT ⊢
-    exact hLoad.segment_congruent iPh hPh hPhT
+    (syncDtAddrTagsInFile e).IsLoadable :=
+  (syncDtAddrTagsInFile_layout e).loadable hDs (syncDtAddrTagsInFile_preserves_valid e hLoad.toIsValid hDs) hLoad
 
 /-! ## `growEOFWith` produces `spliceRegionsDisjoint` -/
 
@@ -3814,15 +3745,8 @@ theorem syncDtAddrTagsInFile_dynamic_eq (e : ElfFile) :
     dynstr witness). -/
 theorem syncDtAddrTagsInFile_dynstr (e : ElfFile)
     {ds : StringTable} (hDs : e.dynstr = some ds) :
-    (syncDtAddrTagsInFile e).dynstr = e.dynstr := by
-  rcases syncDtAddrTagsInFile_cases e with hEq | ⟨iDyn, hLt, dyn, hContent, hEq⟩
-  · rw [hEq]
-  · rw [hEq]
-    have hShstrNe : iDyn ≠ e.header.shstrndx.toNat :=
-      ElfFile.shstrndx_ne_of_content_dynamic_of_dynstr e hLt hContent hDs
-    apply ElfFile.updateSectionContent_dynstr_eq _ _ _ hShstrNe
-    intro iStr hStr
-    exact (ElfFile.dynstrIdx_target_ne_of_content_dynamic e hLt hContent hDs hStr).symm
+    (syncDtAddrTagsInFile e).dynstr = e.dynstr :=
+  (syncDtAddrTagsInFile_layout e).pool hDs
 
 /-- `syncDtAddrTagsInFile` preserves `dynStrszCoherent`.  Although it
     rewrites `.dynamic` via `Array.map (syncDtAddrEntry e)`, that map is

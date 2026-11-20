@@ -210,50 +210,37 @@ theorem syncDtStrszInFile_cases (e : ElfFile) :
           simp only [dif_pos hLt]
         · exact Or.inl (by simp only [dif_neg hLt])
 
+private theorem syncDtStrszInFile_layout (e : ElfFile) : e.DynamicLayout (syncDtStrszInFile e) := by
+  apply ElfFile.DynamicLayout.of_cases
+  rcases syncDtStrszInFile_cases e with same | ⟨i, hi, dyn, nz, content, result⟩
+  · exact Or.inl same
+  · exact Or.inr ⟨i, hi, dyn, syncDtStrszEntry nz, content, result⟩
+
 @[simp] theorem syncDtStrszInFile_phdrs (e : ElfFile) :
-    (syncDtStrszInFile e).phdrs = e.phdrs := by
-  rcases syncDtStrszInFile_cases e with hEq | ⟨iDyn, hLt, dyn, nz, hContent, hEq⟩
-  · rw [hEq]
-  · rw [hEq]; simp
+    (syncDtStrszInFile e).phdrs = e.phdrs :=
+  (syncDtStrszInFile_layout e).programs
 
 @[simp] theorem syncDtStrszInFile_sections_size (e : ElfFile) :
-    (syncDtStrszInFile e).sections.size = e.sections.size := by
-  rcases syncDtStrszInFile_cases e with hEq | ⟨iDyn, hLt, dyn, nz, hContent, hEq⟩
-  · rw [hEq]
-  · rw [hEq]; simp
+    (syncDtStrszInFile e).sections.size = e.sections.size :=
+  (syncDtStrszInFile_layout e).count
 
 /-- Per-section `offset` preserved (every index). -/
 theorem syncDtStrszInFile_sections_offset (e : ElfFile) (j : Nat)
     (hj : j < (syncDtStrszInFile e).sections.size) (hjE : j < e.sections.size) :
-    ((syncDtStrszInFile e).sections[j]'hj).offset = (e.sections[j]'hjE).offset := by
-  rcases syncDtStrszInFile_cases e with hEq | ⟨iDyn, hLt, dyn, nz, hContent, hEq⟩
-  · simp only [hEq]
-  · simp only [hEq] at hj ⊢
-    exact ElfFile.updateSectionContent_offset e iDyn _ j hjE hj
+    ((syncDtStrszInFile e).sections[j]'hj).offset = (e.sections[j]'hjE).offset :=
+  ((syncDtStrszInFile_layout e).row j hj hjE).offset
 
 /-- Per-section `type` preserved (the map keeps `.dynamic`). -/
 theorem syncDtStrszInFile_sections_type (e : ElfFile) (j : Nat)
     (hj : j < (syncDtStrszInFile e).sections.size) (hjE : j < e.sections.size) :
-    ((syncDtStrszInFile e).sections[j]'hj).type = (e.sections[j]'hjE).type := by
-  rcases syncDtStrszInFile_cases e with hEq | ⟨iDyn, hLt, dyn, nz, hContent, hEq⟩
-  · simp only [hEq]
-  · simp only [hEq] at hj ⊢
-    by_cases hji : j = iDyn
-    · subst hji
-      rw [ElfFile.updateSectionContent_type_self e j _ hjE hj]
-      simp [SectionContent.type, Section.type, hContent]
-    · exact ElfFile.updateSectionContent_type e iDyn _ j hjE hji hj
+    ((syncDtStrszInFile e).sections[j]'hj).type = (e.sections[j]'hjE).type :=
+  ((syncDtStrszInFile_layout e).row j hj hjE).kind
 
 /-- Per-section `encodedSize` preserved (same-size `Array.map`). -/
 theorem syncDtStrszInFile_sections_encodedSize (e : ElfFile) (j : Nat)
     (hj : j < (syncDtStrszInFile e).sections.size) (hjE : j < e.sections.size) :
-    ((syncDtStrszInFile e).sections[j]'hj).encodedSize = (e.sections[j]'hjE).encodedSize := by
-  rcases syncDtStrszInFile_cases e with hEq | ⟨iDyn, hLt, dyn, nz, hContent, hEq⟩
-  · simp only [hEq]
-  · simp only [hEq] at hj ⊢
-    show ((e.updateSectionContent iDyn (.dynamic (dyn.map (syncDtStrszEntry nz)))).sections[j]'hj).encodedSize = _
-    exact updateSectionContent_dynamic_map_encodedSize_eq e iDyn hLt dyn hContent
-      (syncDtStrszEntry nz) j hjE hj
+    ((syncDtStrszInFile e).sections[j]'hj).encodedSize = (e.sections[j]'hjE).encodedSize :=
+  ((syncDtStrszInFile_layout e).row j hj hjE).encoded
 
 /-- Content preserved at any index whose section content is not `.dynamic`
     (the only place `syncDtStrszInFile` edits).  Used to derive `nullEmpty`:
@@ -261,102 +248,34 @@ theorem syncDtStrszInFile_sections_encodedSize (e : ElfFile) (j : Nat)
 theorem syncDtStrszInFile_sections_content_of_not_dynamic (e : ElfFile) (j : Nat)
     (hj : j < (syncDtStrszInFile e).sections.size) (hjE : j < e.sections.size)
     (hnd : ∀ dyn, (e.sections[j]'hjE).content ≠ .dynamic dyn) :
-    ((syncDtStrszInFile e).sections[j]'hj).content = (e.sections[j]'hjE).content := by
-  rcases syncDtStrszInFile_cases e with hEq | ⟨iDyn, hLt, dyn, nz, hContent, hEq⟩
-  · simp only [hEq]
-  · simp only [hEq] at hj ⊢
-    by_cases hji : j = iDyn
-    · subst hji; exact absurd hContent (hnd dyn)
-    · rw [ElfFile.updateSectionContent_getElem_ne e iDyn _ j hjE hji hj]
+    ((syncDtStrszInFile e).sections[j]'hj).content = (e.sections[j]'hjE).content :=
+  ((syncDtStrszInFile_layout e).row j hj hjE).other hnd
 
 /-- Per-section `shdrSize` preserved (same-size `Array.map`, content stays
     `.dynamic` so non-NOBITS). -/
 theorem syncDtStrszInFile_sections_shdrSize (e : ElfFile) (j : Nat)
     (hj : j < (syncDtStrszInFile e).sections.size) (hjE : j < e.sections.size) :
-    ((syncDtStrszInFile e).sections[j]'hj).shdrSize = (e.sections[j]'hjE).shdrSize := by
-  rcases syncDtStrszInFile_cases e with hEq | ⟨iDyn, hLt, dyn, nz, hContent, hEq⟩
-  · simp only [hEq]
-  · simp only [hEq] at hj ⊢
-    show ((e.updateSectionContent iDyn (.dynamic (dyn.map (syncDtStrszEntry nz)))).sections[j]'hj).shdrSize = _
-    exact updateSectionContent_dynamic_map_shdrSize_eq e iDyn hLt dyn hContent
-      (syncDtStrszEntry nz) j hjE hj
+    ((syncDtStrszInFile e).sections[j]'hj).shdrSize = (e.sections[j]'hjE).shdrSize :=
+  ((syncDtStrszInFile_layout e).row j hj hjE).declared
 
 /-- `dynamicIdx` preserved (the updated content is still `.dynamic`). -/
 theorem syncDtStrszInFile_dynamicIdx (e : ElfFile) :
-    (syncDtStrszInFile e).dynamicIdx = e.dynamicIdx := by
-  rcases syncDtStrszInFile_cases e with hEq | ⟨iDyn, hLt, dyn, nz, hContent, hEq⟩
-  · rw [hEq]
-  · rw [hEq]
-    exact ElfFile.updateSectionContent_dynamicIdx e iDyn _ (by
-      intro hi; simp [SectionContent.type, Section.type, hContent])
+    (syncDtStrszInFile e).dynamicIdx = e.dynamicIdx :=
+  (syncDtStrszInFile_layout e).dynamic
 
 /-- `interpIdx` preserved (needs `iDyn ≠ shstrndx` from the dynstr witness). -/
 theorem syncDtStrszInFile_interpIdx (e : ElfFile)
     {ds : StringTable} (hDs : e.dynstr = some ds) :
-    (syncDtStrszInFile e).interpIdx = e.interpIdx := by
-  rcases syncDtStrszInFile_cases e with hEq | ⟨iDyn, hLt, dyn, nz, hContent, hEq⟩
-  · rw [hEq]
-  · rw [hEq]
-    have hShstrNe : iDyn ≠ e.header.shstrndx.toNat :=
-      ElfFile.shstrndx_ne_of_content_dynamic_of_dynstr e hLt hContent hDs
-    exact ElfFile.updateSectionContent_findIdxByName e iDyn _ _ hShstrNe
+    (syncDtStrszInFile e).interpIdx = e.interpIdx :=
+  (syncDtStrszInFile_layout e).interp hDs
 
 /-- `syncDtStrszInFile` preserves `IsLoadable`.  Same `dynstr`
     precondition as `_preserves_valid`/`syncDtAddrTagsInFile`
     (yields `iDyn ≠ shstrndx`). -/
 theorem syncDtStrszInFile_preserves_loadable (e : ElfFile) (hLoad : e.IsLoadable)
     {ds : StringTable} (hDs : e.dynstr = some ds) :
-    (syncDtStrszInFile e).IsLoadable := by
-  have hPhdrs := syncDtStrszInFile_phdrs e
-  have hSecSz := syncDtStrszInFile_sections_size e
-  refine
-    { toIsValid := syncDtStrszInFile_preserves_valid e hLoad.toIsValid
-      sections_nonoverlapping := ?_
-      pt_interp_agrees := ?_
-      pt_dynamic_agrees := ?_
-      segment_congruent := ?_ }
-  · intro i hi j hj hNe
-    have hiE : i < e.sections.size := by rw [hSecSz] at hi; exact hi
-    have hjE : j < e.sections.size := by rw [hSecSz] at hj; exact hj
-    have hTi := syncDtStrszInFile_sections_type e i hi hiE
-    have hTj := syncDtStrszInFile_sections_type e j hj hjE
-    have hOi := syncDtStrszInFile_sections_offset e i hi hiE
-    have hOj := syncDtStrszInFile_sections_offset e j hj hjE
-    have hSi := syncDtStrszInFile_sections_encodedSize e i hi hiE
-    have hSj := syncDtStrszInFile_sections_encodedSize e j hj hjE
-    have hBase := hLoad.sections_nonoverlapping i hiE j hjE hNe
-    simp only [hTi, hTj, hOi, hOj, hSi, hSj]
-    exact hBase
-  · unfold ElfFile.ptInterpAgreement
-    rw [syncDtStrszInFile_interpIdx e hDs]
-    cases hI : e.interpIdx with
-    | none => trivial
-    | some iS =>
-      intro hLt iPh hPh hPhT
-      simp only [hPhdrs] at hPh hPhT ⊢
-      have hSecLtE : iS < e.sections.size := by rw [hSecSz] at hLt; exact hLt
-      rw [syncDtStrszInFile_sections_offset e iS hLt hSecLtE]
-      have hBase := hLoad.pt_interp_agrees
-      unfold ElfFile.ptInterpAgreement at hBase
-      rw [hI] at hBase
-      exact hBase hSecLtE iPh hPh hPhT
-  · unfold ElfFile.ptDynamicAgreement
-    rw [syncDtStrszInFile_dynamicIdx e]
-    cases hD : e.dynamicIdx with
-    | none => trivial
-    | some iS =>
-      intro hLt iPh hPh hPhT
-      simp only [hPhdrs] at hPh hPhT ⊢
-      have hSecLtE : iS < e.sections.size := by rw [hSecSz] at hLt; exact hLt
-      rw [syncDtStrszInFile_sections_offset e iS hLt hSecLtE]
-      have hBase := hLoad.pt_dynamic_agrees
-      unfold ElfFile.ptDynamicAgreement at hBase
-      rw [hD] at hBase
-      exact hBase hSecLtE iPh hPh hPhT
-  · unfold ElfFile.segmentCongruence
-    intro iPh hPh hPhT
-    simp only [hPhdrs] at hPh hPhT ⊢
-    exact hLoad.segment_congruent iPh hPh hPhT
+    (syncDtStrszInFile e).IsLoadable :=
+  (syncDtStrszInFile_layout e).loadable hDs (syncDtStrszInFile_preserves_valid e hLoad.toIsValid) hLoad
 
 /-! ## `syncDtStrszInFile` preserves the structural disjointness inputs
 
@@ -365,23 +284,14 @@ theorem syncDtStrszInFile_preserves_loadable (e : ElfFile) (hLoad : e.IsLoadable
     end-to-end `prepLayout_syncDtStrsz_preserves_loadable` below. -/
 
 @[simp] theorem syncDtStrszInFile_header (e : ElfFile) :
-    (syncDtStrszInFile e).header = e.header := by
-  rcases syncDtStrszInFile_cases e with hEq | ⟨iDyn, hLt, dyn, nz, hContent, hEq⟩
-  · rw [hEq]
-  · rw [hEq]; simp
+    (syncDtStrszInFile e).header = e.header :=
+  (syncDtStrszInFile_layout e).header
 
 /-- `dynstr` preserved (needs the dynstr witness for the disjoint-index facts). -/
 theorem syncDtStrszInFile_dynstr (e : ElfFile)
     {ds : StringTable} (hDs : e.dynstr = some ds) :
-    (syncDtStrszInFile e).dynstr = e.dynstr := by
-  rcases syncDtStrszInFile_cases e with hEq | ⟨iDyn, hLt, dyn, nz, hContent, hEq⟩
-  · rw [hEq]
-  · rw [hEq]
-    have hShstrNe : iDyn ≠ e.header.shstrndx.toNat :=
-      ElfFile.shstrndx_ne_of_content_dynamic_of_dynstr e hLt hContent hDs
-    apply ElfFile.updateSectionContent_dynstr_eq _ _ _ hShstrNe
-    intro iStr hStr
-    exact (ElfFile.dynstrIdx_target_ne_of_content_dynamic e hLt hContent hDs hStr).symm
+    (syncDtStrszInFile e).dynstr = e.dynstr :=
+  (syncDtStrszInFile_layout e).pool hDs
 
 theorem syncDtStrszInFile_headerPhdrDisjoint (e : ElfFile)
     (h : e.headerPhdrDisjoint) : (syncDtStrszInFile e).headerPhdrDisjoint := by
