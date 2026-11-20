@@ -1,0 +1,207 @@
+{
+  "version-only": {
+    "command": [
+      0,
+      "",
+      ""
+    ],
+    "files": {
+      ".so": {
+        "sha256": "ff01cffa5affb5143a3ddacf8bfece51efc0d495a78f9f1531bfe0ae6b963629",
+        "linked": {
+          "revision": 1,
+          "count": 2,
+          "sectionInfo": 1,
+          "linkKind": 3,
+          "provider": "libstapi.so",
+          "auxiliary": [
+            [
+              "VERS_1",
+              95058209,
+              0,
+              3
+            ],
+            [
+              "VERS_2",
+              95058210,
+              0,
+              2
+            ]
+          ],
+          "linkedNeeded": [
+            "libhiapi.so"
+          ]
+        },
+        "guest": [
+          0,
+          "71 99",
+          ""
+        ],
+        "key": 1
+      },
+      ".out": {
+        "sha256": "8f88379c64533a92441fbee460be4772e29d8d0f460884cd875093e39b08b920",
+        "linked": {
+          "revision": 1,
+          "count": 2,
+          "sectionInfo": 1,
+          "linkKind": 3,
+          "provider": "libstapi.so",
+          "auxiliary": [
+            [
+              "VERS_1",
+              95058209,
+              0,
+              3
+            ],
+            [
+              "VERS_2",
+              95058210,
+              0,
+              2
+            ]
+          ],
+          "linkedNeeded": [
+            "libhiapi.so"
+          ]
+        },
+        "guest": [
+          0,
+          "35 99",
+          ""
+        ],
+        "key": 1
+      }
+    },
+    "untouchedDestination": false
+  },
+  "both-linked": {
+    "command": [
+      1,
+      "",
+      "patchelf: dynamic compaction conflicts with an elected source read"
+    ],
+    "files": {
+      ".so": {
+        "sha256": "887bead972bc152f0297bc063dfd8fb4414c4ce18cc687a8905c29dc40fab8b3",
+        "linked": {
+          "revision": 1,
+          "count": 2,
+          "sectionInfo": 1,
+          "linkKind": 3,
+          "provider": "libstapi.so",
+          "auxiliary": [
+            [
+              "VERS_1",
+              95058209,
+              0,
+              3
+            ],
+            [
+              "VERS_2",
+              95058210,
+              0,
+              2
+            ]
+          ],
+          "linkedNeeded": [
+            "libstapi.so"
+          ]
+        },
+        "guest": [
+          0,
+          "71 99",
+          ""
+        ],
+        "key": 1
+      }
+    },
+    "untouchedDestination": true
+  },
+  "self": {
+    "command": [
+      1,
+      "",
+      "patchelf: invalid section VERNEED extent or pool"
+    ],
+    "files": {
+      ".so": {
+        "sha256": "2469507e1800c34c7649eb70ea83d621665c293504c64f001b983fb5ee169b7a",
+        "linked": {
+          "linkKind": 1879048190,
+          "revision": 1,
+          "count": 2
+        },
+        "guest": [
+          0,
+          "71 99",
+          ""
+        ],
+        "key": 1
+      }
+    },
+    "untouchedDestination": true
+  },
+  "feasible": {
+    "sha256": "29d1a074216d012a52913c2b7bd96ba921a76d1ae645df7930ad7d88bef363ce",
+    "linked": {
+      "revision": 1,
+      "count": 2,
+      "sectionInfo": 1,
+      "linkKind": 3,
+      "provider": "libstapi.so",
+      "auxiliary": [
+        [
+          "VERS_1",
+          95058209,
+          0,
+          3
+        ],
+        [
+          "VERS_2",
+          95058210,
+          0,
+          2
+        ]
+      ],
+      "linkedNeeded": [
+        "libstapi.so"
+      ]
+    },
+    "guest": [
+      0,
+      "35 99",
+      ""
+    ],
+    "check": "both-feasible.so Except.ok \"(false, (true, (true, (true, (true, true))))) Except.ok () [(65536, [#[(23, 1026, 1), (23, 1026, 2)], #[(23, 1026, 1), (23, 1026, 2)]]),\\n (32768, [#[(23, 1026, 1), (23, 1026, 2)], #[(23, 1026, 1), (23, 1026, 2)]]),\\n (16384, [#[(23, 1026, 1), (23, 1026, 2)], #[(23, 1026, 1), (23, 1026, 2)]]),\\n (8192, [#[(23, 1026, 1), (23, 1026, 2)], #[(23, 1026, 1), (23, 1026, 2)]]),\\n (4096, [#[(23, 1026, 1), (23, 1026, 2)], #[(23, 1026, 1), (23, 1026, 2)]])]\""
+  },
+  "original": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+  "editor": "01658aed2b0877ba9d62a23e91e7a640658e6791e0a65ad7f8f37405d2e8d4db",
+  "actualVersionProviderReads": [
+    "([[\"libstapi.so\"]],",
+    " [(65536, [[\"libhiapi.so\"], [\"libhiapi.so\"]]),",
+    "  (32768, [[\"libhiapi.so\"], [\"libhiapi.so\"]]),",
+    "  (16384, [[\"libhiapi.so\"], [\"libhiapi.so\"]]),",
+    "  (8192, [[\"libhiapi.so\"], [\"libhiapi.so\"]]),",
+    "  (4096, [[\"libhiapi.so\"], [\"libhiapi.so\"]])])",
+    "([[\"libstapi.so\"]],",
+    " [(65536, [[\"libhiapi.so\"], [\"libhiapi.so\"]]),",
+    "  (32768, [[\"libhiapi.so\"], [\"libhiapi.so\"]]),",
+    "  (16384, [[\"libhiapi.so\"], [\"libhiapi.so\"]]),",
+    "  (8192, [[\"libhiapi.so\"], [\"libhiapi.so\"]]),",
+    "  (4096, [[\"libhiapi.so\"], [\"libhiapi.so\"]])])",
+    "([[\"libstapi.so\"]],",
+    " [(65536, [[\"libhiapi.so\"], [\"libhiapi.so\"]]),",
+    "  (32768, [[\"libhiapi.so\"], [\"libhiapi.so\"]]),",
+    "  (16384, [[\"libhiapi.so\"], [\"libhiapi.so\"]]),",
+    "  (8192, [[\"libhiapi.so\"], [\"libhiapi.so\"]]),",
+    "  (4096, [[\"libhiapi.so\"], [\"libhiapi.so\"]])])",
+    "([[\"libstapi.so\"]],",
+    " [(65536, [[\"libhiapi.so\"], [\"libhiapi.so\"]]),",
+    "  (32768, [[\"libhiapi.so\"], [\"libhiapi.so\"]]),",
+    "  (16384, [[\"libhiapi.so\"], [\"libhiapi.so\"]]),",
+    "  (8192, [[\"libhiapi.so\"], [\"libhiapi.so\"]]),",
+    "  (4096, [[\"libhiapi.so\"], [\"libhiapi.so\"]])])",
+    "invalid section VERNEED extent or pool"
+  ]
+}
