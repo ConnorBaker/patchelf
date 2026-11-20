@@ -1,0 +1,9 @@
+# Coherent f676 selector and shared validity product
+
+Product **3b200c7e791511b3f1fc46be31d098f521ac789b** joins the exact **f676598b** `ReplacePath` selector with the exact **e50e86a4** generalized existing validity proof. Relative to f676, the sole product difference is `GrowEOF`; relative to the [consistent e50/f8 baseline](../joined-f8/README.md), the sole product difference is the exact f676 `ReplacePath`. Other product sources, FFI, SDK and Cli remain unchanged.
+
+All **15 necessary source-reverse product modules** were deleted and rebuilt through actual CLI/Main using strict `lake --rehash --wfail build +MODULE...` Lean-artifact targets. This is a proof-product build: **no native executable was linked**. All118 actual setup records, including the earlier additional test root, were audited: **7,149 compiler import-facet bindings** match the selected actual sources/facets;103 modules inherit the already consistent baseline and15 are fresh. The inherited extra test's prior warnings are preserved in the baseline receipt; the15 rebuilt modules produce no warnings.
+
+Whole product source is118 files / **34,976 physical / 31,497 nonblank**, down3/3 from e50 due only to f676's selector change. This is not the final research/public cone cost. `needed_proof_recovery` receives the frozen coherent product and exclusively rebuilds the final compact public proof graph. Earlier f8 public controls are not silently transferred to that changed selector.
+
+`product-bindings.json.gz` records every actual compiler setup's source/facet hashes and imported facets. `removed.json.gz` preserves the210 removed artifacts, `affected.json` names the15 modules and `product.log` preserves their successful compilation. Run `python3 verify.py --product LEAN_ROOT --sdk SDK_ROOT` to audit the exact selected source/facet/import graph. The recorded replay checks this existing proof-product; it does not build or claim a native successor.
