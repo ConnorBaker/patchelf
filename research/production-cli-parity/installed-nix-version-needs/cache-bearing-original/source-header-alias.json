@@ -1,0 +1,80 @@
+[
+  {
+    "case": "header-pool-backed",
+    "input": {
+      "sha256": "41bfb0f45ed9357ecf3776a64532aece8b4382548a798c0770dab107733f62e8",
+      "phnum": 256,
+      "poolStart": 7,
+      "poolSize": 50,
+      "first": 0,
+      "last": 0
+    },
+    "emitted": {
+      "sha256": "f5a810f915d4d47369e5820bc68829cfd389fb16fdf8af51980ab660aa3d52a5",
+      "phnum": 254,
+      "poolStart": 7,
+      "poolSize": 50,
+      "first": 0,
+      "last": 254
+    },
+    "changedPoolBytes": [
+      49
+    ],
+    "log": [
+      "source validateBytes accepted",
+      "(11139072, 11139072, Patchelf.Elf.ParseError.strtabMalformed)"
+    ]
+  },
+  {
+    "case": "header-equal",
+    "input": {
+      "sha256": "dddc0356501fe9c0feb54e620b6b727d60f0ebd2927b73ca5ea8546affd914e3",
+      "phnum": 256,
+      "poolStart": 61,
+      "poolSize": 1,
+      "first": 0,
+      "last": 0
+    },
+    "emitted": {
+      "sha256": "ba2dcaa62ed7f63801077dd3bf95e7228c5f6b8a90090612e61b9ff0d3a84d42",
+      "phnum": 254,
+      "poolStart": 61,
+      "poolSize": 1,
+      "first": 0,
+      "last": 0
+    },
+    "changedPoolBytes": [],
+    "log": [
+      "source validateBytes accepted",
+      "emitted parse accepted"
+    ]
+  },
+  {
+    "case": "header-interior-change",
+    "input": {
+      "sha256": "357e1b6f4624d390104a80b92e2e94c063f8331cfe9fde1cf2fbaf72ed379f59",
+      "phnum": 256,
+      "poolStart": 7,
+      "poolSize": 55,
+      "first": 0,
+      "last": 0
+    },
+    "emitted": {
+      "sha256": "1b66dec25136ad37ad5b21b096aff90e8b283093cac07d46ebd9cd12e61efb20",
+      "phnum": 254,
+      "poolStart": 7,
+      "poolSize": 55,
+      "first": 0,
+      "last": 0
+    },
+    "changedPoolBytes": [
+      49,
+      50,
+      53
+    ],
+    "log": [
+      "source validateBytes accepted",
+      "emitted parse accepted"
+    ]
+  }
+]
