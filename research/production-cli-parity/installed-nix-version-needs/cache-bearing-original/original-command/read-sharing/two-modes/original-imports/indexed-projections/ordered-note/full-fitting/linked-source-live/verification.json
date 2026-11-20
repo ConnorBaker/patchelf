@@ -1,0 +1,65 @@
+{
+  "product": "unchanged f8/45f65e969 shared parent",
+  "sdk": "Lean 4.29.1 f72c35b3f637c8c6571d353742168ab66cc22c00",
+  "parent_source": "45f65e969",
+  "public_projection": "7f1e5e813fbc9a7ac241fd2e28b814476bfc0703",
+  "strict_compile": [
+    "WalkNames",
+    "EraseLive",
+    "LinkedLive",
+    "BodyLive"
+  ],
+  "kernel": {
+    "BodyLive": 0
+  },
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "transitive_pairs_verified": 318,
+  "controls": [
+    {
+      "input": "cli-cached",
+      "sha256": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "size": 8456969,
+      "result": [
+        1,
+        28,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "input": "lib-cached",
+      "sha256": "36a0ece641ac6dbead2adb0c67937d71c3778aa5bfc2dc74d51f310f6906b7ff",
+      "size": 11122225,
+      "result": [
+        1,
+        35,
+        true,
+        false,
+        false
+      ]
+    }
+  ],
+  "provider33": {
+    "source": "indexed-projections/checks/ProviderControl.lean",
+    "result": [
+      33,
+      true,
+      true,
+      true,
+      [
+        "invalid section VERNEED provider",
+        "ok",
+        "missing section VERNEED pool",
+        "invalid section VERNEED extent or pool",
+        "invalid section VERNEED extent or pool",
+        "invalid section VERNEED extent or pool",
+        "section VERNEED count exceeds extent"
+      ]
+    ]
+  }
+}
