@@ -1,0 +1,15 @@
+# MIPS debug-map destination through a path edit
+
+At entry to the cross-linked MIPS32 little-endian executable, glibc has already written its debugger rendezvous pointer. The GDB remote probe stops qemu at the ELF entry address, reads both candidate words in the same inferior and dereferences the elected pointer to check the first `r_debug` field. The fixture originally elects writable address `0x420010` with both active dynamic tags. Change just the two tag values so that both elect another unique writable word, `0x424000`, in the zero-filled part of the same LOAD. Keep the named section at its original address. [Probe](debug.py) · [Memory observations](debug.json)
+
+| Source | Loader writes before edit | After allocating RPATH, Lean cce725c4 and f233c0b6 | After allocating RPATH, upstream 2b4b49d |
+| --- | --- | --- | --- |
+| Original named section | Original word | Original word | Original word |
+| Named section still at original word, tags elect alternate | Alternate word | Original word | Original word |
+| Named section removed, tags elect alternate | Alternate word | Alternate word | Faults before entry |
+
+On the named alternate, all four launches return 46 and print the same four expected lines. Nevertheless the write moves. Both edited Lean executables and upstream change the relative tag to point at the section; the absolute tag still points at the alternate. Glibc gives the relative tag precedence. When the section is absent, the Lean editions retain the original alternate; upstream writes a zero offset, pointing glibc at the read-only relative slot. These are observations of the tested guest loader. [Files, requests and guest results](result.json) · [glibc MIPS debug-entry setup](https://codebrowser.dev/glibc/glibc/sysdeps/mips/dl-debug.h.html#30)
+
+Removing a preceding dependency instead of allocating a path preserves the alternate relative target for all three writers. The historical named-section oracle reports false on the live alternate input and true on its changed output. It elects the first relative tag anywhere in the declared DYNAMIC extent, including past a terminator; it requires a named section and supports little endian. The repository's upstream big- and little-endian prebuilt fixtures contain only the absolute tag. Their six edits apiece retain the absolute address, giving zero relative-tag coverage. [Historical observer](../../observe-mips.py) · [Current controls](run.py)
+
+Run `python3 run.py --out NEW --suite CROSS_SUITE --repo UPSTREAM_CHECKOUT --cce FIRST_EDITOR --f233 SECOND_EDITOR --upstream CPP_EDITOR`. The cross suite layout is described in the existing foreign ELF tests. Replay uses the original program and cross objcopy, verifies their fixture hashes, materializes the shipped prebuilt inputs from upstream git, then compares the outputs, loader status and breakpoint snapshots. Debugger pointer addresses may vary between runs; the selected word and pointed-to version are checked. [Historical missing-section observation](../../mips-rld-map-referent.md)
