@@ -1,0 +1,17 @@
+'Patchelf.Elf.ClassView.sharedPathNameSource_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.sharedImports_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+later-long-hole Except.error "inaccessible i386 relocation memory"
+early-invalid-name-before-map Except.error "invalid dynamic symbol name"
+zero-out-of-range Except.error "unsupported i386 runtime extent"
+zero-without-mapping Except.error "inaccessible i386 relocation memory"
+nonnul-empty-and-partial Except.ok [#[some { data := #[65] }, some { data := #[] }],
+ #[some { data := #[65] }],
+ #[some { data := #[65] }],
+ #[some { data := #[65] }, some { data := #[] }],
+ #[],
+ #[some { data := #[65] }, some { data := #[] }]]
+overlapping-second-row Except.ok [#[some { data := #[65] }], #[some { data := #[65] }, none]]
+missing-later-symbol-name Except.error "invalid dynamic symbol name"
+zero-width-prefix-only Except.ok [#[]]
+'Patchelf.Elf.ClassView.sharedPathNameSource_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.sharedImports_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

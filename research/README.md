@@ -4,6 +4,8 @@ The planned research recommendation is complete. The whole executable ELF port, 
 
 ## Current state
 
+The [symbol-prefix comparison](production-cli-parity/path-version-needs/mapped-symbol-prefix/README.md) proves equality of the actual ordered reader, including refusals, when repeated symbol extents share a backed origin. Interpreted import resolution on the installed Nix library took 4.18–4.72 seconds with sharing and 10.39–10.44 seconds previously in two runs each. It adds 19 production lines. A failed sample can repeat work. Production selection and native command performance remain open.
+
 The [versioned-import proof](production-cli-parity/installed-nix-version-needs/cache-bearing-original/original-command/read-sharing/two-modes/original-imports/README.md) uses only the symbol ordinals that relocations select. A missing name at a selected ordinal refuses enrollment. A present empty name succeeds. The independent section reader still needs a valid numeric string-table link. The public proof grew by 113 physical lines.
 
 The [growing RUNPATH source theorem](production-cli-parity/nix-occupied-version-slot/interior-application/table-placement/growing-placed-source/README.md) connects the typed placement to ordinary SET on five original inputs. Its conditions include the chosen pool owner, matching page contexts and the absence of local version definitions. The executable proof imports 46,763 physical lines, up 3,484 from the preceding proof. The independent original-file domain and whole-port concision remain open.
