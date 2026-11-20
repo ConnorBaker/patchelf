@@ -1,0 +1,66 @@
+{
+  "original": [
+    {
+      "sha256": "0741fb7c6bc851ae4557728930c36ff7ebd15aabd42332fbffd5241baf9fb45b",
+      "length": 70800,
+      "raw_old": 1,
+      "returncode": 0,
+      "constructor": "dynstr=4b0 maps=r-xp old_bss=0000000000000000"
+    },
+    {
+      "sha256": "e9cf384c3035ea37988add99918976face5be1eec3221340465c0714ddbfe838",
+      "length": 70584,
+      "raw_old": 1,
+      "returncode": 3,
+      "constructor": "dynstr=4b0 maps=r-xp old_bss=0000000000000000"
+    }
+  ],
+  "additional section": [
+    {
+      "sha256": "89991f5bc771b21282fd40b5f3e261a90dff42a94d24ed26462e822a1a065550",
+      "length": 199608,
+      "raw_old": 0,
+      "returncode": 0,
+      "constructor": "dynstr=30290 maps=r--p old_bss=0000000000000000"
+    },
+    {
+      "sha256": "447e8657c2a2ee515e017bcc0af28ef9968b9e4b653da352afe2502f9a97fc21",
+      "length": 137328,
+      "raw_old": 0,
+      "returncode": 3,
+      "constructor": "dynstr=30290 maps=r--p old_bss=0000000000000000"
+    }
+  ],
+  "writable tail, first trial": [
+    {
+      "sha256": "da691d5e5685d1ce077bbfe396eaac1781c80f553a6b280aae724bedc22beced",
+      "length": 71296,
+      "raw_old": 1,
+      "returncode": 0,
+      "constructor": "dynstr=20018 maps=rw-p old_bss=0000000000000000"
+    },
+    {
+      "sha256": "c783f4d3a203cf8ee68bd073ff628a91bd134d4c34997716e494fc5dfd404504",
+      "length": 67992,
+      "raw_old": 0,
+      "returncode": 3,
+      "constructor": "dynstr=20018 maps=rw-p old_bss=0000000000000000"
+    }
+  ],
+  "RX shift, first trial": [
+    {
+      "sha256": "aa41986d7b311d46a30c3462f431a00f7b2cc2fde24b12399d8a62d69f9177c3",
+      "length": 136336,
+      "raw_old": 2,
+      "returncode": 0,
+      "constructor": "dynstr=fd18 maps=r-xp old_bss=0000000000000000"
+    },
+    {
+      "sha256": "5477c01fd4ae671a0dae3a77929fafc12f9b4a253522ee51253bf4415f04012c",
+      "length": 136120,
+      "raw_old": 1,
+      "returncode": 3,
+      "constructor": "dynstr=fd18 maps=r-xp old_bss=0000000000000000"
+    }
+  ]
+}

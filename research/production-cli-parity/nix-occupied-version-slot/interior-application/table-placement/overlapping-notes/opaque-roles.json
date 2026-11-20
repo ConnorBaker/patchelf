@@ -1,0 +1,549 @@
+{
+  "source": "0741fb7c6bc851ae4557728930c36ff7ebd15aabd42332fbffd5241baf9fb45b",
+  "candidate": "4ff4f6deb95deffe99dd5e3d5cd4e8833e4d472cf24da41bcea1e091230b199c",
+  "upstream": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "strip_version": "GNU strip (GNU Binutils for Ubuntu) 2.42",
+  "request": "/lib/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+  "cases": {
+    "source": [
+      {
+        "sha256": "0741fb7c6bc851ae4557728930c36ff7ebd15aabd42332fbffd5241baf9fb45b",
+        "guest": 0,
+        "programs": [
+          {
+            "type": "0x4",
+            "offset_address_size_flags": [
+              [
+                596,
+                596,
+                68,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": true
+          },
+          {
+            "type": "0x600000fb",
+            "offset_address_size_flags": [
+              [
+                632,
+                632,
+                32,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": true
+          }
+        ]
+      },
+      {
+        "sha256": "e9cf384c3035ea37988add99918976face5be1eec3221340465c0714ddbfe838",
+        "guest": 3,
+        "programs": [
+          {
+            "type": "0x4",
+            "offset_address_size_flags": [
+              [
+                596,
+                596,
+                68,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": true
+          },
+          {
+            "type": "0x600000fb",
+            "offset_address_size_flags": [
+              [
+                632,
+                632,
+                32,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": true
+          }
+        ]
+      }
+    ],
+    "public": [
+      {
+        "sha256": "0a858b4c305749e27c01ba97f0e76996ce4869b6340150f821aebdb126d2c97a",
+        "guest": 0,
+        "programs": [
+          {
+            "type": "0x4",
+            "offset_address_size_flags": [
+              [
+                596,
+                596,
+                68,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": true
+          },
+          {
+            "type": "0x600000fb",
+            "offset_address_size_flags": [
+              [
+                632,
+                632,
+                32,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": true
+          }
+        ]
+      },
+      {
+        "sha256": "d5b7c21b78d6dc7500a8bbaefe3d817e64738eb424830346cb792791fe8a9fba",
+        "guest": -11,
+        "programs": [
+          {
+            "type": "0x4",
+            "offset_address_size_flags": [
+              [
+                596,
+                596,
+                68,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": true
+          },
+          {
+            "type": "0x600000fb",
+            "offset_address_size_flags": [
+              [
+                632,
+                632,
+                32,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": true
+          }
+        ]
+      }
+    ],
+    "upstream": [
+      {
+        "sha256": "2e2b7a6490cadb74ae0a11e40542d718af623c0eff1f32b76850bf8e7456d549",
+        "guest": 0,
+        "programs": [
+          {
+            "type": "0x4",
+            "offset_address_size_flags": [
+              [
+                132896,
+                198432,
+                36,
+                4
+              ],
+              [
+                132936,
+                198472,
+                32,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": false
+          },
+          {
+            "type": "0x600000fb",
+            "offset_address_size_flags": [
+              [
+                632,
+                632,
+                32,
+                4
+              ]
+            ],
+            "complete_payload_equal": false,
+            "source_headers_equal": true
+          }
+        ]
+      },
+      {
+        "sha256": "28e171e2e9c645fb7f1e7114d19990b9f9ff37167688e9816ae87af4c12198d1",
+        "guest": 3,
+        "programs": [
+          {
+            "type": "0x4",
+            "offset_address_size_flags": [
+              [
+                132896,
+                198432,
+                36,
+                4
+              ],
+              [
+                132936,
+                198472,
+                32,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": false
+          },
+          {
+            "type": "0x600000fb",
+            "offset_address_size_flags": [
+              [
+                0,
+                632,
+                0,
+                4
+              ]
+            ],
+            "complete_payload_equal": false,
+            "source_headers_equal": false
+          }
+        ]
+      }
+    ],
+    "retarget": [
+      {
+        "sha256": "7a87af8360b19f408ccae9ef56084caba533f4b77ea7008435979ef203551c91",
+        "guest": 0,
+        "programs": [
+          {
+            "type": "0x4",
+            "offset_address_size_flags": [
+              [
+                197196,
+                197196,
+                68,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": false
+          },
+          {
+            "type": "0x600000fb",
+            "offset_address_size_flags": [
+              [
+                197232,
+                197232,
+                32,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": false
+          }
+        ]
+      },
+      {
+        "sha256": "0c4efe4226eb66d017a464d61d2adee9387e8e6815af2d6c1f0cc9ed1af6c5d4",
+        "guest": 3,
+        "programs": [
+          {
+            "type": "0x4",
+            "offset_address_size_flags": [
+              [
+                131660,
+                197196,
+                68,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": false
+          },
+          {
+            "type": "0x600000fb",
+            "offset_address_size_flags": [
+              [
+                131696,
+                197232,
+                32,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": false
+          }
+        ]
+      }
+    ],
+    "empty": [
+      {
+        "sha256": "eacae966a48796848506bd7e98eab990de388da476423cb963517c3ad3523883",
+        "guest": 0,
+        "programs": [
+          {
+            "type": "0x4",
+            "offset_address_size_flags": [
+              [
+                197196,
+                197196,
+                68,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": false
+          },
+          {
+            "type": "0x600000fb",
+            "offset_address_size_flags": [
+              [
+                632,
+                632,
+                32,
+                4
+              ]
+            ],
+            "complete_payload_equal": false,
+            "source_headers_equal": true
+          }
+        ]
+      },
+      {
+        "sha256": "9f5dd9d323d78524094c0e0fcec59c2f19863a51b18e76dc165064bf1813cd59",
+        "guest": 3,
+        "programs": [
+          {
+            "type": "0x4",
+            "offset_address_size_flags": [
+              [
+                131660,
+                197196,
+                68,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": false
+          },
+          {
+            "type": "0x600000fb",
+            "offset_address_size_flags": [
+              [
+                0,
+                632,
+                0,
+                4
+              ]
+            ],
+            "complete_payload_equal": false,
+            "source_headers_equal": false
+          }
+        ]
+      }
+    ],
+    "fixed": [
+      {
+        "sha256": "a057fe2458a70327f1dd27d0c408b570fc094498ee50a2199b09c6d9e9d2d5c7",
+        "guest": 0,
+        "programs": [
+          {
+            "type": "0x4",
+            "offset_address_size_flags": [
+              [
+                197196,
+                197196,
+                68,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": false
+          },
+          {
+            "type": "0x600000fb",
+            "offset_address_size_flags": [
+              [
+                632,
+                632,
+                32,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": true
+          }
+        ]
+      },
+      {
+        "sha256": "9f5dd9d323d78524094c0e0fcec59c2f19863a51b18e76dc165064bf1813cd59",
+        "guest": 3,
+        "programs": [
+          {
+            "type": "0x4",
+            "offset_address_size_flags": [
+              [
+                131660,
+                197196,
+                68,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": false
+          },
+          {
+            "type": "0x600000fb",
+            "offset_address_size_flags": [
+              [
+                0,
+                632,
+                0,
+                4
+              ]
+            ],
+            "complete_payload_equal": false,
+            "source_headers_equal": false
+          }
+        ]
+      }
+    ],
+    "rebind": [
+      {
+        "sha256": "7a8b2f3de9ea982eaa04dd96096bf94f136ae68e07c934758e2e45ebfa0fb632",
+        "guest": 0,
+        "programs": [
+          {
+            "type": "0x4",
+            "offset_address_size_flags": [
+              [
+                197196,
+                197196,
+                68,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": false
+          },
+          {
+            "type": "0x600000fb",
+            "offset_address_size_flags": [
+              [
+                632,
+                632,
+                32,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": true
+          }
+        ]
+      },
+      {
+        "sha256": "e1eb8149c7e6bdd902614e149804ecf55b8ca68fa0f388c28dd434772f4ecef2",
+        "guest": 3,
+        "programs": [
+          {
+            "type": "0x4",
+            "offset_address_size_flags": [
+              [
+                131660,
+                197196,
+                36,
+                4
+              ]
+            ],
+            "complete_payload_equal": false,
+            "source_headers_equal": false
+          },
+          {
+            "type": "0x600000fb",
+            "offset_address_size_flags": [
+              [
+                632,
+                632,
+                32,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": true
+          }
+        ]
+      }
+    ],
+    "additional": [
+      {
+        "sha256": "89991f5bc771b21282fd40b5f3e261a90dff42a94d24ed26462e822a1a065550",
+        "guest": 0,
+        "programs": [
+          {
+            "type": "0x4",
+            "offset_address_size_flags": [
+              [
+                197196,
+                197196,
+                68,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": false
+          },
+          {
+            "type": "0x600000fb",
+            "offset_address_size_flags": [
+              [
+                632,
+                632,
+                32,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": true
+          }
+        ]
+      },
+      {
+        "sha256": "447e8657c2a2ee515e017bcc0af28ef9968b9e4b653da352afe2502f9a97fc21",
+        "guest": 3,
+        "programs": [
+          {
+            "type": "0x4",
+            "offset_address_size_flags": [
+              [
+                131660,
+                197196,
+                68,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": false
+          },
+          {
+            "type": "0x600000fb",
+            "offset_address_size_flags": [
+              [
+                632,
+                632,
+                32,
+                4
+              ]
+            ],
+            "complete_payload_equal": true,
+            "source_headers_equal": true
+          }
+        ]
+      }
+    ]
+  }
+}
