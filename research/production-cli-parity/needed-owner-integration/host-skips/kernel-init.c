@@ -1,5 +1,7 @@
 #include <elf.h>
 #include <errno.h>
+#include <limits.h>
+#include <string.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -37,16 +39,27 @@ static void run(const char *path, int probe) {
     putchar('\n');
 }
 
+static int run_manifest(int probe) {
+    FILE *f = fopen("/targets", "r");
+    if (!f) return 1;
+    char path[PATH_MAX];
+    while (fgets(path, sizeof(path), f)) {
+        path[strcspn(path, "\n")] = 0;
+        run(path, probe);
+    }
+    int err = ferror(f);
+    fclose(f);
+    return err;
+}
+
 int main(void) {
     struct utsname name;
     setbuf(stdout, NULL);
     if (uname(&name) < 0) return 2;
     printf("GUEST %s %s %s\n", name.sysname, name.release, name.machine);
-    const char *files[] = {"/source", "/upstream", "/candidate", "/repaired", "/writer"};
-    unsigned count = access("/writer", F_OK) == 0 ? 5 : 4;
-    for (unsigned i=0; i<count; ++i) run(files[i], 0);
+    if (run_manifest(0)) return 3;
     if (rename("/probe", "/lib64/ld-linux-x86-64.so.2") < 0) return 4;
-    for (unsigned i=0; i<count; ++i) run(files[i], 1);
+    if (run_manifest(1)) return 5;
     puts("DONE");
     reboot(RB_POWER_OFF);
     return 1;

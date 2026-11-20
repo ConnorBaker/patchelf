@@ -1,10 +1,10 @@
 {
   "files": {
     "README.md": {
-      "sha256": "b5c899a7cead2d2c9a10c17c022d5371e723e01d31e9b926ea81e969fb6c6234",
-      "bytes": 6259,
-      "physical": 50,
-      "nonblank": 34
+      "sha256": "6205cd278e00dcfb2cbdd7c3d21104b8da5be84f7a09c71478892883b8c93e52",
+      "bytes": 7546,
+      "physical": 57,
+      "nonblank": 38
     },
     "census.py": {
       "sha256": "7541dfc3957f35658b2dba4429813387944a715881c6863b10bb40bbfbe9ecda",
@@ -59,6 +59,54 @@
     "evidence/41e/verification.json": {
       "sha256": "b316d351b1b61cb64d1f95236dcfd20dd58446d74a0c768503db1117beed12a5",
       "bytes": 2643
+    },
+    "evidence/463/CacheFrame.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "evidence/463/CommandSource.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "evidence/463/MainNeeded.log": {
+      "sha256": "e864a32682660b2ee56896637583ad95c2444f82e767391a70ab632137af1413",
+      "bytes": 213
+    },
+    "evidence/463/NeededDispatch.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "evidence/463/NormalFlags.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "evidence/463/PublicNeeded.log": {
+      "sha256": "4affa23a2cb42b13718bafdc6cacb611dd7abf62d1138ed7a58de47f1548d9c7",
+      "bytes": 568
+    },
+    "evidence/463/RunCommand.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "evidence/463/main-census.json": {
+      "sha256": "7ebd5625b253ff066f638eef75d7841571b8c052f65ba5b19053dc1a840fc726",
+      "bytes": 43389
+    },
+    "evidence/463/native.json": {
+      "sha256": "fdfe2860c5e1383a27b7ab817d360cd1167cc6869989b87a210c10dd9d9b1831",
+      "bytes": 11683
+    },
+    "evidence/463/qualify.log": {
+      "sha256": "cc0cf5b71351ec2d3f6362716dace6e8726320ac3dcda16fe01862d01ab83ba2",
+      "bytes": 430
+    },
+    "evidence/463/source-delta.json": {
+      "sha256": "ce90819bc3d8eed51fdb48798a9095867cc1fd10ae67c4b2080e1e450c2b5a01",
+      "bytes": 2287
+    },
+    "evidence/463/verification.json": {
+      "sha256": "9c94e9997016606258c6cb6f6eb2ee52b6247d0d1325ae77eebead1bfaaf06c9",
+      "bytes": 2792
     },
     "evidence/5df/CacheFrame.log": {
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -129,12 +177,12 @@
       "nonblank": 26
     },
     "pins.json": {
-      "sha256": "bf6c749540108f1ba0cd41915750250dc9c8fda10492b70b9116c11316b4f8b9",
-      "bytes": 2277
+      "sha256": "48cf318d89ded8e4f227cd07ba805204e5fbfbb7917d0bc9c774113b823dfeee",
+      "bytes": 3430
     },
     "replay.py": {
-      "sha256": "15ea49af54c28debb9d23fbecb952dcb86aee935ad4656a925f1e939aaf15eec",
-      "bytes": 2945,
+      "sha256": "d7031c586d99fc5efe67a13889f4935aad62de3acdbf681ca92133fa83c1e176",
+      "bytes": 2951,
       "physical": 36,
       "nonblank": 36
     },
@@ -193,5 +241,5 @@
       "nonblank": 118
     }
   },
-  "scope": "Source-pinned 5df normal NEEDED baseline plus independently compiled 41e dispatch adaptation; no production edits."
+  "scope": "Source-pinned 5df baseline, 41e dispatch adaptation and source-identical 463 interpreter migration; no production edits."
 }

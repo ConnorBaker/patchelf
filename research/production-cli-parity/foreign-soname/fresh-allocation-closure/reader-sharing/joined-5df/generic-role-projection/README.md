@@ -8,7 +8,7 @@ The library-size result depends on sharing three *existing mathematical statemen
 
 ### How the costs changed
 
-The richer record and compatibility adapters alone increased the six-root research union by one physical line. Removing the repeated field/geometry proofs brought the joint change to a reduction of 15 physical and 21 nonblank lines. Every affected individual caller imports more source. The joint saving is 0.33% of the old six-root research union; the ordinary binary has zero source retirement. The dependency-pair count in the six-root union went from 3,067 to 3,096. [Prior and candidate compiler inventories](baseline-bindings.json.gz) · [candidate census](bindings.json.gz)
+The richer record and compatibility adapters alone increased the six-root research union by one physical line. Removing the repeated field/geometry proofs brought the joint change to a reduction of 15 physical and 21 nonblank lines. Every affected individual caller imports more source. The union already contained the allocation backing and extent proofs. Their new consumers now pay for these shared files when counted in isolation; the union counts each file once. The joint saving is 0.33% of the old six-root research union; the ordinary binary has zero source retirement. The dependency-pair count in the six-root union went from 3,067 to 3,096. [Prior and candidate compiler inventories](baseline-bindings.json.gz) · [candidate census](bindings.json.gz)
 
 | Complete research root or union | Prior physical lines | Candidate physical lines | Change |
 | --- | ---: | ---: | ---: |

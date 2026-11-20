@@ -1,0 +1,71 @@
+{
+  "status": "pass",
+  "parent": "f233c0b6",
+  "parent_receipt_sha256": "b9af76b966bc5b3853942b2f1c64c1979c00e85617541a77b8822c457f89daf9",
+  "default_modules": 101,
+  "fresh": [
+    "Patchelf",
+    "Patchelf.CLI",
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Flags",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.PathSharing",
+    "Patchelf.Elf.ByteRoundtrip",
+    "Patchelf.Elf.Encoder",
+    "Patchelf.Elf.GrowEOFDisjointOfBase",
+    "Patchelf.Elf.NeededReplacement",
+    "Patchelf.Elf.NeededSpelling",
+    "Patchelf.Elf.OpAdapterPreservation",
+    "Patchelf.Elf.OpToElfFactor",
+    "Patchelf.Elf.OpToElfFactorGrow",
+    "Patchelf.Elf.OpToElfFactorGrowDynstr",
+    "Patchelf.Elf.PoolGrowth",
+    "Patchelf.Elf.SharedProgramSchema",
+    "Patchelf.Elf.Tactic.SpliceSimproc",
+    "Patchelf.Main"
+  ],
+  "retained": 80,
+  "bindings": 5376,
+  "facets": 695,
+  "binary_sha256": "a4022c745feb873e8f0d117b6336e9761bec76d783941de6153aa3be995d5409",
+  "counts": {
+    "parent": {
+      "whole_source": {
+        "modules": 105,
+        "physical": 31673,
+        "nonblank": 28540
+      },
+      "default_module_set": {
+        "modules": 100,
+        "physical": 31518,
+        "nonblank": 28404
+      },
+      "actual_Main": {
+        "modules": 88,
+        "physical": 25907,
+        "nonblank": 23209
+      }
+    },
+    "shared": {
+      "whole_source": {
+        "modules": 106,
+        "physical": 31704,
+        "nonblank": 28568
+      },
+      "default_module_set": {
+        "modules": 101,
+        "physical": 31549,
+        "nonblank": 28432
+      },
+      "actual_Main": {
+        "modules": 89,
+        "physical": 25937,
+        "nonblank": 23236
+      }
+    }
+  },
+  "prebuild_census_correction": "static glob omitted umbrella Patchelf and included non-default SpliceSimprocTest; actual compiler imports/logs verify full selected reverse fresh",
+  "scope": "source-reverse warm build; not independent cold baseline"
+}

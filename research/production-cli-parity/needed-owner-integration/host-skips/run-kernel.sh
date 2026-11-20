@@ -2,7 +2,7 @@
 # Build an initramfs from probe.py's actual four files and run Linux under system TCG.
 set -eu
 if [ "$#" -lt 9 ] || [ "$#" -gt 10 ]; then
-    echo "usage: $0 PROBE_WORK CROSS_CC SYSROOT QEMU_SYSTEM BIOS QEMU_DATA KERNEL FRESH_WORK QEMU_MODULE_DIR [WRITER_OUTPUT]" >&2
+    echo "usage: $0 PROBE_WORK CROSS_CC SYSROOT QEMU_SYSTEM BIOS QEMU_DATA KERNEL FRESH_WORK QEMU_MODULE_DIR [WRITER_OUTPUT_OR_DIRECTORY]" >&2
     exit 2
 fi
 probe=$(realpath "$1"); cc=$(realpath "$2"); sysroot=$(realpath "$3")
@@ -12,7 +12,21 @@ here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 mkdir "$work"; mkdir -p "$work/image"/dev "$work/image"/lib64 "$work/image"/lib
 "$cc" -static -O2 "$here/kernel-init.c" -o "$work/image/init"
 for input in source upstream candidate repaired; do cp "$probe/$input" "$work/image/$input"; done
-if [ "$#" -eq 10 ]; then cp "${10}" "$work/image/writer"; fi
+printf '/%s\n' source upstream candidate repaired > "$work/image/targets"
+if [ "$#" -eq 10 ]; then
+    if [ -d "${10}" ]; then
+        mkdir "$work/image/variants"
+        for file in "${10}"/*; do
+            test -f "$file"
+            name=$(basename "$file")
+            cp "$file" "$work/image/variants/$name"
+            printf '/variants/%s\n' "$name" >> "$work/image/targets"
+        done
+    else
+        cp "${10}" "$work/image/writer"
+        printf '/writer\n' >> "$work/image/targets"
+    fi
+fi
 cp "$probe/probe-root/lib64/ld-linux-x86-64.so.2" "$work/image/probe"
 cp "$sysroot/lib/ld-linux-x86-64.so.2" "$work/image/lib64/"
 cp "$sysroot/lib/libc.so.6" "$work/image/lib/"

@@ -1,0 +1,423 @@
+{
+  "writer_source": "3edb979ebed5dc0999916fe8cd2b3937334d6de7",
+  "writer": "b11e4bfb4c397e8f07072a503d8b90fd752c815ebb138b6ccb87b553a40c8c18",
+  "command": [
+    "--set-rpath",
+    "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "--output",
+    "out",
+    "source"
+  ],
+  "image": "5bd468f458133acd46e6a88c9416c308a0e1e0a1ba6a82fb7338ff62597a4a2e",
+  "kernel": "Debian Linux 6.1.0-50-amd64 (6.1.176)",
+  "linux_observations": {
+    "budget-new": {
+      "sha256": "5e73d1a8f53fa923466dd4d7191ed8f4f5009f12b7dad33d86103586a67081b9",
+      "bytes": 16080,
+      "phoff": 64,
+      "pht_virtual": 2093120,
+      "guest_page": 4096,
+      "loads": [
+        [
+          1,
+          4,
+          0,
+          2093056,
+          2093056,
+          904,
+          904,
+          4096
+        ],
+        [
+          1,
+          4,
+          4096,
+          2097152,
+          2097152,
+          1688,
+          1688,
+          4096
+        ],
+        [
+          1,
+          5,
+          5792,
+          2102944,
+          2102944,
+          384,
+          384,
+          4096
+        ],
+        [
+          1,
+          6,
+          6176,
+          2107424,
+          2107424,
+          448,
+          2016,
+          4096
+        ],
+        [
+          1,
+          6,
+          6624,
+          2111968,
+          2111968,
+          48,
+          4185897,
+          4096
+        ],
+        [
+          1,
+          6,
+          12288,
+          6299648,
+          6299648,
+          1616,
+          1616,
+          4096
+        ]
+      ],
+      "status": 0,
+      "stdout": "3432",
+      "stderr": "",
+      "AT_PHDR": 2093120,
+      "first_type": 6,
+      "kernel": {
+        "glibc": "RESULT glibc /variants/budget-new status=0 bytes=2 stdout=42",
+        "aux": "RESULT aux /variants/budget-new status=0 bytes=128 AT_PHDR=0x1ff040 first=0x6"
+      }
+    },
+    "budget-previous": {
+      "sha256": "ef75e58fda67988572f9b1175844d75f2aecc50b0bb5b07b7edd79cbf239884e",
+      "bytes": 11984,
+      "phoff": 8192,
+      "pht_virtual": 6299648,
+      "guest_page": 4096,
+      "loads": [
+        [
+          1,
+          4,
+          0,
+          2097152,
+          2097152,
+          1688,
+          1688,
+          4096
+        ],
+        [
+          1,
+          5,
+          1696,
+          2102944,
+          2102944,
+          384,
+          384,
+          4096
+        ],
+        [
+          1,
+          6,
+          2080,
+          2107424,
+          2107424,
+          448,
+          2016,
+          4096
+        ],
+        [
+          1,
+          6,
+          2528,
+          2111968,
+          2111968,
+          48,
+          4185897,
+          4096
+        ],
+        [
+          1,
+          6,
+          8192,
+          6299648,
+          6299648,
+          1616,
+          1616,
+          4096
+        ]
+      ],
+      "status": 127,
+      "stdout": "",
+      "stderr": "496e636f6e73697374656e6379206465746563746564206279206c642e736f3a2072746c642e633a20313238303a2072746c645f73657475705f6d61696e5f6d61703a20417373657274696f6e2060474c28646c5f72746c645f6d6170292e6c5f6c69626e616d6527206661696c6564210a",
+      "AT_PHDR": 2105344,
+      "first_type": 1179403647,
+      "kernel": {
+        "glibc": "RESULT glibc /variants/budget-previous status=0 bytes=2 stdout=42",
+        "aux": "RESULT aux /variants/budget-previous status=0 bytes=128 AT_PHDR=0x602000 first=0x6"
+      }
+    },
+    "budget-source": {
+      "sha256": "80a6480aa99382a058df6f78f5f6377b6cb2e0772e9a77364dcf7e0576ec4f95",
+      "bytes": 6408,
+      "phoff": 64,
+      "pht_virtual": 2097216,
+      "guest_page": 4096,
+      "loads": [
+        [
+          1,
+          4,
+          0,
+          2097152,
+          2097152,
+          1688,
+          1688,
+          4096
+        ],
+        [
+          1,
+          5,
+          1696,
+          2102944,
+          2102944,
+          384,
+          384,
+          4096
+        ],
+        [
+          1,
+          6,
+          2080,
+          2107424,
+          2107424,
+          448,
+          2016,
+          4096
+        ],
+        [
+          1,
+          6,
+          2528,
+          2111968,
+          2111968,
+          48,
+          4185897,
+          4096
+        ]
+      ],
+      "status": 0,
+      "stdout": "3432",
+      "stderr": "",
+      "AT_PHDR": 2097216,
+      "first_type": 6,
+      "kernel": {
+        "glibc": "RESULT glibc /variants/budget-source status=0 bytes=2 stdout=42",
+        "aux": "RESULT aux /variants/budget-source status=0 bytes=128 AT_PHDR=0x200040 first=0x6"
+      }
+    },
+    "large-new": {
+      "sha256": "61c32bac1077848fe54c166f5d3c5a127a8371a63bed9a9ab845dbf25da2b33d",
+      "bytes": 16080,
+      "phoff": 64,
+      "pht_virtual": 2093120,
+      "guest_page": 4096,
+      "loads": [
+        [
+          1,
+          4,
+          0,
+          2093056,
+          2093056,
+          904,
+          904,
+          4096
+        ],
+        [
+          1,
+          4,
+          4096,
+          2097152,
+          2097152,
+          1688,
+          1688,
+          4096
+        ],
+        [
+          1,
+          5,
+          5792,
+          2102944,
+          2102944,
+          384,
+          384,
+          4096
+        ],
+        [
+          1,
+          6,
+          6176,
+          2107424,
+          2107424,
+          448,
+          2016,
+          4096
+        ],
+        [
+          1,
+          6,
+          6624,
+          2111968,
+          2111968,
+          48,
+          12582912,
+          4096
+        ],
+        [
+          1,
+          6,
+          12288,
+          14696448,
+          14696448,
+          1616,
+          1616,
+          4096
+        ]
+      ],
+      "status": 0,
+      "stdout": "3432",
+      "stderr": "",
+      "AT_PHDR": 2093120,
+      "first_type": 6,
+      "kernel": {
+        "glibc": "RESULT glibc /variants/large-new status=0 bytes=2 stdout=42",
+        "aux": "RESULT aux /variants/large-new status=0 bytes=128 AT_PHDR=0x1ff040 first=0x6"
+      }
+    },
+    "large-previous": {
+      "sha256": "5f98291ba722cb73bbc4a2d2ebbb59b2bc799211b49ff5aeec5d2b2807da84bf",
+      "bytes": 11984,
+      "phoff": 8192,
+      "pht_virtual": 14696448,
+      "guest_page": 4096,
+      "loads": [
+        [
+          1,
+          4,
+          0,
+          2097152,
+          2097152,
+          1688,
+          1688,
+          4096
+        ],
+        [
+          1,
+          5,
+          1696,
+          2102944,
+          2102944,
+          384,
+          384,
+          4096
+        ],
+        [
+          1,
+          6,
+          2080,
+          2107424,
+          2107424,
+          448,
+          2016,
+          4096
+        ],
+        [
+          1,
+          6,
+          2528,
+          2111968,
+          2111968,
+          48,
+          12582912,
+          4096
+        ],
+        [
+          1,
+          6,
+          8192,
+          14696448,
+          14696448,
+          1616,
+          1616,
+          4096
+        ]
+      ],
+      "status": 127,
+      "stdout": "",
+      "stderr": "496e636f6e73697374656e6379206465746563746564206279206c642e736f3a2072746c642e633a20313238303a2072746c645f73657475705f6d61696e5f6d61703a20417373657274696f6e2060474c28646c5f72746c645f6d6170292e6c5f6c69626e616d6527206661696c6564210a",
+      "AT_PHDR": 2105344,
+      "first_type": 1179403647,
+      "kernel": {
+        "glibc": "RESULT glibc /variants/large-previous status=0 bytes=2 stdout=42",
+        "aux": "RESULT aux /variants/large-previous status=0 bytes=128 AT_PHDR=0xe04000 first=0x6"
+      }
+    },
+    "large-source": {
+      "sha256": "25e2e95609223a41c0c202d707763e2d35a468f5add7af8ad1af7326814d8963",
+      "bytes": 6408,
+      "phoff": 64,
+      "pht_virtual": 2097216,
+      "guest_page": 4096,
+      "loads": [
+        [
+          1,
+          4,
+          0,
+          2097152,
+          2097152,
+          1688,
+          1688,
+          4096
+        ],
+        [
+          1,
+          5,
+          1696,
+          2102944,
+          2102944,
+          384,
+          384,
+          4096
+        ],
+        [
+          1,
+          6,
+          2080,
+          2107424,
+          2107424,
+          448,
+          2016,
+          4096
+        ],
+        [
+          1,
+          6,
+          2528,
+          2111968,
+          2111968,
+          48,
+          12582912,
+          4096
+        ]
+      ],
+      "status": 0,
+      "stdout": "3432",
+      "stderr": "",
+      "AT_PHDR": 2097216,
+      "first_type": 6,
+      "kernel": {
+        "glibc": "RESULT glibc /variants/large-source status=0 bytes=2 stdout=42",
+        "aux": "RESULT aux /variants/large-source status=0 bytes=128 AT_PHDR=0x200040 first=0x6"
+      }
+    }
+  }
+}

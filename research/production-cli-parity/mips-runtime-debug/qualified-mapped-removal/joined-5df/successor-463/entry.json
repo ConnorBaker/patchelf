@@ -1,0 +1,400 @@
+{
+  "editor": "98c2d0f659673e6ff2ea27cebec81a0c01bbe8447a93db51bee85a1c4e0b3fef",
+  "cases": {
+    "required": {
+      "request": "libfoo.so",
+      "source": "f446e33d804171761ff087788c5df5a61d58ec4d10b0359f65c487b1a5d68daf",
+      "output": "d7aa0f0dff75da8b378d6191299def2ab91f8bd10ce0b27b39fe37eb09e88081",
+      "before": {
+        "needed": [
+          "foo.so",
+          "libc.so.6"
+        ],
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "entry": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x2b2f0e30",
+          "alternate": "0x0",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          },
+          "observation": [
+            [
+              "libfoo.so",
+              "libc.so.6"
+            ],
+            [
+              14,
+              4215406496,
+              4325392
+            ]
+          ]
+        },
+        "preloaded_entry": null
+      },
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "after": {
+        "needed": [
+          "foo.so",
+          "libc.so.6"
+        ],
+        "guest": [
+          127,
+          "",
+          "{file}: symbol lookup error: {file}: undefined symbol: foo\n"
+        ],
+        "entry": null,
+        "preloaded_entry": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x2b2f0e30",
+          "alternate": "0x0",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          },
+          "observation": [
+            [
+              "libc.so.6"
+            ],
+            [
+              13,
+              4215406504,
+              4325392
+            ]
+          ]
+        }
+      },
+      "manual_diff": [
+        [
+          196820,
+          246,
+          0
+        ],
+        [
+          196821,
+          4,
+          0
+        ],
+        [
+          196822,
+          64,
+          0
+        ]
+      ]
+    },
+    "also-suffix": {
+      "request": "libfoo.so",
+      "source": "37ee5b470ee375f3f569fa9bac50a9a5de7fb86ac5afd6f7be6eca37dea39f24",
+      "output": "fa6cb4d2ba26e14c41bba883ba2b29c4102e001b8e75003d5eed47154de7a144",
+      "before": {
+        "needed": [
+          "foo.so",
+          "libc.so.6"
+        ],
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "entry": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x2b2f0e30",
+          "alternate": "0x0",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          },
+          "observation": [
+            [
+              "libfoo.so",
+              "libc.so.6",
+              "foo.so"
+            ],
+            [
+              14,
+              4215406496,
+              4325392
+            ]
+          ]
+        },
+        "preloaded_entry": null
+      },
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "after": {
+        "needed": [
+          "foo.so",
+          "libc.so.6"
+        ],
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "entry": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x2b2f0e30",
+          "alternate": "0x0",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          },
+          "observation": [
+            [
+              "libc.so.6",
+              "foo.so"
+            ],
+            [
+              13,
+              4215406504,
+              4325392
+            ]
+          ]
+        },
+        "preloaded_entry": null
+      },
+      "manual_diff": [
+        [
+          196828,
+          155,
+          0
+        ]
+      ]
+    },
+    "absent": {
+      "request": "nothing.so",
+      "source": "f446e33d804171761ff087788c5df5a61d58ec4d10b0359f65c487b1a5d68daf",
+      "output": "f446e33d804171761ff087788c5df5a61d58ec4d10b0359f65c487b1a5d68daf",
+      "before": {
+        "needed": [
+          "foo.so",
+          "libc.so.6"
+        ],
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "entry": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x2b2f0e30",
+          "alternate": "0x0",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          },
+          "observation": [
+            [
+              "libfoo.so",
+              "libc.so.6"
+            ],
+            [
+              14,
+              4215406496,
+              4325392
+            ]
+          ]
+        },
+        "preloaded_entry": null
+      },
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "after": {
+        "needed": [
+          "foo.so",
+          "libc.so.6"
+        ],
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "entry": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x2b2f0e30",
+          "alternate": "0x0",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          },
+          "observation": [
+            [
+              "libfoo.so",
+              "libc.so.6"
+            ],
+            [
+              14,
+              4215406496,
+              4325392
+            ]
+          ]
+        },
+        "preloaded_entry": null
+      },
+      "manual_diff": null
+    },
+    "mapped-only": {
+      "request": "libfoo.so",
+      "source": "f446e33d804171761ff087788c5df5a61d58ec4d10b0359f65c487b1a5d68daf",
+      "output": "d7aa0f0dff75da8b378d6191299def2ab91f8bd10ce0b27b39fe37eb09e88081",
+      "before": {
+        "needed": [
+          "foo.so",
+          "libc.so.6"
+        ],
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "entry": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x2b2f0e30",
+          "alternate": "0x0",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          },
+          "observation": [
+            [
+              "libfoo.so",
+              "libc.so.6"
+            ],
+            [
+              14,
+              4215406496,
+              4325392
+            ]
+          ]
+        },
+        "preloaded_entry": null
+      },
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "after": {
+        "needed": [
+          "foo.so",
+          "libc.so.6"
+        ],
+        "guest": [
+          127,
+          "",
+          "{file}: symbol lookup error: {file}: undefined symbol: foo\n"
+        ],
+        "entry": null,
+        "preloaded_entry": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x2b2f0e30",
+          "alternate": "0x0",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          },
+          "observation": [
+            [
+              "libc.so.6"
+            ],
+            [
+              13,
+              4215406504,
+              4325392
+            ]
+          ]
+        }
+      },
+      "manual_diff": null
+    },
+    "section-only": {
+      "request": "libfoo.so",
+      "source": "4a625f3ed4e3e3eb33d8a82abd67e4f0b5fb5f5963afdf6e89e3755bd0ae67cf",
+      "output": "6808a8c2bf28aeba2b83a18b5b7fc730e3952505bb76f690f885b9e13b3afc5a",
+      "before": {
+        "needed": [
+          "libfoo.so",
+          "libc.so.6"
+        ],
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "entry": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x2b2f0e30",
+          "alternate": "0x0",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          },
+          "observation": [
+            [
+              "foo.so",
+              "libc.so.6"
+            ],
+            [
+              14,
+              4215406496,
+              4325392
+            ]
+          ]
+        },
+        "preloaded_entry": null
+      },
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "after": {
+        "needed": [
+          "libc.so.6"
+        ],
+        "guest": [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        "entry": {
+          "stop": "T05",
+          "entry": "0x400600",
+          "named": "0x2b2f0e30",
+          "alternate": "0x0",
+          "pointed_r_version": {
+            "0x2b2f0e30": 1
+          },
+          "observation": [
+            [
+              "foo.so",
+              "libc.so.6"
+            ],
+            [
+              14,
+              4215406496,
+              4325392
+            ]
+          ]
+        },
+        "preloaded_entry": null
+      },
+      "manual_diff": null
+    }
+  }
+}

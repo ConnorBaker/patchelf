@@ -2,7 +2,7 @@
 import argparse,hashlib,json,os,pathlib,shutil,subprocess
 p=argparse.ArgumentParser()
 for k in ['sdk','production','core-imports','candidate','arm-prepared','s390-prepared','out']:p.add_argument('--'+k,type=pathlib.Path,required=True)
-p.add_argument('--variant',choices=['5df','41e'],default='5df');a=p.parse_args()
+p.add_argument('--variant',choices=['5df','41e','463'],default='5df');a=p.parse_args()
 for k,v in vars(a).items():
  if isinstance(v,pathlib.Path):setattr(a,k,v.resolve())
 here=pathlib.Path(__file__).resolve().parent;pin=json.loads((here/'pins.json').read_text())[a.variant]
@@ -17,7 +17,7 @@ for module,n in source_census['nodes'].items():
 # The core replay must have been built against these exact production sources.
 a.out.mkdir();imports=a.out/'imports';shutil.copytree(a.core_imports,imports)
 for f in (here/'sources').glob('*.lean'):shutil.copy2(f,imports/f.name)
-if a.variant=='41e':
+if a.variant!='5df':
  for f in (here/'joint-41e').glob('*.lean'):shutil.copy2(f,imports/f.name)
 lean=a.sdk/'bin/lean';assert sha(lean)==pin['sdk_sha256'],'wrong SDK'
 for module,digest in pin['sources'].items():assert sha(imports/(module+'.lean'))==digest,module
