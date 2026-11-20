@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+    "-j1",
+    "-DwarningAsError=true",
+    "--run",
+    "/tmp/patchelf-strtab-abi-91cnhr/repo/research/production-cli-parity/strtab-abi-boundaries/Inspect.lean",
+    "/tmp/root-noname-0824/0-0.o",
+    "/tmp/root-noname-0824/1-0.o",
+    "/tmp/root-noname-0824/1-1.o",
+    "/tmp/root-noname-0824/2-1.o",
+    "/tmp/root-noname-0824/nonzero-first.o",
+    "/tmp/root-noname-0824/unterminated.o",
+    "/tmp/patchelf-strtab-abi-91cnhr/portable-replay/fixtures/nonzero-shstr-first.o",
+    "/usr/bin/true",
+    "/usr/bin/apt",
+    "/usr/bin/bluetooth-sendto"
+  ],
+  "exit": 0,
+  "probe_sha256": "20ae0445efbf5a8674cb7ca379443f87aa95cdb700bd750c6f069dd04d767781"
+}

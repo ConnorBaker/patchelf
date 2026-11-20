@@ -1,0 +1,20 @@
+/tmp/root-noname-0824/0-0.o parse OK
+  validate Except.ok ()
+/tmp/root-noname-0824/1-0.o parse OK
+  validate Except.ok ()
+/tmp/root-noname-0824/1-1.o parse Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds
+  validate Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds))
+/tmp/root-noname-0824/2-1.o parse OK
+  validate Except.ok ()
+/tmp/root-noname-0824/nonzero-first.o parse Patchelf.Elf.ParseError.strtabMalformed
+  validate Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.strtabMalformed))
+/tmp/root-noname-0824/unterminated.o parse Patchelf.Elf.ParseError.strtabMalformed
+  validate Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.strtabMalformed))
+/tmp/patchelf-strtab-abi-91cnhr/portable-replay/fixtures/nonzero-shstr-first.o parse Patchelf.Elf.ParseError.strtabMalformed
+  validate Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.strtabMalformed))
+/usr/bin/true parse OK
+  validate Except.ok ()
+/usr/bin/apt parse OK
+  validate Except.ok ()
+/usr/bin/bluetooth-sendto parse OK
+  validate Except.ok ()
