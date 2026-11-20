@@ -343,6 +343,21 @@ def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
   else if !a.replacements.isEmpty then IO.ofExcept (NeededReplacement.retainForeignOperands input out)
   publishPathFile a opts path input out
 
+/-- A bare DT_DEBUG insertion into a complete physical row array with neither a
+    DT_DEBUG nor a DT_NULL would place the new terminator in the one appended row.
+    Shifting that row as well overruns the enlarged array by one record. -/
+private def debugShiftOverrun (a : FlagArgs) (input : ByteArray) : Bool := Id.run do
+  unless a.flags == ["--add-debug-tag"] && a.values.all (·.1 == "--output") &&
+      a.replacements.isEmpty && a.renames.isEmpty do return false
+  let .ok v := ClassView.view input | return false
+  let .ok dyn := v.section input ".dynamic" | return false
+  let span := dyn.file
+  let stride := v.format.dynamic.size
+  unless span.pos % v.format.word == 0 && span.len % stride == 0 &&
+      span.len + stride < 2^32 do return false
+  let .ok rows := v.format.rows input span false | return false
+  return rows.size * stride == span.len && !rows.any (·.1 == 21)
+
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
   let foreign := input[4]? == some 1 || input[5]? == some 2
@@ -434,7 +449,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
   let pe ← IO.ofExcept <| (parse input).mapError fun err =>
     match err with
     | .dynamicMissingNull =>
-      if a.has "--add-debug-tag" then
+      if debugShiftOverrun a input then
         "DYNAMIC section has no DT_NULL terminator (upstream DT_DEBUG insertion diagnostic: setSubstr: write extends past end of section)"
       else parseErrorMessage err
     | other => parseErrorMessage other
