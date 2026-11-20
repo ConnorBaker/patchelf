@@ -1,0 +1,30 @@
+--- a/CheckRoleCells.lean
++++ b/CheckRoleCells.lean
+@@ -1 +1 @@
+-import ElectedDemandRights
++import ReturnedProvider
+@@ -19,0 +20,15 @@
++theorem nameSource_returned {src : ByteArray} {v : View} {r : PathNameRole} (root : Root r base)
++    (h : demandRows v src r.layers r.rows r.pool = .ok es) (he : e ∈ es) (pool : Span) :
++    nameSource src v r pool e e.address 4 = .ok ⟨providerChosen root h he pool⟩ := by
++  obtain ⟨raw,hr,ix,lookup⟩ := returnedProvider root h he
++  change v.runtimeBytes (some r.layers) src e.address 16 = .ok raw at hr
++  change v.format.read raw 4 4 = e.providerIndex at ix
++  change (StringTable.mk r.pool).lookup e.providerIndex = some e.provider at lookup
++  have mark {α : Type} {x : α} {s : Except String α} (h : s = .ok x) : marked s = .ok ⟨x,h⟩ := by cases h; rfl
++  have store {α : Type} {x : α} {s : Option α} (h : s = some x) : StoredNeeded.stored s = .ok ⟨x,h⟩ := by cases h; rfl
++  have mem := providerChosen root h he pool raw hr e.provider (ix ▸ lookup)
++  rw [ix] at mem
++  have lu : (StringTable.mk r.pool).lookup (v.format.read raw 4 4) = some e.provider := ix ▸ lookup
++  simp [nameSource, mark hr, bind, Except.bind, ix, store lu, Patchelf.Research.Soname.demand, mem]
++  rfl
++
+@@ -50 +64,0 @@
+-    let ⟨file⟩ ← nameSource src v r pool e e.address 4
+@@ -52 +66 @@
+-    return PLift.up (And.intro records (And.intro file aux))) es
++    return PLift.up (And.intro records aux)) es
+@@ -58 +72,2 @@
+-      (fun other hit => by cases Except.ok.inj (hit.symm.trans read); exact rights)
++      (fun other hit => by cases Except.ok.inj (hit.symm.trans read); intro e he; obtain ⟨records,aux⟩ := rights e he
++                           exact ⟨records,providerChosen selected.1 read he pool,aux⟩)
