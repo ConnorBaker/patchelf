@@ -12,6 +12,7 @@ import tempfile
 parser = argparse.ArgumentParser(description=__doc__)
 for arg in ("editor", "qemu", "sysroot"):
     parser.add_argument(arg, type=Path)
+parser.add_argument("--linked",action="store_true",help="Also load this DSO through a versioned PLT reference at process startup")
 args = parser.parse_args()
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -43,13 +44,28 @@ def observe(work, path):
                                  work/"driver", path, "answer", version],capture_output=True,
                                 env={"PATH":"/usr/bin:/bin","LC_ALL":"C"},timeout=15)
         result[version] = lookup.returncode
-    return dict(needed=string(word(0x2f84)), definition=string(word(aux)), version_hash=word(record+8),
-                symbol_version_index=symbol_index, lookup=result, file=digest(data))
+    observation = dict(needed=string(word(0x2f84)), definition=string(word(aux)), version_hash=word(record+8),
+                       symbol_version_index=symbol_index, lookup=result, file=digest(data))
+    if args.linked:
+        shutil.copy2(path,work/"new.so")
+        bindings = {}
+        for mode in ("lazy","now"):
+            command = [args.qemu,"-L",args.sysroot,"-E","LD_LIBRARY_PATH="+str(work)]
+            if mode == "now":
+                command += ["-E","LD_BIND_NOW=1"]
+            run = subprocess.run(command+[work/"caller"],capture_output=True,
+                                 env={"PATH":"/usr/bin:/bin","LC_ALL":"C"},timeout=15)
+            bindings[mode] = [run.returncode,run.stderr.decode().replace(str(work),"$DIR").strip()]
+        observation["linked"] = bindings
+    return observation
 
 with tempfile.TemporaryDirectory() as tmp:
     work = Path(tmp)
     with tarfile.open(Path(__file__).with_name("world.tar.gz")) as archive:
         archive.extractall(work, filter="data")
+    if args.linked:
+        with tarfile.open(Path(__file__).with_name("linked-caller.tar.gz")) as archive:
+            archive.extractall(work,filter="data")
     shutil.copy2(work/"old.so",work/"V2")
     cases = {}
     for mode in ("disjoint","shared","independent-runtime"):

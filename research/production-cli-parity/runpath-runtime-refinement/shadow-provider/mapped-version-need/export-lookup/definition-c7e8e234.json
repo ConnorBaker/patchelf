@@ -1,0 +1,215 @@
+{
+  "editor": "06db2ba6d9c5b17206b9e7e4585e4a57a1d422330e58d60d17e2dae77f2ed88f",
+  "cases": {
+    "disjoint": {
+      "before": {
+        "needed": "old.so",
+        "definition": "old.so",
+        "version_hash": 123893151,
+        "symbol_version_index": 14,
+        "lookup": {
+          "old.so": 35,
+          "V1": 92,
+          "V2": 92
+        },
+        "file": "2aac647cbeb12acbe57f1a2012e4436aaec179b1d28e6552488bb1948565f53f",
+        "linked": {
+          "lazy": [
+            35,
+            ""
+          ],
+          "now": [
+            35,
+            ""
+          ]
+        }
+      },
+      "status": 0,
+      "diagnostic": "",
+      "after": {
+        "needed": "V2",
+        "definition": "old.so",
+        "version_hash": 123893151,
+        "symbol_version_index": 14,
+        "lookup": {
+          "old.so": 35,
+          "V1": 92,
+          "V2": 92
+        },
+        "file": "97aadfd240febfc79373450f0047f37b60684ffadd444c793174c6258219ecbb",
+        "linked": {
+          "lazy": [
+            35,
+            ""
+          ],
+          "now": [
+            35,
+            ""
+          ]
+        }
+      },
+      "witness": {
+        "needed": "V2",
+        "definition": "old.so",
+        "version_hash": 123893151,
+        "symbol_version_index": 14,
+        "lookup": {
+          "old.so": 35,
+          "V1": 92,
+          "V2": 92
+        },
+        "file": "97aadfd240febfc79373450f0047f37b60684ffadd444c793174c6258219ecbb",
+        "linked": {
+          "lazy": [
+            35,
+            ""
+          ],
+          "now": [
+            35,
+            ""
+          ]
+        }
+      }
+    },
+    "shared": {
+      "before": {
+        "needed": "old.so",
+        "definition": "old.so",
+        "version_hash": 123893151,
+        "symbol_version_index": 14,
+        "lookup": {
+          "old.so": 35,
+          "V1": 92,
+          "V2": 92
+        },
+        "file": "ae912d8da22ff958f3e66748d79ec028ca00cbcc298f30a23dbc3bcc82bbbf9e",
+        "linked": {
+          "lazy": [
+            35,
+            ""
+          ],
+          "now": [
+            35,
+            ""
+          ]
+        }
+      },
+      "status": 0,
+      "diagnostic": "",
+      "after": {
+        "needed": "V2",
+        "definition": "V2",
+        "version_hash": 123893151,
+        "symbol_version_index": 14,
+        "lookup": {
+          "old.so": 92,
+          "V1": 92,
+          "V2": 92
+        },
+        "file": "ceb9852ab3b864bfaab29b86df6c6de8b6607f316becf23b368fd782d8c53d74",
+        "linked": {
+          "lazy": [
+            1,
+            "$DIR/caller: $DIR/new.so: version `old.so' not found (required by $DIR/caller)"
+          ],
+          "now": [
+            1,
+            "$DIR/caller: $DIR/new.so: version `old.so' not found (required by $DIR/caller)"
+          ]
+        }
+      },
+      "witness": {
+        "needed": "V2",
+        "definition": "old.so",
+        "version_hash": 123893151,
+        "symbol_version_index": 14,
+        "lookup": {
+          "old.so": 35,
+          "V1": 92,
+          "V2": 92
+        },
+        "file": "97aadfd240febfc79373450f0047f37b60684ffadd444c793174c6258219ecbb",
+        "linked": {
+          "lazy": [
+            35,
+            ""
+          ],
+          "now": [
+            35,
+            ""
+          ]
+        }
+      }
+    },
+    "independent-runtime": {
+      "before": {
+        "needed": "old.so",
+        "definition": "old.so",
+        "version_hash": 123893151,
+        "symbol_version_index": 14,
+        "lookup": {
+          "old.so": 35,
+          "V1": 92,
+          "V2": 92
+        },
+        "file": "d29e53397f77b7499e9b219488e6b2bf9e5b8fab81dcd5d8bd356efe885cd397",
+        "linked": {
+          "lazy": [
+            35,
+            ""
+          ],
+          "now": [
+            35,
+            ""
+          ]
+        }
+      },
+      "status": 0,
+      "diagnostic": "",
+      "after": {
+        "needed": "V2",
+        "definition": "V2",
+        "version_hash": 123893151,
+        "symbol_version_index": 14,
+        "lookup": {
+          "old.so": 92,
+          "V1": 92,
+          "V2": 92
+        },
+        "file": "c62c83392a3075e1d7edc09c9d726779abb68e18fcbe72560c5b2f0be0b716d4",
+        "linked": {
+          "lazy": [
+            1,
+            "$DIR/caller: $DIR/new.so: version `old.so' not found (required by $DIR/caller)"
+          ],
+          "now": [
+            1,
+            "$DIR/caller: $DIR/new.so: version `old.so' not found (required by $DIR/caller)"
+          ]
+        }
+      },
+      "witness": {
+        "needed": "V2",
+        "definition": "old.so",
+        "version_hash": 123893151,
+        "symbol_version_index": 14,
+        "lookup": {
+          "old.so": 35,
+          "V1": 92,
+          "V2": 92
+        },
+        "file": "5d31e5e40121296c786b8fcfc8368296ee08cf404a2e2f481fb3ca99dc409bef",
+        "linked": {
+          "lazy": [
+            35,
+            ""
+          ],
+          "now": [
+            35,
+            ""
+          ]
+        }
+      }
+    }
+  }
+}
