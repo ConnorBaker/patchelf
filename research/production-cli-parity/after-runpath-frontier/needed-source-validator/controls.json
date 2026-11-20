@@ -1,0 +1,54 @@
+[
+  {
+    "input": "original-consumer",
+    "sha256": "d3612dec65741a157810a39be51e75e02333185651a8e99f11b362dd3b0f1eb1",
+    "request": [
+      "libalpha.so",
+      "alpha.so"
+    ],
+    "exit": 0,
+    "observation": "source-qualified sparse words = 6"
+  },
+  {
+    "input": "split-consumer",
+    "sha256": "345d785492630460430b0d23e023ef6c83540c7a02347bd78c0e8cddcbe9bd35",
+    "request": [
+      "libalpha.so",
+      "alpha.so"
+    ],
+    "exit": 0,
+    "observation": "source-qualified sparse words = 6"
+  },
+  {
+    "input": "divergent-consumer",
+    "sha256": "ff4965e129daca70ee0dbeeeda4f61879ada588d341bf824622a2689c094d684",
+    "request": [
+      "libalpha.so",
+      "alpha.so",
+      "libzebra.so",
+      "zebra.so"
+    ],
+    "exit": 0,
+    "observation": "source-qualified sparse words = 6"
+  },
+  {
+    "input": "divergent-consumer",
+    "sha256": "ff4965e129daca70ee0dbeeeda4f61879ada588d341bf824622a2689c094d684",
+    "request": [
+      "libalpha.so",
+      "alpha.so"
+    ],
+    "exit": 1,
+    "observation": "uncaught exception: no common stored index for runtime and section names"
+  },
+  {
+    "input": "named-pool",
+    "sha256": "3814f529a6cf84c7a8d75afbed93fdbc922331cf8217d6a01e2b365aa328b5ea",
+    "request": [
+      "libalpha.so",
+      "2.34"
+    ],
+    "exit": 1,
+    "observation": "uncaught exception: source section or DYNAMIC resource"
+  }
+]
