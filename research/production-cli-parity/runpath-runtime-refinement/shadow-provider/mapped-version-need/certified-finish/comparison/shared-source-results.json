@@ -1,0 +1,44 @@
+{
+  "production": "797e1886e7a5f4d254c157b99df0e12155d9fa75",
+  "modules": {
+    "SourceGroup": {
+      "old": "12657a85070c358e48b7e6cc594d93f6a1d4df64e247a24ca69bd2d4051482c7",
+      "new": "7c7ecab73160aa41c012ccfffab7b7c26eec397c83cb35a7fc4fb4b2b8b081a3"
+    },
+    "SourceAssignments": {
+      "old": "f3b274314dc2d67d9b9d68a16db7b3a0c88d2335f08dd34d77436b32c75fe22f",
+      "new": "d90dd90cc0b54bef519953e5b25c6c90f142b33fef81bbf239c5afe8ff13bce1"
+    },
+    "VersionGuards": {
+      "old": "a0b873695ac134b5a92a897918736fe1e095c434046e7df6bc26cfa6d1758f9f",
+      "new": "228d84bfb9f515f11561ae7257f630a1a96a947431cdf318104a5154d9baa915"
+    },
+    "CheckedRepair": {
+      "old": "2f9a5babad89ff68b54593929ae5bfe03eba353c6ecb4f37859804aa32a70180",
+      "new": "65c4558c5226233efa27f03de781429b593809223273548064226f9537bd66ae"
+    }
+  },
+  "compiled": [
+    "SourceAssignments",
+    "SourceGroup",
+    "VersionGuards",
+    "CheckedRepair",
+    "FinishSource",
+    "CheckedMain",
+    "FinishReadback"
+  ],
+  "input_operative": "7bf3b27d2a055e11924bfaa19464ce1e25d27a96c094db690d151e8463b2e38d",
+  "input_zero": "b00535babb504e0c455f247a291cd76b5ad88ec90cab62e3ec22dfaf1ffd2a89",
+  "outputs": {
+    "operative": "01b49465ec10891c7e5c1e7865032224b20085d24dc1db3bae150cc0eed02957",
+    "zero": "19529ecf60f0a316d03989d18b522b56f7dd5cb99743ce081aa7be3d796a7695"
+  },
+  "refusal": {
+    "absent": "uncaught exception: no compatible stored index and path bytes are shared or too short",
+    "unchanged": "uncaught exception: provider word change outside the clear-word profile",
+    "alias": "uncaught exception: runtime symbol owner differs",
+    "pair.alias": "uncaught exception: provider word changes versioned symbol data or another retained read",
+    "pair.wrongname": "uncaught exception: outside the licensed one-group provider profile"
+  },
+  "cost": "bb0904f6b4102e564a61fc19630c6fda9298cb22040981f6f89f989e7f4f7a14"
+}
