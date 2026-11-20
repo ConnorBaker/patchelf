@@ -1,0 +1,482 @@
+[
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "--run",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingRunpathMain.lean",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/apt.source",
+      "$ORIGIN/lib",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/apt.middle",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/apt.removed"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 2.048544974066317,
+    "stdout": "ElfDenotation.NormalRunpath.Placement.pool\n",
+    "case": "apt",
+    "source_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+    "request_utf8_hex": "244f524947494e2f6c6962",
+    "expected_accept": true,
+    "middle_sha256": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886",
+    "output_sha256": "c8907c4c2e382e76a6c10fd8c0da48829540adc26879c14d988e450f2ddca134",
+    "actual_reread": {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingObservationMain.lean",
+        "compare",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/apt.source",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/apt.middle",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/apt.removed",
+        "$ORIGIN/lib"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 2.2375992690213025,
+      "stdout": "actual requested/restored names, role rows, ABI-name queries, GNU requirements and eager indices agree\n"
+    },
+    "pool_control": {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingObservationMain.lean",
+        "pool",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/apt.source",
+        "$ORIGIN/lib",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/apt.pool-control"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 1.914148073992692,
+      "stdout": "ElfDenotation.RunpathChoice.Policy.fresh\n"
+    },
+    "pool_exact_bytes": true,
+    "pass": true
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "--run",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingRunpathMain.lean",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/bluetooth.source",
+      "libc.so.6",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/bluetooth.middle",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/bluetooth.removed"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 2.3237954870564863,
+    "stdout": "ElfDenotation.NormalRunpath.Placement.pool\n",
+    "case": "bluetooth",
+    "source_sha256": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+    "request_utf8_hex": "6c6962632e736f2e36",
+    "expected_accept": true,
+    "middle_sha256": "ca3599af789a557effc4517268108c7437d438ed51dd4c24ba2e44909e2a8d62",
+    "output_sha256": "13580acc59f3c1b036e40296fec26322f5d31d579b6d50e49f551b6ffb8087d6",
+    "actual_reread": {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingObservationMain.lean",
+        "compare",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/bluetooth.source",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/bluetooth.middle",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/bluetooth.removed",
+        "libc.so.6"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 2.6841731070308015,
+      "stdout": "actual requested/restored names, role rows, ABI-name queries, GNU requirements and eager indices agree\n"
+    },
+    "pool_control": {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingObservationMain.lean",
+        "pool",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/bluetooth.source",
+        "libc.so.6",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/bluetooth.pool-control"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 1.9214312529657036,
+      "stdout": "ElfDenotation.RunpathChoice.Policy.stored\n"
+    },
+    "pool_exact_bytes": true,
+    "pass": true
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "--run",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingRunpathMain.lean",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/glibc-alias-fresh.source",
+      "$ORIGIN/lib",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/glibc-alias-fresh.middle",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/glibc-alias-fresh.removed"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "seconds": 1.7364634250989184,
+    "stdout": "uncaught exception: stored/fresh: fresh RUNPATH violates elected observation profile; rehome: unique SYMTAB missing\n",
+    "case": "glibc-alias-fresh",
+    "source_sha256": "ca9b2074f072bb9e2bbeef6077e4a880c213b0fa4e1a16bcfaae943d1f420a53",
+    "request_utf8_hex": "244f524947494e2f6c6962",
+    "expected_accept": false,
+    "middle_sha256": "fe31c9efc28a253de8b8814be76b890070f857dfbdcfc63c8ad2eb22e3ddcabe",
+    "output_sha256": "fe31c9efc28a253de8b8814be76b890070f857dfbdcfc63c8ad2eb22e3ddcabe",
+    "pass": true
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "--run",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingRunpathMain.lean",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/glibc-alias-stored.source",
+      "libc.so.6",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/glibc-alias-stored.middle",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/glibc-alias-stored.removed"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 2.049148601014167,
+    "stdout": "ElfDenotation.NormalRunpath.Placement.pool\n",
+    "case": "glibc-alias-stored",
+    "source_sha256": "ca9b2074f072bb9e2bbeef6077e4a880c213b0fa4e1a16bcfaae943d1f420a53",
+    "request_utf8_hex": "6c6962632e736f2e36",
+    "expected_accept": true,
+    "middle_sha256": "9f0aec46f8be672177f9e2e6bb7e5acd0dcb36388971a03ff9b955a22b30716c",
+    "output_sha256": "e8c0e0d65ac279381627634a78f6b4afe6f08e52e5263b796ba58928dd269f9b",
+    "actual_reread": {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingObservationMain.lean",
+        "compare",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/glibc-alias-stored.source",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/glibc-alias-stored.middle",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/glibc-alias-stored.removed",
+        "libc.so.6"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 2.581479951972142,
+      "stdout": "actual requested/restored names, role rows, ABI-name queries, GNU requirements and eager indices agree\n"
+    },
+    "pool_control": {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingObservationMain.lean",
+        "pool",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/glibc-alias-stored.source",
+        "libc.so.6",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/glibc-alias-stored.pool-control"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 1.839740092982538,
+      "stdout": "ElfDenotation.RunpathChoice.Policy.stored\n"
+    },
+    "pool_exact_bytes": true,
+    "pass": true
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "--run",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingRunpathMain.lean",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/short-fresh.source",
+      "$ORIGIN/lib",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/short-fresh.middle",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/short-fresh.removed"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "seconds": 1.8020089640049264,
+    "stdout": "uncaught exception: stored/fresh: fresh RUNPATH overlaps relocation/name observation; rehome: unique SYMTAB missing\n",
+    "case": "short-fresh",
+    "source_sha256": "f27aab4b66335c707284acec8bdccfc59b9a8a0e90467d7c981e8023032f21c1",
+    "request_utf8_hex": "244f524947494e2f6c6962",
+    "expected_accept": false,
+    "middle_sha256": "fe31c9efc28a253de8b8814be76b890070f857dfbdcfc63c8ad2eb22e3ddcabe",
+    "output_sha256": "fe31c9efc28a253de8b8814be76b890070f857dfbdcfc63c8ad2eb22e3ddcabe",
+    "pass": true
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "--run",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingRunpathMain.lean",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/short-stored.source",
+      "libc.so.6",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/short-stored.middle",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/short-stored.removed"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 1.8657541329739615,
+    "stdout": "ElfDenotation.NormalRunpath.Placement.pool\n",
+    "case": "short-stored",
+    "source_sha256": "3e684aa86fe1e01f948d653fb701cd0cab125bf2f3ed9ba19676e35dc31dff76",
+    "request_utf8_hex": "6c6962632e736f2e36",
+    "expected_accept": true,
+    "middle_sha256": "d808edbca22f95c74bbbe3aeb833691214ce19f62dd6866b95967b77cec9ec00",
+    "output_sha256": "237a12454df817aa89a2e271b81f2b3aa80d0e27304160ded2590b005c471251",
+    "actual_reread": {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingObservationMain.lean",
+        "compare",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/short-stored.source",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/short-stored.middle",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/short-stored.removed",
+        "libc.so.6"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 2.399783264962025,
+      "stdout": "actual requested/restored names, role rows, ABI-name queries, GNU requirements and eager indices agree\n"
+    },
+    "pool_control": {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingObservationMain.lean",
+        "pool",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/short-stored.source",
+        "libc.so.6",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/short-stored.pool-control"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 1.9864549860358238,
+      "stdout": "ElfDenotation.RunpathChoice.Policy.stored\n"
+    },
+    "pool_exact_bytes": true,
+    "pass": true
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "--run",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingRunpathMain.lean",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/relative-large.source",
+      "$ORIGIN/lib",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/relative-large.middle",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/relative-large.removed"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 1.983989511965774,
+    "stdout": "ElfDenotation.NormalRunpath.Placement.pool\n",
+    "case": "relative-large",
+    "source_sha256": "b3a4ef5fcc6eacf6e223255f1c74f36981d52cbdebe15001e52fdc4877b4679c",
+    "request_utf8_hex": "244f524947494e2f6c6962",
+    "expected_accept": true,
+    "middle_sha256": "06396b75cec1f2fcfdd58e61afcecc7da655e5a4a8072fac1e8a6aecc2656b7e",
+    "output_sha256": "a62356770383e853c3f77d6035de65d4578e113f51101c876e7c719b1b804cc4",
+    "actual_reread": {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingObservationMain.lean",
+        "compare",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/relative-large.source",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/relative-large.middle",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/relative-large.removed",
+        "$ORIGIN/lib"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 2.0784259838983417,
+      "stdout": "actual requested/restored names, role rows, ABI-name queries, GNU requirements and eager indices agree\n"
+    },
+    "pool_control": {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingObservationMain.lean",
+        "pool",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/relative-large.source",
+        "$ORIGIN/lib",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/relative-large.pool-control"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 1.736445522052236,
+      "stdout": "ElfDenotation.RunpathChoice.Policy.fresh\n"
+    },
+    "pool_exact_bytes": true,
+    "pass": true
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "--run",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingRunpathMain.lean",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/jump-large.source",
+      "$ORIGIN/lib",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/jump-large.middle",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/jump-large.removed"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "seconds": 1.5120098099578172,
+    "stdout": "uncaught exception: stored/fresh: virtual range has no unique file-backed LOAD mapping; rehome: unique SYMTAB missing\n",
+    "case": "jump-large",
+    "source_sha256": "e76737c547acaf4de039be6cb2b877b552e840fc3cd84a47716c054772fab65b",
+    "request_utf8_hex": "244f524947494e2f6c6962",
+    "expected_accept": false,
+    "middle_sha256": "fe31c9efc28a253de8b8814be76b890070f857dfbdcfc63c8ad2eb22e3ddcabe",
+    "output_sha256": "fe31c9efc28a253de8b8814be76b890070f857dfbdcfc63c8ad2eb22e3ddcabe",
+    "pass": true
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "--run",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingRunpathMain.lean",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/unknown.source",
+      "$ORIGIN/lib",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/unknown.middle",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/unknown.removed"
+    ],
+    "exit": 1,
+    "timeout": false,
+    "seconds": 1.5307939799968153,
+    "stdout": "uncaught exception: stored/fresh: unsupported AArch64 relocation type in symbol-query profile; rehome: unique SYMTAB missing\n",
+    "case": "unknown",
+    "source_sha256": "9fbc65879a6133abe923f21113932518204042d1410da3bdc084ad3d51fe3dc6",
+    "request_utf8_hex": "244f524947494e2f6c6962",
+    "expected_accept": false,
+    "middle_sha256": "fe31c9efc28a253de8b8814be76b890070f857dfbdcfc63c8ad2eb22e3ddcabe",
+    "output_sha256": "fe31c9efc28a253de8b8814be76b890070f857dfbdcfc63c8ad2eb22e3ddcabe",
+    "pass": true
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "--run",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingRunpathMain.lean",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/no-spare.source",
+      "shared",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/no-spare.middle",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/no-spare.removed"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 3.0053460709750652,
+    "stdout": "ElfDenotation.NormalRunpath.Placement.rehome\n",
+    "case": "no-spare",
+    "source_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "request_utf8_hex": "736861726564",
+    "expected_accept": true,
+    "middle_sha256": "92e89542b0aed9cd2b74f48fcc56fc869f3bff84ee2f5eddcf4fed5e025c1795",
+    "output_sha256": "e4feaf595d18a2e4c2af294effdea173d04bfd4d243e0303294a025bd33954dd",
+    "actual_reread": {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingObservationMain.lean",
+        "compare",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/no-spare.source",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/no-spare.middle",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/no-spare.removed",
+        "shared"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 1.842091514961794,
+      "stdout": "actual requested/restored names, role rows, ABI-name queries, GNU requirements and eager indices agree\n"
+    },
+    "pass": true
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "--run",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingRunpathMain.lean",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/outside.source",
+      "shared",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/outside.middle",
+      "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/outside.removed"
+    ],
+    "exit": 0,
+    "timeout": false,
+    "seconds": 4.844846774940379,
+    "stdout": "ElfDenotation.NormalRunpath.Placement.rehome\n",
+    "case": "outside",
+    "source_sha256": "48ddbfa3a04911b0025dbbea9241002b880ffe13aa1b0a4aae0121fe14286ca1",
+    "request_utf8_hex": "736861726564",
+    "expected_accept": true,
+    "middle_sha256": "1cf295c99a1fa5d07de24f6d28249a2b243f9fc1763a86062301d64cf8ae32b4",
+    "output_sha256": "d60295fb1f1398b0b6bbcee62d6859c3d6eb6c965b4e050f3cc7132dd72bdbde",
+    "actual_reread": {
+      "command": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+        "env",
+        "lean",
+        "--run",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/source/PackagingObservationMain.lean",
+        "compare",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/outside.source",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/outside.middle",
+        "/tmp/patchelf-normal-runpath-8y77afmh/full/controls/outside.removed",
+        "shared"
+      ],
+      "exit": 0,
+      "timeout": false,
+      "seconds": 2.341928294976242,
+      "stdout": "actual requested/restored names, role rows, ABI-name queries, GNU requirements and eager indices agree\n"
+    },
+    "pass": true
+  }
+]
