@@ -1,0 +1,145 @@
+{
+  "production_base": "fdc04547b829bfebe8aa38bc7e139d0217af7060",
+  "production_patch": "80a7f914",
+  "source_sha256": "c5cb9f9c8afdd3029d66f824c5e3e05d2406dbf5c92731eb813b0f4716cb0b50",
+  "output_sha256": "005c0c9d0bf66868181702fd43e3985fc34619fa70654f16a023c6136cec72c8",
+  "difference": [
+    [
+      65432,
+      70,
+      38
+    ]
+  ],
+  "source_qualification": "actual original sourceReady -> ready_resources -> assignPathIndices_useful; no target success in qualification",
+  "whole_normal_useful": "not proved by this trial",
+  "replay": [
+    {
+      "label": "proof SourceWitness.lean",
+      "argv": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+        "-j1",
+        "-DwarningAsError=true",
+        "-o",
+        "SourceWitness.olean",
+        "SourceWitness.lean"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "proof SingleWindow.lean",
+      "argv": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+        "-j1",
+        "-DwarningAsError=true",
+        "-o",
+        "SingleWindow.olean",
+        "SingleWindow.lean"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "source-only Resources",
+      "argv": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+        "--run",
+        "SourceWitness.lean",
+        "counter.so",
+        "operand"
+      ],
+      "exit": 0,
+      "stdout": "source_resources=true; actual assignPathIndices useful theorem consumed\n",
+      "stderr": ""
+    },
+    {
+      "label": "actual normal before",
+      "argv": [
+        "<explicit replay inputs; see replay.py>"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: fresh counted pool requires common source bytes and PHT\n"
+    },
+    {
+      "label": "actual normal after",
+      "argv": [
+        "<explicit replay inputs; see replay.py>"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "reopened ordinary observations",
+      "argv": [
+        "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+        "-j1",
+        "-DwarningAsError=true",
+        "--run",
+        "Observe.lean",
+        "counter.so",
+        "after.so",
+        "operand",
+        "run"
+      ],
+      "exit": 0,
+      "stdout": "check=true;symbols=true\n",
+      "stderr": ""
+    }
+  ],
+  "sdk_lean_sha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "support_cost": {
+    "Command.lean": {
+      "physical": 1,
+      "nonblank": 1,
+      "bytes": 21
+    },
+    "Observe.lean": {
+      "physical": 14,
+      "nonblank": 13,
+      "bytes": 665
+    },
+    "SingleWindow.lean": {
+      "physical": 14,
+      "nonblank": 12,
+      "bytes": 653
+    },
+    "SourceWitness.lean": {
+      "physical": 41,
+      "nonblank": 36,
+      "bytes": 2009
+    },
+    "ffi-alias.c": {
+      "physical": 7,
+      "nonblank": 7,
+      "bytes": 472
+    },
+    "make-counter.py": {
+      "physical": 21,
+      "nonblank": 21,
+      "bytes": 1050
+    },
+    "replay.py": {
+      "physical": 44,
+      "nonblank": 44,
+      "bytes": 4254
+    }
+  },
+  "artifact_ledger_sha256": "c7402558daf0231b3c8eb580ce0cf54a9b7f29b8f3c34f8cf7ffdcac5f234fcb",
+  "scope": "15 strict source-reverse compiled vs established fd parent; 101 project Main closure; no new full-parent binding audit; no native product rebuild; external SDK/Cli excluded from project source totals, supplied explicitly",
+  "failures": [
+    "initial fixture retained shadow LOAD and did not distinguish",
+    "constructor arity and counted argument compiler fixes before final15 PASS",
+    "interpreter package-prefix missing wrapper corrected using forwarding shim",
+    "initial matched-output harness required unnecessary byte equality; selected observations compared separately"
+  ],
+  "matched": {
+    "cases": 4,
+    "both_accepted_and_reopened": true,
+    "bytes_equal": 3,
+    "scope": "same accepted requests, full PathOccurrences check and declared symbols; exact layout intentionally not an invariant"
+  }
+}
