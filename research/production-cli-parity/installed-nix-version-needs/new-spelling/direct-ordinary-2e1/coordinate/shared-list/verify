@@ -1,0 +1,16 @@
+#!/bin/bash
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+lib=$(realpath "$1"); sdk=$(realpath "$2"); out=$(realpath -m "$3")
+export GIT_DIR=$(git -C "$here" rev-parse --absolute-git-dir)
+root=research/production-cli-parity/installed-nix-version-needs/new-spelling/direct-ordinary-2e1/coordinate
+mkdir "$out"; cd "$out"
+for f in project.py equivalence.lean.inc; do git show "0d3bcc83:$root/comparison/$f" > "$f"; done
+python3 project.py "$out/build"
+cd build
+cp "$here/ListConnection.lean" "$here/ListAll.lean" .
+for f in EarlyScan.lean RunEarly.lean; do git show "0d3bcc83:$root/early-scan/$f" > "$f"; done
+export PATH="$sdk/bin:$PATH" LEAN_PATH="$PWD:$lib"
+for m in CoordinateComparison ListAll ListConnection EarlyScan; do lean -DwarningAsError=true -o "$m.olean" "$m.lean"; done
+leanchecker --verbose ListAll ListConnection
+for layout in none one end initial all; do lean --run RunEarly.lean shared-list "$layout" 4000 100; done
