@@ -12,10 +12,11 @@ def uniqueIndex {α} (items : Array α) (p : α → Bool) (role : String) : Exce
   return i
 
 /-- A unique numeric coordinate is independent of its position in DYNAMIC. -/
-def dynamicValue (rows : Array (Nat × Nat)) (tag : Nat) (role missing : String) : Except String Nat := do
-  let i ← uniqueIndex rows (fun row => row.1 == tag) role
-  let some (_,value) := rows[i]? | throw missing
-  return value
+def dynamicValue (rows : Array (Nat × Nat)) (tag : Nat) (role missing : String) : Except String Nat :=
+  let _ := missing
+  match rows.filter (fun row => row.1 == tag) with
+  | #[(_,value)] => .ok value
+  | _ => .error s!"expected one {role}"
 
 def need (ok : Bool) (why : String) : Except String Unit :=
   if ok then pure () else throw why
