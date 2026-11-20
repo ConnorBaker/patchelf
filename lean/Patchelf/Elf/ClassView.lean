@@ -150,13 +150,19 @@ def viewTables (hdr : ByteArray) (fileSize : Nat)
     let flags := f.program.locate .flags base
     segments := segments.push ⟨p .kind, ⟨p .offset,p .fileSize⟩,
       p .flags, flags.pos + f.digit flags.len 0⟩
+  -- SHN_UNDEF and an empty name table allow unnamed sections. Every
+  -- nonzero sh_name of an actual section must select a byte in the table.
+  let nameSize := if names == 0 then 0 else sectionRow f (so+names*ss) .fileSize
   let mut sections := #[]
   for i in [:sn] do
     let s := sectionRow f (so+i*ss)
     let file := Span.mk (s .offset) (s .fileSize)
     let kind := s .kind
     unless kind == 8 || file.within fileSize do throw "section outside file"
-    sections := sections.push ⟨s .name,kind,file,s .address,s .link⟩
+    let name := s .name
+    if i != 0 && name != 0 && name >= nameSize then
+      throw (if nameSize == 0 then "string table size is zero" else "section name offset out of bounds")
+    sections := sections.push ⟨name,kind,file,s .address,s .link⟩
   return ⟨f,obj,names,⟨0,header⟩,⟨po,pn*ps⟩,⟨so,sn*ss⟩,sections,segments⟩
 
 /-- Interpret a complete file with the same header and table consumer used by traced readers.
