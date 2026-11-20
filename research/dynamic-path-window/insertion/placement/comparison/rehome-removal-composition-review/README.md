@@ -1,0 +1,16 @@
+# Independent no-spare composition review
+
+On source commit `067bef539df73afa3b7bd78cd7592f6b2207622c`, normal source discovery and both subsequent ordinary operations succeed for the stored pool spelling `shared` and the new spelling `xxxxxxxx`. I launched the setter and stable remover in separate processes, giving the remover only the newly emitted ELF and its destination. Their outputs agree byte-for-byte with the integrated caller. The final common observation equals the original one on both requests, although the final file differs from the original bytes. [Admitted cases and hashes](results.json) · [Normal theorem and admission](../rehome-removal-composition/sources/RehomeCompositionAdmission.lean)
+
+One extra DYNAMIC slot is enough to distinguish source qualification from actual composition. On the same image I extended the DYNAMIC program file/memory sizes and its section size from 416 to 432. This alone makes source election lose its adjacent section. Shifting the anonymous allocated PROGBITS section's origin 16 bytes right and reducing its size by 16 restores the watch, now 48 bytes. Both mutations preserve the common source meaning. With the adjusted watch, the old source qualifier admits `shared`; the new composition qualifier refuses. Nevertheless, the ordinary setter elects rehome and the standalone remover selects leading removal and restores the original observation. The integrated CLI's refusal preserves both preexisting output sentinels. [Control construction and executable comparisons](replay.py) · [Source predicate probes](Probe.lean)
+
+The tight bound is sufficient to rule out both pool setters. It is stronger than necessary for actual rehome election on this example. The existing general source criterion for pool insertion is an existential source context with either stored or fresh placement resources. A possible broader dispatch proof would use the absence of those source resources, while deriving removal geometry and symbol clearance independently. Its qualification cost and increased acceptance remain to be evaluated. [Tightness proof](../rehome-removal-composition/sources/TightRehome.lean) · [Pool source characterization](../runtime-symbol-runpath-choice/SymbolChoiceStages.lean)
+
+I built all eight new leaves on the established 354+7+2 parent, verifying each source, compiled artifact, all 2,932 available predecessor bindings and all 100 owned declarations against the standard axiom set. The eight add 378 physical lines and 350 nonblank lines. The actual CLI includes 330 project modules and 29,345 physical lines, compared with 315 modules and 28,443 physical for the three-placement setter alone. The stable remover alone uses 175 modules and 19,217 physical lines. These counts include proof source. They measure expanded coverage and do not establish whole-port concision. [Build hashes and import counts](receipt.json)
+
+Run the candidate build first, then replay with its coherent Lean imports. The source is the original no-spare ELF in the Useful313 bundle. The package directory is the repository's `research/dynamic-path-window/insertion/placement/comparison`. The output directory must be new.
+
+```sh
+python3 replay.py --source "$source" --imports "$imports" --lake "$lake" \
+  --mathlib "$mathlib" --packages "$comparison" --out "$fresh"
+```

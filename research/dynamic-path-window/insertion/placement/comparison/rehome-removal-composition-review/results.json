@@ -1,0 +1,50 @@
+{
+  "capacity_only": {
+    "source": "766ea079b234d544e48fe46fe595f9a87f345fd75f0183c24985564c2b034681",
+    "qualifiers": "insertion=unique adjacent allocated PROGBITS watch required\ncomposition=unique adjacent allocated PROGBITS watch required"
+  },
+  "cases": [
+    {
+      "label": "shared",
+      "text": "shared",
+      "source": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "qualifiers": "insertion=ok\ncomposition=ok",
+      "normal": "ElfDenotation.StableRemoval.Policy.changed (ElfDenotation.CommonRemoval.Policy.leading)",
+      "set": "rehome watch=130944/64",
+      "remove": "ElfDenotation.StableRemoval.Policy.changed (ElfDenotation.CommonRemoval.Policy.leading)",
+      "middle": "92e89542b0aed9cd2b74f48fcc56fc869f3bff84ee2f5eddcf4fed5e025c1795",
+      "removed": "e4feaf595d18a2e4c2af294effdea173d04bfd4d243e0303294a025bd33954dd",
+      "same_source_meaning": true,
+      "source_meaning_restored": true,
+      "recovered_source_bytes": false
+    },
+    {
+      "label": "new",
+      "text": "xxxxxxxx",
+      "source": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "qualifiers": "insertion=ok\ncomposition=ok",
+      "normal": "ElfDenotation.StableRemoval.Policy.changed (ElfDenotation.CommonRemoval.Policy.leading)",
+      "set": "rehome watch=130944/64",
+      "remove": "ElfDenotation.StableRemoval.Policy.changed (ElfDenotation.CommonRemoval.Policy.leading)",
+      "middle": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653",
+      "removed": "da76c11143a5ab9e5b768760689cc19b2a455b4f6ad8c28e3861cf20eac62aa2",
+      "same_source_meaning": true,
+      "source_meaning_restored": true,
+      "recovered_source_bytes": false
+    },
+    {
+      "label": "extra-slot",
+      "text": "shared",
+      "source": "5d7becc8a81d4b16f7c150ff18b03133e917433ea737437c2fd108684293fba2",
+      "qualifiers": "insertion=ok\ncomposition=current-file removal geometry or symbol clearance",
+      "normal": "uncaught exception: current-file removal geometry or symbol clearance",
+      "set": "rehome watch=130960/48",
+      "remove": "ElfDenotation.StableRemoval.Policy.changed (ElfDenotation.CommonRemoval.Policy.leading)",
+      "middle": "e653b683f89005b9b9d0781c7c749a325ef48665e30e5efc371f006deb3aed81",
+      "removed": "59f39e977ce7744bf1814acc4616f0cafe7ba6d80f26ff952641862e06d84dae",
+      "same_source_meaning": true,
+      "source_meaning_restored": true,
+      "recovered_source_bytes": false
+    }
+  ]
+}
