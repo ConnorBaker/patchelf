@@ -1,0 +1,46 @@
+[
+  {
+    "name": "linear",
+    "src": [
+      0,
+      "35\n",
+      ""
+    ],
+    "command": [
+      0,
+      ""
+    ],
+    "target": [
+      1,
+      "",
+      "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: /tmp/patchelf-version-domain-LDNKbetO/unowned-35-88/roles/linear-target.so: unsupported version 0 of Verneed record\n"
+    ],
+    "manual": [
+      0,
+      "88\n",
+      ""
+    ]
+  },
+  {
+    "name": "split",
+    "src": [
+      0,
+      "35\n",
+      ""
+    ],
+    "command": [
+      0,
+      ""
+    ],
+    "target": [
+      1,
+      "",
+      "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/ctypes/__init__.py\", line 379, in __init__\n    self._handle = _dlopen(self._name, mode)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^\nOSError: /tmp/patchelf-version-domain-LDNKbetO/unowned-35-88/roles/split-target.so: unsupported version 0 of Verneed record\n"
+    ],
+    "manual": [
+      0,
+      "88\n",
+      ""
+    ]
+  }
+]
