@@ -1,0 +1,59 @@
+{
+  "source": "a62af7e7",
+  "exe": "c42e5b4c1894c3ba88fd7a2f123b2ef4fb06c79fb170f8a723513b11a692133f",
+  "cases": [
+    {
+      "case": "base-alias",
+      "input": "f6738523623ca23125a569dd99e7dd0777642c5c7d96cb35911b9789288f2116",
+      "output": "bb93e78dc2bbc3622875ddaf66a586f429e209dbf817363f3adb4cbc6e66895b",
+      "needed": "xx/bbb",
+      "guest": 35
+    },
+    {
+      "case": "base-disjoint",
+      "input": "39ca37f3591a408b27ddea4ef58c92127795da4de6d3368beb180d6c0dde701c",
+      "output": "957db66cc55bd99397d63e15b50862a4c738aba2e5381a8d2e07fc84f45c4899",
+      "needed": "xx/bbb",
+      "guest": 35
+    },
+    {
+      "case": "spare-alias",
+      "input": "1c7b31c3a7225c4dc35287f3569275b3136cb11b96b5889c028bd386bcf8619d",
+      "output": "5ca5633ef33cedd93c00feaae04e1d114951dc5bd3affc6bc0c66110b7a30565",
+      "needed": "xx/bbb",
+      "guest": 35
+    },
+    {
+      "case": "versioned-so.6-old",
+      "input": "cc04b5bb5071dd0db7df92be929c494295d5b968300352646b8d39c285736af0",
+      "output": "62d5068358f670bbaad4d9f47da01258d3341fb3c71d13b4db3e04c84b04fbd8",
+      "exit": 0,
+      "reason": "",
+      "versionFilename": "so.6"
+    },
+    {
+      "case": "versioned-so.6-new",
+      "input": "cc04b5bb5071dd0db7df92be929c494295d5b968300352646b8d39c285736af0",
+      "output": "62d5068358f670bbaad4d9f47da01258d3341fb3c71d13b4db3e04c84b04fbd8",
+      "exit": 0,
+      "reason": "",
+      "versionFilename": "so.6"
+    },
+    {
+      "case": "versioned-other.so-old",
+      "input": "cc04b5bb5071dd0db7df92be929c494295d5b968300352646b8d39c285736af0",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "exit": 1,
+      "reason": "patchelf: no common stored index for runtime and section names",
+      "versionFilename": null
+    },
+    {
+      "case": "versioned-other.so-new",
+      "input": "cc04b5bb5071dd0db7df92be929c494295d5b968300352646b8d39c285736af0",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "exit": 1,
+      "reason": "patchelf: version-table observers require allocating writer",
+      "versionFilename": null
+    }
+  ]
+}
