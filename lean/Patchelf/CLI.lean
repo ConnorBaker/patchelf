@@ -169,7 +169,8 @@ end Run
     `opts.pageSize` (from `--page-size`) is forwarded to the layout
     engine; `none` lets it auto-detect from the binary. -/
 def runDynOp (opts : Options) (opName : String) (e : Patchelf.Elf.ElfFile)
-    (f : (v : Patchelf.Elf.ValidElfFile) → v.dynamic.isSome → Patchelf.Elf.ValidElfFile) :
+    (f : (v : Patchelf.Elf.ValidElfFile) → v.dynamic.isSome → Patchelf.Elf.ValidElfFile)
+    (source : Option ByteArray := none) :
     Except CliError RunResult :=
   match Patchelf.Elf.Adapter.ofElfFile e with
   | .error err =>
@@ -181,7 +182,7 @@ def runDynOp (opts : Options) (opName : String) (e : Patchelf.Elf.ElfFile)
           let hSome : v.dynamic.isSome := by rw [h]; rfl
           let v' := f v hSome
           let e' := Patchelf.Elf.Adapter.toElfFile e v'
-          .ok (.bytes (Patchelf.Elf.encodeEditWith opts.pageSize e e'))
+          .ok (.bytes (Patchelf.Elf.encodeEditWith opts.pageSize e e' source))
 
 /-- No-precondition wrapper.  See `runDynOp` for the page-size note. -/
 def runOpNoPre (opts : Options) (e : Patchelf.Elf.ElfFile)
@@ -498,7 +499,7 @@ def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (pat
       (e.dynstr.bind (·.lookup row.value.toNat)) == some path
   if already then .ok (.bytes input)
   else withVersionPath input e fun definitions =>
-    runDynOp opts "setRpath" e fun tv h =>
+    runDynOp (source := some input) opts "setRpath" e fun tv h =>
       Patchelf.Elf.replacePathBytes input e tv opts.forceRpath path h definitions
 
 def replacePathRows (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
