@@ -17,3 +17,5 @@ python3 replay.py --lean "$LEAN" --imports "$IMPORTS" --ordered "$ORDERED" --out
   --positive "$RENAMED_APT" libc.so.6 --positive "$VALUE_ALIAS" libc.so.6 \
   --negative "$RENAMED_APT" not-stored-anywhere
 ```
+
+Lean's `--deps` gives 43 transitive project and research files for the joined meaning theorem, totaling 10,282 physical and 9,112 nonblank lines. The original-input witness uses 40 files totaling 10,267 physical and 9,107 nonblank lines. The independent production executable remains a larger closure. The eight-file rebuild checked all seven proof sources and the executable witness together, then repeated the positive opaque alias and the already-edited refusal. [Transitive source and import records](proof-cone.json) · [Eight-file replay](meaning-replay.json)
