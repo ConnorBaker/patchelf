@@ -1,0 +1,22 @@
+{
+  "malformed": {
+    "rc": 1,
+    "error": "patchelf: /tmp/p8z7/libsecond.so: missing ELF header",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+  },
+  "filtered": {
+    "rc": 0,
+    "error": "",
+    "output": "f459f3b3d10dc2f90e23c74d5324cd4e3f14c3f15ede05635433c151099ae026"
+  },
+  "foreign": {
+    "rc": 0,
+    "error": "",
+    "output": "f459f3b3d10dc2f90e23c74d5324cd4e3f14c3f15ede05635433c151099ae026"
+  },
+  "symlink-loop": {
+    "rc": 1,
+    "error": "patchelf: invalid argument (error code: 40, too many levels of symbolic links)\n  file: /tmp/p8z7/libsecond.so",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+  }
+}

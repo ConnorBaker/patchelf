@@ -1,0 +1,238 @@
+{
+  "editor": "f8139fe084547a592bf80ce6e2c47f2e036187c30ad99f6ee5dcc878ca6e4137",
+  "reference": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+  "cases": [
+    {
+      "source": {
+        "file": "69f8cd1e0d751499e3cdd9e363308adc99ea373be68cf1530b1a10b597f67736",
+        "paths": [
+          "$ORIGIN/a",
+          "$ORIGIN/a"
+        ],
+        "guest": [
+          88,
+          88,
+          35
+        ]
+      },
+      "witness": {
+        "file": "69f8cd1e0d751499e3cdd9e363308adc99ea373be68cf1530b1a10b597f67736",
+        "paths": [
+          "$ORIGIN/a",
+          "$ORIGIN/a"
+        ],
+        "guest": [
+          88,
+          88,
+          35
+        ]
+      },
+      "candidate": {
+        "status": 0,
+        "error": "",
+        "output": {
+          "file": "69f8cd1e0d751499e3cdd9e363308adc99ea373be68cf1530b1a10b597f67736",
+          "paths": [
+            "$ORIGIN/a",
+            "$ORIGIN/a"
+          ],
+          "guest": [
+            88,
+            88,
+            35
+          ]
+        }
+      },
+      "upstream": {
+        "status": 0,
+        "error": "",
+        "output": {
+          "file": "69f8cd1e0d751499e3cdd9e363308adc99ea373be68cf1530b1a10b597f67736",
+          "paths": [
+            "$ORIGIN/a",
+            "$ORIGIN/a"
+          ],
+          "guest": [
+            88,
+            88,
+            35
+          ]
+        }
+      }
+    },
+    {
+      "source": {
+        "file": "6960dfd1f10085491dc3c29a1751c832437795bf0c84912859f4959705c1d36c",
+        "paths": [
+          "/absent/a",
+          "$ORIGIN/a"
+        ],
+        "guest": [
+          88,
+          88,
+          35
+        ]
+      },
+      "witness": {
+        "file": "a0443430bfd0f4c74ab6b4c9e9f6f2c6b4e494fada5e3cc0d1b9b331fd770599",
+        "paths": [
+          "",
+          "$ORIGIN/a"
+        ],
+        "guest": [
+          88,
+          88,
+          35
+        ]
+      },
+      "candidate": {
+        "status": 0,
+        "error": "",
+        "output": {
+          "file": "a0443430bfd0f4c74ab6b4c9e9f6f2c6b4e494fada5e3cc0d1b9b331fd770599",
+          "paths": [
+            "",
+            "$ORIGIN/a"
+          ],
+          "guest": [
+            88,
+            88,
+            35
+          ]
+        }
+      },
+      "upstream": {
+        "status": 0,
+        "error": "",
+        "output": {
+          "file": "787dfb335624bbc08b7f774946bb7fedaf70085eefeaac19ec388c8871f556ec",
+          "paths": [
+            "",
+            "$ORIGIN/a"
+          ],
+          "guest": [
+            88,
+            88,
+            35
+          ]
+        }
+      }
+    },
+    {
+      "source": {
+        "file": "812b353377deb6d8043ebeb2a9a807ff9f55c54f31fe1930f98db5d1b5306c20",
+        "paths": [
+          "$ORIGIN/a",
+          "/absent/a"
+        ],
+        "guest": [
+          127,
+          88,
+          35
+        ]
+      },
+      "witness": {
+        "file": "e1d5dc780b901e5297664c8e699057f78aa6ff245d5d0b166a0eff01673a2902",
+        "paths": [
+          "$ORIGIN/a",
+          ""
+        ],
+        "guest": [
+          127,
+          88,
+          35
+        ]
+      },
+      "candidate": {
+        "status": 0,
+        "error": "",
+        "output": {
+          "file": "e1d5dc780b901e5297664c8e699057f78aa6ff245d5d0b166a0eff01673a2902",
+          "paths": [
+            "$ORIGIN/a",
+            ""
+          ],
+          "guest": [
+            127,
+            88,
+            35
+          ]
+        }
+      },
+      "upstream": {
+        "status": 0,
+        "error": "",
+        "output": {
+          "file": "812b353377deb6d8043ebeb2a9a807ff9f55c54f31fe1930f98db5d1b5306c20",
+          "paths": [
+            "$ORIGIN/a",
+            "/absent/a"
+          ],
+          "guest": [
+            127,
+            88,
+            35
+          ]
+        }
+      }
+    },
+    {
+      "source": {
+        "file": "7742d59b820d043200d8dac9a72164cc5a2e2e77093e2573461b0835138599b5",
+        "paths": [
+          "/absent/a",
+          "/absent/a"
+        ],
+        "guest": [
+          127,
+          88,
+          35
+        ]
+      },
+      "witness": {
+        "file": "12b53ae6aa05b9239947b1ed1b98ce3644540826b35af1933fddcb3c3c1904d3",
+        "paths": [
+          "",
+          ""
+        ],
+        "guest": [
+          127,
+          88,
+          35
+        ]
+      },
+      "candidate": {
+        "status": 0,
+        "error": "",
+        "output": {
+          "file": "12b53ae6aa05b9239947b1ed1b98ce3644540826b35af1933fddcb3c3c1904d3",
+          "paths": [
+            "",
+            ""
+          ],
+          "guest": [
+            127,
+            88,
+            35
+          ]
+        }
+      },
+      "upstream": {
+        "status": 0,
+        "error": "",
+        "output": {
+          "file": "f1f97da7bad543a453744792d2d17049051b1a8772956e99a45a67df8cae75b0",
+          "paths": [
+            "",
+            "/absent/a"
+          ],
+          "guest": [
+            127,
+            88,
+            35
+          ]
+        }
+      }
+    }
+  ]
+}
