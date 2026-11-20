@@ -1,5 +1,5 @@
 {
-  "status": "verified; portable clean replay in progress",
+  "status": "verified including clean archive-only portable replay",
   "production_commit": "5a9d5f6e8eea925ddaced6549e7dd75f4f1e4821",
   "controlling_theorem": "VersionWord.Joint.source_public",
   "selected_research_modules": 61,
@@ -29,5 +29,15 @@
     "raw_failed_records": "retained privately"
   },
   "cost_file": "costs.json",
-  "source_diff": "source.patch.gz"
+  "source_diff": "source.patch.gz",
+  "portable_replay": {
+    "pass": true,
+    "research_modules": 61,
+    "literal_source_qualifiers": 6,
+    "public_commands": 6,
+    "binding_mismatches": 0,
+    "bindings_sha256": "148264b5cf1f7cd9e9d926ac833e25614b5d4aec3b70ff4a09a3a785ec76c8a5",
+    "full_snapshot": "portable-bindings.json.gz"
+  },
+  "parent_facets_rechecked": 360
 }

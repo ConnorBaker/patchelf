@@ -1,0 +1,19 @@
+[
+  {
+    "phase": "owned audit harness",
+    "error": "enumerated WritePublic136 without import",
+    "failed_source_sha256": "be7464c3125d588a6fc8e1b1e9beb759a6f4fffef4686ac925973ee26259845c",
+    "failed_log_sha256": "355e73d022aa1785a539aa9a3ff33d043304d20d1cc7653e81b7bba4b998e506",
+    "repair": "import existing diagnostic; no selected source change",
+    "corrected_audit_pass": true
+  },
+  {
+    "phase": "portable replay first attempt",
+    "error": "missing external Cli package LEAN_PATH at ForeignOutput module41",
+    "failed_log_sha256": "085928a47b666d72e7df09ef60314cd89ec36045b5e3b91e4dff870386fd8ccd",
+    "repair": "include explicit product Cli library path; restart clean61 closure",
+    "selected_sources_changed": false,
+    "raw_failed_evidence": "preserved privately",
+    "corrected_clean_replay_pass": true
+  }
+]

@@ -23,7 +23,7 @@ for n in names:
  for suffix in ['.olean','.ir','.olean.private','.olean.server']:
   f=stage/(n.replace('.','/')+suffix)
   if f.is_symlink():f.unlink()
-env={'PATH':str(a.sdk.resolve())+':/usr/bin:/bin','LC_ALL':'C','LEAN_PATH':str(stage.resolve())+os.pathsep+str(lib.resolve())}
+env={'PATH':str(a.sdk.resolve())+':/usr/bin:/bin','LC_ALL':'C','LEAN_PATH':os.pathsep.join(map(str,[stage.resolve(),lib.resolve(),(a.product/'.lake/packages/Cli/.lake/build/lib/lean').resolve()]))}
 logs={}
 def run(label,args):
  r=subprocess.run(list(map(str,args)),cwd=stage,env=env,capture_output=True,text=True);(a.out/(label+'.log')).write_text(r.stdout+r.stderr);assert r.returncode==0,(label,r.returncode);logs[label]=r.stdout;return r.stdout
