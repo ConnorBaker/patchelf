@@ -612,6 +612,18 @@ def storedPathValid (input out text : ByteArray) : Bool := Id.run do
   unless (ClassView.StoredRunpath.setWithCapacity v input text).toOption == some out do return false
   return storedPathNative out
 
+/-- A page-selected field can lie in a nominal hole. Preserve the complete original
+file when its certified assignments reproduce the entire computed body. -/
+def framedPathFile? (input body : ByteArray) (bodySize : Nat) (e : ElfFile)
+    (text : ByteArray) (force : Bool) : Option ByteArray := do
+  let v ← (Adapter.ofElfFile e).toOption
+  let #[row] := (e.dynamic.getD #[]).filter (·.isRpathish) | none
+  let (_,some slot) ← exclusiveSlotAt? input e v row none (some text) | none
+  guard (text.size ≤ slot.stop)
+  let out ← (slot.convert (if force then 15 else 29)).toOption
+  guard (out.extract 0 bodySize == body)
+  return out
+
 def ordinaryPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray)
     (ordinaryPath : Bool := false) : IO ByteArray := do
   let pe ← IO.ofExcept <| (parse input).mapError fun err =>
@@ -627,7 +639,14 @@ def ordinaryPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray)
   let retained := if a.has "--no-clobber-old-sections" then some [] else none
   let parts := FileTrailer.split input pe.elf
   let (_, result) ← (flagRunActions a opts ordinaryPath).run ⟨ProgramEditSource.ofInput parts.body pe, retained, none⟩
-  let out ← IO.ofExcept (FileTrailer.restore input pe.elf parts result.bytes)
+  let restored ← IO.ofExcept (FileTrailer.restore input pe.elf parts result.bytes)
+  let out ← if restored.size > result.bytes.size+(input.size-parts.body.size) then do
+    if let some text := a.pathValue "--set-rpath" then
+      let original ← if let some abi := a.value "--set-os-abi" then
+        pure (input.set! 7 (← flagAbi abi).encode) else pure input
+      pure ((framedPathFile? original result.bytes parts.body.size pe.elf text opts.forceRpath).getD restored)
+    else pure restored
+    else pure restored
   let out ← if ordinaryPath then do
     let raw := (a.pathValue "--set-rpath").getD {}
     if raw.data.contains 0 then pure out else

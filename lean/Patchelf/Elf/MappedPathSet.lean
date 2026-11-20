@@ -346,6 +346,32 @@ def versionResources (src : ByteArray) (source : PathNameSource) :
             reads := ⟨off,1⟩::reads
   return reads
 
+/-- Assign the mode of each independently elected path row and the chosen pool patch.
+Each table keeps its own other fields, even where they alias another role's tag. -/
+def writeVersionMode (src : ByteArray) (s : PathNameSource) (area span : Span) (patch : ByteArray)
+    (tables : List (PathNameRole × Span)) (frames : List Span) (tag : Nat) : Except String ByteArray := do
+  need (tag == 15 || tag == 29) "expected search-path mode"
+  let v := s.view
+  let mut cells := []
+  let mut reads := outsideFields area [span] ++ frames
+  for (role,extent) in tables do
+    let some i := role.rows.findIdx? (fun row => pathTag row.1) | throw "missing selected path tag"
+    let cell := v.format.dynamic.locate .tag (extent.pos+i*v.format.dynamic.size)
+    need (role.rows[i]?.map Prod.fst == some (v.format.read src cell.pos cell.len)) "path tag backing differs"
+    cells := cell::cells
+    reads := outsideFields extent [cell] ++ reads
+  let fields := cells.eraseDups
+  let support := span::fields
+  reads := (← objectProtectionAt src s (.ok support)) ++ reads
+  for (_,roles) in s.worlds do
+    for role in roles do
+      for (addr,len,sites) in ← v.observeRelocationRows src (some role.layers) role.rows
+          (fun _ a t operands => (a,t.records.size,operands)) do
+        if len != 0 then reads := (← v.runtimeOrigin (some role.layers) src addr len)::reads
+        reads := (sites.flatten.toList.filterMap id).map (fun pos => ⟨pos,1⟩) ++ reads
+  let words := (span,patch)::fields.map fun cell => (cell,StoredNeeded.encode v.format cell.len tag)
+  DynamicRows.write src words (reads.filter (fun r => support.any (·.overlaps r)) |>.eraseDups)
+
 /-- Original path support, realized bytes and observations used to authorize that write. -/
 structure VersionSlot (src : ByteArray) where
   stop : Nat
@@ -354,6 +380,7 @@ structure VersionSlot (src : ByteArray) where
   reads : List Span
   tags : List Nat
   licensed : StoredNeeded.Licensed src [(span,bytes)] reads
+  convert : Nat → Except String ByteArray
 
 /-- The returned patch and the supports of its actual source version readings. -/
 structure SlotFrom (area : Span) (index : Nat) (old text : ByteArray) (slot : VersionSlot src) : Prop where
@@ -375,15 +402,18 @@ def versionSlotFrom (src : ByteArray) (area : Span) (index : Nat) (old text : By
     (StringTable.mk r.pool).lookup index == some old)) "versioned path coordinates differ"
   let span := Span.mk (area.pos+index) (old.size+1)
   let ⟨resources, elected⟩ ← StoredNeeded.marked (versionResources src s)
-  let base := (← prepare src s 29 false).reads ++ resources ++ (← objectProtectionAt src s (.ok [span]))
+  let frames := (← prepare src s 29 false).reads ++ resources
+  let objects ← objectProtectionAt src s (.ok [span])
+  let mut tables := s.linked.toList.map (fun r => (r,r.extent))
+  for (_,rs) in s.worlds do
+    for r in rs do
+      tables := (r,← s.view.runtimeOrigin (some r.layers) src r.extent.pos r.extent.len)::tables
+  let base := tables.map Prod.snd ++ frames ++ objects
   let add (r : Span) (xs : {xs : List Span // ∀ q ∈ resources, q ∈ xs}) :
       {xs : List Span // ∀ q ∈ resources, q ∈ xs} :=
     ⟨r :: xs.val, fun q h => List.mem_cons_of_mem _ (xs.property q h)⟩
   let mut reads : {xs : List Span // ∀ q ∈ resources, q ∈ xs} :=
-    ⟨base, fun q h => by simp [base,h]⟩
-  for r in s.linked do reads := add r.extent reads
-  for (_,rs) in s.worlds do
-    for r in rs do reads := add (← s.view.runtimeOrigin (some r.layers) src r.extent.pos r.extent.len) reads
+    ⟨base, fun q h => by simp [base,frames,h]⟩
   for (r,_) in roles do
     for name in roleNames s r false do
       if name.size ≤ old.size && old.extract (old.size-name.size) old.size == name then
@@ -403,7 +433,8 @@ def versionSlotFrom (src : ByteArray) (area : Span) (index : Nat) (old text : By
   let patch := rewritePathRange before 0 stop.val text
   let tags := roles.flatMap fun (r,_) => (r.rows.filter (fun row => pathTag row.1)).toList.map Prod.fst
   if h : StoredNeeded.Licensed src [(span,patch)] required then
-    return ⟨⟨stop.val,span,patch,required,tags.eraseDups,h⟩,rfl,rfl,stop.property, s, resources,
+    return ⟨⟨stop.val,span,patch,required,tags.eraseDups,h,
+      writeVersionMode src s area span patch tables (required ++ frames)⟩,rfl,rfl,stop.property, s, resources,
       rooted, elected, by
         intro q hq
         by_cases overlap : q.overlaps span

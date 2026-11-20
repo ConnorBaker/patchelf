@@ -46,12 +46,18 @@ def replaceMultiplePathsBytes (opts : Options) (input : ByteArray) (e : ElfFile)
     let some strings := e.dynstrIdx.bind (e.sections[·]?) | throw (fail "missing string pool")
     let converted := if src.tag == tag then input else
       Encoder.splice input (dyn.offset.val + i * Layout.dynEntrySize) (Writer.writeU64 tag.encodeU64)
+    if old == data && (src.tag == tag || e.verneedIdx.isNone) then return .bytes converted
+    let validated := Adapter.ofElfFile e
+    if old == data && !validated.isOk then return .bytes converted
+    let v ← validated.mapError fun err => fail (reprStr err)
+    let selected := exclusiveSlotAt? input e v src definitions (some data)
+    if let some ((lo,hi),proof) := selected then
+      if data.size ≤ hi-lo then
+        if let some slot := proof then
+          if let .ok bytes := slot.convert tag.encodeU64.toNat then return .bytes bytes
+        else return .bytes (rewritePathRange converted (strings.offset.val+lo) (strings.offset.val+hi) data)
     if old == data then return .bytes converted
-    let v ← (Adapter.ofElfFile e).mapError fun err => fail (reprStr err)
-    let exclusive := exclusivePathAt? input e v src definitions (some data)
-    if let some (lo, hi) := exclusive then
-      if data.size ≤ hi - lo then
-        return .bytes (rewritePathRange converted (strings.offset.val + lo) (strings.offset.val + hi) data)
+    let exclusive := Prod.fst <$> selected
     let also := if !opts.forceRpath && run.isSome then rp else none
     -- Upstream's choice of secondary reference is independent of whether
     -- our writer may safely reuse the source bytes (e.g. a program-only NOTE).
