@@ -24,3 +24,5 @@ python3 replay.py --wrapper "$wrapper" --nix "$nix_elf" --lib "$libnixstore" \
   --provider "$libseccomp" --old "$lean_1c9" --new "$lean_c49" --cpp "$upstream" --out "$output"
 python3 version.py "$output"
 ```
+
+The version requirements can be preserved under a different table layout. Root rebuilt each requirement followed by its auxiliaries, deriving `vn_aux`, `vn_next` and `vna_next` from their new locations. An independent walk from the emitted PT_DYNAMIC follows those edges and resolves filenames and version names through the emitted DT_STRTAB. Ordered filenames, version format, auxiliary names, hashes, flags and ordinals match the original. The Nix executable's table changes 158 of 448 bytes, and libnixstore's changes 192 of 560. All four fitting/growing outputs execute the real Nix client and reach the requested provider through `$ORIGIN/providers`. Requiring identical source table bytes would exclude these valid realizations. The comparison pins the assumption that each demanded virtual interval has one file-backed LOAD on these fixtures. [Construction, semantic reader and host client](repack.py) · [Four native controls](repacked.json).
