@@ -1,0 +1,264 @@
+{
+  "source": "ba409658e258ab1f15f7b4905f749b9c9407d891",
+  "ordinary_editor": "ec3b20c9b6e1224d205935c98342490173e8c65a8ad0b12f235e431f9786add3",
+  "implementation": "Patchelf.CLI.ordinaryPathOutput args {} src true, before cleanup and external observation checks",
+  "watch_main_source": "58cea780f22c187974447e420a312a0a9badb800661adf1307bd60f526f7501e",
+  "watch_choice_source": "91f60d8c34c4430c6ba35bad926299d86dbde8ed16a4fe9deac9e9f784c9e2a0",
+  "watch_choice_olean": "4b52ff5fc00d7bf24d889b23dec3ee279cddbd971e696ea0ef53747e37b147da",
+  "flags_source": "1839714730bdf80541e5aea054b95ebf2d7ad321b7648076c50a3ab48069ba67",
+  "flags_olean": "c55ffa5313e1dfc5edbe5fcc4da5b9f19edf5e4b84c82f5c6080281f08ae8d53",
+  "prior_verified": "dbaba10c3cbcbdce4fc7127cde181e453f5c83aa959dfc1a5dd2a19505ada4cd",
+  "current_verified": "de7b057ab7333e6642c9392d379915f92953fa39ad750eb977960bbd66654642",
+  "prior_detailed": "ab442633e9a0ec18807337ff45a0f1d46dd28472980aa64e7311dcf98dd73ddd",
+  "current_detailed": "269147c73f165a8881e2d17d38080f02c726af53d10e0e698010f62dfe9c3fe2",
+  "comparisons": "Original input identity, request, source reads, admitted/refused status, stdout, stderr, destination preservation, native loaded path and bytes for each watched interval, complete read_hash(0..31) in lazy and eager mode, normal print and Nix scan all equal to previous 17 results. The output hash and changed physical offsets are recorded individually below.",
+  "files": {
+    "pool": {
+      "source": "80f54a2fa48d3e82b4ef93416231721cdf0b329dc0227715792acd14ba8521fb",
+      "source_extents": {
+        "section_size_offset": 65960,
+        "section_size": 208,
+        "program_filesz": 208,
+        "program_memsz": 208
+      },
+      "ordinary_output": "c4e32f81f513aae256de6b58d8a1181bc84c3d7c6e6ff809c9964f0a3440ba36",
+      "results": {
+        "c4e32f81f513aae256de6b58d8a1181bc84c3d7c6e6ff809c9964f0a3440ba36": {
+          "cases": [
+            "none",
+            "index"
+          ],
+          "extents": {
+            "section_size_offset": 65960,
+            "section_size": 128,
+            "program_filesz": 208,
+            "program_memsz": 208
+          }
+        },
+        "86b58f5278b68b6232645747c4246819af7e61932e4fe99626528afe9ba35453": {
+          "cases": [
+            "accessor",
+            "code-and-data"
+          ],
+          "extents": {
+            "section_size_offset": 65960,
+            "section_size": 208,
+            "program_filesz": 208,
+            "program_memsz": 208
+          }
+        },
+        "ee29b5ef40cf78443399ab419f926dbb7418ce8e5fe2c240efe81b525b1a76fc": {
+          "cases": [
+            "first"
+          ],
+          "extents": {
+            "section_size_offset": 65960,
+            "section_size": 208,
+            "program_filesz": 208,
+            "program_memsz": 208
+          }
+        },
+        "81594b6c0372a79406d45dd7dbb814a2fa7fa1235bd746206aaebbce0bd74bff": {
+          "cases": [
+            "last31"
+          ],
+          "extents": {
+            "section_size_offset": 65960,
+            "section_size": 208,
+            "program_filesz": 208,
+            "program_memsz": 208
+          }
+        }
+      }
+    },
+    "independent": {
+      "source": "5602e2a5adcd21ba8b9ae4acbd647b5c981232ba7401aa3e8282a03f9024a322",
+      "source_extents": {
+        "section_size_offset": 66032,
+        "section_size": 208,
+        "program_filesz": 208,
+        "program_memsz": 208
+      },
+      "ordinary_output": "4f88d8bd97b775a1ff82908604f4484e8233682f8c3da18dc053fc51705d035e",
+      "results": {
+        "4f88d8bd97b775a1ff82908604f4484e8233682f8c3da18dc053fc51705d035e": {
+          "cases": [
+            "none",
+            "accessor",
+            "code-and-data",
+            "first",
+            "last31",
+            "index"
+          ],
+          "extents": {
+            "section_size_offset": 66032,
+            "section_size": 128,
+            "program_filesz": 208,
+            "program_memsz": 208
+          }
+        },
+        "5485b8dca00a70873bd85b31fa5421462cb4b56bd493e3c040b163f91ce629f6": {
+          "cases": [
+            "independent-and-path-hash"
+          ],
+          "extents": {
+            "section_size_offset": 66032,
+            "section_size": 208,
+            "program_filesz": 208,
+            "program_memsz": 208
+          }
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "kind": "pool",
+      "case": "none",
+      "status": 0,
+      "previous": "760dacbed33dfb502d1cf36d62c601f91ccc38b0544e801fde4deb61e8f1729a",
+      "current": "c4e32f81f513aae256de6b58d8a1181bc84c3d7c6e6ff809c9964f0a3440ba36",
+      "different_byte_offsets": [
+        65960
+      ]
+    },
+    {
+      "kind": "pool",
+      "case": "accessor",
+      "status": 0,
+      "previous": "86b58f5278b68b6232645747c4246819af7e61932e4fe99626528afe9ba35453",
+      "current": "86b58f5278b68b6232645747c4246819af7e61932e4fe99626528afe9ba35453",
+      "different_byte_offsets": []
+    },
+    {
+      "kind": "pool",
+      "case": "code-and-data",
+      "status": 0,
+      "previous": "86b58f5278b68b6232645747c4246819af7e61932e4fe99626528afe9ba35453",
+      "current": "86b58f5278b68b6232645747c4246819af7e61932e4fe99626528afe9ba35453",
+      "different_byte_offsets": []
+    },
+    {
+      "kind": "pool",
+      "case": "first",
+      "status": 0,
+      "previous": "ee29b5ef40cf78443399ab419f926dbb7418ce8e5fe2c240efe81b525b1a76fc",
+      "current": "ee29b5ef40cf78443399ab419f926dbb7418ce8e5fe2c240efe81b525b1a76fc",
+      "different_byte_offsets": []
+    },
+    {
+      "kind": "pool",
+      "case": "last31",
+      "status": 0,
+      "previous": "81594b6c0372a79406d45dd7dbb814a2fa7fa1235bd746206aaebbce0bd74bff",
+      "current": "81594b6c0372a79406d45dd7dbb814a2fa7fa1235bd746206aaebbce0bd74bff",
+      "different_byte_offsets": []
+    },
+    {
+      "kind": "pool",
+      "case": "index",
+      "status": 0,
+      "previous": "760dacbed33dfb502d1cf36d62c601f91ccc38b0544e801fde4deb61e8f1729a",
+      "current": "c4e32f81f513aae256de6b58d8a1181bc84c3d7c6e6ff809c9964f0a3440ba36",
+      "different_byte_offsets": [
+        65960
+      ]
+    },
+    {
+      "kind": "pool",
+      "case": "unmapped",
+      "status": 1,
+      "message": "uncaught exception: no single runtime file origin",
+      "previous_destination_preserved": true
+    },
+    {
+      "kind": "pool",
+      "case": "index-and-path-hash",
+      "status": 1,
+      "message": "uncaught exception: requested mapped application bytes changed",
+      "previous_destination_preserved": true
+    },
+    {
+      "kind": "independent",
+      "case": "none",
+      "status": 0,
+      "previous": "9711f84e7327af28d6b259adc75ad033fc847fa2db543c4f2fd078a84dd6b9db",
+      "current": "4f88d8bd97b775a1ff82908604f4484e8233682f8c3da18dc053fc51705d035e",
+      "different_byte_offsets": [
+        66032
+      ]
+    },
+    {
+      "kind": "independent",
+      "case": "accessor",
+      "status": 0,
+      "previous": "9711f84e7327af28d6b259adc75ad033fc847fa2db543c4f2fd078a84dd6b9db",
+      "current": "4f88d8bd97b775a1ff82908604f4484e8233682f8c3da18dc053fc51705d035e",
+      "different_byte_offsets": [
+        66032
+      ]
+    },
+    {
+      "kind": "independent",
+      "case": "code-and-data",
+      "status": 0,
+      "previous": "9711f84e7327af28d6b259adc75ad033fc847fa2db543c4f2fd078a84dd6b9db",
+      "current": "4f88d8bd97b775a1ff82908604f4484e8233682f8c3da18dc053fc51705d035e",
+      "different_byte_offsets": [
+        66032
+      ]
+    },
+    {
+      "kind": "independent",
+      "case": "first",
+      "status": 0,
+      "previous": "9711f84e7327af28d6b259adc75ad033fc847fa2db543c4f2fd078a84dd6b9db",
+      "current": "4f88d8bd97b775a1ff82908604f4484e8233682f8c3da18dc053fc51705d035e",
+      "different_byte_offsets": [
+        66032
+      ]
+    },
+    {
+      "kind": "independent",
+      "case": "last31",
+      "status": 0,
+      "previous": "9711f84e7327af28d6b259adc75ad033fc847fa2db543c4f2fd078a84dd6b9db",
+      "current": "4f88d8bd97b775a1ff82908604f4484e8233682f8c3da18dc053fc51705d035e",
+      "different_byte_offsets": [
+        66032
+      ]
+    },
+    {
+      "kind": "independent",
+      "case": "index",
+      "status": 0,
+      "previous": "9711f84e7327af28d6b259adc75ad033fc847fa2db543c4f2fd078a84dd6b9db",
+      "current": "4f88d8bd97b775a1ff82908604f4484e8233682f8c3da18dc053fc51705d035e",
+      "different_byte_offsets": [
+        66032
+      ]
+    },
+    {
+      "kind": "independent",
+      "case": "unmapped",
+      "status": 1,
+      "message": "uncaught exception: no single runtime file origin",
+      "previous_destination_preserved": true
+    },
+    {
+      "kind": "independent",
+      "case": "index-and-path-hash",
+      "status": 1,
+      "message": "uncaught exception: requested mapped application bytes changed",
+      "previous_destination_preserved": true
+    },
+    {
+      "kind": "independent",
+      "case": "independent-and-path-hash",
+      "status": 0,
+      "previous": "5485b8dca00a70873bd85b31fa5421462cb4b56bd493e3c040b163f91ce629f6",
+      "current": "5485b8dca00a70873bd85b31fa5421462cb4b56bd493e3c040b163f91ce629f6",
+      "different_byte_offsets": []
+    }
+  ]
+}
