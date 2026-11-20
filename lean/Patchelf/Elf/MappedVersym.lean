@@ -101,25 +101,32 @@ def phaseExclusions (v : View) (bs : ByteArray) (layers : List LoadPages)
           if typ != 0 then areas := ⟨f.read t.records (j*stride) 4,4⟩ :: areas
   return areas
 
-/-- Elect an existing read-only mapping of the complete version metadata. -/
-def separate (bs : ByteArray) (v : View) (layers : List LoadPages) (origins : List Nat)
-    (ptr : Span) (data : ByteArray) (alignment : Nat := 2) : Except String ByteArray := do
+/-- Elect a stable mapped address by interpreting the consumer at that address.
+    The consumer returns the virtual spans on which its observation depends. -/
+def storedPointer (bs : ByteArray) (v : View) (layers : List LoadPages) (origins : List Nat)
+    (ptr : Span) (alignment : Nat) (first : Option UInt8)
+    (accept : Nat → Nat → Option (List Span)) : Except String ByteArray := do
   need (v.exclusive ptr && !v.ehdr.overlaps ptr && !v.sht.overlaps ptr &&
     !v.pht.overlaps ptr && origins.all (fun p => !(Span.mk p v.pht.len).overlaps ptr))
     "mapped version pointer overlaps another file owner"
   let excluded ← phaseExclusions v bs layers origins
-  let available := fun addr => excluded.all fun area => !(Span.mk addr data.size).overlaps area
-  -- Prefer an already mapped spelling of the entire version sequence.
   for layer in layers do
     let limit := min bs.size (layer.fileBase+layer.fileVA.len)
     for pos in [layer.fileBase:limit:2] do
       let addr := layer.fileVA.pos+(pos-layer.fileBase)
-      if addr % alignment == 0 && pos+data.size ≤ limit && addr+data.size ≤ 2^32 && available addr &&
-          bs[pos]? == data[0]? &&
-          (bs.toByteSlice pos (pos+data.size) == data.toByteSlice) &&
-          (v.runtimeOrigin (some layers) bs addr data.size).toOption == some ⟨pos,data.size⟩ then
-        return emit bs [(ptr,encode v.format 4 addr)]
+      if addr%alignment == 0 && addr < 2^32 && bs[pos]? == first then
+        if let some reads := accept pos addr then
+          if reads.all (fun r => r.pos+r.len ≤ 2^32 && excluded.all (fun x => !r.overlaps x)) then
+            return emit bs [(ptr,encode v.format 4 addr)]
   throw "no stable stored mapping for version metadata"
+
+def separate (bs : ByteArray) (v : View) (layers : List LoadPages) (origins : List Nat)
+    (ptr : Span) (indices : ByteArray) : Except String ByteArray :=
+  storedPointer bs v layers origins ptr 2 indices[0]? fun pos addr => do
+    guard (pos+indices.size ≤ bs.size &&
+      bs.toByteSlice pos (pos+indices.size) == indices.toByteSlice &&
+      (v.runtimeOrigin (some layers) bs addr indices.size).toOption == some ⟨pos,indices.size⟩)
+    return [⟨addr,indices.size⟩]
 
 def restore (src candidate : ByteArray) : Except String ByteArray := do
   let before ← roles (← view src) src

@@ -209,8 +209,9 @@ def foreignReplace (src : ByteArray) (pairs : List StoredNeeded.Names) (page : N
       | [(old,name)] => ClassView.replaceSlot src name false page (some old)
       | _ => throw reason
     checkObservation true (owners.map (StoredNeeded.action pairs), versions) out
-    ClassView.retainRuntimeRelocations src out
-    finishForeign src out pairs
+    let realized ← finishForeign src out pairs
+    retainForeignOperands src realized
+    return realized
 
 /-- A stored realization retains priority whenever its elected operands are unchanged. -/
 theorem foreignReplace_stored (h : foreignStored src pairs = .ok out)

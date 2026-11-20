@@ -342,9 +342,8 @@ def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
   if (input[4]? == some 1 || input[5]? == some 2) && input != out then
     for bytes in [input,out] do
       let _ ← IO.ofExcept ((StoredNeeded.noRuntimeCache bytes.size).run bytes)
-  if a.editsSearchPath then
-    IO.ofExcept (ClassView.retainRuntimeRelocations input out)
-  else if !a.replacements.isEmpty then IO.ofExcept (NeededReplacement.retainForeignOperands input out)
+  if a.editsSearchPath then IO.ofExcept (ClassView.retainRuntimeRelocations input out)
+  if !a.replacements.isEmpty then IO.ofExcept (NeededReplacement.retainForeignOperands input out)
   publishPathFile a opts path input out roleGoal
 
 /-- A bare DT_DEBUG insertion into a complete physical row array with neither a
