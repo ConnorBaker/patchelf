@@ -1,0 +1,76 @@
+{
+  "input": {
+    "sha256": "6cae9231a08ae38306eb0fba47c6221d1cd8c2e34b00777828fc33f4c03af5cf",
+    "word": "1671982262",
+    "callStatus": 0,
+    "providers": [
+      "/nix/store/wm71mgcaygrmf7nh2fhxysdr5d8nd0m3-y/libdependency.so"
+    ],
+    "refs": [
+      "wm71mgcaygrmf7nh2fhxysdr5d8nd0m3-y",
+      "zl52kaadq4njc0qbbnpnvb9r15hyj25l-x"
+    ]
+  },
+  "withdrawWhole": {
+    "sha256": "7fdc8e6b3941a0f08dadaea2eea8be774212cf49057eec9578c9d92836e71ae4",
+    "word": "1671982262",
+    "callStatus": 0,
+    "providers": [
+      "/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x/libdependency.so"
+    ],
+    "refs": [
+      "zl52kaadq4njc0qbbnpnvb9r15hyj25l-x"
+    ],
+    "validateBytes": true,
+    "runtimeCacheNotes": 0,
+    "cacheOwner": false,
+    "retainedGroupLengths": [
+      1
+    ],
+    "checkRetainedNotes": "cache edit changes another mapped NOTE"
+  },
+  "advance": {
+    "sha256": "23d714f18f450a41209b8e7ccf578f1656687eecd30bd50bbfa4767e8af65090",
+    "word": "1671982262",
+    "callStatus": 0,
+    "providers": [
+      "/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x/libdependency.so"
+    ],
+    "refs": [
+      "zl52kaadq4njc0qbbnpnvb9r15hyj25l-x"
+    ],
+    "validateBytes": true,
+    "runtimeCacheNotes": 0,
+    "cacheOwner": false,
+    "retainedGroupLengths": [
+      1,
+      1
+    ],
+    "checkRetainedNotes": "ok"
+  },
+  "damagePayload": {
+    "sha256": "02f35a9599035719533821b90a442297928538d4c44f6bfe00697a55a5aa262f",
+    "word": "1671982262",
+    "callStatus": 0,
+    "providers": [
+      "/nix/store/zl52kaadq4njc0qbbnpnvb9r15hyj25l-x/libdependency.so"
+    ],
+    "refs": [
+      "zl52kaadq4njc0qbbnpnvb9r15hyj25l-x"
+    ],
+    "validateBytes": true,
+    "runtimeCacheNotes": 0,
+    "cacheOwner": false,
+    "retainedGroupLengths": [
+      1,
+      1
+    ],
+    "checkRetainedNotes": "cache edit changes another mapped NOTE"
+  },
+  "sourceCommitForPacked": "2ab2cd3e",
+  "controls": {
+    "withdrawWhole": "Change grouped source PT_NOTE type to PT_NULL and clear the selected cache descriptor, with backing LOAD retained.",
+    "advance": "Withdraw only the first record and select the later App plus the independent GNU build ID.",
+    "damagePayload": "Change the sole App descriptor KEEP to DEEP on the advance output. All group sizes stay equal."
+  }
+}
