@@ -4,7 +4,9 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 04:50 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 04:56 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+
+Current bounded AArch64 research selection 4e0c6500 uses one source-elected placement and computes the page observations requested by the caller. Direct artifact checks initially missed 53 transitive build-order inversions. Rebuilding the affected 29 produced identical artifacts; root checked their 10,077 transitive bindings. The executable source cone saves 1,563 lines, the whole implementation eight. Charge the four comparison proofs separately. [Independent correction, semantic controls and measurements](research/production-cli-parity/runpath-runtime-refinement/packaging-observation-concision/independent/README.md).
 
 The selected production tree at f758595f matches a4b61dfc, with 65/0/9 upstream and 78/0/1 repository results on the available host. Versioned dependency replacement still has a known incorrect success. For library changes, compare the whole called proof including adapters, and use a mismatched-cardinality control for zipped assignments. [Batteries relation and Mathlib frame comparison](research/production-cli-parity/runpath-runtime-refinement/dual-index-mathlib-frame/README.md).
 
