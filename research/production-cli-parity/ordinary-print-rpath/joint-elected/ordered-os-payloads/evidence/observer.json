@@ -1,0 +1,58 @@
+{
+  "literal published pair": {
+    "left": "dcfc793f4638d33940258b2de02777bc231b33cb6befafa0e12dbeb09333f8ac",
+    "right": "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+    "status": 0,
+    "stdout": "false [(1878958080, 24)] true true",
+    "stderr": ""
+  },
+  "same observations reordered": {
+    "left": "8551b060c51b2cf28521ae5d66e6a30628677417f64eafe6762917ce24996374",
+    "right": "e8597fe68d3be6e1ec6087339c65d5f310f133a7597d7482017e69b0514ff8ac",
+    "status": 0,
+    "stdout": "false [(1610612737, 8), (1610612738, 8)] false false",
+    "stderr": ""
+  },
+  "same sizes altered payload byte": {
+    "left": "8551b060c51b2cf28521ae5d66e6a30628677417f64eafe6762917ce24996374",
+    "right": "265b90a8e7ab1316e9a52b133fcfcd8caab4bc34e9c9dba042c5da44bd808cef",
+    "status": 0,
+    "stdout": "false [(1610612737, 8), (1610612738, 8)] false false",
+    "stderr": ""
+  },
+  "at-eof": {
+    "left": "de8e5f54a39fd0d9281fcb3d712dfb435c30733703e82adbd562f3401d115d50",
+    "right": "de8e5f54a39fd0d9281fcb3d712dfb435c30733703e82adbd562f3401d115d50",
+    "status": 0,
+    "stdout": "true [(1610612736, 0)] true true",
+    "stderr": ""
+  },
+  "past-eof": {
+    "left": "dc0d461574e9b56d76f82abc9ec11e80917accb40bfa216133e5ce35abc187c8",
+    "right": "dc0d461574e9b56d76f82abc9ec11e80917accb40bfa216133e5ce35abc187c8",
+    "status": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: OS-specific program payload outside file"
+  },
+  "range-last": {
+    "left": "afc557af6a9185f0c1ad2819e291394284d9c437f82858f399c333d668b5e052",
+    "right": "afc557af6a9185f0c1ad2819e291394284d9c437f82858f399c333d668b5e052",
+    "status": 0,
+    "stdout": "true [(1879048191, 0)] true true",
+    "stderr": ""
+  },
+  "excluded-stack": {
+    "left": "e8ec8fff62b95a3a874291f1b492cde7b1e423b9be2082c2ecf27ca09a6a3ac7",
+    "right": "e8ec8fff62b95a3a874291f1b492cde7b1e423b9be2082c2ecf27ca09a6a3ac7",
+    "status": 0,
+    "stdout": "true [] true true",
+    "stderr": ""
+  },
+  "excluded-relro": {
+    "left": "a702540422c133a7be0fc5902f20e817e744f53912fd65adac3de0e32b89991a",
+    "right": "a702540422c133a7be0fc5902f20e817e744f53912fd65adac3de0e32b89991a",
+    "status": 0,
+    "stdout": "true [] true true",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "binary": "499889bd2d000a01705cbb89fb8c66d6054fa4597dc456502951e57474cc690e",
+  "cases": {
+    "unmodified-apt/set-and-print": {
+      "source": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "rc": 0,
+      "stdout": "0a",
+      "stderr": "",
+      "reopened": {
+        "rc": 0,
+        "stdout": "474c49424358585f332e342e33320a",
+        "stderr": ""
+      },
+      "output": "d8a612e4e1f73278d57f40f2a9af116dee5c6264d11331f7d2b01bde945c45e3",
+      "sentinel": false
+    },
+    "unmodified-apt/print-and-set": {
+      "source": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "rc": 0,
+      "stdout": "0a",
+      "stderr": "",
+      "reopened": {
+        "rc": 0,
+        "stdout": "474c49424358585f332e342e33320a",
+        "stderr": ""
+      },
+      "output": "d8a612e4e1f73278d57f40f2a9af116dee5c6264d11331f7d2b01bde945c45e3",
+      "sentinel": false
+    },
+    "unmodified-apt/remove-and-print": {
+      "source": "a0c493e661adfc0a101d2f09d30bada827a4504028f9d0697d35061b5e1e94bb",
+      "rc": 0,
+      "stdout": "474c49424358585f332e342e33320a",
+      "stderr": "",
+      "reopened": {
+        "rc": 0,
+        "stdout": "0a",
+        "stderr": ""
+      },
+      "output": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "sentinel": false
+    },
+    "decoy1540/set-and-print": {
+      "source": "19c133500354c7302365cee7f963626b33d498d6074a7ce351e67d7236d3dc5c",
+      "rc": 1,
+      "stdout": "0a",
+      "stderr": "7061746368656c663a206f7020707265636f6e646974696f6e206661696c65643a207265706c61636520706174683a2062616420707265636f6e646974696f6e20286c696e6b656420737472696e672d706f6f6c206f776e6572736869702064696666657273290a",
+      "reopened": null,
+      "output": "81c69bb85eaeba8d9adb7ebb8008817fb8b21e099c21e6825bd133de552d744b",
+      "sentinel": true
+    },
+    "decoy1540/print-and-set": {
+      "source": "19c133500354c7302365cee7f963626b33d498d6074a7ce351e67d7236d3dc5c",
+      "rc": 1,
+      "stdout": "0a",
+      "stderr": "7061746368656c663a206f7020707265636f6e646974696f6e206661696c65643a207265706c61636520706174683a2062616420707265636f6e646974696f6e20286c696e6b656420737472696e672d706f6f6c206f776e6572736869702064696666657273290a",
+      "reopened": null,
+      "output": "81c69bb85eaeba8d9adb7ebb8008817fb8b21e099c21e6825bd133de552d744b",
+      "sentinel": true
+    },
+    "decoy1540/remove-and-print": {
+      "source": "453ed9a2ace87768cacacecb08634ac937c4d1d737404ff26fb9567a7cc93455",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "7061746368656c663a2064796e616d696320737472696e67207461626c6520696e646578206f7574206f6620626f756e64730a",
+      "reopened": null,
+      "output": "81c69bb85eaeba8d9adb7ebb8008817fb8b21e099c21e6825bd133de552d744b",
+      "sentinel": true
+    },
+    "decoy1541/set-and-print": {
+      "source": "dcfc793f4638d33940258b2de02777bc231b33cb6befafa0e12dbeb09333f8ac",
+      "rc": 1,
+      "stdout": "0a",
+      "stderr": "7061746368656c663a206f7020707265636f6e646974696f6e206661696c65643a207265706c61636520706174683a2062616420707265636f6e646974696f6e20286c696e6b656420737472696e672d706f6f6c206f776e6572736869702064696666657273290a",
+      "reopened": null,
+      "output": "81c69bb85eaeba8d9adb7ebb8008817fb8b21e099c21e6825bd133de552d744b",
+      "sentinel": true
+    },
+    "decoy1541/print-and-set": {
+      "source": "dcfc793f4638d33940258b2de02777bc231b33cb6befafa0e12dbeb09333f8ac",
+      "rc": 1,
+      "stdout": "0a",
+      "stderr": "7061746368656c663a206f7020707265636f6e646974696f6e206661696c65643a207265706c61636520706174683a2062616420707265636f6e646974696f6e20286c696e6b656420737472696e672d706f6f6c206f776e6572736869702064696666657273290a",
+      "reopened": null,
+      "output": "81c69bb85eaeba8d9adb7ebb8008817fb8b21e099c21e6825bd133de552d744b",
+      "sentinel": true
+    },
+    "decoy1541/remove-and-print": {
+      "source": "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+      "rc": 1,
+      "stdout": "474c49424358585f332e342e33320a",
+      "stderr": "7061746368656c663a207365617263682d706174682065646974206368616e67657320616e204f532d73706563696669632070726f6772616d207061796c6f61640a",
+      "reopened": null,
+      "output": "81c69bb85eaeba8d9adb7ebb8008817fb8b21e099c21e6825bd133de552d744b",
+      "sentinel": true
+    },
+    "point65007/set-and-print": {
+      "source": "523a61683097f1b79bde49f681aa0f063ee5cd7efc06cc1d8477daf1360cb750",
+      "rc": 1,
+      "stdout": "0a",
+      "stderr": "7061746368656c663a206f7020707265636f6e646974696f6e206661696c65643a207265706c61636520706174683a2062616420707265636f6e646974696f6e20286c696e6b656420737472696e672d706f6f6c206f776e6572736869702064696666657273290a",
+      "reopened": null,
+      "output": "81c69bb85eaeba8d9adb7ebb8008817fb8b21e099c21e6825bd133de552d744b",
+      "sentinel": true
+    },
+    "point65007/print-and-set": {
+      "source": "523a61683097f1b79bde49f681aa0f063ee5cd7efc06cc1d8477daf1360cb750",
+      "rc": 1,
+      "stdout": "0a",
+      "stderr": "7061746368656c663a206f7020707265636f6e646974696f6e206661696c65643a207265706c61636520706174683a2062616420707265636f6e646974696f6e20286c696e6b656420737472696e672d706f6f6c206f776e6572736869702064696666657273290a",
+      "reopened": null,
+      "output": "81c69bb85eaeba8d9adb7ebb8008817fb8b21e099c21e6825bd133de552d744b",
+      "sentinel": true
+    }
+  }
+}

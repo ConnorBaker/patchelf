@@ -1,0 +1,11 @@
+OSPathFrame.lean:66:53: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.52 = ?m.52
+but is expected to have type
+  (#[] == #[]) = true
+in the application
+  loop_frame src (emit src ws) v.segments.toList #[] #[] (Eq.symm emit_size) ?m.50 rfl
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Array.isEqv ↦ 3
