@@ -1,0 +1,892 @@
+{
+  "linker": "GNU ld (GNU Binutils for Ubuntu) 2.42",
+  "libc": "glibc 2.39",
+  "sourceHashes": {
+    "imports-gnu.so": "b006045c70994f1552cad58165320d133bde5bee0c3fa0bcd19e504fe5605a4e",
+    "imports-gnu-zero.so": "c324a8a5d983aeed04f0b9556dbe18c7b60d7570d01046e4d915dc460d303904",
+    "imports-gnu-untyped.so": "e23627321ec32d36c060cc8d2275e3f6af7779a72bd601ce216b94b4daa54c93",
+    "imports-gnu-noSHT.so": "72c7d6118851e4c85cdb56d09b4ffadadba24745867600af6068529268dea388",
+    "imports-both.so": "7e76ba79702b4c273acb972224caa434135e0ea8b04a1f20a846f5e3f56ef09b",
+    "imports-both-zero.so": "280303fd88a9d247a4a35f2a1842501be01dd4839aece82daab3147586511fae",
+    "imports-both-untyped.so": "cfa378a0c0aed47d3bc41d3fe9a197b70690d70d1c4e252cbdfd3202748091af",
+    "imports-both-noSHT.so": "00c319b71747da7640eedc554e117dbdd63aeb73d35e898fc7d13db9f4a9aea4",
+    "exports-gnu.so": "4a8ae8cf41338a77023b35cf60be90b3363c87a6a97be2c600414ec4a236029d",
+    "exports-gnu-zero.so": "7509ad909ec36f6180d6edbc5692da191a0c5f248f168c59f69c5dd7b7a70665",
+    "exports-gnu-untyped.so": "3cf8f0b4f477ddd91b73d3b6c1c6abe42378171929924b340a38e40cff8e2139",
+    "exports-gnu-noSHT.so": "89da51190940c465bb6a9b044390fcb01e31b33cdfdc815eaa5460b666286c2d",
+    "exports-both.so": "e97a6a505663f31a384138b5710d9af4963b2419bb5b464a3be33aca14eab75b",
+    "exports-both-zero.so": "5fd90db06f4c78af53836e86ed8cd50e73829f06a002fa4288029d4aed1a4325",
+    "exports-both-untyped.so": "4b9db1e768c92421a0c254feb3ed5c90604bdc8c8f3a66e20e3fa567c65dbda7",
+    "exports-both-noSHT.so": "e39faaf62be0248af6977c791d5102b83ca35e9d216a8093507831d1d4766e52",
+    "local-gnu.so": "e2cdccb7899bf8629d588e471629572e96e3406a4f17b37de61859f31ca06357",
+    "local-gnu-zero.so": "30e460c2f242da602176fccb9980cf68eed9f2c661ec6d4fce57b549349905cb",
+    "local-gnu-untyped.so": "4fce51df3e28fb2e28853a160057495e5a9be487e82e950c1c82641c3a64ebab",
+    "local-gnu-noSHT.so": "ba5a87cff847c6f64a92a9bb0001c9a0698a14b7281ac8d50c28c8b414b745a7",
+    "local-both.so": "16ece11e6b5a60f8c06d45fbb94165317286c52ef3a3ec8473e3ddb88e40616b",
+    "local-both-zero.so": "17365cf4ee9b98f86fb33fc934193baf5b10e6ef64120d9401cd1f2e931c7d81",
+    "local-both-untyped.so": "9756e73efb83c55b320baa54fd5ebcfaed4f05c02542aee74a2164386e8e4191",
+    "local-both-noSHT.so": "1ee0d2d6f94a297aaedf13e2d6d6975ca35dbfc0657d0f92d59b248897d22bdd",
+    "exports-sysv-under.so": "8a3ae799ff1908fc4138d741c35afe5fbbfb9351896c8c8cbaa3c2cd684b42ea",
+    "hash-nominal.so": "6d8520cc004be9a7c60cfce90b67d0411e86211796fec8d0f102cdb9a9dc835f",
+    "hash-shadow.so": "b9458a39713b01727e6922b00bc221ef0fb4a01256a25385b81cf7a3ed457821",
+    "hash-split.so": "5b70831aa67ccfef02676d61cf767614de68fea0f84df4a7f8139126cb7e5cf2"
+  },
+  "guests": {
+    "imports-gnu.so": "read_seen=42",
+    "imports-gnu-zero.so": "read_seen=42",
+    "imports-gnu-untyped.so": "read_seen=42",
+    "imports-gnu-noSHT.so": "read_seen=42",
+    "imports-both.so": "read_seen=42",
+    "imports-both-zero.so": "read_seen=42",
+    "imports-both-untyped.so": "read_seen=42",
+    "imports-both-noSHT.so": "read_seen=42",
+    "exports-gnu.so": "export42=42",
+    "exports-gnu-zero.so": "export42=42",
+    "exports-gnu-untyped.so": "export42=42",
+    "exports-gnu-noSHT.so": "export42=42",
+    "exports-both.so": "export42=42",
+    "exports-both-zero.so": "export42=42",
+    "exports-both-untyped.so": "export42=42",
+    "exports-both-noSHT.so": "export42=42",
+    "local-gnu.so": "local42=-1",
+    "local-gnu-zero.so": "local42=-1",
+    "local-gnu-untyped.so": "local42=-1",
+    "local-gnu-noSHT.so": "local42=-1",
+    "local-both.so": "local42=-1",
+    "local-both-zero.so": "local42=-1",
+    "local-both-untyped.so": "local42=-1",
+    "local-both-noSHT.so": "local42=-1",
+    "exports-sysv-under.so": "export42=42",
+    "hash-nominal.so": "absent",
+    "hash-shadow.so": "42",
+    "hash-split.so": "absent"
+  },
+  "counts": {
+    "imports-gnu.so": {
+      "65536": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "32768": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "16384": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "8192": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "4096": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      }
+    },
+    "imports-gnu-zero.so": {
+      "65536": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "32768": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "16384": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "8192": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "4096": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      }
+    },
+    "imports-gnu-untyped.so": {
+      "65536": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "32768": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "16384": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "8192": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "4096": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      }
+    },
+    "imports-both.so": {
+      "65536": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "32768": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "16384": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "8192": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "4096": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      }
+    },
+    "imports-both-zero.so": {
+      "65536": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "32768": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "16384": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "8192": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "4096": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      }
+    },
+    "imports-both-untyped.so": {
+      "65536": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "32768": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "16384": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "8192": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      },
+      "4096": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 0,
+        "rela": 4,
+        "jmprel": 3
+      }
+    },
+    "exports-gnu.so": {
+      "65536": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "32768": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "16384": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "8192": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "4096": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      }
+    },
+    "exports-gnu-zero.so": {
+      "65536": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "32768": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "16384": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "8192": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "4096": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      }
+    },
+    "exports-gnu-untyped.so": {
+      "65536": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "32768": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "16384": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "8192": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "4096": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      }
+    },
+    "exports-both.so": {
+      "65536": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "32768": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "16384": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "8192": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "4096": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      }
+    },
+    "exports-both-zero.so": {
+      "65536": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "32768": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "16384": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "8192": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "4096": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      }
+    },
+    "exports-both-untyped.so": {
+      "65536": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "32768": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "16384": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "8192": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "4096": {
+        "sysvDeclared": 4,
+        "sysvExports": 4,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      }
+    },
+    "local-gnu.so": {
+      "65536": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "32768": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "16384": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "8192": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "4096": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      }
+    },
+    "local-gnu-zero.so": {
+      "65536": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "32768": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "16384": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "8192": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "4096": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      }
+    },
+    "local-gnu-untyped.so": {
+      "65536": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "32768": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "16384": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "8192": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "4096": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      }
+    },
+    "local-both.so": {
+      "65536": {
+        "sysvDeclared": 1,
+        "sysvExports": 0,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "32768": {
+        "sysvDeclared": 1,
+        "sysvExports": 0,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "16384": {
+        "sysvDeclared": 1,
+        "sysvExports": 0,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "8192": {
+        "sysvDeclared": 1,
+        "sysvExports": 0,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "4096": {
+        "sysvDeclared": 1,
+        "sysvExports": 0,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      }
+    },
+    "local-both-zero.so": {
+      "65536": {
+        "sysvDeclared": 1,
+        "sysvExports": 0,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "32768": {
+        "sysvDeclared": 1,
+        "sysvExports": 0,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "16384": {
+        "sysvDeclared": 1,
+        "sysvExports": 0,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "8192": {
+        "sysvDeclared": 1,
+        "sysvExports": 0,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "4096": {
+        "sysvDeclared": 1,
+        "sysvExports": 0,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      }
+    },
+    "local-both-untyped.so": {
+      "65536": {
+        "sysvDeclared": 1,
+        "sysvExports": 0,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "32768": {
+        "sysvDeclared": 1,
+        "sysvExports": 0,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "16384": {
+        "sysvDeclared": 1,
+        "sysvExports": 0,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "8192": {
+        "sysvDeclared": 1,
+        "sysvExports": 0,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "4096": {
+        "sysvDeclared": 1,
+        "sysvExports": 0,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      }
+    },
+    "exports-sysv-under.so": {
+      "65536": {
+        "sysvDeclared": 1,
+        "sysvExports": 4,
+        "gnuExports": null,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "32768": {
+        "sysvDeclared": 1,
+        "sysvExports": 4,
+        "gnuExports": null,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "16384": {
+        "sysvDeclared": 1,
+        "sysvExports": 4,
+        "gnuExports": null,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "8192": {
+        "sysvDeclared": 1,
+        "sysvExports": 4,
+        "gnuExports": null,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "4096": {
+        "sysvDeclared": 1,
+        "sysvExports": 4,
+        "gnuExports": null,
+        "rela": 0,
+        "jmprel": 0
+      }
+    },
+    "hash-nominal.so": {
+      "65536": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "32768": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "16384": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "8192": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "4096": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      }
+    },
+    "hash-shadow.so": {
+      "65536": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "32768": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "16384": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "8192": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "4096": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      }
+    },
+    "hash-split.so": {
+      "65536": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "32768": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "16384": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "8192": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 4,
+        "rela": 0,
+        "jmprel": 0
+      },
+      "4096": {
+        "sysvDeclared": null,
+        "sysvExports": null,
+        "gnuExports": 0,
+        "rela": 0,
+        "jmprel": 0
+      }
+    }
+  },
+  "fullSHTOmissionRefused": [
+    "imports-gnu-noSHT.so",
+    "imports-both-noSHT.so",
+    "exports-gnu-noSHT.so",
+    "exports-both-noSHT.so",
+    "local-gnu-noSHT.so",
+    "local-both-noSHT.so"
+  ],
+  "proof": [
+    "'rela64_single' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'rela64_empty' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ]
+}
