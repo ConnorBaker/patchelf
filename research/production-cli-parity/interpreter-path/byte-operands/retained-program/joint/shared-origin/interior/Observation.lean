@@ -17,18 +17,13 @@ theorem shared_iff (v : View) (bs : ByteArray) :
 private theorem mapM_length (f : α → Except String β) {xs : List α} {ys : List β}
     (h : xs.mapM f = .ok ys) : ys.length = xs.length := by
   induction xs generalizing ys with
-  | nil => change (Except.ok [] : Except String (List β)) = Except.ok ys at h; cases h; rfl
+  | nil => simpa [pure, Except.pure] using h.symm
   | cons x xs ih =>
     rw [List.mapM_cons] at h
-    cases hx : f x with
-    | error msg => simp [hx, bind, Except.bind] at h
-    | ok a =>
-      cases ht : xs.mapM f with
-      | error msg => simp [hx,ht, bind, Except.bind] at h
-      | ok tail =>
-        have hlen := ih ht
-        simp [hx,ht,bind,Except.bind,pure,Except.pure] at h
-        subst ys; simp [hlen]
+    cases e : f x <;> cases t : xs.mapM f <;>
+      simp_all [bind, Except.bind, pure, Except.pure]
+    subst ys
+    simp_all
 theorem pht_origins_count {p : Span} {l : List LoadPages} {xs : List (Option Nat)} {ys : List Nat}
     (h : phtOrigins p l xs = .ok ys) : ys.length = xs.length := mapM_length _ h
 private theorem fromOption {x : Except ε α} {y : α} (h : x.toOption = some y) : x = .ok y := by
