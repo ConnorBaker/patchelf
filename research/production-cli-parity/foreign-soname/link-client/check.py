@@ -26,6 +26,9 @@ def runtime_sonames(data):
     stride, count = struct.unpack_from("<HH", data, 42)
     ph = [struct.unpack_from("<8I", data, base+i*stride) for i in range(count)]
     dyn, = [r for r in ph if r[0] == 2]
+    dyn_file, = [r[1]+dyn[2]-r[2] for r in ph if r[0] == 1 and r[2] <= dyn[2]
+                 and dyn[2]+dyn[4] <= r[2]+r[4]]
+    assert dyn_file == dyn[1], "PT_DYNAMIC file offset disagrees with its LOAD backing"
     entries = []
     for i in range(dyn[1], dyn[1]+dyn[4], 8):
         tag, value = struct.unpack_from("<II", data, i)
