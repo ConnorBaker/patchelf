@@ -1,0 +1,98 @@
+{
+  "utc": "2026-11-20T03:11:03.515186+00:00",
+  "status": "PASS finite exact controls; no whole-concision or general ABI/loader acceptance",
+  "authority": "/tmp/patchelf-placed-independent-cz73uxjc/authority.json",
+  "authority_sha256": "d1b5aac1951b730e734cb3c2af49ce92f92880c9e590c8f3819f249e2d272eef",
+  "independent_verification": {
+    "all_source_artifact_pairs": 429,
+    "owner_fresh_records_checked": 115,
+    "owner_fresh_owned_std3_checked": 2065,
+    "actual_transitive_bindings_checked": 28616,
+    "new_diagnostic_fresh_modules": 1,
+    "new_diagnostic_allowned_std3": 5,
+    "no_second_cold_parent_build": true
+  },
+  "runs": {
+    "glibc": {
+      "run": "/tmp/patchelf-placed-independent-cz73uxjc/glibc/report.json",
+      "run_sha256": "0790254d29cd69140e6e097d95e89da330c99a8186da3e110ad127598fe2325a",
+      "actual_observations": "/tmp/patchelf-placed-independent-cz73uxjc/glibc/actual-observations.json",
+      "actual_observations_sha256": "52b1d8af4271698fef65e5f183f22281a262edd69090fa970ea9a5ba843a6b70",
+      "request": "$ORIGIN/lib",
+      "input_sha256": "ca9b2074f072bb9e2bbeef6077e4a880c213b0fa4e1a16bcfaae943d1f420a53",
+      "seconds": 2.100182455033064,
+      "policy_stdout": "compatible interior\n",
+      "outputs": {
+        "middle.elf": "033724230904935689cca999625f947162a5744b72ca418b171c5aa4d0897d2c",
+        "output.elf": "b27ad3fcd754f14e01831dcdf94faf773c977251c5283c014586827d5bf59cf2"
+      }
+    },
+    "long-tail": {
+      "run": "/tmp/patchelf-placed-independent-cz73uxjc/long-tail/report.json",
+      "run_sha256": "8ad1e0bca0d0a37b92be9decbd639aa5e9d6793f9d6d7259dde7947d4b08dc21",
+      "actual_observations": "/tmp/patchelf-placed-independent-cz73uxjc/long-tail/actual-observations.json",
+      "actual_observations_sha256": "22427e3e7b6e20aa1adde43c8c67df9d6e4f245b94c7ae83f0d24cd8d7d77903",
+      "request": "$ORIGIN/lib",
+      "input_sha256": "01e3493e8613c4dbed338332bdbda71d2029b51c657e9d579b141f41173a0289",
+      "seconds": 2.196939741028473,
+      "policy_stdout": "stored/fixed-tail\n",
+      "outputs": {
+        "middle.elf": "be9b02881f438c99bceb07bd9489cc622102b5bdd55db6ccbfeb17760c61ee2d",
+        "output.elf": "89ce18afdd58f36ba76f31f6e4e35deef733476cec162824198eb9ae8c372193"
+      }
+    },
+    "direct-long-tail": {
+      "run": "/tmp/patchelf-placed-independent-cz73uxjc/direct-long-tail/report.json",
+      "run_sha256": "b818355224cf2c0d1695caa7ff85ac006cf535d392311e919db135f9cfd23db0",
+      "actual_observations": "/tmp/patchelf-placed-independent-cz73uxjc/direct-long-tail/actual-observations.json",
+      "actual_observations_sha256": "9a391db3e3d0ea9635019ca80560c2447f6b0a0fedb74d636e167de6fe58cc14",
+      "request": "$ORIGIN/lib",
+      "input_sha256": "01e3493e8613c4dbed338332bdbda71d2029b51c657e9d579b141f41173a0289",
+      "seconds": 2.686719269026071,
+      "policy_stdout": "actual full placed branch\n",
+      "outputs": {
+        "middle.elf": "be9b02881f438c99bceb07bd9489cc622102b5bdd55db6ccbfeb17760c61ee2d",
+        "output.elf": "89ce18afdd58f36ba76f31f6e4e35deef733476cec162824198eb9ae8c372193"
+      }
+    }
+  },
+  "retained_observations": "Actual SymbolRunpathChoice.observe tagged path/nonpath order and declared names; RelocationNames.geometry and complete role/query observations; PackageVersions GNU requirements; EagerVersym indices. Each reread starts from each actual file. Requested middle and fresh standalone removal restoration both checked.",
+  "long_tail_baseline": {
+    "report": "/tmp/patchelf-placed-longpool-e_pfg5s5/old-vacant/report.json",
+    "report_sha256": "507fcd13cc617f870463e20fa6514914b5ecdb1aefeac6cc68836b6d37e799c0",
+    "old_public_seconds": 2.068143093958497,
+    "all_three_middle_and_removed_hashes_identical": true,
+    "new_direct_branch_seconds": 2.686719269026071,
+    "scope": "Single interpreter samples include elaboration+IO; not throughput/asymptotic or speedup evidence. Adaptive long-tail bypasses new chooser; separately compiled15line direct diagnostic invokes actual full PlacedSequence.run with all enrolled guards."
+  },
+  "fixture_provenance": {
+    "glibc": "Existing genuine package-derived source with prior enrolled GNU-alias fixture receipts; no ABI-validity certification follows.",
+    "long_pool": "Compiler/linker-generated ELF shared object with65536byte exported symbol name, pinned C++ remove-rpath, then15 obsolete unused path characters zeroed. Input pool65554bytes; selected code65542. Exact source/argv/tool hashes in /tmp/patchelf-placed-longpool-e_pfg5s5/{fixture/fixture.json,vacant-fixture.json}. No target ELF execution."
+  },
+  "code_cost": {
+    "new_direct_diagnostic_lean_physical": 15,
+    "new_direct_diagnostic_lean_nonblank": 14,
+    "direct_diagnostic_complete_project_source_union": {
+      "modules": 417,
+      "physical": 34963,
+      "nonblank": 32120
+    },
+    "reused_build_python_physical": 13,
+    "new_observer_replay_python_physical": 14,
+    "reused_public_runner_python_physical": 8,
+    "external_lean_std_mathlib_sources_excluded": true
+  },
+  "limits": [
+    "No universal old/new error equivalence claimed.",
+    "No new source-class completeness or general ELF validity theorem.",
+    "No native target execution by independent control owner.",
+    "Typed IO-loaded useful witness execution is separate from a closed kernel-reduced concrete file theorem.",
+    "No architecture/concision acceptance or production retirement."
+  ],
+  "source_authority_files": {
+    "preflight.json": "70d8f20dc9d8e950a5a64ffc21d3050525cf5914c422847f77476cad16c69464",
+    "fresh-binding-audit.json": "e79cbf163b5598a5d7158b3c56421a4f226b3acfa2ba3134d2b4dc88f87b96a1",
+    "direct-branch/actual-cone.json": "42696ad5fbb8b65031d984416a66f56b164692a42aa6e13a9ea7ca7089169601",
+    "replay-observations.py": "33c464b69edda72800c66c1b8840383745b7e9b90b3b61016fbc66a69833963d"
+  }
+}
