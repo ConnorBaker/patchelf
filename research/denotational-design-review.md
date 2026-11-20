@@ -1,5 +1,9 @@
 # Reviewing an ELF transformation
 
+## Package references after replacing a path
+
+For the installed Nix request, observe the emitted file twice. Ask its loader which provider the requested path finds. Ask Nix whether the serialized file still refers to the replaced store path. They distinguish files with identical loaded behavior. If the request retains that store path, its membership remains true. If it removes the last required occurrence and cleanup is requested, membership must become false. An independently elected suffix or opaque data read may require retention and hence preclude that cleanup. Neither the index of the string nor the choice to grow the file occurs in these equations. [Installed counterexample and positive retention controls](production-cli-parity/installed-nix-version-needs/new-spelling/README.md)
+
 ## What a counted path edit means
 
 For the single-path caller, a request supplies a tag and a finite byte string. A packaging client can ask that the linked path slot store the whole operand, including bytes after an embedded NUL. A loader asks for the tag and the pathname through the first NUL. A client of a read-only data export can additionally ask what byte it reads at a displacement in that object. Each question can be answered on an original or emitted ELF through its own declarations. None requires choosing a destination address. Duplicate path rows additionally require the ordinary command's occurrence election. [Actual linked reader](lean-api-audits/counted-path-projection/README.md) · [Occurrence election](production-cli-parity/runtime-path-stop/path-occurrence-alias/README.md) · [Loaded data observer](production-cli-parity/runtime-path-stop/counted-slot-refutation/README.md).
