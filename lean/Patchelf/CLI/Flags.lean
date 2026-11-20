@@ -460,12 +460,15 @@ def keptUnnamedSymbol? (input out : ByteArray) : Option Nat := do
         return idx
   none
 
+def FlagArgs.ordinaryPathSet (a : FlagArgs) : Bool :=
+  (a.pathValue "--set-rpath").isSome && a.replacements.isEmpty && a.renames.isEmpty &&
+    a.flags.all (fun k => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections"].contains k) &&
+    a.values.all (fun (k,_) => ["--set-rpath","--output","--page-size"].contains k)
+
 def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
   let published := Id.run do
-    unless (a.pathValue "--set-rpath").isSome && a.replacements.isEmpty && a.renames.isEmpty &&
-        a.flags.all (fun k => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections"].contains k) &&
-        a.values.all (fun (k,_) => ["--set-rpath","--output","--page-size"].contains k) do return out
+    unless a.ordinaryPathSet do return out
     if let some placed := ClassView.lowerExecHeaders input out (opts.pageSize.getD 4096) then
       if (validateBytes placed).isOk && (ClassView.retainRuntimeRelocations out placed).isOk then
         if let .ok groups := ClassView.roleNotes out then
@@ -689,7 +692,7 @@ def ordinaryPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray)
 def preferredPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray) : IO ByteArray := do
   let pe ← ordinaryPathInput a input
   let path := (a.pathValue "--set-rpath").getD {}
-  if !opts.debug && !a.has "--no-clobber-old-sections" then
+  if !a.has "--no-clobber-old-sections" then
     if let some out := storedMode? input path pe.elf opts.forceRpath then return out
   let out ← ordinaryPathBody a opts input true pe
   match ← IO.ofExcept (ClassView.pathNameSource input) with
@@ -704,9 +707,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     printPathBytes input
     return ← publishFlagFile a opts path input input
   let foreign := input[4]? == some 1 || input[5]? == some 2
-  if !foreign && (a.pathValue "--set-rpath").isSome && a.replacements.isEmpty && a.renames.isEmpty &&
-      a.flags.all (fun key => ["--force-rpath","--no-sort","--no-clobber-old-sections"].contains key) &&
-      a.values.all (fun (key,_) => ["--set-rpath","--output","--page-size"].contains key) then
+  if !foreign && a.ordinaryPathSet then
     let preferred ← try
       pure (some (← preferredPathOutput a opts input))
     catch _ => pure none
