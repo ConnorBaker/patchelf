@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-20 04:41 UTC",
+  "updated_utc": "2026-11-20 04:50 UTC",
   "objective": "One concise executable ELF denotation from which safe upstream-style transformations are computed and proved; actual source usefulness, emitted interpretation and retained observations.",
   "whole_goal_complete": false,
   "current_gate": {
@@ -828,14 +828,14 @@
     }
   },
   "production_current": {
-    "source": "b83eba6c34bd07b96e8bd7dd5ad01e1e61e6dbd0",
-    "integration": "d1b316b9fed50f9cc3f2bd916671401e43134b93",
-    "lean_tree": "9dc085ac9d05ab3563b43e53f77ed007eb3cbe2b",
-    "binary": "333bba8a281bedc61af8cf65b8eda98b73777d05cdc04143bbbb98396f6523c2",
+    "source": "a4b61dfce7ee139edeb4f5f7ccd80b6d701224b0",
+    "integration": "f758595fb3a45feca4538654069f7521c376e674",
+    "lean_tree": "3ef43fc0d75c3e743959e6ba03d9902a53cd5f90",
+    "binary": "b411160d9e66e53a28a54178c38d5126d65bbd7233e15ca42d42753827cf5f15",
     "tests": {
       "official": [
-        64,
-        1,
+        65,
+        0,
         9
       ],
       "local": [
@@ -843,20 +843,19 @@
         0,
         1
       ],
-      "receipt": "production-cli-parity/needed-owner-integration/ppc-extension-b83eba6.json.gz",
-      "scope": "Changed repository case61 requires successful preservation of PPC64 residual suffix. Crossed comparison retains both original and revised test outcomes. Prior x86 layout assertions and invalid-ELF literal mismatch remain."
+      "receipt": "production-cli-parity/needed-owner-integration/mapped-needed-a4b61df.json.gz",
+      "scope": "Available host; independently reran original invalid-elf.sh, exit 0. Alternate host layout checks remain open."
     },
     "binding_check": {
-      "verified_parent": "8101cd11",
-      "fresh": 24,
-      "inherited": 68,
+      "verified_parent": "b83eba6c",
+      "fresh": 45,
+      "inherited": 47,
       "original_bindings": 4773,
-      "receipt_sha256": "4bc0e9f100823f1a95eb9674324dadd083691f9df1c52328a92bdb460ce21039",
-      "scope": "Root independently reran bind.py over the actual source, artifacts, original compiler import paths and executable. 101 tracked source/config/FFI inputs."
+      "receipt_sha256": "6cadb73cfa791e25d4209dd7b78eb79416a825151e35565ce3a0b2d1af7b9f8c"
     },
-    "cost": "96 tracked Lean files, 29653 physical/26701 nonblank (+1005 physical versus c464).",
-    "open": "whole source-qualified production transformation, per-role shrink, full upstream parity and whole product concision",
-    "known_incorrect_success": "b83 publishes a dependency on other.so while the loader-elected vn_file still names libchoice.so. Guest exits 127; independently changing that one reference gives the requested provider and exit 88. See production-cli-parity/runpath-runtime-refinement/shadow-provider/loaded-version-need-b83.json."
+    "cost": "96 tracked Lean files, 29773 physical/26814 nonblank.",
+    "known_incorrect_success": "Loader-elected version requirement provider can remain stale on i386 replacement. Isolated 53ef corrects the provider but changes a demanded symbol version on overlapping storage.",
+    "open": "whole source-qualified production transformation, per-role shrink, full upstream parity and whole product concision"
   },
   "nonempty_insertion_followup": {
     "base": "0a0c0a015ba5d1cdfd797ebbbd409b9116f1c768",
@@ -1259,5 +1258,36 @@
     ],
     "proof_entry_754": "production-cli-parity/verdef-cleanup/ordered-occurrences/joint-5318/host-successors/occupied-754/README.md",
     "proof_entry_caad": "production-cli-parity/verdef-cleanup/ordered-occurrences/joint-5318/host-successors/section-observer-caad/README.md"
+  },
+  "previous_production_b83": {
+    "source": "b83eba6c34bd07b96e8bd7dd5ad01e1e61e6dbd0",
+    "integration": "d1b316b9fed50f9cc3f2bd916671401e43134b93",
+    "lean_tree": "9dc085ac9d05ab3563b43e53f77ed007eb3cbe2b",
+    "binary": "333bba8a281bedc61af8cf65b8eda98b73777d05cdc04143bbbb98396f6523c2",
+    "tests": {
+      "official": [
+        64,
+        1,
+        9
+      ],
+      "local": [
+        78,
+        0,
+        1
+      ],
+      "receipt": "production-cli-parity/needed-owner-integration/ppc-extension-b83eba6.json.gz",
+      "scope": "Changed repository case61 requires successful preservation of PPC64 residual suffix. Crossed comparison retains both original and revised test outcomes. Prior x86 layout assertions and invalid-ELF literal mismatch remain."
+    },
+    "binding_check": {
+      "verified_parent": "8101cd11",
+      "fresh": 24,
+      "inherited": 68,
+      "original_bindings": 4773,
+      "receipt_sha256": "4bc0e9f100823f1a95eb9674324dadd083691f9df1c52328a92bdb460ce21039",
+      "scope": "Root independently reran bind.py over the actual source, artifacts, original compiler import paths and executable. 101 tracked source/config/FFI inputs."
+    },
+    "cost": "96 tracked Lean files, 29653 physical/26701 nonblank (+1005 physical versus c464).",
+    "open": "whole source-qualified production transformation, per-role shrink, full upstream parity and whole product concision",
+    "known_incorrect_success": "b83 publishes a dependency on other.so while the loader-elected vn_file still names libchoice.so. Guest exits 127; independently changing that one reference gives the requested provider and exit 88. See production-cli-parity/runpath-runtime-refinement/shadow-provider/loaded-version-need-b83.json."
   }
 }

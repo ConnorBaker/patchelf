@@ -4,7 +4,9 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 04:32 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 04:50 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+
+The selected production tree at f758595f matches a4b61dfc, with 65/0/9 upstream and 78/0/1 repository results on the available host. Versioned dependency replacement still has a known incorrect success. For library changes, compare the whole called proof including adapters, and use a mismatched-cardinality control for zipped assignments. [Batteries relation and Mathlib frame comparison](research/production-cli-parity/runpath-runtime-refinement/dual-index-mathlib-frame/README.md).
 
 A provider-filename fix can still bind a symbol to a different version. The 53ef command changes both NEEDED and vn_file correctly; a shared VERSYM halfword nevertheless changes choice@VER_1 into choice@VER_2. Vary its table address alone, and shorten the declared SHT and hash symbol counts both separately and together while holding the actual JMPREL symbol ordinal fixed. One insensitive provider world initially masked the change. A distinct second version, the emitted file, and the guest exposed it. [Matched layouts, corrected witness, and count ablations](research/production-cli-parity/runpath-runtime-refinement/shadow-provider/mapped-version-need/independent/README.md#the-version-a-relocation-actually-requests).
 
