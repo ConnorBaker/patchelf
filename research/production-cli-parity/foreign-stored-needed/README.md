@@ -1,0 +1,25 @@
+# Stored foreign dependency names
+
+At production revision `59dc73d24f7eff121c8d436a85f89a9709bea35e`, the normal flag command applies the same executable dependency meaning on ELF32, ELF64 and either byte order. Each affected DT_NEEDED or GNU Verneed filename is interpreted in both its runtime and its section-linked string table. The substitution at each original name uses the last matching byte-valued option exactly once. A representable assignment selects the first common index that denotes the requested pair. Vernaux revision, ordered groups, hashes, flags, full other field and dual names remain under the same observer. Both the source and emitted observations start from their own file headers. [Selector, action, Effect, Useful and setter](../../../lean/Patchelf/Elf/StoredNeeded.lean) · [Class and byte-order interpretation](../../../lean/Patchelf/Elf/ClassView.lean)
+
+`foreignStored_useful` gives actual success from an elected file view, absence of a recognized cache section and the source-only `Useful` resources. Those resources require represented paired names, consistent byte assignments and unchanged bytes at every protected source read. The reached IO stage also reduces to a pure result satisfying the same effect. The proof covers that stage. Resolving files, publication, independent loader behavior and hidden consumers are outside its proposition. The identification read is contained in the ELF32 or ELF64 header. The extra trace entry therefore leaves assignment licensing unchanged, as `ident_footprint` proves. Malformed input can encounter identification earlier in the generalized reader. [Public pure theorem](../../../lean/Patchelf/Elf/NeededReplacement.lean) · [Normal dispatch](../../../lean/Patchelf/CLI/Flags.lean) · [Reached stage and trace proof](Reached.lean) · [Axioms](axioms.txt) · [Kernel replay](kernel.txt)
+
+| Program | Requested change | Independent outcome |
+| --- | --- | --- |
+| PPC64 big-endian musl | libtest.so → test.so | Single changed byte. With the old provider only, original exits 42 and edited exits 127. With the new provider only, exits reverse. |
+| i386 and MIPSel glibc | libfoo.so → foo.so | Each edited file changes one byte. The same provider swaps give exits 46 and 127 in opposite worlds. Guest output calls both foo and bar. |
+| ELF32 big-endian MIPS, i386 and native AArch64 | libc.so.6 → c.so.6 | GNU readelf reports the new version filename with identical auxiliary version names and indices. The i386 guest with the renamed libc prints Hello World. The MIPS big-endian case has structural readback only. |
+| PPC64 compound path growth and replacement | Add tail to original raw RUNPATH and replace libtest.so → test.so | Musl resolves through the added tail directory and exits 42. Upstream reproduces both effects. |
+
+The three single-name outputs equal the corresponding upstream files byte for byte. PPC64 combined output is checked by path bytes, names and guest execution. Distinct invalid UTF-8 old/new operands, two native malformed diagnostics and a native version replacement have separate controls. For a fresh missing name, upstream allocates and succeeds. The foreign stored implementation refuses before writing either the original or a pre-existing output, including when path growth has computed intermediate bytes. The same guard refuses a recognized named cache, including changes that could potentially retain it. The cache control constructs a section of the recognized name and does not claim authentic cache contents. Other unsupported compound flags can still reach the native parser and report its class or endianness error. [All executions and hashes](receipt.json) · [Executable controls](replay.py)
+
+The production diff against `146ba2d1442bd6fc2f6182b2368ad958592621d3` adds 40 and removes 16 lines across four Lean files. Specializing the existing selector and word proof required no new class-specific writer or version traversal. This change adds a limited production domain and costs 24 net lines. It does not provide foreign allocation, full cache policy, arbitrary mixed flag parity or a general loader-preservation theorem.
+
+Replay using the pinned upstream source `2b4b49d36b62690860414dd127f567be4f1f3208`. Supply the predecessor, candidate, upstream C binary, suite extraction containing the two cross sysroots and QEMU, PPC musl/QEMU extraction, repository and native fixture as separate paths. The PPC entry-exit derivative is regenerated from tracked source. The replay writes to a temporary directory and checks both immutable inputs and sentinel destinations.
+
+```sh
+python3 replay.py --candidate "$CANDIDATE" --parent "$PARENT" --oracle "$ORACLE" \
+  --suite "$CROSS_SUITE" --ppc "$PPC_GUEST" --repository "$REPOSITORY" --native "$NATIVE_TRUE"
+```
+
+The first receipt attempt assumed the native true depended only on libc. The actual source also needs the AArch64 loader. The durable replay derives the expected ordered dependency list from each source and checks retention of that extra name.
