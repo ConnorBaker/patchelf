@@ -58,7 +58,7 @@ private theorem absent_of_rows {payload : SharedDynamicFormat.Payload}
   obtain ⟨x,hx,rfl⟩ := List.mem_map.mp mem
   exact absent x.row (rows.symm ▸ List.mem_map_of_mem hx)
 
-private def storedResult (x : {dst : Buffer // ∃ p, PoolSlot.prepare src text=.ok p ∧
+def storedResult (x : {dst : Buffer // ∃ p, PoolSlot.prepare src text=.ok p ∧
     PoolSlot.run src .runpath text=.ok dst ∧ PoolSlot.Effect p .runpath dst}) : Result src text :=
   ⟨x.val,.stored,by
     obtain ⟨p,_,_,_⟩ := x.property
@@ -83,7 +83,7 @@ private theorem read_runtime (h : RuntimeTrailingRemoval.runtime file = .ok payl
       rw [show SharedDocument.dynamicOwners = RuntimeTrailingRemoval.owners by rfl]
       simpa only [hd,ps,Bind.bind,Except.bind] using h
 
-private def freshResult (x : SingleSourceNewText.Result src text) : Result src text :=
+def freshResult (x : SingleSourceNewText.Result src text) : Result src text :=
   ⟨x.target,.fresh,Or.inr x.admitted,by
     obtain ⟨o,eh,ps,p,owner,last,hd,pr,de,_,g⟩ := x.admitted
     have same : p = x.old := by

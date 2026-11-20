@@ -29,3 +29,5 @@ python3 replay.py --lake "$LAKE" --mathlib "$MATHLIB" --imports "$BUILD/imports"
 ```
 
 The stored theorem's project source cone contains 153 modules and 17,582 physical lines. The fresh theorem has 43 modules and 5,884 lines. Their intersection has 39 modules and 5,418 lines. The combined theorem has 158 modules and 18,170 lines. With its real CLI the cone is 159 modules, 18,187 physical and 16,492 nonblank lines. Two new Lean files add 139 physical and 122 nonblank lines, including the CLI, checked effect, projection and source-domain proof. Existing implementations remain in the cone. These figures count project source including erased proofs, excluding the SDK/mathlib, manifest, runner and evidence. This closes a shared-observation and applicability question. There is no measured production retirement. [Machine-generated counts and per-module digests](build.json)
+
+The current source makes both branch-to-effect adapters public for the stronger symbol-observation caller. The original c1bac32 build continues to use its exact proof source from [the archived module](history/c1bac32-RunpathChoice.lean.gz). The two definitions have identical bodies.

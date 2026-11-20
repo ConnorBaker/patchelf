@@ -1,0 +1,157 @@
+{
+  "cli_sha256": "c762b3cfb4be12797d3db76aa546516495dce75ec370b75932a0ae391c5879bc",
+  "cases": [
+    {
+      "source": "apt",
+      "src_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "command": "set",
+      "request": "$ORIGIN/lib",
+      "exit": 0,
+      "symbols": 55,
+      "ordinal3": [
+        true,
+        [
+          109,
+          101,
+          109,
+          99,
+          112,
+          121
+        ]
+      ],
+      "retained": 6,
+      "policy": "fresh",
+      "dst_sha256": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886"
+    },
+    {
+      "source": "bluetooth-sendto",
+      "src_sha256": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+      "command": "set",
+      "request": "$ORIGIN/../lib",
+      "exit": 0,
+      "symbols": 127,
+      "ordinal3": [
+        true,
+        [
+          103,
+          116,
+          107,
+          95,
+          119,
+          105,
+          100,
+          103,
+          101,
+          116,
+          95,
+          115,
+          101,
+          116,
+          95,
+          109,
+          97,
+          114,
+          103,
+          105,
+          110,
+          95,
+          115,
+          116,
+          97,
+          114,
+          116
+        ]
+      ],
+      "retained": 8,
+      "policy": "stored",
+      "dst_sha256": "c37bcbb81efaa4d294218c6e4ab9db6ccf99909f14ee964f60e47e09c97db382"
+    },
+    {
+      "source": "apt",
+      "src_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "command": "set",
+      "request": "libc.so.6",
+      "exit": 0,
+      "symbols": 55,
+      "ordinal3": [
+        true,
+        [
+          109,
+          101,
+          109,
+          99,
+          112,
+          121
+        ]
+      ],
+      "retained": 6,
+      "policy": "stored",
+      "dst_sha256": "1b8bd6dd0910e630c355ab5125dbda987917decc40e411be2e36c0d2a211f1bf"
+    },
+    {
+      "source": "apt",
+      "src_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "command": "fresh",
+      "request": "libc.so.6",
+      "exit": 0,
+      "symbols": 55,
+      "ordinal3": [
+        true,
+        [
+          109,
+          101,
+          109,
+          99,
+          112,
+          121
+        ]
+      ],
+      "retained": 6,
+      "policy": "fresh",
+      "dst_sha256": "b70d711102afbff89897fc82571673aee3325df14aa8d41d0835f4850f828f56"
+    },
+    {
+      "source": "apt symbol3 index 1691.elf",
+      "src_sha256": "2d272ea758cb49806d417877ffb51a87b3d877158f5a22c848f44ae8849f13a7",
+      "command": "set",
+      "request": "$ORIGIN/lib",
+      "exit": 1,
+      "symbols": 55,
+      "ordinal3": [
+        true,
+        []
+      ],
+      "retained": 6,
+      "error": "uncaught exception: fresh RUNPATH writes overlap symbol observation"
+    },
+    {
+      "source": "apt symbol3 index 1693.elf",
+      "src_sha256": "a14f8a0f2fbefdd48a3fc4469a0bf2cb17f6ce3eb9a1291d6e9cf4fb53145622",
+      "command": "set",
+      "request": "libc.so.6",
+      "exit": 0,
+      "symbols": 55,
+      "ordinal3": [
+        true,
+        []
+      ],
+      "retained": 6,
+      "policy": "stored",
+      "dst_sha256": "80fe7c0e6f7c29fa33ebf2e6386b26903bdfc99c24c4e72328486a4651d3c269"
+    },
+    {
+      "source": "apt symbol3 index 1693.elf",
+      "src_sha256": "a14f8a0f2fbefdd48a3fc4469a0bf2cb17f6ce3eb9a1291d6e9cf4fb53145622",
+      "command": "fresh",
+      "request": "libc.so.6",
+      "exit": 1,
+      "symbols": 55,
+      "ordinal3": [
+        true,
+        []
+      ],
+      "retained": 6,
+      "error": "uncaught exception: fresh RUNPATH writes overlap symbol observation"
+    }
+  ]
+}
