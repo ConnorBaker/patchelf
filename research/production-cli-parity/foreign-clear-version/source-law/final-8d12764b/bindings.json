@@ -1,0 +1,153 @@
+{
+  "product": "8d12764b3c2f11716b91f5e4a33b1c18f4c1d934",
+  "parentReceipt": "325e1d7be8eadb6270fed19a481da0668d820a0147ba15d0b53657469fc39d7a",
+  "parentBindingDigest": "8823657e1e097a94dfa0c8c50b2d6908cf2b83c345534e058f15429f7e385170",
+  "productModules": 11,
+  "productAncestorEdges": 48,
+  "matchedCompilerFacets": 144,
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "sdkLean": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "sdkChecker": "d45e0d48cbadeeb39074cf49cb94e9b8b579c9d31aa422d5b0854ec977c82421",
+  "researchSources": {
+    "Qualify.lean": "482811439442a49434ab3578528c0463bf83e88a8e1dd3cacc8f61ae626a247a",
+    "ClearLaw.lean": "e5cf19bd89b6eb7a60fe987b0aa7714a739f0135359c8dd8db727d3402d6a673",
+    "verify": "9375726553bf8fc4d4fd0d4856cbf51a2ce83da72868c4d16096a3fa27267c06",
+    "inputs.sha256": "b0254e2f74a4347f911047f6314076f078b888e2facf1db521b58f8f8be5e688"
+  },
+  "productNodes": {
+    "Patchelf.Elf.Basic": {
+      "source": "18fb6d422ee1d771986a20ca20aca2c2453d73b17bd874577eaf591ac8f6ff4c",
+      "olean": "b206d03bceef311f2441b0b36643d4fc1ac4f6c81999bc5f7a5ff72cf12dc9a5",
+      "setup": "6d00f58e91510eb6d990d09ea98c0ba71dc4ed092e281960e585c51d84ffa55c",
+      "ancestors": [
+        "Patchelf.Elf.Layout"
+      ],
+      "matchedFacets": 3
+    },
+    "Patchelf.Elf.ClassCacheNotes": {
+      "source": "60d0983a553bce1b816e11fe6ab4334549a7eb3a81f2690be6df139731e03c82",
+      "olean": "a29ad5acd9950b6f5a2babbdfd88284e02ee45a4245248f2402f76325ac87b00",
+      "setup": "0c3cfde23fc9c9f1262b292683a80248064ff7b0306ed699671ecfc88945b736",
+      "ancestors": [
+        "Patchelf.Elf.Basic",
+        "Patchelf.Elf.ClassPages",
+        "Patchelf.Elf.ClassPlacement",
+        "Patchelf.Elf.ClassView",
+        "Patchelf.Elf.InterpSection",
+        "Patchelf.Elf.Layout",
+        "Patchelf.Elf.PathBytes"
+      ],
+      "matchedFacets": 21
+    },
+    "Patchelf.Elf.ClassObjects": {
+      "source": "2d957bb7d9d3b2a97a7bea63f2270370efa163de9f31ac7d30d041486062da53",
+      "olean": "7769bd28683557646c4a973f962c60e43d0af9e3496119791c8c4a5cb67b9f4e",
+      "setup": "528c77037569b628265156778d82015960286646cb6eeebe74dbe8d674f7e638",
+      "ancestors": [
+        "Patchelf.Elf.Basic",
+        "Patchelf.Elf.ClassPages",
+        "Patchelf.Elf.ClassPlacement",
+        "Patchelf.Elf.ClassView",
+        "Patchelf.Elf.InterpSection",
+        "Patchelf.Elf.Layout",
+        "Patchelf.Elf.PathBytes"
+      ],
+      "matchedFacets": 21
+    },
+    "Patchelf.Elf.ClassPages": {
+      "source": "61f3e51984577e0029bcac9563853905a5504d5efee86231446fc7497dd0225e",
+      "olean": "083f339cd4d73c03c965f06a622cd1d2c356e62b6ea6f6b0865ff5e4f0f5864b",
+      "setup": "832ccb39b7ce9bd352930d3262995f34760e99dfdb031fd0469bc7bf39b133b8",
+      "ancestors": [
+        "Patchelf.Elf.Basic",
+        "Patchelf.Elf.ClassView",
+        "Patchelf.Elf.InterpSection",
+        "Patchelf.Elf.Layout"
+      ],
+      "matchedFacets": 12
+    },
+    "Patchelf.Elf.ClassPlacement": {
+      "source": "a546d351aaf71b27ec8611f49554c5f716aa4992841f2be15366c3a3a087bf55",
+      "olean": "fc4791d5cd3850ff9e3bf9f8defbb657ca21e03815e1279bf70ff257de2ebcf6",
+      "setup": "5110588f450de93ef6c0f9e89dbdc1bce01998de3bc670445fcc8b33750541bb",
+      "ancestors": [
+        "Patchelf.Elf.Basic",
+        "Patchelf.Elf.ClassPages",
+        "Patchelf.Elf.ClassView",
+        "Patchelf.Elf.InterpSection",
+        "Patchelf.Elf.Layout",
+        "Patchelf.Elf.PathBytes"
+      ],
+      "matchedFacets": 18
+    },
+    "Patchelf.Elf.ClassSymbolVersions": {
+      "source": "6edfd9ee78ef81ca0467a4f7a0cc1d6e49cb8f81ec4010895b9c548e4a9a4210",
+      "olean": "94d4df4623062b8f77446b69e2a93e6467c2cc3e841b9740240c4197c54c44fc",
+      "setup": "5d25d1bfe734ef7995132a52eb25730ca062401530c81946d19d4efdd9d57329",
+      "ancestors": [
+        "Patchelf.Elf.Basic",
+        "Patchelf.Elf.ClassCacheNotes",
+        "Patchelf.Elf.ClassObjects",
+        "Patchelf.Elf.ClassPages",
+        "Patchelf.Elf.ClassPlacement",
+        "Patchelf.Elf.ClassView",
+        "Patchelf.Elf.InterpSection",
+        "Patchelf.Elf.Layout",
+        "Patchelf.Elf.PathBytes",
+        "Patchelf.Elf.StoredNeeded"
+      ],
+      "matchedFacets": 30
+    },
+    "Patchelf.Elf.ClassView": {
+      "source": "0032cf6cdb2cdd9fdfb2386a47da6984984a2214ac409088af787ed0259aef18",
+      "olean": "6af010c7bd9dedc36fc8f28ae15414ba19fc81110c22eb71a54fab541b734a4e",
+      "setup": "d9453ed63bbbf2d4a2e91390087fbd176cf378c8870bfb88e572ef80b5c8e699",
+      "ancestors": [
+        "Patchelf.Elf.Basic",
+        "Patchelf.Elf.InterpSection",
+        "Patchelf.Elf.Layout"
+      ],
+      "matchedFacets": 9
+    },
+    "Patchelf.Elf.InterpSection": {
+      "source": "35e0b3a89f46d156c3d939618d42092da37cadb71029933465f991917e5f5b28",
+      "olean": "6c0580bb5b0304a31c1cc1ccef0029e7d608f73601a6723a5efa052b2f7607e9",
+      "setup": "3230cb257c567682e63f0ac8f8d8126c638c8e89e8e8c6a1a58eaeec04ffe94c",
+      "ancestors": [
+        "Patchelf.Elf.Basic",
+        "Patchelf.Elf.Layout"
+      ],
+      "matchedFacets": 6
+    },
+    "Patchelf.Elf.Layout": {
+      "source": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+      "olean": "1bf8817f49b8eeeaa06213c19eb975859d9452b4f651aeaf5c39a2c9d301f9d0",
+      "setup": "957d6b50ac2cb838b96758707946b98dd71256b70d930f6b325ee9e5c64d669c",
+      "ancestors": [],
+      "matchedFacets": 0
+    },
+    "Patchelf.Elf.PathBytes": {
+      "source": "58b3ab0cf236d2e65251fdb5ca40cf83c0157f50531ef7669f59a8a316cbef4d",
+      "olean": "3d73bc0d08fe44d73ec54ab5283d8d49b2ec846ea383dc81f362d62c6b980402",
+      "setup": "93b481b9c6c552663321f60c25455daa6de7347a622f4672be27aecb12cea85e",
+      "ancestors": [],
+      "matchedFacets": 0
+    },
+    "Patchelf.Elf.StoredNeeded": {
+      "source": "f14743d64d1b4a6aceddef46b40d0403572eeda9ed39ff89c1e09f13ba06486d",
+      "olean": "45139c976cf90e3dbf2abf2ed8532a7b8728450668f6843ba8eeb8159ceb5563",
+      "setup": "df3f4963cee7d879ee0a12cdcc9575a91b0d94525550ae917ab2fd9a4aad62ba",
+      "ancestors": [
+        "Patchelf.Elf.Basic",
+        "Patchelf.Elf.ClassCacheNotes",
+        "Patchelf.Elf.ClassPages",
+        "Patchelf.Elf.ClassPlacement",
+        "Patchelf.Elf.ClassView",
+        "Patchelf.Elf.InterpSection",
+        "Patchelf.Elf.Layout",
+        "Patchelf.Elf.PathBytes"
+      ],
+      "matchedFacets": 24
+    }
+  }
+}
