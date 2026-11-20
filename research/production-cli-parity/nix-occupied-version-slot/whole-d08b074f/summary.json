@@ -1,0 +1,41 @@
+{
+  "source": "d08b074f4215fade2aac7170cfb4334980a8b6e3",
+  "native": "892e8a4672c21fc27e049203328926bb3134aa04416a983b805d928ac444fcc7",
+  "nativeBuild": "Root central source-reverse, no native build performed by replay owner",
+  "fresh": 21,
+  "inherited": 96,
+  "setups": 117,
+  "compilerBindings": 7083,
+  "receiptSha256": "9a06987a1ce510594e807ad954928087ee78d77dac700a4b3d3c07075d5b640c",
+  "resultsSha256": "9f6d703b47074c1db08c23ef704ce1ceb37567ebb49a80670c70ac2fe6845358",
+  "official": {
+    "0": 65,
+    "77": 9
+  },
+  "local": {
+    "PASS": 80,
+    "SKIP": 1
+  },
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "officialSkips": [
+    "verdef-relocate",
+    "set-rpath-rel-map",
+    "remove-rld-map-rel",
+    "large-page-dynamic",
+    "executable-header-rewrite",
+    "executable-page-growth",
+    "header-load-pht-growth",
+    "short-first-segment",
+    "strip-gap-rewrite"
+  ],
+  "localSkips": [
+    "version-section-references"
+  ],
+  "comparison": {
+    "oldSource": "2e1ce7d00a1452e27f7e75867615465af064dd41",
+    "newSource": "d08b074f4215fade2aac7170cfb4334980a8b6e3",
+    "differences": []
+  },
+  "normalizedFullPropertyLogSame": true,
+  "scope": "Whole official+local scripts with recorded skips, existing ABI/compound/supplemental observations. Root-owned cache/loaded-byte/provider/reference direct cases excluded."
+}
