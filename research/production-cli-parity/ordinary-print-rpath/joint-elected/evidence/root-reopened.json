@@ -13,5 +13,11 @@
   "count": 12,
   "restored": 8,
   "scope": "Root rebuilt two original-source proof leaves against the verified portable imports, checked artifact hashes and replayed both leaves with the kernel. Root separately regenerated all 12 inputs from installed apt and reproduced the entire ordinary native report byte for byte. Full source-reverse rebuild belongs to the earlier portable receipt.",
-  "initial_checker_invocation": "The first kernel invocation lacked the SDK bin directory on PATH. After setting PATH it replayed both rebuilt modules successfully."
+  "initial_checker_invocation": "The first kernel invocation lacked the SDK bin directory on PATH. After setting PATH it replayed both rebuilt modules successfully.",
+  "later_native": {
+    "source": "8d249626d14930a1ebecb24fc5f202076a2e6d31",
+    "binary": "499889bd2d000a01705cbb89fb8c66d6054fa4597dc456502951e57474cc690e",
+    "identical_case_records": 12,
+    "scope": "Independent native replay on all twelve originals. Both kernel results above belong to 4a467."
+  }
 }
