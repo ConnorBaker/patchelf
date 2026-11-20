@@ -1,0 +1,936 @@
+{
+  "script": "edc92ec3740527786046cf774ed61e0b9cef8daa54508ed5c85c8f60744fe1e3",
+  "tools": {
+    "c": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+    "prior": "2248afaea5d82aa2ee7b5285667e008ba3f3c9c8e96fd4802e4b902829ba2e07",
+    "current": "5c1f34609a2aa0a87dd4df753bf684ab9b4df9bc26375d61084da22cc62e5165"
+  },
+  "cases": {
+    "invalid-shrstrtab-idx": {
+      "source": "e52344f9a792bd16500555ad83e0ea1d853fd2884a3ef31568631bde735221da",
+      "argv": [],
+      "pattern": "string table index out of bounds",
+      "c": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: string table index out of bounds",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: string table index out of bounds",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.badShstrndx 65535 38",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.badShstrndx 65535 38",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.badShstrndx 65535 38",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.badShstrndx 65535 38",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      }
+    },
+    "invalid-shrstrtab-size": {
+      "source": "c70bafcb2dcd9d903894e329a2759959b2d41396792fd84cb0e0ec036b7204ea",
+      "argv": [],
+      "pattern": "data region extends past file end",
+      "c": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: data region extends past file end",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: data region extends past file end",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: section outside file",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: section outside file",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: section outside file",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: section outside file",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      }
+    },
+    "invalid-shrstrtab-zero": {
+      "source": "b2c6ebe3d67ba247b8e6748e3af1a3696e4c2f08445835b06f7a019fa248f339",
+      "argv": [],
+      "pattern": "string table size is zero",
+      "c": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: string table size is zero",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: string table size is zero",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "b2c6ebe3d67ba247b8e6748e3af1a3696e4c2f08445835b06f7a019fa248f339",
+          "published": true
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "b2c6ebe3d67ba247b8e6748e3af1a3696e4c2f08445835b06f7a019fa248f339",
+          "published": true
+        }
+      }
+    },
+    "invalid-shrstrtab-nonterm": {
+      "source": "aaf98e1c03378191d82f90b0fff55b962d00f7eaa570e08b3366304805851852",
+      "argv": [],
+      "pattern": "string table is not zero terminated",
+      "c": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: string table is not zero terminated",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: string table is not zero terminated",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.strtabMalformed",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.strtabMalformed",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.strtabMalformed",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.strtabMalformed",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      }
+    },
+    "invalid-shdr-name": {
+      "source": "2b15be0d635e007d9a33f3f7940c35671b131b2669ec3a532034fa73c05b3310",
+      "argv": [],
+      "pattern": "section name offset out of bounds",
+      "c": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: section name offset out of bounds",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: section name offset out of bounds",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "2b15be0d635e007d9a33f3f7940c35671b131b2669ec3a532034fa73c05b3310",
+          "published": true
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "2b15be0d635e007d9a33f3f7940c35671b131b2669ec3a532034fa73c05b3310",
+          "published": true
+        }
+      }
+    },
+    "invalid-shentsize": {
+      "source": "dbc72f8170cde3c6fedf15f0ad214afe759d97d950b43d1bdfc69282c035ab5c",
+      "argv": [],
+      "pattern": "section headers have wrong size",
+      "c": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: section headers have wrong size",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: section headers have wrong size",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.badShentsize 48",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.badShentsize 48",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.badShentsize 48",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.badShentsize 48",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      }
+    },
+    "invalid-dynamic-offset": {
+      "source": "94797121fb17e818db9fd9ce92e1a4d3c88626d7c77950bd5950d2565a36ecc4",
+      "argv": [
+        "--print-needed"
+      ],
+      "pattern": "data offset extends past file end",
+      "c": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: data offset extends past file end",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: data offset extends past file end",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: section outside file",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: section outside file",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: section outside file",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: section outside file",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      }
+    },
+    "invalid-dynamic-unaligned": {
+      "source": "0b779aacc9aa360040bf9d99617b6b32220ab8055b95f93fc02856f5b32bb64d",
+      "argv": [
+        "--print-needed"
+      ],
+      "pattern": "section content is not naturally aligned",
+      "c": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: section content is not naturally aligned",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: section content is not naturally aligned",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "0b779aacc9aa360040bf9d99617b6b32220ab8055b95f93fc02856f5b32bb64d",
+          "published": true
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "0b779aacc9aa360040bf9d99617b6b32220ab8055b95f93fc02856f5b32bb64d",
+          "published": true
+        }
+      }
+    },
+    "invalid-dynstr-idx": {
+      "source": "28b32e84d60d0f82a92a45163fe483796d2478810724d5335c73cbd7ed89781d",
+      "argv": [
+        "--print-needed"
+      ],
+      "pattern": "string table index out of bounds",
+      "c": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: string table index out of bounds",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: string table index out of bounds",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.dynamicWellFormedFailed",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.dynamicWellFormedFailed",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.dynamicWellFormedFailed",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.dynamicWellFormedFailed",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      }
+    },
+    "invalid-dynstr-noterm": {
+      "source": "b0c1361c807e936f921fc17a1364aeba861447c2209b9a6bcd073ec6814f8b76",
+      "argv": [
+        "--print-needed"
+      ],
+      "pattern": "string table is not NUL-terminated",
+      "c": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: string table is not NUL-terminated",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: string table is not NUL-terminated",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.strtabMalformed",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.strtabMalformed",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.strtabMalformed",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.strtabMalformed",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      }
+    },
+    "invalid-verneed-file": {
+      "source": "24985b2503c3d6f3a5149bbf17320e1f85db2813d1a69b20374d11148ab00b23",
+      "argv": [
+        "--replace-needed",
+        "libc.so.6",
+        "libx.so"
+      ],
+      "pattern": "string table index out of bounds",
+      "c": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: string table index out of bounds",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: string table index out of bounds",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: invalid source string reference",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: invalid source string reference",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: invalid source string reference",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: invalid source string reference",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      }
+    },
+    "invalid-dynamic-noterm": {
+      "source": "5f95d5dc8b74e82633896854f9317010bcbcb38248af6e93542d40d56735a9e6",
+      "argv": [
+        "--add-debug-tag"
+      ],
+      "pattern": "setSubstr: write extends past end of section",
+      "c": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: setSubstr: write extends past end of section",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: setSubstr: write extends past end of section",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.dynamicWellFormedFailed",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.dynamicWellFormedFailed",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.dynamicWellFormedFailed",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.dynamicWellFormedFailed",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      }
+    },
+    "invalid-unnamed-section": {
+      "source": "cb65b898736cd8546f23ba5a582562168cf2df03b2c5a01453e7fdb1dfac9e22",
+      "argv": [
+        "--set-rpath",
+        "/x"
+      ],
+      "pattern": "warning: .* refers to an unnamed section",
+      "c": {
+        "literal": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "warning: symbol table entry refers to an unnamed section (index 1), skipping",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "warning: symbol table entry refers to an unnamed section (index 1), skipping",
+          "output": "2668fc822445421c19e8e191253a83fff7414ca8f3caae518a43cb5075f58086",
+          "published": true
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "e2fcba6dcdf1a610332678b9e56552cd48bc61e6b8978e39f8956c32e00c6f26",
+          "published": true
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "e2fcba6dcdf1a610332678b9e56552cd48bc61e6b8978e39f8956c32e00c6f26",
+          "published": true
+        }
+      }
+    },
+    "invalid-gnuhash-buckets": {
+      "source": "5ad35c03c1069b9c3ced0cec649c372b7077c0d76643431e93abffb3834d39b8",
+      "argv": [
+        "--rename-dynamic-symbols",
+        "scratch/invalid-elf/sym-map"
+      ],
+      "pattern": "hash table header out of range",
+      "c": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: .gnu.hash table header out of range",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: .gnu.hash table header out of range",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "aec1579dcb62ad88c69d2511a42dd201b2896a14788e737fd176d5aee55437d9",
+          "published": true
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: op precondition failed: rename-dynamic-symbols: bad precondition (.gnu.hash table header out of range)",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: op precondition failed: rename-dynamic-symbols: bad precondition (.gnu.hash table header out of range)",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      }
+    },
+    "invalid-gnuhash-maskwords": {
+      "source": "ca4c703270dc41e5b82fc593d13765ec6d526f4ba373ba06f82cccd711b1540d",
+      "argv": [
+        "--rename-dynamic-symbols",
+        "scratch/invalid-elf/sym-map"
+      ],
+      "pattern": "hash table header out of range",
+      "c": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: .gnu.hash table header out of range",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: .gnu.hash table header out of range",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "79d6e00f5b4786e25ffc72ef2087a68ffaecd4366a8700c3c7530d57f706bd38",
+          "published": true
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: op precondition failed: rename-dynamic-symbols: bad precondition (.gnu.hash table header out of range)",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: op precondition failed: rename-dynamic-symbols: bad precondition (.gnu.hash table header out of range)",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      }
+    },
+    "invalid-phdr-offset": {
+      "source": "ad6347d2d394716f5e104044000c3a1f094dbfaad25ffd9ab56436f95b25e91a",
+      "argv": [],
+      "pattern": "program header table out of bounds",
+      "c": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: program header table out of bounds",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: program header table out of bounds",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: wrong ELF type or version",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: wrong ELF type or version",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: wrong ELF type or version",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: wrong ELF type or version",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      }
+    },
+    "invalid-phdr-issue-64": {
+      "source": "c218b96e39c511d1c171d8b015d3582609f17563e713d76fd4c6fe05abfaba0a",
+      "argv": [],
+      "pattern": "program header table out of bounds",
+      "c": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: program header table out of bounds",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: program header table out of bounds",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.badShentsize 5",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.badShentsize 5",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.badShentsize 5",
+          "script_ok": false
+        },
+        "sentinel": {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.badShentsize 5",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "published": false
+        }
+      }
+    },
+    "valid-note-addralign-zero": {
+      "source": "0f354f88b79ea9ee2cb96c30113d79189b1f1bdfedd886e51512abe02c65ef9c",
+      "argv": [
+        "--set-rpath",
+        "/x"
+      ],
+      "pattern": "",
+      "c": {
+        "literal": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "1c67411699ff7ae22817d809f51bc804a79334fb5bd6d88917b7cdf03a2705a8",
+          "published": true
+        }
+      },
+      "prior": {
+        "literal": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "815b80ac151e2e9b638106be932db5bb9db3b4593e6699a3d163da311914ec69",
+          "published": true
+        }
+      },
+      "current": {
+        "literal": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "script_ok": true
+        },
+        "sentinel": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "815b80ac151e2e9b638106be932db5bb9db3b4593e6699a3d163da311914ec69",
+          "published": true
+        }
+      }
+    }
+  }
+}
