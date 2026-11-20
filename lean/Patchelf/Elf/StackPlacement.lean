@@ -157,6 +157,22 @@ def lowerExecHeaders (source edited : ByteArray) (page : Nat) : Option ByteArray
   let shift := roundUp (shoff+v.sht.len) step
   guard (shift ≤ max (2*1024*1024) edited.size)
   let low := base-page
+  -- An old declaration may have pointed outside the original image. The
+  -- newly readable *page*, including its trailing bytes, must not activate it.
+  let window : Span := ⟨low,page⟩
+  let clear := fun addr size => !window.overlaps ⟨addr,max 1 size⟩
+  guard (clear (f.field edited f.header 0 .entry) 1 &&
+    rows.all (fun p => clear p.vaddr.val p.memsz.val) &&
+    v.sections.zipIdx.all (fun (s,j) =>
+      f.field edited f.sectionTable (v.sht.pos+j*f.sectionTable.size) .flags &&& 2 == 0 ||
+        clear s.addr s.file.len))
+  let #[dyn] := rows.filter (·.type == PhType.PT_DYNAMIC) | none
+  let named ← (v.section edited ".dynamic").toOption
+  guard (named.file.pos == dyn.offset.val && named.addr == dyn.vaddr.val &&
+    named.file.len ≤ dyn.filesz.val)
+  -- A numeric value in the reserved page is conservatively left to the
+  -- existing placement, including machine-specific DYNAMIC tags.
+  guard ((← (f.rows edited named.file).toOption).all (fun (_,addr) => clear addr 1))
   let hdr : ProgramHeader := ⟨PhType.PT_LOAD,4,⟨0⟩,⟨low⟩,⟨low⟩,⟨shoff⟩,⟨shoff⟩,⟨page⟩⟩
   let kept := rows.map fun p => if p.type == PhType.PT_PHDR then
     {p with vaddr := ⟨low+v.pht.pos⟩, paddr := ⟨low+v.pht.pos⟩, filesz := ⟨len⟩, memsz := ⟨len⟩}
