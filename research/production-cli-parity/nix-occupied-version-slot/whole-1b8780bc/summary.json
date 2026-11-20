@@ -1,0 +1,80 @@
+{
+  "source": "1b8780bc005e53790fe69146f0cb1a6690f70681",
+  "native": "9e19de0c068b15bd3c2a8038321e8c37caacbe81c32a39167317f4abe4eff68b",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "referenceSHA256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "receiptSha256": "b7eb05a9530edcb092bf1bc2678200ec3f633d153d60c5f7c47ccc94a61d0f7b",
+  "buildReceiptSha256": "76b30acdd774ddbc8a26a7454bcacad3e58db55b87dbb2fc111cca7fa8cb2a90",
+  "resultsSha256": "61afe23ddfc411c02eaf8d3c61f0ac010bc05d409a0ff7c4006f4046088b3d85",
+  "fresh": 2,
+  "inherited": 116,
+  "setups": 118,
+  "bindings": 7149,
+  "sourceLauncherSha256": "eee1f3dfbab9b410dbd9335d14550516557f4527361c018f7a3ee9aee02ef5cb",
+  "official": {
+    "0": 65,
+    "77": 9
+  },
+  "local": {
+    "PASS": 79,
+    "FAIL": 1,
+    "SKIP": 1
+  },
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "normalizedFullPropertyLogSame": false,
+  "comparison": {
+    "oldSource": "d9d060457172aa918ce862a203e2a4c6c8912ca7",
+    "newSource": "1b8780bc005e53790fe69146f0cb1a6690f70681",
+    "differences": [
+      [
+        "official_counts/0",
+        64,
+        65
+      ],
+      [
+        "official_counts/1",
+        1,
+        null
+      ],
+      [
+        "official/70/1",
+        1,
+        0
+      ],
+      [
+        "local_counts/FAIL",
+        2,
+        1
+      ],
+      [
+        "local_counts/PASS",
+        78,
+        79
+      ],
+      [
+        "local/60-cli-mixed-trailer",
+        "FAIL",
+        "PASS"
+      ],
+      [
+        "property",
+        "done: 22 passed, 3 failed, 4 skipped, 29 attempts (seed=20261119)",
+        "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)"
+      ]
+    ]
+  },
+  "officialSkips": [
+    "verdef-relocate",
+    "set-rpath-rel-map",
+    "remove-rld-map-rel",
+    "large-page-dynamic",
+    "executable-header-rewrite",
+    "executable-page-growth",
+    "header-load-pht-growth",
+    "short-first-segment",
+    "strip-gap-rewrite"
+  ],
+  "localSkips": [
+    "version-section-references"
+  ]
+}
