@@ -58,7 +58,7 @@ def computeEntries {ds : StringSection} (syms : Array (TypedSymbol ds))
   let mut k : Nat := 0
   while h : firstSymIdx + k < n do
     let sym := syms[firstSymIdx + k]'h
-    let nameBytes := (ds.lookup sym.st_name).getD ByteArray.empty
+    let nameBytes := (ds.symbolName sym.st_name).getD ByteArray.empty
     let hsh := gnuHash nameBytes
     let bIdx := if numBuckets = 0 then 0 else hsh.toNat % numBuckets
     entries := entries.push { hash := hsh, bucketIdx := bIdx, originalPos := k }

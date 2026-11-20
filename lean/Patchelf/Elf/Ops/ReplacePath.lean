@@ -160,6 +160,9 @@ def replacePathBytes (input : ByteArray) (template : ElfFile) (e : ValidElfFile)
     have length : pool.size = base.size + path.size + 1 := by
       simp [pool, StringTable.appendPathBytes, ByteArray.size_push]
     setPathInPool e forceRpath pool (by omega) ⟨base.size, by omega⟩
+  if empty : e.dynstr.size = 0 then
+    let initial : StringSection := ⟨⟨#[0]⟩, Or.inr ⟨by decide, rfl⟩⟩
+    return append initial (by rw [empty]; exact Nat.zero_le _)
   let fallback := fun () =>
     match e.dynstr.findOffsetOf path with
     | some off => { e with dynamic := e.dynamic.map (fun d => d.setRpathTag forceRpath off) }

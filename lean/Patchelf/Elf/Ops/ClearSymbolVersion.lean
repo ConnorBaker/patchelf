@@ -61,7 +61,7 @@ def clearVersymEntries
   Array.ofFn (n := vs.size) fun i =>
     if hLt : i.val < syms.symbols.size then
       let sym := syms.symbols[i.val]'hLt
-      match ds.lookup sym.st_name with
+      match ds.symbolName sym.st_name with
       | some bytes => if bytes = symName.toUTF8 then VER_NDX_GLOBAL else vs[i]
       | none       => vs[i]
     else
@@ -84,7 +84,7 @@ theorem clearVersymEntries_getElem
       rw [clearVersymEntries_size]; exact hi) =
       (if hLt : i < syms.symbols.size then
         let sym := syms.symbols[i]'hLt
-        match ds.lookup sym.st_name with
+        match ds.symbolName sym.st_name with
         | some bytes => if bytes = symName.toUTF8 then VER_NDX_GLOBAL else vs[i]
         | none       => vs[i]
       else
@@ -124,7 +124,7 @@ theorem clearSymbolVersion_cleared
     (dsym : SymbolSection e.dynstr) (vs : Array UInt16)
     (hDsym : e.dynsym = some dsym) (hVs : e.versym = some vs)
     (i : Nat) (hi : i < vs.size) (hj : i < dsym.symbols.size)
-    (hMatch : e.dynstr.lookup (dsym.symbols[i]'hj).st_name = some symName.toUTF8) :
+    (hMatch : e.dynstr.symbolName (dsym.symbols[i]'hj).st_name = some symName.toUTF8) :
     ∃ vs',
       (clearSymbolVersion e symName h).versym = some vs' ∧
       ∃ hi' : i < vs'.size, vs'[i] = VER_NDX_GLOBAL := by
@@ -152,7 +152,7 @@ theorem clearSymbolVersion_preserved
     (i : Nat) (hi : i < vs.size)
     (hNotMatch :
       ∀ (hj : i < dsym.symbols.size),
-        e.dynstr.lookup (dsym.symbols[i]'hj).st_name ≠ some symName.toUTF8) :
+        e.dynstr.symbolName (dsym.symbols[i]'hj).st_name ≠ some symName.toUTF8) :
     ∃ vs',
       (clearSymbolVersion e symName h).versym = some vs' ∧
       ∃ hi' : i < vs'.size, vs'[i] = vs[i] := by
@@ -168,7 +168,7 @@ theorem clearSymbolVersion_preserved
     by_cases hLt : i < dsym.symbols.size
     · -- In-bounds symbol: do a match on the lookup.
       simp only [hLt, dite_true]
-      match hLookup : e.dynstr.lookup (dsym.symbols[i]'hLt).st_name with
+      match hLookup : e.dynstr.symbolName (dsym.symbols[i]'hLt).st_name with
       | some bytes =>
           have hNe : bytes ≠ symName.toUTF8 := by
             intro hEq

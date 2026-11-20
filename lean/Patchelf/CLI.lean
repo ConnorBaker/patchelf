@@ -581,17 +581,68 @@ def requirePathPool (input : ByteArray) (e : ElfFile) : Except CliError Unit := 
   unless linked do throw (Run.badPrecondition "replace path" "linked string-pool ownership differs")
   throw (Run.badPrecondition "replace path" "runtime and section string-pool ownership differ")
 
+/-- A pathless DSO can start with a zero-byte pool in either declaration. On
+    this profile the only dynamic symbol is STN_UNDEF, no GNU bucket can reach
+    another symbol, and no other linked or runtime row can acquire a spelling. -/
+def firstPathMeaning (bs : ByteArray) (requested : Option (Nat × ByteArray)) :
+    Except String Unit := do
+  let v ← Elf.ClassView.view bs
+  let f := v.format
+  let need := Elf.ClassView.need
+  need (v.objType == 3 && f.wide && !f.msb && f.read bs 18 2 == 183) "unsupported first path architecture"
+  let dyn ← v.section bs ".dynamic"
+  let pool ← v.section bs ".dynstr"
+  let sym ← v.section bs ".dynsym"
+  need (dyn.kind == 6 && pool.kind == 3 && sym.kind == 11 &&
+    v.sections[dyn.link]? == some pool && dyn.link == sym.link && v.names != dyn.link &&
+    v.sections.all (fun s => s.link != dyn.link || s == dyn || s == sym)) "unbound first path section"
+  let checkedPool := fun (bytes : ByteArray) => match requested with
+    | none => bytes.isEmpty || bytes == ⟨#[0]⟩
+    | some _ => decide ((Elf.StringTable.mk bytes).AbiWellFormed)
+  let rows ← f.rows bs dyn.file
+  let refs ← v.dynamicStrings bs
+  need (refs == requested.toList.toArray && checkedPool (pool.file.bytes bs)) "unexpected linked path"
+  need (rows.all (fun row => [5,6,10,11,0x6ffffef5].contains row.1 ||
+      requested.any (fun req => row.1 == req.1))) "possible first path consumer"
+  let coord := fun tag => Elf.ClassView.dynamicValue rows tag "first path coordinate" "missing first path coordinate"
+  need ((← coord 5) == pool.addr && (← coord 6) == sym.addr && (← coord 11) == f.symbol.size &&
+    sym.file.len == f.symbol.size && sym.file.within bs.size && (sym.file.bytes bs).data.all (· == 0))
+    "unsupported first path symbol table"
+  let hash ← coord 0x6ffffef5
+  let program := fun i => f.field bs f.program (v.phBase i)
+  for layers in ← Elf.ClassView.checkedPages v program do
+    let (_,mapped) ← v.mappedDynamic bs layers v.pht.pos
+    need (mapped == rows) "first path DYNAMIC views differ"
+    let (_,bytes) ← v.mappedPool bs layers mapped
+    need (checkedPool bytes && (← Elf.ClassView.refStrings bytes mapped) == refs) "unexpected runtime path"
+    need (Elf.ClassView.pageOrigin layers ⟨sym.addr,sym.file.len⟩ == some sym.file.pos)
+      "first path symbol mapping differs"
+    let h ← v.runtimeBytes (some layers) bs hash 16
+    let n := f.read h 0 4
+    let blooms := f.read h 8 4
+    need (n > 0 && blooms > 0 && (blooms &&& (blooms-1)) == 0 && 4*n ≤ bs.size)
+      "unsupported first path hash extent"
+    let _ ← v.runtimeOrigin (some layers) bs hash (16+f.word*blooms+4*n)
+    let buckets ← v.runtimeBytes (some layers) bs (hash+16+f.word*blooms) (4*n)
+    need (buckets.data.all (· == 0)) "first path hash can reach a symbol"
+
 def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (path : ByteArray) :
     Except CliError RunResult := do
-  requirePathPool input e
+  let first := e.dynstr.any (·.bytes.isEmpty) ||
+    (e.dynamic.getD #[]).any (fun row => row.tag == .strsz && row.value == 0)
+  if first then (firstPathMeaning input none).mapError .opPreconditionFailed else requirePathPool input e
   let paths := (e.dynamic.getD #[]).filter (·.isRpathish)
   let already := paths.size == 1 && paths[0]?.any fun row =>
     row.tag == (if opts.forceRpath then .rpath else .runpath) &&
       (e.dynstr.bind (·.lookup row.value.toNat)) == some path
   if already then return .bytes input
-  withVersionPath input e fun definitions =>
+  let result ← withVersionPath input e fun definitions =>
     runDynOp (source := some input) opts "setRpath" e fun tv h =>
       Patchelf.Elf.replacePathBytes input e tv opts.forceRpath path h definitions
+  if first then
+    let .bytes out := result | throw (.opPreconditionFailed "missing first path output")
+    (firstPathMeaning out (some (if opts.forceRpath then 15 else 29,path))).mapError .opPreconditionFailed
+  return result
 
 def replacePathRows (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
     Except CliError RunResult :=

@@ -90,7 +90,7 @@ def mkStringSectionOpt (st? : Option StringTable) : StringSection :=
 def typedSymOfByteSymbol (ds : StringSection) (idx : Nat) (s : Symbol) :
     Except AdapterError (TypedSymbol ds) :=
   let n := s.st_name.toNat
-  if h : n < ds.size then
+  if h : n = 0 ∨ n < ds.size then
     .ok { st_name  := ⟨n, h⟩
         , st_info  := s.st_info
         , st_other := s.st_other

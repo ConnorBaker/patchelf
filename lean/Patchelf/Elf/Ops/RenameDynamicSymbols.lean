@@ -46,7 +46,7 @@ def rebuildSysVHash (ht : SysVHashTable) (ds : StringSection)
         let (buckets, chain) := acc
         let symIdx := firstSymIdx + i
         if hSym : symIdx < syms.size then
-          let name := (ds.lookup (syms[symIdx]'hSym).st_name).getD ByteArray.empty
+          let name := (ds.symbolName (syms[symIdx]'hSym).st_name).getD ByteArray.empty
           let hash := sysvHash name
           if nBuckets = 0 then acc
           else
@@ -66,8 +66,8 @@ def rebuildSysVHash (ht : SysVHashTable) (ds : StringSection)
     return `s` with `st_name := off`; otherwise return `s` unchanged. -/
 def renameTypedSymbol {ds : StringSection} (oldName : String) (off : Fin ds.size)
     (s : TypedSymbol ds) : TypedSymbol ds :=
-  match ds.lookup s.st_name with
-  | some bytes => if bytes = oldName.toUTF8 then { s with st_name := off } else s
+  match ds.symbolName s.st_name with
+  | some bytes => if bytes = oldName.toUTF8 then { s with st_name := ⟨off.val, Or.inr off.isLt⟩ } else s
   | none       => s
 
 /-- Rename every symbol in a section. -/
@@ -147,7 +147,7 @@ theorem renameDynamicSymbols_observable
     (dsym : SymbolSection e.dynstr) (hDsym : e.dynsym = some dsym)
     (i : Nat) (hi : i < dsym.symbols.size)
     (hMatchesThroughNew :
-      (e.dynstr.append newName).1.lookup
+      (e.dynstr.append newName).1.symbolName
         (((dsym.rebase (StringSection.size_le_append e.dynstr newName)).symbols[i]'(by
           rw [SymbolSection.rebase_size]; exact hi)).st_name)
       = some oldName.toUTF8) :
