@@ -1,0 +1,332 @@
+{
+  "binary_sha256": "499889bd2d000a01705cbb89fb8c66d6054fa4597dc456502951e57474cc690e",
+  "cases": {
+    "decoy1541-dynamic512-strsz1555": {
+      "input_sha256": "b1c8c62b48f5c45a29e66c15e52e4e26c430e2b3ea86f7d3cbc39b63aa36df4f",
+      "request": "GLIBCXX_3.4.32",
+      "witness": {
+        "args": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+          "-j1",
+          "-DwarningAsError=true",
+          "-DmaxHeartbeats=200000",
+          "--run",
+          "PrintedWitness.lean",
+          "/tmp/patchelf-common-pool-cap-V6AqFs19/normal-witness/cases/decoy1541-dynamic512-strsz1555/source",
+          "GLIBCXX_3.4.32"
+        ],
+        "status": 1,
+        "stdout_hex": "275061746368656c662e52657365617263682e4e617469766553657446696c652e736f757263655f7075626c6973685f7072696e742720646570656e6473206f6e206178696f6d733a205b70726f706578742c20436c6173736963616c2e63686f6963652c2051756f742e736f756e645d0a",
+        "stderr_hex": "756e63617567687420657863657074696f6e3a206f726967696e616c20736f75726365206661696c732073746f726564207175616c696669636174696f6e0a"
+      }
+    },
+    "decoy1541-dynamic528-strsz1555": {
+      "input_sha256": "bf2b3e6c561b78441145bd63c3ea6307d6d2a03b1cbb768f0f3817fbf2f64cde",
+      "request": "GLIBCXX_3.4.32",
+      "witness": {
+        "args": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+          "-j1",
+          "-DwarningAsError=true",
+          "-DmaxHeartbeats=200000",
+          "--run",
+          "PrintedWitness.lean",
+          "/tmp/patchelf-common-pool-cap-V6AqFs19/normal-witness/cases/decoy1541-dynamic528-strsz1555/source",
+          "GLIBCXX_3.4.32"
+        ],
+        "status": 0,
+        "stdout_hex": "275061746368656c662e52657365617263682e4e617469766553657446696c652e736f757263655f7075626c6973685f7072696e742720646570656e6473206f6e206178696f6d733a205b70726f706578742c20436c6173736963616c2e63686f6963652c2051756f742e736f756e645d0a6f726967696e616c20736f757263652070726f766573207075626c69636174696f6e20616e642072656f70656e6564207072696e742061742073746f72656420696e64657820313534300a",
+        "stderr_hex": ""
+      },
+      "initial": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--print-rpath",
+          "/tmp/patchelf-common-pool-cap-V6AqFs19/normal-witness/cases/decoy1541-dynamic528-strsz1555/source"
+        ],
+        "status": 0,
+        "stdout_hex": "0a",
+        "stderr_hex": ""
+      },
+      "set": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--set-rpath",
+          "GLIBCXX_3.4.32",
+          "--output",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic528-strsz1555/set",
+          "/tmp/patchelf-common-pool-cap-V6AqFs19/normal-witness/cases/decoy1541-dynamic528-strsz1555/source"
+        ],
+        "status": 0,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      },
+      "reopen": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--print-rpath",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic528-strsz1555/set"
+        ],
+        "status": 0,
+        "stdout_hex": "474c49424358585f332e342e33320a",
+        "stderr_hex": ""
+      },
+      "remove": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--remove-rpath",
+          "--output",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic528-strsz1555/removed",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic528-strsz1555/set"
+        ],
+        "status": 0,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      },
+      "reopen_removed": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--print-rpath",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic528-strsz1555/removed"
+        ],
+        "status": 0,
+        "stdout_hex": "0a",
+        "stderr_hex": ""
+      },
+      "middle_sha256": "0477c8246f8021b07295a66bd24ae4b5a33ce28baf65441e0e3720c62cd2ddd4",
+      "removed_sha256": "bf2b3e6c561b78441145bd63c3ea6307d6d2a03b1cbb768f0f3817fbf2f64cde",
+      "source_after": "bf2b3e6c561b78441145bd63c3ea6307d6d2a03b1cbb768f0f3817fbf2f64cde"
+    },
+    "decoy1541-dynamic528-strsz1702": {
+      "input_sha256": "3e0d043b7de2843c6229a477113d5a2755dcdf8ba1c3bc2d0a9370e4cb1995b7",
+      "request": "GLIBCXX_3.4.32",
+      "witness": {
+        "args": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+          "-j1",
+          "-DwarningAsError=true",
+          "-DmaxHeartbeats=200000",
+          "--run",
+          "PrintedWitness.lean",
+          "/tmp/patchelf-common-pool-cap-V6AqFs19/normal-witness/cases/decoy1541-dynamic528-strsz1702/source",
+          "GLIBCXX_3.4.32"
+        ],
+        "status": 0,
+        "stdout_hex": "275061746368656c662e52657365617263682e4e617469766553657446696c652e736f757263655f7075626c6973685f7072696e742720646570656e6473206f6e206178696f6d733a205b70726f706578742c20436c6173736963616c2e63686f6963652c2051756f742e736f756e645d0a6f726967696e616c20736f757263652070726f766573207075626c69636174696f6e20616e642072656f70656e6564207072696e742061742073746f72656420696e64657820313534300a",
+        "stderr_hex": ""
+      },
+      "initial": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--print-rpath",
+          "/tmp/patchelf-common-pool-cap-V6AqFs19/normal-witness/cases/decoy1541-dynamic528-strsz1702/source"
+        ],
+        "status": 0,
+        "stdout_hex": "0a",
+        "stderr_hex": ""
+      },
+      "set": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--set-rpath",
+          "GLIBCXX_3.4.32",
+          "--output",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic528-strsz1702/set",
+          "/tmp/patchelf-common-pool-cap-V6AqFs19/normal-witness/cases/decoy1541-dynamic528-strsz1702/source"
+        ],
+        "status": 0,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      },
+      "reopen": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--print-rpath",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic528-strsz1702/set"
+        ],
+        "status": 0,
+        "stdout_hex": "474c49424358585f332e342e33320a",
+        "stderr_hex": ""
+      },
+      "remove": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--remove-rpath",
+          "--output",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic528-strsz1702/removed",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic528-strsz1702/set"
+        ],
+        "status": 0,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      },
+      "reopen_removed": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--print-rpath",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic528-strsz1702/removed"
+        ],
+        "status": 0,
+        "stdout_hex": "0a",
+        "stderr_hex": ""
+      },
+      "middle_sha256": "44ecc5a4cda4926452d8383ec640e4a32e24530fab069aa0fe69dee028f0bb6b",
+      "removed_sha256": "3e0d043b7de2843c6229a477113d5a2755dcdf8ba1c3bc2d0a9370e4cb1995b7",
+      "source_after": "3e0d043b7de2843c6229a477113d5a2755dcdf8ba1c3bc2d0a9370e4cb1995b7"
+    },
+    "decoy1541-dynamic528-strsz1703": {
+      "input_sha256": "71024394b08a5a98b9df30643d5ae9a2a4e58ff44ba61e42e5c261afef36aa22",
+      "request": "GLIBCXX_3.4.32",
+      "witness": {
+        "args": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+          "-j1",
+          "-DwarningAsError=true",
+          "-DmaxHeartbeats=200000",
+          "--run",
+          "PrintedWitness.lean",
+          "/tmp/patchelf-common-pool-cap-V6AqFs19/normal-witness/cases/decoy1541-dynamic528-strsz1703/source",
+          "GLIBCXX_3.4.32"
+        ],
+        "status": 0,
+        "stdout_hex": "275061746368656c662e52657365617263682e4e617469766553657446696c652e736f757263655f7075626c6973685f7072696e742720646570656e6473206f6e206178696f6d733a205b70726f706578742c20436c6173736963616c2e63686f6963652c2051756f742e736f756e645d0a6f726967696e616c20736f757263652070726f766573207075626c69636174696f6e20616e642072656f70656e6564207072696e742061742073746f72656420696e64657820313534300a",
+        "stderr_hex": ""
+      },
+      "initial": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--print-rpath",
+          "/tmp/patchelf-common-pool-cap-V6AqFs19/normal-witness/cases/decoy1541-dynamic528-strsz1703/source"
+        ],
+        "status": 0,
+        "stdout_hex": "0a",
+        "stderr_hex": ""
+      },
+      "set": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--set-rpath",
+          "GLIBCXX_3.4.32",
+          "--output",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic528-strsz1703/set",
+          "/tmp/patchelf-common-pool-cap-V6AqFs19/normal-witness/cases/decoy1541-dynamic528-strsz1703/source"
+        ],
+        "status": 0,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      },
+      "reopen": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--print-rpath",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic528-strsz1703/set"
+        ],
+        "status": 0,
+        "stdout_hex": "474c49424358585f332e342e33320a",
+        "stderr_hex": ""
+      },
+      "remove": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--remove-rpath",
+          "--output",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic528-strsz1703/removed",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic528-strsz1703/set"
+        ],
+        "status": 0,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      },
+      "reopen_removed": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--print-rpath",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic528-strsz1703/removed"
+        ],
+        "status": 0,
+        "stdout_hex": "0a",
+        "stderr_hex": ""
+      },
+      "middle_sha256": "06dc9fcc6bba1d2e0e0551414344aaf6e0145495e53e8776e534b0b42362d4b6",
+      "removed_sha256": "71024394b08a5a98b9df30643d5ae9a2a4e58ff44ba61e42e5c261afef36aa22",
+      "source_after": "71024394b08a5a98b9df30643d5ae9a2a4e58ff44ba61e42e5c261afef36aa22"
+    },
+    "decoy1541-dynamic592-strsz1703": {
+      "input_sha256": "dcfc793f4638d33940258b2de02777bc231b33cb6befafa0e12dbeb09333f8ac",
+      "request": "GLIBCXX_3.4.32",
+      "witness": {
+        "args": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+          "-j1",
+          "-DwarningAsError=true",
+          "-DmaxHeartbeats=200000",
+          "--run",
+          "PrintedWitness.lean",
+          "/tmp/patchelf-common-pool-cap-V6AqFs19/normal-witness/cases/decoy1541-dynamic592-strsz1703/source",
+          "GLIBCXX_3.4.32"
+        ],
+        "status": 0,
+        "stdout_hex": "275061746368656c662e52657365617263682e4e617469766553657446696c652e736f757263655f7075626c6973685f7072696e742720646570656e6473206f6e206178696f6d733a205b70726f706578742c20436c6173736963616c2e63686f6963652c2051756f742e736f756e645d0a6f726967696e616c20736f757263652070726f766573207075626c69636174696f6e20616e642072656f70656e6564207072696e742061742073746f72656420696e64657820313534300a",
+        "stderr_hex": ""
+      },
+      "initial": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--print-rpath",
+          "/tmp/patchelf-common-pool-cap-V6AqFs19/normal-witness/cases/decoy1541-dynamic592-strsz1703/source"
+        ],
+        "status": 0,
+        "stdout_hex": "0a",
+        "stderr_hex": ""
+      },
+      "set": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--set-rpath",
+          "GLIBCXX_3.4.32",
+          "--output",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic592-strsz1703/set",
+          "/tmp/patchelf-common-pool-cap-V6AqFs19/normal-witness/cases/decoy1541-dynamic592-strsz1703/source"
+        ],
+        "status": 0,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      },
+      "reopen": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--print-rpath",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic592-strsz1703/set"
+        ],
+        "status": 0,
+        "stdout_hex": "474c49424358585f332e342e33320a",
+        "stderr_hex": ""
+      },
+      "remove": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--remove-rpath",
+          "--output",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic592-strsz1703/removed",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic592-strsz1703/set"
+        ],
+        "status": 0,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      },
+      "reopen_removed": {
+        "args": [
+          "/tmp/patchelf-qualified-extent-final-ijEcz821/frozen",
+          "--print-rpath",
+          "/tmp/patchelf-8d-public-reverse-PpnkkbJl/baseline5/decoy1541-dynamic592-strsz1703/removed"
+        ],
+        "status": 0,
+        "stdout_hex": "0a",
+        "stderr_hex": ""
+      },
+      "middle_sha256": "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+      "removed_sha256": "dcfc793f4638d33940258b2de02777bc231b33cb6befafa0e12dbeb09333f8ac",
+      "source_after": "dcfc793f4638d33940258b2de02777bc231b33cb6befafa0e12dbeb09333f8ac"
+    }
+  }
+}

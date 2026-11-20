@@ -1,0 +1,65 @@
+CHANGED ['ElectedPublication', 'ElectedRoundtrip', 'NativeElectedFlags', 'NativeSetFile', 'OSPathFrame', 'OSStoredOwner', 'OriginalNativeSet', 'Patchelf/CLI', 'Patchelf/CLI/Flags', 'Patchelf/Elf/ClassDynamicRows', 'Patchelf/Elf/ClassNeeded', 'Patchelf/Elf/ClassPathSlot', 'Patchelf/Elf/ClassSoname', 'Patchelf/Elf/ElfFile', 'Patchelf/Elf/StoredDynamicCapacity', 'PathScalarRecords', 'PayloadPublication', 'PrintedPathIO', 'TracedCallbacks', 'TracedView'] REVERSE 48 ['CacheRemoval', 'CommonObserved', 'CommonSupport', 'Compose', 'ElectedCommands', 'ElectedCommandsMain', 'ElectedPublication', 'ElectedRoundtrip', 'ElectedSource', 'FreshCommon', 'FreshObservation', 'Intrinsic', 'Inverse', 'NativeArchRead', 'NativeBoth', 'NativeContent', 'NativeDynamic', 'NativeElectedFlags', 'NativeExtents', 'NativeFile', 'NativeImage', 'NativeSetFile', 'NativeValidation', 'OSPathFrame', 'OSStoredOwner', 'OriginalMeaning', 'OriginalNativeSet', 'Patchelf/Elf/ClassDynamicReadback', 'PathScalarRecords', 'PathSequenceRecords', 'PayloadPublication', 'PrintedCommon', 'PrintedHeader', 'PrintedPathIO', 'PrintedPublication', 'PrintedWitness', 'Public', 'PublicWitness', 'Relocations', 'Restore', 'Sequence', 'SequenceMeaning', 'SonameProjection', 'SourceBoth', 'StoredPathRole', 'Structural', 'TracedCallbacks', 'TracedView']
+BOUND CommonSupport
+BOUND FreshCommon
+BOUND NativeArchRead
+BOUND FreshObservation
+BOUND Patchelf/Elf/ClassDynamicReadback
+BOUND Restore
+BOUND Relocations
+BOUND TracedCallbacks
+BOUND PrintedPathIO
+PASS NativeSetFile
+BOUND Compose
+BOUND CommonObserved
+BOUND Public
+BOUND SonameProjection
+FAILED NativeElectedFlags /tmp/patchelf-8d-public-reverse-PpnkkbJl/src/NativeElectedFlags.lean:25:85: error: unsolved goals
+text : ByteArray
+dest : String
+path : System.FilePath
+src out : ByteArray
+w₀ w₁ : Void IO.RealWorld
+read : IO.FS.readBinFile path w₀ = EST.Out.ok src w₁
+native : (src[4]? == some 1 || src[5]? == some 2) = false
+admitted : ((parse src).isOk && (validateBytes out).isOk || storedPathValid src out text) = true
+cache :
+  Option.any List.isEmpty
+      (do
+          let x ← ClassView.view src
+          x.runtimeCacheNotes src).toOption =
+    true
+set : ClassView.setClassPath src text false none 4096 false = Except.ok out
+⊢ (if (parse src).isOk = true ∧ (validateBytes out).isOk = true ∨ storedPathValid src out text = true then do
+        Log.debug "using class-indexed DYNAMIC path realization"
+        publishPathOrNeeded { values := [("--set-rpath", Sum.inr text), ("--output", Sum.inl dest)] }
+            { outputPath := some { toString := dest } } path src out
+      else
+        if classFlags { v
+BOUND PathScalarRecords
+BOUND PrintedHeader
+BOUND Sequence
+PASS OSPathFrame
+BOUND CacheRemoval
+BOUND PrintedCommon
+BOUND Intrinsic
+BOUND SequenceMeaning
+BOUND StoredPathRole
+PASS TracedView
+BOUND Structural
+BOUND NativeExtents
+BOUND OriginalMeaning
+BOUND NativeImage
+BOUND NativeContent
+BOUND PathSequenceRecords
+BOUND Inverse
+BOUND NativeDynamic
+BOUND SourceBoth
+PASS OSStoredOwner
+BOUND NativeFile
+PASS PayloadPublication
+BOUND NativeValidation
+PASS OriginalNativeSet
+PASS NativeBoth
+PASS PrintedPublication
+PASS PublicWitness
+PASS PrintedWitness

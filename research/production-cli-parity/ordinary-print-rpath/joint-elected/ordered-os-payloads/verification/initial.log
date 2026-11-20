@@ -1,0 +1,52 @@
+CHANGED ['ElectedPublication', 'ElectedRoundtrip', 'NativeElectedFlags', 'NativeSetFile', 'OSStoredOwner', 'OriginalNativeSet', 'Patchelf/CLI', 'Patchelf/CLI/Flags', 'Patchelf/Elf/ClassDynamicRows', 'Patchelf/Elf/ClassNeeded', 'Patchelf/Elf/ClassPathSlot', 'Patchelf/Elf/ClassSoname', 'Patchelf/Elf/ElfFile', 'Patchelf/Elf/StoredDynamicCapacity', 'PathScalarRecords', 'PayloadPublication', 'PrintedPathIO', 'TracedCallbacks'] REVERSE 46 ['CacheRemoval', 'CommonObserved', 'CommonSupport', 'Compose', 'ElectedCommands', 'ElectedCommandsMain', 'ElectedPublication', 'ElectedRoundtrip', 'ElectedSource', 'FreshCommon', 'FreshObservation', 'Intrinsic', 'Inverse', 'NativeArchRead', 'NativeBoth', 'NativeContent', 'NativeDynamic', 'NativeElectedFlags', 'NativeExtents', 'NativeFile', 'NativeImage', 'NativeSetFile', 'NativeValidation', 'OSStoredOwner', 'OriginalMeaning', 'OriginalNativeSet', 'Patchelf/Elf/ClassDynamicReadback', 'PathScalarRecords', 'PathSequenceRecords', 'PayloadPublication', 'PrintedCommon', 'PrintedHeader', 'PrintedPathIO', 'PrintedPublication', 'PrintedWitness', 'Public', 'PublicWitness', 'Relocations', 'Restore', 'Sequence', 'SequenceMeaning', 'SonameProjection', 'SourceBoth', 'StoredPathRole', 'Structural', 'TracedCallbacks']
+WAITING FOR SOURCE OSStoredOwner
+PASS CommonSupport
+PASS FreshCommon
+PASS FreshObservation
+PASS NativeArchRead
+PASS Patchelf/Elf/ClassDynamicReadback
+PASS Restore
+PASS TracedCallbacks
+PASS PrintedPathIO
+FAILED NativeSetFile /tmp/patchelf-8d-public-reverse-PpnkkbJl/src/NativeSetFile.lean:88:2: error: Tactic `rfl` failed: The left-hand side
+  do
+    if (out != src) = true then do
+        match do
+            let __do_lift ← ClassView.osPathPayloads src
+            let __do_lift_1 ← ClassView.osPathPayloads out
+            if (__do_lift == __do_lift_1) = true then Except.ok PUnit.unit
+              else throw "search-path edit changes an OS-specific program payload" with
+          | Except.ok a => pure a
+          | Except.error e => throw (IO.userError (toString e))
+        let __do_lift ← liftM { toString := dest }.pathExists
+        IO.FS.writeBinFile { toString := dest } out
+        if __do_lift = false ∧ System.Platform.isWindows = false then do
+            let chmod ← IO.Process.output { cmd := "chmod", args := #["+x", "--", dest] }
+            if chmod.exitCode = 0 then pure PUnit.unit else throw (IO.userError chmod.stderr)
+          else pure PUnit.unit
+      else do
+        let __do_lift ← liftM { t
+PASS Relocations
+PASS CommonObserved
+PASS Public
+PASS SonameProjection
+PASS Compose
+PASS PathScalarRecords
+PASS Sequence
+PASS PrintedHeader
+PASS CacheRemoval
+PASS PrintedCommon
+PASS SequenceMeaning
+PASS StoredPathRole
+PASS Intrinsic
+PASS NativeExtents
+PASS Structural
+PASS NativeImage
+PASS OriginalMeaning
+PASS PathSequenceRecords
+PASS NativeContent
+PASS Inverse
+PASS NativeDynamic
+PASS SourceBoth
+PASS NativeFile
+PASS NativeValidation
