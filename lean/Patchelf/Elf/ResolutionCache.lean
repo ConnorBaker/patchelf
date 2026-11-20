@@ -276,6 +276,11 @@ def construct (input : ByteArray) (e : ElfFile) (desc : ByteArray)
     name := names.size.toUInt32, type := Layout.ShType.SHT_NOTE, flags := 2,
     addr := ⟨placement.noteAddr⟩, offset := ⟨noteOff⟩, size := ⟨payload.size⟩,
     link := 0, info := 0, addralign := ⟨4⟩, entsize := ⟨0⟩ }
-  return splice output (shoff + e.sections.size * 64) (SectionHeader.write noteHeader)
+  output := splice output (shoff + e.sections.size * 64) (SectionHeader.write noteHeader)
+  let v ← ClassView.view output
+  let [note] ← v.runtimeCacheNotes output | throw "constructed cache has no unique runtime note"
+  if note.record.pos != noteOff || note.descriptor.bytes output != desc then
+    throw "constructed runtime cache disagrees with requested descriptor"
+  return output
 
 end Patchelf.Elf.ResolutionCache
