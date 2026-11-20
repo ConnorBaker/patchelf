@@ -1,0 +1,23 @@
+'VersionSupport.MovedParse.qualified_ready' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.FreshPath.Growth.reopenPrepared_ready' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.FreshPath.GrowthResources.useful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.UniformNotes.transfer_from' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NixReference.EncodedWords.covered_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NixReference.EncodedWords.live_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.WatchedPublication.original_ok' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.WatchedPublication.exclude_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.WatchedPublication.FinishDomain.useful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.WithdrawInput.Input.admits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.WatchedPublication.Original.public' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.WatchedPublication.readOriginal' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.UniformNotes.from_roles' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.WatchedPublication.roleCommon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.RoleCommonSource.common_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.WatchedPublication.Original.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+uncaught exception: Could not find any oleans for: PublishMain
+Traceback (most recent call last):
+  File "/tmp/patchelf-monitored-independent-capsule-2Yt23cK3/transfer/final-packet/replay.py", line 92, in <module>
+    subprocess.run([sdk/"bin/leanchecker",*roots],cwd=lib,env=env,check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '[PosixPath('/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/leanchecker'), 'CommonCases', 'RoleCommonRun', 'PublishMain', 'FinishDomain', 'WithdrawDomain', 'CommonDomain', 'WatchedWithdraw']' returned non-zero exit status 1.

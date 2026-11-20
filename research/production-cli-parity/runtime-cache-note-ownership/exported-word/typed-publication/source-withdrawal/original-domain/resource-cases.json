@@ -1,0 +1,140 @@
+[
+  {
+    "mode": "withdraw",
+    "case": "word",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "rc": 0,
+    "stdout": "11",
+    "diagnostic": ""
+  },
+  {
+    "mode": "withdraw",
+    "case": "owner",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "rc": 0,
+    "stdout": "11",
+    "diagnostic": ""
+  },
+  {
+    "mode": "withdraw",
+    "case": "descriptor",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "rc": 1,
+    "stdout": "",
+    "diagnostic": "uncaught exception: watch shares an assignment"
+  },
+  {
+    "mode": "withdraw",
+    "case": "duplicate",
+    "source": "8c663c66c66916c140f22d3836e910eeda7459a24b8e3c120509512ce2b6e81a",
+    "rc": 1,
+    "stdout": "",
+    "diagnostic": "uncaught exception: reference occurrence ownership"
+  },
+  {
+    "mode": "withdraw",
+    "case": "recreated",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "rc": 1,
+    "stdout": "",
+    "diagnostic": "uncaught exception: a write boundary can retain or create an unregistered reference"
+  },
+  {
+    "mode": "withdraw",
+    "case": "unmapped",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "rc": 1,
+    "stdout": "",
+    "diagnostic": "uncaught exception: no single runtime file origin"
+  },
+  {
+    "mode": "withdraw",
+    "case": "extra7",
+    "source": "7ba19592b55f813a89372eb175b5617c27498f2f96e7206c867b0ee0c40d6e3b",
+    "rc": 0,
+    "stdout": "11",
+    "diagnostic": ""
+  },
+  {
+    "mode": "withdraw",
+    "case": "repeat",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "rc": 1,
+    "stdout": "",
+    "diagnostic": "uncaught exception: source resource differs"
+  },
+  {
+    "mode": "reclassify",
+    "case": "word",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "rc": 0,
+    "stdout": "11",
+    "diagnostic": ""
+  },
+  {
+    "mode": "reclassify",
+    "case": "owner",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "rc": 0,
+    "stdout": "11",
+    "diagnostic": ""
+  },
+  {
+    "mode": "reclassify",
+    "case": "descriptor",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "rc": 1,
+    "stdout": "",
+    "diagnostic": "uncaught exception: watch shares an assignment"
+  },
+  {
+    "mode": "reclassify",
+    "case": "duplicate",
+    "source": "8c663c66c66916c140f22d3836e910eeda7459a24b8e3c120509512ce2b6e81a",
+    "rc": 1,
+    "stdout": "",
+    "diagnostic": "uncaught exception: reference occurrence ownership"
+  },
+  {
+    "mode": "reclassify",
+    "case": "recreated",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "rc": 1,
+    "stdout": "",
+    "diagnostic": "uncaught exception: a write boundary can retain or create an unregistered reference"
+  },
+  {
+    "mode": "reclassify",
+    "case": "unmapped",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "rc": 1,
+    "stdout": "",
+    "diagnostic": "uncaught exception: no single runtime file origin"
+  },
+  {
+    "mode": "reclassify",
+    "case": "extra7",
+    "source": "7ba19592b55f813a89372eb175b5617c27498f2f96e7206c867b0ee0c40d6e3b",
+    "rc": 0,
+    "stdout": "11",
+    "diagnostic": ""
+  },
+  {
+    "mode": "reclassify",
+    "case": "repeat",
+    "source": "c724a1194d8979fddfa730bccfe7bbef0ed96b5746d6d4cb3b2594f37a91c321",
+    "rc": 1,
+    "stdout": "",
+    "diagnostic": "uncaught exception: source resource differs"
+  },
+  {
+    "mode": "withdraw",
+    "case": "registered-publication",
+    "output": "30fbe195a8378e51090225a75b336e60da7a1f2c8db230177c3fb392e8ffc097"
+  },
+  {
+    "mode": "reclassify",
+    "case": "registered-publication",
+    "output": "6015aa8da2de2af52fde7751dca5d2e4f89f71eb8fa129648d53851406760b86"
+  }
+]

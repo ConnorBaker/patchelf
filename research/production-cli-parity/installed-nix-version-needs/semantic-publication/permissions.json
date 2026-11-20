@@ -1,0 +1,34 @@
+[
+  {
+    "debug": false,
+    "fresh": false,
+    "exit": 0,
+    "mode": "0o640",
+    "sha": "6f9792937ed182284e79a98797939de2ed3ac9f10526e77541db9124568ca1af",
+    "stderr": ""
+  },
+  {
+    "debug": false,
+    "fresh": true,
+    "exit": 1,
+    "mode": "0o664",
+    "sha": "6f9792937ed182284e79a98797939de2ed3ac9f10526e77541db9124568ca1af",
+    "stderr": "patchelf: could not execute external process 'chmod'\n\n"
+  },
+  {
+    "debug": true,
+    "fresh": false,
+    "exit": 0,
+    "mode": "0o640",
+    "sha": "7e48a5a748b2426c88d4f8ef542781ea2dbdb3e908716b1dc4a4c6c8f4cae577",
+    "stderr": "  -> processing /tmp/patchelf-same-mode-9459-75z7yvhr/full-store-controls/source.so\n  -> using class-indexed DYNAMIC path realization\n"
+  },
+  {
+    "debug": true,
+    "fresh": true,
+    "exit": 1,
+    "mode": "0o664",
+    "sha": "7e48a5a748b2426c88d4f8ef542781ea2dbdb3e908716b1dc4a4c6c8f4cae577",
+    "stderr": "  -> processing /tmp/patchelf-same-mode-9459-75z7yvhr/full-store-controls/source.so\n  -> using class-indexed DYNAMIC path realization\npatchelf: could not execute external process 'chmod'\n\n"
+  }
+]
