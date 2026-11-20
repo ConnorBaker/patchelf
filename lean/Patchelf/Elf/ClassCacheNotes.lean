@@ -133,10 +133,14 @@ def cacheNotesIn (f : Format) (a : RuntimeNoteArea) (bytes : ByteArray) :
   need (a.sharedOrigin || notes.isEmpty) "mapped cache location depends on the loader page size"
   return notes
 
+def RuntimeNoteArea.readAll (f : Format) (src : ByteArray) (areas : List RuntimeNoteArea) :
+    Except String (List RuntimeCacheNote) := do
+  return (← areas.mapM (fun a => cacheNotesIn f a (a.area.bytes src))).flatten
+
 def View.notesWith (v : View) (src : ByteArray) (program : Nat → Slot → Nat) :
     Except String (List RuntimeCacheNote) := do
   let areas ← runtimeNoteAreas v src.size program
-  return (← areas.mapM (fun a => cacheNotesIn v.format a (a.area.bytes src))).flatten
+  RuntimeNoteArea.readAll v.format src areas
 
 def View.runtimeCacheNotes (v : View) (src : ByteArray) : Except String (List RuntimeCacheNote) :=
   v.notesWith src (fun i => v.format.field src v.format.program (v.phBase i))

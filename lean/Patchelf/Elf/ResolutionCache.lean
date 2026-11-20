@@ -56,10 +56,25 @@ def cacheOwner (input : ByteArray) (e : ElfFile) :
     return some (← runtimeOwner v e named n, some n)
   | _ => throw "cache invalidation requires a single runtime cache note"
 
-/-- Restore a dormant extent from its coextensive section. Elect the requested
-    record in the source page maps with just this program role activated. -/
-def reactivate (input : ByteArray) (e : ElfFile) (idx : Nat) (desc : ByteArray) :
-    Except String ByteArray := do
+structure Dormant where
+  row : Nat
+  size : Nat
+  note : ClassView.RuntimeCacheNote
+
+def Dormant.word (plan : Dormant) (v : ClassView.View) :=
+  v.format.program.locate .memorySize (v.phBase plan.row)
+
+def Dormant.writes (plan : Dormant) (v : ClassView.View) : StoredNeeded.Words :=
+  let w := plan.word v
+  [(w,StoredNeeded.encode v.format w.len plan.size)]
+
+def activatedProgram (v : ClassView.View) (src : ByteArray) (row size j : Nat) (slot : ClassView.Slot) : Nat :=
+  if j == row && slot == .memorySize then size else v.format.field src v.format.program (v.phBase j) slot
+
+/-- Select and interpret a dormant extent on source page maps with just its
+    memory-size role reactivated. Its absolute physical storage must be owned. -/
+def dormant (input : ByteArray) (e : ElfFile) (idx : Nat) (desc : ByteArray) :
+    Except String (ClassView.View × Dormant) := do
   let unsupported := "cannot activate dormant cache: missing unique owned descriptor"
   let some sec := e.sections[idx]? | throw unsupported
   let v ← ClassView.view input
@@ -74,14 +89,21 @@ def reactivate (input : ByteArray) (e : ElfFile) (idx : Nat) (desc : ByteArray) 
         word.overlaps ⟨s.offset.val,s.encodedSize⟩) || e.phdrs.any (fun h =>
         h.type != Layout.PhType.PT_LOAD && h.type != Layout.PhType.PT_PHDR &&
         word.overlaps ⟨h.offset.val,h.filesz.val⟩) then throw unsupported
-  let program := fun j slot =>
-    if j == i && slot == .memorySize then size else v.format.field input v.format.program (v.phBase j) slot
+  let program := activatedProgram v input i size
   let areas ← ClassView.runtimeNoteAreas v input.size program
   if areas.any (fun a => word.overlaps a.area) then throw unsupported
-  let [n] ← v.notesWith input program | throw unsupported
+  let [n] ← ClassView.RuntimeNoteArea.readAll v.format input areas | throw unsupported
   if n.segment != i || n.area != ⟨p.offset.val,size⟩ || n.descriptor.bytes input != desc ||
       (← runtimeOwner v e (some idx) n) != idx then throw unsupported
-  let out := StoredNeeded.emit input [(word,StoredNeeded.encode v.format word.len size)]
+  return (v,⟨i,size,n⟩)
+
+/-- Realize the selected extent and reopen the actual emitted file through the same page interpreter. -/
+def reactivate (input : ByteArray) (e : ElfFile) (idx : Nat) (desc : ByteArray) :
+    Except String ByteArray := do
+  let unsupported := "cannot activate dormant cache: missing unique owned descriptor"
+  let (v,plan) ← dormant input e idx desc
+  let n := plan.note
+  let out := StoredNeeded.emit input (plan.writes v)
   let target ← ClassView.view out
   let [visible] ← target.runtimeCacheNotes out | throw unsupported
   if visible != n || visible.descriptor.bytes out != desc then throw unsupported
