@@ -1,0 +1,140 @@
+{
+  "source": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+  "libfoo": "46390eb5071d3fa30b6968da447f5b606910629f09e8f34cd97500215803a3df",
+  "libbar": "879d01568e8148473b0ef1207be12cff6289ff430db51d83f800fe9bb2ab0aa3",
+  "lean": "4ff4f6deb95deffe99dd5e3d5cd4e8833e4d472cf24da41bcea1e091230b199c",
+  "cpp": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "qemu": "826517bca08f4debc6ff33f105ec3e3a087053b40bd49a0de2888531839b7460",
+  "version_filename_field": 1320,
+  "independent_libc_string_index": 162,
+  "shared_libc_string_index": 208,
+  "ordinary": [
+    {
+      "exit": 1,
+      "stderr": "patchelf: version-table observers require allocating writer",
+      "created": false,
+      "editor": "lean",
+      "requested": "$ORIGIN/lib"
+    },
+    {
+      "exit": 0,
+      "stderr": "",
+      "created": true,
+      "editor": "cpp",
+      "requested": "$ORIGIN/lib",
+      "runs": [
+        {
+          "exit": 46,
+          "stderr": ""
+        },
+        {
+          "exit": 46,
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "exit": 1,
+      "stderr": "patchelf: version-table observers require allocating writer",
+      "created": false,
+      "editor": "lean",
+      "requested": "$ORIGIN/libs"
+    },
+    {
+      "exit": 0,
+      "stderr": "",
+      "created": true,
+      "editor": "cpp",
+      "requested": "$ORIGIN/libs",
+      "runs": [
+        {
+          "exit": 46,
+          "stderr": ""
+        },
+        {
+          "exit": 46,
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "exit": 1,
+      "stderr": "patchelf: path replacement requires allocation",
+      "created": false,
+      "editor": "lean",
+      "requested": "$ORIGIN/libss"
+    },
+    {
+      "exit": 0,
+      "stderr": "",
+      "created": true,
+      "editor": "cpp",
+      "requested": "$ORIGIN/libss",
+      "runs": [
+        {
+          "exit": 46,
+          "stderr": ""
+        },
+        {
+          "exit": 46,
+          "stderr": ""
+        }
+      ]
+    }
+  ],
+  "shared": {
+    "original": {
+      "staged": {
+        "exit": 46,
+        "stderr": ""
+      }
+    },
+    "lean": {
+      "exit": 1,
+      "stderr": "patchelf: version-table observers require allocating writer",
+      "created": false
+    },
+    "cpp": {
+      "exit": 0,
+      "stderr": "",
+      "created": true,
+      "output_sha256": "7046ea9124b2c8024007be6beb66c1304504fe145eb288dea0bfa93bc67551fe",
+      "runs": [
+        {
+          "exit": 127,
+          "stderr": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!"
+        },
+        {
+          "exit": 127,
+          "stderr": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!"
+        }
+      ]
+    },
+    "overwrite": {
+      "output_sha256": "7046ea9124b2c8024007be6beb66c1304504fe145eb288dea0bfa93bc67551fe",
+      "runs": [
+        {
+          "exit": 127,
+          "stderr": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!"
+        },
+        {
+          "exit": 127,
+          "stderr": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!"
+        }
+      ]
+    },
+    "rebind": {
+      "output_sha256": "99540f79139239c9180ec3d57852a97e9d8f2952e9edd4a8dd634b837a4d9230",
+      "runs": [
+        {
+          "exit": 46,
+          "stderr": ""
+        },
+        {
+          "exit": 46,
+          "stderr": ""
+        }
+      ]
+    }
+  }
+}
