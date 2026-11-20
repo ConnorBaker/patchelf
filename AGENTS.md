@@ -4,9 +4,9 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 02:37 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 02:40 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
 
-Selected production `c8a2014` has the exact `f639798` Lean tree. Section-read and DYNAMIC-map proof sharing preserve public types, runtime definitions and linked command bytes, with source-rebuilt public/GNU consumers. [Independent review](research/production-cli-parity/grow-section-retention/independent/README.md). The matched source reduction is 753 physical lines against146ba2d; no whole-port concision or expanded source family follows.
+Selected production `a96bfe3` has the exact `6a5791c` Lean tree. [Shared geometry](research/production-cli-parity/grow-section-retention/independent/geometry/README.md) removes 166 more lines on the same linked CLI, for 919 fewer physical lines versus 146ba2d. The native alternate-PLT counterexample applies to this binary. The geometry proof covers its published loadability/splice contract.
 
 One active action composes actual useful insertion and standalone removal under the same byte-rooted ABI-value and GNU-version observations. Original-source rehome now derives freshly reopened removal qualification, and stored/fresh GNU version retention is source-useful. Keep their supported profiles, finite loader/provider controls and original-only cache applicability distinct. The [architecture procedure](research/denotational-design-review.md) explains the required consumer equations and countercontrols. The research recommendation is complete; broader implementation, production/loader refinement and parity remain open.
 
