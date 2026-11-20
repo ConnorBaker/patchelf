@@ -9,3 +9,13 @@ Ten matched sources cross two section spellings with five observed program windo
 The production target includes the seven-file recovery, mixed raw-byte printing, the equivalent Option-based validator, and the case 61 diagnosis. Compared with 4a, the complete lean/Patchelf source inventory grows from 103 to 104 modules and adds 89 physical lines, 73 nonblank. The ordered OS-specific observation itself adds 16 source lines. [Measured counts](cost-final.json)
 
 Reproduce the cohort using [name-grid.py](name-grid.py) with the original 512-byte section fixture, local alternative-provider world, candidate executable and empty output directory. [PayloadProbe.lean](PayloadProbe.lean) runs the actual production reader. [payload-grid.py](payload-grid.py) constructs the order, extent and movement controls. [resize-roles.py](resize-roles.py) reads the two version views using [the original reader](../recovery.py) and checks provider execution on fresh files. It also imports [the shared role reader](../../roles.py); add both directories to PYTHONPATH.
+
+## Native replay on 8d249626
+
+The linked executable has SHA-256 `499889bd2d000a01705cbb89fb8c66d6054fa4597dc456502951e57474cc690e`. Its 207-target build recorded 48 fresh and 56 inherited modules with 5,559 original bindings. The ordinary CLI gained 89 physical lines across its full 92 project-source dependencies. [Cone costs](native-cost.json)
+
+All ten paired name/owner interventions matched the earlier interpreted run. Both productive cases in the three-source resize comparison executed alternate APT 9.7.6, and removal restored APT 2.8.4. Repeating either edit gave identical bytes. Removal retained the enlarged section capacity. [Ten native cases](native-ten.json) · [Three resize sources and consumer readings](native-three.json)
+
+All five actual malformed-role diagnostics matched their earlier interpreted results. The unmodified upstream case 61 script exited zero. Both original validator and admission proof leaves also recompiled against this specific product build. [Diagnostics](native-diagnostics.json) · [Axiom audit](native-proof-audit.log)
+
+The independent 128-command comparison subsequently identified ten previously accepted removals rejected by the new OS payload guard. Earlier outputs changed an enrolled OS-specific program's bytes. Clearing the trailing path tag alone preserves its enrolled value and restores the old provider on all ten. Source qualification and command selection for this further removal family are separate work.
