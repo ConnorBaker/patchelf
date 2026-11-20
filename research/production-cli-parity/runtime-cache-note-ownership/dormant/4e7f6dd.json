@@ -1,0 +1,92 @@
+{
+  "cli": "3db76aaaf2685aedb2c8d4686a3086f0604c6e4425f4aedfc73b37c6ad6e6e46",
+  "loader": "de9177a7935109a62b06b68eb678ec949a99065b59033f5a9f2515d3f34cfdd1",
+  "cases": {
+    "case59-canonical": {
+      "input": "911e942ac8b1b8feb472319bc25d6c411004e2977dda95283250d599ff3c042a",
+      "original": "24cb0536588abe3419cfff2feba56ca233de5c9ffb1ffc093a426dd4a19eee5f",
+      "status": 0,
+      "diagnostic": "",
+      "output": "24cb0536588abe3419cfff2feba56ca233de5c9ffb1ffc093a426dd4a19eee5f",
+      "active_memsz": [
+        128
+      ],
+      "source_identity": false,
+      "reissue_identical": true
+    },
+    "provider-canonical": {
+      "input": "9cd884204a5730bff76a70a844c1253e4ce185577d00e6fde9f28e894e6665cb",
+      "original": "dd00b65dcf3805468552300c7e43c9c4841a4365bf2baac8a010c1c255ec3dc0",
+      "before": {
+        "value": 35,
+        "path": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+        "hits": []
+      },
+      "status": 0,
+      "diagnostic": "",
+      "output": "dd00b65dcf3805468552300c7e43c9c4841a4365bf2baac8a010c1c255ec3dc0",
+      "active_memsz": [
+        212
+      ],
+      "source_identity": false,
+      "reissue_identical": true,
+      "after": {
+        "value": 35,
+        "path": "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+        "hits": [
+          "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libalias.so",
+          "/nix/store/fsggllasj8rbb3x3d1vhs0n807ps91nh-patchelf-cache-providers-A/libmark.so"
+        ]
+      }
+    },
+    "provider-stale": {
+      "input": "b01b413c58c0433c2b25ea87a4548cc5bafd9d72325070083933b1ca99e9df8c",
+      "original": "dd00b65dcf3805468552300c7e43c9c4841a4365bf2baac8a010c1c255ec3dc0",
+      "status": 1,
+      "diagnostic": "patchelf: cannot activate dormant cache: missing unique owned descriptor",
+      "destination_preserved": true
+    },
+    "provider-empty-record": {
+      "input": "facd8a49016dd455474f05811024ba9eb46fbad2967aa0c29667bfd0e19b5513",
+      "original": "dd00b65dcf3805468552300c7e43c9c4841a4365bf2baac8a010c1c255ec3dc0",
+      "status": 1,
+      "diagnostic": "patchelf: cache invalidation requires a single separately owned runtime note",
+      "destination_preserved": true
+    },
+    "provider-empty-request": {
+      "input": "e3c52ea18e1a96af76c1cc6d578622dcd8b7ee83876090602c9a8fad2a621000",
+      "original": "dd00b65dcf3805468552300c7e43c9c4841a4365bf2baac8a010c1c255ec3dc0",
+      "status": 1,
+      "diagnostic": "patchelf: --build-resolution-cache: a resolution cache note is already present; rebuild from an unpatched binary",
+      "destination_preserved": true
+    },
+    "provider-section-borrow": {
+      "input": "96b1006a827158b2f20f51efe0068852f2ffa717cd7f8c20591e257c25279c55",
+      "original": "dd00b65dcf3805468552300c7e43c9c4841a4365bf2baac8a010c1c255ec3dc0",
+      "status": 1,
+      "diagnostic": "patchelf: cache invalidation requires a single separately owned runtime note",
+      "destination_preserved": true
+    },
+    "provider-program-borrow": {
+      "input": "7010fb53efbd14b0e14618cc4f79e0f437dde7c8eb7b290bb7f8fee13b5ed1c5",
+      "original": "dd00b65dcf3805468552300c7e43c9c4841a4365bf2baac8a010c1c255ec3dc0",
+      "status": 1,
+      "diagnostic": "patchelf: cache invalidation requires a single separately owned runtime note",
+      "destination_preserved": true
+    },
+    "provider-note-overlap": {
+      "input": "faf2e460e3e45db015411a094a8a5b2720a8e457b1832472ccf6c7d0d725ce22",
+      "original": "dd00b65dcf3805468552300c7e43c9c4841a4365bf2baac8a010c1c255ec3dc0",
+      "status": 1,
+      "diagnostic": "patchelf: cache invalidation requires a single separately owned runtime note",
+      "destination_preserved": true
+    },
+    "provider-note-dormant-alias": {
+      "input": "cc88a5366907fec1999482b9fe32308eabbb39ab48ed8b9564b4f1c43295e330",
+      "original": "dd00b65dcf3805468552300c7e43c9c4841a4365bf2baac8a010c1c255ec3dc0",
+      "status": 1,
+      "diagnostic": "patchelf: cannot activate dormant cache: missing unique owned descriptor",
+      "destination_preserved": true
+    }
+  }
+}

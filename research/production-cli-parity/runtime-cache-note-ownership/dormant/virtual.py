@@ -3,6 +3,7 @@ import argparse, hashlib, json, struct, subprocess, tempfile
 from pathlib import Path
 p=argparse.ArgumentParser()
 for name in ('cli','cached','app','loader','libc-dir','newpath'):p.add_argument('--'+name,required=True,type=Path)
+p.add_argument("--retained",action="store_true",help="require complete retained NOTE publication")
 a=p.parse_args()
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def table(b):
@@ -25,6 +26,16 @@ def make(src,kind):
         struct.pack_into('<II',b,mapped+4,4,0x67123456)
         b[mapped+12:mapped+123]=b'Vendor'.ljust(110,b'q')+b'\0'
         b[mapped+124:mapped+128]=b'ABCD'
+    elif kind=='equal-tail':
+        load,l=next((i,r) for i,r in table(b) if r[0]==1 and r[2]==n[2])
+        mapped=n[2]+n[5]-1; virt=n[3]+n[5]-1
+        assert b[mapped]==0
+        size=16;put(b,load+32,n[5]-1+size);put(b,load+40,n[5]-1+size)
+        struct.pack_into('<III4s',b,mapped,0,4,0x67123456,b'ABCD')
+    elif kind=='same-word':
+        mapped=virt=word+4
+        assert struct.unpack_from('<III',b,mapped)==(0,4,0)
+        size=16
     else:
         mapped=virt=word-12
         ns,ds,ty=struct.unpack_from('<III',b,mapped)
@@ -45,7 +56,7 @@ def run(o,base):
 results={}
 with tempfile.TemporaryDirectory() as name:
     d=Path(name); (d/'app').write_bytes(a.app.read_bytes());(d/'app').chmod(0o755)
-    for kind in ('body','word'):
+    for kind in (('body','word','same-word','equal-tail') if a.retained else ('body','word')):
         b,w,mapped,second=make(a.cached.read_bytes(),kind)
         n=note(b)[1]; sp=next(r for i,r in table(b) if i==second)
         src=d/'source';src.write_bytes(b);target=d/'out';target.write_bytes(b'sentinel')
@@ -54,11 +65,28 @@ with tempfile.TemporaryDirectory() as name:
         row=dict(input=sha(b),nominal=sp[2],mapped=mapped,p_memsz_offset=w,alias_before=before,alias_after_single_word=after,status=r.returncode,diagnostic=r.stderr.decode().strip(),before=run(b,d))
         results[kind]=row
         assert row['before']['status']==0 and not row['before']['hits']
-        if kind=='body':
+        if kind!='word':
             assert before==after and r.returncode==0 and target.read_bytes()==hypothetical,row
             row.update(output=sha(target.read_bytes()),after=run(target.read_bytes(),d)); assert row['after']['hits']
-            changed=d/'changed'; z=subprocess.run([a.cli,'--set-rpath',a.newpath,'--output',changed,target],capture_output=True)
+            if kind=='same-word': continue
+            changed=d/'changed'; changed.write_bytes(b'sentinel'); z=subprocess.run([a.cli,'--set-rpath',a.newpath,'--output',changed,target],capture_output=True)
             row['follow_on_status']=z.returncode
+            if a.retained:
+                assert z.returncode!=0 and changed.read_bytes()==b'sentinel',(row,z.stderr)
+                legacy=subprocess.run([a.cli,'set-rpath','--output',changed,a.newpath,target],capture_output=True)
+                assert legacy.returncode!=0 and changed.read_bytes()==b'sentinel'
+                row['legacy_refusal']={'status':legacy.returncode,'diagnostic':legacy.stderr.decode().strip()}
+                if kind=='equal-tail':
+                    valid=subprocess.run([a.cli,'--replace-needed','libalias.so','libmark.so','--output',changed,target],capture_output=True)
+                    assert valid.returncode==0,valid.stderr
+                    value=changed.read_bytes()
+                    survivor,=[r for _,r in table(value) if r[0]==4]
+                    seen=observe(value,survivor[3],survivor[6]); probe=run(value,d)
+                    assert seen==before and probe['status']==0 and probe['stdout'][0]=='37' and not probe['hits']
+                    row['valid_dirty_edit']={'hash':sha(value),'note':seen,'execution':probe}
+            else:
+                assert z.returncode==0,(row,z.stderr)
+            row['follow_on_diagnostic']=z.stderr.decode().strip()
             if z.returncode==0:
                 c=changed.read_bytes();survivors=[r for _,r in table(c) if r[0]==4]
                 assert len(survivors)==1,survivors
