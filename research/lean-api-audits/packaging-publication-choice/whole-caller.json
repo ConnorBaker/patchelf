@@ -1099,5 +1099,34 @@
       "nonblank": 54
     }
   },
-  "scope": "Compiler --deps transitive project sources; SDK and separately maintained external CLI package excluded in both. AppReference is an optional erased counterexample theorem. Production Flags and Main were recompiled onto the immutable ac018 library; no native product build."
+  "scope": "Compiler --deps transitive project sources; SDK and separately maintained external CLI package excluded in both. AppReference is an optional erased counterexample theorem. Production Flags and Main were recompiled onto the immutable ac018 library; no native product build.",
+  "pureChoiceTotals": {
+    "Patchelf.Main": {
+      "modules": 105,
+      "physical": 29268,
+      "nonblank": 26233
+    },
+    "WatchMain": {
+      "modules": 111,
+      "physical": 29751,
+      "nonblank": 26674
+    },
+    "PackageWatch": {
+      "modules": 110,
+      "physical": 29717,
+      "nonblank": 26641
+    }
+  },
+  "pureFlags": {
+    "source": "984fef54e2f2d29bff27919776c9b5a0aa6261ac750af1711b341c2ca513b6b4",
+    "size": {
+      "physical": 1020,
+      "nonblank": 959
+    },
+    "delta": {
+      "physical": 69,
+      "nonblank": 56
+    }
+  },
+  "pureScope": "Same non-SDK project import graph verified by source import lists and compilation on cf406dc5, with separate terminal proof comparisons outside the runtime cone. totals above without pure prefix refer to callback bf26719b."
 }

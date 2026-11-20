@@ -1,0 +1,62 @@
+[
+  {
+    "mode": "ordinary",
+    "flags": [],
+    "status": 0,
+    "msg": "",
+    "stdout": "",
+    "sha": "b0ef05892cc6090a43d31f14b87a9a4763d787b4dc82b1b0557012ef49677d4a",
+    "unchanged": false
+  },
+  {
+    "mode": "pass",
+    "flags": [],
+    "status": 0,
+    "msg": "",
+    "stdout": "",
+    "sha": "b0ef05892cc6090a43d31f14b87a9a4763d787b4dc82b1b0557012ef49677d4a",
+    "unchanged": false
+  },
+  {
+    "mode": "refuse",
+    "flags": [],
+    "status": 1,
+    "msg": "patchelf: registered observer declined",
+    "stdout": "",
+    "sha": "3fff3207fdef46624048b72d4975380e586cb198ba7931ac74cb08ce7ffb3059",
+    "unchanged": true
+  },
+  {
+    "mode": "pass",
+    "flags": [
+      "--no-clobber-old-sections"
+    ],
+    "status": 0,
+    "msg": "",
+    "stdout": "",
+    "sha": "b0ef05892cc6090a43d31f14b87a9a4763d787b4dc82b1b0557012ef49677d4a",
+    "unchanged": false
+  },
+  {
+    "mode": "refuse",
+    "flags": [
+      "--no-clobber-old-sections"
+    ],
+    "status": 1,
+    "msg": "patchelf: registered observer declined",
+    "stdout": "",
+    "sha": "3fff3207fdef46624048b72d4975380e586cb198ba7931ac74cb08ce7ffb3059",
+    "unchanged": true
+  },
+  {
+    "mode": "refuse",
+    "flags": [
+      "--print-rpath"
+    ],
+    "status": 1,
+    "msg": "patchelf: expected a single native SET request",
+    "stdout": "",
+    "sha": "3fff3207fdef46624048b72d4975380e586cb198ba7931ac74cb08ce7ffb3059",
+    "unchanged": true
+  }
+]

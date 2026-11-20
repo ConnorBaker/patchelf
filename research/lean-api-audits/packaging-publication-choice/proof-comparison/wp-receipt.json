@@ -1,0 +1,71 @@
+{
+  "product": "cf406dc5c7ca3a543c90b3fdc339ae672e3e840a",
+  "sdk": "4.29.1",
+  "proof": "explicit maxHeartbeats 200000 and warningAsError",
+  "modules": {
+    "PackageDecision": {
+      "source": "e07e6d5477d9ea0fed360b7b88156f3ad9108553af2e2f16ffc8214136da3d3b",
+      "physical": 20,
+      "nonblank": 17
+    },
+    "DirectDecision": {
+      "source": "ce0fea967ed28ffdc7e257d0fc89b676d6e0fb0f2bbf30b0ac430766cd59b5d8",
+      "physical": 17,
+      "nonblank": 17
+    },
+    "WPDecision": {
+      "source": "0e7b25354d8e3402a7acbf718ef827596445f653d086ed7bbd2f2edc579c85b1",
+      "physical": 14,
+      "nonblank": 14
+    },
+    "Conflict": {
+      "source": "09d210a587b5758b7dc4d93e36f1eb1299b638683285f712912e53aae1575054",
+      "physical": 23,
+      "nonblank": 21
+    },
+    "Trial": {
+      "source": "17f938d341614595363ec23bd8c1bad2bd86b14dccfe5a278a1eeb7b86f58a12",
+      "physical": 16,
+      "nonblank": 16
+    },
+    "AppReference": {
+      "source": "1da199f51fc9ee1b71da78068c123930626d6b8e06e6ee84932fa4fa3515d645",
+      "physical": 24,
+      "nonblank": 23
+    }
+  },
+  "inventory": {
+    "DirectDecision": 2162,
+    "WPDecision": 2162
+  },
+  "common": 2161,
+  "inventorySHA": "b92255f5ab1a06387c2968ccb87033d378c2263ea0c79fbe5199fd671e7f8854",
+  "warm_compiles_seconds_maxRSSKiB": {
+    "DirectDecision": [
+      "2.03",
+      "1034092"
+    ],
+    "PackageDecision": [
+      "2.01",
+      "1033000"
+    ],
+    "WPDecision": [
+      "1.39",
+      "1027452"
+    ],
+    "Conflict": [
+      "2.87",
+      "1037300"
+    ]
+  },
+  "control": {
+    "source": "7cfa26be0f3e38559ff406590b8d80f094708d7315f017364c0f44c34bcfe1f8",
+    "candidate": "b0ef05892cc6090a43d31f14b87a9a4763d787b4dc82b1b0557012ef49677d4a",
+    "result": [
+      "true publish; proposalEqCandidate=true finalEqCandidate=true permissions=1",
+      "false watch: final Nix reference membership differs permissions=0"
+    ],
+    "controlPhase": "re-evaluation of separately emitted candidate with original source and same request, pure attempt; no IO write performed by this probe"
+  },
+  "scope": "permissions counts authorizations in one terminal decision. Actual multi-attempt IO, write system calls and failures are separate."
+}

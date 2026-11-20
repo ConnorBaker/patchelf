@@ -19,10 +19,9 @@ def main (args : List String) : IO Unit := do
   let opts : Options := { outputPath := some output }
   let policy := PackageWatch.policy key.toUTF8 expected regions
   match mode with
-  | "ordinary" | "history" => do
-    let switches := if mode == "history" then ["--no-clobber-old-sections"] else []
-    let status ← runFlagsWith (some policy) (switches ++ ["--set-rpath",text,"--output",output,input])
-    if status != 0 then IO.Process.exit status.toUInt8
+  | "ordinary" => do
+    let status ← runObservedFlags (some policy) ["--set-rpath",text,"--output",output,input]
+    if status != 0 then throw (IO.userError "observed command refused")
   | "default" => flagFile a opts input
   | "withheld" => do
     let src ← IO.FS.readBinFile input

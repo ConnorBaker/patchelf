@@ -25,9 +25,13 @@ env = dict(os.environ, LEAN_PATH=os.pathsep.join(str(d) for d in
 for name, rev, path in inputs:
     (out/f'{name}.lean').write_bytes(subprocess.check_output(
         ['git', '-C', repo, 'show', f'{rev}:{path}/{name}.lean']))
-for name in ['PackageWatch','AppReference','WatchMain']:
+main = ['PackageWatch','AppReference','PublicChoice','WatchMain']
+comparison = ['PackageDecision','DirectDecision','WPDecision','Conflict','Trial','Inventory']
+for name in comparison:
+    (out/f'{name}.lean').write_bytes((docs/'proof-comparison'/f'{name}.lean').read_bytes())
+for name in main:
     (out/f'{name}.lean').write_bytes((docs/f'{name}.lean').read_bytes())
-for name in [x[0] for x in inputs] + ['PackageWatch','AppReference','WatchMain']:
+for name in [x[0] for x in inputs] + main + comparison:
     subprocess.run([lean, '-DwarningAsError=true', '-o', f'{name}.olean', f'{name}.lean'],
                    cwd=out, env=env, check=True)
 import shlex
