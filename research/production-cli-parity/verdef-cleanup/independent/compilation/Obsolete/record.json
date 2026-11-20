@@ -1,0 +1,44 @@
+{
+  "utc": "2026-11-20T01:00:40.379259+00:00",
+  "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/Obsolete.lean",
+  "source_sha256": "7029126225170cfeebefebf68831dd95f99eed5c613ebff8f0a1f401939e5d8d",
+  "snapshot": "/tmp/patchelf-verdef-independent-0kjll95f/Obsolete-z2m3lmhp/Obsolete.lean",
+  "command": [
+    "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+    "-DmaxHeartbeats=200000",
+    "-R",
+    "/tmp/patchelf-verdef-independent-0kjll95f/Obsolete-z2m3lmhp",
+    "-o",
+    "/tmp/patchelf-verdef-independent-0kjll95f/Obsolete-z2m3lmhp/Obsolete.olean",
+    "/tmp/patchelf-verdef-independent-0kjll95f/Obsolete-z2m3lmhp/Obsolete.lean"
+  ],
+  "cwd": "/tmp/patchelf-verdef-independent-0kjll95f",
+  "imports": {
+    "PathStrings": "4f663a6a121e16fcba08fc4123dd3ddbb5f7f5d1b0b2b517a51190d4fcca0324",
+    "Occurrences": "cf0aba2d1bae8ea6db3a92b540c333da118a6eb245054261e5129c6373dde552",
+    "StringReads": "2012e9291e35bae31f1ec055726766e71efb7abd15c77208fff1a28c9d06e575",
+    "VerdefSlot": "74a155707f1c157d4f3e343c5b0ce322060b4d5693e2d33a6de75abe5849bf46",
+    "Dispatch": "93be59a01932e4e949d2aa8f1aaf895f475b41a11a4878c74dcfd737ebd7a190",
+    "RangeReads": "81b64cba1a3d908a4a698264e0f415239ed50267cb63b8620ad35bbefb2b3813",
+    "VerdefNames": "28ea13bab7eaf1b55c73f401b23ea150d4d293a1d40f705a3847937701dbebc7",
+    "RewriteRange": "055949e4d22e3e1511c07a77182a9c36c9d6d8d8e5942509ea1259ec50d0aff3"
+  },
+  "status": "pass",
+  "compile_exit": 0,
+  "compile_warning_free": true,
+  "audit_command": [
+    "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+    "-DmaxHeartbeats=200000",
+    "-R",
+    "/tmp/patchelf-verdef-independent-0kjll95f/Obsolete-z2m3lmhp",
+    "/tmp/patchelf-verdef-independent-0kjll95f/Obsolete-z2m3lmhp/RootAllOwnedAudit.lean"
+  ],
+  "audit_exit": 0,
+  "owned_declarations": 14,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "artifact_sha256": "4156ec2ceaad4670465a9bbf66804623d4b92e94eb1ac03f9e4d74a9c770a7b7"
+}

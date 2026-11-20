@@ -1,0 +1,43 @@
+{
+  "utc": "2026-11-20T01:00:35.964622+00:00",
+  "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/Dispatch.lean",
+  "source_sha256": "2b4047b7b7a9fd40b226947f683e811aadbc0e8985dc9341aff1bf623218997e",
+  "snapshot": "/tmp/patchelf-verdef-independent-0kjll95f/Dispatch-z44gw9x7/Dispatch.lean",
+  "command": [
+    "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+    "-DmaxHeartbeats=200000",
+    "-R",
+    "/tmp/patchelf-verdef-independent-0kjll95f/Dispatch-z44gw9x7",
+    "-o",
+    "/tmp/patchelf-verdef-independent-0kjll95f/Dispatch-z44gw9x7/Dispatch.olean",
+    "/tmp/patchelf-verdef-independent-0kjll95f/Dispatch-z44gw9x7/Dispatch.lean"
+  ],
+  "cwd": "/tmp/patchelf-verdef-independent-0kjll95f",
+  "imports": {
+    "PathStrings": "4f663a6a121e16fcba08fc4123dd3ddbb5f7f5d1b0b2b517a51190d4fcca0324",
+    "Occurrences": "cf0aba2d1bae8ea6db3a92b540c333da118a6eb245054261e5129c6373dde552",
+    "StringReads": "2012e9291e35bae31f1ec055726766e71efb7abd15c77208fff1a28c9d06e575",
+    "VerdefSlot": "74a155707f1c157d4f3e343c5b0ce322060b4d5693e2d33a6de75abe5849bf46",
+    "RangeReads": "81b64cba1a3d908a4a698264e0f415239ed50267cb63b8620ad35bbefb2b3813",
+    "VerdefNames": "28ea13bab7eaf1b55c73f401b23ea150d4d293a1d40f705a3847937701dbebc7",
+    "RewriteRange": "055949e4d22e3e1511c07a77182a9c36c9d6d8d8e5942509ea1259ec50d0aff3"
+  },
+  "status": "pass",
+  "compile_exit": 0,
+  "compile_warning_free": true,
+  "audit_command": [
+    "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+    "-DmaxHeartbeats=200000",
+    "-R",
+    "/tmp/patchelf-verdef-independent-0kjll95f/Dispatch-z44gw9x7",
+    "/tmp/patchelf-verdef-independent-0kjll95f/Dispatch-z44gw9x7/RootAllOwnedAudit.lean"
+  ],
+  "audit_exit": 0,
+  "owned_declarations": 9,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "artifact_sha256": "93be59a01932e4e949d2aa8f1aaf895f475b41a11a4878c74dcfd737ebd7a190"
+}

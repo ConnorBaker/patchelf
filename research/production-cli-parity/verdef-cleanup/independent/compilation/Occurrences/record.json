@@ -1,0 +1,37 @@
+{
+  "utc": "2026-11-20T00:59:28.069117+00:00",
+  "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/Occurrences.lean",
+  "source_sha256": "04db8510368e1568540e3b3ab98bccd944080c9933a8fb4217823b486825504e",
+  "snapshot": "/tmp/patchelf-verdef-independent-0kjll95f/Occurrences-2jqo2wpx/Occurrences.lean",
+  "command": [
+    "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+    "-DmaxHeartbeats=200000",
+    "-R",
+    "/tmp/patchelf-verdef-independent-0kjll95f/Occurrences-2jqo2wpx",
+    "-o",
+    "/tmp/patchelf-verdef-independent-0kjll95f/Occurrences-2jqo2wpx/Occurrences.olean",
+    "/tmp/patchelf-verdef-independent-0kjll95f/Occurrences-2jqo2wpx/Occurrences.lean"
+  ],
+  "cwd": "/tmp/patchelf-verdef-independent-0kjll95f",
+  "imports": {
+    "StringReads": "2012e9291e35bae31f1ec055726766e71efb7abd15c77208fff1a28c9d06e575"
+  },
+  "status": "pass",
+  "compile_exit": 0,
+  "compile_warning_free": true,
+  "audit_command": [
+    "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+    "-DmaxHeartbeats=200000",
+    "-R",
+    "/tmp/patchelf-verdef-independent-0kjll95f/Occurrences-2jqo2wpx",
+    "/tmp/patchelf-verdef-independent-0kjll95f/Occurrences-2jqo2wpx/RootAllOwnedAudit.lean"
+  ],
+  "audit_exit": 0,
+  "owned_declarations": 11,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "artifact_sha256": "cf0aba2d1bae8ea6db3a92b540c333da118a6eb245054261e5129c6373dde552"
+}

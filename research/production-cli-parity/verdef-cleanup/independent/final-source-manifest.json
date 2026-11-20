@@ -1,0 +1,232 @@
+{
+  "product": "f185e09c6c9fe9b38c11fc754bbcffb51d90cd84",
+  "combined_product": "f6bdbdead72f0ea1762bab0fcfbb222306a254ed",
+  "sdk": "4.29.1",
+  "modules": [
+    {
+      "module": "StringReads",
+      "scope": "core",
+      "physical": 95,
+      "nonblank": 88,
+      "sha256": "9bb1c2be33f8b4d34c28efdfeecd94522dcdf752ce8e240f7ea76739cd08ac73",
+      "imports": [
+        "Patchelf.Elf.ClassPathSlot"
+      ]
+    },
+    {
+      "module": "Occurrences",
+      "scope": "core",
+      "physical": 49,
+      "nonblank": 45,
+      "sha256": "04db8510368e1568540e3b3ab98bccd944080c9933a8fb4217823b486825504e",
+      "imports": [
+        "StringReads"
+      ]
+    },
+    {
+      "module": "PathStrings",
+      "scope": "core",
+      "physical": 88,
+      "nonblank": 83,
+      "sha256": "48a81961f6f76d78afa429c4ed1b4fdf2c55e529ce66c298e74a4db71c719dfe",
+      "imports": [
+        "Occurrences"
+      ]
+    },
+    {
+      "module": "RewriteRange",
+      "scope": "core",
+      "physical": 135,
+      "nonblank": 116,
+      "sha256": "2060800f0627ab4bc3e00bef9088afa6d422a1be5b6180bd93f1cd9e93a89e32",
+      "imports": [
+        "Patchelf.Elf.Ops.ReplacePath"
+      ]
+    },
+    {
+      "module": "VerdefNames",
+      "scope": "core",
+      "physical": 149,
+      "nonblank": 134,
+      "sha256": "70a2d21b225d526771cc141ec0391c4a5c42dc3fe52306017343efd757d8269f",
+      "imports": [
+        "Patchelf.Elf.VersionDefinitions",
+        "Init.Data.Range.Lemmas"
+      ]
+    },
+    {
+      "module": "VerdefSlot",
+      "scope": "core",
+      "physical": 267,
+      "nonblank": 253,
+      "sha256": "cf01c7c4a067c8ee495358ee0e57d8ee6b3ee73e6c7202d1ddaf77494c354c85",
+      "imports": [
+        "Patchelf.Elf.ClassPathSlot"
+      ]
+    },
+    {
+      "module": "RangeReads",
+      "scope": "core",
+      "physical": 73,
+      "nonblank": 70,
+      "sha256": "add8966a17d9edf58aa6f0ff83349b3dc7823c93fb5f3145999540bf804894f8",
+      "imports": [
+        "PathStrings",
+        "RewriteRange",
+        "VerdefNames",
+        "VerdefSlot"
+      ]
+    },
+    {
+      "module": "Dispatch",
+      "scope": "core",
+      "physical": 43,
+      "nonblank": 39,
+      "sha256": "2b4047b7b7a9fd40b226947f683e811aadbc0e8985dc9341aff1bf623218997e",
+      "imports": [
+        "RangeReads"
+      ]
+    },
+    {
+      "module": "Obsolete",
+      "scope": "core",
+      "physical": 52,
+      "nonblank": 50,
+      "sha256": "7029126225170cfeebefebf68831dd95f99eed5c613ebff8f0a1f401939e5d8d",
+      "imports": [
+        "RangeReads"
+      ]
+    },
+    {
+      "module": "VerdefSelect",
+      "scope": "core",
+      "physical": 270,
+      "nonblank": 251,
+      "sha256": "3f53460433e32b53e3c9715bb5ecaf57a476ab1bdcfb1ff4ef797f9e132976da",
+      "imports": [
+        "Patchelf.Elf.VersionDefinitions"
+      ]
+    },
+    {
+      "module": "SelectionResources",
+      "scope": "core",
+      "physical": 54,
+      "nonblank": 51,
+      "sha256": "62cdc3b1b65b9ff4ac857e64f7399c524445c0c192f0641fe0fd09d9761c3c0e",
+      "imports": [
+        "VerdefSelect",
+        "RangeReads"
+      ]
+    },
+    {
+      "module": "UsefulCleanup",
+      "scope": "core",
+      "physical": 50,
+      "nonblank": 48,
+      "sha256": "f79f327f50f4f6c128c78ef1e74f3ee5964e999bd8b404e3c9ebc08b44c451a0",
+      "imports": [
+        "SelectionResources",
+        "Dispatch",
+        "Obsolete"
+      ]
+    },
+    {
+      "module": "QualifyVerdefSlot",
+      "scope": "qualification-and-witness",
+      "physical": 138,
+      "nonblank": 128,
+      "sha256": "3d81147fa6e2b50aa54ebfa8c6ec6de0bda21472ba2609a35e8ef6ea79a5788b",
+      "imports": [
+        "VerdefSlot"
+      ]
+    },
+    {
+      "module": "QualifyReadResources",
+      "scope": "qualification-and-witness",
+      "physical": 62,
+      "nonblank": 54,
+      "sha256": "36737aeaff40f4532002ab972fc187e8c4f0b501d6a1abcccdd31bfef477cd32",
+      "imports": [
+        "QualifyVerdefSlot",
+        "RangeReads"
+      ]
+    },
+    {
+      "module": "QualifySelection",
+      "scope": "qualification-and-witness",
+      "physical": 113,
+      "nonblank": 109,
+      "sha256": "48e8711f118eaf95e6bec4ccee9b8f2408cb6d6cf0893cfc40d9e582d977a78d",
+      "imports": [
+        "QualifyReadResources",
+        "SelectionResources"
+      ]
+    },
+    {
+      "module": "QualifiedCleanup",
+      "scope": "qualification-and-witness",
+      "physical": 22,
+      "nonblank": 20,
+      "sha256": "262bf4729534c9cfc867e366394d6968dc25a6316df62e8f430e0b780a1ec518",
+      "imports": [
+        "QualifySelection",
+        "UsefulCleanup"
+      ]
+    },
+    {
+      "module": "QualifyControls",
+      "scope": "qualification-and-witness",
+      "physical": 20,
+      "nonblank": 19,
+      "sha256": "7f001dd80ef4626a26ce7c2b9bf86e42216e6d4abbf5b7c0df0121d2b0bb8b39",
+      "imports": [
+        "QualifiedCleanup"
+      ]
+    },
+    {
+      "module": "Audit",
+      "scope": "audit-driver",
+      "physical": 12,
+      "nonblank": 11,
+      "sha256": "1d7ac4fb68c7ab0cea08ea93d930383e602bf8033a62a727ba5c96f3ba440f79",
+      "imports": [
+        "Lean",
+        "QualifyControls"
+      ]
+    }
+  ],
+  "counts": {
+    "core": {
+      "physical": 1325,
+      "nonblank": 1228
+    },
+    "qualification-and-witness": {
+      "physical": 355,
+      "nonblank": 330
+    },
+    "audit-driver": {
+      "physical": 12,
+      "nonblank": 11
+    }
+  },
+  "audited_modules": [
+    "StringReads",
+    "Occurrences",
+    "PathStrings",
+    "RewriteRange",
+    "VerdefNames",
+    "VerdefSlot",
+    "RangeReads",
+    "Dispatch",
+    "Obsolete",
+    "VerdefSelect",
+    "SelectionResources",
+    "UsefulCleanup",
+    "QualifyVerdefSlot",
+    "QualifyReadResources",
+    "QualifySelection",
+    "QualifiedCleanup",
+    "QualifyControls"
+  ],
+  "witness": "QualifyControls"
+}

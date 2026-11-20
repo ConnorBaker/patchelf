@@ -1,0 +1,264 @@
+{
+  "root": "QualifyControls",
+  "modules": 42,
+  "physical": 8158,
+  "nonblank": 7249,
+  "external_sdk_imports": [
+    "Init.Data.Range.Lemmas",
+    "Std.Data.ByteSlice"
+  ],
+  "sources": {
+    "Dispatch": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/Dispatch.lean",
+      "sha256": "2b4047b7b7a9fd40b226947f683e811aadbc0e8985dc9341aff1bf623218997e",
+      "physical": 43,
+      "nonblank": 39
+    },
+    "Obsolete": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/Obsolete.lean",
+      "sha256": "7029126225170cfeebefebf68831dd95f99eed5c613ebff8f0a1f401939e5d8d",
+      "physical": 52,
+      "nonblank": 50
+    },
+    "Occurrences": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/Occurrences.lean",
+      "sha256": "04db8510368e1568540e3b3ab98bccd944080c9933a8fb4217823b486825504e",
+      "physical": 49,
+      "nonblank": 45
+    },
+    "Patchelf.Elf.AuxSections": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/AuxSections.lean",
+      "sha256": "ef227f335d482b7b94aa1d3992e33c06dcdb1c670643d45f51a6eca880e78e0f",
+      "physical": 41,
+      "nonblank": 31
+    },
+    "Patchelf.Elf.Basic": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/Basic.lean",
+      "sha256": "da883d9a2f651c09e7f65af2725c2a3fe854d3a5789decebb632e1d3c9f937f0",
+      "physical": 1029,
+      "nonblank": 934
+    },
+    "Patchelf.Elf.ByteLevel": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/ByteLevel.lean",
+      "sha256": "6a5a71b1985193aacaca3751338c33714ae1493ca500765c7fb2b99b2a9035ea",
+      "physical": 971,
+      "nonblank": 880
+    },
+    "Patchelf.Elf.ClassPathSlot": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/ClassPathSlot.lean",
+      "sha256": "d164c6a5ce55c59bfbbdb5338396f225b4e0e85cd3966873913cb1301a4d4852",
+      "physical": 93,
+      "nonblank": 88
+    },
+    "Patchelf.Elf.ClassPlacement": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/ClassPlacement.lean",
+      "sha256": "22c4b2dde32ebc17f506f9dca72eec718137ae2fb5d93a7b08cb17e2d9611c6f",
+      "physical": 331,
+      "nonblank": 314
+    },
+    "Patchelf.Elf.ClassView": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/ClassView.lean",
+      "sha256": "84b07ec613db3997d6827494d2348577e252f22fdcac5a1afb58b303af218a49",
+      "physical": 248,
+      "nonblank": 214
+    },
+    "Patchelf.Elf.Decode": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/Decode.lean",
+      "sha256": "a0180f681e8281913c2f798cd4d75382b6e237a492c7f011c46e38d2dbc63d1a",
+      "physical": 241,
+      "nonblank": 211
+    },
+    "Patchelf.Elf.DynamicSection": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/DynamicSection.lean",
+      "sha256": "a2ef9ae13151c9f2cf345ac0540a7ba03b69d2adbf8cc04929dc7f9ab6b8a742",
+      "physical": 218,
+      "nonblank": 182
+    },
+    "Patchelf.Elf.ElfFile": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/ElfFile.lean",
+      "sha256": "a6eb14a767b21fca59dbc78bdcfcc87db37b6f008b3ddea8637a6c9e1c6a44a0",
+      "physical": 876,
+      "nonblank": 751
+    },
+    "Patchelf.Elf.InterpSection": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/InterpSection.lean",
+      "sha256": "a40ceb201949f4889ce7d2c4b8f1351a24ffe99a5ead63e583a3fad0a1afe8b7",
+      "physical": 38,
+      "nonblank": 28
+    },
+    "Patchelf.Elf.Layout": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/Layout.lean",
+      "sha256": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+      "physical": 290,
+      "nonblank": 240
+    },
+    "Patchelf.Elf.ObservableCombinators": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/ObservableCombinators.lean",
+      "sha256": "8fcf606d999abdedf7c7a36698810beeccc1d5d36e8f075f9aa56d5da0d5057d",
+      "physical": 168,
+      "nonblank": 145
+    },
+    "Patchelf.Elf.Ops.ReplacePath": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/Ops/ReplacePath.lean",
+      "sha256": "1e55bd7ca6c244a92d58c7044a1f903b2193b15ed8920d88e09c6987cbc6435c",
+      "physical": 191,
+      "nonblank": 178
+    },
+    "Patchelf.Elf.Ops.Rpath": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/Ops/Rpath.lean",
+      "sha256": "ace0eaee46b744a5f4ac70db6e75e76c7cc8f67ad71dd076ed133eaea0f79917",
+      "physical": 89,
+      "nonblank": 76
+    },
+    "Patchelf.Elf.ParseHeader": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/ParseHeader.lean",
+      "sha256": "8388788385ae04ab641aaae0e03f9457914846362a20c1b07dfd03e318825ad2",
+      "physical": 115,
+      "nonblank": 105
+    },
+    "Patchelf.Elf.Parser": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/Parser.lean",
+      "sha256": "e4735ebf371658fc826dcd38e8f627b7976e1ea8518e15be5a8b237c51161ff4",
+      "physical": 236,
+      "nonblank": 209
+    },
+    "Patchelf.Elf.ProgramReadRole": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/ProgramReadRole.lean",
+      "sha256": "dd2b39b1cff8e8f9a49b62112553aaa58c4ef3feaa857d29b82bfadbecb2b1a4",
+      "physical": 100,
+      "nonblank": 88
+    },
+    "Patchelf.Elf.Reader": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/Reader.lean",
+      "sha256": "962c1b4df3fb35c807f5bf2e962648042c990f5129a86d209c78ab109e7391ec",
+      "physical": 55,
+      "nonblank": 44
+    },
+    "Patchelf.Elf.Schemas": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/Schemas.lean",
+      "sha256": "555f31ef5b8919acd0f9a8755d2b0e16cd900af9132c3bc15200236f9ad1f180",
+      "physical": 617,
+      "nonblank": 537
+    },
+    "Patchelf.Elf.Serialize": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/Serialize.lean",
+      "sha256": "fcce08ca8d6e9c5a5d040876b530e717ec5b19e304b20fbec467149986b015ff",
+      "physical": 56,
+      "nonblank": 47
+    },
+    "Patchelf.Elf.StringSection": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/StringSection.lean",
+      "sha256": "4f20377671c82d9ef14bc4aad4b76c79e9ad2fb97cc7af1051592fd6648fba5c",
+      "physical": 151,
+      "nonblank": 123
+    },
+    "Patchelf.Elf.SymbolSection": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/SymbolSection.lean",
+      "sha256": "3ce817f9e0e2686bd6240a0744cf2a27d1a60b4c214d5509a3a07c6f7f4db289",
+      "physical": 66,
+      "nonblank": 53
+    },
+    "Patchelf.Elf.ValidElfFile": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/ValidElfFile.lean",
+      "sha256": "320fada1650151fe610d26c9bc785a3bb593df1dcb3472c37a0e971f5435ab5a",
+      "physical": 124,
+      "nonblank": 99
+    },
+    "Patchelf.Elf.VersionDefinitions": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/VersionDefinitions.lean",
+      "sha256": "60eb8254f4c0354c1bad579904d0859d8530c9b0472f57988355fb93c268d325",
+      "physical": 89,
+      "nonblank": 78
+    },
+    "Patchelf.Elf.Writer": {
+      "source": "/tmp/patchelf-integrated-gnu-raw-yYHkxN7D/source/lean/Patchelf/Elf/Writer.lean",
+      "sha256": "3d827980dc85d8f71b2b2769456984d8569f461817266a7e6e86bf596afe700b",
+      "physical": 45,
+      "nonblank": 36
+    },
+    "PathStrings": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/PathStrings.lean",
+      "sha256": "48a81961f6f76d78afa429c4ed1b4fdf2c55e529ce66c298e74a4db71c719dfe",
+      "physical": 88,
+      "nonblank": 83
+    },
+    "QualifiedCleanup": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/QualifiedCleanup.lean",
+      "sha256": "262bf4729534c9cfc867e366394d6968dc25a6316df62e8f430e0b780a1ec518",
+      "physical": 22,
+      "nonblank": 20
+    },
+    "QualifyControls": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/QualifyControls.lean",
+      "sha256": "7f001dd80ef4626a26ce7c2b9bf86e42216e6d4abbf5b7c0df0121d2b0bb8b39",
+      "physical": 20,
+      "nonblank": 19
+    },
+    "QualifyReadResources": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/QualifyReadResources.lean",
+      "sha256": "36737aeaff40f4532002ab972fc187e8c4f0b501d6a1abcccdd31bfef477cd32",
+      "physical": 62,
+      "nonblank": 54
+    },
+    "QualifySelection": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/QualifySelection.lean",
+      "sha256": "48e8711f118eaf95e6bec4ccee9b8f2408cb6d6cf0893cfc40d9e582d977a78d",
+      "physical": 113,
+      "nonblank": 109
+    },
+    "QualifyVerdefSlot": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/QualifyVerdefSlot.lean",
+      "sha256": "3d81147fa6e2b50aa54ebfa8c6ec6de0bda21472ba2609a35e8ef6ea79a5788b",
+      "physical": 138,
+      "nonblank": 128
+    },
+    "RangeReads": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/RangeReads.lean",
+      "sha256": "add8966a17d9edf58aa6f0ff83349b3dc7823c93fb5f3145999540bf804894f8",
+      "physical": 73,
+      "nonblank": 70
+    },
+    "RewriteRange": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/RewriteRange.lean",
+      "sha256": "2060800f0627ab4bc3e00bef9088afa6d422a1be5b6180bd93f1cd9e93a89e32",
+      "physical": 135,
+      "nonblank": 116
+    },
+    "SelectionResources": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/SelectionResources.lean",
+      "sha256": "62cdc3b1b65b9ff4ac857e64f7399c524445c0c192f0641fe0fd09d9761c3c0e",
+      "physical": 54,
+      "nonblank": 51
+    },
+    "StringReads": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/StringReads.lean",
+      "sha256": "9bb1c2be33f8b4d34c28efdfeecd94522dcdf752ce8e240f7ea76739cd08ac73",
+      "physical": 95,
+      "nonblank": 88
+    },
+    "UsefulCleanup": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/UsefulCleanup.lean",
+      "sha256": "f79f327f50f4f6c128c78ef1e74f3ee5964e999bd8b404e3c9ebc08b44c451a0",
+      "physical": 50,
+      "nonblank": 48
+    },
+    "VerdefNames": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/VerdefNames.lean",
+      "sha256": "70a2d21b225d526771cc141ec0391c4a5c42dc3fe52306017343efd757d8269f",
+      "physical": 149,
+      "nonblank": 134
+    },
+    "VerdefSelect": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/VerdefSelect.lean",
+      "sha256": "3f53460433e32b53e3c9715bb5ecaf57a476ab1bdcfb1ff4ef797f9e132976da",
+      "physical": 270,
+      "nonblank": 251
+    },
+    "VerdefSlot": {
+      "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/VerdefSlot.lean",
+      "sha256": "cf01c7c4a067c8ee495358ee0e57d8ee6b3ee73e6c7202d1ddaf77494c354c85",
+      "physical": 267,
+      "nonblank": 253
+    }
+  }
+}

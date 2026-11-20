@@ -1,0 +1,35 @@
+{
+  "utc": "2026-11-20T00:58:57.191879+00:00",
+  "source": "/tmp/patchelf-verdef-independent-0kjll95f/sources/StringReads.lean",
+  "source_sha256": "9bb1c2be33f8b4d34c28efdfeecd94522dcdf752ce8e240f7ea76739cd08ac73",
+  "snapshot": "/tmp/patchelf-verdef-independent-0kjll95f/StringReads-8k0u4isa/StringReads.lean",
+  "command": [
+    "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+    "-DmaxHeartbeats=200000",
+    "-R",
+    "/tmp/patchelf-verdef-independent-0kjll95f/StringReads-8k0u4isa",
+    "-o",
+    "/tmp/patchelf-verdef-independent-0kjll95f/StringReads-8k0u4isa/StringReads.olean",
+    "/tmp/patchelf-verdef-independent-0kjll95f/StringReads-8k0u4isa/StringReads.lean"
+  ],
+  "cwd": "/tmp/patchelf-verdef-independent-0kjll95f",
+  "imports": {},
+  "status": "pass",
+  "compile_exit": 0,
+  "compile_warning_free": true,
+  "audit_command": [
+    "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+    "-DmaxHeartbeats=200000",
+    "-R",
+    "/tmp/patchelf-verdef-independent-0kjll95f/StringReads-8k0u4isa",
+    "/tmp/patchelf-verdef-independent-0kjll95f/StringReads-8k0u4isa/RootAllOwnedAudit.lean"
+  ],
+  "audit_exit": 0,
+  "owned_declarations": 34,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "artifact_sha256": "2012e9291e35bae31f1ec055726766e71efb7abd15c77208fff1a28c9d06e575"
+}
