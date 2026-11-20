@@ -231,6 +231,30 @@ def retainsDynamicSizeBytes (src out : ByteArray) (before edited : ElfFile) : Bo
 
 end
 
+open Patchelf.Elf in
+/-- Keep an application interval at its original position when the existing
+separate-pool placement can retain it. The ordinary layout remains available
+when neither placement retains the complete interval. -/
+def encodePathEditWith (opts : Options) (input : ByteArray) (before edited : ElfFile) : ByteArray := Id.run do
+  let ordinary := encodeEditWith opts.pageSize before edited
+  let parts := FileTrailer.split input before
+  let holes := parts.holes.filter (FileTrailer.hasData input)
+  if holes.isEmpty then return ordinary
+  let keeps := fun (out : ByteArray) =>
+    (FileTrailer.restore input before parts out).toOption.any fun retained => holes.all fun r =>
+      r.stop ≤ retained.size && input.extract r.start r.stop == retained.extract r.start r.stop
+  if keeps ordinary then return ordinary
+  let alternative := encodeWithTable opts.pageSize edited
+    (some (edited.sections.mapIdx fun i _ => some i == before.dynstrIdx))
+    (fun target => syncDtAddrTagsInFile target (placedAddress before target))
+  if keeps alternative then return alternative
+  let prepared := syncDtStrszInFile edited
+  let grown := growEOFWith opts.pageSize prepared
+    (some (edited.sections.mapIdx fun i _ => some i == before.dynstrIdx)) true
+  let freshTable := encodeBody (RelocateSymbols.apply prepared
+    (syncDtAddrTagsInFile grown (placedAddress before grown)))
+  return if keeps freshTable then freshTable else ordinary
+
 /-- Wrap a typed-op that requires `e.dynamic.isSome`.  Routes
     bytes → typed → op → bytes → `encodeWith opts.pageSize`.
 
@@ -238,7 +262,8 @@ end
     engine; `none` lets it auto-detect from the binary. -/
 def runDynChoice (opts : Options) (opName : String) (e : Patchelf.Elf.ElfFile)
     (f : (v : Patchelf.Elf.ValidElfFile) → v.dynamic.isSome → ByteArray ⊕ Patchelf.Elf.ValidElfFile)
-    (source : Option ByteArray := none) :
+    (source : Option ByteArray := none)
+    (encode? : Option (Patchelf.Elf.ElfFile → Patchelf.Elf.ElfFile → ByteArray) := none) :
     Except CliError RunResult :=
   match Patchelf.Elf.Adapter.ofElfFile e with
   | .error err =>
@@ -252,7 +277,7 @@ def runDynChoice (opts : Options) (opName : String) (e : Patchelf.Elf.ElfFile)
           | .inl bytes => .ok (.bytes bytes)
           | .inr v' =>
             let e' := Patchelf.Elf.Adapter.toElfFile e v'
-            let bytes := Patchelf.Elf.encodeEditWith opts.pageSize e e' source
+            let bytes := encode?.elim (Patchelf.Elf.encodeEditWith opts.pageSize e e' source) (fun encode => encode e e')
             if source.any (fun input => !retainsDynamicSizeBytes input bytes e e') then
               .error (Run.badPrecondition opName "dynamic table growth conflicts with a retained header byte")
             else .ok (.bytes bytes)
@@ -669,7 +694,7 @@ def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (pat
       (e.dynstr.bind (·.lookup row.value.toNat)) == some path
   if already then return .bytes input
   let result ← withVersionPath input e fun definitions =>
-    runDynChoice (source := some input) opts "setRpath" e fun tv _ =>
+    runDynChoice (source := some input) (encode? := some (encodePathEditWith opts input)) opts "setRpath" e fun tv _ =>
       let slot := paths[0]?.bind fun row =>
         if paths.size == 1 then Patchelf.Elf.exclusiveSlotAt? input e tv row definitions (some path) else none
       realizePathSlot input tv opts.forceRpath path slot

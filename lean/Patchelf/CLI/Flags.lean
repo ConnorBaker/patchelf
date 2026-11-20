@@ -656,19 +656,24 @@ def ordinaryPathInput (a : FlagArgs) (input : ByteArray) : IO ParsedElf := do
     throw <| IO.userError "wrong ELF type"
   return pe
 
+def restorePathOutput (a : FlagArgs) (opts : Options) (input : ByteArray)
+    (e : ElfFile) (parts : FileTrailer.Input) (body : ByteArray) : IO ByteArray := do
+  if body == input then return input
+  let restored ← IO.ofExcept (FileTrailer.restore input e parts body)
+  if restored.size > body.size+(input.size-parts.body.size) then do
+    if let some text := a.pathValue "--set-rpath" then
+      let original ← if let some abi := a.value "--set-os-abi" then
+        pure (input.set! 7 (← flagAbi abi).encode) else pure input
+      pure ((framedPathFile? original body parts.body.size e text opts.forceRpath).getD restored)
+    else pure restored
+    else pure restored
+
 def ordinaryPathBody (a : FlagArgs) (opts : Options) (input : ByteArray)
     (ordinaryPath : Bool) (pe : ParsedElf) : IO ByteArray := do
   let retained := if a.has "--no-clobber-old-sections" then some [] else none
   let parts := FileTrailer.split input pe.elf
   let (_, result) ← (flagRunActions a opts ordinaryPath).run ⟨ProgramEditSource.ofInput parts.body pe, retained, none⟩
-  let restored ← IO.ofExcept (FileTrailer.restore input pe.elf parts result.bytes)
-  let out ← if restored.size > result.bytes.size+(input.size-parts.body.size) then do
-    if let some text := a.pathValue "--set-rpath" then
-      let original ← if let some abi := a.value "--set-os-abi" then
-        pure (input.set! 7 (← flagAbi abi).encode) else pure input
-      pure ((framedPathFile? original result.bytes parts.body.size pe.elf text opts.forceRpath).getD restored)
-    else pure restored
-    else pure restored
+  let out ← restorePathOutput a opts input pe.elf parts result.bytes
   let out ← if ordinaryPath then do
     let raw := (a.pathValue "--set-rpath").getD {}
     if raw.data.contains 0 then pure out else
@@ -694,7 +699,8 @@ def preferredPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray) : IO
   let pe ← ordinaryPathInput a input
   let path := (a.pathValue "--set-rpath").getD {}
   if !a.has "--no-clobber-old-sections" then
-    if let some out := storedMode? input path pe.elf opts.forceRpath then return out
+    if let some out := storedMode? input path pe.elf opts.forceRpath then
+      return ← restorePathOutput a opts input pe.elf (FileTrailer.split input pe.elf) out
   let out ← ordinaryPathBody a opts input true pe
   match ← IO.ofExcept (ClassView.pathNameSource input) with
   | some source => IO.ofExcept (PathOccurrences.checkOrRepair input source path opts.forceRpath out)
