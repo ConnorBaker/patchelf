@@ -1,0 +1,88 @@
+{
+  "mode": "all 18 checked source-transitively unchanged; actual bindings were compared. Rebuilt dispatcher and audit are shown.",
+  "gnu_rebuilt": {
+    "Caller": {
+      "imports": {
+        "sdk:Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "equivalence:Equivalence.olean": "d79808dae375e28d56fa4a8921737b09a655bc989e8c3d9e6c7c0fac307b24dc",
+        "production:Patchelf/CLI.olean": "ff506ea289bbc004ebd1c26ab9ffb94502b081a893ffa4b3b960d0d58e406bfc"
+      },
+      "source": "353a045748dc9e338423e2efa7b2bf9ad3c988f79c7873e3b6dfd43914ea0395",
+      "olean": "051df0f5dea335905e09f2aa8fd88d6c860783b289160c24702bb5f676f2fca1",
+      "rebuilt": true
+    },
+    "Audit": {
+      "imports": {
+        "sdk:Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "equivalence:Caller.olean": "051df0f5dea335905e09f2aa8fd88d6c860783b289160c24702bb5f676f2fca1",
+        "sdk:Lean.olean": "4264c3517bd2e9857417971e762a1daf23fee801c6d9c5f771aa4bf88337ee76"
+      },
+      "source": "37c46fbf9ed5ae7aa76760559b560135135964e18eec8b2eb8a9433f88446d3f",
+      "olean": "2fbe9deb4e96cb9dabc7bd63d39dde8ee66f70a0db5d13ede96571c1d8e8e0f9",
+      "rebuilt": true
+    }
+  },
+  "product": "ed73436dcb7827b6ce30d4ee2f4c25cf1b81edf8",
+  "cli": "5812aec5a5bbcefe82e95e7c51d991b3d48db98e188448b90d8eb0e0cdbec9bd",
+  "byte": {
+    "rebuilt": 46,
+    "shared": [
+      "DecodedFrame",
+      "FiniteValidation",
+      "Intervals",
+      "LiteralDash",
+      "Ordered",
+      "OriginalFields",
+      "Owners",
+      "OwnersWitness",
+      "RawPool",
+      "Room",
+      "TypedDynamic",
+      "ZeroGeometry"
+    ],
+    "compiler_bindings": 170,
+    "owned": 1915,
+    "owned_delta": [
+      "Output Patchelf.CLI.operandBytes.eq_1"
+    ],
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "cost": {
+    "original": {
+      "QualifyControls": {
+        "modules": 43,
+        "physical": 9360,
+        "nonblank": 8357
+      },
+      "Patchelf.Main": {
+        "modules": 74,
+        "physical": 23438,
+        "nonblank": 21080
+      }
+    },
+    "candidate": {
+      "QualifyControls": {
+        "modules": 43,
+        "physical": 9360,
+        "nonblank": 8357
+      },
+      "Patchelf.Main": {
+        "modules": 74,
+        "physical": 23441,
+        "nonblank": 21083
+      }
+    }
+  },
+  "files": {
+    "byte-bindings.json": "d0c05b9255d3cd216eae77ff075d0d8c81ae3f46904a3db9b4ecb01f35720df1",
+    "byte-controls.json": "31ef90ac4812fcdaf715cd58e7d3f8a50a0a0391edd6aea79064ede0c55b99ee",
+    "rebuild-byte.patch": "f85db7781f9a141e8462f727d8b811800278a1419bffd1246955a1c7e5ed6503",
+    "rebind-gnu.py": "62f9ee9cba6200f992411cd14e1c9f054b50a198bf1a8d12085c88ac17453a21",
+    "gnu-native.json": "50feab6f1571e765b1c8d8b3ecfc0c3a87b13de20c28195f5373ba2938853769",
+    "extra-controls.json": "ff8c1de21689b9e09a1473649588aa258e033075a178dad4bae1057419d7751a"
+  }
+}

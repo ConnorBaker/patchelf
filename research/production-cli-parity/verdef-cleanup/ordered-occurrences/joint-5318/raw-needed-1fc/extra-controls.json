@@ -1,0 +1,62 @@
+{
+  "binary": "5812aec5a5bbcefe82e95e7c51d991b3d48db98e188448b90d8eb0e0cdbec9bd",
+  "response": {
+    "output": "250dae6e6273bf98106b34af00dcf920cd013bcc9d11244cc43fa6383a2c897c",
+    "source": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+    "payload": "7a00ff",
+    "printed": "7a0a"
+  },
+  "foreign": {
+    "source": "220f2b45019562c50e08be3a06e5e9927474451762652becd8f6e9e3cbe5155b",
+    "exit": 1,
+    "stderr": "patchelf: invalid VERDEF next link\n",
+    "no_output": true
+  },
+  "nine_pairs": {
+    "ordinary": {
+      "exit": 0,
+      "output_sha256": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b",
+      "stderr": ""
+    },
+    "natural": {
+      "exit": 0,
+      "output_sha256": "21f7f5dd9d27eb62198bacec7291f115ff03c50d01eaec8db5e9991c8ca541ee",
+      "stderr": ""
+    },
+    "parent": {
+      "exit": 0,
+      "output_sha256": "091fbc08fcfd1a49bdb2bbbb8757cefca9ca455e20e076f0223b2b7f0e9d2ed9",
+      "stderr": ""
+    },
+    "parent-only-suffix": {
+      "exit": 0,
+      "output_sha256": "e8321f25914eab719b1693f6c0ead8dacd1478b1ef3c24d6b73d90ac39a9a743",
+      "stderr": ""
+    },
+    "early-name-and-late-bad-next": {
+      "exit": 0,
+      "output_sha256": "be2c0015f4b90873381dcf9625dcd5b41b16cf70534ee491fa10fb4e006adb63",
+      "stderr": ""
+    },
+    "short-aux": {
+      "exit": 0,
+      "output_sha256": "ff8703f09df9d4889ca421251ff36aee5e0de64c47316485af3487cde85ead70",
+      "stderr": ""
+    },
+    "no-final-nul": {
+      "exit": 1,
+      "output_sha256": null,
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.strtabMalformed\n"
+    },
+    "nonzero-empty": {
+      "exit": 0,
+      "output_sha256": "411319fa71821d1aee34f4cc75d4e0768039851374307a7fe28dd8eb780e4b8b",
+      "stderr": ""
+    },
+    "truncated-file": {
+      "exit": 1,
+      "output_sha256": null,
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.shdrsOutOfBounds\n"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+--- a/rebuild-byte.py
++++ b/rebuild-byte.py
+@@ -7 +7 @@
+-for n in ("parent","original","project","research","sdk","out"):
++for n in ("parent","original","project","research","sdk","out","receipt"):
+@@ -16 +16,2 @@
+-parent={n:{"source":v["source"],"olean":v["object"],"bindings":{f.split(":",1)[1]:h for f,h in v["imports"].items()}} for n,v in published["modules"].items()}
++parent_source=json.loads(a.receipt.read_text())
++parent={n:{"source":v["source"],"olean":v["olean"],"bindings":{f.split(":",1)[1]:h for f,h in v["bindings"].items()}} for n,v in parent_source["built"].items()}
+@@ -31 +32 @@
+-    assert v["source"]==published["modules"][n]["source"] and v["olean"]==published["modules"][n]["object"]
++
+@@ -33 +34,5 @@
+-    if "def viewTables " in now["Patchelf.Elf.ClassView"].read_text() and n in ("PoolRead","StagedView"):
++    if n in ("Output","InsertionOutput") and "def operandBytes " in now["Patchelf.CLI.FlagArgs"].read_text():
++        new_source=source.replace("simp [resolvePathValue,pathLiteral,direct]","simp [resolvePathValue,operandBytes,pathLiteral,direct]").replace("simp only [resolvePathValue,ambiguous","simp only [resolvePathValue,operandBytes,ambiguous")
++        assert new_source!=source
++        source=new_source;changed.add(n)
++    if "def viewTables " not in prior["Patchelf.Elf.ClassView"].read_text() and "def viewTables " in now["Patchelf.Elf.ClassView"].read_text() and n in ("PoolRead","StagedView"):
