@@ -1,0 +1,384 @@
+{
+  "source_commit": "0cafa85e",
+  "status": "bounded_actual_core_source_useful",
+  "fresh_project_modules": 13,
+  "fresh_build_log_sha256": "b0ead5d4761090056199ffac95b1c0887ca85d7339522cb2c9c7a72dfe66c172",
+  "files": [
+    {
+      "module": "Patchelf.Elf.Basic",
+      "source": "lean/Patchelf/Elf/Basic.lean",
+      "sha256": "361432e1f75d6a8e9fd3c595ae63a4f061f2d6d3762bc8d3a1aa5d05d1fa30a0",
+      "physical": 945,
+      "nonblank": 851,
+      "artifact_sha256": "6f8464200ac6c311a0af3833f6619e03ba40cf66703959f026fe93122ba2a2f9",
+      "setup_sha256": "c5e8c8b3b1750682fe1cda08202623fb367ea97f7a238f88551d4288ec8fb520"
+    },
+    {
+      "module": "Patchelf.Elf.ClassCacheNotes",
+      "source": "lean/Patchelf/Elf/ClassCacheNotes.lean",
+      "sha256": "60d0983a553bce1b816e11fe6ab4334549a7eb3a81f2690be6df139731e03c82",
+      "physical": 220,
+      "nonblank": 192,
+      "artifact_sha256": "a29ad5acd9950b6f5a2babbdfd88284e02ee45a4245248f2402f76325ac87b00",
+      "setup_sha256": "8bad6e1d87d347c59a0d3def5e97edb886b26b8022f066828d0c17a36350641b"
+    },
+    {
+      "module": "Patchelf.Elf.ClassDynamicReadback",
+      "source": "lean/Patchelf/Elf/ClassDynamicReadback.lean",
+      "sha256": "be4cf1d514907722e8e68d1a520d059a8a2307cd6188c85d15086319b6b3df73",
+      "physical": 102,
+      "nonblank": 95,
+      "artifact_sha256": "78cc64dbf54bdf8ed1d2b9ec058636696b54459eaba68fa650c361d5c641b421",
+      "setup_sha256": "c29d2849caa4e01588bc791a3e2eb5f7045367f8a678d1ee3eb27e40ff326711"
+    },
+    {
+      "module": "Patchelf.Elf.ClassDynamicRows",
+      "source": "lean/Patchelf/Elf/ClassDynamicRows.lean",
+      "sha256": "a393f6bbd3d696f54810200ec6ebba26fa0cb7fbf2e269900500dab55dca28c5",
+      "physical": 50,
+      "nonblank": 42,
+      "artifact_sha256": "51c503fa986ee8a28ee1af366f4f861a7442772eb2d8dd6716726666f5147816",
+      "setup_sha256": "07a298cf7dbfd414a887bf392dee5a159ef072c8c521aa83e2a3e813058d05ef"
+    },
+    {
+      "module": "Patchelf.Elf.ClassNeeded",
+      "source": "lean/Patchelf/Elf/ClassNeeded.lean",
+      "sha256": "6144d76b94680f8420d529ab41c0bd8f4a64c971140876e221a85b2acc8b44c1",
+      "physical": 190,
+      "nonblank": 173,
+      "artifact_sha256": "f1ce7d8e86d06ed006c1a3f0d3792ea343e6972eed57e451267cc5ec47c1416f",
+      "setup_sha256": "92a5ae9ab63374ecc99d461ec054daab579c90280b0db4acecf090d9bb65205c"
+    },
+    {
+      "module": "Patchelf.Elf.ClassPages",
+      "source": "lean/Patchelf/Elf/ClassPages.lean",
+      "sha256": "61f3e51984577e0029bcac9563853905a5504d5efee86231446fc7497dd0225e",
+      "physical": 81,
+      "nonblank": 70,
+      "artifact_sha256": "083f339cd4d73c03c965f06a622cd1d2c356e62b6ea6f6b0865ff5e4f0f5864b",
+      "setup_sha256": "80892fa94f5c43f7677f04dddd9e0940ed6dda234b72770f7874d89bf23cbb24"
+    },
+    {
+      "module": "Patchelf.Elf.ClassPlacement",
+      "source": "lean/Patchelf/Elf/ClassPlacement.lean",
+      "sha256": "58f3be90eb3bdf76722eab848ebfb557d67178bc9c8c0c3b937038561c2dc318",
+      "physical": 699,
+      "nonblank": 645,
+      "artifact_sha256": "3d88045b06642def5aad4ddc427e2b0f1f2d7d159ee4ecba349b9e794c9fafc3",
+      "setup_sha256": "8865d009599d55bb5c6cc91961aaa35093034138ce959cb11ec19243a046bd61"
+    },
+    {
+      "module": "Patchelf.Elf.ClassRemovalCopyCheck",
+      "source": "lean/Patchelf/Elf/ClassRemovalCopyCheck.lean",
+      "sha256": "72b1337de06aa2129938d378c8ec4f372dc8a231c100d9fd6971491f07e881de",
+      "physical": 116,
+      "nonblank": 100,
+      "artifact_sha256": "a2256830e1f09fe3b81da64fe2ff76d226765f971e963a65ab4be78c87a3ead0",
+      "setup_sha256": "ecc7d84abdd492eabc1cffa4eb570c6ea6f0863b6dbd453668dd228996756fc9"
+    },
+    {
+      "module": "Patchelf.Elf.ClassRemovalRelocations",
+      "source": "lean/Patchelf/Elf/ClassRemovalRelocations.lean",
+      "sha256": "340a1ef4023121b65cf02cb5b68cad57d2cbb95cf906bcbd0248868d34de2404",
+      "physical": 237,
+      "nonblank": 214,
+      "artifact_sha256": "a270847278835dc83f475a3bdf3bfd8df25999fcfabfe10e8c1f3b7f061388eb",
+      "setup_sha256": "ad9024b3abe0bb44c1ea22d622a315a6a2ce439e8097de9ed12ebea2a0645672"
+    },
+    {
+      "module": "Patchelf.Elf.ClassRemovalStrings",
+      "source": "lean/Patchelf/Elf/ClassRemovalStrings.lean",
+      "sha256": "52acd6a33a3fc7764b28f2536fd08a7fd68ee2c1e040c6591f7c4071ddc00e8f",
+      "physical": 72,
+      "nonblank": 67,
+      "artifact_sha256": "9c06d20d6183790e12dd192990d63d1f8472aed6fe1131feb47e4e20acf928f5",
+      "setup_sha256": "fb73ab0763cf55e251e1fd5ea80e761fd908b66bf8f2ee1681e100eed2e088f5"
+    },
+    {
+      "module": "Patchelf.Elf.ClassRemovalUseful",
+      "source": "lean/Patchelf/Elf/ClassRemovalUseful.lean",
+      "sha256": "d99ed6401c44c57995d7640ab47ed2bbf5209962272db6723767718d9d180ecc",
+      "physical": 125,
+      "nonblank": 117,
+      "artifact_sha256": "126843564a695bafc0a8185d3956cd1ea15b7f3e59f9b829ea8feaf7fa96176d",
+      "setup_sha256": "f295759e7cacb2cf2d81a6c23383fd107cb74e0b595555948f6a5ead3f3dc0fd"
+    },
+    {
+      "module": "Patchelf.Elf.ClassRemovalView",
+      "source": "lean/Patchelf/Elf/ClassRemovalView.lean",
+      "sha256": "d98aae26c3598dc916634040957be4e6bcf8059e2ab13f8ff8dafd76ff44632b",
+      "physical": 50,
+      "nonblank": 45,
+      "artifact_sha256": "713efe6a6654423f0458f3e43587211510f91f304bbd94d231ca6e7f4cc44869",
+      "setup_sha256": "c5eec1122802e45732c103aef0f51c2b01d8b6df3131e971d3779d906c086b6f"
+    },
+    {
+      "module": "Patchelf.Elf.ClassRuntimeFrame",
+      "source": "lean/Patchelf/Elf/ClassRuntimeFrame.lean",
+      "sha256": "6448808f21b3e00e5d46d0c840b4cdb592e78dfd24373bbfe14cfb8d451b9cdb",
+      "physical": 318,
+      "nonblank": 297,
+      "artifact_sha256": "c76b6e8d3c047fb7c853c08461593f893247e4db29ef23c7561e9d2ca3d41ebc",
+      "setup_sha256": "ab5d8d116e464eba1a7cb223edb7c417e3fad509f77dd1a178b7b847153da5d1"
+    },
+    {
+      "module": "Patchelf.Elf.ClassStringFilter",
+      "source": "lean/Patchelf/Elf/ClassStringFilter.lean",
+      "sha256": "11a9fdda2e044bec693f9807e6fe54d6e7c94e366219ecf10bcb6e01f3614692",
+      "physical": 67,
+      "nonblank": 63,
+      "artifact_sha256": "e14a76989c1136107c97ab9652f285db8c1ca18f06d677ad0226a23ee4de9ed8",
+      "setup_sha256": "5201889b31579cfd54f0410a7ad9d4111b652266dee19782b9be187c48b1d12d"
+    },
+    {
+      "module": "Patchelf.Elf.ClassView",
+      "source": "lean/Patchelf/Elf/ClassView.lean",
+      "sha256": "b0372d965b88869fe99daac7a9aabf6c5c95cb898023ff3c0956689b44446b0d",
+      "physical": 271,
+      "nonblank": 234,
+      "artifact_sha256": "af2a930c0fb0faf9dda0761c98145df90b9991f7b8b96e41f8c92a47271442c3",
+      "setup_sha256": "e7d35e1481a40ac34e5962c8390af235e0dcc047e509f3cfa918175d7a7cb006"
+    },
+    {
+      "module": "Patchelf.Elf.ClassViewFrame",
+      "source": "lean/Patchelf/Elf/ClassViewFrame.lean",
+      "sha256": "42e95857b574176d4adf0a4397b5c19a1ced243e272a5b38fa82a5c81bb77e35",
+      "physical": 198,
+      "nonblank": 181,
+      "artifact_sha256": "b5180796fadf51a73d2a8a9bf569a443b5b3045e96c451f9a6c4b9fb7903c8ef",
+      "setup_sha256": "36d728cfb89a85690f7d77b4da2d7319359a1ee30bde109edb062699f59e31af"
+    },
+    {
+      "module": "Patchelf.Elf.Layout",
+      "source": "lean/Patchelf/Elf/Layout.lean",
+      "sha256": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+      "physical": 290,
+      "nonblank": 240,
+      "artifact_sha256": "1bf8817f49b8eeeaa06213c19eb975859d9452b4f651aeaf5c39a2c9d301f9d0",
+      "setup_sha256": "957d6b50ac2cb838b96758707946b98dd71256b70d930f6b325ee9e5c64d669c"
+    },
+    {
+      "module": "Patchelf.Elf.PathBytes",
+      "source": "lean/Patchelf/Elf/PathBytes.lean",
+      "sha256": "58b3ab0cf236d2e65251fdb5ca40cf83c0157f50531ef7669f59a8a316cbef4d",
+      "physical": 16,
+      "nonblank": 13,
+      "artifact_sha256": "3d73bc0d08fe44d73ec54ab5283d8d49b2ec846ea383dc81f362d62c6b980402",
+      "setup_sha256": "93b481b9c6c552663321f60c25455daa6de7347a622f4672be27aecb12cea85e"
+    },
+    {
+      "module": "Patchelf.Elf.StoredNeeded",
+      "source": "lean/Patchelf/Elf/StoredNeeded.lean",
+      "sha256": "86e1c2613bebeabc217f0c0bb1d03595be975d92bf7fcbd67ce0ba8b4407f234",
+      "physical": 513,
+      "nonblank": 436,
+      "artifact_sha256": "fcc75f46a619bc911eb557be0a0bd9775c598401b7ca1963a3b1d6b63750816a",
+      "setup_sha256": "175eb96b7205801f5f8b0c839e4bcfbf271d0b6d80df127e664cda0e3aceaff9"
+    }
+  ],
+  "actual_transitive_artifact_bindings": 447,
+  "mismatches": 0,
+  "bindings_gzip_sha256": "8f7ab18d25f846fa0663b0135531f7ebfd0dfd7f555bfe4f5245b0ad29b67a94",
+  "commands": [
+    {
+      "label": "controls",
+      "args": [
+        "--run",
+        "/tmp/patchelf-removal-plt-proof/research/production-cli-parity/runpath-runtime-refinement/dual-path-removal/source-proof-frontier/RemovalCopyControls.lean"
+      ],
+      "seconds": 1.217310548061505,
+      "exit": 0,
+      "log_sha256": "85571e27d7342022eccaf1e9169c235303cfea0edeb5e97adef963129bb80823"
+    },
+    {
+      "label": "aa",
+      "args": [
+        "--run",
+        "/tmp/RuntimeRemovalWholeWitness.lean",
+        "/tmp/root-dynamic-ordered-qNa25exw/rows/aa",
+        "/tmp/removal-whole-results/aa.elf"
+      ],
+      "seconds": 2.9040539560373873,
+      "exit": 0,
+      "log_sha256": "0f4a07efd3c3cd892c7047f169c1121272a6373a0b4d9beebc0b7382c6cd11b1"
+    },
+    {
+      "label": "ab",
+      "args": [
+        "--run",
+        "/tmp/RuntimeRemovalWholeWitness.lean",
+        "/tmp/root-dynamic-ordered-qNa25exw/rows/ab",
+        "/tmp/removal-whole-results/ab.elf"
+      ],
+      "seconds": 2.2850764660397545,
+      "exit": 0,
+      "log_sha256": "0f4a07efd3c3cd892c7047f169c1121272a6373a0b4d9beebc0b7382c6cd11b1"
+    },
+    {
+      "label": "ba",
+      "args": [
+        "--run",
+        "/tmp/RuntimeRemovalWholeWitness.lean",
+        "/tmp/root-dynamic-ordered-qNa25exw/rows/ba",
+        "/tmp/removal-whole-results/ba.elf"
+      ],
+      "seconds": 1.8250870199408382,
+      "exit": 0,
+      "log_sha256": "0f4a07efd3c3cd892c7047f169c1121272a6373a0b4d9beebc0b7382c6cd11b1"
+    },
+    {
+      "label": "bb",
+      "args": [
+        "--run",
+        "/tmp/RuntimeRemovalWholeWitness.lean",
+        "/tmp/root-dynamic-ordered-qNa25exw/rows/bb",
+        "/tmp/removal-whole-results/bb.elf"
+      ],
+      "seconds": 2.3552323509939015,
+      "exit": 0,
+      "log_sha256": "0f4a07efd3c3cd892c7047f169c1121272a6373a0b4d9beebc0b7382c6cd11b1"
+    },
+    {
+      "label": "distinct",
+      "args": [
+        "--run",
+        "/tmp/RuntimeRemovalWholeWitness.lean",
+        "/tmp/root-independent-rolewise-1c08xtm6/runnable",
+        "/tmp/removal-whole-results/distinct.elf"
+      ],
+      "seconds": 3.369078887044452,
+      "exit": 0,
+      "log_sha256": "0f4a07efd3c3cd892c7047f169c1121272a6373a0b4d9beebc0b7382c6cd11b1"
+    },
+    {
+      "label": "aa-absent",
+      "args": [
+        "--run",
+        "/tmp/RuntimeRemovalWholeWitness.lean",
+        "/tmp/removal-whole-results/aa.elf",
+        "/tmp/removal-whole-results/aa.again.elf"
+      ],
+      "seconds": 2.645509436028078,
+      "exit": 0,
+      "log_sha256": "0f4a07efd3c3cd892c7047f169c1121272a6373a0b4d9beebc0b7382c6cd11b1"
+    },
+    {
+      "label": "ab-absent",
+      "args": [
+        "--run",
+        "/tmp/RuntimeRemovalWholeWitness.lean",
+        "/tmp/removal-whole-results/ab.elf",
+        "/tmp/removal-whole-results/ab.again.elf"
+      ],
+      "seconds": 1.8081476670922711,
+      "exit": 0,
+      "log_sha256": "0f4a07efd3c3cd892c7047f169c1121272a6373a0b4d9beebc0b7382c6cd11b1"
+    },
+    {
+      "label": "ba-absent",
+      "args": [
+        "--run",
+        "/tmp/RuntimeRemovalWholeWitness.lean",
+        "/tmp/removal-whole-results/ba.elf",
+        "/tmp/removal-whole-results/ba.again.elf"
+      ],
+      "seconds": 2.0912869919557124,
+      "exit": 0,
+      "log_sha256": "0f4a07efd3c3cd892c7047f169c1121272a6373a0b4d9beebc0b7382c6cd11b1"
+    },
+    {
+      "label": "bb-absent",
+      "args": [
+        "--run",
+        "/tmp/RuntimeRemovalWholeWitness.lean",
+        "/tmp/removal-whole-results/bb.elf",
+        "/tmp/removal-whole-results/bb.again.elf"
+      ],
+      "seconds": 2.0488481420325115,
+      "exit": 0,
+      "log_sha256": "0f4a07efd3c3cd892c7047f169c1121272a6373a0b4d9beebc0b7382c6cd11b1"
+    },
+    {
+      "label": "distinct-absent",
+      "args": [
+        "--run",
+        "/tmp/RuntimeRemovalWholeWitness.lean",
+        "/tmp/removal-whole-results/distinct.elf",
+        "/tmp/removal-whole-results/distinct.again.elf"
+      ],
+      "seconds": 2.045673458953388,
+      "exit": 0,
+      "log_sha256": "0f4a07efd3c3cd892c7047f169c1121272a6373a0b4d9beebc0b7382c6cd11b1"
+    }
+  ],
+  "cases": [
+    {
+      "case": "aa",
+      "input_sha256": "d4830d6eb4ef744d26f31b9b8bcffec9b71a4df56dcad6f20df0ccc3131c9655",
+      "output_sha256": "e30f39de0c80537b9f752afd936ac5e00df857a4c0819fe413f51a75c96d3868",
+      "stdout": "sourceUseful=true actualRemovePaths=true actualRemoveDynamicStrings=true\n"
+    },
+    {
+      "case": "ab",
+      "input_sha256": "dc105f106af2620a8f647c6e161eebf072fbabdb770ad9523980d562b989c021",
+      "output_sha256": "e30f39de0c80537b9f752afd936ac5e00df857a4c0819fe413f51a75c96d3868",
+      "stdout": "sourceUseful=true actualRemovePaths=true actualRemoveDynamicStrings=true\n"
+    },
+    {
+      "case": "ba",
+      "input_sha256": "b09af64da6e7808cb001d213b2d20262e17e8c9a67675d1865a1d71fd4bb74ce",
+      "output_sha256": "e30f39de0c80537b9f752afd936ac5e00df857a4c0819fe413f51a75c96d3868",
+      "stdout": "sourceUseful=true actualRemovePaths=true actualRemoveDynamicStrings=true\n"
+    },
+    {
+      "case": "bb",
+      "input_sha256": "6f3ad45f615f80834bf2d84397d0e199271fee3d478abcc456fd12ad80efe350",
+      "output_sha256": "e30f39de0c80537b9f752afd936ac5e00df857a4c0819fe413f51a75c96d3868",
+      "stdout": "sourceUseful=true actualRemovePaths=true actualRemoveDynamicStrings=true\n"
+    },
+    {
+      "case": "distinct",
+      "input_sha256": "69f8cd1e0d751499e3cdd9e363308adc99ea373be68cf1530b1a10b597f67736",
+      "output_sha256": "54092ea3b048192d8e0d2c33a6e87b98e2940b0c457a06c7a0f6526a83d3af2a",
+      "stdout": "sourceUseful=true actualRemovePaths=true actualRemoveDynamicStrings=true\n"
+    }
+  ],
+  "scope": "Source-only I386RemovalUseful implies actual removePaths and removeDynamicStrings input [] true success. No current production flags/IO or general loader theorem.",
+  "selected_project_modules": 19,
+  "retained_project_modules": 6,
+  "fresh_modules": [
+    "ClassCacheNotes",
+    "ClassDynamicReadback",
+    "ClassDynamicRows",
+    "ClassNeeded",
+    "ClassPlacement",
+    "ClassRemovalCopyCheck",
+    "ClassRemovalRelocations",
+    "ClassRemovalStrings",
+    "ClassRemovalUseful",
+    "ClassRemovalView",
+    "ClassRuntimeFrame",
+    "ClassStringFilter",
+    "StoredNeeded"
+  ],
+  "retained_modules": [
+    "Basic",
+    "ClassPages",
+    "ClassView",
+    "ClassViewFrame",
+    "Layout",
+    "PathBytes"
+  ],
+  "parent": "988ce955",
+  "owned_declarations": 2595,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "provenance": "Compiler setup importArts paths; final artifact hashes reconstructed under isolated monotone dependency-ordered source-reverse build, not captured hashes at compilation start. Six retained modules have unchanged whole source-transitive closure against parent988ce955; parent receipts remain separate.",
+  "source_totals": {
+    "physical": 4560,
+    "nonblank": 4075
+  }
+}
