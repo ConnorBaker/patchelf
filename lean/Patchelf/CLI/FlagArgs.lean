@@ -133,7 +133,7 @@ where go : List String → FlagArgs → Nat → IO FlagCommand
       | [] => throw <| IO.userError "missing argument"
       | v :: tail =>
         let key := if arg == "--interpreter" then "--set-interpreter" else arg
-        if key == "--set-interpreter" || arg == "--set-rpath" || arg == "--add-rpath" || arg == "--set-soname" || arg == "--add-needed" || arg == "--remove-needed" then
+        if key == "--set-interpreter" || arg == "--set-rpath" || arg == "--add-rpath" || arg == "--set-soname" || arg == "--add-needed" || arg == "--remove-needed" || arg == "--clear-symbol-version" then
           let bytes ← resolvePathValue v (index + 1) process
           go tail { a with values := (key, .inr bytes) :: a.values } (index + 2)
         else if arg == "--allowed-rpath-prefixes" then

@@ -290,7 +290,7 @@ def flagRunActions (a : FlagArgs) (opts : Options) (ordinaryPath : Bool := false
     flagDropResolutionCache
     flagStep (addNeededManyBytes opts (← get).parsed.elf (a.byteStrings "--add-needed"))
   let st ← get
-  flagStep (clearVersionsMany st.bytes st.parsed.elf (a.strings "--clear-symbol-version")) .clearVersion
+  flagStep (clearVersionsManyBytes st.bytes st.parsed.elf (a.byteStrings "--clear-symbol-version")) .clearVersion
   if a.has "--no-default-lib" then
     let st ← get
     let rows := st.parsed.elf.dynamic.getD #[]
@@ -481,7 +481,7 @@ def classFlags (a : FlagArgs) : Bool :=
       "--set-execstack", "--debug", "--no-sort", "--no-clobber-old-sections",
       "--force-rpath", "--no-default-lib"].contains s) &&
     a.values.all (fun (s,_) => ["--set-os-abi", "--set-interpreter", "--page-size",
-      "--output", "--allowed-rpath-prefixes"].contains s)
+      "--output", "--allowed-rpath-prefixes", "--clear-symbol-version"].contains s)
 
 /-- Run the common, fixed-extent operations against the class-selected
     interpretation. The on-disk file is published only after all actions. -/
@@ -517,6 +517,7 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
     out ← IO.ofExcept (v.placeStack out (!a.has "--clear-execstack") ((a.value "--page-size").bind String.toNat?))
   if a.has "--print-needed" then
     printNeededLines v out
+  out ← IO.ofExcept (ClassView.clearSymbolVersionsBytes out (a.byteStrings "--clear-symbol-version"))
   if a.has "--no-default-lib" then out ← IO.ofExcept (ClassView.setNoDefaultLib out)
   let _ ← IO.ofExcept (ClassView.view out)
   return out

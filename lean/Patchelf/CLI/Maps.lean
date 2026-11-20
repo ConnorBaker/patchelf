@@ -2,6 +2,7 @@ module
 
 public import Patchelf.CLI
 public import Patchelf.Elf.NeededReplacement
+public import Patchelf.Elf.ClassSymbolVersions
 import Std.Data.HashSet.Basic
 
 public section
@@ -72,25 +73,14 @@ def removeNeededManyBytes (input : ByteArray) (e : ElfFile) (libs : List ByteArr
 def removeNeededMany (input : ByteArray) (e : ElfFile) (libs : List String) : Except CliError RunResult :=
   removeNeededManyBytes input e (libs.map String.toUTF8)
 
-/-- Each selected symbol updates its corresponding version word in place. -/
-def clearVersionsMany (input : ByteArray) (e : ElfFile) (names : List String) :
-    Except CliError RunResult := do
-  if names.isEmpty then return .silent
-  let some ds := e.dynstr | throw (Run.badPrecondition "clear-symbol-version" "missing .dynstr")
-  let some syms := e.dynsym | throw (Run.badPrecondition "clear-symbol-version" "missing .dynsym")
-  let some versions := e.versym | throw (Run.badPrecondition "clear-symbol-version" "missing .gnu.version")
-  let some sec := e.versymIdx.bind (e.sections[·]?)
-    | throw (Run.badPrecondition "clear-symbol-version" "missing .gnu.version")
-  if syms.size != versions.size then throw (Run.badPrecondition "clear-symbol-version" "versym size mismatch")
-  let selected := Std.HashSet.ofList names
-  let mut out := input
-  for h : i in [:syms.size] do
-    let sym := syms[i]
-    let some bytes := ds.lookup sym.st_name.toNat
-      | throw (Run.badPrecondition "clear-symbol-version" "invalid symbol name")
-    if (String.fromUTF8? bytes).any selected.contains then
-      out := Encoder.splice out (sec.offset.val + i * 2) (Writer.writeU16 VER_NDX_GLOBAL)
-  return .bytes out
+/-- Common class/endian implementation, also consumed by the ordinary fixed actions. -/
+def clearVersionsManyBytes (input : ByteArray) (_e : ElfFile) (names : List ByteArray) :
+    Except CliError RunResult :=
+  if names.isEmpty then .ok .silent else
+    (RunResult.bytes <$> ClassView.clearSymbolVersionsBytes input names).mapError .opPreconditionFailed
+
+def clearVersionsMany (input : ByteArray) (e : ElfFile) (names : List String) : Except CliError RunResult :=
+  clearVersionsManyBytes input e (names.map String.toUTF8)
 
 /-- Resolve each input symbol once, then rebuild GNU and SysV lookup on the final symbol
     order and transport relocation indices through the same permutation. -/
