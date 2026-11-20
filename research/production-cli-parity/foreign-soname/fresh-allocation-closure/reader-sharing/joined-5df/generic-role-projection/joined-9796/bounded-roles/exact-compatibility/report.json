@@ -1,0 +1,28 @@
+{
+  "wrong-link-short": {
+    "sha256": "3fbf7ba56e603a29b78f360de562dc1cf6cc4ae9b6ea381128e42fdb25b3d4de",
+    "old": [
+      0,
+      "'Patchelf.Elf.ClassView.StoredRunpath.original_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves actual set and separately reopened removal at stored index 1508\n",
+      ""
+    ],
+    "B": [
+      0,
+      "'Patchelf.Elf.ClassView.StoredRunpath.original_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves actual set and separately reopened removal at stored index 1508\n",
+      ""
+    ]
+  },
+  "wrong-link-same": {
+    "sha256": "2417074c6d9a76c97d20d01cb7a54e48b8c1f4425f947285566cfee2f1393830",
+    "old": [
+      1,
+      "'Patchelf.Elf.ClassView.StoredRunpath.original_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "uncaught exception: expected one linked DYNAMIC\n"
+    ],
+    "B": [
+      1,
+      "'Patchelf.Elf.ClassView.StoredRunpath.original_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "uncaught exception: expected one linked DYNAMIC\n"
+    ]
+  }
+}
