@@ -1,5 +1,22 @@
 # Production NEEDED integration comparisons
 
+## Raw NEEDED operands on the flag entry point
+
+Successor `1fc174237ddfb3333e5d37b916af3cd522b6434b`, executable SHA-256 `5812aec5a5bbcefe82e95e7c51d991b3d48db98e188448b90d8eb0e0cdbec9bd`, repeats all 73 official verdicts, 79 local verdicts, the separate invalid-ELF refusal, four guest verdicts, and the twelve earlier dual-reader/native results on the same inputs. Every official script and fixture hash agrees with 5318f52. The seeded property result, six continued strip guest executions and the extra page-growth guest execution agree. Holding literal operands fixed in one directory again yields identical files on the two directory-sensitive guests. The strengthened local case 58 passes this binary and fails its immediate predecessor. [Per-suite receipt and raw cases](raw-needed-1fc1742.json.gz).
+
+Four independent flag requests discriminate the requested bytes in DT_NEEDED, runtime and linked GNU version-owner names and retain the ordered auxiliary fields. All four edited programs execute successfully in the selected native provider world. In particular an invalid byte FF and the genuine UTF-8 spelling EF BF BD name different libraries. A two-pool fixture maps two distinct invalid-byte source names to their respective stored suffixes. That case works on 1fc1742, while the pinned C writer leaves an invalid runtime provider reference. The public flag getter prints the emitted bytes for all four successful candidate outputs. [Independent source and loader checks](raw-owner.py).
+
+The legacy singleton on this source still interprets text. Given one FF-plus-`.so` dependency and a second EF-BF-BD-plus-`.so` dependency, asking the legacy command to replace the first with ASCII `plain.so` succeeds and changes the **second** dependency. The same request through `--replace-needed` changes the first. For a destination starting with byte 40 hex (`@`), the legacy command tries to read a response file; the flag treats the destination literally. These are measured differences on the specified binary. [Exact input and output byte spellings](raw-needed-1fc1742.json.gz).
+
+Replay from the original fixture with the two Lean binaries and upstream C. The inspector is pinned by its contents, and records store hex names throughout.
+
+```sh
+python3 raw-owner.py --parent "$PARENT_EXE" --candidate "$CANDIDATE_EXE" --upstream "$UPSTREAM_EXE" \
+  --fixture "$FIXTURE" --inspector ../after-runpath-frontier/needed-substitution/replay.py --out "$NEW_OUTPUT"
+```
+
+## Joined reader and writer validation
+
 The combined production source at `5318f528a7b2129a054d8ecabc9c42eb744eb044` produced executable SHA-256 `bad32d0342284861a7c35d949e7344fe83d74368e92bed554865040e8ddd5cac`. Its 73 official host verdicts match 87ac76c on every script with all 63 original fixture hashes and all nine tool hashes held fixed. It reports 64 passes and nine skips. The seeded property test completed 25 passes and six skips in 31 attempts. The separately run upstream invalid-ELF script returns 1 with the same `badShstrndx 65535 38` diagnostic as before; upstream C returns 0. The local registry reports 78 passes and one skip because the linker kept the version definitions in place. The baseline case 58 passes the candidate. The strengthened case 58 fails the baseline at provider offset 127 in a runtime table of size 127. Its exact source is available with `git show 5318f52:lean/tests/test-flag-maps.sh`, blob `55bf4f81b74f9a1911924169233e71a0d6239c25`. [Full matched receipts](joined.json.gz), [official runner](../run-parity.py).
 
 All twelve provider controls on the combined binary produced correct independently decoded names and ordered GNU version auxiliaries, and ran in their corresponding exchanged or suffix provider worlds. The six shared-pool controls also pass on the baseline and C, including three cases with an actual retained opaque tag. On the six split-pool controls, both earlier writers lose the runtime filename, as described below. The candidate passed the requested OS ABI and search path observations in the grouped variants. The exercised requests use stored pairs and the enumerated readers. This evidence establishes finite public executions. [Inspector and requests](paired-readers.py), [per-case source, options, output and results](joined.json.gz).
