@@ -1,0 +1,310 @@
+{
+  "editor": "acc344c739fb226a6fbcf31521e7ebc29d1cb45de030cb0c57724fe3ef709241",
+  "fixture": "654a6800286f303707c1319dacb1080dcd1a35090020a286aa6a270ed8a2dba3",
+  "cases": {
+    "full": {
+      "before": {
+        "file": "01020c2602eca5f08ef8ddc7b46039369641ec5f6876b5ab394f7ca379ca6d11",
+        "needed": "libchoice.so",
+        "vn_file": "libchoice.so",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_2",
+            "hash": 5941282,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 8,
+        "symbol1_version": "VER_1",
+        "guest": 35,
+        "diagnostic": ""
+      },
+      "status": 0,
+      "diagnostic": "",
+      "dynsym_count": 2,
+      "hash_count": 2,
+      "jmprel_symbol": 1,
+      "after": {
+        "file": "67a650c904e9cbfe7e79b7437cc1ec910dc65eeec363e6262b7315765cff4d4d",
+        "needed": "VER_2",
+        "vn_file": "VER_2",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_2",
+            "hash": 5941282,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 58,
+        "symbol1_version": "VER_2",
+        "guest": 127,
+        "diagnostic": "$ELF: symbol lookup error: $ELF: undefined symbol: choice, version VER_2"
+      },
+      "separate": {
+        "file": "5a10795c3a84412adc6f705629fb833946c93c5af9854f50f32c976ebb6e0042",
+        "needed": "VER_2",
+        "vn_file": "VER_2",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_2",
+            "hash": 5941282,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 8,
+        "symbol1_version": "VER_1",
+        "guest": 88,
+        "diagnostic": ""
+      }
+    },
+    "section": {
+      "before": {
+        "file": "4af553ddd6e8256d5b64e9db07587d92f45fad54262eac3bf5955265d5ae8387",
+        "needed": "libchoice.so",
+        "vn_file": "libchoice.so",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_2",
+            "hash": 5941282,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 8,
+        "symbol1_version": "VER_1",
+        "guest": 35,
+        "diagnostic": ""
+      },
+      "status": 0,
+      "diagnostic": "",
+      "dynsym_count": 1,
+      "hash_count": 2,
+      "jmprel_symbol": 1,
+      "after": {
+        "file": "d7b65307b8a6afc0a4367aff961ab21e782a6985a32c29c930d788437d622e4d",
+        "needed": "VER_2",
+        "vn_file": "VER_2",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_2",
+            "hash": 5941282,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 58,
+        "symbol1_version": "VER_2",
+        "guest": 127,
+        "diagnostic": "$ELF: symbol lookup error: $ELF: undefined symbol: choice, version VER_2"
+      },
+      "separate": {
+        "file": "faeb9f2f58fe6c591fbfb72e699ca582ab56a8595c4a281a4ec57a80cc838e30",
+        "needed": "VER_2",
+        "vn_file": "VER_2",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_2",
+            "hash": 5941282,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 8,
+        "symbol1_version": "VER_1",
+        "guest": 88,
+        "diagnostic": ""
+      }
+    },
+    "hash": {
+      "before": {
+        "file": "6e7cc456366eaa9afc23d134016e025dd133a7cb2816eeff78e17417047707a0",
+        "needed": "libchoice.so",
+        "vn_file": "libchoice.so",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_2",
+            "hash": 5941282,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 8,
+        "symbol1_version": "VER_1",
+        "guest": 35,
+        "diagnostic": ""
+      },
+      "status": 0,
+      "diagnostic": "",
+      "dynsym_count": 2,
+      "hash_count": 1,
+      "jmprel_symbol": 1,
+      "after": {
+        "file": "43a236ea758e3bf9a3c9d710b9dc283ba08321ed1946d9b67e0d3c4324ecd7f9",
+        "needed": "VER_2",
+        "vn_file": "VER_2",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_2",
+            "hash": 5941282,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 58,
+        "symbol1_version": "VER_2",
+        "guest": 127,
+        "diagnostic": "$ELF: symbol lookup error: $ELF: undefined symbol: choice, version VER_2"
+      },
+      "separate": {
+        "file": "61115d0fafe779edae0c053005e8e398006a65937a09e44e7531cf505db7ea97",
+        "needed": "VER_2",
+        "vn_file": "VER_2",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_2",
+            "hash": 5941282,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 8,
+        "symbol1_version": "VER_1",
+        "guest": 88,
+        "diagnostic": ""
+      }
+    },
+    "both": {
+      "before": {
+        "file": "ace688e17678605c2a8e4ff2112d8fc75da73eb875351e73d66d9d9a579c3dfa",
+        "needed": "libchoice.so",
+        "vn_file": "libchoice.so",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_2",
+            "hash": 5941282,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 8,
+        "symbol1_version": "VER_1",
+        "guest": 35,
+        "diagnostic": ""
+      },
+      "status": 0,
+      "diagnostic": "",
+      "dynsym_count": 1,
+      "hash_count": 1,
+      "jmprel_symbol": 1,
+      "after": {
+        "file": "6891fdebd29808879e0a69bb4c35f738c531edcedefccce43862df91e4de033b",
+        "needed": "VER_2",
+        "vn_file": "VER_2",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_2",
+            "hash": 5941282,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 58,
+        "symbol1_version": "VER_2",
+        "guest": 127,
+        "diagnostic": "$ELF: symbol lookup error: $ELF: undefined symbol: choice, version VER_2"
+      },
+      "separate": {
+        "file": "97c6ef7961b08b96104a441d731ba4e8be2eabe58f63ee1bb3e7fa7ec60e200d",
+        "needed": "VER_2",
+        "vn_file": "VER_2",
+        "aux": {
+          "8": {
+            "name": "VER_1",
+            "hash": 5941281,
+            "flags": 0,
+            "next": 16
+          },
+          "58": {
+            "name": "VER_2",
+            "hash": 5941282,
+            "flags": 0,
+            "next": 0
+          }
+        },
+        "symbol1_index": 8,
+        "symbol1_version": "VER_1",
+        "guest": 88,
+        "diagnostic": ""
+      }
+    }
+  }
+}

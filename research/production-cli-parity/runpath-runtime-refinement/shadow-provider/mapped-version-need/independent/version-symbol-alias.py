@@ -11,6 +11,7 @@ import tempfile
 parser=argparse.ArgumentParser(description=__doc__)
 for key in ("fixture","editor","qemu","sysroot"):
     parser.add_argument(key,type=Path)
+parser.add_argument("--short-counts",action="store_true",help="Vary declared DYNSYM and SysV hash extents independently while retaining the JMPREL demand")
 args=parser.parse_args()
 sha=lambda data: hashlib.sha256(data).hexdigest()
 def scalar(data,offset):
@@ -48,9 +49,22 @@ with tempfile.TemporaryDirectory() as tmp:
     struct.pack_into("<H",common,0x55c6,58)
     common[0x55e0:0x55e4]=common[0x55a2:0x55a6]
     cases={}
-    for name,address in (("disjoint",0x85e0),("overlap",0x85a2)):
+    trials=[("disjoint",0x85e0,False,False),("overlap",0x85a2,False,False)]
+    if args.short_counts:
+        trials=[("full",0x85a2,False,False),("section",0x85a2,True,False),
+                ("hash",0x85a2,False,True),("both",0x85a2,True,True)]
+    sht=scalar(common,32)
+    stride,count=struct.unpack_from("<HH",common,46)
+    dynsym,=[sht+i*stride for i in range(count) if scalar(common,sht+i*stride+4)==11]
+    assert scalar(common,dynsym+20)==32 and scalar(common,dynsym+36)==16 and scalar(common,0x18c)==2
+    assert scalar(common,0x5044)>>8==1
+    for name,address,short_section,short_hash in trials:
         data=common.copy()
         struct.pack_into("<I",data,0x6fd8,address)
+        if short_section:
+            struct.pack_into("<I",data,dynsym+20,16)
+        if short_hash:
+            struct.pack_into("<I",data,0x18c,1)
         source=work/name
         source.write_bytes(data)
         source.chmod(0o755)
@@ -61,11 +75,14 @@ with tempfile.TemporaryDirectory() as tmp:
         target.chmod(0o755)
         run=subprocess.run([args.editor,"--replace-needed","libchoice.so","VER_2","--output",target,source],capture_output=True)
         entry=dict(before=before,status=run.returncode,diagnostic=run.stderr.decode().strip())
+        if args.short_counts:
+            entry.update(dynsym_count=scalar(data,dynsym+20)//16,hash_count=scalar(data,0x18c),
+                         jmprel_symbol=scalar(data,0x5044)>>8)
         if run.returncode:
             assert target.read_bytes()==b"sentinel"
         else:
             entry["after"]=observe(target)
-            if name=="overlap":
+            if address==0x85a2:
                 alternate=bytearray(target.read_bytes())
                 struct.pack_into("<I",alternate,0x6fd8,0x85e0)
                 witness=work/"separate"
