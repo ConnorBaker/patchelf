@@ -189,7 +189,7 @@ def SizeReader.read (r : SizeReader) (e : ElfFile) (bs : ByteArray) : Option UIn
     bs[sh.offset.val + relative]?
 
 def dynamicSizeReaders (input : ByteArray) (e : ElfFile) (i j : Nat) :
-    List (Nat × SizeReader) := Id.run do
+    List SizeReader := Id.run do
   let ph := e.header.phoff.val
   let sh := e.header.shoff.val
   let ps := ph + j * Layout.phdrSize + 32
@@ -201,20 +201,20 @@ def dynamicSizeReaders (input : ByteArray) (e : ElfFile) (i j : Nat) :
     if contains 0 Layout.ehdrSize pos ||
         (contains ph (e.phdrs.size * Layout.phdrSize) pos && !contains ps 16 pos) ||
         (contains sh (sections.size * Layout.shdrSize) pos && !contains ss 8 pos) then
-      reads := (pos, .file pos) :: reads
+      reads := .file pos :: reads
     for (p,k) in e.phdrs.zipIdx do
       if k != j && hasProgramPayload p && contains p.offset.val p.filesz.val pos &&
           !(p.type == Layout.PhType.PT_PHDR && p.offset.val == ph &&
             p.filesz.val == e.phdrs.size * Layout.phdrSize) then
         let n := (e.phdrs.extract 0 k).countP (·.type == p.type)
-        reads := (pos, .segment p.type n (pos-p.offset.val)) :: reads
+        reads := .segment p.type n (pos-p.offset.val) :: reads
     for (s,k) in sections.zipIdx do
       if k != i && s.type != Layout.ShType.SHT_NOBITS && s.type != Layout.ShType.SHT_NULL &&
           contains s.offset.val s.size.val pos then
         let name := e.shstrtab.bind (·.lookup s.name.toNat)
         let n := (sections.extract 0 k).countP fun t =>
           t.type == s.type && (e.shstrtab.bind (·.lookup t.name.toNat)) == name
-        reads := (pos, .sectionData s.type name n (pos-s.offset.val)) :: reads
+        reads := .sectionData s.type name n (pos-s.offset.val) :: reads
   return reads
 
 def retainsDynamicSizeBytes (src out : ByteArray) (before edited : ElfFile) : Bool := Id.run do
@@ -227,7 +227,7 @@ def retainsDynamicSizeBytes (src out : ByteArray) (before edited : ElfFile) : Bo
       dynamicSizeReaders src before i j else []
   if reads.isEmpty then return true
   let .ok parsed := parse out | return false
-  return reads.all fun (pos,r) => src[pos]?.isSome && src[pos]? == r.read parsed.elf out
+  return reads.all fun r => (r.read before src).any fun byte => r.read parsed.elf out == some byte
 
 end
 
