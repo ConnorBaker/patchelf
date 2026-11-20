@@ -1,0 +1,82 @@
+[
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-default-independent-jmf8tg4g/sources/NormalSourceWitness.lean",
+      "stored",
+      "/tmp/patchelf-packaging-optional-watch-sOyDekqP/complete cases/bluetooth/source",
+      "libc.so.6"
+    ],
+    "source": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+    "text": "libc.so.6",
+    "branch": "stored",
+    "report": "original-source witness (stored)",
+    "exit": 0,
+    "stdout": "original-source witness (stored)\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-default-independent-jmf8tg4g/sources/NormalSourceWitness.lean",
+      "vacant",
+      "/tmp/patchelf-packaging-optional-watch-sOyDekqP/complete cases/apt/source",
+      "$ORIGIN/lib"
+    ],
+    "source": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+    "text": "$ORIGIN/lib",
+    "branch": "vacant",
+    "report": "original-source witness (vacant)",
+    "exit": 0,
+    "stdout": "original-source witness (vacant)\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-default-independent-jmf8tg4g/sources/NormalSourceWitness.lean",
+      "jmprel",
+      "/tmp/patchelf-packaging-optional-watch-sOyDekqP/complete cases/now-2072/source",
+      "$ORIGIN/lib"
+    ],
+    "source": "1e4aa55f66d8df5e95a192e303f9ece7f045964c91cac6b36e5f775041c3f24b",
+    "text": "$ORIGIN/lib",
+    "branch": "jmprel",
+    "report": "original-source witness (jmprel)",
+    "exit": 0,
+    "stdout": "original-source witness (jmprel)\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.36.0-rc2-linux_aarch64/bin/lake",
+      "env",
+      "lean",
+      "-DmaxHeartbeats=200000",
+      "--run",
+      "/tmp/patchelf-default-independent-jmf8tg4g/sources/NormalSourceWitness.lean",
+      "adjacent",
+      "/tmp/patchelf-packaging-optional-watch-sOyDekqP/complete cases/interior-plt-root/source",
+      "shared"
+    ],
+    "source": "250b05b89e9e36d90af043a7e7c4d4a1d797ddba5bb1b594ed94e0936546deb4",
+    "text": "shared",
+    "branch": "adjacent",
+    "report": "original-source witness (adjacent)",
+    "exit": 0,
+    "stdout": "original-source witness (adjacent)\n",
+    "stderr": ""
+  }
+]
