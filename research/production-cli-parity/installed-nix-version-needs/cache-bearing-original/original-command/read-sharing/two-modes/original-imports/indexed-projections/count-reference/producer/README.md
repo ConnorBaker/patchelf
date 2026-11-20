@@ -36,3 +36,5 @@ Controls return a source-derived PLift certificate of the actual row theorem, th
 `python3 replay.py --repo <rebased checkout retaining frozen Git inputs> --sdk <Lean4.29.1 SDK>`
 
 One TemporaryDirectory restores the26-module product subset from the archived content-checked routes, compiles the proof/control, checks the kernel, regenerates the four actual originals, and removes itself on completion or failure. The packaged controller was syntax-checked; this record's build/control logs come from the same actual26-module run, not an additional full replay. No environment dumps or binary fixtures are archived here.
+
+The [header-selection theorem](header-selection/README.md) now derives the actual emitted table span, exact decremented count and 64-byte stride. It consumes the same cache assignment run as the writer. A byte-identical copy of the section table at a different address preserves all decoded records on both fixtures while changing the header's chosen location. Requiring the eight offset bytes to retain their value is a sufficient condition for this placement.
