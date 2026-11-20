@@ -1,0 +1,76 @@
+{
+  "cases": [
+    {
+      "source": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "text": "libc.so.6",
+      "policy": "ElfDenotation.RunpathChoice.Policy.stored",
+      "removal": "ElfDenotation.StableRemoval.Policy.changed (ElfDenotation.CommonRemoval.Policy.trailing)",
+      "middle": "1b8bd6dd0910e630c355ab5125dbda987917decc40e411be2e36c0d2a211f1bf",
+      "end": "8131e32f665b9392d7de36d2f784d06d113051e2919cc1dfca201ad0b0406e5f",
+      "source_qualified": true,
+      "ordinary_equal": true,
+      "names": 55,
+      "restored": true
+    },
+    {
+      "source": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "text": "$ORIGIN/lib",
+      "policy": "ElfDenotation.RunpathChoice.Policy.fresh",
+      "removal": "ElfDenotation.StableRemoval.Policy.changed (ElfDenotation.CommonRemoval.Policy.trailing)",
+      "middle": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886",
+      "end": "c8907c4c2e382e76a6c10fd8c0da48829540adc26879c14d988e450f2ddca134",
+      "source_qualified": true,
+      "ordinary_equal": true,
+      "names": 55,
+      "restored": true
+    },
+    {
+      "source": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "text": "xxxxxxxx",
+      "policy": "rehome",
+      "removal": "ElfDenotation.StableRemoval.Policy.changed (ElfDenotation.CommonRemoval.Policy.leading)",
+      "middle": "e59f6384db71a7c26102e274717a01dbae947fb0f36c9cc1dc2312301bcb3653",
+      "end": "da76c11143a5ab9e5b768760689cc19b2a455b4f6ad8c28e3861cf20eac62aa2",
+      "source_qualified": true,
+      "ordinary_equal": true,
+      "names": 9,
+      "restored": true
+    },
+    {
+      "source": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+      "text": "shared",
+      "policy": "rehome",
+      "removal": "ElfDenotation.StableRemoval.Policy.changed (ElfDenotation.CommonRemoval.Policy.leading)",
+      "middle": "92e89542b0aed9cd2b74f48fcc56fc869f3bff84ee2f5eddcf4fed5e025c1795",
+      "end": "e4feaf595d18a2e4c2af294effdea173d04bfd4d243e0303294a025bd33954dd",
+      "source_qualified": true,
+      "ordinary_equal": true,
+      "names": 9,
+      "restored": true
+    },
+    {
+      "source": "5d7becc8a81d4b16f7c150ff18b03133e917433ea737437c2fd108684293fba2",
+      "text": "shared",
+      "policy": "rehome",
+      "removal": "ElfDenotation.StableRemoval.Policy.changed (ElfDenotation.CommonRemoval.Policy.leading)",
+      "middle": "e653b683f89005b9b9d0781c7c749a325ef48665e30e5efc371f006deb3aed81",
+      "end": "59f39e977ce7744bf1814acc4616f0cafe7ba6d80f26ff952641862e06d84dae",
+      "source_qualified": true,
+      "ordinary_equal": true,
+      "names": 9,
+      "restored": true
+    }
+  ],
+  "refusals": [
+    {
+      "source": "766ea079b234d544e48fe46fe595f9a87f345fd75f0183c24985564c2b034681",
+      "text": "shared",
+      "error": "uncaught exception: unique adjacent allocated PROGBITS watch required"
+    },
+    {
+      "source": "2d272ea758cb49806d417877ffb51a87b3d877158f5a22c848f44ae8849f13a7",
+      "text": "$ORIGIN/lib",
+      "error": "uncaught exception: unique SYMTAB missing"
+    }
+  ]
+}
