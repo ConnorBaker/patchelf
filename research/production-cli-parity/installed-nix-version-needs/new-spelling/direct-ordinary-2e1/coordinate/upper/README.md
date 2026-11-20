@@ -1,0 +1,19 @@
+# Direct dynamic-coordinate lookup at the forced RPATH caller
+
+This rebind applies the direct array lookup at product `5df9b2da` to the ordinary forced-RPATH proof from `7a866b5a` and the checked converter from `198b29cb`. The source of each upper module matches its predecessor except for the smaller selector proof on the new reader. `ModePublication.originalCommand` still supplies the literal command equation for an admitted original, including the fixed and growing trailer cases. `LiteralPublication.publishes` and `OriginalComparison.checked` have separate cost roots. The public source qualifier retains its structural-model validity check. The upstream proof identifies this check as equivalent to validating the parsed output. [Coordinate comparison](../README.md)
+
+| Compiler root | Modules | Before, physical lines | After, physical lines |
+| --- | ---: | ---: | ---: |
+| Selector proof | 25 | 5,869 | 5,833 |
+| Checked converter | 164 | 33,569 | 33,533 |
+| Literal publication theorem | 208 | 40,512 | 40,476 |
+| Ordinary source qualifier | 213 | 40,776 | 40,740 |
+| Ordinary qualifier and side-by-side equivalence proof | 215 | 40,851 | 40,815 |
+
+Each cost counts distinct transitive modules, including product, research and the pinned Cli package, with the SDK recorded separately. The selected reader adds one production line. Its selector proof removes 37 research lines. The independent equivalence and its product binding add 75 lines to either ordinary closure. The actual upper path keeps all 104 research modules in the ordinary closure, including the original mode selector, parser and validator, both trailer paths, cache and relocation helpers, and literal dispatch. [All roots and nonblank counts](costs.json)
+
+Among those 104 research modules, 99 import the changed product transitively. `FitSelectors.dynamic_nonPath` previously unfolded the index-based implementation and used its coordinate lemma. It now follows from filtering the non-path rows. The object, symbol, version and import consumers still compile against the new implementation. The incidence file records direct module edges alongside individual occurrences of the coordinate and index selectors. The SDK import frontier includes meta imports such as the splice simplifier used by the optional product proof module. Initial staging attempts exposed an incomplete product namespace and a missed meta import. The final stage used one artifact tree and verified the compiler's `--deps` result for every module. [Consumer inventory](incidence.json) · [Before graph](before-graph.json.gz) · [After graph and artifact facets](after-graph.json.gz)
+
+The candidate and predecessor qualifiers returned byte-identical complete outputs for the canonical split store, the independently reordered store, the nominal-ownership control and the high tag-byte alias. Both source qualifiers declined the small split and the conflicting low-byte alias. The output comparison uses the qualified source assignments. No new native execution is attributed to this packet. [Six source classifications](public.log) · [Four file hashes](outputs.json)
+
+The replay verified all 217 nodes in the union of the selected callers, executable drivers and side comparison. Eight modules compiled afresh to their recorded artifact hashes, including the true ordinary caller. The Lean kernel accepted `ModePublication` and `AtAfter`. To reproduce, run `python3 replay.py --sdk SDK --imports BOUND --cli CLI_PACKAGE --out NEW --fresh ModeOutcome --fresh AtAfter`. The input artifact tree contains the candidate product and research modules from the after graph. The self-contained source map resolves the selected research files to immutable Git objects, the earlier checked source archive, and the comparison generator. [Replay](replay.py) · [Verified result](replay.log) · [Source authorities](research-sources.json.gz)
