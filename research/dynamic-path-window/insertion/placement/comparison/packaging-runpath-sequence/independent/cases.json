@@ -1,0 +1,204 @@
+[
+  {
+    "case": "apt",
+    "fixture": "apt.elf",
+    "sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+    "text": "$ORIGIN/lib",
+    "accept": true,
+    "author_exit": 0,
+    "author_middle_sha256": "a08d891d9f421b443a55a17d67090169c56a760787b10c40d98a919b69e50886",
+    "author_output_sha256": "c8907c4c2e382e76a6c10fd8c0da48829540adc26879c14d988e450f2ddca134",
+    "author_diagnostic": "ElfDenotation.NormalRunpath.Placement.pool\n",
+    "author_policy": "ElfDenotation.RunpathChoice.Policy.fresh\n"
+  },
+  {
+    "case": "bluetooth",
+    "fixture": "bluetooth.elf",
+    "sha256": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+    "text": "libc.so.6",
+    "accept": true,
+    "author_exit": 0,
+    "author_middle_sha256": "ca3599af789a557effc4517268108c7437d438ed51dd4c24ba2e44909e2a8d62",
+    "author_output_sha256": "13580acc59f3c1b036e40296fec26322f5d31d579b6d50e49f551b6ffb8087d6",
+    "author_diagnostic": "ElfDenotation.NormalRunpath.Placement.pool\n",
+    "author_policy": "ElfDenotation.RunpathChoice.Policy.stored\n"
+  },
+  {
+    "case": "glibc-alias-fresh",
+    "fixture": "glibc-alias-fresh.elf",
+    "sha256": "ca9b2074f072bb9e2bbeef6077e4a880c213b0fa4e1a16bcfaae943d1f420a53",
+    "text": "$ORIGIN/lib",
+    "accept": false,
+    "author_exit": 1,
+    "author_middle_sha256": "fe31c9efc28a253de8b8814be76b890070f857dfbdcfc63c8ad2eb22e3ddcabe",
+    "author_output_sha256": "fe31c9efc28a253de8b8814be76b890070f857dfbdcfc63c8ad2eb22e3ddcabe",
+    "author_diagnostic": "uncaught exception: stored/fresh: fresh RUNPATH violates elected observation profile; rehome: unique SYMTAB missing\n",
+    "author_policy": null
+  },
+  {
+    "case": "glibc-alias-stored",
+    "fixture": "glibc-alias-stored.elf",
+    "sha256": "ca9b2074f072bb9e2bbeef6077e4a880c213b0fa4e1a16bcfaae943d1f420a53",
+    "text": "libc.so.6",
+    "accept": true,
+    "author_exit": 0,
+    "author_middle_sha256": "9f0aec46f8be672177f9e2e6bb7e5acd0dcb36388971a03ff9b955a22b30716c",
+    "author_output_sha256": "e8c0e0d65ac279381627634a78f6b4afe6f08e52e5263b796ba58928dd269f9b",
+    "author_diagnostic": "ElfDenotation.NormalRunpath.Placement.pool\n",
+    "author_policy": "ElfDenotation.RunpathChoice.Policy.stored\n"
+  },
+  {
+    "case": "short-fresh",
+    "fixture": "short-fresh.elf",
+    "sha256": "f27aab4b66335c707284acec8bdccfc59b9a8a0e90467d7c981e8023032f21c1",
+    "text": "$ORIGIN/lib",
+    "accept": false,
+    "author_exit": 1,
+    "author_middle_sha256": "fe31c9efc28a253de8b8814be76b890070f857dfbdcfc63c8ad2eb22e3ddcabe",
+    "author_output_sha256": "fe31c9efc28a253de8b8814be76b890070f857dfbdcfc63c8ad2eb22e3ddcabe",
+    "author_diagnostic": "uncaught exception: stored/fresh: fresh RUNPATH overlaps relocation/name observation; rehome: unique SYMTAB missing\n",
+    "author_policy": null
+  },
+  {
+    "case": "short-stored",
+    "fixture": "short-stored.elf",
+    "sha256": "3e684aa86fe1e01f948d653fb701cd0cab125bf2f3ed9ba19676e35dc31dff76",
+    "text": "libc.so.6",
+    "accept": true,
+    "author_exit": 0,
+    "author_middle_sha256": "d808edbca22f95c74bbbe3aeb833691214ce19f62dd6866b95967b77cec9ec00",
+    "author_output_sha256": "237a12454df817aa89a2e271b81f2b3aa80d0e27304160ded2590b005c471251",
+    "author_diagnostic": "ElfDenotation.NormalRunpath.Placement.pool\n",
+    "author_policy": "ElfDenotation.RunpathChoice.Policy.stored\n"
+  },
+  {
+    "case": "relative-large",
+    "fixture": "relative-large.elf",
+    "sha256": "b3a4ef5fcc6eacf6e223255f1c74f36981d52cbdebe15001e52fdc4877b4679c",
+    "text": "$ORIGIN/lib",
+    "accept": true,
+    "author_exit": 0,
+    "author_middle_sha256": "06396b75cec1f2fcfdd58e61afcecc7da655e5a4a8072fac1e8a6aecc2656b7e",
+    "author_output_sha256": "a62356770383e853c3f77d6035de65d4578e113f51101c876e7c719b1b804cc4",
+    "author_diagnostic": "ElfDenotation.NormalRunpath.Placement.pool\n",
+    "author_policy": "ElfDenotation.RunpathChoice.Policy.fresh\n"
+  },
+  {
+    "case": "jump-large",
+    "fixture": "jump-large.elf",
+    "sha256": "e76737c547acaf4de039be6cb2b877b552e840fc3cd84a47716c054772fab65b",
+    "text": "$ORIGIN/lib",
+    "accept": false,
+    "author_exit": 1,
+    "author_middle_sha256": "fe31c9efc28a253de8b8814be76b890070f857dfbdcfc63c8ad2eb22e3ddcabe",
+    "author_output_sha256": "fe31c9efc28a253de8b8814be76b890070f857dfbdcfc63c8ad2eb22e3ddcabe",
+    "author_diagnostic": "uncaught exception: stored/fresh: virtual range has no unique file-backed LOAD mapping; rehome: unique SYMTAB missing\n",
+    "author_policy": null
+  },
+  {
+    "case": "unknown",
+    "fixture": "unknown.elf",
+    "sha256": "9fbc65879a6133abe923f21113932518204042d1410da3bdc084ad3d51fe3dc6",
+    "text": "$ORIGIN/lib",
+    "accept": false,
+    "author_exit": 1,
+    "author_middle_sha256": "fe31c9efc28a253de8b8814be76b890070f857dfbdcfc63c8ad2eb22e3ddcabe",
+    "author_output_sha256": "fe31c9efc28a253de8b8814be76b890070f857dfbdcfc63c8ad2eb22e3ddcabe",
+    "author_diagnostic": "uncaught exception: stored/fresh: unsupported AArch64 relocation type in symbol-query profile; rehome: unique SYMTAB missing\n",
+    "author_policy": null
+  },
+  {
+    "case": "no-spare",
+    "fixture": "no-spare.elf",
+    "sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "text": "shared",
+    "accept": true,
+    "author_exit": 0,
+    "author_middle_sha256": "92e89542b0aed9cd2b74f48fcc56fc869f3bff84ee2f5eddcf4fed5e025c1795",
+    "author_output_sha256": "e4feaf595d18a2e4c2af294effdea173d04bfd4d243e0303294a025bd33954dd",
+    "author_diagnostic": "ElfDenotation.NormalRunpath.Placement.rehome\n",
+    "author_policy": null
+  },
+  {
+    "case": "outside",
+    "fixture": "outside.elf",
+    "sha256": "48ddbfa3a04911b0025dbbea9241002b880ffe13aa1b0a4aae0121fe14286ca1",
+    "text": "shared",
+    "accept": true,
+    "author_exit": 0,
+    "author_middle_sha256": "1cf295c99a1fa5d07de24f6d28249a2b243f9fc1763a86062301d64cf8ae32b4",
+    "author_output_sha256": "d60295fb1f1398b0b6bbcee62d6859c3d6eb6c965b4e050f3cc7132dd72bdbde",
+    "author_diagnostic": "ElfDenotation.NormalRunpath.Placement.rehome\n",
+    "author_policy": null
+  },
+  {
+    "case": "split-short",
+    "fixture": "split-short.elf",
+    "sha256": "d6dc0fd19ba8827cf2930dd411f04e0f53b3218e06612306e49e19f8b34e6726",
+    "text": "libc.so.6",
+    "accept": true
+  },
+  {
+    "case": "split-long",
+    "fixture": "split-long.elf",
+    "sha256": "d6dc0fd19ba8827cf2930dd411f04e0f53b3218e06612306e49e19f8b34e6726",
+    "text": "$ORIGIN/lib",
+    "accept": false
+  },
+  {
+    "case": "one-byte-clear",
+    "fixture": "one-byte-clear.elf",
+    "sha256": "a8d69a063c570d6a992440c4fd38875cb43eb05ea8fb9112b3cfe94cddd99d16",
+    "text": "$ORIGIN/lib",
+    "accept": true
+  },
+  {
+    "case": "versym-got",
+    "fixture": "versym-got.elf",
+    "sha256": "6c0b4388a9328fe8869c7830b4f9c881a3371f4793cb72838f766b6954889c56",
+    "text": "shared",
+    "accept": false
+  },
+  {
+    "case": "versym-phdr",
+    "fixture": "versym-phdr.elf",
+    "sha256": "44c1a573cdd20533285fbb58095535a3c94679282cf760a5d2a5ba8f34bc9da2",
+    "text": "shared",
+    "accept": false
+  },
+  {
+    "case": "versym-note",
+    "fixture": "versym-note.elf",
+    "sha256": "01fa84267cbdeb513111ae61976d2e4b2d4f83cb620fede9f69a157f50dea772",
+    "text": "shared",
+    "accept": true
+  },
+  {
+    "case": "versym-outside-load",
+    "fixture": "versym-outside-load.elf",
+    "sha256": "80a7ae92324cb8a024c60cbe57f7a3f1e5cf065cd8c75777c7b7f33cdd5f0a66",
+    "text": "shared",
+    "accept": false
+  },
+  {
+    "case": "versym-no-versym",
+    "fixture": "versym-no-versym.elf",
+    "sha256": "4f0ef7c74e80195e3b983859b60d686c10be789d5375acfda6bffec26ae0341d",
+    "text": "shared",
+    "accept": true
+  },
+  {
+    "case": "versym-zero-prefix",
+    "fixture": "versym-zero-prefix.elf",
+    "sha256": "f843e886c1bc18d0f6ac809d233fb9b0f6c49336fa2000e5148caee1e4e20d6c",
+    "text": "shared",
+    "accept": true
+  },
+  {
+    "case": "product-plt-projection",
+    "fixture": "product-plt-projection.elf",
+    "sha256": "1e4aa55f66d8df5e95a192e303f9ece7f045964c91cac6b36e5f775041c3f24b",
+    "text": "$ORIGIN/lib",
+    "accept": false
+  }
+]

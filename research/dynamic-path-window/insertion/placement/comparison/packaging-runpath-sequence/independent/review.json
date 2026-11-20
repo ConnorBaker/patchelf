@@ -1,0 +1,93 @@
+{
+  "grade": "independent source-consistent incremental proof build and finite execution replay",
+  "author_publication": "e48c62f",
+  "selected_source_manifest_sha256": "7286f813cf15daffacbe045b7ba4f534205559c41485bcc2d4637e50c1514489",
+  "publication_all_420_source_and_direct_dependency_sets_match": true,
+  "selected": 420,
+  "fresh": 33,
+  "retained_source_transitive_identical": 387,
+  "fresh_owned": 596,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "fresh_actual_transitive_bindings": 9893,
+  "fresh_order_edges": 232,
+  "mismatches": 0,
+  "cases": 21,
+  "positive": 12,
+  "refused": 9,
+  "author_cases_exact_status_diagnostic_output_hash_matches": 11,
+  "all_selected_artifacts_unchanged_after_replay": true,
+  "literal_useful": {
+    "source_sha256": "3d24d9f3c8c2cb3f8bc63909d547f7d6690ace34bbb5b5663719925fcc3339d3",
+    "physical": 29,
+    "owned": 15,
+    "actual_positive": 4,
+    "source_refusal": 1,
+    "separately_charged": true,
+    "incident": "Initial do/match error branch incorrectly used tactic exact; failed source/log preserved; corrected return False.elim passes strict compile/audit."
+  },
+  "cost": {
+    "PackagingRunpathMain": {
+      "complete_compilation_source": {
+        "modules": 411,
+        "physical": 34529,
+        "nonblank": 31723
+      },
+      "ordinary_import_source": {
+        "modules": 411,
+        "physical": 34529,
+        "nonblank": 31723
+      }
+    },
+    "PackagingRunpath": {
+      "complete_compilation_source": {
+        "modules": 410,
+        "physical": 34514,
+        "nonblank": 31709
+      },
+      "ordinary_import_source": {
+        "modules": 410,
+        "physical": 34514,
+        "nonblank": 31709
+      }
+    },
+    "NormalRunpathSequence": {
+      "complete_compilation_source": {
+        "modules": 385,
+        "physical": 32836,
+        "nonblank": 30164
+      },
+      "ordinary_import_source": {
+        "modules": 385,
+        "physical": 32836,
+        "nonblank": 30164
+      }
+    },
+    "PackageVersionRunpath": {
+      "complete_compilation_source": {
+        "modules": 201,
+        "physical": 21341,
+        "nonblank": 19361
+      },
+      "ordinary_import_source": {
+        "modules": 201,
+        "physical": 21341,
+        "nonblank": 19361
+      }
+    }
+  },
+  "limitations": [
+    "Fixed-origin fresh/rehome family; interior placement successor is not selected.",
+    "Source pathless AArch64 supported profile; stored means existing pool text, not replacing an existing path.",
+    "SameThree observes bounded GNU Need/Def pair and eager VERSYM; pair retention is not consistency/hash validity/loader equivalence.",
+    "Current-file standalone removal applies to qualified newly inserted trailing path, not arbitrary general None.",
+    "CLI computes both files before writes, but separate writes are not atomic and string inequality does not exclude filesystem aliases.",
+    "String UTF8 command entry; arbitrary raw argv byte parity is not established.",
+    "No whole product suite or production-refinement claim; no code retirement or concision savings."
+  ],
+  "compiler_direct_graphs_checked": 420,
+  "compiler_direct_graph_mismatches": 0
+}

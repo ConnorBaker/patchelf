@@ -1,0 +1,42 @@
+[
+  {
+    "case": "apt",
+    "exit": 0,
+    "stdout": "literal Useful=fresh;actual run=ElfDenotation.NormalRunpath.Placement.pool\n",
+    "stderr": "",
+    "input_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+    "text": "$ORIGIN/lib"
+  },
+  {
+    "case": "bluetooth",
+    "exit": 0,
+    "stdout": "literal Useful=stored;actual run=ElfDenotation.NormalRunpath.Placement.pool\n",
+    "stderr": "",
+    "input_sha256": "3d5253cf914dc5fc2f750fa91bd21b4dbb9fce71a7c604a1c26443e6bb9b9124",
+    "text": "libc.so.6"
+  },
+  {
+    "case": "no-spare",
+    "exit": 0,
+    "stdout": "literal Useful=rehome;actual run=ElfDenotation.NormalRunpath.Placement.rehome\n",
+    "stderr": "",
+    "input_sha256": "a471922cf522134cbaa8d9d9140889bf4194e93cf02df5d65d99e1145fbb3635",
+    "text": "shared"
+  },
+  {
+    "case": "split-short",
+    "exit": 0,
+    "stdout": "literal Useful=fresh;actual run=ElfDenotation.NormalRunpath.Placement.pool\n",
+    "stderr": "",
+    "input_sha256": "d6dc0fd19ba8827cf2930dd411f04e0f53b3218e06612306e49e19f8b34e6726",
+    "text": "libc.so.6"
+  },
+  {
+    "case": "glibc-alias-fresh",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "uncaught exception: requested path is absent from the selected dynamic string pool; fresh observer; unique SYMTAB missing\n",
+    "input_sha256": "ca9b2074f072bb9e2bbeef6077e4a880c213b0fa4e1a16bcfaae943d1f420a53",
+    "text": "$ORIGIN/lib"
+  }
+]
