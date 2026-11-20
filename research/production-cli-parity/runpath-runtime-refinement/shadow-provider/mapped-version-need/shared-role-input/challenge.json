@@ -1,0 +1,55 @@
+{
+  "source": "19ae23abc4bd3b50fbbd3239c0c8dee5ee99e82ad7777a86cab2d93e09822191",
+  "output": "2f1564d767afc3657e20e745bb6acdaef595acb9e2012f71531f0fb449c7e706",
+  "cases": [
+    {
+      "label": "unchanged",
+      "offset": null,
+      "digest": "2f1564d767afc3657e20e745bb6acdaef595acb9e2012f71531f0fb449c7e706",
+      "original": "Except.ok ()",
+      "shared": "Except.ok ()"
+    },
+    {
+      "label": "padding",
+      "offset": 22032,
+      "digest": "92b35e56b4b8e03b63c6fd44caeb99fedf6763d82448b5acc93efff3d1d6b22e",
+      "original": "Except.ok ()",
+      "shared": "Except.ok ()"
+    },
+    {
+      "label": "hash",
+      "offset": 22036,
+      "digest": "9ee3e9f53cddd4478eb48ae30bae4a2ededc1baa33dd1532e454b289cfbb12da",
+      "original": "Except.error \"versioned dynamic symbol bindings changed\"",
+      "shared": "Except.error \"mapped dependency or GNU version meaning changed\""
+    },
+    {
+      "label": "flags",
+      "offset": 22040,
+      "digest": "3db50350e068fb9c76906ab6f8a4057847d35cfc523d460e22c83df05a3632ed",
+      "original": "Except.error \"mapped GNU provider or auxiliary requirements differ\"",
+      "shared": "Except.error \"mapped dependency or GNU version meaning changed\""
+    },
+    {
+      "label": "other",
+      "offset": 22042,
+      "digest": "4bba73a6ff8e74174dbcf1f9959b9338c95028bce0566a685afbdcf5c5d06c2a",
+      "original": "Except.error \"versioned dynamic symbol bindings changed\"",
+      "shared": "Except.error \"mapped dependency or GNU version meaning changed\""
+    },
+    {
+      "label": "mapped-needed",
+      "offset": 28504,
+      "digest": "98c9926e7d8b51773b107e2cd3a46610c44d94512d7c3dfbb484a8a25d5dc198",
+      "original": "Except.error \"mapped dependency names differ after replacement\"",
+      "shared": "Except.error \"mapped dependency or GNU version meaning changed\""
+    },
+    {
+      "label": "mapped-provider",
+      "offset": 22020,
+      "digest": "d2ffb149f00223a0737a90cfac7bb7ab04efa5715019f5eeef043b56763282e9",
+      "original": "Except.error \"versioned dynamic symbol bindings changed\"",
+      "shared": "Except.error \"mapped dependency or GNU version meaning changed\""
+    }
+  ]
+}
