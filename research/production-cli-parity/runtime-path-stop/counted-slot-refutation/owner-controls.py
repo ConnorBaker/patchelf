@@ -32,3 +32,9 @@ sym, = [r for r in rows if r[1] == 11]
 assert sym[6] == pool and sym[9] == 24 and data[sym[4]+24+4] == 18
 struct.pack_into("<BBHQQ", data, sym[4]+24+4, 17, 0, pool, addr+7, 1)
 (args.out / "data-symbol.so").write_bytes(data)
+
+# Keep the data export at a known relative offset while varying its observed byte.
+for relative in (38, 39, 40, 42, 46):
+    changed = bytearray(data)
+    struct.pack_into("<Q", changed, sym[4]+24+8, addr+relative)
+    (args.out / f"data-at-{relative}.so").write_bytes(changed)
