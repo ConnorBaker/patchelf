@@ -1,0 +1,10 @@
+arm	ok	before=[(some libz.so.1), (some libz.so.1)] winner=(2, 2) occurrences=(1, 1) destinations=(1281, 1281) names=(28, 28)
+s390x	ok	before=[(some libz.so.1), (some libz.so.1)] winner=(1, 1) occurrences=(1, 1) destinations=(1243, 1243) names=(28, 28)
+section	ok	before=[(some zlibVersion), (some libz.so.1)] winner=(2, 2) occurrences=(1, 1) destinations=(822, 822) names=(28, 28)
+runtime	ok	before=[(some libz.so.1), (some zlibVersion)] winner=(2, 2) occurrences=(1, 1) destinations=(822, 822) names=(28, 28)
+reroot	ok	before=[(some libz.so.1), (some zlibVersion)] winner=(2, 2) occurrences=(1, 1) destinations=(822, 822) names=(28, 27)
+duplicate	ok	before=[(some ZLIB_1.2.0), (some ZLIB_1.2.0)] winner=(27, 27) occurrences=(2, 2) destinations=(1281, 1281) names=(28, 28)
+to-empty	ok	before=[(some libz.so.1), (some libz.so.1)] winner=(2, 2) occurrences=(1, 1) destinations=(0, 0) names=(28, 28)
+from-empty	ok	before=[(some ), (some )] winner=(2, 2) occurrences=(1, 1) destinations=(1281, 1281) names=(28, 28)
+from-absent	refused	no common stored index for runtime and section names
+identity	refused	identity edit

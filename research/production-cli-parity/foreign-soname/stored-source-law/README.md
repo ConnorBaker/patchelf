@@ -1,0 +1,33 @@
+# Stored SONAME in two independently read ELF roles
+
+The operation sets the last SONAME in each elected dynamic table. A present empty name has value `some []`; absence has value `none`. Other string declarations keep their order, spelling and multiplicity. The linking and runtime tables can refer to different bytes and can disagree before the edit. Their common request is a byte spelling. Each role may realize it with its own original pool index. See the production equations in `lean/Patchelf/Elf/ClassSoname.lean` at the production pin below.
+
+[The source theorem](sources/StoredSonameSource.lean) proves that success of the executable source classifier implies success of the actual production `setClassSoname` with arbitrary page size and keep flag. Reading the returned bytes gives the requested ordered declarations in each role. The raw dynamic rows are independently accounted for in each table, with only its last SONAME value replaced. Both independently elected VERDEF tables retain their decoded names and raw records. One observer starts at SHT_GNU_verdef and follows the section's numeric string-table link. The other starts at PT_DYNAMIC, follows DT_VERDEF/NUM and DT_STRTAB/STRSZ, and uses an explicit caller-supplied bounded table extent. The proof permits different contents in these observers. [Linked reader](sources/LinkedVerdef.lean) · [runtime reader](sources/RuntimeVerdef.lean)
+
+[The command theorem](sources/StoredSonameCommand.lean) reaches the ordinary top-level invocation `--set-soname WORD --output DEST input.elf`. Its sufficient criterion `(prepareCommand extent src text).isOk` inspects source bytes and proposed scalar assignments. In addition it checks the source cache trace and the actual class-dispatch flag condition. Given the raw operand resolution and the observed source-file read, it derives the same IO action as the ordinary output writer, including its handling of file creation, permissions and errors. Environmental IO may fail. The [publication bridge](sources/SonamePublication.lean) and the pure and command endpoints were checked with Lean 4.29.1, a 200,000-heartbeat ceiling and the three standard axioms.
+
+## Applicability
+
+The modifying family consists of direct-runtime ET_DYN files with both last slots already present, a NUL-free requested spelling stored in each original pool, two compatible row assignments, and source read footprints that license those assignments. The raw relocation observer is preserved on the direct architecture profile. Both version readers must accept the source. These are sufficient conditions for one representation. The qualifying functions derive the target facts from original numeric rows, original strings, the finite proposed writes and the original observers. They call neither the setter nor a reader of its output. Calling `prepareCommand` requires no witness of a successful target operation. The interpreter and writer are the production definitions. [Plan](sources/StoredSonamePlan.lean) · [role projection](sources/SonameProjection.lean) · [actual relocation readback](sources/SonameRelocations.lean)
+
+The report distinguishes an old SONAME spelling that already satisfies the request, a present empty spelling, and a missing tag. The separate [identity law](sources/StoredSonameIdentity.lean) returns the identical source for matching visible input across both roles. Installing a missing SONAME and storing an entirely new spelling remain outside this certificate. Raw operands containing embedded NUL also lie outside the visible-text sufficient profile.
+
+## Controls
+
+The ten ordinary binary invocations all succeeded. Eight literal source-qualified modifying inputs produced the exact two-word construction and the independent readers reopened all eight outputs. In ARMhf and s390x Debian libz, the source SONAME value was also the base Verdaux name index (1311 and 1253). The setter moved the SONAME value to the already-stored libc.so.6 index (1281 and 1243), retaining every one of the 28 version-name occurrences. The split controls swap which role already sees zlibVersion. Re-rooting just the runtime definition table at its second record and decrementing its declared count leaves 28 linked names and 27 runtime names, before and after. The duplicate source has two declarations and elected last slot 27. The present-empty controls exercise both directions. The original absent source and identity command fall outside the modifying family as intended. [Literal source outcomes](expected.tsv) · [source deltas, request and actual output hashes](controls.json)
+
+The source observer decodes every retained reference. A malformed inactive predecessor can make the full ordered reader fail even if a particular loader uses the valid last entry. External loader-name equivalence, arbitrary ELF and all SONAME representations are outside the result. See the sibling link-client study for native observations.
+
+## Reproduction and cost
+
+Use the [production provenance](../cce-independent-provenance/README.md) at production commit `cce725c43eee49df94334af6e4cbfd08a6ac00fe` with binary SHA-256 `6bac92f88244089447f354a1f4961ef95422b62010c07eb073695879becfa685`. Supply the ordinary study's unedited ARMhf and s390x Debian libraries. The input hashes are checked before use.
+
+```sh
+python3 replay.py --production /path/to/built/cce725c4 --sdk /path/to/lean-4.29.1 \
+  --arm /path/to/armhf/libz.so.1 --s390x /path/to/s390x/libz.so.1 --out /new/dir
+python3 inventory.py /new/dir /path/to/built/cce725c4 /path/to/lean-4.29.1 /new/inventory.json.gz
+```
+
+The [source index](source-index.json) includes shared proof modules reconstructed byte-for-byte from the original occurrence-136 archive. The first integration exposed a simplification timeout in a publication lemma that had passed against the donor build. Splitting option elimination from the actual reader and writer binds discharged the same public statement on the frozen source. An earlier comparison based on the mutable donor would have missed this failure. No production code was retired.
+
+The compiler-selected pure endpoint imports 13 research modules (1,087 physical lines) and 11 production modules (3,351). The public command theorem imports 20 research modules (1,476 lines), 86 production modules (25,335) and two existing Cli modules (1,778). Including the separate identity theorem and literal qualifier driver gives 22 research modules (1,516). The inventory counts complete modules, including shared proofs. This establishes source-useful acceptance for one family and gives its cost. It supplies no whole-port concision improvement. [Compiler-selected imports and module measurements](bindings.json.gz)
