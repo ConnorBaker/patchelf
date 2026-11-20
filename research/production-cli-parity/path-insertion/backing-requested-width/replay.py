@@ -29,7 +29,7 @@ archive = "research/production-cli-parity/verdef-cleanup/ordered-occurrences/joi
 watch = "research/production-cli-parity/path-insertion/occupied-path-choice/"
 equality = "research/lean-api-audits/backing-origin-equivalence/"
 def git(*args):
-    return subprocess.check_output(["git", "-C", pr, *args])
+    return subprocess.check_output(["git", "-C", pr.parent, *args])
 def read(revision, path):
     return git("show", revision + ":" + path)
 assert git("rev-parse", "HEAD").decode().strip() == trial
