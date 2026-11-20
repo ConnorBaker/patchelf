@@ -1,0 +1,168 @@
+diff --git a/lean/Patchelf/Elf/ClassPlacement.lean b/lean/Patchelf/Elf/ClassPlacement.lean
+index e740faef..ed31c7c3 100644
+--- a/lean/Patchelf/Elf/ClassPlacement.lean
++++ b/lean/Patchelf/Elf/ClassPlacement.lean
+@@ -11,6 +11,12 @@ def uniqueIndex {α} (items : Array α) (p : α → Bool) (role : String) : Exce
+   let #[i] := indices | throw s!"expected one {role}"
+   return i
+ 
++/-- A unique numeric coordinate is independent of its position in DYNAMIC. -/
++def dynamicValue (rows : Array (Nat × Nat)) (tag : Nat) (role missing : String) : Except String Nat := do
++  let i ← uniqueIndex rows (fun row => row.1 == tag) role
++  let some (_,value) := rows[i]? | throw missing
++  return value
++
+ def need (ok : Bool) (why : String) : Except String Unit :=
+   if ok then pure () else throw why
+ 
+@@ -179,10 +185,7 @@ def View.mappedDynamic (v : View) (bs : ByteArray) (layers : List LoadPages) (or
+ 
+ def View.mappedPool (v : View) (bs : ByteArray) (layers : List LoadPages) (rows : Array (Nat × Nat)) :
+     Except String (Nat × ByteArray) := do
+-  let coord := fun (tag : Nat) => do
+-    let ix ← uniqueIndex rows (fun (k,_) => k == tag) "runtime string-table coordinate"
+-    let some (_,val) := rows[ix]? | throw "missing tag"
+-    pure val
++  let coord := fun tag => dynamicValue rows tag "runtime string-table coordinate" "missing tag"
+   let addr ← coord 5
+   let pool ← v.runtimeBytes (some layers) bs addr (← coord 10)
+   return (addr,pool)
+@@ -192,26 +195,34 @@ def View.mappedStringTable (v : View) (bs : ByteArray) (layers : List LoadPages)
+   let (_,rows) ← v.mappedDynamic bs layers origin
+   return (rows,← v.mappedPool bs layers rows)
+ 
++structure DynamicStringRole where
++  table : Span
++  rows : Array (Nat × Nat)
++  pool : Span
++
++def View.directStringRole (v : View) (bs : ByteArray) (originError coordinate missing : String) :
++    Except String DynamicStringRole := do
++  let i ← uniqueIndex v.segments (·.kind == 2) "runtime DYNAMIC"
++  let p := v.format.field bs v.format.program (v.phBase i)
++  let table ← v.backing bs (p .address) (p .fileSize)
++  need (table.pos == p .offset) originError
++  let rows ← v.format.rows bs table
++  let select := fun tag => dynamicValue rows tag coordinate missing
++  return ⟨table,rows,← v.backing bs (← select 5) (← select 10)⟩
++
++def View.mappedRefs (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) := do
++  let (rows,_,pool) ← v.mappedStringTable bs layers origin
++  refStrings pool rows
++
+ def runtimeStrings (v : View) (bs : ByteArray) : Except String (Array (Nat × ByteArray)) := do
+   if let some layers := v.i386Pages bs then
+     let origins ← v.i386ProgramOrigins bs layers
+-    let views ← origins.mapM fun origin => do
+-      let (rows,_,pool) ← v.mappedStringTable bs layers origin
+-      refStrings pool rows
++    let views ← origins.mapM (v.mappedRefs bs layers)
+     let some refs := views.head? | throw "no runtime program table"
+     need (views.all (· == refs)) "loader contexts disagree on dynamic strings"
+     return refs
+-  let i ← uniqueIndex v.segments (·.kind == 2) "runtime DYNAMIC"
+-  let p := v.format.field bs v.format.program (v.phBase i)
+-  let span ← v.backing bs (p .address) (p .fileSize)
+-  need (span.pos == p .offset) "DYNAMIC runtime mapping differs from its file origin"
+-  let rows ← v.format.rows bs span
+-  let select := fun (tag : Nat) => do
+-    let ix ← uniqueIndex rows (fun (k,_) => k == tag) "runtime string-table coordinate"
+-    let some (_,value) := rows[ix]? | throw "missing tag"
+-    pure value
+-  let pool ← v.backing bs (← select 5) (← select 10)
+-  refStrings (pool.bytes bs) rows
++  let r ← v.directStringRole bs "DYNAMIC runtime mapping differs from its file origin" "runtime string-table coordinate" "missing tag"
++  refStrings (r.pool.bytes bs) r.rows
+ 
+ /-- One linked table, followed by the executable and opened-object tables in
+ fixed role order. Coincident physical origins still denote two consumers. -/
+@@ -219,9 +230,7 @@ def View.stringRoles (v : View) (bs : ByteArray) : Except String (List (Array (N
+   let linked ← v.dynamicStrings bs
+   let some layers := v.i386Pages bs | return [linked, ← runtimeStrings v bs]
+   let roles ← v.i386ProgramRoles bs layers
+-  let mapped ← roles.mapM fun origin => do
+-    let (rows,_,pool) ← v.mappedStringTable bs layers origin
+-    refStrings pool rows
++  let mapped ← roles.mapM (v.mappedRefs bs layers)
+   return linked :: mapped
+ 
+ def pathTag (tag : Nat) := tag == 15 || tag == 29
+@@ -256,8 +265,7 @@ def agreeI386Projection (bs : ByteArray) (project : Array (Nat × ByteArray) →
+   let some layers := v.i386Pages bs | return
+   let linked := project (← v.dynamicStrings bs)
+   for origin in ← v.i386ProgramOrigins bs layers do
+-    let (rows,_,pool) ← v.mappedStringTable bs layers origin
+-    need (project (← refStrings pool rows) == linked) "section and mapped dynamic strings differ"
++    need (project (← v.mappedRefs bs layers origin) == linked) "section and mapped dynamic strings differ"
+ 
+ def agreeI386Strings (bs : ByteArray) := agreeI386Projection bs id
+ 
+diff --git a/lean/Patchelf/Elf/ClassSoname.lean b/lean/Patchelf/Elf/ClassSoname.lean
+index 3c455e3b..25b53a2f 100644
+--- a/lean/Patchelf/Elf/ClassSoname.lean
++++ b/lean/Patchelf/Elf/ClassSoname.lean
+@@ -12,10 +12,7 @@ def sonameRequest (rows : Array (Nat × ByteArray)) (text : ByteArray) : Array (
+   (setLastString? rows 14 text).getD (#[(14,text)] ++ rows)
+ 
+ /-- Each source table keeps the pool selected by its own consumer. -/
+-structure SonameRole where
+-  table : Span
+-  rows : Array (Nat × Nat)
+-  pool : Span
++abbrev SonameRole := DynamicStringRole
+ 
+ def sonameRoles (v : View) (input : ByteArray) : Except String (List SonameRole) := do
+   need ((v.i386Pages input).isNone) "SONAME storage reuse requires direct runtime mapping"
+@@ -23,17 +20,8 @@ def sonameRoles (v : View) (input : ByteArray) : Except String (List SonameRole)
+   let pool ← v.section input ".dynstr"
+   need (v.sections[dyn.link]? == some pool) "linked SONAME pool differs"
+   let rows ← v.format.rows input dyn.file
+-  let i ← uniqueIndex v.segments (·.kind == 2) "runtime DYNAMIC"
+-  let p := v.format.field input v.format.program (v.phBase i)
+-  let table ← v.backing input (p .address) (p .fileSize)
+-  need (table.pos == p .offset) "runtime DYNAMIC origin differs"
+-  let runtime ← v.format.rows input table
+-  let field : Nat → Except String Nat := fun tag => do
+-    let i ← uniqueIndex runtime (fun r => r.1 == tag) "runtime string coordinate"
+-    let some row := runtime[i]? | throw "missing runtime coordinate"
+-    pure row.2
+-  let strings ← v.backing input (← field 5) (← field 10)
+-  return [⟨dyn.file,rows,pool.file⟩,⟨table,runtime,strings⟩]
++  let runtime ← v.directStringRole input "runtime DYNAMIC origin differs" "runtime string coordinate" "missing runtime coordinate"
++  return [⟨dyn.file,rows,pool.file⟩,runtime]
+ 
+ /-- Source-only row assignments are licensed against all other owned readers.
+     Distinct consumers may select distinct stored occurrences of the same text. -/
+diff --git a/lean/Patchelf/Elf/MappedVersym.lean b/lean/Patchelf/Elf/MappedVersym.lean
+index 2c09da3e..7edc11ca 100644
+--- a/lean/Patchelf/Elf/MappedVersym.lean
++++ b/lean/Patchelf/Elf/MappedVersym.lean
+@@ -114,10 +114,7 @@ def Role.exports (r : Role) := (r.lookup, r.symbols, r.names, r.objects)
+ def observeRows (v : View) (bs : ByteArray) (layers : List LoadPages) (dyn : Nat)
+     (rows : Array (Nat × Nat)) (poolBytes : ByteArray) : Except String Role := do
+   let tag := 0x6ffffff0
+-  let select := fun (k : Nat) => do
+-    let j ← uniqueIndex rows (·.1 == k) "versioned symbol table coordinate"
+-    let some (_,address) := rows[j]? | throw "missing versioned symbol coordinate"
+-    return address
++  let select := fun tag => dynamicValue rows tag "versioned symbol table coordinate" "missing versioned symbol coordinate"
+   let f := v.format
+   let read := v.runtimeBytes (some layers) bs
+   let hasVersions := rows.any (·.1 == tag)
+diff --git a/lean/Patchelf/Elf/VersionDefinitions.lean b/lean/Patchelf/Elf/VersionDefinitions.lean
+index aa87e757..315260a9 100644
+--- a/lean/Patchelf/Elf/VersionDefinitions.lean
++++ b/lean/Patchelf/Elf/VersionDefinitions.lean
+@@ -14,10 +14,8 @@ structure VersionDefinitions where
+ 
+ def verdefTag (code : Nat) := code == 0x6ffffffc || code == 0x6ffffffd
+ 
+-def versionDefinitionTagValue (rows : Array (Nat × Nat)) (tag : Nat) : Except String Nat := do
+-  let i ← uniqueIndex rows (fun (k,_) => k == tag) "version-definition coordinate"
+-  let some (_,value) := rows[i]? | throw "missing dynamic tag"
+-  return value
++def versionDefinitionTagValue (rows : Array (Nat × Nat)) (tag : Nat) : Except String Nat :=
++  dynamicValue rows tag "version-definition coordinate" "missing dynamic tag"
+ 
+ /-- A sufficiently bounded profile of the two counted relative chains. Each
+     definition owns its auxiliaries up to the next definition. Gaps are allowed.
