@@ -1,0 +1,5 @@
+# Combined foreign and optimized query replay
+
+Production `68befb1f18e04c57b844505266ea8b462ee48a22` joins `f639798`, `59dc73d` and `df458b4`. The original declarative first common index is compiled using the proved window search at `Site.choose_eq_chooseImpl`. Reading the identifying bytes and the class header still selects the same runtime and independent section tables. The 158-target production build produced SHA-256 `dd271f1daf940b34c3b6cb111fee1b4d51c20dca524b3b341b248fab165f9998`.
+
+A new execution of the 16 groups yielded identical results and emitted hashes to the separate foreign 59dc73d source. Reached and ident_footprint compiled against the combined production and strict SDK, and leanchecker separately replayed the two production modules and the research module. The earlier native code and full suite records carry their own source qualifications. The named-cache guard on both cuts misses renamed loader-visible PT_NOTE payloads; whole-cache absence remains open on both of these revisions. [Reproduction source](../replay.py) · [Combined receipt](receipt.json) · [Axioms](axioms.txt) · [Kernel replay](kernel.txt)
