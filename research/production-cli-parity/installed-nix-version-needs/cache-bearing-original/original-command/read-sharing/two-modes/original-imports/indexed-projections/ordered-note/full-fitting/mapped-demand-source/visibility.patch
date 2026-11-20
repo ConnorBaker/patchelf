@@ -1,0 +1,11 @@
+--- a/LinkedNamesHeld.lean
++++ b/LinkedNamesHeld.lean
+@@ -14,7 +14,7 @@
+     intro i hi a z h
+     obtain ⟨off,_,h⟩ := stepOk h
+     cases off <;> cases h <;> exact ⟨_,rfl,by simp_all⟩))
+-private theorem keepStep {entries : PathNameRole → Except String (List MappedRequirements.DemandEntry)} {size : Nat} {role : PathNameRole} (hit : versionStep size origin available entries role xs = .ok z) :
++theorem keepStep {entries : PathNameRole → Except String (List MappedRequirements.DemandEntry)} {size : Nat} {role : PathNameRole} (hit : versionStep size origin available entries role xs = .ok z) :
+     ∃ ys, z = .yield ys ∧ (r ∈ xs → r ∈ ys) := by
+   unfold versionStep at hit
+   obtain ⟨es,_,rest⟩ := stepOk hit
