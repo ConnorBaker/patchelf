@@ -59,7 +59,7 @@ def layout (src : ByteArray) (s : PathNameSource) (allowUnshared : Bool := false
   let some loaded := common | throw "no loaded version vector"
   let align := Nat.lcm 2 (max 1 (f.field src f.sectionTable (v.shBase index) .alignment))
   let reads := (← MappedPathSet.prepare src s 29).reads ++ (← MappedPathSet.objectProtection src s) ++
-    (← MappedPathSet.versionResources src s).2
+    (← MappedPathSet.versionResources src s)
   return ⟨decl,dyn,program.file,stop,slot,loaded,nominalBacked,align,reads⟩
 
 /-- Both the original and candidate independently license this placement. The

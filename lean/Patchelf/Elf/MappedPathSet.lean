@@ -316,36 +316,24 @@ def relativeReads (area : Span) (reads : List Span) : List Span :=
 def versionNameSpan (pool : Span) (index : Nat) (name : ByteArray) : Span :=
   ⟨pool.pos+index,name.size+1⟩
 
-def auxiliaryName (index : Nat) (a : StoredNeeded.Auxiliary) : Nat × ByteArray :=
-  (index,a.2.2.2.1)
+def versionNameSpans (pool : Span) (index : Nat) (provider : ByteArray)
+    (req : Nat × List (Nat × StoredNeeded.Auxiliary)) : List Span :=
+  versionNameSpan pool index provider :: req.2.map fun (i,a) => versionNameSpan pool i a.2.2.2.1
 
 /-- Original version records and their resolved names constrain fitted pool writes.
     Each runtime byte keeps its own elected page origin, including split records. -/
 def versionResources (src : ByteArray) (source : PathNameSource) :
-    Except String (List ByteArray × List Span) := do
-  let designate := fun (pool : Span) (ref : Nat × ByteArray) =>
-    (ref.2,versionNameSpan pool ref.1 ref.2)
-  let mut names := []
-  let mut reads := []
-  let linked ← PathVersionNeeds.sectionsWith auxiliaryName (fun pool i name aux =>
-    ((i,name)::aux.2).map (designate pool)) src source.view
-  for groups in linked do
-    for group in groups do
-      for (name,span) in group do
-        names := name::names
-        reads := span::reads
+    Except String (List Span) := do
+  let mut reads := (← PathVersionNeeds.sectionsWith versionNameSpans src source.view).flatten.flatten
   for (_,roles) in source.worlds do
     for role in roles do
-      let entries ← MappedRequirements.demandRowsWith auxiliaryName source.view src role.layers role.rows role.pool
+      let entries ← MappedRequirements.demandRows source.view src role.layers role.rows role.pool
       let mut spans := []
       if !entries.isEmpty then
         let addr ← dynamicValue role.rows 5 "ambiguous pool" "missing pool"
         let pool ← source.view.runtimeOrigin (some role.layers) src addr role.pool.size
         for e in entries do
-          for ref in (e.providerIndex,e.provider)::e.requirement.2 do
-            let (name,span) := designate pool ref
-            names := name::names
-            reads := span::reads
+          reads := versionNameSpans pool e.providerIndex e.provider e.occurrences ++ reads
           spans := e.reads ++ spans
       if role.rows.any (·.1 == 0x6ffffff0) then
         let addr ← dynamicValue role.rows 0x6ffffff0 "ambiguous VERSYM" "missing VERSYM"
@@ -356,7 +344,7 @@ def versionResources (src : ByteArray) (source : PathNameSource) :
         for j in [:span.len] do
           if let some off ← initialOffset role.layers src.size (span.pos+j) then
             reads := ⟨off,1⟩::reads
-  return (names.eraseDups,reads)
+  return reads
 
 /-- Original path support, realized bytes and observations used to authorize that write. -/
 structure VersionSlot (src : ByteArray) where
@@ -377,7 +365,7 @@ def versionSlot (src : ByteArray) (area : Span) (index : Nat) (old text : ByteAr
     (r.rows.filter (fun row => pathTag row.1)).map Prod.snd == #[index] &&
     (StringTable.mk r.pool).lookup index == some old)) "versioned path coordinates differ"
   let span := Span.mk (area.pos+index) (old.size+1)
-  let (_,resources) ← versionResources src s
+  let resources ← versionResources src s
   let mut reads := (← prepare src s 29 false).reads ++ resources ++ (← objectProtectionAt src s (.ok [span]))
   for r in s.linked do reads := r.extent :: reads
   for (_,rs) in s.worlds do
@@ -408,8 +396,7 @@ def versionSlot (src : ByteArray) (area : Span) (index : Nat) (old text : ByteAr
 def spellingPlan (src : ByteArray) (source : PathNameSource) (text : ByteArray)
     (force : Bool) : Except String (StoredNeeded.Words × List Span) := do
   need (supported source true && bounded source) "short spelling requires bounded supported consumers"
-  let (versionNames,versionReads) ← versionResources src source
-  need (versionNames.length ≤ 128) "too many fitted version names"
+  let versionReads ← versionResources src source
   let v := source.view
   let objectReads := (← objectProtection src source) ++ versionReads
   let mut words := []
