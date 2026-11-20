@@ -12,8 +12,10 @@ trap 'rm -rf "$out"' EXIT
 export PATH="$sdk/bin:$PATH"
 export LEAN_PATH="$out:$objects:$product/.lake/packages/Cli/.lake/build/lib/lean"
 cd "$out"
-for mod in WireFrame SourceIdentity ProviderFrame ProviderEdit; do
+cp "$here/../canonical/src/NeedWalk.lean" .
+lean -j1 -DwarningAsError=true -o NeedWalk.olean NeedWalk.lean
+for mod in WireFrame SourceIdentity ProviderFrame ProviderEdit WholeProvider SharedField; do
   cp "$here/$mod.lean" .
   lean -j1 -DwarningAsError=true -o "$mod.olean" "$mod.lean"
 done
-leanchecker --verbose WireFrame SourceIdentity ProviderFrame ProviderEdit
+leanchecker --verbose NeedWalk WireFrame SourceIdentity ProviderFrame ProviderEdit WholeProvider SharedField
