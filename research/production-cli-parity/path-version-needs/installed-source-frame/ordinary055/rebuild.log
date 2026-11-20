@@ -1,0 +1,60 @@
+PlanName 'VersionSupport.PlanName.refs' depends on axioms: [propext, Quot.sound]
+'VersionSupport.PlanName.chosen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VersionSupport.PlanName.atIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VersionSupport.PlanName.plannedName' depends on axioms: [propext, Classical.choice, Quot.sound]
+Patchelf.Elf.ClassViewFrame 
+SectionSupport 'VersionSupport.sections_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+VirtualRecord 'VersionSupport.virtual_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+RuntimeSupport 'VersionSupport.chain_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+DemandSupport 'VersionSupport.reopened' depends on axioms: [propext, Classical.choice, Quot.sound]
+Certify 'VersionSupport.qualify' depends on axioms: [propext, Quot.sound]
+Relocations 
+ProgramBacking 
+AllocationBacking 
+Patchelf.Elf.ClassDynamicReadback 
+NoteMemoryView 'Patchelf.Elf.ClassView.DormantFrame.view_emit_footprint' depends on axioms: [propext, Classical.choice, Quot.sound]
+MappedElection 'Patchelf.Elf.ClassView.MappedElection.selectors' depends on axioms: [propext, Classical.choice, Quot.sound]
+SonameProjection 'Patchelf.Research.Soname.qualifyAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+PathScalarRecords 
+StoredVersion 'VersionSupport.storedVersion' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProjectedSpellingPool 
+NameFrame 'names_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'names_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+SourceNameCells 'Patchelf.Elf.ClassView.RuntimePathStop.sourceNames' depends on axioms: [propext, Classical.choice, Quot.sound]
+MappedNameCells 'Patchelf.Elf.ClassView.RuntimePathStop.mappedNames' depends on axioms: [propext, Classical.choice, Quot.sound]
+SelectedElection 'Patchelf.Elf.ClassView.RuntimePathStop.electRows' depends on axioms: [propext, Classical.choice, Quot.sound]
+SelectedWorld 'Patchelf.Elf.ClassView.RuntimePathStop.inputWorld' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.RuntimePathStop.namePair' depends on axioms: [propext, Classical.choice, Quot.sound]
+SelectedCollect 
+RoleEvidence 
+NameWalkDefs 
+RoleWalk 'Patchelf.Elf.ClassView.RoleWalk.reads_of_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+SelectedSections 'Patchelf.Elf.ClassView.RuntimePathStop.fixedPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.RuntimePathStop.qualifySectionsText' depends on axioms: [propext, Classical.choice, Quot.sound]
+SelectedRole 'Patchelf.Elf.ClassView.RuntimePathStop.rolePairText' depends on axioms: [propext, Classical.choice, Quot.sound]
+HashFrame 'HashFrame.sysv_frame' depends on axioms: [propext, Quot.sound]
+'HashFrame.gnu_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HashFrame.counts_congr' depends on axioms: [propext, Quot.sound]
+HashReplay 
+HashSource 'Patchelf.Elf.ClassView.RuntimePathStop.stableGNU' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.RuntimePathStop.stableSysV' depends on axioms: [propext, Classical.choice, Quot.sound]
+CountSupports 
+RolesLight 
+CountsForRows 'Patchelf.Elf.ClassView.RuntimePathStop.countsForRows' depends on axioms: [propext, Classical.choice, Quot.sound]
+RoleOutcome 
+FreshStored 'VersionSupport.fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+ObjectSupport 
+ObjectPayloadSupport 'VersionSupport.objectPayload_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VersionSupport.objectValues_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+ObjectJoin 
+Dirty 
+ObjectPayloadCertify 'VersionSupport.payloadFrameSource' depends on axioms: [propext, Quot.sound]
+'VersionSupport.payloadResource' depends on axioms: [propext, Quot.sound]
+ObjectResource 
+CountedProof 'Patchelf.Elf.ClassView.MappedPathSet.checked_meaning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.MappedPathSet.identity_useful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.MappedPathSet.chooseSet_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.ClassView.MappedPathSet.raw_identity_useful' depends on axioms: [propext, Classical.choice, Quot.sound]
+PublicStored 'VersionSupport.publicStored' depends on axioms: [propext, Classical.choice, Quot.sound]
+PublicPlace 'VersionSupport.publicPlace' depends on axioms: [propext, Classical.choice, Quot.sound]
+PlaceFiles 
