@@ -1,0 +1,9 @@
+# Independently mapped version auxiliaries
+
+For each original AArch64 DSO the linked GNU version requirement describes VERS_1 through its normal string pool. The runtime header at virtual address 0x60000/file offset 0x20000 points to a Vernaux record at virtual address 0x70000. Its original file offset is 0x30000 on the linear source and 0x40000 on the split source. Each record belongs to a mapped LOAD. The glibc client calls answer() in a fresh process. Two separately compiled, versioned providers let the call identify the selected search directory.
+
+Run `python3 replay.py /absolute/path/to/patchelf /fresh/output` on AArch64 Linux with a native C compiler. The archived minimal local compiler fixtures are the low-address controls from the high-address requirement-reader experiment. The generator preserves a separate linked table and installs the two independently mapped runtime records.
+
+The unmasked 1714cbc2 editor sets the RUNPATH on both previously working DSOs. Both calls change from 35 to 88. The actual version observer at 8b809a14 reads matching full semantics on the linear original and emitted file and fails with `unsupported mapped VERNEED auxiliary backing` on the split original. The virtual relative offset is identical on both. A width change to the permitted address alone does not resolve this distinction. The independent prior stored-APT corpus had 30 changed SET outputs with matching version requirements and 29 byte identities. One of those identities uses the existing partial-DYNAMIC loader-identity rule; its ordinary registered table reader reports an unterminated table.
+
+Compare.lean runs the selected role reader on a tab-delimited list of label, original and emitted paths. It compares the actual ordered version demands of each registered origin. Glibc observations and the new checker’s admission are separate results.
