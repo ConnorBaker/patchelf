@@ -1,0 +1,9 @@
+# Which SONAME reaches a new downstream ARM client?
+
+GNU ld can record the library's declared SONAME in a newly produced client's NEEDED entry even when the input filename is different. The experiment links an ARM ELF client against the actual emitted DSO, forces a reference to `zlibVersion`, and decodes the client's NEEDED. It also reads the library's PT_DYNAMIC, DT_STRTAB and DT_STRSZ using its file-backed LOAD. These inputs have a unique file mapping for the entire declared string pool. This second reading is a file interpretation of the runtime metadata. The experiment does not launch an ARM loader.
+
+The unmodified input is Debian's ARM hard-float zlib, SHA-256 `3be252240c726af7af9a54e385e660c6302e0d31610231340fa0da118efa252b`. The two distinguishing inputs start from that exact file. Each gives the section table a copied DYNAMIC table. One changes the section-table SONAME and one changes the program-table SONAME. Both use the existing string `zlibVersion` in the same pool. GNU ld records that new spelling in the consumer only when the section view changes. [Debian package](https://deb.debian.org/debian/pool/main/z/zlib/zlib1g_1.3.dfsg+really1.3.1-1+deb13u1_armhf.deb)
+
+All nine upstream requests produced the requested consumer NEEDED. On the original package the runtime name agrees in all three cases. On the two split files, two requests leave the prior runtime name and four produce a runtime name without a NUL terminator in the declared pool. Lean 136f2c8e refused all nine with `not64Bit`. Thus both the short identity and a grown replacement need separate source and emitted observations if the supported contract includes both clients. [Exact inputs, binary identities and outcomes](136f.json)
+
+Run `check.py --library LIBZ --editor LEAN --upstream CPP --work NEW_DIRECTORY` with GNU ld supporting `armelf_linux_eabi`. The source check pins the extracted library. [Portable generator and actual link invocation](check.py)

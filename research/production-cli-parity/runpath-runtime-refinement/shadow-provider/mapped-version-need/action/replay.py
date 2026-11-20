@@ -8,12 +8,13 @@ import subprocess
 parser = argparse.ArgumentParser()
 for arg in ["source","work","lean","lake"]:
     parser.add_argument("--"+arg, type=Path, required=True)
-parser.add_argument("--proof", type=Path, default=Path(__file__).with_name("FactorAction.lean"))
+parser.add_argument("--proof", type=Path, default=Path("FactorAction.lean"),
+                    help="proof file, relative to the evidence directory or absolute")
 a = parser.parse_args()
 stage = a.work.resolve()
 stage.mkdir(exist_ok=False)
 here = Path(__file__).resolve().parent
-shutil.copy2(a.proof,stage/"FactorAction.lean")
+shutil.copy2(here / a.proof,stage/"FactorAction.lean")
 shutil.copy2(here/"ReadAction.lean",stage/"ReadAction.lean")
 source = bytearray(a.source.read_bytes())
 def word(buf, offset, val):
