@@ -4,6 +4,8 @@ The planned research recommendation is complete. The whole executable ELF port, 
 
 ## Current state
 
+A [shared indexed section reading](production-cli-parity/installed-nix-version-needs/cache-bearing-original/original-command/read-sharing/two-modes/original-imports/indexed-projections/README.md) now derives both actual consumers from one traversal law. Fitting gets byte spans on the cache-erased image; publication gets semantic demands on the original and final images. The public proof shrank by 12 physical lines. The initial recursive collector failed on an encoded 32,768-section input; the revised core `List.mapM` collector returned every selected demand.
+
 The [linked version reader comparison](production-cli-parity/installed-nix-version-needs/cache-bearing-original/original-command/read-sharing/two-modes/original-imports/README.md#decision-on-the-current-baseline) passed kernel checking on the exact current inputs. Returning the already decoded demands removed a repeated traversal but added 59 lines, with overlapping timing ranges. The shorter implementation remains selected.
 
 The [symbol-prefix comparison](production-cli-parity/path-version-needs/mapped-symbol-prefix/README.md) proves equality of the actual ordered reader, including refusals, when repeated symbol extents share a backed origin. Interpreted import resolution on the installed Nix library took 4.18–4.72 seconds with sharing and 10.39–10.44 seconds previously in two runs each. It adds 19 production lines. A failed sample can repeat work. Production selection and native command performance remain open.
