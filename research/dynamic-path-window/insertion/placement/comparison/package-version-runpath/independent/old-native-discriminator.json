@@ -1,0 +1,46 @@
+{
+  "alias": {
+    "sha256": "ca9b2074f072bb9e2bbeef6077e4a880c213b0fa4e1a16bcfaae943d1f420a53",
+    "command": [
+      "/tmp/patchelf-package-version-independent-xhcsjf8j/native-discriminator/alias",
+      "--version"
+    ],
+    "exit": 0,
+    "stdout": "apt 2.8.4 (arm64)\n",
+    "stderr": "",
+    "source_unchanged": true
+  },
+  "fresh": {
+    "sha256": "6fbfed57a022c7499388ea20a00b7443159b92306c8f1f13a1428bcbe88c777b",
+    "command": [
+      "/tmp/patchelf-package-version-independent-xhcsjf8j/native-discriminator/fresh",
+      "--version"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "/tmp/patchelf-package-version-independent-xhcsjf8j/native-discriminator/fresh: /lib/aarch64-linux-gnu/libc.so.6: version `GLIBC_2.34$ORIGIN/lib' not found (required by /tmp/patchelf-package-version-independent-xhcsjf8j/native-discriminator/fresh)\n",
+    "source_unchanged": true
+  },
+  "stored": {
+    "sha256": "9f0aec46f8be672177f9e2e6bb7e5acd0dcb36388971a03ff9b955a22b30716c",
+    "command": [
+      "/tmp/patchelf-package-version-independent-xhcsjf8j/native-discriminator/stored",
+      "--version"
+    ],
+    "exit": 0,
+    "stdout": "apt 2.8.4 (arm64)\n",
+    "stderr": "",
+    "source_unchanged": true
+  },
+  "clear-target": {
+    "sha256": "5f2bf1670077d20126c28b2640d162d6f27fc96719743d50e142e5d87aff2f11",
+    "command": [
+      "/tmp/patchelf-package-version-independent-xhcsjf8j/native-discriminator/clear-target",
+      "--version"
+    ],
+    "exit": 0,
+    "stdout": "apt 2.8.4 (arm64)\n",
+    "stderr": "",
+    "source_unchanged": true
+  }
+}

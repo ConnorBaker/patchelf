@@ -1,0 +1,59 @@
+{
+  "selection": "actual compiler --deps, including meta imports",
+  "roots": {
+    "PackageVersionMain": {
+      "complete_compilation_source": {
+        "modules": 203,
+        "physical": 21408,
+        "nonblank": 19424
+      },
+      "ordinary_import_source": {
+        "modules": 203,
+        "physical": 21408,
+        "nonblank": 19424
+      }
+    },
+    "PackageVersionRunpath": {
+      "complete_compilation_source": {
+        "modules": 201,
+        "physical": 21341,
+        "nonblank": 19361
+      },
+      "ordinary_import_source": {
+        "modules": 201,
+        "physical": 21341,
+        "nonblank": 19361
+      }
+    },
+    "EagerRunpath": {
+      "complete_compilation_source": {
+        "modules": 193,
+        "physical": 20650,
+        "nonblank": 18721
+      },
+      "ordinary_import_source": {
+        "modules": 193,
+        "physical": 20650,
+        "nonblank": 18721
+      }
+    },
+    "QualifyRunpath": {
+      "complete_compilation_source": {
+        "modules": 178,
+        "physical": 19633,
+        "nonblank": 17776
+      },
+      "ordinary_import_source": {
+        "modules": 178,
+        "physical": 19633,
+        "nonblank": 17776
+      }
+    }
+  },
+  "limitations": [
+    "Source LOC includes proofs and elaboration code, not executable size.",
+    "Ordinary-import source is not a runtime/declaration-reachability measurement.",
+    "SDK and declared external-library dependencies are hashed separately, not charged as project source."
+  ],
+  "full_records": "compiler-dependencies.tar.gz/result.json"
+}
