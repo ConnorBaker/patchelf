@@ -588,15 +588,13 @@ def runRemoveNeeded (p : Parsed) : IO UInt32 :=
 def runReplaceNeeded (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure do
     let pairs := [(p.positionalArg! "old" |>.as! String, p.positionalArg! "new" |>.as! String)]
-    let (target, invalidate) ← (Patchelf.Elf.NeededReplacement.plan pe.elf pairs true).mapError
-      (Run.badPrecondition "replace-needed")
-    let some target := target | return .bytes input
-    legacyCacheEdit invalidate false input pe fun cleaned parsed => do
-      if cleaned == input then return .bytes (Patchelf.Elf.encodeEditWith opts.pageSize pe.elf target)
-      let (target, _) ← (Patchelf.Elf.NeededReplacement.plan parsed.elf pairs true).mapError
-        (Run.badPrecondition "replace-needed")
-      let some target := target | throw (Run.badPrecondition "replace-needed" "cache invalidation changed replacement applicability")
-      return .bytes (Patchelf.Elf.encodeEditWith opts.pageSize parsed.elf target)
+    let onError := Run.badPrecondition "replace-needed"
+    let some request ← (Patchelf.Elf.NeededReplacement.request input pe.elf pairs).mapError onError | return .bytes input
+    let result ← legacyCacheEdit request.invalidate false input pe fun cleaned parsed => do
+      return .bytes (← (request.apply cleaned parsed.elf opts.pageSize true).mapError onError)
+    if let .bytes out := result then
+      (request.check out).mapError onError
+    return result
 
 def runSetSoname : Parsed → IO UInt32 :=
   dynHandler "setSoname" fun p _ tv h =>

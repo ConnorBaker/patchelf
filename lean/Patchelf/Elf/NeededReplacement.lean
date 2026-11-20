@@ -1,6 +1,7 @@
 module
 
-public import Patchelf.Elf.Encoder
+public import Patchelf.Elf.PoolGrowth
+public import Patchelf.Elf.SectionNeeded
 import Std.Data.HashMap.Basic
 
 public section
@@ -14,7 +15,6 @@ private structure OutputPool where
   table : StringTable
   added : Std.HashMap String Nat := {}
   changed : Bool := false
-  invalidateCache : Bool := false
 
 private def replaceRef (names : Names) (source : StringTable) (offset : Nat)
     (pool : OutputPool) (allowSuffix : Bool) (reuseExisting : Bool) : Except String (Nat × OutputPool) := do
@@ -23,15 +23,15 @@ private def replaceRef (names : Names) (source : StringTable) (offset : Nat)
   let some old := String.fromUTF8? bytes | return (offset, pool)
   let some target := names[old]? | return (offset, pool)
   if target == old then return (offset, pool)
-  let pool := {pool with changed := true, invalidateCache := pool.invalidateCache || !allowSuffix}
+  let pool := {pool with changed := true}
   if let some dest := pool.added[target]? then return (dest, pool)
   if allowSuffix && old.endsWith target then
     return (offset + bytes.size - target.toUTF8.size, pool)
   if reuseExisting then
     if let some dest := pool.table.findOffsetOf target.toUTF8 then
-      return (dest, {pool with invalidateCache := true})
+      return (dest, pool)
   let (table, dest) := pool.table.append target
-  return (dest, {pool with table, added := pool.added.insert target dest, invalidateCache := true})
+  return (dest, {pool with table, added := pool.added.insert target dest})
 
 private def replaceVersions (names : Names) (e : ElfFile) (count dsIdx : Nat)
     (ds : StringTable) (pool : OutputPool) (reuseExisting : Bool) : Except String (ElfFile × OutputPool) := do
@@ -60,15 +60,14 @@ private def replaceVersions (names : Names) (e : ElfFile) (count dsIdx : Nat)
   let e := e.updateSectionContent i (.raw Layout.ShType.SHT_GNU_VERNEED (by decide) out)
   if shared then return (e, strings)
   let effects := {pool with
-    changed := pool.changed || strings.changed
-    invalidateCache := pool.invalidateCache || strings.invalidateCache}
+    changed := pool.changed || strings.changed}
   return (e.updateSectionContent link (.strtab strings.table), effects)
 
 /-- Resolve DT_NEEDED and version-need filenames against their original, linked pools.
     A chain or cycle in the requested map is a single substitution at each occurrence. -/
-def plan (e : ElfFile) (pairs : List (String × String)) (reuseExisting : Bool := false) :
-    Except String (Option ElfFile × Bool) := do
-  if pairs.isEmpty then return (none, false)
+private def allocate (e : ElfFile) (pairs : List (String × String)) (reuseExisting : Bool := false) :
+    Except String (Option ElfFile) := do
+  if pairs.isEmpty then return none
   let some i := e.dynamicIdx | throw ("missing dynamic section")
   let some rows := e.dynamic | throw ("missing dynamic section")
   let some dsIdx := e.dynstrIdx | throw ("missing .dynstr")
@@ -86,8 +85,75 @@ def plan (e : ElfFile) (pairs : List (String × String)) (reuseExisting : Bool :
       pool := next
       out := out.set! k {row with value := dest.toUInt64}
   let (e, finalPool) ← replaceVersions names (e.updateSectionContent i (.dynamic out)) count dsIdx ds pool reuseExisting
-  if !finalPool.changed then return (none, false)
+  if !finalPool.changed then return none
   let e := e.updateSectionContent dsIdx (.strtab finalPool.table)
-  return (some e, finalPool.invalidateCache)
+  return some e
+
+abbrev Observation := List StoredNeeded.Value × StoredNeeded.VersionRequirements
+
+local instance : DecidableEq StoredNeeded.Auxiliary :=
+  inferInstanceAs (DecidableEq (Nat × Nat × Nat × StoredNeeded.Names))
+
+local instance : DecidableEq StoredNeeded.VersionRequirements :=
+  inferInstanceAs (DecidableEq (List (Nat × List StoredNeeded.Auxiliary)))
+
+structure Request where
+  options : List (String × String)
+  hasRuntime : Bool
+  wanted : Observation
+  invalidate : Bool
+
+def asBytes (pairs : List (String × String)) :=
+  pairs.map fun (x,y) => (x.toUTF8,y.toUTF8)
+
+private def isSuffix (old new : ByteArray) :=
+  new.size ≤ old.size && old.extract (old.size-new.size) old.size == new
+
+/-- Compute the requested dual-view names and retain upstream's cache behavior for
+    a change confined to suffix references of DT_NEEDED rows. -/
+def request (src : ByteArray) (e : ElfFile) (pairs : List (String × String)) : Except String (Option Request) := do
+  let hasRuntime := e.phdrs.any (·.type == Layout.PhType.PT_DYNAMIC)
+  let (owners,versions) ← if hasRuntime then StoredNeeded.interpret src else SectionNeeded.interpret src
+  let act := StoredNeeded.action (asBytes pairs)
+  let names := owners.map act
+  if names == owners then return none
+  let invalidate := owners.any fun owner =>
+    let next := act owner
+    owner != next && (owner.1 || !isSuffix owner.2.1 next.2.1 || !isSuffix owner.2.2 next.2.2)
+  return some ⟨pairs,hasRuntime,(names,versions),invalidate⟩
+
+/-- Check the actual interpreted result, including after cache removal and retained-section edits. -/
+def Request.check (r : Request) (out : ByteArray) : Except String Unit := do
+  let observed ← if r.hasRuntime then StoredNeeded.interpret out else SectionNeeded.interpret out
+  unless observed = r.wanted do throw "replacement changes an elected dependency or version requirement"
+
+/-- Stored indices are source-qualified. A newly allocating layout must pass the same
+    runtime and section interpretation before its bytes may be published. -/
+def Request.apply (r : Request) (src : ByteArray) (e : ElfFile) (pageSize : Option Nat)
+    (reuseExisting := false) : Except String ByteArray := do
+  let stored := if r.hasRuntime then StoredNeeded.set src (asBytes r.options)
+    else .error "section-only replacement requires a linked-table plan"
+  let out ← match stored with
+    | .ok certified => pure certified.val
+    | .error reason => do
+      let some target ← allocate e r.options reuseExisting | throw reason
+      pure (encodeEditWith pageSize e target)
+  r.check out
+  return out
+
+/-- The public stored path passes the same postcondition checked on an allocating
+    fallback. The preconditions concern only the input and the requested observation. -/
+theorem Request.stored_success {r : Request} {src : ByteArray}
+    (runtime : r.hasRuntime = true)
+    (seen : StoredNeeded.interpret src = .ok (owners,versions))
+    (wanted : r.wanted = (owners.map (StoredNeeded.action (asBytes r.options)),versions))
+    (h : StoredNeeded.Useful src (asBytes r.options)) (e : ElfFile) (page : Option Nat) (reuse : Bool) :
+    ∃ out, r.apply src e page reuse = .ok out ∧ StoredNeeded.interpret out = .ok r.wanted := by
+  obtain ⟨cert,run⟩ := StoredNeeded.useful h
+  obtain ⟨old,aux,source,target⟩ := cert.property.2
+  rw [seen] at source
+  cases source
+  rw [← wanted] at target
+  exact ⟨cert.val,by simp [Request.apply,runtime,run,Request.check,target,Bind.bind,Except.bind,pure,Except.pure],target⟩
 
 end Patchelf.Elf.NeededReplacement
