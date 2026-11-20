@@ -20,4 +20,7 @@ def main (files : List String) : IO Unit := do
     let repair := PathOccurrences.repairVersion src roles t true out
     let writer := fun (page : Option Nat) => setClassPath src t true none (page.getD 4096) false
     let fall := do (← PathOccurrences.evidence src t true).place src t true none writer
+    let doneCandidate := fun candidate => candidate >>= fun candidateOut =>
+      MappedPathSet.finish src roles t true candidateOut (some (PathOccurrences.repairVersion src roles t true))
+    IO.println s!"multiple={PathOccurrences.multiple roles}; original={stat (MappedPathSet.check src roles t true src)}; class={stat (writer none)}; classFinished={stat (doneCandidate (writer none))}; storedFinished={stat (doneCandidate (MappedPathSet.stored src roles 15 t))}; storedMatchesPublished={(doneCandidate (MappedPathSet.stored src roles 15 t)).toOption==some published}"
     IO.println s!"{file}: ordinaryMatchesPublished={out==published}; fallbackMatchesPublished={fall.toOption==some published}; cache={reprStr ((ResolutionCache.cacheOwner src pe.elf).map (·.isSome))}; actionsIdentity={src==st.bytes}; ordinaryIdentity={src==out}; check={stat checker}; repair={stat repair}; fallback={stat fall}; ready={stat (PathOccurrences.checkOrRepair src roles t true out)}"
