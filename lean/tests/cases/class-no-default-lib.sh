@@ -36,10 +36,13 @@ def table(data):
 def trial(source, dest):
     data = source.read_bytes()
     start, pair, physical, end, _ = table(data)
-    idx = next((i for i, (k, _) in enumerate(physical[:end]) if k == tag), end)
+    indices = [i for i, (key, _) in enumerate(physical[:end]) if key == tag]
+    idx = indices[0] if indices else end
     old = physical[idx][1] if idx < end else 0
     want = bytearray(data)
-    pair.pack_into(want, start+idx*pair.size, tag, old | bit)
+    # The upstream reader selects the first flags value and glibc selects the last.
+    for i in {idx, indices[-1] if indices else end}:
+        pair.pack_into(want, start+i*pair.size, tag, (physical[i][1] if i < end else 0) | bit)
     subprocess.run([tool, "--output", dest, "--no-default-lib", source], check=True)
     assert dest.read_bytes() == want, source
     subprocess.run([tool, "--no-default-lib", dest], check=True)
@@ -69,7 +72,11 @@ with tempfile.TemporaryDirectory() as temp:
     pair.pack_into(duplicate,start+end*pair.size,tag,0x20)
     fixture = work/"duplicate"
     fixture.write_bytes(duplicate)
-    trial(fixture,work/"selected-first")
+    trial(fixture,work/"selected-ends")
+    assert physical[end+2] == (0,0)
+    pair.pack_into(duplicate,start+(end+1)*pair.size,tag,0x10)
+    fixture.write_bytes(duplicate)
+    trial(fixture,work/"untouched-middle")
     if platform.machine() == "aarch64":
         c = work/"sample.c"
         c.write_text("int answer(void){ return 42; }\n")
