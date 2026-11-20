@@ -20,3 +20,5 @@ After running the parent package's build and replay, pass the four original inpu
 python3 check.py --inputs "$inputs" --outputs "$outputs" --imports "$imports" \
   --mathlib "$mathlib" --lake "$lake" --oracle "$upstream" --out "$fresh"
 ```
+
+A second reviewer rebuilt the seven leaves and audited 163 owned declarations. That reviewer originally authored one of them, CommonRemovedObservation. I checked each fresh source, artifact, compiler binding to the pinned parent and preceding leaves, and actual audit log. I then rebuilt the two stable-removal leaves from 7173dd2 on an isolated copy of exactly those 354 parent artifacts plus seven rebuilt artifacts. Their 54 and four owned declarations respectively used only the three standard axioms. These independent builds reused the established parent. Across the nine compile records, 3,222 comparisons checked the pinned prior artifacts available at each stage. The stable extension handles an already empty path list by returning the current buffer unchanged. Its identity law concerns ELF bytes. [Verification records](reverse-build.json) · [Stable implementation](../../stable-removal/sources/StableRemoval.lean)
