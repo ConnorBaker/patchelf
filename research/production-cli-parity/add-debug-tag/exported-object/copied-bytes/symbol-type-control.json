@@ -1,0 +1,116 @@
+{
+  "candidate": "f2dff2bbe069fb1d0c9c8439eab3232cfc9489bf",
+  "hash": "d65b9359029f8e2cac8f26040b4f48bebf31da94b3ac5c34fd5250f0b4952df9",
+  "provider_symbol_sizes": 4,
+  "previous_linked_importer": {
+    "0": {
+      "orig": [
+        0,
+        "00000000",
+        ""
+      ],
+      "cmd": [
+        0,
+        ""
+      ],
+      "out": [
+        0,
+        "15000000",
+        ""
+      ],
+      "sentinel": false,
+      "sites": [
+        260,
+        8240
+      ]
+    },
+    "1": {
+      "orig": [
+        0,
+        "00000000",
+        ""
+      ],
+      "cmd": [
+        1,
+        "patchelf: debug insertion would alter an observed symbol object"
+      ],
+      "out": null,
+      "sentinel": true,
+      "sites": [
+        260,
+        8240
+      ]
+    },
+    "2": {
+      "orig": [
+        0,
+        "00000000",
+        ""
+      ],
+      "cmd": [
+        0,
+        ""
+      ],
+      "out": [
+        0,
+        "15000000",
+        ""
+      ],
+      "sentinel": false,
+      "sites": [
+        260,
+        8240
+      ]
+    },
+    "5": {
+      "orig": [
+        0,
+        "00000000",
+        ""
+      ],
+      "cmd": [
+        0,
+        ""
+      ],
+      "out": [
+        0,
+        "15000000",
+        ""
+      ],
+      "sentinel": false,
+      "sites": [
+        260,
+        8240
+      ]
+    },
+    "6": {
+      "orig": [
+        0,
+        "00000000",
+        ""
+      ],
+      "cmd": [
+        0,
+        ""
+      ],
+      "out": [
+        0,
+        "15000000",
+        ""
+      ],
+      "sentinel": false,
+      "sites": [
+        260,
+        8240
+      ]
+    }
+  },
+  "relinked_NOTYPE": {
+    "0/src/libprobe.so": "9eff5b05cc972492fb00b2337d85df8faa087d63aa8921a4119010f4b02717ac",
+    "0/edit/libprobe.so": "2e0fdb8f3aa3f91dab1741760162aa25fb2aa9eafab24b52e297b401f960c74d",
+    "main-linked-notype": "e35f460d8684483a33ca02af0e9739300a85cd23af7de155d1f3ef692536865b",
+    "relocation": "Relocation section '.rel.dyn' at offset 0x1b4 contains 1 entry:\n Offset     Info    Type                Sym. Value  Symbol's Name\n0804af74  00000105 R_386_COPY             0804af74   oldcell",
+    "original_stdout_hex": "00000000",
+    "out_stdout_hex": "15000000"
+  }
+}
