@@ -1,0 +1,131 @@
+{
+  "product_parent": "055b7bcb",
+  "source_reuse": "f26f6603 exact Certify/Dirty; original physical/VirtualFrame proposition unchanged",
+  "modules": [
+    {
+      "module": "Certify",
+      "source": "/tmp/patchelf-nix-object-cached/Certify.lean",
+      "source_sha256": "f7fe0cd0430e00da119050183ae1aa03c6abde63b9efe8839b66be2011371d6b",
+      "artifact": "/tmp/patchelf-nix-object-cached/Certify.olean",
+      "artifact_sha256": "b385f118f0b46bd135fee1fe1ceb473b9914ecd14cc16c820c91226bec74f7ba",
+      "physical": 99,
+      "nonblank": 92
+    },
+    {
+      "module": "Dirty",
+      "source": "/tmp/patchelf-nix-object-cached/Dirty.lean",
+      "source_sha256": "6cdd47e865bcee0edeefc8b7be8c85911a036cd7bf7d052f537e43fbce2529a9",
+      "artifact": "/tmp/patchelf-nix-object-cached/Dirty.olean",
+      "artifact_sha256": "e93e29c4e36b3f5aefc00823edc214ae2d17cf7687a3f6834aaae6f0f5935ddd",
+      "physical": 45,
+      "nonblank": 41
+    },
+    {
+      "module": "ObjectSupport",
+      "source": "/tmp/patchelf-nix-object-cached/ObjectSupport.lean",
+      "source_sha256": "7dec8f93caa885eea4f0c57f214a8673d876493ed8cd42e38712a4d5e0592086",
+      "artifact": "/tmp/patchelf-nix-object-cached/ObjectSupport.olean",
+      "artifact_sha256": "5a3a39daa825855fef73c4b54dad5f7c231c813e72251521cad169eb6633aef5",
+      "physical": 175,
+      "nonblank": 164
+    },
+    {
+      "module": "ObjectPayloadSupport",
+      "source": "/tmp/patchelf-nix-object-cached/ObjectPayloadSupport.lean",
+      "source_sha256": "d2b523a9ed17584629697704d24a92adc05cb01a3a923a5d2a72fe266c22e644",
+      "artifact": "/tmp/patchelf-nix-object-cached/ObjectPayloadSupport.olean",
+      "artifact_sha256": "457786310abab3aced1382a7bb83548ecb5796bd8dfafdff2a72ccd5f8ab4ba0",
+      "physical": 46,
+      "nonblank": 43
+    },
+    {
+      "module": "ObjectJoin",
+      "source": "/tmp/patchelf-nix-object-cached/ObjectJoin.lean",
+      "source_sha256": "7d04f199784f8dba3e08aa2d1fbfaae0e66e89639c4830a4be57cb55d34bd5cb",
+      "artifact": "/tmp/patchelf-nix-object-cached/ObjectJoin.olean",
+      "artifact_sha256": "553a1968f65ef843076d5f20794757c050d20d28c4f680b3ff1d8bdf0eab7840",
+      "physical": 122,
+      "nonblank": 115
+    },
+    {
+      "module": "ObjectPayloadCertify",
+      "source": "/tmp/patchelf-nix-object-cached/ObjectPayloadCertify.lean",
+      "source_sha256": "fb09765759a07d6a53235cbbdcd4f4a72965d9b3d9cf3bed6099c9179f8bb45b",
+      "artifact": "/tmp/patchelf-nix-object-cached/ObjectPayloadCertify.olean",
+      "artifact_sha256": "da332251734598b9e1087f93d0494e6d2509aef910c3bfc8d73e0e91cc3d60a7",
+      "physical": 36,
+      "nonblank": 34
+    },
+    {
+      "module": "ObjectResource",
+      "source": "/tmp/patchelf-nix-object-cached/ObjectResource.lean",
+      "source_sha256": "d413d9a87716022f28dcf1b9fc1495bf4a355c56eef122379258538a5dab8ca6",
+      "artifact": "/tmp/patchelf-nix-object-cached/ObjectResource.olean",
+      "artifact_sha256": "6d4d8ce8592e8e48e578ee5155f607262c631227e29ff0eb6467dddc1186dea1",
+      "physical": 65,
+      "nonblank": 59
+    }
+  ],
+  "strict_build": [
+    {
+      "module": "Certify",
+      "exit": 0,
+      "stdout": "'VersionSupport.qualify' depends on axioms: [propext, Quot.sound]\n",
+      "stderr": ""
+    },
+    {
+      "module": "Dirty",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "module": "ObjectSupport",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "module": "ObjectPayloadSupport",
+      "exit": 0,
+      "stdout": "'VersionSupport.objectPayload_eq' depends on axioms: [propext, Classical.choice, Quot.sound]\n'VersionSupport.objectValues_eq' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "stderr": ""
+    },
+    {
+      "module": "ObjectJoin",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "module": "ObjectPayloadCertify",
+      "exit": 0,
+      "stdout": "'VersionSupport.payloadFrameSource' depends on axioms: [propext, Quot.sound]\n'VersionSupport.payloadResource' depends on axioms: [propext, Quot.sound]\n",
+      "stderr": ""
+    },
+    {
+      "module": "ObjectResource",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "actual_cases": [
+    {
+      "label": "cli",
+      "source_sha256": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+      "request_utf8": "/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+      "stdout": "original object resources qualified; nominal observations=2281; worlds=5; actual source plan [196098, 196098, 196098, 196098, 196098, 196098, 196098, 196098, 196098, 196098, 196098]\n",
+      "exit": 0
+    },
+    {
+      "label": "lib",
+      "source_sha256": "e27c051675a415c142ea2fe83153350691d41c45a8dd17a8663da5b44341e690",
+      "request_utf8": "/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+      "stdout": "original object resources qualified; nominal observations=2980; worlds=5; actual source plan [405406, 405406, 405406, 405406, 405406, 405406, 405406, 405406, 405406, 405406, 405406]\n",
+      "exit": 0
+    }
+  ],
+  "axioms": "'VersionSupport.objectRows_eq' depends on axioms: [propext, Classical.choice, Quot.sound]\n'VersionSupport.objectLocations_eq' depends on axioms: [propext, Classical.choice, Quot.sound]\n'VersionSupport.structuredObject_eq' depends on axioms: [propext, Quot.sound]\n'VersionSupport.runtimeObjects_eq' depends on axioms: [propext, Classical.choice, Quot.sound]\n'VersionSupport.initialObjectsAt_eq' depends on axioms: [propext, Classical.choice, Quot.sound]\n'VersionSupport.initialObjects_eq' depends on axioms: [propext, Quot.sound]\n'VersionSupport.objectMetadata' depends on axioms: [propext, Quot.sound]\n'VersionSupport.objSource' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+  "scope": "actual original-only object resource source qualifier and emitted actual-reader law conditional on separately derived fresh election keys; no native build or full public join claimed here"
+}

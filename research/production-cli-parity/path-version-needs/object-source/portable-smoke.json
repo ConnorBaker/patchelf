@@ -1,0 +1,92 @@
+[
+  {
+    "args": [
+      "-o",
+      "Certify.olean",
+      "Certify.lean"
+    ],
+    "exit": 0,
+    "stdout": "'VersionSupport.qualify' depends on axioms: [propext, Quot.sound]\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-o",
+      "Dirty.olean",
+      "Dirty.lean"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-o",
+      "ObjectSupport.olean",
+      "ObjectSupport.lean"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-o",
+      "ObjectPayloadSupport.olean",
+      "ObjectPayloadSupport.lean"
+    ],
+    "exit": 0,
+    "stdout": "'VersionSupport.objectPayload_eq' depends on axioms: [propext, Classical.choice, Quot.sound]\n'VersionSupport.objectValues_eq' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-o",
+      "ObjectJoin.olean",
+      "ObjectJoin.lean"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-o",
+      "ObjectPayloadCertify.olean",
+      "ObjectPayloadCertify.lean"
+    ],
+    "exit": 0,
+    "stdout": "'VersionSupport.payloadFrameSource' depends on axioms: [propext, Quot.sound]\n'VersionSupport.payloadResource' depends on axioms: [propext, Quot.sound]\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-o",
+      "ObjectResource.olean",
+      "ObjectResource.lean"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-o",
+      "AuditDirtyDomain.olean",
+      "AuditDirtyDomain.lean"
+    ],
+    "exit": 0,
+    "stdout": "'VersionSupport.metadata_consistent' depends on axioms: [propext, Quot.sound]\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "--run",
+      "ObjectProbe.lean",
+      "/tmp/root-nix-version-transplant-yhihRl5x/cli/original-nix"
+    ],
+    "exit": 0,
+    "stdout": "original object resources qualified; nominal observations=2281; worlds=5; actual source plan [196098, 196098, 196098, 196098, 196098, 196098, 196098, 196098, 196098, 196098, 196098]\n",
+    "stderr": ""
+  }
+]
