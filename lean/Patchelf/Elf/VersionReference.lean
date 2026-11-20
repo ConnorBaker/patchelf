@@ -19,7 +19,7 @@ structure Request where
     slot overwrites the earlier one. Startup flags remain independently observed by MappedRequirements.meaning. -/
 def slots (requirements : List Requirement) (pairs : List Names) : List (Nat × Request) :=
   requirements.flatMap fun (provider,aux) => aux.map fun (hash,_,other,names) =>
-    (other &&& 0x7fff, ⟨(pairs.reverse.lookup provider).getD provider,names,hash,other &&& 0x8000 != 0⟩)
+    (other &&& 0x7fff, ⟨StoredNeeded.rename pairs provider,names,hash,other &&& 0x8000 != 0⟩)
 
 def request (requirements : List Requirement) (pairs : List Names) (raw : Nat) : Option Request :=
   (slots requirements pairs).reverse.lookup (raw &&& 0x7fff)

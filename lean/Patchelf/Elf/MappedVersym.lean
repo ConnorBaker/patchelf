@@ -97,9 +97,8 @@ def gnuExportCount (f : Format) (read : Nat → Nat → Except String ByteArray)
 def sysvExportCount (f : Format) (read : Nat → Nat → Except String ByteArray)
     (addr buckets limit : Nat) := Prod.fst <$> sysvLookup f read addr buckets limit
 
-def observeRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) :
-    Except String (Lookup × Option Table) := do
-  let (dyn,rows) ← v.mappedDynamic bs layers origin
+def observeRows (v : View) (bs : ByteArray) (layers : List LoadPages) (dyn : Nat)
+    (rows : Array (Nat × Nat)) (poolBytes : ByteArray) : Except String (Lookup × Option Table) := do
   let tag := 0x6ffffff0
   let select := fun (k : Nat) => do
     let j ← uniqueIndex rows (·.1 == k) "versioned symbol table coordinate"
@@ -134,7 +133,6 @@ def observeRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : 
     count := max count (sym.file.len/stride)
   need (count*stride ≤ bs.size) "invalid versioned symbol count"
   let data ← read syms (count*stride)
-  let (_,poolBytes) ← v.mappedPool bs layers rows
   let pool := StringTable.mk poolBytes
   let names ← (Array.range count).mapM fun i => do
     let off := f.field data f.symbol (i*stride) .name
@@ -147,21 +145,16 @@ def observeRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : 
   need (addr%2 == 0) "unaligned runtime VERSYM"
   return (exports.2, some ⟨word,data,names,← read addr (count*2)⟩)
 
-def atRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) :=
-  Prod.snd <$> observeRole v bs layers origin
-
-def lookupRoles (v : View) (bs : ByteArray) : Except String (List (Lookup × Option Table)) := do
-  let some layers := v.i386Pages bs | return []
-  (← v.i386ProgramRoles bs layers).mapM (observeRole v bs layers)
-
-def roles (v : View) (bs : ByteArray) :=
-  List.map Prod.snd <$> lookupRoles v bs
+def atRole (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) := do
+  let (dyn,rows) ← v.mappedDynamic bs layers origin
+  let (_,pool) ← v.mappedPool bs layers rows
+  Prod.snd <$> observeRows v bs layers dyn rows pool
 
 /-- Extra placement in a read-only page excludes loader-patched dynamic entries,
     reserved GOT words and the sites of the supported i386 relocation forms.
     Variable-size COPY and other unmodelled relocation writes decline rehoming. -/
 def phaseExclusions (v : View) (bs : ByteArray) (layers : List LoadPages)
-    (origins : List Nat) : Except String (List Span) := do
+    (tables : List (Nat × Array (Nat × Nat))) : Except String (List Span) := do
   let f := v.format
   let mut areas := []
   for i in [:v.segments.size] do
@@ -169,8 +162,7 @@ def phaseExclusions (v : View) (bs : ByteArray) (layers : List LoadPages)
     if p .kind == 1 && p .flags &&& 2 != 0 then
       let layer := loadPages 4096 p
       areas := layer.fileVA :: layer.zeroVA :: areas
-  for origin in origins do
-    let (dyn,rows) ← v.mappedDynamic bs layers origin
+  for (dyn,rows) in tables do
     areas := ⟨dyn,(rows.size+1)*f.dynamic.size⟩ :: areas
     for (tag,addr) in rows do
       if tag == 3 then areas := ⟨addr,12⟩ :: areas
@@ -211,7 +203,7 @@ def storedPointer (bs : ByteArray) (v : View) (layers : List LoadPages) (origins
     (ptr : Span) (alignment : Nat) (first : Option UInt8)
     (accept : Nat → Nat → Option (List Span)) : Except String ByteArray := do
   need (pointerAllowed v origins ptr) "mapped version pointer overlaps another file owner"
-  let excluded ← phaseExclusions v bs layers origins
+  let excluded ← phaseExclusions v bs layers (← origins.mapM (v.mappedDynamic bs layers))
   let some addr := scan layers (slotCount bs.size) (selected bs excluded alignment first accept) |
     throw "no stable stored mapping for version metadata"
   return emit bs [(ptr,encode v.format 4 addr)]
@@ -224,8 +216,7 @@ def separate (bs : ByteArray) (v : View) (layers : List LoadPages) (origins : Li
       (v.runtimeOrigin (some layers) bs addr indices.size).toOption == some ⟨pos,indices.size⟩)
     return [⟨addr,indices.size⟩]
 
-def restore (src candidate : ByteArray) : Except String ByteArray := do
-  let before ← roles (← view src) src
+def restore (before : List (Option Table)) (candidate : ByteArray) : Except String ByteArray := do
   let v ← view candidate
   let some layers := v.i386Pages candidate | throw "mapped VERSYM repair requires i386"
   let origins ← v.i386ProgramRoles candidate layers

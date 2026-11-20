@@ -153,30 +153,24 @@ def retainForeignOperands (src dst : ByteArray) : Except String Unit := do
     ClassView.retainRuntimeRelocations src dst
     (ClassView.NoteFrame.byUse (← ClassView.roleNotes src)).check dst
 
-/-- Interpret the requested names in the source loader view too: a later LOAD can
-    supply the string bytes from a different file page than the linked section. -/
-def checkForeignNames (src dst : ByteArray) (pairs : List StoredNeeded.Names) : Except String Unit := do
-  let v ← ClassView.view src
-  if v.linuxI386 src then
-    let expected := (← v.stringRoles src).map fun rows => rows.map fun (tag,name) =>
-      (tag,if tag == 1 then (pairs.reverse.lookup name).getD name else name)
-    unless (← (← ClassView.view dst).stringRoles dst) == expected do
-      throw "mapped dependency names differ after replacement"
+abbrev checkForeignNames (src dst : ByteArray) (pairs : List StoredNeeded.Names) :=
+  MappedRequirements.elect src >>= fun elected => MappedRequirements.checkElected elected dst pairs
 
-    MappedRequirements.check src dst pairs
-
-/-- Reopen ordinary linked and mapped consumers after any extra provider-word edits. -/
-def finishForeign (src candidate : ByteArray) (pairs : List StoredNeeded.Names) : Except String ByteArray := do
-  match checkForeignNames src candidate pairs with
+def finishWith (src candidate : ByteArray) (elected : Option MappedRequirements.Source)
+    (pairs : List StoredNeeded.Names) : Except String ByteArray := do
+  match MappedRequirements.checkElected elected candidate pairs with
   | .ok () => return candidate
   | .error reason =>
-    let fixed ← MappedRequirements.repair src candidate pairs
+    let some source := elected | throw reason
+    let fixed ← MappedRequirements.repair src candidate source pairs
     if fixed == candidate then throw reason
-    let original ← StoredNeeded.interpret candidate
-    checkObservation true original fixed
+    checkObservation true (← StoredNeeded.interpret candidate) fixed
     retainForeignOperands src fixed
-    checkForeignNames src fixed pairs
+    MappedRequirements.checkElected elected fixed pairs
     return fixed
+
+def finishForeign (src candidate : ByteArray) (pairs : List StoredNeeded.Names) := do
+  finishWith src candidate (← MappedRequirements.elect src) pairs
 
 /-- A spelling enters the realization only when the original ELF selects it.
     Each spelling throughout the file is substituted simultaneously. -/
@@ -186,41 +180,43 @@ def effectivePairs (pairs : List StoredNeeded.Names) (names : List ByteArray) :=
     guard (old != wanted)
     return (old,wanted)
 
-def originalNeededNames (v : ClassView.View) (src : ByteArray) : Except String (List ByteArray) := do
-  return (← v.stringRoles src).flatMap fun rows =>
-    rows.toList.filterMap fun (tag,name) => if tag == 1 then some name else none
-
 /-- A uniquely selected i386 dependency without a stored target can share the
     fitting string writer and its operand-preserving pool placement. -/
-def foreignReplace (src : ByteArray) (pairs : List StoredNeeded.Names) (page : Nat) : Except String ByteArray := do
+def foreignWith (src : ByteArray) (pairs : List StoredNeeded.Names) (page : Nat)
+    (fallback : MappedRequirements.Source → Observation → Except String ByteArray) : Except String ByteArray := do
+  let source ← MappedRequirements.elect src
   let stored := do
     let bytes ← foreignStored src pairs
     retainForeignOperands src bytes
-    finishForeign src bytes pairs
+    finishWith src bytes source pairs
   match stored with
   | .ok bytes => return bytes
   | .error reason =>
-    let v ← ClassView.view src
-    unless v.linuxI386 src do throw reason
+    let some role := source | throw reason
     let _ ← (StoredNeeded.noRuntimeCache src.size).run src
-    let (owners, versions) ← StoredNeeded.interpret src
-    -- The fitting-string writer owns NEEDED rows. GNU provider-only changes
-    -- remain in the original request consumed by the GNU interpreter below.
-    let out ← match effectivePairs pairs (← originalNeededNames v src) with
-      | [] => pure src
-      | [(old,name)] => ClassView.replaceSlot src name false page (some old)
-      | _ => throw reason
-    checkObservation true (owners.map (StoredNeeded.action pairs), versions) out
-    let realized ← finishForeign src out pairs
-    retainForeignOperands src realized
-    return realized
+    let original ← StoredNeeded.interpret src
+    let wanted := (original.1.map (StoredNeeded.action pairs),original.2)
+    let fitting := do
+      let out ← match effectivePairs pairs role.dependencies with
+        | [] => pure src
+        | [(old,name)] => ClassView.replaceSlot src name false page (some old)
+        | _ => throw reason
+      checkObservation true wanted out
+      let realized ← finishWith src out source pairs
+      retainForeignOperands src realized
+      return realized
+    match fitting with
+    | .ok out => return out
+    | .error why => (fallback role original).mapError fun _ => why
 
-/-- A stored realization retains priority whenever its elected operands are unchanged. -/
-theorem foreignReplace_stored (h : foreignStored src pairs = .ok out)
-    (retained : retainForeignOperands src out = .ok ())
-    (names : checkForeignNames src out pairs = .ok ()) :
-    foreignReplace src pairs page = .ok out := by
-  simp [foreignReplace,finishForeign,h,retained,names,Bind.bind,Except.bind,pure,Except.pure]
+def foreignReplace (src : ByteArray) (pairs : List StoredNeeded.Names) (page : Nat) :=
+  foreignWith src pairs page fun _ _ => .error "no further dependency realization"
+
+theorem foreignWith_stored (selected : MappedRequirements.elect src = .ok source)
+    (h : foreignStored src pairs = .ok out) (retained : retainForeignOperands src out = .ok ())
+    (names : MappedRequirements.checkElected source out pairs = .ok ()) :
+    foreignWith src pairs page fallback = .ok out := by
+  simp [foreignWith,finishWith,selected,h,retained,names,Bind.bind,Except.bind,pure,Except.pure]
 
 /-- Stored indices are source-qualified. A newly allocating layout must pass the same
     runtime and section interpretation before its bytes may be published. -/
