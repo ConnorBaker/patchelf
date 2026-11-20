@@ -439,15 +439,19 @@ def runSetExecstack := runStack true
 
 def runClearExecstack := runStack false
 
-def replacePathRows (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
+def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (path : ByteArray) :
     Except CliError RunResult :=
   let paths := (e.dynamic.getD #[]).filter (·.isRpathish)
   let already := paths.size == 1 && paths[0]?.any fun row =>
     row.tag == (if opts.forceRpath then .rpath else .runpath) &&
-      (e.dynstr.bind (·.lookup row.value.toNat)) == some path.toUTF8
+      (e.dynstr.bind (·.lookup row.value.toNat)) == some path
   if already then .ok (.bytes input)
   else runDynOp opts "setRpath" e fun tv h =>
-    Patchelf.Elf.replacePath input e tv opts.forceRpath path h
+    Patchelf.Elf.replacePathBytes input e tv opts.forceRpath path h
+
+def replacePathRows (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
+    Except CliError RunResult :=
+  replacePathRowsBytes opts input e path.toUTF8
 
 def ProgramEditSource.dropCache (src : ProgramEditSource) : Except CliError ProgramEditSource := do
   let (out, indices) ← (Patchelf.Elf.ResolutionCache.removeWithProgramMap src.bytes src.parsed.elf).mapError

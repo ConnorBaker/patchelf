@@ -28,7 +28,7 @@ def putDynamicRow (opts : Options) (input : ByteArray) (e : ElfFile) (idx : Opti
 conversion elects the last RUNPATH if present. A growing replacement can also
 update the last RPATH. A short exclusive overwrite preserves its previous
 meaning when it refers to a different string. -/
-def replaceMultiplePaths (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
+def replaceMultiplePathsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (data : ByteArray) :
     Except CliError RunResult := do
   let fail := fun s => Run.badPrecondition "replace path" s
   let some rows := e.dynamic | throw (fail "missing DYNAMIC")
@@ -40,7 +40,6 @@ def replaceMultiplePaths (opts : Options) (input : ByteArray) (e : ElfFile) (pat
   let some old := pool.lookup src.value.toNat | throw (fail "invalid source path")
   let tag := if opts.forceRpath then DynTag.rpath else .runpath
   let start := src.value.toNat
-  let data := path.toUTF8
   let some dyn := e.dynamicIdx.bind (e.sections[·]?) | throw (fail "missing DYNAMIC")
   let some strings := e.dynstrIdx.bind (e.sections[·]?) | throw (fail "missing string pool")
   let converted := if src.tag == tag then input else
@@ -58,11 +57,16 @@ def replaceMultiplePaths (opts : Options) (input : ByteArray) (e : ElfFile) (pat
     upstreamPathShared input e pool (start + old.size)
   else pure (decide (data.size > old.size))
   let initialBytes := exclusive.elim pool.bytes fun (lo, hi) => rewritePathRange pool.bytes lo hi data
-  let (pool, dest) := (StringTable.mk initialBytes).append path
+  let dest := initialBytes.size
+  let pool := ((StringTable.mk initialBytes).appendPathBytes data).toTable
   let rows := rows.mapIdx fun n d =>
     if n == i then { tag, value := dest.toUInt64 }
     else if replaceOther && also == some n then { d with value := dest.toUInt64 } else d
   let target := Adapter.applyOpt e e.dynamicIdx (some rows) .dynamic
   return .bytes (encodeEditWith opts.pageSize e (Adapter.applyOpt target e.dynstrIdx (some pool) .strtab))
+
+def replaceMultiplePaths (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
+    Except CliError RunResult :=
+  replaceMultiplePathsBytes opts input e path.toUTF8
 
 end Patchelf.CLI

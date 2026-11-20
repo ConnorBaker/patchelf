@@ -139,29 +139,45 @@ def rewritePathRange (pool : ByteArray) (start stop : Nat) (new : ByteArray) : B
     bytes := bytes.set! (start + new.size) 0
   return bytes
 
-/-- Replace a path in the same typed value that the ordinary encoder consumes.
-    Only the selected source occurrence is overwritten. Empty paths, aliases,
-    and unsupported ownership reuse an existing equal string or allocate a new one. -/
-def replacePath (input : ByteArray) (template : ElfFile) (e : ValidElfFile)
-    (forceRpath : Bool) (path : String) (h : e.dynamic.isSome) : ValidElfFile := Id.run do
+/-- Append an ELF string without imposing a text encoding on its bytes. -/
+def StringTable.appendPathBytes (pool : StringTable) (path : ByteArray) : StringSection :=
+  let body := pool.bytes ++ path
+  ⟨body.push 0, Or.inr ⟨by simp [ByteArray.size_push], by
+    change (body.data.push 0)[(body.data.push 0).size - 1] = 0
+    simpa only [Array.size_push, Nat.add_sub_cancel] using (Array.getElem_push_eq (xs := body.data) (x := 0))⟩⟩
+
+def setPathInPool (e : ValidElfFile) (forceRpath : Bool) (pool : StringSection)
+    (grow : e.dynstr.size ≤ pool.size) (off : Fin pool.size) : ValidElfFile :=
+  { e with
+    dynstr := pool
+    dynsym := e.dynsym.map (·.rebase grow)
+    dynamic := e.dynamic.map (fun d => (d.rebase grow).setRpathTag forceRpath off) }
+
+/-- Use the selected range for a fitting replacement, or append the original
+    path bytes to the pool. Existing offsets are rebased by the size proof. -/
+def replacePathBytes (input : ByteArray) (template : ElfFile) (e : ValidElfFile)
+    (forceRpath : Bool) (path : ByteArray) (_h : e.dynamic.isSome) : ValidElfFile := Id.run do
+  let append := fun (base : StringSection) (bound : e.dynstr.size ≤ base.size) =>
+    let pool := base.toTable.appendPathBytes path
+    have length : pool.size = base.size + path.size + 1 := by
+      simp [pool, StringTable.appendPathBytes, ByteArray.size_push]
+    setPathInPool e forceRpath pool (by omega) ⟨base.size, by omega⟩
   let fallback := fun () =>
-    match e.dynstr.findOffsetOf path.toUTF8 with
+    match e.dynstr.findOffsetOf path with
     | some off => { e with dynamic := e.dynamic.map (fun d => d.setRpathTag forceRpath off) }
-    | none => modifyRPath e forceRpath .set path h
+    | none => append e.dynstr (Nat.le_refl _)
   let some (start, stop) := exclusivePath? input template e | return fallback ()
-  let new := path.toUTF8
-  let fits := new.size ≤ stop - start
-  let bytes := rewritePathRange e.dynstr.bytes start stop new
+  let bytes := rewritePathRange e.dynstr.bytes start stop path
   if wf : (⟨bytes⟩ : StringTable).WellFormed then
     let pool : StringSection := ⟨bytes, wf⟩
     if bound : e.dynstr.size ≤ pool.size then
       if atPath : start < pool.size then
-        let v : ValidElfFile := { e with
-          dynstr := pool
-          dynsym := e.dynsym.map (fun d => SymbolSection.rebase bound d)
-          dynamic := e.dynamic.map (fun d => DynamicSection.rebase bound d) }
-        if fits then return { v with dynamic := v.dynamic.map (fun d => d.setRpathTag forceRpath ⟨start, atPath⟩) }
-        return growDynstrDynamicOp v path (fun _ off d => d.setRpathTag forceRpath off)
+        if path.size ≤ stop - start then return setPathInPool e forceRpath pool bound ⟨start, atPath⟩
+        return append pool bound
   return fallback ()
+
+def replacePath (input : ByteArray) (template : ElfFile) (e : ValidElfFile)
+    (forceRpath : Bool) (path : String) (h : e.dynamic.isSome) : ValidElfFile :=
+  replacePathBytes input template e forceRpath path.toUTF8 h
 
 end Patchelf.Elf
