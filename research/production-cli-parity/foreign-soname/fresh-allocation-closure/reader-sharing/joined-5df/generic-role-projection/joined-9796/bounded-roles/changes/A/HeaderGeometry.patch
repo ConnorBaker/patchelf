@@ -1,0 +1,50 @@
+--- source/HeaderGeometry.lean
++++ selected/HeaderGeometry.lean
+@@ -1,16 +1,7 @@
+ import Tables
+-import Choice
+-import StockBound
+ import Patchelf.Elf.StoredRunpathReader
+ namespace Patchelf.Elf.ClassView.StoredRunpath
+ open StoredNeeded
+-private theorem equal_span {x y : Span} (yes : (x == y) = true) : x = y := by
+-  obtain ⟨a,b⟩ := x
+-  obtain ⟨c,d⟩ := y
+-  change (a == c && b == d) = true at yes
+-  obtain ⟨rfl,rfl⟩ := by simpa using yes
+-  rfl
+-
+ theorem header_geometry (run : (header size).run src = .ok (h,ss)) :
+     h.v.ehdr ∈ ss ∧ h.v.pht ∈ ss ∧ h.v.sht ∈ ss ∧ h.dyn.file.pos + h.dyn.file.len ≤ size := by
+   unfold header at run
+@@ -25,14 +16,20 @@
+   obtain ⟨v4,xs4,ys4,first4,h4,join4⟩ := h3
+   obtain ⟨v5,xs5,ys5,first5,h5,join5⟩ := h4
+   obtain ⟨v6,xs6,ys6,first6,h6,join6⟩ := h5
+-  obtain ⟨d,atD,chosen⟩ := uniqueIndex_matches first6.1
+-  rw [atD] at h6
+-  cases atPool : v.sections[d.link]? with
+-  | none => simp [atPool,fail] at h6
+-  | some pool =>
+-    simp [atPool] at h6
+-    rw [← h6.1]
+-    have fileEq : d.file = v3 := equal_span (Bool.and_eq_true_iff.mp chosen).2
+-    exact ⟨List.mem_append_left _ roots.1,List.mem_append_left _ roots.2.1,
+-      List.mem_append_left _ roots.2.2,fileEq ▸ (backing_extent first3.1)⟩
++  cases atD : v.sections[v6]? with
++  | none => simp [atD,fail] at h6
++  | some d =>
++    simp only [atD,bind_read,lift_read] at h6
++    obtain ⟨_,_,_,guard,after,_⟩ := h6
++    have fit : d.file.pos+d.file.len ≤ size := by
++      by_cases yes : d.file.pos+d.file.len ≤ size
++      · exact yes
++      · simp [need,yes] at guard
++    cases atPool : v.sections[d.link]? with
++    | none => simp [atPool,fail] at after
++    | some pool =>
++      simp [atPool] at after
++      rw [← after.1]
++      exact ⟨List.mem_append_left _ roots.1,List.mem_append_left _ roots.2.1,
++        List.mem_append_left _ roots.2.2,fit⟩
+ end Patchelf.Elf.ClassView.StoredRunpath

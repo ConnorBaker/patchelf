@@ -1,9 +1,0 @@
-# Sealed partial legacy-codec route
-
-This stops at **367 physical / 351 nonblank** proof lines, including the preceding layout/PHT components. The three final leaves add actual `encodeBody` header-byte support, transport of the actual `Format.read`, the actual emitted `phoff` field, and actual section-content byte recovery. All final leaves compile strictly and jointly pass the module-owned standard-axiom audit. No production code is changed.
-
-This does **not** prove fresh own-header table selection, fresh path/name observation, or the public source-common endpoint. `layoutAlreadyValid` checks section separation, not header count/stride consistency (production `LayoutEngine.lean:49`). Whole class-reader success additionally needs class/identity, counts, strides, section/name bounds, and numeric wire-fit conditions. The reader also requires exactly one covering LOAD occurrence; identical coordinates do not eliminate multiplicity. These are separate semantic and supported-profile obligations, not byte codec laws.
-
-The attempted route duplicates interpretation across the legacy generated row codec and the class reader's separate schema. The next selected comparison unifies one actual program-field schema at a real normal caller, preserving wire defaults/truncation and supported output bytes. No simplification or retirement is claimed here. Earlier failed source/logs remain archived.
-
-Verification is warm reuse of frozen `f233c0b6`, not an independent cold compiler closure. `receipt.json` binds source/artifact hashes and the joint audit. For replay, first run the sibling `emitted-pht-source/replay.py`, then put its printed work directory first in `LEAN_PATH`, compile these three sources with the same `lake env lean --root=... -DwarningAsError=true SOURCE -o OLEAN`, and run `AuditNextFull.lean`. No native ELF execution or target-success applicability premise is used.

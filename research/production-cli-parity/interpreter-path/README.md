@@ -1,7 +1,0 @@
-# The kernel interpreter pathname is a byte string
-
-For an executable with one PT_INTERP, the kernel opens the pathname in that program header's file extent. The request is for those path bytes. On the native AArch64 fixture, the path component ending in FF and the one ending in EF BF BD name different filesystem entries. The test creates only the requested name, pointing it at the fixture's working interpreter. Upstream writes each spelling and both edited programs execute. The 5a9d5f6e editor reports success twice but writes EF BF BD in both files. The program requested with literal FF fails to execute with ENOENT. The CLI currently routes interpreter operands through its String-valued option path. [Independent upstream results](upstream.json) · [5a results](5a.json).
-
-Run [execve.py](execve.py) with a native dynamically linked ELF64 little-endian program, an editor, and a fresh output directory on an executable filesystem. The control records the actual header-selected name and process result separately. The source executable must terminate without arguments and its original interpreter must be available. This test checks literal process operands. The source-useful setter theorem, argument-file behavior and print interpretation require separate checks.
-
-On candidate 156e5751 the independent native replay succeeds with both spellings. The first PT_INTERP contains FF or EF BF BD as requested, and both respective kernel executions return zero. [Corrected output](156e.json).

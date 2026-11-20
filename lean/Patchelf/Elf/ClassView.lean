@@ -1,6 +1,6 @@
 module
 
-public import Patchelf.Elf.InterpSection
+public import Patchelf.Elf.Basic
 
 @[expose] public section
 namespace Patchelf.Elf.ClassView
@@ -195,16 +195,6 @@ def View.interpreter (v : View) (bs : ByteArray) : Except String ByteArray := do
   let some path := (StringTable.mk (s.file.bytes bs)).lookup 0 | throw "unterminated interpreter"
   return path
 
-/-- Linux v6.12 load_elf_binary reads the first PT_INTERP by file offset,
-    validates the declared extent and its last NUL, then opens its first pathname. -/
-def View.kernelInterpreter (v : View) (bs : ByteArray) : Except String ByteArray := do
-  let some p := v.segments.find? (·.kind == 3) | throw "missing PT_INTERP"
-  let a := p.file
-  unless a.within bs.size && 2 ≤ a.len && a.len ≤ 4096 && bs[a.pos+a.len-1]? == some 0 do
-    throw "invalid PT_INTERP pathname extent"
-  let some path := (StringTable.mk (a.bytes bs)).lookup 0 | throw "unterminated PT_INTERP"
-  return path
-
 def Format.rows (f : Format) (bs : ByteArray) (span : Span) (requireTerminator := true) : Except String (Array (Nat × Nat)) := do
   let schema := f.dynamic
   let stride := schema.size
@@ -217,14 +207,15 @@ def Format.rows (f : Format) (bs : ByteArray) (span : Span) (requireTerminator :
     rows := rows.push (tag,row .value)
   if requireTerminator then throw "unterminated dynamic table" else return rows
 
-def stringRefTag (tag : Nat) := tag == 1 || tag == 14 || tag == 15 || tag == 29
-
-def readRef (pool : ByteArray) (row : Nat × Nat) : Except String (Nat × ByteArray) := do
-  let some name := (StringTable.mk pool).lookup row.2 | throw "invalid dynamic string"
-  return (row.1,name)
-
-def refStrings (pool : ByteArray) (rows : Array (Nat × Nat)) :=
-  rows.filterMapM fun row => if stringRefTag row.1 then some <$> readRef pool row else pure none
+def refStrings (pool : ByteArray) (rows : Array (Nat × Nat)) :
+    Except String (Array (Nat × ByteArray)) := do
+  let table : StringTable := ⟨pool⟩
+  let mut refs := #[]
+  for (tag,value) in rows do
+    if tag == 1 || tag == 14 || tag == 15 || tag == 29 then
+      let some str := table.lookup value | throw "invalid dynamic string"
+      refs := refs.push (tag,str)
+  return refs
 
 /-- The named section consumer uses its linked pool; the runtime consumer
     in ClassPlacement uses PT_DYNAMIC and virtual addresses with these same
@@ -283,9 +274,8 @@ def View.setStack (v : View) (bs : ByteArray) (enabled : Bool) : Except String B
     exactly this file window. Shorter text ends at its new NUL; program and
     section table coordinates are retained. -/
 def View.setInterpreter (v : View) (bs : ByteArray) (path : ByteArray) : Except String ByteArray := do
+  if (← v.interpreter bs) == path then return bs
   let s ← v.section bs ".interp"
-  let wanted := InterpSection.visible path
-  if s.file.bytes bs == path.push 0 && (v.kernelInterpreter bs).toOption == some wanted then return bs
   let #[p] := v.segments.filter (fun p => p.kind == 3) | throw "ambiguous interpreter segment"
   unless s.kind == 1 && (v.sections.filter (· == s)).size == 1 &&
       s.file == p.file && path.size < s.file.len do
@@ -294,11 +284,7 @@ def View.setInterpreter (v : View) (bs : ByteArray) (path : ByteArray) : Except 
       v.exclusive s.file (some s) (some p) do throw "interpreter overlaps another ELF record"
   let text := path ++ ByteArray.mk (Array.replicate (s.file.len - path.size) 0)
   let out := text.copySlice 0 bs s.file.pos text.size
-  unless v.segments.all (fun q => q.kind != 6 || q.file == v.pht ||
-      q.file.bytes bs == q.file.bytes out) do throw "interpreter edit changes another program payload"
-  let target ← view out
-  unless (← target.interpreter out) == wanted && (← target.kernelInterpreter out) == wanted do
-    throw "interpreter readback failed"
+  unless (← (← view out).interpreter out) == path do throw "interpreter readback failed"
   return out
 
 end Patchelf.Elf.ClassView

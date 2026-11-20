@@ -1,9 +1,0 @@
-# Retrying a cache-refused dependency replacement at publication
-
-Private product `3b4421e5` produced the same return codes, diagnostics, stdout and destination bytes as `136f2c8e` on the 36 original native commands. All 36 original publication-stage pairs and six source-stage observations also matched. The comparison runner takes the frozen baseline exactly and changes its product pin for this replay. [Original cases and results](../cache-publication-order/README.md) · [Comparison runner](run.py)
-
-To exercise the added branch, run the real native replacement of `libchoice.so` with `other.so` on the operative ELF. On a copy of that output, change the section name of `.text` to `.note.nixos.ldcache`. Supply the resulting cache-bearing file as the first candidate to `publishPathOrNeeded`, together with the original input and the production `replacementAlternative`. The alternate computes the genuine sparse replacement from the original, passes the remaining checks and is written. Its bytes exactly match the unmodified normal native edit. This demonstrates a difference at publication under a supplied first candidate. The normal editor produced no cache-bearing first candidate in these controls. [Candidate construction](run.py) · [Calls to the actual publication functions](Retry.lean)
-
-If the alternative is unavailable or has a mapped cache note, publication returns the original named-cache error and preserves the destination sentinel. When the first candidate has an invalid ELF identification, the cache error of a later candidate does not replace the identification diagnostic. A cached source fails before retry. The equal-input exemption, priority of the first cache-free candidate and exclusion of mixed operations were also exercised. [Exact checks and hashes](retry.json)
-
-Run `python3 run.py NEW_OUTPUT /path/to/built/trial /path/to/lean-4.29.1/bin/lean`. The Lean imports and the native executable come from the same private product checkout.

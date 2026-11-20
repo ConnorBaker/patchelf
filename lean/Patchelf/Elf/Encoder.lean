@@ -485,9 +485,9 @@ theorem encodeBody_eq (e : ElfFile) :
          sections' new addresses. -/
 def prepLayoutForEncodeWith (pageSize? : Option Nat) (e : ElfFile)
     (loadGrowth : Option (Array Bool) := none)
-    (sync : ElfFile → ElfFile := fun f => syncDtAddrTagsInFile f) (sharedTable : Bool := false) : ElfFile :=
+    (sync : ElfFile → ElfFile := fun f => syncDtAddrTagsInFile f) : ElfFile :=
   if (match loadGrowth with | none => layoutAlreadyValid e | some _ => false) then e
-  else RelocateSymbols.apply e (ProgramTablePlacement.place e pageSize? (sync (growEOFWith pageSize? e loadGrowth sharedTable)))
+  else RelocateSymbols.apply e (ProgramTablePlacement.place e pageSize? (sync (growEOFWith pageSize? e loadGrowth)))
 
 /-- `prepLayoutForEncodeWith none` — auto-detected page size. -/
 def prepLayoutForEncode (e : ElfFile) : ElfFile :=

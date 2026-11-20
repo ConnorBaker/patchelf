@@ -1,0 +1,20 @@
+--- source/Sequence.lean
++++ selected/Sequence.lean
+@@ -23,7 +23,7 @@
+     ∃ middle out, setClassPath src text false none page keepOld = .ok middle ∧
+       read middle = .ok (r.added i,ss) ∧ removePreferred middle = .ok out ∧
+       read out = .ok (r,ss) ∧ observe out = observe src ∧
+-      (StringTable.mk (r.head.pool.file.bytes middle)).lookup i = some text ∧
++      (StringTable.mk ((r.head.commonPool r.rows).bytes middle)).lookup i = some text ∧
+       removePreferred out = .ok out := by
+   let p := makePlan src r ss
+   let ws := PathIndex.words v.format [(p.site,i)] ++ p.fixed
+@@ -75,7 +75,7 @@
+     simp [read,source.headerSource,source.rowsSource,source.symbolSource,source.namesSource,
+       Bind.bind,Except.bind,Pure.pure,Except.pure]
+   have ident : plan.source = added := congrArg Prod.fst (Except.ok.inj (plan.reading.symm.trans fresh))
+-  have keep : r.head.pool.file ∈ plan.source.stopFrame plan.trace := by
++  have keep : r.head.commonPool r.rows ∈ plan.source.stopFrame plan.trace := by
+     rw [ident]; simp [Read.stopFrame,Read.removalFrame,added,Read.added]
+   have pool := (plan.frame keep).trans (emit_read lic (by simp [p,makePlan,Plan.frame]))
+   refine ⟨middle,plan.output,built,fresh,by rw [removePreferred_eq,remove]; rfl,endRead,?_,denotes,removePreferred_again plan⟩

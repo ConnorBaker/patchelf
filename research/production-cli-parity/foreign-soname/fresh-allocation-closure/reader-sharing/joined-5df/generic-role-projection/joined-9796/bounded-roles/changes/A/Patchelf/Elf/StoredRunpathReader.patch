@@ -1,0 +1,58 @@
+--- source/Patchelf/Elf/StoredRunpathReader.lean
++++ selected/Patchelf/Elf/StoredRunpathReader.lean
+@@ -9,6 +9,10 @@
+   sectionRow : Nat → Slot → Nat
+   dyn : Section
+   pool : Section
++  runtime : Span
++
++def Header.capacity (h : Header) : Nat :=
++  min (h.runtime.len / h.v.format.dynamic.size) (h.dyn.file.len / h.v.format.dynamic.size)
+ 
+ /-- The trace determines both indexed header accessors and the selected roots. -/
+ def header (size : Nat) : Q Header := do
+@@ -21,10 +25,15 @@
+   let table ← liftE (v.backingWith size program (p .address) (p .fileSize))
+   guardQ (table.pos == p .offset) "DYNAMIC file origin differs"
+   guardQ (table.len % f.dynamic.size == 0) "partial DYNAMIC record"
+-  let di ← liftE (uniqueIndex v.sections (fun s => s.kind == 6 && s.addr == p .address && s.file == table) "linked DYNAMIC")
++  let di ← liftE <| match uniqueIndex v.sections (fun s => s.kind == 6 && s.addr == p .address && s.file == table)
++    "linked DYNAMIC" with
++    | .ok i => .ok i
++    | .error _ => uniqueIndex v.sections
++      (fun s => s.kind == 6 && s.addr == p .address && s.file.pos == table.pos) "linked DYNAMIC"
+   let some dyn := v.sections[di]? | fail "missing linked DYNAMIC"
++  guardQ (dyn.file.len % f.dynamic.size == 0 && dyn.file.pos + dyn.file.len ≤ size) "invalid linked DYNAMIC extent"
+   let some pool := v.sections[dyn.link]? | fail "missing linked STRTAB"
+-  return ⟨v,program,sectionRow,dyn,pool⟩
++  return ⟨v,program,sectionRow,dyn,pool,table⟩
+ 
+ abbrev Row := Nat × Nat
+ def active (atRow : Nat → Row) (atIndex : Nat) : Nat → Except String (List Row)
+@@ -87,7 +96,7 @@
+ def Header.row (h : Header) (src : ByteArray) (i : Nat) : Row :=
+   (scalarAt h.v.format src (h.field i .tag),scalarAt h.v.format src (h.field i .value))
+ def Header.rows (h : Header) (src : ByteArray) :=
+-  active (h.row src) 0 (h.dyn.file.len/h.v.format.dynamic.size)
++  active (h.row src) 0 h.capacity
+ 
+ def uniqueValue (rows : List Row) (tag : Nat) : Except String Nat :=
+   match rows.filter (fun r => r.1 == tag) with
+@@ -202,7 +211,7 @@
+ /-- A finite certificate of exactly the live rows and their terminator. Its
+ equations concern source bytes and proposed word assignments only. -/
+ structure Prefix (src : ByteArray) (ws : Words) (frame : List Span) (h : Header) (rows : List Row) : Prop where
+-  room : rows.length < h.dyn.file.len/h.v.format.dynamic.size
++  room : rows.length < h.capacity
+   live : ∀ r ∈ rows, r.1 ≠ 0
+   tags : ∀ i : Fin rows.length, Cell src h.v.format ws frame (h.field i .tag) rows[i].1
+   values : ∀ i : Fin rows.length, Cell src h.v.format ws frame (h.field i .value) rows[i].2
+@@ -212,7 +221,7 @@
+ terminator tag. The residual VALUE is not constrained. -/
+ def prefix? (src : ByteArray) (ws : Words) (frame : List Span) (h : Header) (rows : List Row) :
+     Option (PLift (Prefix src ws frame h rows)) :=
+-  if room : rows.length < h.dyn.file.len/h.v.format.dynamic.size then
++  if room : rows.length < h.capacity then
+     if live : ∀ i : Fin rows.length, rows[i].1 ≠ 0 then
+       if tags : ∀ i : Fin rows.length, (cell? src h.v.format ws frame (h.field i .tag) rows[i].1).isSome then
+         if values : ∀ i : Fin rows.length, (cell? src h.v.format ws frame (h.field i .value) rows[i].2).isSome then

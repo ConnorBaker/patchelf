@@ -121,7 +121,7 @@ def dynStrings (e : ElfFile) (tag : DynTag) : Except String (List ByteArray) := 
 
 def lastDynString (e : ElfFile) (tag : DynTag) : Option ByteArray := do
   let rows ← e.dynamic
-  let row ← rows.findRev? (·.tag == tag)
+  let row ← rows.toList.reverse.find? (·.tag == tag)
   (← e.dynstr).lookup row.value.toNat
 
 def resolveDynstrName (e : ElfFile) (off : UInt64) : Option String :=
@@ -163,82 +163,13 @@ end Run
 
 /-! ## Op dispatch helpers (shared across subcommands) -/
 
-section
-open Patchelf.Elf
-
-/-- Observe a declared payload at the same displacement after its owning
-    table is re-elected. A segment is selected by its ordinal within its type,
-    and a section by its original byte name, type and ordinal within that group. -/
-inductive SizeReader where
-  | file (pos : Nat)
-  | segment (kind : Layout.PhType) (ordinal relative : Nat)
-  | sectionData (kind : Layout.ShType) (name : Option ByteArray) (ordinal relative : Nat)
-
-def SizeReader.read (r : SizeReader) (e : ElfFile) (bs : ByteArray) : Option UInt8 := do
-  match r with
-  | .file pos => bs[pos]?
-  | .segment kind ordinal relative =>
-    let ph ← (e.phdrs.filter (·.type == kind))[ordinal]?
-    guard (relative < ph.filesz.val)
-    bs[ph.offset.val + relative]?
-  | .sectionData kind name ordinal relative =>
-    let sections := Decode.decodeShdrs bs e.header.shoff.val e.header.shnum.toNat
-    let sh ← (sections.filter fun s => s.type == kind &&
-      (e.shstrtab.bind (·.lookup s.name.toNat)) == name)[ordinal]?
-    guard (relative < sh.size.val)
-    bs[sh.offset.val + relative]?
-
-def dynamicSizeReaders (input : ByteArray) (e : ElfFile) (i j : Nat) :
-    List SizeReader := Id.run do
-  let ph := e.header.phoff.val
-  let sh := e.header.shoff.val
-  let ps := ph + j * Layout.phdrSize + 32
-  let ss := sh + i * Layout.shdrSize + 32
-  let contains (start size pos : Nat) := start ≤ pos && pos < start + size
-  let sections := Decode.decodeShdrs input sh e.header.shnum.toNat
-  let mut reads := []
-  for pos in List.range' ps 16 ++ List.range' ss 8 do
-    if contains 0 Layout.ehdrSize pos ||
-        (contains ph (e.phdrs.size * Layout.phdrSize) pos && !contains ps 16 pos) ||
-        (contains sh (sections.size * Layout.shdrSize) pos && !contains ss 8 pos) then
-      reads := .file pos :: reads
-    for (p,k) in e.phdrs.zipIdx do
-      if k != j && hasProgramPayload p && contains p.offset.val p.filesz.val pos &&
-          !(p.type == Layout.PhType.PT_PHDR && p.offset.val == ph &&
-            p.filesz.val == e.phdrs.size * Layout.phdrSize) then
-        let n := (e.phdrs.extract 0 k).countP (·.type == p.type)
-        reads := .segment p.type n (pos-p.offset.val) :: reads
-    for (s,k) in sections.zipIdx do
-      if k != i && s.type != Layout.ShType.SHT_NOBITS && s.type != Layout.ShType.SHT_NULL &&
-          contains s.offset.val s.size.val pos then
-        let name := e.shstrtab.bind (·.lookup s.name.toNat)
-        let n := (sections.extract 0 k).countP fun t =>
-          t.type == s.type && (e.shstrtab.bind (·.lookup t.name.toNat)) == name
-        reads := .sectionData s.type name n (pos-s.offset.val) :: reads
-  return reads
-
-def retainsDynamicSizeBytes (src out : ByteArray) (before edited : ElfFile) : Bool := Id.run do
-  let some i := before.dynamicIdx | return true
-  let some old := before.sections[i]? | return true
-  let some new := edited.sections[i]? | return true
-  if new.encodedSize ≤ old.encodedSize then return true
-  let reads := before.phdrs.zipIdx.toList.flatMap fun (p,j) =>
-    if p.type == Layout.PhType.PT_DYNAMIC && p.offset == old.offset && p.vaddr == old.addr then
-      dynamicSizeReaders src before i j else []
-  if reads.isEmpty then return true
-  let .ok parsed := parse out | return false
-  return reads.all fun r => (r.read before src).any fun byte => r.read parsed.elf out == some byte
-
-end
-
 /-- Wrap a typed-op that requires `e.dynamic.isSome`.  Routes
     bytes → typed → op → bytes → `encodeWith opts.pageSize`.
 
     `opts.pageSize` (from `--page-size`) is forwarded to the layout
     engine; `none` lets it auto-detect from the binary. -/
 def runDynOp (opts : Options) (opName : String) (e : Patchelf.Elf.ElfFile)
-    (f : (v : Patchelf.Elf.ValidElfFile) → v.dynamic.isSome → Patchelf.Elf.ValidElfFile)
-    (source : Option ByteArray := none) :
+    (f : (v : Patchelf.Elf.ValidElfFile) → v.dynamic.isSome → Patchelf.Elf.ValidElfFile) :
     Except CliError RunResult :=
   match Patchelf.Elf.Adapter.ofElfFile e with
   | .error err =>
@@ -250,10 +181,7 @@ def runDynOp (opts : Options) (opName : String) (e : Patchelf.Elf.ElfFile)
           let hSome : v.dynamic.isSome := by rw [h]; rfl
           let v' := f v hSome
           let e' := Patchelf.Elf.Adapter.toElfFile e v'
-          let bytes := Patchelf.Elf.encodeEditWith opts.pageSize e e' source
-          if source.any (fun input => !retainsDynamicSizeBytes input bytes e e') then
-            .error (Run.badPrecondition opName "dynamic table growth conflicts with a retained header byte")
-          else .ok (.bytes bytes)
+          .ok (.bytes (Patchelf.Elf.encodeEditWith opts.pageSize e e'))
 
 /-- No-precondition wrapper.  See `runDynOp` for the page-size note. -/
 def runOpNoPre (opts : Options) (e : Patchelf.Elf.ElfFile)
@@ -432,13 +360,11 @@ def poolView (e : ElfFile) : Option (Nat × Nat × ByteArray) := do
 /-- Interpret actual writer output. A required cache index map is produced by
     the writer itself. Unchanged files need no additional placement resources. -/
 def ProgramEditSource.step (src : ProgramEditSource) (out : ByteArray) (pathEdit := false)
-    (nextIndex : Option (Nat → Except String Nat) := none) (setInterp : Option ByteArray := none) :
+    (nextIndex : Option (Nat → Except String Nat) := none) (setInterp : Option String := none) :
     Except CliError ProgramEditSource := do
   if out == src.bytes && setInterp.isNone then return src
-  let sourceReads := if let some path := setInterp then
-    (src.poolReads.filter (fun read => match read.role with | .interpreter _ => false | _ => true)) ++
-      (Patchelf.Elf.interpreterProgramReads src.bytes src.parsed.elf path).filter
-        (fun r => !src.poolReads.any (·.index == r.index))
+  let sourceReads := if setInterp.isSome then
+    src.poolReads.filter (fun read => match read.role with | .interpreter _ => false | _ => true)
     else src.poolReads
   let reads ← match nextIndex with
     | none => pure sourceReads
@@ -446,14 +372,12 @@ def ProgramEditSource.step (src : ProgramEditSource) (out : ByteArray) (pathEdit
       return {read with index := ← (index read.index).mapError .opPreconditionFailed}
   let target ← (parse out).mapError .parseFailed
   let requireUsable := pathEdit || poolView src.parsed.elf != poolView target.elf
-  let storage := if setInterp.isSome && src.poolReads.isEmpty then ".interp"
-    else if setInterp.isSome || src.interpreter.isSome then ".interp or .dynstr" else ".dynstr"
-  let bytes ← (restorePathProgramReadsIn reads target.elf out requireUsable storage).mapError .opPreconditionFailed
+  let bytes ← (restorePathProgramReadsIn reads target.elf out requireUsable).mapError .opPreconditionFailed
   if pathEdit then
     (Patchelf.Elf.ClassView.retainRuntimeRelocations src.bytes bytes).mapError .opPreconditionFailed
   let parsed ← if bytes == out then pure target else (parse bytes).mapError .parseFailed
   let interpreter : Option (ByteArray × Nat) := match setInterp with
-    | some path => some (Patchelf.Elf.InterpSection.visible path, src.parsed.elf.phdrs.countP fun (p : Patchelf.Elf.ProgramHeader) => p.type == PhType.PT_INTERP)
+    | some path => some (path.toUTF8, src.parsed.elf.phdrs.countP fun (p : Patchelf.Elf.ProgramHeader) => p.type == PhType.PT_INTERP)
     | none => src.interpreter
   if let some (expected, count) := interpreter then
     let actual := parsed.elf.phdrs.filter fun (p : Patchelf.Elf.ProgramHeader) => p.type == PhType.PT_INTERP
@@ -574,7 +498,7 @@ def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (pat
       (e.dynstr.bind (·.lookup row.value.toNat)) == some path
   if already then .ok (.bytes input)
   else withVersionPath input e fun definitions =>
-    runDynOp (source := some input) opts "setRpath" e fun tv h =>
+    runDynOp opts "setRpath" e fun tv h =>
       Patchelf.Elf.replacePathBytes input e tv opts.forceRpath path h definitions
 
 def replacePathRows (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
@@ -736,17 +660,17 @@ def runRemoveSoname : Parsed → IO UInt32 :=
 
 /-- Bind every PT_INTERP selected by the typed operation to the actual .interp
     section. This also handles a source segment extending past that section. -/
-def interpreterBytes (opts : Options) (input : ByteArray) (e : ElfFile) (path : ByteArray) : Except CliError ByteArray := do
+def interpreterBytes (opts : Options) (e : ElfFile) (path : String) : Except CliError ByteArray := do
   let tv ← (Patchelf.Elf.Adapter.ofElfFile e).mapError fun err => Run.badPrecondition "setInterpreter" (reprStr err)
-  let target := Patchelf.Elf.Adapter.applyInterp e (Patchelf.Elf.setInterpreterBytes tv path).interp
+  let target := Patchelf.Elf.Adapter.applyInterp e (Patchelf.Elf.setInterpreter tv path).interp
   let phdrs := Patchelf.Elf.updatePhdrsAfterMove target.phdrs none 0 0 target.interpIdx none target.sections
-  return Patchelf.Elf.encodeWithTable opts.pageSize {target with phdrs} (Patchelf.Elf.interpreterMove input e path)
+  return Patchelf.Elf.encodeWith opts.pageSize {target with phdrs}
 
 def runSetInterpreter (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure do
     let path := p.positionalArg! "path" |>.as! String
-    let out ← interpreterBytes opts input pe.elf path.toUTF8
-    return .bytes (← (ProgramEditSource.ofInput input pe).step out (setInterp := some path.toUTF8)).bytes
+    let out ← interpreterBytes opts pe.elf path
+    return .bytes (← (ProgramEditSource.ofInput input pe).step out (setInterp := some path)).bytes
 
 def runAddDebugTag : Parsed → IO UInt32 :=
   dynHandler "addDebugTag" fun _ _ tv h => Patchelf.Elf.addDebugTag tv h

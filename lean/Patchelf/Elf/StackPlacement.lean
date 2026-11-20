@@ -140,25 +140,14 @@ def lowerExecHeaders (source edited : ByteArray) (page : Nat) : Option ByteArray
   let i ← rows.findIdx? (·.type == PhType.PT_LOAD)
   let first ← rows[i]?
   let base := first.vaddr.val
+  guard (pool.addr == base + pool.file.pos && pool.file.pos + pool.file.len ≤ first.filesz.val)
   guard (first.offset.val == 0 && first.flags == 4 && base % page == 0 &&
-    base ≥ 65536 + page && rows.size+1 < 0xffff &&
-    rows.all (fun p => p.type != PhType.PT_LOAD || base ≤ p.vaddr.val))
+    base ≥ 65536 + page && v.pht.pos == f.header.size && rows.size+1 < 0xffff &&
+    f.header.size+v.pht.len ≤ first.filesz.val && rows.all (fun p =>
+      p.type != PhType.PT_LOAD || base ≤ p.vaddr.val))
   let #[ph] := rows.filter (·.type == PhType.PT_PHDR) | none
-  guard (ph.offset.val == v.pht.pos && ph.filesz.val == v.pht.len && ph.memsz == ph.filesz)
-  let atStart := v.pht.pos == f.header.size && ph.vaddr.val == base+v.pht.pos &&
-    f.header.size+v.pht.len ≤ first.filesz.val &&
-    pool.addr == base+pool.file.pos && pool.file.pos+pool.file.len ≤ first.filesz.val
-  unless atStart do
-    -- Preserve an already coherent table. Otherwise require that the original
-    -- readable table was shared and the edited table has one nominal owner.
-    guard (old.pht.pos != v.pht.pos && ph.vaddr.val != base+v.pht.pos)
-    let oldRows := readPrograms old source
-    let (oldBase,_,_) ← ProgramTablePlacement.sourceCoordinates
-      oldRows oldRows old.pht.pos (old.pht.pos+old.pht.len) (some page)
-    guard (oldBase == base && old.pht.pos+old.pht.len ≤ oldFirst.file.len)
-    let #[owner] := rows.filter (fun p => p.type == PhType.PT_LOAD &&
-      p.offset.val ≤ v.pht.pos && v.pht.pos+v.pht.len ≤ p.offset.val+p.filesz.val) | none
-    guard (owner.flags &&& 4 != 0 && ph.vaddr.val == owner.vaddr.val + (v.pht.pos-owner.offset.val))
+  guard (ph.offset.val == v.pht.pos && ph.vaddr.val == base+v.pht.pos &&
+    ph.filesz.val == v.pht.len && ph.memsz == ph.filesz)
   let len := v.pht.len + f.program.size
   let shoff := f.header.size + len
   guard (shoff ≤ page)
@@ -186,16 +175,15 @@ def lowerExecHeaders (source edited : ByteArray) (page : Nat) : Option ByteArray
   guard ((← (f.rows edited named.file).toOption).all (fun (_,addr) => clear addr 1))
   let hdr : ProgramHeader := ⟨PhType.PT_LOAD,4,⟨0⟩,⟨low⟩,⟨low⟩,⟨shoff⟩,⟨shoff⟩,⟨page⟩⟩
   let kept := rows.map fun p => if p.type == PhType.PT_PHDR then
-    {p with offset := ⟨f.header.size⟩, vaddr := ⟨low+f.header.size⟩, paddr := ⟨low+f.header.size⟩, filesz := ⟨len⟩, memsz := ⟨len⟩}
+    {p with vaddr := ⟨low+v.pht.pos⟩, paddr := ⟨low+v.pht.pos⟩, filesz := ⟨len⟩, memsz := ⟨len⟩}
     else if p.offset.val == 0 && p.filesz.val == 0 && p.memsz.val == 0 then p
     else {p with offset := ⟨p.offset.val+shift⟩}
   let placed := kept.extract 0 i ++ #[hdr] ++ kept.extract i kept.size
   let mut headerBytes := (v.ehdr.bytes edited) ++ ⟨Array.replicate (shift-v.ehdr.len) 0⟩
-  headerBytes ← (f.put headerBytes f.header 0 .phoff f.header.size).toOption
   headerBytes ← (f.put headerBytes f.header 0 .shoff shoff).toOption
   headerBytes ← (f.put headerBytes f.header 0 .phnum placed.size).toOption
   for h : j in [:placed.size] do
-    headerBytes ← (putProgram f headerBytes (f.header.size+j*f.program.size) placed[j]).toOption
+    headerBytes ← (putProgram f headerBytes (v.pht.pos+j*f.program.size) placed[j]).toOption
   headerBytes := edited.copySlice v.sht.pos headerBytes shoff v.sht.len
   for h : j in [:v.sections.size] do
     let pos := v.sections[j].file.pos

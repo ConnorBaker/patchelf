@@ -119,26 +119,6 @@ def mapsSection (e : ElfFile) (s : Section) : Bool :=
     s.offset.val + s.encodedSize ≤ p.offset.val + p.filesz.val &&
     s.addr.val + s.encodedSize ≤ p.vaddr.val + p.memsz.val
 
-/-- A growing DYNAMIC can still fit its original LOAD. Its coextensive
-    program declaration must cover the full edited table, including DT_NULL. -/
-def coverDynamicGrowth? (source : ByteArray) (before edited : ElfFile) : Option ElfFile := do
-  let i ← before.dynamicIdx
-  let old ← before.sections[i]?
-  let new ← edited.sections[i]?
-  let shPos := before.header.shoff.val + i * Layout.shdrSize
-  let sh := Decode.decodeShdr source shPos
-  guard (shPos + Layout.shdrSize ≤ source.size && sh.size.val == old.encodedSize &&
-    edited.dynamicIdx == some i && old.offset == new.offset && old.addr == new.addr &&
-    old.encodedSize < new.encodedSize && mapsSection before new && layoutAlreadyValid edited &&
-    PoolGrowth.clearProgramTable before new && Layout.ehdrSize ≤ new.offset.val)
-  let endPos := new.offset.val + new.encodedSize
-  guard (endPos ≤ source.size && new.writeContent.extract old.encodedSize new.encodedSize ==
-    source.extract (old.offset.val + old.encodedSize) endPos)
-  let [(p,j)] := (before.phdrs.zipIdx.filter (fun (p,_) => p.type == Layout.PhType.PT_DYNAMIC)).toList | none
-  guard (edited.phdrs[j]? == some p && p.offset == old.offset && p.vaddr == old.addr &&
-    p.filesz.val == old.encodedSize && p.memsz == p.filesz)
-  return {edited with phdrs := edited.phdrs.set! j (phdrWithOffsetSize p new.offset.val new.encodedSize)}
-
 /-- Existing file coverage can be lost without any section collision. Include
 these grown data sections in the same placement as collision-elected sections. -/
 def lostMappings (before edited : ElfFile) : Option (Array Bool) :=
@@ -165,31 +145,10 @@ def placedAddress (before after : ElfFile) (r : DynEntry) : DynEntry := Id.run d
   if old.addr == target.addr then return r
   return {r with value := (target.addr.val + (addr-old.addr.val)).toUInt64}
 
-/-- Choose a readable program table for an edit with a known section-growth mask. -/
-def encodeWithTable (pageSize? : Option Nat) (e : ElfFile) (growth : Option (Array Bool))
-    (sync : ElfFile → ElfFile := fun f => syncDtAddrTagsInFile f) : ByteArray :=
-  let input := syncDtStrszInFile e
-  let prepare := fun shared => prepLayoutForEncodeWith pageSize? input growth sync shared
-  let compact := prepare false
-  -- Retain a successful compact table and its permissions before considering
-  -- additional physical padding to accommodate an image-base loader.
-  let table := if compact.header.phoff == input.header.phoff then compact else Id.run do
-    let align := max (pageSize?.getD 0) (maxPtLoadAlign input.phdrs)
-    let some base := relocatedTableBase? input align (currentFileEnd input) (maxPtLoadVaddrEnd input.phdrs)
-      | return compact
-    let pos := compact.header.phoff.val
-    let stop := pos + compact.phdrs.size * Layout.phdrSize
-    if compact.phdrs.any (fun h => h.type == Layout.PhType.PT_LOAD && h.flags &&& 4 != 0 &&
-        h.vaddr.val == base + h.offset.val && h.offset.val ≤ pos && stop ≤ h.offset.val + h.filesz.val)
-      then return compact
-    return prepare true
-  encodeBody table
-
-/-- Realize a dynamic-string edit with the original section-to-segment associations. -/
-def encodeEditWith (pageSize? : Option Nat) (before edited : ElfFile) (source : Option ByteArray := none) : ByteArray :=
+/-- Realize an edit while its source section-to-segment associations are available. -/
+def encodeEditWith (pageSize? : Option Nat) (before edited : ElfFile) : ByteArray :=
   let placed := (PoolGrowth.extend? before edited).getD edited
-  let placed := (source.bind (coverDynamicGrowth? · before placed)).getD placed
-  encodeWithTable pageSize? placed (lostMappings before placed)
+  encodeWith pageSize? placed (lostMappings before placed)
     (fun target => syncDtAddrTagsInFile target (placedAddress before target))
 
 end Patchelf.Elf

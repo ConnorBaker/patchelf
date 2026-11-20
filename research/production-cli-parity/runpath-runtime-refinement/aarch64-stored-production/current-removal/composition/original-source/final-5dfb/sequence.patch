@@ -1,5 +1,0 @@
---- a/Sequence.lean
-+++ b/Sequence.lean
-@@ -81 +81 @@
--  refine ⟨middle,plan.output,built,fresh,by simp [removePreferred,remove],endRead,?_,denotes,removePreferred_again plan⟩
-+  refine ⟨middle,plan.output,built,fresh,by rw [removePreferred_eq,remove]; rfl,endRead,?_,denotes,removePreferred_again plan⟩

@@ -22,14 +22,6 @@ def FlagArgs.value (a : FlagArgs) (key : String) : Option String := (a.values.lo
 def FlagArgs.pathValue (a : FlagArgs) (key : String) : Option ByteArray :=
   (a.values.lookup key).bind Sum.getRight?
 
-/-- Counted name operands preserve original argv/file bytes. -/
-def FlagArgs.bytesValue (a : FlagArgs) (key : String) : Option ByteArray :=
-  (a.values.lookup key).map (Sum.elim String.toUTF8 id)
-
-/-- Preserve every counted operand; each operation interprets its own set. -/
-def FlagArgs.byteStrings (a : FlagArgs) (key : String) : List ByteArray :=
-  a.values.filterMap fun (k,v) => if k == key then some (v.elim String.toUTF8 id) else none
-
 def FlagArgs.strings (a : FlagArgs) (key : String) : List String :=
   ((a.values.filterMap fun (k, v) => if k == key then v.getLeft? else none).eraseDups).mergeSort
 
@@ -129,16 +121,16 @@ where go : List String → FlagArgs → Nat → IO FlagCommand
       match rest with
       | [] => throw <| IO.userError "missing argument"
       | v :: tail =>
-        let key := if arg == "--interpreter" then "--set-interpreter" else arg
-        if key == "--set-interpreter" || arg == "--set-rpath" || arg == "--add-rpath" || arg == "--set-soname" || arg == "--add-needed" || arg == "--remove-needed" then
+        if arg == "--set-rpath" || arg == "--add-rpath" then
           let bytes ← resolvePathValue v (index + 1) process
-          go tail { a with values := (key, .inr bytes) :: a.values } (index + 2)
+          go tail { a with values := (arg, .inr bytes) :: a.values } (index + 2)
         else if arg == "--rename-dynamic-symbols" then
           let renames ← readMap v a.renames
           go tail { a with renames, flags := arg :: a.flags } (index + 2)
         else
           let value ← if arg == "--allowed-rpath-prefixes" then pure v
             else if arg == "--page-size" then pageSizeArg v else resolveValue v
+          let key := if arg == "--interpreter" then "--set-interpreter" else arg
           go tail { a with values := (key, .inl value) :: a.values } (index + 2)
     else
       go rest { a with files := a.files.push arg } (index + 1)

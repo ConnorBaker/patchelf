@@ -1,7 +1,0 @@
-# Cross-target upstream scripts on 4632802d
-
-The two upstream MIPS scripts passed on the original MIPS32 little- and big-endian main executables. Removing the dependency left only libc.so.6. The RUNPATH script ran each edited guest, observed its expected exit status of 46 and returned 0. The i386 large-page ELF printed “Hello World” and returned 0 both inside the script and in a separate invocation. Its output digest matched the earlier 5e3 run. The receipt binds each case to its actual writer, fixture, script and emulator. [Results](receipt.json)
-
-On the additional main-no-pie-rpath fixture, both MIPS removal runs also cleared the existing path. Both set-path runs refused with “path growth requires only the null dynamic symbol”. Exit 127 came from executing the intermediate objcopy file after that refusal. The host-only MIPS set-path run on the original inputs reported an executable-format error. The guest-enabled run used the same script with the existing QEMU execution shim.
-
-Reproduce using the scripts from Git object cf087eb2 under research/production-cli-parity/foreign-official-mips-pages/mips and the i386 runner from 783373c5 under the sibling large-page directory. Supply the built 4632802d writer as the corrected MIPS editor and as the i386 f233 editor. This run selected that editor alone, reusing the earlier cross-toolchains and sysroots. Upstream scripts and fixtures came from 2b4b49d36b62690860414dd127f567be4f1f3208. Each of the three script digests was compared with its original Git blob.

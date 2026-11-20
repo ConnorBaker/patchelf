@@ -1,0 +1,20 @@
+--- source/Structural.lean
++++ selected/Structural.lean
+@@ -12,7 +12,7 @@
+ 
+ theorem protected_by_set (r : Read) (ss : List Span) (i : Nat) (roots : RootBacking r ss src.size)
+     (mem : q ∈ (r.added i).removalFrame ss) : q ∈ (makePlan src r ss).frame := by
+-  simp only [Read.removalFrame,Read.added,Read.removalSource,RemovalSource.protected,View.compactionReads,List.mem_append,
++  simp only [Read.removalFrame,Read.added,Read.removalSource,Header.commonPool_append,RemovalSource.protected,View.compactionReads,List.mem_append,
+     List.mem_cons,List.mem_nil_iff,or_false,List.mem_map,List.mem_filter] at mem
+   simp only [makePlan,Plan.frame,List.mem_cons,List.mem_append,List.mem_filterMap]
+   have sections (s : Section) (member : s ∈ r.head.v.sections.toList)
+@@ -40,7 +40,7 @@
+   have filtered : (r.added i).rows.filter DynamicRows.retained = r.rows := by
+     simp [Read.added,List.filter_append,DynamicRows.retained,pathless]
+   have geom := roots.dyn
+-  have room := source.room
++  have room := Nat.lt_of_lt_of_le source.room (Nat.min_le_right _ _)
+   rw [filtered] at placed
+   simp [Read.added] at placed
+   have tt : (Slot.tag == Slot.tag) = true := rfl
