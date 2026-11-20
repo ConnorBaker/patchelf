@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+sdk=$(realpath "$1"); project=$(realpath "$2")
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+export PATH="$sdk/bin:$PATH"
+export LEAN_PATH="$out:${3:-$project/.lake/build/lib/lean}:$project/.lake/build/lib/lean:$project/.lake/packages/Cli/.lake/build/lib/lean"
+cd "$out"
+cp "$here/ClearLaw.lean" .
+lean -j1 -DmaxHeartbeats=200000 -DwarningAsError=true -o ClearLaw.olean ClearLaw.lean
+leanchecker --verbose ClearLaw
+{ echo 'import ClearLaw'; for n in absent useful cells selected_value clear_read object_bytes empty_request; do echo "#print axioms Patchelf.Research.ClearLaw.$n"; done; } > Audit.lean
+lean -j1 -DwarningAsError=true Audit.lean
