@@ -498,8 +498,12 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         flagLine (paths.toList.getLast?.getD {})
       if a.has "--print-needed" then
         printNeededLines v input
-    let removed ← if a.replacements.isEmpty || (a.bytesValue "--remove-needed").isSome || a.has "--remove-rpath" then
-      IO.ofExcept (ClassView.removeDynamicStringsBytes input (a.byteStrings "--remove-needed") (a.has "--remove-rpath"))
+    let libs := a.byteStrings "--remove-needed"
+    let paths := a.has "--remove-rpath"
+    let removed ← if ClassView.linuxMips32 input && a.replacements.isEmpty && (a.bytesValue "--add-needed").isNone &&
+        (!libs.isEmpty || paths) then IO.ofExcept (ClassView.removeMipsOrPrimary input libs paths)
+      else if a.replacements.isEmpty || (a.bytesValue "--remove-needed").isSome || a.has "--remove-rpath" then
+      IO.ofExcept (ClassView.removeDynamicStringsBytes input libs paths)
       else pure input
     let replaced ← replaceForeignNeeded a removed
     let out ← IO.ofExcept (ClassView.addDynamicNeededBytes replaced (a.byteStrings "--add-needed")

@@ -1,5 +1,6 @@
 module
 public import Patchelf.Elf.ClassCacheNotes
+public import Patchelf.Elf.ClassNeeded
 
 @[expose] public section
 namespace Patchelf.Elf.ClassView
@@ -45,11 +46,51 @@ def View.mipsRoles (v : View) (bs : ByteArray)
       return (debug,refs)
     return (page,roles)
 
+def linuxMips32 (src : ByteArray) : Bool :=
+  let f := Format.mk false (src[5]? == some 2)
+  src[4]? == some 1 && (src[7]? == some 0 || src[7]? == some 3) &&
+    f.field src f.header 0 .machine == 8
+
+/-- Each runtime view selects its own contiguous source table and string pool.
+    All row equations are solved together, including shared byte origins. -/
+structure MipsRemoval.SourcePlan where
+  linked : Array (Nat × ByteArray)
+  words : StoredNeeded.Words
+  reads : List Span
+
+def MipsRemoval.prepare (src : ByteArray) (names : List ByteArray) (paths : Bool) : Except String MipsRemoval.SourcePlan := do
+  let v ← view src
+  let dyn ← v.section src ".dynamic"
+  let some pool := v.sections[dyn.link]? | throw "missing linked string table"
+  need (dyn.kind == 6 && pool.kind == 3) "expected a linked DYNAMIC and string table"
+  let linked ← v.dynamicStrings src
+  let mut roles : List DynamicStringRole := [⟨dyn.file,← v.format.rows src dyn.file,pool.file⟩]
+  let mut reads := v.compactionReads dyn
+  let p := fun i => v.format.field src v.format.program (v.phBase i)
+  for (_,layers,origins) in ← phtWorlds v p .both do
+    for origin in origins do
+      reads := ⟨origin,v.pht.len⟩ :: reads
+      let (addr,rows) ← v.mappedDynamic src layers origin
+      let table ← v.runtimeOrigin (some layers) src addr ((rows.size+1)*v.format.dynamic.size)
+      let (text,bytes) ← v.mappedPool src layers rows
+      let strs ← v.runtimeOrigin (some layers) src text bytes.size
+      unless roles.any (fun r => r.table == table && r.pool == strs) do roles := ⟨table,rows,strs⟩ :: roles
+  let mut words : StoredNeeded.Words := []
+  for r in roles do
+    let _ ← refStrings (r.pool.bytes src) r.rows
+    words := (← neededAssignments src v.format r names paths) ++ words
+    reads := r.pool :: reads
+  return ⟨linked,words,reads.eraseDups⟩
+
+def removeMappedMips (src : ByteArray) (names : List ByteArray) (paths : Bool) : Except String ByteArray := do
+  let plan ← MipsRemoval.prepare src names paths
+  let out ← DynamicRows.write src plan.words plan.reads
+  need ((← (← view out).dynamicStrings out) == keptDynamicStrings names paths plan.linked) "linked MIPS removal differs"
+  return out
+
 def retainMipsRoles (src dst : ByteArray)
     (action : Option (Array (Nat × ByteArray) → Array (Nat × ByteArray)) := none) : Except String Unit := do
-  unless src[4]? == some 1 && (src[7]? == some 0 || src[7]? == some 3) do return
-  let f := Format.mk false (src[5]? == some 2)
-  unless f.field src f.header 0 .machine == 8 do return
+  unless linuxMips32 src do return
   let old ← (← view src).mipsRoles src action.isNone
   let new ← (← view dst).mipsRoles dst action.isNone
   need (old.all fun (page,roles) => (new.lookup page).any fun actual =>
@@ -57,5 +98,14 @@ def retainMipsRoles (src dst : ByteArray)
     | some apply => actual == roles.map (fun (word,refs) => (word,apply refs))
     | none => actual.map Prod.fst == roles.map Prod.fst)
     (if action.isSome then "MIPS mapped removal or debugger operand differs" else "MIPS loader debugger operand changed")
+
+/-- Preserve the ordinary layout when it satisfies the MIPS consumers. -/
+def removeMipsOrPrimary (input : ByteArray) (libs : List ByteArray) (paths : Bool) :
+    Except String ByteArray := do
+  if let .ok out := removeDynamicStringsBytes input libs paths then
+    if (retainMipsRoles input out (some (keptDynamicStrings libs paths))).isOk then return out
+  let out ← removeMappedMips input libs paths
+  retainRuntimeRelocations input out
+  return out
 
 end Patchelf.Elf.ClassView
