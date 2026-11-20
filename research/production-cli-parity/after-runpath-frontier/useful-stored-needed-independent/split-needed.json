@@ -1,0 +1,117 @@
+{
+  "source": "b8130cd06c20e268a8a24123a66da24329f277c2c767b428c9b8f0b8ffa01220",
+  "emitted": "26ba1c2820965dce37fa99657f6dce53c7e266a7056cfa7a58eb059dc0634f9a",
+  "before": [
+    [
+      false,
+      "libalpha.so",
+      "libzebra.so"
+    ],
+    [
+      false,
+      "libbeta.so",
+      "libbeta.so"
+    ],
+    [
+      false,
+      "libc.so.6",
+      "libc.so.6"
+    ],
+    [
+      true,
+      "libalpha.so",
+      "libalpha.so"
+    ],
+    [
+      true,
+      "libbeta.so",
+      "libbeta.so"
+    ],
+    [
+      true,
+      "libc.so.6",
+      "libc.so.6"
+    ]
+  ],
+  "request": [
+    [
+      "libalpha.so",
+      "libbeta.so"
+    ],
+    [
+      "libzebra.so",
+      "zebra.so"
+    ],
+    [
+      "alpha.so",
+      "libbeta.so"
+    ],
+    [
+      "libalpha.so",
+      "alpha.so"
+    ]
+  ],
+  "after": [
+    [
+      false,
+      "alpha.so",
+      "zebra.so"
+    ],
+    [
+      false,
+      "libbeta.so",
+      "libbeta.so"
+    ],
+    [
+      false,
+      "libc.so.6",
+      "libc.so.6"
+    ],
+    [
+      true,
+      "alpha.so",
+      "alpha.so"
+    ],
+    [
+      true,
+      "libbeta.so",
+      "libbeta.so"
+    ],
+    [
+      true,
+      "libc.so.6",
+      "libc.so.6"
+    ]
+  ],
+  "changed_offsets": [
+    1140,
+    64896
+  ],
+  "missing_common_code": "uncaught exception: no common stored index for runtime and section names",
+  "public_cli": [
+    {
+      "binary": "08539ca464aacf35003927577cf6defc141af08de4a06ddaa04c8c000ee37afa",
+      "output": "10b528e45e6d3fd80ae4b396042e14b1de6bd722caf3c5c1b0eeefbc889980d6",
+      "dual_names_and_aux_agree": true,
+      "suffix_provider_exit": 0,
+      "shared_dynamic_start": 64888,
+      "pt_bytes": 528,
+      "sh_bytes": 464,
+      "first_null_relative": 448,
+      "research_read_exit": 1,
+      "diagnostic": "uncaught exception: expected one SHT_DYNAMIC"
+    },
+    {
+      "binary": "8fe26348404fa4c861580c5c1deae7cf6e28b873f126b70a3103c204c1b97c3d",
+      "output": "58087ffe53381ca0290e5635da47ce2ae287f3f3ad56d5763fdf3fbf1265d4ab",
+      "dual_names_and_aux_agree": true,
+      "suffix_provider_exit": 0,
+      "shared_dynamic_start": 64888,
+      "pt_bytes": 528,
+      "sh_bytes": 528,
+      "first_null_relative": 448,
+      "research_read_exit": 0,
+      "diagnostic": ""
+    }
+  ]
+}

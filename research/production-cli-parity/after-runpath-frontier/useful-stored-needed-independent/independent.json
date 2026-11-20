@@ -1,0 +1,184 @@
+{
+  "candidate": "27c025b92d639da66e56db8bcd7ac009fe83b417",
+  "fresh_build_equals_archived_manifest": true,
+  "actual_cli_closure": [
+    "NeededFootprint",
+    "NeededStructure",
+    "NeededUseful",
+    "NeededUsefulMain",
+    "NeededWords",
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ClassPlacement",
+    "Patchelf.Elf.ClassView",
+    "Patchelf.Elf.Layout",
+    "StoredNeeded"
+  ],
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "cases": [
+    {
+      "case": "swap",
+      "input_sha256": "d3612dec65741a157810a39be51e75e02333185651a8e99f11b362dd3b0f1eb1",
+      "output_sha256": "3a6b440595642cb6438f6380f948d89098b5056069e552dc65d50f3ae2bdb916",
+      "native": [
+        {
+          "world": "original",
+          "exit": 1
+        },
+        {
+          "world": "exchanged",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "case": "chain",
+      "input_sha256": "d3612dec65741a157810a39be51e75e02333185651a8e99f11b362dd3b0f1eb1",
+      "refusal": "uncaught exception: no common stored index for runtime and section names",
+      "sentinel_unchanged": true
+    },
+    {
+      "case": "repeat-key",
+      "input_sha256": "d3612dec65741a157810a39be51e75e02333185651a8e99f11b362dd3b0f1eb1",
+      "output_sha256": "3a6b440595642cb6438f6380f948d89098b5056069e552dc65d50f3ae2bdb916",
+      "native": [
+        {
+          "world": "original",
+          "exit": 1
+        },
+        {
+          "world": "exchanged",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "case": "duplicate-occurrence",
+      "input_sha256": "dd681e2c171cdafa07961674ceb2bf385e0234867a054c41d7b003048033ff72",
+      "output_sha256": "4eae3194bd5455362b84c988cba3afb0a55c1fe654d0453898b4c3d9dc21cb2f",
+      "native": []
+    },
+    {
+      "case": "unknown",
+      "input_sha256": "ad58bd5511960d94cb92feb61dc79b66d70df9471e62bfaa6fed5f018a308e53",
+      "output_sha256": "9e81f11d0722212fd61847e53d8d963a48312eeaccaac2212fa5aa0b3e7999cb",
+      "native": []
+    },
+    {
+      "case": "split-suffix",
+      "input_sha256": "345d785492630460430b0d23e023ef6c83540c7a02347bd78c0e8cddcbe9bd35",
+      "output_sha256": "2f31794016931831b08f68f181dd96132056e3b866f64aeadc7e5d705889ab51",
+      "native": [
+        {
+          "world": "suffix",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "case": "split-different",
+      "input_sha256": "ff4965e129daca70ee0dbeeeda4f61879ada588d341bf824622a2689c094d684",
+      "output_sha256": "385c1916ce021c6da49a15174051110bca9eb8ec03d9cf7bde3d0965497217f4",
+      "native": [
+        {
+          "world": "suffix",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "case": "zero-count",
+      "input_sha256": "5b3f76c7209dee07e2d170a0ab03b9ea681fa9afe6c57ae8fe3bd3a4f2afd81e",
+      "refusal": "uncaught exception: inconsistent version need extent",
+      "sentinel_unchanged": true
+    }
+  ],
+  "whole_pool_counter": {
+    "input_sha256": "3713d625b9fe103055fd07eb6a06dc740b6ce09b81e7a1967c0516ab11149d35",
+    "linked_pool_pos": 928,
+    "linked_pool_len": 63976,
+    "changed_needed_pos": 64896,
+    "prior_output_sha256": "ec440ba2b25b034186d62a65495ccf52201d1c478505eddf58bb1201a8a4e360",
+    "old_exchanged_provider_exit": 0,
+    "new_refusal": "uncaught exception: conflicting byte assignments or protected source reads",
+    "sentinel_unchanged": true
+  },
+  "auxiliary_alias": {
+    "source_sha256": "d3612dec65741a157810a39be51e75e02333185651a8e99f11b362dd3b0f1eb1",
+    "alias_input_sha256": "1e7b6ec98630d4a63108596b2d4fcf092f62be600ed0b62edfb1ece412130ab8",
+    "output_sha256": "39d8dfd41681e7fc121c7f130bd93290bc264a9baa1af518e3fc2c9cedf22b7a",
+    "request": [
+      "libalpha.so",
+      "alpha.so"
+    ],
+    "source": {
+      "filename": "libalpha.so",
+      "revision": 1,
+      "aux": [
+        [
+          "loneTable",
+          109,
+          4,
+          0
+        ]
+      ],
+      "index": 109
+    },
+    "emitted": {
+      "filename": "alpha.so",
+      "revision": 1,
+      "aux": [
+        [
+          "loneTable",
+          112,
+          4,
+          0
+        ]
+      ],
+      "index": 112
+    },
+    "executed_natively": false
+  },
+  "installed_trial": [
+    {
+      "source_name": "dpkg",
+      "sha256": "32cf5b3ab2fd7166eb9bbb9aea29efbe552c520907641207020fc5f031e24888",
+      "size": 330192,
+      "old_read": {
+        "exit": 0,
+        "elapsed_s": 0.22,
+        "peak_kib": 495992,
+        "diagnostic": ""
+      },
+      "new_read": {
+        "exit": 0,
+        "elapsed_s": 0.24,
+        "peak_kib": 498400,
+        "diagnostic": ""
+      },
+      "trace_entries": 44,
+      "trace_sum": 7559,
+      "trace_union": 4285,
+      "word_count": 8,
+      "word_bytes": 48,
+      "swap": [
+        "libmd.so.0",
+        "libselinux.so.1",
+        "libselinux.so.1",
+        "libmd.so.0"
+      ],
+      "old_set": {
+        "exit": 0,
+        "elapsed_s": 0.22,
+        "peak_kib": 492324,
+        "diagnostic": ""
+      },
+      "new_set": {
+        "exit": 0,
+        "elapsed_s": 0.75,
+        "peak_kib": 498248,
+        "diagnostic": ""
+      },
+      "identical_output_sha256": "864ef132b88dc642ac624b8c875c856e977c6cf4aa952486f32fa224778bd530"
+    }
+  ]
+}
