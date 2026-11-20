@@ -20,8 +20,9 @@ for p in sorted((root/'.lake/build/ir').rglob('*.setup.json')):
             assert path==base.joinpath(*dep.split('.')[:-1],path.name) and path.exists()
             allbindings.append([mod,dep,path.name,sha(path)])
 complete=buildlog.read_text()
-assert 'Build completed successfully (174 jobs)' in complete
+jobs=int(sys.argv[4]) if len(sys.argv)>4 else 174
+assert f'Build completed successfully ({jobs} jobs)' in complete
 assert all('Built '+m+' (' in complete for m in mods)
 bin=root/'.lake/build/bin/patchelf'
 print(json.dumps(dict(source=pin,inputs=len(files),modules=len(mods),bindings=len(allbindings),
-    bindingSha256=sha256(json.dumps(allbindings,sort_keys=True).encode()).hexdigest(),executableSha256=sha(bin),buildJobs=174),indent=2))
+    bindingSha256=sha256(json.dumps(allbindings,sort_keys=True).encode()).hexdigest(),executableSha256=sha(bin),buildJobs=jobs),indent=2))
