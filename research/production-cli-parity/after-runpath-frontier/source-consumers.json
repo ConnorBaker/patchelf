@@ -1,0 +1,94 @@
+{
+  "source_sha256": "50e63f791262ba4e0f83ec36341f1853c32246096a32144d8e7db6d12f698a43",
+  "class": 2,
+  "encoding": 1,
+  "machine": 183,
+  "dynstr_offset": 752,
+  "path_offset_in_dynstr": 107,
+  "path_terminator_offset_in_dynstr": 168,
+  "actual_dynstr_linked_string_references": [
+    {
+      "owner": ".dynsym[0].st_name",
+      "offset_in_dynstr": 0,
+      "text": ""
+    },
+    {
+      "owner": ".dynsym[1].st_name",
+      "offset_in_dynstr": 0,
+      "text": ""
+    },
+    {
+      "owner": ".dynsym[2].st_name",
+      "offset_in_dynstr": 0,
+      "text": ""
+    },
+    {
+      "owner": ".dynsym[3].st_name",
+      "offset_in_dynstr": 70,
+      "text": "__cxa_finalize"
+    },
+    {
+      "owner": ".dynsym[4].st_name",
+      "offset_in_dynstr": 44,
+      "text": "_ITM_registerTMCloneTable"
+    },
+    {
+      "owner": ".dynsym[5].st_name",
+      "offset_in_dynstr": 16,
+      "text": "_ITM_deregisterTMCloneTable"
+    },
+    {
+      "owner": ".dynsym[6].st_name",
+      "offset_in_dynstr": 1,
+      "text": "__gmon_start__"
+    },
+    {
+      "owner": ".dynsym[7].st_name",
+      "offset_in_dynstr": 104,
+      "text": "V1"
+    },
+    {
+      "owner": ".dynsym[8].st_name",
+      "offset_in_dynstr": 85,
+      "text": "exported"
+    },
+    {
+      "owner": ".gnu.version_d[0].aux[0].name",
+      "offset_in_dynstr": 94,
+      "text": "source.so"
+    },
+    {
+      "owner": ".gnu.version_d[1].aux[0].name",
+      "offset_in_dynstr": 104,
+      "text": "V1"
+    },
+    {
+      "owner": ".dynamic[0].tag29",
+      "offset_in_dynstr": 107,
+      "text": "/nix/store/00000000000000000000000000000000-obsolete-only/lib"
+    }
+  ],
+  "references_into_path_occurrence": [
+    {
+      "owner": ".dynamic[0].tag29",
+      "offset_in_dynstr": 107,
+      "text": "/nix/store/00000000000000000000000000000000-obsolete-only/lib"
+    }
+  ],
+  "runtime_verdef": [
+    {
+      "tag": "0x6ffffffc",
+      "value": 944
+    },
+    {
+      "tag": "0x6ffffffd",
+      "value": 2
+    }
+  ],
+  "compiler_version": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "section_verdef": {
+    "index": 6,
+    "address": 944,
+    "link": 4
+  }
+}

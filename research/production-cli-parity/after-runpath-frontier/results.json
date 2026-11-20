@@ -1,0 +1,186 @@
+{
+  "directory": "/tmp/patchelf-verdef-cleanup-qapnh3_1",
+  "production_source": "3b5f6f9a8e90e8e9bf6d3dba2d345f8d0210ab2f",
+  "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "compile": [
+    "cc",
+    "-shared",
+    "-fPIC",
+    "/tmp/patchelf-verdef-cleanup-qapnh3_1/fixture.c",
+    "-Wl,--version-script=/tmp/patchelf-verdef-cleanup-qapnh3_1/versions.map",
+    "-Wl,-rpath,/nix/store/00000000000000000000000000000000-obsolete-only/lib",
+    "-o",
+    "/tmp/patchelf-verdef-cleanup-qapnh3_1/source.so"
+  ],
+  "old_path": "/nix/store/00000000000000000000000000000000-obsolete-only/lib",
+  "source_hash": "50e63f791262ba4e0f83ec36341f1853c32246096a32144d8e7db6d12f698a43",
+  "binaries": {
+    "upstream": {
+      "path": "/tmp/patchelf-upstream-autotools-build/src/patchelf",
+      "sha256": "2e9661649bcdbef36a4e8dd664848a87467a4fbf20d58f26a9d41fc9465960a9",
+      "version": "patchelf 0.19.3"
+    },
+    "lean3b": {
+      "path": "/tmp/patchelf-cache-corrected-final-WXF2zUtQ/patchelf",
+      "sha256": "af8d54db24e33f31064078b4b36f68bcbe9c8b1cef63783164294e8c9813e75b",
+      "version": "patchelf 0.19.3"
+    }
+  },
+  "cases": [
+    {
+      "label": "upstream-set",
+      "argv": [
+        "/tmp/patchelf-upstream-autotools-build/src/patchelf",
+        "--set-rpath",
+        "/other",
+        "--output",
+        "/tmp/patchelf-verdef-cleanup-qapnh3_1/upstream-set.so",
+        "/tmp/patchelf-verdef-cleanup-qapnh3_1/source.so"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha256": "2a65465e8b15c983999cd279d480e17e21918b366accf5cb171ef52d8321bec5",
+      "size": 69480,
+      "old_path_offsets": [],
+      "nix_store_literals": [],
+      "path_rows": [
+        "0x000000000000001d (RUNPATH)            Library runpath: [/other]"
+      ],
+      "exported_result": 42,
+      "old_nix_hash_fragment_offsets": []
+    },
+    {
+      "label": "lean3b-set",
+      "argv": [
+        "/tmp/patchelf-cache-corrected-final-WXF2zUtQ/patchelf",
+        "--set-rpath",
+        "/other",
+        "--output",
+        "/tmp/patchelf-verdef-cleanup-qapnh3_1/lean3b-set.so",
+        "/tmp/patchelf-verdef-cleanup-qapnh3_1/source.so"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha256": "db8bc7b96a007c475f1cea07b4b2e21277049cb8b18e821b8c4cd56d4bbea78a",
+      "size": 69480,
+      "old_path_offsets": [
+        1875
+      ],
+      "nix_store_literals": [
+        "/nix/store/00000000000000000000000000000000-obsolete-only"
+      ],
+      "path_rows": [
+        "0x000000000000001d (RUNPATH)            Library runpath: [/other]"
+      ],
+      "exported_result": 42,
+      "old_nix_hash_fragment_offsets": [
+        1886
+      ]
+    },
+    {
+      "label": "upstream-shrink",
+      "argv": [
+        "/tmp/patchelf-upstream-autotools-build/src/patchelf",
+        "--shrink-rpath",
+        "--output",
+        "/tmp/patchelf-verdef-cleanup-qapnh3_1/upstream-shrink.so",
+        "/tmp/patchelf-verdef-cleanup-qapnh3_1/source.so"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha256": "4cbeebb313f6d0c4c6abf5d1bc9c409d029b6dbf74188779f8ab05d60b2ab9ab",
+      "size": 69480,
+      "old_path_offsets": [],
+      "nix_store_literals": [],
+      "path_rows": [
+        "0x000000000000001d (RUNPATH)            Library runpath: []"
+      ],
+      "exported_result": 42,
+      "old_nix_hash_fragment_offsets": []
+    },
+    {
+      "label": "lean3b-shrink",
+      "argv": [
+        "/tmp/patchelf-cache-corrected-final-WXF2zUtQ/patchelf",
+        "--shrink-rpath",
+        "--output",
+        "/tmp/patchelf-verdef-cleanup-qapnh3_1/lean3b-shrink.so",
+        "/tmp/patchelf-verdef-cleanup-qapnh3_1/source.so"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha256": "75dbe3502ad1306ba41fce26e8c8cb2aaeed6d21a11df5e8bc65a7930b103b4c",
+      "size": 69480,
+      "old_path_offsets": [
+        859
+      ],
+      "nix_store_literals": [
+        "/nix/store/00000000000000000000000000000000-obsolete-only"
+      ],
+      "path_rows": [
+        "0x000000000000001d (RUNPATH)            Library runpath: []"
+      ],
+      "exported_result": 42,
+      "old_nix_hash_fragment_offsets": [
+        870
+      ]
+    },
+    {
+      "label": "upstream-remove",
+      "argv": [
+        "/tmp/patchelf-upstream-autotools-build/src/patchelf",
+        "--remove-rpath",
+        "--output",
+        "/tmp/patchelf-verdef-cleanup-qapnh3_1/upstream-remove.so",
+        "/tmp/patchelf-verdef-cleanup-qapnh3_1/source.so"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha256": "1447a6e4367a698ae5726bf5a16e83bb4ffb4f0b98a8bc3e8da05613a9862ebe",
+      "size": 69480,
+      "old_path_offsets": [
+        859
+      ],
+      "nix_store_literals": [
+        "/nix/store/00000000000000000000000000000000-obsolete-only"
+      ],
+      "path_rows": [],
+      "exported_result": 42,
+      "old_nix_hash_fragment_offsets": [
+        870
+      ]
+    },
+    {
+      "label": "lean3b-remove",
+      "argv": [
+        "/tmp/patchelf-cache-corrected-final-WXF2zUtQ/patchelf",
+        "--remove-rpath",
+        "--output",
+        "/tmp/patchelf-verdef-cleanup-qapnh3_1/lean3b-remove.so",
+        "/tmp/patchelf-verdef-cleanup-qapnh3_1/source.so"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha256": "1447a6e4367a698ae5726bf5a16e83bb4ffb4f0b98a8bc3e8da05613a9862ebe",
+      "size": 69480,
+      "old_path_offsets": [
+        859
+      ],
+      "nix_store_literals": [
+        "/nix/store/00000000000000000000000000000000-obsolete-only"
+      ],
+      "path_rows": [],
+      "exported_result": 42,
+      "old_nix_hash_fragment_offsets": [
+        870
+      ]
+    }
+  ],
+  "source_unchanged": true
+}
