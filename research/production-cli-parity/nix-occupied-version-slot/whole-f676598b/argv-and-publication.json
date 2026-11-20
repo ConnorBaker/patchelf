@@ -1,0 +1,1053 @@
+{
+  "source": "f676598b1381966e1690b7afd70e0c537dabd680",
+  "editor": "cd7565f146093c94f8ad8b367ead981c986d92c2c66578d9ef9b862756267c04",
+  "referenceSha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "referenceSource": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "officialScriptArgvFromPinnedLauncher": {
+    "plain-run": [
+      "tests/plain-run.sh"
+    ],
+    "shrink-rpath": [
+      "tests/shrink-rpath.sh"
+    ],
+    "set-interpreter-short": [
+      "tests/set-interpreter-short.sh"
+    ],
+    "set-interpreter-long": [
+      "tests/set-interpreter-long.sh"
+    ],
+    "set-rpath": [
+      "tests/set-rpath.sh"
+    ],
+    "add-rpath": [
+      "tests/add-rpath.sh"
+    ],
+    "no-rpath": [
+      "tests/no-rpath.sh"
+    ],
+    "big-dynstr": [
+      "tests/big-dynstr.sh"
+    ],
+    "set-rpath-library": [
+      "tests/set-rpath-library.sh"
+    ],
+    "soname": [
+      "tests/soname.sh"
+    ],
+    "shrink-rpath-with-allowed-prefixes": [
+      "tests/shrink-rpath-with-allowed-prefixes.sh"
+    ],
+    "force-rpath": [
+      "tests/force-rpath.sh"
+    ],
+    "plain-needed": [
+      "tests/plain-needed.sh"
+    ],
+    "output-flag": [
+      "tests/output-flag.sh"
+    ],
+    "build-id": [
+      "tests/build-id.sh"
+    ],
+    "change-abi": [
+      "tests/change-abi.sh"
+    ],
+    "grow-file": [
+      "tests/grow-file.sh"
+    ],
+    "args-from-file": [
+      "tests/args-from-file.sh"
+    ],
+    "basic-flags": [
+      "tests/basic-flags.sh"
+    ],
+    "set-empty-rpath": [
+      "tests/set-empty-rpath.sh"
+    ],
+    "replace-needed": [
+      "tests/replace-needed.sh"
+    ],
+    "replace-add-needed": [
+      "tests/replace-add-needed.sh"
+    ],
+    "add-debug-tag": [
+      "tests/add-debug-tag.sh"
+    ],
+    "build-resolution-cache": [
+      "tests/build-resolution-cache.sh"
+    ],
+    "build-resolution-cache-stale": [
+      "tests/build-resolution-cache-stale.sh"
+    ],
+    "build-resolution-cache-edits": [
+      "tests/build-resolution-cache-edits.sh"
+    ],
+    "build-resolution-cache-no-pie": [
+      "tests/build-resolution-cache-no-pie.sh"
+    ],
+    "build-resolution-cache-symtab": [
+      "tests/build-resolution-cache-symtab.sh"
+    ],
+    "build-resolution-cache-search-hint": [
+      "tests/build-resolution-cache-search-hint.sh"
+    ],
+    "repeated-updates": [
+      "tests/repeated-updates.sh"
+    ],
+    "print-execstack": [
+      "tests/print-execstack.sh"
+    ],
+    "modify-execstack": [
+      "tests/modify-execstack.sh"
+    ],
+    "rename-dynamic-symbols": [
+      "tests/rename-dynamic-symbols.sh"
+    ],
+    "shared-rpath": [
+      "tests/shared-rpath.sh"
+    ],
+    "set-interpreter-same": [
+      "tests/set-interpreter-same.sh"
+    ],
+    "verdef-relocate": [
+      "tests/verdef-relocate.sh"
+    ],
+    "plain-fail": [
+      "tests/plain-fail.sh"
+    ],
+    "set-rpath-rel-map": [
+      "tests/set-rpath-rel-map.sh"
+    ],
+    "remove-rld-map-rel": [
+      "tests/remove-rld-map-rel.sh"
+    ],
+    "no-rpath-pie-powerpc": [
+      "tests/no-rpath-pie-powerpc.sh"
+    ],
+    "too-many-strtab": [
+      "tests/too-many-strtab.sh"
+    ],
+    "endianness": [
+      "tests/endianness.sh"
+    ],
+    "contiguous-note-sections": [
+      "tests/contiguous-note-sections.sh"
+    ],
+    "no-gnu-hash": [
+      "tests/no-gnu-hash.sh"
+    ],
+    "no-dynamic-section": [
+      "tests/no-dynamic-section.sh"
+    ],
+    "preserve-init": [
+      "tests/preserve-init.sh"
+    ],
+    "large-page-dynamic": [
+      "tests/large-page-dynamic.sh"
+    ],
+    "zsh-completion": [
+      "tests/zsh-completion.sh"
+    ],
+    "no-rpath-alpha": [
+      "tests/no-rpath-prebuild.sh",
+      "alpha"
+    ],
+    "no-rpath-amd64": [
+      "tests/no-rpath-prebuild.sh",
+      "amd64"
+    ],
+    "no-rpath-armel": [
+      "tests/no-rpath-prebuild.sh",
+      "armel"
+    ],
+    "no-rpath-armhf": [
+      "tests/no-rpath-prebuild.sh",
+      "armhf"
+    ],
+    "no-rpath-hurd-i386": [
+      "tests/no-rpath-prebuild.sh",
+      "hurd-i386"
+    ],
+    "no-rpath-i386": [
+      "tests/no-rpath-prebuild.sh",
+      "i386"
+    ],
+    "no-rpath-ia64": [
+      "tests/no-rpath-prebuild.sh",
+      "ia64"
+    ],
+    "no-rpath-kfreebsd-amd64": [
+      "tests/no-rpath-prebuild.sh",
+      "kfreebsd-amd64"
+    ],
+    "no-rpath-kfreebsd-i386": [
+      "tests/no-rpath-prebuild.sh",
+      "kfreebsd-i386"
+    ],
+    "no-rpath-mips": [
+      "tests/no-rpath-prebuild.sh",
+      "mips"
+    ],
+    "no-rpath-mipsel": [
+      "tests/no-rpath-prebuild.sh",
+      "mipsel"
+    ],
+    "no-rpath-powerpc": [
+      "tests/no-rpath-prebuild.sh",
+      "powerpc"
+    ],
+    "no-rpath-s390": [
+      "tests/no-rpath-prebuild.sh",
+      "s390"
+    ],
+    "no-rpath-sh4": [
+      "tests/no-rpath-prebuild.sh",
+      "sh4"
+    ],
+    "no-rpath-sparc": [
+      "tests/no-rpath-prebuild.sh",
+      "sparc"
+    ],
+    "empty-note": [
+      "tests/empty-note.sh"
+    ],
+    "executable-header-rewrite": [
+      "tests/executable-header-rewrite.sh"
+    ],
+    "executable-page-growth": [
+      "tests/executable-page-growth.sh"
+    ],
+    "header-load-pht-growth": [
+      "tests/header-load-pht-growth.sh"
+    ],
+    "overlapping-segments-after-rounding": [
+      "tests/overlapping-segments-after-rounding.sh"
+    ],
+    "phdr-corruption": [
+      "tests/phdr-corruption.sh"
+    ],
+    "pht-collision": [
+      "tests/pht-collision.sh"
+    ],
+    "property-rewrite": [
+      "tests/property-rewrite.sh"
+    ],
+    "short-first-segment": [
+      "tests/short-first-segment.sh"
+    ],
+    "strip-gap-rewrite": [
+      "tests/strip-gap-rewrite.sh"
+    ],
+    "invalid-elf": [
+      "tests/invalid-elf.sh"
+    ]
+  },
+  "officialSubprocessInterposition": false,
+  "composeArgvFromPinnedLauncherAndObservedOutcomes": {
+    "r-only.elf/plain": {
+      "inputSha256": "236d961b0c47cacbe436e63619037f8514c388722a3e1944fdfc18ae44f2cbf6",
+      "arguments": [
+        "--print-rpath",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "410a",
+      "stderr": "",
+      "preexistingDestinationAfter": "236d961b0c47cacbe436e63619037f8514c388722a3e1944fdfc18ae44f2cbf6",
+      "selection": "identical"
+    },
+    "r-only.elf/print-write": {
+      "inputSha256": "236d961b0c47cacbe436e63619037f8514c388722a3e1944fdfc18ae44f2cbf6",
+      "arguments": [
+        "--print-rpath",
+        "--set-os-abi",
+        "linux",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "410a",
+      "stderr": "",
+      "preexistingDestinationAfter": "63ae46677cfa5b54ce7e38bf850b32f634e64bc55e74dcf6e36817cf5ba5a895",
+      "selection": "changed"
+    },
+    "r-only.elf/write": {
+      "inputSha256": "236d961b0c47cacbe436e63619037f8514c388722a3e1944fdfc18ae44f2cbf6",
+      "arguments": [
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "",
+      "stderr": "",
+      "preexistingDestinationAfter": "779c61148ff91c924162f368ffbd7f790f18b2d19662f2d16c86fb37647fbda9",
+      "selection": "changed"
+    },
+    "r-only.elf/print-set": {
+      "inputSha256": "236d961b0c47cacbe436e63619037f8514c388722a3e1944fdfc18ae44f2cbf6",
+      "arguments": [
+        "--print-rpath",
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "410a",
+      "stderr": "",
+      "preexistingDestinationAfter": "779c61148ff91c924162f368ffbd7f790f18b2d19662f2d16c86fb37647fbda9",
+      "selection": "changed"
+    },
+    "raw-ff.elf/plain": {
+      "inputSha256": "14f77b45dadb6c528344f000f987ec25065275cee349c92f63352567e9c26c3e",
+      "arguments": [
+        "--print-rpath",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "ff0a",
+      "stderr": "",
+      "preexistingDestinationAfter": "14f77b45dadb6c528344f000f987ec25065275cee349c92f63352567e9c26c3e",
+      "selection": "identical"
+    },
+    "raw-ff.elf/print-write": {
+      "inputSha256": "14f77b45dadb6c528344f000f987ec25065275cee349c92f63352567e9c26c3e",
+      "arguments": [
+        "--print-rpath",
+        "--set-os-abi",
+        "linux",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "ff0a",
+      "stderr": "",
+      "preexistingDestinationAfter": "4100f8475cf6acc0c20a305ac4f69e02218415686b5f5f4ea485b924aa69016f",
+      "selection": "changed"
+    },
+    "raw-ff.elf/write": {
+      "inputSha256": "14f77b45dadb6c528344f000f987ec25065275cee349c92f63352567e9c26c3e",
+      "arguments": [
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "",
+      "stderr": "",
+      "preexistingDestinationAfter": "10196e9bb136f7ea6346669858ad9301b2b12aa618d3a996e6f3397797866984",
+      "selection": "changed"
+    },
+    "raw-ff.elf/print-set": {
+      "inputSha256": "14f77b45dadb6c528344f000f987ec25065275cee349c92f63352567e9c26c3e",
+      "arguments": [
+        "--print-rpath",
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "ff0a",
+      "stderr": "",
+      "preexistingDestinationAfter": "10196e9bb136f7ea6346669858ad9301b2b12aa618d3a996e6f3397797866984",
+      "selection": "changed"
+    },
+    "rows-opposite.elf/plain": {
+      "inputSha256": "db14c450ba8d87937957dc13a7e87fa92f6ee78b86cfbf09fb9228ddcda02796",
+      "arguments": [
+        "--print-rpath",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "420a",
+      "stderr": "",
+      "preexistingDestinationAfter": "db14c450ba8d87937957dc13a7e87fa92f6ee78b86cfbf09fb9228ddcda02796",
+      "selection": "identical"
+    },
+    "rows-opposite.elf/print-write": {
+      "inputSha256": "db14c450ba8d87937957dc13a7e87fa92f6ee78b86cfbf09fb9228ddcda02796",
+      "arguments": [
+        "--print-rpath",
+        "--set-os-abi",
+        "linux",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 1,
+      "stdoutHex": "420a",
+      "stderr": "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section",
+      "preexistingDestinationAfter": "sentinel",
+      "selection": "refused"
+    },
+    "rows-opposite.elf/write": {
+      "inputSha256": "db14c450ba8d87937957dc13a7e87fa92f6ee78b86cfbf09fb9228ddcda02796",
+      "arguments": [
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 1,
+      "stdoutHex": "",
+      "stderr": "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section",
+      "preexistingDestinationAfter": "sentinel",
+      "selection": "refused"
+    },
+    "rows-opposite.elf/print-set": {
+      "inputSha256": "db14c450ba8d87937957dc13a7e87fa92f6ee78b86cfbf09fb9228ddcda02796",
+      "arguments": [
+        "--print-rpath",
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 1,
+      "stdoutHex": "420a",
+      "stderr": "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section",
+      "preexistingDestinationAfter": "sentinel",
+      "selection": "refused"
+    },
+    "rows-runtime-only.elf/plain": {
+      "inputSha256": "3c5d2600f78febe5dd793f31fc98ab5f02354cc4a5e291e5254405be508ce339",
+      "arguments": [
+        "--print-rpath",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "410a",
+      "stderr": "",
+      "preexistingDestinationAfter": "3c5d2600f78febe5dd793f31fc98ab5f02354cc4a5e291e5254405be508ce339",
+      "selection": "identical"
+    },
+    "rows-runtime-only.elf/print-write": {
+      "inputSha256": "3c5d2600f78febe5dd793f31fc98ab5f02354cc4a5e291e5254405be508ce339",
+      "arguments": [
+        "--print-rpath",
+        "--set-os-abi",
+        "linux",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 1,
+      "stdoutHex": "410a",
+      "stderr": "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section",
+      "preexistingDestinationAfter": "sentinel",
+      "selection": "refused"
+    },
+    "rows-runtime-only.elf/write": {
+      "inputSha256": "3c5d2600f78febe5dd793f31fc98ab5f02354cc4a5e291e5254405be508ce339",
+      "arguments": [
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 1,
+      "stdoutHex": "",
+      "stderr": "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section",
+      "preexistingDestinationAfter": "sentinel",
+      "selection": "refused"
+    },
+    "rows-runtime-only.elf/print-set": {
+      "inputSha256": "3c5d2600f78febe5dd793f31fc98ab5f02354cc4a5e291e5254405be508ce339",
+      "arguments": [
+        "--print-rpath",
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 1,
+      "stdoutHex": "410a",
+      "stderr": "patchelf: validate: PT_DYNAMIC phdr offset doesn't match .dynamic section",
+      "preexistingDestinationAfter": "sentinel",
+      "selection": "refused"
+    },
+    "pool-runtime-only.elf/plain": {
+      "inputSha256": "70d027bcca2e340ef943aa01c42a4ad0ffff8aa9465917800f03fe7588d21a94",
+      "arguments": [
+        "--print-rpath",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "420a",
+      "stderr": "",
+      "preexistingDestinationAfter": "70d027bcca2e340ef943aa01c42a4ad0ffff8aa9465917800f03fe7588d21a94",
+      "selection": "identical"
+    },
+    "pool-runtime-only.elf/print-write": {
+      "inputSha256": "70d027bcca2e340ef943aa01c42a4ad0ffff8aa9465917800f03fe7588d21a94",
+      "arguments": [
+        "--print-rpath",
+        "--set-os-abi",
+        "linux",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "420a",
+      "stderr": "",
+      "preexistingDestinationAfter": "e136144dadd74a35b5c3b62338b056ba89379b1df5fd4680d637a17120c6fdce",
+      "selection": "changed"
+    },
+    "pool-runtime-only.elf/write": {
+      "inputSha256": "70d027bcca2e340ef943aa01c42a4ad0ffff8aa9465917800f03fe7588d21a94",
+      "arguments": [
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "",
+      "stderr": "",
+      "preexistingDestinationAfter": "af5c1a7c2f5abe0b3765ee4c653a07043ed0d1407299271456412c8f4e1c31fd",
+      "selection": "changed"
+    },
+    "pool-runtime-only.elf/print-set": {
+      "inputSha256": "70d027bcca2e340ef943aa01c42a4ad0ffff8aa9465917800f03fe7588d21a94",
+      "arguments": [
+        "--print-rpath",
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "420a",
+      "stderr": "",
+      "preexistingDestinationAfter": "af5c1a7c2f5abe0b3765ee4c653a07043ed0d1407299271456412c8f4e1c31fd",
+      "selection": "changed"
+    },
+    "pool-linked-only.elf/plain": {
+      "inputSha256": "104cb640f25c7bf9d853f27c21f64ead27da4a7af111207e5ce007dfa8c4ac9b",
+      "arguments": [
+        "--print-rpath",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "410a",
+      "stderr": "",
+      "preexistingDestinationAfter": "104cb640f25c7bf9d853f27c21f64ead27da4a7af111207e5ce007dfa8c4ac9b",
+      "selection": "identical"
+    },
+    "pool-linked-only.elf/print-write": {
+      "inputSha256": "104cb640f25c7bf9d853f27c21f64ead27da4a7af111207e5ce007dfa8c4ac9b",
+      "arguments": [
+        "--print-rpath",
+        "--set-os-abi",
+        "linux",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "410a",
+      "stderr": "",
+      "preexistingDestinationAfter": "44ee3b94ee6269ddbb1a626fdea53ed210e69d56cb141ea2145a2041017d2d3b",
+      "selection": "changed"
+    },
+    "pool-linked-only.elf/write": {
+      "inputSha256": "104cb640f25c7bf9d853f27c21f64ead27da4a7af111207e5ce007dfa8c4ac9b",
+      "arguments": [
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "",
+      "stderr": "",
+      "preexistingDestinationAfter": "a763b00d8c74049649ceaf97ac54bf105d4888b46aa900590fcc6d173580e44d",
+      "selection": "changed"
+    },
+    "pool-linked-only.elf/print-set": {
+      "inputSha256": "104cb640f25c7bf9d853f27c21f64ead27da4a7af111207e5ce007dfa8c4ac9b",
+      "arguments": [
+        "--print-rpath",
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "410a",
+      "stderr": "",
+      "preexistingDestinationAfter": "a763b00d8c74049649ceaf97ac54bf105d4888b46aa900590fcc6d173580e44d",
+      "selection": "changed"
+    },
+    "1541-first.elf/plain": {
+      "inputSha256": "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+      "arguments": [
+        "--print-rpath",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "474c49424358585f332e342e33320a",
+      "stderr": "",
+      "preexistingDestinationAfter": "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+      "selection": "identical"
+    },
+    "1541-first.elf/print-write": {
+      "inputSha256": "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+      "arguments": [
+        "--print-rpath",
+        "--set-os-abi",
+        "linux",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "474c49424358585f332e342e33320a",
+      "stderr": "",
+      "preexistingDestinationAfter": "d88239c7fadda2a864a3bdbcd91a0bf1497531e71b165244a3f6c64693248f01",
+      "selection": "changed"
+    },
+    "1541-first.elf/write": {
+      "inputSha256": "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+      "arguments": [
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 1,
+      "stdoutHex": "",
+      "stderr": "patchelf: short spelling requires bounded supported consumers",
+      "preexistingDestinationAfter": "sentinel",
+      "selection": "refused"
+    },
+    "1541-first.elf/print-set": {
+      "inputSha256": "e2b243bf10d2f52e25ebebcc441f9ec6d6ec8512c7a3435061fde9b23ee56047",
+      "arguments": [
+        "--print-rpath",
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 1,
+      "stdoutHex": "474c49424358585f332e342e33320a",
+      "stderr": "patchelf: short spelling requires bounded supported consumers",
+      "preexistingDestinationAfter": "sentinel",
+      "selection": "refused"
+    },
+    "linked-A/plain": {
+      "inputSha256": "88c1c9eeba8414e99a8b1e9c6e44b6103cd99c6c42123d1681e3c86ec7b60a9f",
+      "arguments": [
+        "--print-rpath",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "410a",
+      "stderr": "",
+      "preexistingDestinationAfter": "88c1c9eeba8414e99a8b1e9c6e44b6103cd99c6c42123d1681e3c86ec7b60a9f",
+      "selection": "identical"
+    },
+    "linked-A/print-write": {
+      "inputSha256": "88c1c9eeba8414e99a8b1e9c6e44b6103cd99c6c42123d1681e3c86ec7b60a9f",
+      "arguments": [
+        "--print-rpath",
+        "--set-os-abi",
+        "linux",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "410a",
+      "stderr": "",
+      "preexistingDestinationAfter": "1a1683ad41c4d2c68c572addcdb5714eab297b14a8f121d895a0ecb0b6cc6db1",
+      "selection": "changed"
+    },
+    "linked-A/write": {
+      "inputSha256": "88c1c9eeba8414e99a8b1e9c6e44b6103cd99c6c42123d1681e3c86ec7b60a9f",
+      "arguments": [
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "",
+      "stderr": "",
+      "preexistingDestinationAfter": "a5bf0a1447ff757b4ff38f69bda9283289afc2f80c8f2095c5a041645d0557b6",
+      "selection": "changed"
+    },
+    "linked-A/print-set": {
+      "inputSha256": "88c1c9eeba8414e99a8b1e9c6e44b6103cd99c6c42123d1681e3c86ec7b60a9f",
+      "arguments": [
+        "--print-rpath",
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "410a",
+      "stderr": "",
+      "preexistingDestinationAfter": "a5bf0a1447ff757b4ff38f69bda9283289afc2f80c8f2095c5a041645d0557b6",
+      "selection": "changed"
+    },
+    "linked-B/plain": {
+      "inputSha256": "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+      "arguments": [
+        "--print-rpath",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "420a",
+      "stderr": "",
+      "preexistingDestinationAfter": "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+      "selection": "identical"
+    },
+    "linked-B/print-write": {
+      "inputSha256": "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+      "arguments": [
+        "--print-rpath",
+        "--set-os-abi",
+        "linux",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "420a",
+      "stderr": "",
+      "preexistingDestinationAfter": "72d71b8bb228de1664a8a501e486b04c6ba4d87f85e8d5c3ad5ca5759222c626",
+      "selection": "changed"
+    },
+    "linked-B/write": {
+      "inputSha256": "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+      "arguments": [
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "",
+      "stderr": "",
+      "preexistingDestinationAfter": "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+      "selection": "identical"
+    },
+    "linked-B/print-set": {
+      "inputSha256": "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+      "arguments": [
+        "--print-rpath",
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "420a",
+      "stderr": "",
+      "preexistingDestinationAfter": "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+      "selection": "identical"
+    },
+    "linked-FF/plain": {
+      "inputSha256": "e51aa4fac4b7c6178a912cdd9c43b6e148926ebf56b6a9013dd11e6a0ab9c3b4",
+      "arguments": [
+        "--print-rpath",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "ff0a",
+      "stderr": "",
+      "preexistingDestinationAfter": "e51aa4fac4b7c6178a912cdd9c43b6e148926ebf56b6a9013dd11e6a0ab9c3b4",
+      "selection": "identical"
+    },
+    "linked-FF/print-write": {
+      "inputSha256": "e51aa4fac4b7c6178a912cdd9c43b6e148926ebf56b6a9013dd11e6a0ab9c3b4",
+      "arguments": [
+        "--print-rpath",
+        "--set-os-abi",
+        "linux",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "ff0a",
+      "stderr": "",
+      "preexistingDestinationAfter": "889907f6a01088e448f3fcd9b7a0a6445eb34d4c66772fb3a312aba511cb5d65",
+      "selection": "changed"
+    },
+    "linked-FF/write": {
+      "inputSha256": "e51aa4fac4b7c6178a912cdd9c43b6e148926ebf56b6a9013dd11e6a0ab9c3b4",
+      "arguments": [
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "",
+      "stderr": "",
+      "preexistingDestinationAfter": "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+      "selection": "changed"
+    },
+    "linked-FF/print-set": {
+      "inputSha256": "e51aa4fac4b7c6178a912cdd9c43b6e148926ebf56b6a9013dd11e6a0ab9c3b4",
+      "arguments": [
+        "--print-rpath",
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "ff0a",
+      "stderr": "",
+      "preexistingDestinationAfter": "7b5c241933cbcf296bb1bc836f3f87c46913a79d85dab1500478d8e99038bebc",
+      "selection": "changed"
+    },
+    "apt.debug/plain": {
+      "inputSha256": "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+      "arguments": [
+        "--print-rpath",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "",
+      "stderr": "",
+      "preexistingDestinationAfter": "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+      "selection": "identical"
+    },
+    "apt.debug/print-write": {
+      "inputSha256": "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+      "arguments": [
+        "--print-rpath",
+        "--set-os-abi",
+        "linux",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "",
+      "stderr": "",
+      "preexistingDestinationAfter": "0869ea7576506cb81c35d73ce8188a6515603ecc299ad1fb61bb0d5e90db1c2f",
+      "selection": "changed"
+    },
+    "apt.debug/write": {
+      "inputSha256": "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+      "arguments": [
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "",
+      "stderr": "",
+      "preexistingDestinationAfter": "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+      "selection": "identical"
+    },
+    "apt.debug/print-set": {
+      "inputSha256": "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+      "arguments": [
+        "--print-rpath",
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "",
+      "stderr": "",
+      "preexistingDestinationAfter": "6736746696976a667de7540383aca485265b7e8aecafdf7946a3f817a2108fae",
+      "selection": "identical"
+    },
+    "arm-rpath.so/plain": {
+      "inputSha256": "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+      "arguments": [
+        "--print-rpath",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "524157ff0a",
+      "stderr": "",
+      "preexistingDestinationAfter": "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+      "selection": "identical"
+    },
+    "arm-rpath.so/print-write": {
+      "inputSha256": "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+      "arguments": [
+        "--print-rpath",
+        "--set-os-abi",
+        "linux",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "524157ff0a",
+      "stderr": "",
+      "preexistingDestinationAfter": "dd128752081bd12ba0ec82c489faaaff0197d23ce5f9a48534ad32660331d301",
+      "selection": "changed"
+    },
+    "arm-rpath.so/write": {
+      "inputSha256": "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+      "arguments": [
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 1,
+      "stdoutHex": "",
+      "stderr": "patchelf: version-table observers require allocating writer",
+      "preexistingDestinationAfter": "sentinel",
+      "selection": "refused"
+    },
+    "arm-rpath.so/print-set": {
+      "inputSha256": "be49d83f93596401e01b863df233c94b2ebda8ce7962ae4652f7d29f25504301",
+      "arguments": [
+        "--print-rpath",
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 1,
+      "stdoutHex": "524157ff0a",
+      "stderr": "patchelf: version-table observers require allocating writer",
+      "preexistingDestinationAfter": "sentinel",
+      "selection": "refused"
+    },
+    "s390x-rpath.so/plain": {
+      "inputSha256": "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+      "arguments": [
+        "--print-rpath",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "524157ff0a",
+      "stderr": "",
+      "preexistingDestinationAfter": "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+      "selection": "identical"
+    },
+    "s390x-rpath.so/print-write": {
+      "inputSha256": "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+      "arguments": [
+        "--print-rpath",
+        "--set-os-abi",
+        "linux",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 0,
+      "stdoutHex": "524157ff0a",
+      "stderr": "",
+      "preexistingDestinationAfter": "59d0ee0cc7cf845c0d1e7db4e1e4b00bba9e8398e6fa21af4ac54eba716182db",
+      "selection": "changed"
+    },
+    "s390x-rpath.so/write": {
+      "inputSha256": "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+      "arguments": [
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 1,
+      "stdoutHex": "",
+      "stderr": "patchelf: version-table observers require allocating writer",
+      "preexistingDestinationAfter": "sentinel",
+      "selection": "refused"
+    },
+    "s390x-rpath.so/print-set": {
+      "inputSha256": "14f501391ae7571a2dfdbb22325fa6c3b55e7bd08c18ae954abdee0bc1e617b3",
+      "arguments": [
+        "--print-rpath",
+        "--set-rpath",
+        "B",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "status": 1,
+      "stdoutHex": "524157ff0a",
+      "stderr": "patchelf: version-table observers require allocating writer",
+      "preexistingDestinationAfter": "sentinel",
+      "selection": "refused"
+    }
+  },
+  "compoundVerdicts": {
+    "refused": 12,
+    "identical": 17,
+    "changed": 23
+  },
+  "independentlyVerifiedEditorHashes": {
+    "/tmp/patchelf-independentvnf676-suite-qCjFPTSk/candidate": "cd7565f146093c94f8ad8b367ead981c986d92c2c66578d9ef9b862756267c04",
+    "/tmp/patchelf-independentvnf676-suite-qCjFPTSk/build/src/patchelf": "cd7565f146093c94f8ad8b367ead981c986d92c2c66578d9ef9b862756267c04",
+    "/tmp/patchelf-independentvnf676-suite-qCjFPTSk/invalid/src/patchelf": "cd7565f146093c94f8ad8b367ead981c986d92c2c66578d9ef9b862756267c04",
+    "/tmp/patchelf-independent-verneed-link-I4UM2I39/frozen": "cd7565f146093c94f8ad8b367ead981c986d92c2c66578d9ef9b862756267c04"
+  },
+  "directInvalidScriptHash": "edc92ec3740527786046cf774ed61e0b9cef8daa54508ed5c85c8f60744fe1e3"
+}
