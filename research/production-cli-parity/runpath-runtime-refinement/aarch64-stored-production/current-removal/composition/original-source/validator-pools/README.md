@@ -25,3 +25,19 @@ python3 probe.py --root "$WORK" --source "$DECOY1541" --label actual --cli "$PAT
 python3 roles.py "$WORK/actual"
 LEAN_PATH="$PRODUCTION_LIB" lean -DwarningAsError=true -o PoolExtentLaw.olean PoolExtentLaw.lean
 ```
+
+## Independent replay of bb976801
+
+The frozen successor now corroborates the section's own numeric link even without PT_DYNAMIC. The paired file-only source with a decoy refuses while preserving the output sentinel. Giving the two tables their proper names yields the complete section-linked spelling. The successor also applies pool-qualified validation to standalone removal. On all four 1518/1519/1540/1541 inputs, ordinary set produces the complete linked and runtime spelling, repeat is byte-identical, and fresh removal drops it. Both output files execute apt. The six bounded dependency spellings and 55 symbol names survive every operation. The ordinary getter still returns an inconsistent-link error on these files. This is an unresolved public read/write discrepancy. [Final 14-source replay](final.json) · [Section-only and identity controls](paired-final.json)
+
+Matching the linked section size to DT_STRSZ isolates the NUL boundary. All other original bytes, including the requested text, are identical. With a 1554-byte extent the final letter is backed and the NUL is outside. With 1555 bytes the NUL is included. Both original files run apt. Only the second accepts this stored edit. Its bounded runtime read gives the requested path and the output runs apt. [Matched original-source and emitted readings](nul-final.json)
+
+The frozen-source [kernel proof](PoolExtentLaw.lean) now factors the entire ordinary validator's success and error values. For a fixed decoded file and both elected pools, its answer is exactly the structural validator with no pool-index checks if both original pool-index predicates hold, and isValidFailed otherwise. The corollary for arbitrary equal-length pool bytes follows in two proof lines. The empty options appear only on the structural side of the equality. The executable caller still checks the source and emitted file with the elected tables. Both proofs use only propext and Quot.sound. [Source and artifact pins](final-pins.json)
+
+These independent checks used the author's complete final library build and exercised its real runFlags interpreter in separate processes. Native execution refers to the emitted AArch64 apt files. No new native Lean binary or project-wide rebuild was required. After running the commands above against the frozen evaluator, the following commands reproduce the additional first-NUL and section-only controls and the merged summary.
+
+```sh
+python3 paired.py "$WORK/actual" "$PATCHELF"
+python3 nul.py "$WORK/actual" "$PATCHELF"
+python3 summary.py "$WORK/actual"
+```

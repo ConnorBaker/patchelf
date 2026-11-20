@@ -2,25 +2,35 @@ import Patchelf.Elf.Validate
 
 namespace Patchelf.Elf
 
+/-- The structural validator and its diagnostic order are shared. The two
+selected pool arguments affect exactly these two original index predicates. -/
+theorem validate_pool_factors (e : ElfFile) (preserve : Bool) (d s : Option StringTable) :
+    validateElfFile e preserve d s =
+      if e.dynamicStringRefsValid d ∧ e.dynsymNamesInBounds s then
+        validateElfFile e preserve none none else .error .isValidFailed := by
+  have characterization : e.IsValid d s ↔ e.IsValid none none ∧
+      e.dynamicStringRefsValid d ∧ e.dynsymNamesInBounds s := by
+    constructor
+    · intro v
+      exact ⟨{v with dynamic_wf := ⟨v.dynamic_wf.1, by simp [ElfFile.dynamicStringRefsValid]⟩,
+                     dynsym_wf := by simp [ElfFile.dynsymNamesInBounds]}, v.dynamic_wf.2, v.dynsym_wf⟩
+    · rintro ⟨v, hr, hs⟩
+      exact {v with dynamic_wf := ⟨v.dynamic_wf.1, hr⟩, dynsym_wf := hs}
+  by_cases fields : e.dynamicStringRefsValid d ∧ e.dynsymNamesInBounds s
+  · by_cases rest : e.IsValid none none
+    · simp [validateElfFile, characterization.mpr ⟨rest, fields⟩, fields, rest]
+    · have rejected : ¬ e.IsValid d s := fun h => rest (characterization.mp h).1
+      simp [validateElfFile, rejected, fields, rest]
+  · have rejected : ¬ e.IsValid d s := fun h => fields (characterization.mp h).2
+    simp [validateElfFile, rejected, fields]
+
 /-- Rebinding either pool to bytes of the same extent has no influence on the
 ordinary validator's answer for a fixed decoded file. -/
 theorem validate_pool_extent (e : ElfFile) (preserve : Bool) (d d' s s' : StringTable)
     (hd : d.bytes.size = d'.bytes.size) (hs : s.bytes.size = s'.bytes.size) :
     validateElfFile e preserve (some d) (some s) =
       validateElfFile e preserve (some d') (some s') := by
-  have dr : e.dynamicStringRefsValid (some d) ↔ e.dynamicStringRefsValid (some d') := by
-    simp [ElfFile.dynamicStringRefsValid, hd]
-  have sr : e.dynsymNamesInBounds (some s) ↔ e.dynsymNamesInBounds (some s') := by
-    simp [ElfFile.dynsymNamesInBounds, hs]
-  have transfer {a b c f : Option StringTable} (v : e.IsValid a b)
-      (x : e.dynamicStringRefsValid a → e.dynamicStringRefsValid c)
-      (y : e.dynsymNamesInBounds b → e.dynsymNamesInBounds f) : e.IsValid c f :=
-    { v with dynamic_wf := ⟨v.dynamic_wf.1, x v.dynamic_wf.2⟩, dynsym_wf := y v.dynsym_wf }
-  have h : e.IsValid (some d) (some s) ↔ e.IsValid (some d') (some s') :=
-    ⟨fun v => transfer v dr.mp sr.mp, fun v => transfer v dr.mpr sr.mpr⟩
-  by_cases left : e.IsValid (some d) (some s)
-  · simp only [validateElfFile, left, h.mp left, decide_true]
-  · have right := mt h.mpr left
-    simp only [validateElfFile, left, right, decide_false]
+  rw [validate_pool_factors e preserve (some d) (some s), validate_pool_factors e preserve (some d') (some s')]
+  simp [ElfFile.dynamicStringRefsValid, ElfFile.dynsymNamesInBounds, hd, hs]
 
 end Patchelf.Elf

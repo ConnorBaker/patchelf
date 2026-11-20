@@ -1,0 +1,61 @@
+{
+  "legacy": {
+    "editor": 0,
+    "guest": 51,
+    "err": ""
+  },
+  "foreign": {
+    "i386": {
+      "new": {
+        "path_hex": "574f524b2f6c69625fff2d760a",
+        "exit": 51,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      },
+      "744d": {
+        "path_hex": "0a",
+        "exit": 127,
+        "stdout_hex": "",
+        "stderr_hex": "574f524b2f72656f70656e2d373434643a206572726f72207768696c65206c6f6164696e6720736861726564206c69627261726965733a206c696270726f62652e736f3a2063616e6e6f74206f70656e20736861726564206f626a6563742066696c653a204e6f20737563682066696c65206f72206469726563746f72790a"
+      },
+      "C": {
+        "path_hex": "574f524b2f6c69625fff2d760a",
+        "exit": 51,
+        "stdout_hex": "",
+        "stderr_hex": ""
+      }
+    },
+    "ppc64": {
+      "new": {
+        "path_hex": "574f524b2f6c69625fff2d760a",
+        "exit": 0,
+        "stdout_hex": "092f6e69782f73746f72652f6c3236346278706d637731336768677a7867726e6a62327277783572303778732d6d75736c2d706f776572706336342d756e6b6e6f776e2d6c696e75782d6d75736c2d312e322e322f6c69622f6c642d6d75736c2d706f776572706336342e736f2e3120283078313030303030303030290a096c6962746573742e736f203d3e20574f524b2f6c69625fff2d762f6c6962746573742e736f20283078313030303030383332303030290a",
+        "stderr_hex": ""
+      },
+      "744d": {
+        "path_hex": "0a",
+        "exit": 127,
+        "stdout_hex": "092f6e69782f73746f72652f6c3236346278706d637731336768677a7867726e6a62327277783572303778732d6d75736c2d706f776572706336342d756e6b6e6f776e2d6c696e75782d6d75736c2d312e322e322f6c69622f6c642d6d75736c2d706f776572706336342e736f2e3120283078313030303030303030290a",
+        "stderr_hex": "4572726f72206c6f6164696e6720736861726564206c696272617279206c6962746573742e736f3a204e6f20737563682066696c65206f72206469726563746f727920286e656564656420627920574f524b2f72656f70656e2d37343464290a"
+      },
+      "C": {
+        "path_hex": "574f524b2f6c69625fff2d760a",
+        "exit": 0,
+        "stdout_hex": "092f6e69782f73746f72652f6c3236346278706d637731336768677a7867726e6a62327277783572303778732d6d75736c2d706f776572706336342d756e6b6e6f776e2d6c696e75782d6d75736c2d312e322e322f6c69622f6c642d6d75736c2d706f776572706336342e736f2e3120283078313030303030303030290a096c6962746573742e736f203d3e20574f524b2f6c69625fff2d762f6c6962746573742e736f20283078313030303030383332303030290a",
+        "stderr_hex": ""
+      }
+    }
+  },
+  "official": {
+    "shrink-rpath": {
+      "exit": 0,
+      "script": "8463ff63805adcdf878476a0b3ff94b870f5086ad8a9c89a7908459dec0d0e22",
+      "log": "RPATH before: /tmp/patchelf-integrated-gnu-raw-yYHkxN7D/official/build/tests/no-such-path\nRPATH after: \nHello World\nThis is foo()!\nThis is bar()!\nResult is 46\n"
+    },
+    "shrink-rpath-with-allowed-prefixes": {
+      "exit": 0,
+      "script": "b2bfa773646ae05257d820c2d7d0ad3234fa216327d553634ff009660b07baee",
+      "log": "RPATH of scratch/shrink-rpath-with-allowed-prefixes/main after: WORK/scratch/shrink-rpath-with-allowed-prefixes/libsA\nRPATH of scratch/shrink-rpath-with-allowed-prefixes/mainA after: WORK/scratch/shrink-rpath-with-allowed-prefixes/libsA\nRPATH of scratch/shrink-rpath-with-allowed-prefixes/mainB after: WORK/scratch/shrink-rpath-with-allowed-prefixes/libsB\n"
+    }
+  }
+}

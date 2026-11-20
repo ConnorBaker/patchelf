@@ -1,0 +1,49 @@
+{
+  "parent": "../744-result.json",
+  "production": "744d274af14e705741beb2afd36f7cc0ef3ad256",
+  "producerSha256": "74ae80f7a80b84216b4465cae8c2e71200de6709d403ddc63bf5aadf15c2eb39",
+  "argv": [
+    "--set-interpreter",
+    "./jj",
+    "--page-size",
+    "16",
+    "--output",
+    "output.elf",
+    "input.elf"
+  ],
+  "input": "6f19dda8a3838ba37b4303e520183982d72230fdffa359671b8c356889f45405",
+  "output": "936203a5eb52fb3c660420ec78f17818401f429a6e8772c6daf4c7a318930f3d",
+  "modules": {
+    "ForeignOutput": {
+      "source": "63f602eefcbfd83d1d4b8d7de319b2184c44b7688200529407a9cf2dcce60b8c",
+      "artifact": "3c39e73ef12ea211ddea14768e841caaa3ff6be3c05929e2b9d4766d3ec95bca",
+      "lines": 56
+    },
+    "FlagStep": {
+      "source": "aa98b8f8d29482d8b6025d6d044a94eaeb7a2b2cafb9a25695d8fd95edaaae76",
+      "artifact": "c56134c1f11b26dc93ede54834bed7c317b3b46eb13a1a1f7783c12ea87cfc49",
+      "lines": 27
+    },
+    "FlagActionsProof": {
+      "source": "c6ecfe1db8fc07fded5a4903009f87c4a1e795d8cfc5ac523ea479913faab9bf",
+      "artifact": "edf21a2233540aefc012952d4e359491452057f91a32e1f9bd6d3c0d4f735090",
+      "lines": 49
+    },
+    "StrictSource": {
+      "source": "c8f0ad3878f8f925e71733cae17d86d90198734c3f84c8839110a042fec05eb5",
+      "artifact": "4bf8f047bb9bcc676082c793efa0323fc2a6dac07f4e5a46074c6b08444c909e",
+      "lines": 69
+    },
+    "FlagPublish": {
+      "source": "9f5916ae7ce56ca1dbd81cdc940685cd5d015b443aefa6e340b69dbde1022414",
+      "artifact": "0ee784ebda84d36ebd9c3fffbbaf043885be3f4c70b2b63ff2d7d938bd6c06b8",
+      "lines": 40
+    },
+    "NativeFile": {
+      "source": "24f7472de8090f6fc1ed11c991552f3cb2c200183641797fb0a745649acad19d",
+      "artifact": "84c765780716ca545ffa80c353a3cba7892ea77ec8d77a8491e5c1849cc5763e",
+      "lines": 97
+    }
+  },
+  "kernelCheck": "leanchecker NativeFile exit 0"
+}

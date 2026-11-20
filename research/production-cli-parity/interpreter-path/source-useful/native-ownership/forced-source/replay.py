@@ -46,11 +46,22 @@ def run(*cmd):
 def sha(name):
     return hashlib.sha256((out / name).read_bytes()).hexdigest()
 receipt = {"production":version,"sdk":run("lean","--version"),"modules":{}}
-for mod in ("NoteMemoryView","TypedData","LayoutValue","LayoutParsed","BytesAt","Observed","Retained",
-            "Stepped","SourceDomain","Elected","Origin","OrigDomain","Inhabited","PublicCommand"):
+modules = ["NoteMemoryView","TypedData","LayoutValue","LayoutParsed","BytesAt","Observed","Retained",
+           "Stepped","SourceDomain","Elected","Origin","OrigDomain","Inhabited","PublicCommand"]
+endpoints = ["Inhabited","PublicCommand"]
+if version.startswith("744d274a"):
+    foreign = "research/production-cli-parity/runpath-runtime-refinement/shadow-provider/mapped-version-need/two-public/sources/ForeignOutput.lean"
+    (out / "ForeignOutput.lean").write_bytes(git(research, "show", "HEAD:" + foreign))
+    for topic in ("kernel","flags"):
+        for file in (here / topic).glob("*.lean"):
+            shutil.copyfile(file, out / file.name)
+    modules += ["ReadWindow","Fields","HeaderProjection","TableProjection","OwnRows","OwnInterpreter",
+                "ForeignOutput","FlagStep","FlagActionsProof","StrictSource","FlagPublish","NativeFile"]
+    endpoints += ["OwnInterpreter","NativeFile"]
+for mod in modules:
     name, artifact = mod+".lean", mod+".olean"
     msg = run("lean", "-j1", "-DwarningAsError=true", "-DmaxHeartbeats=200000", "-o", artifact, name)
     receipt["modules"][mod] = {"source":sha(name),"artifact":sha(artifact),"lines":len((out/name).read_bytes().splitlines()),"message":msg}
-for mod in ("Inhabited","PublicCommand"):
+for mod in endpoints:
     run("leanchecker",mod)
 (out / "result.json").write_text(json.dumps(receipt, indent=2)+"\n")

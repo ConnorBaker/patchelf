@@ -1,0 +1,307 @@
+{
+  "production_parent": "744d274af14e705741beb2afd36f7cc0ef3ad256",
+  "baseline_source_sha256": "dc5546e0dd5452b3f0914edbcd2afd7fa44de78750ee633c13b85ae3c794130c",
+  "selected_source_sha256": "2e58dae8465adc1d0a0aae21e6af67331f888693e93a9d439e79d5e873ae23f5",
+  "artifact_sha256": "077081a0c942f0d5e33ff87c064dbeeb55b9da41294d56646813a6b29ab86a77",
+  "module": {
+    "old": [
+      2810,
+      2656
+    ],
+    "new": [
+      2691,
+      2534
+    ],
+    "delta": [
+      -119,
+      -122
+    ]
+  },
+  "actual_interpreter_cone": {
+    "new": {
+      "modules": 112,
+      "physical": 30346,
+      "nonblank": 27299
+    },
+    "old": {
+      "modules": 112,
+      "physical": 30465,
+      "nonblank": 27421
+    }
+  },
+  "full_library_and_interpreter_union": {
+    "new": {
+      "modules": 121,
+      "physical": 33028,
+      "nonblank": 29736
+    },
+    "old": {
+      "modules": 121,
+      "physical": 33147,
+      "nonblank": 29858
+    }
+  },
+  "public_type_comparison": {
+    "old": 122,
+    "new": 122,
+    "removed": [],
+    "added": [],
+    "different_normalized_types": []
+  },
+  "audit": {
+    "old_module_owned": 262,
+    "new_module_owned": 259,
+    "fresh_reverse_total_owned": 665,
+    "standard_only": true
+  },
+  "fresh_modules": 21,
+  "fresh_reverse_callers": 20,
+  "native_build_or_suite": false,
+  "executable_definitions_changed": false,
+  "source_applicability_changed": false,
+  "evidence_archive_sha256": "86e4fb18e05af4c5b1935ea59d2dfc300a3b9d59fe5810411de87a5a424d136b",
+  "records": [
+    {
+      "path": "Audit.lean",
+      "sha256": "76857ad516c76bb11d55bf56b2852713adfd1c4247805dc0ad142113056d6ec6"
+    },
+    {
+      "path": "AuditAll.lean",
+      "sha256": "15f43f7078c8ea0cbfe3970454ccdb88674df6327ff23fcf5389b09ffbbfb2de"
+    },
+    {
+      "path": "BytesAt.log",
+      "sha256": "9baaad8c930a08e271afd1338b0013ac8ad6b5eb914731b47666ceb6a89de8f4"
+    },
+    {
+      "path": "Elected.log",
+      "sha256": "dc923067759bdfad5280b420ea1be36268b495c11e97e3485c49b0228a332af5"
+    },
+    {
+      "path": "Inhabited.log",
+      "sha256": "a4c13af36e87c1d922c17ad40dcb5422c4839f300d9acf6eb1da3bb3c2bbf147"
+    },
+    {
+      "path": "LayoutParsed.log",
+      "sha256": "caae71828dbf68f4ab5ed27c773a370c7fc7e9c811b14b979496a0db3b3f40be"
+    },
+    {
+      "path": "LayoutValue.log",
+      "sha256": "82b0d3c014710dc1d2820854b3a96fb628e96855b44c93207da856428a837d1d"
+    },
+    {
+      "path": "Observed.log",
+      "sha256": "d8d2722696f885324c23e9262636ddb7e1c88dd201e18f3b8a887378e6f26496"
+    },
+    {
+      "path": "OrigDomain.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Origin.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "OwnInterpreter.log",
+      "sha256": "20a4913b16efbc0d4c955acbd96ac68337b243e758d26c18bbc0457b8c9a38e3"
+    },
+    {
+      "path": "OwnRows.log",
+      "sha256": "832eb87d4c774dd85ca89509723f8d15d60b8ab995e99c945d9401c9940d6992"
+    },
+    {
+      "path": "Patchelf.Elf.GrowEOFDisjointOfBase.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Patchelf.Elf.OpAdapterPreservation.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Patchelf.Elf.OpToElfFactor.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Patchelf.Elf.OpToElfFactorGrow.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Patchelf.Elf.OpToElfFactorGrowDynstr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Patchelf.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "PublicCommand.log",
+      "sha256": "9564a091a6aa72acdd7c0a8a3e8e1e013d75fb08b54a9510bd26807e591c490a"
+    },
+    {
+      "path": "Retained.log",
+      "sha256": "29028c59d85157450d9f880d4056d1c989816377c93a3dda488ef08d81e81b16"
+    },
+    {
+      "path": "SourceDomain.log",
+      "sha256": "1a3844514c843fd928d6e1e2aba1b0afc99f388d1b23105f5af9abd2994ed751"
+    },
+    {
+      "path": "Stepped.log",
+      "sha256": "f795289e3ba3d9b71d6670e5f145561e2809c7b4a752fdcd5ab9efed2be82277"
+    },
+    {
+      "path": "attempt1.log",
+      "sha256": "0f2eb9de2806327782cec606b4c1c06f141d5ddf9d6b3e29d0af32f46a49232f"
+    },
+    {
+      "path": "attempt2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "attempt3.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "audit-all.log",
+      "sha256": "e2388f1af38b365392b27945203d896b869625742c107d0a4d677ea4bcc6c2ab"
+    },
+    {
+      "path": "audit-new.log",
+      "sha256": "dcddbae1909dafe854972e940c46bbb7d0b6ecdabe29f511b65c895283dbbbd7"
+    },
+    {
+      "path": "audit-old.log",
+      "sha256": "c2a6e4baa5f1614808347ccf3b38630ff4a2d27dfac7f7579c75b10247faf1ed"
+    },
+    {
+      "path": "caller-sources/BytesAt.lean",
+      "sha256": "8119839ef1c1d4955de1e363f959338fa1557cce7f475c0df029d3e0e7262ab6"
+    },
+    {
+      "path": "caller-sources/Elected.lean",
+      "sha256": "cb7a6e870ebd9b5492274acd50f6d17a40bedd0df4a74e210638bd1381ff2aa1"
+    },
+    {
+      "path": "caller-sources/Inhabited.lean",
+      "sha256": "8a3faa5c070af76eb1a544fb8312a7a324a66e389fd1e1dc85773a22e24a83ef"
+    },
+    {
+      "path": "caller-sources/LayoutParsed.lean",
+      "sha256": "daf39ff4f8dcb1a9e003fe73c0725142fafae37b74578d6c7ae15a2e7e8ebd29"
+    },
+    {
+      "path": "caller-sources/LayoutValue.lean",
+      "sha256": "2ea890e60b9be2a3b07ea9d8c8845123794e1e9bfc17d1c6f708447c8a6dabf1"
+    },
+    {
+      "path": "caller-sources/Observed.lean",
+      "sha256": "c36a55970cd8dbbba22f7139e3a2767abc711883df7c5b033a632ac501c5573b"
+    },
+    {
+      "path": "caller-sources/OrigDomain.lean",
+      "sha256": "44c1bb5404eed9f49f002df77835f24f71a9dad04e0d210e672a28f8f814d77c"
+    },
+    {
+      "path": "caller-sources/Origin.lean",
+      "sha256": "c10a107d63e064f8aca516ed9f0188ea8e8053f30e9039e5d4c4a32ff73fef94"
+    },
+    {
+      "path": "caller-sources/OwnInterpreter.lean",
+      "sha256": "435c88716de265e00e605a359f2597b4dfa2d7e5b22d6afb0440c8917e47de0b"
+    },
+    {
+      "path": "caller-sources/OwnRows.lean",
+      "sha256": "8b552feec212119938914e279c8988c90d6ce782ae2b36d475903178a7e24cfc"
+    },
+    {
+      "path": "caller-sources/Patchelf/Elf/ByteRoundtrip.lean",
+      "sha256": "2e58dae8465adc1d0a0aae21e6af67331f888693e93a9d439e79d5e873ae23f5"
+    },
+    {
+      "path": "caller-sources/Patchelf/Elf/GrowEOFDisjointOfBase.lean",
+      "sha256": "7dddcd7c2d74b3f535c06023faf63f5f58f2f81561e6d66271ae8d79eb49dcca"
+    },
+    {
+      "path": "caller-sources/Patchelf/Elf/OpAdapterPreservation.lean",
+      "sha256": "571d904a9f7f8fe562edbd36ae7c7b7dc3426b0a07220e42fe2ae5e79dabb744"
+    },
+    {
+      "path": "caller-sources/Patchelf/Elf/OpToElfFactor.lean",
+      "sha256": "f892d34952a8929b70d0decaa07903022d5dfba479ab96c5a506e82db6768b17"
+    },
+    {
+      "path": "caller-sources/Patchelf/Elf/OpToElfFactorGrow.lean",
+      "sha256": "8eca8855e08969443ee7bd403aaa38926b9ad2d9bbb9696a7d3de91176e3e268"
+    },
+    {
+      "path": "caller-sources/Patchelf/Elf/OpToElfFactorGrowDynstr.lean",
+      "sha256": "b25f0c46e0dde62732ea650909293a7c087fcb50959d2b0f897c70dd81baf6b5"
+    },
+    {
+      "path": "caller-sources/Patchelf.lean",
+      "sha256": "773cb87d6434b8e10c0a3b24c013edc4447139a7f1ba28a74ebe34691cd54316"
+    },
+    {
+      "path": "caller-sources/PublicCommand.lean",
+      "sha256": "1fd59606fc039c36a21ce035b73612dd007cc2fcee6a40dfe7e66abc23d0b7d2"
+    },
+    {
+      "path": "caller-sources/Retained.lean",
+      "sha256": "5c27414e38bb9cedc96d882540e1cdfed24c92aa7efc4bef03c5cbb55a0547fe"
+    },
+    {
+      "path": "caller-sources/SourceDomain.lean",
+      "sha256": "f7992e9195b48b05b0996350e888997560aec28e3eb886c09b9c383ce4ab4539"
+    },
+    {
+      "path": "caller-sources/Stepped.lean",
+      "sha256": "b73b3eb998767b109a674810b95dcf55dc2a6a7d90e83eed393ac8fdae6ca6a5"
+    },
+    {
+      "path": "census.json.gz",
+      "sha256": "a546473fcdd3524e6abf5395e9de0aba06782a538ce147a3d539e14bd57ce9b6"
+    },
+    {
+      "path": "census.py",
+      "sha256": "c21b1a31bb9d65c8be1d5f74eb6aba8dd19b58b9d8b91ae5fd2768b858404757"
+    },
+    {
+      "path": "public-type-comparison.json",
+      "sha256": "690887db612d418026890706cf98844af60484d1d2405f7eb247fb5c9bad29e2"
+    },
+    {
+      "path": "public-types-new.json",
+      "sha256": "42e308b2df83c09c51f964fd34ebb1640b3515a907e64c1ba79de3a5700b5d40"
+    },
+    {
+      "path": "public-types-old.json",
+      "sha256": "42e308b2df83c09c51f964fd34ebb1640b3515a907e64c1ba79de3a5700b5d40"
+    },
+    {
+      "path": "rebuild.log",
+      "sha256": "5d4e8d54922b18a6be00076f7eb4e51dc2c548e4ec3b0bf9560024e1df2579be"
+    },
+    {
+      "path": "rebuild.py",
+      "sha256": "646b224ccd013801a2a2b22d0306d06e7f8b8b79806416a27bbe356693ac4f74"
+    },
+    {
+      "path": "refactor.py",
+      "sha256": "9037a63b1be92241bfe84e1da37a5482e42a9adc784ac4eeaaefa4a5f1c4fb24"
+    },
+    {
+      "path": "reverse-build.json",
+      "sha256": "b7e1fdb8c8bc915aa7aaec63d518fcfc532818d5a974bd3bd26f25bf77f9bc81"
+    },
+    {
+      "path": "reverse-plan.json",
+      "sha256": "df6c560de67068481efabe3ea6b1334fe186adfb069bf7e394b7da1b7a51fd3d"
+    }
+  ],
+  "exploratory_attempts": {
+    "attempt1": "Import-root lookup failure, preserved",
+    "attempt2": "Unsealed window-only compile; no accepted source-artifact binding or retirement claim",
+    "attempt3": "Final frozen combined whole-module strict compile PASS; followed by complete fresh reverse closure"
+  },
+  "scope": "Warm source-reverse from established exact744d production and interpreter research parent; not independent cold build or new whole-ELF success theorem"
+}

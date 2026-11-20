@@ -38,5 +38,5 @@ def observe(b):
 if __name__=='__main__':
  folder=Path(sys.argv[1]);data={}
  for d in sorted(folder.iterdir()):
-  if d.is_dir():data[d.name]={f.name:observe(f.read_bytes()) for f in d.iterdir() if f.is_file()}
+  if d.is_dir() and (d/'in').is_file():data[d.name]={f.name:observe(f.read_bytes()) for f in d.iterdir() if f.is_file()}
  (folder/'roles.json').write_text(json.dumps(data,indent=2)+'\n')
