@@ -1,0 +1,161 @@
+{
+  "oldRoots": [
+    "TruePublic",
+    "MixedCommand"
+  ],
+  "newRoots": [
+    "EqualFixed",
+    "EqualLiteral"
+  ],
+  "matchedFamilies": {
+    "old": {
+      "modules": 239,
+      "physical": 42268,
+      "nonblank": 38260
+    },
+    "new": {
+      "modules": 222,
+      "physical": 41659,
+      "nonblank": 37671
+    },
+    "oldOnly": {
+      "Already": 22,
+      "ClassIdentity": 43,
+      "Fallback": 43,
+      "FileCommand": 71,
+      "FlagPathStep": 38,
+      "ForceActionSource": 44,
+      "ForceActions": 37,
+      "ForceDispatch": 37,
+      "ForcedPublish": 74,
+      "HasData": 38,
+      "HoleGrowth": 33,
+      "LiteralPublication": 27,
+      "MixedCommand": 81,
+      "ModeOutcome": 22,
+      "ModePublication": 43,
+      "NominalIdentity": 52,
+      "OldFlags": 17,
+      "OldFrame": 30,
+      "OldQualify": 42,
+      "OneHoleSource": 57,
+      "PreparedFile": 64,
+      "Refusal": 27,
+      "SameCommand": 51,
+      "SameSource": 22,
+      "StopStep": 33,
+      "StoredDispatch": 43,
+      "TrailerFrame": 93,
+      "TruePublic": 50
+    },
+    "newOnly": {
+      "EqualDirect": 107,
+      "EqualFixed": 29,
+      "EqualIdentityWrite": 51,
+      "EqualLiteral": 50,
+      "EqualPublic": 80,
+      "EqualPublishCore": 47,
+      "EqualWrite": 30,
+      "FixedRoles": 34,
+      "MappedIdentity": 48,
+      "OccurrenceIdentity": 50,
+      "StoredRetag": 65
+    },
+    "changed": {
+      "Patchelf.CLI.Flags": [
+        974,
+        1008
+      ]
+    }
+  },
+  "sameCLI": {
+    "old": {
+      "modules": 107,
+      "physical": 31211,
+      "nonblank": 27991
+    },
+    "new": {
+      "modules": 107,
+      "physical": 31245,
+      "nonblank": 28021
+    },
+    "oldOnly": {},
+    "newOnly": {},
+    "changed": {
+      "Patchelf.CLI.Flags": [
+        974,
+        1008
+      ]
+    }
+  },
+  "oldOrdinaryIncludingFitted": {
+    "modules": 240,
+    "physical": 42306,
+    "nonblank": 38292
+  },
+  "includedSources": 145,
+  "retainBothHistoricalAndNew": {
+    "oneSourcePerModuleIncludingIncompatibleOldClients": [
+      251,
+      42931
+    ],
+    "bothDistinctSourceBlobs": [
+      252,
+      43905
+    ],
+    "sameSourceAndArtifactFacets": 209,
+    "sameSourceDifferentAncestorBinding": [
+      "ForcedRun",
+      "ModeValidator",
+      "OriginalFacts",
+      "PoolSource",
+      "RetagGeometry",
+      "RetagValidation",
+      "ShapeUpdate"
+    ],
+    "oldOnly": [
+      "Already",
+      "ClassIdentity",
+      "Fallback",
+      "FileCommand",
+      "FlagPathStep",
+      "ForceActionSource",
+      "ForceActions",
+      "ForceDispatch",
+      "ForcedPublish",
+      "HasData",
+      "HoleGrowth",
+      "LiteralPublication",
+      "MixedCommand",
+      "ModeOutcome",
+      "ModePublication",
+      "NominalIdentity",
+      "OldFlags",
+      "OldFrame",
+      "OldQualify",
+      "OneHoleSource",
+      "OrdinaryModes",
+      "PreparedFile",
+      "Refusal",
+      "SameCommand",
+      "SameSource",
+      "StopStep",
+      "StoredDispatch",
+      "TrailerFrame",
+      "TruePublic"
+    ],
+    "newOnly": [
+      "EqualDirect",
+      "EqualFixed",
+      "EqualIdentityWrite",
+      "EqualLiteral",
+      "EqualPublic",
+      "EqualPublishCore",
+      "EqualWrite",
+      "FixedRoles",
+      "MappedIdentity",
+      "OccurrenceIdentity",
+      "StoredRetag"
+    ]
+  }
+}

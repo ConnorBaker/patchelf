@@ -1,0 +1,369 @@
+/tmp/patchelf-equal-mode-joint-Bpln1s4k/source/ForcedPublish.lean:27:85: error: unsolved goals
+text : ByteArray
+dest : String
+files : Array String
+opts : Options
+path : System.FilePath
+src out : ByteArray
+roles : PathNameSource
+native : (src[4]? == some 1 || src[5]? == some 2) = false
+source : pathNameSource src = Except.ok (some roles)
+ordinary :
+  ordinaryPathOutput
+      { flags := ["--force-rpath"], values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+        files := files }
+      opts src true =
+    pure out
+effect : PathOccurrences.check src roles text opts.forceRpath out = Except.ok out
+w₀ w₁ : Void IO.RealWorld
+read : IO.FS.readBinFile path w₀ = EST.Out.ok src w₁
+check : PathOccurrences.checkOrRepair src roles text opts.forceRpath out = Except.ok out
+⊢ ((tryCatch
+          (do
+            let __do_lift ←
+              preferredPathOutput
+                  { flags := ["--force-rpath"], values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                    files := files }
+                  opts src
+            pure (some __do_lift))
+          fun x => pure none) >>=
+        fun y =>
+        match y with
+        | some out =>
+          publishPathOrNeeded
+            { flags := ["--force-rpath"], values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+              files := files }
+            opts path src out
+        | x =>
+          match
+            { flags := ["--force-rpath"], values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                  files := files }.bytesValue
+              "--set-interpreter" with
+          | some requested =>
+            match
+              if
+                  ({ flags := ["--force-rpath"], values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                            files := files }.bytesValue
+                        "--set-interpreter").isSome =
+                    true then
+                setClassPath src text opts.forceRpath
+                  ({ flags := ["--force-rpath"], values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                        files := files }.bytesValue
+                    "--set-interpreter")
+                  (opts.pageSize.getD 4096) false
+              else do
+                let __do_lift ← PathOccurrences.evidence src text opts.forceRpath
+                __do_lift.place src text opts.forceRpath opts.pageSize fun page =>
+                    setClassPath src text opts.forceRpath
+                      ({ flags := ["--force-rpath"],
+                            values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                            files := files }.bytesValue
+                        "--set-interpreter")
+                      (page.getD 4096) false with
+            | Except.ok out =>
+              if
+                  ((parse src).isOk = true ∧ (validateBytes out).isOk = true ∨
+                      (opts.forceRpath = false ∧
+                          { flags := ["--force-rpath"],
+                                  values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                                  files := files }.bytesValue
+                              "--set-interpreter" =
+                            none) ∧
+                        storedPathValid src out text = true) ∧
+                    (out = src ∨
+                      Option.any List.isEmpty
+                          (do
+                              let x ← view src
+                              x.runtimeCacheNotes src).toOption =
+                        true) then
+                do
+                Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
+                let out ←
+                  foreignPathFlags
+                      { flags := ["--force-rpath"],
+                        values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                      out
+                publishPathOrNeeded
+                    { flags := ["--force-rpath"], values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                      files := files }
+                    opts path src out
+              else
+                if
+                    classFlags
+                          { flags := ["--force-rpath"],
+                            values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files } =
+                        true ∧
+                      { flags := ["--force-rpath"],
+                              values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                              files := files }.bytesValue
+                          "--set-interpreter" =
+                        none then
+                  do
+                  let _ ←
+                    match Except.mapError parseErrorMessage (parse src) with
+                      | Except.ok a => pure a
+                      | Except.error e => throw (IO.userError (toString e))
+                  let out ←
+                    classActions
+                        { flags := ["--force-rpath"],
+                          values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                        src
+                  if out = src then
+                      publishFlagFile
+                        { flags := ["--force-rpath"],
+                          values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                        opts path src out
+                    else
+                      match validateBytes out with
+                      | Except.error e => do
+                        throw (IO.userError (toString "validate: " ++ toString e.message))
+                        publishFlagFile
+                            { flags := ["--force-rpath"],
+                              values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                            opts path src out
+                      | x =>
+                        publishFlagFile
+                          { flags := ["--force-rpath"],
+                            values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                          opts path src out
+                else do
+                  let out ←
+                    ordinaryPathOutput
+                        { flags := ["--force-rpath"],
+                          values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                        opts src
+                  publishPathFile
+                      { flags := ["--force-rpath"],
+                        values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                      opts path src out
+            | Except.error why =>
+              if
+                  classFlags
+                        { flags := ["--force-rpath"],
+                          values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files } =
+                      true ∧
+                    { flags := ["--force-rpath"], values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                            files := files }.bytesValue
+                        "--set-interpreter" =
+                      none then
+                do
+                let _ ←
+                  match Except.mapError parseErrorMessage (parse src) with
+                    | Except.ok a => pure a
+                    | Except.error e => throw (IO.userError (toString e))
+                let out ←
+                  classActions
+                      { flags := ["--force-rpath"],
+                        values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                      src
+                if out = src then
+                    publishFlagFile
+                      { flags := ["--force-rpath"],
+                        values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                      opts path src out
+                  else
+                    match validateBytes out with
+                    | Except.error e => do
+                      throw (IO.userError (toString "validate: " ++ toString e.message))
+                      publishFlagFile
+                          { flags := ["--force-rpath"],
+                            values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                          opts path src out
+                    | x =>
+                      publishFlagFile
+                        { flags := ["--force-rpath"],
+                          values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                        opts path src out
+              else do
+                let out ←
+                  ordinaryPathOutput
+                      { flags := ["--force-rpath"],
+                        values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                      opts src
+                publishPathFile
+                    { flags := ["--force-rpath"], values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                      files := files }
+                    opts path src out
+          | x =>
+            match
+              if
+                  ({ flags := ["--force-rpath"], values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                            files := files }.bytesValue
+                        "--set-interpreter").isSome =
+                    true then
+                setClassPath src text opts.forceRpath
+                  ({ flags := ["--force-rpath"], values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                        files := files }.bytesValue
+                    "--set-interpreter")
+                  (opts.pageSize.getD 4096) false
+              else do
+                let __do_lift ← PathOccurrences.evidence src text opts.forceRpath
+                __do_lift.place src text opts.forceRpath opts.pageSize fun page =>
+                    setClassPath src text opts.forceRpath
+                      ({ flags := ["--force-rpath"],
+                            values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                            files := files }.bytesValue
+                        "--set-interpreter")
+                      (page.getD 4096) false with
+            | Except.ok out =>
+              if
+                  ((parse src).isOk = true ∧ (validateBytes out).isOk = true ∨
+                      (opts.forceRpath = false ∧
+                          { flags := ["--force-rpath"],
+                                  values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                                  files := files }.bytesValue
+                              "--set-interpreter" =
+                            none) ∧
+                        storedPathValid src out text = true) ∧
+                    (out = src ∨
+                      Option.any List.isEmpty
+                          (do
+                              let x ← view src
+                              x.runtimeCacheNotes src).toOption =
+                        true) then
+                do
+                Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
+                let out ←
+                  foreignPathFlags
+                      { flags := ["--force-rpath"],
+                        values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                      out
+                publishPathOrNeeded
+                    { flags := ["--force-rpath"], values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                      files := files }
+                    opts path src out
+              else
+                if
+                    classFlags
+                          { flags := ["--force-rpath"],
+                            values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files } =
+                        true ∧
+                      { flags := ["--force-rpath"],
+                              values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                              files := files }.bytesValue
+                          "--set-interpreter" =
+                        none then
+                  do
+                  let _ ←
+                    match Except.mapError parseErrorMessage (parse src) with
+                      | Except.ok a => pure a
+                      | Except.error e => throw (IO.userError (toString e))
+                  let out ←
+                    classActions
+                        { flags := ["--force-rpath"],
+                          values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                        src
+                  if out = src then
+                      publishFlagFile
+                        { flags := ["--force-rpath"],
+                          values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                        opts path src out
+                    else
+                      match validateBytes out with
+                      | Except.error e => do
+                        throw (IO.userError (toString "validate: " ++ toString e.message))
+                        publishFlagFile
+                            { flags := ["--force-rpath"],
+                              values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                            opts path src out
+                      | x =>
+                        publishFlagFile
+                          { flags := ["--force-rpath"],
+                            values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                          opts path src out
+                else do
+                  let out ←
+                    ordinaryPathOutput
+                        { flags := ["--force-rpath"],
+                          values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                        opts src
+                  publishPathFile
+                      { flags := ["--force-rpath"],
+                        values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                      opts path src out
+            | Except.error why =>
+              if
+                  classFlags
+                        { flags := ["--force-rpath"],
+                          values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files } =
+                      true ∧
+                    { flags := ["--force-rpath"], values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                            files := files }.bytesValue
+                        "--set-interpreter" =
+                      none then
+                do
+                let _ ←
+                  match Except.mapError parseErrorMessage (parse src) with
+                    | Except.ok a => pure a
+                    | Except.error e => throw (IO.userError (toString e))
+                let out ←
+                  classActions
+                      { flags := ["--force-rpath"],
+                        values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                      src
+                if out = src then
+                    publishFlagFile
+                      { flags := ["--force-rpath"],
+                        values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                      opts path src out
+                  else
+                    match validateBytes out with
+                    | Except.error e => do
+                      throw (IO.userError (toString "validate: " ++ toString e.message))
+                      publishFlagFile
+                          { flags := ["--force-rpath"],
+                            values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                          opts path src out
+                    | x =>
+                      publishFlagFile
+                        { flags := ["--force-rpath"],
+                          values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                        opts path src out
+              else do
+                let out ←
+                  ordinaryPathOutput
+                      { flags := ["--force-rpath"],
+                        values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)], files := files }
+                      opts src
+                publishPathFile
+                    { flags := ["--force-rpath"], values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+                      files := files }
+                    opts path src out)
+      w₁ =
+    publishPathOrNeeded
+      { flags := ["--force-rpath"], values := [("--output", Sum.inl dest), ("--set-rpath", Sum.inr text)],
+        files := files }
+      opts path src out none (fun x => Except.error "") w₁
+/tmp/patchelf-equal-mode-joint-Bpln1s4k/source/ForcedPublish.lean:34:59: error: This simp argument is unused:
+  ordinary
+
+Hint: Omit it from the simp argument list.
+  simp [FlagArgs.has, ̲FlagArgs.pathValue, ̲List.lookup, ̲native,o̵r̵d̵i̵n̵a̵r̵y̵,̵ ̲source, ̲check, ̲IO.ofExcept,
+      pure_bind', ̲bind_pure', ̲try_pure']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/tmp/patchelf-equal-mode-joint-Bpln1s4k/source/ForcedPublish.lean:34:68: error: This simp argument is unused:
+  source
+
+Hint: Omit it from the simp argument list.
+  simp [FlagArgs.has, ̲FlagArgs.pathValue, ̲List.lookup, ̲native, ̲ordinary,s̵o̵u̵r̵ ̲ce̵,̵c̵heck, ̲IO.ofExcept,
+      pure_bind', ̲bind_pure', ̲try_pure']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/tmp/patchelf-equal-mode-joint-Bpln1s4k/source/ForcedPublish.lean:34:75: error: This simp argument is unused:
+  check
+
+Hint: Omit it from the simp argument list.
+  simp [FlagArgs.has, ̲FlagArgs.pathValue, ̲List.lookup, ̲native, ̲ordinary, ̲source,c̵h̵e̵c̵k̵,̵ ̲IO.ofExcept,
+      pure_bind', ̲bind_pure', ̲try_pure']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/tmp/patchelf-equal-mode-joint-Bpln1s4k/source/ForcedPublish.lean:35:26: error: This simp argument is unused:
+  try_pure'
+
+Hint: Omit it from the simp argument list.
+  simp [FlagArgs.has, ̲FlagArgs.pathValue, ̲List.lookup, ̲native, ̲ordinary, ̲source, ̲check, ̲IO.ofExcept,
+      pure_bind', ̲bind_pure',̵t̵r̵y̵_̵p̵u̵r̵e̵'̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'OriginalComparison.ForceCLI.publish' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,72 @@
+{
+  "before": {
+    "all15.so": {
+      "source": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212",
+      "fitted": "refused nominal row takes early return",
+      "identity": "ok",
+      "mixed": "refused unchanged request",
+      "combined": "ok OriginalComparison.ForceCLI.Publication.identity"
+    },
+    "all29-same.so": {
+      "source": "418b37966a89c3368de8e402983a5961b62722db7d3554e6dbd28769adef4222",
+      "fitted": "ok",
+      "identity": "refused original nominal RPATH or ordinary cleanup profile differs",
+      "mixed": "refused original nominal RPATH or ordinary cleanup profile differs",
+      "combined": "ok OriginalComparison.ForceCLI.Publication.fitted"
+    },
+    "all29.so": {
+      "source": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+      "fitted": "ok",
+      "identity": "refused original nominal RPATH or ordinary cleanup profile differs",
+      "mixed": "refused original nominal RPATH or ordinary cleanup profile differs",
+      "combined": "ok OriginalComparison.ForceCLI.Publication.fitted"
+    },
+    "mixed.so": {
+      "source": "5dcdc330bf399f0fe36b8076d4843a9563fbda3544c523c30aa89f42b1926f46",
+      "fitted": "refused nominal row takes early return",
+      "identity": "refused original linked and mapped path meaning must already satisfy forced RPATH",
+      "mixed": "ok",
+      "combined": "ok OriginalComparison.ForceCLI.Publication.registered"
+    }
+  },
+  "after": {
+    "all29-same.so": {
+      "source": "418b37966a89c3368de8e402983a5961b62722db7d3554e6dbd28769adef4222",
+      "decision": "retag accepted words=187 changed=[131088, 196624] size=196977 cleanup=some (false, true)"
+    },
+    "mixed.so": {
+      "source": "5dcdc330bf399f0fe36b8076d4843a9563fbda3544c523c30aa89f42b1926f46",
+      "decision": "retag accepted words=187 changed=[196624] size=196977 cleanup=some (false, true)"
+    },
+    "all15.so": {
+      "source": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212",
+      "decision": "fixed accepted cleanup=some (false, true)"
+    },
+    "all29.so": {
+      "source": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+      "decision": "refused fixed=nominal spelling differs retag=no common stored index for runtime and section names cleanup=some (false, true)"
+    },
+    "alias.so": {
+      "source": "2258dfa1341cba99214590ca444c954af0522bf71bd3f9f22ed487dfa9629924",
+      "decision": "refused fixed=nominal spelling differs retag=no common stored index for runtime and section names cleanup=some (false, true)"
+    },
+    "mixed-duplicate.so": {
+      "source": "62cde24b0b6134203cd61883a7e5b9ee61e9592f875ed5224388fb8d496a3c04",
+      "decision": "retag accepted words=187 changed=[196624] size=196977 cleanup=some (false, true)"
+    },
+    "mixed-different.so": {
+      "source": "6c992461c5aa54e90b6bc8a669dbd0882289a406352001f512ac8d0cf6276439",
+      "decision": "refused fixed=elected spellings differ retag=elected spellings differ cleanup=some (false, true)"
+    },
+    "mixed-cache.so": {
+      "source": "420043f7600091600c43dd82978151ecbf8f082c0e5c88d8bdf65d772eb0a21c",
+      "decision": "refused fixed=different original mode retag=original cache or program readers cleanup=some (false, true)"
+    },
+    "all15-cache.so": {
+      "source": "63590f4ae3852b70515859c70dd089e66ee85c43dc232ba6a108454537a9976e",
+      "decision": "fixed accepted cleanup=some (false, true)"
+    }
+  },
+  "mixedOldOutput": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212",
+  "environment": "Lean evaluator, --force-rpath --set-rpath $ORIGIN/providers --output result.so FILE"
+}
