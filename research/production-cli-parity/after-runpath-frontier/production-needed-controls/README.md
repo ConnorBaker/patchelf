@@ -42,3 +42,24 @@ python3 cache_consumer.py --tool "$CANDIDATE" --loader "$PROPOSED_LD" \
 ```
 
 Omit `--enforce` when collecting a comparator with known failing edits. The binary hashes record the tested builds. The replay evaluates the bytes and native behavior of the executable supplied by the caller.
+
+## Production integration and proof scope
+
+The original production CLI is `87ac76c`. The shared metadata reader is `443348f` (same patch as `2411761`), the NEEDED migration is `c9cdcea`, and the joined NEEDED/VERDEF executable is `5318f528a7b2129a054d8ecabc9c42eb744eb044` (SHA-256 `bad32d0342284861a7c35d949e7344fe83d74368e92bed554865040e8ddd5cac`). The upstream source is `2b4b49d36b62690860414dd127f567be4f1f3208`.
+
+[RequestedStored.lean](RequestedStored.lean) proves a source-only result for the normal request constructor and its byte-producing action together. On the admitted stored-string ELF64 little-endian profile, the original ordered dependency/provider observations, a real change in those observations and independently checked availability imply that `request` returns a request, its `apply` returns bytes, and interpreting those bytes gives the requested ordered names and the original decoded version requirements. Both observations use the same file reader. This theorem concerns the supplied source at the entry to those two functions. The flag runner can invalidate a cache, rerun the action on the resulting bytes and restore retained sections. It checks the actual result of these stages. Source-qualified success of this entire sequence, allocation for absent names, section-only edits and arbitrary filesystem output remain open. The legacy and normal callers both use the checked producer. The formerly unused parsed-file-only `CLI.replaceMany` and `replaceManyWithCache` wrappers were removed.
+
+[Source cost by actual import root](source-cost.json) counts repository-owned Lean sources, including erased proofs. Against the shared metadata baseline the migration adds 514 physical lines and 435 nonblank lines to the public Main closure. The dedicated stored producer and its imports occupy 2,339 physical lines across five modules. The old NEEDED module imported 14,827 physical lines and the new NEEDED module imports 16,092. Other public callers already imported some of those dependencies. The combined NEEDED/VERDEF Main includes 23,438 physical lines across 74 modules, against 22,892 across 72 at the original production revision. The NEEDED change is an increase in verified behavior and code size. Research clients, tests, native support and SDK code are separate from the production Lean counts. Run `python3 source_cost.py REPO` to reproduce these figures.
+
+The standalone NEEDED executable passed the four existing section-only cases for single/multiple entries using stored/new strings and four selected upstream cases (`replace-needed`, `replace-add-needed`, `build-resolution-cache-edits`, `repeated-updates`). [Three class/endianness controls](foreign.json) exercise the actual flag on the checked-in ppc64, i386 and s390 fixtures. The previous and combined Lean executables return identical early parser refusals, while upstream writes all three requested outputs. The original String-based arrival of POSIX arguments is also a limitation at this joint revision. A root control replaced the first byte of the old library name on an installed ELF with FF: an actual FF command-line operand matches under C, but arrives as replacement UTF-8 under this revision and leaves that source name unchanged.
+
+Using the production Lean 4.29.1 SDK on PATH and this package's absolute directory in `PROOF_DIR`, run in the selected joint checkout:
+
+```sh
+cd lean
+lake build
+lake env lean -DwarningAsError=true "$PROOF_DIR/RequestedStored.lean"
+lake env lean "$PROOF_DIR/NeededAxioms.lean"
+```
+
+The latter queried all 302 owned declarations in StoredNeeded (220), SectionNeeded (8) and NeededReplacement (74) in the compiled joint. Their reported axiom sets are subsets of `propext`, `Quot.sound` and `Classical.choice`.

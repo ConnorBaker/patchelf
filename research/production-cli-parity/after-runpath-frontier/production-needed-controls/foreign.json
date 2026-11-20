@@ -1,0 +1,74 @@
+[
+ [
+  "tests/endianness/ppc64/main",
+  "libtest.so",
+  "87",
+  1,
+  "patchelf: parse failed: Patchelf.Elf.ParseError.notLittleEndian",
+  false
+ ],
+ [
+  "tests/endianness/ppc64/main",
+  "libtest.so",
+  "joint",
+  1,
+  "patchelf: parse failed: Patchelf.Elf.ParseError.notLittleEndian",
+  false
+ ],
+ [
+  "tests/endianness/ppc64/main",
+  "libtest.so",
+  "upstream",
+  0,
+  "",
+  true
+ ],
+ [
+  "tests/no-rpath-prebuild/no-rpath-i386",
+  "libc.so.6",
+  "87",
+  1,
+  "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit",
+  false
+ ],
+ [
+  "tests/no-rpath-prebuild/no-rpath-i386",
+  "libc.so.6",
+  "joint",
+  1,
+  "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit",
+  false
+ ],
+ [
+  "tests/no-rpath-prebuild/no-rpath-i386",
+  "libc.so.6",
+  "upstream",
+  0,
+  "",
+  true
+ ],
+ [
+  "tests/no-rpath-prebuild/no-rpath-s390",
+  "libc.so.6",
+  "87",
+  1,
+  "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit",
+  false
+ ],
+ [
+  "tests/no-rpath-prebuild/no-rpath-s390",
+  "libc.so.6",
+  "joint",
+  1,
+  "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit",
+  false
+ ],
+ [
+  "tests/no-rpath-prebuild/no-rpath-s390",
+  "libc.so.6",
+  "upstream",
+  0,
+  "",
+  true
+ ]
+]
