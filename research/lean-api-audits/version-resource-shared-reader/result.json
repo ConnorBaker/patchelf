@@ -1,0 +1,152 @@
+{
+  "parent": "055b7bcb21045b00918fdd7e6acc3f3f2358720b",
+  "decision": "retain existing production separation",
+  "source_counts": {
+    "before": {
+      "modules": 103,
+      "physical": 28742,
+      "nonblank": 25759
+    },
+    "candidate": {
+      "modules": 103,
+      "physical": 28749,
+      "nonblank": 25765
+    }
+  },
+  "reverse": [
+    "Patchelf.CLI.Flags",
+    "Patchelf.CLI.PathOccurrences",
+    "Patchelf.Elf.MappedPathSet",
+    "Patchelf.Elf.PathVersionNeeds",
+    "Patchelf.Main"
+  ],
+  "semantic_projection": "atSource = before, all inputs, rfl; strict Lean 4.29.1",
+  "resource_equality": "finite scoped native comparisons only; no universal resource projection equality claimed",
+  "native": [
+    {
+      "mode": "old",
+      "n": 1024,
+      "code": 0,
+      "stdout": "(1024, (1, (16400, (16400, (true, (false, true))))))\n",
+      "stderr": "",
+      "elapsed_seconds": 0.026869016001001
+    },
+    {
+      "mode": "shared",
+      "n": 1024,
+      "code": 0,
+      "stdout": "(1024, (1, (16400, (16400, (true, (false, true))))))\n",
+      "stderr": "",
+      "elapsed_seconds": 0.01962032401934266
+    },
+    {
+      "mode": "old",
+      "n": 65535,
+      "code": 0,
+      "stdout": "(65535, (1, (1048576, (1048576, (true, (false, true))))))\n",
+      "stderr": "",
+      "elapsed_seconds": 0.5711248189909384
+    },
+    {
+      "mode": "shared",
+      "n": 65535,
+      "code": 0,
+      "stdout": "(65535, (1, (1048576, (1048576, (true, (false, true))))))\n",
+      "stderr": "",
+      "elapsed_seconds": 0.4325519800186157
+    }
+  ],
+  "native_scope": "supplied View/PathNameSource, one world, synthetic record chain; not native ELF or full CLI suite",
+  "coalescing": "not part of tested candidate; no span-coalescing equivalence or cost acceptance claimed",
+  "compiler_native_dependencies": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ClassCacheNotes",
+    "Patchelf.Elf.ClassDynamicRows",
+    "Patchelf.Elf.ClassObjects",
+    "Patchelf.Elf.ClassPages",
+    "Patchelf.Elf.ClassPlacement",
+    "Patchelf.Elf.ClassView",
+    "Patchelf.Elf.InterpSection",
+    "Patchelf.Elf.Layout",
+    "Patchelf.Elf.MappedDefinitions",
+    "Patchelf.Elf.MappedPathSet",
+    "Patchelf.Elf.MappedRequirements",
+    "Patchelf.Elf.MappedVersym",
+    "Patchelf.Elf.PathBytes",
+    "Patchelf.Elf.PathDynamicAdvance",
+    "Patchelf.Elf.PathIndexAssignments",
+    "Patchelf.Elf.PathSymbolNames",
+    "Patchelf.Elf.PathVersionNeeds",
+    "Patchelf.Elf.RuntimeNameCounts",
+    "Patchelf.Elf.SectionDisplacement",
+    "Patchelf.Elf.StoredNeeded",
+    "Patchelf.Elf.StoredRunpathReader",
+    "Patchelf.Elf.VersionReference"
+  ],
+  "hashes": {
+    "MeaningEquality.olean": "b656bcb211f63f0ca8aa5567629d3fa43a7fe9401ca080d457b0815d0904446c",
+    "old": "52e4a69067c34294010f0639a92aa15593f0dc0a94993de00a6e08c7305487eb",
+    "shared": "4a246be43aa6c0df222516143f6f0f6797719ed8dc3e53c93439d2e6a2c5fa65",
+    "bound/Patchelf/CLI/Flags.olean": "00fc98785746da659ec627b881f54aa1c929b5a587a8844bfb2949e3d4e24602",
+    "bound/Patchelf/CLI/PathOccurrences.olean": "8d3f63eeeb7e7b7d84d58b7ce80908a1b8f52916efc1aea0480dfa69ff261f20",
+    "bound/Patchelf/Elf/MappedPathSet.olean": "6d95d7eae97531876c9fb4649aaac9c9e335de05be1945e9843a5d511d8305a9",
+    "bound/Patchelf/Elf/PathVersionNeeds.olean": "eb9398de0a26f1ec19c4ba1a36bb0dff333827561cfcc50857e6e8b1122a01ce",
+    "bound/Patchelf/Main.olean": "68e325adafbaaa73e45c6dfcc94b2dd0d6f8144d41ed22c0925b38c53814d437"
+  },
+  "candidate_sources": {
+    "lean/Patchelf/Elf/PathVersionNeeds.lean": "274099df8c600e66f03535ea1bcd983ec097e81d9b006dc31468da14bef72d4c",
+    "lean/Patchelf/Elf/MappedPathSet.lean": "be7497af90cfd1181acfbb3f4164f7213f57490068e7cfe7d39223f21b6c13fb"
+  },
+  "patch_sha256": "b5284657e1f48afc2d2505a680415404ad539b809b88f5b6bda0a3893c9db02d",
+  "comparison_only_proof_lines": 12,
+  "portable_replay": {
+    "exit": 0,
+    "fresh_reverse": [
+      "Patchelf.CLI.Flags",
+      "Patchelf.CLI.PathOccurrences",
+      "Patchelf.Elf.MappedPathSet",
+      "Patchelf.Elf.PathVersionNeeds",
+      "Patchelf.Main"
+    ],
+    "native": [
+      {
+        "mode": "old",
+        "count": 1024,
+        "code": 0,
+        "stdout": "(1024, (1, (16400, (16400, (true, (false, true))))))\n",
+        "stderr": ""
+      },
+      {
+        "mode": "shared",
+        "count": 1024,
+        "code": 0,
+        "stdout": "(1024, (1, (16400, (16400, (true, (false, true))))))\n",
+        "stderr": ""
+      },
+      {
+        "mode": "old",
+        "count": 65535,
+        "code": 0,
+        "stdout": "(65535, (1, (1048576, (1048576, (true, (false, true))))))\n",
+        "stderr": ""
+      },
+      {
+        "mode": "shared",
+        "count": 65535,
+        "code": 0,
+        "stdout": "(65535, (1, (1048576, (1048576, (true, (false, true))))))\n",
+        "stderr": ""
+      }
+    ],
+    "artifacts": {
+      "old": "52e4a69067c34294010f0639a92aa15593f0dc0a94993de00a6e08c7305487eb",
+      "shared": "4a246be43aa6c0df222516143f6f0f6797719ed8dc3e53c93439d2e6a2c5fa65",
+      "MeaningEquality.olean": "b656bcb211f63f0ca8aa5567629d3fa43a7fe9401ca080d457b0815d0904446c",
+      "bound/Patchelf/CLI/Flags.olean": "00fc98785746da659ec627b881f54aa1c929b5a587a8844bfb2949e3d4e24602",
+      "bound/Patchelf/CLI/PathOccurrences.olean": "8d3f63eeeb7e7b7d84d58b7ce80908a1b8f52916efc1aea0480dfa69ff261f20",
+      "bound/Patchelf/Elf/MappedPathSet.olean": "6d95d7eae97531876c9fb4649aaac9c9e335de05be1945e9843a5d511d8305a9",
+      "bound/Patchelf/Elf/PathVersionNeeds.olean": "eb9398de0a26f1ec19c4ba1a36bb0dff333827561cfcc50857e6e8b1122a01ce",
+      "bound/Patchelf/Main.olean": "68e325adafbaaa73e45c6dfcc94b2dd0d6f8144d41ed22c0925b38c53814d437"
+    }
+  }
+}

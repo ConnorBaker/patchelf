@@ -1,0 +1,79 @@
+diff --git a/lean/Patchelf/Elf/MappedPathSet.lean b/lean/Patchelf/Elf/MappedPathSet.lean
+index 913e6cab..936da681 100644
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -313,27 +313,26 @@ def relativeReads (area : Span) (reads : List Span) : List Span :=
+     Each runtime byte keeps its own elected page origin, including split records. -/
+ def versionResources (src : ByteArray) (source : PathNameSource) :
+     Except String (List ByteArray × List Span) := do
+-  let mut names := []
+-  for demands in ← PathVersionNeeds.sections src source.view do
+-    for (provider,_,aux) in demands do
+-      names := provider :: aux.map (fun (_,_,_,name) => name) ++ names
+-  let mut reads := []
+-  for (_,roles) in source.worlds do
+-    for role in roles do
+-      let entries ← MappedRequirements.demandRows source.view src role.layers role.rows role.pool
+-      let mut spans := []
+-      for e in entries do
+-        names := e.provider :: e.requirement.2.map (fun (_,_,_,pair) => pair.1) ++ names
+-        spans := e.reads ++ spans
+-      if role.rows.any (·.1 == 0x6ffffff0) then
+-        let addr ← dynamicValue role.rows 0x6ffffff0 "ambiguous VERSYM" "missing VERSYM"
+-        let count := role.symbols.foldl (fun n syms => max n syms.size) 0
+-        let _ ← source.view.runtimeBytes (some role.layers) src addr (count*2)
+-        spans := ⟨addr,count*2⟩::spans
+-      for span in spans do
+-        for j in [:span.len] do
+-          if let some off ← initialOffset role.layers src.size (span.pos+j) then
+-            reads := ⟨off,1⟩::reads
++  let (linked,worlds) ← PathVersionNeeds.interpret src source fun role entries => do
++    let mut names := []
++    let mut spans := []
++    for e in entries do
++      names := e.provider :: e.requirement.2.map (fun (_,_,_,pair) => pair.1) ++ names
++      spans := e.reads ++ spans
++    if role.rows.any (·.1 == 0x6ffffff0) then
++      let addr ← dynamicValue role.rows 0x6ffffff0 "ambiguous VERSYM" "missing VERSYM"
++      let count := role.symbols.foldl (fun n syms => max n syms.size) 0
++      let _ ← source.view.runtimeBytes (some role.layers) src addr (count*2)
++      spans := ⟨addr,count*2⟩::spans
++    let mut reads := []
++    for span in spans do
++      for j in [:span.len] do
++        if let some off ← initialOffset role.layers src.size (span.pos+j) then reads := ⟨off,1⟩::reads
++    return (names,reads)
++  let names := linked.flatten.foldl (fun names (provider,_,aux) =>
++    provider :: aux.map (fun (_,_,_,name) => name) ++ names) []
++  let (names,reads) := worlds.flatMap (·.2) |>.foldl
++    (fun (names,reads) (next,spans) => (next ++ names,spans ++ reads)) (names,[])
+   return (names.eraseDups,reads)
+ 
+ /-- Reuse source pool space outside all elected string/name demands. -/
+diff --git a/lean/Patchelf/Elf/PathVersionNeeds.lean b/lean/Patchelf/Elf/PathVersionNeeds.lean
+index 93795979..ffce5cf5 100644
+--- a/lean/Patchelf/Elf/PathVersionNeeds.lean
++++ b/lean/Patchelf/Elf/PathVersionNeeds.lean
+@@ -36,12 +36,20 @@ def role (src : ByteArray) (v : View) (r : PathNameRole) : Except String (List D
+   return entries.map fun e => demand e.provider e.requirement
+ 
+ abbrev Meaning := List (List Demand) × List (Nat × List (List Demand))
+-def atSource (src : ByteArray) (s : PathNameSource) : Except String Meaning := do
++/-- Share source acquisition while callers choose only the projection they consume. -/
++def interpret (src : ByteArray) (s : PathNameSource)
++    (visit : PathNameRole → List MappedRequirements.DemandEntry → Except String α) :
++    Except String (List (List Demand) × List (Nat × List α)) := do
+   let linked ← sections src s.view
+   let worlds ← s.worlds.mapM fun (page,roles) => do
+-    return (page,← roles.mapM (role src s.view))
++    let observations ← roles.mapM fun r => do
++      visit r (← MappedRequirements.demandRows s.view src r.layers r.rows r.pool)
++    return (page,observations)
+   return (linked,worlds)
+ 
++def atSource (src : ByteArray) (s : PathNameSource) : Except String Meaning :=
++  interpret src s fun _ entries => pure (entries.map fun e => demand e.provider e.requirement)
++
+ def check (src : ByteArray) (s : PathNameSource) (out : ByteArray) (target : PathNameSource) :
+     Except String Unit := do
+   if out == src then return
