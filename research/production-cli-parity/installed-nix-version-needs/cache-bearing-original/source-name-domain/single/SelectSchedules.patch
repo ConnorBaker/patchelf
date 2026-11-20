@@ -1,0 +1,53 @@
+--- a/SelectSchedules.lean
++++ b/SelectSchedules.lean
+@@ -1,18 +1,27 @@
+ import FixedSchedules
+ import PairedWorlds
+ import LinkedPair
+-import ForceRoleJudge
++import RowResources
+ open Patchelf.Elf ClassView StoredNeeded RuntimePathStop NameWalk MappedPathSet
+ open Patchelf.Research Soname CacheRoles
+ namespace CacheRoleMode
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+ deriving instance DecidableEq for LoadPages
+ 
+-private def judge (text : ByteArray) : LinkedAdmission text :=
+-  fun rows pool refs next fresh found oldRead newRead => do
+-    let ⟨changed⟩ ← demand (next=rows.map ForceRole.toRpath) "fitting changed a retained DYNAMIC row"
+-    let ⟨effects⟩ ← ForceRole.certify pool fresh text rows
+-    return ⟨by subst next; exact effects refs found oldRead newRead⟩
++private def enrolledPool (r : RuntimeRead src xs v layers i) :
++    Except String {span : Span // span.bytes (emit src xs)=r.pool} := do
++  let ⟨addr,ha⟩ ← marked (dynamicValue r.rows 5 "runtime string-table coordinate" "missing tag")
++  let ⟨len,hl⟩ ← marked (dynamicValue r.rows 10 "runtime string-table coordinate" "missing tag")
++  let ⟨s,origin⟩ ← marked (v.runtimeOrigin (some layers) src addr len)
++  have bytes := mappedBytes ((sameOrigin v src xs layers addr len).trans origin)
++  return ⟨s,by
++    have target := r.poolRead
++    simp only [View.mappedPool,ha,hl,bytes,bind,Except.bind,pure,Except.pure,Except.ok.injEq,Prod.mk.injEq] at target
++    exact target.2⟩
++
++private def judge (src text : ByteArray) (xs ys : Words) (lx : Licensed src xs []) (ly : Licensed src ys []) : LinkedAdmission src text xs ys :=
++  fun span rows pool refs next fresh found px py oldRead newRead =>
++    ForceRole.fromPool src text xs ys lx ly span rows next refs found pool fresh px py oldRead newRead
+ 
+ def selectSchedules (src text : ByteArray) (xs ys : Words) (v : View)
+     (lx : Licensed src xs []) (ly : Licensed src ys []) (vx : view (emit src xs)=.ok v) (vy : view (emit src ys)=.ok v)
+@@ -22,10 +31,13 @@
+   let ⟨after,ha⟩ ← fixedAt src ys v ly vy
+   let ⟨order⟩ ← demand (after=before) "fitting changed ordered PHT selections"
+   let ⟨dynamic⟩ ← demand (v.segments.any (·.kind == 2)=true) "no selected DYNAMIC"
+-  let f := judge text
++  let f := judge src text xs ys lx ly
+   let link ← linkedPair src text xs ys v f
+-  let worlds ← pairedWorlds src text xs ys v lx ly before fun _ _ u z =>
+-    f u.rows u.pool u.refs z.rows z.pool z.refs u.strings z.strings
++  let worlds ← pairedWorlds src text xs ys v lx ly before fun _ _ u z => do
++    let ⟨span,bx⟩ ← enrolledPool u
++    let ⟨other,byVal⟩ ← enrolledPool z
++    let ⟨same⟩ ← demand (span=other) "fitting changes a runtime pool origin"
++    f span u.rows u.pool u.refs z.rows z.pool z.refs bx (same ▸ byVal) u.strings z.strings
+   let a : PathNameSource := ⟨v,link.old.2,link.old.1,worlds.left⟩
+   let b : PathNameSource := ⟨v,link.fresh.2,link.fresh.1,worlds.right⟩
+   return ⟨a,b,⟨readSource hb.format hb.activeFile hb.viewOK dynamic link.oldRead hb.worlds worlds.before,

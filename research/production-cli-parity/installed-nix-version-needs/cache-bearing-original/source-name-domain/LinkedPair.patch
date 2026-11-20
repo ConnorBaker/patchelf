@@ -1,0 +1,54 @@
+--- a/LinkedPair.lean
++++ b/LinkedPair.lean
+@@ -4,8 +4,9 @@
+ open Patchelf.Research Soname PathPublication RoleOutcome
+ namespace CacheRoles
+ 
+-abbrev LinkedAdmission (raw : ByteArray) := (a : Rows) → (p : ByteArray) → (x : PathStrings) →
++abbrev LinkedAdmission (src raw : ByteArray) (xs ys : Words) := (span : Span) → (a : Rows) → (p : ByteArray) → (x : PathStrings) →
+   (b : Rows) → (q : ByteArray) → (y : PathStrings) →
++  span.bytes (emit src xs)=p → span.bytes (emit src ys)=q →
+   pathRoleStrings p a = .ok x → pathRoleStrings q b = .ok y →
+   Except String (PLift (RoleOutcome.left raw true a x = RoleOutcome.right b y))
+ 
+@@ -23,7 +24,7 @@
+ 
+ private def note (raw : ByteArray) (a b : LinkedState) := a.snd=b.snd ∧ OldRows raw a=NewRows b
+ 
+-private def pairStep (src raw : ByteArray) (xs ys : Words) (v : View) (accept : LinkedAdmission raw)
++private def pairStep (src raw : ByteArray) (xs ys : Words) (v : View) (accept : LinkedAdmission src raw xs ys)
+     (sec : ClassView.Section) (a b : LinkedState) (before : note raw a b) :
+     Except String {next : LinkedState × LinkedState //
+       linkedStep v (emit src xs) sec a = .ok (.yield next.1) ∧
+@@ -48,7 +49,7 @@
+         let run (ws : Words) (r : LinkedState) :
+             Except String {role : PathNameRole //
+               linkedStep v (emit src ws) sec r = .ok (.yield ⟨r.fst.push role,r.snd⟩) ∧
+-              pathRoleStrings role.pool role.rows = .ok role.strings} := do
++              pool.file.bytes (emit src ws)=role.pool ∧ pathRoleStrings role.pool role.rows = .ok role.strings} := do
+           let ⟨rows,hrows⟩ ← qualifyFields v.format src ws area original.size
+           let ⟨p,bytes⟩ ← originalSpan src ws pool.file
+           let ⟨refs,observed⟩ ← marked (pathRoleStrings p rows)
+@@ -58,17 +59,17 @@
+             simp only [hp,emit_size,fits,need,↓reduceIte,bind,Except.bind,pure,Except.pure]
+             rw [if_neg sym]
+             rw [show (⟨sec.file.pos,sec.file.len/v.format.dynamic.size*v.format.dynamic.size⟩ : Span) = area from rfl,hrows]
+-            simp only [bytes,observed],observed⟩
+-        let ⟨x,rx,hx⟩ ← run xs a
+-        let ⟨y,ry,hy⟩ ← run ys b
+-        let ⟨eq⟩ ← accept x.rows x.pool x.strings y.rows y.pool y.strings hx hy
++            simp only [bytes,observed],bytes,observed⟩
++        let ⟨x,rx,bx,hx⟩ ← run xs a
++        let ⟨y,ry,byVal,hy⟩ ← run ys b
++        let ⟨eq⟩ ← accept pool.file x.rows x.pool x.strings y.rows y.pool y.strings bx byVal hx hy
+         return ⟨(⟨a.fst.push x,a.snd⟩,⟨b.fst.push y,b.snd⟩),rx,ry,before.1,by
+           change ((a.fst.push x).map _) = ((b.fst.push y).map _)
+           simp only [Array.map_push]
+           exact congr (congrArg Array.push before.2) eq⟩
+   else return ⟨(a,b),by unfold linkedStep; rw [if_neg live]; rfl,by unfold linkedStep; rw [if_neg live]; rfl,before⟩
+ 
+-def linkedPair (src raw : ByteArray) (xs ys : Words) (v : View) (accept : LinkedAdmission raw) :
++def linkedPair (src raw : ByteArray) (xs ys : Words) (v : View) (accept : LinkedAdmission src raw xs ys) :
+     Except String (LinkedAnswer src raw xs ys v) := do
+   let ⟨⟨a,b⟩,rx,ry,hs,hr⟩ ← walk v.sections.toList ⟨#[],#[]⟩ ⟨#[],#[]⟩ ⟨rfl,by simp [OldRows,NewRows]⟩
+   return ⟨a,b,by simpa only [Array.forIn_toList] using rx,by simpa only [Array.forIn_toList] using ry,hs,hr⟩
