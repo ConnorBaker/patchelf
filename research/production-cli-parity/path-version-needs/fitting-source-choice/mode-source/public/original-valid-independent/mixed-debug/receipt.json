@@ -1,0 +1,81 @@
+{
+  "editor": "0ee901070dc593fc4643fd123315b88bb20fd49199c515b0d7c405102bbf6c1b",
+  "reference": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "cases": [
+    {
+      "force": false,
+      "mode": "quiet",
+      "stderr": "",
+      "tags": [
+        29,
+        29
+      ],
+      "guest": "71 99",
+      "digest": "418b37966a89c3368de8e402983a5961b62722db7d3554e6dbd28769adef4222"
+    },
+    {
+      "force": false,
+      "mode": "env",
+      "stderr": "-> processing mixed.so",
+      "tags": [
+        29,
+        29
+      ],
+      "guest": "71 99",
+      "digest": "418b37966a89c3368de8e402983a5961b62722db7d3554e6dbd28769adef4222"
+    },
+    {
+      "force": false,
+      "mode": "explicit",
+      "stderr": "-> processing mixed.so",
+      "tags": [
+        29,
+        29
+      ],
+      "guest": "71 99",
+      "digest": "418b37966a89c3368de8e402983a5961b62722db7d3554e6dbd28769adef4222"
+    },
+    {
+      "force": true,
+      "mode": "quiet",
+      "stderr": "",
+      "tags": [
+        15,
+        15
+      ],
+      "guest": "35 99",
+      "digest": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212"
+    },
+    {
+      "force": true,
+      "mode": "env",
+      "stderr": "-> processing mixed.so\n  -> using class-indexed DYNAMIC path realization",
+      "tags": [
+        15,
+        15
+      ],
+      "guest": "35 99",
+      "digest": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212"
+    },
+    {
+      "force": true,
+      "mode": "explicit",
+      "stderr": "-> processing mixed.so\n  -> using class-indexed DYNAMIC path realization",
+      "tags": [
+        15,
+        15
+      ],
+      "guest": "35 99",
+      "digest": "b69ecb314855aec740ca0d22316404b52a4d0ed48eb9e8d477f8a3d96f1a0212"
+    }
+  ],
+  "mixed": {
+    "tags": [
+      15,
+      29
+    ],
+    "guest": "71 99",
+    "digest": "5dcdc330bf399f0fe36b8076d4843a9563fbda3544c523c30aa89f42b1926f46"
+  },
+  "preferred": "(false, true, false, Except.ok ())\n(true, true, true, Except.error \"requested path or retained symbol/string meaning changed\")"
+}
