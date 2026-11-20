@@ -1,0 +1,63 @@
+{
+  "product": "f185e09c6c9fe9b38c11fc754bbcffb51d90cd84",
+  "binary_sha256": "128fcafcbd21c3307b7ec577a69264238dea50b14470474e3e723791a52f0fa6",
+  "sdk_sha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "subject": "f185 owner qualification against compiled parent; separate native CLI observations; independent combined production rerun recorded separately",
+  "qualifier_build_exit": {
+    "QualifyVerdefSlot": 0,
+    "QualifyReadResources": 0,
+    "QualifySelection": 0,
+    "QualifiedCleanup": 0,
+    "QualifyControls": 0
+  },
+  "qualifier_argv": [
+    "lean",
+    "-DwarningAsError=true",
+    "-DmaxHeartbeats=200000",
+    "--run",
+    "QualifyControls.lean",
+    "defined.so",
+    "natural-alias.so"
+  ],
+  "qualifier_exit": 0,
+  "fixtures": [
+    {
+      "fixture": "defined.so",
+      "source_sha256": "3e9f0494700d424b739b07d3920686c145c6b9df54a10894c07f0b15743c15ad",
+      "output_sha256": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b",
+      "request": [
+        "--set-rpath",
+        "/new",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "source_qualifier": "namesAway=true, qualified=true, reads=true, packet=true, selection=true, certified=true, oldBytes=65, definitions=2",
+      "source_unchanged": true,
+      "version": "LIBEXAMPLE_1.0",
+      "dlvsym_example": 42,
+      "retained_store_literals": []
+    },
+    {
+      "fixture": "natural-alias.so",
+      "source_sha256": "123a01d85ee6348d23e69a6fda4a21f4b8e05afb48b93f8a4e1a8a47a832a63c",
+      "output_sha256": "21f7f5dd9d27eb62198bacec7291f115ff03c50d01eaec8db5e9991c8ca541ee",
+      "request": [
+        "--set-rpath",
+        "/new",
+        "--output",
+        "DEST",
+        "SOURCE"
+      ],
+      "source_qualifier": "namesAway=false, qualified=false, reads=false, packet=false, selection=true, certified=false, oldBytes=65, definitions=2",
+      "source_unchanged": true,
+      "version": "lib",
+      "dlvsym_example": 42,
+      "retained_store_literals": [
+        "/nix/store/00000000000000000000000000000000-versioned-runpath"
+      ]
+    }
+  ],
+  "owner_qualifier_receipt_sha256": "46f5de29d4b2865325f5d46ca4a236058ec45f1367305e233d550bc0f449830d",
+  "owner_native_receipt_sha256": "cc415025e00f83d4372bc35c00264ec8dcf1662bb465db132896940ba6298326"
+}
