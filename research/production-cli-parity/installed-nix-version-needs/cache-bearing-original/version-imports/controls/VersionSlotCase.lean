@@ -10,7 +10,8 @@ def main (args : List String) : IO Unit := do
   unless (span.bytes src).data == #[2,0] do throw (IO.userError "unexpected original halfword")
   for n in [2,3] do
     let ws : Words := [(⟨span.pos,1⟩,⟨#[n]⟩)]
-    let result := CacheVersions.enrollRole src ws s s r r
+    let cell ← IO.ofExcept (VersionSupport.licensedCell src ws)
+    let result := CacheVersions.enrollRole src ws s s cell r r
     match result with
     | .error msg => IO.println s!"first-import-version-low={n} refused={msg}"
     | .ok p => IO.println s!"first-import-version-low={n} admitted={p.bindings.size}"

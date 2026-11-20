@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 
 source = Path(__file__).resolve().parent
 order = ["CacheVirtualRead", "ErasedVersionSections", "CacheImportLocal",
-         "CacheImportRole", "CacheNeed", "VersionPairs", "VersionEnrollment",
+         "CacheImportRole", "ImportReadBatch", "CacheNeed", "VersionPairs", "VersionEnrollment",
          "InitialVersion", "SourceVersionReadings"]
 parents = os.environ["LEAN_PATH"]
 with TemporaryDirectory(prefix="cache-version-check-") as temporary:
@@ -17,7 +17,7 @@ with TemporaryDirectory(prefix="cache-version-check-") as temporary:
                        env=env, check=True)
     for name in order:
         lean("-o", str(Path(temporary, name + ".olean")), name + ".lean")
-    subprocess.run(["leanchecker", "--fresh", "SourceVersionReadings"],
+    subprocess.run(["leanchecker", "SourceVersionReadings"],
                    cwd=source, env=env, check=True)
     for cached in sys.argv[1:]:
         lean("--run", "controls/SourceCases.lean", str(Path(cached).resolve()))

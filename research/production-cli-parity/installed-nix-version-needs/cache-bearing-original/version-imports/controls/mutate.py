@@ -1,17 +1,38 @@
-import struct,sys,hashlib,json
+"""Change only VERSYM[1] on the recorded ELF64 little-endian cache-free CLI."""
+import argparse
+import hashlib
+import json
 from pathlib import Path
-f,o=map(Path,sys.argv[1:3]);b=bytearray(f.read_bytes())
-pht=struct.unpack_from('<Q',b,32)[0]; step,num=struct.unpack_from('<HH',b,54);progs=[struct.unpack_from('<II6Q',b,pht+i*step) for i in range(num)]
-dyn,=[x for x in progs if x[0]==2]
-rows=[]
-for pos in range(dyn[2],dyn[2]+dyn[5],16):
- k,v=struct.unpack_from('<QQ',b,pos)
- if not k:break
- rows.append((k,v))
-root,=[v for k,v in rows if k==0x6ffffff0];addr=root+2
-off,=[addr-p[3]+p[2] for p in progs if p[0]==1 and p[3]<=addr and addr+2<=p[3]+p[5]]
-assert struct.unpack_from('<H',b,off)[0]==2
-new = {"ordinal": 3, "hidden": 0x8002}[sys.argv[3] if len(sys.argv) == 4 else "ordinal"]
-struct.pack_into("<H", b, off, new)
-o.write_bytes(b)
-print(json.dumps({'input':hashlib.sha256(f.read_bytes()).hexdigest(),'result':hashlib.sha256(b).hexdigest(),'symbol':1,'root':root,'fileOffset':off,'prior':2,'new':new},indent=2))
+import struct
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("source", type=Path)
+parser.add_argument("output", type=Path)
+parser.add_argument("field", choices=("ordinal", "hidden"), default="ordinal", nargs="?")
+args = parser.parse_args()
+source, output = args.source, args.output
+original = source.read_bytes()
+data = bytearray(original)
+assert original[:6] == b"\x7fELF\x02\x01"
+phoff, = struct.unpack_from("<Q", data, 32)
+stride, count = struct.unpack_from("<HH", data, 54)
+programs = [struct.unpack_from("<II6Q", data, phoff + i * stride) for i in range(count)]
+dynamic, = [p for p in programs if p[0] == 2]
+entries = []
+for position in range(dynamic[2], dynamic[2] + dynamic[5], 16):
+    tag, value = struct.unpack_from("<QQ", data, position)
+    if tag == 0:
+        break
+    entries.append((tag, value))
+base, = [v for tag, v in entries if tag == 0x6ffffff0]
+address = base + 2
+offset, = [p[2] + address - p[3] for p in programs
+           if p[0] == 1 and p[3] <= address and address + 2 <= p[3] + p[5]]
+assert struct.unpack_from("<H", data, offset)[0] == 2
+value = 3 if args.field == "ordinal" else 0x8002
+struct.pack_into("<H", data, offset, value)
+output.write_bytes(data)
+print(json.dumps({"input": hashlib.sha256(original).hexdigest(),
+                  "result": hashlib.sha256(data).hexdigest(),
+                  "symbol": 1, "root": base, "fileOffset": offset,
+                  "prior": 2, "new": value}, indent=2))

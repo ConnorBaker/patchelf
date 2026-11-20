@@ -39,5 +39,36 @@
         "page=65536 ordinal=1,1 name=(some abort) info=18,18 hidden=false,true binding=(some libc.so.6):(some GLIBC_2.17),(some libc.so.6):(some GLIBC_2.17)"
       ]
     }
+  },
+  "batch": {
+    "producer": "352e3aca",
+    "fresh": 10,
+    "kernel": "SourceVersionReadings",
+    "allCompiledModuleHashes": 126,
+    "replays": {
+      "cli": {
+        "readings": [
+          "sections=43->42 linkedGroups=1",
+          "page=65536 parentCounts=[4, 4] importCounts=[12007, 12007]",
+          "page=32768 parentCounts=[4, 4] importCounts=[12007, 12007]",
+          "page=16384 parentCounts=[4, 4] importCounts=[12007, 12007]",
+          "page=8192 parentCounts=[4, 4] importCounts=[12007, 12007]",
+          "page=4096 parentCounts=[4, 4] importCounts=[12007, 12007]"
+        ],
+        "resourceUse": "110.97 seconds, 1187196 KiB"
+      },
+      "lib": {
+        "readings": [
+          "sections=41->40 linkedGroups=1",
+          "page=65536 parentCounts=[5, 5] importCounts=[4957, 4957]",
+          "page=32768 parentCounts=[5, 5] importCounts=[4957, 4957]",
+          "page=16384 parentCounts=[5, 5] importCounts=[4957, 4957]",
+          "page=8192 parentCounts=[5, 5] importCounts=[4957, 4957]",
+          "page=4096 parentCounts=[5, 5] importCounts=[4957, 4957]"
+        ],
+        "resourceUse": "135.41 seconds, 1200208 KiB"
+      }
+    },
+    "splitPool": "single changed byte at 8388776, section2.sh_link 4 -> 37"
   }
 }

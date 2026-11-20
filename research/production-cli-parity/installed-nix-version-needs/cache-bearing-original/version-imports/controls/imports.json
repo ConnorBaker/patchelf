@@ -49,8 +49,49 @@
     }
   ],
   "outputs": {
-    "cli": [],
-    "lib": []
+    "cli-batch": [
+      "world=65536 role=0 uses=12007 versionDefinitionRoots=0 certified",
+      "world=65536 role=1 uses=12007 versionDefinitionRoots=0 certified",
+      "world=32768 role=0 uses=12007 versionDefinitionRoots=0 certified",
+      "world=32768 role=1 uses=12007 versionDefinitionRoots=0 certified",
+      "world=16384 role=0 uses=12007 versionDefinitionRoots=0 certified",
+      "world=16384 role=1 uses=12007 versionDefinitionRoots=0 certified",
+      "world=8192 role=0 uses=12007 versionDefinitionRoots=0 certified",
+      "world=8192 role=1 uses=12007 versionDefinitionRoots=0 certified",
+      "world=4096 role=0 uses=12007 versionDefinitionRoots=0 certified",
+      "world=4096 role=1 uses=12007 versionDefinitionRoots=0 certified"
+    ],
+    "lib-batch": [
+      "world=65536 role=0 uses=4957 versionDefinitionRoots=0 certified",
+      "world=65536 role=1 uses=4957 versionDefinitionRoots=0 certified",
+      "world=32768 role=0 uses=4957 versionDefinitionRoots=0 certified",
+      "world=32768 role=1 uses=4957 versionDefinitionRoots=0 certified",
+      "world=16384 role=0 uses=4957 versionDefinitionRoots=0 certified",
+      "world=16384 role=1 uses=4957 versionDefinitionRoots=0 certified",
+      "world=8192 role=0 uses=4957 versionDefinitionRoots=0 certified",
+      "world=8192 role=1 uses=4957 versionDefinitionRoots=0 certified",
+      "world=4096 role=0 uses=4957 versionDefinitionRoots=0 certified",
+      "world=4096 role=1 uses=4957 versionDefinitionRoots=0 certified"
+    ],
+    "mixed": [
+      "baseline: roots=1, uses=24, rootVA=6240, physical=6240, certified=true",
+      "same: roots=1, uses=24, rootVA=6240, physical=6240, certified=true",
+      "different: roots=1, uses=24, rootVA=6240, physical=6240, certified=false"
+    ],
+    "unbatched-elapsed": [
+      "    PID     ELAPSED     TIME %CPU   RSS COMMAND",
+      "1756718       06:24 00:03:35 55.9 1023356 /home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean --run CacheImportCase.lean /tmp/patchelf-root-joint-cache-mode-REnGntUm/cached/cli-cached",
+      "1756719       06:24 00:03:33 55.4 1017832 /home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean --run CacheImportCase.lean /tmp/patchelf-root-joint-cache-mode-REnGntUm/cached/lib-cached"
+    ]
   },
-  "scope": "Proof compares actual ordered roleImports at all shared requirement lists via original symbol cells, version halfwords and locally reached definition headers, assuming separately acquired equal role roots/format/names/uses. Tests construct target roles on source bytes+planned writes."
+  "scope": "Proof compares actual ordered roleImports at all shared requirement lists via original symbol cells, version halfwords and locally reached definition headers, assuming separately acquired equal role roots/format/names/uses. Tests construct target roles on source bytes+planned writes.",
+  "kernel": "leanchecker --fresh CacheImportRole exit 0, pinned Lean 4.29.1",
+  "batch_and_control": {
+    "ImportReadBatch.lean": "8851f06c0b65a78efe3a7fea972afd1c5299f5d1bf224b692191584680b37889",
+    "ImportReadBatch.olean": "b4cdad45fe59d889a863c9eda1b48ff6f4f008f43dc23700732ee8d288dfce9e",
+    "BatchCase.lean": "6374bef22595d6663e82ac9a39af6f7e1d228c1b732c353a40b4502ecd09e4d0",
+    "MixedControl.lean": "12eb0bbddcf52352fdbf62fc2566778d134f71db8c054e4332013de59e3c0d8b",
+    "/lib/aarch64-linux-gnu/libz.so.1.3": "52a1d5c0cbffb3596c7f0636cb1af8e131e00eb77ff92d1353057d5161d420d3"
+  },
+  "timing_scope": "Unbatched pair stopped after 6m24 under concurrent load without a completed run. Batched pair both finished within 80s. Timing is not a standalone benchmark."
 }
