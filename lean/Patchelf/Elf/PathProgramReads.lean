@@ -15,16 +15,42 @@ structure PathProgramRead where
   mapping : Thunk PayloadMapping
   role : ProgramReadRole
 
-def pathProgramReads (input : ByteArray) (e : ElfFile) : Array PathProgramRead := Id.run do
-  let some pool := e.dynstrIdx.bind (e.sections[·]?) | return #[]
+def programReadsIn (input : ByteArray) (e : ElfFile) (sectionIndex : Option Nat) :
+    Array PathProgramRead := Id.run do
+  let some owner := sectionIndex.bind (e.sections[·]?) | return #[]
   let mut reads := #[]
   for h : i in [:e.phdrs.size] do
     let p := e.phdrs[i]
     let lo := p.offset.val
     let hi := lo + p.filesz.val
-    if hasProgramPayload p && lo < pool.offset.val + pool.encodedSize && pool.offset.val < hi then
+    if hasProgramPayload p && lo < owner.offset.val + owner.encodedSize && owner.offset.val < hi then
       reads := reads.push ⟨i, p, input.toByteSlice lo hi, Thunk.mk fun _ => payloadMapping e p, programReadRole input e p⟩
   return reads
+
+def pathProgramReads (input : ByteArray) (e : ElfFile) : Array PathProgramRead :=
+  programReadsIn input e e.dynstrIdx
+
+/-- Ancillary program clients of the original interpreter storage. The set
+    request deliberately changes PT_INTERP itself. -/
+def interpreterProgramReads (input : ByteArray) (e : ElfFile) : Array PathProgramRead :=
+  (programReadsIn input e e.interpIdx).filter
+    (fun read => read.header.type != Layout.PhType.PT_INTERP)
+
+/-- A proposed fitting assignment and an elected opaque extent can share
+    bytes exactly when their assignments agree throughout the intersection. -/
+def PathProgramRead.conflicts (read : PathProgramRead) (at_ : Nat) (bytes : ByteArray) : Bool :=
+  let lo := max at_ read.header.offset.val
+  let hi := min (at_ + bytes.size) (read.header.offset.val + read.header.filesz.val)
+  read.role == .opaque && lo < hi &&
+    bytes.toByteSlice (lo-at_) (hi-at_) != read.bytes.slice (lo-read.header.offset.val) (hi-read.header.offset.val)
+
+/-- Prefer a fitting placement unless its byte assignments disagree with a
+    selected source client. The optional mask requests the existing ELF mover. -/
+def interpreterMove (input : ByteArray) (e : ElfFile) (path : ByteArray) : Option (Array Bool) :=
+  e.interpIdx.bind fun i => do
+    let s ← e.sections[i]?
+    if (interpreterProgramReads input e).any (·.conflicts s.offset.val (path.push 0))
+    then some (Array.ofFn (n := e.sections.size) (fun j => j.val == i)) else none
 
 /-- Reuse the original program bytes where a moved pool left them without a
     section. A current owner of the same byte must request the same value. -/

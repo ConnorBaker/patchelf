@@ -294,6 +294,8 @@ def View.setInterpreter (v : View) (bs : ByteArray) (path : ByteArray) : Except 
       v.exclusive s.file (some s) (some p) do throw "interpreter overlaps another ELF record"
   let text := path ++ ByteArray.mk (Array.replicate (s.file.len - path.size) 0)
   let out := text.copySlice 0 bs s.file.pos text.size
+  unless v.segments.all (fun q => q.kind != 6 || q.file == v.pht ||
+      q.file.bytes bs == q.file.bytes out) do throw "interpreter edit changes another program payload"
   let target ← view out
   unless (← target.interpreter out) == wanted && (← target.kernelInterpreter out) == wanted do
     throw "interpreter readback failed"

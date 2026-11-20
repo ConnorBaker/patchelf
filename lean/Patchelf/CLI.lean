@@ -436,7 +436,9 @@ def ProgramEditSource.step (src : ProgramEditSource) (out : ByteArray) (pathEdit
     Except CliError ProgramEditSource := do
   if out == src.bytes && setInterp.isNone then return src
   let sourceReads := if setInterp.isSome then
-    src.poolReads.filter (fun read => match read.role with | .interpreter _ => false | _ => true)
+    (src.poolReads.filter (fun read => match read.role with | .interpreter _ => false | _ => true)) ++
+      (Patchelf.Elf.interpreterProgramReads src.bytes src.parsed.elf).filter
+        (fun r => !src.poolReads.any (·.index == r.index))
     else src.poolReads
   let reads ← match nextIndex with
     | none => pure sourceReads
@@ -732,16 +734,16 @@ def runRemoveSoname : Parsed → IO UInt32 :=
 
 /-- Bind every PT_INTERP selected by the typed operation to the actual .interp
     section. This also handles a source segment extending past that section. -/
-def interpreterBytes (opts : Options) (e : ElfFile) (path : ByteArray) : Except CliError ByteArray := do
+def interpreterBytes (opts : Options) (input : ByteArray) (e : ElfFile) (path : ByteArray) : Except CliError ByteArray := do
   let tv ← (Patchelf.Elf.Adapter.ofElfFile e).mapError fun err => Run.badPrecondition "setInterpreter" (reprStr err)
   let target := Patchelf.Elf.Adapter.applyInterp e (Patchelf.Elf.setInterpreterBytes tv path).interp
   let phdrs := Patchelf.Elf.updatePhdrsAfterMove target.phdrs none 0 0 target.interpIdx none target.sections
-  return Patchelf.Elf.encodeWith opts.pageSize {target with phdrs}
+  return Patchelf.Elf.encodeWith opts.pageSize {target with phdrs} (Patchelf.Elf.interpreterMove input e path)
 
 def runSetInterpreter (p : Parsed) : IO UInt32 :=
   runWithBytes p fun opts input pe => pure do
     let path := p.positionalArg! "path" |>.as! String
-    let out ← interpreterBytes opts pe.elf path.toUTF8
+    let out ← interpreterBytes opts input pe.elf path.toUTF8
     return .bytes (← (ProgramEditSource.ofInput input pe).step out (setInterp := some path.toUTF8)).bytes
 
 def runAddDebugTag : Parsed → IO UInt32 :=

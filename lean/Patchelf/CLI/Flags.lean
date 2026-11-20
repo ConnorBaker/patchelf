@@ -136,7 +136,7 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
         Patchelf.Elf.programInterpreterDesignates current.bytes ph (Patchelf.Elf.InterpSection.visible path)
     if !path.isEmpty && !already then
       if e.interp.isNone then throw <| IO.userError "cannot find section '.interp'"
-      flagStep (RunResult.bytes <$> interpreterBytes opts (← get).parsed.elf path) (setInterp := some path)
+      flagStep (RunResult.bytes <$> interpreterBytes opts current.bytes current.parsed.elf path) (setInterp := some path)
   let current := (← get).parsed.elf
   -- objcopy --only-keep-debug keeps the name and replaces the section's type
   -- with SHT_NOBITS. Upstream returns before printing even an empty line.
