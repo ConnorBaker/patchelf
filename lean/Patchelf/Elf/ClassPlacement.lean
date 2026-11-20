@@ -60,10 +60,29 @@ structure RelocationTable where
   records : ByteArray
   deriving BEq
 
+/-- PT_DYNAMIC bounds the scan. Only complete records through the first
+DT_NULL are interpreted; trailing partial records and padding have no role. -/
+def View.activeRuntimeRows (v : View) (bs : ByteArray) (addr length : Nat) :
+    Except String (Array (Nat × Nat)) := do
+  let f := v.format
+  let stride := f.dynamic.size
+  let count := length / stride
+  -- The usual single mapping permits the existing dense record interpreter.
+  if let .ok area := v.backing bs addr (count*stride) then return ← f.rows bs area
+  let mut rows := #[]
+  for i in [:count] do
+    let cell ← v.backing bs (addr+i*stride) stride
+    let row := f.field bs f.dynamic cell.pos
+    let tag := row .tag
+    if tag == 0 then return rows
+    rows := rows.push (tag,row .value)
+  throw "unterminated runtime DYNAMIC"
+
 /-- Elect DYNAMIC through the program's virtual mapping. Its file-offset
 column or an SHT name can designate different bytes. Addresses are resources
 for reading the records, independent of their observable contents. -/
-def runtimeRelocations (bs : ByteArray) : Except String (Format × Array RelocationTable) := do
+def observeRuntimeRelocations (bs : ByteArray) (observe : Format → Nat → RelocationTable → α) :
+    Except String (Format × Array α) := do
   let v ← view bs
   let f := v.format
   let mut result := #[]
@@ -71,7 +90,7 @@ def runtimeRelocations (bs : ByteArray) : Except String (Format × Array Relocat
     if seg.kind != 2 || seg.file.len == 0 then continue
     need (v.segments.countP (·.kind == 2) == 1) "ambiguous runtime DYNAMIC"
     let p := f.field bs f.program (v.phBase i)
-    let rows ← f.rows bs (← v.backing bs (p .address) seg.file.len)
+    let rows ← v.activeRuntimeRows bs (p .address) seg.file.len
     let field := fun tag => do
       match rows.filter (·.1 == tag) with
       | #[] => pure none
@@ -96,12 +115,20 @@ def runtimeRelocations (bs : ByteArray) : Except String (Format × Array Relocat
       if kind == 36 then
         need (entry == some f.word && (size == 0 || f.read records 0 f.word % 2 == 0))
           "RELR needs a native word entry size and an initial address"
-      result := result.push ⟨tag, kind, entry, count, records⟩
+      result := result.push (observe f addr ⟨tag, kind, entry, count, records⟩)
   return (f,result)
+
+def runtimeRelocations (bs : ByteArray) : Except String (Format × Array RelocationTable) :=
+  observeRuntimeRelocations bs (fun _ _ t => t)
 
 def retainRuntimeRelocations (src dst : ByteArray) : Except String Unit := do
   if src == dst then return
-  need ((← runtimeRelocations src) == (← runtimeRelocations dst)) "path edit changes runtime relocations"
+  let sample := fun bs => observeRuntimeRelocations bs fun f addr table =>
+    (table, table.records.isEmpty || addr % f.word == 0)
+  let (sf,old) ← sample src
+  let (tf,new) ← sample dst
+  need (sf == tf && old.map Prod.fst == new.map Prod.fst) "path edit changes runtime relocations"
+  need ((old.zip new).all (fun (s,t) => !s.2 || t.2)) "path edit misaligns a runtime relocation table"
 
 /-- A pointer-sized loader write needs one complete writable memory owner;
     its destination may be zero-fill storage. -/

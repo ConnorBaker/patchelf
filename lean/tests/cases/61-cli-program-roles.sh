@@ -102,6 +102,21 @@ with tempfile.TemporaryDirectory() as tmp:
     def live(file):
         return json.loads(subprocess.check_output([sys.executable,'-c',probe,file]))
     assert live(src)==[47,[[29,'/old']]]
+    # Only complete PT_DYNAMIC records through DT_NULL are active. Excess
+    # partial records do not change glibc's path; a truncated stop is refused.
+    dynph=e.which(2); dynpos=e.ph[dynph][2]
+    stop=next(i+16 for i in range(0,dy[5],16) if struct.unpack_from('<Q',b,dynpos+i)[0]==0)
+    for tail in (-1,0,1,15,16):
+        changed=bytearray(b)
+        struct.pack_into('<QQ',changed,e.po+56*dynph+32,stop+tail,stop+tail)
+        src.write_bytes(changed); out.write_bytes(b'sentinel')
+        result=subprocess.run([tool,'--set-rpath','/x','--output',out,src],capture_output=True)
+        if tail<0:
+            assert result.returncode!=0 and b'unterminated' in result.stderr and out.read_bytes()==b'sentinel'
+        else:
+            assert result.returncode==0 and live(out)==[47,[[29,'/x']]]
+        assert src.read_bytes()==changed
+    src.write_bytes(b)
     for args,expected in [
         (['--add-needed',name],[[1,name.decode()],[29,'/old']]),
         (['add-needed',name],[[29,'/old'],[1,name.decode()]]),
