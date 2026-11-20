@@ -28,17 +28,23 @@ def run():
         observations=[]
         for branch,text in [('stored','libc.so.6'),('fresh','$ORIGIN/lib')]:
             admitted=branch=='stored' or kind in ('apt','disjoint')
-            ready=call('ready',branch,f.name,text)
+            elected=branch
+            if kind=='split' and branch=='stored':
+                rejected=call('ready','stored',f.name,text)
+                assert rejected.returncode!=0 and 'inconsistent simultaneous section role bindings' in rejected.stderr
+                elected='fresh'
+                observations.append(['requested stored branch','GNU clearance succeeds, original section-role preflight refuses'])
+            ready=call('ready',elected,f.name,text)
             out=work/(kind+' '+branch+' result')
             out.write_bytes(b'destination sentinel')
             result=call('set',f.name,out.name,text)
             assert digest(f)==at
             if admitted:
                 assert (ready.returncode,ready.stdout.strip())==(0,'source Ready'),(ready.stderr,ready.stdout)
-                assert result.returncode==0 and result.stdout.strip().endswith('.'+branch),(result.stderr,result.stdout)
+                assert result.returncode==0 and result.stdout.strip().endswith('.'+elected),(result.stderr,result.stdout)
                 c=call('compare',f.name,out.name)
                 assert (c.returncode,c.stdout.strip())==(0,'true'),(c.stderr,c.stdout)
-                observations.append([branch,'source Ready',digest(out),'all observed GNU version meanings equal'])
+                observations.append([text,elected,'source Ready',digest(out),'all observed GNU version meanings equal'])
             else:
                 assert ready.returncode!=0 and 'fresh observer' in ready.stderr,(ready.stderr,ready.stdout)
                 assert result.returncode!=0 and 'fresh RUNPATH violates elected observation profile' in result.stderr,(result.stderr,result.stdout)
