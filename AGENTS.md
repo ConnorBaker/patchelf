@@ -4,11 +4,13 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 02:34 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 02:37 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
 
 Selected production `c8a2014` has the exact `f639798` Lean tree. Section-read and DYNAMIC-map proof sharing preserve public types, runtime definitions and linked command bytes, with source-rebuilt public/GNU consumers. [Independent review](research/production-cli-parity/grow-section-retention/independent/README.md). The matched source reduction is 753 physical lines against146ba2d; no whole-port concision or expanded source family follows.
 
 One active action composes actual useful insertion and standalone removal under the same byte-rooted ABI-value and GNU-version observations. Original-source rehome now derives freshly reopened removal qualification, and stored/fresh GNU version retention is source-useful. Keep their supported profiles, finite loader/provider controls and original-only cache applicability distinct. The [architecture procedure](research/denotational-design-review.md) explains the required consumer equations and countercontrols. The research recommendation is complete; broader implementation, production/loader refinement and parity remain open.
+
+For a RUNPATH-only change, vary the runtime-selected PLT table independently of the section named .rela.plt. Holding the same library fixed, edf21a1 silently changed the called function. Changing just the section name suppressed the bug, and restoring the original DT_JMPREL value repaired both lazy and eager execution. Require a source-to-target argument for each relocated consumer. [Causal control and source](research/production-cli-parity/relocation-source-authority/README.md).
 
 When replacing a custom proof or executable search, compile the same public caller and charge the full imports. The [finite range iterator](research/lean-api-audits/needed-range-iterator/README.md) preserves the first common dependency-name index in two independently selected pools. The [GNU traversal](research/lean-api-audits/gnu-chain-induction/README.md) uses functional induction to follow relative offsets from preceding rows. Track research comparisons separately from the selected source.
 
