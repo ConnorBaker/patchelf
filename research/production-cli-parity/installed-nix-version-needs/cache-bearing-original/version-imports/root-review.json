@@ -70,5 +70,16 @@
       }
     },
     "splitPool": "single changed byte at 8388776, section2.sh_link 4 -> 37"
+  },
+  "initialFullRuns": {
+    "inputs": [
+      "lib-cached",
+      "cli-cached"
+    ],
+    "elapsedAtTerminationSeconds": [
+      676,
+      676
+    ],
+    "reason": "Root stopped its earlier unbatched comparison after the batched proof and original input replays succeeded. No completed initial runtime measurement."
   }
 }
