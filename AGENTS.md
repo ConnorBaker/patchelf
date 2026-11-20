@@ -18,6 +18,8 @@ A report-only change can use the existing checkout or a temporary Git index. Use
 
 ## Current execution
 
+Test retained string meanings with two offsets for the same spelling, then change one selected byte. Require raw offset preservation only where the actual consumer reads the number itself. A physical write license can prove a particular construction works. The production version reader accepts the duplicate provider offset across all elected roles. [Duplicate-provider replay](research/production-cli-parity/installed-nix-version-needs/cache-bearing-original/original-command/read-sharing/two-modes/original-imports/indexed-projections/ordered-note/duplicate-provider/README.md)
+
 The [actual cache-and-fit caller](research/production-cli-parity/installed-nix-version-needs/cache-bearing-original/original-command/read-sharing/two-modes/original-imports/indexed-projections/ordered-note/full-fitting/FullFittingSections.lean) derives ordered successful reads given the original combined record and name licenses. Follow the protected VERNEED section extent in the fitting planner and its separately elected strings before proposing an additional source restriction. Keep a conditional planner result separate from a proof that the original file and request produce one.
 
 When reporting a stalled run, compare the goal tracker’s timestamp with the last task-completion event and current build. The November 20 20:10 UTC HTTP 503 interrupted the turn without an assistant message. Subsequent kernel checks succeeded while the tracker still displayed blocked. Use the source-specific proof and plan to report actual technical progress.
