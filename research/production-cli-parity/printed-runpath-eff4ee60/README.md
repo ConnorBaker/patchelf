@@ -1,0 +1,5 @@
+# Identity and rename caller suite replay
+
+On frozen `eff4ee601cc6a07895a93efd795f04cc97bc2799`, the complete AArch64 host suite passed 65 upstream scripts and skipped nine. The property generator passed 25 cases and skipped six of 31 attempted. Locally, 79 of 80 cases passed. The new case 66 resolves and calls an exported function sharing the path spelling. The linker-dependent version-definition test skipped because the target section stayed in place. Every preexisting per-case status matches d025618e. [Individual statuses, binary and input bindings](receipt.json.gz) · [Predecessor](../printed-runpath-d025618e/README.md)
+
+The recorded statuses, diagnostics, emitted digests and values from the 13-by-four command composition comparison, the six foreign raw-path checks, native provider run and six string-table boundary fixtures agreed across the two native executables. The suite ran SHA-256 `4aba87918fbc513290c770e002554b29add793afbdf7d903ec0274d2ed4c3957`. The supplemental MIPS script runs recorded on an earlier executable remain specific to that earlier source. [Foreign script record](../mips-skipped-a2ff2ebd/README.md)
