@@ -14,6 +14,7 @@ public import Patchelf.Elf.NeededSpelling
 public import Patchelf.Elf.ClassSoname
 public import Patchelf.Elf.ClassNeeded
 public import Patchelf.Elf.StoredRunpathStop
+public import Patchelf.Elf.RuntimePathStop
 
 @[expose] public section
 
@@ -173,9 +174,12 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
       flagReplacePathBytes opts path
   else if a.has "--remove-rpath" then
     flagDropResolutionCache
-    if oldPath.isSome then
-      let st ← get
-      flagStep (compactDynamicRows st.bytes st.parsed.elf (pure ·.isRpathish)) .path
+    let st ← get
+    match ClassView.removeRuntimePaths st.bytes with
+    | .ok out => flagStep (.ok (.bytes out)) .path
+    | .error _ =>
+      if oldPath.isSome then
+        flagStep (compactDynamicRows st.bytes st.parsed.elf (pure ·.isRpathish)) .path
   else if let some arg := (a.pathValue "--set-rpath").orElse fun _ => a.pathValue "--add-rpath" then
     let path := if (a.pathValue "--add-rpath").isSome then appendPathComponent (oldPath.getD {}) arg else arg
     let convert := if opts.forceRpath then runpath.isSome else rpath.isSome && runpath.isNone
@@ -460,13 +464,14 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
   -- Numeric AArch64 roots remain usable when the linked string table is
   -- renamed. Keep normal parsing, final validation, cache and relocation gates.
   if a.has "--remove-rpath" && a.replacements.isEmpty && a.renames.isEmpty &&
-      a.flags.all (fun k => ["--remove-rpath","--debug","--no-sort","--no-clobber-old-sections"].contains k) &&
+      a.flags.all (fun k => ["--remove-rpath","--print-rpath","--debug","--no-sort","--no-clobber-old-sections"].contains k) &&
       a.values.all (fun (k,_) => k == "--output") then
     if let .ok out := ClassView.StoredRunpath.removePreferred input then
       let ordinary := (parse input).toOption.any fun parsed =>
         (ResolutionCache.cacheOwner input parsed.elf).toOption == some none && (validateBytes out).isOk
       if ordinary || (storedPathNative input && storedPathNative out &&
           ((StoredNeeded.noRuntimeCache input.size).run input).isOk) then
+        if a.has "--print-rpath" then printPathBytes input
         return ← publishPathOrNeeded a opts path input out
   if foreign && (a.bytesValue "--set-soname").isSome && a.renames.isEmpty &&
       a.flags.all (fun key => ["--debug","--no-sort","--no-clobber-old-sections",
