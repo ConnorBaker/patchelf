@@ -48,4 +48,10 @@ def check (src : ByteArray) (s : PathNameSource) (out : ByteArray) (target : Pat
     Except String Unit := do
   if out == src then return
   need ((← atSource src s) == (← atSource out target)) "retained version requirements changed"
+theorem check_identity (src : ByteArray) (s target : PathNameSource) :
+    check src s src target = .ok () := by
+  have same : (src == src) = true := by
+    change (src.data == src.data) = true
+    exact beq_self_eq_true _
+  simp only [check,same,if_true]; rfl
 end Patchelf.Elf.ClassView.PathVersionNeeds

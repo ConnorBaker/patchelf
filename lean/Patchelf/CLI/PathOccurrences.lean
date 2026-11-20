@@ -104,7 +104,7 @@ def check (src : ByteArray) (s : PathNameSource) (raw : ByteArray) (force : Bool
     need (MappedPathSet.normalize target.meaning == (← goal src s raw force)) "published search-path occurrences differ"
     need (MappedPathSet.policies target == MappedPathSet.policies s) "retained dynamic policy changed"
     MappedPathSet.retainChanged src out
-  PathVersionNeeds.check src s out target
+    PathVersionNeeds.check src s out target
   return out
 
 def choose (src : ByteArray) (source : Option PathNameSource) (raw : ByteArray) (force : Bool)

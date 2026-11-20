@@ -5,6 +5,7 @@ public import Patchelf.Elf.ClassDynamicRows
 public import Patchelf.Elf.PathDynamicAdvance
 public import Patchelf.Elf.SectionDisplacement
 public import Patchelf.Elf.ClassObjects
+public import Patchelf.Elf.PathVersionNeeds
 @[expose] public section
 namespace Patchelf.Elf.ClassView.MappedPathSet
 open StoredNeeded
@@ -228,6 +229,7 @@ def checkElected (src : ByteArray) (source target : PathNameSource) (text : Byte
     "requested path or retained symbol/string meaning changed"
   need (policies target == policies source) "retained dynamic policy changed"
   retainChanged src out
+  PathVersionNeeds.check src source out target
   return out
 
 def check (src : ByteArray) (source : PathNameSource) (text : ByteArray) (force : Bool)

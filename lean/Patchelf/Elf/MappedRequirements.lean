@@ -22,7 +22,7 @@ def readChain (v : View) (bs : ByteArray) (layers : List LoadPages)
   let mut va := start
   let mut pending := []
   for _ in [:bs.size/16+1] do
-    need (va % 4 == 0 && va+16 ≤ 2^32) "invalid mapped VERNEED address"
+    need (va % 4 == 0 && va+16 ≤ 256^v.format.word) "invalid mapped VERNEED address"
     let header ← v.runtimeOrigin (some layers) bs va 16
     let pos := header.pos
     let site : Site := ⟨true,⟨pos+4,4⟩,pool,pool⟩
