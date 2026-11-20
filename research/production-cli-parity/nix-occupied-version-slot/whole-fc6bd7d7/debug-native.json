@@ -1,0 +1,168 @@
+{
+  "source": "5090c36ffaaf71bff1f2b22689223d37f434b2d5e7042a96ff9693fe02daf6b8",
+  "sourceGuest": {
+    "rc": 0,
+    "stdout": "ok\n",
+    "stderr": ""
+  },
+  "sourcePath": {
+    "rc": 0,
+    "stdout": "\n",
+    "stderr": ""
+  },
+  "runs": {
+    "3b-ordinary": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "b069c2d04d7bdf401c15ccfc6057373b73867166ff5a9e82eb4f9b10cf507ab9",
+      "size": 70312,
+      "readback": {
+        "rc": 0,
+        "stdout": "/foo:/bar:/xxxxxxxxxxxxxxx\n",
+        "stderr": ""
+      },
+      "guest": {
+        "rc": 0,
+        "stdout": "ok\n",
+        "stderr": ""
+      }
+    },
+    "3b-debug": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "  -> processing /tmp/patchelf-debugsetfc6-suite-zHkCN4Pc/debug-native/native\n  -> using class-indexed DYNAMIC path realization\n",
+      "output": "9b6fec87314720865e35d01b45fa7fc2a4d3e8d18f4d1b3fcfd7d4cbc68468ff",
+      "size": 70312,
+      "readback": {
+        "rc": 0,
+        "stdout": "/foo:/bar:/xxxxxxxxxxxxxxx\n",
+        "stderr": ""
+      },
+      "guest": {
+        "rc": 0,
+        "stdout": "ok\n",
+        "stderr": ""
+      }
+    },
+    "3b-environment": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "  -> processing /tmp/patchelf-debugsetfc6-suite-zHkCN4Pc/debug-native/native\n",
+      "output": "b069c2d04d7bdf401c15ccfc6057373b73867166ff5a9e82eb4f9b10cf507ab9",
+      "size": 70312,
+      "readback": {
+        "rc": 0,
+        "stdout": "/foo:/bar:/xxxxxxxxxxxxxxx\n",
+        "stderr": ""
+      },
+      "guest": {
+        "rc": 0,
+        "stdout": "ok\n",
+        "stderr": ""
+      }
+    },
+    "fc6-ordinary": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "b069c2d04d7bdf401c15ccfc6057373b73867166ff5a9e82eb4f9b10cf507ab9",
+      "size": 70312,
+      "readback": {
+        "rc": 0,
+        "stdout": "/foo:/bar:/xxxxxxxxxxxxxxx\n",
+        "stderr": ""
+      },
+      "guest": {
+        "rc": 0,
+        "stdout": "ok\n",
+        "stderr": ""
+      }
+    },
+    "fc6-debug": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "  -> processing /tmp/patchelf-debugsetfc6-suite-zHkCN4Pc/debug-native/native\n",
+      "output": "b069c2d04d7bdf401c15ccfc6057373b73867166ff5a9e82eb4f9b10cf507ab9",
+      "size": 70312,
+      "readback": {
+        "rc": 0,
+        "stdout": "/foo:/bar:/xxxxxxxxxxxxxxx\n",
+        "stderr": ""
+      },
+      "guest": {
+        "rc": 0,
+        "stdout": "ok\n",
+        "stderr": ""
+      }
+    },
+    "fc6-environment": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "  -> processing /tmp/patchelf-debugsetfc6-suite-zHkCN4Pc/debug-native/native\n",
+      "output": "b069c2d04d7bdf401c15ccfc6057373b73867166ff5a9e82eb4f9b10cf507ab9",
+      "size": 70312,
+      "readback": {
+        "rc": 0,
+        "stdout": "/foo:/bar:/xxxxxxxxxxxxxxx\n",
+        "stderr": ""
+      },
+      "guest": {
+        "rc": 0,
+        "stdout": "ok\n",
+        "stderr": ""
+      }
+    },
+    "C++-ordinary": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "e36f588ac25dfe10bdef2112447e9164b82d49ff0eca33fcea8a0db9ce1e0201",
+      "size": 133929,
+      "readback": {
+        "rc": 0,
+        "stdout": "/foo:/bar:/xxxxxxxxxxxxxxx\n",
+        "stderr": ""
+      },
+      "guest": {
+        "rc": 0,
+        "stdout": "ok\n",
+        "stderr": ""
+      }
+    },
+    "C++-debug": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "patching ELF file '/tmp/patchelf-debugsetfc6-suite-zHkCN4Pc/debug-native/native'\nnew rpath is '/foo:/bar:/xxxxxxxxxxxxxxx'\nrpath is too long or shared, resizing...\nDT_NULL index is 26\nreplacing section '.dynamic' with size 512\nreplacing section '.dynstr' with size 173\nthis is a dynamic library\nlast page is 0x30000\nfirst page is 0x0\nneeded space is 2856\nallocating new PT_LOAD segment\nrewriting sht from offset 0x10ba8 to offset 0x20000 (size 1792)\nrewriting section '.interp' from offset 0x238 (size 27) to offset 0x20700 (size 27)\nrewriting section '.note.gnu.build-id' from offset 0x254 (size 36) to offset 0x20720 (size 36)\nrewriting section '.note.ABI-tag' from offset 0x278 (size 32) to offset 0x20748 (size 32)\nrewriting section '.gnu.hash' from offset 0x298 (size 28) to offset 0x20768 (size 28)\nrewriting section '.dynsym' from offset 0x2b8 (size 240) to offset 0x20788 (size 240)\nrewriting section '.dynstr' from offset 0x3a8 (size 146) to offset 0x20878 (size 173)\nrewriting section '.dynamic' from offset 0xfda0 (size 496) to offset 0x20928 (size 512)\nrewriting symbol table section 18\nrewriting symbol table section 25\nwriting /tmp/patchelf-debugsetfc6-suite-zHkCN4Pc/debug-native/C++-debug.elf\n",
+      "output": "e36f588ac25dfe10bdef2112447e9164b82d49ff0eca33fcea8a0db9ce1e0201",
+      "size": 133929,
+      "readback": {
+        "rc": 0,
+        "stdout": "/foo:/bar:/xxxxxxxxxxxxxxx\n",
+        "stderr": ""
+      },
+      "guest": {
+        "rc": 0,
+        "stdout": "ok\n",
+        "stderr": ""
+      }
+    },
+    "C++-environment": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "patching ELF file '/tmp/patchelf-debugsetfc6-suite-zHkCN4Pc/debug-native/native'\nnew rpath is '/foo:/bar:/xxxxxxxxxxxxxxx'\nrpath is too long or shared, resizing...\nDT_NULL index is 26\nreplacing section '.dynamic' with size 512\nreplacing section '.dynstr' with size 173\nthis is a dynamic library\nlast page is 0x30000\nfirst page is 0x0\nneeded space is 2856\nallocating new PT_LOAD segment\nrewriting sht from offset 0x10ba8 to offset 0x20000 (size 1792)\nrewriting section '.interp' from offset 0x238 (size 27) to offset 0x20700 (size 27)\nrewriting section '.note.gnu.build-id' from offset 0x254 (size 36) to offset 0x20720 (size 36)\nrewriting section '.note.ABI-tag' from offset 0x278 (size 32) to offset 0x20748 (size 32)\nrewriting section '.gnu.hash' from offset 0x298 (size 28) to offset 0x20768 (size 28)\nrewriting section '.dynsym' from offset 0x2b8 (size 240) to offset 0x20788 (size 240)\nrewriting section '.dynstr' from offset 0x3a8 (size 146) to offset 0x20878 (size 173)\nrewriting section '.dynamic' from offset 0xfda0 (size 496) to offset 0x20928 (size 512)\nrewriting symbol table section 18\nrewriting symbol table section 25\nwriting /tmp/patchelf-debugsetfc6-suite-zHkCN4Pc/debug-native/C++-environment.elf\n",
+      "output": "e36f588ac25dfe10bdef2112447e9164b82d49ff0eca33fcea8a0db9ce1e0201",
+      "size": 133929,
+      "readback": {
+        "rc": 0,
+        "stdout": "/foo:/bar:/xxxxxxxxxxxxxxx\n",
+        "stderr": ""
+      },
+      "guest": {
+        "rc": 0,
+        "stdout": "ok\n",
+        "stderr": ""
+      }
+    }
+  }
+}
