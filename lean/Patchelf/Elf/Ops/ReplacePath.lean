@@ -4,6 +4,7 @@ public import Patchelf.Elf.Ops.Rpath
 public import Patchelf.Elf.PathBytes
 public import Patchelf.Elf.ProgramReadRole
 public import Patchelf.Elf.VersionDefinitions
+public import Patchelf.Elf.MappedPathSet
 
 @[expose] public section
 namespace Patchelf.Elf
@@ -34,7 +35,7 @@ def knownPathConsumerFor (machine : Nat) (tag : DynTag) : Bool :=
     leaves the whole occurrence available to every string consumer. A newly eligible GNU
     definition table must be corroborated with its runtime owner. -/
 def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path : DynEntry)
-    (definitions : Option (ClassView.SourceDefinitions input) := none) :
+    (definitions : Option (ClassView.SourceDefinitions input) := none) (request : Option ByteArray := none) :
     Option (Nat × Nat) := do
   let pi ← e.dynstrIdx
   let di ← e.dynamicIdx
@@ -111,30 +112,34 @@ def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
         let vn ← v.verneed
         -- Bound the adapter's chain decoder to the canonical, fully consumed
         -- representation. A malformed next pointer can escape its source table.
-        guard (s.info.toNat == vn.entries.size)
-        let mut size := 0
-        for j in [:vn.entries.size] do
-          let n ← vn.entries[j]?
-          let count := n.aux.size
-          let length := 16 + count * 16
-          guard (n.vn_cnt.toNat == count && n.vn_aux.toNat == 16 &&
-            n.vn_next.toNat == (if j + 1 == vn.entries.size then 0 else length))
-          for k in [:count] do
-            let a ← n.aux[k]?
-            guard (a.vna_next.toNat == (if k + 1 == count then 0 else 16))
-          size := size + length
-        guard (size == s.encodedSize)
+        let canonical : Option Unit := do
+          guard (s.info.toNat == vn.entries.size)
+          let mut size := 0
+          for j in [:vn.entries.size] do
+            let n ← vn.entries[j]?
+            let count := n.aux.size
+            let length := 16 + count * 16
+            guard (n.vn_cnt.toNat == count && n.vn_aux.toNat == 16 &&
+              n.vn_next.toNat == (if j + 1 == vn.entries.size then 0 else length))
+            for k in [:count] do
+              let a ← n.aux[k]?
+              guard (a.vna_next.toNat == (if k + 1 == count then 0 else 16))
+            size := size + length
+          guard (size == s.encodedSize)
+        if canonical.isNone then
+          let requested ← request
+          (ClassView.MappedPathSet.versionSlot input ⟨pool.offset.val,pool.encodedSize⟩ start old requested).toOption
         guard (!vn.entries.any (fun n =>
           hits n.vn_file.toNat || n.aux.any (fun a => hits a.vna_name.toNat)))
       | _ => none
   return (start, endOff)
 
 /-- Select the single path for the typed subcommand operation. -/
-def exclusivePath? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (definitions : Option (ClassView.SourceDefinitions input) := none) :
+def exclusivePath? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (definitions : Option (ClassView.SourceDefinitions input) := none) (request : Option ByteArray := none) :
     Option (Nat × Nat) := do
   let rows ← e.dynamic
   let #[path] := rows.filter (·.isRpathish) | none
-  exclusivePathAt? input e v path definitions
+  exclusivePathAt? input e v path definitions request
 
 /-- Append an ELF string without imposing a text encoding on its bytes. -/
 def StringTable.appendPathBytes (pool : StringTable) (path : ByteArray) : StringSection :=
@@ -167,7 +172,7 @@ def replacePathBytes (input : ByteArray) (template : ElfFile) (e : ValidElfFile)
     match e.dynstr.findOffsetOf path with
     | some off => { e with dynamic := e.dynamic.map (fun d => d.setRpathTag forceRpath off) }
     | none => append e.dynstr (Nat.le_refl _)
-  let some (start, stop) := exclusivePath? input template e definitions | return fallback ()
+  let some (start, stop) := exclusivePath? input template e definitions (some path) | return fallback ()
   let bytes := rewritePathRange e.dynstr.bytes start stop path
   if wf : (⟨bytes⟩ : StringTable).WellFormed then
     let pool : StringSection := ⟨bytes, wf⟩

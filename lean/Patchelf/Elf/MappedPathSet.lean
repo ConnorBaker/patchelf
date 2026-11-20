@@ -291,16 +291,18 @@ def pools (src : ByteArray) (source : PathNameSource) : Except String (List (Pat
       out := (role,area)::out
   return out
 
-def objectProtection (src : ByteArray) (source : PathNameSource) : Except String (List Span) := do
+def objectProtectionAt (src : ByteArray) (source : PathNameSource) (areas : List Span) : Except String (List Span) := do
   let objects := (← objectLocationsWith source.view src (256^source.view.format.word) false (structuredObject src source)).filter (·.file.isSome)
   let mut reads := objects.filterMap (·.file)
-  let areas := (← pools src source).map Prod.snd
   for (_,roles) in source.worlds do
     for role in roles do
       let actual ← runtimeObjects src source role
       reads := actual.filterMap (·.file) ++
         (← mappedObjectReads role.layers src.size ((objects ++ actual).map (·.memory)) areas) ++ reads
   return reads
+
+def objectProtection (src : ByteArray) (source : PathNameSource) : Except String (List Span) := do
+  objectProtectionAt src source ((← pools src source).map Prod.snd)
 
 def relativeReads (area : Span) (reads : List Span) : List Span :=
   reads.filterMap fun r =>
@@ -335,6 +337,29 @@ def versionResources (src : ByteArray) (source : PathNameSource) :
           if let some off ← initialOffset role.layers src.size (span.pos+j) then
             reads := ⟨off,1⟩::reads
   return (names.eraseDups,reads)
+
+/-- Authority to overwrite one original spelling in noncanonical versioned files.
+    Each source role supplies its pool, references, table reads and object payloads. -/
+def versionSlot (src : ByteArray) (area : Span) (index : Nat) (old text : ByteArray) : Except String Unit := do
+  let some s ← pathNameSource src | throw "unsupported versioned path source"
+  need (supported s true && index > 0) "uninterpreted versioned path consumer"
+  let roles ← pools src s
+  need (!roles.isEmpty && roles.all (fun (r,p) => p == area && r.pool[index-1]? == some 0 &&
+    (r.rows.filter (fun row => pathTag row.1)).map Prod.snd == #[index] &&
+    (StringTable.mk r.pool).lookup index == some old)) "versioned path coordinates differ"
+  let span := Span.mk (area.pos+index) (old.size+1)
+  let patch := rewritePathRange (span.bytes src) 0 old.size text
+  let (versions,resources) ← versionResources src s
+  let mut reads := (← prepare src s 29 false).reads ++ resources ++ (← objectProtectionAt src s [span])
+  for r in s.linked do reads := r.extent :: reads
+  for (_,rs) in s.worlds do
+    for r in rs do reads := (← s.view.runtimeOrigin (some r.layers) src r.extent.pos r.extent.len) :: reads
+  for (r,_) in roles do
+    for name in versions ++ roleNames s r false do
+      if name.size ≤ old.size && old.extract (old.size-name.size) old.size == name then
+        reads := ⟨span.pos+old.size-name.size,name.size+1⟩ :: reads
+  need (reads.all (fun r => r.within src.size) &&
+    decide (StoredNeeded.Licensed src [(span,patch)] (reads.filter (·.overlaps span)))) "versioned spelling shares changed bytes"
 
 /-- Reuse source pool space outside all elected string/name demands. -/
 def spellingPlan (src : ByteArray) (source : PathNameSource) (text : ByteArray)
