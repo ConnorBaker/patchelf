@@ -1,0 +1,76 @@
+{
+  "prior_body_sha256": "e223d8e039fad91b5e5ad62c405e835237c0b9ea9307456ab57763b3c21673ea",
+  "endpoint": [
+    {
+      "module": "Assigned",
+      "source": "e5d743db220abfe18f74a82db2ddf7a2c2a056d2732f3d18e2260c46b2f492bc",
+      "kernel": "f5af4b9383d6353aab8a2ba83fecb1c5bba9ae06a95c814726ee3ab457cce0fb"
+    },
+    {
+      "module": "RewriteRange",
+      "source": "2060800f0627ab4bc3e00bef9088afa6d422a1be5b6180bd93f1cd9e93a89e32",
+      "kernel": "4ddb6e5657d7e02a74c9aebb9b61839c53bd47d5a56ed5fd5529b137a5f74030"
+    },
+    {
+      "module": "FirstNul",
+      "source": "8736c972e8e05f121b97f0f113f64d37354e316985382037ce00e5efbcc0d95f",
+      "kernel": "692bad5d3b4410f2c6a26c747718b205d6524ba44e94e84b892986b2af67efca"
+    },
+    {
+      "module": "StringReads",
+      "source": "9bb1c2be33f8b4d34c28efdfeecd94522dcdf752ce8e240f7ea76739cd08ac73",
+      "kernel": "5655d8e2eb4478ecd058b412b3a0f84f4581708a1af9f94b3b905668df91bf2a"
+    },
+    {
+      "module": "SelectedFrom",
+      "source": "487fee6cf9945868367d0f19866682e16b0dd38fab2897fbe1dd3897337ae9e0",
+      "kernel": "03a2f7748bd3cc21a2e9ccb28875f76e892515b18c14c13f4f0f2d6cad0aebbd"
+    }
+  ],
+  "axioms": "'DirectFitting.selectedFrom' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "qualified_selectedFrom": [
+    5,
+    378,
+    344
+  ],
+  "actual_CLI_old_new": [
+    [
+      81,
+      25902,
+      23166
+    ],
+    [
+      81,
+      25930,
+      23191
+    ]
+  ],
+  "actual_Main_old_new": [
+    [
+      105,
+      29287,
+      26253
+    ],
+    [
+      105,
+      29315,
+      26278
+    ]
+  ],
+  "real": {
+    "runpath": {
+      "d18_full_native_output": "095569833aedc36ec7618f3d009738fecb8468355f41574f65086b219ab730a4",
+      "source_qualifier_and_fresh_e926_pure_result": [
+        "Except.ok ({ pos := 279095, len := 758 }, 757, 0, [29])",
+        "size=8288104 same=true"
+      ]
+    },
+    "rpath": {
+      "d18_full_native_output": "1fe2ef0f70be1143434ce02aeda8072675f0435fcf265de439002186f29de9b7",
+      "source_qualifier_and_fresh_e926_pure_result": [
+        "Except.ok ({ pos := 279095, len := 758 }, 757, 0, [15])",
+        "size=8288104 same=true"
+      ]
+    }
+  }
+}
