@@ -1,0 +1,419 @@
+{
+  "parent_commit": "e3689d9e",
+  "scope": "Conditional compiled components only. No source-useful capacity/public endpoint, no target hypothesis admitted as source applicability, no independent complete compilation-binding audit. Source import inventory is textual and includes import-all; external SDK/Cli ancestors excluded from line totals.",
+  "files": {
+    "auxiliary/CapacityHeaderSource.lean": {
+      "sha256": "3a4c020c63a9578ec0e23d03b38a74c50c3050415cf56ad767362297e15a72d6",
+      "bytes": 1927,
+      "physical": 38,
+      "nonblank": 37
+    },
+    "auxiliary/Ordered.lean": {
+      "sha256": "8887b994eab1f235b4346590790d1636348c004a23f54d45aa46a23c3d58de6d",
+      "bytes": 13950,
+      "physical": 285,
+      "nonblank": 260
+    },
+    "auxiliary/OriginalFields.lean": {
+      "sha256": "004ab6e31d9e183306132e0249b2cad64f0653fc18315414d21035ac2e6100c8",
+      "bytes": 426,
+      "physical": 8,
+      "nonblank": 7
+    },
+    "auxiliary/Patchelf/Elf/ClassViewFrame.lean": {
+      "sha256": "159bdd917e2b16f9ec0a9821cb5b81dd3a4f6b18f9a81ef4c695a483b5823be0",
+      "bytes": 4153,
+      "physical": 99,
+      "nonblank": 88
+    },
+    "auxiliary/WordEquality.lean": {
+      "sha256": "bf7756440708fe646ecc620e203afb281bb08c9bc5e48f765f1f6b96d1aa98d7",
+      "bytes": 6009,
+      "physical": 116,
+      "nonblank": 106
+    },
+    "conditional/HeaderSourceDetail.lean": {
+      "sha256": "a346ec2499e774e387fb57e07876313d9e2f43a9daaef73fc86b6b053d5ede2f",
+      "bytes": 4995,
+      "physical": 107,
+      "nonblank": 103
+    },
+    "conditional/IdentifyPrefix.lean": {
+      "sha256": "1f0cf5e1f954e44b06984a3db12c0c52f5522242497384a6369281fd9f4fcda1",
+      "bytes": 784,
+      "physical": 13,
+      "nonblank": 13
+    },
+    "conditional/SectionCell64.lean": {
+      "sha256": "43d62622538365447e206b8387d028fc9af7e4c28687726f7a04e763cd8b9ad7",
+      "bytes": 3154,
+      "physical": 59,
+      "nonblank": 58
+    },
+    "conditional/SectionFieldRead.lean": {
+      "sha256": "dbd0357f9e92e54a7404abe61d7eb4789658fa3d40913b1f8b31ccc955d6ea1a",
+      "bytes": 2743,
+      "physical": 54,
+      "nonblank": 50
+    },
+    "conditional/SourceTableRoots.lean": {
+      "sha256": "d3c525f4ffc50175d0fb2f2cbd80e00e9f6859fc59f1422ffc838782f72b03f2",
+      "bytes": 2141,
+      "physical": 42,
+      "nonblank": 37
+    },
+    "conditional/StoredCapacityTransport.lean": {
+      "sha256": "4a8e2455288bb7b82aa20aec1d69a4da543f4d3a325c785a342c8f04c76f7c50",
+      "bytes": 1397,
+      "physical": 31,
+      "nonblank": 28
+    },
+    "conditional/TablesSource.lean": {
+      "sha256": "5de4f3469967d64854617b0996ee23539dd265ff774092dedc79f9f7cab4c634",
+      "bytes": 3679,
+      "physical": 74,
+      "nonblank": 71
+    },
+    "conditional/UniqueIndexSource.lean": {
+      "sha256": "8626d5b220ca144b757dfd07f08904d68e1406f35e5a48cdbb456da3662cb3d0",
+      "bytes": 1523,
+      "physical": 38,
+      "nonblank": 37
+    },
+    "conditional/ViewTableResize.lean": {
+      "sha256": "33a45e678ba83675d544b7d60c92f9749e001d666b47011423e21a046f68e4fd",
+      "bytes": 11141,
+      "physical": 206,
+      "nonblank": 190
+    },
+    "decoder/DecodeSectionExact.lean": {
+      "sha256": "6710bbd77770db1b0dd7fa2521f76846350550367cfbfc7cb0cfaeb336d3f5a4",
+      "bytes": 3041,
+      "physical": 60,
+      "nonblank": 57
+    },
+    "decoder/Patchelf/Elf/ClassView.lean": {
+      "sha256": "e200d1b67ece2e69e3bdbe72d0cba14e2b4b0dbb34b0cea3dc24876632ec47ba",
+      "bytes": 14175,
+      "physical": 306,
+      "nonblank": 264
+    },
+    "indexed/TablesAt.lean": {
+      "sha256": "42445a96ec8db00fd659a541a30ba235fd61165e56264613ec216e903e677d9c",
+      "bytes": 4789,
+      "physical": 101,
+      "nonblank": 95
+    }
+  },
+  "conditional_root_modules": [
+    "HeaderSourceDetail",
+    "IdentifyPrefix",
+    "SectionCell64",
+    "SectionFieldRead",
+    "SourceTableRoots",
+    "StoredCapacityTransport",
+    "TablesSource",
+    "UniqueIndexSource",
+    "ViewTableResize"
+  ],
+  "source_import_inventory": {
+    "SectionCell64": {
+      "origin": "archive/conditional/SectionCell64.lean",
+      "sha256": "43d62622538365447e206b8387d028fc9af7e4c28687726f7a04e763cd8b9ad7",
+      "physical": 59,
+      "nonblank": 58,
+      "imports": [
+        "SectionFieldRead"
+      ]
+    },
+    "SectionFieldRead": {
+      "origin": "archive/conditional/SectionFieldRead.lean",
+      "sha256": "dbd0357f9e92e54a7404abe61d7eb4789658fa3d40913b1f8b31ccc955d6ea1a",
+      "physical": 54,
+      "nonblank": 50,
+      "imports": [
+        "WordEquality",
+        "Patchelf.Elf.StoredRunpathReader",
+        "Patchelf.Elf.ClassViewFrame"
+      ]
+    },
+    "WordEquality": {
+      "origin": "archive/auxiliary/WordEquality.lean",
+      "sha256": "bf7756440708fe646ecc620e203afb281bb08c9bc5e48f765f1f6b96d1aa98d7",
+      "physical": 116,
+      "nonblank": 106,
+      "imports": [
+        "Ordered",
+        "Patchelf.Elf.ClassDynamicRows"
+      ]
+    },
+    "Ordered": {
+      "origin": "archive/auxiliary/Ordered.lean",
+      "sha256": "8887b994eab1f235b4346590790d1636348c004a23f54d45aa46a23c3d58de6d",
+      "physical": 285,
+      "nonblank": 260,
+      "imports": [
+        "OriginalFields",
+        "Patchelf.Elf.ClassPlacement"
+      ]
+    },
+    "OriginalFields": {
+      "origin": "archive/auxiliary/OriginalFields.lean",
+      "sha256": "004ab6e31d9e183306132e0249b2cad64f0653fc18315414d21035ac2e6100c8",
+      "physical": 8,
+      "nonblank": 7,
+      "imports": [
+        "Patchelf.Elf.ClassPlacement"
+      ]
+    },
+    "Patchelf.Elf.ClassPlacement": {
+      "origin": "parent/Patchelf/Elf/ClassPlacement.lean",
+      "sha256": "9961f1cb009b93a90ab6ca213b5c90916f526950b81327fd7ed76c25ded384c5",
+      "physical": 722,
+      "nonblank": 661,
+      "imports": [
+        "Patchelf.Elf.ClassPages",
+        "Patchelf.Elf.PathBytes"
+      ]
+    },
+    "Patchelf.Elf.ClassPages": {
+      "origin": "parent/Patchelf/Elf/ClassPages.lean",
+      "sha256": "61f3e51984577e0029bcac9563853905a5504d5efee86231446fc7497dd0225e",
+      "physical": 81,
+      "nonblank": 70,
+      "imports": [
+        "Patchelf.Elf.ClassView"
+      ]
+    },
+    "Patchelf.Elf.ClassView": {
+      "origin": "parent/Patchelf/Elf/ClassView.lean",
+      "sha256": "0032cf6cdb2cdd9fdfb2386a47da6984984a2214ac409088af787ed0259aef18",
+      "physical": 304,
+      "nonblank": 263,
+      "imports": [
+        "Patchelf.Elf.InterpSection"
+      ]
+    },
+    "Patchelf.Elf.InterpSection": {
+      "origin": "parent/Patchelf/Elf/InterpSection.lean",
+      "sha256": "35e0b3a89f46d156c3d939618d42092da37cadb71029933465f991917e5f5b28",
+      "physical": 43,
+      "nonblank": 32,
+      "imports": [
+        "Patchelf.Elf.Basic"
+      ]
+    },
+    "Patchelf.Elf.Basic": {
+      "origin": "parent/Patchelf/Elf/Basic.lean",
+      "sha256": "361432e1f75d6a8e9fd3c595ae63a4f061f2d6d3762bc8d3a1aa5d05d1fa30a0",
+      "physical": 945,
+      "nonblank": 851,
+      "imports": [
+        "Patchelf.Elf.Layout"
+      ]
+    },
+    "Patchelf.Elf.Layout": {
+      "origin": "parent/Patchelf/Elf/Layout.lean",
+      "sha256": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+      "physical": 290,
+      "nonblank": 240,
+      "imports": []
+    },
+    "Patchelf.Elf.PathBytes": {
+      "origin": "parent/Patchelf/Elf/PathBytes.lean",
+      "sha256": "58b3ab0cf236d2e65251fdb5ca40cf83c0157f50531ef7669f59a8a316cbef4d",
+      "physical": 16,
+      "nonblank": 13,
+      "imports": []
+    },
+    "Patchelf.Elf.ClassDynamicRows": {
+      "origin": "parent/Patchelf/Elf/ClassDynamicRows.lean",
+      "sha256": "38a7b64e3c755ac698588cf55dc716a497a0bd6579ad42ff9c8a742bb731c24a",
+      "physical": 146,
+      "nonblank": 124,
+      "imports": [
+        "Patchelf.Elf.StoredNeeded"
+      ]
+    },
+    "Patchelf.Elf.StoredNeeded": {
+      "origin": "parent/Patchelf/Elf/StoredNeeded.lean",
+      "sha256": "b342ab9a8352b0d501ea70e934d42163723f06e4da41bc79b8e4ec267f470e77",
+      "physical": 516,
+      "nonblank": 438,
+      "imports": [
+        "Patchelf.Elf.ClassCacheNotes",
+        "Std.Data.ByteSlice",
+        "Std.Data.Iterators.Lemmas.Producers.Range",
+        "Std.Data.ByteSlice"
+      ]
+    },
+    "Patchelf.Elf.ClassCacheNotes": {
+      "origin": "parent/Patchelf/Elf/ClassCacheNotes.lean",
+      "sha256": "60d0983a553bce1b816e11fe6ab4334549a7eb3a81f2690be6df139731e03c82",
+      "physical": 220,
+      "nonblank": 192,
+      "imports": [
+        "Patchelf.Elf.ClassPlacement"
+      ]
+    },
+    "Patchelf.Elf.StoredRunpathReader": {
+      "origin": "parent/Patchelf/Elf/StoredRunpathReader.lean",
+      "sha256": "f21bc94402717e50b66bd4def6554ecd5d17893f51dca05d221ecb728d1a4a56",
+      "physical": 286,
+      "nonblank": 257,
+      "imports": [
+        "Patchelf.Elf.StoredNeeded"
+      ]
+    },
+    "Patchelf.Elf.ClassViewFrame": {
+      "origin": "archive/auxiliary/Patchelf/Elf/ClassViewFrame.lean",
+      "sha256": "159bdd917e2b16f9ec0a9821cb5b81dd3a4f6b18f9a81ef4c695a483b5823be0",
+      "physical": 99,
+      "nonblank": 88,
+      "imports": [
+        "Patchelf.Elf.ClassView"
+      ]
+    },
+    "SourceTableRoots": {
+      "origin": "archive/conditional/SourceTableRoots.lean",
+      "sha256": "d3c525f4ffc50175d0fb2f2cbd80e00e9f6859fc59f1422ffc838782f72b03f2",
+      "physical": 42,
+      "nonblank": 37,
+      "imports": [
+        "TablesSource",
+        "IdentifyPrefix",
+        "ViewTableResize"
+      ]
+    },
+    "TablesSource": {
+      "origin": "archive/conditional/TablesSource.lean",
+      "sha256": "5de4f3469967d64854617b0996ee23539dd265ff774092dedc79f9f7cab4c634",
+      "physical": 74,
+      "nonblank": 71,
+      "imports": [
+        "Patchelf.Elf.StoredNeeded"
+      ]
+    },
+    "IdentifyPrefix": {
+      "origin": "archive/conditional/IdentifyPrefix.lean",
+      "sha256": "1f0cf5e1f954e44b06984a3db12c0c52f5522242497384a6369281fd9f4fcda1",
+      "physical": 13,
+      "nonblank": 13,
+      "imports": [
+        "Patchelf.Elf.ClassView"
+      ]
+    },
+    "ViewTableResize": {
+      "origin": "archive/conditional/ViewTableResize.lean",
+      "sha256": "33a45e678ba83675d544b7d60c92f9749e001d666b47011423e21a046f68e4fd",
+      "physical": 206,
+      "nonblank": 190,
+      "imports": [
+        "Patchelf.Elf.ClassView"
+      ]
+    },
+    "StoredCapacityTransport": {
+      "origin": "archive/conditional/StoredCapacityTransport.lean",
+      "sha256": "4a8e2455288bb7b82aa20aec1d69a4da543f4d3a325c785a342c8f04c76f7c50",
+      "physical": 31,
+      "nonblank": 28,
+      "imports": [
+        "Patchelf.Elf.StoredRunpathRemoval"
+      ]
+    },
+    "Patchelf.Elf.StoredRunpathRemoval": {
+      "origin": "parent/Patchelf/Elf/StoredRunpathRemoval.lean",
+      "sha256": "de2d25aecb5438cf0bd3ea695e53eb26223221cd59e71da2b2a4a73f28feb45e",
+      "physical": 130,
+      "nonblank": 109,
+      "imports": [
+        "Patchelf.Elf.StoredRunpathReader",
+        "Patchelf.Elf.ClassNeeded"
+      ]
+    },
+    "Patchelf.Elf.ClassNeeded": {
+      "origin": "parent/Patchelf/Elf/ClassNeeded.lean",
+      "sha256": "0649b6c73e91a52b75f7c89b07852767d559b4c7f98d8059f597c1c0bf0145f7",
+      "physical": 182,
+      "nonblank": 164,
+      "imports": [
+        "Patchelf.Elf.ClassPlacement",
+        "Patchelf.Elf.ClassDynamicRows"
+      ]
+    },
+    "HeaderSourceDetail": {
+      "origin": "archive/conditional/HeaderSourceDetail.lean",
+      "sha256": "a346ec2499e774e387fb57e07876313d9e2f43a9daaef73fc86b6b053d5ede2f",
+      "physical": 107,
+      "nonblank": 103,
+      "imports": [
+        "CapacityHeaderSource"
+      ]
+    },
+    "CapacityHeaderSource": {
+      "origin": "archive/auxiliary/CapacityHeaderSource.lean",
+      "sha256": "3a4c020c63a9578ec0e23d03b38a74c50c3050415cf56ad767362297e15a72d6",
+      "physical": 38,
+      "nonblank": 37,
+      "imports": [
+        "Patchelf.Elf.StoredDynamicCapacity",
+        "Patchelf.Elf.StoredRunpathRemoval"
+      ]
+    },
+    "Patchelf.Elf.StoredDynamicCapacity": {
+      "origin": "parent/Patchelf/Elf/StoredDynamicCapacity.lean",
+      "sha256": "22394bf74d66aded2fee68e354883d0db41771ee3ad31d82d9e9041329b2db16",
+      "physical": 52,
+      "nonblank": 47,
+      "imports": [
+        "Patchelf.Elf.StoredRunpathReader",
+        "Patchelf.Elf.ClassDynamicRows"
+      ]
+    },
+    "UniqueIndexSource": {
+      "origin": "archive/conditional/UniqueIndexSource.lean",
+      "sha256": "8626d5b220ca144b757dfd07f08904d68e1406f35e5a48cdbb456da3662cb3d0",
+      "physical": 38,
+      "nonblank": 37,
+      "imports": [
+        "Patchelf.Elf.ClassPlacement"
+      ]
+    }
+  },
+  "external_import_names": [
+    "Std.Data.ByteSlice",
+    "Std.Data.Iterators.Lemmas.Producers.Range"
+  ],
+  "sums": {
+    "conditional": {
+      "physical": 624,
+      "nonblank": 587,
+      "bytes": 31557
+    },
+    "auxiliary": {
+      "physical": 546,
+      "nonblank": 498,
+      "bytes": 26465
+    },
+    "indexed": {
+      "physical": 101,
+      "nonblank": 95,
+      "bytes": 4789
+    },
+    "decoder": {
+      "physical": 366,
+      "nonblank": 321,
+      "bytes": 17216
+    },
+    "conditional_plus_auxiliary": {
+      "physical": 1170,
+      "nonblank": 1085,
+      "bytes": 58022
+    },
+    "conditional_text_import_cone": {
+      "modules": 28,
+      "physical": 5103,
+      "nonblank": 4546
+    }
+  }
+}
