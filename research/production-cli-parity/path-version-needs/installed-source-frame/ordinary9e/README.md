@@ -1,0 +1,9 @@
+# Stored spelling after occupied RUNPATH cleanup
+
+The original-source qualifier and the theorem `VersionSupport.publicPlace` retain their ordinary8d statements. On its supported installed-source family, for every page choice and every preferred writer, the actual evidence, placement and final check return changed bytes with the requested path meaning and the reopened retained version reads. Old-text erasure is a separate observation. The theorem ends at the pure checker. The ordinary native command and real client are tested separately.
+
+The source inventory differs from ordinary8d in two production modules, MappedPathSet and Ops.ReplacePath. The latter now imports the former, which the public caller already uses. The inventory contains 52 research modules (4,057 physical lines), 89 production modules (26,556), and two Cli modules (1,778).
+
+On the installed Nix CLI and libnixstore, the native editor sets the path to the requested 62-byte GCC directory already present as an original suffix. With this revision the occupied original spelling can be rewritten. Both normal outputs retain their source RUNPATH index, contain no copy of the original full RUNPATH, and differ from their ordinary8d counterparts. The version and import observations are independently re-elected. Both native clients return trusted dummy-store JSON with the original provider directories. Supplying only the requested GCC path gives exit 127 on both clients, with missing libnixutil for the CLI and libcurl for the library. [Client output](client.json)
+
+The corruption control elects the `__cxa_throw` relocation from the newly produced ordinary CLI and changes its VERSYM entry from 4 to 1. This alters one halfword at file offset 66014, ordinal 23. A preference that supplies these corrupted bytes is a separate input to the actual pure chooser. The source table still contains an independently admissible stored-index assignment.

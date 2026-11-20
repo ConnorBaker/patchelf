@@ -1,0 +1,42 @@
+{
+  "cli": {
+    "original": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+    "emitted": "4ed1614f2f203cda42174db851358ddbe83063d0589f17a67a2b22bd5abbeb8d",
+    "old_path_remaining": false,
+    "targetPath": "/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+    "clients": [
+      [
+        "independent",
+        127,
+        "",
+        "WORK/cli: error while loading shared libraries: libnixutil.so.2.36.0: cannot open shared object file: No such file or directory\n"
+      ],
+      [
+        "original provider directories",
+        0,
+        "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+        ""
+      ]
+    ]
+  },
+  "lib": {
+    "original": "e27c051675a415c142ea2fe83153350691d41c45a8dd17a8663da5b44341e690",
+    "emitted": "290dc6e3be1f325dadfba9f1a8f16f2ee5d92660089ec18930c60bbd68d6f595",
+    "old_path_remaining": false,
+    "targetPath": "/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+    "clients": [
+      [
+        "independent",
+        127,
+        "",
+        "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix: error while loading shared libraries: libcurl.so.4: cannot open shared object file: No such file or directory\n"
+      ],
+      [
+        "original provider directories",
+        0,
+        "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+        ""
+      ]
+    ]
+  }
+}
