@@ -446,8 +446,9 @@ def storedPathValid (input out text : ByteArray) : Bool := Id.run do
 
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
-  if a.has "--print-rpath" && a.flags.all (fun k => k == "--print-rpath" || k == "--debug") &&
-      a.values.all (fun (k,_) => k == "--output") && a.replacements.isEmpty && a.renames.isEmpty then
+  if a.has "--print-rpath" && a.flags.all (fun k =>
+      ["--print-rpath","--debug","--no-sort","--force-rpath","--no-clobber-old-sections"].contains k) &&
+      a.values.all (fun (k,_) => ["--output","--page-size","--allowed-rpath-prefixes"].contains k) && a.replacements.isEmpty && a.renames.isEmpty then
     if let some text ← IO.ofExcept (ClassView.PrintPath.read input) then flagLine text
     return ← publishFlagFile a opts path input input
   let foreign := input[4]? == some 1 || input[5]? == some 2

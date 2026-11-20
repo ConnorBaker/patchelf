@@ -28,6 +28,7 @@ def direct (src : ByteArray) (v : View) (program : Nat → Slot → Nat) (i : Na
   fromPool (pool.bytes src) rows.toArray
 
 def linked (src : ByteArray) (v : View) : Except String (Option ByteArray) := do
+  if !(v.sections.any (·.kind == 6)) && (v.section src ".dynamic").toOption.any (·.kind == 8) then return none
   let i ← uniqueIndex v.sections (·.kind == 6) "section DYNAMIC"
   let some dyn := v.sections[i]? | throw "missing section DYNAMIC"
   let some pool := v.sections[dyn.link]? | throw "missing linked STRTAB"
@@ -42,7 +43,7 @@ def read (src : ByteArray) : Except String (Option ByteArray) := do
   let ((v,p,_),_) ← (tables src.size).run src
   match uniqueIndex v.segments (·.kind == 2) "runtime DYNAMIC" with
   | .ok i =>
-    if (p i .fileSize == 0) && (v.section src ".dynamic").toOption.any (·.kind == 8) then return none
+    if p i .fileSize == 0 then return ← linked src v
     if let some layers := v.i386Pages src then
       let paths ← (← v.i386ProgramOrigins src layers).mapM fun origin => do
         let (rows,_,pool) ← v.mappedStringTable src layers origin
@@ -53,7 +54,6 @@ def read (src : ByteArray) : Except String (Option ByteArray) := do
     return some (← direct src v p i)
   | .error why =>
     if v.segments.any (·.kind == 2) then throw why
-    if (v.section src ".dynamic").toOption.any (·.kind == 8) then return none
     linked src v
 
 end Patchelf.Elf.ClassView.PrintPath
