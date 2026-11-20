@@ -4,7 +4,9 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 04:03 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 04:10 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+
+The local implementation branch `integration/lean-runtime-string-rows` preserves the joined path/NEEDED source `8101cd11`; the separately tested mode candidate is `research/lean-path-mode` at `c1de6dd8`. Check exact imported source before transferring a proof. The former uses the index-only assignment helper; the latter also licenses tag writes. [Current state](research/README.md#current-state).
 
 Elect the requested search string from both the named file view and the runtime image. Vary their origins independently and execute the guest against distinguishable providers. Sort LOAD headers and check nominal extents before attributing the behavior to a malformed input. All four tools printed the requested path while the i386 guest still selected the old provider. [Source-specific review](research/production-cli-parity/runpath-runtime-refinement/shadow-provider/README.md).
 

@@ -4,7 +4,7 @@ The planned research recommendation is complete. The whole executable ELF port, 
 
 ## Current state
 
-Reconciled 2026-11-20 04:08 UTC. Selected production remains `c4641b02` (the exact `dab383e` Lean tree). The local branch `integration/lean-runtime-string-rows` preserves the executable implementation at `8101cd11`, including its suite-tested ancestor `9fe57dca`. Later mode changes have a separate source lineage.
+Reconciled 2026-11-20 04:10 UTC. Selected production remains `c4641b02` (the exact `dab383e` Lean tree). The local branch `integration/lean-runtime-string-rows` preserves the executable implementation at `8101cd11`, including its suite-tested ancestor `9fe57dca`. Independent mode conversion is on the local branch `research/lean-path-mode` at `c1de6dd8`.
 
 | Track | Verified result and boundary |
 | --- | --- |
