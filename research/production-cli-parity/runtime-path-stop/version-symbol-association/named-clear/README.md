@@ -1,0 +1,23 @@
+# Clearing named symbol versions with independently selected loaded versions
+
+The ordinary command at `8d12764b` sets the linked version halfword to global (1) for every matching original symbol name. All other linked halfwords retain their original value. Each loaded relocation selects its symbol and version using its own DYNAMIC and mapped bytes. An unrequested loaded name retains its original binding. A requested name also retains its binding when the named operation has no effective change at its original loaded halfword. An effective change there requests global for that entire halfword. A partial store has to satisfy the same complete-value request.
+
+The implementation reads the result through the named sections, registered loaded roles, relocations and initial object data. The ordinary fixed writer runs first. For eligible AArch64 sources where that result changes a retained loaded binding, the bounded version placement can retarget the loaded table to a matching declared vector or store the required vector in licensed DYNAMIC space after the first complete NULL. The source and target independently check fields, extents, alignment, equal overlaps and object contents. The symbol binding equation has no placement choice as a parameter. The supplementary Lean laws establish exactly the original mapped reader result, including failures, for an unrequested name and for an empty clear action.
+
+The fixture imports `api@VERS_1` and `anchor@VERS_2`. Identical original and new providers expose both versions of both names. The original guest calls return 35 and 99. With the provider's versionless choice for anchor its return changes to 73. The original default for api returns 35, so each trial also reads both emitted version halfwords.
+
+| Source and request | Linked (anchor, api) | Loaded (anchor, api) | Calls |
+|---|---|---|---|
+| Shared tables, clear anchor | 1, 3 | 1, 3 | 35, 73 |
+| Separate tables, clear anchor | 1, 3 | 2, 3 | 35, 99 |
+| Linked table starts two bytes before loaded table in a separate, backed region, clear api | 0, 1 | 2, 3 | 35, 99 |
+| Same source, clear api and anchor | 1, 1 | 1, 3 | 35, 73 |
+| One-byte overlap in the separate region, clear api | 512, 1 | 2, 1 | 35, 99 |
+
+The clean two-byte case distinguishes the three normal editors. For clear api alone, both C++ and `22b56f39` changed the unrequested anchor call to 73. The corrected ordinary standalone and compound commands retain 99. Some earlier one-byte outputs segfaulted when loaded. All 46 successful corrected SET/clear outputs loaded and matched expected calls, and repeating each request reproduced the entire file. Two requests on the original shifted, section-overlapping source refused and left the destination sentinel untouched. The earlier path placement consumed its DYNAMIC tail. Standalone clearing on this older shifted source also encounters the existing changed-file section-overlap check. The clean relocated-table pair isolates the word alias without this extra condition.
+
+On a separately linked exported two-byte object inside the selected version table, 22b silently changed the returned object value from 3 to 1. Standalone and compound 8d refuse for a declared alias and for an object present only in the mapped symbol table. The adjacent control succeeds and retains the original function and object. Existing fixed-layout refusals leave room for a distinct representation that moves the object. The clear-object sibling records that independent construction.
+
+From the checked-out product use its actual normal executable to run `python3 replay.py EDITOR FRESH_DIRECTORY`. Pass `--only-clear` for the standalone lane. Run `python3 repeat.py EDITOR FRESH_DIRECTORY` on the compound outputs. The commands build their AArch64 fixtures with the host C compiler and load each source and successful output through glibc. Run `objects.py EDITOR OBJECT_FIXTURE_DIRECTORY NEW_OUTPUT` with the sibling clear-object generated fixtures. Files and emitted hashes for four comparison runs and the recorded repeats are in readings.json.gz.
+
+The single normal build uses `22b56f39` as its verified parent and includes the independent stored foreign NEEDED/path change from `18f5e807`. It finished all 233 Lake jobs, rebuilt 28 affected modules and verified 6,687 transitive bindings across 117 compiler setups. The normal Main source cone is 105 project modules, 29,168 physical and 26,148 nonblank lines, versus 29,078 and 26,065 on 22b. All 128 historical APT commands matched the earlier 5ca results in status, diagnostics, output hashes, path prints and guest results. General source sufficiency for the combined clear/path command remains open.
