@@ -38,3 +38,5 @@ python3 Run.py --out "$CASES" --cli "$PATCHELF" --proof "$ORIGINAL_PROOF_LIBRARY
   --layout "$INPUTS/overlap" --original "$INPUTS/baseline" --gates "$PWD/FlagGates.lean" \
   --roleimports "$FOUR_ROOT_LIBRARY" --rolestage "$ROLE_BUILD"
 ```
+
+Root independently repeated the offset intervention on the distinct header-ident alias (unmodified file SHA-256 `542314488f43901342c49281f2381297cf829ed63296c0653f24141811100423`). At offsets 64992, 65007, 65008 and 65009, all four original apt files executed and the original stored source theorem admitted `libc.so.6`. Ordinary commands for the first two preserved the output sentinel and returned 1; the last two succeeded. The public refusal on this source reported missing .dynstr after dispatch fell through. That diagnostic alone does not identify the earlier validator stage.
