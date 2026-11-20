@@ -43,6 +43,23 @@ struct.pack_into('<Q',source,shoff+64*idx+24,0)
 (out/'aliased-note').write_bytes(source)
 alias=run([lean,'--run',here/'CacheWitness.lean','--drop-stage',out/'aliased-note'],os.environ|{'LEAN_PATH':str(imports)+':'+os.environ['LEAN_PATH']})
 assert "ParseError.badMagic" in alias,alias
-report={'alias':alias.strip(),'writer':sha(writer),'cases':cases,'strip-original':{'returncode':negative.returncode,'linker-warnings':diagnostic.splitlines(),'runtime':negative.stderr.decode()}}
+run(['strip','--strip-all','-o','strip-all','with-note'])
+run([out/'strip-all'],os.environ|{'LD_LIBRARY_PATH':str(fixture/'original'),'LD_BIND_NOW':'1'})
+projected=run([lean,'--run',here/'ModelRead.lean',fixture/'cached',out/'strip-spaced',out/'strip-all',out/'aliased-note'],os.environ|{'LEAN_PATH':str(imports)+':'+os.environ['LEAN_PATH']})
+assert projected.count('complete production parsed ElfFile equals source-predicted ElfFile')==3
+assert projected.count('IsValid=true, validateElfFile=true')==4
+assert 'ParseError.badMagic' in projected
+poolsection=next(i for i in range(shnum) if source[strings+struct.unpack_from('<I',source,shoff+64*i)[0]:].startswith(b'.dynstr\0'))
+pooloff,poolsize=struct.unpack_from('<QQ',source,shoff+64*poolsection+24)
+original_index=source.index(b'libalpha.so\0',pooloff,pooloff+poolsize)
+struct.pack_into('<Q',source,shoff+64*idx+24,original_index)
+(out/'aliased-pool').write_bytes(source)
+pool=run([lean,'--run',here/'CacheWitness.lean','--drop-stage',out/'aliased-pool'],os.environ|{'LEAN_PATH':str(imports)+':'+os.environ['LEAN_PATH']})
+assert pool.strip()=='postdrop parse accepted'
+(out/'sentinel').write_bytes(b'unchanged')
+decline=subprocess.run([writer,'--replace-needed','libalpha.so','alpha.so','--output','sentinel','aliased-pool'],capture_output=True,cwd=out)
+assert decline.returncode!=0 and b'elected dependency or version requirement' in decline.stderr
+assert (out/'sentinel').read_bytes()==b'unchanged'
+report={'pool-alias':{'postdrop':pool.strip(),'public':decline.stderr.decode().strip(),'sentinel':'unchanged'},'source-model':projected.splitlines(),'alias':alias.strip(),'writer':sha(writer),'cases':cases,'strip-original':{'returncode':negative.returncode,'linker-warnings':diagnostic.splitlines(),'runtime':negative.stderr.decode()}}
 (out/'receipt.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report,indent=2))

@@ -10,7 +10,7 @@ case "$1" in
 esac
 mkdir -p "$dest"
 export LEAN_PATH="$dest:$LEAN_PATH"
-for mod in CacheRoom CachedFlag Elected CacheWitness; do
+for mod in CacheRoom CachedFlag Elected CacheWitness SourceCacheModel ModelRead; do
   cp "$here/$mod.lean" "$dest/"
   (cd "$dest" && "$LEAN" -DwarningAsError=true -o "$mod.olean" "$mod.lean")
 done

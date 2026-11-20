@@ -1,4 +1,19 @@
 {
+  "pool-alias": {
+    "postdrop": "postdrop parse accepted",
+    "public": "patchelf: replacement changes an elected dependency or version requirement",
+    "sentinel": "unchanged"
+  },
+  "source-model": [
+    "original 11/28, model 9/27, IsValid=true, validateElfFile=true",
+    "complete production parsed ElfFile equals source-predicted ElfFile",
+    "original 11/28, model 9/27, IsValid=true, validateElfFile=true",
+    "complete production parsed ElfFile equals source-predicted ElfFile",
+    "original 11/26, model 9/25, IsValid=true, validateElfFile=true",
+    "complete production parsed ElfFile equals source-predicted ElfFile",
+    "original 11/28, model 11/27, IsValid=true, validateElfFile=true",
+    "actual postdrop parse Patchelf.Elf.ParseError.badMagic"
+  ],
   "alias": "source accepted and drop produced bytes; parser rejected Patchelf.Elf.ParseError.badMagic",
   "writer": "5812aec5a5bbcefe82e95e7c51d991b3d48db98e188448b90d8eb0e0cdbec9bd",
   "cases": [
