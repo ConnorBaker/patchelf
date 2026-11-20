@@ -119,6 +119,26 @@ def mapsSection (e : ElfFile) (s : Section) : Bool :=
     s.offset.val + s.encodedSize ≤ p.offset.val + p.filesz.val &&
     s.addr.val + s.encodedSize ≤ p.vaddr.val + p.memsz.val
 
+/-- A growing DYNAMIC can still fit its original LOAD. Its coextensive
+    program declaration must cover the full edited table, including DT_NULL. -/
+def coverDynamicGrowth? (source : ByteArray) (before edited : ElfFile) : Option ElfFile := do
+  let i ← before.dynamicIdx
+  let old ← before.sections[i]?
+  let new ← edited.sections[i]?
+  let shPos := before.header.shoff.val + i * Layout.shdrSize
+  let sh := Decode.decodeShdr source shPos
+  guard (shPos + Layout.shdrSize ≤ source.size && sh.size.val == old.encodedSize &&
+    edited.dynamicIdx == some i && old.offset == new.offset && old.addr == new.addr &&
+    old.encodedSize < new.encodedSize && mapsSection before new && layoutAlreadyValid edited &&
+    PoolGrowth.clearProgramTable before new && Layout.ehdrSize ≤ new.offset.val)
+  let endPos := new.offset.val + new.encodedSize
+  guard (endPos ≤ source.size && new.writeContent.extract old.encodedSize new.encodedSize ==
+    source.extract (old.offset.val + old.encodedSize) endPos)
+  let [(p,j)] := (before.phdrs.zipIdx.filter (fun (p,_) => p.type == Layout.PhType.PT_DYNAMIC)).toList | none
+  guard (edited.phdrs[j]? == some p && p.offset == old.offset && p.vaddr == old.addr &&
+    p.filesz.val == old.encodedSize && p.memsz == p.filesz)
+  return {edited with phdrs := edited.phdrs.set! j (phdrWithOffsetSize p new.offset.val new.encodedSize)}
+
 /-- Existing file coverage can be lost without any section collision. Include
 these grown data sections in the same placement as collision-elected sections. -/
 def lostMappings (before edited : ElfFile) : Option (Array Bool) :=
@@ -146,8 +166,9 @@ def placedAddress (before after : ElfFile) (r : DynEntry) : DynEntry := Id.run d
   return {r with value := (target.addr.val + (addr-old.addr.val)).toUInt64}
 
 /-- Realize an edit while its source section-to-segment associations are available. -/
-def encodeEditWith (pageSize? : Option Nat) (before edited : ElfFile) : ByteArray :=
+def encodeEditWith (pageSize? : Option Nat) (before edited : ElfFile) (source : Option ByteArray := none) : ByteArray :=
   let placed := (PoolGrowth.extend? before edited).getD edited
+  let placed := (source.bind (coverDynamicGrowth? · before placed)).getD placed
   encodeWith pageSize? placed (lostMappings before placed)
     (fun target => syncDtAddrTagsInFile target (placedAddress before target))
 

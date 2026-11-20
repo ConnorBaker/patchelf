@@ -12,22 +12,26 @@ open Patchelf.Elf
 
 /-- Prepend the sorted set of new NEEDED occurrences together. A single layout
     preserves the old DYNAMIC at the moment the edit retires it. -/
-def addNeededMany (opts : Options) (e : ElfFile) (libs : List String) :
+def addNeededManyBytes (opts : Options) (e : ElfFile) (libs : List ByteArray) :
     Except CliError RunResult := do
   if libs.isEmpty then return .silent
   let some ds := e.dynstr | throw (Run.badPrecondition "add-needed" "missing .dynstr")
   let some rows := e.dynamic | throw (Run.badPrecondition "add-needed" "missing DYNAMIC")
   let mut pool := ds
   let mut added := #[]
-  for lib in libs.eraseDups.mergeSort do
-    let (table, dest) := pool.append lib
-    pool := table
+  for lib in ClassView.nameSet libs do
+    let dest := pool.bytes.size
+    pool := (pool.appendPathBytes lib).toTable
     added := added.push ({tag := .needed, value := dest.toUInt64} : DynEntry)
   -- addNeeded reserves one further NUL after the last added library.
   let before := e
   let e := Adapter.applyOpt e e.dynstrIdx (some {bytes := pool.bytes.push 0}) .strtab
   let e := Adapter.applyOpt e e.dynamicIdx (some (added ++ rows)) .dynamic
   return .bytes (encodeEditWith opts.pageSize before e)
+
+/-- Compatibility for textual internal callers; the public argv path uses bytes. -/
+def addNeededMany (opts : Options) (e : ElfFile) (libs : List String) : Except CliError RunResult :=
+  addNeededManyBytes opts e (libs.map String.toUTF8)
 
 /-- Compact the source DYNAMIC in place up to the original first terminator.
     The remaining physical slots, including that terminator, retain their bytes. -/
@@ -55,7 +59,7 @@ def compactDynamicRows (input : ByteArray) (e : ElfFile) (drop : DynEntry → Ex
   let zeros : ByteArray := ⟨Array.replicate ((count - keep) * 16) 0⟩
   return .bytes (Encoder.splice out (sec.offset.val + keep * 16) zeros)
 
-def removeNeededMany (input : ByteArray) (e : ElfFile) (libs : List String) :
+def removeNeededManyBytes (input : ByteArray) (e : ElfFile) (libs : List ByteArray) :
     Except CliError RunResult := do
   if libs.isEmpty then return .silent
   let some ds := e.dynstr | throw (Run.badPrecondition "remove-needed" "missing .dynstr")
@@ -63,7 +67,10 @@ def removeNeededMany (input : ByteArray) (e : ElfFile) (libs : List String) :
   compactDynamicRows input e fun row => do
     if row.tag != .needed then return false
     let some bytes := ds.lookup row.value.toNat | throw (Run.badPrecondition "remove-needed" "invalid NEEDED name")
-    return (String.fromUTF8? bytes).any names.contains
+    return names.contains bytes
+
+def removeNeededMany (input : ByteArray) (e : ElfFile) (libs : List String) : Except CliError RunResult :=
+  removeNeededManyBytes input e (libs.map String.toUTF8)
 
 /-- Each selected symbol updates its corresponding version word in place. -/
 def clearVersionsMany (input : ByteArray) (e : ElfFile) (names : List String) :

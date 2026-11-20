@@ -14,10 +14,8 @@ structure VersionDefinitions where
 
 def verdefTag (code : Nat) := code == 0x6ffffffc || code == 0x6ffffffd
 
-def versionDefinitionTagValue (rows : Array (Nat × Nat)) (tag : Nat) : Except String Nat := do
-  let i ← uniqueIndex rows (fun (k,_) => k == tag) "version-definition coordinate"
-  let some (_,value) := rows[i]? | throw "missing dynamic tag"
-  return value
+def versionDefinitionTagValue (rows : Array (Nat × Nat)) (tag : Nat) : Except String Nat :=
+  dynamicValue rows tag "version-definition coordinate" "missing dynamic tag"
 
 /-- A sufficiently bounded profile of the two counted relative chains. Each
     definition owns its auxiliaries up to the next definition. Gaps are allowed.

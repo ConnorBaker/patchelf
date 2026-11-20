@@ -22,6 +22,14 @@ def FlagArgs.value (a : FlagArgs) (key : String) : Option String := (a.values.lo
 def FlagArgs.pathValue (a : FlagArgs) (key : String) : Option ByteArray :=
   (a.values.lookup key).bind Sum.getRight?
 
+/-- Counted name operands preserve original argv/file bytes. -/
+def FlagArgs.bytesValue (a : FlagArgs) (key : String) : Option ByteArray :=
+  (a.values.lookup key).map (Sum.elim String.toUTF8 id)
+
+/-- Preserve every counted operand; each operation interprets its own set. -/
+def FlagArgs.byteStrings (a : FlagArgs) (key : String) : List ByteArray :=
+  a.values.filterMap fun (k,v) => if k == key then some (v.elim String.toUTF8 id) else none
+
 def FlagArgs.strings (a : FlagArgs) (key : String) : List String :=
   ((a.values.filterMap fun (k, v) => if k == key then v.getLeft? else none).eraseDups).mergeSort
 
@@ -121,7 +129,7 @@ where go : List String → FlagArgs → Nat → IO FlagCommand
       match rest with
       | [] => throw <| IO.userError "missing argument"
       | v :: tail =>
-        if arg == "--set-rpath" || arg == "--add-rpath" then
+        if arg == "--set-rpath" || arg == "--add-rpath" || arg == "--set-soname" || arg == "--add-needed" || arg == "--remove-needed" then
           let bytes ← resolvePathValue v (index + 1) process
           go tail { a with values := (arg, .inr bytes) :: a.values } (index + 2)
         else if arg == "--rename-dynamic-symbols" then

@@ -1,5 +1,6 @@
 module
 
+public import Patchelf.Elf.StoredRunpathReader
 public import Patchelf.Elf.PathIndexAssignments
 public import Patchelf.Elf.Ops.ReplacePath
 
@@ -316,9 +317,53 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
     need (source.retained (← target.versionDefinitions out)) "version-definition readback differs"
   return out
 
+namespace StoredRunpath
+
+structure Plan where
+  site : PathIndex
+  fixed : StoredNeeded.Words
+  symbol : Span
+  strings : Span
+  retained : List Span
+
+def Plan.frame (p : Plan) := p.symbol :: p.strings :: p.retained
+
+def Header.prefixSpans (h : Header) (count : Nat) :=
+  (List.range count).flatMap fun i => [h.field i .tag,h.field i .value]
+
+def makePlan (src : ByteArray) (r : Read) (ss : List Span) : Plan :=
+  let h := r.head
+  let n := r.rows.length
+  let tag := h.field n .tag
+  let reads := ss ++ h.prefixSpans n ++ [h.field (n+1) .tag] ++
+    (h.v.sections.toList.filterMap fun s => if s != h.dyn && s.kind != 8 then some s.file else none) ++
+    (h.v.segments.toList.filterMap fun p => if [1,2,0x6474e552].contains p.kind then none else some p.file)
+  ⟨⟨h.field n .value,⟨h.pool.file.bytes src⟩,0⟩,[(tag,StoredNeeded.encode h.v.format tag.len 29)],r.sym.file,h.pool.file,reads⟩
+
+def prepare (v : View) (src text : ByteArray) : Except String Plan := do
+  let (r,ss) ← read src
+  let h := r.head
+  let n := r.rows.length
+  need (v.format == h.v.format && !text.isEmpty && !text.data.contains 0 &&
+    !r.rows.any (fun (t,_) => t == 15 || t == 29)) "expected an absent path"
+  let _ ← refStrings (h.pool.file.bytes src) r.rows.toArray
+  need (n+1 < h.dyn.file.len/h.v.format.dynamic.size && (h.row src (n+1)).1 == 0)
+    "missing following DYNAMIC terminator"
+  return makePlan src r ss
+
+def set (v : View) (src text : ByteArray) : Except String ByteArray := do
+  let p ← prepare v src text
+  let some (out,_) ← assignPathIndices v.format src text #[p.site] p.site.field p.site.old
+    (fun _ => true) p.fixed p.frame | throw "requested path absent from the stored pool"
+  return out
+
+end StoredRunpath
+
 def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
     (interp : Option ByteArray) (page : Nat) (keepOld : Bool) : Except String ByteArray := do
   let v ← view input
+  if !force && interp.isNone then
+    if let .ok target := StoredRunpath.set v input text then return target
   let refs ← v.dynamicStrings input
   if refs.any (fun (t,_) => t == 15 || t == 29) then
     let source ← match interp with
@@ -332,6 +377,116 @@ def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
     retainedPathStorage (← view source) (← view out) source out
     return out
   else insertPath input text force interp page keepOld
+
+/-- Source election and finite original byte equations suffice for the public dispatcher
+and for the ordered symbol names decoded at the elected extents. -/
+theorem setClassPath_stored (source : view src = .ok v) (layout : StoredRunpath.prepare v src text = .ok p)
+    (resources : PathIndex.Resources v.format src text #[p.site] (fun _ => true) picked p.fixed p.frame) :
+    let out := StoredNeeded.emit src (PathIndex.words v.format picked ++ p.fixed)
+    setClassPath src text false none page keepOld = .ok out ∧
+      StoredRunpath.names v.format (p.symbol.bytes out) (p.strings.bytes out) =
+      StoredRunpath.names v.format (p.symbol.bytes src) (p.strings.bytes src) := by
+  have assigned := assignPathIndices_useful (linked := p.site.field) (initial := p.site.old) resources
+  have sym := assignPathIndices_frame resources (span := p.symbol) (by simp [StoredRunpath.Plan.frame])
+  have pool := assignPathIndices_frame resources (span := p.strings) (by simp [StoredRunpath.Plan.frame])
+  constructor
+  · simp [setClassPath, source, StoredRunpath.set, layout, assigned, Bind.bind, Except.bind, Pure.pure, Except.pure]
+  · rw [sym,pool]
+
+
+namespace StoredRunpath
+
+/-- The retained prefix, one new row, and the next source NULL establish the
+entire fresh scan. The writer only needs original observations and capacity. -/
+theorem appended_prefix (r : Read) (ss : List Span)
+    (sourceRows : r.head.rows src = .ok r.rows)
+    (room : r.rows.length+1 < r.head.dyn.file.len/r.head.v.format.dynamic.size)
+    (following : (r.head.row src (r.rows.length+1)).1 = 0)
+    (tagFit : 29 < 256^(r.head.field r.rows.length .tag).len)
+    (indexFit : index < 256^(r.head.field r.rows.length .value).len) :
+    let p := makePlan src r ss
+    let ws := PathIndex.words r.head.v.format [(p.site,index)] ++ p.fixed
+    Prefix src ws p.frame r.head (r.rows ++ [(29,index)]) := by
+  let h := r.head
+  let rs := r.rows
+  let p := makePlan src r ss
+  let ws := PathIndex.words h.v.format [(p.site,index)] ++ p.fixed
+  have orig := active_source sourceRows
+  have tagMem (j : Nat) (hj : j < r.rows.length) : h.field j .tag ∈ p.frame := by
+    simp [p,makePlan,Plan.frame,h,Header.prefixSpans]
+    exact Or.inr (Or.inr (Or.inr (Or.inl ⟨j,hj,Or.inl rfl⟩)))
+  have valMem (j : Nat) (hj : j < r.rows.length) : h.field j .value ∈ p.frame := by
+    simp [p,makePlan,Plan.frame,h,Header.prefixSpans]
+    exact Or.inr (Or.inr (Or.inr (Or.inl ⟨j,hj,Or.inr rfl⟩)))
+  have retained (j : Fin rs.length) :
+      Cell src h.v.format ws p.frame (h.field j .tag) rs[j].1 ∧
+      Cell src h.v.format ws p.frame (h.field j .value) rs[j].2 := by
+    have atj : h.row src j = rs[j] := by simpa [rs,h] using orig.2 j
+    exact ⟨.retained (tagMem _ j.isLt) (congrArg Prod.fst atj),.retained (valMem _ j.isLt) (congrArg Prod.snd atj)⟩
+  have lastTag : Cell src h.v.format ws p.frame (h.field rs.length .tag) 29 :=
+    .written (by simp [ws,p,makePlan,PathIndex.words,h,rs]) tagFit
+  have lastValue : Cell src h.v.format ws p.frame (h.field rs.length .value) index :=
+    .written (by simp [ws,p,makePlan,PathIndex.words,h,rs]) indexFit
+  refine ⟨by simpa using room,?_,?_,?_,?_⟩
+  · intro x hx
+    simp only [List.mem_append,List.mem_singleton] at hx
+    rcases hx with a|rfl
+    · exact orig.1 x a
+    · exact (by decide : (29 : Nat) ≠ 0)
+  · intro j
+    by_cases lt : j.val < rs.length
+    · simpa [rs,List.getElem_append_left lt] using (retained ⟨j.val,lt⟩).1
+    · have eq : j.val = rs.length := by have := j.isLt; simp [rs] at *; omega
+      simpa [rs,eq,List.getElem_append_right (Nat.le_of_not_lt lt)] using lastTag
+  · intro j
+    by_cases lt : j.val < rs.length
+    · simpa [rs,List.getElem_append_left lt] using (retained ⟨j.val,lt⟩).2
+    · have eq : j.val = rs.length := by have := j.isLt; simp [rs] at *; omega
+      simpa [rs,eq,List.getElem_append_right (Nat.le_of_not_lt lt)] using lastValue
+  · simp only [List.length_append,List.length_singleton]
+    exact .retained (by simp [makePlan,Plan.frame]) following
+
+
+/-- Independent, finite source facts for the stored request. All byte readers
+in this record use the original file. -/
+structure Source (v : View) (src text : ByteArray) (r : Read) (ss : List Span) (i : Nat) : Prop where
+  viewSource : view src = .ok v
+  format : v.format = r.head.v.format
+  headerSource : (header src.size).run src = .ok (r.head,ss)
+  rowsSource : r.head.rows src = .ok r.rows
+  symbolSource : r.head.symbol src.size r.rows = .ok r.sym
+  namesSource : names r.head.v.format (r.sym.file.bytes src) (r.head.pool.file.bytes src) = .ok r.names
+  preparation : prepare v src text = .ok (makePlan src r ss)
+  room : r.rows.length+1 < r.head.dyn.file.len/r.head.v.format.dynamic.size
+  following : (r.head.row src (r.rows.length+1)).1 = 0
+  tagBound : 29 < 256^(r.head.field r.rows.length .tag).len
+  indexBound : i < 256^(r.head.field r.rows.length .value).len
+  denotes : (StringTable.mk (r.head.pool.file.bytes src)).lookup i = some text
+  allocation : let p := makePlan src r ss
+               PathIndex.Resources v.format src text #[p.site] (fun _ => true) [(p.site,i)] p.fixed p.frame
+
+theorem set_fresh (source : Source v src text r ss i) :
+    ∃ out, setClassPath src text false none page keepOld = .ok out ∧
+      read out = .ok (⟨r.head,r.rows ++ [(29,i)],r.sym,r.names⟩,ss) ∧
+      (StringTable.mk (r.head.pool.file.bytes out)).lookup i = some text := by
+  let p := makePlan src r ss
+  let ws := PathIndex.words v.format [(p.site,i)] ++ p.fixed
+  have assigned := source.allocation
+  have licence : StoredNeeded.Licensed src ws p.frame := assigned.2
+  refine ⟨StoredNeeded.emit src ws,(setClassPath_stored source.viewSource source.preparation assigned).1,?_,?_⟩
+  · apply read_emit source.headerSource _ licence
+    · rw [show ws = PathIndex.words r.head.v.format [(p.site,i)] ++ p.fixed by simp [ws,source.format]]
+      exact appended_prefix r ss source.rowsSource source.room source.following source.tagBound source.indexBound
+    · simpa [Header.symbol_append] using source.symbolSource
+    · simp [p,makePlan,Plan.frame]
+    · simp [p,makePlan,Plan.frame]
+    · exact source.namesSource
+    · intro s member
+      simp [p,makePlan,Plan.frame,member]
+  · rw [StoredNeeded.emit_read licence (by simp [p,makePlan,Plan.frame] : r.head.pool.file ∈ p.frame)]
+    exact source.denotes
+
+end StoredRunpath
 
 /-- Realize per-role search texts through independently selected source indices. -/
 def assignRolePaths (v : View) (input : ByteArray) (goals : List (Option ByteArray))

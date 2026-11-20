@@ -121,7 +121,7 @@ def dynStrings (e : ElfFile) (tag : DynTag) : Except String (List ByteArray) := 
 
 def lastDynString (e : ElfFile) (tag : DynTag) : Option ByteArray := do
   let rows ← e.dynamic
-  let row ← rows.toList.reverse.find? (·.tag == tag)
+  let row ← rows.findRev? (·.tag == tag)
   (← e.dynstr).lookup row.value.toNat
 
 def resolveDynstrName (e : ElfFile) (off : UInt64) : Option String :=
@@ -163,13 +163,82 @@ end Run
 
 /-! ## Op dispatch helpers (shared across subcommands) -/
 
+section
+open Patchelf.Elf
+
+/-- Observe a declared payload at the same displacement after its owning
+    table is re-elected. A segment is selected by its ordinal within its type,
+    and a section by its original byte name, type and ordinal within that group. -/
+inductive SizeReader where
+  | file (pos : Nat)
+  | segment (kind : Layout.PhType) (ordinal relative : Nat)
+  | sectionData (kind : Layout.ShType) (name : Option ByteArray) (ordinal relative : Nat)
+
+def SizeReader.read (r : SizeReader) (e : ElfFile) (bs : ByteArray) : Option UInt8 := do
+  match r with
+  | .file pos => bs[pos]?
+  | .segment kind ordinal relative =>
+    let ph ← (e.phdrs.filter (·.type == kind))[ordinal]?
+    guard (relative < ph.filesz.val)
+    bs[ph.offset.val + relative]?
+  | .sectionData kind name ordinal relative =>
+    let sections := Decode.decodeShdrs bs e.header.shoff.val e.header.shnum.toNat
+    let sh ← (sections.filter fun s => s.type == kind &&
+      (e.shstrtab.bind (·.lookup s.name.toNat)) == name)[ordinal]?
+    guard (relative < sh.size.val)
+    bs[sh.offset.val + relative]?
+
+def dynamicSizeReaders (input : ByteArray) (e : ElfFile) (i j : Nat) :
+    List SizeReader := Id.run do
+  let ph := e.header.phoff.val
+  let sh := e.header.shoff.val
+  let ps := ph + j * Layout.phdrSize + 32
+  let ss := sh + i * Layout.shdrSize + 32
+  let contains (start size pos : Nat) := start ≤ pos && pos < start + size
+  let sections := Decode.decodeShdrs input sh e.header.shnum.toNat
+  let mut reads := []
+  for pos in List.range' ps 16 ++ List.range' ss 8 do
+    if contains 0 Layout.ehdrSize pos ||
+        (contains ph (e.phdrs.size * Layout.phdrSize) pos && !contains ps 16 pos) ||
+        (contains sh (sections.size * Layout.shdrSize) pos && !contains ss 8 pos) then
+      reads := .file pos :: reads
+    for (p,k) in e.phdrs.zipIdx do
+      if k != j && hasProgramPayload p && contains p.offset.val p.filesz.val pos &&
+          !(p.type == Layout.PhType.PT_PHDR && p.offset.val == ph &&
+            p.filesz.val == e.phdrs.size * Layout.phdrSize) then
+        let n := (e.phdrs.extract 0 k).countP (·.type == p.type)
+        reads := .segment p.type n (pos-p.offset.val) :: reads
+    for (s,k) in sections.zipIdx do
+      if k != i && s.type != Layout.ShType.SHT_NOBITS && s.type != Layout.ShType.SHT_NULL &&
+          contains s.offset.val s.size.val pos then
+        let name := e.shstrtab.bind (·.lookup s.name.toNat)
+        let n := (sections.extract 0 k).countP fun t =>
+          t.type == s.type && (e.shstrtab.bind (·.lookup t.name.toNat)) == name
+        reads := .sectionData s.type name n (pos-s.offset.val) :: reads
+  return reads
+
+def retainsDynamicSizeBytes (src out : ByteArray) (before edited : ElfFile) : Bool := Id.run do
+  let some i := before.dynamicIdx | return true
+  let some old := before.sections[i]? | return true
+  let some new := edited.sections[i]? | return true
+  if new.encodedSize ≤ old.encodedSize then return true
+  let reads := before.phdrs.zipIdx.toList.flatMap fun (p,j) =>
+    if p.type == Layout.PhType.PT_DYNAMIC && p.offset == old.offset && p.vaddr == old.addr then
+      dynamicSizeReaders src before i j else []
+  if reads.isEmpty then return true
+  let .ok parsed := parse out | return false
+  return reads.all fun r => (r.read before src).any fun byte => r.read parsed.elf out == some byte
+
+end
+
 /-- Wrap a typed-op that requires `e.dynamic.isSome`.  Routes
     bytes → typed → op → bytes → `encodeWith opts.pageSize`.
 
     `opts.pageSize` (from `--page-size`) is forwarded to the layout
     engine; `none` lets it auto-detect from the binary. -/
 def runDynOp (opts : Options) (opName : String) (e : Patchelf.Elf.ElfFile)
-    (f : (v : Patchelf.Elf.ValidElfFile) → v.dynamic.isSome → Patchelf.Elf.ValidElfFile) :
+    (f : (v : Patchelf.Elf.ValidElfFile) → v.dynamic.isSome → Patchelf.Elf.ValidElfFile)
+    (source : Option ByteArray := none) :
     Except CliError RunResult :=
   match Patchelf.Elf.Adapter.ofElfFile e with
   | .error err =>
@@ -181,7 +250,10 @@ def runDynOp (opts : Options) (opName : String) (e : Patchelf.Elf.ElfFile)
           let hSome : v.dynamic.isSome := by rw [h]; rfl
           let v' := f v hSome
           let e' := Patchelf.Elf.Adapter.toElfFile e v'
-          .ok (.bytes (Patchelf.Elf.encodeEditWith opts.pageSize e e'))
+          let bytes := Patchelf.Elf.encodeEditWith opts.pageSize e e' source
+          if source.any (fun input => !retainsDynamicSizeBytes input bytes e e') then
+            .error (Run.badPrecondition opName "dynamic table growth conflicts with a retained header byte")
+          else .ok (.bytes bytes)
 
 /-- No-precondition wrapper.  See `runDynOp` for the page-size note. -/
 def runOpNoPre (opts : Options) (e : Patchelf.Elf.ElfFile)
@@ -498,7 +570,7 @@ def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (pat
       (e.dynstr.bind (·.lookup row.value.toNat)) == some path
   if already then .ok (.bytes input)
   else withVersionPath input e fun definitions =>
-    runDynOp opts "setRpath" e fun tv h =>
+    runDynOp (source := some input) opts "setRpath" e fun tv h =>
       Patchelf.Elf.replacePathBytes input e tv opts.forceRpath path h definitions
 
 def replacePathRows (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
