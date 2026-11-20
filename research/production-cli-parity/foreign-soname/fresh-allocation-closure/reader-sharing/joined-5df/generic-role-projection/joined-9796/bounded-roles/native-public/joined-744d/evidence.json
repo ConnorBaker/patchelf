@@ -1,0 +1,95 @@
+{
+  "product": "744d274af14e705741beb2afd36f7cc0ef3ad256",
+  "normal_executable": "74ae80f7a80b84216b4465cae8c2e71200de6709d403ddc63bf5aadf15c2eb39",
+  "production_bindings_sha256": "ca7eefdecdbb2ae9dd2e78411bcc1ba7ac4e4be3abf45e88590fc0ba308e8c27",
+  "production_transitive_bindings": 5430,
+  "initial_research_fresh": 26,
+  "initial_research_retained": 21,
+  "unchanged_ten_source_outcomes_sha256": "fac7d5fcb571b2f8714f3615113a448354b34d15421838f4c4e9fa1f03b65d6d",
+  "outcomes": {
+    "apt-dynamic592-strsz1703": {
+      "status": 0,
+      "stdout": "'Patchelf.Research.NativeSetFile.source_publish_both' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the ordinary write action, the split path, retained names, relocation retention and native validation at stored index 1508",
+      "stderr": "",
+      "input_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "request": "libc.so.6"
+    },
+    "apt-dynamic528-strsz1703": {
+      "status": 0,
+      "stdout": "'Patchelf.Research.NativeSetFile.source_publish_both' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the ordinary write action, the split path, retained names, relocation retention and native validation at stored index 1508",
+      "stderr": "",
+      "input_sha256": "cb2d4e1693f6c645ff04cb413675ee53b7dad86896393cef060187c9184fc5e5",
+      "request": "libc.so.6"
+    },
+    "apt-dynamic528-strsz1702": {
+      "status": 0,
+      "stdout": "'Patchelf.Research.NativeSetFile.source_publish_both' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the ordinary write action, the split path, retained names, relocation retention and native validation at stored index 1508",
+      "stderr": "",
+      "input_sha256": "baec244a3c8cd60130f44bf7291fccf631cc03d40482bca4eb968f2781e451b8",
+      "request": "libc.so.6"
+    },
+    "apt-dynamic528-strsz1555": {
+      "status": 0,
+      "stdout": "'Patchelf.Research.NativeSetFile.source_publish_both' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the ordinary write action, the split path, retained names, relocation retention and native validation at stored index 1508",
+      "stderr": "",
+      "input_sha256": "ec2745309dd207f0bfb9c98c65fa1844af2368deb63064924d98ea93c79b8448",
+      "request": "libc.so.6"
+    },
+    "apt-dynamic512-strsz1555": {
+      "status": 1,
+      "stdout": "'Patchelf.Research.NativeSetFile.source_publish_both' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "stderr": "uncaught exception: original source fails stored qualification",
+      "input_sha256": "f9c9b1f83b1518dd674844ca6880a1a5533375ab9bbbccc62428ade80c8ec3cc",
+      "request": "libc.so.6"
+    },
+    "decoy1541-dynamic592-strsz1703": {
+      "status": 0,
+      "stdout": "'Patchelf.Research.NativeSetFile.source_publish_both' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the ordinary write action, the split path, retained names, relocation retention and native validation at stored index 1540",
+      "stderr": "",
+      "input_sha256": "dcfc793f4638d33940258b2de02777bc231b33cb6befafa0e12dbeb09333f8ac",
+      "request": "GLIBCXX_3.4.32"
+    },
+    "decoy1541-dynamic528-strsz1703": {
+      "status": 0,
+      "stdout": "'Patchelf.Research.NativeSetFile.source_publish_both' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the ordinary write action, the split path, retained names, relocation retention and native validation at stored index 1540",
+      "stderr": "",
+      "input_sha256": "71024394b08a5a98b9df30643d5ae9a2a4e58ff44ba61e42e5c261afef36aa22",
+      "request": "GLIBCXX_3.4.32"
+    },
+    "decoy1541-dynamic528-strsz1702": {
+      "status": 0,
+      "stdout": "'Patchelf.Research.NativeSetFile.source_publish_both' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the ordinary write action, the split path, retained names, relocation retention and native validation at stored index 1540",
+      "stderr": "",
+      "input_sha256": "3e0d043b7de2843c6229a477113d5a2755dcdf8ba1c3bc2d0a9370e4cb1995b7",
+      "request": "GLIBCXX_3.4.32"
+    },
+    "decoy1541-dynamic528-strsz1555": {
+      "status": 0,
+      "stdout": "'Patchelf.Research.NativeSetFile.source_publish_both' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the ordinary write action, the split path, retained names, relocation retention and native validation at stored index 1540",
+      "stderr": "",
+      "input_sha256": "bf2b3e6c561b78441145bd63c3ea6307d6d2a03b1cbb768f0f3817fbf2f64cde",
+      "request": "GLIBCXX_3.4.32"
+    },
+    "decoy1541-dynamic512-strsz1555": {
+      "status": 1,
+      "stdout": "'Patchelf.Research.NativeSetFile.source_publish_both' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "stderr": "uncaught exception: original source fails stored qualification",
+      "input_sha256": "b1c8c62b48f5c45a29e66c15e52e4e26c430e2b3ea86f7d3cbc39b63aa36df4f",
+      "request": "GLIBCXX_3.4.32"
+    }
+  },
+  "provider_cases": {
+    "1541-pool-program": {
+      "request": "GLIBCXX_3.4.32",
+      "source_sha256": "d6b063466b773871bb78c2ba8864e1abd836f62c14164b43cd35cb7f3ad64c5e",
+      "public_source_result": "'Patchelf.Research.NativeSetFile.source_publish_both' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the ordinary write action, the split path, retained names, relocation retention and native validation at stored index 1540",
+      "ordinary_B_and_744d_output_sha256": "5cddbec5d8bb8bcdca64efde8d2e7b95d0f17f38abbeef098de47ed909ec3df7"
+    },
+    "1541-pool-section": {
+      "request": "GLIBCXX_3.4.32",
+      "source_sha256": "feea70a40c1cb5356650cf1ca6277e1dc342791a1e236ea8d4096eea13d97ed1",
+      "public_source_result": "'Patchelf.Research.NativeSetFile.source_publish_both' depends on axioms: [propext, Classical.choice, Quot.sound]\noriginal source proves the ordinary write action, the split path, retained names, relocation retention and native validation at stored index 1540",
+      "ordinary_B_and_744d_output_sha256": "69019ed777b0b1fb84158dd7f47b901b6abb6011c75c84925b714946b4341def"
+    }
+  }
+}
