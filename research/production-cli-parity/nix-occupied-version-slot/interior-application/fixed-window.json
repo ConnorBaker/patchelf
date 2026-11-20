@@ -1,0 +1,54 @@
+{
+  "compiler": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "editor": "9e19de0c068b15bd3c2a8038321e8c37caacbe81c32a39167317f4abe4eff68b",
+  "modePublication": "76c3e799fe53aca504ce0c9918c73c8ab535ef4c90d201f1cbbf716b793d482b",
+  "build": {
+    "FixedRead": {
+      "source": "6bc0e887d79f9f0fb59239e5e54fe5bf6d0aefcb5e3ea9021218896006a25bb8",
+      "direct": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "ModePublication.olean": "76c3e799fe53aca504ce0c9918c73c8ab535ef4c90d201f1cbbf716b793d482b"
+      },
+      "axioms": "'ApplicationRead.licenses_iff' depends on axioms: [propext, Classical.choice, Quot.sound]\n'ApplicationRead.useful' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "olean": "7c79cef7fd5e698975186e5d61117a4e14142f04e800f021b726069325cecff8"
+    },
+    "WindowCase": {
+      "source": "90eb817645e7aa50832239d98279a0a370ad9d616fe3308ec1e275bfebefde87",
+      "direct": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "FixedRead.olean": "7c79cef7fd5e698975186e5d61117a4e14142f04e800f021b726069325cecff8"
+      },
+      "axioms": "",
+      "olean": "ca94c43619158abbd4f92530939eb2e7c2f3b7c24bb0d1ae3785174264af4cec"
+    }
+  },
+  "cases": [
+    {
+      "mode": "ordinary",
+      "source": "d1d12cae3ab9316c87e2236e8b4057f298bac709622ca90deaa934e7460d5c8b",
+      "output": "811564d04d0dd69c7b2310a8abb7e54b967b69308baac66296ab40fd8a996b1f",
+      "request": "$ORIGIN/alternate",
+      "results": [
+        "header and equal overlapping assignment: true",
+        "changed assignment: false",
+        "empty at EOF: true",
+        "empty past EOF: false",
+        "equal at 2629, changed at 2637, source length 196977"
+      ]
+    },
+    {
+      "mode": "forced",
+      "source": "a3aeb7f1ec3934d1d0c14c94e5f38c5c415734902bd337c88e61b79ccb24b8ba",
+      "output": "ccec6856fdbd3969a6e5bd493066226e4a44bb75729961c2b4e0a8874a062004",
+      "request": "$ORIGIN/alternate",
+      "results": [
+        "header and equal overlapping assignment: true",
+        "changed assignment: false",
+        "empty at EOF: true",
+        "empty past EOF: false",
+        "equal at 2629, changed at 2637, source length 196977"
+      ]
+    }
+  ],
+  "fixtures": "993e47d4f0d559f4042ca8ea5a10237a3bf8d193540b468f95f7d5ee86a0fa37"
+}
