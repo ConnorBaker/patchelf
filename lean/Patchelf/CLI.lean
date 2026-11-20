@@ -647,14 +647,32 @@ def runClearSymbolVersion (p : Parsed) : IO UInt32 :=
 
 /-- Prepare both lookup tables for the final symbol order. The returned
     permutation also determines the symbol referents of relocation rows. -/
-def finishRenamedSymbols (tv : Patchelf.Elf.ValidElfFile) :
-    Patchelf.Elf.ValidElfFile × Option (Nat × Array Nat) :=
-  let (tv, perm) := Patchelf.Elf.gnuHashRebuildOp tv
+def finishRenamedSymbols (source : ElfFile) (tv : Patchelf.Elf.ValidElfFile) :
+    Except CliError (Patchelf.Elf.ValidElfFile × Option (Nat × Array Nat)) := do
+  let (tv, perm) ← match source.gnuHashRaw, tv.gnuHash, tv.dynsym with
+    | some bytes, some gnu, some syms => do
+      -- The structural decoder bounds its arrays even on malformed input.
+      -- Rebuilding requires the entire declared bloom and bucket arrays.
+      let t := gnu.table
+      if bytes.size < 16 || t.bloom.isEmpty || t.buckets.isEmpty ||
+          t.bloom.size != (Patchelf.Elf.Reader.readU32 bytes 8).toNat ||
+          t.buckets.size != (Patchelf.Elf.Reader.readU32 bytes 0).toNat then
+        throw (Run.badPrecondition "rename-dynamic-symbols" ".gnu.hash table header out of range")
+      if t.chain.isEmpty then
+        if t.buckets.any (· != 0) then
+          throw (Run.badPrecondition "rename-dynamic-symbols" ".gnu.hash bucket has no chain")
+        -- A file with only imports can have a dummy symndx and no exports.
+        pure (tv, none)
+      else
+        if t.symndx.toNat + t.chain.size != syms.symbols.size then
+          throw (Run.badPrecondition "rename-dynamic-symbols" ".gnu.hash chain does not cover symbol suffix")
+        pure (Patchelf.Elf.gnuHashRebuildOp tv)
+    | _, _, _ => pure (tv, none)
   let hashes := tv.sysvHash.map fun sh =>
     match tv.dynsym with
     | none => sh
     | some syms => { table := Patchelf.Elf.rebuildSysVHash sh.table tv.dynstr syms.symbols }
-  ({ tv with sysvHash := hashes }, perm)
+  return ({ tv with sysvHash := hashes }, perm)
 
 /-- Rename the matching dynamic symbols, rebuild both name indexes for the
     final symbol order, and carry relocation references through the same
@@ -670,7 +688,7 @@ def renameOnce (opts : Options) (e : ElfFile) (oldName newName : String) :
     let hOk : Patchelf.Elf.RenameDynamicSymbolsOk tv newName :=
       { hasDynsym := hDs, offsetFits := hFit }
     let tv1 := Patchelf.Elf.renameDynamicSymbols tv oldName newName hOk
-    let (tv2, perm) := finishRenamedSymbols tv1
+    let (tv2, perm) ← finishRenamedSymbols e tv1
     let e' := (Patchelf.Elf.Adapter.toElfFile e tv2).remapRelocs perm
     .ok (Patchelf.Elf.encodeEditWith opts.pageSize e e')
   else throw (Run.badPrecondition "renameDynamicSymbol" "UInt32 offset overflow")

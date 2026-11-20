@@ -110,7 +110,7 @@ def renameMany (opts : Options) (e : ElfFile) (pairs : List (String × String)) 
   let e := Adapter.applyOpt e e.dynsymIdx (some out) .dynsym
   let tv ← (Adapter.ofElfFile e).mapError fun err =>
     Run.badPrecondition "rename-dynamic-symbols" s!"{repr err}"
-  let (tv, perm) := finishRenamedSymbols tv
+  let (tv, perm) ← finishRenamedSymbols before tv
   let e := Adapter.applyDynsym e tv.dynsym
   let e := Adapter.applyVersym e tv.versym
   let e := Adapter.applyGnuHash e tv.gnuHash
