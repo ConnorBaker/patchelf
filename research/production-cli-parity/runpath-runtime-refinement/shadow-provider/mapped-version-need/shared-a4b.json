@@ -1,0 +1,58 @@
+{
+  "cases": [
+    {
+      "label": "disjoint codes",
+      "candidates": [
+        [
+          31
+        ],
+        [
+          42
+        ]
+      ],
+      "guest": 35,
+      "section": [
+        "000000: Version: 1  File: libchoice.so  Cnt: 1",
+        "0x0010:   Name: VER_1  Flags: none  Version: 2"
+      ],
+      "status": 1,
+      "error": "patchelf: uninterpreted linked string consumer\n",
+      "sentinel": true,
+      "witnessed_guest": 88,
+      "witnessed_section": [
+        "000000: Version: 1  File:   Cnt: 1",
+        "0x0010:   Name: VER_1  Flags: none  Version: 2"
+      ],
+      "output_guest": null,
+      "output_section": null
+    },
+    {
+      "label": "common code",
+      "candidates": [
+        [
+          31,
+          42
+        ],
+        [
+          42
+        ]
+      ],
+      "guest": 35,
+      "section": [
+        "000000: Version: 1  File: libchoice.so  Cnt: 1",
+        "0x0010:   Name: VER_1  Flags: none  Version: 2"
+      ],
+      "status": 1,
+      "error": "patchelf: uninterpreted linked string consumer\n",
+      "sentinel": true,
+      "witnessed_guest": 88,
+      "witnessed_section": [
+        "000000: Version: 1  File: other.so  Cnt: 1",
+        "0x0010:   Name: VER_1  Flags: none  Version: 2"
+      ],
+      "output_guest": null,
+      "output_section": null
+    }
+  ],
+  "editor": "b411160d9e66e53a28a54178c38d5126d65bbd7233e15ca42d42753827cf5f15"
+}

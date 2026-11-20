@@ -1,0 +1,76 @@
+{
+  "cases": [
+    {
+      "label": "absent",
+      "mapped_needed": 8,
+      "output": "10c7ba221cb8be366ba0b9d454ee4a9a40f06ffba768b873be082ecc9cc342d2",
+      "output_guest": {
+        "code": 35,
+        "error": ""
+      },
+      "section_needed": 41,
+      "sentinel": false,
+      "source": "160e00e5ff07de2b5fd331c6846a84280e62c03bcdbffd9156ff96100984d005",
+      "source_guest": {
+        "code": 35,
+        "error": ""
+      },
+      "status": 0,
+      "stderr": ""
+    },
+    {
+      "corrected": "ac2e314991f032298c29aa82250cbd2daf28caaf96a956d3cd5af2bc2292e57d",
+      "corrected_guest": {
+        "code": 127,
+        "error": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!\n"
+      },
+      "label": "count-one",
+      "mapped_needed": 8,
+      "output": "69db8fb823f8158daa59a13267fbdb2dd7edd3e4d3ba0a002daf158bc306cfd6",
+      "output_guest": {
+        "code": 35,
+        "error": ""
+      },
+      "section_needed": 41,
+      "sentinel": false,
+      "source": "7bf3b27d2a055e11924bfaa19464ce1e25d27a96c094db690d151e8463b2e38d",
+      "source_guest": {
+        "code": 35,
+        "error": ""
+      },
+      "status": 0,
+      "stderr": "",
+      "vn_file": 8
+    },
+    {
+      "corrected": "94941f30ac8e2fc12240096c8edef1ab79ffe36a73aac21586d601c298258fdc",
+      "corrected_guest": {
+        "code": 127,
+        "error": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!\n"
+      },
+      "label": "count-zero",
+      "mapped_needed": 8,
+      "output": "801b5b255f2109390a4e350f02eeda73ac5f56aea93838b3d8b4a5f9c80b821a",
+      "output_guest": {
+        "code": 35,
+        "error": ""
+      },
+      "section_needed": 41,
+      "sentinel": false,
+      "source": "b00535babb504e0c455f247a291cd76b5ad88ec90cab62e3ec22dfaf1ffd2a89",
+      "source_guest": {
+        "code": 35,
+        "error": ""
+      },
+      "status": 0,
+      "stderr": "",
+      "vn_file": 8
+    }
+  ],
+  "editor": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "providers": {
+    "libchoice.so": "511ababdd8f420c4167912e00082193a5121a19dc0ad749d354f7531d667a976",
+    "other.so": "2b6ecf8a257122a98cbb68ecb8ba33aa30123d5ea7fe532d8d9e1d616a2ab030"
+  },
+  "source": "160e00e5ff07de2b5fd331c6846a84280e62c03bcdbffd9156ff96100984d005"
+}
