@@ -1,0 +1,3 @@
+# Source proof client on the selected iterative reader
+
+Compile AuxiliaryFoldEq.lean against the new product (30fd3c01 or the byte-identical MappedRequirements in 13f4d27b). Its one-step and full reference equations let a source-only mapped-byte transport proof proceed by the old induction. The module costs 69 research lines on the new product closure; its sole import is MappedRequirements. The older comparison separately compiles against cb0cfbd6. Keeping those build contexts distinct prevents accidentally certifying an iterative reader against itself. The older verification packet and its 179 lines remain historical evidence. [Selected API](AuxiliaryFoldEq.lean), [predecessor packet](../README.md).
