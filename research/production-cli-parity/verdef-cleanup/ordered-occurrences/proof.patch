@@ -1,0 +1,390 @@
+--- a/QualifySelection.lean
++++ b/QualifySelection.lean
+@@ -50,7 +50,6 @@
+   let ⟨hdefhclear⟩ ← certify? (Apart ⟨a.v.shBase a.defs.index,a.v.format.sectionTable.size⟩ (a.window src))
+   let ⟨hdeffit⟩ ← certify? (e.defs.file.pos+e.defs.file.len ≤ src.size)
+   let ⟨hdefclear⟩ ← certify? (Apart e.defs.file (a.window src))
+-  let ⟨hraw⟩ ← certify? (definitionNames a.v.format a.defs.rows e.count ⟨a.strings src⟩ = .ok a.defs.names)
+   return ⟨{
+     magic := hmagic,wide := hwide,little := hlittle,revision := hrev,headerSize := hsize,
+     headerClear := hhclear,programClear := fun i hi => hprogram ⟨i,hi⟩,
+@@ -60,7 +59,7 @@
+     dynamicBacking := hdbacking,origin := horigin,address := haddress,dynamicClear := hdclear,
+     coordinateAddress := hcaddr,coordinateSize := hcsize,count := hcount,poolAddress := hpooladdr,
+     poolSize := hpoolsize,defAddress := hdefaddr,defBacking := hdefbacking,defHeaderClear := hdefhclear,
+-    defFits := hdeffit,defClear := hdefclear,rawNames := hraw }⟩
++    defFits := hdeffit,defClear := hdefclear }⟩
+ 
+ theorem proveSelection?_complete (a : Input) (src : ByteArray) (e : Selection a)
+     (q : SelectionResources a src e) : (proveSelection? a src e).isSome = true := by
+@@ -102,8 +101,7 @@
+     dif_pos q.defBacking,
+     dif_pos q.defHeaderClear,
+     dif_pos q.defFits,
+-    dif_pos q.defClear,
+-    dif_pos q.rawNames]
++    dif_pos q.defClear]
+   rfl
+ 
+ def sourceSelection? (a : Input) (src : ByteArray) : Except String (Σ e : Selection a, PLift (SelectionResources a src e)) := do
+--- a/SelectionResources.lean
++++ b/SelectionResources.lean
+@@ -49,6 +49,5 @@
+   defHeaderClear : Apart ⟨a.v.shBase a.defs.index,a.v.format.sectionTable.size⟩ (a.window src)
+   defFits : e.defs.file.pos+e.defs.file.len ≤ src.size
+   defClear : Apart e.defs.file (a.window src)
+-  rawNames : definitionNames a.v.format a.defs.rows e.count ⟨a.strings src⟩ = .ok a.defs.names
+ 
+ end Patchelf.Research.VerdefPath
+--- a/UsefulCleanup.lean
++++ b/UsefulCleanup.lean
+@@ -34,13 +34,13 @@
+     rw [←show a.dyn.addr = p .address from q.address,←extent]; exact q.dynamicBacking
+   have runtime := (fr.runtimeStrings a.v e.di q.pht a.dyn.file a.pool.file a.active a.pool.addr
+     q.dynamicIndex mapped off g.active q.dynamicClear q.coordinateAddress q.coordinateSize g.backing).trans refs
+-  have ver := fr.versionDefinitions a.v a.dyn a.pool e.defs e.ns e.di a.ds a.defs.index e.count
++  obtain ⟨rawNames,ver⟩ := fr.versionDefinitions a.v a.dyn a.pool e.defs e.ns e.di a.ds a.defs.index e.count
+     a.active a.defs g.definitions q.names q.namesFit q.namesClear q.pht g.dynamic g.pool
+     q.poolIndex q.defIndex q.defSection q.dynamicIndex q.dynamicBacking a.dyn.file mapped q.origin
+     g.active q.dynamicClear g.active q.dynamicClear q.count q.poolAddress q.poolSize g.backing
+     q.defAddress q.defBacking q.defHeaderClear q.defFits q.defClear
+-  have after := definitionNames_of_hits (newPool := ⟨a.pool.file.bytes dst⟩) q.rawNames
+-    (fun x hx => names x.1 x.2 hx (definitionNames_source_hits q.rawNames x hx))
++  have after := definitionNames_of_hits (newPool := ⟨a.pool.file.bytes dst⟩) rawNames
++    (fun x hx => names x.1 x.2 hx (definitionNames_source_hits rawNames x hx))
+   rw [after] at ver
+   have version : a.v.versionDefinitions dst = .ok a.defs := ver
+   have step := checked_reads a src text parsed named runtime version
+--- a/VerdefNames.lean
++++ b/VerdefNames.lean
+@@ -1,149 +1,74 @@
+ import Patchelf.Elf.VersionDefinitions
+-import Init.Data.Range.Lemmas
++namespace Patchelf.Research.VerdefPath
++open Elf ClassView
+ 
+-namespace Patchelf.Research.VerdefPath
+-open Patchelf.Elf Patchelf.Elf.ClassView
++private theorem resolve_iff (offsets : List Nat) (pool : StringTable) (names : List (Nat × ByteArray)) :
++    offsets.mapM (definitionName pool) = .ok names ↔
++      names.map Prod.fst = offsets ∧ ∀ x ∈ names, pool.lookup x.1 = some x.2 := by
++  induction offsets generalizing names with
++  | nil => cases names <;> simp [Pure.pure,Except.pure]
++  | cons k ks ih =>
++    cases names with
++    | nil =>
++      cases lookup : pool.lookup k <;> simp [List.mapM_cons,definitionName,lookup,Bind.bind,Except.bind,Pure.pure,Except.pure]
++      split <;> simp
++    | cons x xs =>
++      rcases x with ⟨j,v⟩
++      cases lookup : pool.lookup k with
++      | none =>
++        simp [List.mapM_cons,definitionName,lookup,Bind.bind,Except.bind]
++        rintro rfl _ known
++        simp [lookup] at known
++      | some a =>
++        simp only [List.mapM_cons,definitionName,lookup,Bind.bind,Except.bind,Pure.pure,Except.pure]
++        cases tail : ks.mapM (definitionName pool) with
++        | error e =>
++          simp [tail] at ih
++          simp
++          grind
++        | ok ys =>
++          simp [tail] at ih
++          simp
++          grind
+ 
+-private abbrev Replay (pre : Prop) (post : α → Prop) (old new : Except String α) : Prop :=
+-  ∀ v, old = .ok v → post v → pre ∧ new = .ok v
++private theorem listArray_iff (x : Except String (List α)) (a : Array α) :
++    List.toArray <$> x = .ok a ↔ x = .ok a.toList := by
++  cases x with
++  | error => simp [Functor.map,Except.map]
++  | ok xs =>
++    change (Except.ok xs.toArray : Except String _) = .ok a ↔ (Except.ok xs : Except String _) = .ok a.toList
++    simp only [Except.ok.injEq]
++    constructor
++    · rintro rfl; simp
++    · rintro rfl; simp
+ 
+-private def stepPost (good : σ → Prop) : ForInStep σ → Prop
+-  | .done s | .yield s => good s
+-
+-private theorem listReplay (good : σ → Prop) (left right : Nat → σ → Except String (ForInStep σ))
+-    (step : ∀ i s, Replay (good s) (stepPost good) (left i s) (right i s))
+-    (items : List Nat) (s : σ) : Replay (good s) good (forIn items s left) (forIn items s right) := by
+-  induction items generalizing s with
+-  | nil =>
+-    intro v ok valid
+-    cases ok
+-    exact ⟨valid,rfl⟩
+-  | cons i tail ih =>
+-    intro v ok valid
+-    rw [List.forIn_cons] at ok ⊢
+-    cases first : left i s with
+-    | error e => simp [first,Bind.bind,Except.bind] at ok
+-    | ok st =>
+-      cases st with
+-      | done x =>
+-        have same : x = v := by simpa [first,Bind.bind,Except.bind,Pure.pure,Except.pure] using ok
+-        subst v
+-        obtain ⟨prior,next⟩ := step i s _ first valid
+-        exact ⟨prior,by simp [next,Bind.bind,Except.bind,Pure.pure,Except.pure]⟩
+-      | yield x =>
+-        have rest : forIn tail x left = .ok v := by simpa [first,Bind.bind,Except.bind] using ok
+-        obtain ⟨mid,fresh⟩ := ih x v rest valid
+-        obtain ⟨prior,next⟩ := step i s _ first mid
+-        exact ⟨prior,by simp [next,fresh,Bind.bind,Except.bind]⟩
+-
+-private theorem rangeReplay (good : σ → Prop) (left right : Nat → σ → Except String (ForInStep σ))
+-    (step : ∀ i s, Replay (good s) (stepPost good) (left i s) (right i s))
+-    (n : Nat) (s : σ) :
+-    Replay (good s) good (forIn [:n] s left) (forIn [:n] s right) := by
+-  simp only [Std.Legacy.Range.forIn_eq_forIn_range']
+-  exact listReplay good left right step _ s
+-
+-private abbrev Names := Array (Nat × ByteArray)
+-private abbrev State := MProd Nat Names
+-private def AllHits (P : Nat × ByteArray → Prop) (names : Names) := ∀ x ∈ names, P x
+-
+-private theorem sameBind (action : Except String Unit)
+-    (left right : Unit → Except String α)
+-    (rest : Replay pre post (left ()) (right ())) :
+-    Replay pre post (action >>= left) (action >>= right) := by
+-  cases action with
+-  | error e => intro v h; contradiction
+-  | ok u => cases u; exact rest
+-
+-private theorem mapReplay (old new : Except String σ)
+-    (k : σ → Except String α) (body : Replay pre good old new)
+-    (finish : ∀ s, Replay (good s) post (k s) (k s)) :
+-    Replay pre post (old >>= k) (new >>= k) := by
+-  intro v h valid
+-  cases res : old with
+-  | error e => simp [res,Bind.bind,Except.bind] at h
+-  | ok s =>
+-    have hk : k s = .ok v := by simpa [res,Bind.bind,Except.bind] using h
+-    obtain ⟨prior,same⟩ := body s res (finish s v hk valid).1
+-    exact ⟨prior,by simpa [same,Bind.bind,Except.bind] using hk⟩
+-
+-private theorem returned (work : Except String Unit) (x : α)
+-    (hit : (do work; pure PUnit.unit; pure x : Except String α) = .ok y) : y = x := by
+-  cases work with
+-  | error => contradiction
+-  | ok u => cases u; cases hit; rfl
+-
+-/-- Replay each actually consumed name lookup. The final array is the ordered trace of
+-    lookups, so it also covers repeated offsets and auxiliary parent names. -/
+-private theorem walk (Q : Names → Prop)
+-    (seen : definitionNames f bytes count old = .ok names) (final : Q names)
+-    (push : ∀ ns k v, old.lookup k = some v → Q (ns.push (k,v)) →
+-      Q ns ∧ newPool.lookup k = some v) :
+-    Q #[] ∧ definitionNames f bytes count newPool = .ok names := by
+-  let good (s : State) := Q s.snd
+-  suffices law : Replay (good ⟨0,#[]⟩) Q (definitionNames f bytes count old)
+-      (definitionNames f bytes count newPool) from law _ seen final
++/-- Structural membership, order and name interpretation suffice to invert or construct the same read. -/
++theorem definitionNames_iff :
++    definitionNames f bytes count pool = .ok names ↔
++      definitionOffsets f bytes count = .ok (names.map Prod.fst) ∧
++      ∀ x ∈ names, pool.lookup x.1 = some x.2 := by
+   unfold definitionNames
+-  apply sameBind
+-  apply mapReplay (good:=good)
+-  · apply rangeReplay good
+-    intro i s
+-    dsimp only
+-    apply sameBind
+-    apply sameBind
+-    apply sameBind
+-    apply mapReplay (good:=good)
+-    · apply rangeReplay good
+-      intro j t
+-      dsimp only
+-      apply sameBind
+-      cases lookup : old.lookup (f.read bytes t.fst 4) with
+-      | none => intro v failed; contradiction
+-      | some name =>
+-        intro v hit valid
+-        have result := returned _ _ hit
+-        subst v
+-        obtain ⟨before,newHit⟩ := push _ _ _ lookup valid
+-        refine ⟨before,?_⟩
+-        simpa only [newHit] using hit
+-    · rintro ⟨aux,values⟩ v hit valid
+-      cases hit
+-      exact ⟨valid,rfl⟩
+-  · rintro ⟨atDef,values⟩ v hit valid
+-    cases hit
+-    exact ⟨valid,rfl⟩
+-
+-private theorem replay_hits (P : Nat × ByteArray → Prop)
+-    (seen : definitionNames f bytes count old = .ok names) (all : ∀ x ∈ names, P x)
+-    (preserve : ∀ k v, P (k,v) → old.lookup k = some v → newPool.lookup k = some v) :
+-    definitionNames f bytes count newPool = .ok names :=
+-  (walk (AllHits P) seen all fun _ k v lookup valid =>
+-    ⟨fun x h => valid x (Array.mem_push.mpr (Or.inl h)),
+-      preserve k v (valid _ (Array.mem_push_self ..)) lookup⟩).2
++  cases ents : definitionOffsets f bytes count with
++  | error e => simp [Bind.bind,Except.bind]
++  | ok offsets =>
++    simp only [Bind.bind,Except.bind,Array.mapM_eq_mapM_toList]
++    rw [listArray_iff,resolve_iff,Except.ok.injEq]
++    constructor
++    · rintro ⟨order,hits⟩
++      exact ⟨by apply Array.toList_inj.mp; simpa using order.symm,by simpa using hits⟩
++    · rintro ⟨order,hits⟩
++      exact ⟨by simpa using congrArg Array.toList order.symm,by simpa using hits⟩
+ 
+ theorem definitionNames_source_hits (seen : definitionNames f bytes count pool = .ok names) :
+-    ∀ x ∈ names, pool.lookup x.1 = some x.2 := by
+-  let good := AllHits (fun x => pool.lookup x.1 = some x.2)
+-  change good names
+-  apply Classical.byContradiction
+-  intro bad
+-  have emptyBad := (walk (newPool:=pool) (fun ns => ¬good ns) seen bad (by
+-    intro ns k v lookup badPush
+-    refine ⟨fun prior => badPush (fun x member => ?_),lookup⟩
+-    rcases Array.mem_push.mp member with prev | rfl
+-    · exact prior _ prev
+-    · exact lookup)).1
+-  exact emptyBad (by simp [good,AllHits])
+-
+-theorem definitionNames_transport (seen : definitionNames f bytes count old = .ok names)
+-    (same : ∀ x ∈ names, newPool.lookup x.1 = old.lookup x.1) :
+-    definitionNames f bytes count newPool = .ok names :=
+-  replay_hits (fun x => newPool.lookup x.1 = old.lookup x.1) seen same
+-    (fun _ _ eq hit => eq.trans hit)
++    ∀ x ∈ names, pool.lookup x.1 = some x.2 := (definitionNames_iff.mp seen).2
+ 
+ theorem definitionNames_of_hits (seen : definitionNames f bytes count old = .ok names)
+     (retained : ∀ x ∈ names, newPool.lookup x.1 = some x.2) :
+     definitionNames f bytes count newPool = .ok names :=
+-  replay_hits (fun x => newPool.lookup x.1 = some x.2) seen retained (fun _ _ ok _ => ok)
++  definitionNames_iff.mpr ⟨(definitionNames_iff.mp seen).1,retained⟩
++theorem definitionNames_transport (seen : definitionNames f bytes count old = .ok names)
++    (same : ∀ x ∈ names, newPool.lookup x.1 = old.lookup x.1) :
++    definitionNames f bytes count newPool = .ok names :=
++  definitionNames_of_hits seen (fun x hx => (same x hx).trans (definitionNames_source_hits seen x hx))
+ 
+ end Patchelf.Research.VerdefPath
+--- a/VerdefSelect.lean
++++ b/VerdefSelect.lean
+@@ -253,6 +253,7 @@
+     (defsBacking : v.backing src defs.addr defs.file.len = .ok defs.file)
+     (shtClear : Apart ⟨v.shBase ix,v.format.sectionTable.size⟩ cut)
+     (defsFit : defs.file.pos+defs.file.len ≤ src.size) (defsClear : Apart defs.file cut) :
++    definitionNames v.format old.rows count ⟨pool.file.bytes src⟩ = .ok old.names ∧
+     v.versionDefinitions dst = (do
+       let names ← definitionNames v.format old.rows count ⟨pool.file.bytes dst⟩
+       return ⟨old.index,old.rows,names⟩) := by
+@@ -260,11 +261,22 @@
+   have fields := fr.programs v pht di
+   have sht := fr.field v.format v.format.sectionTable (v.shBase ix) shtClear
+   have raw := fr.window defs.file defsFit defsClear
+-  simp only [View.versionDefinitions,lookup,dynRead,poolRead,poolIndex,defsIndex,defsRead,dynIndex,
+-    fields,fr.backing v pht,dynamicBacking,←runtimeSpan,runtimeBacking,
+-    fr.rows _ _ runtimeClear,fr.rows _ _ dynClear,runtimeRows,dynRows,countRead,addrRead,sizeRead,
+-    poolBacking,defsAddr,defsBacking,sht,raw,bind,Except.bind,pure,Except.pure,need] at observed ⊢
+-  repeat' split at observed <;> simp_all
+-  cases observed
+-  rfl
++  have areaEq : v.definitionArea dst = v.definitionArea src := by
++    simp only [View.definitionArea,lookup,dynRead,poolRead,poolIndex,defsIndex,defsRead,dynIndex,
++      fields,fr.backing v pht,dynamicBacking,←runtimeSpan,runtimeBacking,
++      fr.rows _ _ runtimeClear,fr.rows _ _ dynClear,runtimeRows,dynRows,countRead,addrRead,sizeRead,
++      poolBacking,defsAddr,defsBacking,sht,bind,Except.bind,pure,Except.pure]
++  cases area : v.definitionArea src with
++  | error => simp [View.versionDefinitions,area,Bind.bind,Except.bind] at observed
++  | ok a =>
++    have coords : a = ⟨ix,count,defs.file,pool.file⟩ := by
++      simp only [View.definitionArea,dynRead,poolRead,poolIndex,defsIndex,defsRead,dynIndex,dynamicBacking,
++        ←runtimeSpan,runtimeBacking,runtimeRows,dynRows,countRead,addrRead,sizeRead,poolBacking,
++        defsAddr,defsBacking,bind,Except.bind,pure,Except.pure,need] at area
++      repeat' split at area <;> simp_all
++    subst a
++    simp only [View.versionDefinitions,areaEq,area,DefinitionArea.denote,raw,bind,Except.bind,pure,Except.pure] at observed ⊢
++    split at observed <;> try contradiction
++    cases observed
++    exact ⟨by assumption,rfl⟩
+ end Patchelf.Research.VerdefPath
+--- a/sources.json
++++ b/sources.json
+@@ -46,9 +46,9 @@
+     {
+       "module": "VerdefNames",
+       "scope": "core",
+-      "physical": 149,
+-      "nonblank": 134,
+-      "sha256": "70a2d21b225d526771cc141ec0391c4a5c42dc3fe52306017343efd757d8269f",
++      "physical": 74,
++      "nonblank": 68,
++      "sha256": "3d736788491ec3282d00ded3b9eff8fc73654e9d1c50f5edcd1f610353f87bc8",
+       "imports": [
+         "Patchelf.Elf.VersionDefinitions",
+         "Init.Data.Range.Lemmas"
+@@ -100,9 +100,9 @@
+     {
+       "module": "VerdefSelect",
+       "scope": "core",
+-      "physical": 270,
+-      "nonblank": 251,
+-      "sha256": "3f53460433e32b53e3c9715bb5ecaf57a476ab1bdcfb1ff4ef797f9e132976da",
++      "physical": 282,
++      "nonblank": 263,
++      "sha256": "13486595bfb9c6e17148b19c03734729c2100d54192fbf7b4e917546eb2f60c7",
+       "imports": [
+         "Patchelf.Elf.VersionDefinitions"
+       ]
+@@ -110,9 +110,9 @@
+     {
+       "module": "SelectionResources",
+       "scope": "core",
+-      "physical": 54,
+-      "nonblank": 51,
+-      "sha256": "62cdc3b1b65b9ff4ac857e64f7399c524445c0c192f0641fe0fd09d9761c3c0e",
++      "physical": 53,
++      "nonblank": 50,
++      "sha256": "1418607cea7012599e996179b24448f8e8a762d785b9bbc2260c3a50e3f95b18",
+       "imports": [
+         "VerdefSelect",
+         "RangeReads"
+@@ -123,7 +123,7 @@
+       "scope": "core",
+       "physical": 50,
+       "nonblank": 48,
+-      "sha256": "f79f327f50f4f6c128c78ef1e74f3ee5964e999bd8b404e3c9ebc08b44c451a0",
++      "sha256": "a4230e10ab496531d63c85d7ed8ce72ae16d836e62b076d59e47064a34afffcd",
+       "imports": [
+         "SelectionResources",
+         "Dispatch",
+@@ -154,9 +154,9 @@
+     {
+       "module": "QualifySelection",
+       "scope": "qualification-and-witness",
+-      "physical": 113,
+-      "nonblank": 109,
+-      "sha256": "48e8711f118eaf95e6bec4ccee9b8f2408cb6d6cf0893cfc40d9e582d977a78d",
++      "physical": 111,
++      "nonblank": 107,
++      "sha256": "2ed8611ce0c59016d3d4b3ed14840d43812f95e0028de5e98130975338bd68bf",
+       "imports": [
+         "QualifyReadResources",
+         "SelectionResources"
+@@ -197,12 +197,12 @@
+   ],
+   "counts": {
+     "core": {
+-      "physical": 1325,
+-      "nonblank": 1228
++      "physical": 1261,
++      "nonblank": 1173
+     },
+     "qualification-and-witness": {
+-      "physical": 355,
+-      "nonblank": 330
++      "physical": 353,
++      "nonblank": 328
+     },
+     "audit-driver": {
+       "physical": 12,

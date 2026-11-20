@@ -1,0 +1,86 @@
+{
+  "toolchain": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "binary_sha256": "1ce419a51c9de84d38ea3b210e48749edbff03b6552dbea924c7dcd4924430a4",
+  "declared_modules": 18,
+  "audit": {
+    "StringReads": 34,
+    "Occurrences": 11,
+    "PathStrings": 30,
+    "RewriteRange": 55,
+    "VerdefNames": 12,
+    "VerdefSlot": 106,
+    "RangeReads": 23,
+    "Dispatch": 9,
+    "Obsolete": 14,
+    "VerdefSelect": 87,
+    "SelectionResources": 58,
+    "UsefulCleanup": 3,
+    "QualifyVerdefSlot": 105,
+    "QualifyReadResources": 24,
+    "QualifySelection": 43,
+    "QualifiedCleanup": 4,
+    "QualifyControls": 4
+  },
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "native": [
+    {
+      "variant": "defined",
+      "cc": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-nostdlib",
+        "-Wl,-soname,example.so",
+        "-Wl,--version-script=versions.map",
+        "-Wl,-rpath,/nix/store/00000000000000000000000000000000-versioned-runpath/lib",
+        "fixture.c",
+        "-o",
+        "defined.so"
+      ],
+      "source_sha256": "3e9f0494700d424b739b07d3920686c145c6b9df54a10894c07f0b15743c15ad",
+      "output_sha256": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b",
+      "request": [
+        "--set-rpath",
+        "/new",
+        "--output",
+        "defined-edited.so",
+        "defined.so"
+      ],
+      "version": "LIBEXAMPLE_1.0",
+      "dlvsym_result": 42,
+      "obsolete_full_path_count": 0
+    },
+    {
+      "variant": "natural-alias",
+      "cc": [
+        "cc",
+        "-shared",
+        "-fPIC",
+        "-nostdlib",
+        "-Wl,-soname,example.so",
+        "-Wl,--version-script=versions.map",
+        "-Wl,-rpath,/nix/store/00000000000000000000000000000000-versioned-runpath/lib",
+        "fixture.c",
+        "-o",
+        "natural-alias.so"
+      ],
+      "source_sha256": "123a01d85ee6348d23e69a6fda4a21f4b8e05afb48b93f8a4e1a8a47a832a63c",
+      "output_sha256": "21f7f5dd9d27eb62198bacec7291f115ff03c50d01eaec8db5e9991c8ca541ee",
+      "request": [
+        "--set-rpath",
+        "/new",
+        "--output",
+        "natural-alias-edited.so",
+        "natural-alias.so"
+      ],
+      "version": "lib",
+      "dlvsym_result": 42,
+      "obsolete_full_path_count": 1
+    }
+  ],
+  "witness": "defined.so: namesAway=true, qualified=true, reads=true, packet=true, selection=true, certified=true, oldBytes=65, definitions=2\nnatural-alias.so: namesAway=false, qualified=false, reads=false, packet=false, selection=true, certified=false, oldBytes=65, definitions=2\n"
+}

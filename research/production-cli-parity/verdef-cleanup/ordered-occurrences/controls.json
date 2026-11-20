@@ -1,0 +1,579 @@
+{
+  "input_sha256": {
+    "ordinary": "3e9f0494700d424b739b07d3920686c145c6b9df54a10894c07f0b15743c15ad",
+    "natural": "123a01d85ee6348d23e69a6fda4a21f4b8e05afb48b93f8a4e1a8a47a832a63c",
+    "parent": "acf9b4eada36d8b3896910a2aef85e094cd08ca7882dfd343b4b3a704ac53771",
+    "parent-only-suffix": "262cca3b49cf0f572bd4211b64fa8d8b7b6fc902876110cfed2e10600ea1e552",
+    "early-name-and-late-bad-next": "c61e551c92d4657feb67a556fe1f9c74593702b174b695c41ca11de225709bd3",
+    "short-aux": "c6fcf954926ded33a2e3d9c8b34dd56aa703e5e1935bb6203ac28fbfa45ad0b2",
+    "no-final-nul": "3d27d50a6e39670dd66f18adb043b48d9b07265b19b5b01af0f3285b0378b4f5",
+    "nonzero-empty": "0216d49de8a790e563202effeaa46cb6ed5d6dfadd57939c922177acb43ce2c2",
+    "truncated-file": "955a9b079df7f394b7d36d84b0ae311a08e0e43ffc85610a2ba6651c2ef29f90"
+  },
+  "observations": {
+    "original": {
+      "binary_sha256": "53803bca7cf2776a038398e6117e916a3ed11839816e37195347d9d381680abd",
+      "sources": {
+        "ordinary.so": {
+          "ordered_names": [
+            [
+              9,
+              "6578616d706c652e736f"
+            ],
+            [
+              20,
+              "4c49424558414d504c455f312e30"
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "22629b05bca1ec87274d0c5c4a198ad2deeec36edb49b73ca3b90323ef05c6bc",
+          "qualified": "yes"
+        },
+        "natural.so": {
+          "ordered_names": [
+            [
+              9,
+              "6578616d706c652e736f"
+            ],
+            [
+              82,
+              "6c6962"
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "26da64e9ec034c31eece81e4577074e2e4e1170d34f3dd0bdd2e3e7851d89d71",
+          "declined": "source/request outside qualified GNU path profile"
+        },
+        "parent.so": {
+          "ordered_names": [
+            [
+              94,
+              "626173652e736f"
+            ],
+            [
+              102,
+              "5631"
+            ],
+            [
+              105,
+              "5632"
+            ],
+            [
+              102,
+              "5631"
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "79a7216f894458498e55c056e20168e702263455cb2d13b8fd5d08bd50ce393b",
+          "qualified": "yes"
+        },
+        "parent-only-suffix.so": {
+          "ordered_names": [
+            [
+              94,
+              "626173652e736f"
+            ],
+            [
+              102,
+              "5631"
+            ],
+            [
+              105,
+              "5632"
+            ],
+            [
+              166,
+              "6c6962"
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "f8152080db13e014e66b172d887a7220be0a4f864c56ed26110d70f40e78dc3c",
+          "declined": "source/request outside qualified GNU path profile"
+        },
+        "early-name-and-late-bad-next.so": {
+          "ordered_names": [],
+          "reader-error": "invalid Verdaux name",
+          "declined": "invalid Verdaux name"
+        },
+        "short-aux.so": {
+          "ordered_names": [],
+          "reader-error": "invalid VERDEF auxiliary extent",
+          "declined": "invalid VERDEF auxiliary extent"
+        },
+        "no-final-nul.so": {
+          "ordered_names": [],
+          "reader-error": "invalid Verdaux name",
+          "declined": "invalid source path"
+        },
+        "nonzero-empty.so": {
+          "ordered_names": [
+            [
+              94,
+              "626173652e736f"
+            ],
+            [
+              102,
+              "5631"
+            ],
+            [
+              105,
+              "5632"
+            ],
+            [
+              169,
+              ""
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "4d3d912fc35a64db26aff5b2b2b4da548fd6e1f09842d8e52c7eed879b63a7ba",
+          "declined": "source/request outside qualified GNU path profile"
+        },
+        "truncated-file.so": {
+          "ordered_names": [],
+          "reader-error": "invalid ELF header table bounds",
+          "declined": "invalid ELF header table bounds"
+        }
+      },
+      "emitted": {
+        "ordinary.so": {
+          "ordered_names": [
+            [
+              9,
+              "6578616d706c652e736f"
+            ],
+            [
+              20,
+              "4c49424558414d504c455f312e30"
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "22629b05bca1ec87274d0c5c4a198ad2deeec36edb49b73ca3b90323ef05c6bc",
+          "declined": "source/request outside qualified GNU path profile"
+        },
+        "natural.so": {
+          "ordered_names": [
+            [
+              9,
+              "6578616d706c652e736f"
+            ],
+            [
+              82,
+              "6c6962"
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "26da64e9ec034c31eece81e4577074e2e4e1170d34f3dd0bdd2e3e7851d89d71",
+          "declined": "source/request outside qualified GNU path profile"
+        },
+        "parent.so": {
+          "ordered_names": [
+            [
+              94,
+              "626173652e736f"
+            ],
+            [
+              102,
+              "5631"
+            ],
+            [
+              105,
+              "5632"
+            ],
+            [
+              102,
+              "5631"
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "79a7216f894458498e55c056e20168e702263455cb2d13b8fd5d08bd50ce393b",
+          "declined": "source/request outside qualified GNU path profile"
+        },
+        "parent-only-suffix.so": {
+          "ordered_names": [
+            [
+              94,
+              "626173652e736f"
+            ],
+            [
+              102,
+              "5631"
+            ],
+            [
+              105,
+              "5632"
+            ],
+            [
+              166,
+              "6c6962"
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "f8152080db13e014e66b172d887a7220be0a4f864c56ed26110d70f40e78dc3c",
+          "declined": "source/request outside qualified GNU path profile"
+        },
+        "early-name-and-late-bad-next.so": {
+          "ordered_names": [],
+          "reader-error": "invalid VERDEF next link",
+          "declined": "invalid VERDEF next link"
+        },
+        "short-aux.so": {
+          "ordered_names": [],
+          "reader-error": "invalid VERDEF auxiliary extent",
+          "declined": "invalid VERDEF auxiliary extent"
+        },
+        "nonzero-empty.so": {
+          "ordered_names": [
+            [
+              94,
+              "626173652e736f"
+            ],
+            [
+              102,
+              "5631"
+            ],
+            [
+              105,
+              "5632"
+            ],
+            [
+              169,
+              ""
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "4d3d912fc35a64db26aff5b2b2b4da548fd6e1f09842d8e52c7eed879b63a7ba",
+          "declined": "source/request outside qualified GNU path profile"
+        }
+      },
+      "commands": {
+        "ordinary": {
+          "exit": 0,
+          "stderr": "",
+          "output_sha256": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        "natural": {
+          "exit": 0,
+          "stderr": "",
+          "output_sha256": "21f7f5dd9d27eb62198bacec7291f115ff03c50d01eaec8db5e9991c8ca541ee"
+        },
+        "parent": {
+          "exit": 0,
+          "stderr": "",
+          "output_sha256": "091fbc08fcfd1a49bdb2bbbb8757cefca9ca455e20e076f0223b2b7f0e9d2ed9"
+        },
+        "parent-only-suffix": {
+          "exit": 0,
+          "stderr": "",
+          "output_sha256": "e8321f25914eab719b1693f6c0ead8dacd1478b1ef3c24d6b73d90ac39a9a743"
+        },
+        "early-name-and-late-bad-next": {
+          "exit": 0,
+          "stderr": "",
+          "output_sha256": "be2c0015f4b90873381dcf9625dcd5b41b16cf70534ee491fa10fb4e006adb63"
+        },
+        "short-aux": {
+          "exit": 0,
+          "stderr": "",
+          "output_sha256": "ff8703f09df9d4889ca421251ff36aee5e0de64c47316485af3487cde85ead70"
+        },
+        "no-final-nul": {
+          "exit": 1,
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.strtabMalformed\n",
+          "output_sha256": null
+        },
+        "nonzero-empty": {
+          "exit": 0,
+          "stderr": "",
+          "output_sha256": "411319fa71821d1aee34f4cc75d4e0768039851374307a7fe28dd8eb780e4b8b"
+        },
+        "truncated-file": {
+          "exit": 1,
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.shdrsOutOfBounds\n",
+          "output_sha256": null
+        }
+      }
+    },
+    "candidate": {
+      "binary_sha256": "1ce419a51c9de84d38ea3b210e48749edbff03b6552dbea924c7dcd4924430a4",
+      "sources": {
+        "ordinary.so": {
+          "ordered_names": [
+            [
+              9,
+              "6578616d706c652e736f"
+            ],
+            [
+              20,
+              "4c49424558414d504c455f312e30"
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "22629b05bca1ec87274d0c5c4a198ad2deeec36edb49b73ca3b90323ef05c6bc",
+          "qualified": "yes"
+        },
+        "natural.so": {
+          "ordered_names": [
+            [
+              9,
+              "6578616d706c652e736f"
+            ],
+            [
+              82,
+              "6c6962"
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "26da64e9ec034c31eece81e4577074e2e4e1170d34f3dd0bdd2e3e7851d89d71",
+          "declined": "source/request outside qualified GNU path profile"
+        },
+        "parent.so": {
+          "ordered_names": [
+            [
+              94,
+              "626173652e736f"
+            ],
+            [
+              102,
+              "5631"
+            ],
+            [
+              105,
+              "5632"
+            ],
+            [
+              102,
+              "5631"
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "79a7216f894458498e55c056e20168e702263455cb2d13b8fd5d08bd50ce393b",
+          "qualified": "yes"
+        },
+        "parent-only-suffix.so": {
+          "ordered_names": [
+            [
+              94,
+              "626173652e736f"
+            ],
+            [
+              102,
+              "5631"
+            ],
+            [
+              105,
+              "5632"
+            ],
+            [
+              166,
+              "6c6962"
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "f8152080db13e014e66b172d887a7220be0a4f864c56ed26110d70f40e78dc3c",
+          "declined": "source/request outside qualified GNU path profile"
+        },
+        "early-name-and-late-bad-next.so": {
+          "ordered_names": [],
+          "reader-error": "invalid VERDEF next link",
+          "declined": "invalid VERDEF next link"
+        },
+        "short-aux.so": {
+          "ordered_names": [],
+          "reader-error": "invalid VERDEF auxiliary extent",
+          "declined": "invalid VERDEF auxiliary extent"
+        },
+        "no-final-nul.so": {
+          "ordered_names": [],
+          "reader-error": "invalid Verdaux name",
+          "declined": "invalid source path"
+        },
+        "nonzero-empty.so": {
+          "ordered_names": [
+            [
+              94,
+              "626173652e736f"
+            ],
+            [
+              102,
+              "5631"
+            ],
+            [
+              105,
+              "5632"
+            ],
+            [
+              169,
+              ""
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "4d3d912fc35a64db26aff5b2b2b4da548fd6e1f09842d8e52c7eed879b63a7ba",
+          "declined": "source/request outside qualified GNU path profile"
+        },
+        "truncated-file.so": {
+          "ordered_names": [],
+          "reader-error": "invalid ELF header table bounds",
+          "declined": "invalid ELF header table bounds"
+        }
+      },
+      "emitted": {
+        "ordinary.so": {
+          "ordered_names": [
+            [
+              9,
+              "6578616d706c652e736f"
+            ],
+            [
+              20,
+              "4c49424558414d504c455f312e30"
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "22629b05bca1ec87274d0c5c4a198ad2deeec36edb49b73ca3b90323ef05c6bc",
+          "declined": "source/request outside qualified GNU path profile"
+        },
+        "natural.so": {
+          "ordered_names": [
+            [
+              9,
+              "6578616d706c652e736f"
+            ],
+            [
+              82,
+              "6c6962"
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "26da64e9ec034c31eece81e4577074e2e4e1170d34f3dd0bdd2e3e7851d89d71",
+          "declined": "source/request outside qualified GNU path profile"
+        },
+        "parent.so": {
+          "ordered_names": [
+            [
+              94,
+              "626173652e736f"
+            ],
+            [
+              102,
+              "5631"
+            ],
+            [
+              105,
+              "5632"
+            ],
+            [
+              102,
+              "5631"
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "79a7216f894458498e55c056e20168e702263455cb2d13b8fd5d08bd50ce393b",
+          "declined": "source/request outside qualified GNU path profile"
+        },
+        "parent-only-suffix.so": {
+          "ordered_names": [
+            [
+              94,
+              "626173652e736f"
+            ],
+            [
+              102,
+              "5631"
+            ],
+            [
+              105,
+              "5632"
+            ],
+            [
+              166,
+              "6c6962"
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "f8152080db13e014e66b172d887a7220be0a4f864c56ed26110d70f40e78dc3c",
+          "declined": "source/request outside qualified GNU path profile"
+        },
+        "early-name-and-late-bad-next.so": {
+          "ordered_names": [],
+          "reader-error": "invalid VERDEF next link",
+          "declined": "invalid VERDEF next link"
+        },
+        "short-aux.so": {
+          "ordered_names": [],
+          "reader-error": "invalid VERDEF auxiliary extent",
+          "declined": "invalid VERDEF auxiliary extent"
+        },
+        "nonzero-empty.so": {
+          "ordered_names": [
+            [
+              94,
+              "626173652e736f"
+            ],
+            [
+              102,
+              "5631"
+            ],
+            [
+              105,
+              "5632"
+            ],
+            [
+              169,
+              ""
+            ]
+          ],
+          "section": 6,
+          "rows_sha256": "4d3d912fc35a64db26aff5b2b2b4da548fd6e1f09842d8e52c7eed879b63a7ba",
+          "declined": "source/request outside qualified GNU path profile"
+        }
+      },
+      "commands": {
+        "ordinary": {
+          "exit": 0,
+          "stderr": "",
+          "output_sha256": "36ff9a47c2ade796a8da703101c94845609082704fb8687ffead5c066d901a6b"
+        },
+        "natural": {
+          "exit": 0,
+          "stderr": "",
+          "output_sha256": "21f7f5dd9d27eb62198bacec7291f115ff03c50d01eaec8db5e9991c8ca541ee"
+        },
+        "parent": {
+          "exit": 0,
+          "stderr": "",
+          "output_sha256": "091fbc08fcfd1a49bdb2bbbb8757cefca9ca455e20e076f0223b2b7f0e9d2ed9"
+        },
+        "parent-only-suffix": {
+          "exit": 0,
+          "stderr": "",
+          "output_sha256": "e8321f25914eab719b1693f6c0ead8dacd1478b1ef3c24d6b73d90ac39a9a743"
+        },
+        "early-name-and-late-bad-next": {
+          "exit": 0,
+          "stderr": "",
+          "output_sha256": "be2c0015f4b90873381dcf9625dcd5b41b16cf70534ee491fa10fb4e006adb63"
+        },
+        "short-aux": {
+          "exit": 0,
+          "stderr": "",
+          "output_sha256": "ff8703f09df9d4889ca421251ff36aee5e0de64c47316485af3487cde85ead70"
+        },
+        "no-final-nul": {
+          "exit": 1,
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.strtabMalformed\n",
+          "output_sha256": null
+        },
+        "nonzero-empty": {
+          "exit": 0,
+          "stderr": "",
+          "output_sha256": "411319fa71821d1aee34f4cc75d4e0768039851374307a7fe28dd8eb780e4b8b"
+        },
+        "truncated-file": {
+          "exit": 1,
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.shdrsOutOfBounds\n",
+          "output_sha256": null
+        }
+      }
+    }
+  }
+}
