@@ -379,7 +379,7 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
           IO.ofExcept do
             let before ← ClassView.MappedPathSet.initialObjectsAt input source
             let after ← ClassView.MappedPathSet.initialObjectsAt out emitted
-            ClassView.need (before == after) "initial object data changed"
+            ClassView.MappedPathSet.retainObjectValues input out before after
         let target := emitted.meaning
         let mut expected ← IO.ofExcept (PathOccurrences.goal input source path opts.forceRpath)
         if !a.renames.isEmpty then

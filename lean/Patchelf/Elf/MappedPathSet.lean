@@ -194,9 +194,16 @@ def runtimeObjectValues (src : ByteArray) (source : PathNameSource) (role : Path
   let actual ← runtimeObjects src source role
   objectValues source.view src role.layers actual
 
-def initialObjectsAt (src : ByteArray) (source : PathNameSource) : Except String
-    (List (Nat × Nat × Option ByteArray) × List (Nat × List (List ObjectValue × List ObjectValue))) := do
-  let objects := (← objectLocationsAt true source.view src (256^source.view.format.word) false (structuredObject src source)).filter (·.file.isSome)
+/-- The observed object payloads and the byte protection used by path placement
+acquire the same declared file locations and independent symbol-value ranges. -/
+def pathObjects (src : ByteArray) (source : PathNameSource) : Except String (List ObjectLocation) := do
+  return (← objectLocationsAt true source.view src (256^source.view.format.word) false
+    (structuredObject src source)).filter (·.file.isSome)
+
+abbrev InitialObjectMeaning := (List (Nat × Nat × Option ByteArray) × List (Nat × List (List ObjectValue × List ObjectValue)))
+
+def initialObjectsAt (src : ByteArray) (source : PathNameSource) : Except String InitialObjectMeaning := do
+  let objects ← pathObjects src source
   for obj in objects do
     need (obj.file.all (·.within src.size)) "object outside source file"
   let linked := (objects.map fun obj => (obj.table,obj.symbol,obj.file.map (·.bytes src))) ++
@@ -209,32 +216,35 @@ def initialObjectsAt (src : ByteArray) (source : PathNameSource) : Except String
     pure (page,values)
   return (linked,worlds)
 
-def initialObjects (src : ByteArray) : Except String
-    (List (Nat × Nat × Option ByteArray) × List (Nat × List (List ObjectValue × List ObjectValue))) := do
+def initialObjects (src : ByteArray) : Except String InitialObjectMeaning := do
   let some source ← pathNameSource src | return ([],[])
   initialObjectsAt src source
+
+/-- Compare the original symbol table identities at a cache-section erasure.
+Only declared symbol table indices follow this erasure. Runtime symbols
+remain identified by the independently acquired dynamic table. -/
+def retainObjectValues (src out : ByteArray) (old current : InitialObjectMeaning) : Except String Unit := do
+  if old == current then return
+  let message := "initial object data changed"
+  let .ok parsed := parse src | throw message
+  let .ok (some (note, some _)) := ResolutionCache.cacheOwner src parsed.elf | throw message
+  let .ok (clean, _) := ResolutionCache.removeWithProgramMap src parsed.elf | throw message
+  let cv ← view clean
+  let tv ← view out
+  need (cv.format == tv.format && cv.sht.bytes clean == tv.sht.bytes out) message
+  let .ok kept := retainedNotes clean | throw message
+  let .ok () := (NoteFrame.common kept).check out | throw message
+  let .ok [] := tv.runtimeCacheNotes out | throw message
+  let adjust := fun i => if i > note then i - 1 else i
+  let linked := old.1.map fun (i, v) => (adjust i, v)
+  let worlds := old.2.map fun (page, roles) =>
+    (page, roles.map fun (declared, actual) => (declared.map (fun (i, v) => (adjust i, v)), actual))
+  need ((linked, worlds) == current) message
 
 def retainChanged (src out : ByteArray) : Except String Unit :=
   if out == src then pure () else do
     retainRuntimeRelocations src out
-    let old ← initialObjects src
-    let current ← initialObjects out
-    if old == current then return
-    let message := "initial object data changed"
-    let .ok parsed := parse src | throw message
-    let .ok (some (note, some _)) := ResolutionCache.cacheOwner src parsed.elf | throw message
-    let .ok (clean, _) := ResolutionCache.removeWithProgramMap src parsed.elf | throw message
-    let cv ← view clean
-    let tv ← view out
-    need (cv.format == tv.format && cv.sht.bytes clean == tv.sht.bytes out) message
-    let .ok kept := retainedNotes clean | throw message
-    let .ok () := (NoteFrame.common kept).check out | throw message
-    let .ok [] := tv.runtimeCacheNotes out | throw message
-    let adjust := fun i => if i > note then i - 1 else i
-    let linked := old.1.map fun (i, v) => (adjust i, v)
-    let worlds := old.2.map fun (page, roles) =>
-      (page, roles.map fun (declared, actual) => (declared.map (fun (i, v) => (adjust i, v)), actual))
-    need ((linked, worlds) == current) message
+    retainObjectValues src out (← initialObjects src) (← initialObjects out)
 
 def hasRequestRole (source : PathNameSource) (text : ByteArray) : Bool :=
   text.isEmpty || !source.linked.isEmpty || source.worlds.any (fun (_,rs) => !rs.isEmpty)
@@ -310,7 +320,7 @@ def pools (src : ByteArray) (source : PathNameSource) : Except String (List (Pat
   return out
 
 def objectProtectionAt (src : ByteArray) (source : PathNameSource) (areas : Except String (List Span)) : Except String (List Span) := do
-  let objects := (← objectLocationsWith source.view src (256^source.view.format.word) false (structuredObject src source)).filter (·.file.isSome)
+  let objects ← pathObjects src source
   let mut reads := objects.filterMap (·.file)
   let areas ← areas
   for (_,roles) in source.worlds do
