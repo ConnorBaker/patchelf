@@ -224,14 +224,19 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
       let base := dyn.file.pos+i*physical.size
       let word := physical.locate .value base
       let tagField := if layers.isEmpty || needed.isSome then none else some (physical.locate .tag base)
-      let some (out,off) ← storedPathIndices v input text tag dyn ⟨word,⟨strings⟩,start⟩ layers origins needed tagField frame | do
-        need (oldTag == tag) "mode conversion needs a stored spelling"
+      let assign := fun source => storedPathIndices v source text tag dyn
+        ⟨word,⟨pool.file.bytes source⟩,start⟩ layers origins needed tagField frame
+      let some (out,off) ← assign input | do
         need writable "no compatible stored index and path bytes are shared or too short"
         if ordinaryOk then pure (ordinary,window.pos)
         else if kept && !origins.isEmpty then
           let alt ← mirrorPath v input ordinary text strings active window start layers origins
-          pure (alt,window.pos)
+          if oldTag == tag then pure (alt,window.pos) else
+            let some (converted,off) ← assign alt | throw "rewritten path has no compatible index"
+            retainRuntimeRelocations input converted
+            pure (converted,pool.file.pos+off)
         else
+          need (oldTag == tag) "mode conversion needs a writable or stored spelling"
           -- The fitted copy keeps the original aliased allocation live.
           let alt ← insertDynamicString input text tag false none page true true (some start)
           let checked ← view alt
