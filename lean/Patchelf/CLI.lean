@@ -236,8 +236,8 @@ end
 
     `opts.pageSize` (from `--page-size`) is forwarded to the layout
     engine; `none` lets it auto-detect from the binary. -/
-def runDynOp (opts : Options) (opName : String) (e : Patchelf.Elf.ElfFile)
-    (f : (v : Patchelf.Elf.ValidElfFile) → v.dynamic.isSome → Patchelf.Elf.ValidElfFile)
+def runDynChoice (opts : Options) (opName : String) (e : Patchelf.Elf.ElfFile)
+    (f : (v : Patchelf.Elf.ValidElfFile) → v.dynamic.isSome → ByteArray ⊕ Patchelf.Elf.ValidElfFile)
     (source : Option ByteArray := none) :
     Except CliError RunResult :=
   match Patchelf.Elf.Adapter.ofElfFile e with
@@ -248,12 +248,19 @@ def runDynOp (opts : Options) (opName : String) (e : Patchelf.Elf.ElfFile)
       | none => throw (Run.badPrecondition opName "no dynamic section")
       | some _ =>
           let hSome : v.dynamic.isSome := by rw [h]; rfl
-          let v' := f v hSome
-          let e' := Patchelf.Elf.Adapter.toElfFile e v'
-          let bytes := Patchelf.Elf.encodeEditWith opts.pageSize e e' source
-          if source.any (fun input => !retainsDynamicSizeBytes input bytes e e') then
-            .error (Run.badPrecondition opName "dynamic table growth conflicts with a retained header byte")
-          else .ok (.bytes bytes)
+          match f v hSome with
+          | .inl bytes => .ok (.bytes bytes)
+          | .inr v' =>
+            let e' := Patchelf.Elf.Adapter.toElfFile e v'
+            let bytes := Patchelf.Elf.encodeEditWith opts.pageSize e e' source
+            if source.any (fun input => !retainsDynamicSizeBytes input bytes e e') then
+              .error (Run.badPrecondition opName "dynamic table growth conflicts with a retained header byte")
+            else .ok (.bytes bytes)
+
+def runDynOp (opts : Options) (opName : String) (e : Patchelf.Elf.ElfFile)
+    (f : (v : Patchelf.Elf.ValidElfFile) → v.dynamic.isSome → Patchelf.Elf.ValidElfFile)
+    (source : Option ByteArray := none) : Except CliError RunResult :=
+  runDynChoice opts opName e (fun v h => .inr (f v h)) source
 
 /-- No-precondition wrapper.  See `runDynOp` for the page-size note. -/
 def runOpNoPre (opts : Options) (e : Patchelf.Elf.ElfFile)
@@ -638,6 +645,18 @@ def firstPathMeaning (bs : ByteArray) (requested : Option (Nat × ByteArray)) :
       Elf.ClassView.emptySymbolHash f tag (fun i => f.read header i 4) read
   return (true,policy)
 
+/-- Select an original licensed byte assignment when every path role already has
+the requested mode. The typed realization also handles insertion, growth and mode changes. -/
+def realizePathSlot (input : ByteArray) (tv : Patchelf.Elf.ValidElfFile) (force : Bool)
+    (path : ByteArray) (slot : Option ((Nat × Nat) × Option (Patchelf.Elf.ClassView.MappedPathSet.VersionSlot input))) :
+    ByteArray ⊕ Patchelf.Elf.ValidElfFile :=
+  match slot.bind Prod.snd with
+  | some p =>
+    if path.size ≤ p.stop && p.tags == [if force then 15 else 29] then
+      .inl (Patchelf.Elf.StoredNeeded.emit input [(p.span,p.bytes)])
+    else .inr (Patchelf.Elf.replacePathAt tv force path (slot.map Prod.fst))
+  | none => .inr (Patchelf.Elf.replacePathAt tv force path (slot.map Prod.fst))
+
 def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (path : ByteArray) :
     Except CliError RunResult := do
   let first := e.dynstr.any (·.bytes.isEmpty) ||
@@ -650,8 +669,10 @@ def replacePathRowsBytes (opts : Options) (input : ByteArray) (e : ElfFile) (pat
       (e.dynstr.bind (·.lookup row.value.toNat)) == some path
   if already then return .bytes input
   let result ← withVersionPath input e fun definitions =>
-    runDynOp (source := some input) opts "setRpath" e fun tv h =>
-      Patchelf.Elf.replacePathBytes input e tv opts.forceRpath path h definitions
+    runDynChoice (source := some input) opts "setRpath" e fun tv _ =>
+      let slot := paths[0]?.bind fun row =>
+        if paths.size == 1 then Patchelf.Elf.exclusiveSlotAt? input e tv row definitions (some path) else none
+      realizePathSlot input tv opts.forceRpath path slot
   if let some source := retained then
     let .bytes out := result | throw (.opPreconditionFailed "missing first path output")
     let target ← (firstPathMeaning out (some (if opts.forceRpath then 15 else 29,path))).mapError .opPreconditionFailed

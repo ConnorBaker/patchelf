@@ -34,9 +34,9 @@ def knownPathConsumerFor (machine : Nat) (tag : DynTag) : Bool :=
 /-- Eligibility for editing one occupied string in the source pool. The fallback
     leaves the whole occurrence available to every string consumer. A newly eligible GNU
     definition table must be corroborated with its runtime owner. -/
-def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path : DynEntry)
+def exclusiveSlotAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path : DynEntry)
     (definitions : Option (ClassView.SourceDefinitions input) := none) (request : Option ByteArray := none) :
-    Option (Nat × Nat) := do
+    Option ((Nat × Nat) × Option (ClassView.MappedPathSet.VersionSlot input)) := do
   let pi ← e.dynstrIdx
   let di ← e.dynamicIdx
   let pool ← e.sections[pi]?
@@ -54,6 +54,7 @@ def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
     input.extract sourcePool.offset.val poolEnd == v.dynstr.bytes &&
     e.dynstr.map (·.bytes) == some v.dynstr.bytes)
   let endOff := start + old.size
+  let mut certified := none
   let mut writableEnd := endOff
   let disjoint := fun off size =>
     decide (IntervalDisjoint (pool.offset.val + start) (pool.offset.val + endOff) off (off + size))
@@ -134,6 +135,7 @@ def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
         if canonical.isNone then
           let requested ← request
           let slot ← (ClassView.MappedPathSet.versionSlot input ⟨pool.offset.val,pool.encodedSize⟩ start old requested).toOption
+          certified := some slot
           writableEnd := start + slot.stop
           splitVersionRoot := false
         else
@@ -141,7 +143,11 @@ def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path 
             hits n.vn_file.toNat || n.aux.any (fun a => hits a.vna_name.toNat)))
       | _ => none
   guard (!splitVersionRoot)
-  return (start, writableEnd)
+  return ((start, writableEnd),certified)
+
+def exclusivePathAt? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (path : DynEntry)
+    (definitions : Option (ClassView.SourceDefinitions input) := none) (request : Option ByteArray := none) :=
+  Prod.fst <$> exclusiveSlotAt? input e v path definitions request
 
 /-- Select the single path for the typed subcommand operation. -/
 def exclusivePath? (input : ByteArray) (e : ElfFile) (v : ValidElfFile) (definitions : Option (ClassView.SourceDefinitions input) := none) (request : Option ByteArray := none) :
@@ -166,9 +172,8 @@ def setPathInPool (e : ValidElfFile) (forceRpath : Bool) (pool : StringSection)
 
 /-- Use the selected range for a fitting replacement, or append the original
     path bytes to the pool. Existing offsets are rebased by the size proof. -/
-def replacePathBytes (input : ByteArray) (template : ElfFile) (e : ValidElfFile)
-    (forceRpath : Bool) (path : ByteArray) (_h : e.dynamic.isSome)
-    (definitions : Option (ClassView.SourceDefinitions input) := none) : ValidElfFile := Id.run do
+def replacePathAt (e : ValidElfFile) (forceRpath : Bool) (path : ByteArray)
+    (range : Option (Nat × Nat)) : ValidElfFile := Id.run do
   let append := fun (base : StringSection) (bound : e.dynstr.size ≤ base.size) =>
     let pool := base.toTable.appendPathBytes path
     have length : pool.size = base.size + path.size + 1 := by
@@ -181,7 +186,7 @@ def replacePathBytes (input : ByteArray) (template : ElfFile) (e : ValidElfFile)
     match e.dynstr.findOffsetOf path with
     | some off => { e with dynamic := e.dynamic.map (fun d => d.setRpathTag forceRpath off) }
     | none => append e.dynstr (Nat.le_refl _)
-  let some (start, stop) := exclusivePath? input template e definitions (some path) | return fallback ()
+  let some (start, stop) := range | return fallback ()
   let bytes := rewritePathRange e.dynstr.bytes start stop path
   if wf : (⟨bytes⟩ : StringTable).WellFormed then
     let pool : StringSection := ⟨bytes, wf⟩
@@ -190,6 +195,11 @@ def replacePathBytes (input : ByteArray) (template : ElfFile) (e : ValidElfFile)
         if path.size ≤ stop - start then return setPathInPool e forceRpath pool bound ⟨start, atPath⟩
         return append pool bound
   return fallback ()
+
+def replacePathBytes (input : ByteArray) (template : ElfFile) (e : ValidElfFile)
+    (forceRpath : Bool) (path : ByteArray) (_h : e.dynamic.isSome)
+    (definitions : Option (ClassView.SourceDefinitions input) := none) :=
+  replacePathAt e forceRpath path (exclusivePath? input template e definitions (some path))
 
 def replacePath (input : ByteArray) (template : ElfFile) (e : ValidElfFile)
     (forceRpath : Bool) (path : String) (h : e.dynamic.isSome)
