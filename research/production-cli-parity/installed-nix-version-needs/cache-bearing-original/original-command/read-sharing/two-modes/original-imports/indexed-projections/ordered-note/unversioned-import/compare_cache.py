@@ -18,7 +18,7 @@ def digest(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
-def inspected(path):
+def inspected(path, provider=None):
     def table(flag):
         return subprocess.check_output(["readelf", flag, path], text=True)
     dynamic = table("-dW")
@@ -27,10 +27,29 @@ def inspected(path):
             if "(RPATH)" in line or "(RUNPATH)" in line]
     pathline, = [line for line in dynamic.splitlines() if f"({tag})" in line]
     search = pathline.rsplit("[",1)[1].split("]",1)[0]
-    # A new process resolves the local provider for each image.
-    code = "import ctypes, os, sys; f=ctypes.CDLL(sys.argv[1],mode=os.RTLD_LAZY); print(f.result())"
-    value = int(subprocess.check_output([sys.executable, "-c", code, path.resolve()],
-                                         cwd=path.parent, text=True))
+    # Locate the code of the dependency's exported function in the fresh Linux process.
+    # Equal bytes in a different directory can otherwise produce the identical value.
+    if provider is None:
+        provider = path.parent / "libprovider.so"
+    code = """
+import ctypes
+import os
+import sys
+library = ctypes.CDLL(sys.argv[1], mode=os.RTLD_LAZY)
+address = ctypes.cast(library.package_value, ctypes.c_void_p).value
+with open("/proc/self/maps") as mappings:
+    for line in mappings:
+        fields = line.split(None, 5)
+        low, high = (int(value, 16) for value in fields[0].split("-"))
+        if low <= address < high:
+            assert os.path.samefile(fields[5].rstrip(), sys.argv[2]), fields[5]
+            break
+    else:
+        raise AssertionError("no mapped provider for the resolved symbol")
+print(library.result())
+"""
+    value = int(subprocess.check_output([sys.executable, "-c", code, path.resolve(), provider.resolve()],
+                                        cwd=path.parent, text=True))
     assert value == 42
     return {"tag": tag, "path": search, "cache": ".note.nixos.ldcache" in table("-nW"),
             "native": value, "size": path.stat().st_size, "sha256": digest(path)}

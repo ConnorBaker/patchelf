@@ -18,18 +18,21 @@ def check(fixtures, editor):
     assert positions == [684, 131108]
     with tempfile.TemporaryDirectory(prefix="patchelf-cleanup-prefix-") as scratch:
         work = Path(scratch)
-        (work / "$").mkdir()
-        for directory in [work, work / "$"]:
+        requests = [".", "$", "$O"]
+        for request in requests:
+            directory = work / request
+            directory.mkdir(exist_ok=True)
             shutil.copyfile(fixtures / "libprovider.so", directory / "libprovider.so")
-        for path in [".", "$"]:
+        for path in requests:
             for flags, tag in [([], "RUNPATH"), (["--force-rpath"], "RPATH")]:
                 out = work / "consumer.so"
                 subprocess.run([editor, *flags, "--set-rpath", path, "--output", out, source], check=True)
-                view = inspected(out)
+                view = inspected(out, work / path / "libprovider.so")
                 assert (view["path"], view["tag"], view["cache"]) == (path, tag, False)
                 result = out.read_bytes()
                 live, cache = (result[pos:pos + len(old)] for pos in positions)
-                assert live == path.encode() + b"\0XXXXX\0"
+                padding = len(old) - len(path) - 2
+                assert live == path.encode() + b"\0" + b"X" * padding + b"\0"
                 assert cache == bytes(len(old))
                 print(path, tag, live.hex(), cache.hex(), view["native"], view["sha256"])
     assert digest(source) == original

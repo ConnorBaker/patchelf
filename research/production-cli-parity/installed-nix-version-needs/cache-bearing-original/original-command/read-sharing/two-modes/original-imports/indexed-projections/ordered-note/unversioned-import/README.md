@@ -15,9 +15,9 @@ Run `python3 -B compare_cache.py --repo PATCHELF_CHECKOUT --lean-editor PINNED_N
 
 ## Obsolete and still-live path bytes
 
-The original `$ORIGIN` appears at offsets 684 and 131108 in the Lean-cached DSO. With the request `.`, each non-NUL byte at the first location changes. With the request `$`, the first byte is both an old byte and the complete new search path. The loader finds the provider in a directory literally named `$`. The former cache payload reads as zeros in each output. Both requests pass in ordinary and forced modes and return 42. These observations concern final files. They do not attribute an individual byte to a particular intermediate write.
+The original `$ORIGIN` appears at offsets 684 and 131108 in the Lean-cached DSO. With the request `.`, each non-NUL byte at the first location changes. With the request `$`, the first byte is both an old byte and the complete new search path. The request `$O` must preserve the first two bytes. Each case runs with byte-identical provider copies at the three possible search locations. The fresh Linux process resolves the exported function, finds its code address in the process mappings and checks the mapped file’s device and inode against the expected provider in `.`, `$` or `$O`. The former cache payload reads as zeros in every output. All six ordinary and forced results return 42. These observations concern final files. They do not attribute an individual byte to a particular intermediate write.
 
-Run `python3 cleanup_prefix.py FIXTURE_DIRECTORY PINNED_LEAN_EDITOR` using the five fixtures exported by compare_cache.py. [Replay code](cleanup_prefix.py) · [Four output hashes and byte windows](cleanup-prefix.txt)
+Run `python3 cleanup_prefix.py FIXTURE_DIRECTORY PINNED_LEAN_EDITOR` using the five fixtures exported by compare_cache.py. [Replay code](cleanup_prefix.py) · [Six output hashes and byte windows](cleanup-prefix.txt)
 
 ## What retains an unversioned import
 
