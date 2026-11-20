@@ -1,0 +1,240 @@
+diff --git a/lean/Patchelf/Elf/StoredRunpathRemoval.lean b/lean/Patchelf/Elf/StoredRunpathRemoval.lean
+index 78aebaff..12baa98c 100644
+--- a/lean/Patchelf/Elf/StoredRunpathRemoval.lean
++++ b/lean/Patchelf/Elf/StoredRunpathRemoval.lean
+@@ -9,24 +9,9 @@ theorem read_parts (reading : read src = .ok (r,ss)) :
+     (header src.size).run src = .ok (r.head,ss) ∧
+     r.head.rows src = .ok r.rows ∧ r.head.symbol src.size r.rows = .ok r.sym ∧
+     names r.head.v.format (r.sym.file.bytes src) (r.head.pool.file.bytes src) = .ok r.names := by
+-  unfold read at reading
+-  cases roots : (header src.size).run src with
+-  | error e => simp [roots,Bind.bind,Except.bind] at reading
+-  | ok pair =>
+-    obtain ⟨h,spans⟩ := pair
+-    cases rows : h.rows src with
+-    | error e => simp [roots,rows,Bind.bind,Except.bind] at reading
+-    | ok rs =>
+-      cases sym : h.symbol src.size rs with
+-      | error e => simp [roots,rows,sym,Bind.bind,Except.bind] at reading
+-      | ok sy =>
+-        cases ns : names h.v.format (sy.file.bytes src) (h.pool.file.bytes src) with
+-        | error e => simp [roots,rows,sym,ns,Bind.bind,Except.bind] at reading
+-        | ok n =>
+-          simp [roots,rows,sym,ns,Bind.bind,Except.bind,Pure.pure,Except.pure] at reading
+-          cases reading.1
+-          cases reading.2
+-          exact ⟨rfl,rows,sym,ns⟩
++  simp only [read,Bind.bind,Except.bind,Pure.pure,Except.pure] at reading
++  repeat' split at reading
++  all_goals first | contradiction | (cases reading; exact ⟨by assumption,by assumption,by assumption,by assumption⟩)
+ 
+ theorem uniqueValue_filter_paths (a : tag ≠ 15) (b : tag ≠ 29) :
+     uniqueValue (rs.filter DynamicRows.retained) tag = uniqueValue rs tag := by
+@@ -63,18 +48,34 @@ structure RemovalPlan (src : ByteArray) where
+   licensed : Licensed src words (source.removalFrame trace)
+   scan : Prefix src words (source.removalFrame trace) source.head (source.rows.filter DynamicRows.retained)
+ 
+-def removalPlan (src : ByteArray) : Except String (RemovalPlan src) := do
+-  match reading : read src with
+-  | .error e => throw e
+-  | .ok (r,ss) =>
+-    match assigned : DynamicRows.assignments src r.head.v.format ⟨r.head.dyn.file,r.rows.toArray⟩ with
+-    | .error e => throw e
+-    | .ok ws =>
+-      if licensed : Licensed src ws (r.removalFrame ss) then
+-        let some scan := prefix? src ws (r.removalFrame ss) r.head (r.rows.filter DynamicRows.retained)
+-          | throw "source copies do not license stable path removal"
+-        return ⟨r,ss,reading,ws,assigned,licensed,scan.down⟩
+-      else throw "path removal conflicts with an elected source read"
++abbrev Election (src : ByteArray) := {rs : Read × List Span // read src = .ok rs}
++
++/-- Either removal policy must license its words and prove precisely the retained scan. -/
++def checkRemoved (src : ByteArray) (r : Read) (ws : Words) (frame : List Span)
++    (conflict unlicensedScan : String) :
++    Except String (PLift (Licensed src ws frame ∧ Prefix src ws frame r.head (r.rows.filter DynamicRows.retained))) := do
++  if h : Licensed src ws frame then
++    let some scan := prefix? src ws frame r.head (r.rows.filter DynamicRows.retained) | throw unlicensedScan
++    return ⟨h,scan.down⟩
++  else throw conflict
++
++theorem checkRemoved_ok (h : Licensed src ws frame)
++    (copied : (prefix? src ws frame r.head (r.rows.filter DynamicRows.retained)).isSome) :
++    ∃ p, checkRemoved src r ws frame e₁ e₂ = .ok p := by
++  obtain ⟨proof,ok⟩ := Option.isSome_iff_exists.mp copied
++  exact ⟨⟨h,proof.down⟩,by simp [checkRemoved,h,ok,Pure.pure,Except.pure]⟩
++
++def compactAt (src : ByteArray) (e : Election src) : Except String (RemovalPlan src) := do
++  let r := e.val.1
++  let ss := e.val.2
++  let ⟨ws,assigned⟩ ← marked (DynamicRows.assignments src r.head.v.format ⟨r.head.dyn.file,r.rows.toArray⟩)
++  let h ← checkRemoved src r ws (r.removalFrame ss) "path removal conflicts with an elected source read"
++    "source copies do not license stable path removal"
++  return ⟨r,ss,e.property,ws,assigned,h.down.1,h.down.2⟩
++
++def removalPlan (src : ByteArray) := marked (read src) >>= compactAt src
++
++theorem marked_success (ok : (x : Except String α) = .ok a) : marked x = .ok ⟨a,ok⟩ := by cases ok; rfl
+ 
+ /-- Independently stated source conditions for the finite compaction family. -/
+ structure RemovalAvailable (src : ByteArray) where
+@@ -88,25 +89,10 @@ structure RemovalAvailable (src : ByteArray) where
+ 
+ theorem removalPlan_useful (a : RemovalAvailable src) : ∃ p, removalPlan src = .ok p := by
+   obtain ⟨r,ss,reading,ws,assigned,licensed,copied⟩ := a
+-  cases checked : prefix? src ws (r.removalFrame ss) r.head (r.rows.filter DynamicRows.retained) with
+-  | none => simp [checked] at copied
+-  | some proof =>
+-    unfold removalPlan
+-    split
+-    · rename_i e bad
+-      simp [reading] at bad
+-    · rename_i pair got
+-      have eq := Except.ok.inj (got.symm.trans reading)
+-      cases eq
+-      split
+-      · rename_i e bad
+-        simp [assigned] at bad
+-      · rename_i w gotWords
+-        have eqw := Except.ok.inj (gotWords.symm.trans assigned)
+-        cases eqw
+-        rw [dif_pos licensed]
+-        simp only [checked]
+-        exact ⟨_,rfl⟩
++  obtain ⟨_,ok⟩ := checkRemoved_ok (r := r) (e₁ := "path removal conflicts with an elected source read")
++    (e₂ := "source copies do not license stable path removal") licensed copied
++  simp [removalPlan,compactAt,marked_success reading,marked_success assigned,ok,
++    Bind.bind,Except.bind,Pure.pure,Except.pure]
+ 
+ def RemovalPlan.output (p : RemovalPlan src) := emit src p.words
+ 
+diff --git a/lean/Patchelf/Elf/StoredRunpathStop.lean b/lean/Patchelf/Elf/StoredRunpathStop.lean
+index 41e3dd47..5fedd735 100644
+--- a/lean/Patchelf/Elf/StoredRunpathStop.lean
++++ b/lean/Patchelf/Elf/StoredRunpathStop.lean
+@@ -32,21 +32,14 @@ structure StopPlan (src : ByteArray) where
+ 
+ def checkStop (src : ByteArray) (r : Read) (ss : List Span) (reading : read src = .ok (r,ss))
+     (copyResidual : Bool) : Except String (StopPlan src) := do
+-  let ws := r.stopWords src copyResidual
+-  let frame := r.stopFrame ss
+-  if licensed : Licensed src ws frame then
+-    let some scan := prefix? src ws frame r.head (r.rows.filter DynamicRows.retained)
+-      | throw "source prefix requires a different path removal"
+-    return ⟨r,ss,reading,copyResidual,licensed,scan.down⟩
+-  else throw "terminator choice conflicts with an elected source read"
+-
+-def stopPlan (src : ByteArray) : Except String (StopPlan src) := do
+-  match reading : read src with
+-  | .error e => throw e
+-  | .ok (r,ss) =>
+-    match checkStop src r ss reading true with
+-    | .ok p => return p
+-    | .error _ => checkStop src r ss reading false
++  let h ← checkRemoved src r (r.stopWords src copyResidual) (r.stopFrame ss)
++    "terminator choice conflicts with an elected source read" "source prefix requires a different path removal"
++  return ⟨r,ss,reading,copyResidual,h.down.1,h.down.2⟩
++
++def chooseStop (src : ByteArray) (e : Election src) :=
++  checkStop src e.val.1 e.val.2 e.property true <|> checkStop src e.val.1 e.val.2 e.property false
++
++def stopPlan (src : ByteArray) := marked (read src) >>= chooseStop src
+ 
+ def StopPlan.output (p : StopPlan src) := emit src (p.source.stopWords src p.copyResidual)
+ 
+@@ -71,31 +64,21 @@ def StopReady (src : ByteArray) (r : Read) (ss : List Span) (copyResidual : Bool
+ 
+ theorem checkStop_useful (reading : read src = .ok (r,ss)) (ready : StopReady src r ss copyResidual) :
+     ∃ p, checkStop src r ss reading copyResidual = .ok p := by
+-  obtain ⟨licensed,copied⟩ := ready
+-  cases checked : prefix? src (r.stopWords src copyResidual) (r.stopFrame ss) r.head
+-      (r.rows.filter DynamicRows.retained) with
+-  | none => simp [checked] at copied
+-  | some proof =>
+-    simp only [checkStop,licensed,dif_pos,checked]
+-    exact ⟨_,rfl⟩
++  obtain ⟨_,ok⟩ := checkRemoved_ok (r := r) (e₁ := "terminator choice conflicts with an elected source read")
++    (e₂ := "source prefix requires a different path removal") ready.1 ready.2
++  simp [checkStop,ok,Bind.bind,Except.bind,Pure.pure,Except.pure]
+ 
+ theorem stopPlan_useful (reading : read src = .ok (r,ss))
+     (ready : StopReady src r ss true ∨ StopReady src r ss false) :
+     ∃ p, stopPlan src = .ok p := by
+-  unfold stopPlan
+-  split
+-  · rename_i e bad; simp [reading] at bad
+-  · rename_i pair got
+-    have eq := Except.ok.inj (got.symm.trans reading)
+-    cases eq
+-    cases first : checkStop src r ss got true with
+-    | ok p => exact ⟨p,rfl⟩
+-    | error e =>
+-      cases ready with
+-      | inl yes =>
+-        obtain ⟨p,ok⟩ := checkStop_useful got yes
+-        simp [first] at ok
+-      | inr yes => exact checkStop_useful got yes
++  simp only [stopPlan,marked_success reading,Bind.bind,Except.bind,chooseStop]
++  cases first : checkStop src r ss reading true with
++  | ok p => exact ⟨p,rfl⟩
++  | error e =>
++    rcases ready with yes|yes
++    · obtain ⟨p,ok⟩ := checkStop_useful reading yes
++      simp [first] at ok
++    · exact checkStop_useful reading yes
+ 
+ /-- Source-only union usefulness for the actual two-representation choice. -/
+ theorem stopChoice_useful (reading : read src = .ok (r,ss))
+@@ -110,11 +93,10 @@ theorem stopChoice_useful (reading : read src = .ok (r,ss))
+ 
+ /-- Absence is an exact identity. Otherwise try the licensed residual copy,
+ then the smaller tag clear; ordinary compaction remains a separate fallback. -/
+-def removeStop (src : ByteArray) : Except String ByteArray := do
+-  let (r,_) ← read src
+-  if r.rows.all DynamicRows.retained then return src
+-  let p ← stopPlan src
+-  return p.output
++def stopAt (src : ByteArray) (e : Election src) : Except String ByteArray :=
++  if e.val.1.rows.all DynamicRows.retained then .ok src else StopPlan.output <$> chooseStop src e
++
++def removeStop (src : ByteArray) := marked (read src) >>= stopAt src
+ 
+ theorem removeStop_useful (reading : read src = .ok (r,ss))
+     (present : r.rows.all DynamicRows.retained = false)
+@@ -122,11 +104,12 @@ theorem removeStop_useful (reading : read src = .ok (r,ss))
+     ∃ p : StopPlan src, removeStop src = .ok p.output ∧
+       read p.output = .ok (⟨r.head,r.rows.filter DynamicRows.retained,r.sym,r.names⟩,ss) := by
+   obtain ⟨p,computed,fresh⟩ := stopChoice_useful reading ready
+-  exact ⟨p,by simp [removeStop,reading,present,computed,Bind.bind,Except.bind,Pure.pure,Except.pure],fresh⟩
++  simp only [stopPlan,marked_success reading,Bind.bind,Except.bind] at computed
++  exact ⟨p,by simp [removeStop,stopAt,marked_success reading,present,computed,Bind.bind,Except.bind,Functor.map,Except.map],fresh⟩
+ 
+ theorem removeStop_absent (reading : read src = .ok (r,ss))
+     (absent : r.rows.all DynamicRows.retained = true) : removeStop src = .ok src := by
+-  simp [removeStop,reading,absent,Bind.bind,Except.bind,Pure.pure,Except.pure]
++  simp [removeStop,stopAt,marked_success reading,absent,Bind.bind,Except.bind]
+ 
+ theorem removeStop_again (p : StopPlan src) : removeStop p.output = .ok p.output := by
+   apply removeStop_absent p.fresh
+@@ -134,12 +117,17 @@ theorem removeStop_again (p : StopPlan src) : removeStop p.output = .ok p.output
+   intro row mem
+   exact (List.mem_filter.mp mem).2
+ 
+-def removePreferred (src : ByteArray) : Except String ByteArray :=
+-  match removeStop src with
+-  | .ok out => .ok out
+-  | .error _ => remove src
++def removePreferred (src : ByteArray) : Except String ByteArray := do
++  let e ← marked (read src)
++  stopAt src e <|> (RemovalPlan.output <$> compactAt src e)
++
++theorem removePreferred_eq : removePreferred src = (removeStop src <|> remove src) := by
++  cases h : marked (read src) with
++  | error err => simp [removePreferred,removeStop,remove,removalPlan,h,Bind.bind,Except.bind]; rfl
++  | ok e => simp only [removePreferred,removeStop,remove,removalPlan,h,Bind.bind,Except.bind]
++            cases stopAt src e <;> rfl
+ 
+ theorem removePreferred_again (p : StopPlan src) : removePreferred p.output = .ok p.output := by
+-  simp only [removePreferred,removeStop_again]
++  rw [removePreferred_eq,removeStop_again]; rfl
+ 
+ end Patchelf.Elf.ClassView.StoredRunpath

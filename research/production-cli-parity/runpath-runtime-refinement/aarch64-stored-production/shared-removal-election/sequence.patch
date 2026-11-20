@@ -1,0 +1,10 @@
+--- a/Sequence.lean
++++ b/Sequence.lean
+@@ -78,6 +78,6 @@
+   have keep : r.head.pool.file ∈ plan.source.stopFrame plan.trace := by
+     rw [ident]; simp [Read.stopFrame,Read.removalFrame,added,Read.added]
+   have pool := (plan.frame keep).trans (emit_read lic (by simp [p,makePlan,Plan.frame]))
+-  refine ⟨middle,plan.output,built,fresh,by simp [removePreferred,remove],endRead,?_,denotes,removePreferred_again plan⟩
++  refine ⟨middle,plan.output,built,fresh,by rw [removePreferred_eq,remove]; rfl,endRead,?_,denotes,removePreferred_again plan⟩
+   simp [observe,endRead,startRead,pool,Bind.bind,Except.bind,Pure.pure,Except.pure]
+ end Patchelf.Elf.ClassView.StoredRunpath
