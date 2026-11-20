@@ -4,6 +4,9 @@ For an i386 `R_386_RELATIVE` relocation, the loader takes the implicit addend fr
 
 The counted i386 relative-relocation prefix acts on memory in row order. Two partially overlapping writes can give different final bytes when exchanged, even with identical initial memory and load bias. Equal initial bytes on the union of elected sites are sufficient for this phase because the same ordered read/add/write operation preserves agreement through each transition. The initial bytes themselves may include BSS zeros even at offsets where the physical file has nonzero data. [Measured prefix states and guest outputs](production-cli-parity/after-runpath-frontier/implicit-rel-site/ordered/README.md).
 
+For this Linux ELF32 profile, elect each initial byte from the ordered LOAD page mappings. A unique nominal segment covering the whole word can select a different file offset than the mapping the guest actually reads. Four crossed tests distinguished the two selectors. The relocation encoding independently determines which sites to consult: a packed address and a set bitmap bit each reproduced the changed callback. The phase theorem needs both the correct site list and the correct initial byte interpretation. [Actual page mappings](production-cli-parity/after-runpath-frontier/implicit-rel-site/pages/README.md) · [Packed controls](production-cli-parity/after-runpath-frontier/implicit-rel-site/README.md).
+
+
 
 
 The [current-state table](README.md#current-state) and [tracked plan](current-plan.json) control the selected product, verified research contracts and single next action. Historical decision sections retain their source-specific evidence.
