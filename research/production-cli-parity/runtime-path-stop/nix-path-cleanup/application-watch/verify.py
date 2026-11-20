@@ -13,7 +13,7 @@ def git(*cmd,cwd=home):
     return subprocess.check_output(['git',*cmd],cwd=cwd)
 assert git('rev-parse','HEAD',cwd=project).decode().strip()==parent
 assert not git('diff','HEAD','--','.',cwd=project)
-assert hashlib.sha256(original.read_bytes()).hexdigest().startswith('80f54a2f')
+assert hashlib.sha256(original.read_bytes()).hexdigest()=='80f54a2fa48d3e82b4ef93416231721cdf0b329dc0227715792acd14ba8521fb'
 work.mkdir()
 obj=work/'lib'; obj.mkdir()
 prod=project/'.lake/build/lib/lean'
@@ -73,4 +73,5 @@ result=subprocess.run([lean,'--run',source['WitnessMain'],original,'130856','8',
 assert result.returncode and b'watch intersects assignment' in result.stderr
 dest=work/'protected.so'
 run([lean,'--run',source['WatchMain'],original,dest,'$ORIGIN/new','466,32'])
+assert sha(dest)=='86b58f5278b68b6232645747c4246819af7e61932e4fe99626528afe9ba35453'
 print('Protected output SHA256',sha(dest))
