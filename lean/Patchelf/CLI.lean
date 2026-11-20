@@ -16,6 +16,7 @@ public import Patchelf.Elf.Ops.Execstack
 public import Patchelf.Elf.Ops.AddDebugTag
 public import Patchelf.Elf.Ops.NoDefaultLib
 public import Patchelf.Elf.Ops.AddNeeded
+public import Patchelf.Elf.ClassPathSlot
 public import Patchelf.Elf.PathProgramReads
 public import Patchelf.Elf.ResolutionCache
 public import Patchelf.Elf.NeededReplacement
@@ -493,6 +494,22 @@ def replacePathRows (opts : Options) (input : ByteArray) (e : ElfFile) (path : S
     Except CliError RunResult :=
   replacePathRowsBytes opts input e path.toUTF8
 
+/-- Apply the ordinary class-indexed path interpretation to the actual cache-free
+    image. The caller carries the original retained notes through later edits. -/
+def cacheFreePath? (opts : Options) (input path : ByteArray) (keepOld : Bool)
+    (expected : Elf.ClassView.RetainedNotes) : Option ByteArray := do
+  let out ← (Elf.ClassView.setClassPath input path opts.forceRpath none
+    (opts.pageSize.getD 4096) keepOld).toOption
+  guard ((validateBytes out).isOk && (Elf.ClassView.checkRetainedNotes expected out).isOk)
+  return out
+
+def legacyReplaceCleanPath (opts : Options) (original input : ByteArray) (e : ElfFile) (path : ByteArray) :
+    Except CliError RunResult := do
+  if input != original then
+    if let .ok expected := Elf.ClassView.retainedNotes input then
+      if let some out := cacheFreePath? opts input path false expected then return .bytes out
+  replacePathRowsBytes opts input e path
+
 def ProgramEditSource.dropCache (src : ProgramEditSource) : Except CliError ProgramEditSource := do
   let (out, indices) ← (Patchelf.Elf.ResolutionCache.removeWithProgramMap src.bytes src.parsed.elf).mapError
     .opPreconditionFailed
@@ -525,7 +542,7 @@ def legacyPathResultBytes (opts : Options) (input : ByteArray) (pe : ParsedElf) 
   let convert := if opts.forceRpath then run.isSome else rp.isSome && run.isNone
   if old == some path && !convert then return .bytes input
   legacyCacheEdit (old != some path) true input pe fun bytes parsed =>
-    replacePathRowsBytes opts bytes parsed.elf path
+    legacyReplaceCleanPath opts input bytes parsed.elf path
 
 def legacyPathResult (opts : Options) (input : ByteArray) (pe : ParsedElf) (path : String) :
     Except CliError RunResult :=
@@ -583,7 +600,7 @@ def shrinkRpathResult (opts : Options) (input : ByteArray) (pe : ParsedElf)
       let convert := if opts.forceRpath then run.isSome else rp.isSome && run.isNone
       pure <| if old == path && !convert then .ok (.bytes input)
         else legacyCacheEdit (old != path) true input pe fun bytes parsed =>
-          replacePathRowsBytes opts bytes parsed.elf path
+          legacyReplaceCleanPath opts input bytes parsed.elf path
     catch err => pure (.error (.ioError err.toString))
 
 def runShrinkRpath (p : Parsed) : IO UInt32 :=
