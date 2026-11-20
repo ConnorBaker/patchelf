@@ -1,5 +1,6 @@
 module
-public import Patchelf.Elf.ClassPathSlot
+public import Patchelf.Elf.ClassDynamicRows
+public import Patchelf.Elf.StoredRunpathReader
 @[expose] public section
 namespace Patchelf.Elf.ClassView.RuntimePathStop
 open StoredNeeded StoredRunpath
@@ -60,32 +61,14 @@ def Read.frame (r : Read) (src : ByteArray) : List Span :=
     (r.head.v.sections.toList.filter (fun s => s != r.head.dyn && s.kind != 8)).map (·.file) ++
     (r.head.v.segments.toList.filter (fun p => ![1,2,0x6474e552].contains p.kind)).map (·.file)
 
-structure Plan (src : ByteArray) where
-  source : Read
-  reading : read src = .ok source
-  licensed : Licensed src (source.words src) (source.frame src)
-  scan : Prefix src (source.words src) (source.frame src) source.head (source.rows.filter DynamicRows.retained)
-
-def Plan.output (p : Plan src) := emit src (p.source.words src)
-
-def Ready (src : ByteArray) (r : Read) : Prop :=
-  Licensed src (r.words src) (r.frame src) ∧
-    (prefix? src (r.words src) (r.frame src) r.head (r.rows.filter DynamicRows.retained)).isSome
-
-def planAt (src : ByteArray) (r : Read) (reading : read src = .ok r) : Except String (Plan src) := do
-  if licensed : Licensed src (r.words src) (r.frame src) then
-    match prefix? src (r.words src) (r.frame src) r.head (r.rows.filter DynamicRows.retained) with
-    | some proof => return ⟨r,reading,licensed,proof.down⟩
-    | none => throw "path stop would discard a retained DYNAMIC row"
-  else throw "path stop conflicts with an elected source read"
-
-/-- Failed acquisition is an error; absence follows from the original scan. -/
+/-- Preserve an absent path byte for byte. For a present path, the original
+rows determine the surviving fields; overlapping owners must agree on them. -/
 def remove (src : ByteArray) : Except String ByteArray := do
-  match reading : read src with
-  | .error e => throw e
-  | .ok r =>
-    if r.rows.all DynamicRows.retained then return src
-    else return (← planAt src r reading).output
+  let r ← read src
+  if r.rows.all DynamicRows.retained then return src
+  let words := r.words src
+  if Licensed src words (r.frame src) then return emit src words
+  else throw "path stop conflicts with an elected source read"
 end Patchelf.Elf.ClassView.RuntimePathStop
 
 namespace Patchelf.Elf.ClassView
