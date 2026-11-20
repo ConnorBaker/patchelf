@@ -18,4 +18,10 @@ The upstream skip reasons were as follows.
 
 The single Lean 4.29.1 link used 108 inputs after rebuilding ten modules. A separate verifier checked all 118 compiler setups and 7,149 import-artifact bindings. The source, artifact and compiler-input digests for the preceding 6e build reproduce its original receipt. Four historical staging directories had been retired, covering 2,028 occurrences of old absolute aliases. Their selected artifacts verify against the earlier signed-off complete digest. Every fresh import is bound directly at its actual input path. The resulting executable SHA-256 is `daa7cd6aef17b53e38fed30c59d6cfd623c02fe4eae5b350f211142f3e67b4da`. [Native bindings](bindings.json) · [Predecessor recomputation](base-verified.json) · [Link log](native.log)
 
+The original 6e baseline executable is recoverable from the local retirement archive. Run the command below with a new output path, then pass that executable as `--baseline` to the targeted replay. The extractor checks the SHA-256 of its base, delta and rebuilt executable. The expected baseline digest is `4ff4f6deb95deffe99dd5e3d5cd4e8833e4d472cf24da41bcea1e091230b199c`.
+
+```sh
+python3 "$HOME/.cache/patchelf-research/retired-experiments/six-parent-20261120/recover-native.py" 6e384fd4 ./patchelf-6e
+```
+
 For a fresh targeted replay, extract `inputs.tar.gz` in an empty directory. The independent `replay-native.py` accepts `--inputs` for that directory, `--work` for an empty output directory, `--packet` for this document’s directory, and `--final`, `--baseline` and `--reference` for the three SHA-pinned executables. The host used AArch64 Linux and GNU strip 2.42.
