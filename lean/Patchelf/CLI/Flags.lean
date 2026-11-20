@@ -366,6 +366,11 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
           throw <| IO.userError "no acquired DYNAMIC for requested path"
         let some emitted ← IO.ofExcept (ClassView.pathNameSource out) | throw <| IO.userError "missing published path roles"
         IO.ofExcept (PathOccurrences.checkCounted input source emitted path opts.forceRpath)
+        if out != input then
+          IO.ofExcept do
+            let before ← ClassView.MappedPathSet.readOnlyObjectsAt input source
+            let after ← ClassView.MappedPathSet.readOnlyObjectsAt out emitted
+            ClassView.need (before == after) "declared read-only object data changed"
         let target := emitted.meaning
         let mut expected ← IO.ofExcept (PathOccurrences.goal input source path opts.forceRpath)
         if !a.renames.isEmpty then
