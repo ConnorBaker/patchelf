@@ -17,3 +17,5 @@ python3 versions.py --source COUNT_ONE --cli PATCHELF --qemu QEMU_I386 \
 ```
 
 The optional `--fixed` check requires that the ordinary new filename and its two retained version requirements agree with the independent construction and that the guest returns 88.
+
+A second direct dependency `k` keeps the original provider loaded through its own `DT_NEEDED libchoice.so` and `$ORIGIN` search path. The source returns 35 with either replacement on disk. With both versions available, the earlier editor's stale filename and the separately corrected filename both give guest 88. With a replacement missing `VER_2`, the earlier output still runs and returns 88; its version check succeeds against the original provider loaded through `k`. The correctly associated output rejects the replacement and exits 1. The two executables differ by just the version-need filename value. All six executions use an isolated package directory. [Raw linked-provider observations](transitive.json) · [glibc's loaded-object search](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-version.c#L25-L44)

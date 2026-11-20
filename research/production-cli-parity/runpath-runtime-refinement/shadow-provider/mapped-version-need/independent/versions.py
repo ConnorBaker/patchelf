@@ -127,6 +127,34 @@ def main():
     assert rc==1 and 'VER_2' in err
     rc,err=observe('second requirement overwrites index selected by choice',[('<H',0x55c6,2)],compatible)
     assert rc==127 and 'choice' in err and 'VER_2' in err,(rc,err)
+    # Keep the former provider loaded via k's own DT_NEEDED. A stale vn_file
+    # can then pass the wrong object's version checks without any loader error.
+    marker=root/'keep.s';marker.write_text('.globl keep\n.text\nkeep: ret\n.section .note.GNU-stack,"",@progbits\n')
+    obj=root/'keep.o'
+    subprocess.run([a.assembler,'--32','-o',obj,marker],env=env,check=True)
+    subprocess.run([a.linker,'-m','elf_i386','-shared','-soname','k','-rpath','$ORIGIN',
+        '--no-as-needed','-L'+str(root/'a'),'-o',root/'a/k',obj,'-l:libchoice.so'],env=env,check=True)
+    b=source(False)
+    for d,st in ((0x3f54,0x1000),(0x6f54,0x5000)):
+        struct.pack_into('<II',b,d+8*len(rows(b,d)),1,37)
+        b[st+37:st+39]=b'k\0'
+    src=root/'transitive';src.write_bytes(b);src.chmod(0o755)
+    edited=root/'transitive.out';edited.write_bytes(b'sentinel');edited.chmod(0o755)
+    cmd=[a.cli,'--replace-needed','libchoice.so','VER_2','--output',edited,src]
+    r=subprocess.run(cmd,capture_output=True,timeout=20);assert r.returncode==0,r.stderr
+    wanted=b.copy()
+    for at,ix in ((0x3f58,31),(0x6f58,58),(0x55a4,58)):put(wanted,at,ix)
+    reference=root/'transitive.ref';reference.write_bytes(wanted);reference.chmod(0o755)
+    transitive={}
+    for name,lib in [('both',compatible),('missing_second',missing)]:
+        (root/'a/VER_2').write_bytes(lib)
+        sx,ex,rx=guest(src),guest(edited),guest(reference)
+        assert sx[0]==35 and rx[0]==(88 if name=='both' else 1)
+        if a.fixed: assert ex[0]==rx[0] and read(edited.read_bytes())==read(wanted)
+        transitive[name]={'source':sx,'edit':ex,'reference':rx}
+    assert src.read_bytes()==b
+    cases['transitive']={'source':digest(b),'keep':digest((root/'a/k').read_bytes()),
+        'edit':digest(edited.read_bytes()),'reference':digest(wanted),'worlds':transitive}
     expected_base='7bf3b27d2a055e11924bfaa19464ce1e25d27a96c094db690d151e8463b2e38d'
     assert digest(original)==expected_base
     pins={k:digest(getattr(a,k).read_bytes()) for k in ['cli','qemu','assembler','linker']}

@@ -1,0 +1,50 @@
+{
+  "pins": {
+    "cli": "b411160d9e66e53a28a54178c38d5126d65bbd7233e15ca42d42753827cf5f15",
+    "qemu": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483",
+    "assembler": "775c4482ec65f242e8c5e38f69cb6f134926054e94a9691aa2a214bbaef5a4e3",
+    "linker": "2561e767483ede30571b33fbd04ce1f2aff05bd727da14edebd4cc9044a466d2",
+    "guest_loader": "2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc"
+  },
+  "providers": {
+    "source": "ccaa039dadfb29e6b8b2a0483eb052ff27d919e1cddc0a16979d2f57cddc45f7",
+    "both": "bc98b59c8f96191eab13e4373404155c5ae4b83b0cbbd53b1dccf21b7227e1e1",
+    "missing_second": "96ad8d417970a882ddeeefeaece4274c6a0556ebed8857ab10d3815153e1a43a"
+  },
+  "case": {
+    "source": "3b24f687596bf08af36f8058d3391b6ac1c28ff991b35885ffa32cc6a09b6dc4",
+    "keep": "1b904d788df1169a91931f6205a5af929a079913753a4bc6ccb9e7979d412ef5",
+    "edit": "a8b18c603c7b3cbbff348d4e37505073980f7df9d1cf55ab56accaf035595e60",
+    "reference": "d2e0c5c254a8ef134041aff22d86a7f505ded985fd8bb88c0aa1401db8ec2995",
+    "worlds": {
+      "both": {
+        "source": [
+          35,
+          ""
+        ],
+        "edit": [
+          88,
+          ""
+        ],
+        "reference": [
+          88,
+          ""
+        ]
+      },
+      "missing_second": {
+        "source": [
+          35,
+          ""
+        ],
+        "edit": [
+          88,
+          ""
+        ],
+        "reference": [
+          1,
+          "$WORK/transitive.ref: $WORK/a/VER_2: version `VER_2' not found (required by $WORK/transitive.ref)\n"
+        ]
+      }
+    }
+  }
+}
