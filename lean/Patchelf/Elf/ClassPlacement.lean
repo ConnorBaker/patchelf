@@ -11,6 +11,12 @@ def uniqueIndex {α} (items : Array α) (p : α → Bool) (role : String) : Exce
   let #[i] := indices | throw s!"expected one {role}"
   return i
 
+/-- A unique numeric coordinate is independent of its position in DYNAMIC. -/
+def dynamicValue (rows : Array (Nat × Nat)) (tag : Nat) (role missing : String) : Except String Nat := do
+  let i ← uniqueIndex rows (fun row => row.1 == tag) role
+  let some (_,value) := rows[i]? | throw missing
+  return value
+
 def need (ok : Bool) (why : String) : Except String Unit :=
   if ok then pure () else throw why
 
@@ -179,10 +185,7 @@ def View.mappedDynamic (v : View) (bs : ByteArray) (layers : List LoadPages) (or
 
 def View.mappedPool (v : View) (bs : ByteArray) (layers : List LoadPages) (rows : Array (Nat × Nat)) :
     Except String (Nat × ByteArray) := do
-  let coord := fun (tag : Nat) => do
-    let ix ← uniqueIndex rows (fun (k,_) => k == tag) "runtime string-table coordinate"
-    let some (_,val) := rows[ix]? | throw "missing tag"
-    pure val
+  let coord := fun tag => dynamicValue rows tag "runtime string-table coordinate" "missing tag"
   let addr ← coord 5
   let pool ← v.runtimeBytes (some layers) bs addr (← coord 10)
   return (addr,pool)
@@ -192,26 +195,34 @@ def View.mappedStringTable (v : View) (bs : ByteArray) (layers : List LoadPages)
   let (_,rows) ← v.mappedDynamic bs layers origin
   return (rows,← v.mappedPool bs layers rows)
 
+structure DynamicStringRole where
+  table : Span
+  rows : Array (Nat × Nat)
+  pool : Span
+
+def View.directStringRole (v : View) (bs : ByteArray) (originError coordinate missing : String) :
+    Except String DynamicStringRole := do
+  let i ← uniqueIndex v.segments (·.kind == 2) "runtime DYNAMIC"
+  let p := v.format.field bs v.format.program (v.phBase i)
+  let table ← v.backing bs (p .address) (p .fileSize)
+  need (table.pos == p .offset) originError
+  let rows ← v.format.rows bs table
+  let select := fun tag => dynamicValue rows tag coordinate missing
+  return ⟨table,rows,← v.backing bs (← select 5) (← select 10)⟩
+
+def View.mappedRefs (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) := do
+  let (rows,_,pool) ← v.mappedStringTable bs layers origin
+  refStrings pool rows
+
 def runtimeStrings (v : View) (bs : ByteArray) : Except String (Array (Nat × ByteArray)) := do
   if let some layers := v.i386Pages bs then
     let origins ← v.i386ProgramOrigins bs layers
-    let views ← origins.mapM fun origin => do
-      let (rows,_,pool) ← v.mappedStringTable bs layers origin
-      refStrings pool rows
+    let views ← origins.mapM (v.mappedRefs bs layers)
     let some refs := views.head? | throw "no runtime program table"
     need (views.all (· == refs)) "loader contexts disagree on dynamic strings"
     return refs
-  let i ← uniqueIndex v.segments (·.kind == 2) "runtime DYNAMIC"
-  let p := v.format.field bs v.format.program (v.phBase i)
-  let span ← v.backing bs (p .address) (p .fileSize)
-  need (span.pos == p .offset) "DYNAMIC runtime mapping differs from its file origin"
-  let rows ← v.format.rows bs span
-  let select := fun (tag : Nat) => do
-    let ix ← uniqueIndex rows (fun (k,_) => k == tag) "runtime string-table coordinate"
-    let some (_,value) := rows[ix]? | throw "missing tag"
-    pure value
-  let pool ← v.backing bs (← select 5) (← select 10)
-  refStrings (pool.bytes bs) rows
+  let r ← v.directStringRole bs "DYNAMIC runtime mapping differs from its file origin" "runtime string-table coordinate" "missing tag"
+  refStrings (r.pool.bytes bs) r.rows
 
 /-- One linked table, followed by the executable and opened-object tables in
 fixed role order. Coincident physical origins still denote two consumers. -/
@@ -219,9 +230,7 @@ def View.stringRoles (v : View) (bs : ByteArray) : Except String (List (Array (N
   let linked ← v.dynamicStrings bs
   let some layers := v.i386Pages bs | return [linked, ← runtimeStrings v bs]
   let roles ← v.i386ProgramRoles bs layers
-  let mapped ← roles.mapM fun origin => do
-    let (rows,_,pool) ← v.mappedStringTable bs layers origin
-    refStrings pool rows
+  let mapped ← roles.mapM (v.mappedRefs bs layers)
   return linked :: mapped
 
 def pathTag (tag : Nat) := tag == 15 || tag == 29
@@ -256,8 +265,7 @@ def agreeI386Projection (bs : ByteArray) (project : Array (Nat × ByteArray) →
   let some layers := v.i386Pages bs | return
   let linked := project (← v.dynamicStrings bs)
   for origin in ← v.i386ProgramOrigins bs layers do
-    let (rows,_,pool) ← v.mappedStringTable bs layers origin
-    need (project (← refStrings pool rows) == linked) "section and mapped dynamic strings differ"
+    need (project (← v.mappedRefs bs layers origin) == linked) "section and mapped dynamic strings differ"
 
 def agreeI386Strings (bs : ByteArray) := agreeI386Projection bs id
 
@@ -495,6 +503,12 @@ def replacedStrings (refs : Array (Nat × ByteArray)) (tag : Nat) (old : Option 
     (value : ByteArray) := refs.map fun (k,s) =>
   (k,if k == tag && old.all (· == s) then value else s)
 
+/-- The final matching row determines a singleton dynamic tag's effective value. -/
+def lastTag? (rows : Array α) (key : α → Nat) (tag : Nat) := rows.findRev? (fun row => key row == tag)
+
+def setLastString? (rows : Array (Nat × ByteArray)) (tag : Nat) (value : ByteArray) :=
+  (lastTag? (Array.range rows.size) (fun i => rows[i]!.1) tag).map fun i => rows.setIfInBounds i (tag,value)
+
 /-- Insert a dynamic string reference using a spare DYNAMIC row and a mapped
     extension of its source string pool's LOAD. Original pool indices and
     contents survive, including suffix aliases. Rehomed section symbols
@@ -627,7 +641,7 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   let ids := (Array.range count).takeWhile (fun i => row i .tag != 0)
   let stop := ids.size
   let insertionRow ← if replaceSoname then
-    let some i := (ids.filter (fun i => row i .tag == 14)).back? | throw "missing source SONAME"
+    let some i := lastTag? ids (fun i => row i .tag) 14 | throw "missing source SONAME"
     pure i
   else if replacePath then
     uniqueIndex ids (fun i => row i .tag == tag && fitted.all (· == row i .value)) "source string row"
@@ -671,7 +685,7 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   let value ← requestedCString target (pos + pathIndex) text
   let old := if tag == 1 then fitted.bind (StringTable.mk strings).lookup else none
   let expected := if replaceSoname then
-                    refs.mapIdx fun i r => if (refs.extract (i+1) refs.size).all (fun r => r.1 != 14) && r.1 == 14 then (14,value) else r
+                    (setLastString? refs 14 value).getD refs
                   else if replacePath then replacedStrings refs tag old value
                   else if prepend then #[(tag,value)] ++ refs else refs.push (tag,value)
   need (fresh == expected && (← runtimeStrings checked target) == fresh)

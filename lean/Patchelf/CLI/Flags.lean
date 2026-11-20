@@ -109,15 +109,16 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
     if abi.encode != e.header.ident.osAbi.encode then
       -- EI_OSABI is a header byte independent of section layout.
       flagStep (.ok (.bytes ((← get).bytes.set! 7 abi.encode)))
-  if e.header.objType == 3 && (a.has "--print-soname" || (a.value "--set-soname").isSome) then
+  if e.header.objType == 3 && (a.has "--print-soname" || (a.bytesValue "--set-soname").isSome) then
     let soname := (← flagDynStrings e .soname).getLast?
     if a.has "--print-soname" then
       if let some s := soname then
         if !s.isEmpty then flagLine s
-    if let some s := a.value "--set-soname" then
-      if soname != some s.toUTF8 then
+    if let some s := a.bytesValue "--set-soname" then
+      if soname != some s then
         let some ds := e.dynstr | throw <| IO.userError "cannot find section '.dynstr'"
-        let (pool, dest) := ds.append s
+        let dest := ds.bytes.size
+        let pool := (ds.appendPathBytes s).toTable
         let i := finalTagIndex (e.dynamic.getD #[]) .soname
         let st ← get
         flagStep (putDynamicRow opts st.bytes st.parsed.elf i ⟨.soname, dest.toUInt64⟩ (some pool))
@@ -225,7 +226,8 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
       ClassView.need ((← v.stringRoles out) == expected) "published search path differs from its role request"
   else if requested.isSome != a.has "--remove-rpath" && !a.has "--shrink-rpath" &&
       (a.pathValue "--add-rpath").isNone &&
-      ["--add-needed","--remove-needed","--set-soname"].all (fun k => (a.value k).isNone) then
+      ["--add-needed","--remove-needed"].all (fun k => (a.value k).isNone) &&
+      (a.bytesValue "--set-soname").isNone then
     let target := requested.map fun text => (if opts.forceRpath then 15 else 29, text)
     IO.ofExcept (ClassView.checkPathStringRoles input out target a.replacements)
   else if a.editsSearchPath then
@@ -375,27 +377,34 @@ def debugShiftOverrun (a : FlagArgs) (input : ByteArray) : Bool := Id.run do
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
   let foreign := input[4]? == some 1 || input[5]? == some 2
-  if foreign && (a.value "--set-soname").isSome && a.replacements.isEmpty && a.renames.isEmpty &&
+  if foreign && (a.bytesValue "--set-soname").isSome && a.renames.isEmpty &&
       a.flags.all (fun key => ["--debug","--no-sort","--no-clobber-old-sections",
-        "--force-rpath","--print-soname","--print-rpath","--print-needed"].contains key) &&
-      a.values.all (fun (key,_) => ["--set-soname","--set-rpath","--set-interpreter",
+        "--force-rpath","--print-soname","--print-rpath","--print-needed","--remove-rpath"].contains key) &&
+      a.values.all (fun (key,_) => ["--set-soname","--set-rpath","--set-interpreter","--add-needed","--remove-needed",
         "--output","--page-size"].contains key) then
     let v ← IO.ofExcept (ClassView.view input)
     if a.has "--print-soname" && v.objType == 3 then
       let refs ← IO.ofExcept (v.dynamicStrings input)
       if let some name := ClassView.sonameMeaning refs then
         unless name.isEmpty do flagLine name
-    let refs ← IO.ofExcept (v.dynamicStrings input)
-    let reserve := if !refs.any (fun r => r.1 == 15 || r.1 == 29) then
-      (a.pathValue "--set-rpath").getD {} else {}
+    let refs ← if v.objType == 3 || (a.pathValue "--set-rpath").isSome then
+      IO.ofExcept (v.dynamicStrings input) else pure #[]
+    let pathReserve := if !a.has "--remove-rpath" && !refs.any (fun r => r.1 == 15 || r.1 == 29) then
+      (a.pathValue "--set-rpath").filter (!·.isEmpty) |>.map (·.push 0) |>.getD {} else {}
+    let sourceNames ← if a.replacements.isEmpty then pure [] else do
+      let (owners,_) ← IO.ofExcept (StoredNeeded.interpret input)
+      pure (owners.flatMap fun owner => [owner.2.1,owner.2.2])
+    let neededReserve := a.replacements.foldl (fun bytes (old,name) =>
+      if old != name && sourceNames.contains old then bytes ++ name.push 0 else bytes) pathReserve
+    let reserve := (a.strings "--add-needed").foldl (fun bytes name => bytes ++ name.toUTF8.push 0) neededReserve
     let named ← IO.ofExcept (ClassView.setClassSoname input
-      ((a.value "--set-soname").getD "").toUTF8 (opts.pageSize.getD 4096)
+      ((a.bytesValue "--set-soname").getD {}) (opts.pageSize.getD 4096)
       (a.has "--no-clobber-old-sections") reserve)
     if a.has "--print-rpath" then
       let refs ← IO.ofExcept ((← IO.ofExcept (ClassView.view named)).dynamicStrings named)
       let last := fun tag => ((refs.filter (fun r => r.1 == tag)).back?).map Prod.snd
       flagLine (((last 29).orElse fun _ => last 15).getD {})
-    let out ← if let some requested := a.pathValue "--set-rpath" then
+    let out ← if let some requested := if a.has "--remove-rpath" then none else a.pathValue "--set-rpath" then
       let nv ← IO.ofExcept (ClassView.view named)
       let source ← if let some ip := a.value "--set-interpreter" then
         if ip.isEmpty then pure named else IO.ofExcept (nv.setInterpreter named ip.toUTF8)
@@ -419,7 +428,23 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
         else IO.ofExcept ((← IO.ofExcept (ClassView.view named)).setInterpreter named ip.toUTF8)
       else pure named
     if a.has "--print-needed" then printNeededLines (← IO.ofExcept (ClassView.view out)) out
-    return ← publishPathOrNeeded a opts path input out
+    let removed ← if (a.value "--remove-needed").isSome || a.has "--remove-rpath" then
+      IO.ofExcept (ClassView.removeDynamicStrings out (a.strings "--remove-needed") (a.has "--remove-rpath"))
+      else pure out
+    let replaced ← replaceForeignNeeded a removed
+    let mut final := replaced
+    for name in (a.strings "--add-needed").reverse do
+      let fv ← IO.ofExcept (ClassView.view final)
+      match ClassView.storedStringRow fv final name.toUTF8 1 true with
+      | .ok out =>
+        let before ← IO.ofExcept (fv.stringRoles final)
+        let after ← IO.ofExcept ((← IO.ofExcept (ClassView.view out)).stringRoles out)
+        unless after == before.map (fun rows => #[(1,name.toUTF8)] ++ rows) do
+          throw <| IO.userError "joint SONAME/NEEDED role readback differs"
+        final := out
+      | .error _ => final ← IO.ofExcept (ClassView.addDynamicNeeded final [name]
+          (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections"))
+    return ← publishPathOrNeeded a opts path input final
   if foreign && a.renames.isEmpty &&
       a.flags.all (fun k => ["--debug","--no-sort","--no-clobber-old-sections","--remove-rpath",
         "--print-needed","--print-rpath"].contains k) &&

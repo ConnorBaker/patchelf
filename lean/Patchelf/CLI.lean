@@ -121,7 +121,7 @@ def dynStrings (e : ElfFile) (tag : DynTag) : Except String (List ByteArray) := 
 
 def lastDynString (e : ElfFile) (tag : DynTag) : Option ByteArray := do
   let rows ← e.dynamic
-  let row ← rows.toList.reverse.find? (·.tag == tag)
+  let row ← rows.findRev? (·.tag == tag)
   (← e.dynstr).lookup row.value.toNat
 
 def resolveDynstrName (e : ElfFile) (off : UInt64) : Option String :=
