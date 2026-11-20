@@ -1,0 +1,14 @@
+demanded source ranges [(2688, 600), (3288, 912)]
+((2688, 600),
+ false,
+ false,
+ Except.error "partial or zero-fill LOAD backing",
+ Except.error "partial or zero-fill LOAD backing")
+((3288, 912), true, true, Except.ok { pos := 3288, len := 912 }, Except.ok { pos := 3288, len := 912 })
+((2688, 0), false, true, Except.ok { pos := 2688, len := 0 }, Except.ok { pos := 2688, len := 0 })
+((0, 0), false, true, Except.ok { pos := 0, len := 0 }, Except.ok { pos := 0, len := 0 })
+((4503599627370496, 24),
+ false,
+ false,
+ Except.error "ambiguous or missing LOAD backing",
+ Except.error "ambiguous or missing LOAD backing")

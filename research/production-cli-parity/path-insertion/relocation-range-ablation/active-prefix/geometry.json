@@ -1,0 +1,478 @@
+{
+  "production": "b78bc315b10e6023318cb83bf2d8fd9f194f26318669579f7d6602b26b0e2b92",
+  "true": {
+    "source": {
+      "size": 67792,
+      "format": "ELF64LE",
+      "ptDyn": 4,
+      "dynBacking": [
+        3,
+        64608,
+        512
+      ],
+      "tables": [
+        {
+          "role": 7,
+          "kind": 7,
+          "entry": 24,
+          "relative": 16,
+          "rows": 25,
+          "span": [
+            2688,
+            600
+          ],
+          "va": 2688,
+          "load": 2,
+          "dynamic_pointer_field": 64904,
+          "records_sha256": "db3fbf98b698cab02370d22c9700c15545ded7178b9579cee25b98266c155fee"
+        },
+        {
+          "role": 23,
+          "kind": 7,
+          "entry": 24,
+          "relative": null,
+          "rows": 38,
+          "span": [
+            3288,
+            912
+          ],
+          "va": 3288,
+          "load": 2,
+          "dynamic_pointer_field": 64888,
+          "records_sha256": "472a1836b126fabf7be2f90d588092c350f9b73cc5234c46e5ef4d2066ee0801"
+        }
+      ],
+      "absent_roles": [
+        17,
+        36
+      ],
+      "scalarCopy": [
+        [
+          "sh_offset",
+          66472,
+          8
+        ],
+        [
+          "sh_addr",
+          66464,
+          8
+        ],
+        [
+          "sh_size",
+          66480,
+          8
+        ],
+        [
+          "p_filesz",
+          208,
+          8
+        ],
+        [
+          "p_memsz",
+          216,
+          8
+        ],
+        [
+          "DT_STRTAB",
+          64760,
+          8
+        ],
+        [
+          "DT_STRSZ",
+          64792,
+          8
+        ],
+        [
+          "slot.tag",
+          65040,
+          8
+        ],
+        [
+          "slot.value",
+          65048,
+          8
+        ],
+        [
+          "pool copy",
+          17148,
+          621
+        ]
+      ],
+      "overlaps": [],
+      "body_sha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+      "phoff": 64,
+      "cut": 17148,
+      "owner": 2,
+      "phtStride": 56
+    },
+    "target": {
+      "size": 67792,
+      "ptDyn": 4,
+      "dynBacking": [
+        3,
+        64608,
+        512
+      ],
+      "tables": [
+        {
+          "role": 7,
+          "kind": 7,
+          "entry": 24,
+          "relative": 16,
+          "rows": 25,
+          "span": [
+            2688,
+            600
+          ],
+          "va": 2688,
+          "load": 2,
+          "dynamic_pointer_field": 64904,
+          "records_sha256": "db3fbf98b698cab02370d22c9700c15545ded7178b9579cee25b98266c155fee"
+        },
+        {
+          "role": 23,
+          "kind": 7,
+          "entry": 24,
+          "relative": null,
+          "rows": 38,
+          "span": [
+            3288,
+            912
+          ],
+          "va": 3288,
+          "load": 2,
+          "dynamic_pointer_field": 64888,
+          "records_sha256": "472a1836b126fabf7be2f90d588092c350f9b73cc5234c46e5ef4d2066ee0801"
+        }
+      ],
+      "body_sha256": "870103b8c845f2f0b94b17ebda00b0d1889ae4865f6a0dc38661115170000178"
+    },
+    "actual": [
+      0,
+      "wide=true, big-endian=false\nrole=7, kind=7, size=600, entry=(some 24), count=(some 16)\nrole=23, kind=7, size=912, entry=(some 24), count=none"
+    ]
+  },
+  "apt": {
+    "source": {
+      "size": 67752,
+      "format": "ELF64LE",
+      "ptDyn": 4,
+      "dynBacking": [
+        3,
+        64480,
+        592
+      ],
+      "tables": [
+        {
+          "role": 7,
+          "kind": 7,
+          "entry": 24,
+          "relative": 4,
+          "rows": 33,
+          "span": [
+            4104,
+            792
+          ],
+          "va": 4104,
+          "load": 2,
+          "dynamic_pointer_field": 64840,
+          "records_sha256": "f43dc9a992c3d4b6e06bb8206286b28c9e9f6592a3d6a0667804d4ca05bdb55d"
+        },
+        {
+          "role": 23,
+          "kind": 7,
+          "entry": 24,
+          "relative": null,
+          "rows": 25,
+          "span": [
+            4896,
+            600
+          ],
+          "va": 4896,
+          "load": 2,
+          "dynamic_pointer_field": 64824,
+          "records_sha256": "9c48b8bc517838e92f06651a333ab60fd8e04ac3ec7ca4e36310e06f7b537e5a"
+        }
+      ],
+      "absent_roles": [
+        17,
+        36
+      ],
+      "scalarCopy": [
+        [
+          "sh_offset",
+          66368,
+          8
+        ],
+        [
+          "sh_addr",
+          66360,
+          8
+        ],
+        [
+          "sh_size",
+          66376,
+          8
+        ],
+        [
+          "p_filesz",
+          208,
+          8
+        ],
+        [
+          "p_memsz",
+          216,
+          8
+        ],
+        [
+          "DT_STRTAB",
+          64696,
+          8
+        ],
+        [
+          "DT_STRSZ",
+          64728,
+          8
+        ],
+        [
+          "slot.tag",
+          64976,
+          8
+        ],
+        [
+          "slot.value",
+          64984,
+          8
+        ],
+        [
+          "pool copy",
+          9761,
+          1715
+        ]
+      ],
+      "overlaps": [],
+      "body_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "phoff": 64,
+      "cut": 9761,
+      "owner": 2,
+      "phtStride": 56
+    },
+    "target": {
+      "size": 67752,
+      "ptDyn": 4,
+      "dynBacking": [
+        3,
+        64480,
+        592
+      ],
+      "tables": [
+        {
+          "role": 7,
+          "kind": 7,
+          "entry": 24,
+          "relative": 4,
+          "rows": 33,
+          "span": [
+            4104,
+            792
+          ],
+          "va": 4104,
+          "load": 2,
+          "dynamic_pointer_field": 64840,
+          "records_sha256": "f43dc9a992c3d4b6e06bb8206286b28c9e9f6592a3d6a0667804d4ca05bdb55d"
+        },
+        {
+          "role": 23,
+          "kind": 7,
+          "entry": 24,
+          "relative": null,
+          "rows": 25,
+          "span": [
+            4896,
+            600
+          ],
+          "va": 4896,
+          "load": 2,
+          "dynamic_pointer_field": 64824,
+          "records_sha256": "9c48b8bc517838e92f06651a333ab60fd8e04ac3ec7ca4e36310e06f7b537e5a"
+        }
+      ],
+      "body_sha256": "72b3b8da052e5b595f34a478d185f534caa3d2d4e222f129d6d63857fb8bcadb"
+    },
+    "actual": [
+      0,
+      "wide=true, big-endian=false\nrole=7, kind=7, size=792, entry=(some 24), count=(some 4)\nrole=23, kind=7, size=600, entry=(some 24), count=none"
+    ]
+  },
+  "different-backing": {
+    "actual": [
+      0,
+      "wide=true, big-endian=false\nrole=7, kind=7, size=600, entry=(some 24), count=(some 16)\nrole=23, kind=7, size=912, entry=(some 24), count=none"
+    ],
+    "old": 2688,
+    "new": 17152,
+    "unchanged_section_bytes": "db3fbf98b698cab02370d22c9700c15545ded7178b9579cee25b98266c155fee",
+    "native_exit": 0,
+    "insertion": {
+      "source": {
+        "size": 67792,
+        "format": "ELF64LE",
+        "ptDyn": 4,
+        "dynBacking": [
+          3,
+          64608,
+          512
+        ],
+        "tables": [
+          {
+            "role": 7,
+            "kind": 7,
+            "entry": 24,
+            "relative": 16,
+            "rows": 25,
+            "span": [
+              17152,
+              600
+            ],
+            "va": 17152,
+            "load": 2,
+            "dynamic_pointer_field": 64904,
+            "records_sha256": "db3fbf98b698cab02370d22c9700c15545ded7178b9579cee25b98266c155fee"
+          },
+          {
+            "role": 23,
+            "kind": 7,
+            "entry": 24,
+            "relative": null,
+            "rows": 38,
+            "span": [
+              3288,
+              912
+            ],
+            "va": 3288,
+            "load": 2,
+            "dynamic_pointer_field": 64888,
+            "records_sha256": "472a1836b126fabf7be2f90d588092c350f9b73cc5234c46e5ef4d2066ee0801"
+          }
+        ],
+        "absent_roles": [
+          17,
+          36
+        ],
+        "scalarCopy": [
+          [
+            "sh_offset",
+            66472,
+            8
+          ],
+          [
+            "sh_addr",
+            66464,
+            8
+          ],
+          [
+            "sh_size",
+            66480,
+            8
+          ],
+          [
+            "p_filesz",
+            208,
+            8
+          ],
+          [
+            "p_memsz",
+            216,
+            8
+          ],
+          [
+            "DT_STRTAB",
+            64760,
+            8
+          ],
+          [
+            "DT_STRSZ",
+            64792,
+            8
+          ],
+          [
+            "slot.tag",
+            65040,
+            8
+          ],
+          [
+            "slot.value",
+            65048,
+            8
+          ],
+          [
+            "pool copy",
+            17752,
+            621
+          ]
+        ],
+        "overlaps": [],
+        "body_sha256": "cc4b348e427a7eb80718b6e6e9b210d6acd2a155d631ba98571acc3f21d3c63c",
+        "phoff": 64,
+        "cut": 17752,
+        "owner": 2,
+        "phtStride": 56
+      },
+      "target": {
+        "size": 67792,
+        "ptDyn": 4,
+        "dynBacking": [
+          3,
+          64608,
+          512
+        ],
+        "tables": [
+          {
+            "role": 7,
+            "kind": 7,
+            "entry": 24,
+            "relative": 16,
+            "rows": 25,
+            "span": [
+              17152,
+              600
+            ],
+            "va": 17152,
+            "load": 2,
+            "dynamic_pointer_field": 64904,
+            "records_sha256": "db3fbf98b698cab02370d22c9700c15545ded7178b9579cee25b98266c155fee"
+          },
+          {
+            "role": 23,
+            "kind": 7,
+            "entry": 24,
+            "relative": null,
+            "rows": 38,
+            "span": [
+              3288,
+              912
+            ],
+            "va": 3288,
+            "load": 2,
+            "dynamic_pointer_field": 64888,
+            "records_sha256": "472a1836b126fabf7be2f90d588092c350f9b73cc5234c46e5ef4d2066ee0801"
+          }
+        ],
+        "body_sha256": "8d9c31788512456ae05ec0a77c5726754fd8789c87106317bee9a9f28afefecb"
+      },
+      "actual": [
+        0,
+        "wide=true, big-endian=false\nrole=7, kind=7, size=600, entry=(some 24), count=(some 16)\nrole=23, kind=7, size=912, entry=(some 24), count=none"
+      ]
+    }
+  },
+  "same-pointer-changed-addend": {
+    "actual": [
+      1,
+      "wide=true, big-endian=false\nrole=7, kind=7, size=600, entry=(some 24), count=(some 16)\nrole=23, kind=7, size=912, entry=(some 24), count=none\nuncaught exception: path edit changes runtime relocations"
+    ],
+    "target": "e5d2e945e8ec16780f54d13b742b1392ab91a4f48547fde26fdc14f1991cfc18",
+    "unchanged_section_bytes": "db3fbf98b698cab02370d22c9700c15545ded7178b9579cee25b98266c155fee",
+    "pointer_unchanged": true
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "commit": "7542460b78d13a292866e8bec077e867fa9baf2f",
+  "binary": "b78bc315b10e6023318cb83bf2d8fd9f194f26318669579f7d6602b26b0e2b92",
+  "source": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+  "geometry": "3794621b7038e1cdb46cbd4eb4a0bc9fb2384bda744a61bb5e89362d7a16f9cc",
+  "scripts": {
+    "replay.py": "5d141b5bf6a68a3643c099e3d2ecb7685b031d46ced1e8e44835741a6947cfc4",
+    "CaseProbe.lean": "14cd2d8756910c20296e16eae4dfe061a256ab66998ab3490411d9dc96e7863f",
+    "ReadRoles.lean": "619b28dfaf4512b1947762d85dc393def9495d24731df04108a2a481c3d5cbb1",
+    "prepare.py": "4d6be6126b4e2935b99582cdb6ba9259f761c7da636d35868b87bdc112220d79",
+    "edges.py": "4f049279e19e0cab595ae7f984f5e772e50be2a9365d846f12ebb32f6b7411d5",
+    "geometry.py": "b0e7a3d99e4de62e2520c34076a62cb7629dbf2c197837f0129d3b9f7006d451"
+  },
+  "cases": {
+    "alias": {
+      "source": "af559f3ae15e78282d769d91319a9bd9b1021c08188d2419f6448e37b40c5f54",
+      "target": "154c60eec9a2a5c870a62a3d094a5e6900be7ae60ab3a3a3d26bdaee66840dab",
+      "sizes": [
+        67792,
+        67792
+      ],
+      "debug": [
+        "  -> processing OUTPUT/alias",
+        "  -> using class-indexed DYNAMIC path realization"
+      ],
+      "trace": [
+        "raw-equals-public=true",
+        "(\"source\", 8, 7, 7, some 24, some 16, 600)",
+        "(\"source\", 8, 23, 7, some 24, none, 24)",
+        "(\"target\", 8, 7, 7, some 24, some 16, 600)",
+        "(\"target\", 8, 23, 7, some 24, none, 24)",
+        "(7, 2688, 600, 2688, 2688, true, true)",
+        "(23, 130591, 24, 65055, 65055, false, false)",
+        "actual comparator accepted"
+      ]
+    },
+    "absent.elf": {
+      "source": "5d9309ab571354d1151db86d0782f6a40a78abd5d35735518126c39aed946afb",
+      "target": "e82c32e8660a62a6fe2fe45a7d9caf32551f38f1690024b817e286f3b9261b28",
+      "sizes": [
+        67792,
+        133984
+      ],
+      "debug": [
+        "  -> processing OUTPUT/absent.elf"
+      ],
+      "trace": [
+        "raw-error=rounded LOAD collision",
+        "(\"source\", 8, 7, 7, some 24, some 16, 600)",
+        "(\"source\", 8, 23, 7, some 24, none, 912)",
+        "(\"target\", 8, 7, 7, some 24, some 16, 600)",
+        "(\"target\", 8, 23, 7, some 24, none, 912)",
+        "(7, 2688, 600, 2688, 2688, true, false)",
+        "(23, 3288, 912, 3288, 3288, true, true)",
+        "actual comparator accepted"
+      ]
+    }
+  }
+}

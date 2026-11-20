@@ -1,0 +1,37 @@
+--- a/RelocationGeometry.lean
++++ b/RelocationGeometry.lean
+@@ -11,2 +10,0 @@
+-  prior : ∃ i, SoleMapping (fun j => v.format.field src v.format.program (v.phBase j))
+-    v.segments.size src.size va q i
+@@ -48 +46,2 @@
+-    (va : Nat) (q : Span) (room : StationaryRange v src p (insertedPool src pool s) va q) :
++    (va : Nat) (q : Span) (start : v.backing src va q.len = .ok q)
++    (room : StationaryRange v src p (insertedPool src pool s) va q) :
+@@ -52 +50,0 @@
+-  obtain ⟨a,ha⟩ := room.prior
+@@ -54 +51,0 @@
+-  have start := selected_mapping v src va q a ha
+--- a/RelocationResources.lean
++++ b/RelocationResources.lean
+@@ -19,3 +19 @@
+-    ((∃ i, SoleMapping (fun j => v.format.field src v.format.program (v.phBase j))
+-        v.segments.size src.size va q i) ∧
+-      (∃ i, SoleMapping (loadFields v src p) v.segments.size src.size va q i) ∧
++    ((∃ i, SoleMapping (loadFields v src p) v.segments.size src.size va q i) ∧
+@@ -23 +21 @@
+-    ⟨fun ⟨a,b,c⟩ => ⟨a,b,c⟩,fun h => ⟨h.prior,h.placed,h.clear⟩⟩
++    ⟨fun ⟨b,c⟩ => ⟨b,c⟩,fun h => ⟨h.placed,h.clear⟩⟩
+@@ -38 +36 @@
+-    ∃ q, q.len = key.2 ∧ StationaryRange v src p payload key.1 q := by
++    ∃ q, v.backing src key.1 key.2 = .ok q ∧ q.len = key.2 ∧ StationaryRange v src p payload key.1 q := by
+@@ -41 +39 @@
+-  · exact ⟨_,h⟩
++  · exact ⟨_,by assumption,h⟩
+--- a/RelocationJoin.lean
++++ b/RelocationJoin.lean
+@@ -51,2 +51 @@
+-    obtain ⟨q, size,range⟩ := rangeRoom.elected (room (addr,len) ((demand_iff _ _ _).mp demand))
+-    have same := m.stationary_records stage addr q range
++    obtain ⟨q, start,size,range⟩ := rangeRoom.elected (room (addr,len) ((demand_iff _ _ _).mp demand))
+@@ -53,0 +53 @@
++    have same := m.stationary_records stage addr q (size ▸ start) range
