@@ -1,0 +1,51 @@
+[
+  {
+    "args": [
+      "-o",
+      "NoteMemoryView.olean",
+      "NoteMemoryView.lean"
+    ],
+    "exit": 0,
+    "stdout": "'Patchelf.Elf.ClassView.DormantFrame.view_emit_footprint' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-o",
+      "ProjectedSpellingPool.olean",
+      "ProjectedSpellingPool.lean"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-o",
+      "LiveNameInfix.olean",
+      "LiveNameInfix.lean"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-o",
+      "ReferenceCover.olean",
+      "ReferenceCover.lean"
+    ],
+    "exit": 0,
+    "stdout": "'NixReference.absent' depends on axioms: [propext, Classical.choice, Quot.sound]\n'NixReference.retained' depends on axioms: [propext, Classical.choice, Quot.sound]\n'NixReference.useful_absent' depends on axioms: [propext, Classical.choice, Quot.sound]\n'NixReference.query_iff_infix' depends on axioms: [propext, Classical.choice, Quot.sound]\n'NixReference.live_query' depends on axioms: [propext, Classical.choice, Quot.sound]\n'NixReference.planned_query' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "--run",
+      "Controls.lean"
+    ],
+    "exit": 0,
+    "stdout": "erase-straddling-old: source=true emitted-query=false\nnew-match-at-last-byte: source=false emitted-query=true\nuncovered-original: source=false emitted-query=true\nintentional-old: source=true emitted-query=true\ntwo-write-straddle: source=false emitted-query=true\nregistered-two-write-straddle: source=true emitted-query=true\nfile-start: source=true emitted-query=false\nsame-value-overlap: source=true emitted-query=true\n",
+    "stderr": ""
+  }
+]
