@@ -23,14 +23,13 @@ structure DemandEntry where
   reads : List Span
 
 def auxiliaryValues (v : View) (bs : ByteArray) (layers : List LoadPages)
-    (pool : StringTable) (va : Nat) : Nat → Except String (List Auxiliary × List Span)
-  | 0 => pure ([],[])
-  | n+1 => do
+    (pool : StringTable) (start n : Nat) : Except String (List Auxiliary × List Span) := do
+  let (_,as,rs) ← forIn [:n] (start,[],[]) fun i (va,as,rs) => do
     need (va%4 == 0 && va+16 ≤ 256^v.format.word) "invalid mapped VERNEED auxiliary address"
     let raw ← v.runtimeBytes (some layers) bs va 16
-    let (aux,next) ← StoredNeeded.auxiliary v.format ⟨true,⟨0,4⟩,pool,pool⟩ raw (n == 0)
-    let (tail,reads) ← auxiliaryValues v bs layers pool (va+next) n
-    return (aux::tail,⟨va,16⟩::reads)
+    let (a,next) ← StoredNeeded.auxiliary v.format ⟨true,⟨0,4⟩,pool,pool⟩ raw (n-1-i == 0)
+    return .yield (va+next,a::as,⟨va,16⟩::rs)
+  return (as.reverse,rs.reverse)
 
 /-- Follow each virtual record and its real backing, including split records.
 Parent termination follows vn_next; auxiliary count/next agreement is shared
