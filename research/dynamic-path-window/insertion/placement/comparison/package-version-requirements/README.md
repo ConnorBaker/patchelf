@@ -15,3 +15,14 @@ python3 replay.py --lake "$LAKE" --mathlib "$MATHLIB" --imports "$IMPORTS" \
   --source NeedProfileMain.lean --eager ../eager-versym-retention/EagerRunpathMain.lean \
   --out "$SCRATCH"
 ```
+
+## Public ordinary package caller
+
+`PackageVersionMain` invokes the stored/fresh shared writer with the elected GNU requirement and definition profile. Its `ready` mode constructs the actual source witness used by the useful-success theorem, without running the writer. Its `compare` mode reads both files and compares every field in the complete paired runtime and section-linked version meanings. Its `read` mode prints summary rows. The precise source checker is the existing eager checker generalized over the extra source footprint predicate. The previous eager instance agrees by definitional equality on every source, request and branch. [CLI](PackageVersionMain.lean) · [Parametric source checker](QualifyRunpath.lean) · [All-input eager specialization](QualifyEagerExact.lean)
+
+The matched controls invoke the actual checker and setter with relative filenames containing spaces. They check positive stored/fresh unmodified apt, stored alternatives on both aliases and the split-pool source, fresh refusal with a preexisting destination sentinel, and admitted fresh placement one byte beyond the auxiliary terminator. The installed libz reader case additionally checks a VERDEF entry with a parent auxiliary. [Public replay](public-cases.py) · [Lower reader controls](need-controls.json)
+
+```sh
+python3 public-cases.py --lake "$LAKE" --mathlib "$MATHLIB" --imports "$IMPORTS" \
+  --source PackageVersionMain.lean --out "$SCRATCH"
+```
