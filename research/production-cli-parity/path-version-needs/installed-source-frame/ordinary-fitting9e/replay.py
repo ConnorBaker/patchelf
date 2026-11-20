@@ -12,6 +12,7 @@ for key in ('sdk', 'product', 'work'):
     p.add_argument('--'+key, type=Path, required=True)
 p.add_argument('--git', type=Path, default=Path.cwd(), help='patchelf repository containing the evidence commits')
 p.add_argument('--case', nargs=3, action='append', default=[], metavar=('ORIGINAL', 'REQUEST_FILE', 'ORDINARY_OUTPUT'))
+p.add_argument('--disjoint-first', action='store_true', help='select the proven equal disjoint-window fast path')
 p.add_argument('--materialize-only', action='store_true', help='extract the complete verified standalone research sources')
 a = p.parse_args()
 here = Path(__file__).resolve().parent
@@ -41,6 +42,9 @@ for group, modules in data.items():
         if digest(content) != rec['sha256']:
             raise ValueError('source hash mismatch: '+name)
 shutil.copyfile(here/'source/NormalFit.lean',src/'NormalFit.lean')
+if a.disjoint_first:
+    for f in ('Dirty.lean','DisjointProof.lean','Overlaps.lean'):
+        shutil.copyfile(here/'disjoint-first'/f,src/f)
 if a.materialize_only:
     raise SystemExit
 for root in (prod/'.lake/build/lib/lean',cli/'.lake/build/lib/lean'):
@@ -71,5 +75,8 @@ def compile_one(n):
 compile_one('FitPublic')
 assert built == set(data['research'])
 run(['NormalFit.lean'])
+if a.disjoint_first:
+    run(['-o',lib/'DisjointProof.olean','DisjointProof.lean'])
+    run(['--run','Overlaps.lean'])
 for case in a.case:
     run(['--run','NormalFit.lean',*[Path(f).resolve() for f in case]])

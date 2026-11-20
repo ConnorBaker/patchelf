@@ -1,0 +1,17 @@
+ImportResource  
+DefinitionFrame  
+MixedImports 'VersionSupport.mixed_imports_reopened' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VersionSupport.source_imports' depends on axioms: [propext, Classical.choice, Quot.sound]
+ 
+ImportJoin 'VersionSupport.importsTransport' depends on axioms: [propext, Classical.choice, Quot.sound]
+ 
+WholeVersion 'VersionSupport.Fitting.versionAtRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+ 
+ObjectPayloadCertify 'VersionSupport.payloadFrameSource' depends on axioms: [propext, Quot.sound]
+'VersionSupport.payloadResource' depends on axioms: [propext, Quot.sound]
+ 
+ObjectResource  
+FitCheck 'VersionSupport.Fitting.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+ 
+FitPublic 'VersionSupport.Fitting.ordinaryPlace' depends on axioms: [propext, Classical.choice, Quot.sound]
+ 
