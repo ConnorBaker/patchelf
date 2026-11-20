@@ -1,0 +1,192 @@
+{
+  "cli-already-absent": {
+    "files": {
+      "reference": "095569833aedc36ec7618f3d009738fecb8468355f41574f65086b219ab730a4",
+      "request": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32",
+      "source": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d"
+    },
+    "keys": [
+      "00000000000000000000000000000000",
+      "nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb"
+    ],
+    "label": "cli-already-absent",
+    "literalCounts": [
+      [
+        "00000000000000000000000000000000",
+        0,
+        0
+      ],
+      [
+        "nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb",
+        1,
+        1
+      ]
+    ],
+    "rc": 0,
+    "stderr": "",
+    "stdout": "refused obsolete reference absent from original slot\n"
+  },
+  "cli-bad": {
+    "files": {
+      "reference": "095569833aedc36ec7618f3d009738fecb8468355f41574f65086b219ab730a4",
+      "request": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32",
+      "source": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d"
+    },
+    "keys": [
+      "!bad",
+      "nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb"
+    ],
+    "label": "cli-bad",
+    "literalCounts": [
+      [
+        "!bad",
+        0,
+        0
+      ],
+      [
+        "nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb",
+        1,
+        1
+      ]
+    ],
+    "rc": 0,
+    "stderr": "",
+    "stdout": "refused obsolete reference absent from original slot\n"
+  },
+  "cli-empty": {
+    "files": {
+      "reference": "095569833aedc36ec7618f3d009738fecb8468355f41574f65086b219ab730a4",
+      "request": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32",
+      "source": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d"
+    },
+    "keys": [],
+    "label": "cli-empty",
+    "literalCounts": [],
+    "rc": 0,
+    "stderr": "",
+    "stdout": "admitted exact bytes=8288104 references=0\n"
+  },
+  "cli-live-elsewhere": {
+    "files": {
+      "reference": "095569833aedc36ec7618f3d009738fecb8468355f41574f65086b219ab730a4",
+      "request": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32",
+      "source": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d"
+    },
+    "keys": [
+      "llaxmad0fxwg9a2izaw7bid76lnrnqcl",
+      "6pmjx56pm94n66n4qw1nff0y1crm8nqg"
+    ],
+    "label": "cli-live-elsewhere",
+    "literalCounts": [
+      [
+        "llaxmad0fxwg9a2izaw7bid76lnrnqcl",
+        1,
+        0
+      ],
+      [
+        "6pmjx56pm94n66n4qw1nff0y1crm8nqg",
+        2,
+        2
+      ]
+    ],
+    "rc": 0,
+    "stderr": "",
+    "stdout": "refused intentional reference missing from original slot plan\n"
+  },
+  "cli-removal": {
+    "files": {
+      "reference": "095569833aedc36ec7618f3d009738fecb8468355f41574f65086b219ab730a4",
+      "request": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32",
+      "source": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d"
+    },
+    "keys": [
+      "llaxmad0fxwg9a2izaw7bid76lnrnqcl",
+      "nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb"
+    ],
+    "label": "cli-removal",
+    "literalCounts": [
+      [
+        "llaxmad0fxwg9a2izaw7bid76lnrnqcl",
+        1,
+        0
+      ],
+      [
+        "nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb",
+        1,
+        1
+      ]
+    ],
+    "rc": 0,
+    "stderr": "",
+    "stdout": "admitted exact bytes=8288104 references=1\n"
+  },
+  "harnessCorrection": {
+    "earlyComparisonSelectedPristineReference": true,
+    "properObserved": {
+      "carriedFileByte": [
+        852,
+        165,
+        165
+      ],
+      "expected": "43609232cc1f6142175e1e31e01c2efdc60c06eb5f80177b258ab76d1ed5637e",
+      "rc": 0,
+      "request": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32",
+      "source": "ff9cde2ff9980be7844f22b3b864e3315ead0c75932e1a2a6715fb5e94c6d4f1",
+      "stderr": "",
+      "stdout": "admitted exact bytes=8288104 references=0\n"
+    },
+    "replacedWithActualMarkedNormal": true,
+    "stoppedRedundantIncorrectComparison": true
+  },
+  "lib-removal": {
+    "files": {
+      "reference": "65c1a17cbd2b32b83dfa6e5f80db8714164cdad1f3020aec2930dae48835dbe0",
+      "request": "80a2e3a0e3685f3c699302260f7baf87d91af574e8dbb4cea106c4b699dd7374",
+      "source": "e27c051675a415c142ea2fe83153350691d41c45a8dd17a8663da5b44341e690"
+    },
+    "keys": [
+      "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3",
+      "nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb"
+    ],
+    "label": "lib-removal",
+    "literalCounts": [
+      [
+        "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3",
+        1,
+        0
+      ],
+      [
+        "nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb",
+        1,
+        1
+      ]
+    ],
+    "rc": 0,
+    "stderr": "",
+    "stdout": "admitted exact bytes=10939616 references=1\n"
+  },
+  "marked": {
+    "carriedFileByte": [
+      852,
+      165,
+      165
+    ],
+    "expected": "43609232cc1f6142175e1e31e01c2efdc60c06eb5f80177b258ab76d1ed5637e",
+    "rc": 0,
+    "request": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32",
+    "source": "ff9cde2ff9980be7844f22b3b864e3315ead0c75932e1a2a6715fb5e94c6d4f1",
+    "stderr": "",
+    "stdout": "admitted exact bytes=8288104 references=0\n"
+  },
+  "marked9e": {
+    "exit": 1,
+    "output": "uncaught exception: unsupported slot geometry\n"
+  },
+  "priorQueryClassifications": [
+    "empty admitted=true",
+    "malformed admitted=true",
+    "already-absent admitted=true",
+    "actual-removal admitted=true",
+    "live-outside admitted=false"
+  ]
+}

@@ -23,3 +23,21 @@ python3 check.py --imports "$VERIFIED_IMPORTS" --sdk "$SDK"
 ```
 
 The parent packet provides source reconstruction and the bounded rebuild. This command checks the independently derived module identities against the published source graph and can repeat the kernel check for the seven rebuilt modules. [Parent replay](../verification/README.md)
+
+## Which reference change is proved?
+
+The old output-only query result admitted an empty registration list, an invalid four-byte obsolete key, an already-absent 32-byte key, and the genuinely removed provider hash on the installed Nix executable. Every successful case selected the same normal output. A width-32 view cannot contain a four-byte key. Absence of that malformed key on output said nothing about removal. The final qualifier requires an actual 32-byte source occurrence for each registered obsolete key and proves it absent on output. The empty list still registers no raw obligations. [Frozen output-only fixture test](PriorQueryControls.lean) · [Final source probe](InspectDirect.lean) · [Results](controls.json)
+
+| Same source and request | Earlier output-only query | Final public command qualifier |
+| --- | --- | --- |
+| No registered pair | Admits | Admits |
+| Four-byte obsolete key, retained live hash | Admits | Refuses |
+| Already-absent all-zero ASCII hash, retained live hash | Admits | Refuses |
+| Originally present obsolete provider hash, live hash inside new spelling | Admits | Admits |
+| Same obsolete hash, live hash retained elsewhere outside the slot | Refuses | Refuses |
+
+The last row separates truth from this source qualifier's domain. The obsolete hash occurs once before and zero times after; the other live hash occurs twice on both sides. The public qualifier requires an occurrence of the live key inside the slot's planned bytes. The raw registered query itself counts exact 32-byte substrings anywhere in the file. A set of raw pairs is a separately requested observation. A successful empty registration does not imply removal of every Nix reference.
+
+The final independent executable admitted both installed files with genuine obsolete/live pairs. The entire computed outputs matched the actual d18 ordinary executable. Their lengths were 8,288,104 and 10,939,616 bytes. The driver distinguishes explicit refusal text from a successful admission even though both diagnostic branches return normal IO status. [Independent control data](controls.json)
+
+A single nonzero byte at file offset 852 distinguishes the 9e and d18 source families. The 9e literal qualifier refused this file with `unsupported slot geometry`. The d18 qualifier admitted the same file, preserved byte 165 at that offset and matched the full normal output hash `43609232…`. An initial independent batch mistakenly assigned this modified file the pristine expected output. That redundant invocation was stopped. The verified result compares the modified source to its own actual normal output. This establishes one source-domain difference; no general historical domain inclusion was proved. [Matched source and output receipts](controls.json)
