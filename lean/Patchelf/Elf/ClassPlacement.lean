@@ -49,12 +49,15 @@ structure RelocationTable where
   relativeAddends : Array Nat := #[]
   deriving BEq
 
+def View.linuxI386 (v : View) (bs : ByteArray) : Bool :=
+  !v.format.wide && !v.format.msb && v.format.field bs v.format.header 0 .machine == 3 &&
+    (bs[7]? == some 0 || bs[7]? == some 3)
+
 /-- The Linux i386 loader maps ELF segment pages in 4 KiB units. This
 machine/OS profile is independent of a requested layout alignment. -/
 def View.i386Pages (v : View) (bs : ByteArray) : Option (List LoadPages) := do
   let f := v.format
-  guard (!f.wide && !f.msb && f.field bs f.header 0 .machine == 3 &&
-    (bs[7]? == some 0 || bs[7]? == some 3))
+  guard (v.linuxI386 bs)
   let p := fun i => f.field bs f.program (v.phBase i)
   return ((List.range v.segments.size).filter fun i => p i .kind == 1).map fun i => loadPages 4096 (p i)
 
@@ -418,6 +421,12 @@ def appendedPath (refs : Array (Nat × ByteArray)) (tag : Nat) (text : ByteArray
   | #[(oldTag,old)] => oldTag == tag && text.extract 0 (old.size+1) == old.push 58
   | _ => false
 
+/-- A dependency request selects occurrences of its source spelling. A search
+    path selects its tag, including when the new spelling is empty. -/
+def replacedStrings (refs : Array (Nat × ByteArray)) (tag : Nat) (old : Option ByteArray)
+    (value : ByteArray) := refs.map fun (k,s) =>
+  (k,if k == tag && old.all (· == s) then value else s)
+
 /-- Insert a dynamic string reference using a spare DYNAMIC row and a mapped
     extension of its source string pool's LOAD. Original pool indices and
     contents survive, including suffix aliases. Rehomed section symbols
@@ -535,7 +544,7 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   let ids := (Array.range count).takeWhile (fun i => row i .tag != 0)
   let stop := ids.size
   let insertionRow ← if replacePath then
-    uniqueIndex ids (fun i => row i .tag == tag) "source path row"
+    uniqueIndex ids (fun i => row i .tag == tag && fitted.all (· == row i .value)) "source string row"
   else do
     f.checkSpare input dyn.file stop
     pure (if prepend then 0 else stop)
@@ -574,7 +583,8 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   target ← repairMipsRldMap v input checked target
   let fresh ← checked.dynamicStrings target
   let value ← requestedCString target (pos + pathIndex) text
-  let expected := if replacePath then refs.map (fun (t,b) => (t,if t == tag then value else b))
+  let old := if tag == 1 then fitted.bind (StringTable.mk strings).lookup else none
+  let expected := if replacePath then replacedStrings refs tag old value
                   else if prepend then #[(tag,value)] ++ refs else refs.push (tag,value)
   need (fresh == expected && (← runtimeStrings checked target) == fresh)
     "dynamic readback differs"

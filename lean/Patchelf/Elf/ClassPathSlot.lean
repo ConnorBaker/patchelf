@@ -79,15 +79,20 @@ structure PathIndex where
   pool : StringTable
   old : Nat
 
+def stringRow (rows : Array (Nat × Nat)) (pool : StringTable) (needed : Option ByteArray) :=
+  match needed with
+  | none => uniqueIndex rows (fun (k,_) => k == 15 || k == 29) "active search path"
+  | some name => uniqueIndex rows (fun (k,ix) => k == 1 && pool.lookup ix == some name) "matching dependency"
+
 def storedPathIndices (v : View) (src text : ByteArray) (tag : Nat) (dyn : Section)
-    (linked : PathIndex) (layers : List LoadPages) (origins : List Nat) :
+    (linked : PathIndex) (layers : List LoadPages) (origins : List Nat) (needed : Option ByteArray := none) :
     Except String (Option (ByteArray × Nat)) := do
   let f := v.format
   let mut sites := #[linked]
   for origin in origins do
     let (base,rows) ← v.mappedDynamic src layers origin
     let (_,pool) ← v.mappedPool src layers rows
-    let i ← uniqueIndex rows (fun (k,_) => k == 15 || k == 29) "runtime search path"
+    let i ← stringRow rows ⟨pool⟩ needed
     let some (k,old) := rows[i]? | throw "missing runtime path row"
     need (k == tag) "runtime path mode differs"
     let cell := f.dynamic.locate .value (base+i*f.dynamic.size)
@@ -120,7 +125,8 @@ def storedPathIndices (v : View) (src text : ByteArray) (tag : Nat) (dyn : Secti
 /-- The fitting replacement profile checks every physical DYNAMIC string owner
     and every linked symbol name. Unknown linked users
     require the allocating writer or another interpretation of their references. -/
-def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Nat := 4096) : Except String ByteArray := do
+def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Nat := 4096)
+    (needed : Option ByteArray := none) : Except String ByteArray := do
   let v ← view input
   let f := v.format
   let dyn ← v.section input ".dynamic"
@@ -131,12 +137,15 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
   let count := dyn.file.len / physical.size
   let row := fun i => f.field input physical (dyn.file.pos+i*physical.size)
   let active ← f.rows input dyn.file
-  let i ← uniqueIndex active (fun (k,_) => k == 15 || k == 29) "active search path"
-  let oldTag := row i .tag
-  let tag := if force then 15 else 29
-  let start := row i .value
   let strings := pool.file.bytes input
+  let i ← stringRow active ⟨strings⟩ needed
+  let oldTag := row i .tag
+  let tag := if needed.isSome then 1 else if force then 15 else 29
+  let start := row i .value
   let some old := (StringTable.mk strings).lookup start | throw "invalid original path"
+  if let some name := needed then
+    need (old == name && !f.wide && !f.msb && f.field input f.header 0 .machine == 3)
+      "fitted dependency replacement requires its source i386 name"
   if old == text && oldTag == tag && (agreeI386Strings input).isOk then return input
   need (oldTag == tag) "path-tag conversion requires the dynamic table writer"
   need (!(v.section input ".note.nixos.ldcache").isOk) "cache invalidation required"
@@ -191,7 +200,7 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
     let layers := (v.i386Pages input).getD []
     let origins ← if layers.isEmpty then pure [] else v.i386ProgramOrigins input layers
     let visible ← requestedCString ordinary window.pos text
-    let expected := refs.map fun (key,val) => (key,if key == oldTag then visible else val)
+    let expected := replacedStrings refs oldTag needed visible
     let ordinaryOk := kept.all id && (runtimeStrings v ordinary).toOption == some expected
     if ordinaryOk && (runtimeStrings v input).toOption == some refs then pure (ordinary,window.pos) else
       -- A path occurrence can itself be a loader's implicit addend. A stored
@@ -199,7 +208,7 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
       -- the selected DYNAMIC index and leaving the live old bytes intact.
       let base := dyn.file.pos+i*physical.size
       let word := physical.locate .value base
-      let some (out,off) ← storedPathIndices v input text tag dyn ⟨word,⟨strings⟩,start⟩ layers origins | do
+      let some (out,off) ← storedPathIndices v input text tag dyn ⟨word,⟨strings⟩,start⟩ layers origins needed | do
         if ordinaryOk then pure (ordinary,window.pos)
         else if kept.all id && !origins.isEmpty then
           let alt ← mirrorPath v input ordinary text strings active window start layers origins
@@ -217,7 +226,7 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
     else pure (ordinary,window.pos)
   let target ← view out
   let value ← requestedCString out pos text
-  let expected := refs.map fun (key,val) => (key,if key == oldTag then value else val)
+  let expected := replacedStrings refs oldTag needed value
   need ((← target.dynamicStrings out) == expected && (← runtimeStrings target out) == expected)
     "replacement readback differs"
   if let some source := defs then

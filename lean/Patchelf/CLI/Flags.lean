@@ -277,7 +277,7 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
 
 def replaceForeignNeeded (a : FlagArgs) (src : ByteArray) : IO ByteArray :=
   if a.replacements.isEmpty then pure src
-  else IO.ofExcept (NeededReplacement.foreignStored src a.replacements)
+  else IO.ofExcept (NeededReplacement.foreignReplace src a.replacements ((a.value "--page-size").bind String.toNat? |>.getD 4096))
 
 /-- The path and dependency stages can each change the mapped NOTE context.
     Check both endpoints before the existing single publication. -/
@@ -288,6 +288,7 @@ def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
       let _ ← IO.ofExcept ((StoredNeeded.noRuntimeCache bytes.size).run bytes)
   if a.editsSearchPath then
     IO.ofExcept (ClassView.retainRuntimeRelocations input out)
+  else if !a.replacements.isEmpty then IO.ofExcept (NeededReplacement.retainForeignOperands input out)
   publishFlagFile a opts path input out
 
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
