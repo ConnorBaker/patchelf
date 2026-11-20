@@ -20,10 +20,67 @@ structure RuntimeCacheNote where
   descriptor : Span
   deriving Repr, BEq
 
+structure LoadPages where
+  fileVA : Span
+  fileBase : Nat
+  zeroVA : Span
+  readable : Bool
+  hasFile : Bool
+
+def loadPages (page : Nat) (p : Slot → Nat) : LoadPages :=
+  let down := fun n => n/page*page
+  let up := fun n => (n+page-1)/page*page
+  let va := p .address
+  let dataEnd := va+p .fileSize
+  let memEnd := va+p .memorySize
+  let start := down va
+  ⟨⟨start,up dataEnd-start⟩,down (p .offset),
+    ⟨dataEnd,if memEnd > dataEnd then up memEnd-dataEnd else 0⟩,
+    p .flags &&& 4 != 0,p .fileSize != 0⟩
+
+/-- Evaluate an ordered page mapping on an interval. A full file-backed map
+    establishes an origin even after an earlier conflicting map. Partial maps
+    must agree with that origin. Zero fill includes the possible final-page
+    tail and therefore conservatively refuses some untouched padding. -/
+def pageOrigin (layers : List LoadPages) (window : Span) : Option Nat :=
+  layers.foldl (init := none) fun origin layer => Id.run do
+    if layer.zeroVA.overlaps window then return none
+    let f := layer.fileVA
+    if !f.overlaps window then return origin
+    if !layer.readable then return none
+    if layer.hasFile && f.pos ≤ window.pos && window.pos+window.len ≤ f.pos+f.len then
+      return some (layer.fileBase+window.pos-f.pos)
+    return origin.filter fun o => o+f.pos == layer.fileBase+window.pos
+
+/-- For DSOs an explicit PT_PHDR, or the first rounded map covering the file
+    table, may supply l_phdr. A kernel entry can project the file-table start
+    through a nominal LOAD. Check all these supplied addresses against the
+    mapped file bytes, allowing the loader's file-copy fallback. -/
+def checkedPages (v : View) (program : Nat → Slot → Nat) : Except String (List (List LoadPages)) := do
+  let rows := (List.range v.segments.size).map program
+  let loads := rows.filter (fun p => p .kind == 1)
+  let mut worlds := []
+  for page in [4096,8192,16384,32768,65536] do
+    if !(loads.all fun p => p .address%page == p .offset%page) then continue
+    let layers := loads.map (loadPages page)
+    let mut targets := rows.filterMap fun p =>
+      if p .kind == 6 && p .address != 0 then some (p .address) else none
+    for (p,l) in loads.zip layers do
+      let nom := p .offset ≤ v.pht.pos && v.pht.pos < p .offset+p .fileSize
+      let inPage := l.fileBase ≤ v.pht.pos && v.pht.pos+v.pht.len ≤ l.fileBase+l.fileVA.len
+      if nom || inPage then targets := (l.fileVA.pos+v.pht.pos-l.fileBase) :: targets
+    for addr in targets do
+      need (pageOrigin layers ⟨addr,v.pht.len⟩ == some v.pht.pos)
+        "runtime program table has conflicting page backing"
+    worlds := layers :: worlds
+  need (!worlds.isEmpty) "no supported page size for LOAD offsets"
+  return worlds
+
 /-- The proposed loader walks a PT_NOTE's memory extent at its virtual address.
-    Our supported profile requires a unique complete file backing for that extent. -/
+    Require one file origin for the whole interval in every compatible page world. -/
 def runtimeNoteAreas (v : View) (size : Nat) (program : Nat → Slot → Nat) :
     Except String (List RuntimeNoteArea) := do
+  let worlds ← checkedPages v program
   let mut areas := []
   for i in [:v.segments.size] do
     let p := program i
@@ -35,7 +92,12 @@ def runtimeNoteAreas (v : View) (size : Nat) (program : Nat → Slot → Nat) :
       load .kind == 1 && load .address ≤ p .address &&
         p .address+p .memorySize ≤ load .address+load .memorySize
     if covered then
-      let area ← v.backingWith size program (p .address) (p .memorySize)
+      let window := Span.mk (p .address) (p .memorySize)
+      let origins := worlds.map (fun layers => pageOrigin layers window)
+      let some (some first) := origins.head? | throw "mapped NOTE lacks a complete file origin"
+      need (origins.all (· == some first)) "mapped NOTE origin differs by page size"
+      let area := Span.mk first window.len
+      need (area.within size) "mapped NOTE file origin outside the file"
       areas := ⟨i,area,align⟩ :: areas
   return areas.reverse
 
