@@ -83,6 +83,8 @@ def main():
         subprocess.run([sdk / "bin/lean", "-DwarningAsError=true", "-o", probe + ".olean", probe + ".lean"],
                        cwd=overlay, env=env, check=True)
         subprocess.run([sdk / "bin/leanchecker", probe], cwd=overlay, env=env, check=True)
+        subprocess.run([sdk / "bin/lean", "-DwarningAsError=true", "--run", packet / "RuntimeTrailer.lean"],
+                       cwd=overlay, env=env, check=True)
         if a.fixtures:
             pairs = [(a.fixtures/"cli-cached","3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25"),
                      (a.fixtures/"lib-cached","36a0ece641ac6dbead2adb0c67937d71c3778aa5bfc2dc74d51f310f6906b7ff")]
