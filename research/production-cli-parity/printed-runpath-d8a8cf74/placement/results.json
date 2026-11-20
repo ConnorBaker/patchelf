@@ -1,0 +1,78 @@
+{
+  "exact": {
+    "cpp": {
+      "check": "before=[65536, 32768, 16384, 8192, 4096]; after=[65536, 32768, 16384, 8192, 4096]; accepted=true",
+      "sha256": "eb0d3e310baa4bf45df257bc06cc9e4276bd17ea3419d5b856df3decfa0de67f",
+      "size": 133961
+    },
+    "d8a": {
+      "error": "patchelf: short spelling requires supported non-version consumers"
+    },
+    "d8a16384": {
+      "check": "before=[65536, 32768, 16384, 8192, 4096]; after=[65536, 32768, 16384, 8192, 4096]; accepted=true",
+      "sha256": "dfcb09b736096bd449b4ecc6199760f507739d4326048d3ada5b5a0707367c8c",
+      "size": 84216
+    },
+    "d8a32768": {
+      "check": "before=[65536, 32768, 16384, 8192, 4096]; after=[65536, 32768, 16384, 8192, 4096]; accepted=true",
+      "sha256": "a688be5e28ec76f53949a2611c71e1c22b55e04a21eb1764b4c21656a8d4aa3b",
+      "size": 100600
+    },
+    "d8a65536": {
+      "check": "before=[65536, 32768, 16384, 8192, 4096]; after=[65536, 32768, 16384, 8192, 4096]; accepted=true",
+      "sha256": "00de5df5c91d3c8448fcb0e478cba02c3236ba82cbbd8ff877650fafeae687a1",
+      "size": 133368
+    },
+    "d8a8192": {
+      "check": "before=[65536, 32768, 16384, 8192, 4096]; after=[65536, 32768, 16384, 8192, 4096]; accepted=true",
+      "sha256": "dfcb09b736096bd449b4ecc6199760f507739d4326048d3ada5b5a0707367c8c",
+      "size": 84216
+    },
+    "eff4": {
+      "check": "before=[65536, 32768, 16384, 8192, 4096]; after=[4096]; accepted=false",
+      "sha256": "9de3876afc885e813353524cb642204e23227ddffc60b172d1487ba14f38580c",
+      "size": 84776
+    }
+  },
+  "origin": {
+    "cpp": {
+      "check": "before=[65536, 32768, 16384, 8192, 4096]; after=[65536, 32768, 16384, 8192, 4096]; accepted=true",
+      "provider": "42",
+      "sha256": "8a3a7521da5a4f63a433a565d835480a3fbd05e55ce32b6a74443a7dc342383e",
+      "size": 133961
+    },
+    "d8a": {
+      "error": "patchelf: short spelling requires supported non-version consumers"
+    },
+    "d8a16384": {
+      "check": "before=[65536, 32768, 16384, 8192, 4096]; after=[65536, 32768, 16384, 8192, 4096]; accepted=true",
+      "provider": "42",
+      "sha256": "93321ace12e26e3419d5d4fc7c4397853cdd49a4db9d941be664ee07cb529798",
+      "size": 84216
+    },
+    "d8a32768": {
+      "check": "before=[65536, 32768, 16384, 8192, 4096]; after=[65536, 32768, 16384, 8192, 4096]; accepted=true",
+      "provider": "42",
+      "sha256": "15cb2cec29534c2163dd1d2be45af785fa433c8a17f676501a8ec11f0f9e1e54",
+      "size": 100600
+    },
+    "d8a65536": {
+      "check": "before=[65536, 32768, 16384, 8192, 4096]; after=[65536, 32768, 16384, 8192, 4096]; accepted=true",
+      "provider": "42",
+      "sha256": "82e558ec026fd99e0e640606175e0c22ba249125388b5b8d9248daa2e2da10dd",
+      "size": 133368
+    },
+    "d8a8192": {
+      "check": "before=[65536, 32768, 16384, 8192, 4096]; after=[65536, 32768, 16384, 8192, 4096]; accepted=true",
+      "provider": "42",
+      "sha256": "93321ace12e26e3419d5d4fc7c4397853cdd49a4db9d941be664ee07cb529798",
+      "size": 84216
+    },
+    "eff4": {
+      "check": "before=[65536, 32768, 16384, 8192, 4096]; after=[4096]; accepted=false",
+      "provider": "42",
+      "sha256": "af26d124f46c46b695041278f9d5c216a31532f61824318981bc2f22f60b06e3",
+      "size": 84776
+    }
+  }
+}

@@ -4,10 +4,11 @@ The planned research recommendation is complete. The whole executable ELF port, 
 
 ## Current state
 
-Reconciled 2026-11-20 10:40 UTC. Selected production dc6fa644 has the same Lean tree as the tested native build 5bcfa3e0. The preceding whole suites used 744d274a and the revised local expectations at 94db2f4f. [Selection and remaining work](current-plan.json)
+Reconciled 2026-11-20 10:45 UTC. Selected production dc6fa644 has the same Lean tree as the tested native build 5bcfa3e0. The preceding whole suites used 744d274a and the revised local expectations at 94db2f4f. [Selection and remaining work](current-plan.json)
 
 | Track | Verified result and boundary |
 | --- | --- |
+| Standalone Some comparison | d8a8cf74 gives 64/1/9 upstream and 75/4/1 local. The default placement on the failing upstream case loses four admitted loader page environments or refuses. An existing 8192 placement preserves all five and the program executes. [Full suites](production-cli-parity/printed-runpath-d8a8cf74/README.md) · [Constructive alternatives](production-cli-parity/printed-runpath-d8a8cf74/placement/README.md) |
 | Ordinary SET and Nix closure | New candidate d8a8cf74 leaves an old store reference on a stripped DSO where upstream and eff4 remove it. Six source shapes isolate a retained 31-character suffix, a full 32-character hash, and an independent duplicate. [Actual Nix scanner and emitted callable files](production-cli-parity/runtime-path-stop/nix-path-cleanup/README.md) |
 | Multiple path entries | Two one-byte sources have equal complete path-name interpretations. After the same two ordinary SETs, upstream and Lean both execute provider 88 on one source and 73 on the other. The secondary update depends on a physical sharing scan. [Source pairs and native commands](production-cli-parity/runtime-path-stop/path-occurrence-alias/README.md) |
 | Mapped comparison 66ebb800 | Its tree equals eff4ee60. All 65 runnable upstream and 79 local checks pass. A one-byte change in backing gives different rename requests despite equal source observations. The compound command also breaks four loaded GNU exports. Copying the hash table can recover both roles. On colliding hashes a single table can suffice. [Suites](production-cli-parity/printed-runpath-eff4ee60/README.md) · [Designation](production-cli-parity/runtime-path-stop/compound-rename/storage-choice/README.md) · [Lookup](production-cli-parity/runtime-path-stop/compound-rename/separate-hash/README.md) |

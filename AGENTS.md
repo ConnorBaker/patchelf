@@ -4,7 +4,7 @@
 
 Build a concise executable denotation of ELF from which safe transformations of the kinds supported by upstream patchelf are computed and proved. The C++ implementation and current Lean prototypes are references, not prescribed architectures. Mutable C++ caches are not part of the specification.
 
-**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 10:30 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
+**Current execution authority:** [tracked plan](research/current-plan.json) and the [readable current-state table](research/README.md#current-state), reconciled 2026-11-20 10:45 UTC. They control source selection, verification and the single next action. Older dated notices below are historical.
 
 For Nix retention, run its actual reference scanner on the emitted file. Hold the path edit and exported function fixed while moving the start of its name across the first character of the old 32-character store hash. Distinguish a designated obsolete occurrence from an independently retained copy. [Six source controls](research/production-cli-parity/runtime-path-stop/nix-path-cleanup/README.md).
 
