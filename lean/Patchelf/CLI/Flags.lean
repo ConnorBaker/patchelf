@@ -214,8 +214,11 @@ def FlagArgs.editsSearchPath (a : FlagArgs) : Bool :=
 def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     (input out : ByteArray) : IO Unit := do
   if a.editsSearchPath then
-    IO.ofExcept (ClassView.agreeI386Strings input)
-    if out != input then IO.ofExcept (ClassView.agreeI386Strings out)
+    if out != input then
+      let readsOld := a.has "--shrink-rpath" || (a.pathValue "--add-rpath").isSome
+      IO.ofExcept (if readsOld then ClassView.agreeI386Strings input
+        else ClassView.agreeI386RetainedStrings input)
+    IO.ofExcept (ClassView.agreeI386Strings out)
   if out != input || (a.value "--output").isSome then
     let dest := opts.outputPath.getD path
     let newFile := !(← dest.pathExists)
