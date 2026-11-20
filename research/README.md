@@ -4,10 +4,11 @@ The planned research recommendation is complete. The whole executable ELF port, 
 
 ## Current state
 
-Reconciled 2026-11-20 13:06 UTC. Selected production dc6fa644 has the same Lean tree as the tested native build 5bcfa3e0. The preceding whole suites used 744d274a and the revised local expectations at 94db2f4f. [Selection and remaining work](current-plan.json)
+Reconciled 2026-11-20 13:16 UTC. Selected production dc6fa644 has the same Lean tree as the tested native build 5bcfa3e0. The preceding whole suites used 744d274a and the revised local expectations at 94db2f4f. [Selection and remaining work](current-plan.json)
 
 | Track | Verified result and boundary |
 | --- | --- |
+| Source-qualified path-slot candidate | On 9e, twenty installed Nix commands match the upstream mode, path, provider and scanner membership. The whole ordinary caller grows thirty lines. The forced RPATH ordinal differs. The useful-source public theorem for the new spelling remains open. [Measured outcomes and costs](production-cli-parity/installed-nix-version-needs/new-spelling/version-slot/README.md) |
 | Genuinely new installed Nix path | Ten ordinary 8d commands load the elected provider. Eight retain an obsolete scanned Nix dependency that upstream eliminates. The other two requests explicitly retain it. [Widths, offsets, native controls and real scanner](production-cli-parity/installed-nix-version-needs/new-spelling/README.md) |
 | Ordinary SET with versioned imports | The 5ca0542c source theorem reaches actual placement and final check on both installed Nix sources and a prepared mixed zlib. With the requested spelling already stored, a failed or wrong preferred result can be recovered. Fresh elected import and requirement observations agree propositionally. [Theorem, full costs and single-halfword ablation](production-cli-parity/path-version-needs/installed-source-frame/ordinary5ca/README.md) |
 | Joint clear and foreign package command | 8d12764b repairs the two object-alias failures and supports original-qualified changed foreign path plus dependency addition. All runnable suites pass and all eight Nix compounds match. Two compound sources still refuse. The normal caller contains 29,168 physical Lean lines. [Clear semantics and limits](production-cli-parity/runtime-path-stop/version-symbol-association/named-clear/README.md) · [Suites](production-cli-parity/printed-runpath-8d12764b/README.md) · [Foreign source laws and native outputs](production-cli-parity/foreign-path-add-needed/stored-pair/8d12764b-rebind.json) |

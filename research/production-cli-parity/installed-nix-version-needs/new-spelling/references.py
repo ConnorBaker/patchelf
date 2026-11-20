@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 
@@ -15,6 +16,8 @@ for key, item in sources.items():
     base = next(part for part in Path(item["provider"]).parts if re.fullmatch("[a-z0-9]{32}-.+",part))
     for label in ("original","fitting","minus-one","equal","plus-one","growing"):
         file = origin if label=="original" else run/(key+"-"+label)/origin.name
+        if not stat.S_ISREG(file.lstat().st_mode):
+            raise ValueError(f"expected a regular NAR node for {file}")
         data = file.read_bytes()
         result = subprocess.check_output([scanner,file,base],text=True).splitlines()
         rows.append(dict(source=key,case=label,provider=base,hash_occurrences=data.count(base[:32].encode()),
