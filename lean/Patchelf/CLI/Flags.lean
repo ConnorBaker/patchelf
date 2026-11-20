@@ -146,14 +146,12 @@ def flagRunActions (a : FlagArgs) (opts : Options) : FlagRun Unit := do
       let st ← get
       flagStep (compactDynamicRows st.bytes st.parsed.elf (pure ·.isRpathish)) .path
   else if let some arg := (a.value "--set-rpath").orElse fun _ => a.value "--add-rpath" then
-    let path ← if (a.value "--add-rpath").isSome then do
-      let some old := String.fromUTF8? (oldPath.getD {}) | throw <| IO.userError "non-UTF-8 path cannot be appended"
-      pure (if old.isEmpty then arg else old ++ ":" ++ arg)
-    else pure arg
+    let path := if (a.value "--add-rpath").isSome then appendPathComponent (oldPath.getD {}) arg.toUTF8
+      else arg.toUTF8
     let convert := if opts.forceRpath then runpath.isSome else rpath.isSome && runpath.isNone
-    if oldPath != some path.toUTF8 then flagDropResolutionCache
-    if convert || (!path.isEmpty || oldPath.isSome) && oldPath != some path.toUTF8 then
-      flagReplacePath opts path
+    if oldPath != some path then flagDropResolutionCache
+    if convert || (!path.isEmpty || oldPath.isSome) && oldPath != some path then
+      flagReplacePathBytes opts path
   if a.has "--print-needed" then
     for lib in ← flagDynStrings (← get).parsed.elf .needed do flagLine lib
   let st ← get
@@ -300,14 +298,17 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
   if a.replacements.isEmpty && a.renames.isEmpty &&
       a.flags.all (fun key => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections",
         "--shrink-rpath"].contains key) &&
-      a.values.all (fun (key,_) => ["--set-rpath","--set-interpreter","--output","--page-size",
+      a.values.all (fun (key,_) => (foreign && key == "--add-rpath") || ["--set-rpath","--set-interpreter","--output","--page-size",
         "--allowed-rpath-prefixes"].contains key) then
     let mut request := (a.value "--set-rpath").map String.toUTF8
-    if a.has "--shrink-rpath" && foreign then
+    if foreign && (a.has "--shrink-rpath" || (a.value "--add-rpath").isSome) then
       let v ← IO.ofExcept (ClassView.view input)
       let refs ← IO.ofExcept (v.dynamicStrings input)
       let last := fun (tag : Nat) => (refs.filter (fun (k,_) => k == tag)).back?.map Prod.snd
-      if let some old := (last 29).orElse (fun _ => last 15) then
+      let old := (last 29).orElse (fun _ => last 15)
+      if !a.has "--shrink-rpath" then
+        request := (a.value "--add-rpath").map (appendPathComponent (old.getD {}) ∘ String.toUTF8)
+      else if let some old := old then
         let libs := refs.toList.filterMap fun (k,s) => if k == 1 then some s else none
         -- The C++ comparison interprets both e_machine words in the source
         -- byte order. Comparing the same raw little-endian view of both words
