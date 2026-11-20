@@ -4105,6 +4105,32 @@ theorem growEOFWithFreshPtLoadReloc_preserves_loadable
       exact hLoad.segment_congruent iPh hiE hPhTE
     · exact growEOFWithFreshPtLoadReloc_phdr_fresh_congruence pageSize? e iPh hPh hiE
 
+/-- Eliminate the output of the default (unmasked) layout policy. The identity
+    and fresh-LOAD cases retain the selection evidence needed by their callers. -/
+private theorem growEOFWith_output (pageSize? : Option Nat) (e : ElfFile) (P : ElfFile → Prop)
+    (identity : layoutAlreadyValid e = true → P e)
+    (repack : P (layoutForEncoding e))
+    (extend : ∀ i, P (growEOFWithMainBody pageSize? e i))
+    (fresh : canAddFreshPtLoad e = true → P (growEOFWithFreshPtLoad pageSize? e))
+    (relocate : P (growEOFWithFreshPtLoadReloc pageSize? e)) :
+    P (growEOFWith pageSize? e) := by
+  have branch {c : Prop} [Decidable c] {a b : ElfFile}
+      (left : c → P a) (right : ¬c → P b) : P (if c then a else b) := by
+    split
+    · exact left ‹c›
+    · exact right ‹¬c›
+  unfold growEOFWith
+  apply branch
+  · exact identity
+  · intro _
+    cases hLast : lastPtLoadIdx e.phdrs with
+    | none => exact repack
+    | some i =>
+      apply branch
+      · intro _
+        exact branch fresh (fun _ => relocate)
+      · exact fun _ => extend i
+
 /-- `growEOFWith` produces a layout where all 7 splice regions are
     pairwise disjoint.  The output is suitable as the input to `encode`'s
     splice cascade.
@@ -4124,10 +4150,8 @@ theorem growEOFWith_produces_spliceRegionsDisjoint (pageSize? : Option Nat) (e :
     (hHeaderSec  : e.headerSectionDisjoint)
     (hPhdrSec    : e.phdrSectionDisjoint) :
     (growEOFWith pageSize? e).spliceRegionsDisjoint := by
-  unfold growEOFWith
-  by_cases hLay : layoutAlreadyValid e = true
-  · -- Fast path: output = e.
-    simp only [hLay, ↓reduceIte]
+  apply growEOFWith_output pageSize? e (·.spliceRegionsDisjoint)
+  · intro hLay
     obtain ⟨hSec, hShdr⟩ := (layoutAlreadyValid_iff e).mp hLay
     exact
       { sections_disjoint := hSec
@@ -4137,106 +4161,27 @@ theorem growEOFWith_produces_spliceRegionsDisjoint (pageSize? : Option Nat) (e :
         hdr_sec_disjoint := hHeaderSec
         phdr_sec_disjoint := hPhdrSec
         shdr_sec_disjoint := hShdr }
-  · simp only [hLay]
-    -- Branch on lastPtLoadIdx.
-    cases hLast : lastPtLoadIdx e.phdrs with
-    | none =>
-      simp
-      exact layoutForEncoding_produces_spliceRegionsDisjoint e hSection0Null hHeaderPhdr
-    | some lastIdx =>
-      simp only []
-      -- canExtendLastPtLoad branch.
-      by_cases hExt : (canExtendLastPtLoad e
-        (roundUp (currentFileEnd e)
-          (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs))
-        (roundUp (maxPtLoadVaddrEnd e.phdrs)
-          (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs))
-        (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs)
-        lastIdx) = true
-      · simp only [hExt, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-        -- The output equals growEOFWithMainBody pageSize? e lastIdx.
-        show (growEOFWithMainBody pageSize? e lastIdx).spliceRegionsDisjoint
-        exact growEOFWithMainBody_produces_spliceRegionsDisjoint pageSize? e lastIdx
-          hHeaderPhdr hHeaderSec hPhdrSec
-      · simp only [hExt, Bool.not_false, ↓reduceIte]
-        -- canExtendLastPtLoad failed; try canAddFreshPtLoad.
-        by_cases hAdd : canAddFreshPtLoad e = true
-        · simp only [hAdd, ↓reduceIte]
-          show (growEOFWithFreshPtLoad pageSize? e).spliceRegionsDisjoint
-          exact growEOFWithFreshPtLoad_produces_spliceRegionsDisjoint pageSize? e
-            hAdd hHeaderSec
-        · simp only [hAdd, Bool.false_eq_true, ↓reduceIte]
-          show (growEOFWithFreshPtLoadReloc pageSize? e).spliceRegionsDisjoint
-          exact growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint pageSize? e
-            hHeaderSec
+  · exact layoutForEncoding_produces_spliceRegionsDisjoint e hSection0Null hHeaderPhdr
+  · exact fun i => growEOFWithMainBody_produces_spliceRegionsDisjoint pageSize? e i
+      hHeaderPhdr hHeaderSec hPhdrSec
+  · exact fun hAdd => growEOFWithFreshPtLoad_produces_spliceRegionsDisjoint pageSize? e
+      hAdd hHeaderSec
+  · exact growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint pageSize? e hHeaderSec
 
-/-- `growEOFWith` preserves byte-layer `IsValid`.
-
-    Top-level dispatch theorem composing the four branches:
-
-    1. `layoutAlreadyValid e = true` → identity (preservation trivial).
-    2. `lastPtLoadIdx e.phdrs = none` → `layoutForEncoding e`.
-    3. `canExtendLastPtLoad ... = true` → `growEOFWithMainBody`.
-    4. `canExtendLastPtLoad ... = false` ∧ `canAddFreshPtLoad e = true`
-       → `growEOFWithFreshPtLoad`.
-    5. Both reject → `growEOFWithFreshPtLoadReloc`.
-
-    The fresh-PT_LOAD branches (4, 5) bump `phnum` by 1, so they
-    take an explicit `(e.phdrs.size + 1) < UInt16.size` bound to
-    discharge the UInt16 round-trip in `header_counts`.  Real ELFs
-    satisfy this trivially. -/
+/-- The default layout preserves byte-layer validity. Both fresh-LOAD
+    cases require the incremented program header count to fit in UInt16. -/
 theorem growEOFWith_preserves_valid (pageSize? : Option Nat) (e : ElfFile)
     (hVal : e.IsValid)
     (hPhdrFit : (e.phdrs.size + 1) < UInt16.size) :
     (growEOFWith pageSize? e).IsValid := by
-  unfold growEOFWith
-  by_cases hLay : layoutAlreadyValid e = true
-  · -- Fast path: identity.
-    simp only [hLay, ↓reduceIte]
-    exact hVal
-  · simp only [hLay]
-    cases hLast : lastPtLoadIdx e.phdrs with
-    | none =>
-      simp
-      exact layoutForEncoding_preserves_valid e hVal
-    | some lastIdx =>
-      simp only []
-      by_cases hExt : (canExtendLastPtLoad e
-        (roundUp (currentFileEnd e)
-          (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs))
-        (roundUp (maxPtLoadVaddrEnd e.phdrs)
-          (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs))
-        (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs)
-        lastIdx) = true
-      · simp only [hExt, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-        show (growEOFWithMainBody pageSize? e lastIdx).IsValid
-        exact growEOFWithMainBody_preserves_valid pageSize? e lastIdx hVal
-      · simp only [hExt, Bool.not_false, ↓reduceIte]
-        by_cases hAdd : canAddFreshPtLoad e = true
-        · simp only [hAdd, ↓reduceIte]
-          show (growEOFWithFreshPtLoad pageSize? e).IsValid
-          exact growEOFWithFreshPtLoad_preserves_valid pageSize? e hVal hPhdrFit
-        · simp only [hAdd, Bool.false_eq_true, ↓reduceIte]
-          show (growEOFWithFreshPtLoadReloc pageSize? e).IsValid
-          exact growEOFWithFreshPtLoadReloc_preserves_valid pageSize? e hVal hPhdrFit
+  exact growEOFWith_output pageSize? e (·.IsValid) (fun _ => hVal)
+    (layoutForEncoding_preserves_valid e hVal)
+    (fun i => growEOFWithMainBody_preserves_valid pageSize? e i hVal)
+    (fun _ => growEOFWithFreshPtLoad_preserves_valid pageSize? e hVal hPhdrFit)
+    (growEOFWithFreshPtLoadReloc_preserves_valid pageSize? e hVal hPhdrFit)
 
-/-- `growEOFWith` preserves `IsLoadable` — the load-bearing §1.2 theorem.
-
-    Top-level dispatch mirroring `growEOFWith_preserves_valid`'s 5-way
-    branch, composing the four branch `_preserves_loadable` theorems:
-
-    1. `layoutAlreadyValid e = true` → identity (`hLoad` directly).
-    2. `lastPtLoadIdx e.phdrs = none` → `layoutForEncoding_preserves_loadable`.
-    3. `canExtendLastPtLoad ... = true` → `growEOFWithMainBody_preserves_loadable`.
-    4. `canAddFreshPtLoad e = true` → `growEOFWithFreshPtLoad_preserves_loadable`.
-    5. Else → `growEOFWithFreshPtLoadReloc_preserves_loadable`.
-
-    The structural disjointness preconditions (`hSection0Null`,
-    `hHeaderPhdr`, `hHeaderSec`, `hPhdrSec`) feed the per-branch
-    `sections_nonoverlapping` clause (each branch's
-    `_produces_spliceRegionsDisjoint`); they're parser-derivable for
-    every real ELF.  The fresh-PT_LOAD branches need
-    `(e.phdrs.size + 1) < UInt16.size` for the bumped-phnum round-trip. -/
+/-- The default layout preserves loadability under the structural disjointness
+    assumptions of the individual placement proofs and the program count bound. -/
 theorem growEOFWith_preserves_loadable (pageSize? : Option Nat) (e : ElfFile)
     (hLoad : e.IsLoadable)
     (hPhdrFit : (e.phdrs.size + 1) < UInt16.size)
@@ -4246,101 +4191,29 @@ theorem growEOFWith_preserves_loadable (pageSize? : Option Nat) (e : ElfFile)
     (hHeaderSec  : e.headerSectionDisjoint)
     (hPhdrSec    : e.phdrSectionDisjoint) :
     (growEOFWith pageSize? e).IsLoadable := by
-  unfold growEOFWith
-  by_cases hLay : layoutAlreadyValid e = true
-  · simp only [hLay, ↓reduceIte]
-    exact hLoad
-  · simp only [hLay]
-    cases hLast : lastPtLoadIdx e.phdrs with
-    | none =>
-      simp
-      exact layoutForEncoding_preserves_loadable e hLoad hSection0Null hHeaderPhdr
-    | some lastIdx =>
-      simp only []
-      by_cases hExt : (canExtendLastPtLoad e
-        (roundUp (currentFileEnd e)
-          (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs))
-        (roundUp (maxPtLoadVaddrEnd e.phdrs)
-          (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs))
-        (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs)
-        lastIdx) = true
-      · simp only [hExt, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-        show (growEOFWithMainBody pageSize? e lastIdx).IsLoadable
-        exact growEOFWithMainBody_preserves_loadable pageSize? e lastIdx hLoad
-          hHeaderPhdr hHeaderSec hPhdrSec
-      · simp only [hExt, Bool.not_false, ↓reduceIte]
-        by_cases hAdd : canAddFreshPtLoad e = true
-        · simp only [hAdd, ↓reduceIte]
-          show (growEOFWithFreshPtLoad pageSize? e).IsLoadable
-          exact growEOFWithFreshPtLoad_preserves_loadable pageSize? e hLoad hPhdrFit
-            hAdd hHeaderSec
-        · simp only [hAdd, Bool.false_eq_true, ↓reduceIte]
-          show (growEOFWithFreshPtLoadReloc pageSize? e).IsLoadable
-          exact growEOFWithFreshPtLoadReloc_preserves_loadable pageSize? e hLoad hPhdrFit
-            hHeaderSec
+  exact growEOFWith_output pageSize? e (·.IsLoadable) (fun _ => hLoad)
+    (layoutForEncoding_preserves_loadable e hLoad hSection0Null hHeaderPhdr)
+    (fun i => growEOFWithMainBody_preserves_loadable pageSize? e i hLoad
+      hHeaderPhdr hHeaderSec hPhdrSec)
+    (fun hAdd => growEOFWithFreshPtLoad_preserves_loadable pageSize? e hLoad hPhdrFit
+      hAdd hHeaderSec)
+    (growEOFWithFreshPtLoadReloc_preserves_loadable pageSize? e hLoad hPhdrFit hHeaderSec)
 
-/-- `growEOFWith` preserves `dynstr` — composes the four branches'
-    `_dynstr` lemmas via the same 5-way dispatch.  Lets the pipeline-level
-    `prepLayoutForEncodeWith_preserves_loadable` thread the `dynstr`
-    precondition through `growEOFWith` to `syncDtAddrTagsInFile`. -/
+/-- Preserve the string table observed by `syncDtAddrTagsInFile` after layout. -/
 @[simp] theorem growEOFWith_dynstr (pageSize? : Option Nat) (e : ElfFile) :
     (growEOFWith pageSize? e).dynstr = e.dynstr := by
-  unfold growEOFWith
-  by_cases hLay : layoutAlreadyValid e = true
-  · simp only [hLay, ↓reduceIte]
-  · simp only [hLay]
-    cases hLast : lastPtLoadIdx e.phdrs with
-    | none =>
-      simp
-    | some lastIdx =>
-      simp only []
-      by_cases hExt : (canExtendLastPtLoad e
-        (roundUp (currentFileEnd e)
-          (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs))
-        (roundUp (maxPtLoadVaddrEnd e.phdrs)
-          (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs))
-        (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs)
-        lastIdx) = true
-      · simp only [hExt, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-        exact growEOFWithMainBody_dynstr pageSize? e lastIdx
-      · simp only [hExt, Bool.not_false, ↓reduceIte]
-        by_cases hAdd : canAddFreshPtLoad e = true
-        · simp only [hAdd, ↓reduceIte]
-          exact growEOFWithFreshPtLoad_dynstr pageSize? e
-        · simp only [hAdd, Bool.false_eq_true, ↓reduceIte]
-          exact growEOFWithFreshPtLoadReloc_dynstr pageSize? e
+  exact growEOFWith_output pageSize? e (fun out => out.dynstr = e.dynstr) (fun _ => rfl)
+    (layoutForEncoding_dynstr e) (growEOFWithMainBody_dynstr pageSize? e)
+    (fun _ => growEOFWithFreshPtLoad_dynstr pageSize? e)
+    (growEOFWithFreshPtLoadReloc_dynstr pageSize? e)
 
-/-- `growEOFWith` preserves the `.dynamic` accessor — mirrors
-    `growEOFWith_dynstr`'s 5-way dispatch over the per-branch `_dynamic`
-    lemmas.  The layout pass only relocates sections / rewrites offsets;
-    it never touches `.dynamic` *content* (that is `syncDtAddrTagsInFile`'s
-    job, in the next pre-encode pass).  Used by Obligation A of §5.1:
-    `dynStrszCoherent` survives the layout pass. -/
+/-- Layout preserves DYNAMIC content. The following pass updates its address tags. -/
 @[simp] theorem growEOFWith_dynamic (pageSize? : Option Nat) (e : ElfFile) :
     (growEOFWith pageSize? e).dynamic = e.dynamic := by
-  unfold growEOFWith
-  by_cases hLay : layoutAlreadyValid e = true
-  · simp only [hLay, ↓reduceIte]
-  · simp only [hLay]
-    cases hLast : lastPtLoadIdx e.phdrs with
-    | none => simp
-    | some lastIdx =>
-      simp only []
-      by_cases hExt : (canExtendLastPtLoad e
-        (roundUp (currentFileEnd e)
-          (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs))
-        (roundUp (maxPtLoadVaddrEnd e.phdrs)
-          (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs))
-        (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs)
-        lastIdx) = true
-      · simp only [hExt, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-        exact growEOFWithMainBody_dynamic pageSize? e lastIdx
-      · simp only [hExt, Bool.not_false, ↓reduceIte]
-        by_cases hAdd : canAddFreshPtLoad e = true
-        · simp only [hAdd, ↓reduceIte]
-          exact growEOFWithFreshPtLoad_dynamic pageSize? e
-        · simp only [hAdd, Bool.false_eq_true, ↓reduceIte]
-          exact growEOFWithFreshPtLoadReloc_dynamic pageSize? e
+  exact growEOFWith_output pageSize? e (fun out => out.dynamic = e.dynamic) (fun _ => rfl)
+    (layoutForEncoding_dynamic e) (growEOFWithMainBody_dynamic pageSize? e)
+    (fun _ => growEOFWithFreshPtLoad_dynamic pageSize? e)
+    (growEOFWithFreshPtLoadReloc_dynamic pageSize? e)
 
 /-- `growEOFWith` preserves `dynStrszCoherent` — both `.dynamic` and
     `.dynstr` accessors are preserved, and `dynStrszCoherent` reads only
@@ -4520,95 +4393,31 @@ theorem growEOFWithFreshPtLoadReloc_header_entry
 
 @[simp] theorem growEOFWith_sections_size (pageSize? : Option Nat) (e : ElfFile) :
     (growEOFWith pageSize? e).sections.size = e.sections.size := by
-  unfold growEOFWith
-  by_cases hLay : layoutAlreadyValid e = true
-  · simp only [hLay, ↓reduceIte]
-  · simp only [hLay]
-    cases hLast : lastPtLoadIdx e.phdrs with
-    | none => simp
-    | some lastIdx =>
-      simp only []
-      by_cases hExt : (canExtendLastPtLoad e
-        (roundUp (currentFileEnd e)
-          (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs))
-        (roundUp (maxPtLoadVaddrEnd e.phdrs)
-          (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs))
-        (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs)
-        lastIdx) = true
-      · simp only [hExt, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-        exact growEOFWithMainBody_sections_size pageSize? e lastIdx
-      · simp only [hExt, Bool.not_false, ↓reduceIte]
-        by_cases hAdd : canAddFreshPtLoad e = true
-        · simp only [hAdd, ↓reduceIte]
-          exact growEOFWithFreshPtLoad_sections_size pageSize? e
-        · simp only [hAdd, Bool.false_eq_true, ↓reduceIte]
-          exact growEOFWithFreshPtLoadReloc_sections_size pageSize? e
+  exact growEOFWith_output pageSize? e (fun out => out.sections.size = e.sections.size) (fun _ => rfl)
+    (layoutForEncoding_sections_size e) (growEOFWithMainBody_sections_size pageSize? e)
+    (fun _ => growEOFWithFreshPtLoad_sections_size pageSize? e)
+    (growEOFWithFreshPtLoadReloc_sections_size pageSize? e)
 
 @[simp] theorem growEOFWith_header_ident (pageSize? : Option Nat) (e : ElfFile) :
     (growEOFWith pageSize? e).header.ident = e.header.ident := by
-  unfold growEOFWith
-  by_cases hLay : layoutAlreadyValid e = true
-  · simp only [hLay, ↓reduceIte]
-  · simp only [hLay]
-    cases hLast : lastPtLoadIdx e.phdrs with
-    | none => exact layoutForEncoding_header_ident e
-    | some lastIdx =>
-      simp only []
-      by_cases hExt : (canExtendLastPtLoad e
-        (roundUp (currentFileEnd e)
-          (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs))
-        (roundUp (maxPtLoadVaddrEnd e.phdrs)
-          (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs))
-        (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs)
-        lastIdx) = true
-      · simp only [hExt, Bool.not_true, Bool.false_eq_true, ↓reduceIte] <;>
-          first | rfl | exact growEOFWithMainBody_header_ident pageSize? e lastIdx
-      · simp only [hExt, Bool.not_false, ↓reduceIte]
-        by_cases hAdd : canAddFreshPtLoad e = true
-        · simp only [hAdd, ↓reduceIte] <;>
-            first | rfl | exact growEOFWithFreshPtLoad_header_ident pageSize? e
-        · simp only [hAdd, Bool.false_eq_true, ↓reduceIte] <;>
-            first | rfl | exact growEOFWithFreshPtLoadReloc_header_ident pageSize? e
+  exact growEOFWith_output pageSize? e (fun out => out.header.ident = e.header.ident) (fun _ => rfl)
+    (layoutForEncoding_header_ident e) (growEOFWithMainBody_header_ident pageSize? e)
+    (fun _ => growEOFWithFreshPtLoad_header_ident pageSize? e)
+    (growEOFWithFreshPtLoadReloc_header_ident pageSize? e)
 
 @[simp] theorem growEOFWith_header_entry (pageSize? : Option Nat) (e : ElfFile) :
     (growEOFWith pageSize? e).header.entry = e.header.entry := by
-  unfold growEOFWith
-  by_cases hLay : layoutAlreadyValid e = true
-  · simp only [hLay, ↓reduceIte]
-  · simp only [hLay]
-    cases hLast : lastPtLoadIdx e.phdrs with
-    | none => exact layoutForEncoding_header_entry e
-    | some lastIdx =>
-      simp only []
-      by_cases hExt : (canExtendLastPtLoad e
-        (roundUp (currentFileEnd e)
-          (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs))
-        (roundUp (maxPtLoadVaddrEnd e.phdrs)
-          (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs))
-        (match pageSize? with | some n => max n (maxPtLoadAlign e.phdrs) | none => maxPtLoadAlign e.phdrs)
-        lastIdx) = true
-      · simp only [hExt, Bool.not_true, Bool.false_eq_true, ↓reduceIte] <;>
-          first | rfl | exact growEOFWithMainBody_header_entry pageSize? e lastIdx
-      · simp only [hExt, Bool.not_false, ↓reduceIte]
-        by_cases hAdd : canAddFreshPtLoad e = true
-        · simp only [hAdd, ↓reduceIte] <;>
-            first | rfl | exact growEOFWithFreshPtLoad_header_entry pageSize? e
-        · simp only [hAdd, Bool.false_eq_true, ↓reduceIte] <;>
-            first | rfl | exact growEOFWithFreshPtLoadReloc_header_entry pageSize? e
+  exact growEOFWith_output pageSize? e (fun out => out.header.entry = e.header.entry) (fun _ => rfl)
+    (layoutForEncoding_header_entry e) (growEOFWithMainBody_header_entry pageSize? e)
+    (fun _ => growEOFWithFreshPtLoad_header_entry pageSize? e)
+    (growEOFWithFreshPtLoadReloc_header_entry pageSize? e)
 
 /-! ## Per-section content preservation through `growEOFWith` (§5.1 Obligation C)
 
-    The layout pass relocates sections (changing `offset`/`addr`) but never
-    touches `content`.  Stated as a whole-array `map (·.content)` equation —
-    which carries NO dependent `getElem` bound, so the branch dispatch works
-    like `growEOFWith_dynstr` (the per-element form's dependent `hj` bound
-    triggers "motive not type correct" under `cases`/`split`).  Per-branch
-    map equations are built from the per-element `_sections_content` +
-    `_sections_size` via `Array.ext`; the top-level dispatch cases `pageSize?`
-    first (to eliminate the `match pageSize?` that would otherwise make
-    `split` over-split and the hand-written discriminant mismatch the
-    let-bound one), then `simp only []` zeta-reduces the `have`s so `split`
-    descends the `match lastPtLoadIdx` / `if` cascade. -/
+    The layout pass can move a section while preserving its content. Each
+    branch proves equality of the complete content projections using
+    `Array.ext`. Applying the output eliminator to that equality avoids
+    carrying dependent element bounds through the layout dispatch. -/
 
 theorem growEOFWithMainBody_sections_map_content
     (pageSize? : Option Nat) (e : ElfFile) (lastIdx : Nat) :
@@ -4654,26 +4463,10 @@ theorem layoutForEncoding_sections_map_content (e : ElfFile) :
 
 theorem growEOFWith_sections_map_content (pageSize? : Option Nat) (e : ElfFile) :
     (growEOFWith pageSize? e).sections.map (·.content) = e.sections.map (·.content) := by
-  rw [growEOFWith.eq_1]
-  cases pageSize? with
-  | none =>
-    simp only []
-    repeat' split
-    all_goals first
-      | rfl
-      | exact layoutForEncoding_sections_map_content e
-      | exact growEOFWithMainBody_sections_map_content none e _
-      | exact growEOFWithFreshPtLoad_sections_map_content none e
-      | exact growEOFWithFreshPtLoadReloc_sections_map_content none e
-  | some n =>
-    simp only []
-    repeat' split
-    all_goals first
-      | rfl
-      | exact layoutForEncoding_sections_map_content e
-      | exact growEOFWithMainBody_sections_map_content (some n) e _
-      | exact growEOFWithFreshPtLoad_sections_map_content (some n) e
-      | exact growEOFWithFreshPtLoadReloc_sections_map_content (some n) e
+  exact growEOFWith_output pageSize? e (fun out => out.sections.map (·.content) = e.sections.map (·.content)) (fun _ => rfl)
+    (layoutForEncoding_sections_map_content e) (growEOFWithMainBody_sections_map_content pageSize? e)
+    (fun _ => growEOFWithFreshPtLoad_sections_map_content pageSize? e)
+    (growEOFWithFreshPtLoadReloc_sections_map_content pageSize? e)
 
 /-- Per-section `content` preservation, derived from the map equation. -/
 theorem growEOFWith_sections_content (pageSize? : Option Nat) (e : ElfFile) (j : Nat)
