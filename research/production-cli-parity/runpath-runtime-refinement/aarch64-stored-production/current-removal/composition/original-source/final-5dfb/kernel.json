@@ -1,0 +1,100 @@
+{
+  "production": "994dbd18289414d727358fc4f0a424856b73848888d55f6941d02ffa358ea7c0",
+  "operations": [
+    {
+      "args": [
+        "original",
+        "--version"
+      ],
+      "status": 0,
+      "stdout": "apt 2.8.4 (arm64)\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "frozen",
+        "--set-rpath",
+        "libc.so.6",
+        "--output",
+        "middle",
+        "original"
+      ],
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "middle",
+        "--version"
+      ],
+      "status": 0,
+      "stdout": "apt 2.8.4 (arm64)\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "frozen",
+        "--remove-rpath",
+        "--output",
+        "removed",
+        "middle"
+      ],
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "removed",
+        "--version"
+      ],
+      "status": 0,
+      "stdout": "apt 2.8.4 (arm64)\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "frozen",
+        "--remove-rpath",
+        "--output",
+        "repeated",
+        "removed"
+      ],
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "repeated",
+        "--version"
+      ],
+      "status": 0,
+      "stdout": "apt 2.8.4 (arm64)\n",
+      "stderr": ""
+    }
+  ],
+  "images": [
+    {
+      "file": "original",
+      "sha256": "c50dec1436b83858fdeb8522652a4c075c9480864b77238bf7b0aa83b8ec9aaa",
+      "mode": "0o755"
+    },
+    {
+      "file": "middle",
+      "sha256": "882e6f8dbf056f18bc55af8ccf817fbe7f716583c701f95d15f3ee6827456ec8",
+      "mode": "0o775"
+    },
+    {
+      "file": "removed",
+      "sha256": "c50dec1436b83858fdeb8522652a4c075c9480864b77238bf7b0aa83b8ec9aaa",
+      "mode": "0o775"
+    },
+    {
+      "file": "repeated",
+      "sha256": "c50dec1436b83858fdeb8522652a4c075c9480864b77238bf7b0aa83b8ec9aaa",
+      "mode": "0o775"
+    }
+  ]
+}
