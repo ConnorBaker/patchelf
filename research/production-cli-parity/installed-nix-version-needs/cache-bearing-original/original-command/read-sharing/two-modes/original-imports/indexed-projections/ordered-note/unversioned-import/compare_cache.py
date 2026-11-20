@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 import struct
+import shutil
 import sys
 import tempfile
 
@@ -38,6 +39,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True, type=Path)
     parser.add_argument("--lean-editor", required=True, type=Path)
+    parser.add_argument("--fixtures", type=Path, help="New destination for the five plain-fitting replay inputs")
     args = parser.parse_args()
     assert digest(args.lean_editor) == LEAN_EDITOR
     with tempfile.TemporaryDirectory(prefix="unversioned-cache-") as tmp:
@@ -85,4 +87,10 @@ if __name__ == "__main__":
                     "changed_active_program_rows": changed,
                     "changed_bytes": len(diff), "in_original_pht": len(pht), "in_original_sht": len(sht),
                     "first_offsets": diff[:16]}
+        if args.fixtures:
+            args.fixtures.mkdir()
+            for src, dst in [("libprovider.so", "libprovider.so"), ("libconsumer.so", "libconsumer.so"),
+                             ("lean-cached.so", "cached-consumer.so"), ("lean-lean-RUNPATH.so", "ordinary.so"),
+                             ("lean-lean-RPATH.so", "forced.so")]:
+                shutil.copyfile(work/src, args.fixtures/dst)
         print(json.dumps(report, indent=2))
