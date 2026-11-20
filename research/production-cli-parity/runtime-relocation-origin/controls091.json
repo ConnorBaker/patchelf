@@ -1,0 +1,37 @@
+{
+  "ordinary": {
+    "source": "1e4aa55f66d8df5e95a192e303f9ece7f045964c91cac6b36e5f775041c3f24b",
+    "target": "f297ea237929d3e049782bfcc0f71d7f61975e8f4bc59268e003e1228ba5e934",
+    "rc": 0,
+    "stderr": "",
+    "sameRecords": true
+  },
+  "overlap": {
+    "source": "c3ac0e91c1490d2924e0eb70496f23b63c0465eb3aa09059ac553645ab28407a",
+    "target": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "rc": 1,
+    "stderr": "patchelf: op precondition failed: path edit changes runtime relocations",
+    "sameRecords": false
+  },
+  "unmapped": {
+    "source": "f416d8f47c270b7614a717d68921d6d9e87b3ecc314c39ac1fe8e4e9dd874c18",
+    "target": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "rc": 1,
+    "stderr": "patchelf: op precondition failed: ambiguous or missing LOAD backing",
+    "sameRecords": false
+  },
+  "partial": {
+    "source": "557dd3195da75e423b199148941649fbbcf1f19c96e5ccf7f900c65372b4a40b",
+    "target": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "rc": 1,
+    "stderr": "patchelf: op precondition failed: invalid runtime relocation extent",
+    "sameRecords": false
+  },
+  "null-size": {
+    "source": "79b735847de98e76eccb4d7dac9b910266f823ceafa2e81af4699bef268ce12f",
+    "target": "1f19ffc9bbc8bc3c93414ca2603f033d8256aeeb0a9e08abffe8ccd3099cb5e9",
+    "rc": 0,
+    "stderr": "",
+    "sameRecords": true
+  }
+}
