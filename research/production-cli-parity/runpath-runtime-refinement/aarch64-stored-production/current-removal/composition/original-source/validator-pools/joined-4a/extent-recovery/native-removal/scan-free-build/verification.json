@@ -1,0 +1,57 @@
+{
+  "source": "878d0002503631c33106cf6df293d9228bc49815",
+  "native": "bfe91c122a492ef72fbbcab4cf1687ac97d14f28c046ca1a1a9345f0bdefab04",
+  "parentNative": "2f4e92eaf3f69bce1dd7e23d4b67f88c9383147f874ac99eb50c750c25eaa9ba",
+  "bindingsSHA256": "aab70aeaf5e068479c76da31be10e1ac881029e3a89f1a26a2cd5b40c477b67a",
+  "normal128": {
+    "sha256": "14653fa3e9b4dbbc49b8f99ec62f4bf15efd6d7087f8089b7303ee364c6b8737",
+    "accepted": 95,
+    "refused": 33,
+    "identicalReport": true
+  },
+  "additional34": {
+    "sha256": "fd9af30b3ac180c3c337bffffb3cce5dcc4bc4b3af965696dcc0b7c29d520e35",
+    "identicalReport": true
+  },
+  "productionCall": {
+    "sourceFile": "lean/Patchelf/CLI/Flags.lean",
+    "sourceSHA256": "e734c34a9e1c1d16a12a1bfdfd99b5977c4cf823e2dbba0c806cb22e3ae5d97c",
+    "generatedCalls": 2,
+    "generatedPrefixCheck": false
+  },
+  "independentResearchBuild": {
+    "PreviousStop": {
+      "source": "3b1f4ef3d1cc3c2e304d9aea7e8cbb94b8c7973a0df3b6ca57fda3ebde187824",
+      "olean": "a6da6b78ca181011a31ee1ba059f862b2bd345dbbdf270a1e4bf93e7ff10df1c",
+      "physical": 30,
+      "axioms": [],
+      "checker": ""
+    },
+    "GeneratedPrefix": {
+      "source": "02e61cc7cd037a9481007c2061819db5e10a975755612c4663cdb3edd8f4e582",
+      "olean": "eaa41db121d54b2fc6e8ac9ba5936493210e6878dd031717ed68e4258fb8ee50",
+      "physical": 130,
+      "axioms": [
+        "'Patchelf.Elf.ClassView.RuntimePathStop.plan_output' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "checker": ""
+    },
+    "RuntimeStopProof": {
+      "source": "4c73fbd1d924c4e1eabee3981c85b8681f4f93c6b51f1bda585d81dfa5cbb8a3",
+      "olean": "9ccfa8bfd549e3f8ac3d15895f736450848b1b45dfff9cab2159f1bbf274b478",
+      "physical": 42,
+      "axioms": [],
+      "checker": ""
+    },
+    "DirectStop": {
+      "source": "a4421abe17af1be4586e37b547b3664fab7edd06531fe0969cb65495b85987db",
+      "olean": "e3a5e7e688be2e2393156933f9ddae689ae74086907ab01a8b4e328b6b8465db",
+      "physical": 23,
+      "axioms": [
+        "'Patchelf.Elf.ClassView.RuntimePathStop.scanned_eq_remove' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "checker": ""
+    }
+  },
+  "wholeSuitesSHA256": "5a693c15669e1bc1f675e1af84dbee7aa57930cb8d2858c5e0bf754f057edd2a"
+}
