@@ -1,0 +1,65 @@
+{
+  "editor": "06db2ba6d9c5b17206b9e7e4585e4a57a1d422330e58d60d17e2dae77f2ed88f",
+  "cases": [
+    {
+      "case": "cycle-absent",
+      "source": "e073eb4331e67b44620ce3c4d80c2e4fbcb113afcdc2b940f6aa130bca49dddb",
+      "source_guest": 35,
+      "status": 1,
+      "stderr": "patchelf: mapped dependency names differ after replacement\n",
+      "output": "23453fd15b731fe6d6b677f6e73c3cc35545e413e959179f102836496646379d",
+      "sentinel": true,
+      "exact_witness": false
+    },
+    {
+      "case": "cycle-count-one",
+      "source": "341663d11f49f6d04c666c654cbe01345e6b7cdcf3ffdda4724baca569bd26a9",
+      "source_guest": 35,
+      "status": 1,
+      "stderr": "patchelf: mapped dependency names differ after replacement\n",
+      "output": "23453fd15b731fe6d6b677f6e73c3cc35545e413e959179f102836496646379d",
+      "sentinel": true,
+      "exact_witness": false
+    },
+    {
+      "case": "same-object",
+      "source": "a26fbe0dcb7e613b60b81f6bd538acd78a5fc5ff9d9d7596b6be94c1eab3cf29",
+      "source_guest": 8,
+      "status": 0,
+      "stderr": "",
+      "output": "5e71bc488f932b71fe1e0b20c7e63d024c9dbe4a097bae5440e94aec49027e38",
+      "sentinel": false,
+      "target_guest": 8
+    },
+    {
+      "case": "same-provider",
+      "source": "1ea67335bc7b421a2749492ade53ecb3dd37fe31adc232e23fa8fc771986f480",
+      "source_guest": 35,
+      "status": 0,
+      "stderr": "",
+      "output": "6b13656eea834d6e04ee5fb93345d5adc2efbfd2cfde1be48ae19ade686ed172",
+      "sentinel": false,
+      "target_guest": 88
+    },
+    {
+      "case": "shadow-object",
+      "source": "c9edc2b14a3cfaed1b68b0dc2e15f53bd4662d11d3e5ed40cf80fea19353c607",
+      "source_guest": 8,
+      "status": 0,
+      "stderr": "",
+      "output": "8b0b92b32c25c7da1501514d2ebcfb81a011e5217c04ad124d072d30f57c8461",
+      "sentinel": false,
+      "target_guest": 42
+    },
+    {
+      "case": "shadow-provider",
+      "source": "caf7e2ee512b77091c5deca6ad233127a918f4eab34d6afacde05bcd4423f0b9",
+      "source_guest": 35,
+      "status": 0,
+      "stderr": "",
+      "output": "9c02dbf4144923c781837dc3e897a80f6ffc517bd7a0d959da7308fb3d0b80cc",
+      "sentinel": false,
+      "target_guest": 88
+    }
+  ]
+}
