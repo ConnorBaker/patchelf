@@ -1,0 +1,211 @@
+{
+  "disjoint": {
+    "source": {
+      "sha": "30369c0f08c180e9955d44f7acc7f9d486f4ab7e28e188bd25ed07f2665bda12",
+      "apiVersion": 15,
+      "guest": [
+        0,
+        "35",
+        ""
+      ]
+    },
+    "edits": {
+      "cppFalse": {
+        "status": 0,
+        "stderr": "",
+        "unchanged": false,
+        "output": {
+          "sha": "e5080137905506fcd2b4ac0442ae67cdbebd2ec228a2419357df94e1153ebd87",
+          "apiVersion": 15,
+          "guest": [
+            0,
+            "35",
+            ""
+          ]
+        }
+      },
+      "cppTrue": {
+        "status": 0,
+        "stderr": "",
+        "unchanged": false,
+        "output": {
+          "sha": "81e59f090734b82b8df08b088b0cfa4ec4e692c48820e14b2c76469df8df3924",
+          "apiVersion": 15,
+          "guest": [
+            0,
+            "35",
+            ""
+          ]
+        }
+      },
+      "priorFalse": {
+        "status": 0,
+        "stderr": "",
+        "unchanged": false,
+        "output": {
+          "sha": "3490f42c080855ef654e78d06a4f71989cf7bf246c8211c1fc46794e2383678e",
+          "apiVersion": 15,
+          "guest": [
+            0,
+            "35",
+            ""
+          ]
+        }
+      },
+      "priorTrue": {
+        "status": 0,
+        "stderr": "",
+        "unchanged": false,
+        "output": {
+          "sha": "1d8b4b9ac62acc28ec59403d16a22facf3ffef8a7c1783c58ece48aac6d0e59b",
+          "apiVersion": 15,
+          "guest": [
+            0,
+            "35",
+            ""
+          ]
+        }
+      },
+      "jointFalse": {
+        "status": 0,
+        "stderr": "",
+        "unchanged": false,
+        "output": {
+          "sha": "3490f42c080855ef654e78d06a4f71989cf7bf246c8211c1fc46794e2383678e",
+          "apiVersion": 15,
+          "guest": [
+            0,
+            "35",
+            ""
+          ]
+        }
+      },
+      "jointTrue": {
+        "status": 0,
+        "stderr": "",
+        "unchanged": false,
+        "output": {
+          "sha": "1d8b4b9ac62acc28ec59403d16a22facf3ffef8a7c1783c58ece48aac6d0e59b",
+          "apiVersion": 15,
+          "guest": [
+            0,
+            "35",
+            ""
+          ]
+        }
+      }
+    }
+  },
+  "overlap": {
+    "source": {
+      "sha": "97d36252ee0b31537fd68d19b9a3bb5432aa26461e1dae498d52cb0c704c4c37",
+      "apiVersion": 15,
+      "guest": [
+        0,
+        "35",
+        ""
+      ]
+    },
+    "edits": {
+      "cppFalse": {
+        "status": 0,
+        "stderr": "",
+        "unchanged": false,
+        "output": {
+          "sha": "554fa2c9d4b754210bee3010bb8f4eab64da195754a765b34fe2d3305ff7f3a9",
+          "apiVersion": 29,
+          "guest": [
+            -11,
+            "",
+            ""
+          ]
+        }
+      },
+      "cppTrue": {
+        "status": 0,
+        "stderr": "",
+        "unchanged": false,
+        "output": {
+          "sha": "6b775abd124a196d31ae6fa499b776cfbed8d3049ea5457e38314636933e6343",
+          "apiVersion": 15,
+          "guest": [
+            0,
+            "35",
+            ""
+          ]
+        }
+      },
+      "priorFalse": {
+        "status": 0,
+        "stderr": "",
+        "unchanged": false,
+        "output": {
+          "sha": "4b4d51deeac35b8e54bce73c6cb5beae175e003f327417e362d987fb00d7f101",
+          "apiVersion": 4,
+          "guest": [
+            0,
+            "88",
+            ""
+          ]
+        }
+      },
+      "priorTrue": {
+        "status": 0,
+        "stderr": "",
+        "unchanged": false,
+        "output": {
+          "sha": "e149084df51d7b288fff37a10d84d014cbf6d2cfe0ed680c99aeb8be0e4d4a8c",
+          "apiVersion": 15,
+          "guest": [
+            0,
+            "35",
+            ""
+          ]
+        }
+      },
+      "jointFalse": {
+        "status": 1,
+        "stderr": "patchelf: retained relocated import binding changed\n",
+        "unchanged": true,
+        "output": null
+      },
+      "jointTrue": {
+        "status": 0,
+        "stderr": "",
+        "unchanged": false,
+        "output": {
+          "sha": "e149084df51d7b288fff37a10d84d014cbf6d2cfe0ed680c99aeb8be0e4d4a8c",
+          "apiVersion": 15,
+          "guest": [
+            0,
+            "35",
+            ""
+          ]
+        }
+      }
+    }
+  },
+  "repair": {
+    "sha": "3490f42c080855ef654e78d06a4f71989cf7bf246c8211c1fc46794e2383678e",
+    "apiVersion": 15,
+    "guest": [
+      0,
+      "35",
+      ""
+    ]
+  },
+  "repeat": {
+    "status": 0,
+    "stderr": "",
+    "unchanged": false,
+    "output": {
+      "sha": "3490f42c080855ef654e78d06a4f71989cf7bf246c8211c1fc46794e2383678e",
+      "apiVersion": 15,
+      "guest": [
+        0,
+        "35",
+        ""
+      ]
+    }
+  }
+}
