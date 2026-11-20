@@ -1,0 +1,27 @@
+--- a/RehomeVersionSequence.lean
++++ b/RehomeVersionSequence.lean
+@@ -1,3 +1,4 @@
++import Mathlib.Data.List.Forall2
+ import RehomePackageRead
+ import RemovalVersionBudget
+ import RehomeSequence
+@@ -54,11 +55,12 @@
+     apply safe_inside _ (writes q)
+     unfold safe shtRange at budget ⊢
+     simpa only [ofBoundary,hdr] using budget
+-  have old := boundary_input before
+-  have middle := boundary_input b
+-  have final := removal_read q middle cap checked
+-  refine ⟨by simp [observe,old,read,dataMeaning,Bind.bind,Except.bind,Pure.pure,Except.pure],?_,?_⟩
+-  · simp [observe,middle,cap,dataMeaning,movedData,moved_meaning,Bind.bind,Except.bind,Pure.pure,Except.pure]
+-  · rw [target]
+-    simpa only [movedData,moved_meaning,dataMeaning] using final
++  rw [target]
++  have last := removal_read q (boundary_input b) cap checked
++  have three : List.Forall₂ (fun file value => observe file = .ok value)
++      [src,out.val,(CommonRemoval.realize q).target] (List.replicate 3 (dataMeaning data)) := by
++    simpa only [List.forall₂_cons, List.forall₂_nil_left_iff, and_true, observe, boundary_input before,
++      boundary_input b, read, cap, Bind.bind, Except.bind, Pure.pure, Except.pure, dataMeaning,
++      movedData, moved_meaning, true_and, List.replicate_succ, List.replicate_zero] using last
++  simpa [List.replicate_succ] using three
+ end ElfDenotation.PackageVersions

@@ -1,0 +1,18 @@
+--- a/RehomeVersionSequence.lean
++++ b/RehomeVersionSequence.lean
+@@ -54,11 +54,8 @@
+     apply safe_inside _ (writes q)
+     unfold safe shtRange at budget ⊢
+     simpa only [ofBoundary,hdr] using budget
+-  have old := boundary_input before
+-  have middle := boundary_input b
+-  have final := removal_read q middle cap checked
+-  refine ⟨by simp [observe,old,read,dataMeaning,Bind.bind,Except.bind,Pure.pure,Except.pure],?_,?_⟩
+-  · simp [observe,middle,cap,dataMeaning,movedData,moved_meaning,Bind.bind,Except.bind,Pure.pure,Except.pure]
+-  · rw [target]
+-    simpa only [movedData,moved_meaning,dataMeaning] using final
++  rw [target]
++  have last := removal_read q (boundary_input b) cap checked
++  simpa only [observe, boundary_input before, boundary_input b, read, cap, Bind.bind, Except.bind,
++    Pure.pure, Except.pure, dataMeaning, movedData, moved_meaning, true_and] using last
+ end ElfDenotation.PackageVersions
