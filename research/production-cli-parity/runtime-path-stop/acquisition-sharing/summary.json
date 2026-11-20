@@ -1,0 +1,182 @@
+{
+  "decision": "reject for concision selection; exact normal behavior proved but +6 production source lines and no reliable measured performance gain",
+  "parent": "2f7b2b94de3662f9bc61909b373d10336650abd8",
+  "production_delta": {
+    "physical": 6,
+    "nonblank": 6,
+    "files_changed": 2,
+    "new_imports": 0,
+    "modules_retired": 0
+  },
+  "source_cost": {
+    "Patchelf.CLI.Flags": {
+      "modules": 96,
+      "physical": 27364,
+      "nonblank": 24490
+    },
+    "Patchelf.Main": {
+      "modules": 97,
+      "physical": 27433,
+      "nonblank": 24552
+    }
+  },
+  "tracked_lean_inventory": {
+    "old": {
+      "files": 114,
+      "physical": 33074,
+      "nonblank": 29755
+    },
+    "new": {
+      "files": 114,
+      "physical": 33080,
+      "nonblank": 29761
+    }
+  },
+  "auxiliary_counts": {
+    "CachedAdvance": {
+      "physical": 20,
+      "nonblank": 17,
+      "sha256": "f4af1bc177218749bac2546445e7a8672210cee4969e34d5255dccd72881a8e4"
+    },
+    "OriginalAdvance": {
+      "physical": 125,
+      "nonblank": 119,
+      "sha256": "9e3194474879f14484808b852bded159e1f569b4af1654b6e613eb4694bdf601"
+    },
+    "CallerExact": {
+      "physical": 47,
+      "nonblank": 42,
+      "sha256": "fefa8fe4fe8e43e5daabfa794205caaf53929b915f2569eaee603d10f3407a37"
+    },
+    "Normal": {
+      "physical": 2,
+      "nonblank": 2,
+      "sha256": "bfc9073b975b86d41d406c02d0a078050eaf95c755815912087a906d237cb4f4"
+    },
+    "Audit": {
+      "physical": 6,
+      "nonblank": 6,
+      "sha256": "32640dee3442236f316c140c5220ddf613f2773391ea10a9508af9d9ecbc5b99"
+    }
+  },
+  "normal_controls": {
+    "hidden-kind": {
+      "exit": 0,
+      "same_vm_native": true,
+      "input_sha256": "224d3375d5cc0c399d79fc7fa9a4e0a0eeea358e6482029b5c56340beaef7fef",
+      "output_sha256": "eff121a95c32ba22ba4387dd050d5df5f89c68da5ad3472cfb9ad8e5584fab36"
+    },
+    "missing-both": {
+      "exit": 0,
+      "same_vm_native": true,
+      "input_sha256": "a96c5eb1290d12a40650d021f1ebe02afd1bb22a5b4e9cbd8aec9fa8327f8793",
+      "output_sha256": "12607bab7a870354a05e739412bd39485a6c8f6249f29e5b1b8ee7d98f037559"
+    },
+    "one": {
+      "exit": 0,
+      "same_vm_native": true,
+      "input_sha256": "728744877417c591c70f6dc7b59167466dcfeab6d9224ce71eba246af9542b72",
+      "output_sha256": "0863d7ce5580a3e181bfb3692e5df17233cb39f9b6f8b2e3a59fddcea69406bd"
+    },
+    "zero": {
+      "exit": 0,
+      "same_vm_native": true,
+      "input_sha256": "289a19072e6bdc9907af53cfb57934a5c5cf863c89a12bc4bb59404da46c3431",
+      "output_sha256": "4a5fb5f1e554179c82aaa87e8ac9d88a4e7dc4371134a51324043bccb76c2b18"
+    },
+    "counter": {
+      "exit": 1,
+      "same_vm_native": true,
+      "input_sha256": "c38aaab91d543d7224fcc6293010dcc1affbfeeee1915cf06084ca27d4ab7f79",
+      "output_sha256": null
+    },
+    "flags-counter": {
+      "exit": 1,
+      "same_vm_native": true,
+      "input_sha256": "8c7d0d6815c27ff24ebf30da535c5ea02647edf7dae1fadad0631da889e5cbf4",
+      "output_sha256": null
+    },
+    "flags-control": {
+      "exit": 1,
+      "same_vm_native": true,
+      "input_sha256": "584b95b2c103a617dcba195f7b1e8d62ed580ef5c7205d227a3630475b68e040",
+      "output_sha256": null
+    },
+    "adjacent": {
+      "exit": 0,
+      "same_vm_native": true,
+      "input_sha256": "c99cf632e66590234bd9bb83ab35880b428735aee076b7d6a28b54aef75f723b",
+      "output_sha256": "3222797f09aa997e841215ddfa61510e4bc4d34d0027165e020c9e916822900e"
+    },
+    "match": {
+      "exit": 0,
+      "same_vm_native": true,
+      "input_sha256": "bfafa2e228b8e550b1ab56ade40adec822c805bb9b1797f39b9dc2dc39912b53",
+      "output_sha256": "f6951e6cf2c324c6a5485c5cb0c3092e20bcc87a238af2bd5854850f1a7c35ea"
+    },
+    "apt": {
+      "exit": 0,
+      "same_vm_native": true,
+      "input_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01",
+      "output_sha256": "83ecc278c77ef74feee5eca0de6c94ca9ca657ac1167eda8c1b4a7a888a08e01"
+    },
+    "aligned-shadow": {
+      "exit": 0,
+      "same_vm_native": true,
+      "input_sha256": "1a5424675f5197d4c4b782c136b6e47e378005a48357871dcf418447b87daeb4",
+      "output_sha256": "31b2db20b3bd3104c14fd7336d6f02c77562cb8bc317cc95b673a684a2f814e3"
+    },
+    "runtime-live": {
+      "exit": 0,
+      "same_vm_native": true,
+      "input_sha256": "21ef45d285001fff457d369d011073705e0d5a3cd9051d082e770ac791086134",
+      "output_sha256": "d25609a4fb78695de2d5add423f204fc758c86381c565c5b3765c555c11c8244"
+    }
+  },
+  "limitations": [
+    "No candidate native binary built. Same actual runFlags via pinned interpreter compared with old VM and immutable native binary.",
+    "No all-input theorem for IO effects or arbitrary supplied PathNameSource. Actual-source chooseRemoval equality proved.",
+    "Main source-cone size measured; candidate Main artifact intentionally not reused or rebuilt.",
+    "Whole original transitive binding audit is inherited from parent receipt; fresh component direct artifact bindings separately captured."
+  ],
+  "incident": "Initial batch treated two supplied fixture directories as ELF files; preserved privately and rerun corrected concrete files. This was a harness failure, not a product refusal.",
+  "comparison_source_total": {
+    "physical": 200,
+    "nonblank": 186
+  },
+  "support": {
+    "replay.py": {
+      "physical": 57,
+      "nonblank": 57,
+      "sha256": "b2b0369978d3678b918d30c23f5cf6547981966d3d3a1feef9919c27bdac69bf"
+    }
+  },
+  "axiom_audit": [
+    "'Patchelf.Elf.ClassView.advanceFamily_cached' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.Elf.ClassView.original_default_exact' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.Elf.ClassView.original_advance_exact' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.removal_acquired_exact' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.removal_observations_exact' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "portable_replay": {
+    "fresh_compilations": 6,
+    "all_pass": true,
+    "normal_version": {
+      "exit": 0,
+      "stdout": "patchelf 0.19.3\n",
+      "stderr": "",
+      "seconds": 5.059658868005499
+    },
+    "associated_facet_records": 132
+  },
+  "checked_comparison_source_union": {
+    "modules": 101,
+    "physical": 27564,
+    "nonblank": 24676
+  },
+  "actual_interpreter_entry_source_cone": {
+    "modules": 97,
+    "physical": 27366,
+    "nonblank": 24492
+  }
+}

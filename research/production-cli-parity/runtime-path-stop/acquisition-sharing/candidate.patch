@@ -1,0 +1,45 @@
+--- a/lean/Patchelf/Elf/PathDynamicAdvance.lean
++++ b/lean/Patchelf/Elf/PathDynamicAdvance.lean
+@@ -44,8 +44,12 @@
+   (a.confirm k (emit a.src words)).toOption
+ 
+ /-- Elect the original file resources for positive starts. -/
+-def advanceFamily (src : ByteArray) (linkMapAnchor : Option Nat := none) : Except String AdvanceFamily := do
+-  let some original ← pathNameSource src | throw "path root advance requires AArch64 ET_DYN"
++def advanceFamily (src : ByteArray) (linkMapAnchor : Option Nat := none)
++    (source : Option PathNameSource := none) : Except String AdvanceFamily := do
++  let some original ← (match source with
++    | some value => pure (some value)
++    | none => pathNameSource src)
++    | throw "path root advance requires AArch64 ET_DYN"
+   let v := original.view
+   let f := v.format
+   let di ← uniqueIndex v.sections (·.kind == 6) "DYNAMIC section"
+@@ -153,11 +157,13 @@
+   return out
+ 
+ /-- Visit fitting positive starts in ascending order without allocating their list. -/
+-def advanceWithAnchor (src : ByteArray) (linkMapAnchor : Option Nat) : Except String ByteArray := do
+-  let a ← advanceFamily src linkMapAnchor
++def advanceWithAnchor (src : ByteArray) (linkMapAnchor : Option Nat)
++    (source : Option PathNameSource := none) : Except String ByteArray := do
++  let a ← advanceFamily src linkMapAnchor source
+   let some out := ((1 : Nat)...=a.lastStart).iter.findSome? a.atStart | throw "no compatible in-backing DYNAMIC advance"
+   return out
+ /-- Ordinary edits elect their anchor from original ELF declarations. A stripped
+ file may use an external link-map address through the same realization. -/
+-def advanceLeadingPath (src : ByteArray) : Except String ByteArray := advanceWithAnchor src none
++def advanceLeadingPath (src : ByteArray) (source : Option PathNameSource := none) : Except String ByteArray :=
++  advanceWithAnchor src none source
+ end Patchelf.Elf.ClassView
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -117,7 +117,7 @@
+   | .error reason =>
+     let some source := roles | throw reason
+     if let .ok out := ClassView.MappedPathStop.remove src source >>= check then return out
+-    if let .ok out := ClassView.advanceLeadingPath src >>= check then return out
++    if let .ok out := ClassView.advanceLeadingPath src (some source) >>= check then return out
+     throw reason
+ 
+ def resolutionCachePageSize (opts : Options) (e : ElfFile) : Nat :=
