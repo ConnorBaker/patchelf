@@ -1,0 +1,125 @@
+{
+  "candidate": "0a4f9051df4a1c906580fc89787feaa40f7ffb46",
+  "parent_verified": 407,
+  "required_parent_artifacts": 354,
+  "required_parent_pins_sha256": "c0fdb78e4e09c2963a1e6992c1f3667f22bd0344a4d692f1473d9c021024e246",
+  "fresh": {
+    "FixedRemovalMeaning": {
+      "source_sha256": "0cccd2764b95869286b697f42eb4332914be7820fa3f85e67fb162f063d00afe",
+      "artifact_sha256": "940d70ea18f9014c416e19829f24b9ee6aae400f24093d047a8c97ca02c37a4d",
+      "available": 407,
+      "owned": 13,
+      "transitive": 83,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "direct": [
+        "DynamicPrefixTransport",
+        "DynamicSourceFacts",
+        "FixedRootRemoval"
+      ]
+    },
+    "RemovalSourceFacts": {
+      "source_sha256": "2ae09a38b996512af6324439b167833ac324f6b0a5f11d75fd25665388327123",
+      "artifact_sha256": "5ae6cb77178b353d1aafbd7b076155117f41928e441b9d1d7f25a995a1a82937",
+      "available": 408,
+      "owned": 16,
+      "transitive": 167,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "direct": [
+        "RuntimeSymbolBindings",
+        "OrderedDynamicDecode",
+        "SymbolChoiceSource"
+      ]
+    },
+    "LeadingRemoval": {
+      "source_sha256": "ddc4b4a4b2433f5d6424b303565a075eb39d6b89359d9d43789c16aa326dec32",
+      "artifact_sha256": "4a5032df52672635908e67b37d74fada10cd3bc8c2cc120a4d103d5466867b18",
+      "available": 409,
+      "owned": 28,
+      "transitive": 169,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "direct": [
+        "RemovalSourceFacts",
+        "FixedRemovalMeaning",
+        "NeededSourceFacts"
+      ]
+    },
+    "RemovalPlans": {
+      "source_sha256": "e54b7ae5ff194b0c39f06b40436094dabef093af6c6e4e70a1ede46c039042c6",
+      "artifact_sha256": "1b3c440d20db0f230fd63825de9ad4a544ee6f868588ddd9d1e788ae021282fc",
+      "available": 410,
+      "owned": 40,
+      "transitive": 170,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "direct": [
+        "LeadingRemoval"
+      ]
+    },
+    "CommonRemovedObservation": {
+      "source_sha256": "0ae7925244a3480827712f2ba04d3e5c624b22b7faee585b199f40c1e34df0f9",
+      "artifact_sha256": "9289e8e9454dd0e05b1434bed51cccefa6a77e96cc1806acbe0bdd6d7aa88874",
+      "available": 411,
+      "owned": 13,
+      "transitive": 166,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "direct": [
+        "SymbolChoiceSource"
+      ]
+    },
+    "IndependentRemoval": {
+      "source_sha256": "91704bf75ce76a64c74fe0b377bb0e407eabdd65fe5cc57307f1b75b50e1a810",
+      "artifact_sha256": "12dffe1f6bff49d4aee0ff74c037f801c52d29a3fe5104910cf7ff3504fddd32",
+      "available": 412,
+      "owned": 49,
+      "transitive": 172,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "direct": [
+        "RemovalPlans",
+        "CommonRemovedObservation"
+      ]
+    },
+    "IndependentRemovalMain": {
+      "source_sha256": "2ef101687e9e300213b0c1f3e6489ecc2707f0abe40640659f970b4aa3e5fc9c",
+      "artifact_sha256": "b39318c1b54c754317971768ad97d1bcf31c3f398b68b29e87f10af42242fa03",
+      "available": 413,
+      "owned": 4,
+      "transitive": 173,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "direct": [
+        "IndependentRemoval"
+      ]
+    }
+  },
+  "totals": {
+    "owned": 163,
+    "available": 2870,
+    "transitive": 1100
+  }
+}
