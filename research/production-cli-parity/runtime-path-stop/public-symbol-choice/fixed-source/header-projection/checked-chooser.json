@@ -1,0 +1,257 @@
+{
+  "prior": "3cd086f0bf508392daab7b3e370dd26711e445c0",
+  "before": [
+    148,
+    32575,
+    29272
+  ],
+  "after": [
+    147,
+    32448,
+    29158
+  ],
+  "recompiled": {
+    "StopViewRead": {
+      "owner": "research",
+      "physical": 34,
+      "nonblank": 31,
+      "source": "71fc833cac45741a039d0f587779237c35a94cb1a32cf58e087514d3e93b5c65",
+      "artifact": "59c720c358b9eb5fa6a669e6229c582f12ee720a6900dd2eaa1c2d190539841a",
+      "edges": [
+        [
+          "Init",
+          true,
+          "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+        ],
+        [
+          "RuntimeStopProof",
+          false,
+          "74226e7d6dbc97d4c971de1a5ede7137d54f30d44fa607f6ec903dac7cb4d1b3"
+        ],
+        [
+          "TracedView",
+          false,
+          "14233c3d87cce427b224495ba5b7c1924bf887128d889726eb0edfc5b8cd26ee"
+        ]
+      ],
+      "imports": [
+        "RuntimeStopProof",
+        "TracedView"
+      ]
+    },
+    "RuntimeStopPayload": {
+      "owner": "research",
+      "physical": 19,
+      "nonblank": 19,
+      "source": "4bfa9dbec4e67a804d5c560d79a2fc064f5d00c55944269050a7fd27bb6aaa44",
+      "artifact": "3d18f0e3c845008e0d88f4eea89ee15435515384e4c27a557088423ce1fb02e0",
+      "edges": [
+        [
+          "Init",
+          true,
+          "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+        ],
+        [
+          "StopViewRead",
+          false,
+          "59c720c358b9eb5fa6a669e6229c582f12ee720a6900dd2eaa1c2d190539841a"
+        ],
+        [
+          "OSPathFrame",
+          false,
+          "2fe16546de1f71139d3f014ebcb0f5d28b5b2cf9b9150843c3181dff589e87b9"
+        ]
+      ],
+      "imports": [
+        "StopViewRead",
+        "OSPathFrame"
+      ]
+    },
+    "RoleNameInputs": {
+      "owner": "research",
+      "physical": 80,
+      "nonblank": 75,
+      "source": "3e03e274a5bb2e04ca5fb4f0198728045bff1c64d4d173b6668688baa9e3f590",
+      "artifact": "c5ca65bc30defb06d2518015574b01c02f231cade0579a96bc4b0efdcef10dc6",
+      "edges": [
+        [
+          "Init",
+          true,
+          "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+        ],
+        [
+          "NameRoleElection",
+          false,
+          "f7bb2b08625187ef123d6c408faa50a9acf20163c0be6487aa2b9d07b50e1718"
+        ]
+      ],
+      "imports": [
+        "NameRoleElection"
+      ]
+    },
+    "CollectNames": {
+      "owner": "research",
+      "physical": 10,
+      "nonblank": 10,
+      "source": "bd4eaa940e7a9cff3e2c20f736cf9dc12434a3c7fca8e181d2c721913dad316b",
+      "artifact": "a9ef25a5a866362760c996615dd74f79515141ada58a894f83baf41a9d376689",
+      "edges": [
+        [
+          "Init",
+          true,
+          "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+        ],
+        [
+          "RoleNameInputs",
+          false,
+          "c5ca65bc30defb06d2518015574b01c02f231cade0579a96bc4b0efdcef10dc6"
+        ]
+      ],
+      "imports": [
+        "RoleNameInputs"
+      ]
+    },
+    "NameAdmission": {
+      "owner": "research",
+      "physical": 70,
+      "nonblank": 64,
+      "source": "6912f6c3486d66c2c317d191e171f0a7a25e2eb8f9d8922aae4427fff2da4318",
+      "artifact": "f1a714b8266beb751be17de6cd04a79256096776734379610551fdb61a97b4d6",
+      "edges": [
+        [
+          "Init",
+          true,
+          "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+        ],
+        [
+          "CollectNames",
+          false,
+          "a9ef25a5a866362760c996615dd74f79515141ada58a894f83baf41a9d376689"
+        ],
+        [
+          "NameWalkStrong",
+          false,
+          "67e206a732fcd9ae6e7a8b743f975082f5e646002b8ed3f05a443718d7767621"
+        ]
+      ],
+      "imports": [
+        "CollectNames",
+        "NameWalkStrong"
+      ]
+    },
+    "NameSectionAdmission": {
+      "owner": "research",
+      "physical": 122,
+      "nonblank": 114,
+      "source": "d9898a46f4aa4e9c0c4df1ead1998b0780692312d041613deebe7fb6177a3274",
+      "artifact": "d907f53e192df1c51efeb702f2c1e315a9685b8e293ea13fae3a6e40339b82e5",
+      "edges": [
+        [
+          "Init",
+          true,
+          "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+        ],
+        [
+          "NameWalkStrong",
+          false,
+          "67e206a732fcd9ae6e7a8b743f975082f5e646002b8ed3f05a443718d7767621"
+        ],
+        [
+          "CollectNames",
+          false,
+          "a9ef25a5a866362760c996615dd74f79515141ada58a894f83baf41a9d376689"
+        ],
+        [
+          "StopViewRead",
+          false,
+          "59c720c358b9eb5fa6a669e6229c582f12ee720a6900dd2eaa1c2d190539841a"
+        ]
+      ],
+      "imports": [
+        "NameWalkStrong",
+        "CollectNames",
+        "StopViewRead"
+      ]
+    },
+    "SourceRoleRemoval": {
+      "owner": "research",
+      "physical": 79,
+      "nonblank": 73,
+      "source": "d47f492b45cc1f059467f46b32982638eaf0c41acc7639d7a2e30f1c97d8f948",
+      "artifact": "3699f2a424ea28436d2fbbf3b8cb8b864ba193d1e6e8af4aff2d6154d99e66a3",
+      "edges": [
+        [
+          "Init",
+          true,
+          "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+        ],
+        [
+          "NameAdmission",
+          false,
+          "f1a714b8266beb751be17de6cd04a79256096776734379610551fdb61a97b4d6"
+        ],
+        [
+          "NameSectionAdmission",
+          false,
+          "d907f53e192df1c51efeb702f2c1e315a9685b8e293ea13fae3a6e40339b82e5"
+        ],
+        [
+          "GuardedNameChoice",
+          false,
+          "5321cdc630de5df29fd62c781acd958e161060402be47e9ee20b9cf90f081a48"
+        ],
+        [
+          "GeneralCounts",
+          false,
+          "17919b59ed879c0e4ceb157a0b93fcd7d8c808d31944e48216356aadffe80e67"
+        ],
+        [
+          "FinalUseful",
+          false,
+          "712ec6906e75f74092c8d4a979146dacc99d939e7c66870139603f17690e2a6e"
+        ]
+      ],
+      "imports": [
+        "NameAdmission",
+        "NameSectionAdmission",
+        "GuardedNameChoice",
+        "GeneralCounts",
+        "FinalUseful"
+      ]
+    },
+    "RoleRemovalCases": {
+      "owner": "research",
+      "physical": 25,
+      "nonblank": 24,
+      "source": "d32be9dae7474f7593c71571b98de3e08419beb0a233ba84065cf3538c987c06",
+      "artifact": "702b2eeb8ce9f8cf5eeab29ff4b42cc9b2b6bb42297491a3cb1d5e9416f362ad",
+      "edges": [
+        [
+          "Init",
+          true,
+          "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+        ],
+        [
+          "SourceRoleRemoval",
+          false,
+          "3699f2a424ea28436d2fbbf3b8cb8b864ba193d1e6e8af4aff2d6154d99e66a3"
+        ]
+      ],
+      "imports": [
+        "SourceRoleRemoval"
+      ]
+    }
+  },
+  "controls": 30,
+  "outcomes": 90,
+  "order": [
+    "StopViewRead",
+    "RuntimeStopPayload",
+    "RoleNameInputs",
+    "CollectNames",
+    "NameAdmission",
+    "NameSectionAdmission",
+    "SourceRoleRemoval",
+    "RoleRemovalCases"
+  ]
+}

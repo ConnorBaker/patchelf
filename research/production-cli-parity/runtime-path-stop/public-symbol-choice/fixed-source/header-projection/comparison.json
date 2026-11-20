@@ -1,0 +1,59 @@
+{
+  "cone": {
+    "submitted": {
+      "symbols": {
+        "modules": 93,
+        "physical": 14049,
+        "nonblank": 12556
+      },
+      "symbolsAndPayloads": {
+        "modules": 93,
+        "physical": 14049,
+        "nonblank": 12556
+      }
+    },
+    "shared": {
+      "symbols": {
+        "modules": 69,
+        "physical": 7691,
+        "nonblank": 6933
+      },
+      "symbolsAndPayloads": {
+        "modules": 94,
+        "physical": 14049,
+        "nonblank": 12556
+      }
+    }
+  },
+  "generatedC": {
+    "NameSectionAdmission": {
+      "before": "97760030975098188f72d6627ff6c7743add426f9e5ea9e3ae2d92700cc49902",
+      "after": "69e876c31cb16c418945544f1892c92fd7a3eccf467a22b45724b80b4d96f695",
+      "changes": [
+        "-// Imports: public import Init public import NameWalkDefs public import CollectNames public import RuntimeStopPayload",
+        "+// Imports: public import Init public import NameWalkDefs public import CollectNames public import StopViewRead",
+        "-lean_object* initialize_RuntimeStopPayload(uint8_t builtin);",
+        "+lean_object* initialize_StopViewRead(uint8_t builtin);",
+        "-res = initialize_RuntimeStopPayload(builtin);",
+        "+res = initialize_StopViewRead(builtin);"
+      ]
+    },
+    "RoleNameInputs": {
+      "before": "88cf1454122de8110025890edf8eda2f8b5c0600e5f8a75841bdab15281e0b11",
+      "after": "eb133615baefea037f1706051cb39f579f26d2910c61293653f518dc2b2f49a9",
+      "changes": [
+        "-// Imports: public import Init public import NameRoleElection public import RuntimeStopPayload",
+        "+// Imports: public import Init public import NameRoleElection",
+        "-lean_object* initialize_RuntimeStopPayload(uint8_t builtin);",
+        "-res = initialize_RuntimeStopPayload(builtin);",
+        "-if (lean_io_result_is_error(res)) return res;",
+        "-lean_dec_ref(res);"
+      ]
+    },
+    "NameSourceQualifier": {
+      "before": "709799b5110a8fe71f541329e97c9ee8dcaf958b02e9f47fd4c2ac7dde7381ff",
+      "after": "709799b5110a8fe71f541329e97c9ee8dcaf958b02e9f47fd4c2ac7dde7381ff",
+      "changes": []
+    }
+  }
+}
