@@ -2,6 +2,7 @@ module
 
 public import Patchelf.Elf.ClassCacheNotes
 public import Std.Data.ByteSlice
+public import Std.Data.Iterators.Lemmas.Producers.Range
 import all Std.Data.ByteSlice
 
 @[expose] public section
@@ -77,24 +78,15 @@ theorem Site.matchesWindows_eq (s : Site) (i : Nat) (w : Names) :
     simp [Site.matchesWindows, (StringTable.lookup_window r).1, (StringTable.lookup_window l).1,
       StringTable.window r, StringTable.window l, Site.names, *]
   · simp [Site.matchesWindows, h]
-@[specialize] def firstWhere (p : Nat → Bool) (start : Nat) : Nat → Option Nat
-  | 0 => none
-  | fuel+1 => if p start then some start else firstWhere p (start+1) fuel
-
-private theorem firstWhere_eq (p : Nat → Bool) (start count : Nat) :
-    firstWhere p start count = (List.range' start count).find? p := by
-  induction count generalizing start with
-  | zero => rfl
-  | succ n ih => cases hp : p start <;> simp [firstWhere, List.range'_succ, hp, ih]
-
 /-- The compiler uses the same first-code election without materializing its candidate list. -/
 def Site.chooseImpl (s : Site) (w : Names) : Option Nat :=
-  firstWhere (fun i => s.matchesWindows i w) 0
-    (min (min s.runtime.bytes.size s.linked.bytes.size) (256^s.word.len))
+  (0...(min (min s.runtime.bytes.size s.linked.bytes.size) (256^s.word.len))).iter.find?
+    (fun i => s.matchesWindows i w)
 
 @[csimp] theorem Site.choose_eq_chooseImpl : Site.choose = Site.chooseImpl := by
   funext s w
-  simp only [Site.choose, Site.chooseImpl, Site.codes, List.range_eq_range', firstWhere_eq, Site.matchesWindows_eq]
+  simp only [Site.choose, Site.chooseImpl, Site.codes, Site.matchesWindows_eq, List.range_eq_toList_rco,
+    ← Std.Rco.toList_iter, Std.Iter.find?_toList]
 
 theorem Site.choose_sound {s : Site} {wanted : Names} {i : Nat} (h : s.choose wanted = some i) :
     s.names i = some wanted := of_decide_eq_true (List.find?_some (p := fun n => decide (s.names n = some wanted)) h)
