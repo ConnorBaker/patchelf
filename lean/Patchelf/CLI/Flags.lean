@@ -11,6 +11,7 @@ public import Patchelf.Elf.ClassPathSlot
 public import Patchelf.Elf.NeededSpelling
 public import Patchelf.Elf.ClassSoname
 public import Patchelf.Elf.ClassNeeded
+public import Patchelf.Elf.StoredRunpathRemoval
 
 @[expose] public section
 
@@ -377,6 +378,15 @@ def debugShiftOverrun (a : FlagArgs) (input : ByteArray) : Bool := Id.run do
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
   let foreign := input[4]? == some 1 || input[5]? == some 2
+  -- Numeric AArch64 roots remain usable when the linked string table is
+  -- renamed. Keep normal parsing, final validation, cache and relocation gates.
+  if a.has "--remove-rpath" && a.replacements.isEmpty && a.renames.isEmpty &&
+      a.flags.all (fun k => ["--remove-rpath","--debug","--no-sort","--no-clobber-old-sections"].contains k) &&
+      a.values.all (fun (k,_) => k == "--output") then
+    if let .ok out := ClassView.StoredRunpath.remove input then
+      if (parse input).isOk && (validateBytes out).isOk &&
+          (out == input || (ClassView.view input >>= (·.runtimeCacheNotes input)).toOption.any List.isEmpty) then
+        return ← publishPathOrNeeded a opts path input out
   if foreign && (a.bytesValue "--set-soname").isSome && a.renames.isEmpty &&
       a.flags.all (fun key => ["--debug","--no-sort","--no-clobber-old-sections",
         "--force-rpath","--print-soname","--print-rpath","--print-needed","--remove-rpath"].contains key) &&
