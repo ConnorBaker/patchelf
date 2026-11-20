@@ -1,0 +1,7 @@
+# Ordinary fitting path replacement on d18
+
+`FittingCommand.directRun` qualifies an original ELF and a literal `--set-rpath TEXT --output DEST FILE` request. Successful qualification supplies the original parse, the source-selected assignment, successful interpretations of the emitted bytes and an equation for the actual ordinary `runFlags` call. The equation covers both debug settings. The source qualifier checks a single dynamic path row with the requested existing tag, its backed slot, and the source resources for the observations listed in `FittingContract.Public`. Its string-accounting conditions apply to the caller's ordered list of obsolete/live pairs.
+
+The selected writer uses the slot from the actual d18 path operation. The common path checker, the reparsed-image argument and the ordinary option handler all consume this same physical assignment. The parser proof uses the original header, physical cell ranges and source parse. A carried raw byte in a file hole can survive this route even when it differs from an ordinary re-encoding of the typed source. The cap proof licenses a path replacement ending before the original spelling ends by accounting for the unchanged suffix. The whole-file checks, version-role conditions and parser support delimit the current source family.
+
+[Public source qualifier](source/D18FittingPublic.lean) · [Literal command theorem](source/D18FittingRun.lean) · [Permitted observations](source/FittingContract.lean) · [Compiler verification and measured costs](verification/README.md)

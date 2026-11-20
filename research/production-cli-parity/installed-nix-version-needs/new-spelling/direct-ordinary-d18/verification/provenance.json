@@ -1,0 +1,391 @@
+{
+  "product": "d18b3f3f00c960ecee78f79ac7eb52c58e5f1681",
+  "productBindingsSha256": "38df3622c91ca955625262d50eee36bc60e422191b5e80419e3a0cc6d67764f5",
+  "previousComparison": "f2caa1866ea22bb2d5feda4547981af35408490e",
+  "sdk": "Lean 4.29.1",
+  "originalResearchBindings": {
+    "Assigned": {
+      "source": "e5d743db220abfe18f74a82db2ddf7a2c2a056d2732f3d18e2260c46b2f492bc",
+      "artifact": "e49bca7538f94ba38587d24de455e1488dfc7103c3be3dd281cd83eb45492b4e",
+      "resolved": {
+        "Patchelf.CLI": {
+          "origin": "production-d18",
+          "facets": {
+            ".ir": "306bbc3ebdb01b719c235d001cac8469319b369c765ff302b2124cc6a1b2c022",
+            ".olean": "afd435cb14b4590724b1fc0e112f27cc580cf052c1ccb12f6453fe9a879b92b5",
+            ".olean.private": "67258d1c625b59eab3c57524e3686fe854f5bd40e8ca6cd7505177c831efa865",
+            ".olean.server": "e025a55ee400962eb2ca90dac5caa8364b2e6919234a151015e2cd5222503189"
+          }
+        }
+      }
+    },
+    "FirstNul": {
+      "source": "8736c972e8e05f121b97f0f113f64d37354e316985382037ce00e5efbcc0d95f",
+      "artifact": "20e2cbfca11ae43c1e6c9fd34661da46f491058a8ad9c4fe6df8443ac55591e3",
+      "resolved": {
+        "RewriteRange": {
+          "origin": "direct-slot",
+          "facets": {
+            ".olean": "4ddb6e5657d7e02a74c9aebb9b61839c53bd47d5a56ed5fd5529b137a5f74030"
+          }
+        },
+        "StringReads": {
+          "origin": "direct-slot",
+          "facets": {
+            ".olean": "9474e714d9ec50f616acc84ecb5e426de68ebad9bf5e088b664e98b4a15c747f"
+          }
+        }
+      }
+    },
+    "LiveNameInfix": {
+      "source": "ba2cf8780158877a0f4120ca16f3eb712548f8f720c031817f1b570e7361cd47",
+      "artifact": "a6e4753eeea2aafaa60167cdbc9a712f4dcea827ab5eaff5ea9e6ffe4bf1b2bb",
+      "resolved": {
+        "Patchelf.Elf.Basic": {
+          "origin": "production-d18",
+          "facets": {
+            ".ir": "5cd009721ad296b91e37062fc3110a1632a361174cfd4a83fd2ec5af3faab373",
+            ".olean": "b206d03bceef311f2441b0b36643d4fc1ac4f6c81999bc5f7a5ff72cf12dc9a5",
+            ".olean.private": "ec2c9d570a869173493dce3c6af7ceafbb0469c3dcb42433ff523dff78a5597b",
+            ".olean.server": "c85846d59b7f1fcece3130b6df7dbbf54570fd79712609e341c432ca884d58a8"
+          }
+        },
+        "Patchelf.Elf.ClassView": {
+          "origin": "production-d18",
+          "facets": {
+            ".ir": "9553f8522bc221ced612d694e3d936c8de70d5a95f9111db5904d8724120ee6e",
+            ".olean": "6af010c7bd9dedc36fc8f28ae15414ba19fc81110c22eb71a54fab541b734a4e",
+            ".olean.private": "dadc487b4a4846e678f534dd9f6553d0443425c7008cf9a757e79fc21c5e52c2",
+            ".olean.server": "b909178c408424f7ab7fd438b6e73f7982369282b4d11dd2359438e00f73219f"
+          }
+        }
+      }
+    },
+    "NoteMemoryView": {
+      "source": "2f8bf4163b3a64d1f1c757e5386f54ca13926d7d48647e2a9aa67ab6548c6068",
+      "artifact": "11d42a17666861e1b533ca96bea96b8e79b1a00b1abf79dd50ac2a2d1cf74d63",
+      "resolved": {
+        "Patchelf.Elf.StoredNeeded": {
+          "origin": "production-d18",
+          "facets": {
+            ".ir": "04d3edd104b2b4fa0a2a6af831740fbd65b8a633473ce3ce83518fa4c64a3bd9",
+            ".olean": "baed1de471f8dee588d507444deb2dc89b1bef21a561bba989258bfe96e600fb",
+            ".olean.private": "936f67debb769f69a9dd866043c765dc548947dfeb119bbd5cc0710f1cd21497",
+            ".olean.server": "8a4e386ff20a0cd1d09e4c98f86144c105bcc9751919e41cab50a3c645862e2b"
+          }
+        }
+      }
+    },
+    "ProjectedSpellingPool": {
+      "source": "b80b2f10bfcc18bebab99323561e84e374a6ec8a762225c3c98ec2ae94f883b7",
+      "artifact": "b0146253861d0c3847ad78e408659c9e0720d2ef95a6b1e858042ad9265fcaef",
+      "resolved": {
+        "NoteMemoryView": {
+          "origin": "raw-reference",
+          "facets": {
+            ".olean": "11d42a17666861e1b533ca96bea96b8e79b1a00b1abf79dd50ac2a2d1cf74d63"
+          }
+        }
+      }
+    },
+    "ReferenceCover": {
+      "source": "ac21bde4b24b69e3b2c46d449e231f1991d8635c43977294f89e4958b640958a",
+      "artifact": "6bdd65a3e67a6acd74bd7185b94a390ad659d8d75fefabc8b5c9742c90466fc9",
+      "resolved": {
+        "LiveNameInfix": {
+          "origin": "raw-reference",
+          "facets": {
+            ".olean": "a6e4753eeea2aafaa60167cdbc9a712f4dcea827ab5eaff5ea9e6ffe4bf1b2bb"
+          }
+        },
+        "Patchelf.Elf.ClassDynamicRows": {
+          "origin": "production-d18",
+          "facets": {
+            ".ir": "5abead2a3269fc97041c4b1c7503c3ac32438a8f579ab516fc1b2c41e18aa16f",
+            ".olean": "7af95f9c2bb2cca5c68f1b06f4bb6a364630b02c724fdde7d64a9470d9d71834",
+            ".olean.private": "da6a04438d96cd8a006d76c7bb5eb20576fa12edb7d8361aa9d277a19d1b34fb",
+            ".olean.server": "3390f2a176ead52d22654e5cd14ff940f26c36fe76c602ec7cd0fece1a8deca6"
+          }
+        },
+        "ProjectedSpellingPool": {
+          "origin": "raw-reference",
+          "facets": {
+            ".olean": "b0146253861d0c3847ad78e408659c9e0720d2ef95a6b1e858042ad9265fcaef"
+          }
+        }
+      }
+    },
+    "RewriteRange": {
+      "source": "2060800f0627ab4bc3e00bef9088afa6d422a1be5b6180bd93f1cd9e93a89e32",
+      "artifact": "4ddb6e5657d7e02a74c9aebb9b61839c53bd47d5a56ed5fd5529b137a5f74030",
+      "resolved": {
+        "Patchelf.Elf.Ops.ReplacePath": {
+          "origin": "production-d18",
+          "facets": {
+            ".ir": "95428389a23823ea61be1e1cfa9c21b5deffa8192cb381d6b62a1bcd8e9e33ab",
+            ".olean": "9592f9c722d74c7b8d495d4bb4c6aae71433d4ec57f5d595bccc2cd10573fa51",
+            ".olean.private": "06174b4c6b72da7d872aeef5a9122fcc208b259d5575282e21b3f09fa84aca6f",
+            ".olean.server": "25db87b1826c30a8b9ee199a52eac33cf085287287dc0db99c224e653efda866"
+          }
+        }
+      }
+    },
+    "SlotPlan": {
+      "source": "dc4c9798f043c1b19bb82486d110085972745593e9c33675a806cbedbf934bf3",
+      "artifact": "2bbc25626e309e01b846e258329ff604d9f26e62dc558f82d49e8636308f35b0",
+      "resolved": {
+        "Assigned": {
+          "origin": "direct-slot",
+          "facets": {
+            ".olean": "e49bca7538f94ba38587d24de455e1488dfc7103c3be3dd281cd83eb45492b4e"
+          }
+        },
+        "FirstNul": {
+          "origin": "direct-slot",
+          "facets": {
+            ".olean": "20e2cbfca11ae43c1e6c9fd34661da46f491058a8ad9c4fe6df8443ac55591e3"
+          }
+        }
+      }
+    },
+    "SlotReference": {
+      "source": "b6f59d24260f1e23af2b969e23ae1febc047fe31f4ac64acfe8f3f3b9ff0cf0c",
+      "artifact": "529da6be5637a619e3f34c49ad25b710e56063fb849255390e09dab807a616cf",
+      "resolved": {
+        "Patchelf.Elf.MappedPathSet": {
+          "origin": "production-d18",
+          "facets": {
+            ".ir": "45bea71bc91751edd599574c60b922b13a992ffb9174d54e5d66b54105b72824",
+            ".olean": "00d848198ac32a94046f801a92f866c7f54452284bf90264ae79a58906e737c3",
+            ".olean.private": "1713bb4dc7c067824c7f040d95564b132705b8c01acdb152a448392bc1c65754",
+            ".olean.server": "833903434696d09687ca9283f47d698146b1942649a44556f7cf09fb8c7fb93f"
+          }
+        },
+        "ReferenceCover": {
+          "origin": "raw-reference",
+          "facets": {
+            ".olean": "6bdd65a3e67a6acd74bd7185b94a390ad659d8d75fefabc8b5c9742c90466fc9"
+          }
+        }
+      }
+    },
+    "StringReads": {
+      "source": "9bb1c2be33f8b4d34c28efdfeecd94522dcdf752ce8e240f7ea76739cd08ac73",
+      "artifact": "9474e714d9ec50f616acc84ecb5e426de68ebad9bf5e088b664e98b4a15c747f",
+      "resolved": {
+        "Patchelf.Elf.ClassPathSlot": {
+          "origin": "production-d18",
+          "facets": {
+            ".ir": "026a7d886ba44be3a0e2a3da84c2877fa9bf9a7a0fe45c56a2a4f86257ed45df",
+            ".olean": "9752ec4047a08bdc0a9c01ffa5f5d4659dd71ba1192675bfd307efdcec55e2f3",
+            ".olean.private": "ea91a72c5b2fab498dbcf61b8466546d64a090bedd62a7bb720e8841836b3e88",
+            ".olean.server": "c102f5e6d3015290376a20954359b2ada923a1e8aa7177dab111e8818b7754e8"
+          }
+        }
+      }
+    }
+  },
+  "previouslyRetained": {
+    "AllocationBacking": {
+      "source": "e3c0933d1b4ea424e0645a6463324cf1d1ffd36581d9378b982cfbfd8ec8d4b8",
+      "artifact": "481e90a9dc2f294dc076f13d9b401040e5fd3fde31f854e88b04ad16bcb56996",
+      "originalActual": {
+        "ProgramBacking": "85a304f572aa4150502a5d52692e0088b7fda2db436633b15a76d7940d2e3e90"
+      }
+    },
+    "Factor": {
+      "source": "93a6c420f3de15c235cb2165fa706301151b235a7d2d0e4c2f647fa952e658ce",
+      "artifact": "6e3d811e9280de16ea68c05e6768dceccf5933de71b7d7610aa93b3ee8a0c2ed",
+      "originalActual": {
+        "Patchelf.Elf.Encoder": "b25040b0fc446e84b598cdb0fe0efb5db41f60f794792e71669a92357cf3992b"
+      }
+    },
+    "Patchelf.Elf.ClassViewFrame": {
+      "source": "159bdd917e2b16f9ec0a9821cb5b81dd3a4f6b18f9a81ef4c695a483b5823be0",
+      "artifact": "ad657f2018d237775cd57d1b283e34227287008eba6dfeb333b5aa9c34df9f45",
+      "originalActual": {
+        "Patchelf.Elf.ClassView": "6af010c7bd9dedc36fc8f28ae15414ba19fc81110c22eb71a54fab541b734a4e"
+      }
+    },
+    "ProgramBacking": {
+      "source": "03382b60f3601fa8401b952d8ed63dcb35ae5d13a9e5472cac49e13941eda78d",
+      "artifact": "85a304f572aa4150502a5d52692e0088b7fda2db436633b15a76d7940d2e3e90",
+      "originalActual": {
+        "Patchelf.Elf.ClassPlacement": "fc4791d5cd3850ff9e3bf9f8defbb657ca21e03815e1279bf70ff257de2ebcf6"
+      }
+    }
+  },
+  "sourceDeltas": {
+    "Assigned": {
+      "status": "added",
+      "previous": null,
+      "selected": "e5d743db220abfe18f74a82db2ddf7a2c2a056d2732f3d18e2260c46b2f492bc"
+    },
+    "AuxiliaryFoldEq": {
+      "status": "changed",
+      "previous": "e3d8902df7f0a5271c7afdd7bcc56d2e32112a0de09e6a3d9f4931ff33c08b7f",
+      "selected": "01b616ad3249b6ba1ccdb442b0bdc4fc1a0f92c7fbeca231bbed01faba46357a"
+    },
+    "Certify": {
+      "status": "changed",
+      "previous": "f7fe0cd0430e00da119050183ae1aa03c6abde63b9efe8839b66be2011371d6b",
+      "selected": "dc16440c31f5f61d927efd3f421da1a32e1ed0aa5c3ccb1d534cec871a3820c1"
+    },
+    "CheckedFromPlan": {
+      "status": "added",
+      "previous": null,
+      "selected": "d342a5caa8b106ac693e2e9aad4ba5250ec6eebfe7c64a19b86fe0a71f5d8bba"
+    },
+    "D18FittingPublic": {
+      "status": "added",
+      "previous": null,
+      "selected": "d901d8c1ac6e040c20b0ce1b26b5771af24ad17cc7e911e86b2d8896c07dab86"
+    },
+    "D18FittingRun": {
+      "status": "added",
+      "previous": null,
+      "selected": "fc14f955787636391206dc4eb9bae90b950102be1db92572bfbef6107644a13f"
+    },
+    "D18PublicCases": {
+      "status": "added",
+      "previous": null,
+      "selected": "49c1ab54c1ba3e518af800276b2dbc0db720445bd8a59f1e06a1b4deb2c832d4"
+    },
+    "DecodedFrame": {
+      "status": "added",
+      "previous": null,
+      "selected": "8955a6653d255e8d0cf075ab5206d50264b0451abb24df7a513be56183f234a3"
+    },
+    "DirectPlanImage": {
+      "status": "added",
+      "previous": null,
+      "selected": "dad8a5973965833456f98523a9ba458644c611adacd32a776464b434bb59e867"
+    },
+    "DirectValidation": {
+      "status": "added",
+      "previous": null,
+      "selected": "98778f158b58d5240954c5ce546283aaa88407cee41fabe5411b85af02eb2256"
+    },
+    "FirstNul": {
+      "status": "added",
+      "previous": null,
+      "selected": "8736c972e8e05f121b97f0f113f64d37354e316985382037ce00e5efbcc0d95f"
+    },
+    "FittingContract": {
+      "status": "added",
+      "previous": null,
+      "selected": "9d03afe8fceb7e1cf71e06204cc74ca6664738f149569041da1f704edbbaa0b4"
+    },
+    "FittingDirectResume": {
+      "status": "added",
+      "previous": null,
+      "selected": "56bba2d86146984bae10db61e6627cd088508caa4d24d78790fc2a14741a231e"
+    },
+    "FittingLiteral": {
+      "status": "changed",
+      "previous": "e1c4bba506e5b621fdecf9fe37eccd4a2176ca12e3d3cb4cb95def877ba4eba3",
+      "selected": "68fe1447af993210821f2a2254b9f2ba5d1c1f12a3b87796090a6c07bd17c5f3"
+    },
+    "ImageFrame": {
+      "status": "added",
+      "previous": null,
+      "selected": "a3c3880ffacbb35bcdf2ee512921da8ea9ac7714f315ac1e6d32d258e08304e4"
+    },
+    "LinkedSlot": {
+      "status": "changed",
+      "previous": "f4a1b601990c3872459bdf261adc84e6833cd98765510d320b53185df122a672",
+      "selected": "465a9329790e53b3877c2b58d4baa5d9cfdc0906e265191ea4cb93e1ed771dc4"
+    },
+    "LiveNameInfix": {
+      "status": "added",
+      "previous": null,
+      "selected": "ba2cf8780158877a0f4120ca16f3eb712548f8f720c031817f1b570e7361cd47"
+    },
+    "NativeHeaderFrame": {
+      "status": "added",
+      "previous": null,
+      "selected": "24cc3b8e9f9971271d5a01f8edf81e42c6ea84c4fa8a806823166ef371d7d47b"
+    },
+    "PhysicalSlot": {
+      "status": "changed",
+      "previous": "8d9b25d2ea9ac223d77f607036cb8a481b190d0c54d11eddaadabfae49035040",
+      "selected": "66099152ccd9da6e8e9853c4e5e7142657521cc0593a2489284e557b45915857"
+    },
+    "PoolRecords": {
+      "status": "changed",
+      "previous": "c1c1597c3b4f455879f0920dc70482aa616957f1cb06da8a114f9fde14a04040",
+      "selected": "1d72ef6c34943df18eb7c0cfb9f2d0b00241dc2d1b6d40c4353bbe572f51b21f"
+    },
+    "ReferenceCover": {
+      "status": "added",
+      "previous": null,
+      "selected": "ac21bde4b24b69e3b2c46d449e231f1991d8635c43977294f89e4958b640958a"
+    },
+    "RuntimeSupport": {
+      "status": "changed",
+      "previous": "7579b41e7b5f74557aa6bfaef43525f6a4a1f355be2823a5cfe3723bb11b4ac5",
+      "selected": "ee50599cfeecf306ca920b92fca2c65cf5375ff24c77f485967571af407d437a"
+    },
+    "SectionSupport": {
+      "status": "changed",
+      "previous": "0d224fe31d6673a8e4776cbc65fb98a29afd0085cad47163cbdd398f7a843e2b",
+      "selected": "8259f7265ae6ce0b8d1a795941fd64a58a04c4aa2f9675685d2078d7a22bc4f9"
+    },
+    "SectionsChanged": {
+      "status": "changed",
+      "previous": "4e139c9a8ee381e6f2d18be1710931509f9e5c1df4fd71306a4965b971d64b07",
+      "selected": "e9a8c7515869c75874f357ccaddd7d566b4d5c758a8c52e9530a813847f4af73"
+    },
+    "SlotCap": {
+      "status": "added",
+      "previous": null,
+      "selected": "8c23defc7c8e2110e70c13c17a76bd836da447fe76ced060e1f81a42345dd656"
+    },
+    "SlotPlan": {
+      "status": "added",
+      "previous": null,
+      "selected": "dc4c9798f043c1b19bb82486d110085972745593e9c33675a806cbedbf934bf3"
+    },
+    "SlotReference": {
+      "status": "added",
+      "previous": null,
+      "selected": "b6f59d24260f1e23af2b969e23ae1febc047fe31f4ac64acfe8f3f3b9ff0cf0c"
+    },
+    "SourceQueries": {
+      "status": "added",
+      "previous": null,
+      "selected": "09a34b4ccff3ebc0464266461b0993cf868ecfebfba40a1e861933880788a32f"
+    },
+    "TypedCommand": {
+      "status": "changed",
+      "previous": "98829631fa5dc099043aab9d6abd9b135e4b648ce78f7f196e822ecfd8379122",
+      "selected": "ecf593590c33931531204acd0dc0432790e449b635b26d4e27cb5d29097df96f"
+    },
+    "TypedSlot": {
+      "status": "changed",
+      "previous": "9f5560d0918f2cd43d4cc3257323d2396935b6672b0b79efa8204d987dfe1b0f",
+      "selected": "dea8506aa01e99360bbbe8f40251ba0e7edc4e8fc9b4576759a5e7ef069dc87f"
+    },
+    "WordSuffix": {
+      "status": "added",
+      "previous": null,
+      "selected": "dc525152342758da443374205f2a8d7d861a72bd709b2b21fadf7ab770fc911b"
+    }
+  },
+  "kernel": {
+    "module": "D18FittingRun",
+    "exit": 0,
+    "ownedProofEndpoints": {
+      "Patchelf.Research.FittingCommand.direct": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Patchelf.Research.FittingCommand.directRun": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  }
+}
