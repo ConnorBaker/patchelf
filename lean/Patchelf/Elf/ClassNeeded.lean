@@ -91,7 +91,7 @@ theorem removePaths_absent (sourceRead : removalSource input = .ok source)
 
 /-- Stable source-row compaction. MIPS_RLD_MAP_REL denotes a displacement
     from its own runtime slot; moving that slot preserves its referent. -/
-def removeDynamicStrings (input : ByteArray) (libs : List String) (paths : Bool := false) :
+def removeDynamicStringsBytes (input : ByteArray) (libs : List ByteArray) (paths : Bool := false) :
     Except String ByteArray := do
   if paths && libs.isEmpty then return ← removePaths input
   let v ← view input
@@ -102,7 +102,7 @@ def removeDynamicStrings (input : ByteArray) (libs : List String) (paths : Bool 
   need ((← runtimeStrings v input) == refs) "source runtime string meanings differ"
   let rows ← f.rows input dyn.file
   let table : StringTable := ⟨pool.file.bytes input⟩
-  let names := libs.map String.toUTF8
+  let names := libs
   let mut out := input
   let mut keep := 0
   for i in [:rows.size] do
@@ -131,14 +131,32 @@ def removeDynamicStrings (input : ByteArray) (libs : List String) (paths : Bool 
     "NEEDED removal readback differs"
   return out
 
+def removeDynamicStrings (input : ByteArray) (libs : List String) (paths : Bool := false) : Except String ByteArray :=
+  removeDynamicStringsBytes input (libs.map String.toUTF8) paths
+
 /-- Match the existing command semantics: sorted distinct additions precede
     the retained dependency sequence, including its original duplicates. -/
-def addDynamicNeeded (input : ByteArray) (libs : List String) (page : Nat)
+def addDynamicNeededBytes (input : ByteArray) (libs : List ByteArray) (page : Nat)
     (keepOld : Bool) : Except String ByteArray := do
-  let mut out := input
-  for lib in libs.eraseDups.mergeSort.reverse do
-    out ← insertDynamicString out lib.toUTF8 1 true none page keepOld
+  let names := (nameSet libs).reverse
+  let first :: rest := names | return input
+  let payload := if rest.isEmpty then first else
+    rest.foldl (fun bytes name => bytes ++ name.push 0) (first.push 0)
+  let out ← insertDynamicString input payload 1 true none page keepOld
+  let mut out := out
+  for lib in rest do
+    let v ← view out
+    match storedStringRow v out ((StringTable.findNullFrom lib 0 0).getD lib) 1 true with
+    | .ok next => out := next
+    | .error _ => out ← insertDynamicString out lib 1 true none page keepOld
+  let target ← view out
+  let before ← (← view input).stringRoles input
+  let visible := (nameSet libs).toArray.map fun name =>
+    (1,(StringTable.findNullFrom name 0 0).getD name)
+  need ((← target.stringRoles out) == before.map (visible ++ ·)) "NEEDED additions readback differs"
   return out
+def addDynamicNeeded (input : ByteArray) (libs : List String) (page : Nat) (keepOld : Bool) : Except String ByteArray :=
+  addDynamicNeededBytes input (libs.map String.toUTF8) page keepOld
 end Patchelf.Elf.ClassView
 
 namespace Patchelf.Elf.ClassView
@@ -146,5 +164,5 @@ namespace Patchelf.Elf.ClassView
 theorem removeDynamicStrings_absent (sourceRead : removalSource input = .ok source)
     (absent : source.tables.all (fun t => t.rows.all DynamicRows.retained) = true) :
     removeDynamicStrings input [] true = .ok input := by
-  simp [removeDynamicStrings,removePaths_absent sourceRead absent,Bind.bind,Except.bind,pure,Except.pure]
+  simp [removeDynamicStrings,removeDynamicStringsBytes,removePaths_absent sourceRead absent,Bind.bind,Except.bind,pure,Except.pure]
 end Patchelf.Elf.ClassView

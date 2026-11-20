@@ -20,6 +20,24 @@ def dynamicValue (rows : Array (Nat × Nat)) (tag : Nat) (role missing : String)
 def need (ok : Bool) (why : String) : Except String Unit :=
   if ok then pure () else throw why
 
+/-- Upstream name sets use unsigned-byte lexicographic order, independently
+    of whether a spelling is valid UTF-8. -/
+def nameSet (names : List ByteArray) : List ByteArray :=
+  names.eraseDups.mergeSort (fun a b => (compare a.data b.data).isLE)
+
+section
+local instance : LawfulBEq ByteArray where
+  rfl := by intro a; change (a.data == a.data) = true; exact BEq.rfl
+  eq_of_beq := by
+    intro a b h
+    change (a.data == b.data) = true at h
+    cases a with | mk a => cases b with | mk b => exact congrArg ByteArray.mk (eq_of_beq h)
+
+/-- Normalization changes representation and order, not the requested names. -/
+@[simp] theorem mem_nameSet : name ∈ nameSet names ↔ name ∈ names := by
+  simp [nameSet]
+end
+
 def View.shBase (v : View) (i : Nat) := v.sht.pos + i*v.format.sectionTable.size
 def View.phBase (v : View) (i : Nat) := v.pht.pos + i*v.format.program.size
 

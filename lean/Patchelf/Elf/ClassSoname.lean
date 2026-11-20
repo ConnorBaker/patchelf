@@ -11,47 +11,6 @@ def sonameMeaning (rows : Array (Nat × ByteArray)) : Option ByteArray :=
 def sonameRequest (rows : Array (Nat × ByteArray)) (text : ByteArray) : Array (Nat × ByteArray) :=
   (setLastString? rows 14 text).getD (#[(14,text)] ++ rows)
 
-/-- Each source table keeps the pool selected by its own consumer. -/
-abbrev SonameRole := DynamicStringRole
-
-def sonameRoles (v : View) (input : ByteArray) : Except String (List SonameRole) := do
-  need ((v.i386Pages input).isNone) "SONAME storage reuse requires direct runtime mapping"
-  let dyn ← v.section input ".dynamic"
-  let pool ← v.section input ".dynstr"
-  need (v.sections[dyn.link]? == some pool) "linked SONAME pool differs"
-  let rows ← v.format.rows input dyn.file
-  let runtime ← v.directStringRole input "runtime DYNAMIC origin differs" "runtime string coordinate" "missing runtime coordinate"
-  return [⟨dyn.file,rows,pool.file⟩,runtime]
-
-/-- Source-only row assignments are licensed against all other owned readers.
-    Distinct consumers may select distinct stored occurrences of the same text. -/
-def storedStringRow (v : View) (input text : ByteArray) (tag : Nat) (prepend : Bool := false) : Except String ByteArray := do
-  need ([1,14,15,29].contains tag && (tag != 1 || prepend)) "unsupported stored string role"
-  let roles ← sonameRoles v input
-  let dyn ← v.section input ".dynamic"
-  let f := v.format
-  let mut words : StoredNeeded.Words := []
-  for role in roles do
-    let some dest := (StringTable.mk (role.pool.bytes input)).findOffsetOf text
-      | throw "SONAME spelling not stored"
-    let selected := if prepend then none else lastTag? (Array.range role.rows.size) (fun i => role.rows[i]!.1) tag
-    let slot ← if let some i := selected then pure i else do
-      f.checkSpare input role.table role.rows.size
-      for i in [:role.rows.size] do
-        let mut bytes := (Span.mk (role.table.pos+i*f.dynamic.size) f.dynamic.size).bytes input
-        if role.rows[i]!.1 == 0x70000035 then
-          bytes ← f.put bytes f.dynamic 0 .value ((role.rows[i]!.2+256^f.word-f.dynamic.size)%256^f.word)
-        words := (⟨role.table.pos+(i+1)*f.dynamic.size,f.dynamic.size⟩,bytes)::words
-      pure 0
-    let pos := role.table.pos+slot*f.dynamic.size
-    let bytes ← f.put ((Span.mk pos f.dynamic.size).bytes input) f.dynamic 0 .tag tag
-    let bytes ← f.put bytes f.dynamic 0 .value dest
-    words := (⟨pos,f.dynamic.size⟩,bytes)::words
-  let reads := [v.ehdr,v.pht,v.sht] ++ roles.map (·.pool) ++
-    (v.sections.toList.filter (fun s => s.kind != 8 && s != dyn)).map (·.file) ++
-    (v.segments.toList.filter (fun p => p.kind != 1 && p.kind != 2 && p.kind != 0x6474e552)).map (·.file)
-  DynamicRows.write input words reads
-
 /-- A split named table can elect the runtime bytes only when its complete
     non-SONAME rows and linked pool already have the same source interpretation.
     Rebinding is one licensed section-header field, not a new dynamic backend. -/
