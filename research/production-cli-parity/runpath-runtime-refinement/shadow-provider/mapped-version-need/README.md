@@ -68,3 +68,15 @@ The joint guest calls the selected provider, writes the four live object bytes t
 The c7 normal CLI imports 83 project modules and contains 24,784 physical source lines (22,197 nonblank). The occurrence-plan checkpoint contains 24,880 lines (22,286 nonblank), and the eed join contains 25,044 lines in 84 modules (22,433 nonblank). This is a net increase of 260 lines for the measured join. The total includes the executable readers and their kernel-checked proof declarations. [Tracked-blob counts](eed-source-costs.json)
 
 In a second native comparison, the two dependency filenames contain distinct bytes FF and FE at the same character position. Both names display the same replacement character through a lossy UTF-8 conversion. The two original pools select the names at different numeric offsets. On each versioned and unversioned object the joined program accepts the swap, reversed flag order, a repeated physical key and a genuinely encoded U+FFFD distractor, creating the exact expected file and loading the provider that returns 88. Requesting only the genuine U+FFFD key leaves the entire file identical and the guest returns 35. The previous c7 preserves the two identities and refuses each of the eight active substitutions before overwriting the pre-existing output. [Raw POSIX-argv generator](raw-cycles.py) · [Joined outcomes](raw-eed.json) · [Earlier outcomes](raw-c7.json)
+
+### Which additional reads distinguish otherwise adequate outputs?
+
+The joint guest optionally writes four more bytes from a literal address using the same object, provider and request. Each source and output was run with both lazy and eager binding. In the shadow layout all three alternatives below retain the named object at 8 and select the new provider (88). Each alternative has a different footprint. The table shows the second read's four bytes in file byte order.
+
+| Address read | Source | Trial rehome to 0x85c0 | Constructed rehome to 0x8600 | Rewrite old spelling in its pools |
+| --- | --- | --- | --- | --- |
+| 0x8008 | 6c696263 | 6c696263 | 6c696263 | 6f746865 |
+| 0x85c0 | 00000000 | 01000100 | 00000000 | 00000000 |
+| 0x8600 | 00000000 | 00000000 | 01000100 | 00000000 |
+
+The ordinary selected eed command changes the named object to 42 in the shadow layout and retains all three extra reads. The trial editor is 72d90a4b. The other two outputs are independently constructed witnesses. The spelling witness changes only the two existing name spellings. Setting `--extra-address` to each table address reproduces the observations with the same runner. [Both layouts, both editors, source, witnesses and emitted-file hashes](object-provider-addresses.json)

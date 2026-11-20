@@ -9,6 +9,8 @@ import subprocess
 parser = argparse.ArgumentParser()
 for arg in ("occurrences", "editor", "qemu", "sysroot", "work"):
     parser.add_argument("--" + arg, type=Path, required=True)
+parser.add_argument("--extra-address", type=lambda val: int(val, 0),
+                    help="also write four bytes from this source virtual address")
 a = parser.parse_args()
 a.work.mkdir()
 (a.work / "a").symlink_to((a.occurrences / "a").resolve())
@@ -30,8 +32,16 @@ for origin in ("same", "shadow"):
     # The existing PLT call returns the provider's value in EAX and preserves EBX (GOT).
     assert data[0x202c:0x2031] == bytes.fromhex("e8dfffffff")
     # Save provider result; write four bytes from the object to stdout; exit with saved result.
-    body = bytes.fromhex("50 8d 8b") + struct.pack("<i", 0x85a4 - 0xaff4)
-    body += bytes.fromhex("b8 04000000 bb 01000000 ba 04000000 cd80 5b b8 01000000 cd80")
+    body = bytearray.fromhex("50")
+    addresses = [0x85a4] if a.extra_address is None else [0x85a4, a.extra_address]
+    for i, address in enumerate(addresses):
+        if i == 0 and len(addresses) == 2:
+            body.extend(bytes.fromhex("53"))  # Save the GOT base for the second write.
+        body.extend(bytes.fromhex("8d 8b") + struct.pack("<i", address - 0xaff4))
+        body.extend(bytes.fromhex("b8 04000000 bb 01000000 ba 04000000 cd80"))
+        if i == 0 and len(addresses) == 2:
+            body.extend(bytes.fromhex("5b"))
+    body.extend(bytes.fromhex("5b b8 01000000 cd80"))
     end = 0x2031 + len(body)
     data[0x2031:end] = body
     struct.pack_into("<II", data, 52 + 5 * 32 + 16, end - 0x2000, end - 0x2000)
@@ -52,6 +62,15 @@ for origin in ("same", "shadow"):
     assert src.read_bytes() == data
     rows[origin] = dict(source=file_result(src), witness=file_result(witness),
                         status=edit.returncode, stderr=edit.stderr.decode())
+    if a.extra_address is not None:
+        spelling = data.copy()
+        for off in (0x1008, 0x5008):
+            assert spelling[off:off + 13] == b"libchoice.so\0"
+            spelling[off:off + 9] = b"other.so\0"
+        other = a.work / (origin + ".spelling")
+        other.write_bytes(spelling)
+        other.chmod(0o755)
+        rows[origin]["spelling"] = file_result(other)
     if edit.returncode == 0:
         rows[origin]["emitted"] = file_result(out)
 print(json.dumps(dict(editor=hashlib.sha256(a.editor.read_bytes()).hexdigest(), cases=rows), indent=2))
