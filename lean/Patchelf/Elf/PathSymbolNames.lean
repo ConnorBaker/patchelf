@@ -8,12 +8,17 @@ abbrev DeclaredSymbolNames := Array (Array (Option ByteArray))
 abbrev PathSymbolNames := DeclaredSymbolNames × List (Nat × List DeclaredSymbolNames)
 abbrev PathStrings := Array (Nat × Option ByteArray)
 
+/-- Registered ABI string-valued DYNAMIC tags, independent of numeric addresses,
+sizes, flags and counts. This includes GNU/Solaris configuration and audit names. -/
+def pathStringTag (tag : Nat) : Bool :=
+  [1,14,15,29,0x6ffffefa,0x6ffffefb,0x6ffffefc,0x7ffffffd,0x7fffffff].contains tag
+
 /-- Path errors remain explicit optional texts: removal need not read the old
 path. Retained NEEDED/SONAME texts must already be readable. -/
 def pathRoleStrings (pool : ByteArray) (rows : Array (Nat × Nat)) : Except String PathStrings := do
   let mut refs := #[]
   for (tag,index) in rows do
-    if tag == 1 || tag == 14 || tag == 15 || tag == 29 then
+    if pathStringTag tag then
       let text := (StringTable.mk pool).lookup index
       need (text.isSome || tag == 15 || tag == 29) "invalid retained dynamic string"
       refs := refs.push (tag,text)
