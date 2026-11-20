@@ -1,0 +1,48 @@
+[
+  {
+    "case": "cli",
+    "argv": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+      "-j1",
+      "-DwarningAsError=true",
+      "--run",
+      "RunTyped.lean",
+      "/tmp/patchelf-nix-inplace-qkRAWaZN/cli/source",
+      "/tmp/patchelf-nix-inplace-qkRAWaZN/cli/request",
+      "llaxmad0fxwg9a2izaw7bid76lnrnqcl",
+      "/tmp/patchelf-nix-inplace-qkRAWaZN/cli/local"
+    ],
+    "exit": 0,
+    "stdout": "actual original typed cleanup certified; obsolete=false; live=true; exact-fitting-output=true\n",
+    "stderr": "",
+    "elapsed": 85.42439382395241,
+    "inputs": {
+      "source": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+      "request": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32",
+      "local": "095569833aedc36ec7618f3d009738fecb8468355f41574f65086b219ab730a4"
+    }
+  },
+  {
+    "case": "lib",
+    "argv": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+      "-j1",
+      "-DwarningAsError=true",
+      "--run",
+      "RunTyped.lean",
+      "/tmp/patchelf-nix-inplace-qkRAWaZN/lib/source",
+      "/tmp/patchelf-nix-inplace-qkRAWaZN/lib/request",
+      "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3",
+      "/tmp/patchelf-nix-inplace-qkRAWaZN/lib/local"
+    ],
+    "exit": 0,
+    "stdout": "actual original typed cleanup certified; obsolete=false; live=true; exact-fitting-output=true\n",
+    "stderr": "",
+    "elapsed": 99.56601446098648,
+    "inputs": {
+      "source": "e27c051675a415c142ea2fe83153350691d41c45a8dd17a8663da5b44341e690",
+      "request": "80a2e3a0e3685f3c699302260f7baf87d91af574e8dbb4cea106c4b699dd7374",
+      "local": "65c1a17cbd2b32b83dfa6e5f80db8714164cdad1f3020aec2930dae48835dbe0"
+    }
+  }
+]
