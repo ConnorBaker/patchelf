@@ -4,9 +4,11 @@ The planned research recommendation is complete. The whole executable ELF port, 
 
 ## Current state
 
-Reconciled 2026-11-20 03:45 UTC. Production `c4641b02` selects the exact `dab383e` Lean tree. [Selected suites](production-cli-parity/needed-owner-integration/README.md) report 78 passes and one skip locally, and 64 passes, one failure and nine skips across all 74 upstream host scripts.
+Reconciled 2026-11-20 03:51 UTC. Production `c4641b02` selects the exact `dab383e` Lean tree. [Selected suites](production-cli-parity/needed-owner-integration/README.md) report 78 passes and one skip locally, and 64 passes, one failure and nine skips across all 74 upstream host scripts.
 
 The current RUNPATH discriminator is a sorted i386 executable where all four tested editors return success and print the requested path, yet glibc still loads the old provider. The production comparison d748 has completed its suites with 78/0/1 locally and 64/1/9 upstream. [Provider evidence](production-cli-parity/runpath-runtime-refinement/shadow-provider/README.md).
+
+A second sorted fixture independently varies both DYNAMIC index words. In all eight set requests the two requested readings and the old static symbol name can coexist. The current candidate misses six of those effects. An exact replay of the combined optional-relocation research caller also reproduces the earlier twelve-case domain; its CLI currently costs 355 additional physical lines. [Four-source matrix](production-cli-parity/runpath-runtime-refinement/shadow-provider/README.md#the-dynamic-row-can-also-have-two-origins).
 
 | Track | Verified result and boundary |
 | --- | --- |
