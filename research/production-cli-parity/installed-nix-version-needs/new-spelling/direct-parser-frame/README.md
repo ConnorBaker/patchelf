@@ -1,0 +1,9 @@
+# Parsing the fitting direct edit
+
+On the AArch64 fitting family, the ELF parser reads the file length, ELF header, program and section header tables, and the contents of its file-backed sections. `ImageFrame.Frames.image` in namespace `DirectParser` protects those original byte ranges and recomputes the elected pool. The proof uses the existing section-content decoder frame for DYNAMIC, DYNSYM, VERSYM and raw sections. NOBITS sections contribute metadata.
+
+`Coordinates.validated` proves the actual emitted byte array parses to the original model with its elected string-table contents updated, then passes the ordinary ELF validator. The source qualifier checks the original ELF validity, agreement/coverage, pool boundaries and original write license. The cap lemma preserves the unmodified suffix when an independent observer shortens the writable range. The proof accepts an original whose R-only LOAD contains a marker at byte 852 outside any section. The readback of that marker comes from the direct write footprint. The parser observes other bytes.
+
+The four proof-generating evaluations selected the installed Nix CLI and library, the CLI with that marker, and the library with a declared object reading the former RUNPATH tail. Each qualification evaluated only the original executable and requested text. The receipt lists the source, artifact and dependencies for each imported module outside the Lean SDK as well as the four complete input and request digests. It counts the test driver and all imported research dependencies. The public IO and loader observations belong to the enclosing joined proof and actual native experiments.
+
+The adjacent typed-fitting comparison instead uses an original encoder normalization condition. Its parser proof remains applicable to both installed unmodified sources.
