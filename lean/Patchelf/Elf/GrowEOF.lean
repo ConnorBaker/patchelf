@@ -1254,34 +1254,19 @@ theorem syncDtAddr_content_wf (e : ElfFile) (dyn : Array DynEntry)
   rw [syncDtAddr_back_null]
   exact h
 
-/-! ## `syncDtAddrTagsInFile` preserves byte-layer `IsValid`
-
-    Mirrors `syncDtStrszInFile_aux_preserves_valid` in
-    `Encoder.lean`.  The key facts:
-      * `syncDtAddrEntry` preserves `.tag` (always).
-      * Hence the `.dynamic` array's `back?` and DT_NULL position are
-        preserved.
-      * `.value` is unchanged on string-ref entries, so
-        `dynamicStringRefsValid` survives.
-      * Every other section's `Section` value is unchanged.
-
-    Like `syncDtStrszInFile_aux_preserves_valid`, requires
-    `e.dynstr = some ds`.  Concretely: we need to know
-    `iDyn ≠ shstrndx` so `updateSectionContent_dynstr_eq` /
-    `updateSectionContent_shstrtab` apply.  The dynstr witness gives
-    that via `shstrndx_ne_of_content_dynamic_of_dynstr`.  Real
-    callers (encoder pipeline post-`growEOFWith`) always supply
-    dynstr; the outer wrapper handles the `dynstr = none`
-    degenerate case via `syncDtAddrTagsInFile_cases`. -/
-
-private theorem syncDtAddrTagsInFile_aux_preserves_valid (e : ElfFile)
+/-- Mapping the selected DYNAMIC section preserves validity when each entry keeps
+    its tag and each string reference keeps its index into the selected pool.
+    The source pool witness also separates the DYNAMIC section from the section-name
+    string table. Address relocation and STRSZ synchronization both supply it. -/
+theorem ElfFile.valid_mapDynamic (e : ElfFile)
     (hVal : e.IsValid) (ds : StringTable) (dyn : Array DynEntry) (iDyn : Nat)
-    (hDs : e.dynstr = some ds)
-    (hDyn : e.dynamic = some dyn) (hIdx : e.dynamicIdx = some iDyn)
-    (hBound : iDyn < e.sections.size) :
-    (e.updateSectionContent iDyn
-      (SectionContent.dynamic (dyn.map (syncDtAddrEntry e)))).IsValid := by
-  -- Recover the section's content from `e.dynamic = some dyn`.
+    (hDs : e.dynstr = some ds) (hDyn : e.dynamic = some dyn)
+    (hIdx : e.dynamicIdx = some iDyn) (hBound : iDyn < e.sections.size)
+    (f : DynEntry → DynEntry) (htag : ∀ d, (f d).tag = d.tag)
+    (hvalue : ∀ d, d.isStringRef = true → (f d).value = d.value) :
+    (e.updateSectionContent iDyn (.dynamic (dyn.map f))).IsValid := by
+  have href (d : DynEntry) : (f d).isStringRef = d.isStringRef := by
+    simp only [DynEntry.isStringRef, htag]
   have hContent : (e.sections[iDyn]'hBound).content = .dynamic dyn := by
     have hCa : e.contentAt e.dynamicIdx = some (.dynamic dyn) := by
       unfold ElfFile.dynamic at hDyn
@@ -1291,7 +1276,7 @@ private theorem syncDtAddrTagsInFile_aux_preserves_valid (e : ElfFile)
     simp only [Option.bind_some, dif_pos hBound] at hCa
     exact Option.some.inj hCa
   let e' := e.updateSectionContent iDyn
-    (SectionContent.dynamic (dyn.map (syncDtAddrEntry e)))
+    (SectionContent.dynamic (dyn.map f))
   show e'.IsValid
   have hHeader : e'.header = e.header := by simp [e']
   have hPhdrs : e'.phdrs = e.phdrs := by simp [e']
@@ -1304,7 +1289,7 @@ private theorem syncDtAddrTagsInFile_aux_preserves_valid (e : ElfFile)
       ElfFile.updateSectionContent_getElem_ne e _ _ _ hj hne hj'
   have hSelf : ∀ (h' : iDyn < e'.sections.size),
       e'.sections[iDyn]'h' = { e.sections[iDyn]'hBound with
-        content := .dynamic (dyn.map (syncDtAddrEntry e)) } :=
+        content := .dynamic (dyn.map f) } :=
     fun h' => ElfFile.updateSectionContent_getElem_self e _ _ hBound h'
   have hType_iDyn : (e.sections[iDyn]'hBound).type = ShType.SHT_DYNAMIC := by
     obtain ⟨_, hT⟩ := ElfFile.findUniqueTypeIdx_section_type e _ _ hIdx
@@ -1322,10 +1307,8 @@ private theorem syncDtAddrTagsInFile_aux_preserves_valid (e : ElfFile)
       (hj' : j < e'.sections.size),
       (e'.sections[j]'hj').name = (e.sections[j]'hj).name :=
     fun j hj hj' => ElfFile.updateSectionContent_name _ _ _ _ hj hj'
-  -- shstrndx-disjointness from `e.dynstr = some ds` + iDyn's content.
   have hShstrNe : iDyn ≠ e.header.shstrndx.toNat :=
     ElfFile.shstrndx_ne_of_content_dynamic_of_dynstr e hBound hContent hDs
-  -- Typed accessors at non-iDyn indices are preserved.
   have hDsEq' : e'.dynstr = e.dynstr := by
     apply ElfFile.updateSectionContent_dynstr_eq _ _ _ hShstrNe
     intro iStr hStr
@@ -1341,7 +1324,6 @@ private theorem syncDtAddrTagsInFile_aux_preserves_valid (e : ElfFile)
       obtain ⟨_, hT⟩ := ElfFile.findUniqueTypeIdx_section_type e _ _ hSym
       rw [hType_iDyn] at hT
       cases hT
-  -- Pointwise equality of `Section.contentWellFormedB`.
   have hContentWFB : ∀ (j : Nat) (hj : j < e.sections.size)
       (hj' : j < e'.sections.size),
       ElfFile.Section.contentWellFormedB (e'.sections[j]'hj') =
@@ -1351,14 +1333,12 @@ private theorem syncDtAddrTagsInFile_aux_preserves_valid (e : ElfFile)
     · subst hjEq; rw [hSelf hj']
       unfold ElfFile.Section.contentWellFormedB
       simp only [hContent]
-      have hWF : (SectionContent.dynamic dyn).WellFormed ↔
-          (SectionContent.dynamic (dyn.map (syncDtAddrEntry e))).WellFormed := by
-        constructor
-        · exact syncDtAddr_content_wf _ _
-        · intro h
-          show Option.any _ dyn.back? = true
-          rw [← syncDtAddr_back_null e]; exact h
-      simp [hWF]
+      have back : (dyn.map f).back?.any (fun d => decide (d.tag = DynTag.null)) =
+          dyn.back?.any (fun d => decide (d.tag = DynTag.null)) := by
+        rw [Array.back?_map]
+        cases dyn.back? <;> simp [htag]
+      simp only [SectionContent.WellFormed, back]
+      rfl
     · rw [hOther j hj hjEq hj']
   have hStrtabWFB : ∀ (j : Nat) (hj : j < e.sections.size)
       (hj' : j < e'.sections.size),
@@ -1370,26 +1350,16 @@ private theorem syncDtAddrTagsInFile_aux_preserves_valid (e : ElfFile)
       unfold ElfFile.Section.strtabWellFormedB
       simp only [hContent]
     · rw [hOther j hj hjEq hj']
-  -- The 8 IsValid clauses.
   refine
     { header_counts := ?_, sections_wf := ?_, strtabs_wf := ?_,
       dynamic_wf := ?_, dynsym_wf := ?_, content_wf := ?_,
       types_distinct := ?_, names_unique := ?_ }
-  ----------------------------------------
-  -- header_counts
-  ----------------------------------------
   · obtain ⟨h1, h2, h3, h4, h5⟩ := hVal.header_counts
     refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [hHeader, hPhdrs, hSecSize, h1, h2, h3, h4, h5]
-  ----------------------------------------
-  -- sections_wf
-  ----------------------------------------
   · intro h0
     have h0' : 0 < e.sections.size := by simpa [hSecSize] using h0
     rw [hType 0 h0' h0]
     exact hVal.sections_wf h0'
-  ----------------------------------------
-  -- strtabs_wf
-  ----------------------------------------
   · have hAll := hVal.strtabs_wf
     show e'.sections.all _ = true
     unfold ElfFile.strtabsWellFormed at hAll
@@ -1398,13 +1368,10 @@ private theorem syncDtAddrTagsInFile_aux_preserves_valid (e : ElfFile)
     have hjE : j < e.sections.size := by simpa [hSecSize] using hj
     rw [hStrtabWFB j hjE hj]
     exact hAll j hjE
-  ----------------------------------------
-  -- dynamic_wf
-  ----------------------------------------
   · have hIdx' : e'.dynamicIdx = some iDyn := by
       rw [ElfFile.updateSectionContent_dynamicIdx e iDyn _
         (fun _ => by simp [Section.type, hContent, SectionContent.type])]; exact hIdx
-    have hDyn' : e'.dynamic = some (dyn.map (syncDtAddrEntry e)) := by
+    have hDyn' : e'.dynamic = some (dyn.map f) := by
       unfold ElfFile.dynamic
       rw [hIdx']
       simp only [ElfFile.contentAt, Option.bind_some, dif_pos hBound']
@@ -1415,16 +1382,16 @@ private theorem syncDtAddrTagsInFile_aux_preserves_valid (e : ElfFile)
       rw [hDyn'] at hd
       cases hd
       have ⟨hSize, hBack, hUnique⟩ := hVal.dynamic_wf.1 dyn hDyn
-      have hSizeEq : (dyn.map (syncDtAddrEntry e)).size = dyn.size := Array.size_map ..
+      have hSizeEq : (dyn.map f).size = dyn.size := Array.size_map ..
       refine ⟨hSizeEq ▸ hSize, ?_, ?_⟩
       · -- (dyn.map _)[size - 1].tag = .null
         simp only [Array.size_map]
-        rw [Array.getElem_map, syncDtAddrEntry_tag]
+        rw [Array.getElem_map, htag]
         exact hBack
       · -- uniqueness of DT_NULL position
         intros i hi hT
         rw [hSizeEq] at hi
-        rw [Array.getElem_map, syncDtAddrEntry_tag] at hT
+        rw [Array.getElem_map, htag] at hT
         rw [hSizeEq]
         exact hUnique i hi hT
     · -- dynamicStringRefsValid.
@@ -1436,23 +1403,17 @@ private theorem syncDtAddrTagsInFile_aux_preserves_valid (e : ElfFile)
       cases hds'
       have hOrig := hVal.dynamic_wf.2 dyn ds hDyn hDs
       intros i hi hSR
-      rw [show (dyn.map (syncDtAddrEntry e)).size = dyn.size from
+      rw [show (dyn.map f).size = dyn.size from
             Array.size_map ..] at hi
       rw [Array.getElem_map]
       rw [Array.getElem_map] at hSR
-      rw [syncDtAddrEntry_isStringRef] at hSR
-      rw [syncDtAddrEntry_value_of_stringRef _ _ hSR]
+      rw [href] at hSR
+      rw [hvalue _ hSR]
       exact hOrig i hi hSR
-  ----------------------------------------
-  -- dynsym_wf
-  ----------------------------------------
   · intros syms ds' hSyms hDs'
     have hOrigSyms : e.dynsym = some syms := hDsymEq' ▸ hSyms
     have hOrigDs   : e.dynstr = some ds'  := hDsEq'   ▸ hDs'
     exact hVal.dynsym_wf syms ds' hOrigSyms hOrigDs
-  ----------------------------------------
-  -- content_wf
-  ----------------------------------------
   · have hAll := hVal.content_wf
     show e'.sections.all _ = true
     unfold ElfFile.sectionsContentWellFormed at hAll
@@ -1461,9 +1422,6 @@ private theorem syncDtAddrTagsInFile_aux_preserves_valid (e : ElfFile)
     have hjE : j < e.sections.size := by simpa [hSecSize] using hj
     rw [hContentWFB j hjE hj]
     exact hAll j hjE
-  ----------------------------------------
-  -- types_distinct
-  ----------------------------------------
   · obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hVal.types_distinct
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> {
       intros i hi j hj hi_t hj_t
@@ -1479,9 +1437,6 @@ private theorem syncDtAddrTagsInFile_aux_preserves_valid (e : ElfFile)
       | exact h5 i hiE j hjE hi_t hj_t
       | exact h6 i hiE j hjE hi_t hj_t
     }
-  ----------------------------------------
-  -- names_unique
-  ----------------------------------------
   · unfold ElfFile.namedSectionsUnique
     rw [ElfFile.updateSectionContent_shstrtab _ _ _ hShstrNe]
     cases hSt : e.shstrtab with
@@ -1501,6 +1456,16 @@ private theorem syncDtAddrTagsInFile_aux_preserves_valid (e : ElfFile)
           | exact h1 i hiE j hjE hi_n hj_n
           | exact h2 i hiE j hjE hi_n hj_n
         }
+
+private theorem syncDtAddrTagsInFile_aux_preserves_valid (e : ElfFile)
+    (hVal : e.IsValid) (ds : StringTable) (dyn : Array DynEntry) (iDyn : Nat)
+    (hDs : e.dynstr = some ds)
+    (hDyn : e.dynamic = some dyn) (hIdx : e.dynamicIdx = some iDyn)
+    (hBound : iDyn < e.sections.size) :
+    (e.updateSectionContent iDyn
+      (SectionContent.dynamic (dyn.map (syncDtAddrEntry e)))).IsValid :=
+  e.valid_mapDynamic hVal ds dyn iDyn hDs hDyn hIdx hBound _
+    (syncDtAddrEntry_tag e) (syncDtAddrEntry_value_of_stringRef e)
 
 /-! ## `syncDtAddrTagsInFile` field preservation
 
