@@ -1,0 +1,156 @@
+{
+  "binaries": [
+    "4fcf55b120ea8db783026feab63938d893f56fb109354a35a2e2c41a84dfd431",
+    "9818bc61734123938ed3fdde397a7ee0cb2d453c8037a241717e67a88e02d4cd"
+  ],
+  "inputs": [
+    "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+    "b208fee15c37043bf8bdc19ffcb4fd09caca1277d3858d612369ad9807be8636",
+    "cb65b898736cd8546f23ba5a582562168cf2df03b2c5a01453e7fdb1dfac9e22",
+    "0dcf739623f8ee58d2535b778e3351bef9c744e57d4528317be0cd1b598814e1"
+  ],
+  "cases": {
+    "lean/ordinary": {
+      "status": 0,
+      "stdout_hex": "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+      "stderr": "",
+      "destination_sha": "284a9884f9f33011f699b0b612476319e5248bdb8227b42c8d87f6c16687a418",
+      "sentinel_preserved": true
+    },
+    "lean/long-stdout-full": {
+      "status": 1,
+      "stdout_hex": null,
+      "stderr": "patchelf: resource exhausted (error code: 28, no space left on device)\n",
+      "destination_sha": "284a9884f9f33011f699b0b612476319e5248bdb8227b42c8d87f6c16687a418",
+      "sentinel_preserved": true
+    },
+    "lean/valid-stdout-full": {
+      "status": 0,
+      "stdout_hex": null,
+      "stderr": "",
+      "destination_sha": "284a9884f9f33011f699b0b612476319e5248bdb8227b42c8d87f6c16687a418",
+      "sentinel_preserved": true
+    },
+    "lean/late": {
+      "status": 1,
+      "stdout_hex": "6c6962632e736f2e360a",
+      "stderr": "patchelf: string table index out of bounds\n",
+      "destination_sha": "284a9884f9f33011f699b0b612476319e5248bdb8227b42c8d87f6c16687a418",
+      "sentinel_preserved": true
+    },
+    "lean/late-mixed": {
+      "status": 1,
+      "stdout_hex": "",
+      "stderr": "patchelf: dynamic string table index out of bounds\n",
+      "destination_sha": "284a9884f9f33011f699b0b612476319e5248bdb8227b42c8d87f6c16687a418",
+      "sentinel_preserved": true
+    },
+    "lean/warning": {
+      "status": 0,
+      "stdout_hex": "",
+      "stderr": "warning: symbol table entry refers to an unnamed section (index 1); section reference preserved\n",
+      "destination_sha": "e2fcba6dcdf1a610332678b9e56552cd48bc61e6b8978e39f8956c32e00c6f26",
+      "sentinel_preserved": false,
+      "reopened_path": [
+        0,
+        "2f780a"
+      ]
+    },
+    "lean/write-failure": {
+      "status": 1,
+      "stdout_hex": "",
+      "stderr": "patchelf: inappropriate type (error code: 21, is a directory)\n  file: /tmp/patchelf-needed-effects-ARWgJKis/controls4/lean-write-failure\n",
+      "destination_sha": null,
+      "sentinel_preserved": false
+    },
+    "lean/stderr-full": {
+      "status": 1,
+      "stdout_hex": "",
+      "stderr": null,
+      "destination_sha": "e2fcba6dcdf1a610332678b9e56552cd48bc61e6b8978e39f8956c32e00c6f26",
+      "sentinel_preserved": false,
+      "reopened_path": [
+        0,
+        "2f780a"
+      ]
+    },
+    "lean/stdout-full": {
+      "status": 1,
+      "stdout_hex": null,
+      "stderr": "patchelf: string table index out of bounds\n",
+      "destination_sha": "284a9884f9f33011f699b0b612476319e5248bdb8227b42c8d87f6c16687a418",
+      "sentinel_preserved": true
+    },
+    "upstream/ordinary": {
+      "status": 0,
+      "stdout_hex": "6c6962632e736f2e360a6c642d6c696e75782d616172636836342e736f2e310a",
+      "stderr": "",
+      "destination_sha": "284a9884f9f33011f699b0b612476319e5248bdb8227b42c8d87f6c16687a418",
+      "sentinel_preserved": true
+    },
+    "upstream/long-stdout-full": {
+      "status": 0,
+      "stdout_hex": null,
+      "stderr": "",
+      "destination_sha": "284a9884f9f33011f699b0b612476319e5248bdb8227b42c8d87f6c16687a418",
+      "sentinel_preserved": true
+    },
+    "upstream/valid-stdout-full": {
+      "status": 0,
+      "stdout_hex": null,
+      "stderr": "",
+      "destination_sha": "284a9884f9f33011f699b0b612476319e5248bdb8227b42c8d87f6c16687a418",
+      "sentinel_preserved": true
+    },
+    "upstream/late": {
+      "status": 1,
+      "stdout_hex": "6c6962632e736f2e360a",
+      "stderr": "patchelf: string table index out of bounds\n",
+      "destination_sha": "284a9884f9f33011f699b0b612476319e5248bdb8227b42c8d87f6c16687a418",
+      "sentinel_preserved": true
+    },
+    "upstream/late-mixed": {
+      "status": 1,
+      "stdout_hex": "6c6962632e736f2e360a",
+      "stderr": "patchelf: string table index out of bounds\n",
+      "destination_sha": "284a9884f9f33011f699b0b612476319e5248bdb8227b42c8d87f6c16687a418",
+      "sentinel_preserved": true
+    },
+    "upstream/warning": {
+      "status": 0,
+      "stdout_hex": "",
+      "stderr": "warning: symbol table entry refers to an unnamed section (index 1), skipping\n",
+      "destination_sha": "2668fc822445421c19e8e191253a83fff7414ca8f3caae518a43cb5075f58086",
+      "sentinel_preserved": false,
+      "reopened_path": [
+        0,
+        "2f780a"
+      ]
+    },
+    "upstream/write-failure": {
+      "status": 1,
+      "stdout_hex": "",
+      "stderr": "warning: symbol table entry refers to an unnamed section (index 1), skipping\npatchelf: open: Is a directory\n",
+      "destination_sha": null,
+      "sentinel_preserved": false
+    },
+    "upstream/stderr-full": {
+      "status": 0,
+      "stdout_hex": "",
+      "stderr": null,
+      "destination_sha": "2668fc822445421c19e8e191253a83fff7414ca8f3caae518a43cb5075f58086",
+      "sentinel_preserved": false,
+      "reopened_path": [
+        0,
+        "2f780a"
+      ]
+    },
+    "upstream/stdout-full": {
+      "status": 1,
+      "stdout_hex": null,
+      "stderr": "patchelf: string table index out of bounds\n",
+      "destination_sha": "284a9884f9f33011f699b0b612476319e5248bdb8227b42c8d87f6c16687a418",
+      "sentinel_preserved": true
+    }
+  }
+}
