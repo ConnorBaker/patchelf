@@ -1,0 +1,84 @@
+{
+  "source": "850043d4",
+  "base": "9e5495de182db9f7df58538016358a496d88cf9d",
+  "sdk": "4.29.1",
+  "source_sha256": {
+    "lean/Patchelf/CLI/Flags.lean": "d7cb8d60da6bab5a1b6c396007c9e74845cc16b0341c7c2873d80e84387519cd",
+    "lean/Patchelf/CLI/PathRows.lean": "d2db32897c73cae1e2f8ecaa0c5a67e7812d996b4a878ec0e6c5ea9d32e900bc"
+  },
+  "changed_compilation": {
+    "Patchelf.CLI.PathRows": "14f39053ff8a0f1c26258f03ab9648c470ffd42872ce5324fb687124f2ae1b4a",
+    "Patchelf.CLI.Flags": "4323502b77e315837c2543f89bfb5369af852f2dfb8b0cd73bf2590e1a57c338"
+  },
+  "native_build": false,
+  "actual_primitive": "Patchelf.CLI.replaceMultiplePathsBytes",
+  "direct_fitting_nix": {
+    "cli-fitting": {
+      "rc": 0,
+      "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      "via_origin": true,
+      "equal_upstream": true,
+      "source_sha": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+      "output_sha": "1fe2ef0f70be1143434ce02aeda8072675f0435fcf265de439002186f29de9b7"
+    },
+    "cli-minus-one": {
+      "rc": 0,
+      "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      "via_origin": true,
+      "equal_upstream": true,
+      "source_sha": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+      "output_sha": "4ff632c9f5d5f676027609c1c14add5995ae25a2ffcfa6f734ee9101e1d3e453"
+    },
+    "cli-equal": {
+      "rc": 0,
+      "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      "via_origin": true,
+      "equal_upstream": true,
+      "source_sha": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+      "output_sha": "e192cd966a20e19958fe2cc2a8b56f8ad3f7b5a15686a547161b5249d08d3a83"
+    },
+    "lib-fitting": {
+      "rc": 0,
+      "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      "via_origin": true,
+      "equal_upstream": true,
+      "source_sha": "e27c051675a415c142ea2fe83153350691d41c45a8dd17a8663da5b44341e690",
+      "output_sha": "6e98b244053eca4bb182dfd042fe2ba1e80b9b098c9a5068b0434166fd7d7df6"
+    },
+    "lib-minus-one": {
+      "rc": 0,
+      "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      "via_origin": true,
+      "equal_upstream": true,
+      "source_sha": "e27c051675a415c142ea2fe83153350691d41c45a8dd17a8663da5b44341e690",
+      "output_sha": "d34a7381b7425457c6c2e1c487dfe90d0c66962ac10785faef4c22aa2ffa3213"
+    },
+    "lib-equal": {
+      "rc": 0,
+      "stdout": "{\"trusted\":true,\"url\":\"dummy://\"}\n",
+      "via_origin": true,
+      "equal_upstream": true,
+      "source_sha": "e27c051675a415c142ea2fe83153350691d41c45a8dd17a8663da5b44341e690",
+      "output_sha": "ce3add17587c5ca6c3a575ff1fe44ba266f1a04830f981e79866845822feb9ff"
+    }
+  },
+  "proof_sources": {
+    "Useful.lean": "5590021f982462766ce0a9b3198ea692bbb46b8bd9a3aedfb28dc8f78a4e75f9",
+    "Run.lean": "e52385c57df6bd048b9176266be4d44cc913bcf5a7bc050766740a16cf2c5acd"
+  },
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "source_cost": {
+    "production_insertions": 6,
+    "production_deletions": 2,
+    "new_imports": 0
+  },
+  "remaining": [
+    "whole public publication source usefulness",
+    "final integrated native command replay",
+    "same-tag direct fitting route delegated to shared candidate owner"
+  ]
+}
