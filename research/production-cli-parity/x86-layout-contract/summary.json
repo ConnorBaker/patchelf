@@ -1,0 +1,180 @@
+{
+  "production_source": "62f0da282372962b18095adc438382505736a81f",
+  "production_executable_sha256": "e5a778b8cbc1ca3fd96b975bb760114a2ac3632c83e0d38135f5b66c96964972",
+  "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "tools": {
+    "candidate": {
+      "sha256": "e5a778b8cbc1ca3fd96b975bb760114a2ac3632c83e0d38135f5b66c96964972"
+    },
+    "reference": {
+      "sha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261"
+    },
+    "qemu": {
+      "sha256": "de72ec1143909f0f495a53c36d9215cb86e2952517aad87044c741a1088dc60f"
+    },
+    "strip": {
+      "sha256": "467af8512fa18bae1d34cd5837991dd4b1f0439ebf167b2c5f61328efc322ca1"
+    }
+  },
+  "qemu": {
+    "exit": 0,
+    "stdout": "qemu-x86_64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)\nCopyright (c) 2003-2023 Fabrice Bellard and the QEMU Project developers\n",
+    "stderr": ""
+  },
+  "original_assertions": [
+    {
+      "writer": "C",
+      "decrement": 4096,
+      "exact_upstream_coordinate_assertion": true
+    },
+    {
+      "writer": "L",
+      "decrement": 0,
+      "exact_upstream_coordinate_assertion": false
+    }
+  ],
+  "actual_split_bias_regrowth": [
+    {
+      "page": 8192,
+      "first": "C",
+      "second": "L",
+      "biases_after_strip": [
+        4186112,
+        4190208
+      ],
+      "final_guest": {
+        "exit": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "page": 8192,
+      "first": "C",
+      "second": "C",
+      "biases_after_strip": [
+        4186112,
+        4190208
+      ],
+      "final_guest": {
+        "exit": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "page": 8192,
+      "first": "L",
+      "second": "C",
+      "biases_after_strip": [
+        4194304,
+        4194304
+      ],
+      "final_guest": {
+        "exit": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "page": 8192,
+      "first": "L",
+      "second": "L",
+      "biases_after_strip": [
+        4194304,
+        4194304
+      ],
+      "final_guest": {
+        "exit": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "page": 65536,
+      "first": "C",
+      "second": "L",
+      "biases_after_strip": [
+        4128768,
+        4190208
+      ],
+      "final_guest": {
+        "exit": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "page": 65536,
+      "first": "C",
+      "second": "C",
+      "biases_after_strip": [
+        4128768,
+        4190208
+      ],
+      "final_guest": {
+        "exit": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "page": 65536,
+      "first": "L",
+      "second": "C",
+      "biases_after_strip": [
+        4194304,
+        4194304
+      ],
+      "final_guest": {
+        "exit": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "page": 65536,
+      "first": "L",
+      "second": "L",
+      "biases_after_strip": [
+        4194304,
+        4194304
+      ],
+      "final_guest": {
+        "exit": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "permissions": [
+    {
+      "writer": "source",
+      "guest": {
+        "exit": 0,
+        "stdout": "phdr=400040 count=13 dynamic=403dc0 relro=403db0:404000 dynamic_in_relro=1 dynamic_writable=0 text_writable=0 wx_load=0 loads=4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "writer": "C",
+      "guest": {
+        "exit": 0,
+        "stdout": "phdr=3ff040 count=15 dynamic=3ff8a0 relro=403db0:404000 dynamic_in_relro=0 dynamic_writable=1 text_writable=0 wx_load=0 loads=5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "writer": "L",
+      "guest": {
+        "exit": 0,
+        "stdout": "phdr=400040 count=13 dynamic=403dc0 relro=403db0:404000 dynamic_in_relro=1 dynamic_writable=0 text_writable=0 wx_load=0 loads=4\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "image_checks": 13,
+  "source_inputs_unchanged": true,
+  "no_product_change": true,
+  "asserted_portable_replay": true
+}
