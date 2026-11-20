@@ -81,9 +81,20 @@ def CliError.exitCode : CliError → UInt32
   | .ioError _              => 4
   | .validateFailed _       => 5
 
+def parseErrorMessage : Elf.ParseError → String
+  | .badShstrndx .. => "section name string table index out of bounds"
+  | .badShentsize .. => "section headers have wrong size"
+  | .phdrsOutOfBounds => "program header table out of bounds"
+  | .shdrsOutOfBounds => "section header table out of bounds"
+  | .shstrtabNotNullTerminated => "section name string table is not zero terminated"
+  | .strtabMalformed | .dynstrNotNullTerminated => "string table is not NUL-terminated"
+  | .dynamicOffsetOutOfBounds => "dynamic string table index out of bounds"
+  | .dynamicMissingNull => "DYNAMIC section has no DT_NULL terminator"
+  | err => s!"parse failed: {repr err}"
+
 def CliError.message : CliError → String
   | .badArgs m              => s!"bad arguments: {m}"
-  | .parseFailed e          => s!"parse failed: {repr e}"
+  | .parseFailed e          => parseErrorMessage e
   | .opPreconditionFailed m => s!"op precondition failed: {m}"
   | .ioError m              => s!"I/O error: {m}"
   | .validateFailed m       => s!"validate: {m}"
@@ -304,7 +315,7 @@ def runWithBytes (p : Parsed)
       Patchelf.Log.debug s!"read {bs.size} bytes; parsing"
       match parse bs with
       | .error err =>
-          IO.eprintln s!"parse failed: {repr err}"; return 2
+          IO.eprintln (parseErrorMessage err); return 2
       | .ok pe =>
         if let .error why := commandSectionNames pe.elf then IO.eprintln why; return 2
         Patchelf.Log.debug s!"parsed: phnum={pe.elf.header.phnum} \
@@ -807,7 +818,7 @@ def runInspect (p : Parsed) : IO UInt32 := do
   | .ok bs =>
     match parse bs with
     | .error err =>
-        IO.eprintln s!"parse failed: {repr err}"; return 2
+        IO.eprintln (parseErrorMessage err); return 2
     | .ok pe =>
         if let .error why := commandSectionNames pe.elf then IO.eprintln why; return 2
         IO.println "ok"

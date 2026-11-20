@@ -343,9 +343,11 @@ theorem index_encode {f : Format} (fit : i < 256^width) : index f (encode f widt
   cases h : f.msb <;> simp [index,encode,digits,h,unword_word _ _ fit]
 
 def decode (f : Format) (s : Site) (word : ByteArray) : Except String Value :=
-  match s.names (index f word) with
+  let i := index f word
+  match s.names i with
   | some names => .ok (s.version,names)
-  | none => .error "invalid source string reference"
+  | none => .error (if i ≥ s.runtime.bytes.size || i ≥ s.linked.bytes.size
+      then "string table index out of bounds" else "string table is not NUL-terminated")
 
 /-- Raw hash, flags, other (including the hidden bit), runtime and section-linked names. -/
 abbrev Auxiliary := Nat × Nat × Nat × Names
