@@ -1,0 +1,65 @@
+{
+  "cost": {
+    "i386Ordinary": {
+      "edges": 434,
+      "modules": 199,
+      "nonblank": 32653,
+      "physical": 36309
+    },
+    "mipsGrouped": {
+      "edges": 489,
+      "modules": 228,
+      "nonblank": 34045,
+      "physical": 37805
+    },
+    "mipsOrdinary": {
+      "edges": 435,
+      "modules": 197,
+      "nonblank": 32683,
+      "physical": 36344
+    },
+    "pairAndLibrary": {
+      "edges": 649,
+      "modules": 280,
+      "nonblank": 40889,
+      "physical": 45215
+    },
+    "sharedPair": {
+      "edges": 569,
+      "modules": 268,
+      "nonblank": 36111,
+      "physical": 40016
+    },
+    "threeAndLibrary": {
+      "edges": 667,
+      "modules": 287,
+      "nonblank": 41155,
+      "physical": 45500
+    },
+    "threeClient": {
+      "edges": 587,
+      "modules": 275,
+      "nonblank": 36377,
+      "physical": 40301
+    },
+    "threeEndpoints": {
+      "edges": 583,
+      "modules": 273,
+      "nonblank": 36346,
+      "physical": 40265
+    }
+  },
+  "native": "8216e4a6b6289069b918358c14093c4c5d789af24fcce98c7bf95eaec0744221",
+  "nativeEqualOleans": [],
+  "nativeImportedIRMatches": 154,
+  "nativeMissingIR": [
+    "Patchelf",
+    "Patchelf.Main"
+  ],
+  "nativeSourceOriginCounts": {
+    "external Cli package at 7802da01beb530bf051ab657443f9cd9bc3e1a29": 2,
+    "native ledger": 154
+  },
+  "nativeTransitiveSetupMatches": 156,
+  "product": "b61dc956d23b8caf5b8bed53e8d147a956021fec"
+}

@@ -1,0 +1,8 @@
+MipsPublication.lean:62:5: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  cachePublication src out fun x => Except.error ""
+in the target expression
+  (do
+      let out ← IO.ofExcept (cacheRemovalPublication src out fun x => Except.error "")
+      have __do_jp : Unit → IO Unit := fun y =>
+        have __do_jp := fun y =>
+          publishPathFile (request text dest force) (options dest force) path src out none

@@ -1,0 +1,11 @@
+--- MipsPublication.lean
++++ MipsPublication.lean
+@@ -59,6 +59,8 @@
+  publishPathOrNeeded (request text dest force) (options dest force) path src out =
+  publishPathFile (request text dest force) (options dest force) path src out := by
+  unfold publishPathOrNeeded
++ unfold cacheRemovalPublication
++ dsimp only [Bool.false_and, Bool.false_eq_true, ↓reduceIte]
+  rw [cache]
+  cases force <;> simp [request,FlagArgs.editsSearchPath,FlagArgs.has,FlagArgs.pathValue,
+   FlagArgs.replacements,reloc,io_ok,io_pure_bind]
