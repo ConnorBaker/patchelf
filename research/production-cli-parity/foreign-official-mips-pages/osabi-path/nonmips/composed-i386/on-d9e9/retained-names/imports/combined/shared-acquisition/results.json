@@ -1,0 +1,308 @@
+{
+  "source": "fe6e3bea75ad49e52763fd238a8bb9b1dca33687",
+  "source_sha256": {
+    "src/Patchelf/CLI/Flags.lean": "6f8dd39b0d7c6cf3a632a00072345d74a403778fd70beb0c4b3bae8aec0a9a89",
+    "src/Patchelf/Elf/ClassPlacement.lean": "63480ee8229c8e29474c7a46e984ecb628708f7894226cba2306c03c8b73a0b4"
+  },
+  "matched": [
+    {
+      "source": "i386",
+      "sha256": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+      "force": false,
+      "request": ".6",
+      "exit": 0,
+      "stdout": "\n",
+      "stderr": "",
+      "published": "c71580037c97685ee843448ba06b4863a86ad0348bdef99b582ae0f627a09feb"
+    },
+    {
+      "source": "i386",
+      "sha256": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+      "force": true,
+      "request": ".6",
+      "exit": 0,
+      "stdout": "\n",
+      "stderr": "",
+      "published": "57cc2ab729e573139a58df4f164d10f8dec7da04a4ccf08140efd1652c2a5067"
+    },
+    {
+      "source": "plain",
+      "sha256": "07ee414310b35e151200a01f395890f92db7284c64709a0ee1e95afd7d51cad0",
+      "force": false,
+      "request": ".6",
+      "exit": 1,
+      "stdout": ".\n",
+      "stderr": "patchelf: no compatible stored index and path bytes are shared or too short",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "plain",
+      "sha256": "07ee414310b35e151200a01f395890f92db7284c64709a0ee1e95afd7d51cad0",
+      "force": true,
+      "request": ".6",
+      "exit": 1,
+      "stdout": ".\n",
+      "stderr": "patchelf: no compatible stored index and path bytes are shared or too short",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "indexed",
+      "sha256": "44199ee1419119c1769a36b4b6ac6f35cb9fd1bab9f09a1e2bedb09ad4321478",
+      "force": false,
+      "request": ".6",
+      "exit": 1,
+      "stdout": ".6\n",
+      "stderr": "patchelf: partial or zero-fill LOAD backing",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "indexed",
+      "sha256": "44199ee1419119c1769a36b4b6ac6f35cb9fd1bab9f09a1e2bedb09ad4321478",
+      "force": true,
+      "request": ".6",
+      "exit": 1,
+      "stdout": ".6\n",
+      "stderr": "patchelf: path edit changes an i386 version requirement or relocated import",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "weak",
+      "sha256": "0b4662d46fe2cfecef7957374644508ce5f82ed8117c2ba8d6d887a3cf2e9939",
+      "force": false,
+      "request": ".6",
+      "exit": 1,
+      "stdout": ".6\n",
+      "stderr": "patchelf: partial or zero-fill LOAD backing",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "weak",
+      "sha256": "0b4662d46fe2cfecef7957374644508ce5f82ed8117c2ba8d6d887a3cf2e9939",
+      "force": true,
+      "request": ".6",
+      "exit": 1,
+      "stdout": ".6\n",
+      "stderr": "patchelf: path edit changes an i386 version requirement or relocated import",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "unused",
+      "sha256": "6609de2c1d1cbe3d4a7f73fd0bb2ff8afa27980746379e5eb873aa8c4629080a",
+      "force": false,
+      "request": ".6",
+      "exit": 1,
+      "stdout": ".6\n",
+      "stderr": "patchelf: partial or zero-fill LOAD backing",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "unused",
+      "sha256": "6609de2c1d1cbe3d4a7f73fd0bb2ff8afa27980746379e5eb873aa8c4629080a",
+      "force": true,
+      "request": ".6",
+      "exit": 0,
+      "stdout": ".6\n",
+      "stderr": "",
+      "published": "cef8f54bae8f69d2ea4365a09692404907912cb37b6d17d42cbb8d26b44471e9"
+    },
+    {
+      "source": "object7",
+      "sha256": "0d16f3ced345d43a8a0002159cc5dec657a895db6262c5db82faaca582cc7887",
+      "force": false,
+      "request": ".6",
+      "exit": 1,
+      "stdout": "\n",
+      "stderr": "patchelf: OS ABI and path edit changes an i386 object value",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "object7",
+      "sha256": "0d16f3ced345d43a8a0002159cc5dec657a895db6262c5db82faaca582cc7887",
+      "force": true,
+      "request": ".6",
+      "exit": 1,
+      "stdout": "\n",
+      "stderr": "patchelf: OS ABI and path edit changes an i386 object value",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "object8",
+      "sha256": "519c80649f89c7bf69080da0eb1bdef733c9b1440dba0d771ca152b0491ffc78",
+      "force": false,
+      "request": ".6",
+      "exit": 0,
+      "stdout": "\n",
+      "stderr": "",
+      "published": "28145f0d0741906cae18704f824f017d9cc60a89163c1802111163063cbed295"
+    },
+    {
+      "source": "object8",
+      "sha256": "519c80649f89c7bf69080da0eb1bdef733c9b1440dba0d771ca152b0491ffc78",
+      "force": true,
+      "request": ".6",
+      "exit": 0,
+      "stdout": "\n",
+      "stderr": "",
+      "published": "479d1b47c966c87ecf5f38c0f0a77ce25cc65e6907ee4d95370dd7d08f0fd0b7"
+    },
+    {
+      "source": "empty",
+      "sha256": "d9925d862ef57d9e645f8527205570e38ad2fb272bd66cc5193c8c378210a414",
+      "force": false,
+      "request": ".6",
+      "exit": 1,
+      "stdout": "\n",
+      "stderr": "patchelf: unterminated runtime DYNAMIC",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "empty",
+      "sha256": "d9925d862ef57d9e645f8527205570e38ad2fb272bd66cc5193c8c378210a414",
+      "force": true,
+      "request": ".6",
+      "exit": 1,
+      "stdout": "\n",
+      "stderr": "patchelf: unterminated runtime DYNAMIC",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "absent",
+      "sha256": "8f5d0d9d0339439d5400073037b4d4f26ace27e163f974a896547fc25ed7ae41",
+      "force": false,
+      "request": ".6",
+      "exit": 1,
+      "stdout": "\n",
+      "stderr": "patchelf: expected one runtime DYNAMIC",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "absent",
+      "sha256": "8f5d0d9d0339439d5400073037b4d4f26ace27e163f974a896547fc25ed7ae41",
+      "force": true,
+      "request": ".6",
+      "exit": 1,
+      "stdout": "\n",
+      "stderr": "patchelf: expected one runtime DYNAMIC",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "relative",
+      "sha256": "76e6b775f4304e7b3d782116b6daae012c60ac4907879cc9b9bc1898003534f3",
+      "force": false,
+      "request": ".6",
+      "exit": 1,
+      "stdout": ".6\n",
+      "stderr": "patchelf: partial or zero-fill LOAD backing",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "relative",
+      "sha256": "76e6b775f4304e7b3d782116b6daae012c60ac4907879cc9b9bc1898003534f3",
+      "force": true,
+      "request": ".6",
+      "exit": 1,
+      "stdout": ".6\n",
+      "stderr": "patchelf: path edit changes runtime relocations",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "overflow",
+      "sha256": "7a0bc51c880b08450978465643edd9efc9daf3cdf04e99dde639c3ecc627b89d",
+      "force": false,
+      "request": ".6",
+      "exit": 1,
+      "stdout": ".6\n",
+      "stderr": "patchelf: partial or zero-fill LOAD backing",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "overflow",
+      "sha256": "7a0bc51c880b08450978465643edd9efc9daf3cdf04e99dde639c3ecc627b89d",
+      "force": true,
+      "request": ".6",
+      "exit": 1,
+      "stdout": ".6\n",
+      "stderr": "patchelf: overflowing i386 relative relocation site",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "conflict",
+      "sha256": "f3a2494acd7e8d3e9dcdd36aae4db99aa77f197a7926dd39a32999351e90ffe2",
+      "force": false,
+      "request": ".6",
+      "exit": 1,
+      "stdout": ".6\n",
+      "stderr": "patchelf: partial or zero-fill LOAD backing",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "conflict",
+      "sha256": "f3a2494acd7e8d3e9dcdd36aae4db99aa77f197a7926dd39a32999351e90ffe2",
+      "force": true,
+      "request": ".6",
+      "exit": 1,
+      "stdout": ".6\n",
+      "stderr": "patchelf: path edit changes runtime relocations",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "overflow-id",
+      "sha256": "7a676d2509e2eeeeb0fee6d16e5aa467cb5468b65501688271a37e2e26aa1c20",
+      "force": false,
+      "request": ".6",
+      "exit": 1,
+      "stdout": ".6\n",
+      "stderr": "patchelf: partial or zero-fill LOAD backing",
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "source": "overflow-id",
+      "sha256": "7a676d2509e2eeeeb0fee6d16e5aa467cb5468b65501688271a37e2e26aa1c20",
+      "force": true,
+      "request": ".6",
+      "exit": 0,
+      "stdout": ".6\n",
+      "stderr": "",
+      "published": "7a676d2509e2eeeeb0fee6d16e5aa467cb5468b65501688271a37e2e26aa1c20"
+    },
+    {
+      "source": "plain",
+      "sha256": "07ee414310b35e151200a01f395890f92db7284c64709a0ee1e95afd7d51cad0",
+      "force": false,
+      "request": ".",
+      "exit": 0,
+      "stdout": ".\n",
+      "stderr": "",
+      "published": "b4017d4e5cd2f1497985eb9afd3f9f22d33d0768b4c5a2ce29a44154850f252f"
+    },
+    {
+      "source": "plain",
+      "sha256": "07ee414310b35e151200a01f395890f92db7284c64709a0ee1e95afd7d51cad0",
+      "force": true,
+      "request": ".",
+      "exit": 0,
+      "stdout": ".\n",
+      "stderr": "",
+      "published": "a7c37c39aad46b6e6a5c1beb4254424ecc3fb63e5baae420e185a8dc2c3eb13e"
+    }
+  ],
+  "captured": [
+    "(i386, (true, (true, [[(17, 17, 8, [], true), (23, 17, 24, [], true)], [(17, 17, 8, [], true), (23, 17, 24, [], true)]])))",
+    "(plain, (true, (true, [[(17, 17, 8, [], true)], [(17, 17, 8, [], true)]])))",
+    "(weak, (true, (true, [[(17, 17, 8, [], true), (23, 17, 24, [], true)], [(17, 17, 8, [], true), (23, 17, 24, [], true)]])))",
+    "(unused, (true, (true, [[(17, 17, 8, [], true), (23, 17, 24, [], true)], [(17, 17, 8, [], true), (23, 17, 24, [], true)]])))",
+    "(object7, (true, (true, [[(17, 17, 8, [], true), (23, 17, 24, [], true)], [(17, 17, 8, [], true), (23, 17, 24, [], true)]])))",
+    "(object8, (true, (true, [[(17, 17, 8, [], true), (23, 17, 24, [], true)], [(17, 17, 8, [], true), (23, 17, 24, [], true)]])))",
+    "(empty, (unterminated runtime DYNAMIC, [0, 0]))",
+    "(absent, (expected one runtime DYNAMIC, [0, 0]))",
+    "(relative, (true, (true, [[(17, 17, 8, [65793], true), (23, 17, 24, [], true)], [(17, 17, 8, [65793], true), (23, 17, 24, [], true)]])))",
+    "(conflict, (true, (true, [[(17, 17, 8, [65793], true), (23, 17, 24, [], true)], [(17, 17, 8, [65793], true), (23, 17, 24, [], true)]])))",
+    "(overflow-id, (overflowing i386 relative relocation site, true))"
+  ],
+  "kernel": {
+    "Old": "'SharedCommand.publish' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "Shared": "'SharedCommand.publish' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "SharedAll": "'SharedCommand.publish' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "Identity": "'SharedCommand.oneRead' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  }
+}
