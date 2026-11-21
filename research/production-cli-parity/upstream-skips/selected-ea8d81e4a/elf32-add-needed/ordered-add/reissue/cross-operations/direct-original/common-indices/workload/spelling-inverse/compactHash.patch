@@ -1,0 +1,10 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -934 +934 @@
+-  let options := (chosen.zip goal).map fun ((_,i),name) =>
++  let byName := Std.HashMap.ofList <| goal.eraseDups.map fun name =>
+@@ -938 +938,3 @@
+-    (i*f.dynamic.size, exactIds++suffixIds)
++    (name,exactIds++suffixIds)
++  let options := (chosen.zip goal).map fun ((_,i),name) =>
++    (i*f.dynamic.size,byName[name]?.getD [])
