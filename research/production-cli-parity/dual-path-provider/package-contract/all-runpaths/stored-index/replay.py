@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory(prefix='stored-package-replay-') as tmp:
         entry='StoredFile' if options.apply else 'TagFile'
         for n in ('ApplyFile',entry):
             (work/(n+'.lean')).write_bytes((shared/(n+'.lean')).read_bytes())
-        ledger=json.loads((shared/'file.json').read_bytes())
+        ledger=json.loads((shared/'joint.json').read_bytes()) | json.loads((shared/'file.json').read_bytes())
         needed={}
         def compile_entry(n):
             if n in needed:return
