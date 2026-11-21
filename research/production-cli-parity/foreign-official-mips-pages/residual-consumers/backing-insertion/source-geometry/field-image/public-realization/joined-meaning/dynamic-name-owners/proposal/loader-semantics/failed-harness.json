@@ -1,0 +1,87 @@
+{
+  "manual_loader": "Directly invoking ld.so.1 for this package returned SIGILL; discarded as execution evidence. Official direct QEMU application form succeeds.",
+  "first_alternate": "Defining the previously undefined __gmon_start__ dynsym as foo made baseline SIGILL; discarded. Corrected alternate uses original local section dynsym ordinal 1; weak gmon remains undefined with altered unused name.",
+  "expected_value": "Initial assumption bar returned 42 was wrong: existing bar returns 34. Corrected expectation follows actual no-AUX and AUX stdout/exit. No source machine instructions changed.",
+  "failed_default_cpu": {
+    "records": [
+      {
+        "label": "no_aux",
+        "rc": -4,
+        "stdout": "",
+        "stderr": "qemu: uncaught target signal 4 (Illegal instruction) - core dumped\n",
+        "main": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+        "provider": "46390eb5071d3fa30b6968da447f5b606910629f09e8f34cd97500215803a3df"
+      },
+      {
+        "label": "aux_separate",
+        "rc": -4,
+        "stdout": "",
+        "stderr": "qemu: uncaught target signal 4 (Illegal instruction) - core dumped\n",
+        "main": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+        "provider": "346a6849c333d739eeec0eb3a5a9552a0458b2436eb98ea363d581b555622a08"
+      },
+      {
+        "label": "aux_separate.outfalse",
+        "rc": -4,
+        "stdout": "",
+        "stderr": "qemu: uncaught target signal 4 (Illegal instruction) - core dumped\n",
+        "main": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+        "provider": "64d31e444fe688a7f9a994c307f2442afa69d48fb1bca83abf2c4fbff86b8882"
+      },
+      {
+        "label": "aux_separate.outtrue",
+        "rc": -4,
+        "stdout": "",
+        "stderr": "qemu: uncaught target signal 4 (Illegal instruction) - core dumped\n",
+        "main": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+        "provider": "917a17d2c3c3258717133140ade8ce560d270c88aa68700fcf2c75cef02f126f"
+      },
+      {
+        "label": "aux_shared",
+        "rc": -4,
+        "stdout": "",
+        "stderr": "qemu: uncaught target signal 4 (Illegal instruction) - core dumped\n",
+        "main": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+        "provider": "06bcdcc490b2f0ca43e3545b41bbb7a06110e828325ffd850a686a76045c76e0"
+      },
+      {
+        "label": "aux_shared.outfalse",
+        "rc": -4,
+        "stdout": "",
+        "stderr": "qemu: uncaught target signal 4 (Illegal instruction) - core dumped\n",
+        "main": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+        "provider": "e9864b29af679ed600823b5a13863d69c5850467edc5e25d49a4ec661bf1153b"
+      },
+      {
+        "label": "aux_shared.outtrue",
+        "rc": -4,
+        "stdout": "",
+        "stderr": "qemu: uncaught target signal 4 (Illegal instruction) - core dumped\n",
+        "main": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+        "provider": "90dbadfa993b46dd6c626b1f226ecf057524358681e94d1259f169fdd233413b"
+      },
+      {
+        "label": "audit_DSO",
+        "rc": -4,
+        "stdout": "",
+        "stderr": "qemu: uncaught target signal 4 (Illegal instruction) - core dumped\n",
+        "main": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+        "provider": "e4256dd853c4cad4d96d9b3c7c3d6903f1542802df12f5af1eb29700c02d42cc"
+      },
+      {
+        "label": "audit_MAIN",
+        "rc": -4,
+        "stdout": "",
+        "stderr": "qemu: uncaught target signal 4 (Illegal instruction) - core dumped\n",
+        "main": "7821c38a9708324e5189e13233048ccac7dc5b6e3306c48c8aa079b8e97db3ca",
+        "provider": "46390eb5071d3fa30b6968da447f5b606910629f09e8f34cd97500215803a3df"
+      }
+    ],
+    "kit": {
+      "usr/bin/qemu-mipsel-static": "826517bca08f4debc6ff33f105ec3e3a087053b40bd49a0de2888531839b7460",
+      "cross-mips/prefix/usr/mipsel-linux-gnu/lib/ld.so.1": "48fd5c16742995e6bcfce125be7a65397825397192526c9488dea9c95bc5f0c3",
+      "cross-mips/prefix/usr/mipsel-linux-gnu/lib/libc.so.6": "12df122000c095939643d7207c28521501a77f28fcc75bba97a90059fb7c8206"
+    },
+    "alternateBar": "2f315ef1ee67da16d2d3c984fc12dd04389c71046760f0d44c9c56e6e74fbe91"
+  }
+}
