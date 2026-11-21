@@ -1,0 +1,159 @@
+{
+  "request": "Z",
+  "sourceSHA": "78949a27ed20f22876464ea6f91433043bf95c7c2b9bdb92215f9900c34153f3",
+  "before": {
+    "linked": [
+      [
+        1,
+        "libc.so.6"
+      ],
+      [
+        29,
+        "W"
+      ],
+      [
+        15,
+        "Z"
+      ]
+    ],
+    "mapped": [
+      [
+        1,
+        "libc.so.6"
+      ],
+      [
+        29,
+        "Z"
+      ],
+      [
+        15,
+        "Z"
+      ]
+    ],
+    "oldPoolQuery": [
+      113,
+      87,
+      0
+    ],
+    "namedPoolQuery": [
+      113,
+      90,
+      0
+    ],
+    "earlierTagQuery": [
+      29
+    ],
+    "oldSpellingOccurrences": 3
+  },
+  "editors": {
+    "upstream": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputSHA": "6d61f5534dd11e139a086c2cd7387b1565ade0a3bff664679f116c92f6d5fb41",
+      "destinationUnchanged": false,
+      "after": {
+        "linked": [
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            15,
+            "W"
+          ],
+          [
+            15,
+            "Z"
+          ]
+        ],
+        "mapped": [
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            15,
+            "Z"
+          ],
+          [
+            15,
+            "Z"
+          ]
+        ],
+        "oldPoolQuery": [
+          113,
+          87,
+          0
+        ],
+        "namedPoolQuery": [
+          113,
+          90,
+          0
+        ],
+        "earlierTagQuery": [
+          15
+        ],
+        "oldSpellingOccurrences": 3
+      }
+    },
+    "production": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)\n",
+      "outputSHA": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "destinationUnchanged": true
+    },
+    "stored": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputSHA": "6d61f5534dd11e139a086c2cd7387b1565ade0a3bff664679f116c92f6d5fb41",
+      "destinationUnchanged": false,
+      "after": {
+        "linked": [
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            15,
+            "W"
+          ],
+          [
+            15,
+            "Z"
+          ]
+        ],
+        "mapped": [
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            15,
+            "Z"
+          ],
+          [
+            15,
+            "Z"
+          ]
+        ],
+        "oldPoolQuery": [
+          113,
+          87,
+          0
+        ],
+        "namedPoolQuery": [
+          113,
+          90,
+          0
+        ],
+        "earlierTagQuery": [
+          15
+        ],
+        "oldSpellingOccurrences": 3
+      }
+    }
+  }
+}
