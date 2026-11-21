@@ -1,0 +1,14 @@
+{
+  "ecbf": {
+    "native_sha256": "da9371eb6c5d0385f281b9db1b96b9513dd03b576bb307c425f01a24b89a5fdc",
+    "returncode": 0,
+    "stdout": "PASS: linked/mapped nine-tag names, retained FILTER, version bindings, both option orders and destinations\n",
+    "stderr": ""
+  },
+  "c92": {
+    "native_sha256": "c08a20f024939600f0176b6515faeb9d8196accbcf79f8bd39c83c9d47082d5c",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/tmp/patchelf-filter-regression-014w8wvb/fixtures/runpath-needed-overlap.py\", line 187, in <module>\n    assert actual == wanted, (label, role, actual, wanted)\n           ^^^^^^^^^^^^^^^^\nAssertionError: ('retained FILTER', 'mapped names', [(1, b'VER_2'), (29, b'$ORIGIN/b'), (2147483647, b'b')], [(1, b'VER_2'), (29, b'$ORIGIN/b'), (2147483647, b'a')])\n"
+  }
+}
