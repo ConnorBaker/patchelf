@@ -1,0 +1,165 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index bc5bb357a..f10d9e1fa 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -819,33 +819,38 @@ abbrev I386Uses := Sum I386PlainUses ClassView.PathVersionNeeds.Imports
+ 
+ /-- The symbol prefix ends at the greatest actual relocation ordinal.
+     Its extent is independent of the named section and hash cardinality. -/
++def i386ImportMeaning (src : ByteArray) (v : ClassView.View) (role : ClassView.PathNameRole) :
++    Except String (I386Startup × I386Uses) := do
++  let demands ← ClassView.PathVersionNeeds.role src v role
++  let startup := i386Startup demands
++  if role.uses.isEmpty then return (startup, (Sum.inr #[] : I386Uses))
++  let addr ← ClassView.dynamicValue role.rows 6 "ambiguous SYMTAB" "missing SYMTAB"
++  let stride ← ClassView.dynamicValue role.rows 11 "ambiguous SYMENT" "missing SYMENT"
++  ClassView.need (stride == v.format.symbol.size) "invalid i386 SYMENT"
++  let count := role.uses.foldl (fun n u => max n (u.2.2+1)) 0
++  ClassView.need (count*stride ≤ src.size) "unbacked i386 symbol prefix"
++  let table ← v.runtimeBytes (some role.layers) src addr (count*stride)
++  let names ← ClassView.StoredRunpath.names v.format table role.pool
++  if !(role.rows.any (·.1 == 0x6ffffff0)) then
++    ClassView.need (demands.isEmpty && !(role.rows.any (·.1 == 0x6ffffffc))) "unsupported partial i386 version tables"
++    let plain := role.uses.map fun u =>
++      let pos := u.2.2*stride
++      (u,names[u.2.2]?.join,table.extract pos (pos+stride))
++    return (startup,Sum.inl plain)
++  return (startup,Sum.inr (← ClassView.PathVersionNeeds.roleImports src v {role with symbols := #[names]} demands))
++
++def i386ImportAt (src : ByteArray) (v : ClassView.View) (layers : List ClassView.LoadPages) (origin : Nat) := do
++  let #[extent] := v.dynamicExtents src origin | throw "expected one runtime DYNAMIC"
++  let rows ← v.activeRuntimeRows src extent.pos extent.len (some layers)
++  let tables ← v.observeRelocationRows src (some layers) rows (fun f _ t _ => i386ImportUses f t) false
++  let uses : Array ClassView.PathVersionNeeds.Use := tables.flatten
++  let pool := (← v.mappedPool src layers rows).2
++  i386ImportMeaning src v ⟨extent,origin,layers,rows,pool,#[],#[],uses⟩
++
+ def i386Imports (src : ByteArray) : Except String (List (I386Startup × I386Uses)) := do
+   let v ← ClassView.view src
+   let some layers := v.i386Pages src | throw "missing i386 import mapping"
+-  (← v.i386ProgramRoles src layers).mapM fun origin => do
+-    let #[extent] := v.dynamicExtents src origin | throw "expected one runtime DYNAMIC"
+-    let rows ← v.activeRuntimeRows src extent.pos extent.len (some layers)
+-    let tables ← v.observeRelocationRows src (some layers) rows (fun f _ t _ => i386ImportUses f t) false
+-    let uses : Array ClassView.PathVersionNeeds.Use := tables.flatten
+-    let pool := (← v.mappedPool src layers rows).2
+-    let role : ClassView.PathNameRole := ⟨extent,origin,layers,rows,pool,#[],#[],uses⟩
+-    let demands ← ClassView.PathVersionNeeds.role src v role
+-    let startup := i386Startup demands
+-    if uses.isEmpty then return (startup, (Sum.inr #[] : I386Uses))
+-    let addr ← ClassView.dynamicValue rows 6 "ambiguous SYMTAB" "missing SYMTAB"
+-    let stride ← ClassView.dynamicValue rows 11 "ambiguous SYMENT" "missing SYMENT"
+-    ClassView.need (stride == v.format.symbol.size) "invalid i386 SYMENT"
+-    let count := uses.foldl (fun n u => max n (u.2.2+1)) 0
+-    ClassView.need (count*stride ≤ src.size) "unbacked i386 symbol prefix"
+-    let table ← v.runtimeBytes (some layers) src addr (count*stride)
+-    let names ← ClassView.StoredRunpath.names v.format table pool
+-    if !(rows.any (·.1 == 0x6ffffff0)) then
+-      ClassView.need (demands.isEmpty && !(rows.any (·.1 == 0x6ffffffc))) "unsupported partial i386 version tables"
+-      let plain := uses.map fun u =>
+-        let pos := u.2.2*stride
+-        (u,names[u.2.2]?.join,table.extract pos (pos+stride))
+-      return (startup,Sum.inl plain)
+-    return (startup,Sum.inr (← ClassView.PathVersionNeeds.roleImports src v {role with symbols := #[names]} demands))
++  (← v.i386ProgramRoles src layers).mapM (i386ImportAt src v layers)
+ 
+ /-- Apply the two requests in upstream order. Each original table keeps its own
+     dependency order. Check the emitted cache-adjusted image before the sole write. -/
+diff --git a/lean/Patchelf/Elf/SourceInsertion/PairedRetention.lean b/lean/Patchelf/Elf/SourceInsertion/PairedRetention.lean
+index ed58e020c..4d0cd0ef9 100644
+--- a/lean/Patchelf/Elf/SourceInsertion/PairedRetention.lean
++++ b/lean/Patchelf/Elf/SourceInsertion/PairedRetention.lean
+@@ -1,5 +1,5 @@
+ module
+-public import Patchelf.Elf.SourceInsertion.ProjectedDynamic
++public import Patchelf.Elf.SourceInsertion.ProjectedTables
+ public import Patchelf.Elf.SourceInsertion.ElectedRecords
+ 
+ @[expose] public section
+@@ -57,9 +57,9 @@ theorem paired_tables (v : View) (bs : ByteArray) (ls : List LoadPages) (o : Nat
+   exact pair.reopen v bs ls o viewRead pageRead roles ext rows decl pos active
+     (pair.tables v bs ls rows coords word (sa.symm ▸ a) (sb.symm ▸ b) ⟨na,ma,nb,mb⟩ ar br)
+ 
+-def Model.relocations (p : Model) (g : p.Frame) (w : Geometry p) (rows : Rows)
++def Model.pairedReadings (p : Model) (g : p.Frame) (w : Geometry p) (rows : Rows)
+     (active : p.v.activeRuntimeRows p.out w.ext.pos w.ext.len (some w.pages)=.ok rows) :
+-    Except String (PLift (retainRuntimeRelocations p.src p.out=.ok ())) := do
++    Except String {rs // relocationViews p.out View.i386ProgramRoles sample=.ok (p.format,[rs,rs])} := do
+   let rel ← required rows 17
+   let plt ← required rows 23
+   let nr ← required rows 18
+@@ -74,8 +74,18 @@ def Model.relocations (p : Model) (g : p.Frame) (w : Geometry p) (rows : Rows)
+       "requires two nonempty complete i386 REL tables without implicit relative sites"
+   have target := paired_tables p.v p.out w.pages w.origin w.ext rows pair nr np
+     w.parsed w.mapped w.selected w.declared active coords ha hb facts
++  return ⟨pair.sampled,target⟩
++
++def Model.relocations (p : Model) (g : p.Frame) (w : Geometry p) (rows : Rows)
++    (active : p.v.activeRuntimeRows p.out w.ext.pos w.ext.len (some w.pages)=.ok rows) :
++    Except String (PLift (retainRuntimeRelocations p.src p.out=.ok ())) := do
++  let ⟨rs,target⟩ ← (do
++    if (← coord rows 23).isSome then return ← p.pairedReadings g w rows active
++    let ⟨xs,he⟩ ← singleRead p.v p.out w.pages rows (p.mappedBytes g w) sample true
++    let ⟨pos⟩ ← demand (w.ext.len≠0) "empty DYNAMIC"
++    return ⟨xs,relocation_alias w.parsed w.mapped w.selected (.inr ⟨_,_,w.declared,pos,active,he⟩)⟩)
+   let ⟨(sf,old),read⟩ ← getRead (relocationViews p.src View.i386ProgramRoles sample)
+-  let newRoles := [pair.sampled,pair.sampled]
++  let newRoles := [rs,rs]
+   let ⟨same⟩ ← demand ((sf==p.format && old.map (·.map Prod.fst)==newRoles.map (·.map Prod.fst))=true ∧
+     ((old.zip newRoles).all fun (xs,ys) => (xs.zip ys).all fun (s,t) => !s.2 || t.2)=true)
+     "source-projected record or alignment conflicts with original reader"
+diff --git a/lean/Patchelf/Elf/SourceInsertion/ProjectedTables.lean b/lean/Patchelf/Elf/SourceInsertion/ProjectedTables.lean
+new file mode 100644
+index 000000000..5c709ee3d
+--- /dev/null
++++ b/lean/Patchelf/Elf/SourceInsertion/ProjectedTables.lean
+@@ -0,0 +1,49 @@
++module
++public import Patchelf.Elf.SourceInsertion.ProjectedDynamic
++public import Patchelf.Elf.SourceInsertion.ElectedRecords
++@[expose] public section
++open Patchelf Elf ClassView DirectRelocations
++namespace I386Image
++
++def singleTable (records : ByteArray) : RelocationTable := ⟨17,17,some 8,none,records,#[]⟩
++
++theorem single_result (v : View) (bs : ByteArray) (ls : List LoadPages) (rows : Rows)
++    (obs : Format → Nat → RelocationTable → Array InitialWord → α) (sites : Bool) (addr size : Nat)
++    (raw : ByteArray) (abs7 : coord rows 7=.ok none) (abs23 : coord rows 23=.ok none)
++    (abs36 : coord rows 36=.ok none) (sel : coord rows 17=.ok (some addr))
++    (len : coord rows 18=.ok (some size)) (ent : coord rows 19=.ok (some 8))
++    (cnt : coord rows 0x6ffffffa=.ok none) (word : v.format.word=4)
++    (nz : size≠0) (fit : size%8=0) (plain : relativeOffsets v.format 17 raw=#[])
++    (read : v.runtimeBytes (some ls) bs addr size=.ok raw) :
++    v.observeRelocationRows bs (some ls) rows obs sites=.ok #[obs v.format addr (singleTable raw) #[]] := by
++  unfold View.observeRelocationRows
++  dsimp (config := {iota := false}) only
++  have key (tag : Nat) :
++      View.observeRelocationRows.match_1 (fun _ => Except String (Option Nat)) (rows.filter (·.1 == tag))
++        (fun _ => pure none) (fun _ x => pure (some x)) (fun _ => throw "ambiguous runtime relocation coordinate") = coord rows tag := rfl
++  simp (config := {iota := false}) only [key]
++  cases sites <;> simp [List.forIn_cons,abs7,abs23,abs36,sel,len,ent,cnt,word,nz,fit,need,singleTable,
++    read,relativeSites,plain,bind,Except.bind,pure,Except.pure,Functor.map,Except.map]
++
++def singleRead (v : View) (bs : ByteArray) (ls : List LoadPages) (rows : Rows)
++    (read : ∀ a n : Nat, Except String {bytes // v.runtimeBytes (some ls) bs a n=.ok bytes})
++    (obs : Format → Nat → RelocationTable → Array InitialWord → α) (sites : Bool) :
++    Except String {out // v.observeRelocationRows bs (some ls) rows obs sites=.ok out} := do
++  let addr ← required rows 17
++  let n ← required rows 18
++  let ⟨raw,h⟩ ← read addr n
++  let check : ∀ (k : Nat) (x : Option Nat), Except String (PLift (coord rows k=.ok x)) := fun k expected => do
++    let ⟨value,hv⟩ ← getRead (coord rows k)
++    let ⟨eq⟩ ← demand (value=expected) "unsupported relocation coordinate"
++    pure (PLift.up (hv.trans (congrArg Except.ok eq)))
++  let ⟨xa⟩ ← check 7 none
++  let ⟨xb⟩ ← check 23 none
++  let ⟨xc⟩ ← check 36 none
++  let ⟨xd⟩ ← check 17 (some addr)
++  let ⟨xe⟩ ← check 18 (some n)
++  let ⟨xf⟩ ← check 19 (some 8)
++  let ⟨xg⟩ ← check 0x6ffffffa none
++  let ⟨fit⟩ ← demand (v.format.word=4 ∧ n≠0 ∧ n%8=0 ∧ raw.size=n ∧ relativeOffsets v.format 17 raw=#[])
++    "requires complete i386 REL records without implicit relative sites"
++  return ⟨_,single_result v bs ls rows obs sites addr n raw xa xb xc xd xe xf xg fit.1 fit.2.1 fit.2.2.1 fit.2.2.2.2 h⟩
++end I386Image
