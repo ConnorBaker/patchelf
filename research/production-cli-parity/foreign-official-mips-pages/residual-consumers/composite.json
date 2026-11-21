@@ -63,5 +63,22 @@
         ]
       }
     }
+  },
+  "independentNativeSuffix": {
+    "source": "c6c9dc6c",
+    "binarySHA256": "7ef52a1713172ca365539b3843a16e7b5135441369f52bb14791913b28ee8d3c",
+    "sourceChanges": "Original executable, occupied byte 0x7d8=1, dormant row 29=(DT_SONAME,206)",
+    "command": [
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/libs"
+    ],
+    "outputSHA256": "b8969b61dd10da3408a53fc98587c1b721b1d8a81878a8e05a6633043abf12c4",
+    "outputSize": 136956,
+    "readback": "row29=(14,206); pool byte205=0; bytes206..217 spell nonexistent followed by NUL",
+    "guestBeforeAndAfterMoving": [
+      46,
+      46
+    ]
   }
 }
