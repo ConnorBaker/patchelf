@@ -728,6 +728,11 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     printPathBytes input
     return ← publishFlagFile a opts path input input
   let foreign := input[4]? == some 1 || input[5]? == some 2
+  let a ← if foreign && a.has "--print-interpreter" && (a.bytesValue "--set-interpreter").isSome then do
+    let v ← IO.ofExcept (ClassView.view input)
+    printInterpreterSection ((← IO.ofExcept (v.section input ".interp")).file.bytes input)
+    pure {a with flags := a.flags.filter (· != "--print-interpreter")}
+  else pure a
   if !foreign && a.ordinaryPathSet then
     let preferred ← try
       pure (some (← preferredPathOutput a opts input))
@@ -924,7 +929,30 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
           if addAfterSet then
             pathWithNeededStorage pathInput requested (a.byteStrings "--add-needed")
               opts.forceRpath (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections")
-          else if foreign || stageInterpreter.isSome then write opts.pageSize
+          else if foreign || stageInterpreter.isSome then
+            match write opts.pageSize with
+            | .ok out => return out
+            | .error why =>
+              let some ip := stageInterpreter | throw why
+              let remaining := {a with
+                flags := a.flags.filter (· != "--force-rpath")
+                values := a.values.filter (·.1 != "--set-rpath")}
+              unless ClassView.linuxMips32 pathInput && remaining.interpreterOnly do throw why
+              let page := opts.pageSize.getD 4096
+              let keep := a.has "--no-clobber-old-sections"
+              let middle ← ClassView.growInterpreter (← ClassView.view pathInput) pathInput ip page keep
+              let out ← ClassView.setClassPath middle requested opts.forceRpath none page keep
+              let final ← ClassView.view out
+              let interp := (← final.section out ".interp").file
+              ClassView.need ((final.segments.find? (fun (p : ClassView.Segment) => p.kind == 3)).any (fun (p : ClassView.Segment) => p.file == interp) &&
+                interp.bytes out == ip.push 0) "grouped edit changes the counted interpreter"
+              let tag := if opts.forceRpath then 15 else 29
+              ClassView.retainMipsRoles pathInput out (some fun rows => rows.map fun (key,name) =>
+                if ClassView.pathTag key then (tag,InterpSection.visible requested) else (key,name))
+              ClassView.need ((← ClassView.mipsPathVersions pathInput) == (← ClassView.mipsPathVersions out) &&
+                (← ClassView.mipsPathObjects pathInput) == (← ClassView.mipsPathObjects out))
+                "grouped edit changes MIPS version or object meaning"
+              return out
           else
             (← PathOccurrences.evidence pathInput requested opts.forceRpath).place pathInput requested opts.forceRpath opts.pageSize write
         match result with
