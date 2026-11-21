@@ -1,0 +1,70 @@
+{
+  "free.elf.shared": {
+    "original": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+    "source": "b63da3164e66a6e4a90ebd0c738e367b8efef4370101ccbf019e6a9c41b73a8a",
+    "sourceReaders": [
+      "(declared + 10 mapped, (#[(1879047932, some (some \"/nonexistent\"))], (four-tag count, 3)))",
+      "(scrub, (uninterpreted MIPS path consumer, (qualified, (uninterpreted MIPS path consumer, (forced, (uninterpreted MIPS path consumer, (ordinary, uninterpreted MIPS path consumer)))))))"
+    ],
+    "cpp": "bdae581f3bfe866662392915af50b336d1137b33d00a065b82eeeae086e7d4db",
+    "cppReadelf": [
+      " 0x0000000f (RPATH)                      Library rpath: [/nonexistent:$ORIGIN/libs]",
+      " 0x6ffffefc (AUDIT)                      Audit library: [/nonexistent]"
+    ],
+    "normal-default": "patchelf: uninterpreted MIPS path consumer",
+    "normal-force": "patchelf: uninterpreted MIPS path consumer",
+    "latest-default": "patchelf: uninterpreted MIPS path consumer",
+    "latest-force": "patchelf: uninterpreted MIPS path consumer"
+  },
+  "free.elf.separate": {
+    "original": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+    "source": "279399ba1162468db566757d4afb46ea06649d872fe1e1eccf47a5e42a635246",
+    "sourceReaders": [
+      "(declared + 10 mapped, (#[(1879047932, some (some \"libfoo.so\"))], (four-tag count, 3)))",
+      "(scrub, (uninterpreted MIPS path consumer, (qualified, (uninterpreted MIPS path consumer, (forced, (uninterpreted MIPS path consumer, (ordinary, uninterpreted MIPS path consumer)))))))"
+    ],
+    "cpp": "b6f0a215a671868162e06c4d62bafc1d2372b8e7ca0ca0bdb19c3c4fa3b0d278",
+    "cppReadelf": [
+      " 0x0000000f (RPATH)                      Library rpath: [/nonexistent:$ORIGIN/libs]",
+      " 0x6ffffefc (AUDIT)                      Audit library: [libfoo.so]"
+    ],
+    "normal-default": "patchelf: uninterpreted MIPS path consumer",
+    "normal-force": "patchelf: uninterpreted MIPS path consumer",
+    "latest-default": "patchelf: uninterpreted MIPS path consumer",
+    "latest-force": "patchelf: uninterpreted MIPS path consumer"
+  },
+  "provider.elf.prepared.shared": {
+    "original": "3d649928250fb34127f8b565a0e1ba0b40f71f997aefeaf27baf52f44b4030a4",
+    "source": "06bcdcc490b2f0ca43e3545b41bbb7a06110e828325ffd850a686a76045c76e0",
+    "sourceReaders": [
+      "(declared + 10 mapped, (#[(2147483645, some (some \"/nonexistent\"))], (four-tag count, 3)))",
+      "(scrub, (uninterpreted MIPS path consumer, (qualified, (uninterpreted MIPS path consumer, (forced, (uninterpreted MIPS path consumer, (ordinary, uninterpreted MIPS path consumer)))))))"
+    ],
+    "cpp": "ab463b0df61f7715bcf30ad9dfd55591be96ad91eb7842c370ef39ef0a43095a",
+    "cppReadelf": [
+      " 0x7ffffffd (AUXILIARY)                  Auxiliary library: [XXXXXXXXXXXX]",
+      " 0x0000000f (RPATH)                      Library rpath: [$ORIGIN/libss]"
+    ],
+    "normal-default": "patchelf: uninterpreted MIPS path consumer",
+    "normal-force": "patchelf: uninterpreted MIPS path consumer",
+    "latest-default": "patchelf: uninterpreted MIPS path consumer",
+    "latest-force": "patchelf: uninterpreted MIPS path consumer"
+  },
+  "provider.elf.prepared.separate": {
+    "original": "3d649928250fb34127f8b565a0e1ba0b40f71f997aefeaf27baf52f44b4030a4",
+    "source": "346a6849c333d739eeec0eb3a5a9552a0458b2436eb98ea363d581b555622a08",
+    "sourceReaders": [
+      "(declared + 10 mapped, (#[(2147483645, some (some \"libbar.so\"))], (four-tag count, 3)))",
+      "(scrub, (uninterpreted MIPS path consumer, (qualified, (uninterpreted MIPS path consumer, (forced, (uninterpreted MIPS path consumer, (ordinary, uninterpreted MIPS path consumer)))))))"
+    ],
+    "cpp": "03e8e16a8972d4923a5b3122875bcafb7624d8ee37c215c65ba2f3b7051e4d36",
+    "cppReadelf": [
+      " 0x7ffffffd (AUXILIARY)                  Auxiliary library: [libbar.so]",
+      " 0x0000000f (RPATH)                      Library rpath: [$ORIGIN/libss]"
+    ],
+    "normal-default": "patchelf: uninterpreted MIPS path consumer",
+    "normal-force": "patchelf: uninterpreted MIPS path consumer",
+    "latest-default": "patchelf: uninterpreted MIPS path consumer",
+    "latest-force": "patchelf: uninterpreted MIPS path consumer"
+  }
+}
