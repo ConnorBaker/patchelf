@@ -1,0 +1,29 @@
+inputs/ordinary status=0 size=5428 untouched=false direct=Except.ok 5428 DEBUG=Except.ok (true, true)
+inputs/large status=0 size=2098484 untouched=false direct=Except.ok 2098484 DEBUG=Except.ok (true, true)
+patchelf: runtime and section DYNAMIC differ
+different status=1 size=8 untouched=true direct=Except.error "expected one writable LOAD" DEBUG=Except.ok (true, true)
+patchelf: source runtime string meanings differ
+different-meaning status=1 size=8 untouched=true direct=Except.error "expected one writable LOAD" DEBUG=Except.ok (true, true)
+patchelf: missing spare dynamic row
+readonly status=1 size=8 untouched=true direct=Except.error "incompatible DYNAMIC owners" DEBUG=Except.ok (false, false)
+patchelf: missing spare dynamic row
+shadow status=1 size=8 untouched=true direct=Except.error "source DYNAMIC fields disagree with rows" DEBUG=Except.ok (true, false)
+patchelf: missing spare dynamic row
+no-anchor status=1 size=8 untouched=true direct=Except.error "incompatible DYNAMIC owners" DEBUG=Except.ok (true, true)
+patchelf: runtime and section DYNAMIC differ
+longer-section status=1 size=8 untouched=true direct=Except.error "no single runtime file origin" DEBUG=Except.ok (true, true)
+patchelf: runtime and section DYNAMIC differ
+longer-program status=1 size=8 untouched=true direct=Except.error "incompatible DYNAMIC owners" DEBUG=Except.ok (true, true)
+spare status=0 size=5428 untouched=false direct=Except.error "independent DYNAMIC or pool" DEBUG=Except.ok (true, true)
+patchelf: missing spare dynamic row
+dormant status=1 size=8 untouched=true direct=Except.error "independent DYNAMIC or pool" DEBUG=Except.ok (true, true)
+watch status=0 size=5428 untouched=false direct=Except.ok 5428 DEBUG=Except.ok (true, true)
+nobits status=0 size=5428 untouched=false direct=Except.ok 5428 DEBUG=Except.ok (true, true)
+ordinary.placed (names,imports,relocs,objects,W,Wmap,old,new)=Except.ok (true, true, true, true, true, true, [0], [0])
+ordinary.compact (names,imports,relocs,objects,W,Wmap,old,new)=Except.ok (true, true, true, true, true, true, [0], [192])
+large.placed (names,imports,relocs,objects,W,Wmap,old,new)=Except.ok (true, true, true, true, true, true, [0], [0])
+large.compact (names,imports,relocs,objects,W,Wmap,old,new)=Except.ok (true, true, true, true, true, true, [0], [192])
+watch.placed (names,imports,relocs,objects,W,Wmap,old,new)=Except.ok (true, true, true, true, true, true, [0], [0])
+watch.compact (names,imports,relocs,objects,W,Wmap,old,new)=Except.ok (true, true, true, false, true, true, [0], [192])
+nobits.placed (names,imports,relocs,objects,W,Wmap,old,new)=Except.ok (true, true, true, true, true, true, [0], [0])
+nobits.compact (names,imports,relocs,objects,W,Wmap,old,new)=Except.error "object extends beyond its declared section"
