@@ -1,0 +1,438 @@
+{
+  "binaries": {
+    "cpp": {
+      "path": "/home/connorbaker/.cache/patchelf-research/retired-experiments/suite-native-parents-20261120/linked-inputs/direct/reference-patchelf",
+      "sha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261"
+    },
+    "selected": {
+      "path": "/tmp/patchelf-current-parity-audit-5xkr7e_3/selected",
+      "sha256": "67ab9340deac50c6420ba65ca1be91798627e5ea00f986760bdacd282f96c720"
+    },
+    "joined": {
+      "path": "/tmp/patchelf-current-parity-audit-5xkr7e_3/joined",
+      "sha256": "6ecf848731cd73d7927cc1417dcef335cba6329e9b52443b224537ac5b652192"
+    }
+  },
+  "rows": [
+    {
+      "editor": "cpp",
+      "name": "cache",
+      "args": [
+        "--build-resolution-cache"
+      ],
+      "input": "mips.so",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputSHA": "e1cba0cb730904a9c39a7bdb79a4fff0b8d008de31a9b19efa5045a7465e5382",
+      "sentinel": false,
+      "mode": "0o640",
+      "--print-needed": [
+        0,
+        "libfoo.so\nlibc.so.6\n",
+        ""
+      ],
+      "--print-rpath": [
+        0,
+        "/nonexistent\n",
+        ""
+      ],
+      "cacheSection": true
+    },
+    {
+      "editor": "cpp",
+      "name": "remove-absent",
+      "args": [
+        "--remove-needed",
+        "does-not-exist.so"
+      ],
+      "input": "mips.so",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "sentinel": false,
+      "mode": "0o640",
+      "--print-needed": [
+        0,
+        "libfoo.so\nlibc.so.6\n",
+        ""
+      ],
+      "--print-rpath": [
+        0,
+        "/nonexistent\n",
+        ""
+      ],
+      "cacheSection": false
+    },
+    {
+      "editor": "cpp",
+      "name": "remove-lib",
+      "args": [
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "input": "mips.so",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputSHA": "d4010a203e6f35bbf1cae8e542a2262c04f2d134ed2c1049c9365cd04fe035f2",
+      "sentinel": false,
+      "mode": "0o640",
+      "--print-needed": [
+        0,
+        "libc.so.6\n",
+        ""
+      ],
+      "--print-rpath": [
+        0,
+        "/nonexistent\n",
+        ""
+      ],
+      "cacheSection": false
+    },
+    {
+      "editor": "cpp",
+      "name": "remove-cache",
+      "args": [
+        "--remove-needed",
+        "libfoo.so",
+        "--build-resolution-cache"
+      ],
+      "input": "mips.so",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputSHA": "eae1734dacd8bbc4221dff37f3ec33aa4688614a0ef1aa7d836fb23963c4caaa",
+      "sentinel": false,
+      "mode": "0o640",
+      "--print-needed": [
+        0,
+        "libc.so.6\n",
+        ""
+      ],
+      "--print-rpath": [
+        0,
+        "/nonexistent\n",
+        ""
+      ],
+      "cacheSection": true
+    },
+    {
+      "editor": "selected",
+      "name": "cache",
+      "args": [
+        "--build-resolution-cache"
+      ],
+      "input": "mips.so",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+      "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "sentinel": true,
+      "mode": "0o640"
+    },
+    {
+      "editor": "selected",
+      "name": "remove-absent",
+      "args": [
+        "--remove-needed",
+        "does-not-exist.so"
+      ],
+      "input": "mips.so",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "sentinel": false,
+      "mode": "0o640",
+      "--print-needed": [
+        0,
+        "libfoo.so\nlibc.so.6\n",
+        ""
+      ],
+      "--print-rpath": [
+        0,
+        "/nonexistent\n",
+        ""
+      ],
+      "cacheSection": false
+    },
+    {
+      "editor": "selected",
+      "name": "remove-lib",
+      "args": [
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "input": "mips.so",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputSHA": "d4010a203e6f35bbf1cae8e542a2262c04f2d134ed2c1049c9365cd04fe035f2",
+      "sentinel": false,
+      "mode": "0o640",
+      "--print-needed": [
+        0,
+        "libc.so.6\n",
+        ""
+      ],
+      "--print-rpath": [
+        0,
+        "/nonexistent\n",
+        ""
+      ],
+      "cacheSection": false
+    },
+    {
+      "editor": "selected",
+      "name": "remove-cache",
+      "args": [
+        "--remove-needed",
+        "libfoo.so",
+        "--build-resolution-cache"
+      ],
+      "input": "mips.so",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+      "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "sentinel": true,
+      "mode": "0o640"
+    },
+    {
+      "editor": "joined",
+      "name": "cache",
+      "args": [
+        "--build-resolution-cache"
+      ],
+      "input": "mips.so",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+      "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "sentinel": true,
+      "mode": "0o640"
+    },
+    {
+      "editor": "joined",
+      "name": "remove-absent",
+      "args": [
+        "--remove-needed",
+        "does-not-exist.so"
+      ],
+      "input": "mips.so",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "sentinel": false,
+      "mode": "0o640",
+      "--print-needed": [
+        0,
+        "libfoo.so\nlibc.so.6\n",
+        ""
+      ],
+      "--print-rpath": [
+        0,
+        "/nonexistent\n",
+        ""
+      ],
+      "cacheSection": false
+    },
+    {
+      "editor": "joined",
+      "name": "remove-lib",
+      "args": [
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "input": "mips.so",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputSHA": "d4010a203e6f35bbf1cae8e542a2262c04f2d134ed2c1049c9365cd04fe035f2",
+      "sentinel": false,
+      "mode": "0o640",
+      "--print-needed": [
+        0,
+        "libc.so.6\n",
+        ""
+      ],
+      "--print-rpath": [
+        0,
+        "/nonexistent\n",
+        ""
+      ],
+      "cacheSection": false
+    },
+    {
+      "editor": "joined",
+      "name": "remove-cache",
+      "args": [
+        "--remove-needed",
+        "libfoo.so",
+        "--build-resolution-cache"
+      ],
+      "input": "mips.so",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+      "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "sentinel": true,
+      "mode": "0o640"
+    },
+    {
+      "editor": "cpp",
+      "name": "cached-identity",
+      "args": [
+        "--remove-needed",
+        "does-not-exist.so"
+      ],
+      "input": "cpp-cache",
+      "inputSHA": "e1cba0cb730904a9c39a7bdb79a4fff0b8d008de31a9b19efa5045a7465e5382",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputSHA": "e1cba0cb730904a9c39a7bdb79a4fff0b8d008de31a9b19efa5045a7465e5382",
+      "sentinel": false,
+      "mode": "0o640",
+      "--print-needed": [
+        0,
+        "libfoo.so\nlibc.so.6\n",
+        ""
+      ],
+      "--print-rpath": [
+        0,
+        "/nonexistent\n",
+        ""
+      ],
+      "cacheSection": true
+    },
+    {
+      "editor": "cpp",
+      "name": "cached-remove",
+      "args": [
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "input": "cpp-cache",
+      "inputSHA": "e1cba0cb730904a9c39a7bdb79a4fff0b8d008de31a9b19efa5045a7465e5382",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputSHA": "8db2ba498d9e3561a215127a3cad7b8d80723e5c045621a15b29a3402b46f588",
+      "sentinel": false,
+      "mode": "0o640",
+      "--print-needed": [
+        0,
+        "libc.so.6\n",
+        ""
+      ],
+      "--print-rpath": [
+        0,
+        "/nonexistent\n",
+        ""
+      ],
+      "cacheSection": false
+    },
+    {
+      "editor": "selected",
+      "name": "cached-identity",
+      "args": [
+        "--remove-needed",
+        "does-not-exist.so"
+      ],
+      "input": "cpp-cache",
+      "inputSHA": "e1cba0cb730904a9c39a7bdb79a4fff0b8d008de31a9b19efa5045a7465e5382",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputSHA": "e1cba0cb730904a9c39a7bdb79a4fff0b8d008de31a9b19efa5045a7465e5382",
+      "sentinel": false,
+      "mode": "0o640",
+      "--print-needed": [
+        0,
+        "libfoo.so\nlibc.so.6\n",
+        ""
+      ],
+      "--print-rpath": [
+        0,
+        "/nonexistent\n",
+        ""
+      ],
+      "cacheSection": true
+    },
+    {
+      "editor": "selected",
+      "name": "cached-remove",
+      "args": [
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "input": "cpp-cache",
+      "inputSHA": "e1cba0cb730904a9c39a7bdb79a4fff0b8d008de31a9b19efa5045a7465e5382",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: cached foreign replacement requires cache policy\n",
+      "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "sentinel": true,
+      "mode": "0o640"
+    },
+    {
+      "editor": "joined",
+      "name": "cached-identity",
+      "args": [
+        "--remove-needed",
+        "does-not-exist.so"
+      ],
+      "input": "cpp-cache",
+      "inputSHA": "e1cba0cb730904a9c39a7bdb79a4fff0b8d008de31a9b19efa5045a7465e5382",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "outputSHA": "e1cba0cb730904a9c39a7bdb79a4fff0b8d008de31a9b19efa5045a7465e5382",
+      "sentinel": false,
+      "mode": "0o640",
+      "--print-needed": [
+        0,
+        "libfoo.so\nlibc.so.6\n",
+        ""
+      ],
+      "--print-rpath": [
+        0,
+        "/nonexistent\n",
+        ""
+      ],
+      "cacheSection": true
+    },
+    {
+      "editor": "joined",
+      "name": "cached-remove",
+      "args": [
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "input": "cpp-cache",
+      "inputSHA": "e1cba0cb730904a9c39a7bdb79a4fff0b8d008de31a9b19efa5045a7465e5382",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: cached foreign replacement requires cache policy\n",
+      "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "sentinel": true,
+      "mode": "0o640"
+    }
+  ]
+}
