@@ -2,7 +2,7 @@
 
 ## Selected executable
 
-The native build at `1f7b21e5` sets the interpreter and RPATH together on the tested MIPS package, preserves the glibc interpreter identity in the fitting example, and handles the upstream empty-LOAD case. It ran 65 upstream cases successfully with nine skips. The normal repository suite at `30392423` ran 80 cases successfully with one linker-dependent skip. That revision changes the case-60 test alone. Run `sh lean/tests/run.sh` with the native executable and fixture tools described by the harness. Broader upstream parity, general proof of source applicability and whole-port concision remain open. [Product status and research authority](../research/current-plan.json)
+Native source `d62ccfb8` passed the complete project suite with 80 passes and one linker-dependent skip. Upstream recorded 65 passes and nine skips, including the separately executed invalid-ELF case among the passes. On two MIPS32 package layouts the program loaded both dependencies after its installation moved. Its five page-indexed observers share the same traversal. The complete command dependency graph shrank by three physical lines from the previous native build. General source applicability, wider upstream parity and whole-port concision remain open. [Product status and evidence](../research/current-plan.json)
 
 ## Production entry points — 2026-11-19
 

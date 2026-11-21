@@ -2,7 +2,7 @@
 
 ## Current implementation
 
-The local `integration/lean-elf` branch carries the executable. The native build at `1f7b21e5` and the normal test revision `30392423` passed the bounded checks listed in [the product plan](current-plan.json). The authoritative ongoing research is on `audit/lean-rebased-upstream`. Read its architectural summary with `git show audit/lean-rebased-upstream:research/README.md`.
+The local `integration/lean-elf` branch carries the executable. The native build and normal test source are `d62ccfb8`. The authoritative ongoing research is on `audit/lean-rebased-upstream`. Read its architectural summary with `git show audit/lean-rebased-upstream:research/README.md`. [Product status and suite results](current-plan.json)
 
 ## Historical research snapshot
 

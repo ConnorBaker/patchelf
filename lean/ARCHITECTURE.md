@@ -2,6 +2,8 @@
 
 ## Current design
 
+`View.worldValues` reads the current program headers and enumerates the chosen page sizes and ordered LOAD layers. Each consumer supplies its own observation. Object initializers are read once per page, GNU version requirements once per elected program-table origin, and the interpreter by its mapped name. This preserves the independent conditions under which each read can succeed. [Shared reader](Patchelf/Elf/ClassCacheNotes.lean)
+
 For interpreter edits the section stores the counted operand, the first PT_INTERP gives Linux a file pathname, and the registered glibc loader name comes from the program table and bytes in mapped memory. The ordinary flag entry computes candidate bytes, then reopens those consumers. In the grouped path operation, the intermediate file feeds the next operation in memory before publication. Its concrete file layout can differ with allocation order. Source-sufficient proofs for complete edits range over restricted input families. The ongoing proof and the placement alternatives are described by `git show audit/lean-rebased-upstream:research/denotational-design-review.md`.
 
 This document describes the **structure** of the Lean rewrite — how the
