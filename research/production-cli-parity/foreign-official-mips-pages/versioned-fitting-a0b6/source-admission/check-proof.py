@@ -12,9 +12,12 @@ here = Path(__file__).resolve().parent
 args = argparse.ArgumentParser(description=__doc__)
 args.add_argument("--sdk", type=Path, required=True, help="Lean 4.29.1 bin directory")
 args.add_argument("--lib", type=Path, required=True, help="matched production .olean library")
+args.add_argument("--manifest", type=Path, default=here / "bindings.json.gz")
+args.add_argument("--cases", action="store_true", help="run adjacent control driver when provided")
 cfg = args.parse_args()
+here = cfg.manifest.resolve().parent
 sdk, parent = cfg.sdk.resolve(), cfg.lib.resolve()
-record = json.loads(gzip.decompress((here / "bindings.json.gz").read_bytes()))
+record = json.loads(gzip.decompress(cfg.manifest.read_bytes()))
 nodes = record["nodes"]
 sha = lambda b: hashlib.sha256(b).hexdigest()
 with tempfile.TemporaryDirectory() as temp:
@@ -39,7 +42,7 @@ with tempfile.TemporaryDirectory() as temp:
         assert sha(data) == n["source"], mod
         fn.write_bytes(data)
         donor = parent / target.with_suffix(".olean")
-        if (route.get("commit", "").startswith("7e6a0ef5") and donor.exists() and
+        if (route.get("commit", "").startswith(record.get("product", "7e6a0ef5")) and donor.exists() and
                 sha(donor.read_bytes()) == n["olean"]):
             for ending in [".olean", ".olean.private", ".olean.server", ".ir"]:
                 old = parent / target.with_suffix(ending)
@@ -62,4 +65,6 @@ with tempfile.TemporaryDirectory() as temp:
         done.add(mod)
     check(record["root"])
     subprocess.run([sdk / "leanchecker", record["root"]], env=env, check=True)
+    if cfg.cases:
+        subprocess.run(["python3", here / "cases.py", "--lean", sdk / "lean", "--lib", lib], check=True)
     print(len(done), "source/artifact pairs,", sum(len(n["direct"]) for n in nodes.values()), "project bindings")

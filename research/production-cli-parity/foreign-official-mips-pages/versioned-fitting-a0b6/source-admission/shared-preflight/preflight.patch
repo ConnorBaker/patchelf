@@ -1,0 +1,92 @@
+diff --git a/lean/Patchelf/Elf/ClassPathSlot.lean b/lean/Patchelf/Elf/ClassPathSlot.lean
+index 93b3e63b7..30883eb6b 100644
+--- a/lean/Patchelf/Elf/ClassPathSlot.lean
++++ b/lean/Patchelf/Elf/ClassPathSlot.lean
+@@ -220,11 +220,30 @@ def mipsFitReads (v : View) (src : ByteArray) (dyn pool : Section) (slot : Span)
+       reads ← MappedPathSet.versionRoleReads v src layers rr strings count reads
+   return reads
+ 
+-/-- The fitting replacement profile checks every physical DYNAMIC string owner
+-    and every linked symbol name. Unknown linked users
+-    require the allocating writer or another interpretation of their references. -/
+-def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Nat := 4096)
+-    (needed : Option ByteArray := none) (versionedMips : Bool := false) : Except String ByteArray := do
++/-- Original section, program and spelling selections consumed by a fitted replacement. -/
++structure SlotPlan where
++  view : View
++  dynamic : Section
++  pool : Section
++  strings : ByteArray
++  active : Array (Nat × Nat)
++  index : Nat
++  start : Nat
++  length : Nat
++  oldTag : Nat
++  tag : Nat
++  refs : Array (Nat × ByteArray)
++  roles : List (Array (Nat × ByteArray))
++  definitions : Option VersionDefinitions
++  mips : Bool
++  alternatives : Bool
++  writable : Bool
++  shared : Bool
++  window : Span
++
++/-- A successful unchanged request returns none. All reads select from the input. -/
++def prepareSlot (input text : ByteArray) (force : Bool) (needed : Option ByteArray)
++    (versionedMips : Bool) : Except String (Option SlotPlan) := do
+   let v ← view input
+   let f := v.format
+   let dyn ← v.section input ".dynamic"
+@@ -246,18 +265,14 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
+       "fitted dependency replacement requires its source i386 name"
+   if old == text && oldTag == tag then
+     if needed.isSome then
+-      if (agreeI386Strings input).isOk then return input
+-    else if (checkSetStringRoles input input text tag []).isOk then return input
++      if (agreeI386Strings input).isOk then return none
++    else if (checkSetStringRoles input input text tag []).isOk then return none
+   need (oldTag == tag || (v.i386Pages input).isSome) "path-tag conversion requires the dynamic table writer"
+   need (!(v.section input ".note.nixos.ldcache").isOk) "cache invalidation required"
+   need (dyn.link == ds && ds != v.names && (← v.backing input pool.addr pool.file.len) == pool.file)
+     "string pool ownership differs"
+   let refs ← v.dynamicStrings input
+   let roles ← v.stringRoles input
+-  let roleEffect := fun (visible : ByteArray) => roles.map fun rows =>
+-    match needed with
+-    | some name => replacedStrings rows 1 (some name) visible
+-    | none => rows.map fun (k,val) => if pathTag k then (tag,visible) else (k,val)
+   if (v.i386Pages input).isNone then
+     need (roles.all (· == refs)) "source dynamic meanings differ"
+   let machine := f.field input f.header 0 .machine
+@@ -308,12 +323,28 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
+   let window : Span := ⟨pool.file.pos+start,old.size+1⟩
+   writable ← clearance writable (!window.overlaps v.ehdr && !window.overlaps v.sht &&
+     !window.overlaps v.pht && v.exclusive window (some pool)) "path overlaps retained data"
++  return some ⟨v,dyn,pool,strings,active,i,start,old.size,oldTag,tag,refs,roles,defs,
++    mips,alternatives,writable,sharedString,window⟩
++
++/-- The fitting replacement profile checks every physical DYNAMIC string owner
++    and every linked symbol name. Unknown linked users
++    require the allocating writer or another interpretation of their references. -/
++def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Nat := 4096)
++    (needed : Option ByteArray := none) (versionedMips : Bool := false) : Except String ByteArray := do
++  let some plan ← prepareSlot input text force needed versionedMips | return input
++  let ⟨v,dyn,pool,strings,active,i,start,length,oldTag,tag,refs,roles,defs,
++    mips,alternatives,writable,sharedString,window⟩ := plan
++  let physical := v.format.dynamic
++  let roleEffect := fun (visible : ByteArray) => roles.map fun rows =>
++    match needed with
++    | some name => replacedStrings rows 1 (some name) visible
++    | none => rows.map fun (k,val) => if pathTag k then (tag,visible) else (k,val)
+   let ordinary ← if mips then do
+     need (writable && !sharedString) "shared MIPS path slot"
+     let reads ← mipsFitReads v input dyn pool window
+-    let patch := rewritePathRange (window.bytes input) 0 old.size text
++    let patch := rewritePathRange (window.bytes input) 0 length text
+     DynamicRows.write input [(window,patch)] (reads.filter (·.overlaps window))
+-  else pure (if writable then rewritePathRange input window.pos (window.pos+old.size) text else input)
++  else pure (if writable then rewritePathRange input window.pos (window.pos+length) text else input)
+   let (out,pos) ← if sharedString then do
+     -- A live physical row still names the old pool bytes. Keep its index and
+     -- bytes while the search-path row names the new spelling at the pool end.
