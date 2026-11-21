@@ -1,0 +1,46 @@
+{
+  "product": "f400bea0a4eff246562695bfc26b4ea419da0b17",
+  "compiler": {
+    "version": "4.29.1",
+    "commit": "f72c35b3f637c8c6571d353742168ab66cc22c00",
+    "tested_arch": "aarch64-unknown-linux-gnu",
+    "lean_sha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+    "flags": [
+      "-DwarningAsError=true"
+    ]
+  },
+  "canonical_guard_sources": "38f532438ccdf52009fee3ab7a90dfb57005fb0d",
+  "fixtures": "8d7683ef2f9375d7602b9f435108fb4ffeab51ae",
+  "baseline": "108bf2d00",
+  "carried": "112d46919",
+  "cli_archive": "b17aacb0a",
+  "comparison": [
+    "8b1fd53a8e2427e0b7ce635562a8d3fbe399055e",
+    "18c55c9a"
+  ],
+  "literal_main": "bcb90f78b",
+  "source_only": true,
+  "production_delta": 0,
+  "public_runtime_payload": "ByteArray; subtype proof erased",
+  "replay": {
+    "edges": 373,
+    "kernel": "PASS",
+    "literal_outputs": 10,
+    "matching_recorded_public_facets": 163,
+    "physical": 34913,
+    "product_reused": true,
+    "root": "PublicFile",
+    "source_cases": 16,
+    "sources": 163
+  },
+  "fresh_research_modules": 57,
+  "reused_product_modules": 106,
+  "full_cold_product_replay_executed_in_this_review": false,
+  "native_scope": "Root independently matched10 full outputs; literal-main owner matched8 actual normal invocations",
+  "limits": [
+    "No proof of all original ELF inputs or whole loader validity",
+    "First public profile excludes OS-content program payloads apart from excluded STACK/RELRO and excludes resolution caches",
+    "The IO equation preserves actual IO failures; it does not imply durable/atomic write, copied permissions, or preservation of aliased source inodes",
+    "Debugger destination address/writability retained; initial destination byte may change under tag aliasing"
+  ]
+}
