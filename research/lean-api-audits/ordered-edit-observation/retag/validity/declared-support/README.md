@@ -36,3 +36,5 @@ python3 replay.py --repo "$REPO" --sdk "$SDK_BIN" --old "$DIRECT_912" \
 ```
 
 The optional last two inputs enable the installed Bash comparison. Original fixture generation uses the registered package build and the host C compiler. This evidence binds the 298e→5854 comparison. The implementation integration branch 229ce6249 shares ceeccc32 as merge base; applying the validator there needs a separate integration source and caller binding.
+
+The general default-pool characterization at `1ca39d78f` separately proves wire validation equivalent to parsing plus loader geometry and declared support. Its pointwise backing predicate is equivalent to the failed-search boolean used here. It can supply both directions for the ordinary default pools. The two-pool forms here also cover the independent pool parameters passed by the stored-path reader. The retag caller supplies the original-to-emitted table and size transport in either formulation. [General validator characterization](../../empty-support/WireValidation.lean)
