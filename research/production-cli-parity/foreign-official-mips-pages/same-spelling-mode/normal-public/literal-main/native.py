@@ -19,6 +19,11 @@ with tempfile.TemporaryDirectory() as directory:
     assert (b'processing' in proc.stderr)==debug
     rows.append(dict(input=source.name,original=original,force=force,debugEnvPresent=debug,output=sha(dest),chmodExecutable=True))
     dest.unlink()
+ missingChmod=pathlib.Path(directory)/'no-chmod'
+ expected=predicted/'free.elffalse'
+ q=subprocess.run([binary,'--output',str(missingChmod),'--set-rpath','/nonexistent',str(inputs/'fixtures/free.elf')],env=dict(os.environ,PATH=''),capture_output=True)
+ assert q.returncode==1 and missingChmod.read_bytes()==expected.read_bytes() and b'chmod' in q.stderr,(q.returncode,q.stderr)
+ external=dict(exit=q.returncode,published=sha(missingChmod),stderrMentionsChmod=True)
  neg=subprocess.run([binary,'--output'],capture_output=True)
  assert neg.returncode==1 and neg.stderr==b'patchelf: missing argument\n'
-print(json.dumps(dict(native=digest,runs=rows,negative=dict(exit=1,stderr=neg.stderr.decode())),indent=2))
+print(json.dumps(dict(native=digest,runs=rows,externalFailure=external,negative=dict(exit=1,stderr=neg.stderr.decode())),indent=2))
