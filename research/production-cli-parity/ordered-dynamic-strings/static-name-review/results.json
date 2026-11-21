@@ -1,0 +1,1213 @@
+{
+  "source": "c9a834d5edea054edaf273129ac5adecee31fbf0062ea3f48cbc79620759c445",
+  "native": "c5f0be9097aefe027baf43691c54b194a8a67cbea0c477401607826d8754b662",
+  "cases": [
+    {
+      "case": "base",
+      "edits": [],
+      "source_sha": "c9a834d5edea054edaf273129ac5adecee31fbf0062ea3f48cbc79620759c445",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            },
+            "5f44594e414d4943",
+            "5f474c4f42414c5f4f46465345545f5441424c455f",
+            "5f7374617274",
+            "63686f696365",
+            "5f5f6273735f7374617274",
+            "5f6564617461",
+            "62"
+          ]
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            },
+            "5f44594e414d4943",
+            "5f474c4f42414c5f4f46465345545f5441424c455f",
+            "5f7374617274",
+            "63686f696365",
+            "5f5f6273735f7374617274",
+            "5f6564617461",
+            "62"
+          ]
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "link-dynstr",
+      "edits": [
+        [
+          17188,
+          1
+        ]
+      ],
+      "source_sha": "a4775582894d6648b4525dad2668cf8b2508abaa02090b90b911cb621267f607",
+      "status": 1,
+      "diagnostic": "patchelf: no compatible stored index and path bytes are shared or too short\n",
+      "before": [
+        [
+          12,
+          1,
+          [
+            {
+              "unnamed": true
+            },
+            {
+              "invalid": 513
+            },
+            {
+              "invalid": 522
+            },
+            {
+              "invalid": 556
+            },
+            {
+              "invalid": 544
+            },
+            {
+              "invalid": 551
+            },
+            {
+              "invalid": 563
+            },
+            "62"
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    },
+    {
+      "case": "bad-link",
+      "edits": [
+        [
+          17188,
+          255
+        ]
+      ],
+      "source_sha": "44395d5407792d0ede28f8dfcf2fffaea52523937afdca19e5a6ff8e05a35c23",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        "error link"
+      ],
+      "after": [
+        "error link"
+      ],
+      "same_names": true
+    },
+    {
+      "case": "wrong-pool-kind",
+      "edits": [
+        [
+          17208,
+          1
+        ]
+      ],
+      "source_sha": "4ab1ebd7968c4bc6064e021810bd14e97dd15bfca94a30b06309eda16d2b8bb3",
+      "status": 1,
+      "diagnostic": "patchelf: distinct runtime DYNAMIC rows require another placement\n",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            },
+            "5f44594e414d4943",
+            "5f474c4f42414c5f4f46465345545f5441424c455f",
+            "5f7374617274",
+            "63686f696365",
+            "5f5f6273735f7374617274",
+            "5f6564617461",
+            "62"
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    },
+    {
+      "case": "stride32",
+      "edits": [
+        [
+          17200,
+          32
+        ]
+      ],
+      "source_sha": "ff2901463ea1f8c0db5a1aa923625e3c570378d348679cb105024c11e7fe66fd",
+      "status": 1,
+      "diagnostic": "patchelf: distinct runtime DYNAMIC rows require another placement\n",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            },
+            "5f44594e414d4943",
+            "5f474c4f42414c5f4f46465345545f5441424c455f",
+            "5f7374617274",
+            "63686f696365",
+            "5f5f6273735f7374617274",
+            "5f6564617461",
+            "62"
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    },
+    {
+      "case": "size16",
+      "edits": [
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "6be3c7840bef485ce329e4f9abd97a19919972ac954b6e5d27a3eae67db73adc",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            }
+          ]
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            }
+          ]
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "empty",
+      "edits": [
+        [
+          17184,
+          0
+        ]
+      ],
+      "source_sha": "ae4892c0a20faa3883df13756928244fef3743b71d260b78a3ce8a9bd375262b",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          []
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          []
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "name7-0",
+      "edits": [
+        [
+          16500,
+          0
+        ]
+      ],
+      "source_sha": "da05f05b66de37156d273978f533691bd982262364ede41a4e86b8cfb942fa21",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            },
+            "5f44594e414d4943",
+            "5f474c4f42414c5f4f46465345545f5441424c455f",
+            "5f7374617274",
+            "63686f696365",
+            "5f5f6273735f7374617274",
+            "5f6564617461",
+            {
+              "unnamed": true
+            }
+          ]
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            },
+            "5f44594e414d4943",
+            "5f474c4f42414c5f4f46465345545f5441424c455f",
+            "5f7374617274",
+            "63686f696365",
+            "5f5f6273735f7374617274",
+            "5f6564617461",
+            {
+              "unnamed": true
+            }
+          ]
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "name7-1",
+      "edits": [
+        [
+          16500,
+          1
+        ]
+      ],
+      "source_sha": "0c6be4092fc709c17dd3d442c7012cebef5e225f3e5706ca858e3c1938fed1a3",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            },
+            "5f44594e414d4943",
+            "5f474c4f42414c5f4f46465345545f5441424c455f",
+            "5f7374617274",
+            "63686f696365",
+            "5f5f6273735f7374617274",
+            "5f6564617461",
+            "63686f696365"
+          ]
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            },
+            "5f44594e414d4943",
+            "5f474c4f42414c5f4f46465345545f5441424c455f",
+            "5f7374617274",
+            "63686f696365",
+            "5f5f6273735f7374617274",
+            "5f6564617461",
+            "63686f696365"
+          ]
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "name7-10",
+      "edits": [
+        [
+          16500,
+          10
+        ]
+      ],
+      "source_sha": "2404a1f4a22d6930f08906b0c53d9528dabd9d62915f97ce6f5e0f21ed999c4c",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            },
+            "5f44594e414d4943",
+            "5f474c4f42414c5f4f46465345545f5441424c455f",
+            "5f7374617274",
+            "63686f696365",
+            "5f5f6273735f7374617274",
+            "5f6564617461",
+            "6263686f6963652e736f"
+          ]
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            },
+            "5f44594e414d4943",
+            "5f474c4f42414c5f4f46465345545f5441424c455f",
+            "5f7374617274",
+            "63686f696365",
+            "5f5f6273735f7374617274",
+            "5f6564617461",
+            "6263686f6963652e736f"
+          ]
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "name7-31",
+      "edits": [
+        [
+          16500,
+          31
+        ]
+      ],
+      "source_sha": "8cd3f0bc745dcdbf1b6394db2872d075a1d8426b74dca9559f09a3c6a8ff7286",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            },
+            "5f44594e414d4943",
+            "5f474c4f42414c5f4f46465345545f5441424c455f",
+            "5f7374617274",
+            "63686f696365",
+            "5f5f6273735f7374617274",
+            "5f6564617461",
+            "585858585858585858"
+          ]
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            },
+            "5f44594e414d4943",
+            "5f474c4f42414c5f4f46465345545f5441424c455f",
+            "5f7374617274",
+            "63686f696365",
+            "5f5f6273735f7374617274",
+            "5f6564617461",
+            "585858585858585858"
+          ]
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "name7-574",
+      "edits": [
+        [
+          16500,
+          574
+        ]
+      ],
+      "source_sha": "529f448c55561878388435cb538afd47cdb9a22f1000771065910c4c126114b8",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            },
+            "5f44594e414d4943",
+            "5f474c4f42414c5f4f46465345545f5441424c455f",
+            "5f7374617274",
+            "63686f696365",
+            "5f5f6273735f7374617274",
+            "5f6564617461",
+            ""
+          ]
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            },
+            "5f44594e414d4943",
+            "5f474c4f42414c5f4f46465345545f5441424c455f",
+            "5f7374617274",
+            "63686f696365",
+            "5f5f6273735f7374617274",
+            "5f6564617461",
+            ""
+          ]
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "name7-575",
+      "edits": [
+        [
+          16500,
+          575
+        ]
+      ],
+      "source_sha": "152ccc46e8288888559de54a9aa79a58813e8c19305e20854f1c63e3df9af43e",
+      "status": 1,
+      "diagnostic": "patchelf: distinct runtime DYNAMIC rows require another placement\n",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            },
+            "5f44594e414d4943",
+            "5f474c4f42414c5f4f46465345545f5441424c455f",
+            "5f7374617274",
+            "63686f696365",
+            "5f5f6273735f7374617274",
+            "5f6564617461",
+            {
+              "invalid": 575
+            }
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    },
+    {
+      "case": "name7-4294967295",
+      "edits": [
+        [
+          16500,
+          4294967295
+        ]
+      ],
+      "source_sha": "cc962c94ddc5602b6b5cf0c846edee6be7ec1ae71cc7c21a4dbcc34a42f8bbd1",
+      "status": 1,
+      "diagnostic": "patchelf: distinct runtime DYNAMIC rows require another placement\n",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            },
+            "5f44594e414d4943",
+            "5f474c4f42414c5f4f46465345545f5441424c455f",
+            "5f7374617274",
+            "63686f696365",
+            "5f5f6273735f7374617274",
+            "5f6564617461",
+            {
+              "invalid": 4294967295
+            }
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    },
+    {
+      "case": "alias-dynvalue-0",
+      "edits": [
+        [
+          17180,
+          16216
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "9bf0690050acad0fc49f49da4aa8ef1b0376609c7bec5fa6ec8b7c3b5458e864",
+      "status": 1,
+      "diagnostic": "patchelf: distinct runtime DYNAMIC rows require another placement\n",
+      "before": [
+        [
+          12,
+          13,
+          [
+            "6c696263686f6963652e736f"
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    },
+    {
+      "case": "alias-dynvalue-1",
+      "edits": [
+        [
+          17180,
+          16224
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "a8d4e6dcf4b9246399c2bc328573eda04cd5396f504d37336f7da68ec9d5206a",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          [
+            "244f524947494e2f62"
+          ]
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          [
+            "244f524947494e2f62"
+          ]
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "alias-dynvalue-2",
+      "edits": [
+        [
+          17180,
+          16232
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "52c098aef4fe9b835bef801b81fa2ed1aef18ad2b06540669a5fc35d6e5b0f90",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          [
+            ""
+          ]
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          [
+            ""
+          ]
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "alias-dynvalue-3",
+      "edits": [
+        [
+          17180,
+          16240
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "5eff73126ea2f589fc67877b45c08cec12e167b9a41e58e6ea85b9636d954bf1",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          [
+            ""
+          ]
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          [
+            ""
+          ]
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "alias-dynvalue-4",
+      "edits": [
+        [
+          17180,
+          16248
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "0f4e0c3522613888670f63092f1314ec51e39208ea46e7260fa764e7f3399e2c",
+      "status": 1,
+      "diagnostic": "patchelf: distinct runtime DYNAMIC rows require another placement\n",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "invalid": 32768
+            }
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    },
+    {
+      "case": "alias-dynvalue-5",
+      "edits": [
+        [
+          17180,
+          16256
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "436251909fc6f598c6f116134f9cc581ccda641a6bd108cae7c1487b74f65eba",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          [
+            ""
+          ]
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          [
+            ""
+          ]
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "alias-dynvalue-6",
+      "edits": [
+        [
+          17180,
+          16264
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "f0885607733ad0d8368e67f54daa309c8d1797361ccb530cb717c1fbda4898e6",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          [
+            ""
+          ]
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          [
+            ""
+          ]
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "alias-dynvalue-7",
+      "edits": [
+        [
+          17180,
+          16272
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "60bd2eb438cb2a01cd05f6783d5e71898961425f43642f736c446438af4da7ac",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          [
+            "652e736f"
+          ]
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          [
+            "652e736f"
+          ]
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "alias-dynvalue-8",
+      "edits": [
+        [
+          17180,
+          16280
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "903cd77b6a31215d0e4706b60c1fe9e7955278e0d64de2028afdc0b8e8742eae",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            }
+          ]
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          [
+            {
+              "unnamed": true
+            }
+          ]
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "alias-dynvalue-9",
+      "edits": [
+        [
+          17180,
+          16288
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "a581a4caa30499a1954404535dba930092b90d694ceaf798ead0bce50c90b830",
+      "status": 1,
+      "diagnostic": "patchelf: distinct runtime DYNAMIC rows require another placement\n",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "invalid": 45044
+            }
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    },
+    {
+      "case": "alias-dynvalue-10",
+      "edits": [
+        [
+          17180,
+          16296
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "b5b8645234f5133f653c11f9fc8e210fbcc2687f66ebafde8197040e72851bbc",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          [
+            "6c696263686f6963652e736f"
+          ]
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          [
+            "6c696263686f6963652e736f"
+          ]
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "alias-dynvalue-11",
+      "edits": [
+        [
+          17180,
+          16304
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "3a4f5bd22c5181b1d94efea0bc9e70d727deab50ec34cee2f88489bc3b9a0706",
+      "status": 0,
+      "diagnostic": "",
+      "before": [
+        [
+          12,
+          13,
+          [
+            "2e736f"
+          ]
+        ]
+      ],
+      "after": [
+        [
+          12,
+          13,
+          [
+            "2e736f"
+          ]
+        ]
+      ],
+      "same_names": true
+    },
+    {
+      "case": "alias-dynvalue-12",
+      "edits": [
+        [
+          17180,
+          16312
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "3bb29f36f1f234555a8d3a608b83218dcd3e2d55fa80772f986aa907f1f602cb",
+      "status": 1,
+      "diagnostic": "patchelf: distinct runtime DYNAMIC rows require another placement\n",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "invalid": 32832
+            }
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    },
+    {
+      "case": "alias-dynvalue-13",
+      "edits": [
+        [
+          17180,
+          16320
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "74cbbb981e5d0a3fcaec5ea0466fbaebbc3249821b10a580c17db9bd8a7eef75",
+      "status": 1,
+      "diagnostic": "patchelf: distinct runtime DYNAMIC rows require another placement\n",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "invalid": 134217728
+            }
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    },
+    {
+      "case": "alias-write-4125",
+      "edits": [
+        [
+          17180,
+          4125
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "e1b04c225cc95143717c41885cc2f09847d5f490dcc8724cdfacab446cb973ce",
+      "status": 1,
+      "diagnostic": "patchelf: no compatible stored index and path bytes are shared or too short\n",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "invalid": 1163264098
+            }
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    },
+    {
+      "case": "alias-write-4124",
+      "edits": [
+        [
+          17180,
+          4124
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "55203817a768677cf4b92fdb661121dd29e182d6a297c9c5ea8f991624d93df1",
+      "status": 1,
+      "diagnostic": "patchelf: no compatible stored index and path bytes are shared or too short\n",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "invalid": 1442865711
+            }
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    },
+    {
+      "case": "alias-write-20508",
+      "edits": [
+        [
+          17180,
+          20508
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "d0fbaf699ed6ef1a9dced7ba935927b3f2cd846d835f2f6c1b1743dee3a37acc",
+      "status": 1,
+      "diagnostic": "patchelf: distinct runtime DYNAMIC rows require another placement\n",
+      "before": [
+        [
+          12,
+          13,
+          [
+            {
+              "invalid": 1476420143
+            }
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    },
+    {
+      "case": "alias-write-21924",
+      "edits": [
+        [
+          17180,
+          21924
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "f132e0d203445854e64f56af539729990580536e18d2df5ad3a3be8d0a4818cb",
+      "status": 1,
+      "diagnostic": "patchelf: distinct runtime DYNAMIC rows require another placement\n",
+      "before": [
+        [
+          12,
+          13,
+          [
+            "6c696263686f6963652e736f"
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    },
+    {
+      "case": "alias-write-28504",
+      "edits": [
+        [
+          17180,
+          28504
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "08a19cfea5212cf2ca9de2182cecfc60c1c7b580d8866c719bc21ff1f529dbc0",
+      "status": 1,
+      "diagnostic": "patchelf: distinct runtime DYNAMIC rows require another placement\n",
+      "before": [
+        [
+          12,
+          13,
+          [
+            "6c696263686f6963652e736f"
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    },
+    {
+      "case": "alias-write-28512",
+      "edits": [
+        [
+          17180,
+          28512
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "0dd04c072e1bbaa2494760d92c9ed9bf94eb99812b14c5192344eeb09505238c",
+      "status": 1,
+      "diagnostic": "patchelf: distinct runtime DYNAMIC rows require another placement\n",
+      "before": [
+        [
+          12,
+          13,
+          [
+            "244f524947494e2f62"
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    },
+    {
+      "case": "alias-write-28500",
+      "edits": [
+        [
+          17180,
+          28500
+        ],
+        [
+          17184,
+          16
+        ]
+      ],
+      "source_sha": "06529afd66278a357a1b6ed7f7532244f6a13228f18788498fa1bcf9b1b01e49",
+      "status": 1,
+      "diagnostic": "patchelf: distinct runtime DYNAMIC rows require another placement\n",
+      "before": [
+        [
+          12,
+          13,
+          [
+            "63686f696365"
+          ]
+        ]
+      ],
+      "after": null,
+      "same_names": null
+    }
+  ]
+}
