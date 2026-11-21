@@ -71,6 +71,7 @@ with tempfile.TemporaryDirectory(prefix='reissue-cases-') as td:
   run([sdk/'lean',context/'Unregistered.lean'],w,env)
   run([sys.executable,context/'split.py'],w,env)
   assert run([sdk/'lean',here/'Controls.lean'],w,env)==(here/'minimum-controls.log').read_bytes()
+  assert run([sdk/'lean',here/'Foreign.lean'],w,env)==(here/'foreign-proof.log').read_bytes()
   if args.guest:
    result=run([sys.executable,here/'series-guest.py',data,w/'series',*[p.resolve() for p in args.guest]],w,env)
    assert json.loads(result)==json.loads((here/'min-guest.json').read_bytes())
