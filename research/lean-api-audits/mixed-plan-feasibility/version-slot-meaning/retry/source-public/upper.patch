@@ -1,0 +1,431 @@
+--- a/CertifiedPlan.lean
++++ b/CertifiedPlan.lean
+@@ -1,11 +1,20 @@
+ import ProjectChangedFile
+ import NominalSpellingEffect
+ import NoteByUse
+-import BindingTarget
++import RetryBinding
++import ExactPlan
+ open Patchelf.Elf ClassView StoredNeeded MappedRequirements NeededReplacement ClassView.NeededRoleRows VersionWord.Joint
+ namespace MixedStorage
+ set_option linter.unusedSimpArgs false
+-private theorem certifiedResult (h : elect src = .ok (some s)) (w : mixedPathPlan src path names s = .ok ws)
++inductive Route (src path : ByteArray) (ps : List Names) (s : Source) (ws : Words) : Prop where
++| first (plan : mixedPathPlan src path ps s = .ok ws)
++| retry {first bad} (initial : mixedPathPlan src path ps s = .ok first)
++    (read : elect (emit src first) = .ok (some bad))
++    (mismatch : (s.objectData == bad.objectData && rolesMeaning s.view.format s.roles ps == rolesMeaning bad.view.format bad.roles []) = false)
++    (present : s.roles.any (·.symbols.version.isSome) = true)
++    (plan : mixedPathPlan src path ps s true = .ok ws)
++
++private theorem certifiedResult (h : elect src = .ok (some s)) (route : Route src path names s ws)
+     (dst : elect (emit src ws) = .ok (some t))
+     (same : (s.objectData == t.objectData && rolesMeaning s.view.format s.roles names == rolesMeaning t.view.format t.roles []) = true)
+     (effect : Effect src (emit src ws) names)
+@@ -16,8 +25,12 @@
+   obtain ⟨owners,vs,h1,h2⟩ := effect
+   have nominal : checkObservation true (owners.map (action names),vs) (emit src ws) = .ok () := by
+     simp [checkObservation,h2,bind,Except.bind,pure,Except.pure]
+-  simp only [mixedPathSpelling,h,w,dst,same,need,if_true,h1,nominal,role.checked,ops,before,free,
+-    bind,Except.bind,pure,Except.pure]
++  cases route with
++  | first w => simp [mixedPathSpelling,h,w,dst,same,need,h1,nominal,role.checked,ops,before,free,
++      bind,Except.bind,pure,Except.pure]
++  | retry initial read mismatch present plan =>
++    simp [mixedPathSpelling,h,initial,read,mismatch,present,plan,dst,same,need,h1,nominal,role.checked,ops,before,free,
++      bind,Except.bind,pure,Except.pure,Option.bind,Except.toOption,Option.join,guard, Bool.and_eq_true_iff.mp same]
+ structure Certificate (src path : ByteArray) (names : List Names) where
+   ws : Words
+   success : mixedPathSpelling src path names = .ok (emit src ws)
+@@ -29,9 +42,8 @@
+     s.objectData = t.objectData ∧ (rolesMeaning s.view.format s.roles names == rolesMeaning t.view.format t.roles []) = true
+ 
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+-def certify (src path : ByteArray) (names : List Names) : Except String (Certificate src path names) := do
+-  let o ← owner src
+-  let ⟨ws,plan⟩ ← record (mixedPathPlan src path names o.source)
++def verifyChosen (src path : ByteArray) (names : List Names) (o : Owner src) (ws : Words)
++    (plan : Route src path names o.source ws) : Except String (Certificate src path names) := do
+   let ⟨valid⟩ ← needProof (Licensed src ws []) "inconsistent writes"
+   let p ← whole src ws o valid
+   let ⟨old,read⟩ ← record (do (← view src).stringRoles src pathStringTag)
+@@ -41,9 +53,12 @@
+     ⟨old,p.nine,read,p.nineRead,action⟩
+   let s := o.source
+   let t := p.target
+-  let ⟨version⟩ ← needProof ((s.objectData == t.objectData &&
+-    rolesMeaning s.view.format s.roles names == rolesMeaning t.view.format t.roles []) = true)
+-    "projected startup or binding differs"
++  let ⟨ver⟩ ← needProof (s.view.format.wide = t.view.format.wide ∧ s.view.format.msb = t.view.format.msb ∧
++    (s.objectData == t.objectData) = true ∧ (s.roles.map (rawBasis names) == t.roles.map (rawBasis [])) = true) "changed projected role resources"
++  have fmt : s.view.format = t.view.format := by
++    have extF (u v : Format) (a : u.wide=v.wide) (b : u.msb=v.msb) : u=v := by cases u; cases v; simp_all
++    exact extF _ _ ver.1 ver.2.1
++  have version := sameFromBasis s t fmt (eq_of_beq ver.2.2.1) (eq_of_beq ver.2.2.2)
+   let ⟨effect⟩ ← nominalEffect src ws names valid
+   let ⟨note,before,after⟩ ← NoteSelectors.checked src ws
+   let ⟨safe⟩ ← needProof (roleNotesCacheFree note = true ∧ s.view.linuxI386 src = true) "unexpected source note role"
+@@ -59,5 +74,16 @@
+   have eqs := Bool.and_eq_true_iff.mp version
+   return ⟨ws,certifiedResult o.elected plan p.elected version effect requested ops before safe.1,requested,
+     fourRead,p.retained,ops,s,t,o.elected,p.elected,eq_of_beq eqs.1,eqs.2⟩
++def certifyRetry (src path : ByteArray) (names : List Names) (codes : List Nat) :
++    Except String (Certificate src path names) := do
++  let o ← owner src
++  let some ⟨w,initial⟩ := Feasibility.exactPlan src path names o.source false codes | throw "preferred pair lacks source resources"
++  let ⟨lic⟩ ← needProof (Licensed src w []) "invalid preferred writes"
++  let old ← whole src w o lic
++  let ⟨mismatch⟩ ← needProof ((Mixed.atOrdinal o.source names 0 1 == Mixed.atOrdinal old.target [] 0 1) = false)
++    "first import retained"
++  let ⟨present⟩ ← needProof (o.source.roles.any (·.symbols.version.isSome) = true) "no elected version table"
++  let some ⟨ws,plan⟩ := Feasibility.exactPlan src path names o.source true codes | throw "protected pair lacks source resources"
++  verifyChosen src path names o ws (.retry initial old.elected (ordinalMismatch (ne_of_beq_false mismatch)) present plan)
+ end MixedStorage
+-#print axioms MixedStorage.certify
++#print axioms MixedStorage.certifyRetry
+--- a/ChangedCommand.lean
++++ b/ChangedCommand.lean
+@@ -3,8 +3,8 @@
+ open Patchelf Elf CLI ClassView StoredNeeded MappedRequirements VersionReference
+ namespace MixedStorage
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+-def Published (src text newName : ByteArray) : Prop :=
+-  ∃ dst s t, elect src = .ok (some s) ∧ elect dst = .ok (some t) ∧ s.objectData = t.objectData ∧
++def PublishedAt (src text newName dst : ByteArray) : Prop :=
++  ∃ s t, elect src = .ok (some s) ∧ elect dst = .ok (some t) ∧ s.objectData = t.objectData ∧
+     RoleRequest src dst (some (29,text)) (Mixed.names newName) pathStringTag ∧
+     meaning (t.roles.map (·.requirements)) [] = meaning (s.roles.map (·.requirements)) (Mixed.names newName) ∧
+     (∀ r i, Mixed.atOrdinal t [] r i = (Mixed.atOrdinal s [] r i).map (mapBinding (rename (Mixed.names newName)))) ∧
+@@ -14,19 +14,19 @@
+         Mixed.written (opts.outputPath.getD file) dst
+         if src != dst then warnKeptSymbol src dst) w'
+ 
+-def afterPrior (src text newName : ByteArray) : Except String (PLift (
+-    (∀ p, ∃ e, setClassPath src text false none p false = .error e) → Published src text newName)) := do
+-  let q ← certify src text (Mixed.names newName)
++def afterPrior (src text newName : ByteArray) (codes : List Nat) : Except String {dst //
++    (∀ p, ∃ e, setClassPath src text false none p false = .error e) → PublishedAt src text newName dst} := do
++  let q ← certifyRetry src text (Mixed.names newName) codes
+   let ⟨cache,oldOs,newOs⟩ ← Mixed.resources src q.ws
+   let ⟨ev,read⟩ ← marked (PathOccurrences.evidence src text false)
+   let .registered none := ev | throw "expected registered source path"
+   if h : src[4]? = some 1 ∧ linuxMips32 src = false then
+-    return ⟨by
++    return ⟨emit src q.ws,by
+       intro refused
+       obtain ⟨s,t,old,new,objects,eqs⟩ := q.meaning
+       change ((_ && (_ && (_ && _))) = true) at eqs
+       simp only [Bool.and_eq_true] at eqs
+-      refine ⟨_,s,t,old,new,objects,q.nine,(eq_of_beq eqs.1).symm,?_,?_⟩
++      refine ⟨s,t,old,new,objects,q.nine,(eq_of_beq eqs.1).symm,?_,?_⟩
+       · intro r i
+         rw [← Mixed.ordinal_action s r i (Mixed.names newName)]
+         unfold Mixed.atOrdinal
+--- /dev/null
++++ b/ExactPlan.lean
+@@ -0,0 +1,30 @@
++import PlanResources
++open Patchelf.Elf Patchelf.Elf.ClassView Patchelf.Elf.StoredNeeded
++open Patchelf.Elf.MappedRequirements Patchelf.Elf.NeededReplacement
++namespace Patchelf.Elf.NeededReplacement.Feasibility
++
++private instance {sites text site i goals} : Decidable (PathIndex.Candidate sites text site i goals) := by
++  unfold PathIndex.Candidate; infer_instance
++
++/-- Source-only check of supplied pair ranks and provider indices. -/
++def exactPlan (src text : ByteArray) (pairs : List Names) (s : Source)
++    (protect : Bool) (codes : List Nat) : Option {ws // mixedPathPlan src text pairs s protect = .ok ws} := do
++  match ha : inputs src text pairs s protect with
++  | .error _ => none
++  | .ok p =>
++    match hx : p.left, hy : p.right with
++    | x::_, y::_ => do
++      let sites := projected p src (x++y)
++      let picked := sites.toList.zip codes
++      if hlen : sites.toList.length = codes.length then
++        if h : ∀ item ∈ picked, PathIndex.Candidate sites .empty item.1 item.2 p.m.goals ∧
++            (item.1.old ≠ item.2 → p.m.allowed item.1 = true) then
++          if lic : Licensed src (x++y) p.reads then
++            if endLic : Licensed src (PathIndex.words p.m.format picked ++ (x++y)) p.reads then
++              return ⟨_,exactFirst ha hx hy lic
++                ⟨⟨by simp [picked,List.map_fst_zip,hlen]; rfl,fun a i hi => h (a,i) hi⟩,endLic⟩⟩
++      none
++    | _, _ => none
++
++
++end Patchelf.Elf.NeededReplacement.Feasibility
+--- a/OriginalCommand.lean
++++ b/OriginalCommand.lean
+@@ -1,9 +1,9 @@
+ import ChangedCommand
+ import OriginalRefusal
+ namespace MixedStorage
+-def fromOriginal (src text newName : ByteArray) : Except String (PLift (Published src text newName)) := do
++def fromOriginal (src text newName : ByteArray) (codes : List Nat) : Except String {dst // PublishedAt src text newName dst} := do
+   let ⟨prior⟩ ← Mixed.originalRefused src text
+-  let ⟨publish⟩ ← afterPrior src text newName
+-  return ⟨publish (fun p => prior p false)⟩
++  let ⟨dst,publish⟩ ← afterPrior src text newName codes
++  return ⟨dst,publish (fun p => prior p false)⟩
+ end MixedStorage
+ #print axioms MixedStorage.fromOriginal
+--- /dev/null
++++ b/PlanResources.lean
+@@ -0,0 +1,182 @@
++import Patchelf.Elf.MixedPathSpelling
++namespace Patchelf.Elf.NeededReplacement.Feasibility
++open ClassView StoredNeeded MappedRequirements
++structure Input where
++  m : OccurrenceMaterials
++  areas : Array Span
++  reads : List Span
++  left : List Words
++  right : List Words
++def inputs (src text : ByteArray) (pairs : List Names) (s : Source)
++    (keepVersionWords : Bool) : Except String Input := do
++  let v := s.view
++  need (v.linuxI386 src && !text.isEmpty && !text.data.contains 0 && pairs.length == 1 &&
++    !v.sections.any (·.kind == 0x6ffffffd)) "unsupported mixed path spelling"
++  let m ← occurrenceMaterials src pairs s
++  let dyn ← v.section src ".dynamic"
++  let some st := v.sections[dyn.link]? | throw "missing linked strings"
++  let (first,used) ← mixedSite v.format (← v.format.rows src dyn.file) dyn.file.pos dyn.file.pos st.file src
++  let mut sites := [first]
++  let mut reads := used ++ m.frame
++  let unavailable ← MappedVersym.phaseExclusions v src s.layers (s.roles.map (·.dynamic))
++  for r in s.roles do
++    let (va,rows) := r.dynamic
++    let table ← v.runtimeOrigin (some s.layers) src va (v.format.dynamic.size*(rows.size+1))
++    let pool ← v.runtimeOrigin (some s.layers) src r.pool.1 r.pool.2.size
++    let (site,held) ← mixedSite v.format rows va table.pos pool src
++    sites := sites ++ [site]
++    reads := held ++ reads
++    let mut indices := r.symbols.names.mapIdx fun j _ =>
++      v.format.field r.symbols.symbols v.format.symbol (j*v.format.symbol.size) .name
++    for e in ← demandRows v src s.layers rows r.pool.2 do
++      indices := indices ++ (e.occurrences.2.map Prod.fst).toArray
++    for i in indices do
++      let some name := (StringTable.mk r.pool.2).lookup i | throw "invalid retained version or symbol name"
++      reads := ⟨pool.pos+i,name.size+1⟩ :: reads
++  let mut blocked := []
++  for layer in s.layers do
++    for r in unavailable do
++      let l := max layer.fileVA.pos r.pos
++      let h := min (layer.fileVA.pos+layer.fileVA.len) (r.pos+r.len)
++      if l<h then blocked := ⟨layer.fileBase+(l-layer.fileVA.pos),h-l⟩ :: blocked
++  for j in [:v.segments.size] do
++    let p := v.format.field src v.format.program (v.phBase j)
++    if p .kind == 1 && p .flags &&& 1 != 0 then
++      let load := loadPages 4096 p
++      blocked := ⟨load.fileBase,min load.fileVA.len (src.size-load.fileBase)⟩ :: blocked
++  -- A shared candidate must satisfy every role, even when their indices differ.
++  let [a,b] := sites.eraseDups | throw "expected two distinct source path sites"
++  if keepVersionWords then
++    let versions := s.roles.filterMap fun r => r.symbols.version.map fun (word,indices) =>
++      (⟨v.format.read src word.pos word.len,indices.size⟩ : Span)
++    let writable := a.pool :: b.pool :: a.field :: b.field :: m.sites.toList.map (·.field)
++    reads := (← mappedObjectReads s.layers src.size versions writable) ++ reads
++  let origins := s.roles.map (·.origin)
++  reads := (← spellingWindow v src origins a.pool) ++ (← spellingWindow v src origins b.pool) ++ reads
++  let areas ← m.poolOrigins.mapM fun origin => match origin with
++    | .inl span => pure span
++    | .inr va => v.runtimeOrigin (some s.layers) src va.pos va.len
++  need (((m.sites.zip m.goals).zip areas).all fun ((site,goal),w) => site.counted.isSome ||
++    maySpell src text goal w a.field b.field) "no compatible joint path and provider spelling"
++  return ⟨m,areas,reads,pathChoices src text v s dyn first.field a [] reads blocked,
++    pathChoices src text v s dyn first.field b [] reads blocked⟩
++
++def scan (src : ByteArray) (p : Input) : Except String Words := do
++  for x in p.left do
++    for y in p.right do
++      let paths := x ++ y
++      if !(decide (Licensed src paths p.reads)) then continue
++      let poolAfter := fun (w : Span) => (⟨Array.ofFn fun i : Fin w.len =>
++        (assigned paths (w.pos+i.val)).getD (src[w.pos+i.val]?.getD 0)⟩ : ByteArray)
++      let candidates := (p.m.sites.zip p.areas).map fun (site,area) => {site with pool := ⟨poolAfter area⟩}
++      if let .ok (some (_,ws)) := planPathIndices p.m.format src .empty candidates p.m.allowed paths p.reads p.m.goals then
++        return ws
++  throw "no compatible joint path and provider spelling"
++
++
++private theorem bindJoin {q : Except String α} {a b : α → Except String β}
++    (h : ∀ x, a x = b x) : (q >>= a) = (q >>= b) := congrArg (q >>= ·) (funext h)
++set_option linter.unusedSimpArgs false
++set_option smartUnfolding false
++set_option maxRecDepth 5000
++set_option maxHeartbeats 1000000
++theorem factor (src text pairs s protect) :
++    mixedPathPlan src text pairs s protect = (inputs src text pairs s protect >>= scan src) := by
++  unfold mixedPathPlan inputs
++  simp only [bind_assoc, pure_bind]
++  iterate 3 (apply bindJoin; intro)
++  rename_i dyn
++  cases hs : s.view.sections[dyn.link]? with
++  | none => rfl
++  | some st =>
++    simp only [bind_assoc, pure_bind]
++    iterate 6 (apply bindJoin; intro)
++    rename_i gathered _ _
++    generalize gathered.snd.eraseDups = l
++    cases l with
++    | nil => rfl
++    | cons a tail =>
++      cases tail with
++      | nil => rfl
++      | cons b tail =>
++        cases tail with
++        | cons _ _ => rfl
++        | nil =>
++          simp only [bind_assoc,pure_bind]
++          cases protect <;> simp only [Bool.false_eq_true,↓reduceIte,bind_assoc,pure_bind] <;> repeat' (apply bindJoin; intro)
++          all_goals rfl
++
++
++def projected (p : Input) (src : ByteArray) (paths : Words) :=
++  (p.m.sites.zip p.areas).map fun (site,w) => { site with pool := ⟨⟨Array.ofFn fun i : Fin w.len =>
++    (assigned paths (w.pos+i.val)).getD (src[w.pos+i.val]?.getD 0)⟩⟩ }
++
++private def hit (p : Input) (src : ByteArray) (x y : Words) : Option Words :=
++  if Licensed src (x++y) p.reads then
++    match planPathIndices p.m.format src .empty (projected p src (x++y)) p.m.allowed (x++y) p.reads p.m.goals with
++    | .ok (some (_,ws)) => some ws
++    | _ => none
++  else none
++
++private abbrev State := MProd (Option Words) PUnit
++private def step : Option Words → ForInStep State
++  | none => .yield ⟨none,PUnit.unit⟩
++  | some w => .done ⟨some w,PUnit.unit⟩
++
++private theorem loopEq {f : α → State → Except String (ForInStep State)} (xs : List α)
++    (test : α → Option Words) (h : ∀ x, f x ⟨none,PUnit.unit⟩ = .ok (step (test x))) :
++    forIn xs ⟨none,PUnit.unit⟩ f = .ok ⟨xs.findSome? test,PUnit.unit⟩ := by
++  induction xs with
++  | nil => rfl
++  | cons a xs ih =>
++    rw [List.forIn_cons, h]
++    cases ha : test a <;> simp [ha, step, List.findSome?_cons, Bind.bind, Except.bind, ih, pure, Except.pure]
++
++private theorem scan_eq (p : Input) (src : ByteArray) :
++    scan src p = (match p.left.findSome? (fun x => p.right.findSome? (hit p src x)) with
++      | none => .error "no compatible joint path and provider spelling" | some ws => .ok ws) := by
++  unfold scan
++  rw [loopEq p.left (fun x => p.right.findSome? (hit p src x)) (by
++    intro x
++    rw [loopEq p.right (hit p src x) (by
++      intro y
++      by_cases lic : Licensed src (x++y) p.reads
++      · simp only [lic,decide_true,Bool.not_true,Bool.false_eq_true,if_false,pure_bind]
++        unfold hit; simp only [lic,if_true]
++        change (match planPathIndices p.m.format src .empty (projected p src (x++y)) p.m.allowed (x++y) p.reads p.m.goals with
++          | .ok (some (_,w)) => pure (ForInStep.done (⟨some w,PUnit.unit⟩ : State))
++          | _ => pure (ForInStep.yield (⟨none,PUnit.unit⟩ : State))) = _
++        generalize planPathIndices p.m.format src .empty (projected p src (x++y)) p.m.allowed (x++y) p.reads p.m.goals = z
++        cases z with
++        | error _ => rfl
++        | ok o => cases o with
++          | none => rfl
++          | some w => cases w; rfl
++      · simp [lic,hit,step,pure,Except.pure])]
++    dsimp only
++    cases p.right.findSome? (hit p src x) <;> rfl)]
++  cases p.left.findSome? (fun x => p.right.findSome? (hit p src x)) <;> rfl
++
++theorem sufficient (acq : inputs src text pairs s protect = .ok p)
++    (lx : x ∈ p.left) (ry : y ∈ p.right) (lic : Licensed src (x++y) p.reads)
++    (res : PathIndex.Resources p.m.format src .empty (projected p src (x++y))
++      p.m.allowed picked (x++y) p.reads p.m.goals) :
++    ∃ ws, mixedPathPlan src text pairs s protect = .ok ws := by
++  rw [factor,acq]; change ∃ ws, scan src p = .ok ws
++  rw [scan_eq]
++  cases he : p.left.findSome? (fun a => p.right.findSome? (hit p src a)) with
++  | some ws => exact ⟨ws,rfl⟩
++  | none =>
++    have hx := List.findSome?_eq_none_iff.mp he x lx
++    have hy := List.findSome?_eq_none_iff.mp hx y ry
++    simp [hit,lic,planPathIndices_useful res] at hy
++theorem exactFirst (acq : inputs src text pairs s protect = .ok p)
++    (lx : p.left = x::xs) (ry : p.right = y::ys) (lic : Licensed src (x++y) p.reads)
++    (res : PathIndex.Resources p.m.format src .empty (projected p src (x++y))
++      p.m.allowed picked (x++y) p.reads p.m.goals) :
++    mixedPathPlan src text pairs s protect = .ok (PathIndex.words p.m.format picked ++ (x++y)) := by
++  rw [factor,acq]; change scan src p = _
++  rw [scan_eq,lx,ry]
++  simp [List.findSome?_cons,hit,lic,planPathIndices_useful res]
++#print axioms exactFirst
++end Patchelf.Elf.NeededReplacement.Feasibility
+--- /dev/null
++++ b/RetryBinding.lean
+@@ -0,0 +1,56 @@
++import BindingTarget
++import ProjectChangedFile
++open Patchelf.Elf ClassView StoredNeeded MappedRequirements NeededReplacement VersionReference
++namespace MixedStorage
++local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
++deriving instance DecidableEq, ReflBEq, LawfulBEq for MappedVersym.Lookup
++deriving instance ReflBEq, LawfulBEq for Span
++theorem ordinalMismatch {s t : Source}
++    (bad : Mixed.atOrdinal s names r i ≠ Mixed.atOrdinal t [] r i) :
++    (s.objectData == t.objectData && rolesMeaning s.view.format s.roles names == rolesMeaning t.view.format t.roles []) = false := by
++  cases h : (s.objectData == t.objectData && rolesMeaning s.view.format s.roles names == rolesMeaning t.view.format t.roles []) with
++  | false => rfl
++  | true =>
++    have h := (Bool.and_eq_true_iff.mp h).2
++    change ((_ && (_ && (_ && _))) = true) at h
++    simp only [Bool.and_eq_true] at h
++    apply False.elim
++    apply bad
++    unfold Mixed.atOrdinal
++    have a : (s.meaning names).2.2.2.2.2 = (t.meaning []).2.2.2.2.2 := eq_of_beq h.2.2.2
++    rw [a]
++
++def rawBasis (ps : List Names) (r : Role) :=
++  (r.requirements.map (fun e => (rename ps e.provider,e.requirement)),
++   r.definitions.map MappedDefinitions.Entry.meaning, r.symbols.exports,
++   !(r.dynamic.2.any (·.1 == 0x6ffffffc)),
++   r.symbols.table?.map (fun t => (t.symbols,t.indices)))
++private theorem normalizedSlots (r : Role) (ps : List Names) :
++    slots (r.requirements.map fun e => (e.provider,e.requirement.2)) ps =
++    slots ((rawBasis ps r).1.map fun (p,q) => (p,q.2)) [] := by
++  simp [rawBasis,slots,List.map_map,List.flatMap_map,Function.comp_def,rename]
++theorem sameFromBasis (s t : Source) (fmt : s.view.format = t.view.format)
++    (objects : s.objectData = t.objectData)
++    (raw : s.roles.map (rawBasis names) = t.roles.map (rawBasis [])) :
++    (s.objectData == t.objectData && rolesMeaning s.view.format s.roles names == rolesMeaning t.view.format t.roles []) = true := by
++  let calcBindings := fun z : List (ByteArray × Nat × List Auxiliary) × List ((Nat × Nat × Nat × Nat) × ByteArray) × (MappedVersym.Lookup × ByteArray × Array (Option ByteArray) × Array (Span × ByteArray)) × Bool × Option (ByteArray × ByteArray) =>
++    z.2.2.2.2.map fun (syms,ids) => bindings t.view.format (z.1.map (fun a : ByteArray × Nat × List Auxiliary => (a.1,a.2.2))) [] z.2.2.2.1 ⟨⟨0,0⟩,syms,#[],ids⟩
++  have decompose (rs : List Role) (ps : List Names) :
++      rolesMeaning t.view.format rs ps =
++      ((rs.map (rawBasis ps)).map Prod.fst,(rs.map (rawBasis ps)).map (·.2.1),
++       (rs.map (rawBasis ps)).map (·.2.2.1),(rs.map (rawBasis ps)).map calcBindings) := by
++    simp only [rolesMeaning,MappedRequirements.meaning,MappedDefinitions.meaning,List.map_map]
++    congr 1
++    congr 1
++    congr 1
++    apply List.map_congr_left
++    intro r _
++    simp only [Function.comp_apply,calcBindings,rawBasis,Option.map_map]
++    cases r.symbols.table? with
++    | none => rfl
++    | some t =>
++      simp only [Option.map_some,Function.comp_apply,bindings]
++      rw [normalizedSlots r ps]; rfl
++  rw [objects,fmt,decompose,decompose,raw]
++  simp
++end MixedStorage
+--- a/RoleSymbolProjection.lean
++++ b/RoleSymbolProjection.lean
+@@ -86,7 +86,11 @@
+     let ⟨aligned⟩ ← needProof (va%2=0) "unaligned VERSYM"
+     let q := f.dynamic.locate .value (m.root+i*f.dynamic.size)
+     let ⟨ptr,pr⟩ ← record (v.runtimeOrigin (some ls) src q.pos q.len)
+-    let ⟨idx,ir⟩ ← backed v src ws ls va 4
++    let ⟨span,atSpan⟩ ← record (v.runtimeOrigin (some ls) src va 4)
++    let ⟨bounds⟩ ← needProof (Licensed src ws [] ∧ span.pos+span.len ≤ src.size) "invalid projected VERSYM cells"
++    let idx := NeededReplacement.poolCells src ws span
++    have ir : v.runtimeBytes (some ls) (emit src ws) va 4 = .ok idx := by
++      simp [idx,View.runtimeBytes,origin,atSpan,NeededReplacement.poolCells_emitted bounds.1 bounds.2,pure,Except.pure]
+     let ⟨ha,hc⟩ ← record (symCoord rs 4)
+     let ⟨hdr,hr⟩ ← backed v src ws ls ha 8
+     let ⟨two⟩ ← needProof (f.read hdr 4 4 = 2) "expected two declared dynamic symbols"
