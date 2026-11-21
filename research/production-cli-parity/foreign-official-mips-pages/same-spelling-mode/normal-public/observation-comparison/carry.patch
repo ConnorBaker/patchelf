@@ -1,0 +1,78 @@
+--- ModePublishedRoles.lean
++++ ModePublishedRoles.lean
+@@ -9,11 +9,22 @@
+ def single (text : ByteArray) (rows : Array (Nat×ByteArray)) :=
+   (rows.filter (fun r => pathTag r.1)).map Prod.snd == #[text]
+ 
++/-- Actual independent linked and mapped reads, with the publication request
++and retained row ordering compared by the selected executable observer. -/
++def Observations (src out text : ByteArray) (tag : Nat) : Prop :=
++ ∃ v w before after old fresh,
++  view src=.ok v ∧ view out=.ok w ∧
++  v.dynamicStrings src=.ok before ∧ w.dynamicStrings out=.ok after ∧
++  v.mipsRoles src false=.ok old ∧ w.mipsRoles out false=.ok fresh ∧
++  (single text before && old.all (fun (_,rs) => rs.all (fun (_,rows) => single text rows)))=true ∧
++  (after == setPathRefs tag none before && fresh == ModeVirtual.modeValues tag old)=true
++
+ /-- Only original linked/mapped spellings are checked; both future reads follow
+ from the elected table/role transport certificates. -/
+ def publishedRoles (s : ModeWitness.Source src text tag) (cap : ModeVirtual.Capture s)
+     (mode : tag=15 ∨ tag=29) :
+-    Except String (PLift (CLI.mipsModePublication src (emit src s.ws) text tag=.ok ())) := do
++    Except String (PLift (CLI.mipsModePublication src (emit src s.ws) text tag=.ok () ∧
++      Observations src (emit src s.ws) text tag)) := do
+   let ⟨before,original,fresh⟩ ← ModeVersions.linkedNames s mode
+   let ⟨old,read⟩ ← ModeVersions.readOriginal (s.v.mipsRoles src false)
+   let ⟨one⟩ ← ModeVersions.needProof
+@@ -27,11 +38,14 @@
+       (page,rs.map (fun (debug,rows) => (debug,setPathRefs tag none rows)))))=true :=
+     beq_self_eq_true _
+   return ⟨by
++   refine ⟨?_,s.v,s.v,before,_,old,_,s.seen,cap.freshView,original,fresh,read,mapped,one,?_⟩
++   ·
+     simp only [CLI.mipsModePublication,s.seen,cap.freshView,original,fresh,read,mapped,
+       bind,Except.bind]
+     dsimp only [single] at one
+     rw [one]
+     simp [need,same]
+-    rfl⟩
++    rfl
++   · simp⟩
+ end ModeCommand
+ #print axioms ModeCommand.publishedRoles
+--- PublicSource.lean
++++ PublicSource.lean
+@@ -10,6 +10,7 @@
+ structure CommonSource (src text : ByteArray) (force : Bool) where
+  pure : PureResult src text force
+  published : mipsModePublication src (emit src pure.source.ws) text (if force then 15 else 29)=.ok ()
++ observations : Observations src (emit src pure.source.ws) text (if force then 15 else 29)
+  machine : src[18]?≠some 62
+  noOS : osPathPayloads src=.ok #[]
+  noOS' : osPathPayloads (emit src pure.source.ws)=.ok #[]
+@@ -29,7 +30,7 @@
+  let ⟨narrow⟩ ← ModeVersions.needProof (f.wide=false) "not narrow"
+  let ⟨keep⟩ ← ModeVersions.needProof (Licensed src s.ws [⟨0,16⟩]) "changed identification support"
+  let ⟨no386⟩ ← ModeVersions.needProof (s.v.i386Pages src=none) "i386 role profile"
+- return ⟨p,pub,machine,os_empty s.seen noOS,os_empty p.capture.freshView noOS,
++ return ⟨p,pub.1,pub.2,machine,os_empty s.seen noOS,os_empty p.capture.freshView noOS,
+   (names_source src s.ws id narrow keep).1,role_check s.seen no386⟩
+ 
+ structure PublicSource (src text : ByteArray) (force : Bool) extends CommonSource src text force where
+--- PublicFile.lean
++++ PublicFile.lean
+@@ -1,6 +1,5 @@
+ import PublicSource
+ import ModePublication
+-import PublicationSpec
+ open Patchelf Elf ClassView StoredNeeded CLI
+ namespace ModeCommand
+ 
+@@ -36,6 +35,6 @@
+  Except String {out // FileSpec src text force out} := do
+  let c ← publicSource src text force
+  return ⟨emit src c.pure.source.ws,c.pure.actual,
+-  publication_observations c.published,c.pure.retained,source_file c⟩
++  c.observations,c.pure.retained,source_file c⟩
+ end ModeCommand
+ #print axioms ModeCommand.verifiedFile

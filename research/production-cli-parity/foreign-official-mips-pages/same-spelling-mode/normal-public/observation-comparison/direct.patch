@@ -1,0 +1,52 @@
+--- PublicationSpec.lean
++++ PublicationSpec.lean
+@@ -14,40 +14,17 @@
+   (single text before && old.all (fun (_,rs) => rs.all (fun (_,rows) => single text rows)))=true ∧
+   (after == setPathRefs tag none before && fresh == ModeVirtual.modeValues tag old)=true
+ 
+-attribute [local irreducible] view View.dynamicStrings View.mipsRoles
++private theorem bind_ok (a : Except ε α) (k : α → Except ε β) (b : β) :
++    (a >>= k) = .ok b ↔ ∃ x, a = .ok x ∧ k x = .ok b := by
++  cases a <;> simp [bind,Except.bind]
++private theorem need_ok (a : Bool) (x : String) (u : Unit) : need a x = .ok u ↔ a = true := by
++  cases u; cases a <;> simp [need,pure,Except.pure]
+ 
+ theorem publication_observations (h : mipsModePublication src out text tag=.ok ()) :
+  Observations src out text tag := by
+- unfold mipsModePublication at h
+- cases a : view src with
+- | error e => simp [a,bind,Except.bind] at h
+- | ok v =>
+- cases b : view out with
+- | error e => simp [a,b,bind,Except.bind] at h
+- | ok w =>
+- cases c : v.dynamicStrings src with
+- | error e => simp [a,b,c,bind,Except.bind] at h
+- | ok before =>
+- cases d : w.dynamicStrings out with
+- | error e => simp [a,b,c,d,bind,Except.bind] at h
+- | ok after =>
+- cases e : v.mipsRoles src false with
+- | error msg => simp [a,b,c,d,e,bind,Except.bind] at h
+- | ok old =>
+- cases f : w.mipsRoles out false with
+- | error msg => simp [a,b,c,d,e,f,bind,Except.bind] at h
+- | ok fresh =>
+-  refine ⟨v,w,before,after,old,fresh,a,b,c,d,e,f,?_⟩
+-  simp only [a,b,c,d,e,f,bind,Except.bind] at h
+-  let first := single text before && old.all (fun (_,rs) => rs.all (fun (_,rows) => single text rows))
+-  let second := after == setPathRefs tag none before && fresh == ModeVirtual.modeValues tag old
+-  change (do need first "expected one original MIPS path spelling"
+-             need second "published MIPS path mode differs")=.ok () at h
+-  by_cases hfirst : first=true
+-  · refine ⟨hfirst,?_⟩
+-    by_cases hsecond : second=true
+-    · exact hsecond
+-    · simp [need,hfirst,hsecond,bind,Except.bind,pure,Except.pure] at h
+-  · simp [need,hfirst,bind,Except.bind] at h
++  unfold mipsModePublication at h
++  simp only [bind_ok, need_ok, exists_const] at h
++  obtain ⟨v,hv,w,hw,b,hb,a,ha,o,ho,n,hn,first,second⟩ := h
++  exact ⟨v,w,b,a,o,n,hv,hw,hb,ha,ho,hn,first,second⟩
+ end ModeCommand
+ #print axioms ModeCommand.publication_observations

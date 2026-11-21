@@ -1,0 +1,28 @@
+--- PublicationSpec.lean
++++ PublicationSpec.lean
+@@ -1,6 +1,8 @@
++import Std.Do.WP.Monad
+ import ModePublication
+ import PublicSource
+ open Patchelf Elf ClassView StoredNeeded CLI
++open Std.Do
+ namespace ModeCommand
+ set_option linter.unusedSimpArgs false
+ 
+@@ -14,9 +16,14 @@
+   (single text before && old.all (fun (_,rs) => rs.all (fun (_,rows) => single text rows)))=true ∧
+   (after == setPathRefs tag none before && fresh == ModeVirtual.modeValues tag old)=true
+ 
+-private theorem bind_ok (a : Except ε α) (k : α → Except ε β) (b : β) :
++private theorem bind_ok {ε α β : Type} (a : Except ε α) (k : α → Except ε β) (b : β) :
+     (a >>= k) = .ok b ↔ ∃ x, a = .ok x ∧ k x = .ok b := by
+-  cases a <;> simp [bind,Except.bind]
++  have char (z : Except ε β) : z=.ok b ↔ (⊢ₛ wp⟦z⟧ post⟨fun x => ⌜x=b⌝,fun _ => ⌜False⌝⟩) := by
++    cases z <;> simp [wp,ExceptT.run,Id.run,Except.instWP._aux_1]
++  rw [char, WPMonad.wp_bind]
++  cases a with
++  | error e => simp [PredTrans.apply_Bind_bind,wp,ExceptT.run,Id.run,Except.instWP._aux_1]
++  | ok x => simpa using (char (k x)).symm
+ private theorem need_ok (a : Bool) (x : String) (u : Unit) : need a x = .ok u ↔ a = true := by
+   cases u; cases a <;> simp [need,pure,Except.pure]
+ 
