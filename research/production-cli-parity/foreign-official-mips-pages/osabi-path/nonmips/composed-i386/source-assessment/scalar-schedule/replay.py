@@ -1,6 +1,7 @@
 """Replay the field comparison and source-qualified symbol owner result."""
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -20,11 +21,12 @@ def digest(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for key in ("sdk", "repo", "product", "room"):
+    for key in ("sdk", "repo", "product"):
         parser.add_argument("--" + key, required=True, type=Path)
+    parser.add_argument("--room", type=Path, help="existing compiled room prefix; otherwise rebuild seven small proof leaves")
     parser.add_argument("--study", action="store_true")
     args = parser.parse_args()
-    sdk, repo, product, room = (x.resolve() for x in (args.sdk,args.repo,args.product,args.room))
+    sdk, repo, product = (x.resolve() for x in (args.sdk,args.repo,args.product))
     def git_blob(rev):
         return subprocess.check_output(["git","-C",repo,"show",rev])
     original = git_blob("d9e9a3d8:lean/" + str(PLACEMENT)).decode()
@@ -39,6 +41,31 @@ def main():
         run(cwd,prefix,"lean","-DwarningAsError=true","-o",mod+".olean",mod+".lean")
     with tempfile.TemporaryDirectory(prefix="i386-scalar-replay-") as root:
         p = Path(root)
+        room = args.room.resolve() if args.room else p/"room"
+        if not args.room:
+            room.mkdir()
+            source_packet = HERE.parent/"room-assignments"
+            foreign = "research/production-cli-parity/foreign-official-mips-pages/"
+            prior = "4c4ae8dee253e9ccf5c35f8582fdbe8826829605:"
+            inherited = {
+                "Room": "research/production-cli-parity/path-insertion/Room.lean",
+                "ScalarRead": foreign+"osabi-path/nonmips/composed-i386/source-assessment/append-row/ScalarRead.lean",
+                "RoomEffect": foreign+"residual-consumers/backing-insertion/source-geometry/RoomEffect.lean",
+            }
+            for m in ("Room","ScalarRead","RoomEffect","RoomSelection","AtEmit","RoomScalar","RoomWords"):
+                dest = room/(m+".lean")
+                if m in inherited:
+                    dest.write_bytes(git_blob(prior+inherited[m]))
+                else:
+                    shutil.copyfile(source_packet/dest.name,dest)
+                if m == "RoomEffect":
+                    subprocess.run(["patch","--silent",dest,source_packet/"RoomEffect.patch"],check=True)
+                compile(room,(product,),m)
+        frozen=json.loads((HERE/"bindings.json").read_text())["room"]
+        for m in ("Room","ScalarRead","RoomEffect","RoomSelection","AtEmit","RoomScalar","RoomWords"):
+            for suffix in (".lean",".olean"):
+                name=m+suffix
+                assert digest((room/name).read_bytes())==frozen[name],name
         (p/"source").write_bytes(fixture)
         for mod in ("SharedFields","FoldFields","WordsLaw","FoldLaw","Owners","OwnerCases"):
             shutil.copyfile(HERE/(mod+".lean"),p/(mod+".lean"))
