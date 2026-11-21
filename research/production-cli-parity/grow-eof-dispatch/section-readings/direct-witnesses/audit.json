@@ -1,0 +1,186 @@
+{
+  "old_union": {
+    "modules": 315,
+    "physical": 42650,
+    "nonblank": 38578,
+    "edges": 658
+  },
+  "new_union": {
+    "modules": 315,
+    "physical": 42557,
+    "nonblank": 38485,
+    "edges": 658
+  },
+  "roots": {
+    "ThreeCommands": {
+      "old": {
+        "modules": 276,
+        "physical": 40456,
+        "nonblank": 36524,
+        "edges": 589
+      },
+      "new": {
+        "modules": 276,
+        "physical": 40363,
+        "nonblank": 36431,
+        "edges": 589
+      }
+    },
+    "PackageCommands": {
+      "old": {
+        "modules": 269,
+        "physical": 40171,
+        "nonblank": 36258,
+        "edges": 571
+      },
+      "new": {
+        "modules": 269,
+        "physical": 40078,
+        "nonblank": 36165,
+        "edges": 571
+      }
+    },
+    "GroupMain": {
+      "old": {
+        "modules": 229,
+        "physical": 37960,
+        "nonblank": 34192,
+        "edges": 491
+      },
+      "new": {
+        "modules": 229,
+        "physical": 37867,
+        "nonblank": 34099,
+        "edges": 491
+      }
+    },
+    "PublicFile": {
+      "old": {
+        "modules": 198,
+        "physical": 36499,
+        "nonblank": 32830,
+        "edges": 437
+      },
+      "new": {
+        "modules": 198,
+        "physical": 36406,
+        "nonblank": 32737,
+        "edges": 437
+      }
+    },
+    "Standalone": {
+      "old": {
+        "modules": 200,
+        "physical": 36464,
+        "nonblank": 32800,
+        "edges": 436
+      },
+      "new": {
+        "modules": 200,
+        "physical": 36371,
+        "nonblank": 32707,
+        "edges": 436
+      }
+    },
+    "PublicFamily": {
+      "old": {
+        "modules": 222,
+        "physical": 37782,
+        "nonblank": 34029,
+        "edges": 469
+      },
+      "new": {
+        "modules": 222,
+        "physical": 37689,
+        "nonblank": 33936,
+        "edges": 469
+      }
+    },
+    "WidthPublication": {
+      "old": {
+        "modules": 232,
+        "physical": 38288,
+        "nonblank": 34500,
+        "edges": 490
+      },
+      "new": {
+        "modules": 232,
+        "physical": 38195,
+        "nonblank": 34407,
+        "edges": 490
+      }
+    },
+    "CrossedCommand": {
+      "old": {
+        "modules": 222,
+        "physical": 37810,
+        "nonblank": 34056,
+        "edges": 469
+      },
+      "new": {
+        "modules": 222,
+        "physical": 37717,
+        "nonblank": 33963,
+        "edges": 469
+      }
+    },
+    "CrossedSource": {
+      "old": {
+        "modules": 231,
+        "physical": 38245,
+        "nonblank": 34469,
+        "edges": 488
+      },
+      "new": {
+        "modules": 231,
+        "physical": 38152,
+        "nonblank": 34376,
+        "edges": 488
+      }
+    }
+  },
+  "changed_source": [
+    "Patchelf.Elf.GrowEOF"
+  ],
+  "changed_artifact": [
+    "Cli.Basic",
+    "Cli.Extensions",
+    "Patchelf.Elf.Adapter",
+    "Patchelf.Elf.ClassInterpRepair",
+    "Patchelf.Elf.DynamicEncode",
+    "Patchelf.Elf.DynamicParse",
+    "Patchelf.Elf.Encoder",
+    "Patchelf.Elf.FileTrailer",
+    "Patchelf.Elf.GnuHashRebuild",
+    "Patchelf.Elf.GrowEOF",
+    "Patchelf.Elf.Ops.AddDebugTag",
+    "Patchelf.Elf.Ops.AddNeeded",
+    "Patchelf.Elf.Ops.ClearSymbolVersion",
+    "Patchelf.Elf.Ops.Execstack",
+    "Patchelf.Elf.Ops.Interpreter",
+    "Patchelf.Elf.Ops.NoDefaultLib",
+    "Patchelf.Elf.Ops.OsAbi",
+    "Patchelf.Elf.Ops.RemoveNeeded",
+    "Patchelf.Elf.Ops.RemoveRPath",
+    "Patchelf.Elf.Ops.RenameDynamicSymbols",
+    "Patchelf.Elf.Ops.Soname",
+    "Patchelf.Elf.PoolGrowth",
+    "Patchelf.Elf.ProgramTablePlacement",
+    "Patchelf.Elf.RelocRemap",
+    "Patchelf.Elf.ShrinkPath",
+    "Patchelf.Elf.SourceInsertion.AppendNames",
+    "Patchelf.Elf.SourceInsertion.Frame",
+    "Patchelf.Elf.SourceInsertion.Headers",
+    "Patchelf.Elf.SourceInsertion.InstallReader",
+    "Patchelf.Elf.SourceInsertion.RelocationRoles",
+    "Patchelf.Elf.SourceInsertion.RetainedPoolRead",
+    "Patchelf.Elf.SourceInsertion.RoleSource",
+    "Patchelf.Elf.SourceInsertion.RoomSelection",
+    "Patchelf.Elf.SourceInsertion.RowDecoder",
+    "Patchelf.Elf.SourceInsertion.ValueRows",
+    "Patchelf.Elf.SourceInsertion.WorldGeometry",
+    "Patchelf.Elf.StackPlacement",
+    "Patchelf.Elf.Validate",
+    "Patchelf.Log"
+  ]
+}

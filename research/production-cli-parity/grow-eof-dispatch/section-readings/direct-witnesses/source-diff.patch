@@ -1,0 +1,116 @@
+--- a/lean/Patchelf/Elf/GrowEOF.lean
++++ b/lean/Patchelf/Elf/GrowEOF.lean
+@@ -2134,37 +2134,6 @@
+   dynamicOffset := updatePhdrsAfterMove_pt_dynamic phdrs lastIdx? f m ii ns i hi hiE
+   load := updatePhdrsAfterMove_pt_load_offset_vaddr_align phdrs lastIdx? f m ii di ns i hi hiE
+ 
+-section
+-variable (pageSize? : Option Nat) (e : ElfFile) (lastIdx : Nat)
+-abbrev growEOFWithMainBody_sections_name :=
+-  fun j hj hjE => (growEOFWithMainBody_sectionReads pageSize? e lastIdx).name j hj hjE
+-abbrev growEOFWithMainBody_sections_type :=
+-  fun j hj hjE => (growEOFWithMainBody_sectionReads pageSize? e lastIdx).kind j hj hjE
+-abbrev growEOFWithMainBody_sections_content :=
+-  fun j hj hjE => (growEOFWithMainBody_sectionReads pageSize? e lastIdx).content j hj hjE
+-abbrev growEOFWithMainBody_findUniqueTypeIdx :=
+-  fun ty => (growEOFWithMainBody_sectionReads pageSize? e lastIdx).typeIndex ty
+-@[simp] abbrev growEOFWithMainBody_dynamicIdx :=
+-  (growEOFWithMainBody_sectionReads pageSize? e lastIdx).dynamicIdx
+-@[simp] abbrev growEOFWithMainBody_dynsymIdx :=
+-  (growEOFWithMainBody_sectionReads pageSize? e lastIdx).dynsymIdx
+-abbrev growEOFWithMainBody_contentAt :=
+-  fun i? => (growEOFWithMainBody_sectionReads pageSize? e lastIdx).contentAt i?
+-@[simp] abbrev growEOFWithMainBody_dynamic :=
+-  (growEOFWithMainBody_sectionReads pageSize? e lastIdx).dynamic
+-@[simp] abbrev growEOFWithMainBody_dynsym :=
+-  (growEOFWithMainBody_sectionReads pageSize? e lastIdx).dynsym
+-@[simp] abbrev growEOFWithMainBody_shstrtab :=
+-  (growEOFWithMainBody_sectionReads pageSize? e lastIdx).nameStrings
+-abbrev growEOFWithMainBody_findIdxByName :=
+-  fun name => (growEOFWithMainBody_sectionReads pageSize? e lastIdx).nameIndex name
+-@[simp] abbrev growEOFWithMainBody_dynstrIdx :=
+-  (growEOFWithMainBody_sectionReads pageSize? e lastIdx).dynstrIdx
+-@[simp] abbrev growEOFWithMainBody_dynstr :=
+-  (growEOFWithMainBody_sectionReads pageSize? e lastIdx).dynstr
+-@[simp] abbrev growEOFWithMainBody_interpIdx :=
+-  (growEOFWithMainBody_sectionReads pageSize? e lastIdx).interpIdx
+-end
+ 
+ theorem growEOFWithMainBody_headerCounts
+     (pageSize? : Option Nat) (e : ElfFile) (lastIdx : Nat)
+@@ -2287,37 +2256,6 @@
+     unfold growEOFWithFreshPtLoad freshLoadAt growthAlignment growthMask at hd ⊢
+     exact appendStaleSections_field_eq _ _ _ _ (fun s => (s.name,s.content)) (fun _ _ => rfl) j hd hs
+ 
+-section
+-variable (pageSize? : Option Nat) (e : ElfFile)
+-abbrev growEOFWithFreshPtLoad_sections_name :=
+-  fun j hj hjE => (growEOFWithFreshPtLoad_sectionReads pageSize? e).name j hj hjE
+-abbrev growEOFWithFreshPtLoad_sections_type :=
+-  fun j hj hjE => (growEOFWithFreshPtLoad_sectionReads pageSize? e).kind j hj hjE
+-abbrev growEOFWithFreshPtLoad_sections_content :=
+-  fun j hj hjE => (growEOFWithFreshPtLoad_sectionReads pageSize? e).content j hj hjE
+-abbrev growEOFWithFreshPtLoad_findUniqueTypeIdx :=
+-  fun ty => (growEOFWithFreshPtLoad_sectionReads pageSize? e).typeIndex ty
+-@[simp] abbrev growEOFWithFreshPtLoad_dynamicIdx :=
+-  (growEOFWithFreshPtLoad_sectionReads pageSize? e).dynamicIdx
+-@[simp] abbrev growEOFWithFreshPtLoad_dynsymIdx :=
+-  (growEOFWithFreshPtLoad_sectionReads pageSize? e).dynsymIdx
+-abbrev growEOFWithFreshPtLoad_contentAt :=
+-  fun i? => (growEOFWithFreshPtLoad_sectionReads pageSize? e).contentAt i?
+-@[simp] abbrev growEOFWithFreshPtLoad_dynamic :=
+-  (growEOFWithFreshPtLoad_sectionReads pageSize? e).dynamic
+-@[simp] abbrev growEOFWithFreshPtLoad_dynsym :=
+-  (growEOFWithFreshPtLoad_sectionReads pageSize? e).dynsym
+-@[simp] abbrev growEOFWithFreshPtLoad_shstrtab :=
+-  (growEOFWithFreshPtLoad_sectionReads pageSize? e).nameStrings
+-abbrev growEOFWithFreshPtLoad_findIdxByName :=
+-  fun name => (growEOFWithFreshPtLoad_sectionReads pageSize? e).nameIndex name
+-@[simp] abbrev growEOFWithFreshPtLoad_dynstrIdx :=
+-  (growEOFWithFreshPtLoad_sectionReads pageSize? e).dynstrIdx
+-@[simp] abbrev growEOFWithFreshPtLoad_dynstr :=
+-  (growEOFWithFreshPtLoad_sectionReads pageSize? e).dynstr
+-@[simp] abbrev growEOFWithFreshPtLoad_interpIdx :=
+-  (growEOFWithFreshPtLoad_sectionReads pageSize? e).interpIdx
+-end
+ 
+ theorem growEOFWithFreshPtLoad_headerCounts
+     (pageSize? : Option Nat) (e : ElfFile)
+@@ -2543,37 +2481,6 @@
+     unfold growEOFWithFreshPtLoadReloc freshTableAt freshLoadAt growthAlignment growthMask at hd ⊢
+     exact appendStaleSections_field_eq _ _ _ _ (fun s => (s.name,s.content)) (fun _ _ => rfl) j hd hs
+ 
+-section
+-variable (pageSize? : Option Nat) (e : ElfFile)
+-abbrev growEOFWithFreshPtLoadReloc_sections_name :=
+-  fun j hj hjE => (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).name j hj hjE
+-abbrev growEOFWithFreshPtLoadReloc_sections_type :=
+-  fun j hj hjE => (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).kind j hj hjE
+-abbrev growEOFWithFreshPtLoadReloc_sections_content :=
+-  fun j hj hjE => (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).content j hj hjE
+-abbrev growEOFWithFreshPtLoadReloc_findUniqueTypeIdx :=
+-  fun ty => (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).typeIndex ty
+-@[simp] abbrev growEOFWithFreshPtLoadReloc_dynamicIdx :=
+-  (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).dynamicIdx
+-@[simp] abbrev growEOFWithFreshPtLoadReloc_dynsymIdx :=
+-  (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).dynsymIdx
+-abbrev growEOFWithFreshPtLoadReloc_contentAt :=
+-  fun i? => (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).contentAt i?
+-@[simp] abbrev growEOFWithFreshPtLoadReloc_dynamic :=
+-  (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).dynamic
+-@[simp] abbrev growEOFWithFreshPtLoadReloc_dynsym :=
+-  (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).dynsym
+-@[simp] abbrev growEOFWithFreshPtLoadReloc_shstrtab :=
+-  (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).nameStrings
+-abbrev growEOFWithFreshPtLoadReloc_findIdxByName :=
+-  fun name => (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).nameIndex name
+-@[simp] abbrev growEOFWithFreshPtLoadReloc_dynstrIdx :=
+-  (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).dynstrIdx
+-@[simp] abbrev growEOFWithFreshPtLoadReloc_dynstr :=
+-  (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).dynstr
+-@[simp] abbrev growEOFWithFreshPtLoadReloc_interpIdx :=
+-  (growEOFWithFreshPtLoadReloc_sectionReads pageSize? e).interpIdx
+-end
+ 
+ theorem growEOFWithFreshPtLoadReloc_headerCounts
+     (pageSize? : Option Nat) (e : ElfFile)
