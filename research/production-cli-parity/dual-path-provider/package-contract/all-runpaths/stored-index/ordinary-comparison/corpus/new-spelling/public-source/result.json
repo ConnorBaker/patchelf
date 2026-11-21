@@ -1,0 +1,96 @@
+{
+  "source_sha256": "7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519",
+  "source_size": 1178480,
+  "request": "$ORIGIN/../lib",
+  "request_bytes": 14,
+  "original_path_bytes": 61,
+  "path_index": 28076,
+  "path_file_offset": 98436,
+  "architecture": {
+    "class_": 2,
+    "endian": 1,
+    "machine": 183,
+    "type": 3
+  },
+  "no_verdef": true,
+  "linked_pool_consumers": [
+    [
+      5,
+      ".dynsym",
+      11
+    ],
+    [
+      8,
+      ".gnu.version_r",
+      1879048190
+    ],
+    [
+      22,
+      ".dynamic",
+      6
+    ]
+  ],
+  "verneed_size": 176,
+  "canonical_parents": [
+    {
+      "offset": 0,
+      "count": 1,
+      "aux": 16,
+      "next": 32,
+      "children": [
+        {
+          "offset": 16,
+          "next": 0
+        }
+      ]
+    },
+    {
+      "offset": 32,
+      "count": 8,
+      "aux": 16,
+      "next": 0,
+      "children": [
+        {
+          "offset": 48,
+          "next": 16
+        },
+        {
+          "offset": 64,
+          "next": 16
+        },
+        {
+          "offset": 80,
+          "next": 16
+        },
+        {
+          "offset": 96,
+          "next": 16
+        },
+        {
+          "offset": 112,
+          "next": 16
+        },
+        {
+          "offset": 128,
+          "next": 16
+        },
+        {
+          "offset": 144,
+          "next": 16
+        },
+        {
+          "offset": 160,
+          "next": 0
+        }
+      ]
+    }
+  ],
+  "symtab_and_verneed_match_linked_origins": true,
+  "branch_consequence": "readVersionRoles remains false; earlier failures return none; otherwise bounds with no VersionSlot",
+  "excluded_field": "OriginalComparison.Source.selected requires bounds with some VersionSlot",
+  "qualifier_execution": "not run; no claimed first returned diagnostic",
+  "writer_source": "027bebb8545be85dd5e7c0b4a9b3732ae0ca28e6",
+  "writer_sha256": "80368a10aef079d7a7f84463465ee6b69845d3849b24a053dd720afd23d0ee72",
+  "old_source_sha256": "8f7c8040802a3dd4bd527a1ad9a608e59d984f5cd890cb92642c425c0e476cb2",
+  "old_qualify_sha256": "67d4abad75704d81195633beb473263016e13825766a6e46cc4d9ca427d591be"
+}
