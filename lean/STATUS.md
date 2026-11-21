@@ -2,7 +2,9 @@
 
 ## Selected executable
 
-The native executable built at `d62ccfb8` passed the complete project suite with 80 passes and one linker-dependent skip. Upstream recorded 65 passes and nine skips, including the separately executed invalid-ELF case among the passes. On two MIPS32 package layouts the program loaded both dependencies after its installation moved. Its five page-indexed observers share the same traversal. Rebuilding the proof-only successor `cd55abd4` produced the same executable bytes. Three allocation strategies now use one disjointness proof, saving 429 physical lines in GrowEOF. General source applicability, wider upstream parity and whole-port concision remain open. [Product status and evidence](../research/current-plan.json)
+The executable built at `35d369e2` passed 80 project cases with one skip and 65 upstream cases with nine skips. The MIPS32 `--add-debug-tag` command preserves an existing active tag or inserts a zero-valued tag while retaining the slot-relative debugger address. On a real single-terminator library it expands the DYNAMIC extent from 224 to 232 bytes within the original LOAD. The moved package runs with its transitive provider and fails to load when the provider is withdrawn. Two independently observed storage overlaps still refuse this realization. Upstream edits both using a different layout. [Product status and evidence](../research/current-plan.json)
+
+The port has 35,298 physical lines across its 122 tracked Lean sources. Three allocation strategies share the section-disjointness proof, and five consumers share the page enumeration. Complete source applicability, upstream parity and whole-port concision remain open.
 
 ## Production entry points — 2026-11-19
 
