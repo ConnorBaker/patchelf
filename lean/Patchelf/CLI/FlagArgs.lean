@@ -143,7 +143,11 @@ where go : List String → FlagArgs → Nat → IO FlagCommand
           let renames ← readMap v a.renames
           go tail { a with renames, flags := arg :: a.flags } (index + 2)
         else
-          let value ← if arg == "--page-size" then pageSizeArg v else resolveValue v
+          let value ← if arg == "--page-size" then pageSizeArg v
+            else if arg == "--set-os-abi" then do
+              -- Every recognized ABI name is ASCII. Invalid UTF-8 and empty text both fail flagAbi.
+              pure <| (String.fromUTF8? (← resolvePathValue v (index + 1) process)).getD ""
+            else resolveValue v
           go tail { a with values := (key, .inl value) :: a.values } (index + 2)
     else
       go rest { a with files := a.files.push arg } (index + 1)

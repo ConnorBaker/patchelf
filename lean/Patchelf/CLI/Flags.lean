@@ -38,7 +38,8 @@ def flagAbiName (a : OsAbi) : String := Id.run do
   return "0x" ++ digit (n.toNat / 16) ++ digit (n.toNat % 16)
 
 def flagAbi (s : String) : IO OsAbi := do
-  let name := s.trimAscii.toString.toLower
+  let space := fun (c : Char) => c.isWhitespace || c.toNat == 11 || c.toNat == 12
+  let name := ((s.toSlice.dropWhile space).dropEndWhile space).toString.toLower
   let aliases := [("system-v", 0), ("sysv", 0), ("gnu", 3), ("gnu-hurd", 4), ("hurd", 4)]
   let codes := aliases ++ abiNames.map fun (n, v) => (v.toLower, n)
   let some code := codes.lookup name | throw <| IO.userError "unrecognized OS ABI"
