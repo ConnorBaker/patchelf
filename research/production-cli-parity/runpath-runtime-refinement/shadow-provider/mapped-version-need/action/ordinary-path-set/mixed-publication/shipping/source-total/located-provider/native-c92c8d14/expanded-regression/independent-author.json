@@ -1,0 +1,25 @@
+{
+  "test_commit": "ebacb0c555cffb1ea3ea44609d86ecf2257813ad",
+  "parent": "c92c8d1436b2352795c68f6a4abe5803fe658df2",
+  "clean_extraction": true,
+  "cases": {
+    "eff95": {
+      "native_sha256": "5c13160f6dbb69d12145eb10cecb960e7af8e0bd3f3dfa7222e09f0abaf42f14",
+      "test_exit": 0,
+      "stdout": "PASS: linked and mapped RUNPATH/NEEDED, version bindings, both option orders and destinations\n",
+      "stderr": ""
+    },
+    "c92": {
+      "native_sha256": "c08a20f024939600f0176b6515faeb9d8196accbcf79f8bd39c83c9d47082d5c",
+      "test_exit": 0,
+      "stdout": "PASS: linked and mapped RUNPATH/NEEDED, version bindings, both option orders and destinations\n",
+      "stderr": ""
+    },
+    "87a": {
+      "native_sha256": "ad0781fb1315bb899cef974e1f61c2e2c4db4eadb9b50993011198389d555a25",
+      "test_exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/tmp/patchelf-overlap-clean-pxbcieci/lean/tests/fixtures/runpath-needed-overlap.py\", line 135, in <module>\n    assert result.returncode == 0, (result.returncode, result.stdout, result.stderr)\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (1, b'', b'patchelf: distinct runtime DYNAMIC rows require another placement\\n')\n"
+    }
+  }
+}
