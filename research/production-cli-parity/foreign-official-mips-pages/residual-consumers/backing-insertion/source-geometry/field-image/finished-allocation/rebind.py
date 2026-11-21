@@ -27,7 +27,8 @@ def build(name):
     built.add(name)
 
 build("FinishCases")
-for kernel in ("Chosen", "Finished", "FinishSource"):
+build("CountedTail")
+for kernel in ("Chosen", "Finished", "FinishSource", "CountedTail"):
     subprocess.run(["leanchecker", kernel], check=True)
 for file, record in result["sources"].items():
     assert sha(Path(file)) == record["sha256"]
