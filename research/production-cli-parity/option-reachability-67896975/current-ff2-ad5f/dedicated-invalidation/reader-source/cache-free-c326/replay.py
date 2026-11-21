@@ -1,20 +1,59 @@
-#!/usr/bin/env python3
-import gzip,json,os,subprocess,sys
+"""Compile the frozen reader and replay the actual emitted-file query."""
+import gzip
+from hashlib import sha256
+import json
+import os
 from pathlib import Path
-packet=Path(__file__).resolve().parent
-sdk=Path(sys.argv[1]).resolve(); out=Path(sys.argv[2]).resolve()
-out.mkdir(exist_ok=False); src=out/'source'; lib=out/'lib'; src.mkdir();lib.mkdir()
-texts=json.load(gzip.open(packet/'sources.json.gz'))
-ledger=json.load(gzip.open(packet/'CacheFreeSource-bindings.json.gz'))
-for name,text in texts.items():
- p=src.joinpath(*name.split('.')).with_suffix('.lean');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
-env=dict(os.environ,LEAN_PATH=str(lib),PATH=str(sdk)+':'+os.environ['PATH'])
-done=set()
+import subprocess
+import sys
+
+packet = Path(__file__).resolve().parent
+sdk, out = (Path(arg).resolve() for arg in sys.argv[1:])
+out.mkdir(exist_ok=False)
+source, lib = out/"source", out/"lib"
+source.mkdir()
+lib.mkdir()
+
+def archive(name):
+    with gzip.open(packet/(name+".json.gz"),"rt") as data:
+        return json.load(data)
+
+texts = archive("sources")
+ledger = archive("CacheFreeSource-bindings")
+assert texts.keys() == ledger.keys()
+env = dict(os.environ, LEAN_PATH=str(lib), PATH=str(sdk)+":"+os.environ["PATH"])
+built = set()
+
 def build(name):
- if name in done:return
- for dep in ledger[name]['deps']:build(dep)
- rel=Path(*name.split('.'));dest=lib/rel.with_suffix('.olean');dest.parent.mkdir(parents=True,exist_ok=True)
- subprocess.run([str(sdk/'lean'),'-DwarningAsError=true','-o',str(dest),str(rel.with_suffix('.lean'))],cwd=src,env=env,check=True)
- done.add(name)
-build('CacheFreeSource')
-subprocess.run([str(sdk/'leanchecker'),'CacheFreeSource'],env=env,check=True)
+    if name in built:
+        return
+    entry = ledger[name]
+    for dep, digest in entry["deps"].items():
+        assert ledger[dep]["artifact"] == digest
+        build(dep)
+    rel = Path(*name.split("."))
+    src = source/rel.with_suffix(".lean")
+    src.parent.mkdir(parents=True, exist_ok=True)
+    src.write_bytes(texts[name].encode())
+    assert sha256(src.read_bytes()).hexdigest() == entry["source"]
+    artifact = lib/rel.with_suffix(".olean")
+    artifact.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run([sdk/"lean","-DwarningAsError=true","-o",artifact,
+                    rel.with_suffix(".lean")],cwd=source,env=env,check=True)
+    built.add(name)
+
+build("CacheFreeSource")
+assert built == ledger.keys()
+subprocess.run([sdk/"leanchecker","CacheFreeSource"],env=env,check=True)
+fixtures = archive("fixtures")
+files = ["cpp-cache", "alias-0.so", "alias-1.so", "version-alias.so"]
+assert set(files) == fixtures.keys()
+for name in files:
+    data = bytes.fromhex(fixtures[name]["bytes"])
+    assert sha256(data).hexdigest() == fixtures[name]["sha256"]
+    (out/name).write_bytes(data)
+run = subprocess.check_output([sdk/"lean","--run",packet/"source/CacheFreeControls.lean",*files],
+                              env=env,cwd=out,text=True)
+expected = [s.rsplit("/",1)[-1] for s in (packet/"cache-free-controls.log").read_text().splitlines()]
+assert run.splitlines() == expected, run
+print(run,end="")

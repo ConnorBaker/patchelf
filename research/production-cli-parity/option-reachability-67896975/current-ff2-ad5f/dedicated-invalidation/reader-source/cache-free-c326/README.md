@@ -47,8 +47,6 @@ cell and licence transfer, and the actual ordinary dependency/dispatch/IO join.
 The sibling role-transport packet separately derives mapped-role guard retention.
 Do not present either staged result as the whole public source-success theorem.
 
-`sources.json.gz` stores every source in the 36-module cone. `replay.py SDK OUT`
-can compile that complete source catalog into a new caller-specified workspace
-and kernel-check the endpoint. The recorded result here is the verified parent
-plus seven-leaf source reverse, not an unexecuted cold-replay claim. The eight
-exact source fixtures are archived below (four originals, two requests each).
+Root rebuilt all 36 modules from the frozen source catalog with warnings treated as errors and independently kernel-checked the actual cache reader. The complete replay also reconstructed the four original files by digest and ran both removal requests on each. All eight actual outcomes and refusal messages matched. The original seven-leaf reverse and its artifact bindings remain recorded separately.
+
+Run `python3 replay.py SDK/bin NEW_DIRECTORY` to check the recorded source digests and parent import hashes, compile the closure in a new directory, and compare the actual controls with the archived results. [Replay](replay.py) · [Eight results](cache-free-controls.log).
