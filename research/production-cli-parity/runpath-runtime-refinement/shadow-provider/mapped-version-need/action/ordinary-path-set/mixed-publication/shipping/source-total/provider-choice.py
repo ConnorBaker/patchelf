@@ -116,3 +116,5 @@ with tempfile.TemporaryDirectory() as tmp, tarfile.open(args.fixture) as kit:
         lean,imports=args.lean
         subprocess.run([lean,Path(__file__).with_name("ProviderChoiceReads.lean")],
                        env=dict(os.environ,LEAN_PATH=imports,PATH_STORAGE_CASES="\n".join(str(w/key) for key in ["single","duplicate","suffix"])),check=True)
+        subprocess.run([lean,"-DwarningAsError=true",Path(__file__).with_name("SharedSuffix.lean")],
+                       env=dict(os.environ,LEAN_PATH=imports,SHARED_SUFFIX_CASE=str(w/"suffix")),check=True)
