@@ -1,0 +1,56 @@
+{
+  "sdk": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
+  "sources": {
+    "Elf/Bytes.lean": "b7db5ccfd99567af27d788e13e97923a80434fb789f51286964a1b1699fc1deb",
+    "Elf/CString.lean": "8d24330400fac289970a9008ffb24dc51f4bd7cdf7150cc8cfd5fa2f6f791a1f",
+    "Elf/Interpret.lean": "02ba45f10a88dc2c4ca98c8ccc46db8b4337643ef42e968f4f5cdfa4cd5cac0c",
+    "Elf/Load.lean": "e57b64b487da24ba8092fefb64fa29dd3bd8abed4e4244384379a3a9a81474fe",
+    "Elf/Decode.lean": "3102132ef2fcb96ce7990e688b7d59de67b2f484d16b4371319358d9ae4b534e",
+    "Elf/Runpath.lean": "a4553f0701f8dff7f3f57b63c24c0a7693a0234157e59a5526901f00b4a06294",
+    "Main.lean": "25bea56fc2e2de1d13b0b6638465b8d8a5352d0ec3c2e9a19014e5394d4a98d5"
+  },
+  "probes": {
+    "dso": [
+      "Except.ok \"slot=627/14 observed=27\"",
+      "Except.ok \"slot=627/2 observed=27\""
+    ],
+    "bash": [
+      "Except.error \"unsupported dynamic tag 1879048190\"",
+      "unsupported dynamic tag 1879048190"
+    ],
+    "duplicate": [
+      "Except.error \"unsupported dynamic tag 1879048190\"",
+      "unsupported dynamic tag 1879048190"
+    ]
+  },
+  "original_positive": [
+    "executable",
+    "dso",
+    "identity",
+    "exact_capacity",
+    "empty",
+    "relocated_execution"
+  ],
+  "rejection": {
+    "overlong": "replacement exceeds the original RUNPATH capacity",
+    "overlong_existing_output": "replacement exceeds the original RUNPATH capacity",
+    "bad_magic": "not ELF",
+    "truncated_header": "byte span outside file",
+    "elf32": "requires ELF64 little endian v1",
+    "big_endian": "requires ELF64 little endian v1",
+    "unsupported_machine": "unsupported machine",
+    "program_headers_outside_file": "byte span outside file",
+    "rpath_without_runpath": "required dynamic tag 29 missing",
+    "runpath_offset_out_of_bounds": "string offset outside dynstr",
+    "unterminated_runpath": "dynstr boundary bytes must be NUL",
+    "duplicate_runpath": "duplicate dynamic tag 29",
+    "unsupported_dynamic_extension": "unsupported dynamic tag 1610674189",
+    "dynstr_is_section_name_table": "RUNPATH aliases another ELF observation or a protected span is outside the file",
+    "other_section_payload_aliases_runpath": "RUNPATH aliases another ELF observation or a protected span is outside the file",
+    "section_header_end_outside_file": "byte span outside file",
+    "sectionless_input": "sectionless and extended-numbering inputs unsupported in this profile",
+    "got_view_aliases_runpath": "RUNPATH aliases another ELF observation or a protected span is outside the file",
+    "plt_relocation_target_aliases_runpath": "RUNPATH aliases another ELF observation or a protected span is outside the file",
+    "shared_suffix": "RUNPATH aliases another ELF observation or a protected span is outside the file"
+  }
+}
