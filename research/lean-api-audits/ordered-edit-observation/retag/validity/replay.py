@@ -42,8 +42,7 @@ with tempfile.TemporaryDirectory(prefix='retag-validator-') as d:
   run(['leanchecker','Joined'])
   record=json.loads(run([sys.executable,here/'controls.py',w,fixtures]))
   assert record == json.loads((here/'results.json').read_text())
-  if (here/'bindings.json').exists(): assert imports==json.loads((here/'bindings.json').read_text())
-  else: print(json.dumps(imports,indent=2))
+  assert imports==json.loads((here/'bindings.json').read_text())
  except subprocess.CalledProcessError as e:
   print(e.stdout,e.stderr,file=sys.stderr)
   raise
