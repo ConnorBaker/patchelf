@@ -1,0 +1,114 @@
+--- MipsRowScan.lean
++++ MipsRowScan.lean
+@@ -1,22 +1,46 @@
+ import Patchelf.Elf.MipsRuntime
++import Std.Do.Triple.SpecLemmas
++open Std.Do
+ namespace Patchelf.Elf.ClassView.CompactProof
+ private theorem scanUntil {α : Type} (n count : Nat) (room : n < count)
+     (states : Nat → α) (done : α) (step : Nat → α → Except String (ForInStep α))
+     (next : ∀ i < n, step i (states i) = .ok (.yield (states (i+1))))
+     (last : step n (states n) = .ok (.done done)) :
+     forIn [:count] (states 0) step = .ok done := by
+-  have scan (k i : Nat) (sum : i+k = count) (le : i ≤ n) :
+-      forIn (List.range' i k) (states i) step = .ok done := by
+-    induction k generalizing i with
+-    | zero => omega
+-    | succ k ih =>
+-      rw [List.range'_succ,List.forIn_cons]
+-      by_cases stop : i = n
+-      · subst i; rw [last]; rfl
+-      · rw [next i (by omega)]
+-        exact ih (i+1) (by omega) (by omega)
+-  simpa [Std.Legacy.Range.forIn_eq_forIn_range',Std.Legacy.Range.size] using
+-    scan count 0 (by omega) (by omega)
++  let inv : Invariant ([:count] : Std.Legacy.Range).toList α (.except String .pure) :=
++    (fun (c,b) => ⌜if c.suffix.isEmpty then b = done else c.prefix.length ≤ n ∧ b = states c.prefix.length⌝,
++        fun _ => ⌜False⌝, ⟨⟩)
++  have result := Spec.forIn_range (xs := [:count]) (init := states 0) (f := step) inv (by
++    intro pref i suff h b
++    have index : i = pref.length := by
++      have t := List.eq_of_range'_eq_append_cons h
++      simpa using t
++    simp only [inv, Triple.iff]
++    intro hb
++    change pref.length ≤ n ∧ b = states pref.length at hb
++    obtain ⟨bound,rfl⟩ := hb
++    subst i
++    by_cases endAt : pref.length = n
++    · rw [endAt,last]; rfl
++    · rw [next _ (by omega)]
++      have tail : suff ≠ [] := by
++        intro e; subst suff
++        have len := congrArg List.length h
++        simp [Std.Legacy.Range.toList] at len
++        omega
++      simp [tail, Nat.succ_le_of_lt (show pref.length < n by omega)] <;> rfl)
++  have start : ([:count] : Std.Legacy.Range).toList ≠ [] := by
++    intro e
++    have len := congrArg List.length e
++    simp [Std.Legacy.Range.toList] at len
++    omega
++  cases e : forIn [:count] (states 0) step with
++  | ok val =>
++    simp [Triple.iff, inv, e, start] at result
++    exact congrArg Except.ok result
++  | error err =>
++    simp [Triple.iff, inv, e, start] at result
++    exact False.elim result
+ 
+ theorem decode_rows (f : Format) (bytes : ByteArray) (span : Span) (rows : Array (Nat × Nat))
+     (inside : span.within bytes.size) (whole : span.len % f.dynamic.size = 0)
+--- Schedule.lean
++++ Schedule.lean
+@@ -1,4 +1,6 @@
+ import TapeDefinitions
++import Std.Do.Triple.SpecLemmas
++open Std.Do
+ open Patchelf.Elf
+ namespace Patchelf.Elf.ClassView.DebugCapacityProof
+ open StoredNeeded
+@@ -7,23 +9,30 @@
+   let b := (cell f t i).bytes src
+   if rs[i]!.1 == 0x70000035 then f.put b f.dynamic 0 .value ((rs[i]!.2+256^f.word-f.dynamic.size)%256^f.word) else .ok b
+ 
+-private theorem consLoop (run : Nat → Except String α) (addr : Nat → Span)
++private theorem consLoop {α : Type} (run : Nat → Except String α) (addr : Nat → Span)
+     (ids : List Nat) (acc out : List (Span × α))
+     (h : forIn ids acc (fun i a => do return ForInStep.yield ((addr i,←run i)::a)) = .ok out) :
+     (∀ x ∈ acc, x ∈ out) ∧ ∀ i ∈ ids, ∃ v, run i = .ok v ∧ (addr i,v) ∈ out := by
+-  induction ids generalizing acc with
+-  | nil => simp [pure,Except.pure] at h; subst out; simp
+-  | cons i is ih =>
+-    rw [List.forIn_cons] at h
+-    cases e : run i with
+-    | error m => simp [e,bind,Except.bind] at h
++  let inv : Invariant ids (List (Span × α)) (.except String .pure) :=
++    (fun (c,ys) => ⌜(∀ x∈acc, x∈ys) ∧ ∀ i∈c.prefix, ∃ v, run i=.ok v ∧ (addr i,v)∈ys⌝,
++     fun _ => ⌜True⌝, ⟨⟩)
++  have law := Spec.forIn_list (xs := ids) (init := acc)
++    (f := fun i a => do return ForInStep.yield ((addr i,←run i)::a)) inv (by
++    intro pref i suff _ b
++    intro hb
++    obtain ⟨old,seen⟩ := hb
++    cases eq : run i with
++    | error e => simp only [eq,bind,Except.bind]; exact True.intro
+     | ok v =>
+-      simp only [e,pure,Except.pure,bind,Except.bind] at h
+-      obtain ⟨prior,tail⟩ := ih _ h
+-      exact ⟨fun x mem => prior _ (by simp [mem]), fun j mem => by
+-        rcases List.mem_cons.mp mem with rfl | later
+-        · exact ⟨_,e,prior _ (by simp)⟩
+-        · exact tail j later⟩
++      simp only [eq,bind,Except.bind,pure,Except.pure]
++      refine ⟨fun x hx => List.mem_cons_of_mem _ (old x hx),fun j hj => ?_⟩
++      rcases List.mem_append.mp hj with prior | last
++      · obtain ⟨val,ok,mem⟩ := seen j prior
++        exact ⟨val,ok,List.mem_cons_of_mem _ mem⟩
++      · simp only [List.mem_singleton] at last; subst j
++        exact ⟨v,eq,by simp⟩)
++  rw [Triple.iff,h] at law
++  exact law ⟨fun _ hx => hx,by simp⟩
+ 
+ theorem placeMembers (f : Format) (src : ByteArray) (t : Span) (rs : Array (Nat × Nat))
+     (start out : Words) (h : f.placeRow src t rs none 21 0 start = .ok out) :
