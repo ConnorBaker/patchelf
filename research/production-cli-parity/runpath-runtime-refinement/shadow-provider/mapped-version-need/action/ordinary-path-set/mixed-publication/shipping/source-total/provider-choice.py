@@ -70,7 +70,31 @@ with tempfile.TemporaryDirectory() as tmp, tarfile.open(args.fixture) as kit:
         after=guest(out)
         print(label,"destination",sha256(out.read_bytes()).hexdigest(),"static names equal","guest",after)
         assert after==[88,88]
+    # A different pair of requests shares the final "a" and NUL of each RUNPATH.
+    # This source has no such provider occurrence in either original pool.
+    assert b"a\0" not in src[0x1000:0x1000+41] and b"a\0" not in src[0x5000:0x5000+64]
+    f=w/"suffix.src"
+    f.write_bytes(src)
+    f.chmod(0o755)
+    out=w/"suffix.out"
+    out.write_bytes(b"sentinel")
+    cmd=subprocess.run([args.editor,"--set-rpath","$ORIGIN/a","--replace-needed","libchoice.so",
+                        "a","--output",out,f],capture_output=True)
+    print("new provider a, ordinary",cmd.returncode,cmd.stderr.decode().strip())
+    assert cmd.returncode==1 and out.read_bytes()==b"sentinel"
+    shared=bytearray(feasible)
+    for field,i in [(16216,29),(28504,39),(21924,39)]:
+        struct.pack_into("<I",shared,field,i)
+    (w/"a/a").write_bytes(kit.extractfile("both.so").read())
+    out.write_bytes(shared)
+    out.chmod(0o755)
+    assert names(src,sym,owner)==names(shared,sym,owner)
+    assert guest(f)==[35,35] and guest(out)==[88,88]
+    assert subprocess.check_output([args.editor,"--print-needed",out]).strip()==b"a"
+    assert subprocess.check_output([args.editor,"--print-rpath",out]).strip()==b"$ORIGIN/a"
+    print("new provider a, source",sha256(src).hexdigest(),"destination",sha256(shared).hexdigest(),
+          "path suffix indices 29 and 39; static names equal; guest",guest(out))
     if args.lean:
         lean,imports=args.lean
         subprocess.run([lean,Path(__file__).with_name("ProviderChoiceReads.lean")],
-                       env=dict(os.environ,LEAN_PATH=imports,PATH_STORAGE_CASES="\n".join(str(w/key) for key in ["single","duplicate"])),check=True)
+                       env=dict(os.environ,LEAN_PATH=imports,PATH_STORAGE_CASES="\n".join(str(w/key) for key in ["single","duplicate","suffix"])),check=True)

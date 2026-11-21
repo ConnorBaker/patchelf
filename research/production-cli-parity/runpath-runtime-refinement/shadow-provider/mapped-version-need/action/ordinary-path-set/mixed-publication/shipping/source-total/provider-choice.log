@@ -3,5 +3,8 @@ mapped path index 31
 single destination 95419597ff1db791a27b78200a32dde3252be2d3ea64b363d9e761b0c1dcf86e static names equal guest [88, 88]
 duplicate source 3f3ae53a2fcb48cbf4c3d68eb566a31bd1ec64852881e660e9a48ba459e9704f guest [35, 35] command 1 patchelf: distinct runtime DYNAMIC rows require another placement
 duplicate destination 95419597ff1db791a27b78200a32dde3252be2d3ea64b363d9e761b0c1dcf86e static names equal guest [88, 88]
+new provider a, ordinary 1 patchelf: distinct runtime DYNAMIC rows require another placement
+new provider a, source c7632a5c150ec6ec4b4f3cb711d3163fadd07546075faf290d66929ba79c5c1f destination a67e87c8e0eb23c85a9bf3134849ffd23994463c3572ef0f5e6ef45858d31a27 path suffix indices 29 and 39; static names equal; guest [88, 88]
 (some single): source dependency choices [(21924, 58), (28504, 58), (16216, 31)], mixed planner none
 (some duplicate): source dependency choices [(21924, 31), (28504, 31), (16216, 31)], mixed planner some "no compatible pair of stored path spellings"
+(some suffix): source dependency choices [], mixed planner some "no common stored dependency index"
