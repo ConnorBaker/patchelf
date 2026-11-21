@@ -1,0 +1,102 @@
+[
+  {
+    "case": "distinct",
+    "spelling": "$ORIGIN/a",
+    "input": "9d9edea0550a8b41fea271cdb209b6630bbb16ff43524bbb679b4a014a28c79f",
+    "constructed": "9172fc0111824ca2a0034674fab0f652338541c5dbb679a56cd8cdbd2f2cb4f9",
+    "status": "source=true ordinary=0",
+    "error": "",
+    "ordinary": "9172fc0111824ca2a0034674fab0f652338541c5dbb679a56cd8cdbd2f2cb4f9",
+    "upstream": "9172fc0111824ca2a0034674fab0f652338541c5dbb679a56cd8cdbd2f2cb4f9"
+  },
+  {
+    "case": "same",
+    "spelling": "$ORIGIN/a",
+    "input": "59c0fd86a75d0a477ae891bff588580b43059f25a1e33e7a9854e27aa16f0165",
+    "constructed": "c9d07e4f8a76f35c872f64ddb9c15b92204f10b33dc5e6134d25922e2089a845",
+    "status": "source=true ordinary=0",
+    "error": "",
+    "ordinary": "c9d07e4f8a76f35c872f64ddb9c15b92204f10b33dc5e6134d25922e2089a845",
+    "upstream": "c9d07e4f8a76f35c872f64ddb9c15b92204f10b33dc5e6134d25922e2089a845"
+  },
+  {
+    "case": "shared",
+    "spelling": "$ORIGIN/a",
+    "input": "97329e5a3f626972c0b93062109b14827a3613396adb0b2b5c4b24d5bd253e88",
+    "constructed": "6a8321c7f95ae366a8c0cb2694b9df9c36964e0c06fd5e07a2a3b92cfe667c97",
+    "status": "source=true ordinary=0",
+    "error": "",
+    "ordinary": "6a8321c7f95ae366a8c0cb2694b9df9c36964e0c06fd5e07a2a3b92cfe667c97",
+    "upstream": "6a8321c7f95ae366a8c0cb2694b9df9c36964e0c06fd5e07a2a3b92cfe667c97"
+  },
+  {
+    "case": "package-separate",
+    "spelling": "old",
+    "input": "9de3212dbe914b03220d919e1faef5fefdbdd0672e00cb7d5dca0b0614fa5791",
+    "constructed": "2d9dc4eaf496bcced1e1aaba820e11c1f91728468fcc197210522d840e0c1b96",
+    "status": "source=true ordinary=0",
+    "error": "",
+    "ordinary": "2d9dc4eaf496bcced1e1aaba820e11c1f91728468fcc197210522d840e0c1b96",
+    "upstream": "2d9dc4eaf496bcced1e1aaba820e11c1f91728468fcc197210522d840e0c1b96"
+  },
+  {
+    "case": "package-shared",
+    "spelling": "old",
+    "input": "83486f03078b60c24896addd70b54bf12727617795de227325c06468d00599a4",
+    "constructed": "eeacc3f9e4b7ddcee39b0a63ab24555917fc012ee00d2695c767318251abc584",
+    "status": "source=true ordinary=0",
+    "error": "",
+    "ordinary": "eeacc3f9e4b7ddcee39b0a63ab24555917fc012ee00d2695c767318251abc584",
+    "upstream": "eeacc3f9e4b7ddcee39b0a63ab24555917fc012ee00d2695c767318251abc584"
+  },
+  {
+    "case": "load-0-5",
+    "spelling": "old",
+    "input": "5ba8883108fa9907efbf47c7287093ac227caeb0f12abfb3d21d02a84d9b8afd",
+    "constructed": null,
+    "status": "source=false ordinary=1",
+    "error": "patchelf: no supported page size for LOAD offsets",
+    "ordinary": null,
+    "upstream": "39f7448555d8912e90992f5e452842939632a5bcc96cae4d897aa44d6616b472"
+  },
+  {
+    "case": "load-1-6",
+    "spelling": "old",
+    "input": "3e2a4b60ee1b4234424b99d71ff47b26093eff0cdb64c2c5ea5ef05e0dfbbba1",
+    "constructed": null,
+    "status": "source=false ordinary=1",
+    "error": "patchelf: no supported page size for LOAD offsets",
+    "ordinary": null,
+    "upstream": "72fce1b4c542fa69f8a79847149936b61333e7f4d03682fb9d5092c6ecec9a50"
+  },
+  {
+    "case": "comment-overlap",
+    "spelling": "old",
+    "input": "090b08e48f474f736bd203aac691e55485a971e5d9716dfee1149058fc62d868",
+    "constructed": "d5bb1da021321736222b9e0c9a1f5c60c998784635d6f91cb41c6c591d8bfa1f",
+    "status": "source=true ordinary=1",
+    "error": "patchelf: validate: output sections overlap each other or the section header table",
+    "ordinary": null,
+    "upstream": "d5bb1da021321736222b9e0c9a1f5c60c998784635d6f91cb41c6c591d8bfa1f"
+  },
+  {
+    "case": "load-align",
+    "spelling": "old",
+    "input": "5d11711935f6bf58acc163cd15d949f9e4e51c6f53d5441074480cbd4b4ab4c2",
+    "constructed": "053828dadae560cb5fd13f52047e387b90788dd0116193c9bfbc9fd20d6b9211",
+    "status": "source=true ordinary=1",
+    "error": "patchelf: validate: PT_LOAD offset/vaddr congruence failed",
+    "ordinary": null,
+    "upstream": "053828dadae560cb5fd13f52047e387b90788dd0116193c9bfbc9fd20d6b9211"
+  },
+  {
+    "case": "package-separate",
+    "spelling": "different",
+    "input": "9de3212dbe914b03220d919e1faef5fefdbdd0672e00cb7d5dca0b0614fa5791",
+    "constructed": null,
+    "status": "source=false ordinary=0",
+    "error": "",
+    "ordinary": "bd12e91829ebf5d1574e291d9bda7d606634004e89b57648e8a5b350d9c57ff1",
+    "upstream": "536333557ad034d8c772d6f6ca0af4ae807ff3d878d6f1808a54a025e52b522e"
+  }
+]
