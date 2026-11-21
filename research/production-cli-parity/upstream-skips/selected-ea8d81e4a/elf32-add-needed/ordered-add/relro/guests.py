@@ -9,4 +9,4 @@ for case in ['below','equal','unaltered']:
   lib=str(Path('lld').resolve())+':'+str(root/'lib')
   for cmd in [[q,'-L',root,'-E','LD_LIBRARY_PATH='+lib,f],[q,ld,'--inhibit-cache','--library-path',lib,f]]:
    r=subprocess.run(cmd,capture_output=True,text=True,timeout=8)
-   print(case+suffix,'interp' if cmd[1]=='-L' else 'explicit',r.returncode,repr(r.stdout),r.stderr[:140])
+   print(case+suffix,'interp' if cmd[1]=='-L' else 'explicit',r.returncode,repr(r.stdout),repr(r.stderr[:140]))
