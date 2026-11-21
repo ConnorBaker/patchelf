@@ -1,0 +1,11 @@
+Patchelf.Elf.Reader.readU8 (bs : ByteArray) (off : Nat) : UInt8
+Patchelf.Elf.Reader.readU8_eq_getElem (bs : ByteArray) (i : Nat) (h : i < bs.size) :
+  Patchelf.Elf.Reader.readU8 bs i = bs[i]
+Patchelf.Elf.ElfFile : Type
+PoolAppend.Direct.construct (src text : ByteArray) (tag page : Nat) :
+  Except String { out // PoolAppend.Direct.Effect src text tag out }
+PoolAppend.Direct.construct_of_prepare {src text : ByteArray} {tag page : Nat}
+  (p : PoolAppend.Direct.Plan src text tag page) (h : PoolAppend.Direct.prepare src text tag page = Except.ok p) :
+  PoolAppend.Direct.construct src text tag page = Except.ok ⟨p.out, ⋯⟩
+PoolAppend.Direct.Plan.effect {src text : ByteArray} {tag page : Nat} (p : PoolAppend.Direct.Plan src text tag page) :
+  PoolAppend.Direct.Effect src text tag p.out
