@@ -1,0 +1,13 @@
+# Zero-backed object extents on the selected native matrices
+
+Product `86f63c64f74427288d17b556f959b726cea8ddbc` adds nine physical lines to ClassObjects.lean, or eight nonblank lines. The normal Main closure grows from 34,247 to 34,256 lines, still 146 modules, 343 direct imports, 2,834 compiler bindings and 148 linked objects. The correction belongs to the staged pool writer selected at f2c. The one-write comparator is a separate product.
+
+The 42 installed comparisons all agree with f2c. All 41 previously successful outputs were byte-identical. The pathless Nix loader retained the destination sentinel and its original error. All requested names, selected object values, libzstd version 10507 and libssl provider/withdrawal observations matched. The corpus report differs only in the executable digest.
+
+Eight saved original files were each edited with a literal path and a counted path containing a NUL and trailing bytes. All ten previous successes and six previous refusals reproduced the original status, output bytes, mode, and diagnostics. The successful files also matched the prior DYNAMIC names, elected object readings, page tags, validator result and count of the complete stored operand. Three stale-cache controls kept their sentinels. The genuine cache-built command reproduced the previously successful whole output. These 20 paired commands form a separate historical control set.
+
+The gained source is the genuine split 2 MiB zero-backed exported object in the builder's [24-command BSS matrix](../../pool-one-write/loaded-image/zero-boundaries/native-86f63c64f/public.json). It was run with a fresh output path and with a preexisting sentinel. Both outputs now equal upstream, and the actual loaded object reads remain zero. The nonzero file-prefix source still refuses while upstream succeeds. This split-object success occurred outside the 42 installed comparisons.
+
+Use the [existing suite replay](../cache-guard-779d/README.md) from this directory for the named/installed suites. The native is recoverable under `~/.cache/patchelf-research/verified-native/9e367fdcdb5183cdd289ae573e88d40444229c2ddd25ae2ae48602869d3f58ab/patchelf.zst` with the independently verified decompressed digest in archive.json. Run the additional matched controls with `python3 prior.py "$COVERAGE_DIR" "$F2C_BINARY" "$CORRECTED_BINARY" result.json.gz`.
+
+All 160 named verdicts agree with f2c. Upstream passed 65 and skipped nine. The repository passed 85 and skipped one. The seeded property test passed 25 generated cases, failed zero and skipped six in 31 attempts. It is included once in the upstream count. Test scripts, all 63 original fixture hashes, tools, literal errors and skip reasons matched.
