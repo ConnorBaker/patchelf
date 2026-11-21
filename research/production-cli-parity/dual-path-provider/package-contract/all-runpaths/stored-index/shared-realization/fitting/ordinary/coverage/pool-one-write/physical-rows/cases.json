@@ -1,0 +1,36 @@
+{
+  "zstd": {
+    "returncode": 0,
+    "stdout": "active=30 proposed=30 originalPaths=1 mappedSame=10 fieldEdits=4 retained=57 actualDecoderMatches=true\nDT_INIT ordinals some 5 -> some 5, NULL ordinals 30 -> 30\nNULL values 0 -> 0\ncertified 359 assignments, first NULL at 1045664",
+    "stderr": "",
+    "inputSHA256": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f"
+  },
+  "z": {
+    "returncode": 0,
+    "stdout": "active=31 proposed=31 originalPaths=1 mappedSame=10 fieldEdits=4 retained=59 actualDecoderMatches=true\nDT_INIT ordinals some 4 -> some 4, NULL ordinals 31 -> 31\nNULL values 0 -> 0\ncertified 370 assignments, first NULL at 130472",
+    "stderr": "",
+    "inputSHA256": "c99a8db846910b85d244c5a4188d7a45a3fb93f07cb80c9a4c646a16d7a48bf7"
+  },
+  "dup": {
+    "returncode": 1,
+    "stdout": "active=32 proposed=31 originalPaths=2 mappedSame=10 fieldEdits=6 retained=59 actualDecoderMatches=true\nDT_INIT ordinals some 5 -> some 4, NULL ordinals 32 -> 31\nNULL values 0 -> 29",
+    "stderr": "uncaught exception: requires a single existing path with stable row ordinals",
+    "inputSHA256": "f7b5a27ac71336d5a7d9eb66802746803c60ae0face66acd9056adb7bf770ed4"
+  },
+  "nonzero": {
+    "returncode": 0,
+    "stdout": "active=30 proposed=30 originalPaths=1 mappedSame=10 fieldEdits=4 retained=57 actualDecoderMatches=true\nDT_INIT ordinals some 5 -> some 5, NULL ordinals 30 -> 30\nNULL values 4277009102 -> 4277009102\ncertified 359 assignments, first NULL at 1045664",
+    "stderr": "",
+    "inputSHA256": "3e561262ddca52c5d0bfc6e6614547853670d2ea197d42d6f369ebdc79d91781"
+  },
+  "kernel": {
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "axioms": {
+    "returncode": 0,
+    "stdout": "audited 111",
+    "stderr": ""
+  }
+}
