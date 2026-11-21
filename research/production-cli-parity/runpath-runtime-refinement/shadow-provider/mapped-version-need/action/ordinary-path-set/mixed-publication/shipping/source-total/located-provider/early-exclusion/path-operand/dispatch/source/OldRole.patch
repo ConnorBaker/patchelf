@@ -1,0 +1,50 @@
+--- a/OldRole.lean
++++ b/OldRole.lean
+@@ -5,12 +5,13 @@
+ import ProjectChangedFile
+ open Patchelf.Elf ClassView StoredNeeded CacheProtected VersionWord.Joint ClassView.NeededRoleRows
+ namespace MixedStorage
++
+ deriving instance DecidableEq for ClassView.Section, Segment, View
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+ private theorem bound {a : Except String α} {k : α → Except String β} (h : a >>= k = .ok z) :
+     ∃ x, a = .ok x ∧ k x = .ok z := by cases a <;> simp_all [bind,Except.bind]
+ private theorem sourceBind (x : α) (k : α → Except String β) : (Except.ok x >>= k) = k x := rfl
+-private theorem first_mapped {v : View} (h : v.stringRoles b = .ok xs)
++private theorem first_mapped_alt {v : View} (h : v.stringRoles b = .ok xs)
+     (hl : v.i386Pages b = some ls) (orig : v.i386ProgramRoles b ls = .ok (o::os))
+     (read : v.mappedRefs b ls o = .ok refs) : xs[1]? = some refs := by
+   unfold View.stringRoles at h
+@@ -23,9 +24,9 @@
+   rfl
+ 
+ 
+-def unchangedRole (src text : ByteArray) (a : FittedInput) : Except String (PLift (
++def mismatchedRole (src text : ByteArray) (a : FittedInput) (wanted : List StringRefs) : Except String (PLift (
+     (a.v.stringRoles (rewritePathRange src a.window.pos (a.window.pos+a.old.size) text)).toOption !=
+-      some (a.roles.map (setPathRefs a.tag (some text))))) := do
++      some wanted)) := do
+   let v := a.v
+   let ⟨chosen,hv⟩ ← record (view src)
+   let ⟨f,fmt⟩ ← record (identify src)
+@@ -39,7 +40,7 @@
+   let support := MappedElection.support src v
+   let ⟨h⟩ ← needProof (RewriteRoom src text support a.window.pos a.old.size ∧
+     RewriteRoom src text ss a.window.pos a.old.size ∧
+-    (a.roles.map (setPathRefs a.tag (some text)))[1]? != some refs) "fitted write can change mapped path"
++    wanted[1]? != some refs) "fitted write can change mapped path"
+   let dst := rewritePathRange src a.window.pos (a.window.pos+a.old.size) text
+   let ws : Words := [(⟨0,src.size⟩,dst)]
+   have license {rs} (r : RewriteRoom src text rs a.window.pos a.old.size) : Licensed src ws rs :=
+@@ -59,7 +60,9 @@
+     | ok xs =>
+       apply bne_iff_ne.mpr
+       intro equal
+-      have e : xs = a.roles.map (setPathRefs a.tag (some text)) := Option.some.inj equal
+-      have wrong := first_mapped res (pages.trans (Except.ok.inj oh)) ((orig ls).trans ho) target
++      have e : xs = wanted := Option.some.inj equal
++      have wrong := first_mapped_alt res (pages.trans (Except.ok.inj oh)) ((orig ls).trans ho) target
+       exact (bne_iff_ne.mp h.2.2) (e ▸ wrong)⟩
++def unchangedRole (src text : ByteArray) (a : FittedInput) :=
++  mismatchedRole src text a (a.roles.map (setPathRefs a.tag (some text)))
+ end MixedStorage

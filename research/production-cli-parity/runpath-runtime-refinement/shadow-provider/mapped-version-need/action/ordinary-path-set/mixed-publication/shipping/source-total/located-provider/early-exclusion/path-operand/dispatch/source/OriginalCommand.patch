@@ -1,0 +1,64 @@
+--- a/OriginalCommand.lean
++++ b/OriginalCommand.lean
+@@ -1,9 +1,57 @@
+ import ChangedCommand
+ import OriginalRefusal
++import EarlierWorld
++import PathPhase
++open Patchelf Elf CLI ClassView StoredNeeded MappedRequirements NeededReplacement VersionReference
+ namespace MixedStorage
+-def fromOriginal (src : ByteArray) : Except String (PLift (Published src)) := do
+-  let ⟨prior⟩ ← Mixed.originalRefused src "$ORIGIN/a".toUTF8
+-  let ⟨publish⟩ ← afterPrior src
+-  return ⟨publish (fun p => prior p false)⟩
++local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
++
++private theorem relocFromOperands (hv : view b = .ok v) (abi : v.linuxI386 b = true)
++    (keep : retainForeignOperands b d = .ok ()) : retainRuntimeRelocations b d = .ok () := by
++  cases h : b == d with
++  | true => simp [retainRuntimeRelocations,h,pure,Except.pure]
++  | false =>
++    unfold retainForeignOperands at keep
++    simp only [h,Bool.false_eq_true,if_false,hv,okBind,pure_bind,abi,if_true] at keep
++    obtain ⟨u,run,_⟩ := getBind keep
++    cases u
++    exact run
++
++private def sameCommand (src text oldName newName : ByteArray)
++    (same : ∀ page keep, setClassPath src text false none page keep = .ok src) :
++    Except String (PLift (Published src text oldName newName true)) := do
++  let ps := Mixed.names oldName newName
++  let ⟨wins⟩ ← EarlierSource.winner src text oldName newName 4096
++  let ⟨o,elected⟩ ← marked (elect src)
++  let some s := o | throw "missing original version roles"
++  let ⟨(),fixed⟩ ← marked (Mixed.fixedPath s (some (29,text)) ps)
++  let ⟨v,seen⟩ ← marked (view src)
++  let ⟨e,ev⟩ ← marked (PathOccurrences.evidence src text false)
++  let .registered none := e | throw "expected registered path"
++  if h : src[4]? = some 1 ∧ linuxMips32 src = false ∧ v.linuxI386 src = true then
++    return ⟨by
++      obtain ⟨dst,s',obs,el,rd,one,win,nine,⟨sp,cache,after⟩,os,os'⟩ := wins
++      rw [elected] at el; cases el
++      obtain ⟨four,t,fresh,version,ordinal⟩ := Mixed.winner_action src s ps elected rd one fixed win
++      obtain ⟨ck,_,op⟩ := Mixed.winner_checked elected rd one win
++      obtain ⟨t',fresh',meaning⟩ := agrees_of_check ck
++      rw [fresh] at fresh'; cases fresh'
++      have objects : s.objectData = t.objectData := eq_of_beq (Bool.and_eq_true_iff.mp meaning).1
++      refine ⟨dst,s,t,elected,fresh,objects,nine,version,ordinal,?_⟩
++      intro file opts w w' mode read
++      rw [reached text oldName newName file read h.1 opts mode (.earlier (same _ _) win)]
++      rw [publish text oldName newName opts file mode h.1 h.2.1 ev ⟨_,_,cache,after⟩ os os' four
++        (relocFromOperands seen h.2.2 op) op]⟩
++  throw "outside ELF32 i386 publication"
++
++/-- The returned boolean identifies the ordinary dispatch arm, including its debug message. -/
++def fromOriginal (src text oldName newName : ByteArray) :
++    Except String {serial : Bool // Published src text oldName newName serial} := do
++  if let .ok same := Mixed.sameRunpath src text then
++    let ⟨proof⟩ ← sameCommand src text oldName newName same.down
++    return ⟨true,proof⟩
++  let ⟨prior⟩ ← Mixed.originalRefused src text
++  let ⟨publish⟩ ← afterPrior src text oldName newName
++  return ⟨false,publish (fun page => prior page false)⟩
+ end MixedStorage
+ #print axioms MixedStorage.fromOriginal

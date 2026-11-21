@@ -1,0 +1,17 @@
+--- a/FitAdmit.lean
++++ b/FitAdmit.lean
+@@ -1,4 +1,5 @@
+ import FitStages
++import FitSource
+ namespace Patchelf.Elf.CacheProtected
+ open ClassView StoredNeeded NeededRoleRows
+ def fitReads (src : ByteArray) : Except String (List Span) := do
+@@ -23,7 +24,7 @@
+   let ⟨sites,read⟩ ← record (fitReads src)
+   let ⟨origins,roles⟩ ← record (fitOrigins a src)
+   let ⟨result,plan⟩ ← record (originalIndexWords a.v src text 1 a.dyn
+-    (some ⟨a.v.format.dynamic.locate .value (a.dyn.file.pos+a.i*a.v.format.dynamic.size),⟨a.pool.file.bytes src⟩,a.start⟩)
++    (some ⟨a.v.format.dynamic.locate .value (a.dyn.file.pos+a.i*a.v.format.dynamic.size),⟨a.pool.file.bytes src⟩,a.start,none⟩)
+     ((a.v.i386Pages src).getD []) origins (some old) none sites #[] #[])
+   let some (words,ix) := result | throw "no original stored assignment"
+   let ⟨guards⟩ ← needProof (a.sharedString = false ∧ a.alternatives = true ∧ a.tag = 1 ∧

@@ -1,0 +1,12 @@
+hold4 $ORIGIN/b VER_2 earlier; Except.ok (true, true, true, true)
+aliased $ORIGIN/b VER_2 earlier; Except.ok (true, true, true, true)
+mapped-audit $ORIGIN/b VER_2 earlier; Except.ok (true, true, true, true)
+linked-audit $ORIGIN/a VER_2 earlier; Except.ok (true, true, true, true)
+linked-aux $ORIGIN/a VER_2 earlier; Except.ok (true, true, true, true)
+both-b $ORIGIN/a VER_2 changed; Except.ok (true, true, true, true)
+changed-alt $ORIGIN/a VER_2 changed; Except.ok (true, true, true, true)
+hold4 $ORIGIN VER_2 changed; Except.ok (true, true, true, true)
+hold4 $ORIGIN/ VER_2 declined: no compatible joint path and provider spelling; Except.error "invalid ELF identification"
+hold4 $ORIGIN/a VER_2 declined: no compatible joint path and provider spelling; Except.error "invalid ELF identification"
+linked-audit $ORIGIN/a foo.so declined: no common stored dependency index; Except.ok (false, true, true, true)
+linked-aux $ORIGIN/a foo.so declined: no common stored dependency index; Except.ok (false, true, true, true)

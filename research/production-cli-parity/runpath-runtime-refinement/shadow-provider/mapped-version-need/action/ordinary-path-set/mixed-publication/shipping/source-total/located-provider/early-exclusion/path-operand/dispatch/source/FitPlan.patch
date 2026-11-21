@@ -1,0 +1,17 @@
+--- a/FitPlan.lean
++++ b/FitPlan.lean
+@@ -1,4 +1,4 @@
+-import CacheFinish
++import Patchelf.Elf.ClassPathSlot
+ namespace Patchelf.Elf.ClassView
+ open StoredNeeded
+ def originalIndexWords (v : View) (src text : ByteArray) (tag : Nat) (dyn : Section)
+@@ -20,7 +20,7 @@
+     else need (k == tag) "runtime path mode differs"
+     let cell := f.dynamic.locate .value row
+     let field ← v.runtimeOrigin (some layers) src cell.pos cell.len
+-    sites := sites.push ⟨field,⟨pool⟩,old⟩
++    sites := sites.push ⟨field,⟨pool⟩,old,none⟩
+   let allowed := fun s => v.dynamicFieldAllowed dyn origins
+     (linked.any (·.field == s) || linkedTag == some s) s
+   for (field,oldTag) in tags do

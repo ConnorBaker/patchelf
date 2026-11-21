@@ -1,0 +1,554 @@
+[
+  {
+    "source": "hold4",
+    "src": "c563181ec6075e2244b3ebd8508b6b3e89fcc6c4001243814817255fe273266b",
+    "text": "$ORIGIN/b",
+    "old": "libchoice.so",
+    "new": "VER_2",
+    "destination": "hold4-0.out",
+    "command": {
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sha": "8ca00463504aa2b16d654a9a37f7f61e86d620173b01b53c15b6f531d1080bd0",
+    "before": [
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "after": [
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "withdrawn": [
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/hold4-0.out: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+      },
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/hold4-0.out: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+      }
+    ]
+  },
+  {
+    "source": "aliased",
+    "src": "d88c5692232a5797d94e311274415ed41c4e658b6e90727ffc604733b21e1380",
+    "text": "$ORIGIN/b",
+    "old": "liboption.so",
+    "new": "VER_2",
+    "destination": "aliased-1.out",
+    "command": {
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sha": "f059551416b05355da59e8d3b85ed69870021f1647c7132b8c64fcc0c09794f2",
+    "before": [
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "after": [
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "withdrawn": [
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/aliased-1.out: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+      },
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/aliased-1.out: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+      }
+    ]
+  },
+  {
+    "source": "mapped-audit",
+    "src": "21f341737037ca0e46d5ed6bd8b2466087343f9af270c3b14b476f35519798d8",
+    "text": "$ORIGIN/b",
+    "old": "libchoice.so",
+    "new": "VER_2",
+    "destination": "mapped-audit-2.out",
+    "command": {
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sha": "f9688913bddcc12098c4e95cafe0f56f1d8f7f05b5e8efdca1e5a508eb6b1522",
+    "before": [
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": "ERROR: ld.so: object 'libchoice.so' cannot be loaded as audit interface: undefined symbol: la_version; ignored."
+      },
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": "ERROR: ld.so: object 'libchoice.so' cannot be loaded as audit interface: undefined symbol: la_version; ignored."
+      }
+    ],
+    "after": [
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": "ERROR: ld.so: object 'libchoice.so' cannot be loaded as audit interface: undefined symbol: la_version; ignored."
+      },
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": "ERROR: ld.so: object 'libchoice.so' cannot be loaded as audit interface: undefined symbol: la_version; ignored."
+      }
+    ],
+    "withdrawn": [
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "ERROR: ld.so: object 'libchoice.so' cannot be loaded as audit interface: undefined symbol: la_version; ignored.\n<package>/mapped-audit-2.out: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+      },
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "ERROR: ld.so: object 'libchoice.so' cannot be loaded as audit interface: undefined symbol: la_version; ignored.\n<package>/mapped-audit-2.out: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+      }
+    ]
+  },
+  {
+    "source": "linked-audit",
+    "src": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+    "text": "$ORIGIN/a",
+    "old": "libchoice.so",
+    "new": "VER_2",
+    "destination": "linked-audit-3.out",
+    "command": {
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sha": "2698ad72468e1ae080cb1d4e840f8794c835bcca22d847609fbc4b50246fc762",
+    "before": [
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "after": [
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "withdrawn": [
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/linked-audit-3.out: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+      },
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/linked-audit-3.out: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+      }
+    ]
+  },
+  {
+    "source": "linked-aux",
+    "src": "3f148962971a2cbfdb5392e6af53a2f26bbcd33b9183198d80b3fb9d939d733e",
+    "text": "$ORIGIN/a",
+    "old": "libchoice.so",
+    "new": "VER_2",
+    "destination": "linked-aux-4.out",
+    "command": {
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sha": "ecb04dd5b29f7f3c7dd3823356b0bcfaa4a3ecae74824c4ae8144fa00c4a7f33",
+    "before": [
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "after": [
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "withdrawn": [
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/linked-aux-4.out: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+      },
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/linked-aux-4.out: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+      }
+    ]
+  },
+  {
+    "source": "both-b",
+    "src": "c9a834d5edea054edaf273129ac5adecee31fbf0062ea3f48cbc79620759c445",
+    "text": "$ORIGIN/a",
+    "old": "libchoice.so",
+    "new": "VER_2",
+    "destination": "both-b-5.out",
+    "command": {
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sha": "75e7f7b64aa885331256e9206fa62b8f21dabd999bb9c5c048e871120db164bb",
+    "before": [
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "after": [
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "withdrawn": [
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/both-b-5.out: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+      },
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/both-b-5.out: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+      }
+    ]
+  },
+  {
+    "source": "changed-alt",
+    "src": "bbadf8ecd1cd73d35883a3d903a9646971fd75af3e63363b14364bcd3295926a",
+    "text": "$ORIGIN/a",
+    "old": "liboption.so",
+    "new": "VER_2",
+    "destination": "changed-alt-6.out",
+    "command": {
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sha": "5c52fd3bb54888574675eaf3a39575bb38f4d938859776fa4a9b54626da8bb09",
+    "before": [
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "after": [
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "withdrawn": [
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/changed-alt-6.out: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+      },
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/changed-alt-6.out: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+      }
+    ]
+  },
+  {
+    "source": "hold4",
+    "src": "c563181ec6075e2244b3ebd8508b6b3e89fcc6c4001243814817255fe273266b",
+    "text": "$ORIGIN",
+    "old": "libchoice.so",
+    "new": "VER_2",
+    "destination": "hold4-7.out",
+    "command": {
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sha": "5c614a091f2fac420c205669853fb1d449aa1f263b31c8a59a94be80fd955b9d",
+    "before": [
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "after": [
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "withdrawn": [
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/hold4-7.out: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+      },
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/hold4-7.out: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+      }
+    ]
+  },
+  {
+    "source": "hold4",
+    "src": "c563181ec6075e2244b3ebd8508b6b3e89fcc6c4001243814817255fe273266b",
+    "text": "$ORIGIN/",
+    "old": "libchoice.so",
+    "new": "VER_2",
+    "destination": "hold4-8.out",
+    "command": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: distinct runtime DYNAMIC rows require another placement"
+    },
+    "sha": "424f7b628702578f63f646482605ffb790aef5974e33858460e1b285492c0c82",
+    "before": [
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "source": "hold4",
+    "src": "c563181ec6075e2244b3ebd8508b6b3e89fcc6c4001243814817255fe273266b",
+    "text": "$ORIGIN/a",
+    "old": "libchoice.so",
+    "new": "VER_2",
+    "destination": "hold4-9.out",
+    "command": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: distinct runtime DYNAMIC rows require another placement"
+    },
+    "sha": "424f7b628702578f63f646482605ffb790aef5974e33858460e1b285492c0c82",
+    "before": [
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      }
+    ]
+  },
+  {
+    "source": "linked-audit",
+    "src": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+    "text": "$ORIGIN/a",
+    "old": "libchoice.so",
+    "new": "foo.so",
+    "destination": "linked-audit-10.out",
+    "command": {
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sha": "3252dced5c2c2fa21736e175d618e5a37403b6be664d6e67dcdfb4375afca747",
+    "before": [
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "after": [
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "withdrawn": [
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/linked-audit-10.out: error while loading shared libraries: foo.so: cannot open shared object file: No such file or directory"
+      },
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/linked-audit-10.out: error while loading shared libraries: foo.so: cannot open shared object file: No such file or directory"
+      }
+    ]
+  },
+  {
+    "source": "linked-aux",
+    "src": "3f148962971a2cbfdb5392e6af53a2f26bbcd33b9183198d80b3fb9d939d733e",
+    "text": "$ORIGIN/a",
+    "old": "libchoice.so",
+    "new": "foo.so",
+    "destination": "linked-aux-11.out",
+    "command": {
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sha": "a381f0dab592e11a10b43a5b6e6fe5c70db3dc47f4bb9321af5e02f17c282d17",
+    "before": [
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 35,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "after": [
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "status": 88,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "withdrawn": [
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/linked-aux-11.out: error while loading shared libraries: foo.so: cannot open shared object file: No such file or directory"
+      },
+      {
+        "status": 127,
+        "stdout": "",
+        "stderr": "<package>/linked-aux-11.out: error while loading shared libraries: foo.so: cannot open shared object file: No such file or directory"
+      }
+    ]
+  }
+]

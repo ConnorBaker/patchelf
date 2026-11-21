@@ -1,0 +1,57 @@
+--- a/RoleSymbolProjection.lean
++++ b/RoleSymbolProjection.lean
+@@ -5,25 +5,8 @@
+ namespace Patchelf.Elf.MappedVersym
+ open ClassView StoredNeeded
+ 
+-abbrev symCoord (rows : Array (Nat × Nat)) (tag : Nat) : Except String Nat := do
+-  let i ← uniqueIndex rows (·.1 == tag) "versioned symbol table coordinate"
+-  let some (_,n) := rows[i]? | throw "missing versioned symbol coordinate"
+-  pure n
+-
+-private theorem indexOf (h : symCoord rs tag = .ok n) :
+-    ∃ i k, uniqueIndex rs (·.1 == tag) "versioned symbol table coordinate" = .ok i ∧ rs[i]? = some (k,n) := by
+-  unfold symCoord at h
+-  cases u : uniqueIndex rs (·.1 == tag) "versioned symbol table coordinate" with
+-  | error => rw [u] at h; contradiction
+-  | ok i =>
+-    rw [u] at h
+-    cases r : rs[i]? with
+-    | none => simp [r,Bind.bind,Except.bind] at h
+-    | some pair =>
+-      obtain ⟨k,m⟩ := pair
+-      simp [r,Bind.bind,Except.bind,pure,Except.pure] at h
+-      exact ⟨i,k,rfl,h ▸ r⟩
+-
++abbrev symCoord (rows : Array (Nat × Nat)) (tag : Nat) : Except String Nat :=
++  dynamicValue rows tag "versioned symbol table coordinate" "missing versioned symbol coordinate"
+ 
+ structure PairCells (f : Format) (data pool : ByteArray) where
+   name : ByteArray
+@@ -63,13 +46,11 @@
+     (symbols : v.runtimeBytes (some ls) file syms (2*v.format.symbol.size) = .ok data)
+     (p : PairCells v.format data pool) :
+     observeRows v file ls dyn rows pool = .ok ⟨.empty,data,#[none,some p.name],#[],version⟩ := by
+-  obtain ⟨_,_,ug,gg⟩ := indexOf gc
+-  obtain ⟨_,_,u6,g6⟩ := indexOf c6
+-  obtain ⟨_,_,ue,ge⟩ := indexOf ce
++  unfold symCoord at gc c6 ce
+   cases ver : rows.any (·.1 == 0x6ffffff0) with
+   | false =>
+     have no := vs.absent ver
+-    simp [observeRows,dynamicValue,hash,gnu,ver,ug,gg,gr,rel,u6,g6,ue,ge,need,fit,symbols,no,
++    simp [observeRows,hash,gnu,ver,gc,gr,rel,c6,ce,need,fit,symbols,no,
+       Bind.bind,Except.bind,pure,Except.pure,Std.Legacy.Range.forIn_eq_forIn_range',
+       Std.Legacy.Range.size,List.range'_succ,List.forIn_cons,p.first,p.unnamed,p.off,p.named,p.plain0,p.plain1] <;> decide
+   | true =>
+@@ -77,9 +58,7 @@
+     obtain ⟨sec,si,one,inside,whole,ent,n⟩ := vs.associated ver
+     simp at one
+     obtain ⟨ha,hdr,hc,hr,nc⟩ := vs.hashRead ver
+-    obtain ⟨_,_,u4,g4⟩ := indexOf hc
+-    obtain ⟨_,_,uv,gv⟩ := indexOf cv
+-    simp [observeRows,dynamicValue,hash,gnu,ver,ug,gg,gr,u4,g4,hr,nc,rel,u6,g6,ue,ge,need,one,inside,whole,ent,n,fit,symbols,ixr,uv,gv,aligned,pr,ir,hv,
++    simp [observeRows,hash,gnu,ver,gc,gr,hc,hr,nc,rel,c6,ce,need,one,inside,whole,ent,n,fit,symbols,ixr,cv,aligned,pr,ir,hv,
+       Bind.bind,Except.bind,pure,Except.pure,Std.Legacy.Range.forIn_eq_forIn_range',
+       Std.Legacy.Range.size,List.range'_succ,List.forIn_cons,p.first,p.unnamed,p.off,p.named,p.plain0,p.plain1] <;> decide
+ end Patchelf.Elf.MappedVersym

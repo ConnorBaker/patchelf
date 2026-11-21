@@ -1,0 +1,65 @@
+--- a/GroupWords.lean
++++ b/GroupWords.lean
+@@ -3,40 +3,31 @@
+ open ClassView StoredNeeded MappedRequirements
+ 
+ def FourWords (xs : List Entry) : Prop := ∀ e ∈ xs, 4 ≤ e.site.word.len
+-private def Inv (s : MProd (Option (List Entry)) (MProd (List Entry) Nat)) : Prop :=
+-  (∀ r, s.fst = some r → FourWords r) ∧ FourWords s.snd.fst
++private theorem map_four (xs : List α) (f : α → Except String Entry)
++    (each : ∀ x e, f x = .ok e → 4 ≤ e.site.word.len)
++    (run : xs.mapM f = .ok entries) : FourWords entries := by
++  induction xs generalizing entries with
++  | nil => cases run; simp [FourWords]
++  | cons x xs ih =>
++    rw [List.mapM_cons] at run
++    obtain ⟨v,hv,run⟩ := bind_ok run
++    obtain ⟨rest,hr,run⟩ := bind_ok run
++    cases run
++    intro e mem
++    rcases mem with _ | _
++    · exact each x v hv
++    · exact ih hr _ ‹_›
+ 
+ theorem readGroupWords (run : readChain v src ls pool start = .ok entries) : FourWords entries := by
+   unfold readChain at run
+-  obtain ⟨s,loop,last⟩ := bind_ok run
+-  rw [Std.Legacy.Range.forIn_eq_forIn_range'] at loop
+-  have inv : Inv s := by
+-    apply forIn_retains (P:=Inv) _ (by simp [Inv,FourWords]) loop
+-    rintro i _ ⟨found,pending,va⟩ out previous body
+-    obtain ⟨_,_,body⟩ := bind_ok body
+-    obtain ⟨header,_,body⟩ := bind_ok body
+-    dsimp only at body
+-    split at body
+-    next name _ =>
+-      obtain ⟨⟨req,reads⟩,_,body⟩ := bind_ok body
+-      obtain ⟨_,_,body⟩ := bind_ok body
+-      dsimp only at body
+-      split at body
+-      · cases body
+-        have old := previous.2
+-        simp [Inv,FourWords] at *
+-        grind
+-      · simp only [pure_bind] at body
+-        obtain ⟨_,_,body⟩ := bind_ok body
+-        cases body
+-        have old := previous.2
+-        simp [Inv,FourWords] at *
+-        grind
+-    next => contradiction
+-  rcases s with ⟨found,pending,va⟩
+-  cases found with
+-  | none => contradiction
+-  | some r => cases last; exact inv.1 _ rfl
++  obtain ⟨_,_,run⟩ := bind_ok run
++  apply map_four _ _ _ run
++  intro x e read
++  obtain ⟨header,_,read⟩ := bind_ok read
++  obtain ⟨_,_,read⟩ := bind_ok read
++  obtain ⟨_,_,read⟩ := bind_ok read
++  cases read
++  exact Nat.le_refl _
+ 
+ theorem atRole_words (run : MappedRequirements.atRole v src ls origin = .ok rows) : FourWords rows := by
+   unfold MappedRequirements.atRole at run

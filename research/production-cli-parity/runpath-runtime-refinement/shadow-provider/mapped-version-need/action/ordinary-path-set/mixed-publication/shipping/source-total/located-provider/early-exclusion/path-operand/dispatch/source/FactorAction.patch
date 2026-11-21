@@ -1,0 +1,11 @@
+--- a/FactorAction.lean
++++ b/FactorAction.lean
+@@ -96,7 +96,7 @@
+ theorem source_action (s : Source) (pairs : List Names) :
+     s.meaning pairs = applyRename pairs (s.meaning []) := by
+   have empty (n : ByteArray) : rename [] n = n := rfl
+-  simp [Source.meaning,applyRename,mapNames,mapBody,meaning,empty,List.map_map,Function.comp_def]
++  simp [Source.meaning,rolesMeaning,applyRename,mapNames,mapBody,meaning,empty,List.map_map,Function.comp_def]
+   intro a _
+   cases a.symbols.table? <;> simp [VersionReference.bindings_action _ _ pairs]
+ 

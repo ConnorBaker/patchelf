@@ -1,0 +1,24 @@
+("6ffffefc.linked",
+ Except.ok [(1, "libchoice.so"), (29, "$ORIGIN/a"), (1879047932, "libchoice.so")],
+ Except.ok [[(1, "libchoice.so"), (29, "$ORIGIN/a"), (1879047932, "libchoice.so")],
+  [(1, "libchoice.so"), (29, "$ORIGIN/a")],
+  [(1, "libchoice.so"), (29, "$ORIGIN/a")]],
+ Except.error "mapped dependency or GNU version meaning changed")
+("6ffffefc.linked.foo.so.out",
+ Except.ok [(1, "foo.so"), (29, "$ORIGIN/a"), (1879047932, "foo.so")],
+ Except.ok [[(1, "foo.so"), (29, "$ORIGIN/a"), (1879047932, "foo.so")],
+  [(1, "foo.so"), (29, "$ORIGIN/a")],
+  [(1, "foo.so"), (29, "$ORIGIN/a")]],
+ Except.ok ())
+("upstream.out",
+ Except.ok [(1, "foo.so"), (29, "$ORIGIN/a"), (1879047932, "libchoice.so")],
+ Except.ok [[(1, "foo.so"), (29, "$ORIGIN/a"), (1879047932, "libchoice.so")],
+  [(1, "libchoice.so"), (29, "$ORIGIN/a")],
+  [(1, "libchoice.so"), (29, "$ORIGIN/a")]],
+ Except.error "mapped dependency or GNU version meaning changed")
+("alternative.out",
+ Except.ok [(1, "foo.so"), (29, "$ORIGIN/a"), (1879047932, "libchoice.so")],
+ Except.ok [[(1, "foo.so"), (29, "$ORIGIN/a"), (1879047932, "libchoice.so")],
+  [(1, "foo.so"), (29, "$ORIGIN/a")],
+  [(1, "foo.so"), (29, "$ORIGIN/a")]],
+ Except.ok ())

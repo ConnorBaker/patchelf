@@ -1,0 +1,11 @@
+--- a/FitSource.lean
++++ b/FitSource.lean
+@@ -29,7 +29,7 @@
+   words : Words
+   index : Nat
+   assign : originalIndexWords v src text 1 dyn
+-    (some ⟨v.format.dynamic.locate .value (dyn.file.pos+i*v.format.dynamic.size),⟨pool.file.bytes src⟩,start⟩)
++    (some ⟨v.format.dynamic.locate .value (dyn.file.pos+i*v.format.dynamic.size),⟨pool.file.bytes src⟩,start,none⟩)
+     ((v.i386Pages src).getD []) origins (some oldName) none frame #[] #[] = .ok (some (words,index))
+   writable : Licensed src words ss
+   ordinary : RewriteRoom src text ss (pool.file.pos+start) oldSize
