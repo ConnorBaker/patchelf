@@ -1,0 +1,12 @@
+original n=12 tag=29 cert=ok prepared=ok direct=ok main=ok
+original n=2685 tag=15 cert=ok prepared=ok direct=ok main=ok
+original n=2686 tag=29 cert=ok prepared=error rounded LOAD collision direct=error rounded LOAD collision main=error rounded LOAD collision
+extra-mem n=12 tag=29 cert=error original LOAD fields prepared=ok direct=ok main=ok
+extra-mem n=2685 tag=15 cert=error original LOAD fields prepared=ok direct=ok main=ok
+extra-mem n=2686 tag=29 cert=error original LOAD fields prepared=error rounded LOAD collision direct=error rounded LOAD collision main=error rounded LOAD collision
+jmprel n=12 tag=29 cert=ok prepared=ok direct=error runtime span lacks one source-projected backing main=error runtime span lacks one source-projected backing
+jmprel n=2685 tag=15 cert=ok prepared=ok direct=error runtime span lacks one source-projected backing main=error runtime span lacks one source-projected backing
+jmprel n=2686 tag=29 cert=ok prepared=error rounded LOAD collision direct=error rounded LOAD collision main=error rounded LOAD collision
+versym n=12 tag=29 cert=ok prepared=ok direct=ok main=error inaccessible i386 relocation memory
+versym n=2685 tag=15 cert=ok prepared=ok direct=ok main=error inaccessible i386 relocation memory
+versym n=2686 tag=29 cert=ok prepared=error rounded LOAD collision direct=error rounded LOAD collision main=error rounded LOAD collision
