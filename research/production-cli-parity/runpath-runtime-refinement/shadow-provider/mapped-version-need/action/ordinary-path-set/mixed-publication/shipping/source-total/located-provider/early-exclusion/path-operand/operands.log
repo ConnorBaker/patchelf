@@ -1,0 +1,12 @@
+single $ORIGIN/a a | qualified | 0
+single $ORIGIN/c c | qualified | 0
+patchelf: distinct runtime DYNAMIC rows require another placement
+single $ORIGIN/c a | no compatible joint path and provider spelling | 1
+single $ORIGIN/c VER_2 | qualified | 0
+hold4 $ORIGIN VER_2 | qualified | 0
+patchelf: distinct runtime DYNAMIC rows require another placement
+hold4 $ORIGIN/ VER_2 | no compatible joint path and provider spelling | 1
+patchelf: distinct runtime DYNAMIC rows require another placement
+hold4 $ORIGIN/a VER_2 | no compatible joint path and provider spelling | 1
+hold4 $ORIGIN/b VER_2 | earlier same-path identity | 0
+single $ORIGIN/a VER_2 | qualified | 0
