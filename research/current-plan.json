@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-21 20:33 UTC",
+  "updated_utc": "2026-11-21 20:39 UTC",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -33,7 +33,10 @@
     "shared_realization": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/README.md",
     "shared_review": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization-review/README.md",
     "shared_cost": "With both validators, the unconditional tag decoder, retained query, word-count and two corrected applications, former and shared have 58 modules each and 15,309 versus 15,296 physical lines. Historical separate drivers used one fewer module at the same source length and rejected a genuine two-reader success after writing. The shared design plus a 33-line migration comparison is 15,329. Tag-only use grows by 65. Zero production retirement.",
-    "installed_new_spelling": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/ordinary-comparison/corpus/new-spelling/README.md"
+    "installed_new_spelling": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/ordinary-comparison/corpus/new-spelling/README.md",
+    "standalone": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/README.md#apply-to-a-file",
+    "fitting_evidence": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/ordinary-comparison/corpus/new-spelling/design.md",
+    "fitting_scope": "None of the 22 Nix files and only eight Conda files already contain the exact requested first-NUL spelling at a common index. Those eight Conda programs already use it. For Nix Bash the original tag plus one old string-window assignment reproduces every byte of both normal outputs. Its obsolete NUL-terminated directory disappears but the retained PT_INTERP still names the same glibc store path. This observation limits the package-reference request. Production dispatch success on this source is observed; its original-source public proof is under review."
   },
   "continuation": {
     "status": "active",
