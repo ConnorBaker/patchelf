@@ -1,0 +1,18 @@
+--- TagLaw.lean
++++ TagLaw.lean
+@@ -24,12 +24,9 @@
+       read (tagOnly tag r) = Option.map (tagOnly tag) <$> read r := by
+     obtain ⟨k,i⟩ := r
+     by_cases path : pathTag k = true
+-    · have known : stringRefTag k = true := by
+-        simp only [pathTag,Bool.or_eq_true,beq_iff_eq] at path
+-        rcases path with rfl | rfl <;> rfl
+-      have target : stringRefTag tag = true := by rcases mode with rfl | rfl <;> rfl
+-      cases h : (StringTable.mk pool).lookup i <;>
+-        simp [read,tagOnly,path,known,target,readRef,h,Functor.map,Except.map,Pure.pure,Except.pure]
++    · simp only [pathTag,Bool.or_eq_true,beq_iff_eq] at path
++      rcases path with rfl | rfl <;> rcases mode with rfl | rfl <;>
++        cases h : (StringTable.mk pool).lookup i <;> simp [read,tagOnly,pathTag,stringRefTag,readRef,h] <;> rfl
+     · cases h : (StringTable.mk pool).lookup i <;> cases h' : stringRefTag k <;>
+         simp [read,tagOnly,path,h',readRef,h,Functor.map,Except.map,Pure.pure,Except.pure]
+   rcases rows with ⟨xs⟩

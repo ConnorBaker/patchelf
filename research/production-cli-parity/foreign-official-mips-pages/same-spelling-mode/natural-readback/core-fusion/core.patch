@@ -1,0 +1,42 @@
+--- TagLaw.lean
++++ TagLaw.lean
+@@ -3,19 +3,17 @@
+ 
+ def tagOnly (tag : Nat) (r : Nat × α) : Nat × α := if pathTag r.1 then (tag,r.2) else r
+ 
+-private theorem filterMapM_natural (xs : List α) (f : α → Except String (Option β))
+-    (g : γ → Except String (Option δ)) (put : α → γ) (convert : β → δ)
++private theorem filterMapM_natural [Monad m] [LawfulMonad m] (xs : List α) (f : α → m (Option β))
++    (g : γ → m (Option δ)) (put : α → γ) (convert : β → δ)
+     (step : ∀ x, g (put x) = Option.map convert <$> f x) :
+     (xs.map put).filterMapM g = List.map convert <$> xs.filterMapM f := by
+   induction xs with
+-  | nil => rfl
++  | nil => simp
+   | cons x xs ih =>
+-    rw [List.map_cons,List.filterMapM_cons,List.filterMapM_cons,step]
+-    cases h : f x with
+-    | error _ => rfl
+-    | ok val =>
+-      cases h' : xs.filterMapM f <;> cases val <;>
+-        simp [ih,h',Functor.map,Except.map,Bind.bind,Except.bind,Pure.pure,Except.pure]
++    simp only [List.map_cons,List.filterMapM_cons,step,bind_map_left,map_bind]
++    congr 1
++    funext val
++    cases val <;> simp [ih,Functor.map_map]
+ 
+ /-- All outcomes of the actual four-tag decoder, with either byte order and
+     any active row count. No source spelling or validity precondition. -/
+@@ -35,10 +33,7 @@
+     · cases h : (StringTable.mk pool).lookup i <;> cases h' : stringRefTag k <;>
+         simp [read,tagOnly,path,h',readRef,h,Functor.map,Except.map,Pure.pure,Except.pure]
+   rcases rows with ⟨xs⟩
+-  simp only [refStrings,List.map_toArray,List.filterMapM_toArray]
+-  change List.toArray <$> (xs.map (tagOnly tag)).filterMapM read =
+-    Array.map (tagOnly tag) <$> (List.toArray <$> xs.filterMapM read)
+-  rw [filterMapM_natural xs read read _ _ step]
+-  simp [Functor.map_map]
++  simpa [refStrings,read,List.map_toArray,List.filterMapM_toArray,Functor.map_map] using
++    congrArg (List.toArray <$> ·) (filterMapM_natural xs read read _ _ step)
+ 
+ end Patchelf.Elf.ClassView.ModeSource

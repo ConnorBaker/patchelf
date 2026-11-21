@@ -1,0 +1,8 @@
+Except.ok #[]
+Except.ok #[(1, { data := #[255] }), (15, { data := #[97] }), (29, { data := #[255] }), (29, { data := #[255] }),
+  (14, { data := #[] })]
+Except.error "invalid dynamic string"
+Except.error "invalid dynamic string"
+Except.error "invalid dynamic string"
+Except.ok #[(15, { data := #[255] }), (14, { data := #[] })]
+Except.ok #[(29, { data := #[] })]
