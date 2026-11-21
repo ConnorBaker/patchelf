@@ -1,0 +1,27 @@
+--- FiniteNeed.old.lean
++++ FiniteNeed.lean
+@@ -28,6 +28,11 @@
+-def walk (probe : Candidate → Probe Fault) : List Candidate → Outcome Fault
+-  | [] => .missing
+-  | c::cs => match probe c with
+-    | .continue => walk probe cs
+-    | .fatal e => .failed e
+-    | .hit x => .chosen x
++def reply : Except F Nat → Outcome F
++  | .error e => .failed e
++  | .ok x => .chosen x
++
++def offered : Probe F → Option (Except F Nat)
++  | .continue => none
++  | .fatal e => some (.error e)
++  | .hit x => some (.ok x)
++
++def walk (probe : Candidate → Probe Fault) (cs : List Candidate) : Outcome Fault :=
++  (cs.findSome? (offered ∘ probe)).elim .missing reply
+@@ -109,3 +114,3 @@
+-  | next ha hb tail ih => simpa [walk,ha,hb] using ih
+-  | fatal ha hb => simp [walk,ha,hb,mapOutcome]
+-  | hit ha hb => simp [walk,ha,hb,mapOutcome]
++  | next ha hb tail ih => simpa [walk,ha,hb,offered] using ih
++  | fatal ha hb => simp [walk,ha,hb,mapOutcome,offered,reply]
++  | hit ha hb => simp [walk,ha,hb,mapOutcome,offered,reply]

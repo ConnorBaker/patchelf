@@ -1,0 +1,157 @@
+{
+  "product": "912e9c71f720acba80fd6ded84fa51b76ca7d18b",
+  "normal_manifest": "d283378bc9f7b52be5fecc9c39d75995abea7f571bf1f86cad36de8ed3b3a553",
+  "kernel_checked_routes": 3,
+  "module_count_each": 24,
+  "terminal_source_totals": {
+    "direct": 4787,
+    "via-core-law": 4794,
+    "core-implementation": 4784
+  },
+  "shared_normal": {
+    "Patchelf.Elf.ShrinkPath": {
+      "source": "061069c7a2829679264de8215ddeabd0146b118f4c28bbc0665629737e2465e3",
+      "olean": "185466d1a6c2f7c99b21ea5a09c98ef1f69d9d656aff764171ae34c8074b142b",
+      "physical": 87,
+      "direct": {
+        "Patchelf.Elf.Reader": "2e9ddf1a74a6e223b23c37baaed5fea3df8f5f380f8ea42664fc3e61f1c24b65"
+      }
+    },
+    "Patchelf.Elf.Reader": {
+      "source": "962c1b4df3fb35c807f5bf2e962648042c990f5129a86d209c78ab109e7391ec",
+      "olean": "2e9ddf1a74a6e223b23c37baaed5fea3df8f5f380f8ea42664fc3e61f1c24b65",
+      "physical": 55,
+      "direct": {}
+    },
+    "Patchelf.Elf.Writer": {
+      "source": "3d827980dc85d8f71b2b2769456984d8569f461817266a7e6e86bf596afe700b",
+      "olean": "f2c258f792db961609bc8a529d7c43d72d74b522f1db7263eb8107b1f4ac818a",
+      "physical": 45,
+      "direct": {}
+    },
+    "Patchelf.Elf.PrintedRunpath": {
+      "source": "51c9fa113b0195b59b86e885b409357086587a71d176b1a85665d7faf81ab989",
+      "olean": "4fb943f38416473dc5d7d0e7d6d1feb7831b3dcec421ec8e48bb8af07ca48f44",
+      "physical": 62,
+      "direct": {
+        "Patchelf.Elf.StoredRunpathReader": "0762a114ad3528f4b0703a0dfd9ad870a8db5f229dd62bd3e30b6dc67dabb912"
+      }
+    },
+    "Patchelf.Elf.StoredRunpathReader": {
+      "source": "f21bc94402717e50b66bd4def6554ecd5d17893f51dca05d221ecb728d1a4a56",
+      "olean": "0762a114ad3528f4b0703a0dfd9ad870a8db5f229dd62bd3e30b6dc67dabb912",
+      "physical": 286,
+      "direct": {
+        "Patchelf.Elf.StoredNeeded": "79f656aaf0a76aa173a96d7318cdacedf67378bfc2317307a5660aaac27f2827"
+      }
+    },
+    "Patchelf.Elf.StoredNeeded": {
+      "source": "6825706c7d811b16fd3410adb4cfe8ce6f75d7639f2151e2a5e0dc1abb7b05c2",
+      "olean": "79f656aaf0a76aa173a96d7318cdacedf67378bfc2317307a5660aaac27f2827",
+      "physical": 539,
+      "direct": {
+        "Patchelf.Elf.ClassCacheNotes": "de68b36b86693208ebca97aa6610044828b7e6391ced2712323ed799e8d66061"
+      }
+    },
+    "Patchelf.Elf.ClassCacheNotes": {
+      "source": "2b7111e2ef0ac9c949a10593ab588aeb2855e832a3932271e6429fd31b97db32",
+      "olean": "de68b36b86693208ebca97aa6610044828b7e6391ced2712323ed799e8d66061",
+      "physical": 257,
+      "direct": {
+        "Patchelf.Elf.ClassPlacement": "e9216c701a03d412bd3137988441d536c47c798b882c9c319a9fa720d30ec726"
+      }
+    },
+    "Patchelf.Elf.ClassPlacement": {
+      "source": "ff0b291739be873210b76694aa8cdc6ec95534491db58e8a407a143870557828",
+      "olean": "e9216c701a03d412bd3137988441d536c47c798b882c9c319a9fa720d30ec726",
+      "physical": 865,
+      "direct": {
+        "Patchelf.Elf.ClassPages": "c427f21c62fa1ccb6b501b0803dabbc8dc34822c24282e4c48e132e9d15c7d5f",
+        "Patchelf.Elf.PathBytes": "3d73bc0d08fe44d73ec54ab5283d8d49b2ec846ea383dc81f362d62c6b980402"
+      }
+    },
+    "Patchelf.Elf.ClassPages": {
+      "source": "61f3e51984577e0029bcac9563853905a5504d5efee86231446fc7497dd0225e",
+      "olean": "c427f21c62fa1ccb6b501b0803dabbc8dc34822c24282e4c48e132e9d15c7d5f",
+      "physical": 81,
+      "direct": {
+        "Patchelf.Elf.ClassView": "6ef26cfc80f2daaaf1df3a78535b31ab3d665e5e2644bb2261e7acf1074c1596"
+      }
+    },
+    "Patchelf.Elf.ClassView": {
+      "source": "c152d3bfa51369912a12989a5cd4b75b1886b20a55fa249f754a3e3d601fc895",
+      "olean": "6ef26cfc80f2daaaf1df3a78535b31ab3d665e5e2644bb2261e7acf1074c1596",
+      "physical": 312,
+      "direct": {
+        "Patchelf.Elf.InterpSection": "6c0580bb5b0304a31c1cc1ccef0029e7d608f73601a6723a5efa052b2f7607e9"
+      }
+    },
+    "Patchelf.Elf.InterpSection": {
+      "source": "35e0b3a89f46d156c3d939618d42092da37cadb71029933465f991917e5f5b28",
+      "olean": "6c0580bb5b0304a31c1cc1ccef0029e7d608f73601a6723a5efa052b2f7607e9",
+      "physical": 43,
+      "direct": {
+        "Patchelf.Elf.Basic": "b206d03bceef311f2441b0b36643d4fc1ac4f6c81999bc5f7a5ff72cf12dc9a5"
+      }
+    },
+    "Patchelf.Elf.Basic": {
+      "source": "18fb6d422ee1d771986a20ca20aca2c2453d73b17bd874577eaf591ac8f6ff4c",
+      "olean": "b206d03bceef311f2441b0b36643d4fc1ac4f6c81999bc5f7a5ff72cf12dc9a5",
+      "physical": 918,
+      "direct": {
+        "Patchelf.Elf.Layout": "1bf8817f49b8eeeaa06213c19eb975859d9452b4f651aeaf5c39a2c9d301f9d0"
+      }
+    },
+    "Patchelf.Elf.Layout": {
+      "source": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+      "olean": "1bf8817f49b8eeeaa06213c19eb975859d9452b4f651aeaf5c39a2c9d301f9d0",
+      "physical": 290,
+      "direct": {}
+    },
+    "Patchelf.Elf.PathBytes": {
+      "source": "58b3ab0cf236d2e65251fdb5ca40cf83c0157f50531ef7669f59a8a316cbef4d",
+      "olean": "3d73bc0d08fe44d73ec54ab5283d8d49b2ec846ea383dc81f362d62c6b980402",
+      "physical": 16,
+      "direct": {}
+    },
+    "Patchelf.Elf.RuntimePathStop": {
+      "source": "b167c28624d91c91d93540ec5c3bd1db668cd505f73ba796b32e4052021d8fa3",
+      "olean": "deb5712785a23cc18af0c5c3cc07e3d954192c566adbc2a65715b6ba749e150a",
+      "physical": 80,
+      "direct": {
+        "Patchelf.Elf.ClassDynamicRows": "a4c4871ba9aa8343e39dd27fc6a147aa1c2a447eb72891c44a7d006eaf3a1fe9",
+        "Patchelf.Elf.StoredRunpathReader": "0762a114ad3528f4b0703a0dfd9ad870a8db5f229dd62bd3e30b6dc67dabb912"
+      }
+    },
+    "Patchelf.Elf.ClassDynamicRows": {
+      "source": "da0104c6912971e07792fcbc5b1b57a5c4679183e27d8e18696065f0027c4c37",
+      "olean": "a4c4871ba9aa8343e39dd27fc6a147aa1c2a447eb72891c44a7d006eaf3a1fe9",
+      "physical": 197,
+      "direct": {
+        "Patchelf.Elf.StoredNeeded": "79f656aaf0a76aa173a96d7318cdacedf67378bfc2317307a5660aaac27f2827"
+      }
+    },
+    "Patchelf.Elf.Splice": {
+      "source": "aa6bbe769acff6e728e1cdc5bb8efa0cad15a8a006cd66a1af27d9f37270680e",
+      "olean": "ee91370997854164d224dd972efe1582ee0d508f12f5fc73abad5858375711ff",
+      "physical": 162,
+      "direct": {
+        "Patchelf.Elf.Reader": "2e9ddf1a74a6e223b23c37baaed5fea3df8f5f380f8ea42664fc3e61f1c24b65"
+      }
+    }
+  },
+  "runtime": {
+    "source": "c4642459ad2228598300b54a89bf7f3cf23c249dfa09f8d1d43616bc832a0d96",
+    "lines": 132
+  },
+  "selected": {
+    "source": "741f613b9353aa9f3c28a1674a8d1961ff46c8369f2458cf8c3f271774586adf",
+    "lines": 24
+  },
+  "originals": [
+    "f03991fe39046b1fa6769773433ac103bcef0c71a25fe661fa99bd352f41041f",
+    "9d16ba9a31bed0c754902463e6d339a7b6a5b407fc8393d73717360ced95fb01"
+  ],
+  "completed_log": "4409e9a2534344492d173118d76cc5ccbbf35da1100a0b98080bedfb2ab1b6b5",
+  "mathlib": "Pinned Mathlib v4.29.1 at 5e932f97dd25535344f80f9dd8da3aab83df0fe6, no imported Mathlib module."
+}
