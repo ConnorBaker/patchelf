@@ -1,0 +1,57 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -641,11 +641,53 @@
+   let original ← StoredNeeded.interpret input
+   NeededReplacement.originalSpelling input a.replacements source original
+ 
++def modeRead (x : Except String α) : Except String {v // x = .ok v} :=
++  match x with | .ok v => .ok ⟨v,rfl⟩ | .error e => .error e
++
++def faithfulHints (v : ClassView.View) (src text : ByteArray) (sec : ClassView.Section)
++    (old : ClassView.RoleNotes) : Except String Unit := do
++  let refs ← v.dynamicStrings src
++  let names := (refs.toList.filterMap fun (k,n) => if k == 1 then some n else none).eraseDups
++  ClassView.need (!names.isEmpty && names.all (fun n => !n.isEmpty && !n.data.contains 47))
++    "expected direct library names"
++  let ordered := names.mergeSort (fun l r => l.data ≤ r.data)
++  let desc := (ordered.foldl (fun (b : ByteArray) n => (((b ++ n).push 0).push 63 ++ text).push 0) {}).push 0
++  let [cache] ← v.runtimeCacheNotes src | throw "expected one cache record"
++  ClassView.need (sec.kind == 7 && sec.file == cache.record && cache.descriptor.bytes src == desc)
++    "named cache differs from faithful hints"
++  ClassView.need (!old.isEmpty && old.all (fun (_,rs) => !rs.isEmpty && rs.all fun groups =>
++    (groups.flatten.filter (fun r => r.1 == ClassView.nixCacheNoteType.toNat && r.2.1 == ClassView.nixCacheOwner)) ==
++      [(ClassView.nixCacheNoteType.toNat,ClassView.nixCacheOwner,desc)])) "mapped cache differs"
++
++/-- Only the checked mode writer can supply bytes to this cache extension. -/
++def faithfulMode (a : FlagArgs) (opts : Options) (src out text : ByteArray) :
++    Except String {b : ByteArray // ∃ v, ClassView.view src = .ok v ∧
++      ClassView.mipsPathMode v src text (if opts.forceRpath then 15 else 29) = .ok b} := do
++  let tag := if opts.forceRpath then 15 else 29
++  ClassView.need (a.ordinaryPathSet && ClassView.linuxMips32 src && text == "$ORIGIN/libs".toUTF8 &&
++    src[18]? != some 62) "outside singleton MIPS SET profile"
++  let ⟨v,hv⟩ ← modeRead (ClassView.view src)
++  let ⟨b,written⟩ ← modeRead (ClassView.mipsPathMode v src text tag)
++  ClassView.need (b == out) "candidate differs from checked MIPS retag"
++  mipsModePublication src out text tag
++  let sec ← v.section src ".note.nixos.ldcache"
++  let old ← ClassView.roleNotes src
++  faithfulHints v src text sec old
++  let fresh ← ClassView.view out
++  ClassView.need ((← ClassView.roleNotes out) == old &&
++    (← fresh.section out ".note.nixos.ldcache").file.bytes out == sec.file.bytes src)
++    "cache record changed"
++  return ⟨b,v,hv,written⟩
++
+ /-- The path and dependency stages can each change the mapped NOTE context. -/
+ def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+     (alternative : Unit → Except String ByteArray := fun _ => .error "") : IO Unit := do
+-  let out ← IO.ofExcept (cachePublication input out alternative)
++  let out ← IO.ofExcept <| match cachePublication input out alternative with
++    | .ok result => .ok result
++    | .error why => match a.pathValue "--set-rpath" with
++      | some text => ((faithfulMode a opts input out text).map Subtype.val).mapError (fun _ => why)
++      | none => .error why
+   if a.editsSearchPath then IO.ofExcept (ClassView.retainRuntimeRelocations input out)
+   if !a.replacements.isEmpty then IO.ofExcept (NeededReplacement.retainForeignOperands input out)
+   publishPathFile a opts path input out roleGoal

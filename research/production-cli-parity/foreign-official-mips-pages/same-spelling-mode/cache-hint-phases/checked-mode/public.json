@@ -1,0 +1,230 @@
+[
+  {
+    "case": "convert",
+    "editor": "old",
+    "source": "6f67525449d385128c002688da9db27ea9861ab638125b36c1373eadc984cbcd",
+    "exit": 1,
+    "error": "patchelf: cached foreign replacement requires cache policy",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "changed": null
+  },
+  {
+    "case": "convert",
+    "editor": "new",
+    "source": "6f67525449d385128c002688da9db27ea9861ab638125b36c1373eadc984cbcd",
+    "exit": 0,
+    "error": "",
+    "output": "08fa90a08964438d73c8de27ff47b413d39ad9b30a0aab02c37423856de52e42",
+    "size": 196680,
+    "changed": [
+      680
+    ]
+  },
+  {
+    "case": "same",
+    "editor": "old",
+    "source": "6f67525449d385128c002688da9db27ea9861ab638125b36c1373eadc984cbcd",
+    "exit": 0,
+    "error": "",
+    "output": "6f67525449d385128c002688da9db27ea9861ab638125b36c1373eadc984cbcd",
+    "size": 196680,
+    "changed": []
+  },
+  {
+    "case": "same",
+    "editor": "new",
+    "source": "6f67525449d385128c002688da9db27ea9861ab638125b36c1373eadc984cbcd",
+    "exit": 0,
+    "error": "",
+    "output": "6f67525449d385128c002688da9db27ea9861ab638125b36c1373eadc984cbcd",
+    "size": 196680,
+    "changed": []
+  },
+  {
+    "case": "no-note",
+    "editor": "old",
+    "source": "a7a9689b8cd842de178eae2334512475f70139cee6880f4970f52bc0482f8fcd",
+    "exit": 0,
+    "error": "",
+    "output": "8f9764b1a55eff31ac3f06c0fd9511b2835205860b269b656c42f3ee707ecf3d",
+    "size": 136932,
+    "changed": [
+      616
+    ]
+  },
+  {
+    "case": "no-note",
+    "editor": "new",
+    "source": "a7a9689b8cd842de178eae2334512475f70139cee6880f4970f52bc0482f8fcd",
+    "exit": 0,
+    "error": "",
+    "output": "8f9764b1a55eff31ac3f06c0fd9511b2835205860b269b656c42f3ee707ecf3d",
+    "size": 136932,
+    "changed": [
+      616
+    ]
+  },
+  {
+    "case": "official",
+    "editor": "old",
+    "source": "7977ca7480baa71e608a652673a4daa3f3a7814644ce015bfcd4bbb47919562c",
+    "exit": 1,
+    "error": "patchelf: object extends beyond its declared section",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "changed": null
+  },
+  {
+    "case": "official",
+    "editor": "new",
+    "source": "7977ca7480baa71e608a652673a4daa3f3a7814644ce015bfcd4bbb47919562c",
+    "exit": 1,
+    "error": "patchelf: object extends beyond its declared section",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "changed": null
+  },
+  {
+    "case": "independent",
+    "editor": "old",
+    "source": "a538a65f33e5a7cf6bfc5da69b3d27427a1831b323bc143a5b3893756b0ff6d0",
+    "exit": 1,
+    "error": "patchelf: object extends beyond its declared section",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "changed": null
+  },
+  {
+    "case": "independent",
+    "editor": "new",
+    "source": "a538a65f33e5a7cf6bfc5da69b3d27427a1831b323bc143a5b3893756b0ff6d0",
+    "exit": 1,
+    "error": "patchelf: object extends beyond its declared section",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "changed": null
+  },
+  {
+    "case": "stale",
+    "editor": "old",
+    "source": "eeb4b0058c02ae8f03d0a54ddb8fc20f49629ee271b991de5f71eb3f85116cec",
+    "exit": 1,
+    "error": "patchelf: cached foreign replacement requires cache policy",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "changed": null
+  },
+  {
+    "case": "stale",
+    "editor": "new",
+    "source": "eeb4b0058c02ae8f03d0a54ddb8fc20f49629ee271b991de5f71eb3f85116cec",
+    "exit": 1,
+    "error": "patchelf: cached foreign replacement requires cache policy",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "changed": null
+  },
+  {
+    "case": "exact",
+    "editor": "old",
+    "source": "811b0bcdee8cee28ecf27ceb6918f015e974a025fa2ba26b8f93befe39fcca9a",
+    "exit": 1,
+    "error": "patchelf: cached foreign replacement requires cache policy",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "changed": null
+  },
+  {
+    "case": "exact",
+    "editor": "new",
+    "source": "811b0bcdee8cee28ecf27ceb6918f015e974a025fa2ba26b8f93befe39fcca9a",
+    "exit": 1,
+    "error": "patchelf: cached foreign replacement requires cache policy",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "changed": null
+  },
+  {
+    "case": "different",
+    "editor": "old",
+    "source": "6f67525449d385128c002688da9db27ea9861ab638125b36c1373eadc984cbcd",
+    "exit": 1,
+    "error": "patchelf: cached input requires cache invalidation",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "changed": null
+  },
+  {
+    "case": "different",
+    "editor": "new",
+    "source": "6f67525449d385128c002688da9db27ea9861ab638125b36c1373eadc984cbcd",
+    "exit": 1,
+    "error": "patchelf: cached input requires cache invalidation",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "changed": null
+  },
+  {
+    "case": "add",
+    "editor": "old",
+    "source": "6f67525449d385128c002688da9db27ea9861ab638125b36c1373eadc984cbcd",
+    "exit": 1,
+    "error": "patchelf: cached input requires cache invalidation",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "changed": null
+  },
+  {
+    "case": "add",
+    "editor": "new",
+    "source": "6f67525449d385128c002688da9db27ea9861ab638125b36c1373eadc984cbcd",
+    "exit": 1,
+    "error": "patchelf: cached input requires cache invalidation",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "changed": null
+  },
+  {
+    "case": "remove",
+    "editor": "old",
+    "source": "6f67525449d385128c002688da9db27ea9861ab638125b36c1373eadc984cbcd",
+    "exit": 1,
+    "error": "patchelf: cached foreign replacement requires cache policy",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "changed": null
+  },
+  {
+    "case": "remove",
+    "editor": "new",
+    "source": "6f67525449d385128c002688da9db27ea9861ab638125b36c1373eadc984cbcd",
+    "exit": 1,
+    "error": "patchelf: cached foreign replacement requires cache policy",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "changed": null
+  },
+  {
+    "case": "reverse",
+    "editor": "old",
+    "source": "08fa90a08964438d73c8de27ff47b413d39ad9b30a0aab02c37423856de52e42",
+    "exit": 1,
+    "error": "patchelf: cached foreign replacement requires cache policy",
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "changed": null
+  },
+  {
+    "case": "reverse",
+    "editor": "new",
+    "source": "08fa90a08964438d73c8de27ff47b413d39ad9b30a0aab02c37423856de52e42",
+    "exit": 0,
+    "error": "",
+    "output": "6f67525449d385128c002688da9db27ea9861ab638125b36c1373eadc984cbcd",
+    "size": 196680,
+    "changed": [
+      680
+    ]
+  }
+]
