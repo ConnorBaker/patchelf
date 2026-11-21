@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 
@@ -102,6 +103,25 @@ def main():
         command(base, "leanchecker", "PublicFile")
         for n in ["HistoryNames", "PublicFile"]:
             command(target, "leanchecker", n)
+        exp = HERE/"previous"
+        subprocess.run([sys.executable, exp/"recover.py", base, base/"Previous.lean"],check=True)
+        require(digest((base/"Previous.lean").read_bytes()) == "64827fb795771f0d3e586159e4a63a303196fef653cb349a297b43ed0ad07418", "historical source traversal")
+        shutil.copyfile(base/"Previous.lean",target/"Previous.lean")
+        shutil.copyfile(exp/"LegacyBaseline.lean",base/"HistoryNames.lean")
+        shutil.copyfile(exp/"PreviousExact.lean",base/"PreviousExact.lean")
+        shutil.copyfile(exp/"PreviousTransfer.lean",target/"PreviousTransfer.lean")
+        for stage, roots in [(base,["HistoryNames","Previous","PreviousExact"]), (target,["Previous","PreviousTransfer"])]:
+            for n in roots:
+                command(stage,"lean","-DwarningAsError=true","-o",n+".olean",n+".lean")
+            command(stage,"leanchecker",roots[-1])
+            probe = stage/"IRProfile.lean"
+            probe.write_bytes((exp/"IRProfile.lean").read_bytes())
+            subprocess.run([sdk/"bin/lean","-DwarningAsError=true","-s","131072",probe],cwd=stage,
+                env=dict(os.environ,LEAN_PATH=str(stage),IR_OUTPUT=str(stage/"reachable.jsonl")),check=True)
+        import runpy
+        comparison = runpy.run_path(str(exp/"compare.py"))["compare"](base/"reachable.jsonl",target/"reachable.jsonl")
+        require(comparison == {"functions":2286,"internalRenames":42},comparison)
+        print("historical public qualification",comparison,flush=True)
         raw = gzip.decompress(git("8d7683ef2f9375d7602b9f435108fb4ffeab51ae", OCCUPIED))
         require(raw[2008] == 1, "occupied byte")
         for n,b in [("free",0),("occupied",1)]:
@@ -128,10 +148,10 @@ def main():
                 require(digest((target/("cert"+force)).read_bytes()) == h, (n,force))
                 if flags.editor:
                     command(target, flags.editor.resolve(), *(["--force-rpath"] if force=="true" else []),
-                        "--set-rpath", "@request", "--output", "ordinary", n)
+                        "--set-rpath", raw.decode("ascii"), "--output", "ordinary", n)
                     require((target/"ordinary").read_bytes()==(target/("cert"+force)).read_bytes(),(n,force,"ordinary"))
             print(i+1,n,flush=True)
         if flags.receipt:
-            flags.receipt.write_text(json.dumps(dict(graphs=build_count,files=20,kernels=["dc020613b.PublicFile","aecca572.PublicFile","aecca572.HistoryNames"]),indent=2)+"\n")
+            flags.receipt.write_text(json.dumps(dict(graphs=build_count,files=20,oldDomain=comparison,kernels=["dc020613b.PublicFile","aecca572.PublicFile","aecca572.HistoryNames","dc020613b.PreviousExact","aecca572.PreviousTransfer"]),indent=2)+"\n")
 if __name__=="__main__":
     main()
