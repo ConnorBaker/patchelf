@@ -1,0 +1,64 @@
+--- a/Constructed.lean
++++ b/Constructed.lean
+@@ -32,8 +32,8 @@
+     ∃ target, final.segments[i.val]?=some target ∧ target.file.bytes out=before.segments[i].file.bytes input
+   importValues : ∃ rs, i386Imports input=.ok rs ∧ i386Imports out=.ok rs
+   imports : ImportPlacement.Guard input out=.ok ()
+-  construction : ∃ effect : PoolAppend.Direct.Effect staged text tag out,
+-    PoolAppend.Direct.construct staged text tag page=.ok ⟨out,effect⟩
++  construction : PoolAppend.Direct.Effect staged text tag out ∧
++    PoolAppend.Direct.checked staged text tag page=.ok out
+ 
+ /-- All eligibility reads use the original input, its request-determined header
+     projection, or scalar/payload resources computed from those sources. The
+@@ -78,6 +78,6 @@
+     oldRoles,newRoles,oldRead,newRead,(by simp [newRoles]),each,relocs,(by
+       intro i hi
+       obtain ⟨target,found,_,same⟩ := segments i hi
+-      exact ⟨target,found,same⟩),⟨importsRead.val,importsRead.property⟩,imports,⟨plan.effect,PoolAppend.Direct.construct_of_prepare plan ready⟩⟩⟩⟩
++      exact ⟨target,found,same⟩),⟨importsRead.val,importsRead.property⟩,imports,⟨plan.effect,PoolAppend.Direct.checked_of_prepare plan ready⟩⟩⟩⟩
+ end I386Construction
+ #print axioms I386Construction.constructed
+--- a/I386Class.lean
++++ b/I386Class.lean
+@@ -35,8 +35,7 @@
+     (files : Array String) (path : System.FilePath) (abi : OsAbi)
+     (parse : flagAbi name = pure abi) (seen : view src = .ok v)
+     (stage : setClassOsAbi v src abi.encode = .ok staged)
+-    {effect : PoolAppend.Direct.Effect staged text (if force then 15 else 29) out}
+-    (edit : PoolAppend.Direct.construct staged text (if force then 15 else 29) 4096 = .ok ⟨out,effect⟩)
++    (edit : PoolAppend.Direct.checked staged text (if force then 15 else 29) 4096 = .ok out)
+     (unchangedOrFree : out = src ∨
+        (∃ s, (noRuntimeCache src.size).run src = .ok ((),s)) ∧
+        (∃ t, (noRuntimeCache out.size).run out = .ok ((),t)))
+--- a/I386Process.lean
++++ b/I386Process.lean
+@@ -22,7 +22,7 @@
+       (Format.mk false (src[5]? == some 2)).header 0 .machine = 3
+   originalRead : view src = .ok original
+   stage : setClassOsAbi original src code = .ok staged
+-  edit : ∃ effect, PoolAppend.Direct.construct staged text (if force then 15 else 29) 4096 = .ok ⟨out,effect⟩
++  edit : PoolAppend.Direct.checked staged text (if force then 15 else 29) 4096 = .ok out
+   imports : Imports src out=.ok ()
+   cache : out = src ∨ (∃ s, (noRuntimeCache src.size).run src = .ok ((),s)) ∧
+     (∃ t, (noRuntimeCache out.size).run out = .ok ((),t))
+@@ -64,7 +64,7 @@
+   intro dbg w u read
+   rw [classEntry _ _ _ _ _ _ _ _ _ _ _ read r.elf32 r.little r.machine]
+   obtain ⟨_,old,new⟩ := r.objects
+-  obtain ⟨_,step⟩ := r.edit
++  have step := r.edit
+   rw [classPhase _ _ _ _ _ _ _ _ _ _ _ _ parse r.originalRead r.stage step r.cache r.abi old new r.relocs r.imports]
+   obtain ⟨_,_,oldOs,newOs,visible⟩ := r.os
+   exact congrFun (publish _ _ _ _ _ _ _ _ _ r.elf32 oldOs newOs visible r.names r.reader) u
+--- a/GroupedConstruction.lean
++++ b/GroupedConstruction.lean
+@@ -13,7 +13,7 @@
+   machine := m.machine
+   originalRead := m.seen
+   stage := m.header
+-  edit := m.meaning.construction
++  edit := m.meaning.construction.2
+   imports := m.meaning.imports
+   cache := Or.inr m.meaning.cache
+   abi := m.meaning.abi
