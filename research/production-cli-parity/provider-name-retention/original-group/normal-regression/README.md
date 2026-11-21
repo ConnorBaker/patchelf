@@ -9,3 +9,21 @@ The exact ecbf native `da9371eb6c5d0385f281b9db1b96b9513dd03b576bb307c425f01a24b
 Actual normal source cost: Python170→191 (+21 physical), fixture documentation53→71 (+18), binary fixture905 bytes. The shell wrapper and prior binary fixture are byte-unchanged. This is finite original-source and reopened-output semantic evidence, not complete loader equivalence or execution of all nine tag kinds. The separate32 guest executions in the parent guest packet establish which filter is loaded; they are not normal-test prerequisites.
 
 Extract `lean/tests` from the test commit and run `PATCHELF_BIN=/absolute/native sh tests/cases/68-cli-runpath-needed-version-overlap.sh` from the Lean project. Python3 standard library suffices. Test temporary inputs/outputs are automatically removed.
+
+Whole-local verification by the independent native owner is sealed at
+`d95eaa6aa` under `original-group/native-ecbf89d1/expanded-filter`: the exact
+205-file normal test tree from the test commit ran on the unchanged ecbf
+executable, **81 pass / 0 fail / 1 skip** across82 local cases. No native
+rebuild or duplicate full suite ran in this experiment.
+
+Private test scratch, including the decompressed c92 binary, and its pointer
+are retired. Two bounded project incoming-hop/process/open/mapped guards
+passed before removal; the corrected complete post guard also passed.
+Measured last-link allocation reclaimed:164,810,752 bytes (14 files). The
+initial post command mistakenly listed the already deleted owned /tmp root
+as an explicit find operand, yielding status1 with zero incoming/process
+hits; both that record and the corrected post scan are preserved in
+cleanup.json. No dependency failure was hidden or repaired by this change.
+The guard is the archived section-readings combined retire.py instantiated
+with this owned directory/pointer/evidence record; no compiler input tier
+was removed.
