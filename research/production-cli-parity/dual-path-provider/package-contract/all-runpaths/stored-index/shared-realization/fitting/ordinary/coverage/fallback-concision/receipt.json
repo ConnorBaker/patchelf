@@ -1,0 +1,89 @@
+{
+  "candidate": "779d9fe0b",
+  "flagsSHA": "c005642fdb9bc3d197a99a32e30c47a03f481d1e8976ec460f3d34c41dcb6690",
+  "Main_base": {
+    "compilerBindings": 2834,
+    "directEdges": 343,
+    "modules": 146,
+    "nonblank": 30695,
+    "objects": 148,
+    "physical": 34252
+  },
+  "FlagsLines": [
+    1548,
+    1543
+  ],
+  "boundModules": 146,
+  "kernel": "leanchecker --fresh Whole: success",
+  "axioms": [
+    "'Patchelf.CLI.FallbackComparison.coldMove' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.recover' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.oldTail' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.moveOrdinaryPool' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.newTail' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.context' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.proposed' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.literal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.selected' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.entry' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.proposedEntry' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.ioFail' does not depend on any axioms",
+    "'Patchelf.CLI.FallbackComparison.inspectFail' does not depend on any axioms",
+    "'Patchelf.CLI.FallbackComparison.fromFail' does not depend on any axioms",
+    "'Patchelf.CLI.FallbackComparison.fromOk' does not depend on any axioms",
+    "'Patchelf.CLI.FallbackComparison.oldEnd' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.newEnd' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.core' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.okBind' does not depend on any axioms",
+    "'Patchelf.CLI.FallbackComparison.ends' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.moves' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.recoverNone' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.ioOk' does not depend on any axioms",
+    "'Patchelf.CLI.FallbackComparison.initialError' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.initialOk' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.tails' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.CLI.FallbackComparison.file' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "modules": {
+    "Compare": {
+      "physical": 80,
+      "sourceSHA": "1b8403aae541461bf7522d918a12289091e5006e1649424e1efbfc7d1df182c8",
+      "olean": "c376429a616571f5944ea3175da4bb754a1e9d971909dcfbeeb6a695fc25b3be"
+    },
+    "Context": {
+      "physical": 334,
+      "sourceSHA": "8e7c36d4fdab4e9b32cec2b1afaf8c79111dc05a3c35b3f2c6a76790a7ed81f2",
+      "olean": "1e73d71062a82e8548788acdc89fc21ba86ea4b9ae8733cc74f517e1ecba0c74"
+    },
+    "Proposed": {
+      "physical": 343,
+      "sourceSHA": "1a4b57a6c30097c3c86611ff5622418a82fc2126fe91f4229379a5278305e935",
+      "olean": "c467d7d51f0ba14b528d9cce4bce4665109fa0a6f429e5f161633786761b4e5d"
+    },
+    "Bridge": {
+      "physical": 55,
+      "sourceSHA": "ecb706371ed18237296f1ad7a5f8302d9a5c78b49b1535d11370acbb57e232e9",
+      "olean": "322ee73c929768f988e1afbe904463dfc1d956f7093d5f0f30b9a0fbacd93908"
+    },
+    "Errors": {
+      "physical": 11,
+      "sourceSHA": "16f2ef9e0e427d19d2faec45bad59872500a27ba734c6be9db46e2563906cc1e",
+      "olean": "929e3b0a960ece782d00b89ff13ba7bdea05fe18d01241564276b0d75fe7d929"
+    },
+    "Laws": {
+      "physical": 58,
+      "sourceSHA": "41a004a38128ab83d74a53966f488c22dbef26b558b7203520b7068739b3331c",
+      "olean": "1e459f7c1619289cf228403af270da808af3b7c51af66757182412c3ea8e99f4"
+    },
+    "Arm": {
+      "physical": 78,
+      "sourceSHA": "57d2665be32562eab91af52a6c655dfc82c4655156026431284be2656adb00c8",
+      "olean": "57e06d7e22fb0e0ca9f716fe9db3e803b7e4482e4d7c9532250502d80496a21c"
+    },
+    "Whole": {
+      "physical": 13,
+      "sourceSHA": "e9d2a74052f9b836294ae0e11afa22b77ef9cf9c93b660f97023be32e44ad2be",
+      "olean": "7b9f59691d626786d22750e10a93e83161cdd3a0d3ba10e636529b781762211c"
+    }
+  }
+}
