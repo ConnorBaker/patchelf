@@ -1,0 +1,66 @@
+{
+  "projectBase": "67896975a823993303f750a1063d51f8bfccc455",
+  "layout": "cea25e97d",
+  "graphs": {
+    "Finished": [
+      86,
+      21858,
+      164
+    ],
+    "FinishSource": [
+      93,
+      22130,
+      176
+    ],
+    "FinishCases": [
+      94,
+      22164,
+      177
+    ],
+    "Patchelf.Elf.ClassPathSlot": [
+      53,
+      19556,
+      112
+    ]
+  },
+  "joinedWithHistoricalLayoutAndObserverProofs": [
+    99,
+    22590,
+    188
+  ],
+  "sourceLayoutReplayTemporaryBytesReleased": 21987328,
+  "sources": {
+    "free.elf": {
+      "sha256": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+      "mode": "main",
+      "outputs": [
+        "(0, (25, ([47, 110, 111, 110, 101, 120, 105, 115, 116, 101, 110, 116, 58, 36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115], (71420, #[(1, (some libfoo.so)), (1, (some libc.so.6)), (15, (some /nonexistent:$ORIGIN/libs))]))))",
+        "(0, (14, ([36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115], (71420, #[(1, (some libfoo.so)), (1, (some libc.so.6)), (15, (some $ORIGIN/libs))]))))",
+        "(0, (14, ([36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115], (71420, #[(1, (some libfoo.so)), (1, (some libc.so.6)), (15, (some $ORIGIN/libs))]))))"
+      ]
+    },
+    "occupied.elf": {
+      "sha256": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+      "mode": "main",
+      "outputs": [
+        "(65536, (25, ([47, 110, 111, 110, 101, 120, 105, 115, 116, 101, 110, 116, 58, 36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115], (136956, #[(1, (some libfoo.so)), (1, (some libc.so.6)), (15, (some /nonexistent:$ORIGIN/libs))]))))",
+        "(65536, (14, ([36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115], (136956, #[(1, (some libfoo.so)), (1, (some libc.so.6)), (15, (some $ORIGIN/libs))]))))",
+        "(65536, (14, ([36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115], (136956, #[(1, (some libfoo.so)), (1, (some libc.so.6)), (15, (some $ORIGIN/libs))]))))"
+      ]
+    },
+    "provider.elf.prepared": {
+      "sha256": "3d649928250fb34127f8b565a0e1ba0b40f71f997aefeaf27baf52f44b4030a4",
+      "mode": "provider",
+      "outputs": [
+        "(0, (13, ([36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115, 115], (70512, #[(1, (some libbar.so)), (1, (some libc.so.6)), (15, (some $ORIGIN/libss))]))))"
+      ]
+    },
+    "provider.elf.occupied": {
+      "sha256": "b957eb243a2a355c1eec52d7afeb4ac6e6d04f278b02808d715e0a4608499af4",
+      "mode": "provider",
+      "outputs": [
+        "(65536, (13, ([36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115, 115], (136048, #[(1, (some libbar.so)), (1, (some libc.so.6)), (15, (some $ORIGIN/libss))]))))"
+      ]
+    }
+  }
+}

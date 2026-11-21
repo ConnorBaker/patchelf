@@ -1,0 +1,96 @@
+{
+  "Chosen": {
+    "source": "fbb34df5147e2bfcedee1bf9a43c925530d4405dc5cb8254f39a782e249b249b",
+    "artifact": "55e6e9d16d0664e0c42aafc2fea86041ca4189161d906bb1d7e889b5853eb523",
+    "lines": 39,
+    "artifactBytes": 243944,
+    "imports": [
+      "SelectedFinish",
+      "Capacity"
+    ]
+  },
+  "Counted": {
+    "source": "db80030d4c12f400fe758a3362d78e6a222648ca088586d612425b2801bf0e16",
+    "artifact": "e32264b83c77d041126c91ef9b9a6b02c5d696555f14c0bfe893dc28e2c1a888",
+    "lines": 27,
+    "artifactBytes": 48920,
+    "imports": [
+      "FinishMeaning"
+    ]
+  },
+  "FinishCases": {
+    "source": "a3e19aff0e2c8c809f7aaf96dd28b469e4685d14f8d46a04c96a86b53e5e8765",
+    "artifact": null,
+    "lines": 34,
+    "artifactBytes": 0,
+    "imports": [
+      "FinishSource"
+    ]
+  },
+  "FinishMeaning": {
+    "source": "e963aafb1fad4f6e0582d1aa3e283f81019e1e138df253d6ece6fef6f3e541d0",
+    "artifact": "76dfcec55ad16efbce83aefc8d366f2f87cfe57e7e5c098556a0b44eae1f50d3",
+    "lines": 46,
+    "artifactBytes": 192784,
+    "imports": [
+      "SourceLayout"
+    ]
+  },
+  "FinishSource": {
+    "source": "a9a27e765ef4e99dcf4d5a3b7c06c983cc8ec5d63014413d3f9bd32e5fb1c639",
+    "artifact": "ccd9ab4d0f1951c07a9ab6ac7ee90ae79e891a5b5c8ec013d69e9905aea1590c",
+    "lines": 49,
+    "artifactBytes": 542944,
+    "imports": [
+      "Finished",
+      "DebugWitness",
+      "OriginalDomain"
+    ]
+  },
+  "Finished": {
+    "source": "81b1811e97aa72c9f9ddaecd2680bb087e74bff783e3bfdb29e9a84b63003aaa",
+    "artifact": "8306181de4a0a8e400d84595f591a0198c506337e458adbf69b29ca03e5859fc",
+    "lines": 71,
+    "artifactBytes": 300328,
+    "imports": [
+      "Chosen",
+      "Reads",
+      "RetainedSegments",
+      "Repair",
+      "Patchelf.Elf.ClassPathSlot"
+    ]
+  },
+  "Reads": {
+    "source": "ef1a07519ec189f8a1c0022587e05024292276b0e1587506fed38d2c9ad042e2",
+    "artifact": "da9ae0831fdae4df569eabf0ff860fbb99646b5a18b11d9191ce10864781abe0",
+    "lines": 65,
+    "artifactBytes": 192840,
+    "imports": [
+      "Runtime",
+      "Linked",
+      "Counted"
+    ]
+  },
+  "RetainedSegments": {
+    "source": "203960ed3587dfbf5b4947c96c4f6d48f55b5c3c69b2c217f2804b25bc176615",
+    "artifact": "7024a527f79e7b0833cc83874445484341c8c41ecdb16956f0d6670dea6f6455",
+    "lines": 26,
+    "artifactBytes": 193784,
+    "imports": [
+      "FinishMeaning",
+      "Tables"
+    ]
+  },
+  "SelectedFinish": {
+    "source": "12783d8c712bab5b1c5286244ffac25b2aa91d5a48a8cde057961b87a8766655",
+    "artifact": "ffe86cb10d6d2b3d28baca098dd9a298f3fbf37dfffdd628296bd4d0dd82a6ce",
+    "lines": 73,
+    "artifactBytes": 17234432,
+    "imports": [
+      "SourceLayout",
+      "FinishMeaning",
+      "OneLoad",
+      "Collisions"
+    ]
+  }
+}
