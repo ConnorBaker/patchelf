@@ -1,0 +1,20 @@
+[
+  {
+    "stage": "repeat guest fixture setup",
+    "issue": "copied loader without executable bit and placed libc outside explicit library path; first guest exited1 empty diagnostic",
+    "repair": "set copied loader/app executable and put unchanged stock libc in dependency path; reran all24 native and288 guest commands successfully; product unchanged",
+    "log": "repeat-native-first-failure.log"
+  },
+  {
+    "stage": "parallel historical summary ordering",
+    "issue": "check-eff summary attempted to read suite.json.gz before full suite completed, raisedFileNotFoundError",
+    "repair": "waited for completed suite receipt then reran only dependent summary and untouched remaining prior matrices",
+    "log": "prior.log"
+  },
+  {
+    "stage": "historical FILTER guest native identity preflight",
+    "issue": "inherited guest script still required previous b192/42bf native hashes; rejected currentc5b/b192 executables before any guest case",
+    "repair": "updated only two expected executable digests to independently verified native archives, kept source/output/tool digests and all assertions unchanged; reran untouched guest matrix and remainingNODEFLIB",
+    "log": "prior-tail-first-failure.log"
+  }
+]

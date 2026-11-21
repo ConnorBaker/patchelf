@@ -1,0 +1,60 @@
+{
+  "sources": {
+    "same": 271,
+    "changed": [
+      "lean/ARCHITECTURE.md",
+      "lean/Patchelf/Elf/OrderedAdd.lean",
+      "lean/STATUS.md",
+      "lean/tests/fixtures/add-needed-anchor.md",
+      "lean/tests/fixtures/add-needed-anchor.py"
+    ],
+    "added": [],
+    "removed": []
+  },
+  "objects": {
+    "same": 145,
+    "changed": [
+      ".lake/build/ir/Patchelf/Elf/OrderedAdd.c.o.export"
+    ],
+    "added": [],
+    "removed": []
+  },
+  "artifacts": {
+    "same": 466,
+    "changed": [
+      ".lake/build/lib/lean/Patchelf/Elf/OrderedAdd.ir",
+      ".lake/build/lib/lean/Patchelf/Elf/OrderedAdd.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/OrderedAdd.olean.server"
+    ],
+    "added": [],
+    "removed": []
+  },
+  "roots": {
+    "same": 157,
+    "changed": [
+      "Patchelf.Elf.OrderedAdd"
+    ],
+    "added": [],
+    "removed": []
+  },
+  "artifact_changes_by_suffix": {
+    ".ir": 1,
+    ".olean": 1,
+    ".server": 1
+  },
+  "imported_IR": {
+    "recorded": 156,
+    "changed": [
+      ".lake/build/lib/lean/Patchelf/Elf/OrderedAdd.ir"
+    ],
+    "coverage": "Imported IR facets as counted; unimported Main/Patchelf root IR excluded; all recorded native link inputs included."
+  },
+  "setups": {
+    "total": 158,
+    "unchanged_import_maps": 158,
+    "same_setup_hashes": 8,
+    "typed_import_edges": 3154,
+    "typed_import_facet_occurrences": 9463
+  },
+  "native_same": false
+}
