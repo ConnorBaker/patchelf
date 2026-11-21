@@ -1,0 +1,8 @@
+force=false extra=none: Except.ok "PHT=52 DYNAMIC=134518084/240 actual size=11424"
+force=false extra=some 664: Except.error "source-projected record or alignment conflicts with original reader"
+force=false extra=some 672: Except.error "source-projected record or alignment conflicts with original reader"
+force=true extra=none: Except.ok "PHT=52 DYNAMIC=134518084/240 actual size=11424"
+force=true extra=some 664: Except.error "source-projected record or alignment conflicts with original reader"
+force=true extra=some 672: Except.error "source-projected record or alignment conflicts with original reader"
+shadow=0: Except.ok ([52, 52], true)
+shadow=4096: Except.ok ([4148, 4148], false)
