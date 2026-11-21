@@ -1,0 +1,22 @@
+{
+  "test_only_object": "5fe0a594a2e6322f00c12fc67972ce1f726b1345",
+  "parent": "0e78e045c4c2b020fc8fca762fe9b515a6bd7a93",
+  "status": "unselected; requires actual candidate success on all20 commands",
+  "existing_tests_changed": false,
+  "native_sha256": "26c28a9e1a51f67d73a6482b27a9abeb97f2213ec98e6c8b9d7e3dd3a957052e",
+  "normal_case_exit": 1,
+  "attempted_commands": 20,
+  "refusals": 20,
+  "fixture_counts": {
+    "add-needed-anchor-stripped.elf.gz": 10,
+    "add-needed-anchor.elf.gz": 10
+  },
+  "source_and_destination_guards": "Original bytes unchanged; fresh destination absent and existing sentinel unchanged on every refusal. Successful-path mode0640 check is part of proposed test, not exercised by refused selected commands.",
+  "observer_controls": "Both originals: actual BSS zero; later readable zero-fill shadows nonzero code through rounded memory tail; unreadable zero/file shadows yield missing. Two finite repaired arrays accepted; two bad arrays distinguished.",
+  "positive_scope": "Reader-only finite controls, no full positive20-command product claim, no source-useful theorem or new guest proof.",
+  "model_scope": "Static initialByte-style 4KiB observation including file/zero/missing/unreadable; no post-relocation-memory or all-page-size proof.",
+  "code_lines": 140,
+  "total_new_physical_lines": 220,
+  "compressed_fixtures_bytes": 3181,
+  "source_bytes_verified_against_git_before_normal_execution": true
+}
