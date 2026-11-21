@@ -1,0 +1,190 @@
+{
+  "shaOld": "3473a8fe4d4efba475dde0a521cebc7969607319a07c443bea5aa02690e34363",
+  "shaNew": "12730f1fd0df0e965d4befd1df35d19cbb7f12cb1f4d50d351351ed59b00d316",
+  "source": "2b4b49d3:tests/no-rpath-prebuild/no-rpath-i386",
+  "relRecordOffset": 664,
+  "dtStrszTagVA": 134518172,
+  "oddRELENTOffset": 1512,
+  "argv": [
+    "--output",
+    "OUT",
+    "--set-rpath",
+    "$ORIGIN/../lib",
+    "[--force-rpath]",
+    "--set-os-abi",
+    "ABI",
+    "IN"
+  ],
+  "columns": [
+    "variant",
+    "abi",
+    "force",
+    "status",
+    "stdout_hex",
+    "stderr",
+    "bytes",
+    "sha256"
+  ],
+  "rows": [
+    [
+      "original",
+      "Linux",
+      false,
+      0,
+      "",
+      "",
+      11424,
+      "b490b4252c213d2bea991886e64bdc0decbb02ce30e525a202198912c6046417"
+    ],
+    [
+      "original",
+      "Linux",
+      true,
+      0,
+      "",
+      "",
+      11424,
+      "aadc79f4ef3a044248fa329cc8918752ce84c4c3490aab85e04b5fa7c5158623"
+    ],
+    [
+      "original",
+      "SYSV",
+      false,
+      0,
+      "",
+      "",
+      11424,
+      "21f79853ebb422268a7a77f8f1691d4f6082b5b85222020750337eefd0b4029a"
+    ],
+    [
+      "original",
+      "SYSV",
+      true,
+      0,
+      "",
+      "",
+      11424,
+      "932b76c441fc84db5d582c45b7e36d6f31e30edb26ce00abcc8dcbb1b719158d"
+    ],
+    [
+      "tag",
+      "Linux",
+      false,
+      0,
+      "",
+      "",
+      11424,
+      "ed05142ab330eb9987aa5a7e2d932ad712742d6b7b269ceb5ae2744ba75f3b3f"
+    ],
+    [
+      "tag",
+      "Linux",
+      true,
+      0,
+      "",
+      "",
+      11424,
+      "aa6ee7b21d8223a775fbe7fc2af7fb133e5df755f874ba66d4bcd8affb69f514"
+    ],
+    [
+      "tag",
+      "SYSV",
+      false,
+      0,
+      "",
+      "",
+      11424,
+      "5c02cf3324d03ce09852d02728812bd15323651470a352fcdf6cfea580b1b167"
+    ],
+    [
+      "tag",
+      "SYSV",
+      true,
+      0,
+      "",
+      "",
+      11424,
+      "04470eabf96930d65fa57dae9afb344fbab802e81860e3c1a21cf788eec1812d"
+    ],
+    [
+      "size",
+      "Linux",
+      false,
+      1,
+      "",
+      "patchelf: path edit changes runtime relocations",
+      13,
+      "273a98d3e9d97d5945654f0f023db08d099af9565dd24b72702aa5f8509ea7f4"
+    ],
+    [
+      "size",
+      "Linux",
+      true,
+      1,
+      "",
+      "patchelf: path edit changes runtime relocations",
+      13,
+      "273a98d3e9d97d5945654f0f023db08d099af9565dd24b72702aa5f8509ea7f4"
+    ],
+    [
+      "size",
+      "SYSV",
+      false,
+      1,
+      "",
+      "patchelf: path edit changes runtime relocations",
+      13,
+      "273a98d3e9d97d5945654f0f023db08d099af9565dd24b72702aa5f8509ea7f4"
+    ],
+    [
+      "size",
+      "SYSV",
+      true,
+      1,
+      "",
+      "patchelf: path edit changes runtime relocations",
+      13,
+      "273a98d3e9d97d5945654f0f023db08d099af9565dd24b72702aa5f8509ea7f4"
+    ],
+    [
+      "oddRELENT",
+      "Linux",
+      false,
+      1,
+      "",
+      "patchelf: invalid runtime relocation extent",
+      13,
+      "273a98d3e9d97d5945654f0f023db08d099af9565dd24b72702aa5f8509ea7f4"
+    ],
+    [
+      "oddRELENT",
+      "Linux",
+      true,
+      1,
+      "",
+      "patchelf: invalid runtime relocation extent",
+      13,
+      "273a98d3e9d97d5945654f0f023db08d099af9565dd24b72702aa5f8509ea7f4"
+    ],
+    [
+      "oddRELENT",
+      "SYSV",
+      false,
+      1,
+      "",
+      "patchelf: invalid runtime relocation extent",
+      13,
+      "273a98d3e9d97d5945654f0f023db08d099af9565dd24b72702aa5f8509ea7f4"
+    ],
+    [
+      "oddRELENT",
+      "SYSV",
+      true,
+      1,
+      "",
+      "patchelf: invalid runtime relocation extent",
+      13,
+      "273a98d3e9d97d5945654f0f023db08d099af9565dd24b72702aa5f8509ea7f4"
+    ]
+  ]
+}
