@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as temp:
                         facet = f.with_suffix(suffix)
                         if facet.exists(): (out/rel.with_suffix(suffix)).symlink_to(facet.resolve())
     subprocess.run(['patch','-s','InstallReader.lean',q/'candidate.patch'],cwd=out,check=True)
-    env = {**os.environ, 'LEAN_PATH': str(out)}
+    env = {**os.environ, 'LEAN_PATH': str(out), 'PATH': str(a.sdk) + os.pathsep + os.environ['PATH']}
     for n in ['InstallReader','AppendRow','AppendWrite']:
         subprocess.run([a.sdk/'lean','-DwarningAsError=true','-o',n+'.olean',n+'.lean'],cwd=out,env=env,check=True)
     for n,v in graph['candidate'].items():

@@ -17,3 +17,5 @@ The test uses Lean 4.29.1, commit f72c35b3. Both `Array.getElem?_append` and `Ar
 The elaborated proof object costs 122,992 additional bytes. Both consumers were rebuilt from their unchanged source. The candidate kernel check for AppendWrite passed, and its printed `appended_install` axioms are propext, Classical.choice and Quot.sound. No native build was run. [Both source/artifact/import inventories](bindings.json.gz)
 
 Run `python3 replay.py --source FIVE_SOURCE_AND_FACET_DIR --product MERGED_391_SOURCE_AND_FACET_DIR --sdk LEAN_4_29_1_BIN`. The script authenticates the twelve baseline source and artifact pairs, applies the two-proof delta in a temporary directory, rebuilds the three affected modules, verifies every selected direct project edge and runs the kernel checker. [Replay](replay.py)
+
+The first portable invocation rebuilt and rehashed the selected proof graph, then leanchecker could not start its child lean because the SDK was absent from PATH. The corrected wrapper prepends the selected SDK, and the full fresh replay including the child checker passed.
