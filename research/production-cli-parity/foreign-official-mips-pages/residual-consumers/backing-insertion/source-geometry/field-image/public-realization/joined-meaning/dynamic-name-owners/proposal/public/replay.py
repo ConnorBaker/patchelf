@@ -32,7 +32,10 @@ def main():
     args.add_argument("--editor", type=Path, help="also compare the ordinary aecca572 executable")
     args.add_argument("--receipt", type=Path, help="write results outside the temporary directory")
     flags = args.parse_args()
+    require(__debug__, "IR validation requires Python without -O")
     sdk = flags.sdk.resolve()
+    if flags.editor:
+        require(digest(flags.editor.resolve().read_bytes())=="53cc043e0cd17e483673d38db11b3cddc9057d009763ad4735039e22f8ba89c3","aecca572 ordinary executable SHA256")
     old = read(PARENT / "bindings.json.gz")
     new = read(HERE / "bindings.json.gz")
     route = read(HERE / "routes.json.gz")
@@ -59,7 +62,9 @@ def main():
         def command(folder, *argv, capture=False):
             return subprocess.run(argv, cwd=folder, env=dict(os.environ, PATH=str(sdk / "bin")+":"+os.environ["PATH"],
                 LEAN_PATH=str(folder)), check=True, stdout=subprocess.PIPE if capture else None).stdout
-        print(command(work, "lean", "--version", capture=True).decode().strip(), flush=True)
+        version = command(work,"lean","--version",capture=True).decode().strip()
+        require("version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00" in version,version)
+        print(version,flush=True)
         def assemble(folder, graph, base=None):
             folder.mkdir()
             done = set()
@@ -83,7 +88,7 @@ def main():
                     key = ".".join(dep.relative_to(folder).with_suffix("").parts)
                     found[key] = digest(dep.read_bytes())
                 require(found == row["direct"], (n, "compiler imports", found, row["direct"]))
-                if base and old.get(n, {}).get("source") == row["source"] and changed.isdisjoint(found):
+                if base and old.get(n, {}).get("source") == row["source"] and changed.isdisjoint(found) and found==old[n]["direct"]:
                     for ext in [".olean", ".ir", ".olean.private", ".olean.server"]:
                         f = rel.with_suffix(ext)
                         if (base/f).exists():
