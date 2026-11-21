@@ -1,0 +1,16 @@
+{
+  "ubuntu-arm64-archives-sha256": {
+    "binutils-i686-linux-gnu_2.42-4ubuntu2.10_arm64.deb": "ca63c3eecb6f0ad692892e5200228aef0a9263eecf96e81297f16a5c27437590",
+    "libc6-i386-cross_2.39-0ubuntu8cross1_all.deb": "15b0e86599a89f34627513d7e382ab407d148db3b9dc0e331616c380ec965984",
+    "qemu-user-static_1%3a8.2.2+ds-0ubuntu1.18_arm64.deb": "0565144632acc09b92da93e5ef9a2f44fa092797c5b0949744351b184ad948a8"
+  },
+  "unpack": [
+    "dpkg-deb --fsys-tarfile qemu-user-static*.deb | tar -xf - ./usr/bin/qemu-i386-static",
+    "dpkg-deb -x libc6-i386-cross*.deb .",
+    "dpkg-deb -x binutils-i686-linux-gnu*.deb ."
+  ],
+  "pathSource": "2b4b49d36b62690860414dd127f567be4f1f3208:tests/no-rpath-prebuild/no-rpath-i386",
+  "selected": "da6f9322feed35e4f1754cd116341f7356596d6e",
+  "native": "df2b697a96cc45859839ac0a356faf074debc77cfa5bce5f9c7170f3b544892e",
+  "c++": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261"
+}
