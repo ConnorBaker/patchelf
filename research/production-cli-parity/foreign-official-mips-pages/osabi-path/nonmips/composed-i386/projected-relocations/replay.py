@@ -9,13 +9,13 @@ import subprocess
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-ROOTS = ["PairedRetention", "MappedPath", "SourceCases", "Trial"]
+ROOTS = ["PairedRetention", "MappedPath", "SourceCases", "Trial", "HeaderOnly", "HeaderCases"]
 OLD = dict(AssignedSlice="3741aa370947ea8daa12ea3e59797e26335fe968", Frame="571966870bee43d0ba2cfa8af22021ec1251a32e",
            Headers="717425e4d139390f6d4c216690933a7d736c569f", Relocations="4e1dc4eb49d8cb014356ebd35d9fa5e4e1faa392",
            RoleSource="b2635477008d5f44fc69dfadffc2536ab6d2622b", RelocationRoles="b1a69794bb8dfe1953b501826e8dad1ba445ba28",
            InstallReader="2479398a4393d00499300812239274529f840a1c", RowDecoder="eb14377a6b66c199b82cfcfce4b79841d20ab3f9")
 ORDER = list(OLD) + ["Prefix","SpliceWindow","PlacedFields","WorldGeometry","ProjectedView","GeometrySource","ProjectedDynamic",
-                     "PairRecords","ElectedRecords","PairedRetention","MappedPath"]
+                     "PairRecords","ElectedRecords","PairedRetention","MappedPath","HeaderOnly"]
 ORDER.remove("Prefix")
 ORDER.insert(ORDER.index("ProjectedView"), "Prefix")
 def hashfile(p):
@@ -43,9 +43,10 @@ def main():
         assert hashfile(w/"original")=="abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70"
         for m in ORDER:
             print(lean("-DwarningAsError=true","-o",m+".olean",m+".lean"),end="")
-        for m in ROOTS[:2]:
+        for m in ["PairedRetention","MappedPath","HeaderOnly"]:
             subprocess.run([sdk/"leanchecker",m],cwd=w,env=env,check=True)
         assert lean("--run","SourceCases.lean","original")== (HERE/"source-cases.log").read_text()
+        assert lean("--run","HeaderCases.lean","original")=="header 0: true\nheader 3: true\nheader 9: false\n"
         assert lean("Trial.lean")== (HERE/"trial.log").read_text()
         modules={}
         def visit(m):
