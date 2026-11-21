@@ -7,7 +7,7 @@ private def run : IO Unit := do
     let src ← IO.FS.readBinFile path
     for (name,code) in [("SYSV",(0:UInt8)),("Linux",3)] do
       for force in [false,true] do
-        let _ ← IO.ofExcept (PoolAppend.Empty.realize src code force)
+        let _ ← IO.ofExcept (PoolAppend.Empty.command src (name=="Linux") force)
         for order in [false,true] do
           IO.FS.writeBinFile dest "sentinel".toUTF8
           let rc ← _root_.main (command order "" name dest path force)
