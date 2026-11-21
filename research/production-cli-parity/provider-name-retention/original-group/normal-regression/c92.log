@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/patchelf-filter-regression-014w8wvb/fixtures/runpath-needed-overlap.py", line 187, in <module>
+    assert actual == wanted, (label, role, actual, wanted)
+           ^^^^^^^^^^^^^^^^
+AssertionError: ('retained FILTER', 'mapped names', [(1, b'VER_2'), (29, b'$ORIGIN/b'), (2147483647, b'b')], [(1, b'VER_2'), (29, b'$ORIGIN/b'), (2147483647, b'a')])

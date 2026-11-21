@@ -1,0 +1,122 @@
+diff --git a/lean/tests/fixtures/runpath-needed-filter.elf.gz b/lean/tests/fixtures/runpath-needed-filter.elf.gz
+new file mode 100644
+index 000000000..c062d09fd
+Binary files /dev/null and b/lean/tests/fixtures/runpath-needed-filter.elf.gz differ
+diff --git a/lean/tests/fixtures/runpath-needed-overlap.md b/lean/tests/fixtures/runpath-needed-overlap.md
+index b8ca3cfab..68cc79735 100644
+--- a/lean/tests/fixtures/runpath-needed-overlap.md
++++ b/lean/tests/fixtures/runpath-needed-overlap.md
+@@ -51,3 +51,21 @@ controls recorded source result 35 and edited result 88 with the new provider
+ (127 when it is withdrawn). Those guest prerequisites are deliberately outside
+ this portable case. The preceding `87a36c08` CLI refuses this original; selected
+ `eff95d105` and the `c92c8d143` refactor pass.
++
++`runpath-needed-filter.elf.gz` adds the real grouped FILTER regression. Its
++original decoded SHA-256 is
++`e98ed1738515226447b8f204639c4c9e11c4bfc9c124e88f8591ae160611794f`.
++It is the project-owned synthetic original archived under
++`research/production-cli-parity/provider-name-retention/original-group/guest`
++in `a1e0f7a620bc6587eab12692d5c025e102c61bdc`, under the same license.
++The linked role has only NEEDED and RUNPATH; the independently elected mapped
++role additionally names FILTER `a`, whose first-NUL support overlaps the old
++path. Ordinary grouped SET `$ORIGIN/b` plus dependency replacement must retain
++that `a`, independently of the new path and provider names. The reader now
++recognizes all nine registered string tags by name. It checks both roles,
++resolved symbol-version bindings and requirements after reopening each output;
++no emitted coordinate, raw index, table position or output hash is prescribed.
++The four original version-bit controls and their fixture are unchanged.
++The selected c92 native incorrectly emits mapped FILTER `b`; ecbf retains `a`.
++The separate 32 guest executions establish the loader consequence for this
++package; this normal test requires neither qemu nor guest libraries.
+diff --git a/lean/tests/fixtures/runpath-needed-overlap.py b/lean/tests/fixtures/runpath-needed-overlap.py
+index 81d02746f..82a20e180 100644
+--- a/lean/tests/fixtures/runpath-needed-overlap.py
++++ b/lean/tests/fixtures/runpath-needed-overlap.py
+@@ -22,6 +22,11 @@ def cstring(pool, index):
+     return pool[index:pool.index(0, index)]
+ 
+ 
++NAME_TAGS = {1: "NEEDED", 14: "SONAME", 15: "RPATH", 29: "RUNPATH",
++             0x6ffffefa: "CONFIG", 0x6ffffefb: "DEPAUDIT", 0x6ffffefc: "AUDIT",
++             0x7ffffffd: "AUXILIARY", 0x7fffffff: "FILTER"}
++
++
+ def observe(data):
+     assert data[:6] == b"\x7fELF\1\1"  # This fixture is ELF32 little endian.
+     phoff, shoff = unpack("II", data, 28)
+@@ -62,7 +67,7 @@ def observe(data):
+         return only([v for t, v in rs if t == tag])
+ 
+     def strings(rs, pool):
+-        return [(t, cstring(pool, i)) for t, i in rs if t in (1, 14, 15, 29)]
++        return [(t, cstring(pool, i)) for t, i in rs if t in NAME_TAGS]
+ 
+     dynamic = only([s for s in sections if s[1] == 6])
+     linked_rows = rows(file_bytes(dynamic[4], dynamic[5]))
+@@ -144,27 +149,43 @@ exact_high = bytearray(exact)
+ struct.pack_into("<H", exact_high, 0x5022, 0x8002)
+ assert observe(exact)[2][1][-1][0] == "exact"
+ assert observe(exact_high)[2] != observe(exact)[2]
+-expected = tuple([(t, b"$ORIGIN/a" if t == 29 else provider(s) if t == 1 else s)
+-                  for t, s in role] for role in before[:2])
+-expected += ([rename_binding(symbol) for symbol in before[2]],
+-             [(provider(name), version, entries) for name, version, entries in before[3]])
++def requested(before, text):
++    names = tuple([(t, text if t in (15, 29) else provider(s) if t == 1 else s)
++                   for t, s in role] for role in before[:2])
++    return names + ([rename_binding(symbol) for symbol in before[2]],
++                    [(provider(name), version, entries) for name, version, entries in before[3]])
++
++
++# The original has no linked FILTER, while its independently mapped FILTER
++# points into the old path spelling. The selected path/provider may change;
++# this separate retained referent must stay "a", even if its coordinates move.
++filter_original = gzip.decompress(Path(__file__).with_name("runpath-needed-filter.elf.gz").read_bytes())
++assert hashlib.sha256(filter_original).hexdigest() == "e98ed1738515226447b8f204639c4c9e11c4bfc9c124e88f8591ae160611794f"
++filter_before = observe(filter_original)
++assert filter_before[0] == [(1, b"libchoice.so"), (29, b"$ORIGIN/a")]
++assert filter_before[1] == filter_before[0] + [(0x7fffffff, b"a")]
+ tool = str(Path(os.environ["PATCHELF_BIN"]).resolve())
+-with tempfile.TemporaryDirectory(prefix="patchelf-version-overlap-") as directory:
+-    source = Path(directory) / "original"
+-    source.write_bytes(original)
+-    actions = [["--set-rpath", "$ORIGIN/a"], ["--replace-needed", "libchoice.so", "VER_2"]]
+-    for order in (actions, actions[::-1]):
+-        for existing in (False, True):
+-            dest = Path(directory) / "result"
+-            if existing:
+-                dest.write_bytes(b"destination sentinel")
+-                dest.chmod(0o640)
+-            else:
+-                dest.unlink(missing_ok=True)
+-            result = subprocess.run([tool, *sum(order, []), "--output", str(dest), str(source)], capture_output=True)
+-            assert result.returncode == 0, (result.returncode, result.stdout, result.stderr)
+-            assert observe(dest.read_bytes()) == expected, "requested/retained version binding changed"
+-            assert source.read_bytes() == original, "input modified by --output"
+-            if existing:
+-                assert dest.stat().st_mode & 0o777 == 0o640
+-print("PASS: linked and mapped RUNPATH/NEEDED, version bindings, both option orders and destinations")
++for label, data, text in (("version overlap", original, b"$ORIGIN/a"),
++                          ("retained FILTER", filter_original, b"$ORIGIN/b")):
++    expected = requested(observe(data), text)
++    with tempfile.TemporaryDirectory(prefix="patchelf-version-overlap-") as directory:
++        source = Path(directory) / "original"
++        source.write_bytes(data)
++        actions = [["--set-rpath", text.decode()], ["--replace-needed", "libchoice.so", "VER_2"]]
++        for order in (actions, actions[::-1]):
++            for existing in (False, True):
++                dest = Path(directory) / "result"
++                if existing:
++                    dest.write_bytes(b"destination sentinel")
++                    dest.chmod(0o640)
++                else:
++                    dest.unlink(missing_ok=True)
++                result = subprocess.run([tool, *sum(order, []), "--output", str(dest), str(source)], capture_output=True)
++                assert result.returncode == 0, (result.returncode, result.stdout, result.stderr)
++                for role, actual, wanted in zip(("linked names", "mapped names", "bindings", "requirements"),
++                                                observe(dest.read_bytes()), expected):
++                    assert actual == wanted, (label, role, actual, wanted)
++                assert source.read_bytes() == data, "input modified by --output"
++                if existing:
++                    assert dest.stat().st_mode & 0o777 == 0o640
++print("PASS: linked/mapped nine-tag names, retained FILTER, version bindings, both option orders and destinations")
