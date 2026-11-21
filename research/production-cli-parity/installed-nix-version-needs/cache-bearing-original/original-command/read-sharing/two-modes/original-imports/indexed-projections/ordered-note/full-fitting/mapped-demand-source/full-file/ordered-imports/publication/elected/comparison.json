@@ -404,5 +404,54 @@
       "ElectedLiteral",
       "ElectedKeeps"
     ]
-  }
+  },
+  "publicOutputs": {
+    "cli-plain": {
+      "case": "cli",
+      "mode": "plain",
+      "rc": 0,
+      "error": "",
+      "expected": "ec09cdeb33e65a1e9f7adc02a499fd29cdccd8d9167d9d077f772a66d799a375",
+      "size": 8456969,
+      "output": "ec09cdeb33e65a1e9f7adc02a499fd29cdccd8d9167d9d077f772a66d799a375"
+    },
+    "cli-forced": {
+      "case": "cli",
+      "mode": "forced",
+      "rc": 0,
+      "error": "",
+      "expected": "e7ebbbc0c46167f1c5ad1ae04d55eb006973c1b941ee9fbceeab94d2b2438293",
+      "size": 8456969,
+      "output": "e7ebbbc0c46167f1c5ad1ae04d55eb006973c1b941ee9fbceeab94d2b2438293"
+    },
+    "lib-plain": {
+      "case": "lib",
+      "mode": "plain",
+      "rc": 0,
+      "error": "",
+      "expected": "d18f4755e33ffc106381a874f0403168fd4b5cd74dd898a076c306aa6f7e6000",
+      "size": 11122225,
+      "output": "d18f4755e33ffc106381a874f0403168fd4b5cd74dd898a076c306aa6f7e6000"
+    },
+    "lib-forced": {
+      "case": "lib",
+      "mode": "forced",
+      "rc": 0,
+      "error": "",
+      "expected": "c19fc4a5ed487939b88b968794f7cf3121106b0484eddba1aeb53e487c8e5df3",
+      "size": 11122225,
+      "output": "c19fc4a5ed487939b88b968794f7cf3121106b0484eddba1aeb53e487c8e5df3"
+    }
+  },
+  "diagnostic": [
+    "stage parse",
+    "stage actionSource",
+    "stage sourceReady",
+    "stage licensedNotes",
+    "stage restore",
+    "stage validateSuffix",
+    "stage electedCleanup",
+    "stage old role admission",
+    "old role error: runtime version pointers are present"
+  ]
 }
