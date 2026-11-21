@@ -1,0 +1,3 @@
+PoolAppend.Stage.realizesModel {src text : ByteArray} {page tab sizeRow stop tag : Nat} (o : PoolAppend.Source src text)
+  (s : PoolAppend.Stage o page tab sizeRow stop tag) :
+  o.literalStage page tab sizeRow stop tag = Except.ok (s.delta, (PoolAppend.Stage.model o s).out)

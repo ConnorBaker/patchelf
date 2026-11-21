@@ -1,0 +1,282 @@
+{
+  "original": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+  "results": [
+    {
+      "args": [
+        "--set-os-abi",
+        "gnu",
+        "--set-rpath",
+        "$ORIGIN/libs"
+      ],
+      "equal": true,
+      "both": [
+        {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "size": 11424,
+          "mode": "0o640",
+          "sha": "729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466"
+        },
+        {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "size": 11424,
+          "mode": "0o640",
+          "sha": "729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466"
+        }
+      ]
+    },
+    {
+      "args": [
+        "--no-clobber-old-sections",
+        "--set-os-abi",
+        "gnu",
+        "--set-rpath",
+        "$ORIGIN/libs"
+      ],
+      "equal": true,
+      "both": [
+        {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "size": 11424,
+          "mode": "0o640",
+          "sha": "729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466"
+        },
+        {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "size": 11424,
+          "mode": "0o640",
+          "sha": "729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466"
+        }
+      ]
+    },
+    {
+      "args": [
+        "--set-os-abi",
+        "gnu",
+        "--set-rpath",
+        ""
+      ],
+      "equal": true,
+      "both": [
+        {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "size": 7328,
+          "mode": "0o640",
+          "sha": "bceef9b352cf7773bd5d84ff04cefeceb788b1985ecebcdff470472b8625f44a"
+        },
+        {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "size": 7328,
+          "mode": "0o640",
+          "sha": "bceef9b352cf7773bd5d84ff04cefeceb788b1985ecebcdff470472b8625f44a"
+        }
+      ]
+    },
+    {
+      "args": [
+        "--page-size",
+        "8192",
+        "--set-os-abi",
+        "gnu",
+        "--set-rpath",
+        "$ORIGIN/libs"
+      ],
+      "equal": true,
+      "both": [
+        {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: rounded LOAD collision\n",
+          "size": 18,
+          "mode": "0o640",
+          "sha": "d28a4662bdc46daaf03456e0da79e422a75af1b25c2ad76285df54cdbeeff4b1"
+        },
+        {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: rounded LOAD collision\n",
+          "size": 18,
+          "mode": "0o640",
+          "sha": "d28a4662bdc46daaf03456e0da79e422a75af1b25c2ad76285df54cdbeeff4b1"
+        }
+      ]
+    },
+    {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/libs"
+      ],
+      "equal": true,
+      "both": [
+        {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "size": 11424,
+          "mode": "0o640",
+          "sha": "9e176304078533ebe3850eefce04b80ea6c18fc32814fb76f2a318bc12b0f2d1"
+        },
+        {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "size": 11424,
+          "mode": "0o640",
+          "sha": "9e176304078533ebe3850eefce04b80ea6c18fc32814fb76f2a318bc12b0f2d1"
+        }
+      ]
+    },
+    {
+      "args": [
+        "--force-rpath",
+        "--set-os-abi",
+        "gnu",
+        "--set-rpath",
+        "$ORIGIN/libs"
+      ],
+      "equal": true,
+      "both": [
+        {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "size": 11424,
+          "mode": "0o640",
+          "sha": "c90d0bbb3d85c95c5e26328109872a954f3d65aaa289ea9a18d1e260559ff787"
+        },
+        {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "size": 11424,
+          "mode": "0o640",
+          "sha": "c90d0bbb3d85c95c5e26328109872a954f3d65aaa289ea9a18d1e260559ff787"
+        }
+      ]
+    },
+    {
+      "args": [
+        "--force-rpath",
+        "--no-clobber-old-sections",
+        "--set-os-abi",
+        "gnu",
+        "--set-rpath",
+        "$ORIGIN/libs"
+      ],
+      "equal": true,
+      "both": [
+        {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "size": 11424,
+          "mode": "0o640",
+          "sha": "c90d0bbb3d85c95c5e26328109872a954f3d65aaa289ea9a18d1e260559ff787"
+        },
+        {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "size": 11424,
+          "mode": "0o640",
+          "sha": "c90d0bbb3d85c95c5e26328109872a954f3d65aaa289ea9a18d1e260559ff787"
+        }
+      ]
+    },
+    {
+      "args": [
+        "--force-rpath",
+        "--set-os-abi",
+        "gnu",
+        "--set-rpath",
+        ""
+      ],
+      "equal": true,
+      "both": [
+        {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "size": 7328,
+          "mode": "0o640",
+          "sha": "bceef9b352cf7773bd5d84ff04cefeceb788b1985ecebcdff470472b8625f44a"
+        },
+        {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "size": 7328,
+          "mode": "0o640",
+          "sha": "bceef9b352cf7773bd5d84ff04cefeceb788b1985ecebcdff470472b8625f44a"
+        }
+      ]
+    },
+    {
+      "args": [
+        "--force-rpath",
+        "--page-size",
+        "8192",
+        "--set-os-abi",
+        "gnu",
+        "--set-rpath",
+        "$ORIGIN/libs"
+      ],
+      "equal": true,
+      "both": [
+        {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: rounded LOAD collision\n",
+          "size": 18,
+          "mode": "0o640",
+          "sha": "d28a4662bdc46daaf03456e0da79e422a75af1b25c2ad76285df54cdbeeff4b1"
+        },
+        {
+          "exit": 1,
+          "stdout": "",
+          "stderr": "patchelf: rounded LOAD collision\n",
+          "size": 18,
+          "mode": "0o640",
+          "sha": "d28a4662bdc46daaf03456e0da79e422a75af1b25c2ad76285df54cdbeeff4b1"
+        }
+      ]
+    },
+    {
+      "args": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/libs"
+      ],
+      "equal": true,
+      "both": [
+        {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "size": 11424,
+          "mode": "0o640",
+          "sha": "7b8a143dcfa1febce971b5be068a6dc3e1e9bffe2909bfe1aa917a629fff0042"
+        },
+        {
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "size": 11424,
+          "mode": "0o640",
+          "sha": "7b8a143dcfa1febce971b5be068a6dc3e1e9bffe2909bfe1aa917a629fff0042"
+        }
+      ]
+    }
+  ]
+}
