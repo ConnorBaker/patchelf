@@ -1,0 +1,6 @@
+from pathlib import Path
+import gzip,json,collections
+D=Path(__file__).parent;a=json.load(gzip.open(D/'parent/bindings.json.gz'));b=json.load(gzip.open(D/'bindings.json.gz'))
+def delta(k):
+ x,y=a[k],b[k];return {'same':sum(x.get(n)==v for n,v in y.items()),'changed':[n for n,v in y.items()if n in x and x[n]!=v],'added':sorted(set(y)-set(x)),'removed':sorted(set(x)-set(y))}
+r={k:delta(k)for k in ['sources','objects','artifacts','roots']};r['artifact_changes_by_suffix']=dict(collections.Counter(Path(x).suffix for x in r['artifacts']['changed']));r['imported_IR']={'recorded':sum(n.endswith('.ir')for n in b['artifacts']),'changed':[n for n in r['artifacts']['changed']if n.endswith('.ir')],'coverage':'155 imported IR facets; historic Main and Patchelf unimported root IR were not bound. All145 linked inputs including Main compared.'};r['setups']={'total':len(b['setups']),'unchanged_import_maps':sum(v['imports']==a['setups'][n]['imports']for n,v in b['setups'].items()),'same_setup_hashes':sum(v['sha']==a['setups'][n]['sha']for n,v in b['setups'].items()),'typed_import_edges':sum(len(v['imports'])for v in b['setups'].values()),'typed_import_facet_occurrences':sum(sum(len(p)for p in v['imports'].values())for v in b['setups'].values())};r['native_same']=a['native']==b['native'];(D/'comparison.json').write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(r))

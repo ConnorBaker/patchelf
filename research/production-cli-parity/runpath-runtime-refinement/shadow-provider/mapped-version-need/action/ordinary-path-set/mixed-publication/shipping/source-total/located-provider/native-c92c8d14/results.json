@@ -1,0 +1,164 @@
+{
+  "status": "PASS",
+  "source": "c92c8d1436b2352795c68f6a4abe5803fe658df2",
+  "comparison_source": "eff95d1057fa99266baa5d9a98d58b524102d174",
+  "native": {
+    "sha256": "c08a20f024939600f0176b6515faeb9d8196accbcf79f8bd39c83c9d47082d5c",
+    "size": 161137208,
+    "archive": "/home/connorbaker/.cache/patchelf-research/verified-native/c08a20f024939600f0176b6515faeb9d8196accbcf79f8bd39c83c9d47082d5c/patchelf.zst",
+    "compressed_sha256": "b5a1c02842ceca56627c03b57481c596c7a2dc131b82cf69f79b6b0c04924b39",
+    "compressed_size": 43281216,
+    "decompressed_verified": true
+  },
+  "build": {
+    "normal_default": true,
+    "count": 1,
+    "lake_jobs": 308,
+    "sdk": "Lean4.29.1 Linux AArch64",
+    "cli": "7802da01beb530bf051ab657443f9cd9bc3e1a29"
+  },
+  "historical_suites": {
+    "official": [
+      65,
+      0,
+      9
+    ],
+    "local": [
+      80,
+      0,
+      1
+    ],
+    "properties": {
+      "pass": 25,
+      "fail": 0,
+      "skip": 6,
+      "attempts": 31,
+      "seed": 20261119
+    },
+    "all12_reference_comparisons": true
+  },
+  "actual_native_commands": {
+    "historical_six_originals": 36,
+    "historical_companion_groups": 15,
+    "ten_located_originals": 40,
+    "retention_alias_and_mask": 56
+  },
+  "reference_reuse": {
+    "located_records": 120,
+    "authority": "29365e810/native-eff95d10/located-native.json.gz",
+    "checks": "actual editor SHA256 and all original source SHA256; exact fixed requests/order; marked executed_here=false"
+  },
+  "retention": {
+    "candidate_success": 26,
+    "candidate_refusal": 2,
+    "selected_eff95_success": 26,
+    "selected_eff95_refusal": 2,
+    "every_prior_success_entire_file_exact": true,
+    "only_refused_original": "watched",
+    "refusal_preserves_source_sentinel_mode_mtime": true,
+    "actual_two_runtime_role_versions_retained": true
+  },
+  "actual_guest_calls": {
+    "historical_moved": 36,
+    "distinguishing_equal_disjoint": 108,
+    "outcomes": [
+      35,
+      88,
+      127
+    ],
+    "lazy_eager": true,
+    "original_moved": true
+  },
+  "compiler_comparison": {
+    "sources": {
+      "same": 256,
+      "changed": [
+        "lean/ARCHITECTURE.md",
+        "lean/Patchelf/Elf/GrowEOF.lean",
+        "lean/Patchelf/Elf/MixedPathSpelling.lean",
+        "lean/STATUS.md"
+      ],
+      "added": [],
+      "removed": []
+    },
+    "objects": {
+      "same": 144,
+      "changed": [
+        ".lake/build/ir/Patchelf/Elf/MixedPathSpelling.c.o.export"
+      ],
+      "added": [],
+      "removed": []
+    },
+    "artifacts": {
+      "same": 461,
+      "changed": [
+        ".lake/build/lib/lean/Patchelf/Elf/GrowEOF.olean",
+        ".lake/build/lib/lean/Patchelf/Elf/GrowEOF.olean.server",
+        ".lake/build/lib/lean/Patchelf/Elf/MixedPathSpelling.ir",
+        ".lake/build/lib/lean/Patchelf/Elf/MixedPathSpelling.olean",
+        ".lake/build/lib/lean/Patchelf/Elf/MixedPathSpelling.olean.server"
+      ],
+      "added": [],
+      "removed": []
+    },
+    "roots": {
+      "same": 155,
+      "changed": [
+        "Patchelf.Elf.GrowEOF",
+        "Patchelf.Elf.MixedPathSpelling"
+      ],
+      "added": [],
+      "removed": []
+    },
+    "artifact_changes_by_suffix": {
+      ".olean": 2,
+      ".server": 2,
+      ".ir": 1
+    },
+    "imported_IR": {
+      "recorded": 155,
+      "changed": [
+        ".lake/build/lib/lean/Patchelf/Elf/MixedPathSpelling.ir"
+      ],
+      "coverage": "155 imported IR facets; historic Main and Patchelf unimported root IR were not bound. All145 linked inputs including Main compared."
+    },
+    "setups": {
+      "total": 157,
+      "unchanged_import_maps": 157,
+      "same_setup_hashes": 8,
+      "typed_import_edges": 3101,
+      "typed_import_facet_occurrences": 9304
+    },
+    "native_same": false
+  },
+  "cost": {
+    "library": [
+      64,
+      22252,
+      19851
+    ],
+    "main": [
+      144,
+      33409,
+      29935
+    ],
+    "union": [
+      157,
+      38227,
+      34335
+    ]
+  },
+  "actual_direct_dependency_census": {
+    "modules": 157,
+    "direct_selected_edges": 420,
+    "authority": "typed-deps.json.gz"
+  },
+  "changes_vs_eff95": {
+    "main_physical": -77,
+    "main_nonblank": -81,
+    "library_physical": -93,
+    "union_physical": -77,
+    "native_bytes": -2440
+  },
+  "scope": "Normal product/library build and finite independent native commands/guests. Existing VM output digests used as references; no new formal equivalence or external research-consumer compatibility claimed."
+}
