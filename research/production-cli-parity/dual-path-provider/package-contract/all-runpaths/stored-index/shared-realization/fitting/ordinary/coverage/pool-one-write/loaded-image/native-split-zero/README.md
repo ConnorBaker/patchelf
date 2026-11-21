@@ -34,3 +34,13 @@ With an already built checkout of the pinned native candidate, this command auth
 ```sh
 python3 -B product-readers.py SDK_BIN BUILT_86F_CHECKOUT --report direct-replay.json
 ```
+
+## The mixed object is a remaining ordinary-command parity gap
+
+Upstream accepts the four-byte file-prefix source under the same `--force-rpath --set-rpath '$ORIGIN/lib'` request. The output has the requested RPATH, validates and loads. An independent experiment reopens the frozen source, generates the upstream output again and directly compares **all 2,097,152 bytes reported by the live exported object** across separate processes. They agree byte for byte. Both SHA-256 digests are `cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754`. The four bytes at the midpoint are `7f 45 4c 46`. Seven calls to the C getter, including each of those four positions, also agree. The selected f2c native refuses before replacing its sentinel and candidate 86f likewise refuses. Rejecting the all-zero characterization of this object is correct. Rejecting the entire useful path edit leaves a parity gap for the observed mixed object. [Independent whole-object comparison](mixed-retention.json) · [Exact corrected native commands](../zero-boundaries/native-86f63c64f/public.json)
+
+A control keeps the upstream path result and every other byte of its ELF file except the low byte of the later LOAD's `p_filesz` field. Reducing that value from four to three leaves the library loadable, its new RPATH intact and its default validation successful. The getter at index 1,048,579 now reads zero. The complete comparison finds exactly that one changed object byte, originally `0x46`. Both arrays contain nonzero data, and all four older sample positions agree across them. Thus neither the fact that an array is mixed nor the older samples decide the enrolled equality. The control is a deliberate modification of the upstream output; upstream itself retained the original object. [Reproducer, path check and direct comparison](mixed-retention.py)
+
+```sh
+python3 -B mixed-retention.py --native F2C1_NATIVE_OR_ZST --upstream UPSTREAM_2B4_NATIVE --report mixed-replay.json
+```

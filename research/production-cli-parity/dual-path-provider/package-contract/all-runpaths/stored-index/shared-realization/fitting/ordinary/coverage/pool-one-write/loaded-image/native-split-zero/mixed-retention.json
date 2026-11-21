@@ -1,0 +1,89 @@
+{
+  "selected_native": "e723ae6fde2df65c01f859151ab1155215b98d8e2d99cda6cc013f151d8024ec",
+  "upstream_native": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "request": "$ORIGIN/lib",
+  "selected_exit": 1,
+  "selected_stderr": "patchelf: unsupported i386 runtime extent",
+  "selected_sentinel_preserved": true,
+  "upstream_exit": 0,
+  "original_upstream_whole_object_equal": true,
+  "control_changes_to_original": [
+    [
+      1048579,
+      70,
+      0
+    ]
+  ],
+  "changed_control_header_byte": 376,
+  "getter_indices": [
+    0,
+    1048575,
+    1048576,
+    1048577,
+    1048578,
+    1048579,
+    2097151
+  ],
+  "images": {
+    "original": {
+      "file_sha": "ca4a1591ba7cf8915ba20d36bec3026b11aeedabe21c7302d4d66cd40acd90a5",
+      "array_sha": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+      "length": 2097152,
+      "getters": [
+        0,
+        0,
+        127,
+        69,
+        76,
+        70,
+        0
+      ],
+      "path": [
+        "RUNPATH",
+        "$ORIGIN/initial-private-lib"
+      ],
+      "validate": 0,
+      "midpoint_bytes": "7f454c46"
+    },
+    "upstream": {
+      "file_sha": "a328e78f6d624d36d51e41f817a7a40ae9ee78fb070229b0dfdf92663d17fd8a",
+      "array_sha": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+      "length": 2097152,
+      "getters": [
+        0,
+        0,
+        127,
+        69,
+        76,
+        70,
+        0
+      ],
+      "path": [
+        "RPATH",
+        "$ORIGIN/lib"
+      ],
+      "validate": 0,
+      "midpoint_bytes": "7f454c46"
+    },
+    "changed_control": {
+      "file_sha": "64f0b22e687c93c998034dca5ee83deed2d31027cf2626c445fe3c79eedc1f39",
+      "array_sha": "c1a238ccf9b2bd70950dcbcba3b9144c6694fcef9cc120e0a1720869e6e11d95",
+      "length": 2097152,
+      "getters": [
+        0,
+        0,
+        127,
+        69,
+        76,
+        0,
+        0
+      ],
+      "path": [
+        "RPATH",
+        "$ORIGIN/lib"
+      ],
+      "validate": 0,
+      "midpoint_bytes": "7f454c00"
+    }
+  }
+}
