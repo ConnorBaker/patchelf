@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import struct
+import sys
 import subprocess
 import tempfile
 
@@ -17,8 +18,9 @@ parser.add_argument("--prepared", type=Path, required=True)
 parser.add_argument("--base", type=Path, help="original 678 facets, needed for a flat parent replay")
 parser.add_argument("--file", action="store_true", help="verify the file-only result and counted path-origin controls")
 parser.add_argument("--mapped", action="store_true", help="also check counted bytes in every rounded mapped PHT view")
+parser.add_argument("--rel-demand", action="store_true", help="use the source-qualified main REL successor on the real providers")
 args = parser.parse_args()
-args.file |= args.mapped
+args.file |= args.mapped or args.rel_demand
 prefix = args.prepared.resolve()
 sdk = args.sdk.resolve() / "bin"
 claims = json.loads((here / "results.json").read_text())
@@ -118,5 +120,9 @@ with tempfile.TemporaryDirectory(prefix="mips-original-join-") as temp:
             file.write_bytes(image)
             assert sha(file) == digest
             run(sdk / "lean", "--run", "ShadowCounts.lean", file, tail)
+    if args.rel_demand:
+        run(sys.executable, here.parent / "version-forward/rel-demand/replay.py",
+            "--sdk", sdk.parent, "--prepared", prefix, "--public", stage,
+            *(["--base", args.base.resolve()] if args.base else []))
     print(f"Verified {len(built)} project sources and {sum(len(p['direct']) for p in pins.values())} direct imports. "
           "Six source-derived complete setters, two earlier identities and two provider domain refusals reproduced.")

@@ -1,0 +1,138 @@
+--- MipsSymbolReader.lean
++++ MipsSymbolReader.lean
+@@ -1,37 +1,21 @@
+-import MipsSymbolInputs
+-import Relocations
++import RelDemand
+ open Patchelf Elf ClassView Fields Columns MappedVersym
+ namespace Fields.VersionGrowth
+-abbrev EmptyRel (rs : Array Row) :=
+-  rs.filter (·.1 == 7)=#[] ∧ rs.filter (·.1 == 17)=#[] ∧
+-  rs.filter (·.1 == 23)=#[] ∧ rs.filter (·.1 == 36)=#[]
+-theorem relocAbsent (v : View) (bs : ByteArray) (pages : List LoadPages) (rs : Array Row)
+-    (no : EmptyRel rs) :
+-    v.observeRelocationRows bs (some pages) rs (fun fmt _ t _ => demandedCount fmt t)=.ok #[] := by
+-  obtain ⟨a,b,c,d⟩ := no
+-  have none (k : Nat) (h : rs.filter (·.1 == k)=#[]) : DirectRelocations.coord rs k=.ok none := by
+-    unfold DirectRelocations.coord; rw [h]; rfl
+-  unfold View.observeRelocationRows
+-  extract_lets f result field required
+-  have hf : field=DirectRelocations.coord rs := rfl
+-  rw [hf]
+-  simp only [List.forIn_cons,List.forIn_nil,none 7 a,none 17 b,none 23 c,none 36 d,bind,Except.bind,pure,Except.pure]
+-  rfl
+-
+ abbrev SysvVersioned (rs : Array Row) := rs.any (·.1 == 4)=true ∧
+-    rs.any (·.1 == 0x6ffffef5)=false ∧ rs.any (·.1 == 0x6ffffff0)=true ∧ EmptyRel rs
++    rs.any (·.1 == 0x6ffffef5)=false ∧ rs.any (·.1 == 0x6ffffff0)=true ∧ RelRows rs
+ 
+ def readSymbols (v : View) (size : Nat) (read : Read) (origin : Nat → Nat → Except String Span)
+-    (entry : Nat → Nat) (dyn : Nat) (rs : Array Row) (pool : ByteArray) : Except String Role := do
++    (pages : List LoadPages) (entry : Nat → Nat) (dyn : Nat) (rs : Array Row) (pool : ByteArray) : Except String Role := do
+   let f := v.format
+   let select := fun tag => dynamicValue rs tag "versioned symbol table coordinate" "missing versioned symbol coordinate"
+   let hash ← select 4
+   let header ← read hash 8
+   let (count,graph) ← sysvLookup f read hash (f.read header 0 4) (size/f.symbol.size)
++  let demands ← relCounts f size pages read rs
+   let syms ← select 6
+   let stride ← select 11
+   need (stride == f.symbol.size) "invalid runtime symbol stride"
+-  let mut n := max count (f.read header 4 4)
++  let mut n := max (demands.foldl max count) (f.read header 4 4)
+   for (s,i) in v.sections.zipIdx.filter (fun (s,_) => s.kind == 11 && s.addr == syms) do
+     need (s.file.within size && s.file.len%stride == 0 && entry i == stride) "invalid declared symbol extent"
+     n := max n (s.file.len/stride)
+@@ -48,12 +32,12 @@
+ theorem reader_eq (v : View) (bs : ByteArray) (pages : List LoadPages) (rs : Array Row)
+     (dyn : Nat) (pool : ByteArray) (qual : SysvVersioned rs) :
+     observeRows v bs pages dyn rs pool = readSymbols v bs.size (v.runtimeBytes (some pages) bs)
+-      (v.runtimeOrigin (some pages) bs) (fun i => v.format.field bs v.format.sectionTable (v.shBase i) .entrySize)
++      (v.runtimeOrigin (some pages) bs) pages (fun i => v.format.field bs v.format.sectionTable (v.shBase i) .entrySize)
+       dyn rs pool := by
+   obtain ⟨sysv,gnu,vers,no⟩ := qual
+   simp only [observeRows,readSymbols,symbolValues,sysv,gnu,vers,Bool.not_false,Bool.not_true,Bool.or_true,
+     Bool.true_or,Bool.and_true,Bool.false_and,if_true,Bool.false_eq_true,if_false,pure_bind,
+-    relocAbsent v bs pages rs no,need,bind_assoc]
++    relCounts_eq v bs pages rs no,need,bind_assoc]
+   rfl
+ 
+ end Fields.VersionGrowth
+--- MipsSymbolPlan.lean
++++ MipsSymbolPlan.lean
+@@ -18,14 +18,15 @@
+     · exact ih _ (fun a ha => acts a (by simp [ha]))
+ 
+ theorem readForward (v : View) (size : Nat) (a b : Read) (origin : Nat → Nat → Except String Span)
+-    (entry next : Nat → Nat) (dyn : Nat) (rs : Array Row) (pool : ByteArray)
++    (pages : List LoadPages) (entry next : Nat → Nat) (dyn : Nat) (rs : Array Row) (pool : ByteArray)
+     (ok : ∀ x k, Preserves (a x k) (b x k))
+     (col : ∀ i<v.sections.size, entry i=next i) :
+-    Preserves (readSymbols v size a origin entry dyn rs pool) (readSymbols v size b origin next dyn rs pool) := by
++    Preserves (readSymbols v size a origin pages entry dyn rs pool) (readSymbols v size b origin pages next dyn rs pool) := by
+   unfold readSymbols
+   apply seq (same _); intro hash
+   apply seq (ok _ _); intro header
+   apply seq (hashForward _ _ _ _ _ _ ok); rintro ⟨count,graph⟩
++  apply seq (relForward _ _ _ _ _ _ ok); intro demands
+   apply seq (same _); intro syms
+   apply seq (same _); intro stride
+   apply seq (same _); intro
+@@ -80,7 +81,7 @@
+ def symbolPlan (v : View) (p : PlacementImage) (m : Move) (es : List Fields.Assignment)
+     (pages : List LoadPages) (dyn : Nat) (rows : Array Row) :=
+   readSymbols (projected v p es) (p.staged.size+p.advance) (planRead p m es pages)
+-    (planOrigin pages (p.staged.size+p.advance)) (fun i => secs v p es i .entrySize) dyn rows m.payload
++    (planOrigin pages (p.staged.size+p.advance)) pages (fun i => secs v p es i .entrySize) dyn rows m.payload
+ 
+ theorem symbolPlan_ok (v : View) (p : PlacementImage) (m : Move) (es : List Fields.Assignment)
+     (hp : Profile p m es) (g : Geometry v p m es) (em : p.emit=.ok out) (pages : List LoadPages)
+@@ -92,9 +93,9 @@
+   obtain ⟨b,hb,size,_,_,_⟩ := image p m es hp
+   rw [em] at hb; cases hb
+   have origin : w.runtimeOrigin (some pages) out=planOrigin pages out.size := rfl
+-  change readSymbols w out.size _ (w.runtimeOrigin (some pages) out) _ _ _ _=_
++  change readSymbols w out.size _ (w.runtimeOrigin (some pages) out) _ _ _ _ _=_
+   rw [origin,size]
+-  apply readForward _ _ _ _ _ _ _ _ _ _ (planRead_ok v p m es hp em pages) _ symbols source
++  apply readForward _ _ _ _ _ _ _ _ _ _ _ (planRead_ok v p m es hp em pages) _ symbols source
+   intro i hi
+   have bound : i<hdr p es .shnum := by simpa [w,projected,metadata,tabulate] using hi
+   obtain ⟨rights,pos⟩ := g.sh ⟨i,bound⟩ .entrySize
+--- MipsFullVersions.lean
++++ MipsFullVersions.lean
+@@ -10,7 +10,7 @@
+ private def capture (a : Except String α) : Except String {x // a=.ok x} :=
+   match a with | .ok x => .ok ⟨x,rfl⟩ | .error e => .error e
+ local instance : DecidableEq Span := fun ⟨a,b⟩ ⟨c,d⟩ => if h : a=c ∧ b=d then isTrue (by rcases h with ⟨rfl,rfl⟩; rfl) else isFalse (by rintro ⟨⟩; exact h ⟨rfl,rfl⟩)
+-private instance : Decidable (SysvVersioned rs) := by unfold SysvVersioned EmptyRel; infer_instance
++private instance : Decidable (SysvVersioned rs) := by unfold SysvVersioned RelRows; infer_instance
+ 
+ abbrev World := Nat × List LoadPages × List Nat
+ def worldRead (v : View) (out : ByteArray) (world : World) := (do
+@@ -80,7 +80,7 @@
+   cases d : v.section src ".dynamic" <;> cases st : v.section src ".dynstr" <;>
+     simp only [d,st,bind,Except.bind] at residual ⊢ <;> first | contradiction | rw [residual]; rfl
+ 
+-def sysvNoRelVersionPlan (src : ByteArray) (ov v : View) (p : PlacementImage) (m : Move) (es : List Fields.Assignment)
++def sysvRelVersionPlan (src : ByteArray) (ov v : View) (p : PlacementImage) (m : Move) (es : List Fields.Assignment)
+     (viewed : view src=.ok ov) (hp : Profile p m es) (g : Geometry v p m es) (fmt : ov.format=p.format)
+     (ns : NameSource v p m es nameArea)
+     (dyRole : Selected v p es nameArea ".dynamic" dyn) (poolRole : Selected v p es nameArea ".dynstr" pool)
+@@ -106,4 +106,4 @@
+       apply full out w vout secs elected (group out em)
+       exact residual⟩
+ end Fields.VersionGrowth
+-#print axioms Fields.VersionGrowth.sysvNoRelVersionPlan
++#print axioms Fields.VersionGrowth.sysvRelVersionPlan
+--- PublicVersion.lean
++++ PublicVersion.lean
+@@ -3,7 +3,7 @@
+ open Patchelf Elf ClassView Fields Fields.Columns Fields.VersionGrowth
+ namespace Patchelf.Research.Growth
+ def commonVersions (x : Ready src raw page) : Except String (Common x.choice.plan (mipsPathVersions src) mipsPathVersions) :=
+-  sysvNoRelVersionPlan src x.o.v x.o.v x.choice.plan (x.o.move x.b raw) _ x.original x.choice.profile
++  sysvRelVersionPlan src x.o.v x.o.v x.choice.plan (x.o.move x.b raw) _ x.original x.choice.profile
+     x.roles.geometry x.choice.format.symm x.roles.names x.roles.dynamic x.roles.strings x.roles.moved
+     x.roles.rows x.roles.active x.roles.mapped
+ 
