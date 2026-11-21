@@ -1,0 +1,9 @@
+# Matched native suites for the factored ordinary path reader
+
+Source `f2c1d1e991e14903a855d5166c4b39d5b67aa96d` was tested using the existing source-bound executable `e723ae6fde2df65c01f859151ab1155215b98d8e2d99cda6cc013f151d8024ec`. Its five-line reduction shares the initial path read. Both matrices ran from the same sources, recovery kit and baseline operands used for the preceding guarded candidate.
+
+All 160 named outcomes match 779d and 027b. The configured upstream suite, including the invalid-ELF invocation, passed 65 and skipped nine. The project suite passed 85 and skipped one. The seeded upstream property script reports 25 passes, no failures and six skipped original builds/runs in 31 attempts. All script and fixture hashes, tools, skip logs and literal invalid-input messages match 779d.
+
+On the 42 installed pinned original files, every candidate status, diagnostic and successful whole-file digest equals 779d. The unchanged pathless-loader refusal preserved its sentinel. All 40 earlier 027b successes remain byte-identical. The additional Conda zstd success still calls version 10507 and preserves both registered exported object readings. The linked, mapped and named path-role reads and the libssl private-provider/withdrawal checks also reproduce 779d. The corpus report differs only in the tested executable's digest.
+
+The compressed native archive lives under `~/.cache/patchelf-research/verified-native/e723ae6fde2df65c01f859151ab1155215b98d8e2d99cda6cc013f151d8024ec/patchelf.zst`. Restoration was independently rehashed. The supplied records work with the [guarded-suite replay instructions](../cache-guard-779d/README.md) when the current directory contains this report. The source equivalence proof and the 15 focused commands plus four separate cache controls belong to the product owner's verification.
