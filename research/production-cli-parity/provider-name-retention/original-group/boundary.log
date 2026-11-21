@@ -1,0 +1,9 @@
+base: normal=0, sentinel=false, proposal=Except.ok (), witness=Except.ok ()
+patchelf: replacement changes retained dynamic strings
+pathless: normal=1, sentinel=true, proposal=Except.error "missing RUNPATH", witness=Except.ok ()
+patchelf: replacement changes retained dynamic strings
+duplicate: normal=1, sentinel=true, proposal=Except.error "requires one RUNPATH per role", witness=Except.ok ()
+patchelf: replacement changes retained dynamic strings
+samepool: normal=1, sentinel=true, proposal=Except.error "dependency spelling overlaps another file owner", witness=Except.error "nine"
+patchelf: unknown dynamic consumer
+onesite: normal=1, sentinel=true, proposal=Except.error "expected two distinct source path sites", witness=Except.ok ()
