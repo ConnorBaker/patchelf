@@ -16,3 +16,5 @@ Run `python3 replay.py` on a little-endian ELF64 glibc Linux host with a C compi
 ## Actual fitting command
 
 The normal native setter at `f1764a1f` can introduce this disagreement from a source where all three names agree. The test links a second copy of A into read-only data and points the original PT_INTERP virtual address there. Linux and glibc both use A before the edit. Replacing it with equal-length B succeeds, the section and kernel file read yield B, and the executable starts with only B installed. After unlinking B, glibc finds A and cannot find B. The existing fitting fast path writes one copy and verifies two file reads. The allocation path introduced in this revision has a separate mapped read. Run `python3 -B fitting.py /path/to/patchelf` on ELF64 little-endian glibc Linux with cc and nm. [Reproducer](fitting.py) · [Native result](fitting-f176.json)
+
+The pinned upstream C++ executable on the same construction succeeds, maps B, and registers B alone after the edit. This makes the fitting case an observed upstream parity difference as well as a loader observation. [Matched upstream result](fitting-upstream.json)
