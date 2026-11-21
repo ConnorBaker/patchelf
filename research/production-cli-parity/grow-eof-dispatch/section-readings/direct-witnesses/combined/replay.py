@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Replay c92 from an authenticated complete 14769 mixed-proof parent; no native build."""
 import argparse,gzip,hashlib,json,os,pathlib,shutil,subprocess as sp,tempfile
-p=argparse.ArgumentParser();p.add_argument('--repo',type=pathlib.Path,required=True);p.add_argument('--parent',type=pathlib.Path,required=True);p.add_argument('--sdk',type=pathlib.Path,required=True);a=p.parse_args();P=pathlib.Path(__file__).resolve().parent
+p=argparse.ArgumentParser();p.add_argument('--repo',type=pathlib.Path,required=True);p.add_argument('--parent',type=pathlib.Path,required=True);p.add_argument('--sdk',type=pathlib.Path,required=True);a=p.parse_args();a.repo=a.repo.resolve();a.parent=a.parent.resolve();a.sdk=a.sdk.resolve();P=pathlib.Path(__file__).resolve().parent
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 parent=json.load(gzip.open(P/'combined-parent.json.gz'));pin=(P/'combined-commit').read_text().strip()
 with tempfile.TemporaryDirectory(prefix='section-readings-combined-') as tmp:
@@ -43,4 +43,8 @@ with tempfile.TemporaryDirectory(prefix='section-readings-combined-') as tmp:
   for line in out.splitlines():
    d=pathlib.Path(line)
    if d.is_relative_to(W):assert d.is_file(),line
+ for k in ['Historical','Comparison']:
+  shutil.copyfile(P/(k+'.lean'),W/(k+'.lean'))
+  run([a.sdk/'lean','-DwarningAsError=true','-o',k+'.olean',k+'.lean'],W)
+ run([a.sdk/'leanchecker','Comparison'],W)
  print('PASS:223 public graph,15 extra clients,97 acceptance statements,5 literal commands,10 source controls; auto-cleaned')
