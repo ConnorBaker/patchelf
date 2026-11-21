@@ -1,0 +1,65 @@
+'GroupDispatch.linux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupDispatch.sysv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupDispatch.reached' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fields.Columns.view_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVirtual.view_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeObjects.virtual_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeObjects.values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OsAbiCheck.objectFrame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OsAbiCheck.header_tables' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVirtual.mapped_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVirtual.mapped_pool' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVirtual.capture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OsAbiCheck.cacheSource' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OsAbiCheck.locations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVirtual.debug_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVirtual.entry_forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVirtual.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVirtual.retainSource' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeCommand.publishedRoles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Elf.MappedRequirements.CountedTraversal.auxiliaryValues_succ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Patchelf.Research.FreshPath.append_new' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.FreshPath.append_old' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VersionSupport.PoolRecords.aux_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VersionSupport.PoolRecords.parent_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VersionSupport.PoolRecords.chain_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeNine.versions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupNine.original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GroupNine.requested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OsAbiCheck.objects' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OsAbiCheck.permitted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeRelocations.sourceWith' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OsAbiCheck.headerRelocations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OsAbiCheck.HeaderRelocations.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeCommand.set_of_mode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeCommand.flag_reached' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeCommand.path_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeCommand.path_or_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeObjects.locations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeObjects.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVersions.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVersions.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeCommand.pureSource' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OsAbiCheck.source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OsAbiCheck.reached' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OsAbiCheck.file' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OsAbiCheck.verifiedFile' depends on axioms: [propext, Classical.choice, Quot.sound]
+free/0/false: ok 71420
+free/0/true: ok 71420
+free/3/false: ok 71420
+free/3/true: ok 71420
+split/0/false: ok 71696
+split/0/true: ok 71696
+split/3/false: ok 71696
+split/3/true: ok 71696
+at7/0/false: refused OSABI changes an original file or mapped object payload
+at7/0/true: refused OSABI changes an original file or mapped object payload
+at7/3/false: refused OSABI changes an original file or mapped object payload
+at7/3/true: refused OSABI changes an original file or mapped object payload
+at8/0/false: ok 71697
+at8/0/true: ok 71697
+at8/3/false: ok 71697
+at8/3/true: ok 71697
+182 source inputs bound; GroupFile kernel PASS; 12 predictions and four source refusals match
