@@ -1,0 +1,45 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index accb204ad..37b80f7b6 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -503,6 +503,31 @@ def FlagArgs.ordinaryPathSet (a : FlagArgs) : Bool :=
+     a.flags.all (fun k => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections"].contains k) &&
+     a.values.all (fun (k,_) => ["--set-rpath","--output","--page-size"].contains k)
+ 
++/-- A mode-only SET may begin with different active path tags. Reopen each
++    table and retain its own nonpath rows, path position and debugger operand. -/
++def mipsModePublication (input out text : ByteArray) (tag : Nat) : Except String Unit := do
++  let v ← ClassView.view input
++  let w ← ClassView.view out
++  let before ← v.dynamicStrings input
++  let after ← w.dynamicStrings out
++  let paths := fun (rows : Array (Nat × ByteArray)) => rows.filter (fun r => ClassView.pathTag r.1)
++  let one := fun rows => (paths rows).map Prod.snd == #[text]
++  let retag := fun (rows : Array (Nat × ByteArray)) => rows.map fun (k,n) => if ClassView.pathTag k then (tag,n) else (k,n)
++  let old ← v.mipsRoles input false
++  let fresh ← w.mipsRoles out false
++  ClassView.need (one before && old.all (fun (_,rs) => rs.all (fun (_,rows) => one rows)) &&
++    old.any (fun (_,rs) => rs.any (fun (_,rows) => paths rows != paths before))) "expected differing MIPS path modes"
++  ClassView.need (after == retag before && fresh == old.map (fun (page,rs) =>
++    (page,rs.map (fun (debug,rows) => (debug,retag rows))))) "published MIPS path mode differs"
++
++def publishedMipsRoles (a : FlagArgs) (opts : Options) (input out : ByteArray)
++    (action : Option (Array (Nat × ByteArray) → Array (Nat × ByteArray))) : Except String Unit := do
++  if let .error why := ClassView.retainMipsRoles input out action then
++    if a.ordinaryPathSet && ClassView.linuxMips32 input then
++      if let some text := a.pathValue "--set-rpath" then
++        if (mipsModePublication input out text (if opts.forceRpath then 15 else 29)).isOk then return
++    throw why
++
+ def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
+   let published := Id.run do
+@@ -517,7 +542,7 @@ def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     ["--set-rpath","--add-rpath","--set-soname","--add-needed"].all (fun k => (a.bytesValue k).isNone)
+   let action := if removal then some (ClassView.keptDynamicStrings (a.byteStrings "--remove-needed")
+     (a.has "--remove-rpath")) else none
+-  IO.ofExcept (ClassView.retainMipsRoles input published action)
++  IO.ofExcept (publishedMipsRoles a opts input published action)
+   publishFlagFile a opts path input published roleGoal
+   if input != out && (a.pathValue "--set-rpath").isSome then
+     if let some idx := keptUnnamedSymbol? input out then
