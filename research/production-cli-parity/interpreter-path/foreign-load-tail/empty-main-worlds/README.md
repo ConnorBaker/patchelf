@@ -1,0 +1,23 @@
+# Empty LOADs in main-program interpreter observation
+
+Source 1f7b21e5994aea633994f1fecd1ccd383f44e38b restores two ordinary interpreter setters on upstream tests/empty-note. The change affects the .linuxMain geometry used by the normal interpreter publication and repair. It keeps the complete ordered LOAD list for mainPhtAddress and the complete original PHT for row lookup. For this geometry it checks congruence and constructs ordered page-map actions using LOADs with a nonzero file or memory extent. The .glibcOpened and .both profiles retain their original congruence rules and original LOADs. ELF headers, versioning, section validation, placement and address-space extent calculations are unchanged. Two existing validation diagnostics now report the rejected conditions without predicting a failed exec.
+
+Linux 6.12 elf_load skips file mapping when p_filesz is zero and only performs the additional zero mapping when p_memsz exceeds p_filesz. Linux still examines all LOADs, e.g. for total_mapping_size and maximum_alignment. Removing one from ELF itself can therefore have additional consequences. glibc's _dl_map_object_from_fd checks per-page offset/VA congruence on each DSO LOAD before recording it, including an empty one. The main-program observation here concerns the kernel-provided mapping and program table. [Linux elf_load and total_mapping_size](https://github.com/torvalds/linux/blob/v6.12/fs/binfmt_elf.c#L374-L434) · [glibc 2.39 dl-load.c](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-load.c#L1049-L1067)
+
+For both /tmp/ld.so and ld-linux-x86-64.so.2, the b53 ordinary editor refused with no supported pages. The new normal Main returned the same complete files as f176 (SHA-256 prefixes 3eaf6a87 and 02c42c1e), preserved all other program headers and printed the requested value. The reopened programs have the requested mapped name at each of five elected page sizes and a real PHT at file offset 64 in each. The fixture's only nonempty LOAD lacks execute permission and ends at its designated entry point. These are package-edit and reopened-reader outcomes. Actual process execution was tested separately on a compiled main.
+
+A zero-file/one-byte-memory incongruent row at VA 0 in the original fixture remains refused before publication. A separate launched AArch64 executable with its BSS-only row at disjoint VA 0x30000 also remains outside the validation profile even though it starts successfully and upstream can edit it. With a zero/zero row at that disjoint VA the new editor succeeds, and a new glibc process identifies the requested B alias after unlink(B). On an actual DSO, an aligned zero/zero row permits dlopen and an exported 42, whereas incongruent zero/zero and zero/one rows are rejected by glibc. The host harness and baseline outcomes are at 864bcca7a in the adjacent glibc-loader-alias package.
+
+A separate unaligned empty row whose nominally rounded range covers the actual PHT also qualifies in the Linux main profile. The two strict DSO profiles still decline. An image with only empty LOADs fails the required PHT-backing check, so it cannot pass via zero elected contexts. EmptyLayer.lean proves that the new map-action list and the original list give equal initialByte observations at every address for arbitrary LOAD rows and page sizes. It does not equate whole loader layout or DSO policy. The existing original-source identity writer and interpreter-publication predicate theorem from 51c58ad40 was independently recompiled unchanged on these sources.
+
+Two changed production files add three net physical lines. The checked bytecode Main cone has 105 project modules and 30,056 physical project lines, plus the two pinned Cli modules. The 47 affected modules were recompiled; 60 retained modules matched the parent .olean and IR values. The 107-source audit checked 275 actual direct imports and 2,022 transitive imports. The separate 23-line proof compiles with only propext, Classical.choice and Quot.sound. The editor SHA in the host JSON identifies a VM launcher on this run. Native linking and whole-suite reporting are separate.
+
+## Replay
+
+Use the exact SDK 4.29.1, source-matched final editor and library, f176 comparator and the pinned upstream binary. SOURCE is the upstream 2b4b49d3 tests/empty-note fixture. For actual process testing on AArch64, run the empty_load.py caller from 864bcca7a in its original directory with the final editor and separately with --dso.
+
+```sh
+python3 empty-load.py "$SOURCE" "$F176" "$EDITOR" "$UPSTREAM" decisions.json
+python3 cases.py "$SOURCE" "$LEAN" "$LIB" "$PWD/Worlds.lean" "$PWD/worlds.log" --editor "$EDITOR"
+LEAN_PATH="$LIB" "$LEAN" -DwarningAsError=true EmptyLayer.lean
+```
