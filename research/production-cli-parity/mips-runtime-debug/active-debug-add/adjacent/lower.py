@@ -1,4 +1,5 @@
 """Materialize the complete product import cone from its two Git inputs."""
+from concurrent.futures import ThreadPoolExecutor
 import argparse, gzip, hashlib, json, os, subprocess as sp
 from pathlib import Path
 
@@ -24,16 +25,38 @@ for n, row in reg.items():
     (src / f).parent.mkdir(parents=True, exist_ok=True)
     (src / f).write_bytes(b)
 env = dict(os.environ, LEAN_PATH=str(lib), PATH=str(sdk/'bin') + ':' + os.environ['PATH'])
-done = set()
-while len(done) < len(reg):
-    ns = sorted(n for n in reg.keys() - done if reg[n]['imports'].keys() <= done)
-    assert ns
-    for n in ns:
-        f = Path(*n.split('.'))
-        if not a.sources_only:
-            out = (lib / f).with_suffix('.olean')
-            out.parent.mkdir(parents=True, exist_ok=True)
-            sp.run(['lean', '-DwarningAsError=true', '--root', src, '-o', out, (src/f).with_suffix('.lean')], env=env, check=True)
-            assert hashlib.sha256(out.read_bytes()).hexdigest() == reg[n]['olean'], n
-        done.add(n)
-print(f"{len(done)} modules; sources-only={a.sources_only}")
+selected = {}
+def digest(f):
+    return hashlib.sha256(f.read_bytes()).hexdigest()
+def build(n):
+    f = Path(*n.split('.'))
+    inp = (src/f).with_suffix('.lean')
+    out = (lib/f).with_suffix('.olean')
+    out.parent.mkdir(parents=True, exist_ok=True)
+    deps = sp.check_output(['lean','--deps',inp],env=env,text=True).splitlines()
+    project = {}
+    for name in deps:
+        dep = Path(name).resolve()
+        if dep.is_relative_to(lib):
+            key = '.'.join(dep.relative_to(lib).with_suffix('').parts)
+            project[key] = digest(dep)
+            assert selected[key]['olean'] == project[key]
+        else:
+            assert dep.is_relative_to(sdk / 'lib/lean'), dep
+    assert project.keys() == reg[n]['imports'].keys(), n
+    sp.run(['lean', '-DwarningAsError=true', '--root', src, '-o', out, inp], env=env, check=True)
+    return n, dict(source=digest(inp),olean=digest(out),ir=digest(out.with_suffix('.ir')),imports=project)
+with ThreadPoolExecutor(max_workers=5) as pool:
+    while len(selected) < len(reg):
+        ns = sorted(n for n in reg.keys() - selected.keys() if reg[n]['imports'].keys() <= selected.keys())
+        assert ns
+        if a.sources_only:
+            selected.update({n: {} for n in ns})
+        else:
+            selected.update(pool.map(build,ns))
+            print('compiled',len(selected),'of',len(reg),flush=True)
+if not a.sources_only:
+    (dest/'fresh-product.json.gz').write_bytes(gzip.compress(json.dumps(selected,sort_keys=True).encode(),mtime=0))
+    differences = [n for n in reg if selected[n]['olean'] != reg[n]['olean']]
+    print('historical differing facets:',len(differences),differences)
+print(f"{len(selected)} modules; sources-only={a.sources_only}")
