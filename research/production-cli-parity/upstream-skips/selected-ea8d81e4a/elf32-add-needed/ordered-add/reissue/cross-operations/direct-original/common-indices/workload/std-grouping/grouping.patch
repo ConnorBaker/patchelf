@@ -1,0 +1,7 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -903,0 +904 @@
++  let groups := ds.groupByKey Prod.fst
+@@ -905 +906 @@
+-    let a::bs := (ds.filter (·.1 == p)).map Prod.snd | throw "no dependency slot"
++    let a::bs := (groups[p]?.getD []).map Prod.snd | throw "no dependency slot"

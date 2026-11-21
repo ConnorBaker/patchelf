@@ -1,0 +1,13 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -902,0 +903,4 @@
++def keys : List Nat → Std.HashMap Nat Unit → List Nat → List Nat
++  | [], _, acc => acc.reverse
++  | p :: ps, seen, acc => if seen.contains p then keys ps seen acc else keys ps (seen.insert p ()) (p :: acc)
++
+@@ -904,2 +908,3 @@
+-  (ds.map Prod.fst).eraseDups.mapM fun p => do
+-    let a::bs := (ds.filter (·.1 == p)).map Prod.snd | throw "no dependency slot"
++  let groups := ds.groupByKey Prod.fst
++  (keys (ds.map Prod.fst) ∅ []).mapM fun p => do
++    let a::bs := (groups[p]?.getD []).map Prod.snd | throw "no dependency slot"

@@ -1,0 +1,27 @@
+split old 15 demands, words [8008, 8016, 8024, 8032, 5552, 5568, 5576], output 8328
+split stable 15 demands, words [8008, 8016, 8024, 8032, 5552, 5568, 5576], output 8328
+split fast 15 demands, words [8008, 8016, 8024, 8032, 5552, 5568, 5576], output 8328
+split hash-order 15 demands, words [5552, 5568, 8016, 8032, 5576, 8008, 8024], output 8328
+[0, 8] old no common dependency index
+[0, 8] stable no common dependency index
+[0, 8] fast no common dependency index
+[0, 8] hash-order no common dependency index
+[8, 0] old value or location out of range for Patchelf.Elf.ClassView.Slot.value
+[8, 0] stable value or location out of range for Patchelf.Elf.ClassView.Slot.value
+[8, 0] fast value or location out of range for Patchelf.Elf.ClassView.Slot.value
+[8, 0] hash-order no common dependency index
+8 old 103 us
+8 stable 107 us
+8 fast 125 us
+128 old 3910 us
+128 stable 4011 us
+128 fast 2268 us
+512 old 66589 us
+512 stable 14391 us
+512 fast 12437 us
+2048 old 1810851 us
+2048 stable 106875 us
+2048 fast 83330 us
+4096 old 6867192 us
+4096 stable 273853 us
+4096 fast 131913 us
