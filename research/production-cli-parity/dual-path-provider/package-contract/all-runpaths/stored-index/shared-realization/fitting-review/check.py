@@ -63,20 +63,31 @@ def run(sdk, upper, lower, selected, upstream, d, guard):
         broken.write_bytes(cut)
         assert symbol(broken)=='37'
         guarded_ok = sp.run([*guarded_driver,broken,'Z',after],env=genv,capture_output=True)
-        guarded_ok.check_returncode()
-        assert symbol(after)=='absent'
+        old_guard = '622a279ba2c3e9e5774b9edc81f27be743fcc8fec5a91abb6984fe705395b394'
+        new_guard = 'c873c0ba23f8f11bcfdecdba370f2bde038f34eb7c409da78f9861bbadd334e3'
+        revision = digest((guarded/'Guarded.lean').read_bytes())
+        assert revision in [old_guard,new_guard]
+        if revision==old_guard:
+            guarded_ok.check_returncode()
+            assert symbol(after)=='absent'
+        else:
+            assert guarded_ok.returncode==1 and after.read_bytes()==b'sentinel'
+            assert b'runtime symbol demand exceeds declared table' in guarded_ok.stderr
         raw = d/'truncated-raw'
         fitting(broken,'Z',raw).check_returncode()
         cpp = d/'truncated-cpp'
         sp.run([upstream,'--force-rpath','--set-rpath','Z','--output',cpp,broken],check=True)
-        assert raw.read_bytes()==cpp.read_bytes()==after.read_bytes()
+        assert raw.read_bytes()==cpp.read_bytes() and symbol(raw)=='absent'
+        if revision==old_guard:
+            assert raw.read_bytes()==after.read_bytes()
         before = d/'truncated-selected'
         before.write_bytes(b'sentinel')
         native = sp.run([selected,'--force-rpath','--set-rpath','Z','--output',before,broken],capture_output=True)
         assert native.returncode==1 and before.read_bytes()==b'sentinel'
         report['truncated'] = {'original':digest(cut),'guard-on-full':refused.stderr.decode().strip(),
-            'raw-guarded-upstream':digest(after.read_bytes()),'selected':native.stderr.decode().strip(),
-            'source-export':symbol(broken),'target-export':symbol(after)}
+            'guard-on-truncated':guarded_ok.stderr.decode().strip() or 'admitted',
+            'guard-source':revision, 'raw-upstream':digest(raw.read_bytes()),'selected':native.stderr.decode().strip(),
+            'source-export':symbol(broken),'raw-target-export':symbol(raw)}
     for wanted,result in [('Z','conflicting original byte permission'),('YPKG_SUFFIX','ok true')]:
         got = sp.check_output([*lean,HERE/'Keep.lean',original,wanted,str(name),'11'],env=env,text=True).strip()
         assert got==result

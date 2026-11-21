@@ -1,0 +1,25 @@
+--- a/Guarded.lean
++++ b/Guarded.lean
+@@ -26,22 +26,6 @@
+       r.rows.zipIdx.filter (fun x => path x.1) == [((row.tag.encodeU64.toNat,lo),j)] &&
+       row.value.toNat == lo && hi == lo+text.size do
+     throw "exclusive slot and package owners differ"
+-  let some sym := e.dynsymIdx.bind (e.sections[·]?) | throw "missing declared dynamic symbols"
+-  let .dynsym symbols := sym.content | throw "invalid dynamic symbols"
+-  let rows := r.rows.toArray
+-  let addr ← dynamicValue rows 6 "ambiguous symbol address" "missing symbol address"
+-  let stride ← dynamicValue rows 11 "ambiguous symbol stride" "missing symbol stride"
+-  unless addr == sym.addr.val && stride == r.head.v.format.symbol.size &&
+-      sym.encodedSize == symbols.size*stride do throw "declared symbol geometry differs"
+-  for layers in ← checkedPages r.head.v r.head.program do
+-    unless pageOrigin layers ⟨d.addr.val,d.encodedSize⟩ == some d.offset.val &&
+-        pageOrigin layers ⟨p.addr.val,p.encodedSize⟩ == some p.offset.val &&
+-        pageOrigin layers ⟨addr,sym.encodedSize⟩ == some sym.offset.val do
+-      throw "mapped symbol, string, or DYNAMIC owner differs"
+-    let counts ← r.head.v.runtimeNameCounts64 src layers rows
+-    unless [counts.sysvDeclared,counts.sysvExports,counts.gnuExports,some counts.rela,some counts.jmprel].all
+-      (fun count => count.getD 0 ≤ symbols.size) do throw "runtime symbol demand exceeds declared table"
+-
+ 
+ def guarded (src w : ByteArray) (keep : List Span := []) : Except String {out // Effect src w out keep} := do
+   let ⟨(),_,_,r⟩ ← original src
