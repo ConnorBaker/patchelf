@@ -1,0 +1,38 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 72f100a06..38c9916e9 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -890,7 +890,7 @@ def i386PathObjects (src : ByteArray) : Except String (List ClassView.ObjectValu
+   ClassView.objectValues v src layers (← ClassView.objectLocations v src)
+ 
+ /-- Reassign the existing NEEDED value words in this source reader's order.
+-    Each selected spelling is taken from a NEEDED of this same reader. -/
++    Each spelling is a whole NEEDED name or its suffix through the same terminating NUL. -/
+ def neededSlots (src : ByteArray) (f : ClassView.Format) (pos : Nat)
+     (rows : Array OrderedAdd.Row) (old : List (Nat × ByteArray)) (e : OrderedAdd.DependencyEdit) :
+     Except String StoredNeeded.Words := do
+@@ -910,7 +910,10 @@ def neededSlots (src : ByteArray) (f : ClassView.Format) (pos : Nat)
+     else pure []
+   let table := StoredNeeded.emit data compact
+   let ws ← (chosen.zip goal).mapM fun ((_,i),name) => do
+-    let some (n,_) := old.find? (fun pair => pair.2 == name) | throw "dependency spelling unavailable"
++    let some n := ((old.find? (fun p => p.2 == name)).map Prod.fst).orElse fun _ =>
++      old.findSome? fun (i,source) =>
++        if NeededReplacement.isSuffix source name then some (i+(source.size-name.size)) else none
++      | throw "dependency spelling unavailable"
+     f.stringWord table (base+i*f.dynamic.size) 1 n
+   return if shrink then [(span,StoredNeeded.emit table ws)] else ws
+ 
+diff --git a/lean/Patchelf/Elf/NeededReplacement.lean b/lean/Patchelf/Elf/NeededReplacement.lean
+index 44dcb7b03..74f71fa03 100644
+--- a/lean/Patchelf/Elf/NeededReplacement.lean
++++ b/lean/Patchelf/Elf/NeededReplacement.lean
+@@ -19,7 +19,7 @@ private structure OutputPool where
+   added : Std.HashMap ByteArray Nat := {}
+   changed : Bool := false
+ 
+-private def isSuffix (old new : ByteArray) :=
++def isSuffix (old new : ByteArray) :=
+   new.size ≤ old.size && old.extract (old.size-new.size) old.size == new
+ 
+ private def replaceRef (names : Names) (source : StringTable) (offset : Nat)

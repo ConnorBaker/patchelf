@@ -1,0 +1,14 @@
+add-needed-anchor.2 rc=0 bytes=8184
+[[libbar.so, libfoo.so, libc.so.6], [libbar.so, libfoo.so, libc.so.6], [libbar.so, libfoo.so, libc.so.6], [libbar.so, libfoo.so, libc.so.6]]
+[[libbar.so, foo.so, libc.so.6], [libbar.so, foo.so, libc.so.6], [libbar.so, foo.so, libc.so.6], [libbar.so, foo.so, libc.so.6]]
+add-needed-anchor-stripped.2 rc=0 bytes=3436
+[[libbar.so, libfoo.so, libc.so.6], [libbar.so, libfoo.so, libc.so.6], [libbar.so, libfoo.so, libc.so.6], [libbar.so, libfoo.so, libc.so.6]]
+[[libbar.so, foo.so, libc.so.6], [libbar.so, foo.so, libc.so.6], [libbar.so, foo.so, libc.so.6], [libbar.so, foo.so, libc.so.6]]
+/tmp/add-suffix-replay-j6c0kbcc/data/add-needed-anchor-stripped.2 foo.so: certified flagFile publication 3436 bytes
+/tmp/add-suffix-replay-j6c0kbcc/data/add-needed-anchor-stripped.2 foo: dependency spelling unavailable
+/tmp/add-suffix-replay-j6c0kbcc/data/add-needed-anchor-stripped.2 xxlibfoo.so: dependency spelling unavailable
+/tmp/add-suffix-replay-j6c0kbcc/data/add-needed-anchor.2 foo.so: certified flagFile publication 8184 bytes
+/tmp/add-suffix-replay-j6c0kbcc/data/add-needed-anchor.2 foo: dependency spelling unavailable
+/tmp/add-suffix-replay-j6c0kbcc/data/add-needed-anchor.2 xxlibfoo.so: dependency spelling unavailable
+3 paths restored 3 regular files verified
+Verified complete source/facet/edge bindings, public and mapped-name kernels, two complete ordinary files and four negative qualifications.
