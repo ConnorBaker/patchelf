@@ -1,0 +1,77 @@
+"""Replay the field comparison and source-qualified symbol owner result."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+sys.dont_write_bytecode = True
+from variant import variant
+
+HERE = Path(__file__).resolve().parent
+PLACEMENT = Path("Patchelf/Elf/ClassPlacement.lean")
+NAMES = ("ordinary", "forced", "empty", "unrepresentable", "already")
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for key in ("sdk", "repo", "product", "room"):
+        parser.add_argument("--" + key, required=True, type=Path)
+    parser.add_argument("--study", action="store_true")
+    args = parser.parse_args()
+    sdk, repo, product, room = (x.resolve() for x in (args.sdk,args.repo,args.product,args.room))
+    def git_blob(rev):
+        return subprocess.check_output(["git","-C",repo,"show",rev])
+    original = git_blob("d9e9a3d8:lean/" + str(PLACEMENT)).decode()
+    assert original == (product / PLACEMENT).read_text()
+    fixture = git_blob("2b4b49d3:tests/no-rpath-prebuild/no-rpath-i386")
+    assert digest(fixture) == "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70"
+    def run(cwd, prefix, binary, *argv):
+        env = dict(os.environ, PATH=str(sdk)+":"+os.environ["PATH"],
+                   LEAN_PATH=os.pathsep.join(map(str, (cwd,*prefix))))
+        subprocess.run([sdk/binary,*argv],cwd=cwd,env=env,check=True)
+    def compile(cwd,prefix,mod):
+        run(cwd,prefix,"lean","-DwarningAsError=true","-o",mod+".olean",mod+".lean")
+    with tempfile.TemporaryDirectory(prefix="i386-scalar-replay-") as root:
+        p = Path(root)
+        (p/"source").write_bytes(fixture)
+        for mod in ("SharedFields","FoldFields","WordsLaw","FoldLaw","Owners","OwnerCases"):
+            shutil.copyfile(HERE/(mod+".lean"),p/(mod+".lean"))
+            compile(p,(room,product),mod)
+        for mod in ("FoldLaw","Owners"):
+            run(p,(room,product),"leanchecker",mod)
+        for mod in ("FoldLaw","OwnerCases"):
+            run(p,(room,product),"lean","--run",mod+".lean","source")
+        if not args.study:
+            return
+        expected = []
+        for mode in ("orig","list","inline","fold"):
+            d=p/mode
+            (d/PLACEMENT).parent.mkdir(parents=True)
+            for module in ("Basic", "Layout", "ClassPages", "PathBytes", "ClassView", "InterpSection"):
+                for facet in (product / PLACEMENT.parent).glob(module + ".*"):
+                    (d / PLACEMENT.parent / facet.name).symlink_to(facet)
+            (d/PLACEMENT).write_text(original if mode=="orig" else variant(original,mode))
+            (d/"source").write_bytes(fixture)
+            run(d,(product,),"lean","-DwarningAsError=true","-o",PLACEMENT.with_suffix(".olean"),"-c","Placement.c",PLACEMENT)
+            if mode!="orig":
+                shutil.copyfile(HERE/("EqFold.lean" if mode=="fold" else "EqList.lean"),d/"LocalEq.lean")
+                compile(d,(product,),"LocalEq")
+                run(d,(product,),"leanchecker","LocalEq")
+            shutil.copyfile(HERE/"Probe.lean",d/"Probe.lean")
+            run(d,(product,),"lean","--run","Probe.lean",str(d))
+            actual=[digest((d/name).read_bytes()) for name in NAMES]
+            if mode=="orig":
+                expected=actual
+                assert actual[:2] == ["729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466","c90d0bbb3d85c95c5e26328109872a954f3d65aaa289ea9a18d1e260559ff787"]
+            assert actual==expected
+            c=(d/"Placement.c").read_bytes()
+            print(mode, "C lines/bytes",len(c.splitlines()),len(c),"five results",actual,flush=True)
+
+if __name__ == "__main__":
+    main()
