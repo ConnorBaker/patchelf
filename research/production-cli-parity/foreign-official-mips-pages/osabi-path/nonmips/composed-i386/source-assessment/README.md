@@ -1,5 +1,9 @@
 # Source-usefulness assessment of the i386 composition
 
+On candidate `8cc2ddd89`, original geometry now determines the writer's room, pool move, LOAD fields and section-symbol owner update. Source row capacity determines how a fresh reader sees the inserted row. The remaining integration must derive the actual full insertion result and both original-to-final public role comparisons from original resources. At 8 KiB the prefix succeeds but the complete native command refuses. Upstream emits a working relocated package at that same size setting. [Room and full command](room-assignments/README.md) · [Dynamic rows](append-row/README.md) · [Symbol owners](scalar-schedule/README.md) · [Projected runtime observations](../projected-relocations/README.md)
+
+## Initial source assessment
+
 This read-only audit concerns production39196b7d and the executable proposal255e6f00046886ba4bfa27214ef9d5abb0223d87. No new Lean theorem, native build or VM build is claimed here. `assess.py --repo REPOSITORY [--out FILE]` reproduces all condition calculations from committed source/original bytes and checks the independently recorded actual output length. No leased compiler prefix or generated binary is needed.
 
 ## Concrete source and actual backing choice

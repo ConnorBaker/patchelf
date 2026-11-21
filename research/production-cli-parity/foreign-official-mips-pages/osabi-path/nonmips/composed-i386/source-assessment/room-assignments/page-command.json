@@ -1,0 +1,149 @@
+{
+  "original": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+  "tools": {
+    "candidate": "c9051774bc7860d79d373aa44019ad7a779e86695c51aeea05cd84d99a2b3ec9",
+    "reference": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+    "qemu": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483",
+    "ld-linux.so.2": "2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc",
+    "libc.so.6": "31f35ed4544db60e6d236b5a12ae4db9548c2d64be1bbd159ce7bba42b1f01aa"
+  },
+  "pages": {
+    "4096": {
+      "rounded_rw": [
+        134516736,
+        134520832
+      ],
+      "new_virtual_pool": [
+        134513976,
+        134514063
+      ],
+      "overlap": false
+    },
+    "8192": {
+      "rounded_rw": [
+        134512640,
+        134520832
+      ],
+      "new_virtual_pool": [
+        134513976,
+        134514063
+      ],
+      "overlap": true
+    },
+    "33554432": {
+      "rounded_rw": [
+        134217728,
+        167772160
+      ],
+      "new_virtual_pool": [
+        134513976,
+        134514063
+      ],
+      "overlap": true
+    }
+  },
+  "runs": [
+    {
+      "implementation": "candidate",
+      "page": 4096,
+      "forced": false,
+      "status": 0,
+      "message": "",
+      "bytes": 11424,
+      "output": "729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466",
+      "relocated": 0,
+      "withdrawn": 127
+    },
+    {
+      "implementation": "candidate",
+      "page": 4096,
+      "forced": true,
+      "status": 0,
+      "message": "",
+      "bytes": 11424,
+      "output": "c90d0bbb3d85c95c5e26328109872a954f3d65aaa289ea9a18d1e260559ff787",
+      "relocated": 0,
+      "withdrawn": 127
+    },
+    {
+      "implementation": "reference",
+      "page": 4096,
+      "forced": false,
+      "status": 0,
+      "message": "",
+      "bytes": 11424,
+      "output": "261779d0a60d5680174cc9182ed524f8d221a3f0c2c6de5cb1473704e27b9774",
+      "relocated": 0,
+      "withdrawn": 127
+    },
+    {
+      "implementation": "reference",
+      "page": 4096,
+      "forced": true,
+      "status": 0,
+      "message": "",
+      "bytes": 11424,
+      "output": "eb345cf8bcfb64ea76ffb6aa049bc15d590016c7f56e9823621ca02cc2263841",
+      "relocated": 0,
+      "withdrawn": 127
+    },
+    {
+      "implementation": "candidate",
+      "page": 8192,
+      "forced": false,
+      "status": 1,
+      "message": "patchelf: rounded LOAD collision",
+      "bytes": 8,
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "implementation": "candidate",
+      "page": 8192,
+      "forced": true,
+      "status": 1,
+      "message": "patchelf: rounded LOAD collision",
+      "bytes": 8,
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "implementation": "reference",
+      "page": 8192,
+      "forced": false,
+      "status": 0,
+      "message": "",
+      "bytes": 15520,
+      "output": "384526139760a0916180309881e9aa55698990d6d50ca4ddd087fd7d37fe0dbe",
+      "relocated": 0,
+      "withdrawn": 127
+    },
+    {
+      "implementation": "reference",
+      "page": 8192,
+      "forced": true,
+      "status": 0,
+      "message": "",
+      "bytes": 15520,
+      "output": "dbb2c8b501391c042dbcf093bd6b92b7069d0a165ca69c797c24573e4f0a0220",
+      "relocated": 0,
+      "withdrawn": 127
+    },
+    {
+      "implementation": "candidate",
+      "page": 33554432,
+      "forced": false,
+      "status": 1,
+      "message": "patchelf: insertion exceeds supported backing budget",
+      "bytes": 8,
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    {
+      "implementation": "candidate",
+      "page": 33554432,
+      "forced": true,
+      "status": 1,
+      "message": "patchelf: insertion exceeds supported backing budget",
+      "bytes": 8,
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    }
+  ]
+}
