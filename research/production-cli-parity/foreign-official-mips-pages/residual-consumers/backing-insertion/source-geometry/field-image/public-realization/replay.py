@@ -14,11 +14,15 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--sdk", type=Path, required=True)
 parser.add_argument("--prepared", type=Path, required=True)
 parser.add_argument("--base", type=Path, help="original 678 facets, needed for a flat parent replay")
+parser.add_argument("--file", action="store_true", help="verify the file-only result and counted path-origin controls")
 args = parser.parse_args()
 prefix = args.prepared.resolve()
 sdk = args.sdk.resolve() / "bin"
 claims = json.loads((here / "results.json").read_text())
 pins = json.loads(gzip.decompress((here / "bindings.json.gz").read_bytes()))
+if args.file:
+    pins.update(json.loads(gzip.decompress((here / "bindings-file.json.gz").read_bytes())))
+    file_claims = json.loads((here / "file-controls.json").read_text())
 sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
 
 with tempfile.TemporaryDirectory(prefix="mips-original-join-") as temp:
@@ -68,6 +72,9 @@ with tempfile.TemporaryDirectory(prefix="mips-original-join-") as temp:
         built.add(name)
 
     visit("PublicCases")
+    if args.file:
+        visit("FileCases")
+        run(sdk / "leanchecker", "PublicFile")
     for module in ("PublicRole", "Realize", "OriginalFinish", "OriginalRel", "Applicable", "PublicVersion"):
         run(sdk / "leanchecker", module)
     for file, record in claims.items():
@@ -79,5 +86,13 @@ with tempfile.TemporaryDirectory(prefix="mips-original-join-") as temp:
         for suffix, expected in record["outputs"].items():
             out = stage / (file + "." + suffix)
             assert out.stat().st_size == expected["bytes"] and sha(out) == expected["sha256"], (file, suffix)
+        if args.file:
+            stem = "erased-" + file
+            run_file = run(sdk / "lean", "-DwarningAsError=true", "--run", "FileCases.lean", original, record["case"], stage / stem,
+                           text=True, capture_output=True)
+            assert run_file.stdout.splitlines() == file_claims[file], (file, run_file.stdout)
+            if record["case"] == "main":
+                for suffix, expected in record["outputs"].items():
+                    assert sha(stage / (stem + "." + suffix)) == expected["sha256"]
     print(f"Verified {len(built)} project sources and {sum(len(p['direct']) for p in pins.values())} direct imports. "
           "Six source-derived complete setters, two earlier identities and two provider domain refusals reproduced.")
