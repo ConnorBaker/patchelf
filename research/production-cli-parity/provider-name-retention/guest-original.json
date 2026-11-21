@@ -1,0 +1,146 @@
+{
+  "cases/6ffffefc.linked": [
+    [
+      35,
+      "",
+      ""
+    ],
+    [
+      35,
+      "",
+      ""
+    ]
+  ],
+  "cases/upstream.out": [
+    [
+      35,
+      "",
+      ""
+    ],
+    [
+      35,
+      "",
+      ""
+    ]
+  ],
+  "baseline-outs/6ffffefc.linked-set": [
+    [
+      88,
+      "",
+      ""
+    ],
+    [
+      127,
+      "",
+      "[root]/app: error while loading shared libraries: foo.so: cannot open shared object file: No such file or directory\n"
+    ]
+  ],
+  "selected-outs/6ffffefc.linked-set": [
+    [
+      88,
+      "",
+      ""
+    ],
+    [
+      127,
+      "",
+      "[root]/app: error while loading shared libraries: foo.so: cannot open shared object file: No such file or directory\n"
+    ]
+  ],
+  "selected-outs/6ffffefc.linked-solo": [
+    [
+      88,
+      "",
+      ""
+    ],
+    [
+      127,
+      "",
+      "[root]/app: error while loading shared libraries: foo.so: cannot open shared object file: No such file or directory\n"
+    ]
+  ],
+  "selected-outs/6ffffefc.mapped-set": [
+    [
+      88,
+      "",
+      "ERROR: ld.so: object 'libchoice.so' cannot be loaded as audit interface: undefined symbol: la_version; ignored.\n"
+    ],
+    [
+      127,
+      "",
+      "ERROR: ld.so: object 'libchoice.so' cannot be loaded as audit interface: undefined symbol: la_version; ignored.\n[root]/app: error while loading shared libraries: foo.so: cannot open shared object file: No such file or directory\n"
+    ]
+  ],
+  "selected-outs/6ffffefc.both-set": [
+    [
+      88,
+      "",
+      "ERROR: ld.so: object 'libchoice.so' cannot be loaded as audit interface: undefined symbol: la_version; ignored.\n"
+    ],
+    [
+      127,
+      "",
+      "ERROR: ld.so: object 'libchoice.so' cannot be loaded as audit interface: undefined symbol: la_version; ignored.\n[root]/app: error while loading shared libraries: foo.so: cannot open shared object file: No such file or directory\n"
+    ]
+  ],
+  "selected-outs/suffix-solo": [
+    [
+      88,
+      "",
+      ""
+    ],
+    [
+      127,
+      "",
+      "[root]/app: error while loading shared libraries: foo.so: cannot open shared object file: No such file or directory\n"
+    ]
+  ],
+  "selected-outs/duplicate-set": [
+    [
+      88,
+      "",
+      ""
+    ],
+    [
+      127,
+      "",
+      "[root]/app: error while loading shared libraries: foo.so: cannot open shared object file: No such file or directory\n"
+    ]
+  ],
+  "selected-outs/equal-overlap-set": [
+    [
+      88,
+      "",
+      ""
+    ],
+    [
+      127,
+      "",
+      "[root]/app: error while loading shared libraries: foo.so: cannot open shared object file: No such file or directory\n"
+    ]
+  ],
+  "selected-outs/split-index-set": [
+    [
+      88,
+      "",
+      ""
+    ],
+    [
+      127,
+      "",
+      "[root]/app: error while loading shared libraries: foo.so: cannot open shared object file: No such file or directory\n"
+    ]
+  ],
+  "selected-outs/split-stored-set": [
+    [
+      88,
+      "",
+      ""
+    ],
+    [
+      127,
+      "",
+      "[root]/app: error while loading shared libraries: foo.so: cannot open shared object file: No such file or directory\n"
+    ]
+  ]
+}

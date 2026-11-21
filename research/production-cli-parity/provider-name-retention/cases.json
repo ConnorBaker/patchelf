@@ -1,0 +1,2100 @@
+{
+  "baseline": {
+    "6ffffefc.linked-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.linked"
+      ],
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "status": 0,
+      "diagnostic": [],
+      "output": "3252dced5c2c2fa21736e175d618e5a37403b6be664d6e67dcdfb4375afca747",
+      "mode": "0o640",
+      "observations": [
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    "6ffffefc.linked-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.linked"
+      ],
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "status": 0,
+      "diagnostic": [],
+      "output": "3252dced5c2c2fa21736e175d618e5a37403b6be664d6e67dcdfb4375afca747",
+      "mode": "0o640",
+      "observations": [
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    "6ffffefc.mapped-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.mapped"
+      ],
+      "source": "3114419c74cfde2a091e91540984d5110581ceadd4c4d085743f210ab3ccc40c",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "6ffffefc.mapped-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.mapped"
+      ],
+      "source": "3114419c74cfde2a091e91540984d5110581ceadd4c4d085743f210ab3ccc40c",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "6ffffefc.both-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.both"
+      ],
+      "source": "6d72f5f8a5350518651b3e1e7cec1f749f130f506cf1dc73cca4d0e6a75aeaff",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: unknown dynamic consumer"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "6ffffefc.both-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.both"
+      ],
+      "source": "6d72f5f8a5350518651b3e1e7cec1f749f130f506cf1dc73cca4d0e6a75aeaff",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: unknown dynamic consumer"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "7ffffffd.linked-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "7ffffffd.linked"
+      ],
+      "source": "3f148962971a2cbfdb5392e6af53a2f26bbcd33b9183198d80b3fb9d939d733e",
+      "status": 0,
+      "diagnostic": [],
+      "output": "a381f0dab592e11a10b43a5b6e6fe5c70db3dc47f4bb9321af5e02f17c282d17",
+      "mode": "0o640",
+      "observations": [
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    "7ffffffd.linked-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "7ffffffd.linked"
+      ],
+      "source": "3f148962971a2cbfdb5392e6af53a2f26bbcd33b9183198d80b3fb9d939d733e",
+      "status": 0,
+      "diagnostic": [],
+      "output": "a381f0dab592e11a10b43a5b6e6fe5c70db3dc47f4bb9321af5e02f17c282d17",
+      "mode": "0o640",
+      "observations": [
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    "7ffffffd.mapped-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "7ffffffd.mapped"
+      ],
+      "source": "1026395032f7628ec63ff3a78aa09290ff5885917a7ea6efdc499498b7a1e386",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "7ffffffd.mapped-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "7ffffffd.mapped"
+      ],
+      "source": "1026395032f7628ec63ff3a78aa09290ff5885917a7ea6efdc499498b7a1e386",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "7ffffffd.both-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "7ffffffd.both"
+      ],
+      "source": "30f6c6a69e7ac1f233341f5c4b6af96324b8d5ecbf012432fd9454bd3d99c84a",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: unknown dynamic consumer"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "7ffffffd.both-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "7ffffffd.both"
+      ],
+      "source": "30f6c6a69e7ac1f233341f5c4b6af96324b8d5ecbf012432fd9454bd3d99c84a",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: unknown dynamic consumer"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "one-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "one"
+      ],
+      "source": "654a6800286f303707c1319dacb1080dcd1a35090020a286aa6a270ed8a2dba3",
+      "status": 0,
+      "diagnostic": [],
+      "output": "5b04e7da92d0b79f778ac866adae761e367f5b593e6570f3301d47fa7ad15186",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "one-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "one"
+      ],
+      "source": "654a6800286f303707c1319dacb1080dcd1a35090020a286aa6a270ed8a2dba3",
+      "status": 0,
+      "diagnostic": [],
+      "output": "5b04e7da92d0b79f778ac866adae761e367f5b593e6570f3301d47fa7ad15186",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "suffix-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "suffix"
+      ],
+      "source": "b81e46fb4553445994e7c489927817d89c5c9b2378dd7ecde495b75c38954235",
+      "status": 0,
+      "diagnostic": [],
+      "output": "746871594040f4ac4ce6365a145c211fe3352a0e6fbf3622cc91574496f7fc53",
+      "mode": "0o640",
+      "observations": [
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    "suffix-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "suffix"
+      ],
+      "source": "b81e46fb4553445994e7c489927817d89c5c9b2378dd7ecde495b75c38954235",
+      "status": 0,
+      "diagnostic": [],
+      "output": "746871594040f4ac4ce6365a145c211fe3352a0e6fbf3622cc91574496f7fc53",
+      "mode": "0o640",
+      "observations": [
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    "duplicate-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "duplicate"
+      ],
+      "source": "b24a032af3a852ffab62176b875258094746bd5ff1e2f247a3c1b9ae7433a7b0",
+      "status": 0,
+      "diagnostic": [],
+      "output": "6314de7b1a6ff2293bd5aaf2e7ed0ed1272410dc1b5b3a14470cbc557f3c74fb",
+      "mode": "0o640",
+      "observations": [
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    "duplicate-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "duplicate"
+      ],
+      "source": "b24a032af3a852ffab62176b875258094746bd5ff1e2f247a3c1b9ae7433a7b0",
+      "status": 0,
+      "diagnostic": [],
+      "output": "6314de7b1a6ff2293bd5aaf2e7ed0ed1272410dc1b5b3a14470cbc557f3c74fb",
+      "mode": "0o640",
+      "observations": [
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    "blocked-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "blocked"
+      ],
+      "source": "d7db29be171f9f3946991cbf163192e7ebca686a3445e58d7b382c0b02a80a5a",
+      "status": 0,
+      "diagnostic": [],
+      "output": "d36e6b8defe187beeeec145bac8b75cefaf80c7a7c0164244af7002cb39b521c",
+      "mode": "0o640",
+      "observations": [
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    "blocked-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "blocked"
+      ],
+      "source": "d7db29be171f9f3946991cbf163192e7ebca686a3445e58d7b382c0b02a80a5a",
+      "status": 0,
+      "diagnostic": [],
+      "output": "d36e6b8defe187beeeec145bac8b75cefaf80c7a7c0164244af7002cb39b521c",
+      "mode": "0o640",
+      "observations": [
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    "equal-overlap-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "equal-overlap"
+      ],
+      "source": "ee0436bdb2b37d4cdf332a332146ef81c4564c4b9bac57b4f3be2a7416998f70",
+      "status": 0,
+      "diagnostic": [],
+      "output": "8fa525f4220f4fb19bb7f68cdc1ffb12bc350090e5c84239e16bb7797ab74a37",
+      "mode": "0o640",
+      "observations": [
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    "equal-overlap-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "equal-overlap"
+      ],
+      "source": "ee0436bdb2b37d4cdf332a332146ef81c4564c4b9bac57b4f3be2a7416998f70",
+      "status": 0,
+      "diagnostic": [],
+      "output": "8fa525f4220f4fb19bb7f68cdc1ffb12bc350090e5c84239e16bb7797ab74a37",
+      "mode": "0o640",
+      "observations": [
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    "unreadable-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "unreadable"
+      ],
+      "source": "357041d4852d353109d3e8e7eb9d9d0bd1233dc0eab65d8e50a2afde349f19c2",
+      "status": 0,
+      "diagnostic": [],
+      "output": "11aec49762f01da64abe4d4f44642bb546470d527145187e6a519e9ed0445723",
+      "mode": "0o640",
+      "observations": [
+        "unavailable invalid dynamic string",
+        "yes",
+        "yes"
+      ]
+    },
+    "unreadable-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "unreadable"
+      ],
+      "source": "357041d4852d353109d3e8e7eb9d9d0bd1233dc0eab65d8e50a2afde349f19c2",
+      "status": 0,
+      "diagnostic": [],
+      "output": "11aec49762f01da64abe4d4f44642bb546470d527145187e6a519e9ed0445723",
+      "mode": "0o640",
+      "observations": [
+        "unavailable invalid dynamic string",
+        "yes",
+        "yes"
+      ]
+    },
+    "unrelated-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "unrelated"
+      ],
+      "source": "af33bd75fe194609dd0b1be043a13ee69aa3b377ca1f9904f82eb346e4a50e95",
+      "status": 0,
+      "diagnostic": [],
+      "output": "ba4506ccd3a0d1b0c0e6ab277de78505454b3b8878c4b1d0792807bbe46a750f",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "unrelated-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "unrelated"
+      ],
+      "source": "af33bd75fe194609dd0b1be043a13ee69aa3b377ca1f9904f82eb346e4a50e95",
+      "status": 0,
+      "diagnostic": [],
+      "output": "ba4506ccd3a0d1b0c0e6ab277de78505454b3b8878c4b1d0792807bbe46a750f",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "other-machine-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "other-machine"
+      ],
+      "source": "a35cfbc2f03c7014fbe32735cf8acd6e846daa8160033bfdb7697467ea309662",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: no common stored index for runtime and section names"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "other-machine-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "other-machine"
+      ],
+      "source": "a35cfbc2f03c7014fbe32735cf8acd6e846daa8160033bfdb7697467ea309662",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: no common stored index for runtime and section names"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "i386-freebsd-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "i386-freebsd"
+      ],
+      "source": "20a94fc6d7d72ca0086993f4c3dde07e4bab946ab3adfa43d13cf971efeef298",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: no common stored index for runtime and section names"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "i386-freebsd-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "i386-freebsd"
+      ],
+      "source": "20a94fc6d7d72ca0086993f4c3dde07e4bab946ab3adfa43d13cf971efeef298",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: no common stored index for runtime and section names"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "6ffffefc.linked-stored": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "VER_2",
+        "--output",
+        "DEST",
+        "6ffffefc.linked"
+      ],
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "status": 0,
+      "diagnostic": [],
+      "output": "2698ad72468e1ae080cb1d4e840f8794c835bcca22d847609fbc4b50246fc762",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "6ffffefc.mapped-stored": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "VER_2",
+        "--output",
+        "DEST",
+        "6ffffefc.mapped"
+      ],
+      "source": "3114419c74cfde2a091e91540984d5110581ceadd4c4d085743f210ab3ccc40c",
+      "status": 0,
+      "diagnostic": [],
+      "output": "6d91d35a7d8146f40d53ea219462e844f4c22d7932ef410c93520ce18d376b33",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "6ffffefc.both-stored": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "VER_2",
+        "--output",
+        "DEST",
+        "6ffffefc.both"
+      ],
+      "source": "6d72f5f8a5350518651b3e1e7cec1f749f130f506cf1dc73cca4d0e6a75aeaff",
+      "status": 0,
+      "diagnostic": [],
+      "output": "691feccaba9e9827599ff96f5a1c3d34ed31456344421dc86faeebbe318a3da5",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "7ffffffd.linked-stored": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "VER_2",
+        "--output",
+        "DEST",
+        "7ffffffd.linked"
+      ],
+      "source": "3f148962971a2cbfdb5392e6af53a2f26bbcd33b9183198d80b3fb9d939d733e",
+      "status": 0,
+      "diagnostic": [],
+      "output": "ecb04dd5b29f7f3c7dd3823356b0bcfaa4a3ecae74824c4ae8144fa00c4a7f33",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "7ffffffd.mapped-stored": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "VER_2",
+        "--output",
+        "DEST",
+        "7ffffffd.mapped"
+      ],
+      "source": "1026395032f7628ec63ff3a78aa09290ff5885917a7ea6efdc499498b7a1e386",
+      "status": 0,
+      "diagnostic": [],
+      "output": "6e5978b5d8043924d997def8dc48704ae64ea1934a574ff142e1b64432eab160",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "7ffffffd.both-stored": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "VER_2",
+        "--output",
+        "DEST",
+        "7ffffffd.both"
+      ],
+      "source": "30f6c6a69e7ac1f233341f5c4b6af96324b8d5ecbf012432fd9454bd3d99c84a",
+      "status": 0,
+      "diagnostic": [],
+      "output": "3d0ebc1fbc78742f2f90528d1592886dcdbcf32239fcdc3ff85ec7014ba62fa7",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "noop-libchoice.so": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "libchoice.so",
+        "--output",
+        "DEST",
+        "6ffffefc.linked"
+      ],
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "status": 0,
+      "diagnostic": [],
+      "output": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "noop-bogus": {
+      "argv": [
+        "--replace-needed",
+        "absent",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.linked"
+      ],
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "status": 0,
+      "diagnostic": [],
+      "output": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "changed": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/c",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.linked"
+      ],
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: unknown dynamic consumer"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "forced": {
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.linked"
+      ],
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: unknown dynamic consumer"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "debug": {
+      "argv": [
+        "--debug",
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.linked"
+      ],
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "status": 0,
+      "diagnostic": [
+        "  -> processing $STAGE/cases/6ffffefc.linked",
+        "  -> using class-indexed DYNAMIC path realization"
+      ],
+      "output": "3252dced5c2c2fa21736e175d618e5a37403b6be664d6e67dcdfb4375afca747",
+      "mode": "0o640",
+      "observations": [
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    "ppc": {
+      "argv": [
+        "--replace-needed",
+        "libc.so.6",
+        "foo.so",
+        "--output",
+        "DEST",
+        "ppc"
+      ],
+      "source": "c4ae586ca7affad8a6d665c6d9f12964f0e72276955ba76759193e3a8531d5a2",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: no common stored index for runtime and section names"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "amd64": {
+      "argv": [
+        "--replace-needed",
+        "libc.so.6",
+        "foo.so",
+        "--output",
+        "DEST",
+        "amd64"
+      ],
+      "source": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "status": 0,
+      "diagnostic": [],
+      "output": "17ab1f531cb29d93ed5e130c526e707e4bcf85109b0dc10785f6533416f96fd7",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "split-index-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "split-index"
+      ],
+      "source": "50dacd0423387f3c69869898c58b080ed5f6b0bb88a18dff7a0125c7666ccb56",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: unknown dynamic consumer"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "split-index-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "split-index"
+      ],
+      "source": "50dacd0423387f3c69869898c58b080ed5f6b0bb88a18dff7a0125c7666ccb56",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: unknown dynamic consumer"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "split-stored-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "split-stored"
+      ],
+      "source": "4b1c541c9f35ee156c4e4fc083f87dc042dd24df0969e152e3567c55b7708690",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: unknown dynamic consumer"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "split-stored-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "split-stored"
+      ],
+      "source": "4b1c541c9f35ee156c4e4fc083f87dc042dd24df0969e152e3567c55b7708690",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: unknown dynamic consumer"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "no-mapped-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "no-mapped"
+      ],
+      "source": "39a3b8862ddaac2906437f56d2d0feb9e1b6536d7122fb0c2fde6f5678cca366",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: expected one runtime DYNAMIC"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "no-mapped-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "no-mapped"
+      ],
+      "source": "39a3b8862ddaac2906437f56d2d0feb9e1b6536d7122fb0c2fde6f5678cca366",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: expected one runtime DYNAMIC"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "distinct-paths-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "distinct-paths"
+      ],
+      "source": "99d5493abd045f01f1f8756997d08ada8404cd64f4d2ce4a72da1acc85ec8312",
+      "status": 0,
+      "diagnostic": [],
+      "output": "115253fbe1263767da2a4b07de5d803c63ab4328a5ce36e04ea774a08de63e61",
+      "mode": "0o640",
+      "observations": [
+        "no",
+        "yes",
+        "yes"
+      ]
+    },
+    "distinct-paths-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "distinct-paths"
+      ],
+      "source": "99d5493abd045f01f1f8756997d08ada8404cd64f4d2ce4a72da1acc85ec8312",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: unknown dynamic consumer"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    }
+  },
+  "selected": {
+    "6ffffefc.linked-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.linked"
+      ],
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "status": 0,
+      "diagnostic": [],
+      "output": "d790bdb73a6e0463636c4461bad1754e98698dfc6188f18fbd79115b94e3bfb4",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "6ffffefc.linked-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.linked"
+      ],
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "status": 0,
+      "diagnostic": [],
+      "output": "d790bdb73a6e0463636c4461bad1754e98698dfc6188f18fbd79115b94e3bfb4",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "6ffffefc.mapped-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.mapped"
+      ],
+      "source": "3114419c74cfde2a091e91540984d5110581ceadd4c4d085743f210ab3ccc40c",
+      "status": 0,
+      "diagnostic": [],
+      "output": "fe33ed9080281cc4e00bddb3837291d91f53eb6eff01b8820d262c9f094acde9",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "6ffffefc.mapped-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.mapped"
+      ],
+      "source": "3114419c74cfde2a091e91540984d5110581ceadd4c4d085743f210ab3ccc40c",
+      "status": 0,
+      "diagnostic": [],
+      "output": "fe33ed9080281cc4e00bddb3837291d91f53eb6eff01b8820d262c9f094acde9",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "6ffffefc.both-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.both"
+      ],
+      "source": "6d72f5f8a5350518651b3e1e7cec1f749f130f506cf1dc73cca4d0e6a75aeaff",
+      "status": 0,
+      "diagnostic": [],
+      "output": "2de98ca4588ad9eed0a603df56f08751309be49e839879a79e1a31056ee6cf88",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "6ffffefc.both-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.both"
+      ],
+      "source": "6d72f5f8a5350518651b3e1e7cec1f749f130f506cf1dc73cca4d0e6a75aeaff",
+      "status": 0,
+      "diagnostic": [],
+      "output": "2de98ca4588ad9eed0a603df56f08751309be49e839879a79e1a31056ee6cf88",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "7ffffffd.linked-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "7ffffffd.linked"
+      ],
+      "source": "3f148962971a2cbfdb5392e6af53a2f26bbcd33b9183198d80b3fb9d939d733e",
+      "status": 0,
+      "diagnostic": [],
+      "output": "efed14ef3467b554818bf0418c4e881c86b510db52a07d56d5f00f0b2b9b1abe",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "7ffffffd.linked-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "7ffffffd.linked"
+      ],
+      "source": "3f148962971a2cbfdb5392e6af53a2f26bbcd33b9183198d80b3fb9d939d733e",
+      "status": 0,
+      "diagnostic": [],
+      "output": "efed14ef3467b554818bf0418c4e881c86b510db52a07d56d5f00f0b2b9b1abe",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "7ffffffd.mapped-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "7ffffffd.mapped"
+      ],
+      "source": "1026395032f7628ec63ff3a78aa09290ff5885917a7ea6efdc499498b7a1e386",
+      "status": 0,
+      "diagnostic": [],
+      "output": "dc2d6b52988a879dda88a836433182613833eafa1ca605816c179cb147b55e42",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "7ffffffd.mapped-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "7ffffffd.mapped"
+      ],
+      "source": "1026395032f7628ec63ff3a78aa09290ff5885917a7ea6efdc499498b7a1e386",
+      "status": 0,
+      "diagnostic": [],
+      "output": "dc2d6b52988a879dda88a836433182613833eafa1ca605816c179cb147b55e42",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "7ffffffd.both-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "7ffffffd.both"
+      ],
+      "source": "30f6c6a69e7ac1f233341f5c4b6af96324b8d5ecbf012432fd9454bd3d99c84a",
+      "status": 0,
+      "diagnostic": [],
+      "output": "3863f65ac533f5b170863fc32517465dab6f494afa28fa140f0f174f8c14ebc2",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "7ffffffd.both-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "7ffffffd.both"
+      ],
+      "source": "30f6c6a69e7ac1f233341f5c4b6af96324b8d5ecbf012432fd9454bd3d99c84a",
+      "status": 0,
+      "diagnostic": [],
+      "output": "3863f65ac533f5b170863fc32517465dab6f494afa28fa140f0f174f8c14ebc2",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "one-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "one"
+      ],
+      "source": "654a6800286f303707c1319dacb1080dcd1a35090020a286aa6a270ed8a2dba3",
+      "status": 0,
+      "diagnostic": [],
+      "output": "5b04e7da92d0b79f778ac866adae761e367f5b593e6570f3301d47fa7ad15186",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "one-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "one"
+      ],
+      "source": "654a6800286f303707c1319dacb1080dcd1a35090020a286aa6a270ed8a2dba3",
+      "status": 0,
+      "diagnostic": [],
+      "output": "5b04e7da92d0b79f778ac866adae761e367f5b593e6570f3301d47fa7ad15186",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "suffix-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "suffix"
+      ],
+      "source": "b81e46fb4553445994e7c489927817d89c5c9b2378dd7ecde495b75c38954235",
+      "status": 0,
+      "diagnostic": [],
+      "output": "cea32e146507e904517c5f4d3164c54870aa9bb35c81aa22f0e21d91bde61294",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "suffix-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "suffix"
+      ],
+      "source": "b81e46fb4553445994e7c489927817d89c5c9b2378dd7ecde495b75c38954235",
+      "status": 0,
+      "diagnostic": [],
+      "output": "cea32e146507e904517c5f4d3164c54870aa9bb35c81aa22f0e21d91bde61294",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "duplicate-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "duplicate"
+      ],
+      "source": "b24a032af3a852ffab62176b875258094746bd5ff1e2f247a3c1b9ae7433a7b0",
+      "status": 0,
+      "diagnostic": [],
+      "output": "610da13810c7251be9f16456a0b196079187603864aac3fd9d89830ca68d9e90",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "duplicate-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "duplicate"
+      ],
+      "source": "b24a032af3a852ffab62176b875258094746bd5ff1e2f247a3c1b9ae7433a7b0",
+      "status": 0,
+      "diagnostic": [],
+      "output": "610da13810c7251be9f16456a0b196079187603864aac3fd9d89830ca68d9e90",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "blocked-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "blocked"
+      ],
+      "source": "d7db29be171f9f3946991cbf163192e7ebca686a3445e58d7b382c0b02a80a5a",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: replacement changes retained dynamic strings"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "blocked-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "blocked"
+      ],
+      "source": "d7db29be171f9f3946991cbf163192e7ebca686a3445e58d7b382c0b02a80a5a",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: replacement changes retained dynamic strings"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "equal-overlap-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "equal-overlap"
+      ],
+      "source": "ee0436bdb2b37d4cdf332a332146ef81c4564c4b9bac57b4f3be2a7416998f70",
+      "status": 0,
+      "diagnostic": [],
+      "output": "cec4828ef9c03432b296558b713980c54495cb582f9c57524edfff585199343d",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "equal-overlap-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "equal-overlap"
+      ],
+      "source": "ee0436bdb2b37d4cdf332a332146ef81c4564c4b9bac57b4f3be2a7416998f70",
+      "status": 0,
+      "diagnostic": [],
+      "output": "cec4828ef9c03432b296558b713980c54495cb582f9c57524edfff585199343d",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "unreadable-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "unreadable"
+      ],
+      "source": "357041d4852d353109d3e8e7eb9d9d0bd1233dc0eab65d8e50a2afde349f19c2",
+      "status": 0,
+      "diagnostic": [],
+      "output": "11aec49762f01da64abe4d4f44642bb546470d527145187e6a519e9ed0445723",
+      "mode": "0o640",
+      "observations": [
+        "unavailable invalid dynamic string",
+        "yes",
+        "yes"
+      ]
+    },
+    "unreadable-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "unreadable"
+      ],
+      "source": "357041d4852d353109d3e8e7eb9d9d0bd1233dc0eab65d8e50a2afde349f19c2",
+      "status": 0,
+      "diagnostic": [],
+      "output": "11aec49762f01da64abe4d4f44642bb546470d527145187e6a519e9ed0445723",
+      "mode": "0o640",
+      "observations": [
+        "unavailable invalid dynamic string",
+        "yes",
+        "yes"
+      ]
+    },
+    "unrelated-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "unrelated"
+      ],
+      "source": "af33bd75fe194609dd0b1be043a13ee69aa3b377ca1f9904f82eb346e4a50e95",
+      "status": 0,
+      "diagnostic": [],
+      "output": "ba4506ccd3a0d1b0c0e6ab277de78505454b3b8878c4b1d0792807bbe46a750f",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "unrelated-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "unrelated"
+      ],
+      "source": "af33bd75fe194609dd0b1be043a13ee69aa3b377ca1f9904f82eb346e4a50e95",
+      "status": 0,
+      "diagnostic": [],
+      "output": "ba4506ccd3a0d1b0c0e6ab277de78505454b3b8878c4b1d0792807bbe46a750f",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "other-machine-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "other-machine"
+      ],
+      "source": "a35cfbc2f03c7014fbe32735cf8acd6e846daa8160033bfdb7697467ea309662",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: no common stored index for runtime and section names"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "other-machine-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "other-machine"
+      ],
+      "source": "a35cfbc2f03c7014fbe32735cf8acd6e846daa8160033bfdb7697467ea309662",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: no common stored index for runtime and section names"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "i386-freebsd-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "i386-freebsd"
+      ],
+      "source": "20a94fc6d7d72ca0086993f4c3dde07e4bab946ab3adfa43d13cf971efeef298",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: no common stored index for runtime and section names"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "i386-freebsd-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "i386-freebsd"
+      ],
+      "source": "20a94fc6d7d72ca0086993f4c3dde07e4bab946ab3adfa43d13cf971efeef298",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: no common stored index for runtime and section names"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "6ffffefc.linked-stored": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "VER_2",
+        "--output",
+        "DEST",
+        "6ffffefc.linked"
+      ],
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "status": 0,
+      "diagnostic": [],
+      "output": "2698ad72468e1ae080cb1d4e840f8794c835bcca22d847609fbc4b50246fc762",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "6ffffefc.mapped-stored": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "VER_2",
+        "--output",
+        "DEST",
+        "6ffffefc.mapped"
+      ],
+      "source": "3114419c74cfde2a091e91540984d5110581ceadd4c4d085743f210ab3ccc40c",
+      "status": 0,
+      "diagnostic": [],
+      "output": "6d91d35a7d8146f40d53ea219462e844f4c22d7932ef410c93520ce18d376b33",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "6ffffefc.both-stored": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "VER_2",
+        "--output",
+        "DEST",
+        "6ffffefc.both"
+      ],
+      "source": "6d72f5f8a5350518651b3e1e7cec1f749f130f506cf1dc73cca4d0e6a75aeaff",
+      "status": 0,
+      "diagnostic": [],
+      "output": "691feccaba9e9827599ff96f5a1c3d34ed31456344421dc86faeebbe318a3da5",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "7ffffffd.linked-stored": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "VER_2",
+        "--output",
+        "DEST",
+        "7ffffffd.linked"
+      ],
+      "source": "3f148962971a2cbfdb5392e6af53a2f26bbcd33b9183198d80b3fb9d939d733e",
+      "status": 0,
+      "diagnostic": [],
+      "output": "ecb04dd5b29f7f3c7dd3823356b0bcfaa4a3ecae74824c4ae8144fa00c4a7f33",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "7ffffffd.mapped-stored": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "VER_2",
+        "--output",
+        "DEST",
+        "7ffffffd.mapped"
+      ],
+      "source": "1026395032f7628ec63ff3a78aa09290ff5885917a7ea6efdc499498b7a1e386",
+      "status": 0,
+      "diagnostic": [],
+      "output": "6e5978b5d8043924d997def8dc48704ae64ea1934a574ff142e1b64432eab160",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "7ffffffd.both-stored": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "VER_2",
+        "--output",
+        "DEST",
+        "7ffffffd.both"
+      ],
+      "source": "30f6c6a69e7ac1f233341f5c4b6af96324b8d5ecbf012432fd9454bd3d99c84a",
+      "status": 0,
+      "diagnostic": [],
+      "output": "3d0ebc1fbc78742f2f90528d1592886dcdbcf32239fcdc3ff85ec7014ba62fa7",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "noop-libchoice.so": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "libchoice.so",
+        "--output",
+        "DEST",
+        "6ffffefc.linked"
+      ],
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "status": 0,
+      "diagnostic": [],
+      "output": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "noop-bogus": {
+      "argv": [
+        "--replace-needed",
+        "absent",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.linked"
+      ],
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "status": 0,
+      "diagnostic": [],
+      "output": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "changed": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/c",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.linked"
+      ],
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: unknown dynamic consumer"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "forced": {
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.linked"
+      ],
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: unknown dynamic consumer"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "debug": {
+      "argv": [
+        "--debug",
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "6ffffefc.linked"
+      ],
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "status": 0,
+      "diagnostic": [
+        "  -> processing $STAGE/cases/6ffffefc.linked",
+        "  -> using class-indexed DYNAMIC path realization"
+      ],
+      "output": "d790bdb73a6e0463636c4461bad1754e98698dfc6188f18fbd79115b94e3bfb4",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "ppc": {
+      "argv": [
+        "--replace-needed",
+        "libc.so.6",
+        "foo.so",
+        "--output",
+        "DEST",
+        "ppc"
+      ],
+      "source": "c4ae586ca7affad8a6d665c6d9f12964f0e72276955ba76759193e3a8531d5a2",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: no common stored index for runtime and section names"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "amd64": {
+      "argv": [
+        "--replace-needed",
+        "libc.so.6",
+        "foo.so",
+        "--output",
+        "DEST",
+        "amd64"
+      ],
+      "source": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "status": 0,
+      "diagnostic": [],
+      "output": "17ab1f531cb29d93ed5e130c526e707e4bcf85109b0dc10785f6533416f96fd7",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "split-index-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "split-index"
+      ],
+      "source": "50dacd0423387f3c69869898c58b080ed5f6b0bb88a18dff7a0125c7666ccb56",
+      "status": 0,
+      "diagnostic": [],
+      "output": "62286b4b869c977fb406497565e29b38c41c13e03aed936af67100278c7d23e1",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "split-index-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "split-index"
+      ],
+      "source": "50dacd0423387f3c69869898c58b080ed5f6b0bb88a18dff7a0125c7666ccb56",
+      "status": 0,
+      "diagnostic": [],
+      "output": "62286b4b869c977fb406497565e29b38c41c13e03aed936af67100278c7d23e1",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "split-stored-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "split-stored"
+      ],
+      "source": "4b1c541c9f35ee156c4e4fc083f87dc042dd24df0969e152e3567c55b7708690",
+      "status": 0,
+      "diagnostic": [],
+      "output": "e11347c562b4f1170967d6c33d2710080111d7ce4d74e643fd080ce773f7ba04",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "split-stored-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "split-stored"
+      ],
+      "source": "4b1c541c9f35ee156c4e4fc083f87dc042dd24df0969e152e3567c55b7708690",
+      "status": 0,
+      "diagnostic": [],
+      "output": "e11347c562b4f1170967d6c33d2710080111d7ce4d74e643fd080ce773f7ba04",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "no-mapped-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "no-mapped"
+      ],
+      "source": "39a3b8862ddaac2906437f56d2d0feb9e1b6536d7122fb0c2fde6f5678cca366",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: expected one runtime DYNAMIC"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "no-mapped-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "no-mapped"
+      ],
+      "source": "39a3b8862ddaac2906437f56d2d0feb9e1b6536d7122fb0c2fde6f5678cca366",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: expected one runtime DYNAMIC"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    },
+    "distinct-paths-solo": {
+      "argv": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "distinct-paths"
+      ],
+      "source": "99d5493abd045f01f1f8756997d08ada8404cd64f4d2ce4a72da1acc85ec8312",
+      "status": 0,
+      "diagnostic": [],
+      "output": "4fd8c7de6c4b1bb5bc5ac0c84b758d1d111fa6a3d5fea791c4c9203d70c4e64a",
+      "mode": "0o640",
+      "observations": [
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    "distinct-paths-set": {
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output",
+        "DEST",
+        "distinct-paths"
+      ],
+      "source": "99d5493abd045f01f1f8756997d08ada8404cd64f4d2ce4a72da1acc85ec8312",
+      "status": 1,
+      "diagnostic": [
+        "patchelf: unknown dynamic consumer"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observations": null
+    }
+  }
+}

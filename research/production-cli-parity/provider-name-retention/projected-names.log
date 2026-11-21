@@ -1,0 +1,21 @@
+(Except.ok [#[(1, "libchoice.so"), (29, "$ORIGIN/a"), (1879047932, "libchoice.so")],
+  #[(1, "libchoice.so"), (29, "$ORIGIN/a")],
+  #[(1, "libchoice.so"), (29, "$ORIGIN/a")]],
+ Except.ok [#[(1, "foo.so"), (29, "$ORIGIN/a"), (1879047932, "libchoice.so")],
+  #[(1, "foo.so"), (29, "$ORIGIN/a")],
+  #[(1, "foo.so"), (29, "$ORIGIN/a")]])
+(Except.ok (), Except.ok (), Except.ok ())
+(Except.ok [#[(1, "libchoice.so"), (29, "$ORIGIN/a"), (1879047932, "libchoice.so")],
+  #[(1, "libchoice.so"), (29, "$ORIGIN/a"), (1879047930, "XXXXXXXXX")],
+  #[(1, "libchoice.so"), (29, "$ORIGIN/a"), (1879047930, "XXXXXXXXX")]],
+ Except.ok [#[(1, "foo.so"), (29, "$ORIGIN/a"), (1879047932, "libchoice.so")],
+  #[(1, "foo.so"), (29, "$ORIGIN/a"), (1879047930, "XXXXXXXXX")],
+  #[(1, "foo.so"), (29, "$ORIGIN/a"), (1879047930, "XXXXXXXXX")]])
+(Except.ok (), Except.ok (), Except.ok ())
+(Except.ok [#[(1, "libchoice.so"), (29, "$ORIGIN/a"), (1879047932, "libchoice.so")],
+  #[(1, "libchoice.so"), (29, "$ORIGIN/a"), (1879047930, "XXXXXXXXX")],
+  #[(1, "libchoice.so"), (29, "$ORIGIN/a"), (1879047930, "XXXXXXXXX")]],
+ Except.ok [#[(1, "foo.so"), (29, "$ORIGIN/a"), (1879047932, "libchoice.so")],
+  #[(1, "foo.so"), (29, "$ORIGIN/a"), (1879047930, "XXXXXXXXX")],
+  #[(1, "foo.so"), (29, "$ORIGIN/a"), (1879047930, "XXXXXXXXX")]])
+(Except.ok (), Except.ok (), Except.ok ())
