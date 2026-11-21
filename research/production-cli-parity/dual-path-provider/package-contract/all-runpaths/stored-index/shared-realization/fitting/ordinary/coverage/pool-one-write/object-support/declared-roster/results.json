@@ -81,5 +81,40 @@
   "libzstdOneRunMsAfterAcquire": {
     "structural": 2149,
     "factored": 3669
+  },
+  "strictRebuildAndMatchedReplay": {
+    "sourceCommit": "dded92ddc282fa78fa9351ed5a68ff5b7c1906bd",
+    "caseSecondsUnderConcurrentLoad": {
+      "geometry": {
+        "ordered-equal": 10.89,
+        "nonzero": 13.1,
+        "z": 165.26,
+        "zstd": 169.13
+      },
+      "factored": {
+        "ordered-equal": 9.37,
+        "nonzero": 12.45,
+        "z": 166.71,
+        "zstd": 164.07
+      }
+    },
+    "allFourReferenceHashesVerifiedPerDesign": true,
+    "bothTargetOnlyAddedObjectControlsVerified": true,
+    "markerPairVerifiedSeparately": true
+  },
+  "scratchRelease": {
+    "removed": [
+      "/dev/shm/one-roster-3duMqfTO",
+      "/tmp/one-declared-roster-current"
+    ],
+    "allocatedBytesBeforeRemoval": 150384640,
+    "borrowersReleased": [
+      "ordered_imports",
+      "goal_docs_review"
+    ],
+    "noOpenHandlesOrCwds": true,
+    "incomingSymbolicLinksIn156ActiveOrLinkedDiskAndTmpfsRoots": 0,
+    "repoIncoming": 0,
+    "broaderTempScan": "No incoming link seen in expanded scan; stopped before traversing every unrelated Nix build cache."
   }
 }
