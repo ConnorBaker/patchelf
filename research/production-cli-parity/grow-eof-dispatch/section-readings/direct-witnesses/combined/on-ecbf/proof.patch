@@ -1,0 +1,161 @@
+--- a/CertifiedPlan.lean
++++ b/CertifiedPlan.lean
+@@ -25,11 +25,16 @@
+   obtain ⟨owners,vs,h1,h2⟩ := effect
+   have nominal : checkObservation true (owners.map (action names),vs) (emit src ws) = .ok () := by
+     simp [checkObservation,h2,bind,Except.bind,pure,Except.pure]
++  change providerPathSpelling src (some path) names _ false = _
+   cases route with
+-  | first w => simp [mixedPathSpelling,h,w,dst,same,need,h1,nominal,role.checked,ops,before,free,
++  | first w =>
++    change providerPathPlan src (some path) names s false false = .ok ws at w
++    simp [providerPathSpelling,h,w,dst,same,need,h1,nominal,role.checked,ops,before,free,
+       bind,Except.bind,pure,Except.pure]
+   | retry initial read mismatch present plan =>
+-    simp [mixedPathSpelling,h,initial,read,mismatch,present,plan,dst,same,need,h1,nominal,role.checked,ops,before,free,
++    change providerPathPlan src (some path) names s false false = .ok _ at initial
++    change providerPathPlan src (some path) names s true false = .ok ws at plan
++    simp [providerPathSpelling,h,initial,read,mismatch,present,plan,dst,same,need,h1,nominal,role.checked,ops,before,free,
+       bind,Except.bind,pure,Except.pure,Option.bind,Except.toOption,Option.join,guard, Bool.and_eq_true_iff.mp same]
+ structure Certificate (src path : ByteArray) (names : List Names) where
+   ws : Words
+--- a/ElectionNames.lean
++++ b/ElectionNames.lean
+@@ -15,7 +15,7 @@
+   obtain ⟨sym,_,h⟩ := bound h
+   obtain ⟨defs,_,h⟩ := bound h
+   cases h
+-  simp [View.mappedRefs,View.mappedStringTable,hd,hp,hr,bind,Except.bind,pure,Except.pure]
++  simp [View.mappedRefs,View.mappedRefsWith,View.mappedStringTable,hd,hp,hr,bind,Except.bind,pure,Except.pure]
+ private theorem role_list {os : List Nat} {v : View} (h : os.mapM (readRole v b ls) = .ok rs) :
+     os.mapM (fun o => v.mappedRefs b ls o) = .ok (rs.map (·.strings)) := by
+   induction os generalizing rs with
+@@ -40,7 +40,10 @@
+     obtain ⟨rs,hm,h⟩ := bound h
+     obtain ⟨data,_,h⟩ := bound h
+     cases h
+-    simp [hv,View.stringRoles,hlink,hl,ho,role_list hm,Source.names,bind,Except.bind,pure,Except.pure]
++    change v.dynamicStringsWith b (fun pool rows => refStrings pool rows) = .ok linked at hlink
++    have aligned := role_list hm
++    change origins.mapM (fun o => v.mappedRefsWith b ls o (fun pool rows => refStrings pool rows)) = .ok (rs.map (·.strings)) at aligned
++    simp [hv,View.stringRoles,View.stringRolesWith,hlink,hl,ho,aligned,Source.names,bind,Except.bind,pure,Except.pure]
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+ 
+ def renamedRows (ps : List Names) (rs : List StringRefs) :=
+--- a/ExactPlan.lean
++++ b/ExactPlan.lean
+@@ -11,7 +11,8 @@
+     (res : PathIndex.Resources p.m.format src .empty (p.m.projected p.areas src (x++y))
+       p.m.allowed picked (x++y) p.reads p.m.goals) :
+     mixedPathPlan src text pairs s protect = .ok (PathIndex.words p.m.format picked ++ (x++y)) := by
+-  unfold mixedPathPlan; rw [acq]
++  unfold mixedPathChoices at acq
++  unfold mixedPathPlan providerPathPlan; rw [acq]
+   simp [Bind.bind,Except.bind,lx,ry,List.findSome?_cons,OccurrenceMaterials.assignment?,lic,planPathIndices_useful res,pure,Except.pure]
+ 
+ /-- Source-only check of supplied pair ranks and provider indices. -/
+--- a/LinkedStringFrame.lean
++++ b/LinkedStringFrame.lean
+@@ -54,7 +54,7 @@
+   have names := emit_read h (show s.names.file ∈ s.frame by simp [frame])
+   have named (key : String) : v.section (emit src ws) key = v.section src key := by
+     simp only [View.section,s.table,names]
+-  simp only [View.dynamicStrings,named,s.dynamic,s.strings,Bind.bind,Except.bind,pure,Except.pure,
++  simp only [View.dynamicStrings,View.dynamicStringsWith,named,s.dynamic,s.strings,Bind.bind,Except.bind,pure,Except.pure,
+     wholeRowsFrame h (show s.dyn.file ∈ s.frame by simp [frame]),
+     emit_read h (show s.pool.file ∈ s.frame by simp [frame])]
+ 
+--- a/NeededRoleChange.lean
++++ b/NeededRoleChange.lean
+@@ -34,9 +34,9 @@
+   have names (key : String) : v.section (emit src ws) key = v.section src key := by
+     simp only [View.section,s.table,emit_read lic (s := s.names.file) (by simp)]
+   return ⟨l.refs, by
+-    simpa only [View.dynamicStrings,s.dynamic,s.strings,beq_eq_false_iff_ne.mpr kind,s.linked,rowsRead,
++    simpa only [View.dynamicStrings,View.dynamicStringsWith,s.dynamic,s.strings,beq_eq_false_iff_ne.mpr kind,s.linked,rowsRead,
+       Bool.false_eq_true,if_false,if_true,Bind.bind,Except.bind,pure,Except.pure] using l.before, by
+-    simpa only [View.dynamicStrings,names,s.dynamic,s.strings,beq_eq_false_iff_ne.mpr kind,s.linked,after,
++    simpa only [View.dynamicStrings,View.dynamicStringsWith,names,s.dynamic,s.strings,beq_eq_false_iff_ne.mpr kind,s.linked,after,
+       pool,Bool.false_eq_true,if_false,if_true,Bind.bind,Except.bind,pure,Except.pure] using l.after⟩
+ 
+ local instance : DecidableEq Format := fun ⟨a,b⟩ ⟨c,d⟩ =>
+@@ -86,9 +86,11 @@
+   let ⟨shape⟩ ← needProof (f = v.format ∧ Licensed src ws (MappedElection.support src v)) "changed ELF view or program selection"
+   have result := MappedElection.selectors src ws v (shape.1 ▸ hf) hv shape.2
+   have sel := hs ▸ ho
++  have lb : v.dynamicStringsWith src (fun pool rows => refStrings pool rows) = .ok l.refs := l.before
++  have la : v.dynamicStringsWith (emit src ws) (fun pool rows => refStrings pool rows) = .ok (replace pairs l.refs) := l.after
+   return ⟨v,ls,p,q,m,o,hl,sel,result.2.1.trans hl,(result.2.2 ls).trans sel,[l.refs,a.refs,b.refs],hv,result.1,by
+-    simp only [View.stringRoles,View.mappedRefs,l.before,hl,sel,List.mapM_cons,List.mapM_nil,m.oldRead,o.oldRead,
++    simp only [View.stringRoles,View.stringRolesWith,View.mappedRefsWith,lb,hl,sel,List.mapM_cons,List.mapM_nil,m.oldRead,o.oldRead,
+       a.before,b.before,Bind.bind,Except.bind,pure,Except.pure],by
+-    simp only [View.stringRoles,View.mappedRefs,l.after,result.2.1,hl,result.2.2,sel,List.mapM_cons,List.mapM_nil,m.read,o.read,
++    simp only [View.stringRoles,View.stringRolesWith,View.mappedRefsWith,la,result.2.1,hl,result.2.2,sel,List.mapM_cons,List.mapM_nil,m.read,o.read,
+       a.after,b.after,List.map_cons,List.map_nil,Bind.bind,Except.bind,pure,Except.pure]⟩
+ end Patchelf.Elf.ClassView.NeededRoleRows
+--- a/OldRole.lean
++++ b/OldRole.lean
+@@ -13,7 +13,8 @@
+ private theorem first_mapped {v : View} (h : v.stringRoles b = .ok xs)
+     (hl : v.i386Pages b = some ls) (orig : v.i386ProgramRoles b ls = .ok (o::os))
+     (read : v.mappedRefs b ls o = .ok refs) : xs[1]? = some refs := by
+-  unfold View.stringRoles at h
++  unfold View.stringRoles View.stringRolesWith at h
++  change v.mappedRefsWith b ls o (fun pool rows => refStrings pool rows) = .ok refs at read
+   obtain ⟨linked,_,h⟩ := bound h
+   simp only [hl,orig,List.mapM_cons,read,sourceBind] at h
+   obtain ⟨rest,inner,h⟩ := bound h
+@@ -49,7 +50,7 @@
+     obtain ⟨_,pages,orig⟩ := MappedElection.selectors src ws v (same.2 ▸ fmt) (same.1 ▸ hv) (license h.1)
+     rw [eq] at pages orig
+     have target : v.mappedRefs dst ls o = .ok refs := by
+-      unfold View.mappedRefs at rr ⊢
++      unfold View.mappedRefs View.mappedRefsWith at rr ⊢
+       have retained := MappedTableFrame.same frame (license h.2.1)
+       rw [eq] at retained
+       rw [retained]; exact rr
+--- a/ProjectChangedFile.lean
++++ b/ProjectChangedFile.lean
+@@ -19,7 +19,7 @@
+     omega
+   have sec (key : String) : v.section (emit src ws) key = v.section src key := by
+     simp only [View.section,s.table,emit_read lic (s := s.names.file) (by simp)]
+-  return ⟨names,by simp only [View.dynamicStrings,sec,s.dynamic,s.strings,beq_eq_false_iff_ne.mpr kind,s.linked,
++  return ⟨names,by simp only [View.dynamicStrings,View.dynamicStringsWith,sec,s.dynamic,s.strings,beq_eq_false_iff_ne.mpr kind,s.linked,
+     after,poolCells_emitted valid fit,Bool.false_eq_true,if_false,if_true,bind,Except.bind,read,pure,Except.pure]⟩
+ 
+ structure Expanded (v : View) (src : ByteArray) (ws : Words) (ls : List LoadPages) (o : Nat) extends SelectedRole v src ws ls o where
+@@ -36,7 +36,7 @@
+   let ⟨d⟩ ← needProof ((m.rows.filter (·.1 == 0x6ffffffc)).isEmpty = true) "unexpected VERDEF"
+   return ⟨⟨⟨o,(m.root,m.rows),(m.address,m.pool),refs,g.entries,s.symbol,[]⟩,s.group,
+     readRole_of_projected m names g.read s.symbolRead d,s.relocRead⟩,nine,by
+-      simp [View.mappedRefs,m.read,more,bind,Except.bind,pure,Except.pure]⟩
++      simp [View.mappedRefs,View.mappedRefsWith,m.read,more,bind,Except.bind,pure,Except.pure]⟩
+ 
+ structure File (src : ByteArray) (ws : Words) extends ProjectedFile src ws where
+   nine : List StringRefs
+@@ -63,7 +63,10 @@
+   have target := elect_of_two same.1 pages origins linked objects data a.read b.read
+   return ⟨⟨_,target,Operands.retain oldReads (relocation_roles same.1 pages origins a.reloc b.reloc) kept.1 kept.2⟩,
+     [ln,a.nine,b.nine],by
+-      simp [same.1,View.stringRoles,lnh,pages,origins,List.mapM_cons,a.nineRead,b.nineRead,
++      have lr : v.dynamicStringsWith (emit src ws) (fun pool rows => refStrings pool rows pathStringTag) = .ok ln := lnh
++      have ar : v.mappedRefsWith (emit src ws) ls o.main (fun pool rows => refStrings pool rows pathStringTag) = .ok a.nine := a.nineRead
++      have br : v.mappedRefsWith (emit src ws) ls o.opened (fun pool rows => refStrings pool rows pathStringTag) = .ok b.nine := b.nineRead
++      simp [same.1,View.stringRoles,View.stringRolesWith,lr,pages,origins,List.mapM_cons,ar,br,
+         bind,Except.bind,pure,Except.pure]⟩
+ end MixedStorage
+ #print axioms MixedStorage.whole
+--- a/StringRolesFrame.lean
++++ b/StringRolesFrame.lean
+@@ -15,7 +15,9 @@
+     view (emit src ws) = .ok v ∧ v.stringRoles (emit src ws) = v.stringRoles src := by
+   obtain ⟨newView,pages,origins⟩ := MappedElection.selectors src ws v identified selected metadata
+   refine ⟨newView,?_⟩
+-  simp only [View.stringRoles,View.mappedRefs,lsrc.same linked,pages,world,origins,elected,
++  have same := lsrc.same linked
++  change v.dynamicStringsWith (emit src ws) (fun pool rows => refStrings pool rows) = v.dynamicStringsWith src (fun pool rows => refStrings pool rows) at same
++  simp only [View.stringRoles,View.stringRolesWith,View.mappedRefsWith,same,pages,world,origins,elected,
+     List.mapM_cons,List.mapM_nil,MappedTableFrame.same left ha,MappedTableFrame.same right hb,
+     Bind.bind,Except.bind,pure,Except.pure]
+ 

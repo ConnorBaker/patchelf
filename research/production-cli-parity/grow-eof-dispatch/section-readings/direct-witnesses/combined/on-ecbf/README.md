@@ -1,0 +1,23 @@
+# Original-source retry on ecbf
+
+The accepted c92 223-module original-source family transfers to frozen `ecbf89d1c`. `MixedStorage.fromOriginal` retains its original type and all source conditions: success returns the actual normal `flagFile` publication with independently re-elected dynamic roles, objects, version requirements and symbol bindings. This is the bounded original-source retry family, distinct from the historical 315-module compatibility and 183-module cache families. It does not add a universal public-success theorem.
+
+All 79 modules outside the authentic native-bound ecbf 144-module Main cone were strictly recompiled. Eight source files needed proof-body adaptations to generalized `*With` readers and `providerPathPlan/providerPathSpelling` wrappers. No statement, source check, qualifier, runtime instruction or diagnostic was changed. All 79 freshly emitted upper IR files are byte-identical to their c92 counterparts. `proof.patch` records the complete changes; initial failed compilations are preserved separately. No `sorryAx` occurs in the final two kernel-checked endpoints.
+
+The source-only `ExactPlan.exactPlan` continues to acquire actual `mixedPathChoices` and derive assignment success from source resources. Its false/default and true/version-protected retry plans use the same actual source choices as the emitted writer. `CertifiedPlan.certifiedResult` now unfolds the generalized provider wrapper explicitly; its source Route and all emitted observations are unchanged.
+
+The public theorem's original setter-error premise reaches `Flags.flagFile`'s foreign/joint error continuation, which calls `mixedPathSpelling` directly. The newly added `originalProviderSet` wrapper is in the separate successful normal-path proposal continuation and is not reached here. The generalized default uses `path=some text`, hence `keepAbsent=false`; this agrees with the previous planner. No target-wrapper success premise was introduced.
+
+Five actual normal commands and ten original-source checks retain all previous dispositions. `versym`, `disjoint`, `equal`, and `both-b` publish 28,676-byte files equal to the corresponding source-derived result; `versym` also equals the archived native expected file. `watched` refuses with `distinct runtime DYNAMIC rows require another placement`. All five deliberately bad source-code schedules refuse. All four output digests and the complete case log also equal c92. These finite observations complement the theorem; they are not new loader evidence. There was no native rebuild or qemu use.
+
+Actual complete source/facet hashes and compiler-direct imports were checked for all 223 modules, including authentic retained product bindings. `Patchelf.Main` and `OriginalCommand` pass `leanchecker`. Main costs 144 modules / 33,506 physical lines / 337 edges. The full original-source caller costs 223 / 38,466 physical / 34,592 nonblank / 470 edges, versus c92's 223 / 38,352 physical / 34,493 nonblank / 470 edges. Of the +114 physical lines, +97 are selected product changes and +17 are proof adaptations. `PublicationCases` adds one separate test consumer.
+
+`sources.tar.gz` contains every consumed project/Cli Lean source; no private absolute source path is required. `public.json.gz` is the final complete graph, `product.json.gz` the native-bound ecbf parent, `c92.json.gz` the immutable accepted comparison. Sources and all fixtures are by value. Pinned Lean is 4.29.1 Linux aarch64. Run:
+
+```
+python3 replay.py --sdk /path/to/lean-4.29.1-linux_aarch64/bin --base /path/to/authentic/ecbf144
+```
+
+Without `--base`, the same script freshly compiles all 223 archived sources. With it, every reused source/facet and complete parent binding is authenticated, then all 79 upper modules are rebuilt and all 223 actual compiler import edges checked. The replay checks both kernels, five literal Main commands, ten original checks and exact output digests in an automatically removed private directory.
+
+The archived replay was run successfully with the authentic ecbf144 seed. Root independently checked all 223 source/facet/edge records, the OriginalCommand kernel and the 5+10 case log, then released its loan. All private scratch and its pointer were removed after two fresh bounded incoming-hop/process guards and an immediate post-check. Cleanup reclaimed 130,351,104 bytes of last-link allocation (252,280,832 bytes inventoried, 1,156 regular-file names, zero internal symlinks). The scan covers registered project/workspace/cache roots and known project-related temporary roots, excluding unrelated Nix builds; this is a bounded project scan, not an entire-machine inventory.
