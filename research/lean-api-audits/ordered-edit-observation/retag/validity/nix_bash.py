@@ -5,6 +5,11 @@ sys.dont_write_bytecode=True
 here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here.parents[3]/'production-cli-parity/dual-path-provider'))
 from installed_bash import ORIGINAL,NEW,guest,dynamic,paths
+
+def version_and_scope(exe):
+ obs=guest(exe)
+ return {field:obs[field] for field in ("version","local_providers")}
+
 src,cpp=map(lambda p:Path(p).resolve(),sys.argv[1:])
 def sha(b):return hashlib.sha256(b).hexdigest()
 def cmd(*args):return subprocess.check_output(args,text=True).strip()
@@ -31,14 +36,14 @@ with tempfile.TemporaryDirectory() as t:
   exe=pkg/'bin/bash'
   shutil.copyfile(image,exe)
   exe.chmod(0o755)
-  prior=guest(exe)
+  prior=version_and_scope(exe)
   probe=cmd('lean','-DwarningAsError=true','--run',here/'Controls.lean',image,text)
   obs=cmd('lean','-DwarningAsError=true','--run',here.parent/'Cases.lean',image,exe,text)
   oracle=w/(label+'.cpp')
   cmd(cpp,'--force-rpath','--set-rpath',text,'--output',oracle,image)
   assert exe.read_bytes()==oracle.read_bytes()
   exe.chmod(0o755)
-  after=guest(exe)
+  after=version_and_scope(exe)
   result['cases'][label]={'source':sha(image.read_bytes()),'output':sha(exe.read_bytes()),'source_paths':paths(image.read_bytes()),'output_paths':paths(exe.read_bytes()),'source_validator':probe,'ordinary':obs,'before_guest':prior,'after_guest':after}
  assert src.read_bytes()==data
  assert all(result['cases']['after-set']['before_guest']['local_providers'].values())

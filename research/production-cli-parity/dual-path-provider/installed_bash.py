@@ -66,6 +66,7 @@ def check(editor, source):
             assert src.read_bytes()==buf and source.read_bytes()==original
             assert all(item["guest"]["version"]=="5.3.20(1)-release" for item in observations)
             assert all(all(item["guest"]["local_providers"].values()) for item in observations[1:])
+            assert observations[1]["guest"]["resolved"] == observations[2]["guest"]["resolved"]
             exe = moved/"bin/bash"
             run_checked([editor, "--force-rpath", "--set-rpath", NEW, exe])
             forced = guest(exe)
