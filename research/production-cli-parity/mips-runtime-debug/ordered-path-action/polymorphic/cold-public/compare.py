@@ -18,10 +18,10 @@ def compare(repo,sdk,work,editor):
   return subprocess.run([sdk/"bin/lean","--run",script,*args],cwd=d,env=dict(os.environ,LEAN_PATH=str(stage),PATH=str(sdk/"bin")+":"+os.environ["PATH"]),capture_output=True,check=True)
  (d/"Fixtures.lean").write_bytes(git(r,root+"selected-meaning/Fixtures.lean"))
  (d/"PublicModeCases.lean").write_bytes(git(r,root+"selected-meaning/both-modes/PublicModeCases.lean"))
- b=gzip.decompress(git("8d7683ef","research/production-cli-parity/mips-runtime-debug/selected-name-rights/fixtures/occupied-needed.elf.gz"))
+ b=gzip.decompress(git("8d7683ef2f9375d7602b9f435108fb4ffeab51ae","research/production-cli-parity/mips-runtime-debug/selected-name-rights/fixtures/occupied-needed.elf.gz"))
  ensure(b[2008]==1,"original occupied word")
  for n,v in [("free",0),("occupied",1)]:(d/(n+".elf")).write_bytes(b[:2008]+bytes([v])+b[2009:])
- (d/"provider.elf").write_bytes(gzip.decompress(git("471decca",loc+"version-filename-origin/libfoo.gz")))
+ (d/"provider.elf").write_bytes(gzip.decompress(git("471deccaf2e2c6344b50fc0fc80c771932776da5",loc+"version-filename-origin/libfoo.gz")))
  lean(ds[0],"Fixtures.lean","provider.elf")
  for file,tag in [("free.elf",0x6ffffefc),("provider.elf.prepared",0x7ffffffd)]:
   ns={"__name__":"variants"};exec(git(r,names+"/fixtures.py"),ns)

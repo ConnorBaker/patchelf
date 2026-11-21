@@ -6,7 +6,7 @@ def audit(repo,work):
  def git(c,p):return subprocess.check_output(["git","-C",repo,"show",c+":"+p])
  def read(p):return json.loads(gzip.decompress(p.read_bytes()))
  def H(b):return hashlib.sha256(b).hexdigest()
- old=json.loads(gzip.decompress(git("92bef421",source+"public.json.gz")))
+ old=json.loads(gzip.decompress(git("e34089fdf26e6ca990bf79cc41f48c84f5139da9",source+"public.json.gz")))
  snapshot={};summaries={}
  for tier in ("f400","aecca","67eb"):
   d=work/tier;g=read(work/(tier+".json.gz"))
@@ -23,7 +23,7 @@ def audit(repo,work):
  corrected=read(work/"67eb.json.gz")
  delta={n:{"previous":r["olean"],"clean":corrected[n]["artifact"],"imports_changed":r["imports"]!=corrected[n]["direct"]} for n,r in old.items() if corrected[n]["artifact"]!=r["olean"] or r["imports"]!=corrected[n]["direct"]}
  prevroot="research/production-cli-parity/foreign-official-mips-pages/residual-consumers/backing-insertion/source-geometry/field-image/public-realization/joined-meaning/dynamic-name-owners/proposal/public/"
- early=json.loads(gzip.decompress(git("6acfd4e7",prevroot+"bindings.json.gz")))
+ early=json.loads(gzip.decompress(git("6acfd4e7d7feb41293affb81b73d22c9e9a90de4",prevroot+"bindings.json.gz")))
  middle=read(work/"aecca.json.gz")
  stale=[n for n in early if early[n]["artifact"]!=middle[n]["artifact"]]
  if set(stale)!={"AdmitScrub","OriginalRel","CheckedCaller","MipsFullVersions"}:raise ValueError(stale)

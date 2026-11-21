@@ -24,7 +24,7 @@ def bridge(repo,sdk,work):
    (d/"Previous.lean").write_bytes((b/"Previous.lean").read_bytes());ns=["Previous","PreviousTransfer"]
   (d/(ns[-1]+".lean")).write_bytes((tools/(ns[-1]+".lean")).read_bytes())
   if name=="67eb":
-   text=subprocess.check_output(["git","-C",repo,"show","aecca572:lean/Patchelf/Elf/ClassPathSlot.lean"]).decode()
+   text=subprocess.check_output(["git","-C",repo,"show","aecca572614736356793a17bed14c765ab435e5d:lean/Patchelf/Elf/ClassPathSlot.lean"]).decode()
    eq=text[text.index("def mipsGrowthVersions ("):text.index("/-- Change only",text.index("def mipsGrowthVersions ("))].strip()
    (d/"OriginalReducer.lean").write_text("import Patchelf.Elf.ClassPathSlot\nnamespace Patchelf.Elf.ClassView\n"+eq.replace("def mipsGrowthVersions","def originalGrowthVersions",1)+"\ntheorem reducer_exact : @mipsGrowthVersions = @originalGrowthVersions := rfl\nexample (tag : Nat) (rows : PathStrings) : setPathRefs (tag := tag) (name := none) rows = setPathRefs tag none rows := rfl\nend Patchelf.Elf.ClassView\n")
    ns.append("OriginalReducer")

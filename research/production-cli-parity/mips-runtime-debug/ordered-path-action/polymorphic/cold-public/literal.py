@@ -9,14 +9,14 @@ def literal(repo,sdk,work):
  def H(b):return hashlib.sha256(b).hexdigest()
  def require(ok,msg):
   if not ok:raise ValueError(msg)
- old=json.loads(gzip.decompress(git("92bef421",root+"selected.json.gz")))
+ old=json.loads(gzip.decompress(git("e34089fdf26e6ca990bf79cc41f48c84f5139da9",root+"selected.json.gz")))
  pure=json.loads(gzip.decompress((work/"67eb.json.gz").read_bytes()))
  d=work/"67eb";env=dict(os.environ,PATH=str(sdk/"bin")+":"+os.environ["PATH"],LEAN_PATH=str(d))
  (work/"version").write_bytes(git(final,"version"))
  done={};fresh=set()
  def one(n):
   rel=Path(n.replace(".","/"));f=rel.with_suffix(".lean");b=rel.with_suffix(".olean")
-  bs=gzip.decompress(git("b17aacb0a",vendor+n+".lean.gz")) if n.startswith("Cli.") else git(final,"lean/"+str(f))
+  bs=gzip.decompress(git("b17aacb0aaefce430c5c4c082c93885879ce5910",vendor+n+".lean.gz")) if n.startswith("Cli.") else git(final,"lean/"+str(f))
   require(H(bs)==old[n]["source"],(n,"expected product source"))
   if n in pure:
    require((d/f).read_bytes()==bs and H((d/b).read_bytes())==pure[n]["artifact"],(n,"joint binding"))
