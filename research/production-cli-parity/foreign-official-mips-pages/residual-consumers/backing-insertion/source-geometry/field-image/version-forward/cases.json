@@ -1,0 +1,86 @@
+{
+  "free.elf": {
+    "file": "free.elf",
+    "source": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+    "result": "(0, (2008, ([[((some libc.so.6), [(some GLIBC_2.3.4), (some GLIBC_2.0), (some GLIBC_2.34)])]], ([12, 12, 12, 12, 12, 12, 12, 12, 12, 12], [12, 12, 12, 12, 12, 12, 12, 12, 12, 12]))))",
+    "code": 0,
+    "request": "2f6e6f6e6578697374656e743a244f524947494e2f6c696273"
+  },
+  "occupied.elf": {
+    "file": "occupied.elf",
+    "source": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+    "result": "(65536, (2008, ([[((some libc.so.6), [(some GLIBC_2.3.4), (some GLIBC_2.0), (some GLIBC_2.34)])]], ([12, 12, 12, 12, 12, 12, 12, 12, 12, 12], [12, 12, 12, 12, 12, 12, 12, 12, 12, 12]))))",
+    "code": 0,
+    "request": "2f6e6f6e6578697374656e743a244f524947494e2f6c696273"
+  },
+  "provider-shares-path": {
+    "file": "provider-shares-path",
+    "source": "d4efb5ad77316a36c7e0484bf07b1315fb83dcdf0e2c248a737e48f92d3a7949",
+    "result": "(0, (2008, ([[((some /nonexistent), [(some GLIBC_2.3.4), (some GLIBC_2.0), (some GLIBC_2.34)])]], ([12, 12, 12, 12, 12, 12, 12, 12, 12, 12], [12, 12, 12, 12, 12, 12, 12, 12, 12, 12]))))",
+    "code": 0,
+    "request": "2f6e6f6e6578697374656e743a244f524947494e2f6c696273"
+  },
+  "aux-shares-suffix": {
+    "file": "aux-shares-suffix",
+    "source": "f6e958b28d7784e139c32c81d4c8c73c4f4eb4f5ca57715bc121207684a99f39",
+    "result": "(0, (2008, ([[((some libc.so.6), [(some nonexistent), (some GLIBC_2.0), (some GLIBC_2.34)])]], ([12, 12, 12, 12, 12, 12, 12, 12, 12, 12], [12, 12, 12, 12, 12, 12, 12, 12, 12, 12]))))",
+    "code": 0,
+    "request": "2f6e6f6e6578697374656e743a244f524947494e2f6c696273"
+  },
+  "provider-shares-aux": {
+    "file": "provider-shares-aux",
+    "source": "0d15f3fa2f7ea85a2c844cb193e6144f591c110e2dc04154f114bf29ae2278e6",
+    "result": "(0, (2008, ([[((some GLIBC_2.3.4), [(some GLIBC_2.3.4), (some GLIBC_2.0), (some GLIBC_2.34)])]], ([12, 12, 12, 12, 12, 12, 12, 12, 12, 12], [12, 12, 12, 12, 12, 12, 12, 12, 12, 12]))))",
+    "code": 0,
+    "request": "2f6e6f6e6578697374656e743a244f524947494e2f6c696273"
+  },
+  "malformed-aux": {
+    "file": "malformed-aux",
+    "source": "64c41a2ebdd0ca7bd8e6ba23d35c708d645aae06ef9e25ffc18b20c172b3ac72",
+    "result": "uncaught exception: invalid version auxiliary string reference",
+    "code": 1,
+    "request": "2f6e6f6e6578697374656e743a244f524947494e2f6c696273"
+  },
+  "provider.elf.prepared": {
+    "file": "provider.elf.prepared",
+    "source": "3d649928250fb34127f8b565a0e1ba0b40f71f997aefeaf27baf52f44b4030a4",
+    "result": "uncaught exception: unsupported hash, version or relocation profile",
+    "code": 1,
+    "request": "244f524947494e2f6c69627373"
+  },
+  "counted-free-X": {
+    "file": "free.elf",
+    "source": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+    "result": "(0, (2008, ([[((some libc.so.6), [(some GLIBC_2.3.4), (some GLIBC_2.0), (some GLIBC_2.34)])]], ([12, 12, 12, 12, 12, 12, 12, 12, 12, 12], [12, 12, 12, 12, 12, 12, 12, 12, 12, 12]))))",
+    "code": 0,
+    "request": "244f524947494e2f6c6962730058"
+  },
+  "counted-free-Y": {
+    "file": "free.elf",
+    "source": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+    "result": "(0, (2008, ([[((some libc.so.6), [(some GLIBC_2.3.4), (some GLIBC_2.0), (some GLIBC_2.34)])]], ([12, 12, 12, 12, 12, 12, 12, 12, 12, 12], [12, 12, 12, 12, 12, 12, 12, 12, 12, 12]))))",
+    "code": 0,
+    "request": "244f524947494e2f6c6962730059"
+  },
+  "counted-occupied-X": {
+    "file": "occupied.elf",
+    "source": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+    "result": "(65536, (2008, ([[((some libc.so.6), [(some GLIBC_2.3.4), (some GLIBC_2.0), (some GLIBC_2.34)])]], ([12, 12, 12, 12, 12, 12, 12, 12, 12, 12], [12, 12, 12, 12, 12, 12, 12, 12, 12, 12]))))",
+    "code": 0,
+    "request": "244f524947494e2f6c6962730058"
+  },
+  "counted-occupied-Y": {
+    "file": "occupied.elf",
+    "source": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+    "result": "(65536, (2008, ([[((some libc.so.6), [(some GLIBC_2.3.4), (some GLIBC_2.0), (some GLIBC_2.34)])]], ([12, 12, 12, 12, 12, 12, 12, 12, 12, 12], [12, 12, 12, 12, 12, 12, 12, 12, 12, 12]))))",
+    "code": 0,
+    "request": "244f524947494e2f6c6962730059"
+  },
+  "version-halfword": {
+    "file": "occupied.elf",
+    "source": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+    "result": "(11, (1312, 10))",
+    "code": 0,
+    "request": ""
+  }
+}
