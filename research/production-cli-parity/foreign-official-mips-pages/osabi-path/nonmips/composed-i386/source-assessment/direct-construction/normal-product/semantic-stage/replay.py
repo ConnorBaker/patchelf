@@ -53,7 +53,7 @@ for n,row in ledger.items():
 src=git('2b4b49d3','tests/no-rpath-prebuild/no-rpath-i386')
 with tempfile.TemporaryDirectory(prefix='source-stage-replay-') as tmp:
     work=Path(tmp); upper_dir=work/'upper'; upper_dir.mkdir()
-    with tarfile.open(fileobj=io.BytesIO(git('f8643a5fb',upper+'/source.tar.gz')),mode='r:gz') as arc:
+    with tarfile.open(fileobj=io.BytesIO(git('a2429c10c',upper+'/source.tar.gz')),mode='r:gz') as arc:
         arc.extractall(upper_dir,filter='data')
     routes=json.loads(git('54d3bfa48',pub+'/unchanged-routes.json'))
     fixture=work/'input';fixture.write_bytes(src)
