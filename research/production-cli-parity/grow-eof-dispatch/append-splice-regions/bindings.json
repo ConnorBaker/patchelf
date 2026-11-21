@@ -1,0 +1,278 @@
+{
+  "base": "d62ccfb8340c707c3b70cc4eee433797d0c2e59d",
+  "product": "cd55abd41c3e98618b3afc46ff57cdbd7facac28",
+  "axioms": {
+    "Audit.lean": "'Patchelf.Elf.growEOFWithMainBody_produces_spliceRegionsDisjoint' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'Patchelf.Elf.growEOFWithFreshPtLoad_produces_spliceRegionsDisjoint' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'Patchelf.Elf.growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'Patchelf.Elf.growEOFWithMainBody_preserves_loadable' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Patchelf.Elf.growEOFWithFreshPtLoad_preserves_loadable' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Patchelf.Elf.growEOFWithFreshPtLoadReloc_preserves_loadable' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Patchelf.Elf.growEOFWith_produces_spliceRegionsDisjoint' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Patchelf.Elf.growEOFWith_preserves_loadable' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+    "EncoderAudit.lean": "'Patchelf.Elf.prepLayoutForEncodeWith_produces_spliceRegionsDisjoint' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n"
+  },
+  "baseline": {
+    "Patchelf.Elf.Layout": {
+      "source": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+      "physical": 290,
+      "nonblank": 240,
+      "olean": "1127121882941a99172576534fde1120b027f13255140b79971338eaa8947fe0",
+      "ir": "60b7e7748b067801dd3d12941010d87dfbc298260878d792eb96cc59e8c12099",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+      }
+    },
+    "Patchelf.Elf.Basic": {
+      "source": "18fb6d422ee1d771986a20ca20aca2c2453d73b17bd874577eaf591ac8f6ff4c",
+      "physical": 918,
+      "nonblank": 823,
+      "olean": "b3043861f5d4af396b57c75e196d3161fdd925292d9c93b2818d22516378dcee",
+      "ir": "5cd009721ad296b91e37062fc3110a1632a361174cfd4a83fd2ec5af3faab373",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Patchelf/Elf/Layout.olean": "1127121882941a99172576534fde1120b027f13255140b79971338eaa8947fe0",
+        "Std/Tactic/BVDecide.olean": "d824d60e96a6051b5ff4e874cb04d32197bcdec890a1f984b94fd78e5a807893"
+      }
+    },
+    "Patchelf.Elf.Writer": {
+      "source": "3d827980dc85d8f71b2b2769456984d8569f461817266a7e6e86bf596afe700b",
+      "physical": 45,
+      "nonblank": 36,
+      "olean": "9014bfe5ba9f50b07db9ebe2503bf525df142afbda1064a5efcae916cb7f679d",
+      "ir": "e5df8defa6e3f24e3ee40f99f86a3cd24e6dfd7aceeaa30f377941f764d9fad6",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+      }
+    },
+    "Patchelf.Elf.Reader": {
+      "source": "962c1b4df3fb35c807f5bf2e962648042c990f5129a86d209c78ab109e7391ec",
+      "physical": 55,
+      "nonblank": 44,
+      "olean": "2b341f0a0d7ef4f65af16fc2ebb93efd2dcb97268ac5c1c93da06b468d2a7b83",
+      "ir": "7f3ae13e1dc3af48b1492277d0583ad5dd983bcd2d38bb82676a47e7fe331cbc",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+      }
+    },
+    "Patchelf.Elf.Serialize": {
+      "source": "fcce08ca8d6e9c5a5d040876b530e717ec5b19e304b20fbec467149986b015ff",
+      "physical": 56,
+      "nonblank": 47,
+      "olean": "e0f37740aacbd53090b2a88eebd8285bb7c026449cabe864254ab6cfcc591d5b",
+      "ir": "589bbd742f44770ec652bfe964cc56229fc8fe26313c764aa071fde62a2ca161",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Patchelf/Elf/Basic.olean": "b3043861f5d4af396b57c75e196d3161fdd925292d9c93b2818d22516378dcee",
+        "Patchelf/Elf/Layout.olean": "1127121882941a99172576534fde1120b027f13255140b79971338eaa8947fe0",
+        "Patchelf/Elf/Writer.olean": "9014bfe5ba9f50b07db9ebe2503bf525df142afbda1064a5efcae916cb7f679d"
+      }
+    },
+    "Patchelf.Elf.Decode": {
+      "source": "a0180f681e8281913c2f798cd4d75382b6e237a492c7f011c46e38d2dbc63d1a",
+      "physical": 241,
+      "nonblank": 211,
+      "olean": "91444acf0c494ac87b4aeaec9ea9a2cd0450cf1799c60b9eebf315614623aa57",
+      "ir": "39fe791905f4f52aa66542684e0d7c68cb3c3dd0eab1c8a08c7d293ff480c1d9",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Patchelf/Elf/Basic.olean": "b3043861f5d4af396b57c75e196d3161fdd925292d9c93b2818d22516378dcee",
+        "Patchelf/Elf/Layout.olean": "1127121882941a99172576534fde1120b027f13255140b79971338eaa8947fe0",
+        "Patchelf/Elf/Reader.olean": "2b341f0a0d7ef4f65af16fc2ebb93efd2dcb97268ac5c1c93da06b468d2a7b83"
+      }
+    },
+    "Patchelf.Elf.ByteLevel": {
+      "source": "0350b12a3e3e54e6d44da76e8731d10b0167bbf62a34b3e8f240da817b5be2ac",
+      "physical": 836,
+      "nonblank": 743,
+      "olean": "b8d3ddf1a68d99f8d8ddd80cea3873ba308c47a0c1c0c123445108a5957d832f",
+      "ir": "5bd13cecfe0197da1e61dde3e6b4d747590ce8d68877aa856349cef3141c4cc8",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Patchelf/Elf/Writer.olean": "9014bfe5ba9f50b07db9ebe2503bf525df142afbda1064a5efcae916cb7f679d",
+        "Patchelf/Elf/Reader.olean": "2b341f0a0d7ef4f65af16fc2ebb93efd2dcb97268ac5c1c93da06b468d2a7b83",
+        "Patchelf/Elf/Serialize.olean": "e0f37740aacbd53090b2a88eebd8285bb7c026449cabe864254ab6cfcc591d5b",
+        "Lean.olean": "4264c3517bd2e9857417971e762a1daf23fee801c6d9c5f771aa4bf88337ee76"
+      }
+    },
+    "Patchelf.Elf.SchemaDSL": {
+      "source": "532c659b72a883c32846fe556cb4d3816f70371d629bb994756fa274dbb1033b",
+      "physical": 1218,
+      "nonblank": 1124,
+      "olean": "1dd9c5c9b97e006e712b8fe64a39941f77f7a66ac51c51d149003d68d4c3fb3f",
+      "ir": "d64b7339a4b346405a35cd1b86b33c6d076c7f8f1072a79aa6e9320dc4f67cd1",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Lean.olean": "4264c3517bd2e9857417971e762a1daf23fee801c6d9c5f771aa4bf88337ee76",
+        "Patchelf/Elf/ByteLevel.olean": "b8d3ddf1a68d99f8d8ddd80cea3873ba308c47a0c1c0c123445108a5957d832f"
+      }
+    },
+    "Patchelf.Elf.Schemas": {
+      "source": "555f31ef5b8919acd0f9a8755d2b0e16cd900af9132c3bc15200236f9ad1f180",
+      "physical": 617,
+      "nonblank": 537,
+      "olean": "31f81987bc37d1e869e808e6c82eb24dc04cf35dbf2a3cd3b4ccdd8e2fc2f84a",
+      "ir": "dac0e148632e38e826685c7c37b058f7e9e0fb164236995855732526389a2209",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Patchelf/Elf/Basic.olean": "b3043861f5d4af396b57c75e196d3161fdd925292d9c93b2818d22516378dcee",
+        "Patchelf/Elf/Layout.olean": "1127121882941a99172576534fde1120b027f13255140b79971338eaa8947fe0",
+        "Patchelf/Elf/Writer.olean": "9014bfe5ba9f50b07db9ebe2503bf525df142afbda1064a5efcae916cb7f679d",
+        "Patchelf/Elf/Reader.olean": "2b341f0a0d7ef4f65af16fc2ebb93efd2dcb97268ac5c1c93da06b468d2a7b83",
+        "Patchelf/Elf/Serialize.olean": "e0f37740aacbd53090b2a88eebd8285bb7c026449cabe864254ab6cfcc591d5b",
+        "Patchelf/Elf/Decode.olean": "91444acf0c494ac87b4aeaec9ea9a2cd0450cf1799c60b9eebf315614623aa57",
+        "Patchelf/Elf/ByteLevel.olean": "b8d3ddf1a68d99f8d8ddd80cea3873ba308c47a0c1c0c123445108a5957d832f",
+        "Patchelf/Elf/SchemaDSL.olean": "1dd9c5c9b97e006e712b8fe64a39941f77f7a66ac51c51d149003d68d4c3fb3f"
+      }
+    },
+    "Patchelf.Elf.ElfFile": {
+      "source": "a545a8cfeb9c3606ea80d1adc18ee23962b112d93fbeed419cd5b4d25fb55220",
+      "physical": 828,
+      "nonblank": 698,
+      "olean": "db0530424c47e7d0e20e3da2f8de0ca53bd291681274b4e123d0b3e709e50e1b",
+      "ir": "153e0395edb52cd3485b870bde04d41452f7f3fcfc17a7b231ae8a2f9bdd5130",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Patchelf/Elf/Basic.olean": "b3043861f5d4af396b57c75e196d3161fdd925292d9c93b2818d22516378dcee",
+        "Patchelf/Elf/Layout.olean": "1127121882941a99172576534fde1120b027f13255140b79971338eaa8947fe0",
+        "Patchelf/Elf/Schemas.olean": "31f81987bc37d1e869e808e6c82eb24dc04cf35dbf2a3cd3b4ccdd8e2fc2f84a",
+        "Lean.olean": "4264c3517bd2e9857417971e762a1daf23fee801c6d9c5f771aa4bf88337ee76"
+      }
+    },
+    "Patchelf.Elf.SectionOps": {
+      "source": "838b55a55e1567557cf6bef0e629534f85c8e056d1eb2539b86230e82dbba443",
+      "physical": 526,
+      "nonblank": 473,
+      "olean": "aae16668c8eb2a4f9d573af5bb32a735d7acebc9249b927e7645d50e84c24268",
+      "ir": "f3deccd89aad57c4dfc50ae6bbffa408f7a09f0de7765177cc6aea8cd9fdfaab",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Patchelf/Elf/ElfFile.olean": "db0530424c47e7d0e20e3da2f8de0ca53bd291681274b4e123d0b3e709e50e1b"
+      }
+    },
+    "Patchelf.Elf.LayoutEngine": {
+      "source": "c7f54c25885e96de45375ccff4b4425a5f9948de0eb38abcf1335c9e92ae733b",
+      "physical": 1689,
+      "nonblank": 1535,
+      "olean": "d078a6334eeeb0efb06c214cd2d41532d6c98f7ce2dd628557049e9b468db12c",
+      "ir": "75c1689b1fa6d06be4ec1bb11addcd4e5f7ef209eadf7c31c1a11e1212f9aae0",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Patchelf/Elf/ElfFile.olean": "db0530424c47e7d0e20e3da2f8de0ca53bd291681274b4e123d0b3e709e50e1b",
+        "Patchelf/Elf/SectionOps.olean": "aae16668c8eb2a4f9d573af5bb32a735d7acebc9249b927e7645d50e84c24268"
+      }
+    },
+    "Patchelf.Elf.GrowEOF": {
+      "source": "5d607589ce81c57c58d2292e2b983bb76b688f67589393d0ec92a05f399dd045",
+      "physical": 3987,
+      "nonblank": 3666,
+      "olean": "e107b550cf2f6e5e37d7b217707eb4be6e91bd3a8ad58f35de6e2e702f71ac5a",
+      "ir": "39a1d414e24a932c40ad369678dcfe5403fd774b790e49efc87a988f51ed4121",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Patchelf/Elf/ElfFile.olean": "db0530424c47e7d0e20e3da2f8de0ca53bd291681274b4e123d0b3e709e50e1b",
+        "Patchelf/Elf/SectionOps.olean": "aae16668c8eb2a4f9d573af5bb32a735d7acebc9249b927e7645d50e84c24268",
+        "Patchelf/Elf/LayoutEngine.olean": "d078a6334eeeb0efb06c214cd2d41532d6c98f7ce2dd628557049e9b468db12c"
+      }
+    }
+  },
+  "candidate": {
+    "Patchelf.Elf.GrowEOF": {
+      "source": "a4a44cbabd4654e40ddbb779cacc5fc3e9724fcb261af1d7aec7ba2366ecf156",
+      "physical": 3558,
+      "nonblank": 3234,
+      "olean": "ea3ab00e417d1ed9c1bfa47c1e0152f2922c599e3feba88b0440c9564da01fb6",
+      "ir": "39a1d414e24a932c40ad369678dcfe5403fd774b790e49efc87a988f51ed4121",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Patchelf/Elf/ElfFile.olean": "db0530424c47e7d0e20e3da2f8de0ca53bd291681274b4e123d0b3e709e50e1b",
+        "Patchelf/Elf/SectionOps.olean": "aae16668c8eb2a4f9d573af5bb32a735d7acebc9249b927e7645d50e84c24268",
+        "Patchelf/Elf/LayoutEngine.olean": "d078a6334eeeb0efb06c214cd2d41532d6c98f7ce2dd628557049e9b468db12c"
+      }
+    }
+  },
+  "client": {
+    "Patchelf.Elf.Splice": {
+      "source": "0cd765c2ad9b24710165e02b52277d0759e18a7aa39c1236e06e30389e0b55a3",
+      "physical": 285,
+      "nonblank": 250,
+      "olean": "3b3773768981a57509da849ac2346033d71b2c69353a459a83f2df432b06263e",
+      "ir": "96b2f052102f93e3561f6b769a231ebae4131692e51e9fb1009813277aabc445",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Patchelf/Elf/Reader.olean": "2b341f0a0d7ef4f65af16fc2ebb93efd2dcb97268ac5c1c93da06b468d2a7b83"
+      }
+    },
+    "Patchelf.Elf.DynamicLemmas": {
+      "source": "a719a0060937c16c8a877477540406f589f15c9de5f26707771e8a22d4f8131a",
+      "physical": 75,
+      "nonblank": 62,
+      "olean": "7bc10ec286391616f21191e411d42c6893eae056e6ee83420bc19b1f9f4e510a",
+      "ir": "eeeef122b4ebd58e853e3f674e0042561b33dbc45e0f288883c3c2224c1d545c",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Patchelf/Elf/Basic.olean": "b3043861f5d4af396b57c75e196d3161fdd925292d9c93b2818d22516378dcee"
+      }
+    },
+    "Patchelf.Elf.ProgramTablePlacement": {
+      "source": "7395ab2c862a0500a066e1b5329af37999ebd850493ecf8bd0b20940ef9d8f5e",
+      "physical": 180,
+      "nonblank": 158,
+      "olean": "37fa75a82db9bdf2fdc1a757b92838c45bc5e48dbb81502b74a9c9501740a6b4",
+      "ir": "a411059edbd89c21b1e6cf9926495ecc54185181ccc8d068c3d7be62ebbe137b",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Patchelf/Elf/GrowEOF.olean": "ea3ab00e417d1ed9c1bfa47c1e0152f2922c599e3feba88b0440c9564da01fb6"
+      }
+    },
+    "Patchelf.Elf.SectionDisplacement": {
+      "source": "8072d886680481392b61dfa1327ef9c0e0c7617e9c7234576f62a37704515884",
+      "physical": 16,
+      "nonblank": 14,
+      "olean": "1c15c1fe52eaa6fd9aeebfe03fa43340ad17cdb0b46e9d4b907708d4975d891f",
+      "ir": "aabc2333ac6d2debe37731a536afb2f7700f195ca46c9555f5c8897a8c820b00",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67"
+      }
+    },
+    "Patchelf.Elf.RelocateSymbols": {
+      "source": "d0269c01e232ece6ad14437b73aa504aba1c6529844c887e7851f60d83dd3c8a",
+      "physical": 77,
+      "nonblank": 68,
+      "olean": "d942fffee3c1125a7147009c97fa4c2b9b300924e7cebcb4807107b7021ee427",
+      "ir": "6ce4950e9334fa6586bb1e096c8b4dccf73e10f723fc511cf472daa7a7c59a75",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Patchelf/Elf/Schemas.olean": "31f81987bc37d1e869e808e6c82eb24dc04cf35dbf2a3cd3b4ccdd8e2fc2f84a",
+        "Patchelf/Elf/ElfFile.olean": "db0530424c47e7d0e20e3da2f8de0ca53bd291681274b4e123d0b3e709e50e1b",
+        "Patchelf/Elf/SectionDisplacement.olean": "1c15c1fe52eaa6fd9aeebfe03fa43340ad17cdb0b46e9d4b907708d4975d891f"
+      }
+    },
+    "Patchelf.Elf.RelocateSymbolsProofs": {
+      "source": "70a08d116ef2c7792268b88a6975c42ac732b95a6366ed7bf118438fb1fb4b42",
+      "physical": 231,
+      "nonblank": 211,
+      "olean": "a894146ba5cf03b344a07c1b33c19242424132392a0f6fb4c89a7bc0bda88fae",
+      "ir": "2f4d5e615b72de2a59621bb96d80eaa07e805e56d1741166a42a1639df3275ff",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Patchelf/Elf/RelocateSymbols.olean": "d942fffee3c1125a7147009c97fa4c2b9b300924e7cebcb4807107b7021ee427",
+        "Patchelf/Elf/SectionOps.olean": "aae16668c8eb2a4f9d573af5bb32a735d7acebc9249b927e7645d50e84c24268"
+      }
+    },
+    "Patchelf.Elf.Encoder": {
+      "source": "edb7731b78121bd66e916b95414d415cfdd3f66910d08d5146970f867c6bdb3b",
+      "physical": 1341,
+      "nonblank": 1226,
+      "olean": "1a9069d8d4bc1cc7ba64be7d71b7310880a066f11503661c4e895ddb926a9c1b",
+      "ir": "34f7abdddaa87fec6114f974f181afd67ccde0aed566d85754d95030a5029463",
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Patchelf/Elf/ElfFile.olean": "db0530424c47e7d0e20e3da2f8de0ca53bd291681274b4e123d0b3e709e50e1b",
+        "Patchelf/Elf/Layout.olean": "1127121882941a99172576534fde1120b027f13255140b79971338eaa8947fe0",
+        "Patchelf/Elf/Writer.olean": "9014bfe5ba9f50b07db9ebe2503bf525df142afbda1064a5efcae916cb7f679d",
+        "Patchelf/Elf/Splice.olean": "3b3773768981a57509da849ac2346033d71b2c69353a459a83f2df432b06263e",
+        "Patchelf/Elf/Serialize.olean": "e0f37740aacbd53090b2a88eebd8285bb7c026449cabe864254ab6cfcc591d5b",
+        "Patchelf/Elf/Schemas.olean": "31f81987bc37d1e869e808e6c82eb24dc04cf35dbf2a3cd3b4ccdd8e2fc2f84a",
+        "Patchelf/Elf/DynamicLemmas.olean": "7bc10ec286391616f21191e411d42c6893eae056e6ee83420bc19b1f9f4e510a",
+        "Patchelf/Elf/SectionOps.olean": "aae16668c8eb2a4f9d573af5bb32a735d7acebc9249b927e7645d50e84c24268",
+        "Patchelf/Elf/LayoutEngine.olean": "d078a6334eeeb0efb06c214cd2d41532d6c98f7ce2dd628557049e9b468db12c",
+        "Patchelf/Elf/ProgramTablePlacement.olean": "37fa75a82db9bdf2fdc1a757b92838c45bc5e48dbb81502b74a9c9501740a6b4",
+        "Patchelf/Elf/RelocateSymbolsProofs.olean": "a894146ba5cf03b344a07c1b33c19242424132392a0f6fb4c89a7bc0bda88fae"
+      }
+    }
+  }
+}

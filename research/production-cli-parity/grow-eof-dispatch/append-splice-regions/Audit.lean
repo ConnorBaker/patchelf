@@ -1,0 +1,10 @@
+import Patchelf.Elf.GrowEOF
+open Patchelf.Elf
+#print axioms growEOFWithMainBody_produces_spliceRegionsDisjoint
+#print axioms growEOFWithFreshPtLoad_produces_spliceRegionsDisjoint
+#print axioms growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint
+#print axioms growEOFWithMainBody_preserves_loadable
+#print axioms growEOFWithFreshPtLoad_preserves_loadable
+#print axioms growEOFWithFreshPtLoadReloc_preserves_loadable
+#print axioms growEOFWith_produces_spliceRegionsDisjoint
+#print axioms growEOFWith_preserves_loadable

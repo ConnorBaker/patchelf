@@ -1,0 +1,3 @@
+import Patchelf.Elf.Encoder
+open Patchelf.Elf
+#print axioms prepLayoutForEncodeWith_produces_spliceRegionsDisjoint
