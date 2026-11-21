@@ -1,0 +1,110 @@
+{
+  "base": {
+    "manifest": "ad3e3b153b00594e7e9ece0f85c2b6f30597aa958218f7feeb9a7fe21b3bb6a6",
+    "modules": 173,
+    "sources_verified": 173,
+    "facets_verified": 611
+  },
+  "candidate": {
+    "Names": {
+      "baseline_sha256": "0545271fe61a1af935554eb76977f7cb665ab48ac3bddaf7f97821c858e7d3af",
+      "new_sha256": "dc2aa070aaa496527dc00ee42453d762360798679a3ea2875346c783aac18319",
+      "physical": [
+        64,
+        55
+      ],
+      "nonblank": [
+        61,
+        52
+      ]
+    },
+    "FilteredNames": {
+      "baseline_sha256": "836c2a55989124c1ccc3b136d84bacf905f482a60dd37ec04523351fbf7d055d",
+      "new_sha256": "b712cdc1002c751c0b54d9a2c45d82789b0701275c295064b98fd77bef827d32",
+      "physical": [
+        46,
+        34
+      ],
+      "nonblank": [
+        44,
+        32
+      ]
+    }
+  },
+  "recompiled_with_4.29.1": [
+    {
+      "Names": "0a454663389f60c3d49a8dde6631167ab50ba4253c2212dabbfc5c3baa6f1aa3"
+    },
+    {
+      "OriginalPrimary": "be69a6aa8c352935580327caf9e4ab15aaa74d14d1479a3e371ba653a03de89b"
+    },
+    {
+      "CursorRoles": "9370d500affa612445dd202cab9fd71ad0203644b61ede26f2d37373514214ef"
+    },
+    {
+      "FilteredNames": "2facf6cfd9cbe59ce689e99cdb0ce2aa0019bdaff61ecfada0d231122fc9910d"
+    },
+    {
+      "WordResources": "7525078bac1de347e4a48a12641840ec323b1689b26d458010c4f1e9ed9ff26e"
+    },
+    {
+      "Roster": "134e19d5f9f0c83f08875bf4f3765e679bad5d57c120e7122aca30dd32e9b724"
+    },
+    {
+      "EditWord": "2feced634e84e3a90a3f66b520eadf5b709f67847b5702106b4224fcf433ff46"
+    },
+    {
+      "GuardFrame": "12544b105dd80da9186442a57a364889d50afe760db50ece8221591ec1ef9065"
+    },
+    {
+      "Staged": "b2f3553e33a513e206487243f8cf325c43fe6c893f4c2fab8fb930169e1665d5"
+    }
+  ],
+  "research_union": {
+    "modules": [
+      173,
+      173
+    ],
+    "physical": [
+      35819,
+      35798
+    ],
+    "nonblank": [
+      32168,
+      32147
+    ],
+    "direct_edges": [
+      387,
+      388
+    ]
+  },
+  "source_dispositions": {
+    "qualified": 12,
+    "refused": 6,
+    "output_log_sha256": "3263d1117812c2e771cacfd413eb9a350a0c768c7c41220779f258068e8a9b99"
+  },
+  "qualified_bytes_compared_with_actual_command": {
+    "ordinary.2-foo": "46c73aba752fdfc0173734100c3b064e588e4d36eca3ba7bb48481eb37f5c2b2",
+    "ordinary.2-bar": "ce67af25af44feb90f52f376a82c35e04e49ade99684169361cf4f42a24064bc",
+    "add-needed-anchor.2-foo": "e496a2cd3c2e19a39a0e499398da3fc67b0ffb42dbe9154f546d88dbfc333541",
+    "add-needed-anchor.2-bar": "59ccc72c62783c00afa635bb9c588cb2c40ec7baafb0ae31b9e1f40271bfc3f1",
+    "add-needed-anchor-stripped.2-foo": "0c8d49b20acb553512d09451c3d08a8d1c0d98b6aba0197335969c1de836818d",
+    "add-needed-anchor-stripped.2-bar": "0a23c8f8c0f3c0b1f4c4d35b24620fac4b65b8e1145fc4643de2ef6823b0ed92"
+  },
+  "kernel": {
+    "entry": "Staged",
+    "exit": 0
+  },
+  "rc_comparison": {
+    "lean": "b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a",
+    "mathlib": "25af27fb7047bced697eba2c9c7932584be12c21",
+    "batteries": "4af7237d146261353907b06a01b6f3fc06cfa067",
+    "file": "c22b40676a90e0261c9a69fe26f03eff2ac1f7b5b24a9d1780c3931ea7061f42",
+    "exit": 0
+  },
+  "portable_success_filter_replay": {
+    "exit": 0,
+    "last_line": "All original-command bindings and eighteen source dispositions verified.",
+    "log_sha256": "70ee725e7cf0f691333caca8a1618f5209f39fa5f52b14656df0860aa374229f"
+  }
+}
