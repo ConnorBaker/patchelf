@@ -15,3 +15,5 @@ Use `python3 replay.py --sdk SDK --selected SELECTED_9C1_PREFIX` for an existing
 The matched class caller alone has 53 modules, 19,152 physical lines and 112 direct project imports. The final source-qualified PublicFile graph reaches 161 modules, 26,588 physical lines and 299 imports. This adds 7,436 physical lines over the selected product for the executable qualifier, semantic effects, and their proofs. The research predecessor at 93b79a7da reached 147 modules and 25,769 lines. The 819-line increase from that result purchases an actual selected writer theorem on this ELF domain. The rest of the user’s concision goal remains open. [Matched historical endpoint](../joined-meaning/README.md)
 
 The replay records each resolved module, the cost at each public root and the original/output digests. [Compiler bindings](bindings.json.gz) · [Reachable costs](cost.json) · [Executed controls](outputs.json)
+
+The complete constructor also compiles against the 35d selected writer and its current readers. All reached product sources match 1c4cea1f9. [Same-graph rebind and cold replay](adjacent/README.md)

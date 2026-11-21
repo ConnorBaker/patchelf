@@ -19,6 +19,7 @@ cli.add_argument("--sdk", type=Path, required=True)
 base = cli.add_mutually_exclusive_group(required=True)
 base.add_argument("--selected", type=Path, help="existing source-bound selected-outer 9c1 src/lib")
 base.add_argument("--base", type=Path, help="original 678 compiler prefix to prepare selected 9c1")
+cli.add_argument("--adjacent",action="store_true",help="rebind the same endpoint to the cold 35d product")
 cli.add_argument("--record", action="store_true")
 args = cli.parse_args()
 sdk = args.sdk.resolve() / "bin"
@@ -26,6 +27,16 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 read = lambda p: json.loads(gzip.decompress(p.read_bytes()))
 manifest = read(here / "source-map.json.gz")
 product = read(public / "selected-outer/product-bindings.json.gz")["modules"]
+record_dir=here
+product_rev="9c1ae41a"
+source_dir="src"
+if args.adjacent:
+    if args.selected is None: cli.error("--adjacent requires the cold 35d --selected prefix")
+    record_dir=here/"adjacent"
+    product_rev="35d369e22877e6c61dda5a81c084cc1c35c75ad2"
+    source_dir="lean"
+    cold=read(repo/"research/production-cli-parity/mips-runtime-debug/active-debug-add/adjacent/fresh-product.json.gz")
+    product={n:{"artifactSHA256":cold[n]["olean"]} for n in product}
 receipts = json.loads((public.parent / "version-forward/rel-demand/controls.json").read_text())
 def blob(rev, name):
     return subprocess.check_output(["git", "-C", repo, "show", f"{rev}:{name}"])
@@ -51,16 +62,18 @@ with tempfile.TemporaryDirectory(prefix="mips-selected-meaning-") as temp:
         if file.endswith(".gz"):
             payload = gzip.compress(payload, mtime=0)
         if args.record:
-            (here/file).write_bytes(payload)
+            (record_dir/file).write_bytes(payload)
         else:
-            assert (here/file).read_bytes()==payload,file
+            assert (record_dir/file).read_bytes()==payload,file
     product_sources = {}
     for n, info in product.items():
         rel = Path(*n.split("."))
-        src = selected/"src"/rel.with_suffix(".lean")
+        src = selected/source_dir/rel.with_suffix(".lean")
         obj = lib/rel.with_suffix(".olean")
-        assert sha(src.read_bytes())==sha(blob("9c1ae41a","lean/"+str(rel.with_suffix(".lean")))),n
+        assert sha(src.read_bytes())==sha(blob(product_rev,"lean/"+str(rel.with_suffix(".lean")))),n
         assert sha(obj.read_bytes())==info["artifactSHA256"],n
+        if args.adjacent:
+            assert src.read_bytes()==blob("1c4cea1f9","lean/"+str(rel.with_suffix(".lean"))),n
         product_sources[n] = src
     # Recover the historical emitter with separate names; no selected source or
     # product artifact is overwritten. All product readers use the selected binding.
@@ -151,4 +164,4 @@ with tempfile.TemporaryDirectory(prefix="mips-selected-meaning-") as temp:
         assert sha(alt.read_bytes())==digest and [i for i,(a,b) in enumerate(zip(target,alt.read_bytes(),strict=True)) if a!=b]==[index]
         readings["alternative-"+n]=[index,digest,log]
     receipt("outputs.json",readings)
-    print("PublicFile binds actual selected 9c1, all ten positive files, two identities, two comment alternatives and three kernels verified.",flush=True)
+    print(f"PublicFile binds actual selected {product_rev[:8]}, all ten positive files, two identities, two comment alternatives and three kernels verified.",flush=True)
