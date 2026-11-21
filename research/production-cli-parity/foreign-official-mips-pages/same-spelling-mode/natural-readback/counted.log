@@ -1,0 +1,22 @@
+#[] 15 Except.error "different original path spelling"
+#[] 29 Except.error "different original path spelling"
+#[0, 81] 15 Except.error "different original path spelling"
+#[0, 81] 29 Except.error "different original path spelling"
+#[47, 110, 111, 110, 101, 120, 105, 115, 116, 101, 110, 116] 15 Except.ok 1
+#[47, 110, 111, 110, 101, 120, 105, 115, 116, 101, 110, 116] 29 Except.ok 1
+#[47, 110, 111, 110, 101, 120, 105, 115, 116, 101, 110, 116, 0, 81] 15 Except.error "different original path spelling"
+#[47, 110, 111, 110, 101, 120, 105, 115, 116, 101, 110, 116, 0, 81] 29 Except.error "different original path spelling"
+old=Except.error "invalid dynamic string" converted=Except.error "invalid dynamic string"
+old=Except.error "invalid dynamic string" converted=Except.error "invalid dynamic string"
+old=Except.ok #[(29, { data := #[255] }), (14, { data := #[] })] converted=Except.ok #[(29, { data := #[255] }), (14, { data := #[] })]
+#[] 15 Except.ok 1
+#[] 29 Except.ok 1
+#[0, 81] 15 Except.error "different original path spelling"
+#[0, 81] 29 Except.error "different original path spelling"
+#[47, 110, 111, 110, 101, 120, 105, 115, 116, 101, 110, 116] 15 Except.error "different original path spelling"
+#[47, 110, 111, 110, 101, 120, 105, 115, 116, 101, 110, 116] 29 Except.error "different original path spelling"
+#[47, 110, 111, 110, 101, 120, 105, 115, 116, 101, 110, 116, 0, 81] 15 Except.error "different original path spelling"
+#[47, 110, 111, 110, 101, 120, 105, 115, 116, 101, 110, 116, 0, 81] 29 Except.error "different original path spelling"
+old=Except.error "invalid dynamic string" converted=Except.error "invalid dynamic string"
+old=Except.error "invalid dynamic string" converted=Except.error "invalid dynamic string"
+old=Except.ok #[(29, { data := #[255] }), (14, { data := #[] })] converted=Except.ok #[(29, { data := #[255] }), (14, { data := #[] })]
