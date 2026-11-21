@@ -3,7 +3,7 @@
 Authenticated c5b native `067601fe…` admits ADD foo then ADD bar on both
 checked-in compiled i386 clients. The same stock C program restarts with two
 independent enumerations: its original compiled `_DYNAMIC` operand and the
-current PT_DYNAMIC. Neither observation prescribes a new table layout.
+current PT_DYNAMIC. Neither observation prescribes a new table layout. The four-role theorem reads initial memory. On the compiled and stripped package files, all eight observed main-image loader store locations avoid the bytes that determine both printed name lists. The active debugger value itself lies inside the table and can change. [Post-link scope and 98 guest observations](loader-writes/README.md)
 
 On **each exact added output**, all three c5b edits publish successfully:
 
