@@ -1,0 +1,202 @@
+--- a/ProjectedRoles.lean
++++ b/ProjectedRoles.lean
+@@ -1,3 +1,4 @@
++import SourceCoordinate
+ import CacheProjection
+ import PathScalarRecords
+ import SelectedWorld
+@@ -35,6 +36,7 @@
+   bounds : v.dynamicExtents (emit src ws) origin = #[extent]
+   poolRead : v.mappedPool (emit src ws) layers rows = .ok (poolAddr,pool)
+   strings : pathRoleStrings pool rows = .ok refs
++  source : SourceCoordinate src ws v.format rows pool
+ 
+ /-- Elect only source-planned program fields, source byte windows and row cells.
+ No emitted file reader is called by this acquisition. -/
+@@ -46,7 +48,8 @@
+   let ⟨one⟩ ← demand (exts = #[e]) "ambiguous projected runtime DYNAMIC"
+   let width := e.len/v.format.dynamic.size*v.format.dynamic.size
+   let ⟨area,backing⟩ ← marked (v.runtimeOrigin (some layers) src e.pos width)
+-  let ⟨rs,decoded⟩ ← qualifyFields v.format src ws area n
++  let ⟨observed,originalRows⟩ ← marked (qualifyFields v.format src ws area n)
++  let ⟨rs,decoded⟩ := observed
+   let ⟨addr,ha⟩ ← marked (dynamicValue rs 5 "runtime string-table coordinate" "missing tag")
+   let ⟨size,hs⟩ ← marked (dynamicValue rs 10 "runtime string-table coordinate" "missing tag")
+   let ⟨poolArea,hp⟩ ← marked (v.runtimeOrigin (some layers) src addr size)
+@@ -68,6 +71,7 @@
+   have futurePool := (RuntimePathStop.sameOrigin v src ws layers addr size).trans hp
+   return ⟨e,rs,addr,pool,refs,dyn,bounds,by
+     simp only [View.mappedPool,ha,hs,View.runtimeBytes,futurePool,bind,Except.bind,pure,Except.pure]
+-    exact congrArg (fun b => Except.ok (addr,b)) bytes,strings⟩
++    exact congrArg (fun b => Except.ok (addr,b)) bytes,strings,
++    ⟨area,n,poolArea,⟨⟨rs,decoded⟩,originalRows,rfl⟩,bytes⟩⟩
+ end CacheRoles
+ #print axioms CacheRoles.runtimeRead
+--- a/LinkedPair.lean
++++ b/LinkedPair.lean
+@@ -1,3 +1,4 @@
++import SourceCoordinate
+ import LinkedAcquisition
+ import RoleOutcome
+ open Patchelf.Elf ClassView StoredNeeded RuntimePathStop NameWalk
+@@ -7,6 +8,12 @@
+ 
+ abbrev LinkedAdmission (raw : ByteArray) := (a : Rows) → (p : ByteArray) → (x : PathStrings) →
+   (b : Rows) → (q : ByteArray) → (y : PathStrings) →
++  pathRoleStrings p a = .ok x → pathRoleStrings q b = .ok y →
++  Except String (PLift (RoleOutcome.left raw force a x = RoleOutcome.right b y))
++
++abbrev SourceAdmission (raw src : ByteArray) (xs ys : Words) (v : View) :=
++  (a : Rows) → (p : ByteArray) → (x : PathStrings) → (b : Rows) → (q : ByteArray) → (y : PathStrings) →
++  SourceCoordinate src xs v.format a p → SourceCoordinate src ys v.format b q →
+   pathRoleStrings p a = .ok x → pathRoleStrings q b = .ok y →
+   Except String (PLift (RoleOutcome.left raw force a x = RoleOutcome.right b y))
+ 
+@@ -24,7 +31,7 @@
+ 
+ private def note (raw : ByteArray) (a b : LinkedState) := a.snd=b.snd ∧ OldRows force raw a=NewRows b
+ 
+-private def pairStep (src raw : ByteArray) (xs ys : Words) (v : View) (accept : LinkedAdmission force raw)
++private def pairStep (src raw : ByteArray) (xs ys : Words) (v : View) (accept : SourceAdmission force raw src xs ys v)
+     (sec : ClassView.Section) (a b : LinkedState) (before : note force raw a b) :
+     Except String {next : LinkedState × LinkedState //
+       linkedStep v (emit src xs) sec a = .ok (.yield next.1) ∧
+@@ -47,29 +54,30 @@
+         let area : Span := ⟨sec.file.pos,sec.file.len/v.format.dynamic.size*v.format.dynamic.size⟩
+         let ⟨original,_⟩ ← marked (v.format.rows src area)
+         let run (ws : Words) (r : LinkedState) :
+-            Except String {role : PathNameRole //
++            Except String ((role : PathNameRole) × SourceCoordinate src ws v.format role.rows role.pool × PLift (
+               linkedStep v (emit src ws) sec r = .ok (.yield ⟨r.fst.push role,r.snd⟩) ∧
+-              pathRoleStrings role.pool role.rows = .ok role.strings} := do
+-          let ⟨rows,hrows⟩ ← qualifyFields v.format src ws area original.size
++              pathRoleStrings role.pool role.rows = .ok role.strings)) := do
++          let ⟨record,acquired⟩ ← marked (qualifyFields v.format src ws area original.size)
++          let ⟨rows,hrows⟩ := record
+           let ⟨p,bytes⟩ ← originalSpan src ws pool.file
+           let ⟨refs,observed⟩ ← marked (pathRoleStrings p rows)
+-          return ⟨⟨sec.file,0,[],rows,p,#[],refs,#[]⟩,by
++          return ⟨⟨sec.file,0,[],rows,p,#[],refs,#[]⟩,⟨area,original.size,pool.file,⟨⟨rows,hrows⟩,acquired,rfl⟩,bytes⟩,⟨by
+             unfold linkedStep
+             rw [if_pos live]
+             simp only [hp,emit_size,fits,need,↓reduceIte,bind,Except.bind,pure,Except.pure]
+             rw [if_neg sym]
+             rw [show (⟨sec.file.pos,sec.file.len/v.format.dynamic.size*v.format.dynamic.size⟩ : Span) = area from rfl,hrows]
+-            simp only [bytes,observed],observed⟩
+-        let ⟨x,rx,hx⟩ ← run xs a
+-        let ⟨y,ry,hy⟩ ← run ys b
+-        let ⟨eq⟩ ← accept x.rows x.pool x.strings y.rows y.pool y.strings hx hy
++            simp only [bytes,observed],observed⟩⟩
++        let ⟨x,sx,⟨rx,hx⟩⟩ ← run xs a
++        let ⟨y,sy,⟨ry,hy⟩⟩ ← run ys b
++        let ⟨eq⟩ ← accept x.rows x.pool x.strings y.rows y.pool y.strings sx sy hx hy
+         return ⟨(⟨a.fst.push x,a.snd⟩,⟨b.fst.push y,b.snd⟩),rx,ry,before.1,by
+           change ((a.fst.push x).map _) = ((b.fst.push y).map _)
+           simp only [Array.map_push]
+           exact congr (congrArg Array.push before.2) eq⟩
+   else return ⟨(a,b),by unfold linkedStep; rw [if_neg live]; rfl,by unfold linkedStep; rw [if_neg live]; rfl,before⟩
+ 
+-def linkedPair (src raw : ByteArray) (xs ys : Words) (v : View) (accept : LinkedAdmission force raw) :
++def linkedPairFrom (src raw : ByteArray) (xs ys : Words) (v : View) (accept : SourceAdmission force raw src xs ys v) :
+     Except String (LinkedAnswer force src raw xs ys v) := do
+   let ⟨⟨a,b⟩,rx,ry,hs,hr⟩ ← walk v.sections.toList ⟨#[],#[]⟩ ⟨#[],#[]⟩ ⟨rfl,by simp [OldRows,NewRows]⟩
+   return ⟨a,b,by simpa only [Array.forIn_toList] using rx,by simpa only [Array.forIn_toList] using ry,hs,hr⟩
+@@ -86,5 +94,8 @@
+       return ⟨last,by simpa only [List.forIn_cons,hx,bind,Except.bind] using rx,
+         by simpa only [List.forIn_cons,hy,bind,Except.bind] using ry,done'⟩
+ 
++def linkedPair (src raw : ByteArray) (xs ys : Words) (v : View) (accept : LinkedAdmission force raw) :=
++  linkedPairFrom force src raw xs ys v fun a p x b q y _ _ => accept a p x b q y
++
+ end CacheRoles
+ #print axioms CacheRoles.linkedPair
+--- a/SearchRoleJudge.lean
++++ b/SearchRoleJudge.lean
+@@ -5,15 +5,18 @@
+ private def gate (p : Prop) [Decidable p] (msg : String) : Except String (PLift p) :=
+   if h : p then return ⟨h⟩ else throw msg
+ 
+-def certify (force : Bool) (oldPool plannedPool text : ByteArray) (rows : Rows) : Except String
++def certifyWith (force : Bool) (oldPool plannedPool text : ByteArray) (rows : Rows)
++    (atName : (i : Nat) → (o : Option ByteArray) → Decidable ((StringTable.mk plannedPool).lookup i = o)) : Except String
+     (PLift (∀ x y, pathRoleStrings oldPool rows = .ok x → pathRoleStrings plannedPool (rows.map (retag force)) = .ok y →
+       left text force rows x = right (rows.map (retag force)) y)) := do
+   let ⟨one⟩ ← gate ((rows.filter (fun r => pathTag r.1)).size = 1) "expected one original path"
+   let ⟨nonempty⟩ ← gate (text.isEmpty = false) "empty path request"
+   let ⟨ok⟩ ← gate (∀ i : Fin rows.size, let r := rows[i]; pathStringTag r.1 = true → pathTag r.1 = false →
+     ((StringTable.mk oldPool).lookup r.2).isSome = true) "unreadable retained original name"
+-  let ⟨names⟩ ← gate (∀ i : Fin rows.size, let r := rows[i]; pathStringTag r.1 = true →
+-    (StringTable.mk plannedPool).lookup r.2 = if pathTag r.1 then some text else (StringTable.mk oldPool).lookup r.2) "incorrect projected string reference"
++  let ⟨names⟩ ← @gate (∀ i : Fin rows.size, let r := rows[i]; pathStringTag r.1 = true →
++    (StringTable.mk plannedPool).lookup r.2 = if pathTag r.1 then some text else (StringTable.mk oldPool).lookup r.2) (by
++      letI (i : Nat) (o : Option ByteArray) : Decidable ((StringTable.mk plannedPool).lookup i = o) := atName i o
++      infer_instance) "incorrect projected string reference"
+   have valid : Readable oldPool rows := by
+     intro r hm; obtain ⟨i,hi,rfl⟩ := Array.getElem_of_mem hm; exact ok ⟨i,hi⟩
+   have expected : Expected oldPool plannedPool text rows := by
+@@ -24,5 +27,13 @@
+     cases Except.ok.inj (hx.symm.trans before)
+     cases Except.ok.inj (hy.symm.trans after)
+     exact effect⟩
++def certify (force : Bool) (oldPool plannedPool text : ByteArray) (rows : Rows) :=
++  certifyWith force oldPool plannedPool text rows fun _ _ => inferInstance
++
++theorem certifyWith_eq (force : Bool) (p q text : ByteArray) (rows : Rows) (d) :
++    certifyWith force p q text rows d = certify force p q text rows := by
++  unfold certify
++  congr 1
++  exact Subsingleton.elim _ _
+ end Patchelf.Research.SearchRole
+ #print axioms Patchelf.Research.SearchRole.certify
+--- a/SelectSchedules.lean
++++ b/SelectSchedules.lean
+@@ -1,3 +1,4 @@
++import PhysicalDecision
+ import FixedSchedules
+ import PairedWorlds
+ import LinkedPair
+@@ -14,6 +15,19 @@
+     let ⟨effects⟩ ← SearchRole.certify force pool fresh text rows
+     return ⟨by subst next; exact effects refs found oldRead newRead⟩
+ 
++private def atJudge (force : Bool) (src text : ByteArray) (xs ys : Words) (v : View)
++    (ly : Licensed src ys []) : SourceAdmission force text src xs ys v :=
++  fun rows pool refs next fresh found _ z oldRead newRead => do
++    let ⟨changed⟩ ← demand (next=rows.map (SearchRole.retag force)) "fitting changed a retained DYNAMIC row"
++    let ⟨effects⟩ ← SearchRole.certifyWith force pool fresh text rows
++      (SearchCell.decideAt src ys z.poolFile fresh · ly z.spelling ·)
++    return ⟨by subst next; exact effects refs found oldRead newRead⟩
++
++theorem site_eq (force : Bool) (src text : ByteArray) (xs ys : Words) (v : View) (ly)
++    (a p x b q y old fresh hx hy) :
++    atJudge force src text xs ys v ly a p x b q y old fresh hx hy = judge force text a p x b q y hx hy := by
++  simp only [atJudge, judge, SearchRole.certifyWith_eq]
++
+ def selectSchedulesMode (force : Bool) (src text : ByteArray) (xs ys : Words) (v : View)
+     (lx : Licensed src xs []) (ly : Licensed src ys []) (vx : view (emit src xs)=.ok v) (vy : view (emit src ys)=.ok v)
+     : Except String ((s : PathNameSource) × (t : PathNameSource) × PLift (pathNameSource (emit src xs)=.ok (some s) ∧
+@@ -22,10 +36,10 @@
+   let ⟨after,ha⟩ ← fixedAt src ys v ly vy
+   let ⟨order⟩ ← demand (after=before) "fitting changed ordered PHT selections"
+   let ⟨dynamic⟩ ← demand (v.segments.any (·.kind == 2)=true) "no selected DYNAMIC"
+-  let f := judge force text
+-  let link ← linkedPair force src text xs ys v f
++  let f := atJudge force src text xs ys v ly
++  let link ← linkedPairFrom force src text xs ys v f
+   let worlds ← pairedWorlds force src text xs ys v lx ly before fun _ _ u z =>
+-    f u.rows u.pool u.refs z.rows z.pool z.refs u.strings z.strings
++    f u.rows u.pool u.refs z.rows z.pool z.refs u.source z.source u.strings z.strings
+   let a : PathNameSource := ⟨v,link.old.2,link.old.1,worlds.left⟩
+   let b : PathNameSource := ⟨v,link.fresh.2,link.fresh.1,worlds.right⟩
+   return ⟨a,b,⟨readSource hb.format hb.activeFile hb.viewOK dynamic link.oldRead hb.worlds worlds.before,
+--- a/ReachedJudge.lean
++++ b/ReachedJudge.lean
+@@ -8,7 +8,7 @@
+ macro "reduceJudge" : tactic => do
+   let j := mkIdent ((Name.num `_private.SelectSchedules 0).str "CacheRoleMode" |>.str "judge")
+   let g := mkIdent ((Name.num `_private.SearchRoleJudge 0).str "Patchelf" |>.str "Research" |>.str "SearchRole" |>.str "gate")
+-  `(tactic| simp only [$j:ident, demand, SearchRole.certify, $g:ident, dif_pos, true_and, * ,bind,Except.bind,pure,Except.pure,Except.isOk,Except.toBool])
++  `(tactic| simp only [$j:ident, demand, SearchRole.certify, SearchRole.certifyWith, $g:ident, dif_pos, true_and, * ,bind,Except.bind,pure,Except.pure,Except.isOk,Except.toBool])
+ namespace CacheRoleMode
+ 
+ /-- The cells come from the two ordered source assignments. Each interval includes its own NUL. -/
