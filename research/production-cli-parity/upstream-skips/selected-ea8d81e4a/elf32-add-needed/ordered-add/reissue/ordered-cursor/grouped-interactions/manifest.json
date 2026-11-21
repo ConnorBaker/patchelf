@@ -1,0 +1,51 @@
+{
+  "inputs": {
+    "libbar.so": "69b30fc6bf979c3375df2c1b69f18614b76ed3684e47257c4da96b146779f43f",
+    "add-needed-anchor.2": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "add-needed-anchor-stripped.2": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+    "libfoo.so": "3cf982ec86f9a9875c7a84c1088e7f63529ba89da479218d901946b095aa4135"
+  },
+  "native": {
+    "source": "c5b5a9143c1ee13596fdb48b09936602520f6df8",
+    "sha256": "067601fe6bf08e48011667eed3a5ceebbdb197ee18c867fd518e5008cb175f9d"
+  },
+  "VM": {
+    "source": "a75dad61c434e9cf94b41f09e26de54240180145",
+    "Main.olean": "918e0e1bbd433398391b2d9faff2a1444fd7edb7a6e2d662af23427615762e16",
+    "Flags.lean": "295f7081b9b91d8f1027ae85821db20d241863ad9086c449e1965298bf173403",
+    "normal_binding_authority": "1100c67a7d85ba547542df5d00d860054a1a084a",
+    "launch_as_run": "#!/usr/bin/env python3\nimport json,os,subprocess,sys\nfrom pathlib import Path\nd=Path(__file__).parent;p=d/'Command.lean'\np.write_text('import Patchelf.Main\\n#eval do\\n  let rc \u2190 _root_.main '+json.dumps(sys.argv[1:])+'\\n  if rc != 0 then throw (IO.userError (\"CLI status \" ++ toString rc))\\n')\ne=dict(os.environ,LEAN_PATH='/dev/shm/ordered-dependency-jaDZoaky/collection')\nsys.exit(subprocess.run(['/tmp/patchelf-lean-toolchains/lean-4.29.1-linux_aarch64/bin/lean',str(p)],env=e).returncode)\n",
+    "portable_launch": "same main call, LEAN_BIN and LEAN_PATH supplied explicitly"
+  },
+  "upstream": {
+    "source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "sha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261"
+  },
+  "runtime": {
+    "usr/bin/qemu-i386-static": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483",
+    "cross-i386/prefix/usr/i686-linux-gnu/lib/ld-linux.so.2": "2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc",
+    "cross-i386/prefix/usr/i686-linux-gnu/lib/libc.so.6": "31f35ed4544db60e6d236b5a12ae4db9548c2d64be1bbd159ce7bba42b1f01aa"
+  },
+  "counts": {
+    "c5b": {
+      "commands": 16,
+      "refusals_or_aborts": 4,
+      "incorrect_success": 10,
+      "correct_success": 2
+    },
+    "a75": {
+      "commands": 16,
+      "refusals_or_aborts": 4,
+      "incorrect_success": 4,
+      "correct_success": 8
+    },
+    "upstream": {
+      "commands": 16,
+      "refusals_or_aborts": 4,
+      "incorrect_success": 10,
+      "correct_success": 2
+    }
+  },
+  "actual_guest_runs": 72,
+  "claim": "finite existing native and actual Main VM commands/stock guest observations; no new native or universal theorem"
+}
