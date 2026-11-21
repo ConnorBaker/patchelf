@@ -1,0 +1,182 @@
+{
+  "native": {
+    "machine": "AArch64",
+    "tag_offset": 65248,
+    "one_linked_name_byte": 65603,
+    "cases": {
+      "control": {
+        "size": 67512,
+        "source": "6edeb193090887b70bc750b3e2c95a022f935aea1b07241e7386643dcd389e46",
+        "output": "1f5078b6a6a9249cc1843222157e8415d37efe71aa0faae14d1417e546ddd76e",
+        "validate_source": [
+          0,
+          "",
+          ""
+        ],
+        "validate_output": [
+          0,
+          "",
+          ""
+        ],
+        "ordinary_force": [
+          0,
+          "",
+          ""
+        ],
+        "ordinary_same": true,
+        "ordinary_diffs": [
+          [
+            65248,
+            29,
+            15
+          ]
+        ],
+        "ordinary_size": 67512,
+        "validate_ordinary": [
+          0,
+          "",
+          ""
+        ],
+        "guest": [
+          "37",
+          "37"
+        ]
+      },
+      "split": {
+        "size": 67512,
+        "source": "b60c07a02b3f7be3215f7e9a56fe05a3a11974948ee948090b3bf50623eb640d",
+        "output": "07d35bc53acaadda15c8a5da5eef8f4311d380deb714744d5ff2c0547dd78f44",
+        "validate_source": [
+          0,
+          "",
+          ""
+        ],
+        "validate_output": [
+          0,
+          "",
+          ""
+        ],
+        "ordinary_force": [
+          0,
+          "",
+          ""
+        ],
+        "ordinary_same": true,
+        "ordinary_diffs": [
+          [
+            65248,
+            29,
+            15
+          ]
+        ],
+        "ordinary_size": 67512,
+        "validate_ordinary": [
+          0,
+          "",
+          ""
+        ],
+        "guest": [
+          "37",
+          "37"
+        ]
+      },
+      "path": {
+        "size": 67512,
+        "source": "b1db1ae0caf10975a56cc20143f9b087b6d62dc5d2577a2f92badef599d465cf",
+        "output": "497b6740e8af987c49575e20c6a0b3e8f19cbbed9fed1a41d7910ef919a0dd70",
+        "validate_source": [
+          0,
+          "",
+          ""
+        ],
+        "validate_output": [
+          0,
+          "",
+          ""
+        ],
+        "ordinary_force": [
+          0,
+          "",
+          ""
+        ],
+        "ordinary_same": false,
+        "ordinary_diffs": [
+          [
+            65248,
+            29,
+            15
+          ],
+          [
+            65617,
+            88,
+            79
+          ]
+        ],
+        "ordinary_size": 67512,
+        "validate_ordinary": [
+          0,
+          "",
+          ""
+        ],
+        "guest": [
+          "37",
+          "37"
+        ]
+      }
+    }
+  },
+  "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "linker": "GNU ld (GNU Binutils for Ubuntu) 2.42",
+  "baseline": {
+    "modules": 24,
+    "lines": 4720,
+    "delta": {},
+    "kernel": "'PackageRpath.Action.fromOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "cases": {
+      "control": "qualifier accepted; ordinary output equals construction",
+      "split": "linked and runtime names differ",
+      "path": "linked and runtime names differ"
+    }
+  },
+  "stored_29ab65ee9": {
+    "control": "stored-index constructor accepted",
+    "split": "linked and runtime names differ",
+    "path": "linked and runtime names differ"
+  },
+  "separate": {
+    "modules": 24,
+    "lines": 4733,
+    "delta": {
+      "Runtime": {
+        "source": "3b7d1125a9d0971f9b88284109457011dbcf50f840220884dbddd1e00e643059",
+        "interface": "e8ad0bd1adf008ab3c782913421864b3534d36afa3cc9c357fb869a77627d8af",
+        "old": 132,
+        "new": 133
+      },
+      "Qualify": {
+        "source": "d1f5ef53936c19f76b1d51d74eeab906cc35f43ee706721f13034e4f9361eb22",
+        "interface": "b558d1bdc09612f626e240f6d7ddc5388edfec637d44a981ead4493ac381506f",
+        "old": 53,
+        "new": 58
+      },
+      "SourceAction": {
+        "source": "a32ef4f8370ae200803eeb9802b4bd7504f8193844450fc6d74b6951525444f3",
+        "interface": "e5b75fa44959a1effa4d17f9c952dc870aa69abb34a329d749ba15e63ef3d3a1",
+        "old": 53,
+        "new": 53
+      },
+      "Package": {
+        "source": "53d5c247f7dc6cd971ebfc77016b3209712e467bdfddfba049fa3ca50a726de1",
+        "interface": "674a4236a2f43925c7dbbd2d8f514c7e2f9ff9f09dc2065ffbddf4823aa1fe64",
+        "old": 53,
+        "new": 60
+      }
+    },
+    "kernel": "'PackageRpath.Action.fromOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "cases": {
+      "control": "qualifier accepted; ordinary output equals construction",
+      "split": "qualifier accepted; ordinary output equals construction",
+      "path": "final original path occurrence has another spelling or is absent"
+    }
+  }
+}

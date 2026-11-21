@@ -1,0 +1,146 @@
+--- a/Runtime.lean
++++ b/Runtime.lean
+@@ -77,5 +77,6 @@
+ /-- Every premise is read from the original bytes or the proposed single scalar
+     assignment, including both header elections and the independently mapped pool. -/
+-structure Rights (src : ByteArray) (ws : Words) (refs : Array (Nat × ByteArray)) where
++structure Rights (src : ByteArray) (ws : Words) (refs : Array (Nat × ByteArray))
++    (linkedRefs : Array (Nat × ByteArray) := refs) where
+   head : Header
+   trace : List Span
+@@ -98,5 +99,5 @@
+   sectionFits : head.dyn.file.within src.size = true
+   linkedCopied : head.pool.file ∈ frame
+-  linkedNames : refStrings (head.pool.file.bytes src) rows.toArray = .ok refs
++  linkedNames : refStrings (head.pool.file.bytes src) rows.toArray = .ok linkedRefs
+   copied : ∀ s ∈ trace, s ∈ frame
+   poolCopied : pool ∈ frame
+@@ -106,5 +107,5 @@
+   names : refStrings (pool.bytes src) rows.toArray = .ok refs
+
+-theorem Rights.fresh (r : Rights src ws refs) : read (emit src ws) = .ok refs := by
++theorem Rights.fresh (r : Rights src ws refs linkedRefs) : read (emit src ws) = .ok refs := by
+   have headers := (tables src.size).replay r.roots (dst := emit src ws)
+     (fun s mem => emit_read r.license (r.copied s mem))
+@@ -122,5 +123,5 @@
+   exact r.names
+
+-theorem Rights.linked (r : Rights src ws refs) : linkedRead (emit src ws) = .ok refs := by
++theorem Rights.linked (r : Rights src ws refs linkedRefs) : linkedRead (emit src ws) = .ok linkedRefs := by
+   have headers := (tables src.size).replay r.roots (dst := emit src ws)
+     (fun s mem => emit_read r.license (r.copied s mem))
+--- a/Qualify.lean
++++ b/Qualify.lean
+@@ -9,7 +9,7 @@
+ /-- Acquire the actual PT and linked owners from the original file. The two
+     pools may have independent file backing if they decode the same names. -/
+-def acquire (src : ByteArray) (words : α → Words)
++def acquireBoth (src : ByteArray) (words : α → Words)
+     (choose : Header → List Row → Except String (α × List Row × List Span)) :
+-    Except String ((a : α) × (refs : Array (Nat × ByteArray)) × Rights src (words a) refs) := do
++    Except String ((a : α) × (refs linked : Array (Nat × ByteArray)) × Rights src (words a) refs linked) := do
+   let ⟨((v,p,s),trace),root⟩ ← marked ((tables src.size).run src)
+   let ⟨i,chosen⟩ ← marked (uniqueIndex v.segments (·.kind == 2) "runtime DYNAMIC")
+@@ -33,12 +33,17 @@
+   let ⟨refs,names⟩ ← marked (refStrings (pool.bytes src) wanted.toArray)
+   let ⟨linkedRefs,ln⟩ ← marked (refStrings (linked.file.bytes src) wanted.toArray)
+-  let ⟨equal⟩ ← check (linkedRefs = refs) "linked and runtime names differ"
+-  have sectionNames := ln.trans (congrArg Except.ok equal)
+   let frame := pool :: linked.file :: (extra ++ trace)
+   let ⟨license⟩ ← check (Licensed src (words a) frame) "tag conflicts with header or pool"
+   let some pref := prefix? src (words a) frame h wanted | throw "prefix not licensed"
+-  return ⟨a,refs,⟨h,trace,frame,i,wanted,pool,root,chosen,back,origin,same,fits,
+-    di,diOK,dyOK,linkOK,kind,sectionFits,(by simp [frame,h]),sectionNames,
++  return ⟨a,refs,linkedRefs,⟨h,trace,frame,i,wanted,pool,root,chosen,back,origin,same,fits,
++    di,diOK,dyOK,linkOK,kind,sectionFits,(by simp [frame,h]),ln,
+     (fun a mem => by simp [frame,mem]),(by simp [frame]),license,pref.down,coords,names⟩⟩
++
++def acquire (src : ByteArray) (words : α → Words)
++    (choose : Header → List Row → Except String (α × List Row × List Span)) :
++    Except String ((a : α) × (refs : Array (Nat × ByteArray)) × Rights src (words a) refs) := do
++  let ⟨a,mapped,linked,r⟩ ← acquireBoth src words choose
++  let ⟨equal⟩ ← check (linked = mapped) "linked and runtime names differ"
++  return ⟨a,mapped,equal ▸ r⟩
+
+ def source (src : ByteArray) (pos : Nat) :
+--- a/SourceAction.lean
++++ b/SourceAction.lean
+@@ -12,8 +12,8 @@
+   else none
+
+-def original (src : ByteArray) := acquire src (fun _ : Unit => ([] : Words)) fun h rs =>
++def original (src : ByteArray) := acquireBoth src (fun _ : Unit => ([] : Words)) fun h rs =>
+   pure ((),rs,[h.dyn.file])
+
+-def support (r : Rights src [] refs) := r.pool :: r.head.pool.file :: r.head.field r.rows.length .tag ::
++def support (r : Rights src [] refs linkedRefs) := r.pool :: r.head.pool.file :: r.head.field r.rows.length .tag ::
+   (r.rows.zipIdx.flatMap (fun (row,i) => if row.1=29 then [r.head.field i .value]
+       else [r.head.field i .tag,r.head.field i .value])) ++ r.trace
+@@ -35,7 +35,7 @@
+   simpa only [← List.map_toArray,before] using n
+
+-def repaired (r : Rights src [] refs) (l : Licensed src (tagWords r.head r.rows) (support r))
++def repaired (r : Rights src [] refs linkedRefs) (l : Licensed src (tagWords r.head r.rows) (support r))
+     (p : Prefix src (tagWords r.head r.rows) (support r) r.head (r.rows.map promote)) :
+-    Rights src (tagWords r.head r.rows) (refs.map promote) :=
++    Rights src (tagWords r.head r.rows) (refs.map promote) (linkedRefs.map promote) :=
+   { head := r.head, trace := r.trace, frame := support r, index := r.index,
+     rows := r.rows.map promote, pool := r.pool, roots := r.roots, election := r.election,
+--- a/Package.lean
++++ b/Package.lean
+@@ -5,21 +5,27 @@
+
+ structure Meaning (src wanted out : ByteArray) : Prop where
+-  reads : ∃ old, RetagPackage.read src = .ok old ∧ linkedRead src = .ok old ∧
+-    RetagPackage.read out = .ok (old.map promote) ∧ linkedRead out = .ok (old.map promote) ∧
+-    SelectedPath.active (old.map promote) = some (15,wanted)
++  reads : ∃ mapped linked, RetagPackage.read src = .ok mapped ∧ linkedRead src = .ok linked ∧
++    RetagPackage.read out = .ok (mapped.map promote) ∧ linkedRead out = .ok (linked.map promote) ∧
++    SelectedPath.active (mapped.map promote) = some (15,wanted) ∧
++    SelectedPath.active (linked.map promote) = some (15,wanted)
+
+-private def finish (r : Rights src [] old) (last : finalText old.toList = some wanted)
++private theorem selected (xs : Array (Nat × ByteArray)) (last : finalText xs.toList = some wanted) :
++    SelectedPath.active (xs.map promote) = some (15,wanted) := by
++  have active := allActive xs.toList
++  rw [last] at active
++  simpa [← Array.toList_map] using active
++
++private def finish (r : Rights src [] old linked)
++    (last : finalText old.toList = some wanted ∧ finalText linked.toList = some wanted)
+     (l : Licensed src (tagWords r.head r.rows) (support r))
+     (p : Prefix src (tagWords r.head r.rows) (support r) r.head (r.rows.map promote)) :
+     {out // Meaning src wanted out} :=
+   let target := repaired r l p
+-  ⟨emit src (tagWords r.head r.rows),⟨old,r.fresh,r.linked,target.fresh,target.linked,by
+-    have active := allActive old.toList
+-    rw [last] at active
+-    simpa [← Array.toList_map] using active⟩⟩
++  ⟨emit src (tagWords r.head r.rows),⟨old,linked,r.fresh,r.linked,target.fresh,target.linked,
++    selected old last.1,selected linked last.2⟩⟩
+
+-def use (src wanted : ByteArray) (old : Array (Nat × ByteArray)) (r : Rights src [] old) :
++def use (src wanted : ByteArray) (old linked : Array (Nat × ByteArray)) (r : Rights src [] old linked) :
+     Except String {out // Meaning src wanted out} :=
+-  if last : finalText old.toList = some wanted then
++  if last : finalText old.toList = some wanted ∧ finalText linked.toList = some wanted then
+     if l : Licensed src (tagWords r.head r.rows) (support r) then
+       match prefix? src (tagWords r.head r.rows) (support r) r.head (r.rows.map promote) with
+@@ -31,12 +37,13 @@
+ def construct (src wanted : ByteArray) : Except String {out // Meaning src wanted out} :=
+   match original src with
+-  | .ok ⟨(),old,r⟩ => use src wanted old r
++  | .ok ⟨(),old,linked,r⟩ => use src wanted old linked r
+   | .error msg => .error msg
+
+ structure Resources (src wanted : ByteArray) where
+   old : Array (Nat × ByteArray)
+-  r : Rights src [] old
+-  source : original src = .ok ⟨(),old,r⟩
+-  last : finalText old.toList = some wanted
++  linked : Array (Nat × ByteArray)
++  r : Rights src [] old linked
++  source : original src = .ok ⟨(),old,linked,r⟩
++  last : finalText old.toList = some wanted ∧ finalText linked.toList = some wanted
+   license : Licensed src (tagWords r.head r.rows) (support r)
+   fields : (prefix? src (tagWords r.head r.rows) (support r) r.head (r.rows.map promote)).isSome
