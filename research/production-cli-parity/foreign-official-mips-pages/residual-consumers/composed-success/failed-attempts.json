@@ -1,0 +1,85 @@
+{
+  "scope": "Failed audit harness/proof attempts only, no accepted product changes. Full reductions of two textually equal caller bodies triggered unnecessary allocator unfolding; binding passes by delta-normalizing only compiler matcher aliases. Eager split/recursive simplification hit heartbeat limits. Final proof uses explicit bind and outer-ite success laws. The first leanchecker --help launch omitted SDK from PATH and failed before checking; actual kernels succeeded with pinned SDK PATH. A donor was retired while lower import links were still expected; exactly 120 missing facets were restored from a separately leased source-consistent donor and each SHA matched the sealed original ledger. No affected failed attempt is acceptance evidence.",
+  "attempts": [
+    {
+      "log": "old-OldBinding-sealed.log",
+      "sha256": "244e16ba2e6824185206c7a91f66deac5a73d1f43405954a276bdd3fc1634b72",
+      "bytes": 85914,
+      "excerpt": [
+        "/dev/shm/mips-occupied-ue96juqv/compat/OldBinding.lean:11:14: error: unsolved goals",
+        "case h.h.h.h.h.h.error",
+        "input text : ByteArray",
+        "force : Bool",
+        "interp : Option ByteArray",
+        "page : Nat",
+        "keepOld : Bool",
+        "err : String",
+        "hv : view input = Except.error err",
+        "\u22a2 (do"
+      ]
+    },
+    {
+      "log": "old-final.log",
+      "sha256": "39c5244c7446d813a264a683f20ff956d5ace6cd53294c86446be7139c653726",
+      "bytes": 63667,
+      "excerpt": [
+        "/dev/shm/mips-occupied-ue96juqv/compat/OldBinding.lean:14:4: error: unsolved goals",
+        "case pos.error",
+        "input text : ByteArray",
+        "force : Bool",
+        "interp : Option ByteArray",
+        "page : Nat",
+        "keepOld : Bool",
+        "v : View",
+        "hv : view input = Except.ok v",
+        "early : (!force && interp.isNone) = true"
+      ]
+    },
+    {
+      "log": "leauto.log",
+      "sha256": "452aec6d4b73cf8cd9af5b3ea52ddd247f6dbf6cfbafc794924cd23f4d1e8915",
+      "bytes": 330,
+      "excerpt": [
+        "/dev/shm/mips-occupied-ue96juqv/compat/Compatibility.lean:16:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (400000) has been reached",
+        "",
+        "Note: Use `set_option maxHeartbeats <num>` to set the limit.",
+        "",
+        "Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command."
+      ]
+    },
+    {
+      "log": "fallbackauto.log",
+      "sha256": "e9391f6aa9de06bf063dfce4309b80372d3b9898516fffdbc2024f10d400ac58",
+      "bytes": 1150,
+      "excerpt": [
+        "/dev/shm/mips-occupied-ue96juqv/compat/Compatibility.lean:21:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (400000) has been reached",
+        "",
+        "Note: Use `set_option maxHeartbeats <num>` to set the limit.",
+        "",
+        "Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.",
+        "/dev/shm/mips-occupied-ue96juqv/compat/Compatibility.lean:33:21: warning: This simp argument is unused:",
+        "  hs",
+        "",
+        "Hint: Omit it from the simp argument list.",
+        "  simp only [h\u0335s\u0335,\u0335 \u0335pure_bind]"
+      ]
+    },
+    {
+      "log": "iteproof2.log",
+      "sha256": "753bb94b6584ca8bcc9d863a3a7981a50f6cd425287451dd4689867bb77ee5a7",
+      "bytes": 2710,
+      "excerpt": [
+        "/dev/shm/mips-occupied-ue96juqv/compat/Compatibility.lean:76:28: error: Application type mismatch: The argument",
+        "  pair.right",
+        "has type",
+        "  (!appendedPath refs (if force = true then 15 else 29) text) = true",
+        "but is expected to have type",
+        "  (!decide (?m.526 = true)) = true",
+        "in the application",
+        "  not_bool ?m.526 pair.right",
+        "/dev/shm/mips-occupied-ue96juqv/compat/Compatibility.lean:76:28: error: Application type mismatch: The argument",
+        "  pair.right"
+      ]
+    }
+  ]
+}
