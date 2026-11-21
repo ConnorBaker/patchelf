@@ -1,0 +1,19 @@
+# Stored REPLACE through the compiled cursor and current DYNAMIC
+
+The two ADDs give each source the ordered dependencies libbar.so, libfoo.so, libc.so.6. On all three originals the ordinary a75 editor publishes two occurrences of libbar.so after replacing libfoo.so. The compiled client reads an earlier DYNAMIC location. Both loaded roles and the linked declaration independently select the resulting names in their own order. Both full-file and stripped clients retain their startup version provider libc.so.6. The earlier guest execution, including withdrawal, is recorded in the sibling cross-operations packet.
+
+`ReplaceSource.prepare` computes original nominal assignments and fixed-cursor assignments. An original occurrence of the destination spelling suffices independently at each edited role. Source evidence includes a licensed stored index and a compatible source string pool. The existing `StoredNeeded.decoded` theorem transports the declared version and name reading across extra compatible assignments. The four actual final dependency readings and both complete relocation-selected import and startup packets follow at the returned bytes. Equality of those packets narrows this result to provider-inert renames. A real version-provider rename needs a different requested version action.
+
+`ReplaceSource.unchanged` gives the command-level result for an identity spelling or absent old name when each enrolled original reading is fixed and original nominal assignments preserve all bytes. It returns the bytes in Type, the source-relative dependency and declared effects, and the literal flagFile equation for any successful input read and requested output pathname. All six admitted source results matched the ordinary files. Three edited cases took the changing path; their changed file certificates and actual ordinary invocations were checked separately on a75. The two public caller lemmas retain the real selection and final publication hypotheses. The older whole-provider projection from 8d760236a rejects the nonempty GNU Bloom on all three originals. Its subsequent projectedPair profile demands two symbol records. The genuine counts are five and seven.
+
+The unselected direct comparator adds 40 executable-module lines to Flags on a75. It writes the combined original assignments once and validates original-to-final declared versions, independently elected provider roles, registered strings, objects, relocations and operands. Earlier permission and fallback behavior remains in the general caller for declined requests. Nine normal Main calls with changed, identity and absent-old requests matched saved complete files. The direct comparison still charges output validation at admission. It does not establish its changing public branch from projections alone.
+
+| Measured closure | Modules | Physical lines | Import edges |
+|---|---:|---:|---:|
+| a75 normal Main | 145 | 34,028 | 341 |
+| direct comparator Main | 145 | 34,068 | 341 |
+| original-only layout and registered name/import proofs | 162 | 35,183 | 368 |
+| unchanged ordinary source result | 166 | 35,502 | 375 |
+| combined a75 research and Main | 167 | 35,571 | 376 |
+
+Run `python3 replay.py SDK_BIN SCALAR_PARENT RESEARCH_GIT` with Lean 4.29.1 and a source/facet prefix matching the previous filtered standalone REMOVE receipt (`staged/filtered/staged.gz`). The replay verifies lower digests, strict-compiles the three leaves, checks their kernels, executes the three twice-added originals and compiles the two affected direct-comparator modules. It cleans its temporary directory. Input and prior output file provenance is the parent ordered-cursor scalar case packet. Output hashes and one- or two-table effects are tested through independent actual Main invocations. No native executable was rebuilt for this comparison.

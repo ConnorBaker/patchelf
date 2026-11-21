@@ -1,0 +1,9 @@
+add-needed-anchor.2 libfoo.so->libbar.so: direct and published bytes match
+add-needed-anchor.2 libfoo.so->libfoo.so: direct and published bytes match
+add-needed-anchor.2 absent.so->libbar.so: direct and published bytes match
+add-needed-anchor-stripped.2 libfoo.so->libbar.so: direct and published bytes match
+add-needed-anchor-stripped.2 libfoo.so->libfoo.so: direct and published bytes match
+add-needed-anchor-stripped.2 absent.so->libbar.so: direct and published bytes match
+ordinary.2 libfoo.so->libbar.so: direct and published bytes match
+ordinary.2 libfoo.so->libfoo.so: direct and published bytes match
+ordinary.2 absent.so->libbar.so: direct and published bytes match

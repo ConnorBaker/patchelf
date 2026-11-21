@@ -1,0 +1,56 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -750,6 +750,41 @@
+   let some layers := v.i386Pages src | throw "missing i386 object mapping"
+   ClassView.objectValues v src layers (← ClassView.objectLocations v src)
+ 
++def preparedCursorProvider (src old name : ByteArray) : Except String ByteArray := do
++  let pairs := [(old,name)]
++  let some q := OrderedAdd.dependencyCursor src | throw "unenrolled dependency cursor"
++  let v ← ClassView.view src
++  let some layers := v.i386Pages src | throw "missing i386 pages"
++  let fixed ← v.activeRuntimeRows src q.pos q.len (some layers)
++  let table ← v.runtimeOrigin (some layers) src q.pos ((fixed.size+1)*v.format.dynamic.size)
++  let names ← OrderedAdd.mappedNames src layers fixed
++  let (((f,refs),_),shape) ← (StoredNeeded.requirements src.size).run src
++  let (_,note) ← (StoredNeeded.noRuntimeCache src.size).run src
++  let assignments ← StoredNeeded.assign src pairs f refs
++  let primary := StoredNeeded.writes refs assignments.val
++  let mut extra := []
++  for ((tag,i),j) in fixed.zipIdx do
++    if tag==1 && names.lookup i==some old && old != name then
++      let some target := names.find? (fun n => n.2==name) | throw "no referenced replacement spelling"
++      extra := (← f.stringWord src (table.pos+j*f.dynamic.size) tag target.1)::extra
++  let ws := extra++primary
++  unless StoredNeeded.Licensed src ws (note++shape) do throw "conflicting stored writes"
++  let out := StoredNeeded.emit src ws
++  let _ ← (StoredNeeded.noRuntimeCache out.size).run out
++  let (declared,versions) ← StoredNeeded.interpret src
++  ClassView.need ((← StoredNeeded.interpret out) == (declared.map (StoredNeeded.action pairs),versions)) "declared provider mismatch"
++  let before ← OrderedAdd.dependencyReadings src q
++  ClassView.need ((← OrderedAdd.dependencyReadings out q)==before.map (OrderedAdd.DependencyEdit.request [] [] pairs).apply) "dependency mismatch"
++  let elected ← MappedRequirements.elect src
++  MappedRequirements.checkElected elected out pairs
++  let some callback := NeededReplacement.providerCheck? src pairs | throw "provider rows unavailable"
++  callback out
++  ClassView.retainRuntimeRelocations src out
++  checkI386Imports (← i386Imports src) out
++  ClassView.need ((← i386PathObjects src)==(← i386PathObjects out)) "dependency changes an object"
++  NeededReplacement.retainForeignOperands src out
++  return out
++
+ /-- Independent payloads and the cache are observed on the exact repaired publication. -/
+ def checkedDependencyEdit (input out : ByteArray) (edit : OrderedAdd.DependencyEdit) :
+     Except String {final // OrderedAdd.DependencyMeaning input final edit} := do
+@@ -1113,6 +1148,11 @@
+       if a.has "--print-rpath" then printPathBytes input
+       if a.has "--print-needed" then
+         printNeededLines v input
++    if a.flags.isEmpty && a.values.all (fun p => p.1 == "--output") then
++      if let [(old,name)] := a.replacements then
++        if let .ok out := preparedCursorProvider input old name then
++          return ← publishPathOrNeeded a opts path input out none (replacementAlternative a input) false
++            (some (.request [] [] [(old,name)]))
+     let libs := a.byteStrings "--remove-needed"
+     let paths := a.has "--remove-rpath"
+     let removed ← if ClassView.linuxMips32 input && a.replacements.isEmpty && (a.bytesValue "--add-needed").isNone &&

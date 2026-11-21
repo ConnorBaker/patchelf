@@ -1,0 +1,9 @@
+add-needed-anchor.2 libfoo.so->libfoo.so: Except.ok true
+add-needed-anchor.2 absent.so->libbar.so: Except.ok true
+add-needed-anchor.2 libfoo.so->libbar.so: Except.error "request changes an original field"
+add-needed-anchor-stripped.2 libfoo.so->libfoo.so: Except.ok true
+add-needed-anchor-stripped.2 absent.so->libbar.so: Except.ok true
+add-needed-anchor-stripped.2 libfoo.so->libbar.so: Except.error "request changes an original field"
+ordinary.2 libfoo.so->libfoo.so: Except.ok true
+ordinary.2 absent.so->libbar.so: Except.ok true
+ordinary.2 libfoo.so->libbar.so: Except.error "request changes an original field"
