@@ -28,12 +28,29 @@
   },
   "CoordinateOrder": {
     "direct": {
+      "CoordinateSource": "f7310cf307d5f7e018868f13e1d2c027e82c126da0dc0582181e6f600d2fb451"
+    },
+    "olean": "d1b6adabdef57f1148bf51c65ce0c4fcee47acb80ee06a718a6b7e43a7ebd48f",
+    "physical": 29,
+    "source": "6470728beb771589003d5d4ed37af5a9318a83c1a8fe4943100963a6ff8ef1ad"
+  },
+  "CoordinateSource": {
+    "direct": {
       "CoordinateFrame": "e6fea0e4bbe811823939ab729bf8c30598dbdd0578e12e400c994bdbf0dfa077",
       "SourceImports": "cdcbae4524c8275aaee8e2d1648d080f8d3c29be9b185e86ed47243f84eff662"
     },
-    "olean": "4494bda15f2b044ba6b39d15de47fe8fd73dbb35654f833841cf8a5f339b0227",
-    "physical": 37,
-    "source": "ba02b37408f85d0b2d62df0c39d47d4855944907ad02630421699635b23a8e85"
+    "olean": "f7310cf307d5f7e018868f13e1d2c027e82c126da0dc0582181e6f600d2fb451",
+    "physical": 16,
+    "source": "531d41047ef65fbd7d0572e0e34b4e77cc3b4c25a9216629ee3d469b2aeb9c4f"
+  },
+  "GuardOnly": {
+    "direct": {
+      "VersionEffects": "84fa559d3a966749a595e65179c058c8bbc2829f7e67c9414c9be57f52f778b4",
+      "VersionPairs": "14c47a6a34612d08a4578888b4f94b1039aac34fece879d26c9faa43787bee4e"
+    },
+    "olean": "03e3f646b392cc1d0c41d8536f24b5c51f61cba63b6e579f5a84899a638644a7",
+    "physical": 16,
+    "source": "a4d061fd13e0e3fc1aa56e89a39928709dadd8c3acb0e55551f0d52c1b717d2f"
   },
   "HistoricalCase": {
     "direct": {
@@ -52,6 +69,26 @@
     "olean": "a9f8a505b5e5581905d2f6a9410a6a519384a3821e0f1512121b400f321101aa",
     "physical": 26,
     "source": "56f2c3fd54c8e34edd7a5e20e3142b385566eeb75640a87dd4add617363c6fbb"
+  },
+  "JoinedImport": {
+    "direct": {
+      "CoordinateSource": "f7310cf307d5f7e018868f13e1d2c027e82c126da0dc0582181e6f600d2fb451",
+      "VersionCheck": "c2412ba7fa06e1b96b5bf23ec9a32f6809c56901b5ceef94759637a11c479263"
+    },
+    "olean": "3d29c05a2c7c7c189b77746e3cdf717055983191c05585b84dcbe9af9a2b3b78",
+    "physical": 17,
+    "source": "73f73f9f4f7e34d11c3927521b0c3ff429216ab9a90f9376103464a82f6d6895"
+  },
+  "JoinedLite": {
+    "direct": {
+      "CacheNeed": "ec567ea3668f4a6ed654a4deec46edff781c0be053b5af394f1b8fedc7eda21f",
+      "CoordinateSource": "f7310cf307d5f7e018868f13e1d2c027e82c126da0dc0582181e6f600d2fb451",
+      "CrossVersionSections": "04e7e6d973d9f480abf95bc268ee10e7cbe97b90efca0ee7f719dae2c63f3f68",
+      "GuardOnly": "03e3f646b392cc1d0c41d8536f24b5c51f61cba63b6e579f5a84899a638644a7"
+    },
+    "olean": "2b186ada906d29e6150478c8a74b1b5716a2e86c8e9372a95393b4b8b9b2f2e5",
+    "physical": 19,
+    "source": "faabe523b5b27958d23450c9563e29666b9c2008245778f899c1ef76b3ec75bb"
   },
   "JointVersion": {
     "direct": {
@@ -94,6 +131,14 @@
     "physical": 98,
     "source": "d555ae023063bbdeff91a3fb57c15617feba7dd34de4fb90773f29c88e5b94ed"
   },
+  "PublishCase": {
+    "direct": {
+      "VersionedPublication": "f393f33f83795be0d4be04cb9b602bf4bb5b33601569e934e73e5734afc3e340"
+    },
+    "olean": "10754fe4430a4c344b59cc95824da3dd3ba14c2475ee99805918cddccb075464",
+    "physical": 8,
+    "source": "3813acc06465e1838913cc7950a69e7f95dab73e453ad0dffd020d343cc1baf7"
+  },
   "ReusedCallback": {
     "direct": {
       "ReusedImports": "c91e6fd5ee0238c870a32912ee40723a4dc5a401b25c59025ef92f1a54f246d5",
@@ -129,6 +174,23 @@
     "physical": 103,
     "source": "86d77497e2c56be301f68fc14021af0a1daace32aa91148649bb4771adac03c2"
   },
+  "SamePublication": {
+    "direct": {
+      "SelectedPublication": "a417b5826d5d032758752365957b036873b9bb63d7cf06af56f3156eb78a6c8b",
+      "SlimPublication": "b5b9b9824dc7a20ff4619612876fdb8fc831bbcc87b487ae3c4133f7e5fd8424"
+    },
+    "olean": "70125976786438a6fc92a5848b93e899edba9d80ddfe3a1ba3c555cf4648e7a7",
+    "physical": 8,
+    "source": "2a11b49ee3fd99606db33ca9b01fbbd448a71fb08280163e849615b57c3cba3c"
+  },
+  "SelectedCase": {
+    "direct": {
+      "SelectedPublication": "a417b5826d5d032758752365957b036873b9bb63d7cf06af56f3156eb78a6c8b"
+    },
+    "olean": "b0757b6d96ac245cb2faacb8b0b0d4cd582d161701ba87d1fdb10d8fd78b7e11",
+    "physical": 8,
+    "source": "809119fd764e04a9b6a4b98ec92eaaae42658eaa99c4bf536e68cecab84015ef"
+  },
   "SelectedCoordinates": {
     "direct": {
       "ImportFrame": "314d887f940c267c70e15550df42b2adc77cd7776b15f4d28adc33038443db44"
@@ -136,6 +198,34 @@
     "olean": "4bfa2402909629eac0b75b52dfc32ae9be4f75714942d5bc398202b395028fb2",
     "physical": 22,
     "source": "06d0ec65ad0d86ab3a37b3ba8b8be34585283babf874f3e23cb48a45a86ec3c7"
+  },
+  "SelectedPublication": {
+    "direct": {
+      "JoinedImport": "3d29c05a2c7c7c189b77746e3cdf717055983191c05585b84dcbe9af9a2b3b78",
+      "OriginalAdmission": "582a0fe6673a29b787f3b19c15bb2c9670d53f30e92da5f3e4fcd357d7f68fdc",
+      "OriginalRoles": "8426203b24d3c2e1a0c8b9a88450550ce0c79f9034517fe89f30a592c7c28fbd"
+    },
+    "olean": "a417b5826d5d032758752365957b036873b9bb63d7cf06af56f3156eb78a6c8b",
+    "physical": 11,
+    "source": "de7214afb64ac654ac5ed332f26f15d1bcc1688764528d66f43a0635208c1a42"
+  },
+  "SlimCase": {
+    "direct": {
+      "SlimPublication": "b5b9b9824dc7a20ff4619612876fdb8fc831bbcc87b487ae3c4133f7e5fd8424"
+    },
+    "olean": "8331ff55f10866f680179c77392079adeb829ef7682f0a3d44e30145b4cfd7f9",
+    "physical": 8,
+    "source": "925a0441750def1901909b86027240e1721eeeaa93c8080695658448e841ee03"
+  },
+  "SlimPublication": {
+    "direct": {
+      "JoinedLite": "2b186ada906d29e6150478c8a74b1b5716a2e86c8e9372a95393b4b8b9b2f2e5",
+      "OriginalAdmission": "582a0fe6673a29b787f3b19c15bb2c9670d53f30e92da5f3e4fcd357d7f68fdc",
+      "OriginalRoles": "8426203b24d3c2e1a0c8b9a88450550ce0c79f9034517fe89f30a592c7c28fbd"
+    },
+    "olean": "b5b9b9824dc7a20ff4619612876fdb8fc831bbcc87b487ae3c4133f7e5fd8424",
+    "physical": 11,
+    "source": "a386b91961dcd5feb1a66b9286784366ccb2450451f721baabd629cac7182e3f"
   },
   "SourceImports": {
     "direct": {
@@ -152,5 +242,15 @@
     "olean": "c2412ba7fa06e1b96b5bf23ec9a32f6809c56901b5ceef94759637a11c479263",
     "physical": 14,
     "source": "a7abfa3243d20195b040b552dab15de79ea71c25d4b8d5f1c0c93cd2346a90d8"
+  },
+  "VersionedPublication": {
+    "direct": {
+      "JointVersion": "7dc4f47bcb138cdcd930b9b71b72825b42fc288e6d0c8f86f6d09656b70eb4d3",
+      "OriginalAdmission": "582a0fe6673a29b787f3b19c15bb2c9670d53f30e92da5f3e4fcd357d7f68fdc",
+      "OriginalRoles": "8426203b24d3c2e1a0c8b9a88450550ce0c79f9034517fe89f30a592c7c28fbd"
+    },
+    "olean": "f393f33f83795be0d4be04cb9b602bf4bb5b33601569e934e73e5734afc3e340",
+    "physical": 11,
+    "source": "5dec5488ecdd9c5124d5c461313e3c447ec01dd93e1b3b5dd7645c11e6b569fb"
   }
 }

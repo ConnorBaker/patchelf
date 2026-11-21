@@ -1,5 +1,4 @@
-import SourceImports
-import CoordinateFrame
+import CoordinateSource
 open Patchelf.Elf ClassView StoredNeeded PathVersionNeeds
 open VersionSupport Patchelf.Research.Soname
 local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
@@ -8,14 +7,7 @@ private def qualify (src : ByteArray) (ws : Words) (s t : PathNameSource) : Exce
   let cell ← licensedCell src ws
   for (w,u) in s.worlds.zip t.worlds do
     for (r,v) in w.2.zip u.2 do
-      let ⟨names⟩ ← demand (v.symbols=r.symbols) "names"
-      let ⟨h⟩ ← OrderedImports.cellsAt src ws s t r {v with rows:=r.rows} names cell
-      let ⟨sel⟩ ← allFacts (P:=fun k : Nat => (roots v).filter (·.1 == k)=(roots r).filter (·.1 == k))
-        (fun _ => demand _ "selection") [6,0x6ffffff0]
-      let ⟨ndef⟩ ← demand (defRoots v=#[]) "local version definition"
-      have keep := SelectedCoordinates.agree h (by cases i : t.view.format; cases j : s.view.format; simp_all)
-        (by intro k hk; unfold SelectedCoordinates.address dynamicValue; rw [sel k hk]) ndef
-      let _ := keep
+      let _ ← SelectedCoordinates.role src ws s t r v (by cases i : t.view.format; cases j : s.view.format; simp_all) cell
 def main (args : List String) : IO Unit := do
   let [path] := args | throw (IO.userError "original ELF")
   let src ← IO.FS.readBinFile path
