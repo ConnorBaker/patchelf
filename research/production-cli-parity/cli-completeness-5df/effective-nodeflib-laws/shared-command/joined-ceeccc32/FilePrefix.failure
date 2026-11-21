@@ -1,0 +1,149 @@
+FilePrefix.lean:46:2: error: 'change' tactic failed, pattern
+  (replaceForeignNeeded args out >>= fun v => do
+        let x ← IO.ofExcept (addDynamicNeededBytes v [] 4096 false)
+        let u ←
+          publishPathOrNeeded args (opts dbg) { toString := "INPUT" } src x none (replacementAlternative args src) true
+        pure u)
+      w' =
+    ?m.142
+is not definitionally equal to target
+  (if (OrderedAdd.dependencyCursor src).isSome = true then
+        instMonadEIO._aux_13
+          (match directDependencyRemoval src libs with
+          | Except.ok a => pure a
+          | Except.error e => throw (IO.userError (toString e)))
+          fun out =>
+          instMonadEIO._aux_13
+            (publishPathFile args (opts dbg) { toString := "INPUT" } src out none ⟨ordinaryI386Imports args src, ⋯⟩)
+            fun __do_lift => pure __do_lift
+      else
+        match
+          if (!true || !(args.byteStrings "--add-needed").isEmpty) = true then OrderedAdd.dependencyCursor src
+          else none with
+        | some q =>
+          match
+            match
+              (cacheRemovalPublication src src (replacementAlternative args src)).bind fun final =>
+                if (!(args.byteStrings "--add-needed").isEmpty) = true then
+                  ((noRuntimeCache final.size).run final).bind fun __discr =>
+                    (pure PUnit.unit).bind fun y =>
+                      (checkDependencyRequest src final q args
+                            (OrderedAdd.DependencyEdit.request (args.byteStrings "--add-needed") libs
+                              args.replacements)).bind
+                        fun x => pure final
+                else
+                  (pure PUnit.unit).bind fun y =>
+                    (checkDependencyRequest src final q args
+                          (OrderedAdd.DependencyEdit.request (args.byteStrings "--add-needed") libs
+                            args.replacements)).bind
+                      fun x => pure final with
+            | Except.ok bytes => Except.ok bytes
+            | Except.error a =>
+              (dependencySlots src q
+                    (OrderedAdd.DependencyEdit.request (args.byteStrings "--add-needed") libs args.replacements)).bind
+                fun out =>
+                (cacheRemovalPublication src out (replacementAlternative args src)).bind fun final =>
+                  if (!(args.byteStrings "--add-needed").isEmpty) = true then
+                    ((noRuntimeCache final.size).run final).bind fun __discr =>
+                      (pure PUnit.unit).bind fun y =>
+                        (checkDependencyRequest src final q args
+                              (OrderedAdd.DependencyEdit.request (args.byteStrings "--add-needed") libs
+                                args.replacements)).bind
+                          fun x => pure final
+                  else
+                    (pure PUnit.unit).bind fun y =>
+                      (checkDependencyRequest src final q args
+                            (OrderedAdd.DependencyEdit.request (args.byteStrings "--add-needed") libs
+                              args.replacements)).bind
+                        fun x => pure final with
+          | Except.ok out =>
+            instMonadEIO._aux_13
+              (publishPathFile args (opts dbg) { toString := "INPUT" } src out none ⟨ordinaryI386Imports args src, ⋯⟩)
+              fun __do_lift => pure __do_lift
+          | x =>
+            instMonadEIO._aux_13 (pure out) fun y =>
+              instMonadEIO._aux_13 (replaceForeignNeeded args y) fun replaced =>
+                instMonadEIO._aux_13
+                  (match
+                    addDynamicNeededBytes replaced (args.byteStrings "--add-needed") ((opts dbg).pageSize.getD 4096)
+                      (args.has "--no-clobber-old-sections") with
+                  | Except.ok a => pure a
+                  | Except.error e => throw (IO.userError (toString e)))
+                  fun out =>
+                  match
+                    if (!true || !(args.byteStrings "--add-needed").isEmpty) = true then OrderedAdd.dependencyCursor src
+                    else none with
+                  | some q =>
+                    instMonadEIO._aux_13
+                      (match
+                        (cacheRemovalPublication src out (replacementAlternative args src)).bind fun final =>
+                          if (!(args.byteStrings "--add-needed").isEmpty) = true then
+                            ((noRuntimeCache final.size).run final).bind fun __discr =>
+                              (pure PUnit.unit).bind fun y =>
+                                (checkDependencyRequest src final q args
+                                      (OrderedAdd.DependencyEdit.request (args.byteStrings "--add-needed") libs
+                                        args.replacements)).bind
+                                  fun x => pure final
+                          else
+                            (pure PUnit.unit).bind fun y =>
+                              (checkDependencyRequest src final q args
+                                    (OrderedAdd.DependencyEdit.request (args.byteStrings "--add-needed") libs
+                                      args.replacements)).bind
+                                fun x => pure final with
+                      | Except.ok a => pure a
+                      | Except.error e => throw (IO.userError (toString e)))
+                      fun out =>
+                      instMonadEIO._aux_13
+                        (publishPathFile args (opts dbg) { toString := "INPUT" } src out none
+                          ⟨ordinaryI386Imports args src, ⋯⟩)
+                        fun __do_lift => pure __do_lift
+                  | x =>
+                    instMonadEIO._aux_13
+                      (publishPathOrNeeded args (opts dbg) { toString := "INPUT" } src out none
+                        (replacementAlternative args src) (args.byteStrings "--add-needed").isEmpty)
+                      fun __do_lift => pure __do_lift
+        | x =>
+          instMonadEIO._aux_13 (pure out) fun y =>
+            instMonadEIO._aux_13 (replaceForeignNeeded args y) fun replaced =>
+              instMonadEIO._aux_13
+                (match
+                  addDynamicNeededBytes replaced (args.byteStrings "--add-needed") ((opts dbg).pageSize.getD 4096)
+                    (args.has "--no-clobber-old-sections") with
+                | Except.ok a => pure a
+                | Except.error e => throw (IO.userError (toString e)))
+                fun out =>
+                match
+                  if (!true || !(args.byteStrings "--add-needed").isEmpty) = true then OrderedAdd.dependencyCursor src
+                  else none with
+                | some q =>
+                  instMonadEIO._aux_13
+                    (match
+                      (cacheRemovalPublication src out (replacementAlternative args src)).bind fun final =>
+                        if (!(args.byteStrings "--add-needed").isEmpty) = true then
+                          ((noRuntimeCache final.size).run final).bind fun __discr =>
+                            (pure PUnit.unit).bind fun y =>
+                              (checkDependencyRequest src final q args
+                                    (OrderedAdd.DependencyEdit.request (args.byteStrings "--add-needed") libs
+                                      args.replacements)).bind
+                                fun x => pure final
+                        else
+                          (pure PUnit.unit).bind fun y =>
+                            (checkDependencyRequest src final q args
+                                  (OrderedAdd.DependencyEdit.request (args.byteStrings "--add-needed") libs
+                                    args.replacements)).bind
+                              fun x => pure final with
+                    | Except.ok a => pure a
+                    | Except.error e => throw (IO.userError (toString e)))
+                    fun out =>
+                    instMonadEIO._aux_13
+                      (publishPathFile args (opts dbg) { toString := "INPUT" } src out none
+                        ⟨ordinaryI386Imports args src, ⋯⟩)
+                      fun __do_lift => pure __do_lift
+                | x =>
+                  instMonadEIO._aux_13
+                    (publishPathOrNeeded args (opts dbg) { toString := "INPUT" } src out none
+                      (replacementAlternative args src) (args.byteStrings "--add-needed").isEmpty)
+                    fun __do_lift => pure __do_lift)
+      w' =
+    publishPathOrNeeded args (opts dbg) { toString := "INPUT" } src out none (replacementAlternative args src) true w'
+'MipsRemoval.file_prefix' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
