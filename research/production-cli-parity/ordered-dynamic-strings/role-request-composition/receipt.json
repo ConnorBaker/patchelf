@@ -1,0 +1,51 @@
+{
+  "utc": "2026-11-21T11:28:58Z",
+  "product": "cf186a435416ab49a213ca78c4db4dac9cc227de",
+  "theorems": [
+    "Patchelf.Elf.ClassView.request_after_pathOnly",
+    "Patchelf.Elf.ClassView.RoleRequest.set_then_rename"
+  ],
+  "theoremSourceSHA256": "1268dcc77c29dce3d5fe06ddb482a820e2fe098ca50ec957208d0345010e35f8",
+  "artifactSHA256": "e2aca297012d42f62d97303d9d2293a95a773dfa4fc59e306793e88e58034f95",
+  "axioms": [
+    "propext",
+    "Quot.sound"
+  ],
+  "parent": {
+    "modules": 8,
+    "physical": 2587,
+    "nonblank": 2290,
+    "projectEdges": 7
+  },
+  "sourcePhysical": {
+    "Compose.lean": 33,
+    "Cases.lean": 29,
+    "replay.py": 21
+  },
+  "theoremCone": {
+    "modules": 9,
+    "physical": 2620,
+    "projectEdges": 8
+  },
+  "controlCone": {
+    "modules": 10,
+    "physical": 2649,
+    "projectEdges": 9
+  },
+  "productChanges": 0,
+  "productNativeBuilds": 0,
+  "scope": "All supplied RoleRequest witnesses with exact same request and common enrolled selector. Two successful independent actual rereads identify middle values. No source-only applicability or standalone mixed-command success theorem claimed.",
+  "existingProofSearch": "Existing ordered-path-action/setPathRefs_comp updates present rows and preserves multiplicity; different contract and not a RoleRequest composition proof. Optional Parametric.request_eq supplies old/new agreement only. No existing same-request RoleRequest composition found.",
+  "harnessCorrections": [
+    "Initial compiler invocation omitted --root and refused leaf outside cwd; corrected --root accepted without theorem changes.",
+    "Initial leanchecker help probe lacked pinned lean on PATH and failed before checking; corrected pinned SDK PATH passed."
+  ],
+  "verification": [
+    "strict one-leaf compile",
+    "leanchecker Compose exit0",
+    "63 exact-request pointwise cases",
+    "4 negative generalizations",
+    "self-clean full upper replay rechecks all8 source+available four artifact facet hashes"
+  ],
+  "leases": "All source/product loans released; recipient version_binding_public copied frozen source/olean by value."
+}
