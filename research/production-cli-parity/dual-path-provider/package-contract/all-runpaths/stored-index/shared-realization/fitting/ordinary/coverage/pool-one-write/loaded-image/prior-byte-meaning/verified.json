@@ -1,0 +1,288 @@
+{
+  "revision": "74a206848bb27d4897bb98225b56bb5916509916",
+  "all_research_declarations": 486,
+  "reader_modules": {
+    "Patchelf.Elf.Layout": {
+      "source": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+      "lines": 290,
+      "deps": []
+    },
+    "Patchelf.Elf.Basic": {
+      "source": "18fb6d422ee1d771986a20ca20aca2c2453d73b17bd874577eaf591ac8f6ff4c",
+      "lines": 918,
+      "deps": [
+        "Patchelf.Elf.Layout"
+      ]
+    },
+    "Patchelf.Elf.InterpSection": {
+      "source": "35e0b3a89f46d156c3d939618d42092da37cadb71029933465f991917e5f5b28",
+      "lines": 43,
+      "deps": [
+        "Patchelf.Elf.Basic"
+      ]
+    },
+    "Patchelf.Elf.ClassView": {
+      "source": "c152d3bfa51369912a12989a5cd4b75b1886b20a55fa249f754a3e3d601fc895",
+      "lines": 312,
+      "deps": [
+        "Patchelf.Elf.InterpSection"
+      ]
+    },
+    "Patchelf.Elf.ClassPages": {
+      "source": "61f3e51984577e0029bcac9563853905a5504d5efee86231446fc7497dd0225e",
+      "lines": 81,
+      "deps": [
+        "Patchelf.Elf.ClassView"
+      ]
+    },
+    "Patchelf.Elf.PathBytes": {
+      "source": "58b3ab0cf236d2e65251fdb5ca40cf83c0157f50531ef7669f59a8a316cbef4d",
+      "lines": 16,
+      "deps": []
+    },
+    "Patchelf.Elf.ClassPlacement": {
+      "source": "ff0b291739be873210b76694aa8cdc6ec95534491db58e8a407a143870557828",
+      "lines": 865,
+      "deps": [
+        "Patchelf.Elf.ClassPages",
+        "Patchelf.Elf.PathBytes"
+      ]
+    },
+    "Patchelf.Elf.ClassCacheNotes": {
+      "source": "2b7111e2ef0ac9c949a10593ab588aeb2855e832a3932271e6429fd31b97db32",
+      "lines": 257,
+      "deps": [
+        "Patchelf.Elf.ClassPlacement"
+      ]
+    },
+    "PageOrigin": {
+      "source": "c6d7de524eee06671a5389b31cdc497e8d7f305cbc82aafb6aae3036a4223b1c",
+      "lines": 86,
+      "deps": [
+        "Patchelf.Elf.ClassCacheNotes"
+      ]
+    },
+    "Dense": {
+      "source": "839702ef84b3b7c06f9164880b58ee013e4820269094ecf5dba618af30e8135a",
+      "lines": 47,
+      "deps": [
+        "Patchelf.Elf.ClassPlacement"
+      ]
+    },
+    "Patchelf.Elf.ClassObjects": {
+      "source": "b8aeb77a2f290986886ef07ae126f338f769bdc04e9ff54164ce94c41092d1e4",
+      "lines": 129,
+      "deps": [
+        "Patchelf.Elf.ClassPlacement"
+      ]
+    },
+    "FastOrigin": {
+      "source": "27b73a809ee4b54f931cecaebd6f12c1158f18625e81058e90fa6dce64ff640b",
+      "lines": 72,
+      "deps": [
+        "PageOrigin",
+        "Dense",
+        "Patchelf.Elf.ClassObjects"
+      ]
+    },
+    "Prior86": {
+      "source": "0df73f3b52670bd892ff1b235c42a1c44ce407cb10c537d4c7ee8528624ffb29",
+      "lines": 22,
+      "deps": [
+        "Patchelf.Elf.ClassObjects"
+      ]
+    },
+    "Baseline": {
+      "source": "f7268d99329d5cbb595482a8d9be4b37947af8ffe45cdf33ae7057b64d2b3e76",
+      "lines": 12,
+      "deps": [
+        "Patchelf.Elf.ClassObjects"
+      ]
+    },
+    "ZeroCells": {
+      "source": "280d98d24630dfba1d3b339d490508857161f95786ca293988c6c5f22ab8ffee",
+      "lines": 113,
+      "deps": [
+        "Prior86",
+        "Baseline"
+      ]
+    },
+    "Materialize": {
+      "source": "b62dc786953e960820a5e6efad050120b386c3d533120946143042c111b331c5",
+      "lines": 128,
+      "deps": [
+        "FastOrigin",
+        "ZeroCells"
+      ]
+    },
+    "OriginCases": {
+      "source": "9751bd3162e8be4485b4af98d12ab883f7ca28f2107d11c3efacfcec88f4e7a2",
+      "lines": 27,
+      "deps": [
+        "Materialize"
+      ]
+    },
+    "Reached": {
+      "source": "2787fd155eaf672005fe23108b100e43f64dd0763c438a8588c6871143fa1c6a",
+      "lines": 23,
+      "deps": [
+        "Materialize"
+      ]
+    },
+    "Blocks": {
+      "source": "c0e5168f6345553b929483c6804150c0169ec3806363c9ca888d1cf81e88e89d",
+      "lines": 52,
+      "deps": [
+        "Patchelf.Elf.ClassPlacement"
+      ]
+    },
+    "Fragment": {
+      "source": "0f097f43863afe9a0d79260a7f429a677e22a6c3654e2de33d67aeb71e6f1350",
+      "lines": 76,
+      "deps": [
+        "Blocks"
+      ]
+    },
+    "Traverse": {
+      "source": "422cdd0280363d7e9eeadfbb2172778f35f91fe845b10665ca866889267e6230",
+      "lines": 33,
+      "deps": [
+        "Fragment"
+      ]
+    },
+    "EffectiveCell": {
+      "source": "2736153930933add760557e366b1e40f3917f99b65a0eef13a14e6b31cae99e8",
+      "lines": 178,
+      "deps": [
+        "Patchelf.Elf.ClassPlacement"
+      ]
+    },
+    "Algebra": {
+      "source": "afdfb92747191a6401f47071faf5f6b4e9bde5913f084326aee30deff780edd8",
+      "lines": 118,
+      "deps": [
+        "Traverse",
+        "EffectiveCell"
+      ]
+    },
+    "ReadPiece": {
+      "source": "f8fe82a40798d35011f9921da23395e5ee6c2d51fc1f3d4b4363d8729689da62",
+      "lines": 77,
+      "deps": [
+        "Algebra"
+      ]
+    },
+    "Attains": {
+      "source": "ec63762347f910546f07fb7cca949282756ec4d4f5cd201b4c88d7ba45ff80bb",
+      "lines": 38,
+      "deps": [
+        "Traverse"
+      ]
+    },
+    "ByteFrame": {
+      "source": "6984ac957edc51fd3ea9a8708f26268f839d65814ab4f7e0fab19a31c7d64493",
+      "lines": 26,
+      "deps": [
+        "Patchelf.Elf.ClassObjects"
+      ]
+    },
+    "Cursor": {
+      "source": "943c215e635ed5c31e4776811f327268fb245ae20dffab6102e739bb3dd4fe44",
+      "lines": 81,
+      "deps": [
+        "ReadPiece",
+        "Attains",
+        "ByteFrame"
+      ]
+    },
+    "Refines": {
+      "source": "9b221bdad3c4b16569fc2cbc772d472e2ebdadfa633ee4b05011c03557855df3",
+      "lines": 98,
+      "deps": [
+        "Cursor",
+        "FastOrigin"
+      ]
+    },
+    "Compatible": {
+      "source": "f79e79b5b5f9930c0fe9cb8c2eb86348752ebc7c74cedf84f17c8c492e4e1e41",
+      "lines": 9,
+      "deps": [
+        "Materialize",
+        "Refines"
+      ]
+    },
+    "DomainLaw": {
+      "source": "83b8e8e408739aa2c285315ec9b4e5ce5223df46363870631a8445fd47c64810",
+      "lines": 191,
+      "deps": [
+        "Algebra",
+        "FastOrigin"
+      ]
+    },
+    "Admitted": {
+      "source": "6e017c20f57620b75dcaed8f2500908d2d2f576f139de424aaa82f77b05f9c8b",
+      "lines": 37,
+      "deps": [
+        "Compatible",
+        "DomainLaw"
+      ]
+    },
+    "RawBridge": {
+      "source": "89fb38a45eae69820d1ead66d02b4f2f472820edcfacdf2fc2a300a8dd08bca9",
+      "lines": 112,
+      "deps": [
+        "Algebra",
+        "Patchelf.Elf.ClassObjects"
+      ]
+    },
+    "Actual": {
+      "source": "80ab7f5c38c57a564078772fd4b8d53a5b48af4339b992972c20680c1c18c0c8",
+      "lines": 25,
+      "deps": [
+        "RawBridge",
+        "Refines"
+      ]
+    },
+    "RawDomain": {
+      "source": "32ae2f77008fe64b9d3c3507ddf4a76e996fd7f2494a40ad6bb39b2332bd8116",
+      "lines": 13,
+      "deps": [
+        "DomainLaw",
+        "RawBridge"
+      ]
+    },
+    "Migration": {
+      "source": "418573f93e497be94bee7f6ffe033f731bee42c5873246208f3fa16035c89b32",
+      "lines": 26,
+      "deps": [
+        "Actual",
+        "RawDomain",
+        "Admitted"
+      ]
+    }
+  },
+  "axioms": [
+    "'FastOrigin.address' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FastOrigin.offset' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FastOrigin.direct' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FastOrigin.covering' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FastOrigin.collectRange' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FastOrigin.runtimeSuccess' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FastOrigin.payloadSuccess' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FastOrigin.agrees' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FastOriginCases.conservative' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FastOriginCases.outsideFile' depends on axioms: [propext, Quot.sound]",
+    "'FastOrigin.sparseAgrees' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FastOrigin.eachOKOfPayload' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FastOrigin.retained' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ObjectDomain.onOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ObjectBlocks.raw_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ObjectDomain.rawOnOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ObjectBlocks.actual_reads' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ObjectBlocks.actual_equality' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FastOrigin.migrate' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FastOrigin.widthNecessary' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "source_sha": "c99a8db846910b85d244c5a4188d7a45a3fb93f07cb80c9a4c646a16d7a48bf7",
+  "reached": "[(65536, [64, 64], 28, 27, 2048),\n (32768, [64, 64], 28, 27, 2048),\n (16384, [64, 64], 28, 27, 2048),\n (8192, [64, 64], 28, 27, 2048),\n (4096, [64, 64], 28, 27, 2048)]"
+}
