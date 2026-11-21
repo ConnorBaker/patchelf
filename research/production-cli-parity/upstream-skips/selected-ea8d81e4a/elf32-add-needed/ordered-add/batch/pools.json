@@ -1,0 +1,132 @@
+{
+  "ordinary": {
+    "source": {
+      "table": [
+        1168,
+        134227088,
+        160
+      ],
+      "pool": [
+        628,
+        134218356,
+        87
+      ],
+      "indices": [
+        56
+      ],
+      "names": [
+        "libc.so.6"
+      ]
+    },
+    "result": {
+      "table": [
+        3528,
+        134229448,
+        176
+      ],
+      "pool": [
+        3420,
+        134221148,
+        107
+      ],
+      "indices": [
+        97,
+        87,
+        56
+      ],
+      "names": [
+        "libbar.so",
+        "libfoo.so",
+        "libc.so.6"
+      ]
+    }
+  },
+  "large": {
+    "source": {
+      "table": [
+        1168,
+        138413200,
+        160
+      ],
+      "pool": [
+        628,
+        134218356,
+        87
+      ],
+      "indices": [
+        56
+      ],
+      "names": [
+        "libc.so.6"
+      ]
+    },
+    "result": {
+      "table": [
+        3528,
+        138415560,
+        176
+      ],
+      "pool": [
+        3420,
+        134221148,
+        107
+      ],
+      "indices": [
+        97,
+        87,
+        56
+      ],
+      "names": [
+        "libbar.so",
+        "libfoo.so",
+        "libc.so.6"
+      ]
+    }
+  },
+  "duplicate": {
+    "source": {
+      "table": [
+        1168,
+        134227088,
+        160
+      ],
+      "pool": [
+        628,
+        134218356,
+        87
+      ],
+      "indices": [
+        56,
+        56
+      ],
+      "names": [
+        "libc.so.6",
+        "libc.so.6"
+      ]
+    },
+    "result": {
+      "table": [
+        3528,
+        134229448,
+        176
+      ],
+      "pool": [
+        3420,
+        134221148,
+        107
+      ],
+      "indices": [
+        97,
+        87,
+        56,
+        56
+      ],
+      "names": [
+        "libbar.so",
+        "libfoo.so",
+        "libc.so.6",
+        "libc.so.6"
+      ]
+    }
+  }
+}

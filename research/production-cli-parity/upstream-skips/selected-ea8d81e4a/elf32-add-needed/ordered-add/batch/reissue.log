@@ -1,0 +1,6 @@
+<work>/inputs/ordinary [libfoo.so] stored=[none] old=missing spare dynamic row compact=ok sparse=ok
+<work>/inputs/ordinary [libbar.so, libfoo.so] stored=[none, none] old=missing spare dynamic row compact=ok sparse=ok
+<work>/new/ordinary-one [libfoo.so] stored=[(some 87)] old=insertion splits existing backing compact=expected one writable LOAD sparse=expected one writable LOAD
+<work>/new/ordinary-one [libbar.so, libfoo.so] stored=[none, (some 87)] old=insertion splits existing backing compact=expected one writable LOAD sparse=expected one writable LOAD
+<work>/new/ordinary-pair [libfoo.so] stored=[(some 87)] old=insertion splits existing backing compact=expected one writable LOAD sparse=expected one writable LOAD
+<work>/new/ordinary-pair [libbar.so, libfoo.so] stored=[(some 97), (some 87)] old=insertion splits existing backing compact=expected one writable LOAD sparse=expected one writable LOAD

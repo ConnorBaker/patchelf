@@ -1,0 +1,452 @@
+{
+  "cases": {
+    "ordinary": {
+      "source": "033e5ea5f943f32005f55c5d5d5f62b12047c4da252160939e846827311085b1",
+      "before": [
+        "libc.so.6"
+      ],
+      "commands": [
+        {
+          "label": "one",
+          "prior": "1d9ab8d75490089fa69d6a1bacaf887ba3135a47e2de757e3e0814c9926e606c",
+          "new": "1d9ab8d75490089fa69d6a1bacaf887ba3135a47e2de757e3e0814c9926e606c",
+          "size": 3688,
+          "needed": [
+            "libfoo.so",
+            "libc.so.6"
+          ]
+        },
+        {
+          "label": "same",
+          "prior": "1d9ab8d75490089fa69d6a1bacaf887ba3135a47e2de757e3e0814c9926e606c",
+          "new": "1d9ab8d75490089fa69d6a1bacaf887ba3135a47e2de757e3e0814c9926e606c",
+          "size": 3688,
+          "needed": [
+            "libfoo.so",
+            "libc.so.6"
+          ]
+        },
+        {
+          "label": "pair",
+          "prior": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "new": "4f30112cb90374f5ce210b9edef47af43d1068be6d222f77a9867d3d5bdaf692",
+          "size": 3704,
+          "needed": [
+            "libbar.so",
+            "libfoo.so",
+            "libc.so.6"
+          ]
+        },
+        {
+          "label": "reverse",
+          "prior": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "new": "4f30112cb90374f5ce210b9edef47af43d1068be6d222f77a9867d3d5bdaf692",
+          "size": 3704,
+          "needed": [
+            "libbar.so",
+            "libfoo.so",
+            "libc.so.6"
+          ]
+        },
+        {
+          "label": "repeated",
+          "prior": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "new": "4f30112cb90374f5ce210b9edef47af43d1068be6d222f77a9867d3d5bdaf692",
+          "size": 3704,
+          "needed": [
+            "libbar.so",
+            "libfoo.so",
+            "libc.so.6"
+          ]
+        }
+      ]
+    },
+    "large": {
+      "source": "dece6bbe2e28df4a3f01adaae9bd64534017d1ff257f0b62308699663137102d",
+      "before": [
+        "libc.so.6"
+      ],
+      "commands": [
+        {
+          "label": "one",
+          "prior": "456b5bbb7841562b9ac43a5677886c8f2d599dd097b11ad69ffc5f110ea48a12",
+          "new": "456b5bbb7841562b9ac43a5677886c8f2d599dd097b11ad69ffc5f110ea48a12",
+          "size": 3688,
+          "needed": [
+            "libfoo.so",
+            "libc.so.6"
+          ]
+        },
+        {
+          "label": "same",
+          "prior": "456b5bbb7841562b9ac43a5677886c8f2d599dd097b11ad69ffc5f110ea48a12",
+          "new": "456b5bbb7841562b9ac43a5677886c8f2d599dd097b11ad69ffc5f110ea48a12",
+          "size": 3688,
+          "needed": [
+            "libfoo.so",
+            "libc.so.6"
+          ]
+        },
+        {
+          "label": "pair",
+          "prior": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "new": "421d6e0a0891c5ec11b42a481eca2ac24b313595ea7e879e9f0a3fbc70725679",
+          "size": 3704,
+          "needed": [
+            "libbar.so",
+            "libfoo.so",
+            "libc.so.6"
+          ]
+        },
+        {
+          "label": "reverse",
+          "prior": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "new": "421d6e0a0891c5ec11b42a481eca2ac24b313595ea7e879e9f0a3fbc70725679",
+          "size": 3704,
+          "needed": [
+            "libbar.so",
+            "libfoo.so",
+            "libc.so.6"
+          ]
+        },
+        {
+          "label": "repeated",
+          "prior": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "new": "421d6e0a0891c5ec11b42a481eca2ac24b313595ea7e879e9f0a3fbc70725679",
+          "size": 3704,
+          "needed": [
+            "libbar.so",
+            "libfoo.so",
+            "libc.so.6"
+          ]
+        }
+      ]
+    },
+    "duplicate": {
+      "source": "98873600c31c665e423916d20878cc8985dd0fa4aa977c59389929126bcaedbe",
+      "before": [
+        "libc.so.6",
+        "libc.so.6"
+      ],
+      "commands": [
+        {
+          "label": "one",
+          "prior": "1bc24cf2f95ae9c5d39a70b5c8a24699a74a104e1bfa47136b395b3684e99278",
+          "new": "1bc24cf2f95ae9c5d39a70b5c8a24699a74a104e1bfa47136b395b3684e99278",
+          "size": 3688,
+          "needed": [
+            "libfoo.so",
+            "libc.so.6",
+            "libc.so.6"
+          ]
+        },
+        {
+          "label": "same",
+          "prior": "1bc24cf2f95ae9c5d39a70b5c8a24699a74a104e1bfa47136b395b3684e99278",
+          "new": "1bc24cf2f95ae9c5d39a70b5c8a24699a74a104e1bfa47136b395b3684e99278",
+          "size": 3688,
+          "needed": [
+            "libfoo.so",
+            "libc.so.6",
+            "libc.so.6"
+          ]
+        },
+        {
+          "label": "pair",
+          "prior": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "new": "664bc4dfdf937d492c2fcf323a96558b241ece79bf02be9b9926b4d654e6199e",
+          "size": 3704,
+          "needed": [
+            "libbar.so",
+            "libfoo.so",
+            "libc.so.6",
+            "libc.so.6"
+          ]
+        },
+        {
+          "label": "reverse",
+          "prior": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "new": "664bc4dfdf937d492c2fcf323a96558b241ece79bf02be9b9926b4d654e6199e",
+          "size": 3704,
+          "needed": [
+            "libbar.so",
+            "libfoo.so",
+            "libc.so.6",
+            "libc.so.6"
+          ]
+        },
+        {
+          "label": "repeated",
+          "prior": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "new": "664bc4dfdf937d492c2fcf323a96558b241ece79bf02be9b9926b4d654e6199e",
+          "size": 3704,
+          "needed": [
+            "libbar.so",
+            "libfoo.so",
+            "libc.so.6",
+            "libc.so.6"
+          ]
+        }
+      ]
+    }
+  },
+  "guest": [
+    {
+      "src": "ordinary",
+      "role": "original",
+      "configuration": "complete",
+      "eager": false,
+      "exit": 0
+    },
+    {
+      "src": "ordinary",
+      "role": "original",
+      "configuration": "complete",
+      "eager": true,
+      "exit": 0
+    },
+    {
+      "src": "ordinary",
+      "role": "original",
+      "configuration": "libfoo.so",
+      "eager": false,
+      "exit": 0
+    },
+    {
+      "src": "ordinary",
+      "role": "original",
+      "configuration": "libfoo.so",
+      "eager": true,
+      "exit": 0
+    },
+    {
+      "src": "ordinary",
+      "role": "original",
+      "configuration": "libbar.so",
+      "eager": false,
+      "exit": 0
+    },
+    {
+      "src": "ordinary",
+      "role": "original",
+      "configuration": "libbar.so",
+      "eager": true,
+      "exit": 0
+    },
+    {
+      "src": "ordinary",
+      "role": "placed",
+      "configuration": "complete",
+      "eager": false,
+      "exit": 0
+    },
+    {
+      "src": "ordinary",
+      "role": "placed",
+      "configuration": "complete",
+      "eager": true,
+      "exit": 0
+    },
+    {
+      "src": "ordinary",
+      "role": "placed",
+      "configuration": "libfoo.so",
+      "eager": false,
+      "exit": 127
+    },
+    {
+      "src": "ordinary",
+      "role": "placed",
+      "configuration": "libfoo.so",
+      "eager": true,
+      "exit": 127
+    },
+    {
+      "src": "ordinary",
+      "role": "placed",
+      "configuration": "libbar.so",
+      "eager": false,
+      "exit": 127
+    },
+    {
+      "src": "ordinary",
+      "role": "placed",
+      "configuration": "libbar.so",
+      "eager": true,
+      "exit": 127
+    },
+    {
+      "src": "large",
+      "role": "original",
+      "configuration": "complete",
+      "eager": false,
+      "exit": 0
+    },
+    {
+      "src": "large",
+      "role": "original",
+      "configuration": "complete",
+      "eager": true,
+      "exit": 0
+    },
+    {
+      "src": "large",
+      "role": "original",
+      "configuration": "libfoo.so",
+      "eager": false,
+      "exit": 0
+    },
+    {
+      "src": "large",
+      "role": "original",
+      "configuration": "libfoo.so",
+      "eager": true,
+      "exit": 0
+    },
+    {
+      "src": "large",
+      "role": "original",
+      "configuration": "libbar.so",
+      "eager": false,
+      "exit": 0
+    },
+    {
+      "src": "large",
+      "role": "original",
+      "configuration": "libbar.so",
+      "eager": true,
+      "exit": 0
+    },
+    {
+      "src": "large",
+      "role": "placed",
+      "configuration": "complete",
+      "eager": false,
+      "exit": 0
+    },
+    {
+      "src": "large",
+      "role": "placed",
+      "configuration": "complete",
+      "eager": true,
+      "exit": 0
+    },
+    {
+      "src": "large",
+      "role": "placed",
+      "configuration": "libfoo.so",
+      "eager": false,
+      "exit": 127
+    },
+    {
+      "src": "large",
+      "role": "placed",
+      "configuration": "libfoo.so",
+      "eager": true,
+      "exit": 127
+    },
+    {
+      "src": "large",
+      "role": "placed",
+      "configuration": "libbar.so",
+      "eager": false,
+      "exit": 127
+    },
+    {
+      "src": "large",
+      "role": "placed",
+      "configuration": "libbar.so",
+      "eager": true,
+      "exit": 127
+    },
+    {
+      "src": "duplicate",
+      "role": "original",
+      "configuration": "complete",
+      "eager": false,
+      "exit": 0
+    },
+    {
+      "src": "duplicate",
+      "role": "original",
+      "configuration": "complete",
+      "eager": true,
+      "exit": 0
+    },
+    {
+      "src": "duplicate",
+      "role": "original",
+      "configuration": "libfoo.so",
+      "eager": false,
+      "exit": 0
+    },
+    {
+      "src": "duplicate",
+      "role": "original",
+      "configuration": "libfoo.so",
+      "eager": true,
+      "exit": 0
+    },
+    {
+      "src": "duplicate",
+      "role": "original",
+      "configuration": "libbar.so",
+      "eager": false,
+      "exit": 0
+    },
+    {
+      "src": "duplicate",
+      "role": "original",
+      "configuration": "libbar.so",
+      "eager": true,
+      "exit": 0
+    },
+    {
+      "src": "duplicate",
+      "role": "placed",
+      "configuration": "complete",
+      "eager": false,
+      "exit": 0
+    },
+    {
+      "src": "duplicate",
+      "role": "placed",
+      "configuration": "complete",
+      "eager": true,
+      "exit": 0
+    },
+    {
+      "src": "duplicate",
+      "role": "placed",
+      "configuration": "libfoo.so",
+      "eager": false,
+      "exit": 127
+    },
+    {
+      "src": "duplicate",
+      "role": "placed",
+      "configuration": "libfoo.so",
+      "eager": true,
+      "exit": 127
+    },
+    {
+      "src": "duplicate",
+      "role": "placed",
+      "configuration": "libbar.so",
+      "eager": false,
+      "exit": 127
+    },
+    {
+      "src": "duplicate",
+      "role": "placed",
+      "configuration": "libbar.so",
+      "eager": true,
+      "exit": 127
+    }
+  ],
+  "tools": {
+    "qemu": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483",
+    "lib/libc.so.6": "31f35ed4544db60e6d236b5a12ae4db9548c2d64be1bbd159ce7bba42b1f01aa",
+    "lib/ld-linux.so.2": "2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc"
+  }
+}
