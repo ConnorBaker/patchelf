@@ -545,6 +545,31 @@ theorem extract_encode_eq_phdrs_writer (e : ElfFile)
   · rw [encode_normalized_size e hSync hLay]; exact phdr_end_le_encodedFileSize e
   · intro i hi; exact readU8_encode_in_phdr e hSync hLay hDisj i (by omega)
 
+/-- A decoder local to one fixed-width record can read that record directly
+    from an encoded table whose complete byte window is known. -/
+private theorem decodeTableRow (width : Nat) (positive : 0 < width)
+    (write : α → ByteArray) (uniform : ∀ a, (write a).size = width)
+    (read : ByteArray → Nat → β) (slice : ∀ bs off, off + width ≤ bs.size →
+      read bs off = read (bs.extract off (off + width)) 0)
+    (bs : ByteArray) (base : Nat) (rows : Array α)
+    (table : bs.extract base (base + rows.size * width) = writeArray write rows)
+    (i : Nat) (hi : i < rows.size) :
+    read bs (base + i * width) = read (write rows[i]) 0 := by
+  have len := congrArg ByteArray.size table
+  rw [ByteArray.size_extract, writeArray_size_of_uniform write width uniform] at len
+  have nonempty := Nat.mul_pos (Nat.zero_lt_of_lt hi) positive
+  have outer : base + rows.size * width ≤ bs.size := by omega
+  have inner : i * width + width ≤ rows.size * width := by
+    simpa only [Nat.succ_mul] using Nat.mul_le_mul_right width hi
+  rw [slice _ _ (by omega), ← ByteArray.extract_extract_window bs base _ _ _ outer inner,
+    table, writeArray_uniform_extract_at_index width write uniform rows i hi]
+
+private theorem wholeWrittenTable (width : Nat) (write : α → ByteArray)
+    (uniform : ∀ a, (write a).size = width) (rows : Array α) :
+    (writeArray write rows).extract 0 (0 + rows.size * width) = writeArray write rows := by
+  rw [Nat.zero_add, ← writeArray_size_of_uniform write width uniform rows]
+  simp
+
 /-- Per-element decoder bridge: decoding the i-th window of
     `writeArray PH.write arr` recovers `arr[i]`.  Composes
     `writeArray_uniform_extract_at_index` (window = `(arr[i]).write`)
@@ -559,22 +584,9 @@ theorem decodePhdr_writeArray_at_index (arr : Array ProgramHeader)
     (hFitAlign : (arr[i]'hi).align.val < UInt64.size) :
     Decode.decodePhdr (writeArray ProgramHeader.write arr) (i * Layout.phdrSize)
       = arr[i]'hi := by
-  -- Window-form decoder.
-  have hFit : i * Layout.phdrSize + Layout.phdrSize
-              ≤ (writeArray ProgramHeader.write arr).size := by
-    simp only [writeArray_ProgramHeader_size]
-    have : i + 1 ≤ arr.size := hi
-    have := Nat.mul_le_mul_right Layout.phdrSize this
-    rw [Nat.succ_mul] at this; omega
-  rw [decodePhdr_eq_slice (writeArray ProgramHeader.write arr) (i * Layout.phdrSize) hFit]
-  -- Substitute the window with `(arr[i]).write` via the writeArray-uniform
-  -- extract-at-index lemma.
-  rw [show i * Layout.phdrSize + 56 = i * Layout.phdrSize + Layout.phdrSize from rfl]
-  rw [writeArray_uniform_extract_at_index Layout.phdrSize ProgramHeader.write
-        ProgramHeader.write_size arr i hi]
-  -- Now: decodePhdr ((arr[i]).write) 0 = arr[i].
-  exact ProgramHeader_decode_write (arr[i]'hi)
-    hFitOff hFitVAddr hFitPAddr hFitFsz hFitMsz hFitAlign
+  have row := decodeTableRow Layout.phdrSize (by decide) ProgramHeader.write ProgramHeader.write_size
+    Decode.decodePhdr decodePhdr_eq_slice _ 0 arr (wholeWrittenTable _ _ ProgramHeader.write_size _) i hi
+  simpa only [Nat.zero_add] using row.trans (ProgramHeader_decode_write arr[i] hFitOff hFitVAddr hFitPAddr hFitFsz hFitMsz hFitAlign)
 
 set_option maxHeartbeats 800000 in
 /-- The phdr-table decoder on `encode e` recovers `e.phdrs`.
@@ -608,58 +620,14 @@ theorem phdrs_decode_encode (e : ElfFile)
     Patchelf.Elf.Decode.decodePhdrs (encode e)
       e.header.phoff.val e.header.phnum.toNat
       = e.phdrs := by
-  obtain ⟨hPhnum, _, _, _, _⟩ := hVal.header_counts
-  -- Sizes match.
-  have hSizeEq : (Decode.decodePhdrs (encode e)
-      e.header.phoff.val e.header.phnum.toNat).size = e.phdrs.size := by
-    rw [Decode.decodePhdrs_size, hPhnum]
-  -- Per-element equality.
-  apply Array.ext hSizeEq
-  intros i hLhs hRhs
-  -- LHS: decodePhdr (encode e) (phoff + i*56)
+  have count := hVal.header_counts.1
+  apply Array.ext (by rw [Decode.decodePhdrs_size,count])
+  intro i _ hi
   rw [Decode.decodePhdrs_getElem]
-  -- Bound i < e.phdrs.size: hRhs gives that directly.
-  have hi : i < e.phdrs.size := hRhs
-  -- Sizes & bounds.
-  have hExt := extract_encode_eq_phdrs_writer e hSync hLay hDisj
-  have hEncSz : (encode e).size = encodedFileSize e := by
-    rw [encode_size_eq]; show encodedFileSize _ = _; rw [hSync]; simp [hLay]
-  have hPhdrEnd : e.header.phoff.val + e.phdrs.size * Layout.phdrSize
-                  ≤ (encode e).size := by
-    rw [hEncSz]; exact phdr_end_le_encodedFileSize e
-  have hPhdrSz : Layout.phdrSize = 56 := rfl
-  have hInner : i * 56 + 56 ≤ e.phdrs.size * Layout.phdrSize := by
-    have hMul : (i + 1) * 56 ≤ e.phdrs.size * 56 :=
-      Nat.mul_le_mul_right _ (hi : i + 1 ≤ e.phdrs.size)
-    rw [Nat.succ_mul] at hMul
-    rw [hPhdrSz]; omega
-  have hWinFit : e.header.phoff.val + i * 56 + 56 ≤ (encode e).size := by
-    have hEnd := phdr_end_le_encodedFileSize e
-    rw [hPhdrSz] at hEnd hInner
-    rw [hEncSz]; omega
-  -- Step 1: decodePhdr_eq_slice → window form.
-  rw [decodePhdr_eq_slice (encode e) (e.header.phoff.val + i * 56) hWinFit]
-  -- Step 2: bridge encoder-window to writeArray-window via extract_extract_window.
-  -- Outer phdr extract = writeArray; inner i-th element window from outer.
-  have hOuter : e.header.phoff.val + e.phdrs.size * Layout.phdrSize
-                ≤ (encode e).size := hPhdrEnd
-  have hEEW := ByteArray.extract_extract_window (encode e) e.header.phoff.val
-                  (e.phdrs.size * Layout.phdrSize) (i * 56) 56 hOuter hInner
-  -- hEEW : ((encode e).extract phoff (phoff + phnum*56)).extract (i*56) (i*56+56)
-  --        = (encode e).extract (phoff + i*56) (phoff + i*56 + 56)
-  -- Rewrite our goal's window with hEEW.symm, then substitute via hExt.
-  rw [show (e.header.phoff.val + i * 56 + 56 : Nat)
-        = e.header.phoff.val + i * 56 + 56 from rfl]
-  rw [← hEEW]
-  rw [hExt]
-  -- Now LHS: decodePhdr ((writeArray PH.write e.phdrs).extract (i*56) (i*56+56)) 0
-  rw [show (i * 56 + 56 : Nat) = i * Layout.phdrSize + Layout.phdrSize from by
-        show i * 56 + 56 = i * 56 + 56; rfl]
-  rw [show (i * 56 : Nat) = i * Layout.phdrSize from rfl]
-  rw [writeArray_uniform_extract_at_index Layout.phdrSize ProgramHeader.write
-        ProgramHeader.write_size e.phdrs i hi]
-  obtain ⟨hO, hVA, hPA, hF, hM, hAl⟩ := hPhdrFit i hi
-  exact ProgramHeader_decode_write (e.phdrs[i]'hi) hO hVA hPA hF hM hAl
+  have row := decodeTableRow Layout.phdrSize (by decide) ProgramHeader.write ProgramHeader.write_size
+    Decode.decodePhdr decodePhdr_eq_slice _ _ _ (extract_encode_eq_phdrs_writer e hSync hLay hDisj) i hi
+  obtain ⟨o,v,p,f,m,a⟩ := hPhdrFit i hi
+  exact row.trans (ProgramHeader_decode_write _ o v p f m a)
 
 /-! ## Shdr region preservation through encode
 
@@ -749,56 +717,18 @@ theorem shdrs_decode_encode (e : ElfFile)
     Patchelf.Elf.Decode.decodeShdrs (encode e)
       e.header.shoff.val e.header.shnum.toNat
       = e.sections.map toShdr := by
-  obtain ⟨_, hShnum, _, _, _⟩ := hVal.header_counts
-  have hSizeEq : (Decode.decodeShdrs (encode e)
-      e.header.shoff.val e.header.shnum.toNat).size
-      = (e.sections.map toShdr).size := by
-    rw [Decode.decodeShdrs_size, hShnum, Array.size_map]
-  apply Array.ext hSizeEq
-  intros i hLhs hRhs
+  have count := hVal.header_counts.2.1
+  apply Array.ext (by rw [Decode.decodeShdrs_size,count,Array.size_map])
+  intro i _ hi
   rw [Decode.decodeShdrs_getElem]
-  -- hRhs : i < (e.sections.map toShdr).size = e.sections.size
-  rw [Array.size_map] at hRhs
-  have hi : i < e.sections.size := hRhs
-  have hExt := extract_encode_eq_shdrs_writer e hSync hLay hDisj
-  have hEncSz : (encode e).size = encodedFileSize e := by
-    rw [encode_size_eq]; show encodedFileSize _ = _; rw [hSync]; simp [hLay]
-  have hShdrEnd : e.header.shoff.val + e.sections.size * Layout.shdrSize
-                  ≤ (encode e).size := by
-    rw [hEncSz]; exact shdr_end_le_encodedFileSize e
-  have hShdrSz : Layout.shdrSize = 64 := rfl
-  have hInner : i * 64 + 64 ≤ e.sections.size * Layout.shdrSize := by
-    have hMul : (i + 1) * 64 ≤ e.sections.size * 64 :=
-      Nat.mul_le_mul_right _ (hi : i + 1 ≤ e.sections.size)
-    rw [Nat.succ_mul] at hMul
-    rw [hShdrSz]; omega
-  have hWinFit : e.header.shoff.val + i * 64 + 64 ≤ (encode e).size := by
-    have hEnd := shdr_end_le_encodedFileSize e
-    rw [hShdrSz] at hEnd hInner
-    rw [hEncSz]; omega
-  rw [decodeShdr_eq_slice (encode e) (e.header.shoff.val + i * 64) hWinFit]
-  have hOuter : e.header.shoff.val + e.sections.size * Layout.shdrSize
-                ≤ (encode e).size := hShdrEnd
-  have hEEW := ByteArray.extract_extract_window (encode e) e.header.shoff.val
-                  (e.sections.size * Layout.shdrSize) (i * 64) 64 hOuter hInner
-  rw [show (e.header.shoff.val + i * 64 + 64 : Nat)
-        = e.header.shoff.val + i * 64 + 64 from rfl]
-  rw [← hEEW]
-  rw [hExt]
-  rw [show (i * 64 + 64 : Nat) = i * Layout.shdrSize + Layout.shdrSize from rfl]
-  rw [show (i * 64 : Nat) = i * Layout.shdrSize from rfl]
-  rw [writeArray_uniform_extract_at_index Layout.shdrSize SectionHeader.write
-        SectionHeader.write_size (e.sections.map toShdr) i (by
-          rw [Array.size_map]; exact hi)]
-  -- Goal: decodeShdr (((e.sections.map toShdr)[i]).write) 0 = (e.sections.map toShdr)[i]
-  have hMapElem : (e.sections.map toShdr)[i]'(by rw [Array.size_map]; exact hi)
-                  = toShdr (e.sections[i]'hi) := by
-    simp [Array.getElem_map]
-  rw [hMapElem]
-  obtain ⟨hAddr, hOff, hAlign, hEnt⟩ := hShdrFit i hi
-  -- toShdr's `size = ⟨s.encodedSize⟩`, so the size-fit follows from sizeFit.
-  have hSize : (toShdr (e.sections[i]'hi)).size.val < UInt64.size := hSizeFit i hi
-  exact SectionHeader_decode_write (toShdr (e.sections[i]'hi)) hAddr hOff hSize hAlign hEnt
+  have table := extract_encode_eq_shdrs_writer e hSync hLay hDisj
+  have row := decodeTableRow Layout.shdrSize (by decide) SectionHeader.write SectionHeader.write_size
+    Decode.decodeShdr decodeShdr_eq_slice _ _ (e.sections.map toShdr) (by simpa only [Array.size_map] using table) i hi
+  refine row.trans ?_
+  rw [Array.getElem_map]
+  have inSections : i < e.sections.size := by simpa only [Array.size_map] using hi
+  obtain ⟨a,o,l,n⟩ := hShdrFit i inSections
+  exact SectionHeader_decode_write _ a o (hSizeFit i inSections) l n
 
 /-! ## Per-section region recovery through encode
 
@@ -957,20 +887,9 @@ theorem decodeDynEntry_writeArray_at_index (arr : Array DynEntry)
     (i : Nat) (hi : i < arr.size) :
     Decode.decodeDynEntry (writeArray DynEntry.write arr) (i * Layout.dynEntrySize)
       = arr[i]'hi := by
-  have hDynSz : Layout.dynEntrySize = 16 := rfl
-  have hFitBy16 : i * Layout.dynEntrySize + 16 ≤ (writeArray DynEntry.write arr).size := by
-    simp only [writeArray_DynEntry_size]
-    have hSucc : i + 1 ≤ arr.size := hi
-    have hMul : (i + 1) * 16 ≤ arr.size * 16 := Nat.mul_le_mul_right _ hSucc
-    rw [Nat.succ_mul] at hMul
-    rw [hDynSz]; omega
-  rw [decodeDynEntry_eq_slice (writeArray DynEntry.write arr)
-      (i * Layout.dynEntrySize) hFitBy16]
-  rw [show (i * Layout.dynEntrySize + 16 : Nat)
-        = i * Layout.dynEntrySize + Layout.dynEntrySize from by rw [hDynSz]]
-  rw [writeArray_uniform_extract_at_index Layout.dynEntrySize DynEntry.write
-        DynEntry.write_size arr i hi]
-  exact DynEntry_decode_write (arr[i]'hi)
+  have row := decodeTableRow Layout.dynEntrySize (by decide) DynEntry.write DynEntry.write_size
+    Decode.decodeDynEntry decodeDynEntry_eq_slice _ 0 arr (wholeWrittenTable _ _ DynEntry.write_size _) i hi
+  simpa only [Nat.zero_add] using row.trans (DynEntry_decode_write arr[i])
 
 /-- Loop-induction: starting from index `i` with accumulator
     `arr.extract 0 i`, the loop appends entries `i, i+1, ...` and
@@ -1156,7 +1075,6 @@ theorem decodeDynamic_encode_dynamic (e : ElfFile)
     Decode.decodeDynamic (encode e) (e.sections[i]'hi).offset.val
         ((e.sections[i]'hi).encodedSize / Layout.dynEntrySize)
       = ds := by
-  have hDynSz : Layout.dynEntrySize = 16 := rfl
   have hEncSize : (e.sections[i]'hi).encodedSize = ds.size * Layout.dynEntrySize := by
     unfold Section.encodedSize; rw [hContent]
   have hCount : (e.sections[i]'hi).encodedSize / Layout.dynEntrySize = ds.size := by
@@ -1165,66 +1083,14 @@ theorem decodeDynamic_encode_dynamic (e : ElfFile)
   have hWriteContent : (e.sections[i]'hi).writeContent
                        = writeArray DynEntry.write ds := by
     unfold Section.writeContent; rw [hContent]
-  have hWcSz : (e.sections[i]'hi).writeContent.size = (e.sections[i]'hi).encodedSize :=
-    Section_writeContent_size_eq _
-  have hSecEnd : (e.sections[i]'hi).offset.val
-                + (e.sections[i]'hi).encodedSize ≤ (encode e).size := by
-    have hEncSz : (encode e).size = encodedFileSize e := by
-      rw [encode_size_eq]; show encodedFileSize _ = _; rw [hSync]; simp [hLay]
-    rw [hEncSz]
-    exact section_end_le_encodedFileSize e i hi hType_NB hType_NL
-  -- Per-entry agreement: decodeDynEntry on (encode e) at section
-  -- offset matches decodeDynEntry on writeArray at offset 0.
-  have hAgree : ∀ (j : Nat), j < ds.size →
-      Decode.decodeDynEntry (encode e)
-        ((e.sections[i]'hi).offset.val + j * Layout.dynEntrySize)
-      = Decode.decodeDynEntry (writeArray DynEntry.write ds)
-        (0 + j * Layout.dynEntrySize) := by
-    intros j hj
-    have hWinFit : (e.sections[i]'hi).offset.val + j * 16 + 16
-                   ≤ (encode e).size := by
-      have hSucc : j + 1 ≤ ds.size := hj
-      have hMul : (j + 1) * 16 ≤ ds.size * 16 := Nat.mul_le_mul_right _ hSucc
-      rw [Nat.succ_mul] at hMul
-      rw [hEncSize, hDynSz] at hSecEnd
-      omega
-    rw [show (e.sections[i]'hi).offset.val + j * Layout.dynEntrySize
-          = (e.sections[i]'hi).offset.val + j * 16 from by rw [hDynSz]]
-    rw [decodeDynEntry_eq_slice (encode e)
-          ((e.sections[i]'hi).offset.val + j * 16) hWinFit]
-    have hOuter : (e.sections[i]'hi).offset.val
-                  + (e.sections[i]'hi).encodedSize ≤ (encode e).size := hSecEnd
-    have hInner : j * 16 + 16 ≤ (e.sections[i]'hi).encodedSize := by
-      rw [hEncSize, hDynSz]
-      have hSucc : j + 1 ≤ ds.size := hj
-      have hMul : (j + 1) * 16 ≤ ds.size * 16 := Nat.mul_le_mul_right _ hSucc
-      rw [Nat.succ_mul] at hMul; omega
-    have hExtSection := extract_encode_eq_section_writeContent e hSync hLay hDisj
-                          i hi hType_NB hType_NL
-    have hEEW := ByteArray.extract_extract_window (encode e)
-                    (e.sections[i]'hi).offset.val
-                    (e.sections[i]'hi).encodedSize (j * 16) 16 hOuter hInner
-    rw [show ((e.sections[i]'hi).offset.val + j * 16 + 16 : Nat)
-          = (e.sections[i]'hi).offset.val + j * 16 + 16 from rfl]
-    rw [← hEEW]
-    rw [hExtSection]
-    rw [hWriteContent]
-    -- Goal: decodeDynEntry ((writeArray ... ds).extract (j*16) (j*16+16)) 0
-    --     = decodeDynEntry (writeArray ... ds) (0 + j * dynEntrySize)
-    rw [show 0 + j * Layout.dynEntrySize = j * Layout.dynEntrySize from by omega]
-    have hWaFit : j * Layout.dynEntrySize + Layout.dynEntrySize
-                ≤ (writeArray DynEntry.write ds).size := by
-      simp only [writeArray_DynEntry_size]
-      have hSucc : j + 1 ≤ ds.size := hj
-      have hMul : (j + 1) * Layout.dynEntrySize ≤ ds.size * Layout.dynEntrySize :=
-        Nat.mul_le_mul_right _ hSucc
-      rw [Nat.succ_mul] at hMul; omega
-    rw [show (j * 16 + 16 : Nat) = j * Layout.dynEntrySize + Layout.dynEntrySize
-          from by rw [hDynSz]]
-    rw [show (j * 16 : Nat) = j * Layout.dynEntrySize from by rw [hDynSz]]
-    rw [decodeDynEntry_eq_slice (writeArray DynEntry.write ds)
-          (j * Layout.dynEntrySize) (by rw [hDynSz] at hWaFit ⊢; exact hWaFit)]
-    congr 1
+  have table := extract_encode_eq_section_writeContent e hSync hLay hDisj i hi hType_NB hType_NL
+  rw [hEncSize,hWriteContent] at table
+  have hAgree (j : Nat) (hj : j < ds.size) :
+      Decode.decodeDynEntry (encode e) (e.sections[i].offset.val + j * Layout.dynEntrySize) =
+        Decode.decodeDynEntry (writeArray DynEntry.write ds) (0 + j * Layout.dynEntrySize) := by
+    rw [Nat.zero_add,decodeDynEntry_writeArray_at_index ds j hj]
+    exact (decodeTableRow Layout.dynEntrySize (by decide) DynEntry.write DynEntry.write_size
+      Decode.decodeDynEntry decodeDynEntry_eq_slice _ _ ds table j hj).trans (DynEntry_decode_write _)
   rw [decodeDynamic_congr (encode e) (writeArray DynEntry.write ds)
         (e.sections[i]'hi).offset.val 0 ds.size hAgree]
   exact decodeDynamic_writeArray_eq ds hSizePos hLastNull hNoEarlyNull
@@ -1240,20 +1106,9 @@ theorem decodeSym_writeArray_at_index (arr : Array Symbol)
     (i : Nat) (hi : i < arr.size) :
     Decode.decodeSym (writeArray Symbol.write arr) (i * Layout.symEntrySize)
       = arr[i]'hi := by
-  have hSymSz : Layout.symEntrySize = 24 := rfl
-  have hFitBy24 : i * Layout.symEntrySize + 24 ≤ (writeArray Symbol.write arr).size := by
-    simp only [writeArray_Symbol_size]
-    have hSucc : i + 1 ≤ arr.size := hi
-    have hMul : (i + 1) * 24 ≤ arr.size * 24 :=
-      Nat.mul_le_mul_right _ hSucc
-    rw [Nat.succ_mul] at hMul
-    rw [hSymSz]; omega
-  rw [decodeSym_eq_slice (writeArray Symbol.write arr) (i * Layout.symEntrySize) hFitBy24]
-  rw [show (i * Layout.symEntrySize + 24 : Nat)
-        = i * Layout.symEntrySize + Layout.symEntrySize from by rw [hSymSz]]
-  rw [writeArray_uniform_extract_at_index Layout.symEntrySize Symbol.write
-        Symbol.write_size arr i hi]
-  exact Symbol_decode_write (arr[i]'hi)
+  have row := decodeTableRow Layout.symEntrySize (by decide) Symbol.write Symbol.write_size
+    Decode.decodeSym decodeSym_eq_slice _ 0 arr (wholeWrittenTable _ _ Symbol.write_size _) i hi
+  simpa only [Nat.zero_add] using row.trans (Symbol_decode_write arr[i])
 
 /-- Per-element decoder bridge for `.versym` (UInt16 array). -/
 theorem readU16_writeArray_writeU16_at (vs : Array UInt16)
@@ -1328,7 +1183,6 @@ theorem decodeDynsym_encode_dynsym (e : ElfFile)
     Decode.decodeDynsym (encode e) (e.sections[i]'hi).offset.val
         ((e.sections[i]'hi).encodedSize / Layout.symEntrySize)
       = syms := by
-  have hSymSz : Layout.symEntrySize = 24 := rfl
   have hEncSize : (e.sections[i]'hi).encodedSize = syms.size * Layout.symEntrySize := by
     unfold Section.encodedSize; rw [hContent]
   have hCount : (e.sections[i]'hi).encodedSize / Layout.symEntrySize = syms.size := by
@@ -1337,54 +1191,13 @@ theorem decodeDynsym_encode_dynsym (e : ElfFile)
   have hWriteContent : (e.sections[i]'hi).writeContent
                        = writeArray Symbol.write syms := by
     unfold Section.writeContent; rw [hContent]
-  -- Per-element via Array.ext + decodeDynsym_getElem.
-  apply Array.ext
-  · rw [Decode.decodeDynsym_size]
-  · intros j hLhs hRhs
-    have hjSz : j < syms.size := by
-      rw [Decode.decodeDynsym_size] at hLhs; exact hLhs
-    rw [Decode.decodeDynsym_getElem]
-    -- Goal: decodeSym (encode e) (s.offset + j * 24) = syms[j]
-    -- Step 1: decodeSym_eq_slice on the encoder side.
-    have hSucc : j + 1 ≤ syms.size := hjSz
-    have hMul : (j + 1) * 24 ≤ syms.size * 24 := Nat.mul_le_mul_right _ hSucc
-    rw [Nat.succ_mul] at hMul
-    have hSecEnd : (e.sections[i]'hi).offset.val
-                  + (e.sections[i]'hi).encodedSize ≤ (encode e).size := by
-      have hEncSz : (encode e).size = encodedFileSize e := by
-        rw [encode_size_eq]; show encodedFileSize _ = _; rw [hSync]; simp [hLay]
-      rw [hEncSz]
-      exact section_end_le_encodedFileSize e i hi hType_NB hType_NL
-    have hWinFit : (e.sections[i]'hi).offset.val + j * 24 + 24
-                   ≤ (encode e).size := by
-      have hLitSz : Layout.symEntrySize = 24 := rfl
-      rw [hEncSize, hLitSz] at hSecEnd; omega
-    rw [decodeSym_eq_slice (encode e)
-          ((e.sections[i]'hi).offset.val + j * 24) hWinFit]
-    -- Step 2: bridge encoder window → s.writeContent window.
-    have hExtSection := extract_encode_eq_section_writeContent e hSync hLay hDisj
-                          i hi hType_NB hType_NL
-    -- extract_extract_window: bridge encoder element-window to
-    -- writeArray element-window.
-    have hOuter : (e.sections[i]'hi).offset.val
-                  + (e.sections[i]'hi).encodedSize ≤ (encode e).size := hSecEnd
-    have hInner : j * 24 + 24 ≤ (e.sections[i]'hi).encodedSize := by
-      rw [hEncSize]
-      have : Layout.symEntrySize = 24 := rfl
-      rw [this] at *; omega
-    have hEEW := ByteArray.extract_extract_window (encode e)
-                    (e.sections[i]'hi).offset.val
-                    (e.sections[i]'hi).encodedSize (j * 24) 24 hOuter hInner
-    rw [show ((e.sections[i]'hi).offset.val + j * 24 + 24 : Nat)
-          = (e.sections[i]'hi).offset.val + j * 24 + 24 from rfl]
-    rw [← hEEW]
-    rw [hExtSection]
-    rw [hWriteContent]
-    rw [show (j * 24 + 24 : Nat) = j * Layout.symEntrySize + Layout.symEntrySize from rfl]
-    rw [show (j * 24 : Nat) = j * Layout.symEntrySize from rfl]
-    rw [writeArray_uniform_extract_at_index Layout.symEntrySize Symbol.write
-          Symbol.write_size syms j hjSz]
-    exact Symbol_decode_write (syms[j]'hjSz)
+  have table := extract_encode_eq_section_writeContent e hSync hLay hDisj i hi hType_NB hType_NL
+  rw [hEncSize,hWriteContent] at table
+  apply Array.ext (by rw [Decode.decodeDynsym_size])
+  intro j _ hj
+  rw [Decode.decodeDynsym_getElem]
+  exact (decodeTableRow Layout.symEntrySize (by decide) Symbol.write Symbol.write_size
+    Decode.decodeSym decodeSym_eq_slice _ _ syms table j hj).trans (Symbol_decode_write _)
 
 /-! ## .strtab section discharge -/
 

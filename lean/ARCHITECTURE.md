@@ -8,6 +8,8 @@ A MIPS debugger request observes an active DT_DEBUG entry before the first DT_NU
 
 When a layout appends displaced sections, each file-backed section either keeps its original interval or lies in the new append interval. The three growth strategies reuse that fact to show that the ELF header, program table, and section table stay clear of section payloads. Each strategy supplies its own placement bounds. [Shared proof](Patchelf/Elf/GrowEOF.lean)
 
+A decoded program header, section header, dynamic entry or symbol occupies a fixed-width row in its encoded table. A complete table image and an existing ordinal imply that the selected row lies in the actual bytes. The four decoders use this same support fact and apply their own field interpretations. [Table roundtrip laws](Patchelf/Elf/ByteRoundtrip.lean)
+
 For interpreter edits the section stores the counted operand, the first PT_INTERP gives Linux a file pathname, and the registered glibc loader name comes from the program table and bytes in mapped memory. The ordinary flag entry computes candidate bytes, then reopens those consumers. In the grouped path operation, the intermediate file feeds the next operation in memory before publication. Its concrete file layout can differ with allocation order. Source-sufficient proofs for complete edits range over restricted input families. The ongoing proof and the placement alternatives are described by `git show audit/lean-rebased-upstream:research/denotational-design-review.md`.
 
 This document describes the **structure** of the Lean rewrite — how the

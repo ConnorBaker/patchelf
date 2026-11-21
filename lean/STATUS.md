@@ -4,7 +4,7 @@
 
 The executable built at `35d369e2` passed 80 project cases with one skip and 65 upstream cases with nine skips. The MIPS32 `--add-debug-tag` command preserves an existing active tag or inserts a zero-valued tag while retaining the slot-relative debugger address. On a real single-terminator library it expands the DYNAMIC extent from 224 to 232 bytes within the original LOAD. The moved package runs with its transitive provider and fails to load when the provider is withdrawn. Two independently observed storage overlaps still refuse this realization. Upstream edits both using a different layout. [Product status and evidence](../research/current-plan.json)
 
-The port has 35,298 physical lines across its 122 tracked Lean sources. Three allocation strategies share the section-disjointness proof, and five consumers share the page enumeration. Complete source applicability, upstream parity and whole-port concision remain open.
+The port has 35,111 physical lines across its 122 tracked Lean sources. Seven public encoded-table proofs share the same fixed-width row law. Rebuilding this proof-only change at `1c4cea1f` produced identical executable bytes. Three allocation strategies share the section-disjointness proof, and five consumers share the page enumeration. Complete source applicability, upstream parity and whole-port concision remain open.
 
 ## Production entry points — 2026-11-19
 
