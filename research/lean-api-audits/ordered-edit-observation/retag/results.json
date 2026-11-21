@@ -1,0 +1,106 @@
+[
+  {
+    "case": "distinct",
+    "source": "9d9edea0550a8b41fea271cdb209b6630bbb16ff43524bbb679b4a014a28c79f",
+    "output": "9172fc0111824ca2a0034674fab0f652338541c5dbb679a56cd8cdbd2f2cb4f9",
+    "observed": [
+      [
+        29,
+        "libfoo.so"
+      ],
+      [
+        15,
+        "$ORIGIN/a"
+      ]
+    ],
+    "qualifier": "sourceEligible=true verneedAbsent=false registeredRoles=false i=1 active=26 capacity=27"
+  },
+  {
+    "case": "same",
+    "source": "59c0fd86a75d0a477ae891bff588580b43059f25a1e33e7a9854e27aa16f0165",
+    "output": "c9d07e4f8a76f35c872f64ddb9c15b92204f10b33dc5e6134d25922e2089a845",
+    "observed": [
+      [
+        29,
+        "$ORIGIN/a"
+      ],
+      [
+        15,
+        "$ORIGIN/a"
+      ]
+    ],
+    "qualifier": "sourceEligible=true verneedAbsent=false registeredRoles=false i=1 active=26 capacity=27"
+  },
+  {
+    "case": "shared",
+    "source": "97329e5a3f626972c0b93062109b14827a3613396adb0b2b5c4b24d5bd253e88",
+    "output": "6a8321c7f95ae366a8c0cb2694b9df9c36964e0c06fd5e07a2a3b92cfe667c97",
+    "observed": [
+      [
+        29,
+        "libfoo.so"
+      ],
+      [
+        15,
+        "$ORIGIN/a"
+      ]
+    ],
+    "qualifier": "sourceEligible=true verneedAbsent=false registeredRoles=false i=1 active=26 capacity=27"
+  },
+  {
+    "case": "package-separate",
+    "source": "9de3212dbe914b03220d919e1faef5fefdbdd0672e00cb7d5dca0b0614fa5791",
+    "output": "2d9dc4eaf496bcced1e1aaba820e11c1f91728468fcc197210522d840e0c1b96",
+    "observed": [
+      [
+        29,
+        "libdemo.so"
+      ],
+      [
+        15,
+        "old"
+      ],
+      [
+        15,
+        "old"
+      ]
+    ],
+    "qualifier": "sourceEligible=true verneedAbsent=true registeredRoles=true i=13 active=14 capacity=15",
+    "before": [
+      11,
+      "old/libdemo.so"
+    ],
+    "after": [
+      22,
+      "libdemo.so/libdemo.so"
+    ]
+  },
+  {
+    "case": "package-shared",
+    "source": "83486f03078b60c24896addd70b54bf12727617795de227325c06468d00599a4",
+    "output": "eeacc3f9e4b7ddcee39b0a63ab24555917fc012ee00d2695c767318251abc584",
+    "observed": [
+      [
+        29,
+        "libdemo.so"
+      ],
+      [
+        15,
+        "old"
+      ],
+      [
+        15,
+        "old"
+      ]
+    ],
+    "qualifier": "sourceEligible=true verneedAbsent=true registeredRoles=true i=13 active=14 capacity=15",
+    "before": [
+      11,
+      "old/libdemo.so"
+    ],
+    "after": [
+      22,
+      "libdemo.so/libdemo.so"
+    ]
+  }
+]
