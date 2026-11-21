@@ -1,0 +1,34 @@
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -503,9 +503,9 @@
+     a.flags.all (fun k => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections"].contains k) &&
+     a.values.all (fun (k,_) => ["--set-rpath","--output","--page-size"].contains k)
+ 
+-def mipsPathTargets (eligible : α → Bool) (change : α → β) (linked : α) (loaded : List (π × List (δ × α))) :=
++@[always_inline] def mipsPathTargets (eligible : α → Bool) (change : α → β) (linked : α) (loaded : List (π × List (δ × α))) :=
+   (eligible linked && loaded.all (fun p => p.2.all (fun r => eligible r.2)),
+-   change linked, loaded.map fun p => (p.1,p.2.map fun r => (r.1,change r.2)))
++   fun (_ : Unit) => change linked, fun (_ : Unit) => loaded.map fun p => (p.1,p.2.map fun r => (r.1,change r.2)))
+ 
+ /-- A mode-only SET may begin with independently ordered strings. Reopen each
+     table and retain its own nonpath rows, path position and debugger operand. -/
+@@ -520,7 +520,7 @@
+   let fresh ← w.mipsRoles out false
+   let (ready,linked,loaded) := mipsPathTargets one (ClassView.setPathRefs tag none) before old
+   ClassView.need ready "expected one original MIPS path spelling"
+-  ClassView.need (after == linked && fresh == loaded) "published MIPS path mode differs"
++  ClassView.need (after == linked () && fresh == loaded ()) "published MIPS path mode differs"
+ 
+ def publishedMipsRoles (a : FlagArgs) (opts : Options) (input out : ByteArray)
+     (action : Option (Array (Nat × ByteArray) → Array (Nat × ByteArray))) : Except String Unit := do
+@@ -801,8 +801,8 @@
+     let one := fun (rs : Array (Nat × ByteArray)) => rs.countP (ClassView.pathTag ·.1) == 1
+     let (ready,names,loaded) := mipsPathTargets one (ClassView.setPathRefs tag (some name)) linked original
+     ClassView.need ready "expected one path per MIPS dynamic table"
+-    ClassView.need ((← after.dynamicStrings out) == names) "OS ABI and path edit changes the linked MIPS names"
+-    ClassView.need (loaded == (← after.mipsRoles out false)) "OS ABI and path edit changes mapped MIPS roles"
++    ClassView.need ((← after.dynamicStrings out) == names ()) "OS ABI and path edit changes the linked MIPS names"
++    ClassView.need (loaded () == (← after.mipsRoles out false)) "OS ABI and path edit changes mapped MIPS roles"
+     ClassView.need ((← ClassView.mipsGrowthVersions input (some (tag,name))) ==
+                     (← ClassView.mipsGrowthVersions out none) &&
+                     (← ClassView.mipsPathObjects input) == (← ClassView.mipsPathObjects out))

@@ -1,0 +1,78 @@
+[
+  {
+    "case": "same",
+    "flags": [
+      "--force-rpath",
+      "--set-rpath",
+      "/nonexistent"
+    ],
+    "code": 0,
+    "stdout": "STATUS 0\n",
+    "stderr": "",
+    "output": "1b897741912dc78ca8882778599e731ba7c4cf2aae10809f060eb58319e4395f"
+  },
+  {
+    "case": "mode",
+    "flags": [
+      "--set-rpath",
+      "/nonexistent"
+    ],
+    "code": 0,
+    "stdout": "STATUS 0\n",
+    "stderr": "",
+    "output": "65954ba4e423dbf427ee54d3cb9bd9872bd917a3c96d5dc05d29f6b5aee3c78e"
+  },
+  {
+    "case": "change",
+    "flags": [
+      "--set-rpath",
+      "$ORIGIN/libs"
+    ],
+    "code": 0,
+    "stdout": "STATUS 0\n",
+    "stderr": "",
+    "output": "bef4a9d367837f10d14e09fbf753d3bd77a77259a3b1d1f6c65b454190b13ec6"
+  },
+  {
+    "case": "combined",
+    "flags": [
+      "--print-os-abi",
+      "--set-os-abi",
+      "linux",
+      "--print-rpath",
+      "--set-rpath",
+      "$ORIGIN/libs"
+    ],
+    "code": 0,
+    "stdout": "System V\n/nonexistent\nSTATUS 0\n",
+    "stderr": "",
+    "output": "e2b4a11138d0376f610d2999b1f4c547f18d40bfecaa94bdd62ba36cdaed5fda"
+  },
+  {
+    "case": "debug",
+    "flags": [
+      "--debug",
+      "--set-rpath",
+      "/nonexistent",
+      "--set-os-abi",
+      "linux"
+    ],
+    "code": 0,
+    "stdout": "  -> processing INPUT\nSTATUS 0\n",
+    "stderr": "",
+    "output": "42456d84aeae300538d07b802730d9659de83c26afb6d716e7090bedfa039656"
+  },
+  {
+    "case": "reject",
+    "flags": [
+      "--set-os-abi",
+      "nonesuch",
+      "--set-rpath",
+      "$ORIGIN/libs"
+    ],
+    "code": 0,
+    "stdout": "patchelf: unrecognized OS ABI\nSTATUS 1\n",
+    "stderr": "",
+    "output": "aaa8d3c8d74ad3e8f6b1772aa9c7e0eaa528cb42fc93599ce2f125b00d4c424c"
+  }
+]

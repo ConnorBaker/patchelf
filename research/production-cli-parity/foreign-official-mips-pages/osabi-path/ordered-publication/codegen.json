@@ -1,0 +1,113 @@
+{
+  "generic": {
+    "sha256": "2bebaf1653c75025336b885b8525103c4272a242af89c821975beab3b5c43605",
+    "bytes": 1060263,
+    "excerpts": [
+      {
+        "start": 19048,
+        "end": 19092,
+        "lines": [
+          "LEAN_EXPORT lean_object* l_Patchelf_CLI_mipsPathTargets___redArg(lean_object* x_1, lean_object* x_2, lean_object* x_3, lean_object* x_4) {",
+          "x_13 = lean_apply_1(x_1, x_3);",
+          "if (x_14 == 0)",
+          "x_16 = lean_alloc_closure((void*)(l_Patchelf_CLI_mipsPathTargets___redArg___lam__0___boxed), 2, 1);",
+          "lean_closure_set(x_16, 0, x_1);",
+          "x_17 = lean_alloc_closure((void*)(l_Patchelf_CLI_mipsPathTargets___redArg___lam__1___boxed), 2, 1);",
+          "lean_closure_set(x_17, 0, x_16);",
+          "x_6 = lean_apply_1(x_2, x_3);",
+          "x_8 = l_List_mapTR_loop___at___00Patchelf_CLI_mipsPathTargets_spec__1___redArg(x_2, x_4, x_7);",
+          "x_9 = lean_alloc_ctor(0, 2, 0);",
+          "x_11 = lean_alloc_ctor(0, 2, 0);",
+          "return x_11;"
+        ]
+      },
+      {
+        "start": 19778,
+        "end": 19803,
+        "lines": [
+          "lean_closure_set(x_42, 0, lean_box(0));",
+          "lean_closure_set(x_42, 1, x_4);",
+          "lean_closure_set(x_42, 2, x_41);",
+          "x_43 = l_Patchelf_CLI_mipsPathTargets___redArg(x_40, x_42, x_23, x_34);",
+          "x_50 = l_Patchelf_Elf_ClassView_need(x_49, x_48);",
+          "if (lean_obj_tag(x_50) == 0)",
+          "return x_50;"
+        ]
+      },
+      {
+        "start": 27435,
+        "end": 27457,
+        "lines": [
+          "lean_closure_set(x_157, 0, lean_box(0));",
+          "lean_closure_set(x_157, 1, x_125);",
+          "lean_closure_set(x_157, 2, x_156);",
+          "x_158 = l_Patchelf_CLI_mipsPathTargets___redArg(x_124, x_157, x_149, x_155);",
+          "x_165 = l_Patchelf_Elf_ClassView_need(x_164, x_163);",
+          "if (lean_obj_tag(x_165) == 0)"
+        ]
+      }
+    ]
+  },
+  "inline": {
+    "sha256": "a039c21b8f97a757564e6e2e2eb076f6ae08c952540b5f5dc32c5b8bc02fd071",
+    "bytes": 1071832,
+    "excerpts": [
+      {
+        "start": 19944,
+        "end": 19999,
+        "lines": [
+          "x_44 = l_Patchelf_Elf_ClassView_need(x_42, x_43);",
+          "if (lean_obj_tag(x_44) == 0)",
+          "return x_44;",
+          "x_45 = l_Patchelf_Elf_ClassView_setPathRefs___redArg(x_4, x_41, x_23);",
+          "x_48 = lean_nat_dec_eq(x_46, x_47);",
+          "if (x_48 == 0)",
+          "if (x_49 == 0)",
+          "x_51 = l_List_mapTR_loop___at___00Patchelf_CLI_mipsModePublication_spec__4(x_4, x_34, x_50);"
+        ]
+      },
+      {
+        "start": 28829,
+        "end": 28850,
+        "lines": [
+          "x_142 = l_Patchelf_Elf_ClassView_setPathRefs___redArg(x_128, x_130, x_122);",
+          "x_144 = l_List_mapTR_loop___at___00Patchelf_CLI_mipsOsAbiPath_spec__2(x_128, x_130, x_121, x_143);",
+          "x_147 = lean_nat_dec_eq(x_145, x_146);",
+          "if (x_147 == 0)"
+        ]
+      }
+    ]
+  },
+  "lazy": {
+    "sha256": "879003682062e313fa840408508914625345a0b6780469dc6ad4415834be3b09",
+    "bytes": 1074789,
+    "excerpts": [
+      {
+        "start": 27545,
+        "end": 27558,
+        "lines": [
+          "x_40 = l_Patchelf_Elf_ClassView_need(x_38, x_39);",
+          "if (lean_obj_tag(x_40) == 0)",
+          "if (x_41 == 0)"
+        ]
+      },
+      {
+        "start": 27574,
+        "end": 27585,
+        "lines": [
+          "x_44 = l_Patchelf_Elf_ClassView_View_mipsRoles(x_1, x_2, x_5);",
+          "if (lean_obj_tag(x_44) == 0)"
+        ]
+      },
+      {
+        "start": 27602,
+        "end": 27614,
+        "lines": [
+          "x_49 = lean_apply_1(x_10, x_37);",
+          "x_52 = l_Patchelf_Elf_ClassView_need(x_50, x_51);",
+          "if (lean_obj_tag(x_52) == 0)"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -503,6 +503,10 @@
+     a.flags.all (fun k => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections"].contains k) &&
+     a.values.all (fun (k,_) => ["--set-rpath","--output","--page-size"].contains k)
+ 
++def mipsPathTargets (eligible : α → Bool) (change : α → β) (linked : α) (loaded : List (π × List (δ × α))) :=
++  (eligible linked && loaded.all (fun p => p.2.all (fun r => eligible r.2)),
++   change linked, loaded.map fun p => (p.1,p.2.map fun r => (r.1,change r.2)))
++
+ /-- A mode-only SET may begin with independently ordered strings. Reopen each
+     table and retain its own nonpath rows, path position and debugger operand. -/
+ def mipsModePublication (input out text : ByteArray) (tag : Nat) : Except String Unit := do
+@@ -514,10 +518,9 @@
+     (rows.filter (fun r => ClassView.pathTag r.1)).map Prod.snd == #[text]
+   let old ← v.mipsRoles input false
+   let fresh ← w.mipsRoles out false
+-  ClassView.need (one before && old.all (fun (_,rs) => rs.all (fun (_,rows) => one rows)))
+-    "expected one original MIPS path spelling"
+-  ClassView.need (after == ClassView.setPathRefs tag none before && fresh == old.map (fun (page,rs) =>
+-    (page,rs.map (fun (debug,rows) => (debug,ClassView.setPathRefs tag none rows))))) "published MIPS path mode differs"
++  let (ready,linked,loaded) := mipsPathTargets one (ClassView.setPathRefs tag none) before old
++  ClassView.need ready "expected one original MIPS path spelling"
++  ClassView.need (after == linked && fresh == loaded) "published MIPS path mode differs"
+ 
+ def publishedMipsRoles (a : FlagArgs) (opts : Options) (input out : ByteArray)
+     (action : Option (Array (Nat × ByteArray) → Array (Nat × ByteArray))) : Except String Unit := do
+@@ -796,14 +799,10 @@
+     let linked ← before.dynamicStrings input
+     let original ← before.mipsRoles input false
+     let one := fun (rs : Array (Nat × ByteArray)) => rs.countP (ClassView.pathTag ·.1) == 1
+-    ClassView.need (one linked && original.all (fun (_,rs) => rs.all (fun (_,refs) => one refs)))
+-      "expected one path per MIPS dynamic table"
+-    ClassView.need ((← after.dynamicStrings out) == ClassView.setPathRefs tag (some name) linked)
+-      "OS ABI and path edit changes the linked MIPS names"
+-    let final ← after.mipsRoles out false
+-    let target := original.map fun (page,roles) =>
+-      (page,roles.map fun (debug,refs) => (debug,ClassView.setPathRefs tag (some name) refs))
+-    ClassView.need (target == final) "OS ABI and path edit changes mapped MIPS roles"
++    let (ready,names,loaded) := mipsPathTargets one (ClassView.setPathRefs tag (some name)) linked original
++    ClassView.need ready "expected one path per MIPS dynamic table"
++    ClassView.need ((← after.dynamicStrings out) == names) "OS ABI and path edit changes the linked MIPS names"
++    ClassView.need (loaded == (← after.mipsRoles out false)) "OS ABI and path edit changes mapped MIPS roles"
+     ClassView.need ((← ClassView.mipsGrowthVersions input (some (tag,name))) ==
+                     (← ClassView.mipsGrowthVersions out none) &&
+                     (← ClassView.mipsPathObjects input) == (← ClassView.mipsPathObjects out))

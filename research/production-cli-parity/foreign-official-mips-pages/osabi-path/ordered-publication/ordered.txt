@@ -1,0 +1,8 @@
+base base /nonexistent 15 | Except.ok () | Except.ok ()
+dup bad-link /nonexistent 15 | Except.error "inconsistent dynamic string-table link" | Except.error "expected one path per MIPS dynamic table"
+base bad-debug /nonexistent 29 | Except.error "MIPS mapped debugger word is not writable" | Except.error "OS ABI and path edit changes the linked MIPS names"
+base retag /nonexistent 29 | Except.ok () | Except.ok ()
+interleaved interleaved-retag /nonexistent 29 | Except.ok () | Except.ok ()
+interleaved misordered /nonexistent 29 | Except.error "published MIPS path mode differs" | Except.error "OS ABI and path edit changes the linked MIPS names"
+base replace libfoo.so 15 | Except.error "expected one original MIPS path spelling" | Except.ok ()
+base replace different 15 | Except.error "expected one original MIPS path spelling" | Except.error "OS ABI and path edit changes the linked MIPS names"
