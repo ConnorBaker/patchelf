@@ -62,18 +62,23 @@ def checkedPages (v : View) (program : Nat → Slot → Nat) (use : ProgramTable
     need (origins.all (· == v.pht.pos)) "runtime program table has conflicting page backing"
     return layers
 
+def View.worldValues (v : View) (src : ByteArray) (use : ProgramTableUse)
+    (read : Nat → List LoadPages → List Nat → Except String α) : Except String (List (Nat × α)) := do
+  let program := fun i => v.format.field src v.format.program (v.phBase i)
+  (← phtWorlds v program use).mapM fun (page,layers,origins) => do
+    return (page,← read page layers origins)
+
 /-- Read the glibc interpreter address from the PT_INTERP in each elected
     main-program table. A different file origin can carry the same name. -/
 def interpreterWorldValues (v : View) (bs : ByteArray)
     (get : List LoadPages → Nat → Except String α) : Except String (List (Nat × α)) := do
   let f := v.format
-  let row := fun i => f.field bs f.program (v.phBase i)
-  (← phtWorlds v row .linuxMain).mapM fun (page,layers,origins) => do
+  v.worldValues bs .linuxMain fun _ layers origins => do
     let [origin] := origins | throw "ambiguous interpreter program table"
     need ((Span.mk origin v.pht.len).within bs.size) "missing mapped interpreter program table"
     let entry := fun i => f.field bs f.program (origin+i*f.program.size)
     let i ← uniqueIndex (Array.range v.segments.size) (fun j => entry j .kind == 3) "mapped interpreter segment"
-    return (page,← get layers (entry i .address))
+    get layers (entry i .address)
 
 def checkInterpreterNames (source out path : ByteArray) : Except String Unit := do
   let old ← view source
@@ -193,15 +198,12 @@ def visitNoteRoles (src : ByteArray) (use : ProgramTableUse)
     Except String (List (Nat × List α)) := do
   let v ← view src
   let f := v.format
-  let program := fun i => f.field src f.program (v.phBase i)
-  let worlds ← phtWorlds v program use
-  worlds.mapM fun (page,layers,origins) => do
-    let observed ← origins.mapM fun origin => do
+  v.worldValues src use fun _ layers origins =>
+    origins.mapM fun origin => do
       let table : Span := ⟨origin,v.pht.len⟩
       need (table.within src.size) "elected runtime program table outside file"
       let row := fun i => f.field src f.program (origin+i*f.program.size)
       visit f table (← noteAreasIn v src.size row [layers])
-    return (page,observed)
 
 def roleNotes (src : ByteArray) (use : ProgramTableUse := .both) : Except String RoleNotes :=
   visitNoteRoles src use fun f _ areas => do
