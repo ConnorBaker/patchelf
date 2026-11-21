@@ -56,6 +56,10 @@ with tempfile.TemporaryDirectory(prefix="needed-spelling-") as name:
         body=(d/(m+".lean")).read_text().split("def "+fun+" (")[1].split("theorem ")[0]
         (d/"Binding.lean").write_text("import Patchelf.CLI.Flags\nnamespace Patchelf.CLI.Inverse\nopen Patchelf.Elf ClassView\ndef witness ("+body+"theorem bound : witness src f pos rows old e = neededSlots src f pos rows old e := rfl\nend Patchelf.CLI.Inverse\n")
         execute([sdk/"lean","-DwarningAsError=true","Binding.lean"],[t],d)
+    bridge=subprocess.check_output([sys.executable,packet/"actual-bridge.py",d/"Image.lean",lower/"Patchelf/CLI/Flags.lean"])
+    (d/"ImageCompat.lean").write_bytes(bridge)
+    execute([sdk/"lean","-DwarningAsError=true","-o","ImageCompat.olean","ImageCompat.lean"],[d/"image"],d)
+    execute([sdk/"leanchecker","ImageCompat"],[d,d/"image"],d)
     for p in [lower,d/"compact",d/"compactHash",d/"image"]:
         for module,args in [("Early",["witnessed.split"]),("Counted",["witnessed.split"]),("Distinct",["unique","want.unique"]),("Oracle",["witnessed.split"])]:
             execute([sdk/"lean","-DwarningAsError=true","--run",module+".lean",*args],[p],d)

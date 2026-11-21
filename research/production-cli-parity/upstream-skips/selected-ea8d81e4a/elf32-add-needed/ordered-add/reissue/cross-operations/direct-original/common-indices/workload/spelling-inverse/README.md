@@ -12,6 +12,8 @@ The SDK lookup equations reduce the proof to membership of the right component o
 
 A shorter point query into the pool changes applicability. On the real linked pool, offset 59 reads `printf`. No enrolled old NEEDED occurrence supplies that spelling or a suffix at 59. Replacing libbar.so with printf leaves the original offer empty and the actual index solver refuses. A per-role membership dictionary could be combined with an ordered enumerator, but membership alone cannot choose the first permissible alternative for a shared cell. The inverse-image formulation retains the existing `firstWord`, `solve` and full-span shrinking implementation. [Concrete lookup and refusal](oracle.log)
 
+For a downstream caller compiled on the proposed product, the replay also exports `Patchelf.CLI.InverseCompatibility.current_eq_original` in that same kernel. It rewrites the live new `neededSlots` to the historical body extracted byte-for-byte under a disjoint name. The generated bridge is 45 physical lines and is optional proof code. [Bridge materializer](actual-bridge.py)
+
 ## Costs and alternative implementations
 
 | Source on 912 | Distinct spellings and lookup | Main physical lines | Project modules / edges | External comparison source |
