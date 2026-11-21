@@ -2,15 +2,15 @@
   "choice": "block-map-cover",
   "sourceModules": 146,
   "Bench": [
-    "dense 6 457563 ns",
-    "alternating 6 146459 ns",
-    "zero 6 57548344 ns",
-    "roster /home/connorbaker/.mamba/envs/handheld/lib/libz.so.1.3.2 count=132 42790101 ns",
-    "roster /home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7 count=512 98433892 ns"
+    "dense 6 209211 ns",
+    "alternating 6 144952 ns",
+    "zero 6 35952472 ns",
+    "roster /home/connorbaker/.mamba/envs/handheld/lib/libz.so.1.3.2 count=132 21938765 ns",
+    "roster /home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7 count=512 130654283 ns"
   ],
   "ZeroBench": [
-    "whole 100 4303 ns/call",
-    "split 100 837558 ns/call"
+    "whole 100 5065 ns/call",
+    "split 100 384626 ns/call"
   ],
   "Domain": [
     "mapped-zero object extent exceeds address space",
@@ -20,8 +20,8 @@
     "six ordered/EOF/hole controls passed; changed public clearVersions succeeded"
   ],
   "Probe": [
-    "/tmp/patchelf-object-replay-8ttrvgpo/cases/upstream.so retained=Except.ok () direct=Except.ok () check=true",
-    "/tmp/patchelf-object-replay-8ttrvgpo/cases/changed.so retained=Except.error \"initial object data changed\" direct=Except.error \"initial object data changed\" check=false"
+    "/tmp/patchelf-object-replay-a96zv70v/cases/upstream.so retained=Except.ok () direct=Except.ok () check=true",
+    "/tmp/patchelf-object-replay-a96zv70v/cases/changed.so retained=Except.error \"initial object data changed\" direct=Except.error \"initial object data changed\" check=false"
   ],
   "file-prefix": [
     "10976 actual-byte/outcome comparisons passed",
@@ -119,5 +119,8 @@
     "replaying RawBridge",
     "replaying DomainLaw",
     "replaying EffectiveCell"
+  ],
+  "fresh": [
+    "replaying Checked with --fresh"
   ]
 }
