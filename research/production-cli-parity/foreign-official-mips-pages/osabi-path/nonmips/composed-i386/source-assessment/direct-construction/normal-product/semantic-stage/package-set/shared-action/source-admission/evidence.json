@@ -1,0 +1,64 @@
+{
+  "root": "01a3585530c377c07a2975a2ff21f2217be58d1c",
+  "parent": "836b9d512316b4e47bc82a65e0c0261445ee411e",
+  "inputs": {
+    "source.elf": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+    "200-200-200": "47ff6c859d2e84bd02628123081f3fc750038f541f85290f6682461d7473f997",
+    "208-240-200": "a11407206bebd7374485de0c2a2d02b6f1b1098cca18b5e9fdd7c8359bb0b2e3",
+    "actual-main.elf": "729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466"
+  },
+  "proofs": {
+    "Admission": {
+      "source": "c26bd619866fa74a9a46dbd06ad4d79482b1acd47beedcd7e3b392ef26922ff0",
+      "olean": "ea5c78fb7ae458890a17a7bb7ba8b7e9eb78f92833a9d9f1b2e1201a79f872f6"
+    },
+    "Gap": {
+      "source": "f2a0bcbed8eb1b2403cddb5c080e726f7accf5a231f95807df7ad3bcd11c0333",
+      "olean": "83fab4ae8bd6a2118a6aab14768156ed86b2741e2363d3764425085fe3f30485"
+    }
+  },
+  "cost": {
+    "parentModules": 195,
+    "parentEdges": 421,
+    "parentLines": 36308,
+    "publicAdditionalLines": 151,
+    "positiveSubgoalLines": 67
+  },
+  "controls": {
+    "probe": [
+      "0: unsupported original i386 pathless layout",
+      "1: ok 11424",
+      "1: ok 11424",
+      "2: ok 11424",
+      "2: ok 11424",
+      "3: ok 11424",
+      "1024: ok 11424",
+      "4096: rounded LOAD collision",
+      "8192: rounded LOAD collision"
+    ],
+    "boundary": [
+      "2685: ok 11424",
+      "2686: rounded LOAD collision"
+    ],
+    "literal": [
+      "source.elf false false 7328",
+      "source.elf false true 7328",
+      "source.elf true false 7328",
+      "source.elf true true 7328",
+      "200-200-200 false false 7328",
+      "200-200-200 false true 7328",
+      "200-200-200 true false 7328",
+      "200-200-200 true true 7328",
+      "208-240-200 false false 7328",
+      "208-240-200 false true 7328",
+      "208-240-200 true false 7328",
+      "208-240-200 true true 7328"
+    ],
+    "families": [
+      "source.elf source family, 3 roles",
+      "200-200-200 source family, 3 roles",
+      "208-240-200 source family, 3 roles",
+      "actual-main.elf declined: source header"
+    ]
+  }
+}
