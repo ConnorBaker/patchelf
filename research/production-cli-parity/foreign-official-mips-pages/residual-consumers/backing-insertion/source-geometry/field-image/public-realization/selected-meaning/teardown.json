@@ -1,0 +1,45 @@
+{
+  "archive9c1": "e863cdb79aca45aee3cb8d2350aee50b6a661f45",
+  "archive35d": "9de1677a254d25f942d32a5450412bbb1d6d79f1",
+  "inputReconstruction": "selected-meaning/replay.py, plus adjacent/lower.py for the reproducible selected 35d product",
+  "method": "lstat st_blocks \u00d7 512, counted once per (device,inode); externally hardlinked files excluded; filesystem-wide free-space changes were not used",
+  "incomingSearch": "Top-level symbolic links in /tmp and /dev/shm, project-named child directories in /tmp, all experiment directories in /dev/shm, and ~/Packages/patchelf*; .git excluded from directory recursion. Registered worktrees checked independently.",
+  "phases": [
+    {
+      "roots": [
+        {
+          "root": "/dev/shm/mips-growth-field-R726V8PI",
+          "files": 1245,
+          "directories": 22,
+          "allocatedWithHardlinkMultiplicity": 288518144,
+          "apparentWithHardlinkMultiplicity": 286007632
+        },
+        {
+          "root": "/dev/shm/mips-selected-outer-1vlqub5o",
+          "files": 266,
+          "directories": 9,
+          "allocatedWithHardlinkMultiplicity": 65273856,
+          "apparentWithHardlinkMultiplicity": 64716000
+        },
+        {
+          "root": "/tmp/patchelf-mips-growth-field",
+          "files": 1,
+          "directories": 0,
+          "allocatedWithHardlinkMultiplicity": 4096,
+          "apparentWithHardlinkMultiplicity": 36
+        }
+      ],
+      "projectRootsScanned": 69,
+      "directoriesScanned": 14474,
+      "symlinksScanned": 964,
+      "errors": [],
+      "externalIncoming": [],
+      "liveReaders": [],
+      "registeredWorktrees": [],
+      "branchesCreated": [],
+      "uniqueAllocated": 316321792,
+      "alsoLinkedOutside": 0,
+      "exclusiveAllocated": 316321792
+    }
+  ]
+}
