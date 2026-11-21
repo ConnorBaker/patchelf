@@ -1,4 +1,5 @@
 import EmptyHeader
+import SourceRights
 open Patchelf Elf ClassView StoredNeeded I386Image CLI I386Process GroupDispatch
 namespace PoolAppend.Empty
 set_option smartUnfolding false
@@ -43,23 +44,31 @@ def realize (input : ByteArray) (code : UInt8) (force : Bool) :
     simp [View.stringRoles,linked.trans spelled,g.mapped,g.selected,mapped,bind,Except.bind,pure,Except.pure]
   let ⟨objects,obj1,obj2⟩ ← I386Object.acquire input p frame g
   let ⟨rel⟩ ← p.relocations frame g rows active
-  let ⟨pub⟩ ← p.publication input frame code
+  let ⟨cacheRights⟩ ← CacheRights.admit input p frame
+  let ⟨payload⟩ ← p.osReads input frame
+  let ⟨assignedByte⟩ ← demand ((p.datum 8)[7]?=some code) "assigned OSABI byte differs from request"
   have stage := assigned input h.v code has safe
   let r : Realization input ByteArray.empty p.out force code := {
     original:=h.v, finalView:=p.v, staged:=p.out, elf32:=cls, little:=le, machine:=machine,
     originalRead:=h.seen, stage:=by simpa only [eq] using stage, edit:=identity new force 4096,
-    cache:=Or.inr pub.cache, abi:=pub.abi, objects:=⟨objects,obj1,obj2⟩, relocs:=rel, os:=pub.os,
+    cache:=Or.inr ⟨cacheRights.original,cacheRights.emitted⟩, abi:=(p.abi frame).trans assignedByte, objects:=⟨objects,obj1,obj2⟩, relocs:=rel, os:=payload,
     names:=names_of_class h.seen cls, finalRead:=g.parsed,
     before:=[refs,refs,refs],after:=[refs,refs,refs], readBefore:=by simpa only [sameRefs] using originalRoles.trans (congrArg Except.ok same),
     readAfter:=after, count:=rfl, each:=each_empty refs (sameRefs ▸ none_) _ }
   return ⟨⟨eq ▸ r⟩⟩
 
-theorem command {abi : OsAbi} {w : PLift (Nonempty (Realization src ByteArray.empty (src.set! 7 abi.encode) force abi.encode))} (_admitted : realize src abi.encode force = .ok w)
-    (n : ClassLiteral.Names "" dest file) (plain : name.startsWith "@"=false) (clean : name.contains '�'=false)
-    (parse : flagAbi name=pure abi) (order : Bool) :
-    Action src (src.set! 7 abi.encode) "" name dest file force order :=
-  let ⟨r⟩ := w.down
-  process r n plain clean parse order
+/-- Compute the original resources once; the literal continuation is proof-only. -/
+def command (src : ByteArray) (linux force : Bool) :
+    Except String (PLift (∀ {dest file : String}, ClassLiteral.Names "" dest file →
+      ∀ order, Action src (src.set! 7 (if linux then 3 else 0)) ""
+        (if linux then "Linux" else "SYSV") dest file force order)) := do
+  let ⟨ready⟩ ← realize src (if linux then 3 else 0) force
+  return ⟨by
+    obtain ⟨r⟩ := ready
+    intro dest file n
+    cases linux
+    · exact process (abi := OsAbi.ofByte 0) r n sysvChars.1 sysvChars.2 sysv
+    · exact process (abi := OsAbi.ofByte 3) r n linuxChars.1 linuxChars.2 GroupDispatch.linux⟩
 end PoolAppend.Empty
 #print axioms PoolAppend.Empty.realize
 #print axioms PoolAppend.Empty.command
