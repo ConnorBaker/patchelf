@@ -1,0 +1,51 @@
+--- a/Transport.lean
++++ b/Transport.lean
+@@ -53 +53 @@
+-  exact ⟨good, by simp [validateElfFile,good,s,t,p,d,con,covered,target]⟩
++  exact ⟨good, by simp [validateElfFile,validateElfFileWithSupport,good,s,t,p,d,con,covered,target]⟩
+--- a/Wire.lean
++++ b/Wire.lean
+@@ -104,0 +105,21 @@
++/-- The actual declared file support of the original section table. -/
++def Declared (size : Nat) (h : ElfHeader) (rows : Array SectionHeader) : Prop :=
++  rows.any (fun s => s.type != Layout.ShType.SHT_NULL && s.type != Layout.ShType.SHT_NOBITS &&
++    s.size.val != 0 && size < s.offset.val + s.size.val) = false ∧
++  declaredSectionsDisjoint rows ∧ declaredTableDisjoint h rows
++
++theorem wireOfTyped (out : ByteArray) (f : ElfFile) (h : ElfHeader) (ss : Array SectionHeader)
++    (dynamicPool symbolPool : Option StringTable)
++    (hdr : f.header = h) (rows : Decode.decodeShdrs out h.shoff.val h.shnum.toNat = ss)
++    (wire : Declared out.size h ss) (typed : validateElfFile f false dynamicPool symbolPool = .ok ()) :
++    validateImageSections out f false dynamicPool symbolPool = .ok () := by
++  obtain ⟨fit,separate,table⟩ := wire
++  unfold validateImageSections
++  rw [hdr,rows]
++  simp only [fit,Bool.false_eq_true,if_false,decide_eq_true separate,decide_eq_true table]
++  by_cases s : f.sectionsNonOverlapping <;> by_cases t : f.shdrSectionDisjoint
++  · simpa [validateElfFile,s,t] using typed
++  all_goals
++    simp [validateElfFile,validateElfFileWithSupport,s,t] at typed
++    split at typed <;> contradiction
++
+@@ -108,0 +130 @@
++    (declared : Declared src.size h ss)
+@@ -123 +145,11 @@
+-  exact ⟨⟨f,valid⟩,parsedOut,rfl,by simp [validateBytes,parsedOut,check]⟩
++  let out := Encoder.splice src pos (Writer.writeU64 15)
++  have size : out.size = src.size := Encoder.splice_size ..
++  have hdr : f.header = h := by
++    have srcImage := original_image parsed
++    have origin := Except.ok.inj ((image_eq src h ss head sections).symm.trans srcImage)
++    rw [eq,ElfFile.updateSectionContent_header,←origin]
++    rfl
++  have sh := (sectionFrame out src h fun j => ⟨size ▸ (s.sections j).1,(s.sections j).1,
++    extract_frame src pos _ _ s.fits (s.sections j)⟩).trans sections
++  have wire := wireOfTyped out f h ss f.dynstr f.dynstr hdr sh (size ▸ declared) check
++  exact ⟨⟨f,valid⟩,parsedOut,rfl,by simp only [validateBytes,parsedOut]; exact wire⟩
+--- a/Joined.lean
++++ b/Joined.lean
+@@ -43,0 +44 @@
++    (declared : RetagValidity.Declared src.size h ss)
+@@ -91 +92 @@
+-    exact RetagValidity.validated support hd hs parsedSrc liveIndex names table inSections ai.1 chosen
++    exact RetagValidity.validated support hd hs declared parsedSrc liveIndex names table inSections ai.1 chosen

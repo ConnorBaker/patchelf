@@ -1,0 +1,6 @@
+clean declared=true wire=Except.ok ()
+tail-empty declared=true wire=Except.ok ()
+tail-byte declared=false wire=Except.error (Patchelf.Elf.ValidateFailure.sectionsOverlapping)
+just-after declared=false wire=Except.error (Patchelf.Elf.ValidateFailure.sectionsOverlapping)
+support=true originalValidation=true sourceRows=true validateBytes=Except.ok ()
+sourceEligible=true verneedAbsent=true registeredRoles=true i=13 active=14 capacity=17

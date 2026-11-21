@@ -1,0 +1,208 @@
+{
+  "dynamicStart": 65232,
+  "firstNull": 65456,
+  "declaredEnd": 65504,
+  "commentAddedAt": 65503,
+  "cases": {
+    "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89": {
+      "clean": {
+        "input": "9de3212dbe914b03220d919e1faef5fefdbdd0672e00cb7d5dca0b0614fa5791",
+        "status": 0,
+        "error": "",
+        "output": "2d9dc4eaf496bcced1e1aaba820e11c1f91728468fcc197210522d840e0c1b96",
+        "sentinel": false,
+        "paths": [
+          [
+            29,
+            "libdemo.so"
+          ],
+          [
+            15,
+            "old"
+          ],
+          [
+            15,
+            "old"
+          ]
+        ]
+      },
+      "tail-empty": {
+        "input": "c32d68db7299041c56df638b60d5f06210c87ea8c4ff0d5b0395f2695204750f",
+        "status": 0,
+        "error": "",
+        "output": "ff30b2eae9a3dea30c8ae71005c7e0b296f073b735d1f4b3529de30635cdad45",
+        "sentinel": false,
+        "paths": [
+          [
+            29,
+            "libdemo.so"
+          ],
+          [
+            15,
+            "old"
+          ],
+          [
+            15,
+            "old"
+          ]
+        ]
+      },
+      "tail-byte": {
+        "input": "324d111270f29f71a9de73bfbab80fbcf086b3153ad823dfafbb1793ab2f958a",
+        "status": 1,
+        "error": "patchelf: validate: output sections overlap each other or the section header table",
+        "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+        "sentinel": true
+      },
+      "just-after": {
+        "input": "1da0ae47e4a4df6f49a1b9531caa155015bed42a3c98d1ee6ee6971f3a18517d",
+        "status": 1,
+        "error": "patchelf: validate: output sections overlap each other or the section header table",
+        "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+        "sentinel": true
+      },
+      "coherent-29": {
+        "input": "e98ed1738515226447b8f204639c4c9e11c4bfc9c124e88f8591ae160611794f",
+        "status": 0,
+        "error": "",
+        "output": "f740e533d78b770ebeb747319ae29a3b813b707facbd3776469eab7c0f4d2731",
+        "sentinel": false
+      },
+      "partial-29": {
+        "input": "633dd6e7e4960b46433c91313bda7b0615a1968babc57984b765df7cc6bc31bd",
+        "status": 0,
+        "error": "",
+        "output": "49ead1b4cdef993cca1cf95a3742ce1f3db3ac9f944f3a2da65c4e9cea449082",
+        "sentinel": false
+      },
+      "split-index": {
+        "input": "50dacd0423387f3c69869898c58b080ed5f6b0bb88a18dff7a0125c7666ccb56",
+        "status": 0,
+        "error": "",
+        "output": "62286b4b869c977fb406497565e29b38c41c13e03aed936af67100278c7d23e1",
+        "sentinel": false
+      },
+      "split-stored": {
+        "input": "4b1c541c9f35ee156c4e4fc083f87dc042dd24df0969e152e3567c55b7708690",
+        "status": 0,
+        "error": "",
+        "output": "e11347c562b4f1170967d6c33d2710080111d7ce4d74e643fd080ce773f7ba04",
+        "sentinel": false
+      },
+      "pathless-split": {
+        "input": "044e40920ce3e9f1f313dd91ba833bff23d6cffd904753c3a78a4261e82d8ecd",
+        "status": 0,
+        "error": "",
+        "output": "e4a9e867ff7942bf1eb36309f0330e08b60506133858e35ff84379b3e1d82d80",
+        "sentinel": false
+      }
+    },
+    "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1": {
+      "clean": {
+        "input": "9de3212dbe914b03220d919e1faef5fefdbdd0672e00cb7d5dca0b0614fa5791",
+        "status": 0,
+        "error": "",
+        "output": "2d9dc4eaf496bcced1e1aaba820e11c1f91728468fcc197210522d840e0c1b96",
+        "sentinel": false,
+        "paths": [
+          [
+            29,
+            "libdemo.so"
+          ],
+          [
+            15,
+            "old"
+          ],
+          [
+            15,
+            "old"
+          ]
+        ]
+      },
+      "tail-empty": {
+        "input": "c32d68db7299041c56df638b60d5f06210c87ea8c4ff0d5b0395f2695204750f",
+        "status": 0,
+        "error": "",
+        "output": "ff30b2eae9a3dea30c8ae71005c7e0b296f073b735d1f4b3529de30635cdad45",
+        "sentinel": false,
+        "paths": [
+          [
+            29,
+            "libdemo.so"
+          ],
+          [
+            15,
+            "old"
+          ],
+          [
+            15,
+            "old"
+          ]
+        ]
+      },
+      "tail-byte": {
+        "input": "324d111270f29f71a9de73bfbab80fbcf086b3153ad823dfafbb1793ab2f958a",
+        "status": 0,
+        "error": "",
+        "output": "be4f2fecd3730a91456eef78820b7d93e383f4ce53024002c3443998bf1347c7",
+        "sentinel": false,
+        "paths": [
+          [
+            29,
+            "libdemo.so"
+          ],
+          [
+            15,
+            "old"
+          ],
+          [
+            15,
+            "old"
+          ]
+        ]
+      },
+      "just-after": {
+        "input": "1da0ae47e4a4df6f49a1b9531caa155015bed42a3c98d1ee6ee6971f3a18517d",
+        "status": 1,
+        "error": "patchelf: validate: output sections overlap each other or the section header table",
+        "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+        "sentinel": true
+      },
+      "coherent-29": {
+        "input": "e98ed1738515226447b8f204639c4c9e11c4bfc9c124e88f8591ae160611794f",
+        "status": 0,
+        "error": "",
+        "output": "f740e533d78b770ebeb747319ae29a3b813b707facbd3776469eab7c0f4d2731",
+        "sentinel": false
+      },
+      "partial-29": {
+        "input": "633dd6e7e4960b46433c91313bda7b0615a1968babc57984b765df7cc6bc31bd",
+        "status": 0,
+        "error": "",
+        "output": "49ead1b4cdef993cca1cf95a3742ce1f3db3ac9f944f3a2da65c4e9cea449082",
+        "sentinel": false
+      },
+      "split-index": {
+        "input": "50dacd0423387f3c69869898c58b080ed5f6b0bb88a18dff7a0125c7666ccb56",
+        "status": 0,
+        "error": "",
+        "output": "62286b4b869c977fb406497565e29b38c41c13e03aed936af67100278c7d23e1",
+        "sentinel": false
+      },
+      "split-stored": {
+        "input": "4b1c541c9f35ee156c4e4fc083f87dc042dd24df0969e152e3567c55b7708690",
+        "status": 0,
+        "error": "",
+        "output": "e11347c562b4f1170967d6c33d2710080111d7ce4d74e643fd080ce773f7ba04",
+        "sentinel": false
+      },
+      "pathless-split": {
+        "input": "044e40920ce3e9f1f313dd91ba833bff23d6cffd904753c3a78a4261e82d8ecd",
+        "status": 0,
+        "error": "",
+        "output": "e4a9e867ff7942bf1eb36309f0330e08b60506133858e35ff84379b3e1d82d80",
+        "sentinel": false
+      }
+    }
+  }
+}

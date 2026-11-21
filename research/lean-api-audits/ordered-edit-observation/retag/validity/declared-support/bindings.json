@@ -1,0 +1,120 @@
+{
+  "Active": {
+    "artifact": "34c4f0fc42f1c701e106410fdb194c3f5b2e97dc53ac57ed9083ed279428436d",
+    "imports": {
+      "Patchelf.CLI.Flags": "bacd2aeab78cc2c400f992a1ca79b11f5eaba63436cba542a14a787d6720c038"
+    },
+    "physical": 28,
+    "source": "ecca98bab6f9794853c374f58db9477fbc88635d26089a16797888dc77329426"
+  },
+  "Core": {
+    "artifact": "7ae9ab2b5d4e534b5a7b63daca0837453c648d5a08ceebb7a9a8cbee9d409c25",
+    "imports": {
+      "Patchelf.Elf.GrowEOF": "5dddd68036c4dfbd826e9fe6a58d5269b57ba11093d601c2c04eba8663864e6a"
+    },
+    "physical": 206,
+    "source": "d5c4db15d4632f17dd5ea1dba3e47d857358cf84fdaf0a74452875d3c8d8ded2"
+  },
+  "DecodedFrame": {
+    "artifact": "8592b53993122d40361c467cfa304aebca50c964f8c08e8b0c5914c81e7a0580",
+    "imports": {
+      "RoundtripSupport": "07a6b6b1c83cabe00ea3cfd2c899350a873d8adc094f889568cfa41764c08843"
+    },
+    "physical": 61,
+    "source": "4eb0b7f75dd0d370943cb9fa7f0745a99b9f981a5eaf8f9e5b7a069a6e26f996"
+  },
+  "Fresh": {
+    "artifact": "96fa31fe3a47d35f58628e13f00694dce59f4e4a3efcbdd148afc86d975ebc68",
+    "imports": {
+      "NativeHeaderFrame": "460fb5f27ededdeb1d3737f98c34adc58dd5ede3eaabda708c291fd39b445129",
+      "Retag": "d043ac597a14dad14fc0b6cd7704ffbc37c4880d217c60f628119b70539d4c1b",
+      "SectionFrame": "51856651e5665f88c4b8a543b3076375966b60d9b1b4fc9cbd802fc74f1e716b"
+    },
+    "physical": 103,
+    "source": "580c713227f4b625e30a2fa0bb10b382a15e9d2d7c466b9187a82abd092a23dd"
+  },
+  "FromFile": {
+    "artifact": "39c2b44687742e83449c858c073393145dd7bfe47d09a99dce2818a359bbc670",
+    "imports": {
+      "Fresh": "96fa31fe3a47d35f58628e13f00694dce59f4e4a3efcbdd148afc86d975ebc68"
+    },
+    "physical": 65,
+    "source": "9411bb57232e3fa98ab76e545f636cebe824421efafc3c17025ba1ac4a13f107"
+  },
+  "Joined": {
+    "artifact": "59147e0125375da53214f0fb93ecf1f4e26c473d6221e48fd58a8adc576de4c6",
+    "imports": {
+      "Wire": "35047eeee450abba160b5caad0ce9dda055601cd9710220b3496c931bee94935"
+    },
+    "physical": 99,
+    "source": "71ae34af157d9703cd014d34c9b2718823eeb5845bb305201058ff8460dfe3b2"
+  },
+  "NativeHeaderFrame": {
+    "artifact": "460fb5f27ededdeb1d3737f98c34adc58dd5ede3eaabda708c291fd39b445129",
+    "imports": {
+      "Patchelf.Elf.ParseHeader": "badc2c483c2b59461ef114dbdcae1eaf959d75896242e0459146c4620b2fac6b"
+    },
+    "physical": 22,
+    "source": "24cc3b8e9f9971271d5a01f8edf81e42c6ea84c4fa8a806823166ef371d7d47b"
+  },
+  "Retag": {
+    "artifact": "d043ac597a14dad14fc0b6cd7704ffbc37c4880d217c60f628119b70539d4c1b",
+    "imports": {
+      "Active": "34c4f0fc42f1c701e106410fdb194c3f5b2e97dc53ac57ed9083ed279428436d",
+      "RewriteRange": "4ddb6e5657d7e02a74c9aebb9b61839c53bd47d5a56ed5fd5529b137a5f74030"
+    },
+    "physical": 138,
+    "source": "31f600164e6ec2017c1276d2b57eb317a7a01fa35fb845b4cfce12c0057bd606"
+  },
+  "RewriteRange": {
+    "artifact": "4ddb6e5657d7e02a74c9aebb9b61839c53bd47d5a56ed5fd5529b137a5f74030",
+    "imports": {
+      "Patchelf.Elf.Ops.ReplacePath": "23ad55ab4f8e2170b83e6535571ff2d2e4ffa32a46769f4f1b5c24b66ca5444f"
+    },
+    "physical": 135,
+    "source": "2060800f0627ab4bc3e00bef9088afa6d422a1be5b6180bd93f1cd9e93a89e32"
+  },
+  "RoundtripSupport": {
+    "artifact": "07a6b6b1c83cabe00ea3cfd2c899350a873d8adc094f889568cfa41764c08843",
+    "imports": {
+      "Patchelf.CLI.Flags": "bacd2aeab78cc2c400f992a1ca79b11f5eaba63436cba542a14a787d6720c038"
+    },
+    "physical": 45,
+    "source": "dee9dae8bfa9ebed948750ac82d79924fc128067c1a85bdbadf4d14e8a38aa72"
+  },
+  "SectionFrame": {
+    "artifact": "51856651e5665f88c4b8a543b3076375966b60d9b1b4fc9cbd802fc74f1e716b",
+    "imports": {
+      "Patchelf.CLI.Flags": "bacd2aeab78cc2c400f992a1ca79b11f5eaba63436cba542a14a787d6720c038"
+    },
+    "physical": 12,
+    "source": "5e0aff8394d6b0808a10b9dc2504322cbc555eca94ba6a5d1706292cb8f6e7fc"
+  },
+  "ShapeUpdate": {
+    "artifact": "6537c64674c0889cc46c8897c8862598a06a4c03c5b1f9265ba30cddc09f65c6",
+    "imports": {
+      "Patchelf.CLI.Flags": "bacd2aeab78cc2c400f992a1ca79b11f5eaba63436cba542a14a787d6720c038"
+    },
+    "physical": 69,
+    "source": "add0c3bd4d3d9d817a60e1714cb4948ab7c4ce4dd2f6b0efb7cb3cc735f36d3e"
+  },
+  "Transport": {
+    "artifact": "e3c073a490874510ca1534badf35019225dfd9df2da6c4d4c012bdeedf963902",
+    "imports": {
+      "Core": "7ae9ab2b5d4e534b5a7b63daca0837453c648d5a08ceebb7a9a8cbee9d409c25",
+      "ShapeUpdate": "6537c64674c0889cc46c8897c8862598a06a4c03c5b1f9265ba30cddc09f65c6"
+    },
+    "physical": 56,
+    "source": "09b272a0af830cc8be38ce1bf64ea8b657add8dcf8be2a131d26266f285e28f1"
+  },
+  "Wire": {
+    "artifact": "35047eeee450abba160b5caad0ce9dda055601cd9710220b3496c931bee94935",
+    "imports": {
+      "DecodedFrame": "8592b53993122d40361c467cfa304aebca50c964f8c08e8b0c5914c81e7a0580",
+      "FromFile": "39c2b44687742e83449c858c073393145dd7bfe47d09a99dce2818a359bbc670",
+      "Transport": "e3c073a490874510ca1534badf35019225dfd9df2da6c4d4c012bdeedf963902"
+    },
+    "physical": 157,
+    "source": "f3ff8f824940944724e91c861b709565bbc762afd04f544babcabd39d87ad901"
+  }
+}
