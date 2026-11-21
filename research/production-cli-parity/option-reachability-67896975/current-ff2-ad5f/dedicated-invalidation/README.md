@@ -25,3 +25,9 @@ python3 controls.py --cache CACHED --lean SDK/bin/lean --imports COHERENT_IMPORT
 ```
 
 The script supplies the actual normal runFlags entry. Product source is pinned by Git; sources.json.gz records every actual transitive source/artifact binding. No borrowed mutable or absolute-path artifacts are needed by the controls replay. The optional synthetic version-alias diagnostic retains a private absolute-path harness and is evidence, not the portable core runner. Native guest checks and broader publication proof remain separately scoped.
+
+## Joined executable and independent counterexamples
+
+The ordinary executable at `b61dc956d` retains the cache and gives exact file identity for an absent dependency. When removing a present dependency, it declines both empty REL and RELA sections whose target is the cache. On the same sources upstream clears their target index and succeeds. An unflagged PROGBITS with the identical numeric field succeeds in both executables and retains the value. These twelve calls isolate field interpretation, operand presence and realization policy. [Replay](section-edges.py) · [Native outputs](section-edges-b61.jsonl) · [gABI section 3.5](https://gabi.xinuos.com/elf/03-sheader.html#the-sh-link-and-sh-info-fields).
+
+Five additional runs compare direct dependencies, version requirements and actual guest loading. Removing libc as a direct dependency keeps its version requirements and the guest still returns 46. Removing libfoo leaves an unresolved foo. Removing both gives an empty dependency list while glibc still checks the version specifications and reports its missing dependency-map assertion. These outcomes match the earlier upstream controls. [MIPS package results](guest-b61.jsonl).
