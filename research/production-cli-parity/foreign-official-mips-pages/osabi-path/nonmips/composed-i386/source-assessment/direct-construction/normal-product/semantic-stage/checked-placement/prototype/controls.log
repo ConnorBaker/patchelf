@@ -1,0 +1,35 @@
+(upstream.elf, (15, (ok(11424), (ok(11424), (Except.ok (), true)))))
+(upstream.elf, (29, (ok(11424), (ok(11424), (Except.ok (), true)))))
+(relative-overlap, (15, (ok(11424), (requires two nonempty complete i386 REL tables without implicit relative sites, (Except.error "path edit changes runtime relocations", false)))))
+(relative-overlap, (29, (ok(11424), (requires two nonempty complete i386 REL tables without implicit relative sites, (Except.error "path edit changes runtime relocations", false)))))
+(relative-adjacent, (15, (ok(11424), (requires two nonempty complete i386 REL tables without implicit relative sites, (Except.ok (), false)))))
+(relative-adjacent, (29, (ok(11424), (requires two nonempty complete i386 REL tables without implicit relative sites, (Except.ok (), false)))))
+(relent, (15, (ok(11424), (projected relocation coordinate, (Except.error "invalid runtime relocation extent", false)))))
+(relent, (29, (ok(11424), (projected relocation coordinate, (Except.error "invalid runtime relocation extent", false)))))
+
+Selected and raw Main
+source.elf normal 0 11424 729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466 
+source.elf cut 0 11424 729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466 
+relative-overlap normal 1 8 2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453 patchelf: path edit changes runtime relocations
+relative-overlap cut 1 8 2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453 patchelf: path edit changes runtime relocations
+relative-adjacent normal 0 11424 65671c4a71b7b4d3a9f5acf9cf6954128f28ba096f3ecd43d371df0e860d47d8 
+relative-adjacent cut 0 11424 65671c4a71b7b4d3a9f5acf9cf6954128f28ba096f3ecd43d371df0e860d47d8 
+segment-overlap normal 1 8 2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453 patchelf: retained segment bytes differ
+segment-overlap cut 1 8 2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453 patchelf: search-path edit changes an OS-specific program payload
+segment-adjacent normal 0 11424 57459b78d5b46847c9a49ee2e49969efe520e6ce33f0dced181ddb8f7761f3b5 
+segment-adjacent cut 0 11424 57459b78d5b46847c9a49ee2e49969efe520e6ce33f0dced181ddb8f7761f3b5 
+tls-overlap normal 1 8 2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453 patchelf: retained segment bytes differ
+tls-overlap cut 0 11424 81d99141e23231eb756c5db277a51d73ad3f4dc5c003d0a56d102dd337f260c0 
+tls-adjacent normal 0 11424 5b87e00e7671c0627cd12227962cec8beaec669e3c6903482d05046f158d147b 
+tls-adjacent cut 0 11424 5b87e00e7671c0627cd12227962cec8beaec669e3c6903482d05046f158d147b 
+
+Guarded Main
+upstream cut 0 11424 729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466 
+relative-overlap cut 1 8 2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453 patchelf: path edit changes runtime relocations
+relative-adjacent cut 0 11424 65671c4a71b7b4d3a9f5acf9cf6954128f28ba096f3ecd43d371df0e860d47d8 
+segment-overlap cut 1 8 2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453 patchelf: retained segment bytes differ
+segment-adjacent cut 0 11424 57459b78d5b46847c9a49ee2e49969efe520e6ce33f0dced181ddb8f7761f3b5 
+tls-overlap normal 1 8 2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453 patchelf: retained segment bytes differ
+tls-overlap cut 1 8 2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453 patchelf: retained segment bytes differ
+tls-adjacent normal 0 11424 5b87e00e7671c0627cd12227962cec8beaec669e3c6903482d05046f158d147b 
+tls-adjacent cut 0 11424 5b87e00e7671c0627cd12227962cec8beaec669e3c6903482d05046f158d147b 
