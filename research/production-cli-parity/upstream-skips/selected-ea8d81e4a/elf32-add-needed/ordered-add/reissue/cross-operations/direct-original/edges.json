@@ -1,0 +1,252 @@
+{
+  "duplicate-source-remove": {
+    "direct": {
+      "args": [
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "f4d22bcb33aaf830f7d66911cea4763414cde1753b7ed63b78f8590005983486",
+      "output": "c1125d2bc0fc40d3afcfef49ee2aee5f1a811b9ac927f405163c925270b634fa",
+      "identity": false,
+      "size": 8184,
+      "mode": "0o640"
+    },
+    "baseline": {
+      "args": [
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "f4d22bcb33aaf830f7d66911cea4763414cde1753b7ed63b78f8590005983486",
+      "output": "b609000b29869195ba617014628ad76021f5ffc1d2951f36796d827cf4489541",
+      "identity": false,
+      "size": 8184,
+      "mode": "0o640"
+    }
+  },
+  "cache-absent": {
+    "direct": {
+      "args": [
+        "--remove-needed",
+        "not-present.so"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "a8198d3553cf826c1adb32683f974f8bfe63c9ce9484d3fba0f4565bbf93b43e",
+      "output": "a8198d3553cf826c1adb32683f974f8bfe63c9ce9484d3fba0f4565bbf93b43e",
+      "identity": true,
+      "size": 8430,
+      "mode": "0o640"
+    },
+    "baseline": {
+      "args": [
+        "--remove-needed",
+        "not-present.so"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "a8198d3553cf826c1adb32683f974f8bfe63c9ce9484d3fba0f4565bbf93b43e",
+      "output": "a8198d3553cf826c1adb32683f974f8bfe63c9ce9484d3fba0f4565bbf93b43e",
+      "identity": true,
+      "size": 8430,
+      "mode": "0o640"
+    }
+  },
+  "cache-hit": {
+    "direct": {
+      "args": [
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: cached foreign replacement requires cache policy\n",
+      "input": "a8198d3553cf826c1adb32683f974f8bfe63c9ce9484d3fba0f4565bbf93b43e",
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "identity": false,
+      "size": 8,
+      "mode": "0o640"
+    },
+    "baseline": {
+      "args": [
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: cached foreign replacement requires cache policy\n",
+      "input": "a8198d3553cf826c1adb32683f974f8bfe63c9ce9484d3fba0f4565bbf93b43e",
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "identity": false,
+      "size": 8,
+      "mode": "0o640"
+    }
+  },
+  "absent": {
+    "direct": {
+      "args": [
+        "--remove-needed",
+        "not-present.so"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "output": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "identity": true,
+      "size": 8184,
+      "mode": "0o640"
+    },
+    "baseline": {
+      "args": [
+        "--remove-needed",
+        "not-present.so"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "output": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "identity": true,
+      "size": 8184,
+      "mode": "0o640"
+    }
+  },
+  "duplicate-request": {
+    "direct": {
+      "args": [
+        "--remove-needed",
+        "libfoo.so",
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "output": "e496a2cd3c2e19a39a0e499398da3fc67b0ffb42dbe9154f546d88dbfc333541",
+      "identity": false,
+      "size": 8184,
+      "mode": "0o640"
+    },
+    "baseline": {
+      "args": [
+        "--remove-needed",
+        "libfoo.so",
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "output": "0af970b149a8be2a5176142fe6b98af61d60348b3a0a142f468154eedcfd8109",
+      "identity": false,
+      "size": 8184,
+      "mode": "0o640"
+    }
+  },
+  "empty-name": {
+    "direct": {
+      "args": [
+        "--remove-needed",
+        ""
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "output": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "identity": true,
+      "size": 8184,
+      "mode": "0o640"
+    },
+    "baseline": {
+      "args": [
+        "--remove-needed",
+        ""
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "output": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "identity": true,
+      "size": 8184,
+      "mode": "0o640"
+    }
+  },
+  "print": {
+    "direct": {
+      "args": [
+        "--print-needed",
+        "--print-rpath",
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "rc": 0,
+      "stdout": "\nlibbar.so\nlibfoo.so\nlibc.so.6\n",
+      "stderr": "",
+      "input": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "output": "e496a2cd3c2e19a39a0e499398da3fc67b0ffb42dbe9154f546d88dbfc333541",
+      "identity": false,
+      "size": 8184,
+      "mode": "0o640"
+    },
+    "baseline": {
+      "args": [
+        "--print-needed",
+        "--print-rpath",
+        "--remove-needed",
+        "libfoo.so"
+      ],
+      "rc": 0,
+      "stdout": "\nlibbar.so\nlibfoo.so\nlibc.so.6\n",
+      "stderr": "",
+      "input": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "output": "0af970b149a8be2a5176142fe6b98af61d60348b3a0a142f468154eedcfd8109",
+      "identity": false,
+      "size": 8184,
+      "mode": "0o640"
+    }
+  },
+  "absent-print": {
+    "direct": {
+      "args": [
+        "--print-needed",
+        "--remove-needed",
+        "not-present.so"
+      ],
+      "rc": 0,
+      "stdout": "libbar.so\nlibfoo.so\nlibc.so.6\n",
+      "stderr": "",
+      "input": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "output": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "identity": true,
+      "size": 8184,
+      "mode": "0o640"
+    },
+    "baseline": {
+      "args": [
+        "--print-needed",
+        "--remove-needed",
+        "not-present.so"
+      ],
+      "rc": 0,
+      "stdout": "libbar.so\nlibfoo.so\nlibc.so.6\n",
+      "stderr": "",
+      "input": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "output": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "identity": true,
+      "size": 8184,
+      "mode": "0o640"
+    }
+  }
+}

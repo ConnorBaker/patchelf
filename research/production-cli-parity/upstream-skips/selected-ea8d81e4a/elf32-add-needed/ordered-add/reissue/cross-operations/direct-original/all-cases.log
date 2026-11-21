@@ -1,0 +1,27 @@
+add-needed-anchor.2:"libfoo.so": admitted size=8184 identity=false actual=true
+add-needed-anchor.2:"not-present.so": admitted size=8184 identity=true actual=true
+add-needed-anchor.2:"": admitted size=8184 identity=true actual=true
+add-needed-anchor-stripped.2:"libfoo.so": admitted size=3436 identity=false actual=true
+add-needed-anchor-stripped.2:"not-present.so": admitted size=3436 identity=true actual=true
+add-needed-anchor-stripped.2:"": admitted size=3436 identity=true actual=true
+ordinary.2:"libfoo.so": admitted size=3972 identity=false actual=true
+ordinary.2:"not-present.so": admitted size=3972 identity=true actual=true
+ordinary.2:"": admitted size=3972 identity=true actual=true
+equal:"libfoo.so": admitted size=8184 identity=false actual=true
+equal:"not-present.so": admitted size=8184 identity=true actual=true
+equal:"": admitted size=8184 identity=true actual=true
+different:"libfoo.so": admitted size=8184 identity=false actual=true
+different:"not-present.so": admitted size=8184 identity=true actual=true
+different:"": admitted size=8184 identity=true actual=true
+short:"libfoo.so": admitted size=8184 identity=false actual=true
+short:"not-present.so": admitted size=8184 identity=true actual=true
+short:"": admitted size=8184 identity=true actual=true
+blocked:"libfoo.so": refused joint dependency ownership conflict
+blocked:"not-present.so": admitted size=8184 identity=true actual=true
+blocked:"": admitted size=8184 identity=true actual=true
+duplicate-source:"libfoo.so": admitted size=8184 identity=false actual=true
+duplicate-source:"not-present.so": admitted size=8184 identity=true actual=true
+duplicate-source:"": admitted size=8184 identity=true actual=true
+marked-cache:"libfoo.so": refused cached foreign replacement requires cache policy
+marked-cache:"not-present.so": admitted size=8430 identity=true actual=true
+marked-cache:"": admitted size=8430 identity=true actual=true
