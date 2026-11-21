@@ -1,0 +1,67 @@
+{
+  "source": "c6c9dc6c4f3c452ec108cc8629dccb12fbd0ecbd",
+  "execution": "Lean 4.29.1 VM of literal Patchelf.Main with source POSIX FFI",
+  "originalGenerator": "compare.py",
+  "forcedSet": {
+    "request": "$ORIGIN/libs",
+    "free": [
+      71420,
+      "8dd6cbe18bb8eeb070b7eda894e9a9e1db367fd75f85e91b09d5561ddb2cce89"
+    ],
+    "occupied": [
+      136956,
+      "dcd14395808263c7a88ab7330bfa571d4bc34ea0f59e8c83ee6d7dd96b779a17"
+    ],
+    "both": {
+      "sectionPoolFileOffset": 2008,
+      "poolSize": 231,
+      "oldIndex205": "/nonexistent",
+      "selected": "$ORIGIN/libs",
+      "allPostTerminatorRowsUnchanged": true
+    }
+  },
+  "composed": {
+    "occupiedSource": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+    "commands": [
+      [
+        "--add-rpath",
+        "$ORIGIN/libs"
+      ],
+      [
+        "--set-rpath",
+        "/nonexistent:$ORIGIN/libs"
+      ]
+    ],
+    "commonOutputForEachSuccess": {
+      "fileSize": 136956,
+      "selected": "/nonexistent:$ORIGIN/libs",
+      "index205": "/nonexistent",
+      "row29": [
+        1,
+        205
+      ]
+    },
+    "outcomes": {
+      "upstream": {
+        "ordinary": [
+          0,
+          29
+        ],
+        "forced": [
+          0,
+          15
+        ]
+      },
+      "candidate": {
+        "ordinary": [
+          0,
+          29
+        ],
+        "forced": [
+          1,
+          "patchelf: appended pool requires unowned backing"
+        ]
+      }
+    }
+  }
+}
