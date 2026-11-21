@@ -1,12 +1,14 @@
 --- BothGuards.lean
 +++ BothGuards.lean
-@@ -6,0 +7,3 @@
+@@ -5,2 +5,3 @@
+-set_option linter.unusedSimpArgs false
+-set_option maxHeartbeats 900000
 +local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
 +deriving instance ReflBEq for Span, MappedVersym.Lookup, VersionReference.Request, VersionReference.Binding
 +
-@@ -53,2 +55,0 @@
+@@ -53,2 +53,0 @@
 -  let ⟨eq⟩ ← demand (((pages.map Prod.fst).map (val v)==(pages.map Prod.fst).map (val v))=true)
 -    "original observer comparison is nonreflexive"
-@@ -71 +72 @@
+@@ -71 +70 @@
 -             rw [←mapSide pages (val v) (val m.v) effects,eq]; rfl⟩
 +             rw [←mapSide pages (val v) (val m.v) effects,beq_self_eq_true]; rfl⟩
