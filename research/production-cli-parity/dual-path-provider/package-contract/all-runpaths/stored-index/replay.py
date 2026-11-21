@@ -19,7 +19,8 @@ args.add_argument('sdk',type=Path)
 args.add_argument('--lower',type=Path)
 mode = args.add_mutually_exclusive_group()
 mode.add_argument('--record',action='store_true')
-mode.add_argument('--apply',nargs=3,metavar=('SOURCE','RPATH','DESTINATION'),help='apply the certified stored path edit')
+mode.add_argument('--apply','--apply-stored',nargs=3,metavar=('SOURCE','RPATH','DESTINATION'),help='apply the certified stored path edit')
+mode.add_argument('--apply-tag',nargs=3,metavar=('SOURCE','RPATH','DESTINATION'),help='apply the certified tag-only edit')
 options = args.parse_args()
 sdk = options.sdk.resolve()
 repo = Path(sp.check_output(['git','rev-parse','--show-toplevel'],cwd=here,text=True).strip())
@@ -40,7 +41,28 @@ with tempfile.TemporaryDirectory(prefix='stored-package-replay-') as tmp:
         sub='normalize/selector' if n=='Selected' else 'package-contract/retag' if parent else 'package-contract/all-runpaths'
         (work/(n+'.lean')).write_bytes(archive(old if parent else '83a98b768',f'{sub}/{n}.lean'))
     run('patch','-s','-p1',input=archive('c417e2003','package-contract/all-runpaths/independent-readers/two-indices.patch'))
-    leaves=['RowEdit','Stored','Apply'] + ([] if options.apply else ['Bench'])
+    if operands := options.apply or options.apply_tag:
+        shared=here/'shared-realization'
+        for n in ('RowEdit','Stored'):
+            (work/(n+'.lean')).write_bytes(archive('f04c68c2f',f'package-contract/all-runpaths/stored-index/{n}.lean'))
+        run('patch','-s','-p1','-i',shared/'shared.patch')
+        entry='StoredFile' if options.apply else 'TagFile'
+        for n in ('ApplyFile',entry):
+            (work/(n+'.lean')).write_bytes((shared/(n+'.lean')).read_bytes())
+        ledger=json.loads((shared/'file.json').read_bytes())
+        needed={}
+        def compile_entry(n):
+            if n in needed:return
+            for dep in ledger[n]['deps']:compile_entry(dep)
+            if not n.startswith('Patchelf.'):run(sdk/'lean','-DwarningAsError=true','-o',n+'.olean',n+'.lean')
+            needed[n]=ledger[n]
+        compile_entry(entry)
+        assert graph([entry],sdk,work,lower)==needed
+        run(sdk/'leanchecker',entry)
+        src,wanted,dst=operands
+        raise SystemExit(sp.run([sdk/'lean','--run',work/(entry+'.lean'),Path(src).resolve(),wanted,Path(dst).absolute()],
+                                cwd=work,env=env).returncode)
+    leaves=['RowEdit','Stored','Apply','Bench']
     for n in leaves:
         (work/(n+'.lean')).write_bytes((here/(n+'.lean')).read_bytes())
     for n in ['Selected','Runtime','Qualify','Election','Decode','SourceAction','Package',*leaves]:
@@ -53,10 +75,6 @@ with tempfile.TemporaryDirectory(prefix='stored-package-replay-') as tmp:
     ledger=graph(['Stored','Package'],sdk,work,lower)
     if options.record:(here/'bindings.json').write_text(json.dumps(ledger,indent=2)+'\n')
     assert ledger==json.loads((here/'bindings.json').read_text())
-    if options.apply:
-        src,wanted,dst=options.apply
-        command=[sdk/'lean','--run',work/'Apply.lean',Path(src).resolve(),wanted,Path(dst).absolute()]
-        raise SystemExit(sp.run(command,cwd=work,env=env).returncode)
     from fixture import generate
     cases=json.loads(run(sys.executable,here/'cases.py',sdk,work/'Apply.lean').stdout)
     assert cases==json.loads((here/'results.json').read_bytes())

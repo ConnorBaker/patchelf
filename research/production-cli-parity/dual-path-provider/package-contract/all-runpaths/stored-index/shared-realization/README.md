@@ -33,3 +33,18 @@ The old tag runner compared the entire mapped and linked rosters after writing t
 The stored validator is the original d8392a31a `Wire.validatedStored` with one proof step added in the private output equation. The older tag validator from 11e67eaf3 is independently included as TagWire. Its source admission still requires the same linked and mapped roster. Both versions of the measured union carry the same migration to the dual-reader rights and the same typed validator transport. A historical retained-read demonstration that destructures the old single-roster acquisition needs one more wildcard on either dual-reader version. The retained-query theorem itself recompiles.
 
 Run the single source recovery with `python3 replay.py --sdk /path/to/lean-4.29.1/bin`. An optional `--lower /path/to/verified/product` reuses matching product interfaces. The replay kernel-checks the research roots, verifies source/interface/direct-import bindings and runs the actual validators, DSO loads, moved-package and file-publication controls. These are package research operations independent of ordinary patchelf FORCE.
+
+## Apply to a file
+
+Use the existing [standalone package command](../replay.py) and an unpacked matching Lean 4.29.1 SDK. From any working directory, make a writable destination with the required executable mode, then run one of the following. Single quotes preserve a literal dollar sign. An empty path can be passed as `''`.
+
+```sh
+cp -p source.elf output.elf
+chmod u+w output.elf
+python3 /path/to/stored-index/replay.py "$SDK/bin" --apply-tag source.elf '$ORIGIN' output.elf
+python3 /path/to/stored-index/replay.py "$SDK/bin" --apply-stored source.elf '$ORIGIN' output.elf
+```
+
+The existing `--apply` spelling selects the stored operation. Tag-only keeps the numeric string index and requires the requested text to be the final original path in each role. Stored also permits a licensed common new index. These entry points dispatch to the shared TagFile and StoredFile implementations. Each invocation recovers the 17 Git-pinned product modules, compiles only the selected entry’s upper closure, verifies its actual imports and source/interface hashes, kernel-checks the entry, and executes it with `lean --run`. The complete tag file entry imports 26 modules / 4,824 lines / 30 edges. The stored entry imports 26 / 4,878 / 30. An optional `--lower` reuses those 17 matching interfaces. The standalone runner grew by 18 Python lines. This path needs the Git objects, Python, patch and the matching SDK. It bypasses fixtures, Nix store binaries, guest execution and the wire validator build. Whole-file validity and loader behavior are separately verified by the full replay.
+
+[Direct command controls](direct.py) generate a split-reader DSO outside the checkout. Each mode refuses a missing spelling before writing and succeeds on literal `$ORIGIN`. The successful file differs in exactly one byte, keeps mode 0751 and calls the selected provider for result 37. The generated DSO needs a C compiler, binutils and the host loader only when running this test.

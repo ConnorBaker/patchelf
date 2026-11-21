@@ -56,7 +56,16 @@ build(work,['Stored','Decode','Retained','Count','Comparison','Apply','TagApply'
 for n in ['Package','Stored','Decode','Retained','Count','Comparison']:
     run(work,sdk/'leanchecker',n)
 roots=['Stored','Package','Decode','Comparison','Retained','Count']
-assert graph(roots,sdk,work,lower)==json.loads((trial/'joint.json').read_text())
+# Bare joint.json also records a separate matching-source 912 lower. Here the
+# compiler uses the previously verified 027b wire interfaces throughout.
+expected=json.loads((trial/'joint.json').read_text())
+wire=json.loads((trial/'all.json').read_text())
+for n,row in expected.items():
+    if n.startswith('Patchelf.'):
+        assert all(row[k]==wire[n][k] for k in ('source','deps','lines'))
+        row['olean']=wire[n]['olean']
+actual=graph(roots,sdk,work,lower)
+assert actual==expected, {n:[k for k in expected[n] if actual[n][k]!=expected[n][k]] for n in expected if actual[n]!=expected[n]}
 # Bind the historical comparison definitions to their actual two sources.
 cmp=(trial/'Comparison.lean').read_text()
 original=(old/'RowEdit.lean').read_text();assert original[original.index('def place'):original.index('def readRow')] in cmp
