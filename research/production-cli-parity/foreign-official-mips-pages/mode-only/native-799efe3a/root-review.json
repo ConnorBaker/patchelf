@@ -1,0 +1,44 @@
+{
+  "candidate": "799efe3a1f77424fc789f32306d92614eef00b1b",
+  "candidateNative": "e03a8f98ae10fba3c0f5618f59854b41f99d25809f2c8bc4be3b9e99bb5d5af3",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "gitSourceHashesChecked": 222,
+  "byteComparisons": {
+    "editors": 2,
+    "sourceFiles": 4,
+    "sequence": [
+      "set-runpath",
+      "repeat",
+      "force-rpath",
+      "repeat"
+    ],
+    "cases": 32,
+    "prediction": "Complete source file with tag byte set to 29 or 15 at executable offset 556 or DSO offset 708."
+  },
+  "guestReplay": {
+    "runner": "relocate.py",
+    "rows": 36,
+    "equal": [
+      "input/output sha256",
+      "changed offsets",
+      "guest status before and after move",
+      "missing direct or transitive provider",
+      "library with its own search path"
+    ]
+  },
+  "suiteReceiptChecked": {
+    "official": {
+      "passCount": 65,
+      "skip": 9
+    },
+    "local": {
+      "passCount": 80,
+      "skip": 1
+    },
+    "property": {
+      "passCount": 25,
+      "skip": 6
+    },
+    "scope": "Independent build owner executed suites. Root recounted whole-suite verdicts and reran the separate guest and byte comparisons."
+  }
+}
