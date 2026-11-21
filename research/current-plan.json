@@ -263,7 +263,9 @@
         "foo.so"
       ],
       "linked_control": "Root independently walked SHT_DYNAMIC and its linked STRTAB on source and ordinary outputs. Selected rewrites both NEEDED and AUDIT to foo.so. Upstream rewrites NEEDED and retains AUDIT as libchoice.so. With new name VER_2 both editors retain linked AUDIT.",
-      "mapped_control": "Reviewer reports both mapped NEEDED still original under upstream (guest 35); selected changes them (guest 88). A fresh provider placement preserves nine roles and returns 88. Source-to-public success under the selected ordinary route is false for the full request on this fixture. New realization under review."
+      "mapped_control": "Root independently rebuilt the alternative from the original with new text at 0x101f and 0x501f and index 31 in the two NEEDED fields and one version-provider field. Same installed providers: source and pinned upstream return 35, selected and alternative return 88 under both lazy and eager binding. Source and upstream keep linked AUDIT libchoice.so; the selected fitting result changes it to foo.so. The alternative keeps the original AUDIT index and bytes.",
+      "upstream_code": "2b4b49d36:src/patchelf.cc:2000. replaceNeeded finds .dynamic/.dynstr by section name, reuses a suffix or appends a string to avoid changing unrelated string references. Its nominal loop does not by itself identify each mapped occurrence in this original.",
+      "alternative_sha256": "54dc0b467e1e37fa03c73c33681ab9235c8abca252b635c558f9d8488a7f3183"
     },
     "whole_concision_candidate": {
       "source": "c92c8d1436b2352795c68f6a4abe5803fe658df2",
