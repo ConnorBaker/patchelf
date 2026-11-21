@@ -1,0 +1,212 @@
+{
+  "product": "69805713e8ed60df70cb64f193ea762bee0c0577",
+  "previous": "66222ef68e012b5d61e35aa47588e541e041fc86",
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "cost": {
+    "FromOriginalObjects": {
+      "files": 92,
+      "physical": 19089,
+      "imports": 159,
+      "importOccurrences": 160,
+      "actualImportOccurrences": 162
+    },
+    "NominalTransport": {
+      "files": 11,
+      "physical": 3528,
+      "imports": 11,
+      "importOccurrences": 12,
+      "actualImportOccurrences": 12
+    },
+    "RetainedMove": {
+      "files": 95,
+      "physical": 19377,
+      "imports": 164,
+      "importOccurrences": 166,
+      "actualImportOccurrences": 168
+    },
+    "RetainedChecked": {
+      "files": 93,
+      "physical": 19098,
+      "imports": 160,
+      "importOccurrences": 161,
+      "actualImportOccurrences": 163
+    },
+    "RetentionCases": {
+      "files": 96,
+      "physical": 19404,
+      "imports": 165,
+      "importOccurrences": 167,
+      "actualImportOccurrences": 169
+    },
+    "NominalCase": {
+      "files": 96,
+      "physical": 19402,
+      "imports": 165,
+      "importOccurrences": 167,
+      "actualImportOccurrences": 169
+    },
+    "AddressCases": {
+      "files": 8,
+      "physical": 2537,
+      "imports": 7,
+      "importOccurrences": 7,
+      "actualImportOccurrences": 7
+    }
+  },
+  "compiled": {
+    "Patchelf.Elf.SourceInsertion.Relocations": {
+      "sourceSHA": "d26dd0420c00e05d2c1d0e8716ea4eb1e7aef7446c1b77b22175eb1d5d45e95d",
+      "facets": {
+        ".ir": "3115707a9d05fed463b0f65b05cf56c07189b1417bfbe4d688c8e5ece37e2af2",
+        ".olean.private": "dc70a7c630f93791173a2065ee7bc3e1aaf63fc8a2c1bdd81211398446f96dda",
+        ".olean.server": "73337acd1c6d7e02aa8c957f89a8f5ec1f664a038d03862a52012685925c472c",
+        ".olean": "744b24d904a1d72a502c98a338866e760ba3b2b03c08f0820749e2c8f3ce4b14"
+      },
+      "direct": [
+        "Patchelf.Elf.ClassPlacement",
+        "Patchelf.Elf.StoredNeeded"
+      ],
+      "physical": 171,
+      "std3Owned": 80
+    },
+    "NominalTransport": {
+      "sourceSHA": "5e777799091eecb96d5d1b0f078a4fb9c4cd1bfdc9e02a7862276e77c6d92997",
+      "facets": {
+        ".ir": "c7afe4d1e85debb777625a97894158129a367e67663a4202602685dab6e68863",
+        ".olean.private": "ff3c14d4047b5452520c622b672df189f309155b5aeb9cbe622c64b16c5d9b21",
+        ".olean.server": "39d38428f0e7b40701a86d9f4229ee747ebb184ea1c9e25b71f314643a3b03e0",
+        ".olean": "c16c21db5ef018fea099a9d671d705d94afea35db61e1fc922d6bcd956728ee5"
+      },
+      "direct": [
+        "Patchelf.Elf.SourceInsertion.Relocations",
+        "Patchelf.Elf.SourceInsertion.Relocations"
+      ],
+      "physical": 30,
+      "std3Owned": 9
+    },
+    "RetainedMove": {
+      "sourceSHA": "dec0338631c4dce4d44d8c0e2d13da2ce107ce77ac5c215a27445002b501e299",
+      "facets": {
+        ".olean": "1b4ebb68f3a0a2d8dbe80cfa707ee5e55f0adba459fa7f2fdbf79466025c53be"
+      },
+      "direct": [
+        "FromOriginalObjects",
+        "NominalTransport"
+      ],
+      "physical": 87,
+      "std3Owned": 49
+    },
+    "RetainedChecked": {
+      "sourceSHA": "67f2c49748baecbd1d17483242ad4b348aea19ed76e6e863889fc8709bba28c0",
+      "facets": {
+        ".olean": "3067d155fd98618aeecced44033efeccccbddbad92c6572101525f5aff4cd36d"
+      },
+      "direct": [
+        "FromOriginalObjects"
+      ],
+      "physical": 9,
+      "std3Owned": 4
+    },
+    "RetentionCases": {
+      "sourceSHA": "97dc3565f309cf99b388f0ce1e39f992f1a660874477cf2cc5a3da992627ba93",
+      "facets": {
+        ".olean": "0618280321ec686d5931501f5182f192d5f809108890c32ad49ae1df157b9b82"
+      },
+      "direct": [
+        "RetainedMove"
+      ],
+      "physical": 27,
+      "std3Owned": 7
+    },
+    "NominalCase": {
+      "sourceSHA": "6dbb1b53f694c1944dfc77ea00f6dd39a1b77400724e06e24ae1626ab9292187",
+      "facets": {
+        ".olean": "8c4538603a43083c6f428e8f9fca552f9e228b71d4666bf4e19718da6f45a926"
+      },
+      "direct": [
+        "RetainedMove"
+      ],
+      "physical": 25,
+      "std3Owned": 8
+    },
+    "AddressCases": {
+      "sourceSHA": "17f87855d90936ede5141b6d97f11c79127a2c72d285ff38c6350b48161f6798",
+      "facets": {
+        ".olean": "4358bb65041fb5fc985c6859676346b2be6b74d055176a5aca277833cdb6a00a"
+      },
+      "direct": [
+        "Patchelf.Elf.ClassPlacement"
+      ],
+      "physical": 12,
+      "std3Owned": 3
+    }
+  },
+  "cases": {
+    "z": {
+      "src": "c99a8db846910b85d244c5a4188d7a45a3fb93f07cb80c9a4c646a16d7a48bf7",
+      "out": "701adc37889b1369c7784eb675a9ae900aff3cae1c6f7adcc4563dcd1583e655",
+      "message": "z: source qualifies; actual move, relocation and object retention succeed",
+      "geometry": "DYNAMIC va,length 195512,576 -> 195512,576. All coordinates equal: true\nOriginal coordinates [(7, some 9528),\n (8, some 2088),\n (17, none),\n (18, none),\n (23, some 11616),\n (2, some 48),\n (36, none),\n (35, none),\n (20, some 7),\n (37, none),\n (9, some 24),\n (19, none),\n (1879048185, some 29),\n (1879048186, none)]\nrole 7 va 9528 n 2088 source 9528 final 9528 enrolled true overlaps 0 changed-relative-bytes #[]\nrole 23 va 11616 n 48 source 11616 final 11616 enrolled true overlaps 0 changed-relative-bytes #[]",
+      "caseWallSecondsAndKiB": "37.75 1189196"
+    },
+    "zstd": {
+      "src": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "out": "c4127cd01cd9d5b1167fabfc7dd5dec3cada18e3b33aaf8dbbd39d3924cc3d28",
+      "message": "zstd: source qualifies; actual move, relocation and object retention succeed",
+      "geometry": "DYNAMIC va,length 1110720,560 -> 1110720,560. All coordinates equal: true\nOriginal coordinates [(7, some 45736),\n (8, some 10224),\n (17, none),\n (18, none),\n (23, some 55960),\n (2, some 48),\n (36, none),\n (35, none),\n (20, some 7),\n (37, none),\n (9, some 24),\n (19, none),\n (1879048185, some 28),\n (1879048186, none)]\nrole 7 va 45736 n 10224 source 45736 final 45736 enrolled true overlaps 0 changed-relative-bytes #[]\nrole 23 va 55960 n 48 source 55960 final 55960 enrolled true overlaps 0 changed-relative-bytes #[]",
+      "caseWallSecondsAndKiB": "49.46 1220888"
+    },
+    "strtab-alias": {
+      "src": "12f61df05e1f11896d64c71bb88cc901897d82863f6188ee77fdd1a5abd0c5cc",
+      "out": "c1fd4b70e4ab4f450d12e4cc8f9610e9ce15cf544e163a8bb0595b9b5561faf5",
+      "message": "strtab-alias: source refuses changed assignment; actual move and object retention succeed, relocation retention fails",
+      "geometry": "DYNAMIC va,length 195512,576 -> 195512,576. All coordinates equal: true\nOriginal coordinates [(7, some 9528),\n (8, some 2088),\n (17, none),\n (18, none),\n (23, some 195712),\n (2, some 48),\n (36, none),\n (35, none),\n (20, some 7),\n (37, none),\n (9, some 24),\n (19, none),\n (1879048185, some 29),\n (1879048186, none)]\nrole 7 va 9528 n 2088 source 9528 final 9528 enrolled true overlaps 0 changed-relative-bytes #[]\nrole 23 va 195712 n 48 source 130176 final 130176 enrolled false overlaps 44 changed-relative-bytes #[0, 1, 2, 32]",
+      "caseWallSecondsAndKiB": "35.23 1192940"
+    },
+    "init-alias": {
+      "src": "a6e4fed90eefa8d46670f3b51a68af1b929b46fde3d705f6fa1a7cada8abb0af",
+      "out": "03d8881bea5cc0b69cd0e393db25259e1c4bd5a5fff5eae874e20e88444afbfd",
+      "message": "init-alias: source qualifies; actual move, relocation and object retention succeed",
+      "geometry": "DYNAMIC va,length 195512,576 -> 195512,576. All coordinates equal: true\nOriginal coordinates [(7, some 9528),\n (8, some 2088),\n (17, none),\n (18, none),\n (23, some 195584),\n (2, some 48),\n (36, none),\n (35, none),\n (20, some 7),\n (37, none),\n (9, some 24),\n (19, none),\n (1879048185, some 29),\n (1879048186, none)]\nrole 7 va 9528 n 2088 source 9528 final 9528 enrolled true overlaps 0 changed-relative-bytes #[]\nrole 23 va 195584 n 48 source 130048 final 130048 enrolled false overlaps 44 changed-relative-bytes #[]",
+      "caseWallSecondsAndKiB": "35.10 1189200"
+    }
+  },
+  "addressCases": "z -> new-table-aligned: Except.ok ()\nz -> new-table-unaligned: Except.error \"path edit misaligns a runtime relocation table\"\nnew-table-unaligned -> z: Except.ok ()\nz -> initial-site: Except.ok ()",
+  "isolatedFiles": {
+    "new-table-aligned": "bda82b3bb88dc8ba759a9b6419a9d8e9a871918e302b9878a096ba3ea64d559a",
+    "new-table-unaligned": "1ac11094d3907736b2f9e98389169ba097860b7e24ae18b12f317dc24c064ba0",
+    "initial-site": "e58ffe5fd6f29da6640e89b3bc228a2f4b9ce5452680e37780d17adddd811e1c"
+  },
+  "parentBlob": {
+    "IndexByte": "50afbeb042935ac5132c6134d05e0a9daf82b46b",
+    "IndexInput": "cd01359886b9c7a51d73491df914cc5d19e92818",
+    "JoinedObjects": "6cd740967f281a49f589848384e39941a4837e41",
+    "Joint": "12b57fdddfea9c43f97a388736c88367170a79eb",
+    "Link": "28cf7239b1e170461791660db52dd210bb00257c",
+    "Linked": "19f1daf2e130c3c07f8e96ef26e417b9d566ccb8",
+    "MappedCertificate": "203cd5a78e8dffa5ba8f3273f450f1932f95e194",
+    "MappedNames": "5328f6df9dbd22604f1cb89ec87cd7704c549baa",
+    "Names": "21807e8a397493398e5af2d3a79fdc5aec0ff9d2",
+    "ObjectBytes": "da1cc8d205729ded2198844e0abb7da0e9aab972",
+    "ObjectRead": "da91eb890a93e4c864b8a711ca3d82d28251d029",
+    "Observer": "c41f3e7e88828bce4983d6e1669568be55a9ba53",
+    "OwnerLaw": "c6bb4ebca785c53458239c1f45a868b43f83cb6c",
+    "Placed": "e39000a8252ac9acddcd329f0a900e865bac4a23",
+    "Referents": "d99b2a174d4018f853aaa8211aa28e2824a96f67",
+    "Registered": "147f0f076152717991c933b6020e8f2b3d4de0cd",
+    "RosterJoin": "9f064187f0bc42ff25c2c0d6838bdc2e454773af",
+    "RuntimeRoster": "78c41f5ac04098ebcdac65a026f7b6700b5b51b3",
+    "SingleSource": "c34f198e5efba662347e64a029811a3820bb37b2",
+    "Source": "b2f9d3b0cc4d48409b9d84abbbd818fcc4b4a4ad",
+    "Success": "e2685270e869f7e463e81d067ed62362fbf82840",
+    "World": "8d0dea11c954a850e1d67fe8d36ac880a513cbe8",
+    "ZeroFill": "94cdebcc858e7e83a5df43494d1a0962fbe54bcc"
+  },
+  "actualDirectCorrections": {
+    "Patchelf.Elf.SourceInsertion.AssignedSlice": [
+      "Patchelf.Elf.StoredNeeded",
+      "Patchelf.Elf.StoredNeeded",
+      "Patchelf.Elf.StoredNeeded"
+    ]
+  }
+}

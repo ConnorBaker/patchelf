@@ -1,0 +1,10 @@
+import RetainedMove
+import RetainedChecked
+open Patchelf Elf ClassView MappedPathSet PoolSource SingleSource
+def main (args : List String) : IO Unit := do
+  let [f,mode] := args | throw (IO.userError "ELF input and qualification")
+  let src ← IO.FS.readBinFile f
+  let raw := "$ORIGIN/../lib".toUTF8
+  let started ← IO.monoMsNow
+  let q ← IO.ofExcept (if mode=="source" then NominalRelocations.moveRetained src raw true else retainedChecked src raw true)
+  IO.println s!"{f} {mode} {q.val.p.words.length} assignments {(← IO.monoMsNow)-started} ms"

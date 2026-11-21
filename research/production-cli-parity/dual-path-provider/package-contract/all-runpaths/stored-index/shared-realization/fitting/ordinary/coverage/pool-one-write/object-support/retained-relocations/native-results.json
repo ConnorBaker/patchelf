@@ -1,0 +1,85 @@
+{
+  "nativeProduct": "69805713e8ed60df70cb64f193ea762bee0c0577",
+  "closure": {
+    "FromOriginalObjects": {
+      "files": 91,
+      "physical": 18910,
+      "importOccurrences": 160,
+      "projectImportPairs": 157
+    },
+    "RetainedMove": {
+      "files": 94,
+      "physical": 19198,
+      "importOccurrences": 166,
+      "projectImportPairs": 162
+    },
+    "RetainedChecked": {
+      "files": 92,
+      "physical": 18919,
+      "importOccurrences": 161,
+      "projectImportPairs": 158
+    },
+    "RetentionCases": {
+      "files": 95,
+      "physical": 19225,
+      "importOccurrences": 167,
+      "projectImportPairs": 163
+    }
+  },
+  "audit": "std3 declarations 1060",
+  "moduleCount": 96,
+  "recompiledModuleCount": 38,
+  "bindingsSHA256": "58f999a4c251d35bcd4d83eff4fb7ddfe9a619f650650d9bc9fd58771fca5690",
+  "cases": {
+    "z": {
+      "source": "c99a8db846910b85d244c5a4188d7a45a3fb93f07cb80c9a4c646a16d7a48bf7",
+      "emitted": "701adc37889b1369c7784eb675a9ae900aff3cae1c6f7adcc4563dcd1583e655",
+      "wallSecondsAndKiB": "32.03 1194156"
+    },
+    "zstd": {
+      "source": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "emitted": "c4127cd01cd9d5b1167fabfc7dd5dec3cada18e3b33aaf8dbbd39d3924cc3d28",
+      "wallSecondsAndKiB": "47.18 1223012"
+    },
+    "strtab-alias": {
+      "source": "12f61df05e1f11896d64c71bb88cc901897d82863f6188ee77fdd1a5abd0c5cc",
+      "emitted": "c1fd4b70e4ab4f450d12e4cc8f9610e9ce15cf544e163a8bb0595b9b5561faf5",
+      "wallSecondsAndKiB": "31.90 1197676"
+    },
+    "init-alias": {
+      "source": "a6e4fed90eefa8d46670f3b51a68af1b929b46fde3d705f6fa1a7cada8abb0af",
+      "emitted": "03d8881bea5cc0b69cd0e393db25259e1c4bd5a5fff5eae874e20e88444afbfd",
+      "wallSecondsAndKiB": "31.04 1196456"
+    }
+  },
+  "elapsedQualification": {
+    "z-checked": {
+      "assignmentCount": 370,
+      "elapsedMsAfterRead": 12509,
+      "userSeconds": 12.83,
+      "systemSeconds": 0.49,
+      "processMaxRSSKiB": 1143932
+    },
+    "zstd-checked": {
+      "assignmentCount": 359,
+      "elapsedMsAfterRead": 20021,
+      "userSeconds": 19.74,
+      "systemSeconds": 0.22,
+      "processMaxRSSKiB": 1163028
+    },
+    "z-source": {
+      "assignmentCount": 370,
+      "elapsedMsAfterRead": 18235,
+      "userSeconds": 18.58,
+      "systemSeconds": 0.22,
+      "processMaxRSSKiB": 1145504
+    },
+    "zstd-source": {
+      "assignmentCount": 359,
+      "elapsedMsAfterRead": 26975,
+      "userSeconds": 26.76,
+      "systemSeconds": 0.24,
+      "processMaxRSSKiB": 1141472
+    }
+  }
+}
