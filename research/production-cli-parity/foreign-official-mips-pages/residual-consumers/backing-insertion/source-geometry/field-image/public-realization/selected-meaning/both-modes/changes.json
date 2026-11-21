@@ -1,0 +1,196 @@
+{
+  "Early": {
+    "source": "997a4116ab9654b93cb64349064b14f3172a317dfacf071497d93e99f725cc70",
+    "imports": [
+      "Patchelf.Elf.ClassPathSlot"
+    ]
+  },
+  "FinishMeaning": {
+    "source": "5e630f1af6841a82f96bd740512ee3f8c12a4122b8370035daa2b83c0b6999ee",
+    "imports": [
+      "SourceLayout"
+    ]
+  },
+  "ModeResources": {
+    "source": "9a8c247cf76193d6a8ccbc22bac257b72ebcedfd964c755dc964d3faa846747a",
+    "imports": [
+      "SourceLayout",
+      "FinishMeaning"
+    ],
+    "file": "ModeResources.lean"
+  },
+  "SelectedFinish": {
+    "source": "a565af7811057772a6cc2a4694bb81779d299a01e4b1ac82184286cd330c4641",
+    "imports": [
+      "ModeResources",
+      "FinishMeaning",
+      "OneLoad",
+      "Collisions"
+    ]
+  },
+  "Chosen": {
+    "source": "c8c795437bde2f4739a0f1bb1b3c08c9134dc93fc6d6d9162c8f02bc97b2dc08",
+    "imports": [
+      "SelectedFinish",
+      "Capacity"
+    ]
+  },
+  "Finished": {
+    "source": "5d7cccc213e6599085d9e2510a2eaa2bcc3b99a56f44525544aa8f761b0a28a5",
+    "imports": [
+      "Chosen",
+      "Reads",
+      "RetainedSegments",
+      "Repair",
+      "Patchelf.Elf.ClassPathSlot"
+    ]
+  },
+  "OriginalRel": {
+    "source": "67c9ac076214f0307698f9dac9b06579c0ded8afbf7f5e696f098be6797542da",
+    "imports": [
+      "Finished",
+      "SoleProfileControl",
+      "AdmitScrub",
+      "OriginalDomain"
+    ]
+  },
+  "OriginalFinish": {
+    "source": "bbe4d52e49f7254addab4e4a72e5f2536ee56f7834bfc7bf61ae9d4a1a417e13",
+    "imports": [
+      "Finished",
+      "PathRefs",
+      "DebugWitness",
+      "OriginalDomain"
+    ]
+  },
+  "Applicable": {
+    "source": "dd7acab65075a292ad30f055c7b3296466b8b69fcc12b0844f8a753cb693fe8f",
+    "imports": [
+      "Early",
+      "OriginalRel",
+      "OriginalFinish"
+    ]
+  },
+  "SelectedDispatch": {
+    "source": "a4ced73b3ea82bf03d2900d7e5725c089b5950dbc9cd43e452c0ca1de676aa9b",
+    "imports": [
+      "Early",
+      "SelectedObservers",
+      "OriginalFinish",
+      "FreshRefs",
+      "IndexedRow"
+    ]
+  },
+  "Trace": {
+    "source": "8104f132c402af5024ebceccc7ba0a1d2992faa04b97318cad46a3603c340713",
+    "imports": [
+      "Patchelf.Elf.StoredNeeded"
+    ],
+    "from": {
+      "commit": "cb90a9b7e6edc21a3c260da3e612a50a451c4f40",
+      "path": "research/production-cli-parity/runpath-runtime-refinement/aarch64-stored-production/current-removal/composition/original-source/Trace.lean"
+    }
+  },
+  "Origin": {
+    "source": "1f75373abc44d59c675f1e12db1a2d8099c83624e8cad359a776b148ca949b6e",
+    "imports": [
+      "Patchelf.Elf.ClassView"
+    ],
+    "from": {
+      "commit": "cb90a9b7e6edc21a3c260da3e612a50a451c4f40",
+      "path": "research/production-cli-parity/runpath-runtime-refinement/aarch64-stored-production/current-removal/composition/original-source/Origin.lean"
+    }
+  },
+  "NarrowStored": {
+    "source": "c0287890d480584b326e8855c144d82be39313c2d75e110901a0d7e30968c75b",
+    "imports": [
+      "Trace",
+      "Origin",
+      "Patchelf.Elf.StoredRunpathReader"
+    ],
+    "from": {
+      "commit": "a59fbd9ce2b44d4e7eab2f8eb22f681a32559151",
+      "path": "research/production-cli-parity/foreign-official-mips-pages/residual-consumers/backing-insertion/source-geometry/field-image/public-realization/selected-meaning/stored-reader/NarrowStored.lean"
+    }
+  },
+  "Transfer": {
+    "source": "01acae94238ddabe1af5c165153169de6a33291422789fa6966daff621bc85a5",
+    "imports": [
+      "SelectedDispatch",
+      "NarrowStored"
+    ]
+  },
+  "Stages": {
+    "source": "17dab72399084cceb9155303727fc28795c4e00524ad9a26573ef3c7aa4fc550",
+    "imports": [
+      "SourceFields",
+      "ModeResources"
+    ]
+  },
+  "SelectedEq": {
+    "source": "f6fc3d3394950d33cef72af1fcea9dc0df86bf4c0000408942a80c5bcf4401f6",
+    "imports": [
+      "SharedFields",
+      "SelectedSteps",
+      "AfterFields",
+      "OneLoad",
+      "Collisions"
+    ]
+  },
+  "CheckedCaller": {
+    "source": "0832d50c08dc5950615439f3f03a9237e206874aa20daf370c3b913e5cfb987f",
+    "imports": [
+      "Applicable",
+      "Transfer",
+      "SelectedEq",
+      "ObjectSource"
+    ]
+  },
+  "Realize": {
+    "source": "d2dfe89a3d2ab8f7bcbe4d882a8384d53ccf2ac5d848e43d1629405a4e50a026",
+    "imports": [
+      "CheckedCaller",
+      "MipsVersionPublication"
+    ]
+  },
+  "PublicVersion": {
+    "source": "dff7ffc0bb3d8c71fd1666e1c8314f10ed7ecc8e6ee875d65f27cb584c4008b5",
+    "imports": [
+      "Realize",
+      "MipsVersionPublication"
+    ]
+  },
+  "PublicRole": {
+    "source": "bdc50ea98d00f1de7a47b2c168afd1db2375f0ead10092ef38d873f6c4800a6a",
+    "imports": [
+      "PublicVersion",
+      "PathRoles"
+    ]
+  },
+  "PublicFile": {
+    "source": "22a719ef8bcbd8512f51f1a2f933e1cbd3402d55b103ae71dea4e61c09946e47",
+    "imports": [
+      "PublicRole"
+    ]
+  },
+  "MeaningCases": {
+    "source": "7b388c5958e2102456e3806793d610e0c8602540a280f7a0508ccdf1c81fbd9d",
+    "imports": [
+      "PublicFile"
+    ]
+  },
+  "PublicModeCases": {
+    "source": "6c3d8eea4178600211ee98cd2a2e2f3d28e2727f2252a01963502af3aaa0b93e",
+    "imports": [
+      "PublicFile"
+    ],
+    "file": "PublicModeCases.lean"
+  },
+  "OriginalModeGrid": {
+    "source": "7ba42ad102b74452deb59b526ba350f91986a8dbf7f04d4482abbf494b83014a",
+    "imports": [
+      "PublicFile"
+    ],
+    "file": "OriginalModeGrid.lean"
+  }
+}

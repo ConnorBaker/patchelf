@@ -20,6 +20,7 @@ base = cli.add_mutually_exclusive_group(required=True)
 base.add_argument("--selected", type=Path, help="existing source-bound selected-outer 9c1 src/lib")
 base.add_argument("--base", type=Path, help="original 678 compiler prefix to prepare selected 9c1")
 targets=cli.add_mutually_exclusive_group()
+targets.add_argument("--both",action="store_true",help="rebind the two-mode result to the prepared F400 product")
 targets.add_argument("--retag",action="store_true",help="rebind to the 799 mode setter using the cold 35d product")
 targets.add_argument("--adjacent",action="store_true",help="rebind the same endpoint to the cold 35d product")
 cli.add_argument("--record", action="store_true")
@@ -32,19 +33,24 @@ product = read(public / "selected-outer/product-bindings.json.gz")["modules"]
 record_dir=here
 product_rev="9c1ae41a"
 source_dir="src"
-if args.adjacent or args.retag:
+if args.adjacent or args.retag or args.both:
     if args.selected is None: cli.error("--adjacent requires the cold 35d --selected prefix")
     record_dir=here/"adjacent"
     product_rev="35d369e22877e6c61dda5a81c084cc1c35c75ad2"
     source_dir="lean"
     cold=read(repo/"research/production-cli-parity/mips-runtime-debug/active-debug-add/adjacent/fresh-product.json.gz")
     product={n:{"artifactSHA256":cold[n]["olean"]} for n in product}
-    if args.retag:
+    if args.retag or args.both:
         record_dir=here/"mode-retag"
         import runpy
         retag_product=runpy.run_path(record_dir/"product.py")
         product_rev=retag_product["rev"]
         changes=json.loads((record_dir/"changes.json").read_text())
+        if args.both:
+            record_dir=here/"both-modes"
+            product_rev="f400bea0a4eff246562695bfc26b4ea419da0b17"
+            current=read(record_dir/"product.json.gz")
+            product={n:{"artifactSHA256":row["facets"][".olean"]} for n,row in current.items()}
 receipts = json.loads((public.parent / "version-forward/rel-demand/controls.json").read_text())
 def blob(rev, name):
     return subprocess.check_output(["git", "-C", repo, "show", f"{rev}:{name}"])
@@ -84,6 +90,10 @@ with tempfile.TemporaryDirectory(prefix="mips-selected-meaning-") as temp:
         obj = lib/rel.with_suffix(".olean")
         assert sha(src.read_bytes())==sha(blob(product_rev,"lean/"+str(rel.with_suffix(".lean")))),n
         assert sha(obj.read_bytes())==info["artifactSHA256"],n
+        if args.both:
+            assert sha(src.read_bytes())==current[n]["source"]
+            for ext,digest in current[n]["facets"].items():
+                assert sha(obj.with_suffix(ext).read_bytes())==digest,(n,ext)
         if args.adjacent:
             assert src.read_bytes()==blob("1c4cea1f9","lean/"+str(rel.with_suffix(".lean"))),n
         product_sources[n] = src
@@ -111,11 +121,21 @@ with tempfile.TemporaryDirectory(prefix="mips-selected-meaning-") as temp:
                 assert sha(data)==info["original"],n
             (stage/(n+".lean")).write_bytes(data)
     run("patch","-s","-p1",input=gzip.decompress((here/"research.patch.gz").read_bytes()))
-    if args.retag:
-        run("patch","-s","-p1",input=(record_dir/"dispatch.patch").read_bytes())
+    if args.retag or args.both:
+        retag_dir=here/"mode-retag"
+        run("patch","-s","-p1",input=(retag_dir/"dispatch.patch").read_bytes())
         shutil.copyfile(here/"row-index/IndexedRow.lean",stage/"IndexedRow.lean")
-        shutil.copyfile(record_dir/"FreshRefs.lean",stage/"FreshRefs.lean")
+        shutil.copyfile(retag_dir/"FreshRefs.lean",stage/"FreshRefs.lean")
         manifest.update(changes)
+    if args.both:
+        updates=json.loads((record_dir/"changes.json").read_text())
+        for n,r in updates.items():
+            if "from" in r:
+                (stage/(n+".lean")).write_bytes(blob(r["from"]["commit"],r["from"]["path"]))
+            if r.get("file"):
+                shutil.copyfile(record_dir/r["file"],stage/(n+".lean"))
+        run("patch","-s","-p1",input=gzip.decompress((record_dir/"mode.patch.gz").read_bytes()))
+        manifest.update(updates)
     ledger = {}
     def build(n):
         if n in ledger:return
@@ -133,14 +153,18 @@ with tempfile.TemporaryDirectory(prefix="mips-selected-meaning-") as temp:
             build(dep)
             deps[dep]=sha(path.read_bytes())
             assert deps[dep]==ledger[dep]["artifact"],(n,dep)
+        if is_product and args.both:
+            assert deps==current[n]["direct"],n
         if not is_product:
             assert set(deps)==set(manifest[n]["imports"]),n
             run("lean","-DwarningAsError=true","-o",n+".olean",src)
         obj=lib/Path(*n.split(".")).with_suffix(".olean") if is_product else stage/(n+".olean")
         ledger[n]=dict(source=sha(src.read_bytes()),artifact=sha(obj.read_bytes()),direct=deps,physical=len(src.read_text().splitlines()))
-    for n in ["PublicFile","MeaningCases","RelFileCases","FileCases","Fixtures"]:build(n)
+    roots=["PublicFile","MeaningCases","RelFileCases","FileCases","Fixtures"]
+    if args.both: roots+=["PublicModeCases","OriginalModeGrid"]
+    for n in roots:build(n)
     receipt("bindings.json.gz",ledger)
-    for n in ["PublicFile","SelectedEq","MeaningCases"]:run("leanchecker",n)
+    for n in ["PublicFile","SelectedEq","MeaningCases"]+(["OriginalModeGrid"] if args.both else []):run("leanchecker",n)
     def cost(name):
         reached=set()
         def visit(n):
@@ -184,4 +208,8 @@ with tempfile.TemporaryDirectory(prefix="mips-selected-meaning-") as temp:
     if args.retag:
         assert sha((record_dir/"ModeCases.lean").read_bytes())==json.loads((record_dir/"changes.json").read_text())["ModeCases"]["source"]
         receipt("visible-controls.json",runpy.run_path(record_dir/"controls.py")["compare"](record_dir,stage,env,stage))
-    print(f"PublicFile binds actual selected {product_rev[:8]}, all ten positive files, two identities, two comment alternatives and three kernels verified.",flush=True)
+    if args.both:
+        record=runpy.run_path(record_dir/"original-modes.py")["run"](stage/"OriginalModeGrid.lean",stage,env,stage)
+        receipt("original-modes.json",record)
+        print("Both original tags and both requested modes verified on 32 files and 16 watched-object choices.",flush=True)
+    print(f"PublicFile binds actual selected {product_rev[:8]}, all ten positive files, two identities, two comment alternatives and {4 if args.both else 3} kernels verified.",flush=True)
