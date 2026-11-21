@@ -1,0 +1,451 @@
+{
+  "source": {
+    "sha": "4506e99a7310201e6b606390b963f60cd5e7ac350d9fa008f2c8be08a2239b66",
+    "size": 71420,
+    "roles": [
+      {
+        "full": [
+          [
+            1,
+            "libfoo.so"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            15,
+            "$ORIGIN/libs"
+          ]
+        ],
+        "kept": [
+          [
+            1,
+            "libfoo.so"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ]
+        ],
+        "paths": [
+          [
+            15,
+            "$ORIGIN/libs"
+          ]
+        ],
+        "debug": [
+          660,
+          130428,
+          4325392
+        ],
+        "terminator": 764,
+        "count": 28,
+        "hasPosflag": false
+      },
+      {
+        "full": [
+          [
+            1,
+            "libfoo.so"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            15,
+            "$ORIGIN/libs"
+          ]
+        ],
+        "kept": [
+          [
+            1,
+            "libfoo.so"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ]
+        ],
+        "paths": [
+          [
+            15,
+            "$ORIGIN/libs"
+          ]
+        ],
+        "debug": [
+          660,
+          130428,
+          4325392
+        ],
+        "terminator": 764,
+        "count": 28,
+        "hasPosflag": false
+      }
+    ],
+    "printNeeded": [
+      0,
+      "libfoo.so\nlibc.so.6\n",
+      ""
+    ],
+    "printPath": [
+      0,
+      "$ORIGIN/libs\n",
+      ""
+    ],
+    "guest": {
+      "originalPlace": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "relocated": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "ownProviderPath": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "barWithdrawn": [
+        127,
+        "",
+        "/tmp/patchelf-order-control-NLJJ53LW/moved/main: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ]
+    }
+  },
+  "selected": {
+    "sha": "22b7adf6839a0dcdf11a83f506f21a11a3534a05f88b08857d88ba0fd46f9f68",
+    "size": 71420,
+    "roles": [
+      {
+        "full": [
+          [
+            1,
+            "libfoo.so"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            29,
+            "$ORIGIN/libs"
+          ]
+        ],
+        "kept": [
+          [
+            1,
+            "libfoo.so"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ]
+        ],
+        "paths": [
+          [
+            29,
+            "$ORIGIN/libs"
+          ]
+        ],
+        "debug": [
+          660,
+          130428,
+          4325392
+        ],
+        "terminator": 764,
+        "count": 28,
+        "hasPosflag": false
+      },
+      {
+        "full": [
+          [
+            1,
+            "libfoo.so"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            29,
+            "$ORIGIN/libs"
+          ]
+        ],
+        "kept": [
+          [
+            1,
+            "libfoo.so"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ]
+        ],
+        "paths": [
+          [
+            29,
+            "$ORIGIN/libs"
+          ]
+        ],
+        "debug": [
+          660,
+          130428,
+          4325392
+        ],
+        "terminator": 764,
+        "count": 28,
+        "hasPosflag": false
+      }
+    ],
+    "printNeeded": [
+      0,
+      "libfoo.so\nlibc.so.6\n",
+      ""
+    ],
+    "printPath": [
+      0,
+      "$ORIGIN/libs\n",
+      ""
+    ],
+    "guest": {
+      "originalPlace": [
+        127,
+        "",
+        "/tmp/patchelf-order-control-NLJJ53LW/install/main: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "relocated": [
+        127,
+        "",
+        "/tmp/patchelf-order-control-NLJJ53LW/moved/main: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "ownProviderPath": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "barWithdrawn": [
+        127,
+        "",
+        "/tmp/patchelf-order-control-NLJJ53LW/moved/main: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ]
+    }
+  },
+  "permuted": {
+    "sha": "91099c2e292c857d108549724bb78c81c83c268ae9ef4e8191db0493b9966af6",
+    "size": 71420,
+    "roles": [
+      {
+        "full": [
+          [
+            1,
+            "libfoo.so"
+          ],
+          [
+            29,
+            "$ORIGIN/libs"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ]
+        ],
+        "kept": [
+          [
+            1,
+            "libfoo.so"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ]
+        ],
+        "paths": [
+          [
+            29,
+            "$ORIGIN/libs"
+          ]
+        ],
+        "debug": [
+          660,
+          130428,
+          4325392
+        ],
+        "terminator": 764,
+        "count": 28,
+        "hasPosflag": false
+      },
+      {
+        "full": [
+          [
+            1,
+            "libfoo.so"
+          ],
+          [
+            29,
+            "$ORIGIN/libs"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ]
+        ],
+        "kept": [
+          [
+            1,
+            "libfoo.so"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ]
+        ],
+        "paths": [
+          [
+            29,
+            "$ORIGIN/libs"
+          ]
+        ],
+        "debug": [
+          660,
+          130428,
+          4325392
+        ],
+        "terminator": 764,
+        "count": 28,
+        "hasPosflag": false
+      }
+    ],
+    "printNeeded": [
+      0,
+      "libfoo.so\nlibc.so.6\n",
+      ""
+    ],
+    "printPath": [
+      0,
+      "$ORIGIN/libs\n",
+      ""
+    ],
+    "guest": {
+      "originalPlace": [
+        127,
+        "",
+        "/tmp/patchelf-order-control-NLJJ53LW/install/main: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "relocated": [
+        127,
+        "",
+        "/tmp/patchelf-order-control-NLJJ53LW/moved/main: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "ownProviderPath": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "barWithdrawn": [
+        127,
+        "",
+        "/tmp/patchelf-order-control-NLJJ53LW/moved/main: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ]
+    }
+  },
+  "reversedNeededRoles": [
+    {
+      "full": [
+        [
+          1,
+          "libc.so.6"
+        ],
+        [
+          1,
+          "libfoo.so"
+        ],
+        [
+          29,
+          "$ORIGIN/libs"
+        ]
+      ],
+      "kept": [
+        [
+          1,
+          "libc.so.6"
+        ],
+        [
+          1,
+          "libfoo.so"
+        ]
+      ],
+      "paths": [
+        [
+          29,
+          "$ORIGIN/libs"
+        ]
+      ],
+      "debug": [
+        660,
+        130428,
+        4325392
+      ],
+      "terminator": 764,
+      "count": 28,
+      "hasPosflag": false
+    },
+    {
+      "full": [
+        [
+          1,
+          "libc.so.6"
+        ],
+        [
+          1,
+          "libfoo.so"
+        ],
+        [
+          29,
+          "$ORIGIN/libs"
+        ]
+      ],
+      "kept": [
+        [
+          1,
+          "libc.so.6"
+        ],
+        [
+          1,
+          "libfoo.so"
+        ]
+      ],
+      "paths": [
+        [
+          29,
+          "$ORIGIN/libs"
+        ]
+      ],
+      "debug": [
+        660,
+        130428,
+        4325392
+      ],
+      "terminator": 764,
+      "count": 28,
+      "hasPosflag": false
+    }
+  ],
+  "command": [
+    0,
+    "",
+    ""
+  ],
+  "changed": [
+    548,
+    552,
+    556,
+    560
+  ],
+  "editorSHA": "9dd83a9b984a37dd32a8ead175d4e5bd6e405da4a9c9d382165d7483ace3a54f",
+  "qemuSHA": "826517bca08f4debc6ff33f105ec3e3a087053b40bd49a0de2888531839b7460"
+}
