@@ -1,0 +1,3027 @@
+{
+  "plain/trial/$ORIGIN/lib": {
+    "source": {
+      "kernel": "/lib/ld.so.1",
+      "section": "/lib/ld.so.1",
+      "raw": "2f6c69622f6c642e736f2e3100",
+      "interp": [
+        404,
+        4194708,
+        13
+      ],
+      "pool": [
+        1072,
+        4195376,
+        218
+      ],
+      "sectionRefs": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "/nonexistent"
+        ]
+      ],
+      "runtimeRefs": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "/nonexistent"
+        ]
+      ],
+      "sha": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e"
+    },
+    "steps": {
+      "IP": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              2008,
+              4196312,
+              42
+            ],
+            "pool": [
+              1072,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "/nonexistent"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "/nonexistent"
+              ]
+            ],
+            "sha": "c1f52a527ba5bf1f5ed14faf00559509dc19c206ad2127822c9e9c95f1197a99"
+          }
+        },
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              2008,
+              4196312,
+              42
+            ],
+            "pool": [
+              1072,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "8ecc8aadeab227cce8bd9e3929e626538f0c32f5f8f18798240e52dc764c218e"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "PI": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/lib/ld.so.1",
+            "section": "/lib/ld.so.1",
+            "raw": "2f6c69622f6c642e736f2e3100",
+            "interp": [
+              404,
+              4194708,
+              13
+            ],
+            "pool": [
+              1072,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "1f02cf5a9e4acf9be017755fe0aae1ef7de5deef5c311f6a452a0dff61e2a9b2"
+          }
+        },
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              2008,
+              4196312,
+              42
+            ],
+            "pool": [
+              1072,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "8ecc8aadeab227cce8bd9e3929e626538f0c32f5f8f18798240e52dc764c218e"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "group": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              2008,
+              4196312,
+              42
+            ],
+            "pool": [
+              1072,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "8ecc8aadeab227cce8bd9e3929e626538f0c32f5f8f18798240e52dc764c218e"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "argvReversed": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              2008,
+              4196312,
+              42
+            ],
+            "pool": [
+              1072,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "8ecc8aadeab227cce8bd9e3929e626538f0c32f5f8f18798240e52dc764c218e"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ]
+    }
+  },
+  "plain/trial/$ORIGIN/./lib": {
+    "source": {
+      "kernel": "/lib/ld.so.1",
+      "section": "/lib/ld.so.1",
+      "raw": "2f6c69622f6c642e736f2e3100",
+      "interp": [
+        404,
+        4194708,
+        13
+      ],
+      "pool": [
+        1072,
+        4195376,
+        218
+      ],
+      "sectionRefs": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "/nonexistent"
+        ]
+      ],
+      "runtimeRefs": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "/nonexistent"
+        ]
+      ],
+      "sha": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e"
+    },
+    "steps": {
+      "IP": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              2008,
+              4196312,
+              42
+            ],
+            "pool": [
+              1072,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "/nonexistent"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "/nonexistent"
+              ]
+            ],
+            "sha": "c1f52a527ba5bf1f5ed14faf00559509dc19c206ad2127822c9e9c95f1197a99"
+          }
+        },
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              2008,
+              4196312,
+              42
+            ],
+            "pool": [
+              2050,
+              4196354,
+              232
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "sha": "a370e6ad412548ab52ce0fc5972ce0c316de369044d7602577d4a865069cfac5"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "PI": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/lib/ld.so.1",
+            "section": "/lib/ld.so.1",
+            "raw": "2f6c69622f6c642e736f2e3100",
+            "interp": [
+              404,
+              4194708,
+              13
+            ],
+            "pool": [
+              2008,
+              4196312,
+              232
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "sha": "0c1c1c0115c75638026e3230b72495a680ccc7d029a96b8f5771a904aa41cded"
+          }
+        },
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              2240,
+              4196544,
+              42
+            ],
+            "pool": [
+              2008,
+              4196312,
+              232
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "sha": "b3ab1af6d6e751324c46fae343128e914b2eb105150656f5ead87d497333b729"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "group": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              2008,
+              4196312,
+              42
+            ],
+            "pool": [
+              2050,
+              4196354,
+              232
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "sha": "a370e6ad412548ab52ce0fc5972ce0c316de369044d7602577d4a865069cfac5"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "argvReversed": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              2008,
+              4196312,
+              42
+            ],
+            "pool": [
+              2050,
+              4196354,
+              232
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "sha": "a370e6ad412548ab52ce0fc5972ce0c316de369044d7602577d4a865069cfac5"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ]
+    }
+  },
+  "plain/upstream/$ORIGIN/lib": {
+    "source": {
+      "kernel": "/lib/ld.so.1",
+      "section": "/lib/ld.so.1",
+      "raw": "2f6c69622f6c642e736f2e3100",
+      "interp": [
+        404,
+        4194708,
+        13
+      ],
+      "pool": [
+        1072,
+        4195376,
+        218
+      ],
+      "sectionRefs": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "/nonexistent"
+        ]
+      ],
+      "runtimeRefs": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "/nonexistent"
+        ]
+      ],
+      "sha": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e"
+    },
+    "steps": {
+      "IP": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              436,
+              4129204,
+              42
+            ],
+            "pool": [
+              66608,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "/nonexistent"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "/nonexistent"
+              ]
+            ],
+            "sha": "50158f7f6c27049746caf1ece74710c90f13fb3987172dbc05a1f17c5e09d506"
+          }
+        },
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              436,
+              4129204,
+              42
+            ],
+            "pool": [
+              66608,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "1ecb50f277c1c1aea2dc27d0197627b90812b5f59f3b4b67683113936ee906ad"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "PI": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/lib/ld.so.1",
+            "section": "/lib/ld.so.1",
+            "raw": "2f6c69622f6c642e736f2e3100",
+            "interp": [
+              404,
+              4194708,
+              13
+            ],
+            "pool": [
+              1072,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "1f02cf5a9e4acf9be017755fe0aae1ef7de5deef5c311f6a452a0dff61e2a9b2"
+          }
+        },
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              436,
+              4129204,
+              42
+            ],
+            "pool": [
+              66608,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "1ecb50f277c1c1aea2dc27d0197627b90812b5f59f3b4b67683113936ee906ad"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "group": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              436,
+              4129204,
+              42
+            ],
+            "pool": [
+              66608,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "1ecb50f277c1c1aea2dc27d0197627b90812b5f59f3b4b67683113936ee906ad"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "argvReversed": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              436,
+              4129204,
+              42
+            ],
+            "pool": [
+              66608,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "1ecb50f277c1c1aea2dc27d0197627b90812b5f59f3b4b67683113936ee906ad"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ]
+    }
+  },
+  "plain/upstream/$ORIGIN/./lib": {
+    "source": {
+      "kernel": "/lib/ld.so.1",
+      "section": "/lib/ld.so.1",
+      "raw": "2f6c69622f6c642e736f2e3100",
+      "interp": [
+        404,
+        4194708,
+        13
+      ],
+      "pool": [
+        1072,
+        4195376,
+        218
+      ],
+      "sectionRefs": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "/nonexistent"
+        ]
+      ],
+      "runtimeRefs": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "/nonexistent"
+        ]
+      ],
+      "sha": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e"
+    },
+    "steps": {
+      "IP": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              436,
+              4129204,
+              42
+            ],
+            "pool": [
+              66608,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "/nonexistent"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "/nonexistent"
+              ]
+            ],
+            "sha": "50158f7f6c27049746caf1ece74710c90f13fb3987172dbc05a1f17c5e09d506"
+          }
+        },
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              468,
+              4129236,
+              42
+            ],
+            "pool": [
+              1160,
+              4129928,
+              232
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "sha": "67246ae48d5dc5477365ad320bf5e10518854a61a95c50574ae5d3ce6bdaa60a"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "PI": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/lib/ld.so.1",
+            "section": "/lib/ld.so.1",
+            "raw": "2f6c69622f6c642e736f2e3100",
+            "interp": [
+              468,
+              4129236,
+              13
+            ],
+            "pool": [
+              1132,
+              4129900,
+              232
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "sha": "6faf31722d4733f71112a737f11832657809bc809d20f5c6865e24d698ec30c6"
+          }
+        },
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              500,
+              4063732,
+              42
+            ],
+            "pool": [
+              66668,
+              4129900,
+              232
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "sha": "b231102959b11efdca1baae0de8a323541f0a093a508a42db8ded6974f9d4e87"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "group": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              468,
+              4129236,
+              42
+            ],
+            "pool": [
+              1160,
+              4129928,
+              232
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "sha": "67246ae48d5dc5477365ad320bf5e10518854a61a95c50574ae5d3ce6bdaa60a"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "argvReversed": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              468,
+              4129236,
+              42
+            ],
+            "pool": [
+              1160,
+              4129928,
+              232
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/./lib"
+              ]
+            ],
+            "sha": "67246ae48d5dc5477365ad320bf5e10518854a61a95c50574ae5d3ce6bdaa60a"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ]
+    }
+  },
+  "watched-old/trial/$ORIGIN/lib": {
+    "source": {
+      "kernel": "/lib/ld.so.1",
+      "section": "/lib/ld.so.1",
+      "raw": "2f6c69622f6c642e736f2e3100",
+      "interp": [
+        404,
+        4194708,
+        13
+      ],
+      "pool": [
+        1072,
+        4195376,
+        218
+      ],
+      "sectionRefs": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "/nonexistent"
+        ]
+      ],
+      "runtimeRefs": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "/nonexistent"
+        ]
+      ],
+      "sha": "648ff50d35aefe5d48d6dfd995387466d9523d3706da3b8787e5e26b6c85d9db"
+    },
+    "steps": {
+      "IP": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              2008,
+              4196312,
+              42
+            ],
+            "pool": [
+              1072,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "/nonexistent"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "/nonexistent"
+              ]
+            ],
+            "sha": "e21a5810e81f9c56e66b24d50e413ba254f428b4465e935b1afa11b57a5a39d3"
+          }
+        },
+        {
+          "status": 1,
+          "diagnostic": "patchelf: MIPS path overlaps protected storage\n",
+          "destMode": "0o750",
+          "untouched": true
+        }
+      ],
+      "PI": [
+        {
+          "status": 1,
+          "diagnostic": "patchelf: MIPS path overlaps protected storage\n",
+          "destMode": "0o750",
+          "untouched": true
+        }
+      ],
+      "group": [
+        {
+          "status": 1,
+          "diagnostic": "patchelf: MIPS path overlaps protected storage\n",
+          "destMode": "0o750",
+          "untouched": true
+        }
+      ],
+      "argvReversed": [
+        {
+          "status": 1,
+          "diagnostic": "patchelf: MIPS path overlaps protected storage\n",
+          "destMode": "0o750",
+          "untouched": true
+        }
+      ]
+    }
+  },
+  "watched-old/upstream/$ORIGIN/lib": {
+    "source": {
+      "kernel": "/lib/ld.so.1",
+      "section": "/lib/ld.so.1",
+      "raw": "2f6c69622f6c642e736f2e3100",
+      "interp": [
+        404,
+        4194708,
+        13
+      ],
+      "pool": [
+        1072,
+        4195376,
+        218
+      ],
+      "sectionRefs": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "/nonexistent"
+        ]
+      ],
+      "runtimeRefs": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "/nonexistent"
+        ]
+      ],
+      "sha": "648ff50d35aefe5d48d6dfd995387466d9523d3706da3b8787e5e26b6c85d9db"
+    },
+    "steps": {
+      "IP": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              436,
+              4129204,
+              42
+            ],
+            "pool": [
+              66608,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "/nonexistent"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "/nonexistent"
+              ]
+            ],
+            "sha": "45ae73522c4b53cac0b8dffed1a61f580748185b5d027ce8dd6a8f37c15af47c"
+          }
+        },
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              436,
+              4129204,
+              42
+            ],
+            "pool": [
+              66608,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "e2d440a304200e061be3fb9ea9411d5d6067b45b70990eed16a0c8b5b25eb7e4"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "PI": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/lib/ld.so.1",
+            "section": "/lib/ld.so.1",
+            "raw": "2f6c69622f6c642e736f2e3100",
+            "interp": [
+              404,
+              4194708,
+              13
+            ],
+            "pool": [
+              1072,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "4f03758a256b46de0901172e4194390a51f071f054abe9aa34756a32a605b8fa"
+          }
+        },
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              436,
+              4129204,
+              42
+            ],
+            "pool": [
+              66608,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "e2d440a304200e061be3fb9ea9411d5d6067b45b70990eed16a0c8b5b25eb7e4"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "group": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              436,
+              4129204,
+              42
+            ],
+            "pool": [
+              66608,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "e2d440a304200e061be3fb9ea9411d5d6067b45b70990eed16a0c8b5b25eb7e4"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "argvReversed": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              436,
+              4129204,
+              42
+            ],
+            "pool": [
+              66608,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "e2d440a304200e061be3fb9ea9411d5d6067b45b70990eed16a0c8b5b25eb7e4"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ]
+    }
+  },
+  "watched-equal/trial/$ORIGIN/lib": {
+    "source": {
+      "kernel": "/lib/ld.so.1",
+      "section": "/lib/ld.so.1",
+      "raw": "2f6c69622f6c642e736f2e3100",
+      "interp": [
+        404,
+        4194708,
+        13
+      ],
+      "pool": [
+        1072,
+        4195376,
+        218
+      ],
+      "sectionRefs": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "/nonexistent"
+        ]
+      ],
+      "runtimeRefs": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "/nonexistent"
+        ]
+      ],
+      "sha": "7108c59374ce96d576f745790f5d444e5d6dc0acf2c7c1865ebbebc8ee921e4b"
+    },
+    "steps": {
+      "IP": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              2008,
+              4196312,
+              42
+            ],
+            "pool": [
+              1072,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "/nonexistent"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "/nonexistent"
+              ]
+            ],
+            "sha": "aa34cd544c52f133709430c292c97387224c1c5da9a4c12087a7a77faee854c2"
+          }
+        },
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              2008,
+              4196312,
+              42
+            ],
+            "pool": [
+              2050,
+              4196354,
+              230
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "d1ff6f6878878e867e698fc23fce52df7836e9ed9510d6ede2c70dee59b5dd5d"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "PI": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/lib/ld.so.1",
+            "section": "/lib/ld.so.1",
+            "raw": "2f6c69622f6c642e736f2e3100",
+            "interp": [
+              404,
+              4194708,
+              13
+            ],
+            "pool": [
+              2008,
+              4196312,
+              230
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "7df11a8a1d153d159ef87ec7fc185ce687d26a2b4c61fe070a9810ba0fa0c581"
+          }
+        },
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              2238,
+              4196542,
+              42
+            ],
+            "pool": [
+              2008,
+              4196312,
+              230
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "9bea5801fbb958b20005229a1b3f65c1650748e827ac8864802d64c4c08b5d42"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "group": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              2008,
+              4196312,
+              42
+            ],
+            "pool": [
+              2050,
+              4196354,
+              230
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "d1ff6f6878878e867e698fc23fce52df7836e9ed9510d6ede2c70dee59b5dd5d"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "argvReversed": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              2008,
+              4196312,
+              42
+            ],
+            "pool": [
+              2050,
+              4196354,
+              230
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                218,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "d1ff6f6878878e867e698fc23fce52df7836e9ed9510d6ede2c70dee59b5dd5d"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ]
+    }
+  },
+  "watched-equal/upstream/$ORIGIN/lib": {
+    "source": {
+      "kernel": "/lib/ld.so.1",
+      "section": "/lib/ld.so.1",
+      "raw": "2f6c69622f6c642e736f2e3100",
+      "interp": [
+        404,
+        4194708,
+        13
+      ],
+      "pool": [
+        1072,
+        4195376,
+        218
+      ],
+      "sectionRefs": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "/nonexistent"
+        ]
+      ],
+      "runtimeRefs": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "/nonexistent"
+        ]
+      ],
+      "sha": "7108c59374ce96d576f745790f5d444e5d6dc0acf2c7c1865ebbebc8ee921e4b"
+    },
+    "steps": {
+      "IP": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              436,
+              4129204,
+              42
+            ],
+            "pool": [
+              66608,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "/nonexistent"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "/nonexistent"
+              ]
+            ],
+            "sha": "128f01ac5460407e0fb6a9a08171f6ca988adf1f9275bab5091e68dec8924620"
+          }
+        },
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              436,
+              4129204,
+              42
+            ],
+            "pool": [
+              66608,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "1f7779c25b377e9a36645d3ce9878804b7c052d935c40b28a5871652cdf4a08f"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "PI": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/lib/ld.so.1",
+            "section": "/lib/ld.so.1",
+            "raw": "2f6c69622f6c642e736f2e3100",
+            "interp": [
+              404,
+              4194708,
+              13
+            ],
+            "pool": [
+              1072,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "4e86f972a370baa3c03722a7fb06339abda744ebbe069daeebe812f19a6e1ec8"
+          }
+        },
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              436,
+              4129204,
+              42
+            ],
+            "pool": [
+              66608,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "1f7779c25b377e9a36645d3ce9878804b7c052d935c40b28a5871652cdf4a08f"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "group": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              436,
+              4129204,
+              42
+            ],
+            "pool": [
+              66608,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "1f7779c25b377e9a36645d3ce9878804b7c052d935c40b28a5871652cdf4a08f"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ],
+      "argvReversed": [
+        {
+          "status": 0,
+          "diagnostic": "",
+          "destMode": "0o750",
+          "output": {
+            "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+            "section": "/packages/relocated/toolchain/lib/ld.so.1",
+            "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100",
+            "interp": [
+              436,
+              4129204,
+              42
+            ],
+            "pool": [
+              66608,
+              4195376,
+              218
+            ],
+            "sectionRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "runtimeRefs": [
+              [
+                1,
+                152,
+                "libfoo.so"
+              ],
+              [
+                1,
+                162,
+                "libc.so.6"
+              ],
+              [
+                15,
+                205,
+                "$ORIGIN/lib"
+              ]
+            ],
+            "sha": "1f7779c25b377e9a36645d3ce9878804b7c052d935c40b28a5871652cdf4a08f"
+          },
+          "guest": [
+            46,
+            46,
+            255
+          ]
+        }
+      ]
+    }
+  }
+}

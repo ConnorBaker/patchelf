@@ -1,0 +1,114 @@
+{
+  "old": {
+    "first": {
+      "rc": 0,
+      "stderr": "",
+      "originalUnmodified": true,
+      "exists": true,
+      "sentinelAndMode": false
+    },
+    "group-missing": {
+      "rc": 1,
+      "stderr": "patchelf: cannot find section '.dynstr'\n",
+      "originalUnmodified": true,
+      "exists": false,
+      "sentinelAndMode": false
+    },
+    "group-retained": {
+      "rc": 1,
+      "stderr": "patchelf: cannot find section '.dynstr'\n",
+      "originalUnmodified": true,
+      "exists": true,
+      "sentinelAndMode": true
+    },
+    "inplace": {
+      "rc": 1,
+      "stderr": "patchelf: cannot find section '.dynstr'\n",
+      "originalUnmodified": true,
+      "exists": null,
+      "sentinelAndMode": null
+    },
+    "second": {
+      "rc": 1,
+      "stderr": "patchelf: cannot find section '.dynstr'\n",
+      "originalUnmodified": true,
+      "exists": false,
+      "sentinelAndMode": false
+    }
+  },
+  "trial": {
+    "first": {
+      "rc": 0,
+      "stderr": "",
+      "originalUnmodified": true,
+      "exists": true,
+      "sentinelAndMode": false
+    },
+    "group-missing": {
+      "rc": 1,
+      "stderr": "patchelf: cannot find section '.dynstr'\n",
+      "originalUnmodified": true,
+      "exists": false,
+      "sentinelAndMode": false
+    },
+    "group-retained": {
+      "rc": 1,
+      "stderr": "patchelf: cannot find section '.dynstr'\n",
+      "originalUnmodified": true,
+      "exists": true,
+      "sentinelAndMode": true
+    },
+    "inplace": {
+      "rc": 1,
+      "stderr": "patchelf: cannot find section '.dynstr'\n",
+      "originalUnmodified": true,
+      "exists": null,
+      "sentinelAndMode": null
+    },
+    "second": {
+      "rc": 1,
+      "stderr": "patchelf: cannot find section '.dynstr'\n",
+      "originalUnmodified": true,
+      "exists": false,
+      "sentinelAndMode": false
+    }
+  },
+  "cpp": {
+    "first": {
+      "rc": 1,
+      "stderr": "patchelf: cannot find section '.dynstr'. The input file is most likely statically linked\n",
+      "originalUnmodified": true,
+      "exists": false,
+      "sentinelAndMode": false
+    },
+    "group-missing": {
+      "rc": 1,
+      "stderr": "patchelf: cannot find section '.dynstr'. The input file is most likely statically linked\n",
+      "originalUnmodified": true,
+      "exists": false,
+      "sentinelAndMode": false
+    },
+    "group-retained": {
+      "rc": 1,
+      "stderr": "patchelf: cannot find section '.dynstr'. The input file is most likely statically linked\n",
+      "originalUnmodified": true,
+      "exists": true,
+      "sentinelAndMode": true
+    },
+    "inplace": {
+      "rc": 1,
+      "stderr": "patchelf: cannot find section '.dynstr'. The input file is most likely statically linked\n",
+      "originalUnmodified": true,
+      "exists": null,
+      "sentinelAndMode": null
+    }
+  },
+  "counted": {
+    "rc": 0,
+    "stderr": "",
+    "originalUnmodified": true,
+    "exists": true,
+    "sentinelAndMode": false,
+    "raw": "2f7061636b616765732f72656c6f63617465642f746f6f6c636861696e2f6c69622f6c642e736f2e3100ff747261696c696e6700"
+  }
+}
