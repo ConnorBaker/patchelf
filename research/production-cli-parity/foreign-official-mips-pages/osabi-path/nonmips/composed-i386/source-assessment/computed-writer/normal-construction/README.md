@@ -11,3 +11,5 @@ Strict compilation, standard-three-axiom reports and kernel `Qualified` passed. 
 Replay against the exact normal product library (no native build): `python3 replay.py --product PRODUCT/lean --sdk SDK/bin`. It verifies all product records, rebuilds only the 37 supplemental sources in temporary tmpfs, kernel-checks Qualified and runs all sixteen byte comparisons. The 7,328-byte original fixture is preserved compressed (SHA256 abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70; originally 2b4b49d3:tests/no-rpath-prebuild/no-rpath-i386).
 
 Replay harness correction: the first clean run rebuilt all 37 proofs and passed the kernel, then the environment-reading case driver inferred BaseIO. Explicit `controls : IO Unit` repairs that harness only; proof sources and bindings are unchanged.
+
+For one joint public replay, `--output-dir NEW_CALLER_OWNED_PATH` retains that verified tier for the upper process replay. The caller must retire it afterwards; the default remains a self-cleaning tmpfs replay.
