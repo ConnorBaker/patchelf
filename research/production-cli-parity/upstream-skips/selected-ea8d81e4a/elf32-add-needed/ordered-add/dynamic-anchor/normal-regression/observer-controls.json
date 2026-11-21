@@ -1,0 +1,56 @@
+{
+  "original": [
+    [
+      "libc.so.6"
+    ],
+    [
+      "libc.so.6"
+    ]
+  ],
+  "stripped": [
+    [
+      "libc.so.6"
+    ],
+    [
+      "libc.so.6"
+    ]
+  ],
+  "compact": [
+    [
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    [
+      "libc.so.6"
+    ]
+  ],
+  "cycle": [
+    [
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    [
+      "libfoo.so",
+      "libc.so.6"
+    ]
+  ],
+  "stable": [
+    [
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    [
+      "libfoo.so",
+      "libc.so.6"
+    ]
+  ],
+  "stripped.out": [
+    [
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    [
+      "libc.so.6"
+    ]
+  ]
+}
