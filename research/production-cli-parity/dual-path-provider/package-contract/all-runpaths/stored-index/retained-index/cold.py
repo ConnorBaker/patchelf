@@ -41,6 +41,13 @@ with TemporaryDirectory(prefix='retained-index-sources-') as td:
         follow=top/'successor'
         follow.mkdir()
         env['LEAN_PATH']=os.pathsep.join(map(str,[follow,upper,lower]))
+        names=['Selected','Runtime','Qualify','Election','Decode','SourceAction','Package']
+        for name in names:
+            (follow/(name+'.lean')).write_bytes((upper/(name+'.lean')).read_bytes())
+        patch=package/'independent-readers/two-indices.patch'
+        subprocess.run(['patch','-s','-p1','-i',patch],cwd=follow,check=True)
+        for name in names:
+            subprocess.run([sdk/'lean','-DwarningAsError=true','-o',name+'.olean',name+'.lean'],cwd=follow,env=env,check=True)
         for name in ['RowEdit','Stored']:
             f=name+'.lean'
             (follow/f).write_bytes(blob(args.successor,here.parent.relative_to(repo)/f))

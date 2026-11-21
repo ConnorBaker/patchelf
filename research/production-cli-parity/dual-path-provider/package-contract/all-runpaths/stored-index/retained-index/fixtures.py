@@ -22,6 +22,13 @@ def fixtures(out):
     for code in [current+1,current+256]:
         data[start+code:start+code+2]=b'Z\0'
     (out/'valid').write_bytes(data)
+    separate=bytearray(data)
+    size=sh[dyn[6]][5]
+    linked=bytes(data[start:start+size])
+    assert linked.count(b'libc.so.6\0')==1
+    struct.pack_into('<Q',separate,sht+dyn[6]*width+24,len(separate))
+    separate.extend(linked.replace(b'libc.so.6\0',b'libq.so.6\0'))
+    (out/'split').write_bytes(separate)
     struct.pack_into('<Q',data,sht+dyn[6]*width+32,cell+1-start)
     (out/'partial').write_bytes(data)
 
