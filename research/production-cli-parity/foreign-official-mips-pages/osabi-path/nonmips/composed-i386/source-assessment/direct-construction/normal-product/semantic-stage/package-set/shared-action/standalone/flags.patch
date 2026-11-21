@@ -1,0 +1,203 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 760df61e2..f1de5b0f1 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -530,8 +530,86 @@ def publishedMipsRoles (a : FlagArgs) (opts : Options) (input out : ByteArray)
+         if (mipsModePublication input out text (if opts.forceRpath then 15 else 29)).isOk then return
+     throw why
+ 
++/-- Read the ELF32 symbol ordinal in each elected relocation.
++    RELR and symbol-free relocations have no import operand. -/
++def i386ImportUses (f : ClassView.Format) (t : ClassView.RelocationTable) := Id.run do
++  let mut uses := #[]
++  if t.kind == 36 then return uses
++  let stride := if t.kind == 7 then 12 else 8
++  for i in [:t.records.size / stride] do
++    let info := f.read t.records (i*stride+4) 4
++    let ordinal := info >>> 8
++    let kind := info % 256
++    if ordinal != 0 && kind != 0 && kind != 8 && kind != 42 then
++      uses := uses.push (t.role,kind,ordinal)
++  return uses
++
++/-- Startup requirements retain ordered provider and auxiliary requests. The
++    low 15 slot bits associate a use with a request in roleImports. -/
++abbrev I386Startup := List (ByteArray × Nat × List (Nat × Nat × Bool × ByteArray))
++
++def i386Startup (demands : List ClassView.PathVersionNeeds.Demand) : I386Startup :=
++  demands.map fun (provider,rev,aux) =>
++    (provider,rev,aux.map fun ((hash,flags,index,name) : Nat × Nat × Nat × ByteArray) =>
++      (hash,flags,index.testBit 15,name))
++
++abbrev I386PlainUses := Array (ClassView.PathVersionNeeds.Use × Option ByteArray × ByteArray)
++abbrev I386Uses := Sum I386PlainUses ClassView.PathVersionNeeds.Imports
++
++/-- The symbol prefix ends at the greatest actual relocation ordinal.
++    Its extent is independent of the named section and hash cardinality. -/
++def i386ImportMeaning (src : ByteArray) (v : ClassView.View) (role : ClassView.PathNameRole) :
++    Except String (I386Startup × I386Uses) := do
++  let demands ← ClassView.PathVersionNeeds.role src v role
++  let startup := i386Startup demands
++  if role.uses.isEmpty then return (startup, (Sum.inr #[] : I386Uses))
++  let addr ← ClassView.dynamicValue role.rows 6 "ambiguous SYMTAB" "missing SYMTAB"
++  let stride ← ClassView.dynamicValue role.rows 11 "ambiguous SYMENT" "missing SYMENT"
++  ClassView.need (stride == v.format.symbol.size) "invalid i386 SYMENT"
++  let count := role.uses.foldl (fun n u => max n (u.2.2+1)) 0
++  ClassView.need (count*stride ≤ src.size) "unbacked i386 symbol prefix"
++  let table ← v.runtimeBytes (some role.layers) src addr (count*stride)
++  let names ← ClassView.StoredRunpath.names v.format table role.pool
++  if !(role.rows.any (·.1 == 0x6ffffff0)) then
++    ClassView.need (demands.isEmpty && !(role.rows.any (·.1 == 0x6ffffffc))) "unsupported partial i386 version tables"
++    let plain := role.uses.map fun u =>
++      let pos := u.2.2*stride
++      (u,names[u.2.2]?.join,table.extract pos (pos+stride))
++    return (startup,Sum.inl plain)
++  return (startup,Sum.inr (← ClassView.PathVersionNeeds.roleImports src v {role with symbols := #[names]} demands))
++
++def i386ImportAt (src : ByteArray) (v : ClassView.View) (layers : List ClassView.LoadPages) (origin : Nat) := do
++  let #[extent] := v.dynamicExtents src origin | throw "expected one runtime DYNAMIC"
++  let rows ← v.activeRuntimeRows src extent.pos extent.len (some layers)
++  let tables ← v.observeRelocationRows src (some layers) rows (fun f _ t _ => i386ImportUses f t) false
++  let uses : Array ClassView.PathVersionNeeds.Use := tables.flatten
++  let pool := (← v.mappedPool src layers rows).2
++  i386ImportMeaning src v ⟨extent,origin,layers,rows,pool,#[],#[],uses⟩
++
++def i386Imports (src : ByteArray) : Except String (List (I386Startup × I386Uses)) := do
++  let v ← ClassView.view src
++  let some layers := v.i386Pages src | throw "missing i386 import mapping"
++  (← v.i386ProgramRoles src layers).mapM (i386ImportAt src v layers)
++
++/-- Compare retained startup and import meanings at the file actually published. -/
++def checkI386Imports (before : List (I386Startup × I386Uses)) (out : ByteArray) : Except String Unit := do
++  ClassView.need (before == (← i386Imports out))
++    "path edit changes an i386 version requirement or relocated import"
++
++def ordinaryI386Set (a : FlagArgs) (src : ByteArray) : Bool :=
++  a.ordinaryPathSet && src[4]? == some 1 &&
++    (ClassView.view src).toOption.any (·.linuxI386 src)
++
++def ordinaryI386Imports (a : FlagArgs) (input : ByteArray) : Option (List (I386Startup × I386Uses)) :=
++  if ordinaryI386Set a input then (i386Imports input).toOption else none
++
++def warnKeptSymbol (input out : ByteArray) : IO Unit := do
++  if let some idx := keptUnnamedSymbol? input out then
++    IO.eprintln s!"warning: symbol table entry refers to an unnamed section (index {idx}); section reference preserved"
++
+ def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+-    (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
++    (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
++    (original : { r // r = ordinaryI386Imports a input } := ⟨ordinaryI386Imports a input,rfl⟩) : IO Unit := do
+   let published := Id.run do
+     unless a.ordinaryPathSet do return out
+     if let some placed := ClassView.lowerExecHeaders input out (opts.pageSize.getD 4096) then
+@@ -545,10 +623,13 @@ def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+   let action := if removal then some (ClassView.keptDynamicStrings (a.byteStrings "--remove-needed")
+     (a.has "--remove-rpath")) else none
+   IO.ofExcept (publishedMipsRoles a opts input published action)
+-  publishFlagFile a opts path input published roleGoal
++  let mut enrolled := ClassView.stringRefTag
++  if let some before := original.val then
++    IO.ofExcept (checkI386Imports before published)
++    enrolled := ClassView.pathStringTag
++  publishFlagFile a opts path input published roleGoal (enrolled := enrolled)
+   if input != out && (a.pathValue "--set-rpath").isSome then
+-    if let some idx := keptUnnamedSymbol? input out then
+-      IO.eprintln s!"warning: symbol table entry refers to an unnamed section (index {idx}); section reference preserved"
++    warnKeptSymbol input out
+ 
+ def classFlags (a : FlagArgs) (mips : Bool := false) : Bool :=
+   a.replacements.isEmpty && a.renames.isEmpty &&
+@@ -791,67 +872,6 @@ def i386PathObjects (src : ByteArray) : Except String (List ClassView.ObjectValu
+   let some layers := v.i386Pages src | throw "missing i386 object mapping"
+   ClassView.objectValues v src layers (← ClassView.objectLocations v src)
+ 
+-/-- Read the ELF32 symbol ordinal in each elected relocation.
+-    RELR and symbol-free relocations have no import operand. -/
+-def i386ImportUses (f : ClassView.Format) (t : ClassView.RelocationTable) := Id.run do
+-  let mut uses := #[]
+-  if t.kind == 36 then return uses
+-  let stride := if t.kind == 7 then 12 else 8
+-  for i in [:t.records.size / stride] do
+-    let info := f.read t.records (i*stride+4) 4
+-    let ordinal := info >>> 8
+-    let kind := info % 256
+-    if ordinal != 0 && kind != 0 && kind != 8 && kind != 42 then
+-      uses := uses.push (t.role,kind,ordinal)
+-  return uses
+-
+-/-- Startup requirements retain ordered provider and auxiliary requests. The
+-    low 15 slot bits associate a use with a request in roleImports. -/
+-abbrev I386Startup := List (ByteArray × Nat × List (Nat × Nat × Bool × ByteArray))
+-
+-def i386Startup (demands : List ClassView.PathVersionNeeds.Demand) : I386Startup :=
+-  demands.map fun (provider,rev,aux) =>
+-    (provider,rev,aux.map fun ((hash,flags,index,name) : Nat × Nat × Nat × ByteArray) =>
+-      (hash,flags,index.testBit 15,name))
+-
+-abbrev I386PlainUses := Array (ClassView.PathVersionNeeds.Use × Option ByteArray × ByteArray)
+-abbrev I386Uses := Sum I386PlainUses ClassView.PathVersionNeeds.Imports
+-
+-/-- The symbol prefix ends at the greatest actual relocation ordinal.
+-    Its extent is independent of the named section and hash cardinality. -/
+-def i386ImportMeaning (src : ByteArray) (v : ClassView.View) (role : ClassView.PathNameRole) :
+-    Except String (I386Startup × I386Uses) := do
+-  let demands ← ClassView.PathVersionNeeds.role src v role
+-  let startup := i386Startup demands
+-  if role.uses.isEmpty then return (startup, (Sum.inr #[] : I386Uses))
+-  let addr ← ClassView.dynamicValue role.rows 6 "ambiguous SYMTAB" "missing SYMTAB"
+-  let stride ← ClassView.dynamicValue role.rows 11 "ambiguous SYMENT" "missing SYMENT"
+-  ClassView.need (stride == v.format.symbol.size) "invalid i386 SYMENT"
+-  let count := role.uses.foldl (fun n u => max n (u.2.2+1)) 0
+-  ClassView.need (count*stride ≤ src.size) "unbacked i386 symbol prefix"
+-  let table ← v.runtimeBytes (some role.layers) src addr (count*stride)
+-  let names ← ClassView.StoredRunpath.names v.format table role.pool
+-  if !(role.rows.any (·.1 == 0x6ffffff0)) then
+-    ClassView.need (demands.isEmpty && !(role.rows.any (·.1 == 0x6ffffffc))) "unsupported partial i386 version tables"
+-    let plain := role.uses.map fun u =>
+-      let pos := u.2.2*stride
+-      (u,names[u.2.2]?.join,table.extract pos (pos+stride))
+-    return (startup,Sum.inl plain)
+-  return (startup,Sum.inr (← ClassView.PathVersionNeeds.roleImports src v {role with symbols := #[names]} demands))
+-
+-def i386ImportAt (src : ByteArray) (v : ClassView.View) (layers : List ClassView.LoadPages) (origin : Nat) := do
+-  let #[extent] := v.dynamicExtents src origin | throw "expected one runtime DYNAMIC"
+-  let rows ← v.activeRuntimeRows src extent.pos extent.len (some layers)
+-  let tables ← v.observeRelocationRows src (some layers) rows (fun f _ t _ => i386ImportUses f t) false
+-  let uses : Array ClassView.PathVersionNeeds.Use := tables.flatten
+-  let pool := (← v.mappedPool src layers rows).2
+-  i386ImportMeaning src v ⟨extent,origin,layers,rows,pool,#[],#[],uses⟩
+-
+-def i386Imports (src : ByteArray) : Except String (List (I386Startup × I386Uses)) := do
+-  let v ← ClassView.view src
+-  let some layers := v.i386Pages src | throw "missing i386 import mapping"
+-  (← v.i386ProgramRoles src layers).mapM (i386ImportAt src v layers)
+-
+ /-- Prefer the existing construction. Retry on an independently licensed increase
+     of the original dynamic table declarations. -/
+ def directWithRoom (src text : ByteArray) (tag page : Nat) : Except String ByteArray := do
+@@ -886,8 +906,7 @@ def classOsAbiPath (isI386 : Bool) (a pathArgs : FlagArgs) (opts : Options) (pat
+       ClassView.need ((← i386PathObjects input) == (← i386PathObjects out))
+         "OS ABI and path edit changes an i386 object value"
+       ClassView.retainRuntimeRelocations input out
+-      ClassView.need ((← i386Imports input) == (← i386Imports out))
+-        "path edit changes an i386 version requirement or relocated import"
++      checkI386Imports (← i386Imports input) out
+       return out
+     let after ← ClassView.view out
+     let linked ← before.dynamicStrings input
+@@ -926,6 +945,15 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit
+       let machine := format.field input format.header 0 .machine
+       if pathArgs.ordinaryPathSet && (machine == 8 || (machine == 3 && input[5]? == some 1)) then
+         return ← classOsAbiPath (machine == 3) a pathArgs opts path input text abi
++  if ordinaryI386Set a input && !a.has "--no-clobber-old-sections" then
++    let text := (a.pathValue "--set-rpath").getD {}
++    let tag := if opts.forceRpath then 15 else 29
++    if let .ok out := directWithRoom input text tag (opts.pageSize.getD 4096) then
++      let original := ordinaryI386Imports a input
++      if original.isSome then
++        let out ← IO.ofExcept (cachePublication input out (fun _ => .error ""))
++        IO.ofExcept (ClassView.retainRuntimeRelocations input out)
++        return ← publishPathFile a opts path input out none ⟨original,rfl⟩
+   let a ← if foreign && a.has "--print-interpreter" && (a.bytesValue "--set-interpreter").isSome then do
+     let v ← IO.ofExcept (ClassView.view input)
+     printInterpreterSection ((← IO.ofExcept (v.section input ".interp")).file.bytes input)

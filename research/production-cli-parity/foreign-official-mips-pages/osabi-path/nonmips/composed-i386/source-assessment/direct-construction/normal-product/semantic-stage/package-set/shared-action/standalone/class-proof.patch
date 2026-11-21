@@ -1,0 +1,15 @@
+--- a/I386Class.lean
++++ b/I386Class.lean
+@@ -61,10 +61,10 @@
+       need (x[7]? == some abi.encode) "path changes the requested OS ABI"
+       need ((← i386PathObjects src) == (← i386PathObjects x)) "OS ABI and path edit changes an i386 object value"
+       retainRuntimeRelocations src x
+-      need ((← i386Imports src) == (← i386Imports x)) "path edit changes an i386 version requirement or relocated import"
++      checkI386Imports (← i386Imports src) x
+       pure x) >>= fun x => publishFlagFile (pathArgs text dest force files) (opts dest force debug) path src x (enrolled := pathStringTag)) = _
+   simp only [cache unchangedOrFree,fixedAbi,beq_self_eq_true,need,if_true,
+-    objects,objects',relocs,imports,imports',same,bind,Except.bind,pure,Except.pure]
++    objects,objects',relocs,imports,checkI386Imports,imports',same,bind,Except.bind,pure,Except.pure]
+   rfl
+ end I386Process
+ #print axioms I386Process.classPhase
