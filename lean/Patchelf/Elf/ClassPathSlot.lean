@@ -3,6 +3,7 @@ module
 public import Patchelf.Elf.StoredDynamicCapacity
 public import Patchelf.Elf.PathIndexAssignments
 public import Patchelf.Elf.Ops.ReplacePath
+public import Patchelf.Elf.MipsRuntime
 
 @[expose] public section
 namespace Patchelf.Elf.ClassView
@@ -428,6 +429,60 @@ def setWithCapacity (v : View) (src text : ByteArray) : Except String ByteArray 
 
 end StoredRunpath
 
+/-- Erase only the obsolete part of the original path before copying the source
+    pool to its LOAD tail. A linked or mapped version name can select its suffix. -/
+def mipsPathSource (v : View) (src : ByteArray) (keep : Bool) : Except String ByteArray := do
+  let f := v.format
+  let dyn ← v.section src ".dynamic"
+  let pool ← v.section src ".dynstr"
+  let syms ← v.section src ".dynsym"
+  let rows ← f.rows src dyn.file
+  let poolIndex ← uniqueIndex v.sections (· == pool) "MIPS path pool"
+  let some (_,index) := rows.find? (fun (k,_) => pathTag k) | throw "missing MIPS path"
+  let some old := (StringTable.mk (pool.file.bytes src)).lookup index | throw "invalid MIPS path"
+  need (index > 0 && !old.isEmpty && syms.link == poolIndex && dyn.link == poolIndex &&
+    rows.all (fun (k,_) => knownPathConsumer (DynTag.decodeU64 k.toUInt64) ||
+      [0x70000001,0x70000005,0x70000006,0x7000000a,0x70000011,0x70000012,0x70000013,
+       0x70000016,0x70000035].contains k) && !rows.any (fun (k,_) => verdefTag k) &&
+    v.sections.all (fun s => s.link != poolIndex || [2,6,11,0x6ffffffe].contains s.kind))
+    "uninterpreted MIPS path consumer"
+  let mut names := (← refStrings (pool.file.bytes src) rows).toList.filterMap fun (k,n) =>
+    if pathTag k then none else some n
+  for s in v.sections.filter (fun s => s.link == poolIndex && (s.kind == 2 || s.kind == 11)) do
+    names := (← StoredRunpath.names f (s.file.bytes src) (pool.file.bytes src)).toList.filterMap id ++ names
+  let mut reads ← mipsFitReads v src dyn pool ⟨pool.file.pos+index,old.size⟩
+  for r in MappedPathSet.spellingReads (pool.file.bytes src) names do
+    reads := ⟨pool.file.pos+r.pos,r.len⟩ :: reads
+  let area : Span := ⟨pool.file.pos+index,old.size⟩
+  need (!area.overlaps v.ehdr && !area.overlaps v.pht && !area.overlaps v.sht && v.exclusive area (some pool))
+    "MIPS path overlaps protected storage"
+  if keep then return src
+  let mut out := src
+  for i in [area.pos:area.pos+area.len] do
+    unless reads.any (·.overlaps ⟨i,1⟩) do out := out.set! i 0
+  return out
+
+def mipsPathObjects (src : ByteArray) : Except String (List (Nat × List ObjectValue)) := do
+  let v ← view src
+  let os ← objectLocations v src
+  let p := fun i => v.format.field src v.format.program (v.phBase i)
+  (← phtWorlds v p .both).mapM fun (page,layers,_) => do
+    return (page,← objectValues v src layers os)
+
+/-- Reopen each linked and loaded version interpretation after path-pool movement.
+    Architecture-specific election remains in the MIPS caller. -/
+def mipsPathVersions (src : ByteArray) := (do
+  let v ← view src
+  let linked ← PathVersionNeeds.sections src v
+  let worlds ← phtWorlds v (fun i => v.format.field src v.format.program (v.phBase i)) .both
+  let values ← worlds.mapM fun (page,layers,origins) => do
+    let roles ← origins.mapM fun origin => do
+      let r ← MappedRequirements.readRole v src layers origin
+      return {r with strings := r.strings.filter fun (tag,_) => !pathTag tag}
+    let observed : MappedRequirements.Source := ⟨v,layers,#[],roles,[],[]⟩
+    return (page,observed.meaning [])
+  return (linked,values) : Except String _)
+
 def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
     (interp : Option ByteArray) (page : Nat) (keepOld : Bool) : Except String ByteArray := do
   let v ← view input
@@ -442,7 +497,18 @@ def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
     let tag := if force then 15 else 29
     match replaceSlot source text force page (versionedMips := interp.isNone && !keepOld) with
     | .ok out => return out
-    | .error why => unless appendedPath refs tag text do throw why
+    | .error why =>
+      if linuxMips32 source && interp.isNone && !keepOld && !text.isEmpty && !appendedPath refs tag text then
+        let versions ← mipsPathVersions source
+        let cleaned ← mipsPathSource (← view source) source false
+        let out ← insertDynamicString cleaned text tag false none page false true (mipsPath := true)
+        let visible := (StringTable.findNullFrom text 0 0).getD text
+        retainMipsRoles source out (some fun rs => rs.map fun (k,v) => if pathTag k then (tag,visible) else (k,v))
+        need ((← mipsPathObjects source) == (← mipsPathObjects out)) "MIPS initial object value changed"
+        need (versions == (← mipsPathVersions out)) "MIPS version or symbol meaning changed"
+        retainRuntimeRelocations source out
+        return out
+      unless appendedPath refs tag text do throw why
     let out ← insertDynamicString source text tag false none page keepOld true
     retainedPathStorage (← view source) (← view out) source out
     return out
