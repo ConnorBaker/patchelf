@@ -1,0 +1,71 @@
+{
+  "product": "79b85a105668a6e1e35bf4973e933a3d4c771656",
+  "sources": {
+    "FittingPublic.lean": "eb10648ac0cfacb35141f6c696d8bfe4c165f4101ec1389b50b875da885e00f6",
+    "PublicCase.lean": "b7fc9ffa8b5a95e459faf1ac88ddaa3529cbe6020220724ad6a8b3b92c9e6dfe",
+    "FittingRoles.lean": "36085e4141ebf19f9f801c5528f346742aa163f2216f2da743d3d897aa9e768c",
+    "SonameProjection.lean": "50cb3968b6d0c83da268f929837493d46ac0d8556ea44e83860e7fa13e75043c",
+    "FittingStage.lean": "45329cdf62df312877a3281b774760b8310299beff74715f29a50255a87cd56f"
+  },
+  "baseline": {
+    "FittingPublic": "6e29fcaf07f34f3fe02b6ad2eb0d01dedea2a2b47416726383dfc6efbfa4edb6",
+    "PublicCase": "20e4b3b9778a5e532464cafe9d1739568b374a368cf13328fa4a38fc974a5f7a",
+    "FittingRoles": "869e7a63490a4f1917c32aae96e8f248191b1fc124bbcbdb7e60c9f3e1dc005e",
+    "SonameProjection": "256c18cb6f06e4bef3013f83d25c186a9f024db0f2f45a7f6c3dc13cebad188f",
+    "FittingStage": "5471aaed726542918d4b193bb36702eb7fb97700abbb3e866fcb34878bc1a53f"
+  },
+  "candidate": {
+    "FittingPublic": "0acc1eadb113fe306b8932073c7ca61cd9db44dc5c25198908453af9a2510ca2",
+    "PublicCase": "20e4b3b9778a5e532464cafe9d1739568b374a368cf13328fa4a38fc974a5f7a",
+    "FittingRoles": "f4e330a2b36ea1ed1d3210cc500efac30980900bf02a52bf98188b589937a59e",
+    "SonameProjection": "f26363a70670e28ff69a1df9c6ea3d6789bab4b48e5c6366ad6e6d778600d5dd",
+    "FittingStage": "5abaef96544b89d88ad1b126cb6cc4c348a8ad64aa48580d62245f1353213854"
+  },
+  "cost": {
+    "source7e6a": [
+      68,
+      20750,
+      20742
+    ],
+    "public79b85a105": [
+      69,
+      20859,
+      20851
+    ]
+  },
+  "direct": {
+    "before": [
+      "(some source) Except.ok (\"ok\", \"changed linked pool\")",
+      "(some split) Except.ok (\"direct table owner\", \"expected one runtime string-table coordinate\")"
+    ],
+    "after": [
+      "(some source) Except.ok (\"ok\", \"changed linked pool\")",
+      "(some split) Except.ok (\"expected one runtime string-table coordinate\", \"expected one runtime string-table coordinate\")"
+    ]
+  },
+  "before": [
+    "(some source) qualified true slot true public true",
+    "(some source-full) qualified true slot true public true",
+    "(some inactive) qualified true slot true public true",
+    "(some inactive-full) qualified true slot true public true",
+    "(some need-inside) refused stationary MIPS",
+    "(some need-inside-full) refused stationary MIPS",
+    "(some pool-addr) refused string pool ownership differs",
+    "(some sym-addr) refused runtime symbol owner differs",
+    "(some both-link) refused inconsistent dynamic string-table link",
+    "(some split) refused expected one runtime string-table coordinate"
+  ],
+  "after": [
+    "(some source) qualified true slot true public true",
+    "(some source-full) qualified true slot true public true",
+    "(some inactive) qualified true slot true public true",
+    "(some inactive-full) qualified true slot true public true",
+    "(some need-inside) refused stationary MIPS",
+    "(some need-inside-full) refused stationary MIPS",
+    "(some pool-addr) refused string pool ownership differs",
+    "(some sym-addr) refused runtime symbol owner differs",
+    "(some both-link) refused inconsistent dynamic string-table link",
+    "(some split) refused expected one runtime string-table coordinate"
+  ],
+  "association": "original role association=true, projected rows' old lookups identical=false"
+}
