@@ -1,0 +1,118 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 9e3fa194c..476094747 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -366,7 +366,8 @@ def checkedInterpreterRetarget (source : ByteArray) : Except String ByteArray :=
+   return out
+ 
+ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+-    (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
++    (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
++    (enrolled := ClassView.stringRefTag) : IO Unit := do
+   let out ← if (a.bytesValue "--set-interpreter").isSome || a.editsSearchPath then
+     IO.ofExcept (ClassView.retainStartupTable input out opts.pageSize) else pure out
+   if a.editsSearchPath && out != input then
+@@ -448,7 +449,7 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+       ["--add-needed","--remove-needed"].all (fun k => (a.bytesValue k).isNone) &&
+       (a.bytesValue "--set-soname").isNone then
+     let target := requested.map fun text => (if opts.forceRpath then 15 else 29, text)
+-    IO.ofExcept (ClassView.checkPathStringRoles input out target a.replacements)
++    IO.ofExcept (ClassView.checkPathStringRoles input out target a.replacements enrolled)
+   else if a.editsSearchPath then
+     if out != input then
+       let readsOld := a.has "--shrink-rpath" || (a.pathValue "--add-rpath").isSome
+@@ -828,7 +829,7 @@ def classOsAbiPath (isI386 : Bool) (a pathArgs : FlagArgs) (opts : Options) (pat
+       "OS ABI and path edit changes MIPS versions, names or objects"
+     ClassView.retainRuntimeRelocations input out
+     return out
+-  publishFlagFile pathArgs opts path input out
++  publishFlagFile pathArgs opts path input out (enrolled := if isI386 then ClassView.pathStringTag else ClassView.stringRefTag)
+ 
+ abbrev mipsOsAbiPath := classOsAbiPath false
+ 
+diff --git a/lean/Patchelf/Elf/ClassPlacement.lean b/lean/Patchelf/Elf/ClassPlacement.lean
+index 2f1138b1c..8e2148316 100644
+--- a/lean/Patchelf/Elf/ClassPlacement.lean
++++ b/lean/Patchelf/Elf/ClassPlacement.lean
+@@ -231,27 +231,27 @@ def View.directStringRole (v : View) (bs : ByteArray) (originError coordinate mi
+   let select := fun tag => dynamicValue rows tag coordinate missing
+   return ⟨table,rows,← v.backing bs (← select 5) (← select 10)⟩
+ 
+-def View.mappedRefs (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) := do
++def View.mappedRefs (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) (enrolled := stringRefTag) := do
+   let (rows,_,pool) ← v.mappedStringTable bs layers origin
+-  refStrings pool rows
++  refStrings pool rows enrolled
+ 
+-def runtimeStrings (v : View) (bs : ByteArray) : Except String (Array (Nat × ByteArray)) := do
++def runtimeStrings (v : View) (bs : ByteArray) (enrolled := stringRefTag) : Except String (Array (Nat × ByteArray)) := do
+   if let some layers := v.i386Pages bs then
+     let origins ← v.i386ProgramOrigins bs layers
+-    let views ← origins.mapM (v.mappedRefs bs layers)
++    let views ← origins.mapM (fun o => v.mappedRefs bs layers o enrolled)
+     let some refs := views.head? | throw "no runtime program table"
+     need (views.all (· == refs)) "loader contexts disagree on dynamic strings"
+     return refs
+   let r ← v.directStringRole bs "DYNAMIC runtime mapping differs from its file origin" "runtime string-table coordinate" "missing tag"
+-  refStrings (r.pool.bytes bs) r.rows
++  refStrings (r.pool.bytes bs) r.rows enrolled
+ 
+ /-- One linked table, followed by the executable and opened-object tables in
+ fixed role order. Coincident physical origins still denote two consumers. -/
+-def View.stringRoles (v : View) (bs : ByteArray) : Except String (List (Array (Nat × ByteArray))) := do
+-  let linked ← v.dynamicStrings bs
+-  let some layers := v.i386Pages bs | return [linked, ← runtimeStrings v bs]
++def View.stringRoles (v : View) (bs : ByteArray) (enrolled := stringRefTag) : Except String (List (Array (Nat × ByteArray))) := do
++  let linked ← v.dynamicStrings bs enrolled
++  let some layers := v.i386Pages bs | return [linked, ← runtimeStrings v bs enrolled]
+   let roles ← v.i386ProgramRoles bs layers
+-  let mapped ← roles.mapM (v.mappedRefs bs layers)
++  let mapped ← roles.mapM (fun o => v.mappedRefs bs layers o enrolled)
+   return linked :: mapped
+ 
+ def pathTag (tag : Nat) := tag == 15 || tag == 29
+@@ -275,12 +275,12 @@ def checkPathRoleRequest (before after : List (Array (Nat × ByteArray)))
+ /-- Set or remove the path while retaining each role’s ordered nonpath names,
+ including simultaneous dependency replacements. -/
+ def checkPathStringRoles (src dst : ByteArray) (requested : Option (Nat × ByteArray))
+-    (names : List (ByteArray × ByteArray)) : Except String Unit := do
++    (names : List (ByteArray × ByteArray)) (enrolled := stringRefTag) : Except String Unit := do
+   if src[4]? != some 1 || src[5]? != some 1 then return
+   let v ← view src
+   unless (v.i386Pages src).isSome do return
+-  let before ← v.stringRoles src
+-  let after ← (← view dst).stringRoles dst
++  let before ← v.stringRoles src enrolled
++  let after ← (← view dst).stringRoles dst enrolled
+   checkPathRoleRequest before after requested names
+ 
+ def checkSetStringRoles (src dst text : ByteArray) (tag : Nat) (names : List (ByteArray × ByteArray)) :=
+diff --git a/lean/Patchelf/Elf/ClassView.lean b/lean/Patchelf/Elf/ClassView.lean
+index 4cd4d4d30..2edf16684 100644
+--- a/lean/Patchelf/Elf/ClassView.lean
++++ b/lean/Patchelf/Elf/ClassView.lean
+@@ -223,20 +223,20 @@ def readRef (pool : ByteArray) (row : Nat × Nat) : Except String (Nat × ByteAr
+   let some name := (StringTable.mk pool).lookup row.2 | throw "invalid dynamic string"
+   return (row.1,name)
+ 
+-def refStrings (pool : ByteArray) (rows : Array (Nat × Nat)) :=
+-  rows.filterMapM fun row => if stringRefTag row.1 then some <$> readRef pool row else pure none
++def refStrings (pool : ByteArray) (rows : Array (Nat × Nat)) (enrolled := stringRefTag) :=
++  rows.filterMapM fun row => if enrolled row.1 then some <$> readRef pool row else pure none
+ 
+ /-- The named section consumer uses its linked pool; the runtime consumer
+     in ClassPlacement uses PT_DYNAMIC and virtual addresses with these same
+     table and string interpretations. -/
+-def View.dynamicStrings (v : View) (bs : ByteArray) :
++def View.dynamicStrings (v : View) (bs : ByteArray) (enrolled := stringRefTag) :
+     Except String (Array (Nat × ByteArray)) := do
+   let dyn ← v.section bs ".dynamic"
+   if dyn.kind == 8 then return #[]
+   let pool ← v.section bs ".dynstr"
+   unless dyn.kind == 6 && pool.kind == 3 && v.sections[dyn.link]? == some pool do
+     throw "inconsistent dynamic string-table link"
+-  refStrings (pool.file.bytes bs) (← v.format.rows bs dyn.file)
++  refStrings (pool.file.bytes bs) (← v.format.rows bs dyn.file) enrolled
+ 
+ /-- The public dependency listing reads physical records by section name.
+     Section type and sh_link do not select the bytes for this command. -/
