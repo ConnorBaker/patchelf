@@ -1,16 +1,10 @@
 --- a/SelectedDispatch.lean
 +++ b/SelectedDispatch.lean
-@@ -1,4 +1,7 @@
- import Early
- import SelectedObservers
+@@ -2,0 +3,3 @@
 +import OriginalFinish
 +import FreshRefs
 +import IndexedRow
- open Patchelf Elf ClassView
- namespace Patchelf.Research.Growth.Outer
-@@ -25,4 +28,16 @@
-   · contradiction
- 
+@@ -26,0 +30,12 @@
 +/-- Successful source election reads a single active path. The branch on a
 +matching spelling therefore cannot intercept a longer counted request. -/
 +theorem source_fresh (s : Source v src text) :
@@ -23,12 +17,6 @@
 +  exact long_refs s.old text (s.pool.file.bytes src) s.rows s.i names s.hi
 +    (fun r elected => (v.format.row_value src s.dyn.file s.hr elected).symm ▸ s.hn) s.long
 +
- /-- The selection equation preserves every outcome of the reached growth continuation. -/
- theorem dispatch (s : Source v src text) (hv : view src=.ok v) :
-@@ -35,5 +50,5 @@
-   unfold setClassPath
-   simp only [hv,okBind,s.strings,Bool.not_true,Bool.false_and,Bool.false_eq_true,ite_false,
+@@ -37 +52 @@
 -    s.present,ite_true,Option.isNone_none,Bool.not_false,Bool.and_true,pure_bind]
 +    s.present,ite_true,Option.isNone_none,Bool.not_false,Bool.and_true,pure_bind,source_fresh s,Bool.and_false]
-   cases h : replaceSlot src text true page none true with
-   | ok b => exact False.elim (slot_refuses hv s.toSlotOrigin h)
