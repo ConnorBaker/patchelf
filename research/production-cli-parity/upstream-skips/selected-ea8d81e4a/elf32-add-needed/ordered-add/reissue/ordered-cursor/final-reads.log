@@ -1,0 +1,31 @@
+short original read some (Except.ok [[some "libbar.so", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"]])
+short exit 0
+blocked original read some (Except.ok [[some "libbar.so", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"]])
+patchelf: dynamic compaction conflicts with an elected source read
+blocked exit 1
+equal original read some (Except.ok [[some "libbar.so", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"]])
+equal exit 0
+empty original read some (Except.ok [[],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"]])
+empty exit 0
+invalid original read some (Except.ok [[some "", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"]])
+invalid exit 0
+different original read some (Except.ok [[some "libc.so.6", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"],
+  [some "libbar.so", some "libfoo.so", some "libc.so.6"]])
+different exit 0
