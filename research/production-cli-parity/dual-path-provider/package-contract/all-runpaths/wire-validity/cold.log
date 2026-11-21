@@ -1,0 +1,14 @@
+'PackageRpath.restricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PackageRpath.Action.fromOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ProductionInsertion.coverage_lookup' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.ProductionInsertion.validate_iff' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.ProductionInsertion.parseLoadable_iff' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.ProductionInsertion.validateImageSections_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Patchelf.Research.ProductionInsertion.validateBytes_iff_wire' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PackageRpath.Wire.fromOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PackageRpath.Wire.validatedOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS source bindings, kernel, eight original qualifications and moved Bash package
