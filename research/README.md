@@ -1,5 +1,11 @@
 # Executable ELF semantics and patchelf implementation
 
+## Current implementation
+
+The local `integration/lean-elf` branch carries the executable. The native build at `1f7b21e5` and the normal test revision `30392423` passed the bounded checks listed in [the product plan](current-plan.json). The authoritative ongoing research is on `audit/lean-rebased-upstream`. Read its architectural summary with `git show audit/lean-rebased-upstream:research/README.md`.
+
+## Historical research snapshot
+
 The planned **research recommendation is complete; the whole ELF port is not**. The goal remains one concise executable interpretation that computes and certifies useful transformations. [Current plan](current-plan.json) · [Architecture recommendation](denotational-design-review.md) · [Execution authority](../AGENTS.md).
 
 **The shared-reader layout test now covers three placements.** The [stronger symbol-name caller](dynamic-path-window/insertion/placement/comparison/runtime-symbol-runpath-choice/README.md) re-elects actual runtime/section symbol and pool referents on each file, preserving ordered selected names including `NoName` versus nonzero empty. The [three-placement caller](dynamic-path-window/insertion/placement/comparison/no-spare-runpath/README.md) consumes stored text, vacant-tail text or existing useful313 DYNAMIC/pool rehome under the same nine-tag path/nonpath and declared-symbol-name observation. Source-qualified automatic and supplied-witness success, distinct layouts and independent controls are verified. This does not cover all symbol consumers: a shortened DYNSYM omits an ordinal still demanded by JMPREL. The [independent rehome review](dynamic-path-window/insertion/placement/comparison/no-spare-runpath-independent/README.md) also shows standalone removal fails watch re-election on both rehomed outputs, while carried-watch roundtrips restore the common reading. [One active action and owners](current-plan.json) now connect actual relocation demands and independent removal re-election. Strong CLI18,865 physical lines; three-way28,443, including erased proofs and existing stronger rehome guarantees. Zero production retirement; no general patchelf replacement or whole-concision claim.

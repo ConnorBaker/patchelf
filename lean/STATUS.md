@@ -1,5 +1,9 @@
 # patchelf (Lean 4 port) — status and known gaps
 
+## Selected executable
+
+The native build at `1f7b21e5` sets the interpreter and RPATH together on the tested MIPS package, preserves the glibc interpreter identity in the fitting example, and handles the upstream empty-LOAD case. It ran 65 upstream cases successfully with nine skips. The normal repository suite at `30392423` ran 80 cases successfully with one linker-dependent skip. That revision changes the case-60 test alone. Run `sh lean/tests/run.sh` with the native executable and fixture tools described by the harness. Broader upstream parity, general proof of source applicability and whole-port concision remain open. [Product status and research authority](../research/current-plan.json)
+
 ## Production entry points — 2026-11-19
 
 The executable accepts upstream-style flags and retains the registered legacy

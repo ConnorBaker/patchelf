@@ -1,5 +1,9 @@
 # patchelf (Lean 4 port) — architectural model
 
+## Current design
+
+For interpreter edits the section stores the counted operand, the first PT_INTERP gives Linux a file pathname, and the registered glibc loader name comes from the program table and bytes in mapped memory. The ordinary flag entry computes candidate bytes, then reopens those consumers. In the grouped path operation, the intermediate file feeds the next operation in memory before publication. Its concrete file layout can differ with allocation order. Source-sufficient proofs for complete edits range over restricted input families. The ongoing proof and the placement alternatives are described by `git show audit/lean-rebased-upstream:research/denotational-design-review.md`.
+
 This document describes the **structure** of the Lean rewrite — how the
 ELF specification is modeled, how operations compose, and what the
 verification surface looks like. For *what is currently done vs. not
