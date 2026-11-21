@@ -256,6 +256,9 @@ def View.stringRoles (v : View) (bs : ByteArray) : Except String (List (Array (N
 
 def pathTag (tag : Nat) := tag == 15 || tag == 29
 
+def setPathRefs (tag : Nat) (name : Option ByteArray) (refs : Array (Nat × ByteArray)) :=
+  refs.map fun (k,s) => if pathTag k then (tag,name.getD s) else (k,s)
+
 /-- Compare each source role with its own resulting search path and retained names. -/
 def checkPathRoleRequest (before after : List (Array (Nat × ByteArray)))
     (requested : Option (Nat × ByteArray)) (names : List (ByteArray × ByteArray)) : Except String Unit := do
@@ -781,7 +784,7 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   let old := if tag == 1 then fitted.bind (StringTable.mk strings).lookup else none
   let expected := if replaceSoname then
                     (setLastString? refs 14 value).getD refs
-                  else if mipsPath then refs.map fun (k,s) => if k == 15 || k == 29 then (tag,value) else (k,s)
+                  else if mipsPath then setPathRefs tag (some value) refs
                   else if replacePath then replacedStrings refs tag old value
                   else if prepend then #[(tag,value)] ++ refs else refs.push (tag,value)
   need (fresh == expected && (← runtimeStrings checked target) == fresh)

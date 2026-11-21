@@ -512,13 +512,12 @@ def mipsModePublication (input out text : ByteArray) (tag : Nat) : Except String
   let after ← w.dynamicStrings out
   let one := fun (rows : Array (Nat × ByteArray)) =>
     (rows.filter (fun r => ClassView.pathTag r.1)).map Prod.snd == #[text]
-  let retag := fun (rows : Array (Nat × ByteArray)) => rows.map fun (k,n) => if ClassView.pathTag k then (tag,n) else (k,n)
   let old ← v.mipsRoles input false
   let fresh ← w.mipsRoles out false
   ClassView.need (one before && old.all (fun (_,rs) => rs.all (fun (_,rows) => one rows)))
     "expected one original MIPS path spelling"
-  ClassView.need (after == retag before && fresh == old.map (fun (page,rs) =>
-    (page,rs.map (fun (debug,rows) => (debug,retag rows))))) "published MIPS path mode differs"
+  ClassView.need (after == ClassView.setPathRefs tag none before && fresh == old.map (fun (page,rs) =>
+    (page,rs.map (fun (debug,rows) => (debug,ClassView.setPathRefs tag none rows))))) "published MIPS path mode differs"
 
 def publishedMipsRoles (a : FlagArgs) (opts : Options) (input out : ByteArray)
     (action : Option (Array (Nat × ByteArray) → Array (Nat × ByteArray))) : Except String Unit := do
@@ -934,8 +933,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
           let prefixes := a.shrinkPrefixes
           let goals ← ShrinkPath.roleRequests before prefixes (Reader.readU16 pathInput 18)
           let tag := if opts.forceRpath then 15 else 29
-          let expected := before.zipWith (fun rows goal => rows.map fun (k,val) =>
-            if ClassView.pathTag k then (tag,goal.getD val) else (k,val)) goals
+          let expected := before.zipWith (fun rows goal => ClassView.setPathRefs tag goal rows) goals
           let source ← match stageInterpreter with
             | some ip => if ip.isEmpty then pure pathInput else IO.ofExcept (v.setInterpreter pathInput ip)
             | none => pure pathInput
@@ -999,9 +997,8 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
               let interp := (← final.section out ".interp").file
               ClassView.need ((final.segments.find? (fun (p : ClassView.Segment) => p.kind == 3)).any (fun (p : ClassView.Segment) => p.file == interp) &&
                 interp.bytes out == ip.push 0) "grouped edit changes the counted interpreter"
-              let tag := if opts.forceRpath then 15 else 29
-              ClassView.retainMipsRoles pathInput out (some fun rows => rows.map fun (key,name) =>
-                if ClassView.pathTag key then (tag,InterpSection.visible requested) else (key,name))
+              ClassView.retainMipsRoles pathInput out (some (ClassView.setPathRefs
+                (if opts.forceRpath then 15 else 29) (some (InterpSection.visible requested))))
               ClassView.need ((← ClassView.mipsPathVersions pathInput) == (← ClassView.mipsPathVersions out) &&
                 (← ClassView.mipsPathObjects pathInput) == (← ClassView.mipsPathObjects out))
                 "grouped edit changes MIPS version or object meaning"

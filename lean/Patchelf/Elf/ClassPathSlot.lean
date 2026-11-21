@@ -266,7 +266,7 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
   let roleEffect := fun (visible : ByteArray) => roles.map fun rows =>
     match needed with
     | some name => replacedStrings rows 1 (some name) visible
-    | none => rows.map fun (k,val) => if pathTag k then (tag,visible) else (k,val)
+    | none => setPathRefs tag (some visible) rows
   if (v.i386Pages input).isNone then
     need (roles.all (· == refs)) "source dynamic meanings differ"
   let machine := f.field input f.header 0 .machine
@@ -583,7 +583,7 @@ def mipsModePlan (v : View) (src text : ByteArray) (tag : Nat) := do
 def mipsPathMode (v : View) (src text : ByteArray) (tag : Nat) : Except String ByteArray := do
   let (words,reads) ← mipsModePlan v src text tag
   let out ← DynamicRows.write src words reads
-  retainMipsRoles src out (some fun rows => rows.map fun (k,n) => if pathTag k then (tag,n) else (k,n))
+  retainMipsRoles src out (some (setPathRefs tag none))
   need ((← mipsPathVersions src) == (← mipsPathVersions out) && (← mipsPathObjects src) == (← mipsPathObjects out))
     "MIPS path mode changes a version or object"
   retainRuntimeRelocations src out
@@ -618,8 +618,7 @@ def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
         let versions ← mipsPathVersions source
         let cleaned ← mipsPathSource (← view source) source false
         let out ← insertDynamicString cleaned text tag false none page false true (mipsPath := true)
-        let visible := (StringTable.findNullFrom text 0 0).getD text
-        retainMipsRoles source out (some fun rs => rs.map fun (k,v) => if pathTag k then (tag,visible) else (k,v))
+        retainMipsRoles source out (some (setPathRefs tag (some (InterpSection.visible text))))
         need ((← mipsPathObjects source) == (← mipsPathObjects out)) "MIPS initial object value changed"
         need (versions == (← mipsPathVersions out)) "MIPS version or symbol meaning changed"
         retainRuntimeRelocations source out
