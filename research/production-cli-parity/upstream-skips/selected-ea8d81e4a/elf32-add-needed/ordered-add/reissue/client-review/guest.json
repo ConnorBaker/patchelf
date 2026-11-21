@@ -1,0 +1,112 @@
+{
+  "add-needed-anchor-lazy": [
+    0,
+    "_DYNAMIC libc.so.6\nPT_DYNAMIC libc.so.6\n",
+    ""
+  ],
+  "add-needed-anchor-eager": [
+    0,
+    "_DYNAMIC libc.so.6\nPT_DYNAMIC libc.so.6\n",
+    ""
+  ],
+  "add-needed-anchor.first-lazy": [
+    0,
+    "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+    ""
+  ],
+  "add-needed-anchor.first-eager": [
+    0,
+    "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+    ""
+  ],
+  "add-needed-anchor.first.libbar.so-lazy": [
+    0,
+    "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+    ""
+  ],
+  "add-needed-anchor.first.libbar.so-eager": [
+    0,
+    "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+    ""
+  ],
+  "add-needed-anchor.first.libbar.so.third-lazy": [
+    0,
+    "_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\n",
+    ""
+  ],
+  "add-needed-anchor.first.libbar.so.third-eager": [
+    0,
+    "_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\n",
+    ""
+  ],
+  "add-needed-anchor-stripped-lazy": [
+    0,
+    "_DYNAMIC libc.so.6\nPT_DYNAMIC libc.so.6\n",
+    ""
+  ],
+  "add-needed-anchor-stripped-eager": [
+    0,
+    "_DYNAMIC libc.so.6\nPT_DYNAMIC libc.so.6\n",
+    ""
+  ],
+  "add-needed-anchor-stripped.first-lazy": [
+    0,
+    "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+    ""
+  ],
+  "add-needed-anchor-stripped.first-eager": [
+    0,
+    "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+    ""
+  ],
+  "add-needed-anchor-stripped.first.libbar.so-lazy": [
+    0,
+    "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+    ""
+  ],
+  "add-needed-anchor-stripped.first.libbar.so-eager": [
+    0,
+    "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+    ""
+  ],
+  "add-needed-anchor-stripped.first.libbar.so.third-lazy": [
+    0,
+    "_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\n",
+    ""
+  ],
+  "add-needed-anchor-stripped.first.libbar.so.third-eager": [
+    0,
+    "_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\n",
+    ""
+  ],
+  "foreign-tag-lazy": [
+    0,
+    "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+    ""
+  ],
+  "foreign-tag-eager": [
+    0,
+    "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+    ""
+  ],
+  "relro-less-lazy": [
+    0,
+    "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+    ""
+  ],
+  "relro-less-eager": [
+    0,
+    "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+    ""
+  ],
+  "relro-more-lazy": [
+    0,
+    "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+    ""
+  ],
+  "relro-more-eager": [
+    0,
+    "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+    ""
+  ]
+}

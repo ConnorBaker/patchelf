@@ -1,0 +1,7 @@
+(add-needed-anchor-stripped.first, (0, (ok: #[libfoo.so, libc.so.6], Except.ok #["libbar.so", "libfoo.so", "libc.so.6"])))
+patchelf: insertion splits existing backing
+(foreign-tag, (1, (ok: #[libfoo.so, libc.so.6], sentinel)))
+patchelf: insertion splits existing backing
+(relro-less, (1, (ok: #[libfoo.so, libc.so.6], sentinel)))
+patchelf: insertion splits existing backing
+(relro-more, (1, (ok: #[libfoo.so, libc.so.6], sentinel)))
