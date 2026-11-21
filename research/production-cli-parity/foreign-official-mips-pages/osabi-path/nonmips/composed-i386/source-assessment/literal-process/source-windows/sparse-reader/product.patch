@@ -1,0 +1,60 @@
+--- a/lean/Patchelf/Elf/StoredNeeded.lean
++++ b/lean/Patchelf/Elf/StoredNeeded.lean
+@@ -99,39 +99,44 @@
+ 
+ /-- A successful query reports the slices that determine its result. -/
+ structure Q (α : Type) where
+-  run : ByteArray → Except String (α × List Span)
+-  replay : ∀ {src dst x ss}, run src = .ok (x,ss) →
+-    (∀ s ∈ ss, s.bytes dst = s.bytes src) → run dst = .ok (x,ss)
++  readWith : (Span → ByteArray) → Except String (α × List Span)
++  replayWith : ∀ {src dst x ss}, readWith src = .ok (x,ss) →
++    (∀ s ∈ ss, dst s = src s) → readWith dst = .ok (x,ss)
++
++def Q.run (q : Q α) (file : ByteArray) := q.readWith (·.bytes file)
++theorem Q.replay (q : Q α) {src dst x ss} (h : q.run src = .ok (x,ss))
++    (frame : ∀ s ∈ ss, s.bytes dst = s.bytes src) : q.run dst = .ok (x,ss) :=
++  q.replayWith h frame
+ 
+ def give (x : α) : Q α := ⟨fun _ => .ok (x,[]), fun eq _ => eq⟩
+ def fail (why : String) : Q α := ⟨fun _ => .error why, fun e => by cases e⟩
+ 
+ def thenQ (q : Q α) (k : α → Q β) : Q β where
+-  run file := do
+-    let (a,ss) ← q.run file
+-    let (b,ts) ← (k a).run file
++  readWith file := do
++    let (a,ss) ← q.readWith file
++    let (b,ts) ← (k a).readWith file
+     return (b,ss++ts)
+-  replay := by
++  replayWith := by
+     intro src dst x ss h frame
+-    cases hq : q.run src with
++    cases hq : q.readWith src with
+     | error e => simp [hq,Bind.bind,Except.bind] at h
+     | ok a =>
+       obtain ⟨a,ls⟩ := a
+-      cases hk : (k a).run src with
++      cases hk : (k a).readWith src with
+       | error e => simp [hq,hk,Bind.bind,Except.bind] at h
+       | ok b =>
+         obtain ⟨b,rt⟩ := b
+         simp [hq,hk,Bind.bind,Except.bind,pure,Except.pure] at h
+         obtain ⟨rfl,rfl⟩ := h
+-        rw [q.replay hq (fun s hs => frame s (List.mem_append_left _ hs))]
+-        simp [Bind.bind,Except.bind,(k a).replay hk (fun s hs => frame s (List.mem_append_right _ hs)),
++        rw [q.replayWith hq (fun s hs => frame s (List.mem_append_left _ hs))]
++        simp [Bind.bind,Except.bind,(k a).replayWith hk (fun s hs => frame s (List.mem_append_right _ hs)),
+           pure,Except.pure]
+ 
+ instance : Monad Q where pure := give; bind := thenQ
+ 
+ def fetch (s : Span) : Q ByteArray where
+-  run src := .ok (s.bytes src,[s])
+-  replay := by
++  readWith src := .ok (src s,[s])
++  replayWith := by
+     intro src dst x ss eq fr
+     cases eq
+     rw [fr s (by simp)]
