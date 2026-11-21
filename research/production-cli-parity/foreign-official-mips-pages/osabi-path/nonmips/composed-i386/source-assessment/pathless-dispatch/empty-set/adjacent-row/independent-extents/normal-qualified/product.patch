@@ -1,0 +1,176 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index bc5bb357a..0b0d12703 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -847,6 +847,15 @@ def i386Imports (src : ByteArray) : Except String (List (I386Startup × I386Uses
+       return (startup,Sum.inl plain)
+     return (startup,Sum.inr (← ClassView.PathVersionNeeds.roleImports src v {role with symbols := #[names]} demands))
+ 
++/-- Prefer the existing construction. Retry on an independently licensed increase
++    of the original dynamic table declarations. -/
++def directWithRoom (src text : ByteArray) (tag page : Nat) : Except String ByteArray := do
++  match PoolAppend.Direct.construct src text tag page with
++  | .ok out => return out.val
++  | .error why =>
++    let .ok mid := (ClassView.view src >>= (·.pathRoom src)) | throw why
++    return (← PoolAppend.Direct.construct mid text tag page).val
++
+ /-- Apply the two requests in upstream order. Each original table keeps its own
+     dependency order. Check the emitted cache-adjusted image before the sole write. -/
+ def classOsAbiPath (isI386 : Bool) (a pathArgs : FlagArgs) (opts : Options) (path : System.FilePath)
+@@ -860,8 +869,8 @@ def classOsAbiPath (isI386 : Bool) (a pathArgs : FlagArgs) (opts : Options) (pat
+   let name := InterpSection.visible text
+   let candidate ← IO.ofExcept do
+     if isI386 && !a.has "--no-clobber-old-sections" then
+-      match PoolAppend.Direct.construct staged text tag (opts.pageSize.getD 4096) with
+-      | .ok constructed => return constructed.val
++      match directWithRoom staged text tag (opts.pageSize.getD 4096) with
++      | .ok out => return out
+       | .error _ => pure ()
+     ClassView.setClassPath staged text opts.forceRpath none
+       (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections")
+diff --git a/lean/Patchelf/Elf/ClassPathSlot.lean b/lean/Patchelf/Elf/ClassPathSlot.lean
+index 52e1dee47..e6fe3c1a0 100644
+--- a/lean/Patchelf/Elf/ClassPathSlot.lean
++++ b/lean/Patchelf/Elf/ClassPathSlot.lean
+@@ -448,38 +448,71 @@ def View.debugTables (v : View) (src : ByteArray) (dyn : Section) :=
+ 
+ /-- Reuse one adjacent unowned NULL under the same declared and mapped LOAD.
+     Change only the three size fields of the elected section and segment. -/
+-def View.debugRoom (v : View) (src : ByteArray) (dyn pool : Section) :
+-    Except String (Span × StoredNeeded.Words × List Span) := do
++def View.rowRoom (v : View) (src : ByteArray) (dyn : Section) (required : Nat)
++    (sharedSize : Bool) : Except String (Span × StoredNeeded.Words × List Span × List Span) := do
+   let f := v.format
+   let si ← uniqueIndex v.sections (· == dyn) "ambiguous DYNAMIC section"
+   let pi ← uniqueIndex v.segments (·.kind == 2) "ambiguous DYNAMIC program"
+   let ph := v.phBase pi
+   let pv := f.field src f.program ph
+-  let stride := f.dynamic.size
+-  let extra : Span := ⟨dyn.file.pos+dyn.file.len,stride⟩
+-  let n := dyn.file.len+stride
+-  let wide : Span := ⟨dyn.file.pos,n⟩
+-  need (pv .offset == dyn.file.pos && pv .address == dyn.addr && pv .fileSize == dyn.file.len &&
+-    pv .memorySize == dyn.file.len && wide.within src.size && extra.bytes src == ⟨Array.replicate stride 0⟩ &&
++  let len := pv .fileSize
++  let mem := pv .memorySize
++  let start := min len dyn.file.len
++  let extra : Span := ⟨dyn.file.pos+start,required-start⟩
++  let wide : Span := ⟨dyn.file.pos,max required (max dyn.file.len len)⟩
++  need (pv .offset == dyn.file.pos && pv .address == dyn.addr && len ≤ mem &&
++    (!sharedSize || (len == dyn.file.len && mem == len)) && wide.within src.size &&
++    extra.bytes src == ⟨Array.replicate extra.len 0⟩ &&
+     !(v.ehdr.overlaps v.pht || v.pht.overlaps v.sht || v.sht.overlaps v.ehdr) &&
+     ![v.ehdr,v.pht,v.sht].any (wide.overlaps ·) &&
+-    !v.sections.any (fun s => s.kind != 8 && extra.overlaps s.file) &&
+-    !v.segments.any (fun p => p.kind != 1 && extra.overlaps p.file)) "no owned adjacent NULL"
++    !v.sections.any (fun s => s != dyn && s.kind != 8 && extra.overlaps s.file) &&
++    !v.segments.any (fun p => p.kind != 1 && p.kind != 2 && extra.overlaps p.file)) "no owned adjacent NULL"
+   need (v.segments.zipIdx.any fun (seg,j) =>
+     let load := f.field src f.program (v.phBase j)
+-    seg.kind == 1 && seg.file.pos ≤ wide.pos && wide.pos+n ≤ seg.file.pos+seg.file.len &&
++    seg.kind == 1 && seg.file.pos ≤ wide.pos && wide.pos+wide.len ≤ seg.file.pos+seg.file.len &&
+       load .address + (wide.pos-seg.file.pos) == dyn.addr &&
+-      dyn.addr+n ≤ load .address+load .memorySize) "no declared LOAD backing for adjacent record"
+-  let cells := [f.program.locate .fileSize ph,f.program.locate .memorySize ph,
+-    f.sectionTable.locate .fileSize (v.shBase si)]
+-  need (cells.all fun s => s.len == f.word && s.within src.size && n < 256^s.len)
+-    "unrepresentable DYNAMIC extent"
+-  let words := cells.map fun s => (s,StoredNeeded.encode f s.len n)
+-  let reads ← mipsFitReads v src dyn pool dyn.file cells
++      dyn.addr+max mem wide.len ≤ load .address+load .memorySize) "no declared LOAD backing for adjacent record"
++  let mut words : StoredNeeded.Words := []
++  for (c,n) in [(f.program.locate .fileSize ph,len),(f.program.locate .memorySize ph,mem),
++      (f.sectionTable.locate .fileSize (v.shBase si),dyn.file.len)] do
++    if n < required then
++      need (c.len == f.word && c.within src.size && required < 256^c.len) "unrepresentable DYNAMIC extent"
++      words := (c,StoredNeeded.encode f c.len required)::words
+   let payloads := [v.ehdr] ++ (v.sections.toList.filter (fun s => s != dyn && s.kind != 8)).map (·.file) ++
+     (v.segments.toList.filter (fun p => p.kind != 1 && p.kind != 2 && !(p.kind == 6 && p.file == v.pht))).map (·.file)
++  let ordered := words.reverse
++  return (wide,ordered,ordered.map Prod.fst,payloads)
++
++def View.debugRoom (v : View) (src : ByteArray) (dyn pool : Section) :
++    Except String (Span × StoredNeeded.Words × List Span) := do
++  let (wide,words,cells,payloads) ← v.rowRoom src dyn (dyn.file.len+v.format.dynamic.size) true
++  let reads ← mipsFitReads v src dyn pool dyn.file cells
+   return (wide,words,reads ++ payloads)
+ 
++def View.pathRoomPlan (v : View) (src : ByteArray) : Except String (StoredNeeded.Words × List Span) := do
++  let some layers := v.i386Pages src | throw "expected i386 page roles"
++  let dyn ← v.section src ".dynamic"
++  let rows ← v.format.rows src dyn.file
++  let required := (rows.size+2)*v.format.dynamic.size
++  let (wide,words,cells,reads) ← v.rowRoom src dyn required false
++  need (dyn.kind == 6 && !words.isEmpty) "no short DYNAMIC declaration"
++  let #[old] := v.dynamicExtents src v.pht.pos | throw "ambiguous active extent"
++  v.pathPrefix src dyn rows old.len
++  need ((← v.runtimeOrigin (some layers) src dyn.addr wide.len) == wide) "independent enlarged DYNAMIC backing"
++  v.format.checkSpare src wide rows.size
++  let objects ← objectLocations v src
++  let watchers := v.segments.zipIdx.toList.filterMap fun (seg,j) =>
++    let r := v.format.field src v.format.program (v.phBase j)
++    if seg.kind == 1 || seg.kind == 2 || (seg.kind == 6 && seg.file == v.pht) then none
++    else some (Span.mk (r .address) (r .memorySize))
++  let physical ← mappedObjectReads layers src.size (watchers ++ objects.map (·.memory)) cells
++  return (words,wide::(reads ++ outsideFields v.pht cells ++ outsideFields v.sht cells ++
++    objects.filterMap (·.file) ++ physical))
++
++def View.pathRoom (v : View) (src : ByteArray) : Except String ByteArray := do
++  let (words,reads) ← v.pathRoomPlan src
++  DynamicRows.write src words reads
++
+ /-- Keep an active debugger entry. Otherwise prepend a zero entry in the
+     shared table, retaining the address denoted by each slot-relative word. -/
+ def addMipsDebugTag (src : ByteArray) : Except String ByteArray := do
+@@ -645,7 +678,14 @@ def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
+         need (versions == (← mipsGrowthVersions out none)) "MIPS version, symbol or dynamic name changed"
+         retainRuntimeRelocations source out
+         return out
+-  else insertPath input text force interp page keepOld
++  else
++    let insert := fun src => insertPath src text force interp page keepOld
++    match insert input with
++    | .ok out => return out
++    | .error why =>
++      unless interp.isNone && !text.isEmpty do throw why
++      let .ok middle := v.pathRoom input | throw why
++      insert middle
+ 
+ /-- Source election and finite original byte equations suffice for the public dispatcher
+ and for the ordered symbol names decoded at the elected extents. -/
+diff --git a/lean/Patchelf/Elf/ClassPlacement.lean b/lean/Patchelf/Elf/ClassPlacement.lean
+index 8e2148316..f34778efe 100644
+--- a/lean/Patchelf/Elf/ClassPlacement.lean
++++ b/lean/Patchelf/Elf/ClassPlacement.lean
+@@ -634,6 +634,16 @@ def lastTag? (rows : Array α) (key : α → Nat) (tag : Nat) := rows.findRev? (
+ def setLastString? (rows : Array (Nat × ByteArray)) (tag : Nat) (value : ByteArray) :=
+   (lastTag? (Array.range rows.size) (fun i => rows[i]!.1) tag).map fun i => rows.setIfInBounds i (tag,value)
+ 
++/-- A common first stop can be reached within independently sized declared extents. -/
++def View.pathPrefix (v : View) (src : ByteArray) (dyn : Section) (rows : Array (Nat × Nat))
++    (fileSize : Nat) : Except String Unit := do
++  let some layers := v.i386Pages src | throw "expected i386 page roles"
++  let wide : Span := ⟨dyn.file.pos,max fileSize dyn.file.len⟩
++  need (fileSize%v.format.dynamic.size == 0 && dyn.addr%4 == 0 && dyn.file.pos%4 == 0 &&
++    (← v.backing src dyn.addr wide.len) == wide && (← v.runtimeOrigin (some layers) src dyn.addr wide.len) == wide &&
++    (← v.i386ProgramRoles src layers) == [v.pht.pos,v.pht.pos] &&
++    (← v.mappedDynamic src layers v.pht.pos) == (dyn.addr,rows)) "independent DYNAMIC prefix"
++
+ /-- Insert a dynamic string reference using a spare DYNAMIC row and a mapped
+     extension of its source string pool's LOAD. Original pool indices and
+     contents survive, including suffix aliases. Rehomed section symbols
+@@ -675,7 +685,12 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
+   let prog := fun i => f.field input f.program (v.phBase i)
+   let di ← uniqueIndex v.segments (·.kind == 2) "runtime DYNAMIC"
+   let dp := prog di
+-  need (dp .offset == dyn.file.pos && dp .address == dyn.addr && dp .fileSize == dyn.file.len)
++  need (dp .offset == dyn.file.pos && dp .address == dyn.addr && (dp .fileSize == dyn.file.len ||
++    (!prepend && !replacePath && (tag == 15 || tag == 29) && (v.i386Pages input).isSome &&
++      dp .fileSize % f.dynamic.size == 0 && dp .fileSize ≤ dp .memorySize &&
++      ((f.rows input dyn.file).bind fun rows => do
++        v.pathPrefix input dyn rows (dp .fileSize)
++        f.checkSpare input ⟨dp .offset,dp .fileSize⟩ rows.size).isOk)))
+     "runtime and section DYNAMIC differ"
+   let indices := v.segments.zipIdx.filterMap fun (p,i) =>
+     if p.kind == 1 && pool.addr ≥ prog i .address &&

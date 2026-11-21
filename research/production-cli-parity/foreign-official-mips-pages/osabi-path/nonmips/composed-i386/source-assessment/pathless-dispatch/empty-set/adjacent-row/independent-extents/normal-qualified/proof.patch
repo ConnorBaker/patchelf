@@ -1,0 +1,173 @@
+--- a/lean/PathlessRoute.lean
++++ b/lean/PathlessRoute.lean
+@@ -26,18 +26,18 @@
+ 
+ theorem set_pathless (seen : view src=.ok v) (narrow : v.format.wide=false)
+     (strings : v.dynamicStrings src=.ok refs)
+-    (pathless : refs.any (fun (k,_) => k==15 || k==29)=false) (force : Bool) :
+-    setClassPath src text force none page false =
+-      insertDynamicString src text (if force then 15 else 29) false none page false := by
++    (pathless : refs.any (fun (k,_) => k==15 || k==29)=false) (force : Bool)
++    (accepted : insertDynamicString src text (if force then 15 else 29) false none page false = .ok out) :
++    setClassPath src text force none page false = .ok out := by
+   obtain ⟨why,miss⟩ := StoredRunpath.read_narrow seen narrow
+   obtain ⟨cap,same⟩ := storedMiss (v:=v) (text:=text) miss
+   unfold setClassPath
+-  cases force <;> simp [seen,strings,pathless,cap,same,insertPath,bind,Except.bind,pure,Except.pure]
++  cases force <;> simp_all [insertPath,bind,Except.bind,pure,Except.pure]
+ 
+-theorem Prepared.dispatch (o : Source staged text) (q : Prepared o tag page) (force : Bool) :
+-    setClassPath staged text force none page false =
+-      insertDynamicString staged text (if force then 15 else 29) false none page false :=
+-  set_pathless o.viewRead q.profile.1 q.reference q.profile.2.2.2.2.2.1 force
++theorem Prepared.dispatch (o : Source staged text) (q : Prepared o tag page) (force : Bool)
++    (accepted : insertDynamicString staged text (if force then 15 else 29) false none page false=.ok out) :
++    setClassPath staged text force none page false = .ok out :=
++  set_pathless o.viewRead q.profile.1 q.reference q.profile.2.2.2.2.2.1 force accepted
+ 
+ theorem names_of_narrow (seen : view src=.ok v) (narrow : v.format.wide=false) :
+     pathNameSource src=.ok none :=
+--- a/lean/Qualified.lean
++++ b/lean/Qualified.lean
+@@ -13,7 +13,9 @@
+   machine : (Format.mk false (input[5]?==some 2)).field input
+     (Format.mk false (input[5]?==some 2)).header 0 .machine=3
+   names : pathNameSource input=.ok none
+-  meaning : Meaning input staged before text (if force then 15 else 29) 4096 code out
++  preparedInput : ByteArray
++  choice : directWithRoom staged text (if force then 15 else 29) 4096=.ok out
++  meaning : Meaning input preparedInput before text (if force then 15 else 29) 4096 code out
+ 
+ /-- The public boundary erases original views, projected stage, acquisition
+     witnesses and all interpretations. It retains only computed output bytes. -/
+@@ -23,7 +25,8 @@
+   let out ← constructed input h.staged text h.original (if force then 15 else 29) 4096 code h.seen
+   return ⟨out.val,by
+     obtain ⟨meaning⟩ := out.property
++    obtain ⟨_,edit⟩ := meaning.construction
+     exact ⟨⟨h.original,h.staged,h.seen,h.stage,h.elf32,h.little,h.machine,
+-      PoolAppend.names_of_class h.seen h.elf32,meaning⟩⟩⟩
++      PoolAppend.names_of_class h.seen h.elf32,h.staged,by simp [directWithRoom,edit,pure,Except.pure],meaning⟩⟩⟩
+ end I386Construction
+ #print axioms I386Construction.qualified
+--- a/lean/I386Class.lean
++++ b/lean/I386Class.lean
+@@ -35,8 +35,7 @@
+     (files : Array String) (path : System.FilePath) (abi : OsAbi)
+     (parse : flagAbi name = pure abi) (seen : view src = .ok v)
+     (stage : setClassOsAbi v src abi.encode = .ok staged)
+-    {effect : PoolAppend.Direct.Effect staged text (if force then 15 else 29) out}
+-    (edit : PoolAppend.Direct.construct staged text (if force then 15 else 29) 4096 = .ok ⟨out,effect⟩)
++    (edit : directWithRoom staged text (if force then 15 else 29) 4096 = .ok out)
+     (unchangedOrFree : out = src ∨
+        (∃ s, (noRuntimeCache src.size).run src = .ok ((),s)) ∧
+        (∃ t, (noRuntimeCache out.size).run out = .ok ((),t)))
+--- a/lean/I386Process.lean
++++ b/lean/I386Process.lean
+@@ -22,7 +22,7 @@
+       (Format.mk false (src[5]? == some 2)).header 0 .machine = 3
+   originalRead : view src = .ok original
+   stage : setClassOsAbi original src code = .ok staged
+-  edit : ∃ effect, PoolAppend.Direct.construct staged text (if force then 15 else 29) 4096 = .ok ⟨out,effect⟩
++  edit : directWithRoom staged text (if force then 15 else 29) 4096 = .ok out
+   imports : Imports src out=.ok ()
+   cache : out = src ∨ (∃ s, (noRuntimeCache src.size).run src = .ok ((),s)) ∧
+     (∃ t, (noRuntimeCache out.size).run out = .ok ((),t))
+@@ -64,8 +64,7 @@
+   intro dbg w u read
+   rw [classEntry _ _ _ _ _ _ _ _ _ _ _ read r.elf32 r.little r.machine]
+   obtain ⟨_,old,new⟩ := r.objects
+-  obtain ⟨_,step⟩ := r.edit
+-  rw [classPhase _ _ _ _ _ _ _ _ _ _ _ _ parse r.originalRead r.stage step r.cache r.abi old new r.relocs r.imports]
++  rw [classPhase _ _ _ _ _ _ _ _ _ _ _ _ parse r.originalRead r.stage r.edit r.cache r.abi old new r.relocs r.imports]
+   obtain ⟨_,_,oldOs,newOs,visible⟩ := r.os
+   exact congrFun (publish _ _ _ _ _ _ _ _ _ r.elf32 oldOs newOs visible r.names r.reader) u
+ 
+--- a/lean/GroupedConstruction.lean
++++ b/lean/GroupedConstruction.lean
+@@ -1,9 +1,9 @@
+ import Qualified
+ import I386Process
+-open Patchelf Elf StoredNeeded CLI ClassView ClassLiteral GroupDispatch I386Image
++open Patchelf Elf CLI ClassView ClassLiteral GroupDispatch I386Image
+ namespace I386Construction
+ 
+-private def OriginalMeaning.realization (m : OriginalMeaning src text force code out) :
++def OriginalMeaning.realization (m : OriginalMeaning src text force code out) :
+     I386Process.Realization src text out force code where
+   original := m.before
+   finalView := m.meaning.final
+@@ -13,7 +13,7 @@
+   machine := m.machine
+   originalRead := m.seen
+   stage := m.header
+-  edit := m.meaning.construction
++  edit := m.choice
+   imports := m.meaning.imports
+   cache := Or.inr m.meaning.cache
+   abi := m.meaning.abi
+@@ -29,54 +29,19 @@
+   count := m.meaning.count
+   each := m.meaning.each
+ 
+-/-- Assign OSABI and replace each role's path while preserving its ordered nonpath
+-    names. The raw request determines absence or presence before projecting its first NUL. -/
+-structure PackageSet (src out text : ByteArray) (force : Bool) (code : UInt8) : Prop where
+-  abi : out[7]? = some code
+-  roles : ∃ old fresh : List I386Process.Refs,
+-    (do (← view src).stringRoles src pathStringTag) = Except.ok old ∧
+-    (do (← view out).stringRoles out pathStringTag) = Except.ok fresh ∧
+-    old.length = fresh.length ∧ ∀ pair ∈ old.zip fresh,
+-      I386Process.retained pair.2 = I386Process.retained pair.1 ∧
+-      I386Process.paths pair.2 = I386Process.wanted pair.1 (if force then 15 else 29) text
+-
+-/-- Independently project only the retained observations a client consumes. -/
+-structure Observations (src out : ByteArray) : Prop where
+-  imports : ∃ vals, i386Imports src=.ok vals ∧ i386Imports out=.ok vals
+-  objects : ∃ vals, i386PathObjects src=.ok vals ∧ i386PathObjects out=.ok vals
+-  os : ∃ a b, osPathPayloads src=.ok a ∧ osPathPayloads out=.ok b ∧ (a==b)=true
+-  cache : (∃ s, (noRuntimeCache src.size).run src=.ok ((),s)) ∧
+-    ∃ s, (noRuntimeCache out.size).run out=.ok ((),s)
+-  relocations : retainRuntimeRelocations src out=.ok ()
+-  segments : ∃ before after, view src=.ok before ∧ view out=.ok after ∧
+-    ∀ i : Fin before.segments.size, finishKind before.segments[i]=true →
+-      ∃ target, after.segments[i.val]?=some target ∧ target.file.bytes out=before.segments[i].file.bytes src
+-
+-structure Published (src out : ByteArray) (text : String) (linux force : Bool) : Prop where
+-  package : PackageSet src out text.toUTF8 force (if linux then 3 else 0)
+-  retained : Observations src out
+-  action : ∀ {dest file : String}, Names text dest file → ∀ order,
+-    I386Process.Action src out text (if linux then "Linux" else "SYSV") dest file force order
+-
+-private theorem OriginalMeaning.published
+-    {text : String} {linux force : Bool} (m : OriginalMeaning src text.toUTF8 force (if linux then 3 else 0) out) :
+-    Published src out text linux force where
+-  package := ⟨m.meaning.abi, m.meaning.oldRoles,m.meaning.newRoles,
+-    by simp only [m.seen,bind,Except.bind,m.meaning.originalRows],
+-    by simp only [m.meaning.read,bind,Except.bind,m.meaning.finalRows],m.meaning.count,m.meaning.each⟩
+-  retained := ⟨m.meaning.importValues,m.meaning.objects,m.meaning.os,m.meaning.cache,
+-    m.meaning.relocations,m.before,m.meaning.final,m.seen,m.meaning.read,m.meaning.segments⟩
+-  action := by
++/-- Read the original once through the existing qualifier. The witness carries
++    the actual command continuation and full observations at the emitted bytes. -/
++def mainCommand (src : ByteArray) (text : String) (linux force : Bool) :
++    Except String {out // Nonempty (OriginalMeaning src text.toUTF8 force (if linux then 3 else 0) out) ∧
++      ∀ {dest file : String}, Names text dest file → ∀ order,
++        I386Process.Action src out text (if linux then "Linux" else "SYSV") dest file force order} := do
++  let result ← qualified src text.toUTF8 force (if linux then 3 else 0)
++  return ⟨result.val,result.property,by
++    obtain ⟨m⟩ := result.property
+     intro dest file n
+     cases linux
+     · exact I386Process.process (abi := OsAbi.ofByte 0) m.realization n sysvChars.1 sysvChars.2 sysv
+-    · exact I386Process.process (abi := OsAbi.ofByte 3) m.realization n linuxChars.1 linuxChars.2 GroupDispatch.linux
+-
+-def mainCommand (src : ByteArray) (text : String) (linux force : Bool) :
+-    Except String {out // Published src out text linux force} := do
+-  let result ← qualified src text.toUTF8 force (if linux then 3 else 0)
+-  return ⟨result.val, result.property.elim OriginalMeaning.published⟩
+-
++    · exact I386Process.process (abi := OsAbi.ofByte 3) m.realization n linuxChars.1 linuxChars.2 GroupDispatch.linux⟩
+ theorem sameQualification (src : ByteArray) (text : String) (linux force : Bool) :
+     Subtype.val <$> mainCommand src text linux force =
+       Subtype.val <$> qualified src text.toUTF8 force (if linux then 3 else 0) := by
