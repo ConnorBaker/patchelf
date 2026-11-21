@@ -1,0 +1,59 @@
+import Old
+namespace Patchelf.Elf.StoredNeeded
+open ClassView
+
+private theorem extRun {a b : Q α} (h : ∀ s, a.run s = b.run s) : a = b := by
+  cases a; cases b; congr; exact funext h
+
+private theorem assocQ (q : Q α) (f : α → Q β) (g : β → Q γ) :
+    ((q >>= f) >>= g) = (q >>= fun a => f a >>= g) := by
+  apply extRun; intro s
+  cases h : q.run s with
+  | error e => simp [Bind.bind, thenQ, Except.bind, h]
+  | ok a =>
+    rcases a with ⟨a,x⟩
+    cases hf : (f a).run s with
+    | error e => simp [Bind.bind, thenQ, Except.bind, h, hf]
+    | ok b =>
+      rcases b with ⟨b,y⟩
+      cases hg : (g b).run s <;> simp [Bind.bind, thenQ, Except.bind, h, hf, hg, pure, Except.pure, List.append_assoc]
+
+private theorem pureBindQ (a : α) (f : α → Q β) : (pure a >>= f) = f a := by
+  apply extRun; intro s
+  cases h : (f a).run s <;> simp [Bind.bind, thenQ, Except.bind, h, pure, give, Except.pure]
+
+private def oldLink (v : View) (size i : Nat) : Q StringTable := do
+  let some sec := v.sections[i]? | fail "missing owner"
+  let some pool := v.sections[sec.link]? | fail "missing linked pool"
+  guardQ (pool.kind == 3 && pool.file.within size) "invalid linked string table"
+  return ⟨← fetch pool.file⟩
+
+private def newLink (v : View) (size i : Nat) : Q (Span × StringTable) := do
+  let some sec := v.sections[i]? | fail "missing owner"
+  let some pool := v.sections[sec.link]? | fail "missing linked pool"
+  guardQ (pool.kind == 3 && pool.file.within size) "invalid linked string table"
+  return (pool.file, ⟨← fetch pool.file⟩)
+
+private theorem linkEq (v : View) (size i : Nat) :
+    oldLink v size i = (newLink v size i >>= fun p => pure p.2) := by
+  unfold oldLink newLink
+  split <;> try rfl
+  split <;> try rfl
+  simp only [assocQ, pureBindQ]
+
+set_option maxRecDepth 4096
+set_option maxHeartbeats 250000
+
+-- GENERATED: named queries
+theorem same : prior = select := by
+  change prev = now (fun site _ _ => site)
+  funext size
+  unfold prev now
+  simp only [linkEq, assocQ, pureBindQ]
+
+theorem same_run (size : Nat) (src : ByteArray) :
+    (prior size).run src = (select size).run src :=
+  congrArg (fun q => (q size).run src) same
+
+#print axioms same_run
+end Patchelf.Elf.StoredNeeded
