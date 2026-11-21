@@ -1,0 +1,70 @@
+original 15 [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115] Except.ok (11424, #[(1, [108, 105, 98, 99, 46, 115, 111, 46, 54]), (15, [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115])])
+original 15 [0, 255, 65] Except.ok (11424, #[(1, [108, 105, 98, 99, 46, 115, 111, 46, 54]), (15, [])])
+original 15 [65, 0, 255] Except.ok (11424, #[(1, [108, 105, 98, 99, 46, 115, 111, 46, 54]), (15, [65])])
+original 15 [255] Except.ok (11424, #[(1, [108, 105, 98, 99, 46, 115, 111, 46, 54]), (15, [255])])
+original 15 [] Except.error "unsupported original i386 pathless layout"
+original 29 [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115] Except.ok (11424, #[(1, [108, 105, 98, 99, 46, 115, 111, 46, 54]), (29, [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115])])
+original 29 [0, 255, 65] Except.ok (11424, #[(1, [108, 105, 98, 99, 46, 115, 111, 46, 54]), (29, [])])
+original 29 [65, 0, 255] Except.ok (11424, #[(1, [108, 105, 98, 99, 46, 115, 111, 46, 54]), (29, [65])])
+original 29 [255] Except.ok (11424, #[(1, [108, 105, 98, 99, 46, 115, 111, 46, 54]), (29, [255])])
+original 29 [] Except.error "unsupported original i386 pathless layout"
+index-zero 15 [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115] Except.ok (11424, #[(1, []), (15, [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115])])
+index-zero 15 [0, 255, 65] Except.ok (11424, #[(1, []), (15, [])])
+index-zero 15 [65, 0, 255] Except.ok (11424, #[(1, []), (15, [65])])
+index-zero 15 [255] Except.ok (11424, #[(1, []), (15, [255])])
+index-zero 15 [] Except.error "unsupported original i386 pathless layout"
+index-zero 29 [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115] Except.ok (11424, #[(1, []), (29, [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115])])
+index-zero 29 [0, 255, 65] Except.ok (11424, #[(1, []), (29, [])])
+index-zero 29 [65, 0, 255] Except.ok (11424, #[(1, []), (29, [65])])
+index-zero 29 [255] Except.ok (11424, #[(1, []), (29, [255])])
+index-zero 29 [] Except.error "unsupported original i386 pathless layout"
+suffix 15 [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115] Except.ok (11424, #[(1, [105, 98, 99, 46, 115, 111, 46, 54]), (15, [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115])])
+suffix 15 [0, 255, 65] Except.ok (11424, #[(1, [105, 98, 99, 46, 115, 111, 46, 54]), (15, [])])
+suffix 15 [65, 0, 255] Except.ok (11424, #[(1, [105, 98, 99, 46, 115, 111, 46, 54]), (15, [65])])
+suffix 15 [255] Except.ok (11424, #[(1, [105, 98, 99, 46, 115, 111, 46, 54]), (15, [255])])
+suffix 15 [] Except.error "unsupported original i386 pathless layout"
+suffix 29 [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115] Except.ok (11424, #[(1, [105, 98, 99, 46, 115, 111, 46, 54]), (29, [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115])])
+suffix 29 [0, 255, 65] Except.ok (11424, #[(1, [105, 98, 99, 46, 115, 111, 46, 54]), (29, [])])
+suffix 29 [65, 0, 255] Except.ok (11424, #[(1, [105, 98, 99, 46, 115, 111, 46, 54]), (29, [65])])
+suffix 29 [255] Except.ok (11424, #[(1, [105, 98, 99, 46, 115, 111, 46, 54]), (29, [255])])
+suffix 29 [] Except.error "unsupported original i386 pathless layout"
+last 15 [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115] Except.ok (11424, #[(1, []), (15, [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115])])
+last 15 [0, 255, 65] Except.ok (11424, #[(1, []), (15, [])])
+last 15 [65, 0, 255] Except.ok (11424, #[(1, []), (15, [65])])
+last 15 [255] Except.ok (11424, #[(1, []), (15, [255])])
+last 15 [] Except.error "unsupported original i386 pathless layout"
+last 29 [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115] Except.ok (11424, #[(1, []), (29, [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115])])
+last 29 [0, 255, 65] Except.ok (11424, #[(1, []), (29, [])])
+last 29 [65, 0, 255] Except.ok (11424, #[(1, []), (29, [65])])
+last 29 [255] Except.ok (11424, #[(1, []), (29, [255])])
+last 29 [] Except.error "unsupported original i386 pathless layout"
+past-end 15 [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115] Except.error "invalid dynamic string"
+past-end 15 [0, 255, 65] Except.error "invalid dynamic string"
+past-end 15 [65, 0, 255] Except.error "invalid dynamic string"
+past-end 15 [255] Except.error "invalid dynamic string"
+past-end 15 [] Except.error "invalid dynamic string"
+past-end 29 [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115] Except.error "invalid dynamic string"
+past-end 29 [0, 255, 65] Except.error "invalid dynamic string"
+past-end 29 [65, 0, 255] Except.error "invalid dynamic string"
+past-end 29 [255] Except.error "invalid dynamic string"
+past-end 29 [] Except.error "invalid dynamic string"
+wrong-link 15 [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115] Except.error "inconsistent dynamic string-table link"
+wrong-link 15 [0, 255, 65] Except.error "inconsistent dynamic string-table link"
+wrong-link 15 [65, 0, 255] Except.error "inconsistent dynamic string-table link"
+wrong-link 15 [255] Except.error "inconsistent dynamic string-table link"
+wrong-link 15 [] Except.error "inconsistent dynamic string-table link"
+wrong-link 29 [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115] Except.error "inconsistent dynamic string-table link"
+wrong-link 29 [0, 255, 65] Except.error "inconsistent dynamic string-table link"
+wrong-link 29 [65, 0, 255] Except.error "inconsistent dynamic string-table link"
+wrong-link 29 [255] Except.error "inconsistent dynamic string-table link"
+wrong-link 29 [] Except.error "inconsistent dynamic string-table link"
+no-last-nul 15 [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115] Except.error "unsupported original i386 pathless layout"
+no-last-nul 15 [0, 255, 65] Except.error "unsupported original i386 pathless layout"
+no-last-nul 15 [65, 0, 255] Except.error "unsupported original i386 pathless layout"
+no-last-nul 15 [255] Except.error "unsupported original i386 pathless layout"
+no-last-nul 15 [] Except.error "unsupported original i386 pathless layout"
+no-last-nul 29 [36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115] Except.error "unsupported original i386 pathless layout"
+no-last-nul 29 [0, 255, 65] Except.error "unsupported original i386 pathless layout"
+no-last-nul 29 [65, 0, 255] Except.error "unsupported original i386 pathless layout"
+no-last-nul 29 [255] Except.error "unsupported original i386 pathless layout"
+no-last-nul 29 [] Except.error "unsupported original i386 pathless layout"
