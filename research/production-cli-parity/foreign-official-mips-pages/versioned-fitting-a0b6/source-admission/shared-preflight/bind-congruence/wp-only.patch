@@ -1,0 +1,26 @@
+--- a/SplitEquality.lean
++++ b/SplitEquality.lean
+@@ -1,12 +1,21 @@
+ import SlotSplit
++import Std.Do.WP.Monad
++open Std.Do
+ namespace Patchelf.Elf.ClassView
+ set_option maxHeartbeats 4000000
+ set_option linter.unusedSimpArgs false
+ set_option pp.proofs false
+ set_option pp.deepTerms false
+ set_option pp.maxSteps 60
+-private theorem step {x : Except String α} {f g : α → Except String β} (h : ∀ a, f a = g a) :
+-    (x >>= f) = (x >>= g) := congrArg (fun k => x >>= k) (funext h)
++private theorem faithful {x y : Except String β} (h : wp x = wp y) : x = y := by
++  apply Except.of_wp_eq (prog := x) rfl (· = y)
++  rw [h]
++  cases y <;> exact fun _ => rfl
++private theorem step {α β : Type} {x : Except String α} {f g : α → Except String β} (h : ∀ a, f a = g a) :
++    (x >>= f) = (x >>= g) := by
++  apply faithful
++  simp only [WPMonad.wp_bind]
++  exact congrArg (fun c => wp x >>= c) (funext fun a => congrArg wp (h a))
+ private theorem acrossIf (P : Prop) [Decidable P] (a b : Except String α) (k : α → Except String β) :
+     ((if P then a else b) >>= k) = (if P then a >>= k else b >>= k) := by split <;> rfl
+ private theorem abort (e : String) (k : α → Except String β) :
