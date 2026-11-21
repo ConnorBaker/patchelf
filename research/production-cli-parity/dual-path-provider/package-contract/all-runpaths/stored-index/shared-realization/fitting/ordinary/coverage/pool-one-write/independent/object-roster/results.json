@@ -1,0 +1,66 @@
+{
+  "frozen_lower": {
+    "sources": 77,
+    "matched_facets": 242,
+    "direct_edges": 137
+  },
+  "endpoint": {
+    "source_sha256": {
+      "ZeroFill": "f6de03473f6a68f698d706e9fe118a33e7e61cf3bf1f07cc5dccb4b4c6542d76",
+      "ObjectBytes": "68454d39a36f23fabeee4daf5859a70424df729e813e5522ddaec8472a302321",
+      "ObjectRead": "0107cf6b7cb762054448171a3a4e469c73e086e92b95333cae35f4051fdcc783",
+      "JoinedObjects": "f17b0a4121fab2d8310212e439747974a9ffc3106811cbfb8a52d9c4c6959578"
+    },
+    "matching_rebuilt_oleans": {
+      "ZeroFill": "621d0b25bb3aafe3b68048e9044e177a9c590a6bca60391928a5c9d697395bf0",
+      "ObjectBytes": "9aedc57db1cb2f1ef826beaae0a9cc98135695b7e02cdf1d53e8fe8206b612be",
+      "ObjectRead": "a0bfebb15e1a14c890eda0e39522b600b9e185b3ef8f2b91ee8ddc097c2ced0b",
+      "JoinedObjects": "2dfc73e16e2540c4497f830b0cb56fec98caabd032fb6d0cdb2edc59e850807e"
+    },
+    "leanchecker": "pass",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "sdk": "4.29.1"
+  },
+  "files": {
+    "ordered-equal": "7053883544c669e3442bce14d47994611d9abb142b32999c5d24601c0e8851f8",
+    "ordered-equal.reference": "a550f001d945f152b5a005dc9db0bf2ba1db0194681170153ddbc936688551eb",
+    "zstd": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+    "zstd.reference": "c4127cd01cd9d5b1167fabfc7dd5dec3cada18e3b33aaf8dbbd39d3924cc3d28",
+    "nonzero": "67ec4bfc7d36a4a804d899e4a7181d596cdf57905c5679b59f44f0e4b22c9509",
+    "nonzero.reference": "bd9749152fce537d4aaab53d6b618127ff6442a2a166baceb74d0445722abc3d",
+    "zstd.roster-control": "960fc4220161fcd28ff7e9a0e559cabc97807f8426f7eb1059cff25dd5473c81"
+  },
+  "operation": {
+    "force": true,
+    "raw": "$ORIGIN/../lib",
+    "zstd_elapsed_seconds_shared_host": 154.83
+  },
+  "outcomes": {
+    "real": [
+      "accepted 5 worlds, all reference bytes and independently re-elected full object meanings agree"
+    ],
+    "sorted": [
+      "source refusal: retained object support or elected contents changed",
+      "ordered-equal: table25 symbol114 VA 101632, length 1152, first physical origin (some 113920)/(some 113920), payload equal false, assigned byte changes within split object mapping"
+    ],
+    "nonzero-full": [
+      "accepted 1 worlds, all reference bytes and independently re-elected full object meanings agree"
+    ],
+    "nonzero-origin": [
+      "nonzero: table25 symbol114 VA 117688, length 4, first physical origin (some 129976)/(some 117688), payload equal true, held"
+    ],
+    "roster-reference": [
+      "zstd.reference worlds 5 roles 10 declared 123/123 supplied payloads equal true fresh InitialObjectMeaning equal true"
+    ],
+    "roster": [
+      "zstd.roster-control worlds 5 roles 10 declared 123/122 supplied payloads equal true fresh InitialObjectMeaning equal false"
+    ],
+    "schedule": [
+      "359 assignments, 0 cover the st_info byte, original and complete candidate both contain 1"
+    ]
+  }
+}
