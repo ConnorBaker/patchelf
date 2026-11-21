@@ -1,0 +1,22 @@
+[
+  {
+    "stage": "suite initial preflight",
+    "issue": "inherited suite assumed reference/runner fields absent from later baseline receipt",
+    "repair": "pinned exact reference hash and actual inherited runner hash; no suite executed before preflight failure"
+  },
+  {
+    "stage": "provider first comparison",
+    "issue": "debug diagnostic stage pathname not normalized",
+    "repair": "normalize actual root to $STAGE; reran79 cases per binary"
+  },
+  {
+    "stage": "provider guest first invocation",
+    "issue": "inherited archive coordinate one directory too high",
+    "repair": "fixed to provider/fixtures.tar.gz; reran all40 and checked exit0 plus parsed40records"
+  },
+  {
+    "stage": "historical checker scheduling",
+    "issue": "check-eff invoked before relocated.json produced",
+    "repair": "rerun after relocation guests; exit0"
+  }
+]

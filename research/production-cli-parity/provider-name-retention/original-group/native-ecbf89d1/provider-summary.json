@@ -1,0 +1,105 @@
+{
+  "old51": {
+    "changed_success": [
+      "6ffffefc.linked-solo",
+      "6ffffefc.linked-set",
+      "7ffffffd.linked-solo",
+      "7ffffffd.linked-set",
+      "suffix-solo",
+      "suffix-set",
+      "duplicate-solo",
+      "duplicate-set",
+      "equal-overlap-solo",
+      "equal-overlap-set",
+      "debug",
+      "distinct-paths-solo"
+    ],
+    "new_success": [
+      "6ffffefc.mapped-solo",
+      "6ffffefc.mapped-set",
+      "6ffffefc.both-solo",
+      "6ffffefc.both-set",
+      "7ffffffd.mapped-solo",
+      "7ffffffd.mapped-set",
+      "7ffffffd.both-solo",
+      "7ffffffd.both-set",
+      "split-index-solo",
+      "split-index-set",
+      "split-stored-solo",
+      "split-stored-set"
+    ],
+    "same": [
+      "one-solo",
+      "one-set",
+      "unreadable-solo",
+      "unreadable-set",
+      "unrelated-solo",
+      "unrelated-set",
+      "other-machine-solo",
+      "other-machine-set",
+      "i386-freebsd-solo",
+      "i386-freebsd-set",
+      "6ffffefc.linked-stored",
+      "6ffffefc.mapped-stored",
+      "6ffffefc.both-stored",
+      "7ffffffd.linked-stored",
+      "7ffffffd.mapped-stored",
+      "7ffffffd.both-stored",
+      "noop-libchoice.so",
+      "noop-bogus",
+      "changed",
+      "forced",
+      "ppc",
+      "amd64",
+      "no-mapped-solo",
+      "no-mapped-set",
+      "distinct-paths-set"
+    ],
+    "new_refusal": [
+      "blocked-solo",
+      "blocked-set"
+    ]
+  },
+  "six": {
+    "changed_success": [
+      "special-coherent-29",
+      "special-partial-29"
+    ],
+    "same": [
+      "special-coherent-30",
+      "special-coherent-31",
+      "special-partial-30",
+      "special-partial-31"
+    ]
+  },
+  "partial22": {
+    "changed_success": [
+      "partial-alias-solo",
+      "partial-alias-set",
+      "partial-dual-alias-solo",
+      "partial-dual-alias-set",
+      "partial-same-tag-solo",
+      "partial-same-tag-set",
+      "partial-same-tag-first-solo",
+      "partial-same-tag-first-set",
+      "partial-nonutf8-fit-alias"
+    ],
+    "same": [
+      "partial-no-op-solo",
+      "partial-no-op-set",
+      "partial-unrelated-solo",
+      "partial-unrelated-set",
+      "partial-disjoint-solo",
+      "partial-disjoint-set",
+      "partial-unrelated-live-solo",
+      "partial-unrelated-live-set",
+      "partial-nonutf8-identity",
+      "partial-late-structure-alias",
+      "partial-late-structure-identity",
+      "partial-nonutf8-fit-noop"
+    ],
+    "new_refusal": [
+      "partial-nonutf8-alias"
+    ]
+  }
+}
