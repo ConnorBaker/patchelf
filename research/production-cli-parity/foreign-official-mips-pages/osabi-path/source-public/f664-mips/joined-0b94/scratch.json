@@ -1,0 +1,35 @@
+{
+  "retired": [
+    {
+      "path": "/dev/shm/mips-joined-rebind-hfutqxzw",
+      "kind": "empty failed materializer stage"
+    },
+    {
+      "path": "/dev/shm/mips-joined-build.py",
+      "sha256": "0257450a1382483f60c4ce7b23e202c9b12ef857d2d9ea753d5d84c4282a4d8a",
+      "allocated": 4096,
+      "kind": "completed helper"
+    },
+    {
+      "path": "/dev/shm/mips-joined-graph.py",
+      "sha256": "66c22841aedb84d043e2a308006ad37eca6b0dc2c6e3cd93ca6fd4e8ffc7b554",
+      "allocated": 4096,
+      "kind": "completed helper"
+    },
+    {
+      "path": "/dev/shm/mips-joined-debug.py",
+      "sha256": "c71576dbebbb8a2ef38dfa035169c004b96db38bcb8e99ddea91b2def5d421d6",
+      "allocated": 4096,
+      "kind": "completed helper"
+    }
+  ],
+  "hold": {
+    "stage": "/dev/shm/mips-joined-rebind-x_7_zkyi",
+    "custodian": "build_and_reproduce",
+    "borrower": "production_suite combined-source coordinator",
+    "reason": "explicit request to retain exact proof cache until imminent combined-source controls finish",
+    "authority": "coordinator message2026-11-21T09:34:59Z",
+    "sourcesAndFacetManifest": "bindings.json.gz"
+  },
+  "sharedProductLoan": "released to interp_source"
+}
