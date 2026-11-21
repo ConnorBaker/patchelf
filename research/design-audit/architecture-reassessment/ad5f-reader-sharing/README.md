@@ -40,3 +40,5 @@ Prior decisions were consulted rather than restarted: `fresh-election/shared-pro
 Maintenance consequence: preserve the two current format/validation contracts, decline a whole-parser or active-row unification, and require a matched actual common-scalar deletion before funding another broad schema rewrite. This narrows the proposed maintenance change to its real duplicated byte interpretation and preserves existing ELF32/BE support and typed roundtrips.
 
 Replay uses an existing exact selected VM tier and the pinned SDK; it creates one auto-cleaned temporary leaf and does not rebuild product modules. Original temporary source/test/input scratch and donor leases were released after sealing.
+
+The two retained audit code files are27+27=54 physical lines, outside production. The exact underlying `lean --run` invocation passed; the packaged Python wrapper was not separately rerun after the donor lease was released. No fresh full-build or wrapper-execution claim is made.
