@@ -11,8 +11,8 @@ repo,sdk,fixtures = (p.resolve() for p in (a.repo,a.sdk,a.fixtures))
 here = Path(__file__).resolve().parent
 base = 'research/production-cli-parity/mips-runtime-debug/active-debug-add/adjacent'
 rev = '82e66c0a86346e5ce1481c227cfb10a8f4a0cab2'
-def blob(path):
-    return subprocess.check_output(['git','-C',repo,'show',rev+':'+path])
+def blob(path,source_revision=rev):
+    return subprocess.check_output(['git','-C',repo,'show',source_revision+':'+path])
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 registry = json.loads(gzip.decompress(blob(base+'/traversal/graph.json.gz')))
@@ -35,7 +35,7 @@ with tempfile.TemporaryDirectory() as tmp:
             else:
                 path = base+'/'+n+'.lean'
             src = work/(n+'.lean')
-            src.write_bytes(blob(path))
+            src.write_bytes(blob(path, "cbab4a622aa8d755b0d153f3758b58b978462016" if n=="MipsRowScan" else rev))
             assert digest(src)==registry[n]['source'],n
         if kind=='wp':
             run('patch','-p0','-i',here/'loops.patch')
