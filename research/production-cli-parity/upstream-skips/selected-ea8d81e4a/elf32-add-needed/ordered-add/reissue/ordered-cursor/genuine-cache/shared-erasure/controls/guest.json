@@ -1,0 +1,98 @@
+[
+  {
+    "file": "cached",
+    "sha": "f48fc746a718e132fadbd5f7ae61e1a52f065a9c4957d7bec825cf44aef7a6c8",
+    "providers": "present",
+    "status": 0,
+    "stderr": "",
+    "stdout_sha256": "8881de14812d7bc83224103057e9b1fb84d16ac315b3f6c1ed0bedfc63acce29",
+    "stdout_end": [
+      "PT_DYNAMIC libbar.so libfoo.so libc.so.6"
+    ]
+  },
+  {
+    "file": "cached",
+    "sha": "f48fc746a718e132fadbd5f7ae61e1a52f065a9c4957d7bec825cf44aef7a6c8",
+    "providers": "bar-withdrawn",
+    "status": 127,
+    "stderr": "$WORK/relocated/app: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_end": []
+  },
+  {
+    "file": "new/readd",
+    "sha": "1ede5bfbcf6a3ed831b033d00a56b45fe31538434a105b6bce490803a4910e6c",
+    "providers": "present",
+    "status": 0,
+    "stderr": "",
+    "stdout_sha256": "8881de14812d7bc83224103057e9b1fb84d16ac315b3f6c1ed0bedfc63acce29",
+    "stdout_end": [
+      "PT_DYNAMIC libbar.so libfoo.so libc.so.6"
+    ]
+  },
+  {
+    "file": "new/readd",
+    "sha": "1ede5bfbcf6a3ed831b033d00a56b45fe31538434a105b6bce490803a4910e6c",
+    "providers": "bar-withdrawn",
+    "status": 127,
+    "stderr": "$WORK/relocated/app: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_end": []
+  },
+  {
+    "file": "new/changed",
+    "sha": "bed7e1bd256d2c9f1b1ea28754087ce12e1c81c1ee5a0bd09122a10442cbffc3",
+    "providers": "present",
+    "status": 127,
+    "stderr": "$WORK/relocated/app: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_end": []
+  },
+  {
+    "file": "new/changed",
+    "sha": "bed7e1bd256d2c9f1b1ea28754087ce12e1c81c1ee5a0bd09122a10442cbffc3",
+    "providers": "bar-withdrawn",
+    "status": 127,
+    "stderr": "$WORK/relocated/app: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_end": []
+  },
+  {
+    "file": "cpp/readd",
+    "sha": "d307d2afe65c524f8625e9f843d6383a2a2527ab95c3cac6be93e06f2e753a60",
+    "providers": "present",
+    "status": 0,
+    "stderr": "",
+    "stdout_sha256": "8881de14812d7bc83224103057e9b1fb84d16ac315b3f6c1ed0bedfc63acce29",
+    "stdout_end": [
+      "PT_DYNAMIC libbar.so libfoo.so libc.so.6"
+    ]
+  },
+  {
+    "file": "cpp/readd",
+    "sha": "d307d2afe65c524f8625e9f843d6383a2a2527ab95c3cac6be93e06f2e753a60",
+    "providers": "bar-withdrawn",
+    "status": 127,
+    "stderr": "$WORK/relocated/app: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_end": []
+  },
+  {
+    "file": "cpp/changed",
+    "sha": "7ccd6337982a0b39f65be13da0d0e03e5bc6ae8ecf212514af5d114538224a3b",
+    "providers": "present",
+    "status": 127,
+    "stderr": "$WORK/relocated/app: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_end": []
+  },
+  {
+    "file": "cpp/changed",
+    "sha": "7ccd6337982a0b39f65be13da0d0e03e5bc6ae8ecf212514af5d114538224a3b",
+    "providers": "bar-withdrawn",
+    "status": 127,
+    "stderr": "$WORK/relocated/app: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_end": []
+  }
+]
