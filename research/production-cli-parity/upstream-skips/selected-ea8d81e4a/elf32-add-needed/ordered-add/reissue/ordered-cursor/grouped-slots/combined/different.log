@@ -1,0 +1,12 @@
+Except.ok [["libc.so.6", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"]]
+Except.error "different dependency row count"
+patchelf: ordered dependency roles differ
+1 sentinel
+Except.ok 8184
+0 Except.ok [["libfoo.so", "libc.so.6", "libc.so.6"],
+ ["libfoo.so", "libbar.so", "libc.so.6"],
+ ["libfoo.so", "libbar.so", "libc.so.6"],
+ ["libfoo.so", "libbar.so", "libc.so.6"]]

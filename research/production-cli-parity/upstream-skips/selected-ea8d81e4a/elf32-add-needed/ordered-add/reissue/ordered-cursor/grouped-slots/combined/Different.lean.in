@@ -1,0 +1,17 @@
+import Patchelf.Main
+open Patchelf.Elf Patchelf.CLI
+def showRoles (b : ByteArray) (q : ClassView.Span) : String := reprStr <|
+  (OrderedAdd.dependencyReadings b q).map (List.map (List.map String.fromUTF8!))
+def review (args : List String) : IO Unit := do
+  let dir := args.head!
+  let src ← IO.FS.readBinFile (dir++"/inputs/different")
+  let some q := OrderedAdd.dependencyCursor src | throw <| IO.userError "not elected"
+  IO.println (showRoles src q)
+  for name in ["libbar.so","libfoo.so"] do
+    let e := OrderedAdd.DependencyEdit.request [name.toUTF8] [name.toUTF8] []
+    IO.println (reprStr ((dependencySlots src q e).map (·.size)))
+    let target := dir++"/disagree-"++name
+    IO.FS.writeBinFile target "SENTINEL".toUTF8
+    let c ← runFlags ["--remove-needed",name,"--add-needed",name,"--output",target,dir++"/inputs/different"]
+    let b ← IO.FS.readBinFile target
+    IO.println (toString c ++ " " ++ if b=="SENTINEL".toUTF8 then "sentinel" else showRoles b q)

@@ -1,0 +1,15 @@
+Except.error "cached foreign replacement requires cache policy"
+Except.ok [["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"]]
+Except.ok ()
+Except.ok 8430
+Except.ok 8430
+patchelf: cached input requires cache invalidation
+1 sentinel
+Except.error "ordered dependency roles differ"
+Except.ok 8430
+Except.ok 8430
+patchelf: cached input requires cache invalidation
+1 sentinel
