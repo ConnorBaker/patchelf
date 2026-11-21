@@ -10,7 +10,7 @@ do
   pure (installMoves staged cut advance #[move])
 ```
 
-succeeds and the **actual fresh `Format.rows`** at the transported table origin returns `rows.push (tag,index)`. `writeRow` is precisely the existing `.tag` then `.value` `Format.put` pair in `insertDynamicString`; it introduces no alternate encoding. The conclusion is obtained from the generic existing decoder, not by evaluating or assuming a future reader/check result.
+succeeds and the **actual fresh `Format.rows`** at the transported table origin returns `rows.push (tag,index)`. `writeRow` is precisely the existing `.tag` then `.value` `Format.put` pair in `insertDynamicString`; it introduces no alternate encoding. The complete production caller performs `transportOwners` between that pair and `installMoves`: therefore its join uses the separate `appendRow_source` and `install_rows` laws with the intervening owner-write frame. `appended_install` certifies the combined suboperation only; it does not erase that caller obligation. The conclusion is obtained from the generic existing decoder, not by evaluating or assuming a future reader/check result.
 
 Source/resource conditions are explicit in `Source.Resource`: original nonzero row scalar cells, the next original NULL tag, original table bounds/whole rows/spare capacity, fitting scalar values, source cut bounds and planned payload bounds. The table is wholly on one side of the cut and its transported interval is separate from the copied pool. These last two are sufficient realization restrictions, not ELF meaning or necessary validity. Advancement is arbitrary, including 0, 4096 and 65536. The row theorem covers ELF32 in either byte order; the underlying scalar read transport is class-independent.
 
