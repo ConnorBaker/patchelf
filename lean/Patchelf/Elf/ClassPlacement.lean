@@ -4,6 +4,20 @@ public import Patchelf.Elf.ClassPages
 public import Patchelf.Elf.PathBytes
 
 @[expose] public section
+namespace Patchelf.Elf.StoredNeeded
+open ClassView
+
+abbrev Words := List (Span × ByteArray)
+
+def oneCopy (dest : ByteArray) (pos : Nat) (b : ByteArray) : ByteArray :=
+  b.copySlice 0 dest pos (min b.size (dest.size-pos))
+
+/-- Reverse-order copies implement the first assignment at each byte. -/
+def emit (src : ByteArray) (ws : Words) : ByteArray :=
+  ws.foldr (fun (s,b) dest => oneCopy dest s.pos b) src
+
+end Patchelf.Elf.StoredNeeded
+
 namespace Patchelf.Elf.ClassView
 
 def uniqueIndex {α} (items : Array α) (p : α → Bool) (role : String) : Except String Nat := do
@@ -442,9 +456,17 @@ def Format.symbol (f : Format) : Schema :=
   if f.wide then [(.name,4),(.info,1),(.flags,1),(.link,2),(.value,w),(.fileSize,w)]
   else [(.name,4),(.value,w),(.fileSize,w),(.info,1),(.flags,1),(.link,2)]
 
-def transportOwners (v : View) (source out : ByteArray) (moves : Array Move) :
-    Except String ByteArray := do
-  let mut target := out
+open StoredNeeded in
+def ownerWord (f : Format) (size : Nat) (acc : Words) (s : Schema) (base : Nat) (slot : Slot)
+    (value : Nat) : Except String Words :=
+  let w := s.locate slot base
+  if 0<w.len ∧ w.pos+w.len≤size ∧ value<256^w.len then
+    .ok ((w,⟨Array.ofFn (fun i : Fin w.len => (value >>> (8*f.digit w.len i.val)).toUInt8)⟩)::acc)
+  else .error s!"value or location out of range for {repr slot}"
+open StoredNeeded in
+def ownerWords (v : View) (source : ByteArray) (size : Nat) (moves : Array Move) :
+    Except String Words := do
+  let mut target : Words := []
   let f := v.format
   for s in v.sections do
     if s.kind == 2 || s.kind == 11 then
@@ -456,8 +478,12 @@ def transportOwners (v : View) (source out : ByteArray) (moves : Array Move) :
         if let some m := moves.find? (fun m => m.index == sym .link) then
           need (sym .value == m.old.addr && sym .fileSize == 0 &&
             sym .info % 16 == 3) "unhandled symbolic reference to moved storage"
-          target ← f.put target schema base .value m.addr
+          target ← ownerWord f size target schema base .value m.addr
   return target
+
+open StoredNeeded in
+def transportOwners (v : View) (source out : ByteArray) (moves : Array Move) : Except String ByteArray := do
+  return emit out (← ownerWords v source out.size moves)
 
 /-- Compute the file-coordinate transport before copying any bytes. Retain
     source LOAD and section congruences by shifting every later origin by a

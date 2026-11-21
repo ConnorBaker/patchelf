@@ -139,14 +139,9 @@ def fetch (s : Span) : Q ByteArray where
 def liftE : Except String α → Q α | .ok a => pure a | .error e => fail e
 def guardQ (b : Bool) (why : String) : Q Unit := liftE (need b why)
 
-abbrev Words := List (Span × ByteArray)
-
 /-- The first assignment at this byte controls it. Source licensing checks every consumer. -/
 def assigned (ws : Words) (i : Nat) : Option UInt8 :=
   ws.findSome? fun (s,b) => if s.pos ≤ i then b[i-s.pos]? else none
-
-def oneCopy (dest : ByteArray) (pos : Nat) (b : ByteArray) : ByteArray :=
-  b.copySlice 0 dest pos (min b.size (dest.size-pos))
 
 @[simp] private theorem one_size : (oneCopy dest pos b).size = dest.size := by
   simp only [oneCopy, ByteArray.copySlice_eq_append, ByteArray.size_data, Nat.zero_add,
@@ -161,10 +156,6 @@ private theorem one_at (h : i < dest.size) :
     Array.size_append, Array.size_extract, ByteArray.size_data, Nat.zero_add, Nat.sub_zero,
     getElem?_def]
   grind
-
-/-- Reverse-order copies implement the first assignment at each byte. -/
-def emit (src : ByteArray) (ws : Words) : ByteArray :=
-  ws.foldr (fun (s,b) dest => oneCopy dest s.pos b) src
 
 @[simp] theorem emit_size : (emit src ws).size = src.size := by
   induction ws with
