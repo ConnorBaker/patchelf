@@ -1,0 +1,80 @@
+{
+  "product": "912e9c71f720acba80fd6ded84fa51b76ca7d18b",
+  "product_modules": 145,
+  "product_facets": 580,
+  "project_edges": 342,
+  "source": "f03991fe39046b1fa6769773433ac103bcef0c71a25fe661fa99bd352f41041f",
+  "output": "9d16ba9a31bed0c754902463e6d339a7b6a5b407fc8393d73717360ced95fb01",
+  "axioms": "'RetagPackage.Rights.publish' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "actual_application": "'ProofApplication.application' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "new": {
+    "Selected": {
+      "sha256": "741f613b9353aa9f3c28a1674a8d1961ff46c8369f2458cf8c3f271774586adf",
+      "physical": 24,
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "ShrinkPath.olean": "185466d1a6c2f7c99b21ea5a09c98ef1f69d9d656aff764171ae34c8074b142b"
+      }
+    },
+    "Runtime": {
+      "sha256": "c4642459ad2228598300b54a89bf7f3cf23c249dfa09f8d1d43616bc832a0d96",
+      "physical": 132,
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Selected.olean": "b46c650c27fc49c2a2dc48ae813222a1c0d8d7a2a0d4e3ed88586df8cf48ba65",
+        "Writer.olean": "f2c258f792db961609bc8a529d7c43d72d74b522f1db7263eb8107b1f4ac818a",
+        "PrintedRunpath.olean": "4fb943f38416473dc5d7d0e7d6d1feb7831b3dcec421ec8e48bb8af07ca48f44",
+        "RuntimePathStop.olean": "deb5712785a23cc18af0c5c3cc07e3d954192c566adbc2a65715b6ba749e150a",
+        "Splice.olean": "ee91370997854164d224dd972efe1582ee0d508f12f5fc73abad5858375711ff"
+      }
+    },
+    "Qualify": {
+      "sha256": "4c244814802665b96e175f83793c5fc45333ff988b5358fd7147bf39e9483f16",
+      "physical": 53,
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Runtime.olean": "4de3250111da64bb188d59554d07d5734ce8cc945f83cd9dcb938fe3f03de9f8"
+      }
+    },
+    "Publication": {
+      "sha256": "1c39f3f16cecefed73b3e602d9101dfa6b308d8e53afed32ec1a48f8047cc5ad",
+      "physical": 21,
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Qualify.olean": "814d47073a1248cccce5a225d8f8023fdad2e2e542988faed7d6c9a61c7a970c",
+        "Joined.olean": "8dd4791dee80d416ccd47f80414818c6672f5807594d25f07583f819606333e7"
+      }
+    },
+    "Cases": {
+      "sha256": "c1a5b02058abd65895a9bd22af75a887e843487b580659bcdc785b18cfc06375",
+      "physical": 50,
+      "imports": {
+        "Init.olean": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Qualify.olean": "814d47073a1248cccce5a225d8f8023fdad2e2e542988faed7d6c9a61c7a970c"
+      }
+    }
+  },
+  "cones": {
+    "Joined": {
+      "modules": 159,
+      "physical": 35271
+    },
+    "Runtime": {
+      "modules": 19,
+      "physical": 4451
+    },
+    "Qualify": {
+      "modules": 20,
+      "physical": 4504
+    },
+    "Publication": {
+      "modules": 163,
+      "physical": 35501
+    }
+  },
+  "cases": [
+    "libdl.so.2: private -> store; already-open override retained\nlibc.so.6: private -> store; already-open override retained",
+    "shared tables rejected malformed section extent",
+    "runtime paths decoded; linked names refused"
+  ]
+}
