@@ -141,10 +141,21 @@ with tempfile.TemporaryDirectory() as temp:
     native = root/"native"
     subprocess.run([os.environ.get("CC","cc"), "-x","c","-","-o",native],
                    input=b'#include <stdio.h>\nint main(void){puts("ok");}\n',check=True)
-    out = root/"native-path"
-    native_run = subprocess.run([tool,"--debug","--set-rpath",path.decode(),"--output",out,native],
+    plain, debug, grouped = (root/name for name in ("native-path","native-debug","native-grouped"))
+    set_path = ["--set-rpath",path.decode()]
+    run(tool,*set_path,"--output",plain,native)
+    native_run = subprocess.run([tool,"--debug",*set_path,"--output",debug,native],
                                 check=True,capture_output=True)
-    assert b"using class-indexed DYNAMIC path realization" in native_run.stderr,native_run.stderr
-    assert Image(out.read_bytes()).dynamic().count((29,path)) == 1
-    assert run(out) == run(native) == b"ok\n"
+    assert b"processing " in native_run.stderr, native_run.stderr
+    assert plain.read_bytes() == debug.read_bytes()
+
+    # Combining interpreter and path placement exercises the class-indexed writer.
+    designated = Image(native.read_bytes()).interp()
+    class_run = subprocess.run([tool,"--debug","--set-interpreter",designated.decode(),*set_path,
+                                "--output",grouped,native],check=True,capture_output=True)
+    assert b"using class-indexed DYNAMIC path realization" in class_run.stderr, class_run.stderr
+    for target in (plain,debug,grouped):
+        image = Image(target.read_bytes())
+        assert image.interp() == designated and image.dynamic().count((29,path)) == 1
+        assert run(target) == run(native) == b"ok\n"
 PY
