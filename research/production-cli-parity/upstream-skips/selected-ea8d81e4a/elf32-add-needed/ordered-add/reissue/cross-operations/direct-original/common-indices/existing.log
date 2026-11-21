@@ -1,0 +1,9 @@
+short-local fixed indices [126, 116, 74]; whole pool Except.error "outside bounded string table"
+declared Site word=8012 choose foo=some 116
+declared Site word=8020 choose foo=some 116
+declared Site word=8036 choose foo=some 116
+witnessed.split fixed indices [126, 116, 74]; whole pool Except.ok ["libbar.so", "libfoo.so", "libc.so.6"]
+declared Site word=8012 choose foo=some 116
+declared Site word=8020 choose foo=some 116
+declared Site word=8028 choose foo=some 116
+declared Site word=8036 choose foo=some 116

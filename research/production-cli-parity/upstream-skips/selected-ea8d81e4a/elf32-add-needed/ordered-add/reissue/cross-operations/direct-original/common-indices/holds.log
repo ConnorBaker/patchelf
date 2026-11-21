@@ -1,0 +1,14 @@
+witnessed.split: [["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libc.so.6", "libfoo.so", "libbar.so", "libc.so.6"],
+ ["libfoo.so", "libfoo.so", "libbar.so", "libc.so.6"],
+ ["libfoo.so", "libfoo.so", "libbar.so", "libc.so.6"]]
+holds=[]: Except.ok ()
+holds=[8020]: Except.ok ()
+holds=[8028]: Except.error "no common dependency index"
+witnessed.no-common: [["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libc.so.6", "libc.so.6", "libbar.so", "libfoo.so"],
+ ["libfoo.so", "libfoo.so", "libbar.so", "libc.so.6"],
+ ["libfoo.so", "libfoo.so", "libbar.so", "libc.so.6"]]
+holds=[]: Except.error "no common dependency index"
+holds=[8020]: Except.error "no common dependency index"
+holds=[8028]: Except.error "no common dependency index"

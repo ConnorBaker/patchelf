@@ -1,0 +1,114 @@
+[
+  {
+    "source": "witnessed",
+    "eager": false,
+    "status": 0,
+    "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libbar.so libc.so.6\n",
+    "stderr": ""
+  },
+  {
+    "source": "witnessed",
+    "eager": true,
+    "status": 0,
+    "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libbar.so libc.so.6\n",
+    "stderr": ""
+  },
+  {
+    "source": "witnessed.sole",
+    "eager": false,
+    "status": 0,
+    "stdout": "_DYNAMIC libfoo.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libfoo.so libc.so.6\n",
+    "stderr": ""
+  },
+  {
+    "source": "witnessed.sole",
+    "eager": true,
+    "status": 0,
+    "stdout": "_DYNAMIC libfoo.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libfoo.so libc.so.6\n",
+    "stderr": ""
+  },
+  {
+    "source": "witnessed-plain.base",
+    "eager": false,
+    "status": 0,
+    "stdout": "_DYNAMIC libfoo.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libfoo.so libc.so.6\n",
+    "stderr": ""
+  },
+  {
+    "source": "witnessed-plain.base",
+    "eager": true,
+    "status": 0,
+    "stdout": "_DYNAMIC libfoo.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libfoo.so libc.so.6\n",
+    "stderr": ""
+  },
+  {
+    "source": "witnessed-plain.sole",
+    "eager": false,
+    "status": 0,
+    "stdout": "_DYNAMIC libfoo.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libfoo.so libc.so.6\n",
+    "stderr": ""
+  },
+  {
+    "source": "witnessed-plain.sole",
+    "eager": true,
+    "status": 0,
+    "stdout": "_DYNAMIC libfoo.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libfoo.so libc.so.6\n",
+    "stderr": ""
+  },
+  {
+    "source": "witnessed.split",
+    "eager": false,
+    "status": 0,
+    "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libbar.so libc.so.6\n",
+    "stderr": ""
+  },
+  {
+    "source": "witnessed.split",
+    "eager": true,
+    "status": 0,
+    "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libbar.so libc.so.6\n",
+    "stderr": ""
+  },
+  {
+    "source": "witnessed.split.sole",
+    "eager": false,
+    "status": 0,
+    "stdout": "_DYNAMIC libfoo.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libfoo.so libc.so.6\n",
+    "stderr": ""
+  },
+  {
+    "source": "witnessed.split.sole",
+    "eager": true,
+    "status": 0,
+    "stdout": "_DYNAMIC libfoo.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libfoo.so libc.so.6\n",
+    "stderr": ""
+  },
+  {
+    "source": "witnessed-plain.split",
+    "eager": false,
+    "status": 0,
+    "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libbar.so libc.so.6\n",
+    "stderr": ""
+  },
+  {
+    "source": "witnessed-plain.split",
+    "eager": true,
+    "status": 0,
+    "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libbar.so libc.so.6\n",
+    "stderr": ""
+  },
+  {
+    "source": "witnessed-plain.split.sole",
+    "eager": false,
+    "status": 0,
+    "stdout": "_DYNAMIC libfoo.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libfoo.so libc.so.6\n",
+    "stderr": ""
+  },
+  {
+    "source": "witnessed-plain.split.sole",
+    "eager": true,
+    "status": 0,
+    "stdout": "_DYNAMIC libfoo.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libfoo.so libc.so.6\n",
+    "stderr": ""
+  }
+]
