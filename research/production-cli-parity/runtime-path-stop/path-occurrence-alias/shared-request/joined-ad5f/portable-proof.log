@@ -1,0 +1,38 @@
+Patchelf.Elf.ShrinkPath
+Patchelf.Elf.ResolutionCacheIO
+Patchelf.CLI
+Patchelf.CLI.Maps
+Patchelf.CLI.PathSharing
+Patchelf.CLI.FlagArgs
+Patchelf.CLI.OldSections
+Patchelf.CLI.RenameNames
+Patchelf.CLI.PathOccurrences
+Patchelf.CLI.PathRows
+Patchelf.CLI.Flags
+Patchelf.Main
+12
+142 331 33435 29979
+'Patchelf.CLI.OccurrenceComparison.goal_exact' depends on axioms: [propext, Quot.sound]
+'Patchelf.CLI.OccurrenceComparison.shrink_exact' depends on axioms: [propext, Quot.sound]
+'Patchelf.CLI.OccurrenceComparison.writer_selection' depends on axioms: [propext, Quot.sound]
+'Patchelf.CLI.OccurrenceComparison.secondary_exact' depends on axioms: [propext, Quot.sound]
+'Patchelf.CLI.OccurrenceComparison.write_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+13681 original constants reachable from main; 3634 have project names. Changed or absent types/bodies: [Patchelf.Elf.ShrinkPath.selectRole,
+ _private.Patchelf.CLI.PathRows.0.Patchelf.CLI.replaceMultiplePathsBytes.match_14,
+ Patchelf.CLI.replaceMultiplePathsBytes,
+ Patchelf.CLI.PathOccurrences.Evidence.place.match_8,
+ Patchelf.CLI.PathOccurrences.check.match_1,
+ Patchelf.CLI.PathOccurrences.Evidence.place.match_6,
+ Patchelf.CLI.PathOccurrences.roleGoal.match_6,
+ Patchelf.CLI.PathOccurrences.roleGoal.match_10,
+ Patchelf.CLI.PathOccurrences.roleGoal.match_3,
+ Patchelf.CLI.PathOccurrences.roleGoal.match_1,
+ Patchelf.CLI.PathOccurrences.roleGoal._sparseCasesOn_3,
+ Patchelf.CLI.PathOccurrences.roleGoal.match_8,
+ Patchelf.CLI.PathOccurrences.roleGoal,
+ Patchelf.CLI.flagFile]
+PreEquation.Patchelf.CLI.flagFile : flagFile = OriginalKernel.Patchelf.CLI.flagFile
+'PreEquation.Patchelf.CLI.flagFile' depends on axioms: [propext, Classical.choice, Quot.sound]
+PreEquation.main : main = OriginalKernel.main
+'PreEquation.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+Exact full project ledger, all three proof artifacts and independent kernel passed

@@ -1,0 +1,27 @@
+Patchelf.Elf.ShrinkPath
+Patchelf.Elf.ResolutionCacheIO
+Patchelf.CLI
+Patchelf.CLI.OldSections
+Patchelf.CLI.Maps
+Patchelf.CLI.PathSharing
+Patchelf.CLI.FlagArgs
+Patchelf.CLI.RenameNames
+Patchelf.CLI.PathOccurrences
+Patchelf.CLI.PathRows
+Patchelf/CLI/Flags.lean:1253:35: error: no such file or directory (error code: 4294967294)
+  file: Patchelf/CLI/../../../version
+Traceback (most recent call last):
+  File "/dev/shm/occurrence-review-sWV66uuV/reverse.py", line 16, in <module>
+    subprocess.run([sdk/'lean','-DwarningAsError=true','-o',f.with_suffix('.olean'),f.with_suffix('.lean')],cwd=w,env=env,check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '[PosixPath('/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean'), '-DwarningAsError=true', '-o', PosixPath('Patchelf/CLI/Flags.olean'), PosixPath('Patchelf/CLI/Flags.lean')]' returned non-zero exit status 1.
+Traceback (most recent call last):
+  File "/dev/shm/occurrence-review-sWV66uuV/replay.py", line 38, in <module>
+    execute([sys.executable,packet/'reverse.py',w,sdk,baseline],d,env)
+  File "/dev/shm/occurrence-review-sWV66uuV/replay.py", line 13, in execute
+    return subprocess.run(cmd,cwd=cwd,env=env,check=True,**kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/python3', PosixPath('/dev/shm/occurrence-review-sWV66uuV/reverse.py'), PosixPath('/tmp/tmpaijf510n/lean'), PosixPath('/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin'), PosixPath('/tmp/tmpaijf510n/baseline.json.gz')]' returned non-zero exit status 1.

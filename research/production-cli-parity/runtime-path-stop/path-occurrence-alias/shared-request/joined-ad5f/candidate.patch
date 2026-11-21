@@ -1,0 +1,101 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1125,8 +1125,7 @@
+             (k,if k == 1 then (a.replacements.reverse.lookup val).getD val else val)
+           return ← publishPathOrNeeded a opts path input (← foreignPathFlags a edited) (some finalGoal)
+       let refs ← IO.ofExcept (v.dynamicStrings pathInput)
+-      let last := fun (tag : Nat) => (refs.filter (fun (k,_) => k == tag)).back?.map Prod.snd
+-      let old := (last 29).orElse (fun _ => last 15)
++      let old := (ShrinkPath.occurrences refs Prod.fst Prod.snd).1
+       if !a.has "--shrink-rpath" then
+         request := (a.pathValue "--add-rpath").map (appendPathComponent (old.getD {}))
+       else if let some old := old then
+--- a/lean/Patchelf/CLI/PathOccurrences.lean
++++ b/lean/Patchelf/CLI/PathOccurrences.lean
+@@ -52,19 +52,16 @@
+   let path := written
+   let tag := if force then 15 else 29
+   let refs := r.strings
+-  let run := refs.toList.zipIdx.reverse.findSome? fun ((k,_),i) => if k == 29 then some i else none
+-  let rp := refs.toList.zipIdx.reverse.findSome? fun ((k,_),i) => if k == 15 then some i else none
+-  let some i := run.orElse (fun _ => rp) | return if raw.isEmpty then refs else refs.push (tag,some path)
++  let (some i,other) := ShrinkPath.occurrences refs.zipIdx (·.1.1) Prod.snd (!force)
++    | return if raw.isEmpty then refs else refs.push (tag,some path)
+   let some (_,some old) := refs[i]? | throw "invalid selected path occurrence"
+   let converted := refs.set! i (tag,some path)
+   if old == raw then return converted
+-  if !force && run.isSome then
+-    if let some other := rp then
+-      let some (_,index) := (r.rows.filter (fun row => pathStringTag row.1))[i]?
+-        | throw "missing selected path index"
+-      if raw.size > old.size || (← shared src v r linked (index+old.size)) then
+-        return converted.set! other (15,some path)
+-  return converted
++  let some j := other | return converted
++  let some (_,index) := (r.rows.filter (fun row => pathStringTag row.1))[i]?
++    | throw "missing selected path index"
++  return if raw.size > old.size || (← shared src v r linked (index+old.size)) then
++    converted.set! j (15,some path) else converted
+ 
+ def goal (src : ByteArray) (s : PathNameSource) (raw : ByteArray) (force : Bool) :
+     Except String PathNameMeaning := do
+--- a/lean/Patchelf/CLI/PathRows.lean
++++ b/lean/Patchelf/CLI/PathRows.lean
+@@ -35,9 +35,8 @@
+     let fail := fun s => Run.badPrecondition "replace path" s
+     let some rows := e.dynamic | throw (fail "missing DYNAMIC")
+     let some pool := e.dynstr | throw (fail "missing string pool")
+-    let rp := finalTagIndex rows .rpath
+-    let run := finalTagIndex rows .runpath
+-    let some i := run.orElse fun _ => rp | throw (fail "missing source path")
++    let (some i,other) := ShrinkPath.occurrences rows.zipIdx (fun r => r.1.tag.encodeU64.toNat)
++        Prod.snd (!opts.forceRpath) | throw (fail "missing source path")
+     let some src := rows[i]? | throw (fail "missing source path")
+     let some old := pool.lookup src.value.toNat | throw (fail "invalid source path")
+     let tag := if opts.forceRpath then DynTag.rpath else .runpath
+@@ -58,18 +57,16 @@
+         else return .bytes (rewritePathRange converted (strings.offset.val+lo) (strings.offset.val+hi) data)
+     if old == data then return .bytes converted
+     let exclusive := Prod.fst <$> selected
+-    let also := if !opts.forceRpath && run.isSome then rp else none
+     -- Upstream's choice of secondary reference is independent of whether
+     -- our writer may safely reuse the source bytes (e.g. a program-only NOTE).
+-    let replaceOther ← if also.isSome && data.size ≤ old.size then
+-      upstreamPathShared input e pool (start + old.size)
+-    else pure (decide (data.size > old.size))
++    let also ← other.filterM fun _ => if old.size < data.size then pure true
++      else upstreamPathShared input e pool (start + old.size)
+     let initialBytes := exclusive.elim pool.bytes fun (lo, hi) => rewritePathRange pool.bytes lo hi data
+     let dest := initialBytes.size
+     let pool := ((StringTable.mk initialBytes).appendPathBytes data).toTable
+     let rows := rows.mapIdx fun n d =>
+       if n == i then { tag, value := dest.toUInt64 }
+-      else if replaceOther && also == some n then { d with value := dest.toUInt64 } else d
++      else if also == some n then { d with value := dest.toUInt64 } else d
+     let target := Adapter.applyOpt e e.dynamicIdx (some rows) .dynamic
+     return .bytes (← (encodePathEditWith opts input e (Adapter.applyOpt target e.dynstrIdx (some pool) .strtab)).mapError fail)
+ 
+--- a/lean/Patchelf/Elf/ShrinkPath.lean
++++ b/lean/Patchelf/Elf/ShrinkPath.lean
+@@ -57,11 +57,19 @@
+     IO ByteArray :=
+   select (fun file => return (← libraryMachine file) == some machine) (components path) prefixes needed
+ 
++/-- Elect the last RUNPATH or fall back to the last RPATH. A non-forced SET
++may also retarget a separate RPATH when a RUNPATH was present. -/
++def occurrences (rows : Array α) (tag : α → Nat) (value : α → β) (includeRpath := false) :
++    Option β × Option β :=
++  let last := fun k => (rows.findRev? fun r => tag r == k).map value
++  match last 29 with
++  | some r => (some r, if includeRpath then last 15 else none)
++  | none => (last 15, none)
++
+ /-- Elect the source path and ordered dependencies of one consumer. -/
+ def selectRole [Monad m] (probe : ByteArray → m Bool) (prefixes : List ByteArray)
+     (rows : Array (Nat × ByteArray)) : m (Option ByteArray) := do
+-  let last := fun tag => (rows.filter (fun (k,_) => k == tag)).back?.map Prod.snd
+-  let some old := (last 29).orElse (fun _ => last 15) | return none
++  let some old := (occurrences rows Prod.fst Prod.snd).1 | return none
+   let names := rows.toList.filterMap fun (k,s) => if k == 1 then some s else none
+   return some (← select probe (components old) prefixes names)
+ 
