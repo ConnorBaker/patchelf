@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-21 13:09 UTC",
+  "updated_utc": "2026-11-21 13:11 UTC",
   "objective": "One concise executable ELF denotation from which safe upstream-style transformations are computed and proved; actual source usefulness, emitted interpretation and retained observations.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -251,6 +251,25 @@
       "status_at_87a": "Selected in 5f201abfd227f1077efc1d0b3f995ef45c942b7d",
       "cost_at_87a": "160 files / 36,665 physical / 32,932 nonblank. +147 physical and +139 nonblank vs preceding integration.",
       "status": "Version-preserving retry selected in ffead41498a3a571e06d4fc5ee2f55ae92ccfdb5"
+    },
+    "earlier_linked_alias": {
+      "source": "d510ef4c9435e62edfac3091cc38871012d67b6bc11cadab99ae9dc1a59e2fe0",
+      "selected": "ffead4149",
+      "request": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so"
+      ],
+      "linked_control": "Root independently walked SHT_DYNAMIC and its linked STRTAB on source and ordinary outputs. Selected rewrites both NEEDED and AUDIT to foo.so. Upstream rewrites NEEDED and retains AUDIT as libchoice.so. With new name VER_2 both editors retain linked AUDIT.",
+      "mapped_control": "Reviewer reports both mapped NEEDED still original under upstream (guest 35); selected changes them (guest 88). A fresh provider placement preserves nine roles and returns 88. Source-to-public success under the selected ordinary route is false for the full request on this fixture. New realization under review."
+    },
+    "whole_concision_candidate": {
+      "source": "c92c8d1436b2352795c68f6a4abe5803fe658df2",
+      "parent": "ffead41498a3a571e06d4fc5ee2f55ae92ccfdb5",
+      "scope": "Unselected. Two production files, net -77 physical vs selected. Removing 42 public branch-specific projections and 24 simp registrations affects downstream proof scripts; same facts remain available through the shared section reading. The direct search uses core findSome? for both modes. Native and combined proof checks pending.",
+      "ordinary_evidence": "lean-api-audits/mixed-plan-feasibility/core-search/protected/README.md"
     }
   },
   "continuation": {
