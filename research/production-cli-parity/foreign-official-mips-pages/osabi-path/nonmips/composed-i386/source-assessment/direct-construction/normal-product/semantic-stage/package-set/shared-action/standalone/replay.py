@@ -45,3 +45,7 @@ with tempfile.TemporaryDirectory() as td:
     cases=run('lean','-DwarningAsError=true','StandaloneCases.lean',cwd=w,env=dict(os.environ,ELF_FILES=str(d)),capture_output=True,text=True)
     assert cases.stdout==(here/'qualified.log').read_text(),cases.stdout
     print(f'{len(target)} compiler-bound modules, {len(changed)} rebuilt, both kernels, 16 literal calls, six qualifications/readbacks.')
+    if a.qemu:
+        from guests import check
+        check(a.qemu,a.loader,a.libc,d,here)
+        print('Eleven guest launches matched the installed and missing providers and the versioned bindings.')
