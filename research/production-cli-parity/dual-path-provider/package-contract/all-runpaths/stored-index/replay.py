@@ -43,6 +43,10 @@ with tempfile.TemporaryDirectory(prefix='stored-package-replay-') as tmp:
         (work/(n+'.lean')).write_bytes((here/(n+'.lean')).read_bytes())
     for n in ['Selected','Runtime','Qualify','Election','Decode','SourceAction','Package','RowEdit','Stored','Apply','Bench']:
         run(sdk/'lean','-DwarningAsError=true','-o',n+'.olean',n+'.lean')
+    run(sdk/'lean','-c','Stored.c','Stored.lean')
+    generated=(work/'Stored.c').read_text()
+    body=generated.split('l_PackageRpath_Stored_construct(lean_object* x_1,',1)[1].split('\n}',1)[0]
+    assert ' = l_PackageRpath_Stored_pickImpl(' in body
     for n in ['Package','Stored','RowEdit']:run(sdk/'leanchecker',n)
     ledger=graph(['Stored','Package'],sdk,work,lower)
     if options.record:(here/'bindings.json').write_text(json.dumps(ledger,indent=2)+'\n')
