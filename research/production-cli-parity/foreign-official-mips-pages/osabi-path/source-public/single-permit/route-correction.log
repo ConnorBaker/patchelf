@@ -1,0 +1,25 @@
+'OsAbiCheck.SinglePermit.resource' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OsAbiCheck.source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OsAbiCheck.reached' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OsAbiCheck.file' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OsAbiCheck.verifiedFile' depends on axioms: [propext, Classical.choice, Quot.sound]
+free/0/false: ok 71420
+free/0/true: ok 71420
+free/3/false: ok 71420
+free/3/true: ok 71420
+split/0/false: ok 71696
+split/0/true: ok 71696
+split/3/false: ok 71696
+split/3/true: ok 71696
+at7/0/false: refused OSABI changes an original file or mapped object payload
+at7/0/true: refused OSABI changes an original file or mapped object payload
+at7/3/false: refused OSABI changes an original file or mapped object payload
+at7/3/true: refused OSABI changes an original file or mapped object payload
+at8/0/false: ok 71697
+at8/0/true: ok 71697
+at8/3/false: ok 71697
+at8/3/true: ok 71697
+single identity/false: ok 71420
+single identity/true: ok 71420
+182 source inputs bound; GroupFile kernel PASS; 14 predictions and four source refusals match
+isolated successor elapsed 13.051s; baseline remains immutable

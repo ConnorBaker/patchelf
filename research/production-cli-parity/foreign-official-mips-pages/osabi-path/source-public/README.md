@@ -63,3 +63,10 @@ frame `af6f50e0e`; no-cache source `e13fec572`; complete original/final nine/rea
 `bbfe6e6f`; actual dispatch/parser/ABI leaves supplied by interp_source and frozen
 here. The final source-bound receipt includes the exact variants, rather than
 requiring any contributor's scratch directory.
+
+A routing-only correction classifies `Header.lean` as a research input from
+canonical `candidate/Header.lean`, although the original donor stored its artifact
+alongside product modules. The standalone replay now requires106 supplied inputs
+(including two Cli modules) and rebuilds76 research modules, with the identical
+182-input graph and proof source bytes. The original receipt's107/75 counts
+describe the first donor layout, not production ownership.

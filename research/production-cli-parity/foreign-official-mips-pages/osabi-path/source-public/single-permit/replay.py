@@ -18,6 +18,7 @@ with tempfile.TemporaryDirectory(prefix='single-permit-package-',dir='/dev/shm')
  data=subprocess.check_output(['git','-C',repo,'show','783b3d84d:'+single]);(t/'source/SinglePermit.lean').write_bytes(data)
  routes['GroupSource']={'local':'source/GroupSource.lean'};routes['SinglePermit']={'local':'source/SinglePermit.lean'}
  del routes['HeaderPermit'];del new['nodes']['HeaderPermit']
+ routes['Header']={'commit':'b1780f256','path':'research/production-cli-parity/foreign-official-mips-pages/osabi-path/candidate/Header.lean'}
  node=new['nodes']['GroupSource'];node['imports']=[('SinglePermit' if n=='HeaderPermit' else n) for n in node['imports']]
  for n in ['GroupSource','SinglePermit']:
   b=(t/'source'/f'{n}.lean').read_bytes();new['nodes'][n]=dict(source=sha(b),physical=len(b.splitlines()),nonblank=sum(bool(x.strip()) for x in b.splitlines()),imports=node['imports'] if n=='GroupSource' else ['HeaderResource'])
@@ -34,6 +35,7 @@ with tempfile.TemporaryDirectory(prefix='single-permit-package-',dir='/dev/shm')
  code=code.replace("inputs={'free':free", "section=bytearray(free);struct.pack_into('<II',section,struct.unpack_from('<I',section,32)[0]+36*40+16,7,1)\n inputs={'section':section,'free':free")
  if a.baseline_imports:
   tiers=[Path(x) for x in a.baseline_imports.split(':')]
+  tiers.append(Path(rest[rest.index('--product')+1]))
   for n in new['nodes']:
    if n in changed or 'product'in routes[n]:continue
    rel=Path(*n.split('.'));f=next(q/rel.with_suffix('.olean') for q in tiers if(q/rel.with_suffix('.olean')).exists());assert sha(f.read_bytes())==old['nodes'][n]['olean'],n
