@@ -1,0 +1,76 @@
+--- a/ProviderEffect.lean
++++ b/ProviderEffect.lean
+@@ -1,4 +1,5 @@
+-import ProviderPlan
++import RankedProvider
++import RenameGoal
+ import RetryBinding
+ import NominalSpellingEffect
+ import NoteByUse
+@@ -6,16 +7,14 @@
+ open Patchelf.Elf ClassView StoredNeeded MappedRequirements NeededReplacement ClassView.NeededRoleRows VersionWord.Joint
+ namespace ProviderSource
+ set_option linter.unusedSimpArgs false
+-abbrev rawAction (ps : List Names) (r : StringRefs) := r.map fun (k,n) => (k,if k==1 then rename ps n else n)
+-def rawCheck (src out : ByteArray) (old : List StringRefs) (ps : List Names) : Except String Unit := do
+-  let after ← if out == src then pure old else (← view out).stringRoles out pathStringTag
+-  need (after == old.map (rawAction ps)) "replacement changes retained dynamic strings"
+-structure Evidence (src : ByteArray) (ps : List Names) (s : Source) (before : List StringRefs) where
++structure Evidence (src : ByteArray) (path : Option ByteArray) (ps : List Names) (s : Source) (before : List MixedStorage.Part) where
+   ws : Words
+   target : Source
+-  oldRead : (do (← view src).stringRoles src pathStringTag) = .ok before
+-  newRead : (do (← view (emit src ws)).stringRoles (emit src ws) pathStringTag) = .ok (before.map (rawAction ps))
+-  alt : providerPathSpelling src none ps (fun out => rawCheck src out before ps) = .ok (emit src ws)
++  after : List MixedStorage.Part
++  oldRead : observeRows src = .ok before
++  newRead : observeRows (emit src ws) = .ok after
++  good : goal path ps before after = true
++  alt : providerPathSpelling src path ps (fun out => callback src out path before ps) true = .ok (emit src ws)
+   emitted : elect (emit src ws) = .ok (some target)
+   nominal : Effect src (emit src ws) ps
+   objs : s.objectData = target.objectData
+@@ -23,13 +22,14 @@
+   ops : retainForeignOperands src (emit src ws) = .ok ()
+   rel : retainRuntimeRelocations src (emit src ws) = .ok ()
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+-def evidence (src : ByteArray) (ps : List Names) (o : Owner src) (codes : List Nat) :
+-    Except String ((before : List StringRefs) × Evidence src ps o.source before) := do
+-  let some ⟨ws,plan⟩ := Feasibility.providerExact src none ps o.source true codes | throw "no licensed original provider coordinates"
++set_option maxHeartbeats 1000000 in
++def evidence (src : ByteArray) (path : Option ByteArray) (ps : List Names) (o : Owner src) (left right : Nat) (codes : List Nat) :
++    Except String ((before : List MixedStorage.Part) × Evidence src path ps o.source before) := do
++  let some ⟨ws,plan⟩ := ranked src path ps o.source path.isNone true left right codes | throw "no licensed original provider coordinates"
+   let ⟨vld⟩ ← needProof (Licensed src ws []) "invalid index assignment"
+   let p ← MixedStorage.whole src ws o vld
+-  let ⟨before,oldRead⟩ ← record (do (← view src).stringRoles src pathStringTag)
+-  let ⟨action⟩ ← needProof (p.nine = before.map (rawAction ps)) "projected names differ"
++  let ⟨before,oldRead⟩ ← record (observeRows src)
++  let ⟨action⟩ ← needProof (goal path ps before p.nine = true) "projected names differ"
+   let s := o.source
+   let t := p.target
+   let ⟨v⟩ ← needProof (s.view.format.wide = t.view.format.wide ∧ s.view.format.msb = t.view.format.msb ∧
+@@ -47,21 +47,8 @@
+     · simp [retainForeignOperands,same,pure,Except.pure]
+     · simp [retainForeignOperands,same,o.header,show o.source.view.linuxI386 src = true from ok.2,
+         p.retained,nb,na,bind,Except.bind,pure,Except.pure]
+-  have fresh := p.nineRead.trans (congrArg Except.ok action)
+-  have ck : rawCheck src (emit src ws) before ps = .ok () := by
+-    unfold rawCheck
+-    by_cases same : (emit src ws == src) = true
+-    · have h := eq_of_beq same
+-      rw [h,oldRead] at fresh
+-      have eq : (before == before.map (rawAction ps)) = true := beq_iff_eq.mpr (Except.ok.inj fresh)
+-      simp [same,eq,need,bind,Except.bind,pure,Except.pure]
+-    · simp only [if_neg same]
+-      cases h : view (emit src ws) with
+-      | error e => simp [h,bind,Except.bind] at fresh
+-      | ok v =>
+-        simp only [h,bind,Except.bind] at fresh
+-        simp [fresh,need,bind,Except.bind,pure,Except.pure]
+-  return ⟨before,ws,t,oldRead,fresh,by
++  have ck := callback_ok oldRead p.nineRead action
++  return ⟨before,ws,t,p.nine,oldRead,p.nineRead,action,by
+     obtain ⟨owners,vs,h1,h2⟩ := eff
+     have nom : checkObservation true (owners.map (StoredNeeded.action ps),vs) (emit src ws) = .ok () := by
+       simp [checkObservation,h2,bind,Except.bind,pure,Except.pure]

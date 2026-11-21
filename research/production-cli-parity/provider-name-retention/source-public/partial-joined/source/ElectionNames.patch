@@ -1,0 +1,25 @@
+--- a/ElectionNames.lean
++++ b/ElectionNames.lean
+@@ -1,3 +1,4 @@
++import CurrentRoleReads
+ import Patchelf.Elf.PathRoleRequest
+ import FactorAction
+ open Patchelf.Elf ClassView StoredNeeded MappedRequirements
+@@ -15,7 +16,7 @@
+   obtain ⟨sym,_,h⟩ := bound h
+   obtain ⟨defs,_,h⟩ := bound h
+   cases h
+-  simp [View.mappedRefs,View.mappedStringTable,hd,hp,hr,bind,Except.bind,pure,Except.pure]
++  simp [View.mappedRefs,View.mappedRefsWith,View.mappedStringTable,hd,hp,hr,bind,Except.bind,pure,Except.pure]
+ private theorem role_list {os : List Nat} {v : View} (h : os.mapM (readRole v b ls) = .ok rs) :
+     os.mapM (fun o => v.mappedRefs b ls o) = .ok (rs.map (·.strings)) := by
+   induction os generalizing rs with
+@@ -40,7 +41,7 @@
+     obtain ⟨rs,hm,h⟩ := bound h
+     obtain ⟨data,_,h⟩ := bound h
+     cases h
+-    simp [hv,View.stringRoles,hlink,hl,ho,role_list hm,Source.names,bind,Except.bind,pure,Except.pure]
++    simp [hv,stringRoleReads,hlink,hl,ho,role_list hm,Source.names,bind,Except.bind,pure,Except.pure]
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+ 
+ def renamedRows (ps : List Names) (rs : List StringRefs) :=

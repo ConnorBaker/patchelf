@@ -1,0 +1,121 @@
+--- a/PublicAction.lean
++++ b/PublicAction.lean
+@@ -3,65 +3,89 @@
+ open Patchelf Elf CLI ClassView StoredNeeded MappedRequirements NeededReplacement
+ namespace MixedStorage
+ private theorem ioPure (x : α) (k : α → IO β) : ((pure x : IO α) >>= k) = k x := rfl
+-private theorem path_only (opt : Options) (file : System.FilePath) (h : linuxMips32 b = false) :
+-    publishPathFile (Mixed.args false) opt file b d = (do
+-      publishFlagFile (Mixed.args false) opt file b d none
++private theorem path_only (text oldName newName : ByteArray) (opt : Options) (file : System.FilePath) (h : linuxMips32 b = false) :
++    publishPathFile (Mixed.args text oldName newName false) opt file b d = (do
++      publishFlagFile (Mixed.args text oldName newName false) opt file b d none
+       if b != d then warnKeptSymbol b d) := by
+-  have no : ordinaryI386Imports (Mixed.args false) b = none := rfl
+-  have yes : (Mixed.args false).ordinaryPathSet = false := rfl
+-  have path : ((Mixed.args false).pathValue "--set-rpath").isSome = true := rfl
++  have no : ordinaryI386Imports (Mixed.args text oldName newName false) b = none := rfl
++  have yes : (Mixed.args text oldName newName false).ordinaryPathSet = false := rfl
++  have path : ((Mixed.args text oldName newName false).pathValue "--set-rpath").isSome = true := rfl
+   simp [path,publishPathFile,yes,no,publishedMipsRoles,retainMipsRoles,h,pure,Except.pure,IO.ofExcept]
+   try rfl
+ 
+ set_option smartUnfolding false
+ set_option linter.unusedSimpArgs false
+-theorem publish (opt : Options) (file : System.FilePath) (mode : opt.forceRpath = false)
++theorem publish (text oldName newName : ByteArray) (opt : Options) (file : System.FilePath) (mode : opt.forceRpath = false)
+     (header : b[4]? = some 1) (foreign : linuxMips32 b = false)
+-    (evidence : PathOccurrences.evidence b "$ORIGIN/a".toUTF8 false = .ok (.registered none))
++    (evidence : PathOccurrences.evidence b text false = .ok (.registered none))
+     (cacheReads : ∃ ss st, (noRuntimeCache b.size).run b = .ok ((),ss) ∧ (noRuntimeCache dst.size).run dst = .ok ((),st))
+     (ob : osPathPayloads b = .ok #[]) (oa : osPathPayloads dst = .ok #[])
+-    (roles : RoleRequest b dst (some (29,"$ORIGIN/a".toUTF8)) Mixed.names stringRefTag)
++    (roles : RoleRequest b dst (some (29,text)) (Mixed.names oldName newName) stringRefTag)
+     (reloc : retainRuntimeRelocations b dst = .ok ()) (ops : retainForeignOperands b dst = .ok ()) :
+-    publishPathOrNeeded (Mixed.args false) opt file b dst = (do
++    publishPathOrNeeded (Mixed.args text oldName newName false) opt file b dst = (do
+       Mixed.written (opt.outputPath.getD file) dst
+       if b != dst then warnKeptSymbol b dst) := by
+   obtain ⟨ss,st,l,rr⟩ := cacheReads
+   have cache : cachePublication b dst (fun _ => .error "") = .ok dst := by
+     unfold cachePublication
+     by_cases differs : ((b[4]? == some 1 || b[5]? == some 2) && b != dst) = true <;> simp [differs,l,rr,pure,Except.pure,bind,Except.bind]
+-  have done := Mixed.published opt file mode header evidence ob oa roles
++  have done := Mixed.published text oldName newName opt file mode header evidence ob oa roles
+   unfold publishPathOrNeeded
+   simp only [cacheRemovalPublication,Bool.false_and,Bool.false_eq_true,if_false,cache,IO.ofExcept,ioPure]
+-  change (do IO.ofExcept (retainRuntimeRelocations b dst); IO.ofExcept (retainForeignOperands b dst); publishPathFile (Mixed.args false) opt file b dst) = _
+-  simp only [reloc,ops,IO.ofExcept,ioPure,path_only opt file foreign,done]
++  change (do IO.ofExcept (retainRuntimeRelocations b dst); IO.ofExcept (retainForeignOperands b dst); publishPathFile (Mixed.args text oldName newName false) opt file b dst) = _
++  simp only [reloc,ops,IO.ofExcept,ioPure,path_only text oldName newName opt file foreign,done]
+   try rfl
+ private theorem finish (act : IO Unit) : (act >>= pure) = act := by
+   funext w; change EST.bind _ _ w = _; cases h : act w <;> simp only [EST.bind,h] <;> rfl
+ set_option smartUnfolding false
+ set_option linter.unusedSimpArgs false
+-set_option maxHeartbeats 600000 in
+-theorem reached {w w' : Void IO.RealWorld} (file : System.FilePath)
+-    (read : IO.FS.readBinFile file w = .ok src w')
+-    (header : src[4]? = some 1) (opts : Options) (mode : opts.forceRpath=false)
+-    (original : ∃ why, setClassPath src "$ORIGIN/a".toUTF8 false none (opts.pageSize.getD 4096) false = .error why)
+-    (success : mixedPathSpelling src "$ORIGIN/a".toUTF8 Mixed.names = .ok dst) :
+-    flagFile (Mixed.args false) opts file w = (do
+-      publishPathOrNeeded (Mixed.args false) opts file src dst) w' := by
+-  obtain ⟨why,failed⟩ := original
++inductive Choice (src path old newName : ByteArray) (page : Nat) (dst : ByteArray) : Bool → Prop where
++  | joint (prior : setClassPath src path false none page false = .error why)
++      (realized : mixedPathSpelling src path (Mixed.names old newName) = .ok dst) : Choice src path old newName page dst false
++  | earlier {mid proposed} (prior : setClassPath src path false none page false = .ok mid)
++      (realized : checkedProvider mid (Mixed.names old newName) 4096 = .ok proposed)
++      (chosen : originalProviderSet src proposed path (Mixed.names old newName) false true = .ok dst) : Choice src path old newName page dst true
++
++private theorem renameIO (h : checkedProvider src (Mixed.names oldName newName) 4096 = .ok dst) :
++    foreignPathFlags (Mixed.args path oldName newName false) src = pure dst := by
++  change (do let _ ← (pure PUnit.unit : IO Unit)
++             let bytes ← IO.ofExcept (checkedProvider src (Mixed.names oldName newName) 4096)
++             let out ← (pure bytes : IO ByteArray)
++             pure out) = _
++  rw [h]; rfl
++
++set_option maxHeartbeats 3000000 in
++theorem reached (text oldName newName : ByteArray) {w w' : Void IO.RealWorld} (file : System.FilePath)
++    (read : IO.FS.readBinFile file w = .ok src w') (header : src[4]? = some 1)
++    (opts : Options) (mode : opts.forceRpath=false)
++    (picked : Choice src text oldName newName (opts.pageSize.getD 4096) dst serial) :
++    flagFile (Mixed.args text oldName newName false) opts file w = (do
++      if serial then Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
++      publishPathOrNeeded (Mixed.args text oldName newName false) opts file src dst) w' := by
+   have class32 : (src[4]? == some 1) = true := by simp [header]
+   have joined : (do pure PUnit.unit; pure src : Except String ByteArray) = .ok src := rfl
+-  unfold flagFile
+-  change EST.bind (IO.FS.readBinFile file) _ w = _
+-  simp only [EST.bind,read]
+-  simp (config := {iota := true}) only [Mixed.args,mode,class32,ordinaryI386Set,FlagArgs.ordinaryPathSet,
++  cases picked
++  all_goals unfold flagFile
++  all_goals change EST.bind (IO.FS.readBinFile file) _ w = _
++  all_goals simp only [EST.bind,read]
++  all_goals simp (config := {iota := true}) only [Mixed.args,mode,class32,ordinaryI386Set,FlagArgs.ordinaryPathSet,
+     FlagArgs.has,FlagArgs.value,FlagArgs.pathValue,FlagArgs.bytesValue,FlagArgs.byteStrings,FlagArgs.editsSearchPath,
+     List.contains_nil,List.contains_cons,List.lookup_cons,List.lookup_nil,List.isEmpty_cons,List.isEmpty_nil,
+     List.all_nil,List.all_cons,List.any_nil,List.filterMap_nil,List.filterMap_cons,Option.bind_none,Option.map_none,
+     Option.isSome_none,Option.bind_some,Option.map_some,Option.getD_some,Option.isNone_none,Option.isSome_some,
+     Bool.true_or,Bool.or_true,Bool.false_or,Bool.true_and,Bool.and_true,Bool.false_and,Bool.and_false,
+     Bool.not_true,Bool.not_false,Bool.false_eq_true,if_false,if_true,ioPure,String.reduceBEq,Sum.getRight?,Sum.getLeft?,Mixed.names,Sum.elim,Bool.or_false,not_false_eq_true,
+-    joined,finish,failed,List.length_cons,List.length_nil,Nat.reduceAdd,List.all_cons,List.all_nil,success,decide_true,decide_false,beq_self_eq_true]
+-  try simp only [show [("libchoice.so".toUTF8,"VER_2".toUTF8)] = Mixed.names from rfl,success]
+-  try rfl
++    joined,finish,List.length_cons,List.length_nil,Nat.reduceAdd,List.all_cons,List.all_nil,decide_true,decide_false,beq_self_eq_true]
++  case joint why prior run =>
++    simp only [prior,List.length_cons,List.length_nil,Nat.reduceAdd,beq_self_eq_true,if_true,
++      show [(oldName,newName)] = Mixed.names oldName newName from rfl,run,ioPure]
++    try rfl
++  case earlier mid proposed prior run chosen =>
++    have selected := renameIO (path:=text) run
++    simp (config := {zeta := false}) only [prior,beq_self_eq_true,Bool.true_and,Bool.and_true,if_true,if_false]
++    change (Patchelf.Log.debug _ >>= fun _ => foreignPathFlags (Mixed.args text oldName newName false) mid >>= fun b => do
++      let out ← IO.ofExcept (originalProviderSet src b text (Mixed.names oldName newName) false true)
++      publishPathOrNeeded (Mixed.args text oldName newName false) opts file src out) w' = _
++    rw [selected,ioPure,chosen]; rfl
+ end MixedStorage
+ #print axioms MixedStorage.reached

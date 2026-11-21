@@ -1,0 +1,32 @@
+--- a/EarlierWorld.lean
++++ b/EarlierWorld.lean
+@@ -1,5 +1,8 @@
++import EarlierStored
++import NominalSpellingEffect
+ import EarlyNames
+-import FitWords
++import PathStage
++import FitEquation
+ import Winner
+ open Patchelf.Elf ClassView StoredNeeded MappedRequirements NeededReplacement ClassView.NeededRoleRows VersionWord.Joint
+ namespace EarlierSource
+@@ -43,10 +46,15 @@
+   match state : fittedSource src name false page (some old) with
+   | .error e =>
+     return ⟨fun _ _ h => by rw [replaceSlot_stage,state] at h; cases h⟩
+-  | .ok _ =>
+-    let fit ← fitWords src old name page
+-    let ⟨safe⟩ ← finishNames src path [(old,name)] o fit.val
+-    return ⟨fun _ _ h => (fit.property _ h).symm ▸ safe _⟩
++  | .ok none => throw "identity provider fit"
++  | .ok (some a) =>
++    let ⟨ws,fit⟩ ← ProviderSource.fittedOrdinary src name o (some old) a
++    let ⟨safe⟩ ← finishNames src path [(old,name)] o ws
++    return ⟨fun b _ h => by
++      rw [replaceSlot_stage,state] at h
++      have exactFit : fittedBody src name page (some old) a = .ok b := h
++      rw [fit] at exactFit
++      exact (Except.ok.inj exactFit) ▸ safe _⟩
+ 
+ def Winner (src path old name : ByteArray) (page : Nat) : Prop :=
+   let ps := [(old,name)]

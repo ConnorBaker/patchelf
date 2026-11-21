@@ -1,0 +1,29 @@
+--- a/ObjectElection.lean
++++ b/ObjectElection.lean
+@@ -39,7 +39,7 @@
+ theorem objectLocations_emitted (v : View) (src : ByteArray) (ws : Words)
+     (cells : ∀ t ∈ v.sections.zipIdx.toList, SymbolCellsCovered v src ws t) :
+     objectLocations v (emit src ws) = objectLocations v src := by
+-  unfold objectLocations
++  unfold objectLocations objectLocationsWith objectLocationsAt
+   simp only [bind_pure,← Array.forIn_toList]
+   apply loop_eq
+   intro tab ht acc
+@@ -50,14 +50,16 @@
+     simp only [hs,Bool.false_eq_true,↓reduceIte,emit_size,pure_bind,field_kept _ _ _ _ _ header]
+     congr 1 <;> try rfl
+     funext ignored
++    unfold objectRowsAt
+     simp only [Std.Legacy.Range.forIn_eq_forIn_range']
+     congr 1 <;> try rfl
++    simp only [bind_pure,Bool.false_eq_true,if_false,pure_bind]
+     apply loop_eq
+     intro j hj x
+     have lt : j < tab.1.file.len/v.format.symbol.size := by simpa [Std.Legacy.Range.size] using hj
+     obtain ⟨sym,owner⟩ := rows ⟨j,lt⟩
+     dsimp only at sym owner
+-    rw [field_kept _ _ _ _ _ sym]
++    simp only [field_kept _ _ _ _ _ sym]
+     let idx := v.format.field src v.format.symbol (tab.1.file.pos+j*v.format.symbol.size) .link
+     by_cases inactive : (v.format.field src v.format.symbol (tab.1.file.pos+j*v.format.symbol.size) .info % 16 != 1 ||
+       v.format.field src v.format.symbol (tab.1.file.pos+j*v.format.symbol.size) .fileSize == 0 || idx == 0) = true

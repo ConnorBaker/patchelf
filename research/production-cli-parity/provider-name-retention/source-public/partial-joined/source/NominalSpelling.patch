@@ -1,0 +1,11 @@
+--- a/NominalSpelling.lean
++++ b/NominalSpelling.lean
+@@ -62,7 +62,7 @@
+     (unversioned : rows.any (fun r => r.1 == 0x6fffffff || r.1 == 0x6ffffffe) = false) :
+     contents (select bs.size) bs = .ok ((v.format,rows.filterMap fun (tag,w) =>
+       if tag == 1 then some (⟨false,w,⟨rt.bytes bs⟩,⟨pool.file.bytes bs⟩⟩ : Site) else none),none) := by
+-  unfold select
++  unfold select selectWith
+   unfold dynamicShape at idx
+   simp only [contents_bind,headerRead,ok_bind_value,pure_bind,contents_lift,first,backing,contents_guard,geometry,
+     need,if_true,r,idx,ownerRow,caps,link,stringTable,strtab,strsz,scalar,contents_fetch,

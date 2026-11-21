@@ -1,0 +1,38 @@
+--- a/EarlyNames.lean
++++ b/EarlyNames.lean
+@@ -1,26 +1,26 @@
++import NoteByUse
++import NoteSelectors
+ import RoleLaw
+ import OutputFrame
+ import RepairRange
+-import CertifiedPlan
++import RenameGoal
++import RetryBinding
+ open Patchelf.Elf ClassView StoredNeeded MappedRequirements NeededReplacement ClassView.NeededRoleRows VersionWord.Joint
+ namespace EarlierSource
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+ deriving instance DecidableEq for MappedVersym.Table
+-abbrev Nine (src dst path : ByteArray) (ps : List Names) := RoleRequest src dst (some (29,path)) ps pathStringTag
+-
+-def Surface (src dst path : ByteArray) (ps : List Names) : Prop :=
+-  Nine src dst path ps ∧
++def Surface (src dst _path : ByteArray) (ps : List Names) : Prop :=
++  (∃ old, ProviderSource.observeRows src = .ok old ∧ ProviderSource.observeRows dst = .ok (old.map (renameProviderRefs ps))) ∧
+   (∃spans, (noRuntimeCache src.size).run src = .ok ((),spans) ∧ (noRuntimeCache dst.size).run dst = .ok ((),spans)) ∧
+   osPathPayloads src = .ok #[] ∧ osPathPayloads dst = .ok #[]
+ 
+ def whenChecked (src path : ByteArray) (ps : List Names) (o : Owner src) (ws : Words) (p : MixedStorage.File src ws) :
+     Except String (PLift (checkElected (some o.source) (emit src ws) ps = .ok () → Surface src (emit src ws) path ps)) := do
+   if eq : (o.source.meaning ps == p.target.meaning []) = true then
+-    let ⟨old,rd⟩ ← record (do (← view src).stringRoles src pathStringTag)
+-    let ⟨keep⟩ ← needProof (p.nine.map observePathRole = old.map (PathRoleValue.request (some (29,path)) ps ∘ observePathRole))
+-      "projected optional role name changes"
++    let ⟨old,rd⟩ ← record (ProviderSource.observeRows src)
++    let ⟨keep⟩ ← needProof (p.nine = old.map (renameProviderRefs ps)) "projected optional row outcome changes"
+     let ⟨cache,os,os'⟩ ← Mixed.resources src ws
+-    return ⟨fun _ => ⟨⟨old,p.nine,rd,p.nineRead,keep⟩,cache,os,os'⟩⟩
++    return ⟨fun _ => ⟨⟨old,rd,p.nineRead.trans (congrArg Except.ok keep)⟩,cache,os,os'⟩⟩
+   else return ⟨fun h => by simp [checkElected,p.elected,eq,need,bind,Except.bind] at h⟩
+ 
+ set_option linter.unusedSimpArgs false

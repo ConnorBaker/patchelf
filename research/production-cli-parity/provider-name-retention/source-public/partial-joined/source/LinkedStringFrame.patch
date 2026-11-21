@@ -1,0 +1,11 @@
+--- a/LinkedStringFrame.lean
++++ b/LinkedStringFrame.lean
+@@ -54,7 +54,7 @@
+   have names := emit_read h (show s.names.file ∈ s.frame by simp [frame])
+   have named (key : String) : v.section (emit src ws) key = v.section src key := by
+     simp only [View.section,s.table,names]
+-  simp only [View.dynamicStrings,named,s.dynamic,s.strings,Bind.bind,Except.bind,pure,Except.pure,
++  simp only [View.dynamicStrings,View.dynamicStringsWith,named,s.dynamic,s.strings,Bind.bind,Except.bind,pure,Except.pure,
+     wholeRowsFrame h (show s.dyn.file ∈ s.frame by simp [frame]),
+     emit_read h (show s.pool.file ∈ s.frame by simp [frame])]
+ 

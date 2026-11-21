@@ -1,0 +1,30 @@
+--- a/NeededRoleChange.lean
++++ b/NeededRoleChange.lean
+@@ -1,3 +1,4 @@
++import CurrentRoleReads
+ import NeededRoleSource
+ namespace Patchelf.Elf.ClassView.NeededRoleRows
+ open StoredNeeded
+@@ -34,9 +35,9 @@
+   have names (key : String) : v.section (emit src ws) key = v.section src key := by
+     simp only [View.section,s.table,emit_read lic (s := s.names.file) (by simp)]
+   return ⟨l.refs, by
+-    simpa only [View.dynamicStrings,s.dynamic,s.strings,beq_eq_false_iff_ne.mpr kind,s.linked,rowsRead,
++    simpa only [View.dynamicStrings,View.dynamicStringsWith,s.dynamic,s.strings,beq_eq_false_iff_ne.mpr kind,s.linked,rowsRead,
+       Bool.false_eq_true,if_false,if_true,Bind.bind,Except.bind,pure,Except.pure] using l.before, by
+-    simpa only [View.dynamicStrings,names,s.dynamic,s.strings,beq_eq_false_iff_ne.mpr kind,s.linked,after,
++    simpa only [View.dynamicStrings,View.dynamicStringsWith,names,s.dynamic,s.strings,beq_eq_false_iff_ne.mpr kind,s.linked,after,
+       pool,Bool.false_eq_true,if_false,if_true,Bind.bind,Except.bind,pure,Except.pure] using l.after⟩
+ 
+ local instance : DecidableEq Format := fun ⟨a,b⟩ ⟨c,d⟩ =>
+@@ -87,8 +88,8 @@
+   have result := MappedElection.selectors src ws v (shape.1 ▸ hf) hv shape.2
+   have sel := hs ▸ ho
+   return ⟨v,ls,p,q,m,o,hl,sel,result.2.1.trans hl,(result.2.2 ls).trans sel,[l.refs,a.refs,b.refs],hv,result.1,by
+-    simp only [View.stringRoles,View.mappedRefs,l.before,hl,sel,List.mapM_cons,List.mapM_nil,m.oldRead,o.oldRead,
++    simp only [stringRoleReads,View.mappedRefs,View.mappedRefsWith,l.before,hl,sel,List.mapM_cons,List.mapM_nil,m.oldRead,o.oldRead,
+       a.before,b.before,Bind.bind,Except.bind,pure,Except.pure],by
+-    simp only [View.stringRoles,View.mappedRefs,l.after,result.2.1,hl,result.2.2,sel,List.mapM_cons,List.mapM_nil,m.read,o.read,
++    simp only [stringRoleReads,View.mappedRefs,View.mappedRefsWith,l.after,result.2.1,hl,result.2.2,sel,List.mapM_cons,List.mapM_nil,m.read,o.read,
+       a.after,b.after,List.map_cons,List.map_nil,Bind.bind,Except.bind,pure,Except.pure]⟩
+ end Patchelf.Elf.ClassView.NeededRoleRows
