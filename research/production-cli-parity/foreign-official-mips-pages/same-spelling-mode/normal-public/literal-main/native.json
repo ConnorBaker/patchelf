@@ -1,0 +1,73 @@
+{
+  "native": "9dd83a9b984a37dd32a8ead175d4e5bd6e405da4a9c9d382165d7483ace3a54f",
+  "runs": [
+    {
+      "input": "free.elf",
+      "original": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+      "force": false,
+      "debugEnvPresent": false,
+      "output": "a44a8e2942bd16a5acf5ed0d159b72c565abf414c7cee43dec6771e09d28a6be",
+      "chmodExecutable": true
+    },
+    {
+      "input": "free.elf",
+      "original": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+      "force": false,
+      "debugEnvPresent": true,
+      "output": "a44a8e2942bd16a5acf5ed0d159b72c565abf414c7cee43dec6771e09d28a6be",
+      "chmodExecutable": true
+    },
+    {
+      "input": "free.elf",
+      "original": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+      "force": true,
+      "debugEnvPresent": false,
+      "output": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+      "chmodExecutable": true
+    },
+    {
+      "input": "free.elf",
+      "original": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+      "force": true,
+      "debugEnvPresent": true,
+      "output": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+      "chmodExecutable": true
+    },
+    {
+      "input": "split-order",
+      "original": "0d0c4e710fb76faf69162806c5e87058295869c57c3d980d771eb6093b983f51",
+      "force": false,
+      "debugEnvPresent": false,
+      "output": "6f0aa9b9f105581182999f6e837ebd83508ec73c2de7d5cd77b12522abbb47be",
+      "chmodExecutable": true
+    },
+    {
+      "input": "split-order",
+      "original": "0d0c4e710fb76faf69162806c5e87058295869c57c3d980d771eb6093b983f51",
+      "force": false,
+      "debugEnvPresent": true,
+      "output": "6f0aa9b9f105581182999f6e837ebd83508ec73c2de7d5cd77b12522abbb47be",
+      "chmodExecutable": true
+    },
+    {
+      "input": "split-order",
+      "original": "0d0c4e710fb76faf69162806c5e87058295869c57c3d980d771eb6093b983f51",
+      "force": true,
+      "debugEnvPresent": false,
+      "output": "0d0c4e710fb76faf69162806c5e87058295869c57c3d980d771eb6093b983f51",
+      "chmodExecutable": true
+    },
+    {
+      "input": "split-order",
+      "original": "0d0c4e710fb76faf69162806c5e87058295869c57c3d980d771eb6093b983f51",
+      "force": true,
+      "debugEnvPresent": true,
+      "output": "0d0c4e710fb76faf69162806c5e87058295869c57c3d980d771eb6093b983f51",
+      "chmodExecutable": true
+    }
+  ],
+  "negative": {
+    "exit": 1,
+    "stderr": "patchelf: missing argument\n"
+  }
+}
