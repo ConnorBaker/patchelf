@@ -1,0 +1,74 @@
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -776,9 +776,15 @@
+   | some source => IO.ofExcept (PathOccurrences.checkOrRepair input source path opts.forceRpath out)
+   | none => pure out
+ 
++/-- Declared object values in each file's own elected i386 page image. -/
++def i386PathObjects (src : ByteArray) : Except String (List ClassView.ObjectValue) := do
++  let v ← ClassView.view src
++  let some layers := v.i386Pages src | throw "missing i386 object mapping"
++  ClassView.objectValues v src layers (← ClassView.objectLocations v src)
++
+ /-- Apply the two requests in upstream order. Each original table keeps its own
+     dependency order. Check the emitted cache-adjusted image before the sole write. -/
+-def mipsOsAbiPath (a pathArgs : FlagArgs) (opts : Options) (path : System.FilePath)
++def classOsAbiPath (a pathArgs : FlagArgs) (opts : Options) (path : System.FilePath)
+     (input text : ByteArray) (abiName : String) : IO Unit := do
+   let before ← IO.ofExcept (ClassView.view input)
+   if a.has "--print-os-abi" then IO.println (flagAbiName (OsAbi.ofByte input[7]!))
+@@ -792,22 +798,26 @@
+   let out ← IO.ofExcept do
+     let out ← cachePublication input candidate (fun _ => .error "")
+     ClassView.need (out[7]? == some code) "path changes the requested OS ABI"
+-    let after ← ClassView.view out
+-    let linked ← before.dynamicStrings input
+-    let original ← before.mipsRoles input false
+-    let one := fun (rs : Array (Nat × ByteArray)) => rs.countP (ClassView.pathTag ·.1) == 1
+-    ClassView.need (one linked && original.all (fun (_,rs) => rs.all (fun (_,refs) => one refs)))
+-      "expected one path per MIPS dynamic table"
+-    ClassView.need ((← after.dynamicStrings out) == ClassView.setPathRefs tag (some name) linked)
+-      "OS ABI and path edit changes the linked MIPS names"
+-    let final ← after.mipsRoles out false
+-    let target := original.map fun (page,roles) =>
+-      (page,roles.map fun (debug,refs) => (debug,ClassView.setPathRefs tag (some name) refs))
+-    ClassView.need (target == final) "OS ABI and path edit changes mapped MIPS roles"
+-    ClassView.need ((← ClassView.mipsGrowthVersions input (some (tag,name))) ==
+-                    (← ClassView.mipsGrowthVersions out none) &&
+-                    (← ClassView.mipsPathObjects input) == (← ClassView.mipsPathObjects out))
+-      "OS ABI and path edit changes MIPS versions, names or objects"
++    if before.format.field input before.format.header 0 .machine == 8 then
++      let after ← ClassView.view out
++      let linked ← before.dynamicStrings input
++      let original ← before.mipsRoles input false
++      let one := fun (rs : Array (Nat × ByteArray)) => rs.countP (ClassView.pathTag ·.1) == 1
++      ClassView.need (one linked && original.all (fun (_,rs) => rs.all (fun (_,refs) => one refs)))
++        "expected one path per MIPS dynamic table"
++      ClassView.need ((← after.dynamicStrings out) == ClassView.setPathRefs tag (some name) linked)
++        "OS ABI and path edit changes the linked MIPS names"
++      let final ← after.mipsRoles out false
++      let target := original.map fun (page,roles) =>
++        (page,roles.map fun (debug,refs) => (debug,ClassView.setPathRefs tag (some name) refs))
++      ClassView.need (target == final) "OS ABI and path edit changes mapped MIPS roles"
++      ClassView.need ((← ClassView.mipsGrowthVersions input (some (tag,name))) ==
++                      (← ClassView.mipsGrowthVersions out none) &&
++                      (← ClassView.mipsPathObjects input) == (← ClassView.mipsPathObjects out))
++        "OS ABI and path edit changes MIPS versions, names or objects"
++    else
++      ClassView.need ((← i386PathObjects input) == (← i386PathObjects out))
++        "OS ABI and path edit changes an i386 object value"
+     ClassView.retainRuntimeRelocations input out
+     return out
+   publishFlagFile pathArgs opts path input out
+@@ -825,8 +835,9 @@
+       let pathArgs := {a with values := a.values.filter (·.1 != "--set-os-abi")
+                               flags := a.flags.filter (!["--print-os-abi","--print-rpath"].contains ·)}
+       let format := ClassView.Format.mk false (input[5]? == some 2)
+-      if pathArgs.ordinaryPathSet && format.field input format.header 0 .machine == 8 then
+-        return ← mipsOsAbiPath a pathArgs opts path input text abi
++      if pathArgs.ordinaryPathSet && (format.field input format.header 0 .machine == 8 ||
++          (format.field input format.header 0 .machine == 3 && input[5]? == some 1)) then
++        return ← classOsAbiPath a pathArgs opts path input text abi
+   let a ← if foreign && a.has "--print-interpreter" && (a.bytesValue "--set-interpreter").isSome then do
+     let v ← IO.ofExcept (ClassView.view input)
+     printInterpreterSection ((← IO.ofExcept (v.section input ".interp")).file.bytes input)

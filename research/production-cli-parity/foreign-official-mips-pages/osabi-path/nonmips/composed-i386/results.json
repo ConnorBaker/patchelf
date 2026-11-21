@@ -1,0 +1,198 @@
+{
+  "baseline": {
+    "exit": 0,
+    "stdout": "CASE i386-plain\nSTATUS 1\nCASE i386-forced\nSTATUS 1\nCASE object7-plain\nSTATUS 1\nCASE object7-forced\nSTATUS 1\nCASE object8-plain\nSTATUS 1\nCASE object8-forced\nSTATUS 1\nCASE order\nSTATUS 1\nCASE prints\nSTATUS 1\nCASE unknown\nSTATUS 1\nCASE empty\nSTATUS 1\nCASE abi-only\nSTATUS 0\nCASE path-only\nSTATUS 0\nCASE object7-abi-only\nSTATUS 0\n",
+    "stderr": "CASE i386-plain\npatchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\nCASE i386-forced\npatchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\nCASE object7-plain\npatchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\nCASE object7-forced\npatchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\nCASE object8-plain\npatchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\nCASE object8-forced\npatchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\nCASE order\npatchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\nCASE prints\npatchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\nCASE unknown\npatchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\nCASE empty\npatchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\nCASE abi-only\nCASE path-only\nCASE object7-abi-only\n",
+    "outputs": {
+      "i386-plain": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      },
+      "i386-forced": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      },
+      "object7-plain": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      },
+      "object7-forced": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      },
+      "object8-plain": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      },
+      "object8-forced": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      },
+      "order": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      },
+      "prints": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      },
+      "unknown": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      },
+      "empty": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      },
+      "abi-only": {
+        "sha256": "bceef9b352cf7773bd5d84ff04cefeceb788b1985ecebcdff470472b8625f44a",
+        "bytes": 7328,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 3
+      },
+      "path-only": {
+        "sha256": "9e176304078533ebe3850eefce04b80ea6c18fc32814fb76f2a318bc12b0f2d1",
+        "bytes": 11424,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 0
+      },
+      "object7-abi-only": {
+        "sha256": "202bc4eab17bdb8b867720ebde31fafeef9861b9ae4eda40b3e2abc662cd429c",
+        "bytes": 7328,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 3
+      }
+    }
+  },
+  "guarded": {
+    "exit": 0,
+    "stdout": "CASE i386-plain\nSTATUS 0\nCASE i386-forced\nSTATUS 0\nCASE object7-plain\nSTATUS 1\nCASE object7-forced\nSTATUS 1\nCASE object8-plain\nSTATUS 0\nCASE object8-forced\nSTATUS 0\nCASE order\nSTATUS 0\nCASE prints\nSystem V\n\nSTATUS 0\nCASE unknown\nSTATUS 1\nCASE empty\nSTATUS 0\nCASE abi-only\nSTATUS 0\nCASE path-only\nSTATUS 0\nCASE object7-abi-only\nSTATUS 0\n",
+    "stderr": "CASE i386-plain\nCASE i386-forced\nCASE object7-plain\npatchelf: OS ABI and path edit changes an i386 object value\nCASE object7-forced\npatchelf: OS ABI and path edit changes an i386 object value\nCASE object8-plain\nCASE object8-forced\nCASE order\nCASE prints\nCASE unknown\npatchelf: unrecognized OS ABI\nCASE empty\nCASE abi-only\nCASE path-only\nCASE object7-abi-only\n",
+    "outputs": {
+      "i386-plain": {
+        "sha256": "729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466",
+        "bytes": 11424,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 3
+      },
+      "i386-forced": {
+        "sha256": "c90d0bbb3d85c95c5e26328109872a954f3d65aaa289ea9a18d1e260559ff787",
+        "bytes": 11424,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 3
+      },
+      "object7-plain": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      },
+      "object7-forced": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      },
+      "object8-plain": {
+        "sha256": "1feeabc8c70d3876c957f4c707b737df6582d9027eb38805ea2020bada499541",
+        "bytes": 11424,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 3
+      },
+      "object8-forced": {
+        "sha256": "19268e465e42ee3a5921985a9e16b8897a776dcf8b041a82c65fe6e30bd138eb",
+        "bytes": 11424,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 3
+      },
+      "order": {
+        "sha256": "729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466",
+        "bytes": 11424,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 3
+      },
+      "prints": {
+        "sha256": "729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466",
+        "bytes": 11424,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 3
+      },
+      "unknown": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      },
+      "empty": {
+        "sha256": "bceef9b352cf7773bd5d84ff04cefeceb788b1985ecebcdff470472b8625f44a",
+        "bytes": 7328,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 3
+      },
+      "abi-only": {
+        "sha256": "bceef9b352cf7773bd5d84ff04cefeceb788b1985ecebcdff470472b8625f44a",
+        "bytes": 7328,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 3
+      },
+      "path-only": {
+        "sha256": "9e176304078533ebe3850eefce04b80ea6c18fc32814fb76f2a318bc12b0f2d1",
+        "bytes": 11424,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 0
+      },
+      "object7-abi-only": {
+        "sha256": "202bc4eab17bdb8b867720ebde31fafeef9861b9ae4eda40b3e2abc662cd429c",
+        "bytes": 7328,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 3
+      }
+    }
+  }
+}
