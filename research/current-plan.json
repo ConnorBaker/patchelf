@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-11-21 17:28 UTC",
-  "objective": "One concise executable ELF denotation from which safe upstream-style transformations are computed and proved; actual source usefulness, emitted interpretation and retained observations.",
+  "updated_utc": "2026-11-21 17:59 UTC",
+  "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
     "status": "completed_recommendation_and_source_bound_research_deliverable",
@@ -8,127 +8,18 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "active",
-    "next_action": "Verify the single integrated candidate 912e9c71 on the ordinary command, with the original-source balanced, replacement and cached group obligations, the new normal regression, prior public callers and one native suite. Keep the missing NUL-terminated spelling case as the next allocation test.",
+    "status": "paused",
+    "next_action": "Compare dependency edits and search-path edits at the level of consumer equations. Determine which ordered observations suffice for each edit, refute inadequate projections on real packages, and derive a candidate executable construction from the surviving laws.",
     "acceptance": "Independently stated original file, operand and resources imply a real successful ordinary command. Its emitted file must satisfy the requested action and independently re-elected retained observations. A successful source qualifier only proves the family accepted by its input checks. A target check or its WP cannot supply the missing source implication.",
-    "validation": "Integration `229ce6249` selects executable `ceeccc32e`. After repeated ADDs on the two compiled i386 packages, the original-address and header-selected readers now observe the requested standalone REMOVE and REPLACE. All 16 grouped controls pass. The ordinary REMOVE proof derives the write from original resources. Prior ADD traces recompile unchanged. Native suites passed 149 of 159 cases, with ten skips and zero failures. The property suite passed 25 and skipped six. The port has 37,020 physical Lean lines in 162 files, 221 more than the preceding selection and 11,939 above the original.",
-    "caller_candidate": "912e9c71f720acba80fd6ded84fa51b76ca7d18b, after 6d2e8be96. Integration still selects 229ce6249 / ceeccc32.",
-    "last_verified_native": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/registered-batch/native-ceeccc32/README.md",
-    "reissue_work": {
-      "status": "Previously selected on b950; both bounded ADD proofs replay on the new product.",
-      "actual_package_client": "Restarted executable reads its compiled address and current PT_DYNAMIC. A consumer remembering intermediate addresses requires a separate context.",
-      "counterexample": "97020d ordinary/compiled/stripped eighth command produces 262020/524280/130752 bytes. 9b14 strong tag/RELRO policy excludes three still-running originals. Compare two actual readers and geometry costs before adopting.",
-      "evidence": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/README.md",
-      "upstream": "A fresh upstream executable performed 24 successful edits; its three eighth outputs were 36188, 36552, 35580 bytes. Its fixed-address reader misses the compiled-program observation.",
-      "decision": "Test reusing an already detached writable mapping. Verify source-qualified command, original/active readers, bound and page permissions, real startup, errors, independent repeat regression and complete source costs. The stronger intermediate-address policy requires a separate opt-in context.",
-      "combined": "c5b5a9143c1ee13596fdb48b09936602520f6df8",
-      "code": "ec1ac273d796b00eec09a398b961ad40e6a02b90",
-      "constructor": "0b72adfbf7ac3e42e4a8c6a75b7e46966372e4cc",
-      "normal_test": "0f9d264a31b72f11e3f3195e70b7b5a6737db18b",
-      "change_vs_selected_physical": 43,
-      "root_vm": "At both the compiled original and current PT_DYNAMIC, the two compiled clients read the expected ordered names after each of eight operations. Each LOAD fits its source/target bounds and has congruent offset and address on its declared alignment. Eighth outputs 8184 and 7872 bytes; SHA256 d7b3f2fc1ef0e33ffab94b70b6a11742c138f9a3923a5f0238f2044211e7373a and d308683bb5d74417bfc13827a7229d9bbe7e2bb417939296029d8ac4e0d967b8.",
-      "mixed_operation_gap": "Historic c5b counterexample. The cee candidate now selected fixes these six cases.",
-      "selected": "b950dfcb10af27e89daf32235fa4eb33fa66f1bf",
-      "normal_native": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/registered-batch/native-c5b5a914/README.md",
-      "one_step_qualifier": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/registered-batch/on-c5/README.md",
-      "fixed_span_chain": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/resident/fixed-chain/README.md",
-      "tracked_lean_files_physical_nonblank": [
-        161,
-        36799,
-        33004
-      ],
-      "current_proof": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/registered-batch/on-ceeccc32/README.md"
-    },
-    "mixed_dependency_work": {
-      "status": "selected_for_bounded_original_remove_and_checked_mixed_commands",
-      "observed": "On former c5b, REMOVE and REPLACE published stale original-address names after two additions. On selected cee, all six changed cases and sixteen grouped controls reach the requested original and active names. Pure REMOVE carries an original-to-public-write proof.",
-      "reference": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/README.md",
-      "design": "denotational-design-review.md",
-      "initial_trial": "9bedec62d350545ee8d5693739edbb0480a2e446",
-      "selection": "229ce62493e2b4638b0670f1266f0995c06cb4e7",
-      "current_comparison": "a75dad61c434e9cf94b41f09e26de54240180145",
-      "delta_physical_vs_selected": 141,
-      "qualification": "For standalone REMOVE on the elected, changed, no-cache i386 family, the original word schedules and first-NUL observations imply the actual public write and ordered name removal at each elected reader. The scalar proof derives the filter from the original offsets and their spellings. The joint proof and Main cost 35,819 physical lines across 173 modules, 106 more than the earlier aggregate source-projection comparison. Root checked both kernels and the scalar closure of 387 imports. REPLACE, grouped ADD and product selection remain open.",
-      "reader_counterexample": "On a detached declaration the old mirror can advertise DT_STRSZ=1 while the restarted C program reads valid NUL-terminated names. Demand the addresses and bytes its code actually reads. Returning the same parse error before and after does not certify that client.",
-      "grouped_scope": "In 16 grouped ordinary commands per editor on the two post-ADD executables, the staged a75 comparison had four wrong successful outputs, four refusals and eight correct outputs, against ten wrong successes, four refusals and two correct identities in c5b.",
-      "checked_winner_evidence": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/README.md",
-      "real_reader_evidence": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/consumer-action/README.md",
-      "architecture_comparison": "Compare the staged final repair with a single licensed original-source placement for both reader tables at the ordinary file entry. Include actual retained state, fallback behavior and transitive proof cost.",
-      "grouped_evidence": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/grouped-interactions/README.md",
-      "staged_remove_proof": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/staged/README.md",
-      "scalar_remove_proof": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/staged/filtered/README.md",
-      "phase": "On 21 original and edited images, all eight modeled loader-write words in each file miss all bytes on which the two observed name lists depend. Whole active tables overlap the DT_DEBUG write. Root reproduced the recorded calculation and comparisons with 98 previous successful guest outputs. A general post-link theorem remains open.",
-      "normal_regression": {
-        "candidate_tests": "9b8185aa404d6d8892c826a1dea2bd7935f7a652",
-        "receipt": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/normal-regression/receipt.json",
-        "root": "Native c5b reproduces all six stale compiled-address lists on the unstripped and stripped package. Header-selected results are correct in all six.",
-        "replay": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/normal-regression/README.md"
-      },
-      "phase_evidence": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/loader-writes/README.md",
-      "cost_review": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/architecture-cost.md",
-      "direct_remove": {
-        "source": "b14ab41528fc287bb8f14b912b4ee2d7bb764157",
-        "research": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/README.md",
-        "result": "Standalone removal returns original bytes on identity, or one emission from compatible original words. The source theorem takes a contextual span, proves its actual name transformation and the normal file write. Root checked 172 modules, 35,711 lines, 613 facets and 385 imports, kernel, remove-only regression and distinct in-place/explicit-output identity behavior. Production delta +136 lines vs selected. The two compiled programs independently identify the supplied address."
-      },
-      "selective_filter_library": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/staged/filtered/success-filter/README.md",
-      "genuine_cache": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/genuine-cache/README.md",
-      "rejected_compaction": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/compaction-cost/README.md",
-      "balanced_group": "Equal-count trials derive value-word assignments from each reader’s original list. All 16 grouped controls pass on the preliminary combined VM caller. On a split source the same request can require more slots only at the fixed address; its refusal and the balanced success are distinct outcomes. Complete native and public qualification on the combined source remain open.",
-      "cache_identity_counterexample": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/genuine-cache/readd-identity.json",
-      "combined_candidate": "ceeccc32e09d31d8a2d84a4bc87a138b0ee14b94",
-      "combined_status": "Native 4bfddbe6 passes 65 upstream + 84 local, ten skips. Properties 25 pass and six skip. All 16 grouped native cases pass. Root rehashed 279 source files, 9,625 compilation imports, 472 artifacts and 147 objects. Earlier single/batch/fixed-chain ADD and four historical graphs were independently checked. The former unconditional exact publisher equation fails for enrolled REPLACE. Its earlier demonstration family remains admitted. The complete selected-source changed REPLACE and grouped ordinary source theorems are under development.",
-      "combined_native": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/registered-batch/native-ceeccc32/README.md",
-      "combined_research": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/grouped-slots/combined/README.md",
-      "uncached_source_tests": "Both compiled originals refuse libfoo.so → foo.so although the original first-NUL names contain the suffix at offset +3. An unchanged spelling at a second offset can be required by a retained ELF object. Test compatible per-word choices before selecting an offset, with previous allocation boundaries explicit.",
-      "whole_port_candidate": [
-        162,
-        37020,
-        33207
-      ],
-      "selected_publication": {
-        "source": "ceeccc32",
-        "root_check": "On selected ceeccc32, five original files qualify for a REMOVE-and-readd transposition and three for changed provider replacement. Both source-only constructors prove the normal file action after a successful input read, including retained checks. The transposition requires one occurrence per enrolled list. The changed replacement excludes identities and conflicts with retained versions. Root independently checked both kernels and actual outputs. The two proof receipts use different modules called SlotPublic, so their counts currently describe separate imports.",
-        "balanced": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/grouped-slots/combined/balanced-source/README.md",
-        "replace_cost": "216 modules / 38,616 lines / 669 facets / 461 direct imports",
-        "balanced_cost": "177 / 36,130 / 618 / 390",
-        "qualifier_limits": "Existing compatible value words, explicit external cursor, licensed retained reads, cache absent, per-operation source restrictions. Explicit output path. IO write/chmod errors propagate.",
-        "replace": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/replacement/on-cee/README.md"
-      },
-      "common_index": {
-        "evidence": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/common-indices/README.md",
-        "suffix": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/suffix-replacement/README.md",
-        "status": "Research. Normal Main 34,135 lines or 34,138 with suffixes, against selected 34,108. Root verified both Main kernels, 146 sources, 584 facets and 343 imports each. A common numeric index at each shared destination is necessary within this fixed-word placement. Moved whole tables, overlapping subwords and a changed loader state require further interpretation.",
-        "actual_qualified_joint": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/suffix-replacement/joint-index/README.md",
-        "root": "Root rehashed 218-module corollary union, 671 facets / 464 imports, both kernels and five certified normal outputs plus preserved refusal. Protected and plain split-pool outputs both 8,328 bytes. The three prior changed provider cases still qualify. No global loader guarantee."
-      },
-      "joint_public": {
-        "selected_proof_only": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/replacement/on-cee/shared-dispatch/README.md",
-        "alternative": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/grouped-slots/combined/pure-comparison/dependency-dispatch/README.md",
-        "audit": "222 modules / 38,860 physical / 675 facets / 472 direct project imports including Main, standalone REMOVE and both certified edited-file families. Root kernel checked JointElection. Proof-only saves 90 lines on this union. Moving the branch into shipping code costs 20 more lines at the same scope and reduces the three-caller compressed proof artifacts by about 19 MB."
-      },
-      "integrated_trial": {
-        "source": "912e9c71f720acba80fd6ded84fa51b76ca7d18b",
-        "model": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/tagged-action/README.md",
-        "root": "Strict fresh compile and kernel check of both tag/projection laws. The tagged action in the ordinary caller covers NEEDED and leaves other tagged rows in their original order. Independent physical/string-table readers still require their own observations. Previous combined 6d source: all 146/34,180 Main lines, 584 facets/343 imports, Main kernel verified. Current candidate removes three physical lines and the arbitrary function override. Native and source-proof rebind pending.",
-        "limits": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/suffix-replacement/suffix-limits.json",
-        "summary": "The candidate uses one DependencyEdit for ordered dependency names and their interleaving with other tagged strings. At a shared physical word it chooses an index permitted by every elected reader. The selected cee proofs now import together and save 90 research lines. On the joint-index predecessor b69, original resources admit two genuine suffixes and two independently backed string pools. A blocked shared word preserves the destination. The genuine cached group still needs a complete original-to-public proof on the candidate.",
-        "with_normal_regression": "298e41adf11d1b9c12b5920aa3b40b56875d18db",
-        "native": "Single normal build started; tests pending. Runtime sources equal 912. Test 72 fails six sequential cases on the preceding selected native and passes on the 912 normal VM.",
-        "root_912": "146 modules/34,177 lines/584 facets/343 project imports; normal Main kernel and all-input PublicAction checker kernel pass. Product 162 files/37,089 physical/33,266 nonblank; +69 physical vs selected cee.",
-        "ordinary_source_proofs": {
-          "direct_and_balanced": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/replacement/on-cee/shared-dispatch/on-912/README.md",
-          "replacement": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/suffix-replacement/joint-index/on-912e/README.md",
-          "root": "Direct+balanced Main union 180/36,278/621 facets/398 direct imports and both kernels. Changed replacement + mapped suffix corollary 215/38,472/668 facets/459 edges and both kernels. Separate unions. Original eligibility and residual file IO apply."
-        },
-        "cache": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/genuine-cache/shared-erasure/README.md",
-        "cache_external_counterexample": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/genuine-cache/shared-erasure/external-client.json",
-        "temp_add_algebra": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/temporary-add-action/README.md"
-      }
-    }
+    "decision": "If the same projected list can yield different required results, retain the distinguishing consumer information. If both edits respect a shared observation law, derive and compare executable constructions under the same source and public command contracts. Include runtime, proofs, adapters and imports in the comparison.",
+    "evidence": "denotational-design-review.md#dependency-and-search-path-design-decision",
+    "candidate_status": "Candidate 298e41ad includes the runtime of 912e9c71 and normal regression 72. Its single native build passed 312 jobs. Named suites recorded 150 passes, zero failures and ten skips. The separate property suite recorded 25 passes and six skips. Integration still selects 229ce6249. The candidate has 37,089 physical Lean lines against 37,020 selected and 25,081 in the starting inventory.",
+    "native_receipt_git_object": "925cd97d5e0362de1a9201ccf620cebde81f457e:research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/registered-batch/native-298e41ad/README.md",
+    "prior_public_transfer": "production-cli-parity/cli-completeness-5df/effective-nodeflib-laws/shared-command/joined-912e9c71f/README.md",
+    "selection": "Candidate promotion remains undecided. Root review of final proof receipts remains open."
   },
   "continuation": {
-    "status": "active",
+    "status": "paused",
     "action_pointer": "/current_gate/next_action"
   },
   "production_current": {
@@ -182,7 +73,7 @@
   "open": [
     "Extend the independently qualified i386 versioned pathless profile to broader sources, alternate layouts/pages and compound dependency edits. Same-ABI width-uniform and changing-ABI per-spelling theorems have distinct domains. Public argv and actual package loading carry separate conditions.",
     "General removal, NEEDED, cache, dependency and loader interaction parity outside the recorded profiles. Full upstream feature/interaction matrix and platform adequacy.",
-    "Whole-port concision and production migration of verified abstractions. A reduction in one proof or an additional passing example cannot settle these."
+    "Concision of the complete executable design at matched coverage. Reuse or replacement of earlier implementations is a design choice."
   ],
   "source_authority": {
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
@@ -204,7 +95,8 @@
   "history": {
     "previous_complete_plan": "git show c85c6454e57094ed2136c8e648727f9cafdf045f:research/current-plan.json",
     "sha256": "eee80be866a8a60f35e84a606fa8a946e96b7211b55553c31b11e47e8df6867b",
-    "contents": "All previous design decisions, accepted proofs, parity matrices, release audits, failure records and older archive pointers. This commit remains in the research branch ancestry."
+    "contents": "All previous design decisions, accepted proofs, parity matrices, release audits, failure records and older archive pointers. This commit remains in the research branch ancestry.",
+    "implementation_checkpoint_1728_utc": "git show c590e98012f4f3ad436869173bf7a3b2b2d13d2b:research/current-plan.json"
   },
   "publication_rule": "One concise controlling status at README.md#current-state and this structured plan. Frozen older notices/receipts remain historical; claims require exact selected source, actual execution and original compilation-source bindings.",
   "evidence": {
