@@ -38,7 +38,7 @@ def read_file(data, window):
     return observations
 
 fixture = 'c72091d75:'+str(family/'mode-only/native-799efe3a/fixtures/free.elf.gz')
-source = gzip.decompress(subprocess.check_output(['git','-C',args.repo,'show',fixture]))
+source = gzip.decompress(subprocess.check_output(['git','-C',args.repo,'cat-file','blob','375acd60171c51af797e6f93e9553d8eded11d87']))
 assert sha(source) == '763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea'
 text = b'/nonexistent'
 original = read_file(source,len(text)+1)

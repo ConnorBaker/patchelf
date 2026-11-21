@@ -12,7 +12,7 @@ reader = repo/'research/production-cli-parity/foreign-official-mips-pages/osabi-
 scope = {'__file__':str(reader)}
 exec(compile(reader.read_text().split('p=argparse.ArgumentParser()')[0],str(reader),'exec'),scope)
 fixture = 'c72091d75:research/production-cli-parity/foreign-official-mips-pages/mode-only/native-799efe3a/named-cache.elf.gz'
-raw = gzip.decompress(subprocess.check_output(['git','show',fixture]))
+raw = gzip.decompress(subprocess.check_output(['git','-C',repo,'cat-file','blob','ac01e99fb87229860dad6aac8e2dca515c12eeb4']))
 summary = scope['summary']
 data = {'source':summary(raw),'fixture':fixture,'cases':{}}
 with tempfile.TemporaryDirectory() as t:

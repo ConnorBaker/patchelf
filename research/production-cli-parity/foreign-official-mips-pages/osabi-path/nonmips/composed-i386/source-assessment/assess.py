@@ -1,7 +1,7 @@
 from pathlib import Path
 import subprocess,struct,math,json,hashlib,gzip,tempfile,os
 import argparse
-ap=argparse.ArgumentParser();ap.add_argument('--repo',required=True);ap.add_argument('--out');args=ap.parse_args();repo=args.repo;base='255e6f00046886ba4bfa27214ef9d5abb0223d87';root='research/production-cli-parity/foreign-official-mips-pages';proof=root+'/residual-consumers/backing-insertion/source-geometry/field-image';get=lambda ref,p:subprocess.check_output(['git','-C',repo,'show',ref+':'+p]);H=lambda b:hashlib.sha256(b).hexdigest()
+ap=argparse.ArgumentParser();ap.add_argument('--repo',required=True);ap.add_argument('--out');args=ap.parse_args();repo=args.repo;base='8d74ba5951b33ff71d3698e7b2098ba5d04740d7';root='research/production-cli-parity/foreign-official-mips-pages';proof=root+'/residual-consumers/backing-insertion/source-geometry/field-image';get=lambda ref,p:subprocess.check_output(['git','-C',repo,'show',ref+':'+p]);H=lambda b:hashlib.sha256(b).hexdigest()
 b=get('2b4b49d3','tests/no-rpath-prebuild/no-rpath-i386');ph,sh=struct.unpack_from('<II',b,28);ps,pn,ss,sn,names=struct.unpack_from('<5H',b,42);P=[struct.unpack_from('<8I',b,ph+i*ps)for i in range(pn)];S=[struct.unpack_from('<10I',b,sh+i*ss)for i in range(sn)];di=next(i for i,s in enumerate(S)if s[1]==6);dyn=S[di];pool=S[dyn[6]];li=next(i for i,p in enumerate(P)if p[0]==1 and p[2]<=pool[3]and pool[3]+pool[5]<=p[2]+p[4]);owner=P[li];rows=[]
 for at in range(dyn[4],dyn[4]+dyn[5],8):
  k,v=struct.unpack_from('<II',b,at)

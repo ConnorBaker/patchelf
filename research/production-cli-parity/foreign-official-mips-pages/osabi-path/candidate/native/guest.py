@@ -4,8 +4,8 @@ from pathlib import Path
 d=Path(sys.argv[1]);base='research/production-cli-parity/foreign-official-mips-pages/'
 def blob(spec):return gzip.decompress(subprocess.check_output(['git','show',spec]))
 def sha(b):return hashlib.sha256(b).hexdigest()
-source=blob('c72091d75:'+base+'mode-only/native-799efe3a/fixtures/free.elf.gz')
-provider=blob('c72091d75:'+base+'mode-only/native-799efe3a/fixtures/provider.elf.prepared.gz')
+source=blob('a3e5efa115fcc7e6d299c521a2d45363f3c87d4c:'+base+'mode-only/native-799efe3a/fixtures/free.elf.gz')
+provider=blob('a3e5efa115fcc7e6d299c521a2d45363f3c87d4c:'+base+'mode-only/native-799efe3a/fixtures/provider.elf.prepared.gz')
 bar=blob('471decca:'+base+'version-filename-origin/libbar.gz')
 q=d/'usr/bin/qemu-mipsel-static'; rt=d/'usr/mipsel-linux-gnu';result={'guest':sha(q.read_bytes()),'libc':sha((rt/'lib/libc.so.6').read_bytes()),'ld':sha((rt/'lib/ld.so.1').read_bytes()),'inputs':list(map(sha,[source,provider,bar])),'editors':{}}
 def run(program,dirpath=None):
