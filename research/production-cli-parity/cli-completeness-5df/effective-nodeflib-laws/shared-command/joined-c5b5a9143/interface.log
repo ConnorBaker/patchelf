@@ -1,0 +1,8 @@
+@OrderedAdd.prepareLayout : (src name : ByteArray) →
+  Nat →
+    Bool →
+      (anchor : optParam (Option OrderedAdd.Prefix) none) →
+        (more : optParam (List ByteArray) []) → Except String (OrderedAdd.Plan src name anchor more)
+@OrderedAdd.Plan : ByteArray →
+  ByteArray → optParam (Option OrderedAdd.Prefix) none → optParam (List ByteArray) [] → Type
+Patchelf.CLI.addForeign : ByteArray → ByteArray → List ByteArray → Nat → Bool → Bool → Except String ByteArray

@@ -1,0 +1,82 @@
+{
+  "product": "c5b5a9143",
+  "normal_modules": 145,
+  "shared_outside_main": [
+    "Patchelf.Elf.PathRoleRequest"
+  ],
+  "upper_source_changes": [],
+  "upper_module_instances": 288,
+  "controls": {
+    "historical_mips": true,
+    "historical_bare": true,
+    "historical_i386": true,
+    "width": true,
+    "crossed": true,
+    "cache": {
+      "decisions": 8,
+      "accepted": 4,
+      "declined": 4
+    },
+    "retry": {
+      "case_log_equal_ecbf_c92": true,
+      "output_hashes_equal_ecbf_c92": true,
+      "outputs": {
+        "versym": "71dc3d9fa3a16cb8e5447bf3f639436e3f7b0246b73486b562fc1e5037b5b781",
+        "disjoint": "868f63bd0536f2c222f19ac87b6385bfbf67dbe4295ea8802485382beda03795",
+        "equal": "fc131e20b65d64ad9bc09db67037136be8ccbdbdbd979024e15142dc3a09aef6",
+        "both-b": "75e7f7b64aa885331256e9206fa62b8f21dabd999bb9c5c048e871120db164bb"
+      },
+      "normal_commands": 5,
+      "original_checks": 10
+    }
+  },
+  "root_independent_review": "Root independently rehashed all three complete source/facet/edge graphs and reproduced PublicFamily,FilePrefix,PublicationCases kernels; all root loans explicitly released.",
+  "native_rebuild": false,
+  "known_environment_collision": "ModeVirtualFrame has two different source versions. Separate upper environments share one normal lower.",
+  "upper_IR_changes": 0,
+  "proof_source_delta_physical": 0,
+  "proof_source_delta_nonblank": 0,
+  "compiler_sources": "ec1ac273d",
+  "previous_receipt": "f40502dcf9e4efcf22753c26dbaf02802ce7a8c5",
+  "upper_separately_emitted_IR_instances": {
+    "public": 2,
+    "cache": 1,
+    "retry": 2
+  },
+  "upper_IR_comparison_scope": "Presence/digest comparison across288 upper instances, only5 emitted IR sidecars. No claim that unchanged sidecars establish binary executable equivalence of4 changed legacy primaries.",
+  "fresh_upper_artifact_comparison": {
+    "public": {
+      "upper_instances": 170,
+      "changed_source": [],
+      "changed_primary": [
+        "CrossedSource",
+        "ElectPackage"
+      ],
+      "changed_IR": [],
+      "changed_facets": [
+        "CrossedSource",
+        "ElectPackage"
+      ]
+    },
+    "cache": {
+      "upper_instances": 40,
+      "changed_source": [],
+      "changed_primary": [
+        "DependencyDirect",
+        "OrdinaryCacheSource"
+      ],
+      "changed_IR": [],
+      "changed_facets": [
+        "DependencyDirect",
+        "OrdinaryCacheSource"
+      ]
+    },
+    "retry": {
+      "upper_instances": 78,
+      "changed_source": [],
+      "changed_primary": [],
+      "changed_IR": [],
+      "changed_facets": []
+    }
+  }
+}
