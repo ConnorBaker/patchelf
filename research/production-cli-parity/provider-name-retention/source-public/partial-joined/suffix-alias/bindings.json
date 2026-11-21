@@ -1,0 +1,57 @@
+{
+  "cost": {
+    "both": {
+      "edges": 490,
+      "modules": 228,
+      "physical": 38713
+    },
+    "new": {
+      "edges": 487,
+      "modules": 227,
+      "physical": 38685
+    },
+    "old": {
+      "edges": 482,
+      "modules": 224,
+      "physical": 38461
+    }
+  },
+  "leaves": {
+    "RoleConsequence": {
+      "artifact": "0f032393dd017682df91edcea5144fd5da90d1bba1febbbf27ead56061326ab6",
+      "deps": {
+        "RenameGoal": "821d9e2b457d6b8e0d80da48bb17c6ec196c64d24578d1826290e05f42442812",
+        "SuffixLaw": "08fc47f2f890fdbe4ad4bb955c7e110f1bb06c474d193953ed1a46781d5b0755"
+      },
+      "physical": 96,
+      "source": "82c63f7b68fe29011015a9483d75c9f7538becd7b0cd59482d12c3ca3f802201"
+    },
+    "SuffixLaw": {
+      "artifact": "08fc47f2f890fdbe4ad4bb955c7e110f1bb06c474d193953ed1a46781d5b0755",
+      "deps": {
+        "Patchelf.Elf.MixedPathSpelling": "5acedc73b731ab864cad6d6740fbfc7a69fd9326843307f68cf91b7caf61fbcd"
+      },
+      "physical": 53,
+      "source": "e2e1d52052f60250571975e98d68c8e7d0379caf4e3b87377522cba400e4e1ea"
+    },
+    "SuffixPublication": {
+      "artifact": "3ca18ea8876a52f5a24c1d43e5441880f2bb7543976013453917371680efadaf",
+      "deps": {
+        "EarlierWorld": "548f2583e620ba4e0779420d183e32e0b79fc782c132e463c6ba5a1bba7bf434",
+        "GroupPublication": "cca6b44c6c3d549649863adda9339d45e955dabffdfcbc42d4361e2d339697b1",
+        "MidSelect": "f7339aa0c020eb405ee66942e0b888369e0df0bba687336a019c8d9591f2a7b1",
+        "WrongStage": "1e4fa86fdff826cb25e1fbb8cdb1fb6dcdfc53acfa3d4226572c0045f467407d"
+      },
+      "physical": 29,
+      "source": "279b6096b47f61d6f695229547a869c84d7dea1407e80f08ac65a575dfe352c8"
+    },
+    "WrongStage": {
+      "artifact": "1e4fa86fdff826cb25e1fbb8cdb1fb6dcdfc53acfa3d4226572c0045f467407d",
+      "deps": {
+        "RoleConsequence": "0f032393dd017682df91edcea5144fd5da90d1bba1febbbf27ead56061326ab6"
+      },
+      "physical": 74,
+      "source": "4389216a9db7083bcc36bb956b397f204e06140c29305c398ee365b68e4ea780"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+'ProviderSuffix.realizedRows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProviderSuffix.renamedIndices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProviderSuffix.conflict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProviderSource.suffixSource' depends on axioms: [propext, Classical.choice, Quot.sound]
+(src, ok: [(52, (32768, (64, #[(29, (21, (some #[36, 79, 82, 73, 71, 73, 78, 47, 97]))), (2147483647, (29, (some #[97])))]))), (52, (32768, (64, #[(29, (21, (some #[36, 79, 82, 73, 71, 73, 78, 47, 97]))), (2147483647, (29, (some #[97])))])))])
+(coherent-29.stage, ok: [(52, (32768, (64, #[(29, (21, (some #[36, 79, 82, 73, 71, 73, 78, 47, 98]))), (2147483647, (29, (some #[98])))]))), (52, (32768, (64, #[(29, (21, (some #[36, 79, 82, 73, 71, 73, 78, 47, 98]))), (2147483647, (29, (some #[98])))])))])
+(coherent-29.old, ok: [(52, (32768, (64, #[(29, (21, (some #[36, 79, 82, 73, 71, 73, 78, 47, 98]))), (2147483647, (29, (some #[98])))]))), (52, (32768, (64, #[(29, (21, (some #[36, 79, 82, 73, 71, 73, 78, 47, 98]))), (2147483647, (29, (some #[98])))])))])
+(coherent-29.actual, ok: [(52, (32768, (64, #[(29, (8, (some #[36, 79, 82, 73, 71, 73, 78, 47, 98]))), (2147483647, (29, (some #[97])))]))), (52, (32768, (64, #[(29, (8, (some #[36, 79, 82, 73, 71, 73, 78, 47, 98]))), (2147483647, (29, (some #[97])))])))])
+(source-qualified output bytes, 28676)
+(coherent-28, (ok: 28676, (ok: 28676, true)))
+(coherent-29, (ok: 28676, (ok: 28676, true)))
+(partial-29, (ok: 28676, (ok: 28676, true)))
+(coherent-30, (error: no licensed original provider coordinates, (error: no licensed original provider coordinates, true)))
+(coherent-31, (error: no licensed original provider coordinates, (error: no licensed original provider coordinates, true)))
+(aux-29, (ok: 28676, (error: missing original live FILTER, false)))
+Passed first-NUL, non-UTF8, empty suffix, post-NUL and equal/unequal pools.
+Normal Main equals the independently certified output.
