@@ -43,7 +43,27 @@
         "<package>/lib/libc.so.6",
         "a95ca041e36753018cd8be36132bcac9766682bb0fdc3a79f284d10012cc2199"
       ]
-    ]
+    ],
+    "earlier_alias_before": {
+      "libdl.so.2": {
+        "opened_via_environment": true,
+        "resolved_private_target": "lib/libdl.so.2"
+      },
+      "libc.so.6": {
+        "opened_via_environment": true,
+        "resolved_private_target": "lib/libc.so.6"
+      }
+    },
+    "earlier_alias_after": {
+      "libdl.so.2": {
+        "opened_via_environment": false,
+        "resolved_private_target": "lib/libdl.so.2"
+      },
+      "libc.so.6": {
+        "opened_via_environment": false,
+        "resolved_private_target": "lib/libc.so.6"
+      }
+    }
   },
   "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1": {
     "source": "7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519",
@@ -89,6 +109,92 @@
         "<package>/lib/libc.so.6",
         "a95ca041e36753018cd8be36132bcac9766682bb0fdc3a79f284d10012cc2199"
       ]
-    ]
+    ],
+    "earlier_alias_before": {
+      "libdl.so.2": {
+        "opened_via_environment": true,
+        "resolved_private_target": "lib/libdl.so.2"
+      },
+      "libc.so.6": {
+        "opened_via_environment": true,
+        "resolved_private_target": "lib/libc.so.6"
+      }
+    },
+    "earlier_alias_after": {
+      "libdl.so.2": {
+        "opened_via_environment": false,
+        "resolved_private_target": "lib/libdl.so.2"
+      },
+      "libc.so.6": {
+        "opened_via_environment": false,
+        "resolved_private_target": "lib/libc.so.6"
+      }
+    }
+  },
+  "24c5d45c323c4708c37ae4f0d29211352d25c00e5406c436d95a7b0a8ee3e768": {
+    "source": "7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519",
+    "output": "e27fdec3c824d69c20342b692dc2804b6f3db0e2fba010159dc91a0ae8deed56",
+    "request": "$ORIGIN/../lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+    "direct_needed": [
+      "libdl.so.2",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "before": [
+      [
+        "libdl.so.2",
+        "<package>/lib/libdl.so.2",
+        "8c0ebee2b198622d06f2ab99ed9df4eebf45cb1c4f72cbc72ae56628bb783141"
+      ],
+      [
+        "libc.so.6",
+        "<package>/lib/libc.so.6",
+        "a95ca041e36753018cd8be36132bcac9766682bb0fdc3a79f284d10012cc2199"
+      ]
+    ],
+    "moved": [
+      [
+        "libdl.so.2",
+        "<package>/lib/libdl.so.2",
+        "8c0ebee2b198622d06f2ab99ed9df4eebf45cb1c4f72cbc72ae56628bb783141"
+      ],
+      [
+        "libc.so.6",
+        "<package>/lib/libc.so.6",
+        "a95ca041e36753018cd8be36132bcac9766682bb0fdc3a79f284d10012cc2199"
+      ]
+    ],
+    "withdraw_first": [
+      [
+        "libdl.so.2",
+        "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib/libdl.so.2",
+        "8c0ebee2b198622d06f2ab99ed9df4eebf45cb1c4f72cbc72ae56628bb783141"
+      ],
+      [
+        "libc.so.6",
+        "<package>/lib/libc.so.6",
+        "a95ca041e36753018cd8be36132bcac9766682bb0fdc3a79f284d10012cc2199"
+      ]
+    ],
+    "earlier_alias_before": {
+      "libdl.so.2": {
+        "opened_via_environment": true,
+        "resolved_private_target": "lib/libdl.so.2"
+      },
+      "libc.so.6": {
+        "opened_via_environment": true,
+        "resolved_private_target": "lib/libc.so.6"
+      }
+    },
+    "earlier_alias_after": {
+      "libdl.so.2": {
+        "opened_via_environment": false,
+        "resolved_private_target": "lib/libdl.so.2"
+      },
+      "libc.so.6": {
+        "opened_via_environment": false,
+        "resolved_private_target": "lib/libc.so.6"
+      }
+    }
   }
 }
