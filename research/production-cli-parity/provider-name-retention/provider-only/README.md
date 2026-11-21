@@ -1,0 +1,28 @@
+# Provider replacement with independently elected string pools
+
+Product `61618e9d1aff249ccc9ca1b4a0ad9e598de9aafd`, parent `ecbf89d1ce11f91affeb7249590cf8fada1bda22`. The ordinary operation is `--replace-needed libchoice.so foo.so --output DEST SRC`. Its provider-only fallback leaves each active search path exactly as originally spelled. Pathlessness, duplicate path rows, independent strings, coincident fields and differing declared pool lengths are meaningful inputs. An explicit grouped SET still elects the original RUNPATH field.
+
+The fallback reuses `occurrenceMaterials` to elect original dependency and GNU version filename fields. For each physical pool containing a requested occurrence it proposes the existing name or one permitted edit. All readers sharing a physical beginning can use the common prefix of their extents. `spellingRole` holds each well-formed retained path through its first NUL, alongside the other non-NEEDED names enrolled by the nine-tag reader. The bounded malformed policy for out-of-range indices is unchanged. `assignment?` and the projected pools constrain shared index fields simultaneously. The independently reopened publication guard checks the partial name relation. The two-distinct-pool cap, 256-byte bound and owner permissions are realization restrictions.
+
+| Original case | Previous ordinary result | New result and distinguishing observation |
+|---|---|---|
+| Base split tables | Success | Same bytes. Three linked indices are 31 and four mapped indices are 8. |
+| Both paths absent | Retained-string refusal | Linked index 21, mapped index 8. Both remain pathless. |
+| Duplicate paths | Retained-string refusal | All original path occurrences are retained. |
+| Shared pool, distinct fields | Retained-string refusal | All seven demands select 31. The old hand-edited comparison buffer failed the nine-tag reader; the actual new output passes. |
+| Shared pool and coincident site | Unknown-consumer refusal | All five demands select 31. |
+| Both paths absent plus independent mapped CONFIG | Unknown-consumer refusal | Linked index 21, mapped index 8. Source-qualified publication derives the exact bytes produced by normal Main. |
+
+All five prior refusals left the destination sentinel intact. The actual emitted buffers pass the reopened linked and mapped complete nine-tag reader, nominal and runtime replacement, version and object observations, relocation and operand retention on these sources. The additional pairings in `matrices.json.gz` preserve all 51 regular and 22 partial/raw cases from the parent, including command dispositions, bytes, diagnostics and reopened observations. They are finite VM tests of the ordinary product Main. For the pathless binary a fresh i386 loader used an explicit external dependency directory in a moved package. Lazy and eager loading both return 35 on the original, 88 after replacement and 127 when only the new foo.so is withdrawn. A separate native editor build has no part in this comparison.
+
+## Independently sufficient original resources
+
+`StandaloneProvider.fromOriginal` enrolls the original roles, ranked placement candidates and per-occurrence index assignments, proves the earlier serial spelling attempt declines, and obtains original cache and ABI resources. Its success returns bytes together with the actual original/final partial-name relation, ordinary provider effect, elected version/object readings, relocation and operand guards, and the actual `flagFile` continuation at the output path following a successful original read. External write success is an IO observation. The source qualifier never reads a proposed final ELF and has no future writer/check-success hypothesis.
+
+On the pathless source with additional mapped CONFIG (SHA-256 `044e40920ce3e9f1f313dd91ba833bff23d6cffd904753c3a78a4261e82d8ecd`), both original placement ranks are zero, with fixed index list `[21,21,21,8,8,8,8]`. The certified output and independently issued normal Main bytes share SHA-256 `e4a9e867ff7942bf1eb36309f0330e08b60506133858e35ff84379b3e1d82d80`. Other successful public outputs expose two source-proof limits. `declined` does not yet certify a prior spelling that succeeds and corrupts a retained name before publication rejects it. The coincident-site source fails the existing explicit runtime VERNEED qualification. `decisions` gives each stage outcome.
+
+## Cost and replay
+
+The actual normal Main closure stays at 144 modules and 337 imports, growing from 33,506 to 33,518 physical and 30,017 to 30,028 nonblank lines. The sole changed product file adds 47 physical lines and removes 35. The 42-line standalone proof adapts the shared original provider/role evidence to the actual prior-error and cache-publication branches. The public constructor closure has 206 modules, 442 unique direct import edges, 37,490 physical and 33,705 nonblank lines. The same constructor compiles against the parent; the matching parent source cone has 37,478 physical and 33,694 nonblank lines. These totals include inherited semantic and proof dependencies.
+
+Run `python3 replay.py --repo REPO --sdk SDK/bin --donor ECBF_DIRECT_LEAN_PREFIX`. The compiler is Lean 4.29.1. The 144 baseline module/facet hashes are in `parent.gz`. Pass `--qemu QEMU_I386_STATIC --sysroot I386_SYSROOT` for the external loader controls. Optional `--proof VERIFIED_RESEARCH_PREFIX` reuses hash-matched research facets; otherwise the script compiles those sources. It rebuilds the product source reverse, checks the normal and public direct imports, compiles and kernel-checks the standalone theorem, replays both normal matrices and regenerates all source and output digests. The previous comparator is [the original group boundary](../original-group/README.md).
