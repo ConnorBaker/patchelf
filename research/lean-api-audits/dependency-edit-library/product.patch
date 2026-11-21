@@ -1,0 +1,196 @@
+--- /dev/null
++++ b/lean/Patchelf/Elf/DependencyEdit.lean
+@@ -0,0 +1,112 @@
++module
++public import Patchelf.Elf.StoredNeeded
++@[expose] public section
++open Patchelf Elf ClassView StoredNeeded
++namespace OrderedAdd
++/-- Ordered dependency names. The list action retains both order and multiplicity. -/
++structure DependencyEdit where
++  added : List ByteArray
++  change : ByteArray → Option ByteArray
++
++def DependencyEdit.apply (edit : DependencyEdit) (names : List ByteArray) :=
++  edit.added ++ names.filterMap edit.change
++
++def DependencyEdit.retained (e : DependencyEdit) (rs : Array (Nat × ByteArray)) (dropPaths := false) :=
++  rs.filterMap fun (t,n) =>
++    if t == 1 then (e.change n).map (1,·)
++    else if dropPaths && (t == 15 || t == 29) then none else some (t,n)
++
++def DependencyEdit.tagged (e : DependencyEdit) (rs : Array (Nat × ByteArray)) :=
++  e.added.toArray.map (1,·) ++ e.retained rs
++
++def DependencyEdit.request (add drop : List ByteArray) (pairs : List Names) : DependencyEdit :=
++  ⟨(nameSet add).map (fun n => (StringTable.findNullFrom n 0 0).getD n),
++   fun n => if drop.contains n then none else some (rename pairs n)⟩
++
++theorem DependencyEdit.followed (one two : DependencyEdit) (names : List ByteArray) :
++    two.apply (one.apply names) =
++      DependencyEdit.apply ⟨two.apply one.added,fun x => (one.change x).bind two.change⟩ names := by
++  simp [DependencyEdit.apply,List.filterMap_append,List.filterMap_filterMap,List.append_assoc]
++
++
++def needed (rs : Array (Nat × ByteArray)) :=
++  rs.toList.filterMap fun (t,n) => if t == 1 then some n else none
++
++theorem DependencyEdit.needed_tagged (e : DependencyEdit) (rs : Array (Nat × ByteArray)) :
++    needed (e.tagged rs) = e.apply (needed rs) := by
++  simp [tagged, retained, needed, apply, List.filterMap_append, List.filterMap_map, List.filterMap_filterMap, Function.comp_def]
++  congr 1
++  funext (t,n)
++  by_cases h : t = 1 <;> cases hn : e.change n <;> simp [h,hn]
++
++/-- A dependency edit preserves the interleaved order of all other tags. -/
++theorem DependencyEdit.other_tagged (e : DependencyEdit) (rs : Array (Nat × ByteArray)) :
++    (e.tagged rs).filter (fun r => r.1 != 1) = rs.filter (fun r => r.1 != 1) := by
++  apply Array.toList_inj.mp
++  have hnil : e.added.filter (fun _ => false) = [] := by simp [List.filter_eq_nil_iff]
++  simp [tagged, retained, hnil, List.filter_map, List.filter_filterMap, Function.comp_def]
++  induction rs.toList with
++  | nil => rfl
++  | cons r xs ih =>
++    obtain ⟨t,n⟩ := r
++    by_cases h : t=1 <;> cases hn : e.change n <;> simp_all [Option.filter]
++
++def omitEvery (libs : List ByteArray) (roles : List (List ByteArray)) : Bool :=
++  roles.all (fun ns => ns.all (fun n => !libs.contains n))
++
++theorem omitEvery_apply {libs : List ByteArray} {roles : List (List ByteArray)}
++    (h : omitEvery libs roles = true) :
++    roles.map (DependencyEdit.request [] libs []).apply = roles := by
++  conv => rhs; rw [← List.map_id roles]
++  apply List.map_congr_left
++  intro ns mem
++  have hn := List.all_eq_true.mp (List.all_eq_true.mp h ns mem)
++  clear mem
++  induction ns with
++  | nil => simp [DependencyEdit.apply, DependencyEdit.request, nameSet]
++  | cons a as ih =>
++    have ha := hn a (by simp)
++    simp only [Bool.not_eq_true'] at ha
++    simp_all [DependencyEdit.apply, DependencyEdit.request, nameSet, rename]
++
++end OrderedAdd
++namespace Patchelf.Elf.ClassView
++
++/-- Surviving rows under a REMOVE, optionally dropping path tags in the same traversal. -/
++def keptDynamicStrings (names : List ByteArray) (paths : Bool) (refs : Array (Nat × ByteArray)) :=
++  (OrderedAdd.DependencyEdit.request [] names []).retained refs paths
++
++theorem keptDynamicStrings_eq (names : List ByteArray) (paths : Bool) (refs : Array (Nat × ByteArray)) :
++    keptDynamicStrings names paths refs = refs.filter (fun (tag,text) =>
++      !(tag == 1 && names.contains text || paths && (tag == 15 || tag == 29))) := by
++  apply Array.toList_inj.mp
++  simp only [keptDynamicStrings, OrderedAdd.DependencyEdit.retained, OrderedAdd.DependencyEdit.request,
++    Array.toList_filterMap, Array.toList_filter]
++  induction refs.toList with
++  | nil => rfl
++  | cons r rs ih =>
++    obtain ⟨t,n⟩ := r
++    by_cases h : t=1 <;> cases hc : names.contains n <;> cases paths <;> by_cases h₁ : t=15 <;> by_cases h₂ : t=29 <;>
++      simp_all [rename]
++
++/-- Counted requests are normalized before their first-NUL ELF observations. -/
++def prependNeededStrings (names : List ByteArray) (refs : Array (Nat × ByteArray)) :=
++  names.toArray.map (fun name =>
++    (1,(StringTable.findNullFrom name 0 0).getD name)) ++ refs
++
++def addedDynamicStrings (names : List ByteArray) := (OrderedAdd.DependencyEdit.request names [] []).tagged
++
++def prependNormalized (names : List ByteArray) := prependNeededStrings (nameSet names)
++
++/-- The ADD specialization prepends its new rows without scanning the retained array. -/
++@[csimp] theorem addedDynamicStrings_impl : @addedDynamicStrings = @prependNormalized := by
++  funext names refs
++  apply Array.toList_inj.mp
++  simp [addedDynamicStrings, OrderedAdd.DependencyEdit.tagged, OrderedAdd.DependencyEdit.retained,
++    OrderedAdd.DependencyEdit.request, prependNormalized, prependNeededStrings, rename, List.map_map, Function.comp_def]
++  induction refs.toList with
++  | nil => rfl
++  | cons r rs ih => obtain ⟨t,n⟩ := r; by_cases h : t=1 <;> simp_all
++
++
++end Patchelf.Elf.ClassView
+--- a/lean/Patchelf/Elf/ClassNeeded.lean
++++ b/lean/Patchelf/Elf/ClassNeeded.lean
+@@ -1,5 +1,5 @@
+ module
+-public import Patchelf.Elf.ClassPlacement
++public import Patchelf.Elf.DependencyEdit
+ public import Patchelf.Elf.ClassDynamicRows
+ @[expose] public section
+ namespace Patchelf.Elf.ClassView
+@@ -85,10 +85,6 @@
+     removePaths input = .ok input := by
+   simp [removePaths,sourceRead,absent,Bind.bind,Except.bind,pure,Except.pure]
+ 
+-/-- Ordered dynamic string observations after removing the selected names and path tags. -/
+-def keptDynamicStrings (names : List ByteArray) (paths : Bool) (refs : Array (Nat × ByteArray)) :=
+-  refs.filter fun (tag,text) => !(tag == 1 && names.contains text || paths && (tag == 15 || tag == 29))
+-
+ /-- Interpret each row against the consuming role's original string pool. -/
+ def neededAssignments (input : ByteArray) (f : Format) (role : DynamicStringRole)
+     (names : List ByteArray) (paths : Bool) : Except String StoredNeeded.Words := do
+@@ -134,13 +130,6 @@
+ def removeDynamicStrings (input : ByteArray) (libs : List String) (paths : Bool := false) : Except String ByteArray :=
+   removeDynamicStringsBytes input (libs.map String.toUTF8) paths
+ 
+-/-- Counted requests are normalized before their first-NUL ELF observations. -/
+-def prependNeededStrings (names : List ByteArray) (refs : Array (Nat × ByteArray)) :=
+-  names.toArray.map (fun name =>
+-    (1,(StringTable.findNullFrom name 0 0).getD name)) ++ refs
+-
+-def addedDynamicStrings (names : List ByteArray) := prependNeededStrings (nameSet names)
+-
+ /-- Match the existing command semantics: sorted distinct additions precede
+     the retained dependency sequence, including its original duplicates. -/
+ def addDynamicNeededBytes (input : ByteArray) (libs : List ByteArray) (page : Nat)
+--- a/lean/Patchelf/Elf/OrderedAdd.lean
++++ b/lean/Patchelf/Elf/OrderedAdd.lean
+@@ -170,27 +170,6 @@
+   let some ls := v.i386Pages src | throw "missing fixed DYNAMIC mapping"
+   need ((← fixedRefs v src ls a.table (· == 1))==addedDynamicStrings names a.names) "fixed DYNAMIC dependencies differ"
+   return src
+-
+-/-- Ordered dependency names. The list action retains both order and multiplicity. -/
+-structure DependencyEdit where
+-  added : List ByteArray
+-  change : ByteArray → Option ByteArray
+-
+-def DependencyEdit.apply (edit : DependencyEdit) (names : List ByteArray) :=
+-  edit.added ++ names.filterMap edit.change
+-
+-def DependencyEdit.tagged (e : DependencyEdit) (rs : Array (Nat × ByteArray)) :=
+-  e.added.toArray.map (1,·) ++ rs.filterMap fun (t,n) =>
+-    if t == 1 then (e.change n).map (1,·) else some (t,n)
+-
+-def DependencyEdit.request (add drop : List ByteArray) (pairs : List Names) : DependencyEdit :=
+-  ⟨(addedDynamicStrings add #[]).toList.map Prod.snd,
+-   fun n => if drop.contains n then none else some (rename pairs n)⟩
+-
+-theorem DependencyEdit.followed (one two : DependencyEdit) (names : List ByteArray) :
+-    two.apply (one.apply names) =
+-      DependencyEdit.apply ⟨two.apply one.added,fun x => (one.change x).bind two.change⟩ names := by
+-  simp [DependencyEdit.apply,List.filterMap_append,List.filterMap_filterMap,List.append_assoc]
+ 
+ /-- Read only the mapped bytes demanded by one C string. The registered ELF32 profile
+     admits a nonwrapping name through its first zero within the file-size reading budget. -/
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1035,8 +1035,13 @@
+ def directDependencyRemoval (src : ByteArray) (libs : List ByteArray) : Except String ByteArray := do
+   let some q := OrderedAdd.dependencyCursor src | throw "no enrolled dependency cursor"
+   let before ← OrderedAdd.dependencyReadings src q
+-  if before.all (fun ns => ns.all (fun n => !libs.contains n)) then return src
++  if OrderedAdd.omitEvery libs before then return src
+   directDependencyRewrite src libs
++
++theorem directDependencyRemoval_absent (cursor : OrderedAdd.dependencyCursor src = some q)
++    (read : OrderedAdd.dependencyReadings src q = .ok roles) (absent : OrderedAdd.omitEvery libs roles) :
++    directDependencyRemoval src libs = .ok src := by
++  simp [directDependencyRemoval,cursor,read,absent,Bind.bind,Except.bind,pure,Except.pure]
+ 
+ /-- The projected rows supply ordered names, relocations, and writable debugger words.
+     Compare the ordinary import and object observers on this realization. -/

@@ -1,0 +1,113 @@
+--- a/Cardinal.lean
++++ b/Cardinal.lean
+@@ -17,7 +17,7 @@
+     by_cases eq : a=n <;> simp [DependencyEdit.request,eq,rename]
+   simp only [flag] at q
+   have single : (DependencyEdit.request [n] [n] []).added.length=1 := by
+-    simp [DependencyEdit.request,addedDynamicStrings,prependNeededStrings,nameSet]
++    simp [DependencyEdit.request,nameSet]
+     rfl
+   simpa [List.count_eq_countP,single] using q.symm
+ end BalancedSource
+--- a/DirectSource.lean
++++ b/DirectSource.lean
+@@ -74,16 +74,6 @@
+ set_option linter.unusedSimpArgs false
+ set_option linter.unnecessarySimpa false
+ 
+-theorem absent_action (libs : List ByteArray) (xs : List ByteArray) :
+-    (DependencyEdit.request [] libs []).apply xs=xs ↔ ∀ x∈xs, libs.contains x=false := by
+-  have single : (DependencyEdit.request [] libs []).change = Option.guard (fun x => !(libs.contains x)) := by
+-    funext x
+-    cases h : libs.contains x <;> simp [DependencyEdit.request,Option.guard,rename,h]
+-  have empty : (DependencyEdit.request [] libs []).added=[] := by
+-    simp [DependencyEdit.request,addedDynamicStrings,prependNeededStrings,nameSet]
+-  have keep : ∀ x∈xs, (!(libs.contains x))=true ↔ libs.contains x=false := by simp
+-  simpa [DependencyEdit.apply,single,empty,List.filter_eq_self,keep]
+-
+ def source (src drop : ByteArray) : Except String {out : ByteArray //
+     directDependencyRemoval src [drop]=.ok out ∧
+     ∃ q old, dependencyCursor src=some q ∧ dependencyReadings src q=.ok old ∧
+@@ -91,19 +81,10 @@
+   let q ← ((dependencyCursor src).map Except.ok).getD (.error "no enrolled dependency cursor")
+   let ⟨enrolled⟩ ← demand (dependencyCursor src=some q) "source cursor election"
+   let ⟨old,read⟩ ← getRead (dependencyReadings src q)
+-  if h : old.all (fun ns => ns.all (fun n => ![drop].contains n)) then
+-    have unchanged : old.map (DependencyEdit.request [] [drop] []).apply=old := by
+-      apply (show old.map (DependencyEdit.request [] [drop] []).apply=old.map id from ?_).trans (List.map_id old)
+-      apply List.map_congr_left
+-      intro ns hn
+-      apply (absent_action _ _).2
+-      have all := List.all_eq_true.mp h ns hn
+-      simpa using List.all_eq_true.mp all
+-    return ⟨src,(by
+-      unfold directDependencyRemoval
+-      rw [enrolled]; dsimp only
+-      rw [read]; simp only [pure_bind,bind,Except.bind]
+-      rw [if_pos h]; rfl),⟨q,old,enrolled,read,by simpa only [unchanged] using read⟩⟩
++  if h : omitEvery [drop] old then
++    have unchanged := omitEvery_apply h
++    return ⟨src,directDependencyRemoval_absent enrolled read h,
++      ⟨q,old,enrolled,read,by simpa only [unchanged] using read⟩⟩
+   else
+     let ⟨out,actual,effect,_⟩ ← sourceRewrite src drop
+     return ⟨out,(by
+--- a/Names.lean
++++ b/Names.lean
+@@ -55,7 +55,7 @@
+     rw [read] at source; cases source
+     rw [keys,select _ _ _ _ read]
+     change Except.ok (xs.filter (keepName names)).toArray = _
+-    unfold keptDynamicStrings
++    rw [keptDynamicStrings_eq]
+     rw [List.filter_toArray]
+     simp
+     apply List.filter_congr
+--- a/Roster.lean
++++ b/Roster.lean
+@@ -40,7 +40,7 @@
+   let ⟨tags⟩ ← demand (∀ x∈o.linked,x.1=1) "linked source selector"
+   have linked := Except.ok.inj (z.originalLinked.symm.trans (CacheRemoval.refs_removed raw [drop] oldLive newLive _ o.originalLinked keys))
+   have filtered : (keptDynamicStrings [drop] false o.linked).toList=o.linked.toList.filter (·.2 != drop) := by
+-    unfold keptDynamicStrings
++    rw [keptDynamicStrings_eq]
+     rw [Array.toList_filter]
+     apply List.filter_congr
+     intro x h
+--- a/TaggedLaws.lean
++++ b/TaggedLaws.lean
+@@ -1,23 +1,14 @@
+ import Patchelf.Elf.OrderedAdd
+ open Patchelf Elf ClassView StoredNeeded
+ namespace OrderedAdd
+-def needed (rs : Array (Nat × ByteArray)) :=
+-  rs.toList.filterMap fun (t,n) => if t == 1 then some n else none
+-
+-theorem DependencyEdit.needed_tagged (e : DependencyEdit) (rs : Array (Nat × ByteArray)) :
+-    needed (e.tagged rs) = e.apply (needed rs) := by
+-  simp [tagged, needed, apply, List.filterMap_append,List.filterMap_map,List.filterMap_filterMap,Function.comp_def]
+-  congr 1
+-  funext (t,n)
+-  by_cases h : t = 1 <;> cases hn : e.change n <;> simp [h,hn]
+-
+ theorem DependencyEdit.request_tagged (add drop : List ByteArray) (pairs : List Names)
+     (rs : Array (Nat × ByteArray)) :
+     (request add drop pairs).tagged rs =
+       addedDynamicStrings add ((keptDynamicStrings drop false rs).map fun (t,n) =>
+         (t,if t == 1 then rename pairs n else n)) := by
+   apply Array.toList_inj.mp
+-  simp [tagged,request,addedDynamicStrings,prependNeededStrings,keptDynamicStrings,List.map_map,Function.comp_def]
++  rw [addedDynamicStrings_impl, keptDynamicStrings_eq]
++  simp [tagged,retained,request,prependNormalized,prependNeededStrings,List.map_map,Function.comp_def]
+   induction rs.toList with
+   | nil => rfl
+   | cons row xs ih =>
+@@ -31,7 +22,7 @@
+ theorem DependencyEdit.removal_tagged (drop : List ByteArray) (rs : Array (Nat × ByteArray)) :
+     (request [] drop []).tagged rs = keptDynamicStrings drop false rs := by
+   rw [unrenamed_tagged]
+-  simp [addedDynamicStrings,prependNeededStrings,nameSet]
++  simp [addedDynamicStrings_impl,prependNormalized,prependNeededStrings,nameSet]
+ 
+ end OrderedAdd
+ #print axioms OrderedAdd.DependencyEdit.needed_tagged
