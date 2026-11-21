@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-21 18:23 UTC",
+  "updated_utc": "2026-11-21 18:31 UTC",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -23,7 +23,8 @@
     "path_factorization": "lean-api-audits/ordered-path-set/README.md",
     "retag_review": "Root checked the original 912 product binding (146 modules and 343 direct imports) and independently rebuilt and kernel-checked 63d4bc04. fromOriginal begins at parse of the original, computes flagPathResult, and proves that parseImage of the emitted bytes selects its own DYNAMIC and named .dynstr, the predicted rows and last-name lookup for every tag. Source qualifications include header/SHT/pool windows and a bounded retag branch. Full parse validity, ordinary output publication and whole-command IO on the family remain open; actual five-file controls are separate.",
     "retag_evidence": "lean-api-audits/ordered-edit-observation/retag/README.md",
-    "validity_discriminator": "production-cli-parity/dual-path-provider/retag-section-names.json"
+    "validity_discriminator": "production-cli-parity/dual-path-provider/empty-section-positions.json",
+    "validity_review": "Two distinct gaps: positive file support is calculated from typed encodedSize rather than the emitted sh_size, and an empty interval strictly inside a positive one fails ordered separation. Singleton FORCE published one-byte overlaps at DYNAMIC offsets 208 and 271 within a declared 272-byte table. Proposed support must check wire headers and keep the active DT_NULL observation for names."
   },
   "continuation": {
     "status": "active",

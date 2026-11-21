@@ -41,3 +41,16 @@ Run `python3 -B alias_sequence.py UPSTREAM [LEAN_SELECTED LEAN_CANDIDATE]` with 
 The same-text FORCE changes byte 29 to 15 in the selected RUNPATH tag on these ELF64 little-endian inputs. Stretching the section-name string table over that byte leaves the first DYNAMIC and named `.dynstr` indices at 10 and 4. With all used names outside the byte, every section name agrees. Point one other section name at the byte, and that name changes from hex 1d to 0f while both selectors still agree. Upstream publishes that one-byte change, and the application switches providers from 11 to 22. Both Lean executables refuse and preserve the source. These overlapping section fixtures fall outside gABI section validity, even though the loader runs them. [gABI section conditions](https://gabi.xinuos.com/elf/03-sheader.html) · [Fixture and exact outcomes](retag-section-names.json).
 
 A third input keeps the name table in its original location. It gives the nonallocated `.comment` PROGBITS section size zero and an offset strictly inside the selected tag word. Its byte support is empty. Upstream again publishes exactly the tag change. Both Lean executables refuse for overlap and leave the source unchanged. The gABI permits empty sections. On these values the existing ordered-endpoint test is stronger than disjointness of file bytes. This case concerns file-backed sections with zero size. The separate permission and alignment rules for memory segments still apply. Run `python3 -B retag_section_names.py UPSTREAM [LEAN_SELECTED LEAN_CANDIDATE]` with the same tools and host as the package sequence. [Replay](retag_section_names.py) · [Exact observations](retag-section-names.json).
+
+### Section support and the active DYNAMIC table
+
+A single-RUNPATH control distinguishes two errors in the ordinary FORCE command. Its file header declares 272 bytes for DYNAMIC. The first DT_NULL ends at byte 208 relative to the table. The only varied section is an unallocated PROGBITS section.
+
+| Test section | Candidate 298e41ad | Actual file support |
+| --- | --- | --- |
+| Empty at 0, 208, 271 or 272 | Publishes | Empty |
+| Empty at 1 or 207 | Refuses and preserves input | Empty |
+| One byte at 1 or 207 | Refuses and preserves input | Shares one declared byte |
+| One byte at 208 or 271 | Publishes, changing only the path tag | Still shares one declared byte in the output |
+
+The C++ reference publishes all ten. Both source and result run in every published case. Root decoded the two **output** section headers independently. Published outputs still declare 272 DYNAMIC bytes. The 912 predicate uses `Section.encodedSize`, which here counts the decoded entries through DT_NULL. This yields the correct stop for decoding names but drops the inactive suffix when interpreting the file layout. Changing just the empty-span inequality fixes only one direction. Check the disjointness of **declared file-backed bytes** when promising gABI section validity. Keep the active-row interpretation for the path request. [Executable replay](empty_section_positions.py) · [Results, output extents and unchanged-file checks](empty-section-positions.json) · [gABI section header and size](https://gabi.xinuos.com/elf/03-sheader.html#section-header-table-entry).
