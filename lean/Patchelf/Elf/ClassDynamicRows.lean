@@ -123,6 +123,23 @@ def Format.stringWord (f : Format) (src : ByteArray) (pos tag index : Nat) :
   let bytes ← f.put (word.bytes src) f.dynamic 0 .tag tag
   return (word, ← f.put bytes f.dynamic 0 .value index)
 
+/-- Reuse the selected row, or prepend in two vacant terminators. A MIPS
+    relative debugger entry keeps its referent when it moves one slot. -/
+def Format.placeRow (f : Format) (input : ByteArray) (table : Span) (rows : Array (Nat × Nat))
+    (selected : Option Nat) (tag value : Nat) (previous : StoredNeeded.Words) :
+    Except String StoredNeeded.Words := do
+  let mut words := previous
+  let slot ← if let some i := selected then pure i else do
+    f.checkSpare input table rows.size
+    for i in [:rows.size] do
+      let mut bytes := (Span.mk (table.pos+i*f.dynamic.size) f.dynamic.size).bytes input
+      if rows[i]!.1 == 0x70000035 then
+        bytes ← f.put bytes f.dynamic 0 .value ((rows[i]!.2+256^f.word-f.dynamic.size)%256^f.word)
+      words := (⟨table.pos+(i+1)*f.dynamic.size,f.dynamic.size⟩,bytes)::words
+    pure 0
+  let pos := table.pos+slot*f.dynamic.size
+  return (← f.stringWord input pos tag value)::words
+
 /-- The same source-elected roles can supply rows for multiple requested strings. -/
 def storedRolePlan (v : View) (input text : ByteArray) (tag : Nat) (prepend : Bool)
     (roles : List SonameRole) (dyn : Section) :
@@ -133,16 +150,7 @@ def storedRolePlan (v : View) (input text : ByteArray) (tag : Nat) (prepend : Bo
     let some dest := storedRowOffset ⟨role.pool.bytes input⟩ text tag
       | throw "SONAME spelling not stored"
     let selected := if prepend then none else lastTag? (Array.range role.rows.size) (fun i => role.rows[i]!.1) tag
-    let slot ← if let some i := selected then pure i else do
-      f.checkSpare input role.table role.rows.size
-      for i in [:role.rows.size] do
-        let mut bytes := (Span.mk (role.table.pos+i*f.dynamic.size) f.dynamic.size).bytes input
-        if role.rows[i]!.1 == 0x70000035 then
-          bytes ← f.put bytes f.dynamic 0 .value ((role.rows[i]!.2+256^f.word-f.dynamic.size)%256^f.word)
-        words := (⟨role.table.pos+(i+1)*f.dynamic.size,f.dynamic.size⟩,bytes)::words
-      pure 0
-    let pos := role.table.pos+slot*f.dynamic.size
-    words := (← f.stringWord input pos tag dest)::words
+    words ← f.placeRow input role.table role.rows selected tag dest words
   let reads := [v.ehdr,v.pht,v.sht] ++ roles.map (·.pool) ++
     (v.sections.toList.filter (fun s => s.kind != 8 && s != dyn)).map (·.file) ++
     (v.segments.toList.filter (fun p => p.kind != 1 && p.kind != 2 && p.kind != 0x6474e552)).map (·.file)

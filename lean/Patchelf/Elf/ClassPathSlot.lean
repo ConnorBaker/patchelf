@@ -429,6 +429,28 @@ def setWithCapacity (v : View) (src text : ByteArray) : Except String ByteArray 
 
 end StoredRunpath
 
+def activeDebug (rows : Array (Nat × Nat)) := rows.any (·.1 == 21)
+
+def View.debugTables (v : View) (src : ByteArray) (dyn : Section) :=
+  v.worldValues src .both fun _ layers origins => origins.mapM fun origin => do
+    let extents := v.dynamicExtents src origin
+    let (_,rows) ← v.readDynamicExtent src (some layers) extents "expected one runtime DYNAMIC"
+    return (activeDebug rows, extents == #[⟨dyn.addr,dyn.file.len⟩])
+
+/-- Keep an active debugger entry. Otherwise prepend a zero entry in the
+    shared table, retaining the address denoted by each slot-relative word. -/
+def addMipsDebugTag (src : ByteArray) : Except String ByteArray := do
+  let v ← view src
+  let dyn ← v.section src ".dynamic"
+  let rows ← v.format.rows src dyn.file
+  let worlds ← v.debugTables src dyn
+  if activeDebug rows && worlds.all (fun (_,roles) => roles.all Prod.fst) then return src
+  need (!activeDebug rows && worlds.all (fun (_,roles) => roles.all (fun (seen,shared) => !seen && shared)))
+    "debug insertion requires a common DYNAMIC table"
+  let reads ← mipsFitReads v src dyn (← v.section src ".dynstr") dyn.file
+  let words ← v.format.placeRow src dyn.file rows none 21 0 []
+  DynamicRows.write src words (reads ++ v.compactionReads dyn)
+
 /-- Physical rows after the active terminator retain their words and known
 string references, independently of active loader path selection. -/
 def mipsPathResidual (v : View) (src : ByteArray) (dyn pool : Section) := (do

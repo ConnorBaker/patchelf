@@ -523,14 +523,18 @@ def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     if let some idx := keptUnnamedSymbol? input out then
       IO.eprintln s!"warning: symbol table entry refers to an unnamed section (index {idx}); section reference preserved"
 
-def classFlags (a : FlagArgs) : Bool :=
+def classFlags (a : FlagArgs) (mips : Bool := false) : Bool :=
   a.replacements.isEmpty && a.renames.isEmpty &&
-    a.flags.all (fun s => ["--print-interpreter", "--print-os-abi", "--print-soname",
+    a.flags.all (fun s => (mips && s == "--add-debug-tag") || ["--print-interpreter", "--print-os-abi", "--print-soname",
       "--print-rpath", "--print-needed", "--print-execstack", "--clear-execstack",
       "--set-execstack", "--debug", "--no-sort", "--no-clobber-old-sections",
       "--force-rpath", "--no-default-lib"].contains s) &&
     a.values.all (fun (s,_) => ["--set-os-abi", "--set-interpreter", "--page-size",
       "--output", "--allowed-rpath-prefixes", "--clear-symbol-version"].contains s)
+
+def classDynamicFlags (a : FlagArgs) (src : ByteArray) : IO ByteArray := do
+  let out ← if a.has "--no-default-lib" then IO.ofExcept (ClassView.setNoDefaultLib src) else pure src
+  if a.has "--add-debug-tag" then IO.ofExcept (ClassView.addMipsDebugTag out) else pure out
 
 /-- Run the common, fixed-extent operations against the class-selected
     interpretation. The on-disk file is published only after all actions. -/
@@ -567,7 +571,7 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
   if a.has "--print-needed" then
     printNeededLines v out
   out ← IO.ofExcept (ClassView.PathVersionPlacement.clearVersions out (a.byteStrings "--clear-symbol-version"))
-  if a.has "--no-default-lib" then out ← IO.ofExcept (ClassView.setNoDefaultLib out)
+  out ← classDynamicFlags a out
   let _ ← IO.ofExcept (ClassView.view out)
   return out
 
@@ -579,7 +583,7 @@ def replaceForeignNeeded (a : FlagArgs) (src : ByteArray) : IO ByteArray :=
 def foreignPathFlags (a : FlagArgs) (src : ByteArray) : IO ByteArray := do
   if a.has "--print-needed" then printNeededLines (← IO.ofExcept (ClassView.view src)) src
   let out ← replaceForeignNeeded a src
-  if a.has "--no-default-lib" then IO.ofExcept (ClassView.setNoDefaultLib out) else pure out
+  classDynamicFlags a out
 
 /-- Append complete dependency operands after the preceding string reservation. -/
 def reserveNeededNames (seed : ByteArray) (names : List ByteArray) : ByteArray :=
@@ -882,7 +886,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
       "--print-rpath","--print-needed"].contains k) &&
     a.values.all (fun (k,_) => ["--set-rpath","--add-needed","--output","--page-size"].contains k)
   if addAfterSet || (a.replacements.isEmpty || foreign) && a.renames.isEmpty &&
-      a.flags.all (fun key => (foreign && ["--no-default-lib","--print-rpath","--print-needed"].contains key) || ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections",
+      a.flags.all (fun key => (ClassView.linuxMips32 input && key == "--add-debug-tag") || (foreign && ["--no-default-lib","--print-rpath","--print-needed"].contains key) || ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections",
         "--shrink-rpath"].contains key) &&
       a.values.all (fun (key,_) => (foreign && key == "--add-rpath") || ["--set-rpath","--set-interpreter","--output","--page-size",
         "--allowed-rpath-prefixes"].contains key) then
@@ -1003,7 +1007,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
             return ← publishPathOrNeeded a opts path input (← foreignPathFlags a out)
         | .error why => if foreign then throw <| IO.userError why
   let fixedOnly := (a.bytesValue "--set-interpreter").isNone && !a.has "--set-execstack" && !a.has "--clear-execstack"
-  if classFlags a && (foreign || (fixedOnly && !a.has "--no-default-lib")) then
+  if classFlags a (ClassView.linuxMips32 input) && (foreign || (fixedOnly && !a.has "--no-default-lib")) then
     let onlyNeeded := a.has "--print-needed" &&
       a.flags.all (fun key => key == "--print-needed" || key == "--debug") &&
       a.values.all (fun (key,_) => key == "--output")
