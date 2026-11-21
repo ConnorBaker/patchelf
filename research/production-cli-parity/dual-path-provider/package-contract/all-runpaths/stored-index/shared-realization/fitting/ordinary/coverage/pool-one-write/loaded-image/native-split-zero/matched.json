@@ -1,0 +1,322 @@
+{
+  "reader_bindings": {
+    "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+    "mapped_source": "348540ee0d5001fbbcdf966d7a6593e07df17b58ba747b0f004ed4f5952cff70",
+    "objects_source": "51fe13c9198ef682401fa2c8a3c3be1ad3171c963e3235444d8917373dcff49c",
+    "role_source": "3c8e343b0853e1f8349d08aaf925ad725bf5420e8f4cbf0c19e4ea8a077a164b",
+    "cells_source": "05e9ab82450d898d49cafa2cee5ad39220470631b13dc37a4e450a034585a6f7",
+    "cells_interface": "40c261f036fb6409177961410cef5a171f36b87dc1788c06240084622b3a9c8f"
+  },
+  "native": "e723ae6fde2df65c01f859151ab1155215b98d8e2d99cda6cc013f151d8024ec",
+  "upstream": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "request": "$ORIGIN/lib",
+  "old_path": "$ORIGIN/initial-private-lib",
+  "geometry": {
+    "slot": 344,
+    "phdr_count_before": 5,
+    "address": 131072,
+    "length": 2097152,
+    "mid": 1179648,
+    "old_rw_phdr": [
+      1,
+      6,
+      65192,
+      130728,
+      130728,
+      344,
+      2097496,
+      65536
+    ],
+    "later_rw_phdr": [
+      1,
+      6,
+      0,
+      1179648,
+      1179648,
+      0,
+      1048576,
+      65536
+    ],
+    "file_size": 67328,
+    "linker_script_sha256": "7ee970f4510c62f9c2d46d157d82d90e325fe108e56ad4234102c79f6ece50d6"
+  },
+  "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "linker": "GNU ld (GNU Binutils for Ubuntu) 2.42",
+  "page": 4096,
+  "cases": {
+    "linked": {
+      "sha": "77c1e9fc4eed4b786ba8e133ef89523c478a2dcade4a0f7999273e3a58fcb48f",
+      "guest": {
+        "exit": 0,
+        "stdout": "{\"array_len\": 2097152, \"array_sha256\": \"5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee\", \"getter_samples\": [0, 0, 0, 0]}",
+        "stderr": ""
+      },
+      "validate": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "object_readers": {
+        "exit": 0,
+        "stdout": "65536 objectPayload ok: 2097152 zero=true\n65536 objectPayload ok: 2097152 zero=true\n32768 objectPayload ok: 2097152 zero=true\n32768 objectPayload ok: 2097152 zero=true\n16384 objectPayload ok: 2097152 zero=true\n16384 objectPayload ok: 2097152 zero=true\n8192 objectPayload ok: 2097152 zero=true\n8192 objectPayload ok: 2097152 zero=true\n4096 objectPayload ok: 2097152 zero=true\n4096 objectPayload ok: 2097152 zero=true\ninitialObjects ok",
+        "stderr": ""
+      },
+      "zero_cells": {
+        "exit": 0,
+        "stdout": "65536 uniform=true payload ok: 2097152 zero=true\n65536 uniform=true payload ok: 2097152 zero=true\n32768 uniform=true payload ok: 2097152 zero=true\n32768 uniform=true payload ok: 2097152 zero=true\n16384 uniform=true payload ok: 2097152 zero=true\n16384 uniform=true payload ok: 2097152 zero=true\n8192 uniform=true payload ok: 2097152 zero=true\n8192 uniform=true payload ok: 2097152 zero=true\n4096 uniform=true payload ok: 2097152 zero=true\n4096 uniform=true payload ok: 2097152 zero=true",
+        "stderr": ""
+      }
+    },
+    "linked-selected": {
+      "command": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sha": "9a8730e43dae125af83a28617e114f6d7d1b6559498c7f3919e42078c9788fca",
+      "guest": {
+        "exit": 0,
+        "stdout": "{\"array_len\": 2097152, \"array_sha256\": \"5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee\", \"getter_samples\": [0, 0, 0, 0]}",
+        "stderr": ""
+      },
+      "validate": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "object_readers": {
+        "exit": 0,
+        "stdout": "65536 objectPayload ok: 2097152 zero=true\n65536 objectPayload ok: 2097152 zero=true\n32768 objectPayload ok: 2097152 zero=true\n32768 objectPayload ok: 2097152 zero=true\n16384 objectPayload ok: 2097152 zero=true\n16384 objectPayload ok: 2097152 zero=true\n8192 objectPayload ok: 2097152 zero=true\n8192 objectPayload ok: 2097152 zero=true\n4096 objectPayload ok: 2097152 zero=true\n4096 objectPayload ok: 2097152 zero=true\ninitialObjects ok",
+        "stderr": ""
+      },
+      "zero_cells": {
+        "exit": 0,
+        "stdout": "65536 uniform=true payload ok: 2097152 zero=true\n65536 uniform=true payload ok: 2097152 zero=true\n32768 uniform=true payload ok: 2097152 zero=true\n32768 uniform=true payload ok: 2097152 zero=true\n16384 uniform=true payload ok: 2097152 zero=true\n16384 uniform=true payload ok: 2097152 zero=true\n8192 uniform=true payload ok: 2097152 zero=true\n8192 uniform=true payload ok: 2097152 zero=true\n4096 uniform=true payload ok: 2097152 zero=true\n4096 uniform=true payload ok: 2097152 zero=true",
+        "stderr": ""
+      }
+    },
+    "linked-upstream": {
+      "command": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sha": "9a8730e43dae125af83a28617e114f6d7d1b6559498c7f3919e42078c9788fca",
+      "guest": {
+        "exit": 0,
+        "stdout": "{\"array_len\": 2097152, \"array_sha256\": \"5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee\", \"getter_samples\": [0, 0, 0, 0]}",
+        "stderr": ""
+      },
+      "validate": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "object_readers": {
+        "exit": 0,
+        "stdout": "65536 objectPayload ok: 2097152 zero=true\n65536 objectPayload ok: 2097152 zero=true\n32768 objectPayload ok: 2097152 zero=true\n32768 objectPayload ok: 2097152 zero=true\n16384 objectPayload ok: 2097152 zero=true\n16384 objectPayload ok: 2097152 zero=true\n8192 objectPayload ok: 2097152 zero=true\n8192 objectPayload ok: 2097152 zero=true\n4096 objectPayload ok: 2097152 zero=true\n4096 objectPayload ok: 2097152 zero=true\ninitialObjects ok",
+        "stderr": ""
+      },
+      "zero_cells": {
+        "exit": 0,
+        "stdout": "65536 uniform=true payload ok: 2097152 zero=true\n65536 uniform=true payload ok: 2097152 zero=true\n32768 uniform=true payload ok: 2097152 zero=true\n32768 uniform=true payload ok: 2097152 zero=true\n16384 uniform=true payload ok: 2097152 zero=true\n16384 uniform=true payload ok: 2097152 zero=true\n8192 uniform=true payload ok: 2097152 zero=true\n8192 uniform=true payload ok: 2097152 zero=true\n4096 uniform=true payload ok: 2097152 zero=true\n4096 uniform=true payload ok: 2097152 zero=true",
+        "stderr": ""
+      }
+    },
+    "spare": {
+      "sha": "a92847a1add41d79374408d65c2cef943dda79fea858657b5eaa77bd653d274a",
+      "guest": {
+        "exit": 0,
+        "stdout": "{\"array_len\": 2097152, \"array_sha256\": \"5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee\", \"getter_samples\": [0, 0, 0, 0]}",
+        "stderr": ""
+      },
+      "validate": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "object_readers": {
+        "exit": 0,
+        "stdout": "65536 objectPayload ok: 2097152 zero=true\n65536 objectPayload ok: 2097152 zero=true\n32768 objectPayload ok: 2097152 zero=true\n32768 objectPayload ok: 2097152 zero=true\n16384 objectPayload ok: 2097152 zero=true\n16384 objectPayload ok: 2097152 zero=true\n8192 objectPayload ok: 2097152 zero=true\n8192 objectPayload ok: 2097152 zero=true\n4096 objectPayload ok: 2097152 zero=true\n4096 objectPayload ok: 2097152 zero=true\ninitialObjects ok",
+        "stderr": ""
+      },
+      "zero_cells": {
+        "exit": 0,
+        "stdout": "65536 uniform=true payload ok: 2097152 zero=true\n65536 uniform=true payload ok: 2097152 zero=true\n32768 uniform=true payload ok: 2097152 zero=true\n32768 uniform=true payload ok: 2097152 zero=true\n16384 uniform=true payload ok: 2097152 zero=true\n16384 uniform=true payload ok: 2097152 zero=true\n8192 uniform=true payload ok: 2097152 zero=true\n8192 uniform=true payload ok: 2097152 zero=true\n4096 uniform=true payload ok: 2097152 zero=true\n4096 uniform=true payload ok: 2097152 zero=true",
+        "stderr": ""
+      }
+    },
+    "spare-selected": {
+      "command": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sha": "4428ea0831b2a198df3eac0aa14c8697b76f0ddb42a897bb17793c6f4bf5a3a1",
+      "guest": {
+        "exit": 0,
+        "stdout": "{\"array_len\": 2097152, \"array_sha256\": \"5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee\", \"getter_samples\": [0, 0, 0, 0]}",
+        "stderr": ""
+      },
+      "validate": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "object_readers": {
+        "exit": 0,
+        "stdout": "65536 objectPayload ok: 2097152 zero=true\n65536 objectPayload ok: 2097152 zero=true\n32768 objectPayload ok: 2097152 zero=true\n32768 objectPayload ok: 2097152 zero=true\n16384 objectPayload ok: 2097152 zero=true\n16384 objectPayload ok: 2097152 zero=true\n8192 objectPayload ok: 2097152 zero=true\n8192 objectPayload ok: 2097152 zero=true\n4096 objectPayload ok: 2097152 zero=true\n4096 objectPayload ok: 2097152 zero=true\ninitialObjects ok",
+        "stderr": ""
+      },
+      "zero_cells": {
+        "exit": 0,
+        "stdout": "65536 uniform=true payload ok: 2097152 zero=true\n65536 uniform=true payload ok: 2097152 zero=true\n32768 uniform=true payload ok: 2097152 zero=true\n32768 uniform=true payload ok: 2097152 zero=true\n16384 uniform=true payload ok: 2097152 zero=true\n16384 uniform=true payload ok: 2097152 zero=true\n8192 uniform=true payload ok: 2097152 zero=true\n8192 uniform=true payload ok: 2097152 zero=true\n4096 uniform=true payload ok: 2097152 zero=true\n4096 uniform=true payload ok: 2097152 zero=true",
+        "stderr": ""
+      }
+    },
+    "spare-upstream": {
+      "command": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sha": "4428ea0831b2a198df3eac0aa14c8697b76f0ddb42a897bb17793c6f4bf5a3a1",
+      "guest": {
+        "exit": 0,
+        "stdout": "{\"array_len\": 2097152, \"array_sha256\": \"5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee\", \"getter_samples\": [0, 0, 0, 0]}",
+        "stderr": ""
+      },
+      "validate": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "object_readers": {
+        "exit": 0,
+        "stdout": "65536 objectPayload ok: 2097152 zero=true\n65536 objectPayload ok: 2097152 zero=true\n32768 objectPayload ok: 2097152 zero=true\n32768 objectPayload ok: 2097152 zero=true\n16384 objectPayload ok: 2097152 zero=true\n16384 objectPayload ok: 2097152 zero=true\n8192 objectPayload ok: 2097152 zero=true\n8192 objectPayload ok: 2097152 zero=true\n4096 objectPayload ok: 2097152 zero=true\n4096 objectPayload ok: 2097152 zero=true\ninitialObjects ok",
+        "stderr": ""
+      },
+      "zero_cells": {
+        "exit": 0,
+        "stdout": "65536 uniform=true payload ok: 2097152 zero=true\n65536 uniform=true payload ok: 2097152 zero=true\n32768 uniform=true payload ok: 2097152 zero=true\n32768 uniform=true payload ok: 2097152 zero=true\n16384 uniform=true payload ok: 2097152 zero=true\n16384 uniform=true payload ok: 2097152 zero=true\n8192 uniform=true payload ok: 2097152 zero=true\n8192 uniform=true payload ok: 2097152 zero=true\n4096 uniform=true payload ok: 2097152 zero=true\n4096 uniform=true payload ok: 2097152 zero=true",
+        "stderr": ""
+      }
+    },
+    "split": {
+      "sha": "8aedfcc896274bbe6d1bcabbccdbfaf94aa4fa9e90fb05e01c4a9c4cfd719525",
+      "guest": {
+        "exit": 0,
+        "stdout": "{\"array_len\": 2097152, \"array_sha256\": \"5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee\", \"getter_samples\": [0, 0, 0, 0]}",
+        "stderr": ""
+      },
+      "validate": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "object_readers": {
+        "exit": 0,
+        "stdout": "65536 objectPayload error: unsupported i386 runtime extent\n65536 objectPayload error: unsupported i386 runtime extent\n32768 objectPayload error: unsupported i386 runtime extent\n32768 objectPayload error: unsupported i386 runtime extent\n16384 objectPayload error: unsupported i386 runtime extent\n16384 objectPayload error: unsupported i386 runtime extent\n8192 objectPayload error: unsupported i386 runtime extent\n8192 objectPayload error: unsupported i386 runtime extent\n4096 objectPayload error: unsupported i386 runtime extent\n4096 objectPayload error: unsupported i386 runtime extent\ninitialObjects error: unsupported i386 runtime extent",
+        "stderr": ""
+      },
+      "zero_cells": {
+        "exit": 0,
+        "stdout": "65536 uniform=true payload ok: 2097152 zero=true\n65536 uniform=true payload ok: 2097152 zero=true\n32768 uniform=true payload ok: 2097152 zero=true\n32768 uniform=true payload ok: 2097152 zero=true\n16384 uniform=true payload ok: 2097152 zero=true\n16384 uniform=true payload ok: 2097152 zero=true\n8192 uniform=true payload ok: 2097152 zero=true\n8192 uniform=true payload ok: 2097152 zero=true\n4096 uniform=true payload ok: 2097152 zero=true\n4096 uniform=true payload ok: 2097152 zero=true",
+        "stderr": ""
+      }
+    },
+    "split-selected": {
+      "command": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "patchelf: unsupported i386 runtime extent"
+      }
+    },
+    "split-upstream": {
+      "command": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sha": "72a9560488dca10184f6df3d61e412551aed10cc50cd35c8ecf4676eff2396ff",
+      "guest": {
+        "exit": 0,
+        "stdout": "{\"array_len\": 2097152, \"array_sha256\": \"5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee\", \"getter_samples\": [0, 0, 0, 0]}",
+        "stderr": ""
+      },
+      "validate": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "object_readers": {
+        "exit": 0,
+        "stdout": "65536 objectPayload error: unsupported i386 runtime extent\n65536 objectPayload error: unsupported i386 runtime extent\n32768 objectPayload error: unsupported i386 runtime extent\n32768 objectPayload error: unsupported i386 runtime extent\n16384 objectPayload error: unsupported i386 runtime extent\n16384 objectPayload error: unsupported i386 runtime extent\n8192 objectPayload error: unsupported i386 runtime extent\n8192 objectPayload error: unsupported i386 runtime extent\n4096 objectPayload error: unsupported i386 runtime extent\n4096 objectPayload error: unsupported i386 runtime extent\ninitialObjects error: unsupported i386 runtime extent",
+        "stderr": ""
+      },
+      "zero_cells": {
+        "exit": 0,
+        "stdout": "65536 uniform=true payload ok: 2097152 zero=true\n65536 uniform=true payload ok: 2097152 zero=true\n32768 uniform=true payload ok: 2097152 zero=true\n32768 uniform=true payload ok: 2097152 zero=true\n16384 uniform=true payload ok: 2097152 zero=true\n16384 uniform=true payload ok: 2097152 zero=true\n8192 uniform=true payload ok: 2097152 zero=true\n8192 uniform=true payload ok: 2097152 zero=true\n4096 uniform=true payload ok: 2097152 zero=true\n4096 uniform=true payload ok: 2097152 zero=true",
+        "stderr": ""
+      }
+    },
+    "file-prefix": {
+      "sha": "ca4a1591ba7cf8915ba20d36bec3026b11aeedabe21c7302d4d66cd40acd90a5",
+      "guest": {
+        "exit": 0,
+        "stdout": "{\"array_len\": 2097152, \"array_sha256\": \"cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754\", \"getter_samples\": [0, 0, 127, 0]}",
+        "stderr": ""
+      },
+      "validate": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "object_readers": {
+        "exit": 0,
+        "stdout": "65536 objectPayload error: unsupported i386 runtime extent\n65536 objectPayload error: unsupported i386 runtime extent\n32768 objectPayload error: unsupported i386 runtime extent\n32768 objectPayload error: unsupported i386 runtime extent\n16384 objectPayload error: unsupported i386 runtime extent\n16384 objectPayload error: unsupported i386 runtime extent\n8192 objectPayload error: unsupported i386 runtime extent\n8192 objectPayload error: unsupported i386 runtime extent\n4096 objectPayload error: unsupported i386 runtime extent\n4096 objectPayload error: unsupported i386 runtime extent\ninitialObjects error: unsupported i386 runtime extent",
+        "stderr": ""
+      },
+      "zero_cells": {
+        "exit": 0,
+        "stdout": "65536 uniform=false payload error: unsupported i386 runtime extent\n65536 uniform=false payload error: unsupported i386 runtime extent\n32768 uniform=false payload error: unsupported i386 runtime extent\n32768 uniform=false payload error: unsupported i386 runtime extent\n16384 uniform=false payload error: unsupported i386 runtime extent\n16384 uniform=false payload error: unsupported i386 runtime extent\n8192 uniform=false payload error: unsupported i386 runtime extent\n8192 uniform=false payload error: unsupported i386 runtime extent\n4096 uniform=false payload error: unsupported i386 runtime extent\n4096 uniform=false payload error: unsupported i386 runtime extent",
+        "stderr": ""
+      }
+    },
+    "file-prefix-selected": {
+      "command": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "patchelf: unsupported i386 runtime extent"
+      }
+    },
+    "file-prefix-upstream": {
+      "command": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sha": "a328e78f6d624d36d51e41f817a7a40ae9ee78fb070229b0dfdf92663d17fd8a",
+      "guest": {
+        "exit": 0,
+        "stdout": "{\"array_len\": 2097152, \"array_sha256\": \"cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754\", \"getter_samples\": [0, 0, 127, 0]}",
+        "stderr": ""
+      },
+      "validate": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "object_readers": {
+        "exit": 0,
+        "stdout": "65536 objectPayload error: unsupported i386 runtime extent\n65536 objectPayload error: unsupported i386 runtime extent\n32768 objectPayload error: unsupported i386 runtime extent\n32768 objectPayload error: unsupported i386 runtime extent\n16384 objectPayload error: unsupported i386 runtime extent\n16384 objectPayload error: unsupported i386 runtime extent\n8192 objectPayload error: unsupported i386 runtime extent\n8192 objectPayload error: unsupported i386 runtime extent\n4096 objectPayload error: unsupported i386 runtime extent\n4096 objectPayload error: unsupported i386 runtime extent\ninitialObjects error: unsupported i386 runtime extent",
+        "stderr": ""
+      },
+      "zero_cells": {
+        "exit": 0,
+        "stdout": "65536 uniform=false payload error: unsupported i386 runtime extent\n65536 uniform=false payload error: unsupported i386 runtime extent\n32768 uniform=false payload error: unsupported i386 runtime extent\n32768 uniform=false payload error: unsupported i386 runtime extent\n16384 uniform=false payload error: unsupported i386 runtime extent\n16384 uniform=false payload error: unsupported i386 runtime extent\n8192 uniform=false payload error: unsupported i386 runtime extent\n8192 uniform=false payload error: unsupported i386 runtime extent\n4096 uniform=false payload error: unsupported i386 runtime extent\n4096 uniform=false payload error: unsupported i386 runtime extent",
+        "stderr": ""
+      }
+    }
+  }
+}
