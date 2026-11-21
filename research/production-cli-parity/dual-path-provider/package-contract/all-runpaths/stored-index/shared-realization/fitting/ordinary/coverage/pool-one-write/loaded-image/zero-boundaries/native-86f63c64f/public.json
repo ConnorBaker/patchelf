@@ -1,0 +1,645 @@
+{
+  "source": "86f63c64f",
+  "base": "b1fdcd302",
+  "patchSHA": "69d394ed812f77011a80dac6ef61018ea918341381396f08f7b84c285415ee66",
+  "nativeSHA": "9e367fdcdb5183cdd289ae573e88d40444229c2ddd25ae2ae48602869d3f58ab",
+  "selectedSHA": "e723ae6fde2df65c01f859151ab1155215b98d8e2d99cda6cc013f151d8024ec",
+  "upstreamSHA": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "request": "--force-rpath --set-rpath $ORIGIN/lib",
+  "cases": {
+    "linked": {
+      "sourceSHA": "77c1e9fc4eed4b786ba8e133ef89523c478a2dcade4a0f7999273e3a58fcb48f",
+      "sourceGuest": {
+        "array_len": 2097152,
+        "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+        "getter_samples": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "runs": {
+        "fresh": {
+          "selected": {
+            "exit": 0,
+            "seconds": 0.0740218129940331,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "9a8730e43dae125af83a28617e114f6d7d1b6559498c7f3919e42078c9788fca",
+            "size": 67328,
+            "mode": 509,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+              "getter_samples": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          },
+          "corrected": {
+            "exit": 0,
+            "seconds": 0.05368225206620991,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "9a8730e43dae125af83a28617e114f6d7d1b6559498c7f3919e42078c9788fca",
+            "size": 67328,
+            "mode": 509,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+              "getter_samples": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          },
+          "upstream": {
+            "exit": 0,
+            "seconds": 0.003648102981969714,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "9a8730e43dae125af83a28617e114f6d7d1b6559498c7f3919e42078c9788fca",
+            "size": 67328,
+            "mode": 509,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+              "getter_samples": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          }
+        },
+        "sentinel": {
+          "selected": {
+            "exit": 0,
+            "seconds": 0.026674156077206135,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "9a8730e43dae125af83a28617e114f6d7d1b6559498c7f3919e42078c9788fca",
+            "size": 67328,
+            "mode": 416,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+              "getter_samples": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          },
+          "corrected": {
+            "exit": 0,
+            "seconds": 0.04472358094062656,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "9a8730e43dae125af83a28617e114f6d7d1b6559498c7f3919e42078c9788fca",
+            "size": 67328,
+            "mode": 416,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+              "getter_samples": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          },
+          "upstream": {
+            "exit": 0,
+            "seconds": 0.001959637040272355,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "9a8730e43dae125af83a28617e114f6d7d1b6559498c7f3919e42078c9788fca",
+            "size": 67328,
+            "mode": 416,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+              "getter_samples": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "spare": {
+      "sourceSHA": "a92847a1add41d79374408d65c2cef943dda79fea858657b5eaa77bd653d274a",
+      "sourceGuest": {
+        "array_len": 2097152,
+        "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+        "getter_samples": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "runs": {
+        "fresh": {
+          "selected": {
+            "exit": 0,
+            "seconds": 0.05119350494351238,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "4428ea0831b2a198df3eac0aa14c8697b76f0ddb42a897bb17793c6f4bf5a3a1",
+            "size": 67328,
+            "mode": 509,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+              "getter_samples": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          },
+          "corrected": {
+            "exit": 0,
+            "seconds": 0.05071690899785608,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "4428ea0831b2a198df3eac0aa14c8697b76f0ddb42a897bb17793c6f4bf5a3a1",
+            "size": 67328,
+            "mode": 509,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+              "getter_samples": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          },
+          "upstream": {
+            "exit": 0,
+            "seconds": 0.001696977997198701,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "4428ea0831b2a198df3eac0aa14c8697b76f0ddb42a897bb17793c6f4bf5a3a1",
+            "size": 67328,
+            "mode": 509,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+              "getter_samples": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          }
+        },
+        "sentinel": {
+          "selected": {
+            "exit": 0,
+            "seconds": 0.029986831010319293,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "4428ea0831b2a198df3eac0aa14c8697b76f0ddb42a897bb17793c6f4bf5a3a1",
+            "size": 67328,
+            "mode": 416,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+              "getter_samples": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          },
+          "corrected": {
+            "exit": 0,
+            "seconds": 0.054541188990697265,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "4428ea0831b2a198df3eac0aa14c8697b76f0ddb42a897bb17793c6f4bf5a3a1",
+            "size": 67328,
+            "mode": 416,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+              "getter_samples": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          },
+          "upstream": {
+            "exit": 0,
+            "seconds": 0.0015324639389291406,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "4428ea0831b2a198df3eac0aa14c8697b76f0ddb42a897bb17793c6f4bf5a3a1",
+            "size": 67328,
+            "mode": 416,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+              "getter_samples": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "split": {
+      "sourceSHA": "8aedfcc896274bbe6d1bcabbccdbfaf94aa4fa9e90fb05e01c4a9c4cfd719525",
+      "sourceGuest": {
+        "array_len": 2097152,
+        "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+        "getter_samples": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "runs": {
+        "fresh": {
+          "selected": {
+            "exit": 1,
+            "seconds": 0.07804212800692767,
+            "stderr": "patchelf: unsupported i386 runtime extent\n",
+            "stdout": "",
+            "exists": false
+          },
+          "corrected": {
+            "exit": 0,
+            "seconds": 0.0340502189937979,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "72a9560488dca10184f6df3d61e412551aed10cc50cd35c8ecf4676eff2396ff",
+            "size": 67328,
+            "mode": 509,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+              "getter_samples": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          },
+          "upstream": {
+            "exit": 0,
+            "seconds": 0.0019103559898212552,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "72a9560488dca10184f6df3d61e412551aed10cc50cd35c8ecf4676eff2396ff",
+            "size": 67328,
+            "mode": 509,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+              "getter_samples": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          }
+        },
+        "sentinel": {
+          "selected": {
+            "exit": 1,
+            "seconds": 0.0592757030390203,
+            "stderr": "patchelf: unsupported i386 runtime extent\n",
+            "stdout": "",
+            "exists": true,
+            "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+            "size": 8,
+            "mode": 416,
+            "sentinel": true
+          },
+          "corrected": {
+            "exit": 0,
+            "seconds": 0.04542462795507163,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "72a9560488dca10184f6df3d61e412551aed10cc50cd35c8ecf4676eff2396ff",
+            "size": 67328,
+            "mode": 416,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+              "getter_samples": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          },
+          "upstream": {
+            "exit": 0,
+            "seconds": 0.004456448019482195,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "72a9560488dca10184f6df3d61e412551aed10cc50cd35c8ecf4676eff2396ff",
+            "size": 67328,
+            "mode": 416,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee",
+              "getter_samples": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "file-prefix": {
+      "sourceSHA": "ca4a1591ba7cf8915ba20d36bec3026b11aeedabe21c7302d4d66cd40acd90a5",
+      "sourceGuest": {
+        "array_len": 2097152,
+        "array_sha256": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+        "getter_samples": [
+          0,
+          0,
+          127,
+          0
+        ]
+      },
+      "runs": {
+        "fresh": {
+          "selected": {
+            "exit": 1,
+            "seconds": 0.05874484998639673,
+            "stderr": "patchelf: unsupported i386 runtime extent\n",
+            "stdout": "",
+            "exists": false
+          },
+          "corrected": {
+            "exit": 1,
+            "seconds": 0.045459124026820064,
+            "stderr": "patchelf: unsupported i386 runtime extent\n",
+            "stdout": "",
+            "exists": false
+          },
+          "upstream": {
+            "exit": 0,
+            "seconds": 0.0015510079683735967,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "a328e78f6d624d36d51e41f817a7a40ae9ee78fb070229b0dfdf92663d17fd8a",
+            "size": 67328,
+            "mode": 509,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+              "getter_samples": [
+                0,
+                0,
+                127,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          }
+        },
+        "sentinel": {
+          "selected": {
+            "exit": 1,
+            "seconds": 0.058645089040510356,
+            "stderr": "patchelf: unsupported i386 runtime extent\n",
+            "stdout": "",
+            "exists": true,
+            "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+            "size": 8,
+            "mode": 416,
+            "sentinel": true
+          },
+          "corrected": {
+            "exit": 1,
+            "seconds": 0.06801467598415911,
+            "stderr": "patchelf: unsupported i386 runtime extent\n",
+            "stdout": "",
+            "exists": true,
+            "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+            "size": 8,
+            "mode": 416,
+            "sentinel": true
+          },
+          "upstream": {
+            "exit": 0,
+            "seconds": 0.0017491549951955676,
+            "stderr": "",
+            "stdout": "",
+            "exists": true,
+            "sha": "a328e78f6d624d36d51e41f817a7a40ae9ee78fb070229b0dfdf92663d17fd8a",
+            "size": 67328,
+            "mode": 416,
+            "sentinel": false,
+            "validate": 0,
+            "guest": {
+              "array_len": 2097152,
+              "array_sha256": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+              "getter_samples": [
+                0,
+                0,
+                127,
+                0
+              ]
+            },
+            "paths": [
+              [
+                "RPATH",
+                "$ORIGIN/lib"
+              ]
+            ]
+          }
+        }
+      }
+    }
+  }
+}

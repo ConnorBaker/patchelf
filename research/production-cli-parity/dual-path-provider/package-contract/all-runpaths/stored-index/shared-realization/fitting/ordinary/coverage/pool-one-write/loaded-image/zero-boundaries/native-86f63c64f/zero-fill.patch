@@ -1,0 +1,25 @@
+--- a/lean/Patchelf/Elf/ClassObjects.lean
++++ b/lean/Patchelf/Elf/ClassObjects.lean
+@@ -68,6 +68,13 @@
+ def declaredObjectFiles (v : View) (src : ByteArray) : Except String (List Span) := do
+   return (← objectLocations v src).filterMap (·.file)
+ 
++/-- LOAD byte classification changes only at starts and exclusive ends of its mappings. -/
++def zeroFillCovers (layers : List LoadPages) (s : Span) : Bool :=
++  let boundaries := s.pos :: layers.flatMap fun p =>
++    [p.fileVA.pos,p.fileVA.pos+p.fileVA.len,p.zeroVA.pos,p.zeroVA.pos+p.zeroVA.len]
++  boundaries.all fun x =>
++    !(s.pos ≤ x && x < s.pos+s.len) || (initialByte layers x matches .zero)
++
+ /-- All-zero memory is represented by its extent. A final readable zero-fill
+     covering the object eliminates work proportional to a large BSS symbol. -/
+ def objectPayload (v : View) (src : ByteArray) (layers : List LoadPages) (s : Span) :
+@@ -75,6 +82,8 @@
+   if let some page := layers.reverse.find? fun p => p.fileVA.overlaps s || p.zeroVA.overlaps s then
+     if page.readable && page.zeroVA.pos ≤ s.pos && s.pos+s.len ≤ page.zeroVA.pos+page.zeroVA.len then
+       return (s.len,none)
++  if src.size < s.len && s.pos+s.len ≤ 256^v.format.word && zeroFillCovers layers s then
++    return (s.len,none)
+   let bytes ← v.runtimeBytes (some layers) src s.pos s.len
+   return (s.len,if bytes.data.all (· == 0) then none else some bytes)
+ 
