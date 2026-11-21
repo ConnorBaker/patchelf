@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-21 02:45 UTC",
+  "updated_utc": "2026-11-21 02:49 UTC",
   "objective": "One concise executable ELF denotation from which safe upstream-style transformations are computed and proved; actual source usefulness, emitted interpretation and retained observations.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -18,8 +18,8 @@
     "action_pointer": "/current_gate/next_action"
   },
   "production_current": {
-    "source": "303924233674b121d832320344304d976c76211b",
-    "lean_tree": "e0000a13c966096431f2384d828b8884385563ae",
+    "source": "1b9ba091468e4ee2c39c4ca4dfcc2b5549256ac7",
+    "lean_tree": "d7e77995e4da922ba2791b89b18508ddefe18922",
     "binary": "418aeaf9ab808ed5f023efe0d85787b339d065ac6450b95ef369c18c7f3c9def",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "entry": "production-cli-parity/interpreter-path/foreign-load-tail/empty-main-worlds/README.md",
@@ -41,7 +41,9 @@
     "branch": "integration/lean-elf",
     "cost": "Five production modules changed, +202 physical lines against 678. This adds verified behavior; it is not a whole-port size reduction.",
     "native_build_source": "1f7b21e5994aea633994f1fecd1ccd383f44e38b",
-    "test_update": "The sole difference from the native source is the case-60 test. Its original hard-coded a strategy message even when the plain caller legitimately chose another route. The previously passing revised test now ships in the normal suite. Replaying the full product suite."
+    "test_update": "The normal complete product suite now passes 80 with zero failures and one linker-dependent skip. Case 60 checks debug neutrality and exercises the actual class placement separately. The last product commit updates documentation only.",
+    "normal_test_source": "303924233674b121d832320344304d976c76211b",
+    "normal_suite": "production-cli-parity/interpreter-path/grouped-mips/whole-1f7b21e5/product-local-30392423/README.md"
   },
   "cached_set_native_comparator": {
     "source": "a0b6d2d367ca8e4fae849f6ce46bc2f4ee1622bf",
