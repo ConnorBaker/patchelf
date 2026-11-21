@@ -1,0 +1,66 @@
+--- a/lean/Patchelf/Elf/ClassPlacement.lean
++++ b/lean/Patchelf/Elf/ClassPlacement.lean
+@@ -293,14 +293,23 @@
+     (leaveAbsent : Bool) : PathRoleValue α :=
+   {old with paths := if leaveAbsent && old.paths.isEmpty then #[] else #[(tag,payload)]}
+ 
+-def PathRoleValue.request (requested : Option (Nat × ByteArray))
+-    (names : List (ByteArray × ByteArray)) (old : PathRoleValue ByteArray) : PathRoleValue ByteArray :=
+-  let retained := if names.isEmpty then old.retained else old.retained.map fun (k,n) =>
+-    (k, if k == 1 then (names.reverse.lookup n).getD n else n)
+-  let role := {old with retained}
++/-- Substitute each source NEEDED spelling once. The last option for that spelling wins. -/
++def renameName (names : List (ByteArray × ByteArray)) (name : ByteArray) :=
++  (names.reverse.lookup name).getD name
++
++def renameRefs {F : Type → Type} [Functor F] (names : List (ByteArray × ByteArray))
++    (rows : Array (Nat × F ByteArray)) :=
++  rows.map fun (tag,n) => (tag, if tag == 1 then renameName names <$> n else n)
++
++def PathRoleValue.requestWith {F : Type → Type} [Applicative F] (requested : Option (Nat × ByteArray))
++    (names : List (ByteArray × ByteArray)) (old : PathRoleValue (F ByteArray)) : PathRoleValue (F ByteArray) :=
++  let role := if names.isEmpty then old else {old with retained := renameRefs names old.retained}
+   match requested with
+   | none => {role with paths := #[]}
+-  | some (tag,text) => role.setPath tag ((StringTable.findNullFrom text 0 0).getD text) text.isEmpty
++  | some (tag,text) => role.setPath tag (pure ((StringTable.findNullFrom text 0 0).getD text)) text.isEmpty
++
++def PathRoleValue.request : Option (Nat × ByteArray) → List (ByteArray × ByteArray) →
++    PathRoleValue ByteArray → PathRoleValue ByteArray := requestWith (F := Id)
+ 
+ /-- Compare each source role with its own resulting search path and retained names. -/
+ def checkPathRoleRequest (before after : List StringRefs)
+--- a/lean/Patchelf/Elf/StoredNeeded.lean
++++ b/lean/Patchelf/Elf/StoredNeeded.lean
+@@ -92,7 +92,7 @@
+     s.names i = some wanted := of_decide_eq_true (List.find?_some (p := fun n => decide (s.names n = some wanted)) h)
+ 
+ /-- Last option wins, each name is substituted once as read from the source. -/
+-def rename (options : List Names) (name : ByteArray) := (options.reverse.lookup name).getD name
++abbrev rename := ClassView.renameName
+ 
+ def action (options : List Names) (old : Bool × Names) : Bool × Names :=
+   (old.1,rename options old.2.1,rename options old.2.2)
+--- a/lean/Patchelf/Elf/MixedPathSpelling.lean
++++ b/lean/Patchelf/Elf/MixedPathSpelling.lean
+@@ -234,8 +234,7 @@
+   v.stringRolesWith bs fun pool rows => readRefs (fun row =>
+     pure (row.1,(readRef pool row).toOption.map Prod.snd)) rows pathStringTag
+ 
+-def renameProviderRefs (pairs : List Names) (rows : Array (Nat × Option ByteArray)) :=
+-  rows.map fun (tag,name) => (tag,if tag == 1 then name.map (rename pairs) else name)
++abbrev renameProviderRefs := @renameRefs Option _
+ 
+ /-- Apply the path and provider requests to the command input. An earlier SET can
+     overwrite a loaded name even when provider replacement preserves its own input. -/
+@@ -244,8 +243,8 @@
+   let .ok v := view input | return proposed
+   unless v.linuxI386 input do return proposed
+   let .ok before := providerRows input v | return proposed
+-  let wanted := before.map fun rows => (observePathRole (renameProviderRefs pairs rows)).setPath
+-    (if force then 15 else 29) (some ((StringTable.findNullFrom text 0 0).getD text)) text.isEmpty
++  let wanted := before.map fun rows => (observePathRole rows).requestWith
++    (some (if force then 15 else 29,text)) pairs
+   let check := fun out => do
+     let after ← providerRows out (← view out)
+     need (after.map observePathRole == wanted) "published dynamic strings differ from their role requests"
