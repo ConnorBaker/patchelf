@@ -1,0 +1,185 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index d23345226..4eae252be 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1296,7 +1296,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit
+         if let some bytes ← IO.ofExcept (v.rebindInterpreter? input requested) then
+           if !foreign && bytes != input then
+             let target ← IO.ofExcept <| (parse bytes).mapError reprStr
+-            if let .error e := validateElfFile target.elf (preservedEmptySegments := true) then
++            if let .error e := validateImageSections bytes target.elf (preservedEmptySegments := true) then
+               throw <| IO.userError s!"validate: {e.message}"
+           return ← publishFlagFile a opts path input bytes
+         if foreign && v.segments.any (fun p => p.kind == 3 && p.file.len ≤ requested.size) then
+diff --git a/lean/Patchelf/Elf/Parser.lean b/lean/Patchelf/Elf/Parser.lean
+index c14323b39..3dfdad0de 100644
+--- a/lean/Patchelf/Elf/Parser.lean
++++ b/lean/Patchelf/Elf/Parser.lean
+@@ -178,15 +178,9 @@ def parse (bs : ByteArray) : Except Patchelf.Elf.ParseError ParsedElf := do
+     else if ¬ elf.namedSectionsUnique then throw .namesNotUnique
+     else throw .shdrIdxMismatch  -- unreachable; kept for totality.
+ 
+-/-- Parsed ElfFile with `IsLoadable` evidence plus the two extra
+-    clauses (`shdrSectionDisjoint`, `sectionFileInSomePtLoad`) that
+-    `Validate.IsLoadableBytes` checks at write time.  Together these
+-    cover everything the kernel + glibc loader inspect: byte-level
+-    `IsValid` (8 clauses), section/segment overlap-freedom, PT_*
+-    agreement, segment congruence, and SHF_ALLOC coverage.
+-
+-    `LoadableElfFile.toParsedElf` recovers the weaker `ParsedElf`
+-    bundle for callers that only need `IsValid`. -/
++/-- Parsed image with typed loadability, section-header separation, and
++    LOAD coverage for allocated sections. The section extents come from
++    decoded contents. -/
+ structure LoadableElfFile where
+   elf            : ElfFile
+   isLoadable     : elf.IsLoadable
+@@ -198,18 +192,8 @@ structure LoadableElfFile where
+ def LoadableElfFile.toParsedElf (le : LoadableElfFile) : ParsedElf :=
+   ⟨le.elf, le.isLoadable.toIsValid⟩
+ 
+-/-- Parse + verify all loader-coherence clauses.  Strictly stronger
+-    than `parse`: returns a `LoadableElfFile` carrying the same
+-    proofs that `Validate.validateBytes` checks at write time.
+-
+-    On `IsValid` failure: dispatches to the same per-clause
+-    `ParseError` variants as `parse`.  On `IsLoadable` failure (or
+-    one of the two extra clauses): returns a per-clause variant
+-    naming which loader-coherence invariant failed.
+-
+-    Use this when downstream code wants the stronger static
+-    guarantee — e.g., op-level `_preserves_loadable` theorems in
+-    ROADMAP §1.2.  Existing CLI flows continue to use `parse`. -/
++/-- Parse and check the typed geometry, reporting the first failing clause.
++    Emitted-image validation separately reads the declared section extents. -/
+ def parseLoadable (bs : ByteArray) :
+     Except Patchelf.Elf.ParseError LoadableElfFile := do
+   let pe ← parse bs
+diff --git a/lean/Patchelf/Elf/Validate.lean b/lean/Patchelf/Elf/Validate.lean
+index d4bf9f688..a333d1520 100644
+--- a/lean/Patchelf/Elf/Validate.lean
++++ b/lean/Patchelf/Elf/Validate.lean
+@@ -1,18 +1,7 @@
+ /-
+-  Pre-write validator: refuse to write a non-loadable binary.
+-
+-  The encoder pipeline (`growEOF` + `syncDtAddrTagsInFile`) handles
+-  the common ET_DYN cases, but corner cases (e.g. binaries with a
+-  large BSS in the last PT_LOAD, like coreutils `ls`) fall back to
+-  `layoutForEncoding`'s repack — which doesn't preserve PT_LOAD
+-  coverage and produces bytes the kernel rejects at exec.
+-
+-  This module is the safety net: it re-parses the post-encode bytes,
+-  decidably checks loader coherence (PT_LOAD congruence, every
+-  SHF_ALLOC section in some PT_LOAD's file range, agreement of
+-  PT_INTERP/PT_DYNAMIC offsets), and surfaces a structured failure
+-  on any violation.  The CLI wires it in front of every write so a
+-  failed validation is `exit nonzero, file unchanged on disk`.
++  Validation for callers that check an emitted ELF64 image. The byte-level
++  entry points check declared section ranges against the emitted file and
++  use the parsed image for the remaining section and program predicates.
+ -/
+ module
+ 
+@@ -32,6 +21,8 @@ inductive ValidateFailure : Type
+   | isValidFailed
+   /-- Sections overlap each other or shdr table. -/
+   | sectionsOverlapping
++  /-- A positive file-backed declared section extends beyond the actual file. -/
++  | sectionBytesOutOfBounds
+   /-- A PT_LOAD's `(p_offset, p_vaddr)` aren't congruent mod
+       `p_align`.  Kernel rejects. -/
+   | segmentCongruenceFailed
+@@ -47,6 +38,7 @@ inductive ValidateFailure : Type
+ def ValidateFailure.message : ValidateFailure → String
+   | .parseFailed e             => s!"output bytes failed to parse: {repr e}"
+   | .isValidFailed             => "output bytes failed byte-level validity (IsValid)"
++  | .sectionBytesOutOfBounds   => "declared section file range is outside the file"
+   | .sectionsOverlapping       => "output sections overlap each other or the section header table"
+   | .segmentCongruenceFailed   =>
+       "PT_LOAD offset/vaddr congruence failed"
+@@ -64,19 +56,40 @@ def firstOutOfLoadSection (e : ElfFile) : Option Nat :=
+     | none   =>
+       if decide (ElfFile.sectionInSomePtLoad e i hi) then none else some i
+ 
++/-- Support of the actual declared file windows, including empty sections. -/
++def declaredSectionsDisjoint (rows : Array SectionHeader) : Prop :=
++  ∀ (i : Nat) (hi : i < rows.size) (j : Nat) (hj : j < rows.size), i ≠ j →
++    let a := rows[i]'hi; let b := rows[j]'hj
++    a.type = Layout.ShType.SHT_NOBITS ∨ b.type = Layout.ShType.SHT_NOBITS ∨
++    a.type = Layout.ShType.SHT_NULL ∨ b.type = Layout.ShType.SHT_NULL ∨
++    min (a.offset.val + a.size.val) (b.offset.val + b.size.val) ≤ max a.offset.val b.offset.val
++
++instance (rows : Array SectionHeader) : Decidable (declaredSectionsDisjoint rows) := by
++  unfold declaredSectionsDisjoint; exact inferInstance
++
++def declaredTableDisjoint (h : ElfHeader) (rows : Array SectionHeader) : Prop :=
++  ∀ (i : Nat) (hi : i < rows.size),
++    let a := rows[i]'hi
++    a.type = Layout.ShType.SHT_NOBITS ∨ a.type = Layout.ShType.SHT_NULL ∨
++    min (h.shoff.val + rows.size * Layout.shdrSize) (a.offset.val + a.size.val) ≤
++      max h.shoff.val a.offset.val
++
++instance (h : ElfHeader) (rows : Array SectionHeader) : Decidable (declaredTableDisjoint h rows) := by
++  unfold declaredTableDisjoint; exact inferInstance
++
+ /-- Check the parsed target. Only a fitting interpreter edit that retains
+     all other program rows may disregard the coordinates of a zero-memory,
+     zero-file LOAD or a wholly inactive DYNAMIC. Ordinary validation checks
+     congruence and section agreement on the complete original program table. -/
+-def validateElfFile (e : ElfFile) (preservedEmptySegments := false)
++def validateElfFileWithSupport (e : ElfFile) (support : Bool × Bool) (preservedEmptySegments := false)
+     (dynamicPool symbolPool : Option StringTable := e.dynstr) : Except ValidateFailure Unit :=
+   let active := if preservedEmptySegments then { e with phdrs := e.phdrs.filter fun p =>
+     !(p.filesz.val == 0 && p.memsz.val == 0 &&
+       (p.type == Layout.PhType.PT_LOAD || (p.type == Layout.PhType.PT_DYNAMIC &&
+         p.offset.val == 0 && p.vaddr.val == 0 && p.paddr.val == 0))) } else e
+   if !decide (e.IsValid dynamicPool symbolPool) then .error .isValidFailed
+-  else if !decide e.sectionsNonOverlapping then .error .sectionsOverlapping
+-  else if !decide e.shdrSectionDisjoint then .error .sectionsOverlapping
++  else if !support.1 then .error .sectionsOverlapping
++  else if !support.2 then .error .sectionsOverlapping
+   else if !decide e.ptInterpAgreement then .error .ptInterpAgreementFailed
+   else if !decide active.ptDynamicAgreement then .error .ptDynamicAgreementFailed
+   else if !decide active.segmentCongruence then .error .segmentCongruenceFailed
+@@ -85,11 +98,27 @@ def validateElfFile (e : ElfFile) (preservedEmptySegments := false)
+     | some i => .error (.sectionFileOutsidePtLoad i)
+     | none   => .ok ()
+ 
++/-- Check section geometry using the sizes of the decoded contents. -/
++def validateElfFile (e : ElfFile) (preservedEmptySegments := false)
++    (dynamicPool symbolPool : Option StringTable := e.dynstr) : Except ValidateFailure Unit :=
++  validateElfFileWithSupport e (decide e.sectionsNonOverlapping, decide e.shdrSectionDisjoint)
++    preservedEmptySegments dynamicPool symbolPool
++
++/-- Check actual declared section support, without treating empty anchors as writes. -/
++def validateImageSections (bs : ByteArray) (e : ElfFile) (preservedEmptySegments := false)
++    (dynamicPool symbolPool : Option StringTable := e.dynstr) : Except ValidateFailure Unit :=
++  let rows := Decode.decodeShdrs bs e.header.shoff.val e.header.shnum.toNat
++  if rows.any (fun s => s.type != Layout.ShType.SHT_NULL && s.type != Layout.ShType.SHT_NOBITS &&
++      s.size.val != 0 && bs.size < s.offset.val + s.size.val) then .error .sectionBytesOutOfBounds
++  else validateElfFileWithSupport e
++    (decide (declaredSectionsDisjoint rows), decide (declaredTableDisjoint e.header rows))
++    preservedEmptySegments dynamicPool symbolPool
++
+ /-- Top-level: parse output bytes and run validation. -/
+ def validateBytes (bs : ByteArray) : Except ValidateFailure Unit :=
+   match parse bs with
+   | .error e => .error (.parseFailed e)
+-  | .ok pe   => validateElfFile pe.elf
++  | .ok pe   => validateImageSections bs pe.elf
+ 
+ /-- Validate the actual target with independently elected DYNAMIC and DYNSYM
+ pools. Every other predicate uses the unchanged target interpretation. -/
+@@ -97,9 +126,9 @@ def validateBytesAtPools (bs : ByteArray) (dynamicIndex symbolIndex : Nat) : Exc
+   let e ← (parseImage bs).mapError ValidateFailure.parseFailed
+   let some (.strtab dynamicPool) := e.contentAt (some dynamicIndex) | throw .isValidFailed
+   let some (.strtab symbolPool) := e.contentAt (some symbolIndex) | throw .isValidFailed
+-  validateElfFile e (dynamicPool := some dynamicPool) (symbolPool := some symbolPool)
++  validateImageSections bs e (dynamicPool := some dynamicPool) (symbolPool := some symbolPool)
+ 
+-/-- Decidable predicate for the checked output representation.
++/-- Decidable loadability predicate on the typed representation.
+ 
+     Equivalent to `parseLoadable bs = .ok _`, but stated in terms of
+     `parse` for backwards compatibility.  See `LoadableElfFile` for

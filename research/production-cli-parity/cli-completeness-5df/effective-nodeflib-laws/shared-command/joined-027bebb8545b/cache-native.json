@@ -1,0 +1,130 @@
+[
+  {
+    "name": "alias-0.so",
+    "argv": [
+      "--remove-needed",
+      "libfoo.so",
+      "--output",
+      "/dev/shm/add-proof-912-tbihmaey/four027b/cache/controls/native-alias-0.so",
+      "/dev/shm/add-proof-912-tbihmaey/four027b/cache/controls/alias-0.so"
+    ],
+    "returncode": 1,
+    "stderr": "patchelf: cache invalidation requires one dedicated licensed record\n",
+    "input": "384f211cdd74b4d2ad74940d5cc7c31e03847c4fb1cd5b4c6ad81d925f5dddc5",
+    "output": "098645e1ceb72c7e6ee1d16a35d940812498f3c0e2baf66deb1b47ee37bb5de8",
+    "qualified": false,
+    "sentinel_retained": true
+  },
+  {
+    "name": "alias-1.so",
+    "argv": [
+      "--remove-needed",
+      "libfoo.so",
+      "--output",
+      "/dev/shm/add-proof-912-tbihmaey/four027b/cache/controls/native-alias-1.so",
+      "/dev/shm/add-proof-912-tbihmaey/four027b/cache/controls/alias-1.so"
+    ],
+    "returncode": 0,
+    "stderr": "",
+    "input": "c15505a3e90f41c0d0019a8bdad9d2f54b65b282d70355ac17a48023c3f5f150",
+    "output": "b716bc38432df5b1b61be7c52289ea7ef350b9157f86d73ff2d01bc55ed2bcb2",
+    "qualified": true,
+    "sentinel_retained": false
+  },
+  {
+    "name": "cpp-cache",
+    "argv": [
+      "--remove-needed",
+      "libfoo.so",
+      "--output",
+      "/dev/shm/add-proof-912-tbihmaey/four027b/cache/controls/native-cpp-cache",
+      "/dev/shm/add-proof-912-tbihmaey/four027b/cache/controls/cpp-cache"
+    ],
+    "returncode": 0,
+    "stderr": "",
+    "input": "e1cba0cb730904a9c39a7bdb79a4fff0b8d008de31a9b19efa5045a7465e5382",
+    "output": "2d186baf7f3f27a836a0809b885fc0c5f75cf4f260107d4a764c27400106bf7e",
+    "qualified": true,
+    "sentinel_retained": false
+  },
+  {
+    "name": "edges-after/erased-empty-9.so",
+    "argv": [
+      "--remove-needed",
+      "libfoo.so",
+      "--output",
+      "/dev/shm/add-proof-912-tbihmaey/four027b/cache/controls/native-edges-after_erased-empty-9.so",
+      "/dev/shm/add-proof-912-tbihmaey/four027b/cache/controls/edges-after/erased-empty-9.so"
+    ],
+    "returncode": 0,
+    "stderr": "",
+    "input": "64e01f314fd0992080397cf2f27ca8b8aca11ec0397459f7c0cd3ce7eb8a8a30",
+    "output": "a6f1a434e0fa8afeb0c8db913085389b2143eaa4728f88c0decbf2bdb56fdbcd",
+    "qualified": true,
+    "sentinel_retained": false
+  },
+  {
+    "name": "edges-after/erased-info.so",
+    "argv": [
+      "--remove-needed",
+      "libfoo.so",
+      "--output",
+      "/dev/shm/add-proof-912-tbihmaey/four027b/cache/controls/native-edges-after_erased-info.so",
+      "/dev/shm/add-proof-912-tbihmaey/four027b/cache/controls/edges-after/erased-info.so"
+    ],
+    "returncode": 1,
+    "stderr": "patchelf: cache invalidation requires one dedicated licensed record\n",
+    "input": "e1e6d7bc53e0ff98a21ea67ce454fe3f139f8dd3538b9122de9e5f1a568743bf",
+    "output": "098645e1ceb72c7e6ee1d16a35d940812498f3c0e2baf66deb1b47ee37bb5de8",
+    "qualified": false,
+    "sentinel_retained": true
+  },
+  {
+    "name": "edges-after/erased-section-symbol.so",
+    "argv": [
+      "--remove-needed",
+      "libfoo.so",
+      "--output",
+      "/dev/shm/add-proof-912-tbihmaey/four027b/cache/controls/native-edges-after_erased-section-symbol.so",
+      "/dev/shm/add-proof-912-tbihmaey/four027b/cache/controls/edges-after/erased-section-symbol.so"
+    ],
+    "returncode": 1,
+    "stderr": "patchelf: cache invalidation requires one dedicated licensed record\n",
+    "input": "177a563ad557ac66cd496cd5764583c39177675a1d40c72db5cd1dcca8e57f38",
+    "output": "098645e1ceb72c7e6ee1d16a35d940812498f3c0e2baf66deb1b47ee37bb5de8",
+    "qualified": false,
+    "sentinel_retained": true
+  },
+  {
+    "name": "edges-after/ignored-info.so",
+    "argv": [
+      "--remove-needed",
+      "libfoo.so",
+      "--output",
+      "/dev/shm/add-proof-912-tbihmaey/four027b/cache/controls/native-edges-after_ignored-info.so",
+      "/dev/shm/add-proof-912-tbihmaey/four027b/cache/controls/edges-after/ignored-info.so"
+    ],
+    "returncode": 0,
+    "stderr": "",
+    "input": "3c4f47f058bc841ca125c5069a326c3bb03ff1ddfa4ecb4e95cd4a452247cb4a",
+    "output": "77928e88ebe3964919c1f1e8b6311417d831c86071ec65c175862dd0996023ad",
+    "qualified": true,
+    "sentinel_retained": false
+  },
+  {
+    "name": "version-alias.so",
+    "argv": [
+      "--remove-needed",
+      "libfoo.so",
+      "--output",
+      "/dev/shm/add-proof-912-tbihmaey/four027b/cache/controls/native-version-alias.so",
+      "/dev/shm/add-proof-912-tbihmaey/four027b/cache/controls/version-alias.so"
+    ],
+    "returncode": 1,
+    "stderr": "patchelf: invalid version auxiliary descriptor\n",
+    "input": "2ea0324cbe9a1c03f3558f70c00495fad466517d7b302b54f3ee2b4440651e10",
+    "output": "098645e1ceb72c7e6ee1d16a35d940812498f3c0e2baf66deb1b47ee37bb5de8",
+    "qualified": false,
+    "sentinel_retained": true
+  }
+]
