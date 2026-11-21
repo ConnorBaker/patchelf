@@ -256,7 +256,7 @@ def View.stringRoles (v : View) (bs : ByteArray) : Except String (List (Array (N
 
 def pathTag (tag : Nat) := tag == 15 || tag == 29
 
-def setPathRefs (tag : Nat) (name : Option ByteArray) (refs : Array (Nat × ByteArray)) :=
+def setPathRefs (tag : Nat) (name : Option α) (refs : Array (Nat × α)) :=
   refs.map fun (k,s) => if pathTag k then (tag,name.getD s) else (k,s)
 
 /-- Compare each source role with its own resulting search path and retained names. -/

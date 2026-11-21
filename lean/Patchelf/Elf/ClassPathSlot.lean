@@ -577,7 +577,7 @@ def mipsGrowthVersions (src : ByteArray) (request : Option (Nat × ByteArray)) :
     let values ← pathRoleStrings pool rows
     return match request with
       | none => values
-      | some (tag,text) => values.map fun (k,n) => if pathTag k then (tag,some text) else (k,n)
+      | some (tag,text) => setPathRefs tag (some (some text)) values
   return mipsVersionRead src (fun rs => rs.mapM fun r => names r.pool.2 r.dynamic.2) fun v bs dyn pool => do
     let linked ← names (pool.file.bytes bs) (← v.format.rows bs dyn.file)
     return (linked,← mipsPathResidual v bs dyn pool)
