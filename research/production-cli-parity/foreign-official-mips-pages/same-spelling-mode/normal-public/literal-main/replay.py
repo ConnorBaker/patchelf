@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as tmp:
   if direct.exists(): b=direct.read_bytes()
   elif n.startswith('Cli.'):
    vendor='research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/normal-public/vendor/'
-   b=gzip.decompress(subprocess.check_output(['git','show','112d46919:'+vendor+n+'.lean.gz'],cwd=repo))
+   b=gzip.decompress(subprocess.check_output(['git','show','b17aacb0a:'+vendor+n+'.lean.gz'],cwd=repo))
   else: b=subprocess.check_output(['git','cat-file','blob',x['blob']],cwd=repo)
   f=src/target(n,'.lean');f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(b);assert sha(f)==x['source'],n
   if not x['fresh']:assert sha(artifact(n))==x['artifact'],n
