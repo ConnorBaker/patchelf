@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/connorbaker/Packages/patchelf-lean-rebased/research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/replay.py", line 16, in <module>
+    dst=(W/'baseline'/f).with_suffix(ext);dst.parent.mkdir(parents=True,exist_ok=True);os.link(src.resolve(),dst)
+                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 18] Invalid cross-device link: '/dev/shm/remove-direct-82z_knkj/baseline/Cli/Basic.lean' -> '/tmp/direct-remove-replay-sn__mala/baseline/Cli/Basic.lean'

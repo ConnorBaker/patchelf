@@ -1,0 +1,200 @@
+{
+  "add-needed-anchor.2": {
+    "direct": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "output": "e496a2cd3c2e19a39a0e499398da3fc67b0ffb42dbe9154f546d88dbfc333541",
+      "size": 8184,
+      "mode": "0o640",
+      "equals_staged": true
+    },
+    "baseline": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "output": "0af970b149a8be2a5176142fe6b98af61d60348b3a0a142f468154eedcfd8109",
+      "size": 8184,
+      "mode": "0o640",
+      "equals_staged": false
+    }
+  },
+  "add-needed-anchor-stripped.2": {
+    "direct": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+      "output": "0c8d49b20acb553512d09451c3d08a8d1c0d98b6aba0197335969c1de836818d",
+      "size": 3436,
+      "mode": "0o640",
+      "equals_staged": true
+    },
+    "baseline": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+      "output": "0f3ab3cb353c8b27d80b5af8a456de7e8a40f7aa29017451ef388e3225bd2f58",
+      "size": 3436,
+      "mode": "0o640",
+      "equals_staged": false
+    }
+  },
+  "ordinary.2": {
+    "direct": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "3d48123de58bcd335081d7864b6235709bdb018b899b12c8a9ce874da2487c15",
+      "output": "46c73aba752fdfc0173734100c3b064e588e4d36eca3ba7bb48481eb37f5c2b2",
+      "size": 3972,
+      "mode": "0o640",
+      "equals_staged": true
+    },
+    "baseline": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "3d48123de58bcd335081d7864b6235709bdb018b899b12c8a9ce874da2487c15",
+      "output": "bbaee13e39e96a6dbb143ac4b68a0125d44564c53b90f147581a6e1d306f6460",
+      "size": 3972,
+      "mode": "0o640",
+      "equals_staged": false
+    }
+  },
+  "equal": {
+    "direct": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "75e00977915ea6d3411b9c3d1ef6a530a61743e652c680da289eab21358687dc",
+      "output": "2852bf70f722500ce3e00f4231f3bdfdbba0f69f562404a153dd906b6db5fd47",
+      "size": 8184,
+      "mode": "0o640",
+      "equals_staged": true
+    },
+    "baseline": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "75e00977915ea6d3411b9c3d1ef6a530a61743e652c680da289eab21358687dc",
+      "output": "db247c5a42b2057b93fed2ae9745520e6f22e99c0f5da3b986b23580d37fec78",
+      "size": 8184,
+      "mode": "0o640",
+      "equals_staged": false
+    }
+  },
+  "different": {
+    "direct": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "8de2b073b0e507905e78e3b42ed532ac2e4df971748a59e6bf4e81aac95633fa",
+      "output": "499f6bef0856713980b957be45b20eb1ef12363e66deeebe90f7013e5c37068d",
+      "size": 8184,
+      "mode": "0o640",
+      "equals_staged": true
+    },
+    "baseline": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "8de2b073b0e507905e78e3b42ed532ac2e4df971748a59e6bf4e81aac95633fa",
+      "output": "1352f7f55045861f203ffef2febea513a51da737bb822429d8c35ec0937b6ffe",
+      "size": 8184,
+      "mode": "0o640",
+      "equals_staged": false
+    }
+  },
+  "short": {
+    "direct": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "f029efb4a7ba49934348e859b76d51ba44d5585606e5cf0eb4f352ddd0699e93",
+      "output": "a356550375acbc8d29a2e18a797c914c95d69220c16251339ccc011934e746d6",
+      "size": 8184,
+      "mode": "0o640",
+      "equals_staged": true
+    },
+    "baseline": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "f029efb4a7ba49934348e859b76d51ba44d5585606e5cf0eb4f352ddd0699e93",
+      "output": "76bba6260d17575a57ac59e258f88755bb67e9469ad6da68c0daded91534adc7",
+      "size": 8184,
+      "mode": "0o640",
+      "equals_staged": false
+    }
+  },
+  "blocked": {
+    "direct": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: joint dependency ownership conflict\n",
+      "input": "ece969d6f7e8aa5d62ef4d53e07d57fd01bc9dec5361cb30658009dd5389967b",
+      "output": "581fcd81272f54b25ecdfee7094b2d3a4c16115fd18c7b893455c523a7ccc16f",
+      "size": 15,
+      "mode": "0o640",
+      "equals_staged": false
+    },
+    "baseline": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "ece969d6f7e8aa5d62ef4d53e07d57fd01bc9dec5361cb30658009dd5389967b",
+      "output": "0e8c8b4db0b1224e661d9eb1cebdecce828d7ada20ebf4e6ea891024e1f7eb7f",
+      "size": 8184,
+      "mode": "0o640",
+      "equals_staged": false
+    }
+  },
+  "invalid": {
+    "direct": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "e6ab84a870b9c5bf232735b748c021c59d4707617f71ffa26993735cc8bbed2f",
+      "output": "9f04e64c52ccfd33c06b661d3dc4846b63f96567f7314f2cb3d5a1ff0fadd3f3",
+      "size": 8184,
+      "mode": "0o640",
+      "equals_staged": true
+    },
+    "baseline": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "e6ab84a870b9c5bf232735b748c021c59d4707617f71ffa26993735cc8bbed2f",
+      "output": "dbfb9c589fec1f9d3d2cefa014a6c34b7e3bee6573998907a1be518229e4d1d9",
+      "size": 8184,
+      "mode": "0o640",
+      "equals_staged": false
+    }
+  },
+  "empty": {
+    "direct": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "61e0f29aed09ccc74b80a3c54e1171193c2834c04e6fa2c593d9cceb42661bf0",
+      "output": "f2acb48279f6db6f4652526991148bbda1d6776bfd647efdfb9ccc9500ba698b",
+      "size": 8184,
+      "mode": "0o640",
+      "equals_staged": true
+    },
+    "baseline": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "input": "61e0f29aed09ccc74b80a3c54e1171193c2834c04e6fa2c593d9cceb42661bf0",
+      "output": "f2acb48279f6db6f4652526991148bbda1d6776bfd647efdfb9ccc9500ba698b",
+      "size": 8184,
+      "mode": "0o640",
+      "equals_staged": true
+    }
+  }
+}
