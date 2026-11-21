@@ -1,0 +1,96 @@
+{
+  "source": {
+    "input": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+    "guest": 46,
+    "editor": 0,
+    "error": "",
+    "preservedSentinel": false,
+    "outputGuest": 46,
+    "output": "c1f52a527ba5bf1f5ed14faf00559509dc19c206ad2127822c9e9c95f1197a99"
+  },
+  "seed": {
+    "input": "e9d28db7471704a6c272382147fbae5c51b9f57c67e38c57c083442ef85441b6",
+    "guest": 46,
+    "editor": 0,
+    "error": "",
+    "preservedSentinel": false,
+    "outputGuest": 46,
+    "output": "3b5301ad976d1104664ba71a77a4f378181a70e5de589186fde58414b5897609"
+  },
+  "equal": {
+    "input": "eec8a63b15fb941911f193271c6a325280ac0202255080f65f36ec51a0aaa8f7",
+    "guest": 46,
+    "editor": 1,
+    "error": "patchelf: interpreter replacement requires placement",
+    "preservedSentinel": true
+  },
+  "different": {
+    "input": "df4403d1c78ca6474d096af4c4205f1d70b33f13bb6c93750475fc9197fb74cf",
+    "guest": 46,
+    "editor": 1,
+    "error": "patchelf: interpreter replacement requires placement",
+    "preservedSentinel": true
+  },
+  "suffix": {
+    "input": "b80adcdce7e9ffdbe985c52798136232203f25d5a7a04fb56d770b5325318ab2",
+    "guest": 46,
+    "editor": 1,
+    "error": "patchelf: interpreter replacement requires placement",
+    "preservedSentinel": true
+  },
+  "bad-final-nul": {
+    "input": "2e549a9292e19cd4e78e662a24a9f8c726c3c8d0d34bb9e8f79ca05629ff6a59",
+    "guest": 255,
+    "editor": 1,
+    "error": "patchelf: interpreter replacement requires placement",
+    "preservedSentinel": true
+  },
+  "same-origin-invalid": {
+    "input": "c77fa5ab2effa39fa3531292e6fa3a7d118f187abda5e6b7834e2d391c9d854d",
+    "guest": 255,
+    "editor": 1,
+    "error": "patchelf: interpreter replacement requires placement",
+    "preservedSentinel": true
+  },
+  "overlap-zero": {
+    "input": "d82acadf003b9f9b98ce7b1eb8cd0e2b91d777ce6b14be55df86fb5745ed2834",
+    "guest": 46,
+    "editor": 1,
+    "error": "patchelf: interpreter replacement requires placement",
+    "preservedSentinel": true
+  },
+  "overlap-live": {
+    "input": "6aa0148091282234e4dda975a33b1ef524856de87a5a13ab2c3835ba4d7336f2",
+    "guest": 46,
+    "editor": 1,
+    "error": "patchelf: interpreter replacement requires placement",
+    "preservedSentinel": true
+  },
+  "shadow-equal": {
+    "input": "a2e92424ba54dcc22fbda10c3a0bbda26e6fda121ec1e22838426fe9c54a4cfd",
+    "guest": 46,
+    "editor": 1,
+    "error": "patchelf: interpreter replacement requires placement",
+    "preservedSentinel": true,
+    "direct": "8d37daf4a112d6c8d5a83369ba86adce64a2e8520eb12dbc62d6ef64b93ae28d",
+    "directGuest": 46
+  },
+  "shadow-different": {
+    "input": "82505ad96a712a5c657d56f019baee85fefb763eeebd3bffd50293167531035e",
+    "guest": 46,
+    "editor": 1,
+    "error": "patchelf: interpreter replacement requires placement",
+    "preservedSentinel": true,
+    "direct": "1794897a9d62f4ff5cce6a2513d71b6de21de3c798a36ab77853e9c5eb7cfb50",
+    "directGuest": 46
+  },
+  "shadow-suffix": {
+    "input": "618fe5d9be6aa46730dc73df9e2d858f082bff4b2b1a3d02ba9e911b31c57165",
+    "guest": 46,
+    "editor": 1,
+    "error": "patchelf: interpreter replacement requires placement",
+    "preservedSentinel": true,
+    "direct": "71561923fa945c3015ff1b34e4d40e3b837ff05f2b949995d6282cb8965cadb0",
+    "directGuest": 46
+  }
+}

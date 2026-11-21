@@ -1,0 +1,16 @@
+(some shadow-equal) section=Except.ok "/lib/ld.so.1" kernel=Except.ok "/lib/ld.so.1" mapped=[(4096, "/lib/ld.so.1")]
+(some shadow-equal.direct) section=Except.ok "/packages/relocated/toolchain/lib/ld.so.1" kernel=Except.ok "/packages/relocated/toolchain/lib/ld.so.1" mapped=[(4096, "/packages/relocated/toolchain/lib/ld.so.1")]
+(some shadow-different) section=Except.ok "/lib/ld.so.1" kernel=Except.ok "/lib/ld.so.1" mapped=[(4096, "/zib/ld.so.1")]
+(some shadow-different.direct) section=Except.ok "/packages/relocated/toolchain/lib/ld.so.1" kernel=Except.ok "/packages/relocated/toolchain/lib/ld.so.1" mapped=[(4096, "/packages/relocated/toolchain/lib/ld.so.1")]
+(some shadow-suffix) section=Except.ok "/lib/ld.so.1" kernel=Except.ok "/lib/ld.so.1" mapped=[(4096, "/lib/ld.so.1")]
+(some shadow-suffix.direct) section=Except.ok "/packages/relocated/toolchain/lib/ld.so.1" kernel=Except.ok "/packages/relocated/toolchain/lib/ld.so.1" mapped=[(4096, "/packages/relocated/toolchain/lib/ld.so.1")]
+(some overlap-zero.witness) section=Except.ok "/packages/relocated/toolchain/lib/ld.so.1" kernel=Except.ok "/packages/relocated/toolchain/lib/ld.so.1" mapped=[(65536, "/packages/relocated/toolchain/lib/ld.so.1"),
+ (32768, "/packages/relocated/toolchain/lib/ld.so.1"),
+ (16384, "/packages/relocated/toolchain/lib/ld.so.1"),
+ (8192, "/packages/relocated/toolchain/lib/ld.so.1"),
+ (4096, "/packages/relocated/toolchain/lib/ld.so.1")]
+(some overlap-live.witness) section=Except.ok "/packages/relocated/toolchain/lib/ld.so.1" kernel=Except.ok "/packages/relocated/toolchain/lib/ld.so.1" mapped=[(65536, "/packages/relocated/toolchain/lib/ld.so.1"),
+ (32768, "/packages/relocated/toolchain/lib/ld.so.1"),
+ (16384, "/packages/relocated/toolchain/lib/ld.so.1"),
+ (8192, "/packages/relocated/toolchain/lib/ld.so.1"),
+ (4096, "/packages/relocated/toolchain/lib/ld.so.1")]
