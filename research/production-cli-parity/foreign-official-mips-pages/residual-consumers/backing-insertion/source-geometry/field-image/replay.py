@@ -9,6 +9,7 @@ parser.add_argument("--sdk", type=Path, required=True)
 parser.add_argument("--base", type=Path, required=True, help="compiler prefix containing the recorded original 53 project modules")
 parser.add_argument("--reelection", action="store_true", help="also recheck original header fields, linked and direct mapped reader conclusions")
 parser.add_argument("--observers", action="store_true", help="also recheck post-repair and original provider relocation observations")
+parser.add_argument("--source-layout", action="store_true", help="also recheck eligibility of the actual MIPS pool placement and four literal outputs")
 args = parser.parse_args()
 if args.observers:
     args.reelection = True
@@ -113,6 +114,8 @@ with tempfile.TemporaryDirectory(prefix="mips-field-image-") as tmp:
                 control = run(sdk / "lean", "-DwarningAsError=true", "--run", "Control.lean", f, capture_output=True, text=True)
                 assert control.stdout.splitlines() == claims["withdrawals"]
         assert sha(out) == rec["shared"]["sha256"]
+    if args.source_layout:
+        run(sys.executable, packet / "source-layout" / "rebind.py")
     if args.observers:
         run(sys.executable, packet / "observers" / "rebind.py")
 print("Replayed 2 source witnesses, 2 public files and 45 single-assignment withdrawals")
