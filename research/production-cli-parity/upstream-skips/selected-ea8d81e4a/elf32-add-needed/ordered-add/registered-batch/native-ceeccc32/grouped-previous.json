@@ -1,0 +1,670 @@
+[
+  {
+    "fixture": "add-needed-anchor.2",
+    "mode": "previous",
+    "case": "remove-add-foo",
+    "argv": [
+      "--remove-needed",
+      "libfoo.so",
+      "--add-needed",
+      "libfoo.so"
+    ],
+    "expected": [
+      "libfoo.so",
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "source_sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "sha256": "2950b7b6844bf6fd514c47bb13ccdeb02e40fb570121911a3e9f1a5a6729a79a",
+    "fixed": [
+      "libbar.so",
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "runtime": [
+      "libfoo.so",
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "both_requested": false,
+    "guests": [
+      {
+        "eager": false,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      },
+      {
+        "eager": true,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      }
+    ]
+  },
+  {
+    "fixture": "add-needed-anchor.2",
+    "mode": "previous",
+    "case": "remove-add-libc",
+    "argv": [
+      "--remove-needed",
+      "libc.so.6",
+      "--add-needed",
+      "libc.so.6"
+    ],
+    "expected": [
+      "libc.so.6",
+      "libbar.so",
+      "libfoo.so"
+    ],
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "source_sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "sha256": "4fe133560e7db5de281d21b89c22595f077fdae9212c4ef562b2718936a23662",
+    "fixed": [
+      "libbar.so",
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "runtime": [
+      "libc.so.6",
+      "libbar.so",
+      "libfoo.so"
+    ],
+    "both_requested": false,
+    "guests": [
+      {
+        "eager": false,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libc.so.6 libbar.so libfoo.so\n",
+        "stderr": "",
+        "both_requested": false
+      },
+      {
+        "eager": true,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libc.so.6 libbar.so libfoo.so\n",
+        "stderr": "",
+        "both_requested": false
+      }
+    ]
+  },
+  {
+    "fixture": "add-needed-anchor.2",
+    "mode": "previous",
+    "case": "remove-foo-replace-missing",
+    "argv": [
+      "--remove-needed",
+      "libfoo.so",
+      "--replace-needed",
+      "libfoo.so",
+      "libbar.so"
+    ],
+    "expected": [
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "source_sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "sha256": "0af970b149a8be2a5176142fe6b98af61d60348b3a0a142f468154eedcfd8109",
+    "fixed": [
+      "libbar.so",
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "runtime": [
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "both_requested": false,
+    "guests": [
+      {
+        "eager": false,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      },
+      {
+        "eager": true,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      }
+    ]
+  },
+  {
+    "fixture": "add-needed-anchor.2",
+    "mode": "previous",
+    "case": "remove-foo-replace-bar",
+    "argv": [
+      "--remove-needed",
+      "libfoo.so",
+      "--replace-needed",
+      "libbar.so",
+      "libfoo.so"
+    ],
+    "expected": [
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "source_sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "sha256": "7ccf06adc4d846b31bc63f54b67f8ddcc96f4860e8750cb128a092cca3a77432",
+    "fixed": [
+      "libbar.so",
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "runtime": [
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "both_requested": false,
+    "guests": [
+      {
+        "eager": false,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      },
+      {
+        "eager": true,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      }
+    ]
+  },
+  {
+    "fixture": "add-needed-anchor.2",
+    "mode": "previous",
+    "case": "remove-bar-replace-foo",
+    "argv": [
+      "--remove-needed",
+      "libbar.so",
+      "--replace-needed",
+      "libfoo.so",
+      "libbar.so"
+    ],
+    "expected": [
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "source_sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "sha256": "0af970b149a8be2a5176142fe6b98af61d60348b3a0a142f468154eedcfd8109",
+    "fixed": [
+      "libbar.so",
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "runtime": [
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "both_requested": false,
+    "guests": [
+      {
+        "eager": false,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      },
+      {
+        "eager": true,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      }
+    ]
+  },
+  {
+    "fixture": "add-needed-anchor.2",
+    "mode": "previous",
+    "case": "remove-replace-absent",
+    "argv": [
+      "--remove-needed",
+      "absent.so",
+      "--replace-needed",
+      "absent.so",
+      "libfoo.so"
+    ],
+    "expected": [
+      "libbar.so",
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "source_sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "fixed": [
+      "libbar.so",
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "runtime": [
+      "libbar.so",
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "both_requested": true,
+    "guests": [
+      {
+        "eager": false,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": true
+      },
+      {
+        "eager": true,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": true
+      }
+    ]
+  },
+  {
+    "fixture": "add-needed-anchor.2",
+    "mode": "previous",
+    "case": "remove-replace-add-foo",
+    "argv": [
+      "--remove-needed",
+      "libfoo.so",
+      "--replace-needed",
+      "libfoo.so",
+      "libbar.so",
+      "--add-needed",
+      "libfoo.so"
+    ],
+    "expected": [
+      "libfoo.so",
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "source_sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "sha256": "2950b7b6844bf6fd514c47bb13ccdeb02e40fb570121911a3e9f1a5a6729a79a",
+    "fixed": [
+      "libbar.so",
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "runtime": [
+      "libfoo.so",
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "both_requested": false,
+    "guests": [
+      {
+        "eager": false,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      },
+      {
+        "eager": true,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      }
+    ]
+  },
+  {
+    "fixture": "add-needed-anchor.2",
+    "mode": "previous",
+    "case": "add-replace-remove-foo",
+    "argv": [
+      "--add-needed",
+      "libfoo.so",
+      "--replace-needed",
+      "libfoo.so",
+      "libbar.so",
+      "--remove-needed",
+      "libfoo.so"
+    ],
+    "expected": [
+      "libfoo.so",
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "source_sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "sha256": "2950b7b6844bf6fd514c47bb13ccdeb02e40fb570121911a3e9f1a5a6729a79a",
+    "fixed": [
+      "libbar.so",
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "runtime": [
+      "libfoo.so",
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "both_requested": false,
+    "guests": [
+      {
+        "eager": false,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      },
+      {
+        "eager": true,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      }
+    ]
+  },
+  {
+    "fixture": "add-needed-anchor-stripped.2",
+    "mode": "previous",
+    "case": "remove-add-foo",
+    "argv": [
+      "--remove-needed",
+      "libfoo.so",
+      "--add-needed",
+      "libfoo.so"
+    ],
+    "expected": [
+      "libfoo.so",
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "status": 1,
+    "stdout": "",
+    "stderr": "patchelf: insertion splits existing backing\n",
+    "source_sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+    "sentinel_preserved": true
+  },
+  {
+    "fixture": "add-needed-anchor-stripped.2",
+    "mode": "previous",
+    "case": "remove-add-libc",
+    "argv": [
+      "--remove-needed",
+      "libc.so.6",
+      "--add-needed",
+      "libc.so.6"
+    ],
+    "expected": [
+      "libc.so.6",
+      "libbar.so",
+      "libfoo.so"
+    ],
+    "status": 1,
+    "stdout": "",
+    "stderr": "patchelf: insertion splits existing backing\n",
+    "source_sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+    "sentinel_preserved": true
+  },
+  {
+    "fixture": "add-needed-anchor-stripped.2",
+    "mode": "previous",
+    "case": "remove-foo-replace-missing",
+    "argv": [
+      "--remove-needed",
+      "libfoo.so",
+      "--replace-needed",
+      "libfoo.so",
+      "libbar.so"
+    ],
+    "expected": [
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "source_sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+    "sha256": "0f3ab3cb353c8b27d80b5af8a456de7e8a40f7aa29017451ef388e3225bd2f58",
+    "fixed": [
+      "libbar.so",
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "runtime": [
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "both_requested": false,
+    "guests": [
+      {
+        "eager": false,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      },
+      {
+        "eager": true,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      }
+    ]
+  },
+  {
+    "fixture": "add-needed-anchor-stripped.2",
+    "mode": "previous",
+    "case": "remove-foo-replace-bar",
+    "argv": [
+      "--remove-needed",
+      "libfoo.so",
+      "--replace-needed",
+      "libbar.so",
+      "libfoo.so"
+    ],
+    "expected": [
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "source_sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+    "sha256": "f8c43d3dac2c974be26182bcc7bf8611bfbeb894a58fbd303beaf3f8307e04f7",
+    "fixed": [
+      "libbar.so",
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "runtime": [
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "both_requested": false,
+    "guests": [
+      {
+        "eager": false,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      },
+      {
+        "eager": true,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      }
+    ]
+  },
+  {
+    "fixture": "add-needed-anchor-stripped.2",
+    "mode": "previous",
+    "case": "remove-bar-replace-foo",
+    "argv": [
+      "--remove-needed",
+      "libbar.so",
+      "--replace-needed",
+      "libfoo.so",
+      "libbar.so"
+    ],
+    "expected": [
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "source_sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+    "sha256": "0f3ab3cb353c8b27d80b5af8a456de7e8a40f7aa29017451ef388e3225bd2f58",
+    "fixed": [
+      "libbar.so",
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "runtime": [
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "both_requested": false,
+    "guests": [
+      {
+        "eager": false,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      },
+      {
+        "eager": true,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": false
+      }
+    ]
+  },
+  {
+    "fixture": "add-needed-anchor-stripped.2",
+    "mode": "previous",
+    "case": "remove-replace-absent",
+    "argv": [
+      "--remove-needed",
+      "absent.so",
+      "--replace-needed",
+      "absent.so",
+      "libfoo.so"
+    ],
+    "expected": [
+      "libbar.so",
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "source_sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+    "sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+    "fixed": [
+      "libbar.so",
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "runtime": [
+      "libbar.so",
+      "libfoo.so",
+      "libc.so.6"
+    ],
+    "both_requested": true,
+    "guests": [
+      {
+        "eager": false,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": true
+      },
+      {
+        "eager": true,
+        "status": 0,
+        "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+        "stderr": "",
+        "both_requested": true
+      }
+    ]
+  },
+  {
+    "fixture": "add-needed-anchor-stripped.2",
+    "mode": "previous",
+    "case": "remove-replace-add-foo",
+    "argv": [
+      "--remove-needed",
+      "libfoo.so",
+      "--replace-needed",
+      "libfoo.so",
+      "libbar.so",
+      "--add-needed",
+      "libfoo.so"
+    ],
+    "expected": [
+      "libfoo.so",
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "status": 1,
+    "stdout": "",
+    "stderr": "patchelf: insertion splits existing backing\n",
+    "source_sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+    "sentinel_preserved": true
+  },
+  {
+    "fixture": "add-needed-anchor-stripped.2",
+    "mode": "previous",
+    "case": "add-replace-remove-foo",
+    "argv": [
+      "--add-needed",
+      "libfoo.so",
+      "--replace-needed",
+      "libfoo.so",
+      "libbar.so",
+      "--remove-needed",
+      "libfoo.so"
+    ],
+    "expected": [
+      "libfoo.so",
+      "libbar.so",
+      "libc.so.6"
+    ],
+    "status": 1,
+    "stdout": "",
+    "stderr": "patchelf: insertion splits existing backing\n",
+    "source_sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+    "sentinel_preserved": true
+  }
+]

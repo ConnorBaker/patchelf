@@ -1,0 +1,77 @@
+{
+  "sources": {
+    "same": 272,
+    "changed": [
+      "lean/Patchelf/CLI/Flags.lean",
+      "lean/Patchelf/Elf/OrderedAdd.lean",
+      "lean/tests/fixtures/add-needed-anchor.md",
+      "lean/tests/fixtures/add-needed-anchor.py"
+    ],
+    "added": [
+      "lean/Patchelf/Elf/DirectRemoval.lean",
+      "lean/tests/cases/71-cli-edit-needed-anchor.sh",
+      "lean/tests/fixtures/edit-needed-anchor.py"
+    ],
+    "removed": []
+  },
+  "objects": {
+    "same": 144,
+    "changed": [
+      ".lake/build/ir/Patchelf/CLI/Flags.c.o.export",
+      ".lake/build/ir/Patchelf/Elf/OrderedAdd.c.o.export"
+    ],
+    "added": [
+      ".lake/build/ir/Patchelf/Elf/DirectRemoval.c.o.export"
+    ],
+    "removed": []
+  },
+  "artifacts": {
+    "same": 463,
+    "changed": [
+      ".lake/build/lib/lean/Patchelf/CLI/Flags.ir",
+      ".lake/build/lib/lean/Patchelf/CLI/Flags.olean",
+      ".lake/build/lib/lean/Patchelf/CLI/Flags.olean.server",
+      ".lake/build/lib/lean/Patchelf/Elf/OrderedAdd.ir",
+      ".lake/build/lib/lean/Patchelf/Elf/OrderedAdd.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/OrderedAdd.olean.server"
+    ],
+    "added": [
+      ".lake/build/lib/lean/Patchelf/Elf/DirectRemoval.ir",
+      ".lake/build/lib/lean/Patchelf/Elf/DirectRemoval.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/DirectRemoval.olean.server"
+    ],
+    "removed": []
+  },
+  "roots": {
+    "same": 156,
+    "changed": [
+      "Patchelf.CLI.Flags",
+      "Patchelf.Elf.OrderedAdd"
+    ],
+    "added": [
+      "Patchelf.Elf.DirectRemoval"
+    ],
+    "removed": []
+  },
+  "artifact_changes_by_suffix": {
+    ".ir": 2,
+    ".olean": 2,
+    ".server": 2
+  },
+  "imported_IR": {
+    "recorded": 157,
+    "changed": [
+      ".lake/build/lib/lean/Patchelf/CLI/Flags.ir",
+      ".lake/build/lib/lean/Patchelf/Elf/OrderedAdd.ir"
+    ],
+    "coverage": "Imported IR facets as counted; unimported Main/Patchelf root IR excluded; all recorded native link inputs included."
+  },
+  "setups": {
+    "total": 159,
+    "unchanged_import_maps": 156,
+    "same_setup_hashes": 8,
+    "typed_import_edges": 3208,
+    "typed_import_facet_occurrences": 9625
+  },
+  "native_same": false
+}

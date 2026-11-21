@@ -1,0 +1,8 @@
+from pathlib import Path
+import json,gzip,subprocess as sp,concurrent.futures,os,hashlib,sys
+D=Path(__file__).parent;L=D/'product/lean';sdk=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path.home()/'.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64';j=json.load(gzip.open(D/'bindings.json.gz'));mods=set(j['setups']);sources={n:L/('.lake/packages/Cli'if n.startswith('Cli.')else '')/(n.replace('.','/')+'.lean')for n in mods};facets={str((L/('.lake/packages/Cli/.lake/build/lib/lean'if n.startswith('Cli.')else '.lake/build/lib/lean')/(n.replace('.','/')+'.olean')).resolve()):n for n in mods};env=os.environ|{'LEAN_PATH':str(L/'.lake/build/lib/lean')+':'+str(L/'.lake/packages/Cli/.lake/build/lib/lean')};rows={}
+def one(n):
+ r=sp.run([sdk/'bin/lean','--deps',sources[n]],cwd=L,env=env,capture_output=True,text=True);assert r.returncode==0,(n,r.stderr);ds=[str(Path(p).resolve())for p in r.stdout.splitlines()if p];selected=[facets[p]for p in ds if p in facets];assert set(selected)<=set(j['setups'][n]['imports']),(n,selected);return n,{'direct_selected':selected,'external':[p for p in ds if p not in facets],'source_sha256':hashlib.sha256(sources[n].read_bytes()).hexdigest()}
+with concurrent.futures.ThreadPoolExecutor(max_workers=4)as pool:
+ for n,row in pool.map(one,sorted(mods)):rows[n]=row
+r={'compiler':'Lean4.29.1','modules':len(rows),'actual_direct_selected_edges':sum(len(v['direct_selected'])for v in rows.values()),'edges':rows};(D/'typed-deps.json.gz').write_bytes(gzip.compress(json.dumps(r,sort_keys=True).encode(),mtime=0));print({k:v for k,v in r.items()if k!='edges'})
