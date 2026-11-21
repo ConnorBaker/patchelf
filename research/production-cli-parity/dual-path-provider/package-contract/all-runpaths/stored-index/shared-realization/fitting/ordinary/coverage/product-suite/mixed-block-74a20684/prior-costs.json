@@ -1,0 +1,33 @@
+{
+  "basis": "earlier interpreted observation means on same host, not native command timings",
+  "inputDigest": "48228e8c2baaecb119f12237317c20a1ceadedb0225bfcd640b151eec8620fc1",
+  "patchSHA256": "6e10e67aec862833b90b25c39110633b48e6dcac517127da51d82456a4af8c8c",
+  "priorMeasurements": {
+    "selected": {
+      "Bench": [
+        "dense 6 100294 ns",
+        "alternating 6 58320 ns",
+        "zero 6 23732160 ns",
+        "roster /home/connorbaker/.mamba/envs/handheld/lib/libz.so.1.3.2 count=132 19997336 ns",
+        "roster /home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7 count=512 86694397 ns"
+      ],
+      "ZeroBench": [
+        "whole 100 2819 ns/call",
+        "split 100 1278164 ns/call"
+      ]
+    },
+    "block-map-cover": {
+      "Bench": [
+        "dense 6 388171 ns",
+        "alternating 6 304388 ns",
+        "zero 6 50271069 ns",
+        "roster /home/connorbaker/.mamba/envs/handheld/lib/libz.so.1.3.2 count=132 27338288 ns",
+        "roster /home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7 count=512 104612534 ns"
+      ],
+      "ZeroBench": [
+        "whole 100 2364 ns/call",
+        "split 100 368436 ns/call"
+      ]
+    }
+  }
+}
