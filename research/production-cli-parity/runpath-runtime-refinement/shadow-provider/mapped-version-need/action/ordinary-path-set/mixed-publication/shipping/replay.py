@@ -21,7 +21,7 @@ def sha(path):
 historical = "production/mapped-objects/qualified/projected-pools/one-key/publication/protected-writes/complete-one-key/sources.tar.gz"
 with tempfile.TemporaryDirectory(prefix="mixed-shipping-") as tmp:
     d = Path(tmp).resolve()
-    env = dict(os.environ, LEAN_PATH=str(d))
+    env = dict(os.environ, LEAN_PATH=str(d), PATH=str(sdk)+os.pathsep+os.environ["PATH"])
     with tarfile.open(fileobj=io.BytesIO(blob(historical))) as kit:
         for name in ["PriorityMeaning","PrioritySelection","NoteMemoryView"]:
             (d/(name+".lean")).write_bytes(kit.extractfile(name+".lean").read())

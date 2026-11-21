@@ -1,0 +1,15 @@
+--- MappedTableFrame.lean
++++ MappedTableFrame.lean
+@@ -5,10 +5,8 @@
+ open StoredNeeded
+ namespace MappedTableFrame
+ 
+-def coordinate (rows : Array (Nat × Nat)) (tag : Nat) : Except String Nat := do
+-  let ix ← uniqueIndex rows (fun (k,_) => k == tag) "runtime string-table coordinate"
+-  let some (_,val) := rows[ix]? | throw "missing tag"
+-  return val
++def coordinate (rows : Array (Nat × Nat)) (tag : Nat) : Except String Nat :=
++  dynamicValue rows tag "runtime string-table coordinate" "missing tag"
+ 
+ structure Source (v : View) (src : ByteArray) (layers : List LoadPages) (origin : Nat)
+     (reads : List Span) where
