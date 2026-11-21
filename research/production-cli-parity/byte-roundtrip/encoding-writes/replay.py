@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
+sys.dont_write_bytecode = True
 from equations import previous
 
 HERE = Path(__file__).resolve().parent
