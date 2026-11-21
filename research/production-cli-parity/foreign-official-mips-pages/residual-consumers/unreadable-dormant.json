@@ -1,0 +1,79 @@
+{
+  "reference": "2b4b49d3 upstream source, c++ -O0 -std=c++17",
+  "priorLean": "35e6ec00, native e3612b6f",
+  "selectedLean": "67896975, native de69fd0d",
+  "command": [
+    "--force-rpath",
+    "--set-rpath",
+    "$ORIGIN/libss",
+    "--output",
+    "fresh-output",
+    "original"
+  ],
+  "mutation": "Original installed MIPS32 fixture with free gap. Replace only row 29 after the first DT_NULL with (DT_NEEDED,index). On success read raw row 29 and resolve its index in the target linked pool.",
+  "results": [
+    {
+      "index": 217,
+      "source": "b07557ac575374c595322bb623cf8b0ac232201ac6f82c61eb7daac68d4d495b",
+      "originalPoolSize": 218,
+      "sourceRead": "",
+      "cpp": {
+        "status": 0,
+        "outputPoolSize": 232,
+        "read": ""
+      },
+      "priorLean": {
+        "status": 0,
+        "outputPoolSize": 232,
+        "read": ""
+      },
+      "selectedLean": {
+        "status": 0,
+        "outputPoolSize": 232,
+        "read": ""
+      }
+    },
+    {
+      "index": 218,
+      "source": "8dd67ed75f0e07b40623b2f2e734ecd4716e66202d1647f141778c6b25e7cf50",
+      "originalPoolSize": 218,
+      "sourceRead": null,
+      "cpp": {
+        "status": 0,
+        "outputPoolSize": 232,
+        "read": "$ORIGIN/libss"
+      },
+      "priorLean": {
+        "status": 0,
+        "outputPoolSize": 232,
+        "read": "$ORIGIN/libss"
+      },
+      "selectedLean": {
+        "status": 1,
+        "diagnostic": "patchelf: invalid dynamic string",
+        "published": false
+      }
+    },
+    {
+      "index": 300,
+      "source": "6b2c454585b9a1bbeffd3ed32c6729ad878d6c86f32dd185375f9c4cb9984444",
+      "originalPoolSize": 218,
+      "sourceRead": null,
+      "cpp": {
+        "status": 0,
+        "outputPoolSize": 232,
+        "read": null
+      },
+      "priorLean": {
+        "status": 0,
+        "outputPoolSize": 232,
+        "read": null
+      },
+      "selectedLean": {
+        "status": 1,
+        "diagnostic": "patchelf: invalid dynamic string",
+        "published": false
+      }
+    }
+  ]
+}
