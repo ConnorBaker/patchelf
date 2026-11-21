@@ -1,0 +1,21 @@
+# Importing the ordinary role request as a Lean library law
+
+Product **55db459f64512d5ca89a1237f39e88083c83546f** on 0b94 exports Patchelf.Elf.ClassView.RoleRequest from the default Patchelf library. Clients may also import Patchelf.Elf.PathRoleRequest directly. The type takes original bytes, emitted bytes, the optional tag and counted spelling, simultaneous dependency replacements, and a mandatory enrollment function. The runtime guard retains its prior four-tag default. The grouped source-qualified command explicitly enrolls pathStringTag, covering nine tags.
+
+    example (h : RoleRequest src dst request replacements enrolled) :
+        checkPathStringRoles src dst request replacements enrolled = .ok () :=
+      h.checked
+
+The converse checkPathStringRoles_iff requires the original ELF32/little identification, its successful actual view and an elected i386 page world. Outside the active profile the existing guard can skip the read. On the profile the equation entails successful original and emitted role elections with the pointwise package action. The library proves the equality at the real checker. It gives no file-level construction success merely from that checker succeeding. [External library-only client](LibraryClient.lean)
+
+The grouped client now takes its PackageSet.roles field directly from this product predicate. The same erased Realization.roleRequest discharges the ordinary writer's guard. Full-size and single-terminator original sources both produced 11,424-byte outputs and a proof of the explicit nine-tag relation. [Source consumer](SourceClient.lean) · [Controls](qualified-cases.log)
+
+Enrollment changes the promise. On the authentic i386 executable, two independent source variants append either DT_AUXILIARY or DT_DEPAUDIT in an existing empty row and preserve the following terminator. The linked role and both actual runtime roles read libc.so.6 on the source and puts on the changed file. The four-tag guard accepts each pair, the nine-tag guard refuses each. These are reader controls on the actual files. The original candidate 1a5b96d6 supplied a four-tag default for the new predicate; the final candidate requires an explicit decision. [Generator](enroll.py) · [Readback](enrollment.log)
+
+The ordinary executable and its 142-module import graph are unchanged. The top-level library grows from 59 modules and 22,121 physical lines to 64 and 23,449. Four dependencies already belonged to Main. The full default Main-plus-library union gains one installed module and 80 physical lines, including the umbrella export. The source-qualified public command moves from 195/36,520 to 195/36,549, with the same 421 distinct project edges. The installed module replaces the 46-line research RoleEquations in that closure. The combined library and public graph counts 207 modules, 41,804 physical lines and 501 distinct project edges. The actual library-only import and the independent public client both passed kernel checking. Eleven preexisting sources outside the public command and the new library aggregator compiled against the exact verified dependency tier; the prior native had already been retired. No native rebuild was necessary.
+
+The research theorem mainCommand still supplies source qualification, construction and actual process IO. Migrating it as a whole would additionally pull in 52 modules outside the normal Main and this installed law. In particular, constructed proves object/relocation retention, exact version/startup imports and original-cache/OS permissions; qualifiedChoice joins preferred and size-extended layout success. The literal process proof separately covers option parsing, command order, file reads/writes and chmod. A smaller migration can first export the file-level source qualifier with its constructor and retained-reader proofs, then attach the existing CLI ingress as a separate consumer. The ordinary library law can already be used without either closure.
+
+To replay, supply the exact 0b94 public tier in the parent packet, the repository containing the selected product, Lean 4.29.1 and the upstream original. This verifies the default library and public graphs separately, including actual direct compiler dependencies and fixture readings.
+
+    python3 replay.py --sdk "$SDK" --repo "$REPO" --parent "$TIER_0B94" --input "$ORIGINAL_I386"
