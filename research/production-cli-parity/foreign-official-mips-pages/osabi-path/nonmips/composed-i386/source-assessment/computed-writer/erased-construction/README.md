@@ -1,0 +1,11 @@
+# Erased model construction (8cc baseline)
+
+The executable `constructed` returns only the byte array and an erased interpretation certificate. On the genuine pathless i386 input it constructs 11,424 bytes for each of SYSV/Linux and RPATH/RUNPATH; all four complete byte arrays equal the actual selected 8cc setter results. Empty operands and the 8 KiB allocation are outside this qualifier. The latter refuses the actual rounded LOAD collision; 32 MiB has a different first diagnostic from the ordinary allocator.
+
+This checkpoint is conditional model soundness, **not** source-useful success of the existing allocator or normal process. `input`, `staged`, and `before` are supplied to the inner constructor; `HeaderStage.header` independently binds the actual original view and licensed request-determined EI_OSABI projection. The proposed stage may be interpreted differently from the original.
+
+The result exposes successful original/final object values, actual three-role readings and per-occurrence requested path effects, relocations, cache absence, OS payloads and assigned ABI. Original roles are restricted to three identical source name arrays. Metadata/window restrictions are supported-profile/resource conditions, not requested meaning. GNU imports and full loader equivalence are not claimed.
+
+Known remaining issue: inherited `WindowCache.cacheReads` interprets cache absence on a synthetic projected table/name/NOTE image. Its frame proves the final read, but this is a modeled future cache check in eligibility. It is not credited as independent useful-source sufficiency. A separate original-cache transport producer is required. `FinishNames.finishGiven` is currently evaluated but its equality proof is unused by `Meaning`; a successor will either expose retained segment observations or remove that legacy admission cost.
+
+Dependencies: computed-writer e9431b3b2; carried resources 9a3c0d2d0; linked meaning 93ceee961; objects daa5b20d0; original roles c9f56809b; source windows b6289c3a0; retained segments 2dc784245; selected product 8cc2ddd89. Lean 4.29.1. No native build, no production edit. The legacy actual-entry reduction is still open and is deliberately absent from this checkpoint.
