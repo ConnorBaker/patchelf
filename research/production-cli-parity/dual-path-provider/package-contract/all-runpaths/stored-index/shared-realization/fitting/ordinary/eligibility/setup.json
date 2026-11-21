@@ -1,0 +1,19 @@
+{
+  "strict_reference_probe": {
+    "source": "Cli.Basic",
+    "expected": "cfce8a51d1a9644b658608c5ee0829cfaa493a42b7dd32bda83079e917701adf",
+    "actual": "64376ba3a738aabb81b783ade2753ab5e89a0b87e57fe89e25e074e38d177e48",
+    "classification": "facet mismatch; no reuse of this attempted 8-module prefix"
+  },
+  "version_resource": {
+    "error": "$WORK/lib/Patchelf/CLI/Flags.lean:1489:35: error: no such file or directory (error code: 4294967294)\n  file: $WORK/lib/Patchelf/CLI/../../../version\n",
+    "recovery": "Supplied exact file version from 027b, then finished all 159 fresh modules and rebound all 424 original project imports. The portable materializer supplies version before compilation."
+  },
+  "initial_native_matrix": {
+    "control": "original Bash plus 0x5a, --set-rpath $ORIGIN/../lib, no force",
+    "runner_expectation": "selected and reference hashes both equal 6236e486ba2957da7b8d20f6fdbd5fdb409bd58650754d30511411328920d95f",
+    "actual_upstream": "a7cf5b11af4063647106fc4d02b7a567549904a7bc417dc6d1ccf503e359d0bd",
+    "cause": "The harness requirement was stronger than the observed upstream parity. Only the declared dynamic section extent differs. Both output digests, the exact differing offsets, semantic clients and statuses are now checked separately.",
+    "stage": "native SHA-256 assertion, successful compiler, kernels and prior native controls"
+  }
+}

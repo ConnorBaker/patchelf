@@ -1,0 +1,50 @@
+--- a/RoleOutcome.lean
++++ b/RoleOutcome.lean
+@@ -10,10 +10,11 @@
+       0x6ffffef5,0x6ffffff0,0x6ffffffc,0x6ffffffe].contains tag then 0 else value)
+ 
+ def left (text : ByteArray) (force : Bool) (rows : Rows) (refs : PathStrings) :=
+-  (refs.filter (fun r => !pathTag r.1) ++
+-    (if text.isEmpty && (paths refs).isEmpty then #[] else #[(if force then 15 else 29,some text)]),policy rows refs)
++  let r := (observePathRole refs).setPath (if force then 15 else 29) (some text) text.isEmpty
++  (r.retained ++ r.paths,policy rows refs)
+ def right (rows : Rows) (refs : PathStrings) :=
+-  (refs.filter (fun r => !pathTag r.1) ++ paths refs,policy rows refs)
++  let r := observePathRole refs
++  (r.retained ++ r.paths,policy rows refs)
+ 
+ abbrev Link (f : Rows → PathStrings → α) (s : PathNameSource) :=
+   s.linked.map fun r => f r.rows r.strings
+@@ -37,7 +38,7 @@
+   have wnum := map_world w (fun x => x.2.2)
+   simp only [Array.map_map,Function.comp_def] at ltext lnum
+   constructor
+-  · unfold normalize setMeaning mapStrings PathNameSource.meaning
++  · unfold normalize setMeaning requestMeaning mapStrings PathNameSource.meaning
+     simp only [Array.map_map,List.map_map,Function.comp_def]
+     congr 1
+     · exact Prod.ext s.symm wsym.symm
+--- a/SonameProjection.lean
++++ b/SonameProjection.lean
+@@ -92,7 +92,7 @@
+   let ⟨rows,hr⟩ ← qualifyRows v.format src ws dyn.file (count old.size)
+   let ⟨refs,href⟩ ← marked (refStrings (pool.file.bytes src) rows)
+   return ⟨refs,by
+-    simp [View.dynamicStrings,section_same v src ws ns hns names,hd,hp,kind,link,hr,
++    simp [View.dynamicStrings,View.dynamicStringsWith,section_same v src ws ns hns names,hd,hp,kind,link,hr,
+       emit_read poolFrame (List.mem_singleton_self _),href,bind,Except.bind,pure,Except.pure]⟩
+ 
+ abbrev originError := "DYNAMIC runtime mapping differs from its file origin"
+@@ -160,8 +160,10 @@
+   return ⟨⟨before,hb,geometry.1,by
+     rw [← effect]
+     have run : runtimeStrings v (emit src ws) = .ok runtime := by
+-      simp [runtimeStrings,pages,hr,hp,refs,bind,Except.bind,pure,Except.pure]
+-    simp only [View.stringRoles,hl,pages,run,bind,Except.bind,pure,Except.pure],pages⟩,role,hr,frames,Option.isNone_iff_eq_none.mp direct⟩
++      simp [runtimeStrings,runtimeStringsWith,pages,hr,hp,refs,bind,Except.bind,pure,Except.pure]
++    change v.dynamicStringsWith _ _ = _ at hl
++    change runtimeStringsWith _ _ _ = _ at run
++    simp only [View.stringRoles,View.stringRolesWith,hl,pages,run,bind,Except.bind,pure,Except.pure],pages⟩,role,hr,frames,Option.isNone_iff_eq_none.mp direct⟩
+ 
+ def qualifyAction (v : View) (src : ByteArray) (ws : Words) (action : Refs → Refs)
+     (count : Nat → Nat) (original : view src = .ok v) : Except String (ActionReadback v src ws action) := do

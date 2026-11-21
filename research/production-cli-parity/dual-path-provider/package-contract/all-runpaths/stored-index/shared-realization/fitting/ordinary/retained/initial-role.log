@@ -1,0 +1,45 @@
+RoleOutcome.lean:44:6: error: Type mismatch
+  Eq.symm ltext
+has type
+  Array.map (fun x => (right x.rows x.strings).fst) b.linked =
+    Array.map (fun x => (left text force x.rows x.strings).fst) a.linked
+but is expected to have type
+  Array.map (fun x => (observePathRole x.strings).retained ++ (observePathRole x.strings).paths) b.linked =
+    Array.map
+      (fun refs =>
+        have r := (observePathRole refs).setPath (if force = true then 15 else 29) (some text) text.isEmpty;
+        r.retained ++ r.paths)
+      { symbols := (a.symbols, List.map (fun x => (x.fst, List.map (fun x => x.symbols) x.snd)) a.worlds),
+          linked := Array.map (fun x => x.strings) a.linked,
+          worlds := List.map (fun x => (x.fst, List.map (fun x => x.strings) x.snd)) a.worlds }.linked
+RoleOutcome.lean:45:6: error: Type mismatch
+  Eq.symm wtext
+has type
+  List.map
+      (fun x =>
+        match x with
+        | (p, rs) => (p, List.map (fun r => (r.symbols, right r.rows r.strings).snd.fst) rs))
+      b.worlds =
+    List.map
+      (fun x =>
+        match x with
+        | (p, rs) => (p, List.map (fun r => (r.symbols, left text force r.rows r.strings).snd.fst) rs))
+      a.worlds
+but is expected to have type
+  List.map
+      (fun x =>
+        (x.fst, List.map (fun x => (observePathRole x.strings).retained ++ (observePathRole x.strings).paths) x.snd))
+      b.worlds =
+    List.map
+      (fun x =>
+        match x with
+        | (page, roles) =>
+          (page,
+            List.map
+              (fun refs =>
+                have r := (observePathRole refs).setPath (if force = true then 15 else 29) (some text) text.isEmpty;
+                r.retained ++ r.paths)
+              roles))
+      { symbols := (a.symbols, List.map (fun x => (x.fst, List.map (fun x => x.symbols) x.snd)) a.worlds),
+          linked := Array.map (fun x => x.strings) a.linked,
+          worlds := List.map (fun x => (x.fst, List.map (fun x => x.strings) x.snd)) a.worlds }.worlds

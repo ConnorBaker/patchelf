@@ -1,0 +1,199 @@
+--- a/CanonicalSource.lean
++++ b/CanonicalSource.lean
+@@ -1,12 +1,13 @@
+ import CanonicalModel
+ import PoolSliceRead
+-import SonameProjection
++import OriginalFacts
+ open Patchelf Patchelf.Elf ClassView StoredNeeded
+-open Patchelf.Research.Soname
++
+ namespace OriginalComparison.ModeImage
+ open OriginalComparison.ModeValidity
+ deriving instance DecidableEq, ReflBEq, LawfulBEq for Span
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
++
+ 
+ instance (src : ByteArray) (ws : Words) (off : Nat) (force : Bool) : Decidable (EntryResource src ws off force) := by
+   unfold EntryResource
+--- a/ModeImage.lean
++++ b/ModeImage.lean
+@@ -1,7 +1,8 @@
+ import NativeHeaderFrame
+ import DecodedFrame
+ import ProjectedSpellingPool
+-import OldSource
++import Patchelf.Elf.Schemas
++import Patchelf.Elf.ByteLevel
+ open Patchelf Patchelf.Elf Patchelf.Elf.ClassView Patchelf.Elf.StoredNeeded
+ namespace OriginalComparison.ModeImage
+ set_option maxHeartbeats 500000
+--- a/PoolSource.lean
++++ b/PoolSource.lean
+@@ -1,5 +1,6 @@
+ import RewriteRange
+ import ModeImage
++import Patchelf.Elf.Validate
+ import ShapeUpdate
+ namespace Patchelf.Research.FittingSlot
+ open Patchelf.Elf Patchelf.Research.VerdefPath
+@@ -27,7 +28,7 @@
+ 
+ end Patchelf.Research.FittingSlot
+ 
+-open Patchelf.Elf Patchelf.Elf.Adapter
++open Patchelf.Elf
+ namespace Patchelf.Research.FittingSlot
+ structure PoolOwner (e : ElfFile) (i : Nat) : Prop where
+   typed : ∀ h : i < e.sections.size, (e.sections[i]'h).type = Layout.ShType.SHT_STRTAB
+@@ -54,7 +55,7 @@
+ 
+ end Patchelf.Research.FittingSlot
+ 
+-open Patchelf.Elf Patchelf.Elf.Adapter Patchelf.CLI
++open Patchelf.Elf
+ namespace Patchelf.Research.FittingSlot
+ structure SourceSize (e : ElfFile) (i : Nat) (n : Nat) : Prop extends PoolOwner e i where
+   inside : i < e.sections.size
+@@ -156,7 +157,7 @@
+   obtain ⟨sep,st⟩ := (layoutAlreadyValid_iff _).mp (q.layout first.layout)
+   have congruence : (putPool e i p).segmentCongruence := by
+     simpa only [ElfFile.segmentCongruence,putPool,ElfFile.updateSectionContent_phdrs] using first.congruence
+-  simp [validateElfFile,q.valid orig sz abi first.valid,sep,st,it,dt,congruence,covered _ (q.cover first.loads)]
++  simp [validateElfFile,validateElfFileWithSupport,q.valid orig sz abi first.valid,sep,st,it,dt,congruence,covered _ (q.cover first.loads)]
+ 
+ 
+ theorem SourceSize.rewrite_valid {e : ElfFile} {old : StringSection} {text : ByteArray} {lo hi : Nat}
+--- a/RetagValidation.lean
++++ b/RetagValidation.lean
+@@ -1,6 +1,6 @@
+ import RetagGeometry
+ import PoolSource
+-open Patchelf.Elf Patchelf.Elf.Layout Patchelf.CLI Patchelf.Research.FittingSlot
++open Patchelf.Elf Patchelf.Elf.Layout Patchelf.Research.FittingSlot
+ namespace OriginalComparison.ModeValidity
+ set_option maxHeartbeats 500000
+ 
+@@ -28,7 +28,7 @@
+ 
+ theorem OriginalValidation.validator (v : OriginalValidation e) : validateElfFile e = .ok () := by
+   obtain ⟨sep,st⟩ := (layoutAlreadyValid_iff _).mp v.layout
+-  simp [validateElfFile,v.valid,sep,st,v.interp,v.dyn,v.congruence,covered _ v.loads]
++  simp [validateElfFile,validateElfFileWithSupport,v.valid,sep,st,v.interp,v.dyn,v.congruence,covered _ v.loads]
+ 
+ theorem pool_original (q : SourceSize e i p.bytes.size) (orig : e.dynstr = some old)
+     (sz : old.bytes.size = p.bytes.size) (abi : p.AbiWellFormed) (first : OriginalValidation e) :
+--- a/TagCellRead.lean
++++ b/TagCellRead.lean
+@@ -9,7 +9,9 @@
+ def EntryResource (src : ByteArray) (ws : Words) (off : Nat) (force : Bool) : Prop :=
+   Licensed src ws [⟨off+8,8⟩] ∧
+   if (Decode.decodeDynEntry src off).tag = .rpath ∨ (Decode.decodeDynEntry src off).tag = .runpath
+-  then (⟨off,8⟩,tagBytes force) ∈ ws else Licensed src ws [⟨off,8⟩]
++  then (⟨off,8⟩,tagBytes force) ∈ ws ∨
++    ((Decode.decodeDynEntry src off).tag = (if force then .rpath else .runpath) ∧ Licensed src ws [⟨off,8⟩])
++  else Licensed src ws [⟨off,8⟩]
+ 
+ theorem word_read (src : ByteArray) (ws : Words) (off : Nat)
+     (lic : Licensed src ws [⟨off,8⟩]) :
+@@ -25,15 +27,19 @@
+   obtain ⟨value,tag⟩ := res
+   have val := word_read src ws (off+8) value
+   by_cases path : (Decode.decodeDynEntry src off).tag = .rpath ∨ (Decode.decodeDynEntry src off).tag = .runpath
+-  · have member : (⟨off,8⟩,tagBytes force) ∈ ws := by simpa only [path,ite_true] using tag
+-    have bytes := emit_word valid member
+-    have fits : off+8 ≤ src.size := (valid.1 _ member).1
+-    have tagread : Reader.readU64 (emit src ws) off = if force then 15 else 29 := by
+-      rw [← Nat.add_zero off,readU64_extract_eq _ off 8 0 (by omega) (by simpa only [emit_size] using fits)]
+-      change Reader.readU64 ((Span.mk off 8).bytes (emit src ws)) 0 = _
+-      rw [bytes]
+-      cases force <;> decide
+-    cases force <;> simp_all [retag,Decode.decodeDynEntry] <;> decide
++  · simp only [path,ite_true] at tag
++    rcases tag with member | ⟨already,framed⟩
++    · have bytes := emit_word valid member
++      have fits : off+8 ≤ src.size := (valid.1 _ member).1
++      have tagread : Reader.readU64 (emit src ws) off = if force then 15 else 29 := by
++        rw [← Nat.add_zero off,readU64_extract_eq _ off 8 0 (by omega) (by simpa only [emit_size] using fits)]
++        change Reader.readU64 ((Span.mk off 8).bytes (emit src ws)) 0 = _
++        rw [bytes]
++        cases force <;> decide
++      cases force <;> simp_all [retag,Decode.decodeDynEntry] <;> decide
++    · have stable : Decode.decodeDynEntry (emit src ws) off = Decode.decodeDynEntry src off := by
++        simp only [Decode.decodeDynEntry,Nat.add_zero,word_read src ws off framed,val]
++      rw [stable,retag,if_pos path,← already]
+   · have lic : Licensed src ws [⟨off,8⟩] := by simpa only [path,ite_false] using tag
+     have keep := word_read src ws off lic
+     rw [retag,if_neg path]
+--- a/NoteMemoryView.lean
++++ b/NoteMemoryView.lean
+@@ -1,6 +1,5 @@
+ import Patchelf.Elf.StoredNeeded
+ open Patchelf.Elf
+-set_option linter.unusedSimpArgs false
+ namespace Patchelf.Elf.ClassView.DormantFrame
+ 
+ def overrideMemory (p : Format → Nat → Slot → Nat) (memory : Format → Nat → Nat) :=
+@@ -60,7 +59,7 @@
+       t f (f.field hdr f.header 0 .shoff + i * f.field hdr f.header 0 .shentsize)) :
+     viewTables hdr size p s = viewTables hdr size q t := by
+   cases hid : identify hdr with
+-  | error e => simp [viewTables, hid, Except.bind, bind, pure, Except.pure]
++  | error e => simp [viewTables, hid, Except.bind, bind]
+   | ok f =>
+     simp [viewTables, hid, Except.bind, bind, pure, Except.pure]
+     iterate 8
+@@ -83,10 +82,10 @@
+   by_cases hi : start+i < b.size
+   · have he : i < (b.extract start stop).size := by simp only [ByteArray.size_extract]; omega
+     simp only [ByteArray.size_extract] at he
+-    simp [getElem?_def, hi, he, ByteArray.getElem_extract]
++    simp [hi, he, ByteArray.getElem_extract]
+   · have he : ¬i < (b.extract start stop).size := by simp only [ByteArray.size_extract]; omega
+     simp only [ByteArray.size_extract] at he
+-    simp [getElem?_def, hi, he]
++    simp [hi, he]
+ 
+ theorem identify_prefix (bs : ByteArray) :
+     identify (bs.extract 0 16) = identify bs := by
+--- a/ShapeUpdate.lean
++++ b/ShapeUpdate.lean
+@@ -1,5 +1,6 @@
+-import Patchelf.CLI.Flags
+-open Patchelf.Elf Patchelf.Elf.Layout Patchelf.CLI
++import Patchelf.Elf.SectionOps
++import Patchelf.Elf.LayoutEngine
++open Patchelf.Elf Patchelf.Elf.Layout
+ namespace Patchelf.Elf
+ 
+ structure ShapeUpdate (e : ElfFile) (i : Nat) (c : SectionContent) : Prop where
+--- a/RetagGeometry.lean
++++ b/RetagGeometry.lean
+@@ -1,6 +1,6 @@
+ import RetagValid
+ import ShapeUpdate
+-open Patchelf.Elf Patchelf.Elf.Layout Patchelf.CLI
++open Patchelf.Elf Patchelf.Elf.Layout
+ namespace OriginalComparison.ModeValidity
+ set_option maxHeartbeats 500000
+ 
+--- a/OriginalFacts.lean
++++ b/OriginalFacts.lean
+@@ -1,5 +1,5 @@
+ import RetagValidation
+-open Patchelf Patchelf.Elf Patchelf.Elf.ClassView Patchelf.Elf.StoredNeeded Patchelf.CLI
++open Patchelf Patchelf.Elf Patchelf.Elf.ClassView Patchelf.Elf.StoredNeeded
+ open Patchelf.Research.FittingSlot
+ namespace OriginalComparison.ModeValidity
+ namespace FactEquality
+--- a/ModeValidator.lean
++++ b/ModeValidator.lean
+@@ -1,7 +1,7 @@
+ import ModeImage
+ import OriginalFacts
+ import CanonicalSource
+-open Patchelf Patchelf.Elf Patchelf.Elf.ClassView Patchelf.Elf.StoredNeeded Patchelf.CLI
++open Patchelf Patchelf.Elf Patchelf.Elf.ClassView Patchelf.Elf.StoredNeeded
+ namespace OriginalComparison.ModeImage
+ 
+ structure Checked (src : ByteArray) (ws : Words) (h : ElfHeader) where

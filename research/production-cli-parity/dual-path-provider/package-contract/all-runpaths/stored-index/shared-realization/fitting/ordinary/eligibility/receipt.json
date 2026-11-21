@@ -1,0 +1,190 @@
+{
+  "product": "027bebb8545be85dd5e7c0b4a9b3732ae0ca28e6",
+  "version": "6f15c2bfbd4fb58b7b84f0a8f8036f4d6f3112cd3f0cb759dffe86cdd696b650",
+  "axioms": "audited 152 owned declarations",
+  "probe": {
+    "modules": 150,
+    "physical": 34406,
+    "edges": 349
+  },
+  "theorem": {
+    "modules": 149,
+    "physical": 34380,
+    "edges": 348
+  },
+  "cases": [
+    {
+      "source": "7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519",
+      "arguments": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib"
+      ],
+      "probe": [
+        "eligible; owned=1178480; size=1178480; identity=false; canonical=true",
+        "stored=true; identity_bytes=false"
+      ],
+      "consumers": {},
+      "selected_output": "dca3b4cc230c49e5d4554878ae26955794772363e3dc6507ec4eae79af65b7fc",
+      "upstream_output": "dca3b4cc230c49e5d4554878ae26955794772363e3dc6507ec4eae79af65b7fc",
+      "output_size": 1178480,
+      "different_offsets": [],
+      "dynamic_section_bytes": [
+        560,
+        560
+      ]
+    },
+    {
+      "source": "7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519",
+      "arguments": [
+        "--set-rpath",
+        "$ORIGIN/../lib"
+      ],
+      "probe": [
+        "eligible; owned=1178480; size=1178480; identity=false; canonical=true",
+        "stored=true; identity_bytes=false"
+      ],
+      "consumers": {},
+      "selected_output": "08eed4a95a2592e9c1c3752cd21abd4116a45f3453c3f9781a00d93c397b5ce3",
+      "upstream_output": "08eed4a95a2592e9c1c3752cd21abd4116a45f3453c3f9781a00d93c397b5ce3",
+      "output_size": 1178480,
+      "different_offsets": [],
+      "dynamic_section_bytes": [
+        560,
+        560
+      ]
+    },
+    {
+      "source": "58c6a53cfa654e95f1461962eeb4a87ae041417569cd760d95f3e39f327a9cba",
+      "arguments": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib"
+      ],
+      "probe": [
+        "trailer beyond owned bytes; owned=1178480; size=1178481; identity=false; canonical=true",
+        "stored=false; identity_bytes=false"
+      ],
+      "consumers": {},
+      "selected_output": "6f7be49d03aca51342c258dfc92cb4bdb659d1b7a707a1a9eb01a4026bba6026",
+      "upstream_output": "6f7be49d03aca51342c258dfc92cb4bdb659d1b7a707a1a9eb01a4026bba6026",
+      "output_size": 1178481,
+      "different_offsets": [],
+      "dynamic_section_bytes": [
+        560,
+        560
+      ]
+    },
+    {
+      "source": "58c6a53cfa654e95f1461962eeb4a87ae041417569cd760d95f3e39f327a9cba",
+      "arguments": [
+        "--set-rpath",
+        "$ORIGIN/../lib"
+      ],
+      "probe": [
+        "trailer beyond owned bytes; owned=1178480; size=1178481; identity=false; canonical=true",
+        "stored=false; identity_bytes=false"
+      ],
+      "consumers": {
+        "restore_candidate": "a7cf5b11af4063647106fc4d02b7a567549904a7bc417dc6d1ccf503e359d0bd",
+        "restore_whole": "2751e523e7e3d7bc3cab0620955430f00223c212efb7aa82eb90837ad6553d34",
+        "restore_body": "a7cf5b11af4063647106fc4d02b7a567549904a7bc417dc6d1ccf503e359d0bd",
+        "whole_size": 1178481,
+        "restore_whole_size": 1178482,
+        "active_rows_including_null": 31,
+        "declared_extra_zero_rows": [
+          0,
+          4
+        ],
+        "program_bytes": 560,
+        "bash_stdout": "5.3.20(1)-release 42",
+        "ld_library_path": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+      },
+      "selected_output": "6236e486ba2957da7b8d20f6fdbd5fdb409bd58650754d30511411328920d95f",
+      "upstream_output": "a7cf5b11af4063647106fc4d02b7a567549904a7bc417dc6d1ccf503e359d0bd",
+      "output_size": 1178481,
+      "different_offsets": [
+        1177936,
+        1177937
+      ],
+      "dynamic_section_bytes": [
+        496,
+        560
+      ]
+    },
+    {
+      "source": "58c6a53cfa654e95f1461962eeb4a87ae041417569cd760d95f3e39f327a9cba",
+      "arguments": [
+        "--set-rpath",
+        "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+      ],
+      "probe": [
+        "linked role already satisfies request or is missing; owned=1178480; size=1178481; identity=true; canonical=false",
+        "stored=true; identity_bytes=true"
+      ],
+      "consumers": {},
+      "selected_output": "58c6a53cfa654e95f1461962eeb4a87ae041417569cd760d95f3e39f327a9cba",
+      "upstream_output": "58c6a53cfa654e95f1461962eeb4a87ae041417569cd760d95f3e39f327a9cba",
+      "output_size": 1178481,
+      "different_offsets": [],
+      "dynamic_section_bytes": [
+        560,
+        560
+      ]
+    }
+  ],
+  "upper": {
+    "Canonical": {
+      "source": "a7cfff04d818b17f1d68d3fe0e5b4744b423bc7432f8637732fa1bf16690a73f",
+      "facets": {
+        ".olean": "6596977fc14349b524f75711ebb6c1e0ec9a531cf6766972f5957cfd2b870b03"
+      },
+      "physical": 89,
+      "direct": {
+        "Patchelf.CLI.PathRows": "11cd6d0d4ca9796afb6eaf043fd26ce0700bce90a6644d1878fb988cf2468e70"
+      }
+    },
+    "SourceRoleView": {
+      "source": "28e235fecf2af9aa1919e725ea6bc001ca553b344c0199c766ff594872432448",
+      "facets": {
+        ".olean": "02b4b2d660080d69f7a1e50fe39268df7841ca04dfdc159ed12277d42d6262be"
+      },
+      "physical": 25,
+      "direct": {
+        "Patchelf.Elf.PathSymbolNames": "3b07c591b822dbb70684417a7ef0ed22747b210ab8fa273c1427c85e71aafeef"
+      }
+    },
+    "FitEligibility": {
+      "source": "660d114a8b9c4f345dd32a8744406056921e7a965ba51497d69c2109061ebb4e",
+      "facets": {
+        ".olean": "a5ad2dbe97d6cfa94f5b35eecb5137a09b7fd5ae89064a1c77b936491d4ed9bb"
+      },
+      "physical": 89,
+      "direct": {
+        "Patchelf.CLI.Flags": "9636933be300d91e552407b916fe99de913c7833a8b3a04c7188ab774eba0878",
+        "SourceRoleView": "02b4b2d660080d69f7a1e50fe39268df7841ca04dfdc159ed12277d42d6262be"
+      }
+    },
+    "FitSourceIngress": {
+      "source": "3eed42d5a1ae9fd066850a22292c36eadd7f368c4df36d64cfa6c402faa103a2",
+      "facets": {
+        ".olean": "acfc5c239e37df827ceb604153cef2d6e4fbbccff8979397aeeda1f7d5c9e6a9"
+      },
+      "physical": 56,
+      "direct": {
+        "FitEligibility": "a5ad2dbe97d6cfa94f5b35eecb5137a09b7fd5ae89064a1c77b936491d4ed9bb",
+        "Canonical": "6596977fc14349b524f75711ebb6c1e0ec9a531cf6766972f5957cfd2b870b03"
+      }
+    },
+    "Probe": {
+      "source": "15b02a4502119c05c3cb66437c5d422751258f41cbc0ee29166334f363764e1b",
+      "facets": {
+        ".olean": "98c8e236348ec8973a3267c0143910d7fc7206560dde7fb8f87a7b936a1bf08b"
+      },
+      "physical": 26,
+      "direct": {
+        "FitSourceIngress": "acfc5c239e37df827ceb604153cef2d6e4fbbccff8979397aeeda1f7d5c9e6a9"
+      }
+    }
+  }
+}

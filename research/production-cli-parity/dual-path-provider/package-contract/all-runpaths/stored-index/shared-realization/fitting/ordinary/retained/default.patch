@@ -1,0 +1,78 @@
+--- a/RoleWalk.lean
++++ b/RoleWalk.lean
+@@ -65,19 +65,19 @@
+     intro sec mem x y eq
+     by_cases live : (sec.kind == 11 || sec.kind == 6) = true
+     · obtain ⟨p,hp,fitA,fitB,keep⟩ := secs.linked sec (by simpa using mem) live
+-      simp only [live,if_true,hp,fitA,fitB,need,okPure,okBind,↓reduceIte]
++      simp only [live,hp,fitA,fitB,need,okPure,okBind,↓reduceIte]
+       by_cases sym : (sec.kind == 11) = true
+       · simp only [sym,if_true] at keep
+         rcases keep with ⟨n,_,lhs,rhs,rfl⟩
+-        simp only [live,hp,fitA,fitB,need,okPure,okBind,sym,lhs,rhs,↓reduceIte]
++        simp only [okBind,sym,lhs,rhs,↓reduceIte]
+         exact ⟨_,_,rfl,rfl,by simpa using congrArg (·.push n) eq.1,eq.2⟩
+-      · simp only [sym,↓reduceIte] at keep
++      · simp only [sym] at keep
+         obtain ⟨⟨r,s,hr,hs⟩,⟨r',s',hr',hs'⟩⟩ := keep
+-        simp only [live,hp,fitA,fitB,need,okPure,okBind,sym,hr,hs,hr',hs',↓reduceIte]
++        simp only [okBind,sym,hr,hs,hr',hs']
+         have six : sec.kind = 6 := by simpa [sym] using live
+         have kept := strongLink sec (by simpa using mem) six p hp r r' s s' hr hr' hs hs'
+         exact ⟨_,_,rfl,rfl,eq.1,by simpa [extentLinks,kept] using congrArg (fun t => t.push (sec.file,rightText r' s')) eq.2⟩
+-    · exact ⟨x,y,by simp [live,bind,Except.bind,pure,Except.pure],by simp [live,bind,Except.bind,pure,Except.pure],eq⟩
++    · exact ⟨x,y,by simp [live],by simp [live],eq⟩
+   · intro x y eq
+     rcases x with ⟨left,sa⟩
+     rcases y with ⟨right,sb⟩
+@@ -111,8 +111,8 @@
+             all_goals unfold bounds at rawStride
+             all_goals first
+               | have ⟨l,h⟩ := live.stride stride
+-                simp only [rawStride,if_true,l,h,okBind,beq_self_eq_true,need,okPure,↓reduceIte]
+-              | simp only [rawStride,↓reduceIte]
++                simp only [rawStride,l,h,okBind,beq_self_eq_true,need,okPure,↓reduceIte]
++              | simp only [rawStride]
+             all_goals
+               apply continueLoop (@Eq DeclaredSymbolNames)
+               · rw [←Array.forIn_toList,←Array.forIn_toList]
+@@ -137,13 +137,13 @@
+                 · intro a b ht
+                   subst b
+                   exact ⟨_,_,rfl,rfl,by simp only [poolRoles,List.map_append,List.map_cons,List.map_nil]; exact app2 related (by simp [both,ps])⟩
+-          · simp only [named,↓reduceIte,okBind,hf,hf']
++          · simp only [named]
+             exact ⟨_,_,rfl,rfl,by simp only [poolRoles,List.map_append,List.map_cons,List.map_nil]; exact app2 related (by simp [both,ps])⟩
+         · intro as bs h
+           exact ⟨_,_,rfl,rfl,by simp only [poolWorlds,List.map_append,List.map_cons,List.map_nil]; exact app2 eq (by simp [h])⟩
+       · intro x y eq
+         exact ⟨_,_,rfl,rfl,_,_,rfl,rfl,rfl,rfl,rfl,links,eq⟩
+-    · simp only [dyn,↓reduceIte]
++    · simp only [dyn]
+       exact ⟨_,_,rfl,rfl,_,_,rfl,rfl,rfl,rfl,rfl,links,rfl⟩
+ 
+ abbrev reads_with_pool {α : Type u} {β : Type v} (p : Span → ByteArray → β) := @reads_with_images β α p p
+--- a/NoteMemoryView.lean
++++ b/NoteMemoryView.lean
+@@ -59,7 +59,7 @@
+       t f (f.field hdr f.header 0 .shoff + i * f.field hdr f.header 0 .shentsize)) :
+     viewTables hdr size p s = viewTables hdr size q t := by
+   cases hid : identify hdr with
+-  | error e => simp [viewTables, hid, Except.bind, bind, pure, Except.pure]
++  | error e => simp [viewTables, hid, Except.bind, bind]
+   | ok f =>
+     simp [viewTables, hid, Except.bind, bind, pure, Except.pure]
+     iterate 8
+@@ -82,10 +82,10 @@
+   by_cases hi : start+i < b.size
+   · have he : i < (b.extract start stop).size := by simp only [ByteArray.size_extract]; omega
+     simp only [ByteArray.size_extract] at he
+-    simp [getElem?_def, hi, he, ByteArray.getElem_extract]
++    simp [hi, he, ByteArray.getElem_extract]
+   · have he : ¬i < (b.extract start stop).size := by simp only [ByteArray.size_extract]; omega
+     simp only [ByteArray.size_extract] at he
+-    simp [getElem?_def, hi, he]
++    simp [hi, he]
+ 
+ theorem identify_prefix (bs : ByteArray) :
+     identify (bs.extract 0 16) = identify bs := by
