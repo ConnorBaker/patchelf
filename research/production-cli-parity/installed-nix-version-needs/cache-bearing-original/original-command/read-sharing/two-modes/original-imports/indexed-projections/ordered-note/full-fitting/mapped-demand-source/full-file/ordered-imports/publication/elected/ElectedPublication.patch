@@ -1,0 +1,19 @@
+--- RepairedPublication.lean
++++ ElectedPublication.lean
+@@ -1,11 +1,11 @@
+ import JoinedLite
+-import OriginalAdmission
++import ElectedAdmission
+ import PresentRoles
+ open Patchelf.Elf ClassView StoredNeeded CacheFitImage.TwoMode
+-namespace RepairedPublication
++namespace ElectedPublication
+ /-- Source admission predicts the exact bytes of the literal command. -/
+ def admitted (force : Bool) (src : ByteArray) (text dest file : String) :=
+-  proveOriginal force src text dest file (fun q valid table => PresentRoles.derive q valid table)
++  proveElected force src text dest file (fun q valid table => PresentRoles.derive q valid table)
+     fun q valid _ roles _ => JoinedLite.source src (q.a.f.words++q.b.x.val) roles.1 roles.2.1 valid
+-end RepairedPublication
+-#print axioms RepairedPublication.admitted
++end ElectedPublication
++#print axioms ElectedPublication.admitted

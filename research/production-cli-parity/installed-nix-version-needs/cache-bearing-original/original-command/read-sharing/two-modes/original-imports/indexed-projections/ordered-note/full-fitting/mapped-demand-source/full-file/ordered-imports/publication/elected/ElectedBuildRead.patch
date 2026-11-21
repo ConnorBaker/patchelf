@@ -1,0 +1,41 @@
+--- LiveBuildRead.lean
++++ ElectedBuildRead.lean
+@@ -1,4 +1,5 @@
+-import LiveBuild
++import ElectedBuild
++import FixedCleanup
+ open Patchelf Patchelf.Elf ClassView StoredNeeded Patchelf.CLI ResolutionCache.Phases
+ namespace CacheFitImage.TwoMode
+ private def Refines (old new : Option α) := ∀ v, old = some v → new = some v
+@@ -10,19 +11,19 @@
+ private theorem refineSame (x : Option α) : Refines x x := fun _ h => h
+ private theorem fromLive {src before ws} {valid : Licensed src ws []} {v : View}
+     {viewOut : view (emit src ws) = .ok v} {f : PLift _ → Option α} :
+-    Refines ((CleanupProof.Live.qualify src before ws valid v viewOut).toOption >>= f)
++    Refines ((CleanupProof.Live.elected src before ws valid v viewOut).toOption >>= f)
+       (CachedCleanup.fixed src before (emit src ws) >>= f) := by
+-  cases z : CleanupProof.Live.qualify src before ws valid v viewOut with
++  cases z : CleanupProof.Live.elected src before ws valid v viewOut with
+   | error _ => intro _ hn; cases hn
+   | ok h => rw [CachedCleanup.accepts h.down]; exact refineSame _
+-attribute [local irreducible] pathNameSource parse commandSectionNames actionSource sourceReady licensedNotes restoreOriginal validatedSuffix CachedCleanup.fixed CleanupProof.Live.qualify
++attribute [local irreducible] pathNameSource parse commandSectionNames actionSource sourceReady licensedNotes restoreOriginal validatedSuffix CachedCleanup.fixed CleanupProof.Live.elected
+ set_option maxHeartbeats 1500000 in
+ set_option maxRecDepth 4096 in
+-theorem sourceBuild_accepts {force : Bool} {producer : Phase force} {src text : ByteArray} {dest files} :
+-    ∀ p, sourceBuild force producer src text dest files = some p →
++theorem electedBuild_accepts {force : Bool} {producer : Phase force} {src text : ByteArray} {dest files} :
++    ∀ p, electedBuild force producer src text dest files = some p →
+       licensedBuild force producer src text dest files = some p := by
+   change Refines _ _
+-  unfold sourceBuild licensedBuild
++  unfold electedBuild licensedBuild
+   apply refineBind
+   rintro ⟨pe, parsed⟩
+   apply refineBind
+@@ -49,4 +50,4 @@
+   · simp only [dif_neg hh]
+     exact refineSame _
+ end CacheFitImage.TwoMode
+-#print axioms CacheFitImage.TwoMode.sourceBuild_accepts
++#print axioms CacheFitImage.TwoMode.electedBuild_accepts

@@ -17,7 +17,8 @@ parser.add_argument("--src", type=Path, action="append", required=True)
 methods = parser.add_mutually_exclusive_group()
 methods.add_argument("--reused", action="store_true")
 methods.add_argument("--full", action="store_true", help="historical complete reader certificate on the joint")
-methods.add_argument("--publish", choices=["historical","cells","slim","literal"], help="original-source literal publication")
+methods.add_argument("--publish", choices=["historical","cells","slim","literal","direct","repaired","elected"], help="original-source literal publication")
+parser.add_argument("--inclusion", action="store_true", help="verify equivalence on old successes and the exact removed condition")
 parser.add_argument("--control", type=Path)
 parser.add_argument("--fixtures", type=Path)
 parser.add_argument("--all-edges", action="store_true", help="resolve every inherited import again with the compiler")
@@ -53,7 +54,7 @@ def find(name, ext, roots):
 with tempfile.TemporaryDirectory(prefix="versioned-imports-") as tmp:
     out = Path(tmp)
     libs = [out, *(p.resolve() for p in args.lib)]
-    source_roots = [out, packet, packet/"reuse", packet/"coordinates", packet/"publication", full, full.parent, fit/"fitting-rights", fit/"combined-support",
+    source_roots = [out, packet, packet/"reuse", packet/"coordinates", packet/"publication", packet/"publication/role-source", packet/"publication/elected", full, full.parent, fit/"fitting-rights", fit/"combined-support",
                     fit/"combined-support/runtime-prefix", (repo/parent_results["lookupSource"]).parent,
                     *(p.resolve() for p in args.src)]
     env = dict(os.environ, PATH=str(sdk)+os.pathsep+os.environ["PATH"],
@@ -66,17 +67,34 @@ with tempfile.TemporaryDirectory(prefix="versioned-imports-") as tmp:
             code = (packet/(prototype+".lean")).read_text()
             code = code.replace("import SourceImports","import ReusedImports").replace("OrderedImports","ReusedImports")
             (out/(target+".lean")).write_text(code)
-    if args.publish in ("cells","slim","literal"):
+    if args.publish in ("cells","slim","literal","direct","repaired","elected"):
         for new,old in [("SelectedPublication","VersionedPublication"),("SelectedCase","PublishCase")]:
             code=(packet/"publication"/(old+".lean")).read_text()
             (out/(new+".lean")).write_text(code.replace("JointVersion","JoinedImport").replace("VersionedPublication","SelectedPublication"))
-    if args.publish in ("slim","literal"):
+    if args.publish in ("slim","literal","direct","repaired","elected"):
         # The candidate changes only imports and the proof field returned for the guard.
         code=(packet/"publication/JoinedImport.lean").read_text()
         (out/"JoinedLite.lean").write_text(code.replace("import VersionCheck","import GuardOnly\nimport CrossVersionSections\nimport CacheNeed")
                                           .replace("JoinedImport","JoinedLite").replace("data.check","data.accepted"))
         (out/"SlimPublication.lean").write_text((out/"SelectedPublication.lean").read_text().replace("SelectedPublication","SlimPublication").replace("JoinedImport","JoinedLite"))
         (out/"SlimCase.lean").write_text((out/"SelectedCase.lean").read_text().replace("SelectedPublication","SlimPublication"))
+    if args.publish in ("repaired","elected"):
+        code=(out/"SlimPublication.lean").read_text()
+        (out/"RepairedPublication.lean").write_text(code.replace("SlimPublication","RepairedPublication")
+            .replace("import OriginalRoles","import PresentRoles").replace("=> deriveRoles q","=> PresentRoles.derive q"))
+        (out/"RepairedCase.lean").write_text((out/"SlimCase.lean").read_text().replace("SlimPublication","RepairedPublication"))
+        (out/"RepairedLiteral.lean").write_text((packet/"publication/role-source/DirectLiteral.lean").read_text().replace("SlimPublication","RepairedPublication"))
+    if args.publish=="elected":
+        # Reconstitute only changed callers from the pinned antecedent.
+        import re
+        elected = packet / "publication/elected"
+        for name in ("ElectedBuild","ElectedBuildRead","ElectedAdmission","ElectedPublication",
+                     "ElectedCase","ElectedLiteral","ElectedInclusion"):
+            patch = elected/(name+".patch")
+            ancestor = re.match(r"--- (\S+)", patch.read_text()).group(1)
+            source = next(f for f in (out/ancestor, live/"source"/ancestor, live/"parents"/ancestor) if f.is_file())
+            (out/(name+".lean")).write_bytes(source.read_bytes())
+            run(["patch","--quiet",out/(name+".lean"),patch])
     extra = json.loads((packet/"publication/inherited-sources.json").read_text())
     built = set()
     def verify(name):
@@ -153,6 +171,20 @@ with tempfile.TemporaryDirectory(prefix="versioned-imports-") as tmp:
         targets = ["ReusedCase","ReusedControls"] if is_public else ["ReusedCallback"]
     if args.publish:
         targets = (["VersionedLiteral","SlimCase"] if args.fixtures else ["VersionedLiteral"]) if args.publish=="literal" else ["SlimCase","SamePublication"] if args.publish=="slim" else ["SelectedCase" if args.publish=="cells" else "PublishCase"]
+    if args.publish=="direct":
+        targets = ["DirectLiteral"]
+    if args.publish=="repaired":
+        targets = ["RepairedLiteral"]
+        if args.inclusion:
+            targets.append("RoleInclusion")
+        if args.fixtures:
+            targets.append("RepairedCase")
+    if args.publish=="elected":
+        targets = ["ElectedLiteral"]
+        if args.inclusion:
+            targets.append("ElectedKeeps")
+        if args.fixtures:
+            targets.append("ElectedCase")
     if args.full:
         assert is_public
         targets = ["JointVersionCase","OldCheck"]
@@ -181,7 +213,7 @@ with tempfile.TemporaryDirectory(prefix="versioned-imports-") as tmp:
             assert sha(src)==results["inputs"][k]["source"] and sha(req)==results["inputs"][k]["request"]
             for mode in (("plain",) if args.reused else ("plain","forced")):
                 if args.publish:
-                    driver = "SlimCase.lean" if args.publish in ("slim","literal") else "SelectedCase.lean" if args.publish=="cells" else "PublishCase.lean"
+                    driver = "ElectedCase.lean" if args.publish=="elected" else "RepairedCase.lean" if args.publish=="repaired" else "SlimCase.lean" if args.publish in ("slim","literal","direct") else "SelectedCase.lean" if args.publish=="cells" else "PublishCase.lean"
                     actual = out/(k+"-"+mode+"-prediction")
                     run([sdk/"lean","--run",driver,src,req,actual,mode])
                     assert sha(actual)==results["publication"][k+"-"+mode]["expected"],(k,mode)

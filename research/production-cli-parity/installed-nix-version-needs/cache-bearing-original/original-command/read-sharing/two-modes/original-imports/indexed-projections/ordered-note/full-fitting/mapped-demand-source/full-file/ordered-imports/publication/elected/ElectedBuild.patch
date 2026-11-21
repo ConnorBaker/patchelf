@@ -1,0 +1,26 @@
+--- LiveBuild.lean
++++ ElectedBuild.lean
+@@ -1,4 +1,4 @@
+-import LiveGate
++import FastGate
+ import CacheModePlan
+ open Patchelf Patchelf.Elf ClassView StoredNeeded Patchelf.CLI ResolutionCache.Phases
+ open OriginalComparison.ForceCLI ResolutionCache.Projection
+@@ -7,7 +7,7 @@
+ private def previousResult (x : Except ε α) : Option {v // x=.ok v} :=
+   match x with | .ok v => some ⟨v,rfl⟩ | .error _ => none
+ 
+-def sourceBuild (force : Bool) (producer : Phase force) (src text : ByteArray) (dest : String) (files : Array String) :
++def electedBuild (force : Bool) (producer : Phase force) (src text : ByteArray) (dest : String) (files : Array String) :
+     Option {p : (pe : ParsedElf) × FullOutput force src text pe dest files // Licensed src (p.2.a.f.words ++ p.2.b.x.val) []} := do
+   let ⟨pe,orig⟩ ← previousResult (parse src)
+   let ⟨_,names⟩ ← previousResult (commandSectionNames pe.elf)
+@@ -35,7 +35,7 @@
+       rw [emit_join];exact restore
+     have fullLicense : Licensed src ws [] := by simpa only [ws,← h.1] using cert
+     have targetView : view out = .ok b.v := eq ▸ q.values.1
+-    let ⟨cleaned⟩ ← (CleanupProof.Live.qualify src roles ws fullLicense b.v targetView).toOption
++    let ⟨cleaned⟩ ← (CleanupProof.Live.elected src roles ws fullLicense b.v targetView).toOption
+     have ordinary := fun debug => ordinary_cache debug src text out dest files pe a roles orig names h.2.2.1 source cleaned rr
+       h.2.2.2.1 (by simp [out]) nr valid
+     return ⟨⟨pe,orig,a,b,h.1,q,secondLicense h.2.2.2.2.1 h.2.2.2.2.2,(fun debug => eq ▸ ordinary debug),eq ▸ pass,eq ▸ valid⟩,cert⟩
