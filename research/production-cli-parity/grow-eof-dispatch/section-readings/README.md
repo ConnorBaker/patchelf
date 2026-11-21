@@ -1,0 +1,39 @@
+# Section readings through ELF layout
+
+On product `4bc35930c`, every branch of the executable `growEOFWith` supplies one relation between the input and output section tables. Its observations are the table length, the section-name table index, and the name and typed content at each ordinal. A reader of DYNAMIC, DYNSYM or the dynamic string table obtains the same value by preserving its selected index and the content at that index. The default layout dispatch establishes that relation once. The encoder's validity proof then needs one additional fact about output header counts. In particular, introducing a fresh LOAD must still leave the incremented count representable in sixteen bits. [Shared readers](../../../../lean/Patchelf/Elf/LayoutEngine.lean) · [Layout branches and public proof](../../../../lean/Patchelf/Elf/GrowEOF.lean) · [Encoder consumers](../../../../lean/Patchelf/Elf/Encoder.lean)
+
+The earlier reduction `a92f3247b` already derived byte-layer validity from ordered section readings. The subsequent `cd55abd41` factored the interval disjointness proofs. The additional reduction `82e45fe4b` on `f6645b382` replaces four separate content-array extensionality proofs, repeated accessor deductions, and repeated default-layout dispatch for these observations. It keeps 56 branch-specific names as ordinary Lean proof-valued abbreviations. Consumers can still refer to each original statement and use the same simplifier registrations. Reflection on declaration *kind* can distinguish an abbreviation from a theorem. The general projection and the public validity theorem remain theorems. [Earlier interval proof](../README.md) · [Public declaration audit](API.lean)
+
+A separate geometry counterexample explains the remaining loadability proof. Two images have identical section readings and the same header-count condition. One LOAD has file offset zero and the other offset one. Its virtual address and 4096-byte alignment agree in both files. Only the first offset satisfies the segment congruence clause. The existing dedicated proofs for section disjointness, PT_INTERP and PT_DYNAMIC agreement, and LOAD congruence therefore remain relevant. [Kernel-checked counterexample](Geometry.lean)
+
+## Source and proof cost
+
+`4bc35930cc1f1eb8444ff2638968e3aff8b80a39` joins `82e45fe4b` and the separately tested REL-only grouped i386 candidate `c48b96a35`. Only two proof-bearing production files differ from the latter. Both reader arguments and ordinary executable operations retain the same definitions. [Complete inventories](costs.json)
+
+| Scope | c48 | 4bc | Physical difference |
+|---|---:|---:|---:|
+| GrowEOF | 3,558 | 3,376 | −182 |
+| LayoutEngine | 1,689 | 1,666 | −23 |
+| All 157 tracked Lean files under lean/ | 37,509 | 37,304 | −205 |
+| Normal Main including two pinned Cli dependencies, 142 modules | 33,878 | 33,673 | −205 |
+| Qualified source constructor, 178 modules | 35,766 | 35,561 | −205 |
+| GroupedConstruction including the normal command, 194 modules | 36,517 | 36,312 | −205 |
+
+The complete public union saves 165 nonblank lines. The 44-module `ConstructedPath` lower graph stays at 5,422 lines. Comparing the complete port to the original 60-file, 25,081-line implementation still leaves a substantial overall increase. The reduction can be selected independently of accepting the enlarged grouped i386 profile. [Measurements](costs.json)
+
+**Two alternatives were exercised.** Keeping all specialized declarations explicitly typed as theorems saved 133 physical lines. A shorter variant saved 244 using four local parser notations. The compiler emitted private parser/macro implementation code into both C modules. Writing the witness applications explicitly saves 205 lines and gives byte-identical generated IR and C for both modules under matched Lean 4.29.1 invocations. All 144 recorded IR facets in the 194-module graph also match c48. [Compiler results](receipt.json)
+
+## Verification
+
+* Across both changed modules, all 437 existing nonprivate public constants retain their fully printed types and named binders. All 89 original simp registrations agree. An audit rejected any declaration depending on `sorryAx`. We also regenerated 81 statements from the original source, checked the old names against those exact statements and replayed their declarations in the Lean kernel. [Original signatures](api-signatures.json.gz) · [Audit](API.lean) · [Statement extraction](replay.py)
+* On `82e45fe4b`, the entire tracked Patchelf reverse comprises 34 modules. Compiling that reverse checks the actual consumers including `Patchelf.Elf.Encoder`, `ByteRoundtrip`, `OpAdapterPreservation`, the library aggregate and Main. The existing tactic self-test has unused-hypothesis linter warnings and passes under its normal warning setting. Both changed modules pass with warnings as errors. [Product reverse](product-reverse.json.gz)
+* On `4bc35930c`, 64 modules transitively depend on the changed sources. All 64 were compiled against their actual dependencies, including 39 research modules. The recorded 194-module graph contains 419 directly re-elected project import edges and 820 source/compiler files. All 10 named kernel checks passed. Reuse based only on already-matching public import hashes would have missed four distinct freshly emitted research oleans. The final ledger records the artifacts actually used. [Compiler graph](bindings.json.gz) · [Kernel and artifact comparison](receipt.json)
+* The public proof and ordinary handler were exercised on the i386 input, the original path-bearing shared library, and its pathless REL-only counterpart. The 48 literal runs, including the recorded comparator, match the preceding outcomes and destination hashes. Four calls per editor refused and preserved the pre-existing sentinel. For the eight applicable REL-only layouts a separately run i386 executable returned 42 and bound `answer` through the expected provider. Each withdrawal returned 127. These are compiled Lean command-handler and QEMU guest results. The separate native integration owner checks the normally linked editor. [Matched results](commands.json.gz) · [Original fixture and handler replay](../../foreign-official-mips-pages/osabi-path/nonmips/composed-i386/source-assessment/direct-construction/normal-product/semantic-stage/unversioned-dso/relative-only/README.md)
+
+## Replay
+
+Run `python3 replay.py --repo /path/to/repository --sources-only` to recover and hash all 194 exact sources from the two Git histories. The product and canonical c48 research revisions must be reachable. The recipe reads 175 regular blobs directly and locates 19 sources in existing compressed research packets. The source-only replay requires no build or external fetch. [Source locations](sources.json.gz)
+
+For a compiler replay, supply `--sdk-bin /path/to/lean-4.29.1/bin` and a coherent `--parent /path/to/c48-compiler-prefix` in place of `--sources-only`. Omitting the parent requests a full source compile. The script uses one temporary directory, recompiles the changed reverse, compares the results to the recorded graph and checks the selected declarations in the kernel. The original c48 package supplies the i386 fixture generator and tool provenance for the ordinary command and guest comparison. [Replay](replay.py) · [C48 controls](../../foreign-official-mips-pages/osabi-path/nonmips/composed-i386/source-assessment/direct-construction/normal-product/semantic-stage/unversioned-dso/relative-only/README.md)
+
+To repeat the paired command and guest checks in the same temporary build, also pass `--f664-main /path/to/reference/prefix --qemu /path/to/qemu-i386-static --loader /path/to/ld-linux.so.2`. The script regenerates the REL-only source and all predicted files before invoking the normal command. [Observed inputs, tools and output comparisons](receipt.json)
