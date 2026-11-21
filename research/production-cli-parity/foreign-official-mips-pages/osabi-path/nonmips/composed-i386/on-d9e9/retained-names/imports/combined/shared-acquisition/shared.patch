@@ -1,0 +1,104 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -818,33 +818,38 @@
+ 
+ /-- The symbol prefix ends at the greatest actual relocation ordinal.
+     Its extent is independent of the named section and hash cardinality. -/
+-def i386Imports (src : ByteArray) : Except String (List (I386Startup × I386Uses)) := do
++def i386Wire (src : ByteArray) (readSites : Bool) : Except String (List (Array (ClassView.RelocationTable × Bool) × (Unit → Except String (I386Startup × I386Uses)))) := do
+   let v ← ClassView.view src
+   let some layers := v.i386Pages src | throw "missing i386 import mapping"
+   (← v.i386ProgramRoles src layers).mapM fun origin => do
+     let #[extent] := v.dynamicExtents src origin | throw "expected one runtime DYNAMIC"
+     let rows ← v.activeRuntimeRows src extent.pos extent.len (some layers)
+-    let tables ← v.observeRelocationRows src (some layers) rows (fun f _ t _ => i386ImportUses f t) false
+-    let uses : Array ClassView.PathVersionNeeds.Use := tables.flatten
+-    let pool := (← v.mappedPool src layers rows).2
+-    let role : ClassView.PathNameRole := ⟨extent,origin,layers,rows,pool,#[],#[],uses⟩
+-    let demands ← ClassView.PathVersionNeeds.role src v role
+-    let startup := i386Startup demands
+-    if uses.isEmpty then return (startup, (Sum.inr #[] : I386Uses))
+-    let addr ← ClassView.dynamicValue rows 6 "ambiguous SYMTAB" "missing SYMTAB"
+-    let stride ← ClassView.dynamicValue rows 11 "ambiguous SYMENT" "missing SYMENT"
+-    ClassView.need (stride == v.format.symbol.size) "invalid i386 SYMENT"
+-    let count := uses.foldl (fun n u => max n (u.2.2+1)) 0
+-    ClassView.need (count*stride ≤ src.size) "unbacked i386 symbol prefix"
+-    let table ← v.runtimeBytes (some layers) src addr (count*stride)
+-    let names ← ClassView.StoredRunpath.names v.format table pool
+-    if !(rows.any (·.1 == 0x6ffffff0)) then
+-      ClassView.need (demands.isEmpty && !(rows.any (·.1 == 0x6ffffffc))) "unsupported partial i386 version tables"
+-      let plain := uses.map fun u =>
+-        let pos := u.2.2*stride
+-        (u,names[u.2.2]?.join,table.extract pos (pos+stride))
+-      return (startup,Sum.inl plain)
+-    return (startup,Sum.inr (← ClassView.PathVersionNeeds.roleImports src v {role with symbols := #[names]} demands))
++    let tables ← v.observeRelocationRows src (some layers) rows (fun f a t _ => (t,t.records.isEmpty || a % f.word == 0)) readSites
++    return (tables, fun _ => do
++      let uses := tables.flatMap fun (t,_) => i386ImportUses v.format t
++      let pool := (← v.mappedPool src layers rows).2
++      let role : ClassView.PathNameRole := ⟨extent,origin,layers,rows,pool,#[],#[],uses⟩
++      let demands ← ClassView.PathVersionNeeds.role src v role
++      let startup := i386Startup demands
++      if uses.isEmpty then return (startup, (Sum.inr #[] : I386Uses))
++      let addr ← ClassView.dynamicValue rows 6 "ambiguous SYMTAB" "missing SYMTAB"
++      let stride ← ClassView.dynamicValue rows 11 "ambiguous SYMENT" "missing SYMENT"
++      ClassView.need (stride == v.format.symbol.size) "invalid i386 SYMENT"
++      let count := uses.foldl (fun n u => max n (u.2.2+1)) 0
++      ClassView.need (count*stride ≤ src.size) "unbacked i386 symbol prefix"
++      let table ← v.runtimeBytes (some layers) src addr (count*stride)
++      let names ← ClassView.StoredRunpath.names v.format table pool
++      if !(rows.any (·.1 == 0x6ffffff0)) then
++        ClassView.need (demands.isEmpty && !(rows.any (·.1 == 0x6ffffffc))) "unsupported partial i386 version tables"
++        let plain := uses.map fun u =>
++          let pos := u.2.2*stride
++          (u,names[u.2.2]?.join,table.extract pos (pos+stride))
++        return (startup,Sum.inl plain)
++      return (startup,Sum.inr (← ClassView.PathVersionNeeds.roleImports src v {role with symbols := #[names]} demands)))
++
++def i386Imports (src : ByteArray) : Except String (List (I386Startup × I386Uses)) := do
++  let roles ← i386Wire src false
++  roles.mapM fun (_,meaning) => meaning ()
+ 
+ /-- Apply the two requests in upstream order. Each original table keeps its own
+     dependency order. Check the emitted cache-adjusted image before the sole write. -/
+@@ -865,8 +870,13 @@
+     if isI386 then
+       ClassView.need ((← i386PathObjects input) == (← i386PathObjects out))
+         "OS ABI and path edit changes an i386 object value"
+-      ClassView.retainRuntimeRelocations input out
+-      ClassView.need ((← i386Imports input) == (← i386Imports out))
++      if input == out then
++        let _ ← i386Imports input
++        return out
++      let srcRoles ← i386Wire input true
++      let dstRoles ← i386Wire out true
++      ClassView.checkRelocationGroups (srcRoles.map Prod.fst) (dstRoles.map Prod.fst)
++      ClassView.need ((← srcRoles.mapM (·.2 ())) == (← dstRoles.mapM (·.2 ())))
+         "path edit changes an i386 version requirement or relocated import"
+       return out
+     let after ← ClassView.view out
+--- a/lean/Patchelf/Elf/ClassPlacement.lean
++++ b/lean/Patchelf/Elf/ClassPlacement.lean
+@@ -376,16 +376,18 @@
+ def runtimeRelocations (bs : ByteArray) : Except String (Format × Array RelocationTable) :=
+   observeRuntimeRelocations bs (fun _ _ t => t)
+ 
++def checkRelocationGroups (old new : List (Array (RelocationTable × Bool))) (sameFormat := true) : Except String Unit := do
++  need (sameFormat && old.map (·.map Prod.fst) == new.map (·.map Prod.fst)) "path edit changes runtime relocations"
++  need ((old.zip new).all fun (xs,ys) => (xs.zip ys).all fun (s,t) => !s.2 || t.2)
++    "path edit misaligns a runtime relocation table"
++
+ def retainRuntimeRelocations (src dst : ByteArray) : Except String Unit := do
+   if src == dst then return
+   let sample := fun bs => relocationViews bs View.i386ProgramRoles fun f addr table _ =>
+     (table, table.records.isEmpty || addr % f.word == 0)
+   let (sf,old) ← sample src
+   let (tf,new) ← sample dst
+-  let tables := fun (roles : List (Array (RelocationTable × Bool))) => roles.map (·.map Prod.fst)
+-  need (sf == tf && tables old == tables new) "path edit changes runtime relocations"
+-  need ((old.zip new).all fun (xs,ys) => (xs.zip ys).all fun (s,t) => !s.2 || t.2)
+-    "path edit misaligns a runtime relocation table"
++  checkRelocationGroups old new (sf == tf)
+ 
+ /-- A pointer-sized loader write needs one complete writable memory owner;
+     its destination may be zero-fill storage. -/
