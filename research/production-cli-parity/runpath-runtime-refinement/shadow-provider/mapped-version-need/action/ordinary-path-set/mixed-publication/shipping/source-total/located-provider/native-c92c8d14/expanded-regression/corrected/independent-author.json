@@ -1,0 +1,20 @@
+{
+  "eff95": {
+    "exit": 0,
+    "stdout": "PASS: linked and mapped RUNPATH/NEEDED, version bindings, both option orders and destinations\n",
+    "stderr": "",
+    "sha256": "5c13160f6dbb69d12145eb10cecb960e7af8e0bd3f3dfa7222e09f0abaf42f14"
+  },
+  "c92": {
+    "exit": 0,
+    "stdout": "PASS: linked and mapped RUNPATH/NEEDED, version bindings, both option orders and destinations\n",
+    "stderr": "",
+    "sha256": "c08a20f024939600f0176b6515faeb9d8196accbcf79f8bd39c83c9d47082d5c"
+  },
+  "87a": {
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/tmp/patchelf-overlap-oracle-zsoxnoc8/lean/tests/fixtures/runpath-needed-overlap.py\", line 165, in <module>\n    assert result.returncode == 0, (result.returncode, result.stdout, result.stderr)\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (1, b'', b'patchelf: distinct runtime DYNAMIC rows require another placement\\n')\n",
+    "sha256": "ad0781fb1315bb899cef974e1f61c2e2c4db4eadb9b50993011198389d555a25"
+  }
+}

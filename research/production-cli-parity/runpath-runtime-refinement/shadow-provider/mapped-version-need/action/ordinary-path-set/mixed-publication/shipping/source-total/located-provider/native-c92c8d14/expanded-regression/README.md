@@ -1,3 +1,5 @@
+> Superseded oracle: the executions below remain historical. Use [corrected final regression](corrected/README.md), source6ed861333, which fixes imported/exact binding semantics and reruns all82local cases on the same native.
+
 # Added semantic regression, same native
 
 Test-only source `ebacb0c555cffb1ea3ea44609d86ecf2257813ad` is based on exact c92. Its four tracked files add one auto-discovered local case plus a self-contained compressed ELF fixture, independent reader and fixture explanation. The test needs no research archive at runtime.

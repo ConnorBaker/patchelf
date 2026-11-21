@@ -36,6 +36,8 @@ old=json.load(gzip.open(D/'located-baseline.json.gz'))
 assert old['editors']['candidate']==h((D/'previous').read_bytes())
 for name,row in res['sources'].items():assert row['sha256']==old['sources'][name]['sha256']
 for ed,prior in [('selectedeff95','candidate'),('prior4f','prior4f'),('upstream','upstream')]:
+ refpath=D/'previous' if ed=='selectedeff95' else D/'prior4f' if ed=='prior4f' else Path.home()/'.cache/patchelf-research/retired-experiments/suite-native-parents-20261120/linked-inputs/direct/reference-patchelf'
+ assert h(refpath.read_bytes())==old['editors'][prior]
  res['editors'][ed]=old['editors'][prior]
  for key,v in old['cases'].items():
   label,name,editor,order=key.split('/')
