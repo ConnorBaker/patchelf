@@ -12,4 +12,6 @@ I replayed forced SET to literal `$ORIGIN/libs` on the installed MIPS32 executab
 
 Upstream preserved the complete post-terminator row sequence in all three outputs. The dormant NEEDED case establishes a concrete distinction between current path meaning and a retained raw reference. It also witnesses a placement outside the current Lean growth policy. The native command result covers the written files. Process startup is a separate observation. [Three source and six command results](35e6.json)
 
+With the growth gap free, all six commands succeed. Both editors preserve every dormant row word. On the dormant NEEDED source, the Lean output leaves the original index pointing to an empty string, while upstream retains `/nonexistent`. Checking the residual row alone or checking the active RPATH would certify this incorrect cleanup. This is a retained-reference failure on an accepted output. On the dormant unknown source there is no registered string reference at that numeric value. [Free and occupied results](growth-comparison.json)
+
 Run `python3 compare.py REPOSITORY NATIVE_EDITOR` with a repository containing the pinned upstream Git object. The script compiles the C++ reference from that object, uses the adjacent archived fixture and removes its temporary build and outputs.

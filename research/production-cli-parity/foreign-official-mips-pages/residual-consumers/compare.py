@@ -2,6 +2,7 @@
 import argparse
 import gzip
 import hashlib
+from itertools import product
 import json
 from pathlib import Path
 import struct
@@ -37,12 +38,14 @@ with tempfile.TemporaryDirectory(prefix="patchelf-residual-review-") as name:
     terminator = next(i for i, (tag, _) in enumerate(rows) if tag == 0)
     path = next(val for tag, val in rows[:terminator] if tag == 15)
     results = []
-    for name, tag in [("unchanged", 0), ("unknown", 0x6000ffff), ("needed", 1)]:
+    cases = [("unchanged", 0), ("unknown", 0x6000ffff), ("needed", 1)]
+    for occupied, (name, tag) in product([True, False], cases):
         data = bytearray(original)
         assert data[0x7d8] == 0 and rows[terminator + 1] == (0, 0)
-        data[0x7d8] = 1
+        data[0x7d8] = int(occupied)
         if tag:
             struct.pack_into("<II", data, base + 8 * (terminator + 1), tag, path)
+        name = ("occupied-" if occupied else "free-") + name
         src = work / name
         src.write_bytes(data)
         for label, editor in [("upstream", upstream), ("lean", args.editor.resolve())]:
