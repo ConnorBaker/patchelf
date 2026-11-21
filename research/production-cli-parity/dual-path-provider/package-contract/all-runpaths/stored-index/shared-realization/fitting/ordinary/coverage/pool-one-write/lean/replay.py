@@ -40,7 +40,8 @@ def verify(name, src, lib):
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('sdk',type=Path)
 p.add_argument('product',type=Path,help='original source and authentic native interfaces, flat or Lake')
-p.add_argument('--cases',nargs='+',default=['z','zstd','dup','dup-last','watch0','watch7','absent0','absent1','ordered','ordered-equal','ordered-changed'])
+p.add_argument('--physical-rows',type=Path,metavar='REPORT_DIR',help='also certify the singleton row fields and save their receipt')
+p.add_argument('--cases',nargs='*',default=['z','zstd','dup','dup-last','watch0','watch7','absent0','absent1','ordered','ordered-equal','ordered-changed'])
 a=p.parse_args()
 sdk,product = a.sdk.resolve(),a.product.resolve()
 lib=product/'.lake/build/lib/lean' if (product/'.lake/build/lib/lean').exists() else product
@@ -107,3 +108,6 @@ with tempfile.TemporaryDirectory(prefix='onewrite-verified-') as temp:
         else:
             assert run.returncode!=0 and not out.exists() and controls[n]['error'] in run.stdout,(n,run.stdout)
         print(n,run.stdout.strip(),flush=True)
+    if a.physical_rows:
+        sp.run([sys.executable,'-B',here.parent/'physical-rows/replay.py','--sdk',sdk,
+                '--upper',d,'--lower',lib,'--report',a.physical_rows.resolve()],check=True)
