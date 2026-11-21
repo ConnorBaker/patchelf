@@ -1,0 +1,50 @@
+{
+  "free": {
+    "exit": 0,
+    "error": "",
+    "untouched": false,
+    "sizes": [
+      232,
+      232,
+      232
+    ],
+    "sha": "543d8d16eab5aad31d875533ee0125c55eb65f0bee635591ec846d25f9967d2a",
+    "header_diff": [
+      260,
+      264,
+      69172
+    ],
+    "original_guest": 46,
+    "output_guest": 46
+  },
+  "owned-size": {
+    "exit": 1,
+    "error": "patchelf: dynamic compaction conflicts with an elected source read",
+    "untouched": true,
+    "original_guest": 46
+  },
+  "neighbor": {
+    "exit": 0,
+    "error": "",
+    "untouched": false,
+    "sizes": [
+      232,
+      232,
+      232
+    ],
+    "sha": "647455e14035082c9ab5fad01217c866531117ba13b3b1a1e8881173826d1b20",
+    "header_diff": [
+      260,
+      264,
+      69172
+    ],
+    "original_guest": 46,
+    "output_guest": 46
+  },
+  "owned-padding": {
+    "exit": 1,
+    "error": "patchelf: no owned adjacent NULL",
+    "untouched": true,
+    "original_guest": 46
+  }
+}
