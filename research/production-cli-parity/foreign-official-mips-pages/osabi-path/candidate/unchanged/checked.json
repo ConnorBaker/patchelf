@@ -1,0 +1,47 @@
+{
+  "Historical": {
+    "productFlags": "dfa1c5029c15f783f072debabb4a8bb62b234c10daddc6da432f21e03005b58b",
+    "modules": {
+      "Matchers": {
+        "source": "49250fab0b6d926f8268385125379d29c8ebc4d872c4b3f8b96c119dc6634724",
+        "facet": "7de956f3114edd022088002c43580cdd47e8a62586ee490afdcf7d1eb95d5a68"
+      },
+      "Prior": {
+        "source": "b8a72b92b0aa22dfcfd7d29f6b600412dee901c6996e39c8d1e7a7dd54df6070",
+        "facet": "b19c6b5ffd68de9defe2243386efcd1c7912f513bf5fdc629b64681c6b1a1689"
+      },
+      "Historical": {
+        "source": "b5ab9aaeb6a33b7f67aedeae6f071e93bbe7f9b14ac5c7b1e983e013257be98b",
+        "facet": "02414083935fff3ff74e30d8c5341768a12f7b7c3ca50a1d05d6c84ee7e16ab9"
+      }
+    },
+    "axioms": [
+      "oldActionsBound",
+      "oldFileBound"
+    ],
+    "axiomOutput": "'Patchelf.CLI.oldActionsBound' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Patchelf.CLI.oldFileBound' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+  },
+  "Preserved": {
+    "productFlags": "c6e655e8b24dd02730b025b927c0445677f9c9b5c693ad8eb80c53493ea0827f",
+    "modules": {
+      "Matchers": {
+        "source": "49250fab0b6d926f8268385125379d29c8ebc4d872c4b3f8b96c119dc6634724",
+        "facet": "7de956f3114edd022088002c43580cdd47e8a62586ee490afdcf7d1eb95d5a68"
+      },
+      "Prior": {
+        "source": "b8a72b92b0aa22dfcfd7d29f6b600412dee901c6996e39c8d1e7a7dd54df6070",
+        "facet": "bbd166d69981d5d675fb1e329dccbb3fc679aac08ee59727ab09d1c2fe4453f1"
+      },
+      "Preserved": {
+        "source": "9e87e3c5cd88dc2669f604b7b21543579b476ee150df8ea5b574cd951898a5f5",
+        "facet": "849ea0ca32ce10231c31fa4405c68e83dc698e77ae01f57ff64991604f0b7427"
+      }
+    },
+    "axioms": [
+      "old_actions",
+      "unaffected"
+    ],
+    "header": "1e7ce395ebd47e399c857f0fe8a9c7cd6016c9a215d3efdd79174f8c38f27fd3",
+    "axiomOutput": "'Patchelf.CLI.old_actions' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Patchelf.CLI.unaffected' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+  }
+}
