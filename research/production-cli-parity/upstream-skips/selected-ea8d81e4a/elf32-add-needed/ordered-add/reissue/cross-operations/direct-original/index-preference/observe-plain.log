@@ -1,0 +1,15 @@
+Observe.lean:12:6: warning: unused variable `pool`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+before=[["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libfoo.so", "libfoo.so", "libbar.so", "libc.so.6"],
+ ["libfoo.so", "libfoo.so", "libbar.so", "libc.so.6"],
+ ["libfoo.so", "libfoo.so", "libbar.so", "libc.so.6"]]
+after=Except.ok [["libfoo.so", "libfoo.so", "libc.so.6"],
+ ["libfoo.so", "libfoo.so", "libfoo.so", "libc.so.6"],
+ ["libfoo.so", "libfoo.so", "libfoo.so", "libc.so.6"],
+ ["libfoo.so", "libfoo.so", "libfoo.so", "libc.so.6"]]
+objectsEqual=true
+guard=Except.ok ()
+slots=Except.ok (true, Except.ok ())
+oldindices=[34, 116, 126, 74]; newindices=Except.ok [34, 34, 34, 74]

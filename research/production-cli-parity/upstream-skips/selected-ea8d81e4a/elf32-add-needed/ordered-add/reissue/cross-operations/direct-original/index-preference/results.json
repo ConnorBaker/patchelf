@@ -1,0 +1,42 @@
+{
+  "witnessed-plain": {
+    "old": {
+      "rc": 0,
+      "stderr": "",
+      "stdout": "",
+      "input": "3e490c5176ec50955a08c43e9cc37e6277d6b5ebf87bc56f37b633f1997abb6a",
+      "output": "728566557122381c37a29924ac9f66fd2a9f83a55c3449c8792e167ad7540d43",
+      "size": 8184,
+      "mode": "0o640"
+    },
+    "new": {
+      "rc": 0,
+      "stderr": "",
+      "stdout": "",
+      "input": "3e490c5176ec50955a08c43e9cc37e6277d6b5ebf87bc56f37b633f1997abb6a",
+      "output": "79bd651c55571403aa793059181b5d004a31c7dd6ed2113d6096833f00a0e421",
+      "size": 8184,
+      "mode": "0o640"
+    }
+  },
+  "witnessed": {
+    "old": {
+      "rc": 0,
+      "stderr": "",
+      "stdout": "",
+      "input": "6bdd56a7a451d9e94858903f2bcaae3076ba89cf6860a4959f7e07427bb0c036",
+      "output": "c19b686f52630eb16ff07fdd930f34dad504f0fc53c6065b451f28733008d741",
+      "size": 8184,
+      "mode": "0o640"
+    },
+    "new": {
+      "rc": 1,
+      "stderr": "patchelf: ordered dependency roles differ\n",
+      "stdout": "",
+      "input": "6bdd56a7a451d9e94858903f2bcaae3076ba89cf6860a4959f7e07427bb0c036",
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "size": 8,
+      "mode": "0o640"
+    }
+  }
+}
