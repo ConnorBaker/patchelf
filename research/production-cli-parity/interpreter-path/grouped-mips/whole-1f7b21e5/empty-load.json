@@ -1,0 +1,140 @@
+{
+  "empty": {
+    "input": "18b8450ada57fff9ea31a0c85619b66c72ae71d77ef2c4b240d6d344e9c07074",
+    "loads": [
+      [
+        1,
+        4,
+        0,
+        0,
+        0,
+        524,
+        524,
+        4096
+      ],
+      [
+        1,
+        0,
+        524,
+        0,
+        0,
+        0,
+        0,
+        4096
+      ]
+    ],
+    "cases": {
+      "/tmp/ld.so prior": {
+        "status": 0,
+        "diagnostic": "",
+        "sentinel": false,
+        "output": "3eaf6a870be222a71c563430e03cfdebe320e92f8be476d1fdcf3834a57c0ee2",
+        "kernel": "/tmp/ld.so",
+        "otherProgramsAgree": true
+      },
+      "/tmp/ld.so candidate": {
+        "status": 0,
+        "diagnostic": "",
+        "sentinel": false,
+        "output": "3eaf6a870be222a71c563430e03cfdebe320e92f8be476d1fdcf3834a57c0ee2",
+        "kernel": "/tmp/ld.so",
+        "otherProgramsAgree": true
+      },
+      "/tmp/ld.so cpp": {
+        "status": 0,
+        "diagnostic": "",
+        "sentinel": false,
+        "output": "9c7b6780baecdb44bd2b9f0e1faf33091cb80b0adee37d8e2766ad2bde42b563",
+        "kernel": "/tmp/ld.so",
+        "otherProgramsAgree": false
+      },
+      "ld-linux-x86-64.so.2 prior": {
+        "status": 0,
+        "diagnostic": "",
+        "sentinel": false,
+        "output": "02c42c1eca56440122ffd5bb685dcb2407d74089ad20db236ee90462fbba3d09",
+        "kernel": "ld-linux-x86-64.so.2",
+        "otherProgramsAgree": true
+      },
+      "ld-linux-x86-64.so.2 candidate": {
+        "status": 0,
+        "diagnostic": "",
+        "sentinel": false,
+        "output": "02c42c1eca56440122ffd5bb685dcb2407d74089ad20db236ee90462fbba3d09",
+        "kernel": "ld-linux-x86-64.so.2",
+        "otherProgramsAgree": true
+      },
+      "ld-linux-x86-64.so.2 cpp": {
+        "status": 0,
+        "diagnostic": "",
+        "sentinel": false,
+        "output": "b8892c45b2affed57f3f3a7b859af09d2d6a87ba3becdd064ef5c6734a3f14b7",
+        "kernel": "ld-linux-x86-64.so.2",
+        "otherProgramsAgree": false
+      }
+    }
+  },
+  "active": {
+    "input": "a3d829045ffaf6c87e4049df35f5627741efe940bbde275bb57365ce56388729",
+    "loads": [
+      [
+        1,
+        4,
+        0,
+        0,
+        0,
+        524,
+        524,
+        4096
+      ],
+      [
+        1,
+        0,
+        524,
+        0,
+        0,
+        0,
+        1,
+        4096
+      ]
+    ],
+    "cases": {
+      "/tmp/ld.so prior": {
+        "status": 1,
+        "diagnostic": "patchelf: validate: PT_LOAD offset/vaddr congruence failed (kernel will reject this binary)\n",
+        "sentinel": true
+      },
+      "/tmp/ld.so candidate": {
+        "status": 1,
+        "diagnostic": "patchelf: validate: PT_LOAD offset/vaddr congruence failed\n",
+        "sentinel": true
+      },
+      "/tmp/ld.so cpp": {
+        "status": 0,
+        "diagnostic": "",
+        "sentinel": false,
+        "output": "7392e702e5db80b7115df98befe6eb728ee8b715276aa9f900ac52be5713acba",
+        "kernel": "/tmp/ld.so",
+        "otherProgramsAgree": false
+      },
+      "ld-linux-x86-64.so.2 prior": {
+        "status": 1,
+        "diagnostic": "patchelf: validate: PT_LOAD offset/vaddr congruence failed (kernel will reject this binary)\n",
+        "sentinel": true
+      },
+      "ld-linux-x86-64.so.2 candidate": {
+        "status": 1,
+        "diagnostic": "patchelf: validate: PT_LOAD offset/vaddr congruence failed\n",
+        "sentinel": true
+      },
+      "ld-linux-x86-64.so.2 cpp": {
+        "status": 0,
+        "diagnostic": "",
+        "sentinel": false,
+        "output": "209bd10cf317ffcfa98cafab5d87af8e8b99156bc58472b78b8eed3f5dd9dbc5",
+        "kernel": "ld-linux-x86-64.so.2",
+        "otherProgramsAgree": false
+      }
+    }
+  }
+}
