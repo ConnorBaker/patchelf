@@ -1,0 +1,9 @@
+[(some 4095, some #[53, 54]), (none, some #[53, 54])]
+[(none, true), (none, true)]
+false
+some [{ pos := 4096, len := 1 }, { pos := 4095, len := 1 }]
+[("inaccessible i386 relocation memory", "inaccessible i386 relocation memory"),
+ ("inaccessible i386 relocation memory", "inaccessible i386 relocation memory"),
+ ("i386 mapping extends past its backing file", "i386 mapping extends past its backing file")]
+"ambiguous or missing LOAD backing"
+some [{ pos := 0, len := 1 }, { pos := 0, len := 1 }]
