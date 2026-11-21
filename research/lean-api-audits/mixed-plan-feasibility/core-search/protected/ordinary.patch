@@ -1,0 +1,51 @@
+--- a/CertifiedPlan.lean
++++ b/CertifiedPlan.lean
+@@ -43,9 +43,7 @@
+ 
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+ def verifyChosen (src path : ByteArray) (names : List Names) (o : Owner src) (ws : Words)
+-    (plan : Route src path names o.source ws) : Except String (Certificate src path names) := do
+-  let ⟨valid⟩ ← needProof (Licensed src ws []) "inconsistent writes"
+-  let p ← whole src ws o valid
++    (plan : Route src path names o.source ws) (valid : Licensed src ws []) (p : File src ws) : Except String (Certificate src path names) := do
+   let ⟨old,read⟩ ← record (do (← view src).stringRoles src pathStringTag)
+   let ⟨action⟩ ← needProof (p.nine.map observePathRole =
+     old.map (PathRoleValue.request (some (29,path)) names ∘ observePathRole)) "path or retained names differ"
+@@ -74,16 +72,19 @@
+   have eqs := Bool.and_eq_true_iff.mp version
+   return ⟨ws,certifiedResult o.elected plan p.elected version effect requested ops before safe.1,requested,
+     fourRead,p.retained,ops,s,t,o.elected,p.elected,eq_of_beq eqs.1,eqs.2⟩
+-def certifyRetry (src path : ByteArray) (names : List Names) (codes : List Nat) :
++def certifyChosen (src path : ByteArray) (names : List Names) (codes : List Nat) :
+     Except String (Certificate src path names) := do
+   let o ← owner src
+   let some ⟨w,initial⟩ := Feasibility.exactPlan src path names o.source false codes | throw "preferred pair lacks source resources"
+   let ⟨lic⟩ ← needProof (Licensed src w []) "invalid preferred writes"
+   let old ← whole src w o lic
+-  let ⟨mismatch⟩ ← needProof ((Mixed.atOrdinal o.source names 0 1 == Mixed.atOrdinal old.target [] 0 1) = false)
+-    "first import retained"
+-  let ⟨present⟩ ← needProof (o.source.roles.any (·.symbols.version.isSome) = true) "no elected version table"
+-  let some ⟨ws,plan⟩ := Feasibility.exactPlan src path names o.source true codes | throw "protected pair lacks source resources"
+-  verifyChosen src path names o ws (.retry initial old.elected (ordinalMismatch (ne_of_beq_false mismatch)) present plan)
++  if mismatch : (Mixed.atOrdinal o.source names 0 1 == Mixed.atOrdinal old.target [] 0 1) = false then
++    let ⟨present⟩ ← needProof (o.source.roles.any (·.symbols.version.isSome) = true) "no elected version table"
++    let some ⟨ws,plan⟩ := Feasibility.exactPlan src path names o.source true codes | throw "protected pair lacks source resources"
++    let ⟨valid⟩ ← needProof (Licensed src ws []) "inconsistent writes"
++    verifyChosen src path names o ws (.retry initial old.elected (ordinalMismatch (ne_of_beq_false mismatch)) present plan)
++      valid (← whole src ws o valid)
++  else
++    verifyChosen src path names o w (.first initial) lic old
+ end MixedStorage
+-#print axioms MixedStorage.certifyRetry
++#print axioms MixedStorage.certifyChosen
+--- a/ChangedCommand.lean
++++ b/ChangedCommand.lean
+@@ -16,7 +16,7 @@
+ 
+ def afterPrior (src text newName : ByteArray) (codes : List Nat) : Except String {dst //
+     (∀ p, ∃ e, setClassPath src text false none p false = .error e) → PublishedAt src text newName dst} := do
+-  let q ← certifyRetry src text (Mixed.names newName) codes
++  let q ← certifyChosen src text (Mixed.names newName) codes
+   let ⟨cache,oldOs,newOs⟩ ← Mixed.resources src q.ws
+   let ⟨ev,read⟩ ← marked (PathOccurrences.evidence src text false)
+   let .registered none := ev | throw "expected registered source path"
