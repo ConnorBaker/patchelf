@@ -49,4 +49,6 @@ with tempfile.TemporaryDirectory(prefix='dep-public-912-')as tmp:
   for n in direct:(t/n).write_bytes(ar.extractfile(n).read())
  for k,files,log in [('DirectCases',direct,'final-direct-cases.log'),('JoinedBalancedCases',balanced,'final-balanced-cases.log')]:
   assert run(['lean','--run',P/(k+'.lean'),*files],cwd=t)==(P/log).read_text()
+ actual={f.name:sha(f.read_bytes()) for pattern in ["*.actual","*.remove"] for f in t.glob(pattern)}
+ assert actual==json.loads((P/"outputs.json").read_bytes())
  print('Both independent qualified publications and all complete-file comparisons matched.')
