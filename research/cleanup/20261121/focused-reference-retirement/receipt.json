@@ -1,0 +1,228 @@
+{
+  "utc": "2026-11-21T02:21:48.211020+00:00",
+  "deleted_clone_directories": [
+    {
+      "label": "everparse",
+      "path": "/tmp/patchelf-format-research/everparse",
+      "head": "876c1f188f9e624e4988bf5edfd3bcac7434456e",
+      "tree": "a61bf7f93ebdf7004fe2ce9fb526006ff27db7c7",
+      "refs": [
+        "refs/heads/master 876c1f188f9e624e4988bf5edfd3bcac7434456e",
+        "refs/remotes/origin/HEAD 876c1f188f9e624e4988bf5edfd3bcac7434456e",
+        "refs/remotes/origin/master 876c1f188f9e624e4988bf5edfd3bcac7434456e"
+      ],
+      "shallow": "true",
+      "origin": "https://github.com/project-everest/everparse.git",
+      "fsck": "",
+      "allocated_bytes": 62705664,
+      "apparent_bytes": 56403457
+    },
+    {
+      "label": "fiat",
+      "path": "/tmp/patchelf-format-research/fiat",
+      "head": "0ab7faca2a78ab960c811cce201c3c88463fa747",
+      "tree": "26dc615f70681e2c2e1cd75c4077970f135980d3",
+      "refs": [
+        "refs/heads/master 0ab7faca2a78ab960c811cce201c3c88463fa747",
+        "refs/remotes/origin/HEAD 0ab7faca2a78ab960c811cce201c3c88463fa747",
+        "refs/remotes/origin/master 0ab7faca2a78ab960c811cce201c3c88463fa747"
+      ],
+      "shallow": "true",
+      "origin": "https://github.com/mit-plv/fiat.git",
+      "fsck": "dangling commit df1565d187de242fdf822111a23e3f6b71049c9c\n",
+      "allocated_bytes": 17125376,
+      "apparent_bytes": 14357345
+    },
+    {
+      "label": "elf-edit",
+      "path": "/tmp/patchelf-prior-art-qKoYMCcy/elf-edit",
+      "head": "48081a61e12374ed31ff1ab9224b8c35b7bd6c43",
+      "tree": "6300e33bbea0adcdcc7070f7e9c139511855cc2d",
+      "refs": [
+        "refs/heads/main 48081a61e12374ed31ff1ab9224b8c35b7bd6c43",
+        "refs/remotes/origin/HEAD 48081a61e12374ed31ff1ab9224b8c35b7bd6c43",
+        "refs/remotes/origin/main 48081a61e12374ed31ff1ab9224b8c35b7bd6c43"
+      ],
+      "shallow": "true",
+      "origin": "https://github.com/GaloisInc/elf-edit.git",
+      "fsck": "",
+      "allocated_bytes": 2506752,
+      "apparent_bytes": 2153706
+    },
+    {
+      "label": "LNSym",
+      "path": "/tmp/patchelf-prior-art-qKoYMCcy/LNSym",
+      "head": "49f8a1d9e46f8dcfc345f4bc15d35b0ba845ff5c",
+      "tree": "8b9a44cfebdfafe28ecf0d434f7a514a87e81c91",
+      "refs": [
+        "refs/heads/main 49f8a1d9e46f8dcfc345f4bc15d35b0ba845ff5c",
+        "refs/remotes/origin/HEAD 49f8a1d9e46f8dcfc345f4bc15d35b0ba845ff5c",
+        "refs/remotes/origin/main 49f8a1d9e46f8dcfc345f4bc15d35b0ba845ff5c"
+      ],
+      "shallow": "true",
+      "origin": "https://github.com/leanprover/LNSym.git",
+      "fsck": "",
+      "allocated_bytes": 48320512,
+      "apparent_bytes": 47402842
+    },
+    {
+      "label": "ELFSage",
+      "path": "/tmp/patchelf-prior-art-qKoYMCcy/ELFSage",
+      "head": "5820b10ff6594100f736c4009278188e14e96535",
+      "tree": "55168b7e216d27ea407d287997aa22c70c00b9e1",
+      "refs": [
+        "refs/heads/lean-v4.35.0 5820b10ff6594100f736c4009278188e14e96535",
+        "refs/remotes/origin/lean-v4.35.0 5820b10ff6594100f736c4009278188e14e96535"
+      ],
+      "shallow": "true",
+      "origin": "https://github.com/shigoel/ELFSage.git",
+      "fsck": "",
+      "allocated_bytes": 663552,
+      "apparent_bytes": 348075
+    }
+  ],
+  "gross_allocated_bytes_removed": 131321856,
+  "recovery_archive": "/home/connorbaker/.cache/patchelf-research/retired-experiments/reference-clone-git-20261121.tar.gz",
+  "recovery_archive_sha256": "2877796599b0fa57378956e8200b67a916474a3d48195bc2d72b68e5dda94bd6",
+  "recovery_manifest": "/home/connorbaker/.cache/patchelf-research/retired-experiments/reference-clone-git-20261121.json.gz",
+  "archive_regular_members_verified": 147,
+  "archive_and_manifest_allocated_bytes": 34398208,
+  "net_allocated_bytes_reclaimed": 96923648,
+  "holds": [
+    "mips-growth-field-R726V8PI: active owner",
+    "SDK compatibility roots: held",
+    "platform-qemu-mips-rootfs: binding/guest-kit ownership pending",
+    "a2ff-mips-LnCfZKrO: source/cross-kit binding pending",
+    "quarantine and all home worktrees: excluded"
+  ],
+  "branches": [
+    {
+      "deleted_branch": "refs/heads/research/cache-default-source-indexed",
+      "tip": "14450d430d62a8fd4061642ff7842a647c1f216c",
+      "durable_archive": "refs/archive/patchelf/20261121/retired-branch/research-cache-default-source-indexed",
+      "scope": "completed own source-acquisition lane; no registered worktree; exact commit and ancestors retained"
+    },
+    {
+      "deleted_branch": "refs/heads/research/cache-default-source-dispatch",
+      "tip": "79d8bc0cbc88796ca377e05c2c674c9048cc4e31",
+      "durable_archive": "refs/archive/patchelf/20261121/retired-branch/research-cache-default-source-dispatch",
+      "scope": "completed own source-acquisition lane; no registered worktree; exact commit and ancestors retained"
+    }
+  ],
+  "recovery_manifest_sha256": "c3203e2ca266f49c75f1853e3d73bb11d9cf7dcfcee8a1004f5b6b2de8bdebc3",
+  "archive_git_stores_self_contained": true,
+  "gross_apparent_bytes_removed": 120665425,
+  "hold_details": {
+    "/tmp/patchelf-prior-art-qKoYMCcy": {
+      "remaining_allocated_bytes": 15826944,
+      "reason": "Unknown unique proof/log files retained. baseline.tar.gz actual SHA256 d394b9bdb2fcdc6b06ccd88683061a3f4ed0baab8cc831c1d0ae61b2b35e1743 differs from reduction-verified.json expected 25914bb89352da9e20053672bf10930368b0478f6a4599d56d2f9baad72fa3d0.",
+      "allocated_bytes": 15826944
+    },
+    "/tmp/patchelf-format-research": {
+      "reason": "Clean reference clones removed; small unique audit scripts/PDFs/source snippets held.",
+      "allocated_bytes": 1642496
+    },
+    "/tmp/patchelf-platform-qemu-mips-rootfs": {
+      "reason": "Reprovisioning Docker digest exists, but current active MIPS guest-kit ownership not conclusively released.",
+      "allocated_bytes": 116400128
+    },
+    "/tmp/patchelf-a2ff-mips-LnCfZKrO": {
+      "reason": "Contains cross runtime/build and nested proot source; not enough source/artifact authority to discard.",
+      "allocated_bytes": 66502656
+    }
+  },
+  "unrelated_excluded": [
+    "/nix/store",
+    "all registered home worktrees",
+    "canonical Lean/mathlib checkouts",
+    "all unrelated /tmp entries",
+    "quarantine",
+    "active foreign-interp and MIPS stages",
+    "in-use SDK copies"
+  ],
+  "dead_markers_removed": [
+    {
+      "path": "/tmp/patchelf-restored-counts-current",
+      "kind": "file",
+      "target": "/tmp/patchelf-restored-counts-cPhExZ7f",
+      "original_bytes_hex": "2f746d702f7061746368656c662d726573746f7265642d636f756e74732d63506845785a37660a",
+      "allocated_bytes": 4096,
+      "reason": "agent-owned dangling compatibility alias/one-line pointer; target absent; no live process cmdline/environment reference"
+    },
+    {
+      "path": "/tmp/patchelf-growing-objects",
+      "kind": "symlink",
+      "target": "/dev/shm/patchelf-build-and-reproduce-retained/patchelf-growing-objects",
+      "original_bytes_hex": "2f6465762f73686d2f7061746368656c662d6275696c642d616e642d726570726f647563652d72657461696e65642f7061746368656c662d67726f77696e672d6f626a65637473",
+      "allocated_bytes": 4096,
+      "reason": "agent-owned dangling compatibility alias/one-line pointer; target absent; no live process cmdline/environment reference"
+    },
+    {
+      "path": "/tmp/patchelf-growth-pathnames-7mIaL11O",
+      "kind": "symlink",
+      "target": "/dev/shm/patchelf-freshrefs/patchelf-growth-pathnames-7mIaL11O",
+      "original_bytes_hex": "2f6465762f73686d2f7061746368656c662d6672657368726566732f7061746368656c662d67726f7774682d706174686e616d65732d376d49614c31314f",
+      "allocated_bytes": 4096,
+      "reason": "agent-owned dangling compatibility alias/one-line pointer; target absent; no live process cmdline/environment reference"
+    },
+    {
+      "path": "/tmp/patchelf-current-ordinary-semantic-watch",
+      "kind": "file",
+      "target": "/tmp/patchelf-ordinary-semantic-watch-BmE8N581",
+      "original_bytes_hex": "2f746d702f7061746368656c662d6f7264696e6172792d73656d616e7469632d77617463682d426d45384e3538310a",
+      "allocated_bytes": 4096,
+      "reason": "agent-owned dangling compatibility alias/one-line pointer; target absent; no live process cmdline/environment reference"
+    },
+    {
+      "path": "/tmp/patchelf-default-independent-root",
+      "kind": "file",
+      "target": "/tmp/patchelf-default-independent-jmf8tg4g",
+      "original_bytes_hex": "2f746d702f7061746368656c662d64656661756c742d696e646570656e64656e742d6a6d6638746734670a",
+      "allocated_bytes": 4096,
+      "reason": "agent-owned dangling compatibility alias/one-line pointer; target absent; no live process cmdline/environment reference"
+    },
+    {
+      "path": "/tmp/patchelf-restored-counts-cPhExZ7f",
+      "kind": "symlink",
+      "target": "/dev/shm/patchelf-gnu-work-sCXvLj0h/patchelf-restored-counts-cPhExZ7f",
+      "original_bytes_hex": "2f6465762f73686d2f7061746368656c662d676e752d776f726b2d734358764c6a30682f7061746368656c662d726573746f7265642d636f756e74732d63506845785a3766",
+      "allocated_bytes": 4096,
+      "reason": "agent-owned dangling compatibility alias/one-line pointer; target absent; no live process cmdline/environment reference"
+    },
+    {
+      "path": "/tmp/patchelf-growth-pathnames-current",
+      "kind": "file",
+      "target": "/tmp/patchelf-growth-pathnames-7mIaL11O",
+      "original_bytes_hex": "2f746d702f7061746368656c662d67726f7774682d706174686e616d65732d376d49614c31314f0a",
+      "allocated_bytes": 4096,
+      "reason": "agent-owned dangling compatibility alias/one-line pointer; target absent; no live process cmdline/environment reference"
+    }
+  ],
+  "marker_allocated_bytes_removed": 28672,
+  "net_scoped_allocated_bytes_reclaimed": 96952320,
+  "space_scope_note": "Allocated deltas for removed clone/marker files minus the new recovery archive+manifest, excluding small Git receipt/ref metadata. This is not a global df delta.",
+  "observed_owner_retirements_not_counted": [
+    {
+      "owner": "needed_argv",
+      "path": "/tmp/patchelf-foreign-interp-fySppHwM",
+      "allocated_bytes": 333000704,
+      "source_pin": "5cc761c2",
+      "evidence_pin": "51c58ad4",
+      "path_absent_now": true
+    },
+    {
+      "owner": "interp_source",
+      "path": "/dev/shm/grouped-interp-bg6I7eTe",
+      "allocated_bytes": 119087104,
+      "path_absent_now": true
+    }
+  ],
+  "scope_checks": {
+    "live_cmdline_environ_cwd_fd_scan": "no references to five removed clone parents",
+    "active_shared_memory_symlink_scan": "no clone donor links in grouped-interp or MIPS growth stage",
+    "clone_worktrees": "all clean including ignored/untracked; one worktree each; all local refs equal origin pin",
+    "git_integrity": "all five fsck --full --no-reflogs exit0",
+    "archive_integrity": "all147 regular .git members compared byte-for-byte before deletion; no alternates/commondir external dependency",
+    "source_compilations_or_native_builds": 0
+  }
+}
