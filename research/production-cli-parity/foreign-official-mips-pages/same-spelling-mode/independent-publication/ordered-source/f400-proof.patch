@@ -1,0 +1,11 @@
+--- Law.lean
++++ Law.lean
+@@ -38,7 +38,7 @@
+     mipsModePublication src dst text tag = .ok () := by
+   simp only [mipsModePublication,s,t,l,r,p,q,bind,Except.bind]
+   simp only [one,paths,retag] at profile linked mapped
+-  simp [profile,linked,mapped,need,pure,Except.pure]
++  simp [profile,linked,mapped,need,pure,Except.pure,setPathRefs]
+ end ModeOnly
+ #print axioms ModeOnly.publicationOfReads
+ 

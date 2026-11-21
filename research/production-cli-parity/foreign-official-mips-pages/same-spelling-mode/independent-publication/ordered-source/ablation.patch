@@ -1,0 +1,30 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 37b80f7b6..c1b575e24 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -503,20 +503,20 @@ def FlagArgs.ordinaryPathSet (a : FlagArgs) : Bool :=
+     a.flags.all (fun k => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections"].contains k) &&
+     a.values.all (fun (k,_) => ["--set-rpath","--output","--page-size"].contains k)
+ 
+-/-- A mode-only SET may begin with different active path tags. Reopen each
++/-- A mode-only SET may begin with independently ordered strings. Reopen each
+     table and retain its own nonpath rows, path position and debugger operand. -/
+ def mipsModePublication (input out text : ByteArray) (tag : Nat) : Except String Unit := do
+   let v ← ClassView.view input
+   let w ← ClassView.view out
+   let before ← v.dynamicStrings input
+   let after ← w.dynamicStrings out
+-  let paths := fun (rows : Array (Nat × ByteArray)) => rows.filter (fun r => ClassView.pathTag r.1)
+-  let one := fun rows => (paths rows).map Prod.snd == #[text]
++  let one := fun (rows : Array (Nat × ByteArray)) =>
++    (rows.filter (fun r => ClassView.pathTag r.1)).map Prod.snd == #[text]
+   let retag := fun (rows : Array (Nat × ByteArray)) => rows.map fun (k,n) => if ClassView.pathTag k then (tag,n) else (k,n)
+   let old ← v.mipsRoles input false
+   let fresh ← w.mipsRoles out false
+-  ClassView.need (one before && old.all (fun (_,rs) => rs.all (fun (_,rows) => one rows)) &&
+-    old.any (fun (_,rs) => rs.any (fun (_,rows) => paths rows != paths before))) "expected differing MIPS path modes"
++  ClassView.need (one before && old.all (fun (_,rs) => rs.all (fun (_,rows) => one rows)))
++    "expected one original MIPS path spelling"
+   ClassView.need (after == retag before && fresh == old.map (fun (page,rs) =>
+     (page,rs.map (fun (debug,rows) => (debug,retag rows))))) "published MIPS path mode differs"
+ 
