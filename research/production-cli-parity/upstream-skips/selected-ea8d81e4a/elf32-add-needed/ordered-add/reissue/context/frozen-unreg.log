@@ -1,0 +1,6 @@
+patchelf: insertion splits existing backing
+ordinary first=Except.ok #["libc.so.6"] permit=1 then=Except.error "invalid ELF identification"
+patchelf: insertion splits existing backing
+add-needed-anchor first=Except.ok #["libc.so.6"] permit=1 then=Except.error "invalid ELF identification"
+patchelf: insertion splits existing backing
+add-needed-anchor-stripped first=Except.ok #["libc.so.6"] permit=1 then=Except.error "invalid ELF identification"

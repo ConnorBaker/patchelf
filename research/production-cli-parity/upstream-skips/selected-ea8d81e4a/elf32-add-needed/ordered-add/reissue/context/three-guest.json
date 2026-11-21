@@ -1,0 +1,933 @@
+{
+  "add-needed-anchor": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "_DYNAMIC libc.so.6\nPT_DYNAMIC libc.so.6\n"
+      ],
+      [
+        "eager",
+        0,
+        "_DYNAMIC libc.so.6\nPT_DYNAMIC libc.so.6\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        1004,
+        1004,
+        4,
+        4096
+      ],
+      [
+        1008,
+        134222832,
+        448,
+        448,
+        5,
+        4096
+      ],
+      [
+        1456,
+        134227376,
+        172,
+        2640,
+        6,
+        4096
+      ],
+      [
+        1628,
+        134231644,
+        32,
+        16777248,
+        6,
+        4096
+      ]
+    ],
+    "sha": "016de4feacf1c0d60ded1140ab099ba4ab5b480e1e8f73a0f2963f539e6315dc"
+  },
+  "add-needed-anchor-stripped": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "_DYNAMIC libc.so.6\nPT_DYNAMIC libc.so.6\n"
+      ],
+      [
+        "eager",
+        0,
+        "_DYNAMIC libc.so.6\nPT_DYNAMIC libc.so.6\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        1004,
+        1004,
+        4,
+        4096
+      ],
+      [
+        1008,
+        134222832,
+        448,
+        448,
+        5,
+        4096
+      ],
+      [
+        1456,
+        134227376,
+        172,
+        2640,
+        6,
+        4096
+      ],
+      [
+        1628,
+        134231644,
+        32,
+        16777248,
+        6,
+        4096
+      ]
+    ],
+    "sha": "30b16d25f1b1dad852a184da098def8136f19fdc26eb0c5b11370d5533237995"
+  },
+  "add-needed-anchor-stripped.first": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n"
+      ],
+      [
+        "eager",
+        0,
+        "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        2938,
+        2938,
+        4,
+        4096
+      ],
+      [
+        1008,
+        134222832,
+        448,
+        448,
+        5,
+        4096
+      ],
+      [
+        1456,
+        134227376,
+        1660,
+        2640,
+        6,
+        4096
+      ],
+      [
+        1628,
+        134231644,
+        32,
+        16777248,
+        6,
+        4096
+      ]
+    ],
+    "sha": "edcfc6db53fd21e991a167c74f9dd5442008ea6307f17c7d9bb9750d7873e8a1"
+  },
+  "add-needed-anchor-stripped.first.libbar.so": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n"
+      ],
+      [
+        "eager",
+        0,
+        "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        3252,
+        3252,
+        4,
+        4096
+      ],
+      [
+        1008,
+        134222832,
+        448,
+        448,
+        5,
+        4096
+      ],
+      [
+        1456,
+        134227376,
+        1980,
+        2640,
+        6,
+        4096
+      ],
+      [
+        1628,
+        134231644,
+        32,
+        16777248,
+        6,
+        4096
+      ]
+    ],
+    "sha": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e"
+  },
+  "add-needed-anchor-stripped.first.libbar.so.third": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\n"
+      ],
+      [
+        "eager",
+        0,
+        "_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        3582,
+        3582,
+        4,
+        4096
+      ],
+      [
+        1008,
+        134222832,
+        448,
+        448,
+        5,
+        4096
+      ],
+      [
+        1456,
+        134227376,
+        2320,
+        2640,
+        6,
+        4096
+      ],
+      [
+        1628,
+        134231644,
+        32,
+        16777248,
+        6,
+        4096
+      ]
+    ],
+    "sha": "7d71b5f1d8f89fddadbaa32c47e3fd629c0fb0692c61a989cb67307550593131"
+  },
+  "add-needed-anchor-stripped.first.libfoo.so": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "_DYNAMIC libfoo.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libc.so.6\n"
+      ],
+      [
+        "eager",
+        0,
+        "_DYNAMIC libfoo.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libc.so.6\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        3252,
+        3252,
+        4,
+        4096
+      ],
+      [
+        1008,
+        134222832,
+        448,
+        448,
+        5,
+        4096
+      ],
+      [
+        1456,
+        134227376,
+        1980,
+        2640,
+        6,
+        4096
+      ],
+      [
+        1628,
+        134231644,
+        32,
+        16777248,
+        6,
+        4096
+      ]
+    ],
+    "sha": "e83cc206e7d1df12545632fa5e711dda48aebe875e57844bbffd80b786397aff"
+  },
+  "add-needed-anchor.first": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n"
+      ],
+      [
+        "eager",
+        0,
+        "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        3910,
+        3910,
+        4,
+        4096
+      ],
+      [
+        1008,
+        134222832,
+        448,
+        448,
+        5,
+        4096
+      ],
+      [
+        1456,
+        134227376,
+        2632,
+        2640,
+        6,
+        4096
+      ],
+      [
+        1628,
+        134231644,
+        32,
+        16777248,
+        6,
+        4096
+      ]
+    ],
+    "sha": "526e5c79d9b3511410c12f3b63df0ad65382bba7b5aef0b060b4fd0fc9678877"
+  },
+  "add-needed-anchor.first.libbar.so": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n"
+      ],
+      [
+        "eager",
+        0,
+        "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        3920,
+        3920,
+        4,
+        4096
+      ],
+      [
+        1008,
+        134222832,
+        448,
+        448,
+        5,
+        4096
+      ],
+      [
+        5552,
+        134227376,
+        2632,
+        2640,
+        6,
+        4096
+      ],
+      [
+        1628,
+        134231644,
+        32,
+        16777248,
+        6,
+        4096
+      ]
+    ],
+    "sha": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b"
+  },
+  "add-needed-anchor.first.libbar.so.third": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\n"
+      ],
+      [
+        "eager",
+        0,
+        "_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        3930,
+        3930,
+        4,
+        4096
+      ],
+      [
+        1008,
+        134222832,
+        448,
+        448,
+        5,
+        4096
+      ],
+      [
+        13744,
+        134227376,
+        2632,
+        2640,
+        6,
+        4096
+      ],
+      [
+        1628,
+        134231644,
+        32,
+        16777248,
+        6,
+        4096
+      ]
+    ],
+    "sha": "013dfb9c7e488ee96a38d614638cdb9b288ac71f32ebd6121f7ca24c15576356"
+  },
+  "add-needed-anchor.first.libfoo.so": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "_DYNAMIC libfoo.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libc.so.6\n"
+      ],
+      [
+        "eager",
+        0,
+        "_DYNAMIC libfoo.so libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libfoo.so libc.so.6\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        3920,
+        3920,
+        4,
+        4096
+      ],
+      [
+        1008,
+        134222832,
+        448,
+        448,
+        5,
+        4096
+      ],
+      [
+        5552,
+        134227376,
+        2632,
+        2640,
+        6,
+        4096
+      ],
+      [
+        1628,
+        134231644,
+        32,
+        16777248,
+        6,
+        4096
+      ]
+    ],
+    "sha": "464b0acb3d99a02cc1ac0c148bd3a52b84fbd6fb4da9ea6e258225fc68161aab"
+  },
+  "large": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "Hello World\n"
+      ],
+      [
+        "eager",
+        0,
+        "Hello World\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        924,
+        924,
+        4,
+        2097152
+      ],
+      [
+        928,
+        136315808,
+        240,
+        240,
+        5,
+        2097152
+      ],
+      [
+        1168,
+        138413200,
+        164,
+        2928,
+        6,
+        2097152
+      ],
+      [
+        1332,
+        140510516,
+        24,
+        16777240,
+        6,
+        2097152
+      ]
+    ],
+    "sha": "dece6bbe2e28df4a3f01adaae9bd64534017d1ff257f0b62308699663137102d"
+  },
+  "large.first": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "Hello World\n"
+      ],
+      [
+        "eager",
+        0,
+        "Hello World\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        3517,
+        3517,
+        4,
+        2097152
+      ],
+      [
+        928,
+        136315808,
+        240,
+        240,
+        5,
+        2097152
+      ],
+      [
+        1168,
+        138413200,
+        2520,
+        2928,
+        6,
+        2097152
+      ],
+      [
+        1332,
+        140510516,
+        24,
+        16777240,
+        6,
+        2097152
+      ]
+    ],
+    "sha": "9149791d93f8eff202861791a2b219f4d6a599badc20c39e29953dad2b89effa"
+  },
+  "large.first.libbar.so": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "Hello World\n"
+      ],
+      [
+        "eager",
+        0,
+        "Hello World\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        3795,
+        3795,
+        4,
+        2097152
+      ],
+      [
+        928,
+        136315808,
+        240,
+        240,
+        5,
+        2097152
+      ],
+      [
+        1168,
+        138413200,
+        2804,
+        2928,
+        6,
+        2097152
+      ],
+      [
+        1332,
+        140510516,
+        24,
+        16777240,
+        6,
+        2097152
+      ]
+    ],
+    "sha": "9487c7b34bc41169e3ecf4bbf56865529b5303059944b43e726b8974b85f5e3e"
+  },
+  "large.first.libfoo.so": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "Hello World\n"
+      ],
+      [
+        "eager",
+        0,
+        "Hello World\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        3795,
+        3795,
+        4,
+        2097152
+      ],
+      [
+        928,
+        136315808,
+        240,
+        240,
+        5,
+        2097152
+      ],
+      [
+        1168,
+        138413200,
+        2804,
+        2928,
+        6,
+        2097152
+      ],
+      [
+        1332,
+        140510516,
+        24,
+        16777240,
+        6,
+        2097152
+      ]
+    ],
+    "sha": "189028c7aeee10011d1d8d4ff8986ab73390d89edea72e57f5d0d35bf7696054"
+  },
+  "ordinary": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "Hello World\n"
+      ],
+      [
+        "eager",
+        0,
+        "Hello World\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        924,
+        924,
+        4,
+        4096
+      ],
+      [
+        928,
+        134222752,
+        240,
+        240,
+        5,
+        4096
+      ],
+      [
+        1168,
+        134227088,
+        164,
+        2928,
+        6,
+        4096
+      ],
+      [
+        1332,
+        134231348,
+        24,
+        16777240,
+        6,
+        4096
+      ]
+    ],
+    "sha": "033e5ea5f943f32005f55c5d5d5f62b12047c4da252160939e846827311085b1"
+  },
+  "ordinary.first": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "Hello World\n"
+      ],
+      [
+        "eager",
+        0,
+        "Hello World\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        3517,
+        3517,
+        4,
+        4096
+      ],
+      [
+        928,
+        134222752,
+        240,
+        240,
+        5,
+        4096
+      ],
+      [
+        1168,
+        134227088,
+        2520,
+        2928,
+        6,
+        4096
+      ],
+      [
+        1332,
+        134231348,
+        24,
+        16777240,
+        6,
+        4096
+      ]
+    ],
+    "sha": "90e8037d15caa0433cf1b677ef291848187207901b07e2672d44ff6a3d2e6c73"
+  },
+  "ordinary.first.libbar.so": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "Hello World\n"
+      ],
+      [
+        "eager",
+        0,
+        "Hello World\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        3795,
+        3795,
+        4,
+        4096
+      ],
+      [
+        928,
+        134222752,
+        240,
+        240,
+        5,
+        4096
+      ],
+      [
+        1168,
+        134227088,
+        2804,
+        2928,
+        6,
+        4096
+      ],
+      [
+        1332,
+        134231348,
+        24,
+        16777240,
+        6,
+        4096
+      ]
+    ],
+    "sha": "3d48123de58bcd335081d7864b6235709bdb018b899b12c8a9ce874da2487c15"
+  },
+  "ordinary.first.libbar.so.third": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "Hello World\n"
+      ],
+      [
+        "eager",
+        0,
+        "Hello World\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        3805,
+        3805,
+        4,
+        4096
+      ],
+      [
+        928,
+        134222752,
+        240,
+        240,
+        5,
+        4096
+      ],
+      [
+        5264,
+        134227088,
+        2804,
+        2928,
+        6,
+        4096
+      ],
+      [
+        1332,
+        134231348,
+        24,
+        16777240,
+        6,
+        4096
+      ]
+    ],
+    "sha": "ac9bb511a20fd5c89216c1630aa9defc2d8d9fd1ad931b54edbae41af24c5e77"
+  },
+  "ordinary.first.libfoo.so": {
+    "guest": [
+      [
+        "lazy",
+        0,
+        "Hello World\n"
+      ],
+      [
+        "eager",
+        0,
+        "Hello World\n"
+      ]
+    ],
+    "loads": [
+      [
+        0,
+        134217728,
+        3795,
+        3795,
+        4,
+        4096
+      ],
+      [
+        928,
+        134222752,
+        240,
+        240,
+        5,
+        4096
+      ],
+      [
+        1168,
+        134227088,
+        2804,
+        2928,
+        6,
+        4096
+      ],
+      [
+        1332,
+        134231348,
+        24,
+        16777240,
+        6,
+        4096
+      ]
+    ],
+    "sha": "5fb29b8c9b2c071080580337d762eee379036919bc68b098ac9ee8d786cfe01f"
+  }
+}

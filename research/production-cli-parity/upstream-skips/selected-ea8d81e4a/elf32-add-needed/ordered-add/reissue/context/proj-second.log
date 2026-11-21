@@ -1,0 +1,8 @@
+ordinary libbar.so 0 3972 compact=Except.ok 3972 initial=Except.ok #["libbar.so", "libfoo.so", "libc.so.6"] current=Except.ok #["libbar.so", "libfoo.so", "libc.so.6"]
+ordinary libfoo.so 0 3972 compact=Except.ok 3972 initial=Except.ok #["libfoo.so", "libfoo.so", "libc.so.6"] current=Except.ok #["libfoo.so", "libfoo.so", "libc.so.6"]
+large libbar.so 0 3972 compact=Except.ok 3972 initial=Except.ok #["libbar.so", "libfoo.so", "libc.so.6"] current=Except.ok #["libbar.so", "libfoo.so", "libc.so.6"]
+large libfoo.so 0 3972 compact=Except.ok 3972 initial=Except.ok #["libfoo.so", "libfoo.so", "libc.so.6"] current=Except.ok #["libfoo.so", "libfoo.so", "libc.so.6"]
+add-needed-anchor libbar.so 0 8184 compact=Except.error "no independent LOAD extent" initial=Except.ok #["libbar.so", "libfoo.so", "libc.so.6"] current=Except.ok #["libbar.so", "libfoo.so", "libc.so.6"]
+add-needed-anchor libfoo.so 0 8184 compact=Except.error "no independent LOAD extent" initial=Except.ok #["libfoo.so", "libfoo.so", "libc.so.6"] current=Except.ok #["libfoo.so", "libfoo.so", "libc.so.6"]
+add-needed-anchor-stripped libbar.so 0 3436 compact=Except.ok 3436 initial=Except.ok #["libbar.so", "libfoo.so", "libc.so.6"] current=Except.ok #["libbar.so", "libfoo.so", "libc.so.6"]
+add-needed-anchor-stripped libfoo.so 0 3436 compact=Except.ok 3436 initial=Except.ok #["libfoo.so", "libfoo.so", "libc.so.6"] current=Except.ok #["libfoo.so", "libfoo.so", "libc.so.6"]

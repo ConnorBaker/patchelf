@@ -1,0 +1,202 @@
+{
+  "add-needed-anchor": [
+    {
+      "dynamic": 134214512,
+      "eager": [
+        0,
+        "_DYNAMIC\nPT_DYNAMIC libfoo.so libc.so.6\n",
+        ""
+      ],
+      "lazy": [
+        0,
+        "_DYNAMIC\nPT_DYNAMIC libfoo.so libc.so.6\n",
+        ""
+      ],
+      "loadValid": true,
+      "sha": "ce5ea79ac6e2cbae38e33afa1c04f6655d5bc0a0b2d1875519bec68894dc1ff3",
+      "size": 7880
+    },
+    {
+      "dynamic": 134210460,
+      "eager": [
+        0,
+        "_DYNAMIC\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+        ""
+      ],
+      "lazy": [
+        0,
+        "_DYNAMIC\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+        ""
+      ],
+      "loadValid": true,
+      "sha": "e5297fca54b7c2072ab890150b4d56ca756b0a88182a2310f863f78f422b2016",
+      "size": 11976
+    },
+    {
+      "dynamic": 134206408,
+      "eager": [
+        0,
+        "_DYNAMIC\nPT_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\n",
+        ""
+      ],
+      "lazy": [
+        0,
+        "_DYNAMIC\nPT_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\n",
+        ""
+      ],
+      "loadValid": true,
+      "sha": "ac305081808fd6e536359c7d6a8b8fe3fa2feb897593de9d8c91486d0c22f807",
+      "size": 16072
+    }
+  ],
+  "add-needed-anchor-stripped": [
+    {
+      "dynamic": 134214512,
+      "eager": [
+        0,
+        "_DYNAMIC\nPT_DYNAMIC libfoo.so libc.so.6\n",
+        ""
+      ],
+      "lazy": [
+        0,
+        "_DYNAMIC\nPT_DYNAMIC libfoo.so libc.so.6\n",
+        ""
+      ],
+      "loadValid": true,
+      "sha": "60c8a0f848d7ba0b82484db32193eb27b7360a00f35e51c6a92b2722fa71d8ce",
+      "size": 6908
+    },
+    {
+      "dynamic": 134210460,
+      "eager": [
+        0,
+        "_DYNAMIC\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+        ""
+      ],
+      "lazy": [
+        0,
+        "_DYNAMIC\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+        ""
+      ],
+      "loadValid": true,
+      "sha": "f1d6d0fde201a91dff6bfa15096f15d6f8ebfefc0fe9a3790b7edbe59208595a",
+      "size": 11004
+    },
+    {
+      "dynamic": 134206408,
+      "eager": [
+        0,
+        "_DYNAMIC\nPT_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\n",
+        ""
+      ],
+      "lazy": [
+        0,
+        "_DYNAMIC\nPT_DYNAMIC libfoo.so libbar.so libfoo.so libc.so.6\n",
+        ""
+      ],
+      "loadValid": true,
+      "sha": "ec8b6721ec0d2198e9126f5288b117771e2ccd8bfe6982818c1ed61c1de1443d",
+      "size": 15100
+    }
+  ],
+  "large": [
+    {
+      "dynamic": 134214392,
+      "eager": [
+        0,
+        "Hello World\n",
+        ""
+      ],
+      "lazy": [
+        0,
+        "Hello World\n",
+        ""
+      ],
+      "loadValid": true,
+      "sha": "e845cf2a84d7da9d2a4d55f303ff955ed904b8551773da26f4329876c31a38a5",
+      "size": 7516
+    },
+    {
+      "dynamic": 134210340,
+      "eager": [
+        0,
+        "Hello World\n",
+        ""
+      ],
+      "lazy": [
+        0,
+        "Hello World\n",
+        ""
+      ],
+      "loadValid": true,
+      "sha": "5e8c4fbc66528b11998b33586e77ccb1e796219c9465b27ff027fb752a4612ed",
+      "size": 11612
+    },
+    {
+      "dynamic": 134206284,
+      "eager": [
+        0,
+        "Hello World\n",
+        ""
+      ],
+      "lazy": [
+        0,
+        "Hello World\n",
+        ""
+      ],
+      "loadValid": true,
+      "sha": "5f0ffb5c29744ba1f2403669bcc85a99eb4135d7300a2012ed1888f6d30ce00e",
+      "size": 15708
+    }
+  ],
+  "ordinary": [
+    {
+      "dynamic": 134214392,
+      "eager": [
+        0,
+        "Hello World\n",
+        ""
+      ],
+      "lazy": [
+        0,
+        "Hello World\n",
+        ""
+      ],
+      "loadValid": true,
+      "sha": "04d9d8772308b905a21747cc22d3615dfe3dc1fb8ab361c57c96fd62a41d19b9",
+      "size": 7516
+    },
+    {
+      "dynamic": 134210340,
+      "eager": [
+        0,
+        "Hello World\n",
+        ""
+      ],
+      "lazy": [
+        0,
+        "Hello World\n",
+        ""
+      ],
+      "loadValid": true,
+      "sha": "79a58959da2b33abf675cc8f1ae6d4d9b147398a7079c02ffdcf79966dd63195",
+      "size": 11612
+    },
+    {
+      "dynamic": 134206284,
+      "eager": [
+        0,
+        "Hello World\n",
+        ""
+      ],
+      "lazy": [
+        0,
+        "Hello World\n",
+        ""
+      ],
+      "loadValid": true,
+      "sha": "3dbd6b0b9c45768ddaa59002fcdf37d8be696522a4d1df330a5d5be001b3cbe6",
+      "size": 15708
+    }
+  ]
+}

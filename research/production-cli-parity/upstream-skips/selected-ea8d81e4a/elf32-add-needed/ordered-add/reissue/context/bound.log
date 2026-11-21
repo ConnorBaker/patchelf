@@ -1,0 +1,5 @@
+add-needed-anchor-stripped.first coverage=(some [134227376, 134228860]) cells=[false, true, true, false, false] fixed=[Except.error "unterminated dynamic table", Except.ok #["libfoo.so", "libc.so.6"], Except.ok #["libfoo.so", "libc.so.6"], Except.ok #["libfoo.so", "libc.so.6"], Except.ok #["libc.so.6"]]
+foreign-tag coverage=(some [134228860]) cells=[false, false, false, false, false] fixed=[Except.error "unterminated dynamic table", Except.ok #["libfoo.so", "libc.so.6"], Except.ok #["libfoo.so", "libc.so.6"], Except.ok #["libfoo.so", "libc.so.6"], Except.ok #["libc.so.6"]]
+no-read no sourceAnchor
+relro-less coverage=none cells=[false, true, true, false, false] fixed=[Except.error "unterminated dynamic table", Except.ok #["libfoo.so", "libc.so.6"], Except.ok #["libfoo.so", "libc.so.6"], Except.ok #["libfoo.so", "libc.so.6"], Except.ok #["libc.so.6"]]
+relro-more coverage=none cells=[false, true, true, false, false] fixed=[Except.error "unterminated dynamic table", Except.ok #["libfoo.so", "libc.so.6"], Except.ok #["libfoo.so", "libc.so.6"], Except.ok #["libfoo.so", "libc.so.6"], Except.ok #["libc.so.6"]]

@@ -1,0 +1,359 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index e1cb4dea4..025d7343c 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -908,7 +908,7 @@ def addForeign (src replaced : ByteArray) (names : List ByteArray) (page : Nat)
+   let anchor := if allow then OrderedAdd.sourceAnchor src else none
+   let prior := do
+     let out ← ClassView.addDynamicNeededBytes replaced names page keep
+-    if let some a := anchor then a.check out names else pure out
++    if let some a := anchor then a.checkPrior src out names else pure out
+   match prior with
+   | .error why => match if allow then ClassView.nameSet names else [] with
+     | name::more => (addBeforeDynamic src name page (anchor.map fun _ => .first) more).mapError fun _ => why
+diff --git a/lean/Patchelf/Elf/OrderedAdd.lean b/lean/Patchelf/Elf/OrderedAdd.lean
+index 8ae86dcff..c0772ece4 100644
+--- a/lean/Patchelf/Elf/OrderedAdd.lean
++++ b/lean/Patchelf/Elf/OrderedAdd.lean
+@@ -148,6 +148,42 @@ def fixedRefs (v : View) (src : ByteArray) (ls : List LoadPages) (q : Span)
+   let (_,pool) ← v.mappedPool src ls rows
+   refStrings pool rows tags
+ 
++
++/-- One candidate start reads complete rows up to the first terminator,
++    with the remaining number of whole records as its declared bound. -/
++def traversalAt (v : View) (src : ByteArray) (ls : List LoadPages) (extent : Span)
++    (tags : Array Nat) (names : StringRefs) : Option Span := do
++  let rs ← (v.activeRuntimeRows src extent.pos extent.len (some ls)).toOption
++  guard (rs.all (fun r => tags.contains r.1))
++  let (_,pool) ← (v.mappedPool src ls rs).toOption
++  guard ((refStrings pool rs (·==1)).toOption == some names)
++  return ⟨extent.pos,(rs.size+1)*v.format.dynamic.size⟩
++
++private theorem traversalOf {v : View} {e : Span} {tags : Array Nat} (actual : v.activeRuntimeRows b e.pos e.len (some ls) = .ok rs)
++    (tagsOk : rs.all (fun r => tags.contains r.1) = true)
++    (poolOk : v.mappedPool b ls rs = .ok (va,pool))
++    (spelling : (refStrings pool rs (·==1)).toOption = some names) :
++    traversalAt v b ls e tags names = some ⟨e.pos,(rs.size+1)*v.format.dynamic.size⟩ := by
++  unfold traversalAt
++  rw [actual]
++  cases h : refStrings pool rs (·==1) with
++  | error e => simp [h,Except.toOption] at spelling
++  | ok x =>
++    simp only [h,Except.toOption,Option.some.injEq] at spelling
++    subst names
++    simp at tagsOk
++    simp [Except.toOption,bind,Option.bind,guard,pure,poolOk,h,tagsOk]
++
++def tailAt (f : Format) (span : Span) (i : Nat) : Span :=
++  let off := i*f.word
++  ⟨span.pos+off,(span.len-off)/f.dynamic.size*f.dynamic.size⟩
++
++def traversals (v : View) (src : ByteArray) (ls : List LoadPages) (span : Span)
++    (rows : Array Row) (names : StringRefs) : Except String (List Span) := do
++  need (span.len ≤ 4096) "unbounded historical DYNAMIC coverage"
++  return (List.range (span.len/v.format.word)).filterMap
++    (fun i => traversalAt v src ls (tailAt v.format span i) (rows.map Prod.fst) names)
++
+ structure Anchor where
+   table : Span
+   names : StringRefs
+@@ -171,6 +207,91 @@ def Anchor.check (a : Anchor) (src : ByteArray) (names : List ByteArray) : Excep
+   need ((← fixedRefs v src ls a.table (· == 1))==addedDynamicStrings names a.names) "fixed DYNAMIC dependencies differ"
+   return src
+ 
++/-- The reissue profile elects a bounded RELRO shared with its affine RW
++    LOAD. The active declaration is at its tail. This needs no symbol table. -/
++def Anchor.coverage (a : Anchor) (src : ByteArray) : Option Span := do
++  let v ← (view src).toOption
++  let dyn ← (v.section src ".dynamic").toOption
++  guard (a.table == ⟨dyn.addr,dyn.file.len⟩)
++  let rows := progRows v (fun i => v.format.field src v.format.program (v.phBase i))
++  let [p] := rows.filter (fun r => r .kind == 0x6474e552) | none
++  guard (p .address < dyn.addr && p .fileSize ≤ 4096 &&
++    p .address+p .fileSize == dyn.addr+dyn.file.len &&
++    p .offset+p .fileSize == dyn.file.pos+dyn.file.len &&
++    rows.any (fun r => r .kind == 1 && r .flags == 6 &&
++      [Slot.address,.offset,.fileSize,.memorySize].all (fun k => r k == p k)))
++  return ⟨p .address,p .fileSize⟩
++
++def Anchor.starts (a : Anchor) (src : ByteArray) (span : Span) := do
++  let v ← view src
++  let some ls := v.i386Pages src | throw "missing fixed DYNAMIC mapping"
++  let rows ← v.activeRuntimeRows src a.table.pos a.table.len (some ls)
++  traversals v src ls span rows a.names
++
++def covered (before after : List Span) :=
++  before.all (fun q => after.any (fun t => t.pos == q.pos && t.len ≤ q.len))
++
++/-- Predict a retained start from the planned scalar assignments, elected
++    page backing and pool payload. The certificate entails actual membership
++    in the freshly enumerated set with a terminating bound no larger than q. -/
++def projectedStart (p : Model) (g : p.Frame) (w : Geometry p) (span q : Span)
++    (wanted : Array Row) (names : StringRefs) :
++    Except String (PLift (∃ i t, i<span.len/p.format.word ∧
++      traversalAt p.v p.out w.pages (tailAt p.format span i) (wanted.map Prod.fst) names=some t ∧
++      t.pos=q.pos ∧ t.len≤q.len)) := do
++  let i := (q.pos-span.pos)/p.format.word
++  let extent := tailAt p.format span i
++  let ⟨site⟩ ← demand (i<span.len/p.format.word ∧ extent.pos=q.pos) "retained DYNAMIC start outside coverage"
++  let stride := p.format.dynamic.size
++  let ⟨pos,_,_⟩ ← p.origin g w extent.pos extent.len
++  let mut rs := #[]
++  for j in [:min q.len extent.len / stride] do
++    let r := p.row p.format.dynamic (pos+j*stride)
++    if r .tag == 0 then break
++    rs := rs.push (r .tag,r .value)
++  let ⟨observed⟩ ← p.active g w rs extent
++  let ⟨_,pool⟩ ← p.poolForRows g w rs
++  let ⟨right⟩ ← demand ((rs.size+1)*stride≤q.len ∧
++    rs.all (fun r => (wanted.map Prod.fst).contains r.1)=true ∧
++    (refStrings p.move.payload rs (·==1)).toOption=some names) "projected retained DYNAMIC differs"
++  return ⟨by
++    refine ⟨i,⟨extent.pos,(rs.size+1)*stride⟩,site.1,?_,site.2,right.1⟩
++    exact traversalOf observed right.2.1 pool right.2.2
++    ⟩
++
++def projectedCoverage (p : Model) (g : p.Frame) (w : Geometry p) (span : Span)
++    (before : List Span) (wanted : Array Row) (names : StringRefs) :
++    Except String (PLift (∃ after, traversals p.v p.out w.pages span wanted names = .ok after ∧
++      covered before after=true)) := do
++  let ⟨bound⟩ ← demand (span.len≤4096) "unbounded historical DYNAMIC coverage"
++  let rec certify (qs : List Span) : Except String (PLift (∀ q ∈ qs, ∃ i t,
++      i<span.len/p.format.word ∧ traversalAt p.v p.out w.pages (tailAt p.format span i)
++        (wanted.map Prod.fst) names=some t ∧ t.pos=q.pos ∧ t.len≤q.len)) := do
++    match qs with
++    | [] => return ⟨by simp⟩
++    | q::tail =>
++      let ⟨hq⟩ ← projectedStart p g w span q wanted names
++      let ⟨ht⟩ ← certify tail
++      return ⟨by simp only [List.mem_cons,forall_eq_or_imp]; exact ⟨hq,ht⟩⟩
++  let ⟨all⟩ ← certify before
++  return ⟨by
++    refine ⟨(List.range (span.len/p.format.word)).filterMap (fun i => traversalAt p.v p.out w.pages (tailAt p.format span i) (wanted.map Prod.fst) names),?_,?_⟩
++    · simp [traversals,bound,need,pure,Except.pure,bind,Except.bind]; rfl
++    · simp only [covered,List.all_eq_true,List.any_eq_true,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq]
++      intro q h
++      obtain ⟨i,t,hi,read,a,b⟩ := all q h
++      exact ⟨t,List.mem_filterMap.mpr ⟨i,List.mem_range.mpr hi,read⟩,a,b⟩⟩
++
++def Anchor.checkPrior (a : Anchor) (src out : ByteArray) (names : List ByteArray) : Except String ByteArray := do
++  let _ ← a.check out names
++  let some span := a.coverage src | return out
++  let some fresh := sourceAnchor out | throw "missing resulting DYNAMIC"
++  let some next := fresh.coverage out | throw "missing resulting RELRO coverage"
++  let prior ← a.starts src span
++  need (prior.any (fun q => q.pos == span.pos) && fresh.names == addedDynamicStrings names a.names &&
++    covered prior (← fresh.starts out next)) "incomplete retained DYNAMIC traversal"
++  return out
++
+ inductive Prefix where
+   | first
+   | tag (n : Nat)
+@@ -225,6 +346,26 @@ def loadFits (size : Nat) (r : Slot → Nat) : Bool :=
+     r .address+r .memorySize ≤ 2^32 && (align < 2 ||
+       (align &&& (align-1) == 0 && r .address%align == r .offset%align)))
+ 
++def relro (rows : List (Slot → Nat)) : Option Span :=
++  match rows.filter (fun r => r .kind == 0x6474e552) with
++  | [r] => some ⟨r .address,r .fileSize⟩
++  | _ => none
++
++def declaredRelro (v : View) (b : ByteArray) :=
++  relro (progRows v (fun i => v.format.field b v.format.program (v.phBase i)))
++
++/-- A client may carry all the originally eligible RELRO traversals across a
++    reissue. The real executable also has the independently specified fixed
++    and loaded readers. This additional contract enrolls a bounded context. -/
++def ContextEffect (src out : ByteArray) (v fresh : View) (oldPages newPages : List LoadPages)
++    (activeVA : Nat) (first last : Array Row) (names : List ByteArray) :=
++  ∀ span, declaredRelro v src=some span → span.pos<activeVA →
++    ∃ ns next original elected, (v.dynamicStrings src (·==1))=.ok ns ∧
++      declaredRelro fresh out=some next ∧
++      traversals v src oldPages span first ns=.ok original ∧
++      traversals fresh out newPages next last (prependNeededStrings names ns)=.ok elected ∧
++      covered original elected=true
++
+ structure Witness (src name out : ByteArray) (anchor : Option Prefix := none) (more : List ByteArray := []) where
+   original : View
+   fresh : View
+@@ -265,6 +406,7 @@ structure Witness (src name out : ByteArray) (anchor : Option Prefix := none) (m
+   rowPermutation : selectedRows.toList.Perm (let p := pack oldPool (name::more); (table p.1 p.2 newPool rows).toList)
+   newDyn : fresh.mappedDynamic out newPages origin= .ok (freshAddr,selectedRows)
+   relocations : retainRuntimeRelocations src out=.ok ()
++  context : ContextEffect src out original fresh oldPages newPages addr rows selectedRows (name::more)
+   debug : Debug src out original fresh oldPages newPages addr pos freshAddr freshPos stride width rows (more.length+1)
+ 
+ structure Plan (src name : ByteArray) (anchor : Option Prefix := none) (more : List ByteArray := []) where
+@@ -286,8 +428,11 @@ def prepareLayout (src name : ByteArray) (page : Nat) (compact : Bool) (anchor :
+   let pool ← v.section src ".dynstr"
+   let some linked := v.sections[dyn.link]? | throw "missing linked pool"
+   let pi ← choose (fun i => prog i .kind == 2) "DYNAMIC"
+-  let ri ← choose (fun i => prog i .kind == 1 && prog i .offset == dyn.file.pos) "writable LOAD"
+-  let oi ← choose (fun i => prog i .kind == 1 && prog i .offset ≤ pool.file.pos &&
++  let ri ← choose (fun i => prog i .kind == 1 && prog i .flags == 6 && prog i .offset ≤ dyn.file.pos &&
++    dyn.file.pos+dyn.file.len ≤ prog i .offset+prog i .fileSize &&
++    prog i .address+(dyn.file.pos-prog i .offset) == dyn.addr) "writable LOAD"
++  let oi ← choose (fun i => prog i .kind == 1 && prog i .flags == 4 && prog i .address+(pool.file.pos-prog i .offset) == pool.addr &&
++    prog i .offset ≤ pool.file.pos &&
+     pool.file.pos+pool.file.len ≤ prog i .offset+prog i .fileSize) "pool LOAD"
+   let li ← choose (fun i => prog i .kind == 0x6474e552) "RELRO"
+   let pp := prog pi
+@@ -310,27 +455,39 @@ def prepareLayout (src name : ByteArray) (page : Nat) (compact : Bool) (anchor :
+   need (dyn.file.pos % 4096 ≥ extraBytes && old ≥ extraBytes && [Slot.offset,.address,.physicalAddress,.fileSize,.memorySize].all
+     (fun key => prog li key == rw key) && pp .offset == dyn.file.pos && pp .address == old &&
+     pp .physicalAddress == old && pp .fileSize == dyn.file.len && pp .memorySize == pp .fileSize &&
+-    rw .address == old && rw .physicalAddress == old && rw .flags == 6 && rw .fileSize ≥ dyn.file.len &&
++    rw .address+(dyn.file.pos-rw .offset) == old && rw .physicalAddress == rw .address && rw .flags == 6 && rw .fileSize ≥ dyn.file.len &&
+     rw .fileSize ≤ rw .memorySize && rw .offset+rw .fileSize ≤ src.size &&
+     ro .flags == 4 && ro .offset == 0 && ro .fileSize == ro .memorySize &&
+     ro .address+pool.file.pos == pool.addr && got.addr == gotAddr && got.file.len ≥ f.word &&
+     (← v.runtimeOrigin (some layers) src gotAddr f.word) == ⟨got.file.pos,f.word⟩ &&
+     f.read src got.file.pos f.word == old) "incompatible DYNAMIC owners"
++  let interior := rw .offset < dyn.file.pos
++  let detached := interior && !compact
++  if interior then
++    need (anchor.isSome && dyn.file.pos+dyn.file.len == rw .offset+rw .fileSize)
++      "unsupported interior DYNAMIC"
++  if detached then
++    need (pool.file.pos+pool.file.len ≤ dyn.file.pos && dyn.file.pos-(rw .offset) ≥ extraBytes &&
++      (name::more).foldl (fun stop n => stop+n.size+1) (pool.file.pos+pool.file.len) ≤ src.size &&
++      v.sections.zipIdx.all (fun (s,i) => i == di || i == dyn.link || s.kind == 8 || s.file.len == 0 ||
++        !s.file.overlaps ⟨pool.file.pos,pool.file.len+(name::more).foldl (fun total n => total+n.size+1) 0⟩))
++      "no independent pooled section extent"
+   let original := pool.file.bytes src
+-  let newPool := ro .address+src.size
+-  let used := (name::more).foldl (fun stop n => stop+n.size+1) (src.size+original.size)
++  let poolAt := if detached then pool.file.pos else src.size
++  let newPool := ro .address+poolAt
++  let used := (name::more).foldl (fun stop n => stop+n.size+1) (poolAt+original.size)
+   let aligned := Layout.roundUp used f.word
+   let compactStop := aligned+dyn.file.len+extraBytes
+   let newFileVA := old+aligned-dyn.file.pos
+-  let footprint := Span.mk (old+rw .fileSize) (compactStop-(rw .offset+rw .fileSize))
++  let footprint := Span.mk (rw .address+rw .fileSize) (compactStop-(rw .offset+rw .fileSize))
+   let padding := v.sections.zipIdx.find? fun (s,_) => s.kind == 8 && s.addr == footprint.pos &&
+     footprint.pos+footprint.len ≤ s.addr+s.file.len
+ 
+   let align := Nat.lcm 4096 (Nat.lcm page (max 1 (rw .alignment)))
+-  let delta := Layout.roundUp used align
++  let delta := Layout.roundUp (max src.size used) align
+   let dynFile := if compact then aligned else delta+dyn.file.pos-extraBytes
+   let next := if compact then newFileVA else old-extraBytes
+-  need (used ≤ Layout.roundUp (ro .fileSize) 4096 && (compact || delta ≤ 16*1024*1024) && (compact || idx.all (fun i => prog i .kind != 1 || i == ri ||
++  need (used ≤ Layout.roundUp (ro .fileSize) 4096 && (compact || delta ≤ 16*1024*1024) && (compact || detached || idx.all (fun i => prog i .kind != 1 || i == ri ||
+     !(ClassView.Span.mk next extraBytes).overlaps ⟨prog i .address,prog i .memorySize⟩)) &&
+     idx.all (fun i => prog i .kind != 1 || i == oi ||
+     !(ClassView.Span.mk (ro .address+ro .fileSize) (used-ro .fileSize)).overlaps ⟨prog i .address,prog i .memorySize⟩))
+@@ -349,6 +506,9 @@ def prepareLayout (src name : ByteArray) (page : Nat) (compact : Bool) (anchor :
+     let some (pad,j) := padding | throw "missing zero-fill owner"
+     out ← put out f.sectionTable (v.shBase j) [(.address,footprint.pos+footprint.len),(.offset,compactStop),
+       (.fileSize,pad.file.len-footprint.len)]
++  else if detached then
++    for i in [ri,li] do
++      out ← word out f.program (v.phBase i) .offset (delta+rw .offset)
+   else
+     for i in [ri,li] do
+       let progRow := prog i
+@@ -358,10 +518,14 @@ def prepareLayout (src name : ByteArray) (page : Nat) (compact : Bool) (anchor :
+     (.fileSize,dyn.file.len+extraBytes),(.memorySize,dyn.file.len+extraBytes)]
+   out ← put out f.program (v.phBase oi) [(.fileSize,used),(.memorySize,used)]
+   out ← put out f.sectionTable (v.shBase di) [(.offset,dynFile),(.address,next),(.fileSize,dyn.file.len+extraBytes)]
+-  out ← put out f.sectionTable (v.shBase dyn.link) [(.offset,src.size),(.address,newPool),(.fileSize,poolData.size)]
++  out ← put out f.sectionTable (v.shBase dyn.link) [(.offset,poolAt),(.address,newPool),(.fileSize,poolData.size)]
+   out ← word out [(Slot.value,f.word)] got.file.pos .value next
+   for (s,i) in v.sections.zipIdx do
+-    if !compact && i != di && s.kind != 8 && s.file.len != 0 && s.file.overlaps ⟨rw .offset,rw .fileSize⟩ then
++    if detached && i != di && s.kind != 8 && s.file.len != 0 &&
++        rw .offset ≤ s.file.pos && s.file.pos+s.file.len ≤ rw .offset+rw .fileSize &&
++        s.addr == rw .address+(s.file.pos-rw .offset) then
++      out ← word out f.sectionTable (v.shBase i) .offset (s.file.pos+delta)
++    if !compact && !detached && i != di && s.kind != 8 && s.file.len != 0 && s.file.overlaps ⟨rw .offset,rw .fileSize⟩ then
+       need (dyn.file.pos+dyn.file.len ≤ s.file.pos && s.file.pos+s.file.len ≤ rw .offset+rw .fileSize)
+         "other section overlaps moved table"
+       out ← word out f.sectionTable (v.shBase i) .offset (s.file.pos+delta)
+@@ -380,6 +544,12 @@ def prepareLayout (src name : ByteArray) (page : Nat) (compact : Bool) (anchor :
+ 
+   let ⟨refs,prior⟩ ← getRead (refStrings original rows pathStringTag)
+   have spelled := pack_spell original newPool rows name more prior poolData.size
++  let nameRefs := refs.filter (fun r => r.1==1)
++  let ⟨retained,priorTraversal⟩ ← getRead (if interior then traversals v src layers ⟨rw .address,rw .fileSize⟩ rows nameRefs else pure [])
++  if interior then
++    need (retained.any (fun q => q.pos == rw .address) && retained.any (fun q => q.pos == old))
++      "missing agreeing fixed DYNAMIC at RELRO base"
++  let prefixTags := if interior then (rows.toList.takeWhile (fun r => r.1 != 1)).map Prod.fst else []
+   let oldRows := (rows.map (moved newPool poolData.size)).toList
+   have base : baseline.toList=packed.2++oldRows := by simp [baseline,table,oldRows]
+   let ⟨(wanted,subject),names,suffix,dslots,permuted,asked⟩ ← (show Except String {pr : Array Row × Option (Array Row) //
+@@ -389,7 +559,7 @@ def prepareLayout (src name : ByteArray) (page : Nat) (compact : Bool) (anchor :
+     match anchor with
+     | none => return ⟨(baseline,none),spelled,by simp,rfl,.refl _,rfl⟩
+     | some policy =>
+-      let allowed := fun (r : Row) => ![0,5,10].contains r.1 && match policy with | .first => true | .tag n => r.1==n
++      let allowed := fun (r : Row) => ![0,5,10].contains r.1 && !prefixTags.contains r.1 && match policy with | .first => true | .tag n => r.1==n
+       let rot ← AnchorRows.rotate allowed oldRows packed.2 (AnchorRows.packTags original (name::more))
+       have ⟨fullRead,last⟩ := rot.readings poolData
+       have baseRead : refStrings poolData (packed.2++oldRows).toArray pathStringTag=.ok (prependNeededStrings (name::more) refs) := by
+@@ -403,9 +573,24 @@ def prepareLayout (src name : ByteArray) (page : Nat) (compact : Bool) (anchor :
+     if let some mirror := subject then
+       for ((k,n),i) in mirror.zipIdx do
+         out ← put out f.dynamic (dyn.file.pos+i*stride) [(.tag,k),(.value,n)]
++  -- Nested starts up to the first dependency share one suffix. Write only
++  -- the latest registered start for each separate, terminated traversal.
++  for q in retained do
++    if q.overlaps ⟨old,dyn.file.len⟩ ||
++        retained.any (fun t => q.pos < t.pos && t.pos+t.len == q.pos+q.len) then continue
++    let mirror ← v.activeRuntimeRows src q.pos q.len (some layers)
++    let (_,priorPool) ← v.mappedPool src layers mirror
++    need (priorPool == original) "independent retained pool"
++    let allowed := fun (r : Row) => ![0,5,10].contains r.1
++    let rot ← AnchorRows.rotate allowed ((mirror.map (moved newPool poolData.size)).toList)
++      packed.2 (AnchorRows.packTags original (name::more))
++    let atFile := rw .offset+(q.pos-rw .address)
++    need ((← v.runtimeOrigin (some layers) src q.pos q.len) == ⟨atFile,q.len⟩) "independent retained row backing"
++    for ((k,n),i) in rot.suffix.zipIdx do
++      out ← put out f.dynamic ((if detached then delta else 0)+atFile+i*stride) [(.tag,k),(.value,n)]
+   for ((k,n),i) in wanted.zipIdx do
+     out ← put out f.dynamic (dynFile+i*stride) [(.tag,k),(.value,n)]
+-  let p : Model := ⟨carrier,out,carrier.size,0,⟨dyn.link,pool,⟨src.size,poolData.size⟩,newPool,poolData⟩,f⟩
++  let p : Model := ⟨carrier,out,carrier.size,0,⟨dyn.link,pool,⟨poolAt,poolData.size⟩,newPool,poolData⟩,f⟩
+   let ⟨frame⟩ ← p.enroll
+   let ⟨bounds⟩ ← demand ((progRows p.v p.ph).all (loadFits p.size)=true) "invalid LOAD extent or alignment"
+   have reads : progRows p.v (fun i => p.v.format.field p.out p.v.format.program (p.v.phBase i))=progRows p.v p.ph :=
+@@ -413,6 +598,29 @@ def prepareLayout (src name : ByteArray) (page : Nat) (compact : Bool) (anchor :
+   let w ← p.geometry frame
+   let ⟨sameAddr⟩ ← demand (w.ext.pos=next) "moved DYNAMIC address"
+   let ⟨active⟩ ← p.active frame w wanted
++  let oldSpan : Span := ⟨rw .address,rw .fileSize⟩
++  let newSpan : Span := ⟨p.ph li .address,p.ph li .fileSize⟩
++  let ⟨oldDeclaration⟩ ← demand (declaredRelro v src=some oldSpan ∧
++    ((oldSpan.pos<old) ↔ interior)) "incompatible source RELRO origin"
++  let context ← (show Except String (PLift (ContextEffect src p.out v p.v layers w.pages old rows wanted (name::more))) from do
++    if hi : interior then
++      let ⟨newDecl⟩ ← demand (relro (progRows p.v p.ph)=some newSpan) "incompatible planned RELRO origin"
++      let ⟨before,nb⟩ ← getRead (v.dynamicStrings src (·==1))
++      let ⟨agree⟩ ← demand (before=nameRefs) "independent original NEEDED"
++      let ⟨result⟩ ← projectedCoverage p frame w newSpan retained wanted (prependNeededStrings (name::more) nameRefs)
++      return ⟨by
++        intro span hs _
++        obtain ⟨elected,read,fits⟩ := result
++        have same := Option.some.inj (hs.symm.trans oldDeclaration.1)
++        subst span
++        refine ⟨nameRefs,newSpan,retained,elected,nb.trans (congrArg Except.ok agree),?_,?_,read,fits⟩
++        · unfold declaredRelro; rw [reads]; exact newDecl
++        · simpa only [hi,ite_true,oldSpan] using priorTraversal⟩
++    else
++      return ⟨by
++        intro span hs smaller
++        cases Option.some.inj (hs.symm.trans oldDeclaration.1)
++        exact (hi (oldDeclaration.2.mp smaller)).elim⟩)
+   let ⟨linked⟩ ← p.linked frame w wanted active
+   let ⟨mapped⟩ ← p.mappedPath frame w wanted active
+   let ⟨ns,oldRoles⟩ ← getRead (v.stringRoles src pathStringTag)
+@@ -461,5 +669,5 @@ def prepareLayout (src name : ByteArray) (page : Nat) (compact : Bool) (anchor :
+     change (do return (w.ext.pos,← p.v.activeRuntimeRows p.out w.ext.pos w.ext.len (some w.pages)))=_
+     rw [active]; exact congrArg (fun a => Except.ok (a,wanted)) sameAddr
+   return ⟨p,frame,w,wanted,active,⟨⟨v,p.v,oldView,w.parsed,by simpa only [reads,I386Image.placed_size _ _ frame.install] using bounds,[refs,refs,refs],oldRoles.trans (congrArg Except.ok namesEq),all,layers,w.pages,byLayers,w.mapped,
+-    old,dyn.file.pos,next,dynFile,stride,f.word,rows,⟨rfl,rfl⟩,dynRead.trans (congrArg Except.ok dynEq),w.origin,w.selected,pool.addr,original,newPool,readPool.trans (congrArg Except.ok poolEq),wanted,subject,asked,fixed,dslots,permuted,newDyn,reloc,debug⟩⟩⟩
++    old,dyn.file.pos,next,dynFile,stride,f.word,rows,⟨rfl,rfl⟩,dynRead.trans (congrArg Except.ok dynEq),w.origin,w.selected,pool.addr,original,newPool,readPool.trans (congrArg Except.ok poolEq),wanted,subject,asked,fixed,dslots,permuted,newDyn,reloc,context.down,debug⟩⟩⟩
+ end OrderedAdd
