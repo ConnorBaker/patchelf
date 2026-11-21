@@ -1,0 +1,28 @@
+# Pathless standalone publication on the combined product
+
+On product `42bfde9a0ee214e415107ce7b4c00a8011b51130`, the original ELF and original placement resources suffice to derive the exact file published by standalone `--replace-needed libchoice.so foo.so`. The pathless split-table input has SHA-256 `044e40920ce3e9f1f313dd91ba833bff23d6cffd904753c3a78a4261e82d8ecd`. With ranks 0/0 and occurrence indices `[21,21,21,8,8,8,8]`, the certificate and ordinary Main produce the same 28,676 bytes, SHA-256 `e4a9e867ff7942bf1eb36309f0330e08b60506133858e35ff84379b3e1d82d80`. This is the same result as on the [original standalone candidate](../README.md).
+
+The combined product shares its original provider callback between the preferred replacement and the cache-publication alternative. The adapted selection proof obtains that registered callback from the original partial-name read. The existing original-only constructor gives the actual destination bytes and proves the ELF effect, partial per-row lookup outcomes, object values, GNU version and binding observations, runtime relocations and foreign operands. It also gives the actual `flagFile` action after a successful original file read, including writing and conditional chmod for a new destination. Its proof retains external IO failure paths. Six separate literal Main executions exercised parsing and the ordinary command. The underlying theorem describes the parsed file handler. [Source decisions](source.log) · [Reopened ELF observations](reads.log)
+
+| Original before replacement | Observed after replacement |
+|---|---|
+| Pathless, linked AUDIT aliases NEEDED | NEEDED becomes foo.so. Both mapped roles and the linked role remain pathless. AUDIT remains libchoice.so. |
+| Two equal RUNPATH rows in every role | Both appearances of $ORIGIN/a retain their order. The linked AUDIT between the two remains libchoice.so. All NEEDED reads become foo.so. |
+| Pathless with an independent mapped CONFIG | Both runtime roles retain the nine bytes XXXXXXXXX. The linked AUDIT remains libchoice.so. The three roles read NEEDED as foo.so and carry no search path. |
+
+The prior ecbf command refused both ordinary pathless and duplicate-path images with the retained-string diagnostic; it refused the independent CONFIG image with the unknown-consumer diagnostic. The base comparison and the five 61618 gains have exactly the previous returned bytes on the combined product. Reissuing the same command on each of the six resulting files returns success and byte identity. All 51 regular and 22 raw/partial historical controls match their earlier recorded bytes, diagnostics, permissions and readbacks. Only the pathless split/CONFIG row supplied the complete independently sufficient standalone certificate here. The earlier serial proposal can succeed before its name check rejects it on some of the others; one shared-site case falls outside the certificate's runtime VERNEED profile. [Historical refusals](../old.log) · [Six normal reissues](twice.log) · [Replay](replay.log)
+
+The separate normal native build produced SHA-256 `26c28a9e1a51f67d73a6482b27a9abeb97f2213ec98e6c8b9d7e3dd3a957052e`. I matched its six input and output hashes to the independently verified source/VM ledger. The previous ecbf native `da9371eb…` preserved its sentinel on all five refused inputs. Both editors retained each existing destination's mode 0640. The pathless, pathless-split and duplicate-RUNPATH package originals all returned 35, including after withdrawing foo.so; the combined outputs returned 88 with foo.so installed and 127 after withdrawal. This held at initial and relocated package paths under both lazy and eager i386 loading, for all 48 recorded executions. The pathless cases used an explicitly supplied external provider search directory. [Independent native and guest comparisons](native-crosscheck.json)
+
+| Bound caller | Modules | Physical lines | Nonblank | Direct imports |
+|---|---:|---:|---:|---:|
+| 61618 normal Main | 144 | 33,518 | 30,028 | 337 |
+| 42bf normal Main | 144 | 33,523 | 30,032 | 337 |
+| 61618 standalone certificate | 206 | 37,490 | 33,705 | 442 |
+| 42bf standalone certificate | 206 | 37,499 | 33,712 | 442 |
+
+The nine extra physical lines in the standalone source closure include product and proof changes in Flags, MixedPathSpelling, ProviderEffect and StandaloneProvider. The ledger binds the actual direct imports and source/interface hashes, including available VM companion facets. Programmatic claims about alternate winners, other path/provider operations, standard regression scripts and loader behavior belong to their separately scoped checks. [Full standalone bindings](bindings.json.gz)
+
+For a warm replay run `python3 replay.py --repo REPO --sdk SDK/bin --donor DIRECT_42BF_PUBLIC_PREFIX` using the registered 4.29.1 compiler. The script recalculates the direct dependency closure, checks the product sources against Git, runs the terminal kernel check, reconstructs the six inputs, and verifies the certified result, literal commands, reopened names, reissued files and both historical matrices.
+
+The full official public roster is frozen at `ad16a8530ac99abcb1904ddde496ad2719ddf1be`, under `source-public/integrated-42bf`. All 206 source/interface pairs and 442 direct bindings in this standalone run match that roster. It contains 227 modules, 38,568 physical lines and 485 imports in all. Its 226-module grouped command certifies a different request with a specified RUNPATH. Its final-winner cache observation is conditional on earlier selector/publication success. The source-derived pathless bytes here use the standalone construction.
