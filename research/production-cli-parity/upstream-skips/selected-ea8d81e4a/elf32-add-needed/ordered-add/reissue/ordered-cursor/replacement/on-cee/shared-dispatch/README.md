@@ -1,0 +1,18 @@
+# Shared ordinary publication for two source-qualified dependency edits
+
+One reduction of the ordinary ceeccc32e file handler now serves two original-source certificates. The balanced REMOVE followed by ADD preserves its successful source transposition, per-reader multiplicity and diagnostic exclusions. The pure REPLACE certificate returns the same bytes and still proves the declared and mapped provider actions. Both use the actual input reader, destination write and chmod behavior. Their distinct source schedules now share one prefix of the actual dependency slot producer and its all-input equality. [Ordinary dispatch](DependentFile.lean) · [Slot schedule](DependencySchedule.lean) · [Balanced result](BalancedPublication.lean) · [Provider result](ReplacePublication.lean)
+
+The common theorem covers exactly those two argument forms. It receives the original cursor and cache reads, the failure of the identity on the source action, actual slot success and the final checker equation. The two original-source constructors derive the latter two premises using scheduled bytes and the reader proofs. The lower dispatch theorem alone is conditional. It proves the priority of the slot candidate after identity failed. An earlier direct standalone REMOVE still has its own distinct dispatch proof. Extracting the existing IO definitions into their own module lets all three proofs refer to the same output and chmod operation. [Shared IO](DependencyFileIO.lean) · [Direct REMOVE](DirectPublication.lean)
+
+| Measured scope | Prior physical lines | Shared physical lines | Shared modules | Shared direct imports |
+|---|---:|---:|---:|---:|
+| Balanced ordinary source theorem | 36,061 | 35,838 | 175 | 389 |
+| REPLACE ordinary source theorem | 38,547 | 38,267 | 212 | 455 |
+| Both public theorems through one import | — | 38,549 | 218 | 465 |
+| Ordinary Main, both theorems and earlier direct REMOVE | 38,950 | 38,860 | 222 | 472 |
+
+The last row counts all 221 distinct prior source/interface identities, including both historical modules named SlotPublic and both named SlotEffect. It charges the new four-line joint import. The full inventory saves 90 physical lines and grows from 466 to 472 imports. The shared handler proof has a 57,196,384-byte interface, and the specialized public interfaces use 89,520 and 142,576 bytes. Previously the two separate handler proof interfaces used 57,183,112 and 57,082,400 bytes. All changes are in research sources. The ordinary product remains 146 modules and 34,108 physical lines. [Complete costs](joint-cost.log) · [Bound modules and edges](joint.gz)
+
+On the frozen source tier, both proof kernels passed. Twelve REPLACE decisions reproduced the three complete changed outputs and the identity, absent-name and provider-conflict exclusions. Seven balanced decisions reproduced five files and the two earlier refusals. Each balanced case also rejected the independently supplied cursor shifted by eight. The ordinary native results on these inputs come from the prior combined product run at 04ba8c304. [REPLACE cases](joint-replace.log) · [Balanced cases](joint-balanced.log) · [Native package evidence](../../../../../registered-batch/native-ceeccc32/README.md)
+
+Run `python3 replay.py SDK_BIN CEE_PROVIDER_216_PREFIX` using Lean 4.29.1 and the preceding changed-provider source tier. The script authenticates the parent input files, strict-compiles 12 modules, kernel-checks both the joint import and direct REMOVE, and compares the returned files with prior byte predictions and ordinary writes. [Self-clean replay](replay.py) · [Replay receipt](portable.log) · [Changed-provider parent](../README.md) · [Balanced parent](../../../grouped-slots/combined/balanced-source/README.md)
