@@ -476,11 +476,9 @@ def mipsPathVersions (src : ByteArray) := (do
   let linked ← PathVersionNeeds.sections src v
   let worlds ← phtWorlds v (fun i => v.format.field src v.format.program (v.phBase i)) .both
   let values ← worlds.mapM fun (page,layers,origins) => do
-    let roles ← origins.mapM fun origin => do
-      let r ← MappedRequirements.readRole v src layers origin
-      return {r with strings := r.strings.filter fun (tag,_) => !pathTag tag}
-    let observed : MappedRequirements.Source := ⟨v,layers,#[],roles,[],[]⟩
-    return (page,observed.meaning [])
+    let roles ← origins.mapM (MappedRequirements.readRole v src layers)
+    return (page,roles.map (fun r => r.strings.filter fun (tag,_) => !pathTag tag),
+      MappedRequirements.rolesMeaning v.format roles [])
   return (linked,values) : Except String _)
 
 def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)

@@ -127,12 +127,15 @@ def Source.names (s : Source) := s.linked :: s.roles.map (·.strings)
 def Source.dependencies (s : Source) :=
   s.names.flatMap fun rows => rows.toList.filterMap fun (t,n) => if t == 1 then some n else none
 
+def rolesMeaning (format : Format) (roles : List Role) (pairs : List Names) :=
+  (MappedRequirements.meaning (roles.map (·.requirements)) pairs,
+   MappedDefinitions.meaning (roles.map (·.definitions)), roles.map (·.symbols.exports),
+   roles.map fun r => r.symbols.table?.map (VersionReference.bindings format
+     (r.requirements.map fun e => (e.provider,e.requirement.2)) pairs (!(r.dynamic.2.any (·.1 == 0x6ffffffc)))))
+
 def Source.meaning (s : Source) (pairs : List Names) :=
   (s.objectData,s.names.map (Array.map fun (tag,name) => (tag,if tag == 1 then StoredNeeded.rename pairs name else name)),
-   MappedRequirements.meaning (s.roles.map (·.requirements)) pairs,
-   MappedDefinitions.meaning (s.roles.map (·.definitions)), s.roles.map (·.symbols.exports),
-   s.roles.map fun r => r.symbols.table?.map (VersionReference.bindings s.view.format
-     (r.requirements.map fun e => (e.provider,e.requirement.2)) pairs (!(r.dynamic.2.any (·.1 == 0x6ffffffc)))))
+   rolesMeaning s.view.format s.roles pairs)
 
 def checkElected (source : Option Source) (dst : ByteArray) (pairs : List Names) : Except String Unit := do
   let some before := source | return
