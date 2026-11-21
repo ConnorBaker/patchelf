@@ -1,0 +1,15 @@
+# Which DYNAMIC rows constrain stationary path replacement?
+
+The runtime path reader selects entries through the first DT_NULL. The upstream editor has a second consumer of the same table. Before replacing or scrubbing the old search path, it counts string users across all physical DYNAMIC rows, including dormant NEEDED, SONAME, RPATH and RUNPATH. An unknown tag after the terminator contributes no such reference in upstream. [Path selection](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1841-L1858) · [Stationary versus allocating decision](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1913-L1947) · [Full reference scan](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L2917-L2949)
+
+I replayed forced SET to literal `$ORIGIN/libs` on the installed MIPS32 executable with the existing pool-growth gap occupied. The control family holds the active DYNAMIC rows, both path readings and growth gap fixed. The variants change one eight-byte dormant row. Both editors received the same file in each pair. The replay checks that input bytes survive and reads the selected and original indices from the emitted ELF. [Generator and reader](compare.py) · [Complete results and file hashes](35e6.json)
+
+| Dormant row | Upstream output | Lean 35e6ec00 output |
+|---|---|---|
+| Existing zero | 71,420 bytes, original index names the new path | Identical file |
+| Unknown, numeric value equal to the path index | 71,420 bytes, original index names the new path | Refuses allocation |
+| NEEDED naming the original path | 136,956 bytes, original index still names `/nonexistent` | Refuses allocation |
+
+Upstream preserved the complete post-terminator row sequence in all three outputs. The dormant NEEDED case establishes a concrete distinction between current path meaning and a retained raw reference. It also witnesses a placement outside the current Lean growth policy. The native command result covers the written files. Process startup is a separate observation. [Three source and six command results](35e6.json)
+
+Run `python3 compare.py REPOSITORY NATIVE_EDITOR` with a repository containing the pinned upstream Git object. The script compiles the C++ reference from that object, uses the adjacent archived fixture and removes its temporary build and outputs.
