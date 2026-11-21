@@ -6,14 +6,20 @@ here=Path(__file__).resolve().parent
 ap=argparse.ArgumentParser(description=__doc__)
 for k in ('repo','sdk','cli'): ap.add_argument('--'+k,type=Path,required=True)
 ap.add_argument('--f664',type=Path,help='coherent compiled parent to supply the 61 unaffected modules')
+ap.add_argument('--joined',action='store_true',help='recover the 4bc joint Published single-qualifier command')
 ap.add_argument('--candidate',type=Path,help='verify a previously compiled complete candidate instead of rebuilding')
 args=ap.parse_args()
 repo,sdk,cli=(p.resolve() for p in (args.repo,args.sdk,args.cli))
-ledger=json.loads(gzip.decompress((here/'bindings.json.gz').read_bytes()))
+selected=here/'joined' if args.joined else here
+def fixture(name):
+    p=selected/name
+    return p if p.is_file() else here/name
+ledger=json.loads(gzip.decompress((selected/'bindings.json.gz').read_bytes()))
 prefix='research/production-cli-parity/foreign-official-mips-pages/osabi-path/nonmips/composed-i386/source-assessment'
 upper=prefix+'/computed-writer/normal-construction'; pub=upper+'/literal-main'
 semantic=prefix+'/direct-construction/normal-product/semantic-stage'
-f664='f6645b382e4a20170597d276320fb18972cc3a0e'
+baseline='f6645b382e4a20170597d276320fb18972cc3a0e'
+if args.joined:baseline='4bc35930cc1f1eb8444ff2638968e3aff8b80a39'
 def git(rev,file):return subprocess.check_output(['git','-C',repo,'show',rev+':'+file])
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def module(name):return Path(*name.split('.'))
@@ -32,20 +38,22 @@ def check(name,base,env):
 routes=json.loads(git('54d3bfa48',pub+'/unchanged-routes.json'))
 with tempfile.TemporaryDirectory(prefix='one-null-public-') as tmp:
     d=Path(tmp); base=d/'lean';base.mkdir()
-    (d/'version').write_bytes(git(f664,'version'))
+    (d/'version').write_bytes(git(baseline,'version'))
     arc=tarfile.open(fileobj=io.BytesIO(git('a2429c10c',upper+'/source.tar.gz')),mode='r:gz')
     for n,r in ledger.items():
         p=(base/module(n)).with_suffix('.lean');p.parent.mkdir(parents=True,exist_ok=True)
-        if n.startswith('Patchelf.'):data=git(f664,'lean/'+p.relative_to(base).as_posix())
+        if n.startswith('Patchelf.'):data=git(baseline,'lean/'+p.relative_to(base).as_posix())
         elif n.startswith('Cli.'):data=(cli/p.relative_to(base)).read_bytes()
-        elif n in ('RoomRoles','RoomCommand'):data=(here/p.name).read_bytes()
+        elif n in ('RoomRoles','RoomCommand'):data=fixture(p.name).read_bytes()
+        elif args.joined and n in ('ImportCommand','ImportReadings','ImportAcquisition'):
+            data=git('02a10c7b7',semantic+'/unversioned-dso/relative-only/source/'+p.name)
         elif p.name in arc.getnames():data=arc.extractfile(p.name).read()
-        elif n=='GroupedConstruction':data=git('4a14e18c1',semantic+'/package-set/'+p.name)
+        elif n=='GroupedConstruction':data=git('1b1f7b164',semantic+'/package-set/'+p.name)
         elif p.name in routes:data=git(routes[p.name]['rev'],routes[p.name]['path'])
         else:data=git('54d3bfa48',pub+'/source/'+p.name)
         p.write_bytes(data)
     for name in ('product.patch','proof.patch'):
-        subprocess.run(['patch','-p1','-i',here/name],cwd=d,check=True,stdout=subprocess.DEVNULL)
+        subprocess.run(['patch','-p1','-i',selected/name],cwd=d,check=True,stdout=subprocess.DEVNULL)
     for n,r in ledger.items():assert digest((base/module(n)).with_suffix('.lean'))==r['source'],n
     env=dict(os.environ,LEAN_PATH=str(base),PATH=str(sdk)+':'+os.environ['PATH'])
     if args.candidate:
@@ -79,8 +87,8 @@ with tempfile.TemporaryDirectory(prefix='one-null-public-') as tmp:
     (d/'base.elf').write_bytes(git('2b4b49d3','tests/no-rpath-prebuild/no-rpath-i386'))
     subprocess.run(['python3',here/'variants.py'],cwd=d,check=True)
     for name,log in [('Cases','cases'),('Negative','negative'),('ByteCases','route')]:
-        shutil.copy2(here/(name+'.lean'),d)
+        shutil.copy2(fixture(name+'.lean'),d)
         got=command([sdk/'lean','-DwarningAsError=true',name+'.lean'],d,env)
-        assert got==(here/(log+'.log')).read_text(),(name,got)
+        assert got==fixture(log+'.log').read_text(),(name,got)
     for p,h in json.loads((here/'outputs.json').read_text()).items():assert digest(d/p)==h,p
-    print('Verified 195 source/facet records, four kernel roots and six literal output files.')
+    print(f'Verified {len(ledger)} source/facet records, four kernel roots and six literal output files.')
