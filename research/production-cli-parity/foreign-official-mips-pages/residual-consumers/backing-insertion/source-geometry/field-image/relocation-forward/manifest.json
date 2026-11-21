@@ -1,0 +1,107 @@
+{
+  "parent": "54d9feeae8cf00203810a2b38f60bb3a05eb5a51",
+  "files": {
+    "Cases-bindings.json.gz": {
+      "bytes": 8246,
+      "sha256": "a3ea7fb999590afdcdb07e7b21db339efe62d2fcd5af92e1e6361457472d7618"
+    },
+    "README.md": {
+      "bytes": 5184,
+      "sha256": "5d835dcf31c933914eec048163efeae820c3a4b9d282d66df985d44a3c320d4c"
+    },
+    "Retained-bindings.json.gz": {
+      "bytes": 7660,
+      "sha256": "04007767cea1c1f7fb0e3a91fc3d23e5931fa77787bafc5dddc0a6c3fa471a69"
+    },
+    "SoleCases-bindings.json.gz": {
+      "bytes": 7938,
+      "sha256": "b1fb21afc30b41fc611a6fdda253549a99a09ec4599b33d2b54e41956d481d2d"
+    },
+    "SoleRetained-bindings.json.gz": {
+      "bytes": 7354,
+      "sha256": "84803605d479cf62d036b4cd5b7c645b158e98bd4cab1d40548d8d5ec08d53a2"
+    },
+    "cases-final.log": {
+      "bytes": 135,
+      "sha256": "8504b90cb40879604af7b412cdad0ceff2e17d8717a921e968cead62ed7a02de"
+    },
+    "comparison/BackingQuery.lean": {
+      "bytes": 2237,
+      "sha256": "2423c7c9b3fb636ac520fc6831a77c7030eb065edfdac21b4b74425bfecf90f5"
+    },
+    "comparison/Cases.lean": {
+      "bytes": 8352,
+      "sha256": "5307a0535e09e249eb393d53d9506124b1243bf7a0dde3aa8fd4eb07871b8f59"
+    },
+    "comparison/Forward.lean": {
+      "bytes": 3111,
+      "sha256": "9465f6a8d532761b367fa4945bd399efe019aa74ee7f0b272413a7157d3f5f81"
+    },
+    "comparison/FreshForward.lean": {
+      "bytes": 1135,
+      "sha256": "3d36029630ef1f43bc84e3b9d7437df7718c1c1bf5a4555260d96fb14922cf74"
+    },
+    "comparison/ProfileControl.lean": {
+      "bytes": 1286,
+      "sha256": "4d91b1d342a9bbc5e5f63bff1e3b08e0d2e4b924a0ead78016fe6eaeb74b4376"
+    },
+    "comparison/Retained.lean": {
+      "bytes": 3048,
+      "sha256": "b1479b23a8cab0fe89eb24d3838103111a2b2e1f41b97d4bb736a77e81886974"
+    },
+    "cost.json": {
+      "bytes": 717,
+      "sha256": "f8d5404fa8988c6e937379c644969eea266330adcd81b22290f985af67cecf43"
+    },
+    "kernel-retained.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "kernel-sole.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "replay.log": {
+      "bytes": 633,
+      "sha256": "aacc3b4da405b89148b1e88d3b36258e5884920180d32a7c9f49ce4d87a71df3"
+    },
+    "replay.py": {
+      "bytes": 4752,
+      "sha256": "b4fe1ad10a2177fc247dfe5eee7dfbd327a99761b5d05f75f68db03a33d7c9f3"
+    },
+    "reuse.json": {
+      "bytes": 1024,
+      "sha256": "20d422f270ccfc1eaad5cd00e049293671ed180392c55fb620aefb6f7b97fb24"
+    },
+    "sole-cases.log": {
+      "bytes": 135,
+      "sha256": "8504b90cb40879604af7b412cdad0ceff2e17d8717a921e968cead62ed7a02de"
+    },
+    "source/RuntimeElection.lean": {
+      "bytes": 2760,
+      "sha256": "2c6be4fbaf864d8df355940d9f025a83d175d987dc6f8a5d51e4a2719e3fabf8"
+    },
+    "source/SoleCases.lean": {
+      "bytes": 8148,
+      "sha256": "120e4cb5d624e3a04ab9e31a20b2dbd0bf012bb391a5ae6a50ce6467a724959b"
+    },
+    "source/SoleForward.lean": {
+      "bytes": 1979,
+      "sha256": "6bd0188c284d9eb5d19ef5912f1b1d3847dd35cae4650e910cc47406c9a24d39"
+    },
+    "source/SoleProfileControl.lean": {
+      "bytes": 1903,
+      "sha256": "531576af043154bd975cd20ba1b9df4287e72f6f3a8f490d0411e7ee812ea3e6"
+    },
+    "source/SoleRetained.lean": {
+      "bytes": 3307,
+      "sha256": "13c71b58e38f6d81d04e791ea5f870b0d0db99a8a2f3d5e95e7ffc5f36a19228"
+    },
+    "source/Windows.lean": {
+      "bytes": 610,
+      "sha256": "e50daaf11c32244f60018945b6da6619706e1871c497cca5ac4e650ce33b40a4"
+    }
+  },
+  "verification": "strict complete new proof subset replay + both finite controls + two kernels PASS; no new product/native build",
+  "coldReplay": "provided, not executed by this lane"
+}
