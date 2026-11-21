@@ -35,7 +35,20 @@
         "fail": 1,
         "skip": 1
       },
-      "scope": "Historical case 60 expects a different diagnostic. Revised case 60 and expanded case 61 passed separately."
+      "scope": "Historical case 60 expects a different diagnostic. Revised case 60 and expanded case 61 passed separately.",
+      "upstream_configured": {
+        "pass": 64,
+        "fail": 0,
+        "skip": 9
+      },
+      "upstream_additional": {
+        "invalid-elf": "pass"
+      },
+      "product_local": {
+        "pass": 80,
+        "fail": 0,
+        "skip": 1
+      }
     },
     "relationship": "Fast-forward of the selected 678 path product. Corrected after the joined b53 comparison regressed on empty file and memory extents. Complete old-success compatibility and stationary proofs remain bound to their prior explicit source hashes.",
     "branch": "integration/lean-elf",
