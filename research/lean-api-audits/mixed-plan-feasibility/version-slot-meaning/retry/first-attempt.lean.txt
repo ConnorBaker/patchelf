@@ -1,0 +1,31 @@
+set_option maxRecDepth 8192 in
+theorem originalPlan (src path pairs s) : mixedPathPlan src path pairs s =
+    NeededReplacement.mixedPathPlan src path pairs s false := by rfl
+
+set_option linter.unusedSimpArgs false
+theorem preserved {src path pairs dst} (before : mixedPathSpelling src path pairs = .ok dst) :
+    NeededReplacement.mixedPathSpelling src path pairs = .ok dst := by
+  unfold mixedPathSpelling at before
+  unfold NeededReplacement.mixedPathSpelling
+  cases hs : elect src with
+  | error e => simp [hs,bind,Except.bind] at before
+  | ok z =>
+    cases z with
+    | none => simp [hs,bind,Except.bind,throw,MonadExceptOf.throw] at before
+    | some s =>
+      cases hp : mixedPathPlan src path pairs s with
+      | error e => simp [hs,hp,bind,Except.bind] at before
+      | ok ws =>
+        have hp' := (originalPlan src path pairs s).symm.trans hp
+        cases ht : elect (emit src ws) with
+        | error e => simp [hs,hp,ht,bind,Except.bind] at before
+        | ok z =>
+          cases z with
+          | none => simp [hs,hp,ht,bind,Except.bind,throw,MonadExceptOf.throw] at before
+          | some t =>
+            by_cases h : (s.objectData == t.objectData &&
+                rolesMeaning s.view.format s.roles pairs == rolesMeaning t.view.format t.roles []) = true
+            · simpa [hs,hp,hp',ht,h,need,bind,Except.bind,pure,Except.pure] using before
+            · simp [hs,hp,ht,h,need,bind,Except.bind,throw,MonadExceptOf.throw] at before
+#print axioms preserved
+end Patchelf.Elf.NeededReplacement.Historical
