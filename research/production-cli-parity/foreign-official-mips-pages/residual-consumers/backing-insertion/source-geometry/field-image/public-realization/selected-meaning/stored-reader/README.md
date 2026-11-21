@@ -1,0 +1,7 @@
+# Stored RUNPATH dispatch on an ELF32 source
+
+`StoredRunpath.read_narrow` proves that an original successful `view src` with `v.format.wide = false` forces `StoredRunpath.read src` to return an error. Both mode branches can use the same result. No path, MIPS machine, feature, cache or source table layout condition is required. The theorem leaves the first diagnostic intact. In particular, a failed table or scalar read may precede the reader's AArch64 guard.
+
+A successful direct view and a successful traced table query would both carry the format from the same original ELF identification bytes. Only those format projections are needed. Successful execution of the stored reader would then satisfy its explicit ELF64/AArch64 guard. This contradicts the supplied ELF32 width.
+
+The proof adds 54 research lines. Its two unchanged research imports cost 36 lines in total and are available at cb90a9b7e6edc21a3c260da3e612a50a451c4f40 in research/production-cli-parity/runpath-runtime-refinement/aarch64-stored-production/current-removal/composition/original-source as Trace.lean and Origin.lean. Compile those two modules, then NarrowStored.lean, using the selected 799 product and Lean 4.29.1. The strict build and independent leanchecker passed; the public theorem uses propext, Classical.choice and Quot.sound. The tested NarrowStored.olean SHA-256 was 174e6e777228c457d4c698b5bd8966f9c064d7749e6b752f4cf34555915e3c00.
