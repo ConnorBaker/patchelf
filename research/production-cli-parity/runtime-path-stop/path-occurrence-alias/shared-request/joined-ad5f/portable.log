@@ -1,0 +1,19 @@
+Patchelf.Elf.ShrinkPath
+Patchelf.Elf.ResolutionCacheIO
+Patchelf.CLI
+Patchelf.CLI.OldSections
+Patchelf.CLI.Maps
+Patchelf.CLI.FlagArgs
+Patchelf.CLI.PathSharing
+Patchelf.CLI.RenameNames
+Patchelf.CLI.PathOccurrences
+Patchelf.CLI.PathRows
+Patchelf.CLI.Flags
+Patchelf.Main
+12
+142 331 33435 29979
+'Patchelf.CLI.OccurrenceComparison.goal_exact' depends on axioms: [propext, Quot.sound]
+'Patchelf.CLI.OccurrenceComparison.shrink_exact' depends on axioms: [propext, Quot.sound]
+'Patchelf.CLI.OccurrenceComparison.writer_selection' depends on axioms: [propext, Quot.sound]
+'Patchelf.CLI.OccurrenceComparison.secondary_exact' depends on axioms: [propext, Quot.sound]
+142 modules, exact source/facets/edges, kernel, both growth diagnostics and 160 paired write comparisons passed
