@@ -1,0 +1,55 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 476094747..5e657ba52 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -790,6 +790,41 @@ def i386PathObjects (src : ByteArray) : Except String (List ClassView.ObjectValu
+   let some layers := v.i386Pages src | throw "missing i386 object mapping"
+   ClassView.objectValues v src layers (← ClassView.objectLocations v src)
+ 
++/-- Read the ELF32 symbol ordinal in each elected relocation.
++    RELR and symbol-free relocations have no import operand. -/
++def i386ImportUses (f : ClassView.Format) (t : ClassView.RelocationTable) := Id.run do
++  let mut uses := #[]
++  if t.kind == 36 then return uses
++  let stride := if t.kind == 7 then 12 else 8
++  for i in [:t.records.size / stride] do
++    let info := f.read t.records (i*stride+4) 4
++    let ordinal := info >>> 8
++    let kind := info % 256
++    if ordinal != 0 && kind != 0 && kind != 8 && kind != 42 then
++      uses := uses.push (t.role,kind,ordinal)
++  return uses
++
++/-- The symbol prefix ends at the greatest actual relocation ordinal.
++    Its extent is independent of the named section and hash cardinality. -/
++def i386Imports (src : ByteArray) : Except String (List ClassView.PathVersionNeeds.Imports) := do
++  let v ← ClassView.view src
++  let some layers := v.i386Pages src | throw "missing i386 import mapping"
++  (← v.i386ProgramRoles src layers).mapM fun origin => do
++    let #[extent] := v.dynamicExtents src origin | throw "expected one runtime DYNAMIC"
++    let rows ← v.activeRuntimeRows src extent.pos extent.len (some layers)
++    let tables ← v.observeRelocationRows src (some layers) rows (fun f _ t _ => i386ImportUses f t) false
++    let uses := tables.flatten
++    if uses.isEmpty then return #[]
++    let addr ← ClassView.dynamicValue rows 6 "ambiguous SYMTAB" "missing SYMTAB"
++    let stride ← ClassView.dynamicValue rows 11 "ambiguous SYMENT" "missing SYMENT"
++    ClassView.need (stride == v.format.symbol.size) "invalid i386 SYMENT"
++    let count := uses.foldl (fun n u => max n (u.2.2+1)) 0
++    ClassView.need (count*stride ≤ src.size) "unbacked i386 symbol prefix"
++    let pool := (← v.mappedPool src layers rows).2
++    let names ← ClassView.StoredRunpath.names v.format (← v.runtimeBytes (some layers) src addr (count*stride)) pool
++    let role : ClassView.PathNameRole := ⟨extent,origin,layers,rows,pool,#[names],#[],uses⟩
++    ClassView.PathVersionNeeds.roleImports src v role (← ClassView.PathVersionNeeds.role src v role)
++
+ /-- Apply the two requests in upstream order. Each original table keeps its own
+     dependency order. Check the emitted cache-adjusted image before the sole write. -/
+ def classOsAbiPath (isI386 : Bool) (a pathArgs : FlagArgs) (opts : Options) (path : System.FilePath)
+@@ -810,6 +845,8 @@ def classOsAbiPath (isI386 : Bool) (a pathArgs : FlagArgs) (opts : Options) (pat
+       ClassView.need ((← i386PathObjects input) == (← i386PathObjects out))
+         "OS ABI and path edit changes an i386 object value"
+       ClassView.retainRuntimeRelocations input out
++      ClassView.need ((← i386Imports input) == (← i386Imports out))
++        "path edit changes an i386 relocated import"
+       return out
+     let after ← ClassView.view out
+     let linked ← before.dynamicStrings input
