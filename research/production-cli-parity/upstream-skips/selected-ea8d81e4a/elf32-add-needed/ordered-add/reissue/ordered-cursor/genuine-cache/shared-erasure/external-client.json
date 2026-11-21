@@ -1,0 +1,125 @@
+{
+  "observations": "Stock i386 glibc under QEMU. LD_LIBRARY_PATH supplies both providers to permit the changed executable to reach its compiled reader. Compare the entire stdout with independently mapped raw bytes. Rows new and cpp identify candidate and upstream editors.",
+  "cases": [
+    {
+      "input": "cached",
+      "file_sha256": "f48fc746a718e132fadbd5f7ae61e1a52f065a9c4957d7bec825cf44aef7a6c8",
+      "compiled_address": "0x80025b0",
+      "fixed_name_sha256": [
+        "cbed72b9b6fa43e272f061204e58f16f33bab5165f1026188d36b129eb6ea5eb",
+        "a7b8968970f564067f1453e64c72a71f38dd8b170fc6d08da4483fd3bcb856d7",
+        "56f2801c09cc61f93402e7f0a98d93e919cda3496dc2aac6e00449af4fee396b"
+      ],
+      "fixed_name_lengths": [
+        194,
+        204,
+        246
+      ],
+      "fixed_expected_count": 3,
+      "fixed_agrees": true,
+      "active_names": [
+        "libbar.so",
+        "libfoo.so",
+        "libc.so.6"
+      ],
+      "active_agrees": true,
+      "raw_stdout_sha256_lazy_and_eager": "8881de14812d7bc83224103057e9b1fb84d16ac315b3f6c1ed0bedfc63acce29"
+    },
+    {
+      "input": "new/readd",
+      "file_sha256": "1ede5bfbcf6a3ed831b033d00a56b45fe31538434a105b6bce490803a4910e6c",
+      "compiled_address": "0x80025b0",
+      "fixed_name_sha256": [
+        "cbed72b9b6fa43e272f061204e58f16f33bab5165f1026188d36b129eb6ea5eb",
+        "a7b8968970f564067f1453e64c72a71f38dd8b170fc6d08da4483fd3bcb856d7",
+        "56f2801c09cc61f93402e7f0a98d93e919cda3496dc2aac6e00449af4fee396b"
+      ],
+      "fixed_name_lengths": [
+        194,
+        204,
+        246
+      ],
+      "fixed_expected_count": 4,
+      "fixed_agrees": false,
+      "active_names": [
+        "libbar.so",
+        "libfoo.so",
+        "libc.so.6"
+      ],
+      "active_agrees": true,
+      "raw_stdout_sha256_lazy_and_eager": "8881de14812d7bc83224103057e9b1fb84d16ac315b3f6c1ed0bedfc63acce29"
+    },
+    {
+      "input": "new/changed",
+      "file_sha256": "bed7e1bd256d2c9f1b1ea28754087ce12e1c81c1ee5a0bd09122a10442cbffc3",
+      "compiled_address": "0x80025b0",
+      "fixed_name_sha256": [
+        "cbed72b9b6fa43e272f061204e58f16f33bab5165f1026188d36b129eb6ea5eb",
+        "a7b8968970f564067f1453e64c72a71f38dd8b170fc6d08da4483fd3bcb856d7",
+        "56f2801c09cc61f93402e7f0a98d93e919cda3496dc2aac6e00449af4fee396b"
+      ],
+      "fixed_name_lengths": [
+        194,
+        204,
+        246
+      ],
+      "fixed_expected_count": 4,
+      "fixed_agrees": false,
+      "active_names": [
+        "libfoo.so",
+        "libfoo.so",
+        "libc.so.6"
+      ],
+      "active_agrees": true,
+      "raw_stdout_sha256_lazy_and_eager": "e84dafabbfa4c314af1420ec5c24293d902b301c474c1d67e3c41b2474c61622"
+    },
+    {
+      "input": "cpp/readd",
+      "file_sha256": "d307d2afe65c524f8625e9f843d6383a2a2527ab95c3cac6be93e06f2e753a60",
+      "compiled_address": "0x80025b0",
+      "fixed_name_sha256": [
+        "cbed72b9b6fa43e272f061204e58f16f33bab5165f1026188d36b129eb6ea5eb",
+        "a7b8968970f564067f1453e64c72a71f38dd8b170fc6d08da4483fd3bcb856d7",
+        "56f2801c09cc61f93402e7f0a98d93e919cda3496dc2aac6e00449af4fee396b"
+      ],
+      "fixed_name_lengths": [
+        194,
+        204,
+        246
+      ],
+      "fixed_expected_count": 4,
+      "fixed_agrees": false,
+      "active_names": [
+        "libbar.so",
+        "libfoo.so",
+        "libc.so.6"
+      ],
+      "active_agrees": true,
+      "raw_stdout_sha256_lazy_and_eager": "8881de14812d7bc83224103057e9b1fb84d16ac315b3f6c1ed0bedfc63acce29"
+    },
+    {
+      "input": "cpp/changed",
+      "file_sha256": "7ccd6337982a0b39f65be13da0d0e03e5bc6ae8ecf212514af5d114538224a3b",
+      "compiled_address": "0x80025b0",
+      "fixed_name_sha256": [
+        "cbed72b9b6fa43e272f061204e58f16f33bab5165f1026188d36b129eb6ea5eb",
+        "a7b8968970f564067f1453e64c72a71f38dd8b170fc6d08da4483fd3bcb856d7",
+        "56f2801c09cc61f93402e7f0a98d93e919cda3496dc2aac6e00449af4fee396b"
+      ],
+      "fixed_name_lengths": [
+        194,
+        204,
+        246
+      ],
+      "fixed_expected_count": 4,
+      "fixed_agrees": false,
+      "active_names": [
+        "libfoo.so",
+        "libfoo.so",
+        "libc.so.6"
+      ],
+      "active_agrees": true,
+      "raw_stdout_sha256_lazy_and_eager": "e84dafabbfa4c314af1420ec5c24293d902b301c474c1d67e3c41b2474c61622"
+    }
+  ]
+}
