@@ -1,0 +1,226 @@
+{
+  "machine": "aarch64",
+  "page": 4096,
+  "glibc": "glibc 2.39",
+  "selected": "5a55eeee92ded6f165c7e4ee74a17791fd50ed72b5aa29359b654f2f306a5342",
+  "upstream": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "cases": {
+    "installed": {
+      "source": {
+        "sha256": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+        "rpath": "$ORIGIN/",
+        "strtab_va": 29240,
+        "strtab_file": 29240,
+        "versym_va": 44366,
+        "status": 0,
+        "calls": [
+          "before dlopen",
+          "after dlopen",
+          "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+          "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+        ]
+      },
+      "certified_clean": {
+        "sha256": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+        "rpath": "$ORIGIN/../lib",
+        "strtab_va": 983144,
+        "strtab_file": 983144,
+        "versym_va": 44366,
+        "status": 0,
+        "calls": [
+          "before dlopen",
+          "after dlopen",
+          "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+          "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+        ]
+      },
+      "selected": {
+        "exit": 0,
+        "diagnostic": "",
+        "output": {
+          "sha256": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+          "rpath": "$ORIGIN/../lib",
+          "strtab_va": 983144,
+          "strtab_file": 983144,
+          "versym_va": 44366,
+          "status": 0,
+          "calls": [
+            "before dlopen",
+            "after dlopen",
+            "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+          ]
+        }
+      },
+      "upstream": {
+        "exit": 0,
+        "diagnostic": "",
+        "output": {
+          "sha256": "80cf262278ad6c1a45643f94dbfab7e63867eca19cb8c2fced5e618590870bf1",
+          "rpath": "$ORIGIN/../lib",
+          "strtab_va": 1187968,
+          "strtab_file": 1122432,
+          "versym_va": 44366,
+          "status": 0,
+          "calls": [
+            "before dlopen",
+            "after dlopen",
+            "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+          ]
+        }
+      }
+    },
+    "slack": {
+      "source": {
+        "sha256": "ce48efa3ba0fea75d5a40a651626046edcc99cc20b8f23d0daddbad103ee6885",
+        "rpath": "$ORIGIN/",
+        "strtab_va": 29240,
+        "strtab_file": 29240,
+        "versym_va": 983144,
+        "status": 0,
+        "calls": [
+          "before dlopen",
+          "after dlopen",
+          "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+          "VERSYM 1272 1272 fbb4fa31c3fa0c14ccb3fe426e39dcad529b17e379309c0adbe27fcc93feba50"
+        ]
+      },
+      "certified_clean": {
+        "sha256": "6910b2be1eefa155633b7eb65199fdd3b411f5f6b5096910a8e812435e46c071",
+        "rpath": "$ORIGIN/../lib",
+        "strtab_va": 983144,
+        "strtab_file": 983144,
+        "versym_va": 983144,
+        "status": -11,
+        "calls": [
+          "before dlopen"
+        ]
+      },
+      "selected": {
+        "exit": 1,
+        "diagnostic": "patchelf: short spelling requires bounded supported consumers",
+        "output": null
+      },
+      "upstream": {
+        "exit": 0,
+        "diagnostic": "",
+        "output": {
+          "sha256": "80cf262278ad6c1a45643f94dbfab7e63867eca19cb8c2fced5e618590870bf1",
+          "rpath": "$ORIGIN/../lib",
+          "strtab_va": 1187968,
+          "strtab_file": 1122432,
+          "versym_va": 44366,
+          "status": 0,
+          "calls": [
+            "before dlopen",
+            "after dlopen",
+            "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+          ]
+        }
+      }
+    },
+    "word": {
+      "source": {
+        "sha256": "76fa86548f2c1445ff0f18a8ecb4e09500d43099eb7cb770d0013b09f418b23a",
+        "rpath": "$ORIGIN/",
+        "strtab_va": 29240,
+        "strtab_file": 29240,
+        "versym_va": 1110930,
+        "status": -11,
+        "calls": [
+          "before dlopen"
+        ]
+      },
+      "certified_clean": {
+        "sha256": "31860b4044ba0135c1edec39b72da6e28ee98beb4e6402bcaf9f42f707999e22",
+        "rpath": "$ORIGIN/../lib",
+        "strtab_va": 983144,
+        "strtab_file": 983144,
+        "versym_va": 1110930,
+        "status": -11,
+        "calls": [
+          "before dlopen"
+        ]
+      },
+      "selected": {
+        "exit": 1,
+        "diagnostic": "patchelf: short spelling requires bounded supported consumers",
+        "output": null
+      },
+      "upstream": {
+        "exit": 0,
+        "diagnostic": "",
+        "output": {
+          "sha256": "80cf262278ad6c1a45643f94dbfab7e63867eca19cb8c2fced5e618590870bf1",
+          "rpath": "$ORIGIN/../lib",
+          "strtab_va": 1187968,
+          "strtab_file": 1122432,
+          "versym_va": 44366,
+          "status": 0,
+          "calls": [
+            "before dlopen",
+            "after dlopen",
+            "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+          ]
+        }
+      }
+    },
+    "missing": {
+      "source": {
+        "sha256": "f0998a6a4d5f82650f28051c9cadc9407f51349b246ddb99cd7543ef23c691d8",
+        "rpath": "$ORIGIN/",
+        "strtab_va": 29240,
+        "strtab_file": 29240,
+        "versym_va": null,
+        "status": -11,
+        "calls": [
+          "before dlopen"
+        ]
+      },
+      "certified_clean": {
+        "sha256": "dbe6bc64effc17a5b27945c48e599f05c064bce4df31e5275d558237462ee398",
+        "rpath": "$ORIGIN/../lib",
+        "strtab_va": 983144,
+        "strtab_file": 983144,
+        "versym_va": null,
+        "status": -11,
+        "calls": [
+          "before dlopen"
+        ]
+      },
+      "selected": {
+        "exit": 0,
+        "diagnostic": "",
+        "output": {
+          "sha256": "dbe6bc64effc17a5b27945c48e599f05c064bce4df31e5275d558237462ee398",
+          "rpath": "$ORIGIN/../lib",
+          "strtab_va": 983144,
+          "strtab_file": 983144,
+          "versym_va": null,
+          "status": -11,
+          "calls": [
+            "before dlopen"
+          ]
+        }
+      },
+      "upstream": {
+        "exit": 0,
+        "diagnostic": "",
+        "output": {
+          "sha256": "2158e28f1d08216ca8a439361da0ea17ae24c835671e54527b2e0ed84eb1d71c",
+          "rpath": "$ORIGIN/../lib",
+          "strtab_va": 1187968,
+          "strtab_file": 1122432,
+          "versym_va": null,
+          "status": -11,
+          "calls": [
+            "before dlopen"
+          ]
+        }
+      }
+    }
+  }
+}
