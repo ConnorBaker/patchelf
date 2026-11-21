@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import tarfile
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("variant", choices=["proof", "joint"])
@@ -16,7 +17,7 @@ parser.add_argument("--src", type=Path, action="append", required=True)
 methods = parser.add_mutually_exclusive_group()
 methods.add_argument("--reused", action="store_true")
 methods.add_argument("--full", action="store_true", help="historical complete reader certificate on the joint")
-methods.add_argument("--publish", choices=["historical","cells","slim"], help="original-source literal publication")
+methods.add_argument("--publish", choices=["historical","cells","slim","literal"], help="original-source literal publication")
 parser.add_argument("--control", type=Path)
 parser.add_argument("--fixtures", type=Path)
 parser.add_argument("--all-edges", action="store_true", help="resolve every inherited import again with the compiler")
@@ -65,17 +66,18 @@ with tempfile.TemporaryDirectory(prefix="versioned-imports-") as tmp:
             code = (packet/(prototype+".lean")).read_text()
             code = code.replace("import SourceImports","import ReusedImports").replace("OrderedImports","ReusedImports")
             (out/(target+".lean")).write_text(code)
-    if args.publish in ("cells","slim"):
+    if args.publish in ("cells","slim","literal"):
         for new,old in [("SelectedPublication","VersionedPublication"),("SelectedCase","PublishCase")]:
             code=(packet/"publication"/(old+".lean")).read_text()
             (out/(new+".lean")).write_text(code.replace("JointVersion","JoinedImport").replace("VersionedPublication","SelectedPublication"))
-    if args.publish=="slim":
+    if args.publish in ("slim","literal"):
         # The candidate changes only imports and the proof field returned for the guard.
         code=(packet/"publication/JoinedImport.lean").read_text()
         (out/"JoinedLite.lean").write_text(code.replace("import VersionCheck","import GuardOnly\nimport CrossVersionSections\nimport CacheNeed")
                                           .replace("JoinedImport","JoinedLite").replace("data.check","data.accepted"))
         (out/"SlimPublication.lean").write_text((out/"SelectedPublication.lean").read_text().replace("SelectedPublication","SlimPublication").replace("JoinedImport","JoinedLite"))
         (out/"SlimCase.lean").write_text((out/"SelectedCase.lean").read_text().replace("SelectedPublication","SlimPublication"))
+    extra = json.loads((packet/"publication/inherited-sources.json").read_text())
     built = set()
     def verify(name):
         if name in built:
@@ -100,6 +102,19 @@ with tempfile.TemporaryDirectory(prefix="versioned-imports-") as tmp:
                 if patched.returncode==0 and sha(local)==expected:
                     source = local
                     break
+        if source is None and name in extra:
+            entry=extra[name]
+            path=packet/entry["file"]
+            if "member" in entry:
+                with tarfile.open(path) as archive:
+                    data=archive.extractfile(entry["member"]).read()
+            else:
+                data=path.read_bytes()
+            archived=out/"inherited-sources"/relative(name,".lean")
+            archived.parent.mkdir(parents=True,exist_ok=True)
+            archived.write_bytes(data)
+            assert sha(archived)==expected,name
+            source=archived
         if source is None and args.publish and "blob" in pin:
             rel=relative(name,".lean")
             archived=out/"inherited-sources"/rel
@@ -137,7 +152,7 @@ with tempfile.TemporaryDirectory(prefix="versioned-imports-") as tmp:
     if args.reused:
         targets = ["ReusedCase","ReusedControls"] if is_public else ["ReusedCallback"]
     if args.publish:
-        targets = ["SlimCase","SamePublication"] if args.publish=="slim" else ["SelectedCase" if args.publish=="cells" else "PublishCase"]
+        targets = (["VersionedLiteral","SlimCase"] if args.fixtures else ["VersionedLiteral"]) if args.publish=="literal" else ["SlimCase","SamePublication"] if args.publish=="slim" else ["SelectedCase" if args.publish=="cells" else "PublishCase"]
     if args.full:
         assert is_public
         targets = ["JointVersionCase","OldCheck"]
@@ -166,7 +181,7 @@ with tempfile.TemporaryDirectory(prefix="versioned-imports-") as tmp:
             assert sha(src)==results["inputs"][k]["source"] and sha(req)==results["inputs"][k]["request"]
             for mode in (("plain",) if args.reused else ("plain","forced")):
                 if args.publish:
-                    driver = "SlimCase.lean" if args.publish=="slim" else "SelectedCase.lean" if args.publish=="cells" else "PublishCase.lean"
+                    driver = "SlimCase.lean" if args.publish in ("slim","literal") else "SelectedCase.lean" if args.publish=="cells" else "PublishCase.lean"
                     actual = out/(k+"-"+mode+"-prediction")
                     run([sdk/"lean","--run",driver,src,req,actual,mode])
                     assert sha(actual)==results["publication"][k+"-"+mode]["expected"],(k,mode)
