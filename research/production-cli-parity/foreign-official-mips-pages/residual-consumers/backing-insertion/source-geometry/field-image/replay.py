@@ -13,7 +13,9 @@ parser.add_argument("--source-layout", action="store_true", help="also recheck e
 parser.add_argument("--public-growth", action="store_true", help="also prove the two prior choices decline from original resources")
 parser.add_argument("--finished-allocation", action="store_true", help="prove the finishing checks from source field rights and run counted operands")
 parser.add_argument("--public-realization", action="store_true", help="derive the complete checked forced MIPS setter from the original source")
+parser.add_argument("--mapped-counted", action="store_true", help="include actual per-page counted PHT path observations in the public realization replay")
 args = parser.parse_args()
+args.public_realization |= args.mapped_counted
 if args.public_realization:
     args.finished_allocation = True
 if args.finished_allocation:
@@ -132,5 +134,6 @@ with tempfile.TemporaryDirectory(prefix="mips-field-image-") as tmp:
     if args.finished_allocation:
         run(sys.executable, packet / "finished-allocation" / "rebind.py")
     if args.public_realization:
-        run(sys.executable, packet / "public-realization" / "replay.py", "--sdk", sdk.parent, "--prepared", d, "--base", base)
+        run(sys.executable, packet / "public-realization" / "replay.py", "--sdk", sdk.parent, "--prepared", d, "--base", base,
+            *(["--mapped"] if args.mapped_counted else []))
 print("Replayed 2 source witnesses, 2 public files and 45 single-assignment withdrawals")
