@@ -776,6 +776,12 @@ def preferredPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray) : IO
   | some source => IO.ofExcept (PathOccurrences.checkOrRepair input source path opts.forceRpath out)
   | none => pure out
 
+/-- Project the path setter and its publication arguments after recognizing both setters.
+    Prefix filtering is consumed only by SHRINK. Its flag still excludes this branch. -/
+def FlagArgs.groupedSetArgs (a : FlagArgs) : FlagArgs :=
+  {a with values := a.values.filter (fun kv => kv.1 != "--set-os-abi" && kv.1 != "--allowed-rpath-prefixes")
+          flags := a.flags.filter (!["--print-os-abi","--print-rpath"].contains ·)}
+
 /-- Apply the two requests in upstream order. Each original table keeps its own
     dependency order. Check the emitted cache-adjusted image before the sole write. -/
 def mipsOsAbiPath (a pathArgs : FlagArgs) (opts : Options) (path : System.FilePath)
@@ -822,8 +828,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
   let foreign := input[4]? == some 1 || input[5]? == some 2
   if input[4]? == some 1 then
     if let (some abi, some text) := (a.value "--set-os-abi", a.pathValue "--set-rpath") then
-      let pathArgs := {a with values := a.values.filter (·.1 != "--set-os-abi")
-                              flags := a.flags.filter (!["--print-os-abi","--print-rpath"].contains ·)}
+      let pathArgs := a.groupedSetArgs
       let format := ClassView.Format.mk false (input[5]? == some 2)
       if pathArgs.ordinaryPathSet && format.field input format.header 0 .machine == 8 then
         return ← mipsOsAbiPath a pathArgs opts path input text abi
