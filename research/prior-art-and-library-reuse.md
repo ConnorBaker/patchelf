@@ -1,5 +1,7 @@
 # Prior art and library reuse in the Lean ELF design
 
+For an in-bounds write schedule, Lean core’s reversal equation for list folds connects the first-covering assignment in `StoredNeeded.emit` to the last-covering assignment in the ordered ELF encoder. The actual MIPS cache license implies this bound. Root recompiled the law on the selected file set, kernel-checked it and exercised partial, overlapping, empty-declared and outside writes. Directly substituting one writer for the other would require retaining the clipping and priority policies. The proposed import adds 217 lines to the small consumer’s dependency graph and saves no product code. [Proof, controls and core references](production-cli-parity/byte-roundtrip/encoding-writes/licensed-overlay/README.md).
+
 Lean 4.29.1 already gives `ByteArray.copySlice_eq_append`. The port’s encoder overwrites the whole requested slice only if it fits. Using the core copy inside that exact guard preserves the reject-with-original behavior at the upper boundary. Supplying full-buffer copy or one indexed-byte read to the same ordered write schedule yields the emitted file and its per-byte interpretation. When writers overlap, the last applicable write wins in both interpretations. The previous header, section and round-trip observers were rebound with their public signatures. The candidate drops 293 physical Lean lines before adding the separate shared path election. [Source equation, kernel replay and measured cost](production-cli-parity/byte-roundtrip/encoding-writes/README.md).
 
 
