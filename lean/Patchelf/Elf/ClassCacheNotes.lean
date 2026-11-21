@@ -57,6 +57,19 @@ def checkedPages (v : View) (program : Nat → Slot → Nat) (use : ProgramTable
     need (origins.all (· == v.pht.pos)) "runtime program table has conflicting page backing"
     return layers
 
+/-- Page sizes with a supported main-program PHT and a mapped loader name.
+    The kernel reads PT_INTERP from the file; glibc also registers its virtual name. -/
+def interpreterWorlds (v : View) (bs : ByteArray) : Except String (List Nat) := do
+  let f := v.format
+  let row := fun i => f.field bs f.program (v.phBase i)
+  let i ← uniqueIndex v.segments (·.kind == 3) "interpreter segment"
+  let p := row i
+  let worlds ← phtWorlds v row .linuxMain
+  worlds.mapM fun (page,layers,origins) => do
+    need (origins.all (· == v.pht.pos) &&
+      pageOrigin layers ⟨p .address,p .fileSize⟩ == some (p .offset)) "runtime interpreter origin differs"
+    return page
+
 /-- The proposed loader walks a PT_NOTE's memory extent at its virtual address.
     Keep every compatible page-world origin until the bytes are interpreted. -/
 def noteAreasIn (v : View) (size : Nat) (program : Nat → Slot → Nat) (worlds : List (List LoadPages)) :

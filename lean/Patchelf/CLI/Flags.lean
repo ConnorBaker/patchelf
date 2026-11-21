@@ -832,6 +832,15 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
             if let .error e := validateElfFile target.elf (preservedEmptySegments := true) then
               throw <| IO.userError s!"validate: {e.message}"
           return ← publishFlagFile a opts path input bytes
+        if foreign && v.segments.any (fun p => p.kind == 3 && p.file.len ≤ requested.size) then
+          let growth := do
+            let pages ← ClassView.interpreterWorlds v input
+            let out ← ClassView.growInterpreter v input requested (opts.pageSize.getD 4096)
+              (a.has "--no-clobber-old-sections")
+            let available ← ClassView.interpreterWorlds (← ClassView.view out) out
+            ClassView.need (pages.all available.contains) "interpreter lost a supported LOAD page size"
+            return out
+          if let .ok bytes := growth then return ← publishFlagFile a opts path input bytes
   let addAfterSet := foreign && (a.pathValue "--set-rpath").isSome && (a.bytesValue "--add-needed").isSome &&
     a.replacements.isEmpty && a.renames.isEmpty &&
     a.flags.all (fun k => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections",

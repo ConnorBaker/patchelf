@@ -499,6 +499,112 @@ def makeRoom (v : View) (source target : ByteArray) (area : Span) (page : Nat) :
     if origin ≥ cut then out ← f.put out f.sectionTable base .offset (origin+advance)
   return (advance,out)
 
+/-- Both compound and standalone edits relocate precisely the named section and its
+    agreeing interpreter segment, using the same file and virtual coordinates. -/
+def interpreterMove (v : View) (input : ByteArray) (s : Section) (newInterp : ByteArray)
+    (cursor cut virt : Nat) : Except String (Nat × Move) := do
+  let f := v.format
+  let prog := fun i => f.field input f.program (v.phBase i)
+  let pi ← uniqueIndex v.segments (·.kind == 3) "interpreter program"
+  let si ← uniqueIndex v.sections (· == s) "interpreter section"
+  let ip := prog pi
+  need (ip .offset == s.file.pos && ip .address == s.addr && ip .fileSize == s.file.len &&
+    ip .memorySize == s.file.len && (ip .physicalAddress == 0 || ip .physicalAddress == ip .address)) "interpreter owners differ"
+  let alignment := max 1 (f.field input f.sectionTable (v.shBase si) .alignment)
+  let pos := Layout.roundUp cursor alignment
+  let addr := virt+pos-cut
+  need (addr%alignment == 0 && (ip .alignment ≤ 1 || addr%ip .alignment == pos%ip .alignment))
+    "interpreter alignment"
+  need (v.exclusive s.file (some s) v.segments[pi]?) "shared old interpreter storage"
+  let payload := newInterp.push 0
+  return (pi,⟨si,s,⟨pos,payload.size⟩,addr,payload⟩)
+
+def writeMove (v : View) (source target : ByteArray) (m : Move) (pi : Option Nat) :
+    Except String ByteArray := do
+  let f := v.format
+  let mut out := target
+  for (slot,value) in [(Slot.offset,m.file.pos),(.address,m.addr),(.fileSize,m.file.len)] do
+    out ← f.put out f.sectionTable (v.shBase m.index) slot value
+  if let some i := pi then
+    let paddr := f.field source f.program (v.phBase i) .physicalAddress
+    for (slot,value) in [(Slot.offset,m.file.pos),(.address,m.addr),(.physicalAddress,if paddr == 0 then 0 else m.addr),
+        (.fileSize,m.file.len),(.memorySize,m.file.len)] do
+      out ← f.put out f.program (v.phBase i) slot value
+  return out
+
+def installMoves (base : ByteArray) (cut advance : Nat) (moves : Array Move) : ByteArray := Id.run do
+  let mut target := base
+  if advance != 0 then
+    target := target.extract 0 cut ++ ByteArray.mk (Array.replicate advance 0) ++ target.extract cut target.size
+  for m in moves do target := m.payload.copySlice 0 target m.file.pos m.file.len
+  return target
+
+def checkTailPages (v : View) (source : ByteArray) (load page : Nat) (virtualArea : Span)
+    (virt extra : Nat) : Except String Unit := do
+  let prog := fun i => v.format.field source v.format.program (v.phBase i)
+  let owner := prog load
+  for i in [:v.segments.size] do
+    let p := prog i
+    if i != load && p .kind == 1 then
+      let granule := max page (max (owner .alignment) (p .alignment))
+      for g in [page,granule] do
+        let lo := p .address / g * g
+        let hi := Layout.roundUp (p .address+p .memorySize) g
+        need (!virtualArea.overlaps ⟨lo,hi-lo⟩) "rounded LOAD collision"
+  need (Layout.roundUp virt page == Layout.roundUp (virt+extra) page)
+    "extension crosses a protection page"
+
+/-- Relocate only the interpreter at its mapped LOAD tail. All other DYNAMIC
+    bytes and string pools retain their storage or their transported file origin. -/
+def growInterpreter (v : View) (source path : ByteArray) (pageSize : Nat) (keepOld : Bool) :
+    Except String ByteArray := do
+  let s ← v.section source ".interp"
+  need (s.kind == 1 && s.file.len ≤ path.size && !path.isEmpty) "interpreter does not need growth"
+  let f := v.format
+  let row := fun i => f.field source f.program (v.phBase i)
+  let load ← uniqueIndex (Array.range v.segments.size) (fun i =>
+    let p := row i
+    p .kind == 1 && p .offset ≤ s.file.pos && s.file.pos+s.file.len ≤ p .offset+p .fileSize &&
+      p .address+s.file.pos == s.addr+p .offset) "interpreter LOAD"
+  let owner := row load
+  need (owner .fileSize == owner .memorySize && owner .flags &&& 6 == 4) "interpreter LOAD extent or access"
+  let cut := owner .offset+owner .fileSize
+  let virt := owner .address+owner .fileSize
+  let (pi,m) ← interpreterMove v source s path cut cut virt
+  let extra := m.file.pos+m.file.len-cut
+  let va : Span := ⟨virt,extra⟩
+  need (virt+extra ≤ 256^f.word && v.pht.pos+v.pht.len ≤ cut && v.ehdr.pos+v.ehdr.len ≤ cut &&
+    !v.sections.any (fun q => q.kind == 8 && va.overlaps ⟨q.addr,q.file.len⟩)) "interpreter tail exceeds available storage"
+  for (other,i) in v.segments.zipIdx do
+    if i != pi && other.kind != 0 && other.kind != 1 then
+      let observed : Span := ⟨row i .address,row i .memorySize⟩
+      need (!observed.overlaps va && (keepOld || !observed.overlaps ⟨s.addr,s.file.len⟩))
+        "interpreter move overlaps another program in memory"
+  let page := max 1 pageSize
+  checkTailPages v source load page va virt extra
+  let erased := if keepOld then source else
+    (ByteArray.mk (Array.replicate s.file.len 0)).copySlice 0 source s.file.pos s.file.len
+  let (advance,base) ← makeRoom v source erased ⟨cut,extra⟩ page
+  let mut out ← writeMove v source base m (some pi)
+  for slot in [Slot.fileSize,.memorySize] do
+    out ← f.put out f.program (v.phBase load) slot (owner .fileSize+extra)
+  out ← transportOwners v source out #[m]
+  out := installMoves out cut advance #[m]
+  let fresh ← view out
+  let p := fun i => f.field out f.program (fresh.phBase i)
+  let rows := (List.range fresh.segments.size).map p
+  let layers := (rows.filter fun r => r .kind == 1).map (loadPages page)
+  need (p pi .address == m.addr && pageOrigin layers ⟨m.addr,m.file.len⟩ == some m.file.pos &&
+    (← fresh.backing out m.addr m.file.len) == m.file && m.file.bytes out == path.push 0 &&
+    (← fresh.kernelInterpreter out) == InterpSection.visible path &&
+    (← fresh.interpreter out) == InterpSection.visible path) "inconsistent grown interpreter"
+  for (other,i) in v.segments.zipIdx do
+    if i != pi && other.kind != 1 && !(other.kind == 6 && other.file == v.pht) then
+      let some target := fresh.segments[i]? | throw "missing retained program"
+      need (other.file.within source.size && target.file.within out.size &&
+        other.file.bytes source == target.file.bytes out) "interpreter edit changes another program payload"
+  return out
+
 /-- Append a live row at the first terminator while retaining a second
     physical terminator with the same residual value. -/
 def Format.checkSpare (f : Format) (source : ByteArray) (table : Span) (index : Nat) :
@@ -590,23 +696,12 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
       if newInterp.size < s.file.len then
         target ← v.setInterpreter target newInterp
       else
-        let pi ← uniqueIndex v.segments (·.kind == 3) "interpreter program"
-        let si ← uniqueIndex v.sections (· == s) "interpreter section"
-        let ip := prog pi
-        need (ip .offset == s.file.pos && ip .address == s.addr && ip .fileSize == s.file.len &&
-          ip .memorySize == s.file.len && (ip .physicalAddress == 0 || ip .physicalAddress == ip .address)) "interpreter owners differ"
-        let alignment := max 1 (f.field input f.sectionTable (v.shBase si) .alignment)
-        let pos := Layout.roundUp cursor alignment
-        let addr := virt+pos-cut
-        need (addr%alignment == 0 && (ip .alignment ≤ 1 || addr%ip .alignment == pos%ip .alignment))
-          "interpreter alignment"
-        need (v.exclusive s.file (some s) v.segments[pi]?) "shared old interpreter storage"
+        let (pi,m) ← interpreterMove v input s newInterp cursor cut virt
         if !keepOld then
           let erased := ByteArray.mk (Array.replicate s.file.len 0)
           target := erased.copySlice 0 target s.file.pos s.file.len
-        let payload := newInterp.push 0
-        moves := moves.push ⟨si,s,⟨pos,payload.size⟩,addr,payload⟩
-        cursor := pos+payload.size
+        moves := moves.push m
+        cursor := m.file.pos+m.file.len
         interpPh := some pi
   let align := max 1 (f.field input f.sectionTable (v.shBase ds) .alignment)
   let pos := if extendPool then pool.file.pos else Layout.roundUp cursor align
@@ -641,16 +736,7 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
     need ((advance == 0 || mipsPath) && !v.sections.any (fun s => s.kind == 8 && virtualArea.overlaps ⟨s.addr,s.file.len⟩))
       "appended pool requires unowned backing"
   target := patched
-  for i in [:v.segments.size] do
-    let p := prog i
-    if i != load && p .kind == 1 then
-      let granule := max page (max (owner .alignment) (p .alignment))
-      for g in [page,granule] do
-        let lo := p .address / g * g
-        let hi := Layout.roundUp (p .address+p .memorySize) g
-        need (!virtualArea.overlaps ⟨lo,hi-lo⟩) "rounded LOAD collision"
-  need (Layout.roundUp virt page == Layout.roundUp (virt+extra) page)
-    "extension crosses a protection page"
+  checkTailPages v input load page virtualArea virt extra
   let dynSize := f.dynamic.size
   let count := dyn.file.len/dynSize
   let base := fun i => dyn.file.pos+i*dynSize
@@ -672,13 +758,7 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
     "dynamic string extent disagrees with section"
   -- All requests share the same class/endian field locations as their reads.
   for m in moves do
-    for (slot,value) in [(Slot.offset,m.file.pos),(.address,m.addr),(.fileSize,m.file.len)] do
-      target ← f.put target f.sectionTable (v.shBase m.index) slot value
-    if m.index != ds then
-      let some pi := interpPh | throw "missing interpreter owner"
-      for (slot,value) in [(Slot.offset,m.file.pos),(.address,m.addr),(.physicalAddress,if prog pi .physicalAddress == 0 then 0 else m.addr),
-                          (.fileSize,m.file.len),(.memorySize,m.file.len)] do
-        target ← f.put target f.program (v.phBase pi) slot value
+    target ← writeMove v input target m (if m.index == ds then none else interpPh)
   let loadSize := owner .fileSize + extra
   for slot in [Slot.fileSize,.memorySize] do target ← f.put target f.program (v.phBase load) slot loadSize
   if prepend then
@@ -693,9 +773,7 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   target ← f.put target f.dynamic (base insertionRow) .tag tag
   target ← f.put target f.dynamic (base insertionRow) .value pathIndex
   target ← transportOwners v input target moves
-  if advance != 0 then
-    target := target.extract 0 cut ++ ByteArray.mk (Array.replicate advance 0) ++ target.extract cut target.size
-  for m in moves do target := m.payload.copySlice 0 target m.file.pos m.file.len
+  target := installMoves target cut advance moves
   let checked ← view target
   target ← repairMipsRldMap v input checked target
   let fresh ← checked.dynamicStrings target
