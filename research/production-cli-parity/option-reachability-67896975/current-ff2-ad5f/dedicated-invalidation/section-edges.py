@@ -11,6 +11,8 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("reference", type=Path)
 parser.add_argument("candidate", type=Path)
 parser.add_argument("cached", type=Path)
+parser.add_argument("--clear-empty-target", action="store_true",
+                    help="expect the candidate to clear empty relocation targets")
 args = parser.parse_args()
 original = args.cached.read_bytes()
 assert hashlib.sha256(original).hexdigest() == "e1cba0cb730904a9c39a7bdb79a4fff0b8d008de31a9b19efa5045a7465e5382"
@@ -48,7 +50,8 @@ with tempfile.TemporaryDirectory() as scratch:
                                          dependency, "--output", dst, src], capture_output=True)
                 out = dst.read_bytes()
                 assert src.read_bytes() == data
-                refused = editor == "candidate" and kind in (4, 9) and dependency == "libfoo.so"
+                refused = (editor == "candidate" and not args.clear_empty_target and
+                           kind in (4, 9) and dependency == "libfoo.so")
                 assert (result.returncode != 0) == refused
                 if refused:
                     assert out == sentinel and b"dedicated licensed record" in result.stderr
