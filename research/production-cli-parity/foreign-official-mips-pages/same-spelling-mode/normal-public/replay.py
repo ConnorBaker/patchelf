@@ -7,7 +7,8 @@ ap.add_argument('--product',type=pathlib.Path,help='optional bound src/lib tier,
 ap.add_argument('--tmp-parent',type=pathlib.Path,default=pathlib.Path('/dev/shm'))
 a=ap.parse_args();here=pathlib.Path(__file__).resolve().parent
 repo=pathlib.Path(subprocess.check_output(['git','-C',here,'rev-parse','--show-toplevel'],text=True).strip())
-sdk=a.sdk_bin.resolve(); assert '4.29.1' in subprocess.check_output([sdk/'lean','--version'],text=True)
+sdk=a.sdk_bin.resolve(); version=subprocess.check_output([sdk/'lean','--version'],text=True)
+assert '4.29.1' in version and 'f72c35b3f637c8c6571d353742168ab66cc22c00' in version,version
 rev='38f532438ccdf52009fee3ab7a90dfb57005fb0d'
 base='research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/'
 vp=base+'virtual-readback/version-guards/';rp=base+'virtual-readback/retained-roles/'
