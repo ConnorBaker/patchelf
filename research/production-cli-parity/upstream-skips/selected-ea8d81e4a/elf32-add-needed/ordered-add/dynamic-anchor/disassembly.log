@@ -1,0 +1,79 @@
+
+client:	file format elf32-i386
+
+Disassembly of section .text:
+
+080013f0 <_start>:
+ 80013f0:      	xorl	%ebp, %ebp
+ 80013f2:      	popl	%esi
+ 80013f3:      	movl	%esp, %ecx
+ 80013f5:      	andl	$-0x10, %esp
+ 80013f8:      	pushl	%eax
+ 80013f9:      	pushl	%esp
+ 80013fa:      	pushl	%edx
+ 80013fb:      	calll	0x8001419 <_start+0x29>
+ 8001400:      	addl	$0x2260, %ebx           # imm = 0x2260
+ 8001406:      	pushl	$0x0
+ 8001408:      	pushl	$0x0
+ 800140a:      	pushl	%ecx
+ 800140b:      	pushl	%esi
+ 800140c:      	leal	-0x2243(%ebx), %eax
+ 8001412:      	pushl	%eax
+ 8001413:      	calll	0x8001570 <__libc_start_main@plt>
+ 8001418:      	hlt
+ 8001419:      	movl	(%esp), %ebx
+ 800141c:      	retl
+
+08001444 <main>:
+ 8001444:      	pushl	%ebx
+ 8001445:      	pushl	%edi
+ 8001446:      	pushl	%esi
+ 8001447:      	subl	$0x10, %esp
+ 800144a:      	movl	$0x3, (%esp)
+ 8001451:      	calll	0x8001580 <getauxval@plt>
+ 8001456:      	movl	%eax, %esi
+ 8001458:      	movl	$0x5, (%esp)
+ 800145f:      	calll	0x8001580 <getauxval@plt>
+ 8001464:      	xorl	%edi, %edi
+ 8001466:      	incl	%edi
+ 8001467:      	testl	%eax, %eax
+ 8001469:      	je	0x80014a9 <main+0x65>
+ 800146b:      	addl	$0x8, %esi
+ 800146e:      	xorl	%ebx, %ebx
+ 8001470:      	cmpl	$0x2, -0x8(%esi)
+ 8001474:      	je	0x800148c <main+0x48>
+ 8001476:      	incl	%ebx
+ 8001477:      	movl	$0x5, (%esp)
+ 800147e:      	calll	0x8001580 <getauxval@plt>
+ 8001483:      	addl	$0x20, %esi
+ 8001486:      	cmpl	%eax, %ebx
+ 8001488:      	jb	0x8001470 <main+0x2c>
+ 800148a:      	jmp	0x80014a9 <main+0x65>
+ 800148c:      	movl	$0x800037b, %ecx        # imm = 0x800037B
+ 8001491:      	movl	$0x80025b0, %edx        # imm = 0x80025B0
+ 8001496:      	calll	0x80014b2 <show>
+ 800149b:      	movl	(%esi), %edx
+ 800149d:      	movl	$0x8000384, %ecx        # imm = 0x8000384
+ 80014a2:      	calll	0x80014b2 <show>
+ 80014a7:      	xorl	%edi, %edi
+ 80014a9:      	movl	%edi, %eax
+ 80014ab:      	addl	$0x10, %esp
+ 80014ae:      	popl	%esi
+ 80014af:      	popl	%edi
+ 80014b0:      	popl	%ebx
+ 80014b1:      	retl
+
+Disassembly of section .init:
+
+08001520 <_init>:
+ 8001520:      	pushl	%ebx
+ 8001521:      	subl	$0x8, %esp
+ 8001524:      	calll	0x8001440 <__x86.get_pc_thunk.bx>
+ 8001529:      	addl	$0x2137, %ebx           # imm = 0x2137
+ 800152f:      	movl	-0x1008(%ebx), %eax
+ 8001535:      	testl	%eax, %eax
+ 8001537:      	je	0x800153b <_init+0x1b>
+ 8001539:      	calll	*%eax
+ 800153b:      	addl	$0x8, %esp
+ 800153e:      	popl	%ebx
+ 800153f:      	retl
