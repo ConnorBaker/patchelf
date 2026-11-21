@@ -1,0 +1,7 @@
+import Except.ok "[(some [0, 0, 2, 0]), (some [0, 0, 2, 0])] [(some [0, 0, 2, 128]), (some [0, 0, 2, 128])] same=true writes=#[4117, 20511] ok"
+already Except.ok "[(some [0, 0, 2, 128]), (some [0, 0, 2, 128])] [(some [0, 0, 2, 128]), (some [0, 0, 2, 128])] same=true writes=#[4117, 20511] ok"
+hidden Except.ok "[(some [0, 0, 2, 0]), (some [0, 0, 2, 0])] [(some [0, 0, 2, 128]), (some [0, 0, 2, 128])] same=false writes=#[4117, 20511] mixed edit changes mapped version, object or symbol"
+slot-one Except.ok "[(some [0, 0, 1, 0]), (some [0, 0, 1, 0])] [(some [0, 0, 1, 128]), (some [0, 0, 1, 128])] same=false writes=#[4117, 20511] mixed edit changes mapped version, object or symbol"
+lowbits Except.ok "[(some [0, 0, 2, 0]), (some [0, 0, 2, 0])] [(some [0, 0, 2, 129]), (some [0, 0, 2, 129])] same=false writes=#[4117, 20511] mixed edit changes mapped version, object or symbol"
+same-request Except.ok "[(some [0, 0, 2, 0]), (some [0, 0, 2, 0])] [(some [0, 0, 2, 1]), (some [0, 0, 2, 1])] same=true writes=#[4117, 20511] ok"
+distinct-request Except.ok "[(some [0, 0, 2, 0]), (some [0, 0, 2, 0])] [(some [0, 0, 2, 1]), (some [0, 0, 2, 1])] same=false writes=#[4117, 20511] mixed edit changes mapped version, object or symbol"
