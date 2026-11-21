@@ -1,0 +1,12 @@
+file-prefix.so: dynsym=false observations=10 FILE=#[(0, 4)] midpoint+3=#[70]
+file-prefix.so: dynsym=true observations=10 FILE=#[(0, 4)] midpoint+3=#[70]
+file-prefix.normal: dynsym=false observations=10 FILE=#[(0, 4)] midpoint+3=#[70]
+file-prefix.normal: dynsym=true observations=10 FILE=#[(0, 4)] midpoint+3=#[70]
+three.so: dynsym=false observations=10 FILE=#[(0, 3)] midpoint+3=#[0]
+three.so: dynsym=true observations=10 FILE=#[(0, 3)] midpoint+3=#[0]
+three.normal: dynsym=false observations=10 FILE=#[(0, 3)] midpoint+3=#[0]
+three.normal: dynsym=true observations=10 FILE=#[(0, 3)] midpoint+3=#[0]
+file-prefix.so -> file-prefix.normal: Except.ok ()
+three.so -> three.normal: Except.ok ()
+file-prefix.so -> three.normal: Except.error "initial object data changed"
+three.so -> file-prefix.normal: Except.error "initial object data changed"
