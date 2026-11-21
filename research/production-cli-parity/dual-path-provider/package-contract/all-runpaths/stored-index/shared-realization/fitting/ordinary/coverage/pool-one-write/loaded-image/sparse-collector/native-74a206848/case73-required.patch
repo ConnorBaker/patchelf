@@ -1,0 +1,10 @@
+--- a/lean/tests/fixtures/split-bss.py
++++ b/lean/tests/fixtures/split-bss.py
+@@ -64,6 +64,7 @@
+             run = subprocess.run([TOOL, "--force-rpath", "--set-rpath", REQUEST, "--output", out, src],
+                                  capture_output=True, text=True)
+             assert src.read_bytes() == data
++            assert run.returncode == 0, "mixed success required: " + run.stderr
+             if prefix and run.returncode:
+                 assert run.returncode == 1 and run.stderr.strip(), "expected a diagnosed refusal"
+                 assert out.read_bytes() == b"destination sentinel" and stat.S_IMODE(out.stat().st_mode) == 0o640

@@ -41,3 +41,7 @@ The self-removing runner checks all exact executable hashes, extracts the existi
 ## Cleanup
 
 Suite, package-reader, mixed-study copy and fitting source-family proof loans have all explicitly released. The latter preserved its necessary exact inputs by value. Final bounded incoming-link/process/open-file checks, reclaimed allocation and stage disposition are recorded in `cleanup.json`. The isolated stage/worktree is now absent, with zero incoming references on the immediate repeated scan. **415,301,632 last-link allocated bytes were reclaimed**;142,528,512 bytes of shared inode allocation remain in independently owned by-value consumer copies (not counted as reclaimed). SDK, private/user source repositories and permanent evidence are not retired.
+
+## Later source-usefulness addendum (2026-11-21)
+
+The earlier transport result above accurately recorded the historical qualifier declines at that time. A later separately sealed proof, `2fef557235ee18826a3101679352345d39672ed3` at `native-split-zero/public-fit/supported`, establishes complete original-source→ordinary `flagFile` usefulness for the genuine linked, spare and split DSOs and original Bash, retaining the mixed/file-prefix refusal on this86 baseline. The earlier receipt and immutable comparison scope are preserved; this addendum supplies the subsequently proved whole-command witness.

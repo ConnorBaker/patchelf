@@ -1,0 +1,68 @@
+{
+  "version": {
+    "argv": [
+      "--clear-symbol-version",
+      "memcpy",
+      "--output",
+      "DEST",
+      "libzstd.so.1.5.7"
+    ],
+    "source": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+    "output": "3c4f778562faead8dded3ee0475da9cd4f8b3abb320a125bfa303a6f8c96f831",
+    "sameSelected": true,
+    "changed": true
+  },
+  "wrongByte": {
+    "source": {
+      "array_len": 2097152,
+      "array_sha256": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+      "getter_samples": [
+        0,
+        0,
+        127,
+        0
+      ]
+    },
+    "changed": {
+      "array_len": 2097152,
+      "array_sha256": "c1a238ccf9b2bd70950dcbcba3b9144c6694fcef9cc120e0a1720869e6e11d95",
+      "getter_samples": [
+        0,
+        0,
+        127,
+        0
+      ]
+    },
+    "changedFile": "64f0b22e687c93c998034dca5ee83deed2d31027cf2626c445fe3c79eedc1f39",
+    "completeFreshArrayDelta": [
+      [
+        1048579,
+        70,
+        0
+      ]
+    ],
+    "gettersOriginal": [
+      0,
+      0,
+      127,
+      69,
+      76,
+      70,
+      0
+    ],
+    "gettersChanged": [
+      0,
+      0,
+      127,
+      69,
+      76,
+      0,
+      0
+    ]
+  },
+  "case73": {
+    "source": "lean/tests/fixtures/split-bss.py",
+    "additionalAssertion": "assert run.returncode == 0 before historical optional mixed-refusal branch",
+    "exit": 0
+  }
+}
