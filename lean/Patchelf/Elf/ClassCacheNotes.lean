@@ -57,18 +57,29 @@ def checkedPages (v : View) (program : Nat → Slot → Nat) (use : ProgramTable
     need (origins.all (· == v.pht.pos)) "runtime program table has conflicting page backing"
     return layers
 
-/-- Page sizes with a supported main-program PHT and a mapped loader name.
-    The kernel reads PT_INTERP from the file; glibc also registers its virtual name. -/
-def interpreterWorlds (v : View) (bs : ByteArray) : Except String (List Nat) := do
+/-- Read the glibc interpreter address from the PT_INTERP in each elected
+    main-program table. A different file origin can carry the same name. -/
+def interpreterWorldValues (v : View) (bs : ByteArray)
+    (get : List LoadPages → Nat → Except String α) : Except String (List (Nat × α)) := do
   let f := v.format
   let row := fun i => f.field bs f.program (v.phBase i)
-  let i ← uniqueIndex v.segments (·.kind == 3) "interpreter segment"
-  let p := row i
-  let worlds ← phtWorlds v row .linuxMain
-  worlds.mapM fun (page,layers,origins) => do
-    need (origins.all (· == v.pht.pos) &&
-      pageOrigin layers ⟨p .address,p .fileSize⟩ == some (p .offset)) "runtime interpreter origin differs"
-    return page
+  (← phtWorlds v row .linuxMain).mapM fun (page,layers,origins) => do
+    let [origin] := origins | throw "ambiguous interpreter program table"
+    need ((Span.mk origin v.pht.len).within bs.size) "missing mapped interpreter program table"
+    let entry := fun i => f.field bs f.program (origin+i*f.program.size)
+    let i ← uniqueIndex (Array.range v.segments.size) (fun j => entry j .kind == 3) "mapped interpreter segment"
+    return (page,← get layers (entry i .address))
+
+def checkInterpreterNames (source out wanted : ByteArray) : Except String Unit := do
+  let old ← view source
+  let target ← view out
+  need ((← target.kernelInterpreter out) == wanted) "PT_INTERP does not designate the requested interpreter path"
+  let pages ← phtWorlds old (fun i => old.format.field source old.format.program (old.phBase i)) .linuxMain
+  let names ← interpreterWorldValues target out fun layers addr => do
+    need (addr+wanted.size+1 ≤ 256^target.format.word) "mapped interpreter address overflow"
+    let bytes ← target.runtimeBytes (some layers) out addr (wanted.size+1)
+    need (bytes == wanted.push 0) "mapped PT_INTERP does not designate the requested interpreter path"
+  need (pages.all fun p => names.any fun q => q.1 == p.1) "interpreter lost a supported LOAD page size"
 
 /-- The proposed loader walks a PT_NOTE's memory extent at its virtual address.
     Keep every compatible page-world origin until the bytes are interpreted. -/

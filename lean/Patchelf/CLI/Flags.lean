@@ -334,6 +334,11 @@ def FlagArgs.editsSearchPath (a : FlagArgs) : Bool :=
   a.has "--remove-rpath" || a.has "--shrink-rpath" ||
     (a.pathValue "--set-rpath").isSome || (a.pathValue "--add-rpath").isSome
 
+def FlagArgs.interpreterOnly (a : FlagArgs) : Bool :=
+  a.flags.all (fun k => ["--debug", "--no-sort", "--no-clobber-old-sections"].contains k) &&
+        a.values.all (fun (k, _) => ["--set-interpreter", "--output", "--page-size"].contains k) &&
+        a.renames.isEmpty && a.replacements.isEmpty
+
 def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
   let out ← if (a.bytesValue "--set-interpreter").isSome || a.editsSearchPath then
@@ -393,12 +398,21 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
         unless ClassView.MappedPathSet.mapStrings kept (ClassView.MappedPathSet.normalize target) ==
             ClassView.MappedPathSet.mapStrings kept expected do
           throw <| IO.userError "published search path or retained names differ from the request"
-  if let some interp := a.bytesValue "--set-interpreter" then
-    unless interp.isEmpty do
-      let v ← IO.ofExcept (ClassView.view out)
-      let actual ← IO.ofExcept (v.kernelInterpreter out)
-      unless actual == Patchelf.Elf.InterpSection.visible interp do
-        throw <| IO.userError "PT_INTERP does not designate the requested interpreter path"
+  let out ← match a.bytesValue "--set-interpreter" with
+    | some interp => do
+      if interp.isEmpty then pure out else
+        let wanted := Patchelf.Elf.InterpSection.visible interp
+        match ClassView.checkInterpreterNames input out wanted with
+        | .ok () => pure out
+        | .error why =>
+          unless a.interpreterOnly do throw <| IO.userError why
+          let repaired := do
+            let adjusted ← (← ClassView.view out).retargetInterpreter out
+            let published ← ClassView.retainStartupTable input adjusted opts.pageSize
+            ClassView.checkInterpreterNames input published wanted
+            return published
+          IO.ofExcept (repaired.mapError fun _ => why)
+    | none => pure out
   let requested := a.pathValue "--set-rpath"
   if let some expected := roleGoal then
     IO.ofExcept do
@@ -822,9 +836,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
   -- These controls have no further target writes. The selected realization
   -- preserves every unrelated header and observes all file-backed payloads.
   if let some requested := a.bytesValue "--set-interpreter" then
-    if a.flags.all (fun k => ["--debug", "--no-sort", "--no-clobber-old-sections"].contains k) &&
-        a.values.all (fun (k, _) => ["--set-interpreter", "--output", "--page-size"].contains k) &&
-        a.renames.isEmpty && a.replacements.isEmpty then
+    if a.interpreterOnly then
       if let .ok v := ClassView.view input then
         if let some bytes ← IO.ofExcept (v.rebindInterpreter? input requested) then
           if !foreign && bytes != input then
@@ -833,14 +845,8 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
               throw <| IO.userError s!"validate: {e.message}"
           return ← publishFlagFile a opts path input bytes
         if foreign && v.segments.any (fun p => p.kind == 3 && p.file.len ≤ requested.size) then
-          let growth := do
-            let pages ← ClassView.interpreterWorlds v input
-            let out ← ClassView.growInterpreter v input requested (opts.pageSize.getD 4096)
-              (a.has "--no-clobber-old-sections")
-            let available ← ClassView.interpreterWorlds (← ClassView.view out) out
-            ClassView.need (pages.all available.contains) "interpreter lost a supported LOAD page size"
-            return out
-          if let .ok bytes := growth then return ← publishFlagFile a opts path input bytes
+          if let .ok bytes := ClassView.growInterpreter v input requested (opts.pageSize.getD 4096)
+              (a.has "--no-clobber-old-sections") then return ← publishFlagFile a opts path input bytes
   let addAfterSet := foreign && (a.pathValue "--set-rpath").isSome && (a.bytesValue "--add-needed").isSome &&
     a.replacements.isEmpty && a.renames.isEmpty &&
     a.flags.all (fun k => ["--debug","--force-rpath","--no-sort","--no-clobber-old-sections",

@@ -5,6 +5,36 @@ public import Patchelf.Elf.ClassView
 @[expose] public section
 namespace Patchelf.Elf.ClassView
 
+/-- An address-only retarget must leave every existing named section and
+    independent file-backed program payload unchanged. A fitting write may
+    additionally change its elected interpreter payload. -/
+def View.retainInterpreterPayloads (v : View) (source out : ByteArray)
+    (changedSection changedProgram : Option Nat) : Except String Unit := do
+  for (other, i) in v.sections.zipIdx do
+    if some i != changedSection && other.kind != 8 && other.file.bytes source != other.file.bytes out then
+      throw "interpreter edit changes another ELF section"
+  for (other, i) in v.segments.zipIdx do
+    if some i != changedProgram && other.kind != 1 && !(other.kind == 6 && other.file == v.pht) then
+      unless other.file.within source.size && other.file.bytes source == other.file.bytes out do
+        throw "interpreter edit changes another program payload"
+
+/-- Rebind the stale runtime name to the mapped nominal interpreter. The
+    original duplicate and any other standalone copy retain their bytes. -/
+def View.retargetInterpreter (v : View) (source : ByteArray) : Except String ByteArray := do
+  let s ← v.section source ".interp"
+  let #[(p,i)] := v.segments.zipIdx.filter (fun (q,_) => q.kind == 3) | throw "ambiguous interpreter segment"
+  let f := v.format
+  let atPh := v.pht.pos+i*f.program.size
+  let row := f.field source f.program atPh
+  unless s.kind == 1 && s.file == p.file && row .address != s.addr &&
+      (row .physicalAddress == 0 || row .physicalAddress == row .address) &&
+      (row .alignment ≤ 1 || s.addr % row .alignment == s.file.pos % row .alignment) &&
+      !v.ehdr.overlaps v.pht && !v.sht.overlaps v.pht do throw "unsupported interpreter retarget"
+  let mut out ← f.put source f.program atPh .address s.addr
+  if row .physicalAddress != 0 then out ← f.put out f.program atPh .physicalAddress s.addr
+  v.retainInterpreterPayloads source out none none
+  return out
+
 /-- Rebind a single interpreter segment which includes a prefix before its
     named interpreter section. This fitting realization retains other section
     contents and file-backed program payloads, including program-only notes.
@@ -54,13 +84,7 @@ def View.rebindInterpreter? (v : View) (source path : ByteArray) :
       (← target.interpreter out) == InterpSection.visible path &&
       (← target.kernelInterpreter out) == InterpSection.visible path do
     throw "interpreter target disagrees with its section"
-  for (other, i) in v.sections.zipIdx do
-    if i != si && other.kind != 8 && other.file.bytes source != other.file.bytes out then
-      throw "interpreter edit changes another ELF section"
-  for (other, i) in v.segments.zipIdx do
-    if i != pi && other.kind != 1 && !(other.kind == 6 && other.file == v.pht) then
-      unless other.file.within source.size && other.file.bytes source == other.file.bytes out do
-        throw "interpreter edit changes another program payload"
+  v.retainInterpreterPayloads source out (some si) (some pi)
   return some out
 
 end Patchelf.Elf.ClassView
