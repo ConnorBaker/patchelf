@@ -1,5 +1,8 @@
 # Lean release, branch and actual reader/WP comparison — 2026-11-19
 
+Lean 4.37.0-rc1 shares the repeated success continuation in the fitted ELF branch: the controlled trial has two verification conditions instead of three. The experiment uses opaque ELF leaf operations. Production remains on 4.29.1. [Pinned comparison and kernel replay](../vcgen-foreign-fitting-437rc1/README.md).
+
+
 This source-pinned review makes the current release/branch delta portable without copying the large local historical ledger. It also tests one concrete library application in the actual ELF reader. It does not select a new compiler or complete ELF semantics, public useful insertion or upstream parity.
 
 ## Release and branch scope

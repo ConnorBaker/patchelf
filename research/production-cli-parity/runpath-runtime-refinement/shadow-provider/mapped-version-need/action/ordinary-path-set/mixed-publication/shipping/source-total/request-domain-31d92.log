@@ -1,0 +1,26 @@
+(some source): rename=true, combined=true
+(some linux-abi): rename=true, combined=true
+(some other-search-path): rename=true, combined=false
+source native 0 6adf682c92db143f01fd842267934de4ffacf804ac0cbacf13a93cf4559d8e46
+linux-abi native 0 37470c62a1c4fd8ee680c2afbbfc7cdfe97ad20f3770f4f379ab03fb6479cda8
+other-search-path native 1 2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453 patchelf: distinct runtime DYNAMIC rows require another placement
+source reference guest 35 printed b'$ORIGIN/a' [b'VER_2']
+source reference without libchoice.so 127
+source reference without VER_2 35
+source candidate guest 88 printed b'$ORIGIN/a' [b'VER_2']
+source candidate without libchoice.so 88
+source candidate without VER_2 127
+linux-abi reference guest 35 printed b'$ORIGIN/a' [b'VER_2']
+linux-abi reference without libchoice.so 127
+linux-abi reference without VER_2 35
+linux-abi candidate guest 88 printed b'$ORIGIN/a' [b'VER_2']
+linux-abi candidate without libchoice.so 88
+linux-abi candidate without VER_2 127
+other-search-path reference guest 127 printed b'$ORIGIN/a' [b'VER_2']
+other-search-path reference without libchoice.so 127
+other-search-path reference without VER_2 127
+other-search-path candidate refused
+constructed 0 printed b'$ORIGIN/b' guest lazy/eager 127 sha256 d1d48072065dfb484b46b08d1625490dcc7c5ad73f0e87c9357a47f56b527d30
+constructed 1 printed b'$ORIGIN/a' guest lazy/eager 127 sha256 ab0306323398e5d3c00fbde0fd04168e3852308ef4e0f4cf523a1aa336939441
+constructed 2 printed b'$ORIGIN/b' guest lazy/eager 88 sha256 89ff13157e801f740652a83350d9664b12a10c6f1bc614eba771cbcc6816cc23
+constructed 3 printed b'$ORIGIN/a' guest lazy/eager 88 sha256 6adf682c92db143f01fd842267934de4ffacf804ac0cbacf13a93cf4559d8e46
