@@ -1,0 +1,100 @@
+diff --git a/lean/Patchelf/Elf/ClassPathSlot.lean b/lean/Patchelf/Elf/ClassPathSlot.lean
+index f419b3ca9..1249e6ce6 100644
+--- a/lean/Patchelf/Elf/ClassPathSlot.lean
++++ b/lean/Patchelf/Elf/ClassPathSlot.lean
+@@ -509,9 +509,10 @@ def mipsPathResidual (v : View) (src : ByteArray) (dyn pool : Section) := (do
+     (row .tag,row .value)
+   return (tail,← refStrings (pool.file.bytes src) tail) : Except String _)
+ 
+-/-- Erase only the obsolete part of the original path before copying the source
+-    pool to its LOAD tail. A linked or mapped version name can select its suffix. -/
+-def mipsPathSource (v : View) (src : ByteArray) (keep : Bool) : Except String ByteArray := do
++def mipsGrowthNameTag (tag : Nat) := tag == 0x6ffffefc || tag == 0x7ffffffd
++
++/-- Original spelling and the byte ranges elected by its other consumers. -/
++def mipsGrowthProtection (v : View) (src : ByteArray) : Except String (Span × List Span) := do
+   let f := v.format
+   let dyn ← v.section src ".dynamic"
+   let pool ← v.section src ".dynstr"
+@@ -521,7 +522,7 @@ def mipsPathSource (v : View) (src : ByteArray) (keep : Bool) : Except String By
+   let some (_,index) := rows.find? (fun (k,_) => pathTag k) | throw "missing MIPS path"
+   let some old := (StringTable.mk (pool.file.bytes src)).lookup index | throw "invalid MIPS path"
+   need (index > 0 && !old.isEmpty && syms.link == poolIndex && dyn.link == poolIndex &&
+-    rows.all (fun (k,_) => knownPathConsumer (DynTag.decodeU64 k.toUInt64) ||
++    rows.all (fun (k,_) => knownPathConsumer (DynTag.decodeU64 k.toUInt64) || mipsGrowthNameTag k ||
+       [0x70000001,0x70000005,0x70000006,0x7000000a,0x70000011,0x70000012,0x70000013,
+        0x70000016,0x70000035].contains k) && !rows.any (fun (k,_) => verdefTag k) &&
+     v.sections.all (fun s => s.link != poolIndex || [2,6,11,0x6ffffffe].contains s.kind))
+@@ -532,11 +533,19 @@ def mipsPathSource (v : View) (src : ByteArray) (keep : Bool) : Except String By
+   for s in v.sections.filter (fun s => s.link == poolIndex && (s.kind == 2 || s.kind == 11)) do
+     names := (← StoredRunpath.names f (s.file.bytes src) (pool.file.bytes src)).toList.filterMap id ++ names
+   let mut reads ← mipsFitReads v src dyn pool ⟨pool.file.pos+index,old.size⟩
++  for (k,i) in rows do
++    if mipsGrowthNameTag k then
++      let some n := (StringTable.mk (pool.file.bytes src)).lookup i | throw "invalid retained dynamic string"
++      reads := MappedPathSet.versionNameSpan pool.file i n :: reads
+   for r in MappedPathSet.spellingReads (pool.file.bytes src) names do
+     reads := ⟨pool.file.pos+r.pos,r.len⟩ :: reads
+   let area : Span := ⟨pool.file.pos+index,old.size⟩
+   need (!area.overlaps v.ehdr && !area.overlaps v.pht && !area.overlaps v.sht && v.exclusive area (some pool))
+     "MIPS path overlaps protected storage"
++  return (area,reads)
++
++def mipsPathSource (v : View) (src : ByteArray) (keep : Bool) : Except String ByteArray := do
++  let (area,reads) ← mipsGrowthProtection v src
+   if keep then return src
+   let mut out := src
+   for i in [area.pos:area.pos+area.len] do
+@@ -548,17 +557,30 @@ def mipsPathObjects (src : ByteArray) : Except String (List (Nat × List ObjectV
+   let os ← objectLocations v src
+   v.worldValues src .both fun _ layers _ => objectValues v src layers os
+ 
+-/-- Reopen each linked and loaded version interpretation after path-pool movement.
+-    Architecture-specific election remains in the MIPS caller. -/
+-def mipsPathVersions (src : ByteArray) := (do
++/-- The version and mapped-name observations share the same elected role and pool. -/
++def mipsVersionRead (src : ByteArray) (strings : List MappedRequirements.Role → Except String α)
++    (tail : View → ByteArray → Section → Section → Except String β) := (do
+   let v ← view src
+   let linked ← PathVersionNeeds.sections src v
+   let values ← v.worldValues src .both fun _ layers origins => do
+     let roles ← origins.mapM (MappedRequirements.readRole v src layers)
+-    return (roles.map (fun r => r.strings.filter fun (tag,_) => !pathTag tag),
+-      MappedRequirements.rolesMeaning v.format roles [])
+-  let residual ← mipsPathResidual v src (← v.section src ".dynamic") (← v.section src ".dynstr")
+-  return (linked,values,residual) : Except String _)
++    return (← strings roles, MappedRequirements.rolesMeaning v.format roles [])
++  return (linked,values,← tail v src (← v.section src ".dynamic") (← v.section src ".dynstr")) : Except String _)
++
++def mipsPathVersions (src : ByteArray) := mipsVersionRead src
++  (fun rs => pure (rs.map fun r => r.strings.filter fun (tag,_) => !pathTag tag)) mipsPathResidual
++
++/-- Ordered active path and library names for the growing setter. Preserve the
++    other version and post-terminator observations on the same reads. -/
++def mipsGrowthVersions (src : ByteArray) (request : Option (Nat × ByteArray)) := Id.run do
++  let names := fun pool rows => do
++    let values ← pathRoleStrings pool rows
++    return match request with
++      | none => values
++      | some (tag,text) => values.map fun (k,n) => if pathTag k then (tag,some text) else (k,n)
++  return mipsVersionRead src (fun rs => rs.mapM fun r => names r.pool.2 r.dynamic.2) fun v bs dyn pool => do
++    let linked ← names (pool.file.bytes bs) (← v.format.rows bs dyn.file)
++    return (linked,← mipsPathResidual v bs dyn pool)
+ 
+ /-- Change only the single active tag in each elected table. Each table's
+     pool, indices, other rows and residual bytes remain original reads. -/
+@@ -615,12 +637,12 @@ def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
+       | .ok out => return out
+       | .error previousError =>
+         unless linuxMips32 source && interp.isNone && !keepOld && !text.isEmpty do throw previousError
+-        let versions ← mipsPathVersions source
++        let versions ← mipsGrowthVersions source (some (tag,InterpSection.visible text))
+         let cleaned ← mipsPathSource (← view source) source false
+         let out ← insertDynamicString cleaned text tag false none page false true (mipsPath := true)
+         retainMipsRoles source out (some (setPathRefs tag (some (InterpSection.visible text))))
+         need ((← mipsPathObjects source) == (← mipsPathObjects out)) "MIPS initial object value changed"
+-        need (versions == (← mipsPathVersions out)) "MIPS version or symbol meaning changed"
++        need (versions == (← mipsGrowthVersions out none)) "MIPS version, symbol or dynamic name changed"
+         retainRuntimeRelocations source out
+         return out
+   else insertPath input text force interp page keepOld

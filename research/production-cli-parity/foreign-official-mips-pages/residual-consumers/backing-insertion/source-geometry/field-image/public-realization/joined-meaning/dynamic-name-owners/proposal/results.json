@@ -1,0 +1,68 @@
+{
+  "product": {
+    "main799": {
+      "source": "3cafd7baa047831d1ae8d337082b1abfc7943676",
+      "modules": 107,
+      "physical": 31549,
+      "delta": 22,
+      "basePhysical": 31527,
+      "edges": 275,
+      "rebuilt": 13,
+      "donor": "799efe3a"
+    },
+    "mainf400": {
+      "source": "aecca572614736356793a17bed14c765ab435e5d",
+      "modules": 107,
+      "physical": 31573,
+      "delta": 22,
+      "basePhysical": 31551,
+      "edges": 275,
+      "rebuilt": 50,
+      "donor": "799efe3a"
+    }
+  },
+  "sourceResources": [
+    "original placement and nonpath lookup resources admitted",
+    "original placement and nonpath lookup resources admitted",
+    "original placement and nonpath lookup resources admitted",
+    "original placement and nonpath lookup resources admitted",
+    "original placement and nonpath lookup resources admitted",
+    "original placement and nonpath lookup resources admitted"
+  ],
+  "readsNewAndFour": {
+    "same-index": "(true, true)",
+    "equiv": "(true, true)",
+    "different": "(false, true)"
+  },
+  "extraScope": "patchelf: uninterpreted MIPS path consumer",
+  "occurrences": {
+    "same-index.proposed": {
+      "sha": "181ebbf25c933415041dbfcd09e104589187160f7a5033fe7e9112fe83345dc1",
+      "auxIndex": 164,
+      "aux": "so",
+      "oldSlot": "736f00",
+      "suffix": "736f00"
+    },
+    "other-index.proposed": {
+      "sha": "e6017a3fc81e2f66cf1870e6a6b1611c9a10b6426731f7db53bc3d2862bbe056",
+      "auxIndex": 131,
+      "aux": "so",
+      "oldSlot": "000000",
+      "suffix": "736f00"
+    },
+    "equiv.proposed": {
+      "sha": "fc73c74a12a8487c5546541e07b18d82326f539f08a223b2b99b6e6379856643",
+      "auxIndex": 131,
+      "aux": "so",
+      "oldSlot": "736f00",
+      "suffix": "736f00"
+    },
+    "different.proposed": {
+      "sha": "ad8a81dc68331d4484f018fb29c2d521d1761883fff28949797615d530f17319",
+      "auxIndex": 124,
+      "aux": "libbar.so",
+      "oldSlot": "736f00",
+      "suffix": "736f00"
+    }
+  }
+}

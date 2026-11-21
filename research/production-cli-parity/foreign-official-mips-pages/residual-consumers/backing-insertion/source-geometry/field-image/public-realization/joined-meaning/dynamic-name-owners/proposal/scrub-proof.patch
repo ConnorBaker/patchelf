@@ -1,0 +1,59 @@
+--- a/Scrub.lean
++++ b/Scrub.lean
+@@ -1,33 +1,7 @@
+ import Patchelf.Elf.ClassPathSlot
+ open Patchelf.Elf ClassView
+ namespace Patchelf.Research.Growth
+-def preflight (v : View) (src : ByteArray) : Except String (Span × List Span) := do
+-  let f := v.format
+-  let dyn ← v.section src ".dynamic"
+-  let pool ← v.section src ".dynstr"
+-  let syms ← v.section src ".dynsym"
+-  let rows ← f.rows src dyn.file
+-  let poolIndex ← uniqueIndex v.sections (· == pool) "MIPS path pool"
+-  let some (_,index) := rows.find? (fun (k,_) => pathTag k) | throw "missing MIPS path"
+-  let some old := (StringTable.mk (pool.file.bytes src)).lookup index | throw "invalid MIPS path"
+-  need (index > 0 && !old.isEmpty && syms.link == poolIndex && dyn.link == poolIndex &&
+-    rows.all (fun (k,_) => knownPathConsumer (DynTag.decodeU64 k.toUInt64) ||
+-      [0x70000001,0x70000005,0x70000006,0x7000000a,0x70000011,0x70000012,0x70000013,
+-       0x70000016,0x70000035].contains k) && !rows.any (fun (k,_) => verdefTag k) &&
+-    v.sections.all (fun s => s.link != poolIndex || [2,6,11,0x6ffffffe].contains s.kind))
+-    "uninterpreted MIPS path consumer"
+-  let mut names := (← refStrings (pool.file.bytes src) rows).toList.filterMap fun (k,n) =>
+-    if pathTag k then none else some n
+-  names := ((← mipsPathResidual v src dyn pool).2.map Prod.snd).toList ++ names
+-  for s in v.sections.filter (fun s => s.link == poolIndex && (s.kind == 2 || s.kind == 11)) do
+-    names := (← StoredRunpath.names f (s.file.bytes src) (pool.file.bytes src)).toList.filterMap id ++ names
+-  let mut reads ← mipsFitReads v src dyn pool ⟨pool.file.pos+index,old.size⟩
+-  for r in MappedPathSet.spellingReads (pool.file.bytes src) names do
+-    reads := ⟨pool.file.pos+r.pos,r.len⟩ :: reads
+-  let area : Span := ⟨pool.file.pos+index,old.size⟩
+-  need (!area.overlaps v.ehdr && !area.overlaps v.pht && !area.overlaps v.sht && v.exclusive area (some pool))
+-    "MIPS path overlaps protected storage"
+-  return (area,reads)
++abbrev preflight := mipsGrowthProtection
+ 
+ def erase (src : ByteArray) (area : Span) (reads : List Span) : Except String ByteArray := do
+   let mut out := src
+@@ -35,20 +9,7 @@
+     unless reads.any (·.overlaps ⟨i,1⟩) do out := out.set! i 0
+   return out
+ theorem scrub_requires (v : View) (src : ByteArray) :
+-    mipsPathSource v src false = (preflight v src >>= fun (area,reads) => erase src area reads) := by
+-  unfold mipsPathSource preflight erase
+-  simp only [bind_assoc,pure_bind]
+-  repeat (apply bind_congr; intro _)
+-  rename_i dyn pool syms rows pi
+-  cases found : rows.find? (fun (k,_) => pathTag k) with
+-  | none => rfl
+-  | some pair =>
+-    rcases pair with ⟨k,i⟩
+-    dsimp only
+-    cases old : (StringTable.mk (pool.file.bytes src)).lookup i with
+-    | none => rfl
+-    | some s =>
+-      simp only [bind_assoc,pure_bind,Bool.false_eq_true,if_false]
++    mipsPathSource v src false = (preflight v src >>= fun (area,reads) => erase src area reads) := by rfl
+ def covered (a : Span) (reads : List Span) :=
+   ∀ j : Fin a.len, reads.any (·.overlaps ⟨a.pos+j,1⟩)=true
+ instance (a : Span) (r : List Span) : Decidable (covered a r) := by unfold covered; infer_instance
