@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/tmp/add-repeat-regression-afdjnrop/add-needed-anchor.py", line 165, in <module>
+    main()
+  File "/tmp/add-repeat-regression-afdjnrop/add-needed-anchor.py", line 160, in main
+    assert not failures, failures
+           ^^^^^^^^^^^^
+AssertionError: [('add-needed-anchor.elf.gz', ('libfoo.so', 'libfoo.so'), 1, 1, b'patchelf: insertion splits existing backing\n'), ('add-needed-anchor.elf.gz', ('libfoo.so', 'libbar.so', 'libfoo.so'), 1, 1, b'patchelf: insertion splits existing backing\n'), ('add-needed-anchor-stripped.elf.gz', ('libfoo.so', 'libfoo.so'), 1, 1, b'patchelf: insertion splits existing backing\n'), ('add-needed-anchor-stripped.elf.gz', ('libfoo.so', 'libbar.so', 'libfoo.so'), 1, 1, b'patchelf: insertion splits existing backing\n')]

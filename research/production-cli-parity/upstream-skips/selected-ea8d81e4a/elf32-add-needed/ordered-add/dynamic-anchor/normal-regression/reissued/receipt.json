@@ -1,0 +1,26 @@
+{
+  "test_commit": "0f9d264a31b72f11e3f3195e70b7b5a6737db18b",
+  "parent": "804acd75665d6ffcf62b8dd629c2f4c6d820e2b1",
+  "checker_sha256": "2a56a28379bb050904768de3ff018fe638a58cbd8192778a6a57775e97dab239",
+  "positive": {
+    "source": "0b72adfbf7ac3e42e4a8c6a75b7e46966372e4cc",
+    "execution": "Lean4.29.1 actual Patchelf.Main.main through per-command #eval adapter",
+    "Main.olean": "918e0e1bbd433398391b2d9faff2a1444fd7edb7a6e2d662af23427615762e16",
+    "commands": 30,
+    "exit": 0,
+    "scope": "finite static initial-image observations, not a new native or loader replay"
+  },
+  "negative": {
+    "source": "b192f052daf7fb4f48d6b426c7db8ba6e4670dbc",
+    "native_sha256": "3586be500259750d138cb65fc06783f3bcfd2aac0388629ddbc30025d39acd9d",
+    "commands": 28,
+    "exit": 1,
+    "old_cases_pass": 20,
+    "reissue_failures": 4,
+    "reason": "insertion splits existing backing",
+    "all_earlier_inputs_unchanged": true,
+    "failed_destinations_absent": true
+  },
+  "diff_check": "PASS",
+  "selection": "test-only candidate, no refs or shared source changed"
+}
