@@ -1,0 +1,18 @@
+{
+  "free": {
+    "inputSHA256": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+    "stdout": "(source planned world pages/origins, [(65536, [52, 52]), (32768, [52, 52]), (16384, [52, 52]), (8192, [52, 52]), (4096, [52, 52])])\n(original DYNAMIC and pool/row LOAD ordinals, (6, (4, 4)))\n(original/derived header table, (69820, (69820, (original/derived names, (69411, 69411)))))\n(0, (10, (28, (5, (#[(1, (some libfoo.so)), (1, (some libc.so.6)), (15, (some /nonexistent:$ORIGIN/libs))], #[(1, (some /nonexistent))])))))\n"
+  },
+  "occupied": {
+    "inputSHA256": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+    "stdout": "(source planned world pages/origins, [(65536, [52, 52]), (32768, [52, 52]), (16384, [52, 52]), (8192, [52, 52]), (4096, [52, 52])])\n(original DYNAMIC and pool/row LOAD ordinals, (6, (4, 4)))\n(original/derived header table, (69820, (135356, (original/derived names, (69411, 134947)))))\n(65536, (35, (28, (5, (#[(1, (some libfoo.so)), (1, (some libc.so.6)), (15, (some /nonexistent:$ORIGIN/libs))], #[(1, (some /nonexistent))])))))\n"
+  },
+  "shadow-equal": {
+    "inputSHA256": "37f29306d80bf1b6011bfc1f7ec9b0d511899986e40c8a74ac272ad85e4c1f93",
+    "stdout": "(nominal, (540, (272, (worlds, [(4096, ([4148, 4148], (some 4636)))]))))\n(same nominal/mapped rows, true)\n(actual source qualifier, false)\n"
+  },
+  "shadow-changed": {
+    "inputSHA256": "9e6b4860a662bd3af925e924a224000d22cc3adad8f3e130152211d8de46236f",
+    "stdout": "(nominal, (540, (272, (worlds, [(4096, ([4148, 4148], (some 4636)))]))))\n(same nominal/mapped rows, false)\n(actual source qualifier, false)\n"
+  }
+}

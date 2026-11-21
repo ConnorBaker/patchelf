@@ -1,0 +1,990 @@
+{
+  "sdk": "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64",
+  "leanSHA256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "records": {
+    "/dev/shm/mips-worlds-nLfdhGJd/Worlds.olean": {
+      "source": "/dev/shm/mips-worlds-nLfdhGJd/Worlds.lean",
+      "sourceSHA256": "927da5f1de4b58df206fb32fa6130910a991de0ba62fe7b1ed1ae504fee4f969",
+      "artifactSHA256": "8117e98e5d36328e6c800cf8eec3321962980d21361c324fe81f0348e15eaf3a",
+      "physical": 29,
+      "nonblank": 28,
+      "bytes": 1283,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/election/Runtime.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/MipsRuntime.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/election/Runtime.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/election/Runtime.lean",
+      "sourceSHA256": "5b610aa4110353f1886ae60d30718050e7149ff123143de25bbf82afc1b7ba16",
+      "artifactSHA256": "6dc021d58149f32ffe5d31b40d9d0240c396ca631f77bb8518cf8068cbea5dc4",
+      "physical": 65,
+      "nonblank": 62,
+      "bytes": 4207,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/election/Backing.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/election/Backing.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/election/Backing.lean",
+      "sourceSHA256": "8d788d5abedc663a391b710d98fc7d4c931d6d93d29e1572c28ceb4caa4b045c",
+      "artifactSHA256": "62b5e19e430b42bab17a1cd5ce08e438eb646a49fa3921c923388934c7fc7133",
+      "physical": 40,
+      "nonblank": 37,
+      "bytes": 2025,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/election/Mapping.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/election/Mapping.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/election/Mapping.lean",
+      "sourceSHA256": "7e18d8c45667172e19a5092b61a6e3993677a1c773e60855759068b3bf220c2d",
+      "artifactSHA256": "d69dbe20e3d9cde66f3d19ca96883997e0ab82d027bd627104f917b7bc8ebd7e",
+      "physical": 103,
+      "nonblank": 97,
+      "bytes": 5265,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/election/Linked.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/election/Linked.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/election/Linked.lean",
+      "sourceSHA256": "0df2bae81e12a5d003ea6c3f7918c04a5105ac00d7e84ff388d5e6e073b76d2b",
+      "artifactSHA256": "b9e9b7537bd999451187efe3ca4067cf2c9a750ee5ae98e60f0d1195614fca20",
+      "physical": 39,
+      "nonblank": 38,
+      "bytes": 2464,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/election/ByOrdinal.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/election/ByOrdinal.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/election/ByOrdinal.lean",
+      "sourceSHA256": "eeac5a2479729a93a55c8c8f98640598d202900d30c3c948bd0b97a50b37f42b",
+      "artifactSHA256": "d6564dc86b661a0b446bc9303b507ae60970957c093eb603a89cf9c1dd7e4b54",
+      "physical": 44,
+      "nonblank": 40,
+      "bytes": 2412,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/election/Tables.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/Reached.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/election/Tables.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/election/Tables.lean",
+      "sourceSHA256": "8b94c06b861b82fd133263e7a1a1ad98c5f89663e9f09b49963df411a95b0790",
+      "artifactSHA256": "22186e6a70c8bb8cf3e028bd7c4d5d0487f7b9dacfba877e5e4da0ff6f242173",
+      "physical": 78,
+      "nonblank": 72,
+      "bytes": 4665,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/election/Column.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/election/Headers.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/election/Column.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/election/Column.lean",
+      "sourceSHA256": "ddff1e09873025b3a47f647720fab581cfe6e7a9e84fce55cd2747152fb552be",
+      "artifactSHA256": "1636f490fc130ef8e713d617b06b0f87db952a8d6ff9e4c5b5ceb4ff0acbe061",
+      "physical": 57,
+      "nonblank": 54,
+      "bytes": 2833,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/ImageLaw.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/ImageLaw.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/ImageLaw.lean",
+      "sourceSHA256": "aebcdc7992323714d5e58572ac5982a2c5e3b02723099514e46b3359768cb5eb",
+      "artifactSHA256": "5a973163232a72b83447bfb46fcd1df5b9ccfcdf47b1cc1833d7235cc3650791",
+      "physical": 80,
+      "nonblank": 74,
+      "bytes": 4398,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/Prior.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/Prior.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/Prior.lean",
+      "sourceSHA256": "d77d0f5b70e5770e344036a1daff6f2c8ad94ad1309ab00c7c03a73c496e512b",
+      "artifactSHA256": "dd58622235acae397138556a7f1c11b7dbdddffe9c0cd0e9dd7dfb2683c35fd1",
+      "physical": 424,
+      "nonblank": 388,
+      "bytes": 20261,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassPlacement.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassPlacement.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/ClassPlacement.lean",
+      "sourceSHA256": "c2a52a7bb2cd6fa023c79709bbf1af853614b4b56742d9e9b3f13d8e282af3b3",
+      "artifactSHA256": "23b4f3831fbbb7b2e3e92cbb34c7cfd8bbd5c4879934cea5436bd64b2dd95ba2",
+      "physical": 811,
+      "nonblank": 732,
+      "bytes": 43080,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassPages.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/PathBytes.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassPages.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/ClassPages.lean",
+      "sourceSHA256": "61f3e51984577e0029bcac9563853905a5504d5efee86231446fc7497dd0225e",
+      "artifactSHA256": "083f339cd4d73c03c965f06a622cd1d2c356e62b6ea6f6b0865ff5e4f0f5864b",
+      "physical": 81,
+      "nonblank": 70,
+      "bytes": 3624,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassView.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassView.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/ClassView.lean",
+      "sourceSHA256": "0032cf6cdb2cdd9fdfb2386a47da6984984a2214ac409088af787ed0259aef18",
+      "artifactSHA256": "6af010c7bd9dedc36fc8f28ae15414ba19fc81110c22eb71a54fab541b734a4e",
+      "physical": 304,
+      "nonblank": 263,
+      "bytes": 14000,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/InterpSection.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/InterpSection.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/InterpSection.lean",
+      "sourceSHA256": "35e0b3a89f46d156c3d939618d42092da37cadb71029933465f991917e5f5b28",
+      "artifactSHA256": "6c0580bb5b0304a31c1cc1ccef0029e7d608f73601a6723a5efa052b2f7607e9",
+      "physical": 43,
+      "nonblank": 32,
+      "bytes": 1307,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Basic.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Basic.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/Basic.lean",
+      "sourceSHA256": "18fb6d422ee1d771986a20ca20aca2c2453d73b17bd874577eaf591ac8f6ff4c",
+      "artifactSHA256": "b206d03bceef311f2441b0b36643d4fc1ac4f6c81999bc5f7a5ff72cf12dc9a5",
+      "physical": 918,
+      "nonblank": 823,
+      "bytes": 36266,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Layout.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Layout.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/Layout.lean",
+      "sourceSHA256": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+      "artifactSHA256": "1bf8817f49b8eeeaa06213c19eb975859d9452b4f651aeaf5c39a2c9d301f9d0",
+      "physical": 290,
+      "nonblank": 240,
+      "bytes": 9506,
+      "imports": []
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/PathBytes.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/PathBytes.lean",
+      "sourceSHA256": "58b3ab0cf236d2e65251fdb5ca40cf83c0157f50531ef7669f59a8a316cbef4d",
+      "artifactSHA256": "3d73bc0d08fe44d73ec54ab5283d8d49b2ec846ea383dc81f362d62c6b980402",
+      "physical": 16,
+      "nonblank": 13,
+      "bytes": 555,
+      "imports": []
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/election/Headers.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/election/Headers.lean",
+      "sourceSHA256": "4d630471e2baa2a172153fbeba559652cd58a4af91033ae2df7060ed571bfe6b",
+      "artifactSHA256": "532041023321c1bbed3c09387e2204d636441a20efca76f07af165111b24baf5",
+      "physical": 89,
+      "nonblank": 85,
+      "bytes": 4650,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassPlacement.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/Reached.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/Reached.lean",
+      "sourceSHA256": "3d41c9e5d36015009f509def6370cbbf07a02f829808039751d19599561dbab1",
+      "artifactSHA256": "825bf8212fa80de66e69976c48edb4216ad37d34ac6e6165142ec16c2ece23b2",
+      "physical": 60,
+      "nonblank": 58,
+      "bytes": 3815,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/SourceRefs.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassPathSlot.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/SourceRefs.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/SourceRefs.lean",
+      "sourceSHA256": "ef321bda0bc8ec59ae5f355a24e8d10842bebeff6f9faeecc623e045926fad69",
+      "artifactSHA256": "a7b051d52c573faabf0962a3e7a7fc5ea17dfe639490a6e169cf62cbcf05cfa6",
+      "physical": 84,
+      "nonblank": 80,
+      "bytes": 4000,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/ImageLaw.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassPathSlot.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/ClassPathSlot.lean",
+      "sourceSHA256": "2f620d8fbc638a87a0b4ca1cc255b0924b95be435ce5f3444b7424094370f82d",
+      "artifactSHA256": "b26650e86709b54ef6de30ea1518b8c25a9555352403794473aa54568ce5e66e",
+      "physical": 681,
+      "nonblank": 643,
+      "bytes": 39239,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/StoredDynamicCapacity.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/PathIndexAssignments.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Ops/ReplacePath.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/MipsRuntime.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/StoredDynamicCapacity.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/StoredDynamicCapacity.lean",
+      "sourceSHA256": "22394bf74d66aded2fee68e354883d0db41771ee3ad31d82d9e9041329b2db16",
+      "artifactSHA256": "d3513e0a5ce5e12c75584a2c6315f58c6a672a04e60c14a53cffc9e29ccce165",
+      "physical": 52,
+      "nonblank": 47,
+      "bytes": 2401,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/StoredRunpathReader.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassDynamicRows.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/StoredRunpathReader.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/StoredRunpathReader.lean",
+      "sourceSHA256": "f21bc94402717e50b66bd4def6554ecd5d17893f51dca05d221ecb728d1a4a56",
+      "artifactSHA256": "a160e89dd984320015b4218e0b333b1464511553e5a5423586f427c1fea27ccb",
+      "physical": 286,
+      "nonblank": 257,
+      "bytes": 14854,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/StoredNeeded.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/StoredNeeded.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/StoredNeeded.lean",
+      "sourceSHA256": "ebf4e8a6742a2f22f8cc4969f3430f4b5d14c03154b716e745437933336e1c46",
+      "artifactSHA256": "750dfb7a4e4ad94c2f191b9222239255afcd46ca5321d37e4e01990e79b42184",
+      "physical": 536,
+      "nonblank": 453,
+      "bytes": 25305,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassCacheNotes.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassCacheNotes.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/ClassCacheNotes.lean",
+      "sourceSHA256": "60d0983a553bce1b816e11fe6ab4334549a7eb3a81f2690be6df139731e03c82",
+      "artifactSHA256": "d0de3226f65dd99b4be7d7ab2f643cc1193e066ddeecb3a6674385917b96fa4a",
+      "physical": 220,
+      "nonblank": 192,
+      "bytes": 10539,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassPlacement.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassDynamicRows.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/ClassDynamicRows.lean",
+      "sourceSHA256": "ff0b3bb3e7aed0e411e11483780816b62220cd0d40bfe0d466b06e271fe35e27",
+      "artifactSHA256": "5189cbf9e7cf5cf357cae854066dfed94c805a500a9e7c7fff8edb485a93688d",
+      "physical": 189,
+      "nonblank": 162,
+      "bytes": 10344,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/StoredNeeded.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/PathIndexAssignments.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/PathIndexAssignments.lean",
+      "sourceSHA256": "996a60466354e7b0588d5e087c7ddb80cd3e49c04159ad6f577967b2258b910a",
+      "artifactSHA256": "ebfaf69e5658d9730b7ee491b7e47c452bf522a212340fbd31df9d66a6b1dce9",
+      "physical": 127,
+      "nonblank": 126,
+      "bytes": 7983,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/StoredNeeded.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Ops/ReplacePath.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/Ops/ReplacePath.lean",
+      "sourceSHA256": "80368a10aef079d7a7f84463465ee6b69845d3849b24a053dd720afd23d0ee72",
+      "artifactSHA256": "34243ec2928b15f157410e593ff2945ecd370231bf05f64859911cb8900b57d1",
+      "physical": 211,
+      "nonblank": 196,
+      "bytes": 11422,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Ops/Rpath.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/PathBytes.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ProgramReadRole.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/VersionDefinitions.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/MappedPathSet.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Ops/Rpath.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/Ops/Rpath.lean",
+      "sourceSHA256": "ace0eaee46b744a5f4ac70db6e75e76c7cc8f67ad71dd076ed133eaea0f79917",
+      "artifactSHA256": "1bbb9e60eb0ed8414dda860df6b116f1515bac93405d572dd350f79f0f51302a",
+      "physical": 89,
+      "nonblank": 76,
+      "bytes": 4018,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ObservableCombinators.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Basic.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ObservableCombinators.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/ObservableCombinators.lean",
+      "sourceSHA256": "8fcf606d999abdedf7c7a36698810beeccc1d5d36e8f075f9aa56d5da0d5057d",
+      "artifactSHA256": "4c71726d04577d91240ff479af73d807b409277592e7ea0cc49bdd256f507ce3",
+      "physical": 168,
+      "nonblank": 145,
+      "bytes": 6803,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ValidElfFile.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Basic.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ValidElfFile.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/ValidElfFile.lean",
+      "sourceSHA256": "320fada1650151fe610d26c9bc785a3bb593df1dcb3472c37a0e971f5435ab5a",
+      "artifactSHA256": "6362448ffd4cf0157b6d1ca2d566a6f6defd3c4fa041f5a9b673535b62e17923",
+      "physical": 124,
+      "nonblank": 99,
+      "bytes": 4171,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/StringSection.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/DynamicSection.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/SymbolSection.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/AuxSections.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/InterpSection.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Basic.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/StringSection.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/StringSection.lean",
+      "sourceSHA256": "4f20377671c82d9ef14bc4aad4b76c79e9ad2fb97cc7af1051592fd6648fba5c",
+      "artifactSHA256": "51e220f894d149be3a143ba599dde250a05b2521470053eb72564f32fecabfec",
+      "physical": 151,
+      "nonblank": 123,
+      "bytes": 6521,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Basic.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/DynamicSection.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/DynamicSection.lean",
+      "sourceSHA256": "a2ef9ae13151c9f2cf345ac0540a7ba03b69d2adbf8cc04929dc7f9ab6b8a742",
+      "artifactSHA256": "64976521f89e700445f2f72ff4d7e82b99457db11ecdae1a8067d29abb9740bd",
+      "physical": 218,
+      "nonblank": 182,
+      "bytes": 8927,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/StringSection.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/SymbolSection.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/SymbolSection.lean",
+      "sourceSHA256": "9ca02de572726b263ec6a824c31790c35557cfdc79bfc82673b67f1c3e982be8",
+      "artifactSHA256": "ea3267198f1374a029c40dcaca7a33dbe12407ead46749d62939e6edb0395291",
+      "physical": 69,
+      "nonblank": 54,
+      "bytes": 2274,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/StringSection.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Basic.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/AuxSections.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/AuxSections.lean",
+      "sourceSHA256": "ef227f335d482b7b94aa1d3992e33c06dcdb1c670643d45f51a6eca880e78e0f",
+      "artifactSHA256": "6ad3b6487cdb482179dc80ba2548464c45536e4886b903cbdd00c4461a18d81f",
+      "physical": 41,
+      "nonblank": 31,
+      "bytes": 1168,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Basic.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ProgramReadRole.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/ProgramReadRole.lean",
+      "sourceSHA256": "dd2b39b1cff8e8f9a49b62112553aaa58c4ef3feaa857d29b82bfadbecb2b1a4",
+      "artifactSHA256": "4262e85b6b02e1ed73ca2992022a7817f6932e591448965fdb27004c2d646c83",
+      "physical": 100,
+      "nonblank": 88,
+      "bytes": 5287,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Parser.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Parser.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/Parser.lean",
+      "sourceSHA256": "709727ec1fee89bef18efacc7a553c11f43e40d9f859a696461fc6f3df7545f8",
+      "artifactSHA256": "d01e372542dd0dd157260b12b3f095e35f81a2f4a062293be20debe4ba7da646",
+      "physical": 237,
+      "nonblank": 210,
+      "bytes": 10693,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ElfFile.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Layout.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Reader.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Decode.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Schemas.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ParseHeader.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ElfFile.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/ElfFile.lean",
+      "sourceSHA256": "a545a8cfeb9c3606ea80d1adc18ee23962b112d93fbeed419cd5b4d25fb55220",
+      "artifactSHA256": "1bfa80402ba1923c8b83926064172434b436ca2c5ab3a18d90cf07b89dbe48b5",
+      "physical": 828,
+      "nonblank": 698,
+      "bytes": 34959,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Basic.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Layout.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Schemas.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Schemas.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/Schemas.lean",
+      "sourceSHA256": "555f31ef5b8919acd0f9a8755d2b0e16cd900af9132c3bc15200236f9ad1f180",
+      "artifactSHA256": "0d500cb933d8f9602153b07acffc7d71ec73dd59f7f73ee2d3b8190b39b94dcc",
+      "physical": 617,
+      "nonblank": 537,
+      "bytes": 27582,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Basic.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Layout.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Writer.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Reader.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Serialize.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Decode.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ByteLevel.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/SchemaDSL.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Writer.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/Writer.lean",
+      "sourceSHA256": "3d827980dc85d8f71b2b2769456984d8569f461817266a7e6e86bf596afe700b",
+      "artifactSHA256": "f2c258f792db961609bc8a529d7c43d72d74b522f1db7263eb8107b1f4ac818a",
+      "physical": 45,
+      "nonblank": 36,
+      "bytes": 1272,
+      "imports": []
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Reader.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/Reader.lean",
+      "sourceSHA256": "962c1b4df3fb35c807f5bf2e962648042c990f5129a86d209c78ab109e7391ec",
+      "artifactSHA256": "2e9ddf1a74a6e223b23c37baaed5fea3df8f5f380f8ea42664fc3e61f1c24b65",
+      "physical": 55,
+      "nonblank": 44,
+      "bytes": 1844,
+      "imports": []
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Serialize.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/Serialize.lean",
+      "sourceSHA256": "fcce08ca8d6e9c5a5d040876b530e717ec5b19e304b20fbec467149986b015ff",
+      "artifactSHA256": "d18c71a831dd8ab749ec7e89eec34211a158e2962d1bc6c565ba9059c8978744",
+      "physical": 56,
+      "nonblank": 47,
+      "bytes": 2100,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Basic.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Layout.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Writer.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Decode.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/Decode.lean",
+      "sourceSHA256": "a0180f681e8281913c2f798cd4d75382b6e237a492c7f011c46e38d2dbc63d1a",
+      "artifactSHA256": "5e956e40b6e4c340c334dc9c074e892a4514e496ff7d532234642a8d6c812b60",
+      "physical": 241,
+      "nonblank": 211,
+      "bytes": 10813,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Basic.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Layout.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Reader.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ByteLevel.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/ByteLevel.lean",
+      "sourceSHA256": "0350b12a3e3e54e6d44da76e8731d10b0167bbf62a34b3e8f240da817b5be2ac",
+      "artifactSHA256": "eba7b88129934a488d89f34bc8246abab5278feedfcb011b79592a01a9fe008b",
+      "physical": 836,
+      "nonblank": 743,
+      "bytes": 37356,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Writer.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Reader.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Serialize.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/SchemaDSL.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/SchemaDSL.lean",
+      "sourceSHA256": "532c659b72a883c32846fe556cb4d3816f70371d629bb994756fa274dbb1033b",
+      "artifactSHA256": "aa03bdd05b1ad47618e6637cc2a7a72a6c4a5d48fe57fc4f632cba0bb4272c5a",
+      "physical": 1218,
+      "nonblank": 1124,
+      "bytes": 58873,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ByteLevel.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ParseHeader.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/ParseHeader.lean",
+      "sourceSHA256": "f8623ccaef60815ed6f9ba60d9365e44bb2dc2236cbebda1be137d1044ab9b99",
+      "artifactSHA256": "badc2c483c2b59461ef114dbdcae1eaf959d75896242e0459146c4620b2fac6b",
+      "physical": 115,
+      "nonblank": 105,
+      "bytes": 3918,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Basic.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Layout.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Reader.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Decode.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Schemas.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/VersionDefinitions.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/VersionDefinitions.lean",
+      "sourceSHA256": "be71ae3f98ac6dfa606f5a6ae6b8bf444276adf705cb83b3617825e5e3db9a9f",
+      "artifactSHA256": "53b751b529ea22704666ab0c274e508ec8d4a69289d4a89e2689d7d6eddba580",
+      "physical": 118,
+      "nonblank": 101,
+      "bytes": 5918,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassPlacement.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/MappedPathSet.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/MappedPathSet.lean",
+      "sourceSHA256": "530a43d854621e5b5963bbe6837aecbaa85e71b0ffda410705c8cfbc9cb81ca8",
+      "artifactSHA256": "544419cac9a43f5f77d28d5e9b65916817a10fdbba2f83978a248f97e72158e0",
+      "physical": 783,
+      "nonblank": 725,
+      "bytes": 43804,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/PathSymbolNames.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/PathIndexAssignments.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassDynamicRows.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/PathDynamicAdvance.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/SectionDisplacement.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassObjects.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ResolutionCache.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/PathVersionNeeds.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/PathSymbolNames.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/PathSymbolNames.lean",
+      "sourceSHA256": "3c8e343b0853e1f8349d08aaf925ad725bf5420e8f4cbf0c19e4ea8a077a164b",
+      "artifactSHA256": "3b07c591b822dbb70684417a7ef0ed22747b210ab8fa273c1427c85e71aafeef",
+      "physical": 118,
+      "nonblank": 105,
+      "bytes": 5630,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/StoredRunpathReader.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/RuntimeNameCounts.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/RuntimeNameCounts.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/RuntimeNameCounts.lean",
+      "sourceSHA256": "aaac4fe6e4222a9f367df1d9450181512e89a446aa6c23c5c32e0435e5380260",
+      "artifactSHA256": "ebf098f04cdc740fb2576dde36bcf33bda6c7278c309867a21cc92919c9a35aa",
+      "physical": 67,
+      "nonblank": 62,
+      "bytes": 3137,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/MappedVersym.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/MappedVersym.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/MappedVersym.lean",
+      "sourceSHA256": "3b2fe0e1fcb6b2cbb0b492ff5cef1c90d2c164fa5a7f30a59449312730d28ca8",
+      "artifactSHA256": "933ee05e1f783611e9a96b131bb84c752d64d6eecb206614278bbe52253ab07b",
+      "physical": 262,
+      "nonblank": 238,
+      "bytes": 12595,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/StoredNeeded.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/PathDynamicAdvance.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/PathDynamicAdvance.lean",
+      "sourceSHA256": "7c5e7bdef2e8b99e3fde561d1a40e211c5167a7aee0f3c2212c04c85b21e26fe",
+      "artifactSHA256": "4a842dd129db00aa322a20e81f42418b303be693821bdeb0051b667c3c6c0fe1",
+      "physical": 163,
+      "nonblank": 154,
+      "bytes": 8636,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/PathSymbolNames.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassDynamicRows.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/SectionDisplacement.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/SectionDisplacement.lean",
+      "sourceSHA256": "8072d886680481392b61dfa1327ef9c0e0c7617e9c7234576f62a37704515884",
+      "artifactSHA256": "3f7ea0fce06327a21d7620712c5560785fd3703033b365e1bd2e2800929ffdd9",
+      "physical": 16,
+      "nonblank": 14,
+      "bytes": 674,
+      "imports": []
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassObjects.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/ClassObjects.lean",
+      "sourceSHA256": "51fe13c9198ef682401fa2c8a3c3be1ad3171c963e3235444d8917373dcff49c",
+      "artifactSHA256": "e9f15bbde61f1dfa4558f54f3d2c1d95c321f08f13ddc92bcef16f02275c9481",
+      "physical": 103,
+      "nonblank": 89,
+      "bytes": 5258,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassPlacement.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ResolutionCache.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/ResolutionCache.lean",
+      "sourceSHA256": "453c332db1d4f41f0942603c46951d5ad537f6f41358a1e1f1c56e1a80a85d13",
+      "artifactSHA256": "2db0cc36af007c599763af52a6908c1cd243685a80270476865b6626c08b8282",
+      "physical": 392,
+      "nonblank": 367,
+      "bytes": 21976,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassCacheNotes.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ProgramReadRole.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ProgramTablePlacement.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Parser.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/StoredNeeded.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Splice.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Writer.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ProgramTablePlacement.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/ProgramTablePlacement.lean",
+      "sourceSHA256": "7395ab2c862a0500a066e1b5329af37999ebd850493ecf8bd0b20940ef9d8f5e",
+      "artifactSHA256": "5addc6d110513ecdde9d006b8ff29c01dbc1693c13a2c14b7072a0cfcd1939e1",
+      "physical": 180,
+      "nonblank": 158,
+      "bytes": 9455,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/GrowEOF.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/GrowEOF.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/GrowEOF.lean",
+      "sourceSHA256": "5d607589ce81c57c58d2292e2b983bb76b688f67589393d0ec92a05f399dd045",
+      "artifactSHA256": "899ed5171d0b0f6791d9849b88eda522a793be345e93b9af6a22ab53f3b27ca0",
+      "physical": 3987,
+      "nonblank": 3666,
+      "bytes": 198212,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ElfFile.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/SectionOps.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/LayoutEngine.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/SectionOps.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/SectionOps.lean",
+      "sourceSHA256": "838b55a55e1567557cf6bef0e629534f85c8e056d1eb2539b86230e82dbba443",
+      "artifactSHA256": "3d30fc9649b5e32b11c51eadbe4bb04e2cd42838707cc761c72a66ab463b0d8f",
+      "physical": 526,
+      "nonblank": 473,
+      "bytes": 25086,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ElfFile.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/LayoutEngine.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/LayoutEngine.lean",
+      "sourceSHA256": "c7f54c25885e96de45375ccff4b4425a5f9948de0eb38abcf1335c9e92ae733b",
+      "artifactSHA256": "28c8ffaf6f1c6659efb416ec31799aeb611e8d08ed05d5df41902fcbab09f869",
+      "physical": 1689,
+      "nonblank": 1535,
+      "bytes": 76650,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ElfFile.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/SectionOps.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Splice.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/Splice.lean",
+      "sourceSHA256": "0cd765c2ad9b24710165e02b52277d0759e18a7aa39c1236e06e30389e0b55a3",
+      "artifactSHA256": "56ae7b73b68bbd8b71782488a944bcac7b409d3917fa9c840089bc15072f15ef",
+      "physical": 285,
+      "nonblank": 250,
+      "bytes": 12545,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/Reader.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/PathVersionNeeds.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/PathVersionNeeds.lean",
+      "sourceSHA256": "38b6b6a417344d0dc3a0f9a069620076df7f175107ebe872e63332298dc67fbb",
+      "artifactSHA256": "893f0fb2ce57d77b397f308666d1cb52d621db211719fca6acab96d479fb1027",
+      "physical": 205,
+      "nonblank": 183,
+      "bytes": 10171,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/MappedRequirements.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/PathSymbolNames.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/MappedRequirements.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/MappedRequirements.lean",
+      "sourceSHA256": "3144f8a770c31231b1bdb41e2973587a2b7d804eb301ce5e99c8d915d104ead1",
+      "artifactSHA256": "173da9baa13486f4127149fc59b9e450979ce7fe97e922b530fa42e046580588",
+      "physical": 206,
+      "nonblank": 181,
+      "bytes": 10260,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/VersionReference.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/MappedDefinitions.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassObjects.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/VersionReference.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/VersionReference.lean",
+      "sourceSHA256": "fb2b87f72694562d36c0fdb4a05e4991ce10e5fd253ec8e60cca6ee3691dce4c",
+      "artifactSHA256": "a94e2555eda5f2db4f1c050ca30ae1a45fcdb4e74cb4b5289dcfcb44dcaa799d",
+      "physical": 80,
+      "nonblank": 67,
+      "bytes": 3814,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/MappedVersym.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/MappedDefinitions.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/MappedDefinitions.lean",
+      "sourceSHA256": "967ac14f98fc4d95be816fa549663deb1a82d7aa68487bb6f3926ef98a0ced17",
+      "artifactSHA256": "3c9e986564e3e09f0beb2ae94c3e0581d549ee99d4aedae4750328a25572dd7a",
+      "physical": 111,
+      "nonblank": 100,
+      "bytes": 5435,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/MappedVersym.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/MipsRuntime.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/MipsRuntime.lean",
+      "sourceSHA256": "dfdfa263380a12ca1318f203e4592b3e5045446a67ae78fb49661c1bfdc310f3",
+      "artifactSHA256": "aa178af33b8990c875d39b4bfce373139be387e8f3b9cddddc13e9eb2e4f5413",
+      "physical": 111,
+      "nonblank": 101,
+      "bytes": 5854,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassCacheNotes.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassNeeded.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassNeeded.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/src/Patchelf/Elf/ClassNeeded.lean",
+      "sourceSHA256": "297cd361fddd489ebdcf2edab69f732ef30966fc23e2d4fbdfc19323bbe46863",
+      "artifactSHA256": "907fc3bcf8babf9c2b4f02ec2569fbeffb6338e039842a8d416028f26ab06868",
+      "physical": 181,
+      "nonblank": 163,
+      "bytes": 9385,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassPlacement.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassDynamicRows.olean"
+      ]
+    },
+    "/dev/shm/mips-worlds-nLfdhGJd/WorldRole.olean": {
+      "source": "/dev/shm/mips-worlds-nLfdhGJd/WorldRole.lean",
+      "sourceSHA256": "8ab36e6626b281ce525ccf3cb07f338db568e2fdb261216bfa6b65efabb35c2c",
+      "artifactSHA256": "171a4967a6716f1f353ddc680f65402861f254033c79a093e227105195b8b0aa",
+      "physical": 73,
+      "nonblank": 71,
+      "bytes": 4827,
+      "imports": [
+        "/dev/shm/mips-worlds-nLfdhGJd/Worlds.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/finish/RuntimeElection.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/finish/RuntimeElection.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/finish/RuntimeElection.lean",
+      "sourceSHA256": "2c6be4fbaf864d8df355940d9f025a83d175d987dc6f8a5d51e4a2719e3fabf8",
+      "artifactSHA256": "b462735ddb4362a7e978dee3bea60999818d7e33185b3ecc8dba068ef34dab2c",
+      "physical": 53,
+      "nonblank": 51,
+      "bytes": 2760,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/election/Runtime.olean"
+      ]
+    },
+    "/dev/shm/mips-worlds-nLfdhGJd/RoleRead.olean": {
+      "source": "/dev/shm/mips-worlds-nLfdhGJd/RoleRead.lean",
+      "sourceSHA256": "84cdb5320ed07daa38fa29f18d9cfc4ea9d291447da478ce840a3edf9c547ddd",
+      "artifactSHA256": "c4a49f855f63ba621dcfa91455b85ca2fe1f095fd46b185bc52f573f0f38a59b",
+      "physical": 73,
+      "nonblank": 72,
+      "bytes": 3664,
+      "imports": [
+        "/dev/shm/mips-worlds-nLfdhGJd/WorldRole.olean"
+      ]
+    },
+    "/dev/shm/mips-worlds-nLfdhGJd/WorldMeaning.olean": {
+      "source": "/dev/shm/mips-worlds-nLfdhGJd/WorldMeaning.lean",
+      "sourceSHA256": "4cb5f8b7da0493411c394030711bd27a37a91a5b106f55d16e28c806b934253b",
+      "artifactSHA256": "5c2c598f544ea75e61b0d1212ae236e1f0826a47423173b1ee41733527d08b26",
+      "physical": 79,
+      "nonblank": 75,
+      "bytes": 5179,
+      "imports": [
+        "/dev/shm/mips-worlds-nLfdhGJd/RoleRead.olean"
+      ]
+    },
+    "/dev/shm/mips-worlds-nLfdhGJd/PathRefs.olean": {
+      "source": "/dev/shm/mips-worlds-nLfdhGJd/PathRefs.lean",
+      "sourceSHA256": "58198257d1e9a01c255f3d59cb0d2e85512e4ca22a739527ddedb920d9b6f44d",
+      "artifactSHA256": "7085f60a9452adef9f84c714b854daedc322c3c83ae2cbdf93db4126c7d466b0",
+      "physical": 99,
+      "nonblank": 98,
+      "bytes": 5911,
+      "imports": [
+        "/dev/shm/mips-worlds-nLfdhGJd/WorldRole.olean"
+      ]
+    },
+    "/dev/shm/mips-worlds-nLfdhGJd/PathRoles.olean": {
+      "source": "/dev/shm/mips-worlds-nLfdhGJd/PathRoles.lean",
+      "sourceSHA256": "4c9454b79f8fd77b0ce136dbbe1bee8fc71f01f8271155d0070a184cc9747eec",
+      "artifactSHA256": "92ad77b03429af6996cddb6ec1e13db42fdfc55a02ceba23ae767f14f52dffbe",
+      "physical": 64,
+      "nonblank": 63,
+      "bytes": 4704,
+      "imports": [
+        "/dev/shm/mips-worlds-nLfdhGJd/WorldMeaning.olean",
+        "/dev/shm/mips-worlds-nLfdhGJd/PathRefs.olean"
+      ]
+    },
+    "/dev/shm/mips-worlds-nLfdhGJd/WorldCases.olean": {
+      "source": "/dev/shm/mips-worlds-nLfdhGJd/WorldCases.lean",
+      "sourceSHA256": "b2dcbca846d09af6ce87069e7b52f7a4bcad940f1f24283880a586c1af993969",
+      "artifactSHA256": "804b15845ed72ad9d9ffcea3f3c05abc3d8c702d8f6a0e19de7b5c7894863c8e",
+      "physical": 150,
+      "nonblank": 147,
+      "bytes": 12163,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/Caller.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/election/DirectWitness.olean",
+        "/dev/shm/mips-worlds-nLfdhGJd/PathRoles.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/Caller.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/Caller.lean",
+      "sourceSHA256": "aa0daa31df03775f87b336768d6911fec08a3e7700a255b31d223785a4897b07",
+      "artifactSHA256": "64076cdfbdb72f90eae8ff2cc3214272c6778ef34837b9116717ae81a8deb52a",
+      "physical": 34,
+      "nonblank": 33,
+      "bytes": 2371,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/Reached.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/Scrub.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/Scrub.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/Scrub.lean",
+      "sourceSHA256": "7c20f68a2582725d6395a3cd66fc81c38276124072a359b9ad539506ad192fde",
+      "artifactSHA256": "06ea10f3c7a23946309034573cefef659759ba3f8ed0e2dd15976a881f99189a",
+      "physical": 87,
+      "nonblank": 86,
+      "bytes": 4478,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassPathSlot.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/election/DirectWitness.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/election/DirectWitness.lean",
+      "sourceSHA256": "2fffab9ee06c9aefdebe4f056ad33586df3b799217f3fd14626826fb863444b0",
+      "artifactSHA256": "7ecb4438dc58675751e78675ce4ff21d73355f06466a6b2516560abe92673630",
+      "physical": 37,
+      "nonblank": 36,
+      "bytes": 2518,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/election/Runtime.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/election/Witness.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/election/Witness.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/election/Witness.lean",
+      "sourceSHA256": "55f53a0adce98845a852f9b3b4a98dcd117eef4e2f3beddf6ea905f504eec03a",
+      "artifactSHA256": "4f2a5c309c1c6ab9c830e8b9a46b192d0b4f24ce4858df930e0611c195cf2214",
+      "physical": 31,
+      "nonblank": 30,
+      "bytes": 1875,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/election/Admit.olean",
+        "/dev/shm/mips-growth-field-R726V8PI/election/Linked.olean"
+      ]
+    },
+    "/dev/shm/mips-growth-field-R726V8PI/election/Admit.olean": {
+      "source": "/dev/shm/mips-growth-field-R726V8PI/election/Admit.lean",
+      "sourceSHA256": "f0180a11e4fecbc7dd4e10f492230a75e53b19bb1dfda0676043c9af89860dd2",
+      "artifactSHA256": "a04095b279db0d2b1076d6241638e182ee92575efa6dde22f771582382e95429",
+      "physical": 42,
+      "nonblank": 41,
+      "bytes": 2999,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/election/ByOrdinal.olean"
+      ]
+    },
+    "/dev/shm/mips-worlds-nLfdhGJd/Shadow.olean": {
+      "source": "/dev/shm/mips-worlds-nLfdhGJd/Shadow.lean",
+      "sourceSHA256": "17321806ad2b3f89012c95123444326c0e487c35f0489a56fa766439534da0b4",
+      "artifactSHA256": "8503e741556e6a8b35f531cb813fc391ba3f340ba1c84dfa355592e7b7db1de4",
+      "physical": 20,
+      "nonblank": 20,
+      "bytes": 1237,
+      "imports": [
+        "/dev/shm/mips-growth-field-R726V8PI/impl/Patchelf/Elf/ClassPathSlot.olean"
+      ]
+    }
+  },
+  "roots": {
+    "Worlds": {
+      "modules": 66,
+      "physical": 20748,
+      "nonblank": 18647,
+      "bytes": 995777
+    },
+    "WorldRole": {
+      "modules": 68,
+      "physical": 20874,
+      "nonblank": 18769,
+      "bytes": 1003364
+    },
+    "RoleRead": {
+      "modules": 69,
+      "physical": 20947,
+      "nonblank": 18841,
+      "bytes": 1007028
+    },
+    "WorldMeaning": {
+      "modules": 70,
+      "physical": 21026,
+      "nonblank": 18916,
+      "bytes": 1012207
+    },
+    "PathRefs": {
+      "modules": 69,
+      "physical": 20973,
+      "nonblank": 18867,
+      "bytes": 1009275
+    },
+    "PathRoles": {
+      "modules": 72,
+      "physical": 21189,
+      "nonblank": 19077,
+      "bytes": 1022822
+    },
+    "WorldCases": {
+      "modules": 78,
+      "physical": 21570,
+      "nonblank": 19450,
+      "bytes": 1049226
+    },
+    "Shadow": {
+      "modules": 54,
+      "physical": 19576,
+      "nonblank": 17554,
+      "bytes": 934736
+    }
+  }
+}
