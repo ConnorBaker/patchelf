@@ -1,0 +1,10 @@
+{
+  "generator_repair": {
+    "initial_attempt": "FileNotFoundError: both-b; only generator, no command executed",
+    "repair": "read by-value retention/both-b instead of cwd both-b",
+    "published_mutation_body_unchanged": true
+  },
+  "reader_repair": "Initial VERSYM reader assumed linked DYNAMIC contains a version pointer; it does not. Final reader independently elects both actual runtime PHT origins and reads their mapped VERSYM. No product change.",
+  "archive_repair": "missing -c created stage native.zst; empty cache archive failed decompression; repaired with explicit stdout compression and independently verified",
+  "historical_checker_update": "Six-source checker now expects actual previous87a successful destinations to match, rather than previous31d92 refusals. Every original fixture/request/expected destination remains unchanged."
+}

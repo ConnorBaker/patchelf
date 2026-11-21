@@ -1,0 +1,103 @@
+{
+  "status": "PASS",
+  "source": "eff95d1057fa99266baa5d9a98d58b524102d174",
+  "previous_source": "87a36c08603b3eb9d66351c56a867c80dec9245e",
+  "native": {
+    "sha256": "5c13160f6dbb69d12145eb10cecb960e7af8e0bd3f3dfa7222e09f0abaf42f14",
+    "size": 161139648,
+    "archive": "/home/connorbaker/.cache/patchelf-research/verified-native/5c13160f6dbb69d12145eb10cecb960e7af8e0bd3f3dfa7222e09f0abaf42f14/patchelf.zst",
+    "compressed_sha256": "42d27e0b8faf7ebe7dd6d88e2cb0ea5a905ced56bed0f935cac5a2c0c7cafed3",
+    "compressed_size": 43281657,
+    "decompressed_verified": true,
+    "initial_archive_attempt": "missing -c created stage native.zst; empty cache archive failed decompression; repaired with explicit stdout compression and independently verified"
+  },
+  "one_clean_normal_build": {
+    "jobs": 308,
+    "sdk": "Lean4.29.1 Linux AArch64",
+    "cli": "7802da01beb530bf051ab657443f9cd9bc3e1a29"
+  },
+  "suites": {
+    "official": [
+      65,
+      0,
+      9
+    ],
+    "local": [
+      80,
+      0,
+      1
+    ],
+    "properties": {
+      "pass": 25,
+      "fail": 0,
+      "skip": 6,
+      "attempts": 31,
+      "seed": 20261119
+    },
+    "all12historical_comparisons": true
+  },
+  "native_commands": {
+    "historical_six_sources": 36,
+    "historical_companion_groups": 15,
+    "historical_ten_sources": 160,
+    "retention_and_masks": 56
+  },
+  "retention_commands": {
+    "candidate": {
+      "success": 26,
+      "refusal": 2
+    },
+    "selected87a": {
+      "success": 16,
+      "refusal": 12
+    },
+    "orders_equal": true,
+    "prior_success_outputs_exact": true,
+    "new_success_originals": [
+      "versym",
+      "hidden",
+      "lowbits",
+      "slot-one",
+      "distinct-request"
+    ],
+    "remaining_refusal": "watched; exact source and destination sentinel/mode/mtime retained"
+  },
+  "guest_calls": {
+    "historical_moved": 36,
+    "new_distinguishing_equal_disjoint": 96,
+    "initial_and_moved": true,
+    "original": 35,
+    "edited": 88,
+    "missing_required_provider": 127
+  },
+  "cost": {
+    "library": [
+      64,
+      22345,
+      19944
+    ],
+    "main": [
+      144,
+      33486,
+      30016
+    ],
+    "union": [
+      157,
+      38304,
+      34416
+    ]
+  },
+  "delta_vs_selected87a": {
+    "main_physical": 16,
+    "union_physical": 16,
+    "production_change": "MixedPathSpelling26insertions10deletions"
+  },
+  "root_independent": {
+    "opposite_order_published_mask_controls": 7,
+    "old_output_exact": 3,
+    "old_refusal_now_versions_retained": 4,
+    "earlier_outputs": 4,
+    "guest_package_checked": true
+  },
+  "scope": "Independent native commands/guests and frozen source binding; prior VM reference digests are separate evidence, no new VM/kernel campaign or universal native refinement claimed."
+}
