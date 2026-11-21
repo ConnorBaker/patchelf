@@ -33,6 +33,11 @@ with tempfile.TemporaryDirectory(prefix="mips-field-image-") as tmp:
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_bytes(blob(result["source"], "lean/" + str(rel.with_suffix(".lean"))))
         assert sha(base / rel.with_suffix(".olean")) == rec["baseArtifact"], mod
+        for ext in [".olean", ".olean.private", ".olean.server", ".ir"]:
+            original, facade = base / rel.with_suffix(ext), lib / rel.with_suffix(ext)
+            if original.is_file():
+                facade.parent.mkdir(parents=True, exist_ok=True)
+                facade.symlink_to(original)
     run("git", "apply", packet / "allocator.patch")
     changed = {"Patchelf.Elf.ClassPlacement", "Patchelf.Elf.ClassPathSlot"}
     done = set()
@@ -50,6 +55,8 @@ with tempfile.TemporaryDirectory(prefix="mips-field-image-") as tmp:
             changed.add(mod)
             out = lib / rel.with_suffix(".olean")
             out.parent.mkdir(parents=True, exist_ok=True)
+            for ext in [".olean", ".olean.private", ".olean.server", ".ir"]:
+                (lib / rel.with_suffix(ext)).unlink(missing_ok=True)
             run(sdk / "lean", "-DwarningAsError=true", "--root", "lean", "-o", out, source)
             assert sha(out) == rec["artifact"], mod
         done.add(mod)
