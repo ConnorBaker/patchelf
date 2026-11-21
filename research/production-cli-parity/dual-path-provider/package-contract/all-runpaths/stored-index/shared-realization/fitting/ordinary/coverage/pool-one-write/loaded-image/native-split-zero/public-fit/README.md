@@ -24,3 +24,5 @@ cmp "$work/cases.json" cases.json
 The fixture inputs come from the adjacent by-value archive. Only scratch destinations and the proof tiers are written.
 
 The existing positive installed Bash also passed the restored certificate, actual `flagFile` write and independent normal 86f63c64f executable. Both outputs were 1,178,480 bytes with SHA-256 `dca3b4cc230c49e5d4554878ae26955794772363e3dc6507ec4eae79af65b7fc`. To repeat, run `VerifyCommand.lean` with the installed Bash listed in the receipt, literal `$ORIGIN/../lib` and a fresh destination under the upper/product import paths; use `--force-rpath --set-rpath` and a separate destination with the normal executable. [Bash replay](bash.log)
+
+The subsequent source-qualified proof covers the absent version roots and reached bounded cleanup on the split original, preserves the Bash control and checks the file-backed-prefix refusal. [Supported cleanup and split-zero public certificate](supported/README.md)

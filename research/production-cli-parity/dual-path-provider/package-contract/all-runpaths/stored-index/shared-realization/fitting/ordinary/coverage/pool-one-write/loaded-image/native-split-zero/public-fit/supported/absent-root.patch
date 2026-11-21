@@ -1,0 +1,19 @@
+--- a/WholeVersion.lean
++++ b/WholeVersion.lean
+@@ -41,6 +41,16 @@
+ def qualifiedRole (v : View) (src : ByteArray) (ws : Words) (slot : PoolRecords.Slot) (r : PathNameRole) :
+     Except String (PLift (∀ t : PathNameRole, keyed id t = keyed (fun p => (slot.pool ⟨p⟩).bytes) r →
+       role (emit src ws) v t = role src v r)) := do
++  if empty : r.rows.filter (·.1 == 0x6ffffffe) = #[] then
++    return ⟨by
++      intro t eq
++      have rows := (Prod.mk.inj (Prod.mk.inj (Prod.mk.inj (Prod.mk.inj
++        (Prod.mk.inj eq).2).2).2).2).1
++      have roots := congrArg (fun (rs : NameWalk.Rs) => rs.filter (·.1 == 0x6ffffffe)) rows
++      have same (rs : NameWalk.Rs) := filter_nonPath rs (·.1 == 0x6ffffffe)
++        (by intro a h; rw [beq_iff_eq.mp h]; decide)
++      simp only [same,empty] at roots
++      simp [role,demandRows,empty,roots,bind,Except.bind,pure,Except.pure]⟩
+   let ⟨base,_⟩ ← marked (dynamicValue r.rows 0x6ffffffe "duplicate" "missing")
+   let ⟨root⟩ ← Soname.demand (Root r base) "requires one original version root"
+   let ⟨es,read⟩ ← marked (readDemandChain v src r.layers ⟨r.pool⟩ base)

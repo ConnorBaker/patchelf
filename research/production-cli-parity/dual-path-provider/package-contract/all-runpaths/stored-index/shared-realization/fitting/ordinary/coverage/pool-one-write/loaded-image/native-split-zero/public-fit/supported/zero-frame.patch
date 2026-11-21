@@ -1,0 +1,46 @@
+--- a/ObjectPayloadSupport.lean
++++ b/ObjectPayloadSupport.lean
+@@ -7,0 +8 @@
++  if src.size < area.len && area.pos+area.len ≤ 256^v.format.word && zeroFillCovers layers area then True else
+@@ -15,0 +17,4 @@
++  by_cases zero : (src.size < area.len && area.pos+area.len ≤ 256^v.format.word && zeroFillCovers layers area) = true
++  · unfold objectPayload
++    simp only [emit_size,zero,↓reduceIte]
++  simp only [PayloadFrame,zero,Bool.false_eq_true,↓reduceIte] at h
+@@ -18,2 +23,2 @@
+-    simp only [PayloadFrame,selected] at h
+-    simp only [objectPayload,selected,emit_size]
++    simp only [selected] at h
++    simp only [objectPayload,selected,emit_size,zero]
+@@ -22,2 +27,2 @@
+-    simp only [PayloadFrame,selected] at h
+-    simp only [objectPayload,selected,emit_size]
++    simp only [selected] at h
++    simp only [objectPayload,selected,emit_size,zero]
+--- a/ObjectPayloadCertify.lean
++++ b/ObjectPayloadCertify.lean
+@@ -9,6 +9,12 @@
+-  match h : layers.reverse.find? (fun p => p.fileVA.overlaps area || p.zeroVA.overlaps area) with
+-  | some page =>
+-    if z : page.readable && page.zeroVA.pos ≤ area.pos &&
+-        area.pos+area.len ≤ page.zeroVA.pos+page.zeroVA.len then
+-      return ⟨by simp only [PayloadFrame,h,z,↓reduceIte]⟩
+-    else
++  if zero : src.size < area.len && area.pos+area.len ≤ 256^v.format.word && zeroFillCovers layers area then
++    return ⟨by simp only [PayloadFrame,zero,↓reduceIte]⟩
++  else
++    match h : layers.reverse.find? (fun p => p.fileVA.overlaps area || p.zeroVA.overlaps area) with
++    | some page =>
++      if z : page.readable && page.zeroVA.pos ≤ area.pos &&
++          area.pos+area.len ≤ page.zeroVA.pos+page.zeroVA.len then
++        return ⟨by simp only [PayloadFrame,zero,Bool.false_eq_true,h,z,↓reduceIte]⟩
++      else
++        let ⟨frame⟩ ← virtualFrame src ws v layers area.pos area.len one
++        return ⟨by simpa only [PayloadFrame,zero,Bool.false_eq_true,h,z,↓reduceIte] using frame⟩
++    | none =>
+@@ -16,4 +22 @@
+-      return ⟨by simpa only [PayloadFrame,h,z,↓reduceIte] using frame⟩
+-  | none =>
+-    let ⟨frame⟩ ← virtualFrame src ws v layers area.pos area.len one
+-    return ⟨by simpa only [PayloadFrame,h] using frame⟩
++      return ⟨by simpa only [PayloadFrame,zero,Bool.false_eq_true,h,↓reduceIte] using frame⟩
