@@ -1,0 +1,111 @@
+{
+  "guest": "826517bca08f4debc6ff33f105ec3e3a087053b40bd49a0de2888531839b7460",
+  "libc": "12df122000c095939643d7207c28521501a77f28fcc75bba97a90059fb7c8206",
+  "ld": "48fd5c16742995e6bcfce125be7a65397825397192526c9488dea9c95bc5f0c3",
+  "inputs": [
+    "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+    "3d649928250fb34127f8b565a0e1ba0b40f71f997aefeaf27baf52f44b4030a4",
+    "879d01568e8148473b0ef1207be12cff6289ff430db51d83f800fe9bb2ab0aa3"
+  ],
+  "editors": {
+    "candidate": {
+      "originalProviderControl": {
+        "rc": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "groupedResults": [
+        {
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "e2b4a11138d0376f610d2999b1f4c547f18d40bfecaa94bdd62ba36cdaed5fda",
+          "abi": 3
+        },
+        {
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "59a1492426edf5381efc9821a32e532ded98f189d47ea8db55102a9b181a7f94",
+          "abi": 3
+        }
+      ],
+      "published": {
+        "rc": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "moved": {
+        "rc": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "withdrawn": {
+        "rc": 127,
+        "stdout": "",
+        "stderr": "$APP: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      }
+    },
+    "previous": {
+      "originalProviderControl": {
+        "rc": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "groupedResults": [
+        {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "abi": null
+        },
+        {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "abi": null
+        }
+      ]
+    },
+    "reference": {
+      "originalProviderControl": {
+        "rc": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "groupedResults": [
+        {
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "d8c32f8ae0d5c60b223863f75ce96fc6eb8bf184cd3b05a678c77fa7ea21830f",
+          "abi": 3
+        },
+        {
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "output": "72d306b3f826966fc2a18207fe24dd0afa1a3b7397a0af51fc8375defca260aa",
+          "abi": 3
+        }
+      ],
+      "published": {
+        "rc": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "moved": {
+        "rc": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "withdrawn": {
+        "rc": 127,
+        "stdout": "",
+        "stderr": "$APP: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      }
+    }
+  }
+}

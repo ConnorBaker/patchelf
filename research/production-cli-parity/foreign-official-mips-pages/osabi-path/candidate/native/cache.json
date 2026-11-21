@@ -1,0 +1,255 @@
+{
+  "source": {
+    "abi": 0,
+    "roles": {
+      "linked": [
+        [
+          1,
+          "libfoo.so"
+        ],
+        [
+          1,
+          "libc.so.6"
+        ],
+        [
+          15,
+          "$ORIGIN/libs"
+        ]
+      ],
+      "runtime": [
+        [
+          1,
+          "libfoo.so"
+        ],
+        [
+          1,
+          "libc.so.6"
+        ],
+        [
+          15,
+          "$ORIGIN/libs"
+        ]
+      ]
+    },
+    "sha": "7977ca7480baa71e608a652673a4daa3f3a7814644ce015bfcd4bbb47919562c"
+  },
+  "fixture": "c72091d75:research/production-cli-parity/foreign-official-mips-pages/mode-only/native-799efe3a/named-cache.elf.gz",
+  "cases": {
+    "('candidate', 'sysv', False)": [
+      1,
+      "",
+      "patchelf: object extends beyond its declared section\n",
+      true,
+      "0o640"
+    ],
+    "('candidate', 'sysv', True)": [
+      1,
+      "",
+      "patchelf: object extends beyond its declared section\n",
+      true,
+      "0o640"
+    ],
+    "('candidate', 'linux', False)": [
+      1,
+      "",
+      "patchelf: object extends beyond its declared section\n",
+      true,
+      "0o640"
+    ],
+    "('candidate', 'linux', True)": [
+      1,
+      "",
+      "patchelf: cached foreign replacement requires cache policy\n",
+      true,
+      "0o640"
+    ],
+    "('previous', 'sysv', False)": [
+      1,
+      "",
+      "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+      true,
+      "0o640"
+    ],
+    "('previous', 'sysv', True)": [
+      1,
+      "",
+      "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+      true,
+      "0o640"
+    ],
+    "('previous', 'linux', False)": [
+      1,
+      "",
+      "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+      true,
+      "0o640"
+    ],
+    "('previous', 'linux', True)": [
+      1,
+      "",
+      "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+      true,
+      "0o640"
+    ],
+    "('reference', 'sysv', False)": [
+      0,
+      "",
+      "",
+      {
+        "abi": 0,
+        "roles": {
+          "linked": [
+            [
+              1,
+              "libfoo.so"
+            ],
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              29,
+              "$ORIGIN/libs"
+            ]
+          ],
+          "runtime": [
+            [
+              1,
+              "libfoo.so"
+            ],
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              29,
+              "$ORIGIN/libs"
+            ]
+          ]
+        },
+        "sha": "d09a9ee772304780530db022f65fdbee4f2d1868dfc12046d11356c4411a5884"
+      },
+      "0o640"
+    ],
+    "('reference', 'sysv', True)": [
+      0,
+      "",
+      "",
+      {
+        "abi": 0,
+        "roles": {
+          "linked": [
+            [
+              1,
+              "libfoo.so"
+            ],
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              15,
+              "$ORIGIN/libs"
+            ]
+          ],
+          "runtime": [
+            [
+              1,
+              "libfoo.so"
+            ],
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              15,
+              "$ORIGIN/libs"
+            ]
+          ]
+        },
+        "sha": "7977ca7480baa71e608a652673a4daa3f3a7814644ce015bfcd4bbb47919562c"
+      },
+      "0o640"
+    ],
+    "('reference', 'linux', False)": [
+      0,
+      "",
+      "",
+      {
+        "abi": 3,
+        "roles": {
+          "linked": [
+            [
+              1,
+              "libfoo.so"
+            ],
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              29,
+              "$ORIGIN/libs"
+            ]
+          ],
+          "runtime": [
+            [
+              1,
+              "libfoo.so"
+            ],
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              29,
+              "$ORIGIN/libs"
+            ]
+          ]
+        },
+        "sha": "e395e2edabca6af849510c58c0a47f418c650bbd02edec2f824451159ecc0309"
+      },
+      "0o640"
+    ],
+    "('reference', 'linux', True)": [
+      0,
+      "",
+      "",
+      {
+        "abi": 3,
+        "roles": {
+          "linked": [
+            [
+              1,
+              "libfoo.so"
+            ],
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              15,
+              "$ORIGIN/libs"
+            ]
+          ],
+          "runtime": [
+            [
+              1,
+              "libfoo.so"
+            ],
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              15,
+              "$ORIGIN/libs"
+            ]
+          ]
+        },
+        "sha": "e3445b89891c968f1ef78d59e94a222d315f23213812f973404f3e677b7db08c"
+      },
+      "0o640"
+    ]
+  }
+}
