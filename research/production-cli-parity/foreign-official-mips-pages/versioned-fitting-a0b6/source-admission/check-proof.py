@@ -1,0 +1,65 @@
+"""Rebuild research leaves against a source-matched production prefix. No native link."""
+import argparse
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+here = Path(__file__).resolve().parent
+args = argparse.ArgumentParser(description=__doc__)
+args.add_argument("--sdk", type=Path, required=True, help="Lean 4.29.1 bin directory")
+args.add_argument("--lib", type=Path, required=True, help="matched production .olean library")
+cfg = args.parse_args()
+sdk, parent = cfg.sdk.resolve(), cfg.lib.resolve()
+record = json.loads(gzip.decompress((here / "bindings.json.gz").read_bytes()))
+nodes = record["nodes"]
+sha = lambda b: hashlib.sha256(b).hexdigest()
+with tempfile.TemporaryDirectory() as temp:
+    stage = Path(temp)
+    src, lib = stage / "src", stage / "lib"
+    lib.mkdir()
+    env = dict(os.environ, PATH=f"{sdk}:{os.environ['PATH']}", LEAN_PATH=str(lib))
+    done = set()
+    def check(mod):
+        if mod in done:
+            return
+        n = nodes[mod]
+        route = n["route"]
+        for dep in n["direct"]:
+            check(dep)
+        target = Path(*mod.split("."))
+        fn, obj = src / target.with_suffix(".lean"), lib / target.with_suffix(".olean")
+        fn.parent.mkdir(parents=True, exist_ok=True)
+        obj.parent.mkdir(parents=True, exist_ok=True)
+        data = ((here / route["local"]).read_bytes() if "local" in route else
+                subprocess.check_output(["git", "show", route["commit"] + ":" + route["path"]], cwd=here))
+        assert sha(data) == n["source"], mod
+        fn.write_bytes(data)
+        donor = parent / target.with_suffix(".olean")
+        if (route.get("commit", "").startswith("7e6a0ef5") and donor.exists() and
+                sha(donor.read_bytes()) == n["olean"]):
+            for ending in [".olean", ".olean.private", ".olean.server", ".ir"]:
+                old = parent / target.with_suffix(ending)
+                if old.exists():
+                    (lib / target.with_suffix(ending)).symlink_to(old)
+        else:
+            subprocess.run([sdk / "lean", "-DwarningAsError=true", "-R", src, "-o", obj, fn],
+                           env=env, check=True)
+        assert sha(obj.read_bytes()) == n["olean"], mod
+        actual = subprocess.check_output([sdk / "lean", "--deps", fn], env=env, text=True)
+        direct = {}
+        for line in actual.splitlines():
+            dep = Path(line)
+            if dep.is_relative_to(lib):
+                direct[".".join(dep.relative_to(lib).with_suffix("").parts)] = sha(dep.read_bytes())
+            else:
+                slug = str(dep).split("/lib/lean/")[-1]
+                assert record["sdk"][slug] == sha(dep.read_bytes()), slug
+        assert direct == n["direct"], mod
+        done.add(mod)
+    check(record["root"])
+    subprocess.run([sdk / "leanchecker", record["root"]], env=env, check=True)
+    print(len(done), "source/artifact pairs,", sum(len(n["direct"]) for n in nodes.values()), "project bindings")

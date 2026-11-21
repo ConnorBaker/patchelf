@@ -1,0 +1,13 @@
+def formatRoles (src : ByteArray) := do
+  let v ← view src
+  let rs ← v.stringRoles src
+  pure (rs.map (fun (r : Array (Nat × ByteArray)) => r.toList.map fun (kv : Nat × ByteArray) => (kv.1,String.fromUTF8? kv.2)))
+def main (files : List String) : IO Unit := do
+  for file in files do
+    let src ← IO.FS.readBinFile file
+    let text := "$ORIGIN/libs".toUTF8
+    IO.println s!"{System.FilePath.fileName file} {repr (qualification src text |>.map (·.2.2))} {repr (formatRoles src)}"
+    for (key, result) in [("slot",replaceSlot src text true 4096 none true),("set",setClassPath src text true none 4096 false)] do
+      match result with
+      | .error e => IO.println s!"{key} error {e}"
+      | .ok out => IO.println s!"{key} {out.size} {repr (formatRoles out)}"

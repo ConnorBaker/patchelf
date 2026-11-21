@@ -1,0 +1,113 @@
+{
+  "lean": "(some source) Except.ok true Except.ok [[(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"/nonexistent\")],\n [(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"/nonexistent\")]]\nslot 71420 Except.ok [[(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"$ORIGIN/libs\")],\n [(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"$ORIGIN/libs\")]]\nset 71420 Except.ok [[(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"$ORIGIN/libs\")],\n [(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"$ORIGIN/libs\")]]\n(some inactive) Except.ok true Except.ok [[(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"/nonexistent\")],\n [(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"/nonexistent\")]]\nslot error unknown dynamic consumer\nset 71420 Except.ok [[(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"$ORIGIN/libs\")],\n [(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"$ORIGIN/libs\")]]\n(some need-inside) Except.ok true Except.ok [[(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"/nonexistent\")],\n [(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"/nonexistent\")]]\nslot error shared MIPS path slot\nset 71420 Except.ok [[(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"$ORIGIN/libs\")],\n [(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"$ORIGIN/libs\")]]\n(some pool-addr) Except.ok true Except.ok [[(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"/nonexistent\")],\n [(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"/nonexistent\")]]\nslot error string pool ownership differs\nset error ambiguous mapping of dynamic string pool\n(some sym-addr) Except.ok true Except.ok [[(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"/nonexistent\")],\n [(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"/nonexistent\")]]\nslot error runtime symbol owner differs\nset 71420 Except.ok [[(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"$ORIGIN/libs\")],\n [(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"$ORIGIN/libs\")]]\n(some both-link) Except.ok true Except.error \"inconsistent dynamic string-table link\"\nslot error string pool ownership differs\nset error inconsistent dynamic string-table link\n(some source-full) Except.ok true Except.ok [[(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"/nonexistent\")],\n [(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"/nonexistent\")]]\nslot 71420 Except.ok [[(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"$ORIGIN/libs\")],\n [(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"$ORIGIN/libs\")]]\nset 71420 Except.ok [[(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"$ORIGIN/libs\")],\n [(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"$ORIGIN/libs\")]]\n(some inactive-full) Except.ok true Except.ok [[(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"/nonexistent\")],\n [(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"/nonexistent\")]]\nslot error unknown dynamic consumer\nset error appended pool requires unowned backing\n(some need-inside-full) Except.ok true Except.ok [[(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"/nonexistent\")],\n [(1, some \"libfoo.so\"), (1, some \"libc.so.6\"), (15, some \"/nonexistent\")]]\nslot error shared MIPS path slot\nset error appended pool requires unowned backing\n",
+  "native": {
+    "source": {
+      "fit": [
+        0,
+        "",
+        "99540f79139239c9180ec3d57852a97e9d8f2952e9edd4a8dd634b837a4d9230"
+      ],
+      "growth": [
+        0,
+        "",
+        "99540f79139239c9180ec3d57852a97e9d8f2952e9edd4a8dd634b837a4d9230"
+      ]
+    },
+    "inactive": {
+      "fit": [
+        1,
+        "patchelf: unknown dynamic consumer",
+        null
+      ],
+      "growth": [
+        0,
+        "",
+        "0daef1fee4f8fce076237bd3a419a119e3094eb966396d9e33964411ad7c65cd"
+      ]
+    },
+    "need-inside": {
+      "fit": [
+        1,
+        "patchelf: shared MIPS path slot",
+        null
+      ],
+      "growth": [
+        0,
+        "",
+        "0a752e5e1e2e9812dc03b908d723e29635d9ec298b2db0fc728df4dcb7f00eff"
+      ]
+    },
+    "pool-addr": {
+      "fit": [
+        1,
+        "patchelf: string pool ownership differs",
+        null
+      ],
+      "growth": [
+        1,
+        "patchelf: ambiguous mapping of dynamic string pool",
+        null
+      ]
+    },
+    "sym-addr": {
+      "fit": [
+        1,
+        "patchelf: runtime symbol owner differs",
+        null
+      ],
+      "growth": [
+        0,
+        "",
+        "4096214ee5e4809db62ea7c22e28de8844ecc6337f75886bd477160415d112ec"
+      ]
+    },
+    "both-link": {
+      "fit": [
+        1,
+        "patchelf: inconsistent dynamic string-table link",
+        null
+      ],
+      "growth": [
+        1,
+        "patchelf: inconsistent dynamic string-table link",
+        null
+      ]
+    },
+    "source-full": {
+      "fit": [
+        0,
+        "",
+        "69dbfe0a49d5615ebcbe4efcbb5b7a6affee95684c15fd9f6895b6160ee03fbf"
+      ],
+      "growth": [
+        0,
+        "",
+        "69dbfe0a49d5615ebcbe4efcbb5b7a6affee95684c15fd9f6895b6160ee03fbf"
+      ]
+    },
+    "inactive-full": {
+      "fit": [
+        1,
+        "patchelf: unknown dynamic consumer",
+        null
+      ],
+      "growth": [
+        1,
+        "patchelf: appended pool requires unowned backing",
+        null
+      ]
+    },
+    "need-inside-full": {
+      "fit": [
+        1,
+        "patchelf: shared MIPS path slot",
+        null
+      ],
+      "growth": [
+        1,
+        "patchelf: appended pool requires unowned backing",
+        null
+      ]
+    }
+  }
+}
