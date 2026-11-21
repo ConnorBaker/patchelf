@@ -1,0 +1,65 @@
+{
+  "both.so:pkg/one": {
+    "status": 35,
+    "binding": [
+      "binding file ./app [0] to GUEST/a/libchoice.so [0]: normal symbol `choice' [VER_1]"
+    ],
+    "error": []
+  },
+  "both.so:out-one-0": {
+    "status": 88,
+    "binding": [
+      "binding file ./app [0] to GUEST/a/VER_2 [0]: normal symbol `choice' [VER_1]"
+    ],
+    "error": []
+  },
+  "both.so:out-one-1": {
+    "status": 88,
+    "binding": [
+      "binding file ./app [0] to GUEST/a/VER_2 [0]: normal symbol `choice' [VER_1]"
+    ],
+    "error": []
+  },
+  "old.so:pkg/one": {
+    "status": 35,
+    "binding": [
+      "binding file ./app [0] to GUEST/a/libchoice.so [0]: normal symbol `choice' [VER_1]"
+    ],
+    "error": []
+  },
+  "old.so:out-one-0": {
+    "status": 35,
+    "binding": [
+      "binding file ./app [0] to GUEST/a/VER_2 [0]: normal symbol `choice' [VER_1]"
+    ],
+    "error": []
+  },
+  "old.so:out-one-1": {
+    "status": 35,
+    "binding": [
+      "binding file ./app [0] to GUEST/a/VER_2 [0]: normal symbol `choice' [VER_1]"
+    ],
+    "error": []
+  },
+  "None:pkg/one": {
+    "status": 35,
+    "binding": [
+      "binding file ./app [0] to GUEST/a/libchoice.so [0]: normal symbol `choice' [VER_1]"
+    ],
+    "error": []
+  },
+  "None:out-one-0": {
+    "status": 127,
+    "binding": [],
+    "error": [
+      "./app: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+    ]
+  },
+  "None:out-one-1": {
+    "status": 127,
+    "binding": [],
+    "error": [
+      "./app: error while loading shared libraries: VER_2: cannot open shared object file: No such file or directory"
+    ]
+  }
+}
