@@ -1,0 +1,33 @@
+# Rebuild the shared path action through the full source reverse
+
+The earlier 92bef421 replay verified the artifacts it received. Its reuse test compared the current source and immediate import hashes. Lean can produce the same interface hash for an intermediate module even when a changed transitive implementation affects a descendant compile. The historical aecca donor had this discrepancy at AdmitScrub, OriginalRel, CheckedCaller and MipsFullVersions. The earlier source and evidence remain recorded. Use the ledgers in this directory for the clean comparison.
+
+joint.py cold-compiles the entire f400 public baseline, then rebuilds every source descendant of a changed module through aecca and through 67eb. A tier reuses a module only if its source digest, immediate compiler imports and complete transitive source closure all agree. Every build runs with one isolated project search path and the pinned Lean 4.29.1 SDK. The graph includes support outside PublicFile used by the historical comparison. No supplied project .olean or editor build is required. The final literal checks use the separately built 67eb executable.
+
+The original public family is the f400 source-qualified setter captured at dc020613b. The earlier family passes through an explicit historical executable comparator and a separate kernel theorem in each environment. The bounded result concerns the outcomes of verifiedFile. It does not establish source eligibility for every successful path writer. At 67eb the actual mipsGrowthVersions function is definitionally equal to the extracted aecca implementation on every input, including its errors. The source-level parameter name is preserved. The native controls verify exact bytes for both modes of ten regenerated package inputs, with distinct source and output files and an independently recorded counted operand.
+
+The unmodified f400 and aecca source recipes and their expected facet hashes come from 05cf04ba0, including c38fa5cca. The final product files are the immutable 67ebc86f sources. The independent 20-file output record comes from the same 05cf04ba0 archive. The certified and ordinary commands are run again here with identical original and requested bytes.
+
+## Run
+
+Use a clean work directory, a Git repository containing the referenced revisions, the Lean 4.29.1 Linux aarch64 SDK, and a runnable copy of the archived 67eb executable. The verified binary's SHA-256 is 08a46e0f7a43604c0512d64abea6147eb86c276bfc5144dc0acaca7da301df24.
+
+    python3 joint.py --repo /path/to/patchelf-lean-rebased --sdk /path/to/lean-4.29.1-linux_aarch64 --work /fresh/work --editor /path/to/patchelf --expect 67eb.json.gz
+
+The work directory retains reproducible sources, compilation logs, facets, regenerated fixtures, emitted files and receipts until its owner removes it. The 54 additional modules for Main compile against the same final public tier. Its external Cli sources come from archived Git objects at b17aacb0a. audit.json compares the older final public ledger to this result; modules with changed direct hash receipts are listed even if their own artifact is byte-identical.
+
+The cold f400 stage checked 173 source/artifact pairs and 318 project import edges. The aecca stage checked 172 pairs and 321 edges, including 67 fresh modules. At 67eb, 140 transitive descendants were rebuilt in the same 172-module graph. The verifiedFile cone itself is 170 modules, 318 edges, 27,338 physical lines and 24,880 nonblank lines. All three public kernels passed. Adding the final Main-only source reverse gives 224 modules and 481 edges in the Main/PublicFile union.
+
+At aecca, the four earlier incorrect artifact hashes reproduce the correction in c38fa5cca. At final 67eb, the earlier public sample differs at the artifact hashes of Early and SelectedEq, plus the direct import receipts for Applicable, CheckedCaller and SelectedDispatch. The new ledger determines those differences by comparing the actual compiler outputs. All 20 reconstructed aecca and 67eb certified files matched the final native's output byte for byte, including both modes on shared and separately backed AUDIT/AUXILIARY names.
+
+The historical f400-to-aecca IR check matched all 2,286 functions reachable from Previous.file, with 42 internal name differences. At aecca-to-67eb the same 2,286 functions are present under identical declaration names. Two declarations differ internally: the specialized observeRelocationRows loop and Growth.fromRowsMode. The former includes different object/tobject annotations and reference-management fields. Exact IR equality fails. bridge.json records the structural differences and bindings for the separately kernel-checked PreviousExact and PreviousTransfer implications.
+
+## What transfers across revisions
+
+In the final environment, `Patchelf.Elf.ClassView.action_exact` equates the original byte-array operation with the new specialization by reflexivity. The recovered complete nine-tag observer also equals the selected observer by reflexivity (`reducer_exact`). The actual `Previous.file_survives` theorem in that environment carries each successful recovered qualifier to an actual successful `verifiedFile` with the same emitted bytes.
+
+To associate that result with a successful qualifier from the earlier environment, TermLink loads the two compiled environments separately. From the historical file it visited 6,886 declarations, with six requiring specialization or conversion checks. From the certified public file it visited 7,598, with 32 requiring those checks. It compares universe parameters, types and available values recursively. It translates the old byte-array operation to the specialized witness and the old nine-tag traversal to the recovered traversal. Three generated matcher names change correspondence. At differing expressions the checker verifies the translated and current expressions in the final kernel and tests definitional equality. The complete typed log is included.
+
+The source-domain implication is a theorem of the final Lean environment. Identifying the earlier compiled declarations with the terms in that theorem uses the external two-environment comparison and its pinned module inputs. This establishes the source-level connection while leaving the two backend IR differences visible. The native byte comparison covers the 20 stated inputs and modes.
+
+The first comparison by unchanged constant names failed on the specialized action and a generated matcher. untranslated-term.log preserves that result. The final replay checks that the byte-array adapter contains the exact old source definition after renaming it.

@@ -1,5 +1,9 @@
 # One ordered path action for raw indices and decoded names
 
+## Correction to the original warm artifact replay
+
+The historical 224/224 match below checked a previously retained aecca tier. Four research modules had been reused across a transitive source change. The full source reverse from f400 through aecca and 67eb, its independent import checks and the final native byte comparisons are recorded in the [cold three-revision replay](cold-public/README.md). Use its ledgers for new builds. The original logs remain available as a record of the earlier test.
+
 Candidate 67ebc86f31a8fe78895b09354db19e3339d66e39 on aecca572 generalizes the payload in ClassView.setPathRefs and consumes it inside the actual mipsGrowthVersions reader. The seven earlier uses still specialize at ByteArray. The additional reader specializes at Option ByteArray. Each linked and mapped role first performs its own nine-tag read, including its original pool lookups and errors. A request then changes only path rows, in their original positions. The physical mode writer still elects and licenses its own tag fields. It gains no write rights from the payload abstraction.
 
 | Input to the ordered action on optional names | Result for each original path row |
