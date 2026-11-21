@@ -1,0 +1,194 @@
+[
+  {
+    "file": "before",
+    "sha": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "eager": false,
+    "foo_present": true,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n"
+  },
+  {
+    "file": "before",
+    "sha": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "eager": false,
+    "foo_present": false,
+    "rc": 127,
+    "stdout": ""
+  },
+  {
+    "file": "before",
+    "sha": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "eager": true,
+    "foo_present": true,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n"
+  },
+  {
+    "file": "before",
+    "sha": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "eager": true,
+    "foo_present": false,
+    "rc": 127,
+    "stdout": ""
+  },
+  {
+    "file": "short",
+    "sha": "f029efb4a7ba49934348e859b76d51ba44d5585606e5cf0eb4f352ddd0699e93",
+    "eager": false,
+    "foo_present": true,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n"
+  },
+  {
+    "file": "short",
+    "sha": "f029efb4a7ba49934348e859b76d51ba44d5585606e5cf0eb4f352ddd0699e93",
+    "eager": false,
+    "foo_present": false,
+    "rc": 127,
+    "stdout": ""
+  },
+  {
+    "file": "short",
+    "sha": "f029efb4a7ba49934348e859b76d51ba44d5585606e5cf0eb4f352ddd0699e93",
+    "eager": true,
+    "foo_present": true,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n"
+  },
+  {
+    "file": "short",
+    "sha": "f029efb4a7ba49934348e859b76d51ba44d5585606e5cf0eb4f352ddd0699e93",
+    "eager": true,
+    "foo_present": false,
+    "rc": 127,
+    "stdout": ""
+  },
+  {
+    "file": "before.old",
+    "sha": "e496a2cd3c2e19a39a0e499398da3fc67b0ffb42dbe9154f546d88dbfc333541",
+    "eager": false,
+    "foo_present": true,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n"
+  },
+  {
+    "file": "before.old",
+    "sha": "e496a2cd3c2e19a39a0e499398da3fc67b0ffb42dbe9154f546d88dbfc333541",
+    "eager": false,
+    "foo_present": false,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n"
+  },
+  {
+    "file": "before.old",
+    "sha": "e496a2cd3c2e19a39a0e499398da3fc67b0ffb42dbe9154f546d88dbfc333541",
+    "eager": true,
+    "foo_present": true,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n"
+  },
+  {
+    "file": "before.old",
+    "sha": "e496a2cd3c2e19a39a0e499398da3fc67b0ffb42dbe9154f546d88dbfc333541",
+    "eager": true,
+    "foo_present": false,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n"
+  },
+  {
+    "file": "short.old",
+    "sha": "76bba6260d17575a57ac59e258f88755bb67e9469ad6da68c0daded91534adc7",
+    "eager": false,
+    "foo_present": true,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n"
+  },
+  {
+    "file": "short.old",
+    "sha": "76bba6260d17575a57ac59e258f88755bb67e9469ad6da68c0daded91534adc7",
+    "eager": false,
+    "foo_present": false,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n"
+  },
+  {
+    "file": "short.old",
+    "sha": "76bba6260d17575a57ac59e258f88755bb67e9469ad6da68c0daded91534adc7",
+    "eager": true,
+    "foo_present": true,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n"
+  },
+  {
+    "file": "short.old",
+    "sha": "76bba6260d17575a57ac59e258f88755bb67e9469ad6da68c0daded91534adc7",
+    "eager": true,
+    "foo_present": false,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n"
+  },
+  {
+    "file": "before.out",
+    "sha": "e496a2cd3c2e19a39a0e499398da3fc67b0ffb42dbe9154f546d88dbfc333541",
+    "eager": false,
+    "foo_present": true,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n"
+  },
+  {
+    "file": "before.out",
+    "sha": "e496a2cd3c2e19a39a0e499398da3fc67b0ffb42dbe9154f546d88dbfc333541",
+    "eager": false,
+    "foo_present": false,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n"
+  },
+  {
+    "file": "before.out",
+    "sha": "e496a2cd3c2e19a39a0e499398da3fc67b0ffb42dbe9154f546d88dbfc333541",
+    "eager": true,
+    "foo_present": true,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n"
+  },
+  {
+    "file": "before.out",
+    "sha": "e496a2cd3c2e19a39a0e499398da3fc67b0ffb42dbe9154f546d88dbfc333541",
+    "eager": true,
+    "foo_present": false,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n"
+  },
+  {
+    "file": "short.out",
+    "sha": "a356550375acbc8d29a2e18a797c914c95d69220c16251339ccc011934e746d6",
+    "eager": false,
+    "foo_present": true,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n"
+  },
+  {
+    "file": "short.out",
+    "sha": "a356550375acbc8d29a2e18a797c914c95d69220c16251339ccc011934e746d6",
+    "eager": false,
+    "foo_present": false,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n"
+  },
+  {
+    "file": "short.out",
+    "sha": "a356550375acbc8d29a2e18a797c914c95d69220c16251339ccc011934e746d6",
+    "eager": true,
+    "foo_present": true,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n"
+  },
+  {
+    "file": "short.out",
+    "sha": "a356550375acbc8d29a2e18a797c914c95d69220c16251339ccc011934e746d6",
+    "eager": true,
+    "foo_present": false,
+    "rc": 0,
+    "stdout": "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n"
+  }
+]
