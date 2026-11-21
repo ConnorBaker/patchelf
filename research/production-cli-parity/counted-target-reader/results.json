@@ -1,0 +1,292 @@
+{
+  "baseline": "a0b6d2d367ca8e4fae849f6ce46bc2f4ee1622bf",
+  "candidate": "cdce900381329cc94c9dbdbd5b8bc426311eb69b",
+  "native": "45c2771028fde0ca6bd2a91416df489931863bf880ca4cca5c5dfeba48b5ea73",
+  "baselineNative": "3c28a4889355e318c6c6ce2c9ed8bd245cb71192e475d34278cb7f28d50fa3da",
+  "nativeDonor": "9966d95305b4fa591df5b8f48e5d2809e1a12cc9",
+  "regeneratedNativeObjects": [
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.MappedPathSet",
+    "Patchelf.Elf.NeededReplacement"
+  ],
+  "nativeObjects": 107,
+  "moduleCones": {
+    "mainBefore": {
+      "Patchelf.": [
+        105,
+        29710,
+        26647
+      ],
+      "Cli": [
+        2,
+        1778,
+        1604
+      ]
+    },
+    "mainAfter": {
+      "Patchelf.": [
+        105,
+        29714,
+        26650
+      ],
+      "Cli": [
+        2,
+        1778,
+        1604
+      ]
+    },
+    "lowerAfter": [
+      40,
+      17254,
+      15502
+    ],
+    "optionalEqualityLeaf": 65,
+    "separatePredecessorIdentity": 23
+  },
+  "ordinaryCommands": [
+    {
+      "case": "smallPrint",
+      "exe": "old",
+      "source": "427920e1e8715921838218634e6cc5ad72d67b2af5e9e6962211f3b3c21b29a7",
+      "request": "8d9a0f275bb69d7e6a4183d96117027af8125cb7e85393bf4940612a313f744e",
+      "rc": 0,
+      "stdout": "$ORIGIN\n",
+      "stderr": "",
+      "output": "803788c30f0ed362169ac2e56ea84a6f4b7e2b379d0cbd0087832a4a0df9d44d",
+      "wall": 0.6,
+      "user": 0.05,
+      "system": 0.09,
+      "peak_rss_kib": 74044
+    },
+    {
+      "case": "smallPrint",
+      "exe": "new",
+      "source": "427920e1e8715921838218634e6cc5ad72d67b2af5e9e6962211f3b3c21b29a7",
+      "request": "8d9a0f275bb69d7e6a4183d96117027af8125cb7e85393bf4940612a313f744e",
+      "rc": 0,
+      "stdout": "$ORIGIN\n",
+      "stderr": "",
+      "output": "803788c30f0ed362169ac2e56ea84a6f4b7e2b379d0cbd0087832a4a0df9d44d",
+      "wall": 0.11,
+      "user": 0.03,
+      "system": 0.07,
+      "peak_rss_kib": 75468
+    },
+    {
+      "case": "smallPrint",
+      "exe": "new",
+      "source": "427920e1e8715921838218634e6cc5ad72d67b2af5e9e6962211f3b3c21b29a7",
+      "request": "8d9a0f275bb69d7e6a4183d96117027af8125cb7e85393bf4940612a313f744e",
+      "rc": 0,
+      "stdout": "$ORIGIN\n",
+      "stderr": "",
+      "output": "803788c30f0ed362169ac2e56ea84a6f4b7e2b379d0cbd0087832a4a0df9d44d",
+      "wall": 0.05,
+      "user": 0.04,
+      "system": 0.0,
+      "peak_rss_kib": 78136
+    },
+    {
+      "case": "smallPrint",
+      "exe": "old",
+      "source": "427920e1e8715921838218634e6cc5ad72d67b2af5e9e6962211f3b3c21b29a7",
+      "request": "8d9a0f275bb69d7e6a4183d96117027af8125cb7e85393bf4940612a313f744e",
+      "rc": 0,
+      "stdout": "$ORIGIN\n",
+      "stderr": "",
+      "output": "803788c30f0ed362169ac2e56ea84a6f4b7e2b379d0cbd0087832a4a0df9d44d",
+      "wall": 0.05,
+      "user": 0.04,
+      "system": 0.0,
+      "peak_rss_kib": 76680
+    },
+    {
+      "case": "largePrint",
+      "exe": "old",
+      "source": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "request": "8d9a0f275bb69d7e6a4183d96117027af8125cb7e85393bf4940612a313f744e",
+      "rc": 0,
+      "stdout": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib:/nix/store/dyyn6c48ypjhas37jxsvsmhfw9cqqiwg-nix-fetchers-pgo-2.36.0pre/lib:/nix/store/5j79y38ngkgx2wxlx5csfv1qd8v930yd-boehm-gc-pgo-8.2.12/lib:/nix/store/23l4bpq58nih70pf6hcd4z9cs6w0i9yp-nix-expr-pgo-2.36.0pre/lib:/nix/store/jbyqizw7h2dpglvj2gbkfvlzmc7sp9g9-nix-main-pgo-2.36.0pre/lib:/nix/store/27p70259a9hqzhvi3w9x2r8pm3r38zk9-nix-flake-pgo-2.36.0pre/lib:/nix/store/3aphisj0iivc91n5w8fnpvkgxbr6wjhl-nix-cmd-pgo-2.36.0pre/lib:/nix/store/i77vvcja6q9rpc6r6qavscrmkddqnzhz-mimalloc-3.5.3/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib\n",
+      "stderr": "",
+      "output": "93b1bb42f9f9eafccf1c2f23e2544c2d939135508e76fe0f7d601e7ef33dc530",
+      "wall": 6.04,
+      "user": 2.51,
+      "system": 3.42,
+      "peak_rss_kib": 829348
+    },
+    {
+      "case": "largePrint",
+      "exe": "new",
+      "source": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "request": "8d9a0f275bb69d7e6a4183d96117027af8125cb7e85393bf4940612a313f744e",
+      "rc": 0,
+      "stdout": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib:/nix/store/dyyn6c48ypjhas37jxsvsmhfw9cqqiwg-nix-fetchers-pgo-2.36.0pre/lib:/nix/store/5j79y38ngkgx2wxlx5csfv1qd8v930yd-boehm-gc-pgo-8.2.12/lib:/nix/store/23l4bpq58nih70pf6hcd4z9cs6w0i9yp-nix-expr-pgo-2.36.0pre/lib:/nix/store/jbyqizw7h2dpglvj2gbkfvlzmc7sp9g9-nix-main-pgo-2.36.0pre/lib:/nix/store/27p70259a9hqzhvi3w9x2r8pm3r38zk9-nix-flake-pgo-2.36.0pre/lib:/nix/store/3aphisj0iivc91n5w8fnpvkgxbr6wjhl-nix-cmd-pgo-2.36.0pre/lib:/nix/store/i77vvcja6q9rpc6r6qavscrmkddqnzhz-mimalloc-3.5.3/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib\n",
+      "stderr": "",
+      "output": "93b1bb42f9f9eafccf1c2f23e2544c2d939135508e76fe0f7d601e7ef33dc530",
+      "wall": 5.98,
+      "user": 2.54,
+      "system": 3.06,
+      "peak_rss_kib": 827060
+    },
+    {
+      "case": "largePrint",
+      "exe": "new",
+      "source": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "request": "8d9a0f275bb69d7e6a4183d96117027af8125cb7e85393bf4940612a313f744e",
+      "rc": 0,
+      "stdout": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib:/nix/store/dyyn6c48ypjhas37jxsvsmhfw9cqqiwg-nix-fetchers-pgo-2.36.0pre/lib:/nix/store/5j79y38ngkgx2wxlx5csfv1qd8v930yd-boehm-gc-pgo-8.2.12/lib:/nix/store/23l4bpq58nih70pf6hcd4z9cs6w0i9yp-nix-expr-pgo-2.36.0pre/lib:/nix/store/jbyqizw7h2dpglvj2gbkfvlzmc7sp9g9-nix-main-pgo-2.36.0pre/lib:/nix/store/27p70259a9hqzhvi3w9x2r8pm3r38zk9-nix-flake-pgo-2.36.0pre/lib:/nix/store/3aphisj0iivc91n5w8fnpvkgxbr6wjhl-nix-cmd-pgo-2.36.0pre/lib:/nix/store/i77vvcja6q9rpc6r6qavscrmkddqnzhz-mimalloc-3.5.3/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib\n",
+      "stderr": "",
+      "output": "93b1bb42f9f9eafccf1c2f23e2544c2d939135508e76fe0f7d601e7ef33dc530",
+      "wall": 6.82,
+      "user": 2.56,
+      "system": 3.41,
+      "peak_rss_kib": 829748
+    },
+    {
+      "case": "largePrint",
+      "exe": "old",
+      "source": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "request": "8d9a0f275bb69d7e6a4183d96117027af8125cb7e85393bf4940612a313f744e",
+      "rc": 0,
+      "stdout": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib:/nix/store/dyyn6c48ypjhas37jxsvsmhfw9cqqiwg-nix-fetchers-pgo-2.36.0pre/lib:/nix/store/5j79y38ngkgx2wxlx5csfv1qd8v930yd-boehm-gc-pgo-8.2.12/lib:/nix/store/23l4bpq58nih70pf6hcd4z9cs6w0i9yp-nix-expr-pgo-2.36.0pre/lib:/nix/store/jbyqizw7h2dpglvj2gbkfvlzmc7sp9g9-nix-main-pgo-2.36.0pre/lib:/nix/store/27p70259a9hqzhvi3w9x2r8pm3r38zk9-nix-flake-pgo-2.36.0pre/lib:/nix/store/3aphisj0iivc91n5w8fnpvkgxbr6wjhl-nix-cmd-pgo-2.36.0pre/lib:/nix/store/i77vvcja6q9rpc6r6qavscrmkddqnzhz-mimalloc-3.5.3/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib\n",
+      "stderr": "",
+      "output": "93b1bb42f9f9eafccf1c2f23e2544c2d939135508e76fe0f7d601e7ef33dc530",
+      "wall": 5.95,
+      "user": 2.53,
+      "system": 2.99,
+      "peak_rss_kib": 826948
+    },
+    {
+      "case": "smallPlain",
+      "exe": "old",
+      "source": "427920e1e8715921838218634e6cc5ad72d67b2af5e9e6962211f3b3c21b29a7",
+      "request": "8d9a0f275bb69d7e6a4183d96117027af8125cb7e85393bf4940612a313f744e",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "803788c30f0ed362169ac2e56ea84a6f4b7e2b379d0cbd0087832a4a0df9d44d",
+      "wall": 0.07,
+      "user": 0.03,
+      "system": 0.01,
+      "peak_rss_kib": 73312
+    },
+    {
+      "case": "smallPlain",
+      "exe": "new",
+      "source": "427920e1e8715921838218634e6cc5ad72d67b2af5e9e6962211f3b3c21b29a7",
+      "request": "8d9a0f275bb69d7e6a4183d96117027af8125cb7e85393bf4940612a313f744e",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "803788c30f0ed362169ac2e56ea84a6f4b7e2b379d0cbd0087832a4a0df9d44d",
+      "wall": 0.09,
+      "user": 0.03,
+      "system": 0.02,
+      "peak_rss_kib": 74848
+    },
+    {
+      "case": "smallPlain",
+      "exe": "new",
+      "source": "427920e1e8715921838218634e6cc5ad72d67b2af5e9e6962211f3b3c21b29a7",
+      "request": "8d9a0f275bb69d7e6a4183d96117027af8125cb7e85393bf4940612a313f744e",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "803788c30f0ed362169ac2e56ea84a6f4b7e2b379d0cbd0087832a4a0df9d44d",
+      "wall": 0.13,
+      "user": 0.03,
+      "system": 0.05,
+      "peak_rss_kib": 74380
+    },
+    {
+      "case": "smallPlain",
+      "exe": "old",
+      "source": "427920e1e8715921838218634e6cc5ad72d67b2af5e9e6962211f3b3c21b29a7",
+      "request": "8d9a0f275bb69d7e6a4183d96117027af8125cb7e85393bf4940612a313f744e",
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "803788c30f0ed362169ac2e56ea84a6f4b7e2b379d0cbd0087832a4a0df9d44d",
+      "wall": 0.14,
+      "user": 0.04,
+      "system": 0.05,
+      "peak_rss_kib": 70484
+    },
+    {
+      "case": "invalidName",
+      "exe": "old",
+      "source": "08b3bacb550799da874d16d2a4f7a8757f927542f4f31346da5dccc7699d21f5",
+      "request": "8d9a0f275bb69d7e6a4183d96117027af8125cb7e85393bf4940612a313f744e",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds\n",
+      "output": "9c8f8d3a56e5f99a30741b74771a1f97464ded9b6d54faa7cec144ab588210e2",
+      "wall": 0.06,
+      "user": 0.02,
+      "system": 0.01,
+      "peak_rss_kib": 68440
+    },
+    {
+      "case": "invalidName",
+      "exe": "new",
+      "source": "08b3bacb550799da874d16d2a4f7a8757f927542f4f31346da5dccc7699d21f5",
+      "request": "8d9a0f275bb69d7e6a4183d96117027af8125cb7e85393bf4940612a313f744e",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds\n",
+      "output": "9c8f8d3a56e5f99a30741b74771a1f97464ded9b6d54faa7cec144ab588210e2",
+      "wall": 0.05,
+      "user": 0.02,
+      "system": 0.0,
+      "peak_rss_kib": 72284
+    },
+    {
+      "case": "invalidName",
+      "exe": "new",
+      "source": "08b3bacb550799da874d16d2a4f7a8757f927542f4f31346da5dccc7699d21f5",
+      "request": "8d9a0f275bb69d7e6a4183d96117027af8125cb7e85393bf4940612a313f744e",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds\n",
+      "output": "9c8f8d3a56e5f99a30741b74771a1f97464ded9b6d54faa7cec144ab588210e2",
+      "wall": 0.04,
+      "user": 0.03,
+      "system": 0.0,
+      "peak_rss_kib": 72348
+    },
+    {
+      "case": "invalidName",
+      "exe": "old",
+      "source": "08b3bacb550799da874d16d2a4f7a8757f927542f4f31346da5dccc7699d21f5",
+      "request": "8d9a0f275bb69d7e6a4183d96117027af8125cb7e85393bf4940612a313f744e",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds\n",
+      "output": "9c8f8d3a56e5f99a30741b74771a1f97464ded9b6d54faa7cec144ab588210e2",
+      "wall": 0.06,
+      "user": 0.02,
+      "system": 0.01,
+      "peak_rss_kib": 67968
+    }
+  ],
+  "inputLower": {
+    "changedOffset": 686,
+    "visibleAndCounted": "visible ok (exact output)\ncounted ok (exact output)\nno-role-first error no acquired DYNAMIC for requested path\n",
+    "onlyVisible": "visible ok (exact output)\ncounted error section path does not retain full counted operand\nno-role-first error no acquired DYNAMIC for requested path\n",
+    "startsWithNull": "visible ok (exact output)\ncounted ok (exact output)\nno-role-first error missing emitted path/name roles\n"
+  },
+  "dynamicCalls": {
+    "reads-small-base": "reads=12 checkRaw=2 status=0",
+    "reads-small-change": "reads=11 checkRaw=2 status=0",
+    "reads-large-change": "reads=12 checkRaw=2 status=0",
+    "reads-large-base": "reads=13 checkRaw=2 status=0",
+    "count-std": "reads=6 checkRaw=0 status=0"
+  },
+  "sourceProof": [
+    "'Patchelf.Elf.ClassView.MappedPathSet.all_checks' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.Elf.ClassView.MappedPathSet.all_counted' depends on axioms: [propext, Quot.sound]"
+  ],
+  "separateBaseline": [
+    "'Patchelf.Elf.ClassView.MappedPathSet.baseline' depends on axioms: [propext, Quot.sound]"
+  ]
+}
