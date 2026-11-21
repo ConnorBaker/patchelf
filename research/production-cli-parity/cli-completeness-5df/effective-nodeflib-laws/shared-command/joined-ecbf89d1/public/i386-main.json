@@ -1,0 +1,82 @@
+[
+  {
+    "file": "main.elf",
+    "force": false,
+    "sha256": "9e176304078533ebe3850eefce04b80ea6c18fc32814fb76f2a318bc12b0f2d1",
+    "size": 11424,
+    "source": "candidate",
+    "status": 0,
+    "stderr": "",
+    "text": "$ORIGIN/libs"
+  },
+  {
+    "file": "main.elf",
+    "force": true,
+    "sha256": "7b8a143dcfa1febce971b5be068a6dc3e1e9bffe2909bfe1aa917a629fff0042",
+    "size": 11424,
+    "source": "candidate",
+    "status": 0,
+    "stderr": "",
+    "text": "$ORIGIN/libs"
+  },
+  {
+    "file": "absent.so",
+    "force": false,
+    "sha256": "f07236bba87141f084e778dac0f6eb4f87728c42352dea06013149b955e10f65",
+    "size": 5448,
+    "source": "candidate",
+    "status": 0,
+    "stderr": "",
+    "text": "$ORIGIN/libs"
+  },
+  {
+    "file": "absent.so",
+    "force": true,
+    "sha256": "e7bb0b38d9d2ead2e537bb693a88b9c1825719d0f1581e78d8419f5fe6de26e5",
+    "size": 5448,
+    "source": "candidate",
+    "status": 0,
+    "stderr": "",
+    "text": "$ORIGIN/libs"
+  },
+  {
+    "file": "libconsumer.so",
+    "force": false,
+    "sha256": "07ee414310b35e151200a01f395890f92db7284c64709a0ee1e95afd7d51cad0",
+    "size": 1352,
+    "source": "candidate",
+    "status": 0,
+    "stderr": "",
+    "text": "."
+  },
+  {
+    "file": "libconsumer.so",
+    "force": true,
+    "sha256": "d7ab2df950f4bb22df8a1de3dcc9a0fc7c78f4444f755e5b787b64a3e4cc508d",
+    "size": 1352,
+    "source": "candidate",
+    "status": 0,
+    "stderr": "",
+    "text": "."
+  },
+  {
+    "file": "libconsumer.so",
+    "force": false,
+    "sha256": "b5c755aaab1038b3d5627bbde7f47ca80c5f5c0481c6d33f04139d07aa1530e7",
+    "size": 11,
+    "source": "candidate",
+    "status": 1,
+    "stderr": "patchelf: no compatible stored index and path bytes are shared or too short\n",
+    "text": "$ORIGIN/libs"
+  },
+  {
+    "file": "libconsumer.so",
+    "force": true,
+    "sha256": "b5c755aaab1038b3d5627bbde7f47ca80c5f5c0481c6d33f04139d07aa1530e7",
+    "size": 11,
+    "source": "candidate",
+    "status": 1,
+    "stderr": "patchelf: no compatible stored index and path bytes are shared or too short\n",
+    "text": "$ORIGIN/libs"
+  }
+]
