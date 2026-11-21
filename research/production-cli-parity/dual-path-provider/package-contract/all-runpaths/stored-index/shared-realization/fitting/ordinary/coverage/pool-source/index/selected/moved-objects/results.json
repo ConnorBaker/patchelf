@@ -1,0 +1,75 @@
+{
+  "product": "74a206848bb27d4897bb98225b56bb5916509916",
+  "parentSHA256": "72c4c5295db886ba9762bca6436fd1756769db2c3ed0da668faa4b9c36aaaf3d",
+  "request": {
+    "forceRpath": true,
+    "text": "$ORIGIN/../lib"
+  },
+  "costs": {
+    "TargetSupport": [
+      77,
+      18262,
+      137
+    ],
+    "MovedObjects": [
+      79,
+      18398,
+      140
+    ],
+    "FlagGate": [
+      170,
+      35544,
+      381
+    ],
+    "ProtectionCases": [
+      173,
+      35730,
+      386
+    ]
+  },
+  "audit": "standard axioms [(ObjectInterpreter, 14), (MovedObjects, 7)]",
+  "leaves": {
+    "ObjectInterpreter": {
+      "sourceSHA": "29d6d6015ae3889c5c288a5db031a60fdc3efd08e400c2a336d015f9b53340a1",
+      "physical": 86,
+      "facets": {
+        ".olean": "c08050585abdf27ba2d0b682ac14e796ed897121bbf17eaf9cf72f54ddae4363"
+      },
+      "direct": [
+        "Patchelf.Elf.MappedPathSet"
+      ]
+    },
+    "MovedObjects": {
+      "sourceSHA": "b5d160e9335a7ba0d8cd66a9737e6ceab605ff3d2bdfd4675b8e7f253475253d",
+      "physical": 50,
+      "facets": {
+        ".olean": "9e6fb678f31f527e77df2d930250d1b155547a1b4011a50eae219c7ae9e97979"
+      },
+      "direct": [
+        "ObjectInterpreter",
+        "TargetSupport"
+      ]
+    },
+    "ProtectionCases": {
+      "sourceSHA": "c0ca0e70a7c3ab7d37e130630e203681c93735021bcf2a8e1771672f439656a0",
+      "physical": 50,
+      "facets": {
+        ".olean": "d8a2d6998e008a1c9716ce268495aa5197236a6de34c315ad06711f1bfacad2e"
+      },
+      "direct": [
+        "FlagGate",
+        "MovedObjects"
+      ]
+    }
+  },
+  "zstd": {
+    "original": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+    "clean": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+    "observed": "actual per-role mapped physical supports #[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\n123 ordered spans, 123 declared file objects, 5 worlds\n44014 protected multiplicities [0, 0, 0, 0, 0, 0, 0, 0]; emitted [88, 88, 88, 88, 88, 88, 88, 88]\n997918 protected multiplicities [0, 0, 0, 0, 0, 0, 0, 0]; emitted [88, 88, 88, 88, 88, 88, 88, 88]"
+  },
+  "suffix": {
+    "original": "8c1f702a95c5dd0d494d6b92a274baa55cd3a267321eec585390320ed211f95e",
+    "clean": "b5f0928c2aadef77904ccd3e2503a52653cb90e86827b8b91496e684b25ef3d7",
+    "observed": "actual per-role mapped physical supports #[5, 5, 5, 5, 5, 5, 5, 5, 5, 5]\n174 ordered spans, 124 declared file objects, 5 worlds\n44014 protected multiplicities [0, 0, 0, 0, 0, 0, 0, 0]; emitted [88, 88, 88, 88, 88, 88, 88, 88]\n997918 protected multiplicities [0, 0, 0, 11, 11, 11, 11, 11]; emitted [88, 88, 88, 73, 71, 73, 78, 47]"
+  }
+}
