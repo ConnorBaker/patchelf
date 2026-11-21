@@ -62,3 +62,5 @@ subset. No native build, whole Main rebuild or external toolchain is required.
 `failed-attempts.json` preserves unsuccessful eager proof reductions and the donor
 retirement incident; `recovered.json` records the exact SHA-verified restoration.
 The final successful proof supersedes none of these incident records.
+
+The independent root replay subsequently ran the portable driver from a private copy against frozen Git source. It rebuilt the 53-module common closure and both distinct endpoints on the pinned SDK. Both kernel checks exited successfully. The new inclusion proof reported five unused simp arguments and the three recorded standard axioms. The scratch tree was removed.
