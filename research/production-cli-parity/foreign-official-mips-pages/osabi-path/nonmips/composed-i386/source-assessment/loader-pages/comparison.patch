@@ -1,0 +1,59 @@
+--- a/lean/Patchelf/Elf/ClassPlacement.lean
++++ b/lean/Patchelf/Elf/ClassPlacement.lean
+@@ -80,13 +80,15 @@
+   !v.format.wide && !v.format.msb && v.format.field bs v.format.header 0 .machine == 3 &&
+     (bs[7]? == some 0 || bs[7]? == some 3)
+ 
++abbrev i386LoaderPage : Nat := 4096
++
+ /-- The Linux i386 loader maps ELF segment pages in 4 KiB units. This
+ machine/OS profile is independent of a requested layout alignment. -/
+ def View.i386Pages (v : View) (bs : ByteArray) : Option (List LoadPages) := do
+   let f := v.format
+   guard (v.linuxI386 bs)
+   let p := fun i => f.field bs f.program (v.phBase i)
+-  return ((List.range v.segments.size).filter fun i => p i .kind == 1).map fun i => loadPages 4096 (p i)
++  return ((List.range v.segments.size).filter fun i => p i .kind == 1).map fun i => loadPages i386LoaderPage (p i)
+ 
+ /-- Offsets of the actual file bytes in a runtime word. A missing offset
+ denotes a zero-initialized byte in memory. -/
+@@ -180,7 +182,7 @@
+     Except String (List Nat) := do
+   let rows := (List.range v.segments.size).map fun i => v.format.field bs v.format.program (v.phBase i)
+   let loads := rows.filter fun p => p .kind == 1
+-  need (loads.all fun p => p .address%4096 == p .offset%4096) "incongruent i386 LOAD pages"
++  need (loads.all fun p => p .address%i386LoaderPage == p .offset%i386LoaderPage) "incongruent i386 LOAD pages"
+   let main := mainPhtAddress v.pht loads
+   let origins ← phtOrigins v.pht layers [some main,glibcPhtAddress v.pht rows layers]
+   need (origins.all (fun pos => pos+v.pht.len ≤ bs.size)) "elected runtime program table outside file"
+@@ -543,13 +545,14 @@
+   return target
+ 
+ def checkTailPages (v : View) (source : ByteArray) (load page : Nat) (virtualArea : Span)
+-    (virt extra : Nat) : Except String Unit := do
++    (virt extra : Nat) (fixedPage : Option Nat := none) : Except String Unit := do
++  let page := fixedPage.getD page
+   let prog := fun i => v.format.field source v.format.program (v.phBase i)
+   let owner := prog load
+   for i in [:v.segments.size] do
+     let p := prog i
+     if i != load && p .kind == 1 then
+-      let granule := max page (max (owner .alignment) (p .alignment))
++      let granule := fixedPage.getD (max page (max (owner .alignment) (p .alignment)))
+       for g in [page,granule] do
+         let lo := p .address / g * g
+         let hi := Layout.roundUp (p .address+p .memorySize) g
+@@ -739,7 +742,12 @@
+     need ((advance == 0 || mipsPath) && !v.sections.any (fun s => s.kind == 8 && virtualArea.overlaps ⟨s.addr,s.file.len⟩))
+       "appended pool requires unowned backing"
+   target := patched
+-  checkTailPages v input load page virtualArea virt extra
++  let declared := fun i =>
++    let p := prog i
++    let a := max 1 (p .alignment)
++    p .kind != 1 || (a &&& (a-1) == 0 && p .address%a == p .offset%a)
++  let fixedPage := if v.linuxI386 input && (Array.range v.segments.size).all declared then some i386LoaderPage else none
++  checkTailPages v input load page virtualArea virt extra fixedPage
+   let dynSize := f.dynamic.size
+   let count := dyn.file.len/dynSize
+   let base := fun i => dyn.file.pos+i*dynSize
