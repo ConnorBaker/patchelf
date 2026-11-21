@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-21 03:19 UTC",
+  "updated_utc": "2026-11-21 03:26 UTC",
   "objective": "One concise executable ELF denotation from which safe upstream-style transformations are computed and proved; actual source usefulness, emitted interpretation and retained observations.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -18,12 +18,12 @@
     "action_pointer": "/current_gate/next_action"
   },
   "production_current": {
-    "source": "1b9ba091468e4ee2c39c4ca4dfcc2b5549256ac7",
-    "lean_tree": "d7e77995e4da922ba2791b89b18508ddefe18922",
-    "binary": "418aeaf9ab808ed5f023efe0d85787b339d065ac6450b95ef369c18c7f3c9def",
+    "source": "a97dc072a255f22625bb896f3f4c55ea1c8dc44d",
+    "lean_tree": "389bdb428bbc67a320f27f67ed4f9095d2202a7f",
+    "binary": "39e78e7e14bdd1bfe09fdf2eb5ecea1761e9fd3e91e3986d84cdec7f5fedc03b",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
-    "entry": "production-cli-parity/interpreter-path/foreign-load-tail/empty-main-worlds/README.md",
-    "suite": "production-cli-parity/interpreter-path/grouped-mips/whole-1f7b21e5/README.md",
+    "entry": "production-cli-parity/foreign-official-mips-pages/page-world-values/README.md",
+    "suite": "production-cli-parity/foreign-official-mips-pages/page-world-values/native-d62ccfb8/README.md",
     "tests": {
       "upstream": {
         "pass": 65,
@@ -31,11 +31,11 @@
         "skip": 9
       },
       "local": {
-        "pass": 79,
-        "fail": 1,
+        "pass": 80,
+        "fail": 0,
         "skip": 1
       },
-      "scope": "Historical case 60 expects a different diagnostic. Revised case 60 and expanded case 61 passed separately.",
+      "scope": "Normal complete harness with both case 60 and 61. The historical case-60 diagnostic discrepancy is separately recorded on its old source.",
       "upstream_configured": {
         "pass": 64,
         "fail": 0,
@@ -48,15 +48,27 @@
         "pass": 80,
         "fail": 0,
         "skip": 1
+      },
+      "historical_local_on_1f7": {
+        "pass": 79,
+        "fail": 1,
+        "skip": 1
       }
     },
-    "relationship": "Fast-forward of the selected 678 path product. Corrected after the joined b53 comparison regressed on empty file and memory extents. Complete old-success compatibility and stationary proofs remain bound to their prior explicit source hashes.",
+    "relationship": "d62ccfb8 applies the five-reader traversal from 5794c6c7 to the tested product. The selected branch tip only updates documentation after that build. Earlier stationary and growth proofs retain their specific product bindings.",
     "branch": "integration/lean-elf",
-    "cost": "Five production modules changed, +202 physical lines against 678. This adds verified behavior; it is not a whole-port size reduction.",
-    "native_build_source": "1f7b21e5994aea633994f1fecd1ccd383f44e38b",
-    "test_update": "The normal complete product suite now passes 80 with zero failures and one linker-dependent skip. Case 60 checks debug neutrality and exercises the actual class placement separately. The last product commit updates documentation only.",
-    "normal_test_source": "303924233674b121d832320344304d976c76211b",
-    "normal_suite": "production-cli-parity/interpreter-path/grouped-mips/whole-1f7b21e5/product-local-30392423/README.md"
+    "cost": "Three fewer physical lines across the complete 107-module command graph versus 1f7. The 3 implementation files add 15 and remove 18 lines. The selected product is still 199 physical lines larger across 7 production modules than 678.",
+    "native_build_source": "d62ccfb8340c707c3b70cc4eee433797d0c2e59d",
+    "test_update": "Root rehashed all 222 native build source inputs and independently compared every upstream and local verdict, original fixture digests and six actual emitted file hashes. Root reproduced the proof using each actual 53-module dependency graph and checked both kernel endpoints.",
+    "normal_test_source": "d62ccfb8340c707c3b70cc4eee433797d0c2e59d",
+    "normal_suite": "production-cli-parity/foreign-official-mips-pages/page-world-values/native-d62ccfb8/README.md",
+    "previous_native_build": {
+      "source": "1f7b21e5994aea633994f1fecd1ccd383f44e38b",
+      "binary": "418aeaf9ab808ed5f023efe0d85787b339d065ac6450b95ef369c18c7f3c9def",
+      "suite": "production-cli-parity/interpreter-path/grouped-mips/whole-1f7b21e5/README.md",
+      "normal_test_source": "303924233674b121d832320344304d976c76211b",
+      "normal_suite": "production-cli-parity/interpreter-path/grouped-mips/whole-1f7b21e5/product-local-30392423/README.md"
+    }
   },
   "cached_set_native_comparator": {
     "source": "a0b6d2d367ca8e4fae849f6ce46bc2f4ee1622bf",
