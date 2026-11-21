@@ -28,3 +28,16 @@ Run `python3 replay.py --repo REPO --lower LIB --sdk SDK --prior FE6E --referenc
 ### A DT_NULL with a nonzero value
 
 An eight-byte record with tag 0 and value 0x11223344 is a distinct case. Acquisition declines it, and frozen FE6e still refuses both modes when its capacity has already been widened independently. FE6e `ClassPlacement.lean` lines 616–618 require the tag **and** value of each of the two NULL rows to be zero. To isolate interpretation from that policy, the control changes just the value in each successful output’s terminal record. The original-to-final nine-tag, object, import and relocation reads agree, and each stock guest prints `Hello world`. These last two files are manually prepared observer controls. [Source and emitted controls](nullvalue.py) · [Recorded outcomes](nullvalue.json)
+
+## Independent comparison of the three extent fields
+
+Root rebuilt eight original files from the pinned 7,328-byte upstream fixture. Only PT_DYNAMIC.p_filesz, PT_DYNAMIC.p_memsz and SHT_DYNAMIC.sh_size varied. In this order their field offsets were 196, 200 and 4928. A separate decoder followed the linked pool through sh_link and the runtime pool through DT_STRTAB and PT_LOAD. Both readers saw the same ordered strings on all eight originals. On successful edits both recovered the requested path and the old ordered nonpath names. QEMU ran every emitted file and its loader selected the local libc. These observations concern this fixture and loader. [Independent decoder and commands](extent-comparison.py) · [All 64 outcomes](extent-comparison.json)
+
+| Original sizes in bytes | Upstream | FE6e and native 535516a2 | Adjacent-row trial |
+| --- | --- | --- | --- |
+| 200 / 200 / 200 | Published | Missing spare row | Published |
+| 208 / 208 / 208 and 240 / 240 / 240 | Published | Published | Published |
+| 200 / 208 / 200 | Published | Missing spare row | Missing spare row |
+| 208 / 208 / 200, 200 / 200 / 208, 200 / 208 / 208, 208 / 240 / 200 | Published | Runtime and section DYNAMIC differ | Runtime and section DYNAMIC differ |
+
+Each cell held in both path modes. All 30 successes produced 11,424 bytes and left the original intact. All 34 refusals preserved the pre-existing destination. The adjacent-row trial requires equality of all three old extents. The inherited writer compares the program file extent with the linked section extent. For a source such as 200 / 208 / 200, a candidate could leave the memory extent alone and license only the two changed size fields. Readback and original-source admission for that generalization remain open. The independently built native 535516a2 is the ordinary FE6e plus direct-construction product. The adjacent-row trial runs under the pinned Lean interpreter.
