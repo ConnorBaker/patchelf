@@ -1,0 +1,12 @@
+anchor==PT_DYNAMIC: 1
+_DYNAMIC libc.so.6
+PT_DYNAMIC libc.so.6
+anchor==PT_DYNAMIC: 0
+_DYNAMIC libc.so.6
+PT_DYNAMIC libfoo.so libc.so.6
+anchor==PT_DYNAMIC: 0
+_DYNAMIC libfoo.so libc.so.6
+PT_DYNAMIC libfoo.so libc.so.6
+anchor==PT_DYNAMIC: 0
+_DYNAMIC libfoo.so libc.so.6
+PT_DYNAMIC libfoo.so libc.so.6
