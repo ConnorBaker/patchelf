@@ -1,0 +1,17 @@
+--- a/AddTrial.lean
++++ b/AddTrial.lean
+@@ -8 +8 @@
+-namespace OrderedAdd
++namespace AddTrial
+@@ -151 +151 @@
+-def prepare (src name : ByteArray) (page : Nat) : Except String (Plan src name) := do
++def prepareLayout (src name : ByteArray) (page : Nat) (compact : Bool) : Except String (Plan src name) := do
+@@ -199 +199 @@
+-  let compact := padding.isSome && (← objectLocations v src).all (fun o => !o.memory.overlaps footprint)
++
+@@ -289,4 +289 @@
+-def construct (src name : ByteArray) (page : Nat) : Except String {out : ByteArray // Nonempty (Witness src name out)} := do
+-  let p ← prepare src name page
+-  return ⟨p.image.out,p.effect⟩
+-end OrderedAdd
++end AddTrial

@@ -1,0 +1,18 @@
+data/ordinary true 3688 old=ok obj=ok imp=ok freshObject=Except.ok true freshImports=ok
+data/ordinary false 5428 old=ok obj=ok imp=ok freshObject=Except.ok true freshImports=ok
+data/large true 3688 old=ok obj=ok imp=ok freshObject=Except.ok true freshImports=ok
+data/large false 2098484 old=ok obj=ok imp=ok freshObject=Except.ok true freshImports=ok
+data/watch true 3688 old=object changes zero-fill election obj=selected symbol file or mapped object payload changed imp=ok freshObject=Except.ok false freshImports=ok
+data/watch false 5428 old=ok obj=ok imp=ok freshObject=Except.ok true freshImports=ok
+data/nobits true 3688 old=object extends beyond its declared section obj=object extends beyond its declared section imp=ok freshObject=Except.error "object extends beyond its declared section" freshImports=ok
+data/nobits false 5428 old=ok obj=ok imp=ok freshObject=Except.ok true freshImports=ok
+data/boundary-before true 3688 old=ok obj=ok imp=ok freshObject=Except.ok true freshImports=ok
+data/boundary-before false 5428 old=object page origins disagree obj=ok imp=ok freshObject=Except.ok true freshImports=ok
+data/boundary-first true 3688 old=object changes zero-fill election obj=ok imp=ok freshObject=Except.ok true freshImports=ok
+data/boundary-first false 5428 old=ok obj=ok imp=ok freshObject=Except.ok true freshImports=ok
+data/boundary-changed true 3688 old=object changes zero-fill election obj=selected symbol file or mapped object payload changed imp=ok freshObject=Except.ok false freshImports=ok
+data/boundary-changed false 5428 old=ok obj=ok imp=ok freshObject=Except.ok true freshImports=ok
+data/boundary-last true 3688 old=object changes zero-fill election obj=ok imp=ok freshObject=Except.ok true freshImports=ok
+data/boundary-last false 5428 old=ok obj=ok imp=ok freshObject=Except.ok true freshImports=ok
+data/boundary-end true 3688 old=ok obj=ok imp=ok freshObject=Except.ok true freshImports=ok
+data/boundary-end false 5428 old=ok obj=ok imp=ok freshObject=Except.ok true freshImports=ok
