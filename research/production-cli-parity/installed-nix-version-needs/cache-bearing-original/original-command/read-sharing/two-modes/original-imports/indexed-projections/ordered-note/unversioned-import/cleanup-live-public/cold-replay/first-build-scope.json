@@ -1,0 +1,66 @@
+{
+  "pinned_source": "ef2691efb2c931b88971a44fa1f35523b591f72f",
+  "graph_sha256": "8422635dd63a813bf52ab60cdc5ba5dd609ab7d6b94c35588e4a75522aae4035",
+  "build1_modules": 416,
+  "build1_kernel": {
+    "root": "LivePublication",
+    "exit": 0
+  },
+  "build1_axioms": "all-owned standard axioms PASS: 16412; union: [propext, Quot.sound, Classical.choice]",
+  "build1_historical_olean_matches": 412,
+  "build1_different_historical_oleans": [
+    "Patchelf.Elf.ClassViewFrame",
+    "Patchelf.Elf.ClassDynamicReadback",
+    "ProgramWindow"
+  ],
+  "git_view_refs": {
+    "refs/heads/pinned": "ef2691efb2c931b88971a44fa1f35523b591f72f"
+  },
+  "artifact_import_roots": [
+    "new private build/lib",
+    "pinned SDK/lib/lean"
+  ],
+  "project_artifacts_reused": 0,
+  "fixture_source_sha256": "427920e1e8715921838218634e6cc5ad72d67b2af5e9e6962211f3b3c21b29a7",
+  "scope": "The build1 runner stopped at an invalid generated audit wrapper; separate corrected audit and kernel passed. Final integrated entry rerun recorded separately.",
+  "literal_outputs": [
+    {
+      "mode": "plain",
+      "tag": "dot",
+      "request": ".",
+      "output": "65b7fbd5d5db5e71e64c3b7b6df52b57caede69a654b20b5f63d6430737fb628"
+    },
+    {
+      "mode": "plain",
+      "tag": "dollar",
+      "request": "$",
+      "output": "9f8848ec09fc0270a93c515d2764de95c19cd245b3094a1f94dfaa355f3d1ef4"
+    },
+    {
+      "mode": "plain",
+      "tag": "prefix",
+      "request": "$O",
+      "output": "746ea862321e36dadf76cdb867f3800379129f97e15ff4f13015630771a80842"
+    },
+    {
+      "mode": "force",
+      "tag": "dot",
+      "request": ".",
+      "output": "18c9e1ff8b1c5f14a046d623a327a68679edf0c24d392b0a79d93947baf46370"
+    },
+    {
+      "mode": "force",
+      "tag": "dollar",
+      "request": "$",
+      "output": "0a309ec4d908608b980b15d0428b0be69e150c02b07355b689eb47584b6ffb5c"
+    },
+    {
+      "mode": "force",
+      "tag": "prefix",
+      "request": "$O",
+      "output": "563482295e79aba7522515bf8e3bfe576541b209b14d04b16f8eaa2d7cb3fdd6"
+    }
+  ],
+  "literal_outputs_match_native": 6,
+  "literal_stdout_matches_pinned": true
+}

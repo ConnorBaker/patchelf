@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "pin": "ef2691efb2c931b88971a44fa1f35523b591f72f",
+  "sources": 416,
+  "theorem_sources": 415,
+  "source_physical": 52205,
+  "missing_ancestry_sources_preserved": 94,
+  "source_git_blob_id_check": {
+    "count": 416,
+    "status": "PASS"
+  },
+  "new_project_artifacts_only": true,
+  "original_artifact_tiers_in_search_path": false,
+  "git_view_refs": [
+    "refs/heads/pinned ef2691efb2c931b88971a44fa1f35523b591f72f"
+  ],
+  "sdk_pinned_files": 8834,
+  "standard_axioms": "all-owned standard axioms PASS: 16412; union: [propext, Quot.sound, Classical.choice]",
+  "kernel": "LivePublication",
+  "literal_outputs": 6,
+  "historical_olean_equal": 412,
+  "historical_olean_compared": 415,
+  "historical_olean_different": [
+    "Patchelf.Elf.ClassViewFrame",
+    "Patchelf.Elf.ClassDynamicReadback",
+    "ProgramWindow"
+  ],
+  "elapsed_seconds_loaded_host_not_benchmark": 1139.3935189247131,
+  "build_allocated_bytes": 258322432,
+  "parent_independent_review": {
+    "kernel": "PASS",
+    "project_sources_rehashed": 416,
+    "matching_historical_public_facets": 412,
+    "borrow_released": true
+  },
+  "files": {
+    "README.md": "8707def7226229d60d4ac40435f372f438ef2325c4ce061f8689085c5758e56c",
+    "cold.py": "791f26e3f05c6b4fce03e482cd96280c5be04607ffbd3e37f0793bae144d1d8c",
+    "authority.json": "e6799291318a58847e22cedf87a5b5acb1a24ae5a7541bc96ded7071727f3895",
+    "missing-sources.tar.gz": "4893b223a07d4d07df01045313d2afb19e02ffbda14d9d566bb30715643a57f2",
+    "missing-sources.json": "222f9d49dcd8de224751faba3cf9f5391d0c45024880c86fde6674c0057fd16c",
+    "fixture.so.gz": "c6a0d7b7abc2132aca81587a21a51b4a1ce417f6ea46d39d7553b773f0260830",
+    "sdk.json.gz": "df56efa1cbceb0b543a4092edcfba00c5314b68be4dc09a9a1457fcf1e509a8f",
+    "cold-final.json.gz": "80d4ed28695141f54aaa5d40e727bd8c813f0b86a2c501960e415072ffb6494c",
+    "first-build-scope.json": "093a5026d7a296321ef3da4c809c5c1623d48d50a339b61db49314b4cade8d0f",
+    "audit-harness-failure.tar.gz": "dce2c2c7bbcc647838f97ea414090be72979f0631788d468fd2774b3948ab316",
+    "kernel.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "axioms.log": "c77457e05febab438975c008474110d5dc8a8935738e7757ab017919a57f0ee8",
+    "plain.log": "1febae60711bde05b3ca3cebb0ce1f1c0918db144f5f819f1390b32fd15fd62d",
+    "force.log": "d2615d2be247ecf3a3693ca3373a299405c5b0e7121e5c24fddf5b7713801c29",
+    "literal-outputs.tar.gz": "4f947986ea5ec74e8bb4df6edfe561ec166bbecf6fc2f2088eaffac4af491068"
+  },
+  "scope": "Fresh whole source cone, actual literal originalSet results matching prior native bytes; SDK prebuilt, no new native CLI or new loader execution. Three historical facets differ; no whole-facet identity claim."
+}
