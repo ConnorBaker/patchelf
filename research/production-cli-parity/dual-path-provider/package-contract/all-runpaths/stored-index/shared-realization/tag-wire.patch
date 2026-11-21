@@ -1,0 +1,59 @@
+--- a/TagWire.lean
++++ b/TagWire.lean
+@@ -1,6 +1,14 @@
+-import SectionRights
++import Certified
+ open Patchelf Patchelf.Elf ClassView StoredNeeded StoredRunpath RetagPackage
+ namespace PackageRpath.Wire
++
++def retag (x : DynEntry) := if x.tag = .runpath then {x with tag := .rpath} else x
++
++private theorem retagBounds (dyn : Array DynEntry) (cap : Nat) : RowBounds dyn (dyn.map retag) cap := by
++  refine ⟨by simp,?_,?_,?_⟩ <;> intro i hi <;> have h : i < dyn.size := by simpa using hi
++  · by_cases a : dyn[i].tag = .runpath <;> simp [retag,a]
++  · by_cases a : dyn[i].tag = .runpath <;> simp [retag,a,DynEntry.isStringRef]
++  · intro _; left; by_cases a : dyn[i].tag = .runpath <;> simp [retag,a]
+ 
+ private def require (p : Prop) [Decidable p] (err : String) : Except String (PLift p) :=
+   if h : p then .ok ⟨h⟩ else .error err
+@@ -22,7 +30,7 @@
+   | .dynamic rows => some rows
+   | _ => none
+ 
+-def sourceWire (src : ByteArray) (ws : Words) : Except String (PLift (validateBytes (emit src ws) = .ok ())) := do
++def tagSourceWire (src : ByteArray) (ws : Words) : Except String (PLift (validateBytes (emit src ws) = .ok ())) := do
+   let ⟨h,hh⟩ ← record (Parse.parseHeader src) "original ELF64 header"
+   let e := image src h
+   let ⟨di,idx⟩ ← pick e.dynamicIdx "original typed DYNAMIC owner"
+@@ -40,18 +48,19 @@
+   let ⟨found,hrd⟩ ← pick (dynamicRows? (localContent src ws (raw src h)[di] fit)) "projected typed DYNAMIC"
+   let ⟨relation⟩ ← require (found = dyn.map retag)
+     "planned source tag assignments differ from typed row action"
+-  return ⟨transport l hh i fit ds dyn pool rows idx old (by cases z : localContent src ws (raw src h)[di] fit <;> simp_all [dynamicRows?])⟩
++  return ⟨transport l hh i fit ds dyn (dyn.map retag) pool rows idx old (retagBounds _ _) (by cases z : localContent src ws (raw src h)[di] fit <;> simp_all [dynamicRows?])⟩
+ 
+ def fromOriginal (src wanted : ByteArray) : Except String
+     {out : ByteArray // ∃ p : Action.Meaning src wanted out,
+       Action.construct src wanted = .ok ⟨out,p⟩ ∧ validateBytes out = .ok ()} := do
+-  let ⟨⟨(),old,r⟩,o⟩ ← record (Action.original src) "original package roles"
++  let ⟨⟨(),old,linked,r⟩,o⟩ ← record (Action.original src) "original package roles"
++  let ⟨equal⟩ ← require (linked = old) "original package roles"
+   let ws := Action.tagWords r.head r.rows
+   let ⟨last⟩ ← require (finalText old.toList = some wanted) "original last path"
+   let ⟨l⟩ ← require (Licensed src ws (Action.support r)) "original package permission"
+   let ⟨_,pp⟩ ← pick (prefix? src ws (Action.support r) r.head (r.rows.map promote)) "source tag fields"
+-  let ⟨valid⟩ ← sourceWire src ws
+-  let q : Action.Resources src wanted := ⟨old,r,o,last,l,by rw [pp];rfl⟩
++  let ⟨valid⟩ ← tagSourceWire src ws
++  let q : Action.Resources src wanted := ⟨old,linked,r,o,⟨last,by simpa [equal] using last⟩,l,by rw [pp];rfl⟩
+   return ⟨emit src ws,by
+     obtain ⟨out,run,bytes⟩ := Action.fromOriginal q
+     obtain ⟨b,m⟩ := out
+@@ -78,6 +87,6 @@
+     ∃ out, Action.construct src wanted = .ok out ∧ validateBytes out.val = .ok () := by
+   obtain ⟨out,run,bytes⟩ := Action.fromOriginal q
+   have l := frames i kind inside perm (originalFacts hdr old).2.2
+-  exact ⟨out,run,bytes ▸ transport l hdr i fit ds dyn pool rows idx old localRows⟩
++  exact ⟨out,run,bytes ▸ transport l hdr i fit ds dyn (dyn.map retag) pool rows idx old (retagBounds _ _) localRows⟩
+ end PackageRpath.Wire
+ #print axioms PackageRpath.Wire.validatedOriginal
