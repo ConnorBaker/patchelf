@@ -1,0 +1,14 @@
+data/add-needed-anchor.2 word-only declines: dependency spelling conflicts with a live file read
+data/add-needed-anchor.2 reserve-empty-path 8184: Except.ok [["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"]], terminal=Except.error "ordered dependency roles differ"
+data/add-needed-anchor.2 reserve-path declines: missing spare dynamic row
+data/add-needed-anchor.2 insert-only declines: missing spare dynamic row
+data/add-needed-anchor-stripped.2 word-only declines: dependency spelling conflicts with a live file read
+data/add-needed-anchor-stripped.2 reserve-empty-path 3436: Except.ok [["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"]], terminal=Except.error "ordered dependency roles differ"
+data/add-needed-anchor-stripped.2 reserve-path declines: insertion splits existing backing
+data/add-needed-anchor-stripped.2 insert-only declines: insertion splits existing backing

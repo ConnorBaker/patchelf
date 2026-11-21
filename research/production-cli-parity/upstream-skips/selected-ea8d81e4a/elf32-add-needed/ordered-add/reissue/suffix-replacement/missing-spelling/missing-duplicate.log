@@ -1,0 +1,14 @@
+data/add-needed-anchor.2.missing-normal before=Except.ok [["libbar.so", "foo", "libc.so.6"],
+ ["libbar.so", "foo", "libc.so.6"],
+ ["libbar.so", "foo", "libc.so.6"],
+ ["libbar.so", "foo", "libc.so.6"]]
+return=0, out=Except.ok [["foo", "foo", "libc.so.6"],
+ ["foo", "foo", "libc.so.6"],
+ ["foo", "foo", "libc.so.6"],
+ ["foo", "foo", "libc.so.6"]], sentinel=false
+data/foo-linked-only before=Except.ok [["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libc.so.6", "libfoo.so", "foo", "libc.so.6"],
+ ["libfoo.so", "libfoo.so", "libbar.so", "libc.so.6"],
+ ["libfoo.so", "libfoo.so", "libbar.so", "libc.so.6"]]
+patchelf: version-table observers require allocating writer
+return=1, out=Except.error "invalid ELF identification", sentinel=true

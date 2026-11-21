@@ -1,0 +1,178 @@
+{
+  "add-needed-anchor-stripped.2": {
+    "bytes": 3768,
+    "source": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+    "output": "11e637e4e4bf5858d6849c22c6965c9f23f4bf3f826be8cecc8632e8f4bb7ede",
+    "guests": {
+      "source/installed/False": [
+        0,
+        "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+        ""
+      ],
+      "source/installed/True": [
+        0,
+        "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+        ""
+      ],
+      "source/withdrawn/False": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: libfoo.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "source/withdrawn/True": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: libfoo.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "source/wrong-basename/False": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: libfoo.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "source/wrong-basename/True": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: libfoo.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "source/no-bar/False": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "source/no-bar/True": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "edited/installed/False": [
+        0,
+        "_DYNAMIC libbar.so foo libc.so.6\nPT_DYNAMIC libbar.so foo libc.so.6\n",
+        ""
+      ],
+      "edited/installed/True": [
+        0,
+        "_DYNAMIC libbar.so foo libc.so.6\nPT_DYNAMIC libbar.so foo libc.so.6\n",
+        ""
+      ],
+      "edited/withdrawn/False": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: foo: cannot open shared object file: No such file or directory\n"
+      ],
+      "edited/withdrawn/True": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: foo: cannot open shared object file: No such file or directory\n"
+      ],
+      "edited/wrong-basename/False": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: foo: cannot open shared object file: No such file or directory\n"
+      ],
+      "edited/wrong-basename/True": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: foo: cannot open shared object file: No such file or directory\n"
+      ],
+      "edited/no-bar/False": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "edited/no-bar/True": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ]
+    },
+    "different_original_positions_in_common_prefix": 115
+  },
+  "add-needed-anchor.2": {
+    "bytes": 8184,
+    "source": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "output": "563c24cb327ac282cbaf0407c5f35a153e705660ec34817bbf531338d0953fcf",
+    "guests": {
+      "source/installed/False": [
+        0,
+        "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+        ""
+      ],
+      "source/installed/True": [
+        0,
+        "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+        ""
+      ],
+      "source/withdrawn/False": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: libfoo.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "source/withdrawn/True": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: libfoo.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "source/wrong-basename/False": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: libfoo.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "source/wrong-basename/True": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: libfoo.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "source/no-bar/False": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "source/no-bar/True": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "edited/installed/False": [
+        0,
+        "_DYNAMIC libbar.so foo libc.so.6\nPT_DYNAMIC libbar.so foo libc.so.6\n",
+        ""
+      ],
+      "edited/installed/True": [
+        0,
+        "_DYNAMIC libbar.so foo libc.so.6\nPT_DYNAMIC libbar.so foo libc.so.6\n",
+        ""
+      ],
+      "edited/withdrawn/False": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: foo: cannot open shared object file: No such file or directory\n"
+      ],
+      "edited/withdrawn/True": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: foo: cannot open shared object file: No such file or directory\n"
+      ],
+      "edited/wrong-basename/False": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: foo: cannot open shared object file: No such file or directory\n"
+      ],
+      "edited/wrong-basename/True": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: foo: cannot open shared object file: No such file or directory\n"
+      ],
+      "edited/no-bar/False": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "edited/no-bar/True": [
+        127,
+        "",
+        "$PKG/app: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ]
+    },
+    "different_original_positions_in_common_prefix": 172
+  }
+}

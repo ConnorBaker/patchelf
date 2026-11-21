@@ -1,0 +1,52 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index d23345226..3c7db1a6f 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1274,20 +1274,33 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit
+       else if a.replacements.isEmpty || (a.bytesValue "--remove-needed").isSome || a.has "--remove-rpath" then
+       IO.ofExcept (ClassView.removeDynamicStringsBytes input libs paths)
+       else pure input
+-    let replaced ← replaceForeignNeeded a removed
+-    let page := opts.pageSize.getD 4096
+-    let add := addForeign input replaced added page (a.has "--no-clobber-old-sections")
+-      (!paths && libs.isEmpty && a.replacements.isEmpty)
+-    if !paths && !libs.isEmpty && a.replacements.isEmpty && cursor.isNone then
+-      if let [name] := added then
+-        if let .error _ := add then
+-          if let .ok out := cachedStoredAddition input replaced libs name then
+-            return ← publishPathFile a opts path input out
+-    let out ← IO.ofExcept add
+-    if let some q := cursor then
+-      return ← publishPathFile a opts path input (← IO.ofExcept (select q out))
+-    return ← publishPathOrNeeded a opts path input out none (replacementAlternative a input)
+-      (!libs.isEmpty && !paths && a.replacements.isEmpty && added.isEmpty)
++    match ← (replaceForeignNeeded a removed).toBaseIO with
++    | .error reason =>
++      let (some q, [(old,name)]) := (cursor,a.replacements) | throw reason
++      unless added.isEmpty && libs.isEmpty && !a.has "--no-clobber-old-sections" do throw reason
++      let alternate := do
++        let before ← OrderedAdd.dependencyReadings input q
++        ClassView.need (before.all fun ns => !ns.contains name) "replacement already appears"
++        let anchor := (OrderedAdd.sourceAnchor input).map fun _ => OrderedAdd.Prefix.first
++        let stage ← addBeforeDynamic input name (opts.pageSize.getD 4096) anchor
++        let out ← dependencySlots stage q (.request [] [name] [(old,name)])
++        select q out
++      let .ok out := alternate | throw reason
++      return ← publishPathFile a opts path input out
++    | .ok replaced =>
++      let page := opts.pageSize.getD 4096
++      let add := addForeign input replaced added page (a.has "--no-clobber-old-sections")
++        (!paths && libs.isEmpty && a.replacements.isEmpty)
++      if !paths && !libs.isEmpty && a.replacements.isEmpty && cursor.isNone then
++        if let [name] := added then
++          if let .error _ := add then
++            if let .ok out := cachedStoredAddition input replaced libs name then
++              return ← publishPathFile a opts path input out
++      let out ← IO.ofExcept add
++      if let some q := cursor then
++        return ← publishPathFile a opts path input (← IO.ofExcept (select q out))
++      return ← publishPathOrNeeded a opts path input out none (replacementAlternative a input)
++        (!libs.isEmpty && !paths && a.replacements.isEmpty && added.isEmpty)
+   -- These controls have no further target writes. The selected realization
+   -- preserves every unrelated header and observes all file-backed payloads.
+   if let some requested := a.bytesValue "--set-interpreter" then
