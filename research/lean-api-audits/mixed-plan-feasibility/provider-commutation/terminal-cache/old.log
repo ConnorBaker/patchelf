@@ -1,0 +1,11 @@
+original/VER_2 normal=ok pref-cache=Except.ok () trace=Except.ok true final-nine=Except.ok true first=true alt-nine=Except.ok false alt-cache=Except.ok ()
+explicit-cache-stage stage-nine=Except.ok true cache=Except.error "cached foreign replacement requires cache policy" result=ok sentinel=false actual-alt=true nine=Except.ok false
+original/other.so normal=ok pref-cache=Except.ok () trace=Except.ok true final-nine=Except.ok true first=true alt-nine=Except.ok false alt-cache=Except.ok ()
+split/VER_2 normal=ok pref-cache=Except.ok () trace=Except.ok true final-nine=Except.ok true first=true alt-nine=Except.error "unsupported role in dependency spelling" alt-cache=Except.error "unsupported role in dependency spelling"
+split/other.so normal=ok pref-cache=Except.ok () trace=Except.ok true final-nine=Except.ok true first=true alt-nine=Except.error "unsupported role in dependency spelling" alt-cache=Except.error "unsupported role in dependency spelling"
+disjoint/VER_2 normal=ok pref-cache=Except.ok () trace=Except.ok true final-nine=Except.ok true first=true alt-nine=Except.ok true alt-cache=Except.ok ()
+disjoint/other.so normal=ok pref-cache=Except.ok () trace=Except.ok true final-nine=Except.ok true first=true alt-nine=Except.ok true alt-cache=Except.ok ()
+coherent-29/VER_2 normal=ok pref-cache=Except.ok () trace=Except.ok true final-nine=Except.ok true first=true alt-nine=Except.error "unsupported role in dependency spelling" alt-cache=Except.error "unsupported role in dependency spelling"
+coherent-29/other.so normal=ok pref-cache=Except.ok () trace=Except.ok true final-nine=Except.ok true first=true alt-nine=Except.error "unsupported role in dependency spelling" alt-cache=Except.error "unsupported role in dependency spelling"
+partial-29/VER_2 normal=ok pref-cache=Except.ok () trace=Except.ok true final-nine=Except.ok true first=true alt-nine=Except.error "unsupported role in dependency spelling" alt-cache=Except.error "unsupported role in dependency spelling"
+partial-29/other.so normal=ok pref-cache=Except.ok () trace=Except.ok true final-nine=Except.ok true first=true alt-nine=Except.error "unsupported role in dependency spelling" alt-cache=Except.error "unsupported role in dependency spelling"
