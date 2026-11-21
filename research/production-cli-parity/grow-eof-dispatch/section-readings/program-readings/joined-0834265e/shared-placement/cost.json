@@ -1,0 +1,317 @@
+{
+  "old": "0834265e405e6e8a8ccaab78c8fdb642c58a1a6c",
+  "def": "29f21f3847a653a69c79715d12aef2669679a160",
+  "abbrev": "0c34840d79e744896f0f30d7dc609761a219be34",
+  "joined": "ad5f4ea96c8679ba6a978bda009c366d1b708d87",
+  "moduleIR": {
+    "old": {
+      "bytes": 213384,
+      "sha256": "39a1d414e24a932c40ad369678dcfe5403fd774b790e49efc87a988f51ed4121"
+    },
+    "def": {
+      "bytes": 186904,
+      "sha256": "d2bca2481f7f2d3a567d839fe6c5a8b77d596837496b7df5e15b68cadff288b3"
+    },
+    "abbrev": {
+      "bytes": 259544
+    }
+  },
+  "generatedC": {
+    "old": {
+      "bytes": 178024,
+      "sha256": "23f9845e9739c1bb0382a310f730115b854f305cd291c04704d2898593d1bb3b"
+    },
+    "def": {
+      "bytes": 157067,
+      "sha256": "cc25e0c17464c0ec111df3c96a277668fdb96425dc2f8d59132b8b8f356efe58"
+    }
+  },
+  "recompiled": [
+    "AbiCompact",
+    "AcquiredValues",
+    "ArgSyntax",
+    "AuxiliaryFoldEq",
+    "CacheProgram",
+    "ConcreteCache",
+    "Constructed",
+    "DirectoryRead",
+    "DispatchNarrow",
+    "FreshPool",
+    "GroupDispatch",
+    "GroupOrder",
+    "GroupedConstruction",
+    "HeaderStage",
+    "I386Class",
+    "I386Order",
+    "I386Process",
+    "I386Publish",
+    "ImportAcquisition",
+    "ImportChains",
+    "ImportCommand",
+    "ImportFrame",
+    "ImportGuard",
+    "ImportReadings",
+    "ImportWorlds",
+    "LiteralRun",
+    "LocationRead",
+    "NarrowNames",
+    "NoteRights",
+    "OSCompare",
+    "OSMeaning",
+    "ObjectGuard",
+    "ObjectReads",
+    "OperandLaw",
+    "OrderMain",
+    "OrderedMeaning",
+    "OriginalRelocations",
+    "ParentFold",
+    "ParentTransport",
+    "ParsedGroup",
+    "ParsedSecond",
+    "Patchelf",
+    "Patchelf.CLI",
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Flags",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.PathOccurrences",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.PathSharing",
+    "Patchelf.CLI.RenameNames",
+    "Patchelf.Elf.ByteRoundtrip",
+    "Patchelf.Elf.ClassCacheNotes",
+    "Patchelf.Elf.ClassDynamicFlags",
+    "Patchelf.Elf.ClassDynamicRows",
+    "Patchelf.Elf.ClassNeeded",
+    "Patchelf.Elf.ClassObjects",
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.ClassPlacement",
+    "Patchelf.Elf.ClassSoname",
+    "Patchelf.Elf.ClassSymbolVersions",
+    "Patchelf.Elf.Encoder",
+    "Patchelf.Elf.FileTrailer",
+    "Patchelf.Elf.GrowEOF",
+    "Patchelf.Elf.GrowEOFDisjointOfBase",
+    "Patchelf.Elf.MappedDefinitions",
+    "Patchelf.Elf.MappedPathSet",
+    "Patchelf.Elf.MappedPathStop",
+    "Patchelf.Elf.MappedRequirements",
+    "Patchelf.Elf.MappedVersym",
+    "Patchelf.Elf.MipsRuntime",
+    "Patchelf.Elf.NeededReplacement",
+    "Patchelf.Elf.NeededSpelling",
+    "Patchelf.Elf.OpAdapterPreservation",
+    "Patchelf.Elf.OpToElfFactor",
+    "Patchelf.Elf.OpToElfFactorGrow",
+    "Patchelf.Elf.OpToElfFactorGrowDynstr",
+    "Patchelf.Elf.Ops.ReplacePath",
+    "Patchelf.Elf.PathDynamicAdvance",
+    "Patchelf.Elf.PathIndexAssignments",
+    "Patchelf.Elf.PathProgramReads",
+    "Patchelf.Elf.PathRoleRequest",
+    "Patchelf.Elf.PathSymbolNames",
+    "Patchelf.Elf.PathVersionNeeds",
+    "Patchelf.Elf.PathVersionPlacement",
+    "Patchelf.Elf.PathlessMemory",
+    "Patchelf.Elf.PoolGrowth",
+    "Patchelf.Elf.PrintedRunpath",
+    "Patchelf.Elf.ProgramTablePlacement",
+    "Patchelf.Elf.ResolutionCache",
+    "Patchelf.Elf.ResolutionCacheIO",
+    "Patchelf.Elf.RuntimeNameCounts",
+    "Patchelf.Elf.RuntimePathStop",
+    "Patchelf.Elf.SectionNeeded",
+    "Patchelf.Elf.SourceInsertion.AllocationPrefix",
+    "Patchelf.Elf.SourceInsertion.AppendNames",
+    "Patchelf.Elf.SourceInsertion.AssignedSlice",
+    "Patchelf.Elf.SourceInsertion.ComputedStage",
+    "Patchelf.Elf.SourceInsertion.ConstructedPath",
+    "Patchelf.Elf.SourceInsertion.ElectedRecords",
+    "Patchelf.Elf.SourceInsertion.FinishSegments",
+    "Patchelf.Elf.SourceInsertion.GeometrySource",
+    "Patchelf.Elf.SourceInsertion.Headers",
+    "Patchelf.Elf.SourceInsertion.InstallReader",
+    "Patchelf.Elf.SourceInsertion.LinkedMeaning",
+    "Patchelf.Elf.SourceInsertion.LinkedReader",
+    "Patchelf.Elf.SourceInsertion.MappedPath",
+    "Patchelf.Elf.SourceInsertion.PairRecords",
+    "Patchelf.Elf.SourceInsertion.PairedRetention",
+    "Patchelf.Elf.SourceInsertion.PlacedFields",
+    "Patchelf.Elf.SourceInsertion.Prefix",
+    "Patchelf.Elf.SourceInsertion.Preparation",
+    "Patchelf.Elf.SourceInsertion.ProjectedDynamic",
+    "Patchelf.Elf.SourceInsertion.ProjectedTables",
+    "Patchelf.Elf.SourceInsertion.ProjectedView",
+    "Patchelf.Elf.SourceInsertion.QueryTrace",
+    "Patchelf.Elf.SourceInsertion.ReadPlan",
+    "Patchelf.Elf.SourceInsertion.RelocationRoles",
+    "Patchelf.Elf.SourceInsertion.Relocations",
+    "Patchelf.Elf.SourceInsertion.RoleSource",
+    "Patchelf.Elf.SourceInsertion.RoomSelection",
+    "Patchelf.Elf.SourceInsertion.RowDecoder",
+    "Patchelf.Elf.SourceInsertion.SpliceWindow",
+    "Patchelf.Elf.SourceInsertion.StageModel",
+    "Patchelf.Elf.SourceInsertion.ValueRows",
+    "Patchelf.Elf.SourceInsertion.WindowCache",
+    "Patchelf.Elf.SourceInsertion.WorldGeometry",
+    "Patchelf.Elf.StackPlacement",
+    "Patchelf.Elf.StoredDynamicCapacity",
+    "Patchelf.Elf.StoredNeeded",
+    "Patchelf.Elf.StoredRunpathReader",
+    "Patchelf.Elf.StoredRunpathRemoval",
+    "Patchelf.Elf.StoredRunpathStop",
+    "Patchelf.Elf.Tactic.SpliceSimproc",
+    "Patchelf.Elf.VersionDefinitions",
+    "Patchelf.Elf.VersionReference",
+    "Patchelf.Main",
+    "PathlessRoute",
+    "PayloadPair",
+    "PoolRecords",
+    "Qualified",
+    "RolePool",
+    "RoomCommand",
+    "RoomRoles",
+    "SourcePayload",
+    "SourceRights",
+    "Standalone",
+    "StandaloneArgs",
+    "StandalonePublish"
+  ],
+  "bodies": {
+    "OrderedMeaning": {
+      "original": 36,
+      "joined": 36
+    },
+    "Patchelf.CLI.PathOccurrences": {
+      "original": 179,
+      "joined": 178
+    },
+    "Patchelf.Elf.ClassPlacement": {
+      "original": 847,
+      "joined": 856
+    },
+    "Patchelf.Elf.GrowEOF": {
+      "original": 3181,
+      "joined": 3033
+    },
+    "Patchelf.Elf.MappedPathSet": {
+      "original": 783,
+      "joined": 785
+    },
+    "Patchelf.Elf.PathRoleRequest": {
+      "original": 79,
+      "joined": 79
+    }
+  },
+  "closure": {
+    "Main": {
+      "original": {
+        "modules": 142,
+        "physical": 33572,
+        "nonblank": 30122,
+        "imports": 331
+      },
+      "joined": {
+        "modules": 142,
+        "physical": 33434,
+        "nonblank": 29979,
+        "imports": 331
+      }
+    },
+    "library": {
+      "original": {
+        "modules": 64,
+        "physical": 23237,
+        "nonblank": 20824,
+        "imports": 203
+      },
+      "joined": {
+        "modules": 64,
+        "physical": 23098,
+        "nonblank": 20681,
+        "imports": 203
+      }
+    },
+    "normalDefault": {
+      "original": {
+        "modules": 155,
+        "physical": 38906,
+        "nonblank": 35026,
+        "imports": 412
+      },
+      "joined": {
+        "modules": 155,
+        "physical": 38768,
+        "nonblank": 34883,
+        "imports": 412
+      }
+    },
+    "grouped": {
+      "original": {
+        "modules": 195,
+        "physical": 36365,
+        "nonblank": 32734,
+        "imports": 421
+      },
+      "joined": {
+        "modules": 195,
+        "physical": 36227,
+        "nonblank": 32591,
+        "imports": 421
+      }
+    },
+    "ordinary": {
+      "original": {
+        "modules": 198,
+        "physical": 36566,
+        "nonblank": 32922,
+        "imports": 430
+      },
+      "joined": {
+        "modules": 198,
+        "physical": 36428,
+        "nonblank": 32779,
+        "imports": 430
+      }
+    },
+    "all": {
+      "original": {
+        "modules": 210,
+        "physical": 41821,
+        "nonblank": 37756,
+        "imports": 510
+      },
+      "joined": {
+        "modules": 210,
+        "physical": 41683,
+        "nonblank": 37613,
+        "imports": 510
+      }
+    }
+  },
+  "trackedLean": {
+    "old": [
+      158,
+      37283,
+      33558
+    ],
+    "def": [
+      158,
+      37135,
+      33408
+    ],
+    "joined": [
+      158,
+      37145,
+      33415
+    ]
+  },
+  "controls": {
+    "amd64": 8,
+    "i386": 8,
+    "optionalRoleProcesses": 24,
+    "optionalRoleSourceGoals": 40,
+    "encoded": 8,
+    "portableKernelOnlyModules": 15
+  }
+}
