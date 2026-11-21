@@ -1,0 +1,104 @@
+[
+  [
+    "split-index",
+    [],
+    "50dacd0423387f3c69869898c58b080ed5f6b0bb88a18dff7a0125c7666ccb56",
+    "62286b4b869c977fb406497565e29b38c41c13e03aed936af67100278c7d23e1",
+    [
+      35,
+      35,
+      35,
+      35
+    ],
+    [
+      88,
+      127,
+      88,
+      127
+    ],
+    "",
+    "",
+    [
+      "([[(1, libchoice.so), (29, $ORIGIN/a), (1879047932, libchoice.so)], [(1, libchoice.so), (29, $ORIGIN/a), (1879047930, XXXXXXXXX)], [(1, libchoice.so), (29, $ORIGIN/a), (1879047930, XXXXXXXXX)]], [[(libchoice.so, [VER_1, VER_2])], [(libchoice.so, [VER_1, VER_2])]])",
+      "([[(1, foo.so), (29, $ORIGIN/a), (1879047932, libchoice.so)], [(1, foo.so), (29, $ORIGIN/a), (1879047930, XXXXXXXXX)], [(1, foo.so), (29, $ORIGIN/a), (1879047930, XXXXXXXXX)]], [[(foo.so, [VER_1, VER_2])], [(foo.so, [VER_1, VER_2])]])"
+    ]
+  ],
+  [
+    "split-index",
+    [
+      "--set-rpath",
+      "$ORIGIN/a"
+    ],
+    "50dacd0423387f3c69869898c58b080ed5f6b0bb88a18dff7a0125c7666ccb56",
+    "62286b4b869c977fb406497565e29b38c41c13e03aed936af67100278c7d23e1",
+    [
+      35,
+      35,
+      35,
+      35
+    ],
+    [
+      88,
+      127,
+      88,
+      127
+    ],
+    "",
+    "",
+    [
+      "([[(1, libchoice.so), (29, $ORIGIN/a), (1879047932, libchoice.so)], [(1, libchoice.so), (29, $ORIGIN/a), (1879047930, XXXXXXXXX)], [(1, libchoice.so), (29, $ORIGIN/a), (1879047930, XXXXXXXXX)]], [[(libchoice.so, [VER_1, VER_2])], [(libchoice.so, [VER_1, VER_2])]])",
+      "([[(1, foo.so), (29, $ORIGIN/a), (1879047932, libchoice.so)], [(1, foo.so), (29, $ORIGIN/a), (1879047930, XXXXXXXXX)], [(1, foo.so), (29, $ORIGIN/a), (1879047930, XXXXXXXXX)]], [[(foo.so, [VER_1, VER_2])], [(foo.so, [VER_1, VER_2])]])"
+    ]
+  ],
+  [
+    "split-stored",
+    [],
+    "4b1c541c9f35ee156c4e4fc083f87dc042dd24df0969e152e3567c55b7708690",
+    "e11347c562b4f1170967d6c33d2710080111d7ce4d74e643fd080ce773f7ba04",
+    [
+      35,
+      35,
+      35,
+      35
+    ],
+    [
+      88,
+      127,
+      88,
+      127
+    ],
+    "",
+    "",
+    [
+      "([[(1, libchoice.so), (29, $ORIGIN/a), (1879047932, libchoice.so)], [(1, libchoice.so), (29, $ORIGIN/a), (1879047930, XXXXXXXXX)], [(1, libchoice.so), (29, $ORIGIN/a), (1879047930, XXXXXXXXX)]], [[(libchoice.so, [VER_1, VER_2])], [(libchoice.so, [VER_1, VER_2])]])",
+      "([[(1, foo.so), (29, $ORIGIN/a), (1879047932, libchoice.so)], [(1, foo.so), (29, $ORIGIN/a), (1879047930, XXXXXXXXX)], [(1, foo.so), (29, $ORIGIN/a), (1879047930, XXXXXXXXX)]], [[(foo.so, [VER_1, VER_2])], [(foo.so, [VER_1, VER_2])]])"
+    ]
+  ],
+  [
+    "split-stored",
+    [
+      "--set-rpath",
+      "$ORIGIN/a"
+    ],
+    "4b1c541c9f35ee156c4e4fc083f87dc042dd24df0969e152e3567c55b7708690",
+    "e11347c562b4f1170967d6c33d2710080111d7ce4d74e643fd080ce773f7ba04",
+    [
+      35,
+      35,
+      35,
+      35
+    ],
+    [
+      88,
+      127,
+      88,
+      127
+    ],
+    "",
+    "",
+    [
+      "([[(1, libchoice.so), (29, $ORIGIN/a), (1879047932, libchoice.so)], [(1, libchoice.so), (29, $ORIGIN/a), (1879047930, XXXXXXXXX)], [(1, libchoice.so), (29, $ORIGIN/a), (1879047930, XXXXXXXXX)]], [[(libchoice.so, [VER_1, VER_2])], [(libchoice.so, [VER_1, VER_2])]])",
+      "([[(1, foo.so), (29, $ORIGIN/a), (1879047932, libchoice.so)], [(1, foo.so), (29, $ORIGIN/a), (1879047930, XXXXXXXXX)], [(1, foo.so), (29, $ORIGIN/a), (1879047930, XXXXXXXXX)]], [[(foo.so, [VER_1, VER_2])], [(foo.so, [VER_1, VER_2])]])"
+    ]
+  ]
+]

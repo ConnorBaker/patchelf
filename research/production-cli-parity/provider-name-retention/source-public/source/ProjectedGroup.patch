@@ -1,0 +1,98 @@
+--- a/ProjectedGroup.lean
++++ b/ProjectedGroup.lean
+@@ -1,5 +1,7 @@
+-import ProjectedHeader
+-open Patchelf.Elf Patchelf.Elf.ClassView Patchelf.Elf.StoredNeeded
++import ParentTransport
++import NeededRoleSource
++open Patchelf.Elf ClassView StoredNeeded MappedRequirements
++open VersionSupport.PoolRecords
+ namespace VersionWord.Joint
+ open NeededRoleRows
+ structure ProjectedGroup (v : View) (src : ByteArray) (ls : List LoadPages)
+@@ -7,36 +9,58 @@
+   entries : List MappedRequirements.Entry
+   read : MappedRequirements.atRows v (emit src ws) ls rows pool = .ok entries
+ 
+-/-- The same projected-index interpretation used for NEEDED reads the mapped GNU filename. -/
++private theorem origin (v : View) (ls : List LoadPages) (src : ByteArray) (ws : Words) (a n : Nat) :
++    v.runtimeOrigin (some ls) (emit src ws) a n = v.runtimeOrigin (some ls) src a n := by
++  simp [View.runtimeOrigin,Bind.bind,Except.bind]
++
++private def licensed (v : View) (src : ByteArray) (ws : Words) (ls : List LoadPages) (x : Span) :=
++  match v.runtimeOrigin (some ls) src x.pos 16 with
++  | .error _ => false
++  | .ok s => decide (Licensed src ws [s] ∧ x.pos%4=0 ∧ x.pos+16≤256^v.format.word)
++
++private theorem transport (v : View) (src : ByteArray) (ws : Words) (ls : List LoadPages)
++    (pool : StringTable) (va : Nat) (rows : List DemandEntry)
++    (h : readDemandChain v src ls pool va = .ok rows)
++    (rights : ∀e ∈ rows, ∀x ∈ e.reads, licensed v src ws ls x = true) :
++    readDemandChain v (emit src ws) ls pool va = .ok rows := by
++  let a : Image := ⟨v,src,ls,pool,0⟩
++  let b : Image := ⟨v,emit src ws,ls,pool,0⟩
++  rw [parent_fold a va] at h
++  rw [parent_fold b va]
++  have good (e) (mem : e ∈ rows) : ValidEntry a b e := by
++    refine ⟨?_,fun _ _ _ ok => ok,fun _ _ _ _ _ ok => ok⟩
++    intro x hx
++    have use := rights e mem x hx
++    unfold licensed at use
++    cases read : v.runtimeOrigin (some ls) src x.pos 16 with
++    | error => simp [read] at use
++    | ok span =>
++      simp only [read,decide_eq_true_eq] at use
++      refine ⟨Nat.zero_le _,by simpa [translate,a,b] using use.2.1,by simpa [translate,a,b] using use.2.2,?_⟩
++      simp [Image.read,a,b,translate,View.runtimeBytes,origin,read,emit_read use.1 List.mem_cons_self]
++  have action := parents_ok a b rfl (by simp [a,b]) (Nat.zero_le _) (Nat.le_refl _) h good
++  have unmoved : moveEntry a b = id := by
++    funext e
++    have spans : move a b = id := by funext x; cases x; simp [move,translate,a,b]
++    cases e; simp [moveEntry,translate,a,b,spans]
++  simpa [unmoved,a,b,translate] using action
++
+ def projectGroup (v : View) (src : ByteArray) (ls : List LoadPages)
+     (rows : Array (Nat × Nat)) (pool : ByteArray) (ws : Words) :
+     Except String (ProjectedGroup v src ls rows pool ws) := do
+   let tags := rows.filter (·.1 == 0x6ffffffe)
+-  if no : tags.isEmpty then
+-    return ⟨[],by
+-      simp [MappedRequirements.atRows,show (rows.filter (·.1 == 0x6ffffffe)).isEmpty = true from no,
+-        pure,Except.pure]⟩
++  if no : tags.isEmpty then return ⟨[],by simp [atRows,show (rows.filter (·.1 == 0x6ffffffe)).isEmpty = true from no,pure,Except.pure]⟩
+   let some (_,va) := tags[0]? | throw "missing version requirement"
+-  let ⟨head,selected⟩ ← marked (v.runtimeOrigin (some ls) src va 16)
+-  let pos := head.pos
+-  let site := site pos ⟨pool⟩
+-  let next : Span := ⟨pos+12,4⟩
+-  let slots := [site.word,next]
+-  let ⟨(req,trace),read⟩ ← marked ((requirement v.format ⟨pos,src.size-pos⟩ site).run src)
+-  let some name := (StringTable.mk pool).lookup (value v.format src ws site.word) | throw "absent provider"
+-  if h : tags = #[(0x6ffffffe,va)] ∧ (va%4 == 0 && va+16 ≤ 2^32) = true ∧
+-      head.len = 16 ∧ Licensed src ws (readFrame ws slots) ∧ Licensed src ws trace ∧
+-      ((StringTable.mk pool).lookup (value v.format src ws site.word)) = some name ∧ value v.format src ws next = 0 ∧
+-      (trace.all fun s => s.pos ≥ pos && (v.runtimeOrigin (some ls) src (va+(s.pos-pos)) s.len).toOption == some s) = true then
+-    let ⟨tag,al,width,fields,license,lname,stop,backed⟩ := h
+-    return ⟨[⟨site,name,⟨va,16⟩ :: trace.map (fun r => ⟨va+(r.pos-pos),r.len⟩),req⟩],by
+-      have hdr : v.runtimeOrigin (some ls) (emit src ws) va 16 = .ok ⟨pos,16⟩ := by
+-        rw [projected_origin,selected,← width]
+-      apply oneGroup tag al hdr
+-      · exact (value_after fields (s := site.word) (by simp [slots]) v.format) ▸ lname
+-      · simpa using (requirement v.format ⟨pos,src.size-pos⟩ site).replay (dst := emit src ws) read
+-          (fun s k => emit_read license k)
+-      · simpa only [projected_origin] using List.all_eq_true.mp backed
+-      · exact (value_after fields (s := next) (by simp [slots]) v.format).trans stop⟩
+-  throw "version requirement outside supported source profile"
++  let ⟨one⟩ ← needProof (tags = #[(0x6ffffffe,va)]) "ambiguous version requirement"
++  let ⟨es,read⟩ ← record (readDemandChain v src ls ⟨pool⟩ va)
++  let ⟨selected,old⟩ ← record (readChain v src ls ⟨pool⟩ va)
++  let ⟨safe⟩ ← needProof (∀e ∈ es, ∀x ∈ e.reads, licensed v src ws ls x = true) "version record not retained"
++  have new := transport v src ws ls ⟨pool⟩ va es read safe
++  return ⟨selected,by
++    unfold atRows
++    rw [show rows.filter (·.1 == 0x6ffffffe) = _ from one]
++    change readChain v (emit src ws) ls ⟨pool⟩ va = _
++    unfold readChain at old ⊢
++    simp only [new,read,bind,Except.bind,origin,emit_size] at old ⊢
++    exact old⟩
+ end VersionWord.Joint

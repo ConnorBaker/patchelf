@@ -1,0 +1,11 @@
+--- a/FitEquation.lean
++++ b/FitEquation.lean
+@@ -29,7 +29,7 @@
+     (v.format.field src v.format.dynamic (dyn.file.pos+i*v.format.dynamic.size) .value) with
+   | none => rfl
+   | some oldText =>
+-    simp only [bind_assoc,iteBind,pure_bind]
++    simp only [bind_assoc,iteBind,pure_bind,Bool.false_and,Bool.and_false,Bool.or_false,Bool.not_false,Bool.true_or,if_true]
+     repeat' first | (with_reducible apply bindExt; intro) | (with_reducible apply chooseExt)
+     all_goals try (with_reducible rfl)
+     iterate 7
