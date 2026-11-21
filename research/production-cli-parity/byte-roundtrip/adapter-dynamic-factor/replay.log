@@ -1,0 +1,11 @@
+64 203 21961 19548 320
+{'OpToElfFactor': 53, 'OpAdapterPreservation': 2, 'OpToElfFactorGrow': 1, 'OpToElfFactorGrowDynstr': 3, 'GrowEOFDisjointOfBase': 2}
+original: dynamic=9 interp=(some 1) write-then-interp dynamic=true; interp-then-write dynamic=true
+renamed: dynamic=9 interp=(some 9) write-then-interp dynamic=false; interp-then-write dynamic=true
+VERNEED=9 DYNAMIC=22 records=1 originalBytes=32 retained=81
+VERNEED=9 DYNAMIC=22 records=1 originalBytes=32 retained=82
+rpath selected 1 to 0, path=0, needed=1, output=66920
+needed selected 1 to 0, path=1, needed=0, output=66920
+rpath selected 0 to 0, path=0, needed=1, output=9514
+needed selected 1 to 0, path=0, needed=0, output=9514
+PASS: complete 64-module compiler graph, 61 historical signatures, five changed proof modules and eight adapter controls.
