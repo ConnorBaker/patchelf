@@ -1,0 +1,112 @@
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -1158,6 +1158,11 @@
+         return ← publishPathOrNeeded a opts path input (← foreignPathFlags a out)
+     if let some requested := request then
+       if foreign || !a.has "--shrink-rpath" then
++        if foreign && !opts.forceRpath && a.replacements.length == 1 &&
++          a.flags.all (· == "--debug") &&
++          a.values.all (fun (k,_) => k == "--output" || k == "--set-rpath") then
++          if let .ok out := NeededReplacement.mixedPathSpelling input requested a.replacements then
++            return ← publishPathOrNeeded a opts path input out
+         let stored := if addAfterSet then
+           (ClassView.storedPathAddition pathInput requested (a.byteStrings "--add-needed") opts.forceRpath).toOption
+           else none
+@@ -1217,11 +1222,6 @@
+             return ← publishPathOrNeeded a opts path input (← foreignPathFlags a out)
+         | .error why =>
+           if foreign then
+-            if !opts.forceRpath && a.replacements.length == 1 &&
+-              a.flags.all (· == "--debug") &&
+-              a.values.all (fun (k,_) => k == "--output" || k == "--set-rpath") then
+-              if let .ok out := NeededReplacement.mixedPathSpelling input requested a.replacements then
+-                return ← publishPathOrNeeded a opts path input out
+             throw <| IO.userError why
+   let fixedOnly := (a.bytesValue "--set-interpreter").isNone && !a.has "--set-execstack" && !a.has "--clear-execstack"
+   if classFlags a (ClassView.linuxMips32 input) && (foreign || (fixedOnly && !a.has "--no-default-lib")) then
+--- a/PublicAction.lean
++++ b/PublicAction.lean
+@@ -39,31 +39,31 @@
+   try rfl
+ private theorem finish (act : IO Unit) : (act >>= pure) = act := by
+   funext w; change EST.bind _ _ w = _; cases h : act w <;> simp only [EST.bind,h] <;> rfl
++def pairArgs (path before after : ByteArray) (dest : String) : FlagArgs := {
++  values := [("--set-rpath", .inr path), ("--output", .inl dest)]
++  replacements := [(before,after)] }
+ set_option smartUnfolding false
+ set_option linter.unusedSimpArgs false
+ set_option maxHeartbeats 600000 in
+-theorem reached {w w' : Void IO.RealWorld} (file : System.FilePath)
++theorem reached (path before after : ByteArray) (dest : String) {w w' : Void IO.RealWorld} (file : System.FilePath)
+     (read : IO.FS.readBinFile file w = .ok src w')
+     (header : src[4]? = some 1) (opts : Options) (mode : opts.forceRpath=false)
+-    (original : ∃ why, setClassPath src "$ORIGIN/a".toUTF8 false none (opts.pageSize.getD 4096) false = .error why)
+-    (success : mixedPathSpelling src "$ORIGIN/a".toUTF8 Mixed.names = .ok dst) :
+-    flagFile (Mixed.args false) opts file w = (do
+-      publishPathOrNeeded (Mixed.args false) opts file src dst) w' := by
+-  obtain ⟨why,failed⟩ := original
++    (success : mixedPathSpelling src path [(before,after)] = .ok dst) :
++    flagFile (pairArgs path before after dest) opts file w =
++      (publishPathOrNeeded (pairArgs path before after dest) opts file src dst) w' := by
+   have class32 : (src[4]? == some 1) = true := by simp [header]
+   have joined : (do pure PUnit.unit; pure src : Except String ByteArray) = .ok src := rfl
+   unfold flagFile
+   change EST.bind (IO.FS.readBinFile file) _ w = _
+   simp only [EST.bind,read]
+-  simp (config := {iota := true}) only [Mixed.args,mode,class32,ordinaryI386Set,FlagArgs.ordinaryPathSet,
++  simp (config := {iota := true}) only [pairArgs,mode,class32,ordinaryI386Set,FlagArgs.ordinaryPathSet,
+     FlagArgs.has,FlagArgs.value,FlagArgs.pathValue,FlagArgs.bytesValue,FlagArgs.byteStrings,FlagArgs.editsSearchPath,
+     List.contains_nil,List.contains_cons,List.lookup_cons,List.lookup_nil,List.isEmpty_cons,List.isEmpty_nil,
+     List.all_nil,List.all_cons,List.any_nil,List.filterMap_nil,List.filterMap_cons,Option.bind_none,Option.map_none,
+     Option.isSome_none,Option.bind_some,Option.map_some,Option.getD_some,Option.isNone_none,Option.isSome_some,
+     Bool.true_or,Bool.or_true,Bool.false_or,Bool.true_and,Bool.and_true,Bool.false_and,Bool.and_false,
+     Bool.not_true,Bool.not_false,Bool.false_eq_true,if_false,if_true,ioPure,String.reduceBEq,Sum.getRight?,Sum.getLeft?,Mixed.names,Sum.elim,Bool.or_false,not_false_eq_true,
+-    joined,finish,failed,List.length_cons,List.length_nil,Nat.reduceAdd,List.all_cons,List.all_nil,success,decide_true,decide_false,beq_self_eq_true]
+-  try simp only [show [("libchoice.so".toUTF8,"VER_2".toUTF8)] = Mixed.names from rfl,success]
++    joined,finish,List.length_cons,List.length_nil,Nat.reduceAdd,List.all_cons,List.all_nil,success,decide_true,decide_false,beq_self_eq_true]
+   try rfl
+ end MixedStorage
+ #print axioms MixedStorage.reached
+--- a/ChangedCommand.lean
++++ b/ChangedCommand.lean
+@@ -1,5 +1,4 @@
+ import CertifiedPlan
+-import PriorBacking
+ import PublicAction
+ open Patchelf Elf CLI ClassView StoredNeeded MappedRequirements VersionReference
+ namespace MixedStorage
+@@ -15,15 +14,13 @@
+         Mixed.written (opts.outputPath.getD file) dst
+         if src != dst then warnKeptSymbol src dst) w'
+ 
+-def afterPrior (src : ByteArray) : Except String (PLift (
+-    (∀ p, ∃ e, setClassPath src "$ORIGIN/a".toUTF8 false none p false = .error e) → Published src)) := do
++def fromOriginal (src : ByteArray) : Except String (PLift (Published src)) := do
+   let q ← certify src "$ORIGIN/a".toUTF8 Mixed.names
+   let ⟨cache,oldOs,newOs⟩ ← Mixed.resources src q.ws
+   let ⟨ev,read⟩ ← marked (PathOccurrences.evidence src "$ORIGIN/a".toUTF8 false)
+   let .registered none := ev | throw "expected registered source path"
+   if h : src[4]? = some 1 ∧ linuxMips32 src = false then
+     return ⟨by
+-      intro refused
+       obtain ⟨s,t,old,new,objects,eqs⟩ := q.meaning
+       change ((_ && (_ && (_ && _))) = true) at eqs
+       simp only [Bool.and_eq_true] at eqs
+@@ -34,14 +31,11 @@
+         have slots : (s.meaning Mixed.names).2.2.2.2.2 = (t.meaning []).2.2.2.2.2 := eq_of_beq eqs.2.2.2
+         rw [slots]
+       · intro file opts w w' mode srcRead
+-        rw [reached file srcRead h.1 opts mode (refused _) q.success]
++        rw [show flagFile (Mixed.args false) opts file w = _ from reached _ _ _ "dest" file srcRead h.1 opts mode q.success]
++        change publishPathOrNeeded (Mixed.args false) opts file src (emit src q.ws) none (fun _ => .error "") false w' = _
+         obtain ⟨ss,left,right⟩ := cache
+         rw [publish opts file mode h.1 h.2 read ⟨ss,ss,left,right⟩ oldOs newOs q.four q.reloc q.ops]⟩
+   throw "outside ELF32 non-MIPS publication"
+ 
+-def fromBacking (src : ByteArray) : Except String (PLift (Published src)) := do
+-  let ⟨before⟩ ← Mixed.separateBacking src "$ORIGIN/a".toUTF8
+-  let ⟨complete⟩ ← afterPrior src
+-  return ⟨complete (fun page => ⟨_, before page false⟩)⟩
+ end MixedStorage
+-#print axioms MixedStorage.fromBacking
++#print axioms MixedStorage.fromOriginal
