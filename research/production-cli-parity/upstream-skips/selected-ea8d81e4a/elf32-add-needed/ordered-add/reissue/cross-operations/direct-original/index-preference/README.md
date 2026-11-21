@@ -43,3 +43,7 @@ python3 replay.py --lower /path/to/cee-vm --sdk /path/to/lean-4.29.1/bin \
 ```
 
 The replay verifies every frozen cee source/facet, builds only the two causal alternative modules in a self-cleaning tier, compares six selected/cee/alternative normal commands, and runs the actual combined guard on the retained-object output. The extra two b14 VM runs are recorded separately and byte-match the selected native. No dominance theorem or generic source-useful theorem is asserted by this finite comparator.
+
+## Retirement
+
+All named borrowers released. The scoped registered-root/intermediate-symlink and same-user process checks were empty immediately before and after removal of the owned tier and pointer. `cleanup.json` records the bounded roots and exclusions. Removal recovered **174,927,872 last-link allocated bytes**; the permanent native archive and Git evidence remain. No donor or user data was removed.
