@@ -1,0 +1,52 @@
+{
+  "test_only_commit": "9b8185aa404d6d8892c826a1dea2bd7935f7a652",
+  "parent": "c5b5a9143c1ee13596fdb48b09936602520f6df8",
+  "native": {
+    "sha256": "067601fe6bf08e48011667eed3a5ceebbdb197ee18c867fd518e5008cb175f9d",
+    "case70": {
+      "status": 0,
+      "commands": 30
+    },
+    "case71": {
+      "status": 1,
+      "commands": 10,
+      "setup_commands": 4,
+      "incorrect_successes": 6
+    },
+    "case71_only_remove": {
+      "status": 1,
+      "commands": 8,
+      "incorrect_successes": 4
+    },
+    "case71_only_replace": {
+      "status": 1,
+      "commands": 6,
+      "incorrect_successes": 2
+    }
+  },
+  "VM": {
+    "source": "a75dad61c434e9cf94b41f09e26de54240180145",
+    "source_binding_authority": "1100c67a7d85ba547542df5d00d860054a1a084a",
+    "Main.olean": "918e0e1bbd433398391b2d9faff2a1444fd7edb7a6e2d662af23427615762e16",
+    "Flags.lean": "295f7081b9b91d8f1027ae85821db20d241863ad9086c449e1965298bf173403",
+    "case71": {
+      "status": 0,
+      "commands": 10
+    },
+    "as_run_adapter": "#!/usr/bin/env python3\nimport json,os,subprocess,sys\nfrom pathlib import Path\np=Path(__file__).with_name('Command.lean')\np.write_text('import Patchelf.Main\\n#eval do\\n  let rc \u2190 _root_.main '+json.dumps(sys.argv[1:])+'\\n  if rc != 0 then throw (IO.userError (\"CLI status \" ++ toString rc))\\n')\ne=dict(os.environ,LEAN_PATH='/dev/shm/cursor-replace-xHAsOw/upper')\nsys.exit(subprocess.run(['/tmp/patchelf-lean-toolchains/lean-4.29.1-linux_aarch64/bin/lean',str(p)],env=e).returncode)\n"
+  },
+  "stock_guest_evidence": {
+    "commit": "2dcaf38d2b2e37e4551a2255eb2300d62c8ff0e0",
+    "scope": "separate prior paired C/runtime c5b failures and six supplied VM repair files; no new guest execution here"
+  },
+  "grouped_discriminator": {
+    "commit": "4887ede19c7ed41d0725c438476fb159c6730c4e",
+    "scope": "research only, not added to normal tests"
+  },
+  "checks": {
+    "diff_check": "PASS",
+    "new_fixture_bytes": 0,
+    "native_builds": 0,
+    "selection_changed": false
+  }
+}
