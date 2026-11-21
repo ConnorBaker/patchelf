@@ -9,12 +9,12 @@ private def selected := setPathRefs 29 none original
 private def alternate : Refs := #[(1,first),(29,name),(1,second)]
 private def reversed : Refs := #[(1,second),(1,first),(29,name)]
 private def accepts (ys : Refs) := (checkPathRoleRequest [original] [ys] (some (29,name)) []).isOk
-example : accepts selected = true := by decide
-example : accepts alternate = true := by decide
-example : (alternate == selected) = false := by decide
-example : accepts reversed = false := by decide
+#guard accepts selected == true
+#guard accepts alternate == true
+#guard (alternate == selected) == false
+#guard accepts reversed == false
 -- Two source path occurrences are retained by the stationary action.
-example : (checkPathRoleRequest [#[(15,name),(29,name)]]
-    [setPathRefs 29 none #[(15,name),(29,name)]] (some (29,name)) []).isOk = false := by decide
+#guard (checkPathRoleRequest [#[(15,name),(29,name)]]
+    [setPathRefs 29 none #[(15,name),(29,name)]] (some (29,name)) []).isOk == false
 -- An absent role cannot produce a requested nonempty path by retagging.
-example : (checkPathRoleRequest [#[]] [setPathRefs 29 none #[]] (some (29,name)) []).isOk = false := by decide
+#guard (checkPathRoleRequest [#[]] [setPathRefs 29 none #[]] (some (29,name)) []).isOk == false

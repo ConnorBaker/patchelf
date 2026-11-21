@@ -18,4 +18,4 @@ leanchecker RoleProjection
 leanchecker ProjectionCases
 ```
 
-The 82-line proof leaf imports only production MappedPathSet. All six controls use kernel reduction. No writer or native runtime change is involved.
+The 82-line proof leaf imports only production MappedPathSet. The six finite controls execute with Lean’s `#guard`. A preliminary attempt at kernel `decide` could not reduce the compiled byte operations. The general theorems are kernel-checked independently. No writer or native runtime change is involved.
