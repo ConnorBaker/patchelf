@@ -1,0 +1,70 @@
+{
+  "roots": {
+    "Dispatch": {
+      "modules": 55,
+      "lines": 19681,
+      "edges": 114
+    },
+    "Original": {
+      "modules": 71,
+      "lines": 21009,
+      "edges": 138
+    },
+    "Cases": {
+      "modules": 74,
+      "lines": 21130,
+      "edges": 142
+    }
+  },
+  "modules": {
+    "Early": {
+      "imports": [
+        "Patchelf.Elf.ClassPathSlot"
+      ],
+      "lines": 73,
+      "source": "13a7a21e2aa5bf1d42dcae6b99821310c79f09b669863dbefafd91a69f486662",
+      "artifact": "9d3ca983fb30dc69284f2a75387ff693d9473d9af3bb9eee13c647ceea426bc0"
+    },
+    "Dispatch": {
+      "imports": [
+        "Early"
+      ],
+      "lines": 52,
+      "source": "d26f9d0857c3bc5d10e03a9404885f12a4239c10f5449d863622c8f0232865ab",
+      "artifact": "d42c41f40f6ec1590eebcfb5b85b53e62cdf1c5d95475497f2ef2af3cba16293"
+    },
+    "Original": {
+      "imports": [
+        "Dispatch",
+        "Production",
+        "Scrub"
+      ],
+      "lines": 19,
+      "source": "b7827916c3a75b6bd871b947760e5f2f9ff5befc041c6b5697182b2cc4406a67",
+      "artifact": "645db3c61fe4ffa2c2dc288b40c7032b7a3c2de0d0bf7be4ef13abd0f6fc9082"
+    },
+    "Cases": {
+      "imports": [
+        "OriginalDomain",
+        "Original"
+      ],
+      "lines": 49,
+      "source": "82b417ff4cdcea0cce2cd60e701d1bf784f3f8df14c5b840d2d41690cf6814df",
+      "artifact": "06bb161238595169c5713a21d1e814738b4a716897b346d7ae9e1a6ad3adbab7"
+    }
+  },
+  "historical": {
+    "Early": {
+      "source": "13a7a21e2aa5bf1d42dcae6b99821310c79f09b669863dbefafd91a69f486662",
+      "artifact": "9d3ca983fb30dc69284f2a75387ff693d9473d9af3bb9eee13c647ceea426bc0"
+    },
+    "Dispatch": {
+      "source": "c715fe5b05f29c215a8f7e97c66f9c06106ac5d67cc33c2b6cc11a358fc1bc28",
+      "artifact": "c7a8a9e90b0b6f6b11245fa4618c7cbe353a74af395b6af71d1fee2400e8ebcb"
+    }
+  },
+  "sourceInputs": {
+    "free": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+    "occupied": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a"
+  }
+}

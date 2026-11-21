@@ -10,7 +10,10 @@ parser.add_argument("--base", type=Path, required=True, help="compiler prefix co
 parser.add_argument("--reelection", action="store_true", help="also recheck original header fields, linked and direct mapped reader conclusions")
 parser.add_argument("--observers", action="store_true", help="also recheck post-repair and original provider relocation observations")
 parser.add_argument("--source-layout", action="store_true", help="also recheck eligibility of the actual MIPS pool placement and four literal outputs")
+parser.add_argument("--public-growth", action="store_true", help="also prove the two prior choices decline from original resources")
 args = parser.parse_args()
+if args.public_growth:
+    args.source_layout = True
 if args.observers:
     args.reelection = True
 sdk, base = args.sdk.resolve() / "bin", args.base.resolve()
@@ -116,6 +119,8 @@ with tempfile.TemporaryDirectory(prefix="mips-field-image-") as tmp:
         assert sha(out) == rec["shared"]["sha256"]
     if args.source_layout:
         run(sys.executable, packet / "source-layout" / "rebind.py")
+    if args.public_growth:
+        run(sys.executable, packet / "public-growth" / "rebind.py", "--base", base, "free.elf", "occupied.elf")
     if args.observers:
         run(sys.executable, packet / "observers" / "rebind.py")
 print("Replayed 2 source witnesses, 2 public files and 45 single-assignment withdrawals")

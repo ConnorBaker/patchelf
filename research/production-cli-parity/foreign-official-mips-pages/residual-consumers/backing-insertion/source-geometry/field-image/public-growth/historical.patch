@@ -1,0 +1,36 @@
+--- Dispatch.lean
++++ Dispatch.lean
+@@ -2,6 +2,17 @@
+ open Patchelf Elf ClassView
+ namespace Patchelf.Research.Growth.Outer
+ set_option linter.unusedSimpArgs false
++private def reached678 (source text : ByteArray) (tag : Nat) (place : ByteArray → Except String ByteArray) : Except String ByteArray := do
++  let versions ← mipsPathVersions source
++  let cleaned ← mipsPathSource (← view source) source false
++  let out ← place cleaned
++  let visible := (StringTable.findNullFrom text 0 0).getD text
++  retainMipsRoles source out (some fun rs => rs.map fun (k,v) => if pathTag k then (tag,visible) else (k,v))
++  need ((← mipsPathObjects source) == (← mipsPathObjects out)) "MIPS initial object value changed"
++  need (versions == (← mipsPathVersions out)) "MIPS version or symbol meaning changed"
++  retainRuntimeRelocations source out
++  return out
++
+ private theorem okBind (a : α) (f : α → Except String β) : (Except.ok a >>= f)=f a := rfl
+ private theorem badStorage (v : View) (src text : ByteArray) (s : Source v src text)
+     (why : String) (page : Nat) :
+@@ -26,7 +37,7 @@
+ /-- The selection equation preserves every outcome of the reached growth continuation. -/
+ theorem dispatch (s : Source v src text) (hv : view src=.ok v) :
+     setClassPath src text true none page false =
+-      mipsGrowthWith src text 15 (fun b => insertDynamicString b text 15 false none page false true (mipsPath:=true)) := by
++      reached678 src text 15 (fun b => insertDynamicString b text 15 false none page false true (mipsPath:=true)) := by
+   have nonempty : text.isEmpty=false := by
+     have h := s.long
+     change (text.size == 0) = false
+@@ -48,5 +59,5 @@
+       cases ha : appendedPath s.refs 15 text <;>
+         simp [ha,s.mips,nonempty,bind,Except.bind,pure,Except.pure] at hprev ⊢
+       all_goals try rw [hprev]
+-      all_goals cases mipsGrowthWith src text 15 (fun b => insertDynamicString b text 15 false none page false true (mipsPath:=true)) <;> rfl
++      all_goals simp [reached678,hv,bind,Except.bind,pure,Except.pure]
+ end Patchelf.Research.Growth.Outer
