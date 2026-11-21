@@ -1,0 +1,33 @@
+import LocationRead
+open Patchelf Elf ClassView StoredNeeded I386Insertion I386Image
+namespace I386Object
+def moved (p : Model) (q : Span) : Span := ⟨physical p.cut p.advance q.pos,q.len⟩
+def movedLocation (p : Model) (o : ObjectLocation) : ObjectLocation :=
+  {o with file:=o.file.map (moved p)}
+def kept (p : Model) (g : p.Frame) (orig : ByteArray) (q : Span) :
+    Except String (PLift ((moved p q).bytes p.out=q.bytes orig)) := do
+  let ⟨bounds⟩ ← demand (q.pos+q.len≤p.src.size ∧ Window p.cut p.advance p.move q)
+    "object origin crosses insertion or replacement"
+  let ⟨equal⟩ ← demand (ModeVersions.assignedWindow p.src p.ws q bounds.1=q.bytes orig)
+    "selected object bytes change"
+  return ⟨(projected _ _ g.install q bounds.1 bounds.2).trans equal⟩
+
+-- historical shortZero, payload_shortcut, backed
+def memory (p : Model) (g : p.Frame) (w : Geometry p) (orig : ByteArray) (v : View) (ls : List LoadPages)
+    (s : Span) : Except String (PLift (objectPayload v orig ls s=objectPayload p.v p.out w.pages s)) := do
+  if z : shortZero ls s=true ∧ shortZero w.pages s=true then
+    return ⟨by simp only [shortcut,z.1,z.2,if_true]⟩
+  let ⟨z'⟩ ← demand (shortZero ls s=false ∧ shortZero w.pages s=false) "object changes zero-fill election"
+  match h : pageOrigin ls s with
+  | none => throw "object has no contiguous original file origin"
+  | some a =>
+    let q := Span.mk a s.len
+    let ⟨right⟩ ← demand (pageOrigin w.pages s=some (moved p q).pos ∧ a+s.len≤orig.size ∧
+      (moved p q).pos+s.len≤p.size) "object page origins disagree"
+    let ⟨bytes⟩ ← kept p g orig q
+    have old := backed v orig ls s q h rfl right.2.1
+    have fresh := backed p.v p.out w.pages s (moved p q) right.1 rfl
+      (by simpa only [placed_size _ _ g.install] using right.2.2)
+    return ⟨by simp only [shortcut,z'.1,z'.2,Bool.false_eq_true,if_false,old,fresh,bytes]⟩
+end I386Object
+#print axioms I386Object.memory
