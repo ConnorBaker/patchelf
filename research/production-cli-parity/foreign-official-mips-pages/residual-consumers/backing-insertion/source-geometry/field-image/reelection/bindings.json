@@ -1,0 +1,111 @@
+{
+  "Admit": {
+    "artifact": "a04095b279db0d2b1076d6241638e182ee92575efa6dde22f771582382e95429",
+    "imports": [
+      "ByOrdinal"
+    ],
+    "lines": 42,
+    "source": "f0180a11e4fecbc7dd4e10f492230a75e53b19bb1dfda0676043c9af89860dd2"
+  },
+  "Backing": {
+    "artifact": "62b5e19e430b42bab17a1cd5ce08e438eb646a49fa3921c923388934c7fc7133",
+    "imports": [
+      "Mapping"
+    ],
+    "lines": 40,
+    "source": "8d788d5abedc663a391b710d98fc7d4c931d6d93d29e1572c28ceb4caa4b045c"
+  },
+  "ByOrdinal": {
+    "artifact": "d6564dc86b661a0b446bc9303b507ae60970957c093eb603a89cf9c1dd7e4b54",
+    "imports": [
+      "Tables",
+      "Reached"
+    ],
+    "lines": 44,
+    "source": "eeac5a2479729a93a55c8c8f98640598d202900d30c3c948bd0b97a50b37f42b"
+  },
+  "Column": {
+    "artifact": "1636f490fc130ef8e713d617b06b0f87db952a8d6ff9e4c5b5ceb4ff0acbe061",
+    "imports": [
+      "ImageLaw"
+    ],
+    "lines": 57,
+    "source": "ddff1e09873025b3a47f647720fab581cfe6e7a9e84fce55cd2747152fb552be"
+  },
+  "Control": {
+    "artifact": null,
+    "imports": [
+      "Witness"
+    ],
+    "lines": 33,
+    "source": "7aae8cacda51915cdab67144431da68d29be139b7b46091cb9dc7365aea2b23c"
+  },
+  "DirectWitness": {
+    "artifact": "7ecb4438dc58675751e78675ce4ff21d73355f06466a6b2516560abe92673630",
+    "imports": [
+      "Runtime",
+      "Witness"
+    ],
+    "lines": 37,
+    "source": "2fffab9ee06c9aefdebe4f056ad33586df3b799217f3fd14626826fb863444b0"
+  },
+  "Headers": {
+    "artifact": "532041023321c1bbed3c09387e2204d636441a20efca76f07af165111b24baf5",
+    "imports": [
+      "Patchelf.Elf.ClassPlacement"
+    ],
+    "lines": 89,
+    "source": "4d630471e2baa2a172153fbeba559652cd58a4af91033ae2df7060ed571bfe6b"
+  },
+  "Linked": {
+    "artifact": "b9e9b7537bd999451187efe3ca4067cf2c9a750ee5ae98e60f0d1195614fca20",
+    "imports": [
+      "ByOrdinal"
+    ],
+    "lines": 39,
+    "source": "0df2bae81e12a5d003ea6c3f7918c04a5105ac00d7e84ff388d5e6e073b76d2b"
+  },
+  "Mapping": {
+    "artifact": "d69dbe20e3d9cde66f3d19ca96883997e0ab82d027bd627104f917b7bc8ebd7e",
+    "imports": [
+      "Linked"
+    ],
+    "lines": 103,
+    "source": "7e18d8c45667172e19a5092b61a6e3993677a1c773e60855759068b3bf220c2d"
+  },
+  "Review": {
+    "artifact": null,
+    "imports": [
+      "Caller",
+      "DirectWitness"
+    ],
+    "lines": 91,
+    "source": "31c253e93461a54c373d67454b65cb926b90d1471c0ba3768992d16cff5a4f4f"
+  },
+  "Runtime": {
+    "artifact": "6dc021d58149f32ffe5d31b40d9d0240c396ca631f77bb8518cf8068cbea5dc4",
+    "imports": [
+      "Backing"
+    ],
+    "lines": 65,
+    "source": "5b610aa4110353f1886ae60d30718050e7149ff123143de25bbf82afc1b7ba16"
+  },
+  "Tables": {
+    "artifact": "22186e6a70c8bb8cf3e028bd7c4d5d0487f7b9dacfba877e5e4da0ff6f242173",
+    "imports": [
+      "Column",
+      "Headers"
+    ],
+    "lines": 78,
+    "source": "8b94c06b861b82fd133263e7a1a1ad98c5f89663e9f09b49963df411a95b0790"
+  },
+  "Witness": {
+    "artifact": "4f2a5c309c1c6ab9c830e8b9a46b192d0b4f24ce4858df930e0611c195cf2214",
+    "imports": [
+      "Admit",
+      "Linked"
+    ],
+    "lines": 31,
+    "source": "55f53a0adce98845a852f9b3b4a98dcd117eef4e2f3beddf6ea905f504eec03a"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "parent": "be02175de910ca7e80cfd9dc2b11dbe3b096b2e9",
+  "graphs": {
+    "Runtime": [
+      65,
+      20719,
+      127
+    ],
+    "Linked": [
+      62,
+      20511,
+      124
+    ],
+    "Review": [
+      71,
+      21041,
+      137
+    ]
+  },
+  "cases": {
+    "free": [
+      "(original DYNAMIC and pool/row LOAD ordinals, (6, (4, 4)))",
+      "(original/derived header table, (69820, (69820, (original/derived names, (69411, 69411)))))",
+      "(0, (10, (28, (5, (#[(1, (some libfoo.so)), (1, (some libc.so.6)), (15, (some /nonexistent:$ORIGIN/libs))], #[(1, (some /nonexistent))])))))"
+    ],
+    "occupied": [
+      "(original DYNAMIC and pool/row LOAD ordinals, (6, (4, 4)))",
+      "(original/derived header table, (69820, (135356, (original/derived names, (69411, 134947)))))",
+      "(65536, (35, (28, (5, (#[(1, (some libfoo.so)), (1, (some libc.so.6)), (15, (some /nonexistent:$ORIGIN/libs))], #[(1, (some /nonexistent))])))))"
+    ]
+  },
+  "bothWithPublicBind": [
+    67,
+    20840,
+    130
+  ],
+  "retainedOriginalRoomAndDebugGeometry": [
+    78,
+    22742
+  ],
+  "withdrawals": [
+    "(section header origin, (34, (1, (Except.error \"section field\", (false, true)))))",
+    "(section-name file origin, (34, (1, (Except.error \"name table origin\", (false, true)))))"
+  ]
+}

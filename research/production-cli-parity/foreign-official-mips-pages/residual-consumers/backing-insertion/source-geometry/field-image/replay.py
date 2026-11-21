@@ -7,6 +7,7 @@ repo = next(d for d in packet.parents if (d / ".git").exists())
 parser = argparse.ArgumentParser()
 parser.add_argument("--sdk", type=Path, required=True)
 parser.add_argument("--base", type=Path, required=True, help="compiler prefix containing the recorded original 53 project modules")
+parser.add_argument("--reelection", action="store_true", help="also recheck original header fields, linked and direct mapped reader conclusions")
 args = parser.parse_args()
 sdk, base = args.sdk.resolve() / "bin", args.base.resolve()
 pins = json.loads((packet / "bindings.json").read_text())
@@ -72,6 +73,26 @@ with tempfile.TemporaryDirectory(prefix="mips-field-image-") as tmp:
             run(sdk / "lean", "-DwarningAsError=true", "-o", mod + ".olean", f.name)
             assert sha(d / (mod + ".olean")) == pins[mod]["artifact"], mod
             run(sdk / "leanchecker", mod)
+    if args.reelection:
+        extra_dir = packet / "reelection"
+        columns = json.loads((extra_dir / "bindings.json").read_text())
+        claims = json.loads((extra_dir / "results.json").read_text())
+        completed = set()
+        def leaf(name):
+            if name not in columns or name in completed:
+                return
+            for dep in columns[name]["imports"]:
+                leaf(dep)
+            f = d / (name + ".lean")
+            f.write_bytes((extra_dir / f.name).read_bytes())
+            assert sha(f) == columns[name]["source"]
+            if columns[name]["artifact"]:
+                run(sdk / "lean", "-DwarningAsError=true", "-o", name + ".olean", f.name)
+                assert sha(d / (name + ".olean")) == columns[name]["artifact"], name
+                run(sdk / "leanchecker", name)
+            completed.add(name)
+        for name in ("Review", "Control"):
+            leaf(name)
     occupied = gzip.decompress(blob("73ea49ca", "research/production-cli-parity/mips-runtime-debug/selected-name-rights/fixtures/occupied-needed.elf.gz"))
     assert occupied[2008] == 1
     for name, rec in result["sources"].items():
@@ -82,5 +103,11 @@ with tempfile.TemporaryDirectory(prefix="mips-field-image-") as tmp:
             extra = [str(out)] if mod == "Prepared" else []
             lines = run(sdk / "lean", "-DwarningAsError=true", "--run", mod + ".lean", f, *extra, capture_output=True, text=True).stdout.splitlines()
             assert lines == rec[claim], (mod, name, lines)
+        if args.reelection:
+            readings = run(sdk / "lean", "-DwarningAsError=true", "--run", "Review.lean", f, capture_output=True, text=True)
+            assert readings.stdout.splitlines() == claims["cases"][name]
+            if name == "occupied":
+                control = run(sdk / "lean", "-DwarningAsError=true", "--run", "Control.lean", f, capture_output=True, text=True)
+                assert control.stdout.splitlines() == claims["withdrawals"]
         assert sha(out) == rec["shared"]["sha256"]
 print("Replayed 2 source witnesses, 2 public files and 45 single-assignment withdrawals")
