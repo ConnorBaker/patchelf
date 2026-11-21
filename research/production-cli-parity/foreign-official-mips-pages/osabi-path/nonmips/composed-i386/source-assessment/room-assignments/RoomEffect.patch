@@ -1,0 +1,44 @@
+--- RoomEffect.lean
++++ RoomEffect.lean
+@@ -1,4 +1,4 @@
+-import Scalar
++import ScalarRead
+ import Room
+ namespace Patchelf.Research.Growth
+ open Elf ClassView ClassWrites ProductionInsertion
+@@ -51,7 +51,7 @@
+   split
+   · rename_i inRange
+     obtain ⟨fit,apart⟩ := h inRange
+-    obtain ⟨out,put,len,frame⟩ := scalarFrame f b o.schema o.base o.slot _ (hb.1.symm ▸ fit)
++    obtain ⟨out,put,len,_,_,frame⟩ := scalar f b o.schema o.base o.slot _ (hb.1.symm ▸ fit)
+     exact ⟨out,by rw [put]; rfl,len.trans hb.1,fun j kept => (frame j (apart j kept)).trans (hb.2 j kept)⟩
+   · exact ⟨b,rfl,hb⟩
+ def nextAlign (cut : Nat) (fields : Nat → Slot → Nat) (acc i : Nat) :=
+@@ -62,7 +62,7 @@
+   let aligned := (List.range v.segments.size).foldl (nextAlign cut prog) page
+   (List.range v.sections.size).foldl (nextAlign cut sec) aligned
+ 
+-private theorem align_eq (cut : Nat) (fs : Nat → Slot → Nat) (n seed : Nat) :
++theorem align_eq (cut : Nat) (fs : Nat → Slot → Nat) (n seed : Nat) :
+     forIn [:n] seed (fun i acc => if fs i .offset ≥ cut then
+       pure (.yield (Nat.lcm acc (max 1 (fs i .alignment)))) else pure (.yield acc)) =
+     (Except.ok ((List.range n).foldl (nextAlign cut fs) seed) : Except String Nat) := by
+@@ -88,14 +88,14 @@
+     (∀ i : Fin v.segments.size, (progOrigin v src i).canMove src.size a.pos d p) ∧
+     (∀ i : Fin v.sections.size, (secOrigin v src i).canMove src.size a.pos d p))
+ 
+-private theorem afterCheck (n : Nat) (f : Nat → Unit → Except String (ForInStep Unit)) (k : Unit → Except String α)
++theorem afterCheck (n : Nat) (f : Nat → Unit → Except String (ForInStep Unit)) (k : Unit → Except String α)
+     (each : ∀ i : Fin n, f i () = .ok (.yield ())) : (forIn [:n] () f >>= k) = k () := by
+   obtain ⟨v,h,_⟩ := rangeOk n f (fun _ => True) (fun i _ _ => ⟨(),each i,trivial⟩) () trivial
+   cases v
+   rw [h]; rfl
+-private theorem needStep (x : Bool) (m : String) (hx : x=true) :
++theorem needStep (x : Bool) (m : String) (hx : x=true) :
+     (do need x m; pure (.yield ()) : Except String (ForInStep Unit)) = .ok (.yield ()) := by rw [hx]; rfl
+-private theorem okBind {k : α → Except ε β} {x : α} : (Except.ok x >>= k) = k x := rfl
++theorem okBind {k : α → Except ε β} {x : α} : (Except.ok x >>= k) = k x := rfl
+ private theorem finish {x : Except String (Nat × ByteArray)} {d : Nat} {p : ByteArray → Prop}
+     (h : Ok x (fun z => z.1=d ∧ p z.2)) : ∃ b, x=.ok (d,b) ∧ p b := by
+   obtain ⟨⟨k,b⟩,ok,same,post⟩ := h
