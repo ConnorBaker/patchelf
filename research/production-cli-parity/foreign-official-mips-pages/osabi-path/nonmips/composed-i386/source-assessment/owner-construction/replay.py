@@ -78,5 +78,16 @@ def main():
                 dest=w/(lower.name+'-'+mode)
                 run([sdk/'lean','--run',packet/'FileCases.lean',src,dest,mode],proof,[lower])
                 assert h(dest)==sha
-        print('Verified Main, ComputedStage, all-input insertDynamicString equality and both physical publications.')
+                driver = proof/'Driver.lean'
+                driver.write_text('import Patchelf.Main\n')
+                abi = ['--set-os-abi','linux']
+                path = ['--set-rpath','$ORIGIN/libs']
+                for order in [abi+path,path+abi]:
+                    dest.write_bytes(b'sentinel')
+                    dest.chmod(0o640)
+                    args = (['--force-rpath'] if mode == 'force' else []) + order
+                    run([sdk/'lean','--run',driver,*args,'--output',dest,src],proof,[lower])
+                    assert h(dest) == sha and dest.stat().st_mode & 0o777 == 0o640
+                    assert h(src) == 'abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70'
+        print('Verified Main, ComputedStage, allocator equality, four flagFile publications and eight literal Main calls.')
 if __name__=='__main__': main()
