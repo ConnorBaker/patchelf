@@ -12,7 +12,10 @@ parser.add_argument("--observers", action="store_true", help="also recheck post-
 parser.add_argument("--source-layout", action="store_true", help="also recheck eligibility of the actual MIPS pool placement and four literal outputs")
 parser.add_argument("--public-growth", action="store_true", help="also prove the two prior choices decline from original resources")
 parser.add_argument("--finished-allocation", action="store_true", help="prove the finishing checks from source field rights and run counted operands")
+parser.add_argument("--public-realization", action="store_true", help="derive the complete checked forced MIPS setter from the original source")
 args = parser.parse_args()
+if args.public_realization:
+    args.finished_allocation = True
 if args.finished_allocation:
     args.source_layout = args.observers = True
 if args.public_growth:
@@ -128,4 +131,6 @@ with tempfile.TemporaryDirectory(prefix="mips-field-image-") as tmp:
         run(sys.executable, packet / "observers" / "rebind.py")
     if args.finished_allocation:
         run(sys.executable, packet / "finished-allocation" / "rebind.py")
+    if args.public_realization:
+        run(sys.executable, packet / "public-realization" / "replay.py", "--sdk", sdk.parent, "--prepared", d, "--base", base)
 print("Replayed 2 source witnesses, 2 public files and 45 single-assignment withdrawals")
