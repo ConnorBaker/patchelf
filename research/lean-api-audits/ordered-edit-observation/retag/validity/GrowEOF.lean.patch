@@ -1,0 +1,126 @@
+--- original/GrowEOF.lean
++++ revised/GrowEOF.lean
+@@ -1218,14 +1218,15 @@
+     its tag and each string reference keeps its index into the selected pool.
+     The source pool witness also separates the DYNAMIC section from the section-name
+     string table. Address relocation and STRSZ synchronization both supply it. -/
+-theorem ElfFile.valid_mapDynamicReads (e : ElfFile)
++theorem ElfFile.valid_dynamicRows (e : ElfFile)
+     (hVal : e.IsValid) (ds : StringTable) (dyn : Array DynEntry) (iDyn : Nat)
+     (hDs : e.dynstr = some ds) (hDyn : e.dynamic = some dyn)
+     (hIdx : e.dynamicIdx = some iDyn) (hBound : iDyn < e.sections.size)
+-    (f : DynEntry → DynEntry) (hnull : ∀ d, (f d).tag = .null ↔ d.tag = .null)
+-    (href : ∀ d, (f d).isStringRef = d.isStringRef)
+-    (hvalue : ∀ d, d.isStringRef = true → (f d).value = d.value) :
+-    (e.updateSectionContent iDyn (.dynamic (dyn.map f))).IsValid := by
++    (next : Array DynEntry) (size : next.size = dyn.size)
++    (nulls : ∀ (i : Nat) (h : i < next.size), (next[i]'h).tag = .null ↔ (dyn[i]'(by omega)).tag = .null)
++    (refs : ∀ (i : Nat) (h : i < next.size), (next[i]'h).isStringRef = (dyn[i]'(by omega)).isStringRef)
++    (values : ∀ (i : Nat) (h : i < next.size), (next[i]'h).isStringRef = true → (next[i]'h).value = (dyn[i]'(by omega)).value) :
++    (e.updateSectionContent iDyn (.dynamic next)).IsValid := by
+   have hContent : (e.sections[iDyn]'hBound).content = .dynamic dyn := by
+     have hCa : e.contentAt e.dynamicIdx = some (.dynamic dyn) := by
+       unfold ElfFile.dynamic at hDyn
+@@ -1235,7 +1236,7 @@
+     simp only [Option.bind_some, dif_pos hBound] at hCa
+     exact Option.some.inj hCa
+   let e' := e.updateSectionContent iDyn
+-    (SectionContent.dynamic (dyn.map f))
++    (SectionContent.dynamic next)
+   show e'.IsValid
+   have hHeader : e'.header = e.header := by simp [e']
+   have hPhdrs : e'.phdrs = e.phdrs := by simp [e']
+@@ -1248,7 +1249,7 @@
+       ElfFile.updateSectionContent_getElem_ne e _ _ _ hj hne hj'
+   have hSelf : ∀ (h' : iDyn < e'.sections.size),
+       e'.sections[iDyn]'h' = { e.sections[iDyn]'hBound with
+-        content := .dynamic (dyn.map f) } :=
++        content := .dynamic next } :=
+     fun h' => ElfFile.updateSectionContent_getElem_self e _ _ hBound h'
+   have hType_iDyn : (e.sections[iDyn]'hBound).type = ShType.SHT_DYNAMIC := by
+     obtain ⟨_, hT⟩ := ElfFile.findUniqueTypeIdx_section_type e _ _ hIdx
+@@ -1292,10 +1293,12 @@
+     · subst hjEq; rw [hSelf hj']
+       unfold ElfFile.Section.contentWellFormedB
+       simp only [hContent]
+-      have back : (dyn.map f).back?.any (fun d => decide (d.tag = DynTag.null)) =
++      have back : next.back?.any (fun d => decide (d.tag = DynTag.null)) =
+           dyn.back?.any (fun d => decide (d.tag = DynTag.null)) := by
+-        rw [Array.back?_map]
+-        cases dyn.back? <;> simp [hnull]
++        rw [Array.back?_eq_getElem?, Array.back?_eq_getElem?,size]
++        by_cases hi : dyn.size-1 < dyn.size
++        · simp [getElem?_pos,hi,show dyn.size-1 < next.size by omega,nulls]
++        · simp [getElem?_neg,hi,show ¬dyn.size-1 < next.size by omega]
+       simp only [SectionContent.WellFormed, back]
+       rfl
+     · rw [hOther j hj hjEq hj']
+@@ -1330,7 +1333,7 @@
+   · have hIdx' : e'.dynamicIdx = some iDyn := by
+       rw [ElfFile.updateSectionContent_dynamicIdx e iDyn _
+         (fun _ => by simp [Section.type, hContent, SectionContent.type])]; exact hIdx
+-    have hDyn' : e'.dynamic = some (dyn.map f) := by
++    have hDyn' : e'.dynamic = some next := by
+       unfold ElfFile.dynamic
+       rw [hIdx']
+       simp only [ElfFile.contentAt, Option.bind_some, dif_pos hBound']
+@@ -1341,19 +1344,11 @@
+       rw [hDyn'] at hd
+       cases hd
+       have ⟨hSize, hBack, hUnique⟩ := hVal.dynamic_wf.1 dyn hDyn
+-      have hSizeEq : (dyn.map f).size = dyn.size := Array.size_map ..
+-      refine ⟨hSizeEq ▸ hSize, ?_, ?_⟩
+-      · -- (dyn.map _)[size - 1].tag = .null
+-        simp only [Array.size_map]
+-        rw [Array.getElem_map]
+-        exact (hnull _).mpr hBack
+-      · -- uniqueness of DT_NULL position
+-        intros i hi hT
+-        rw [hSizeEq] at hi
+-        rw [Array.getElem_map] at hT
+-        have hT := (hnull _).mp hT
+-        rw [hSizeEq]
+-        exact hUnique i hi hT
++      refine ⟨by omega, ?_, ?_⟩
++      · apply (nulls _ _).mpr
++        simpa only [size] using hBack
++      · intro i hi hT
++        simpa only [size] using hUnique i (by omega) ((nulls i hi).mp hT)
+     · -- dynamicStringRefsValid.
+       intro d ds' hd hds'
+       rw [hDyn'] at hd
+@@ -1363,13 +1358,8 @@
+       cases hds'
+       have hOrig := hVal.dynamic_wf.2 dyn ds hDyn hDs
+       intros i hi hSR
+-      rw [show (dyn.map f).size = dyn.size from
+-            Array.size_map ..] at hi
+-      rw [Array.getElem_map]
+-      rw [Array.getElem_map] at hSR
+-      rw [href] at hSR
+-      rw [hvalue _ hSR]
+-      exact hOrig i hi hSR
++      rw [values i hi hSR]
++      exact hOrig i (by omega) ((refs i hi) ▸ hSR)
+   · intros syms ds' hSyms hDs'
+     have hOrigSyms : e.dynsym = some syms := hDsymEq' ▸ hSyms
+     have hOrigDs   : e.dynstr = some ds'  := hDsEq'   ▸ hDs'
+@@ -1417,6 +1407,18 @@
+           | exact h2 i hiE j hjE hi_n hj_n
+         }
+
++theorem ElfFile.valid_mapDynamicReads (e : ElfFile)
++    (hVal : e.IsValid) (ds : StringTable) (dyn : Array DynEntry) (iDyn : Nat)
++    (hDs : e.dynstr = some ds) (hDyn : e.dynamic = some dyn)
++    (hIdx : e.dynamicIdx = some iDyn) (hBound : iDyn < e.sections.size)
++    (f : DynEntry → DynEntry) (hnull : ∀ d, (f d).tag = .null ↔ d.tag = .null)
++    (href : ∀ d, (f d).isStringRef = d.isStringRef)
++    (hvalue : ∀ d, d.isStringRef = true → (f d).value = d.value) :
++    (e.updateSectionContent iDyn (.dynamic (dyn.map f))).IsValid := by
++  apply e.valid_dynamicRows hVal ds dyn iDyn hDs hDyn hIdx hBound _ (Array.size_map ..)
++  · simp [hnull]
++  · simp [href]
++  · simpa [href] using fun i (hi : i < dyn.size) => hvalue dyn[i]
+ theorem ElfFile.valid_mapDynamic (e : ElfFile)
+     (hVal : e.IsValid) (ds : StringTable) (dyn : Array DynEntry) (iDyn : Nat)
+     (hDs : e.dynstr = some ds) (hDyn : e.dynamic = some dyn)

@@ -1,0 +1,42 @@
+{
+  "distinct": {
+    "input": "9d9edea0550a8b41fea271cdb209b6630bbb16ff43524bbb679b4a014a28c79f",
+    "result": "support=true originalValidation=true sourceRows=true validateBytes=Except.ok ()"
+  },
+  "same": {
+    "input": "59c0fd86a75d0a477ae891bff588580b43059f25a1e33e7a9854e27aa16f0165",
+    "result": "support=true originalValidation=true sourceRows=true validateBytes=Except.ok ()"
+  },
+  "shared": {
+    "input": "97329e5a3f626972c0b93062109b14827a3613396adb0b2b5c4b24d5bd253e88",
+    "result": "support=true originalValidation=true sourceRows=true validateBytes=Except.ok ()"
+  },
+  "package-separate": {
+    "input": "9de3212dbe914b03220d919e1faef5fefdbdd0672e00cb7d5dca0b0614fa5791",
+    "result": "support=true originalValidation=true sourceRows=true validateBytes=Except.ok ()"
+  },
+  "package-shared": {
+    "input": "83486f03078b60c24896addd70b54bf12727617795de227325c06468d00599a4",
+    "result": "support=true originalValidation=true sourceRows=true validateBytes=Except.ok ()"
+  },
+  "comment-overlap": {
+    "input": "090b08e48f474f736bd203aac691e55485a971e5d9716dfee1149058fc62d868",
+    "result": "support=true originalValidation=false sourceRows=true validateBytes=Except.error (Patchelf.Elf.ValidateFailure.sectionsOverlapping)"
+  },
+  "load-align": {
+    "input": "5d11711935f6bf58acc163cd15d949f9e4e51c6f53d5441074480cbd4b4ab4c2",
+    "result": "support=true originalValidation=false sourceRows=true validateBytes=Except.error (Patchelf.Elf.ValidateFailure.segmentCongruenceFailed)"
+  },
+  "empty-in-word": {
+    "input": "4fccb341e91e796dfb8e9fac1b1ac91d51465bfc2339edb71c5b1558e4e72a01",
+    "result": "support=true originalValidation=false sourceRows=true validateBytes=Except.error (Patchelf.Elf.ValidateFailure.sectionsOverlapping)"
+  },
+  "byte-in-word": {
+    "input": "aaa87185ff07a6885c48716ce5949aaf34e65166f2ab2910808a146df67dd912",
+    "result": "support=false originalValidation=false sourceRows=true validateBytes=Except.error (Patchelf.Elf.ValidateFailure.sectionsOverlapping)"
+  },
+  "duplicate-dynamic": {
+    "input": "e82e7f2fc0b76032337d45cfa817dc538d1f009989afd96c3a0007defd9a0c0b",
+    "result": "source parse failed Patchelf.Elf.ParseError.typesNotDistinct"
+  }
+}

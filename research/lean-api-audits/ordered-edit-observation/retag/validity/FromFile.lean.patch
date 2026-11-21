@@ -1,0 +1,75 @@
+--- original/FromFile.lean
++++ revised/FromFile.lean
+@@ -1,9 +1,9 @@
+-import Fresh
++import Wire
+ open Patchelf Patchelf.Elf Patchelf.CLI
+ namespace OrderedRetag
+
+ /-- Begin with the actual parser, perform the ordinary action, then reacquire both section owners from its bytes. -/
+-theorem fromOriginal (src text : ByteArray) (parsed : ParsedElf) (parsedSrc : parse src = .ok parsed)
++theorem validatedOriginal (src text : ByteArray) (parsed : ParsedElf) (parsedSrc : parse src = .ok parsed)
+     (rows : Array DynEntry) (pool : StringTable) (dyn strings : Section)
+     (i : Nat) (other : Option Nat) (row : DynEntry)
+     (ready : requirePathPool src parsed.elf = .ok ())
+@@ -39,7 +39,12 @@
+     (header : Away src (tab.offset.val+i*16) 0 64)
+     (headers : ∀ j : Fin h.shnum.toNat, Away src (tab.offset.val+i*16) (h.shoff.val+j.val*64) 64)
+     (nameArea : Away src (tab.offset.val+i*16) shnames.offset.val shnames.size.val)
+-    (poolArea : Away src (tab.offset.val+i*16) rawPool.offset.val rawPool.size.val) :
++    (poolArea : Away src (tab.offset.val+i*16) rawPool.offset.val rawPool.size.val)
++    (support : RetagValidity.Support src (tab.offset.val+i*16) h ss di)
++    (initial : ((List.range n).map (atRow src tab.offset.val)).toArray.push (atRow src tab.offset.val n) = rows)
++    (layout : layoutAlreadyValid parsed.elf = true) (it : parsed.elf.ptInterpAgreement)
++    (dy : parsed.elf.ptDynamicAgreement) (pg : parsed.elf.segmentCongruence)
++    (load : parsed.elf.sectionFileInSomePtLoad) :
+     let predicted := ((List.range n).map (afterRow src tab.offset.val i)).toArray.push (atRow src tab.offset.val n)
+     let sourcePool := Decode.decodeStringTable src rawPool.offset.val rawPool.size.val
+     ∃ out fresh,
+@@ -47,6 +52,7 @@
+         ⟨ProgramEditSource.ofInput src pe,none,none⟩ text).toOption) = some (.bytes out) ∧
+       parseImage out = .ok fresh ∧ fresh.dynamicIdx = some di ∧ fresh.dynstrIdx = some pi ∧
+       fresh.dynamic = some predicted ∧ fresh.dynstr = some sourcePool ∧
++      (∃ checked : ParsedElf, parse out = .ok checked ∧ checked.elf = fresh ∧ validateBytes out = .ok ()) ∧
+       ∀ k, Run.lastDynString fresh k =
+         (predicted.findRev? (·.tag == k)).bind (fun r => sourcePool.lookup r.value.toNat) := by
+   let st : FlagFileState := ⟨ProgramEditSource.ofInput src parsed,none,none⟩
+@@ -56,10 +62,37 @@
+   obtain ⟨f,image,dynIdx,poolIdx,rowsRead,poolRead⟩ := whole src h ss hd hs di pi i n tab shnames rawPool
+     whereDyn atDyn ty atNames nt wherePool atPool pt hi room fit live stop header headers nameArea poolArea
+   have eq : out = Encoder.splice src (tab.offset.val+i*16) (Writer.writeU64 15) := emitted.trans (by rw [sameBase]; rfl)
+-  refine ⟨out,f,?_,eq.symm ▸ image,dynIdx,poolIdx,rowsRead,poolRead,?_⟩
++  refine ⟨out,f,?_,eq.symm ▸ image,dynIdx,poolIdx,rowsRead,poolRead,?_,?_⟩
+   · rw [parsedSrc]
+     exact congrArg Except.toOption action
++  · have ai := getElem?_eq_some_iff.mp cell
++    have chosen : (rows[i]'ai.1).tag = .runpath := ai.2 ▸ tag
++    have liveIndex : parsed.elf.dynamicIdx = some di := by
++      have srcImage := RetagValidity.original_image parsedSrc
++      unfold parseImage at srcImage
++      simp [hd,hs,Bind.bind,Except.bind,Pure.pure,Except.pure] at srcImage
++      rw [←srcImage]
++      simpa [ElfFile.dynamicIdx,ElfFile.findUniqueTypeIdx,ElfFile.firstIdxWhereIn,sectionsFromShdrs,Function.comp_def]
++        using whereDyn
++    have inSections : di < parsed.elf.sections.size := by
++      rw [liveIndex] at dynAt
++      exact (getElem?_eq_some_iff.mp dynAt).1
++    have predictedRows : ((List.range n).map (afterRow src tab.offset.val i)).toArray.push (atRow src tab.offset.val n)
++        = RetagValidity.rowsAfter rows i := by
++      rw [← initial]
++      apply Array.ext (by simp [RetagValidity.rowsAfter])
++      intro j hj _
++      by_cases live : j < n
++      · simp [RetagValidity.rowsAfter,live,afterRow]
++      · have last : j=n := by simp at hj; omega
++        subst j
++        simp [RetagValidity.rowsAfter,show n ≠ i by omega]
++    rw [eq]
++    exact RetagValidity.validated support hd hs parsedSrc liveIndex names table inSections ai.1 chosen
++      layout it dy pg load image dynIdx (rowsRead.trans (congrArg some predictedRows))
+   · intro k
+     simp only [Run.lastDynString,rowsRead,poolRead,bind,Option.bind]
+
+ end OrderedRetag
++
++#print axioms OrderedRetag.validatedOriginal

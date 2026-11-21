@@ -1,0 +1,49 @@
+"""Compile the proposed delta against the frozen product and replay exact original files."""
+import hashlib,json,os,subprocess,sys,tempfile
+from pathlib import Path
+
+here=Path(__file__).resolve().parent
+repo=Path(subprocess.check_output(['git','-C',here,'rev-parse','--show-toplevel'],text=True).strip())
+sdk,lower,fixtures=map(lambda q:Path(q).resolve(),sys.argv[1:])
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+def blob(rev,path): return subprocess.check_output(['git','-C',repo,'show',rev+':'+path],text=True)
+product='912e9c71f720acba80fd6ded84fa51b76ca7d18b'
+retag='63d4bc04c77dbd740b425044ab1554aad0472910'
+def changed(name,text):
+ original=w/name
+ original.write_text(text)
+ return subprocess.check_output(['patch','-s','-o','-','-i',here/(name+'.patch'),original],cwd=w,text=True)
+with tempfile.TemporaryDirectory(prefix='retag-validator-') as d:
+ w=Path(d)
+ env=dict(os.environ,SDK=str(sdk.parent),PATH=str(sdk)+os.pathsep+os.environ['PATH'],LEAN_PATH=str(w)+os.pathsep+str(lower))
+ def run(cmd): return subprocess.run(cmd,cwd=w,env=env,text=True,capture_output=True,check=True).stdout
+ try:
+  run([here.parent/'build.sh',w])
+  original=blob(product,'lean/Patchelf/Elf/GrowEOF.lean')
+  revised=changed('GrowEOF.lean',original)
+  # The two spellings avoid redeclaring a lower's public constant in a leaf.
+  new=revised[revised.index('theorem ElfFile.valid_dynamicRows'):revised.index('theorem ElfFile.valid_mapDynamic (')]
+  (w/'Core.lean').write_text('import Patchelf.Elf.GrowEOF\nnamespace Patchelf.Elf\nopen Layout\n'+new.replace('valid_mapDynamicReads','valid_mapDynamicReads_compat')+'\nend Patchelf.Elf\n')
+  (w/'Joined.lean').write_text(changed('FromFile.lean',blob(retag,'research/lean-api-audits/ordered-edit-observation/retag/FromFile.lean')))
+  shape='research/production-cli-parity/path-version-needs/fitting-source-choice/mode-source/public/joined-f8-bound-slot/shared-shape/source/ShapeUpdate.lean'
+  (w/'ShapeUpdate.lean').write_text(blob(retag,shape))
+  support=blob(product,'lean/Patchelf/Elf/ByteRoundtrip.lean')
+  (w/'RoundtripSupport.lean').write_text('import Patchelf.CLI.Flags\nnamespace Patchelf.Elf\nopen Layout\n'+support[support.index('theorem decodeDynamicLoop_congr'):support.index('/-! ## .dynamic section discharge')]+'end Patchelf.Elf\n')
+  frame=blob(retag,'research/production-cli-parity/path-insertion/validation/DecodedFrame.lean')
+  (w/'DecodedFrame.lean').write_text(frame.replace('import Patchelf.Elf.ByteRoundtrip','import RoundtripSupport'))
+  for f in ['Transport','Wire','Controls']: (w/(f+'.lean')).write_bytes((here/(f+'.lean')).read_bytes())
+  imports={}
+  for mod in ['Core','ShapeUpdate','RoundtripSupport','DecodedFrame','Transport','Wire','Joined']:
+   leaf=w/(mod+'.lean')
+   msg=run(['lean','-DwarningAsError=true','-o',mod+'.olean',leaf.name])
+   if msg: print(msg.strip())
+   paths=run(['lean','--deps',leaf.name]).splitlines()
+   imports[mod]={'source':sha(leaf),'imports':{Path(p).name:sha(Path(p)) for p in paths}}
+  run(['leanchecker','Joined'])
+  record=json.loads(run([sys.executable,here/'controls.py',w,fixtures]))
+  assert record == json.loads((here/'results.json').read_text())
+  if (here/'bindings.json').exists(): assert imports==json.loads((here/'bindings.json').read_text())
+  else: print(json.dumps(imports,indent=2))
+ except subprocess.CalledProcessError as e:
+  print(e.stdout,e.stderr,file=sys.stderr)
+  raise
