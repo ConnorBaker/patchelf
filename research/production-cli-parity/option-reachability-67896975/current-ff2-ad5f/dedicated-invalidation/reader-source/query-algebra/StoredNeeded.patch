@@ -1,0 +1,25 @@
+--- StoredNeeded.lean
++++ StoredNeeded.lean
+@@ -114,17 +114,14 @@
+   replay := by
+     intro src dst x ss h frame
+     cases hq : q.run src with
+-    | error e => simp [hq,Bind.bind,Except.bind] at h
++    | error _ => simp [hq,Bind.bind,Except.bind] at h
+     | ok a =>
+-      obtain ⟨a,ls⟩ := a
+-      cases hk : (k a).run src with
+-      | error e => simp [hq,hk,Bind.bind,Except.bind] at h
++      cases hk : (k a.1).run src with
++      | error _ => simp [hq,hk,Bind.bind,Except.bind] at h
+       | ok b =>
+-        obtain ⟨b,rt⟩ := b
+-        simp [hq,hk,Bind.bind,Except.bind,pure,Except.pure] at h
+-        obtain ⟨rfl,rfl⟩ := h
++        obtain ⟨rfl,rfl⟩ := by simpa [hq,hk,Bind.bind,Except.bind,pure,Except.pure] using h
+         rw [q.replay hq (fun s hs => frame s (List.mem_append_left _ hs))]
+-        simp [Bind.bind,Except.bind,(k a).replay hk (fun s hs => frame s (List.mem_append_right _ hs)),
++        simp [Bind.bind,Except.bind,(k a.1).replay hk (fun s hs => frame s (List.mem_append_right _ hs)),
+           pure,Except.pure]
+ 
+ instance : Monad Q where pure := give; bind := thenQ
