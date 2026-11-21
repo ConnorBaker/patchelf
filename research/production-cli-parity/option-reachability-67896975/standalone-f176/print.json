@@ -1,0 +1,274 @@
+[
+  {
+    "arch": "mips",
+    "source": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+    "mode": "short",
+    "tool": "candidate",
+    "args": [
+      "--set-interpreter",
+      "/ld",
+      "--print-interpreter"
+    ],
+    "status": 0,
+    "stdout": "/lib/ld.so.1\n",
+    "stderr": "",
+    "sentinel": false,
+    "destinationMode": "0o640",
+    "output": "fbd7dc2938c503764e49e03acd75b3cc45006e38d67ec833baeb83a2583d1f43"
+  },
+  {
+    "arch": "mips",
+    "source": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+    "mode": "long",
+    "tool": "candidate",
+    "args": [
+      "--set-interpreter",
+      "/packages/relocated/toolchain/lib/ld.so.1",
+      "--print-interpreter"
+    ],
+    "status": 1,
+    "stdout": "/lib/ld.so.1\n",
+    "stderr": "patchelf: interpreter replacement requires placement\n",
+    "sentinel": true,
+    "destinationMode": "0o640",
+    "output": null
+  },
+  {
+    "arch": "i386",
+    "source": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+    "mode": "short",
+    "tool": "candidate",
+    "args": [
+      "--set-interpreter",
+      "/ld",
+      "--print-interpreter"
+    ],
+    "status": 0,
+    "stdout": "/lib/ld-linux.so.2\n",
+    "stderr": "",
+    "sentinel": false,
+    "destinationMode": "0o640",
+    "output": "83cbd3abf4800980b4637b6a5ff89f4ace6dd94441967895baab82e5ef153a44"
+  },
+  {
+    "arch": "i386",
+    "source": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+    "mode": "long",
+    "tool": "candidate",
+    "args": [
+      "--set-interpreter",
+      "/packages/relocated/toolchain/lib/ld.so.1",
+      "--print-interpreter"
+    ],
+    "status": 1,
+    "stdout": "/lib/ld-linux.so.2\n",
+    "stderr": "patchelf: interpreter replacement requires placement\n",
+    "sentinel": true,
+    "destinationMode": "0o640",
+    "output": null
+  },
+  {
+    "arch": "armhf",
+    "source": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+    "mode": "short",
+    "tool": "candidate",
+    "args": [
+      "--set-interpreter",
+      "/ld",
+      "--print-interpreter"
+    ],
+    "status": 0,
+    "stdout": "/lib/ld-linux-armhf.so.3\n",
+    "stderr": "",
+    "sentinel": false,
+    "destinationMode": "0o640",
+    "output": "03fccb3e287831a6c2474533d78a2afd56915fcca7eded02399416be8f276004"
+  },
+  {
+    "arch": "armhf",
+    "source": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+    "mode": "long",
+    "tool": "candidate",
+    "args": [
+      "--set-interpreter",
+      "/packages/relocated/toolchain/lib/ld.so.1",
+      "--print-interpreter"
+    ],
+    "status": 1,
+    "stdout": "/lib/ld-linux-armhf.so.3\n",
+    "stderr": "patchelf: interpreter replacement requires placement\n",
+    "sentinel": true,
+    "destinationMode": "0o640",
+    "output": null
+  },
+  {
+    "arch": "s390",
+    "source": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+    "mode": "short",
+    "tool": "candidate",
+    "args": [
+      "--set-interpreter",
+      "/ld",
+      "--print-interpreter"
+    ],
+    "status": 0,
+    "stdout": "/lib/ld.so.1\n",
+    "stderr": "",
+    "sentinel": false,
+    "destinationMode": "0o640",
+    "output": "2cfb91f047f01a78c29953ee389ba27403bffb02fe4200407bcd6242ba6c8e0f"
+  },
+  {
+    "arch": "s390",
+    "source": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+    "mode": "long",
+    "tool": "candidate",
+    "args": [
+      "--set-interpreter",
+      "/packages/relocated/toolchain/lib/ld.so.1",
+      "--print-interpreter"
+    ],
+    "status": 1,
+    "stdout": "/lib/ld.so.1\n",
+    "stderr": "patchelf: interpreter replacement requires placement\n",
+    "sentinel": true,
+    "destinationMode": "0o640",
+    "output": null
+  },
+  {
+    "arch": "mips",
+    "source": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+    "mode": "short",
+    "tool": "cpp",
+    "args": [
+      "--set-interpreter",
+      "/ld",
+      "--print-interpreter"
+    ],
+    "status": 0,
+    "stdout": "/lib/ld.so.1\n",
+    "stderr": "",
+    "sentinel": false,
+    "destinationMode": "0o640",
+    "output": "84b3552b5839bd7335f6bfc103f26804c102f36c92966626153a1d84202c2146"
+  },
+  {
+    "arch": "mips",
+    "source": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+    "mode": "long",
+    "tool": "cpp",
+    "args": [
+      "--set-interpreter",
+      "/packages/relocated/toolchain/lib/ld.so.1",
+      "--print-interpreter"
+    ],
+    "status": 0,
+    "stdout": "/lib/ld.so.1\n",
+    "stderr": "",
+    "sentinel": false,
+    "destinationMode": "0o640",
+    "output": "50158f7f6c27049746caf1ece74710c90f13fb3987172dbc05a1f17c5e09d506"
+  },
+  {
+    "arch": "i386",
+    "source": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+    "mode": "short",
+    "tool": "cpp",
+    "args": [
+      "--set-interpreter",
+      "/ld",
+      "--print-interpreter"
+    ],
+    "status": 0,
+    "stdout": "/lib/ld-linux.so.2\n",
+    "stderr": "",
+    "sentinel": false,
+    "destinationMode": "0o640",
+    "output": "ed1e81b4acba568369201f84e3d1159c8713837a7bb2eae07aab0e757c82da93"
+  },
+  {
+    "arch": "i386",
+    "source": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+    "mode": "long",
+    "tool": "cpp",
+    "args": [
+      "--set-interpreter",
+      "/packages/relocated/toolchain/lib/ld.so.1",
+      "--print-interpreter"
+    ],
+    "status": 0,
+    "stdout": "/lib/ld-linux.so.2\n",
+    "stderr": "",
+    "sentinel": false,
+    "destinationMode": "0o640",
+    "output": "a07e70ddf7d9506b988f787906da233d1007761daf5eb9ef8e024f8f7c04f653"
+  },
+  {
+    "arch": "armhf",
+    "source": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+    "mode": "short",
+    "tool": "cpp",
+    "args": [
+      "--set-interpreter",
+      "/ld",
+      "--print-interpreter"
+    ],
+    "status": 0,
+    "stdout": "/lib/ld-linux-armhf.so.3\n",
+    "stderr": "",
+    "sentinel": false,
+    "destinationMode": "0o640",
+    "output": "4b9271b22c5f8214ad44cc14acf771ccf5b83f4f5effaac7b1a3ade11adbdbcf"
+  },
+  {
+    "arch": "armhf",
+    "source": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+    "mode": "long",
+    "tool": "cpp",
+    "args": [
+      "--set-interpreter",
+      "/packages/relocated/toolchain/lib/ld.so.1",
+      "--print-interpreter"
+    ],
+    "status": 0,
+    "stdout": "/lib/ld-linux-armhf.so.3\n",
+    "stderr": "",
+    "sentinel": false,
+    "destinationMode": "0o640",
+    "output": "129787ff77412e1bb151e5ffeafc7878010d979c5ada8a38a7ffa4fc43c14aa2"
+  },
+  {
+    "arch": "s390",
+    "source": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+    "mode": "short",
+    "tool": "cpp",
+    "args": [
+      "--set-interpreter",
+      "/ld",
+      "--print-interpreter"
+    ],
+    "status": 0,
+    "stdout": "/lib/ld.so.1\n",
+    "stderr": "",
+    "sentinel": false,
+    "destinationMode": "0o640",
+    "output": "2814c880aa3936289de9da1130c5113f45234a2f48715fa460f5cd965bceb203"
+  },
+  {
+    "arch": "s390",
+    "source": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+    "mode": "long",
+    "tool": "cpp",
+    "args": [
+      "--set-interpreter",
+      "/packages/relocated/toolchain/lib/ld.so.1",
+      "--print-interpreter"
+    ],
+    "status": 0,
+    "stdout": "/lib/ld.so.1\n",
+    "stderr": "",
+    "sentinel": false,
+    "destinationMode": "0o640",
+    "output": "6742ddc39efd117704c486a4638f77502b0a788c895dad4ab7f11b50d7be0dd8"
+  }
+]
