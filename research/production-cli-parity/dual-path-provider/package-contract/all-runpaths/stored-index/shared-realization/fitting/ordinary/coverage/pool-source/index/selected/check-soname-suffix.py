@@ -42,6 +42,11 @@ def dynamic(data):
     return only, name, pool
 
 
+def apply(editor, source, dest, path):
+    subprocess.run([editor, '--force-rpath', '--set-rpath', path, '--output', dest, source], check=True)
+    return dest.read_bytes()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for option in ['original', 'selected', 'upstream']:
@@ -64,10 +69,7 @@ def main():
             case = {'start': start, 'before_soname': path[start:], 'source_sha256': digest(src)}
             for role in ['selected', 'upstream']:
                 dest = Path(tmp) / f'{role}-{start}'
-                proc = subprocess.run([getattr(args, role), '--force-rpath', '--set-rpath', requested,
-                                       '--output', dest, source], capture_output=True)
-                assert proc.returncode == 0, (role, start, proc.stderr)
-                out = dest.read_bytes()
+                out = apply(getattr(args, role), source, dest, requested)
                 _, name, pool = dynamic(out)
                 assert name(15) == requested
                 i = old(15)[1]
@@ -83,6 +85,24 @@ def main():
             assert bytes.fromhex(case['selected']['current_pool_bytes_at_original_index']) == expected
             assert bytes.fromhex(case['upstream']['current_pool_bytes_at_original_index']) == path.encode() + b'\0'
             report['cases'].append(case)
+        # The designated erase byte can already be the entire old spelling.
+        src = bytearray(original)
+        i = old(15)[1]
+        marker = b'X' * len(path)
+        src[old_pool+i:old_pool+i+len(path)] = marker
+        source.write_bytes(src)
+        collision = {'source_sha256': digest(src), 'source_occurrences': src.count(marker + bytes(1))}
+        for role in ['selected', 'upstream']:
+            out = apply(getattr(args, role), source, Path(tmp) / f'{role}-collision', requested)
+            _, name, pool = dynamic(out)
+            assert name(15) == requested and name(14) == old_name(14)
+            assert out[pool+i:pool+i+len(marker)+1] == marker + bytes(1)
+            collision[role] = {'target_sha256': digest(out), 'old_occurrences': out.count(marker + bytes(1)),
+                               'rpath': name(15), 'soname': name(14)}
+            assert source.read_bytes() == src
+        assert collision['source_occurrences'] == 1
+        assert [collision[role]['old_occurrences'] for role in ['selected', 'upstream']] == [2, 1]
+        report['marker_collision'] = collision
     print(json.dumps(report, indent=2))
 
 
