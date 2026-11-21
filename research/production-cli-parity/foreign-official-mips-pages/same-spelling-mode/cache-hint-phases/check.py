@@ -4,6 +4,34 @@ from pathlib import Path
 PACK='research/production-cli-parity/foreign-official-mips-pages'
 def git(r,p):return subprocess.check_output(['git','-C',r,'show',p])
 def sha(b):return hashlib.sha256(b).hexdigest()
+def descriptor_choices(reader, original, folder):
+    source = original.read_bytes()
+    hint = b'?$ORIGIN/libs'
+    other = b'?$ORIGIN/else'
+    def pair(key, value):
+        return key + b'\0' + value + b'\0'
+    libc = pair(b'libc.so.6', hint)
+    foo = pair(b'libfoo.so', hint)
+    alternate = pair(b'libc.so.6', other)
+    descriptor = libc + foo + b'\0'
+    assert source.count(descriptor) == 1
+    results = {}
+    for name, entries, expected in [
+        ('permuted', foo + libc, [hint, hint]),
+        ('faithful-first', libc + alternate, [hint, b'MISS']),
+        ('different-first', alternate + libc, [other, b'MISS']),
+    ]:
+        data = source.replace(descriptor, entries + b'\0')
+        assert len(data) == len(source)
+        dst = folder / name
+        dst.write_bytes(data)
+        lines = subprocess.check_output([reader, dst, '/tmp/package/libs/']).splitlines()
+        assert lines == [b'gate=1', b'libc.so.6 ' + expected[0],
+                         b'libfoo.so ' + expected[1], b'libbar.so MISS']
+        results[name] = {'sha256': sha(data), 'lookup': [line.decode() for line in lines]}
+    assert results['permuted']['sha256'] == '7ba6c1aeb57d8892e717955a6b085525fb817b5b2c39169494e8f32c0dc7609f'
+    return results
+
 def checks(a,t):
     path=a.repo/'research/denotation/tests/cache-tag-mode/pinned-sources.tar.gz'
     if path.exists():
@@ -73,6 +101,7 @@ def checks(a,t):
         assert stock.returncode==127 and b'libfoo.so' in stock.stderr
         state[str(tag)]={'actualLookup':raw,'hintedLibfooExists':True,'ownLibfooExists':False,'stockGuest':stock.returncode}
     result['changed-hint']=state
+    result['descriptor-choices']=descriptor_choices(t/'reader',orig,t)
     if a.lean:
         lines=subprocess.check_output([a.lean,'-DwarningAsError=true','--run',Path(__file__).with_name('SourceCase.lean'),*leanFiles,different]).decode().splitlines()
         assert all('Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]' in l for l in lines[::2][:-1]) and 'elected mapped descriptor differs' in lines[-2],lines
