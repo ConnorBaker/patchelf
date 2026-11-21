@@ -28,3 +28,5 @@ The upper replay verifies every required original source and compiled module in 
 In both X-producing files the path index was 218. A control left the appended X payload at 218 and retargeted the actual row to index 5, after copying another counted operand there. Using X at 5 gives exactly the same counted observation. Using Y at 5 changes it, even though both visible-name readers and the untouched suffix at 218 still agree. The controls exercise these particular observers on constructed files. Their other symbol meanings are outside the claim. [Controls](FileCases.lean) · [Observed results](file-controls.json)
 
 Run the upper replay with `--file` to reproduce this interface and discriminator. [Additional bindings](bindings-file.json.gz) · [Total source costs](cost.json)
+
+A separate theorem derives counted storage at every rounded mapped PHT origin on those same successful calls. A pair of shadow-page controls separates this property from the named counted bytes and loader-visible paths in general. [Mapped theorem, controls and marginal cost](mapped-counted/README.md)

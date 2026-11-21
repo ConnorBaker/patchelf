@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import struct
 import subprocess
 import tempfile
 
@@ -15,7 +16,9 @@ parser.add_argument("--sdk", type=Path, required=True)
 parser.add_argument("--prepared", type=Path, required=True)
 parser.add_argument("--base", type=Path, help="original 678 facets, needed for a flat parent replay")
 parser.add_argument("--file", action="store_true", help="verify the file-only result and counted path-origin controls")
+parser.add_argument("--mapped", action="store_true", help="also check counted bytes in every rounded mapped PHT view")
 args = parser.parse_args()
+args.file |= args.mapped
 prefix = args.prepared.resolve()
 sdk = args.sdk.resolve() / "bin"
 claims = json.loads((here / "results.json").read_text())
@@ -23,6 +26,8 @@ pins = json.loads(gzip.decompress((here / "bindings.json.gz").read_bytes()))
 if args.file:
     pins.update(json.loads(gzip.decompress((here / "bindings-file.json.gz").read_bytes())))
     file_claims = json.loads((here / "file-controls.json").read_text())
+if args.mapped:
+    pins.update(json.loads((here / "mapped-counted/bindings.json").read_text()))
 sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
 
 with tempfile.TemporaryDirectory(prefix="mips-original-join-") as temp:
@@ -75,6 +80,10 @@ with tempfile.TemporaryDirectory(prefix="mips-original-join-") as temp:
     if args.file:
         visit("FileCases")
         run(sdk / "leanchecker", "PublicFile")
+    if args.mapped:
+        visit("MappedCases")
+        visit("ShadowCounts")
+        run(sdk / "leanchecker", "MappedCounted")
     for module in ("PublicRole", "Realize", "OriginalFinish", "OriginalRel", "Applicable", "PublicVersion"):
         run(sdk / "leanchecker", module)
     for file, record in claims.items():
@@ -94,5 +103,20 @@ with tempfile.TemporaryDirectory(prefix="mips-original-join-") as temp:
             if record["case"] == "main":
                 for suffix, expected in record["outputs"].items():
                     assert sha(stage / (stem + "." + suffix)) == expected["sha256"]
+                    if args.mapped:
+                        run(sdk / "lean", "--run", "MappedCases.lean", stage / (stem + "." + suffix), suffix)
+    if args.mapped:
+        raw = b"$ORIGIN/libs\0X\0"
+        image = bytearray((stage / "erased-free.elf.X").read_bytes())
+        assert image.find(raw) == 2226 and image.count(raw) == 1
+        struct.pack_into("<8I", image, 52 + 10*32, 1, 0x1f00, 0x400f00, 0x400f00, 1, 1, 5, 4096)
+        image[4096:8192] = image[:4096]
+        for tail, digest in [("X", "0ca4182a255fb26c20a4845e1574092b9150e5f62e7a25701fc97774ed4a3b5f"),
+                             ("Y", "29f06d42f6617aa96fb73e1b66611f1c21ae9020acb478b2eef7c2b34dfec34b")]:
+            image[4096+2226+13] = ord(tail)
+            file = stage / ("shadow-" + tail)
+            file.write_bytes(image)
+            assert sha(file) == digest
+            run(sdk / "lean", "--run", "ShadowCounts.lean", file, tail)
     print(f"Verified {len(built)} project sources and {sum(len(p['direct']) for p in pins.values())} direct imports. "
           "Six source-derived complete setters, two earlier identities and two provider domain refusals reproduced.")
