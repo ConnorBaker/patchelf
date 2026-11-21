@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import json
 import os
+import runpy
 from pathlib import Path
 import shutil
 import subprocess
@@ -20,6 +21,7 @@ for arg in ('sdk','upper','lower'):
     parser.add_argument('--'+arg, type=Path, required=True)
 parser.add_argument('--product-source', type=Path)
 parser.add_argument('--cases', nargs='*', choices=expected['images'], default=list(expected['images']))
+parser.add_argument('--declared-roster',choices=['geometry','factored'])
 args = parser.parse_args()
 sdk, upper, lower = (x.resolve() for x in (args.sdk,args.upper,args.lower))
 product = (args.product_source or lower).resolve()
@@ -54,6 +56,10 @@ with tempfile.TemporaryDirectory(prefix='object-slice-') as directory:
         run([sdk/'leanchecker',n])
     for n in ('Reference','ObjectCases','OriginCases'):
         shutil.copyfile(here/(n+'.lean'),d/(n+'.lean'))
+    if args.declared_roster:
+        study = here/'declared-roster'
+        supplement = runpy.run_path(str(study/'binding.py'))
+        supplement['bind'](study,args.declared_roster,d,upper,lower,product,packet,extra,sdk,run)
     for n in ('z','zstd','ordered'):
         (d/n).write_bytes(gzip.decompress((here.parent/'native-69805713e/fixtures'/(n+'.gz')).read_bytes()))
     run([sys.executable,here.parent/'mapped-rows/alternate.py','ordered','ordered-equal','ordered-changed'])
@@ -69,3 +75,8 @@ with tempfile.TemporaryDirectory(prefix='object-slice-') as directory:
         print(f'{n} {time.monotonic()-start:.2f}s {result.stdout.strip()}',flush=True)
         if n in ('nonzero','ordered-equal'):
             run([sdk/'lean','--run','OriginCases.lean',n])
+        if args.declared_roster and n=='zstd':
+            supplement['added_object'](study,d,sdk,run)
+        if args.declared_roster and n=='z':
+            supplement['zero_object'](study,args.declared_roster,d,sdk,run)
+            supplement['structured_context'](study,d,sdk,run)

@@ -1,0 +1,9 @@
+import MODULE
+open Patchelf Elf ClassView MappedPathSet PoolSource SingleSource
+def main (args : List String) : IO Unit := do
+  let src ← IO.FS.readBinFile args[0]!
+  let q ← IO.ofExcept (acquire src "$ORIGIN/../lib".toUTF8 true)
+  let start ← IO.monoMsNow
+  let c := METHOD q
+  let ⟨_⟩ ← IO.ofExcept c
+  IO.println s!"{(← IO.monoMsNow)-start} ms"

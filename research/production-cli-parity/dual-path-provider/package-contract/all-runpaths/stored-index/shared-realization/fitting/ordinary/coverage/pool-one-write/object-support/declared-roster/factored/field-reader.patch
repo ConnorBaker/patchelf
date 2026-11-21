@@ -1,0 +1,52 @@
+--- a/Patchelf/Elf/ClassObjects.lean
++++ b/Patchelf/Elf/ClassObjects.lean
+@@ -15 +15 @@
+-def objectRowsAt (wholeNoteRole : Bool) (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
++def objectRowsUsing (wholeNoteRole : Bool) (v : View) (read : Schema → Nat → Slot → Nat) (limit : Nat) (readOnly : Bool)
+@@ -30,2 +30,2 @@
+-    if f.field src f.sectionTable (v.shBase index) .flags &&& 2 == 0 then continue
+-    if readOnly && f.field src f.sectionTable (v.shBase index) .flags &&& 1 != 0 then continue
++    if read f.sectionTable (v.shBase index) .flags &&& 2 == 0 then continue
++    if readOnly && read f.sectionTable (v.shBase index) .flags &&& 1 != 0 then continue
+@@ -39,0 +40,6 @@
++def objectRowsAt (wholeNoteRole : Bool) (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
++    (table count : Nat) (symbol : Nat → Slot → Nat) (initial : List ObjectLocation := [])
++    (skip : Nat → Bool := fun _ => false) :
++    Except String (List ObjectLocation) :=
++  objectRowsUsing wholeNoteRole v (v.format.field src) limit readOnly table count symbol initial skip
++
+@@ -48 +54 @@
+-def objectLocationsAt (wholeNoteRole : Bool) (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
++def objectLocationsUsing (wholeNoteRole : Bool) (v : View) (size : Nat) (read : Schema → Nat → Slot → Nat) (limit : Nat) (readOnly : Bool)
+@@ -54,2 +60,2 @@
+-    need (tab.file.within src.size && tab.file.len%f.symbol.size == 0 &&
+-      f.field src f.sectionTable (v.shBase i) .entrySize == f.symbol.size)
++    need (tab.file.within size && tab.file.len%f.symbol.size == 0 &&
++      read f.sectionTable (v.shBase i) .entrySize == f.symbol.size)
+@@ -57,2 +63,2 @@
+-    reads ← objectRowsAt (wholeNoteRole && tab.kind == 2) v src limit readOnly i (tab.file.len/f.symbol.size)
+-      (fun j => f.field src f.symbol (tab.file.pos+j*f.symbol.size)) reads (skip i)
++    reads ← objectRowsUsing (wholeNoteRole && tab.kind == 2) v read limit readOnly i (tab.file.len/f.symbol.size)
++      (fun j => read f.symbol (tab.file.pos+j*f.symbol.size)) reads (skip i)
+@@ -59,0 +66,4 @@
++
++def objectLocationsAt (wholeNoteRole : Bool) (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
++    (skip : Nat → Nat → Bool := fun _ _ => false) : Except String (List ObjectLocation) :=
++  objectLocationsUsing wholeNoteRole v src.size (v.format.field src) limit readOnly skip
+--- a/Patchelf/Elf/MappedPathSet.lean
++++ b/Patchelf/Elf/MappedPathSet.lean
+@@ -165 +165 @@
+-def structuredObjects (src : ByteArray) (source : PathNameSource) : List (Nat × Nat) := Id.run do
++def objectMarkers (v : View) (accept : Nat → Nat → Bool) : List (Nat × Nat) := Id.run do
+@@ -167 +167 @@
+-  for (tab,i) in source.view.sections.zipIdx do
++  for (tab,i) in v.sections.zipIdx do
+@@ -169,2 +169,2 @@
+-      for j in [:tab.file.len/source.view.format.symbol.size] do
+-        if structuredObject src source i j then out := (i,j)::out
++      for j in [:tab.file.len/v.format.symbol.size] do
++        if accept i j then out := (i,j)::out
+@@ -171,0 +172,3 @@
++
++def structuredObjects (src : ByteArray) (source : PathNameSource) :=
++  objectMarkers source.view (structuredObject src source)

@@ -1,0 +1,14 @@
+import Lean
+IMPORTS
+open Lean Elab Command
+run_cmd do
+  let env ← getEnv
+  let mut count := 0
+  for (name, _) in env.constants.toList do
+    let some i := env.getModuleIdxFor? name | continue
+    if !(MODULES : List String).contains (env.allImportedModuleNames[i]!).toString then continue
+    let axioms ← collectAxioms name
+    unless axioms.all (fun a => #[`propext,`Classical.choice,`Quot.sound].contains a) do
+      throwError "unexpected axiom in {name}: {axioms}"
+    count := count+1
+  logInfo m!"std3 declarations {count}"

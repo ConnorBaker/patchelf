@@ -1,0 +1,85 @@
+{
+  "parent": "6828e3737b7e4e2deb34eb195d8a8f0563ef72b6",
+  "SDK": "Lean 4.29.1",
+  "request": {
+    "force": true,
+    "path": "$ORIGIN/../lib"
+  },
+  "publicCones": {
+    "JoinedObjects": [
+      81,
+      18359,
+      142
+    ],
+    "structural": [
+      84,
+      18626,
+      146
+    ],
+    "factored": [
+      83,
+      18534,
+      145
+    ]
+  },
+  "authorizedAxioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "auditedDeclarations": {
+    "structuralOwned": 83,
+    "factoredOwnedWithCompatibility": 268
+  },
+  "recompiledParentModulesForFactoredComparator": 32,
+  "images": {
+    "ordered-equal": [
+      "7053883544c669e3442bce14d47994611d9abb142b32999c5d24601c0e8851f8",
+      "a550f001d945f152b5a005dc9db0bf2ba1db0194681170153ddbc936688551eb"
+    ],
+    "nonzero": [
+      "67ec4bfc7d36a4a804d899e4a7181d596cdf57905c5679b59f44f0e4b22c9509",
+      "bd9749152fce537d4aaab53d6b618127ff6442a2a166baceb74d0445722abc3d"
+    ],
+    "z": [
+      "c99a8db846910b85d244c5a4188d7a45a3fb93f07cb80c9a4c646a16d7a48bf7",
+      "701adc37889b1369c7784eb675a9ae900aff3cae1c6f7adcc4563dcd1583e655"
+    ],
+    "zstd": [
+      "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "c4127cd01cd9d5b1167fabfc7dd5dec3cada18e3b33aaf8dbbd39d3924cc3d28"
+    ]
+  },
+  "actualResults": {
+    "ordered-equal": "source refusal: retained object support or elected contents changed",
+    "nonzero": "accepted 1 worlds, all reference bytes and independently re-elected full object meanings agree",
+    "z": "accepted 5 worlds, all reference bytes and independently re-elected full object meanings agree",
+    "zstd": "accepted 5 worlds, all reference bytes and independently re-elected full object meanings agree"
+  },
+  "addedObject": {
+    "source": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+    "reference": "c4127cd01cd9d5b1167fabfc7dd5dec3cada18e3b33aaf8dbbd39d3924cc3d28",
+    "target": "c446631c031d92c03cd5951a9661a5c296179238495407f75ff85b953695c8ee",
+    "offset": 1049348,
+    "observed": "zstd.added worlds 5 roles 10 declared 123/124 supplied payloads equal true fresh InitialObjectMeaning equal false"
+  },
+  "zeroSizeObject": {
+    "source": "aee2b34f187ed38169fc83c5c780ff6f69031cbbcd9c5309e22b6fc8f0c6d1fe",
+    "target": "c9f045eab89df0e1df2d2519db3a45b8c78200360222ea0ed11df7a9867c94a9",
+    "offset": 131220,
+    "structural": "structural qualifier refused declared symbol table selection",
+    "factored": "accepted 5 worlds, all reference bytes and independently re-elected full object meanings agree"
+  },
+  "wholeDynamic": {
+    "whole": "c36faf465096ec31f44ef09b9063df29fb0e6a0c597a0e7353cec9a7dbaef4f1",
+    "short": "e66fa410a4f3f12c45a6d3592af2287a7765d714a8ecb89d6d9cbcee873c0ad9",
+    "observations": [
+      "marker.whole structured [(25, 184)] declared (25,184) false",
+      "marker.short structured [] declared (25,184) true"
+    ]
+  },
+  "libzstdOneRunMsAfterAcquire": {
+    "structural": 2149,
+    "factored": 3669
+  }
+}
