@@ -1,0 +1,41 @@
+{
+  "upstream": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "source": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+  "create_then_add": [
+    [
+      1,
+      "libfoo.so"
+    ],
+    [
+      29,
+      "$ORIGIN/a"
+    ],
+    [
+      1,
+      "libc.so.6"
+    ]
+  ],
+  "add_then_create": [
+    [
+      29,
+      "$ORIGIN/a"
+    ],
+    [
+      1,
+      "libfoo.so"
+    ],
+    [
+      1,
+      "libc.so.6"
+    ]
+  ],
+  "force_duplicate_print": [
+    "libfoo.so"
+  ],
+  "shrink_then_rename_keeps_directory": true,
+  "rename_then_shrink_keeps_directory": false,
+  "shared_terminator_old_path_in_linked_pool": [
+    true,
+    false
+  ]
+}
