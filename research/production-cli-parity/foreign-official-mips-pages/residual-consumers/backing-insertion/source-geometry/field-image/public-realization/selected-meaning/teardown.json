@@ -91,6 +91,30 @@
       "uniqueAllocated": 104755200,
       "alsoLinkedOutside": 35729408,
       "exclusiveAllocated": 69025792
+    },
+    {
+      "roots": [
+        {
+          "root": "/dev/shm/mips-selected799-tTlyvyNl",
+          "files": 610,
+          "directories": 14,
+          "allocatedWithHardlinkMultiplicity": 175333376,
+          "apparentWithHardlinkMultiplicity": 173998351
+        }
+      ],
+      "projectRootsScanned": 72,
+      "directoriesScanned": 14279,
+      "symlinksScanned": 945,
+      "errors": [],
+      "externalIncoming": [],
+      "liveReaders": [],
+      "registeredWorktrees": [],
+      "branchesCreated": [],
+      "uniqueAllocated": 175333376,
+      "alsoLinkedOutside": 0,
+      "exclusiveAllocated": 175333376,
+      "archive": "fc154ac97, dc020613b",
+      "reason": "Retired 799 producer and comparison prefix after all borrowers released. The incoming-link preflight initially found 208 dependent links in the dynamic-name experiment; its owner retired that recipient before donor deletion."
     }
   ]
 }
