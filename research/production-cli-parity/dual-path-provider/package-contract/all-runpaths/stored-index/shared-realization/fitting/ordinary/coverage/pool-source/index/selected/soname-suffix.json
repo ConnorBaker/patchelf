@@ -1,0 +1,197 @@
+{
+  "original_sha256": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+  "selected_sha256": "5a55eeee92ded6f165c7e4ee74a17791fd50ed72b5aa29359b654f2f306a5342",
+  "upstream_sha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "request": "$ORIGIN/../lib",
+  "cases": [
+    {
+      "start": 0,
+      "before_soname": "$ORIGIN/",
+      "source_sha256": "784fb6cac481867a70bf7d179aef389ac3b7da32fca6bb51aa92409da952fc67",
+      "selected": {
+        "soname": "$ORIGIN/",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1103584,
+        "old_file_bytes_at_original_index": "585858585858585800",
+        "current_pool_bytes_at_original_index": "244f524947494e2f00",
+        "target_sha256": "a50f89e6f11b13e2ce40926a3dfcc209977bfffa454f8c8eca4f78d96d6b0f69"
+      },
+      "upstream": {
+        "soname": "$ORIGIN/",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1137577,
+        "old_file_bytes_at_original_index": "5a5a5a5a5a5a5a5a5a",
+        "current_pool_bytes_at_original_index": "244f524947494e2f00",
+        "target_sha256": "8ff8f2d3ca4792b3b3e26154cf04edecee8a221f516d0dbb76e6918bba83b248"
+      }
+    },
+    {
+      "start": 1,
+      "before_soname": "ORIGIN/",
+      "source_sha256": "ec293157143d3b930f95b82d8848bb627ab5569622846cc86d879c2a88ed0d47",
+      "selected": {
+        "soname": "ORIGIN/",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1103584,
+        "old_file_bytes_at_original_index": "585858585858585800",
+        "current_pool_bytes_at_original_index": "584f524947494e2f00",
+        "target_sha256": "f6caf80949947e09b7bbeb162a03e0072d7394afe45c2483cb34d6dc9a7b4cad"
+      },
+      "upstream": {
+        "soname": "ORIGIN/",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1137577,
+        "old_file_bytes_at_original_index": "5a5a5a5a5a5a5a5a5a",
+        "current_pool_bytes_at_original_index": "244f524947494e2f00",
+        "target_sha256": "72cd3f08049759c83b4ead34dcd718dca4f6fb7ab9b8ef9f9f0bbe78ab44517b"
+      }
+    },
+    {
+      "start": 2,
+      "before_soname": "RIGIN/",
+      "source_sha256": "881920820cb5857f03b994809b066c93749288fcd09f7a72121812be347153e0",
+      "selected": {
+        "soname": "RIGIN/",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1103584,
+        "old_file_bytes_at_original_index": "585858585858585800",
+        "current_pool_bytes_at_original_index": "5858524947494e2f00",
+        "target_sha256": "07cfe39fffca58e2db64bb244e0996d67d08b82bb445bc33c6a9a003dfdcf96b"
+      },
+      "upstream": {
+        "soname": "RIGIN/",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1137577,
+        "old_file_bytes_at_original_index": "5a5a5a5a5a5a5a5a5a",
+        "current_pool_bytes_at_original_index": "244f524947494e2f00",
+        "target_sha256": "84afd334aeceaa50dd4c317cc17fca82aafcbcb7afece0601453b1fdfe3c8ddf"
+      }
+    },
+    {
+      "start": 3,
+      "before_soname": "IGIN/",
+      "source_sha256": "23149d7ca95ad4f4d66bd260d69bf7c75a6b48c05ab506e40ff9ef21de948534",
+      "selected": {
+        "soname": "IGIN/",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1103584,
+        "old_file_bytes_at_original_index": "585858585858585800",
+        "current_pool_bytes_at_original_index": "5858584947494e2f00",
+        "target_sha256": "b08372d96d1909ef6cef9089282c8730a04640e3ccbf2ac6373bdd92e2e08a89"
+      },
+      "upstream": {
+        "soname": "IGIN/",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1137577,
+        "old_file_bytes_at_original_index": "5a5a5a5a5a5a5a5a5a",
+        "current_pool_bytes_at_original_index": "244f524947494e2f00",
+        "target_sha256": "566b55bb04e1c466f89228633d22b9bf7c8b6ae5ee178490d1e297ba9413d0dc"
+      }
+    },
+    {
+      "start": 4,
+      "before_soname": "GIN/",
+      "source_sha256": "0b7a023367b7d004ce44d3200c37bd74b0d9a3a41256079690d5a44e5393edc0",
+      "selected": {
+        "soname": "GIN/",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1103584,
+        "old_file_bytes_at_original_index": "585858585858585800",
+        "current_pool_bytes_at_original_index": "5858585847494e2f00",
+        "target_sha256": "cee952e6c0095f6eaaf7ffa12147ec901162b19bec6aa4a70367d2d9804652cc"
+      },
+      "upstream": {
+        "soname": "GIN/",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1137577,
+        "old_file_bytes_at_original_index": "5a5a5a5a5a5a5a5a5a",
+        "current_pool_bytes_at_original_index": "244f524947494e2f00",
+        "target_sha256": "96338a2c5064ea0ee411a09f0fbefd5508a9b20e72ae45e9b350e2ccdccedf26"
+      }
+    },
+    {
+      "start": 5,
+      "before_soname": "IN/",
+      "source_sha256": "b7dad85a9dc4af050a996eac460da23db666cfac87acd9d2658bcc12a7439faf",
+      "selected": {
+        "soname": "IN/",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1103584,
+        "old_file_bytes_at_original_index": "585858585858585800",
+        "current_pool_bytes_at_original_index": "5858585858494e2f00",
+        "target_sha256": "fa3cf22f3d764afd05c5efdf0c57da6e60b427306620aa89079c14e9cdeb3b35"
+      },
+      "upstream": {
+        "soname": "IN/",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1137577,
+        "old_file_bytes_at_original_index": "5a5a5a5a5a5a5a5a5a",
+        "current_pool_bytes_at_original_index": "244f524947494e2f00",
+        "target_sha256": "274524ab1896825d830c2fbc0a2adf605ba6c8ab023e10e2270a1d67fc513bd6"
+      }
+    },
+    {
+      "start": 6,
+      "before_soname": "N/",
+      "source_sha256": "f52b7f17e8c74673acb0e23fe7c56299434fc53ee97f2637e60bf1215db67b7f",
+      "selected": {
+        "soname": "N/",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1103584,
+        "old_file_bytes_at_original_index": "585858585858585800",
+        "current_pool_bytes_at_original_index": "5858585858584e2f00",
+        "target_sha256": "7d581bcfadecac90996fe77bfccaaed9133137ee45fb57dbe8f7aa89c430258b"
+      },
+      "upstream": {
+        "soname": "N/",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1137577,
+        "old_file_bytes_at_original_index": "5a5a5a5a5a5a5a5a5a",
+        "current_pool_bytes_at_original_index": "244f524947494e2f00",
+        "target_sha256": "2bcde41edf7370f1e33464c50587bc97e8a754573d3817dc8fe485170197f9e2"
+      }
+    },
+    {
+      "start": 7,
+      "before_soname": "/",
+      "source_sha256": "12d6924242e0d416bfbef84188a18e6607dd73d873f8fb51cb824fcbcf54a502",
+      "selected": {
+        "soname": "/",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1103584,
+        "old_file_bytes_at_original_index": "585858585858585800",
+        "current_pool_bytes_at_original_index": "585858585858582f00",
+        "target_sha256": "6e42046998683a565dc43ec2f679c5cbfd2a196481ac215ae787ad2c1aa9b2e4"
+      },
+      "upstream": {
+        "soname": "/",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1137577,
+        "old_file_bytes_at_original_index": "5a5a5a5a5a5a5a5a5a",
+        "current_pool_bytes_at_original_index": "244f524947494e2f00",
+        "target_sha256": "87fd48d7d33daec8783b2d9d017fdf3f8d086d2752c0192effbddf431cf0ed90"
+      }
+    },
+    {
+      "start": 8,
+      "before_soname": "",
+      "source_sha256": "c6f8d85c162a1cbf24a5d5bf79beed9b200898886a4bdbcaf1f6600609a441ee",
+      "selected": {
+        "soname": "",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1103584,
+        "old_file_bytes_at_original_index": "585858585858585800",
+        "current_pool_bytes_at_original_index": "585858585858585800",
+        "target_sha256": "9e00e7164799a5f7b30ac6f5584004f0daad848f70a58f3a5364be231075d263"
+      },
+      "upstream": {
+        "soname": "",
+        "rpath": "$ORIGIN/../lib",
+        "size": 1137577,
+        "old_file_bytes_at_original_index": "5a5a5a5a5a5a5a5a5a",
+        "current_pool_bytes_at_original_index": "244f524947494e2f00",
+        "target_sha256": "5cc445f4864db81439e3156c30bffeac60e2c1fbbed60d3fb462c20f6ea03ac3"
+      }
+    }
+  ]
+}
