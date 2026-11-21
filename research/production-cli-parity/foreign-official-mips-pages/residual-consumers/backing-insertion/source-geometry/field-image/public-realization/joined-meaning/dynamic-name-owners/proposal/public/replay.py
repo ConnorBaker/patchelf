@@ -115,9 +115,19 @@ def main():
         shutil.copyfile(exp/"LegacyBaseline.lean",base/"HistoryNames.lean")
         shutil.copyfile(exp/"PreviousExact.lean",base/"PreviousExact.lean")
         shutil.copyfile(exp/"PreviousTransfer.lean",target/"PreviousTransfer.lean")
+        supplement = json.loads((exp/"extra-bindings.json").read_text())
         for stage, roots in [(base,["HistoryNames","Previous","PreviousExact"]), (target,["Previous","PreviousTransfer"])]:
             for n in roots:
                 command(stage,"lean","-DwarningAsError=true","-o",n+".olean",n+".lean")
+                binding = supplement[stage.name]["leaves"][n]
+                require(digest((stage/(n+".lean")).read_bytes())==binding["source"] and
+                    digest((stage/(n+".olean")).read_bytes())==binding["artifact"],(stage.name,n,"supplemental binding"))
+                direct = {}
+                for line in command(stage,"lean","--deps",n+".lean",capture=True).decode().splitlines():
+                    dep = Path(line)
+                    if not dep.is_relative_to(sdk):
+                        direct[".".join(dep.relative_to(stage).with_suffix("").parts)] = digest(dep.read_bytes())
+                require(direct==binding["direct"],(stage.name,n,"supplemental imports"))
             command(stage,"leanchecker",roots[-1])
             probe = stage/"IRProfile.lean"
             probe.write_bytes((exp/"IRProfile.lean").read_bytes())
