@@ -1,0 +1,420 @@
+--- a/CacheNominal.lean
++++ b/CacheNominal.lean
+@@ -1,6 +1,7 @@
+ import CacheFinish
++import Patchelf.Elf.NeededSpelling
+ import EarlierStored
+-import SourceSpellingRole
++import NeededRoleRows
+ namespace Patchelf.Elf.CacheProtected
+ open ClassView StoredNeeded MappedRequirements NeededReplacement NeededRoleRows
+ 
+--- a/FactorAction.lean
++++ b/FactorAction.lean
+@@ -96,7 +96,7 @@
+ theorem source_action (s : Source) (pairs : List Names) :
+     s.meaning pairs = applyRename pairs (s.meaning []) := by
+   have empty (n : ByteArray) : rename [] n = n := rfl
+-  simp [Source.meaning,applyRename,mapNames,mapBody,meaning,empty,List.map_map,Function.comp_def]
++  simp [Source.meaning,rolesMeaning,applyRename,mapNames,mapBody,meaning,empty,List.map_map,Function.comp_def]
+   intro a _
+   cases a.symbols.table? <;> simp [VersionReference.bindings_action _ _ pairs]
+ 
+--- a/FitAdmit.lean
++++ b/FitAdmit.lean
+@@ -1,4 +1,5 @@
+ import FitStages
++import FitSource
+ namespace Patchelf.Elf.CacheProtected
+ open ClassView StoredNeeded NeededRoleRows
+ def fitReads (src : ByteArray) : Except String (List Span) := do
+@@ -23,7 +24,7 @@
+   let ⟨sites,read⟩ ← record (fitReads src)
+   let ⟨origins,roles⟩ ← record (fitOrigins a src)
+   let ⟨result,plan⟩ ← record (originalIndexWords a.v src text 1 a.dyn
+-    (some ⟨a.v.format.dynamic.locate .value (a.dyn.file.pos+a.i*a.v.format.dynamic.size),⟨a.pool.file.bytes src⟩,a.start⟩)
++    (some ⟨a.v.format.dynamic.locate .value (a.dyn.file.pos+a.i*a.v.format.dynamic.size),⟨a.pool.file.bytes src⟩,a.start,none⟩)
+     ((a.v.i386Pages src).getD []) origins (some old) none sites #[] #[])
+   let some (words,ix) := result | throw "no original stored assignment"
+   let ⟨guards⟩ ← needProof (a.sharedString = false ∧ a.alternatives = true ∧ a.tag = 1 ∧
+--- a/FitEquation.lean
++++ b/FitEquation.lean
+@@ -29,7 +29,7 @@
+     (v.format.field src v.format.dynamic (dyn.file.pos+i*v.format.dynamic.size) .value) with
+   | none => rfl
+   | some oldText =>
+-    simp only [bind_assoc,iteBind,pure_bind]
++    simp only [bind_assoc,iteBind,pure_bind,Bool.false_and,Bool.and_false,Bool.or_false,Bool.not_false,Bool.true_or,if_true]
+     repeat' first | (with_reducible apply bindExt; intro) | (with_reducible apply chooseExt)
+     all_goals try (with_reducible rfl)
+     iterate 7
+--- a/FitPlan.lean
++++ b/FitPlan.lean
+@@ -1,4 +1,4 @@
+-import CacheFinish
++import Patchelf.Elf.ClassPathSlot
+ namespace Patchelf.Elf.ClassView
+ open StoredNeeded
+ def originalIndexWords (v : View) (src text : ByteArray) (tag : Nat) (dyn : Section)
+@@ -20,7 +20,7 @@
+     else need (k == tag) "runtime path mode differs"
+     let cell := f.dynamic.locate .value row
+     let field ← v.runtimeOrigin (some layers) src cell.pos cell.len
+-    sites := sites.push ⟨field,⟨pool⟩,old⟩
++    sites := sites.push ⟨field,⟨pool⟩,old,none⟩
+   let allowed := fun s => v.dynamicFieldAllowed dyn origins
+     (linked.any (·.field == s) || linkedTag == some s) s
+   for (field,oldTag) in tags do
+--- a/FitSource.lean
++++ b/FitSource.lean
+@@ -29,7 +29,7 @@
+   words : Words
+   index : Nat
+   assign : originalIndexWords v src text 1 dyn
+-    (some ⟨v.format.dynamic.locate .value (dyn.file.pos+i*v.format.dynamic.size),⟨pool.file.bytes src⟩,start⟩)
++    (some ⟨v.format.dynamic.locate .value (dyn.file.pos+i*v.format.dynamic.size),⟨pool.file.bytes src⟩,start,none⟩)
+     ((v.i386Pages src).getD []) origins (some oldName) none frame #[] #[] = .ok (some (words,index))
+   writable : Licensed src words ss
+   ordinary : RewriteRoom src text ss (pool.file.pos+start) oldSize
+--- a/GroupWords.lean
++++ b/GroupWords.lean
+@@ -3,40 +3,31 @@
+ open ClassView StoredNeeded MappedRequirements
+ 
+ def FourWords (xs : List Entry) : Prop := ∀ e ∈ xs, 4 ≤ e.site.word.len
+-private def Inv (s : MProd (Option (List Entry)) (MProd (List Entry) Nat)) : Prop :=
+-  (∀ r, s.fst = some r → FourWords r) ∧ FourWords s.snd.fst
++private theorem map_four (xs : List α) (f : α → Except String Entry)
++    (each : ∀ x e, f x = .ok e → 4 ≤ e.site.word.len)
++    (run : xs.mapM f = .ok entries) : FourWords entries := by
++  induction xs generalizing entries with
++  | nil => cases run; simp [FourWords]
++  | cons x xs ih =>
++    rw [List.mapM_cons] at run
++    obtain ⟨v,hv,run⟩ := bind_ok run
++    obtain ⟨rest,hr,run⟩ := bind_ok run
++    cases run
++    intro e mem
++    rcases mem with _ | _
++    · exact each x v hv
++    · exact ih hr _ ‹_›
+ 
+ theorem readGroupWords (run : readChain v src ls pool start = .ok entries) : FourWords entries := by
+   unfold readChain at run
+-  obtain ⟨s,loop,last⟩ := bind_ok run
+-  rw [Std.Legacy.Range.forIn_eq_forIn_range'] at loop
+-  have inv : Inv s := by
+-    apply forIn_retains (P:=Inv) _ (by simp [Inv,FourWords]) loop
+-    rintro i _ ⟨found,pending,va⟩ out previous body
+-    obtain ⟨_,_,body⟩ := bind_ok body
+-    obtain ⟨header,_,body⟩ := bind_ok body
+-    dsimp only at body
+-    split at body
+-    next name _ =>
+-      obtain ⟨⟨req,reads⟩,_,body⟩ := bind_ok body
+-      obtain ⟨_,_,body⟩ := bind_ok body
+-      dsimp only at body
+-      split at body
+-      · cases body
+-        have old := previous.2
+-        simp [Inv,FourWords] at *
+-        grind
+-      · simp only [pure_bind] at body
+-        obtain ⟨_,_,body⟩ := bind_ok body
+-        cases body
+-        have old := previous.2
+-        simp [Inv,FourWords] at *
+-        grind
+-    next => contradiction
+-  rcases s with ⟨found,pending,va⟩
+-  cases found with
+-  | none => contradiction
+-  | some r => cases last; exact inv.1 _ rfl
++  obtain ⟨_,_,run⟩ := bind_ok run
++  apply map_four _ _ _ run
++  intro x e read
++  obtain ⟨header,_,read⟩ := bind_ok read
++  obtain ⟨_,_,read⟩ := bind_ok read
++  obtain ⟨_,_,read⟩ := bind_ok read
++  cases read
++  exact Nat.le_refl _
+ 
+ theorem atRole_words (run : MappedRequirements.atRole v src ls origin = .ok rows) : FourWords rows := by
+   unfold MappedRequirements.atRole at run
+--- a/MappedTableFrame.lean
++++ b/MappedTableFrame.lean
+@@ -5,10 +5,8 @@
+ open StoredNeeded
+ namespace MappedTableFrame
+ 
+-def coordinate (rows : Array (Nat × Nat)) (tag : Nat) : Except String Nat := do
+-  let ix ← uniqueIndex rows (fun (k,_) => k == tag) "runtime string-table coordinate"
+-  let some (_,val) := rows[ix]? | throw "missing tag"
+-  return val
++def coordinate (rows : Array (Nat × Nat)) (tag : Nat) : Except String Nat :=
++  dynamicValue rows tag "runtime string-table coordinate" "missing tag"
+ 
+ structure Source (v : View) (src : ByteArray) (layers : List LoadPages) (origin : Nat)
+     (reads : List Span) where
+--- a/ObjectElection.lean
++++ b/ObjectElection.lean
+@@ -39,7 +39,7 @@
+ theorem objectLocations_emitted (v : View) (src : ByteArray) (ws : Words)
+     (cells : ∀ t ∈ v.sections.zipIdx.toList, SymbolCellsCovered v src ws t) :
+     objectLocations v (emit src ws) = objectLocations v src := by
+-  unfold objectLocations
++  unfold objectLocations objectLocationsWith objectLocationsAt
+   simp only [bind_pure,← Array.forIn_toList]
+   apply loop_eq
+   intro tab ht acc
+@@ -50,14 +50,16 @@
+     simp only [hs,Bool.false_eq_true,↓reduceIte,emit_size,pure_bind,field_kept _ _ _ _ _ header]
+     congr 1 <;> try rfl
+     funext ignored
++    unfold objectRowsAt
+     simp only [Std.Legacy.Range.forIn_eq_forIn_range']
+     congr 1 <;> try rfl
++    simp only [bind_pure,Bool.false_eq_true,if_false,pure_bind]
+     apply loop_eq
+     intro j hj x
+     have lt : j < tab.1.file.len/v.format.symbol.size := by simpa [Std.Legacy.Range.size] using hj
+     obtain ⟨sym,owner⟩ := rows ⟨j,lt⟩
+     dsimp only at sym owner
+-    rw [field_kept _ _ _ _ _ sym]
++    simp only [field_kept _ _ _ _ _ sym]
+     let idx := v.format.field src v.format.symbol (tab.1.file.pos+j*v.format.symbol.size) .link
+     by_cases inactive : (v.format.field src v.format.symbol (tab.1.file.pos+j*v.format.symbol.size) .info % 16 != 1 ||
+       v.format.field src v.format.symbol (tab.1.file.pos+j*v.format.symbol.size) .fileSize == 0 || idx == 0) = true
+--- a/PrioritySpelling.lean
++++ b/PrioritySpelling.lean
+@@ -87,7 +87,7 @@
+           refine ⟨out,?_,accepted⟩
+           have check : checkObservation true (owners.map (action [(old,text)]),versions) out = .ok () := by
+             simp [checkObservation,accepted.2.1,Bind.bind,Except.bind,pure,Except.pure]
+-          simp only [one,mat,okBind,spell,check,accepted.1,accepted.2.2,notes,free,need,
++          simp only [originalSpelling,one,mat,okBind,spell,check,accepted.1,accepted.2.2,notes,free,need,
+             if_true,pure,Except.pure,Except.mapError]
+ end Patchelf.Elf.NeededReplacement
+ #print axioms Patchelf.Elf.NeededReplacement.choose_spelling
+--- a/ProjectedGroup.lean
++++ b/ProjectedGroup.lean
+@@ -1,5 +1,7 @@
+-import ProjectedHeader
+-open Patchelf.Elf Patchelf.Elf.ClassView Patchelf.Elf.StoredNeeded
++import ParentTransport
++import NeededRoleSource
++open Patchelf.Elf ClassView StoredNeeded MappedRequirements
++open VersionSupport.PoolRecords
+ namespace VersionWord.Joint
+ open NeededRoleRows
+ structure ProjectedGroup (v : View) (src : ByteArray) (ls : List LoadPages)
+@@ -7,36 +9,58 @@
+   entries : List MappedRequirements.Entry
+   read : MappedRequirements.atRows v (emit src ws) ls rows pool = .ok entries
+ 
+-/-- The same projected-index interpretation used for NEEDED reads the mapped GNU filename. -/
++private theorem origin (v : View) (ls : List LoadPages) (src : ByteArray) (ws : Words) (a n : Nat) :
++    v.runtimeOrigin (some ls) (emit src ws) a n = v.runtimeOrigin (some ls) src a n := by
++  simp [View.runtimeOrigin,Bind.bind,Except.bind]
++
++private def licensed (v : View) (src : ByteArray) (ws : Words) (ls : List LoadPages) (x : Span) :=
++  match v.runtimeOrigin (some ls) src x.pos 16 with
++  | .error _ => false
++  | .ok s => decide (Licensed src ws [s] ∧ x.pos%4=0 ∧ x.pos+16≤256^v.format.word)
++
++private theorem transport (v : View) (src : ByteArray) (ws : Words) (ls : List LoadPages)
++    (pool : StringTable) (va : Nat) (rows : List DemandEntry)
++    (h : readDemandChain v src ls pool va = .ok rows)
++    (rights : ∀e ∈ rows, ∀x ∈ e.reads, licensed v src ws ls x = true) :
++    readDemandChain v (emit src ws) ls pool va = .ok rows := by
++  let a : Image := ⟨v,src,ls,pool,0⟩
++  let b : Image := ⟨v,emit src ws,ls,pool,0⟩
++  rw [parent_fold a va] at h
++  rw [parent_fold b va]
++  have good (e) (mem : e ∈ rows) : ValidEntry a b e := by
++    refine ⟨?_,fun _ _ _ ok => ok,fun _ _ _ _ _ ok => ok⟩
++    intro x hx
++    have use := rights e mem x hx
++    unfold licensed at use
++    cases read : v.runtimeOrigin (some ls) src x.pos 16 with
++    | error => simp [read] at use
++    | ok span =>
++      simp only [read,decide_eq_true_eq] at use
++      refine ⟨Nat.zero_le _,by simpa [translate,a,b] using use.2.1,by simpa [translate,a,b] using use.2.2,?_⟩
++      simp [Image.read,a,b,translate,View.runtimeBytes,origin,read,emit_read use.1 List.mem_cons_self]
++  have action := parents_ok a b rfl (by simp [a,b]) (Nat.zero_le _) (Nat.le_refl _) h good
++  have unmoved : moveEntry a b = id := by
++    funext e
++    have spans : move a b = id := by funext x; cases x; simp [move,translate,a,b]
++    cases e; simp [moveEntry,translate,a,b,spans]
++  simpa [unmoved,a,b,translate] using action
++
+ def projectGroup (v : View) (src : ByteArray) (ls : List LoadPages)
+     (rows : Array (Nat × Nat)) (pool : ByteArray) (ws : Words) :
+     Except String (ProjectedGroup v src ls rows pool ws) := do
+   let tags := rows.filter (·.1 == 0x6ffffffe)
+-  if no : tags.isEmpty then
+-    return ⟨[],by
+-      simp [MappedRequirements.atRows,show (rows.filter (·.1 == 0x6ffffffe)).isEmpty = true from no,
+-        pure,Except.pure]⟩
++  if no : tags.isEmpty then return ⟨[],by simp [atRows,show (rows.filter (·.1 == 0x6ffffffe)).isEmpty = true from no,pure,Except.pure]⟩
+   let some (_,va) := tags[0]? | throw "missing version requirement"
+-  let ⟨head,selected⟩ ← marked (v.runtimeOrigin (some ls) src va 16)
+-  let pos := head.pos
+-  let site := site pos ⟨pool⟩
+-  let next : Span := ⟨pos+12,4⟩
+-  let slots := [site.word,next]
+-  let ⟨(req,trace),read⟩ ← marked ((requirement v.format ⟨pos,src.size-pos⟩ site).run src)
+-  let some name := (StringTable.mk pool).lookup (value v.format src ws site.word) | throw "absent provider"
+-  if h : tags = #[(0x6ffffffe,va)] ∧ (va%4 == 0 && va+16 ≤ 2^32) = true ∧
+-      head.len = 16 ∧ Licensed src ws (readFrame ws slots) ∧ Licensed src ws trace ∧
+-      ((StringTable.mk pool).lookup (value v.format src ws site.word)) = some name ∧ value v.format src ws next = 0 ∧
+-      (trace.all fun s => s.pos ≥ pos && (v.runtimeOrigin (some ls) src (va+(s.pos-pos)) s.len).toOption == some s) = true then
+-    let ⟨tag,al,width,fields,license,lname,stop,backed⟩ := h
+-    return ⟨[⟨site,name,⟨va,16⟩ :: trace.map (fun r => ⟨va+(r.pos-pos),r.len⟩),req⟩],by
+-      have hdr : v.runtimeOrigin (some ls) (emit src ws) va 16 = .ok ⟨pos,16⟩ := by
+-        rw [projected_origin,selected,← width]
+-      apply oneGroup tag al hdr
+-      · exact (value_after fields (s := site.word) (by simp [slots]) v.format) ▸ lname
+-      · simpa using (requirement v.format ⟨pos,src.size-pos⟩ site).replay (dst := emit src ws) read
+-          (fun s k => emit_read license k)
+-      · simpa only [projected_origin] using List.all_eq_true.mp backed
+-      · exact (value_after fields (s := next) (by simp [slots]) v.format).trans stop⟩
+-  throw "version requirement outside supported source profile"
++  let ⟨one⟩ ← needProof (tags = #[(0x6ffffffe,va)]) "ambiguous version requirement"
++  let ⟨es,read⟩ ← record (readDemandChain v src ls ⟨pool⟩ va)
++  let ⟨selected,old⟩ ← record (readChain v src ls ⟨pool⟩ va)
++  let ⟨safe⟩ ← needProof (∀e ∈ es, ∀x ∈ e.reads, licensed v src ws ls x = true) "version record not retained"
++  have new := transport v src ws ls ⟨pool⟩ va es read safe
++  return ⟨selected,by
++    unfold atRows
++    rw [show rows.filter (·.1 == 0x6ffffffe) = _ from one]
++    change readChain v (emit src ws) ls ⟨pool⟩ va = _
++    unfold readChain at old ⊢
++    simp only [new,read,bind,Except.bind,origin,emit_size] at old ⊢
++    exact old⟩
+ end VersionWord.Joint
+--- a/RelocationRoles.lean
++++ b/RelocationRoles.lean
+@@ -1,63 +1 @@
+-import RoleSource
+-
+-namespace Patchelf.Elf.ClassView
+-
+-/-- Evidence from the original program table and the relocation consumers it elected. -/
+-def RoleRead (v : View) (bs : ByteArray) (ls : List LoadPages) (o : Nat)
+-    (obs : Format → Nat → RelocationTable → Array InitialWord → α) (out : Array α) : Prop :=
+-  ((v.dynamicExtents bs o).all (·.len == 0) = true ∧ out = #[]) ∨
+-  ∃ ext rows, v.dynamicExtents bs o = #[ext] ∧ ext.len ≠ 0 ∧
+-    v.activeRuntimeRows bs ext.pos ext.len (some ls) = .ok rows ∧
+-    v.observeRelocationRows bs (some ls) rows obs = .ok out
+-
+-private theorem role_result (r : RoleRead v bs ls o obs x) :
+-    (do
+-      let es := v.dynamicExtents bs o
+-      if es.all (·.len == 0) then return #[]
+-      let (_,rs) ← v.readDynamicExtent bs (some ls) es "ambiguous runtime DYNAMIC"
+-      v.observeRelocationRows bs (some ls) rs obs) = .ok x := by
+-  rcases r with ⟨empty,rfl⟩ | ⟨e,rs,ext,nz,active,record⟩
+-  · simp only [empty,ite_true]; rfl
+-  · have rd : v.readDynamicExtent bs (some ls) #[e] "ambiguous runtime DYNAMIC" = .ok (e.pos,rs) := by
+-      change (do return (e.pos, ← v.activeRuntimeRows bs e.pos e.len (some ls))) = _
+-      rw [active]; rfl
+-    simp [ext,nz,rd,Bind.bind,Except.bind,record,pure,Except.pure]
+-
+-theorem relocation_roles (header : view bs = .ok v) (pages : v.i386Pages bs = some ls)
+-    (roles : v.i386ProgramRoles bs ls = .ok [ma,op])
+-    (main : RoleRead v bs ls ma obs x) (opened : RoleRead v bs ls op obs y) :
+-    relocationViews bs View.i386ProgramRoles obs = .ok (v.format,[x,y]) := by
+-  unfold relocationViews
+-  simp only [show view bs = pure v from header,pure_bind,pages,
+-    roles,List.mapM_cons,List.mapM_nil]
+-  have m := role_result main
+-  have o := role_result opened
+-  dsimp only at m o
+-  simp only [pure_bind] at m o
+-  rw [m,o]
+-  rfl
+-
+-/-- A physical alias supplies one read proof for two consumer positions. -/
+-theorem relocation_alias (header : view bs = .ok v) (pages : v.i386Pages bs = some ls)
+-    (roles : v.i386ProgramRoles bs ls = .ok [o,o]) (r : RoleRead v bs ls o obs x) :
+-    relocationViews bs View.i386ProgramRoles obs = .ok (v.format,[x,x]) :=
+-  relocation_roles header pages roles r r
+-
+-theorem relocation_alias_flat (header : view bs = .ok v) (pages : v.i386Pages bs = some ls)
+-    (roles : v.i386ProgramRoles bs ls = .ok [o,o]) (r : RoleRead v bs ls o obs x) :
+-    observeRelocationSites bs obs = .ok (v.format,x) := by
+-  have elected : v.i386ProgramOrigins bs ls = .ok [o] := by
+-    unfold View.i386ProgramOrigins
+-    rw [roles]
+-    change (.ok ([o,o].eraseDups) : Except String _) = _
+-    simp [List.eraseDups,List.eraseDupsBy,List.eraseDupsBy.loop]
+-  unfold observeRelocationSites relocationViews
+-  simp only [show view bs = pure v from header,pure_bind,pages,elected,List.mapM_cons,List.mapM_nil]
+-  have r₀ := role_result r
+-  dsimp only at r₀
+-  simp only [pure_bind] at r₀
+-  rw [r₀]
+-  change (Except.ok (v.format,#[x].flatten) : Except String _) = _
+-  simp
+-
+-end Patchelf.Elf.ClassView
++import Patchelf.Elf.SourceInsertion.RelocationRoles
+--- a/RoleSymbolProjection.lean
++++ b/RoleSymbolProjection.lean
+@@ -5,25 +5,8 @@
+ namespace Patchelf.Elf.MappedVersym
+ open ClassView StoredNeeded
+ 
+-abbrev symCoord (rows : Array (Nat × Nat)) (tag : Nat) : Except String Nat := do
+-  let i ← uniqueIndex rows (·.1 == tag) "versioned symbol table coordinate"
+-  let some (_,n) := rows[i]? | throw "missing versioned symbol coordinate"
+-  pure n
+-
+-private theorem indexOf (h : symCoord rs tag = .ok n) :
+-    ∃ i k, uniqueIndex rs (·.1 == tag) "versioned symbol table coordinate" = .ok i ∧ rs[i]? = some (k,n) := by
+-  unfold symCoord at h
+-  cases u : uniqueIndex rs (·.1 == tag) "versioned symbol table coordinate" with
+-  | error => rw [u] at h; contradiction
+-  | ok i =>
+-    rw [u] at h
+-    cases r : rs[i]? with
+-    | none => simp [r,Bind.bind,Except.bind] at h
+-    | some pair =>
+-      obtain ⟨k,m⟩ := pair
+-      simp [r,Bind.bind,Except.bind,pure,Except.pure] at h
+-      exact ⟨i,k,rfl,h ▸ r⟩
+-
++abbrev symCoord (rows : Array (Nat × Nat)) (tag : Nat) : Except String Nat :=
++  dynamicValue rows tag "versioned symbol table coordinate" "missing versioned symbol coordinate"
+ 
+ structure PairCells (f : Format) (data pool : ByteArray) where
+   name : ByteArray
+@@ -63,13 +46,11 @@
+     (symbols : v.runtimeBytes (some ls) file syms (2*v.format.symbol.size) = .ok data)
+     (p : PairCells v.format data pool) :
+     observeRows v file ls dyn rows pool = .ok ⟨.empty,data,#[none,some p.name],#[],version⟩ := by
+-  obtain ⟨_,_,ug,gg⟩ := indexOf gc
+-  obtain ⟨_,_,u6,g6⟩ := indexOf c6
+-  obtain ⟨_,_,ue,ge⟩ := indexOf ce
++  unfold symCoord at gc c6 ce
+   cases ver : rows.any (·.1 == 0x6ffffff0) with
+   | false =>
+     have no := vs.absent ver
+-    simp [observeRows,dynamicValue,hash,gnu,ver,ug,gg,gr,rel,u6,g6,ue,ge,need,fit,symbols,no,
++    simp [observeRows,hash,gnu,ver,gc,gr,rel,c6,ce,need,fit,symbols,no,
+       Bind.bind,Except.bind,pure,Except.pure,Std.Legacy.Range.forIn_eq_forIn_range',
+       Std.Legacy.Range.size,List.range'_succ,List.forIn_cons,p.first,p.unnamed,p.off,p.named,p.plain0,p.plain1] <;> decide
+   | true =>
+@@ -77,9 +58,7 @@
+     obtain ⟨sec,si,one,inside,whole,ent,n⟩ := vs.associated ver
+     simp at one
+     obtain ⟨ha,hdr,hc,hr,nc⟩ := vs.hashRead ver
+-    obtain ⟨_,_,u4,g4⟩ := indexOf hc
+-    obtain ⟨_,_,uv,gv⟩ := indexOf cv
+-    simp [observeRows,dynamicValue,hash,gnu,ver,ug,gg,gr,u4,g4,hr,nc,rel,u6,g6,ue,ge,need,one,inside,whole,ent,n,fit,symbols,ixr,uv,gv,aligned,pr,ir,hv,
++    simp [observeRows,hash,gnu,ver,gc,gr,hc,hr,nc,rel,c6,ce,need,one,inside,whole,ent,n,fit,symbols,ixr,cv,aligned,pr,ir,hv,
+       Bind.bind,Except.bind,pure,Except.pure,Std.Legacy.Range.forIn_eq_forIn_range',
+       Std.Legacy.Range.size,List.range'_succ,List.forIn_cons,p.first,p.unnamed,p.off,p.named,p.plain0,p.plain1] <;> decide
+ end Patchelf.Elf.MappedVersym
