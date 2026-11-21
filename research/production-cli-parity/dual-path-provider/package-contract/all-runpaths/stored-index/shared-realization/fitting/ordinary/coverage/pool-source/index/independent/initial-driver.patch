@@ -1,0 +1,22 @@
+--- a/replay.py
++++ b/replay.py
+@@ -17,10 +17,7 @@
+ here = Path(__file__).resolve().parent
+ parent = here.parent
+ repo = Path(sp.check_output(['git','rev-parse','--show-toplevel'], cwd=here, text=True).strip())
+-if len(sys.argv) not in (4,5):
+-    raise SystemExit('usage: replay.py SDK_BIN PRODUCT_LEAN CONDA_LIB [INDEPENDENT_REPORT]')
+-sdk, product, libs = (Path(a).resolve() for a in sys.argv[1:4])
+-report = Path(sys.argv[4]).resolve() if len(sys.argv)==5 else None
++sdk, product, libs = (Path(a).resolve() for a in sys.argv[1:])
+ lib = product/'.lake/build/lib/lean' if (product/'.lake').exists() else product
+ parents = json.loads(gzip.decompress((parent/'bindings.json.gz').read_bytes()))
+ expected = json.loads((here/'results.json').read_text())
+@@ -109,7 +106,3 @@
+         assert (sha(out) if out.is_file() else None)==v['output'],case
+         print(case,obs,flush=True)
+     print(audit)
+-    if report is not None:
+-        run(sys.executable,'-B',here/'independent/observe.py','--sdk',sdk,'--upper',d,'--lower',lib,
+-            '--zstd',zstd,'--report',report)
+-        assert report.read_bytes()==(here/'independent/dangling.json').read_bytes(),report

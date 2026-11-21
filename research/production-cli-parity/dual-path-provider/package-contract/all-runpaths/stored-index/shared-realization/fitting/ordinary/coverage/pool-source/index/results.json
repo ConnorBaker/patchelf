@@ -1,0 +1,193 @@
+{
+  "closures": {
+    "Source": [
+      62,
+      17432,
+      113
+    ],
+    "IndexSource": [
+      69,
+      17820,
+      123
+    ],
+    "IndexScalar": [
+      71,
+      17892,
+      127
+    ],
+    "IndexCases": [
+      72,
+      17935,
+      128
+    ]
+  },
+  "research": {
+    "CountedPrefix": {
+      "direct": [
+        "Patchelf.Elf.Basic"
+      ],
+      "facets": {
+        ".olean": "98b34119ced88fe239e8ef9049463e72f127541504660450cf2cded39f3827f5"
+      },
+      "sourceSHA": "27458b681d7f8a15b5212c911b53634d9a10680bbfbf2dbac7dc016e173d0c76",
+      "physical": 27
+    },
+    "IndexSchedule": {
+      "direct": [
+        "Source"
+      ],
+      "facets": {
+        ".olean": "19d2486ddddbadb23d5469e70fddec57ace3fcce9269c65ef4b2f68f9f0c25d5"
+      },
+      "sourceSHA": "0fc1946bb53667c00aa55b1610a7185d8fa68447e58d2d36a03f28bd8eaf4ed1",
+      "physical": 87
+    },
+    "IndexByte": {
+      "direct": [
+        "Patchelf.Elf.StoredNeeded"
+      ],
+      "facets": {
+        ".olean": "190fcdff4d59440617dbc27074f30a0ce0ca976c86247e7cd8e00ef672889d71",
+        ".olean.private": "aabdef55fdf92075d845ab155e724f549a142a78d6be7f6f10cb5f195a2cd9bc",
+        ".olean.server": "b201fbeb08891339b373df82f79efa66678d906993f7f6974793f8761d026098",
+        ".ir": "1b86e3adc12bd619b0eef1d7c7e5d212a2e873b4e7bcf237ef328da2b2072fbd"
+      },
+      "sourceSHA": "8bfc02b59bb4951b506e64aa56015bc29b29618ee198fcb342fdf5c15ff1fe46",
+      "physical": 14
+    },
+    "IndexInput": {
+      "direct": [
+        "IndexByte",
+        "IndexSchedule"
+      ],
+      "facets": {
+        ".olean": "9493f52c073b934356dcbb7f1ece7a280a76544b326e8ecd263309f37116cbc9"
+      },
+      "sourceSHA": "99cfa76df481d00f09780efb1a286a1f82da4b6e314693720a8830a53b7499ee",
+      "physical": 68
+    },
+    "AppendIndex": {
+      "direct": [
+        "CountedPrefix",
+        "IndexInput"
+      ],
+      "facets": {
+        ".olean": "83c17b1b4d3238fbfec2e44d1ce70589802de0f8a22a742d362412468a1c9868"
+      },
+      "sourceSHA": "d80d649e3e3acb1f8c674c9739d7afd41ccaad5d85f78870f4800a4cb5ba10d9",
+      "physical": 58
+    },
+    "IndexSource": {
+      "direct": [
+        "AppendIndex",
+        "PrepFootprint"
+      ],
+      "facets": {
+        ".olean": "bad482d228576a906f042925d8d20f8a12f3ef07c7cef4b72f12a215236db6af"
+      },
+      "sourceSHA": "208885694dd8ffdac198ca8a35871171bf72b6c93d1d68b199e201812a404ae4",
+      "physical": 114
+    },
+    "IndexCases": {
+      "direct": [
+        "IndexScalar"
+      ],
+      "facets": {
+        ".olean": "c6430e86e0451e202bf34716cc2db5054072de405b4aa516317f087d9e288e00"
+      },
+      "sourceSHA": "0bcbb78794a9f72dc5da7f15e6749b4287bf3c1325946fc4e48be18fc48b01dc",
+      "physical": 43
+    },
+    "ScalarWord": {
+      "direct": [
+        "Patchelf.Elf.SourceInsertion.Frame",
+        "Patchelf.Elf.StoredNeeded"
+      ],
+      "facets": {
+        ".olean": "76ede5406820802c24831550943a7127ab6db93800a4a886772ee77986887615"
+      },
+      "sourceSHA": "bdeaed6ad9ab367336f419fdfb819060843bb617d763e2a56196112d023ca2c8",
+      "physical": 48
+    },
+    "IndexScalar": {
+      "direct": [
+        "IndexSource",
+        "ScalarWord"
+      ],
+      "facets": {
+        ".olean": "ca268a3db78ad2d621df83832d1f98c23c0f761c616bfed793b6149ce6cf6d06"
+      },
+      "sourceSHA": "e263c4b41e844a7018e3625cea52d2527079c80cad59afe7cb1242f9d8793d1f",
+      "physical": 24
+    },
+    "PrepFootprint": {
+      "direct": [
+        "IndexSchedule"
+      ],
+      "facets": {
+        ".olean": "566dddf2180e1d035eed44916bc27adbc190f79bdfc2bf28630f7df7f1035b7d"
+      },
+      "sourceSHA": "6a6c1352b53a9396c9586b632f0990ea5c97baf551ef0f5232b8b981f871311c",
+      "physical": 20
+    }
+  },
+  "audit": "standard-axiom research declarations [(Schedule, 41),\n (Link, 3),\n (Names, 5),\n (Symbols, 7),\n (Placed, 21),\n (Observer, 24),\n (World, 29),\n (Source, 101),\n (CountedPrefix, 8),\n (IndexByte, 3),\n (IndexSchedule, 28),\n (IndexInput, 20),\n (PrepFootprint, 9),\n (AppendIndex, 13),\n (IndexSource, 67),\n (ScalarWord, 10),\n (IndexScalar, 2),\n (IndexCases, 20)]",
+  "cases": {
+    "zstd": {
+      "input": "libzstd.so.1.5.7",
+      "mode": "normal",
+      "observed": "forecast matched, old.size=15125, 11 sites, counted=1, unique fields=[{ pos := 1045256, len := 8 }], fixed=341, read spans=110, visible=some \"$ORIGIN/../lib\"",
+      "source": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "output": "c4127cd01cd9d5b1167fabfc7dd5dec3cada18e3b33aaf8dbbd39d3924cc3d28"
+    },
+    "zlib": {
+      "input": "libz.so.1.3.2",
+      "mode": "normal",
+      "observed": "forecast matched, old.size=1916, 11 sites, counted=1, unique fields=[{ pos := 130032, len := 8 }], fixed=352, read spans=111, visible=some \"$ORIGIN/../lib\"",
+      "source": "c99a8db846910b85d244c5a4188d7a45a3fb93f07cb80c9a4c646a16d7a48bf7",
+      "output": "701adc37889b1369c7784eb675a9ae900aff3cae1c6f7adcc4563dcd1583e655"
+    },
+    "embedded": {
+      "input": "libzstd.so.1.5.7",
+      "mode": "nul",
+      "observed": "forecast matched, old.size=15125, 11 sites, counted=1, unique fields=[{ pos := 1045256, len := 8 }], fixed=341, read spans=110, visible=some \"$ORIGIN\"",
+      "source": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "output": "cc0bc8c8eed4f2e16f44ce9d5ab414e4967719efd59d81d920c4bc6423754b2c"
+    },
+    "low-shared": {
+      "input": "libzstd.so.1.5.7",
+      "mode": "refuse",
+      "observed": "forecast matched; source: conflicting original second assignment; writer: incompatible shared path-index bytes",
+      "source": "b272de656d4f41266501e3c33edfbf81637d2a64bbdc61431fa01c73d4c73e56",
+      "output": null,
+      "lane": 0,
+      "fixture": {
+        "section": 23,
+        "span": 1045256,
+        "va": 1110792,
+        "before": 182
+      }
+    },
+    "high-shared": {
+      "input": "libzstd.so.1.5.7",
+      "mode": "accept",
+      "observed": "forecast matched, old.size=15125, 11 sites, counted=1, unique fields=[{ pos := 1045256, len := 8 }], fixed=341, read spans=110, visible=some \"$ORIGIN/../lib\"",
+      "source": "e7c43df0a892a7104ea7cb4a64a6969fa30a76d915ef4e15cd6373b999650092",
+      "output": "2aa21811672982fe5b49a7aa9f3b3b459529cb8c96eff990c6ea6462593d2fed",
+      "lane": 7,
+      "fixture": {
+        "section": 23,
+        "span": 1045263,
+        "va": 1110799,
+        "before": 0
+      }
+    },
+    "dangling": {
+      "mode": "dangling",
+      "input": "libzstd.so.1.5.7",
+      "observed": "footprint matched despite changed optional string, old.size=15125, 11 sites, counted=1, unique fields=[{ pos := 1045256, len := 8 }], fixed=341, read spans=110, visible=some \"$ORIGIN/../lib\"",
+      "source": "ad9708e18a83e1e2f6a1df846ee5ccc76b6676f68699f8c26dd93fc25588cd32",
+      "output": "c4127cd01cd9d5b1167fabfc7dd5dec3cada18e3b33aaf8dbbd39d3924cc3d28"
+    }
+  }
+}
