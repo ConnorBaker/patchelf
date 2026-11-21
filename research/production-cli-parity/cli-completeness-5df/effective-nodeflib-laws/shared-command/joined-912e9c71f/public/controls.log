@@ -1,0 +1,5 @@
+PASS bare
+PASS mips
+[('main.elf', '$ORIGIN/libs', False, 0, 11424), ('main.elf', '$ORIGIN/libs', True, 0, 11424), ('absent.so', '$ORIGIN/libs', False, 0, 5448), ('absent.so', '$ORIGIN/libs', True, 0, 5448), ('libconsumer.so', '.', False, 0, 1352), ('libconsumer.so', '.', True, 0, 1352), ('libconsumer.so', '$ORIGIN/libs', False, 1, 11), ('libconsumer.so', '$ORIGIN/libs', True, 1, 11)]
+PASS i386
+'publicationWithoutRemoval' depends on axioms: [propext, Quot.sound]
