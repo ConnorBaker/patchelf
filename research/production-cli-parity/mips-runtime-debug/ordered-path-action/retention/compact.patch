@@ -1,0 +1,36 @@
+--- a/lean/Patchelf/Elf/ClassPathSlot.lean
++++ b/lean/Patchelf/Elf/ClassPathSlot.lean
+@@ -580,12 +580,14 @@
+     reads := r.pool :: outsideFields r.table [field] ++ reads
+   return (words.eraseDups, reads.eraseDups)
+ 
++def checkOrderedPath (src out : ByteArray) (tag : Nat) (name : Option ByteArray) (why : String) : Except String Unit := do
++  retainMipsRoles src out (some (setPathRefs tag name))
++  need ((← mipsPathVersions src) == (← mipsPathVersions out) && (← mipsPathObjects src) == (← mipsPathObjects out)) why
++
+ def mipsPathMode (v : View) (src text : ByteArray) (tag : Nat) : Except String ByteArray := do
+   let (words,reads) ← mipsModePlan v src text tag
+   let out ← DynamicRows.write src words reads
+-  retainMipsRoles src out (some (setPathRefs tag none))
+-  need ((← mipsPathVersions src) == (← mipsPathVersions out) && (← mipsPathObjects src) == (← mipsPathObjects out))
+-    "MIPS path mode changes a version or object"
++  checkOrderedPath src out tag none "MIPS path mode changes a version or object"
+   retainRuntimeRelocations src out
+   return out
+ 
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -997,11 +997,8 @@
+               let interp := (← final.section out ".interp").file
+               ClassView.need ((final.segments.find? (fun (p : ClassView.Segment) => p.kind == 3)).any (fun (p : ClassView.Segment) => p.file == interp) &&
+                 interp.bytes out == ip.push 0) "grouped edit changes the counted interpreter"
+-              ClassView.retainMipsRoles pathInput out (some (ClassView.setPathRefs
+-                (if opts.forceRpath then 15 else 29) (some (InterpSection.visible requested))))
+-              ClassView.need ((← ClassView.mipsPathVersions pathInput) == (← ClassView.mipsPathVersions out) &&
+-                (← ClassView.mipsPathObjects pathInput) == (← ClassView.mipsPathObjects out))
+-                "grouped edit changes MIPS version or object meaning"
++              ClassView.checkOrderedPath pathInput out (if opts.forceRpath then 15 else 29)
++                (some (InterpSection.visible requested)) "grouped edit changes MIPS version or object meaning"
+               return out
+           else
+             (← PathOccurrences.evidence pathInput requested opts.forceRpath).place pathInput requested opts.forceRpath opts.pageSize write
