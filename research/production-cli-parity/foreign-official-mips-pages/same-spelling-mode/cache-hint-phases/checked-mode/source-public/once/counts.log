@@ -1,0 +1,84 @@
+case prepared-cache false false
+evaluate producer
+evaluate offer
+ok 196680
+case prepared-cache false true
+evaluate producer
+ok 196680
+case prepared-cache true false
+evaluate producer
+ok 196680
+case prepared-cache true true
+evaluate producer
+ok 196680
+case convert.new.result false false
+evaluate producer
+ok 196680
+case convert.new.result false true
+evaluate producer
+ok 196680
+case convert.new.result true false
+evaluate producer
+evaluate offer
+ok 196680
+case convert.new.result true true
+evaluate producer
+ok 196680
+case stale false false
+evaluate producer
+evaluate offer
+error cached foreign replacement requires cache policy
+case stale false true
+evaluate producer
+error cached foreign replacement requires cache policy
+case stale true false
+evaluate producer
+ok 196680
+case stale true true
+evaluate producer
+ok 196680
+case exact false false
+evaluate producer
+evaluate offer
+error cached foreign replacement requires cache policy
+case exact false true
+evaluate producer
+error cached foreign replacement requires cache policy
+case exact true false
+evaluate producer
+ok 196680
+case exact true true
+evaluate producer
+ok 196680
+case archived false false
+evaluate producer
+error object extends beyond its declared section
+case archived false true
+evaluate producer
+error object extends beyond its declared section
+case archived true false
+evaluate producer
+ok 196680
+case archived true true
+evaluate producer
+ok 196680
+case edited-gnu false false
+evaluate producer
+ok 136932
+case edited-gnu false true
+evaluate producer
+ok 136932
+case edited-gnu true false
+evaluate producer
+ok 136932
+case edited-gnu true true
+evaluate producer
+ok 136932
+case free false false
+ok 71420
+case free false true
+ok 71420
+case free true false
+ok 71420
+case free true true
+ok 71420

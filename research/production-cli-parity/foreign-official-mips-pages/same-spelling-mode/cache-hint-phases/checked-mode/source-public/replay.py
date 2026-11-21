@@ -13,6 +13,7 @@ for arg in ['repo','sdk','base']:
     p.add_argument('--'+arg,type=Path,required=True)
 p.add_argument('--common-src',type=Path,help='optional verified source directory of shared mode proof leaves')
 p.add_argument('--cases',type=Path,help='prepared checked-mode data including convert.new.result')
+p.add_argument('--once',action='store_true',help='also bind the source-sharing stage and join')
 a=p.parse_args()
 q=Path(__file__).resolve().parent
 graph=json.loads(gzip.decompress((q/'ledger.json.gz').read_bytes()))
@@ -63,4 +64,25 @@ with tempfile.TemporaryDirectory() as tmp:
         assert result==(q/'certified.log').read_bytes()
         for f,expected in [('prepared-cache.offer29','convert.new.result'),('convert.new.result.offer15','prepared-cache')]:
             assert (a.cases/f).read_bytes()==(a.cases/expected).read_bytes(),f
+    if a.once:
+        shared=q/'once'
+        summary=json.loads((shared/'costs.json').read_text())
+        for n,parents in [('Once',['CacheStage']),('OncePublic',['Once','CacheWrite'])]:
+            f=src/(n+'.lean')
+            f.write_bytes((shared/f.name).read_bytes())
+            o=lib/(n+'.olean')
+            assert digest(f)==summary['leaves'][n]['source']
+            subprocess.run([a.sdk/'lean','-DwarningAsError=true','-o',o,f.name],cwd=src,env=env,check=True)
+            assert digest(o)==summary['leaves'][n]['olean'],n
+            ds=[Path(v) for v in subprocess.check_output([a.sdk/'lean','--deps',f.name],cwd=src,env=env,text=True).splitlines()]
+            assert {v.relative_to(lib).stem for v in ds if v.is_relative_to(lib)}==set(parents)
+        subprocess.run([a.sdk/'leanchecker','OncePublic'],env=env,check=True)
+        if a.cases:
+            env['ELF_CASE_ROOT']=str(a.cases)
+            env['ELF_CASE_OUTPUT']=str(w)
+            trace=subprocess.check_output([a.sdk/'lean','-DwarningAsError=true',shared/'Count.lean'],env=env,stderr=subprocess.STDOUT)
+            assert trace==(shared/'counts.log').read_bytes()
+            for left in w.glob('test-*-false'):
+                right=w/(left.name[:-5]+'true')
+                assert left.read_bytes()==right.read_bytes(),left
     print(len(seen),'bound modules, actual CacheWrite kernel passed')
