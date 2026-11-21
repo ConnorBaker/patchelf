@@ -1,0 +1,791 @@
+{
+  "old": {
+    "alias-solo": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "partial",
+      "result": 0,
+      "diagnostics": [],
+      "output": "394681eabeb06e1331239b6427121b8501a3ee4bae651ba86d0ac867a7c76de4",
+      "mode": "0o640",
+      "observed": [
+        "false",
+        "false"
+      ]
+    },
+    "alias-set": {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "partial",
+      "result": 0,
+      "diagnostics": [],
+      "output": "394681eabeb06e1331239b6427121b8501a3ee4bae651ba86d0ac867a7c76de4",
+      "mode": "0o640",
+      "observed": [
+        "false",
+        "false"
+      ]
+    },
+    "no-op-solo": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "libchoice.so",
+        "--output"
+      ],
+      "source": "partial",
+      "result": 0,
+      "diagnostics": [],
+      "output": "cb78bd2f6fe1eecacef5c31c3b5f835a50551a45a22758f4ecac37f782ad6bd6",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "true"
+      ]
+    },
+    "no-op-set": {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "libchoice.so",
+        "--output"
+      ],
+      "source": "partial",
+      "result": 0,
+      "diagnostics": [],
+      "output": "cb78bd2f6fe1eecacef5c31c3b5f835a50551a45a22758f4ecac37f782ad6bd6",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "true"
+      ]
+    },
+    "unrelated-solo": {
+      "args": [
+        "--replace-needed",
+        "missing.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "partial",
+      "result": 0,
+      "diagnostics": [],
+      "output": "cb78bd2f6fe1eecacef5c31c3b5f835a50551a45a22758f4ecac37f782ad6bd6",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "true"
+      ]
+    },
+    "unrelated-set": {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "missing.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "partial",
+      "result": 0,
+      "diagnostics": [],
+      "output": "cb78bd2f6fe1eecacef5c31c3b5f835a50551a45a22758f4ecac37f782ad6bd6",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "true"
+      ]
+    },
+    "disjoint-solo": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "disjoint",
+      "result": 0,
+      "diagnostics": [],
+      "output": "03a40d2f29e177018907f01e6e367074c4eaab28e86c4766836c4fe699d9ff1c",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "disjoint-set": {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "disjoint",
+      "result": 0,
+      "diagnostics": [],
+      "output": "03a40d2f29e177018907f01e6e367074c4eaab28e86c4766836c4fe699d9ff1c",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "unrelated-live-solo": {
+      "args": [
+        "--replace-needed",
+        "choice",
+        "VER_2",
+        "--output"
+      ],
+      "source": "dual",
+      "result": 0,
+      "diagnostics": [],
+      "output": "66c95e29dcaf05a857be5bd20f55d11a697fe81e6da74e984e979edfcf2c4049",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "unrelated-live-set": {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "choice",
+        "VER_2",
+        "--output"
+      ],
+      "source": "dual",
+      "result": 0,
+      "diagnostics": [],
+      "output": "66c95e29dcaf05a857be5bd20f55d11a697fe81e6da74e984e979edfcf2c4049",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "dual-alias-solo": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "dual",
+      "result": 0,
+      "diagnostics": [],
+      "output": "d1d98a3c8714811738d05d6c4fa1e679bde301973ae9347f71b1f0c38431bdf2",
+      "mode": "0o640",
+      "observed": [
+        "false",
+        "false"
+      ]
+    },
+    "dual-alias-set": {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "dual",
+      "result": 0,
+      "diagnostics": [],
+      "output": "d1d98a3c8714811738d05d6c4fa1e679bde301973ae9347f71b1f0c38431bdf2",
+      "mode": "0o640",
+      "observed": [
+        "false",
+        "false"
+      ]
+    },
+    "same-tag-solo": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "same-tag",
+      "result": 0,
+      "diagnostics": [],
+      "output": "6365e1dbe91ce2edb94efe4af82c6d8f8ed16b3449587af7b045f030e5e942e8",
+      "mode": "0o640",
+      "observed": [
+        "false",
+        "false"
+      ]
+    },
+    "same-tag-set": {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "same-tag",
+      "result": 0,
+      "diagnostics": [],
+      "output": "6365e1dbe91ce2edb94efe4af82c6d8f8ed16b3449587af7b045f030e5e942e8",
+      "mode": "0o640",
+      "observed": [
+        "false",
+        "false"
+      ]
+    },
+    "same-tag-first-solo": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "same-tag-first",
+      "result": 0,
+      "diagnostics": [],
+      "output": "5091e0f9ae9ea146aa5db42c495c6ed88dde59fcffef3da718e4b045cd4fc882",
+      "mode": "0o640",
+      "observed": [
+        "false",
+        "false"
+      ]
+    },
+    "same-tag-first-set": {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "same-tag-first",
+      "result": 0,
+      "diagnostics": [],
+      "output": "5091e0f9ae9ea146aa5db42c495c6ed88dde59fcffef3da718e4b045cd4fc882",
+      "mode": "0o640",
+      "observed": [
+        "false",
+        "false"
+      ]
+    },
+    "nonutf8-alias": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "nonutf8",
+      "result": 0,
+      "diagnostics": [],
+      "output": "02c2d9b209c13f900fe0c16c90b616413496d09c365beabad25d9bad6e55a5f9",
+      "mode": "0o640",
+      "observed": [
+        "false",
+        "false"
+      ]
+    },
+    "nonutf8-identity": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "libchoice.so",
+        "--output"
+      ],
+      "source": "nonutf8",
+      "result": 0,
+      "diagnostics": [],
+      "output": "8a03ef1d66d25a0e36c01fb8e3242f4dbb9f1e33bc52fe37837ba0c425a7ef55",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "true"
+      ]
+    },
+    "late-structure-alias": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "late-structure",
+      "result": 1,
+      "diagnostics": [
+        "patchelf: expected one runtime DYNAMIC"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observed": [
+        "refusal"
+      ]
+    },
+    "late-structure-identity": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "libchoice.so",
+        "--output"
+      ],
+      "source": "late-structure",
+      "result": 1,
+      "diagnostics": [
+        "patchelf: expected one runtime DYNAMIC"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observed": [
+        "refusal"
+      ]
+    },
+    "nonutf8-fit-alias": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "nonutf8-fit",
+      "result": 0,
+      "diagnostics": [],
+      "output": "d89a81b770377812d2c43f8aea86d20bccf211044157b574cc91db3b8f923e3d",
+      "mode": "0o640",
+      "observed": [
+        "false",
+        "false"
+      ]
+    },
+    "nonutf8-fit-noop": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "libchoice.so",
+        "--output"
+      ],
+      "source": "nonutf8-fit",
+      "result": 0,
+      "diagnostics": [],
+      "output": "a2ff7d0528ad828cffbfe218c1662872c4ba1ff37fe788e01ffca6a7cfbeceb1",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "true"
+      ]
+    }
+  },
+  "trial": {
+    "alias-solo": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "partial",
+      "result": 0,
+      "diagnostics": [],
+      "output": "ecc06d6fe02dc3c23d1ed6f43af9b3985cfb86028f15fc5a777c5c6f67ca047d",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "alias-set": {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "partial",
+      "result": 0,
+      "diagnostics": [],
+      "output": "ecc06d6fe02dc3c23d1ed6f43af9b3985cfb86028f15fc5a777c5c6f67ca047d",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "no-op-solo": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "libchoice.so",
+        "--output"
+      ],
+      "source": "partial",
+      "result": 0,
+      "diagnostics": [],
+      "output": "cb78bd2f6fe1eecacef5c31c3b5f835a50551a45a22758f4ecac37f782ad6bd6",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "true"
+      ]
+    },
+    "no-op-set": {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "libchoice.so",
+        "--output"
+      ],
+      "source": "partial",
+      "result": 0,
+      "diagnostics": [],
+      "output": "cb78bd2f6fe1eecacef5c31c3b5f835a50551a45a22758f4ecac37f782ad6bd6",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "true"
+      ]
+    },
+    "unrelated-solo": {
+      "args": [
+        "--replace-needed",
+        "missing.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "partial",
+      "result": 0,
+      "diagnostics": [],
+      "output": "cb78bd2f6fe1eecacef5c31c3b5f835a50551a45a22758f4ecac37f782ad6bd6",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "true"
+      ]
+    },
+    "unrelated-set": {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "missing.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "partial",
+      "result": 0,
+      "diagnostics": [],
+      "output": "cb78bd2f6fe1eecacef5c31c3b5f835a50551a45a22758f4ecac37f782ad6bd6",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "true"
+      ]
+    },
+    "disjoint-solo": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "disjoint",
+      "result": 0,
+      "diagnostics": [],
+      "output": "03a40d2f29e177018907f01e6e367074c4eaab28e86c4766836c4fe699d9ff1c",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "disjoint-set": {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "disjoint",
+      "result": 0,
+      "diagnostics": [],
+      "output": "03a40d2f29e177018907f01e6e367074c4eaab28e86c4766836c4fe699d9ff1c",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "unrelated-live-solo": {
+      "args": [
+        "--replace-needed",
+        "choice",
+        "VER_2",
+        "--output"
+      ],
+      "source": "dual",
+      "result": 0,
+      "diagnostics": [],
+      "output": "66c95e29dcaf05a857be5bd20f55d11a697fe81e6da74e984e979edfcf2c4049",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "unrelated-live-set": {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "choice",
+        "VER_2",
+        "--output"
+      ],
+      "source": "dual",
+      "result": 0,
+      "diagnostics": [],
+      "output": "66c95e29dcaf05a857be5bd20f55d11a697fe81e6da74e984e979edfcf2c4049",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "dual-alias-solo": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "dual",
+      "result": 0,
+      "diagnostics": [],
+      "output": "6715e0a250d8ca048b6b3bab7ca3abad528d385ad3511008788c7a332db79d19",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "dual-alias-set": {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "dual",
+      "result": 0,
+      "diagnostics": [],
+      "output": "6715e0a250d8ca048b6b3bab7ca3abad528d385ad3511008788c7a332db79d19",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "same-tag-solo": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "same-tag",
+      "result": 0,
+      "diagnostics": [],
+      "output": "50519e97182abaf1db6ef6b1c50b28d9fa3cb0c8621b4b860b3dc006bc9e83d4",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "same-tag-set": {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "same-tag",
+      "result": 0,
+      "diagnostics": [],
+      "output": "50519e97182abaf1db6ef6b1c50b28d9fa3cb0c8621b4b860b3dc006bc9e83d4",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "same-tag-first-solo": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "same-tag-first",
+      "result": 0,
+      "diagnostics": [],
+      "output": "18e7d1015e23db3277bb6d25d56ebeebb750ddc035ca424ed768081aff256533",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "same-tag-first-set": {
+      "args": [
+        "--set-rpath",
+        "$ORIGIN/a",
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "same-tag-first",
+      "result": 0,
+      "diagnostics": [],
+      "output": "18e7d1015e23db3277bb6d25d56ebeebb750ddc035ca424ed768081aff256533",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "nonutf8-alias": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "nonutf8",
+      "result": 1,
+      "diagnostics": [
+        "patchelf: replacement changes retained dynamic strings"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observed": [
+        "refusal"
+      ]
+    },
+    "nonutf8-identity": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "libchoice.so",
+        "--output"
+      ],
+      "source": "nonutf8",
+      "result": 0,
+      "diagnostics": [],
+      "output": "8a03ef1d66d25a0e36c01fb8e3242f4dbb9f1e33bc52fe37837ba0c425a7ef55",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "true"
+      ]
+    },
+    "late-structure-alias": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "late-structure",
+      "result": 1,
+      "diagnostics": [
+        "patchelf: expected one runtime DYNAMIC"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observed": [
+        "refusal"
+      ]
+    },
+    "late-structure-identity": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "libchoice.so",
+        "--output"
+      ],
+      "source": "late-structure",
+      "result": 1,
+      "diagnostics": [
+        "patchelf: expected one runtime DYNAMIC"
+      ],
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "mode": "0o640",
+      "observed": [
+        "refusal"
+      ]
+    },
+    "nonutf8-fit-alias": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "foo.so",
+        "--output"
+      ],
+      "source": "nonutf8-fit",
+      "result": 0,
+      "diagnostics": [],
+      "output": "d637af26f6a7a876c6e4c9606030ca03ff27ce15984a3f3ed486c16e2f151638",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "false"
+      ]
+    },
+    "nonutf8-fit-noop": {
+      "args": [
+        "--replace-needed",
+        "libchoice.so",
+        "libchoice.so",
+        "--output"
+      ],
+      "source": "nonutf8-fit",
+      "result": 0,
+      "diagnostics": [],
+      "output": "a2ff7d0528ad828cffbfe218c1662872c4ba1ff37fe788e01ffca6a7cfbeceb1",
+      "mode": "0o640",
+      "observed": [
+        "true",
+        "true"
+      ]
+    }
+  }
+}
