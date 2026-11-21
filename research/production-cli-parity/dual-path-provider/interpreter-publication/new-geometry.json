@@ -1,0 +1,117 @@
+{
+  "source_sha256": "f7078cb04d4cac909dbde09b77a5a8cdd503a9944e226a5fc380ae9a846d144c",
+  "declared_dynamic": 512,
+  "through_first_null": 448,
+  "results": {
+    "24c5d45c323c4708c37ae4f0d29211352d25c00e5406c436d95a7b0a8ee3e768": {
+      "ordinary/interpreter": {
+        "status": 0,
+        "error": "",
+        "original_shared_bytes": 0,
+        "interpreter": "/lib/ld-linux-aarch64.so.1",
+        "paths": [
+          [
+            29,
+            "$ORIGIN"
+          ]
+        ],
+        "shared_bytes": 0,
+        "guest_exit": 42
+      },
+      "ordinary/equal_width_interpreter": {
+        "status": 0,
+        "error": "",
+        "original_shared_bytes": 0,
+        "interpreter": "/lib///ld-linux-aarch64.so.1",
+        "paths": [
+          [
+            29,
+            "$ORIGIN"
+          ]
+        ],
+        "shared_bytes": 0,
+        "guest_exit": 42
+      },
+      "ordinary/retag": {
+        "status": 0,
+        "error": "",
+        "original_shared_bytes": 0,
+        "interpreter": "/lib/./ld-linux-aarch64.so.1",
+        "paths": [
+          [
+            15,
+            "$ORIGIN"
+          ]
+        ],
+        "shared_bytes": 0,
+        "guest_exit": 42
+      },
+      "empty/interpreter": {
+        "status": 0,
+        "error": "",
+        "original_shared_bytes": 0,
+        "interpreter": "/lib/ld-linux-aarch64.so.1",
+        "paths": [
+          [
+            29,
+            "$ORIGIN"
+          ]
+        ],
+        "shared_bytes": 0,
+        "guest_exit": 42
+      },
+      "empty/equal_width_interpreter": {
+        "status": 0,
+        "error": "",
+        "original_shared_bytes": 0,
+        "interpreter": "/lib///ld-linux-aarch64.so.1",
+        "paths": [
+          [
+            29,
+            "$ORIGIN"
+          ]
+        ],
+        "shared_bytes": 0,
+        "guest_exit": 42
+      },
+      "empty/retag": {
+        "status": 0,
+        "error": "",
+        "original_shared_bytes": 0,
+        "interpreter": "/lib/./ld-linux-aarch64.so.1",
+        "paths": [
+          [
+            15,
+            "$ORIGIN"
+          ]
+        ],
+        "shared_bytes": 0,
+        "guest_exit": 42
+      },
+      "occupied/interpreter": {
+        "status": 0,
+        "error": "",
+        "original_shared_bytes": 1,
+        "interpreter": "/lib/ld-linux-aarch64.so.1",
+        "paths": [
+          [
+            29,
+            "$ORIGIN"
+          ]
+        ],
+        "shared_bytes": 0,
+        "guest_exit": 42
+      },
+      "occupied/equal_width_interpreter": {
+        "status": 1,
+        "error": "patchelf: validate: output sections overlap each other or the section header table",
+        "original_shared_bytes": 1
+      },
+      "occupied/retag": {
+        "status": 1,
+        "error": "patchelf: validate: output sections overlap each other or the section header table",
+        "original_shared_bytes": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "source": "027bebb8545be85dd5e7c0b4a9b3732ae0ca28e6",
+  "native": "24c5d45c323c4708c37ae4f0d29211352d25c00e5406c436d95a7b0a8ee3e768",
+  "compressed": "974f117c162ceac965edf385c0a9ecaa3e1d9149f3f28cf5f70ce3c1bed6b6ad",
+  "baseline": "5854b9385bb4af736aa706ef0b931d7f36fb23d9",
+  "baselineNative": "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89",
+  "jobs": 312,
+  "rebuilt": [
+    "Patchelf.Elf.Parser",
+    "Patchelf.Elf.Validate",
+    "Patchelf.CLI.Flags",
+    "Patchelf.Main",
+    "Patchelf.CLI.Flags:c.o",
+    "patchelf:exe"
+  ],
+  "mainIR": "215a2351c59f50ba589d251d7f97972163c94ae76d8495b3b98138cce7aee69b",
+  "changedInputs": [
+    "lean/Patchelf/CLI/Flags.lean",
+    "lean/Patchelf/Elf/Parser.lean",
+    "lean/Patchelf/Elf/Validate.lean"
+  ],
+  "changedLinkedInputs": [
+    ".lake/build/ir/Patchelf/CLI/Flags.c.o.export"
+  ],
+  "graph": {
+    "library": [
+      64,
+      21771,
+      19355
+    ],
+    "main": [
+      146,
+      34190,
+      30634
+    ],
+    "union": [
+      159,
+      38725,
+      34746
+    ]
+  },
+  "directEdges": 426
+}

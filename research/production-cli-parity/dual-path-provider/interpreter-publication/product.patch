@@ -1,0 +1,101 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index d23345226..4eae252be 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1296,7 +1296,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit
+         if let some bytes ← IO.ofExcept (v.rebindInterpreter? input requested) then
+           if !foreign && bytes != input then
+             let target ← IO.ofExcept <| (parse bytes).mapError reprStr
+-            if let .error e := validateElfFile target.elf (preservedEmptySegments := true) then
++            if let .error e := validateImageSections bytes target.elf (preservedEmptySegments := true) then
+               throw <| IO.userError s!"validate: {e.message}"
+           return ← publishFlagFile a opts path input bytes
+         if foreign && v.segments.any (fun p => p.kind == 3 && p.file.len ≤ requested.size) then
+diff --git a/lean/Patchelf/Elf/Parser.lean b/lean/Patchelf/Elf/Parser.lean
+index c14323b39..3dfdad0de 100644
+--- a/lean/Patchelf/Elf/Parser.lean
++++ b/lean/Patchelf/Elf/Parser.lean
+@@ -178,15 +178,9 @@ def parse (bs : ByteArray) : Except Patchelf.Elf.ParseError ParsedElf := do
+     else if ¬ elf.namedSectionsUnique then throw .namesNotUnique
+     else throw .shdrIdxMismatch  -- unreachable; kept for totality.
+ 
+-/-- Parsed ElfFile with `IsLoadable` evidence plus the two extra
+-    clauses (`shdrSectionDisjoint`, `sectionFileInSomePtLoad`) that
+-    `Validate.IsLoadableBytes` checks at write time.  Together these
+-    cover everything the kernel + glibc loader inspect: byte-level
+-    `IsValid` (8 clauses), section/segment overlap-freedom, PT_*
+-    agreement, segment congruence, and SHF_ALLOC coverage.
+-
+-    `LoadableElfFile.toParsedElf` recovers the weaker `ParsedElf`
+-    bundle for callers that only need `IsValid`. -/
++/-- Parsed image with typed loadability, section-header separation, and
++    LOAD coverage for allocated sections. The section extents come from
++    decoded contents. -/
+ structure LoadableElfFile where
+   elf            : ElfFile
+   isLoadable     : elf.IsLoadable
+@@ -198,18 +192,8 @@ structure LoadableElfFile where
+ def LoadableElfFile.toParsedElf (le : LoadableElfFile) : ParsedElf :=
+   ⟨le.elf, le.isLoadable.toIsValid⟩
+ 
+-/-- Parse + verify all loader-coherence clauses.  Strictly stronger
+-    than `parse`: returns a `LoadableElfFile` carrying the same
+-    proofs that `Validate.validateBytes` checks at write time.
+-
+-    On `IsValid` failure: dispatches to the same per-clause
+-    `ParseError` variants as `parse`.  On `IsLoadable` failure (or
+-    one of the two extra clauses): returns a per-clause variant
+-    naming which loader-coherence invariant failed.
+-
+-    Use this when downstream code wants the stronger static
+-    guarantee — e.g., op-level `_preserves_loadable` theorems in
+-    ROADMAP §1.2.  Existing CLI flows continue to use `parse`. -/
++/-- Parse and check the typed geometry, reporting the first failing clause.
++    Emitted-image validation separately reads the declared section extents. -/
+ def parseLoadable (bs : ByteArray) :
+     Except Patchelf.Elf.ParseError LoadableElfFile := do
+   let pe ← parse bs
+diff --git a/lean/Patchelf/Elf/Validate.lean b/lean/Patchelf/Elf/Validate.lean
+index 5f532192c..a333d1520 100644
+--- a/lean/Patchelf/Elf/Validate.lean
++++ b/lean/Patchelf/Elf/Validate.lean
+@@ -1,18 +1,7 @@
+ /-
+-  Pre-write validator: refuse to write a non-loadable binary.
+-
+-  The encoder pipeline (`growEOF` + `syncDtAddrTagsInFile`) handles
+-  the common ET_DYN cases, but corner cases (e.g. binaries with a
+-  large BSS in the last PT_LOAD, like coreutils `ls`) fall back to
+-  `layoutForEncoding`'s repack — which doesn't preserve PT_LOAD
+-  coverage and produces bytes the kernel rejects at exec.
+-
+-  This module is the safety net: it re-parses the post-encode bytes,
+-  decidably checks loader coherence (PT_LOAD congruence, every
+-  SHF_ALLOC section in some PT_LOAD's file range, agreement of
+-  PT_INTERP/PT_DYNAMIC offsets), and surfaces a structured failure
+-  on any violation.  The CLI wires it in front of every write so a
+-  failed validation is `exit nonzero, file unchanged on disk`.
++  Validation for callers that check an emitted ELF64 image. The byte-level
++  entry points check declared section ranges against the emitted file and
++  use the parsed image for the remaining section and program predicates.
+ -/
+ module
+ 
+@@ -109,7 +98,7 @@ def validateElfFileWithSupport (e : ElfFile) (support : Bool × Bool) (preserved
+     | some i => .error (.sectionFileOutsidePtLoad i)
+     | none   => .ok ()
+ 
+-/-- Typed writer geometry retains its historical stronger ordered separation. -/
++/-- Check section geometry using the sizes of the decoded contents. -/
+ def validateElfFile (e : ElfFile) (preservedEmptySegments := false)
+     (dynamicPool symbolPool : Option StringTable := e.dynstr) : Except ValidateFailure Unit :=
+   validateElfFileWithSupport e (decide e.sectionsNonOverlapping, decide e.shdrSectionDisjoint)
+@@ -139,7 +128,7 @@ def validateBytesAtPools (bs : ByteArray) (dynamicIndex symbolIndex : Nat) : Exc
+   let some (.strtab symbolPool) := e.contentAt (some symbolIndex) | throw .isValidFailed
+   validateImageSections bs e (dynamicPool := some dynamicPool) (symbolPool := some symbolPool)
+ 
+-/-- Decidable predicate for the checked output representation.
++/-- Decidable loadability predicate on the typed representation.
+ 
+     Equivalent to `parseLoadable bs = .ok _`, but stated in terms of
+     `parse` for backwards compatibility.  See `LoadableElfFile` for
