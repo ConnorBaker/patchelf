@@ -40,3 +40,13 @@ The runner extracts its original from the immutable Git fixture and invokes only
 Removing a direct dependency and removing a version requirement are different requests. On the cached MIPS executable, upstream removes either or both NEEDED names in source order. Removing libc.so.6 leaves a VERNEED provider named libc.so.6 with three GLIBC version requirements even when the resulting NEEDED list is empty. Removing only an absent name gives the exact cached input bytes. The checked request therefore filters the ordered NEEDED list, invalidates the named cache on change and retains the independently declared version requirements on these inputs. A consumer requiring absence of every reference to libc.so.6 would need a different contract. Run the script from this repository with the pinned C++ editor path as its argument. [Reference replay](versioned-removal.py) · [Five observations](versioned-removal.jsonl).
 
 The MIPS guest separates three outcomes of ordinary upstream removal. With the archived provider libraries installed and the stock guest glibc, the original executable, its cached copy, and removal of an absent name all return 46. Removing only the direct libc.so.6 entry also returns 46. Removing only libfoo.so reaches symbol lookup and fails on foo. Removing both leaves the preserved libc version requirements without a needed map and glibc fails during version checking. Both failures return 127, so the exit code alone does not distinguish them. The run sets a package-local library path explicitly. It exercises stock dynamic loading and makes no inference about Nix-specific cache lookup. To replay, append the authenticated qemu-mipsel-static path and the guest sysroot to the script arguments. [Guest outputs and distinct diagnostics](versioned-guests.jsonl) · [Original binary and guest hashes](../../foreign-official-mips-pages/version-filename-origin/results.json).
+
+
+The first ordinary Lean file-handler candidate produced the following independent stock-glibc results from that same cached input. Upstream's reader and readelf re-elected the same retained version requirements in all four files. The three candidate files lost the named cache. Once a native candidate is available, pass its path via `--editor` to the guest replay; the initial cache and query oracle continue to come from upstream.
+
+| Removed names | File SHA-256 prefix | Loader observation |
+| --- | --- | --- |
+| Original cache | e1cba0cb7309 | Returns 46 |
+| libfoo.so | 2d186baf7f3f | Symbol lookup fails on foo, exit 127 |
+| libc.so.6 | 87dcba3d1cfc | Returns 46 |
+| Both | 9cfa03eb1241 | Version check fails, exit 127 |

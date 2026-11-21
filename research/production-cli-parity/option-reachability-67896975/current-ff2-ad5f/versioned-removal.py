@@ -1,13 +1,22 @@
 """Compare dependency requests with version requirements on an upstream-built cache."""
+import argparse
 import gzip
 import json
 import os
 from pathlib import Path
 import subprocess
-import sys
 import tempfile
 
-editor = Path(sys.argv[1]).resolve()
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("reference", type=Path)
+parser.add_argument("qemu", nargs="?", type=Path)
+parser.add_argument("sysroot", nargs="?", type=Path)
+parser.add_argument("--editor", type=Path, help="editor under test, defaults to the reference")
+args = parser.parse_args()
+if (args.qemu is None) != (args.sysroot is None):
+    parser.error("supply both qemu and sysroot for guest checks")
+reference = args.reference.resolve()
+editor = (args.editor or reference).resolve()
 
 
 def version_requirements(path):
@@ -22,18 +31,18 @@ with tempfile.TemporaryDirectory() as work:
     orig, cache, dst = [folder / name for name in ("original", "cached", "delivered")]
     member = "471decca:research/production-cli-parity/foreign-official-mips-pages/version-filename-origin/source.gz"
     orig.write_bytes(gzip.decompress(subprocess.check_output(["git", "show", member])))
-    subprocess.run([editor, "--build-resolution-cache", "--output", cache, orig], check=True)
+    subprocess.run([reference, "--build-resolution-cache", "--output", cache, orig], check=True)
     versions = version_requirements(orig)
     assert versions == ["libc.so.6", "GLIBC_2.3.4", "GLIBC_2.0", "GLIBC_2.34"]
     assert version_requirements(cache) == versions
     def guest(path):
-        qemu, sysroot = sys.argv[2:4]
+        qemu, sysroot = args.qemu, args.sysroot
         clean = {k: v for k, v in os.environ.items() if k not in ("LD_LIBRARY_PATH", "QEMU_SET_ENV")}
         proc = subprocess.run([qemu, "-L", sysroot, "-E", "LD_LIBRARY_PATH=" + str(folder), path],
                               capture_output=True, text=True, env=clean)
         return proc.returncode, proc.stderr.replace(str(folder), "<package>").strip()
 
-    with_guest = len(sys.argv) == 4
+    with_guest = args.qemu is not None
     if with_guest:
         for name in ("libfoo", "libbar"):
             path = "471decca:research/production-cli-parity/foreign-official-mips-pages/version-filename-origin/"
@@ -45,7 +54,7 @@ with tempfile.TemporaryDirectory() as work:
                    ("absent", "libc.so.6"), ("absent",)]:
         flags = [word for name in remove for word in ("--remove-needed", name)]
         subprocess.run([editor, *flags, "--output", dst, cache], check=True)
-        needed = subprocess.check_output([editor, "--print-needed", dst], text=True).splitlines()
+        needed = subprocess.check_output([reference, "--print-needed", dst], text=True).splitlines()
         assert needed == [name for name in ("libfoo.so", "libc.so.6") if name not in remove]
         assert version_requirements(dst) == versions
         identical = dst.read_bytes() == cache.read_bytes()
