@@ -80,6 +80,10 @@ def check(a):
         for n in filter(lambda n:not is_product(n),order):verify(n,upper,True)
         for n in ('MovedCleanup','MovedSites'):cmd(sdk/'leanchecker',n)
         print('verified',len(order),'modules and both roots',flush=True)
+        if a.retention_report:
+            report = a.retention_report.resolve()
+            subprocess.run([sys.executable, parent/'clean-retention/replay.py', sdk,
+                            upper, lower, fixture, report], check=True, cwd=work, env=env)
         editor = None
         if a.editor:
             editor = a.editor.resolve()
@@ -122,5 +126,6 @@ if __name__=='__main__':
     parser.add_argument('--lower',type=Path,help='exact flat 74 product source/facet tier; verifies all recorded facet hashes. Omit for a new source-bound compile with fresh local artifacts.')
     parser.add_argument('--cli',type=Path,help='Lean CLI Git checkout containing 7802da01')
     parser.add_argument('--editor',type=Path,help='optional verified 74 executable or .zst archive for actual normal FORCE comparison')
+    parser.add_argument('--retention-report',type=Path,help='also verify post-cleanup retention using this same compiled prefix and write its report to DIR')
     parser.add_argument('--case',action='append',choices=['installed','adjacent','suffix','object','versionAlias','marker'])
     check(parser.parse_args())
