@@ -1,0 +1,66 @@
+[
+  {
+    "source": "add-needed-anchor",
+    "source_sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "argv": [
+      "--build-resolution-cache"
+    ],
+    "destination": "add-needed-anchor-build-only",
+    "status": 0,
+    "stdout": "",
+    "stderr": "warning: --build-resolution-cache: no DT_NEEDED entries or run path to resolve; no cache written\n",
+    "output_sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "output_size": 8184,
+    "unchanged": true,
+    "sentinel_preserved": false
+  },
+  {
+    "source": "add-needed-anchor",
+    "source_sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+    "argv": [
+      "--set-rpath",
+      "$ORIGIN",
+      "--build-resolution-cache"
+    ],
+    "destination": "add-needed-anchor-set-and-build",
+    "status": -6,
+    "stdout": "",
+    "stderr": "reference-patchelf: /tmp/patchelf-production-suite-mo5suxcq/direct/up/src/patchelf.cc:1094: void ElfFile<Elf_Ehdr, Elf_Phdr, Elf_Shdr, Elf_Nhdr, Elf_Addr, Elf_Off, Elf_Dyn, Elf_Sym, Elf_Versym, Elf_Verdef, Elf_Verdaux, Elf_Verneed, Elf_Vernaux, Elf_Rel, Elf_Rela, ElfClass>::rewriteSectionsExecutable() [with Elf_Ehdr = Elf32_Ehdr; Elf_Phdr = Elf32_Phdr; Elf_Shdr = Elf32_Shdr; Elf_Nhdr = Elf32_Nhdr; Elf_Addr = unsigned int; Elf_Off = unsigned int; Elf_Dyn = Elf32_Dyn; Elf_Sym = Elf32_Sym; Elf_Versym = short unsigned int; Elf_Verdef = Elf32_Verdef; Elf_Verdaux = Elf32_Verdaux; Elf_Verneed = Elf32_Verneed; Elf_Vernaux = Elf32_Vernaux; Elf_Rel = Elf32_Rel; Elf_Rela = Elf32_Rela; unsigned int ElfClass = 32]: Assertion `lastReplaced + 1 < shdrs.size()' failed.\n",
+    "output_sha256": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "output_size": 8,
+    "unchanged": false,
+    "sentinel_preserved": true
+  },
+  {
+    "source": "add-needed-anchor-stripped",
+    "source_sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+    "argv": [
+      "--build-resolution-cache"
+    ],
+    "destination": "add-needed-anchor-stripped-build-only",
+    "status": 0,
+    "stdout": "",
+    "stderr": "warning: --build-resolution-cache: no DT_NEEDED entries or run path to resolve; no cache written\n",
+    "output_sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+    "output_size": 3436,
+    "unchanged": true,
+    "sentinel_preserved": false
+  },
+  {
+    "source": "add-needed-anchor-stripped",
+    "source_sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+    "argv": [
+      "--set-rpath",
+      "$ORIGIN",
+      "--build-resolution-cache"
+    ],
+    "destination": "add-needed-anchor-stripped-set-and-build",
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "output_sha256": "f48fc746a718e132fadbd5f7ae61e1a52f065a9c4957d7bec825cf44aef7a6c8",
+    "output_size": 12368,
+    "unchanged": false,
+    "sentinel_preserved": false
+  }
+]

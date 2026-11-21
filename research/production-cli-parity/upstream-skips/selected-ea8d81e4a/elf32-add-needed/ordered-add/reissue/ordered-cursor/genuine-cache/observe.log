@@ -1,0 +1,47 @@
+FILE inputs/add-needed-anchor size 8184
+cursor some { pos := 134227376, len := 2448 }
+original-cursor readings Except.ok [["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"]]
+cache-free Except.ok ()
+runtime-cache-count Except.ok 0
+named-cache cannot find section '.note.nixos.ldcache'
+FILE inputs/add-needed-anchor-stripped size 3436
+cursor some { pos := 134227376, len := 1796 }
+original-cursor readings Except.ok [["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"]]
+cache-free Except.ok ()
+runtime-cache-count Except.ok 0
+named-cache cannot find section '.note.nixos.ldcache'
+FILE add-needed-anchor-build-only size 8184
+cursor some { pos := 134227376, len := 2448 }
+original-cursor readings Except.ok [["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"]]
+cache-free Except.ok ()
+runtime-cache-count Except.ok 0
+named-cache cannot find section '.note.nixos.ldcache'
+FILE add-needed-anchor-stripped-build-only size 3436
+cursor some { pos := 134227376, len := 1796 }
+original-cursor readings Except.ok [["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"]]
+cache-free Except.ok ()
+runtime-cache-count Except.ok 0
+named-cache cannot find section '.note.nixos.ldcache'
+FILE add-needed-anchor-stripped-set-and-build size 12368
+cursor none
+original-cursor readings Except.ok [["ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+  "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+  "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"],
+ ["libbar.so", "libfoo.so", "libc.so.6"]]
+cache-free Except.error "cached foreign replacement requires cache policy"
+runtime-cache-count Except.ok 1
+named-cache kind 7 file { pos := 12288, len := 80 } address 285224960

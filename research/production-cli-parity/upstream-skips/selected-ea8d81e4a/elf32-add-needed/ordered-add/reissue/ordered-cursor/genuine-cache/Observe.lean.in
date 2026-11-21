@@ -1,0 +1,24 @@
+import Patchelf.Main
+open Patchelf Elf ClassView
+#eval show IO Unit from do
+  let root := @ROOT@
+  for name in ["inputs/add-needed-anchor","inputs/add-needed-anchor-stripped",
+      "add-needed-anchor-build-only","add-needed-anchor-stripped-build-only",
+      "add-needed-anchor-stripped-set-and-build"] do
+    let b ← IO.FS.readBinFile (root++name)
+    IO.println s!"FILE {name} size {b.size}"
+    IO.println s!"cursor {repr (OrderedAdd.dependencyCursor b)}"
+    let before ← IO.FS.readBinFile (root++"inputs/"++(if (name.splitOn "-stripped").length > 1 then "add-needed-anchor-stripped" else "add-needed-anchor"))
+    match OrderedAdd.dependencyCursor before with
+    | none => IO.println "original has no cursor"
+    | some q =>
+      let readings := (OrderedAdd.dependencyReadings b q).map (List.map (List.map String.fromUTF8!))
+      IO.println s!"original-cursor readings {repr readings}"
+    IO.println s!"cache-free {repr (((StoredNeeded.noRuntimeCache b.size).run b).map (fun _ => ())) }"
+    match view b with
+    | .error e => IO.println s!"view-error {e}"
+    | .ok v =>
+      IO.println s!"runtime-cache-count {repr ((v.runtimeCacheNotes b).map List.length)}"
+      match v.section b ".note.nixos.ldcache" with
+      | .error e => IO.println s!"named-cache {e}"
+      | .ok sec => IO.println s!"named-cache kind {sec.kind} file {repr sec.file} address {sec.addr}"
