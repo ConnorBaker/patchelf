@@ -1,0 +1,239 @@
+{
+  "editor_sha": "e723ae6fde2df65c01f859151ab1155215b98d8e2d99cda6cc013f151d8024ec",
+  "request": "$ORIGIN/../lib",
+  "source": "/home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7",
+  "original_pool_first_nonzero_index": 1,
+  "original_rx_end": 983144,
+  "probe_relative_va": 983145,
+  "probe_file_offset": 983145,
+  "images": {
+    "original": {
+      "sha": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "loads": [
+        {
+          "index": 0,
+          "flags": 5,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 983144,
+          "memsz": 983144,
+          "align": 65536
+        },
+        {
+          "index": 1,
+          "flags": 6,
+          "offset": 1044528,
+          "vaddr": 1110064,
+          "filesz": 4152,
+          "memsz": 4200,
+          "align": 65536
+        }
+      ],
+      "pool_offset": 29240,
+      "pool_size": 15125,
+      "file_byte": 0,
+      "rounded_load_model": {
+        "4096": [
+          {
+            "index": 0,
+            "load_flags": 5,
+            "relative_va": 983145,
+            "nominal_file_extent": false
+          }
+        ],
+        "16384": [
+          {
+            "index": 0,
+            "load_flags": 5,
+            "relative_va": 983145,
+            "nominal_file_extent": false
+          }
+        ],
+        "65536": [
+          {
+            "index": 0,
+            "load_flags": 5,
+            "relative_va": 983145,
+            "nominal_file_extent": false
+          },
+          {
+            "index": 1,
+            "load_flags": 6,
+            "relative_va": 1048681,
+            "nominal_file_extent": false
+          }
+        ]
+      },
+      "native": {
+        "page": 4096,
+        "maps": [
+          {
+            "start": 0,
+            "stop": 987136,
+            "offset": 0,
+            "permissions": "r-xp"
+          },
+          {
+            "start": 987136,
+            "stop": 1110016,
+            "offset": 987136,
+            "permissions": "---p"
+          },
+          {
+            "start": 1110016,
+            "stop": 1114112,
+            "offset": 1044480,
+            "permissions": "r--p"
+          },
+          {
+            "start": 1114112,
+            "stop": 1118208,
+            "offset": 1048576,
+            "permissions": "rw-p"
+          }
+        ],
+        "readable_aliases": [
+          {
+            "relative_va": 983145,
+            "permissions": "r-xp",
+            "file_offset": 983145,
+            "value": 0
+          }
+        ],
+        "version": 10507,
+        "objects": {
+          "g_debuglevel": {
+            "relative_va": 1114220,
+            "value": 0
+          },
+          "g_ZSTD_threading_useless_symbol": {
+            "relative_va": 1114224,
+            "value": 0
+          }
+        },
+        "region_at_other_modeled_64k_address": [
+          {
+            "start": 987136,
+            "stop": 1110016,
+            "offset": 987136,
+            "permissions": "---p"
+          }
+        ]
+      }
+    },
+    "edited": {
+      "sha": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+      "loads": [
+        {
+          "index": 0,
+          "flags": 5,
+          "offset": 0,
+          "vaddr": 0,
+          "filesz": 998284,
+          "memsz": 998284,
+          "align": 65536
+        },
+        {
+          "index": 1,
+          "flags": 6,
+          "offset": 1044528,
+          "vaddr": 1110064,
+          "filesz": 4152,
+          "memsz": 4200,
+          "align": 65536
+        }
+      ],
+      "pool_offset": 983144,
+      "pool_size": 15140,
+      "file_byte": 95,
+      "rounded_load_model": {
+        "4096": [
+          {
+            "index": 0,
+            "load_flags": 5,
+            "relative_va": 983145,
+            "nominal_file_extent": true
+          }
+        ],
+        "16384": [
+          {
+            "index": 0,
+            "load_flags": 5,
+            "relative_va": 983145,
+            "nominal_file_extent": true
+          }
+        ],
+        "65536": [
+          {
+            "index": 0,
+            "load_flags": 5,
+            "relative_va": 983145,
+            "nominal_file_extent": true
+          },
+          {
+            "index": 1,
+            "load_flags": 6,
+            "relative_va": 1048681,
+            "nominal_file_extent": false
+          }
+        ]
+      },
+      "native": {
+        "page": 4096,
+        "maps": [
+          {
+            "start": 0,
+            "stop": 999424,
+            "offset": 0,
+            "permissions": "r-xp"
+          },
+          {
+            "start": 999424,
+            "stop": 1110016,
+            "offset": 999424,
+            "permissions": "---p"
+          },
+          {
+            "start": 1110016,
+            "stop": 1114112,
+            "offset": 1044480,
+            "permissions": "r--p"
+          },
+          {
+            "start": 1114112,
+            "stop": 1118208,
+            "offset": 1048576,
+            "permissions": "rw-p"
+          }
+        ],
+        "readable_aliases": [
+          {
+            "relative_va": 983145,
+            "permissions": "r-xp",
+            "file_offset": 983145,
+            "value": 95
+          }
+        ],
+        "version": 10507,
+        "objects": {
+          "g_debuglevel": {
+            "relative_va": 1114220,
+            "value": 0
+          },
+          "g_ZSTD_threading_useless_symbol": {
+            "relative_va": 1114224,
+            "value": 0
+          }
+        },
+        "region_at_other_modeled_64k_address": [
+          {
+            "start": 999424,
+            "stop": 1110016,
+            "offset": 999424,
+            "permissions": "---p"
+          }
+        ]
+      }
+    }
+  }
+}
