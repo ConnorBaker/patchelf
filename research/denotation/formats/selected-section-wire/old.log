@@ -1,0 +1,13 @@
+i386 OK #[Except.ok (some "libc.so.6")]
+powerpc OK #[Except.ok (some "libc.so.6")]
+amd64 OK #[Except.ok (some "libc.so.6")]
+ppc64 OK #[Except.ok (some "libtest.so")]
+i386-cut ERROR section header table out of bounds
+powerpc-cut ERROR section header table out of bounds
+amd64-cut ERROR section header table out of bounds
+ppc64-cut ERROR section header table out of bounds
+partial false false: 48042 Except.error "value or location out of range for Patchelf.Elf.ClassView.Slot.name"
+partial false true: 2864381952 Except.error "value or location out of range for Patchelf.Elf.ClassView.Slot.name"
+partial true false: 48042 Except.error "value or location out of range for Patchelf.Elf.ClassView.Slot.name"
+partial true true: 2864381952 Except.error "value or location out of range for Patchelf.Elf.ClassView.Slot.name"
+typed truncated name=48042 flags=0

@@ -1,0 +1,104 @@
+--- a/lean/Patchelf/Elf/SchemaDSL.lean
++++ b/lean/Patchelf/Elf/SchemaDSL.lean
+@@ -1215,4 +1215,21 @@
+     cmds.forM elabCommand
+   | _ => throwUnsupportedSyntax
+ 
++/-- Fixed-order fields; in this profile u64 widths scale with the ELF word. -/
++syntax elfWordField := elfSchemaField " => " ident
++elab "elf_word_schema " typeName:ident ":=" total:num layout:ident slotType:ident
++    opts:elfSchemaOpt* entries:elfWordField* : command => do
++  let mut fields := #[]
++  let mut cells := #[]
++  for entry in entries do
++    let `(elfWordField| $field => $slot:ident) := entry | throwUnsupportedSyntax
++    fields := fields.push field
++    let spec ← parseFieldStx field
++    let width ← if spec.byteSize == 8 then `(word) else
++      pure (Syntax.mkNumLit (toString spec.byteSize) : Term)
++    let label := mkIdent (slotType.getId ++ slot.getId)
++    cells := cells.push (← `(($label, $width)))
++  elabCommand (← `(elf_schema $typeName := $total $opts:elfSchemaOpt* $fields:elfSchemaField*))
++  elabCommand (← `(def $layout (word : Nat) : List ($slotType × Nat) := [$cells,*]))
++
+ end Patchelf.Elf.SchemaDSL
+--- a/lean/Patchelf/Elf/Schemas.lean
++++ b/lean/Patchelf/Elf/Schemas.lean
+@@ -246,21 +246,31 @@
+ 
+ /-! ## SectionHeader (64 bytes, mixed wrapped/unwrapped) -/
+ 
+-elf_schema SectionHeader := 64
++namespace ClassView
++inductive Slot where
++  | ident | kind | machine | version | entry | phoff | shoff | flags
++  | ehsize | phentsize | phnum | shentsize | shnum | shstrndx
++  | offset | address | physicalAddress | fileSize | memorySize | alignment
++  | name | link | info | entrySize | tag | value
++  deriving BEq, Repr
++
++end ClassView
++
++elf_word_schema SectionHeader := 64 SectionHeader.wireLayout ClassView.Slot
+   decode_as decodeShdr
+   roundtrip_as SectionHeader_write_decodeShdr_extract
+   bytewidth_as shdr
+   with_array_decoder decodeShdrs
+-  name      : u32 @ 0
+-  type      : u32 @ 4  wrap ShType raw
+-  flags     : u64 @ 8
+-  addr      : u64 @ 16 wrap_nat VirtualAddr val
+-  offset    : u64 @ 24 wrap_nat FileOffset val
+-  size      : u64 @ 32 wrap_nat ByteSize val
+-  link      : u32 @ 40
+-  info      : u32 @ 44
+-  addralign : u64 @ 48 wrap_nat Alignment val
+-  entsize   : u64 @ 56 wrap_nat ByteSize val
++  name      : u32 @ 0 => name
++  type      : u32 @ 4  wrap ShType raw => kind
++  flags     : u64 @ 8 => flags
++  addr      : u64 @ 16 wrap_nat VirtualAddr val => address
++  offset    : u64 @ 24 wrap_nat FileOffset val => offset
++  size      : u64 @ 32 wrap_nat ByteSize val => fileSize
++  link      : u32 @ 40 => link
++  info      : u32 @ 44 => info
++  addralign : u64 @ 48 wrap_nat Alignment val => alignment
++  entsize   : u64 @ 56 wrap_nat ByteSize val => entrySize
+ 
+ -- `SectionHeader_decode_write` is DSL-emitted from the `elf_schema`
+ -- declaration above.
+--- a/lean/Patchelf/Elf/ClassView.lean
++++ b/lean/Patchelf/Elf/ClassView.lean
+@@ -1,6 +1,7 @@
+ module
+ 
+ public import Patchelf.Elf.InterpSection
++public import Patchelf.Elf.Schemas
+ 
+ @[expose] public section
+ namespace Patchelf.Elf.ClassView
+@@ -37,13 +38,6 @@
+ /- Field declarations from the class-indexed gABI schemas in
+    research/denotation/formats/Format.lean. A field has one location for
+    observation and construction. The production carrier here is ByteArray. -/
+-inductive Slot where
+-  | ident | kind | machine | version | entry | phoff | shoff | flags
+-  | ehsize | phentsize | phnum | shentsize | shnum | shstrndx
+-  | offset | address | physicalAddress | fileSize | memorySize | alignment
+-  | name | link | info | entrySize | tag | value
+-  deriving BEq, Repr
+-
+ abbrev Schema := List (Slot × Nat)
+ 
+ def Schema.size (schema : Schema) := (schema.map Prod.snd).sum
+@@ -68,9 +62,7 @@
+      (.fileSize,w),(.memorySize,w),(.flags,4),(.alignment,w)]
+ 
+ def Format.sectionTable (f : Format) : Schema :=
+-  let w := f.word
+-  [(.name,4),(.kind,4),(.flags,w),(.address,w),(.offset,w),(.fileSize,w),
+-   (.link,4),(.info,4),(.alignment,w),(.entrySize,w)]
++  SectionHeader.wireLayout f.word
+ 
+ def Format.dynamic (f : Format) : Schema := [(.tag,f.word),(.value,f.word)]
+ 
