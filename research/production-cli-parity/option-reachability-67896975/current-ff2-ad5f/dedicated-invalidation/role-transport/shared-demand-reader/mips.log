@@ -1,0 +1,16 @@
+cpp-cache libfoo.so Except.ok (Except.ok true, Except.ok (), true, 10, [], Except.ok (), Except.ok ())
+cpp-cache libc.so.6 Except.ok (Except.ok true, Except.ok (), true, 10, [], Except.ok (), Except.ok ())
+version-alias.so libfoo.so Except.ok (Except.error "original runtime file interval conflicts",
+ Except.ok (),
+ true,
+ 0,
+ ["original runtime file interval conflicts"],
+ Except.ok (),
+ Except.error "invalid version auxiliary descriptor")
+version-alias.so libc.so.6 Except.ok (Except.error "original runtime file interval conflicts",
+ Except.ok (),
+ true,
+ 0,
+ ["original runtime file interval conflicts"],
+ Except.ok (),
+ Except.error "invalid version auxiliary descriptor")

@@ -1,0 +1,37 @@
+# GNU version records through one virtual read operation
+
+The existing ELF observer reads each 16-byte VERNEED parent and auxiliary using `View.runtimeBytes`. Its pool, format, starting address and file-size budget already determine the rest of the traversal. Extracting the read operation lets a source-qualified caller run the actual traversal on projected cells. The proof obligation at one read is that success with bytes implies success with the same bytes in the actual reader. The projected reader can refuse an address.
+
+The one-file product proposal b59831681093257d0cad537f7fbe03df3dc6c3ff on 4f4160d10 adds 11 physical lines. It exposes `auxiliaryWith`, `demandWith` and the writable-site adapter `materialize`. The existing public functions retain their names, arguments and result types. The 4.29.1 compiler and kernel verified equality of **each complete former function** with its new wrapper by reflexivity. This covers zero counts, descriptor and string errors, per-record address checks, next-link checks, first termination, exhaustion of the original file-size fuel, and the adapter’s origin checks and diagnostic order. The exact old bodies appear in Compatibility.lean. The proposal adds no semantic interpretation of its own. Native code generation and the full installed-product reverse were outside this comparison.
+
+## Consumption and cost
+
+The comparison uses two real endpoints. The mixed caller `MixedStorage.qualify` feeds projected parent and auxiliary bytes from `MixedStorage.chunk` into `demandWith`, carries the earlier one-parent resource condition, and uses the same origin-based materialization as the mutation adapter. Its old independent auxiliary recursion and single-parent decoder leave `ProjectChangedGroup`. The MIPS caller `CacheRemoval.both` runs the same traversal on `ModeObjects.protectedRead` pertaining to both original and final images. This proves preservation of actual `readChain` without transporting an indexed list of parent and auxiliary records after decoding it. Its SysV export reader shares the same success-refinement laws for bind and list iteration.
+
+| Actual kernel endpoint | Prior modules / physical lines / import edges | Shared traversal |
+| --- | ---: | ---: |
+| Mixed path and needed qualification | 107 / 24,103 / 213 | 109 / 24,165 / 216 |
+| Two MIPS cache-removal guards | 163 / 34,745 / 370 | 159 / 34,376 / 367 |
+| Distinct union of both endpoints | **202 / 37,320 / 435** | **203 / 37,318 / 439** |
+
+Both sides of the joint comparison were compiled into one importable module per side and independently kernel-checked. The table counts the reachable modules under its two imports and excludes the same four-line diagnostic import on each side. All common compiled sources and dependency artifacts matched. The mixed operation uses 4f4160d10 and the MIPS publisher uses c326. Their actual callable declarations coexist in this verified union, which is not a claim about the entirety of the later 4f normal Flags module. The new MIPS closure drops AuxiliaryFoldEq, FreshPool, ModeChainRead, ParentFold, ParentTransport and PoolRecords. The mixed caller still imports five of these via other uses. The initial attempt kept the separate symbol-reader bind/list lemmas and increased the joint cost by 18 lines. Sharing those actual lemmas under their established names brought the change to **two fewer lines**, with four additional direct edges. The current 80-line MIPS terminal with the original BEq self-comparison removed also compiled and passed the joint kernel on both sides. Subtract one line from both union totals for that pair.
+
+The table charges the complete 49-line comparison-only Traverse.lean, which defines the exact proposal traversal and proves its specializations equal the already compiled production readers by reflexivity. Refinement.lean has 48 lines and is included on both new call paths. This arrangement permits checking both real endpoints without rebuilding their whole product. On a completed installed reverse, substituting the +11 product change for the 49-line facade would give 40 fewer joint lines if the rest of the source remained identical. That is a source count estimate. The observed joint reduction is two. This change has a modest code-size case and a stronger implementation-sharing case. Its recommendation depends on whether the installed projected-read API will be a maintained client boundary.
+
+## Where success refinement matters
+
+The mixed reader requires a contiguous file origin for every projected record. On the genuine cached MIPS input, the actual GNU version section contains one 64-byte group. Splitting its first header into two eight-byte page layers preserves the complete original demand, including addresses, provider, ordered indexed auxiliary values and recorded read spans. The contiguous-origin projected reader and writable-site adapter both return `no single runtime file origin`. This is a control of the actual read operations using the genuine bytes and explicitly supplied split mappings. It does not assert that the original ELF loader elected those custom mappings. The runtime semantic reader can assemble noncontiguous bytes. An unavailable address beyond a terminated chain is never consulted.
+
+For the mixed operation, the default source and the 64, 65, 255 and 256 width variants qualified with eleven assignments. Width 63 refused at the auxiliary name. Width 257 exceeded bounded storage search. The MIPS coupled qualifiers accepted both genuine removals; the alias still refused the conflicting writable NOTE record. Its proof-side diagnostic is now the original runtime interval conflict instead of the legacy path-tag explanation. The independent four-byte debugger-displacement control still distinguishes the two publishing guards.
+
+The production function equalities preserve all old errors and fuel. The proof qualifiers are separate executable functions: the new mixed qualifier can traverse a second parent before checking the single-parent condition, and source resource errors can consequently be reported in a different order. The mixed whole qualifier still tests its own projected meanings against the package request. This change derives its GNU record readback only. Neither a whole-command independent eligibility theorem nor new package/native parity results follow from changing the traversal.
+
+## Replay
+
+Supply the 06ac6d324 `joint-source-4f` mixed Q tier and the 278fe13ba `role-transport` MIPS tier using as many `--prefix` arguments as needed. The following command resolves each source and compiled artifact by digest across those prefixes.
+
+```sh
+python3 replay.py --sdk "$SDK/bin" --research "$RESEARCH" --prefix "$MIXED" --prefix "$MIXED_LOWER" --prefix "$MIPS" --prefix "$MIPS_LOWER"
+```
+
+It checks both parent and changed import graphs, regenerates the exact changed modules, compiles both actual joint imports, checks the kernels, checks the three installed reader equalities and one-way refinement on the one-module product reverse, and reconstructs all four control logs. A first replay invocation pointed only at a private hardlink overlay where one SymbolPair source had followed an edit. The digest check rejected it before any compiler launch. The separate unchanged parent tiers supply the original source by its recorded SHA. The sources and reproducible product patch are in this packet. The two older packets supply the frozen drivers and MIPS fixtures. No native editor is built.
