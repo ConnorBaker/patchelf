@@ -8,7 +8,10 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--sdk", type=Path, required=True)
 parser.add_argument("--base", type=Path, required=True, help="compiler prefix containing the recorded original 53 project modules")
 parser.add_argument("--reelection", action="store_true", help="also recheck original header fields, linked and direct mapped reader conclusions")
+parser.add_argument("--observers", action="store_true", help="also recheck post-repair and original provider relocation observations")
 args = parser.parse_args()
+if args.observers:
+    args.reelection = True
 sdk, base = args.sdk.resolve() / "bin", args.base.resolve()
 pins = json.loads((packet / "bindings.json").read_text())
 result = json.loads((packet / "results.json").read_text())
@@ -110,4 +113,6 @@ with tempfile.TemporaryDirectory(prefix="mips-field-image-") as tmp:
                 control = run(sdk / "lean", "-DwarningAsError=true", "--run", "Control.lean", f, capture_output=True, text=True)
                 assert control.stdout.splitlines() == claims["withdrawals"]
         assert sha(out) == rec["shared"]["sha256"]
+    if args.observers:
+        run(sys.executable, packet / "observers" / "rebind.py")
 print("Replayed 2 source witnesses, 2 public files and 45 single-assignment withdrawals")

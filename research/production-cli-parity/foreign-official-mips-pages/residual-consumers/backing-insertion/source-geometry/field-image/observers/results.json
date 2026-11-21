@@ -1,0 +1,78 @@
+{
+  "researchBase": "54d9feeae8cf00203810a2b38f60bb3a05eb5a51",
+  "sources": {
+    "free.elf": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+    "occupied.elf": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+    "provider.elf": "46390eb5071d3fa30b6968da447f5b606910629f09e8f34cd97500215803a3df",
+    "provider.elf.prepared": "3d649928250fb34127f8b565a0e1ba0b40f71f997aefeaf27baf52f44b4030a4",
+    "provider.elf.occupied": "b957eb243a2a355c1eec52d7afeb4ac6e6d04f278b02808d715e0a4608499af4"
+  },
+  "graphs": {
+    "OriginalCases": [
+      81,
+      21594,
+      155
+    ],
+    "ReviewFinish": [
+      77,
+      21365,
+      147
+    ],
+    "ProviderScrub": [
+      61,
+      20405,
+      124
+    ],
+    "SoleRetained": [
+      70,
+      21095,
+      135
+    ],
+    "ScrubRelocations": [
+      59,
+      20349,
+      122
+    ],
+    "Repair": [
+      70,
+      20995,
+      135
+    ]
+  },
+  "joined": [
+    80,
+    21606,
+    152
+  ],
+  "historicalUnion": [
+    88,
+    23371
+  ],
+  "executable": [
+    53,
+    19556,
+    112
+  ],
+  "cases": {
+    "free": [
+      "(debug repair original ordinal/relative value, (28, (15, 130428)))",
+      "(original DYNAMIC and pool/row LOAD ordinals, (6, (4, 4)))",
+      "(original/derived header table, (69820, (69820, (original/derived names, (69411, 69411)))))",
+      "(0, (10, (28, (5, (#[(1, (some libfoo.so)), (1, (some libc.so.6)), (15, (some /nonexistent:$ORIGIN/libs))], #[(1, (some /nonexistent))])))))"
+    ],
+    "occupied": [
+      "(debug repair original ordinal/relative value, (28, (15, 130428)))",
+      "(original DYNAMIC and pool/row LOAD ordinals, (6, (4, 4)))",
+      "(original/derived header table, (69820, (135356, (original/derived names, (69411, 134947)))))",
+      "(65536, (35, (28, (5, (#[(1, (some libfoo.so)), (1, (some libc.so.6)), (15, (some /nonexistent:$ORIGIN/libs))], #[(1, (some /nonexistent))])))))"
+    ],
+    "original": [
+      "(provider/free, (0, ([(1208, 32)], (1, (1, (70512, 70512))))))",
+      "(provider/occupied, (65536, ([(1208, 32)], (1, (1, (70512, 136048))))))"
+    ],
+    "scrub": [
+      "(provider/free, (1944, (12, (756, (12, (1208, 32))))))",
+      "(provider/occupied, (1944, (12, (756, (12, (1208, 32))))))"
+    ]
+  }
+}

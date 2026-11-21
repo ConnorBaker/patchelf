@@ -1,0 +1,23 @@
+--- Review.lean
++++ ReviewFinish.lean
+@@ -1,5 +1,5 @@
+ import Caller
+-import DirectWitness
++import DebugWitness
+ open Patchelf Elf ClassView Fields Patchelf.Research.Growth
+ 
+ private def fromWords : (ws : List PlacementWrite) → Option {es : List Assignment // ws=es.map Assignment.write}
+@@ -74,6 +74,13 @@
+         obtain ⟨out,hout,_,linked,_⟩ := _finalLinked
+         exact ⟨out,hout,linked,Columns.runtime v p m es ⟨words,hm,n,c,fit,fs⟩ geo hout dyn.file rows
+           ⟨dv,al,room,qs,ac,st⟩ rights.down old text payload safe (okOf srcRefs)⟩
++      let ⟨originalRows,idx,rel,debug⟩ ← IO.ofExcept (Columns.debugSource v p m es dyn rows)
++      have _after : ∃ out, p.emit=.ok out ∧
++          (do repairMipsRldMap v p.staged (← view out) out)=.ok out ∧
++          (do (← view out).dynamicStrings out)=.ok refs := by
++        obtain ⟨out,em,_,linked,_⟩ := _finalLinked
++        exact ⟨out,em,Columns.repaired v p m es ⟨words,hm,n,c,fit,fs⟩ geo ns dyRole em rows ⟨dv,al,room,qs,ac,st⟩ debug.down,linked⟩
++      IO.println ("debug repair original ordinal/relative value",originalRows.size,idx,rel)
+       IO.println ("original DYNAMIC and pool/row LOAD ordinals",di.val,pi.val,oi.val)
+       IO.println ("original/derived header table",v.sht.pos,w.sht.pos,"original/derived names",area.pos,(Surfaced p area).pos)
+       -- Compare the other consumer selections only after proving source admission for this scan.

@@ -1,0 +1,177 @@
+{
+  "AdmitScrub": {
+    "artifact": "84b78cd22a1942a1ef8c18345f788051a8e54d6b5070285512f12d641947ccd3",
+    "imports": [
+      "ScrubRelocations"
+    ],
+    "lines": 22,
+    "source": "96936a8e941455c6d432b0c92e9a8e08498ff04abe4a5d838f3f303098b38aab"
+  },
+  "Arithmetic": {
+    "artifact": "43d0673f22b5218dd60017e9ccfc914d4923ce8574ed986afb1d7df8a518cd6e",
+    "imports": [
+      "Patchelf.Elf.ClassPlacement"
+    ],
+    "lines": 15,
+    "source": "0a944ed44882be29568dccc0a6b6378bace82341545bae58abfe4a6bb9251971"
+  },
+  "DebugWitness": {
+    "artifact": "c0445206ecbf9b0059fa61a84e086bc7c76cb6884424ca60e521f0df4032566e",
+    "imports": [
+      "Repair",
+      "DirectWitness"
+    ],
+    "lines": 41,
+    "source": "221a45809223a319fce185ef6b01eeb04414c210a7589f281dd332dcd2bca190"
+  },
+  "DebugWord": {
+    "artifact": "94e963499de48ba57f7e197ea2f822f670863e4fe330ff81cddb6bd7ad7913a9",
+    "imports": [
+      "Arithmetic",
+      "Scalar"
+    ],
+    "lines": 28,
+    "source": "d9c9f5496d8486463d1d50fa117b0df7ae7bb4491da919039ce5c0c54f490a8c"
+  },
+  "OriginalCases": {
+    "artifact": null,
+    "imports": [
+      "SoleProfileControl",
+      "AdmitScrub",
+      "DirectWitness",
+      "Patchelf.Elf.ClassPathSlot"
+    ],
+    "lines": 117,
+    "source": "1a344c150886d61fa5717239674d68125722be0092ceba02d068e3c6771ddd21"
+  },
+  "ProgramBacking": {
+    "artifact": "85a304f572aa4150502a5d52692e0088b7fda2db436633b15a76d7940d2e3e90",
+    "imports": [
+      "Patchelf.Elf.ClassPlacement"
+    ],
+    "lines": 19,
+    "source": "03382b60f3601fa8401b952d8ed63dcb35ae5d13a9e5472cac49e13941eda78d"
+  },
+  "ProviderScrub": {
+    "artifact": null,
+    "imports": [
+      "AdmitScrub"
+    ],
+    "lines": 34,
+    "source": "5b85fdc22c8a3e49127982d913b33524bdaaaa79099474cc1f72003df256bae6"
+  },
+  "Relocations": {
+    "artifact": "3804a33c649b1a5caff3e97bf5bb62bc1cf54c478c83c0ca0dd3180fe1845021",
+    "imports": [
+      "Patchelf.Elf.ClassPlacement",
+      "Patchelf.Elf.StoredNeeded"
+    ],
+    "lines": 168,
+    "source": "31ab47f43bc94719fee71c39a0a0bca20baf9e368d420cafcdee19c935b5ce94"
+  },
+  "Repair": {
+    "artifact": "ac3d11c4695f229823448cb34cfeea094a4f667e702db52e305cbc416dce6c85",
+    "imports": [
+      "Writable",
+      "Runtime",
+      "DebugWord"
+    ],
+    "lines": 78,
+    "source": "73cd82ebeac126b27ac8d949f524674974fc7a63a96b12ea0c27b7539e9257dc"
+  },
+  "ReviewFinish": {
+    "artifact": null,
+    "imports": [
+      "Caller",
+      "DebugWitness"
+    ],
+    "lines": 98,
+    "source": "35332604398c7ade160474f28b9579d0af8ca0e60ca11be94b3ed1e9d6dea6d3"
+  },
+  "RuntimeElection": {
+    "artifact": "b462735ddb4362a7e978dee3bea60999818d7e33185b3ecc8dba068ef34dab2c",
+    "imports": [
+      "Runtime"
+    ],
+    "lines": 53,
+    "source": "2c6be4fbaf864d8df355940d9f025a83d175d987dc6f8a5d51e4a2719e3fabf8"
+  },
+  "Scalar": {
+    "artifact": "4e5136ac0bfaeb3adfc670701d9763e2936f82f388e6b618765ffb88890fd90c",
+    "imports": [
+      "Patchelf.Elf.ClassPlacement"
+    ],
+    "lines": 94,
+    "source": "3277e17a9cbc2acd8973a39c45aa663004a71833f52015cca66a6f85c20f4f88"
+  },
+  "ScrubRelocations": {
+    "artifact": "c370cbb3ccb4e64d9a02e3b7588eaa9679bee74e0b1e0462b95c1180a7d91b7f",
+    "imports": [
+      "ScrubRights",
+      "Prior",
+      "Relocations",
+      "ProgramBacking"
+    ],
+    "lines": 42,
+    "source": "555f6ec1c03e09192cb2e0eaf9d305c7c98c3810d2af95bf684ad71d4b98a065"
+  },
+  "ScrubRights": {
+    "artifact": "b200592b36b01693d325c3bc59ea5ff79333f69a4462d8437c95bcd9c424098e",
+    "imports": [
+      "Scrub"
+    ],
+    "lines": 53,
+    "source": "672776d2929d141c7a8614bc849e75a253ff5bb6e749207e52719dee98a03ce3"
+  },
+  "ShiftedRelocations": {
+    "artifact": "4c5de2a1bed472a201d1e6b4c44278c8abc6a590d64db4256c2fbff5650e5889",
+    "imports": [
+      "Relocations"
+    ],
+    "lines": 71,
+    "source": "53ee424b9eaefd38eac0fe6305b45ac617e19361af0d32f43b33382006f3c93d"
+  },
+  "SoleForward": {
+    "artifact": "58f73a8c9dc4d5c63dac20876957a5c42b59863cd91de7d4a618008065dd236a",
+    "imports": [
+      "RuntimeElection",
+      "ShiftedRelocations"
+    ],
+    "lines": 32,
+    "source": "6bd0188c284d9eb5d19ef5912f1b1d3847dd35cae4650e910cc47406c9a24d39"
+  },
+  "SoleProfileControl": {
+    "artifact": "6f96d438fd6867bb924e68088a3512c8a01cfa13459273bff63895bd07c9d3a6",
+    "imports": [
+      "SoleRetained",
+      "Windows"
+    ],
+    "lines": 32,
+    "source": "531576af043154bd975cd20ba1b9df4287e72f6f3a8f490d0411e7ee812ea3e6"
+  },
+  "SoleRetained": {
+    "artifact": "610384a78cfa82714478ca5d899bcf45373de1405c7b4d31d71371e07ab42e31",
+    "imports": [
+      "SoleForward",
+      "RuntimeElection"
+    ],
+    "lines": 52,
+    "source": "13c71b58e38f6d81d04e791ea5f870b0d0db99a8a2f3d5e95e7ffc5f36a19228"
+  },
+  "Windows": {
+    "artifact": "8025ca4ba671d85bb8488a3184e2d459bc8ea41b98ecf8aa3a694b449312b9fa",
+    "imports": [
+      "Relocations"
+    ],
+    "lines": 17,
+    "source": "e50daaf11c32244f60018945b6da6619706e1871c497cca5ac4e650ce33b40a4"
+  },
+  "Writable": {
+    "artifact": "fa7b6b085b58d2e1d6d653bdd90ac528b40d65da84686c3ddc0eef2f5699e5cf",
+    "imports": [
+      "Backing"
+    ],
+    "lines": 61,
+    "source": "6a9e719bb70dc873f58d3d03f99fbf4eee5c1bab599af9c7259a74f25660839c"
+  }
+}

@@ -1,0 +1,74 @@
+--- SoleCases.lean
++++ OriginalCases.lean
+@@ -1,4 +1,5 @@
+ import SoleProfileControl
++import AdmitScrub
+ import DirectWitness
+ import Patchelf.Elf.ClassPathSlot
+ set_option linter.unusedVariables false
+@@ -25,10 +26,11 @@
+   match x with | .ok a => .ok ⟨a,rfl⟩ | .error e => .error e
+ private def run (src : ByteArray) (label : String) : IO Unit := do
+   let originalSource := src
+-  let src ← IO.ofExcept (mipsPathSource (← IO.ofExcept (view src)) src false)
++  let ⟨v,hview⟩ ← IO.ofExcept (attached (view originalSource))
++  let ⟨(base,rows),oldRead⟩ ← IO.ofExcept (attached (v.readDynamicExtent originalSource none (v.dynamicExtents originalSource v.pht.pos) "ambiguous runtime DYNAMIC"))
++  let ⟨license⟩ ← IO.ofExcept (Patchelf.Research.Growth.admitScrub v originalSource rows)
++  let ⟨src,cleaned⟩ ← IO.ofExcept (attached (mipsPathSource v originalSource false))
+   let text := "$ORIGIN/libss".toUTF8
+-  let ⟨v,hview⟩ ← IO.ofExcept (attached (view src))
+-  let ⟨(base,rows),oldRead⟩ ← IO.ofExcept (attached (v.readDynamicExtent src none (v.dynamicExtents src v.pht.pos) "ambiguous runtime DYNAMIC"))
+   let ⟨.placed p finish,_⟩ ← IO.ofExcept (attached (prepareInsertion src text 15 false none 4096 false true none false false true)) | throw (IO.userError "no placement")
+   let some ⟨es,words⟩ := fromWords p.operations.writes.toList | throw (IO.userError "copy operation")
+   match hm : p.moves with
+@@ -52,8 +54,8 @@
+              (tag,if tag=5 then m.addr else if tag=10 then m.file.len else ix)
+            let ⟨di,_,oi,mapRights⟩ ← IO.ofExcept (Columns.direct v p m es dyn.file changed)
+            let va := Columns.progs v p es di .address
+-           let ⟨original⟩ ← IO.ofExcept (if h : p.staged=src ∧ v.i386Pages p.staged=none ∧
+-               v.dynamicExtents p.staged v.pht.pos=#[⟨base,dyn.file.len⟩] ∧ dyn.file.len≠0 ∧ Columns.hdr p es .machine=8 then .ok (PLift.up h) else .error "source original reader")
++           let ⟨original⟩ ← IO.ofExcept (if h : p.staged=src ∧ v.i386Pages originalSource=none ∧
++               v.dynamicExtents originalSource v.pht.pos=#[⟨base,dyn.file.len⟩] ∧ dyn.file.len≠0 ∧ Columns.hdr p es .machine=8 then .ok (PLift.up h) else .error "source original reader")
+            let ⟨decl⟩ ← IO.ofExcept (if h : plannedExtents v p es=#[⟨va,dyn.file.len⟩] then .ok (PLift.up h) else .error "source dynamic declaration")
+            let ⟨coords⟩ ← IO.ofExcept (if h : ∀ k∈tags, coord rows k=coord changed k then .ok (PLift.up h) else .error "source coordinate meaning")
+            let ⟨cell⟩ ← IO.ofExcept (if h : dyn.file.pos+dyn.file.len≤p.staged.size+p.advance ∧
+@@ -61,20 +63,31 @@
+                (∀ j : Fin (dyn.file.len/p.format.dynamic.size), ∀ k∈[Slot.tag,.value], Query p m es (dynField p.format dyn.file j k)) ∧
+                (∀ j : Fin changed.size, changed[j].1≠0 ∧ sourceWord p es dyn.file j .tag=changed[j].1 ∧ sourceWord p es dyn.file j .value=changed[j].2) ∧
+                sourceWord p es dyn.file changed.size .tag=0 then .ok (PLift.up h) else .error "source row cells")
+-           let ⟨tables,seen⟩ ← IO.ofExcept (attached (v.observeRelocationRows p.staged none rows sample))
++           let ⟨tables,seen⟩ ← IO.ofExcept (attached (v.observeRelocationRows originalSource none rows sample))
+            have hp : Profile p m es := ⟨words,hm,shape.1,shape.2.1,shape.2.2.1,shape.2.2.2⟩
+            have hc : RowProfile p m es dyn.file changed := ⟨cell.1,cell.2.1,cell.2.2.1,cell.2.2.2.1,cell.2.2.2.2.1,cell.2.2.2.2.2⟩
+-           have hr : v.readDynamicExtent p.staged none #[⟨base,dyn.file.len⟩] "ambiguous runtime DYNAMIC" = Except.ok (base,rows) := by
+-             rw [←original.1,original.2.2.1] at oldRead
++           have hr : v.readDynamicExtent originalSource none #[⟨base,dyn.file.len⟩] "ambiguous runtime DYNAMIC" = Except.ok (base,rows) := by
++             rw [original.2.2.1] at oldRead
+              exact oldRead
+-           have _certified := Sole.retained p.staged v p m es hp geo resource coords
+-             (by simpa [original.1] using hview) original.2.1 original.2.2.1 original.2.2.2.1 hr seen rfl original.2.2.2.2
++           have preserved : v.observeRelocationRows originalSource none rows sample=v.observeRelocationRows p.staged none rows sample := by
++             obtain ⟨b,ok,equal⟩ := license
++             rw [cleaned] at ok; cases ok
++             simpa only [original.1] using equal
++           have certified := Sole.retained originalSource v p m es hp geo resource coords
++             hview original.2.1 original.2.2.1 original.2.2.2.1 hr seen preserved original.2.2.2.2
+              va dyn.file oi mapRights.down.addr decl hc
+-           let raw ← IO.ofExcept p.emit
++           let ⟨raw,emitted⟩ ← IO.ofExcept (attached p.emit)
+            let final ← IO.ofExcept (finish raw)
+            unless final==raw do throw (IO.userError "finish changes raw")
+-           let actual ← IO.ofExcept (setClassPath originalSource text true none 4096 false)
+-           unless final==actual do throw (IO.userError "actual caller differs")
++           let ⟨actual,published⟩ ← IO.ofExcept (attached (setClassPath originalSource text true none 4096 false))
++           if equal : raw=actual then
++             have _thisCommand : ∃ b : ByteArray, setClassPath originalSource text true none 4096 false=Except.ok b ∧
++                 relocationViews b View.i386ProgramRoles sample=Except.ok (v.format,[tables]) ∧ retainRuntimeRelocations originalSource b=Except.ok () := by
++               obtain ⟨b,em,_,observed,retain⟩ := certified
++               rw [emitted] at em; cases em
++               exact ⟨actual,published,equal ▸ observed,equal ▸ retain⟩
++             pure ()
++           else throw (IO.userError "actual caller differs")
+            let old ← IO.ofExcept (v.observeRelocationRows p.staged none rows sample)
+            let new ← IO.ofExcept (v.observeRelocationRows raw none rows sample)
+            unless old==new do throw (IO.userError "actual inner observer differs")
