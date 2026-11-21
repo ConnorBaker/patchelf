@@ -1,0 +1,18 @@
+add-needed-anchor.2 foo: source-qualified 8184 bytes; cursor 134227376; original roles libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6
+add-needed-anchor.2 bar: source-qualified 8184 bytes; cursor 134227376; original roles libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6
+add-needed-anchor-stripped.2 foo: source-qualified 3436 bytes; cursor 134227376; original roles libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6
+add-needed-anchor-stripped.2 bar: source-qualified 3436 bytes; cursor 134227376; original roles libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6
+ordinary.2 foo: source-qualified 3972 bytes; cursor 134227088; original roles libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6
+ordinary.2 bar: source-qualified 3972 bytes; cursor 134227088; original roles libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6
+different foo: source-qualified 8184 bytes; cursor 134227376; original roles libc.so.6,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6
+different bar: source refusal preferred already realizes all names
+short foo: source-qualified 8184 bytes; cursor 134227376; original roles libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6
+short bar: source-qualified 8184 bytes; cursor 134227376; original roles libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6
+equal foo: source-qualified 8184 bytes; cursor 134227376; original roles libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6
+equal bar: source-qualified 8184 bytes; cursor 134227376; original roles libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6
+blocked foo: source refusal cursor conflicts with protected source bytes
+blocked bar: source refusal cursor conflicts with protected source bytes
+invalid foo: source-qualified 8184 bytes; cursor 134227376; original roles ,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6 / libbar.so,libfoo.so,libc.so.6
+invalid bar: source refusal preferred already realizes all names
+empty foo: source refusal preferred already realizes all names
+empty bar: source refusal preferred already realizes all names

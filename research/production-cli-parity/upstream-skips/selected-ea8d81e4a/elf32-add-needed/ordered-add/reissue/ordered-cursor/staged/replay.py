@@ -15,10 +15,12 @@ from graphlib import TopologicalSorter
 args = argparse.ArgumentParser()
 for k in ["research", "sdk-bin", "lower"]:
     args.add_argument("--" + k, type=Path, required=True)
+args.add_argument("--filtered", action="store_true")
 a = args.parse_args()
 packet = Path(__file__).resolve().parent
-sources = json.loads((packet / "routes.json").read_text())
-nodes = json.load(gzip.open(packet / "staged.gz"))
+evidence = packet / "filtered" if a.filtered else packet
+sources = json.loads((evidence / "routes.json").read_text())
+nodes = json.load(gzip.open(evidence / "staged.gz"))
 sdk = a.sdk_bin.resolve()
 lower = a.lower.resolve()
 inputs = ["add-needed-anchor-stripped.2", "add-needed-anchor.2", "ordinary.2", "short", "different", "empty", "invalid"]
@@ -62,11 +64,12 @@ with tempfile.TemporaryDirectory(prefix="remove-guard-replay-") as scratch:
                 with tarfile.open(fileobj=io.BytesIO(data)) as archive:
                     data = archive.extractfile(members[0]).read()
         else:
-            data=(packet/f.name).read_bytes()
+            data=(evidence/f.name).read_bytes()
         f.write_bytes(data)
         assert digest(f)==nodes[m]["source"] and edges(f)==nodes[m]["direct"], m
         subprocess.run([sdk/"lean","-DwarningAsError=true","-o",m+".olean",f.name],cwd=work,env=env,check=True)
-        assert digest(f.with_suffix(".olean"))==nodes[m]["facets"][".olean"],m
+        for ext,expected in nodes[m]["facets"].items():
+            assert digest(f.with_suffix(ext))==expected,(m,ext)
     subprocess.run([sdk/"leanchecker","Staged"],cwd=work,env=env,check=True)
     fixtures=packet.parents[1]/"cross-operations"/"final-guard"/"controls.tar.gz"
     with tarfile.open(fixtures) as arc:
@@ -78,5 +81,5 @@ with tempfile.TemporaryDirectory(prefix="remove-guard-replay-") as scratch:
     subprocess.run([sdk/"lean",command],cwd=work.parent,env=env,check=True)
     cases=["add-needed-anchor.2","add-needed-anchor-stripped.2","ordinary.2","different","short","equal","blocked","invalid","empty"]
     result=subprocess.check_output([sdk/"lean","--run",packet/"StagedCases.lean",*cases],cwd=work.parent,env=env)
-    assert result==(packet/"cases.log").read_bytes()
+    assert result==(evidence/"cases.log").read_bytes()
     print("All original-command bindings and eighteen source dispositions verified.")
