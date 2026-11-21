@@ -1,0 +1,12 @@
+--- BothGuards.lean
++++ BothGuards.lean
+@@ -6,0 +7,3 @@
++local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
++deriving instance ReflBEq for Span, MappedVersym.Lookup, VersionReference.Request, VersionReference.Binding
++
+@@ -53,2 +55,0 @@
+-  let ⟨eq⟩ ← demand (((pages.map Prod.fst).map (val v)==(pages.map Prod.fst).map (val v))=true)
+-    "original observer comparison is nonreflexive"
+@@ -71 +72 @@
+-             rw [←mapSide pages (val v) (val m.v) effects,eq]; rfl⟩
++             rw [←mapSide pages (val v) (val m.v) effects,beq_self_eq_true]; rfl⟩

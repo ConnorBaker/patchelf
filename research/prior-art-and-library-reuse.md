@@ -1,5 +1,7 @@
 # Prior art and library reuse in the Lean ELF design
 
+The actual MIPS cache observation contains a decoded hash lookup, retained object bytes and version bindings. Core `ReflBEq` derivation for four component types and the existing byte-array instance eliminate a redundant runtime comparison of that entire original observation with itself. The final source-versus-output check keeps its meaning. The research proof adds one physical line with no extra import. [Patched qualifier and controls](production-cli-parity/option-reachability-67896975/current-ff2-ad5f/dedicated-invalidation/role-transport/reflexive-comparison/README.md).
+
 Lean 4.37.0-rc1 shares the repeated success continuation in the fitted ELF branch: the controlled trial has two verification conditions instead of three. The experiment uses opaque ELF leaf operations. Production remains on 4.29.1. [Pinned comparison and kernel replay](lean-api-audits/vcgen-foreign-fitting-437rc1/README.md).
 
 
