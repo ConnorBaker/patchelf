@@ -1,0 +1,291 @@
+{
+  "utc": "2026-11-21T09:26:24Z",
+  "task": "Safely retire demonstrated finished /tmp/patchelf-* scratch; no builds",
+  "before": {
+    "entries": 306,
+    "directories": 15,
+    "allocatedBytes": 227758080
+  },
+  "deleted": [
+    {
+      "path": "/tmp/patchelf-counted-first.so",
+      "blob": "1914c0911a6c8691135d840ff2e438da301919a5",
+      "gitPath": "002be369b10e23091c066bbd79844e41462a06ff64ab2663ba01cb63b696608a",
+      "size": 73728,
+      "allocated": 73728,
+      "reachableCommit": "db320272ef374650e1472a4eed42e37ee55099b2",
+      "recoveryCommit": "440d782cea1522b9437fe8d3b2133d1913844eff",
+      "dev": 66306,
+      "inode": 304955,
+      "nlink": 1,
+      "lastLinkAllocated": 73728,
+      "sha256": "002be369b10e23091c066bbd79844e41462a06ff64ab2663ba01cb63b696608a"
+    },
+    {
+      "path": "/tmp/patchelf-trial-a5-notype-temp",
+      "blob": "d562893ebb4e6a7a07956e2e2e9c61dcd43c37b4",
+      "gitPath": "2e0fdb8f3aa3f91dab1741760162aa25fb2aa9eafab24b52e297b401f960c74d",
+      "size": 8780,
+      "allocated": 12288,
+      "reachableCommit": "db320272ef374650e1472a4eed42e37ee55099b2",
+      "recoveryCommit": "440d782cea1522b9437fe8d3b2133d1913844eff",
+      "dev": 66306,
+      "inode": 301478,
+      "nlink": 1,
+      "lastLinkAllocated": 12288,
+      "sha256": "2e0fdb8f3aa3f91dab1741760162aa25fb2aa9eafab24b52e297b401f960c74d"
+    },
+    {
+      "path": "/tmp/patchelf-reuse-native-195850.elf",
+      "blob": "de4922317522505ee487870f019e953d867da94f",
+      "gitPath": "dc0b885770725cc10863ace2f0a6fb22f921109784f45ecfede4ef64891eb41b",
+      "size": 401,
+      "allocated": 4096,
+      "reachableCommit": "fae7566a36ad28d23d329966593b52a2f9ff2734",
+      "recoveryCommit": "db320272ef374650e1472a4eed42e37ee55099b2",
+      "dev": 66306,
+      "inode": 294251,
+      "nlink": 1,
+      "lastLinkAllocated": 4096,
+      "sha256": "dc0b885770725cc10863ace2f0a6fb22f921109784f45ecfede4ef64891eb41b"
+    },
+    {
+      "path": "/tmp/patchelf-f233-apt-alloc-recheck",
+      "blob": "649de16985f6eb2282caf0681dcb0ecb96e0ec2f",
+      "gitPath": "e9373861c67ac698117dc10556b42459a733d12c19132464c705e6b5ae840fa0",
+      "size": 200145,
+      "allocated": 200704,
+      "reachableCommit": "db320272ef374650e1472a4eed42e37ee55099b2",
+      "recoveryCommit": "440d782cea1522b9437fe8d3b2133d1913844eff",
+      "dev": 66306,
+      "inode": 297152,
+      "nlink": 1,
+      "lastLinkAllocated": 200704,
+      "sha256": "e9373861c67ac698117dc10556b42459a733d12c19132464c705e6b5ae840fa0"
+    },
+    {
+      "path": "/tmp/patchelf-repeat-debug-second",
+      "blob": "936bfec0029012bcc15ec41bf864d606f21a2676",
+      "gitPath": "58658f0e7f62ad3a67249d00b2b4e710b3076906b60310e44e78ccc96f1614ce",
+      "size": 67752,
+      "allocated": 69632,
+      "reachableCommit": "db320272ef374650e1472a4eed42e37ee55099b2",
+      "recoveryCommit": "440d782cea1522b9437fe8d3b2133d1913844eff",
+      "dev": 66306,
+      "inode": 300636,
+      "nlink": 1,
+      "lastLinkAllocated": 69632,
+      "sha256": "58658f0e7f62ad3a67249d00b2b4e710b3076906b60310e44e78ccc96f1614ce"
+    }
+  ],
+  "reclaimedLastLinkAllocatedBytes": 360448,
+  "removedLogicalBytes": 350806,
+  "after": {
+    "entries": 305,
+    "directories": 18,
+    "allocatedBytes": 965025792,
+    "largest": [
+      {
+        "path": "/tmp/patchelf-one-note-native-H4PGkfux",
+        "kind": "directory",
+        "logical": 4096,
+        "allocated": 552517632
+      },
+      {
+        "path": "/tmp/patchelf-c6-suite-yIs0vx3G",
+        "kind": "directory",
+        "logical": 4096,
+        "allocated": 185098240
+      },
+      {
+        "path": "/tmp/patchelf-platform-qemu-mips-rootfs",
+        "kind": "directory",
+        "logical": 4096,
+        "allocated": 116400128
+      },
+      {
+        "path": "/tmp/patchelf-a2ff-mips-LnCfZKrO",
+        "kind": "directory",
+        "logical": 4096,
+        "allocated": 66502656
+      },
+      {
+        "path": "/tmp/patchelf-prior-art-qKoYMCcy",
+        "kind": "directory",
+        "logical": 4096,
+        "allocated": 15826944
+      },
+      {
+        "path": "/tmp/patchelf-relocation-primitive-candidate-vvf3w54j-verified.tar.gz",
+        "kind": "file",
+        "logical": 13487570,
+        "allocated": 13488128
+      },
+      {
+        "path": "/tmp/patchelf-posix-ffi-caller-MFRDt8z6",
+        "kind": "directory",
+        "logical": 4096,
+        "allocated": 2949120
+      },
+      {
+        "path": "/tmp/patchelf-finite-environment-quarantine-jnk2bvvl",
+        "kind": "directory",
+        "logical": 12288,
+        "allocated": 2105344
+      },
+      {
+        "path": "/tmp/patchelf-format-research",
+        "kind": "directory",
+        "logical": 4096,
+        "allocated": 1642496
+      },
+      {
+        "path": "/tmp/patchelf-current-docs-iv63LoAT",
+        "kind": "directory",
+        "logical": 4096,
+        "allocated": 741376
+      },
+      {
+        "path": "/tmp/patchelf-schema-inverse-frozen-ciywc733.tar.gz",
+        "kind": "file",
+        "logical": 711401,
+        "allocated": 712704
+      },
+      {
+        "path": "/tmp/patchelf-actual-self-reference-frozen-eck91ohp.tar.gz",
+        "kind": "file",
+        "logical": 471675,
+        "allocated": 475136
+      },
+      {
+        "path": "/tmp/patchelf-reference-realization-frozen-rpv2l956.tar.gz",
+        "kind": "file",
+        "logical": 393295,
+        "allocated": 397312
+      },
+      {
+        "path": "/tmp/patchelf-operation-mapping-frozen-h0etolot.tar.gz",
+        "kind": "file",
+        "logical": 359891,
+        "allocated": 360448
+      },
+      {
+        "path": "/tmp/patchelf-arena-schema-readback-frozen-hw1g6ibe.tar.gz",
+        "kind": "file",
+        "logical": 331982,
+        "allocated": 335872
+      }
+    ]
+  },
+  "allocationCaveat": "Last-link st_blocks allocation removed, not global df delta. Concurrent suites appeared and grew during scan. Small durable Git receipt metadata excluded.",
+  "guards": {
+    "before": {
+      "utc": "2026-11-21T09:25:24Z",
+      "roots": [
+        "/dev/shm",
+        "/home/connorbaker/.cache/patchelf-research",
+        "/tmp/patchelf-preserved-architecture-60pyqz0r",
+        "/tmp/patchelf-root-join-vxxxgkkq",
+        "/tmp/patchelf-c6-suite-yIs0vx3G",
+        "/tmp/patchelf-preserved-doc-274c1cv4",
+        "/tmp/patchelf-production-suite-mo5suxcq",
+        "/tmp/patchelf-doc-advance-8p0dobp0",
+        "/tmp/patchelf-document-merge-dk08j7lo",
+        "/tmp/patchelf-current-docs-iv63LoAT",
+        "/tmp/patchelf-lean-toolchains",
+        "/tmp/i386-standalone-set-OmiOka5e",
+        "/tmp/patchelf-doc-stack-wej23txc",
+        "/tmp/patchelf-one-note-native-H4PGkfux",
+        "/tmp/patchelf-a2ff-mips-LnCfZKrO",
+        "/tmp/patchelf-prior-art-qKoYMCcy",
+        "/tmp/patchelf-format-research",
+        "/tmp/patchelf-posix-ffi-caller-MFRDt8z6",
+        "/tmp/patchelf-shrink-private-sdk",
+        "/tmp/patchelf-platform-qemu-mips-rootfs",
+        "/home/connorbaker/Packages/patchelf",
+        "/home/connorbaker/Packages/patchelf-lean-audit",
+        "/home/connorbaker/Packages/patchelf-lean-rebased"
+      ],
+      "candidates": [
+        "/tmp/patchelf-counted-first.so",
+        "/tmp/patchelf-trial-a5-notype-temp",
+        "/tmp/patchelf-reuse-native-195850.elf",
+        "/tmp/patchelf-f233-apt-alloc-recheck",
+        "/tmp/patchelf-repeat-debug-second"
+      ],
+      "symlinksScanned": 965,
+      "incoming": [],
+      "parentAliases": [],
+      "walkErrors": [],
+      "processesScanned": 370,
+      "processPermissionDenials": 82,
+      "liveHandles": []
+    },
+    "after": {
+      "utc": "2026-11-21T09:25:36Z",
+      "roots": [
+        "/dev/shm",
+        "/home/connorbaker/.cache/patchelf-research",
+        "/tmp/patchelf-preserved-architecture-60pyqz0r",
+        "/tmp/patchelf-root-join-vxxxgkkq",
+        "/tmp/patchelf-c6-suite-yIs0vx3G",
+        "/tmp/patchelf-preserved-doc-274c1cv4",
+        "/tmp/patchelf-production-suite-mo5suxcq",
+        "/tmp/patchelf-doc-advance-8p0dobp0",
+        "/tmp/patchelf-document-merge-dk08j7lo",
+        "/tmp/patchelf-current-docs-iv63LoAT",
+        "/tmp/patchelf-runpath-veaai6nk",
+        "/tmp/patchelf-lean-toolchains",
+        "/tmp/i386-standalone-set-OmiOka5e",
+        "/tmp/patchelf-doc-stack-wej23txc",
+        "/tmp/patchelf-one-note-native-H4PGkfux",
+        "/tmp/patchelf-a2ff-mips-LnCfZKrO",
+        "/tmp/patchelf-prior-art-qKoYMCcy",
+        "/tmp/patchelf-format-research",
+        "/tmp/patchelf-posix-ffi-caller-MFRDt8z6",
+        "/tmp/patchelf-shrink-private-sdk",
+        "/tmp/patchelf-platform-qemu-mips-rootfs",
+        "/home/connorbaker/Packages/patchelf",
+        "/home/connorbaker/Packages/patchelf-lean-audit",
+        "/home/connorbaker/Packages/patchelf-lean-rebased"
+      ],
+      "candidates": [
+        "/tmp/patchelf-counted-first.so",
+        "/tmp/patchelf-trial-a5-notype-temp",
+        "/tmp/patchelf-reuse-native-195850.elf",
+        "/tmp/patchelf-f233-apt-alloc-recheck",
+        "/tmp/patchelf-repeat-debug-second"
+      ],
+      "symlinksScanned": 965,
+      "incoming": [],
+      "parentAliases": [],
+      "walkErrors": [],
+      "processesScanned": 368,
+      "processPermissionDenials": 82,
+      "liveHandles": []
+    },
+    "limitations": "Process checks inspect same-UID readable cwd/exe/fd targets and match candidate path names in cmdline without recording argv/environment. Some protected process handles were inaccessible (counts recorded); no known or readable live consumer matched. Initial overbroad /tmp scan was interrupted before mutation; final scope is project prefixes, all /dev/shm, registered workspaces and research cache. Quarantine contents excluded."
+  },
+  "holds": {
+    "historicalGuestKit": [
+      "/tmp/patchelf-platform-qemu-mips-rootfs",
+      "/tmp/patchelf-a2ff-mips-LnCfZKrO"
+    ],
+    "guestHoldReason": "No active loans from suite/needed owners; exact offline recovery/ownership still incomplete in earlier focused-reference-retirement receipt. Root explicitly directed hold.",
+    "preservedUserDocuments": "All seven preserved/document merge roots retained; contain user-change preservation.",
+    "historicalResearch": "prior-art baseline mismatch and unique proof/log contents; format snippets/PDFs; POSIX caller provenance incomplete; all 34 loose tar.gz archives retain non-Git members (not proved unrecoverable, merely not proved redundant).",
+    "activeAndProtected": "New one-note-native/c6/production suite directories; SDK aliases; F10 quarantine; current cleanup marker; all other unmatched files held."
+  },
+  "newTopEntries": [
+    "/tmp/patchelf-c6-suite-yIs0vx3G",
+    "/tmp/patchelf-one-note-native-H4PGkfux",
+    "/tmp/patchelf-one-note-native-current",
+    "/tmp/patchelf-production-suite-mo5suxcq"
+  ],
+  "ownerResponses": {
+    "production_suite": "No active loans on a2ff/rootfs/POSIX. Historical a2ff ownership not exact envelope.",
+    "needed_argv": "No reads/dependencies on those three. Uses immutable cached independent suite inputs.",
+    "root": "Keep rootfs and historical evidence with uncertain exact recovery or unknown ownership; scan known duplicates then close."
+  },
+  "sourceCompilationsOrNativeBuilds": 0
+}
