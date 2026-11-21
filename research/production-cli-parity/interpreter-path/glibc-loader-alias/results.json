@@ -1,0 +1,22 @@
+{
+  "machine": "aarch64",
+  "glibc": [
+    "glibc",
+    "2.39"
+  ],
+  "loader": "/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1",
+  "lookupOrder": [
+    "A",
+    "B"
+  ],
+  "results": {
+    "both-B": [
+      "absent",
+      "loaded"
+    ],
+    "offset-B-address-A": [
+      "loaded",
+      "absent"
+    ]
+  }
+}
