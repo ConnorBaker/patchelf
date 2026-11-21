@@ -1,0 +1,59 @@
+--- a/LinkedNames.lean
++++ b/LinkedNames.lean
+@@ -30,8 +30,8 @@
+   have valid : pool.kind=3 ∧ (s.v.sections[dyn.link]?==some pool)=true := by
+     simpa only [kind.1,beq_self_eq_true,Bool.true_and,Bool.and_eq_true,beq_iff_eq] using kind.2
+   return ⟨refs,by
+-    simp [View.dynamicStrings,hd,hp,kind.1,valid.1,valid.2,hr,read,bind,Except.bind,pure,Except.pure],by
+-    simp only [View.dynamicStrings,named,hd,hp,kind.1,valid.1,valid.2,
++    simp [View.dynamicStrings,View.dynamicStringsWith,hd,hp,kind.1,valid.1,valid.2,hr,read,bind,Except.bind,pure,Except.pure],by
++    simp only [View.dynamicStrings,View.dynamicStringsWith,named,hd,hp,kind.1,valid.1,valid.2,
+       show (6==8)=false from rfl,show (6==6)=true from rfl,show (3==3)=true from rfl,
+       Bool.false_eq_true,if_false,Bool.true_and,if_true,bind,Except.bind,pure,Except.pure,bytes,fresh]
+     rw [ModeSource.tag_refs _ _ mode,read]
+--- a/RoomRoles.lean
++++ b/RoomRoles.lean
+@@ -5,6 +5,14 @@
+     nominal pool move is an identity copy, discharged from the source license. -/
+ def identityModel (o : Source src text) (ws : Words) : Model :=
+   ⟨src,ws,src.size,0,⟨o.ds,o.pool,o.pool.file,o.pool.addr,o.pool.file.bytes src⟩,o.v.format⟩
++
++private theorem oldRoles (v : View) (bs : ByteArray) (enrolled : Nat → Bool) :
++    v.stringRoles bs enrolled = (do
++  let linked ← v.dynamicStrings bs enrolled
++  let some layers := v.i386Pages bs | return [linked, ← runtimeStrings v bs enrolled]
++  let roles ← v.i386ProgramRoles bs layers
++  let mapped ← roles.mapM (fun o => v.mappedRefs bs layers o enrolled)
++  return linked :: mapped) := rfl
+ 
+ theorem identity_out (o : Source src text) (same : o.pool.file.bytes (emit src ws)=o.pool.file.bytes src)
+     (bound : o.pool.file.pos+o.pool.file.len≤src.size) :
+@@ -65,7 +73,7 @@
+     rw [Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero covers.2),mapped] at seen
+     simpa only [covers.1,bind_pure] using seen
+   have link : p.v.dynamicStrings p.out enrolled=.ok refs := by
+-    simp [View.dynamicStrings,lookup ".dynamic" dyn ds,lookup ".dynstr" pool ps,assoc.1,assoc.2.1,assoc.2.2.1,assoc.2.2.2,p.payload f,num,refsAt,bind,Except.bind,pure,Except.pure]
++    simp [View.dynamicStrings,View.dynamicStringsWith,lookup ".dynamic" dyn ds,lookup ".dynstr" pool ps,assoc.1,assoc.2.1,assoc.2.2.1,assoc.2.2.2,p.payload f,num,refsAt,bind,Except.bind,pure,Except.pure]
+   have fresh : p.v.mappedDynamic p.out w.pages w.origin=.ok (w.ext.pos,rows) := by
+     unfold View.mappedDynamic
+     rw [w.declared]
+@@ -75,7 +83,7 @@
+     rw [←idOut]
+     refine ⟨?_,?_,?_,?_⟩
+     · simp only [o.viewRead,bind,Except.bind,beforeAt,same]
+-    · simp [w.parsed,w.mapped,w.selected,View.stringRoles,link,mapping enrolled,refsAt,bind,Except.bind,pure,Except.pure]
++    · simp [w.parsed,w.mapped,w.selected,oldRoles,link,mapping enrolled,refsAt,bind,Except.bind,pure,Except.pure]
+     · intro b hb
+       rcases hb with rfl|rfl
+       · exact ⟨o.v,ls,o.v.pht.pos,o.viewRead,lsAt,rolesAt.trans (congrArg Except.ok oldWorlds),a,by simpa only [agree] using old⟩
+--- a/TagLaw.lean
++++ b/TagLaw.lean
+@@ -33,7 +33,7 @@
+     · cases h : (StringTable.mk pool).lookup i <;> cases h' : stringRefTag k <;>
+         simp [read,tagOnly,path,h',readRef,h,Functor.map,Except.map,Pure.pure,Except.pure]
+   rcases rows with ⟨xs⟩
+-  simpa [refStrings,read,List.map_toArray,List.filterMapM_toArray,Functor.map_map] using
++  simpa [refStrings,readRefs,read,List.map_toArray,List.filterMapM_toArray,Functor.map_map] using
+     congrArg (List.toArray <$> ·) (filterMapM_natural xs read read _ _ step)
+ 
+ end Patchelf.Elf.ClassView.ModeSource

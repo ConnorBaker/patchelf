@@ -1,0 +1,33 @@
+--- a/DependencyDirect.lean
++++ b/DependencyDirect.lean
+@@ -69,7 +69,7 @@
+   simp [machine,Bool.and_false,Bool.false_and,guard,bind,Option.bind]
+  have outRefs := refs_removed bytes names old rows refs original keys
+  return ⟨refs,by
+-  unfold runtimeStrings
++  unfold runtimeStrings runtimeStringsWith
+   rw [no386]
+   simp only [bind,Except.bind]
+   unfold View.directStringRole
+--- a/DependencyRows.lean
++++ b/DependencyRows.lean
+@@ -50,7 +50,7 @@
+    return ⟨refs,by
+     rw [show view (emit src ws)=.ok p.v from fixed_out ▸ p.parsed g]
+     simp only [bind,Except.bind]
+-    unfold View.dynamicStrings
++    unfold View.dynamicStrings View.dynamicStringsWith
+     rw [dn,pn]
+     simp only [bind,Except.bind,shape.1,show ((6:Nat)==8)=false from by decide,Bool.false_eq_true,if_false,
+     shape.2.1,shape.2.2,beq_self_eq_true,Bool.and_self,if_true,pure,Except.pure]
+--- a/Names.lean
++++ b/Names.lean
+@@ -11,7 +11,7 @@
+ private theorem strings_rows (pool : ByteArray) (rs : Array Key) :
+     refStrings pool rs = List.toArray <$> (enrolled rs).mapM (readRef pool) := by
+   rcases rs with ⟨xs⟩
+-  unfold refStrings enrolled
++  unfold refStrings readRefs enrolled
+   rw [List.filterMapM_toArray]
+   dsimp only
+   congr 1
