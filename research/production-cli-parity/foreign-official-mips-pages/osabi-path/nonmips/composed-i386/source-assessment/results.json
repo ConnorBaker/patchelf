@@ -1,0 +1,94 @@
+{
+  "source": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+  "sourceSize": 7328,
+  "EI_CLASS": 1,
+  "machine": 3,
+  "request": "$ORIGIN/libs",
+  "requestBytes": 12,
+  "poolSection": 7,
+  "poolFile": [
+    548,
+    74
+  ],
+  "poolVA": 134513188,
+  "poolLoad": 2,
+  "cut": 1336,
+  "virtualCut": 134513976,
+  "growthBytes": 87,
+  "alignmentLCM": 4096,
+  "advance": 4096,
+  "formula": "roundUp(87, lcm(4096, all later PH/SHT alignments)) = 4096",
+  "firstSourceBytesAtCut": [
+    240,
+    131,
+    4,
+    8,
+    208,
+    131,
+    4,
+    8
+  ],
+  "anotherLOADStartsAtCut": true,
+  "zeroRoom": false,
+  "activeDynamicCount": 24,
+  "availableNullRows": 6,
+  "dynamicFile": [
+    1348,
+    240
+  ],
+  "shiftedDynamicFile": [
+    5444,
+    240
+  ],
+  "sourceSHT": 4028,
+  "shiftedSHT": 8124,
+  "relocationWindows": [
+    {
+      "file": 664,
+      "size": 8,
+      "entries": [
+        [
+          134518324,
+          518
+        ]
+      ],
+      "relativeSites": []
+    },
+    {
+      "file": 672,
+      "size": 24,
+      "entries": [
+        [
+          134518340,
+          263
+        ],
+        [
+          134518344,
+          519
+        ],
+        [
+          134518348,
+          775
+        ]
+      ],
+      "relativeSites": []
+    }
+  ],
+  "actualPriorRecordedOutput": {
+    "sha256": "729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466",
+    "bytes": 11424,
+    "sentinel": false,
+    "mode": "0o640",
+    "abi": 3
+  },
+  "observedSizeAdvance": 4096,
+  "sourceOnlyReuseBlocked": {
+    "oldELF64": "EI_CLASS=1 contradicts source class=2; ZeroRoom false independently",
+    "MIPSGrowth": "machine3 contradicts machine8; no path row contradicts existing-path uniqueIndex"
+  },
+  "sourceHashes": {
+    "ClassPlacement391": "cdc472591b1ed0f692cb886ffb6c3123e1393afc0fe25df0596a9762c5e8c5d4",
+    "StagedQualification": "49b0891d82ccb7e7ad5541ac9f39fae2b8185c90e0d010afa57d709603d1b084",
+    "MIPSSourceLayout": "a569c818c1a15d84395afbf534db4e6121fe9e85dd9050a607f26e9abe797a07"
+  }
+}
