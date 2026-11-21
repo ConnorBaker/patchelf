@@ -180,8 +180,8 @@ def storedPathIndices (v : View) (src text : ByteArray) (tag : Nat) (dyn : Secti
 
 /-- A stationary MIPS edit keeps the numeric owners of version names. Elect the
     linked names and each loaded chain independently, including auxiliary names. -/
-def mipsFitReads (v : View) (src : ByteArray) (dyn pool : Section) (slot : Span) :
-    Except String (List Span) := do
+def mipsFitReads (v : View) (src : ByteArray) (dyn pool : Section) (slot : Span)
+    (extentFields : List Span := []) : Except String (List Span) := do
   let f := v.format
   let rows ← f.rows src dyn.file
   need (!rows.any (fun row => row.1 == 0x6ffffef5 || verdefTag row.1) &&
@@ -199,7 +199,7 @@ def mipsFitReads (v : View) (src : ByteArray) (dyn pool : Section) (slot : Span)
   let mut reads := objects.filterMap (·.file) ++
     (← PathVersionNeeds.sectionsWith MappedPathSet.versionNameSpans src v).flatten.flatten
   for (_,layers,origins) in ← phtWorlds v (fun i => f.field src f.program (v.phBase i)) .both do
-    reads := (← mappedObjectReads layers src.size (objects.map (·.memory)) [slot]) ++ reads
+    reads := (← mappedObjectReads layers src.size (objects.map (·.memory)) (slot::extentFields)) ++ reads
     for origin in origins do
       let (base,rr) ← v.mappedDynamic src layers origin
       let (addr,strings) ← v.mappedPool src layers rr
@@ -212,7 +212,12 @@ def mipsFitReads (v : View) (src : ByteArray) (dyn pool : Section) (slot : Span)
       let firstGlobal ← versionDefinitionTagValue rr 0x70000013
       need (firstGlobal ≤ count) "invalid MIPS global GOT range"
       let got ← v.runtimeOrigin (some layers) src (← versionDefinitionTagValue rr 3) ((nLocal+count-firstGlobal)*f.word)
-      reads := got :: ⟨origin,v.pht.len⟩ :: reads
+      if extentFields.isEmpty then reads := ⟨origin,v.pht.len⟩ :: reads
+      else
+        let extended : Span := ⟨dyn.file.pos,dyn.file.len+f.dynamic.size⟩
+        need (origin == v.pht.pos && (← v.runtimeOrigin (some layers) src base extended.len) == extended)
+          "independent extended DYNAMIC backing"
+      reads := got :: reads
       for (addr,len,sites) in ← v.observeRelocationRows src (some layers) rr
           (fun _ a t operands => (a,t.records.size,operands)) do
         if len > 0 then reads := (← v.runtimeOrigin (some layers) src addr len) :: reads
@@ -437,6 +442,40 @@ def View.debugTables (v : View) (src : ByteArray) (dyn : Section) :=
     let (_,rows) ← v.readDynamicExtent src (some layers) extents "expected one runtime DYNAMIC"
     return (activeDebug rows, extents == #[⟨dyn.addr,dyn.file.len⟩])
 
+/-- Reuse one adjacent unowned NULL under the same declared and mapped LOAD.
+    Change only the three size fields of the elected section and segment. -/
+def View.debugRoom (v : View) (src : ByteArray) (dyn pool : Section) :
+    Except String (Span × StoredNeeded.Words × List Span) := do
+  let f := v.format
+  let si ← uniqueIndex v.sections (· == dyn) "ambiguous DYNAMIC section"
+  let pi ← uniqueIndex v.segments (·.kind == 2) "ambiguous DYNAMIC program"
+  let ph := v.phBase pi
+  let pv := f.field src f.program ph
+  let stride := f.dynamic.size
+  let extra : Span := ⟨dyn.file.pos+dyn.file.len,stride⟩
+  let n := dyn.file.len+stride
+  let wide : Span := ⟨dyn.file.pos,n⟩
+  need (pv .offset == dyn.file.pos && pv .address == dyn.addr && pv .fileSize == dyn.file.len &&
+    pv .memorySize == dyn.file.len && wide.within src.size && extra.bytes src == ⟨Array.replicate stride 0⟩ &&
+    !(v.ehdr.overlaps v.pht || v.pht.overlaps v.sht || v.sht.overlaps v.ehdr) &&
+    ![v.ehdr,v.pht,v.sht].any (wide.overlaps ·) &&
+    !v.sections.any (fun s => s.kind != 8 && extra.overlaps s.file) &&
+    !v.segments.any (fun p => p.kind != 1 && extra.overlaps p.file)) "no owned adjacent NULL"
+  need (v.segments.zipIdx.any fun (seg,j) =>
+    let load := f.field src f.program (v.phBase j)
+    seg.kind == 1 && seg.file.pos ≤ wide.pos && wide.pos+n ≤ seg.file.pos+seg.file.len &&
+      load .address + (wide.pos-seg.file.pos) == dyn.addr &&
+      dyn.addr+n ≤ load .address+load .memorySize) "no declared LOAD backing for adjacent record"
+  let cells := [f.program.locate .fileSize ph,f.program.locate .memorySize ph,
+    f.sectionTable.locate .fileSize (v.shBase si)]
+  need (cells.all fun s => s.len == f.word && s.within src.size && n < 256^s.len)
+    "unrepresentable DYNAMIC extent"
+  let words := cells.map fun s => (s,StoredNeeded.encode f s.len n)
+  let reads ← mipsFitReads v src dyn pool dyn.file cells
+  let payloads := [v.ehdr] ++ (v.sections.toList.filter (fun s => s != dyn && s.kind != 8)).map (·.file) ++
+    (v.segments.toList.filter (fun p => p.kind != 1 && p.kind != 2 && !(p.kind == 6 && p.file == v.pht))).map (·.file)
+  return (wide,words,reads ++ payloads)
+
 /-- Keep an active debugger entry. Otherwise prepend a zero entry in the
     shared table, retaining the address denoted by each slot-relative word. -/
 def addMipsDebugTag (src : ByteArray) : Except String ByteArray := do
@@ -447,9 +486,14 @@ def addMipsDebugTag (src : ByteArray) : Except String ByteArray := do
   if activeDebug rows && worlds.all (fun (_,roles) => roles.all Prod.fst) then return src
   need (!activeDebug rows && worlds.all (fun (_,roles) => roles.all (fun (seen,shared) => !seen && shared)))
     "debug insertion requires a common DYNAMIC table"
-  let reads ← mipsFitReads v src dyn (← v.section src ".dynstr") dyn.file
-  let words ← v.format.placeRow src dyn.file rows none 21 0 []
-  DynamicRows.write src words (reads ++ v.compactionReads dyn)
+  let pool ← v.section src ".dynstr"
+  let (table,headers,reads) ← if dyn.file.len == (rows.size+1)*v.format.dynamic.size then
+    v.debugRoom src dyn pool
+  else do
+    let fixed ← mipsFitReads v src dyn pool dyn.file
+    pure (dyn.file,[],fixed ++ v.compactionReads dyn)
+  let words ← v.format.placeRow src table rows none 21 0 headers
+  DynamicRows.write src words reads
 
 /-- Physical rows after the active terminator retain their words and known
 string references, independently of active loader path selection. -/
