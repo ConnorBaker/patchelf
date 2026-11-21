@@ -1,0 +1,132 @@
+{
+  "revision": "74a206848bb27d4897bb98225b56bb5916509916",
+  "runtime": "74a206848bb27d4897bb98225b56bb5916509916",
+  "donor": "74a206848bb27d4897bb98225b56bb5916509916",
+  "donorMainSHA": "1b732436770874f9242b7325b70b7f7c12b2d8680764523941517f91bd40d21b",
+  "rebuiltProduct": [
+    "Patchelf.Elf.ClassObjects",
+    "Patchelf.Elf.MappedRequirements",
+    "Patchelf.Elf.PathVersionNeeds",
+    "Patchelf.Elf.MappedPathSet",
+    "Patchelf.Elf.Ops.ReplacePath",
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.NeededReplacement",
+    "Patchelf.Elf.PathProgramReads",
+    "Patchelf.CLI",
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.Elf.ClassSymbolVersions",
+    "Patchelf.Elf.PathVersionPlacement",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.PathSharing",
+    "Patchelf.CLI.PathOccurrences",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.RenameNames",
+    "Patchelf.Elf.ClassCacheInvalidation",
+    "Patchelf.Elf.OrderedAdd",
+    "Patchelf.Elf.DirectRemoval",
+    "Patchelf.Elf.NeededSpelling",
+    "Patchelf.Elf.MixedPathSpelling",
+    "Patchelf.CLI.Flags"
+  ],
+  "sdk": "Lean 4.29.1 aarch64-unknown-linux-gnu",
+  "closures": {
+    "RawSuccess": {
+      "modules": 76,
+      "physical": 18228,
+      "pairs": 133,
+      "imports": 136
+    },
+    "TargetSupport": {
+      "modules": 77,
+      "physical": 18262,
+      "pairs": 134,
+      "imports": 137
+    },
+    "SelectedCases": {
+      "modules": 78,
+      "physical": 18289,
+      "pairs": 135,
+      "imports": 138
+    },
+    "Patchelf.CLI.Flags": {
+      "modules": 145,
+      "physical": 34204,
+      "pairs": 342,
+      "imports": 344
+    },
+    "FlagGate": {
+      "modules": 170,
+      "physical": 35544,
+      "pairs": 378,
+      "imports": 381
+    },
+    "FlagCases": {
+      "modules": 171,
+      "physical": 35558,
+      "pairs": 379,
+      "imports": 382
+    }
+  },
+  "oneWriteRaw": {
+    "modules": 68,
+    "physical": 17674,
+    "pairs": 121,
+    "imports": 124
+  },
+  "audit": "standard axioms [(Patchelf.Elf.ClassObjects, 38),\n (Patchelf.Elf.MappedRequirements, 121),\n (Patchelf.Elf.PathVersionNeeds, 92),\n (Patchelf.Elf.MappedPathSet, 165),\n (Schedule, 41),\n (Link, 3),\n (Names, 5),\n (Symbols, 7),\n (Placed, 21),\n (Observer, 24),\n (World, 29),\n (Source, 101),\n (IndexSchedule, 28),\n (IndexByte, 3),\n (IndexInput, 20),\n (Owners, 6),\n (CountedPrefix, 8),\n (AppendIndex, 13),\n (PrepFootprint, 9),\n (IndexSource, 67),\n (StageOwners, 15),\n (NameCore, 64),\n (Acquire, 50),\n (StageWindow, 8),\n (StageFresh, 12),\n (RawSuccess, 67),\n (TargetSupport, 16),\n (SelectedCases, 9),\n (Patchelf.Elf.ClassCacheInvalidation, 38),\n (Patchelf.Elf.OrderedAdd, 339),\n (Patchelf.Elf.DirectRemoval, 27),\n (Patchelf.Elf.Ops.ReplacePath, 42),\n (Patchelf.Elf.ClassPathSlot, 135),\n (Patchelf.Elf.PathProgramReads, 34),\n (Patchelf.Elf.NeededReplacement, 91),\n (Patchelf.CLI, 359),\n (Patchelf.CLI.FlagArgs, 78),\n (Patchelf.Elf.ClassSymbolVersions, 27),\n (Patchelf.Elf.PathVersionPlacement, 50),\n (Patchelf.CLI.Maps, 24),\n (Patchelf.CLI.RenameNames, 21),\n (Patchelf.CLI.OldSections, 54),\n (Patchelf.CLI.PathSharing, 4),\n (Patchelf.CLI.PathRows, 18),\n (Patchelf.Elf.NeededSpelling, 62),\n (Patchelf.Elf.MixedPathSpelling, 99),\n (Patchelf.CLI.PathOccurrences, 56),\n (Patchelf.CLI.Flags, 241),\n (Remaining, 1),\n (FlagGate, 11)]",
+  "auditCases": "standard axioms [(Patchelf.Elf.ClassObjects, 38),\n (Patchelf.Elf.MappedRequirements, 121),\n (Patchelf.Elf.ClassCacheInvalidation, 38),\n (Patchelf.Elf.OrderedAdd, 339),\n (Patchelf.Elf.DirectRemoval, 27),\n (Patchelf.Elf.PathVersionNeeds, 92),\n (Patchelf.Elf.MappedPathSet, 165),\n (Patchelf.Elf.Ops.ReplacePath, 42),\n (Patchelf.Elf.ClassPathSlot, 135),\n (Patchelf.Elf.PathProgramReads, 34),\n (Patchelf.Elf.NeededReplacement, 91),\n (Patchelf.CLI, 359),\n (Patchelf.CLI.FlagArgs, 78),\n (Patchelf.Elf.ClassSymbolVersions, 27),\n (Patchelf.Elf.PathVersionPlacement, 50),\n (Patchelf.CLI.Maps, 24),\n (Patchelf.CLI.RenameNames, 21),\n (Patchelf.CLI.OldSections, 54),\n (Patchelf.CLI.PathSharing, 4),\n (Patchelf.CLI.PathRows, 18),\n (Patchelf.Elf.NeededSpelling, 62),\n (Patchelf.Elf.MixedPathSpelling, 99),\n (Patchelf.CLI.PathOccurrences, 56),\n (Patchelf.CLI.Flags, 241),\n (Remaining, 1),\n (Schedule, 41),\n (Link, 2),\n (Names, 5),\n (Symbols, 7),\n (Placed, 18),\n (Observer, 24),\n (World, 29),\n (Source, 101),\n (IndexSchedule, 28),\n (IndexByte, 3),\n (IndexInput, 20),\n (Owners, 6),\n (CountedPrefix, 8),\n (AppendIndex, 13),\n (PrepFootprint, 9),\n (IndexSource, 67),\n (StageOwners, 15),\n (NameCore, 64),\n (Acquire, 50),\n (StageWindow, 8),\n (StageFresh, 12),\n (RawSuccess, 67),\n (TargetSupport, 16),\n (FlagGate, 11),\n (FlagCases, 6)]",
+  "cases": {
+    "zstd": {
+      "file": "libzstd.so.1.5.7",
+      "inputSHA": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "outputSHA": "c4127cd01cd9d5b1167fabfc7dd5dec3cada18e3b33aaf8dbbd39d3924cc3d28",
+      "mode": "raw",
+      "observed": "raw certified, 1103584 bytes; cleanup supports true/true"
+    },
+    "zlib": {
+      "file": "libz.so.1.3.2",
+      "inputSHA": "c99a8db846910b85d244c5a4188d7a45a3fb93f07cb80c9a4c646a16d7a48bf7",
+      "outputSHA": "701adc37889b1369c7784eb675a9ae900aff3cae1c6f7adcc4563dcd1583e655",
+      "mode": "raw",
+      "observed": "raw certified, 143960 bytes; cleanup supports false/false"
+    },
+    "dangling": {
+      "file": "libzstd.so.1.5.7",
+      "inputSHA": "ad9708e18a83e1e2f6a1df846ee5ccc76b6676f68699f8c26dd93fc25588cd32",
+      "outputSHA": "c4127cd01cd9d5b1167fabfc7dd5dec3cada18e3b33aaf8dbbd39d3924cc3d28",
+      "mode": "raw",
+      "observed": "raw certified, 1103584 bytes; cleanup supports true/true"
+    },
+    "low": {
+      "file": "libzstd.so.1.5.7",
+      "inputSHA": "b272de656d4f41266501e3c33edfbf81637d2a64bbdc61431fa01c73d4c73e56",
+      "outputSHA": null,
+      "mode": "refuse",
+      "observed": "refused conflicting original second assignment / incompatible shared path-index bytes"
+    },
+    "shadow": {
+      "file": "libz.so.1.3.2",
+      "inputSHA": "aba41280b185513aff39ad65de50e1e2addb38c4c66002e9043a39c2031d57bb",
+      "outputSHA": null,
+      "mode": "refuse",
+      "observed": "refused expected one runtime string-table coordinate / expected one runtime string-table coordinate"
+    },
+    "supported": {
+      "file": "libzstd.so.1.5.7",
+      "inputSHA": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "outputSHA": "c4127cd01cd9d5b1167fabfc7dd5dec3cada18e3b33aaf8dbbd39d3924cc3d28",
+      "mode": "gate",
+      "observed": "raw and cleanup entry certified, 1103584 bytes",
+      "cleanupSHA": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee"
+    },
+    "flags": {
+      "file": "libzstd.so.1.5.7",
+      "inputSHA": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "outputSHA": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+      "mode": "flags",
+      "observed": "normal forced move reached cleanup, complete residual matched 1103584 bytes"
+    }
+  },
+  "integration": "b0dd9db5a922f6e891145b70ecc907e586fa5415"
+}
