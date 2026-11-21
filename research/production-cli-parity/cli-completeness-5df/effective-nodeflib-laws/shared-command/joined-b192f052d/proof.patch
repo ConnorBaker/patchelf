@@ -1,0 +1,33 @@
+--- a/public/MappedRights.lean
++++ b/public/MappedRights.lean
+@@ -42,7 +42,7 @@
+     (b : Backed p g.pages a p.move.payload.size p.move.file.pos) :
+     ∃ x, p.mappedPath f g rows seen=.ok x := by
+   obtain ⟨⟨o,hb⟩,h,e⟩ := backed_origin p f g b
+-  unfold Model.mappedPath
++  unfold Model.mappedPath Model.poolForRows
+   simp only [read_ok tab,read_ok len,bind,Except.bind,h]
+   change o=p.move.file.pos at e
+   subst o
+--- a/cache/FilePrefix.lean
++++ b/cache/FilePrefix.lean
+@@ -9,6 +9,11 @@
+ set_option linter.unusedSimpArgs false
+ set_option smartUnfolding false
+ set_option maxHeartbeats 700000
++private theorem add_no_fallback (src replaced : ByteArray) (names : List ByteArray) (page : Nat) (keep : Bool) :
++    addForeign src replaced names page keep false = addDynamicNeededBytes replaced names page keep := by
++  unfold addForeign
++  cases h : addDynamicNeededBytes replaced names page keep <;>
++    simp [h,bind,Except.bind,pure,Except.pure]
+ theorem file_prefix (src out : ByteArray) (dbg : Bool) (w w' : Void IO.RealWorld)
+     (read : IO.FS.readBinFile "INPUT" w = .ok src w')
+     (foreign : (src[4]? == some 1 || src[5]? == some 2) = true) (mips : linuxMips32 src = true)
+@@ -37,6 +42,7 @@
+   simp only [f,show args.replacements.isEmpty = true from rfl,show (args.bytesValue "--add-needed").isNone = true from rfl,
+     show libs.isEmpty = false from rfl, mips, Bool.not_false,Bool.true_or,Bool.and_true,↓reduceIte,
+     removed,Bind.bind,IO.ofExcept]
++  simp only [Bool.true_and,add_no_fallback]
+   change (do let v ← replaceForeignNeeded args out
+              let x ← IO.ofExcept (addDynamicNeededBytes v [] 4096 false)
+              let u ← publishPathOrNeeded args (opts dbg) "INPUT" src x none (replacementAlternative args src) true
