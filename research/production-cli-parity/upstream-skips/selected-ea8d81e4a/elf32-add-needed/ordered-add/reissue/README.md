@@ -11,3 +11,13 @@ At `97020d580cd5c37e57f060c0380436251e41cdc1`, the ordinary Lean Main produces t
 | Stripped enumerator | 3,776 | 7,872 | 16,064 | 32,448 | 65,216 | 130,752 |
 
 For the third outputs we separately read the table addresses elected by each preceding file and the current file using the independent case70 reader. All four addresses in each chain read foo, bar, foo, libc. The fourth through eighth measurements establish normal command success and length. The sparse branch in `git show 97020d580:lean/Patchelf/Elf/OrderedAdd.lean` sets the second backing offset using the rounded whole source length, then copies the prefix from zero through the end of the old writable segment. This explains the rapid growth in these chains. Compare reusing detached backing and placing a copy of just the elected pages at a congruent offset. Recheck all affected page origins, rights, dependency reads and package starts on each actual output. The requested dependency sequence imposes no doubling rule.
+
+A fresh build of upstream `2b4b49d36b62690860414dd127f567be4f1f3208` using its three tracked source files and `g++ -std=c++17 -D_FILE_OFFSET_BITS=64 -O1` produced binary SHA-256 `27c9e2da8ef9f9600027d0966be815fb0f4b29de6939bde09233796825313829`. On the three original files from the [digest-addressed package](../registered-batch/on-b192/README.md), all 24 separate upstream commands succeeded. At every step the independent case70 reader recovered the requested sequence through the header-selected table.
+
+| Upstream output bytes | First | Second | Third | Fourth | Fifth | Sixth | Seventh | Eighth |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ordinary executable | 7,516 | 11,612 | 15,708 | 19,804 | 23,900 | 27,996 | 32,092 | 36,188 |
+| Compiled enumerator | 7,880 | 11,976 | 16,072 | 20,168 | 24,264 | 28,360 | 32,456 | 36,552 |
+| Stripped enumerator | 6,908 | 11,004 | 15,100 | 19,196 | 23,292 | 27,388 | 31,484 | 35,580 |
+
+The initial sizes partly favor the Lean trial, while on each of these inputs the upstream file grows by 4,096 bytes per subsequent command. At the eighth upstream output the fixed-address Python reader could not recover a table with a usable STRTAB. The guest behavior for the first three upstream outputs is recorded separately in the [client comparison](client-review/README.md). Each size measures an ordinary published file, independent of allocation counts or apparent resident size.
