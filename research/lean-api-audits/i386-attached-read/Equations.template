@@ -1,0 +1,35 @@
+import Preparation
+open Patchelf Elf ClassView StoredNeeded I386Insertion Fields.Columns I386Image
+namespace CaptureTrial
+deriving instance DecidableEq for Format, Span
+def captured (r : Except String α) : Except String {v // r=.ok v} :=
+  MonadAttach.attach (m := ExceptT String Id) r
+theorem capture_eq (r : Except String α) : captured r = getRead r := by cases r <;> rfl
+theorem demand_eq (p : Prop) (i j : Decidable p) (why : String) :
+    @demand p i why = @demand p j why := by rw [Subsingleton.elim i j]
+theorem demand_normal (p : Prop) [i : Decidable p] (why : String) :
+    @demand p i why = @demand p (Classical.propDecidable p) why := demand_eq .. 
+end CaptureTrial
+open CaptureTrial
+namespace I386Image
+{{ENROLL}}
+{{GEOMETRY}}
+theorem enroll_same (p : Model) : p.enrollTrial = p.enroll := by
+  simp only [Model.enrollTrial, Model.enroll, capture_eq]
+  congr 1
+  funext a
+  congr 1
+  funext a
+  congr 1
+  apply demand_eq
+theorem geometry_same (p : Model) (h : p.Frame) : p.geometryTrial h = p.geometry h := by
+  simp only [Model.geometryTrial, Model.geometry, demand_normal]
+  congr 1
+end I386Image
+namespace PoolAppend
+{{PREPARE}}
+theorem prepare_same (o : Source src text) (tag page : Nat) :
+    o.prepareTrial tag page = o.prepare tag page := by
+  simp only [Source.prepareTrial, Source.prepare, capture_eq]
+end PoolAppend
+#print axioms PoolAppend.prepare_same

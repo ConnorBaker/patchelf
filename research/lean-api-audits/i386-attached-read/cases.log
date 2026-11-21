@@ -1,0 +1,7 @@
+(15, (4096, Except.ok (4096, 32, 11424, true)))
+(15, (8192, Except.error "rounded LOAD collision"))
+(15, (33554432, Except.error "rounded LOAD collision"))
+(29, (4096, Except.ok (4096, 32, 11424, true)))
+(29, (8192, Except.error "rounded LOAD collision"))
+(29, (33554432, Except.error "rounded LOAD collision"))
+(empty, Except.error "unsupported original i386 pathless layout")
