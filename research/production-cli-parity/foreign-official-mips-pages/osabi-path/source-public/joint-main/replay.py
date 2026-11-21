@@ -1,11 +1,12 @@
-"""Replay the actual grouped process theorem. Accept only content-bound closed donor subgraphs."""
+"""Rebuild the complete grouped process theorem from frozen sources and the pinned SDK."""
 import argparse,gzip,hashlib,json,os,subprocess,tempfile
 from pathlib import Path
 p=argparse.ArgumentParser()
 p.add_argument('--repo',type=Path,required=True)
 p.add_argument('--sdk',type=Path,required=True)
 p.add_argument('--cli',type=Path,help='pinned lean4-cli package source root if absent from the tiers')
-p.add_argument('--tier',type=Path,action='append',default=[])
+p.add_argument('--tier',type=Path,action='append',default=[],help='optional source lookup directories for lean4-cli')
+p.add_argument('--report',type=Path,help='save fresh source, compiled facet and actual dependency hashes')
 p.add_argument('--native-zst',type=Path,help='optional selected df2b697a native')
 p.add_argument('--tmp-parent',type=Path,default=Path('/dev/shm'))
 a=p.parse_args();sdk=a.sdk.resolve();here=Path(__file__).resolve().parent
@@ -21,7 +22,9 @@ def source(n):
  r=routes[n]
  if 'external' in r:
   b=next((p.read_bytes() for d in [*a.tier,*([a.cli] if a.cli else [])] for p in [d/r['external']] if p.is_file() and sha(p.read_bytes())==r['sha256']),None)
-  assert b is not None,('supply --cli matching the pinned package',n)
+  if b is None:
+   vendor='research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/normal-public/vendor/'
+   b=gzip.decompress(git('b17aacb0a',vendor+n+'.lean.gz'))
  elif 'remove_diagnostic' in r:
   q=old[n];raw=git(rev,prefix+q['local']) if 'local' in q else git(q['commit'],q['path'])
   b=raw.split(b'\ndef main (args : List String)',1)[0].rstrip()+b'\n'
@@ -41,7 +44,7 @@ with tempfile.TemporaryDirectory(dir=a.tmp_parent,prefix='grouped-process-') as 
  (t/'version').write_bytes(git('d9e9a3d886130cb6415f506c7683824bd074c45b','version'))
  def materialize(n):
   s=src/Path(*n.split('.')).with_suffix('.lean');s.parent.mkdir(parents=True,exist_ok=True);s.write_bytes(source(n));return s
- built={};fresh=[]
+ built={};fresh=[];records={}
  def build(n):
   if n in built:return
   q=ledger[n]
@@ -55,16 +58,14 @@ with tempfile.TemporaryDirectory(dir=a.tmp_parent,prefix='grouped-process-') as 
    assert f.is_relative_to(lib),f
    actual['.'.join(f.relative_to(lib).with_suffix('').parts)]=sha(f.read_bytes())
   assert set(actual)==set(q['direct']),n
-  donor=next((d/rel for d in a.tier if (d/rel).is_file() and sha((d/rel).read_bytes())==q['artifact']),None)
-  if donor and actual==q['direct'] and n!='GroupMain':
-   for ext in ['olean','olean.private','olean.server','ir']:
-    f=donor.with_suffix('.'+ext)
-    if f.is_file():out.with_suffix('.'+ext).symlink_to(f.resolve())
-  else:
-   fresh.append(n)
-   log=run(sdk/'bin/lean','-s','131072','--root',src,'-DwarningAsError=true','-o',out,s)
-   assert 'sorryAx' not in log and 'declaration uses' not in log,(n,log)
+  fresh.append(n)
+  log=run(sdk/'bin/lean','-s','131072','--root',src,'-DwarningAsError=true','-o',out,s)
+  assert 'sorryAx' not in log and 'declaration uses' not in log,(n,log)
   built[n]=sha(out.read_bytes())
+  assert actual=={dep:built[dep] for dep in q['direct']},n
+  facets={ext:sha(out.with_suffix('.'+ext).read_bytes()) for ext in
+          ('olean','olean.private','olean.server','ir') if out.with_suffix('.'+ext).is_file()}
+  records[n]={'source':sha(s.read_bytes()),'direct':actual,'facets':facets}
  build('GroupMain')
  run(sdk/'bin/leanchecker','GroupMain')
  # Detached diagnostic remains executable without introducing another main into the process theorem.
@@ -84,3 +85,6 @@ with tempfile.TemporaryDirectory(dir=a.tmp_parent,prefix='grouped-process-') as 
   assert json.loads((t/'native.json').read_text())==json.loads((here/'normal.json').read_text())
  report={n:built[n] for n in sorted(built) if built[n]!=ledger[n]['artifact']}
  print(f'{len(built)} project modules; {len(fresh)} fresh; {len(report)} fresh artifacts differ from the recorded VM setup; GroupMain kernel and original diagnostic passed')
+ if a.report:
+  with a.report.open('wb') as stream:
+   stream.write(gzip.compress(json.dumps(records,sort_keys=True,separators=(',',':')).encode(),mtime=0))
