@@ -1,0 +1,34 @@
+../add-needed-anchor-stripped.2 libfoo.so direct=false Except.ok (false, 21)
+../add-needed-anchor-stripped.2 libfoo.so direct=true Except.ok (false, 21)
+../add-needed-anchor-stripped.2 libbar.so direct=false Except.ok (false, 21)
+../add-needed-anchor-stripped.2 libbar.so direct=true Except.ok (false, 21)
+../add-needed-anchor.2 libfoo.so direct=false Except.ok (false, 21)
+../add-needed-anchor.2 libfoo.so direct=true Except.ok (false, 21)
+../add-needed-anchor.2 libbar.so direct=false Except.ok (false, 21)
+../add-needed-anchor.2 libbar.so direct=true Except.ok (false, 21)
+control pos=836 change=false Except.ok (false, 22)
+control pos=836 change=true Except.error "projected relocations differ"
+control pos=538 change=false Except.ok (false, 22)
+control pos=538 change=true Except.error "incompatible planned read at selected address"
+control pos=880 change=false Except.ok (false, 22)
+control pos=880 change=true Except.error "projected objects differ"
+../ordinary.2 libfoo.so direct=false Except.ok (false, 20)
+../ordinary.2 libfoo.so direct=true Except.ok (false, 20)
+../ordinary.2 libbar.so direct=false Except.ok (false, 20)
+../ordinary.2 libbar.so direct=true Except.ok (false, 20)
+../short libfoo.so direct=false Except.error "invalid NEEDED name"
+../short libfoo.so direct=true Except.error "invalid NEEDED name"
+../short libbar.so direct=false Except.error "invalid NEEDED name"
+../short libbar.so direct=true Except.error "invalid NEEDED name"
+../different libfoo.so direct=false Except.ok (false, 21)
+../different libfoo.so direct=true Except.ok (false, 21)
+../different libbar.so direct=false Except.ok (true, 22)
+../different libbar.so direct=true Except.ok (true, 22)
+../empty libfoo.so direct=false Except.error "expected one runtime string-table coordinate"
+../empty libfoo.so direct=true Except.error "expected one runtime string-table coordinate"
+../empty libbar.so direct=false Except.error "expected one runtime string-table coordinate"
+../empty libbar.so direct=true Except.error "expected one runtime string-table coordinate"
+../invalid libfoo.so direct=false Except.error "invalid NEEDED name"
+../invalid libfoo.so direct=true Except.error "invalid NEEDED name"
+../invalid libbar.so direct=false Except.error "invalid NEEDED name"
+../invalid libbar.so direct=true Except.error "invalid NEEDED name"
