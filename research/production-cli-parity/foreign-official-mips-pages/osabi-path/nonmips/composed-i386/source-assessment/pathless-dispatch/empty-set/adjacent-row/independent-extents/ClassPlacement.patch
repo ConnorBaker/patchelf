@@ -1,0 +1,33 @@
+--- a/lean/Patchelf/Elf/ClassPlacement.lean
++++ b/lean/Patchelf/Elf/ClassPlacement.lean
+@@ -634,6 +634,16 @@
+ def setLastString? (rows : Array (Nat × ByteArray)) (tag : Nat) (value : ByteArray) :=
+   (lastTag? (Array.range rows.size) (fun i => rows[i]!.1) tag).map fun i => rows.setIfInBounds i (tag,value)
+ 
++/-- A common first stop can be reached within independently sized declared extents. -/
++def View.pathPrefix (v : View) (src : ByteArray) (dyn : Section) (rows : Array (Nat × Nat))
++    (fileSize : Nat) : Except String Unit := do
++  let some layers := v.i386Pages src | throw "expected i386 page roles"
++  let wide : Span := ⟨dyn.file.pos,max fileSize dyn.file.len⟩
++  need (fileSize%v.format.dynamic.size == 0 && dyn.addr%4 == 0 && dyn.file.pos%4 == 0 &&
++    (← v.backing src dyn.addr wide.len) == wide && (← v.runtimeOrigin (some layers) src dyn.addr wide.len) == wide &&
++    (← v.i386ProgramRoles src layers) == [v.pht.pos,v.pht.pos] &&
++    (← v.mappedDynamic src layers v.pht.pos) == (dyn.addr,rows)) "independent DYNAMIC prefix"
++
+ /-- Insert a dynamic string reference using a spare DYNAMIC row and a mapped
+     extension of its source string pool's LOAD. Original pool indices and
+     contents survive, including suffix aliases. Rehomed section symbols
+@@ -675,7 +685,12 @@
+   let prog := fun i => f.field input f.program (v.phBase i)
+   let di ← uniqueIndex v.segments (·.kind == 2) "runtime DYNAMIC"
+   let dp := prog di
+-  need (dp .offset == dyn.file.pos && dp .address == dyn.addr && dp .fileSize == dyn.file.len)
++  need (dp .offset == dyn.file.pos && dp .address == dyn.addr && (dp .fileSize == dyn.file.len ||
++    (!prepend && !replacePath && (tag == 15 || tag == 29) && (v.i386Pages input).isSome &&
++      dp .fileSize % f.dynamic.size == 0 && dp .fileSize ≤ dp .memorySize &&
++      ((f.rows input dyn.file).bind fun rows => do
++        v.pathPrefix input dyn rows (dp .fileSize)
++        f.checkSpare input ⟨dp .offset,dp .fileSize⟩ rows.size).isOk)))
+     "runtime and section DYNAMIC differ"
+   let indices := v.segments.zipIdx.filterMap fun (p,i) =>
+     if p.kind == 1 && pool.addr ≥ prog i .address &&
