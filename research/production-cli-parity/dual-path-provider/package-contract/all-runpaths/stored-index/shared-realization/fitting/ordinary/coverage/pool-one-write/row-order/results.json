@@ -1,0 +1,299 @@
+{
+  "source": "b1fdcd3026753cf6f79779607988bca012a5817a",
+  "compiler": "4.29.1",
+  "axioms": [
+    "'PathPosition.set_iff' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'PathPosition.realize' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'PathPosition.representatives' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "cases": {
+    "installed": {
+      "source": {
+        "sha256": "c99a8db846910b85d244c5a4188d7a45a3fb93f07cb80c9a4c646a16d7a48bf7",
+        "paths": [
+          3
+        ],
+        "needed": [
+          1321,
+          1331
+        ],
+        "lazy_needed": []
+      },
+      "first": {
+        "sha256": "701adc37889b1369c7784eb675a9ae900aff3cae1c6f7adcc4563dcd1583e655",
+        "paths": [
+          3
+        ],
+        "needed": [
+          1321,
+          1331
+        ],
+        "lazy_needed": [],
+        "actual_check": [
+          "requested=true policies=true",
+          "objects=true relocations=true versions=true",
+          "check=true"
+        ]
+      },
+      "trailing": {
+        "sha256": "86e1f94c316e02ac60197e322f62f5c2b87b70626179a46ca3babdbfd428b6f8",
+        "paths": [
+          30
+        ],
+        "needed": [
+          1321,
+          1331
+        ],
+        "lazy_needed": [],
+        "actual_check": [
+          "requested=true policies=true",
+          "objects=true relocations=true versions=true",
+          "check=true"
+        ]
+      }
+    },
+    "old_path_tag": {
+      "source": {
+        "sha256": "fe26945afbe9d1872547723ce7d734cfbfbc49ecc7f78294e53d6a86c113295d",
+        "paths": [
+          3
+        ],
+        "needed": [
+          1321,
+          1331
+        ],
+        "lazy_needed": []
+      },
+      "first": {
+        "sha256": "5bf613b1a3424a099821ee7e6a24ea2f9a5029160fe69a63572543521e752b34",
+        "paths": [
+          3
+        ],
+        "needed": [
+          1321,
+          1331
+        ],
+        "lazy_needed": [],
+        "actual_check": [
+          "requested=true policies=true",
+          "objects=true relocations=true versions=true",
+          "check=true"
+        ]
+      },
+      "trailing": {
+        "sha256": "2c179c271d6621c420de18b3d7cfd98acebc0e335feb80ff32ad6006dc1cf714",
+        "paths": [
+          30
+        ],
+        "needed": [
+          1321,
+          1331
+        ],
+        "lazy_needed": [],
+        "actual_check": [
+          "requested=true policies=true",
+          "objects=false relocations=true versions=true",
+          "check refused: initial object data changed"
+        ]
+      },
+      "object_offset": 130024,
+      "source_first_trailing_bytes": [
+        15,
+        15,
+        12
+      ],
+      "cuts_with_original_object_byte": [
+        3
+      ],
+      "cuts_passing_full_check": [
+        3
+      ]
+    },
+    "old_strtab_byte": {
+      "source": {
+        "sha256": "24c13da40ab50e7fa9c3416fc0bfa0e56b8f9100df2321d3bb5f6b6c79b24886",
+        "paths": [
+          3
+        ],
+        "needed": [
+          1321,
+          1331
+        ],
+        "lazy_needed": []
+      },
+      "first": {
+        "sha256": "0a5151381e0bd76025d39540e04b70a02e172ed92d847ea97277bceb1fa6741d",
+        "paths": [
+          3
+        ],
+        "needed": [
+          1321,
+          1331
+        ],
+        "lazy_needed": [],
+        "actual_check": [
+          "requested=true policies=true",
+          "objects=false relocations=true versions=true",
+          "check refused: initial object data changed"
+        ]
+      },
+      "trailing": {
+        "sha256": "0a6a7aea29c0018941ec07e8d8e3d4ffde80a6e2649726ae71a01d29c9c97007",
+        "paths": [
+          30
+        ],
+        "needed": [
+          1321,
+          1331
+        ],
+        "lazy_needed": [],
+        "actual_check": [
+          "requested=true policies=true",
+          "objects=true relocations=true versions=true",
+          "check=true"
+        ]
+      },
+      "object_offset": 130178,
+      "source_first_trailing_bytes": [
+        0,
+        1,
+        0
+      ],
+      "cuts_with_original_object_byte": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "cuts_passing_full_check": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ]
+    },
+    "separated_duplicates": {
+      "source": {
+        "sha256": "78a11015888df864e4a640aa12c163edac4eed0f70978170f7e3dfbbf17d584e",
+        "paths": [
+          1,
+          4
+        ],
+        "needed": [
+          1321,
+          1331
+        ],
+        "lazy_needed": []
+      },
+      "first": {
+        "sha256": "1b95f07725d60c5ccb45c03582753743844f28a5842b6d9c79d1ab0c4c3902b6",
+        "paths": [
+          1
+        ],
+        "needed": [
+          1321,
+          1331
+        ],
+        "lazy_needed": [],
+        "actual_check": [
+          "requested=true policies=true",
+          "objects=true relocations=true versions=true",
+          "check=true"
+        ]
+      },
+      "trailing": {
+        "sha256": "c247e3636a2c035f08039a91f30c9bfd48060360d95accca384d8685e14e7ff7",
+        "paths": [
+          30
+        ],
+        "needed": [
+          1321,
+          1331
+        ],
+        "lazy_needed": [],
+        "actual_check": [
+          "requested=true policies=true",
+          "objects=true relocations=true versions=true",
+          "check=true"
+        ]
+      }
+    },
+    "positional_extension": {
+      "source": {
+        "sha256": "aa5576c3320d465dc223a4315e1114ff1aba9f9a7546fe5a0a8be1790c86cf39",
+        "paths": [
+          1
+        ],
+        "needed": [
+          1321,
+          1331
+        ],
+        "lazy_needed": []
+      },
+      "first": {
+        "sha256": "342b5c954361f6a8f38cdad4f2ecb6ed31d65db4af34afeb54ad406527f8d6e8",
+        "paths": [
+          1
+        ],
+        "needed": [
+          1321,
+          1331
+        ],
+        "lazy_needed": [],
+        "actual_check": [
+          "requested=true policies=true",
+          "objects=true relocations=true versions=true",
+          "check=true"
+        ]
+      },
+      "trailing": {
+        "sha256": "28efe26fb2854ab7ade6314a380d434fb8f1f9198da721a9d5d75d16003908af",
+        "paths": [
+          31
+        ],
+        "needed": [
+          1321,
+          1331
+        ],
+        "lazy_needed": [
+          1321
+        ],
+        "actual_check": [
+          "requested=true policies=true",
+          "objects=true relocations=true versions=true",
+          "check=true"
+        ]
+      }
+    }
+  }
+}
