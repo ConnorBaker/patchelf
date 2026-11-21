@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-21 18:04 UTC",
+  "updated_utc": "2026-11-21 18:09 UTC",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -9,15 +9,17 @@
   },
   "current_gate": {
     "status": "active",
-    "next_action": "Compare dependency edits and search-path edits at the level of consumer equations. Determine which ordered observations suffice for each edit, refute inadequate projections on real packages, and derive a candidate executable construction from the surviving laws.",
+    "next_action": "Derive source-qualified same-text FORCE SET on duplicate path occurrences. Compute the tag change and prove re-election on emitted bytes. Check the three-command package where an earlier occurrence becomes active.",
     "acceptance": "Independently stated original file, operand and resources imply a real successful ordinary command. Its emitted file must satisfy the requested action and independently re-elected retained observations. A successful source qualifier only proves the family accepted by its input checks. A target check or its WP cannot supply the missing source implication.",
-    "decision": "If the same projected list can yield different required results, retain the distinguishing consumer information. If both edits respect a shared observation law, derive and compare executable constructions under the same source and public command contracts. Include runtime, proofs, adapters and imports in the comparison.",
+    "decision": "Ordered tagged spellings and the currently selected sharing bit cannot predict composed upstream SET on this family. Use actual intermediate-file observations for composition. Check whether a simpler shared path action and existing retag constructor establish useful success on these inputs.",
     "evidence": "denotational-design-review.md#dependency-and-search-path-design-decision",
     "candidate_status": "Candidate 298e41ad includes the runtime of 912e9c71 and normal regression 72. Its single native build passed 312 jobs. Named suites recorded 150 passes, zero failures and ten skips. The separate property suite recorded 25 passes and six skips. Integration still selects 229ce6249. The candidate has 37,089 physical Lean lines against 37,020 selected and 25,081 in the starting inventory.",
     "native_receipt_git_object": "925cd97d5e0362de1a9201ccf620cebde81f457e:research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/registered-batch/native-298e41ad/README.md",
     "prior_public_transfer": "production-cli-parity/cli-completeness-5df/effective-nodeflib-laws/shared-command/joined-912e9c71f/README.md",
     "selection": "Candidate promotion remains undecided. Root review of final proof receipts remains open.",
-    "in_review": "Test whether changing only string sharing can distinguish the result of ordinary SET on identical ordered tagged spellings. Compare dependency/path projection with actual command composition."
+    "in_review": "Existing roleGoal projection, actual source-qualified retag, and complete design cost.",
+    "package_control": "production-cli-parity/dual-path-provider/alias-sequence.json",
+    "dependency_laws": "lean-api-audits/ordered-edit-observation/README.md"
   },
   "continuation": {
     "status": "active",
