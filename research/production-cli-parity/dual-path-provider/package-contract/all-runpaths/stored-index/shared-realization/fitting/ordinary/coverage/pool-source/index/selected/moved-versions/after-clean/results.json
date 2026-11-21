@@ -1,0 +1,26 @@
+{
+  "word": {
+    "source": "76fa86548f2c1445ff0f18a8ecb4e09500d43099eb7cb770d0013b09f418b23a",
+    "raw": "93e88553432dd2cfc10a5ae12e6e2fc80462be964607848d5aa54753bf44f6e8",
+    "clean": "31860b4044ba0135c1edec39b72da6e28ee98beb4e6402bcaf9f42f707999e22",
+    "ordinaryOutput": "a5c4718a11955dbd03a4742f7ea0f7105ec1ef5982920d3fe2579b5614daaf4e",
+    "fresh": "3 differing imports in first role; first ordinal=3, name=(some memcpy); source and target demands equal=true; source import=Except.ok (), fresh import=Except.ok (), checker=Except.error \"retained relocated import binding changed\", uses=[(65536, [400, 400]), (32768, [400, 400]), (16384, [400, 400]), (8192, [400, 400]), (4096, [400, 400])]",
+    "ordinaryDiagnostic": "patchelf: short spelling requires bounded supported consumers"
+  },
+  "slack": {
+    "source": "ce48efa3ba0fea75d5a40a651626046edcc99cc20b8f23d0daddbad103ee6885",
+    "raw": "59f5cfcfedf4d218b353c36448ed8aa4e08e0feaeab3ca4fb4de89f6e4b80359",
+    "clean": "6910b2be1eefa155633b7eb65199fdd3b411f5f6b5096910a8e812435e46c071",
+    "ordinaryOutput": "a5c4718a11955dbd03a4742f7ea0f7105ec1ef5982920d3fe2579b5614daaf4e",
+    "fresh": "400 differing imports in first role; first ordinal=203, name=(some ZSTD_compressBlock_greedy_row); source and target demands equal=true; source import=Except.ok (), fresh import=Except.ok (), checker=Except.error \"retained relocated import binding changed\", uses=[(65536, [400, 400]), (32768, [400, 400]), (16384, [400, 400]), (8192, [400, 400]), (4096, [400, 400])]",
+    "ordinaryDiagnostic": "patchelf: short spelling requires bounded supported consumers"
+  },
+  "missing": {
+    "source": "f0998a6a4d5f82650f28051c9cadc9407f51349b246ddb99cd7543ef23c691d8",
+    "raw": "4bb15e5f79381f9672529bc47d7dc8b8094d14cfce1959bd4da6544a5c164bd5",
+    "clean": "dbe6bc64effc17a5b27945c48e599f05c064bce4df31e5275d558237462ee398",
+    "ordinaryOutput": "dbe6bc64effc17a5b27945c48e599f05c064bce4df31e5275d558237462ee398",
+    "fresh": "zero differing imports; source and target demands equal=true; source import=Except.ok (), fresh import=Except.ok (), checker=Except.ok (), uses=[(65536, [0, 0]), (32768, [0, 0]), (16384, [0, 0]), (8192, [0, 0]), (4096, [0, 0])]",
+    "ordinaryDiagnostic": ""
+  }
+}
