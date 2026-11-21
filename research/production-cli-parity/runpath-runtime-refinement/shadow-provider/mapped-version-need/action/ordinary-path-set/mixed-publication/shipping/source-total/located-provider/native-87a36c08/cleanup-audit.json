@@ -1,0 +1,17 @@
+{
+  "scopes": [
+    "/tmp",
+    "/dev/shm",
+    "/home/connorbaker/Packages/patchelf-lean-audit",
+    "/home/connorbaker/Packages/patchelf",
+    "/home/connorbaker/Packages/patchelf-lean-rebased"
+  ],
+  "excluded_directory_count": 26099,
+  "directories": 13617,
+  "symlink_edges": 945,
+  "incoming_edges": [],
+  "open_fd_map_refs": [],
+  "method": "Direct symlink edges independent of link names; relevant research workspaces plus all shm and tmp root links. Irrelevant nix-shell/other tmp trees excluded after unbounded scan proved expensive.",
+  "excluded_tmp_roots_count": 26095,
+  "excluded_tmp_roots_sha256": "b1249a7b7235d0dd81390c5311b6192280c7069fcf90a3841aa3cf8a7eb83362"
+}
