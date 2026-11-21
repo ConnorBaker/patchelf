@@ -25,3 +25,5 @@ For replay, supply the verified 210-module i386/library tier and the 83 MIPS pro
     python3 counts.py
 
 [The shared caller on 12b5c9f2](on-12b5/README.md) checks the same two external source-to-command contracts on the optional-name product.
+
+[The common client and standalone MIPS file theorem on the shared EOF layout](on-ad5f/README.md) checks all three original-source contracts on the same product.
