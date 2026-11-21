@@ -1,0 +1,28 @@
+--- a/BareCommand.lean
++++ b/BareCommand.lean
+@@ -42,6 +42,10 @@
+   by_cases diff : (out != src) = true <;> simp [diff,Mixed.written,ioPure,pure,Except.pure,bind,Except.bind]
+   all_goals rfl
+ 
++theorem addForeign_no_additions (src replaced : ByteArray) (page : Nat) (keep : Bool) :
++    addForeign src replaced [] page keep false = .ok replaced := by
++  simp [addForeign,addDynamicNeededBytes,nameSet,pure,Except.pure,bind,Except.bind]
++
+ theorem bareReached (opts : Options) (file : System.FilePath) {w w' : Void IO.RealWorld}
+     (old name : ByteArray) (srcRead : IO.FS.readBinFile file w = .ok src w')
+     (header : src[4]? = some 1) (run : checkedProvider src [(old,name)] 4096 = .ok out) :
+@@ -59,12 +63,11 @@
+     Bool.not_true,Bool.not_false,Bool.false_eq_true,if_false,if_true,ioPure,String.reduceBEq,Sum.getRight?,Sum.getLeft?,Sum.elim,Bool.or_false,not_false_eq_true,
+     List.length_cons,List.length_nil,Nat.reduceAdd,decide_true,decide_false,beq_self_eq_true]
+   change (do let b ← IO.ofExcept (checkedProvider src [(old,name)] 4096)
+-             let d ← IO.ofExcept (addDynamicNeededBytes b [] (opts.pageSize.getD 4096) false)
++             let d ← IO.ofExcept (addForeign src b [] (opts.pageSize.getD 4096) false false)
+              let u ← publishPathOrNeeded (bare old name) opts file src d none (replacementAlternative (bare old name) src) false
+              pure u) w' = _
+   rw [run]
+-  have empty : addDynamicNeededBytes out [] (opts.pageSize.getD 4096) false = .ok out := by simp [addDynamicNeededBytes,nameSet,pure,Except.pure]
+-  simp only [IO.ofExcept,ioPure,empty]
++  simp only [IO.ofExcept,ioPure,addForeign_no_additions]
+   change ((publishPathOrNeeded (bare old name) opts file src out none (replacementAlternative (bare old name) src) false) >>= pure) w' = _
+   rw [finish]
+   rfl
