@@ -1,6 +1,6 @@
 # Production CLI parity on ordinary package operations
 
-The selected local product is `integration/lean-elf` at `cc916bec`, with the same Lean sources as the tested native editor at `f400bea0`. Its ordered path action can retain distinct linked and loaded dependency lists through a MIPS RPATH/RUNPATH conversion. All 155 complete suite verdicts match the preceding native build. The cache-bearing mode conversion and grouped OSABI+SET remain outside the supported MIPS profile. [Exact modes, sources, suites and skips](foreign-official-mips-pages/mode-only/native-f400bea0/README.md) · [Research authority](../current-plan.json)
+The selected local product is `integration/lean-elf` at `8a5b2f04`, with the same Lean sources as the tested native editor at `f400bea0`. Its ordered path action can retain distinct linked and loaded dependency lists through a MIPS RPATH/RUNPATH conversion. All 155 complete suite verdicts match the preceding native build. The cache-bearing mode conversion and grouped OSABI+SET remain outside the supported MIPS profile. [Exact modes, sources, suites and skips](foreign-official-mips-pages/mode-only/native-f400bea0/README.md) · [Research authority](../current-plan.json)
 
 The [67896975 option and interaction matrix](option-reachability-67896975/README.md) traces all 34 upstream spellings through the actual normal caller. It records a longer interpreter request that succeeds with upstream on an executable MIPS package and isolates the existing allocator that already serves three other ELF32 inputs during compound edits.
 
