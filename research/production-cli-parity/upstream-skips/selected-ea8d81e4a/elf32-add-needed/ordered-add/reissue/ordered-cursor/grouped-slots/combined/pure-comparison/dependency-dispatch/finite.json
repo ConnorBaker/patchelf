@@ -1,0 +1,48 @@
+{
+  "statuses": "403e4f112238fcbee0318377d5fe9e5f0c4f3024ef2ad27996c93fd574142685",
+  "err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "edge": {
+    "blocked": {
+      "status": 1,
+      "stdout": "\nlibbar.so\nlibfoo.so\nlibc.so.6\n",
+      "stderr": "patchelf: joint dependency ownership conflict\n",
+      "destination": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3"
+    },
+    "cache": {
+      "status": 1,
+      "stdout": "libbar.so\nlibfoo.so\nlibc.so.6\n",
+      "stderr": "patchelf: cached foreign replacement requires cache policy\n",
+      "destination": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3"
+    },
+    "identity": {
+      "status": 0,
+      "stdout": "libbar.so\nlibfoo.so\nlibc.so.6\n",
+      "stderr": "",
+      "destination": "a8198d3553cf826c1adb32683f974f8bfe63c9ce9484d3fba0f4565bbf93b43e"
+    },
+    "prior": {
+      "status": 0,
+      "stdout": "\n",
+      "stderr": "",
+      "destination": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b"
+    },
+    "absent": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: no such file or directory (error code: 4294967294)\n  file: TMP/missing-file\n",
+      "destination": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3"
+    },
+    "replace": {
+      "status": 1,
+      "stdout": "libbar.so\nlibfoo.so\nlibc.so.6\n",
+      "stderr": "patchelf: ordered dependency roles differ\n",
+      "destination": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3"
+    },
+    "mixed": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "destination": "f9a5aa716d83043c40e57f8c2e0294ef5970255e721dd92250451bf8a988fc23"
+    }
+  }
+}

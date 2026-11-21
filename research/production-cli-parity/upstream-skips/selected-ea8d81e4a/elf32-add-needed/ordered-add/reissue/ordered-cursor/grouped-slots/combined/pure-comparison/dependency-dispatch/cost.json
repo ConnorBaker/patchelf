@@ -1,0 +1,126 @@
+{
+  "proof-only": {
+    "Main": {
+      "modules": 146,
+      "physical": 34108,
+      "nonblank": 30563,
+      "edges": 343
+    },
+    "direct": {
+      "modules": 173,
+      "physical": 35801,
+      "nonblank": 32147,
+      "edges": 387
+    },
+    "balanced": {
+      "modules": 176,
+      "physical": 35907,
+      "nonblank": 32247,
+      "edges": 390
+    },
+    "replace": {
+      "modules": 213,
+      "physical": 38336,
+      "nonblank": 34475,
+      "edges": 456
+    },
+    "joint": {
+      "modules": 219,
+      "physical": 38618,
+      "nonblank": 34742,
+      "edges": 466
+    },
+    "joint+direct": {
+      "modules": 222,
+      "physical": 38860,
+      "nonblank": 34973,
+      "edges": 472
+    }
+  },
+  "shipping": {
+    "Main": {
+      "modules": 146,
+      "physical": 34111,
+      "nonblank": 30565,
+      "edges": 343
+    },
+    "direct": {
+      "modules": 174,
+      "physical": 35826,
+      "nonblank": 32169,
+      "edges": 389
+    },
+    "balanced": {
+      "modules": 177,
+      "physical": 35937,
+      "nonblank": 32274,
+      "edges": 392
+    },
+    "replace": {
+      "modules": 214,
+      "physical": 38366,
+      "nonblank": 34502,
+      "edges": 458
+    },
+    "joint": {
+      "modules": 220,
+      "physical": 38648,
+      "nonblank": 34769,
+      "edges": 468
+    },
+    "joint+direct": {
+      "modules": 223,
+      "physical": 38880,
+      "nonblank": 34990,
+      "edges": 475
+    }
+  },
+  "local-compiles": {
+    "flags": {
+      "wallSeconds": 5.15,
+      "userSeconds": 5.71,
+      "sysSeconds": 0.24,
+      "peakRSSKiB": 798888.0
+    },
+    "ingress": {
+      "wallSeconds": 62.45,
+      "userSeconds": 37.74,
+      "sysSeconds": 6.04,
+      "peakRSSKiB": 1495812.0
+    },
+    "matched/DependentFile": {
+      "wallSeconds": 12.46,
+      "userSeconds": 10.75,
+      "sysSeconds": 1.16,
+      "peakRSSKiB": 1024972.0
+    },
+    "matched/DirectPublication": {
+      "wallSeconds": 7.88,
+      "userSeconds": 5.81,
+      "sysSeconds": 0.66,
+      "peakRSSKiB": 1176292.0
+    }
+  },
+  "interface": {
+    "trim/DependentFile": {
+      "raw": 57196384,
+      "zstd3": 18625680
+    },
+    "trim/DirectPublication": {
+      "raw": 57186112,
+      "zstd3": 18636092
+    },
+    "matched/DependentFile": {
+      "raw": 713968,
+      "zstd3": 234842
+    },
+    "matched/DirectPublication": {
+      "raw": 668072,
+      "zstd3": 220870
+    },
+    "Ingress": {
+      "raw": 54819896,
+      "zstd3": 17727431
+    }
+  }
+}

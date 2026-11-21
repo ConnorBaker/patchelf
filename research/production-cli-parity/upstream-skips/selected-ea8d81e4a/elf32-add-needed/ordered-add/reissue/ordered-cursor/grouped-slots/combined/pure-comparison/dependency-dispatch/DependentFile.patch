@@ -1,0 +1,23 @@
+--- a/DependentFile.lean
++++ b/DependentFile.lean
+@@ -0,0 +1 @@
++import Ingress
+@@ -60,2 +61,4 @@
+-  unfold flagFile
+-  change EST.bind (IO.FS.readBinFile path) _ io = _
++  rw [DependencyIngress.entered a (options dest dbg) path src io next read elf32
++    (by cases r <;> rfl) (by cases r <;> rfl) (by cases r <;> rfl) (by cases r <;> rfl)
++    (by cases r <;> rfl) (by cases r <;> rfl) (by cases r <;> rfl)]
++  unfold dependencyFile
+@@ -63,8 +65,0 @@
+-  have abi : a.value "--set-os-abi"=none := by cases r <;> rfl
+-  have request : a.pathValue "--set-rpath"=none := by cases r <;> rfl
+-  have ordinary : ordinaryI386Set a src=false := by cases r <;> rfl
+-  have so : a.bytesValue "--set-soname"=none := by cases r <;> rfl
+-  have flagList : a.flags=[] := by cases r <;> rfl
+-  have flagsOk : a.values.all (fun (k,_) => ["--add-needed","--remove-needed","--output","--page-size"].contains k)=true := by cases r <;> rfl
+-  have ren : a.renames.isEmpty=true := by cases r <;> rfl
+-  have relevant : (!a.replacements.isEmpty || (a.bytesValue "--add-needed").isSome || (a.bytesValue "--remove-needed").isSome)=true := by cases r <;> rfl
+@@ -74 +69 @@
+-  simp only [EST.bind,read,elf32,noFlag,abi,request,ordinary,so,flagList,List.all_nil,flagsOk,ren,relevant,direct,enrolled,edit,cursor,
++  simp only [noFlag,direct,enrolled,edit,cursor,

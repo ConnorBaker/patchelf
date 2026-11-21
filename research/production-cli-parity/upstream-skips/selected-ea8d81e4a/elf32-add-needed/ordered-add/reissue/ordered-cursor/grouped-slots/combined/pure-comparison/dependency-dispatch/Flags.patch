@@ -1,0 +1,87 @@
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -1068,0 +1069,42 @@
++def dependencyFile (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray) : IO Unit := do
++  if a.has "--print-needed" || a.has "--print-rpath" then
++    let v ← IO.ofExcept (ClassView.view input)
++    if a.has "--print-rpath" then printPathBytes input
++    if a.has "--print-needed" then
++      printNeededLines v input
++  let libs := a.byteStrings "--remove-needed"
++  let paths := a.has "--remove-rpath"
++  if !paths && !libs.isEmpty && a.replacements.isEmpty && (a.bytesValue "--add-needed").isNone &&
++      (OrderedAdd.dependencyCursor input).isSome then
++    let out ← IO.ofExcept (directDependencyRemoval input libs)
++    return ← publishPathFile a opts path input out
++  let added := a.byteStrings "--add-needed"
++  let edit := OrderedAdd.DependencyEdit.request added libs a.replacements
++  let cursor := if !paths && (!a.replacements.isEmpty || (!added.isEmpty && !libs.isEmpty))
++    then OrderedAdd.dependencyCursor input else none
++  let select := fun q out => do
++    let final ← cacheRemovalPublication input out (replacementAlternative a input) false
++    if !added.isEmpty then
++      let _ ← (StoredNeeded.noRuntimeCache final.size).run final
++    checkDependencyRequest input final q a edit
++    return final
++  if let some q := cursor then
++    let candidate : Except String ByteArray := match select q input with
++      | .ok bytes => .ok bytes
++      | .error _ => dependencySlots input q edit >>= select q
++    if let .ok accepted := candidate then
++      return ← publishPathFile a opts path input accepted
++  let removed ← if ClassView.linuxMips32 input && a.replacements.isEmpty && (a.bytesValue "--add-needed").isNone &&
++      (!libs.isEmpty || paths) then IO.ofExcept (ClassView.removeMipsOrPrimary input libs paths)
++    else if a.replacements.isEmpty || (a.bytesValue "--remove-needed").isSome || a.has "--remove-rpath" then
++    IO.ofExcept (ClassView.removeDynamicStringsBytes input libs paths)
++    else pure input
++  let replaced ← replaceForeignNeeded a removed
++  let page := opts.pageSize.getD 4096
++  let out ← IO.ofExcept (addForeign input replaced added page (a.has "--no-clobber-old-sections")
++    (!paths && libs.isEmpty && a.replacements.isEmpty))
++  if let some q := cursor then
++    return ← publishPathFile a opts path input (← IO.ofExcept (select q out))
++  return ← publishPathOrNeeded a opts path input out none (replacementAlternative a input)
++    (!libs.isEmpty && !paths && a.replacements.isEmpty && added.isEmpty)
++
+@@ -1187,40 +1229 @@
+-    if a.has "--print-needed" || a.has "--print-rpath" then
+-      let v ← IO.ofExcept (ClassView.view input)
+-      if a.has "--print-rpath" then printPathBytes input
+-      if a.has "--print-needed" then
+-        printNeededLines v input
+-    let libs := a.byteStrings "--remove-needed"
+-    let paths := a.has "--remove-rpath"
+-    if !paths && !libs.isEmpty && a.replacements.isEmpty && (a.bytesValue "--add-needed").isNone &&
+-        (OrderedAdd.dependencyCursor input).isSome then
+-      let out ← IO.ofExcept (directDependencyRemoval input libs)
+-      return ← publishPathFile a opts path input out
+-    let added := a.byteStrings "--add-needed"
+-    let edit := OrderedAdd.DependencyEdit.request added libs a.replacements
+-    let cursor := if !paths && (!a.replacements.isEmpty || (!added.isEmpty && !libs.isEmpty))
+-      then OrderedAdd.dependencyCursor input else none
+-    let select := fun q out => do
+-      let final ← cacheRemovalPublication input out (replacementAlternative a input) false
+-      if !added.isEmpty then
+-        let _ ← (StoredNeeded.noRuntimeCache final.size).run final
+-      checkDependencyRequest input final q a edit
+-      return final
+-    if let some q := cursor then
+-      let candidate : Except String ByteArray := match select q input with
+-        | .ok bytes => .ok bytes
+-        | .error _ => dependencySlots input q edit >>= select q
+-      if let .ok accepted := candidate then
+-        return ← publishPathFile a opts path input accepted
+-    let removed ← if ClassView.linuxMips32 input && a.replacements.isEmpty && (a.bytesValue "--add-needed").isNone &&
+-        (!libs.isEmpty || paths) then IO.ofExcept (ClassView.removeMipsOrPrimary input libs paths)
+-      else if a.replacements.isEmpty || (a.bytesValue "--remove-needed").isSome || a.has "--remove-rpath" then
+-      IO.ofExcept (ClassView.removeDynamicStringsBytes input libs paths)
+-      else pure input
+-    let replaced ← replaceForeignNeeded a removed
+-    let page := opts.pageSize.getD 4096
+-    let out ← IO.ofExcept (addForeign input replaced added page (a.has "--no-clobber-old-sections")
+-      (!paths && libs.isEmpty && a.replacements.isEmpty))
+-    if let some q := cursor then
+-      return ← publishPathFile a opts path input (← IO.ofExcept (select q out))
+-    return ← publishPathOrNeeded a opts path input out none (replacementAlternative a input)
+-      (!libs.isEmpty && !paths && a.replacements.isEmpty && added.isEmpty)
++    return ← dependencyFile a opts path input

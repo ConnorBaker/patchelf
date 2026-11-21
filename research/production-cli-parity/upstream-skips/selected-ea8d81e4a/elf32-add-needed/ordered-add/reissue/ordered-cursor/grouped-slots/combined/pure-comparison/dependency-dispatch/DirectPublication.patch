@@ -1,0 +1,32 @@
+--- a/DirectPublication.lean
++++ b/DirectPublication.lean
+@@ -0,0 +1 @@
++import Ingress
+@@ -36,6 +37,2 @@
+-  unfold flagFile
+-  change EST.bind (IO.FS.readBinFile path) _ io = _
+-  have abi : (args name dest).value "--set-os-abi"=none := rfl
+-  have request : (args name dest).pathValue "--set-rpath"=none := rfl
+-  have ordinary : ordinaryI386Set (args name dest) src=false := rfl
+-  have hpure : (args name dest).ordinaryPathSet=false := rfl
++  rw [DependencyIngress.entered (args name dest) (options dest dbg) path src io next read elf32 rfl rfl rfl rfl rfl rfl rfl]
++  unfold dependencyFile
+@@ -43,2 +40,2 @@
+-  have so : (args name dest).bytesValue "--set-soname"=none := rfl
+-  have single : (args name dest).bytesValue "--remove-needed"=some name := rfl
++  have removed : (args name dest).byteStrings "--remove-needed"=[name] := rfl
++  have added : (args name dest).bytesValue "--add-needed"=none := rfl
+@@ -46,10 +43,3 @@
+-  simp only [EST.bind,read,elf32,Bool.true_or,noFlag,Bool.false_and,Bool.false_eq_true,ite_false,ite_true,
+-    abi,request,ordinary,hpure,so,Option.isSome_none,Bool.and_false,ioLeft,Bool.not_true,Bool.not_false,
+-    Bool.true_and,Option.isSome_some,single,empty,Bool.false_or]
+-  have flagsOk : (args name dest).values.all (fun (k,_) => ["--add-needed","--remove-needed","--output","--page-size"].contains k)=true := rfl
+-  have ren : (args name dest).renames.isEmpty=true := rfl
+-  have na : (args name dest).bytesValue "--add-needed"=none := rfl
+-  have oldR : (args name dest).byteStrings "--remove-needed"=[name] := rfl
+-  simp only [im,flagsOk,ren,single,na,Bool.false_and,Bool.and_false,Bool.true_and,Bool.and_true,
+-    List.isEmpty_nil,List.isEmpty_cons,Bool.not_true,Bool.not_false,Bool.false_or,Bool.true_or,Bool.false_eq_true,ite_false,ite_true,
+-    noFlag,ioLeft,IO.ofExcept,Option.isSome_none,Option.isSome_some,Option.isNone_none,empty,oldR,cursor,actual]
++  simp only [removed, added, empty, noFlag, cursor, actual,
++    List.isEmpty_nil, List.isEmpty_cons, Option.isSome_some, Option.isNone_none, Option.isNone_some, Bool.not_true, Bool.not_false, Bool.false_and, Bool.and_false,
++    Bool.true_and, Bool.and_true, Bool.false_or, Bool.or_false, Bool.true_or, Bool.false_eq_true, ite_false, ite_true, IO.ofExcept, ioLeft]
