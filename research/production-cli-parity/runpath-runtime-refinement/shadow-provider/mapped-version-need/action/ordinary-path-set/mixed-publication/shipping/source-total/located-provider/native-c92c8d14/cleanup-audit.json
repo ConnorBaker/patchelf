@@ -1,0 +1,23 @@
+{
+  "scopes": [
+    "/tmp",
+    "/dev/shm",
+    "/home/connorbaker/Packages/patchelf-lean-audit",
+    "/home/connorbaker/Packages/patchelf",
+    "/home/connorbaker/Packages/patchelf-lean-rebased"
+  ],
+  "method": "Direct symlink edges independent of names; tmp root links and relevant research tmp trees; excludes unrelated tmp/Nix trees,.git,node_modules",
+  "before": {
+    "directories": 13629,
+    "symlink_edges": 945,
+    "excluded_directories": 26143,
+    "incoming_edges": []
+  },
+  "open_process_refs": [],
+  "after": {
+    "directories": 13629,
+    "symlink_edges": 945,
+    "excluded_directories": 26143,
+    "incoming_edges": []
+  }
+}
