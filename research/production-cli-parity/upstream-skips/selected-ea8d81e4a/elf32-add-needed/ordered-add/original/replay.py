@@ -11,7 +11,8 @@ import tarfile
 import tempfile
 
 here = Path(__file__).resolve().parent
-lower, sdk = (Path(v).resolve() for v in sys.argv[1:])
+lower, sdk = (Path(v).resolve() for v in sys.argv[1:3])
+profile = Path(sys.argv[3]).resolve() if len(sys.argv)>3 else here
 repo = Path(sp.check_output(["git", "-C", here, "rev-parse", "--show-toplevel"], text=True).strip())
 def git(pin, path):
     return sp.check_output(["git", "-C", repo, "show", pin+":"+str(path)])
@@ -19,8 +20,11 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 def ledger(name):
     return json.loads(gzip.decompress((here/name).read_bytes()))
-base, final = ledger("base.gz"), ledger("public.gz")
+base = ledger("base.gz")
+final = json.loads(gzip.decompress((profile/"public.gz").read_bytes()))
 pin = "11d85f865f81cc7cbb2b3377513b25ba5449b25e"
+if profile != here:
+    pin = (profile/"product-pin").read_text().strip()
 with tempfile.TemporaryDirectory(prefix="original-add-") as tmp:
     t = Path(tmp)
     prod, upper = t/"product", t/"upper"
@@ -56,7 +60,7 @@ with tempfile.TemporaryDirectory(prefix="original-add-") as tmp:
             if project:
                 src.write_bytes(git(pin,Path("lean")/p.with_suffix(".lean")))
             else:
-                choices = [here/src.name,here.parent/"source-retention"/src.name,t/"joined"/src.name]
+                choices = [profile/src.name,here/src.name,here.parent/"source-retention"/src.name,t/"joined"/src.name]
                 shutil.copyfile(next(v for v in choices if v.exists() and sha(v)==row["source"]),src)
             assert sha(src)==row["source"], n
             sp.run([sdk/"lean","-DwarningAsError=true","-o",p.with_suffix(".olean"),p.with_suffix(".lean")],cwd=d,check=True)
@@ -82,3 +86,5 @@ with tempfile.TemporaryDirectory(prefix="original-add-") as tmp:
     output=sp.check_output([sdk/"lean","-DwarningAsError=true",here/"FinalCases.lean"],cwd=t,text=True)
     assert output==(here/"cases.log").read_text(),output
     print(output,end="")
+    if profile != here:
+        sp.run([sys.executable,profile/"controls.py",repo,t,sdk,sys.argv[4]],check=True)
