@@ -1,0 +1,31 @@
+--- EarlierWorld.lean
++++ SharedWorld.lean
+@@ -5,7 +5,8 @@
+ import FitEquation
+ import Winner
+ open Patchelf.Elf ClassView StoredNeeded MappedRequirements NeededReplacement ClassView.NeededRoleRows VersionWord.Joint
+-namespace EarlierSource
++namespace SharedProvider
++open EarlierSource
+ private theorem priority {P : ByteArray → Prop} (original : elect src = .ok (some s)) (source : interpret src = .ok obs)
+     (cache : (noRuntimeCache src.size).run src = .ok ((),spans))
+     (pair : effectivePairs ps s.dependencies = [(old,name)])
+@@ -61,9 +62,8 @@
+   ∃ dst s obs, elect src = .ok (some s) ∧ interpret src = .ok obs ∧ effectivePairs ps s.dependencies = ps ∧
+     foreignReplaceWithSpelling src ps page = .ok dst ∧ Surface src dst path ps
+ 
+-def winner (src path old name : ByteArray) (page : Nat) : Except String (PLift (Winner src path old name page)) := do
++def winner (src path old name : ByteArray) (page : Nat) (o : Owner src) : Except String (PLift (Winner src path old name page)) := do
+   let ps := [(old,name)]
+-  let o ← owner src
+   let ⟨ws,plan⟩ ← record (occurrencePlan src ps o.source)
+   let ⟨valid⟩ ← needProof (Licensed src ws []) "unlicensed occurrence assignment"
+   let t ← MixedStorage.whole src ws o valid
+@@ -105,5 +105,5 @@
+         exact fSafe _ _ initial endFit)
+       joint done
+     exact ⟨dst,o.source,_,o.elected,source,ok.1,run,rights⟩⟩
+-end EarlierSource
+-#print axioms EarlierSource.winner
++end SharedProvider
++#print axioms SharedProvider.winner

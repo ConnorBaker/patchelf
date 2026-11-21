@@ -1,0 +1,29 @@
+--- ChangedProvider.lean
++++ SharedCommand.lean
+@@ -1,9 +1,9 @@
+-import EarlierWorld
++import SharedWorld
+ import MidSelect
+ import GroupPublication
+ open Patchelf Elf CLI ClassView StoredNeeded MappedRequirements NeededReplacement VersionWord.Joint ClassView.NeededRoleRows
+ namespace ProviderSource
+-def changedSource (src text old name : ByteArray) (left right : Nat) (codes : List Nat) :
++def sharedChanged (src text old name : ByteArray) (left right : Nat) (codes : List Nat) :
+     Except String {dst // PublishedAt src dst text old name} := do
+   let ps := [(old,name)]
+   let o ← owner src
+@@ -13,7 +13,7 @@
+   let ⟨valid⟩ ← needProof (Licensed src sw []) "invalid source SET cells"
+   let predicted ← MixedStorage.whole src sw o valid
+   let mid ← owner stage
+-  let ⟨win⟩ ← EarlierSource.winner stage text old name 4096
++  let ⟨win⟩ ← SharedProvider.winner stage text old name 4096 mid
+   let ⟨cond⟩ ← needProof (o.source.view.linuxI386 src = true ∧ stage[4]? = some 1 ∧ stage[5]? = some 1 ∧
+     goal (some text) ps before (predicted.nine.map (rawAction ps)) = false) "earlier ARM already satisfies the original request"
+   publication src text old name o e (by
+@@ -25,4 +25,4 @@
+     have selected := preferred mid ⟨cond.2.1,cond.2.2.1⟩ rows exec chosen
+     exact .earlier (first page false) selected (corrected o cond.1 e chosen cond.2.2.2))
+ end ProviderSource
+-#print axioms ProviderSource.changedSource
++#print axioms ProviderSource.sharedChanged
