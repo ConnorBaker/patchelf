@@ -1,0 +1,40 @@
+normal argv i386 0 729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466
+imports=true demands=true [[(17, 6, 2, "__gmon_start__", "raw0"),
+  (23, 7, 1, "puts", "libc.so.6/GLIBC_2.0/225011984"),
+  (23, 7, 2, "__gmon_start__", "raw0"),
+  (23, 7, 3, "__libc_start_main", "libc.so.6/GLIBC_2.0/225011984")],
+ [(17, 6, 2, "__gmon_start__", "raw0"),
+  (23, 7, 1, "puts", "libc.so.6/GLIBC_2.0/225011984"),
+  (23, 7, 2, "__gmon_start__", "raw0"),
+  (23, 7, 3, "__libc_start_main", "libc.so.6/GLIBC_2.0/225011984")]]
+i386 normal imports yes demands yes
+normal argv enrolled 1 2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453
+normal argv partial 1 2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453
+normal argv unselected 0 55dfa661405bfa40b8becaa539e97b3bc7d2e3fa900758c82718d7da25be0a00
+imports=true demands=false [[(17, 6, 2, "__gmon_start__", "raw0"),
+  (23, 7, 1, "puts", "raw1"),
+  (23, 7, 2, "__gmon_start__", "raw0"),
+  (23, 7, 3, "__libc_start_main", "raw1")],
+ [(17, 6, 2, "__gmon_start__", "raw0"),
+  (23, 7, 1, "puts", "raw1"),
+  (23, 7, 2, "__gmon_start__", "raw0"),
+  (23, 7, 3, "__libc_start_main", "raw1")]]
+requirements [[([108, 105, 98, 99, 46, 115, 111, 46, 54], 1, [(225011984, 0, 2, [69, 76, 70, 1, 1, 1])])],
+ [([108, 105, 98, 99, 46, 115, 111, 46, 54], 1, [(225011984, 0, 2, [69, 76, 70, 1, 1, 1])])]] => [[([108, 105, 98, 99, 46, 115, 111, 46, 54], 1, [(225011984, 0, 2, [69, 76, 70, 1, 1, 1, 3])])],
+ [([108, 105, 98, 99, 46, 115, 111, 46, 54], 1, [(225011984, 0, 2, [69, 76, 70, 1, 1, 1, 3])])]]
+unselected unselected.out imports yes demands no
+normal edit-wrong-hash imports no demands no
+normal edit-weak imports yes demands no
+normal edit-renumber imports yes demands no
+normal edit-used-high imports no demands yes
+normal edit-unused-cell imports yes demands yes
+normal edit-unselected imports no demands yes
+edit-unselected bad-unused imports yes demands no
+bad-unused weak-unused imports yes demands no
+guest normal 0 Hello world 
+guest edit-renumber 0 Hello world 
+guest edit-used-high 0 Hello world 
+guest edit-wrong-hash 1  ./edit-wrong-hash: PACKAGE/libs/libc.so.6: version `GLIBC_2.0' not found (required by ./edit-wrong-hash)
+guest edit-unselected 0 Hello world 
+guest bad-unused 1  ./bad-unused: PACKAGE/libs/libc.so.6: version `GLIBC_2.0' not found (required by ./bad-unused)
+guest weak-unused 0 Hello world ./weak-unused: PACKAGE/libs/libc.so.6: weak version `GLIBC_2.0' not found (required by ./weak-unused)
