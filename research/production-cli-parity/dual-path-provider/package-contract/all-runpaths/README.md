@@ -34,6 +34,7 @@ To request a particular RPATH on a copy, run the following from the packet direc
 ```sh
 REQUEST='$ORIGIN/../lib'
 cp -p "$INPUT" ./program.retagged
+chmod u+w ./program.retagged
 python3 replay.py --sdk "$SDK_BIN" --apply "$INPUT" "$REQUEST" ./program.retagged
 ```
 
@@ -46,6 +47,8 @@ python3 replay.py --sdk "$SDK_BIN" --editor "$EDITOR_ARCHIVE"
 ```
 
 Seven original product interfaces were compiled with the normal package identity `patchelf` and module mode enabled. The other ten were compiled by direct Lean invocation. For example, the same Layout.lean produces SHA-256 `1127121882941a99172576534fde1120b027f13255140b79971338eaa8947fe0` directly and the recorded `1bf8817f49b8eeeaa06213c19eb975859d9452b4f651aeaf5c39a2c9d301f9d0` with package setup. The runner supplies the recovered per-module setup and requires the historical digest for every interface in both fast and cold modes. No native build or Cli package is used.
+
+Replay of b152680f3 from a clean sparse research checkout with no inherited LEAN_PATH and no prebuilt lower reproduced guest.json using the permanent 027b archive. The working tree stayed clean. A separate `--apply` invocation using the verified `--lower` fast path operated on a writable copy of the original Nix Bash, keeping its original store search spelling. The only different byte converted its single RUNPATH tag to RPATH; the 1,178,480-byte result had SHA-256 `7f02f9303f5513321e032a320424e00d94515ad1a91567a8aebf0ec8a290f7f8` and printed Bash version 5.3.20(1)-release. The earlier duplicate-path experiment exercises the local `$ORIGIN` spelling.
 
 | Strict source closure | Modules | Physical lines | Direct project imports |
 |---|---:|---:|---:|
