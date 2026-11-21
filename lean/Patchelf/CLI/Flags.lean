@@ -560,6 +560,14 @@ def classDynamicFlags (a : FlagArgs) (src : ByteArray) : IO ByteArray := do
   let out ← if a.has "--no-default-lib" then IO.ofExcept (ClassView.setNoDefaultLib src) else pure src
   if a.has "--add-debug-tag" then IO.ofExcept (ClassView.addMipsDebugTag out) else pure out
 
+/-- Realize an OSABI byte assignment when the original file licenses it. -/
+def setClassOsAbi (v : ClassView.View) (input : ByteArray) (code : UInt8) : Except String ByteArray := do
+  if code == input[7]! then return input
+  let cell := ClassView.Span.mk 7 1
+  ClassView.need (!v.pht.overlaps cell && !v.sht.overlaps cell && v.exclusive cell)
+    "EI_OSABI overlaps another ELF record"
+  return input.set! 7 code
+
 /-- Run the common, fixed-extent operations against the class-selected
     interpretation. The on-disk file is published only after all actions. -/
 def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
@@ -571,11 +579,7 @@ def classActions (a : FlagArgs) (input : ByteArray) : IO ByteArray := do
   if a.has "--print-os-abi" then IO.println (flagAbiName (OsAbi.ofByte out[7]!))
   if let some name := a.value "--set-os-abi" then
     let abi ← flagAbi name
-    if abi.encode != out[7]! then
-      let cell := ClassView.Span.mk 7 1
-      unless !v.pht.overlaps cell && !v.sht.overlaps cell && v.exclusive cell do
-        throw <| IO.userError "EI_OSABI overlaps another ELF record"
-      out := out.set! 7 abi.encode
+    out ← IO.ofExcept (setClassOsAbi v out abi.encode)
   let dynamic := a.has "--print-soname" && v.objType == 3
   let refs ← if dynamic then IO.ofExcept (v.dynamicStrings out) else pure #[]
   let strings := fun (tag : Nat) => refs.toList.filterMap fun (kind,s) =>
@@ -772,6 +776,42 @@ def preferredPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray) : IO
   | some source => IO.ofExcept (PathOccurrences.checkOrRepair input source path opts.forceRpath out)
   | none => pure out
 
+/-- Apply the two requests in upstream order. Each original table keeps its own
+    dependency order. Check the emitted cache-adjusted image before the sole write. -/
+def mipsOsAbiPath (a pathArgs : FlagArgs) (opts : Options) (path : System.FilePath)
+    (input text : ByteArray) (abiName : String) : IO Unit := do
+  let before ← IO.ofExcept (ClassView.view input)
+  if a.has "--print-os-abi" then IO.println (flagAbiName (OsAbi.ofByte input[7]!))
+  let code := (← flagAbi abiName).encode
+  let staged ← IO.ofExcept (setClassOsAbi before input code)
+  if a.has "--print-rpath" then printPathBytes staged
+  let tag := if opts.forceRpath then 15 else 29
+  let name := InterpSection.visible text
+  let candidate ← IO.ofExcept (ClassView.setClassPath staged text opts.forceRpath none
+    (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections"))
+  let out ← IO.ofExcept do
+    let out ← cachePublication input candidate (fun _ => .error "")
+    ClassView.need (out[7]? == some code) "path changes the requested OS ABI"
+    let after ← ClassView.view out
+    let linked ← before.dynamicStrings input
+    let original ← before.mipsRoles input false
+    let one := fun (rs : Array (Nat × ByteArray)) => rs.countP (ClassView.pathTag ·.1) == 1
+    ClassView.need (one linked && original.all (fun (_,rs) => rs.all (fun (_,refs) => one refs)))
+      "expected one path per MIPS dynamic table"
+    ClassView.need ((← after.dynamicStrings out) == ClassView.setPathRefs tag (some name) linked)
+      "OS ABI and path edit changes the linked MIPS names"
+    let final ← after.mipsRoles out false
+    let target := original.map fun (page,roles) =>
+      (page,roles.map fun (debug,refs) => (debug,ClassView.setPathRefs tag (some name) refs))
+    ClassView.need (target == final) "OS ABI and path edit changes mapped MIPS roles"
+    ClassView.need ((← ClassView.mipsGrowthVersions input (some (tag,name))) ==
+                    (← ClassView.mipsGrowthVersions out none) &&
+                    (← ClassView.mipsPathObjects input) == (← ClassView.mipsPathObjects out))
+      "OS ABI and path edit changes MIPS versions, names or objects"
+    ClassView.retainRuntimeRelocations input out
+    return out
+  publishFlagFile pathArgs opts path input out
+
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
   if a.has "--print-rpath" && a.flags.all (fun k =>
@@ -780,6 +820,13 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     printPathBytes input
     return ← publishFlagFile a opts path input input
   let foreign := input[4]? == some 1 || input[5]? == some 2
+  if input[4]? == some 1 then
+    if let (some abi, some text) := (a.value "--set-os-abi", a.pathValue "--set-rpath") then
+      let pathArgs := {a with values := a.values.filter (·.1 != "--set-os-abi")
+                              flags := a.flags.filter (!["--print-os-abi","--print-rpath"].contains ·)}
+      let format := ClassView.Format.mk false (input[5]? == some 2)
+      if pathArgs.ordinaryPathSet && format.field input format.header 0 .machine == 8 then
+        return ← mipsOsAbiPath a pathArgs opts path input text abi
   let a ← if foreign && a.has "--print-interpreter" && (a.bytesValue "--set-interpreter").isSome then do
     let v ← IO.ofExcept (ClassView.view input)
     printInterpreterSection ((← IO.ofExcept (v.section input ".interp")).file.bytes input)
