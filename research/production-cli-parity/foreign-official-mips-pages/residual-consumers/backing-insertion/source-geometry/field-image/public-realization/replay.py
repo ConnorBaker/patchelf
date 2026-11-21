@@ -19,7 +19,9 @@ parser.add_argument("--base", type=Path, help="original 678 facets, needed for a
 parser.add_argument("--file", action="store_true", help="verify the file-only result and counted path-origin controls")
 parser.add_argument("--mapped", action="store_true", help="also check counted bytes in every rounded mapped PHT view")
 parser.add_argument("--rel-demand", action="store_true", help="use the source-qualified main REL successor on the real providers")
+parser.add_argument("--joined-meaning", action="store_true", help="join REL admission, carried source proofs and the writer-independent ELF contract")
 args = parser.parse_args()
+args.rel_demand |= args.joined_meaning
 args.file |= args.mapped or args.rel_demand
 prefix = args.prepared.resolve()
 sdk = args.sdk.resolve() / "bin"
@@ -123,6 +125,6 @@ with tempfile.TemporaryDirectory(prefix="mips-original-join-") as temp:
     if args.rel_demand:
         run(sys.executable, here.parent / "version-forward/rel-demand/replay.py",
             "--sdk", sdk.parent, "--prepared", prefix, "--public", stage,
-            *(["--base", args.base.resolve()] if args.base else []))
+            *(["--base", args.base.resolve()] if args.base else []), *(["--joined-meaning"] if args.joined_meaning else []))
     print(f"Verified {len(built)} project sources and {sum(len(p['direct']) for p in pins.values())} direct imports. "
           "Six source-derived complete setters, two earlier identities and two provider domain refusals reproduced.")

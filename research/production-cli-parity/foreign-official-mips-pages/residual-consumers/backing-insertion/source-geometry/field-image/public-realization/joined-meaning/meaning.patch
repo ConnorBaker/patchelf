@@ -1,0 +1,39 @@
+--- a/PublicFile.lean
++++ b/PublicFile.lean
+@@ -12,16 +12,23 @@
+   let rs ← v.format.rows b dyn.file
+   return (rs.filter fun (r : Row) => pathTag r.1).map fun r => (pool.file.bytes b).extract r.2 (r.2+n+1) : Except String (Array ByteArray))
+ 
+-abbrev FileMeaning (src raw : ByteArray) (page : Nat) (out : ByteArray) :=
+-  setClassPath src raw true none page false=.ok out ∧
++/-- Counted storage promised to the package editor, including bytes after the first NUL. -/
++abbrev CountedPathStorage (raw out : ByteArray) :=
++  ∃ n, 0<n ∧ countedPaths out raw.size=.ok (Array.replicate n (raw.push 0))
++
++/-- Requested ELF observations of the original and resulting file. -/
++abbrev GrowthMeaning (src raw out : ByteArray) :=
+   (∃ refs, (do (← view src).dynamicStrings src)=.ok refs ∧
+     (do (← view out).dynamicStrings out)=.ok (changed refs (visibleText raw)) ∧
+     (do runtimeStrings (← view out) out)=.ok (changed refs (visibleText raw))) ∧
+-  (∃ n, 0<n ∧ countedPaths out raw.size=.ok (Array.replicate n (raw.push 0))) ∧
++  CountedPathStorage raw out ∧
+   retainMipsRoles src out (some (action raw))=.ok () ∧
+     (∃ values, mipsPathObjects src=.ok values ∧ mipsPathObjects out=.ok values) ∧
+     (∃ values, mipsPathVersions src=.ok values ∧ mipsPathVersions out=.ok values) ∧
+     retainRuntimeRelocations src out=.ok ()
++
++abbrev FileMeaning (src raw : ByteArray) (page : Nat) (out : ByteArray) :=
++  setClassPath src raw true none page false=.ok out ∧ GrowthMeaning src raw out
+ 
+ private theorem pathPresent (x : Ready src raw page) : ∃ r∈x.early.rows, pathTag r.1=true := by
+   apply Classical.byContradiction
+@@ -99,7 +106,8 @@
+ 
+ /-- All runtime data returned on success is the resulting file. The contract
+ reopens the original and final files through their own declared names and rows. -/
+-def verifiedFile (src raw : ByteArray) (page : Nat) : Except String {out // FileMeaning src raw page out} := do
++def verifiedFile (src raw : ByteArray) (page : Nat) :
++    Except String {out // setClassPath src raw true none page false=.ok out ∧ GrowthMeaning src raw out} := do
+   let q ← qualifyPublic src raw page
+   let out := realize q
+   return ⟨out.val,by

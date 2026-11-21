@@ -15,7 +15,9 @@ parser.add_argument("--finished-allocation", action="store_true", help="prove th
 parser.add_argument("--public-realization", action="store_true", help="derive the complete checked forced MIPS setter from the original source")
 parser.add_argument("--mapped-counted", action="store_true", help="include actual per-page counted PHT path observations in the public realization replay")
 parser.add_argument("--rel-demand", action="store_true", help="verify the two provider files with main REL symbol demands")
+parser.add_argument("--joined-meaning", action="store_true", help="join REL admission, carried source proofs and the writer-independent ELF contract")
 args = parser.parse_args()
+args.rel_demand |= args.joined_meaning
 args.public_realization |= args.mapped_counted or args.rel_demand
 if args.public_realization:
     args.finished_allocation = True
@@ -136,5 +138,6 @@ with tempfile.TemporaryDirectory(prefix="mips-field-image-") as tmp:
         run(sys.executable, packet / "finished-allocation" / "rebind.py")
     if args.public_realization:
         run(sys.executable, packet / "public-realization" / "replay.py", "--sdk", sdk.parent, "--prepared", d, "--base", base,
-            *(["--mapped"] if args.mapped_counted else []), *(["--rel-demand"] if args.rel_demand else []))
+            *(["--mapped"] if args.mapped_counted else []), *(["--rel-demand"] if args.rel_demand else []),
+            *(["--joined-meaning"] if args.joined_meaning else []))
 print("Replayed 2 source witnesses, 2 public files and 45 single-assignment withdrawals")

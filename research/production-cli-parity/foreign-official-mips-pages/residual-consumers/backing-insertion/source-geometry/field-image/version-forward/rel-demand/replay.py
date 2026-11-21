@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import struct
+import sys
 import subprocess
 import tempfile
 
@@ -16,6 +17,7 @@ parser.add_argument("--prepared", required=True, type=Path)
 parser.add_argument("--public", type=Path, help="rebuilt predecessor public tier")
 parser.add_argument("--base", type=Path, help="additional original product facets")
 parser.add_argument("--record", action="store_true")
+parser.add_argument("--joined-meaning", action="store_true", help="verify the equality and independent ELF meaning on this wider domain")
 args = parser.parse_args()
 here = Path(__file__).resolve().parent
 sdk, prepared = args.sdk.resolve(), args.prepared.resolve()
@@ -141,4 +143,8 @@ with tempfile.TemporaryDirectory(prefix="mips-version-rel-") as tmp:
             sums.append(sha(out))
         results["executable-" + label] = [sha(src), sums, log.strip()]
     receipt("controls.json", results)
+    if args.joined_meaning:
+        subprocess.run([sys.executable, historical / "carried-source-reads/replay.py", "--sdk", sdk, "--prepared", prepared,
+                        "--public", parent, "--join-rel", stage, *(["--base", args.base.resolve()] if args.base else [])],
+                       cwd=stage, env=env, check=True)
 print("PublicFile and the three lower kernels passed. All case bytes and role bounds matched.")
