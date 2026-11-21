@@ -1,0 +1,18 @@
+# Stable compaction on the two ordinary routes
+
+Keep the existing c5b5a914 functions. Two isolated alternatives implemented the same source/destination ordinal calculation and left the terminator policy in each caller. Neither demonstrated a net reduction with the required behavior, cost, and proof transport. No production files changed.
+
+| Bodies measured, signatures included | Old | Eager array fold | Streaming fold |
+| --- | ---: | ---: | ---: |
+| Shared scheduler | 0 | 5 | 13 |
+| ClassDynamicRows.assignments | 19 | 14 | 14 |
+| CLI.Maps.compactDynamicRows | 23 | 16 | 15 |
+| Sum | 42 | 35 | 42 |
+
+The eager version materializes an active prefix and its indexed pairs before invoking the first typed predicate. With 500,000 active entries and an immediate predicate error, the actual old typed helper returned in 16–27 microseconds; the eager version took 115–119 milliseconds. The streaming comparison returned in 31 microseconds. These are individual Lean VM readings on one host with an already prepared parsed-file value. They do not measure native editing speed. The extra pass on an error at the first row follows directly from the implementation. The streaming version eliminated that pass and lost the seven-line saving, even before adding separator lines or proof adapters. These sizes describe the two implementations tested, not a lower bound. [Measurements](bench.log).
+
+Each alternative passed 90 original/alternative result comparisons: 72 class-indexed and 18 typed. They cover four wire formats on the class-indexed route and ELF64 little-endian on the typed route, including truncated input, a predicate error, a no-op, modulo arithmetic on the slot-relative MIPS tag, and a zero/nonzero original NULL value. The typed model uses the parsed header and DYNAMIC section of the upstream amd64 example with controlled row contents. These are wire and caller tests; they do not execute a MIPS guest. With a 64-bit slot-relative value two below the modulus, shifting by one slot produces 14 on both routes. A NULL payload of 2989 moves to the new first terminator on the class-indexed route. The typed route zeros the newly unused record and retains the old terminator with 2989. [Comparison driver](Compare.lean) · [Results](cases.log).
+
+Both eager old/new function-level `rfl` checks failed; unfolding and simplification left different loops. The existing `WordResources.rows_eq` proof on the staged REMOVE branch uses `apply loops` to compare the `forIn` traversals under a byte frame. Substituting the eager class implementation reproduced a failure at that line: the new goal compares two `foldKeptM` computations. A separate adapter or new proof is needed; no source lines have been charged as saved from historical proofs. The unchanged Main remains 145 modules / 33,887 physical lines, and the selected ADD public union 170 / 35,450. This is a rejected comparison, not a new 170-module build. [Existing proof](../staged/WordResources.lean).
+
+To replay, copy this directory to temporary storage and set LEAN_PATH to that directory followed by the source-matched c5b5a914 flat normal prefix. With the pinned Lean 4.29.1 bin directory on PATH run `lean -DwarningAsError=true -o Trial.olean Trial.lean` and the corresponding command for Stream. Recover the original with `git show 2b4b49d3:tests/no-rpath-prebuild/no-rpath-amd64 > base`. Run `lean --run Compare.lean base`, then run the same driver with `import Trial` and `CompactionTrial.` replaced by `import Stream` and `StreamingTrial.`. Run `lean --run Bench.lean base` for the first-error timing. The source comparison is sufficient to distinguish the extra traversal independently of timings.
