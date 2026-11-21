@@ -1,0 +1,549 @@
+{
+  "cost": [
+    56,
+    19419,
+    115
+  ],
+  "free.elf": {
+    "input": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+    "long": {
+      "default": {
+        "cells": {
+          "10": [
+            636,
+            244
+          ],
+          "29": [
+            556,
+            218
+          ],
+          "5": [
+            620,
+            4196312
+          ]
+        },
+        "effect": "(source long-request route, (true, (semantic checks, true)))",
+        "sha": "6983308b2c2d74f6a9396c46be0fb6c0948099c192b31e9d07616a17420975fc",
+        "size": 71420
+      },
+      "forced": {
+        "cells": {
+          "10": [
+            636,
+            244
+          ],
+          "15": [
+            556,
+            218
+          ],
+          "5": [
+            620,
+            4196312
+          ]
+        },
+        "effect": "(source long-request route, (true, (semantic checks, true)))",
+        "sha": "7a4d58137c9d3c86aeba01970ae0173743529bc15418670d291f9f2a2cc318b5",
+        "size": 71420
+      },
+      "route": [
+        "(stored-read, (stored RUNPATH requires AArch64 ET_DYN, (capacity, (stored RUNPATH requires AArch64 ET_DYN, (same, false)))))",
+        "(29, (path-tag conversion requires the dynamic table writer, (false, (append predicate false, (ok, (false, (true, 71420)))))))",
+        "(15, (path replacement requires allocation, (true, (path growth requires only the null dynamic symbol, (ok, (false, (true, 71420)))))))"
+      ]
+    },
+    "originalCells": {
+      "10": [
+        636,
+        218
+      ],
+      "15": [
+        556,
+        205
+      ],
+      "5": [
+        620,
+        4195376
+      ]
+    },
+    "same": {
+      "default": {
+        "cells": {
+          "10": [
+            636,
+            231
+          ],
+          "29": [
+            556,
+            218
+          ],
+          "5": [
+            620,
+            4196312
+          ]
+        },
+        "effect": "(source long-request route, (false, (semantic checks, true)))",
+        "sha": "ab100b09c8094ff1036911e8a1df6d89c4a98e4f76ae37eaff610b547123262d",
+        "size": 71420
+      },
+      "forced": {
+        "cells": {
+          "10": [
+            636,
+            218
+          ],
+          "15": [
+            556,
+            205
+          ],
+          "5": [
+            620,
+            4195376
+          ]
+        },
+        "effect": "(source long-request route, (false, (semantic checks, true)))",
+        "sha": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+        "size": 71420
+      },
+      "route": [
+        "(stored-read, (stored RUNPATH requires AArch64 ET_DYN, (capacity, (stored RUNPATH requires AArch64 ET_DYN, (same, false)))))",
+        "(29, (path-tag conversion requires the dynamic table writer, (false, (append predicate false, (ok, (false, (true, 71420)))))))",
+        "(15, (ok, (false, (append predicate false, (ok, (false, (false, 71420)))))))"
+      ],
+      "upstream": {
+        "cells": {
+          "10": [
+            636,
+            218
+          ],
+          "29": [
+            556,
+            205
+          ],
+          "5": [
+            620,
+            4195376
+          ]
+        },
+        "effect": "(source long-request route, (false, (semantic checks, true)))",
+        "sha": "a44a8e2942bd16a5acf5ed0d159b72c565abf414c7cee43dec6771e09d28a6be",
+        "size": 71420
+      }
+    },
+    "size": 71420
+  },
+  "modules": {
+    "Effects": [
+      "39c0bf99259234ebdb48dd923859d0812450f076fab08dbcbaaa93a9f21c8c36",
+      "0d226ebc24080647edef4177b147424b81ce1ab6cd076278c4cfc2ac1b1a7ab3",
+      {
+        "OriginalMode": "55ea7e89c816772b43c980d911cf93f0bbc787ee62e4d392d749908efeea6918"
+      },
+      24
+    ],
+    "ModeEarly": [
+      "997a4116ab9654b93cb64349064b14f3172a317dfacf071497d93e99f725cc70",
+      "0b46c22be9c93aad2342e5a65591e122b8c1a529b48d6b9bb579c7356795aae7",
+      {
+        "ClassPathSlot": "e4ee1e44b81e9ce3d70984f7b99746af266fe99ecbd36e4db98f004bbd831e42"
+      },
+      73
+    ],
+    "ModeRoute": [
+      "019a674a74429e659a8d0526fa310e8d389b89cfacf5568bde8ced82b137161c",
+      "4013921ee98b76eb836d284c0df3ec18a4f0b6b1bc24cf971127bc216494a00f",
+      {
+        "ModeEarly": "0b46c22be9c93aad2342e5a65591e122b8c1a529b48d6b9bb579c7356795aae7"
+      },
+      88
+    ],
+    "OriginalMode": [
+      "03621ca4826acc177a3d8a66563a27eb4c09536d66669bded50bc33770419802",
+      "55ea7e89c816772b43c980d911cf93f0bbc787ee62e4d392d749908efeea6918",
+      {
+        "ModeRoute": "4013921ee98b76eb836d284c0df3ec18a4f0b6b1bc24cf971127bc216494a00f"
+      },
+      32
+    ]
+  },
+  "occupied.elf": {
+    "input": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+    "long": {
+      "default": {
+        "cells": {
+          "10": [
+            636,
+            244
+          ],
+          "29": [
+            556,
+            218
+          ],
+          "5": [
+            620,
+            4196312
+          ]
+        },
+        "effect": "(source long-request route, (true, (semantic checks, true)))",
+        "sha": "b32e3d84096dbb83de1b4a1a71a54b05e98cbbc050107532541ef39a241aa52d",
+        "size": 136956
+      },
+      "forced": {
+        "cells": {
+          "10": [
+            636,
+            244
+          ],
+          "15": [
+            556,
+            218
+          ],
+          "5": [
+            620,
+            4196312
+          ]
+        },
+        "effect": "(source long-request route, (true, (semantic checks, true)))",
+        "sha": "6f2434555f9b7a50d46a55d6e3deb8b21f8f63e24a9241a0ba53d10059db26e8",
+        "size": 136956
+      },
+      "route": [
+        "(stored-read, (stored RUNPATH requires AArch64 ET_DYN, (capacity, (stored RUNPATH requires AArch64 ET_DYN, (same, false)))))",
+        "(29, (path-tag conversion requires the dynamic table writer, (false, (append predicate false, (ok, (false, (true, 136956)))))))",
+        "(15, (path replacement requires allocation, (true, (appended pool requires unowned backing, (ok, (false, (true, 136956)))))))"
+      ]
+    },
+    "originalCells": {
+      "10": [
+        636,
+        218
+      ],
+      "15": [
+        556,
+        205
+      ],
+      "5": [
+        620,
+        4195376
+      ]
+    },
+    "same": {
+      "default": {
+        "cells": {
+          "10": [
+            636,
+            231
+          ],
+          "29": [
+            556,
+            218
+          ],
+          "5": [
+            620,
+            4196312
+          ]
+        },
+        "effect": "(source long-request route, (false, (semantic checks, true)))",
+        "sha": "96d672a942de66f3ce18af916bbeb5c8aaa0ef6ed22aba6c0b4f9c206fbeaeb5",
+        "size": 136956
+      },
+      "forced": {
+        "cells": {
+          "10": [
+            636,
+            218
+          ],
+          "15": [
+            556,
+            205
+          ],
+          "5": [
+            620,
+            4195376
+          ]
+        },
+        "effect": "(source long-request route, (false, (semantic checks, true)))",
+        "sha": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+        "size": 71420
+      },
+      "route": [
+        "(stored-read, (stored RUNPATH requires AArch64 ET_DYN, (capacity, (stored RUNPATH requires AArch64 ET_DYN, (same, false)))))",
+        "(29, (path-tag conversion requires the dynamic table writer, (false, (append predicate false, (ok, (false, (true, 136956)))))))",
+        "(15, (ok, (false, (append predicate false, (ok, (false, (false, 71420)))))))"
+      ],
+      "upstream": {
+        "cells": {
+          "10": [
+            636,
+            218
+          ],
+          "29": [
+            556,
+            205
+          ],
+          "5": [
+            620,
+            4195376
+          ]
+        },
+        "effect": "(source long-request route, (false, (semantic checks, true)))",
+        "sha": "70912a7b5cb732324354b5819f4823b5b269c0b6492417c53eabb3669e66a147",
+        "size": 71420
+      }
+    },
+    "size": 71420
+  },
+  "provider.elf.occupied": {
+    "input": "b957eb243a2a355c1eec52d7afeb4ac6e6d04f278b02808d715e0a4608499af4",
+    "long": {
+      "default": {
+        "cells": {
+          "10": [
+            580,
+            191
+          ],
+          "29": [
+            708,
+            177
+          ],
+          "5": [
+            564,
+            1957
+          ]
+        },
+        "effect": "(source long-request route, (true, (semantic checks, true)))",
+        "sha": "22ccd05577e3621a33e49ad5e4f5b72380dab6aee90eb0fa6d401bc88028e81a",
+        "size": 136048
+      },
+      "forced": {
+        "cells": {
+          "10": [
+            580,
+            191
+          ],
+          "15": [
+            708,
+            177
+          ],
+          "5": [
+            564,
+            1957
+          ]
+        },
+        "effect": "(source long-request route, (true, (semantic checks, true)))",
+        "sha": "3d0df98386d9fc653c5cb4522fe924843ee896cf5b5d2ef68a208e9024f42c00",
+        "size": 136048
+      },
+      "route": [
+        "(stored-read, (stored RUNPATH requires AArch64 ET_DYN, (capacity, (stored RUNPATH requires AArch64 ET_DYN, (same, false)))))",
+        "(29, (path-tag conversion requires the dynamic table writer, (false, (append predicate false, (ok, (true, (true, 136048)))))))",
+        "(15, (path replacement requires allocation, (false, (append predicate false, (ok, (true, (true, 136048)))))))"
+      ]
+    },
+    "originalCells": {
+      "10": [
+        580,
+        177
+      ],
+      "15": [
+        708,
+        164
+      ],
+      "5": [
+        564,
+        1780
+      ]
+    },
+    "same": {
+      "default": {
+        "cells": {
+          "10": [
+            580,
+            190
+          ],
+          "29": [
+            708,
+            177
+          ],
+          "5": [
+            564,
+            1957
+          ]
+        },
+        "effect": "(source long-request route, (false, (semantic checks, true)))",
+        "sha": "fe3f62ec18b99cd6c8988eaa5995b89dc9a2c118557418166f8d0936ed507175",
+        "size": 136048
+      },
+      "forced": {
+        "cells": {
+          "10": [
+            580,
+            177
+          ],
+          "15": [
+            708,
+            164
+          ],
+          "5": [
+            564,
+            1780
+          ]
+        },
+        "effect": "(source long-request route, (false, (semantic checks, true)))",
+        "sha": "b957eb243a2a355c1eec52d7afeb4ac6e6d04f278b02808d715e0a4608499af4",
+        "size": 70512
+      },
+      "route": [
+        "(stored-read, (stored RUNPATH requires AArch64 ET_DYN, (capacity, (stored RUNPATH requires AArch64 ET_DYN, (same, false)))))",
+        "(29, (path-tag conversion requires the dynamic table writer, (false, (append predicate false, (ok, (true, (true, 136048)))))))",
+        "(15, (ok, (false, (append predicate false, (ok, (true, (false, 70512)))))))"
+      ],
+      "upstream": {
+        "cells": {
+          "10": [
+            580,
+            177
+          ],
+          "29": [
+            708,
+            164
+          ],
+          "5": [
+            564,
+            1780
+          ]
+        },
+        "effect": "(source long-request route, (false, (semantic checks, true)))",
+        "sha": "ff0f503d305b9b06771bb4af417f2c853f05e51a53fef9c7a33d21f4b77e5a9f",
+        "size": 70512
+      }
+    },
+    "size": 70512
+  },
+  "provider.elf.prepared": {
+    "input": "3d649928250fb34127f8b565a0e1ba0b40f71f997aefeaf27baf52f44b4030a4",
+    "long": {
+      "default": {
+        "cells": {
+          "10": [
+            580,
+            191
+          ],
+          "29": [
+            708,
+            177
+          ],
+          "5": [
+            564,
+            1957
+          ]
+        },
+        "effect": "(source long-request route, (true, (semantic checks, true)))",
+        "sha": "9d01a48dcd19d2ce348530b2eea70bf64021eafdf4340da4c444c4f3004cac85",
+        "size": 70512
+      },
+      "forced": {
+        "cells": {
+          "10": [
+            580,
+            191
+          ],
+          "15": [
+            708,
+            177
+          ],
+          "5": [
+            564,
+            1957
+          ]
+        },
+        "effect": "(source long-request route, (true, (semantic checks, true)))",
+        "sha": "9890efc4ddfad8bbc19911c80b051639211f86ba97b9f384bb4d67ed770b950a",
+        "size": 70512
+      },
+      "route": [
+        "(stored-read, (stored RUNPATH requires AArch64 ET_DYN, (capacity, (stored RUNPATH requires AArch64 ET_DYN, (same, false)))))",
+        "(29, (path-tag conversion requires the dynamic table writer, (false, (append predicate false, (ok, (true, (true, 70512)))))))",
+        "(15, (path replacement requires allocation, (false, (append predicate false, (ok, (true, (true, 70512)))))))"
+      ]
+    },
+    "originalCells": {
+      "10": [
+        580,
+        177
+      ],
+      "15": [
+        708,
+        164
+      ],
+      "5": [
+        564,
+        1780
+      ]
+    },
+    "same": {
+      "default": {
+        "cells": {
+          "10": [
+            580,
+            190
+          ],
+          "29": [
+            708,
+            177
+          ],
+          "5": [
+            564,
+            1957
+          ]
+        },
+        "effect": "(source long-request route, (false, (semantic checks, true)))",
+        "sha": "7cccf6ddf7b50e2bcffe33a3fd48adfd8bf89d60c799ef577dfc9f08e44dcad3",
+        "size": 70512
+      },
+      "forced": {
+        "cells": {
+          "10": [
+            580,
+            177
+          ],
+          "15": [
+            708,
+            164
+          ],
+          "5": [
+            564,
+            1780
+          ]
+        },
+        "effect": "(source long-request route, (false, (semantic checks, true)))",
+        "sha": "3d649928250fb34127f8b565a0e1ba0b40f71f997aefeaf27baf52f44b4030a4",
+        "size": 70512
+      },
+      "route": [
+        "(stored-read, (stored RUNPATH requires AArch64 ET_DYN, (capacity, (stored RUNPATH requires AArch64 ET_DYN, (same, false)))))",
+        "(29, (path-tag conversion requires the dynamic table writer, (false, (append predicate false, (ok, (true, (true, 70512)))))))",
+        "(15, (ok, (false, (append predicate false, (ok, (true, (false, 70512)))))))"
+      ],
+      "upstream": {
+        "cells": {
+          "10": [
+            580,
+            177
+          ],
+          "29": [
+            708,
+            164
+          ],
+          "5": [
+            564,
+            1780
+          ]
+        },
+        "effect": "(source long-request route, (false, (semantic checks, true)))",
+        "sha": "eeaf14bfd4bdff42d62b7f5a9ea86d04b701a914d58816d0a4112f3068b82b72",
+        "size": 70512
+      }
+    },
+    "size": 70512
+  }
+}
