@@ -476,19 +476,16 @@ def mipsPathSource (v : View) (src : ByteArray) (keep : Bool) : Except String By
 def mipsPathObjects (src : ByteArray) : Except String (List (Nat × List ObjectValue)) := do
   let v ← view src
   let os ← objectLocations v src
-  let p := fun i => v.format.field src v.format.program (v.phBase i)
-  (← phtWorlds v p .both).mapM fun (page,layers,_) => do
-    return (page,← objectValues v src layers os)
+  v.worldValues src .both fun _ layers _ => objectValues v src layers os
 
 /-- Reopen each linked and loaded version interpretation after path-pool movement.
     Architecture-specific election remains in the MIPS caller. -/
 def mipsPathVersions (src : ByteArray) := (do
   let v ← view src
   let linked ← PathVersionNeeds.sections src v
-  let worlds ← phtWorlds v (fun i => v.format.field src v.format.program (v.phBase i)) .both
-  let values ← worlds.mapM fun (page,layers,origins) => do
+  let values ← v.worldValues src .both fun _ layers origins => do
     let roles ← origins.mapM (MappedRequirements.readRole v src layers)
-    return (page,roles.map (fun r => r.strings.filter fun (tag,_) => !pathTag tag),
+    return (roles.map (fun r => r.strings.filter fun (tag,_) => !pathTag tag),
       MappedRequirements.rolesMeaning v.format roles [])
   let residual ← mipsPathResidual v src (← v.section src ".dynamic") (← v.section src ".dynstr")
   return (linked,values,residual) : Except String _)

@@ -22,11 +22,10 @@ def View.mipsRoles (v : View) (bs : ByteArray)
   let reference ← if linked && v.sections.any (·.kind == 6) then v.dynamicStrings bs else pure #[]
   let writes := ((List.range v.segments.size).map p).filterMap fun row =>
     if row .kind == 1 then some (row .flags &&& 2 != 0) else none
-  let worlds ← phtWorlds v p .both
-  worlds.mapM fun (page,layers,origins) => do
+  v.worldValues bs .both fun page layers origins => do
     -- Use the same last-LOAD and file/zero-fill classification for write access.
     let writable := layers.zipWith (fun layer allowed => {layer with readable := allowed}) writes
-    let roles ← origins.mapM fun origin => do
+    origins.mapM fun origin => do
       let extents := v.dynamicExtents bs origin
       if extents.isEmpty then
         need reference.isEmpty "MIPS runtime DYNAMIC is absent"
@@ -44,7 +43,6 @@ def View.mipsRoles (v : View) (bs : ByteArray)
           | .zero => true
           | .file offset => offset < Layout.roundUp bs.size page) "MIPS mapped debugger word is not writable"
       return (debug,refs)
-    return (page,roles)
 
 def linuxMips32 (src : ByteArray) : Bool :=
   let f := Format.mk false (src[5]? == some 2)
