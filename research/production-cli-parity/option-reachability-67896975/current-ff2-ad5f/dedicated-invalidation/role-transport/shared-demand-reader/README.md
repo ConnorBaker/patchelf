@@ -35,3 +35,5 @@ python3 replay.py --sdk "$SDK/bin" --research "$RESEARCH" --prefix "$MIXED" --pr
 ```
 
 It checks both parent and changed import graphs, regenerates the exact changed modules, compiles both actual joint imports, checks the kernels, checks the three installed reader equalities and one-way refinement on the one-module product reverse, and reconstructs all four control logs. A first replay invocation pointed only at a private hardlink overlay where one SymbolPair source had followed an edit. The digest check rejected it before any compiler launch. The separate unchanged parent tiers supply the original source by its recorded SHA. The sources and reproducible product patch are in this packet. The two older packets supply the frozen drivers and MIPS fixtures. No native editor is built.
+
+The final isolated replay completed with matching bound artifacts and all four control logs. The retained original joint tier's single stale hardlinked source was also restored from its SHA-verified lower. A subsequent 202/203 source and compiled artifact check found no other discrepancy, and both joint kernels passed again. The separate 80-line terminal is pinned at 80d6ae888.
