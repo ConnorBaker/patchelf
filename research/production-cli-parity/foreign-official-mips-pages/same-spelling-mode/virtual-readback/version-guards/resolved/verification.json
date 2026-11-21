@@ -1,0 +1,15 @@
+{
+  "legacy": "117 source and artifact hashes, 218 imports, kernel and 26 cases passed.",
+  "slim": "92 source and artifact hashes, 177 imports, kernel and 26 cases passed.",
+  "resolved": "93 source and artifact hashes, 178 imports, kernel and 26 cases passed.",
+  "changedAuxiliaryHash": [
+    "(some versym-distinct-request) 15: Except.ok (0, 1, 5, true, Except.ok (), true)",
+    "(some versym-distinct-request) 29: Except.ok (1, 1, 5, false, Except.error \"selected version request changed\", false)"
+  ],
+  "rawResourceInclusion": {
+    "strict": "passed",
+    "kernel": "passed",
+    "axioms": "'ModeVersions.raw_window' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  },
+  "scope": "Resolved replay of 26 cases preceded addition of the separate two-case changed-hash control and independent resource-inclusion proof; final runner includes all."
+}
