@@ -38,3 +38,7 @@ for rev in d0f70ee 2bcdf14 82271d0 994e9c1 2b4b49d; do
 done
 git show c8d57416:lean/Patchelf/CLI/Maps.lean
 ```
+
+### Whole-port source comparison on November 21
+
+The original migration at `82271d0` and its mechanical rebase at `994e9c1d` each contain 60 tracked Lean files, 25,081 physical lines and 22,716 nonblank lines. The runnable `9f5a1092` contains 122 files, 35,261 physical lines and 31,716 nonblank lines. The unselected i386 candidate `fe6e3bea` contains 122 files, 35,334 physical lines and 31,782 nonblank lines. These counts include every `.lean` file under `lean/`, including tests and build declarations. They exclude native support and separate research proofs. In the selected tree GrowEOF is 1,116 lines shorter than the original, while ClassPlacement and ClassPathSlot add 813 and 794 lines for the class-specific route. Added coverage has increased the whole-port total by 10,180 physical lines. Whole-port concision remains an open design obligation. [Current implementation and acceptance scope](current-plan.json)
