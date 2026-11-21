@@ -74,6 +74,7 @@ with tempfile.TemporaryDirectory(prefix='typed-stored-') as scratch:
     prep=work/'prepare.py'
     prep.write_bytes(blob('11e67eaf3',package+'/wire-validity/prepare.py'))
     run([sys.executable,prep,repo]);run(['patch','-s','-p1','-i',here/'typed.patch'])
+    source('Bound',blob('5941054c4e4c18817ea93b120006f835e2c8600b',package+'/stored-index/bounded-choice/Bound.lean'))
     for f in here.glob('*.lean'):shutil.copyfile(f,work/f.name)
     build('Certified')
     run([sdk/'leanchecker','Certified']);assert ledger(work,lower,sdk)==expected
