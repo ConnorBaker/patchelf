@@ -56,23 +56,35 @@ structure MipsRemoval.SourcePlan where
   words : StoredNeeded.Words
   reads : List Span
 
-def MipsRemoval.prepare (src : ByteArray) (names : List ByteArray) (paths : Bool) : Except String MipsRemoval.SourcePlan := do
-  let v ← view src
-  let dyn ← v.section src ".dynamic"
-  let some pool := v.sections[dyn.link]? | throw "missing linked string table"
-  need (dyn.kind == 6 && pool.kind == 3) "expected a linked DYNAMIC and string table"
-  let linked ← v.dynamicStrings src
+/-- Elect original linked and loaded string-table bindings. The consumer selects
+    the observed table length and any additional reads in the same mapping. -/
+def View.mipsTables (v : View) (src : ByteArray) (dyn pool : Section)
+    (support : List LoadPages → Array (Nat × Nat) → Nat → Except String (Nat × List Span)) := do
   let mut roles : List DynamicStringRole := [⟨dyn.file,← v.format.rows src dyn.file,pool.file⟩]
   let mut reads := v.compactionReads dyn
   let p := fun i => v.format.field src v.format.program (v.phBase i)
   for (_,layers,origins) in ← phtWorlds v p .both do
     for origin in origins do
       reads := ⟨origin,v.pht.len⟩ :: reads
-      let (addr,rows) ← v.mappedDynamic src layers origin
-      let table ← v.runtimeOrigin (some layers) src addr ((rows.size+1)*v.format.dynamic.size)
+      let spans := v.dynamicExtents src origin
+      let (addr,rows) ← v.readDynamicExtent src (some layers) spans "expected one runtime DYNAMIC"
+      let (length,more) ← support layers rows (spans[0]?.elim 0 (·.len))
+      let table ← v.runtimeOrigin (some layers) src addr length
+      reads := more ++ reads
       let (text,bytes) ← v.mappedPool src layers rows
       let strs ← v.runtimeOrigin (some layers) src text bytes.size
       unless roles.any (fun r => r.table == table && r.pool == strs) do roles := ⟨table,rows,strs⟩ :: roles
+  return (roles,reads)
+
+def MipsRemoval.prepare (src : ByteArray) (names : List ByteArray) (paths : Bool) : Except String MipsRemoval.SourcePlan := do
+  let v ← view src
+  let dyn ← v.section src ".dynamic"
+  let some pool := v.sections[dyn.link]? | throw "missing linked string table"
+  need (dyn.kind == 6 && pool.kind == 3) "expected a linked DYNAMIC and string table"
+  let linked ← v.dynamicStrings src
+  let (roles,frame) ← v.mipsTables src dyn pool fun _ rows _ =>
+    pure ((rows.size+1)*v.format.dynamic.size,[])
+  let mut reads := frame
   let mut words : StoredNeeded.Words := []
   for r in roles do
     let _ ← refStrings (r.pool.bytes src) r.rows

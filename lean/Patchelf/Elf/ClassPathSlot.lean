@@ -178,6 +178,13 @@ def storedPathIndices (v : View) (src text : ByteArray) (tag : Nat) (dyn : Secti
   retainRuntimeRelocations src out
   return some (out,linkedIndex)
 
+def View.mipsGotSpan (v : View) (src : ByteArray) (layers : List LoadPages) (rows : Array (Nat × Nat))
+    (count : Nat) : Except String Span := do
+  let localCount ← versionDefinitionTagValue rows 0x7000000a
+  let firstGlobal ← versionDefinitionTagValue rows 0x70000013
+  need (firstGlobal ≤ count) "invalid MIPS global GOT range"
+  v.runtimeOrigin (some layers) src (← versionDefinitionTagValue rows 3) ((localCount+count-firstGlobal)*v.format.word)
+
 /-- A stationary MIPS edit keeps the numeric owners of version names. Elect the
     linked names and each loaded chain independently, including auxiliary names. -/
 def mipsFitReads (v : View) (src : ByteArray) (dyn pool : Section) (slot : Span)
@@ -208,10 +215,7 @@ def mipsFitReads (v : View) (src : ByteArray) (dyn pool : Section) (slot : Span)
         (← v.runtimeOrigin (some layers) src (← versionDefinitionTagValue rr 6) sym.file.len) == sym.file &&
         (← v.runtimeOrigin (some layers) src (← versionDefinitionTagValue rr 4) hash.file.len) == hash.file)
         "MIPS runtime owners differ"
-      let nLocal ← versionDefinitionTagValue rr 0x7000000a
-      let firstGlobal ← versionDefinitionTagValue rr 0x70000013
-      need (firstGlobal ≤ count) "invalid MIPS global GOT range"
-      let got ← v.runtimeOrigin (some layers) src (← versionDefinitionTagValue rr 3) ((nLocal+count-firstGlobal)*f.word)
+      let got ← v.mipsGotSpan src layers rr count
       if extentFields.isEmpty then reads := ⟨origin,v.pht.len⟩ :: reads
       else
         let extended : Span := ⟨dyn.file.pos,dyn.file.len+f.dynamic.size⟩
@@ -556,6 +560,35 @@ def mipsPathVersions (src : ByteArray) := (do
   let residual ← mipsPathResidual v src (← v.section src ".dynamic") (← v.section src ".dynstr")
   return (linked,values,residual) : Except String _)
 
+/-- Change only the single active tag in each elected table. Each table's
+    pool, indices, other rows and residual bytes remain original reads. -/
+def mipsModePlan (v : View) (src text : ByteArray) (tag : Nat) := do
+  let dyn ← v.section src ".dynamic"
+  let some pool := v.sections[dyn.link]? | throw "missing linked path pool"
+  let (roles,frame) ← v.mipsTables src dyn pool fun layers rows extent => do
+    let got ← v.mipsGotSpan src layers rows (← versionDefinitionTagValue rows 0x70000011)
+    return (extent,[got])
+  let mut words : StoredNeeded.Words := []
+  let mut reads := frame
+  for r in roles do
+    let i ← stringRow r.rows ⟨r.pool.bytes src⟩ none
+    let (k,index) := r.rows[i]!
+    need ((StringTable.mk (r.pool.bytes src)).lookup index == some text) "different original path spelling"
+    let field := v.format.dynamic.locate .tag (r.table.pos+i*v.format.dynamic.size)
+    if k != tag then words := (field,StoredNeeded.encode v.format field.len tag) :: words
+    else reads := field :: reads
+    reads := r.pool :: outsideFields r.table [field] ++ reads
+  return (words.eraseDups, reads.eraseDups)
+
+def mipsPathMode (v : View) (src text : ByteArray) (tag : Nat) : Except String ByteArray := do
+  let (words,reads) ← mipsModePlan v src text tag
+  let out ← DynamicRows.write src words reads
+  retainMipsRoles src out (some fun rows => rows.map fun (k,n) => if pathTag k then (tag,n) else (k,n))
+  need ((← mipsPathVersions src) == (← mipsPathVersions out) && (← mipsPathObjects src) == (← mipsPathObjects out))
+    "MIPS path mode changes a version or object"
+  retainRuntimeRelocations src out
+  return out
+
 def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
     (interp : Option ByteArray) (page : Nat) (keepOld : Bool) : Except String ByteArray := do
   let v ← view input
@@ -568,6 +601,8 @@ def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
       | some ip => if ip.isEmpty then pure input else v.setInterpreter input ip
       | none => pure input
     let tag := if force then 15 else 29
+    if linuxMips32 input && interp.isNone && refs.any (fun (k,n) => pathTag k && n == text) then
+      if let .ok out := mipsPathMode v input text tag then return out
     match replaceSlot source text force page (versionedMips := interp.isNone && !keepOld) with
     | .ok out => return out
     | .error why =>
