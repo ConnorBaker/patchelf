@@ -1,0 +1,23 @@
+{
+  "source": {
+    "path": "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+    "sha256": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+    "bytes": 8288104
+  },
+  "loader": {
+    "path": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib/ld-linux-aarch64.so.1",
+    "sha256": "564e872167ba513129451a5b2d000fdd001c2db92cb9ddfd213473e2db5cc7e1",
+    "version": "ld.so (GNU libc) stable release version 2.44."
+  },
+  "jointProduct": "d9e9a3d88",
+  "jointNative": "df2b697a96cc45859839ac0a356faf074debc77cfa5bce5f9c7170f3b544892e",
+  "upstreamNative": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "glibcSourceIllustration": {
+    "commit": "7b543dcdf97d07fd4346feb17916e08fe83ad0ae",
+    "files": [
+      "elf/rtld.c",
+      "elf/get-dynamic-info.h"
+    ],
+    "notAnInstalledLoaderSourceBinding": true
+  }
+}

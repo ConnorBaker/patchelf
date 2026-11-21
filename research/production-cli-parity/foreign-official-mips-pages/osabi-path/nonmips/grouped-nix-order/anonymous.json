@@ -1,0 +1,29 @@
+{
+  "sourceSha256": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+  "rc": 0,
+  "blank": [
+    "0x0000fc47b1d10000"
+  ],
+  "debugMapBaseMatches": [
+    {
+      "name": "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+      "dynamic": "0x0000fc47b210c1c0",
+      "base": "0x0000fc47b1d10000",
+      "size": "0x0000000000411478"
+    }
+  ],
+  "firstLinkMapDiagnostic": [
+    "     81002:\tfile=/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix [0];  generating link map",
+    "     81002:\t  dynamic: 0x0000fc47b210c1c0  base: 0x0000fc47b1d10000   size: 0x0000000000411478",
+    "     81002:\t    entry: 0x0000fc47b1f0cfc0  phdr: 0x0000fc47b1d10040  phnum:                 12",
+    "     81002:\t"
+  ],
+  "firstListingLines": [
+    "\t (0x0000fc47b1d10000)",
+    "\tlinux-vdso.so.1 (0x0000fc47b216c000)"
+  ],
+  "explicitEnvironmentAddition": {
+    "LD_DEBUG": "files"
+  },
+  "scope": "This probe matches the blank listing address to the diagnostic main executable base; it does not identify arbitrary anonymous lines."
+}
