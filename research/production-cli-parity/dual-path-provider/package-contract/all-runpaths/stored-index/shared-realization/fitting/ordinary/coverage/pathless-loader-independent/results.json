@@ -1,0 +1,177 @@
+{
+  "editor": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "request": "$ORIGIN/../lib",
+  "original_loader": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib/ld-linux-aarch64.so.1",
+  "original_loader_sha": "564e872167ba513129451a5b2d000fdd001c2db92cb9ddfd213473e2db5cc7e1",
+  "upstream_output_sha": "458ea241aca78210ba25d02678a63aed42dc102b24f5482a4f5776cfb1194cd5",
+  "bash": "/nix/store/czx7cscpnqqmc9nwmbpnv2zcvck64mmf-bash-5.3p20/bin/bash",
+  "bash_sha": "7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519",
+  "guest_pt_interp_extent": [
+    660,
+    84
+  ],
+  "kernel_guest_change": "replace only PT_INTERP pathname and pad remaining extent with NUL",
+  "missing_dso_guest_sha": "6fc7721855d4ef3bbb46dccdc81424976362bcf2da578a5403e0e2ace5a67de9",
+  "old_path_roles": {
+    "needed": [],
+    "paths": []
+  },
+  "new_path_roles": {
+    "needed": [],
+    "paths": [
+      [
+        "RPATH",
+        "$ORIGIN/../lib"
+      ]
+    ]
+  },
+  "environment": {
+    "LC_ALL": "C",
+    "PATH": "/bin:/usr/bin"
+  },
+  "kernel": "7.0.0-1025-nvidia",
+  "cases": [
+    {
+      "case": "installed guest, kernel reads installed PT_INTERP",
+      "argv": [
+        "/nix/store/czx7cscpnqqmc9nwmbpnv2zcvck64mmf-bash-5.3p20/bin/bash",
+        "--noprofile",
+        "--norc",
+        "-c",
+        "printf \"%s %s\\n\" \"$BASH_VERSION\" \"$((29 + 13))\"; while IFS= read -r line; do case \"$line\" in *\"ld-linux-aarch64.so.1\") printf \"%s\\n\" \"${line##* }\"; break;; esac; done < /proc/self/maps"
+      ],
+      "status": 0,
+      "stdout": "5.3.20(1)-release 42\n/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib/ld-linux-aarch64.so.1\n",
+      "stderr": ""
+    },
+    {
+      "case": "unchanged Bash, invoke original loader, original guest RUNPATH",
+      "argv": [
+        "<trial>/old/ld-linux-aarch64.so.1",
+        "/nix/store/czx7cscpnqqmc9nwmbpnv2zcvck64mmf-bash-5.3p20/bin/bash",
+        "--noprofile",
+        "--norc",
+        "-c",
+        "printf \"%s %s\\n\" \"$BASH_VERSION\" \"$((29 + 13))\"; while IFS= read -r line; do case \"$line\" in *\"ld-linux-aarch64.so.1\") printf \"%s\\n\" \"${line##* }\"; break;; esac; done < /proc/self/maps"
+      ],
+      "status": 0,
+      "stdout": "5.3.20(1)-release 42\n<trial>/old/ld-linux-aarch64.so.1\n",
+      "stderr": ""
+    },
+    {
+      "case": "unchanged Bash, invoke upstream-edited loader, original guest RUNPATH",
+      "argv": [
+        "<trial>/new/ld-linux-aarch64.so.1",
+        "/nix/store/czx7cscpnqqmc9nwmbpnv2zcvck64mmf-bash-5.3p20/bin/bash",
+        "--noprofile",
+        "--norc",
+        "-c",
+        "printf \"%s %s\\n\" \"$BASH_VERSION\" \"$((29 + 13))\"; while IFS= read -r line; do case \"$line\" in *\"ld-linux-aarch64.so.1\") printf \"%s\\n\" \"${line##* }\"; break;; esac; done < /proc/self/maps"
+      ],
+      "status": -11,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "case": "unchanged Bash, invoke original loader, explicit Nix glibc directory",
+      "argv": [
+        "<trial>/old/ld-linux-aarch64.so.1",
+        "--library-path",
+        "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+        "/nix/store/czx7cscpnqqmc9nwmbpnv2zcvck64mmf-bash-5.3p20/bin/bash",
+        "--noprofile",
+        "--norc",
+        "-c",
+        "printf \"%s %s\\n\" \"$BASH_VERSION\" \"$((29 + 13))\"; while IFS= read -r line; do case \"$line\" in *\"ld-linux-aarch64.so.1\") printf \"%s\\n\" \"${line##* }\"; break;; esac; done < /proc/self/maps"
+      ],
+      "status": 0,
+      "stdout": "5.3.20(1)-release 42\n<trial>/old/ld-linux-aarch64.so.1\n",
+      "stderr": ""
+    },
+    {
+      "case": "unchanged Bash, invoke upstream-edited loader, explicit Nix glibc directory",
+      "argv": [
+        "<trial>/new/ld-linux-aarch64.so.1",
+        "--library-path",
+        "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+        "/nix/store/czx7cscpnqqmc9nwmbpnv2zcvck64mmf-bash-5.3p20/bin/bash",
+        "--noprofile",
+        "--norc",
+        "-c",
+        "printf \"%s %s\\n\" \"$BASH_VERSION\" \"$((29 + 13))\"; while IFS= read -r line; do case \"$line\" in *\"ld-linux-aarch64.so.1\") printf \"%s\\n\" \"${line##* }\"; break;; esac; done < /proc/self/maps"
+      ],
+      "status": -11,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "case": "missing DSO with original loader",
+      "argv": [
+        "<trial>/old/ld-linux-aarch64.so.1",
+        "--library-path",
+        "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+        "<trial>/missing-dso",
+        "--noprofile",
+        "--norc",
+        "-c",
+        "printf \"%s %s\\n\" \"$BASH_VERSION\" \"$((29 + 13))\"; while IFS= read -r line; do case \"$line\" in *\"ld-linux-aarch64.so.1\") printf \"%s\\n\" \"${line##* }\"; break;; esac; done < /proc/self/maps"
+      ],
+      "status": 127,
+      "stdout": "",
+      "stderr": "<trial>/missing-dso: error while loading shared libraries: q0nix.so.9: cannot open shared object file: No such file or directory\n"
+    },
+    {
+      "case": "retargeted guest with absent PT_INTERP",
+      "argv": [
+        "<trial>/kernel-bash",
+        "--noprofile",
+        "--norc",
+        "-c",
+        "printf \"%s %s\\n\" \"$BASH_VERSION\" \"$((29 + 13))\"; while IFS= read -r line; do case \"$line\" in *\"ld-linux-aarch64.so.1\") printf \"%s\\n\" \"${line##* }\"; break;; esac; done < /proc/self/maps"
+      ],
+      "status": "ENOENT",
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "case": "kernel PT_INTERP original",
+      "argv": [
+        "<trial>/kernel-bash",
+        "--noprofile",
+        "--norc",
+        "-c",
+        "printf \"%s %s\\n\" \"$BASH_VERSION\" \"$((29 + 13))\"; while IFS= read -r line; do case \"$line\" in *\"ld-linux-aarch64.so.1\") printf \"%s\\n\" \"${line##* }\"; break;; esac; done < /proc/self/maps"
+      ],
+      "status": 0,
+      "stdout": "5.3.20(1)-release 42\n<trial>/current/ld-linux-aarch64.so.1\n",
+      "stderr": ""
+    },
+    {
+      "case": "kernel PT_INTERP edited",
+      "argv": [
+        "<trial>/kernel-bash",
+        "--noprofile",
+        "--norc",
+        "-c",
+        "printf \"%s %s\\n\" \"$BASH_VERSION\" \"$((29 + 13))\"; while IFS= read -r line; do case \"$line\" in *\"ld-linux-aarch64.so.1\") printf \"%s\\n\" \"${line##* }\"; break;; esac; done < /proc/self/maps"
+      ],
+      "status": -11,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "case": "kernel PT_INTERP restored",
+      "argv": [
+        "<trial>/kernel-bash",
+        "--noprofile",
+        "--norc",
+        "-c",
+        "printf \"%s %s\\n\" \"$BASH_VERSION\" \"$((29 + 13))\"; while IFS= read -r line; do case \"$line\" in *\"ld-linux-aarch64.so.1\") printf \"%s\\n\" \"${line##* }\"; break;; esac; done < /proc/self/maps"
+      ],
+      "status": 0,
+      "stdout": "5.3.20(1)-release 42\n<trial>/current/ld-linux-aarch64.so.1\n",
+      "stderr": ""
+    }
+  ]
+}

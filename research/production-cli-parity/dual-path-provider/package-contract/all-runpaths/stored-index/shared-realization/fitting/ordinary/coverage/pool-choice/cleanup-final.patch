@@ -1,0 +1,66 @@
+diff --git lean/Patchelf/Elf/MappedPathSet.lean lean/Patchelf/Elf/MappedPathSet.lean
+index 743e3a260..0892b1107 100644
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -530,18 +530,32 @@ def shortened (src : ByteArray) (source : PathNameSource) (text : ByteArray)
+   let some fresh ← pathNameSource out | throw "missing rewritten roles"
+   stored out fresh (if force then 15 else 29) text
+ 
++/-- Only names whose NUL-inclusive window intersects a designated scrub span can prevent a write. -/
++def spellingReadsAt (pool : ByteArray) (area old : Span) (names : List ByteArray) : List Span := Id.run do
++  if !area.overlaps old || old.pos+old.len ≥ area.pos+area.len then return []
++  let stop := old.pos+old.len-area.pos
++  let mut reads : List Span := [⟨area.pos,1⟩]
++  for name in names do
++    let spelling := name.push 0
++    if name.size ≤ stop && pool.extract (stop-name.size) (stop+1) == spelling then
++      reads := ⟨area.pos+(stop-name.size),spelling.size⟩::reads
++  return reads
++
+ /-- Permission is sourced from the current file's independent table/payload
+ reads and inclusive first-NUL support. Only designated old path bytes are scrubbed. -/
+ def cleanup (original : ByteArray) (before : PathNameSource) (current : ByteArray)
+-    (external : List Span := []) :
++    (external : List Span := []) (moved := false) :
+     Except String ByteArray := do
+   let some target ← pathNameSource current | throw "missing cleanup roles"
+-  if !(supported before && supported target && bounded before && bounded target) then return current
++  if !(supported before moved && supported target moved && (moved || (bounded before && bounded target))) then return current
+   let p ← prepare current target 29 false
+-  let mut reads := p.reads ++ external ++ (← objectProtection current target)
+-  for (role,area) in ← pools current target do
+-    for span in spellingReads role.pool (roleNames target role true) do
+-      reads := ⟨area.pos+span.pos,span.len⟩::reads
++  let mut reads := p.reads ++ external ++ (← if moved then pure [] else objectProtection current target)
++  let targetPools ← pools current target
++  if moved then reads := (← versionResources current target) ++ reads
++  else
++    for (role,area) in targetPools do
++      for span in spellingReads role.pool (roleNames target role true) do
++        reads := ⟨area.pos+span.pos,span.len⟩::reads
+   for role in target.linked do reads := role.extent::reads
+   for (_,roles) in target.worlds do
+     for role in roles do
+@@ -549,7 +563,7 @@ def cleanup (original : ByteArray) (before : PathNameSource) (current : ByteArra
+         reads := (← target.view.runtimeOrigin (some role.layers) current
+           (role.extent.pos+i*target.view.format.dynamic.size) target.view.format.dynamic.size)::reads
+   let oldPools ← pools original before
+-  let newPools ← pools current target
++  let newPools := targetPools
+   let mut occurrences : List (ByteArray × Span) := []
+   for (role,area) in oldPools do
+     for (tag,index) in role.rows do
+@@ -565,6 +579,13 @@ def cleanup (original : ByteArray) (before : PathNameSource) (current : ByteArra
+         let some old := (StringTable.mk oldRole.pool).lookup index | continue
+         if newRole.pool.extract index (index+old.size+1) == old.push 0 then
+           occurrences := (old,⟨area.pos+index,old.size⟩)::occurrences
++  if moved then
++    occurrences := occurrences.eraseDups.filter fun (old,area) =>
++      current.extract area.pos (area.pos+old.size+1) == old.push 0
++    reads := (← objectProtectionAt current target (pure (occurrences.map Prod.snd))) ++ reads
++    for (role,pool) in targetPools do
++      for (_,old) in occurrences do
++        reads := spellingReadsAt role.pool pool old (roleNames target role true) ++ reads
+   let mut words := []
+   for (old,area) in occurrences do
+     let mut start := none

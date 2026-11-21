@@ -1,0 +1,17 @@
+--- a/lean/Patchelf/Elf/StoredNeeded.lean
++++ b/lean/Patchelf/Elf/StoredNeeded.lean
+@@ -191,7 +191,13 @@
+       src[w.1.pos+j]? = some w.2[j.val])
+ 
+ instance (src : ByteArray) (ws : Words) (reads : List Span) : Decidable (Licensed src ws reads) := by
+-  unfold Licensed; infer_instance
++  unfold Licensed
++  letI (s : Span) (w : Span × ByteArray) : Decidable (∀ j : Fin w.2.size,
++      s.pos ≤ w.1.pos+j → w.1.pos+j < s.pos+s.len → src[w.1.pos+j]? = some w.2[j.val]) :=
++    if h : w.1.pos+w.2.size ≤ s.pos ∨ s.pos+s.len ≤ w.1.pos then
++      isTrue fun j lo hi => by have := j.isLt; omega
++    else inferInstance
++  infer_instance
+ 
+ theorem emit_word (h : Licensed src ws reads) (hw : (s,b) ∈ ws) : s.bytes (emit src ws) = b := by
+   obtain ⟨fit,len,codes⟩ := h.1 (s,b) hw

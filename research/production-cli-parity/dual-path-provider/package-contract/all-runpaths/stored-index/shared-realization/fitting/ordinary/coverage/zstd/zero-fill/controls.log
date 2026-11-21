@@ -1,0 +1,9 @@
+original.so: all objects equal=true; 20 elected object observations; zero-fill=true, nonzero payload=false
+candidate.so: all objects equal=false; 20 elected object observations; zero-fill=false, nonzero payload=true
+  complete forced-SET MappedPathSet.check refused: initial object data changed
+good.so: all objects equal=true; 20 elected object observations; zero-fill=true, nonzero payload=false
+  complete forced-SET MappedPathSet.check passed
+upstream.so: all objects equal=false; 20 elected object observations; zero-fill=true, nonzero payload=false
+backed-source.so: all objects equal=true; 20 elected object observations; zero-fill=false, nonzero payload=false
+backed-result.so: all objects equal=true; 20 elected object observations; zero-fill=false, nonzero payload=false
+  complete forced-SET MappedPathSet.check passed

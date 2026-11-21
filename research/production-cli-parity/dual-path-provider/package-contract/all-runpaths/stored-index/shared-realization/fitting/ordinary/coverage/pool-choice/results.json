@@ -1,0 +1,70 @@
+{
+  "product": "027bebb8545be85dd5e7c0b4a9b3732ae0ca28e6",
+  "native": "24c5d45c323c4708c37ae4f0d29211352d25c00e5406c436d95a7b0a8ee3e768",
+  "request": [
+    "--force-rpath",
+    "--set-rpath",
+    "$ORIGIN/../lib"
+  ],
+  "ordinary": {
+    "libzstd.so.1.5.7": {
+      "source": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "exit": 1,
+      "destination": "b5f7e7d285029324d9b3acae19cc05099271454ac98bfc059a92b0581625cd51"
+    },
+    "libz.so.1.3.2": {
+      "source": "c99a8db846910b85d244c5a4188d7a45a3fb93f07cb80c9a4c646a16d7a48bf7",
+      "exit": 0,
+      "destination": "cba6502b980da4ffb76012755adfa3d0d00e827020126932fcf0b983c106542f"
+    }
+  },
+  "cost": {
+    "decision": 6,
+    "moved_cleanup": 21
+  },
+  "original_VMs": {
+    "zstd_unmodified": {
+      "seconds": 720.68,
+      "cpu": 666.62,
+      "result": "still running; stopped"
+    },
+    "zstd_unmodified_native_debugger": {
+      "seconds": 412.14,
+      "cpu": 370.92,
+      "result": "still running; stopped"
+    },
+    "zstd_native_original_archive_specialized_move_seconds": [
+      1.773509902996011,
+      0.5120748119661584
+    ],
+    "libz_original_vm": "701adc37889b1369c7784eb675a9ae900aff3cae1c6f7adcc4563dcd1583e655"
+  },
+  "fresh": {
+    "libzstd.so.1.5.7": {
+      "placement_check_finish_publication": "c4127cd01cd9d5b1167fabfc7dd5dec3cada18e3b33aaf8dbbd39d3924cc3d28"
+    },
+    "libz.so.1.3.2": {
+      "placement_check_finish_publication": "701adc37889b1369c7784eb675a9ae900aff3cae1c6f7adcc4563dcd1583e655"
+    },
+    "real_scrub": {
+      "output": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+      "observed": "XXXXXXXX at both offsets; retained NULs"
+    },
+    "suffix": {
+      "source": "12d6924242e0d416bfbef84188a18e6607dd73d873f8fb51cb824fcbcf54a502",
+      "placement": "b4378093e9e4d9c86efa747bca0d4021f843d9251248c65e7985945fcc939ca7",
+      "scrub": "b3ba56979423efdf0a6962960b8acb1042035d9b9fbc55346c219ad9aab812cb",
+      "observed": [
+        "XOXXXXXX",
+        "XXXXXXX/"
+      ],
+      "kept_byte": 44015,
+      "soname": "/"
+    }
+  },
+  "other": {
+    "byte_equal_gap_original": "ff28c47cb7c3931499363714d0aae1938ba8dd5ce4f657290501adc1eb34590e",
+    "diagnostic": "fresh counted pool needs vacant source-zero gap",
+    "same_semantically_published": "c4127cd01cd9d5b1167fabfc7dd5dec3cada18e3b33aaf8dbbd39d3924cc3d28"
+  }
+}

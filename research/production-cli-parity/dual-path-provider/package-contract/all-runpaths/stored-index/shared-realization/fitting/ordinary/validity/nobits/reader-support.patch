@@ -1,0 +1,41 @@
+--- a/CanonicalSections.lean
++++ b/CanonicalSections.lean
+@@ -21,13 +21,13 @@
+   rw [mapped]
+ 
+ theorem kept_section (valid : Licensed src ws [])
+-    (lic : Licensed src ws [field sh]) :
++    (lic : sh.type ≠ Layout.ShType.SHT_NOBITS → Licensed src ws [field sh]) :
+     patchSection src ws sh = sectionFromShdr src sh := by
+-  rw [←section_image valid sh (fun _ => by split <;> first | exact (lic.2 _ (by simp)).1 | exact lic)]
++  rw [←section_image valid sh (fun live => by split <;> first | exact ((lic live).2 _ (by simp)).1 | exact lic live)]
+   unfold sectionFromShdr
+   congr 1
+   exact Research.ProductionInsertion.decodeSectionContent_frame _ _ _ _ rfl rfl
+-    (fun _ => emit_read lic (s:=field sh) (by simp))
++    (fun live => emit_read (lic live) (s:=field sh) (by simp))
+ 
+ theorem pool_section (valid : Licensed src ws [])
+     (kind : sh.type = Layout.ShType.SHT_STRTAB)
+--- a/CanonicalModel.lean
++++ b/CanonicalModel.lean
+@@ -17,7 +17,7 @@
+     (poolKind : (rows src h)[pi].type = Layout.ShType.SHT_STRTAB)
+     (cells : ∀ i, i < (rows src h)[di].size.val/16 →
+       EntryResource src ws ((rows src h)[di].offset.val+i*16) force)
+-    (other : ∀ k (hk : k < (rows src h).size), k ≠ di → k ≠ pi →
++    (other : ∀ k (hk : k < (rows src h).size), k ≠ di → k ≠ pi → (rows src h)[k].type ≠ Layout.ShType.SHT_NOBITS →
+       Licensed src ws [field (rows src h)[k]])
+     (poolRead : (field (rows src h)[pi]).bytes (emit src ws) = fresh.bytes) :
+     model src ws h = ((original src h).updateSectionContent pi (.strtab fresh)).updateSectionContent di
+--- a/CanonicalSource.lean
++++ b/CanonicalSource.lean
+@@ -42,7 +42,7 @@
+     then (field (rows src h)[k.val]).pos+(field (rows src h)[k.val]).len ≤ src.size
+     else Licensed src ws [field (rows src h)[k.val]]) "original section coverage"
+   let ⟨entries⟩ ← demand (∀ i : Fin (d.size.val/16), EntryResource src ws (d.offset.val+i.val*16) force) "DYNAMIC tag or VALUE license"
+-  let ⟨others⟩ ← demand (∀ k : Fin (rows src h).size, k.val ≠ di → k.val ≠ pi →
++  let ⟨others⟩ ← demand (∀ k : Fin (rows src h).size, k.val ≠ di → k.val ≠ pi → (rows src h)[k.val].type ≠ Layout.ShType.SHT_NOBITS →
+     Licensed src ws [field (rows src h)[k.val]]) "unrelated original section changed"
+   let ⟨geometry⟩ ← demand (lo+width ≤ area.len ∧ area.pos+area.len ≤ src.size ∧ n < width) "original slice geometry"
+   let ⟨headKeep⟩ ← demand (Licensed src ws [⟨area.pos,lo⟩]) "pool prefix changed"

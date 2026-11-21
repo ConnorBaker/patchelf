@@ -1,0 +1,11 @@
+--- a/CleanupSource.lean
++++ b/CleanupSource.lean
+@@ -14,7 +14,7 @@
+     cases target with
+     | none => rfl
+     | some t =>
+-      rcases skip with h | h <;> simp only [h,Bool.false_and,Bool.and_false,Bool.not_false,
++      rcases skip with h | h <;> simp only [h,Bool.false_or,Bool.false_and,Bool.and_false,Bool.not_false,
+         bind,Except.bind,pure,Except.pure,ite_true,Except.toOption,Option.getD]
+ 
+ end Patchelf.Research.Fitting
