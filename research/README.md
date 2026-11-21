@@ -2,7 +2,7 @@
 
 ## Current implementation
 
-The local `integration/lean-elf` branch carries the executable. The native build and normal test source are `d62ccfb8`. The authoritative ongoing research is on `audit/lean-rebased-upstream`. Read its architectural summary with `git show audit/lean-rebased-upstream:research/README.md`. [Product status and suite results](current-plan.json)
+The local `integration/lean-elf` branch carries the executable. The native build at `cd55abd4` has the same executable bytes as the tested `d62ccfb8`. Sharing the placement proof removes 429 physical lines. The authoritative ongoing research is on `audit/lean-rebased-upstream`. Read its architectural summary with `git show audit/lean-rebased-upstream:research/README.md`. [Product status and suite results](current-plan.json)
 
 ## Historical research snapshot
 

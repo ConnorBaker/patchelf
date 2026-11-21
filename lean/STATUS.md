@@ -2,7 +2,7 @@
 
 ## Selected executable
 
-Native source `d62ccfb8` passed the complete project suite with 80 passes and one linker-dependent skip. Upstream recorded 65 passes and nine skips, including the separately executed invalid-ELF case among the passes. On two MIPS32 package layouts the program loaded both dependencies after its installation moved. Its five page-indexed observers share the same traversal. The complete command dependency graph shrank by three physical lines from the previous native build. General source applicability, wider upstream parity and whole-port concision remain open. [Product status and evidence](../research/current-plan.json)
+The native executable built at `d62ccfb8` passed the complete project suite with 80 passes and one linker-dependent skip. Upstream recorded 65 passes and nine skips, including the separately executed invalid-ELF case among the passes. On two MIPS32 package layouts the program loaded both dependencies after its installation moved. Its five page-indexed observers share the same traversal. Rebuilding the proof-only successor `cd55abd4` produced the same executable bytes. Three allocation strategies now use one disjointness proof, saving 429 physical lines in GrowEOF. General source applicability, wider upstream parity and whole-port concision remain open. [Product status and evidence](../research/current-plan.json)
 
 ## Production entry points — 2026-11-19
 
