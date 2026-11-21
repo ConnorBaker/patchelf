@@ -1,0 +1,1048 @@
+{
+  "editor": "7ef52a1713172ca365539b3843a16e7b5135441369f52bb14791913b28ee8d3c",
+  "fixture": "471decca",
+  "results": [
+    {
+      "case": "free-zero-ordinary",
+      "source": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "force": false,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "ad314c7789397921c63e60801a2685c8eee04750f80489623bc54dfcb422941c",
+      "fileSize": 71420,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        29,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "",
+      "guest": {
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-backing-replay-xkix7jev/free-zero-ordinary.out: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "free-zero-forced",
+      "source": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "99540f79139239c9180ec3d57852a97e9d8f2952e9edd4a8dd634b837a4d9230",
+      "fileSize": 71420,
+      "pool": [
+        1072,
+        4195376,
+        218
+      ],
+      "selected": [
+        15,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "$ORIGIN/libs",
+      "guest": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "free-unknown-ordinary",
+      "source": "c1b9f5ba90889e9ec1b37a86188ae5a1471a4bcd4e816fc101cfd48091639cc9",
+      "force": false,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "84efd0f7f8869981e1d7f08419c83bef21db6523f9bff7ee019a6bf4a01524f7",
+      "fileSize": 71420,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        29,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "",
+      "guest": {
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-backing-replay-xkix7jev/free-unknown-ordinary.out: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "free-unknown-forced",
+      "source": "c1b9f5ba90889e9ec1b37a86188ae5a1471a4bcd4e816fc101cfd48091639cc9",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "6f394f6e0fb8ad070bbc07ed55e6239375ecbb6e0cc23535307f18c9a8a8fc64",
+      "fileSize": 71420,
+      "pool": [
+        1072,
+        4195376,
+        218
+      ],
+      "selected": [
+        15,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "$ORIGIN/libs",
+      "guest": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "free-needed-ordinary",
+      "source": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+      "force": false,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "bef4a9d367837f10d14e09fbf753d3bd77a77259a3b1d1f6c65b454190b13ec6",
+      "fileSize": 71420,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        29,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/nonexistent",
+      "guest": {
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-backing-replay-xkix7jev/free-needed-ordinary.out: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "free-needed-forced",
+      "source": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "8dd6cbe18bb8eeb070b7eda894e9a9e1db367fd75f85e91b09d5561ddb2cce89",
+      "fileSize": 71420,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        15,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/nonexistent",
+      "guest": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "free-soname-ordinary",
+      "source": "a8af5d8b7e4be2708acca9d5259da733ea87172adf2d60ab624e41913371af22",
+      "force": false,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "c1508dd25902f59ad55342ed2e0869b1e5384c92b6f3a618ed06451a223fea60",
+      "fileSize": 71420,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        29,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/nonexistent",
+      "guest": {
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-backing-replay-xkix7jev/free-soname-ordinary.out: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "free-soname-forced",
+      "source": "a8af5d8b7e4be2708acca9d5259da733ea87172adf2d60ab624e41913371af22",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "1939a4239dc3a960f45ebcbd65d01a8534a6206d1e82c460d62a82e62280fbc8",
+      "fileSize": 71420,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        15,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/nonexistent",
+      "guest": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "free-rpath-ordinary",
+      "source": "626376f1ca883b67a1a7ea68bf34deffcd7e0f80b0481ce5d2d2e21d6b37a665",
+      "force": false,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "158ae3c9fb32553828df4b08a8cf865fb2b25a962544a5ffc95bf76bd4ab6502",
+      "fileSize": 71420,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        29,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/nonexistent",
+      "guest": {
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-backing-replay-xkix7jev/free-rpath-ordinary.out: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "free-rpath-forced",
+      "source": "626376f1ca883b67a1a7ea68bf34deffcd7e0f80b0481ce5d2d2e21d6b37a665",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "32f9a279a4fbbf9141bdbe2cc121a264b8df9e45da971c4ddd57e0e3f8ee374f",
+      "fileSize": 71420,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        15,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/nonexistent",
+      "guest": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "free-runpath-ordinary",
+      "source": "994e717187554a41804c1d55c201a4b303a1834b0e0c6f06475ee47b3f76437c",
+      "force": false,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "70b7c6205c4de8150b349588aa49e85b1d9b4114731623cf21354a3acae38d99",
+      "fileSize": 71420,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        29,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/nonexistent",
+      "guest": {
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-backing-replay-xkix7jev/free-runpath-ordinary.out: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "free-runpath-forced",
+      "source": "994e717187554a41804c1d55c201a4b303a1834b0e0c6f06475ee47b3f76437c",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "557259a79429115231e04d66ce1bcf8ef85f2e63dd0977fab8176fa30888a612",
+      "fileSize": 71420,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        15,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/nonexistent",
+      "guest": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "occupied-zero-ordinary",
+      "source": "cfd30817a08bc721b8b9e6159f47af77bfd059e206d1d807f95ba0054c67f9d2",
+      "force": false,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "1dda13114cb06e3839f628ba738373dcc30ce0701521a0acd47c64dc1a5b411e",
+      "fileSize": 136956,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        29,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "",
+      "guest": {
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-backing-replay-xkix7jev/occupied-zero-ordinary.out: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "occupied-zero-forced",
+      "source": "cfd30817a08bc721b8b9e6159f47af77bfd059e206d1d807f95ba0054c67f9d2",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "69dbfe0a49d5615ebcbe4efcbb5b7a6affee95684c15fd9f6895b6160ee03fbf",
+      "fileSize": 71420,
+      "pool": [
+        1072,
+        4195376,
+        218
+      ],
+      "selected": [
+        15,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "$ORIGIN/libs",
+      "guest": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "occupied-unknown-ordinary",
+      "source": "42f7dff3bb1e2d66cc6a7c73be50553c69baab9777d466c101dbbcd885db6c08",
+      "force": false,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "33d7dee42ca1ea8487792ce40f510c6b39f50d317b27b46baffa42a282f3f4e6",
+      "fileSize": 136956,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        29,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "",
+      "guest": {
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-backing-replay-xkix7jev/occupied-unknown-ordinary.out: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "occupied-unknown-forced",
+      "source": "42f7dff3bb1e2d66cc6a7c73be50553c69baab9777d466c101dbbcd885db6c08",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "b4e7000170d419d4e10306914923f0d29e6b0e421c7ad606d09f05dc1b250184",
+      "fileSize": 71420,
+      "pool": [
+        1072,
+        4195376,
+        218
+      ],
+      "selected": [
+        15,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "$ORIGIN/libs",
+      "guest": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "occupied-needed-ordinary",
+      "source": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+      "force": false,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "8e43bd1686dd154b84d09795d0df4761ee21153931df57c4864ae745de0c5d25",
+      "fileSize": 136956,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        29,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/nonexistent",
+      "guest": {
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-backing-replay-xkix7jev/occupied-needed-ordinary.out: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "occupied-needed-forced",
+      "source": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "dcd14395808263c7a88ab7330bfa571d4bc34ea0f59e8c83ee6d7dd96b779a17",
+      "fileSize": 136956,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        15,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/nonexistent",
+      "guest": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "occupied-soname-ordinary",
+      "source": "24baa6bdce4ae37d660cc617f54ad82566448239c8c119e2b818cb69fe99fa49",
+      "force": false,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "6f50895027a44091d443b594b25115758fa4076f79384868e20e6a80eed466ce",
+      "fileSize": 136956,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        29,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/nonexistent",
+      "guest": {
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-backing-replay-xkix7jev/occupied-soname-ordinary.out: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "occupied-soname-forced",
+      "source": "24baa6bdce4ae37d660cc617f54ad82566448239c8c119e2b818cb69fe99fa49",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "dd7f04a9d5965354eed14df26dfdfe75911bc769eadd249fa83d699d03f54592",
+      "fileSize": 136956,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        15,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/nonexistent",
+      "guest": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "occupied-rpath-ordinary",
+      "source": "a71dac1fd9ee1c65faac34daafe257ac0cc8d0ef0e20cc7712498a01914fbf69",
+      "force": false,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "506e493dabf5b2d37ba60ec2de6e6dfb5e53b5812a445dd59ebcbbe6f29b18e4",
+      "fileSize": 136956,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        29,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/nonexistent",
+      "guest": {
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-backing-replay-xkix7jev/occupied-rpath-ordinary.out: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "occupied-rpath-forced",
+      "source": "a71dac1fd9ee1c65faac34daafe257ac0cc8d0ef0e20cc7712498a01914fbf69",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "df983c0c80bd7f193a8931cca06b7e19df8706e863aa524c4488186bdf17c5b9",
+      "fileSize": 136956,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        15,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/nonexistent",
+      "guest": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "occupied-runpath-ordinary",
+      "source": "0393d7ead83204c15f1d534687e558b22979d1e6e0855eac36ea6e73d3862ac8",
+      "force": false,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "c17ab6d4df1b9d5d881052ea962881e60f354bdbea9fd82256393a30f3344568",
+      "fileSize": 136956,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        29,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/nonexistent",
+      "guest": {
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-backing-replay-xkix7jev/occupied-runpath-ordinary.out: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "occupied-runpath-forced",
+      "source": "0393d7ead83204c15f1d534687e558b22979d1e6e0855eac36ea6e73d3862ac8",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "01079ccd33e1e9a730c0e9d1ca671502840d05c37c4483ea553430965567ad95",
+      "fileSize": 136956,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        15,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/nonexistent",
+      "guest": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "provider-both",
+      "source": "17865c254c7775563e2a0942e2280e8f0a9e183452fa25d70f329871d4de23e5",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "c24ee05ec58b292a2e709d2454b3a60d255f8557821a2bbb81b6a773900a598f",
+      "fileSize": 136956,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        15,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/xxlibc.so.6",
+      "guest": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "provider-linked",
+      "source": "b116edece48fe1f4f5621bbdb54d90170f53361abdd2489cff06780b5bc909bd",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "f19658be5d200cddb586dcda11348190f4136d19938dd605a15ff5d5c301145a",
+      "fileSize": 137020,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        15,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/xxlibc.so.6",
+      "guest": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "provider-loaded",
+      "source": "b71794ed2265d14c52ad8eed7a93ebc2a90a0e6f909e455ca37ea62bf0908051",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "011279d9dbe52a4739399659c515c61902d67d3ee21112b3ac0b29c07ebbcd3e",
+      "fileSize": 137020,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        15,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/xxlibc.so.6",
+      "guest": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "aux-both",
+      "source": "19cd90a912d8b7f0935e32f3ec5faadf588c842e0328e36eadb6ff15d2151434",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 0,
+      "stderr": "",
+      "published": true,
+      "sourceUnchanged": true,
+      "output": "590b18ac5370dd70e37a02518292465eae91a86d39bcc8e2d537cf68973df894",
+      "fileSize": 136956,
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "selected": [
+        15,
+        "$ORIGIN/libs"
+      ],
+      "tailUnchanged": true,
+      "retained": true,
+      "originalIndex": "/xGLIBC_2.34",
+      "guest": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "guestWithProviders": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "case": "page-overlap",
+      "source": "b51ed5040ca070735c4250a95ebddadbbb8ce8cf644ffabc9b6c45f72583a948",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 1,
+      "stderr": "patchelf: rounded LOAD collision\n",
+      "published": false,
+      "sourceUnchanged": true
+    },
+    {
+      "case": "cut-overlap",
+      "source": "c3287d77ae51aab264e219f54e79816f05518a8e4393f38876e7aa89df6444ee",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 1,
+      "stderr": "patchelf: insertion splits existing backing\n",
+      "published": false,
+      "sourceUnchanged": true
+    },
+    {
+      "case": "larger-align-131072",
+      "source": "8aa4f52bbc1e13525b30c2cb019aeb1ebb7aee3497f0329feaf8955eefd78669",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 1,
+      "stderr": "patchelf: rounded LOAD collision\n",
+      "published": false,
+      "sourceUnchanged": true
+    },
+    {
+      "case": "larger-align-262144",
+      "source": "1c610bf15047dad410ae962a2d6611456b916935dd3dee1222a75898b6eab13b",
+      "force": true,
+      "operation": "set",
+      "request": "$ORIGIN/libs",
+      "status": 1,
+      "stderr": "patchelf: rounded LOAD collision\n",
+      "published": false,
+      "sourceUnchanged": true
+    },
+    {
+      "case": "occupied-provider-rel",
+      "source": "b957eb243a2a355c1eec52d7afeb4ac6e6d04f278b02808d715e0a4608499af4",
+      "output": "3d0df98386d9fc653c5cb4522fe924843ee896cf5b5d2ef68a208e9024f42c00",
+      "fileSize": 136048,
+      "sourceRelBytes": 32,
+      "retainedRel": "3dc0ef2d28b9bfd28b99d996315c26a67388008ceb0da014f8fde1abb101a21a",
+      "before": {
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-backing-replay-xkix7jev/provider-run/main: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "after": {
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

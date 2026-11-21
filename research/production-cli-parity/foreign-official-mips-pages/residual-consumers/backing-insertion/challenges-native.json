@@ -1,0 +1,42 @@
+[
+  {
+    "case": "page-overlap",
+    "source": "b51ed5040ca070735c4250a95ebddadbbb8ce8cf644ffabc9b6c45f72583a948",
+    "sourceGuest": 46,
+    "sourceStdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+    "sourceStderr": "",
+    "status": 1,
+    "stderr": "patchelf: rounded LOAD collision\n",
+    "published": false
+  },
+  {
+    "case": "cut-overlap",
+    "source": "c3287d77ae51aab264e219f54e79816f05518a8e4393f38876e7aa89df6444ee",
+    "sourceGuest": 46,
+    "sourceStdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+    "sourceStderr": "",
+    "status": 1,
+    "stderr": "patchelf: insertion splits existing backing\n",
+    "published": false
+  },
+  {
+    "case": "larger-align-131072",
+    "source": "8aa4f52bbc1e13525b30c2cb019aeb1ebb7aee3497f0329feaf8955eefd78669",
+    "sourceGuest": 46,
+    "sourceStdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+    "sourceStderr": "",
+    "status": 1,
+    "stderr": "patchelf: rounded LOAD collision\n",
+    "published": false
+  },
+  {
+    "case": "larger-align-262144",
+    "source": "1c610bf15047dad410ae962a2d6611456b916935dd3dee1222a75898b6eab13b",
+    "sourceGuest": 46,
+    "sourceStdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+    "sourceStderr": "",
+    "status": 1,
+    "stderr": "patchelf: rounded LOAD collision\n",
+    "published": false
+  }
+]
