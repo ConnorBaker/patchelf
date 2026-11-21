@@ -1,0 +1,130 @@
+{
+  "product": "027bebb8545be85dd5e7c0b4a9b3732ae0ca28e6",
+  "sdk": "Lean 4.29.1 linux_aarch64",
+  "parent_original_count": 106,
+  "parent_rebound_count": 106,
+  "parent_source_agreement": true,
+  "parent_project_edges_agree": true,
+  "facets_differing_from_historical": [
+    "Patchelf.Elf.Reader",
+    "Patchelf.Elf.Writer",
+    "Patchelf.Elf.Layout",
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.InterpSection",
+    "Patchelf.Elf.PathBytes",
+    "Patchelf.Elf.Splice"
+  ],
+  "first_rejected": {
+    "unit": "Patchelf.Elf.Reader",
+    "prior": "2e9ddf1a74a6e223b23c37baaed5fea3df8f5f380f8ea42664fc3e61f1c24b65",
+    "fresh": "2b341f0a0d7ef4f65af16fc2ebb93efd2dcb97268ac5c1c93da06b468d2a7b83"
+  },
+  "cleanup_imports": {
+    "CleanupSource": {
+      "deps": [
+        "Patchelf.Elf.MappedPathSet"
+      ],
+      "lines": 21,
+      "olean": "057cd91f3e2c3991cba62b2e9ca6956a4b13b7f037e8f12c58560a7ee90ed2fa",
+      "source": "f46e9a5ea90dd134406a04ff0b7004383317583527d68705c18660ccda1b16ab"
+    },
+    "InspectCleanup": {
+      "deps": [
+        "OrdinaryCleanup"
+      ],
+      "lines": 31,
+      "olean": "3e76ba1d2600f51b7d4f2047020967cbec3e49dab8e441ba79812dcccfbbeaaf",
+      "source": "ccde2337e76b43a4f2f9e418a9c6230aa0c3b98e2fffb80e72a1f31971f4c4b4"
+    },
+    "OrdinaryCleanup": {
+      "deps": [
+        "Joined",
+        "CleanupSource"
+      ],
+      "lines": 57,
+      "olean": "d9566b9b60e7ef371b4e2126260b40b33c0d9adaacc6e4d781cc208de27f0200",
+      "source": "16e3a43e553938039be89c1957441a5a88f7a064172a3ca853b76cf0e7744342"
+    }
+  },
+  "costs": {
+    "Joined": {
+      "modules": 104,
+      "physical": 28675,
+      "edges": 247
+    },
+    "SourceBound": {
+      "modules": 105,
+      "physical": 28715,
+      "edges": 248
+    },
+    "SourceBound+VerifyJoin": {
+      "modules": 106,
+      "physical": 28723,
+      "edges": 249
+    },
+    "OrdinaryCleanup": {
+      "modules": 106,
+      "physical": 28753,
+      "edges": 250
+    },
+    "InspectCleanup": {
+      "modules": 107,
+      "physical": 28784,
+      "edges": 251
+    },
+    "SourceBound+VerifyJoin+InspectCleanup": {
+      "modules": 109,
+      "physical": 28832,
+      "edges": 253
+    }
+  },
+  "source_bash": "7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519",
+  "candidate_bash": "dca3b4cc230c49e5d4554878ae26955794772363e3dc6507ec4eae79af65b7fc",
+  "operand_hex": "244f524947494e2f2e2e2f6c6962",
+  "controls": [
+    "case bash 7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519 dca3b4cc230c49e5d4554878ae26955794772363e3dc6507ec4eae79af65b7fc 244f524947494e2f2e2e2f6c6962",
+    "supported=false bounded=false linkedPoolSizes=#[28261]",
+    "cleanupOK=true same=true checkOK=true finishOK=true finishSame=true",
+    "case empty candidate 7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 244f524947494e2f2e2e2f6c6962",
+    "supported=false bounded=false linkedPoolSizes=#[28261]",
+    "cleanupOK=false same=true checkOK=false finishOK=false finishSame=false",
+    "case pool-11 6a82075b52272ba5964e6db6cb7b91597c50cf2b6f56d0f327eaf05ec79bead5 fcba6eb6e0d143c1119fef2946508be33b20951135e5333705d2055f2d7966e6 5a",
+    "supported=true bounded=true linkedPoolSizes=#[11]",
+    "cleanupOK=true same=false checkOK=true finishOK=true finishSame=false",
+    "changed 516 70 88",
+    "changed 517 79 88",
+    "changed 518 82 88",
+    "changed 519 77 88",
+    "changed 520 69 88",
+    "changed 521 82 88",
+    "case pool-512 7a03b4bb71d92098ec85c846c5d7273004eb2a54296b6513add3c2d50fc58235 a2162c557c2932e884da759efef233212708c25c54afbea3359b0592e0188b96 5a",
+    "supported=true bounded=true linkedPoolSizes=#[512]",
+    "cleanupOK=true same=false checkOK=true finishOK=true finishSame=false",
+    "changed 1041 70 88",
+    "changed 1042 79 88",
+    "changed 1043 82 88",
+    "changed 1044 77 88",
+    "changed 1045 69 88",
+    "changed 1046 82 88",
+    "case pool-513 d2def224dfaa957b641f9e85e4fbd7e875c45a56245eef94babdaacbbd83da92 c892e65112e395e03556927e7d59e2f49d065d434cd389e8409745eade9e8941 5a",
+    "supported=true bounded=false linkedPoolSizes=#[513]",
+    "cleanupOK=true same=true checkOK=true finishOK=true finishSame=true",
+    "PASS original cleanup qualifier, fallback failure and actual small-pool mutation"
+  ],
+  "source_rebuild": {
+    "cold_default": "verified complete from pinned sources with corrected seven facet hashes",
+    "old_controls": 5,
+    "new_controls": 5,
+    "kernels": [
+      "SourceBound",
+      "VerifyJoin",
+      "CleanupSource",
+      "OrdinaryCleanup",
+      "InspectCleanup"
+    ],
+    "all_three_extra_output_facets_reproduced": true,
+    "original_source_archive": "0554c51c1646842469e002c6c0b657cecdfc5680:patchelf-f676-public-join/source/CleanupSource.lean",
+    "archive_git_blob": "94b4e3041e2f4dcb43e5313e734bd07113ed8f48",
+    "included_source_sha256": "f46e9a5ea90dd134406a04ff0b7004383317583527d68705c18660ccda1b16ab"
+  }
+}

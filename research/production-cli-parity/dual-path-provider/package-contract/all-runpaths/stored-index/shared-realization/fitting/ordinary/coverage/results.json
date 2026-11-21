@@ -1,0 +1,1563 @@
+{
+ "request": "$ORIGIN/../lib",
+ "native": "24c5d45c323c4708c37ae4f0d29211352d25c00e5406c436d95a7b0a8ee3e768",
+ "upstream": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+ "ssl": {
+  "before": [
+   0,
+   "TLS_method True\n<root>/competitor/libcrypto.so.3"
+  ],
+  "upstream": [
+   0,
+   "TLS_method True\n<root>/moved/lib/libcrypto.so.3"
+  ],
+  "upstream_withdrawn": [
+   0,
+   "TLS_method True\n<root>/competitor/libcrypto.so.3"
+  ],
+  "027b": [
+   0,
+   "TLS_method True\n<root>/moved/lib/libcrypto.so.3"
+  ],
+  "027b_withdrawn": [
+   0,
+   "TLS_method True\n<root>/competitor/libcrypto.so.3"
+  ]
+ },
+ "files": [
+  {
+   "system": "nix",
+   "kind": "executable",
+   "path": "/nix/store/ps20z0si9yp6zyk8101hp6mvhz2zfmip-nix-pgo-2.36.0pre20261113_602cd88/bin/nix",
+   "sha": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+   "old_tag": 29,
+   "old_length": 757,
+   "old_text": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib:/nix/store/dyyn6c48ypjhas37jxsvsmhfw9cqqiwg-nix-fetchers-pgo-2.36.0pre/lib:/nix/store/5j79y38ngkgx2wxlx5csfv1qd8v930yd-boehm-gc-pgo-8.2.12/lib:/nix/store/23l4bpq58nih70pf6hcd4z9cs6w0i9yp-nix-expr-pgo-2.36.0pre/lib:/nix/store/jbyqizw7h2dpglvj2gbkfvlzmc7sp9g9-nix-main-pgo-2.36.0pre/lib:/nix/store/27p70259a9hqzhvi3w9x2r8pm3r38zk9-nix-flake-pgo-2.36.0pre/lib:/nix/store/3aphisj0iivc91n5w8fnpvkgxbr6wjhl-nix-cmd-pgo-2.36.0pre/lib:/nix/store/i77vvcja6q9rpc6r6qavscrmkddqnzhz-mimalloc-3.5.3/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+   "original_index": 195403,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "d13bb4e66cb2e3dcc185303033c95adf56d72a5913b290012b3f185206c23f62",
+     "size_delta": 0,
+     "path_index": 195403,
+     "old_pool_offset": 83692,
+     "new_pool_offset": 83692,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "d13bb4e66cb2e3dcc185303033c95adf56d72a5913b290012b3f185206c23f62",
+     "size_delta": 0,
+     "path_index": 195403,
+     "old_pool_offset": 83692,
+     "new_pool_offset": 83692,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "d13bb4e66cb2e3dcc185303033c95adf56d72a5913b290012b3f185206c23f62"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib/libnixstore.so.2.36.0",
+   "sha": "e27c051675a415c142ea2fe83153350691d41c45a8dd17a8663da5b44341e690",
+   "old_tag": 29,
+   "old_length": 588,
+   "old_text": "/nix/store/1mnvivn2faj7yk6pff7zw2qagzr7a86m-boost-pgo-1.89.0/lib:/nix/store/r5w60683qmv7p1lzdj6xd9i0lms8b42i-curl-8.22.0/lib:/nix/store/sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib/lib:/nix/store/5rfadjrak7ii0iv86l443w5r3w8r3zbk-aws-c-auth-1.0.0/lib:/nix/store/z22nj7ihb3ziabqs4asd9qa1whxwnsgr-aws-c-common-1.0.0/lib:/nix/store/ggwniaafi9na0gr9bxfl3m0cyisldw0q-aws-crt-cpp-0.43.6/lib:/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+   "original_index": 404880,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "7ac8672e00d3982ec463ce667f083247f689b9f952220c3d6732e8039d36f310",
+     "size_delta": 0,
+     "path_index": 404880,
+     "old_pool_offset": 145944,
+     "new_pool_offset": 145944,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "7ac8672e00d3982ec463ce667f083247f689b9f952220c3d6732e8039d36f310",
+     "size_delta": 0,
+     "path_index": 404880,
+     "old_pool_offset": 145944,
+     "new_pool_offset": 145944,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "7ac8672e00d3982ec463ce667f083247f689b9f952220c3d6732e8039d36f310"
+  },
+  {
+   "system": "nix",
+   "kind": "executable",
+   "path": "/nix/store/czx7cscpnqqmc9nwmbpnv2zcvck64mmf-bash-5.3p20/bin/bash",
+   "sha": "7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519",
+   "old_tag": 29,
+   "old_length": 61,
+   "old_text": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+   "original_index": 28076,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "dca3b4cc230c49e5d4554878ae26955794772363e3dc6507ec4eae79af65b7fc",
+     "size_delta": 0,
+     "path_index": 28076,
+     "old_pool_offset": 70360,
+     "new_pool_offset": 70360,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "dca3b4cc230c49e5d4554878ae26955794772363e3dc6507ec4eae79af65b7fc",
+     "size_delta": 0,
+     "path_index": 28076,
+     "old_pool_offset": 70360,
+     "new_pool_offset": 70360,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "dca3b4cc230c49e5d4554878ae26955794772363e3dc6507ec4eae79af65b7fc"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib/libnixutil.so.2.36.0",
+   "sha": "b936d5248ab7f9fd4fe3fad96e679c05d5900fc6f98f7ac22339ece62b9578bc",
+   "old_tag": 29,
+   "old_length": 593,
+   "old_text": "/nix/store/wva3hkv7kdvzx6w0g2khl3v8jfyg8n3j-libblake3-1.8.7/lib:/nix/store/cz57r0bgh8az2215msz1yxkq3phqbjzh-brotli-1.2.0-lib/lib:/nix/store/10ilj5782b9qnzky4sr90l9bbhzp52xc-libsodium-1.0.22-unstable-2026-09-28/lib:/nix/store/33r0n37000780rlkipq2zna6yn0aw20f-openssl-3.5.9/lib:/nix/store/91qsbvx8w31rd255w8ikficjqg4v3fh4-zstd-1.5.7/lib:/nix/store/1mnvivn2faj7yk6pff7zw2qagzr7a86m-boost-pgo-1.89.0/lib:/nix/store/55isz7b95nilhagjk3nza9fpw77bavh6-libarchive-3.8.9-lib/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+   "original_index": 154793,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "33e72820ff2fb76188929dee8890b24225ec157a656dc490ddc1a92fc0167d2e",
+     "size_delta": 0,
+     "path_index": 154793,
+     "old_pool_offset": 81496,
+     "new_pool_offset": 81496,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "33e72820ff2fb76188929dee8890b24225ec157a656dc490ddc1a92fc0167d2e",
+     "size_delta": 0,
+     "path_index": 154793,
+     "old_pool_offset": 81496,
+     "new_pool_offset": 81496,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "33e72820ff2fb76188929dee8890b24225ec157a656dc490ddc1a92fc0167d2e"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/23l4bpq58nih70pf6hcd4z9cs6w0i9yp-nix-expr-pgo-2.36.0pre/lib/libnixexpr.so.2.36.0",
+   "sha": "05b68aac4f2ba79d4a573cb36c238976de03257a767d4de20ba4cf2512d76dbe",
+   "old_tag": 29,
+   "old_length": 410,
+   "old_text": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib:/nix/store/dyyn6c48ypjhas37jxsvsmhfw9cqqiwg-nix-fetchers-pgo-2.36.0pre/lib:/nix/store/5j79y38ngkgx2wxlx5csfv1qd8v930yd-boehm-gc-pgo-8.2.12/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+   "original_index": 133237,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "c40bacdee2fc5cfd47c02fc8646d32b6543ead85f69f44ace23f930ffe037942",
+     "size_delta": 0,
+     "path_index": 133237,
+     "old_pool_offset": 65364,
+     "new_pool_offset": 65364,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "c40bacdee2fc5cfd47c02fc8646d32b6543ead85f69f44ace23f930ffe037942",
+     "size_delta": 0,
+     "path_index": 133237,
+     "old_pool_offset": 65364,
+     "new_pool_offset": 65364,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "c40bacdee2fc5cfd47c02fc8646d32b6543ead85f69f44ace23f930ffe037942"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/dyyn6c48ypjhas37jxsvsmhfw9cqqiwg-nix-fetchers-pgo-2.36.0pre/lib/libnixfetchers.so.2.36.0",
+   "sha": "37bf8b3e06c86a977e10ef9b4aa8b67f8829eebd76220134ed63fa79903efc6b",
+   "old_tag": 29,
+   "old_length": 338,
+   "old_text": "/nix/store/9pgfzq74i19jnfh4y5v8h6yas5c2lw6f-libgit2-2.0.0-rc.1-lib/lib:/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+   "original_index": 77564,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "0b64eb616e9f04f87cda3905ffe21bb3edc115ae6ce2bdee30e9ccc8250e0b3e",
+     "size_delta": 0,
+     "path_index": 77564,
+     "old_pool_offset": 34896,
+     "new_pool_offset": 34896,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "0b64eb616e9f04f87cda3905ffe21bb3edc115ae6ce2bdee30e9ccc8250e0b3e",
+     "size_delta": 0,
+     "path_index": 77564,
+     "old_pool_offset": 34896,
+     "new_pool_offset": 34896,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "0b64eb616e9f04f87cda3905ffe21bb3edc115ae6ce2bdee30e9ccc8250e0b3e"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/5j79y38ngkgx2wxlx5csfv1qd8v930yd-boehm-gc-pgo-8.2.12/lib/libgc.so.1.5.6",
+   "sha": "d05cddc52bb6a609262a72aac4ec5cec6187e40620853f6c845dff18a0df7387",
+   "old_tag": 29,
+   "old_length": 61,
+   "old_text": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+   "original_index": 7798,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "2b6601bb11624667b9e721b07b0abf6e711f8c2a1367c32b1f93d272435fe868",
+     "size_delta": 0,
+     "path_index": 7798,
+     "old_pool_offset": 12792,
+     "new_pool_offset": 12792,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "2b6601bb11624667b9e721b07b0abf6e711f8c2a1367c32b1f93d272435fe868",
+     "size_delta": 0,
+     "path_index": 7798,
+     "old_pool_offset": 12792,
+     "new_pool_offset": 12792,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "2b6601bb11624667b9e721b07b0abf6e711f8c2a1367c32b1f93d272435fe868"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/27p70259a9hqzhvi3w9x2r8pm3r38zk9-nix-flake-pgo-2.36.0pre/lib/libnixflake.so.2.36.0",
+   "sha": "f15d14d6bbd833e92f8187c7e0f195a1b2d69ff3b7bac6f8b69f7cb7f88e3ad3",
+   "old_tag": 29,
+   "old_length": 481,
+   "old_text": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib:/nix/store/dyyn6c48ypjhas37jxsvsmhfw9cqqiwg-nix-fetchers-pgo-2.36.0pre/lib:/nix/store/5j79y38ngkgx2wxlx5csfv1qd8v930yd-boehm-gc-pgo-8.2.12/lib:/nix/store/23l4bpq58nih70pf6hcd4z9cs6w0i9yp-nix-expr-pgo-2.36.0pre/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+   "original_index": 40338,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "2b16aa758a6e6210080d0db851a55ced22b21ec077143309da91747ecdd5dc0d",
+     "size_delta": 0,
+     "path_index": 40338,
+     "old_pool_offset": 18696,
+     "new_pool_offset": 18696,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "2b16aa758a6e6210080d0db851a55ced22b21ec077143309da91747ecdd5dc0d",
+     "size_delta": 0,
+     "path_index": 40338,
+     "old_pool_offset": 18696,
+     "new_pool_offset": 18696,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "2b16aa758a6e6210080d0db851a55ced22b21ec077143309da91747ecdd5dc0d"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/jbyqizw7h2dpglvj2gbkfvlzmc7sp9g9-nix-main-pgo-2.36.0pre/lib/libnixmain.so.2.36.0",
+   "sha": "9754ec9893cc51e807fbcd079d32b848f1f74fc32352827c0646c873a2b5b023",
+   "old_tag": 29,
+   "old_length": 267,
+   "old_text": "/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+   "original_index": 23196,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "23986215dbd716ac6921b60a15e5441ca31fa01e2ec53f207378376908aa9d8d",
+     "size_delta": 0,
+     "path_index": 23196,
+     "old_pool_offset": 13756,
+     "new_pool_offset": 13756,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "23986215dbd716ac6921b60a15e5441ca31fa01e2ec53f207378376908aa9d8d",
+     "size_delta": 0,
+     "path_index": 23196,
+     "old_pool_offset": 13756,
+     "new_pool_offset": 13756,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "23986215dbd716ac6921b60a15e5441ca31fa01e2ec53f207378376908aa9d8d"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/3aphisj0iivc91n5w8fnpvkgxbr6wjhl-nix-cmd-pgo-2.36.0pre/lib/libnixcmd.so.2.36.0",
+   "sha": "e39ffe6bc962955bc484354ccee433c9471adc2ddff81b61d02141b9ead8a800",
+   "old_tag": 29,
+   "old_length": 774,
+   "old_text": "/nix/store/l7jrw7zgmg19mh97syxll91y6cvhxgx4-editline-1.17.1-unstable-2025-05-24/lib:/nix/store/cs1h0gfhqvgcx0yafjd1cvwy9pgsqah0-lowdown-3.0.1-lib/lib:/nix/store/z4c33am7azjwsszi9hnxwnvz4l4r5nil-nix-util-pgo-2.36.0pre/lib:/nix/store/llaxmad0fxwg9a2izaw7bid76lnrnqcl-nix-store-pgo-2.36.0pre/lib:/nix/store/dyyn6c48ypjhas37jxsvsmhfw9cqqiwg-nix-fetchers-pgo-2.36.0pre/lib:/nix/store/5j79y38ngkgx2wxlx5csfv1qd8v930yd-boehm-gc-pgo-8.2.12/lib:/nix/store/23l4bpq58nih70pf6hcd4z9cs6w0i9yp-nix-expr-pgo-2.36.0pre/lib:/nix/store/27p70259a9hqzhvi3w9x2r8pm3r38zk9-nix-flake-pgo-2.36.0pre/lib:/nix/store/jbyqizw7h2dpglvj2gbkfvlzmc7sp9g9-nix-main-pgo-2.36.0pre/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+   "original_index": 66734,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "c88e0ce1d54dee143da3ba10381fb47ce1b16ea609b4390c2bda01c3dba64aa6",
+     "size_delta": 0,
+     "path_index": 66734,
+     "old_pool_offset": 34064,
+     "new_pool_offset": 34064,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "c88e0ce1d54dee143da3ba10381fb47ce1b16ea609b4390c2bda01c3dba64aa6",
+     "size_delta": 0,
+     "path_index": 66734,
+     "old_pool_offset": 34064,
+     "new_pool_offset": 34064,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "c88e0ce1d54dee143da3ba10381fb47ce1b16ea609b4390c2bda01c3dba64aa6"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/i77vvcja6q9rpc6r6qavscrmkddqnzhz-mimalloc-3.5.3/lib/libmimalloc.so.3.5",
+   "sha": "34b0c5b0db4863c5158720225115820014ac5a46d6d27192c62bb93d94810341",
+   "old_tag": 29,
+   "old_length": 124,
+   "old_text": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+   "original_index": 4966,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "d52a2a7dc6143c73cd16f0986b23c2c1206f883fbf64269b76bc908129267c51",
+     "size_delta": 0,
+     "path_index": 4966,
+     "old_pool_offset": 11992,
+     "new_pool_offset": 11992,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "d52a2a7dc6143c73cd16f0986b23c2c1206f883fbf64269b76bc908129267c51",
+     "size_delta": 0,
+     "path_index": 4966,
+     "old_pool_offset": 11992,
+     "new_pool_offset": 11992,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "d52a2a7dc6143c73cd16f0986b23c2c1206f883fbf64269b76bc908129267c51"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib/libstdc++.so.6.0.36",
+   "sha": "581148a57cedf7132c2b22ccc46b40f38a10946e8b12490e9e42e22085f7e126",
+   "old_tag": 29,
+   "old_length": 124,
+   "old_text": "/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+   "original_index": 312595,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "5397fcf248067074dc53acd56103ef40b5b55c2432e233e28da4ca97220fc78a",
+     "size_delta": 0,
+     "path_index": 312595,
+     "old_pool_offset": 227672,
+     "new_pool_offset": 227672,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "5397fcf248067074dc53acd56103ef40b5b55c2432e233e28da4ca97220fc78a",
+     "size_delta": 0,
+     "path_index": 312595,
+     "old_pool_offset": 227672,
+     "new_pool_offset": 227672,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "5397fcf248067074dc53acd56103ef40b5b55c2432e233e28da4ca97220fc78a"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/c1h1q4h9bfmb5d0w342qwjmhw8cxkxzc-gcc-16.2.0-libgcc/lib/libgcc_s.so.1",
+   "sha": "ea9acdf0f008e9c4c609c9ffc0611e3c2f8b2839fed91ad3c28a912ff8655d63",
+   "old_tag": 29,
+   "old_length": 0,
+   "old_text": "",
+   "original_index": 2811,
+   "common": [],
+   "family": "exceeds",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "ad91e821a68d7396663eee79b59fddbd3b811819a866c0216234e9e037700615",
+     "size_delta": 49873,
+     "path_index": 2936,
+     "old_pool_offset": 8464,
+     "new_pool_offset": 200096,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "66cd52cafce35b65eac2391899256e5dc1d42073aaeb78b4e502d646b198b13d",
+     "size_delta": 48240,
+     "path_index": 2936,
+     "old_pool_offset": 8464,
+     "new_pool_offset": 196608,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib/libc.so.6",
+   "sha": "a95ca041e36753018cd8be36132bcac9766682bb0fdc3a79f284d10012cc2199",
+   "old_tag": null,
+   "old_length": null,
+   "old_text": null,
+   "original_index": null,
+   "common": [],
+   "family": "absent",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "6dd09bcc2d29c514ef6f8b36f68ea817c4d95dacb7884be97d69c54017eaef78",
+     "size_delta": 90657,
+     "path_index": 34814,
+     "old_pool_offset": 112168,
+     "new_pool_offset": 2314320,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "566cec994ae3c46cedcd432e9b37d1a18876418dc9557c2f184f4c8b3c06133f",
+     "size_delta": 74256,
+     "path_index": 34814,
+     "old_pool_offset": 112168,
+     "new_pool_offset": 2294432,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "nix",
+   "kind": "loader",
+   "path": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib/ld-linux-aarch64.so.1",
+   "sha": "564e872167ba513129451a5b2d000fdd001c2db92cb9ddfd213473e2db5cc7e1",
+   "old_tag": null,
+   "old_length": null,
+   "old_text": null,
+   "original_index": null,
+   "common": [],
+   "family": "absent",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "458ea241aca78210ba25d02678a63aed42dc102b24f5482a4f5776cfb1194cd5",
+     "size_delta": 32449,
+     "path_index": 682,
+     "old_pool_offset": 2120,
+     "new_pool_offset": 264104,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 1,
+     "stderr": "patchelf: short spelling requires bounded supported consumers"
+    }
+   }
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/r5w60683qmv7p1lzdj6xd9i0lms8b42i-curl-8.22.0/lib/libcurl.so.4.8.0",
+   "sha": "3b4e22d3c79dd0645b639e9f49e041adb8f2d99e25051870196755fe097d502a",
+   "old_tag": 29,
+   "old_length": 690,
+   "old_text": "/nix/store/vr6k9ydls6wy5ljh7v9g9z77spkfg446-nghttp2-1.70.0-lib/lib:/nix/store/wsn07qxxn13gcdcjw5avz47j8lb2zpdv-libidn2-2.3.8/lib:/nix/store/n08mywvg7fb9p1hzaarvi06iclki4073-libssh2-1.11.1/lib:/nix/store/jmpd1nlwmqxyaqci35i6nm6zh7zxwhcc-libpsl-0.21.5/lib:/nix/store/kyc6xi95fbcmb904h346k8k3paygq06l-krb5-1.22.2-lib/lib:/nix/store/91qsbvx8w31rd255w8ikficjqg4v3fh4-zstd-1.5.7/lib:/nix/store/33r0n37000780rlkipq2zna6yn0aw20f-openssl-3.5.9/lib:/nix/store/dli4xp5h5h5bgfpzd81qflbafmp252hb-ngtcp2-1.23.0/lib:/nix/store/adw348h6dcv6fchrbxc4ka50h9krmskm-nghttp3-1.18.0/lib:/nix/store/cz57r0bgh8az2215msz1yxkq3phqbjzh-brotli-1.2.0-lib/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+   "original_index": 13993,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "f2bd3d9dea26345fead5aad4ed0fcd9566dab8d0eedc25454a599444a031df5b",
+     "size_delta": 0,
+     "path_index": 13993,
+     "old_pool_offset": 22848,
+     "new_pool_offset": 22848,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "f2bd3d9dea26345fead5aad4ed0fcd9566dab8d0eedc25454a599444a031df5b",
+     "size_delta": 0,
+     "path_index": 13993,
+     "old_pool_offset": 22848,
+     "new_pool_offset": 22848,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "f2bd3d9dea26345fead5aad4ed0fcd9566dab8d0eedc25454a599444a031df5b"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib/lib/libseccomp.so.2.6.1",
+   "sha": "2e89bf53926f5f22d6d3a16812bafb8b83079e536d81f01891b676d91b1f55dd",
+   "old_tag": 29,
+   "old_length": 61,
+   "old_text": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+   "original_index": 1150,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "ab79c62203d41c1a993cdb1a42dc457725f1d1534d30b4a2ade0e99671c191b4",
+     "size_delta": 0,
+     "path_index": 1150,
+     "old_pool_offset": 3008,
+     "new_pool_offset": 3008,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "ab79c62203d41c1a993cdb1a42dc457725f1d1534d30b4a2ade0e99671c191b4",
+     "size_delta": 0,
+     "path_index": 1150,
+     "old_pool_offset": 3008,
+     "new_pool_offset": 3008,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "ab79c62203d41c1a993cdb1a42dc457725f1d1534d30b4a2ade0e99671c191b4"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/vyjbj4l5msqs1mwdq0wb8q2lmd9m285n-sqlite-3.53.3/lib/libsqlite3.so.3.53.3",
+   "sha": "50cdb212ceafc2c56c463b6c888d2c399b1cf48157885ea241f12cd59724f2fc",
+   "old_tag": 29,
+   "old_length": 120,
+   "old_text": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+   "original_index": 9001,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "47ddc517b7f08e3a9b21b4741027df373e3d1d5f3c8b7a681d92f91d662240d0",
+     "size_delta": 0,
+     "path_index": 9001,
+     "old_pool_offset": 17376,
+     "new_pool_offset": 17376,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "47ddc517b7f08e3a9b21b4741027df373e3d1d5f3c8b7a681d92f91d662240d0",
+     "size_delta": 0,
+     "path_index": 9001,
+     "old_pool_offset": 17376,
+     "new_pool_offset": 17376,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "47ddc517b7f08e3a9b21b4741027df373e3d1d5f3c8b7a681d92f91d662240d0"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/1mnvivn2faj7yk6pff7zw2qagzr7a86m-boost-pgo-1.89.0/lib/libboost_url.so.1.89.0",
+   "sha": "4038a02e79622eef1901fd78dcd544ec6be167965a7bf4d139710d0267229fe7",
+   "old_tag": 29,
+   "old_length": 124,
+   "old_text": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+   "original_index": 34019,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "0508a517ee863959a3d76f6968e877197100d321fea60efb8d9ddd811067152f",
+     "size_delta": 0,
+     "path_index": 34019,
+     "old_pool_offset": 20104,
+     "new_pool_offset": 20104,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "0508a517ee863959a3d76f6968e877197100d321fea60efb8d9ddd811067152f",
+     "size_delta": 0,
+     "path_index": 34019,
+     "old_pool_offset": 20104,
+     "new_pool_offset": 20104,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "0508a517ee863959a3d76f6968e877197100d321fea60efb8d9ddd811067152f"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/5rfadjrak7ii0iv86l443w5r3w8r3zbk-aws-c-auth-1.0.0/lib/libaws-c-auth.so.1.0.0",
+   "sha": "f95eb4edb581454fdd64d8e32ef8d1a6e7b0babae2dd851b79e7b65f7492b532",
+   "old_tag": 29,
+   "old_length": 585,
+   "old_text": "/nix/store/fys2cf66ppdb078bj1s0gymm1wmqxyfw-aws-c-cal-1.0.0/lib:/nix/store/z22nj7ihb3ziabqs4asd9qa1whxwnsgr-aws-c-common-1.0.0/lib:/nix/store/aj8s87g6niz9ljqiwswdisrskj1r9qaf-aws-c-compression-1.0.0/lib:/nix/store/cwpfai70ysrmr0268iqn42hmak257v9b-aws-c-http-1.0.0/lib:/nix/store/x5vs39450wzb9adczwa0pc60w0lxhsw7-aws-c-io-1.0.0/lib:/nix/store/33r0n37000780rlkipq2zna6yn0aw20f-openssl-3.5.9/lib:/nix/store/98qvzjkapph0i711y01kbvb7wzgzc5by-s2n-tls-1.7.9/lib:/nix/store/xdwsk9vxl3zl2b41gcxngqqvdm6r2dba-aws-c-sdkutils-1.0.0/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+   "original_index": 12841,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "93b9938b08aadb4da14587f689274dfd59d5c56dff91a63d8108e2b61ee12569",
+     "size_delta": 0,
+     "path_index": 12841,
+     "old_pool_offset": 14680,
+     "new_pool_offset": 14680,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "93b9938b08aadb4da14587f689274dfd59d5c56dff91a63d8108e2b61ee12569",
+     "size_delta": 0,
+     "path_index": 12841,
+     "old_pool_offset": 14680,
+     "new_pool_offset": 14680,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "93b9938b08aadb4da14587f689274dfd59d5c56dff91a63d8108e2b61ee12569"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/ggwniaafi9na0gr9bxfl3m0cyisldw0q-aws-crt-cpp-0.43.6/lib/libaws-crt-cpp.so",
+   "sha": "71712260d7bcaee9c35b75dde03618b3ba5bf028f746820acc3cfc686fc94da9",
+   "old_tag": 29,
+   "old_length": 982,
+   "old_text": "/nix/store/5rfadjrak7ii0iv86l443w5r3w8r3zbk-aws-c-auth-1.0.0/lib:/nix/store/xdwsk9vxl3zl2b41gcxngqqvdm6r2dba-aws-c-sdkutils-1.0.0/lib:/nix/store/fys2cf66ppdb078bj1s0gymm1wmqxyfw-aws-c-cal-1.0.0/lib:/nix/store/z22nj7ihb3ziabqs4asd9qa1whxwnsgr-aws-c-common-1.0.0/lib:/nix/store/aj8s87g6niz9ljqiwswdisrskj1r9qaf-aws-c-compression-1.0.0/lib:/nix/store/frqwwam1nv0j9nyysl7w93zz461a6i6h-aws-c-event-stream-1.0.0/lib:/nix/store/cwpfai70ysrmr0268iqn42hmak257v9b-aws-c-http-1.0.0/lib:/nix/store/x5vs39450wzb9adczwa0pc60w0lxhsw7-aws-c-io-1.0.0/lib:/nix/store/h4xyxm5dh6wl8ja14ydf9z0fdf3apyxj-aws-c-mqtt-1.0.0/lib:/nix/store/skzjq3jhh0611769lys4wwnivqryg54q-aws-c-s3-1.1.2/lib:/nix/store/6bpvv73xd9d98ysgl51vkp9212qnippq-aws-checksums-1.0.0/lib:/nix/store/33r0n37000780rlkipq2zna6yn0aw20f-openssl-3.5.9/lib:/nix/store/98qvzjkapph0i711y01kbvb7wzgzc5by-s2n-tls-1.7.9/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib:/nix/store/nhrkwapk0zzzmc8x1f2k24qpyz9gy5qb-gcc-16.2.0-lib/lib",
+   "original_index": 113962,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "e7993eabf6103709fc63f22e8624fde621efa6b5ec696e012d2545009191c42b",
+     "size_delta": 0,
+     "path_index": 113962,
+     "old_pool_offset": 70056,
+     "new_pool_offset": 70056,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "e7993eabf6103709fc63f22e8624fde621efa6b5ec696e012d2545009191c42b",
+     "size_delta": 0,
+     "path_index": 113962,
+     "old_pool_offset": 70056,
+     "new_pool_offset": 70056,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "e7993eabf6103709fc63f22e8624fde621efa6b5ec696e012d2545009191c42b"
+  },
+  {
+   "system": "nix",
+   "kind": "DSO",
+   "path": "/nix/store/z22nj7ihb3ziabqs4asd9qa1whxwnsgr-aws-c-common-1.0.0/lib/libaws-c-common.so.1.0.0",
+   "sha": "21b906073b5a530c8c99acaac95099408574fe81e37c58794ca3046173021fcd",
+   "old_tag": 29,
+   "old_length": 61,
+   "old_text": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+   "original_index": 19751,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "c42ff866cf49b60c5ec477616b8d6192c9c262cfe6ffb4198fcab5b86b2d93f5",
+     "size_delta": 0,
+     "path_index": 19751,
+     "old_pool_offset": 31808,
+     "new_pool_offset": 31808,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "c42ff866cf49b60c5ec477616b8d6192c9c262cfe6ffb4198fcab5b86b2d93f5",
+     "size_delta": 0,
+     "path_index": 19751,
+     "old_pool_offset": 31808,
+     "new_pool_offset": 31808,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "c42ff866cf49b60c5ec477616b8d6192c9c262cfe6ffb4198fcab5b86b2d93f5"
+  },
+  {
+   "system": "conda",
+   "kind": "executable",
+   "path": "/home/connorbaker/.mamba/envs/handheld/bin/bzip2",
+   "sha": "5c2fd228fb8b22e00e685401c6a888dd371bc45d8c141487c5fa6b745860f5db",
+   "old_tag": 15,
+   "old_length": 14,
+   "old_text": "$ORIGIN/../lib",
+   "original_index": 427,
+   "common": [
+    427
+   ],
+   "family": "identity",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "5c2fd228fb8b22e00e685401c6a888dd371bc45d8c141487c5fa6b745860f5db",
+     "size_delta": 0,
+     "path_index": 427,
+     "old_pool_offset": 2520,
+     "new_pool_offset": 2520,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "5c2fd228fb8b22e00e685401c6a888dd371bc45d8c141487c5fa6b745860f5db",
+     "size_delta": 0,
+     "path_index": 427,
+     "old_pool_offset": 2520,
+     "new_pool_offset": 2520,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "DSO",
+   "path": "/home/connorbaker/.mamba/envs/handheld/lib/libbz2.so.1.0.8",
+   "sha": "56b3bb2c728b7329ea6d0724c0a13cf6d4ebea08e77dee222b187d45d2bb33c1",
+   "old_tag": 15,
+   "old_length": 9,
+   "old_text": "$ORIGIN/.",
+   "original_index": 915,
+   "common": [],
+   "family": "exceeds",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "569d2cf76389e06cd579b10aaa3cf3918f4918e8d8f70d975b5b05244916c5f3",
+     "size_delta": 39657,
+     "path_index": 993,
+     "old_pool_offset": 2776,
+     "new_pool_offset": 330408,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "56a7748b70baeec4bfaac89b03967e7787eb155b2f7ec0ca34a6a7eb21472a9b",
+     "size_delta": 39624,
+     "path_index": 993,
+     "old_pool_offset": 2776,
+     "new_pool_offset": 328072,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "executable",
+   "path": "/home/connorbaker/.mamba/envs/handheld/bin/clear",
+   "sha": "a047e9d4f47daf278eb84e9f1407cfe5b4b345436d80b83886b13c331987b2c2",
+   "old_tag": 15,
+   "old_length": 14,
+   "old_text": "$ORIGIN/../lib",
+   "original_index": 498,
+   "common": [
+    498
+   ],
+   "family": "identity",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "a047e9d4f47daf278eb84e9f1407cfe5b4b345436d80b83886b13c331987b2c2",
+     "size_delta": 0,
+     "path_index": 498,
+     "old_pool_offset": 1944,
+     "new_pool_offset": 1944,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "a047e9d4f47daf278eb84e9f1407cfe5b4b345436d80b83886b13c331987b2c2",
+     "size_delta": 0,
+     "path_index": 498,
+     "old_pool_offset": 1944,
+     "new_pool_offset": 1944,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "executable",
+   "path": "/home/connorbaker/.mamba/envs/handheld/bin/infocmp",
+   "sha": "2964454502417a32568736dc9e37c3a9091383cac37a66cd15f783cae782d72a",
+   "old_tag": 15,
+   "old_length": 14,
+   "old_text": "$ORIGIN/../lib",
+   "original_index": 1336,
+   "common": [
+    1336
+   ],
+   "family": "identity",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "2964454502417a32568736dc9e37c3a9091383cac37a66cd15f783cae782d72a",
+     "size_delta": 0,
+     "path_index": 1336,
+     "old_pool_offset": 3800,
+     "new_pool_offset": 3800,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "2964454502417a32568736dc9e37c3a9091383cac37a66cd15f783cae782d72a",
+     "size_delta": 0,
+     "path_index": 1336,
+     "old_pool_offset": 3800,
+     "new_pool_offset": 3800,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "executable",
+   "path": "/home/connorbaker/.mamba/envs/handheld/bin/openssl",
+   "sha": "c8dbc11eeb621ce1571d856dfe9fc73fa85b1cbdc895fb6f3275bb00c6ee5e43",
+   "old_tag": 15,
+   "old_length": 14,
+   "old_text": "$ORIGIN/../lib",
+   "original_index": 35489,
+   "common": [
+    35489
+   ],
+   "family": "identity",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "c8dbc11eeb621ce1571d856dfe9fc73fa85b1cbdc895fb6f3275bb00c6ee5e43",
+     "size_delta": 0,
+     "path_index": 35489,
+     "old_pool_offset": 53104,
+     "new_pool_offset": 53104,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "c8dbc11eeb621ce1571d856dfe9fc73fa85b1cbdc895fb6f3275bb00c6ee5e43",
+     "size_delta": 0,
+     "path_index": 35489,
+     "old_pool_offset": 53104,
+     "new_pool_offset": 53104,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "DSO",
+   "path": "/home/connorbaker/.mamba/envs/handheld/lib/libcrypto.so.3",
+   "sha": "b6e601cde35fe82fe6141e24a2dd8eef3826b2ba416696252136f1b49baccaed",
+   "old_tag": 15,
+   "old_length": 9,
+   "old_text": "$ORIGIN/.",
+   "original_index": 126356,
+   "common": [],
+   "family": "exceeds",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "6267e7b219d4de0f656a3aaea180ea1dca4d2cbe6ca8741ca634d22d64e84d5f",
+     "size_delta": 166801,
+     "path_index": 126702,
+     "old_pool_offset": 214640,
+     "new_pool_offset": 7571440,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "f05b49d2467ff26b63909c9dcb6233b191fde93626153377257ee06e04e31c9d",
+     "size_delta": 134696,
+     "path_index": 126702,
+     "old_pool_offset": 214640,
+     "new_pool_offset": 7537032,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "DSO",
+   "path": "/home/connorbaker/.mamba/envs/handheld/lib/libssl.so.3",
+   "sha": "e5f394252141779dba78faa3a868e0351995aa9647b15fdba93b25e456ea9934",
+   "old_tag": 15,
+   "old_length": 9,
+   "old_text": "$ORIGIN/.",
+   "original_index": 25268,
+   "common": [],
+   "family": "exceeds",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "cb2af7337b88ea2cec4d6ccd0888a4942192451077ead2b8cec1df0e0e9d8d25",
+     "size_delta": 87729,
+     "path_index": 25614,
+     "old_pool_offset": 45120,
+     "new_pool_offset": 1452992,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "4bf1fe0d88f231e5830feb24f12b5b564d1fc578310d9d3e4f753bfa36223631",
+     "size_delta": 79224,
+     "path_index": 25614,
+     "old_pool_offset": 45120,
+     "new_pool_offset": 1442184,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "executable",
+   "path": "/home/connorbaker/.mamba/envs/handheld/bin/python3.12",
+   "sha": "dcc5d578540090ddff1d487d32168dd1c757ebf560b34c420a071f9fb5d948e7",
+   "old_tag": 15,
+   "old_length": 14,
+   "old_text": "$ORIGIN/../lib",
+   "original_index": 39145,
+   "common": [
+    39145
+   ],
+   "family": "identity",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "dcc5d578540090ddff1d487d32168dd1c757ebf560b34c420a071f9fb5d948e7",
+     "size_delta": 0,
+     "path_index": 39145,
+     "old_pool_offset": 77192,
+     "new_pool_offset": 77192,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "dcc5d578540090ddff1d487d32168dd1c757ebf560b34c420a071f9fb5d948e7",
+     "size_delta": 0,
+     "path_index": 39145,
+     "old_pool_offset": 77192,
+     "new_pool_offset": 77192,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "DSO",
+   "path": "/home/connorbaker/.mamba/envs/handheld/lib/libpython3.12.so.1.0",
+   "sha": "6799694d11cb26f6ec66a525d579c51fa8eaa2aa88187b82de2f8c6f2a7e8f04",
+   "old_tag": 15,
+   "old_length": 9,
+   "old_text": "$ORIGIN/.",
+   "original_index": 39041,
+   "common": [],
+   "family": "exceeds",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "2fc32b39c1dbed5d9119474a7c81ac304c0a5707867711f6e53d8a36de0ff716",
+     "size_delta": 109257,
+     "path_index": 39386,
+     "old_pool_offset": 76552,
+     "new_pool_offset": 7944736,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "211c2528998641638164821dfe51dd30061429e73fd27c10cfa985a0cf69b750",
+     "size_delta": 97192,
+     "path_index": 39386,
+     "old_pool_offset": 76552,
+     "new_pool_offset": 7930304,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "executable",
+   "path": "/home/connorbaker/.mamba/envs/handheld/bin/zstd",
+   "sha": "6f68ff324437927f5451d5d1d905141c778051508e96439adbb54c5482c33a0a",
+   "old_tag": 15,
+   "old_length": 14,
+   "old_text": "$ORIGIN/../lib",
+   "original_index": 2212,
+   "common": [
+    2212
+   ],
+   "family": "identity",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "6f68ff324437927f5451d5d1d905141c778051508e96439adbb54c5482c33a0a",
+     "size_delta": 0,
+     "path_index": 2212,
+     "old_pool_offset": 6072,
+     "new_pool_offset": 6072,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "6f68ff324437927f5451d5d1d905141c778051508e96439adbb54c5482c33a0a",
+     "size_delta": 0,
+     "path_index": 2212,
+     "old_pool_offset": 6072,
+     "new_pool_offset": 6072,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "DSO",
+   "path": "/home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7",
+   "sha": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+   "old_tag": 15,
+   "old_length": 8,
+   "old_text": "$ORIGIN/",
+   "original_index": 14774,
+   "common": [],
+   "family": "exceeds",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "80cf262278ad6c1a45643f94dbfab7e63867eca19cb8c2fced5e618590870bf1",
+     "size_delta": 33993,
+     "path_index": 15125,
+     "old_pool_offset": 29240,
+     "new_pool_offset": 1122432,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 1,
+     "stderr": "patchelf: short spelling requires bounded supported consumers"
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "executable",
+   "path": "/home/connorbaker/.mamba/envs/handheld/bin/tclsh8.6",
+   "sha": "df0562c943d305a9f22caaabde91bd9a5537f045404d9a6f39d196ae8cca0c64",
+   "old_tag": 15,
+   "old_length": 14,
+   "old_text": "$ORIGIN/../lib",
+   "original_index": 330,
+   "common": [
+    330
+   ],
+   "family": "identity",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "df0562c943d305a9f22caaabde91bd9a5537f045404d9a6f39d196ae8cca0c64",
+     "size_delta": 0,
+     "path_index": 330,
+     "old_pool_offset": 1792,
+     "new_pool_offset": 1792,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "df0562c943d305a9f22caaabde91bd9a5537f045404d9a6f39d196ae8cca0c64",
+     "size_delta": 0,
+     "path_index": 330,
+     "old_pool_offset": 1792,
+     "new_pool_offset": 1792,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "executable",
+   "path": "/home/connorbaker/.mamba/envs/handheld/bin/wish8.6",
+   "sha": "21780e261048792c16c7cc3c8c355d0d636c0e521770c7dd433b06d267feab49",
+   "old_tag": 15,
+   "old_length": 14,
+   "old_text": "$ORIGIN/../lib",
+   "original_index": 398,
+   "common": [
+    398
+   ],
+   "family": "identity",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "21780e261048792c16c7cc3c8c355d0d636c0e521770c7dd433b06d267feab49",
+     "size_delta": 0,
+     "path_index": 398,
+     "old_pool_offset": 1856,
+     "new_pool_offset": 1856,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "21780e261048792c16c7cc3c8c355d0d636c0e521770c7dd433b06d267feab49",
+     "size_delta": 0,
+     "path_index": 398,
+     "old_pool_offset": 1856,
+     "new_pool_offset": 1856,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "DSO",
+   "path": "/home/connorbaker/.mamba/envs/handheld/lib/libtcl8.6.so",
+   "sha": "71c17f945693d512cc56d70f8463c55245fdab4d8548106671c5e778c9f2ee55",
+   "old_tag": 15,
+   "old_length": 117,
+   "old_text": "/home/connorbaker/.mamba/envs/handheld/lib:/home/conda/feedstock_root/build_artifacts/tk_1763054968822/_build_env/lib",
+   "original_index": 17971,
+   "common": [],
+   "family": "fits",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "8c265228fe0e5f98ebdbff17eaebea961b34226be1f961af5ddcf5ca681c5d5e",
+     "size_delta": 0,
+     "path_index": 17971,
+     "old_pool_offset": 43496,
+     "new_pool_offset": 43496,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "8c265228fe0e5f98ebdbff17eaebea961b34226be1f961af5ddcf5ca681c5d5e",
+     "size_delta": 0,
+     "path_index": 17971,
+     "old_pool_offset": 43496,
+     "new_pool_offset": 43496,
+     "requested": true,
+     "retained": true
+    }
+   },
+   "fitted_image_sha": "8c265228fe0e5f98ebdbff17eaebea961b34226be1f961af5ddcf5ca681c5d5e"
+  },
+  {
+   "system": "conda",
+   "kind": "DSO",
+   "path": "/home/connorbaker/.mamba/envs/handheld/lib/libffi.so.8.2.0",
+   "sha": "03d7745a31053b9966287a07fa611c7025a15bd52d1cded7e4df9613b5065626",
+   "old_tag": 15,
+   "old_length": 9,
+   "old_text": "$ORIGIN/.",
+   "original_index": 1307,
+   "common": [],
+   "family": "exceeds",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "63eae6e17277fda1d6177fbbba2e97004d2841e49597e2305d01c5b7c5b6314c",
+     "size_delta": 56705,
+     "path_index": 1646,
+     "old_pool_offset": 3952,
+     "new_pool_offset": 134272,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "243d0c2fbc63f33dc66672e7da1844a7621ca27f68fc3ab9bc292cf54729b1fc",
+     "size_delta": 55744,
+     "path_index": 1646,
+     "old_pool_offset": 3952,
+     "new_pool_offset": 131072,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "DSO",
+   "path": "/home/connorbaker/.mamba/envs/handheld/lib/libz.so.1.3.2",
+   "sha": "c99a8db846910b85d244c5a4188d7a45a3fb93f07cb80c9a4c646a16d7a48bf7",
+   "old_tag": 15,
+   "old_length": 9,
+   "old_text": "$ORIGIN/.",
+   "original_index": 1573,
+   "common": [],
+   "family": "exceeds",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "b1e656e0477faaec300f6e4bd833692a24b960a6ea2686b16750f990dc6ac8b8",
+     "size_delta": 57985,
+     "path_index": 1916,
+     "old_pool_offset": 6672,
+     "new_pool_offset": 200008,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "cba6502b980da4ffb76012755adfa3d0d00e827020126932fcf0b983c106542f",
+     "size_delta": 56376,
+     "path_index": 1916,
+     "old_pool_offset": 6672,
+     "new_pool_offset": 196608,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "DSO",
+   "path": "/home/connorbaker/.mamba/envs/handheld/lib/libsqlite3.so.3.53.2",
+   "sha": "72b497458054f4c91dd3b3588d0faa4836424693c518c8317682dafba4c161ed",
+   "old_tag": 15,
+   "old_length": 9,
+   "old_text": "$ORIGIN/.",
+   "original_index": 8626,
+   "common": [],
+   "family": "exceeds",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "a36ac0c9980820c559803dbde9272fa7dff9c31240c1a5119802da4c0840976f",
+     "size_delta": 75873,
+     "path_index": 8971,
+     "old_pool_offset": 20936,
+     "new_pool_offset": 1842016,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "773f0ad87c92d403bc96d7197c231f17123af29bb99f1fc561a7091df8cd2911",
+     "size_delta": 70984,
+     "path_index": 8971,
+     "old_pool_offset": 20936,
+     "new_pool_offset": 1835400,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "DSO",
+   "path": "/home/connorbaker/.mamba/envs/handheld/lib/libexpat.so.1.12.1",
+   "sha": "a0fa6871266b5f59d5e4a54b88635337aeb0e365d4f46f487e12a5610d2868e2",
+   "old_tag": 15,
+   "old_length": 9,
+   "old_text": "$ORIGIN/.",
+   "original_index": 2130,
+   "common": [],
+   "family": "exceeds",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "1789b9917a7239af2ea44b97f6711d18b1bcbf489ad26b1e99b9d2b9d4dd520a",
+     "size_delta": 50393,
+     "path_index": 2474,
+     "old_pool_offset": 5048,
+     "new_pool_offset": 265048,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "ff2cac3be1250303440bfbd5d65fb3a24b49f21ed11093024794cf8191715b93",
+     "size_delta": 49216,
+     "path_index": 2474,
+     "old_pool_offset": 5048,
+     "new_pool_offset": 262144,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "DSO",
+   "path": "/home/connorbaker/.mamba/envs/handheld/lib/libuuid.so.1.3.0",
+   "sha": "e5f514ed72c9f778af1126abee8d66d18b05166af5e901d7c5b4a2fc867fedfe",
+   "old_tag": 15,
+   "old_length": 8,
+   "old_text": "$ORIGIN/",
+   "original_index": 898,
+   "common": [],
+   "family": "exceeds",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "bb8b701b76e5859bc118878adff5f16fdef7a2e53def854302505aad191be8ab",
+     "size_delta": 59473,
+     "path_index": 1252,
+     "old_pool_offset": 3448,
+     "new_pool_offset": 133744,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "3585863a527a00d5dad9b30209092abdd825860990713550e84dd6b2e5e8a2d2",
+     "size_delta": 58656,
+     "path_index": 1252,
+     "old_pool_offset": 3448,
+     "new_pool_offset": 131072,
+     "requested": true,
+     "retained": true
+    }
+   }
+  },
+  {
+   "system": "conda",
+   "kind": "DSO",
+   "path": "/home/connorbaker/.mamba/envs/handheld/lib/libstdc++.so.6.0.34",
+   "sha": "f22590472698738ed030c7371409142fcc4b251747f5ba16a69a85c3128296f0",
+   "old_tag": 15,
+   "old_length": 9,
+   "old_text": "$ORIGIN/.",
+   "original_index": 308329,
+   "common": [],
+   "family": "exceeds",
+   "commands": {
+    "upstream": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "d12e13890e49aac223fbe7dbae427ac320bc73ec1876420ab7a5176e5c2fa4e1",
+     "size_delta": 353129,
+     "path_index": 308422,
+     "old_pool_offset": 221224,
+     "new_pool_offset": 21072872,
+     "requested": true,
+     "retained": true
+    },
+    "027b": {
+     "exit": 0,
+     "stderr": "",
+     "sha": "bfd62d1782633f8e5b1591de653414345d413809f60447b0975a8064a3d8fa52",
+     "size_delta": 320256,
+     "path_index": 308422,
+     "old_pool_offset": 221224,
+     "new_pool_offset": 21037504,
+     "requested": true,
+     "retained": true
+    }
+   }
+  }
+ ]
+}

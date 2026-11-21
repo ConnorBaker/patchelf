@@ -1,0 +1,63 @@
+{
+  "qualified_source_theorem": "PackageRpath.Payload.fromSharedSource",
+  "new_modules_strict_compiled_and_leanchecked": [
+    "OSPathFrame",
+    "PayloadOn",
+    "FittedPayload",
+    "PayloadCase"
+  ],
+  "source_module_count": 115,
+  "source_physical_lines": 29409,
+  "direct_project_imports": 263,
+  "direct_counts_module_pairs_once": true,
+  "owned_declarations_by_module": {
+    "FittedPayload": 31,
+    "PayloadCase": 4,
+    "OSPathFrame": 17,
+    "PayloadOn": 16
+  },
+  "used_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "frozen_graph_sha256": "65d1b1f70f2ff57587f4a04b47fb9ac0c1dfe838f4a7ec2c390f9f2214d3bd4a",
+  "five_cases": [
+    {
+      "original": "7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519",
+      "exit": 0,
+      "stdout": "1 ordered program payloads agree\n",
+      "stderr": "",
+      "remaining_destination": "dca3b4cc230c49e5d4554878ae26955794772363e3dc6507ec4eae79af65b7fc"
+    },
+    {
+      "original": "35968f8764ee58202703126daf9d9316ff00809ec2b0760ad28f2e743038613f",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: original row permissions\n",
+      "remaining_destination": "b57c281ed805bd0c2724fcee89d75f56b58bc5237c52ffa85335f9aada8acc1a"
+    },
+    {
+      "original": "86a01379d7f712dff16a406e61c80e4e4899723cc462a577fbd2cf3914943625",
+      "exit": 0,
+      "stdout": "2 ordered program payloads agree\n",
+      "stderr": "",
+      "remaining_destination": "490b719c82a6feb145b8127a15bac80649a49c718d1a583043529898155094d9"
+    },
+    {
+      "original": "09ae083ab21f25e37860ef61147b08674efa3e8bd23de6162e8e18533aa90697",
+      "exit": 0,
+      "stdout": "2 ordered program payloads agree\n",
+      "stderr": "",
+      "remaining_destination": "9a20f398e66f2d1a594074b3e68930418863a147b2b8e4e527a4a07c95bb26ab"
+    },
+    {
+      "original": "5b344f3e7ebd1fd5ba862b9eaafedc3979931a1d862fa9aac78f4f56e197a216",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: program payload or metadata outside the original file\n",
+      "remaining_destination": "b57c281ed805bd0c2724fcee89d75f56b58bc5237c52ffa85335f9aada8acc1a"
+    }
+  ],
+  "axiom_audit_scope": "All four independently rebuilt modules were enumerated in the non-module proof environment and each declaration passed #print axioms. The 33 owned names of module-mode OSPathFrame and PayloadOn also matched the separate import-all enumeration. Module-mode #print axioms disallows that command, and collecting axioms on opaque imported declarations there alone is insufficient."
+}

@@ -1,0 +1,25 @@
+--- a/RowEdit.lean
++++ b/RowEdit.lean
+@@ -116,16 +116,18 @@
+   | nil => trivial
+   | cons x xs ih => exact ⟨fun a ok => (one p w k h _ x ok).2,ih⟩
+ 
+-theorem coordsWith (xs : List (Nat × Nat)) (v : Nat → Nat) (tag : Nat) (a : tag ≠ 15) (b : tag ≠ 29) :
+-    StoredRunpath.uniqueValue (editRows v xs).1 tag = StoredRunpath.uniqueValue xs tag := by
+-  unfold StoredRunpath.uniqueValue
+-  congr 1
++theorem tagRows (xs : List (Nat × α)) (v : α → α) (tag : Nat) (a : tag ≠ 15) (b : tag ≠ 29) :
++    (editRows v xs).1.filter (fun r => r.1 == tag) = xs.filter (fun r => r.1 == tag) := by
+   induction xs with
+   | nil => rfl
+   | cons x xs ih =>
+     obtain ⟨t,i⟩ := x
+     by_cases h : t=15 <;> by_cases j : t=29 <;> subst_vars <;>
+       simp_all [editRows,placeWith,path,List.filter_cons,beq_iff_eq,Ne.symm]
++
++theorem coordsWith (xs : List (Nat × Nat)) (v : Nat → Nat) (tag : Nat) (a : tag ≠ 15) (b : tag ≠ 29) :
++    StoredRunpath.uniqueValue (editRows v xs).1 tag = StoredRunpath.uniqueValue xs tag := by
++  simp only [StoredRunpath.uniqueValue,tagRows xs v tag a b]
+ 
+ theorem final_cons (x : Nat × α) (xs : List (Nat × α)) :
+     finalText (x::xs) = (finalText xs).orElse (fun _ => if path x then some x.2 else none) := by

@@ -10,9 +10,15 @@ p.add_argument('sdk',type=Path,help='Lean 4.29.1 bin directory')
 p.add_argument('--cli',type=Path,default=repo/'lean/.lake/packages/Cli')
 p.add_argument('--lower',type=Path,help='existing flat 027b module prefix')
 p.add_argument('--bash',type=Path,default=Path('/nix/store/czx7cscpnqqmc9nwmbpnv2zcvck64mmf-bash-5.3p20/bin/bash'))
+p.add_argument('--rebind-to',type=Path,help='verify a freshly built --lower against its source/facet/import ledger and recompile all research units')
+p.add_argument('--with-prefix', nargs=argparse.REMAINDER, metavar='COMMAND',
+    help='after verifying all parent checks, run COMMAND in the proof directory with the verified LEAN_PATH and SDK on PATH')
 a=p.parse_args()
+if a.rebind_to and not a.lower: p.error('--rebind-to requires --lower')
+fresh=json.loads(a.rebind_to.read_text()) if a.rebind_to else {}
 sdk=a.sdk.resolve()
 records=json.loads(gzip.decompress((here/'bindings.json.gz').read_bytes()))
+cold=json.loads((here/'cold-facets.json').read_text()) if not a.lower else {}
 digest=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()
 def blob(pin,file):
     return sp.check_output(['git','-C',repo,'show',pin+':'+str(file.relative_to(repo))])
@@ -39,6 +45,7 @@ with tempfile.TemporaryDirectory(prefix='canonical-fitting-join-') as tmp:
     for src in here.glob('*.lean'):shutil.copyfile(src,work/src.name)
     # The ledger is in direct-dependency order, including both imported Cli leaves.
     seen=set()
+    actual={}
     for n,r in records.items():
         assert set(r['deps'])<=seen
         normal=n.startswith(('Patchelf.','Cli.'))
@@ -51,11 +58,24 @@ with tempfile.TemporaryDirectory(prefix='canonical-fitting-join-') as tmp:
         assert digest(f)==r['source'],n
         if not normal or not a.lower:
             run(sdk/'lean','--root='+str(root),'-DwarningAsError=true','-o',f.with_suffix('.olean'),f)
-        assert digest(f.with_suffix('.olean'))==r['olean'],n
+        got=digest(f.with_suffix('.olean'))
+        if a.rebind_to and normal:
+            assert fresh[n]['source']==r['source'],n
+            assert all(digest(f.with_suffix(ext))==sha for ext,sha in fresh[n]['facets'].items()),n
+        elif not a.rebind_to:
+            assert got==cold.get(n,r['olean']),n
         deps=[Path(x) for x in sp.check_output([sdk/'lean','--deps',f],env=env,text=True).splitlines()]
         edges=['.'.join(x.relative_to(ro).with_suffix('').parts) for x in deps for ro in [work,lib] if x.is_relative_to(ro)]
         assert edges==r['deps'],n
+        direct={k:actual[k]['olean'] for k in edges}
+        for x in deps:
+            for ro in [work,lib]:
+                if x.is_relative_to(ro):
+                    assert digest(x)==direct['.'.join(x.relative_to(ro).with_suffix('').parts)],n
+        if a.rebind_to and normal: assert direct==fresh[n]['direct'],n
+        actual[n]=dict(source=r['source'],olean=got,lines=r['lines'],deps=edges)
         seen.add(n)
+    (work/'verified-bindings.json').write_text(json.dumps(actual))
     for n in ['SourceBound','VerifyJoin']:run(sdk/'leanchecker',n)
     src=a.bash.resolve();assert digest(src)=='7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519'
     out=work/'result'
@@ -78,3 +98,5 @@ with tempfile.TemporaryDirectory(prefix='canonical-fitting-join-') as tmp:
     for src,msg in [(libso,b'not canonical exclusive slot'),(short,b'original owner or symbol extent')]:
         r=apply(src,'Z');assert r.returncode!=0 and msg in r.stderr and out.read_bytes()==b'sentinel',(src,r.stderr)
     print('PASS two tag branches, unchanged and two symbol refusals, both kernels and complete graph')
+    if a.with_prefix:
+        run(*a.with_prefix)

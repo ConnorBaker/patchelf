@@ -1,0 +1,60 @@
+--- a/PublicationProjection.lean
++++ b/PublicationProjection.lean
+@@ -1,6 +1,7 @@
+ module
+ public import Patchelf.CLI.PathOccurrences
+ import all Patchelf.Elf.Basic
++import Std.Do.WP.SimpLemmas
+ @[expose] public section
+ 
+ open Patchelf Patchelf.Elf Patchelf.CLI Patchelf.Elf.ClassView
+@@ -16,6 +17,22 @@
+     simpa [StringTable.NoNullBytes, Fin.forall_iff, Array.mem_iff_getElem] using plain
+   simp [InterpSection.visible,StringTable.findNullFrom_none_of_noNullBytes text clean]
+ 
++open Std.Do
++variable {ε α β : Type}
++
++private theorem bind_ok {m : Except ε α} {k : α → Except ε β} (h : (m >>= k) = .ok x) :
++    ∃ a, m = .ok a ∧ k a = .ok x := by
++  apply Except.of_wp_eq h (fun y => y = .ok x → ∃ a, m = .ok a ∧ k a = .ok x) ?_ rfl
++  rw [WP.bind]
++  cases m with
++  | error => exact fun _ e => nomatch e
++  | ok a =>
++    rw [show (Except.ok a : Except ε α) = pure a from rfl, WP.pure]
++    dsimp only
++    cases r : k a with
++    | error => exact fun _ e => nomatch e
++    | ok b => exact fun _ h => ⟨a, rfl, Except.ok.inj h ▸ r⟩
++
+ private theorem unitBind {x : Except ε Unit} {k : Unit → Except ε α} :
+     (x >>= k) = .ok y ↔ x = .ok () ∧ k () = .ok y := by
+   cases x <;> simp [bind, Except.bind]
+@@ -25,8 +42,11 @@
+ 
+ private theorem targetOfCheck (success : check src s text force out = .ok result) :
+     ∃ t, pathNameSource out = .ok (some t) ∧ checkElected src s t text force out = .ok result := by
+-  obtain ⟨_,h⟩ := unitBind.mp success
+-  rcases eqn : pathNameSource out with e | _ | t <;> simp_all [bind, Except.bind, throw]
++  obtain ⟨u, _, h⟩ := bind_ok success
++  obtain ⟨role, eqn, checked⟩ := bind_ok h
++  cases role with
++  | none => contradiction
++  | some t => exact ⟨t, eqn, checked⟩
+ 
+ /-- For ordinary first-NUL text and at most one path per role, the final
+     occurrence gate consumes the very same role check on the same bytes. -/
+@@ -62,8 +82,9 @@
+   obtain ⟨reloc,objects⟩ := ret
+   simp only [initialObjects,original,eqn,bind,Except.bind] at objects
+   refine ⟨t,eqn,final.symm,req,eq_of_beq meaning,reloc,valid,?_⟩
+-  rcases old : initialObjectsAt src s with e | a <;> simp [old] at objects
+-  rcases fresh : initialObjectsAt out t with e | b <;> simp [fresh] at objects
+-  exact ⟨a, b, rfl, rfl, objects⟩
++  change (initialObjectsAt src s >>= fun a => initialObjectsAt out t >>= retainObjectValues src out a) = .ok () at objects
++  obtain ⟨a, old, rest⟩ := bind_ok objects
++  obtain ⟨b, fresh, kept⟩ := bind_ok rest
++  exact ⟨a, b, old, fresh, kept⟩
+ 
+ end PackageRpath.Publication

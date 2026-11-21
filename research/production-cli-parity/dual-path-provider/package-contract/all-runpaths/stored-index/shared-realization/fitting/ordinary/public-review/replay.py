@@ -97,6 +97,7 @@ def main():
     parser.add_argument("--native", required=True, type=Path, help="027b executable or zstd archive")
     parser.add_argument("--upstream", required=True, type=Path, help="2b4b49d reference executable")
     parser.add_argument("--bash", required=True, type=Path)
+    parser.add_argument("--verify-join", type=Path, help="VerifyJoin.lean on a matching LEAN_PATH, with the pinned SDK first on PATH")
     parser.add_argument("--report", type=Path, help="optionally write the verified trace as gzip JSON")
     args = parser.parse_args()
     upstream = args.upstream.resolve()
@@ -147,6 +148,12 @@ def main():
             assert actual.returncode == (0 if success else 1)
             assert actual.stderr.decode().strip() == diagnostic
             assert dest.read_bytes() == (output if success else SENTINEL) and original.read_bytes() == source
+            if args.verify_join:
+                joined = tmp / "joined-output"
+                joined.write_bytes(SENTINEL)
+                subprocess.run(["lean", "--run", str(args.verify_join.resolve()), str(original), REQUEST,
+                                str(joined)], env=env, check=True)
+                assert joined.read_bytes() == output and original.read_bytes() == source
             cases.append({"original_sha256": sha(source), "candidate_sha256": sha(output), "tag": tag,
                           "payload": location, "length": length,
                           "original_observed_hex": source[location:location+length].hex(),

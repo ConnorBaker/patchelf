@@ -1,0 +1,259 @@
+{
+  "compatible": {
+    "parent_bindings_sha256": "bacff73ccf952c7d9e9b271a4d46cf75e90d8007c68d92a214578d811c7b52e1",
+    "bindings": {
+      "Provider": {
+        "source": "edfc45d1a3ed4f5c3eff14b955306987f16168a720f2e4a82c715030e27bf5f0",
+        "olean": "6bd7e53361ffef58c58347ec4d5774dcfb2edbff441797bcfb25373feb763ddc",
+        "deps": [
+          "Stored"
+        ],
+        "lines": 52
+      },
+      "UseProvider": {
+        "source": "d37a400b59d318f061cbbb99d893839ba8b4f42e4259d616327b6f5920aa3ccb",
+        "olean": "c7de08fe4cd356483f4249663031c8078db146c9e03a5039fbc96e97fd38ac34",
+        "deps": [
+          "SourceBound",
+          "Provider"
+        ],
+        "lines": 33
+      },
+      "ProviderCases": {
+        "source": "7ac0a110e06fc3fd97e367c620e950fda3b1976f55e048c1f25bed3cbdeb1944",
+        "olean": "1639cbc4f7b3c57567834559db58b53bcc155ccc994dd9f9c08224904e2ae21b",
+        "deps": [
+          "Joined",
+          "Provider"
+        ],
+        "lines": 26
+      }
+    },
+    "kernel": [
+      "Provider",
+      "UseProvider",
+      "ProviderCases"
+    ],
+    "cases": "PASS fitted Bash, 2 changed providers, resident override, present unresolved, absent ordinal",
+    "axioms": {
+      "Provider": [
+        "'PackageRpath.Stored.tagRows' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'PackageRpath.Stored.Effect.resident' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'PackageRpath.Stored.Effect.provider' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'PackageRpath.Stored.Effect.firstHit' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "UseProvider": [
+        "'PackageRpath.Fitting.storedProviders' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'PackageRpath.Fitting.withProvider' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'PackageRpath.Fitting.sourceProviders' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ]
+    },
+    "module_line_edge_counts": {
+      "Stored": [
+        24,
+        4910,
+        27
+      ],
+      "Provider": [
+        25,
+        4962,
+        28
+      ],
+      "SourceBound": [
+        105,
+        28715,
+        248
+      ],
+      "UseProvider": [
+        107,
+        28800,
+        251
+      ],
+      "ProviderCases": [
+        106,
+        28753,
+        250
+      ],
+      "joined_with_existing_verifier_and_cases": [
+        109,
+        28834,
+        254
+      ]
+    }
+  },
+  "factored": {
+    "parent_bindings_sha256": "bacff73ccf952c7d9e9b271a4d46cf75e90d8007c68d92a214578d811c7b52e1",
+    "bindings": {
+      "Fit": {
+        "source": "a0eb726f8b3cc2c045bd5252b4c6ec8e826b8a6d6770ce7834d87499f3513d15",
+        "olean": "a2e7fba6aae108de248b659106abf33a6f5836b7e25972cf1c46158e3fc09c3d",
+        "deps": [
+          "Stored",
+          "Patchelf.Elf.SourceInsertion.AssignedSlice"
+        ],
+        "lines": 103
+      },
+      "FitWriter": {
+        "source": "dd7667b68bbf862148f57dc6a504f1403e5429512d24cc01520eedde69fe039f",
+        "olean": "803c35f10ebd22c5bfa36cfdb82865b56245fb6a04008edfa7cb5e567f398493",
+        "deps": [
+          "Guarded",
+          "Canonical",
+          "RewriteSpan"
+        ],
+        "lines": 33
+      },
+      "Guarded": {
+        "source": "c873c0ba23f8f11bcfdecdba370f2bde038f34eb7c409da78f9861bbadd334e3",
+        "olean": "0240630f33ccb17cccbf92854850f8a6ad224de03847c4b343c09be54b79f58d",
+        "deps": [
+          "Fit",
+          "Patchelf.Elf.Adapter",
+          "Patchelf.Elf.Parser",
+          "Patchelf.Elf.Ops.ReplacePath"
+        ],
+        "lines": 56
+      },
+      "Joined": {
+        "source": "84984e4603f65149754e9e562dba0512c5833a68bb993b062862c8eab728ef22",
+        "olean": "83bf23452a1067ee54f16707d623d7998e41b225bdce7232938a56980fea57a8",
+        "deps": [
+          "FitWriter"
+        ],
+        "lines": 55
+      },
+      "RowEdit": {
+        "source": "27156cd49e686c8398dec202c20cee1d4cb28bb72c7db618e8e75d324a903e43",
+        "olean": "bdc4b8e8c299dbf986b067409e3694b7b727465499d346679a6aa06962f48ffb",
+        "deps": [
+          "Qualify",
+          "Election"
+        ],
+        "lines": 168
+      },
+      "SourceAction": {
+        "source": "98080bd7d994ccdbeddc5c758d405dcf3fe38a66b13a2374e909445d2986512b",
+        "olean": "b0a6c845d6a1f224adb5ad519d4babfc12d67337b1fb0b18f1655cf6a9339423",
+        "deps": [
+          "RowEdit"
+        ],
+        "lines": 50
+      },
+      "SourceBound": {
+        "source": "276d461ef372cfcb77039cbc828dd1b4da95c70b6b161555b5677f0067e2c4da",
+        "olean": "356faec6e749134cb9f7a1debda6db16b73865655f2937e70743b8ac18ab94a1",
+        "deps": [
+          "Joined"
+        ],
+        "lines": 40
+      },
+      "Stored": {
+        "source": "7eed0291e8e01488010e19f66bd6f28d2aa5a5b4a556434f6e7a8e3f61279c4c",
+        "olean": "6a5e11477d8514483c3ef97a7f7dea882d3fea67b751ce6dc8abfb1e3fcd0dd2",
+        "deps": [
+          "SourceAction"
+        ],
+        "lines": 113
+      },
+      "VerifyJoin": {
+        "source": "44b2bc5ff95cfc85c513f5c393f0516f72950a04056443f6c3a2da1277c22298",
+        "olean": "88b556f13ffc91f4291e3c40654d7a0ca338b89538d690ef9cc022407c3ca645",
+        "deps": [
+          "Joined"
+        ],
+        "lines": 8
+      },
+      "Provider": {
+        "source": "1234a5c97d7325c3ac70202097750ac2b79e9b1b21e245eda63be2167f42785f",
+        "olean": "da2ad5b7f6ead8d1f725c18ea6c968bd570d0b75e6d9d5ff772f9b8af4ec50e1",
+        "deps": [
+          "Stored"
+        ],
+        "lines": 43
+      },
+      "UseProvider": {
+        "source": "d37a400b59d318f061cbbb99d893839ba8b4f42e4259d616327b6f5920aa3ccb",
+        "olean": "c7de08fe4cd356483f4249663031c8078db146c9e03a5039fbc96e97fd38ac34",
+        "deps": [
+          "SourceBound",
+          "Provider"
+        ],
+        "lines": 33
+      },
+      "ProviderCases": {
+        "source": "7ac0a110e06fc3fd97e367c620e950fda3b1976f55e048c1f25bed3cbdeb1944",
+        "olean": "1639cbc4f7b3c57567834559db58b53bcc155ccc994dd9f9c08224904e2ae21b",
+        "deps": [
+          "Joined",
+          "Provider"
+        ],
+        "lines": 26
+      }
+    },
+    "kernel": [
+      "Provider",
+      "UseProvider",
+      "ProviderCases",
+      "SourceBound",
+      "VerifyJoin"
+    ],
+    "cases": "PASS fitted Bash, 2 changed providers, resident override, present unresolved, absent ordinal",
+    "axioms": {
+      "Stored": [
+        "'PackageRpath.Stored.fromOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "Fit": [
+        "'PackageRpath.Fitting.construct' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "Joined": [
+        "'PackageRpath.Fitting.bound' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "SourceBound": [
+        "'PackageRpath.Fitting.fromSharedSource' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "Provider": [
+        "'PackageRpath.Stored.tagRows' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'PackageRpath.Stored.Effect.resident' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'PackageRpath.Stored.Effect.provider' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'PackageRpath.Stored.Effect.firstHit' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "UseProvider": [
+        "'PackageRpath.Fitting.storedProviders' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'PackageRpath.Fitting.withProvider' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'PackageRpath.Fitting.sourceProviders' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ]
+    },
+    "module_line_edge_counts": {
+      "Stored": [
+        24,
+        4912,
+        27
+      ],
+      "Provider": [
+        25,
+        4955,
+        28
+      ],
+      "SourceBound": [
+        105,
+        28717,
+        248
+      ],
+      "UseProvider": [
+        107,
+        28793,
+        251
+      ],
+      "ProviderCases": [
+        106,
+        28746,
+        250
+      ],
+      "joined_with_existing_verifier_and_cases": [
+        109,
+        28827,
+        254
+      ]
+    }
+  }
+}

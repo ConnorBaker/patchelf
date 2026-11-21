@@ -1,0 +1,55 @@
+--- a/PublicationProjection.lean
++++ b/PublicationProjection.lean
+@@ -12,34 +12,21 @@
+ 
+ theorem visible_of_plain (text : ByteArray) (plain : text.data.contains 0 = false) :
+     InterpSection.visible text = text := by
+-  have none : (0 : UInt8) ∉ text.data := by simpa using plain
+   have clean : StringTable.NoNullBytes text := by
+-    intro i eq
+-    have mem : text.data[i.val] ∈ text.data := Array.getElem_mem i.isLt
+-    exact none (eq ▸ mem)
++    simpa [StringTable.NoNullBytes, Fin.forall_iff, Array.mem_iff_getElem] using plain
+   simp [InterpSection.visible,StringTable.findNullFrom_none_of_noNullBytes text clean]
+ 
+ private theorem unitBind {x : Except ε Unit} {k : Unit → Except ε α} :
+     (x >>= k) = .ok y ↔ x = .ok () ∧ k () = .ok y := by
+-  cases x with
+-  | error => simp [bind, Except.bind]
+-  | ok u => cases u; simp [bind, Except.bind]
++  cases x <;> simp [bind, Except.bind]
+ 
+ private theorem needOk (b : Bool) (m : String) : need b m = .ok () ↔ b = true := by
+   cases b <;> simp [need,pure,Except.pure,throw]
+ 
+ private theorem targetOfCheck (success : check src s text force out = .ok result) :
+     ∃ t, pathNameSource out = .ok (some t) ∧ checkElected src s t text force out = .ok result := by
+-  unfold check at success
+   obtain ⟨_,h⟩ := unitBind.mp success
+-  cases eqn : pathNameSource out with
+-  | error e => simp only [eqn,bind,Except.bind] at h; contradiction
+-  | ok role =>
+-    cases role with
+-    | none => simp only [eqn,bind,Except.bind] at h; contradiction
+-    | some t =>
+-      refine ⟨t,rfl,?_⟩
+-      simpa only [eqn,bind,Except.bind] using h
++  rcases eqn : pathNameSource out with e | _ | t <;> simp_all [bind, Except.bind, throw]
+ 
+ /-- For ordinary first-NUL text and at most one path per role, the final
+     occurrence gate consumes the very same role check on the same bytes. -/
+@@ -75,11 +62,8 @@
+   obtain ⟨reloc,objects⟩ := ret
+   simp only [initialObjects,original,eqn,bind,Except.bind] at objects
+   refine ⟨t,eqn,final.symm,req,eq_of_beq meaning,reloc,valid,?_⟩
+-  cases old : initialObjectsAt src s <;> simp only [old] at objects
+-  case error => contradiction
+-  case ok a =>
+-    cases fresh : initialObjectsAt out t <;> simp only [fresh] at objects
+-    case error => contradiction
+-    case ok b => exact ⟨a,b,rfl,rfl,objects⟩
++  rcases old : initialObjectsAt src s with e | a <;> simp [old] at objects
++  rcases fresh : initialObjectsAt out t with e | b <;> simp [fresh] at objects
++  exact ⟨a, b, rfl, rfl, objects⟩
+ 
+ end PackageRpath.Publication
