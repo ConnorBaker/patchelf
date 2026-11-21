@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import json
 import os
+import runpy
 from pathlib import Path
 import struct
 import subprocess
@@ -16,9 +17,9 @@ def git(rev,name):
 def sha(b):
     return hashlib.sha256(b).hexdigest()
 root='research/production-cli-parity/foreign-official-mips-pages/'
-frozen='83e09a3d'
-prepare={}
-exec(git(frozen,root+'same-spelling-mode/replay.py').decode().split('def main(t):')[0],prepare)
+factory=here.parent/'same-spelling-mode/replay.py'
+assert sha(factory.read_bytes())=='69811005a6a193bd669ad9908d87c92f6168d3b9168e0bfd01f8b5d236f34230'
+prepare=runpy.run_path(str(factory))
 def summary(b):
     ph,sh=struct.unpack_from('<II',b,28)
     ps=[struct.unpack_from('<8I',b,ph+32*i) for i in range(struct.unpack_from('<H',b,44)[0])]
