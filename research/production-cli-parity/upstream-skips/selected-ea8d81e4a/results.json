@@ -1,0 +1,165 @@
+{
+  "selected_integration": "ea8d81e4a",
+  "product_source": "c92c8d1436b2352795c68f6a4abe5803fe658df2",
+  "native_sha256": "c08a20f024939600f0176b6515faeb9d8196accbcf79f8bd39c83c9d47082d5c",
+  "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "historical_official": {
+    "pass": 65,
+    "fail": 0,
+    "skip": 9,
+    "unchanged": true
+  },
+  "configured_skips": [],
+  "runner": "research/production-cli-parity/run-parity.py executes each selected unchanged script and records actual exit, no forced skip branch",
+  "host": "Linux aarch64",
+  "cases": [
+    {
+      "name": "executable-header-rewrite",
+      "historical_exit": 77,
+      "script_sha256": "03572f6bab7e9596f248e473ed2fc479c69c490193461b06e496f553d217cbd4",
+      "classification": "architecture",
+      "reason": "x86_64 Linux guard; combined interpreter change, large symbol table and repeated path growth",
+      "semantic_failure_established": false
+    },
+    {
+      "name": "executable-page-growth",
+      "historical_exit": 77,
+      "script_sha256": "19c359913be3eafe8db85db82a5484e2e5fbe95929bf9a7b9e2aa93d4ac51062",
+      "classification": "architecture",
+      "reason": "x86_64 Linux guard; non-PIE first LOAD moves down exactly one 4KiB page (layout policy plus guest oracle)",
+      "semantic_failure_established": false
+    },
+    {
+      "name": "header-load-pht-growth",
+      "historical_exit": 77,
+      "script_sha256": "5db271c2735b84f4037d6241eab1ffff92cac5d988f2db010a85a995c01d4908",
+      "classification": "architecture",
+      "reason": "x86_64 Linux guard; sequential interpreter/path/add-path changes with complete PHT coverage",
+      "semantic_failure_established": false
+    },
+    {
+      "name": "strip-gap-rewrite",
+      "historical_exit": 77,
+      "script_sha256": "15267ed25b81ef55ab91e99741cd98bec49e59dd8265ae8c1c2d0a7004e0f9c3",
+      "classification": "architecture",
+      "reason": "x86_64 Linux guard; 8/64KiB path allocation, GNU strip, subsequent growth and guest",
+      "semantic_failure_established": false
+    },
+    {
+      "name": "short-first-segment",
+      "historical_exit": 77,
+      "script_sha256": "4eeeed020dfb75ceee38e8dcb4a0fb8d4b736d6da0294f644b78985c0f6d5b2d",
+      "classification": "architecture",
+      "reason": "literal amd64 Linux guard (not x86_64); gzip present; prebuilt x86 executable requires foreign execution here",
+      "semantic_failure_established": false
+    },
+    {
+      "name": "large-page-dynamic",
+      "historical_exit": 77,
+      "script_sha256": "311529e53ce203a5ad07b6d0a2641ca344009d20b0ba83a1924bc01e947a478b",
+      "classification": "fixture_class",
+      "reason": "recorded large-page is ELF64; script requires non-ARM ELF32 ET_EXEC and executes it; no saved applicable large-page fixture located",
+      "semantic_failure_established": false
+    },
+    {
+      "name": "set-rpath-rel-map",
+      "historical_exit": 77,
+      "script_sha256": "29eb3da508cf052679e57a824cba6d35e593c51473a26eec6590c4f2fc15aaa9",
+      "classification": "fixture_architecture",
+      "reason": "recorded AArch64 main lacks MIPS_RLD_MAP_REL; saved MIPS main exists but exact script additionally needs MIPS objcopy and direct ./main execution; neither native BFD target nor binfmt handler available",
+      "semantic_failure_established": false
+    },
+    {
+      "name": "remove-rld-map-rel",
+      "historical_exit": 77,
+      "script_sha256": "18cf54ab209d719c24218edcc049b3675cdaafec9ae1a8ea3588a5652ebed005",
+      "classification": "fixture_architecture_replaced",
+      "reason": "recorded AArch64 main lacks tag; exact script newly passes on saved genuine MIPS input without compiler/guest",
+      "semantic_failure_established": false
+    },
+    {
+      "name": "verdef-relocate",
+      "historical_exit": 77,
+      "script_sha256": "121db7bfc4e706e9cf22d09c7be19aa234bc0d2c9319b9013aafd78b4c87ee79",
+      "classification": "layout_not_exercised",
+      "reason": "default/bfd/gold do not move .gnu.version_d; lld/mold unavailable; exact fresh selected/reference runs both return77",
+      "semantic_failure_established": false
+    }
+  ],
+  "supplemental_exact_test": {
+    "script": "remove-rld-map-rel",
+    "exit": 0,
+    "script_modified": false,
+    "fixture_git": "471decca:research/production-cli-parity/foreign-official-mips-pages/version-filename-origin/source.gz",
+    "files": {
+      "main": {
+        "sha256": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+        "size": 71420
+      },
+      "scratch/remove-rld-map-rel/needed": {
+        "sha256": "d4010a203e6f35bbf1cae8e542a2262c04f2d134ed2c1049c9365cd04fe035f2",
+        "size": 71420
+      },
+      "scratch/remove-rld-map-rel/rpath": {
+        "sha256": "a3cedd1ef862d2eae306f0bb8ba162e8f1b490e6204d34def2dc7006c748b8a5",
+        "size": 71420
+      }
+    },
+    "equation_offsets": [
+      0,
+      0,
+      0
+    ],
+    "old_debug_slot": 15,
+    "new_debug_slot": 14,
+    "old_relative_value": "0x1fd7c",
+    "new_relative_value": "0x1fd84",
+    "retained_absolute_debugger_target": "0x420010",
+    "old_needed_count": 2,
+    "needed_result_count": 1,
+    "old_path_tags": [
+      15
+    ],
+    "rpath_result_tags": [],
+    "source_unchanged": true,
+    "root_independent_replay": true,
+    "guest_execution": false
+  },
+  "verdef_fresh": {
+    "selected": {
+      "exit": 77,
+      "stdout": "linker 'default': .gnu.version_d not relocated, nothing to check\nlinker 'bfd': .gnu.version_d not relocated, nothing to check\nlinker 'gold': .gnu.version_d not relocated, nothing to check\nno available linker relocates .gnu.version_d here; skipping\n",
+      "stderr": ""
+    },
+    "reference": {
+      "exit": 77,
+      "stdout": "linker 'default': .gnu.version_d not relocated, nothing to check\nlinker 'bfd': .gnu.version_d not relocated, nothing to check\nlinker 'gold': .gnu.version_d not relocated, nothing to check\nno available linker relocates .gnu.version_d here; skipping\n",
+      "stderr": ""
+    }
+  },
+  "host_guard_fresh_exits": {
+    "executable-header-rewrite": 77,
+    "executable-page-growth": 77,
+    "header-load-pht-growth": 77,
+    "strip-gap-rewrite": 77,
+    "short-first-segment": 77
+  },
+  "tools": {
+    "cc": "/usr/bin/cc",
+    "ld.bfd": "/usr/bin/ld.bfd",
+    "ld.gold": "/usr/bin/ld.gold",
+    "ld.lld": null,
+    "mold": null,
+    "readelf": "/usr/bin/readelf",
+    "objcopy": "/usr/bin/objcopy",
+    "gzip": "/usr/bin/gzip",
+    "qemu-mipsel-static": null
+  },
+  "no_new_native_build": true,
+  "scratch_retired": {
+    "allocated_bytes": 161931264,
+    "root_loan_released": true,
+    "temporary_stage": "/tmp/patchelf-skipped-upstream-hdmas0qx",
+    "no_unique_source_lost": true
+  }
+}

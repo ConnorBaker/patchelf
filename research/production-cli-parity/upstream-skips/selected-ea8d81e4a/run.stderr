@@ -1,0 +1,50 @@
++ basename ./remove-rld-map-rel.sh .sh
++ SCRATCH=scratch/remove-rld-map-rel
++ READELF=readelf
++ PATCHELF=../src/patchelf
++ readelf -d main
++ grep -q MIPS_RLD_MAP_REL
++ rm -rf scratch/remove-rld-map-rel
++ mkdir -p scratch/remove-rld-map-rel
++ check main
++ readelf -SWd main
++ sed s/^ *\[[ 0-9]*\]//
++ awk 
+        $1 == ".dynamic"   { dyn = $3; ent = $6 }
+        $1 == ".rld_map"   { rld = $3 }
+        /^ 0x/             { i++ }
+        /MIPS_RLD_MAP_REL/ { slot = i-1; val = $NF }
+        END { printf "0x%s + %d * 0x%s + %s - 0x%s\n", dyn, slot, ent, val, rld }
++ off=0
++ [ 0 -eq 0 ]
++ return
++ cp main scratch/remove-rld-map-rel/needed
++ ../src/patchelf --remove-needed libfoo.so scratch/remove-rld-map-rel/needed
++ check scratch/remove-rld-map-rel/needed
++ readelf -SWd scratch/remove-rld-map-rel/needed
++ sed s/^ *\[[ 0-9]*\]//
++ awk 
+        $1 == ".dynamic"   { dyn = $3; ent = $6 }
+        $1 == ".rld_map"   { rld = $3 }
+        /^ 0x/             { i++ }
+        /MIPS_RLD_MAP_REL/ { slot = i-1; val = $NF }
+        END { printf "0x%s + %d * 0x%s + %s - 0x%s\n", dyn, slot, ent, val, rld }
++ off=0
++ [ 0 -eq 0 ]
++ return
++ ../src/patchelf --print-rpath main
++ [ -n /nonexistent ]
++ cp main scratch/remove-rld-map-rel/rpath
++ ../src/patchelf --remove-rpath scratch/remove-rld-map-rel/rpath
++ check scratch/remove-rld-map-rel/rpath
++ readelf -SWd scratch/remove-rld-map-rel/rpath
++ sed s/^ *\[[ 0-9]*\]//
++ awk 
+        $1 == ".dynamic"   { dyn = $3; ent = $6 }
+        $1 == ".rld_map"   { rld = $3 }
+        /^ 0x/             { i++ }
+        /MIPS_RLD_MAP_REL/ { slot = i-1; val = $NF }
+        END { printf "0x%s + %d * 0x%s + %s - 0x%s\n", dyn, slot, ent, val, rld }
++ off=0
++ [ 0 -eq 0 ]
++ return
