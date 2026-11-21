@@ -16,11 +16,14 @@ args = argparse.ArgumentParser()
 for k in ["research", "sdk-bin", "lower"]:
     args.add_argument("--" + k, type=Path, required=True)
 args.add_argument("--filtered", action="store_true")
+args.add_argument("--success-filter", action="store_true")
 a = args.parse_args()
 packet = Path(__file__).resolve().parent
-evidence = packet / "filtered" if a.filtered else packet
+evidence = packet / "filtered" if a.filtered or a.success_filter else packet
 sources = json.loads((evidence / "routes.json").read_text())
 nodes = json.load(gzip.open(evidence / "staged.gz"))
+if a.success_filter:
+    nodes.update(json.loads((evidence / "success-filter" / "nodes.json").read_text()))
 sdk = a.sdk_bin.resolve()
 lower = a.lower.resolve()
 inputs = ["add-needed-anchor-stripped.2", "add-needed-anchor.2", "ordinary.2", "short", "different", "empty", "invalid"]
@@ -57,7 +60,9 @@ with tempfile.TemporaryDirectory(prefix="remove-guard-replay-") as scratch:
             continue
         route = sources[m]
         f = work / (m + ".lean")
-        if route:
+        if a.success_filter and m in {"Names", "FilteredNames"}:
+            data = (evidence / "success-filter" / f.name).read_bytes()
+        elif route:
             rev,path,*members = route
             data = subprocess.check_output(["git","-C",a.research,"show",rev+":"+path])
             if members:
