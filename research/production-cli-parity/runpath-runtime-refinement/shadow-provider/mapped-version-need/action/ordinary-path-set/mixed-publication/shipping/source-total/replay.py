@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -14,6 +15,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 for key in ("repo", "tier", "sdk", "source", "edited"):
     parser.add_argument("--" + key, required=True, type=Path)
 parser.add_argument("--selected", action="store_true", help="Use the c326 source/ledger overlay")
+parser.add_argument("--audit-built", type=Path, help="Verify, instead of recompiling, an existing source-bound complete research build")
 args = parser.parse_args()
 here = Path(__file__).resolve().parent
 repo, tier, sdk = args.repo.resolve(), args.tier.resolve(), args.sdk.resolve()
@@ -45,6 +47,10 @@ with tempfile.TemporaryDirectory(prefix="mixed-package-") as scratch:
                     source = (tier/rel).with_suffix(suffix)
                     if source.is_file():
                         f.with_suffix(suffix).symlink_to(source.resolve())
+                if name == "Patchelf.Elf.PathRoleRequest" and not f.exists():
+                    pin = "c326f2bad" if args.selected else "12b5c9f24"
+                    f.write_bytes(subprocess.check_output(
+                        ["git", "-C", repo, "show", pin+":lean/"+str(rel)]))
             elif route in ("archive", "patch"):
                 f.write_bytes(kit.extractfile(str(rel)).read())
             elif route == "local":
@@ -66,6 +72,16 @@ with tempfile.TemporaryDirectory(prefix="mixed-package-") as scratch:
         rel = Path(name.replace(".", "/")+".lean")
         f = work/rel
         assert digest(f) == row["source"], name
+        if args.audit_built and not f.with_suffix(".olean").exists():
+            donor = args.audit_built.resolve()/rel
+            assert digest(donor) == row["source"]
+            for suffix in (".olean",".olean.private",".olean.server",".ir"):
+                facet = donor.with_suffix(suffix)
+                if facet.is_file():
+                    if name == "MixedPackage":
+                        shutil.copyfile(facet, f.with_suffix(suffix))
+                    else:
+                        f.with_suffix(suffix).symlink_to(facet.resolve())
         if not f.with_suffix(".olean").exists():
             subprocess.run([sdk/"lean", "-DwarningAsError=true", "-o", rel.with_suffix(".olean"), rel],
                            cwd=work, env=env, check=True)

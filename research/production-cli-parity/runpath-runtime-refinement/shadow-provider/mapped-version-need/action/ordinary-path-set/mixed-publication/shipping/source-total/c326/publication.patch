@@ -1,0 +1,11 @@
+--- a/WorldFinish.lean
++++ b/WorldFinish.lean
+@@ -50,7 +50,7 @@
+   have reloc := operands seen abi op
+   have done := published opt file mode header evidence ob oa roles
+   unfold publishPathOrNeeded
+-  simp only [cache,IO.ofExcept,pureIO]
++  simp only [cacheRemovalPublication,Bool.false_and,Bool.false_eq_true,if_false,cache,IO.ofExcept,pureIO]
+   change (do IO.ofExcept (retainRuntimeRelocations b dst); IO.ofExcept (retainForeignOperands b dst); publishPathFile (args false) opt file b dst) = _
+   simp only [reloc,op,IO.ofExcept,pureIO,pure_publish opt file foreign,done]
+   try rfl
