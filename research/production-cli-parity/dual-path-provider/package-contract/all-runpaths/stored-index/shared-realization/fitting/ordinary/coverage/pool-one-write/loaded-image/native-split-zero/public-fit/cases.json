@@ -1,0 +1,97 @@
+{
+  "nativeSHA": "9e367fdcdb5183cdd289ae573e88d40444229c2ddd25ae2ae48602869d3f58ab",
+  "cases": {
+    "linked": {
+      "source": "77c1e9fc4eed4b786ba8e133ef89523c478a2dcade4a0f7999273e3a58fcb48f",
+      "native": {
+        "status": 0,
+        "stdout": "",
+        "stderr": "",
+        "output_sha": "9a8730e43dae125af83a28617e114f6d7d1b6559498c7f3919e42078c9788fca",
+        "sentinel": false
+      },
+      "public": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "uncaught exception: expected one duplicate",
+        "output_sha": "23453fd15b731fe6d6b677f6e73c3cc35545e413e959179f102836496646379d",
+        "sentinel": true
+      },
+      "subguards": {
+        "status": 0,
+        "stdout": "bound: accepted\nfileFacts: expected native ELF64 AArch64 shared image, zero holes, readable single paths and skipped cleanup\nslot=45..72 pool=592\nwire: accepted\nversionAtRangeOn: expected one duplicate\nretained: expected one duplicate",
+        "stderr": "",
+        "stage_sha": "9a8730e43dae125af83a28617e114f6d7d1b6559498c7f3919e42078c9788fca"
+      }
+    },
+    "spare": {
+      "source": "a92847a1add41d79374408d65c2cef943dda79fea858657b5eaa77bd653d274a",
+      "native": {
+        "status": 0,
+        "stdout": "",
+        "stderr": "",
+        "output_sha": "4428ea0831b2a198df3eac0aa14c8697b76f0ddb42a897bb17793c6f4bf5a3a1",
+        "sentinel": false
+      },
+      "public": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "uncaught exception: expected one duplicate",
+        "output_sha": "23453fd15b731fe6d6b677f6e73c3cc35545e413e959179f102836496646379d",
+        "sentinel": true
+      },
+      "subguards": {
+        "status": 0,
+        "stdout": "bound: accepted\nfileFacts: expected native ELF64 AArch64 shared image, zero holes, readable single paths and skipped cleanup\nslot=45..72 pool=592\nwire: accepted\nversionAtRangeOn: expected one duplicate\nretained: expected one duplicate",
+        "stderr": "",
+        "stage_sha": "4428ea0831b2a198df3eac0aa14c8697b76f0ddb42a897bb17793c6f4bf5a3a1"
+      }
+    },
+    "split": {
+      "source": "8aedfcc896274bbe6d1bcabbccdbfaf94aa4fa9e90fb05e01c4a9c4cfd719525",
+      "native": {
+        "status": 0,
+        "stdout": "",
+        "stderr": "",
+        "output_sha": "72a9560488dca10184f6df3d61e412551aed10cc50cd35c8ecf4676eff2396ff",
+        "sentinel": false
+      },
+      "public": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "uncaught exception: expected one duplicate",
+        "output_sha": "23453fd15b731fe6d6b677f6e73c3cc35545e413e959179f102836496646379d",
+        "sentinel": true
+      },
+      "subguards": {
+        "status": 0,
+        "stdout": "bound: accepted\nfileFacts: expected native ELF64 AArch64 shared image, zero holes, readable single paths and skipped cleanup\nslot=45..72 pool=592\nwire: accepted\nversionAtRangeOn: expected one duplicate\nretained: expected one duplicate",
+        "stderr": "",
+        "stage_sha": "72a9560488dca10184f6df3d61e412551aed10cc50cd35c8ecf4676eff2396ff"
+      }
+    },
+    "file-prefix": {
+      "source": "ca4a1591ba7cf8915ba20d36bec3026b11aeedabe21c7302d4d66cd40acd90a5",
+      "native": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: unsupported i386 runtime extent",
+        "output_sha": "23453fd15b731fe6d6b677f6e73c3cc35545e413e959179f102836496646379d",
+        "sentinel": true
+      },
+      "public": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "uncaught exception: unsupported i386 runtime extent",
+        "output_sha": "23453fd15b731fe6d6b677f6e73c3cc35545e413e959179f102836496646379d",
+        "sentinel": true
+      },
+      "subguards": {
+        "status": 0,
+        "stdout": "bound: accepted\nfileFacts: expected native ELF64 AArch64 shared image, zero holes, readable single paths and skipped cleanup\nslot=45..72 pool=592\nwire: accepted\nversionAtRangeOn: expected one duplicate\nretained: unsupported i386 runtime extent",
+        "stderr": "",
+        "stage_sha": "a328e78f6d624d36d51e41f817a7a40ae9ee78fb070229b0dfdf92663d17fd8a"
+      }
+    }
+  }
+}

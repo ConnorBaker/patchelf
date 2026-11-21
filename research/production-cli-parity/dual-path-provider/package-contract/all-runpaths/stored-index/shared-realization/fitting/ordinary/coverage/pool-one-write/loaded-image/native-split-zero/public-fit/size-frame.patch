@@ -1,0 +1,16 @@
+--- a/ObjectPayloadSupport.lean
++++ b/ObjectPayloadSupport.lean
+@@ -16,11 +16,11 @@
+   cases selected : layers.reverse.find? (fun p => p.fileVA.overlaps area || p.zeroVA.overlaps area) with
+   | none =>
+     simp only [PayloadFrame,selected] at h
+-    simp only [objectPayload,selected]
++    simp only [objectPayload,selected,emit_size]
+     rw [virtual_eq h]
+   | some page =>
+     simp only [PayloadFrame,selected] at h
+-    simp only [objectPayload,selected]
++    simp only [objectPayload,selected,emit_size]
+     split
+     · rfl
+     · rename_i branch
