@@ -1,6 +1,7 @@
 """Compare dependency requests with version requirements on an upstream-built cache."""
 import gzip
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -25,6 +26,21 @@ with tempfile.TemporaryDirectory() as work:
     versions = version_requirements(orig)
     assert versions == ["libc.so.6", "GLIBC_2.3.4", "GLIBC_2.0", "GLIBC_2.34"]
     assert version_requirements(cache) == versions
+    def guest(path):
+        qemu, sysroot = sys.argv[2:4]
+        clean = {k: v for k, v in os.environ.items() if k not in ("LD_LIBRARY_PATH", "QEMU_SET_ENV")}
+        proc = subprocess.run([qemu, "-L", sysroot, "-E", "LD_LIBRARY_PATH=" + str(folder), path],
+                              capture_output=True, text=True, env=clean)
+        return proc.returncode, proc.stderr.replace(str(folder), "<package>").strip()
+
+    with_guest = len(sys.argv) == 4
+    if with_guest:
+        for name in ("libfoo", "libbar"):
+            path = "471decca:research/production-cli-parity/foreign-official-mips-pages/version-filename-origin/"
+            (folder / (name + ".so")).write_bytes(gzip.decompress(subprocess.check_output(
+                ["git", "show", path + name + ".gz"])))
+        orig.chmod(0o755)
+        assert guest(orig) == guest(cache) == (46, "")
     for remove in [("libfoo.so",), ("libc.so.6",), ("libfoo.so", "libc.so.6"),
                    ("absent", "libc.so.6"), ("absent",)]:
         flags = [word for name in remove for word in ("--remove-needed", name)]
@@ -36,5 +52,14 @@ with tempfile.TemporaryDirectory() as work:
         assert identical == (remove == ("absent",))
         named_cache = ".note.nixos.ldcache" in subprocess.check_output(["readelf", "-SW", dst], text=True)
         assert named_cache == identical
-        print(json.dumps(dict(remove=remove, needed=needed, versionRequirements=versions,
-                              namedCache=named_cache, originalBytes=identical)))
+        result = dict(remove=remove, needed=needed, versionRequirements=versions,
+                      namedCache=named_cache, originalBytes=identical)
+        if with_guest:
+            code, err = guest(dst)
+            assert code == (127 if "libfoo.so" in remove else 46)
+            if remove == ("libfoo.so",):
+                assert "undefined symbol: foo" in err
+            if not needed:
+                assert "needed != NULL" in err
+            result.update(guestExit=code, guestError=err)
+        print(json.dumps(result))
