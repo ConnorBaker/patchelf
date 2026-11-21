@@ -1,0 +1,26 @@
+(some cache) 15: Except.ok (0, 1, 5, true, Except.ok (), true)
+(some cache) 29: Except.ok (1, 1, 5, true, Except.ok (), true)
+(some free.elf) 15: Except.ok (0, 1, 5, true, Except.ok (), true)
+(some free.elf) 29: Except.ok (1, 1, 5, true, Except.ok (), true)
+(some occupied.elf) 15: Except.ok (0, 1, 5, true, Except.ok (), true)
+(some occupied.elf) 29: Except.ok (1, 1, 5, true, Except.ok (), true)
+(some provider.elf.occupied) 15: Except.ok (0, 1, 5, true, Except.ok (), true)
+(some provider.elf.occupied) 29: Except.ok (1, 1, 5, true, Except.ok (), true)
+(some provider.elf.prepared) 15: Except.ok (0, 1, 5, true, Except.ok (), true)
+(some provider.elf.prepared) 29: Except.ok (1, 1, 5, true, Except.ok (), true)
+(some split-different) 15: Except.error "different original path spelling"
+(some split-different) 29: Except.error "different original path spelling"
+(some split-order) 15: Except.ok (0, 1, 5, true, Except.ok (), true)
+(some split-order) 29: Except.ok (2, 1, 5, true, Except.ok (), true)
+(some two-active) 15: Except.error "expected one active search path"
+(some two-active) 29: Except.error "expected one active search path"
+(some versym-equal-bindings) 15: Except.ok (0, 1, 5, true, Except.ok (), true)
+(some versym-equal-bindings) 29: Except.ok (1, 1, 5, true, Except.error "original runtime file interval conflicts", true)
+(some versym-high) 15: Except.ok (0, 1, 5, true, Except.ok (), true)
+(some versym-high) 29: Except.ok (1, 1, 5, true, Except.ok (), true)
+(some versym-low) 15: Except.ok (0, 1, 5, true, Except.ok (), true)
+(some versym-low) 29: Except.ok (1, 1, 5, false, Except.error "original runtime file interval conflicts", false)
+(some watch-high) 15: Except.ok (0, 1, 5, true, Except.ok (), true)
+(some watch-high) 29: Except.ok (1, 1, 5, true, Except.ok (), true)
+(some watch-low) 15: Except.ok (0, 1, 5, true, Except.ok (), true)
+(some watch-low) 29: Except.error "conflicting original write"
