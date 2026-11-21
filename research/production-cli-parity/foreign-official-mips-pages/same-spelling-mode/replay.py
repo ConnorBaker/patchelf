@@ -1,9 +1,6 @@
 """Replay on four supplied original files. Inputs and all output paths remain distinct."""
 import argparse, gzip, hashlib, json, os, struct, subprocess, tempfile
 from pathlib import Path
-a=argparse.ArgumentParser()
-for n in ['fixtures','editor','reference','repository','qemu','sysroot','report']: a.add_argument('--'+n,required=True,type=Path)
-args=a.parse_args()
 def run(*xs):
     p=subprocess.run(xs,capture_output=True)
     return p.returncode,p.stdout,p.stderr
@@ -104,6 +101,10 @@ def main(t):
         assert index[name,'candidate','forward']['sentinel']
     assert index['watch-high','candidate','forward']['diffs']==[556]
     return out
-with tempfile.TemporaryDirectory() as tmp:
-    results=main(Path(tmp))
-args.report.write_text(json.dumps(results,indent=2)+'\n')
+if __name__=='__main__':
+    a=argparse.ArgumentParser()
+    for n in ['fixtures','editor','reference','repository','qemu','sysroot','report']: a.add_argument('--'+n,required=True,type=Path)
+    args=a.parse_args()
+    with tempfile.TemporaryDirectory() as tmp:
+        results=main(Path(tmp))
+    args.report.write_text(json.dumps(results,indent=2)+'\n')
