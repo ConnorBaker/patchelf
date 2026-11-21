@@ -1,0 +1,154 @@
+"""Rebuild the source-qualified ELF contract against the actual 9c1 product."""
+import argparse
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+
+here = Path(__file__).resolve().parent
+public = here.parent
+repo = next(p for p in here.parents if (p / ".git").exists())
+cli = argparse.ArgumentParser(description=__doc__)
+cli.add_argument("--sdk", type=Path, required=True)
+base = cli.add_mutually_exclusive_group(required=True)
+base.add_argument("--selected", type=Path, help="existing source-bound selected-outer 9c1 src/lib")
+base.add_argument("--base", type=Path, help="original 678 compiler prefix to prepare selected 9c1")
+cli.add_argument("--record", action="store_true")
+args = cli.parse_args()
+sdk = args.sdk.resolve() / "bin"
+sha = lambda b: hashlib.sha256(b).hexdigest()
+read = lambda p: json.loads(gzip.decompress(p.read_bytes()))
+manifest = read(here / "source-map.json.gz")
+product = read(public / "selected-outer/product-bindings.json.gz")["modules"]
+receipts = json.loads((public.parent / "version-forward/rel-demand/controls.json").read_text())
+def blob(rev, name):
+    return subprocess.check_output(["git", "-C", repo, "show", f"{rev}:{name}"])
+
+with tempfile.TemporaryDirectory(prefix="mips-selected-meaning-") as temp:
+    stage = Path(temp)
+    if args.selected:
+        selected = args.selected.resolve()
+    else:
+        selected = stage / "product"
+        selected.mkdir()
+        driver = selected / "build-selected.py"
+        shutil.copyfile(public / "selected-outer" / driver.name, driver)
+        subprocess.run([sys.executable, driver, "--repo", repo, "--base", args.base.resolve(), "--sdk-bin", sdk], check=True)
+    lib = selected / "lib"
+    env = dict(os.environ, PATH=str(sdk)+":"+os.environ["PATH"], LEAN_PATH=str(stage)+":"+str(lib))
+    def run(*cmd, **options):
+        return subprocess.run(cmd, cwd=stage, env=env, check=True, **options)
+    def capture(*cmd):
+        return run(*cmd, text=True, capture_output=True).stdout
+    def receipt(file, data):
+        payload = (json.dumps(data, indent=2) + "\n").encode()
+        if file.endswith(".gz"):
+            payload = gzip.compress(payload, mtime=0)
+        if args.record:
+            (here/file).write_bytes(payload)
+        else:
+            assert (here/file).read_bytes()==payload,file
+    product_sources = {}
+    for n, info in product.items():
+        rel = Path(*n.split("."))
+        src = selected/"src"/rel.with_suffix(".lean")
+        obj = lib/rel.with_suffix(".olean")
+        assert sha(src.read_bytes())==sha(blob("9c1ae41a","lean/"+str(rel.with_suffix(".lean")))),n
+        assert sha(obj.read_bytes())==info["artifactSHA256"],n
+        product_sources[n] = src
+    # Recover the historical emitter with separate names; no selected source or
+    # product artifact is overwritten. All product readers use the selected binding.
+    placement = Path("lean/Patchelf/Elf/ClassPlacement.lean")
+    (stage/placement).parent.mkdir(parents=True)
+    (stage/placement).write_bytes(blob("67896975",placement))
+    run("git","apply","--include="+str(placement),public.parent/"allocator.patch")
+    body = (stage/placement).read_text()
+    def cut(start,stop):
+        return body[body.index(start):body.index(stop,body.index(start))]
+    body = cut("abbrev PutField","/-- Append a live row")+cut("def movedFields","/-- The existing path entrypoint")
+    import re
+    for old,new in [("transportOwners","archivedTransportOwners"),("makeRoom","archivedMakeRoom"),
+                    ("insertDynamicString","archivedInsertion")]:
+        body = re.sub(r"\b"+old+r"\b",new,body)
+    (stage/"ProductCompat.lean").write_text("import Patchelf.Elf.ClassPlacement\nnamespace Patchelf.Elf.ClassView\n"+
+                                          body+"end Patchelf.Elf.ClassView\n")
+    run(sys.executable,public.parent/"reuse.py")
+    for n,info in manifest.items():
+        if "path" in info:
+            data = (repo/info["path"]).read_bytes()
+            if "original" in info:
+                assert sha(data)==info["original"],n
+            (stage/(n+".lean")).write_bytes(data)
+    run("patch","-s","-p1",input=gzip.decompress((here/"research.patch.gz").read_bytes()))
+    ledger = {}
+    def build(n):
+        if n in ledger:return
+        is_product = n in product_sources
+        src = product_sources[n] if is_product else stage/(n+".lean")
+        if not is_product:
+            assert sha(src.read_bytes())==manifest[n]["source"],n
+            for dep in manifest[n]["imports"]:build(dep)
+        deps={}
+        for line in capture("lean","--deps",src).splitlines():
+            path=Path(line)
+            if path.is_relative_to(sdk.parent):continue
+            owner=lib if path.is_relative_to(lib) else stage
+            dep=".".join(path.relative_to(owner).with_suffix("").parts)
+            build(dep)
+            deps[dep]=sha(path.read_bytes())
+            assert deps[dep]==ledger[dep]["artifact"],(n,dep)
+        if not is_product:
+            assert set(deps)==set(manifest[n]["imports"]),n
+            run("lean","-DwarningAsError=true","-o",n+".olean",src)
+        obj=lib/Path(*n.split(".")).with_suffix(".olean") if is_product else stage/(n+".olean")
+        ledger[n]=dict(source=sha(src.read_bytes()),artifact=sha(obj.read_bytes()),direct=deps,physical=len(src.read_text().splitlines()))
+    for n in ["PublicFile","MeaningCases","RelFileCases","FileCases","Fixtures"]:build(n)
+    receipt("bindings.json.gz",ledger)
+    for n in ["PublicFile","SelectedEq","MeaningCases"]:run("leanchecker",n)
+    def cost(name):
+        reached=set()
+        def visit(n):
+            if n not in reached:
+                reached.add(n)
+                for dep in ledger[n]["direct"]:visit(dep)
+        visit(name)
+        return [len(reached),sum(ledger[n]["physical"] for n in reached),sum(len(ledger[n]["direct"]) for n in reached)]
+    receipt("cost.json",{n:cost(n) for n in ["Patchelf.Elf.ClassPathSlot","ProductCompat","SelectedEq","CheckedCaller","PublicFile","MeaningCases"]})
+    occupied=gzip.decompress(blob("73ea49ca","research/production-cli-parity/mips-runtime-debug/selected-name-rights/fixtures/occupied-needed.elf.gz"))
+    assert occupied[2008]==1
+    original=stage/"provider.elf"
+    original.write_bytes(gzip.decompress(blob("471decca","research/production-cli-parity/foreign-official-mips-pages/version-filename-origin/libfoo.gz")))
+    run("lean","--run","Fixtures.lean",original)
+    request=stage/"request";request.write_bytes(b"$ORIGIN/libss")
+    readings={}
+    for n in ["prepared","occupied","ordinal-2","ordinal-9"]:
+        src=stage/("provider.elf."+n)
+        if n.startswith("ordinal"):
+            data=bytearray((stage/"provider.elf.prepared").read_bytes());struct.pack_into("<I",data,0x4c4,256*int(n[8:])+3)
+            src.write_bytes(data)
+        dst=stage/"out"
+        log=capture("lean","--run","RelFileCases.lean",src,request,dst).strip()
+        obs=[sha(src.read_bytes()),sha(dst.read_bytes()),log]
+        assert obs==receipts[n][:2]+[receipts[n][-1]],n
+        readings[n]=obs
+    for n,index,digest in [("free",65612,"962978aaf2e3f8ce4933496695da84d450a5096bec0140efb29278b250188e8b"),
+                            ("occupied",131148,"e6db2213de160b8b5b6d1dc2bc7be509deb7d5e60445c403c19f2900b4306b50")]:
+        src=stage/(n+".elf")
+        src.write_bytes(occupied[:2008]+bytes([int(n=="occupied")])+occupied[2009:])
+        log=capture("lean","--run","FileCases.lean",src,"main",n).strip()
+        obs=[sha(src.read_bytes()),[sha((stage/(n+"."+v)).read_bytes()) for v in ["normal","X","Y"]],log]
+        assert obs==receipts["executable-"+n],n
+        readings["executable-"+n]=obs
+        alt=stage/"alternative"
+        log=capture("lean","--run","MeaningCases.lean",src,alt).strip()
+        target=(stage/(n+".X")).read_bytes()
+        assert sha(alt.read_bytes())==digest and [i for i,(a,b) in enumerate(zip(target,alt.read_bytes(),strict=True)) if a!=b]==[index]
+        readings["alternative-"+n]=[index,digest,log]
+    receipt("outputs.json",readings)
+    print("PublicFile binds actual selected 9c1, all ten positive files, two identities, two comment alternatives and three kernels verified.",flush=True)

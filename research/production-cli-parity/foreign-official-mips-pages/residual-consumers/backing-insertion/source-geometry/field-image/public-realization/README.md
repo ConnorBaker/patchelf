@@ -32,3 +32,5 @@ Run the upper replay with `--file` to reproduce this interface and discriminator
 A separate theorem derives counted storage at every rounded mapped PHT origin on those same successful calls. A pair of shadow-page controls separates this property from the named counted bytes and loader-visible paths in general. [Mapped theorem, controls and marginal cost](mapped-counted/README.md)
 
 The [joined growing setter](joined-meaning/README.md) names the writer-independent ELF relation and its counted storage promise, accepts both REL providers, and carries the original string-read proof. Two distinct final byte arrays each satisfy the complete relation on each of the free and occupied sources. The public setter computes one, with a proof of the same observations.
+
+The [selected 9c1 proof](selected-meaning/README.md) reaches the ordinary forced class setter directly in a single compiler environment. Its result pairs the selected production equation with the independent ELF relation, including both REL providers.
