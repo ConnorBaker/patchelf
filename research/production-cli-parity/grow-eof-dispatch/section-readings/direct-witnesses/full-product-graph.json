@@ -1,0 +1,755 @@
+{
+  "AxiomCheck": [
+    "Patchelf.Elf.Encoder"
+  ],
+  "Patchelf": [
+    "Patchelf.Elf.Adapter",
+    "Patchelf.Elf.AdapterRoundtrip",
+    "Patchelf.Elf.AuxSections",
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ByteLevel",
+    "Patchelf.Elf.ByteRoundtrip",
+    "Patchelf.Elf.Decode",
+    "Patchelf.Elf.DynamicEncode",
+    "Patchelf.Elf.DynamicParse",
+    "Patchelf.Elf.DynamicSection",
+    "Patchelf.Elf.ElfFile",
+    "Patchelf.Elf.Encoder",
+    "Patchelf.Elf.GnuHashRebuild",
+    "Patchelf.Elf.GrowEOF",
+    "Patchelf.Elf.GrowEOFDisjointOfBase",
+    "Patchelf.Elf.InterpSection",
+    "Patchelf.Elf.Layout",
+    "Patchelf.Elf.LayoutEngine",
+    "Patchelf.Elf.ObservableCombinators",
+    "Patchelf.Elf.OpAdapterPreservation",
+    "Patchelf.Elf.OpToElfFactor",
+    "Patchelf.Elf.OpToElfFactorGrow",
+    "Patchelf.Elf.OpToElfFactorGrowDynstr",
+    "Patchelf.Elf.Ops.AddDebugTag",
+    "Patchelf.Elf.Ops.AddNeeded",
+    "Patchelf.Elf.Ops.AddRpathEntry",
+    "Patchelf.Elf.Ops.ClearSymbolVersion",
+    "Patchelf.Elf.Ops.Execstack",
+    "Patchelf.Elf.Ops.Interpreter",
+    "Patchelf.Elf.Ops.NoDefaultLib",
+    "Patchelf.Elf.Ops.OsAbi",
+    "Patchelf.Elf.Ops.RemoveNeeded",
+    "Patchelf.Elf.Ops.RemoveRPath",
+    "Patchelf.Elf.Ops.RenameDynamicSymbols",
+    "Patchelf.Elf.Ops.ReplaceNeeded",
+    "Patchelf.Elf.Ops.Rpath",
+    "Patchelf.Elf.Ops.Soname",
+    "Patchelf.Elf.Parser",
+    "Patchelf.Elf.PathRoleRequest",
+    "Patchelf.Elf.Reader",
+    "Patchelf.Elf.RelocRemap",
+    "Patchelf.Elf.SchemaDSL",
+    "Patchelf.Elf.Schemas",
+    "Patchelf.Elf.SectionOps",
+    "Patchelf.Elf.Serialize",
+    "Patchelf.Elf.StringSection",
+    "Patchelf.Elf.SymbolSection",
+    "Patchelf.Elf.ValidElfFile",
+    "Patchelf.Elf.Validate",
+    "Patchelf.Elf.Writer"
+  ],
+  "Patchelf.CLI": [
+    "Cli.Basic",
+    "Cli.Extensions",
+    "Patchelf.Elf.Adapter",
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.FileTrailer",
+    "Patchelf.Elf.GnuHashRebuild",
+    "Patchelf.Elf.NeededReplacement",
+    "Patchelf.Elf.Ops.AddDebugTag",
+    "Patchelf.Elf.Ops.AddNeeded",
+    "Patchelf.Elf.Ops.ClearSymbolVersion",
+    "Patchelf.Elf.Ops.Execstack",
+    "Patchelf.Elf.Ops.Interpreter",
+    "Patchelf.Elf.Ops.NoDefaultLib",
+    "Patchelf.Elf.Ops.OsAbi",
+    "Patchelf.Elf.Ops.RemoveNeeded",
+    "Patchelf.Elf.Ops.RemoveRPath",
+    "Patchelf.Elf.Ops.RenameDynamicSymbols",
+    "Patchelf.Elf.Ops.Soname",
+    "Patchelf.Elf.PathProgramReads",
+    "Patchelf.Elf.PoolGrowth",
+    "Patchelf.Elf.RelocRemap",
+    "Patchelf.Elf.ResolutionCache",
+    "Patchelf.Elf.ShrinkPath",
+    "Patchelf.Elf.StackPlacement",
+    "Patchelf.Elf.Validate",
+    "Patchelf.Log"
+  ],
+  "Patchelf.CLI.FlagArgs": [
+    "Patchelf.CLI"
+  ],
+  "Patchelf.CLI.Flags": [
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.PathOccurrences",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.RenameNames",
+    "Patchelf.Elf.ClassCacheInvalidation",
+    "Patchelf.Elf.ClassDynamicFlags",
+    "Patchelf.Elf.ClassInterpRepair",
+    "Patchelf.Elf.ClassNeeded",
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.ClassSoname",
+    "Patchelf.Elf.MappedPathStop",
+    "Patchelf.Elf.MipsRuntime",
+    "Patchelf.Elf.MixedPathSpelling",
+    "Patchelf.Elf.PathDynamicAdvance",
+    "Patchelf.Elf.PathlessMemory",
+    "Patchelf.Elf.PrintedRunpath",
+    "Patchelf.Elf.ResolutionCacheIO",
+    "Patchelf.Elf.RuntimePathStop",
+    "Patchelf.Elf.SourceInsertion.ConstructedPath",
+    "Patchelf.Elf.StoredRunpathStop"
+  ],
+  "Patchelf.CLI.Maps": [
+    "Patchelf.CLI",
+    "Patchelf.Elf.NeededReplacement",
+    "Patchelf.Elf.PathVersionPlacement",
+    "Std.Data.HashSet.Basic"
+  ],
+  "Patchelf.CLI.OldSections": [
+    "Patchelf.CLI"
+  ],
+  "Patchelf.CLI.PathOccurrences": [
+    "Patchelf.CLI.PathSharing",
+    "Patchelf.Elf.MappedPathSet",
+    "Patchelf.Elf.PathVersionPlacement",
+    "Patchelf.Elf.PathlessMemory",
+    "Patchelf.Elf.Validate"
+  ],
+  "Patchelf.CLI.PathRows": [
+    "Patchelf.CLI.PathSharing"
+  ],
+  "Patchelf.CLI.PathSharing": [
+    "Patchelf.CLI"
+  ],
+  "Patchelf.CLI.RenameNames": [
+    "Patchelf.CLI.Maps",
+    "Patchelf.Elf.ClassDynamicRows",
+    "Patchelf.Elf.PathDynamicAdvance",
+    "Patchelf.Elf.PathSymbolNames"
+  ],
+  "Patchelf.Elf.Adapter": [
+    "Patchelf.Elf.DynamicEncode",
+    "Patchelf.Elf.DynamicParse",
+    "Patchelf.Elf.ElfFile",
+    "Patchelf.Elf.Schemas",
+    "Patchelf.Elf.SectionOps",
+    "Patchelf.Elf.Serialize",
+    "Patchelf.Elf.ValidElfFile"
+  ],
+  "Patchelf.Elf.AdapterRoundtrip": [
+    "Patchelf.Elf.Adapter"
+  ],
+  "Patchelf.Elf.AuxSections": [
+    "Patchelf.Elf.Basic"
+  ],
+  "Patchelf.Elf.Basic": [
+    "Patchelf.Elf.Layout",
+    "Std.Tactic.BVDecide"
+  ],
+  "Patchelf.Elf.ByteLevel": [
+    "Lean",
+    "Patchelf.Elf.Reader",
+    "Patchelf.Elf.Serialize",
+    "Patchelf.Elf.Writer"
+  ],
+  "Patchelf.Elf.ByteRoundtrip": [
+    "Patchelf.Elf.ElfFile",
+    "Patchelf.Elf.Encoder",
+    "Patchelf.Elf.Parser",
+    "Patchelf.Elf.Tactic.SpliceSimproc"
+  ],
+  "Patchelf.Elf.ClassCacheInvalidation": [
+    "Patchelf.Elf.MappedRequirements",
+    "Patchelf.Elf.MipsRuntime",
+    "Patchelf.Elf.StoredNeeded"
+  ],
+  "Patchelf.Elf.ClassCacheNotes": [
+    "Patchelf.Elf.ClassPlacement"
+  ],
+  "Patchelf.Elf.ClassDynamicFlags": [
+    "Patchelf.Elf.ClassDynamicRows",
+    "Patchelf.Elf.DynamicSection"
+  ],
+  "Patchelf.Elf.ClassDynamicRows": [
+    "Patchelf.Elf.StoredNeeded"
+  ],
+  "Patchelf.Elf.ClassInterpRepair": [
+    "Patchelf.Elf.ClassView"
+  ],
+  "Patchelf.Elf.ClassNeeded": [
+    "Patchelf.Elf.ClassDynamicRows",
+    "Patchelf.Elf.ClassPlacement"
+  ],
+  "Patchelf.Elf.ClassObjects": [
+    "Patchelf.Elf.ClassPlacement"
+  ],
+  "Patchelf.Elf.ClassPages": [
+    "Patchelf.Elf.ClassView"
+  ],
+  "Patchelf.Elf.ClassPathSlot": [
+    "Patchelf.Elf.MipsRuntime",
+    "Patchelf.Elf.Ops.ReplacePath",
+    "Patchelf.Elf.PathIndexAssignments",
+    "Patchelf.Elf.StoredDynamicCapacity"
+  ],
+  "Patchelf.Elf.ClassPlacement": [
+    "Patchelf.Elf.ClassPages",
+    "Patchelf.Elf.PathBytes"
+  ],
+  "Patchelf.Elf.ClassSoname": [
+    "Patchelf.Elf.ClassDynamicRows",
+    "Patchelf.Elf.ClassPlacement"
+  ],
+  "Patchelf.Elf.ClassSymbolVersions": [
+    "Patchelf.Elf.ClassObjects",
+    "Patchelf.Elf.StoredNeeded"
+  ],
+  "Patchelf.Elf.ClassView": [
+    "Patchelf.Elf.InterpSection"
+  ],
+  "Patchelf.Elf.Decode": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.Layout",
+    "Patchelf.Elf.Reader"
+  ],
+  "Patchelf.Elf.DynamicEncode": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.DynamicSection"
+  ],
+  "Patchelf.Elf.DynamicLemmas": [
+    "Patchelf.Elf.Basic"
+  ],
+  "Patchelf.Elf.DynamicParse": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.DynamicSection"
+  ],
+  "Patchelf.Elf.DynamicSection": [
+    "Patchelf.Elf.StringSection"
+  ],
+  "Patchelf.Elf.ElfFile": [
+    "Lean",
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.Layout",
+    "Patchelf.Elf.Schemas"
+  ],
+  "Patchelf.Elf.Encoder": [
+    "Patchelf.Elf.DynamicLemmas",
+    "Patchelf.Elf.ElfFile",
+    "Patchelf.Elf.Layout",
+    "Patchelf.Elf.LayoutEngine",
+    "Patchelf.Elf.ProgramTablePlacement",
+    "Patchelf.Elf.RelocateSymbolsProofs",
+    "Patchelf.Elf.Schemas",
+    "Patchelf.Elf.SectionOps",
+    "Patchelf.Elf.Serialize",
+    "Patchelf.Elf.Splice",
+    "Patchelf.Elf.Writer"
+  ],
+  "Patchelf.Elf.FileTrailer": [
+    "Patchelf.Elf.ClassCacheNotes",
+    "Patchelf.Elf.Parser",
+    "Std.Data.ByteSlice"
+  ],
+  "Patchelf.Elf.GnuHashRebuild": [
+    "Patchelf.Elf.AuxSections",
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.SymbolSection"
+  ],
+  "Patchelf.Elf.GrowEOF": [
+    "Patchelf.Elf.ElfFile",
+    "Patchelf.Elf.LayoutEngine",
+    "Patchelf.Elf.SectionOps"
+  ],
+  "Patchelf.Elf.GrowEOFDisjointOfBase": [
+    "Patchelf.Elf.OpAdapterPreservation",
+    "Patchelf.Elf.OpToElfFactor",
+    "Patchelf.Elf.OpToElfFactorGrow",
+    "Patchelf.Elf.Ops.AddDebugTag",
+    "Patchelf.Elf.Ops.NoDefaultLib"
+  ],
+  "Patchelf.Elf.InterpSection": [
+    "Patchelf.Elf.Basic"
+  ],
+  "Patchelf.Elf.Layout": [],
+  "Patchelf.Elf.LayoutEngine": [
+    "Patchelf.Elf.ElfFile",
+    "Patchelf.Elf.SectionOps"
+  ],
+  "Patchelf.Elf.MappedDefinitions": [
+    "Patchelf.Elf.MappedVersym"
+  ],
+  "Patchelf.Elf.MappedPathSet": [
+    "Patchelf.Elf.ClassDynamicRows",
+    "Patchelf.Elf.ClassObjects",
+    "Patchelf.Elf.PathDynamicAdvance",
+    "Patchelf.Elf.PathIndexAssignments",
+    "Patchelf.Elf.PathSymbolNames",
+    "Patchelf.Elf.PathVersionNeeds",
+    "Patchelf.Elf.ResolutionCache",
+    "Patchelf.Elf.SectionDisplacement"
+  ],
+  "Patchelf.Elf.MappedPathStop": [
+    "Patchelf.Elf.PathSymbolNames",
+    "Patchelf.Elf.RuntimePathStop"
+  ],
+  "Patchelf.Elf.MappedRequirements": [
+    "Patchelf.Elf.ClassObjects",
+    "Patchelf.Elf.MappedDefinitions",
+    "Patchelf.Elf.VersionReference"
+  ],
+  "Patchelf.Elf.MappedVersym": [
+    "Patchelf.Elf.StoredNeeded",
+    "Std.Data.HashMap.Basic"
+  ],
+  "Patchelf.Elf.MipsRuntime": [
+    "Patchelf.Elf.ClassCacheNotes",
+    "Patchelf.Elf.ClassNeeded"
+  ],
+  "Patchelf.Elf.MixedPathSpelling": [
+    "Patchelf.Elf.NeededSpelling",
+    "Patchelf.Elf.PathSymbolNames"
+  ],
+  "Patchelf.Elf.NeededReplacement": [
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.MappedRequirements",
+    "Patchelf.Elf.Ops.ReplacePath",
+    "Patchelf.Elf.PoolGrowth",
+    "Patchelf.Elf.SectionNeeded",
+    "Std.Data.HashMap.Basic"
+  ],
+  "Patchelf.Elf.NeededSpelling": [
+    "Patchelf.Elf.ClassCacheNotes",
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.NeededReplacement",
+    "Patchelf.Elf.VersionDefinitions"
+  ],
+  "Patchelf.Elf.ObservableCombinators": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ValidElfFile"
+  ],
+  "Patchelf.Elf.OpAdapterPreservation": [
+    "Patchelf.Elf.AdapterRoundtrip",
+    "Patchelf.Elf.ByteRoundtrip",
+    "Patchelf.Elf.Ops.Execstack",
+    "Patchelf.Elf.Ops.OsAbi",
+    "Patchelf.Elf.Ops.RemoveNeeded",
+    "Patchelf.Elf.Ops.RemoveRPath"
+  ],
+  "Patchelf.Elf.OpToElfFactor": [
+    "Patchelf.Elf.OpAdapterPreservation",
+    "Patchelf.Elf.Ops.Rpath",
+    "Patchelf.Elf.Ops.Soname"
+  ],
+  "Patchelf.Elf.OpToElfFactorGrow": [
+    "Patchelf.Elf.OpToElfFactor"
+  ],
+  "Patchelf.Elf.OpToElfFactorGrowDynstr": [
+    "Patchelf.Elf.OpToElfFactorGrow",
+    "Patchelf.Elf.Ops.AddNeeded",
+    "Patchelf.Elf.Ops.Rpath",
+    "Patchelf.Elf.Ops.Soname"
+  ],
+  "Patchelf.Elf.Ops.AddDebugTag": [
+    "Patchelf.Elf.ObservableCombinators"
+  ],
+  "Patchelf.Elf.Ops.AddNeeded": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ObservableCombinators"
+  ],
+  "Patchelf.Elf.Ops.AddRpathEntry": [
+    "Patchelf.Elf.Ops.Rpath"
+  ],
+  "Patchelf.Elf.Ops.ClearSymbolVersion": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ValidElfFile"
+  ],
+  "Patchelf.Elf.Ops.Execstack": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.Layout",
+    "Patchelf.Elf.ValidElfFile"
+  ],
+  "Patchelf.Elf.Ops.Interpreter": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.Layout",
+    "Patchelf.Elf.ValidElfFile"
+  ],
+  "Patchelf.Elf.Ops.NoDefaultLib": [
+    "Patchelf.Elf.ObservableCombinators"
+  ],
+  "Patchelf.Elf.Ops.OsAbi": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ValidElfFile"
+  ],
+  "Patchelf.Elf.Ops.RemoveNeeded": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ObservableCombinators"
+  ],
+  "Patchelf.Elf.Ops.RemoveRPath": [
+    "Patchelf.Elf.ObservableCombinators"
+  ],
+  "Patchelf.Elf.Ops.RenameDynamicSymbols": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.GnuHashRebuild",
+    "Patchelf.Elf.ValidElfFile"
+  ],
+  "Patchelf.Elf.Ops.ReplaceNeeded": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ObservableCombinators"
+  ],
+  "Patchelf.Elf.Ops.ReplacePath": [
+    "Patchelf.Elf.MappedPathSet",
+    "Patchelf.Elf.Ops.Rpath",
+    "Patchelf.Elf.PathBytes",
+    "Patchelf.Elf.ProgramReadRole",
+    "Patchelf.Elf.VersionDefinitions"
+  ],
+  "Patchelf.Elf.Ops.Rpath": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ObservableCombinators"
+  ],
+  "Patchelf.Elf.Ops.Soname": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ObservableCombinators"
+  ],
+  "Patchelf.Elf.ParseHeader": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.Decode",
+    "Patchelf.Elf.Layout",
+    "Patchelf.Elf.Reader",
+    "Patchelf.Elf.Schemas"
+  ],
+  "Patchelf.Elf.Parser": [
+    "Patchelf.Elf.Decode",
+    "Patchelf.Elf.ElfFile",
+    "Patchelf.Elf.Layout",
+    "Patchelf.Elf.ParseHeader",
+    "Patchelf.Elf.Reader",
+    "Patchelf.Elf.Schemas"
+  ],
+  "Patchelf.Elf.PathBytes": [],
+  "Patchelf.Elf.PathDynamicAdvance": [
+    "Patchelf.Elf.ClassDynamicRows",
+    "Patchelf.Elf.PathSymbolNames",
+    "Std.Data.Iterators.Producers.Range"
+  ],
+  "Patchelf.Elf.PathIndexAssignments": [
+    "Patchelf.Elf.StoredNeeded"
+  ],
+  "Patchelf.Elf.PathProgramReads": [
+    "Patchelf.Elf.Ops.ReplacePath",
+    "Std.Data.ByteSlice"
+  ],
+  "Patchelf.Elf.PathRoleRequest": [
+    "Init.Data.Array.Basic",
+    "Patchelf.Elf.ClassPlacement"
+  ],
+  "Patchelf.Elf.PathSymbolNames": [
+    "Patchelf.Elf.RuntimeNameCounts",
+    "Patchelf.Elf.StoredRunpathReader"
+  ],
+  "Patchelf.Elf.PathVersionNeeds": [
+    "Patchelf.Elf.MappedRequirements",
+    "Patchelf.Elf.PathSymbolNames"
+  ],
+  "Patchelf.Elf.PathVersionPlacement": [
+    "Patchelf.Elf.ClassSymbolVersions",
+    "Patchelf.Elf.MappedPathSet"
+  ],
+  "Patchelf.Elf.PathlessMemory": [
+    "Patchelf.Elf.PathSymbolNames",
+    "Patchelf.Elf.PrintedRunpath"
+  ],
+  "Patchelf.Elf.PoolGrowth": [
+    "Patchelf.Elf.Encoder"
+  ],
+  "Patchelf.Elf.PrintedRunpath": [
+    "Patchelf.Elf.StoredRunpathReader"
+  ],
+  "Patchelf.Elf.ProgramReadRole": [
+    "Patchelf.Elf.Parser",
+    "Std.Data.ByteSlice"
+  ],
+  "Patchelf.Elf.ProgramTablePlacement": [
+    "Patchelf.Elf.GrowEOF"
+  ],
+  "Patchelf.Elf.Reader": [],
+  "Patchelf.Elf.RelocRemap": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ElfFile",
+    "Patchelf.Elf.Reader",
+    "Patchelf.Elf.SectionOps",
+    "Patchelf.Elf.Splice",
+    "Patchelf.Elf.Writer"
+  ],
+  "Patchelf.Elf.RelocateSymbols": [
+    "Patchelf.Elf.ElfFile",
+    "Patchelf.Elf.Schemas",
+    "Patchelf.Elf.SectionDisplacement"
+  ],
+  "Patchelf.Elf.RelocateSymbolsProofs": [
+    "Patchelf.Elf.RelocateSymbols",
+    "Patchelf.Elf.SectionOps"
+  ],
+  "Patchelf.Elf.ResolutionCache": [
+    "Patchelf.Elf.ClassCacheNotes",
+    "Patchelf.Elf.Parser",
+    "Patchelf.Elf.ProgramReadRole",
+    "Patchelf.Elf.ProgramTablePlacement",
+    "Patchelf.Elf.Splice",
+    "Patchelf.Elf.StoredNeeded",
+    "Patchelf.Elf.Writer"
+  ],
+  "Patchelf.Elf.ResolutionCacheIO": [
+    "Patchelf.Elf.ResolutionCache",
+    "Patchelf.Elf.ShrinkPath"
+  ],
+  "Patchelf.Elf.RuntimeNameCounts": [
+    "Patchelf.Elf.MappedVersym"
+  ],
+  "Patchelf.Elf.RuntimePathStop": [
+    "Patchelf.Elf.ClassDynamicRows",
+    "Patchelf.Elf.StoredRunpathReader"
+  ],
+  "Patchelf.Elf.SchemaDSL": [
+    "Lean",
+    "Patchelf.Elf.ByteLevel"
+  ],
+  "Patchelf.Elf.Schemas": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ByteLevel",
+    "Patchelf.Elf.Decode",
+    "Patchelf.Elf.Layout",
+    "Patchelf.Elf.Reader",
+    "Patchelf.Elf.SchemaDSL",
+    "Patchelf.Elf.Serialize",
+    "Patchelf.Elf.Writer"
+  ],
+  "Patchelf.Elf.SectionDisplacement": [],
+  "Patchelf.Elf.SectionNeeded": [
+    "Patchelf.Elf.StoredNeeded"
+  ],
+  "Patchelf.Elf.SectionOps": [
+    "Patchelf.Elf.ElfFile"
+  ],
+  "Patchelf.Elf.Serialize": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.Layout",
+    "Patchelf.Elf.Writer"
+  ],
+  "Patchelf.Elf.ShrinkPath": [
+    "Patchelf.Elf.Reader"
+  ],
+  "Patchelf.Elf.SourceInsertion.AllocationPrefix": [
+    "Patchelf.Elf.SourceInsertion.RoomSelection",
+    "Patchelf.Elf.StoredNeeded"
+  ],
+  "Patchelf.Elf.SourceInsertion.AppendNames": [
+    "Patchelf.Elf.SourceInsertion.RetainedPoolRead",
+    "Patchelf.Elf.SourceInsertion.ValueRows"
+  ],
+  "Patchelf.Elf.SourceInsertion.AssignedSlice": [
+    "Patchelf.Elf.StoredNeeded"
+  ],
+  "Patchelf.Elf.SourceInsertion.ComputedStage": [
+    "Patchelf.Elf.SourceInsertion.AllocationPrefix"
+  ],
+  "Patchelf.Elf.SourceInsertion.ConstructedPath": [
+    "Patchelf.Elf.SourceInsertion.FinishSegments",
+    "Patchelf.Elf.SourceInsertion.LinkedMeaning"
+  ],
+  "Patchelf.Elf.SourceInsertion.ElectedRecords": [
+    "Patchelf.Elf.SourceInsertion.PairRecords",
+    "Patchelf.Elf.SourceInsertion.RelocationRoles"
+  ],
+  "Patchelf.Elf.SourceInsertion.FinishSegments": [
+    "Patchelf.Elf.SourceInsertion.WindowCache"
+  ],
+  "Patchelf.Elf.SourceInsertion.Frame": [
+    "Patchelf.Elf.ClassView"
+  ],
+  "Patchelf.Elf.SourceInsertion.GeometrySource": [
+    "Patchelf.Elf.SourceInsertion.ProjectedView"
+  ],
+  "Patchelf.Elf.SourceInsertion.Headers": [
+    "Patchelf.Elf.ClassPlacement"
+  ],
+  "Patchelf.Elf.SourceInsertion.InstallReader": [
+    "Patchelf.Elf.ClassPlacement"
+  ],
+  "Patchelf.Elf.SourceInsertion.LinkedMeaning": [
+    "Patchelf.Elf.SourceInsertion.ReadPlan"
+  ],
+  "Patchelf.Elf.SourceInsertion.LinkedReader": [
+    "Patchelf.Elf.SourceInsertion.MappedPath"
+  ],
+  "Patchelf.Elf.SourceInsertion.MappedPath": [
+    "Patchelf.Elf.SourceInsertion.ProjectedDynamic"
+  ],
+  "Patchelf.Elf.SourceInsertion.PairRecords": [
+    "Patchelf.Elf.SourceInsertion.Relocations"
+  ],
+  "Patchelf.Elf.SourceInsertion.PairedRetention": [
+    "Patchelf.Elf.SourceInsertion.ElectedRecords",
+    "Patchelf.Elf.SourceInsertion.ProjectedTables"
+  ],
+  "Patchelf.Elf.SourceInsertion.PlacedFields": [
+    "Patchelf.Elf.SourceInsertion.Headers",
+    "Patchelf.Elf.SourceInsertion.SpliceWindow"
+  ],
+  "Patchelf.Elf.SourceInsertion.Prefix": [
+    "Patchelf.Elf.SourceInsertion.PlacedFields"
+  ],
+  "Patchelf.Elf.SourceInsertion.Preparation": [
+    "Patchelf.Elf.SourceInsertion.ComputedStage",
+    "Patchelf.Elf.SourceInsertion.GeometrySource"
+  ],
+  "Patchelf.Elf.SourceInsertion.ProjectedDynamic": [
+    "Patchelf.Elf.SourceInsertion.GeometrySource",
+    "Patchelf.Elf.SourceInsertion.RowDecoder"
+  ],
+  "Patchelf.Elf.SourceInsertion.ProjectedTables": [
+    "Patchelf.Elf.SourceInsertion.ElectedRecords",
+    "Patchelf.Elf.SourceInsertion.ProjectedDynamic"
+  ],
+  "Patchelf.Elf.SourceInsertion.ProjectedView": [
+    "Patchelf.Elf.SourceInsertion.Prefix",
+    "Patchelf.Elf.SourceInsertion.WorldGeometry"
+  ],
+  "Patchelf.Elf.SourceInsertion.QueryTrace": [
+    "Patchelf.Elf.StoredNeeded"
+  ],
+  "Patchelf.Elf.SourceInsertion.ReadPlan": [
+    "Patchelf.Elf.SourceInsertion.AppendNames",
+    "Patchelf.Elf.SourceInsertion.LinkedReader",
+    "Patchelf.Elf.SourceInsertion.StageModel"
+  ],
+  "Patchelf.Elf.SourceInsertion.RelocationRoles": [
+    "Patchelf.Elf.SourceInsertion.RoleSource"
+  ],
+  "Patchelf.Elf.SourceInsertion.Relocations": [
+    "Patchelf.Elf.ClassPlacement",
+    "Patchelf.Elf.StoredNeeded"
+  ],
+  "Patchelf.Elf.SourceInsertion.RetainedPoolRead": [
+    "Patchelf.Elf.Basic"
+  ],
+  "Patchelf.Elf.SourceInsertion.RoleSource": [
+    "Patchelf.Elf.ClassPlacement"
+  ],
+  "Patchelf.Elf.SourceInsertion.RoomSelection": [
+    "Patchelf.Elf.ClassPlacement"
+  ],
+  "Patchelf.Elf.SourceInsertion.RowDecoder": [
+    "Patchelf.Elf.ClassPlacement"
+  ],
+  "Patchelf.Elf.SourceInsertion.SpliceWindow": [
+    "Patchelf.Elf.SourceInsertion.AssignedSlice",
+    "Patchelf.Elf.SourceInsertion.Frame",
+    "Patchelf.Elf.SourceInsertion.InstallReader"
+  ],
+  "Patchelf.Elf.SourceInsertion.StageModel": [
+    "Patchelf.Elf.SourceInsertion.MappedPath",
+    "Patchelf.Elf.SourceInsertion.PairedRetention",
+    "Patchelf.Elf.SourceInsertion.Preparation",
+    "Patchelf.Elf.SourceInsertion.ValueRows"
+  ],
+  "Patchelf.Elf.SourceInsertion.ValueRows": [
+    "Patchelf.Elf.ClassPlacement"
+  ],
+  "Patchelf.Elf.SourceInsertion.WindowCache": [
+    "Patchelf.Elf.SourceInsertion.GeometrySource",
+    "Patchelf.Elf.SourceInsertion.QueryTrace"
+  ],
+  "Patchelf.Elf.SourceInsertion.WorldGeometry": [
+    "Patchelf.Elf.ClassPlacement",
+    "Patchelf.Elf.SourceInsertion.Headers"
+  ],
+  "Patchelf.Elf.Splice": [
+    "Patchelf.Elf.Reader"
+  ],
+  "Patchelf.Elf.StackPlacement": [
+    "Patchelf.Elf.ClassPlacement",
+    "Patchelf.Elf.ProgramTablePlacement",
+    "Std.Data.ByteSlice"
+  ],
+  "Patchelf.Elf.StoredDynamicCapacity": [
+    "Patchelf.Elf.ClassDynamicRows",
+    "Patchelf.Elf.StoredRunpathReader"
+  ],
+  "Patchelf.Elf.StoredNeeded": [
+    "Patchelf.Elf.ClassCacheNotes",
+    "Std.Data.ByteSlice",
+    "Std.Data.Iterators.Lemmas.Producers.Range"
+  ],
+  "Patchelf.Elf.StoredRunpathReader": [
+    "Patchelf.Elf.StoredNeeded"
+  ],
+  "Patchelf.Elf.StoredRunpathRemoval": [
+    "Patchelf.Elf.ClassNeeded",
+    "Patchelf.Elf.StoredRunpathReader"
+  ],
+  "Patchelf.Elf.StoredRunpathStop": [
+    "Patchelf.Elf.StoredRunpathRemoval"
+  ],
+  "Patchelf.Elf.StringSection": [
+    "Patchelf.Elf.Basic"
+  ],
+  "Patchelf.Elf.SymbolSection": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.StringSection"
+  ],
+  "Patchelf.Elf.Tactic.SpliceSimproc": [
+    "Lean",
+    "Patchelf.Elf.Encoder",
+    "Patchelf.Elf.Splice",
+    "Patchelf.Elf.Tactic.SpliceSimprocAttr"
+  ],
+  "Patchelf.Elf.Tactic.SpliceSimprocAttr": [
+    "Lean"
+  ],
+  "Patchelf.Elf.Tactic.SpliceSimprocTest": [
+    "Patchelf.Elf.Tactic.SpliceSimproc"
+  ],
+  "Patchelf.Elf.ValidElfFile": [
+    "Patchelf.Elf.AuxSections",
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.DynamicSection",
+    "Patchelf.Elf.InterpSection",
+    "Patchelf.Elf.StringSection",
+    "Patchelf.Elf.SymbolSection"
+  ],
+  "Patchelf.Elf.Validate": [
+    "Patchelf.Elf.ElfFile",
+    "Patchelf.Elf.Parser"
+  ],
+  "Patchelf.Elf.VersionDefinitions": [
+    "Patchelf.Elf.ClassPlacement"
+  ],
+  "Patchelf.Elf.VersionReference": [
+    "Patchelf.Elf.MappedVersym"
+  ],
+  "Patchelf.Elf.Writer": [],
+  "Patchelf.Log": [],
+  "Patchelf.Main": [
+    "Patchelf.CLI.Flags"
+  ],
+  "lakefile": [
+    "Lake"
+  ],
+  "tests.GrowEOFStale": [
+    "Patchelf.Elf.GrowEOF"
+  ],
+  "tests.RelocateSymbols": [
+    "Patchelf.Elf.RelocateSymbols"
+  ]
+}
