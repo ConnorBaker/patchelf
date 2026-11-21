@@ -10,6 +10,9 @@ The implementation can derive more than one calculation from the same definition
 
 ## Decisions tested on package consumers
 
+A wire codec and an active dynamic-table observer have different obligations on real accepted input. Two valid ELF64 files that differ only in their DT_NULL value give equal active rows and different values through the typed decoder. An actual i386 executable further distinguishes the domains: the class-generic reader returns its dependency name and the typed parser reports its ELF64 restriction. A transparent replacement of one by the other would lose observable data or change which files load. Keep each consumer's validation and terminator behavior. Consider sharing the underlying field codec only when both callers shed code and retain those properties. [Matched readers, controls and earlier cost comparisons](design-audit/architecture-reassessment/ad5f-reader-sharing/README.md).
+
+
 
 A stricter guard for a simultaneous path edit and provider rename failed a necessity test. On an ordinary undefined i386 import, flipping the VERSYM index's high bit changed Lean's full import record. The glibc relocation lookup masks that bit before selecting the version. The genuine package still bound the same symbol and version and returned 88 under both eager and lazy binding, with either path mode. Preserve the requested provider substitution and selected version. Separately state when a caller also elects the raw slot. The hidden bit in the version requirement is a different field. The earlier standalone operation keeps its existing contract. [glibc PLT lookup](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-runtime.c#L62-L70) · [glibc relocation loop](https://github.com/bminor/glibc/blob/glibc-2.39/elf/do-rel.h) · [Mixed-command input and provider observations](production-cli-parity/runpath-runtime-refinement/shadow-provider/mapped-version-need/action/ordinary-path-set/README.md).
 
