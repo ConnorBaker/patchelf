@@ -1,0 +1,294 @@
+{
+  "inputs": {
+    "libconsumer.so": "07ee414310b35e151200a01f395890f92db7284c64709a0ee1e95afd7d51cad0",
+    "absent.so": "48f120c30878d36fadeabdffdc38bbae02f8eddc299ecf2a95db13e702b7caff",
+    "app": "d21a7acde06b8054533d36fbbb062d7aa5053aedf1c6af84d10662d08b39f589",
+    "libdep.so": "bcf3e8d4961a5b3766e3395bf2f0b236b49dd1ce798d41d3c7c601be4b7f7780",
+    "ld-linux.so.2": "2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc",
+    "kit/usr/bin/qemu-i386-static": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483"
+  },
+  "phase": {
+    "ph.absent.so": [
+      "(#[1, 14], (#[1, 14], (2, 2)))",
+      "(4096, #[1, 14, 17, 18, 19, 6, 11, 5, 10, 1879047925, 4, 29])",
+      "missing runtime relocation coordinate"
+    ],
+    "ph.libconsumer.so": [
+      "(#[29, 1, 14], (#[29, 1, 14], (2, 2)))",
+      "unsupported original i386 pathless layout"
+    ]
+  },
+  "qualifier": {
+    "f664.absent.so.log": [
+      "(., (0, (false, (ok, (ok, (missing runtime relocation coordinate, missing runtime relocation coordinate))))))",
+      "(., (0, (true, (ok, (ok, (missing runtime relocation coordinate, missing runtime relocation coordinate))))))",
+      "(., (3, (false, (ok, (ok, (missing runtime relocation coordinate, missing runtime relocation coordinate))))))",
+      "(., (3, (true, (ok, (ok, (missing runtime relocation coordinate, missing runtime relocation coordinate))))))",
+      "($ORIGIN/libs, (0, (false, (ok, (ok, (missing runtime relocation coordinate, missing runtime relocation coordinate))))))",
+      "($ORIGIN/libs, (0, (true, (ok, (ok, (missing runtime relocation coordinate, missing runtime relocation coordinate))))))",
+      "($ORIGIN/libs, (3, (false, (ok, (ok, (missing runtime relocation coordinate, missing runtime relocation coordinate))))))",
+      "($ORIGIN/libs, (3, (true, (ok, (ok, (missing runtime relocation coordinate, missing runtime relocation coordinate))))))"
+    ],
+    "f664.libconsumer.so.log": [
+      "(., (0, (false, (ok, (ok, (unsupported original i386 pathless layout, unsupported original i386 pathless layout))))))",
+      "(., (0, (true, (ok, (ok, (unsupported original i386 pathless layout, unsupported original i386 pathless layout))))))",
+      "(., (3, (false, (ok, (ok, (unsupported original i386 pathless layout, unsupported original i386 pathless layout))))))",
+      "(., (3, (true, (ok, (ok, (unsupported original i386 pathless layout, unsupported original i386 pathless layout))))))",
+      "($ORIGIN/libs, (0, (false, (ok, (ok, (unsupported original i386 pathless layout, unsupported original i386 pathless layout))))))",
+      "($ORIGIN/libs, (0, (true, (ok, (ok, (unsupported original i386 pathless layout, unsupported original i386 pathless layout))))))",
+      "($ORIGIN/libs, (3, (false, (ok, (ok, (unsupported original i386 pathless layout, unsupported original i386 pathless layout))))))",
+      "($ORIGIN/libs, (3, (true, (ok, (ok, (unsupported original i386 pathless layout, unsupported original i386 pathless layout))))))"
+    ],
+    "535.absent.so.log": [
+      "(., (0, (false, (ok, (ok, (missing runtime relocation coordinate, missing runtime relocation coordinate))))))",
+      "(., (0, (true, (ok, (ok, (missing runtime relocation coordinate, missing runtime relocation coordinate))))))",
+      "(., (3, (false, (ok, (ok, (missing runtime relocation coordinate, missing runtime relocation coordinate))))))",
+      "(., (3, (true, (ok, (ok, (missing runtime relocation coordinate, missing runtime relocation coordinate))))))",
+      "($ORIGIN/libs, (0, (false, (ok, (ok, (missing runtime relocation coordinate, missing runtime relocation coordinate))))))",
+      "($ORIGIN/libs, (0, (true, (ok, (ok, (missing runtime relocation coordinate, missing runtime relocation coordinate))))))",
+      "($ORIGIN/libs, (3, (false, (ok, (ok, (missing runtime relocation coordinate, missing runtime relocation coordinate))))))",
+      "($ORIGIN/libs, (3, (true, (ok, (ok, (missing runtime relocation coordinate, missing runtime relocation coordinate))))))"
+    ],
+    "535.libconsumer.so.log": [
+      "(., (0, (false, (ok, (ok, (unsupported original i386 pathless layout, unsupported original i386 pathless layout))))))",
+      "(., (0, (true, (ok, (ok, (unsupported original i386 pathless layout, unsupported original i386 pathless layout))))))",
+      "(., (3, (false, (ok, (ok, (unsupported original i386 pathless layout, unsupported original i386 pathless layout))))))",
+      "(., (3, (true, (ok, (ok, (unsupported original i386 pathless layout, unsupported original i386 pathless layout))))))",
+      "($ORIGIN/libs, (0, (false, (ok, (ok, (unsupported original i386 pathless layout, unsupported original i386 pathless layout))))))",
+      "($ORIGIN/libs, (0, (true, (ok, (ok, (unsupported original i386 pathless layout, unsupported original i386 pathless layout))))))",
+      "($ORIGIN/libs, (3, (false, (ok, (ok, (unsupported original i386 pathless layout, unsupported original i386 pathless layout))))))",
+      "($ORIGIN/libs, (3, (true, (ok, (ok, (unsupported original i386 pathless layout, unsupported original i386 pathless layout))))))"
+    ]
+  },
+  "normal": [
+    [
+      "535",
+      "libconsumer.so",
+      "run",
+      "same",
+      0,
+      "b4017d4e5cd2f1497985eb9afd3f9f22d33d0768b4c5a2ce29a44154850f252f",
+      1352,
+      ""
+    ],
+    [
+      "535",
+      "libconsumer.so",
+      "run",
+      "growing",
+      1,
+      "b5f7e7d285029324d9b3acae19cc05099271454ac98bfc059a92b0581625cd51",
+      9,
+      "patchelf: no compatible stored index and path bytes are shared or too short\n"
+    ],
+    [
+      "535",
+      "libconsumer.so",
+      "rpath",
+      "same",
+      0,
+      "a7c37c39aad46b6e6a5c1beb4254424ecc3fb63e5baae420e185a8dc2c3eb13e",
+      1352,
+      ""
+    ],
+    [
+      "535",
+      "libconsumer.so",
+      "rpath",
+      "growing",
+      1,
+      "b5f7e7d285029324d9b3acae19cc05099271454ac98bfc059a92b0581625cd51",
+      9,
+      "patchelf: no compatible stored index and path bytes are shared or too short\n"
+    ],
+    [
+      "535",
+      "absent.so",
+      "run",
+      "same",
+      0,
+      "f6de0f995e0df2df152e0bab44e5bf8b4ed7293fde2ca1327e90d4ed8b9182d3",
+      5448,
+      ""
+    ],
+    [
+      "535",
+      "absent.so",
+      "run",
+      "growing",
+      0,
+      "d09ffbb5ed0cda16d41e35511a60d6b40f7af4e333524612e34b50fa54bd1a29",
+      5448,
+      ""
+    ],
+    [
+      "535",
+      "absent.so",
+      "rpath",
+      "same",
+      0,
+      "231d1579f823759eff1f7d0714cd478f2627bc70655243f5c625127dad978355",
+      5448,
+      ""
+    ],
+    [
+      "535",
+      "absent.so",
+      "rpath",
+      "growing",
+      0,
+      "c88670db65446b3cda3b07d6bcd00e351d32263e37cd323a84c30f7867794639",
+      5448,
+      ""
+    ],
+    [
+      "f664",
+      "libconsumer.so",
+      "run",
+      "same",
+      0,
+      "b4017d4e5cd2f1497985eb9afd3f9f22d33d0768b4c5a2ce29a44154850f252f",
+      1352,
+      ""
+    ],
+    [
+      "f664",
+      "libconsumer.so",
+      "run",
+      "growing",
+      1,
+      "b5f7e7d285029324d9b3acae19cc05099271454ac98bfc059a92b0581625cd51",
+      9,
+      "patchelf: no compatible stored index and path bytes are shared or too short\n"
+    ],
+    [
+      "f664",
+      "libconsumer.so",
+      "rpath",
+      "same",
+      0,
+      "a7c37c39aad46b6e6a5c1beb4254424ecc3fb63e5baae420e185a8dc2c3eb13e",
+      1352,
+      ""
+    ],
+    [
+      "f664",
+      "libconsumer.so",
+      "rpath",
+      "growing",
+      1,
+      "b5f7e7d285029324d9b3acae19cc05099271454ac98bfc059a92b0581625cd51",
+      9,
+      "patchelf: no compatible stored index and path bytes are shared or too short\n"
+    ],
+    [
+      "f664",
+      "absent.so",
+      "run",
+      "same",
+      0,
+      "f6de0f995e0df2df152e0bab44e5bf8b4ed7293fde2ca1327e90d4ed8b9182d3",
+      5448,
+      ""
+    ],
+    [
+      "f664",
+      "absent.so",
+      "run",
+      "growing",
+      0,
+      "d09ffbb5ed0cda16d41e35511a60d6b40f7af4e333524612e34b50fa54bd1a29",
+      5448,
+      ""
+    ],
+    [
+      "f664",
+      "absent.so",
+      "rpath",
+      "same",
+      0,
+      "231d1579f823759eff1f7d0714cd478f2627bc70655243f5c625127dad978355",
+      5448,
+      ""
+    ],
+    [
+      "f664",
+      "absent.so",
+      "rpath",
+      "growing",
+      0,
+      "c88670db65446b3cda3b07d6bcd00e351d32263e37cd323a84c30f7867794639",
+      5448,
+      ""
+    ]
+  ],
+  "guests": [
+    [
+      "libconsumer.so",
+      [],
+      42,
+      [
+        "binding file ./libconsumer.so [0] to ./libdep.so [0]: normal symbol `answer'"
+      ]
+    ],
+    [
+      "absent.so",
+      [
+        "-E",
+        "LD_LIBRARY_PATH=."
+      ],
+      42,
+      [
+        "binding file ./libconsumer.so [0] to ./libdep.so [0]: normal symbol `answer'"
+      ]
+    ],
+    [
+      "f664.libconsumer.so.run.same.out",
+      [],
+      42,
+      [
+        "binding file ./libconsumer.so [0] to ./libdep.so [0]: normal symbol `answer'"
+      ]
+    ],
+    [
+      "f664.libconsumer.so.rpath.same.out",
+      [],
+      42,
+      [
+        "binding file ./libconsumer.so [0] to ./libdep.so [0]: normal symbol `answer'"
+      ]
+    ],
+    [
+      "f664.absent.so.rpath.growing.out",
+      [],
+      42,
+      [
+        "binding file ./libconsumer.so [0] to GUEST_DIRECTORY/./libs/libdep.so [0]: normal symbol `answer'"
+      ]
+    ],
+    [
+      "f664.absent.so.rpath.same.out",
+      [],
+      42,
+      [
+        "binding file ./libconsumer.so [0] to ./libdep.so [0]: normal symbol `answer'"
+      ]
+    ],
+    [
+      "f664.absent.so.run.growing.out",
+      [],
+      42,
+      [
+        "binding file ./libconsumer.so [0] to GUEST_DIRECTORY/./libs/libdep.so [0]: normal symbol `answer'"
+      ]
+    ],
+    [
+      "f664.absent.so.run.same.out",
+      [],
+      42,
+      [
+        "binding file ./libconsumer.so [0] to ./libdep.so [0]: normal symbol `answer'"
+      ]
+    ]
+  ]
+}
