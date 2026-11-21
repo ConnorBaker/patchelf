@@ -1,0 +1,90 @@
+{
+  "file": {
+    "control.log": [
+      "six ordered/EOF/hole controls passed; changed public clearVersions succeeded"
+    ],
+    "empty.final": [
+      "unpaired role acquisition: inaccessible i386 relocation memory"
+    ],
+    "refinement.log": [
+      "upstream.so retained=Except.ok () direct=Except.ok () check=true",
+      "changed.so retained=Except.error \"initial object data changed\" direct=Except.error \"initial object data changed\" check=false"
+    ]
+  },
+  "cases": {
+    "source": {
+      "linked.so": "77c1e9fc4eed4b786ba8e133ef89523c478a2dcade4a0f7999273e3a58fcb48f",
+      "split.so": "8aedfcc896274bbe6d1bcabbccdbfaf94aa4fa9e90fb05e01c4a9c4cfd719525",
+      "file-prefix.so": "ca4a1591ba7cf8915ba20d36bec3026b11aeedabe21c7302d4d66cd40acd90a5",
+      "upstream.so": "a328e78f6d624d36d51e41f817a7a40ae9ee78fb070229b0dfdf92663d17fd8a",
+      "changed.so": "64f0b22e687c93c998034dca5ee83deed2d31027cf2626c445fe3c79eedc1f39",
+      "spare.so": "a92847a1add41d79374408d65c2cef943dda79fea858657b5eaa77bd653d274a"
+    },
+    "payload": {
+      "dump-changed.16384": "c1a238ccf9b2bd70950dcbcba3b9144c6694fcef9cc120e0a1720869e6e11d95",
+      "dump-changed.32768": "c1a238ccf9b2bd70950dcbcba3b9144c6694fcef9cc120e0a1720869e6e11d95",
+      "dump-changed.4096": "c1a238ccf9b2bd70950dcbcba3b9144c6694fcef9cc120e0a1720869e6e11d95",
+      "dump-changed.65536": "c1a238ccf9b2bd70950dcbcba3b9144c6694fcef9cc120e0a1720869e6e11d95",
+      "dump-changed.8192": "c1a238ccf9b2bd70950dcbcba3b9144c6694fcef9cc120e0a1720869e6e11d95",
+      "dump-file-prefix.16384": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+      "dump-file-prefix.32768": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+      "dump-file-prefix.4096": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+      "dump-file-prefix.65536": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+      "dump-file-prefix.8192": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+      "dump-upstream.16384": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+      "dump-upstream.32768": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+      "dump-upstream.4096": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+      "dump-upstream.65536": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+      "dump-upstream.8192": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754"
+    }
+  },
+  "timing": {
+    "upper.cost": [
+      "file-zero/BSS 128KiB: 4 equal pairs, 370240546 ns/pair"
+    ],
+    "base.cost": [
+      "file-zero/BSS 128KiB: 4 equal pairs, 146186604 ns/pair"
+    ],
+    "blocks.paired": [
+      "libz.so.1.3.2 total-ns=166749769 two-comparisons-ns=36722535 count=132",
+      "libzstd.so.1.5.7 total-ns=327768515 two-comparisons-ns=28248631 count=512"
+    ],
+    "upper.finaltime": [
+      "libz.so.1.3.2 total-ns=203082569 two-comparisons-ns=9179774 count=132",
+      "libzstd.so.1.5.7 total-ns=733757368 two-comparisons-ns=19319849 count=512"
+    ],
+    "base.finaltime": [
+      "libz.so.1.3.2 total-ns=149555329 two-comparisons-ns=3816797 count=132",
+      "libzstd.so.1.5.7 total-ns=738424614 two-comparisons-ns=8279251 count=512"
+    ],
+    "upper.paired": [
+      "libz.so.1.3.2 total-ns=59092126 two-comparisons-ns=1518068 count=132",
+      "libzstd.so.1.5.7 total-ns=183528389 two-comparisons-ns=3127001 count=512"
+    ],
+    "base.paired": [
+      "libz.so.1.3.2 total-ns=42943736 two-comparisons-ns=1415638 count=132",
+      "libzstd.so.1.5.7 total-ns=187928455 two-comparisons-ns=3047916 count=512"
+    ],
+    "upper.rss": [
+      "peak-rss-kib 1137228",
+      "peak-rss-kib 1152604"
+    ],
+    "upper.quiet": [
+      "libz.so.1.3.2 total-ns=90838186 two-comparisons-ns=1206931 count=132",
+      "libzstd.so.1.5.7 total-ns=526029120 two-comparisons-ns=11718219 count=512",
+      "libz.so.1.3.2 total-ns=74589876 two-comparisons-ns=1480191 count=132",
+      "libzstd.so.1.5.7 total-ns=395106642 two-comparisons-ns=9355188 count=512"
+    ],
+    "base.rss": [
+      "peak-rss-kib 1131432",
+      "peak-rss-kib 1153684"
+    ],
+    "base.quiet": [
+      "libz.so.1.3.2 total-ns=45048128 two-comparisons-ns=1509775 count=132",
+      "libzstd.so.1.5.7 total-ns=336212545 two-comparisons-ns=3486285 count=512",
+      "libz.so.1.3.2 total-ns=125245411 two-comparisons-ns=2131003 count=132",
+      "libzstd.so.1.5.7 total-ns=263675328 two-comparisons-ns=5338413 count=512"
+    ]
+  },
+  "failedTrial": "decidableForallFin over 131072 bytes aborted under default stack (exit 134). Final Nat.all uses Lean core tail-recursive csimp and passes."
+}

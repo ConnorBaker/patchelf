@@ -1,0 +1,78 @@
+--- a/lean/Patchelf/Elf/ClassObjects.lean
++++ b/lean/Patchelf/Elf/ClassObjects.lean
+@@ -1,6 +1,6 @@
+ module
+ 
+-public import Patchelf.Elf.ClassPlacement
++public import Patchelf.Elf.ObjectPieces
+ 
+ @[expose] public section
+ namespace Patchelf.Elf.ClassView
+@@ -68,26 +68,27 @@
+ def declaredObjectFiles (v : View) (src : ByteArray) : Except String (List Span) := do
+   return (← objectLocations v src).filterMap (·.file)
+ 
+-/-- LOAD byte classification changes only at starts and exclusive ends of its mappings. -/
+-def zeroFillCovers (layers : List LoadPages) (s : Span) : Bool :=
+-  let boundaries := s.pos :: layers.flatMap fun p =>
+-    [p.fileVA.pos,p.fileVA.pos+p.fileVA.len,p.zeroVA.pos,p.zeroVA.pos+p.zeroVA.len]
+-  boundaries.all fun x =>
+-    !(s.pos ≤ x && x < s.pos+s.len) || (initialByte layers x matches .zero)
++def objectPayload (v : View) (src : ByteArray) (layers : List LoadPages) (s : Span) :
++    Except String PieceLaw.Semantic := do
++  let stop := s.pos+s.len
++  need (stop ≤ 256^v.format.word) "object extent exceeds address space"
++  let cuts := (s.pos :: stop :: layers.flatMap (fun p =>
++    [p.fileVA.pos,p.fileVA.pos+p.fileVA.len,p.zeroVA.pos,p.zeroVA.pos+p.zeroVA.len])).filter
++    (fun x => s.pos ≤ x && x ≤ stop) |>.mergeSort
++  let mut pieces : List ObjectPiece := []
++  for (a,b) in cuts.zip (cuts.drop 1) do
++    if a == b then continue
++    match initialByte layers a with
++    | .missing => throw "inaccessible i386 relocation memory"
++    | .zero => pieces := .zero (b-a) :: pieces
++    | .file off =>
++      need (off+(b-a) ≤ Layout.roundUp src.size 4096) "i386 mapping extends past its backing file"
++      let n := min (b-a) (src.size-off)
++      if n != 0 then pieces := .file (src.toByteSlice off (off+n)) :: pieces
++      if n < b-a then pieces := .zero (b-a-n) :: pieces
++  return Quotient.mk _ pieces.reverse
+ 
+-/-- All-zero memory is represented by its extent. A final readable zero-fill
+-    covering the object eliminates work proportional to a large BSS symbol. -/
+-def objectPayload (v : View) (src : ByteArray) (layers : List LoadPages) (s : Span) :
+-    Except String (Nat × Option ByteArray) := do
+-  if let some page := layers.reverse.find? fun p => p.fileVA.overlaps s || p.zeroVA.overlaps s then
+-    if page.readable && page.zeroVA.pos ≤ s.pos && s.pos+s.len ≤ page.zeroVA.pos+page.zeroVA.len then
+-      return (s.len,none)
+-  if src.size < s.len && s.pos+s.len ≤ 256^v.format.word && zeroFillCovers layers s then
+-    return (s.len,none)
+-  let bytes ← v.runtimeBytes (some layers) src s.pos s.len
+-  return (s.len,if bytes.data.all (· == 0) then none else some bytes)
+-
+-abbrev ObjectValue := Nat × Nat × Option ByteArray × Nat × Option ByteArray
++abbrev ObjectValue := Nat × Nat × Option ByteArray × PieceLaw.Semantic
+ 
+ def objectValues (v : View) (src : ByteArray) (layers : List LoadPages) (objects : List ObjectLocation) :
+     Except String (List ObjectValue) :=
+--- a/lean/Patchelf/Elf/PathVersionPlacement.lean
++++ b/lean/Patchelf/Elf/PathVersionPlacement.lean
+@@ -117,6 +117,9 @@
+       for i in [:(capacity-before.loaded.size-start)/before.align+1] do
+         if let .ok result := tryAt (some (start+i*before.align)) then return result
+   throw "no compatible version placement"
++def retainedInitial (objects : MappedPathSet.InitialObjectMeaning) (out : ByteArray) (target : PathNameSource) : Except String Unit := do
++  need (objects == (← MappedPathSet.initialObjectsAt out target)) "initial object data changed"
++
+ /-- The named command and the loader each elect their own table. A repair may
+     change the loaded table's placement while preserving the named result. -/
+ def clearVersions (src : ByteArray) (wanted : List ByteArray) : Except String ByteArray := do
+@@ -135,7 +138,7 @@
+         else (named.cell i).bytes src))) "named version action differs"
+     PathVersionNeeds.checkAfter src source out target [] clear
+     retainRuntimeRelocations src out
+-    need (objects == (← MappedPathSet.initialObjectsAt out target)) "initial object data changed"
++    retainedInitial objects out target
+     return out
+   match accept ordinary with
+   | .ok out => return out
