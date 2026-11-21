@@ -1,0 +1,53 @@
+--- a/rebind.py
++++ b/rebind.py
+@@ -6,6 +6,7 @@
+ here=Path(__file__).resolve().parent
+ base=repo/'research/production-cli-parity/provider-name-retention'
+ upper=base/'source-public/integrated-42bf'
++previous=upper.parent/'integrated-b192'
+ old=upper.parent/'partial-joined'
+ def load(f):return json.load(gzip.open(f))
+ def git(c,p):return subprocess.check_output(['git','-C',repo,'show',c+':'+str(p)])
+@@ -14,7 +15,8 @@
+ table=load(upper/'bindings.json.gz')
+ routes=load(old/'routes.json.gz')
+ main=load(lower)
+-assert main==load(here/'main.gz'), 'b192 Main donor ledger differs'
++assert set(main)==set(load(previous/'main.gz'))
++if (here/'main.gz').is_file():assert main==load(here/'main.gz')
+ w=d/'work';w.mkdir(exist_ok=True,parents=True)
+ env={**os.environ,'LEAN_PATH':str(w),'PATH':str(sdk)+':'+os.environ['PATH']}
+ archive=tarfile.open(fileobj=io.BytesIO(git(*routes['archive'])))
+@@ -42,11 +44,12 @@
+     assert sha(s)==table[m]['source'],m
+     dest=w/f;dest.parent.mkdir(exist_ok=True,parents=True)
+     dest.write_bytes(s)
+-subprocess.run(['patch','--silent','-p1','-i',here/'BareCommand.patch'],cwd=w,check=True)
++subprocess.run(['patch','--silent','-p1','-i',previous/'BareCommand.patch'],cwd=w,check=True)
+ for m,row in main.items():
+     f=rel(m)
+     if m.startswith('Patchelf.'):
+-        assert sha(git('b192f052daf7fb4f48d6b426c7db8ba6e4670dbc','lean/'+str(f)))==row['source'],m
++        for revision in ['c5b5a9143c1ee13596fdb48b09936602520f6df8','ec1ac273d796b00eec09a398b961ad40e6a02b90']:
++            assert sha(git(revision,'lean/'+str(f)))==row['source'],(revision,m)
+     expected={'.lean':row['source'],**row['facets']}
+     for suffix,h in expected.items():
+         file=f.with_suffix(suffix);src=donor/file;out=w/file
+@@ -55,7 +58,7 @@
+         if not out.exists():
+             try:os.link(src.resolve(),out)
+             except OSError:shutil.copyfile(src,out)
+-(d/'version').write_bytes(git('b192f052daf7fb4f48d6b426c7db8ba6e4670dbc','version'))
++(d/'version').write_bytes(git('c5b5a9143c1ee13596fdb48b09936602520f6df8','version'))
+ (d/'copied').touch()
+ mods=set(main)|set(table)
+ def deps(m):
+@@ -86,5 +89,8 @@
+     records[m]=dict(source=facets['.lean'],artifact=facets['.olean'],facets=facets,deps={n:readsha((w/rel(n)).with_suffix('.olean')) for n in ds},physical=len(lines),nonblank=sum(bool(l.strip())for l in lines))
+ (d/'bindings.json.gz').write_bytes(gzip.compress(json.dumps(records,sort_keys=True).encode(),mtime=0))
+ if (here/'bindings.json.gz').exists():assert records==load(here/'bindings.json.gz'), 'public bindings differ'
++parent_records=load(previous/'bindings.json.gz')
++assert set(parent_records)==set(records)
++assert [m for m in sorted(records) if parent_records[m]['source']!=records[m]['source']]==['Patchelf.Elf.OrderedAdd']
+ for m in ['Closure','ChangedProvider','StandaloneProvider','Shared']:subprocess.run([sdk/'leanchecker',m],cwd=w,env=env,check=True)
+ print('PASS verified',len(records),'modules and',sum(len(r['deps'])for r in records.values()),'edges',flush=True)
