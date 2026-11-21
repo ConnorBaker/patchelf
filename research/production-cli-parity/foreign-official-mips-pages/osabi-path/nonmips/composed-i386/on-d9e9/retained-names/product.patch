@@ -1,0 +1,35 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 9e3fa194c..df8dff365 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -789,6 +789,21 @@ def i386PathObjects (src : ByteArray) : Except String (List ClassView.ObjectValu
+   let some layers := v.i386Pages src | throw "missing i386 object mapping"
+   ClassView.objectValues v src layers (← ClassView.objectLocations v src)
+ 
++/-- Resolve the linked and two mapped i386 tables independently, retaining their
++    ordered library, configuration, filter and audit names across the ABI write. -/
++def i386RetainedNames (src : ByteArray) : Except String (List ClassView.PathStrings) := do
++  let v ← ClassView.view src
++  let some layers := v.i386Pages src | throw "missing i386 string mapping"
++  let read := fun pool rows => ClassView.PathStrings.withoutPaths <$> ClassView.pathRoleStrings pool rows
++  let dyn ← v.section src ".dynamic"
++  let linked ← if dyn.kind == 8 then pure #[] else do
++    let some pool := v.sections[dyn.link]? | throw "missing linked string table"
++    read (pool.file.bytes src) (← v.format.rows src dyn.file)
++  let mapped ← (← v.i386ProgramRoles src layers).mapM fun origin => do
++    let (rows,_,pool) ← v.mappedStringTable src layers origin
++    read pool rows
++  return linked :: mapped
++
+ /-- Apply the two requests in upstream order. Each original table keeps its own
+     dependency order. Check the emitted cache-adjusted image before the sole write. -/
+ def classOsAbiPath (isI386 : Bool) (a pathArgs : FlagArgs) (opts : Options) (path : System.FilePath)
+@@ -809,6 +824,8 @@ def classOsAbiPath (isI386 : Bool) (a pathArgs : FlagArgs) (opts : Options) (pat
+       ClassView.need ((← i386PathObjects input) == (← i386PathObjects out))
+         "OS ABI and path edit changes an i386 object value"
+       ClassView.retainRuntimeRelocations input out
++      ClassView.need ((← i386RetainedNames input) == (← i386RetainedNames out))
++        "published dynamic strings differ from their role requests"
+       return out
+     let after ← ClassView.view out
+     let linked ← before.dynamicStrings input
