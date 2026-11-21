@@ -783,9 +783,15 @@ def FlagArgs.groupedSetArgs (a : FlagArgs) : FlagArgs :=
   {a with values := a.values.filter (fun kv => kv.1 != "--set-os-abi" && kv.1 != "--allowed-rpath-prefixes")
           flags := a.flags.filter (!["--print-os-abi","--print-rpath"].contains ·)}
 
+/-- Declared object values in this file's elected i386 page image. -/
+def i386PathObjects (src : ByteArray) : Except String (List ClassView.ObjectValue) := do
+  let v ← ClassView.view src
+  let some layers := v.i386Pages src | throw "missing i386 object mapping"
+  ClassView.objectValues v src layers (← ClassView.objectLocations v src)
+
 /-- Apply the two requests in upstream order. Each original table keeps its own
     dependency order. Check the emitted cache-adjusted image before the sole write. -/
-def mipsOsAbiPath (a pathArgs : FlagArgs) (opts : Options) (path : System.FilePath)
+def classOsAbiPath (isI386 : Bool) (a pathArgs : FlagArgs) (opts : Options) (path : System.FilePath)
     (input text : ByteArray) (abiName : String) : IO Unit := do
   let before ← IO.ofExcept (ClassView.view input)
   if a.has "--print-os-abi" then IO.println (flagAbiName (OsAbi.ofByte input[7]!))
@@ -799,6 +805,11 @@ def mipsOsAbiPath (a pathArgs : FlagArgs) (opts : Options) (path : System.FilePa
   let out ← IO.ofExcept do
     let out ← cachePublication input candidate (fun _ => .error "")
     ClassView.need (out[7]? == some code) "path changes the requested OS ABI"
+    if isI386 then
+      ClassView.need ((← i386PathObjects input) == (← i386PathObjects out))
+        "OS ABI and path edit changes an i386 object value"
+      ClassView.retainRuntimeRelocations input out
+      return out
     let after ← ClassView.view out
     let linked ← before.dynamicStrings input
     let original ← before.mipsRoles input false
@@ -819,6 +830,8 @@ def mipsOsAbiPath (a pathArgs : FlagArgs) (opts : Options) (path : System.FilePa
     return out
   publishFlagFile pathArgs opts path input out
 
+abbrev mipsOsAbiPath := classOsAbiPath false
+
 def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
   let input ← IO.FS.readBinFile path
   if a.has "--print-rpath" && a.flags.all (fun k =>
@@ -831,8 +844,9 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit 
     if let (some abi, some text) := (a.value "--set-os-abi", a.pathValue "--set-rpath") then
       let pathArgs := a.groupedSetArgs
       let format := ClassView.Format.mk false (input[5]? == some 2)
-      if pathArgs.ordinaryPathSet && format.field input format.header 0 .machine == 8 then
-        return ← mipsOsAbiPath a pathArgs opts path input text abi
+      let machine := format.field input format.header 0 .machine
+      if pathArgs.ordinaryPathSet && (machine == 8 || (machine == 3 && input[5]? == some 1)) then
+        return ← classOsAbiPath (machine == 3) a pathArgs opts path input text abi
   let a ← if foreign && a.has "--print-interpreter" && (a.bytesValue "--set-interpreter").isSome then do
     let v ← IO.ofExcept (ClassView.view input)
     printInterpreterSection ((← IO.ofExcept (v.section input ".interp")).file.bytes input)
