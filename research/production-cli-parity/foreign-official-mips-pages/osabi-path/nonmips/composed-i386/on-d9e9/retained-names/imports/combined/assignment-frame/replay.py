@@ -36,8 +36,10 @@ with tempfile.TemporaryDirectory(prefix='i386-import-guard-') as temp:
                 dep=f.relative_to(work).with_suffix('').as_posix()
                 found[dep]=sha(f)
         assert found==row['direct'],name
-    call(sdk/'bin/leanchecker','ImportGuard','ImportCases')
+    call(sdk/'bin/leanchecker','ImportGuard','ImportCases','DirectImports','DirectCases')
     (work/'input').write_bytes(git('2b4b49d3:tests/no-rpath-prebuild/no-rpath-i386'))
     out=call(sdk/'bin/lean','--run','ImportCases.lean','input')
     assert out==(here/'admitted.log').read_text()
-    print('Verified',len(rows),'source/artifact pairs; both kernels and all four original-source admissions passed.')
+    direct=call(sdk/'bin/lean','--run','DirectCases.lean','input')
+    assert direct==(here/'direct.log').read_text()
+    print('Verified',len(rows),'source/artifact pairs, four kernels and four original cases at both endpoints.')

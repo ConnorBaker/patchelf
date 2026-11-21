@@ -1,8 +1,7 @@
 import ImportChains
 open Patchelf Elf CLI ClassView PathVersionNeeds I386Image PoolAppend
 namespace ImportPlacement
-private instance : DecidableEq Format := fun ⟨w,b⟩ ⟨x,y⟩ =>
-  if h : w=x ∧ b=y then isTrue (by simp [h.1,h.2]) else isFalse (by intro e; cases e; exact h ⟨rfl,rfl⟩)
+deriving instance DecidableEq for Format
 
 def same (a : Captured old) (b : Captured new) (text : ByteArray) (larger : old.size≤new.size) :
     Except String {r : Packet // i386Imports old=.ok r ∧ i386Imports new=.ok r} := do
