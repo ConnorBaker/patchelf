@@ -1,0 +1,220 @@
+{
+  "actualImportRead": [
+    "(0, ((17, (1, 1)), (#[97, 110, 115, 119, 101, 114], #[6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 0, 0, 0])))",
+    "(0, ((17, (1, 1)), (#[97, 110, 115, 119, 101, 114], #[6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 0, 0, 0])))",
+    "(0, ((17, (1, 1)), (#[97, 110, 115, 119, 101, 114], #[6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 0, 0, 0])))",
+    "(0, ((17, (1, 1)), (#[97, 110, 115, 119, 101, 114], #[6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 0, 0, 0])))"
+  ],
+  "baseline": "c48b96a353e04d962b2ff4b40594f73a44ed8031",
+  "changed_c48_files": [
+    "lean/Patchelf/Elf/GrowEOF.lean",
+    "lean/Patchelf/Elf/LayoutEngine.lean"
+  ],
+  "compiled_82e_product_reverse": [
+    "Patchelf",
+    "Patchelf.CLI",
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Flags",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.PathOccurrences",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.PathSharing",
+    "Patchelf.CLI.RenameNames",
+    "Patchelf.Elf.ByteRoundtrip",
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.Encoder",
+    "Patchelf.Elf.GrowEOF",
+    "Patchelf.Elf.GrowEOFDisjointOfBase",
+    "Patchelf.Elf.LayoutEngine",
+    "Patchelf.Elf.MappedPathSet",
+    "Patchelf.Elf.NeededReplacement",
+    "Patchelf.Elf.NeededSpelling",
+    "Patchelf.Elf.OpAdapterPreservation",
+    "Patchelf.Elf.OpToElfFactor",
+    "Patchelf.Elf.OpToElfFactorGrow",
+    "Patchelf.Elf.OpToElfFactorGrowDynstr",
+    "Patchelf.Elf.Ops.ReplacePath",
+    "Patchelf.Elf.PathProgramReads",
+    "Patchelf.Elf.PathVersionPlacement",
+    "Patchelf.Elf.PoolGrowth",
+    "Patchelf.Elf.ProgramTablePlacement",
+    "Patchelf.Elf.ResolutionCache",
+    "Patchelf.Elf.ResolutionCacheIO",
+    "Patchelf.Elf.StackPlacement",
+    "Patchelf.Elf.Tactic.SpliceSimproc",
+    "Patchelf.Elf.Tactic.SpliceSimprocTest",
+    "Patchelf.Main"
+  ],
+  "compiler": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "controlledAlternatives": {
+    "notation_attempt": [
+      "old LayoutEngine ir 75c1689b1fa6d06be4ec1bb11addcd4e5f7ef209eadf7c31c1a11e1212f9aae0 c 981145a7f8f30555ebd8911f2e5fef022a7a84a2d4929895b1d49633024d77f0",
+      "old GrowEOF ir 39a1d414e24a932c40ad369678dcfe5403fd774b790e49efc87a988f51ed4121 c 23f9845e9739c1bb0382a310f730115b854f305cd291c04704d2898593d1bb3b",
+      "new LayoutEngine ir d0df08d48a3a8af188d57ffff38f821282c1a759c46e568d8fc83928de99ce31 c 14e2bac8e3cba6dc5d7a4fb415526897a9b1a3889a2415b54c5456a27c41b71a",
+      "new GrowEOF ir a2c401280e743351a4252574b60fc34c7bc4574faecc67494d62fb9fd4dd9f93 c aa7addbc2daaeb37a6bca90216e78b87fd8f3fe32977469c2f6c93d07949030a"
+    ],
+    "physical_deltas": {
+      "explicit_theorem_signatures": -133,
+      "notation_aliases": -244,
+      "selected_explicit_proof_applications": -205
+    }
+  },
+  "fixtureHashes": {
+    "absent.so": "48f120c30878d36fadeabdffdc38bbae02f8eddc299ecf2a95db13e702b7caff",
+    "app": "d21a7acde06b8054533d36fbbb062d7aa5053aedf1c6af84d10662d08b39f589",
+    "libconsumer.so": "07ee414310b35e151200a01f395890f92db7284c64709a0ee1e95afd7d51cad0",
+    "libdep.so": "bcf3e8d4961a5b3766e3395bf2f0b236b49dd1ce798d41d3c7c601be4b7f7780",
+    "versioned": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70"
+  },
+  "kernel": [
+    "replaying Acceptance",
+    "replaying Geometry",
+    "replaying Patchelf.Elf.SourceInsertion.ConstructedPath",
+    "replaying GroupedConstruction",
+    "replaying ImportAcquisition",
+    "replaying Qualified",
+    "replaying PriorRel",
+    "replaying Patchelf.Main",
+    "replaying Patchelf.Elf.LayoutEngine",
+    "replaying Patchelf.Elf.GrowEOF"
+  ],
+  "lean_executable_sha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "matchedCodeEmission": {
+    "GrowEOF": {
+      "c": "23f9845e9739c1bb0382a310f730115b854f305cd291c04704d2898593d1bb3b",
+      "ir": "39a1d414e24a932c40ad369678dcfe5403fd774b790e49efc87a988f51ed4121"
+    },
+    "LayoutEngine": {
+      "c": "981145a7f8f30555ebd8911f2e5fef022a7a84a2d4929895b1d49633024d77f0",
+      "ir": "75c1689b1fa6d06be4ec1bb11addcd4e5f7ef209eadf7c31c1a11e1212f9aae0"
+    }
+  },
+  "oldAPI": {
+    "allOriginalNonprivateConstants": 437,
+    "compared": [
+      "full printed expression",
+      "binder names",
+      "simp registration",
+      "absence of sorryAx"
+    ],
+    "new": 455,
+    "priorSimpRules": 89,
+    "sourceStatementsReelaborated": 81
+  },
+  "ordinary": {
+    "actualQualified": {
+      "absent.so": 8,
+      "libconsumer.so": 0,
+      "versioned": 8
+    },
+    "guestPairs": 8,
+    "ldSha256": "2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc",
+    "matchedC48Outputs": true,
+    "qemuSha256": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483",
+    "variantStatuses": {
+      "candidate": {
+        "0": 20,
+        "1": 4
+      },
+      "f664": {
+        "0": 20,
+        "1": 4
+      }
+    }
+  },
+  "product": "4bc35930cc1f1eb8444ff2638968e3aff8b80a39",
+  "product_82e": {
+    "allProjectInputs": 152,
+    "directEdgesIncludingCli": 408,
+    "extra_source_support_compiled": [
+      "Patchelf.Elf.Tactic.SpliceSimprocAttr",
+      "Patchelf.Elf.AdapterRoundtrip",
+      "Patchelf.Elf.Ops.ReplaceNeeded",
+      "Patchelf.Elf.Ops.AddRpathEntry"
+    ],
+    "normalWarningPolicyException": "Patchelf.Elf.Tactic.SpliceSimprocTest has pre-existing unused-variable warnings in its tests"
+  },
+  "proof_change": "82e45fe4be168cc110f2821f5160926de4e9492b",
+  "public4bc": {
+    "differingOleansFromC48": [
+      "I386Class",
+      "I386Publish",
+      "ImportGuard",
+      "OSCompare",
+      "Patchelf.Elf.Encoder",
+      "Patchelf.Elf.GrowEOF",
+      "Patchelf.Elf.LayoutEngine"
+    ],
+    "edges": 419,
+    "files": 820,
+    "forcedSourceReverse": [
+      "Patchelf.Elf.LayoutEngine",
+      "Patchelf.Elf.GrowEOF",
+      "Patchelf.Elf.ProgramTablePlacement",
+      "Patchelf.Elf.Encoder",
+      "Patchelf.Elf.ResolutionCache",
+      "Patchelf.Elf.StackPlacement",
+      "Patchelf.Elf.PoolGrowth",
+      "Patchelf.Elf.MappedPathSet",
+      "Patchelf.Elf.ResolutionCacheIO",
+      "Patchelf.Elf.Ops.ReplacePath",
+      "Patchelf.Elf.PathVersionPlacement",
+      "FreshPool",
+      "Patchelf.Elf.ClassPathSlot",
+      "Patchelf.Elf.PathProgramReads",
+      "PoolRecords",
+      "OSMeaning",
+      "Patchelf.Elf.NeededReplacement",
+      "ParentFold",
+      "OSCompare",
+      "Patchelf.CLI",
+      "Patchelf.Elf.NeededSpelling",
+      "ParentTransport",
+      "SourcePayload",
+      "Patchelf.CLI.FlagArgs",
+      "Patchelf.CLI.Maps",
+      "Patchelf.CLI.OldSections",
+      "Patchelf.CLI.PathSharing",
+      "RolePool",
+      "Patchelf.CLI.RenameNames",
+      "Patchelf.CLI.PathOccurrences",
+      "Patchelf.CLI.PathRows",
+      "Patchelf.CLI.Flags",
+      "AbiCompact",
+      "ArgSyntax",
+      "GroupDispatch",
+      "HeaderStage",
+      "ImportReadings",
+      "LocationRead",
+      "NarrowNames",
+      "OperandLaw",
+      "Patchelf.Main",
+      "I386Roles",
+      "LiteralRun",
+      "ImportAcquisition",
+      "PayloadPair",
+      "PathlessRoute",
+      "ParsedGroup",
+      "PathlessAppend",
+      "ImportWorlds",
+      "AcquiredValues",
+      "ParsedSecond",
+      "ImportChains",
+      "ObjectGuard",
+      "GroupOrder",
+      "ImportCommand",
+      "I386Class",
+      "I386Order",
+      "I386Publish",
+      "OrderMain",
+      "ImportGuard",
+      "I386Process",
+      "Constructed",
+      "Qualified",
+      "GroupedConstruction"
+    ],
+    "identicalRuntimeIRCount": 144,
+    "nodes": 194
+  }
+}
