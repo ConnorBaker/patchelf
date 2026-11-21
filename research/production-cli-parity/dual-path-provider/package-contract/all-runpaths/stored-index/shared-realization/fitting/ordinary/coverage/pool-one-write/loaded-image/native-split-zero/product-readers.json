@@ -1,0 +1,85 @@
+{
+  "product": "86f63c64f74427288d17b556f959b726cea8ddbc",
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "bindings": {
+    "Patchelf/Elf/ClassObjects": {
+      "source": "979d478c597327c677cab8ed61c820e13737452cafa7b50477ece7cb67a4c875",
+      "interface": "d0253cadc78356211dbfed946c93f8a9ad1d32405a09d94e0bc7101615f05a62"
+    },
+    "Patchelf/Elf/MappedPathSet": {
+      "source": "348540ee0d5001fbbcdf966d7a6593e07df17b58ba747b0f004ed4f5952cff70",
+      "interface": "9fa8cf263c6d820b7436d032d6a89c7a249ee42997fa1618c16c00809fa480b7"
+    },
+    "Patchelf/Elf/PathSymbolNames": {
+      "source": "3c8e343b0853e1f8349d08aaf925ad725bf5420e8f4cbf0c19e4ea8a077a164b",
+      "interface": "30f663550c4d820deb12c4073574e812a63b4853bc38f95fd994919a103e742d"
+    }
+  },
+  "probe": "667e9e35c4fe2d459dabea0d1af28bb3d0bbd23ff4369d4ea0e0fdb2e4381456",
+  "cases": {
+    "linked": {
+      "sha": "77c1e9fc4eed4b786ba8e133ef89523c478a2dcade4a0f7999273e3a58fcb48f",
+      "lines": [
+        "65536 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "65536 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "32768 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "32768 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "16384 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "16384 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "8192 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "8192 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "4096 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "4096 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "initialObjects ok"
+      ]
+    },
+    "spare": {
+      "sha": "a92847a1add41d79374408d65c2cef943dda79fea858657b5eaa77bd653d274a",
+      "lines": [
+        "65536 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "65536 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "32768 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "32768 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "16384 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "16384 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "8192 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "8192 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "4096 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "4096 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "initialObjects ok"
+      ]
+    },
+    "split": {
+      "sha": "8aedfcc896274bbe6d1bcabbccdbfaf94aa4fa9e90fb05e01c4a9c4cfd719525",
+      "lines": [
+        "65536 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "65536 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "32768 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "32768 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "16384 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "16384 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "8192 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "8192 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "4096 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "4096 zeroFillCovers=true objectPayload ok: 2097152 zero=true",
+        "initialObjects ok"
+      ]
+    },
+    "file-prefix": {
+      "sha": "ca4a1591ba7cf8915ba20d36bec3026b11aeedabe21c7302d4d66cd40acd90a5",
+      "lines": [
+        "65536 zeroFillCovers=false objectPayload error: unsupported i386 runtime extent",
+        "65536 zeroFillCovers=false objectPayload error: unsupported i386 runtime extent",
+        "32768 zeroFillCovers=false objectPayload error: unsupported i386 runtime extent",
+        "32768 zeroFillCovers=false objectPayload error: unsupported i386 runtime extent",
+        "16384 zeroFillCovers=false objectPayload error: unsupported i386 runtime extent",
+        "16384 zeroFillCovers=false objectPayload error: unsupported i386 runtime extent",
+        "8192 zeroFillCovers=false objectPayload error: unsupported i386 runtime extent",
+        "8192 zeroFillCovers=false objectPayload error: unsupported i386 runtime extent",
+        "4096 zeroFillCovers=false objectPayload error: unsupported i386 runtime extent",
+        "4096 zeroFillCovers=false objectPayload error: unsupported i386 runtime extent",
+        "initialObjects error: unsupported i386 runtime extent"
+      ]
+    }
+  }
+}

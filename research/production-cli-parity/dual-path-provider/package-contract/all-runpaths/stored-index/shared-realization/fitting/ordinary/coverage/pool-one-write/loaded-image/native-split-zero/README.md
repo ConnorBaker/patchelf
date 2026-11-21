@@ -24,3 +24,13 @@ The replay rebuilds GNU-ld and both variants, verifying their complete bytes aga
 ```sh
 python3 -B replay.py --native F2C1_NATIVE_OR_ZST --upstream UPSTREAM_2B4_NATIVE --report replay.json
 ```
+
+## Direct corrected-product readings
+
+The separate normal build of candidate `86f63c64f` exposes `ClassView.zeroFillCovers` and its amended `ClassView.objectPayload`. The probe on this build directly reads those product definitions and the complete `MappedPathSet.initialObjects`. All ten acquired roles on each of the GNU-linked, spare and overlapping zero-only originals yield a covering zero interval interpretation and the all-zero 2 MiB payload. On the four-byte file-prefix variant, all ten roles report a false zero predicate and the existing extent error. The complete object election succeeds on the three positives and reports that error on the negative. These 40 reader executions use the normal product interfaces and frozen input files. The preceding selected-f2c native verdicts and historical wrapper trial remain their respective earlier results. [Direct product probe](ProductProbe.lean) · [Reader source and interface hashes, all 40 results](product-readers.json) · [Exact historical wrapper source](ZeroCells-historical.lean.gz)
+
+With an already built checkout of the pinned native candidate, this command authenticates the four original digests, runs the product readers and verifies the results. The earlier wrapper source is compressed solely to reproduce the earlier observation.
+
+```sh
+python3 -B product-readers.py SDK_BIN BUILT_86F_CHECKOUT --report direct-replay.json
+```
