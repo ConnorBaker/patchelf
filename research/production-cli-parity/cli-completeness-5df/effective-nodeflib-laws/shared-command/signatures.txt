@@ -1,0 +1,27 @@
+Patchelf.Elf.noDefaultLib_observable (e : ValidElfFile) (h : e.dynamic.isSome = true) :
+  ∃ dyn' v, (noDefaultLib e h).dynamic = some dyn' ∧ dyn'.flags1 = some v ∧ v &&& DF_1_NODEFLIB = DF_1_NODEFLIB
+Patchelf.Elf.noDefaultLib_insert_value (e : ValidElfFile) (h : e.dynamic.isSome = true) (dyn : DynamicSection e.dynstr)
+  (hDyn : e.dynamic = some dyn) (hNone : dyn.flags1 = none) :
+  ∃ dyn', (noDefaultLib e h).dynamic = some dyn' ∧ dyn'.flags1 = some DF_1_NODEFLIB
+Patchelf.Elf.noDefaultLib_mutate_value (e : ValidElfFile) (h : e.dynamic.isSome = true) (dyn : DynamicSection e.dynstr)
+  (hDyn : e.dynamic = some dyn) (v : UInt64) (hSome : dyn.flags1 = some v) :
+  ∃ dyn', (noDefaultLib e h).dynamic = some dyn' ∧ dyn'.flags1 = some (v ||| DF_1_NODEFLIB)
+Patchelf.Elf.noDefaultLib_observable_strong (e : ValidElfFile) (h : e.dynamic.isSome = true) :
+  ∃ dyn dyn',
+    e.dynamic = some dyn ∧
+      (noDefaultLib e h).dynamic = some dyn' ∧
+        ((∃ v, dyn.flags1 = some v ∧ dyn'.flags1 = some (v ||| DF_1_NODEFLIB)) ∨
+          dyn.flags1 = none ∧ dyn'.flags1 = some DF_1_NODEFLIB)
+Patchelf.Elf.addDebugTag_observable (e : ValidElfFile) (h : e.dynamic.isSome = true) :
+  ∃ dyn', (addDebugTag e h).dynamic = some dyn' ∧ dyn'.debug.isSome = true
+Patchelf.Elf.addDebugTag_idempotent_value (e : ValidElfFile) (h : e.dynamic.isSome = true)
+  (dyn : DynamicSection e.dynstr) (hDyn : e.dynamic = some dyn) (v : UInt64) (hv : dyn.debug = some v) :
+  ∃ dyn', (addDebugTag e h).dynamic = some dyn' ∧ dyn'.debug = some v
+Patchelf.Elf.addDebugTag_insert_value (e : ValidElfFile) (h : e.dynamic.isSome = true) (dyn : DynamicSection e.dynstr)
+  (hDyn : e.dynamic = some dyn) (hNone : dyn.debug = none) :
+  ∃ dyn', (addDebugTag e h).dynamic = some dyn' ∧ dyn'.debug = some 0
+Patchelf.Elf.addDebugTag_observable_strong (e : ValidElfFile) (h : e.dynamic.isSome = true) :
+  ∃ dyn dyn',
+    e.dynamic = some dyn ∧
+      (addDebugTag e h).dynamic = some dyn' ∧
+        ((∃ v, dyn.debug = some v ∧ dyn'.debug = some v) ∨ dyn.debug = none ∧ dyn'.debug = some 0)
