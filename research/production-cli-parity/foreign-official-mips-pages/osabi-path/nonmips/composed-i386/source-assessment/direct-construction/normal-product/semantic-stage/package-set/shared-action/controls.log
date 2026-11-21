@@ -1,0 +1,24 @@
+actual-main.elf [[1, 29], [1, 29], [1, 29]] accepts=true
+upstream.elf [[29, 1], [29, 1], [29, 1]] accepts=true
+different-mode.elf [[15, 1], [15, 1], [15, 1]] accepts=false
+duplicate-role accepts=true
+missing-role accepts=false
+simultaneous-last-wins accepts=true
+nonpath-relative-order accepts=false
+absent-plus-empty accepts=true
+present-plus-empty accepts=true
+leading-nul-counted accepts=true
+leading-nul-requires-presence accepts=false
+remove-all-paths accepts=true
+Main source.elf linux=false force=false both orders size=11424
+Main source.elf linux=false force=true both orders size=11424
+Main source.elf linux=true force=false both orders size=11424
+Main source.elf linux=true force=true both orders size=11424
+Main 200-200-200 linux=false force=false both orders size=11424
+Main 200-200-200 linux=false force=true both orders size=11424
+Main 200-200-200 linux=true force=false both orders size=11424
+Main 200-200-200 linux=true force=true both orders size=11424
+Main 208-240-200 linux=false force=false both orders size=11424
+Main 208-240-200 linux=false force=true both orders size=11424
+Main 208-240-200 linux=true force=false both orders size=11424
+Main 208-240-200 linux=true force=true both orders size=11424

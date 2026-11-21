@@ -1,0 +1,292 @@
+--- a/Patchelf/Elf/ClassPlacement.lean
++++ b/Patchelf/Elf/ClassPlacement.lean
+@@ -259,18 +259,37 @@
+ def setPathRefs (tag : Nat) (name : Option α) (refs : Array (Nat × α)) :=
+   refs.map fun (k,s) => if pathTag k then (tag,name.getD s) else (k,s)
+ 
++abbrev StringRefs := Array (Nat × ByteArray)
++
++/-- Ordered names that survive a path request, and the independently ordered paths. -/
++structure PathRoleValue where
++  retained : StringRefs
++  paths : StringRefs
++  deriving BEq, DecidableEq
++
++attribute [local instance] byteArrayLawfulBEq in
++deriving instance ReflBEq, LawfulBEq for PathRoleValue
++
++def observePathRole (rows : StringRefs) : PathRoleValue :=
++  let (paths, retained) := rows.partition (fun r => pathTag r.1)
++  ⟨retained, paths⟩
++
++def PathRoleValue.request (requested : Option (Nat × ByteArray))
++    (names : List (ByteArray × ByteArray)) (old : PathRoleValue) : PathRoleValue :=
++  let retained := if names.isEmpty then old.retained else old.retained.map fun (k,n) =>
++    (k, if k == 1 then (names.reverse.lookup n).getD n else n)
++  let paths := match requested with
++    | none => #[]
++    | some (tag,text) => if text.isEmpty && old.paths.isEmpty then #[]
++      else #[(tag,(StringTable.findNullFrom text 0 0).getD text)]
++  ⟨retained,paths⟩
++
+ /-- Compare each source role with its own resulting search path and retained names. -/
+-def checkPathRoleRequest (before after : List (Array (Nat × ByteArray)))
+-    (requested : Option (Nat × ByteArray)) (names : List (ByteArray × ByteArray)) : Except String Unit := do
+-  let kept := fun (rows : Array (Nat × ByteArray)) => rows.filter (fun (k,_) => !pathTag k)
+-  let paths := fun (rows : Array (Nat × ByteArray)) => rows.filter (fun (k,_) => pathTag k)
+-  need (before.length == after.length && (before.zip after).all fun (old,new) =>
+-    let expected := (kept old).map fun (k,name) => (k, if k == 1 then (names.reverse.lookup name).getD name else name)
+-    let wanted := match requested with
+-      | none => #[]
+-      | some (tag,text) => if text.isEmpty && (paths old).isEmpty then #[]
+-        else #[(tag,(StringTable.findNullFrom text 0 0).getD text)]
+-    kept new == expected && paths new == wanted) "published dynamic strings differ from their role requests"
++def checkPathRoleRequest (before after : List StringRefs)
++    (requested : Option (Nat × ByteArray)) (names : List (ByteArray × ByteArray)) : Except String Unit :=
++  need (before.length == after.length && before.isEqv after fun old new =>
++    observePathRole new == (observePathRole old).request requested names)
++    "published dynamic strings differ from their role requests"
+ 
+ /-- Set or remove the path while retaining each role’s ordered nonpath names,
+ including simultaneous dependency replacements. -/
+--- /dev/null
++++ b/RoleEquations.lean
+@@ -0,0 +1,46 @@
++import Patchelf.Elf.ClassPlacement
++open Patchelf Elf ClassView
++local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
++
++namespace Patchelf.Elf.ClassView
++private theorem partitionFrom (p : α → Bool) (xs : List α) (a b : Array α) :
++    xs.foldl (fun (s : MProd (Array α) (Array α)) x =>
++      if p x then ⟨s.fst.push x,s.snd⟩ else ⟨s.fst,s.snd.push x⟩) ⟨a,b⟩ =
++      ⟨a ++ (xs.filter p).toArray, b ++ (xs.filter fun x => !p x).toArray⟩ := by
++  induction xs generalizing a b with
++  | nil => simp
++  | cons x xs ih =>
++    cases h : p x <;> simp [h,ih] <;> congr 1 <;> apply Array.toList_inj.mp <;> simp
++
++theorem partition_filters (rows : Array α) (p : α → Bool) :
++    rows.partition p = (rows.filter p, rows.filter fun x => !(p x)) := by
++  obtain ⟨xs⟩ := rows
++  simp [Array.partition,←apply_ite]
++  rw [partitionFrom p xs #[] #[]]
++  simp
++
++@[simp] theorem observe_eq (rows : StringRefs) :
++    observePathRole rows = ⟨rows.filter (fun r => !pathTag r.1), rows.filter (fun r => pathTag r.1)⟩ := by
++  simp [observePathRole,partition_filters]
++
++theorem roleMapEq (old fresh : List StringRefs) (req names) :
++    old.isEqv fresh (fun a b => observePathRole b == (observePathRole a).request req names) =
++      decide (fresh.map observePathRole = old.map (PathRoleValue.request req names ∘ observePathRole)) := by
++  induction old generalizing fresh with
++  | nil => cases fresh <;> rfl
++  | cons a old ih => cases fresh with
++    | nil => rfl
++    | cons b fresh =>
++      rw [List.isEqv_cons₂, ih]
++      simp [Bool.beq_eq_decide_eq]
++
++theorem checker_iff (old fresh : List StringRefs) (req names) :
++    checkPathRoleRequest old fresh req names = .ok () ↔
++    fresh.map observePathRole = old.map (PathRoleValue.request req names ∘ observePathRole) := by
++  rw [checkPathRoleRequest,roleMapEq]
++  by_cases h : fresh.map observePathRole = old.map (PathRoleValue.request req names ∘ observePathRole)
++  · have len := congrArg List.length h
++    simp [h,show old.length=fresh.length by simpa using len.symm,need,pure,Except.pure]
++  · simp [h,need,throw]
++
++end Patchelf.Elf.ClassView
+--- a/OrderedMeaning.lean
++++ b/OrderedMeaning.lean
+@@ -1,17 +1,7 @@
++import RoleEquations
+ import Patchelf.Elf.SourceInsertion.ReadPlan
+ open Patchelf Elf ClassView StoredNeeded I386Insertion I386Image
+ namespace PoolAppend
+-private theorem checked {orig dst : ByteArray} {before after} {v u : View}
+-    (hv : view orig=Except.ok v) (hu : view dst=Except.ok u)
+-    (old : v.stringRoles orig keep=Except.ok before) (new : u.stringRoles dst keep=Except.ok after)
+-    (ok : checkPathRoleRequest before after req []=Except.ok ()) :
+-    checkPathStringRoles orig dst req [] keep=Except.ok () := by
+-  by_cases identity : (orig[4]? != some 1 || orig[5]? != some 1)=true
+-  · simp [checkPathStringRoles,identity,pure,Except.pure]
+-  by_cases pages : (v.i386Pages orig).isSome=true
+-  · simp [checkPathStringRoles,identity,hv,hu,pages,old,new,ok,bind,Except.bind,pure,Except.pure]
+-  · simp [checkPathStringRoles,identity,hv,pages,bind,Except.bind,pure,Except.pure]
+-
+ /-- The original and ABI-staged source must agree on the enrolled names. Only
+     source rows are inspected to establish the effect of the counted append. -/
+ def Prepared.orderedNames (o : Source staged raw) (q : Prepared o tag page)
+@@ -21,7 +11,8 @@
+       (do (← view original).stringRoles original enrolled)=Except.ok [refs,refs,refs] ∧
+       (do (← view (q.stage.model o).out).stringRoles (q.stage.model o).out enrolled)=
+         .ok (List.replicate 3 (refs.push (tag,InterpSection.visible raw))) ∧
+-      checkPathStringRoles original (q.stage.model o).out (some (tag,raw)) [] enrolled=Except.ok () ∧ refs.filter (fun r => pathTag r.1)=#[]} := do
++      (List.replicate 3 (refs.push (tag,InterpSection.visible raw))).map observePathRole =
++        [refs,refs,refs].map (PathRoleValue.request (some (tag,raw)) [] ∘ observePathRole)} := do
+   let p := q.stage.model o
+   let ⟨before,sourceRead⟩ ← getRead (v.stringRoles original enrolled)
+   let plan ← q.readPlan o s enrolled
+@@ -29,17 +20,17 @@
+   let new := refs.push (tag,InterpSection.visible raw)
+   have fresh : p.v.stringRoles p.out enrolled=Except.ok [new,new,new] := plan.roles
+   let ⟨agree⟩ ← demand (before=[refs,refs,refs] ∧ refs.filter (fun r => pathTag r.1)=#[]) "original and staged ordered pathless roles differ"
+-  have goal : checkPathRoleRequest [refs,refs,refs] [new,new,new] (some (tag,raw)) []=Except.ok () := by
+-    letI : LawfulBEq ByteArray := byteArrayLawfulBEq
++  have goal : [new,new,new].map observePathRole =
++      [refs,refs,refs].map (PathRoleValue.request (some (tag,raw)) [] ∘ observePathRole) := by
+     obtain ⟨_,_,_,nonempty,tags,_⟩ := q.profile
+     have pt : pathTag tag=true := by rcases tags with rfl|rfl <;> decide
+     have kept : refs.filter (fun r => !pathTag r.1)=refs := Array.filter_eq_self.mpr
+       (fun x hx => by simpa using Array.filter_eq_empty_iff.mp agree.2 x hx)
+-    simp [checkPathRoleRequest,new,pt,agree.2,kept,nonempty,
+-      InterpSection.visible,need,pure,Except.pure]
++    simp [PathRoleValue.request,new,pt,agree.2,kept,nonempty,
++      InterpSection.visible]
+   have originalRows := sourceRead.trans (congrArg Except.ok agree.1)
+   return ⟨refs,by simp [sourceView,originalRows,bind,Except.bind],
+     by simpa only [s.geometry.parsed,bind,Except.bind,List.replicate_succ,List.replicate_zero] using fresh,
+-    checked sourceView s.geometry.parsed originalRows fresh goal,agree.2⟩
++    by simpa only [List.replicate_succ,List.replicate_zero] using goal⟩
+ end PoolAppend
+ #print axioms PoolAppend.Prepared.orderedNames
+--- a/Constructed.lean
++++ b/Constructed.lean
+@@ -2,11 +2,10 @@
+ import ObjectGuard
+ import OriginalRelocations
+ import OrderedMeaning
+-import PathlessAppend
+ import ImportGuard
+ import SourceRights
+ import SourcePayload
+-open Patchelf Elf ClassView StoredNeeded CLI I386Image I386Process
++open Patchelf Elf ClassView StoredNeeded CLI I386Image
+ namespace I386Construction
+ set_option smartUnfolding false
+ private theorem roleRead (seen : view out=.ok v)
+@@ -21,12 +20,11 @@
+   cache : (∃ s, (noRuntimeCache input.size).run input=.ok ((),s)) ∧ (∃ s, (noRuntimeCache out.size).run out=.ok ((),s))
+   os : ∃ a b, osPathPayloads input=.ok a ∧ osPathPayloads out=.ok b ∧ (a==b)=true
+   abi : out[7]?=some code
+-  oldRoles : List Refs
+-  newRoles : List Refs
++  oldRoles : List StringRefs
++  newRoles : List StringRefs
+   originalRows : before.stringRoles input pathStringTag=.ok oldRoles
+   finalRows : final.stringRoles out pathStringTag=.ok newRoles
+-  count : oldRoles.length=newRoles.length
+-  each : ∀ pair ∈ oldRoles.zip newRoles, retained pair.2=retained pair.1 ∧ paths pair.2=wanted pair.1 tag text
++  roles : newRoles.map observePathRole = oldRoles.map (PathRoleValue.request (some (tag,text)) [] ∘ observePathRole)
+   relocations : retainRuntimeRelocations input out=.ok ()
+   segments : ∀ i : Fin before.segments.size, finishKind before.segments[i]=true →
+     ∃ target, final.segments[i.val]?=some target ∧ target.file.bytes out=before.segments[i].file.bytes input
+@@ -52,30 +50,15 @@
+   let importsRead ← ImportPlacement.atPrepared input text p (q.rows o) s
+   have imports := ImportPlacement.guard_of_reads importsRead.property.1 importsRead.property.2
+   let oldRoles := [names.val,names.val,names.val]
+-  let newRoles := oldRoles.map (fun xs => I386Process.append xs tag text)
+-  have nonempty := q.profile.2.2.2.1
+-  have mode : pathTag tag=true := by
+-    rcases q.profile.2.2.2.2.1 with h|h <;> rw [h] <;> decide
+-  have oldRead : before.stringRoles input pathStringTag=.ok oldRoles := by
+-    simpa [sourceView,bind,Except.bind,oldRoles] using names.property.1
+-  have newRead : p.v.stringRoles p.out pathStringTag=.ok newRoles := by
+-    have reading := roleRead s.geometry.parsed names.property.2.1
+-    have arrays : newRoles=List.replicate 3 (names.val.push (tag,InterpSection.visible text)) := by
+-      simp only [newRoles,oldRoles,List.map_cons,List.map_nil,I386Process.append,nonempty,Bool.false_eq_true,if_false,
+-        List.replicate_succ,List.replicate_zero,InterpSection.visible]
+-    exact reading.trans (congrArg Except.ok arrays.symm)
+-  have each : ∀ pair ∈ oldRoles.zip newRoles, retained pair.2=retained pair.1 ∧ paths pair.2=wanted pair.1 tag text := by
+-    apply I386Process.pathlessEach oldRoles ?_ mode
+-    intro xs hx
+-    simp only [oldRoles,List.mem_cons,List.not_mem_nil,or_false,or_self] at hx
+-    subst xs
+-    exact names.property.2.2.2
++  let newRoles := List.replicate 3 (names.val.push (tag,InterpSection.visible text))
++  have oldRead := roleRead sourceView names.property.1
++  have newRead := roleRead s.geometry.parsed names.property.2.1
+   let ⟨cache⟩ ← CacheRights.admit input p s.frame
+   let ⟨payload⟩ ← p.osReads input s.frame
+   let ⟨assigned⟩ ← demand ((p.datum 8)[7]?=some code) "assigned OSABI byte differs from request"
+   return ⟨(q.stage.model o).out,⟨⟨(q.stage.model o).v,(q.stage.model o).parsed s.frame,
+     ⟨objects.val,objects.property⟩,⟨cache.original,cache.emitted⟩,payload,(p.abi s.frame).trans assigned,
+-    oldRoles,newRoles,oldRead,newRead,(by simp [newRoles]),each,relocs,(by
++    oldRoles,newRoles,oldRead,newRead,names.property.2.2,relocs,(by
+       intro i hi
+       obtain ⟨target,found,_,same⟩ := segments i hi
+       exact ⟨target,found,same⟩),⟨importsRead.val,importsRead.property⟩,imports,⟨plan.effect,PoolAppend.Direct.construct_of_prepare plan ready⟩⟩⟩⟩
+--- a/I386Process.lean
++++ b/I386Process.lean
+@@ -1,7 +1,7 @@
+ import I386Order
+ import I386Publish
+ import I386Class
+-import I386Roles
++import RoleEquations
+ import OrderMain
+ import AbiCompact
+ import AbiLiteralChars
+@@ -32,20 +32,19 @@
+   os : ∃ a b, osPathPayloads src = .ok a ∧ osPathPayloads out = .ok b ∧ (a==b)=true
+   names : pathNameSource src = .ok none
+   finalRead : view out = .ok finalView
+-  before : List Refs
+-  after : List Refs
++  before : List StringRefs
++  after : List StringRefs
+   readBefore : original.stringRoles src pathStringTag = .ok before
+   readAfter : finalView.stringRoles out pathStringTag = .ok after
+-  count : before.length = after.length
+-  each : ∀ pair ∈ before.zip after, retained pair.2 = retained pair.1 ∧
+-    paths pair.2 = wanted pair.1 (if force then 15 else 29) text
++  roles : after.map observePathRole =
++    before.map (PathRoleValue.request (some (if force then 15 else 29,text)) [] ∘ observePathRole)
+ 
+ theorem Realization.reader (r : Realization src text out force code) :
+     checkPathStringRoles src out (some (if force then 15 else 29,text)) [] pathStringTag = .ok () := by
+   unfold checkPathStringRoles
+   simp only [r.elf32,r.little,beq_self_eq_true,bne,Bool.not_true,Bool.false_or,
+     Bool.false_eq_true,if_false,r.originalRead,bind,Except.bind,pure,Except.pure]
+-  split <;> simp [r.readBefore,r.finalRead,r.readAfter,roleRequest r.count r.each]
++  split <;> simp [r.readBefore,r.finalRead,r.readAfter,(checker_iff ..).2 r.roles]
+ 
+ /-- Literal normal command with the real handler retained for a different file read,
+     plus a real write and fresh-output chmod when the source matches. -/
+--- a/GroupedConstruction.lean
++++ b/GroupedConstruction.lean
+@@ -26,19 +26,17 @@
+   after := m.meaning.newRoles
+   readBefore := m.meaning.originalRows
+   readAfter := m.meaning.finalRows
+-  count := m.meaning.count
+-  each := m.meaning.each
++  roles := m.meaning.roles
+ 
+ /-- Assign OSABI and replace each role's path while preserving its ordered nonpath
+     names. The raw request determines absence or presence before projecting its first NUL. -/
+ structure PackageSet (src out text : ByteArray) (force : Bool) (code : UInt8) : Prop where
+   abi : out[7]? = some code
+-  roles : ∃ old fresh : List I386Process.Refs,
++  roles : ∃ old fresh : List StringRefs,
+     (do (← view src).stringRoles src pathStringTag) = Except.ok old ∧
+     (do (← view out).stringRoles out pathStringTag) = Except.ok fresh ∧
+-    old.length = fresh.length ∧ ∀ pair ∈ old.zip fresh,
+-      I386Process.retained pair.2 = I386Process.retained pair.1 ∧
+-      I386Process.paths pair.2 = I386Process.wanted pair.1 (if force then 15 else 29) text
++    fresh.map observePathRole = old.map
++      (PathRoleValue.request (some (if force then 15 else 29,text)) [] ∘ observePathRole)
+ 
+ /-- Independently project only the retained observations a client consumes. -/
+ structure Observations (src out : ByteArray) : Prop where
+@@ -63,7 +61,7 @@
+     Published src out text linux force where
+   package := ⟨m.meaning.abi, m.meaning.oldRoles,m.meaning.newRoles,
+     by simp only [m.seen,bind,Except.bind,m.meaning.originalRows],
+-    by simp only [m.meaning.read,bind,Except.bind,m.meaning.finalRows],m.meaning.count,m.meaning.each⟩
++    by simp only [m.meaning.read,bind,Except.bind,m.meaning.finalRows],m.meaning.roles⟩
+   retained := ⟨m.meaning.importValues,m.meaning.objects,m.meaning.os,m.meaning.cache,
+     m.meaning.relocations,m.before,m.meaning.final,m.seen,m.meaning.read,m.meaning.segments⟩
+   action := by
