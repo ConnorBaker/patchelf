@@ -19,3 +19,5 @@ python3 replay.py --repo /path/to/research-checkout --sdk-bin /path/to/lean-4.29
 ```
 
 Omit `--lib` to rehydrate and compile the exact 53 product sources too. The script uses one automatically removed subset, compiles all 15 research modules against the selected lower, kernel-checks the guard, regenerates every fixture and checks the original capture/shadow and new retained-role classifications. Source Git locations, all direct import bindings and selected four facets are recorded. A first replay completed compilation/kernel/capture but its final wrapper assertion compared a plain path label against an Option-valued filename formatter (and initially omitted the `.elf` suffix). Compilation, kernel and all computed classifications passed; the wrapper failures are preserved and the final formatter uses `getD ""`.
+
+The source and fixture recovery procedure lists the two local history refs and exact Git blob identities. [Replaying from a clean clone](../portable-sources.md)

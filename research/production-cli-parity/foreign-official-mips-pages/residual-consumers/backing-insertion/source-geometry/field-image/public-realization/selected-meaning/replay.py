@@ -174,7 +174,7 @@ with tempfile.TemporaryDirectory(prefix="mips-selected-meaning-") as temp:
         visit(name)
         return [len(reached),sum(ledger[n]["physical"] for n in reached),sum(len(ledger[n]["direct"]) for n in reached)]
     receipt("cost.json",{n:cost(n) for n in ["Patchelf.Elf.ClassPathSlot","ProductCompat","SelectedEq","CheckedCaller","PublicFile","MeaningCases"]})
-    occupied=gzip.decompress(blob("73ea49ca","research/production-cli-parity/mips-runtime-debug/selected-name-rights/fixtures/occupied-needed.elf.gz"))
+    occupied=gzip.decompress(blob("8d7683ef2f9375d7602b9f435108fb4ffeab51ae","research/production-cli-parity/mips-runtime-debug/selected-name-rights/fixtures/occupied-needed.elf.gz"))
     assert occupied[2008]==1
     original=stage/"provider.elf"
     original.write_bytes(gzip.decompress(blob("471decca","research/production-cli-parity/foreign-official-mips-pages/version-filename-origin/libfoo.gz")))

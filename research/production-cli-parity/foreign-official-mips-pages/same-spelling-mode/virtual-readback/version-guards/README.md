@@ -11,3 +11,5 @@ Three further inputs distinguish a physical resource from package meaning. At fi
 On f400bea0 the complete proof reaches 116 project modules, 24,132 physical Lean lines and 217 direct project imports. The class writer alone reaches 53 modules, 19,275 lines and 112 imports. Previous growth proofs bring placement machinery into the proof graph through symbol and version-key reuse. These figures measure source dependencies for this endpoint. The native executable was unchanged. [Compiler census](cost.json) · [Source and public artifact digests](bindings.json.gz)
 
 Run `python3 replay.py --product <f400-class-source-and-lib-prefix> --sdk-bin <lean-4.29.1-bin>`. The replay verifies the selected product and compiles the 64 supplementary modules in one temporary directory, checks each project import and public artifact, kernel-checks the result and regenerates the 26 controls. The successor that lifts this class result into the ordinary command is separately scoped. [Source bindings](sources.json.gz)
+
+The source and fixture recovery procedure lists the two local history refs and exact Git blob identities. [Replaying from a clean clone](../portable-sources.md)

@@ -31,10 +31,10 @@ def git(rev, path):
 def samples(work, dest):
     base = 'research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/'
     for name in ['fixtures.py','provider-prepared.gz','inputs.json']:
-        (work/name).write_bytes(git('83e09a3d', base+name))
+        (work/name).write_bytes(git('8d7683ef2f9375d7602b9f435108fb4ffeab51ae', base+name))
     subprocess.run(['python3', work/'fixtures.py', repo, dest], check=True)
     shared = {}
-    exec(git('83e09a3d', base+'replay.py').decode().split('def main(t):')[0], shared)
+    exec(git('8d7683ef2f9375d7602b9f435108fb4ffeab51ae', base+'replay.py').decode().split('def main(t):')[0], shared)
     original = (dest/'free.elf').read_bytes()
     for name in ['cache','split-different','split-order','two-active','watch-high','watch-low']:
         (dest/name).write_bytes(shared['prepare'](original,name))
