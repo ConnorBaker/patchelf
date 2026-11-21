@@ -1,0 +1,217 @@
+{
+  "old_union": {
+    "modules": 315,
+    "physical": 42627,
+    "nonblank": 38557,
+    "edges": 658
+  },
+  "new_union": {
+    "modules": 315,
+    "physical": 42650,
+    "nonblank": 38578,
+    "edges": 658
+  },
+  "roots": {
+    "ThreeCommands": {
+      "old": {
+        "modules": 276,
+        "physical": 40433,
+        "nonblank": 36503,
+        "edges": 589
+      },
+      "new": {
+        "modules": 276,
+        "physical": 40456,
+        "nonblank": 36524,
+        "edges": 589
+      }
+    },
+    "PackageCommands": {
+      "old": {
+        "modules": 269,
+        "physical": 40148,
+        "nonblank": 36237,
+        "edges": 571
+      },
+      "new": {
+        "modules": 269,
+        "physical": 40171,
+        "nonblank": 36258,
+        "edges": 571
+      }
+    },
+    "GroupMain": {
+      "old": {
+        "modules": 229,
+        "physical": 37937,
+        "nonblank": 34171,
+        "edges": 491
+      },
+      "new": {
+        "modules": 229,
+        "physical": 37960,
+        "nonblank": 34192,
+        "edges": 491
+      }
+    },
+    "PublicFile": {
+      "old": {
+        "modules": 198,
+        "physical": 36476,
+        "nonblank": 32809,
+        "edges": 437
+      },
+      "new": {
+        "modules": 198,
+        "physical": 36499,
+        "nonblank": 32830,
+        "edges": 437
+      }
+    },
+    "Standalone": {
+      "old": {
+        "modules": 200,
+        "physical": 36441,
+        "nonblank": 32779,
+        "edges": 436
+      },
+      "new": {
+        "modules": 200,
+        "physical": 36464,
+        "nonblank": 32800,
+        "edges": 436
+      }
+    },
+    "PublicFamily": {
+      "old": {
+        "modules": 222,
+        "physical": 37759,
+        "nonblank": 34008,
+        "edges": 469
+      },
+      "new": {
+        "modules": 222,
+        "physical": 37782,
+        "nonblank": 34029,
+        "edges": 469
+      }
+    },
+    "WidthPublication": {
+      "old": {
+        "modules": 232,
+        "physical": 38265,
+        "nonblank": 34479,
+        "edges": 490
+      },
+      "new": {
+        "modules": 232,
+        "physical": 38288,
+        "nonblank": 34500,
+        "edges": 490
+      }
+    },
+    "CrossedCommand": {
+      "old": {
+        "modules": 222,
+        "physical": 37787,
+        "nonblank": 34035,
+        "edges": 469
+      },
+      "new": {
+        "modules": 222,
+        "physical": 37810,
+        "nonblank": 34056,
+        "edges": 469
+      }
+    },
+    "CrossedSource": {
+      "old": {
+        "modules": 231,
+        "physical": 38222,
+        "nonblank": 34448,
+        "edges": 488
+      },
+      "new": {
+        "modules": 231,
+        "physical": 38245,
+        "nonblank": 34469,
+        "edges": 488
+      }
+    }
+  },
+  "changed_source": [
+    "Patchelf.Elf.MixedPathSpelling",
+    "Patchelf.Elf.NeededSpelling",
+    "Patchelf.Elf.StoredNeeded"
+  ],
+  "changed_artifact": [
+    "Patchelf.CLI",
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.PathOccurrences",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.PathSharing",
+    "Patchelf.CLI.RenameNames",
+    "Patchelf.Elf.ClassCacheInvalidation",
+    "Patchelf.Elf.ClassDynamicFlags",
+    "Patchelf.Elf.ClassDynamicRows",
+    "Patchelf.Elf.ClassNeeded",
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.ClassSoname",
+    "Patchelf.Elf.ClassSymbolVersions",
+    "Patchelf.Elf.MappedDefinitions",
+    "Patchelf.Elf.MappedPathSet",
+    "Patchelf.Elf.MappedPathStop",
+    "Patchelf.Elf.MappedRequirements",
+    "Patchelf.Elf.MappedVersym",
+    "Patchelf.Elf.MipsRuntime",
+    "Patchelf.Elf.MixedPathSpelling",
+    "Patchelf.Elf.NeededReplacement",
+    "Patchelf.Elf.NeededSpelling",
+    "Patchelf.Elf.Ops.ReplacePath",
+    "Patchelf.Elf.PathDynamicAdvance",
+    "Patchelf.Elf.PathIndexAssignments",
+    "Patchelf.Elf.PathProgramReads",
+    "Patchelf.Elf.PathSymbolNames",
+    "Patchelf.Elf.PathVersionNeeds",
+    "Patchelf.Elf.PathVersionPlacement",
+    "Patchelf.Elf.PathlessMemory",
+    "Patchelf.Elf.PrintedRunpath",
+    "Patchelf.Elf.ResolutionCache",
+    "Patchelf.Elf.ResolutionCacheIO",
+    "Patchelf.Elf.RuntimeNameCounts",
+    "Patchelf.Elf.RuntimePathStop",
+    "Patchelf.Elf.SectionNeeded",
+    "Patchelf.Elf.SourceInsertion.AllocationPrefix",
+    "Patchelf.Elf.SourceInsertion.AssignedSlice",
+    "Patchelf.Elf.SourceInsertion.ComputedStage",
+    "Patchelf.Elf.SourceInsertion.ConstructedPath",
+    "Patchelf.Elf.SourceInsertion.ElectedRecords",
+    "Patchelf.Elf.SourceInsertion.FinishSegments",
+    "Patchelf.Elf.SourceInsertion.GeometrySource",
+    "Patchelf.Elf.SourceInsertion.LinkedMeaning",
+    "Patchelf.Elf.SourceInsertion.LinkedReader",
+    "Patchelf.Elf.SourceInsertion.MappedPath",
+    "Patchelf.Elf.SourceInsertion.PairRecords",
+    "Patchelf.Elf.SourceInsertion.PairedRetention",
+    "Patchelf.Elf.SourceInsertion.PlacedFields",
+    "Patchelf.Elf.SourceInsertion.Prefix",
+    "Patchelf.Elf.SourceInsertion.Preparation",
+    "Patchelf.Elf.SourceInsertion.ProjectedDynamic",
+    "Patchelf.Elf.SourceInsertion.ProjectedTables",
+    "Patchelf.Elf.SourceInsertion.ProjectedView",
+    "Patchelf.Elf.SourceInsertion.QueryTrace",
+    "Patchelf.Elf.SourceInsertion.ReadPlan",
+    "Patchelf.Elf.SourceInsertion.Relocations",
+    "Patchelf.Elf.SourceInsertion.SpliceWindow",
+    "Patchelf.Elf.SourceInsertion.StageModel",
+    "Patchelf.Elf.SourceInsertion.WindowCache",
+    "Patchelf.Elf.StoredDynamicCapacity",
+    "Patchelf.Elf.StoredNeeded",
+    "Patchelf.Elf.StoredRunpathReader",
+    "Patchelf.Elf.StoredRunpathRemoval",
+    "Patchelf.Elf.StoredRunpathStop",
+    "Patchelf.Elf.VersionReference"
+  ]
+}
