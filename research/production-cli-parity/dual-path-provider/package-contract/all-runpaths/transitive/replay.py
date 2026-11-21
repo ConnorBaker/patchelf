@@ -67,6 +67,10 @@ def exercise(root):
     out.chmod(0o755);a,b=exe.read_bytes(),out.read_bytes()
     changes=[(i,v,w) for i,(v,w) in enumerate(zip(a,b)) if v!=w]
     assert len(a)==len(b) and len(changes)==1 and changes[0][1:]==(29,15)
+    for file, expected_tag in [(exe, 'RUNPATH'), (out, 'RPATH')]:
+        entries = run('readelf', '-dW', file, text=True).stdout.splitlines()
+        path_entry, = [row for row in entries if '(RUNPATH)' in row or '(RPATH)' in row]
+        assert f'({expected_tag})' in path_entry and f'[{localpath}]' in path_entry
     moved=root/'moved';pkg.rename(moved)
     obs={'source':hashlib.sha256(a).hexdigest(),'repaired':hashlib.sha256(b).hexdigest(),'changes':changes,'cases':{}}
     for kind in ['none','own']:
