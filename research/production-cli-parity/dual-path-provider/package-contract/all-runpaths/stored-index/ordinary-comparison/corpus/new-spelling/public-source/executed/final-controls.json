@@ -1,0 +1,38 @@
+[
+  {
+    "source": "bash",
+    "sha256": "7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519",
+    "request": "$ORIGIN/../lib",
+    "exit": 0,
+    "stdout": "source-certified and directly evaluated bytes 1178480\n",
+    "output_sha256": "dca3b4cc230c49e5d4554878ae26955794772363e3dc6507ec4eae79af65b7fc",
+    "sentinel_retained": false
+  },
+  {
+    "source": "exported",
+    "sha256": "eb76ce8f0516cc20b001cbe5dae055a3c32bab1b7674d40cd1af84704904f304",
+    "request": "Z",
+    "exit": 0,
+    "stdout": "declined not canonical exclusive slot\n",
+    "output_sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "sentinel_retained": true
+  },
+  {
+    "source": "version-slot",
+    "sha256": "55444970cf04f83865aeec71fbc237ca0879b2bed9b7bbc9108ad47d6de429f3",
+    "request": "$ORIGIN/providers",
+    "exit": 0,
+    "stdout": "declined not canonical exclusive slot\n",
+    "output_sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "sentinel_retained": true
+  },
+  {
+    "source": "truncated",
+    "sha256": "07eaff2011da38c5925564a9bad74487f7871fb8db2c1d5e1f61b795a3340bd2",
+    "request": "Z",
+    "exit": 0,
+    "stdout": "source-certified and directly evaluated bytes 67224\n",
+    "output_sha256": "985ccd8a4599be258ae8b8761c5093e91b2d206a8adb87bd533c60b26f62ce0a",
+    "sentinel_retained": false
+  }
+]
