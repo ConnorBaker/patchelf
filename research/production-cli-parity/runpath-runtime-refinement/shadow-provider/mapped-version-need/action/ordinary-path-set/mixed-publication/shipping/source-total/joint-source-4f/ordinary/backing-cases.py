@@ -20,6 +20,8 @@ with tempfile.TemporaryDirectory() as tmp, tarfile.open(a.archive) as arc:
         (root/"a"/output).write_bytes(arc.extractfile(name).read())
     inp = arc.extractfile("one").read()
     assert hashlib.sha256(inp).hexdigest()=="654a6800286f303707c1319dacb1080dcd1a35090020a286aa6a270ed8a2dba3"
+    (root/"b").mkdir()
+    (root/"b/libchoice.so").write_bytes(arc.extractfile("old.so").read())
     cases = []
     for name in ("both-b","both-b.section","busy.section","allbusy.section","linux.section","hold.section"):
         data = bytearray(inp.replace(b"$ORIGIN/a\0",b"$ORIGIN/b\0"))
@@ -33,6 +35,11 @@ with tempfile.TemporaryDirectory() as tmp, tarfile.open(a.archive) as arc:
         if name=="linux.section": data[7]=3
         src=root/name
         src.write_bytes(data)
+        src.chmod(0o755)
+        for bind in ([],["-E","LD_BIND_NOW=1"]):
+            observed = subprocess.run([a.qemu,"-L",a.sysroot,*bind,src],
+                                      env={"PATH":"/usr/bin:/bin","LC_ALL":"C"},capture_output=True)
+            assert observed.returncode == 35, observed.stderr
         cases.append(src)
         out=root/"dest"
         out.write_bytes(b"sentinel")
