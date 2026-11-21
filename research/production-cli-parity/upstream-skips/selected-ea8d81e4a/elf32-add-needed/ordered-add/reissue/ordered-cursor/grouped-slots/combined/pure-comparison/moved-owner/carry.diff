@@ -1,0 +1,81 @@
+--- ClassView.old
++++ ClassView.new
+@@ -237,2 +237,2 @@
+-def View.dynamicStringsWith (v : View) (bs : ByteArray) (read : RefReader α) :
+-    Except String (Array α) := do
++def View.withStringRows (v : View) (bs : ByteArray) (empty : Section → α)
++    (read : Section → ByteArray → Array (Nat × Nat) → Except String α) : Except String α := do
+@@ -240 +240 @@
+-  if dyn.kind == 8 then return #[]
++  if dyn.kind == 8 then return empty dyn
+@@ -244 +244,4 @@
+-  read (pool.file.bytes bs) (← v.format.rows bs dyn.file)
++  read dyn (pool.file.bytes bs) (← v.format.rows bs dyn.file)
++
++def View.dynamicStringsWith (v : View) (bs : ByteArray) (read : RefReader α) :=
++  v.withStringRows bs (fun _ => #[]) (fun _ => read)
+--- OrderedAdd.old
++++ OrderedAdd.new
+@@ -213,3 +213,13 @@
+-/-- The registered fixed traversal, the ordinary linked reader and both loaded traversals
+-    retain their own strings. A failed enrolled traversal reports its error. -/
+-def dependencyReadings (src : ByteArray) (q : Span) : Except String (List (List ByteArray)) := do
++structure NeededTable (origin : Type) where
++  owner : origin
++  rows : Array Row
++  names : List (Nat × ByteArray)
++
++structure DependencyTables where
++  view : View
++  layers : List LoadPages
++  fixed : NeededTable Nat
++  linked : NeededTable Section
++  loaded : List (NeededTable Nat)
++
++def dependencyTables (src : ByteArray) (q : Span) : Except String DependencyTables := do
+@@ -218,6 +228,16 @@
+-  let fixed ← neededAt v src ls q
+-  let linked ← v.dynamicStrings src (· == 1)
+-  let loaded ← (← v.i386ProgramRoles src ls).mapM fun origin => do
+-    let (_,rows) ← v.mappedDynamic src ls origin
+-    return (← mappedNames src ls rows).map Prod.snd
+-  return fixed :: linked.toList.map Prod.snd :: loaded
++  let loaded := fun (addr : Nat) (rows : Array Row) => do
++    return (⟨addr,rows,← mappedNames src ls rows⟩ : NeededTable Nat)
++  let fixed ← loaded q.pos (← v.activeRuntimeRows src q.pos q.len (some ls))
++  let linked ← v.withStringRows src (fun d => (⟨d,#[],[]⟩ : NeededTable Section)) fun d pool rows => do
++    let names ← readRefs (fun r => do return (r.2,(← readRef pool r).2)) rows (· == 1)
++    return ⟨d,rows,names.toList⟩
++  let active ← (← v.i386ProgramRoles src ls).mapM fun origin => do
++    let (addr,rows) ← v.mappedDynamic src ls origin
++    loaded addr rows
++  return ⟨v,ls,fixed,linked,active⟩
++
++def DependencyTables.readings (s : DependencyTables) :=
++  (s.fixed.names :: s.linked.names :: s.loaded.map (·.names)).map (List.map Prod.snd)
++
++def dependencyReadings (src : ByteArray) (q : Span) :=
++  DependencyTables.readings <$> dependencyTables src q
+--- Flags.old
++++ Flags.new
+@@ -918 +918 @@
+-def dependencySlots (src : ByteArray) (q : Span)
++def dependencySlots (src : ByteArray) (s : OrderedAdd.DependencyTables)
+@@ -920 +919,0 @@
+-  let some s ← MappedRequirements.elect src | throw "missing dependency roles"
+@@ -922,9 +921,6 @@
+-  let dyn ← v.section src ".dynamic"
+-  let linked ← v.format.rows src dyn.file
+-  let names := s.linked.toList.filter (·.1 == 1)
+-  let indices := linked.toList.filterMap fun (tag,n) => if tag == 1 then some n else none
+-  let mut ws ← neededSlots src v.format dyn.file.pos linked (indices.zip (names.map Prod.snd)) e
+-  let fixed ← v.activeRuntimeRows src q.pos q.len (some s.layers)
+-  for (va,rows) in (q.pos,fixed) :: s.roles.map (·.dynamic) do
+-    let span ← v.runtimeOrigin (some s.layers) src va ((rows.size+1)*v.format.dynamic.size)
+-    ws := ws ++ (← neededSlots src v.format span.pos rows (← OrderedAdd.mappedNames src s.layers rows) e)
++  let dyn := s.linked.owner
++  need (dyn.kind != 8) "no stored linked dependency table"
++  let mut ws ← neededSlots src v.format dyn.file.pos s.linked.rows s.linked.names e
++  for t in s.fixed :: s.loaded do
++    let span ← v.runtimeOrigin (some s.layers) src t.owner ((t.rows.size+1)*v.format.dynamic.size)
++    ws := ws ++ (← neededSlots src v.format span.pos t.rows t.names e)

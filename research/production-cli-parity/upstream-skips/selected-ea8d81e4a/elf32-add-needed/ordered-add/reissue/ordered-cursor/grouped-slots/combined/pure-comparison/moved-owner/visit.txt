@@ -1,0 +1,31 @@
+def eachDependencyTable (src : ByteArray) (q : Span)
+    (visit : View → List LoadPages → Sum Section Nat → Array Row → List (Nat × ByteArray) → Except String α) := do
+  let v ← view src
+  let some ls := v.i386Pages src | throw "missing dependency cursor pages"
+  let mapped := fun addr rows => do visit v ls (.inr addr) rows (← mappedNames src ls rows)
+  let fixed ← mapped q.pos (← v.activeRuntimeRows src q.pos q.len (some ls))
+  let linked ← v.withStringRows src (fun d => visit v ls (.inl d) #[] []) fun d pool rows => do
+    let names ← readRefs (fun r => do return (r.2,(← readRef pool r).2)) rows (· == 1)
+    visit v ls (.inl d) rows names.toList
+  let loaded ← (← v.i386ProgramRoles src ls).mapM fun origin => do
+    let (addr,rows) ← v.mappedDynamic src ls origin
+    mapped addr rows
+  return fixed :: linked :: loaded
+
+def dependencyReadings (src : ByteArray) (q : Span) :=
+  eachDependencyTable src q fun _ _ _ _ ns => pure (ns.map Prod.snd)
+
+def dependencySlots (src : ByteArray) (q : Span)
+    (e : OrderedAdd.DependencyEdit) : Except String ByteArray := do
+  let chunks ← OrderedAdd.eachDependencyTable src q fun v ls origin rows names => do
+    let (pos,reads) ← match origin with
+      | .inl dyn => do
+        need (dyn.kind != 8) "no stored linked dependency table"
+        pure (dyn.file.pos,v.compactionReads dyn)
+      | .inr addr => do
+        let span ← v.runtimeOrigin (some ls) src addr ((rows.size+1)*v.format.dynamic.size)
+        pure (span.pos,[])
+    return (← neededSlots src v.format pos rows names e,reads)
+  let fixed :: linked :: active := chunks | throw "missing registered dependency role"
+  let ordered := linked :: fixed :: active
+  DynamicRows.write src (ordered.flatMap Prod.fst) (ordered.flatMap Prod.snd)
