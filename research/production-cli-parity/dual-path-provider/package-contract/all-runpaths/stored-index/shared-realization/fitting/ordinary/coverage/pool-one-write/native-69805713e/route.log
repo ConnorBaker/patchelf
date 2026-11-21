@@ -1,0 +1,60 @@
+FILE	/tmp/patchelf-onepool-native-20261121/cases/watch0
+multiple	true
+supported-needs	false
+cache-absent	true
+counted	false
+preferred	error initial object data changed
+body-true	ok 200336
+body-false	error initial object data changed
+moveOrdinaryPool	error unsupported moved-pool cleanup source
+moveRawPool	ok 143960
+raw-check	ok 143960
+occurrence-check	error published search-path occurrences differ
+counted	true
+preferred	error initial object data changed
+body-true	ok 200336
+body-false	error initial object data changed
+moveOrdinaryPool	error unsupported moved-pool cleanup source
+moveRawPool	ok 143960
+raw-check	ok 143960
+occurrence-check	error counted path occurrence count differs
+FILE	/tmp/patchelf-onepool-native-20261121/cases/watch7
+multiple	true
+supported-needs	false
+cache-absent	true
+counted	false
+preferred	ok 200336
+body-true	ok 200336
+body-false	ok 200336
+moveOrdinaryPool	error unsupported moved-pool cleanup source
+moveRawPool	ok 143960
+raw-check	ok 143960
+occurrence-check	error published search-path occurrences differ
+counted	true
+preferred	ok 200336
+body-true	ok 200336
+body-false	ok 200336
+moveOrdinaryPool	error unsupported moved-pool cleanup source
+moveRawPool	ok 143960
+raw-check	ok 143960
+occurrence-check	error counted path occurrence count differs
+FILE	/tmp/patchelf-onepool-native-20261121/cases/ordered
+multiple	false
+supported-needs	false
+cache-absent	true
+counted	false
+preferred	error op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)
+body-true	error op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)
+body-false	error short spelling requires bounded supported consumers
+moveOrdinaryPool	error unsupported moved-pool cleanup source
+moveRawPool	ok 143960
+raw-check	error expected one runtime string-table coordinate
+occurrence-check	error expected one runtime string-table coordinate
+counted	true
+preferred	error op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)
+body-true	error op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)
+body-false	error expected one runtime string-table coordinate
+moveOrdinaryPool	error unsupported moved-pool cleanup source
+moveRawPool	ok 143960
+raw-check	error expected one runtime string-table coordinate
+occurrence-check	error expected one runtime string-table coordinate

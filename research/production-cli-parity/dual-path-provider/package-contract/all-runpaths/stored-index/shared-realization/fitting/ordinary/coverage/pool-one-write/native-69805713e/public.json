@@ -1,0 +1,1620 @@
+{
+  "source": "69805713e",
+  "patchSHA": "87f4b3aa18a15f0430a2c95ddf3b2706f64471b8e2610e90844153f912ff1f3b",
+  "candidateSHA": "a2daa4e6799acfec58d5635b9e6b0752904c3fd1ec09df0636fcd6f1750f6fec",
+  "selectedSHA": "e723ae6fde2df65c01f859151ab1155215b98d8e2d99cda6cc013f151d8024ec",
+  "cases": {
+    "watch0": {
+      "sourceSHA": "1cc4369315ff473a87c74d4578feefce2fb3727d307ca8351622cbb754ac7b92",
+      "source": {
+        "names": [
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            1,
+            "ld-linux-aarch64.so.1"
+          ],
+          [
+            14,
+            "libz.so.1"
+          ],
+          [
+            15,
+            "$ORIGIN/."
+          ],
+          [
+            15,
+            "$ORIGIN/."
+          ]
+        ],
+        "objects": [
+          {
+            "symbol": 25,
+            "name": "crti.o",
+            "owner": 20,
+            "value": 196016,
+            "file": 130480,
+            "byte": 16
+          },
+          {
+            "symbol": 39,
+            "name": "completed.0",
+            "owner": 23,
+            "value": 196616,
+            "file": 131080,
+            "byte": 71
+          }
+        ],
+        "pageOrigins": [
+          129976
+        ],
+        "pageTags": [
+          1
+        ]
+      },
+      "runs": {
+        "literal": {
+          "selected": {
+            "exit": 1,
+            "seconds": 0.7187621350167319,
+            "stdout": "",
+            "stderr": "patchelf: initial object data changed\n",
+            "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+            "sentinel": true,
+            "mode": 416,
+            "size": 8
+          },
+          "oneWrite": {
+            "exit": 1,
+            "seconds": 0.3449116440024227,
+            "stdout": "",
+            "stderr": "patchelf: initial object data changed\n",
+            "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+            "sentinel": true,
+            "mode": 416,
+            "size": 8
+          }
+        },
+        "counted": {
+          "selected": {
+            "exit": 1,
+            "seconds": 0.16382979799527675,
+            "stdout": "",
+            "stderr": "patchelf: initial object data changed\n",
+            "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+            "sentinel": true,
+            "mode": 416,
+            "size": 8
+          },
+          "oneWrite": {
+            "exit": 1,
+            "seconds": 0.1496708410559222,
+            "stdout": "",
+            "stderr": "patchelf: initial object data changed\n",
+            "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+            "sentinel": true,
+            "mode": 416,
+            "size": 8
+          }
+        }
+      }
+    },
+    "watch7": {
+      "sourceSHA": "e24549d7d29addc9dfcfd4871d0f0a7da66a5603ddbda6cdade39432f8771fbd",
+      "source": {
+        "names": [
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            1,
+            "ld-linux-aarch64.so.1"
+          ],
+          [
+            14,
+            "libz.so.1"
+          ],
+          [
+            15,
+            "$ORIGIN/."
+          ],
+          [
+            15,
+            "$ORIGIN/."
+          ]
+        ],
+        "objects": [
+          {
+            "symbol": 25,
+            "name": "crti.o",
+            "owner": 20,
+            "value": 196023,
+            "file": 130487,
+            "byte": 0
+          },
+          {
+            "symbol": 39,
+            "name": "completed.0",
+            "owner": 23,
+            "value": 196616,
+            "file": 131080,
+            "byte": 71
+          }
+        ],
+        "pageOrigins": [
+          129976
+        ],
+        "pageTags": [
+          1
+        ]
+      },
+      "runs": {
+        "literal": {
+          "selected": {
+            "exit": 0,
+            "seconds": 0.17100336507428437,
+            "stdout": "",
+            "stderr": "",
+            "sha": "2d9a97ab4ced89f88310a56cbbb745f8f4bec10b715b75774d61e24da2d79b02",
+            "sentinel": false,
+            "mode": 416,
+            "size": 200336,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libz.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/."
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 25,
+                  "name": "crti.o",
+                  "owner": 20,
+                  "value": 196023,
+                  "file": 130487,
+                  "byte": 0
+                },
+                {
+                  "symbol": 39,
+                  "name": "completed.0",
+                  "owner": 23,
+                  "value": 196616,
+                  "file": 131080,
+                  "byte": 71
+                }
+              ],
+              "pageOrigins": [
+                129976
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 0
+          },
+          "oneWrite": {
+            "exit": 0,
+            "seconds": 0.10160283709410578,
+            "stdout": "",
+            "stderr": "",
+            "sha": "2d9a97ab4ced89f88310a56cbbb745f8f4bec10b715b75774d61e24da2d79b02",
+            "sentinel": false,
+            "mode": 416,
+            "size": 200336,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libz.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/."
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 25,
+                  "name": "crti.o",
+                  "owner": 20,
+                  "value": 196023,
+                  "file": 130487,
+                  "byte": 0
+                },
+                {
+                  "symbol": 39,
+                  "name": "completed.0",
+                  "owner": 23,
+                  "value": 196616,
+                  "file": 131080,
+                  "byte": 71
+                }
+              ],
+              "pageOrigins": [
+                129976
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 0
+          }
+        },
+        "counted": {
+          "selected": {
+            "exit": 0,
+            "seconds": 0.1048826650949195,
+            "stdout": "",
+            "stderr": "",
+            "sha": "71813cccb7ced55b7df7b21cdf623f206271967b5b50b268268f0a350a04e9be",
+            "sentinel": false,
+            "mode": 416,
+            "size": 200336,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libz.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/."
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 25,
+                  "name": "crti.o",
+                  "owner": 20,
+                  "value": 196023,
+                  "file": 130487,
+                  "byte": 0
+                },
+                {
+                  "symbol": 39,
+                  "name": "completed.0",
+                  "owner": 23,
+                  "value": 196616,
+                  "file": 131080,
+                  "byte": 71
+                }
+              ],
+              "pageOrigins": [
+                129976
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 1
+          },
+          "oneWrite": {
+            "exit": 0,
+            "seconds": 0.08494182000868022,
+            "stdout": "",
+            "stderr": "",
+            "sha": "71813cccb7ced55b7df7b21cdf623f206271967b5b50b268268f0a350a04e9be",
+            "sentinel": false,
+            "mode": 416,
+            "size": 200336,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libz.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/."
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 25,
+                  "name": "crti.o",
+                  "owner": 20,
+                  "value": 196023,
+                  "file": 130487,
+                  "byte": 0
+                },
+                {
+                  "symbol": 39,
+                  "name": "completed.0",
+                  "owner": 23,
+                  "value": 196616,
+                  "file": 131080,
+                  "byte": 71
+                }
+              ],
+              "pageOrigins": [
+                129976
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 1
+          }
+        }
+      }
+    },
+    "ordered": {
+      "sourceSHA": "aba41280b185513aff39ad65de50e1e2addb38c4c66002e9043a39c2031d57bb",
+      "source": {
+        "names": [
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            1,
+            "ld-linux-aarch64.so.1"
+          ],
+          [
+            14,
+            "libz.so.1"
+          ],
+          [
+            15,
+            "$ORIGIN/."
+          ]
+        ],
+        "objects": [
+          {
+            "symbol": 39,
+            "name": "completed.0",
+            "owner": 23,
+            "value": 196616,
+            "file": 131080,
+            "byte": 71
+          }
+        ],
+        "pageOrigins": [
+          129976
+        ],
+        "pageTags": [
+          1
+        ]
+      },
+      "runs": {
+        "literal": {
+          "selected": {
+            "exit": 1,
+            "seconds": 0.11041919107083231,
+            "stdout": "",
+            "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+            "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+            "sentinel": true,
+            "mode": 416,
+            "size": 8
+          },
+          "oneWrite": {
+            "exit": 1,
+            "seconds": 0.09215287596452981,
+            "stdout": "",
+            "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+            "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+            "sentinel": true,
+            "mode": 416,
+            "size": 8
+          }
+        },
+        "counted": {
+          "selected": {
+            "exit": 1,
+            "seconds": 0.06612402794416994,
+            "stdout": "",
+            "stderr": "patchelf: expected one runtime string-table coordinate\n",
+            "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+            "sentinel": true,
+            "mode": 416,
+            "size": 8
+          },
+          "oneWrite": {
+            "exit": 1,
+            "seconds": 0.06736253702547401,
+            "stdout": "",
+            "stderr": "patchelf: expected one runtime string-table coordinate\n",
+            "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+            "sentinel": true,
+            "mode": 416,
+            "size": 8
+          }
+        }
+      }
+    },
+    "shadow": {
+      "sourceSHA": "ccd83ea715e74cb4488c77e67b6ee79555607ccd07f35f789866dec524b87ad1",
+      "source": {
+        "names": [
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            1,
+            "ld-linux-aarch64.so.1"
+          ],
+          [
+            14,
+            "libz.so.1"
+          ],
+          [
+            15,
+            "$ORIGIN/."
+          ]
+        ],
+        "objects": [
+          {
+            "symbol": 39,
+            "name": "completed.0",
+            "owner": 23,
+            "value": 196616,
+            "file": 131080,
+            "byte": 71
+          }
+        ],
+        "pageOrigins": [
+          129976
+        ],
+        "pageTags": [
+          1
+        ]
+      },
+      "runs": {
+        "literal": {
+          "selected": {
+            "exit": 1,
+            "seconds": 0.11591304303146899,
+            "stdout": "",
+            "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+            "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+            "sentinel": true,
+            "mode": 416,
+            "size": 8
+          },
+          "oneWrite": {
+            "exit": 1,
+            "seconds": 0.061859324923716486,
+            "stdout": "",
+            "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+            "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+            "sentinel": true,
+            "mode": 416,
+            "size": 8
+          }
+        },
+        "counted": {
+          "selected": {
+            "exit": 1,
+            "seconds": 0.14556650700978935,
+            "stdout": "",
+            "stderr": "patchelf: expected one runtime string-table coordinate\n",
+            "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+            "sentinel": true,
+            "mode": 416,
+            "size": 8
+          },
+          "oneWrite": {
+            "exit": 1,
+            "seconds": 0.1562469940399751,
+            "stdout": "",
+            "stderr": "patchelf: expected one runtime string-table coordinate\n",
+            "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+            "sentinel": true,
+            "mode": 416,
+            "size": 8
+          }
+        }
+      }
+    },
+    "zstd": {
+      "sourceSHA": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "source": {
+        "names": [
+          [
+            1,
+            "libpthread.so.0"
+          ],
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            1,
+            "ld-linux-aarch64.so.1"
+          ],
+          [
+            14,
+            "libzstd.so.1"
+          ],
+          [
+            15,
+            "$ORIGIN/"
+          ]
+        ],
+        "objects": [
+          {
+            "symbol": 38,
+            "name": "completed.0",
+            "owner": 22,
+            "value": 1114216,
+            "file": 1048680,
+            "byte": 71
+          },
+          {
+            "symbol": 351,
+            "name": "x.0",
+            "owner": 22,
+            "value": 1114228,
+            "file": 1048692,
+            "byte": 102
+          }
+        ],
+        "pageOrigins": [
+          1045184
+        ],
+        "pageTags": [
+          1
+        ]
+      },
+      "runs": {
+        "literal": {
+          "selected": {
+            "exit": 0,
+            "seconds": 0.8643490420654416,
+            "stdout": "",
+            "stderr": "",
+            "sha": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+            "sentinel": false,
+            "mode": 416,
+            "size": 1103584,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libpthread.so.0"
+                ],
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libzstd.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 38,
+                  "name": "completed.0",
+                  "owner": 22,
+                  "value": 1114216,
+                  "file": 1048680,
+                  "byte": 71
+                },
+                {
+                  "symbol": 351,
+                  "name": "x.0",
+                  "owner": 22,
+                  "value": 1114228,
+                  "file": 1048692,
+                  "byte": 102
+                }
+              ],
+              "pageOrigins": [
+                1045184
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 0
+          },
+          "oneWrite": {
+            "exit": 0,
+            "seconds": 1.019775912980549,
+            "stdout": "",
+            "stderr": "",
+            "sha": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+            "sentinel": false,
+            "mode": 416,
+            "size": 1103584,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libpthread.so.0"
+                ],
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libzstd.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 38,
+                  "name": "completed.0",
+                  "owner": 22,
+                  "value": 1114216,
+                  "file": 1048680,
+                  "byte": 71
+                },
+                {
+                  "symbol": 351,
+                  "name": "x.0",
+                  "owner": 22,
+                  "value": 1114228,
+                  "file": 1048692,
+                  "byte": 102
+                }
+              ],
+              "pageOrigins": [
+                1045184
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 0
+          }
+        },
+        "counted": {
+          "selected": {
+            "exit": 0,
+            "seconds": 0.686762289959006,
+            "stdout": "",
+            "stderr": "",
+            "sha": "9ab5cddbf29ce497a10abb44089066935221e527447efc704213bda2ca0659f4",
+            "sentinel": false,
+            "mode": 416,
+            "size": 1103584,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libpthread.so.0"
+                ],
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libzstd.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 38,
+                  "name": "completed.0",
+                  "owner": 22,
+                  "value": 1114216,
+                  "file": 1048680,
+                  "byte": 71
+                },
+                {
+                  "symbol": 351,
+                  "name": "x.0",
+                  "owner": 22,
+                  "value": 1114228,
+                  "file": 1048692,
+                  "byte": 102
+                }
+              ],
+              "pageOrigins": [
+                1045184
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 1
+          },
+          "oneWrite": {
+            "exit": 0,
+            "seconds": 0.8928297869861126,
+            "stdout": "",
+            "stderr": "",
+            "sha": "9ab5cddbf29ce497a10abb44089066935221e527447efc704213bda2ca0659f4",
+            "sentinel": false,
+            "mode": 416,
+            "size": 1103584,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libpthread.so.0"
+                ],
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libzstd.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 38,
+                  "name": "completed.0",
+                  "owner": 22,
+                  "value": 1114216,
+                  "file": 1048680,
+                  "byte": 71
+                },
+                {
+                  "symbol": 351,
+                  "name": "x.0",
+                  "owner": 22,
+                  "value": 1114228,
+                  "file": 1048692,
+                  "byte": 102
+                }
+              ],
+              "pageOrigins": [
+                1045184
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 1
+          }
+        }
+      }
+    },
+    "z": {
+      "sourceSHA": "c99a8db846910b85d244c5a4188d7a45a3fb93f07cb80c9a4c646a16d7a48bf7",
+      "source": {
+        "names": [
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            1,
+            "ld-linux-aarch64.so.1"
+          ],
+          [
+            14,
+            "libz.so.1"
+          ],
+          [
+            15,
+            "$ORIGIN/."
+          ]
+        ],
+        "objects": [
+          {
+            "symbol": 39,
+            "name": "completed.0",
+            "owner": 23,
+            "value": 196616,
+            "file": 131080,
+            "byte": 71
+          }
+        ],
+        "pageOrigins": [
+          129976
+        ],
+        "pageTags": [
+          1
+        ]
+      },
+      "runs": {
+        "literal": {
+          "selected": {
+            "exit": 0,
+            "seconds": 0.1364463740028441,
+            "stdout": "",
+            "stderr": "",
+            "sha": "cba6502b980da4ffb76012755adfa3d0d00e827020126932fcf0b983c106542f",
+            "sentinel": false,
+            "mode": 416,
+            "size": 200336,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libz.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 39,
+                  "name": "completed.0",
+                  "owner": 23,
+                  "value": 196616,
+                  "file": 131080,
+                  "byte": 71
+                }
+              ],
+              "pageOrigins": [
+                129976
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 0
+          },
+          "oneWrite": {
+            "exit": 0,
+            "seconds": 0.18920334207359701,
+            "stdout": "",
+            "stderr": "",
+            "sha": "cba6502b980da4ffb76012755adfa3d0d00e827020126932fcf0b983c106542f",
+            "sentinel": false,
+            "mode": 416,
+            "size": 200336,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libz.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 39,
+                  "name": "completed.0",
+                  "owner": 23,
+                  "value": 196616,
+                  "file": 131080,
+                  "byte": 71
+                }
+              ],
+              "pageOrigins": [
+                129976
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 0
+          }
+        },
+        "counted": {
+          "selected": {
+            "exit": 0,
+            "seconds": 0.05690517392940819,
+            "stdout": "",
+            "stderr": "",
+            "sha": "4baff2b28a6ec6455e23b26265deefa14f4e08dc5906b9dc4ca391848e4b9281",
+            "sentinel": false,
+            "mode": 416,
+            "size": 200336,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libz.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 39,
+                  "name": "completed.0",
+                  "owner": 23,
+                  "value": 196616,
+                  "file": 131080,
+                  "byte": 71
+                }
+              ],
+              "pageOrigins": [
+                129976
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 1
+          },
+          "oneWrite": {
+            "exit": 0,
+            "seconds": 0.07396662700921297,
+            "stdout": "",
+            "stderr": "",
+            "sha": "4baff2b28a6ec6455e23b26265deefa14f4e08dc5906b9dc4ca391848e4b9281",
+            "sentinel": false,
+            "mode": 416,
+            "size": 200336,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libz.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 39,
+                  "name": "completed.0",
+                  "owner": 23,
+                  "value": 196616,
+                  "file": 131080,
+                  "byte": 71
+                }
+              ],
+              "pageOrigins": [
+                129976
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 1
+          }
+        }
+      }
+    },
+    "dup-last": {
+      "sourceSHA": "29ebabce0fe480a11edca8c987e974dc1e31224595a91b9c3a8d2bf3bb710945",
+      "source": {
+        "names": [
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            1,
+            "ld-linux-aarch64.so.1"
+          ],
+          [
+            14,
+            "libz.so.1"
+          ],
+          [
+            15,
+            "$ORIGIN/."
+          ],
+          [
+            15,
+            "$ORIGIN/."
+          ]
+        ],
+        "objects": [
+          {
+            "symbol": 39,
+            "name": "completed.0",
+            "owner": 23,
+            "value": 196616,
+            "file": 131080,
+            "byte": 71
+          }
+        ],
+        "pageOrigins": [
+          129976
+        ],
+        "pageTags": [
+          1
+        ]
+      },
+      "runs": {
+        "literal": {
+          "selected": {
+            "exit": 0,
+            "seconds": 0.09906331996899098,
+            "stdout": "",
+            "stderr": "",
+            "sha": "e4ce9385814d16024a6e105d781d8859a34b1dfb14c16563c62e99102c7c4189",
+            "sentinel": false,
+            "mode": 416,
+            "size": 200336,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libz.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/."
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 39,
+                  "name": "completed.0",
+                  "owner": 23,
+                  "value": 196616,
+                  "file": 131080,
+                  "byte": 71
+                }
+              ],
+              "pageOrigins": [
+                129976
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 0
+          },
+          "oneWrite": {
+            "exit": 0,
+            "seconds": 0.1808190098963678,
+            "stdout": "",
+            "stderr": "",
+            "sha": "e4ce9385814d16024a6e105d781d8859a34b1dfb14c16563c62e99102c7c4189",
+            "sentinel": false,
+            "mode": 416,
+            "size": 200336,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libz.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/."
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 39,
+                  "name": "completed.0",
+                  "owner": 23,
+                  "value": 196616,
+                  "file": 131080,
+                  "byte": 71
+                }
+              ],
+              "pageOrigins": [
+                129976
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 0
+          }
+        },
+        "counted": {
+          "selected": {
+            "exit": 0,
+            "seconds": 0.18650966393761337,
+            "stdout": "",
+            "stderr": "",
+            "sha": "2c8209109eaac6020712ce9d6e8833bf625deae0222ca14f7d3861f6a64de0c8",
+            "sentinel": false,
+            "mode": 416,
+            "size": 200336,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libz.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/."
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 39,
+                  "name": "completed.0",
+                  "owner": 23,
+                  "value": 196616,
+                  "file": 131080,
+                  "byte": 71
+                }
+              ],
+              "pageOrigins": [
+                129976
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 1
+          },
+          "oneWrite": {
+            "exit": 0,
+            "seconds": 0.18803963297978044,
+            "stdout": "",
+            "stderr": "",
+            "sha": "2c8209109eaac6020712ce9d6e8833bf625deae0222ca14f7d3861f6a64de0c8",
+            "sentinel": false,
+            "mode": 416,
+            "size": 200336,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libz.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/."
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 39,
+                  "name": "completed.0",
+                  "owner": 23,
+                  "value": 196616,
+                  "file": 131080,
+                  "byte": 71
+                }
+              ],
+              "pageOrigins": [
+                129976
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 1
+          }
+        }
+      }
+    },
+    "dup": {
+      "sourceSHA": "f7b5a27ac71336d5a7d9eb66802746803c60ae0face66acd9056adb7bf770ed4",
+      "source": {
+        "names": [
+          [
+            1,
+            "libc.so.6"
+          ],
+          [
+            1,
+            "ld-linux-aarch64.so.1"
+          ],
+          [
+            14,
+            "libz.so.1"
+          ],
+          [
+            15,
+            "$ORIGIN/."
+          ],
+          [
+            15,
+            "$ORIGIN/."
+          ]
+        ],
+        "objects": [
+          {
+            "symbol": 39,
+            "name": "completed.0",
+            "owner": 23,
+            "value": 196616,
+            "file": 131080,
+            "byte": 71
+          }
+        ],
+        "pageOrigins": [
+          129976
+        ],
+        "pageTags": [
+          1
+        ]
+      },
+      "runs": {
+        "literal": {
+          "selected": {
+            "exit": 0,
+            "seconds": 0.10637100099120289,
+            "stdout": "",
+            "stderr": "",
+            "sha": "a5c478f31cd493d29e791e4f9222a50f55e9319f200ae80018b1a0cf41496af3",
+            "sentinel": false,
+            "mode": 416,
+            "size": 200336,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libz.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/."
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 39,
+                  "name": "completed.0",
+                  "owner": 23,
+                  "value": 196616,
+                  "file": 131080,
+                  "byte": 71
+                }
+              ],
+              "pageOrigins": [
+                129976
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 0
+          },
+          "oneWrite": {
+            "exit": 0,
+            "seconds": 0.1070160010131076,
+            "stdout": "",
+            "stderr": "",
+            "sha": "a5c478f31cd493d29e791e4f9222a50f55e9319f200ae80018b1a0cf41496af3",
+            "sentinel": false,
+            "mode": 416,
+            "size": 200336,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libz.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/."
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 39,
+                  "name": "completed.0",
+                  "owner": 23,
+                  "value": 196616,
+                  "file": 131080,
+                  "byte": 71
+                }
+              ],
+              "pageOrigins": [
+                129976
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 0
+          }
+        },
+        "counted": {
+          "selected": {
+            "exit": 0,
+            "seconds": 0.1275996039621532,
+            "stdout": "",
+            "stderr": "",
+            "sha": "e0dceece418f12ca18b87f9400499ef82280f1e6831f77ea61671ec71e92512e",
+            "sentinel": false,
+            "mode": 416,
+            "size": 200336,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libz.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/."
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 39,
+                  "name": "completed.0",
+                  "owner": 23,
+                  "value": 196616,
+                  "file": 131080,
+                  "byte": 71
+                }
+              ],
+              "pageOrigins": [
+                129976
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 1
+          },
+          "oneWrite": {
+            "exit": 0,
+            "seconds": 0.24158224207349122,
+            "stdout": "",
+            "stderr": "",
+            "sha": "e0dceece418f12ca18b87f9400499ef82280f1e6831f77ea61671ec71e92512e",
+            "sentinel": false,
+            "mode": 416,
+            "size": 200336,
+            "observed": {
+              "names": [
+                [
+                  1,
+                  "libc.so.6"
+                ],
+                [
+                  1,
+                  "ld-linux-aarch64.so.1"
+                ],
+                [
+                  14,
+                  "libz.so.1"
+                ],
+                [
+                  15,
+                  "$ORIGIN/."
+                ],
+                [
+                  15,
+                  "$ORIGIN/../lib"
+                ]
+              ],
+              "objects": [
+                {
+                  "symbol": 39,
+                  "name": "completed.0",
+                  "owner": 23,
+                  "value": 196616,
+                  "file": 131080,
+                  "byte": 71
+                }
+              ],
+              "pageOrigins": [
+                129976
+              ],
+              "pageTags": [
+                1
+              ]
+            },
+            "validate": 0,
+            "fullCountedOccurrences": 1
+          }
+        }
+      }
+    }
+  }
+}
