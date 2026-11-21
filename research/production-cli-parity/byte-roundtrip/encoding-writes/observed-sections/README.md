@@ -14,6 +14,8 @@ The original source is Git revision `b61dc956`. The comparison is the single-fil
 | Full roundtrip proof, 25 project modules and 65 direct project imports | 15,199 | 14,739 | −460 |
 | All 159 tracked Lean files under `lean/`, including tests and the lakefile | 36,970 | 36,510 | −460 |
 
+The separate replay packet adds a 39-line Lean test driver. Charging those controls with the product leaves a net reduction of 421 Lean lines. It adds no proof adapters to the product or its callers.
+
 The roundtrip remains conditional. A raw NULL entry containing 99 can disclose byte 34 of the previous backing because the encoder skips that section. A NOBITS section with memory extent 17 can reopen even beyond file EOF. An overlong raw payload is rejected as a whole by the capacity-preserving writer, whereas reading the same range can return a clipped nonempty suffix. Two valid overlapping writes take their last bytes in order. Dynamic decoding returns early on the first DT_NULL. An empty table remains empty. These distinctions preclude a general assertion that every declared row or every declared window reopens to its requested value. [Controls](Sections.lean) and [earlier overlap tests](../Observe.lean).
 
 Run `python3 replay.py REPO SDK_BIN` with the pinned Lean 4.29.1 tools. The replay builds one small coherent project graph on fresh private facets, compiles both proof endpoints, checks the kernel and the literal normalized-operation theorem, and runs both controls on upstream's checked-in amd64 file. It does not mix facets from native Lake and direct Lean builds. The separately completed strict check on the 24 native dependency modules used the exact source and artifact hashes from the b61 normal Lake ledger.
