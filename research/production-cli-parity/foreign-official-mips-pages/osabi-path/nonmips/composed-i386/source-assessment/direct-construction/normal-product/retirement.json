@@ -1,0 +1,37 @@
+{
+  "status": "all owned scratch and pointers retired; no outstanding read leases",
+  "retirements": [
+    {
+      "scope": "superseded raw/flat prototype and role model donor",
+      "entries": 408,
+      "logicalBytes": 56916870
+    },
+    {
+      "scope": "old 391 product donor",
+      "regularFiles": 538,
+      "logicalBytes": 104334946
+    },
+    {
+      "scope": "normal535 proof/product VM scratch",
+      "regularFiles": 257,
+      "symlinks": 452,
+      "logicalBytes": 23438304,
+      "lastLinkAllocatedBytes": 15335424
+    },
+    {
+      "scope": "FE6e shared source/VM/fixture donor",
+      "regularFiles": 1114,
+      "symlinks": 0,
+      "logicalBytes": 397816364,
+      "lastLinkAllocatedBytes": 153325568
+    }
+  ],
+  "knownLastLinkAllocatedBytes": 168660992,
+  "logicalRetiredTotal": 582506484,
+  "notes": [
+    "Last-link allocated bytes were measured by device/inode and link count immediately before the final two deletions; no actual allocation claim is made for the first two retirements.",
+    "All named borrowers explicitly released before their input paths were retired.",
+    "Product535, normal product evidence, native8bc, public54d3 and raw historicalb34 are durable Git/archive inputs.",
+    "No cleanup script or dangling owned marker is retained."
+  ]
+}
