@@ -1,0 +1,362 @@
+{
+  "invalid-lost": {
+    "391": {
+      "status": 1,
+      "stderr": "patchelf: Tried to read file 'invalid' containing non UTF-8 data.",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    },
+    "candidate": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "1c4336cf3413fcd4c95df6127f208046ed1b1f220929a0aa629381c7b839a370",
+      "osabi": 3
+    },
+    "upstream": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "1c4336cf3413fcd4c95df6127f208046ed1b1f220929a0aa629381c7b839a370",
+      "osabi": 3
+    }
+  },
+  "invalid-wins": {
+    "391": {
+      "status": 1,
+      "stderr": "patchelf: Tried to read file 'invalid' containing non UTF-8 data.",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    },
+    "candidate": {
+      "status": 1,
+      "stderr": "patchelf: unrecognized OS ABI",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    },
+    "upstream": {
+      "status": 1,
+      "stderr": "patchelf: unrecognized OS ABI",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    }
+  },
+  "missing-lost": {
+    "391": {
+      "status": 1,
+      "stderr": "patchelf: getting info about 'missing': No such file or directory",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    },
+    "candidate": {
+      "status": 1,
+      "stderr": "patchelf: getting info about 'missing': No such file or directory",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    },
+    "upstream": {
+      "status": 1,
+      "stderr": "patchelf: getting info about 'missing': No such file or directory",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    }
+  },
+  "missing-wins": {
+    "391": {
+      "status": 1,
+      "stderr": "patchelf: getting info about 'missing': No such file or directory",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    },
+    "candidate": {
+      "status": 1,
+      "stderr": "patchelf: getting info about 'missing': No such file or directory",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    },
+    "upstream": {
+      "status": 1,
+      "stderr": "patchelf: getting info about 'missing': No such file or directory",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    }
+  },
+  "nul-lost": {
+    "391": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "1c4336cf3413fcd4c95df6127f208046ed1b1f220929a0aa629381c7b839a370",
+      "osabi": 3
+    },
+    "candidate": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "1c4336cf3413fcd4c95df6127f208046ed1b1f220929a0aa629381c7b839a370",
+      "osabi": 3
+    },
+    "upstream": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "1c4336cf3413fcd4c95df6127f208046ed1b1f220929a0aa629381c7b839a370",
+      "osabi": 3
+    }
+  },
+  "nul-wins": {
+    "391": {
+      "status": 1,
+      "stderr": "patchelf: unrecognized OS ABI",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    },
+    "candidate": {
+      "status": 1,
+      "stderr": "patchelf: unrecognized OS ABI",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    },
+    "upstream": {
+      "status": 1,
+      "stderr": "patchelf: unrecognized OS ABI",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    }
+  },
+  "empty": {
+    "391": {
+      "status": 1,
+      "stderr": "patchelf: unrecognized OS ABI",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    },
+    "candidate": {
+      "status": 1,
+      "stderr": "patchelf: unrecognized OS ABI",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    },
+    "upstream": {
+      "status": 1,
+      "stderr": "patchelf: unrecognized OS ABI",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    }
+  },
+  "raw-path": {
+    "391": {
+      "status": 1,
+      "stderr": "patchelf: getting info about '\ufffd': No such file or directory",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    },
+    "candidate": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "1c4336cf3413fcd4c95df6127f208046ed1b1f220929a0aa629381c7b839a370",
+      "osabi": 3
+    },
+    "upstream": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "1c4336cf3413fcd4c95df6127f208046ed1b1f220929a0aa629381c7b839a370",
+      "osabi": 3
+    }
+  },
+  "gnu-whitespace": {
+    "391": {
+      "status": 1,
+      "stderr": "patchelf: unrecognized OS ABI",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    },
+    "candidate": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "1c4336cf3413fcd4c95df6127f208046ed1b1f220929a0aa629381c7b839a370",
+      "osabi": 3
+    },
+    "upstream": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "1c4336cf3413fcd4c95df6127f208046ed1b1f220929a0aa629381c7b839a370",
+      "osabi": 3
+    }
+  },
+  "raw-literal-lost": {
+    "391": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+      "osabi": 0
+    },
+    "candidate": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+      "osabi": 0
+    },
+    "upstream": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+      "osabi": 0
+    }
+  },
+  "raw-literal-wins": {
+    "391": {
+      "status": 1,
+      "stderr": "patchelf: unrecognized OS ABI",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    },
+    "candidate": {
+      "status": 1,
+      "stderr": "patchelf: unrecognized OS ABI",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    },
+    "upstream": {
+      "status": 1,
+      "stderr": "patchelf: unrecognized OS ABI",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "osabi": null
+    }
+  },
+  "linux-sysv": {
+    "391": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+      "osabi": 0
+    },
+    "candidate": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+      "osabi": 0
+    },
+    "upstream": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+      "osabi": 0
+    }
+  },
+  "sysv-linux": {
+    "391": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "1c4336cf3413fcd4c95df6127f208046ed1b1f220929a0aa629381c7b839a370",
+      "osabi": 3
+    },
+    "candidate": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "1c4336cf3413fcd4c95df6127f208046ed1b1f220929a0aa629381c7b839a370",
+      "osabi": 3
+    },
+    "upstream": {
+      "status": 0,
+      "stderr": "",
+      "sha256": "1c4336cf3413fcd4c95df6127f208046ed1b1f220929a0aa629381c7b839a370",
+      "osabi": 3
+    }
+  },
+  "grouped-plain": {
+    "391": {
+      "status": 0,
+      "stderr": "",
+      "stdout": "",
+      "sha256": "6679180ebcb4a03b977a22fc41be88dcd64c7f44f3eb1d7d1bb93b9ed2f638ef"
+    },
+    "candidate": {
+      "status": 0,
+      "stderr": "",
+      "stdout": "",
+      "sha256": "6679180ebcb4a03b977a22fc41be88dcd64c7f44f3eb1d7d1bb93b9ed2f638ef"
+    },
+    "upstream": {
+      "status": 0,
+      "stderr": "",
+      "stdout": "",
+      "sha256": "c785dd1bd17f4254721f4d2b65b165014dfd20470f278cce9f1ccafa641dd9cb"
+    }
+  },
+  "grouped-lost": {
+    "391": {
+      "status": 1,
+      "stderr": "patchelf: Tried to read file 'invalid' containing non UTF-8 data.",
+      "stdout": "",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "candidate": {
+      "status": 0,
+      "stderr": "",
+      "stdout": "",
+      "sha256": "6679180ebcb4a03b977a22fc41be88dcd64c7f44f3eb1d7d1bb93b9ed2f638ef"
+    },
+    "upstream": {
+      "status": 0,
+      "stderr": "",
+      "stdout": "",
+      "sha256": "c785dd1bd17f4254721f4d2b65b165014dfd20470f278cce9f1ccafa641dd9cb"
+    }
+  },
+  "grouped-path-first": {
+    "391": {
+      "status": 1,
+      "stderr": "patchelf: Tried to read file 'invalid' containing non UTF-8 data.",
+      "stdout": "",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "candidate": {
+      "status": 0,
+      "stderr": "",
+      "stdout": "",
+      "sha256": "6679180ebcb4a03b977a22fc41be88dcd64c7f44f3eb1d7d1bb93b9ed2f638ef"
+    },
+    "upstream": {
+      "status": 0,
+      "stderr": "",
+      "stdout": "",
+      "sha256": "c785dd1bd17f4254721f4d2b65b165014dfd20470f278cce9f1ccafa641dd9cb"
+    }
+  },
+  "missing-input": {
+    "391": {
+      "status": 1,
+      "stderr": "patchelf: Tried to read file 'invalid' containing non UTF-8 data.",
+      "stdout": "",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "candidate": {
+      "status": 1,
+      "stderr": "patchelf: no such file or directory (error code: 4294967294)\n  file: missing-input",
+      "stdout": "",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "upstream": {
+      "status": 1,
+      "stderr": "patchelf: getting info about 'missing-input': No such file or directory",
+      "stdout": "",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    }
+  },
+  "print-before-abi": {
+    "391": {
+      "status": 1,
+      "stderr": "patchelf: Tried to read file 'invalid' containing non UTF-8 data.",
+      "stdout": "",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "candidate": {
+      "status": 1,
+      "stderr": "patchelf: unrecognized OS ABI",
+      "stdout": "System V\n",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "upstream": {
+      "status": 1,
+      "stderr": "patchelf: unrecognized OS ABI",
+      "stdout": "System V\n",
+      "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    }
+  }
+}

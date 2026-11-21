@@ -1,0 +1,23 @@
+# Last OS ABI operand in normal flag mode
+
+Product 3da4a0d52fce21ba648e4d8103601a333ef53ff4 adds five lines to 39196b7d. The parser resolves each argument file eagerly with the existing counted operand reader. It stores a valid UTF-8 string in the original FlagArgs representation. For invalid UTF-8 it stores empty text, which has the same “unrecognized OS ABI” outcome for this finite ASCII name table. Both remain present assignments and can override a previous valid value. The final lookup uses the last occurrence. Leading/trailing vertical tab and form feed now join space, tab, CR and LF in flagAbi, matching upstream's C-locale trim. An embedded NUL participates in whole-string equality. The legacy subcommand has a separate parser outside this change.
+
+The upstream implementation at 2b4b49d3 reads the complete argument file into a counted std::string, replaces newOsAbi for each occurrence, and interprets that string when apply-actions reaches the header edit. In the reference and the proposed caller, a missing argument file fails immediately even before a later valid occurrence. A readable invalid argument followed by a missing input file reaches the input error. Printing the original OS ABI before a winning invalid edit yields “System V” on stdout, reports “unrecognized OS ABI” and preserves the existing destination.
+
+OperandLaw.lean proves the actual parser's counted read and continuation on arbitrary remaining argv. Its literal law recovers the original .inl name for direct strings satisfying the parser's raw-argument and argument-file conditions. The existing literal SET parser proofs were compiled unchanged with their actual request constructor extracted from ModeFile. Three product modules were rebuilt. The complete Main cone remains 107 modules and 275 project edges, increasing from 31,620 to 31,625 physical lines and from 28,342 to 28,347 nonblank lines. The remaining 104 inherited artifacts and all 275 bound imports checked. Main, LiteralArgs and OperandLaw passed leanchecker.
+
+cases.json records 18 normal-command cases against the old 391 native executable, the selected C++ reference and the candidate's Lean interpreter. Thirteen isolated cases compare complete output bytes (or unchanged destination sentinels) across candidate and C++. They include both last-operand orders, raw file names and literals, embedded NUL, empty and C whitespace. Two additional grouped cases reach the same file as their own editor's plain GNU plus SET request, in both option placements. The candidate's grouped bytes equal 391's existing successful output (6679180e…). C++ chooses its own layout (c785dd1b…). The VM loads the original POSIX FFI; capture.c supplies the script's real raw process arguments, and the two boxed wrappers come from the actual generated FlagArgs C. This experiment used an existing 391 and C++ native and the proposed VM. Final native candidate validation belongs to the combined review.
+
+## Replay
+
+Run from this directory with Python 3, a C compiler for the interpreter FFI, the pinned Linux AArch64 Lean 4.29.1 SDK, the canonical research/product repository and a 391 source/facet tier. The parent graph is recorded in osabi-path/candidate at 89f76865. The source fixture is the archived 471decca guest, with the same single DYNAMIC row as flag-order.py. Pass decompressed, executable copies of the two binaries whose SHA-256 values cases.py checks.
+
+    python3 replay.py --sdk /path/to/sdk --repo /path/to/repo --base /path/to/391/lean --old /path/to/391/patchelf --upstream /path/to/reference-patchelf
+
+The replay applies product.patch, verifies the reduced source build against bindings.json.gz and reproduces the certified parser and three-way controls. The input file is checked after every invocation.
+
+## Limit of the prior scheduler comparison
+
+On the standalone command `--set-os-abi @gnu --output out source`, the file named gnu contains exactly 0b 47 6e 55 0c (VT, GnU, FF). 391 reports “unrecognized OS ABI” and preserves the sentinel. This candidate and upstream return status zero and publish EI_OSABI 3. This is an intentional change in flagAbi itself, including calls with a preconstructed textual FlagArgs operand. The earlier 391 no-SET-path scheduler equality does not carry over this edit on every preconstructed argument. The literal proof here preserves the parsed FlagArgs representation; it does not assert that applying an ABI name has unchanged results on all strings.
+
+During development, omission of the version file in the borrowed source layout and use of unboxed FFI symbols stopped two local trials before a usable CLI run. The replay supplies the pinned version file and extracts the two boxed wrappers directly from the generated selected FlagArgs C.

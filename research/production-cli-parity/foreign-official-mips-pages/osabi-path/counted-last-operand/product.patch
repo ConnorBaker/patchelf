@@ -1,0 +1,31 @@
+diff --git a/lean/Patchelf/CLI/FlagArgs.lean b/lean/Patchelf/CLI/FlagArgs.lean
+index 821ed3ed5..915b64ce4 100644
+--- a/lean/Patchelf/CLI/FlagArgs.lean
++++ b/lean/Patchelf/CLI/FlagArgs.lean
+@@ -143,7 +143,11 @@ where go : List String → FlagArgs → Nat → IO FlagCommand
+           let renames ← readMap v a.renames
+           go tail { a with renames, flags := arg :: a.flags } (index + 2)
+         else
+-          let value ← if arg == "--page-size" then pageSizeArg v else resolveValue v
++          let value ← if arg == "--page-size" then pageSizeArg v
++            else if arg == "--set-os-abi" then do
++              -- Every recognized ABI name is ASCII. Invalid UTF-8 and empty text both fail flagAbi.
++              pure <| (String.fromUTF8? (← resolvePathValue v (index + 1) process)).getD ""
++            else resolveValue v
+           go tail { a with values := (key, .inl value) :: a.values } (index + 2)
+     else
+       go rest { a with files := a.files.push arg } (index + 1)
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 3e156ac67..97a1be307 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -38,7 +38,8 @@ def flagAbiName (a : OsAbi) : String := Id.run do
+   return "0x" ++ digit (n.toNat / 16) ++ digit (n.toNat % 16)
+ 
+ def flagAbi (s : String) : IO OsAbi := do
+-  let name := s.trimAscii.toString.toLower
++  let space := fun (c : Char) => c.isWhitespace || c.toNat == 11 || c.toNat == 12
++  let name := ((s.toSlice.dropWhile space).dropEndWhile space).toString.toLower
+   let aliases := [("system-v", 0), ("sysv", 0), ("gnu", 3), ("gnu-hurd", 4), ("hurd", 4)]
+   let codes := aliases ++ abiNames.map fun (n, v) => (v.toLower, n)
+   let some code := codes.lookup name | throw <| IO.userError "unrecognized OS ABI"
