@@ -1,0 +1,177 @@
+--- a/Runtime.lean
++++ b/Runtime.lean
+@@ -106,28 +106,28 @@
+   mapped : RuntimePathStop.pool head src.size rows = .ok pool
+   names : refStrings (pool.bytes src) rows.toArray = .ok refs
+ 
+-theorem Rights.fresh (r : Rights src ws refs linkedRefs) : read (emit src ws) = .ok refs := by
++theorem Rights.observations (r : Rights src original refs linkedRefs) {frame : List Span} {rows : List Row} (lic : Licensed src ws frame)
++    (copied : ∀ s ∈ r.trace, s ∈ frame) (scan : Prefix src ws frame r.head rows)
++    (mapped : RuntimePathStop.pool r.head src.size rows = .ok r.pool) :
++    read (emit src ws) = refStrings (r.pool.bytes (emit src ws)) rows.toArray ∧
++    linkedRead (emit src ws) = refStrings (r.head.pool.file.bytes (emit src ws)) rows.toArray := by
+   have headers := (tables src.size).replay r.roots (dst := emit src ws)
+-    (fun s mem => emit_read r.license (r.copied s mem))
+-  have rows := rowsAt r.scan r.license r.same r.fits (Nat.min_le_left _ _)
+-  have poolEq := emit_read r.license r.poolCopied
+-  unfold read
+-  simp only [emit_size,headers,Bind.bind,Except.bind,r.election,r.table,r.origin,need,
+-    ↓reduceIte,rows]
+-  have mapped := r.mapped
+-  unfold RuntimePathStop.pool at mapped
+-  revert mapped
+-  cases uniqueValue r.rows 5 <;> cases uniqueValue r.rows 10 <;>
+-    simp_all [Bind.bind,Except.bind]
+-  intro _
+-  exact r.names
++    (fun s mem => emit_read lic (copied s mem))
++  constructor
++  · have decoded := rowsAt scan lic r.same r.fits (Nat.min_le_left _ _)
++    simp only [read,emit_size,headers,Bind.bind,Except.bind,r.election,r.table,r.origin,need,
++      ↓reduceIte,decoded]
++    unfold RuntimePathStop.pool at mapped
++    revert mapped
++    cases uniqueValue rows 5 <;> cases uniqueValue rows 10 <;> simp_all [Bind.bind,Except.bind,Pure.pure,Except.pure]
++  · have decoded := rowsAt scan lic rfl r.sectionFits (Nat.min_le_right _ _)
++    simp only [linkedRead,emit_size,headers,r.sectionElection,Bind.bind,Except.bind,
++      r.selectedSection,r.linkedPool,r.stringType,need,↓reduceIte,decoded,Pure.pure,Except.pure]
++
++theorem Rights.fresh (r : Rights src ws refs linkedRefs) : read (emit src ws) = .ok refs := by
++  rw [(r.observations r.license r.copied r.scan r.mapped).1, emit_read r.license r.poolCopied,r.names]
+ 
+ theorem Rights.linked (r : Rights src ws refs linkedRefs) : linkedRead (emit src ws) = .ok linkedRefs := by
+-  have headers := (tables src.size).replay r.roots (dst := emit src ws)
+-    (fun s mem => emit_read r.license (r.copied s mem))
+-  have rows := rowsAt r.scan r.license rfl r.sectionFits (Nat.min_le_right _ _)
+-  simp only [linkedRead,emit_size,headers,r.sectionElection,Bind.bind,Except.bind,
+-    r.selectedSection,r.linkedPool,r.stringType,need,↓reduceIte,rows]
+-  simpa only [emit_read r.license r.linkedCopied] using r.linkedNames
++  rw [(r.observations r.license r.copied r.scan r.mapped).2, emit_read r.license r.linkedCopied,r.linkedNames]
+ 
+ end RetagPackage
+--- a/RowEdit.lean
++++ b/RowEdit.lean
+@@ -31,10 +31,55 @@
+   all_goals try simp_all [Functor.map,Except.map,Pure.pure,Except.pure]
+   all_goals subst a <;> simp_all [path,placeWith]
+ 
+-private theorem collect (p : ByteArray) (w : ByteArray → ByteArray) (k : Nat → Nat) (h : Lifts p k w)
+-    (xs : List (Nat × Nat)) {ys} (hy : xs.filterMapM (readRow p) = .ok ys) :
++def Permits (p q : ByteArray) (k : Nat → Nat) (w : ByteArray → ByteArray) (b : Bool) (r : Nat × Nat) :=
++  ∀ a, readRow p r = .ok a → readRow q (placeWith k b r) = .ok (a.map (placeWith w b))
++
++def Covers (p q : ByteArray) (k : Nat → Nat) (w : ByteArray → ByteArray) : List (Nat × Nat) → Prop
++  | [] => True
++  | r::rs => Permits p q k w (editRows k rs).2 r ∧ Covers p q k w rs
++
++private theorem fromLookup {p q : ByteArray} {k : Nat → Nat} {w : ByteArray → ByteArray}
++    {b : Bool} {r : Nat × Nat}
++    (h : ∀ v, stringRefTag r.1 = true → (StringTable.mk p).lookup r.2 = some v →
++      (StringTable.mk q).lookup (placeWith k b r).2 = some (placeWith w b (r.1,v)).2) :
++    Permits p q k w b r := by
++  rintro a ha
++  rcases r with ⟨t,i⟩
++  by_cases h₁ : t=15 <;> by_cases h₂ : t=29 <;> subst_vars <;> try contradiction
++  all_goals cases hv : (StringTable.mk p).lookup i <;> cases b <;>
++    simp_all [readRow,readRef,path,placeWith,stringRefTag,Functor.map,Except.map,Pure.pure,Except.pure]
++  all_goals try split at ha
++  all_goals try simp_all [Functor.map,Except.map,Pure.pure,Except.pure,placeWith,path,stringRefTag]
++  all_goals subst a <;> simp_all [placeWith,path]
++
++/-- Only the NUL-inclusive window of each reached occurrence is inspected. -/
++def cover? (p q : ByteArray) (k : Nat → Nat) (w : ByteArray → ByteArray) :
++    (rs : List (Nat × Nat)) → Option {b : Bool // b = (editRows k rs).2 ∧ Covers p q k w rs}
++  | [] => some ⟨false,rfl,trivial⟩
++  | r::rs => do
++    let tail ← cover? p q k w rs
++    let b := tail.val
++    let done (h : Permits p q k w b r) : {flag : Bool // flag = (editRows k (r::rs)).2 ∧ Covers p q k w (r::rs)} :=
++      ⟨path r || b, by simp [b,editRows,tail.property.1], by
++        exact ⟨tail.property.1 ▸ h,tail.property.2⟩⟩
++    if enrolled : stringRefTag r.1 then
++      match old : (StringTable.mk p).lookup r.2 with
++      | none => return done (fromLookup (by simp [old]))
++      | some v =>
++        let i := (placeWith k b r).2
++        let value := (placeWith w b (r.1,v)).2
++        if wire : q.extract i (i+value.size+1) = value.push 0 then
++          if visible : (StringTable.findNullFrom value 0 0).getD value = value then
++            have result := (StringTable.lookup_of_stored_bytes q value i wire).trans (congrArg some visible)
++            return done (fromLookup (by intro a _ ha; cases old.symm.trans ha; exact result))
++          else none
++        else none
++    else return done (fromLookup (by simp [enrolled]))
++
++private theorem collect (p q : ByteArray) (w : ByteArray → ByteArray) (k : Nat → Nat)
++    (xs : List (Nat × Nat)) (h : Covers p q k w xs) {ys} (hy : xs.filterMapM (readRow p) = .ok ys) :
+     (editRows k xs).2 = (editRows w ys).2 ∧
+-    (editRows k xs).1.filterMapM (readRow p) = .ok (editRows w ys).1 := by
++    (editRows k xs).1.filterMapM (readRow q) = .ok (editRows w ys).1 := by
+   induction xs generalizing ys with
+   | nil => cases hy; exact ⟨rfl,rfl⟩
+   | cons x xs ih =>
+@@ -43,22 +88,34 @@
+     cases ht : xs.filterMapM (readRow p) with
+     | error e => cases v <;> simp_all [Functor.map,Except.map]
+     | ok tail =>
+-      obtain ⟨flag,rec⟩ := ih ht
+-      obtain ⟨same,head⟩ := one p w k h (editRows w tail).2 x hx
++      obtain ⟨flag,rec⟩ := ih h.2 ht
++      have same := (one p id id (fun _ _ z => z) (editRows k xs).2 x hx).1
++      have head := h.1 v hx
++      rw [flag] at head
+       cases v <;> simp_all [editRows,List.filterMapM_cons,Bind.bind,Except.bind,Functor.map,Except.map,Pure.pure,Except.pure]
+       subst ys; simp [editRows]
+ 
+-theorem readRowsWith (p : ByteArray) (w : ByteArray → ByteArray) (k : Nat → Nat) (h : Lifts p k w)
+-    (xs : List (Nat × Nat)) {old} (hy : refStrings p xs.toArray = .ok old) :
++theorem readRowsAcross (p q : ByteArray) (w : ByteArray → ByteArray) (k : Nat → Nat)
++    (xs : List (Nat × Nat)) (h : Covers p q k w xs) {old} (hy : refStrings p xs.toArray = .ok old) :
+     (editRows k xs).2 = (editRows w old.toList).2 ∧
+-    refStrings p (editRows k xs).1.toArray = .ok (editRows w old.toList).1.toArray := by
++    refStrings q (editRows k xs).1.toArray = .ok (editRows w old.toList).1.toArray := by
+   simp only [refStrings,readRefs,List.filterMapM_toArray] at hy ⊢
+   change List.toArray <$> xs.filterMapM (readRow p) = .ok old at hy
+   have hs : xs.filterMapM (readRow p) = .ok old.toList := by
+     simpa [Functor.map_map, Function.comp_def] using congrArg (Array.toList <$> ·) hy
+-  obtain ⟨flag,edited⟩ := collect p w k h xs hs
++  obtain ⟨flag,edited⟩ := collect p q w k xs h hs
+   exact ⟨flag, congrArg (List.toArray <$> ·) edited⟩
+ 
++theorem readRowsWith (p : ByteArray) (w : ByteArray → ByteArray) (k : Nat → Nat) (h : Lifts p k w)
++    (xs : List (Nat × Nat)) {old} (hy : refStrings p xs.toArray = .ok old) :
++    (editRows k xs).2 = (editRows w old.toList).2 ∧
++    refStrings p (editRows k xs).1.toArray = .ok (editRows w old.toList).1.toArray := by
++  apply readRowsAcross p p w k xs _ hy
++  clear hy
++  induction xs with
++  | nil => trivial
++  | cons x xs ih => exact ⟨fun a ok => (one p w k h _ x ok).2,ih⟩
++
+ theorem coordsWith (xs : List (Nat × Nat)) (v : Nat → Nat) (tag : Nat) (a : tag ≠ 15) (b : tag ≠ 29) :
+     StoredRunpath.uniqueValue (editRows v xs).1 tag = StoredRunpath.uniqueValue xs tag := by
+   unfold StoredRunpath.uniqueValue
+--- a/SourceAction.lean
++++ b/SourceAction.lean
+@@ -12,10 +12,12 @@
+ def original (src : ByteArray) := acquireBoth src (fun _ : Unit => ([] : Words)) fun h rs =>
+   pure ((),rs,[h.dyn.file])
+ 
+-def support (r : Rights src [] refs linkedRefs) := r.pool :: r.head.pool.file :: r.head.field r.rows.length .tag ::
++def fieldSupport (r : Rights src [] refs linkedRefs) := r.head.field r.rows.length .tag ::
+   (r.rows.zipIdx.flatMap (fun (row,i) => if row.1=29 then [r.head.field i .value]
+       else [r.head.field i .tag,r.head.field i .value])) ++ r.trace
+ 
++def support (r : Rights src [] refs linkedRefs) := r.pool :: r.head.pool.file :: fieldSupport r
++
+ open PackageRpath.Stored
+ 
+ def transport (r : Rights src [] old linked) (f : Nat → Nat) (g : ByteArray → ByteArray)
+@@ -43,6 +45,6 @@
+     simp [Stored.identityRows,←Array.toList_map]
+   rw [←e refs,←e linkedRefs]
+   exact (transport r id id (fun _ _ h => h) (fun _ _ h => h)
+-    (support r) (fun _ h => by simp [support,h]) (by simp [support]) (by simp [support]) l
++    (support r) (fun _ h => by simp [support,fieldSupport,h]) (by simp [support]) (by simp [support]) l
+     (by simpa [Stored.identityRows] using p)).val
+ end PackageRpath.Action
