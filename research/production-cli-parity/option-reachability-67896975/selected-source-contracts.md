@@ -1,6 +1,6 @@
-# Ordinary ELF transformations at ffead4149
+# Ordinary ELF transformations at ea8d81e4a
 
-The pinned upstream inventory comes from the calls in [patchElf2, 2b4b49d3](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L2982-L3046). The selected Lean tree is `ffead41498a3a571e06d4fc5ee2f55ae92ccfdb5`. Its executable sources match `eff95d105`. The table follows the actual typed and class-selected branches in `git show eff95d105:lean/Patchelf/CLI/Flags.lean`. It supplements the [option and interaction inventory](current-ff2-ad5f/README.md). Print operations, operand resolution, publication, and placement controls apply across these families.
+The pinned upstream inventory comes from the calls in [patchElf2, 2b4b49d3](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L2982-L3046). The selected Lean tree is `ea8d81e4a5dfc0cb279260f1daeb7df4483b37f0`. Its executable sources match `c92c8d143`. The table follows the actual typed and class-selected branches in `git show c92c8d143:lean/Patchelf/CLI/Flags.lean`. It supplements the [option and interaction inventory](current-ff2-ad5f/README.md). Print operations, operand resolution, publication, and placement controls apply across these families.
 
 “Public” below identifies the entry reached. A file-action equation assumes a successful original read when reached and preserves later filesystem errors. A source qualifier can compute finite permissions for a proposed layout. Assuming that a destination validator or edited-file scan succeeds would leave the corresponding source obligation open. Historical theorems below retain their own product revisions.
 
