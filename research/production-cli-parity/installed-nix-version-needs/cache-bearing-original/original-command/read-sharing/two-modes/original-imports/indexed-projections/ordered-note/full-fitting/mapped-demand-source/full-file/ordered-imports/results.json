@@ -1,0 +1,177 @@
+{
+  "inputs": {
+    "cli": {
+      "source": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "request": "c36837d1324ee97990091d801d159e5ca04991f9dd750273af7f709ed1085d32"
+    },
+    "lib": {
+      "source": "36a0ece641ac6dbead2adb0c67937d71c3778aa5bfc2dc74d51f310f6906b7ff",
+      "request": "80a2e3a0e3685f3c699302260f7baf87d91af574e8dbb4cea106c4b699dd7374"
+    }
+  },
+  "controls": [
+    "unchanged: actual ordered uses 470, equal bindings true, version guard true, source rights true",
+    "unused-size: actual ordered uses 470, equal bindings true, version guard true, source rights false",
+    "version-high: actual ordered uses 470, equal bindings false, version guard false, source rights false",
+    "swap-relocations: actual ordered uses 470, equal bindings false, version guard false, source rights false"
+  ],
+  "controlSha256": "a82c1b5fd392d72148d53992a860224ff3753cb2dc8909e9bdd1620e54ee1b88",
+  "costs": {
+    "OrderedImports": [
+      65,
+      19183,
+      125
+    ],
+    "SourceImports": [
+      66,
+      19252,
+      126
+    ],
+    "CallbackImports": [
+      399,
+      51736,
+      827
+    ],
+    "Case": [
+      361,
+      49472,
+      765
+    ],
+    "ImportControls": [
+      67,
+      19278,
+      127
+    ],
+    "ReusedImports": [
+      70,
+      19441,
+      129
+    ],
+    "ReusedCallback": [
+      399,
+      51741,
+      823
+    ],
+    "ReusedCase": [
+      363,
+      49563,
+      765
+    ],
+    "ReusedControls": [
+      71,
+      19467,
+      130
+    ],
+    "historical explicit theorem and source qualifier": [
+      400,
+      51805,
+      828
+    ],
+    "historical reused theorem and qualifier": [
+      399,
+      51741,
+      823
+    ],
+    "historical both theorem and source qualifier families": [
+      402,
+      51936,
+      832
+    ],
+    "joint both evaluators": [
+      366,
+      49744,
+      774
+    ],
+    "joint explicit evaluator and controls": [
+      362,
+      49498,
+      766
+    ],
+    "joint reused evaluator and controls": [
+      364,
+      49589,
+      766
+    ],
+    "HistoricalCase": [
+      409,
+      52331,
+      847
+    ],
+    "JointVersion": [
+      130,
+      24832,
+      243
+    ],
+    "JointVersionCase": [
+      369,
+      49917,
+      777
+    ],
+    "OldCheck": [
+      133,
+      25076,
+      250
+    ],
+    "VersionCheck": [
+      129,
+      24824,
+      242
+    ],
+    "SelectedCoordinates": [
+      20,
+      4641,
+      23
+    ],
+    "CoordinateFrame": [
+      67,
+      19224,
+      128
+    ],
+    "CoordinateOrder": [
+      69,
+      19330,
+      131
+    ]
+  },
+  "costUnits": [
+    "project modules",
+    "physical source lines",
+    "direct project dependencies"
+  ],
+  "reuseEmpty": {
+    "plain": "[(65536, [0, 0]), (32768, [0, 0]), (16384, [0, 0]), (8192, [0, 0]), (4096, [0, 0])]",
+    "forced": "[(65536, [0, 0]), (32768, [0, 0]), (16384, [0, 0]), (8192, [0, 0]), (4096, [0, 0])]"
+  },
+  "emptySha256": "427920e1e8715921838218634e6cc5ad72d67b2af5e9e6962211f3b3c21b29a7",
+  "joint": {
+    "cli-plain": "[(65536, [12007, 12007]),\n (32768, [12007, 12007]),\n (16384, [12007, 12007]),\n (8192, [12007, 12007]),\n (4096, [12007, 12007])]",
+    "cli-forced": "[(65536, [12007, 12007]),\n (32768, [12007, 12007]),\n (16384, [12007, 12007]),\n (8192, [12007, 12007]),\n (4096, [12007, 12007])]",
+    "lib-plain": "[(65536, [4957, 4957]), (32768, [4957, 4957]), (16384, [4957, 4957]), (8192, [4957, 4957]), (4096, [4957, 4957])]",
+    "lib-forced": "[(65536, [4957, 4957]), (32768, [4957, 4957]), (16384, [4957, 4957]), (8192, [4957, 4957]), (4096, [4957, 4957])]"
+  },
+  "historicalPins": "35a3a3858",
+  "jointPins": "f4b53a57b joint",
+  "reused": {
+    "cli-plain": "[(65536, [12007, 12007]),\n (32768, [12007, 12007]),\n (16384, [12007, 12007]),\n (8192, [12007, 12007]),\n (4096, [12007, 12007])]",
+    "lib-plain": "[(65536, [4957, 4957]), (32768, [4957, 4957]), (16384, [4957, 4957]), (8192, [4957, 4957]), (4096, [4957, 4957])]"
+  },
+  "coordinateOrder": "same selected addresses, changed tag order: 470 equal ordered bindings, guard and two-selector frame pass, tag-order rights refuse",
+  "complete": {
+    "cli-plain": "[(65536, [12007, 12007]),\n (32768, [12007, 12007]),\n (16384, [12007, 12007]),\n (8192, [12007, 12007]),\n (4096, [12007, 12007])]",
+    "cli-forced": "[(65536, [12007, 12007]),\n (32768, [12007, 12007]),\n (16384, [12007, 12007]),\n (8192, [12007, 12007]),\n (4096, [12007, 12007])]",
+    "lib-plain": "[(65536, [4957, 4957]), (32768, [4957, 4957]), (16384, [4957, 4957]), (8192, [4957, 4957]), (4096, [4957, 4957])]",
+    "lib-forced": "[(65536, [4957, 4957]), (32768, [4957, 4957]), (16384, [4957, 4957]), (8192, [4957, 4957]), (4096, [4957, 4957])]"
+  },
+  "historical": {
+    "cli-plain": "[(65536, [12007, 12007]),\n (32768, [12007, 12007]),\n (16384, [12007, 12007]),\n (8192, [12007, 12007]),\n (4096, [12007, 12007])]",
+    "cli-forced": "[(65536, [12007, 12007]),\n (32768, [12007, 12007]),\n (16384, [12007, 12007]),\n (8192, [12007, 12007]),\n (4096, [12007, 12007])]",
+    "lib-plain": "[(65536, [4957, 4957]), (32768, [4957, 4957]), (16384, [4957, 4957]), (8192, [4957, 4957]), (4096, [4957, 4957])]",
+    "lib-forced": "[(65536, [4957, 4957]), (32768, [4957, 4957]), (16384, [4957, 4957]), (8192, [4957, 4957]), (4096, [4957, 4957])]"
+  },
+  "verification": {
+    "explicit fresh theorem+executable modules": 400,
+    "joint explicit evaluator with four ordinary controls and separate coordinate discriminator": 365,
+    "joint reused evaluator plus ordinary controls": 364,
+    "historical reused theorem plus qualifier": 399
+  }
+}
