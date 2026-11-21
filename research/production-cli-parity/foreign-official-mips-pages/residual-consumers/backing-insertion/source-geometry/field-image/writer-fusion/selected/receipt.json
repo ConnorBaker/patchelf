@@ -1,0 +1,47 @@
+{
+  "sourceGraph": "Same research graph as parent writer-fusion; separate actual9c1 graph for rfl binding and executable outputs. One-world literal public theorem is NOT claimed by this comparison.",
+  "kernel": [
+    "SelectedEq",
+    "FinishedSelected",
+    "ReferenceBinding"
+  ],
+  "strict": [
+    "SelectedEq",
+    "FinishedSelected",
+    "SelectedCases",
+    "ReferenceBinding",
+    "MoveFusion"
+  ],
+  "sourceSha256": {
+    "MoveFusion.lean": "d1473bff7dddb09a69f2c121e718827021b08e9a8660e3af493950872353403a",
+    "ReferenceBinding.lean": "d7b660427230ced8524fec1205518c2b8bcfd7670ce239f8020fa692214b6c5b",
+    "ActualCases.lean": "d3959a3ee5f0a1367b2732a1f14489474e2724b214aa335471d84d0a7a71f90a",
+    "SelectedReference.lean": "88d8a2414087f4c3f5bef6da0cf9195f610fd086417cc78f910d53d20d11e155",
+    "FinishedSelected.lean": "5f94d984dcd984c8675453d56fc4e9f4e64f00ba57c14835453dedede3844e60",
+    "SelectedSteps.lean": "df536b003b04334012aa57bc253f339aa87360c1af3ef5928f0c89557471cef0",
+    "SelectedCases.lean": "1c285771b6463a23ec9badab8ef314b9b8c0a367b6d810d5fa635aab5472a9aa",
+    "SelectedEq.lean": "c929ef1641d8c616db91adeb6831f708ba8764573eca643ab3bd76ff71fc1dee"
+  },
+  "selectedGraph": "9c1ae41af47a3a846efc2258ebddabc51b93a704",
+  "referenceSourceEqualAcrossWorlds": true,
+  "referenceResearchArtifact": "3c7787e85095e68e19d1804746e0f9cb15a504428555b7d14f4113be161f590e",
+  "referenceActualArtifact": "5435db4821d21b0db8b1444b942b92d59a46440faa1b8bde9dac0c9e74261d0c",
+  "referenceBindingArtifact": "6fd696e1e40001a58b2e4c9141e8d6fb48a76b6dfe90ceff717208b09675f1e4",
+  "equalityArtifactBytes": 30068072,
+  "sourceHypotheses": "exact existing SourceLayout, unchanged",
+  "negativeNormalizations": {
+    "SelectedBinding": {
+      "sourceSha256": "78e9149cd2306165ab3a0d1336fdf2d4fa49220b32351183bc8b95e9547d272b",
+      "heartbeats": 1200000,
+      "error": "SelectedBinding.lean:264:2: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (1200000) has been reached"
+    },
+    "SelectedBinding2": {
+      "sourceSha256": "c5c66ee0d929317616506dd88936ba47a68054d340ab5bc73f2f23dc585319d7",
+      "heartbeats": 1200000,
+      "error": "SelectedBinding2.lean:273:2: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (1200000) has been reached"
+    }
+  },
+  "finite": "4 source-qualified reference results +4 actual selected writer results, all exact prior SHA; no native build",
+  "next": "Single-world actual9c1 research namespace integration owned by ordered_imports, separately recorded.",
+  "recordedRunnerScope": "Direct exact Lean invocations and eight executions recorded; no fresh selected proof rebuild is claimed by this packet."
+}

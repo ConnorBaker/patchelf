@@ -1,0 +1,98 @@
+[
+  {
+    "stage": "qualified",
+    "case": "free",
+    "sourceSha256": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+    "request": "/nonexistent:$ORIGIN/libs",
+    "exit": 0,
+    "stdout": "'Patchelf.Research.FieldFusion.selected_eq' depends on axioms: [propext, Classical.choice, Quot.sound]\n(71420, (71420, source qualified; selected source-bound body = recorded actual body))\n",
+    "stderr": "",
+    "seconds": 1.146738628973253,
+    "outputSha256": "7a4d58137c9d3c86aeba01970ae0173743529bc15418670d291f9f2a2cc318b5",
+    "bytes": 71420
+  },
+  {
+    "stage": "qualified",
+    "case": "occupied",
+    "sourceSha256": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+    "request": "/nonexistent:$ORIGIN/libs",
+    "exit": 0,
+    "stdout": "'Patchelf.Research.FieldFusion.selected_eq' depends on axioms: [propext, Classical.choice, Quot.sound]\n(71420, (136956, source qualified; selected source-bound body = recorded actual body))\n",
+    "stderr": "",
+    "seconds": 1.2902026450028643,
+    "outputSha256": "6f2434555f9b7a50d46a55d6e3deb8b21f8f63e24a9241a0ba53d10059db26e8",
+    "bytes": 136956
+  },
+  {
+    "stage": "qualified",
+    "case": "providerFree",
+    "sourceSha256": "3d649928250fb34127f8b565a0e1ba0b40f71f997aefeaf27baf52f44b4030a4",
+    "request": "$ORIGIN/libss",
+    "exit": 0,
+    "stdout": "'Patchelf.Research.FieldFusion.selected_eq' depends on axioms: [propext, Classical.choice, Quot.sound]\n(70512, (70512, source qualified; selected source-bound body = recorded actual body))\n",
+    "stderr": "",
+    "seconds": 1.1192250919993967,
+    "outputSha256": "9890efc4ddfad8bbc19911c80b051639211f86ba97b9f384bb4d67ed770b950a",
+    "bytes": 70512
+  },
+  {
+    "stage": "qualified",
+    "case": "providerOccupied",
+    "sourceSha256": "b957eb243a2a355c1eec52d7afeb4ac6e6d04f278b02808d715e0a4608499af4",
+    "request": "$ORIGIN/libss",
+    "exit": 0,
+    "stdout": "'Patchelf.Research.FieldFusion.selected_eq' depends on axioms: [propext, Classical.choice, Quot.sound]\n(70512, (136048, source qualified; selected source-bound body = recorded actual body))\n",
+    "stderr": "",
+    "seconds": 1.2501563440309837,
+    "outputSha256": "3d0df98386d9fc653c5cb4522fe924843ee896cf5b5d2ef68a208e9024f42c00",
+    "bytes": 136048
+  },
+  {
+    "stage": "actual",
+    "case": "free",
+    "sourceSha256": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+    "request": "/nonexistent:$ORIGIN/libs",
+    "exit": 0,
+    "stdout": "(71420, 71420)\n",
+    "stderr": "",
+    "seconds": 0.7496167359640822,
+    "outputSha256": "7a4d58137c9d3c86aeba01970ae0173743529bc15418670d291f9f2a2cc318b5",
+    "bytes": 71420
+  },
+  {
+    "stage": "actual",
+    "case": "occupied",
+    "sourceSha256": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+    "request": "/nonexistent:$ORIGIN/libs",
+    "exit": 0,
+    "stdout": "(71420, 136956)\n",
+    "stderr": "",
+    "seconds": 0.5851152549730614,
+    "outputSha256": "6f2434555f9b7a50d46a55d6e3deb8b21f8f63e24a9241a0ba53d10059db26e8",
+    "bytes": 136956
+  },
+  {
+    "stage": "actual",
+    "case": "providerFree",
+    "sourceSha256": "3d649928250fb34127f8b565a0e1ba0b40f71f997aefeaf27baf52f44b4030a4",
+    "request": "$ORIGIN/libss",
+    "exit": 0,
+    "stdout": "(70512, 70512)\n",
+    "stderr": "",
+    "seconds": 0.5899435009341687,
+    "outputSha256": "9890efc4ddfad8bbc19911c80b051639211f86ba97b9f384bb4d67ed770b950a",
+    "bytes": 70512
+  },
+  {
+    "stage": "actual",
+    "case": "providerOccupied",
+    "sourceSha256": "b957eb243a2a355c1eec52d7afeb4ac6e6d04f278b02808d715e0a4608499af4",
+    "request": "$ORIGIN/libss",
+    "exit": 0,
+    "stdout": "(70512, 136048)\n",
+    "stderr": "",
+    "seconds": 0.584594066021964,
+    "outputSha256": "3d0df98386d9fc653c5cb4522fe924843ee896cf5b5d2ef68a208e9024f42c00",
+    "bytes": 136048
+  }
+]
